@@ -15,6 +15,8 @@ interface PulseCardsProps {
   loading?: boolean;
   /** False when the purchases tab is module-gated off for the viewer's role. */
   showOrders?: boolean;
+  /** Side-column use: stay two-by-two instead of one row at lg. */
+  compact?: boolean;
 }
 
 function getTaskColor(percentage: number): string {
@@ -71,13 +73,14 @@ export function PulseCards({
   isBuilder,
   loading,
   showOrders = true,
+  compact = false,
 }: PulseCardsProps) {
   const { t } = useTranslation();
   const PLACEHOLDER = "—";
 
   return (
     <div className="rounded-xl border bg-card overflow-hidden">
-      <div className={`grid grid-cols-2 ${showOrders ? "lg:grid-cols-4" : "lg:grid-cols-3"} divide-x divide-border`}>
+      <div className={`grid grid-cols-2 ${compact ? "" : showOrders ? "lg:grid-cols-4" : "lg:grid-cols-3"} divide-x divide-border`}>
       {/* Tasks Card */}
       <button
         type="button"

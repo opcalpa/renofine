@@ -8569,7 +8569,7 @@
     "showAllHours": "Show all ({{count}})"
   },
   "fieldInbox": {
-    "title": "From the site",
+    "title": "From the field",
     "subtitle": "Questions and purchases that have stopped somebody on site. Answer here and the work moves on.",
     "subtitleClear": "Nobody on site is waiting on you right now.",
     "waitingOnYou": "waiting on you",

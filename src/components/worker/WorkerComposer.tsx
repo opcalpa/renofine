@@ -655,15 +655,18 @@ export function WorkerComposer({ token, projectId, tasks, taskId, canCreatePurch
         </div>
       )}
 
-      <Button
-        type="button"
-        onClick={send}
-        disabled={!hasContent || sending || recording}
-        className="h-12 w-full gap-2"
-      >
-        {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        {t('field.send', 'Skicka')}
-      </Button>
+      {/* Full width is a thumb target — on desktop the button keeps its size. */}
+      <div className="flex md:justify-end">
+        <Button
+          type="button"
+          onClick={send}
+          disabled={!hasContent || sending || recording}
+          className="h-12 w-full gap-2 md:h-10 md:w-auto md:px-6"
+        >
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          {t('field.send', 'Skicka')}
+        </Button>
+      </div>
     </div>
   );
 }

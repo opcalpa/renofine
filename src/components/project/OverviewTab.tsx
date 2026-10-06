@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Settings2, ShoppingCart, FileText, Mail, ChevronDown, ChevronRight, ExternalLink, UserPlus, Bell, Info, X, Play, Plus } from "lucide-react";
+import { Settings2, ShoppingCart, FileText, Mail, ChevronDown, ChevronRight, ExternalLink, UserPlus, Bell, Info, X, Play } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { useTranslation } from "react-i18next";
@@ -50,6 +50,8 @@ import { TipList } from "@/components/ui/TipCard";
 import type { TipContext } from "@/lib/contextualTips";
 import { InviteCustomerPlanningDialog } from "./overview/InviteCustomerPlanningDialog";
 import { ProjectCustomerCard } from "./ProjectCustomerCard";
+import { QuickActionsRow } from "./overview/QuickActionsRow";
+import { layoutOverviewModules, overviewRole } from "./overview/overviewModules";
 import type { OverviewProject, OverviewNavigation } from "./overview/types";
 import type { FeedComment } from "./feed/types";
 
@@ -378,49 +380,186 @@ const OverviewTab = ({
     </>
   );
 
+  // ----- Modules — what exists, of which kind, in which order (Modulregler) -----
+  const canEdit = isProjectOwner || overviewAccess === "edit";
+  const role = overviewRole({ isHomeowner, isProjectOwner, canEdit });
+  const fieldReason = isInvitedClient
+    ? "The field talks to the builder; the customer gets what the builder forwards."
+    : !canEdit
+      ? "Only members who may change the project answer the field."
+      : null;
+
+  const layout = layoutOverviewModules(
+    [
+      {
+        id: "completed-summary",
+        kind: "status",
+        placement: "lead",
+        rank: { default: 0 },
+        absentReason: projectStatus === "completed" ? null : "Only a finished project leads with what it cost.",
+        render: () => (
+          <CompletedProjectSummary
+            projectId={project.id}
+            currency={project.currency}
+            isHomeowner={isHomeowner}
+            showTaxDeduction={showTaxDeduction}
+          />
+        ),
+      },
+      {
+        id: "rfq-banner",
+        kind: "waiting",
+        rank: { default: 10 },
+        absentReason:
+          isRfqProject && !isHomeowner && isPlanning
+            ? null
+            : "Only a builder pricing a homeowner's quote request in planning.",
+        render: () => (
+          <Card className="border-primary/30 bg-primary/5">
+            <CardContent className="py-3 px-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium">{t("rfqBanner.title", "Quote request from homeowner")}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t("rfqBanner.description", "Review the scope below, add your pricing, then create a quote.")}
+                </p>
+              </div>
+              <Button size="sm" className="gap-1.5 shrink-0" onClick={() => setQuoteDialogOpen(true)}>
+                <FileText className="h-3.5 w-3.5" />
+                {t("rfqBanner.createQuote", "Create quote")}
+              </Button>
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        // What has stopped somebody on site. Renders nothing when nothing waits.
+        id: "field-inbox",
+        kind: "waiting",
+        rank: { default: 20 },
+        absentReason: fieldReason,
+        render: () => (
+          <FieldInboxSection
+            projectId={project.id}
+            enabled
+            currency={project.currency}
+            addressLabel={project.address ?? null}
+            onNavigateToPurchases={onNavigateToPurchases}
+          />
+        ),
+      },
+      {
+        // The owner's own report, in the same place they read everyone else's.
+        id: "site-report",
+        kind: "input",
+        rank: { default: 10, firmaagare: 10, hemagare: 20 },
+        absentReason: fieldReason,
+        render: () => <SiteReportCard projectId={project.id} enabled />,
+      },
+      {
+        id: "quick-actions",
+        kind: "input",
+        rank: { default: 20, hemagare: 10 },
+        absentReason:
+          !isHomeowner && economyActionsAllowed ? null : "Economy shortcuts are the builder's, unmasked only.",
+        render: () => (
+          <QuickActionsRow
+            isPlanning={isPlanning}
+            onInvoice={() => setInvoiceMethodOpen(true)}
+            onQuote={() =>
+              isPlanning
+                ? setQuoteDialogOpen(true)
+                : navigate(`/quotes/new?projectId=${project.id}&is_ata=true`)
+            }
+            onPurchase={() => setReceiptModalOpen(true)}
+            onPayment={() => setPaymentDialogOpen(true)}
+          />
+        ),
+      },
+      {
+        id: "pulse",
+        kind: "status",
+        rank: { default: 10 },
+        absentReason: null,
+        render: () => (
+          <PulseCards
+            taskStats={taskStats}
+            budgetStats={budgetStats}
+            orderStats={orderStats}
+            timelineStats={timelineStats}
+            navigation={navigation}
+            currency={project.currency}
+            isBuilder={!isHomeowner}
+            loading={overviewLoading}
+            showOrders={purchasesTabEnabled}
+            compact
+          />
+        ),
+      },
+      {
+        id: "upcoming-payments",
+        kind: "status",
+        rank: { default: 20 },
+        absentReason: purchasesTabEnabled ? null : "The purchases tab is off for this role.",
+        render: () => (
+          <UpcomingPaymentsWidget
+            projectId={project.id}
+            currency={project.currency}
+            onNavigateToPurchases={onNavigateToPurchases ? (poId) => onNavigateToPurchases(poId) : undefined}
+          />
+        ),
+      },
+      {
+        id: "customer",
+        kind: "status",
+        rank: { default: 30 },
+        absentReason: !isHomeowner && isProjectOwner ? null : "The CRM link is the owning builder's.",
+        render: () => <ProjectCustomerCard projectId={project.id} />,
+      },
+      {
+        id: "messages",
+        kind: "input",
+        placement: "trail",
+        rank: { default: 10 },
+        absentReason: null,
+        render: () => (
+          <>
+            <h2 className="font-display text-xl font-normal tracking-tight mb-3">
+              {t("overview.messagesHeading", "Meddelanden")}
+            </h2>
+            <ProjectChatSection
+              projectId={project.id}
+              userType={userType}
+              onNavigateToEntity={onNavigateToEntity}
+              onNavigateToFiles={onNavigateToFiles}
+            />
+          </>
+        ),
+      },
+      {
+        id: "images",
+        kind: "status",
+        placement: "trail",
+        rank: { default: 20 },
+        absentReason: null,
+        render: () => (
+          <>
+            <h2 className="font-display text-xl font-normal tracking-tight mb-3">
+              {t("overview.imagesHeading", "Bilder")}
+            </h2>
+            <InspirationSection projectId={project.id} currency={project.currency || "SEK"} />
+          </>
+        ),
+      },
+    ],
+    role
+  );
+
   // ----- All phases: unified dashboard view -----
   return (
     <div className="space-y-6">
       <ProjectHeader project={project} onOpenSettings={(isProjectOwner || overviewAccess === 'edit') ? () => setSettingsOpen(true) : undefined} onStatusChange={isProjectOwner ? handleStatusChange : undefined} actions={isPlanning ? planningActions : undefined} />
 
-      {/* Skiva 3: a finished project leads with what it cost and what can be
-          deducted — the reason a retro project exists at all. */}
-      {projectStatus === "completed" && !isGuest && (
-        <CompletedProjectSummary
-          projectId={project.id}
-          currency={project.currency}
-          isHomeowner={isHomeowner}
-          showTaxDeduction={showTaxDeduction}
-        />
-      )}
-
-      {/* RFQ banner — builder working on a homeowner's quote request */}
-      {isRfqProject && !isHomeowner && isPlanning && (
-        <Card className="border-primary/30 bg-primary/5">
-          <CardContent className="py-3 px-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium">
-                {t("rfqBanner.title", "Quote request from homeowner")}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {t("rfqBanner.description", "Review the scope below, add your pricing, then create a quote.")}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              className="gap-1.5 shrink-0"
-              onClick={() => setQuoteDialogOpen(true)}
-            >
-              <FileText className="h-3.5 w-3.5" />
-              {t("rfqBanner.createQuote", "Create quote")}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Planning content moved to dedicated Planering tab */}
-
-      {/* Reminders/tips + settings — kept above PulseCards */}
+      {/* Reminders/tips + settings — page chrome, not a module */}
       <div className="flex items-center gap-2 flex-wrap">
               {/* Reminders + tips popover — compact button */}
               {(reminders.length > 0 || tips.length > 0) && (
@@ -484,102 +623,30 @@ const OverviewTab = ({
               )}
       </div>
 
-      {/* Från fältet — what has stopped somebody on site, above everything else.
-          The builder is the bottleneck on every build, so this is what they
-          should see before the numbers. Renders nothing when nothing waits.
-          isGuest excludes the guest plan; isInvitedClient excludes the
-          customer — the field talks to the builder, who forwards what is
-          genuinely the customer's call. */}
-      {/* The owner's own report, in the same place they read everyone else's. */}
-      {!isGuest && !isInvitedClient && (
-        <SiteReportCard
-          projectId={project.id}
-          enabled={isProjectOwner || overviewAccess === 'edit'}
-        />
-      )}
+      {layout.lead.map((m) => <div key={m.id}>{m.render()}</div>)}
 
-      {!isGuest && !isInvitedClient && (
-        <FieldInboxSection
-          projectId={project.id}
-          enabled={isProjectOwner || overviewAccess === 'edit'}
-          currency={project.currency}
-          addressLabel={project.address ?? null}
-          onNavigateToPurchases={onNavigateToPurchases}
-        />
-      )}
-
-      <PulseCards
-          taskStats={taskStats}
-          budgetStats={budgetStats}
-          orderStats={orderStats}
-          timelineStats={timelineStats}
-          navigation={navigation}
-          currency={project.currency}
-          isBuilder={!isHomeowner}
-          loading={overviewLoading}
-          showOrders={purchasesTabEnabled}
-      />
-
-      {purchasesTabEnabled && (
-        <UpcomingPaymentsWidget
-          projectId={project.id}
-          currency={project.currency}
-          onNavigateToPurchases={onNavigateToPurchases ? (poId) => onNavigateToPurchases(poId) : undefined}
-        />
-      )}
-
-      {/* Projektets kund (CRM-link) — proffs owner only */}
-      {!isHomeowner && isProjectOwner && (
-        <ProjectCustomerCard projectId={project.id} />
-      )}
-
-      {/* Quick action buttons — contractor only */}
-      {!isHomeowner && economyActionsAllowed && (
-        <div className="flex items-center gap-2 flex-wrap -mt-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setInvoiceMethodOpen(true)}
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {t("overview.quickInvoice", "Faktura")}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              if (isPlanning) {
-                setQuoteDialogOpen(true);
-              } else {
-                navigate(`/quotes/new?projectId=${project.id}&is_ata=true`);
-              }
-            }}
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {isPlanning ? t("overview.quickQuote", "Offert") : t("overview.quickNewQuote", "Ny offert")}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setReceiptModalOpen(true)}
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {t("overview.quickPurchase", "Inköp")}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPaymentDialogOpen(true)}
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            {t("overview.quickPayment", "Inbetalning")}
-          </Button>
+      {(layout.main.length > 0 || layout.side.length > 0) && (
+        <div
+          className={
+            layout.main.length > 0 && layout.side.length > 0
+              ? "space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:space-y-0 xl:grid-cols-[minmax(0,1fr)_380px]"
+              : "space-y-6"
+          }
+        >
+          {layout.main.length > 0 && (
+            <div className="min-w-0 space-y-6">
+              {layout.main.map((m) => <div key={m.id}>{m.render()}</div>)}
+            </div>
+          )}
+          {layout.side.length > 0 && (
+            <div className="min-w-0 space-y-6">
+              {layout.side.map((m) => <div key={m.id}>{m.render()}</div>)}
+            </div>
+          )}
         </div>
       )}
+
+      {layout.trail.map((m) => <div key={m.id}>{m.render()}</div>)}
 
       {isHomeowner && isProjectOwner && showTaxDeduction && (
         <HouseholdRotDialog
@@ -589,21 +656,6 @@ const OverviewTab = ({
           onInviteCoOwner={() => onNavigateToEntity?.("teams", "")}
         />
       )}
-
-      <h2 className="font-display text-xl font-normal tracking-tight mt-6 mb-3">{t("overview.messagesHeading", "Meddelanden")}</h2>
-      <ProjectChatSection
-        projectId={project.id}
-        userType={userType}
-        onNavigateToEntity={onNavigateToEntity}
-        onNavigateToFiles={onNavigateToFiles}
-      />
-
-      {/* Inspiration — room photos, Pinterest, material images */}
-      <h2 className="font-display text-xl font-normal tracking-tight mt-6 mb-3">{t("overview.imagesHeading", "Bilder")}</h2>
-      <InspirationSection
-        projectId={project.id}
-        currency={project.currency || "SEK"}
-      />
 
       {/* Documents card removed from Overview — lives on Budget tab.
          Quick action buttons above replace the create buttons. */}

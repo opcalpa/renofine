@@ -96,24 +96,10 @@ function PhotoPanel({ card, className }: { card: FieldInboxCard; className: stri
       </div>
     );
   }
-  // No photo: a calm placeholder on desktop, where it is a narrow column. On
-  // mobile it would be a screenful of nothing, so it is dropped — the rule is
-  // that the picture is the message, not that there is a frame.
-  const first = card.parts[0]?.kind;
-  return (
-    <div
-      className={`${className} hidden items-center justify-center bg-[var(--rf-surface-2)] md:flex`}
-      aria-hidden
-    >
-      {first === "purchase" ? (
-        <ShoppingCart className="h-10 w-10 text-[var(--rf-fg-subtle)] opacity-50" strokeWidth={1.4} />
-      ) : first === "hours" ? (
-        <Timer className="h-10 w-10 text-[var(--rf-fg-subtle)] opacity-50" strokeWidth={1.4} />
-      ) : (
-        <MessageSquare className="h-10 w-10 text-[var(--rf-fg-subtle)] opacity-50" strokeWidth={1.4} />
-      )}
-    </div>
-  );
+  // No photo, no panel. A frame around nothing made every purchase card a
+  // block on desktop; the rule is that the picture is the message, not that
+  // there is a frame.
+  return null;
 }
 
 export function FieldInboxSection({
@@ -376,6 +362,17 @@ export function FieldInboxSection({
           const isTranslated = !!card.textId && !!original.trim() && translated !== original;
           const showingOriginal = showOriginal.has(card.id);
           const body = showingOriginal ? original : translated;
+          const hasHeader = !!(card.context || body.trim() || card.authorName);
+          const waitInRow = (index: number) =>
+            !hasHeader && index === 0 ? (
+              <span
+                className={`rf-num shrink-0 text-xs ${
+                  wait.urgent ? "font-medium text-[var(--rf-warn)]" : "text-[var(--rf-fg-subtle)]"
+                }`}
+              >
+                {wait.label}
+              </span>
+            ) : null;
 
           return (
             <article
@@ -385,7 +382,8 @@ export function FieldInboxSection({
               <PhotoPanel card={card} className="h-[152px] w-full md:h-auto md:w-[168px] md:shrink-0" />
 
               <div className="flex min-w-0 flex-grow flex-col gap-3 p-4 md:p-5">
-                {/* Who, when, where */}
+                {/* Who, when, where — skipped when the report is only its parts */}
+                {hasHeader && (
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     {card.context && (
@@ -434,18 +432,19 @@ export function FieldInboxSection({
                     </div>
                   </div>
                 </div>
+                )}
 
                 {/* One action row per part — the report stays one thing said */}
-                {card.parts.map((part) => {
+                {card.parts.map((part, index) => {
                   const disabled = busy === part.id;
 
                   if (part.kind === "hours" && part.hours) {
                     return (
                       <div
                         key={part.id}
-                        className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3"
+                        className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
                       >
-                        <div className="flex items-baseline gap-2">
+                        <div className="flex min-w-0 items-baseline gap-2 md:flex-grow">
                           <Timer className="h-4 w-4 shrink-0 self-center text-[var(--rf-fg-muted)]" />
                           <span className="rf-num text-lg font-medium">
                             {t("fieldInbox.hoursValue", "{{count}} h", { count: part.hours.value })}
@@ -455,13 +454,14 @@ export function FieldInboxSection({
                               {part.hours.note}
                             </span>
                           )}
+                          <span className="ml-auto">{waitInRow(index)}</span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 md:flex">
+                        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
                           <button
                             type="button"
                             disabled={disabled}
                             onClick={() => void decideHours(part, "approved", card.createdAt)}
-                            className={`${btnPrimary} md:flex-grow`}
+                            className={btnPrimary}
                           >
                             <Check className="h-4 w-4" />
                             {t("fieldInbox.approveHours", "Godkänn timmarna")}
@@ -484,9 +484,9 @@ export function FieldInboxSection({
                     return (
                       <div
                         key={part.id}
-                        className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3"
+                        className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex min-w-0 items-center gap-2 md:flex-grow">
                           <ShoppingCart className="h-4 w-4 shrink-0 text-[var(--rf-green-soft-fg)]" />
                           <span className="min-w-0 truncate font-medium">
                             {p.quantity ? `${p.quantity}${p.unit ? ` ${p.unit}` : ""} × ` : ""}
@@ -497,13 +497,14 @@ export function FieldInboxSection({
                               {formatCurrency(p.priceTotal, currency)}
                             </span>
                           ) : null}
+                          <span className={p.priceTotal ? "" : "ml-auto"}>{waitInRow(index)}</span>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 md:flex">
+                        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
                           <button
                             type="button"
                             disabled={disabled}
                             onClick={() => void decidePurchase(part, "approved", card.createdAt)}
-                            className={`${btnPrimary} col-span-2 md:col-span-1 md:flex-grow`}
+                            className={`${btnPrimary} col-span-2 md:col-span-1`}
                           >
                             <Check className="h-4 w-4" />
                             {t("fieldInbox.approvePurchase", "Godkänn inköpet")}
@@ -542,12 +543,12 @@ export function FieldInboxSection({
                           placeholder={t("fieldInbox.replyPlaceholder", "Skriv ditt svar…")}
                           className="w-full resize-none rounded-[10px] border border-[var(--rf-hairline)] bg-[var(--rf-paper-2)] p-3 text-sm outline-none focus:border-[var(--rf-green)]"
                         />
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 md:justify-end">
                           <button
                             type="button"
                             disabled={disabled || !replyText.trim()}
                             onClick={() => void answerQuestion(part, replyText.trim(), card.createdAt)}
-                            className={`${btnPrimary} flex-grow`}
+                            className={`${btnPrimary} flex-grow md:flex-grow-0`}
                           >
                             <Send className="h-4 w-4" />
                             {t("fieldInbox.send", "Skicka")}
@@ -568,7 +569,7 @@ export function FieldInboxSection({
                   }
 
                   return (
-                    <div key={part.id} className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
+                    <div key={part.id} className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:justify-end">
                       <button
                         type="button"
                         disabled={disabled}
@@ -590,7 +591,7 @@ export function FieldInboxSection({
                       <button
                         type="button"
                         onClick={() => setReplyingTo(part.id)}
-                        className={`${btnSecondary} col-span-2 text-[var(--rf-fg-muted)] md:col-span-1 md:flex-grow`}
+                        className={`${btnSecondary} col-span-2 text-[var(--rf-fg-muted)] md:col-span-1`}
                       >
                         <MessageSquare className="h-4 w-4" />
                         {t("fieldInbox.answer", "Svara")}
