@@ -201,6 +201,45 @@ specificity nowrap wins regardless of the order you write the classes in.
 Same shape as the `max-w-*` trap above: **when a utility seems ignored, check
 the emitted CSS order before adding `!important`.**
 
+### Modulregler — three separate questions per module (decided 2026-10-06)
+Every module on an overview-type page (Översikt, Kundvy, Arbetarvy) answers
+three questions, decided by three different things. Do not mix them:
+
+1. **Does it exist?** — role + project phase. Declared once per module.
+2. **Is it shown?** — its STATE (empty / full). Never the role.
+3. **Where does it sit?** — a FIXED rank per role. Never recomputed per load.
+
+Three kinds of module, three behaviours when empty:
+
+| Kind | Examples | Empty | Full |
+|---|---|---|---|
+| **Väntar på dig** (output needing the user) | Från fältet, approvals, unpaid invoices | **Disappears.** An empty decision tray is noise. | Top of the page. Sorted by cost of delay: someone standing still on site beats an invoice due in ten days. |
+| **Berätta något** (input) | Från bygget, quick capture, "+ Faktura" | **Shrinks** to one row that expands on touch. Always present: nobody can predict when someone wants to report. | Expands only when touched. |
+| **Läget** (orientation) | PulseCards, upcoming payments | **Shrinks** to one line ("inget nytt sedan i går"). | A card, never the full width. |
+
+Hard rules:
+- **Input never pushes "väntar på dig" down.** An idle composer above three
+  pending decisions is the exact bug this rule exists for.
+- **Rank per role is fixed.** Firmaägaren: what blocks others → money going
+  out → läget. Hemägaren: decisions to approve → budget vs avtal → what
+  happened on site. Hantverkaren: input first, everything else background.
+  Visibility varies with state; position does not. Modules that move teach
+  nobody where anything is.
+- **Only "väntar" may vanish.** Input and läget shrink; vanishing makes people
+  hunt for them.
+- **Which modules are most wanted is NOT guessed in code.** The rank above is
+  the default until the user interviews say otherwise (see
+  `docs/intervjukit-2026-08.md`). PostHog has too few active users to rank by.
+- **Desktop never stretches a mobile control.** Full-width buttons and
+  `flex-grow` on primary actions are mobile-only (`md:` resets them). On
+  desktop a "väntar" item is a row with its actions right-aligned; "berätta"
+  is one line; läget sits in a side column.
+
+Mechanism: ONE module registry (roles, phases, kind, rank per role, `isEmpty`),
+read by one layout that filters, sorts and places into columns — not a dozen
+`if`s per page. Per `feedback_agent_readable_architecture`, the registry is
+the reason Renaida gives when asked "varför ser jag inte Från fältet?".
+
 ## File Naming
 
 - Components: `PascalCase.tsx` (e.g., `WallShape.tsx`)
@@ -377,7 +416,7 @@ Versionssystem (semver):
   proffs-/GTM-arbete; minnets gap-tabell från april är inaktuell.
 
 ---
-*Last Updated: 2026-08-25*
+*Last Updated: 2026-10-06*
 
 ## Självförbättrings-loop (SIL)
 Renofine kör Calles portfölj-loop (full modell: ~/.claude/skills/starta-projekt/self-improvement-loop.md). Tre regler:
