@@ -8231,7 +8231,8 @@
       "note": "Underlag från dina dokument — inte en vinstberäkning. Personnummer läses aldrig ut.",
       "applied": "Sparat på adressen",
       "applyFailed": "Kunde inte spara på adressen"
-    }
+    },
+    "linkFailed": "Projektet sparades, men adressen kunde inte kopplas. Du kan välja adress i projektinställningarna."
   },
   "importReview": {
     "title": "Stäm av importen",

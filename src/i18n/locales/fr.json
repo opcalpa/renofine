@@ -7912,7 +7912,8 @@
       "wrongEmail": "Cette invitation concerne une autre adresse e-mail. Connectez-vous avec l'adresse invitée ou demandez une nouvelle invitation.",
       "expired": "L'invitation a expiré. Demandez-en une nouvelle.",
       "generic": "L'invitation n'existe plus ou a déjà été utilisée."
-    }
+    },
+    "linkFailed": "Le projet a été enregistré, mais son adresse n'a pas pu être liée. Vous pouvez choisir l'adresse dans les paramètres du projet."
   },
   "importReview": {
     "title": "Check the import",

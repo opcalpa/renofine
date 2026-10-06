@@ -8231,7 +8231,8 @@
       "note": "Source material from your documents — not a profit calculation. Personal numbers are never read out.",
       "applied": "Saved to the address",
       "applyFailed": "Could not save to the address"
-    }
+    },
+    "linkFailed": "The project was saved, but its address could not be linked. You can pick the address in the project settings."
   },
   "importReview": {
     "title": "Check the import",

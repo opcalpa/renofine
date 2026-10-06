@@ -11,7 +11,9 @@
  * self-healing state (the user can assign it afterwards).
  */
 
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import i18n from '@/i18n/config';
 import { canManageProperty } from './propertyMemberService';
 import { groupSimilarAddresses, looksLikeSameAddress } from '@/lib/addressMatch';
 
@@ -196,6 +198,9 @@ export async function createProperty(
 
   if (error || !data) {
     console.error('createProperty failed:', error);
+    // Linking stays best effort, but not silent: this failed unnoticed for
+    // six weeks and left every new project without its home.
+    toast.error(i18n.t('addresses.linkFailed'));
     return null;
   }
   return data.id;

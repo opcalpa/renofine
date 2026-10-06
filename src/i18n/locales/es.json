@@ -7912,7 +7912,8 @@
       "wrongEmail": "Esta invitación es para otro correo. Inicia sesión con el correo invitado o pide una nueva invitación.",
       "expired": "La invitación ha caducado. Pide una nueva.",
       "generic": "La invitación ya no existe o ya se ha usado."
-    }
+    },
+    "linkFailed": "El proyecto se guardó, pero no se pudo vincular su dirección. Puedes elegir la dirección en los ajustes del proyecto."
   },
   "importReview": {
     "title": "Check the import",
