@@ -227,7 +227,8 @@ export function useBudgetData(projectId: string): UseBudgetDataResult {
       // Build consumed-by-source map: source_material_id → sum of purchase costs
       const consumedBySourceId = new Map<string, number>();
       for (const m of purchaseMaterials) {
-        if (m.source_material_id) {
+        // A declined (rejected/voided) purchase never consumed anything.
+        if (m.source_material_id && m.status !== "declined") {
           const cost = m.price_total ?? (((m.quantity || 0) * (m.price_per_unit || 0)) || 0);
           consumedBySourceId.set(m.source_material_id, (consumedBySourceId.get(m.source_material_id) || 0) + cost);
         }

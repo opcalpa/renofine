@@ -8045,5 +8045,33 @@
     "hoursDeclined": "Abgelehnt",
     "myHoursTotal": "{{hours}} h in den letzten 14 Tagen",
     "showAllHours": "Alle anzeigen ({{count}})"
+  },
+  "budgetPayments": {
+    "select": "Auswählen",
+    "selectAll": "Alle sichtbaren auswählen",
+    "selectRow": "{{name}} auswählen",
+    "noneSelected": "Posten in der Tabelle auswählen",
+    "selected": "{{count}} ausgewählt · {{total}}",
+    "paid": "Bezahlt",
+    "paidAll": "Bezahlt, alle {{count}} Zeilen",
+    "partial": "Teilweise bezahlt…",
+    "unpaid": "Unbezahlt",
+    "declined": "Abgelehnt",
+    "done": "Fertig",
+    "menu": "Zahlung",
+    "paidTitle": "{{count}} Posten als bezahlt markieren",
+    "paidDescription": "Gesamt {{total}}. Das Zahlungsdatum bestimmt das Jahr des Steuerabzugs.",
+    "partialTitle": "Teilzahlung",
+    "partialDescription": "{{name}} · gesamt {{total}}",
+    "amount": "Bezahlter Betrag",
+    "date": "Wann wurde bezahlt?",
+    "confirm": "Speichern",
+    "donePaid": "{{count}} Posten als bezahlt markiert",
+    "donePartial": "Teilzahlung gespeichert",
+    "doneUnpaid": "{{count}} Posten als unbezahlt markiert",
+    "doneDeclined": "{{count}} Posten abgelehnt",
+    "undone": "Rückgängig gemacht",
+    "undoFailed": "Rückgängig fehlgeschlagen",
+    "failed": "Zahlung konnte nicht gespeichert werden"
   }
 }

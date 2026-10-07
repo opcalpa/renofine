@@ -8693,5 +8693,33 @@
     "waitingBadge_other": "{{count}} väntar",
     "imagesElsewhere": "Kvittobilderna finns inte på den här datorn",
     "imagesElsewhereBody": "Importen lästes i en annan webbläsare. Siffrorna är kvar, men du kan inte jämföra mot kvittofotot här — och godkänner du raderna sparas de utan bild."
+  },
+  "budgetPayments": {
+    "select": "Markera",
+    "selectAll": "Markera alla synliga",
+    "selectRow": "Markera {{name}}",
+    "noneSelected": "Markera poster i tabellen",
+    "selected": "{{count}} valda · {{total}}",
+    "paid": "Betald",
+    "paidAll": "Betald, alla {{count}} rader",
+    "partial": "Delbetald…",
+    "unpaid": "Obetald",
+    "declined": "Avslagen",
+    "done": "Klar",
+    "menu": "Betalning",
+    "paidTitle": "Markera {{count}} poster som betalda",
+    "paidDescription": "Totalt {{total}}. Betaldatumet styr vilket år ROT-avdraget hamnar på.",
+    "partialTitle": "Delbetalning",
+    "partialDescription": "{{name}} · totalt {{total}}",
+    "amount": "Betalt belopp",
+    "date": "När betalades det?",
+    "confirm": "Spara",
+    "donePaid": "{{count}} poster markerade betalda",
+    "donePartial": "Delbetalning sparad",
+    "doneUnpaid": "{{count}} poster markerade obetalda",
+    "doneDeclined": "{{count}} poster avslagna",
+    "undone": "Ångrat",
+    "undoFailed": "Kunde inte ångra",
+    "failed": "Kunde inte spara betalningen"
   }
 }

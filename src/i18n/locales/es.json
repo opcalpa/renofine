@@ -8045,5 +8045,33 @@
     "hoursDeclined": "Rechazado",
     "myHoursTotal": "{{hours}} h en los últimos 14 días",
     "showAllHours": "Ver todo ({{count}})"
+  },
+  "budgetPayments": {
+    "select": "Seleccionar",
+    "selectAll": "Seleccionar todos",
+    "selectRow": "Seleccionar {{name}}",
+    "noneSelected": "Selecciona partidas en la tabla",
+    "selected": "{{count}} seleccionadas · {{total}}",
+    "paid": "Pagado",
+    "paidAll": "Pagado, las {{count}} líneas",
+    "partial": "Pagado parcialmente…",
+    "unpaid": "No pagado",
+    "declined": "Rechazado",
+    "done": "Listo",
+    "menu": "Pago",
+    "paidTitle": "Marcar {{count}} partidas como pagadas",
+    "paidDescription": "Total {{total}}. La fecha de pago decide el año de la deducción fiscal.",
+    "partialTitle": "Pago parcial",
+    "partialDescription": "{{name}} · total {{total}}",
+    "amount": "Importe pagado",
+    "date": "¿Cuándo se pagó?",
+    "confirm": "Guardar",
+    "donePaid": "{{count}} partidas marcadas pagadas",
+    "donePartial": "Pago parcial guardado",
+    "doneUnpaid": "{{count}} partidas marcadas no pagadas",
+    "doneDeclined": "{{count}} partidas rechazadas",
+    "undone": "Deshecho",
+    "undoFailed": "No se pudo deshacer",
+    "failed": "No se pudo guardar el pago"
   }
 }

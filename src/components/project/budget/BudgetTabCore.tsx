@@ -64,6 +64,13 @@ import { useBudgetTree } from "./shared/useBudgetTree";
 import { renderCell, renderFooterCell } from "./shared/cellRenderers";
 import { BudgetToolbar } from "./shared/BudgetToolbar";
 import { ReadOnlyBudgetView } from "./ReadOnlyBudgetView";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useBudgetSelection } from "./shared/useBudgetSelection";
+import { useBudgetPaymentActions } from "./shared/useBudgetPaymentActions";
+import { BudgetBulkBar } from "./shared/BudgetBulkBar";
+import { BudgetPaymentDialog } from "./shared/BudgetPaymentDialog";
+import { RowPaymentMenu } from "./shared/RowPaymentMenu";
+import { SelectCheckbox } from "./shared/SelectCheckbox";
 
 // Status badge colors for combined status column
 // Status badge colors now come from shared getStatusBadgeColor()
@@ -700,6 +707,11 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
     setAtaExpanded,
   } = useBudgetTree({ filtered, ataRows, purchaseOrderInfo, groupBy, collapsedGroups });
 
+  // "All" means every payable row the current filters let through, collapsed or not.
+  const selectionPool = useMemo(() => [...filtered, ...ataRows], [filtered, ataRows]);
+  const selection = useBudgetSelection(selectionPool);
+  const payments = useBudgetPaymentActions(fetchData, selection.clear);
+
 
   const clearAllFilters = () => {
     setSearchQuery("");
@@ -821,7 +833,16 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
       />
 
       {/* Table Section */}
-      <div className="mt-6 mb-2 flex items-center justify-between">
+      <div className="mt-6 mb-2 flex flex-wrap items-center justify-between gap-2">
+        <BudgetBulkBar
+          active={selection.active}
+          selectedRows={selection.selectedRows}
+          busy={payments.busy}
+          currency={currency}
+          onStart={selection.start}
+          onStop={selection.stop}
+          onRun={payments.run}
+        />
         <span className="text-xs text-muted-foreground md:hidden flex items-center gap-1">
           ← {t('budget.swipeToSeeMore', 'Svep för mer')} →
         </span>
@@ -867,6 +888,14 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                   onContextMenu={(e) => handleColContextMenu(e, col.key)}
                 >
                   <div className="inline-flex items-center gap-1">
+                    {idx === 0 && selection.active && (
+                      <Checkbox
+                        className="mr-1"
+                        checked={selection.allState}
+                        onCheckedChange={selection.toggleAll}
+                        aria-label={t("budgetPayments.selectAll", "Markera alla synliga")}
+                      />
+                    )}
                     <button
                       className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
                       onClick={() => handleSort(col.key)}
@@ -880,16 +909,13 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                 </th>
                 );
               })}
-              {/* Actions column header (builder only) */}
-              {isBuilder && (
-                <th className={`kicker px-3 py-2.5 w-20${compactRows ? " py-1 text-xs h-8" : ""}`} />
-              )}
+              <th className={`kicker px-3 py-2.5 w-20${compactRows ? " py-1 text-xs h-8" : ""}`} />
             </tr>
           </thead>
           <tbody>
             {displayRows.length === 0 && !isAddingRow ? (
               <tr className="border-b last:border-b-0 hover:bg-muted/30 transition-colors">
-                <td colSpan={visibleColumns.length + (isBuilder ? 1 : 0)} className="px-3 py-2.5 text-center py-8 text-muted-foreground">
+                <td colSpan={visibleColumns.length + 1} className="px-3 py-2.5 text-center py-8 text-muted-foreground">
                   {t('budget.noBudgetItems')}
                 </td>
               </tr>
@@ -904,7 +930,7 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                     className={`border-b last:border-b-0 hover:bg-muted/30 transition-colors cursor-pointer hover:bg-muted/50 bg-blue-50/50 border-t-2 border-blue-200${compactRows ? " h-8" : ""}`}
                     onClick={() => setUnlinkedExpanded(!unlinkedExpanded)}
                   >
-                    <td colSpan={visibleColumns.length + (isBuilder ? 1 : 0)} className="px-3 py-2.5 py-2">
+                    <td colSpan={visibleColumns.length + 1} className="px-3 py-2.5 py-2">
                       <div className="flex items-center gap-2">
                         <ChevronDown className={`h-4 w-4 text-blue-500 transition-transform ${unlinkedExpanded ? "" : "-rotate-90"}`} />
                         <ShoppingCart className="h-4 w-4 text-blue-500" />
@@ -923,7 +949,7 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                     className={`border-b last:border-b-0 hover:bg-muted/30 transition-colors cursor-pointer hover:bg-muted/50 bg-orange-50/60 border-t-2 border-orange-300${compactRows ? " h-8" : ""}`}
                     onClick={() => setAtaExpanded(!ataExpanded)}
                   >
-                    <td colSpan={visibleColumns.length + (isBuilder ? 1 : 0)} className="px-3 py-2.5 py-2">
+                    <td colSpan={visibleColumns.length + 1} className="px-3 py-2.5 py-2">
                       <div className="flex items-center gap-2">
                         <ChevronDown className={`h-4 w-4 text-orange-500 transition-transform ${ataExpanded ? "" : "-rotate-90"}`} />
                         <Badge variant="outline" className="text-xs text-orange-700 border-orange-300 bg-orange-100">{t('budget.addition', 'Tillägg')}</Badge>
@@ -946,7 +972,7 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                     className={`border-b last:border-b-0 hover:bg-muted/30 transition-colors cursor-pointer hover:bg-muted/50 bg-primary/5 border-t-2 border-primary/20${compactRows ? " h-8" : ""}`}
                     onClick={() => toggleGroupCollapse(rowMeta._groupKey!)}
                   >
-                    <td colSpan={visibleColumns.length + (isBuilder ? 1 : 0)} className="px-3 py-2.5 py-2">
+                    <td colSpan={visibleColumns.length + 1} className="px-3 py-2.5 py-2">
                       <div className="flex items-center gap-2">
                         <ChevronDown className={`h-4 w-4 text-primary transition-transform ${collapsedGroups.has(rowMeta._groupKey!) ? "-rotate-90" : ""}`} />
                         <span className="text-sm font-semibold">{row.name}</span>
@@ -985,15 +1011,21 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                       key={col.key}
                       className={`px-3 py-2.5 ${col.align === "right" ? "text-right" : ""}${compactRows ? " py-0.5 px-2 text-xs" : " text-sm"}${row.isChild && compactRows ? " text-[11px]" : ""}${colIdx === 0 ? ` sticky left-0 z-10 ${rowBg || "bg-card"} after:content-[''] after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-border` : ""}`}
                     >
-                      {renderCell(col, row, cellCtx)}
+                      {colIdx === 0 && selection.active ? (
+                        <div className="flex items-center gap-2">
+                          <SelectCheckbox row={row} selection={selection} />
+                          <div className="min-w-0 flex-1">{renderCell(col, row, cellCtx)}</div>
+                        </div>
+                      ) : (
+                        renderCell(col, row, cellCtx)
+                      )}
                     </td>
                   ))}
-                  {/* Row Actions (builder only) */}
-                  {isBuilder && (
-                    <td className={`px-3 py-2.5 ${compactRows ? "py-0.5 px-1" : "px-2"}`} onClick={(e) => e.stopPropagation()}>
+                  <td className={`px-3 py-2.5 ${compactRows ? "py-0.5 px-1" : "px-2"}`} onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center gap-0.5">
+                        <RowPaymentMenu rows={selection.linesOf(row)} compact={compactRows} onRun={payments.run} />
                         {/* +Inköp button for material budget posts */}
-                        {isBudgetPostRow && !row.id.startsWith("__") && (
+                        {isBuilder && isBudgetPostRow && !row.id.startsWith("__") && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -1004,7 +1036,7 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                             <Plus className={compactRows ? "h-3 w-3" : "h-4 w-4"} />
                           </Button>
                         )}
-                        {!(row as DisplayRow).isPoHeader && (
+                        {isBuilder && !(row as DisplayRow).isPoHeader && (
                           <>
                             <Button
                               variant="ghost"
@@ -1028,7 +1060,6 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                         )}
                       </div>
                     </td>
-                  )}
                 </tr>
                 );
               })
@@ -1160,7 +1191,7 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
                     {renderFooterCell(col, footerCtx)}
                   </td>
                 ))}
-                {isBuilder && <td className="px-3 py-2.5" />}
+                <td className="px-3 py-2.5" />
               </tr>
             </tfoot>
           </table>
@@ -1250,6 +1281,14 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
           </button>
         </div>
       )}
+
+      <BudgetPaymentDialog
+        pending={payments.pending}
+        busy={payments.busy}
+        currency={currency}
+        onCancel={payments.cancel}
+        onConfirm={payments.confirm}
+      />
 
       {/* Task Edit Dialog */}
       <TaskEditDialog

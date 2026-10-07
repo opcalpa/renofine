@@ -8693,5 +8693,33 @@
     "waitingBadge_other": "{{count}} waiting",
     "imagesElsewhere": "The receipt images are not on this computer",
     "imagesElsewhereBody": "This import was read in another browser. The numbers are here, but you cannot compare them against the receipt photo — and rows you approve are saved without an image."
+  },
+  "budgetPayments": {
+    "select": "Select",
+    "selectAll": "Select all visible",
+    "selectRow": "Select {{name}}",
+    "noneSelected": "Select posts in the table",
+    "selected": "{{count}} selected · {{total}}",
+    "paid": "Paid",
+    "paidAll": "Paid, all {{count}} lines",
+    "partial": "Partly paid…",
+    "unpaid": "Unpaid",
+    "declined": "Rejected",
+    "done": "Done",
+    "menu": "Payment",
+    "paidTitle": "Mark {{count}} posts as paid",
+    "paidDescription": "Total {{total}}. The payment date decides which year the ROT deduction lands in.",
+    "partialTitle": "Partial payment",
+    "partialDescription": "{{name}} · total {{total}}",
+    "amount": "Amount paid",
+    "date": "When was it paid?",
+    "confirm": "Save",
+    "donePaid": "{{count}} posts marked paid",
+    "donePartial": "Partial payment saved",
+    "doneUnpaid": "{{count}} posts marked unpaid",
+    "doneDeclined": "{{count}} posts rejected",
+    "undone": "Undone",
+    "undoFailed": "Could not undo",
+    "failed": "Could not save the payment"
   }
 }

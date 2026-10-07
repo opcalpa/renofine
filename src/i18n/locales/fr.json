@@ -8045,5 +8045,33 @@
     "hoursDeclined": "Refusé",
     "myHoursTotal": "{{hours}} h sur les 14 derniers jours",
     "showAllHours": "Tout afficher ({{count}})"
+  },
+  "budgetPayments": {
+    "select": "Sélectionner",
+    "selectAll": "Tout sélectionner",
+    "selectRow": "Sélectionner {{name}}",
+    "noneSelected": "Sélectionnez des postes",
+    "selected": "{{count}} sélectionnés · {{total}}",
+    "paid": "Payé",
+    "paidAll": "Payé, toutes les {{count}} lignes",
+    "partial": "Partiellement payé…",
+    "unpaid": "Non payé",
+    "declined": "Refusé",
+    "done": "Terminé",
+    "menu": "Paiement",
+    "paidTitle": "Marquer {{count}} postes comme payés",
+    "paidDescription": "Total {{total}}. La date de paiement détermine l'année de la déduction fiscale.",
+    "partialTitle": "Paiement partiel",
+    "partialDescription": "{{name}} · total {{total}}",
+    "amount": "Montant payé",
+    "date": "Date du paiement ?",
+    "confirm": "Enregistrer",
+    "donePaid": "{{count}} postes marqués payés",
+    "donePartial": "Paiement partiel enregistré",
+    "doneUnpaid": "{{count}} postes marqués non payés",
+    "doneDeclined": "{{count}} postes refusés",
+    "undone": "Annulé",
+    "undoFailed": "Impossible d'annuler",
+    "failed": "Impossible d'enregistrer le paiement"
   }
 }
