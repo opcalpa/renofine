@@ -21,6 +21,7 @@ import type { AtaSuggestion } from '@/services/agent/ataSuggestion';
 import { purchaseQuestion } from './purchaseQuestion';
 import { PurchaseQuestionBox, PurchaseRowMenu, type PurchaseRowHandlers } from './PurchaseRowActions';
 import { kr } from './purchaseQuestion';
+import { ReceiptThumb } from './ReceiptThumb';
 
 export const NO_ROOM = '__none__';
 
@@ -298,6 +299,8 @@ interface PurchaseListProps {
   selectedId: string | null;
   linkedIds: Set<string>;
   onSelect: (id: string) => void;
+  /** Open the row's document image. Selecting a row no longer does. */
+  onShowImage: (id: string) => void;
   onToggle: (id: string, keep: boolean) => void;
   onRoom: (id: string, value: string) => void;
   /** One corrected field on one row. Nothing reaches the DB until Genomför. */
@@ -341,6 +344,7 @@ export function PurchaseList({
   selectedId,
   linkedIds,
   onSelect,
+  onShowImage,
   onToggle,
   onRoom,
   onField,
@@ -459,6 +463,7 @@ export function PurchaseList({
               selected={selectedId === row.id}
               linked={linkedIds.has(row.id)}
               onSelect={() => onSelect(row.id)}
+              onShowImage={() => onShowImage(row.id)}
               onToggle={() => onToggle(row.id, !row.kept)}
               onRoom={(value) => onRoom(row.id, value)}
               onField={(field, value) => onField(row.id, field, value)}
@@ -511,6 +516,7 @@ function PurchaseRowView({
   selected,
   linked,
   onSelect,
+  onShowImage,
   onToggle,
   onRoom,
   onField,
@@ -532,6 +538,7 @@ function PurchaseRowView({
   selected: boolean;
   linked: boolean;
   onSelect: () => void;
+  onShowImage: () => void;
   onToggle: () => void;
   onRoom: (value: string) => void;
   onField: (field: PurchaseField, value: string) => void;
@@ -574,7 +581,7 @@ function PurchaseRowView({
     onDismissAta,
     onReread,
     onSaveAsDocument,
-    onShowImage: onSelect,
+    onShowImage,
   };
 
   /**
@@ -634,6 +641,7 @@ function PurchaseRowView({
           onChange={onToggle}
           aria-label={t('importReview.purchases.keep', 'Ta med')}
         />
+        <ReceiptThumb row={row} onOpen={onShowImage} />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2.5">
             <EditableValue
@@ -848,6 +856,7 @@ export function PurchaseToolbar({
   counts,
   shownCount,
   onBulk,
+  onCompareWithFile,
 }: {
   query: string;
   onQuery: (q: string) => void;
@@ -856,6 +865,8 @@ export function PurchaseToolbar({
   counts: Record<PurchaseFilter, number>;
   shownCount: number;
   onBulk: (keep: boolean) => void;
+  /** Second opinion — offered from ~20 rows, where a typo-level misread hides. */
+  onCompareWithFile?: () => void;
 }) {
   const { t } = useTranslation();
   const allChips: Array<{ id: PurchaseFilter; label: string }> = [
@@ -925,8 +936,25 @@ export function PurchaseToolbar({
           <DropdownMenuItem onSelect={() => onBulk(false)}>
             {t('importReview.purchases.bulkDrop', 'Bocka ur alla')}
           </DropdownMenuItem>
+          {onCompareWithFile && (
+            <DropdownMenuItem onSelect={onCompareWithFile}>
+              {t('secondOpinion.open', 'Jämför med en fil')}
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {/* The offer stays visible as one line rather than a banner across the
+          page: useful at fifty receipts, noise above the questions. */}
+      {onCompareWithFile && (
+        <button
+          type="button"
+          onClick={onCompareWithFile}
+          className="basis-full text-left text-[11px] text-muted-foreground hover:text-foreground"
+        >
+          {t('secondOpinion.offerShort', 'Många kvitton — dubbelkolla mot en annan tolkning?')}{' '}
+          <span className="text-primary">{t('secondOpinion.open', 'Jämför med en fil')} →</span>
+        </button>
+      )}
     </>
   );
 }

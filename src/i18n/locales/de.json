@@ -8093,7 +8093,8 @@
       "showImage": "Bild anzeigen",
       "pairPrefix": "Derselbe Beleg wie",
       "pairSuffix": "? Dann wird es ein Einkauf mit zwei Seiten."
-    }
+    },
+    "panelHint": "Klicke auf das Bild, um das Original zu sehen. Eine abgewählte Zeile hält Einkauf und Bild aus dem Projekt heraus."
   },
   "field": {
     "intent": {
@@ -8176,6 +8177,17 @@
     "tileSub": "Import {{when}} · {{files}} files read",
     "tileHint": "Reconcile →",
     "history": "Earlier imports",
-    "openFailed": "Could not open the import"
+    "openFailed": "Could not open the import",
+    "tileMenu": "Weitere Optionen für den Import",
+    "discardAction": "Import verwerfen…",
+    "discardTitle": "Import verwerfen?",
+    "discardConfirm": "Verwerfen",
+    "discarded": "Der Import wurde verworfen",
+    "discardedHint": "Die Dateien bleiben in Dateien.",
+    "discardBody_one": "Die Prüfung von {{count}} Einkauf verschwindet, nichts davon wird ins Projekt übernommen. Die Dateien bleiben in Dateien.",
+    "discardBody_other": "Die Prüfung von {{count}} Einkäufen verschwindet, nichts davon wird ins Projekt übernommen. Die Dateien bleiben in Dateien."
+  },
+  "secondOpinion": {
+    "offerShort": "Viele Belege — mit einer anderen Auswertung abgleichen?"
   }
 }

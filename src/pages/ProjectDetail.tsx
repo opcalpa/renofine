@@ -1091,6 +1091,21 @@ const ProjectDetail = () => {
     });
   };
 
+  /** "Kasta importen" from the tile: the run, and this browser's copy of it. */
+  const discardWaitingRun = async (run: ImportRunSummary) => {
+    await finishImportRun(run.id, 'discarded');
+    if (project?.id) {
+      const journal = await loadImportJournal(project.id);
+      if (journal?.session.runId === run.id) await clearImportJournal(project.id);
+    }
+    if (recoverableImport?.session.runId === run.id) setRecoverableImport(null);
+    setRunsReloadKey((k) => k + 1);
+    toast({
+      title: t('importRuns.discarded', 'Importen är kastad'),
+      description: t('importRuns.discardedHint', 'Filerna ligger kvar i Filer.'),
+    });
+  };
+
   /** Throw away a journaled import. The files are already in Files either way. */
   const handleDiscardRecoverableImport = () => {
     if (project?.id) void clearImportJournal(project.id);
@@ -2315,7 +2330,13 @@ const ProjectDetail = () => {
               projectName={project.name}
               importTile={
                 waitingRun ? (
-                  <ImportReviewTile run={waitingRun} opening={openingRun} onOpen={openWaitingRun} />
+                  <ImportReviewTile
+                    run={waitingRun}
+                    opening={openingRun}
+                    onOpen={openWaitingRun}
+                    onShowHistory={showImportHistory}
+                    onDiscard={permissions.isOwner ? discardWaitingRun : undefined}
+                  />
                 ) : undefined
               }
               onShowImports={importRuns.length > 0 ? showImportHistory : undefined}

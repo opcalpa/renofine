@@ -5,7 +5,7 @@ import { loadAtaBudgetContext } from '@/services/agent/ataBudgetContext';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { MultiSection, type MultiSectionTab } from '@/components/ui/multi-section';
 import { captureDocument, peekAttachment } from '@/services/agent/documentCapture';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -36,9 +36,9 @@ import type { CsvRow, FieldDiff, MatchTarget } from '@/lib/secondOpinionCsv';
  * question that actually matters when the folder describes a home the person
  * already described: which of these rooms are the rooms you already have?
  *
- * Left: the files, and the original of whichever one is selected — so the
- * interpretation can be checked against the document it came from.
- * Right: what will happen, editable.
+ * The list says what will happen, editable; each purchase carries its receipt
+ * as a thumbnail, and the original opens in a dialog — so the interpretation
+ * can be checked against the document it came from.
  */
 
 type CreateRoomAction = Extract<ProposalAction, { type: 'create_room' }>;
@@ -560,6 +560,12 @@ export function ImportReviewPage({
   const handleSelectPurchase = useCallback((proposalId: string) => {
     setSelectedFileId(null);
     setSelectedPurchaseId((prev) => (prev === proposalId ? null : proposalId));
+  }, []);
+
+  /** The row's image, in the dialog — from its thumbnail or "Visa bilden". */
+  const handleShowPurchaseImage = useCallback((proposalId: string) => {
+    setSelectedFileId(null);
+    setSelectedPurchaseId(proposalId);
     setPreviewOpen(true);
   }, []);
 
@@ -807,23 +813,9 @@ export function ImportReviewPage({
         counts={filterCounts}
         shownCount={shownRows.length}
         onBulk={handleBulk}
+        onCompareWithFile={worthSecondOpinion && !secondOpinionOpen ? () => setSecondOpinionOpen(true) : undefined}
       />
     ) : undefined;
-
-  const secondOpinionBar =
-    activeTab === 'purchases' && worthSecondOpinion && !secondOpinionOpen ? (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-xs">
-        <span className="min-w-0 text-muted-foreground">
-          {t(
-            'secondOpinion.offer',
-            'Många kvitton på en gång. Vill du dubbelkolla dem mot en tolkning från en annan AI?'
-          )}
-        </span>
-        <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => setSecondOpinionOpen(true)}>
-          {t('secondOpinion.open', 'Jämför med en fil')}
-        </Button>
-      </div>
-    ) : null;
 
   const footer =
     activeTab === 'purchases' ? (
@@ -908,7 +900,7 @@ export function ImportReviewPage({
       title={t('importReview.panelTitle', 'Vad jag tror att filerna är')}
       hint={t(
         'importReview.panelHint',
-        'Klicka på en rad för att se bilden bredvid. Bockar du ur en rad tas varken inköpet eller bilden in i projektet.'
+        'Klicka på bilden för att se originalet. En urbockad rad håller både inköpet och bilden utanför projektet.'
       )}
       tabs={tabs}
       active={activeTab}
@@ -924,6 +916,7 @@ export function ImportReviewPage({
           selectedId={selectedPurchaseId}
           linkedIds={highlightedIds}
           onSelect={handleSelectPurchase}
+          onShowImage={handleShowPurchaseImage}
           onToggle={handleToggle}
           onRoom={handlePurchaseRoom}
           onField={handleField}
@@ -1034,7 +1027,6 @@ export function ImportReviewPage({
         </div>
       </header>
 
-      {secondOpinionBar}
       {secondOpinionOpen && (
         <SecondOpinionPanel
           targets={matchTargets}
@@ -1044,29 +1036,19 @@ export function ImportReviewPage({
         />
       )}
 
-      {isMobile ? (
-        <>
-          {body}
-          {/* The preview is a bottom sheet on mobile: a phone cannot hold the
-              list and the document side by side, and the list is where the
-              decisions are made. */}
-          <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
-            <SheetContent side="bottom" className="h-[84vh] overflow-y-auto">
-              <SheetHeader className="text-left">
-                <SheetTitle className="text-base">
-                  {selectedRow?.vendor ?? selectedFile?.name ?? t('importReview.preview.title', 'Dokumentet')}
-                </SheetTitle>
-              </SheetHeader>
-              <div className="mt-3">{preview}</div>
-            </SheetContent>
-          </Sheet>
-        </>
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,47fr)_minmax(0,53fr)]">
-          {body}
-          <div className="min-w-0">{preview}</div>
-        </div>
-      )}
+      {body}
+      {/* One dialog on every screen: a bottom sheet on a phone, a card on a
+          desktop. The fixed 47/53 panel spent half the page on one image. */}
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent size="4xl" className="max-h-[92vh] overflow-y-auto">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-base">
+              {selectedRow?.vendor ?? selectedFile?.name ?? t('importReview.preview.title', 'Dokumentet')}
+            </DialogTitle>
+          </DialogHeader>
+          {preview}
+        </DialogContent>
+      </Dialog>
 
       <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 border-t bg-background/95 py-3 backdrop-blur">
         <p className="text-xs text-muted-foreground">

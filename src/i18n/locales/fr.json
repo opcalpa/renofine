@@ -8093,7 +8093,8 @@
       "showImage": "Afficher l'image",
       "pairPrefix": "Même reçu que",
       "pairSuffix": " ? Cela devient alors un achat de deux pages."
-    }
+    },
+    "panelHint": "Cliquez sur l'image pour voir l'original. Une ligne décochée garde l'achat et l'image hors du projet."
   },
   "field": {
     "intent": {
@@ -8176,6 +8177,17 @@
     "tileSub": "Import {{when}} · {{files}} files read",
     "tileHint": "Reconcile →",
     "history": "Earlier imports",
-    "openFailed": "Could not open the import"
+    "openFailed": "Could not open the import",
+    "tileMenu": "Plus d'options pour l'import",
+    "discardAction": "Abandonner l'import…",
+    "discardTitle": "Abandonner l'import ?",
+    "discardConfirm": "Abandonner",
+    "discarded": "L'import est abandonné",
+    "discardedHint": "Les fichiers restent dans Fichiers.",
+    "discardBody_one": "La vérification de {{count}} achat disparaît et rien n'est ajouté au projet. Les fichiers restent dans Fichiers.",
+    "discardBody_other": "La vérification de {{count}} achats disparaît et rien n'est ajouté au projet. Les fichiers restent dans Fichiers."
+  },
+  "secondOpinion": {
+    "offerShort": "Beaucoup de reçus — vérifier avec une autre lecture ?"
   }
 }

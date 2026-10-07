@@ -8093,7 +8093,8 @@
       "showImage": "Mostrar la imagen",
       "pairPrefix": "¿El mismo recibo que",
       "pairSuffix": "? Entonces será una compra con dos páginas."
-    }
+    },
+    "panelHint": "Haz clic en la imagen para ver el original. Una fila desmarcada deja la compra y la imagen fuera del proyecto."
   },
   "field": {
     "intent": {
@@ -8176,6 +8177,17 @@
     "tileSub": "Import {{when}} · {{files}} files read",
     "tileHint": "Reconcile →",
     "history": "Earlier imports",
-    "openFailed": "Could not open the import"
+    "openFailed": "Could not open the import",
+    "tileMenu": "Más opciones para la importación",
+    "discardAction": "Descartar la importación…",
+    "discardTitle": "¿Descartar la importación?",
+    "discardConfirm": "Descartar",
+    "discarded": "La importación se ha descartado",
+    "discardedHint": "Los archivos siguen en Archivos.",
+    "discardBody_one": "La revisión de {{count}} compra desaparece y nada se añade al proyecto. Los archivos siguen en Archivos.",
+    "discardBody_other": "La revisión de {{count}} compras desaparece y nada se añade al proyecto. Los archivos siguen en Archivos."
+  },
+  "secondOpinion": {
+    "offerShort": "Muchos recibos: ¿comprobar con otra lectura?"
   }
 }

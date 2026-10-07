@@ -8492,7 +8492,7 @@
       "discard": "Kasta"
     },
     "panelTitle": "Vad jag tror att filerna är",
-    "panelHint": "Klicka på en rad för att se bilden bredvid. Bockar du ur en rad tas varken inköpet eller bilden in i projektet.",
+    "panelHint": "Klicka på bilden för att se originalet. En urbockad rad håller både inköpet och bilden utanför projektet.",
     "leadV2": "Jag läste igenom mappen och gissade vad varje fil är. Titta igenom förslagen, rätta det som blev fel och bocka ur det som inte hör hemma.",
     "leadNothingYet": "Ingenting läggs in i projektet förrän du trycker Genomför.",
     "statFiles": "{{files}} filer lästa",
@@ -8761,7 +8761,8 @@
       "vendorAmount": "matchad på leverantör och belopp",
       "vendorDateAmount": "matchad på leverantör, datum och ungefärligt belopp",
       "vendorDateOnly": "matchad på leverantör och datum"
-    }
+    },
+    "offerShort": "Många kvitton — dubbelkolla mot en annan tolkning?"
   },
   "importRuns": {
     "title": "Importer",
@@ -8794,7 +8795,15 @@
     "tileSub": "Import {{when}} · {{files}} filer lästa",
     "tileHint": "Stäm av →",
     "history": "Tidigare importer",
-    "openFailed": "Kunde inte öppna importen"
+    "openFailed": "Kunde inte öppna importen",
+    "tileMenu": "Fler val för importen",
+    "discardAction": "Kasta importen…",
+    "discardTitle": "Kasta importen?",
+    "discardConfirm": "Kasta",
+    "discarded": "Importen är kastad",
+    "discardedHint": "Filerna ligger kvar i Filer.",
+    "discardBody_one": "Granskningen av {{count}} inköp försvinner och inget av det läggs in i projektet. Filerna ligger kvar i Filer.",
+    "discardBody_other": "Granskningen av {{count}} inköp försvinner och inget av det läggs in i projektet. Filerna ligger kvar i Filer."
   },
   "budgetPayments": {
     "select": "Markera",

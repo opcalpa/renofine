@@ -8492,7 +8492,7 @@
       "discard": "Discard"
     },
     "panelTitle": "What I think the files are",
-    "panelHint": "Click a row to see the image beside it. Unchecking a row keeps both the purchase and the image out of the project.",
+    "panelHint": "Click the image to see the original. Unchecking a row keeps both the purchase and the image out of the project.",
     "leadV2": "I read through the folder and guessed what each file is. Look through the suggestions, correct what went wrong and uncheck what does not belong.",
     "leadNothingYet": "Nothing is added to the project until you press Apply.",
     "statFiles": "{{files}} files read",
@@ -8761,7 +8761,8 @@
       "vendorAmount": "matched on vendor and amount",
       "vendorDateAmount": "matched on vendor, date and approximate amount",
       "vendorDateOnly": "matched on vendor and date"
-    }
+    },
+    "offerShort": "Lots of receipts — double-check against another reading?"
   },
   "importRuns": {
     "title": "Imports",
@@ -8794,7 +8795,15 @@
     "tileSub": "Import {{when}} · {{files}} files read",
     "tileHint": "Reconcile →",
     "history": "Earlier imports",
-    "openFailed": "Could not open the import"
+    "openFailed": "Could not open the import",
+    "tileMenu": "More options for the import",
+    "discardAction": "Discard the import…",
+    "discardTitle": "Discard the import?",
+    "discardConfirm": "Discard",
+    "discarded": "The import is discarded",
+    "discardedHint": "The files stay in Files.",
+    "discardBody_one": "The review of {{count}} purchase goes away and none of it is added to the project. The files stay in Files.",
+    "discardBody_other": "The review of {{count}} purchases goes away and none of it is added to the project. The files stay in Files."
   },
   "budgetPayments": {
     "select": "Select",
