@@ -1,0 +1,388 @@
+# Renofine - Project Instructions
+
+This file defines the core principles and rules for the Renofine codebase.
+These rules ensure clean, lightweight, responsive code built for manageable scale.
+
+## Tech Stack
+
+- **Core:** React 18 + TypeScript, Vite, Tailwind CSS
+- **State:** Zustand (global), React Query (server state)
+- **Database:** Supabase (PostgreSQL, auth, storage)
+- **Canvas:** React-Konva / Konva.js
+- **UI:** shadcn/ui, Radix UI, Sonner (toasts)
+- **i18n:** i18next (Swedish primary)
+
+## Project Structure
+
+```
+src/
+├── components/
+│   ├── ui/                    # Reusable UI primitives (shadcn/ui)
+│   ├── floormap/              # Floor planner canvas & tools
+│   │   ├── shapes/            # Extracted shape components
+│   │   │   ├── WallShape.tsx  # Wall/line with measurements
+│   │   │   ├── RoomShape.tsx  # Room polygons with vertex editing
+│   │   │   ├── BasicShapes.tsx # Rectangle, Circle, Text, Freehand
+│   │   │   ├── LibraryShapes.tsx # Symbol & Object library shapes
+│   │   │   ├── types.ts       # Shared shape interfaces
+│   │   │   └── index.ts       # Clean exports
+│   │   ├── canvas/            # Canvas utilities & constants
+│   │   │   ├── constants.ts   # MIN_ZOOM, MAX_ZOOM, admin defaults
+│   │   │   └── utils/         # throttle, dragSystem, etc.
+│   │   ├── store.ts           # Zustand store for floor map state
+│   │   └── UnifiedKonvaCanvas.tsx # Main canvas component (~2900 lines)
+│   └── project/               # Project management components
+├── pages/                     # Top-level route components
+├── hooks/                     # Custom React hooks
+├── lib/                       # Utility functions & helpers
+├── services/                  # External API integrations
+├── integrations/              # Supabase client & types
+└── i18n/                      # Internationalization
+
+supabase/
+├── migrations/                # Database schema changes (timestamped)
+└── *.sql                      # Ad-hoc SQL scripts (must be idempotent)
+```
+
+## Core Rules
+
+### Code Quality
+- **No `any` types** - use `unknown` if type is truly unknown
+- **No console.log in production** - only `console.error` for critical errors
+- **No dead code** - remove commented-out code immediately
+- **Files under 500 lines** - split larger files into modules
+- **Self-documenting code** - clear names, minimal comments
+
+### React Patterns
+- **Zustand for global state** - use `getState()` in callbacks to avoid stale closures
+- **Refs for non-reactive values** - canvas nodes, previous values
+- **useCallback with minimal deps** - read from store directly
+- **React.memo for expensive components** - not everywhere
+
+### Canvas (React-Konva)
+- **Coordinates in millimeters (mm)** - convert to pixels for rendering
+- **Formula:** `pixels = mm * pixelsPerMm * zoom`
+- **Grid snap:** Configurable (default 100mm)
+- **Performance:** `perfectDrawEnabled={false}`, `listening={false}` for decorative elements
+- **Throttle mouse events** to 16-50ms
+
+### Database (Supabase)
+- **Idempotent migrations** - use `IF NOT EXISTS`, `IF EXISTS`
+- **Always handle errors** - show toast to user
+- **RLS policies** on all tables
+- **Never modify existing migrations** - create new ones
+
+### User Experience
+- **Immediate feedback** for all actions (toast or visual)
+- **Loading states** for async operations
+- **Undo/Redo** for destructive actions
+- **Swedish UI** with English code/comments
+
+## Shape Component Architecture
+
+Shape components in `src/components/floormap/shapes/`:
+
+```typescript
+// All shapes implement ShapeComponentProps
+interface ShapeComponentProps {
+  shape: FloorMapShape;
+  isSelected: boolean;
+  onSelect: (evt?: KonvaEventObject<MouseEvent>) => void;
+  onTransform: (updates: Partial<FloorMapShape>) => void;
+  shapeRefsMap: Map<string, Konva.Node>;
+}
+
+// Extended props for shapes needing view context
+interface ShapeWithViewProps extends ShapeComponentProps {
+  viewState: { zoom: number; panX: number; panY: number };
+  scaleSettings: { pixelsPerMm: number };
+  projectSettings: { snapEnabled: boolean; showDimensions: boolean; unit: 'mm' | 'cm' | 'm' };
+}
+```
+
+## Keyboard Shortcuts
+
+- `Cmd/Ctrl + Z` - Undo
+- `Cmd/Ctrl + Shift + Z` (Mac) / `Ctrl + Y` (Win) - Redo
+- `Cmd/Ctrl + A` - Select all
+- `Cmd/Ctrl + C/V` - Copy/Paste
+- `Cmd/Ctrl + D` - Duplicate
+- `Cmd/Ctrl + S` - Save
+- `Delete/Backspace` - Delete selected
+- `Escape` - Cancel operation, return to select tool
+- `Space` (hold) - Pan mode
+- `Shift` (hold) - Rotation snapping (45°)
+
+## Common Patterns
+
+### Reading Store in Callbacks
+```typescript
+// GOOD - Fresh state, no dependencies
+const handleClick = useCallback(() => {
+  const shapes = useFloorMapStore.getState().shapes;
+  // use shapes...
+}, []);
+
+// BAD - Stale closure
+const shapes = useFloorMapStore(state => state.shapes);
+const handleClick = useCallback(() => {
+  // shapes might be stale!
+}, [shapes]);
+```
+
+### Coordinate Conversion
+```typescript
+// Screen → World (mm)
+const worldX = (screenX - panX) / zoom / pixelsPerMm;
+
+// World (mm) → Screen (pixels)
+const screenX = worldX * pixelsPerMm * zoom + panX;
+```
+
+### Error Handling
+```typescript
+const { data, error } = await supabase.from('shapes').select('*');
+if (error) {
+  console.error('Failed to load:', error);
+  toast.error('Kunde inte ladda data');
+  return;
+}
+```
+
+### Sidlayout — every full page gets the container frame, NO exceptions
+Every page-level view (a route, or a view that takes over a tab, like the
+import review) wraps its content in the app's page frame:
+```tsx
+<div className="container py-4 md:py-8 …">
+```
+`container` is the app-wide standard (20+ pages use it — it centers and adds
+horizontal padding). A page built as a bare `<div>` sits flush against the
+viewport edges and reads as broken (the import review shipped that way,
+2026-09-01). Checklist when creating ANY new page/full-tab view:
+1. Root element: `container py-4 md:py-8` (or copy the exact frame from a
+   neighboring page in the same tab).
+2. Sticky footers span the container, not the viewport.
+3. Compare side-by-side with an existing page at desktop AND mobile width
+   before calling it done — the frame is the first thing that shows.
+
+### Dialog width — use the `size` prop, NEVER `max-w-*` in className
+`DialogContent` is a full-width bottom sheet on mobile and a centered card on
+desktop, so its desktop width cap is a **responsive** `md:max-w-lg` in the base.
+A plain `max-w-2xl` in `className` is unprefixed → at `md+` the base's
+`md:max-w-lg` wins in the cascade and silently clips your dialog back to `lg`
+(512px). This is the recurring "popup too narrow / cut off" bug.
+```tsx
+// GOOD — width via the size prop (emits a correctly md:-prefixed class)
+<DialogContent size="4xl" className="max-h-[90vh] overflow-y-auto">
+
+// BAD — unprefixed max-w is overridden by the base md:max-w-lg on desktop
+<DialogContent className="max-w-4xl ...">   // renders at lg (512px), not 4xl
+```
+Sizes: `sm | md | lg | xl | 2xl | 3xl | 4xl | 5xl | 6xl | 7xl`. Same trap for
+padding: to change the base `md:p-6`, use a `md:`-prefixed class (`md:p-0`).
+
+### Button text that must wrap — put the class on the CHILD, not the Button
+`Button`'s base carries `whitespace-nowrap`, so an option-card button with a
+long hint runs off the right edge and the modal has to be scrolled sideways.
+Adding `whitespace-normal` to the Button **does nothing**: Tailwind emits
+`.whitespace-normal` before `.whitespace-nowrap` in the stylesheet, so at equal
+specificity nowrap wins regardless of the order you write the classes in.
+```tsx
+// GOOD — a declaration on the child beats the inherited value outright
+<Button className="h-auto justify-start py-4 text-left">
+  <Icon className="shrink-0" />
+  <span className="flex min-w-0 flex-col whitespace-normal">…</span>
+</Button>
+
+// BAD — same element, loses the cascade; text still refuses to wrap
+<Button className="h-auto whitespace-normal py-4">…</Button>
+```
+`min-w-0` is the other half — a flex child will not wrap until it may shrink.
+Same shape as the `max-w-*` trap above: **when a utility seems ignored, check
+the emitted CSS order before adding `!important`.**
+
+## File Naming
+
+- Components: `PascalCase.tsx` (e.g., `WallShape.tsx`)
+- Utilities: `camelCase.ts` (e.g., `dragSystem.ts`)
+- Types: `types.ts` or `ComponentName.types.ts`
+- Tests: `ComponentName.test.tsx`
+
+## Internationalization (i18n)
+
+- **No hardcoded UI strings** in components — use `t('namespace.key')` from `useTranslation()`
+- **Namespace convention:** `common.*` for shared terms (save, cancel, delete, etc.), component-specific namespaces for the rest (`statuses.*`, `purchases.*`, `floormap.*`, `files.*`, `overview.*`, `budget.*`, `taskPanel.*`, `taskDetail.*`, `roles.*`, etc.)
+- **New keys go in `en.json` first**, then add to `sv.json` (required), then `de.json`/`fr.json`/`es.json` (best effort)
+- **Constants with display labels** use `labelKey` pattern — render with `t(option.labelKey)`:
+  ```typescript
+  // In constants file
+  export const OPTIONS = [
+    { value: "existing", labelKey: "roomStatuses.existing" },
+  ];
+
+  // In component
+  {OPTIONS.map((opt) => (
+    <SelectItem key={opt.value} value={opt.value}>
+      {t(opt.labelKey)}
+    </SelectItem>
+  ))}
+  ```
+- **DB values are English keys** (e.g. `existing`, not `befintligt`) — translate at display time
+- **Fallback pattern:** `t('key', 'English fallback')` for keys that may not exist in all locales yet
+- **Status translation helper** for snake_case → camelCase mapping:
+  ```typescript
+  const statusKey = (s: string) => {
+    const map: Record<string, string> = {
+      to_do: 'toDo', in_progress: 'inProgress', on_hold: 'onHold',
+      new_construction: 'newConstruction', to_be_renovated: 'toBeRenovated',
+      not_paid: 'notPaid', partially_paid: 'partiallyPaid',
+    };
+    return map[s] || s;
+  };
+  // Usage: t(`statuses.${statusKey(task.status)}`)
+  ```
+
+### Locale file structure
+```
+src/i18n/locales/
+├── en.json   # Source of truth (all keys)
+├── sv.json   # Swedish (must stay in sync)
+├── de.json   # German
+├── fr.json   # French
+└── es.json   # Spanish
+```
+
+## Before Committing
+
+- [ ] No TypeScript errors
+- [ ] No console.log statements
+- [ ] No unused imports/variables
+- [ ] All props destructured correctly
+- [ ] User actions have feedback
+- [ ] Tested with multiple shapes on canvas
+- [ ] No hardcoded UI strings in components — use `t()` from `useTranslation()`
+- [ ] New i18n keys added to `en.json` and `sv.json`
+- [ ] `npm run test:e2e` passes after major changes
+
+## Pending Migrations & Deploy Steps
+
+**MANDATORY RULE:** Whenever you create new migration files, modify database schemas, or make changes that require remote actions (Supabase migrations, `git push`, edge function deploys, etc.), you MUST:
+
+1. **Immediately tell the user** what needs to be run, with exact commands
+2. **List every pending migration file** with its full path and a one-line summary of what it does
+3. **Provide the exact CLI commands** to apply them (e.g. `supabase db push`, `supabase functions deploy`)
+4. **Repeat this reminder** at the end of any session or commit where unapplied migrations exist
+
+Example format:
+```
+### Pending migrations (not yet applied to remote):
+1. `supabase/migrations/20260219110000_add_task_cost_estimation_fields.sql`
+   — Adds 6 cost columns to tasks table
+
+### Commands to apply:
+supabase db push
+```
+
+This prevents the situation where code references columns/tables that don't exist on the remote database.
+
+---
+
+## Persona System
+
+Renofine använder AI-personas för strategisk rådgivning. Personas finns i `.Codex/personas/`.
+
+### Aktiva personas
+
+| Persona | Fil | Fokusområde |
+|---------|-----|-------------|
+| CEO | `ceo.md` | Prioritering, strategi, beslut |
+| CRO | `cro.md` | Revenue, pricing, go-to-market, ICP |
+| UX-Designer | `ux-designer.md` | Layout, navigation, användarvänlighet |
+| CTO | `cto.md` | Arkitektur, säkerhet, prestanda |
+| Inredningsarkitekt | `inredningsarkitekt.md` | Canvas, ritverktyg, BIM |
+| Platschef | `platschef.md` | Fältarbete, terminologi, arbetsflöden |
+| Firmaägare | `firmaagare.md` | Småföretagarperspektiv, offerter, kundhantering |
+| Hemägare | `hemagare.md` | Oteknisk slutanvändare, begriplighet, samarbete |
+
+### Sprint-brief
+
+**VIKTIGT:** Alla personas ska läsa `.Codex/briefs/current-sprint.md` vid start av varje session.
+
+Filen innehåller:
+- Aktuell kontext (användare, feedback, teknisk status)
+- CEO:s prioriteringsbeslut för veckan
+- Logg från varje specialist
+- Öppna frågor till CEO
+
+### Persona-regler
+
+1. **Läs först:** Börja varje session med att läsa `current-sprint.md`
+2. **Skriv tillbaka:** Logga din analys i din sektion i filen
+3. **Eskalera:** Lägg frågor som kräver prioriteringsbeslut under "Frågor till CEO"
+4. **Ingen kod:** Personas analyserar och föreslår — de skriver aldrig kod
+
+---
+
+## Design-filer & handoff workflow
+
+**Design-master bor UTANFÖR repot:** `~/PA/Documents/Projekt/Renofine/Design/`
+(delad hjärna — nås av både Code och Cowork; se dess README.md). Repot innehåller
+ENDAST det som shippas med appen (`public/brand/` = loggor/tokens som serveras;
+repot är MASTER för dessa och de speglas till `Design/Brand/`).
+
+- **All genererad grafik** (banners, sociala bilder, marknadsmaterial) sparas i
+  `Design/Marketing/` med källfil (.html/.svg) bredvid exporten — aldrig i repot.
+- **Designerns handoff-paket** ligger i `Design/Handoff/handoff v2 2/`
+  (semver-versionerat; flyttat från repots `Design Test/` 2026-08-20).
+  Om en senare version finns (`handoff v3/`, etc.), använd den nyaste —
+  kolla `find "$HOME/PA/Documents/Projekt/Renofine/Design/Handoff" -maxdepth 2 -type d -iname "handoff v*"`.
+
+Innan implementation av en modul:
+
+1. Läs `CHANGELOG.md` (nuvarande version)
+2. Läs `STATUS.md` (modul-status: 🟢 Klar / 🟡 Delvis / 🔴 Saknas)
+3. För varje modul jag jobbar på, läs `02-pages/<Modul>/parity.html`
+   som auktoritativ spec — den listar varje feature i koden och var
+   den är mockad. Designen i `design.html` ska tolkas genom parity.
+
+**Implementera ENDAST 🟢-moduler.** Be om ny version av paketet om
+`STATUS.md` visar 🔴 eller 🟡 för en modul jag behöver bygga — den
+är då inte färdig-designad ännu.
+
+Mappkonvention:
+- `00-roadmap/` — prioritering + komplett feature-inventory
+- `01-brand/` — logotyp, tokens.css, brand-guide
+- `02-pages/<Modul>/` — `design.html` + `parity.html` per sida
+- `03-source/` — JSX-källor till canvas-mockups
+
+Versionssystem (semver):
+- MAJOR — strukturomläggning av paketet
+- MINOR — ny modul klar (en 🔴/🟡 → 🟢)
+- PATCH — justeringar inom en redan-klar modul
+
+Äldre paket i `Design/Handoff/Tidigare/` och `Design/Handoff/2026/` är
+**ersatta** av v2.0.0 och bör inte användas vidare.
+
+---
+
+## Kanoniska källor utanför koden
+
+- **Integrationsstrategi:** `docs/integrations-strategi-2026-08.md` — rangordning
+  av integrationer med growth som lins, gatekeeper-status per plattform, och
+  vilka dörrar som är stängda (byggvaruhus, hitta-byggare). Har en
+  rättelse-sektion från kod-verifiering 2026-08-25 — läs den före planering.
+- **Bygglet-kunder (vinna + behålla):** `docs/vinn-bygglet-kunder-2026-08.md` —
+  kodverifierad status för kontors- och fältresan steg för steg, Bygglets 2026-priser
+  och klagomål, SmartCraft Q2, ordningen fas 0–3 och fyra beslut. Läs den före allt
+  proffs-/GTM-arbete; minnets gap-tabell från april är inaktuell.
+
+---
+*Last Updated: 2026-08-25*
+
+## Självförbättrings-loop (SIL)
+Renofine kör Calles portfölj-loop (full modell: ~/.Codex/skills/starta-projekt/self-improvement-loop.md). Tre regler:
+1. **Instrumentera** AI-anrop till aidev-admin (`lab:renofine:…`) — observe-lagret.
+2. **Alla förslag → denna BACKLOG.md** (format: /Users/calpa/Developer/PA/BACKLOG_FORMAT.md), aldrig tysta refaktorer.
+3. **Shippa bakom eval-gate** (bygg + klara eval-tröskel → deploy, annars block).
+
+Veckovis Scout+Audit-rutin (cron, måndag morgon) skriver backlog-kort; Calle triagerar i pappens Developer-flik. Agenter FÖRESLÅR alltid, applicerar aldrig auto på prod.
