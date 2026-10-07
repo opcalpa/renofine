@@ -157,7 +157,11 @@ export function FilesGroupedList({
               (isImageGroup(group) ? (
                 <TableRow className="hover:bg-transparent">
                   <TableCell colSpan={colSpan} className="bg-muted/20 p-3">
-                    {renderGrid(group.files)}
+                    {/* The table scrolls sideways on a phone; the thumbnails
+                        stay pinned to what is on screen instead of riding off it. */}
+                    <div className="sticky left-0 max-w-[calc(100vw-5rem)] md:max-w-none">
+                      {renderGrid(group.files)}
+                    </div>
                   </TableCell>
                 </TableRow>
               ) : (

@@ -97,7 +97,8 @@ import type { IngestProgress } from "@/services/ingestProjectFolder";
 import { buildImportSession } from "@/services/agent/buildImportSession";
 import { loadPlansFromDB, loadShapesForPlan } from "@/components/floormap/utils/plans";
 import { ImportReviewPage } from "@/components/project/import-review/ImportReviewPage";
-import { ImportRunsPage, ImportRunsEntry } from "@/components/project/import-review/ImportRunsPage";
+import { ImportRunsPage } from "@/components/project/import-review/ImportRunsPage";
+import { ImportReviewTile, useImportRuns } from "@/components/project/import-review/ImportReviewTile";
 import { applyImportSession, mergedRoomCount } from "@/services/agent/applyImportSession";
 import type { ImportSession } from "@/services/agent/importSession";
 import { loadImportedFingerprints, loadPurchaseKeys, loadTaskKeys } from "@/services/agent/importFingerprint";
@@ -112,8 +113,10 @@ import {
 import type { JournaledImport } from "@/services/agent/importJournal";
 import {
   finishImportRun,
+  loadImportRun,
   receiptImagesAreLocal,
   saveImportRun,
+  type ImportRunSummary,
 } from "@/services/agent/importRuns";
 import { peekAttachment } from "@/services/agent/documentCapture";
 
@@ -1058,6 +1061,33 @@ const ProjectDetail = () => {
         ),
       });
     }
+  };
+
+  // The Files tab's "Att stämma av" tile: the newest run still waiting.
+  const importRuns = useImportRuns(project?.id ?? '', runsReloadKey);
+  const waitingRun = importRuns.find((r) => r.status === 'reviewing') ?? null;
+  const [openingRun, setOpeningRun] = useState(false);
+  const openWaitingRun = async (run: ImportRunSummary) => {
+    setOpeningRun(true);
+    try {
+      const session = await loadImportRun(run.id);
+      if (!session) {
+        toast({ title: t('importRuns.openFailed', 'Kunde inte öppna importen'), variant: 'destructive' });
+        return;
+      }
+      handleOpenRun(session, !receiptImagesAreLocal(session));
+    } finally {
+      setOpeningRun(false);
+    }
+  };
+  const showImportHistory = () => {
+    setActiveSubTab('imports');
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('tab', 'files');
+      next.set('subtab', 'imports');
+      return next;
+    });
   };
 
   /** Throw away a journaled import. The files are already in Files either way. */
@@ -2268,22 +2298,15 @@ const ProjectDetail = () => {
             />
           ) : (
             <>
-            <ImportRunsEntry
-              projectId={project.id}
-              reloadKey={runsReloadKey}
-              onOpen={() => {
-                setActiveSubTab('imports');
-                setSearchParams((prev) => {
-                  const next = new URLSearchParams(prev);
-                  next.set('tab', 'files');
-                  next.set('subtab', 'imports');
-                  return next;
-                });
-              }}
-            />
             <ProjectFilesTab
               projectId={project.id}
               projectName={project.name}
+              importTile={
+                waitingRun ? (
+                  <ImportReviewTile run={waitingRun} opening={openingRun} onOpen={openWaitingRun} />
+                ) : undefined
+              }
+              onShowImports={importRuns.length > 0 ? showImportHistory : undefined}
               filesAccess={permissions.files as "none" | "view" | "upload" | "edit"}
               onNavigateToFloorPlan={() => {
                 // Save current tab before navigating to floor planner

@@ -2670,7 +2670,8 @@
     "selectAll": "Markera alla",
     "columns": "Kolumner",
     "categoryLocalOnly": "Kategorin sparades bara i den här webbläsaren",
-    "categoryLocalOnlyHint": "Den flyttas till projektet automatiskt nästa gång det går."
+    "categoryLocalOnlyHint": "Den flyttas till projektet automatiskt nästa gång det går.",
+    "interpretAll": "Tolka {{count}} med Smart tolk"
   },
   "fileStats": {
     "quote": "Offerter",
@@ -2682,7 +2683,15 @@
     "missingAmount": "saknar belopp",
     "unclassified": "Oklassificerade",
     "toClassify": "att tolka",
-    "backToFolders": "Tillbaka till mappar"
+    "backToFolders": "Tillbaka till mappar",
+    "toInterpret": "Att tolka",
+    "filesCount_one": "{{count}} fil",
+    "filesCount_other": "{{count}} filer",
+    "toInterpretSub": "Vet inte vad de är än",
+    "showThem": "Visa dem ▾",
+    "showAll": "Visa alla ▴",
+    "moneyPapers": "Offerter, fakturor, kvitton",
+    "missingAmountHint": "Visa dem som saknar belopp"
   },
   "columns": {
     "title": "Visa/dölj kolumner",
@@ -8728,7 +8737,15 @@
     "waitingBadge_one": "{{count}} väntar",
     "waitingBadge_other": "{{count}} väntar",
     "imagesElsewhere": "Kvittobilderna finns inte på den här datorn",
-    "imagesElsewhereBody": "Importen lästes i en annan webbläsare. Siffrorna är kvar, men du kan inte jämföra mot kvittofotot här — och godkänner du raderna sparas de utan bild."
+    "imagesElsewhereBody": "Importen lästes i en annan webbläsare. Siffrorna är kvar, men du kan inte jämföra mot kvittofotot här — och godkänner du raderna sparas de utan bild.",
+    "tileKicker": "Att stämma av",
+    "tilePurchases_one": "{{count}} inköp",
+    "tilePurchases_other": "{{count}} inköp",
+    "tileSubFlagged": "Import {{when}} · {{count}} behöver din blick",
+    "tileSub": "Import {{when}} · {{files}} filer lästa",
+    "tileHint": "Stäm av →",
+    "history": "Tidigare importer",
+    "openFailed": "Kunde inte öppna importen"
   },
   "budgetPayments": {
     "select": "Markera",

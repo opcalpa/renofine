@@ -3301,7 +3301,8 @@
     "selectAll": "Select all",
     "columns": "Columns",
     "categoryLocalOnly": "The category was saved in this browser only",
-    "categoryLocalOnlyHint": "It moves to the project automatically next time it can."
+    "categoryLocalOnlyHint": "It moves to the project automatically next time it can.",
+    "interpretAll": "Interpret {{count}} with Smart tolk"
   },
   "fileStats": {
     "quote": "Quotes",
@@ -3313,7 +3314,15 @@
     "missingAmount": "missing amount",
     "unclassified": "Unclassified",
     "toClassify": "to classify",
-    "backToFolders": "Back to folders"
+    "backToFolders": "Back to folders",
+    "toInterpret": "To interpret",
+    "filesCount_one": "{{count}} file",
+    "filesCount_other": "{{count}} files",
+    "toInterpretSub": "Not yet known what they are",
+    "showThem": "Show them ▾",
+    "showAll": "Show all ▴",
+    "moneyPapers": "Quotes, invoices, receipts",
+    "missingAmountHint": "Show those missing an amount"
   },
   "columns": {
     "title": "Show/hide columns",
@@ -8728,7 +8737,15 @@
     "waitingBadge_one": "{{count}} waiting",
     "waitingBadge_other": "{{count}} waiting",
     "imagesElsewhere": "The receipt images are not on this computer",
-    "imagesElsewhereBody": "This import was read in another browser. The numbers are here, but you cannot compare them against the receipt photo — and rows you approve are saved without an image."
+    "imagesElsewhereBody": "This import was read in another browser. The numbers are here, but you cannot compare them against the receipt photo — and rows you approve are saved without an image.",
+    "tileKicker": "To reconcile",
+    "tilePurchases_one": "{{count}} purchase",
+    "tilePurchases_other": "{{count}} purchases",
+    "tileSubFlagged": "Import {{when}} · {{count}} need a look",
+    "tileSub": "Import {{when}} · {{files}} files read",
+    "tileHint": "Reconcile →",
+    "history": "Earlier imports",
+    "openFailed": "Could not open the import"
   },
   "budgetPayments": {
     "select": "Select",

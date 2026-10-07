@@ -1464,7 +1464,8 @@
     "selectAll": "Select all",
     "columns": "Columns",
     "categoryLocalOnly": "The category was saved in this browser only",
-    "categoryLocalOnlyHint": "It moves to the project automatically next time it can."
+    "categoryLocalOnlyHint": "It moves to the project automatically next time it can.",
+    "interpretAll": "Interpret {{count}} with Smart tolk"
   },
   "floormap": {
     "addText": "Ajouter du texte",
@@ -5481,7 +5482,15 @@
     "missingAmount": "montant manquant",
     "unclassified": "Non classé",
     "toClassify": "à classer",
-    "backToFolders": "Retour aux dossiers"
+    "backToFolders": "Retour aux dossiers",
+    "toInterpret": "To interpret",
+    "filesCount_one": "{{count}} file",
+    "filesCount_other": "{{count}} files",
+    "toInterpretSub": "Not yet known what they are",
+    "showThem": "Show them ▾",
+    "showAll": "Show all ▴",
+    "moneyPapers": "Quotes, invoices, receipts",
+    "missingAmountHint": "Show those missing an amount"
   },
   "columns": {
     "title": "Afficher/masquer les colonnes",
@@ -8109,5 +8118,15 @@
     "undone": "Annulé",
     "undoFailed": "Impossible d'annuler",
     "failed": "Impossible d'enregistrer le paiement"
+  },
+  "importRuns": {
+    "tileKicker": "To reconcile",
+    "tilePurchases_one": "{{count}} purchase",
+    "tilePurchases_other": "{{count}} purchases",
+    "tileSubFlagged": "Import {{when}} · {{count}} need a look",
+    "tileSub": "Import {{when}} · {{files}} files read",
+    "tileHint": "Reconcile →",
+    "history": "Earlier imports",
+    "openFailed": "Could not open the import"
   }
 }

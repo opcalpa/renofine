@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import type { ProjectFile, FileLink, FileSortKey } from "./files/types";
 import { isImageFile, ALL_FILE_COLS, FILE_TYPE_LABELS, fileTypeForLabel, isLooseFolder } from "./files/types";
 import { CATEGORY_FOLDERS } from "@/services/smartUploadService";
@@ -50,6 +50,7 @@ import {
   ChevronRight,
   X,
   Sparkles,
+  FileStack,
   Wand2,
   Camera,
   ChevronDown,
@@ -87,7 +88,7 @@ import { FileTableRow, type FileRowContext } from "./files/FileTableRow";
 import { groupFilesByFolder } from "./files/folderGroups";
 import { MoveFileToPropertyDialog, type MovableProjectFile } from "@/components/property/MoveFileToPropertyDialog";
 import { getManageablePropertyForProject } from "@/services/propertyService";
-import { FileStatsStrip } from "./files/FileStatsStrip";
+import { FilesTiles } from "./files/FilesTiles";
 import { FilePreviewDialog } from "./files/FilePreviewDialog";
 import { ColumnToggle } from "@/components/shared/ColumnToggle";
 import { getFileUrl, getFileUrls, useFileUrl } from '@/lib/fileUrl';
@@ -98,9 +99,13 @@ interface ProjectFilesTabProps {
   filesAccess?: "none" | "view" | "upload" | "edit";
   onNavigateToFloorPlan?: () => void;
   onUseAsBackground?: (imageUrl: string, fileName: string) => void;
+  /** "Att stämma av": the waiting import, rendered by the page that owns imports. */
+  importTile?: ReactNode;
+  /** The import history; offered in the ⋯ menu once the project has had one. */
+  onShowImports?: () => void;
 }
 
-const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavigateToFloorPlan, onUseAsBackground }: ProjectFilesTabProps) => {
+const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavigateToFloorPlan, onUseAsBackground, importTile, onShowImports }: ProjectFilesTabProps) => {
   // L1: "upload" was dead — only edit gated anything. Upload enables the
   // upload affordances; full management (rename/move/delete/new folder)
   // still requires "edit".
@@ -1027,6 +1032,12 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                     <FolderPlus className="h-4 w-4 mr-2" />
                     {t('files.newFolder')}
                   </DropdownMenuItem>
+                  {onShowImports && (
+                    <DropdownMenuItem onClick={onShowImports}>
+                      <FileStack className="h-4 w-4 mr-2" />
+                      {t('importRuns.history', 'Tidigare importer')}
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
                   <div className="px-2 py-1.5">
                     <p className="text-xs font-medium mb-1">{t('files.supportedFormats')}</p>
@@ -1039,17 +1050,17 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
           </div>
         </div>
 
-        {/* File stats strip — same spacing as PulseCards on Overview */}
-        {allProjectFiles.length > 0 && (
-          <FileStatsStrip
-            fileLinks={fileLinks}
-            allFilePaths={allProjectFiles.map(f => f.path)}
-            getCategory={getCategoryForPath}
-            activeFilter={categoryFilter}
-            onFilterChange={handleCategoryFilter}
-            onFilterMissing={handleMissingAmountFilter}
-          />
-        )}
+        {/* Indicator tiles: what waits first, the money papers as one tile. */}
+        <FilesTiles
+          fileLinks={fileLinks}
+          allFilePaths={allProjectFiles.map(f => f.path)}
+          getCategory={getCategoryForPath}
+          activeFilter={categoryFilter}
+          missingFilter={missingAmountFilter}
+          onFilterChange={handleCategoryFilter}
+          onFilterMissing={handleMissingAmountFilter}
+          importTile={importTile}
+        />
 
         {/* File list card — search + table */}
         <Card>
@@ -1105,6 +1116,18 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                     : categoryFilter}
                   {missingAmountFilter && ` (${t('fileStats.missingAmount', 'saknar belopp')})`}
                 </Badge>
+                {/* The "Att tolka" tile's next step: read them all at once. */}
+                {categoryFilter === '__unclassified__' && filteredFiles.length > 0 && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 gap-1.5 text-xs"
+                    onClick={() => setBatchTolkFiles(filteredFiles)}
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    {t('files.interpretAll', 'Tolka {{count}} med Smart tolk', { count: filteredFiles.length })}
+                  </Button>
+                )}
               </div>
             )}
 
