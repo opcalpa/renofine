@@ -147,21 +147,20 @@ export function useFilesData(
       const basePath = `projects/${projectId}`;
       const result: ProjectFile[] = [];
 
-      const listRecursive = async (path: string) => {
+      // Folders are listed in parallel and thumbnails signed after the walk:
+      // the grouped list reads this whole list, and walking it one await at a
+      // time (one signature per image, in sequence) kept it spinning on phones.
+      const listRecursive = async (path: string): Promise<void> => {
         const { data, error } = await supabase.storage
           .from("project-files")
           .list(path, { sortBy: { column: "name", order: "asc" } });
         if (error || !data) return;
 
+        const subfolders: string[] = [];
         for (const item of data) {
           if (item.name === ".emptyFolderPlaceholder") continue;
           const fullPath = `${path}/${item.name}`;
-
           if (item.metadata?.mimetype) {
-            let thumbnailUrl: string | undefined;
-            if (item.metadata.mimetype.startsWith("image/")) {
-              thumbnailUrl = (await getFileUrl(fullPath)) ?? undefined;
-            }
             result.push({
               id: item.id || item.name,
               name: item.name,
@@ -170,18 +169,27 @@ export function useFilesData(
               type: item.metadata?.mimetype || "unknown",
               uploaded_at: item.created_at || new Date().toISOString(),
               uploaded_by: "",
-              folder:
-                path.replace(basePath, "").replace(/^\//, "") || "/",
-              thumbnail_url: thumbnailUrl,
+              folder: path.replace(basePath, "").replace(/^\//, "") || "/",
             });
           } else if (!item.name.includes(".")) {
-            await listRecursive(fullPath);
+            subfolders.push(fullPath);
           }
         }
+        await Promise.all(subfolders.map(listRecursive));
       };
 
       await listRecursive(basePath);
+      result.sort((a, b) => a.path.localeCompare(b.path));
       setAllProjectFiles(result);
+      // Thumbnails after the list is on screen; signatures are cached and shared.
+      const withThumbs = await Promise.all(
+        result.map(async (f) =>
+          f.type.startsWith("image/")
+            ? { ...f, thumbnail_url: (await getFileUrl(f.path)) ?? undefined }
+            : f,
+        ),
+      );
+      setAllProjectFiles(withThumbs);
     } catch (err) {
       console.error("Failed to fetch all files:", err);
     } finally {

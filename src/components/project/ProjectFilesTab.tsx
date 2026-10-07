@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import type { ProjectFile, FileLink, FileSortKey } from "./files/types";
 import { isImageFile, ALL_FILE_COLS } from "./files/types";
 import { displayFileName } from "@/lib/fileDisplayName";
@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
@@ -47,11 +46,8 @@ import {
   FolderOpen,
   MessageSquare,
   FolderPlus,
-  Folder,
-  ChevronLeft,
   ChevronRight,
   X,
-  Layers,
   Sparkles,
   Wand2,
   Camera,
@@ -64,8 +60,6 @@ import {
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
-  LayoutGrid,
-  List,
 } from "lucide-react";
 import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import {
@@ -87,11 +81,12 @@ import { isDocumentFile } from "@/services/aiDocumentService";
 import { BatchSmartUploadDialog, readDroppedItems, type DroppedFile } from "./BatchSmartUploadDialog";
 import { BatchSmartTolkDialog } from "./batch-tolk";
 import { FilesGridView } from "./files/FilesGridView";
-import { FileActionMenu } from "./files/FileActionMenu";
+import { FilesGroupedList } from "./files/FilesGroupedList";
+import { FileTableRow, type FileRowContext } from "./files/FileTableRow";
+import { groupFilesByFolder } from "./files/folderGroups";
 import { MoveFileToPropertyDialog, type MovableProjectFile } from "@/components/property/MoveFileToPropertyDialog";
 import { getManageablePropertyForProject } from "@/services/propertyService";
 import { FileStatsStrip } from "./files/FileStatsStrip";
-import { FileColumnCell } from "./files/FileColumnCell";
 import { FilePreviewDialog } from "./files/FilePreviewDialog";
 import { ColumnToggle } from "@/components/shared/ColumnToggle";
 import { getFileUrl, getFileUrls, useFileUrl } from '@/lib/fileUrl';
@@ -152,7 +147,6 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     categoryOverrides, setCategoryForFile, customCategories,
     guessCategory, getCategoryForPath,
     filteredFolders, filteredFiles, sortedFiles,
-    preFilterViewMode,
     setSelectedFiles, setHiddenFileCols,
   } = useFilesView(files, folders, allProjectFiles, fileLinksMap, getFileLinksForPath);
   const [uploading, setUploading] = useState(false);
@@ -183,50 +177,6 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   // Internal drag-and-drop state (handlers defined after toast/t)
   const [dragItem, setDragItem] = useState<{ path: string; name: string; isFolder: boolean } | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
-
-  // Expandable folders — inline sub-file display
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
-  const [folderContents, setFolderContents] = useState<Map<string, ProjectFile[]>>(new Map());
-
-  const toggleFolder = useCallback(async (folderPath: string) => {
-    setExpandedFolders(prev => {
-      const next = new Set(prev);
-      if (next.has(folderPath)) {
-        next.delete(folderPath);
-      } else {
-        next.add(folderPath);
-        // Fetch contents if not cached
-        if (!folderContents.has(folderPath)) {
-          const basePath = `projects/${projectId}/${folderPath}`;
-          supabase.storage.from('project-files').list(basePath, { sortBy: { column: 'name', order: 'asc' } })
-            .then(async ({ data }) => {
-              if (!data) return;
-              const subFiles = await Promise.all(data
-                .filter(f => !f.name.startsWith('.') && f.name.includes('.'))
-                .map(async f => {
-                  const filePath = `${basePath}/${f.name}`;
-                  const mime = (f.metadata as Record<string, unknown>)?.mimetype as string || '';
-                  let thumbnailUrl: string | undefined;
-                  if (mime.startsWith('image/')) {
-                    thumbnailUrl = (await getFileUrl(filePath)) ?? undefined;
-                  }
-                  return {
-                    id: f.id || f.name,
-                    name: f.name,
-                    path: filePath,
-                    size: (f.metadata as Record<string, unknown>)?.size as number || 0,
-                    type: mime,
-                    uploaded_at: f.created_at || '',
-                    thumbnail_url: thumbnailUrl,
-                  };
-                })) as ProjectFile[];
-              setFolderContents(prev => new Map(prev).set(folderPath, subFiles));
-            });
-        }
-      }
-      return next;
-    });
-  }, [projectId, folderContents]);
 
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -290,8 +240,6 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
 
     // Refresh
     await refreshAll();
-    setFolderContents(new Map());
-    setExpandedFolders(new Set());
   }, [projectId, t, toast, refreshAll]);
 
   const handleInternalDragStart = useCallback((e: React.DragEvent, path: string, name: string, isFolder: boolean) => {
@@ -756,6 +704,68 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     });
   };
 
+  const getCategory = (file: ProjectFile) => categoryOverrides[file.path] || guessCategory(file);
+
+  const rowCtx: FileRowContext = {
+    visibleFileCols,
+    compactRows,
+    selectedFiles,
+    toggleFileSelection,
+    smartTolkLoading,
+    getFileIcon,
+    onPreview: handlePreview,
+    onDragStart: handleInternalDragStart,
+    onDragEnd: handleInternalDragEnd,
+    getFileLinksForPath,
+    getCategory,
+    cell: {
+      allCats,
+      availTasks,
+      availMaterials,
+      availRooms,
+      fileColLabels,
+      setCategoryForFile,
+      linkFileToEntity,
+      unlinkFileEntity,
+      ensureFileLink,
+      updateFileLink,
+      formatFileSize,
+      formatDate,
+    },
+    menu: {
+      canEdit: canManage,
+      onDownload: handleDownload,
+      onSmartTolk: runSmartTolk,
+      onUseAsBackground,
+      onLink: setLinkFile,
+      onComments: setSelectedFileForComments,
+      onMoveToProperty: propertyTarget ? handleMoveToProperty : undefined,
+      onDelete: setFileToDelete,
+    },
+  };
+
+  // Inside a folder, the groups are that folder and what lies under it.
+  const folderPrefix = currentFolder.replace(/^\/+/, '');
+  const fileGroups = groupFilesByFolder(
+    folderPrefix
+      ? sortedFiles.filter((f) => f.folder === folderPrefix || f.folder?.startsWith(`${folderPrefix}/`))
+      : sortedFiles,
+    fileSearch.trim() || categoryFilter ? [] : filteredFolders.map((f) => f.path),
+  ).filter((g) => !(fileSearch.trim() || categoryFilter) || g.files.length > 0);
+
+  const sumAmounts = (groupFiles: ProjectFile[]): number | null => {
+    let sum = 0;
+    let any = false;
+    for (const f of groupFiles) {
+      const amount = getFileLinksForPath(f.path).find((l) => l.invoice_amount != null)?.invoice_amount;
+      if (amount != null) {
+        sum += Number(amount);
+        any = true;
+      }
+    }
+    return any ? sum : null;
+  };
+
   const getBreadcrumbs = () => {
     if (!currentFolder) return [];
     return currentFolder.split('/').filter(Boolean);
@@ -790,20 +800,8 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     e.stopPropagation();
   }, []);
 
-  // (filteredFolders, filteredFiles, sortedFiles are provided by useFilesView hook)
-
-  // Flat list of all previewable files (expanded folder files + top-level files)
-  const allPreviewableFiles = useMemo(() => {
-    const result: ProjectFile[] = [];
-    for (const folder of filteredFolders) {
-      if (expandedFolders.has(folder.path)) {
-        const subFiles = folderContents.get(folder.path) || [];
-        result.push(...subFiles);
-      }
-    }
-    result.push(...filteredFiles);
-    return result;
-  }, [filteredFolders, filteredFiles, expandedFolders, folderContents]);
+  // Arrow keys and the lightbox walk the list in the order it is shown.
+  const allPreviewableFiles = viewMode === 'flat' ? sortedFiles : fileGroups.flatMap((g) => g.files);
 
   const previewFileIndex = previewFile ? allPreviewableFiles.findIndex(f => f.path === previewFile.path) : -1;
   const hasPrevFile = previewFileIndex > 0;
@@ -903,37 +901,6 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* View switcher */}
-            <div className="flex rounded-md border">
-              <Button
-                variant={viewMode === 'folder' ? 'secondary' : 'ghost'}
-                size="sm"
-                className="h-7 w-7 p-0 rounded-r-none border-0"
-                onClick={() => changeViewMode('folder')}
-                title={t('files.viewFolder', 'Mappar')}
-              >
-                <List className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                size="sm"
-                className="h-7 w-7 p-0 rounded-none border-0"
-                onClick={() => changeViewMode('grid')}
-                title={t('files.viewGrid', 'Rutnät')}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                variant={viewMode === 'flat' ? 'secondary' : 'ghost'}
-                size="sm"
-                className="h-7 w-7 p-0 rounded-l-none border-0"
-                onClick={() => changeViewMode('flat')}
-                title={t('files.viewFlat', 'Alla filer')}
-              >
-                <Layers className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-
             {/* Upload button */}
             {canUpload && (
               <DropdownMenu>
@@ -976,13 +943,11 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  {viewMode !== 'grid' && (
-                    <DropdownMenuItem onClick={toggleCompact}>
-                      <AlignJustify className="h-4 w-4 mr-2" />
-                      {t('tasksTable.compactRows', 'Kompakt vy')}
-                      {compactRows && <Check className="h-3.5 w-3.5 ml-auto" />}
-                    </DropdownMenuItem>
-                  )}
+                  <DropdownMenuItem onClick={toggleCompact}>
+                    <AlignJustify className="h-4 w-4 mr-2" />
+                    {t('tasksTable.compactRows', 'Kompakt vy')}
+                    {compactRows && <Check className="h-3.5 w-3.5 ml-auto" />}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setShowNewFolderDialog(true)}>
                     <FolderPlus className="h-4 w-4 mr-2" />
                     {t('files.newFolder')}
@@ -1016,14 +981,38 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
           <CardContent className="pt-4">
             {/* Search + filter chips */}
             {(files.length > 0 || folders.length > 0 || allProjectFiles.length > 0) && (
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  value={fileSearch}
-                  onChange={(e) => setFileSearch(e.target.value)}
-                  placeholder={t('files.search', 'Sök filer...')}
-                  className="h-8 pl-8 text-sm"
-                />
+              <div className="flex items-center gap-2">
+                <div className="relative min-w-0 flex-1">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                  <Input
+                    value={fileSearch}
+                    onChange={(e) => setFileSearch(e.target.value)}
+                    placeholder={t('files.search', 'Sök filer...')}
+                    className="h-8 pl-8 text-sm"
+                  />
+                </div>
+                {/* Folders vs everything: one list, two cuts of it. Pictures show
+                    as thumbnails inside their folder, not as a third mode. */}
+                <div className="flex shrink-0 rounded-md border" role="group">
+                  <Button
+                    variant={viewMode === 'folder' ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="h-8 rounded-r-none border-0 px-3 text-xs"
+                    onClick={() => changeViewMode('folder')}
+                    aria-pressed={viewMode === 'folder'}
+                  >
+                    {t('files.viewFolder', 'Mappar')}
+                  </Button>
+                  <Button
+                    variant={viewMode === 'flat' ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="h-8 rounded-l-none border-0 px-3 text-xs"
+                    onClick={() => changeViewMode('flat')}
+                    aria-pressed={viewMode === 'flat'}
+                  >
+                    {t('files.viewFlat', 'Alla filer')}
+                  </Button>
+                </div>
               </div>
             )}
 
@@ -1041,16 +1030,6 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                     : categoryFilter}
                   {missingAmountFilter && ` (${t('fileStats.missingAmount', 'saknar belopp')})`}
                 </Badge>
-                {preFilterViewMode && preFilterViewMode !== viewMode && (
-                  <Badge
-                    variant="outline"
-                    className="cursor-pointer gap-1 pl-2"
-                    onClick={clearCategoryFilter}
-                  >
-                    <ChevronLeft className="h-3 w-3" />
-                    {t('fileStats.backToFolders', 'Tillbaka till mappar')}
-                  </Badge>
-                )}
               </div>
             )}
 
@@ -1119,11 +1098,11 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                 </div>
               )}
 
-            {loading ? (
+            {loading || (loadingFlat && allProjectFiles.length === 0) ? (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
-            ) : filteredFolders.length === 0 && filteredFiles.length === 0 ? (
+            ) : fileGroups.length === 0 && filteredFiles.length === 0 ? (
               <div className="text-center py-12">
                 <FolderOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground mb-4">{t('files.noFilesOrFolders')}</p>
@@ -1150,375 +1129,102 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                   </div>
                 )}
               </div>
-            ) : viewMode === 'grid' ? (
-                /* Grid view — visual card layout */
-                <FilesGridView
-                  folders={filteredFolders}
-                  files={sortedFiles}
-                  selectedFiles={selectedFiles}
-                  toggleFileSelection={toggleFileSelection}
-                  onPreview={handlePreview}
-                  onNavigateToFolder={(path) => setCurrentFolder('/' + path)}
-                  onDownload={handleDownload}
-                  onDelete={(file) => setFileToDelete(file as ProjectFile)}
-                  onSmartTolk={(file) => runSmartTolk(file as ProjectFile)}
-                  onLinkFile={(file) => setLinkFile(file as ProjectFile)}
-                  formatFileSize={formatFileSize}
-                  canEdit={canManage}
-                  onDragStart={handleInternalDragStart}
-                  onDragEnd={handleInternalDragEnd}
-                  onFolderDragOver={handleFolderDragOver}
-                  onFolderDragLeave={handleFolderDragLeave}
-                  onFolderDrop={handleFolderDrop}
-                  dropTarget={dropTarget}
-                />
-            ) : viewMode === 'flat' ? (
-                /* Flat view — all files across all folders */
-                <div className="overflow-x-auto -mx-3 px-3 md:mx-0 md:px-0 relative">
-                  {loadingFlat && allProjectFiles.length === 0 ? (
-                    <div className="flex items-center justify-center py-12">
-                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                    </div>
-                  ) : (
-                    <Table className={compactRows ? 'text-xs' : ''}>
-                      <TableHeader>
-                        <TableRow className={compactRows ? '[&>th]:py-1.5' : ''}>
-                          <TableHead className="w-12 md:sticky md:left-0 bg-background z-20">
-                            <Checkbox
-                              checked={filteredFiles.length > 0 && selectedFiles.size === filteredFiles.length}
-                              onCheckedChange={toggleSelectAll}
-                              className="h-4 w-4"
-                            />
-                          </TableHead>
-                          <TableHead className="md:sticky md:left-12 bg-background z-20">
-                            <button type="button" onClick={() => toggleFileSort('name')} className="flex items-center gap-1 hover:text-foreground transition-colors">
-                              {t('common.name')}
-                              {sortIcon('name')}
-                            </button>
-                          </TableHead>
-                          <TableHead className="whitespace-nowrap">{t('files.folder', 'Mapp')}</TableHead>
-                          {visibleFileCols.map(col => (
-                            <TableHead key={col} className="whitespace-nowrap">
-                              <button type="button" onClick={() => toggleFileSort(col as FileSortKey)} className="flex items-center gap-1 hover:text-foreground transition-colors whitespace-nowrap">
-                                {fileColLabels[col]}
-                                {sortIcon(col as FileSortKey)}
-                              </button>
-                            </TableHead>
-                          ))}
-                          <TableHead className="w-8 text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
-                            <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => changeViewMode('folder')}>
-                              <X className="h-3 w-3" />
-                            </Button>
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {sortedFiles
-                          .map((file) => (
-                          <TableRow
-                            key={file.path}
-                            className={`group ${compactRows ? '[&>td]:py-1 [&>td]:text-xs' : ''} ${selectedFiles.has(file.path) ? 'bg-primary/5' : ''}`}
-                            draggable
-                            onDragStart={(e) => handleInternalDragStart(e, file.path, file.name, false)}
-                            onDragEnd={handleInternalDragEnd}
-                          >
-                            <TableCell className="w-12 md:sticky md:left-0 bg-background z-10">
-                              <span className="inline-flex items-center gap-1.5">
-                                <Checkbox
-                                  checked={selectedFiles.has(file.path)}
-                                  onCheckedChange={() => toggleFileSelection(file.path)}
-                                  className="h-4 w-4"
-                                />
-                                {smartTolkLoading === file.path ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : getFileIcon(file)}
-                              </span>
-                            </TableCell>
-                            <TableCell className="font-medium md:sticky md:left-12 bg-background z-10">
-                              <button
-                                type="button"
-                                className="block max-w-[180px] truncate text-left transition-colors hover:text-primary hover:underline md:max-w-[280px]"
-                                onClick={() => handlePreview(file)}
-                                title={file.name}
-                              >
-                                {displayFileName(file.name)}
-                              </button>
-                            </TableCell>
-                            <TableCell className="whitespace-nowrap text-muted-foreground text-xs">
-                              <span className="block max-w-[160px] truncate" title={file.folder || '/'}>{file.folder || '/'}</span>
-                            </TableCell>
-                            {visibleFileCols.map(col => (
-                              <FileColumnCell
-                                key={col}
-                                col={col}
-                                file={file}
-                                links={getFileLinksForPath(file.path)}
-                                fileCat={categoryOverrides[file.path] || guessCategory(file)}
-                                allCats={allCats}
-                                availTasks={availTasks}
-                                availMaterials={availMaterials}
-                                availRooms={availRooms}
-                                fileColLabels={fileColLabels}
-                                setCategoryForFile={setCategoryForFile}
-                                linkFileToEntity={linkFileToEntity}
-                                unlinkFileEntity={unlinkFileEntity}
-                                ensureFileLink={ensureFileLink}
-                                updateFileLink={updateFileLink}
-                                formatFileSize={formatFileSize}
-                                formatDate={formatDate}
-                              />
-                            ))}
-                            <TableCell className="text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
-                              <FileActionMenu
-                                file={file}
-                                canEdit={canManage}
-                                onPreview={handlePreview}
-                                onDownload={handleDownload}
-                                onSmartTolk={runSmartTolk}
-                                onUseAsBackground={onUseAsBackground}
-                                onLink={setLinkFile}
-                                onComments={setSelectedFileForComments}
-                                onMoveToProperty={propertyTarget ? handleMoveToProperty : undefined}
-                                onDelete={setFileToDelete}
-                              />
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  )}
-                  <p className="text-xs text-muted-foreground text-center py-2">
-                    {allProjectFiles.length} {t('files.totalFiles', 'filer totalt')}
-                  </p>
-                </div>
-              ) : (<>
+            ) : (
               <div className="overflow-x-auto -mx-3 px-3 md:mx-0 md:px-0 relative">
-              <Table className={compactRows ? 'text-xs' : ''}>
-                <TableHeader>
-                  <TableRow className={compactRows ? '[&>th]:py-1.5' : ''}>
-                    <TableHead className="w-12 md:sticky md:left-0 bg-background z-20">
-                      <Checkbox
-                        checked={filteredFiles.length > 0 && selectedFiles.size === filteredFiles.length}
-                        onCheckedChange={toggleSelectAll}
-                        className="h-4 w-4"
-                      />
-                    </TableHead>
-                    <TableHead className="bg-white dark:bg-card z-20 md:sticky md:left-12">
-                      <button type="button" onClick={() => toggleFileSort('name')} className="flex items-center gap-1 hover:text-foreground transition-colors">
-                        {t('common.name')}
-                        {sortIcon('name')}
-                      </button>
-                    </TableHead>
-                    {visibleFileCols.map(col => (
-                      <TableHead key={col} className="whitespace-nowrap">
-                        <button type="button" onClick={() => toggleFileSort(col as FileSortKey)} className="flex items-center gap-1 hover:text-foreground transition-colors whitespace-nowrap">
-                          {fileColLabels[col]}
-                          {sortIcon(col as FileSortKey)}
+                <Table className={compactRows ? 'text-xs' : ''}>
+                  <TableHeader>
+                    <TableRow className={compactRows ? '[&>th]:py-1.5' : ''}>
+                      <TableHead className="w-12 md:sticky md:left-0 bg-white dark:bg-card z-20">
+                        <Checkbox
+                          checked={filteredFiles.length > 0 && selectedFiles.size === filteredFiles.length}
+                          onCheckedChange={toggleSelectAll}
+                          className="h-4 w-4"
+                          aria-label={t('files.selectAll', 'Markera alla')}
+                        />
+                      </TableHead>
+                      <TableHead className="bg-white dark:bg-card z-20 md:sticky md:left-12">
+                        <button type="button" onClick={() => toggleFileSort('name')} className="flex items-center gap-1 hover:text-foreground transition-colors">
+                          {t('common.name')}
+                          {sortIcon('name')}
                         </button>
                       </TableHead>
-                    ))}
-                    <TableHead className="w-8 text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
-                      <ColumnToggle
-                        columns={ALL_FILE_COLS}
-                        labels={fileColLabels}
-                        visible={new Set(visibleFileCols)}
-                        onChange={(vis) => {
-                          const hidden = new Set(ALL_FILE_COLS.filter(k => !vis.has(k)));
-                          setHiddenFileCols(hidden);
-                          localStorage.setItem('files_hidden_cols', JSON.stringify([...hidden]));
-                        }}
-                        trigger={
-                          <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs -mr-2">
-                            <Settings2 className="h-3 w-3" />
-                          </Button>
-                        }
-                      />
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {/* Folders — expandable with inline sub-files */}
-                  {filteredFolders.map((folder) => {
-                    const isExpanded = expandedFolders.has(folder.path);
-                    const subFiles = folderContents.get(folder.path) || [];
-                    return (
-                      <Fragment key={folder.id}>
-                        <TableRow
-                          className={`cursor-pointer hover:bg-muted/50 ${compactRows ? '[&>td]:py-1 [&>td]:text-xs' : ''} ${dropTarget === folder.path ? 'bg-primary/10 ring-1 ring-primary/40' : ''}`}
-                          onDragOver={(e) => handleFolderDragOver(e, folder.path)}
-                          onDragLeave={handleFolderDragLeave}
-                          onDrop={(e) => handleFolderDrop(e, folder.path)}
-                        >
-                          <TableCell
-                            className="w-12 md:sticky md:left-0 z-10 bg-white dark:bg-card"
-                            onClick={(e) => { e.stopPropagation(); toggleFolder(folder.path); }}
-                          >
-                            <span className="inline-flex items-center gap-1">
-                              {isExpanded
-                                ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                                : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
-                              <Folder className="h-4 w-4 text-yellow-500" />
-                            </span>
-                          </TableCell>
-                          <TableCell
-                            className="font-medium bg-white dark:bg-card md:sticky md:left-12 z-10"
-                            onClick={() => setCurrentFolder('/' + folder.path)}
-                          >
-                            <span className="flex max-w-[180px] items-baseline md:max-w-[280px]" title={folder.name}>
-                              <span className="truncate">{folder.name}</span>
-                              {subFiles.length > 0 && (
-                                <span className="text-xs text-muted-foreground ml-1.5 shrink-0">({subFiles.length})</span>
-                              )}
-                            </span>
-                          </TableCell>
-                          {visibleFileCols.map(col => (
-                            <TableCell key={col} className="whitespace-nowrap text-muted-foreground">
-                              {col === 'category' ? <Badge variant="secondary">{t('files.folder')}</Badge> : '–'}
-                            </TableCell>
-                          ))}
-                          <TableCell className="md:sticky md:right-0 bg-white dark:bg-card z-10"></TableCell>
-                        </TableRow>
-                        {/* Expanded sub-files — draggable to move between folders */}
-                        {isExpanded && subFiles.map((sf) => {
-                          const sfBg = selectedFiles.has(sf.path) ? 'bg-primary/5' : 'bg-muted/20';
-                          return (
-                          <TableRow
-                            key={sf.id}
-                            className={`group ${sfBg} ${compactRows ? '[&>td]:py-1 [&>td]:text-xs' : ''}`}
-                            draggable
-                            onDragStart={(e) => handleInternalDragStart(e, sf.path, sf.name, false)}
-                            onDragEnd={handleInternalDragEnd}
-                          >
-                            <TableCell className={`w-12 md:sticky md:left-0 z-10 ${sfBg}`}>
-                              <span className="inline-flex items-center gap-1.5 pl-4">
-                                <Checkbox
-                                  checked={selectedFiles.has(sf.path)}
-                                  onCheckedChange={() => toggleFileSelection(sf.path)}
-                                  className="h-4 w-4"
-                                />
-                                {smartTolkLoading === sf.path ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : getFileIcon(sf)}
-                              </span>
-                            </TableCell>
-                            <TableCell className={`font-medium ${sfBg} md:sticky md:left-12 z-10`}>
-                              <button
-                                type="button"
-                                className="block max-w-[180px] truncate text-left transition-colors hover:text-primary hover:underline md:max-w-[280px]"
-                                onClick={() => handlePreview(sf)}
-                                title={sf.name}
-                              >
-                                {displayFileName(sf.name)}
-                              </button>
-                            </TableCell>
-                            {visibleFileCols.map(col => (
-                              <FileColumnCell
-                                key={col}
-                                col={col}
-                                file={sf}
-                                links={getFileLinksForPath(sf.path)}
-                                fileCat={categoryOverrides[sf.path] || guessCategory(sf)}
-                                allCats={allCats}
-                                availTasks={availTasks}
-                                availMaterials={availMaterials}
-                                availRooms={availRooms}
-                                fileColLabels={fileColLabels}
-                                setCategoryForFile={setCategoryForFile}
-                                linkFileToEntity={linkFileToEntity}
-                                unlinkFileEntity={unlinkFileEntity}
-                                ensureFileLink={ensureFileLink}
-                                updateFileLink={updateFileLink}
-                                formatFileSize={formatFileSize}
-                                formatDate={formatDate}
-                              />
-                            ))}
-                            <TableCell className="text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
-                              <FileActionMenu
-                                file={sf}
-                                canEdit={canManage}
-                                onPreview={handlePreview}
-                                onDownload={handleDownload}
-                                onSmartTolk={runSmartTolk}
-                                onUseAsBackground={onUseAsBackground}
-                                onLink={setLinkFile}
-                                onComments={setSelectedFileForComments}
-                                onMoveToProperty={propertyTarget ? handleMoveToProperty : undefined}
-                                onDelete={setFileToDelete}
-                              />
-                            </TableCell>
-                          </TableRow>
-                          );
-                        })}
-                      </Fragment>
-                    );
-                  })}
-
-                  {/* Files — draggable to move into folders */}
-                  {sortedFiles.map((file) => (
-                    <TableRow
-                      key={file.id}
-                      className={`group ${compactRows ? '[&>td]:py-1 [&>td]:text-xs' : ''} ${selectedFiles.has(file.path) ? 'bg-primary/5' : ''}`}
-                      draggable
-                      onDragStart={(e) => handleInternalDragStart(e, file.path, file.name, false)}
-                      onDragEnd={handleInternalDragEnd}
-                    >
-                      <TableCell className="w-12 md:sticky md:left-0 z-10 bg-white dark:bg-card">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Checkbox
-                            checked={selectedFiles.has(file.path)}
-                            onCheckedChange={() => toggleFileSelection(file.path)}
-                            className="h-4 w-4"
-                          />
-                          {smartTolkLoading === file.path ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : getFileIcon(file)}
-                        </span>
-                      </TableCell>
-                      <TableCell className="font-medium bg-white dark:bg-card md:sticky md:left-12 z-10">
-                        <button
-                          type="button"
-                          className="block max-w-[180px] truncate text-left transition-colors hover:text-primary hover:underline md:max-w-[280px]"
-                          onClick={() => handlePreview(file)}
-                          title={file.name}
-                        >
-                          {displayFileName(file.name)}
-                        </button>
-                      </TableCell>
+                      {viewMode === 'flat' && (
+                        <TableHead className="whitespace-nowrap">{t('files.folder', 'Mapp')}</TableHead>
+                      )}
                       {visibleFileCols.map(col => (
-                        <FileColumnCell
-                          key={col}
-                          col={col}
-                          file={file}
-                          links={getFileLinksForPath(file.path)}
-                          fileCat={categoryOverrides[file.path] || guessCategory(file)}
-                          allCats={allCats}
-                          availTasks={availTasks}
-                          availMaterials={availMaterials}
-                          availRooms={availRooms}
-                          fileColLabels={fileColLabels}
-                          setCategoryForFile={setCategoryForFile}
-                          linkFileToEntity={linkFileToEntity}
-                          unlinkFileEntity={unlinkFileEntity}
-                          ensureFileLink={ensureFileLink}
-                          updateFileLink={updateFileLink}
-                          formatFileSize={formatFileSize}
-                          formatDate={formatDate}
-                        />
+                        <TableHead key={col} className="whitespace-nowrap">
+                          <button type="button" onClick={() => toggleFileSort(col as FileSortKey)} className="flex items-center gap-1 hover:text-foreground transition-colors whitespace-nowrap">
+                            {fileColLabels[col]}
+                            {sortIcon(col as FileSortKey)}
+                          </button>
+                        </TableHead>
                       ))}
-                      <TableCell className="text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
-                        <FileActionMenu
-                          file={file}
-                          canEdit={canManage}
-                          onPreview={handlePreview}
-                          onDownload={handleDownload}
-                          onSmartTolk={runSmartTolk}
-                          onUseAsBackground={onUseAsBackground}
-                          onLink={setLinkFile}
-                          onComments={setSelectedFileForComments}
-                          onMoveToProperty={propertyTarget ? handleMoveToProperty : undefined}
-                          onDelete={setFileToDelete}
+                      <TableHead className="w-8 text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
+                        <ColumnToggle
+                          columns={ALL_FILE_COLS}
+                          labels={fileColLabels}
+                          visible={new Set(visibleFileCols)}
+                          onChange={(vis) => {
+                            const hidden = new Set(ALL_FILE_COLS.filter(k => !vis.has(k)));
+                            setHiddenFileCols(hidden);
+                            localStorage.setItem('files_hidden_cols', JSON.stringify([...hidden]));
+                          }}
+                          trigger={
+                            <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs -mr-2" aria-label={t('files.columns', 'Kolumner')}>
+                              <Settings2 className="h-3 w-3" />
+                            </Button>
+                          }
                         />
-                      </TableCell>
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {viewMode === 'flat' ? (
+                      sortedFiles.map((file) => (
+                        <FileTableRow key={file.path} file={file} ctx={rowCtx} showFolder />
+                      ))
+                    ) : (
+                      <FilesGroupedList
+                        groups={fileGroups}
+                        ctx={rowCtx}
+                        colSpan={visibleFileCols.length + 3}
+                        forceOpen={!!(fileSearch.trim() || categoryFilter)}
+                        formatFileSize={formatFileSize}
+                        sumAmounts={sumAmounts}
+                        renderGrid={(groupFiles) => (
+                          <FilesGridView
+                            folders={[]}
+                            files={groupFiles}
+                            selectedFiles={selectedFiles}
+                            toggleFileSelection={toggleFileSelection}
+                            onPreview={handlePreview}
+                            onNavigateToFolder={(path) => setCurrentFolder('/' + path)}
+                            onDownload={handleDownload}
+                            onDelete={(file) => setFileToDelete(file as ProjectFile)}
+                            onSmartTolk={(file) => runSmartTolk(file as ProjectFile)}
+                            onLinkFile={(file) => setLinkFile(file as ProjectFile)}
+                            formatFileSize={formatFileSize}
+                            canEdit={canManage}
+                            onDragStart={handleInternalDragStart}
+                            onDragEnd={handleInternalDragEnd}
+                          />
+                        )}
+                        onOpenFolder={(path) => setCurrentFolder('/' + path)}
+                        dropTarget={dropTarget}
+                        onFolderDragOver={handleFolderDragOver}
+                        onFolderDragLeave={handleFolderDragLeave}
+                        onFolderDrop={handleFolderDrop}
+                      />
+                    )}
+                  </TableBody>
+                </Table>
+                {viewMode === 'flat' && (
+                  <p className="text-xs text-muted-foreground text-center py-2">
+                    {filteredFiles.length} {t('files.totalFiles', 'filer totalt')}
+                  </p>
+                )}
               </div>
-            </>)}
+            )}
             </div>
           </CardContent>
         </Card>

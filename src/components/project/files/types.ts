@@ -72,7 +72,7 @@ export type FileColKey =
   | "uploaded"
   | "type";
 
-export type FilesViewMode = "folder" | "grid" | "flat";
+export type FilesViewMode = "folder" | "flat";
 
 export const ALL_FILE_COLS: FileColKey[] = [
   "category",
@@ -89,11 +89,20 @@ export const ALL_FILE_COLS: FileColKey[] = [
   "type",
 ];
 
+/**
+ * Name, amount and date by default (Filer + Granska plan, 2026-10-07). The
+ * link columns showed a dash on almost every row — 132 rows of "–" under
+ * Kategori, Arbete and Inköp. They are one click away in the column picker,
+ * and a saved choice in the browser still wins.
+ */
 export const DEFAULT_HIDDEN_COLS: FileColKey[] = [
+  "category",
+  "task",
+  "purchase",
+  "size",
   "type",
   "room",
   "invoiceDate",
-  "invoiceAmount",
   "rotAmount",
   "vendor",
   "summary",

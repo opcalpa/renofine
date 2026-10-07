@@ -62,7 +62,6 @@ export interface FilesViewResult {
   filteredFolders: ProjectFolder[];
   filteredFiles: ProjectFile[];
   sortedFiles: ProjectFile[];
-  preFilterViewMode: FilesViewMode | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -80,15 +79,14 @@ export function useFilesView(
 
   // ---- View mode ----
   const [viewMode, setViewMode] = useState<FilesViewMode>(() => {
-    return (localStorage.getItem("files_view_mode") as FilesViewMode) || "folder";
+    // "grid" was a third mode until pictures started showing as thumbnails
+    // inside their folder; a browser that remembers it lands in folders.
+    return localStorage.getItem("files_view_mode") === "flat" ? "flat" : "folder";
   });
   const changeViewMode = useCallback((mode: FilesViewMode) => {
     setViewMode(mode);
     localStorage.setItem("files_view_mode", mode);
   }, []);
-
-  // Track view mode before category filter so we can restore
-  const [preFilterViewMode, setPreFilterViewMode] = useState<FilesViewMode | null>(null);
 
   // ---- Sort ----
   const [fileSortKey, setFileSortKey] = useState<FileSortKey | null>(null);
@@ -109,35 +107,22 @@ export function useFilesView(
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [missingAmountFilter, setMissingAmountFilter] = useState<string | null>(null);
 
+  // A filter narrows the list in place. It used to throw the person into the
+  // flat view and offer a chip back; the grouped list filters just as well.
   const handleCategoryFilter = useCallback((category: string | null) => {
-    if (category) {
-      setPreFilterViewMode((prev) => prev ?? viewMode);
-      changeViewMode("flat");
-    } else {
-      setPreFilterViewMode((prev) => {
-        if (prev) changeViewMode(prev);
-        return null;
-      });
-    }
     setCategoryFilter(category);
     setMissingAmountFilter(null);
-  }, [viewMode, changeViewMode]);
+  }, []);
 
   const handleMissingAmountFilter = useCallback((category: string) => {
-    setPreFilterViewMode((prev) => prev ?? viewMode);
-    changeViewMode("flat");
     setCategoryFilter(category);
     setMissingAmountFilter(category);
-  }, [viewMode, changeViewMode]);
+  }, []);
 
   const clearCategoryFilter = useCallback(() => {
     setCategoryFilter(null);
     setMissingAmountFilter(null);
-    setPreFilterViewMode((prev) => {
-      if (prev) changeViewMode(prev);
-      return null;
-    });
-  }, [changeViewMode]);
+  }, []);
 
   // ---- Columns ----
   const [hiddenFileCols, setHiddenFileCols] = useState<Set<FileColKey>>(() => {
@@ -265,7 +250,8 @@ export function useFilesView(
     [folders, searchQ, categoryFilter],
   );
 
-  const fileSource = viewMode === "flat" || viewMode === "grid" ? allProjectFiles : files;
+  // Both modes list the whole project: the grouped one cuts it by folder.
+  const fileSource = allProjectFiles;
 
   const filteredFiles = useMemo(() => {
     let result = fileSource;
@@ -390,7 +376,6 @@ export function useFilesView(
     filteredFolders,
     filteredFiles,
     sortedFiles,
-    preFilterViewMode,
     setSelectedFiles,
     setHiddenFileCols,
   };
