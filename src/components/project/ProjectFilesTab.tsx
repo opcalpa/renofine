@@ -84,6 +84,10 @@ import { BatchSmartUploadDialog, readDroppedItems, type DroppedFile } from "./Ba
 import { BatchSmartTolkDialog } from "./batch-tolk";
 import { FilesGridView } from "./files/FilesGridView";
 import { FilesGroupedList } from "./files/FilesGroupedList";
+import { FileActionMenu } from "./files/FileActionMenu";
+import { useFolderActions } from "./files/hooks/useFolderActions";
+import { cleanFolderName, relocateFile } from "./files/storageMove";
+import { SavedAsHint } from "./files/FolderDialogs";
 import { FileTableRow, type FileRowContext } from "./files/FileTableRow";
 import { groupFilesByFolder } from "./files/folderGroups";
 import { MoveFileToPropertyDialog, type MovableProjectFile } from "@/components/property/MoveFileToPropertyDialog";
@@ -155,6 +159,14 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     filteredFolders, filteredFiles, sortedFiles,
     setSelectedFiles, setHiddenFileCols,
   } = useFilesView(files, folders, allProjectFiles, fileLinksMap, getFileLinksForPath);
+  const folderActions = useFolderActions({
+    projectId,
+    allProjectFiles,
+    extraFolders: filteredFolders.map((f) => f.path),
+    currentFolder,
+    setCurrentFolder,
+    refreshAll,
+  });
   const [uploading, setUploading] = useState(false);
   const [fileToDelete, setFileToDelete] = useState<ProjectFile | null>(null);
   const [selectedFileForComments, setSelectedFileForComments] = useState<ProjectFile | null>(null);
@@ -196,15 +208,12 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
 
     if (fromPath === newPath) return;
 
-    const { error } = await supabase.storage
-      .from('project-files')
-      .move(fromPath, newPath);
-
+    const error = await relocateFile(projectId, fromPath, newPath);
     if (error) {
       console.error('Move failed:', error);
       toast({
         title: t('files.moveError', 'Kunde inte flytta filen'),
-        description: error.message,
+        description: error,
         variant: 'destructive',
       });
       return;
@@ -212,39 +221,8 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
 
     toast({
       title: t('files.fileMoved', 'Fil flyttad'),
-      description: fileName,
+      description: displayFileName(fileName),
     });
-
-    // Also update file_path in task_file_links
-    await supabase
-      .from('task_file_links')
-      .update({ file_path: newPath })
-      .eq('file_path', fromPath)
-      .eq('project_id', projectId);
-
-    // Preserve receipt_file_path link on purchase_orders so moves don't orphan
-    // a receipt or quote PDF from its order.
-    await supabase
-      .from('purchase_orders')
-      .update({ receipt_file_path: newPath })
-      .eq('receipt_file_path', fromPath)
-      .eq('project_id', projectId);
-
-    // photos.url stores a publicUrl containing the storage path. Move the path
-    // portion so room/task photos stay linked after a file move.
-    const { data: matchedPhotos } = await supabase
-      .from('photos')
-      .select('id, url')
-      .like('url', `%/${fromPath}`);
-    if (matchedPhotos && matchedPhotos.length > 0) {
-      await Promise.all(
-        matchedPhotos.map((p) =>
-          supabase.from('photos').update({ url: p.url.replace(fromPath, newPath) }).eq('id', p.id)
-        )
-      );
-    }
-
-    // Refresh
     await refreshAll();
   }, [projectId, t, toast, refreshAll]);
 
@@ -502,10 +480,11 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   const allCats = [...DEFAULT_CATS, ...customCategories.filter(c => !DEFAULT_CATS.includes(c))];
 
   const createFolder = async () => {
-    if (!newFolderName.trim()) return;
+    const folderName = cleanFolderName(newFolderName);
+    if (!folderName) return;
 
     try {
-      const folderPath = `projects/${projectId}${currentFolder}/${newFolderName}/.emptyFolderPlaceholder`;
+      const folderPath = `projects/${projectId}${currentFolder}/${folderName}/.emptyFolderPlaceholder`;
       
       const { error } = await supabase.storage
         .from('project-files')
@@ -515,7 +494,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
 
       toast({
         title: t('files.folderCreated'),
-        description: newFolderName,
+        description: folderName,
       });
 
       setNewFolderName('');
@@ -819,6 +798,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
       onUseAsBackground,
       onLink: setLinkFile,
       onComments: setSelectedFileForComments,
+      onMoveToFolder: folderActions.moveFileTo,
       onMoveToProperty: propertyTarget ? handleMoveToProperty : undefined,
       onDelete: setFileToDelete,
     },
@@ -1297,14 +1277,27 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                             toggleFileSelection={toggleFileSelection}
                             onPreview={handlePreview}
                             onNavigateToFolder={(path) => setCurrentFolder('/' + path)}
-                            onDownload={handleDownload}
-                            onDelete={(file) => setFileToDelete(file as ProjectFile)}
-                            onSmartTolk={(file) => runSmartTolk(file as ProjectFile)}
-                            onLinkFile={(file) => setLinkFile(file as ProjectFile)}
                             formatFileSize={formatFileSize}
-                            canEdit={canManage}
                             onDragStart={handleInternalDragStart}
                             onDragEnd={handleInternalDragEnd}
+                            renderMenu={(gridFile) => {
+                              const file = groupFiles.find((f) => f.path === gridFile.path) ?? (gridFile as ProjectFile);
+                              return (
+                                <FileActionMenu
+                                  file={file}
+                                  canEdit={rowCtx.menu.canEdit}
+                                  onPreview={handlePreview}
+                                  onDownload={rowCtx.menu.onDownload}
+                                  onSmartTolk={rowCtx.menu.onSmartTolk}
+                                  onUseAsBackground={rowCtx.menu.onUseAsBackground}
+                                  onLink={rowCtx.menu.onLink}
+                                  onComments={rowCtx.menu.onComments}
+                                  onMoveToFolder={rowCtx.menu.onMoveToFolder}
+                                  onMoveToProperty={rowCtx.menu.onMoveToProperty}
+                                  onDelete={rowCtx.menu.onDelete}
+                                />
+                              );
+                            }}
                           />
                         )}
                         onOpenFolder={(path) => setCurrentFolder('/' + path)}
@@ -1312,6 +1305,12 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                         onFolderDragOver={handleFolderDragOver}
                         onFolderDragLeave={handleFolderDragLeave}
                         onFolderDrop={handleFolderDrop}
+                        folderActions={canManage ? {
+                          onRename: folderActions.renameFolder,
+                          onMove: folderActions.moveFolder,
+                          onDelete: (path) => { void folderActions.deleteFolder(path); },
+                        } : undefined}
+                        onSortLoose={canManage ? setBatchTolkFiles : undefined}
                       />
                     )}
                   </TableBody>
@@ -1328,6 +1327,8 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         </Card>
 
       </div>
+
+      {folderActions.dialogs}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!fileToDelete} onOpenChange={() => setFileToDelete(null)}>
@@ -1370,13 +1371,14 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                   }
                 }}
               />
+              <SavedAsHint typed={newFolderName} cleaned={cleanFolderName(newFolderName)} />
             </div>
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setShowNewFolderDialog(false)}>
               {t('common.cancel')}
             </Button>
-            <Button onClick={createFolder} disabled={!newFolderName.trim()}>
+            <Button onClick={createFolder} disabled={!cleanFolderName(newFolderName)}>
               <FolderPlus className="h-4 w-4 mr-2" />
               {t('common.create')}
             </Button>

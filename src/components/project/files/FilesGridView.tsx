@@ -1,27 +1,7 @@
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-import {
-  Folder as FolderIcon,
-  FileText,
-  FileIcon,
-  ImageIcon,
-  MoreVertical,
-  Eye,
-  Download,
-  Trash2,
-  Sparkles,
-  Link,
-} from "lucide-react";
+import { Folder as FolderIcon, FileText, FileIcon, ImageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
 import { displayFileName } from "@/lib/fileDisplayName";
 import { FileThumb } from "./FileThumb";
 
@@ -48,12 +28,7 @@ interface FilesGridViewProps {
   toggleFileSelection: (path: string) => void;
   onPreview: (file: GridFile) => void;
   onNavigateToFolder: (folderPath: string) => void;
-  onDownload: (file: GridFile) => void;
-  onDelete: (file: GridFile) => void;
-  onSmartTolk: (file: GridFile) => void;
-  onLinkFile: (file: GridFile) => void;
   formatFileSize: (bytes: number) => string;
-  canEdit: boolean;
   // Drag-and-drop for internal file moves
   onDragStart?: (e: React.DragEvent, path: string, name: string, isFolder: boolean) => void;
   onDragEnd?: () => void;
@@ -61,6 +36,8 @@ interface FilesGridViewProps {
   onFolderDragLeave?: (e: React.DragEvent) => void;
   onFolderDrop?: (e: React.DragEvent, folderPath: string) => void;
   dropTarget?: string | null;
+  /** The same menu the rows carry, so a picture offers every action a row does. */
+  renderMenu: (file: GridFile) => ReactNode;
 }
 
 function getFileTypeBadge(type: string): string {
@@ -92,20 +69,15 @@ export function FilesGridView({
   toggleFileSelection,
   onPreview,
   onNavigateToFolder,
-  onDownload,
-  onDelete,
-  onSmartTolk,
-  onLinkFile,
   formatFileSize,
-  canEdit,
   onDragStart,
   onDragEnd,
   onFolderDragOver,
   onFolderDragLeave,
   onFolderDrop,
   dropTarget,
+  renderMenu,
 }: FilesGridViewProps) {
-  const { t } = useTranslation();
   const anySelected = selectedFiles.size > 0;
 
   return (
@@ -173,48 +145,7 @@ export function FilesGridView({
                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
                 onClick={(e) => e.stopPropagation()}
               >
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="secondary"
-                      size="icon"
-                      className="h-7 w-7 bg-background/80 hover:bg-background"
-                    >
-                      <MoreVertical className="h-3.5 w-3.5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => onPreview(file)}>
-                      <Eye className="h-4 w-4 mr-2" />
-                      {t("files.preview", "Förhandsgranska")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onDownload(file)}>
-                      <Download className="h-4 w-4 mr-2" />
-                      {t("common.download", "Ladda ner")}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => onSmartTolk(file)}>
-                      <Sparkles className="h-4 w-4 mr-2" />
-                      {t("files.smartTolk", "Smart tolk")}
-                    </DropdownMenuItem>
-                    {canEdit && (
-                      <>
-                        <DropdownMenuItem onClick={() => onLinkFile(file)}>
-                          <Link className="h-4 w-4 mr-2" />
-                          {t("files.linkFile", "Länka fil")}
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          className="text-destructive"
-                          onClick={() => onDelete(file)}
-                        >
-                          <Trash2 className="h-4 w-4 mr-2" />
-                          {t("common.delete", "Ta bort")}
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="rounded-md bg-background/80">{renderMenu(file)}</div>
               </div>
 
               {/* Type badge */}

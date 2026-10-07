@@ -1,6 +1,14 @@
 import { Fragment, useCallback, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight, Folder, FolderOpen } from "lucide-react";
+import { ChevronDown, ChevronRight, Folder, FolderInput, FolderOpen, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { FileTableRow, type FileRowContext } from "./FileTableRow";
 import { DEFAULT_OPEN_GROUP, isImageGroup, type FolderGroup } from "./folderGroups";
@@ -42,6 +50,14 @@ interface FilesGroupedListProps {
   onFolderDragOver: (e: React.DragEvent, folderPath: string) => void;
   onFolderDragLeave: (e: React.DragEvent) => void;
   onFolderDrop: (e: React.DragEvent, folderPath: string) => void;
+  /** Folder management; only offered on the person's own folders. */
+  folderActions?: {
+    onRename: (path: string) => void;
+    onMove: (path: string) => void;
+    onDelete: (path: string) => void;
+  };
+  /** "Sortera →" on the files without a folder: type them all in one go. */
+  onSortLoose?: (files: ProjectFile[]) => void;
 }
 
 /**
@@ -65,6 +81,8 @@ export function FilesGroupedList({
   onFolderDragOver,
   onFolderDragLeave,
   onFolderDrop,
+  folderActions,
+  onSortLoose,
 }: FilesGroupedListProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<Set<string>>(readOpen);
@@ -149,6 +167,53 @@ export function FilesGroupedList({
                     >
                       {t("files.groups.openFolder", "Öppna mappen")}
                     </button>
+                  )}
+                  {!group.path && onSortLoose && group.files.length > 0 && (
+                    <button
+                      type="button"
+                      className={`${sum === null ? "ml-auto" : ""} shrink-0 rounded px-2 py-0.5 text-xs font-medium text-primary hover:underline`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSortLoose(group.files);
+                      }}
+                    >
+                      {t("files.groups.sortLoose", "Sortera →")}
+                    </button>
+                  )}
+                  {group.path && !group.isApp && folderActions && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 shrink-0 opacity-100 md:opacity-0 md:group-hover/grp:opacity-100 md:focus-visible:opacity-100 data-[state=open]:opacity-100"
+                          aria-label={t("files.folders.menu", "Mappåtgärder")}
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                        <DropdownMenuItem onClick={() => folderActions.onRename(group.path)}>
+                          <Pencil className="mr-2 h-4 w-4" />
+                          {t("files.folders.rename", "Byt namn")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => folderActions.onMove(group.path)}>
+                          <FolderInput className="mr-2 h-4 w-4" />
+                          {t("files.folders.moveAction", "Flytta till mapp…")}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          disabled={group.files.length > 0}
+                          onClick={() => folderActions.onDelete(group.path)}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          {group.files.length > 0
+                            ? t("files.folders.deleteNotEmpty", "Ta bort (töm mappen först)")
+                            : t("files.folders.delete", "Ta bort mappen")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   )}
                 </div>
               </TableCell>

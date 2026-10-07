@@ -34,6 +34,7 @@ export interface FileRowContext {
     onUseAsBackground?: (url: string, name: string) => void;
     onLink: (file: ProjectFile) => void;
     onComments: (file: ProjectFile) => void;
+    onMoveToFolder: (file: ProjectFile) => void;
     onMoveToProperty?: (file: ProjectFile) => void;
     onDelete: (file: ProjectFile) => void;
   };
@@ -111,6 +112,7 @@ export function FileTableRow({ file, ctx, showFolder, nested }: FileTableRowProp
           onUseAsBackground={ctx.menu.onUseAsBackground}
           onLink={ctx.menu.onLink}
           onComments={ctx.menu.onComments}
+          onMoveToFolder={ctx.menu.onMoveToFolder}
           onMoveToProperty={ctx.menu.onMoveToProperty}
           onDelete={ctx.menu.onDelete}
         />

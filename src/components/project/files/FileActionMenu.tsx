@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreVertical, Eye, Download, Sparkles, Layers, Link, MessageSquare, House, Trash2 } from "lucide-react";
+import { MoreVertical, Eye, Download, Sparkles, Layers, Link, MessageSquare, FolderInput, House, Trash2 } from "lucide-react";
 
 export interface FileActionMenuFile {
   id: string;
@@ -26,6 +26,8 @@ interface FileActionMenuProps<F extends FileActionMenuFile> {
   onUseAsBackground?: (url: string, name: string) => void;
   onLink?: (file: NoInfer<F>) => void;
   onComments?: (file: NoInfer<F>) => void;
+  /** Move to another folder in this project — the menu route for drag-and-drop. */
+  onMoveToFolder?: (file: NoInfer<F>) => void;
   /**
    * P4: this document is about the HOME, not this job. Only passed when the
    * project sits on an address the user may manage — the move has somewhere
@@ -44,6 +46,7 @@ export function FileActionMenu<F extends FileActionMenuFile>({
   onUseAsBackground,
   onLink,
   onComments,
+  onMoveToFolder,
   onMoveToProperty,
   onDelete,
 }: FileActionMenuProps<F>) {
@@ -88,6 +91,12 @@ export function FileActionMenu<F extends FileActionMenuFile>({
           <DropdownMenuItem onClick={() => onComments(file)}>
             <MessageSquare className="h-4 w-4 mr-2" />
             {t("common.comments", "Kommentarer")}
+          </DropdownMenuItem>
+        )}
+        {canEdit && onMoveToFolder && (
+          <DropdownMenuItem onClick={() => onMoveToFolder(file)}>
+            <FolderInput className="h-4 w-4 mr-2" />
+            {t("files.folders.moveAction", "Flytta till mapp…")}
           </DropdownMenuItem>
         )}
         {canEdit && onMoveToProperty && (
