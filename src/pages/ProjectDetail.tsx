@@ -19,6 +19,7 @@ import {
   importFolderName,
   uploadToCategoryFolder,
 } from "@/services/smartUploadService";
+import { archiveReceiptAttachments } from "@/services/agent/archiveReceiptAttachments";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { useRenaidaStore } from "@/stores/renaidaStore";
@@ -1610,6 +1611,17 @@ const ProjectDetail = () => {
         }
       }
 
+      // Receipts and invoices that became purchases: filed now, not at
+      // Genomför — so the photos exist outside this browser from the start.
+      const receiptArchive = await archiveReceiptAttachments(
+        project.id,
+        proposals,
+        importFolderRef.current,
+        (done, total, fileName) => setIngestBusy({ phase: 'archive', done, total, fileName }),
+      );
+      receiptArchive.archived.forEach((path, name) => archivedPaths.set(name, path));
+      archiveFailed += receiptArchive.failed;
+
       // Nothing silent: a file that changed nothing still gets named.
       const inertNotes: string[] = [];
       if (archiveFailed > 0) {
@@ -1752,7 +1764,7 @@ const ProjectDetail = () => {
       const session = buildImportSession({
         projectId: project.id,
         outcome,
-        proposals,
+        proposals: receiptArchive.proposals,
         existingRooms: roomsForSession.map((r) => ({
           id: r.id,
           name: r.name,

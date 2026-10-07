@@ -275,7 +275,8 @@ export function receiptImagesAreLocal(session: ImportSession): boolean {
   for (const p of session.proposals) {
     if (p.action.type !== 'import_purchase' || !p.action.attachmentKey) continue;
     expected += 1;
-    if (peekAttachment(p.action.attachmentKey)) present += 1;
+    // Filed at read time: the image is in storage, reachable from any browser.
+    if (p.action.storagePath || peekAttachment(p.action.attachmentKey)) present += 1;
   }
   return expected === 0 || present > 0;
 }

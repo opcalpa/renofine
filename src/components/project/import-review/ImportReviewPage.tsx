@@ -239,9 +239,16 @@ export function ImportReviewPage({
       const from = session.proposals.find((p) => p.id === fromId);
       if (!from || from.action.type !== 'import_purchase') return;
       const fromAction = from.action;
+      // Keyed by the in-memory attachment, or by the archived path when the
+      // review is open in a browser that never held the bytes.
+      const pageKey = fromAction.attachmentKey ?? fromAction.storagePath;
       const pages = [
-        ...(fromAction.attachmentKey
-          ? [{ attachmentKey: fromAction.attachmentKey, fileName: fromAction.sourceFileName ?? from.sourceFile ?? '' }]
+        ...(pageKey
+          ? [{
+              attachmentKey: pageKey,
+              fileName: fromAction.sourceFileName ?? from.sourceFile ?? '',
+              storagePath: fromAction.storagePath,
+            }]
           : []),
         ...(fromAction.extraPages ?? []),
       ];
@@ -870,6 +877,7 @@ export function ImportReviewPage({
           id: selectedRow.id,
           name: selectedRow.action.sourceFileName ?? selectedRow.vendor,
           kind: 'interpreted',
+          storagePath: selectedRow.action.storagePath,
           proposalIds: [selectedRow.id],
         }
       : null);

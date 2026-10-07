@@ -160,6 +160,26 @@ async function applyFolderMoves(
   return { moved: newPaths.size, newPaths };
 }
 
+function withMovedPurchasePaths(session: ImportSession, newPaths: Map<string, string>): ImportSession {
+  if (newPaths.size === 0) return session;
+  const at = (path: string | undefined) => (path && newPaths.get(path)) || path;
+  return {
+    ...session,
+    proposals: session.proposals.map((p) =>
+      p.action.type === 'import_purchase' && (p.action.storagePath || p.action.extraPages?.length)
+        ? {
+            ...p,
+            action: {
+              ...p.action,
+              storagePath: at(p.action.storagePath),
+              extraPages: p.action.extraPages?.map((pg) => ({ ...pg, storagePath: at(pg.storagePath) })),
+            },
+          }
+        : p,
+    ),
+  };
+}
+
 /**
  * "Inte ett inköp — spara som dokument."
  *
@@ -201,15 +221,27 @@ async function saveDroppedDocuments(
     // Pages merged into this row come along: they were merged BECAUSE they are
     // the same document, and leaving them behind would lose sheet two of the
     // very paper being rescued.
-    const parts: Array<{ key: string | undefined; label: string }> = [
-      { key: action.attachmentKey, label: name },
+    const parts: Array<{ key: string | undefined; archived?: string; label: string }> = [
+      { key: action.attachmentKey, archived: action.storagePath, label: name },
       ...(action.extraPages ?? []).map((page, i) => ({
         key: page.attachmentKey,
+        archived: page.storagePath,
         label: page.fileName || `${name} (${i + 2})`,
       })),
     ];
     let allParts = true;
     for (const part of parts) {
+      // Filed at read time: the paper is already in Files — move it to the
+      // chosen type's folder instead of uploading a second copy.
+      if (part.archived) {
+        const moved = await moveToFolder(session.projectId, part.archived, CATEGORY_FOLDERS[category] || fallback);
+        if (moved) saved += 1;
+        else {
+          failed.push(part.label);
+          allParts = false;
+        }
+        continue;
+      }
       // Peek, never take: an upload that fails must leave the bytes where they
       // are rather than consume them on the way to nowhere.
       const file = peekAttachment(part.key);
@@ -232,11 +264,14 @@ async function saveDroppedDocuments(
   return { saved, failed, savedIds };
 }
 
-export async function applyImportSession(session: ImportSession): Promise<ImportApplyResult> {
+export async function applyImportSession(reviewed: ImportSession): Promise<ImportApplyResult> {
   // Moves first: everything below reads storage paths. The session belongs to
   // React, so the new paths ride along in a map instead of being written back
   // into it.
-  const { moved: filesMoved, newPaths } = await applyFolderMoves(session);
+  const { moved: filesMoved, newPaths } = await applyFolderMoves(reviewed);
+  // A receipt filed at read time and then moved in the review's Files pane:
+  // its purchase must follow it, or Genomför renames an object that is gone.
+  const session = withMovedPurchasePaths(reviewed, newPaths);
   const atCurrentPath = (drawing: ImportDrawing): ImportDrawing =>
     drawing.storagePath && newPaths.has(drawing.storagePath)
       ? { ...drawing, storagePath: newPaths.get(drawing.storagePath) }

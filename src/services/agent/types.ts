@@ -120,6 +120,15 @@ export type ProposalAction =
       }[];
       attachmentKey?: string;
       /**
+       * Where the document was archived at read time (folder ingest).
+       *
+       * Until 2026-10-07 a receipt that became a purchase existed only in the
+       * reading browser's memory and IndexedDB until Genomför — the 3 sep batch
+       * lost all 47 photos that way. Archived at read time, the preview works in
+       * any browser and Genomför MOVES this object instead of uploading bytes.
+       */
+      storagePath?: string;
+      /**
        * The file this reading came from.
        *
        * Without it a purchase row is the ONLY proposal type that cannot say
@@ -137,7 +146,7 @@ export type ProposalAction =
        * honest resolution is not to throw one away: it is one purchase with two
        * underlag. The kept order owns them all (Carl, 2026-09-03).
        */
-      extraPages?: { attachmentKey: string; fileName: string }[];
+      extraPages?: { attachmentKey: string; fileName: string; storagePath?: string }[];
       /**
        * A note the person wrote on the receipt during the import review —
        * lands in purchase_orders.notes. Their words about the document, kept

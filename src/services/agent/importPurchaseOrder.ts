@@ -49,15 +49,20 @@ export async function importPurchaseOrder(
   const isInvoice = action.documentType === "invoice";
   const dateStr = action.documentDate ?? new Date().toISOString().slice(0, 10);
   const file = takeAttachment(action.attachmentKey);
+  // Filed at read time (folder ingest): the object is already in storage and
+  // only needs its final name. Older runs have no path and upload the bytes.
+  const archived = action.storagePath ?? null;
   // Unique suffix: the same receipt scanned twice yields the same
   // vendor+date+amount name — without it the second upload overwrites the
   // first order's file, and undoing one import would delete the other's
   // attachment (path-keyed cleanup).
-  const isPdf = !!file && ((file.type || "").includes("pdf") || file.name.toLowerCase().endsWith(".pdf"));
+  const isPdf = file
+    ? (file.type || "").includes("pdf") || file.name.toLowerCase().endsWith(".pdf")
+    : !!archived && archived.toLowerCase().endsWith(".pdf");
   const filename = generateDocumentFilename(
     action.documentType, action.vendorName, dateStr, action.total, action.invoiceNumber,
   ).replace(/\.jpg$/, `_${crypto.randomUUID().slice(0, 8)}.${isPdf ? "pdf" : "jpg"}`);
-  const storagePath = file
+  const storagePath = file || archived
     ? `projects/${projectId}/${isInvoice ? "Fakturor" : "Kvitton"}/${filename}`
     : null;
 
@@ -150,9 +155,18 @@ export async function importPurchaseOrder(
   }
   const materialIds = (createdMats ?? []).map((m) => m.id);
 
-  // Upload the document image + link it, same shape as the manual scan flow.
+  // Place the document + link it, same shape as the manual scan flow.
   let uploadedPath: string | null = null;
-  if (file && storagePath) {
+  if (archived && storagePath) {
+    const { error: moveError } = await supabase.storage.from("project-files").move(archived, storagePath);
+    // A failed rename is not a lost receipt: the photo is still where it was
+    // filed at read time, so the order points there instead.
+    uploadedPath = moveError ? archived : storagePath;
+    if (moveError) {
+      console.error("receipt move failed, keeping the archived copy", archived, moveError);
+      await supabase.from("purchase_orders").update({ receipt_file_path: archived }).eq("id", po.id);
+    }
+  } else if (file && storagePath) {
     // contentType explicitly: Storage rejects `application/octet-stream`, which
     // is what an empty `File.type` becomes — and this file already knows the
     // type can be missing (the isPdf line above guards for it).
@@ -179,30 +193,30 @@ export async function importPurchaseOrder(
     } else {
       uploadedPath = storagePath;
     }
-    if (!uploadError && materialIds[0]) {
-      void supabase.from("task_file_links").insert({
-        project_id: projectId,
-        file_path: storagePath,
-        file_name: filename,
-        file_type: action.documentType,
-        file_size: file.size,
-        mime_type: file.type,
-        linked_by_user_id: profileId,
-        material_id: materialIds[0],
+  }
+  if (uploadedPath && materialIds[0]) {
+    void supabase.from("task_file_links").insert({
+      project_id: projectId,
+      file_path: uploadedPath,
+      file_name: uploadedPath.split("/").pop() ?? filename,
+      file_type: action.documentType,
+      file_size: file?.size ?? null,
+      mime_type: file?.type || (isPdf ? "application/pdf" : "image/jpeg"),
+      linked_by_user_id: profileId,
+      material_id: materialIds[0],
+    }).then(() => {}, () => {});
+    // Photo gallery is images-only — a PDF invoice still gets its
+    // task_file_links row above, which is what the Files surfaces read.
+    if (!isPdf) {
+      void supabase.from("photos").insert({
+        linked_to_type: "material",
+        linked_to_id: materialIds[0],
+        url: uploadedPath,
+        caption: filename,
+        uploaded_by_user_id: profileId,
+        kind: "receipt",
+        source: "renaida",
       }).then(() => {}, () => {});
-      // Photo gallery is images-only — a PDF invoice still gets its
-      // task_file_links row above, which is what the Files surfaces read.
-      if (!isPdf) {
-        void supabase.from("photos").insert({
-          linked_to_type: "material",
-          linked_to_id: materialIds[0],
-          url: storagePath,
-          caption: filename,
-          uploaded_by_user_id: profileId,
-          kind: "receipt",
-          source: "renaida",
-        }).then(() => {}, () => {});
-      }
     }
   }
 
@@ -213,11 +227,28 @@ export async function importPurchaseOrder(
   // precisely because they wanted to keep it (Carl, 2026-09-03).
   for (const [i, page] of (action.extraPages ?? []).entries()) {
     const pageFile = takeAttachment(page.attachmentKey);
-    if (!pageFile) continue;
+    if (!pageFile && !page.storagePath) continue;
     const pageName = `${filename.replace(/\.[^.]+$/, "")} - sida ${i + 2}${
-      pageFile.name.match(/\.[^.]+$/)?.[0] ?? ""
+      (pageFile?.name ?? page.storagePath ?? "").match(/\.[^.]+$/)?.[0] ?? ""
     }`;
     const pagePath = `projects/${projectId}/${isInvoice ? "Fakturor" : "Kvitton"}/${pageName}`;
+    if (page.storagePath) {
+      // Filed at read time: rename it, or keep it where it was filed.
+      const { error: moveErr } = await supabase.storage.from("project-files").move(page.storagePath, pagePath);
+      if (moveErr) console.error("extra page move failed, keeping the archived copy", page.fileName, moveErr);
+      await supabase.from("task_file_links").insert({
+        project_id: projectId,
+        purchase_order_id: po.id,
+        file_path: moveErr ? page.storagePath : pagePath,
+        file_name: moveErr ? page.storagePath.split("/").pop() ?? pageName : pageName,
+        file_type: action.documentType,
+        file_size: pageFile?.size ?? null,
+        mime_type: pageFile?.type || null,
+        linked_by_user_id: profileId,
+      });
+      continue;
+    }
+    if (!pageFile) continue;
     const { error: pageErr } = pageFile.size > PROJECT_FILES_MAX_BYTES
       ? { error: new Error(`page is ${Math.round(pageFile.size / 1024 / 1024)} MB, over the 10 MB limit`) }
       : await supabase.storage
