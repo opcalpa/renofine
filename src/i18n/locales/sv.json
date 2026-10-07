@@ -2668,7 +2668,9 @@
       "uploads": "Uppladdningar"
     },
     "selectAll": "Markera alla",
-    "columns": "Kolumner"
+    "columns": "Kolumner",
+    "categoryLocalOnly": "Kategorin sparades bara i den här webbläsaren",
+    "categoryLocalOnlyHint": "Den flyttas till projektet automatiskt nästa gång det går."
   },
   "fileStats": {
     "quote": "Offerter",

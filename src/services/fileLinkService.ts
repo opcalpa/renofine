@@ -11,6 +11,8 @@ export interface FileRef {
 }
 
 export interface FileLinkMetadata {
+  /** Document type key (task_file_links.file_type); only when the reader is sure. */
+  file_type?: string | null;
   vendor_name?: string | null;
   invoice_date?: string | null;
   invoice_amount?: number | null;
@@ -55,12 +57,13 @@ export async function ensureFileLink(
 export async function updateFileLink(
   linkId: string,
   updates: Record<string, unknown>,
-): Promise<void> {
+): Promise<boolean> {
   const { error } = await supabase
     .from('task_file_links')
     .update(updates)
     .eq('id', linkId);
   if (error) console.error('updateFileLink failed:', error.message);
+  return !error;
 }
 
 /** Link a file to an entity (task, material, or room) */
@@ -97,14 +100,13 @@ export async function saveClassificationMetadata(
   if (!linkId) return null;
 
   const updates: Record<string, unknown> = {};
+  if (metadata.file_type) updates.file_type = metadata.file_type;
   if (metadata.vendor_name) updates.vendor_name = metadata.vendor_name;
   if (metadata.invoice_date) updates.invoice_date = metadata.invoice_date;
   if (metadata.invoice_amount) updates.invoice_amount = metadata.invoice_amount;
   if (metadata.ai_summary) updates.ai_summary = metadata.ai_summary;
 
-  if (Object.keys(updates).length > 0) {
-    await updateFileLink(linkId, updates);
-  }
+  if (Object.keys(updates).length > 0 && !(await updateFileLink(linkId, updates))) return null;
   return linkId;
 }
 

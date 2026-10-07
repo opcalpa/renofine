@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { ProjectFile, FileLink, FileSortKey } from "./files/types";
-import { isImageFile, ALL_FILE_COLS } from "./files/types";
+import { isImageFile, ALL_FILE_COLS, FILE_TYPE_LABELS, fileTypeForLabel, isLooseFolder } from "./files/types";
+import { CATEGORY_FOLDERS } from "@/services/smartUploadService";
 import { displayFileName } from "@/lib/fileDisplayName";
 import { FileThumb } from "./files/FileThumb";
 import { useFilesData } from "./files/hooks/useFilesData";
@@ -144,7 +145,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     visibleFileCols, fileColLabels,
     compactRows, toggleCompact,
     selectedFiles, toggleFileSelection, toggleSelectAll,
-    categoryOverrides, setCategoryForFile, customCategories,
+    categoryOverrides, setCategoryOverride, clearCategoryOverride, customCategories,
     guessCategory, getCategoryForPath,
     filteredFolders, filteredFiles, sortedFiles,
     setSelectedFiles, setHiddenFileCols,
@@ -297,8 +298,9 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   //  available entities, and currentProfileId is now provided by
   //  useFilesData and useFilesView hooks above.)
 
-  const linkWriteFailed = (error: { message: string }) => {
+  const linkWriteFailed = (error: { message: string }, quiet = false) => {
     console.error('task_file_links write failed:', error.message);
+    if (quiet) return;
     toast({ title: t('files.linkSaveFailed', 'Kunde inte spara kopplingen'), variant: 'destructive' });
   };
 
@@ -349,26 +351,90 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   };
 
   // Ensure a file has at least one task_file_link record (for storing invoice metadata)
-  const ensureFileLink = async (file: ProjectFile): Promise<string | null> => {
-    const existing = fileLinks.find(l => l.file_path === file.path);
-    if (existing?.id) return existing.id;
+  const ensureFileLink = async (file: ProjectFile, fileType = 'other', quiet = false): Promise<string | null> => {
+    // Asked of the database, not of state: two writes in one handler (Smart
+    // tolk sets the type, then the amount) would otherwise both see "no row"
+    // and insert two.
+    const { data: found } = await supabase.from('task_file_links')
+      .select('id').eq('project_id', projectId).eq('file_path', file.path).limit(1);
+    if (found?.[0]?.id) return found[0].id;
     const { data, error } = await supabase.from('task_file_links').insert({
       project_id: projectId,
       file_path: file.path,
       file_name: file.name || file.path.split('/').pop() || 'unknown',
       file_size: file.size,
       mime_type: file.type,
+      file_type: fileType,
       linked_by_user_id: currentProfileId,
     }).select('id').single();
     if (error || !data?.id) {
-      if (error) linkWriteFailed(error);
+      if (error) linkWriteFailed(error, quiet);
       return null;
     }
-    // Into state at once, or the next edit on the same row inserts a second
-    // bare link before the re-fetch lands.
-    setFileLinks(prev => [...prev, { id: data.id, file_path: file.path, task_id: null, material_id: null, room_id: null, file_type: 'other' }]);
+    setFileLinks(prev => [...prev, { id: data.id, file_path: file.path, task_id: null, material_id: null, room_id: null, file_type: fileType }]);
     return data.id;
   };
+
+  /**
+   * What the file IS, saved where every browser and every person sees it.
+   *
+   * The category used to live in this browser's localStorage only — set on a
+   * laptop, gone on the phone, invisible to the rest of the team, and never
+   * read by the stats or by Smart tolk. Now it is `task_file_links.file_type`
+   * on every link row the file has. A loose file (root, Uppladdade filer) also
+   * moves to its type's folder; a file someone already filed stays put.
+   */
+  const setFileCategory = async (
+    file: ProjectFile,
+    label: string,
+    opts: { move?: boolean; quiet?: boolean } = {},
+  ): Promise<boolean> => {
+    const fileType = fileTypeForLabel(label);
+    const { data: updated, error } = await supabase.from('task_file_links')
+      .update({ file_type: fileType })
+      .eq('project_id', projectId).eq('file_path', file.path)
+      .select('id');
+    if (error) {
+      linkWriteFailed(error, opts.quiet);
+      return false;
+    }
+    if (!updated?.length && !(await ensureFileLink(file, fileType, opts.quiet))) return false;
+    setFileLinks(prev => prev.map(l => l.file_path === file.path ? { ...l, file_type: fileType } : l));
+    clearCategoryOverride(file.path);
+
+    const target = (CATEGORY_FOLDERS as Record<string, string>)[fileType]?.replace(/^\//, '');
+    if (opts.move !== false && target && isLooseFolder(file.folder ?? folderOf(file.path))) {
+      await moveFile(file.path, target, file.name);
+    }
+    return true;
+  };
+
+  const folderOf = (path: string) => path.replace(`projects/${projectId}/`, '').split('/').slice(0, -1).join('/');
+
+  // One-time: categories set before they were saved anywhere but this browser.
+  const migratedOverridesRef = useRef(false);
+  useEffect(() => {
+    if (migratedOverridesRef.current || loadingFlat || allProjectFiles.length === 0) return;
+    const prefix = `projects/${projectId}/`;
+    const pending = Object.entries(categoryOverrides).filter(([path, label]) => path.startsWith(prefix) && label);
+    migratedOverridesRef.current = true;
+    if (pending.length === 0) return;
+    void (async () => {
+      for (const [path, label] of pending) {
+        const file = allProjectFiles.find((f) => f.path === path);
+        // Gone since — the key is dead weight.
+        if (!file) {
+          clearCategoryOverride(path);
+          continue;
+        }
+        // Quiet, and stop at the first refusal: the keys stay for the next
+        // visit instead of a toast per file on page load.
+        if (!(await setFileCategory(file, label, { move: false, quiet: true }))) break;
+      }
+    })();
+    // Runs once per tab mount, after the whole list is in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadingFlat, allProjectFiles.length, projectId]);
 
   // Smart tolk — adaptive AI analysis per file
   const [smartTolkLoading, setSmartTolkLoading] = useState<string | null>(null);
@@ -382,15 +448,11 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     });
     if (!result) throw new Error('No classification result returned');
 
-    // Auto-update category
-    if (result.type && result.confidence > 0.6) {
-      const catMap: Record<string, string> = {
-        quote: 'Offert', invoice: 'Faktura', receipt: 'Kvitto',
-        floor_plan: 'Ritning', contract: 'Kontrakt', specification: 'Specifikation',
-        product_image: 'Bild',
-      };
-      if (catMap[result.type]) setCategoryForFile(file.path, catMap[result.type]);
-    }
+    // The type, when the reader is sure enough, goes to the database like a
+    // person's choice would — and a loose file moves to its folder. The
+    // metadata below lands on the same link row.
+    const typeLabel = result.type && result.confidence > 0.6 ? FILE_TYPE_LABELS[result.type] : undefined;
+    if (typeLabel) await setFileCategory(file, typeLabel);
 
     // Auto-fill extracted metadata (invoice date/amount, vendor, summary)
     if (result.invoice_date || result.invoice_amount || result.vendor_name || result.summary) {
@@ -431,7 +493,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   };
 
   // Shared constants for column cell rendering
-  const DEFAULT_CATS = ['Offert', 'Faktura', 'Kvitto', 'Ritning', 'Kontrakt', 'Specifikation'];
+  const DEFAULT_CATS = Object.values(FILE_TYPE_LABELS);
   const allCats = [...DEFAULT_CATS, ...customCategories.filter(c => !DEFAULT_CATS.includes(c))];
 
   const createFolder = async () => {
@@ -705,6 +767,19 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   };
 
   const getCategory = (file: ProjectFile) => categoryOverrides[file.path] || guessCategory(file);
+  const setCategoryForPath = async (path: string, label: string) => {
+    const file = allProjectFiles.find((f) => f.path === path);
+    if (!file) return;
+    if (await setFileCategory(file, label, { quiet: true })) return;
+    // The database said no (until the 2026-10-07 migration is applied, every
+    // file without a task, room or purchase is refused). Keep the choice in
+    // this browser, as before, and say exactly that.
+    setCategoryOverride(path, label);
+    toast({
+      title: t('files.categoryLocalOnly', 'Kategorin sparades bara i den här webbläsaren'),
+      description: t('files.categoryLocalOnlyHint', 'Den flyttas till projektet automatiskt nästa gång det går.'),
+    });
+  };
 
   const rowCtx: FileRowContext = {
     visibleFileCols,
@@ -724,7 +799,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
       availMaterials,
       availRooms,
       fileColLabels,
-      setCategoryForFile,
+      setCategoryForFile: (path, label) => { void setCategoryForPath(path, label); },
       linkFileToEntity,
       unlinkFileEntity,
       ensureFileLink,

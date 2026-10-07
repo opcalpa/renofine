@@ -6,6 +6,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { saveClassificationMetadata, type FileRef } from '@/services/fileLinkService';
+import { FILE_TYPE_LABELS } from '@/components/project/files/types';
+
+const KNOWN_TYPES = new Set(Object.keys(FILE_TYPE_LABELS));
 
 export interface ClassificationResult {
   type: string;
@@ -93,13 +96,16 @@ export function useBatchClassification(
         const result = await classifyFile(file);
         const suggestedName = generateStructuredName(file.name, result);
 
-        // Save metadata to task_file_links
-        await saveClassificationMetadata(projectId, file, {
+        // Save metadata to task_file_links — the type too, when the reader is
+        // sure, so the batch classifies in the database and not only on screen.
+        const saved = await saveClassificationMetadata(projectId, file, {
+          file_type: result.confidence > 0.6 && KNOWN_TYPES.has(result.type) ? result.type : null,
           vendor_name: result.vendor_name,
           invoice_date: result.invoice_date,
           invoice_amount: result.invoice_amount,
           ai_summary: result.summary,
         });
+        if (!saved) throw new Error('Kunde inte spara tolkningen');
 
         setItems(prev => prev.map(item =>
           item.file.path === file.path

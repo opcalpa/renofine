@@ -127,7 +127,24 @@ export const FILE_TYPE_LABELS: Record<string, string> = {
   quote: "Offert",
   invoice: "Faktura",
   receipt: "Kvitto",
+  delivery_note: "Följesedel",
   contract: "Kontrakt",
-  specification: "Specifikation",
+  inspection_report: "Besiktningsprotokoll",
+  certificate: "Intyg",
+  permit: "Tillstånd",
   floor_plan: "Ritning",
+  specification: "Specifikation",
+  product_image: "Bild",
 };
+
+/** The label back to the DB key; "" or an unknown label is `other`. */
+export function fileTypeForLabel(label: string): string {
+  const hit = Object.entries(FILE_TYPE_LABELS).find(([, l]) => l === label);
+  return hit ? hit[0] : "other";
+}
+
+/** Folders a file sits in before anyone has said what it is. */
+export function isLooseFolder(folder: string | undefined): boolean {
+  const f = (folder ?? "").replace(/^\/+/, "").toLowerCase();
+  return f === "" || f === "uppladdade filer" || f === "uploads";
+}

@@ -52,7 +52,8 @@ export interface FilesViewResult {
 
   // Category overrides
   categoryOverrides: Record<string, string>;
-  setCategoryForFile: (path: string, cat: string) => void;
+  setCategoryOverride: (path: string, label: string) => void;
+  clearCategoryOverride: (path: string) => void;
   customCategories: string[];
   setCustomCategories: React.Dispatch<React.SetStateAction<string[]>>;
   guessCategory: (file: ProjectFile) => string;
@@ -186,10 +187,30 @@ export function useFilesView(
       return {};
     }
   });
-  const setCategoryForFile = useCallback((path: string, cat: string) => {
+  // Legacy and fallback: the category used to be stored only here, per
+  // browser. The tab copies these into the database and drops each key it
+  // saved; a write the database refuses lands here instead of nowhere.
+  const setCategoryOverride = useCallback((path: string, label: string) => {
     setCategoryOverrides((prev) => {
-      const next = { ...prev, [path]: cat };
-      localStorage.setItem("files_cat_overrides", JSON.stringify(next));
+      const next = { ...prev, [path]: label };
+      try {
+        localStorage.setItem("files_cat_overrides", JSON.stringify(next));
+      } catch {
+        // Nowhere left to keep it; the toast already said it was not saved.
+      }
+      return next;
+    });
+  }, []);
+  const clearCategoryOverride = useCallback((path: string) => {
+    setCategoryOverrides((prev) => {
+      if (!(path in prev)) return prev;
+      const next = { ...prev };
+      delete next[path];
+      try {
+        localStorage.setItem("files_cat_overrides", JSON.stringify(next));
+      } catch {
+        // The database copy is the truth now; a stale key only re-migrates.
+      }
       return next;
     });
   }, []);
@@ -202,29 +223,11 @@ export function useFilesView(
   });
 
   // ---- Category helpers ----
-  const guessCategory = useCallback(
-    (file: ProjectFile): string => {
-      const links = getFileLinksForPath(file.path);
-      for (const link of links) {
-        const label = FILE_TYPE_LABELS[link.file_type];
-        if (label) return label;
-      }
-      const p = file.path.toLowerCase();
-      if (p.includes("/offerter/") || p.includes("offert")) return "Offert";
-      if (p.includes("/fakturor/") || p.includes("faktura") || p.includes("invoice")) return "Faktura";
-      if (p.includes("/kvitton/") || p.includes("kvitto") || p.includes("receipt")) return "Kvitto";
-      if (p.includes("/ritningar/") || p.includes("ritning") || p.includes("floor-plan")) return "Ritning";
-      if (p.includes("/kontrakt/") || p.includes("kontrakt") || p.includes("contract")) return "Kontrakt";
-      return "";
-    },
-    [getFileLinksForPath],
-  );
-
-  const getCategoryForPath = useCallback(
+  // The database type first (set by a person or by Smart tolk), then the
+  // folder the file sits in, then words in its name.
+  const categoryFromLinksOrPath = useCallback(
     (path: string): string => {
-      if (categoryOverrides[path]) return categoryOverrides[path];
-      const links = getFileLinksForPath(path);
-      for (const link of links) {
+      for (const link of getFileLinksForPath(path)) {
         const label = FILE_TYPE_LABELS[link.file_type];
         if (label) return label;
       }
@@ -232,11 +235,26 @@ export function useFilesView(
       if (p.includes("/offerter/") || p.includes("offert")) return "Offert";
       if (p.includes("/fakturor/") || p.includes("faktura") || p.includes("invoice")) return "Faktura";
       if (p.includes("/kvitton/") || p.includes("kvitto") || p.includes("receipt")) return "Kvitto";
+      if (p.includes("/följesedlar/")) return "Följesedel";
       if (p.includes("/ritningar/") || p.includes("ritning") || p.includes("floor-plan")) return "Ritning";
       if (p.includes("/kontrakt/") || p.includes("kontrakt") || p.includes("contract")) return "Kontrakt";
+      if (p.includes("/specifikationer/")) return "Specifikation";
+      if (p.includes("/besiktning/")) return "Besiktningsprotokoll";
+      if (p.includes("/intyg/")) return "Intyg";
+      if (p.includes("/tillstånd/")) return "Tillstånd";
       return "";
     },
-    [categoryOverrides, getFileLinksForPath],
+    [getFileLinksForPath],
+  );
+
+  const guessCategory = useCallback(
+    (file: ProjectFile): string => categoryFromLinksOrPath(file.path),
+    [categoryFromLinksOrPath],
+  );
+
+  const getCategoryForPath = useCallback(
+    (path: string): string => categoryOverrides[path] || categoryFromLinksOrPath(path),
+    [categoryOverrides, categoryFromLinksOrPath],
   );
 
   // ---- Filtered lists ----
@@ -368,7 +386,8 @@ export function useFilesView(
     toggleFileSelection,
     toggleSelectAll,
     categoryOverrides,
-    setCategoryForFile,
+    setCategoryOverride,
+    clearCategoryOverride,
     customCategories,
     setCustomCategories,
     guessCategory,

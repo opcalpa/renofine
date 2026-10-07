@@ -1462,7 +1462,9 @@
       "uploads": "Uploads"
     },
     "selectAll": "Select all",
-    "columns": "Columns"
+    "columns": "Columns",
+    "categoryLocalOnly": "The category was saved in this browser only",
+    "categoryLocalOnlyHint": "It moves to the project automatically next time it can."
   },
   "floormap": {
     "addText": "Agregar texto",
