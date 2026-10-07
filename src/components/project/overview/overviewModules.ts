@@ -20,7 +20,11 @@ export type OverviewModuleKind = "waiting" | "input" | "status";
 
 export type OverviewRole = "firmaagare" | "hemagare" | "kund" | "medarbetare";
 
-/** lead: above the columns · trail: full width after them · default: column by kind */
+/**
+ * lead: full width above the columns · default: column by kind ·
+ * trail: bottom of the main column — after the side column on mobile,
+ * under the main modules on desktop (so the left column never runs short).
+ */
 export type OverviewPlacement = "lead" | "column" | "trail";
 
 export interface OverviewModuleDef {

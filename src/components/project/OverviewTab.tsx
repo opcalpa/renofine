@@ -496,9 +496,10 @@ const OverviewTab = ({
         ),
       },
       {
+        // Unpaid invoices are a decision, not orientation. Renders nothing when none are due.
         id: "upcoming-payments",
-        kind: "status",
-        rank: { default: 20 },
+        kind: "waiting",
+        rank: { default: 30 },
         absentReason: purchasesTabEnabled ? null : "The purchases tab is off for this role.",
         render: () => (
           <UpcomingPaymentsWidget
@@ -511,7 +512,7 @@ const OverviewTab = ({
       {
         id: "customer",
         kind: "status",
-        rank: { default: 30 },
+        rank: { default: 20 },
         absentReason: !isHomeowner && isProjectOwner ? null : "The CRM link is the owning builder's.",
         render: () => <ProjectCustomerCard projectId={project.id} />,
       },
@@ -625,28 +626,32 @@ const OverviewTab = ({
 
       {layout.lead.map((m) => <div key={m.id}>{m.render()}</div>)}
 
-      {(layout.main.length > 0 || layout.side.length > 0) && (
-        <div
-          className={
-            layout.main.length > 0 && layout.side.length > 0
-              ? "space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:space-y-0 xl:grid-cols-[minmax(0,1fr)_380px]"
-              : "space-y-6"
-          }
-        >
-          {layout.main.length > 0 && (
-            <div className="min-w-0 space-y-6">
-              {layout.main.map((m) => <div key={m.id}>{m.render()}</div>)}
-            </div>
-          )}
-          {layout.side.length > 0 && (
-            <div className="min-w-0 space-y-6">
-              {layout.side.map((m) => <div key={m.id}>{m.render()}</div>)}
-            </div>
-          )}
-        </div>
-      )}
-
-      {layout.trail.map((m) => <div key={m.id}>{m.render()}</div>)}
+      {/* DOM order is the mobile order (main → side → trail). On desktop the
+          side column spans both rows, so main and trail stack on the left
+          without waiting for the side column's height. */}
+      <div
+        className={
+          layout.side.length > 0
+            ? "space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-6 lg:space-y-0 xl:grid-cols-[minmax(0,1fr)_380px]"
+            : "space-y-6"
+        }
+      >
+        {layout.main.length > 0 && (
+          <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+            {layout.main.map((m) => <div key={m.id}>{m.render()}</div>)}
+          </div>
+        )}
+        {layout.side.length > 0 && (
+          <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+            {layout.side.map((m) => <div key={m.id}>{m.render()}</div>)}
+          </div>
+        )}
+        {layout.trail.length > 0 && (
+          <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-2 lg:self-start">
+            {layout.trail.map((m) => <div key={m.id}>{m.render()}</div>)}
+          </div>
+        )}
+      </div>
 
       {isHomeowner && isProjectOwner && showTaxDeduction && (
         <HouseholdRotDialog
