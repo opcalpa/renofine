@@ -8,7 +8,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreVertical, Eye, Download, Sparkles, Layers, Link, MessageSquare, House, Trash2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 
 export interface FileActionMenuFile {
   id: string;
@@ -17,25 +16,26 @@ export interface FileActionMenuFile {
   type: string;
 }
 
-interface FileActionMenuProps {
-  file: FileActionMenuFile;
+/** Generic over the caller's file type, so a setter for the full row fits. */
+interface FileActionMenuProps<F extends FileActionMenuFile> {
+  file: F;
   canEdit?: boolean;
-  onPreview: (file: FileActionMenuFile) => void;
-  onDownload: (file: FileActionMenuFile) => void;
-  onSmartTolk: (file: FileActionMenuFile) => void;
+  onPreview: (file: NoInfer<F>) => void;
+  onDownload: (file: NoInfer<F>) => void;
+  onSmartTolk: (file: NoInfer<F>) => void;
   onUseAsBackground?: (url: string, name: string) => void;
-  onLink?: (file: FileActionMenuFile) => void;
-  onComments?: (file: FileActionMenuFile) => void;
+  onLink?: (file: NoInfer<F>) => void;
+  onComments?: (file: NoInfer<F>) => void;
   /**
    * P4: this document is about the HOME, not this job. Only passed when the
    * project sits on an address the user may manage — the move has somewhere
    * to go and someone allowed to put it there.
    */
-  onMoveToProperty?: (file: FileActionMenuFile) => void;
-  onDelete?: (file: FileActionMenuFile) => void;
+  onMoveToProperty?: (file: NoInfer<F>) => void;
+  onDelete?: (file: NoInfer<F>) => void;
 }
 
-export function FileActionMenu({
+export function FileActionMenu<F extends FileActionMenuFile>({
   file,
   canEdit,
   onPreview,
@@ -46,7 +46,7 @@ export function FileActionMenu({
   onComments,
   onMoveToProperty,
   onDelete,
-}: FileActionMenuProps) {
+}: FileActionMenuProps<F>) {
   const { t } = useTranslation();
 
   return (

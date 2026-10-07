@@ -9,6 +9,7 @@ import type {
   FilesViewMode,
 } from "../types";
 import { ALL_FILE_COLS, DEFAULT_HIDDEN_COLS, FILE_TYPE_LABELS } from "../types";
+import { displayFileName } from "@/lib/fileDisplayName";
 
 // ---------------------------------------------------------------------------
 // Return type
@@ -36,19 +37,16 @@ export interface FilesViewResult {
   // Columns
   hiddenFileCols: Set<FileColKey>;
   visibleFileCols: FileColKey[];
-  toggleFileCol: (key: FileColKey) => void;
+  setHiddenFileCols: React.Dispatch<React.SetStateAction<Set<FileColKey>>>;
   fileColLabels: Record<FileColKey, string>;
 
   // Compact mode
   compactRows: boolean;
   toggleCompact: () => void;
 
-  // Pinned column
-  pinnedCol: "name" | FileSortKey | null;
-  setPinnedCol: (col: "name" | FileSortKey | null) => void;
-
   // Batch selection
   selectedFiles: Set<string>;
+  setSelectedFiles: React.Dispatch<React.SetStateAction<Set<string>>>;
   toggleFileSelection: (path: string) => void;
   toggleSelectAll: () => void;
 
@@ -64,6 +62,7 @@ export interface FilesViewResult {
   filteredFolders: ProjectFolder[];
   filteredFiles: ProjectFile[];
   sortedFiles: ProjectFile[];
+  preFilterViewMode: FilesViewMode | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -152,14 +151,6 @@ export function useFilesView(
     }
   });
   const visibleFileCols = ALL_FILE_COLS.filter((k) => !hiddenFileCols.has(k));
-  const toggleFileCol = useCallback((key: FileColKey) => {
-    setHiddenFileCols((prev) => {
-      const next = new Set(prev);
-      next.has(key) ? next.delete(key) : next.add(key);
-      localStorage.setItem("files_hidden_cols", JSON.stringify([...next]));
-      return next;
-    });
-  }, []);
 
   const fileColLabels: Record<FileColKey, string> = useMemo(
     () => ({
@@ -191,15 +182,13 @@ export function useFilesView(
     });
   }, []);
 
-  // ---- Pinned column ----
-  const [pinnedCol, setPinnedCol] = useState<"name" | FileSortKey | null>("name");
-
   // ---- Batch selection ----
   const [selectedFiles, setSelectedFiles] = useState<Set<string>>(new Set());
   const toggleFileSelection = useCallback((path: string) => {
     setSelectedFiles((prev) => {
       const next = new Set(prev);
-      next.has(path) ? next.delete(path) : next.add(path);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
       return next;
     });
   }, []);
@@ -298,6 +287,7 @@ export function useFilesView(
     if (searchQ) {
       result = result.filter((f) => {
         if (f.name.toLowerCase().includes(searchQ)) return true;
+        if (displayFileName(f.name).toLowerCase().includes(searchQ)) return true;
         const cat = (categoryOverrides[f.path] || guessCategory(f)).toLowerCase();
         if (cat.includes(searchQ)) return true;
         const links = getFileLinksForPath(f.path);
@@ -314,54 +304,50 @@ export function useFilesView(
   }, [fileSource, categoryFilter, missingAmountFilter, searchQ, categoryOverrides, guessCategory, getFileLinksForPath]);
 
   // ---- Sorted files ----
+  // Amounts compare as numbers (as strings, 9 340 sorted above 39 234) and an
+  // empty value always sinks to the bottom, whichever way the column points.
   const sortedFiles = useMemo(() => {
     if (!fileSortKey) return filteredFiles;
-    return [...filteredFiles].sort((a, b) => {
-      let aVal = "";
-      let bVal = "";
-      if (fileSortKey === "name") {
-        aVal = a.name.toLowerCase();
-        bVal = b.name.toLowerCase();
-      } else if (fileSortKey === "category") {
-        aVal = (categoryOverrides[a.path] || guessCategory(a)).toLowerCase();
-        bVal = (categoryOverrides[b.path] || guessCategory(b)).toLowerCase();
-      } else if (fileSortKey === "type") {
-        aVal = (a.type || "").toLowerCase();
-        bVal = (b.type || "").toLowerCase();
-      } else if (fileSortKey === "size") {
-        return fileSortDir === "asc"
-          ? (a.size || 0) - (b.size || 0)
-          : (b.size || 0) - (a.size || 0);
-      } else if (fileSortKey === "uploaded") {
-        aVal = a.uploaded_at || "";
-        bVal = b.uploaded_at || "";
-      } else {
-        const aLinks = fileLinksMap.get(a.path) || [];
-        const bLinks = fileLinksMap.get(b.path) || [];
-        const field =
-          fileSortKey === "task"
-            ? "task_name"
-            : fileSortKey === "purchase"
-              ? "material_name"
-              : fileSortKey === "room"
-                ? "room_name"
-                : fileSortKey === "vendor"
-                  ? "vendor_name"
-                  : fileSortKey === "summary"
-                    ? "ai_summary"
-                    : fileSortKey === "invoiceDate"
-                      ? "invoice_date"
-                      : fileSortKey === "invoiceAmount"
-                        ? "invoice_amount"
-                        : "rot_amount";
-        aVal = String(
-          (aLinks[0] as Record<string, unknown>)?.[field] || "",
-        ).toLowerCase();
-        bVal = String(
-          (bLinks[0] as Record<string, unknown>)?.[field] || "",
-        ).toLowerCase();
+    const linkField: Partial<Record<FileSortKey, keyof FileLink>> = {
+      task: "task_name",
+      purchase: "material_name",
+      room: "room_name",
+      vendor: "vendor_name",
+      summary: "ai_summary",
+      invoiceDate: "invoice_date",
+      invoiceAmount: "invoice_amount",
+      rotAmount: "rot_amount",
+    };
+    const valueOf = (f: ProjectFile): string | number | null => {
+      switch (fileSortKey) {
+        case "name":
+          return displayFileName(f.name).toLowerCase();
+        case "category":
+          return (categoryOverrides[f.path] || guessCategory(f)).toLowerCase() || null;
+        case "type":
+          return (f.type || "").toLowerCase() || null;
+        case "size":
+          return f.size || 0;
+        case "uploaded":
+          return f.uploaded_at || null;
+        default: {
+          const field = linkField[fileSortKey];
+          const raw = field ? (fileLinksMap.get(f.path) || [])[0]?.[field] : null;
+          if (raw === null || raw === undefined || raw === "") return null;
+          return typeof raw === "number" ? raw : String(raw).toLowerCase();
+        }
       }
-      const cmp = aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
+    };
+    return [...filteredFiles].sort((a, b) => {
+      const aVal = valueOf(a);
+      const bVal = valueOf(b);
+      if (aVal === null && bVal === null) return 0;
+      if (aVal === null) return 1;
+      if (bVal === null) return -1;
+      const cmp =
+        typeof aVal === "number" && typeof bVal === "number"
+          ? aVal - bVal
+          : String(aVal).localeCompare(String(bVal), "sv");
       return fileSortDir === "asc" ? cmp : -cmp;
     });
   }, [filteredFiles, fileSortKey, fileSortDir, categoryOverrides, guessCategory, fileLinksMap]);
@@ -389,12 +375,9 @@ export function useFilesView(
     clearCategoryFilter,
     hiddenFileCols,
     visibleFileCols,
-    toggleFileCol,
     fileColLabels,
     compactRows,
     toggleCompact,
-    pinnedCol,
-    setPinnedCol,
     selectedFiles,
     toggleFileSelection,
     toggleSelectAll,

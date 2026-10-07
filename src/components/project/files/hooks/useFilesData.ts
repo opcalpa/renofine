@@ -40,6 +40,13 @@ export interface FilesDataResult {
   fetchAllFiles: () => Promise<void>;
   /** Re-fetch file-entity links */
   fetchFileLinks: () => Promise<void>;
+  /**
+   * Re-fetch everything a change can touch: the current folder, its folders,
+   * the whole-project list behind the stats strip and "Alla filer", and the
+   * links. Refreshing only the folder left the cards and the flat list stale
+   * after every upload, delete and move.
+   */
+  refreshAll: () => Promise<void>;
   /** Direct setter for optimistic updates on fileLinks */
   setFileLinks: React.Dispatch<React.SetStateAction<FileLink[]>>;
 }
@@ -95,9 +102,7 @@ export function useFilesData(
           (f.metadata as Record<string, unknown>)?.mimetype as string || "";
         let thumbnailUrl: string | undefined;
         if (mime.startsWith("image/")) {
-          thumbnailUrl = (await getFileUrl(filePath, {
-            transform: { width: 100, height: 100, resize: "cover" },
-          })) ?? undefined;
+          thumbnailUrl = (await getFileUrl(filePath)) ?? undefined;
         }
         return {
           id: f.id || f.name,
@@ -155,9 +160,7 @@ export function useFilesData(
           if (item.metadata?.mimetype) {
             let thumbnailUrl: string | undefined;
             if (item.metadata.mimetype.startsWith("image/")) {
-              thumbnailUrl = (await getFileUrl(fullPath, {
-                transform: { width: 100, height: 100, resize: "cover" },
-              })) ?? undefined;
+              thumbnailUrl = (await getFileUrl(fullPath)) ?? undefined;
             }
             result.push({
               id: item.id || item.name,
@@ -320,7 +323,12 @@ export function useFilesData(
     fetchFileLinks();
   }, [fetchFileLinks, files]);
 
+  const refreshAll = useCallback(async () => {
+    await Promise.all([fetchFiles(), fetchFolders(), fetchAllFiles(), fetchFileLinks()]);
+  }, [fetchFiles, fetchFolders, fetchAllFiles, fetchFileLinks]);
+
   return {
+    refreshAll,
     files,
     folders,
     allProjectFiles,

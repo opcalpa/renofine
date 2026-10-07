@@ -3268,7 +3268,10 @@
       "failed": "The document could not be moved",
       "movedName": "Saved to {{address}}",
       "originalLeft": "The original is still in Files — remove it whenever you like."
-    }
+    },
+    "linkSaveFailed": "Could not save the link",
+    "noPreviewForType": "This file type can't be previewed.",
+    "acceptedFormats": "Images, PDF, Word, text"
   },
   "fileStats": {
     "quote": "Quotes",

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Folder as FolderIcon,
@@ -22,6 +22,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { displayFileName } from "@/lib/fileDisplayName";
+import { FileThumb } from "./FileThumb";
 
 interface GridFile {
   id: string;
@@ -59,13 +61,6 @@ interface FilesGridViewProps {
   onFolderDragLeave?: (e: React.DragEvent) => void;
   onFolderDrop?: (e: React.DragEvent, folderPath: string) => void;
   dropTarget?: string | null;
-}
-
-function getGridThumbnail(file: GridFile): string | null {
-  if (!file.thumbnail_url) return null;
-  return file.thumbnail_url
-    .replace("width=100", "width=320")
-    .replace("height=100", "height=320");
 }
 
 function getFileTypeBadge(type: string): string {
@@ -137,7 +132,6 @@ export function FilesGridView({
 
       {/* Files — draggable */}
       {files.map((file) => {
-        const thumb = getGridThumbnail(file);
         const isSelected = selectedFiles.has(file.path);
 
         return (
@@ -153,16 +147,12 @@ export function FilesGridView({
           >
             {/* Thumbnail area */}
             <div className="relative h-[120px] bg-muted/30 flex items-center justify-center overflow-hidden">
-              {thumb ? (
-                <img
-                  src={thumb}
-                  alt={file.name}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-              ) : (
-                getLargeIcon(file.type)
-              )}
+              <FileThumb
+                src={file.thumbnail_url}
+                alt={displayFileName(file.name)}
+                className="w-full h-full object-cover"
+                fallback={getLargeIcon(file.type)}
+              />
 
               {/* Checkbox overlay — always visible when any selected, else on hover */}
               <div
@@ -207,12 +197,12 @@ export function FilesGridView({
                       <Sparkles className="h-4 w-4 mr-2" />
                       {t("files.smartTolk", "Smart tolk")}
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onLinkFile(file)}>
-                      <Link className="h-4 w-4 mr-2" />
-                      {t("files.linkFile", "Länka fil")}
-                    </DropdownMenuItem>
                     {canEdit && (
                       <>
+                        <DropdownMenuItem onClick={() => onLinkFile(file)}>
+                          <Link className="h-4 w-4 mr-2" />
+                          {t("files.linkFile", "Länka fil")}
+                        </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           className="text-destructive"
@@ -241,7 +231,7 @@ export function FilesGridView({
             {/* File info */}
             <div className="px-2.5 py-2 min-w-0">
               <p className="text-xs font-medium truncate" title={file.name}>
-                {file.name}
+                {displayFileName(file.name)}
               </p>
               <p className="text-[10px] text-muted-foreground mt-0.5">
                 {formatFileSize(file.size)}

@@ -171,9 +171,7 @@ export const UnderlayPicker = ({ projectId, open, onOpenChange, onPick }: Props)
       found.map(async (f) =>
         f.isPdf
           ? f
-          : { ...f, thumbnailUrl: (await getFileUrl(f.path, {
-              transform: { width: 160, height: 120, resize: 'cover' },
-            })) ?? undefined }
+          : { ...f, thumbnailUrl: (await getFileUrl(f.path)) ?? undefined }
       )
     );
     setFiles(withThumbs);
@@ -257,6 +255,7 @@ export const UnderlayPicker = ({ projectId, open, onOpenChange, onPick }: Props)
                     <img
                       src={file.thumbnailUrl}
                       alt={file.name}
+                      loading="lazy"
                       className="h-full w-full object-cover"
                     />
                   ) : file.isPdf ? (

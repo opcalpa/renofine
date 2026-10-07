@@ -1431,7 +1431,10 @@
     "pageOf": "Page {{page}}/{{total}}",
     "previousPage": "Page précédente",
     "nextPage": "Page suivante",
-    "pdfPreviewFailed": "Impossible d'afficher le PDF — téléchargez-le à la place."
+    "pdfPreviewFailed": "Impossible d'afficher le PDF — téléchargez-le à la place.",
+    "linkSaveFailed": "Impossible d'enregistrer le lien",
+    "noPreviewForType": "Ce type de fichier ne peut pas être prévisualisé.",
+    "acceptedFormats": "Images, PDF, Word, texte"
   },
   "floormap": {
     "addText": "Ajouter du texte",

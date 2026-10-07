@@ -1431,7 +1431,10 @@
     "pageOf": "Página {{page}}/{{total}}",
     "previousPage": "Página anterior",
     "nextPage": "Página siguiente",
-    "pdfPreviewFailed": "No se pudo mostrar el PDF — descárgalo en su lugar."
+    "pdfPreviewFailed": "No se pudo mostrar el PDF — descárgalo en su lugar.",
+    "linkSaveFailed": "No se pudo guardar el vínculo",
+    "noPreviewForType": "Este tipo de archivo no se puede previsualizar.",
+    "acceptedFormats": "Imágenes, PDF, Word, texto"
   },
   "floormap": {
     "addText": "Agregar texto",

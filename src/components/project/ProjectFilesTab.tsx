@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from "react";
-import type { ProjectFile, FileLink, FileSortKey, FileColKey } from "./files/types";
-import { isImageFile, FILE_TYPE_LABELS, ALL_FILE_COLS } from "./files/types";
+import type { ProjectFile, FileLink, FileSortKey } from "./files/types";
+import { isImageFile, ALL_FILE_COLS } from "./files/types";
+import { displayFileName } from "@/lib/fileDisplayName";
+import { FileThumb } from "./files/FileThumb";
 import { useFilesData } from "./files/hooks/useFilesData";
 import { useFilesView } from "./files/hooks/useFilesView";
 import { ImageLightbox, useLightbox } from "@/components/shared/ImageLightbox";
@@ -8,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -39,8 +41,6 @@ import {
 import {
   Upload,
   FileIcon,
-  Download,
-  Trash2,
   Image as ImageIcon,
   FileText,
   Loader2,
@@ -50,31 +50,23 @@ import {
   Folder,
   ChevronLeft,
   ChevronRight,
-  Eye,
-
-
   X,
   Layers,
   Sparkles,
   Wand2,
-  Link,
   Camera,
   ChevronDown,
   MoreVertical,
   Settings2,
   AlignJustify,
-  Plus,
   Check,
   Search,
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
-  Pin,
   LayoutGrid,
   List,
-  HelpCircle,
 } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import {
   DropdownMenu,
@@ -102,7 +94,6 @@ import { FileStatsStrip } from "./files/FileStatsStrip";
 import { FileColumnCell } from "./files/FileColumnCell";
 import { FilePreviewDialog } from "./files/FilePreviewDialog";
 import { ColumnToggle } from "@/components/shared/ColumnToggle";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getFileUrl, getFileUrls, useFileUrl } from '@/lib/fileUrl';
 
 interface ProjectFilesTabProps {
@@ -146,7 +137,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     files, folders, allProjectFiles, fileLinks, fileLinksMap, getFileLinksForPath,
     availTasks, availMaterials, availRooms, currentProfileId,
     loading, loadingFlat,
-    fetchFiles, fetchFolders, fetchAllFiles, fetchFileLinks, setFileLinks,
+    fetchFolders, fetchFileLinks, setFileLinks, refreshAll,
   } = useFilesData(projectId, currentFolder);
 
   // ---- View hook (sort, filter, columns, categories) ----
@@ -155,11 +146,10 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     fileSortKey, fileSortDir, toggleFileSort,
     fileSearch, setFileSearch,
     categoryFilter, missingAmountFilter, handleCategoryFilter, handleMissingAmountFilter, clearCategoryFilter,
-    hiddenFileCols, visibleFileCols, toggleFileCol, fileColLabels,
+    visibleFileCols, fileColLabels,
     compactRows, toggleCompact,
-    pinnedCol, setPinnedCol,
     selectedFiles, toggleFileSelection, toggleSelectAll,
-    categoryOverrides, setCategoryForFile, customCategories, setCustomCategories,
+    categoryOverrides, setCategoryForFile, customCategories,
     guessCategory, getCategoryForPath,
     filteredFolders, filteredFiles, sortedFiles,
     preFilterViewMode,
@@ -218,9 +208,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                   const mime = (f.metadata as Record<string, unknown>)?.mimetype as string || '';
                   let thumbnailUrl: string | undefined;
                   if (mime.startsWith('image/')) {
-                    thumbnailUrl = (await getFileUrl(filePath, {
-                      transform: { width: 100, height: 100, resize: 'cover' },
-                    })) ?? undefined;
+                    thumbnailUrl = (await getFileUrl(filePath)) ?? undefined;
                   }
                   return {
                     id: f.id || f.name,
@@ -301,11 +289,10 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     }
 
     // Refresh
-    await fetchFiles();
-    await fetchFolders();
+    await refreshAll();
     setFolderContents(new Map());
     setExpandedFolders(new Set());
-  }, [projectId, t]);
+  }, [projectId, t, toast, refreshAll]);
 
   const handleInternalDragStart = useCallback((e: React.DragEvent, path: string, name: string, isFolder: boolean) => {
     e.dataTransfer.effectAllowed = 'move';
@@ -362,11 +349,16 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   //  available entities, and currentProfileId is now provided by
   //  useFilesData and useFilesView hooks above.)
 
+  const linkWriteFailed = (error: { message: string }) => {
+    console.error('task_file_links write failed:', error.message);
+    toast({ title: t('files.linkSaveFailed', 'Kunde inte spara kopplingen'), variant: 'destructive' });
+  };
+
   // Link/unlink a file to an entity
   const linkFileToEntity = async (file: ProjectFile, entityType: 'task' | 'material' | 'room', entityId: string) => {
     if (!currentProfileId) return;
     const field = entityType === 'task' ? 'task_id' : entityType === 'material' ? 'material_id' : 'room_id';
-    await supabase.from('task_file_links').insert({
+    const { error } = await supabase.from('task_file_links').insert({
       project_id: projectId,
       [field]: entityId,
       file_path: file.path,
@@ -376,41 +368,35 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
       mime_type: file.type,
       linked_by_user_id: currentProfileId,
     });
-    // Refresh links
-    const { data } = await supabase.from('task_file_links').select('file_path, task_id, material_id, room_id, file_type, id').eq('project_id', projectId);
-    if (data) {
-      const tIds = [...new Set(data.filter(d => d.task_id).map(d => d.task_id!))];
-      const mIds = [...new Set(data.filter(d => d.material_id).map(d => d.material_id!))];
-      const rIds = [...new Set(data.filter(d => d.room_id).map(d => d.room_id!))];
-      const [tR, mR, rR] = await Promise.all([
-        tIds.length > 0 ? supabase.from('tasks').select('id, title').in('id', tIds) : { data: [] },
-        mIds.length > 0 ? supabase.from('materials').select('id, name').in('id', mIds) : { data: [] },
-        rIds.length > 0 ? supabase.from('rooms').select('id, name').in('id', rIds) : { data: [] },
-      ]);
-      const tMap = new Map((tR.data || []).map(x => [x.id, x.title]));
-      const mMap = new Map((mR.data || []).map(x => [x.id, x.name]));
-      const rMap = new Map((rR.data || []).map(x => [x.id, x.name]));
-      setFileLinks(data.map(d => ({
-        ...d,
-        task_name: d.task_id ? tMap.get(d.task_id) || undefined : undefined,
-        material_name: d.material_id ? mMap.get(d.material_id) || undefined : undefined,
-        room_name: d.room_id ? rMap.get(d.room_id) || undefined : undefined,
-      })));
+    if (error) {
+      linkWriteFailed(error);
+      return;
     }
+    // The full re-fetch, not a narrow select: a partial refresh here used to
+    // replace every link with one missing amounts, dates and vendor.
+    await fetchFileLinks();
   };
 
   const unlinkFileEntity = async (file: ProjectFile, entityType: 'task' | 'material' | 'room', entityId: string) => {
     const field = entityType === 'task' ? 'task_id' : entityType === 'material' ? 'material_id' : 'room_id';
-    await supabase.from('task_file_links').delete()
+    const { error } = await supabase.from('task_file_links').delete()
       .eq('project_id', projectId)
       .eq('file_path', file.path)
       .eq(field, entityId);
-    setFileLinks(prev => prev.filter(l => !(l.file_path === file.path && (l as Record<string, unknown>)[field] === entityId)));
+    if (error) {
+      linkWriteFailed(error);
+      return;
+    }
+    setFileLinks(prev => prev.filter(l => !(l.file_path === file.path && l[field] === entityId)));
   };
 
   // Update invoice/ROT fields on a file link
   const updateFileLink = async (linkId: string, updates: Record<string, unknown>) => {
-    await supabase.from('task_file_links').update(updates).eq('id', linkId);
+    const { error } = await supabase.from('task_file_links').update(updates).eq('id', linkId);
+    if (error) {
+      linkWriteFailed(error);
+      return;
+    }
     setFileLinks(prev => prev.map(l => l.id === linkId ? { ...l, ...updates } as FileLink : l));
   };
 
@@ -422,12 +408,18 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
       project_id: projectId,
       file_path: file.path,
       file_name: file.name || file.path.split('/').pop() || 'unknown',
+      file_size: file.size,
+      mime_type: file.type,
+      linked_by_user_id: currentProfileId,
     }).select('id').single();
-    if (error) {
-      console.error('ensureFileLink failed:', error.message, file.path);
+    if (error || !data?.id) {
+      if (error) linkWriteFailed(error);
       return null;
     }
-    return data?.id || null;
+    // Into state at once, or the next edit on the same row inserts a second
+    // bare link before the re-fetch lands.
+    setFileLinks(prev => [...prev, { id: data.id, file_path: file.path, task_id: null, material_id: null, room_id: null, file_type: 'other' }]);
+    return data.id;
   };
 
   // Smart tolk — adaptive AI analysis per file
@@ -493,16 +485,6 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   // Shared constants for column cell rendering
   const DEFAULT_CATS = ['Offert', 'Faktura', 'Kvitto', 'Ritning', 'Kontrakt', 'Specifikation'];
   const allCats = [...DEFAULT_CATS, ...customCategories.filter(c => !DEFAULT_CATS.includes(c))];
-
-  // Helper to check if file is a document (PDF, DOC, DOCX, TXT)
-  const checkIsDocumentFile = (file: ProjectFile) => {
-    return isDocumentFile(file.name, file.type);
-  };
-
-  // Helper to check if file is an image
-  const checkIsImageFile = (file: ProjectFile) => {
-    return file.type.startsWith('image/');
-  };
 
   const createFolder = async () => {
     if (!newFolderName.trim()) return;
@@ -579,7 +561,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         description: t('files.filesUploadedDescription', { count: selectedFiles.length }),
       });
 
-      await fetchFiles();
+      await refreshAll();
 
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -715,7 +697,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         description: fileToDelete.name,
       });
 
-      await fetchFiles();
+      await refreshAll();
       setFileToDelete(null);
     } catch (error: unknown) {
       console.error('Error deleting file:', error);
@@ -729,27 +711,31 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
 
   const getFileIcon = (file: ProjectFile) => {
     // Show clickable thumbnail for images
-    if (file.type.startsWith('image/') && file.thumbnail_url) {
+    if (file.type.startsWith('image/')) {
       return (
-        <img
+        <FileThumb
           src={file.thumbnail_url}
-          alt={file.name}
+          alt={displayFileName(file.name)}
           className="h-8 w-8 object-cover rounded shrink-0 cursor-pointer hover:ring-2 hover:ring-primary transition-all"
           onClick={(e) => {
             e.stopPropagation();
             handlePreview(file);
           }}
           title={t('files.clickToPreview')}
+          fallback={<ImageIcon className="h-5 w-5 text-blue-500" />}
         />
       );
-    } else if (file.type.startsWith('image/')) {
-      return <ImageIcon className="h-5 w-5 text-blue-500" />;
     } else if (file.type.includes('pdf')) {
       return <FileText className="h-5 w-5 text-red-500" />;
     } else {
       return <FileIcon className="h-5 w-5 text-gray-500" />;
     }
   };
+
+  const sortIcon = (key: FileSortKey) =>
+    fileSortKey === key
+      ? (fileSortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)
+      : <ArrowUpDown className="h-3 w-3 opacity-30" />;
 
   const formatFileSize = (bytes: number) => {
     if (bytes === 0) return '0 B';
@@ -1004,7 +990,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                   <DropdownMenuSeparator />
                   <div className="px-2 py-1.5">
                     <p className="text-xs font-medium mb-1">{t('files.supportedFormats')}</p>
-                    <p className="text-[11px] text-muted-foreground">JPEG, PNG, GIF, WebP, PDF</p>
+                    <p className="text-[11px] text-muted-foreground">{t('files.acceptedFormats', 'Bilder, PDF, Word, text')}</p>
                     <p className="text-[11px] text-muted-foreground">{t('files.maxSize')}: {t('files.maxSizeValue')}</p>
                   </div>
                 </DropdownMenuContent>
@@ -1107,6 +1093,32 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
 
             {/* File table / content — mt-4 for spacing after search */}
             <div className="mt-4">
+              {/* Batch action bar — every view, above the table, outside the overflow container */}
+              {selectedFiles.size > 0 && (
+                <div className="sticky top-0 z-30 flex items-center gap-2 px-3 py-1.5 mb-1 bg-background border shadow-sm rounded-lg w-fit">
+                  <span className="text-xs font-medium tabular-nums">
+                    {selectedFiles.size} {t('files.selected', 'valda')}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 gap-1.5 text-xs"
+                    onClick={handleBatchSmartTolk}
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    {t('files.smartTolk', 'Smart tolk')} ({selectedFiles.size})
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 text-xs text-muted-foreground"
+                    onClick={() => setSelectedFiles(new Set())}
+                  >
+                    {t('common.cancel', 'Avbryt')}
+                  </Button>
+                </div>
+              )}
+
             {loading ? (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -1163,7 +1175,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
             ) : viewMode === 'flat' ? (
                 /* Flat view — all files across all folders */
                 <div className="overflow-x-auto -mx-3 px-3 md:mx-0 md:px-0 relative">
-                  {loadingFlat ? (
+                  {loadingFlat && allProjectFiles.length === 0 ? (
                     <div className="flex items-center justify-center py-12">
                       <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                     </div>
@@ -1173,19 +1185,24 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                         <TableRow className={compactRows ? '[&>th]:py-1.5' : ''}>
                           <TableHead className="w-12 md:sticky md:left-0 bg-background z-20">
                             <Checkbox
-                              checked={allProjectFiles.length > 0 && selectedFiles.size === allProjectFiles.length}
-                              onCheckedChange={() => {
-                                if (selectedFiles.size === allProjectFiles.length) setSelectedFiles(new Set());
-                                else setSelectedFiles(new Set(allProjectFiles.map(f => f.path)));
-                              }}
+                              checked={filteredFiles.length > 0 && selectedFiles.size === filteredFiles.length}
+                              onCheckedChange={toggleSelectAll}
                               className="h-4 w-4"
                             />
                           </TableHead>
-                          <TableHead className="md:sticky left-12 bg-background z-20 max-w-[220px]">{t('common.name')}</TableHead>
+                          <TableHead className="md:sticky md:left-12 bg-background z-20">
+                            <button type="button" onClick={() => toggleFileSort('name')} className="flex items-center gap-1 hover:text-foreground transition-colors">
+                              {t('common.name')}
+                              {sortIcon('name')}
+                            </button>
+                          </TableHead>
                           <TableHead className="whitespace-nowrap">{t('files.folder', 'Mapp')}</TableHead>
                           {visibleFileCols.map(col => (
                             <TableHead key={col} className="whitespace-nowrap">
-                              {fileColLabels[col]}
+                              <button type="button" onClick={() => toggleFileSort(col as FileSortKey)} className="flex items-center gap-1 hover:text-foreground transition-colors whitespace-nowrap">
+                                {fileColLabels[col]}
+                                {sortIcon(col as FileSortKey)}
+                              </button>
                             </TableHead>
                           ))}
                           <TableHead className="w-8 text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
@@ -1196,7 +1213,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {filteredFiles
+                        {sortedFiles
                           .map((file) => (
                           <TableRow
                             key={file.path}
@@ -1215,18 +1232,18 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                                 {smartTolkLoading === file.path ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : getFileIcon(file)}
                               </span>
                             </TableCell>
-                            <TableCell className="font-medium md:sticky left-12 bg-background z-10 max-w-[220px]">
+                            <TableCell className="font-medium md:sticky md:left-12 bg-background z-10">
                               <button
                                 type="button"
-                                className="text-left hover:text-primary hover:underline transition-colors truncate block w-full"
+                                className="block max-w-[180px] truncate text-left transition-colors hover:text-primary hover:underline md:max-w-[280px]"
                                 onClick={() => handlePreview(file)}
                                 title={file.name}
                               >
-                                {file.name}
+                                {displayFileName(file.name)}
                               </button>
                             </TableCell>
-                            <TableCell className="whitespace-nowrap text-muted-foreground text-xs truncate max-w-[120px]">
-                              {file.folder || '/'}
+                            <TableCell className="whitespace-nowrap text-muted-foreground text-xs">
+                              <span className="block max-w-[160px] truncate" title={file.folder || '/'}>{file.folder || '/'}</span>
                             </TableCell>
                             {visibleFileCols.map(col => (
                               <FileColumnCell
@@ -1250,7 +1267,18 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                               />
                             ))}
                             <TableCell className="text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
-                              <FileActionMenu file={file} onPreview={handlePreview} onDownload={handleDownload} onSmartTolk={runSmartTolk} />
+                              <FileActionMenu
+                                file={file}
+                                canEdit={canManage}
+                                onPreview={handlePreview}
+                                onDownload={handleDownload}
+                                onSmartTolk={runSmartTolk}
+                                onUseAsBackground={onUseAsBackground}
+                                onLink={setLinkFile}
+                                onComments={setSelectedFileForComments}
+                                onMoveToProperty={propertyTarget ? handleMoveToProperty : undefined}
+                                onDelete={setFileToDelete}
+                              />
                             </TableCell>
                           </TableRow>
                         ))}
@@ -1262,32 +1290,6 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                   </p>
                 </div>
               ) : (<>
-              {/* Batch action bar — above table, not inside overflow container */}
-              {selectedFiles.size > 0 && (
-                <div className="sticky top-0 z-30 flex items-center gap-2 px-3 py-1.5 mb-1 bg-background border shadow-sm rounded-lg w-fit">
-                  <span className="text-xs font-medium tabular-nums">
-                    {selectedFiles.size} {t('files.selected', 'valda')}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 gap-1.5 text-xs"
-                    onClick={handleBatchSmartTolk}
-                  >
-                    <Sparkles className="h-3 w-3" />
-                    {t('files.smartTolk', 'Smart tolk')} ({selectedFiles.size})
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-7 text-xs text-muted-foreground"
-                    onClick={() => setSelectedFiles(new Set())}
-                  >
-                    {t('common.cancel', 'Avbryt')}
-                  </Button>
-                </div>
-              )}
-
               <div className="overflow-x-auto -mx-3 px-3 md:mx-0 md:px-0 relative">
               <Table className={compactRows ? 'text-xs' : ''}>
                 <TableHeader>
@@ -1299,40 +1301,18 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                         className="h-4 w-4"
                       />
                     </TableHead>
-                    <TableHead
-                      className={`max-w-[220px] bg-white dark:bg-card z-20 ${pinnedCol === 'name' ? 'md:sticky left-12' : ''}`}
-                    >
-                      <div className="flex items-center gap-1 group/hdr">
-                        <button type="button" onClick={() => toggleFileSort('name')} className="flex items-center gap-1 hover:text-foreground transition-colors">
-                          {t('common.name')}
-                          {fileSortKey === 'name' ? (fileSortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />) : <ArrowUpDown className="h-3 w-3 opacity-0 group-hover/hdr:opacity-40" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPinnedCol(pinnedCol === 'name' ? null : 'name')}
-                          className={`hidden md:flex h-4 w-4 items-center justify-center rounded transition-opacity ${pinnedCol === 'name' ? 'opacity-50' : 'opacity-0 group-hover/hdr:opacity-30'}`}
-                          title={pinnedCol === 'name' ? 'Lossa kolumn' : 'Fäst kolumn'}
-                        >
-                          <Pin className="h-2.5 w-2.5" />
-                        </button>
-                      </div>
+                    <TableHead className="bg-white dark:bg-card z-20 md:sticky md:left-12">
+                      <button type="button" onClick={() => toggleFileSort('name')} className="flex items-center gap-1 hover:text-foreground transition-colors">
+                        {t('common.name')}
+                        {sortIcon('name')}
+                      </button>
                     </TableHead>
                     {visibleFileCols.map(col => (
-                      <TableHead key={col} className={`whitespace-nowrap ${pinnedCol === col ? 'md:sticky left-12 bg-white dark:bg-card z-20' : ''}`}>
-                        <div className="flex items-center gap-1 group/hdr">
-                          <button type="button" onClick={() => toggleFileSort(col as FileSortKey)} className="flex items-center gap-1 hover:text-foreground transition-colors whitespace-nowrap">
-                            {fileColLabels[col]}
-                            {fileSortKey === col ? (fileSortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />) : <ArrowUpDown className="h-3 w-3 opacity-0 group-hover/hdr:opacity-40" />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPinnedCol(pinnedCol === col ? null : col as FileSortKey)}
-                            className={`hidden md:flex h-4 w-4 items-center justify-center rounded transition-opacity ${pinnedCol === col ? 'opacity-50' : 'opacity-0 group-hover/hdr:opacity-30'}`}
-                            title={pinnedCol === col ? 'Lossa kolumn' : 'Fäst kolumn'}
-                          >
-                            <Pin className="h-2.5 w-2.5" />
-                          </button>
-                        </div>
+                      <TableHead key={col} className="whitespace-nowrap">
+                        <button type="button" onClick={() => toggleFileSort(col as FileSortKey)} className="flex items-center gap-1 hover:text-foreground transition-colors whitespace-nowrap">
+                          {fileColLabels[col]}
+                          {sortIcon(col as FileSortKey)}
+                        </button>
                       </TableHead>
                     ))}
                     <TableHead className="w-8 text-right md:sticky md:right-0 bg-white dark:bg-card z-10">
@@ -1379,13 +1359,15 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                             </span>
                           </TableCell>
                           <TableCell
-                            className={`font-medium bg-white dark:bg-card ${pinnedCol === 'name' ? 'md:sticky left-12 z-10' : ''}`}
+                            className="font-medium bg-white dark:bg-card md:sticky md:left-12 z-10"
                             onClick={() => setCurrentFolder('/' + folder.path)}
                           >
-                            {folder.name}
-                            {subFiles.length > 0 && (
-                              <span className="text-xs text-muted-foreground ml-1.5">({subFiles.length})</span>
-                            )}
+                            <span className="flex max-w-[180px] items-baseline md:max-w-[280px]" title={folder.name}>
+                              <span className="truncate">{folder.name}</span>
+                              {subFiles.length > 0 && (
+                                <span className="text-xs text-muted-foreground ml-1.5 shrink-0">({subFiles.length})</span>
+                              )}
+                            </span>
                           </TableCell>
                           {visibleFileCols.map(col => (
                             <TableCell key={col} className="whitespace-nowrap text-muted-foreground">
@@ -1415,14 +1397,14 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                                 {smartTolkLoading === sf.path ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : getFileIcon(sf)}
                               </span>
                             </TableCell>
-                            <TableCell className={`font-medium ${sfBg} max-w-[220px] ${pinnedCol === 'name' ? 'md:sticky left-12 z-10' : ''}`}>
+                            <TableCell className={`font-medium ${sfBg} md:sticky md:left-12 z-10`}>
                               <button
                                 type="button"
-                                className="text-left hover:text-primary hover:underline transition-colors truncate block w-full"
+                                className="block max-w-[180px] truncate text-left transition-colors hover:text-primary hover:underline md:max-w-[280px]"
                                 onClick={() => handlePreview(sf)}
                                 title={sf.name}
                               >
-                                {sf.name}
+                                {displayFileName(sf.name)}
                               </button>
                             </TableCell>
                             {visibleFileCols.map(col => (
@@ -1486,14 +1468,14 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                           {smartTolkLoading === file.path ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : getFileIcon(file)}
                         </span>
                       </TableCell>
-                      <TableCell className={`font-medium bg-white dark:bg-card max-w-[220px] ${pinnedCol === 'name' ? 'md:sticky left-12 z-10' : ''}`}>
+                      <TableCell className="font-medium bg-white dark:bg-card md:sticky md:left-12 z-10">
                         <button
                           type="button"
-                          className="text-left hover:text-primary hover:underline transition-colors truncate block w-full"
+                          className="block max-w-[180px] truncate text-left transition-colors hover:text-primary hover:underline md:max-w-[280px]"
                           onClick={() => handlePreview(file)}
                           title={file.name}
                         >
-                          {file.name}
+                          {displayFileName(file.name)}
                         </button>
                       </TableCell>
                       {visibleFileCols.map(col => (
@@ -1631,7 +1613,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         propertyId={propertyTarget?.id ?? null}
         propertyName={propertyTarget?.name ?? ''}
         onOpenChange={(open) => { if (!open) setFileToMove(null); }}
-        onMoved={() => { void fetchFiles(); void fetchAllFiles(); }}
+        onMoved={() => { void refreshAll(); }}
       />
 
       <FilePreviewDialog
@@ -1666,7 +1648,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
             title: t('files.importDocDone'),
             description: t('files.importDocDescription'),
           });
-          fetchFiles();
+          void refreshAll();
         }}
       />
 
@@ -1676,7 +1658,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         onOpenChange={(open) => { if (!open) setBatchTolkFiles([]); }}
         files={batchTolkFiles}
         projectId={projectId}
-        onComplete={() => { setBatchTolkFiles([]); setSelectedFiles(new Set()); fetchFiles(); }}
+        onComplete={() => { setBatchTolkFiles([]); setSelectedFiles(new Set()); void refreshAll(); }}
       />
 
       {/* Document Upload AI Suggestion Dialog */}
@@ -1782,7 +1764,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         onOpenChange={(o) => { if (!o) setPurchaseFile(null); }}
         file={purchaseFile?.file || null}
         documentType={purchaseFile?.type || "receipt"}
-        onComplete={() => fetchFiles()}
+        onComplete={() => { void refreshAll(); }}
       />
 
       {/* Quote Review Dialog — the dialog toasts its own import receipt with the
@@ -1793,7 +1775,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         open={!!quoteReviewFile}
         onOpenChange={(o) => { if (!o) setQuoteReviewFile(null); }}
         file={quoteReviewFile}
-        onImportComplete={() => fetchFiles()}
+        onImportComplete={() => { void refreshAll(); }}
       />
 
       {/* Batch Smart Upload Dialog (drag-and-drop) */}
@@ -1803,7 +1785,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         files={batchFiles}
         projectId={projectId}
         currentFolder={currentFolder}
-        onComplete={fetchFiles}
+        onComplete={() => { void refreshAll(); }}
       />
 
       {/* Smart Upload Dialog */}
@@ -1837,7 +1819,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                     title: t("smartUpload.actions.importCanvas"),
                     description: t("linkPurchase.canvasAdded", "Ritningen har lagts till på canvas-ytan."),
                   });
-                  fetchFiles();
+                  void refreshAll();
                 } catch (err) {
                   console.error("Canvas upload error:", err);
                   // Fallback to blob URL

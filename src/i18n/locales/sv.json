@@ -2637,7 +2637,10 @@
       "failed": "Dokumentet kunde inte flyttas",
       "movedName": "Sparad på {{address}}",
       "originalLeft": "Originalet ligger kvar i Filer — ta bort det när du vill."
-    }
+    },
+    "linkSaveFailed": "Kunde inte spara kopplingen",
+    "noPreviewForType": "Den här filtypen går inte att förhandsvisa.",
+    "acceptedFormats": "Bilder, PDF, Word, text"
   },
   "fileStats": {
     "quote": "Offerter",

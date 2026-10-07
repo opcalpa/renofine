@@ -1431,7 +1431,10 @@
     "pageOf": "Seite {{page}}/{{total}}",
     "previousPage": "Vorherige Seite",
     "nextPage": "Nächste Seite",
-    "pdfPreviewFailed": "PDF konnte nicht angezeigt werden — lade sie stattdessen herunter."
+    "pdfPreviewFailed": "PDF konnte nicht angezeigt werden — lade sie stattdessen herunter.",
+    "linkSaveFailed": "Verknüpfung konnte nicht gespeichert werden",
+    "noPreviewForType": "Für diesen Dateityp gibt es keine Vorschau.",
+    "acceptedFormats": "Bilder, PDF, Word, Text"
   },
   "floormap": {
     "addText": "Text hinzufügen",

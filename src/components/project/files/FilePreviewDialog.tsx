@@ -17,8 +17,11 @@ import {
   RotateCw,
   X,
   Loader2,
+  File as FileIcon,
 } from "lucide-react";
 import type { ProjectFile } from "./types";
+import { isImageFile } from "./types";
+import { displayFileName } from "@/lib/fileDisplayName";
 
 // pdfjs rides in its own lazy chunk — only loads when a PDF is previewed.
 const PdfCanvasPreview = lazy(() =>
@@ -64,6 +67,8 @@ export function FilePreviewDialog({
 }: FilePreviewDialogProps) {
   const { t } = useTranslation();
   const isPdf = !!previewFile?.type?.includes("pdf");
+  const isImage =
+    !!previewFile && (previewFile.type?.startsWith("image/") || isImageFile(previewFile.name));
   const contentRef = useRef<HTMLDivElement>(null);
 
   // iOS/WebKit (Safari, Brave) zooms the whole PAGE on pinch via gesture*
@@ -138,7 +143,7 @@ export function FilePreviewDialog({
               <div className="flex items-center gap-3 min-w-0">
                 <ImageIcon className="h-5 w-5 text-primary shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="font-semibold truncate">{previewFile?.name}</h3>
+                  <h3 className="font-semibold truncate" title={previewFile?.name}>{previewFile && displayFileName(previewFile.name)}</h3>
                   <p className="text-xs text-muted-foreground">
                     {previewFile && formatFileSize(previewFile.size)}
                   </p>
@@ -250,6 +255,19 @@ export function FilePreviewDialog({
               >
                 <PdfCanvasPreview url={previewUrl} zoom={imageZoom} fileName={previewFile?.name} />
               </Suspense>
+            ) : previewUrl && previewFile && !isImage ? (
+              /* Word, text and the rest have no in-app renderer — an <img>
+                 pointed at them only drew a broken-image glyph. */
+              <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                <FileIcon className="h-10 w-10 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  {t("files.noPreviewForType", "Den här filtypen går inte att förhandsvisa.")}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => onDownload(previewFile)}>
+                  <Download className="mr-2 h-4 w-4" />
+                  {t("common.download")}
+                </Button>
+              </div>
             ) : (
               previewUrl && (
                 <div className="flex items-center justify-center h-full w-full">
