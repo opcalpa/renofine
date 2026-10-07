@@ -8054,7 +8054,13 @@
       "ataOn": "Modificación — fuera del presupuesto",
       "ataAsk": "Supera en {{over}} lo acordado ({{contract}}). ¿Es trabajo adicional?",
       "ataYes": "Registrar como modificación",
-      "ataNo": "Incluido en el acuerdo"
+      "ataNo": "Incluido en el acuerdo",
+      "ataOff": "No es adicional — dentro del presupuesto",
+      "include": "Incluir",
+      "more": "Más acciones",
+      "fineSummary_one": "{{count}} compra sin pregunta",
+      "fineSummary_other": "{{count}} compras sin pregunta",
+      "showAll": "Mostrar todo"
     },
     "drawings": {
       "title": "Drawings",
@@ -8074,7 +8080,20 @@
     "duplicate": "Ya está en el proyecto",
     "duplicatePurchase": "Ya contabilizado — mismo proveedor y número de factura",
     "cancelSaves": "Cancelar guarda la revisión — la encontrarás en Archivos › Importaciones.",
-    "doneNoReceipt": "Registrados sin imagen del recibo en Archivos: {{names}}"
+    "doneNoReceipt": "Registrados sin imagen del recibo en Archivos: {{names}}",
+    "question": {
+      "pairYes": "Sí, unir",
+      "pairNo": "No, dos compras",
+      "existing": "Esta compra ya está en el proyecto. ¿Incluirla otra vez?",
+      "existingNo": "No, omitir",
+      "existingYes": "Sí, incluir igualmente",
+      "net": "El importe parece sin IVA. Con IVA son {{gross}}.",
+      "netYes": "Poner {{amount}}",
+      "netNo": "Mantener {{amount}}",
+      "showImage": "Mostrar la imagen",
+      "pairPrefix": "¿El mismo recibo que",
+      "pairSuffix": "? Entonces será una compra con dos páginas."
+    }
   },
   "field": {
     "intent": {

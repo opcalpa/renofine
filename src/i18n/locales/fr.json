@@ -8054,7 +8054,13 @@
       "ataOn": "Avenant — hors budget",
       "ataAsk": "Dépasse de {{over}} le montant convenu ({{contract}}). S'agit-il de travaux supplémentaires ?",
       "ataYes": "Comptabiliser en avenant",
-      "ataNo": "Inclus dans le contrat"
+      "ataNo": "Inclus dans le contrat",
+      "ataOff": "Pas un avenant — dans le budget",
+      "include": "Inclure",
+      "more": "Plus d'actions",
+      "fineSummary_one": "{{count}} achat sans question",
+      "fineSummary_other": "{{count}} achats sans question",
+      "showAll": "Tout afficher"
     },
     "drawings": {
       "title": "Drawings",
@@ -8074,7 +8080,20 @@
     "duplicate": "Déjà dans le projet",
     "duplicatePurchase": "Déjà comptabilisé — même fournisseur et même numéro de facture",
     "cancelSaves": "Annuler enregistre la revue — vous la retrouverez sous Fichiers › Imports.",
-    "doneNoReceipt": "Comptabilisés sans image du reçu dans Fichiers : {{names}}"
+    "doneNoReceipt": "Comptabilisés sans image du reçu dans Fichiers : {{names}}",
+    "question": {
+      "pairYes": "Oui, fusionner",
+      "pairNo": "Non, deux achats",
+      "existing": "Cet achat est déjà dans le projet. Le reprendre ?",
+      "existingNo": "Non, ignorer",
+      "existingYes": "Oui, le reprendre",
+      "net": "Le montant semble hors TVA. TVA comprise, il fait {{gross}}.",
+      "netYes": "Mettre {{amount}}",
+      "netNo": "Garder {{amount}}",
+      "showImage": "Afficher l'image",
+      "pairPrefix": "Même reçu que",
+      "pairSuffix": " ? Cela devient alors un achat de deux pages."
+    }
   },
   "field": {
     "intent": {

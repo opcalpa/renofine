@@ -8054,7 +8054,13 @@
       "ataOn": "Nachtrag — außerhalb des Budgets",
       "ataAsk": "Bringt das Projekt {{over}} über das Vereinbarte ({{contract}}). Ist das Zusatzarbeit?",
       "ataYes": "Als Nachtrag buchen",
-      "ataNo": "Im Vertrag enthalten"
+      "ataNo": "Im Vertrag enthalten",
+      "ataOff": "Kein Nachtrag — im Budget",
+      "include": "Übernehmen",
+      "more": "Weitere Aktionen",
+      "fineSummary_one": "{{count}} Einkauf ohne Frage",
+      "fineSummary_other": "{{count}} Einkäufe ohne Frage",
+      "showAll": "Alle anzeigen"
     },
     "drawings": {
       "title": "Drawings",
@@ -8074,7 +8080,20 @@
     "duplicate": "Bereits im Projekt",
     "duplicatePurchase": "Bereits gebucht — gleicher Lieferant und gleiche Rechnungsnummer",
     "cancelSaves": "Abbrechen speichert die Prüfung — Sie finden sie unter Dateien › Importe.",
-    "doneNoReceipt": "Ohne Belegbild in Dateien gebucht: {{names}}"
+    "doneNoReceipt": "Ohne Belegbild in Dateien gebucht: {{names}}",
+    "question": {
+      "pairYes": "Ja, zusammenführen",
+      "pairNo": "Nein, zwei Einkäufe",
+      "existing": "Dieser Einkauf ist bereits im Projekt. Noch einmal übernehmen?",
+      "existingNo": "Nein, überspringen",
+      "existingYes": "Ja, trotzdem übernehmen",
+      "net": "Der Betrag scheint ohne MwSt. zu sein. Mit MwSt. sind es {{gross}}.",
+      "netYes": "{{amount}} setzen",
+      "netNo": "{{amount}} behalten",
+      "showImage": "Bild anzeigen",
+      "pairPrefix": "Derselbe Beleg wie",
+      "pairSuffix": "? Dann wird es ein Einkauf mit zwei Seiten."
+    }
   },
   "field": {
     "intent": {

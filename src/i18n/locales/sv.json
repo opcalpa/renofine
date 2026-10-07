@@ -8444,7 +8444,13 @@
       "ataOn": "ÄTA — utanför budget",
       "ataAsk": "Tar projektet {{over}} över det ni kom överens om ({{contract}}). Är det extra arbete?",
       "ataYes": "Bokför som ÄTA",
-      "ataNo": "Ingår i avtalet"
+      "ataNo": "Ingår i avtalet",
+      "ataOff": "Inte ÄTA — inom budget",
+      "include": "Ta med",
+      "more": "Fler åtgärder",
+      "fineSummary_one": "{{count}} inköp utan fråga",
+      "fineSummary_other": "{{count}} inköp utan fråga",
+      "showAll": "Visa alla"
     },
     "drawings": {
       "title": "Ritningar",
@@ -8520,7 +8526,20 @@
     "doneDocuments": "{{count}} filer sparades som dokument i Filer.",
     "doneDocumentsFailed": "Dessa kunde inte sparas: {{names}}",
     "cancelSaves": "Avbryt sparar granskningen — du hittar den under Filer › Importer.",
-    "doneNoReceipt": "Bokförda utan kvittobild i Filer: {{names}}"
+    "doneNoReceipt": "Bokförda utan kvittobild i Filer: {{names}}",
+    "question": {
+      "pairYes": "Ja, slå ihop",
+      "pairNo": "Nej, två inköp",
+      "existing": "Det här inköpet finns redan i projektet. Ta med det en gång till?",
+      "existingNo": "Nej, hoppa över",
+      "existingYes": "Ja, ta med ändå",
+      "net": "Beloppet ser ut att vara utan moms. Med moms blir det {{gross}}.",
+      "netYes": "Sätt {{amount}}",
+      "netNo": "Behåll {{amount}}",
+      "showImage": "Visa bilden",
+      "pairPrefix": "Samma kvitto som",
+      "pairSuffix": "? Då blir det ett inköp med två sidor."
+    }
   },
   "renovationPlan": {
     "title": "Din renoveringsplan",

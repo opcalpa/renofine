@@ -8444,7 +8444,13 @@
       "ataOn": "ÄTA — outside the budget",
       "ataAsk": "Takes the project {{over}} past what was agreed ({{contract}}). Is this extra work?",
       "ataYes": "Book as ÄTA",
-      "ataNo": "Included in the agreement"
+      "ataNo": "Included in the agreement",
+      "ataOff": "Not ÄTA — within budget",
+      "include": "Include",
+      "more": "More actions",
+      "fineSummary_one": "{{count}} purchase with no question",
+      "fineSummary_other": "{{count}} purchases with no question",
+      "showAll": "Show all"
     },
     "drawings": {
       "title": "Drawings",
@@ -8520,7 +8526,20 @@
     "doneDocuments": "{{count}} files were kept as documents in Files.",
     "doneDocumentsFailed": "These could not be saved: {{names}}",
     "cancelSaves": "Cancel saves the review — you will find it under Files › Imports.",
-    "doneNoReceipt": "Booked without a receipt image in Files: {{names}}"
+    "doneNoReceipt": "Booked without a receipt image in Files: {{names}}",
+    "question": {
+      "pairYes": "Yes, merge",
+      "pairNo": "No, two purchases",
+      "existing": "This purchase is already in the project. Include it again?",
+      "existingNo": "No, skip it",
+      "existingYes": "Yes, include anyway",
+      "net": "The amount looks like it excludes VAT. Including VAT it is {{gross}}.",
+      "netYes": "Set {{amount}}",
+      "netNo": "Keep {{amount}}",
+      "showImage": "Show the image",
+      "pairPrefix": "Same receipt as",
+      "pairSuffix": "? Then it becomes one purchase with two pages."
+    }
   },
   "renovationPlan": {
     "title": "Your renovation plan",

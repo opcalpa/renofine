@@ -1,14 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Check, Copy, FileText, Home, Layers, RefreshCw, Search, Split, X } from 'lucide-react';
+import { AlertTriangle, Copy, FileText, Home, Layers, Search, Split } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -16,16 +14,16 @@ import { cn } from '@/lib/utils';
 import type { ImportSession } from '@/services/agent/importSession';
 import {
   DOCUMENT_TYPE_CATALOG,
-  PICKABLE_DOCUMENT_TYPES,
   type DocumentType,
 } from '@/services/smartUploadService';
 import type { PurchaseFilter, PurchaseRow } from './purchaseRowModel';
 import type { AtaSuggestion } from '@/services/agent/ataSuggestion';
+import { purchaseQuestion } from './purchaseQuestion';
+import { PurchaseQuestionBox, PurchaseRowMenu, type PurchaseRowHandlers } from './PurchaseRowActions';
+import { kr } from './purchaseQuestion';
 
 export const NO_ROOM = '__none__';
 
-const kr = (n: number, locale: string) =>
-  `${n.toLocaleString(locale, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} kr`;
 
 function fmtDate(d: string | null, locale: string): string {
   if (!d) return '';
@@ -288,21 +286,6 @@ function RoomPicker({
  * (Carl, 2026-09-03): a delivery note is not a receipt, and inventing a folder
  * for it would be a category nobody else in the app knows about.
  */
-/**
- * The picker, grouped, straight off the catalog.
- *
- * Övrigt keeps its place at the TOP even though the catalog lists it last:
- * here it is the default, and the whole point of the action is that the person
- * does not have to know what the paper is called to keep it (Carl,
- * 2026-09-03). Everywhere else Övrigt is the last resort and sorts last.
- */
-const TYPE_GROUPS: Array<{ key: string; fallback: string; types: typeof PICKABLE_DOCUMENT_TYPES }> = [
-  { key: 'smartUpload.groups.fallback', fallback: 'Vet inte', types: PICKABLE_DOCUMENT_TYPES.filter((d) => d.group === 'fallback') },
-  { key: 'smartUpload.groups.economy', fallback: 'Ekonomi', types: PICKABLE_DOCUMENT_TYPES.filter((d) => d.group === 'economy') },
-  { key: 'smartUpload.groups.legal', fallback: 'Juridik & ansvar', types: PICKABLE_DOCUMENT_TYPES.filter((d) => d.group === 'legal') },
-  { key: 'smartUpload.groups.technical', fallback: 'Teknik', types: PICKABLE_DOCUMENT_TYPES.filter((d) => d.group === 'technical') },
-].filter((g) => g.types.length > 0);
-
 /** The i18n key + Swedish fallback for one document type, for the caller's `t`. */
 function documentTypeLabel(type: DocumentType): { key: string; fallback: string } {
   const entry = DOCUMENT_TYPE_CATALOG.find((d) => d.value === type);
@@ -435,6 +418,15 @@ export function PurchaseList({
     ].filter((g) => g.rows.length > 0);
   }, [rows, t]);
 
+  /**
+   * "Ser bra ut" folds to one line: N receipts, their sum, who they are from.
+   * Forty clean rows under five questions buried the questions; the clean
+   * ones need a glance, not a scroll (2D.3). A row selected from elsewhere —
+   * a duplicate's partner — opens the group so it is never hidden.
+   */
+  const [fineOpen, setFineOpen] = useState(false);
+  const fineHasSelected = !!selectedId && rows.some((r) => r.id === selectedId && !r.needsLook);
+
   if (rows.length === 0) {
     return (
       <p className="p-6 text-center text-xs text-muted-foreground">
@@ -456,7 +448,9 @@ export function PurchaseList({
               <span className="truncate text-[11px] text-muted-foreground">· {group.hint}</span>
             )}
           </div>
-          {group.rows.map((row) => (
+          {group.key === 'fine' && !fineOpen && !fineHasSelected ? (
+            <FineSummary rows={group.rows} onOpen={() => setFineOpen(true)} />
+          ) : group.rows.map((row) => (
             <PurchaseRowView
               key={row.id}
               row={row}
@@ -483,6 +477,30 @@ export function PurchaseList({
         </div>
       ))}
     </div>
+  );
+}
+
+function FineSummary({ rows, onOpen }: { rows: PurchaseRow[]; onOpen: () => void }) {
+  const { t, i18n } = useTranslation();
+  const kept = rows.filter((r) => r.kept);
+  const sum = kept.reduce((s, r) => s + r.total, 0);
+  const vendors = [...new Set(rows.map((r) => r.vendor))];
+  const named = vendors.slice(0, 3).join(', ') + (vendors.length > 3 ? ` +${vendors.length - 3}` : '');
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex w-full items-baseline gap-2 border-b px-3.5 py-2.5 text-left text-xs hover:bg-muted/40"
+    >
+      <span className="min-w-0 flex-1 truncate">
+        <span className="font-medium">
+          {t('importReview.purchases.fineSummary', '{{count}} inköp utan fråga', { count: rows.length })}
+        </span>
+        <span className="text-muted-foreground"> · {named}</span>
+      </span>
+      <span className="shrink-0 font-mono tabular-nums">{kr(sum, i18n.language)}</span>
+      <span className="shrink-0 text-primary">{t('importReview.purchases.showAll', 'Visa alla')}</span>
+    </button>
   );
 }
 
@@ -540,12 +558,24 @@ function PurchaseRowView({
   const mergeCandidates = allRows.filter(
     (r) => r.id !== row.id && !r.savedAsDocument && r.id !== row.pairOfId
   );
-  /** The gross the verifier computed, when the total was read off a net line. */
-  const netFix = (() => {
-    const issue = row.issues.find((i) => i.code === 'total_looks_net');
-    const gross = issue?.detail?.gross;
-    return typeof gross === 'number' ? gross : null;
-  })();
+  const question = purchaseQuestion(row, ataSuggestion);
+  // The flag a question is about becomes the question's label, not a second
+  // line saying the same thing above it.
+  const showDupFlag = (row.duplicateOfExisting || !!row.pairOf) && question?.kind !== 'pair' && question?.kind !== 'existing';
+  const questionIssue =
+    question?.kind === 'issue' ? question.issue.code : question?.kind === 'net' ? 'total_looks_net' : null;
+  const flagIssues = row.issues.filter((i) => i.code !== questionIssue);
+  const handlers: PurchaseRowHandlers = {
+    onToggle,
+    onField: (field, value) => onField(field, value),
+    onMerge,
+    onAcknowledge,
+    onBookAsAta,
+    onDismissAta,
+    onReread,
+    onSaveAsDocument,
+    onShowImage: onSelect,
+  };
 
   /**
    * One line per thing the arithmetic could not reconcile, each naming the
@@ -627,6 +657,12 @@ function PurchaseRowView({
               )}
                 armed={selected}
                 onArm={onSelect}
+            />
+            <PurchaseRowMenu
+              row={row}
+              mergeCandidates={mergeCandidates}
+              rereading={rereading}
+              handlers={handlers}
             />
           </div>
 
@@ -726,9 +762,9 @@ function PurchaseRowView({
             </div>
           )}
 
-          {(row.issues.length > 0 || row.duplicateOfExisting || row.pairOf) && (
+          {(flagIssues.length > 0 || showDupFlag) && (
             <div className="mt-1.5 space-y-1">
-              {(row.duplicateOfExisting || row.pairOf) && (
+              {showDupFlag && (
                 <div className="flex items-center gap-2">
                   <Flag tone="dup" icon={Copy}>
                     {row.duplicateOfExisting
@@ -758,7 +794,7 @@ function PurchaseRowView({
                   </span>
                 </div>
               )}
-              {row.issues.map((issue) => (
+              {flagIssues.map((issue) => (
                 <div key={issue.code} className="flex items-center gap-2">
                   <Flag tone={issue.level === 'blocking' ? 'dup' : 'warn'} icon={AlertTriangle}>
                     {t(`importReview.issues.field.${issue.field}`, issue.field)}
@@ -771,325 +807,35 @@ function PurchaseRowView({
             </div>
           )}
 
-          {/*
-            The actions a flagged row actually needs. Before these existed the
-            only thing you could DO with a warning was switch the purchase off,
-            which threw away a receipt you wanted (Carl, 2026-09-03).
-
-              Slå ihop   — the duplicate is page two; one order, two underlag
-              Läs om     — a hard photo read differently on the second try
-              Det stämmer— I looked, it is right; leave the queue
-              Inte ett inköp — keep the PAPER, drop the cost
-              Ta inte med— genuinely not wanted, paper included
-
-            Shown only where there is something to resolve, so a clean row stays
-            a clean row.
-          */}
-          {/* Shown where there is something to resolve — and on the row you are
-              LOOKING at, because a clean-looking 8 kr row from a följesedel is
-              exactly the one that needs "this is not a purchase" and never had
-              a warning to hang it on (Carl, 2026-09-03). */}
-          {(row.needsLook || row.acknowledged || row.savedAsDocument || selected) && (
-            <div
-              className="mt-2 flex flex-wrap items-center gap-1.5"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/*
-                When the arithmetic already knows the answer, offering it beats
-                pointing at it. `total_looks_net` fires only when the VAT sits
-                at a legal rate against the total itself, which means the gross
-                is not a guess — it is total + VAT, and one click is the whole
-                correction (Carl, 2026-09-03).
-              */}
-              {netFix != null && !row.acknowledged && (
-                <RowAction
-                  icon={Check}
-                  onClick={() => onField('total', String(netFix))}
-                >
-                  {t('importReview.purchases.useGross', 'Sätt till {{amount}}', {
-                    amount: kr(netFix, i18n.language),
-                  })}
-                </RowAction>
-              )}
-              {/* Whichever half you press it on, the FIRST reading survives and
-                  the other becomes a page of it — so the result does not depend
-                  on which row you happened to be looking at. */}
-              {row.pairOfId && !row.acknowledged && (
-                <RowAction
-                  icon={Layers}
-                  onClick={() =>
-                    row.pairPrimary
-                      ? onMerge(row.pairOfId!, row.id)
-                      : onMerge(row.id, row.pairOfId!)
-                  }
-                >
-                  {t('importReview.purchases.merge', 'Slå ihop till ett underlag')}
-                </RowAction>
-              )}
-              {/*
-                The pair detector only fires on the SAME vendor and the SAME
-                amount to the öre, so it never sees sheet 1 and sheet 2 of one
-                invoice — which is exactly the case that needs merging, and the
-                one that had no button at all (Carl, 2026-09-04). This picker
-                is the general form: any row can become a page of this one.
-              */}
-              {!row.acknowledged && mergeCandidates.length > 0 && (
-                <MergeWithPicker
-                  row={row}
-                  candidates={mergeCandidates}
-                  onMerge={onMerge}
-                />
-              )}
-              {row.action.attachmentKey && (
-                <RowAction icon={RefreshCw} busy={rereading} onClick={onReread}>
-                  {t('importReview.purchases.reread', 'Läs om')}
-                </RowAction>
-              )}
-              {/*
-                Budgetvakten's question, on the row that passes the agreement.
-
-                A QUESTION, never a pre-tick: the final invoice for work that
-                was always included also arrives last, so "past the budget" is
-                not the same as "extra work", and a silently wrong booking is
-                worse than no help (Carl, 2026-09-04). It names the SUM rather
-                than warning — a 400 kr overshoot explains itself and gets
-                ignored, which is the correct outcome for a 400 kr overshoot.
-                Silent under budget, and silent entirely when there is no
-                accepted quote to be outside of.
-              */}
-              {ataSuggestion && !row.bookAsAta && (
-                <span className="flex w-full flex-wrap items-center gap-1.5 rounded-md border border-amber-300/60 bg-amber-50/60 px-2 py-1.5 text-[11px] dark:border-amber-500/30 dark:bg-amber-500/10">
-                  <span className="min-w-0 flex-1 whitespace-normal text-amber-900 dark:text-amber-200">
-                    {t('importReview.purchases.ataAsk', {
-                      over: kr(ataSuggestion.overBy, i18n.language),
-                      contract: kr(ataSuggestion.contractValue, i18n.language),
-                      defaultValue:
-                        'Tar projektet {{over}} över det ni kom överens om ({{contract}}). Är det extra arbete?',
-                    })}
-                  </span>
-                  <RowAction icon={Split} onClick={() => onBookAsAta(true)}>
-                    {t('importReview.purchases.ataYes', 'Bokför som ÄTA')}
-                  </RowAction>
-                  <RowAction icon={Check} onClick={onDismissAta}>
-                    {t('importReview.purchases.ataNo', 'Ingår i avtalet')}
-                  </RowAction>
-                </span>
-              )}
-              {/*
-                ÄTA — extra work outside the accepted budget.
-
-                Shown on EVERY row that stays a purchase, not only flagged ones,
-                because an ÄTA invoice looks completely ordinary: the paper says
-                nothing about it (Carl, 2026-09-04). Hiding it behind a warning
-                would mean the rows that need it are the ones that never offer
-                it. It does not touch the amount — the cost is real either way;
-                it moves which side of the accepted budget it counts on.
-              */}
-              {row.kept && !row.savedAsDocument && (
-                <RowAction
-                  icon={Split}
-                  tone={row.bookAsAta ? 'done' : undefined}
-                  onClick={() => onBookAsAta(!row.bookAsAta)}
-                >
-                  {row.bookAsAta
-                    ? t('importReview.purchases.ataOn', 'ÄTA — utanför budget')
-                    : t('importReview.purchases.ata', 'Bokför som ÄTA')}
-                </RowAction>
-              )}
-              <RowAction
-                icon={Check}
-                tone={row.acknowledged ? 'done' : undefined}
-                onClick={() => onAcknowledge(!row.acknowledged)}
-              >
-                {row.acknowledged
-                  ? t('importReview.purchases.acknowledged', 'Godkänd — ångra')
-                  : t('importReview.purchases.acknowledge', 'Det stämmer')}
-              </RowAction>
-              {/*
-                The fifth action, and the only one that keeps the PAPER.
-                "Ta inte med" drops the reading AND the file — a file read as a
-                purchase has no storage path of its own until the order uploads
-                it at Genomför. A följesedel misread as 8 kr therefore left the
-                choice between a false cost and a lost document (Carl,
-                2026-09-03). Övrigt is the default and sits first.
-              */}
-              {row.savedAsDocument ? (
-                <RowAction icon={FileText} tone="done" onClick={() => onSaveAsDocument(null)}>
-                  {t('importReview.purchases.savedAsDocumentUndo', 'Sparas som dokument — ångra')}
-                </RowAction>
-              ) : (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground"
-                    >
-                      <FileText className="h-3 w-3 shrink-0" />
-                      {t('importReview.purchases.notAPurchase', 'Inte ett inköp — spara som dokument')}
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
-                    {TYPE_GROUPS.map((group, i) => (
-                      <div key={group.key}>
-                        {i > 0 && <DropdownMenuSeparator />}
-                        <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          {t(group.key, group.fallback)}
-                        </DropdownMenuLabel>
-                        {group.types.map((doc) => (
-                          <DropdownMenuItem
-                            key={doc.value}
-                            className="text-xs"
-                            onSelect={() => onSaveAsDocument(doc.value)}
-                          >
-                            {t(doc.labelKey, doc.fallback)}
-                          </DropdownMenuItem>
-                        ))}
-                      </div>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-              {row.kept && (
-                <RowAction icon={X} onClick={onToggle}>
-                  {t('importReview.purchases.drop', 'Ta inte med')}
-                </RowAction>
-              )}
+          {row.bookAsAta && row.kept && !row.savedAsDocument && (
+            <div className="mt-1.5">
+              <Flag tone="ok" icon={Split}>
+                {t('importReview.purchases.ataOn', 'ÄTA — utanför budget')}
+              </Flag>
             </div>
+          )}
+
+          {question && (
+            <PurchaseQuestionBox
+              question={question}
+              issueText={issueText}
+              fieldLabel={
+                question.kind === 'issue'
+                  ? t(`importReview.issues.field.${question.issue.field}`, question.issue.field)
+                  : question.kind === 'net'
+                    ? t('importReview.issues.field.total', 'Belopp')
+                    : null
+              }
+              onJumpTo={onJumpTo}
+              row={row}
+              rereading={rereading}
+              handlers={handlers}
+            />
           )}
 
         </div>
       </div>
     </div>
-  );
-}
-
-/** One small action on a purchase row. Ghost until hovered — the row is the
- *  subject, these are what you can do to it. */
-function RowAction({
-  icon: Icon,
-  children,
-  onClick,
-  busy,
-  tone,
-}: {
-  icon: typeof Check;
-  children: React.ReactNode;
-  onClick: () => void;
-  busy?: boolean;
-  tone?: 'done';
-}) {
-  return (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={onClick}
-      className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-50',
-        tone === 'done'
-          ? 'border-primary/30 bg-primary/10 text-primary'
-          : 'border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground'
-      )}
-    >
-      <Icon className={cn('h-3 w-3 shrink-0', busy && 'animate-spin')} />
-      <span className="whitespace-normal">{children}</span>
-    </button>
-  );
-}
-
-/**
- * "Slå ihop med…" — pick which other reading is another sheet of this one.
- *
- * The automatic pair only fires on identical vendor AND identical amount, so
- * page 1 and page 2 of one invoice (different totals) never got a button. This
- * is the manual form, and it is deliberately explicit about direction: the row
- * you opened the picker on is the one that SURVIVES, keeping its amount, and
- * the row you choose becomes a page of it. Getting that backwards would book
- * the wrong total, so it is written on the menu rather than implied.
- */
-function MergeWithPicker({
-  row,
-  candidates,
-  onMerge,
-}: {
-  row: PurchaseRow;
-  candidates: PurchaseRow[];
-  onMerge: (fromId: string, intoId: string) => void;
-}) {
-  const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-
-  const q = query.trim().toLowerCase();
-  const shown = q
-    ? candidates.filter((c) =>
-        `${c.action.vendorName} ${c.sourceFile ?? ''}`.toLowerCase().includes(q)
-      )
-    : candidates;
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <Layers className="h-3 w-3 shrink-0" />
-          <span className="whitespace-normal">
-            {t('importReview.purchases.mergeWith', 'Slå ihop med…')}
-          </span>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 p-1">
-        <p className="px-2 py-1.5 text-[11px] leading-snug text-muted-foreground">
-          {t('importReview.purchases.mergeWithHint', {
-            amount: kr(row.action.total, i18n.language),
-            defaultValue:
-              'Raden du väljer blir en sida av den här. Beloppet som gäller blir {{amount}}.',
-          })}
-        </p>
-        {candidates.length > 6 && (
-          <div className="px-1 pb-1">
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('importReview.purchases.search', 'Sök leverantör eller fil')}
-              className="h-7 text-xs"
-            />
-          </div>
-        )}
-        <div className="max-h-64 overflow-y-auto">
-          {shown.length === 0 && (
-            <p className="px-2 py-3 text-center text-[11px] text-muted-foreground">
-              {t('importReview.purchases.mergeWithNone', 'Ingen rad matchar')}
-            </p>
-          )}
-          {shown.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => {
-                onMerge(c.id, row.id);
-                setOpen(false);
-                setQuery('');
-              }}
-              className="w-full rounded px-2 py-1.5 text-left text-xs hover:bg-muted"
-            >
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="truncate font-medium">{c.action.vendorName}</span>
-                <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">
-                  {kr(c.action.total, i18n.language)}
-                </span>
-              </span>
-              {c.sourceFile && (
-                <span className="block truncate text-[11px] text-muted-foreground">
-                  {c.sourceFile}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      </PopoverContent>
-    </Popover>
   );
 }
 
