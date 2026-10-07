@@ -7940,7 +7940,8 @@
     "preview": {
       "empty": "Pick a file to see it as it is.",
       "notStored": "This file could not be saved to Files, so it cannot be shown here.",
-      "openFile": "Open the file"
+      "openFile": "Open the file",
+      "imageElsewhere": "Das Belegbild liegt nur im Browser, der den Import gelesen hat. Die Zahlen sind da, das Bild kann hier nicht angezeigt werden."
     },
     "files": {
       "interpreted": "Gave the project something",
@@ -8002,7 +8003,9 @@
     },
     "leadSkipped": "{{count}} Dateien kannte ich bereits und habe sie übersprungen.",
     "duplicate": "Bereits im Projekt",
-    "duplicatePurchase": "Bereits gebucht — gleicher Lieferant und gleiche Rechnungsnummer"
+    "duplicatePurchase": "Bereits gebucht — gleicher Lieferant und gleiche Rechnungsnummer",
+    "cancelSaves": "Abbrechen speichert die Prüfung — Sie finden sie unter Dateien › Importe.",
+    "doneNoReceipt": "Ohne Belegbild in Dateien gebucht: {{names}}"
   },
   "field": {
     "intent": {

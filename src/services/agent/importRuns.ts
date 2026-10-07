@@ -164,7 +164,9 @@ export async function saveImportRun(
       status,
       ...headlineCounts(session),
       applied_count: opts.appliedCount ?? null,
-      folder_label: opts.folderLabel ?? null,
+      // Only when known: a run reopened from the server has no folder in this
+      // page, and writing null over it erased "Filerna ligger i …".
+      ...(opts.folderLabel ? { folder_label: opts.folderLabel } : {}),
       session: toStored(session) as unknown as Record<string, unknown>,
       updated_at: new Date().toISOString(),
       finished_at: status === 'reviewing' ? null : new Date().toISOString(),

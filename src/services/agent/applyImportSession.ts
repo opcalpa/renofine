@@ -44,6 +44,8 @@ export interface ImportApplyResult extends ApplyResult {
   documentsFailed: string[];
   /** What did not land, by the name on the paper. A count cannot be acted on. */
   failedNames: string[];
+  /** Purchases booked without their receipt image in Files — by file name. */
+  receiptsNotSavedNames: string[];
   /**
    * The same review, minus everything that DID land — or null when all of it did.
    *
@@ -336,6 +338,7 @@ export async function applyImportSession(session: ImportSession): Promise<Import
     documentsSaved,
     documentsFailed,
     failedNames,
+    receiptsNotSavedNames: (result.receiptsNotSaved ?? []).map(proposalLabel),
     retrySession:
       result.failed.length > 0 || documentsFailed.length > 0
         ? buildRetrySession(session, {

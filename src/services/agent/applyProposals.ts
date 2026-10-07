@@ -40,6 +40,13 @@ export interface ApplyResult {
   undoStackId?: string | null;
   /** Set when an open_feature proposal was applied — the caller navigates here. */
   navigateTo?: string;
+  /**
+   * Purchases that were written but whose receipt image did not reach Files —
+   * an upload that failed, or bytes that were never in this browser. The order
+   * exists, so these are not `failed`; they are named so nobody believes the
+   * paper is on file when it is not.
+   */
+  receiptsNotSaved?: AgentProposal[];
 }
 
 /** A persisted, still-revertable Renaida batch (renaida_undo_stack row). */
@@ -237,8 +244,14 @@ async function applyOne(
       // Single source: the same write powers Renaida-led project birth (folder
       // ingest, Fas C inc 3). See importPurchaseOrder for the PO-invariant/ROT
       // semantics that used to live inline here.
+      // A room created from the purchase row's own picker arrives as a NAME —
+      // the room does not exist until this batch makes it. Resolve it the same
+      // way create_task does, or the room is created and the purchase lands in
+      // none (the order writer reads only roomId).
+      const roomId = action.roomId
+        ?? (action.roomName ? createdRoomsByName.get(fullRoomKey(action.roomName)) ?? null : null);
       const { purchaseOrderId, materialIds, filePath } = await importPurchaseOrder(
-        projectId, profileId, action,
+        projectId, profileId, roomId === action.roomId ? action : { ...action, roomId },
       );
       return { kind: "delete_import_purchase", purchaseOrderId, materialIds, filePath };
     }
@@ -504,6 +517,9 @@ export async function applyProposals(
         result.created.push({ type: "room", id: undo.roomId, title: proposal.action.name, proposalId: proposal.id });
       } else if (undo.kind === "delete_import_purchase" && proposal.action.type === "import_purchase") {
         result.created.push({ type: "purchase", id: undo.purchaseOrderId, title: proposal.action.vendorName, proposalId: proposal.id });
+        if (!undo.filePath && proposal.action.attachmentKey) {
+          (result.receiptsNotSaved ??= []).push(proposal);
+        }
       } else if (undo.kind === "delete_time" && proposal.action.type === "log_time") {
         // Time entries are created objects too — without this ref the receipt
         // bullet ("Loggar fem timmar…") had nothing to link to (Carl 14 aug)

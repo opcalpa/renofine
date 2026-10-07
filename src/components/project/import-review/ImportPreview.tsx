@@ -312,6 +312,11 @@ interface ImportPreviewProps {
    * `file`: clicking a purchase row must show THAT receipt.
    */
   attachment?: { file: File; label: string } | null;
+  /**
+   * The file is a receipt whose image exists only in the browser that read the
+   * import (it is uploaded at Genomför). True here means: not lost, not here.
+   */
+  imageElsewhere?: boolean;
   /** Note attached to the previewed purchase; travels with it on accept. */
   comment?: string;
   onComment?: (text: string) => void;
@@ -323,6 +328,7 @@ interface ImportPreviewProps {
 export function ImportPreview({
   file,
   attachment,
+  imageElsewhere,
   comment,
   onComment,
   rotation,
@@ -413,8 +419,13 @@ export function ImportPreview({
       <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 rounded-lg border p-6 text-center">
         <FileText className="h-8 w-8 text-muted-foreground" />
         <p className="text-xs font-medium">{file.name}</p>
-        <p className="text-xs text-muted-foreground">
-          {t('importReview.preview.notStored', 'Filen kunde inte sparas i Filer, så den går inte att visa här.')}
+        <p className="max-w-[40ch] text-xs text-muted-foreground">
+          {imageElsewhere
+            ? t(
+                'importReview.preview.imageElsewhere',
+                'Kvittobilden finns bara i webbläsaren som läste importen. Siffrorna är kvar, men bilden går inte att visa här.'
+              )
+            : t('importReview.preview.notStored', 'Filen kunde inte sparas i Filer, så den går inte att visa här.')}
         </p>
       </div>
     );

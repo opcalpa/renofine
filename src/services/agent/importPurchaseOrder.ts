@@ -218,9 +218,11 @@ export async function importPurchaseOrder(
       pageFile.name.match(/\.[^.]+$/)?.[0] ?? ""
     }`;
     const pagePath = `projects/${projectId}/${isInvoice ? "Fakturor" : "Kvitton"}/${pageName}`;
-    const { error: pageErr } = await supabase.storage
-      .from("project-files")
-      .upload(pagePath, pageFile, { upsert: true });
+    const { error: pageErr } = pageFile.size > PROJECT_FILES_MAX_BYTES
+      ? { error: new Error(`page is ${Math.round(pageFile.size / 1024 / 1024)} MB, over the 10 MB limit`) }
+      : await supabase.storage
+          .from("project-files")
+          .upload(pagePath, pageFile, { upsert: true, contentType: resolvedMimeType(pageFile) });
     if (pageErr) {
       console.error("extra page upload failed", page.fileName, pageErr);
       if (page.attachmentKey) registerAttachment(page.attachmentKey, pageFile);

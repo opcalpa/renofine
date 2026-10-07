@@ -26,12 +26,15 @@ import {
   type ImportRunSummary,
 } from '@/services/agent/importRuns';
 import type { ImportSession } from '@/services/agent/importSession';
+import { clearImportJournal, loadImportJournal } from '@/services/agent/importJournal';
 
 interface Props {
   projectId: string;
   /** Open a run in the review page. */
   onOpen: (session: ImportSession, imagesMissing: boolean) => void;
   onBack: () => void;
+  /** A run was thrown away here — the page above drops any banner for it. */
+  onDiscarded?: (runId: string) => void;
 }
 
 /** Dates are shown in the person's locale, not as an ISO string. */
@@ -46,7 +49,7 @@ function formatWhen(iso: string, locale: string): string {
   });
 }
 
-export function ImportRunsPage({ projectId, onOpen, onBack }: Props) {
+export function ImportRunsPage({ projectId, onOpen, onBack, onDiscarded }: Props) {
   const { t, i18n } = useTranslation();
   const [runs, setRuns] = useState<ImportRunSummary[] | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
@@ -78,9 +81,14 @@ export function ImportRunsPage({ projectId, onOpen, onBack }: Props) {
   const handleDiscard = useCallback(
     async (run: ImportRunSummary) => {
       await finishImportRun(run.id, 'discarded');
+      // The browser's copy goes too, when it is this run's. Left behind, it
+      // brought back "Du har en oavslutad import" for a run already thrown away.
+      const journal = await loadImportJournal(projectId);
+      if (journal?.session.runId === run.id) await clearImportJournal(projectId);
+      onDiscarded?.(run.id);
       refresh();
     },
-    [refresh],
+    [refresh, projectId, onDiscarded],
   );
 
   return (

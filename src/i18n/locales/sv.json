@@ -8271,7 +8271,8 @@
       "cropHint": "Dra en ruta över det du vill titta närmare på. Originalfilen ändras inte.",
       "comment": "Kommentera",
       "commentPlaceholder": "Skriv en notering om det här kvittot…",
-      "commentHint": "Noteringen följer med inköpet när du trycker Genomför."
+      "commentHint": "Noteringen följer med inköpet när du trycker Genomför.",
+      "imageElsewhere": "Kvittobilden finns bara i webbläsaren som läste importen. Siffrorna är kvar, men bilden går inte att visa här."
     },
     "files": {
       "interpreted": "Gav projektet något",
@@ -8448,7 +8449,9 @@
     "closed": "Importen är sparad",
     "closedBody": "Du hittar den under Filer › Importer och kan fortsätta granska när du vill.",
     "doneDocuments": "{{count}} filer sparades som dokument i Filer.",
-    "doneDocumentsFailed": "Dessa kunde inte sparas: {{names}}"
+    "doneDocumentsFailed": "Dessa kunde inte sparas: {{names}}",
+    "cancelSaves": "Avbryt sparar granskningen — du hittar den under Filer › Importer.",
+    "doneNoReceipt": "Bokförda utan kvittobild i Filer: {{names}}"
   },
   "renovationPlan": {
     "title": "Din renoveringsplan",

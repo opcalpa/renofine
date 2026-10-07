@@ -7940,7 +7940,8 @@
     "preview": {
       "empty": "Pick a file to see it as it is.",
       "notStored": "This file could not be saved to Files, so it cannot be shown here.",
-      "openFile": "Open the file"
+      "openFile": "Open the file",
+      "imageElsewhere": "La imagen del recibo solo está en el navegador que leyó la importación. Los números están aquí, pero la imagen no se puede mostrar."
     },
     "files": {
       "interpreted": "Gave the project something",
@@ -8002,7 +8003,9 @@
     },
     "leadSkipped": "Reconocí {{count}} archivos de antes y los omití por completo.",
     "duplicate": "Ya está en el proyecto",
-    "duplicatePurchase": "Ya contabilizado — mismo proveedor y número de factura"
+    "duplicatePurchase": "Ya contabilizado — mismo proveedor y número de factura",
+    "cancelSaves": "Cancelar guarda la revisión — la encontrarás en Archivos › Importaciones.",
+    "doneNoReceipt": "Registrados sin imagen del recibo en Archivos: {{names}}"
   },
   "field": {
     "intent": {

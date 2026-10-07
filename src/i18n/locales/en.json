@@ -8271,7 +8271,8 @@
       "cropHint": "Drag a box over what you want a closer look at. The original file is unchanged.",
       "comment": "Comment",
       "commentPlaceholder": "Write a note about this receipt…",
-      "commentHint": "The note follows the purchase when you press Apply."
+      "commentHint": "The note follows the purchase when you press Apply.",
+      "imageElsewhere": "The receipt image is only in the browser that read the import. The numbers are here, but the image cannot be shown."
     },
     "files": {
       "interpreted": "Gave the project something",
@@ -8448,7 +8449,9 @@
     "closed": "Import saved",
     "closedBody": "You will find it under Files › Imports and can pick up the review whenever you like.",
     "doneDocuments": "{{count}} files were kept as documents in Files.",
-    "doneDocumentsFailed": "These could not be saved: {{names}}"
+    "doneDocumentsFailed": "These could not be saved: {{names}}",
+    "cancelSaves": "Cancel saves the review — you will find it under Files › Imports.",
+    "doneNoReceipt": "Booked without a receipt image in Files: {{names}}"
   },
   "renovationPlan": {
     "title": "Your renovation plan",

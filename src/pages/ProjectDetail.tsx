@@ -990,7 +990,16 @@ const ProjectDetail = () => {
     const id = window.setTimeout(() => {
       void saveImportJournalSession(importSession);
     }, 1200);
-    return () => window.clearTimeout(id);
+    // The server copy follows on a longer pause. Written only at drop and on
+    // close, a run opened in another browser showed the review as it was READ,
+    // without an hour of corrections made since.
+    const serverId = window.setTimeout(() => {
+      void saveImportRun(importSession, { folderLabel: importFolderRef.current });
+    }, 5000);
+    return () => {
+      window.clearTimeout(id);
+      window.clearTimeout(serverId);
+    };
   }, [importSession]);
 
   /**
@@ -1178,6 +1187,14 @@ const ProjectDetail = () => {
               names: result.failedNames.join(', '),
             })
           : null,
+        // The order is booked but its paper is not in Files: an upload that
+        // failed, or a run opened away from the browser that read it. Silent,
+        // this looked exactly like success.
+        result.receiptsNotSavedNames.length > 0
+          ? t('importReview.doneNoReceipt', 'Bokförda utan kvittobild i Filer: {{names}}', {
+              names: result.receiptsNotSavedNames.join(', '),
+            })
+          : null,
         retry
           ? t(
               'importReview.doneRetry',
@@ -1188,7 +1205,11 @@ const ProjectDetail = () => {
       toast({
         title: notes.join(' '),
         variant:
-          result.failed.length > 0 || result.documentsFailed.length > 0 ? 'destructive' : undefined,
+          result.failed.length > 0 ||
+          result.documentsFailed.length > 0 ||
+          result.receiptsNotSavedNames.length > 0
+            ? 'destructive'
+            : undefined,
       });
 
       // New rooms exist but sit nowhere. Queue them for the canvas so they can
@@ -2233,6 +2254,9 @@ const ProjectDetail = () => {
             <ImportRunsPage
               projectId={project.id}
               onOpen={handleOpenRun}
+              onDiscarded={(runId) => {
+                if (recoverableImport?.session.runId === runId) setRecoverableImport(null);
+              }}
               onBack={() => {
                 setActiveSubTab(null);
                 setSearchParams((prev) => {

@@ -496,8 +496,11 @@ export function ImportReviewPage({
   /** Rows the guard wants a decision on, by proposal id. */
   const ataSuggestions = useMemo(() => {
     const dismissed = session.ataDismissed ?? {};
+    // Only what is actually being booked counts toward the running total — an
+    // unticked row or one kept as a plain document is not a cost, and letting
+    // it push the project "over the contract" asked about money nobody spends.
     const suggestions = suggestAta(
-      rows.map((r) => ({
+      rows.filter((r) => r.kept && !r.savedAsDocument).map((r) => ({
         proposalId: r.id,
         total: r.action.total,
         date: r.action.documentDate ?? null,
@@ -513,10 +516,12 @@ export function ImportReviewPage({
 
   const filterCounts: Record<PurchaseFilter, number> = useMemo(
     () => ({
+      // Counted with the same predicate the chip filters by, so the number on
+      // a chip is the number of rows it shows.
       all: rows.length,
-      needsLook: rows.filter((r) => r.needsLook).length,
-      noRoom: rows.filter((r) => !r.roomId).length,
-      dropped: rows.filter((r) => !r.kept).length,
+      needsLook: filterRows(rows, 'needsLook', '').length,
+      noRoom: filterRows(rows, 'noRoom', '').length,
+      dropped: filterRows(rows, 'dropped', '').length,
     }),
     [rows]
   );
@@ -837,7 +842,7 @@ export function ImportReviewPage({
         </span>
       </>
     ) : activeTab === 'files' ? (
-      <ImportFilingSection session={session} variant="footer" />
+      <ImportFilingSection session={session} />
     ) : undefined;
 
   /** A note the person writes on a receipt; carried into the order's description. */
@@ -852,11 +857,37 @@ export function ImportReviewPage({
   );
 
   const previewKey = selectedPurchaseId ?? selectedFileId ?? '';
+  /**
+   * What the preview shows when a purchase row is selected but its receipt is
+   * not in this browser: the row's source file, so the pane names the right
+   * document instead of falling back to "pick a file" — or to whatever file
+   * was clicked before.
+   */
+  const previewFile: ImportFileRow | null =
+    selectedFile ??
+    (selectedRow
+      ? session.files.find((f) => f.name === selectedRow.action.sourceFileName) ?? {
+          id: selectedRow.id,
+          name: selectedRow.action.sourceFileName ?? selectedRow.vendor,
+          kind: 'interpreted',
+          proposalIds: [selectedRow.id],
+        }
+      : null);
+  /**
+   * A receipt that became a purchase is not archived until Genomför; its bytes
+   * live in the browser that did the reading. Without them the preview must say
+   * THAT — not "could not be saved to Files", which is false and frightening.
+   */
+  const imageElsewhere =
+    !selectedAttachment &&
+    !previewFile?.storagePath &&
+    (!!selectedRow || rows.some((r) => r.action.sourceFileName === selectedFile?.name));
 
   const preview = (
     <ImportPreview
-      file={selectedFile}
+      file={previewFile}
       attachment={selectedAttachment}
+      imageElsewhere={imageElsewhere}
       comment={selectedRow?.action.userNote ?? ''}
       onComment={selectedRow ? handleComment : undefined}
       rotation={rotations[previewKey]}
@@ -1031,7 +1062,7 @@ export function ImportReviewPage({
 
       <footer className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 border-t bg-background/95 py-3 backdrop-blur">
         <p className="text-xs text-muted-foreground">
-          {t('importReview.filesSafe', 'Filerna är redan sparade i Filer — avbryter du händer ingenting mer.')}
+          {t('importReview.cancelSaves', 'Avbryt sparar granskningen — du hittar den under Filer › Importer.')}
         </p>
         <div className="flex items-center gap-2">
           <Button variant="ghost" onClick={onCancel} disabled={applying}>
