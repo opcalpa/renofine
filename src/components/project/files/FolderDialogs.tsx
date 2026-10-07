@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { cleanFolderName } from "./storageMove";
+import { cleanFolderName } from "./folderName";
 
 /** Says what the folder will be called when the typed name had to change. */
 export function SavedAsHint({ typed, cleaned }: { typed: string; cleaned: string }) {

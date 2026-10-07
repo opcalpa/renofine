@@ -54,7 +54,7 @@ export function FileColumnCell({
   // ---- Category popover ----
   if (col === "category") {
     return (
-      <TableCell key={col} className="whitespace-nowrap">
+      <TableCell key={col} className="max-md:hidden whitespace-nowrap">
         <Popover>
           <PopoverTrigger asChild>
             <button
@@ -119,7 +119,7 @@ export function FileColumnCell({
         .filter(Boolean),
     );
     return (
-      <TableCell key={col} className="whitespace-nowrap">
+      <TableCell key={col} className="max-md:hidden whitespace-nowrap">
         <Popover>
           <PopoverTrigger asChild>
             <button
@@ -186,7 +186,7 @@ export function FileColumnCell({
     const link = links[0];
     const vendor = link?.vendor_name;
     return (
-      <TableCell key={col} className="whitespace-nowrap">
+      <TableCell key={col} className="max-md:hidden whitespace-nowrap">
         <Popover>
           <PopoverTrigger asChild>
             <button
@@ -251,7 +251,7 @@ export function FileColumnCell({
         ? `${Number(currentVal).toLocaleString("sv-SE")} kr`
         : null;
     return (
-      <TableCell key={col} className="whitespace-nowrap">
+      <TableCell key={col} className="max-md:hidden whitespace-nowrap">
         <Popover>
           <PopoverTrigger asChild>
             <button
@@ -304,7 +304,7 @@ export function FileColumnCell({
     return (
       <TableCell
         key={col}
-        className="whitespace-nowrap text-xs text-muted-foreground truncate max-w-[180px]"
+        className="max-md:hidden whitespace-nowrap text-xs text-muted-foreground truncate max-w-[180px]"
         title={summary || ""}
       >
         {summary || <span className="text-muted-foreground/40">–</span>}
@@ -314,7 +314,7 @@ export function FileColumnCell({
 
   // ---- Type / Size / Uploaded ----
   return (
-    <TableCell key={col} className="whitespace-nowrap text-muted-foreground">
+    <TableCell key={col} className="max-md:hidden whitespace-nowrap text-muted-foreground">
       {col === "type" && (
         <Badge variant="outline">
           {file.type?.split("/")[1] || "?"}

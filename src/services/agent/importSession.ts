@@ -252,3 +252,28 @@ export function changeCount(session: ImportSession): number {
   const documents = savedAsDocumentIds(session).length;
   return (active === nonDrawing ? active + drawings : nonDrawing + drawings) + documents;
 }
+
+/**
+ * A receipt filed at read time and then moved in the review's Files pane:
+ * its purchase (and merged pages) must follow it, or Genomför renames an
+ * object that is no longer there.
+ */
+export function withMovedPurchasePaths(session: ImportSession, newPaths: Map<string, string>): ImportSession {
+  if (newPaths.size === 0) return session;
+  const at = (path: string | undefined) => (path && newPaths.get(path)) || path;
+  return {
+    ...session,
+    proposals: session.proposals.map((p) =>
+      p.action.type === 'import_purchase' && (p.action.storagePath || p.action.extraPages?.length)
+        ? {
+            ...p,
+            action: {
+              ...p.action,
+              storagePath: at(p.action.storagePath),
+              extraPages: p.action.extraPages?.map((pg) => ({ ...pg, storagePath: at(pg.storagePath) })),
+            },
+          }
+        : p,
+    ),
+  };
+}

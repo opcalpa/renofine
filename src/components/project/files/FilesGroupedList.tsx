@@ -129,8 +129,8 @@ export function FilesGroupedList({
               onDrop={group.path ? (e) => onFolderDrop(e, dropPath) : undefined}
               aria-expanded={isOpen}
             >
-              <TableCell colSpan={colSpan}>
-                <div className="flex items-center gap-2">
+              <TableCell colSpan={colSpan} className="max-md:px-2">
+                <div className="flex min-w-0 items-center gap-2">
                   {isOpen ? (
                     <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   ) : (
@@ -149,7 +149,7 @@ export function FilesGroupedList({
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {t("files.groups.count", "{{count}} filer", { count: group.files.length })}
-                    {size > 0 && ` · ${formatFileSize(size)}`}
+                    {size > 0 && <span className="max-md:hidden"> · {formatFileSize(size)}</span>}
                   </span>
                   {sum !== null && (
                     <span className="ml-auto shrink-0 font-display text-sm tabular-nums">
@@ -159,7 +159,7 @@ export function FilesGroupedList({
                   {group.path && (
                     <button
                       type="button"
-                      className={`${sum === null ? "ml-auto" : ""} shrink-0 rounded px-2 py-0.5 text-xs text-primary opacity-0 hover:underline focus-visible:opacity-100 group-hover/grp:opacity-100`}
+                      className={`${sum === null ? "ml-auto" : ""} shrink-0 rounded px-2 py-0.5 text-xs text-primary opacity-0 hover:underline focus-visible:opacity-100 group-hover/grp:opacity-100 max-md:hidden`}
                       onClick={(e) => {
                         e.stopPropagation();
                         onOpenFolder(group.path);
@@ -186,7 +186,7 @@ export function FilesGroupedList({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 shrink-0 opacity-100 md:opacity-0 md:group-hover/grp:opacity-100 md:focus-visible:opacity-100 data-[state=open]:opacity-100"
+                          className={`${sum === null ? "max-md:ml-auto" : ""} h-7 w-7 shrink-0 opacity-100 md:opacity-0 md:group-hover/grp:opacity-100 md:focus-visible:opacity-100 data-[state=open]:opacity-100`}
                           aria-label={t("files.folders.menu", "Mappåtgärder")}
                         >
                           <MoreVertical className="h-4 w-4" />

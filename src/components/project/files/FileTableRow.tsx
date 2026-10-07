@@ -53,10 +53,11 @@ export function FileTableRow({ file, ctx, showFolder, nested }: FileTableRowProp
   const selected = ctx.selectedFiles.has(file.path);
   const bg = selected ? "bg-primary/5" : nested ? "bg-muted/20" : "bg-white dark:bg-card";
   const compact = ctx.compactRows ? "[&>td]:py-1 [&>td]:text-xs" : "";
+  const amount = ctx.getFileLinksForPath(file.path).find((l) => l.invoice_amount != null)?.invoice_amount ?? null;
 
   return (
     <TableRow
-      className={`group ${bg} ${compact}`}
+      className={`group ${bg} ${compact} max-md:[&>td]:px-2`}
       draggable
       onDragStart={(e) => ctx.onDragStart(e, file.path, file.name, false)}
       onDragEnd={ctx.onDragEnd}
@@ -78,15 +79,26 @@ export function FileTableRow({ file, ctx, showFolder, nested }: FileTableRowProp
       <TableCell className={`font-medium md:sticky md:left-12 z-10 ${bg}`}>
         <button
           type="button"
-          className="block max-w-[180px] truncate text-left transition-colors hover:text-primary hover:underline md:max-w-[280px]"
+          className="block max-w-[calc(100vw-14.5rem)] truncate text-left transition-colors hover:text-primary hover:underline md:max-w-[280px]"
           onClick={() => ctx.onPreview(file)}
           title={file.name}
         >
           {displayFileName(file.name)}
         </button>
+        {/* A phone gets one line per file, not a table to scroll sideways:
+            the columns fold into this line under the name (skiva 6). */}
+        <span className="mt-0.5 block max-w-[calc(100vw-14.5rem)] truncate text-xs font-normal text-muted-foreground md:hidden">
+          {[
+            showFolder ? file.folder && file.folder !== "/" ? file.folder : null : null,
+            file.uploaded_at ? ctx.cell.formatDate(file.uploaded_at) : null,
+            amount != null ? `${Number(amount).toLocaleString("sv-SE", { maximumFractionDigits: 0 })} kr` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
       </TableCell>
       {showFolder && (
-        <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
+        <TableCell className="max-md:hidden whitespace-nowrap text-xs text-muted-foreground">
           <span className="block max-w-[160px] truncate" title={file.folder || "/"}>
             {file.folder || "/"}
           </span>

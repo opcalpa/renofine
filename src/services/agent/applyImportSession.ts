@@ -10,7 +10,7 @@ import type { FloorMapShape } from '@/components/floormap/types';
 import { applyProposals } from './applyProposals';
 import type { ApplyResult } from './applyProposals';
 import type { AgentProposal, ProposalAction } from './types';
-import { movedFiles, type ImportDrawing, type ImportSession } from './importSession';
+import { movedFiles, withMovedPurchasePaths, type ImportDrawing, type ImportSession } from './importSession';
 import { peekAttachment } from './documentCapture';
 import {
   ensureFolder,
@@ -158,26 +158,6 @@ async function applyFolderMoves(
     if (to) newPaths.set(from, to);
   }
   return { moved: newPaths.size, newPaths };
-}
-
-function withMovedPurchasePaths(session: ImportSession, newPaths: Map<string, string>): ImportSession {
-  if (newPaths.size === 0) return session;
-  const at = (path: string | undefined) => (path && newPaths.get(path)) || path;
-  return {
-    ...session,
-    proposals: session.proposals.map((p) =>
-      p.action.type === 'import_purchase' && (p.action.storagePath || p.action.extraPages?.length)
-        ? {
-            ...p,
-            action: {
-              ...p.action,
-              storagePath: at(p.action.storagePath),
-              extraPages: p.action.extraPages?.map((pg) => ({ ...pg, storagePath: at(pg.storagePath) })),
-            },
-          }
-        : p,
-    ),
-  };
 }
 
 /**

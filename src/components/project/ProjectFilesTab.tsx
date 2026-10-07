@@ -86,7 +86,8 @@ import { FilesGridView } from "./files/FilesGridView";
 import { FilesGroupedList } from "./files/FilesGroupedList";
 import { FileActionMenu } from "./files/FileActionMenu";
 import { useFolderActions } from "./files/hooks/useFolderActions";
-import { cleanFolderName, relocateFile } from "./files/storageMove";
+import { relocateFile } from "./files/storageMove";
+import { cleanFolderName } from "./files/folderName";
 import { SavedAsHint } from "./files/FolderDialogs";
 import { FileTableRow, type FileRowContext } from "./files/FileTableRow";
 import { groupFilesByFolder } from "./files/folderGroups";
@@ -1211,7 +1212,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
               <div className="overflow-x-auto -mx-3 px-3 md:mx-0 md:px-0 relative">
                 <Table className={compactRows ? 'text-xs' : ''}>
                   <TableHeader>
-                    <TableRow className={compactRows ? '[&>th]:py-1.5' : ''}>
+                    <TableRow className={`max-md:[&>th]:px-2 ${compactRows ? '[&>th]:py-1.5' : ''}`}>
                       <TableHead className="w-12 md:sticky md:left-0 bg-white dark:bg-card z-20">
                         <Checkbox
                           checked={filteredFiles.length > 0 && selectedFiles.size === filteredFiles.length}
@@ -1227,10 +1228,10 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
                         </button>
                       </TableHead>
                       {viewMode === 'flat' && (
-                        <TableHead className="whitespace-nowrap">{t('files.folder', 'Mapp')}</TableHead>
+                        <TableHead className="max-md:hidden whitespace-nowrap">{t('files.folder', 'Mapp')}</TableHead>
                       )}
                       {visibleFileCols.map(col => (
-                        <TableHead key={col} className="whitespace-nowrap">
+                        <TableHead key={col} className="max-md:hidden whitespace-nowrap">
                           <button type="button" onClick={() => toggleFileSort(col as FileSortKey)} className="flex items-center gap-1 hover:text-foreground transition-colors whitespace-nowrap">
                             {fileColLabels[col]}
                             {sortIcon(col as FileSortKey)}
