@@ -10406,3 +10406,229 @@ en ärlig indata.
 
 **För användaren:** följesedeln blir en följesedel i stället för en faktura på
 8 kr — och appen slutar uppfinna belägg för sina gissningar.
+
+---
+id: planner-autosave-flush-on-unload
+status: todo
+priority: P2
+tags: [spaceplanner, bugfix, dataförlust]
+created: 2026-10-09
+---
+## Planritaren: radera + lämna sidan inom ~2 s → ändringen försvinner
+Autosparningen i v2-editorn är fördröjd (debounce) och flushas inte vid sidbyte/reload.
+Sett 2026-10-09 natt i testprojektet 39fcba06: 28 former raderade via `shape.delete`, reload efter
+1,5 s → alla tillbaka. **Motbevisförsök:** samma radering, 9 s väntan, reload → höll (10 rum/36 väggar).
+Alltså fördröjning, inte ett sparfel. Hemägaren märker: "jag tog bort väggen men den kom tillbaka".
+Fix: flush vid `beforeunload`/`visibilitychange` + spara direkt vid destruktiva kommandon, och visa
+"Sparar…" tills det är gjort. Fil: där `saveShapesForPlan` debounce:as (sök i `src/components/floormap/`).
+
+---
+id: planner-object-categories-per-role
+status: todo
+priority: P3
+tags: [spaceplanner, ux, dual-view]
+created: 2026-10-09
+---
+## Objektpanelen börjar med El (8 st); hemägaren letar soffa
+`tool-objects` öppnar panelen med "Electrical" först. En hemägare som vill möblera ser uttag och
+dimmers innan möbler. Ordna kategorierna per roll (hemägare: Möbler, Kök, Badrum & VVS, El; proffs:
+El, VVS, Kök …) och låt sökrutan ha fokus när panelen öppnas. **Motbevisförsök:** kollade om
+ordningen redan är rollstyrd — nej, `ObjectLibraryPanel.tsx` listar kategorierna i definitionsordning.
+Skärmdump: /Users/calpa/PA/Documents/Projekt/Renofine/Floorplan-natt-2026-10-09/kritiker/07-objektbibliotek.png
+
+---
+id: wallview-mixed-language
+status: todo
+priority: P4
+tags: [spaceplanner, i18n]
+created: 2026-10-09
+---
+## Väggvyn: väggnamnet "Vägg N" är hårdkodat svenskt även på engelska
+Med profilspråk en visar väggvyn "Vägg 3" bredvid "Wall 3 of 6", "Floor", "↓ SOUTH", "Set wall finish".
+**Motbevisförsök (gjort 2026-10-09):** i sv-läge är vyn helt svensk ("Vägg 1 av 4 · Svep eller använd
+pilarna…", "Ange ytskikt för väggen"), så det enda felet är väggens namn på andra språk. Namnet sätts
+troligen vid skapandet ("Vägg" + index) och översätts inte vid visning. Låg prio: svenska är primärspråk.
+Skärmdumpar: kritiker/06-vaggvy.png (en), kritiker/09-demo-sv-vaggvy.png (sv).
+---
+## Väggvyn blandar svenska och engelska i samma vy
+Med profilspråk en visar väggvyn "Vägg 3" + "Wall 3 of 6 · Swipe or use arrows", "Floor", "↓ SOUTH",
+"Set wall finish". Väggens namn är hårdkodat svenskt, resten går via i18n. **Motbevisförsök:** inte
+testat i sv-läge ännu (testkontot är en) — kan vara helt rätt på svenska. Kontrollera `RoomElevationView.tsx`
+(3453 rader, kandidat för delning) för hårdkodade "Vägg"-strängar och väderstreck.
+Skärmdump: /Users/calpa/PA/Documents/Projekt/Renofine/Floorplan-natt-2026-10-09/kritiker/06-vaggvy.png
+
+---
+id: planner-room-area-from-polygon
+status: todo
+priority: P3
+tags: [spaceplanner, bugfix]
+created: 2026-10-09
+---
+## Rum utan `area` visar ingen m²-etikett
+De tio rummen i Furusundsgatan-planen (insatta via SQL 2026-10-08) saknar `area` på formen → ingen
+m²-etikett i rummet, medan de AI-ritade schablonrummen visade "10.0 m²". Totalen nere till vänster
+räknas ändå rätt (87,5). Beräkna area ur polygonen vid load när fältet saknas (samma formel som
+`roomReconciler`), och se till att varje importväg sätter den. **Motbevisförsök:** totalen använder
+polygonen, etiketten fältet — två sanningar. Vektorimporten (A1) sätter area; detta kort täcker resten.
+
+---
+id: floorplan-facit-v3-korridor-wc
+status: todo
+priority: P2
+tags: [spaceplanner, eval, carl]
+created: 2026-10-09
+---
+## Carl: läs av facit v3 för korridoren och WC:n (de två röda i nivå 1)
+Motorn hittar 9/9 rum; 7 klarar ±10 %. Korridor 11,4 mot facit 10,2 (1,12) och WC 0,9 mot 1,09 (0,83).
+Facit v3 = v2 + WC 848×1280 + golvet under garderoberna i korridoren (Carls regel). Jag anpassade INTE
+facit efter motorn. Avläs korridorens L-ben (går det ner till Hall 1:s vägg, y≈7024 i sidkoordinater?)
+och WC:ns installationslåda (räknas den in?). Fil: `~/PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08/geom-v3.json`
++ `testfall/facit.md`. Kör sedan `node evals/run-floorplan-vector.mjs`.
+
+---
+id: planner-last-save-wins-across-sessions
+status: todo
+priority: P2
+tags: [spaceplanner, samarbete, dataförlust]
+created: 2026-10-09
+---
+## Två sessioner på samma plan: sista sparningen vinner, den andra skrivs över
+`saveShapesForPlan` skriver hela planen varje gång. Två flikar/personer (eller hemägare + proffs) på
+samma plan skriver över varandras ändringar utan varning. Sett 2026-10-09 natt när två agenter satte
+ytskikt på olika rum i testprojektet: det ena rummets ändring försvann i den andras sparning tills den
+laddade om. **Motbevisförsök:** kontrollerade att det inte var samma rum som ändrades — nej, olika
+rum, olika sessioner. Fix-riktning: spara per form (upsert på id) i stället för hela planen, och/eller
+versionsstämpel på planen med "någon annan har ändrat — ladda om". Hemägaren märker: "min dörr försvann
+när hantverkaren sparade".
+
+---
+id: planner-undo-does-not-reach-rooms-row
+status: todo
+priority: P3
+tags: [spaceplanner, bugfix]
+created: 2026-10-09
+---
+## Ångra återställer formen men inte rooms-raden → ytskiktet kommer tillbaka efter omladdning
+För rum kopplade till en rooms-rad skrivs golvmaterial/väggfärg både på formen och i raden. Cmd+Z
+backar formen; raden står kvar, och nästa load kopierar radens värden tillbaka på formen
+(`roomSurfaceSync`). Executorn har ingen undo-krok för sidoeffekter. **Motbevisförsök:** kunde inte
+provas live (inget rum på testplanen har roomId) — följer ur koden, verifiera först med ett kopplat rum.
+Fix: låt executorn köra undo-sidoeffekter (skriv tillbaka föregående spec), eller gör raden härledd
+ur formen i stället för tvärtom.
+
+---
+id: planner-wall-snap-ignores-thickness
+status: todo
+priority: P2
+tags: [spaceplanner, bugfix, geometri]
+created: 2026-10-09
+---
+## Väggsnappade objekt hamnar halvvägs in i väggen
+Objekt som snappar mot en vägg får `perpendicularOffset: 0`, så objektets bakkant läggs på väggens
+mittlinje, inte på väggens yta. Överskåp 370 djupt mot en 180-vägg: centrum 185 mm från mittlinjen
+→ 90 mm inne i väggen. Syns i 2D och 3D lika (3D ritar det som är lagrat). **Motbevisförsök:** läste
+formens tal i storen och jämförde med 2D-skärmdumpen `Floorplan-natt-2026-10-09/3d/08-2d-same-objects.png`
+— samma överlapp, alltså lagringen, inte renderingen. Fix: offset = väggens tjocklek/2 vid snap
+(`editor/objects/placeObject.ts` / `objectModel.ts`), och migrera gamla `wallRelative`-rader.
+
+---
+id: planner-custom-box-snaps-to-wrong-side
+status: todo
+priority: P3
+tags: [spaceplanner, bugfix, diy]
+created: 2026-10-09
+---
+## Eget objekt (custom_box) snappar till väggens utsida
+Klick 700 mm innanför kökets yttervägg → lådan la sig UTANFÖR väggen (placementY 1049,6 mot vägg
+1019,6). **Motbevisförsök:** 2D-skärmdumpen visar lådan utanför köket också, så det är snap-logiken,
+inte 3D. Trolig orsak: sidvalet tar närmaste väggsida utan hänsyn till vilket rum klicket låg i.
+Fix: välj sidan som vetter mot rummet klicket föll i.
+
+---
+id: planner-line-shapes-become-3d-walls
+status: todo
+priority: P3
+tags: [spaceplanner, 3d, bugfix]
+created: 2026-10-09
+---
+## Ritade linjer (Former-verktyget) blir fullhöjdsväggar i 3D
+`WALL_TYPES` i 3D-synken innehåller fortfarande `'line'`, så varje streck ritat med formverktyget
+reser sig som en 2,7 m vägg i 3D. **Motbevisförsök:** inte provat med riktig data (testplanen har
+inga linjer) — läst ur `3d/hooks/useSceneSync.ts`. Verifiera med ett streck, ta sedan bort `'line'`.
+
+---
+id: planner-t-wall-does-not-split-room
+status: todo
+priority: P2
+tags: [spaceplanner, geometri, bugfix]
+created: 2026-10-09
+---
+## En vägg som slutar mitt på en annan vägg delar inte rummet
+Rita en 4×3-rektangel (ett rum, 12 m²) och sedan en vägg från mitten av ena långsidan till mitten av
+den andra: rummet förblir 12 m². Väggrafen knyter bara ihop ändpunkter; en T-koppling mitt på ett
+segment blir ingen knut, så ytdetektionen ser aldrig delningen. **Motbevisförsök:** samma figur
+ritad med knutar på långsidorna (6 punkter) → 6 + 6 m² direkt. Alltså T-kopplingen, inte
+ytdetektionen (den buggen är fixad i f529273b). Hemägaren märker: "jag drog en vägg men rummet
+delades inte". Fix: dela värdväggen vid T-koppling i `wallGraph`/`wall.draw` (snap till segment
+finns i SnapEngine; knuten saknas i grafen). Repro: scratch `repro-faces.mjs` 2026-10-09.
+
+---
+id: planner-room-area-centerline-vs-floor
+status: todo
+priority: P2
+tags: [spaceplanner, geometri, budget]
+created: 2026-10-09
+---
+## Rumsytan mäts till väggarnas mittlinje, inte golvet (6–9 % för stort)
+Auto-rummen ur väggrafen får ytan av slingan genom väggarnas MITTLINJER. Ett 2,0×2,5 m rum med
+120-väggar visas som 5,55 m² (2,12×2,62) i stället för 5,0. Carls regel 2026-10-08: golvyta är
+primärt rumsyta. Det slår rakt in i materialåtgång (golv, tätskikt) och i intervjuargumentet
+"speglar den mitt hem?". **Motbevisförsök:** räknade (2000+120)×(2500+120)=5,554 — exakt appens
+siffra, så det är mittlinjen, inte ett avrundningsfel. Vektorimportens egna polygoner är golvytor
+(89,7 mot facit 94,2) men skrivs över när slingan sluts (`roomReconciler`). Fix: låt rekoncileringen
+dra in polygonen med halva väggtjockleken per kant (offset-polygon), eller spara både "invändig" och
+"mittlinje" och visa invändig.
+
+---
+id: planner-openings-outlive-their-walls
+status: todo
+priority: P3
+tags: [spaceplanner, bugfix, datakvalitet]
+created: 2026-10-09
+---
+## Öppningar lever kvar i databasen när väggen de sitter i tas bort
+`shape.delete` på en vägg raderar inte dess öppningar (`attachedToWall`/`parentWallId` pekar på
+en vägg som inte finns). Testprojektet 39fcba06 hade redan 7 sådana föräldralösa öppningar från
+tidigare sessioner (hittade via created_at). Cmd+Z direkt efter en import är fint (e2e), problemet
+är radering. **Motbevisförsök:** kollade om OpeningsLayer filtrerar bort dem — de syns inte, men de
+sparas och räknas. Fix: kaskad i `shape.delete` (öppningar + väggobjekt följer väggen, ett ångra-steg)
++ städa vid load.
+
+---
+id: trace-walls-step-overwrites-rooms
+status: todo
+priority: P3
+tags: [spaceplanner, avritning, bugfix]
+created: 2026-10-09
+---
+## Avritningen: steget "väggar" skriver över rummen från steget "rum"
+I raster-evalen 2026-10-09 (fall C) gick RUM 1 från 3,87 till 1,24 m² och KÖK från 5,42 till 9,28
+när väggsteget lades in efter rumssteget, och ett extra "Rum 13" dök upp; i B3 fick "WC" hela
+ytterkonturen (29,7 m²). Rekoncileringen matchar de placerade rummen mot väggslingorna och ersätter
+polygonerna, så canvasen blir sämre än modellens eget svar. **Motbevisförsök:** siffrorna före
+väggsteget var identiska i två körningar (skarp + replay), så det är steget, inte modellen.
+Låg prio: modellvägen för geometri är i praktiken död (se docs/floorplan-raster-eval-2026-10-09.md).
+Fix om vägen behålls: låt väggsteget inte rekoncilera rum som redan har en polygon från samma trace.
+
+---
+id: trace-gate-rerun-after-measurement
+status: todo
+priority: P3
+tags: [spaceplanner, avritning]
+created: 2026-10-09
+---
+## Rimlighetsspärren körs vid gissad skala och inte om efter "Ange ett mått"
+Regeln "färre än 3 rum på en plan > 30 m²" beror på skalan. Fall C släpptes igenom med 2 rum för att
+totalen vid gissad skala var 9,3 m²; efter måttet (×1,004) var den fortfarande liten men regeln
+kördes aldrig om. Fix: skalfria regler (andel av bilden i stället för m²) eller kör spärren igen efter
+`plan.scaleGroup` och erbjud ångra. Lågt värde om modellvägen läggs ner (se raster-evalen).
