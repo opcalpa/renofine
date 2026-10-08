@@ -20,6 +20,10 @@ import { Point, useEditorUiStore } from '../state/uiStore';
 import { useFloorMapStore } from '../../store';
 import { CALIBRATE_MIN_SPAN } from '../core/commands';
 import type { FloorMapShape } from '../../types';
+import { collectGroup, groupAt, groupOf, planHasImportGroup } from '../geometry/importGroup';
+
+/** How far off a wall a click may land, in screen pixels. */
+const GROUP_HIT_PX = 12;
 
 /** Constrain to the dominant axis, the way a plan's walls run. */
 function orthogonal(from: Point, to: Point): Point {
@@ -56,6 +60,7 @@ export class CalibrateTool extends BaseTool {
   readonly id = 'calibrate';
 
   private start: Point | null = null;
+  private startHit: FloorMapShape | null = null;
 
   /**
    * Refuse up front rather than mid-gesture.
@@ -66,7 +71,9 @@ export class CalibrateTool extends BaseTool {
    */
   activate(): void {
     const target = resolveCalibrationTarget();
-    if (target && target !== 'ambiguous') {
+    // A traced or imported plan can be rescaled from one measurement even
+    // when there is no picture under it (or several).
+    if ((target && target !== 'ambiguous') || planHasImportGroup()) {
       toast.info(
         i18n.t(
           'floormap.calibrate.hint',
@@ -120,6 +127,7 @@ export class CalibrateTool extends BaseTool {
 
     if (!this.start) {
       this.start = { ...to };
+      this.startHit = e.hitShape;
       this.ui().setDraft([this.start], to, null);
       return;
     }
@@ -128,6 +136,23 @@ export class CalibrateTool extends BaseTool {
       // Too short to derive a factor from — keep the first point and let them
       // try the second click again rather than resetting the whole gesture.
       return;
+    }
+
+    // Clicks on a traced/imported plan rescale THAT plan, picture included.
+    const tolerance = GROUP_HIT_PX / (useFloorMapStore.getState().viewState.zoom || 1);
+    const group =
+      groupOf(this.startHit) ??
+      groupOf(e.hitShape) ??
+      groupAt(this.start, tolerance) ??
+      groupAt(to, tolerance);
+    if (group) {
+      const groupIds = collectGroup(group);
+      if (groupIds.length > 0) {
+        this.ui().setCalibration({ shapeId: groupIds[0], from: this.start, to: { ...to }, groupIds });
+        this.start = null;
+        this.startHit = null;
+        return;
+      }
     }
 
     const target = resolveCalibrationTarget();
@@ -140,6 +165,7 @@ export class CalibrateTool extends BaseTool {
 
     this.ui().setCalibration({ shapeId: target.id, from: this.start, to: { ...to } });
     this.start = null;
+    this.startHit = null;
   }
 
   onKeyDown(e: KeyboardEvent): boolean {
@@ -159,6 +185,7 @@ export class CalibrateTool extends BaseTool {
 
   private cancel(): void {
     this.start = null;
+    this.startHit = null;
     this.ui().setDraft([], null, null);
     this.ui().setSnapFeedback([], []);
   }

@@ -2086,6 +2086,15 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "fixtures": {
+      "wardrobe": "Garderob",
+      "bathtub": "Badkar",
+      "basin": "Tvättställ",
+      "toilet": "WC",
+      "appliance": "Vitvara",
+      "kitchenUnit": "Köksinredning",
+      "object": "Objekt"
+    },
     "roomDescription": "Rumsbeskrivning",
     "loading3DView": "Laddar 3D-vy...",
     "3dView": "3D-vy",
@@ -2361,7 +2370,9 @@
       "pickLayer": "Markera vilken ritning du vill kalibrera först",
       "tracedWarning": "Obs: bara ritningen skalas om. Det du redan ritat följer inte med.",
       "failed": "Kunde inte kalibrera — dra en längre sträcka och försök igen",
-      "done": "Skalan är satt — ritningen är nu {{span}} m bred"
+      "done": "Skalan är satt — ritningen är nu {{span}} m bred",
+      "groupPrompt": "Skala om ritningen efter det här måttet",
+      "groupDone": "Ritningen är omskalad — måtten följer nu det du angav"
     },
     "underlayPicker": {
       "title": "Välj ritning ur projektets filer",
@@ -2394,7 +2405,12 @@
       "pickLayer": "Markera vilken ritning du vill rita av först",
       "stageRooms": "rum",
       "stageWalls": "väggar",
-      "stageDetails": "dörrar och fast inredning"
+      "stageDetails": "dörrar och fast inredning",
+      "couldNotRead": "Jag kunde inte läsa planen — prova en skarpare bild eller 'Läs väggar ur PDF' om det är en vektor-PDF",
+      "scaleGuessed": "Måtten är gissade (≈) — ritningen har ingen skala. Ange ett mått du känner till så skalas allt om.",
+      "setScale": "Ange ett mått",
+      "setScaleHint": "Klicka i början och slutet av en vägg du vet längden på, och skriv in måttet.",
+      "keepGuess": "Behåll gissningen"
     },
     "traceLayer": "Rita av lagret (stegvis)",
     "readWallsFromPdf": "Läs väggar ur PDF",

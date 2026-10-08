@@ -83,7 +83,21 @@ export interface PdfRasterResult {
 }
 
 /**
- * Render one page at roughly `targetWidth` CSS pixels. Returns null when the
+ * Long side, in pixels, for a drawing that a vision model will READ.
+ *
+ * At 1600 px an A1 sheet is ~10 mm per pixel and its walls are 1–2 px wide;
+ * on 2026-10-08 the model answered that with a made-up template. 4800 px keeps
+ * a 1:50 wall several pixels thick. Capped so the PNG stays far below the
+ * model's 20 MB image limit and the browser's canvas limits.
+ */
+export const PLAN_RASTER_LONG_SIDE = 4800;
+export const PLAN_RASTER_MAX_SIDE = 6000;
+
+/** Either a target WIDTH in pixels, or a target for the page's LONG side. */
+export type RasterTarget = number | { longSide: number };
+
+/**
+ * Render one page at roughly `target` pixels. Returns null when the
  * file isn't a readable PDF — callers treat rasterization as best-effort.
  *
  * `pageNumber` is 1-based and clamped to the document, so a caller that has
@@ -92,7 +106,7 @@ export interface PdfRasterResult {
 export async function rasterizePdfPage(
   file: File,
   pageNumber = 1,
-  targetWidth = 1600
+  target: RasterTarget = 1600
 ): Promise<PdfRasterResult | null> {
   let task: ReturnType<PdfjsModule['getDocument']> | null = null;
   try {
@@ -105,7 +119,13 @@ export async function rasterizePdfPage(
 
     const page = await doc.getPage(wanted);
     const base = page.getViewport({ scale: 1 });
-    const scale = Math.max(0.1, Math.min(4, targetWidth / base.width));
+    const scale =
+      typeof target === 'number'
+        ? Math.max(0.1, Math.min(4, target / base.width))
+        : Math.max(
+            0.1,
+            Math.min(target.longSide, PLAN_RASTER_MAX_SIDE) / Math.max(base.width, base.height)
+          );
     const viewport = page.getViewport({ scale });
 
     const canvas = document.createElement('canvas');
@@ -145,7 +165,7 @@ export async function rasterizePdfPage(
 /** Page 1, the common case. Kept so the ingest path reads as it always did. */
 export function rasterizePdfFirstPage(
   file: File,
-  targetWidth = 1600
+  target: RasterTarget = 1600
 ): Promise<PdfRasterResult | null> {
-  return rasterizePdfPage(file, 1, targetWidth);
+  return rasterizePdfPage(file, 1, target);
 }

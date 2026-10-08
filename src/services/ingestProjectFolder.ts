@@ -58,7 +58,7 @@ import {
   wasRecognised,
   type PropertyDocumentCategory,
 } from './propertyDocumentService';
-import { extractPdfTextLocally, rasterizePdfFirstPage } from '@/lib/pdfRaster';
+import { extractPdfTextLocally, rasterizePdfFirstPage, PLAN_RASTER_LONG_SIDE } from '@/lib/pdfRaster';
 import { DocumentReadError } from './documentRead';
 import { analyzeFloorPlanFile, type AIConversionResult } from './aiVisionService';
 import {
@@ -498,7 +498,7 @@ async function processDocument(
     // Skiva 5: a drawing is a drawing whether it arrives as a photo or a PDF.
     // Rasterize page 1 and run the SAME analysis a photographed plan gets.
     if (isPdf(file)) {
-      const raster = await rasterizePdfFirstPage(file);
+      const raster = await rasterizePdfFirstPage(file, { longSide: PLAN_RASTER_LONG_SIDE });
       if (raster) {
         const analyzed = await processFloorPlanImage(raster.file, calls);
         if (analyzed.kind === 'sketch') {

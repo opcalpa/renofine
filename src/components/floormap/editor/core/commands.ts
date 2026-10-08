@@ -146,6 +146,51 @@ export interface ImageCalibrateParams {
   effective: { width: number; height: number };
 }
 
+export interface PlanScaleGroupParams {
+  /** Every shape that belongs to the drawing being rescaled. */
+  ids: string[];
+  /** The two points the person clicked, in world units. Scaling is about `from`. */
+  from: Point;
+  to: Point;
+  /** What that distance measures in the real world. */
+  realMM: number;
+}
+
+/** Scale a shape's world geometry about a point; null for shapes without any. */
+function scaleCoordinates(
+  shape: FloorMapShape,
+  sx: (x: number) => number,
+  sy: (y: number) => number,
+  factor: number,
+): Partial<FloorMapShape> | null {
+  const c = shape.coordinates as unknown as Record<string, unknown> | undefined;
+  if (!c) return null;
+  if ('x1' in c) {
+    const lc = shape.coordinates as LineCoordinates;
+    return { coordinates: { x1: sx(lc.x1), y1: sy(lc.y1), x2: sx(lc.x2), y2: sy(lc.y2) } };
+  }
+  if ('points' in c) {
+    const points = (c.points as Point[]).map((p) => ({ x: sx(p.x), y: sy(p.y) }));
+    return { coordinates: { ...(c as object), points } as FloorMapShape['coordinates'] };
+  }
+  const sized = (next: Record<string, unknown>) => {
+    if (typeof c.width === 'number') next.width = c.width * factor;
+    if (typeof c.height === 'number') next.height = c.height * factor;
+    if (typeof c.radius === 'number') next.radius = c.radius * factor;
+    return { coordinates: next as unknown as FloorMapShape['coordinates'] };
+  };
+  if ('left' in c) {
+    return sized({ ...c, left: sx(c.left as number), top: sy(c.top as number) });
+  }
+  if ('cx' in c) {
+    return sized({ ...c, cx: sx(c.cx as number), cy: sy(c.cy as number) });
+  }
+  if ('x' in c) {
+    return sized({ ...c, x: sx(c.x as number), y: sy(c.y as number) });
+  }
+  return null;
+}
+
 export interface OpeningAddParams {
   wallId: string;
   /** Center position along the wall, 0–1. */
@@ -462,8 +507,83 @@ export const commands = {
           width: width * factor,
           height: height * factor,
         },
+        // Recorded, so tracing knows the scale is real rather than inferring
+        // it from a start width that proves nothing.
+        metadata: { ...shape.metadata, scaleCalibrated: true },
       }),
     ]);
+    return factor;
+  },
+
+  /**
+   * "Ange ett mått": rescale a whole drawn or imported plan from ONE known length.
+   *
+   * A phone photo of a hand sketch or a Hemnet screenshot has no scale at all,
+   * so whatever was traced from it is the right shape at a wrong size. The
+   * person clicks two points whose true distance they know and types it;
+   * every given shape is scaled about `from` by realMM / measured, in one
+   * undo step.
+   *
+   * Real-mm properties (wall thickness and height, opening and object sizes)
+   * are physical sizes and stay. Openings carry no world geometry — they ride
+   * their wall through the executor's opening sync, as do wall-attached
+   * objects. Room areas scale by the factor squared; the room reconciler
+   * then refreshes any room that is bound to walls.
+   *
+   * Returns the factor applied, or null when the input cannot give one.
+   */
+  'plan.scaleGroup'(params: PlanScaleGroupParams): number | null {
+    const measured = Math.hypot(params.to.x - params.from.x, params.to.y - params.from.y);
+    if (measured < CALIBRATE_MIN_SPAN) return null;
+    if (!Number.isFinite(params.realMM) || params.realMM < CALIBRATE_MIN_MM) return null;
+    if (params.realMM > CALIBRATE_MAX_MM) return null;
+    const factor = mmToWorld(params.realMM) / measured;
+    if (!Number.isFinite(factor) || factor <= 0) return null;
+
+    const shapes = getShapes();
+    const ids = new Set(params.ids);
+    const a = params.from;
+    const sx = (x: number) => a.x + (x - a.x) * factor;
+    const sy = (y: number) => a.y + (y - a.y) * factor;
+    const patches: Patch[] = [];
+
+    for (const shape of shapes) {
+      if (!ids.has(shape.id) || shape.locked) continue;
+      if (shape.type === 'opening') continue; // follows its wall
+      const metadata: NonNullable<FloorMapShape['metadata']> = { ...shape.metadata, scaleGuessed: undefined };
+
+      if (isUnifiedObjectShape(shape)) {
+        if (shape.wallRelative?.wallId && ids.has(shape.wallRelative.wallId)) continue;
+        const { center } = objectPlacement(shape);
+        const c = { x: sx(center.x), y: sy(center.y) };
+        patches.push(
+          makeUpdatePatch(shape, {
+            wallRelative: undefined,
+            coordinates: { points: [c, { x: c.x + 1, y: c.y + 1 }] },
+            metadata: { ...metadata, placementX: c.x, placementY: c.y },
+          })
+        );
+        continue;
+      }
+
+      const updates = scaleCoordinates(shape, sx, sy, factor);
+      if (!updates) continue;
+      if (typeof shape.metadata?.placementX === 'number' && typeof shape.metadata?.placementY === 'number') {
+        metadata.placementX = sx(shape.metadata.placementX);
+        metadata.placementY = sy(shape.metadata.placementY);
+      }
+      if (isWall(shape) && typeof shape.metadata?.lengthMM === 'number') {
+        metadata.lengthMM = Math.round(shape.metadata.lengthMM * factor);
+      }
+      if (shape.type === 'image') metadata.scaleCalibrated = true;
+      if (shape.type === 'room' && typeof shape.area === 'number') {
+        updates.area = parseFloat((shape.area * factor * factor).toFixed(2));
+      }
+      patches.push(makeUpdatePatch(shape, { ...updates, metadata }));
+    }
+
+    if (patches.length === 0) return null;
+    commit('Skala om ritningen', patches);
     return factor;
   },
 
@@ -539,6 +659,7 @@ export const commands = {
     commit('Skala bild', [
       makeUpdatePatch(shape, {
         coordinates: { ...c, width: targetWidth, height: c.height * factor },
+        metadata: { ...shape.metadata, scaleCalibrated: true },
       }),
     ]);
   },

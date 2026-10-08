@@ -18,7 +18,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { getFileUrl } from '@/lib/fileUrl';
-import { rasterizePdfPage } from '@/lib/pdfRaster';
+import { rasterizePdfPage, PLAN_RASTER_LONG_SIDE } from '@/lib/pdfRaster';
 import { FloorMapShape } from '../types';
 
 /** What the layer pickers will take: drawings arrive as either. */
@@ -116,7 +116,9 @@ export async function uploadPlanImage(
   try {
     let toStore = file;
     if (isPdf(file)) {
-      const raster = await rasterizePdfPage(file, pageNumber);
+      // The layer is what "Rita av lagret" sends to the vision model, so it is
+      // rendered for reading, not for a thumbnail.
+      const raster = await rasterizePdfPage(file, pageNumber, { longSide: PLAN_RASTER_LONG_SIDE });
       if (!raster) {
         toast.error('Kunde inte läsa PDF:en');
         return null;
@@ -164,7 +166,8 @@ export async function planLayerFromStoredFile(
     if (isPdf({ type: blob.type, name: fileName })) {
       const raster = await rasterizePdfPage(
         new File([blob], fileName, { type: 'application/pdf' }),
-        pageNumber
+        pageNumber,
+        { longSide: PLAN_RASTER_LONG_SIDE }
       );
       if (!raster) {
         toast.error('Kunde inte läsa PDF:en');

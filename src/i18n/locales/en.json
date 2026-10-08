@@ -2717,6 +2717,15 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "fixtures": {
+      "wardrobe": "Wardrobe",
+      "bathtub": "Bathtub",
+      "basin": "Washbasin",
+      "toilet": "Toilet",
+      "appliance": "Appliance",
+      "kitchenUnit": "Kitchen unit",
+      "object": "Object"
+    },
     "roomDescription": "Room Description",
     "loading3DView": "Loading 3D view...",
     "3dView": "3D View",
@@ -2992,7 +3001,9 @@
       "pickLayer": "Select which drawing you want to calibrate first",
       "tracedWarning": "Note: only the drawing is rescaled. What you have already drawn does not follow.",
       "failed": "Could not calibrate — drag a longer distance and try again",
-      "done": "Scale set — the drawing is now {{span}} m wide"
+      "done": "Scale set — the drawing is now {{span}} m wide",
+      "groupPrompt": "Rescale the drawing to this measurement",
+      "groupDone": "The drawing is rescaled — measurements now follow what you entered"
     },
     "underlayPicker": {
       "title": "Choose a drawing from the project's files",
@@ -3025,7 +3036,12 @@
       "pickLayer": "Select which drawing you want to trace first",
       "stageRooms": "rooms",
       "stageWalls": "walls",
-      "stageDetails": "doors and fixtures"
+      "stageDetails": "doors and fixtures",
+      "couldNotRead": "I couldn't read the plan — try a sharper image, or 'Read walls from PDF' if it is a vector PDF",
+      "scaleGuessed": "The measurements are guesses (≈) — the drawing has no scale. Enter one length you know and everything rescales.",
+      "setScale": "Enter a measurement",
+      "setScaleHint": "Click the start and end of a wall whose length you know, then type the length.",
+      "keepGuess": "Keep the guess"
     },
     "traceLayer": "Trace the layer (step by step)",
     "readWallsFromPdf": "Read walls from PDF",

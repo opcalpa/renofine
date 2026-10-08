@@ -44,8 +44,10 @@ export const CalibrationEditor = () => {
    * tracing, the drawn walls keep their own millimetres and stop lining up with
    * the image — so say so before it happens rather than let it look like a bug.
    */
+  const isGroup = Boolean(calibration?.groupIds?.length);
+
   const tracedCount = useMemo(() => {
-    if (!calibration) return 0;
+    if (!calibration || calibration.groupIds?.length) return 0;
     const planId = shape?.planId;
     return shapes.filter((s) => s.planId === planId && s.type !== 'image').length;
   }, [shapes, shape?.planId, calibration]);
@@ -72,6 +74,26 @@ export const CalibrationEditor = () => {
   const commitScale = () => {
     const realMM = parseInt(value, 10);
     if (!Number.isFinite(realMM) || realMM < CALIBRATE_MIN_MM || realMM > CALIBRATE_MAX_MM) {
+      close();
+      return;
+    }
+
+    if (calibration.groupIds?.length) {
+      const factor = execute('plan.scaleGroup', {
+        ids: calibration.groupIds,
+        from: calibration.from,
+        to: calibration.to,
+        realMM,
+      });
+      if (factor === null) {
+        toast.error(
+          t('floormap.calibrate.failed', 'Kunde inte kalibrera — dra en längre sträcka och försök igen'),
+        );
+      } else {
+        toast.success(
+          t('floormap.calibrate.groupDone', 'Ritningen är omskalad — måtten följer nu det du angav'),
+        );
+      }
       close();
       return;
     }
@@ -110,10 +132,13 @@ export const CalibrationEditor = () => {
       className="absolute z-30"
       style={{ left: mid.x, top: mid.y, transform: 'translate(-50%, -130%)' }}
       data-testid="calibration-editor"
+      data-mode={isGroup ? 'group' : 'layer'}
     >
       <div className="flex flex-col gap-1 rounded-md border bg-white px-2 py-1.5 shadow-lg">
         <span className="text-[11px] leading-tight text-muted-foreground">
-          {t('floormap.calibrate.prompt', 'Hur lång är sträckan i verkligheten?')}
+          {isGroup
+            ? t('floormap.calibrate.groupPrompt', 'Skala om ritningen efter det här måttet')
+            : t('floormap.calibrate.prompt', 'Hur lång är sträckan i verkligheten?')}
         </span>
         {tracedCount > 0 && (
           <span className="max-w-[15rem] text-[11px] leading-tight text-amber-600">

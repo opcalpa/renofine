@@ -97,11 +97,12 @@ const RoomMark: React.FC<{
           y={cy}
           text={
             shape.area && showAreaLabels
-              ? `${shape.name}\n${shape.area.toFixed(1)} m²`
+              ? // A guessed scale gives a guessed area: say so with "≈".
+                `${shape.name}\n${shape.metadata?.scaleGuessed ? '≈ ' : ''}${shape.area.toFixed(1)} m²`
               : shape.name
           }
           fontSize={13 / zoom}
-          fill="#1f2937"
+          fill={shape.metadata?.scaleGuessed ? '#6b7280' : '#1f2937'}
           align="center"
           offsetX={(shape.name.length * 3.5) / zoom}
           listening={false}

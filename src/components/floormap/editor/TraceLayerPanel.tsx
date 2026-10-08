@@ -24,7 +24,7 @@ import { Button } from '@/components/ui/button';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute, transaction } from './core/commands';
-import { undo } from './core/executor';
+import { getShapes, undo } from './core/executor';
 import { analyzeLayer, type TraceResult, type TraceStageId } from '@/services/traceLayer';
 
 const STAGE_LABELS: Record<TraceStageId, { key: string; fallback: string }> = {
@@ -43,6 +43,8 @@ export const TraceLayerPanel = () => {
   const [index, setIndex] = useState(0);
   /** True once this stage's shapes are on the canvas, awaiting a verdict. */
   const [applied, setApplied] = useState(false);
+  /** "Ange ett mått" is in progress: the calibrate tool waits for two clicks. */
+  const [settingScale, setSettingScale] = useState(false);
 
   const layer = useMemo(
     () => shapes.find((s) => s.id === traceLayerId) ?? null,
@@ -59,6 +61,7 @@ export const TraceLayerPanel = () => {
       setIndex(0);
       setApplied(false);
       setAnalyzing(false);
+      setSettingScale(false);
       return;
     }
     // Read the layer once, when the run starts. Re-reading on every shape change
@@ -77,6 +80,7 @@ export const TraceLayerPanel = () => {
           return;
         }
         setResult(r);
+        if (r.rejected) return;
         if (r.scaleWasGuessed) {
           toast.warning(
             t(
@@ -101,7 +105,16 @@ export const TraceLayerPanel = () => {
 
   const stages = result?.stages ?? [];
   const stage = stages[index];
-  const done = result !== null && index >= stages.length;
+  const rejected = Boolean(result?.rejected);
+  const done = result !== null && !rejected && index >= stages.length;
+  const traceId = result?.traceId;
+  /** Placed shapes still carrying a guessed scale — "Ange ett mått" clears it. */
+  const stillGuessed = useMemo(
+    () =>
+      Boolean(traceId) &&
+      shapes.some((s) => s.metadata?.traceId === traceId && s.metadata?.scaleGuessed),
+    [shapes, traceId],
+  );
 
   /** A stage with nothing in it is skipped, never shown as an empty question. */
   useEffect(() => {
@@ -109,7 +122,20 @@ export const TraceLayerPanel = () => {
     if (stage.shapes.length === 0) setIndex((i) => i + 1);
   }, [stage, applied]);
 
+  /** Once the measurement lands the flag is gone; leave the tool too. */
+  useEffect(() => {
+    if (settingScale && !stillGuessed) {
+      setSettingScale(false);
+      useFloorMapStore.getState().setActiveTool('select');
+    }
+  }, [settingScale, stillGuessed]);
+
   if (!traceLayerId || !layer) return null;
+
+  const startSetScale = () => {
+    setSettingScale(true);
+    useFloorMapStore.getState().setActiveTool('calibrate');
+  };
 
   const label = (id: TraceStageId) => t(STAGE_LABELS[id].key, STAGE_LABELS[id].fallback);
 
@@ -117,9 +143,30 @@ export const TraceLayerPanel = () => {
     // An empty stage pushes no patches, and a later undo would then take back
     // whatever came BEFORE it. Empty stages never reach here.
     if (!stage || stage.shapes.length === 0) return;
+    const before = new Set(getShapes().map((s) => s.id));
+    const tag = stage.shapes[0]?.metadata ?? {};
     transaction(label(stage.id), () => {
       for (const shape of stage.shapes) {
         execute('shape.add', { shape });
+      }
+      // Walls that close a loop make auto-rooms. They belong to this trace
+      // like everything else (so one measurement rescales them too), and they
+      // must not each pop a naming dialog over the panel — double-click names
+      // a room whenever the person is ready.
+      for (const s of getShapes()) {
+        if (before.has(s.id) || s.type !== 'room' || s.metadata?.traceId) continue;
+        execute('shape.update', {
+          id: s.id,
+          updates: {
+            metadata: {
+              ...s.metadata,
+              needsNaming: undefined,
+              traceId: tag.traceId,
+              traceLayerId: tag.traceLayerId,
+              scaleGuessed: tag.scaleGuessed,
+            },
+          },
+        });
       }
     });
     setApplied(true);
@@ -159,6 +206,42 @@ export const TraceLayerPanel = () => {
           <div className="flex items-center gap-2 py-1 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
             {t('floormap.trace.analyzing', 'Läser ritningen…')}
+          </div>
+        ) : rejected ? (
+          <div className="space-y-2" data-testid="trace-rejected">
+            <p className="text-sm">
+              {t(
+                'floormap.trace.couldNotRead',
+                "Jag kunde inte läsa planen — prova en skarpare bild eller 'Läs väggar ur PDF' om det är en vektor-PDF"
+              )}
+            </p>
+            <Button size="sm" variant="outline" onClick={close}>
+              {t('common.close', 'Stäng')}
+            </Button>
+          </div>
+        ) : done && stillGuessed ? (
+          <div className="space-y-2" data-testid="trace-needs-scale">
+            <p className="text-sm">
+              {settingScale
+                ? t(
+                    'floormap.trace.setScaleHint',
+                    'Klicka i början och slutet av en vägg du vet längden på, och skriv in måttet.'
+                  )
+                : t(
+                    'floormap.trace.scaleGuessed',
+                    'Måtten är gissade (≈) — ritningen har ingen skala. Ange ett mått du känner till så skalas allt om.'
+                  )}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {!settingScale && (
+                <Button size="sm" data-testid="trace-set-scale" onClick={startSetScale}>
+                  {t('floormap.trace.setScale', 'Ange ett mått')}
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" onClick={close}>
+                {t('floormap.trace.keepGuess', 'Behåll gissningen')}
+              </Button>
+            </div>
           </div>
         ) : done ? (
           <div className="space-y-2" data-testid="trace-done">

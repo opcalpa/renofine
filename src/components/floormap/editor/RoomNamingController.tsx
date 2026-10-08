@@ -40,6 +40,9 @@ export const RoomNamingController = ({ isReadOnly }: RoomNamingControllerProps) 
   const namingShapeId = useEditorUiStore((s) => s.namingShapeId);
   const setNamingShapeId = useEditorUiStore((s) => s.setNamingShapeId);
   const dirtyCounter = useEditorUiStore((s) => s.dirtyCounter);
+  // While a layer is being traced the panel is asking its own questions; a
+  // naming dialog on top of it hides the plan being judged (skiva 3).
+  const tracing = useEditorUiStore((s) => s.traceLayerId !== null);
 
   const [projectRooms, setProjectRooms] = useState<ProjectRoomOption[]>([]);
   const lastSyncedPolygons = useRef(new Map<string, string>());
@@ -48,7 +51,7 @@ export const RoomNamingController = ({ isReadOnly }: RoomNamingControllerProps) 
 
   // Queue: first stable unnamed auto-room opens the dialog.
   useEffect(() => {
-    if (isReadOnly || namingShapeId) return;
+    if (isReadOnly || namingShapeId || tracing) return;
     const candidate = shapes.find(
       (s) =>
         s.type === 'room' &&
@@ -65,7 +68,7 @@ export const RoomNamingController = ({ isReadOnly }: RoomNamingControllerProps) 
       if (fresh) setNamingShapeId(fresh.id);
     }, NAMING_STABILITY_MS);
     return () => clearTimeout(timer);
-  }, [shapes, currentPlanId, isReadOnly, namingShapeId, setNamingShapeId]);
+  }, [shapes, currentPlanId, isReadOnly, namingShapeId, setNamingShapeId, tracing]);
 
   // Load link-first options when the dialog opens.
   useEffect(() => {
@@ -147,7 +150,7 @@ export const RoomNamingController = ({ isReadOnly }: RoomNamingControllerProps) 
 
   return (
     <NameRoomDialog
-      open={!!namingShape}
+      open={!!namingShape && !tracing}
       onOpenChange={(open) => {
         if (!open) handleCancel();
       }}

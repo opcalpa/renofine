@@ -13,6 +13,14 @@ export interface Point {
   y: number;
 }
 
+export interface Calibration {
+  shapeId: string;
+  from: Point;
+  to: Point;
+  /** Every shape of the traced/imported drawing to rescale together. */
+  groupIds?: string[];
+}
+
 export interface SnapGlyph {
   kind: 'endpoint' | 'midpoint' | 'grid' | 'ortho' | 'alignment';
   at: Point; // world coords
@@ -62,8 +70,11 @@ interface EditorUiState {
    * Scale calibration awaiting its real-world length: the two points the person
    * clicked on a background image, and the layer they belong to. Set by the
    * calibrate tool, consumed by CalibrationEditor, cleared on commit or Escape.
+   *
+   * With `groupIds` the clicks landed on a traced or imported plan instead of
+   * an image, and the whole drawing is rescaled ("Ange ett mått").
    */
-  calibration: { shapeId: string; from: Point; to: Point } | null;
+  calibration: Calibration | null;
   /**
    * The background layer being traced step by step, or null. Lives here rather
    * than in the toolbar so the panel can render over the CANVAS — it asks "does
@@ -95,7 +106,7 @@ interface EditorUiState {
   setRoomDetailsRoomId: (id: string | null) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
-  setCalibration: (c: { shapeId: string; from: Point; to: Point } | null) => void;
+  setCalibration: (c: Calibration | null) => void;
   setTraceLayerId: (id: string | null) => void;
   setWallLengthEditId: (id: string | null) => void;
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
