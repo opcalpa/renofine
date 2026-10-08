@@ -25,12 +25,13 @@ export function FloorMesh({ room, isSelected, onClick }: FloorMeshProps) {
     const shape = new THREE.Shape();
     const points = coords.points;
 
-    // Use floor plan X and Y directly
-    // The rotation will transform: (x, y, 0) → (x, 0, -y)
-    // So floor plan (fpX, fpY) becomes Three.js (fpX, 0, -fpY) ✓
-    shape.moveTo(points[0].x, points[0].y);
+    // The -90° X rotation below maps (x, y, 0) → (x, 0, -y). Walls, openings
+    // and objects all sit at Z = +floorPlanY (floorPlanToThreeJS), so the
+    // polygon is fed -y here — otherwise every floor lands mirrored across the
+    // X axis, away from its own walls.
+    shape.moveTo(points[0].x, -points[0].y);
     for (let i = 1; i < points.length; i++) {
-      shape.lineTo(points[i].x, points[i].y);
+      shape.lineTo(points[i].x, -points[i].y);
     }
     shape.closePath();
 
