@@ -10,7 +10,10 @@
  *   - a thin drawing frame around the sheet
  *
  * Rooms (interior, mm): SOVRUM 3500×4000 = 14.0 m², KÖK 3000×4000 = 12.0 m²,
- * HALL 6620×1800 = 11.9 m². The e2e asserts against these numbers.
+ * HALL 6620×1800 = 11.9 m², BAD 2400×3000 = 7.2 m² (door from KÖK).
+ * Fixtures, each one closed rectangle: a 2000×600 wardrobe against HALL's
+ * south wall, a 1600×700 bathtub against BAD's east wall. The e2e asserts
+ * against these numbers.
  *
  * Usage: node evals/fixtures/make-vector-plan-pdf.mjs [out.pdf]
  */
@@ -52,11 +55,30 @@ const DOOR_SOVRUM = [1200, 2100];
 const DOOR_KOK = [4500, 5400];
 const DOOR_ENTRE = [3000, 3900];
 
-// Outer faces.
-line(-60, -60, 6800, -60);
+const DOOR_BAD = [1200, 2100];
+/** A vertical face from y0 to y1 at x, broken at each [a, b] gap. */
+const vFace = (x, y0, y1, gaps = []) => {
+  let y = y0;
+  for (const [a, b] of gaps) {
+    line(x, y, x, a);
+    y = b;
+  }
+  line(x, y, x, y1);
+};
+
+// Outer faces. BAD sticks out east of KÖK (x 6800–9320, y -60–3180).
+line(-60, -60, 9320, -60);
 line(-60, -60, -60, 6100);
-line(6800, -60, 6800, 6100);
+line(9320, -60, 9320, 3180);
+line(6800, 3180, 9320, 3180);
+line(6800, 3180, 6800, 6100);
 hFace(6100, -60, 6800, [DOOR_ENTRE]);
+
+// BAD interior faces; its west face is the KÖK wall's east face, door in it.
+line(6800, 60, 9200, 60);
+line(9200, 60, 9200, 3060);
+line(6800, 3060, 9200, 3060);
+vFace(6800, 60, 3060, [DOOR_BAD]);
 
 // SOVRUM interior faces.
 line(60, 60, 3560, 60);
@@ -67,7 +89,7 @@ hFace(4060, 60, 3560, [DOOR_SOVRUM]);
 // KÖK interior faces.
 line(3680, 60, 6680, 60);
 line(3680, 60, 3680, 4060);
-line(6680, 60, 6680, 4060);
+vFace(6680, 60, 4060, [DOOR_BAD]);
 hFace(4060, 3680, 6680, [DOOR_KOK]);
 
 // HALL interior faces.
@@ -82,6 +104,7 @@ for (const [a, b] of [DOOR_SOVRUM, DOOR_KOK]) {
   line(b, 4060, b, 4180);
 }
 for (const x of DOOR_ENTRE) line(x, 5980, x, 6100);
+for (const y of DOOR_BAD) line(6680, y, 6800, y);
 
 /** Dashed threshold: 60 mm dashes, 40 mm gaps, each its own stroke. */
 const threshold = (y, a, b) => {
@@ -126,6 +149,14 @@ swing(DOOR_KOK[1], 4060, 900, -1, -1);
 // Entrance: threshold on the hall-side face, swings into the hall.
 threshold(5980, ...DOOR_ENTRE);
 swing(DOOR_ENTRE[0], 5980, 900, 1, -1);
+// BAD: threshold on the bathroom-side face, leaf swings east into BAD.
+for (let y = DOOR_BAD[0]; y < DOOR_BAD[1]; y += 100) line(6800, y, 6800, Math.min(y + 60, DOOR_BAD[1]));
+swing(6800, DOOR_BAD[0], 900, 1, 1);
+
+/** A fixture as one closed rectangle, the way CAD exports a block outline. */
+const box = (x, y, w, h) => doc.rect(pt(x, 'x'), pt(y, 'y'), w * PT_PER_MM, h * PT_PER_MM);
+box(4200, 5380, 2000, 600);
+box(8500, 900, 700, 1600);
 
 doc.setFont('helvetica', 'normal');
 doc.setFontSize(9);
@@ -133,6 +164,7 @@ const label = (text, xMm, yMm) => doc.text(text, pt(xMm, 'x'), pt(yMm, 'y'), { a
 label('SOVRUM', 1810, 2060);
 label('KÖK', 5180, 2060);
 label('HALL', 2000, 5200);
+label('BAD', 7300, 700);
 doc.setFontSize(6);
 label('14,0 m²', 1810, 2400);
 

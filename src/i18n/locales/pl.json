@@ -1781,6 +1781,15 @@
     "newConstruction": "Nowa budowa"
   },
   "floormap": {
+    "fixtures": {
+      "wardrobe": "Szafa",
+      "bathtub": "Wanna",
+      "basin": "Umywalka",
+      "toilet": "WC",
+      "appliance": "AGD",
+      "kitchenUnit": "Zabudowa kuchenna",
+      "object": "Obiekt"
+    },
     "loading3DView": "Ładowanie widoku 3D...",
     "3dView": "Widok 3D",
     "3dViewHelp": "Przeciągnij, aby obracać | Przewiń, aby powiększyć na kursorze | Przeciągnij prawym przyciskiem, aby przesunąć",

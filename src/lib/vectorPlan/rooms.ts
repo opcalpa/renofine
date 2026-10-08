@@ -11,6 +11,7 @@
  */
 
 import type { ArcEnds, Segment } from './segments.ts';
+import { findFixtures, type Fixture } from './fixtureShapes.ts';
 
 export interface Point {
   x: number;
@@ -56,7 +57,7 @@ const DEFAULTS: Required<DetectOptions> = {
   debug: false,
 };
 
-interface Line {
+export interface Line {
   ax: number;
   ay: number;
   bx: number;
@@ -739,6 +740,8 @@ export interface DetectResult {
   /** Swingless openings from jamb to jamb in a wall that stays (passages), mm. */
   passages: { x1: number; y1: number; x2: number; y2: number }[];
   rooms: DetectedRoom[];
+  /** Fixed furnishings drawn in the rooms (wardrobes, bathtub, kitchen units), mm. */
+  fixtures: Fixture[];
   debug?: { w: number; h: number; cellMm: number; cells: Uint8Array; labels: Int32Array; rawLabels: Int32Array; root: Int32Array; reachable: number[] };
 }
 
@@ -866,8 +869,31 @@ export function detectPlan(
     if (area < o.minRoomMm2 || area > sheetArea * 0.6) continue;
     rooms.push({ points, areaMm2: area });
   }
+  const loopBoxes = new Map<NonNullable<Segment['loop']>, { x0: number; y0: number; x1: number; y1: number; layer: string }>();
+  for (const s of segments) {
+    if (!s.loop || isFrame(s)) continue;
+    const b = loopBoxes.get(s.loop) ?? { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, layer: s.layer };
+    b.x0 = Math.min(b.x0, s.x1, s.x2);
+    b.y0 = Math.min(b.y0, s.y1, s.y2);
+    b.x1 = Math.max(b.x1, s.x1, s.x2);
+    b.y1 = Math.max(b.y1, s.y1, s.y2);
+    loopBoxes.set(s.loop, b);
+  }
+  const fixtures = findFixtures({
+    // A cabinet's dividers are often dashed: the joined dash runs are its sides.
+    lines: [...lines.filter((l) => !dashes.has(l)), ...chains],
+    wallLines: new Set(found.flatMap((f) => [f.line, f.partner])),
+    walls: strips,
+    arcs: arcs.map((a) => ({ x1: a.x1 * mmPerUnit, y1: a.y1 * mmPerUnit, x2: a.x2 * mmPerUnit, y2: a.y2 * mmPerUnit })),
+    loops: [...loopBoxes.values()].map((b) => ({
+      x: b.x0 * mmPerUnit, y: b.y0 * mmPerUnit, w: (b.x1 - b.x0) * mmPerUnit, h: (b.y1 - b.y0) * mmPerUnit, layer: b.layer,
+    })),
+    rooms,
+    doors: doorLines.map(([a, b]) => ({ x1: a.x, y1: a.y, x2: b.x, y2: b.y })),
+  });
   return {
     walls: strips,
+    fixtures,
     doors: doorways.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
     passages: openings.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
     rooms,

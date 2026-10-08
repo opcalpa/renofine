@@ -1498,6 +1498,15 @@
     }
   },
   "floormap": {
+    "fixtures": {
+      "wardrobe": "Armario",
+      "bathtub": "Bañera",
+      "basin": "Lavabo",
+      "toilet": "Inodoro",
+      "appliance": "Electrodoméstico",
+      "kitchenUnit": "Mueble de cocina",
+      "object": "Objeto"
+    },
     "addText": "Agregar texto",
     "circle": "Círculo",
     "color": "Color",

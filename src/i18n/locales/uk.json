@@ -1734,6 +1734,15 @@
     "newConstruction": "Нове будівництво"
   },
   "floormap": {
+    "fixtures": {
+      "wardrobe": "Шафа",
+      "bathtub": "Ванна",
+      "basin": "Умивальник",
+      "toilet": "Унітаз",
+      "appliance": "Побутова техніка",
+      "kitchenUnit": "Кухонні меблі",
+      "object": "Обʼєкт"
+    },
     "undo": "Скасувати",
     "redo": "Повторити",
     "selectAll": "Вибрати все",

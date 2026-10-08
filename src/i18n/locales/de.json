@@ -1498,6 +1498,15 @@
     }
   },
   "floormap": {
+    "fixtures": {
+      "wardrobe": "Kleiderschrank",
+      "bathtub": "Badewanne",
+      "basin": "Waschbecken",
+      "toilet": "WC",
+      "appliance": "Haushaltsgerät",
+      "kitchenUnit": "Küchenmöbel",
+      "object": "Objekt"
+    },
     "addText": "Text hinzufügen",
     "circle": "Kreis",
     "color": "Farbe",

@@ -8,7 +8,10 @@
  * duplicate "Rum N". Where the walls do not close a loop, the room keeps the
  * outline read from the PDF. Openings follow inside the same transaction
  * through the same command the opening tool uses, so they render in plan,
- * elevation and 3D like hand-placed ones.
+ * elevation and 3D like hand-placed ones. Fixed furnishings the architect drew
+ * (wardrobes, bathtub, kitchen units) ride along in the same commit as library
+ * objects at their measured size: the floor under them stays the room's, but
+ * they stand on the plan, so nobody has to draw them again.
  *
  * Coordinates: the detector works in page millimetres (origin top-left of the
  * sheet). The plan's bounding-box centre lands on the view centre.
@@ -25,6 +28,11 @@ import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import type { RoomLabel } from '@/lib/vectorPlan/labels';
 import { nameRooms } from '@/lib/vectorPlan/labels';
 import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
+import type { Fixture } from '@/lib/vectorPlan/fixtureShapes';
+import { classifyFixtures, type FixtureKind } from '@/lib/vectorPlan/fixtures';
+import { getUnifiedObjectById } from '../objectLibrary';
+import { buildObjectShape } from './objects/objectModel';
+import i18n from '@/i18n/config';
 
 const WALL_HEIGHT_MM = 2700;
 
@@ -33,7 +41,23 @@ export interface VectorImportCounts {
   walls: number;
   doors: number;
   passages: number;
+  objects: number;
 }
+
+/**
+ * The library object each kind becomes. An appliance the drawing does not
+ * name (fridge? dishwasher?) and anything unclassified stay a custom box with
+ * an honest name; the measured size goes on as the instance's own size.
+ */
+const OBJECT_FOR: Record<FixtureKind, string> = {
+  wardrobe: 'furniture_wardrobe',
+  bathtub: 'plumbing_bathtub',
+  basin: 'plumbing_sink',
+  toilet: 'plumbing_toilet',
+  appliance: 'custom_box',
+  kitchen_unit: 'base_cabinet',
+  object: 'custom_box',
+};
 
 export interface VectorImportOptions {
   candidate: ScaleCandidate;
@@ -110,15 +134,20 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
           locked: true,
           zIndex: Math.min(-100, ...store.shapes.map((s) => (s.zIndex ?? 0) - 1)),
           name: underlay.name,
+          metadata: { source: 'vector-pdf', importId, scaleCalibrated: true },
         },
       ]
     : [];
+
+  const roomNames = names.map((n, i) => (n === opts.roomFallbackName(i + 1) ? undefined : n));
+  const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
+  const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store });
 
   let doors = 0, passages = 0;
   transaction(opts.undoLabel, () => {
     commit(
       opts.undoLabel,
-      [...layer, ...rooms, ...walls].map((shape) => ({ op: 'add' as const, shape })),
+      [...layer, ...rooms, ...walls, ...objects].map((shape) => ({ op: 'add' as const, shape })),
     );
     for (const o of plan.openings) {
       const opening = execute('opening.add', {
@@ -126,6 +155,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
         t: o.t,
         kind: o.kind,
         widthMM: o.widthMm,
+        importId,
       });
       if (!opening) continue;
       if (o.kind === 'door') doors++;
@@ -134,7 +164,43 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   });
 
   fitViewTo([...layer, ...rooms, ...walls]);
-  return { rooms: rooms.length, walls: walls.length, doors, passages };
+  return { rooms: rooms.length, walls: walls.length, doors, passages, objects: objects.length };
+}
+
+function fixtureShapes(
+  fixtures: Fixture[],
+  roomNames: (string | undefined)[],
+  texts: { text: string; x: number; y: number }[],
+  at: {
+    X: (mm: number) => number;
+    Y: (mm: number) => number;
+    planId: string | undefined;
+    importId: string;
+    store: ReturnType<typeof useFloorMapStore.getState>;
+  },
+): FloorMapShape[] {
+  const classes = classifyFixtures(fixtures, roomNames, texts);
+  let z = Math.max(0, ...at.store.shapes.filter((s) => s.type !== 'room').map((s) => s.zIndex ?? 0), 99);
+  return fixtures.flatMap((f, i) => {
+    const def = getUnifiedObjectById(OBJECT_FOR[classes[i].kind]);
+    if (!def) return [];
+    // The library's width runs along the object's own x axis: lay it along the long side.
+    const width = Math.max(f.w, f.h), depth = Math.min(f.w, f.h);
+    const shape = buildObjectShape(def, { x: at.X(f.x), y: at.Y(f.y) }, f.rotationDeg, at.planId, null, ++z);
+    return [{
+      ...shape,
+      name: i18n.t(classes[i].labelKey, classes[i].label),
+      metadata: {
+        ...shape.metadata,
+        customWidthMM: Math.round(width),
+        customDepthMM: Math.round(depth),
+        depth: Math.round(depth),
+        source: 'vector-pdf',
+        importId: at.importId,
+        fixtureKind: classes[i].kind,
+      },
+    }];
+  });
 }
 
 /** Frame the new plan, the same fit the zoom cluster's "Anpassa till ritningen" uses. */

@@ -1,0 +1,169 @@
+/**
+ * What a drawn fixture is, told from its size and the room it stands in.
+ *
+ * Honest by construction: a label is only given when the measured size (and,
+ * where it matters, the room) supports it. A 500×450 box in a corridor is a
+ * wardrobe; a 700×1600 box in a bathroom is a bathtub; anything the numbers
+ * do not pin down is "Objekt" — the user renames it with one click, which is
+ * better than a confident wrong guess. Text the architect wrote inside the box
+ * ("DW", "WASHING MACHINE") is the drawing's own word and wins over size.
+ *
+ * Pure: no i18n here. `labelKey` is the translation key, `label` the Swedish
+ * default (the eval prints it; the importer passes it as the t() fallback).
+ */
+
+import type { Fixture } from './fixtureShapes.ts';
+
+export type FixtureKind = 'wardrobe' | 'bathtub' | 'basin' | 'toilet' | 'appliance' | 'kitchen_unit' | 'object';
+
+export interface FixtureClass {
+  kind: FixtureKind;
+  labelKey: string;
+  label: string;
+}
+
+const LABELS: Record<FixtureKind, string> = {
+  wardrobe: 'Garderob',
+  bathtub: 'Badkar',
+  basin: 'Tvättställ',
+  toilet: 'WC',
+  appliance: 'Vitvara',
+  kitchen_unit: 'Köksinredning',
+  object: 'Objekt',
+};
+
+const KEYS: Record<FixtureKind, string> = {
+  wardrobe: 'wardrobe',
+  bathtub: 'bathtub',
+  basin: 'basin',
+  toilet: 'toilet',
+  appliance: 'appliance',
+  kitchen_unit: 'kitchenUnit',
+  object: 'object',
+};
+
+const as = (kind: FixtureKind): FixtureClass => ({ kind, labelKey: `floormap.fixtures.${KEYS[kind]}`, label: LABELS[kind] });
+
+type RoomKind = 'wet' | 'kitchen' | 'hall' | 'other' | 'unknown';
+
+/** Letters only, never \b: \b does not know å, ä, ö. */
+const word = (re: string) => new RegExp(`(?<!\\p{L})(?:${re})(?!\\p{L})`, 'iu');
+const WET = word('bad|badrum|wc|toalett|dusch|tvätt|tvättstuga|bathroom|toilet|shower|laundry');
+const KITCHEN = word('kök|kok|kitchen|pentry');
+const HALL = word('hall|hallen|korridor|entré|entre|corridor|hallway|passage|förråd|klädkammare|walk-in');
+
+function roomKind(name: string | undefined): RoomKind {
+  if (!name) return 'unknown';
+  if (WET.test(name)) return 'wet';
+  if (KITCHEN.test(name)) return 'kitchen';
+  if (HALL.test(name)) return 'hall';
+  return 'other';
+}
+
+/** The architect's own word for an appliance: abbreviations as written on Swedish and English plans. */
+const APPLIANCE_ABBR = /^(F|RF|K|KF|KYL|FRYS|DM|DW|TM|TT|MW|UGN|OVEN|OWEN)$/iu;
+const APPLIANCE_WORD = word('washing machine|washing|tvättmaskin|torktumlare|diskmaskin|kylskåp|frysskåp|kyl|frys|dryer|fridge|freezer|dishwasher|oven|ugn|microwave|mikro');
+
+/** Drawn sizes are nominal; 499.96 mm read off a PDF is a 500 mm module. */
+const between = (v: number, lo: number, hi: number) => {
+  const r = Math.round(v / 5) * 5;
+  return r >= lo && r <= hi;
+};
+
+export interface FixtureContext {
+  /** The room holds a bathtub: it is a wet room even without a name. */
+  wetRoom?: boolean;
+  /** The room holds a kitchen run (see classifyFixtures): a kitchen even without a name. */
+  kitchenRoom?: boolean;
+  /** Text written inside the fixture's outline. */
+  text?: string[];
+}
+
+export function classifyFixture(
+  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner'>>,
+  roomName?: string,
+  context: FixtureContext = {},
+): FixtureClass {
+  const s = Math.min(f.w, f.h), l = Math.max(f.w, f.h);
+  const named = roomKind(roomName);
+  const room = named !== 'unknown' ? named : context.wetRoom ? 'wet' : context.kitchenRoom ? 'kitchen' : 'unknown';
+  const says = (context.text ?? []).map((t) => t.trim()).filter(Boolean);
+  if (says.some((t) => APPLIANCE_ABBR.test(t) || APPLIANCE_WORD.test(t)) && between(s, 400, 750) && l <= 900) {
+    return as('appliance');
+  }
+  if (room !== 'kitchen' && room !== 'hall' && room !== 'other' && between(s, 650, 800) && between(l, 1400, 1800)) {
+    return as('bathtub');
+  }
+  if (room === 'wet') {
+    if (between(s, 350, 450) && between(l, 600, 750)) return as('toilet');
+    if (between(s, 350, 650) && between(l, 400, 700)) return as('basin');
+    return as('object');
+  }
+  if (room === 'kitchen') {
+    // A 600 module is a cabinet as often as an appliance: only one with a door
+    // or a hob drawn in it is called an appliance.
+    if (between(s, 540, 660) && between(l, 540, 660) && f.inner) return as('appliance');
+    if (between(s, 550, 650) && f.againstWall) return as('kitchen_unit');
+    return as('object');
+  }
+  if (between(s, 450, 700) && between(l, 500, Infinity) && (room === 'hall' || f.againstWall)) return as('wardrobe');
+  return as('object');
+}
+
+/**
+ * A kitchen run: three or more counter-deep units (550–650 mm) standing side
+ * by side, at least one with an appliance drawn in it (an oven door, a hob).
+ * Wardrobes stand in rows too, but nothing is drawn inside a wardrobe.
+ */
+function kitchenRooms(fixtures: Fixture[]): Set<number> {
+  const units = fixtures.filter((f) => between(Math.min(f.w, f.h), 550, 650) && Math.max(f.w, f.h) <= 1000);
+  const touch = (a: Fixture, b: Fixture) => {
+    const gx = Math.abs(a.x - b.x) - (a.w + b.w) / 2, gy = Math.abs(a.y - b.y) - (a.h + b.h) / 2;
+    return (gx <= 40 && gy < -0.8 * Math.min(a.h, b.h)) || (gy <= 40 && gx < -0.8 * Math.min(a.w, b.w));
+  };
+  const out = new Set<number>();
+  const seen = new Set<Fixture>();
+  for (const start of units) {
+    if (seen.has(start)) continue;
+    const run = [start];
+    seen.add(start);
+    for (let i = 0; i < run.length; i++) {
+      for (const u of units) {
+        if (!seen.has(u) && u.room === run[i].room && touch(run[i], u)) {
+          seen.add(u);
+          run.push(u);
+        }
+      }
+    }
+    if (run.length >= 3 && run.some((u) => u.inner)) out.add(start.room);
+  }
+  return out;
+}
+
+/**
+ * Classify every fixture of a plan. What a room is comes from its name when
+ * the drawing has one; otherwise from what stands in it — a bathtub makes a
+ * wet room, a kitchen run a kitchen (bathrooms and kitchens are often drawn
+ * without a name, and some PDFs have no text at all). `texts` are the
+ * drawing's labels, in mm.
+ */
+export function classifyFixtures(
+  fixtures: Fixture[],
+  roomNames: (string | undefined)[],
+  texts: { text: string; x: number; y: number }[] = [],
+): FixtureClass[] {
+  const wet = new Set<number>();
+  for (const f of fixtures) {
+    if (classifyFixture(f, roomNames[f.room]).kind === 'bathtub') wet.add(f.room);
+  }
+  const kitchens = kitchenRooms(fixtures);
+  return fixtures.map((f) =>
+    classifyFixture(f, roomNames[f.room], {
+      wetRoom: wet.has(f.room),
+      kitchenRoom: kitchens.has(f.room),
+      text: texts
+        .filter((t) => Math.abs(t.x - f.x) <= f.w / 2 && Math.abs(t.y - f.y) <= f.h / 2)
+        .map((t) => t.text),
+    }),
+  );
+}

@@ -8,6 +8,9 @@
  *   - varje rum ±10 % area, totalt ±5 %
  *   - inga två rum med identisk geometri (schablon)
  *   - inget rum större än 60 % av arket
+ * och skriver ut tabellen "Inredning": de fasta inredningarna (garderober,
+ * badkar, kök) som importen lägger som objekt, per facit-rum, med mål för
+ * Fall A. Inredningen påverkar inte exit-koden — den är nivå 1:s grind.
  *
  * Usage:
  *   node evals/run-floorplan-vector.mjs [pdf] [--scale 20] [--facit geom.json] [--svg out.svg]
@@ -19,6 +22,8 @@ import path from 'node:path';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { detectPlan, polygonArea } from '../src/lib/vectorPlan/rooms.ts';
+import { joinRuns, nameRooms } from '../src/lib/vectorPlan/labels.ts';
+import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 
 const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08');
 const args = process.argv.slice(2);
@@ -170,4 +175,45 @@ if (svgPath) {
   for (const w of result.walls) svg += `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="black" stroke-width="${w.thicknessMm}" stroke-opacity="0.5"/>`;
   fs.writeFileSync(svgPath, svg + '</svg>');
 }
+// ── Inredning ──────────────────────────────────────────────────────────────
+// Rooms are named the way the app names them: from the drawing's own text.
+// An unnamed room stays unnamed (undefined), exactly like the importer.
+const content = await page.getTextContent();
+const runs = content.items.filter((it) => 'str' in it).map((it) => {
+  const m = pdfjs.Util.transform(vp.transform, it.transform);
+  return { str: it.str, x: m[4], y: m[5], width: it.width, height: it.height };
+});
+const labels = joinRuns(runs);
+const UNNAMED = '\u0000';
+const appNames = nameRooms(result.rooms, labels, mmPerPt, (n) => `${UNNAMED}${n}`).map((n) => (n.startsWith(UNNAMED) ? undefined : n));
+const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerPt, y: l.y * mmPerPt }));
+const classes = classifyFixtures(result.fixtures, appNames, texts);
+const furn = result.fixtures.map((f, i) => {
+  const c = { x: f.x + dx, y: f.y + dy };
+  const facitRoom = facitRooms.find((r) => inside(c, r.points));
+  return { ...f, kind: classes[i].kind, label: classes[i].label, facit: facitRoom?.name };
+});
+console.log('Inredning (per facit-rum, mitten avgör)');
+for (const f of [...facitRooms.map((r) => r.name), undefined]) {
+  const here = furn.filter((x) => x.facit === f);
+  if (!here.length && f === undefined) continue;
+  const list = here.map((x) => `${x.label} ${Math.round(Math.max(x.w, x.h))}×${Math.round(Math.min(x.w, x.h))}`).join(', ');
+  console.log(`  ${(f ?? '(utanför facit)').padEnd(15)} ${String(here.length).padStart(2)}  ${list || '—'}`);
+}
+const count = (room, kinds) => furn.filter((x) => x.facit === room && kinds.includes(x.kind)).length;
+const targets = [
+  ['Korridor: ≥ 4 garderober', count('Korridor', ['wardrobe']) >= 4, `${count('Korridor', ['wardrobe'])}`],
+  ['Badrum: badkar', count('Badrum', ['bathtub']) >= 1, `${count('Badrum', ['bathtub'])}`],
+  ['Badrum: tvättställ', count('Badrum', ['basin']) >= 1, `${count('Badrum', ['basin'])}`],
+  ['WC: WC-stol', count('WC', ['toilet']) >= 1, `${count('WC', ['toilet'])}`],
+  ['WC: tvättställ', count('WC', ['basin']) >= 1, `${count('WC', ['basin'])}`],
+  ['Kök: ≥ 3 vitvaror/köksinredning', count('Kök/vardagsrum', ['appliance', 'kitchen_unit']) >= 3, `${count('Kök/vardagsrum', ['appliance', 'kitchen_unit'])}`],
+  ...['Rum 1', 'Rum 2', 'Rum 3'].map((r) => [`${r}: inga objekt`, furn.filter((x) => x.facit === r).length === 0, `${furn.filter((x) => x.facit === r).length}`]),
+];
+if (facitRooms.some((r) => r.name === 'Korridor')) {
+  console.log('\nInredning, mål Fall A');
+  for (const [name, ok, detail] of targets) console.log(`  ${ok ? '✅' : '❌'} ${name.padEnd(34)} ${detail}`);
+  console.log(`  ${targets.filter(([, ok]) => ok).length} av ${targets.length} träffar\n`);
+}
+
 process.exit(pass ? 0 : 1);

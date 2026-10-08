@@ -199,6 +199,8 @@ export interface OpeningAddParams {
   widthMM?: number;
   /** Joins the opening to a placed group (a template, an imported plan). */
   groupId?: string;
+  /** Tags the opening with the import that created it, so it leaves with it. */
+  importId?: string;
 }
 
 export const commands = {
@@ -303,7 +305,7 @@ export const commands = {
       coordinates: { x1: 0, y1: 0, x2: 0, y2: 0 }, // derived at render time from the wall
       planId: planId(),
       ...(params.groupId ? { groupId: params.groupId } : {}),
-      metadata: { widthMM },
+      metadata: { widthMM, ...(params.importId ? { importId: params.importId } : {}) },
     };
     commit('Placera öppning', [{ op: 'add', shape }]);
     return shape;

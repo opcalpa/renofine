@@ -2426,7 +2426,7 @@
       "colRooms": "Rum",
       "colArea": "Total yta",
       "confirm": "Lägg in",
-      "added": "Lade in {{rooms}} rum, {{walls}} väggar, {{doors}} dörrar ur PDF:en",
+      "added": "Lade in {{rooms}} rum, {{walls}} väggar, {{doors}} dörrar och {{objects}} objekt ur PDF:en",
       "noRooms": "Hittade inga rum i PDF:en — är den en vektorritning?",
       "underlaySkipped": "Ritningen kunde inte sparas som lager under planen. Väggarna och rummen är inlagda ändå.",
       "readFailed": "Kunde inte läsa PDF:en",
