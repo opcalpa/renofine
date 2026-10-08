@@ -44,12 +44,15 @@ export const PRIORITY_OPTIONS = [
 export const FLOOR_MATERIAL_OPTIONS = [
   { value: "parkett", labelKey: "materials.parquet" },
   { value: "klinker", labelKey: "materials.tiles" },
+  { value: "kakel", labelKey: "materials.ceramicTiles" },
+  { value: "mosaik", labelKey: "materials.mosaic" },
   { value: "linoleum", labelKey: "materials.linoleum" },
   { value: "betong", labelKey: "materials.concrete" },
   { value: "laminat", labelKey: "materials.laminate" },
   { value: "vinyl", labelKey: "materials.vinyl" },
   { value: "matta", labelKey: "materials.carpet" },
   { value: "sten", labelKey: "materials.stone" },
+  { value: "malat_golv", labelKey: "materials.paintedFloor" },
 ];
 
 // Floor treatment options (multi-select)

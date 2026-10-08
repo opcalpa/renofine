@@ -24,7 +24,7 @@ export function resolveFloorPattern(
   const spec = `${material ?? ''} ${specification ?? ''}`;
   if (/fiskben|herringbone|chevron/i.test(spec)) return 'herringbone';
   if (/storformat|marmor|granit|sten|stone|marble/i.test(spec)) return 'largeTile';
-  if (/klinker|kakel|tile|flis/i.test(spec)) return 'tileGrid';
+  if (/klinker|kakel|mosaik|mosaic|tile|flis/i.test(spec)) return 'tileGrid';
   if (/parkett|lamell|laminat|trägolv|tragolv|plank|bräd|brad|wood|trä|tra(?![a-z])/i.test(spec))
     return 'plank';
   if (/betong|concrete|microcement|mikrocement/i.test(spec)) return 'speckle';

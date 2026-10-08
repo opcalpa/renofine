@@ -277,6 +277,9 @@ export const loadShapesForPlan = async (planId: string): Promise<FloorMapShape[]
         openingDirection: dbShape.shape_data?.openingDirection,
         area: dbShape.shape_data?.area,
         surfaceTint: dbShape.shape_data?.surfaceTint,
+        surfaceLabel: dbShape.shape_data?.surfaceLabel,
+        surfacePattern: dbShape.shape_data?.surfacePattern,
+        wallSurfaceColor: dbShape.shape_data?.wallSurfaceColor,
       }));
 
       // Mapped shapes successfully
@@ -397,7 +400,12 @@ export const saveShapesForPlan = async (
           positionOnWall: shape.positionOnWall,
           openingDirection: shape.openingDirection,
           area: shape.area,
+          // Room finishes (skiva E): rooms without a rooms row keep their
+          // floor material and wall colour only here.
           surfaceTint: shape.surfaceTint,
+          surfaceLabel: shape.surfaceLabel,
+          surfacePattern: shape.surfacePattern,
+          wallSurfaceColor: shape.wallSurfaceColor,
         },
         room_id: shape.roomId || null,
       }));

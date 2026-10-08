@@ -1566,6 +1566,7 @@
     "loading3DView": "Cargando vista 3D...",
     "3dView": "Vista 3D",
     "3dViewHelp": "Arrastre para rotar | Desplácese para hacer zoom en el cursor | Arrastre con el botón derecho para desplazar",
+    "3dResetView": "Restablecer vista",
     "renamePlan": "Cambiar nombre del plano",
     "renamePlanDescription": "Introduzca un nuevo nombre para el plano",
     "planRenamed": "Plano renombrado",

@@ -12,6 +12,7 @@ const MATERIAL_TINTS: Array<[RegExp, string]> = [
   [/bok|beech/i, "#dcb892"],
   [/valnöt|valnot|walnut/i, "#7a563a"],
   [/parkett|lamell|laminat|trägolv|tragolv|wood|trä|tra(?![a-z])/i, "#cdab78"],
+  [/mosaik|mosaic/i, "#d7dcdc"],
   [/klinker|kakel|tile|flis/i, "#e0ddd8"],
   [/marmor|marble/i, "#ecebe7"],
   [/granit|sten|stone/i, "#c9c6c2"],
@@ -20,6 +21,7 @@ const MATERIAL_TINTS: Array<[RegExp, string]> = [
   [/linoleum|lino/i, "#d6cbb2"],
   [/matta|carpet|textil/i, "#cbc4b6"],
   [/kork|cork/i, "#d8b48a"],
+  [/målat|malat|painted/i, "#c9cbc7"],
 ];
 
 /** Whether a string looks like a usable CSS colour (hex, rgb(), or named). */

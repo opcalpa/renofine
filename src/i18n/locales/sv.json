@@ -2090,6 +2090,7 @@
     "loading3DView": "Laddar 3D-vy...",
     "3dView": "3D-vy",
     "3dViewHelp": "Dra för att rotera | Scrolla för att zooma vid markör | Högerdra för panorering",
+    "3dResetView": "Återställ vy",
     "undo": "Ångra",
     "redo": "Gör om",
     "selectAll": "Markera alla",
@@ -2369,7 +2370,9 @@
       "empty": "Inga bilder eller PDF:er i projektet ännu. Ladda upp en ritning under Filer först.",
       "pagePrompt": "\"{{name}}\" har {{count}} sidor. Vilken vill du lägga in?",
       "pageTitle": "Vilken sida?",
-      "page": "Sida {{page}}"
+      "page": "Sida {{page}}",
+      "uploadPdf": "Ladda upp PDF",
+      "emptyPdf": "Inga PDF:er i projektet ännu."
     },
     "underlayFromProject": "Ur projektets filer",
     "imageAddedTrace": "\"{{name}}\" tillagd — sätt skalan med Kalibrera skala innan du ritar",
@@ -2393,7 +2396,53 @@
       "stageWalls": "väggar",
       "stageDetails": "dörrar och fast inredning"
     },
-    "traceLayer": "Rita av lagret (stegvis)"
+    "traceLayer": "Rita av lagret (stegvis)",
+    "readWallsFromPdf": "Läs väggar ur PDF",
+    "readWallsFromPdfHint": "Arkitektritning som PDF (vektor), ingen AI",
+    "vectorImport": {
+      "pickerTitle": "Välj arkitektritningen (PDF)",
+      "pickerDescription": "Väggar, dörrar och rum läses ur ritningens linjer på din dator. Ingen AI, inget skickas iväg.",
+      "reading": "Läser ritningen…",
+      "suggestion": "Jag föreslår 1:{{scale}} — {{rooms}} rum, {{area}} m²",
+      "noScale": "Ingen skala gav rimliga rum. Välj skala själv, eller prova en annan PDF.",
+      "scaleLabel": "Skala",
+      "colScale": "Skala",
+      "colRooms": "Rum",
+      "colArea": "Total yta",
+      "confirm": "Lägg in",
+      "added": "Lade in {{rooms}} rum, {{walls}} väggar, {{doors}} dörrar ur PDF:en",
+      "noRooms": "Hittade inga rum i PDF:en — är den en vektorritning?",
+      "underlaySkipped": "Ritningen kunde inte sparas som lager under planen. Väggarna och rummen är inlagda ändå.",
+      "readFailed": "Kunde inte läsa PDF:en",
+      "notPdf": "Välj en PDF",
+      "roomFallback": "Rum {{n}}"
+    },
+    "finish": {
+      "floor": "Golv",
+      "floorTitle": "Välj golvmaterial för rummet",
+      "floorHeading": "Golvmaterial",
+      "floorUnknown": "Inget/okänt",
+      "wallToWallCarpet": "Heltäckningsmatta",
+      "walls": "Väggar",
+      "wallsTitle": "Välj väggfärg för rummet",
+      "wallsHeading": "Väggfärg",
+      "customColor": "Egen färg",
+      "clear": "Ta bort",
+      "surfacesShown": "\"Ytor & färg\" är nu påslaget i Visa, så du ser golv och väggfärg på planen",
+      "roomSaveError": "Ytan sparades på ritningen men inte i rummets detaljer",
+      "paint": {
+        "white": "Vit",
+        "offWhite": "Benvit",
+        "lightGrey": "Ljusgrå",
+        "greige": "Greige",
+        "sage": "Salvia",
+        "dustyBlue": "Dimblå",
+        "terracotta": "Terrakotta",
+        "darkGreen": "Mörkgrön",
+        "sand": "Sand",
+        "black": "Svart"
+      }
+    }
   },
   "canvas": {
     "settings": "Ritinställningar",
@@ -4444,7 +4493,10 @@
     "plastic": "Plast",
     "fabric": "Tyg",
     "leather": "Läder",
-    "none": "Ingen"
+    "none": "Ingen",
+    "ceramicTiles": "Kakel",
+    "mosaic": "Mosaik",
+    "paintedFloor": "Målat golv"
   },
   "treatments": {
     "waxed": "Vaxad",

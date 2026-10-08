@@ -2721,6 +2721,7 @@
     "loading3DView": "Loading 3D view...",
     "3dView": "3D View",
     "3dViewHelp": "Drag to rotate | Scroll to zoom at cursor | Right-drag to pan",
+    "3dResetView": "Reset view",
     "undo": "Undo",
     "redo": "Redo",
     "selectAll": "Select All",
@@ -3000,7 +3001,9 @@
       "empty": "No images or PDFs in the project yet. Upload a drawing under Files first.",
       "pagePrompt": "\"{{name}}\" has {{count}} pages. Which one do you want?",
       "pageTitle": "Which page?",
-      "page": "Page {{page}}"
+      "page": "Page {{page}}",
+      "uploadPdf": "Upload PDF",
+      "emptyPdf": "No PDFs in the project yet."
     },
     "underlayFromProject": "From the project's files",
     "imageAddedTrace": "\"{{name}}\" added — set the scale with Calibrate scale before you draw",
@@ -3024,7 +3027,53 @@
       "stageWalls": "walls",
       "stageDetails": "doors and fixtures"
     },
-    "traceLayer": "Trace the layer (step by step)"
+    "traceLayer": "Trace the layer (step by step)",
+    "readWallsFromPdf": "Read walls from PDF",
+    "readWallsFromPdfHint": "Architect's drawing as PDF (vector), no AI",
+    "vectorImport": {
+      "pickerTitle": "Choose the architect's drawing (PDF)",
+      "pickerDescription": "Walls, doors and rooms are read from the drawing's lines on your device. No AI, nothing is sent anywhere.",
+      "reading": "Reading the drawing…",
+      "suggestion": "I suggest 1:{{scale}} — {{rooms}} rooms, {{area}} m²",
+      "noScale": "No scale gave plausible rooms. Choose a scale yourself, or try another PDF.",
+      "scaleLabel": "Scale",
+      "colScale": "Scale",
+      "colRooms": "Rooms",
+      "colArea": "Total area",
+      "confirm": "Add to plan",
+      "added": "Added {{rooms}} rooms, {{walls}} walls, {{doors}} doors from the PDF",
+      "noRooms": "Found no rooms in the PDF — is it a vector drawing?",
+      "underlaySkipped": "The drawing could not be saved as a layer under the plan. The walls and rooms are in anyway.",
+      "readFailed": "Could not read the PDF",
+      "notPdf": "Choose a PDF",
+      "roomFallback": "Room {{n}}"
+    },
+    "finish": {
+      "floor": "Floor",
+      "floorTitle": "Choose the room's floor material",
+      "floorHeading": "Floor material",
+      "floorUnknown": "None/unknown",
+      "wallToWallCarpet": "Wall-to-wall carpet",
+      "walls": "Walls",
+      "wallsTitle": "Choose the room's wall colour",
+      "wallsHeading": "Wall colour",
+      "customColor": "Custom colour",
+      "clear": "Remove",
+      "surfacesShown": "\"Surfaces & colour\" is now on in View, so you can see floors and wall colours on the plan",
+      "roomSaveError": "The finish was saved on the drawing but not in the room details",
+      "paint": {
+        "white": "White",
+        "offWhite": "Off-white",
+        "lightGrey": "Light grey",
+        "greige": "Greige",
+        "sage": "Sage",
+        "dustyBlue": "Dusty blue",
+        "terracotta": "Terracotta",
+        "darkGreen": "Dark green",
+        "sand": "Sand",
+        "black": "Black"
+      }
+    }
   },
   "canvas": {
     "settings": "Drawing Settings",
@@ -4444,7 +4493,10 @@
     "plastic": "Plastic",
     "fabric": "Fabric",
     "leather": "Leather",
-    "none": "None"
+    "none": "None",
+    "ceramicTiles": "Ceramic tiles",
+    "mosaic": "Mosaic",
+    "paintedFloor": "Painted floor"
   },
   "treatments": {
     "waxed": "Waxed",

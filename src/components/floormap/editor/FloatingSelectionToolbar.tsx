@@ -1,7 +1,8 @@
 /**
  * Floating mini-toolbar anchored above the current selection (Figma-style):
  * rotate 90°, mirror, duplicate, delete — plus align/distribute when several
- * shapes are selected and flip for a single opening. All actions go through
+ * shapes are selected, flip for a single opening and floor/wall finish for a
+ * single room (RoomFinishInput). All actions go through
  * editor commands, so each is one undoable step.
  */
 
@@ -53,6 +54,7 @@ import type { AlignMode } from './core/selectionOps';
 import { isGroupable, STYLABLE_TYPES } from './core/selectionOps';
 import { pointInPolygon, updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { getObjectDef, objectDimensionsMM } from './objects/objectModel';
+import { RoomFinishInput } from './RoomFinishInput';
 
 /**
  * The room a wall belongs to: probe just inside the wall on both sides of
@@ -679,6 +681,7 @@ export const FloatingSelectionToolbar = () => {
   const singleWall = selected.length === 1 && selected[0].type === 'wall';
   const wallsOnly = selected.length >= 1 && selected.every((s) => s.type === 'wall');
   const singleImage = selected.length === 1 && selected[0].type === 'image';
+  const singleRoom = selected.length === 1 && selected[0].type === 'room';
   // Restyleable free shapes only (never library/custom objects — they have
   // their own inputs above and aren't plain fill/stroke shapes).
   const stylableOnly =
@@ -718,6 +721,7 @@ export const FloatingSelectionToolbar = () => {
         transform: 'translateX(-50%)',
       }}
     >
+      {singleRoom && <RoomFinishInput room={selected[0]} />}
       {wallsOnly && <WallPropsInput walls={selected} />}
       {singleImage && <ImagePropsInput shape={selected[0]} />}
       {stylableOnly && <ShapeStyleInput shapes={selected} />}

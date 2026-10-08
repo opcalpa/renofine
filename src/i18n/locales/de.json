@@ -1566,6 +1566,7 @@
     "loading3DView": "3D-Ansicht wird geladen...",
     "3dView": "3D-Ansicht",
     "3dViewHelp": "Ziehen zum Drehen | Scrollen zum Zoomen am Cursor | Rechtsklick-Ziehen zum Verschieben",
+    "3dResetView": "Ansicht zurücksetzen",
     "renamePlan": "Plan umbenennen",
     "renamePlanDescription": "Geben Sie einen neuen Namen für den Plan ein",
     "planRenamed": "Plan umbenannt",
