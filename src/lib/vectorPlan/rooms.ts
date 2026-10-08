@@ -1,0 +1,737 @@
+/**
+ * Find walls and rooms in a drawing's line work — geometry only, no AI.
+ *
+ * An architect draws a wall as two parallel lines a wall-thickness apart. That
+ * is the whole signal: pair parallel lines 60–400 mm apart, fill the strip
+ * between them, close door-sized gaps between collinear strips, and every
+ * enclosed pocket that is left is a room. Furniture, dimensions and text never
+ * pair up into wall strips, so they cannot cut a room in pieces.
+ *
+ * Everything here is in millimetres. The caller converts from page points.
+ */
+
+import type { ArcEnds, Segment } from './segments.ts';
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface WallStrip {
+  /** Centerline, mm. */
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  thicknessMm: number;
+}
+
+export interface DetectedRoom {
+  /** Interior outline, mm, clockwise in canvas space. */
+  points: Point[];
+  areaMm2: number;
+}
+
+export interface DetectOptions {
+  /** Raster resolution for the room fill. 20 mm keeps A1 at 1:20 under 1 M cells. */
+  cellMm?: number;
+  minWallMm?: number;
+  maxWallMm?: number;
+  /** A line shorter than this is text, hatching or a dash, never a wall face. */
+  minFaceMm?: number;
+  /** Gaps up to this between collinear walls are doors and get closed. */
+  maxDoorMm?: number;
+  minRoomMm2?: number;
+  /** Return the raster too, for the eval's overlay. */
+  debug?: boolean;
+}
+
+const DEFAULTS: Required<DetectOptions> = {
+  cellMm: 20,
+  minWallMm: 60,
+  maxWallMm: 400,
+  minFaceMm: 250,
+  maxDoorMm: 1300,
+  minRoomMm2: 800_000,
+  debug: false,
+};
+
+interface Line {
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
+  /** Unit direction, normalized so lines of opposite winding compare equal. */
+  ux: number;
+  uy: number;
+  len: number;
+  /** Edge of a small closed loop — a fixture or cabinet, never a wall face. */
+  object?: boolean;
+}
+
+export function toLine(s: Segment, scale: number): Line | null {
+  let ax = s.x1 * scale, ay = s.y1 * scale, bx = s.x2 * scale, by = s.y2 * scale;
+  let dx = bx - ax, dy = by - ay;
+  const len = Math.hypot(dx, dy);
+  if (len === 0) return null;
+  // Canonical direction: pointing right, or straight down.
+  if (dx < -1e-9 || (Math.abs(dx) <= 1e-9 && dy < 0)) {
+    [ax, ay, bx, by] = [bx, by, ax, ay];
+    dx = -dx;
+    dy = -dy;
+  }
+  const object =
+    s.loop !== undefined &&
+    Math.max(s.loop.w, s.loop.h) * scale < MAX_OBJECT_MM &&
+    Math.min(s.loop.w, s.loop.h) * scale > MIN_OBJECT_MM;
+  return { ax, ay, bx, by, ux: dx / len, uy: dy / len, len, object };
+}
+
+/**
+ * A closed loop this size is furniture (bathtub 700×1700, wardrobe 600×2400):
+ * wider than any wall both ways, smaller than a room.
+ */
+const MAX_OBJECT_MM = 2500;
+const MIN_OBJECT_MM = 450;
+
+const PARALLEL_COS = Math.cos((1 * Math.PI) / 180);
+
+/** Strips between paired faces, as quads (4 corners) plus their centerline. */
+function hasLineBetween(faces: Line[], a: Line, i: number, j: number, d: number, lo: number, hi: number): boolean {
+  const nx = -a.uy, ny = a.ux;
+  const [dMin, dMax] = d > 0 ? [10, d - 10] : [d + 10, -10];
+  for (let k = 0; k < faces.length; k++) {
+    if (k === i || k === j) continue;
+    const c = faces[k];
+    if (Math.abs(a.ux * c.ux + a.uy * c.uy) < PARALLEL_COS) continue;
+    const off = (c.ax - a.ax) * nx + (c.ay - a.ay) * ny;
+    if (off <= dMin || off >= dMax) continue;
+    const t0 = (c.ax - a.ax) * a.ux + (c.ay - a.ay) * a.uy;
+    const t1 = (c.bx - a.ax) * a.ux + (c.by - a.ay) * a.uy;
+    const overlap = Math.min(hi, Math.max(t0, t1)) - Math.max(lo, Math.min(t0, t1));
+    if (overlap > (hi - lo) * 0.5) return true;
+  }
+  return false;
+}
+
+interface FoundStrip {
+  quad: Point[];
+  strip: WallStrip;
+  line: Line;
+  partner: Line;
+}
+
+export function findWallStrips(lines: Line[], o: Required<DetectOptions>): FoundStrip[] {
+  const faces = lines.filter((l) => l.len >= o.minFaceMm && !l.object);
+  const out: FoundStrip[] = [];
+  for (let i = 0; i < faces.length; i++) {
+    const a = faces[i];
+    for (let j = i + 1; j < faces.length; j++) {
+      const b = faces[j];
+      if (a.ux * b.ux + a.uy * b.uy < PARALLEL_COS) continue;
+      // Perpendicular offset of b from a's line.
+      const nx = -a.uy, ny = a.ux;
+      const d = (b.ax - a.ax) * nx + (b.ay - a.ay) * ny;
+      const thickness = Math.abs(d);
+      if (thickness < o.minWallMm || thickness > o.maxWallMm) continue;
+      // Overlap along a's direction.
+      const ta0 = 0, ta1 = a.len;
+      const tb0 = (b.ax - a.ax) * a.ux + (b.ay - a.ay) * a.uy;
+      const tb1 = (b.bx - a.ax) * a.ux + (b.by - a.ay) * a.uy;
+      const lo = Math.max(ta0, Math.min(tb0, tb1));
+      const hi = Math.min(ta1, Math.max(tb0, tb1));
+      if (hi - lo < o.minFaceMm) continue;
+      // A wall is solid between its faces. A third parallel line in between
+      // means this is two edges of a fixture (bathtub rim, counter, sink) —
+      // or the outer pair of a window, whose inner pairs cover it anyway.
+      if (hasLineBetween(faces, a, i, j, d, lo, hi)) continue;
+      const p = (t: number, off: number): Point => ({ x: a.ax + a.ux * t + nx * off, y: a.ay + a.uy * t + ny * off });
+      // Two faces only overlap up to the inner corner; the square where two
+      // walls meet belongs to neither pair. Reach into it, but only as far as
+      // the longer face actually goes — never past where the drawing ends.
+      const reach = Math.min(thickness * 1.5, 300);
+      const lo2 = Math.max(Math.min(ta0, tb0, tb1), lo - reach);
+      const hi2 = Math.min(Math.max(ta1, tb0, tb1), hi + reach);
+      const quad = [p(lo2, 0), p(hi2, 0), p(hi2, d), p(lo2, d)];
+      const c0 = p(lo, d / 2), c1 = p(hi, d / 2);
+      out.push({ quad, strip: { x1: c0.x, y1: c0.y, x2: c1.x, y2: c1.y, thicknessMm: thickness }, line: a, partner: b });
+    }
+  }
+  return out;
+}
+
+/**
+ * Join the dashes of a dash-dot line into one line.
+ *
+ * Architects draw the edges of an opening dashed: a door's threshold, a wall
+ * that is open above. Each dash is far too short to be a wall face on its own;
+ * joined, the line spans the opening exactly.
+ */
+export function dashChains(lines: Line[], o: Required<DetectOptions>): { chains: Line[]; dashes: Set<Line> } {
+  const short = lines.filter((l) => l.len < o.minFaceMm && l.len >= 5);
+  const used = new Uint8Array(short.length);
+  const chains: Line[] = [];
+  const dashes = new Set<Line>();
+  const MAX_GAP = 80;
+  for (let i = 0; i < short.length; i++) {
+    if (used[i]) continue;
+    const a = short[i];
+    const nx = -a.uy, ny = a.ux;
+    // Everything collinear with a, as intervals along its direction.
+    const members: { t0: number; t1: number; k: number }[] = [];
+    for (let j = 0; j < short.length; j++) {
+      if (used[j]) continue;
+      const b = short[j];
+      if (Math.abs(a.ux * b.ux + a.uy * b.uy) < PARALLEL_COS) continue;
+      const off = Math.abs((b.ax - a.ax) * nx + (b.ay - a.ay) * ny);
+      if (off > 2) continue;
+      const t0 = (b.ax - a.ax) * a.ux + (b.ay - a.ay) * a.uy;
+      const t1 = (b.bx - a.ax) * a.ux + (b.by - a.ay) * a.uy;
+      members.push({ t0: Math.min(t0, t1), t1: Math.max(t0, t1), k: j });
+    }
+    members.sort((m, n) => m.t0 - n.t0);
+    // Split into runs wherever the gap is wider than a dash-dot gap.
+    let run: typeof members = [];
+    const flush = () => {
+      if (run.length >= 3) {
+        const t0 = run[0].t0, t1 = Math.max(...run.map((m) => m.t1));
+        chains.push({
+          ax: a.ax + a.ux * t0, ay: a.ay + a.uy * t0,
+          bx: a.ax + a.ux * t1, by: a.ay + a.uy * t1,
+          ux: a.ux, uy: a.uy, len: t1 - t0,
+        });
+        for (const m of run) {
+          used[m.k] = 1;
+          dashes.add(short[m.k]);
+        }
+      }
+      run = [];
+    };
+    let end = -Infinity;
+    for (const m of members) {
+      if (run.length && m.t0 - end > MAX_GAP) flush();
+      run.push(m);
+      end = Math.max(end, m.t1);
+    }
+    flush();
+  }
+  return { chains, dashes };
+}
+
+/**
+ * An opening is a door when a leaf swings off one of its jambs: ink one
+ * door-width from the hinge, around 45° (the arc) and around 90° (the open
+ * leaf), on the side the opening lies. Drawings disagree on HOW the swing is
+ * drawn (a curve, a dashed polyline), so only where the ink sits is tested.
+ * Without a swing the opening is a passage — a wall opened up, an archway —
+ * and the spaces on either side stay one room, as the architect drew them.
+ */
+export function isDoorway(chain: Line, swingInk: Point[]): boolean {
+  const w = chain.len;
+  const ends: [Point, Point][] = [
+    [{ x: chain.ax, y: chain.ay }, { x: chain.bx, y: chain.by }],
+    [{ x: chain.bx, y: chain.by }, { x: chain.ax, y: chain.ay }],
+  ];
+  for (const [hinge, far] of ends) {
+    const ux = (far.x - hinge.x) / w, uy = (far.y - hinge.y) / w;
+    const polar: { deg: number; d: number }[] = [];
+    for (const p of swingInk) {
+      const vx = p.x - hinge.x, vy = p.y - hinge.y;
+      const d = Math.hypot(vx, vy);
+      // The leaf is often a little narrower than the opening (750 in 800).
+      if (d < 0.7 * w || d > 1.12 * w) continue;
+      const deg = (Math.acos(Math.max(-1, Math.min(1, (vx * ux + vy * uy) / d))) * 180) / Math.PI;
+      if (deg <= 100) polar.push({ deg, d });
+    }
+    // The open leaf's tip fixes the radius; the arc must then trace that same
+    // circle through every part of the quarter. Scattered ink (wardrobe
+    // glyphs, a neighbour's swing) does not land on one circle.
+    for (const tip of polar) {
+      if (tip.deg < 75) continue;
+      const onCircle = (lo: number, hi: number) =>
+        polar.some((q) => q.deg >= lo && q.deg < hi && Math.abs(q.d - tip.d) < 0.12 * w);
+      if (onCircle(15, 35) && onCircle(35, 55) && onCircle(55, 75)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Close the gap a door leaves between two collinear wall strips, so the rooms
+ * on either side come out as separate pockets. Whether it IS a door (a swing)
+ * is decided here; what happens to a gap without one is decided by the caller.
+ */
+function doorBridges(strips: WallStrip[], o: Required<DetectOptions>, swingInk: Point[]): { quad: Point[]; isDoor: boolean }[] {
+  const bridges: { quad: Point[]; isDoor: boolean }[] = [];
+  for (let i = 0; i < strips.length; i++) {
+    const a = strips[i];
+    const al = Math.hypot(a.x2 - a.x1, a.y2 - a.y1);
+    const ux = (a.x2 - a.x1) / al, uy = (a.y2 - a.y1) / al;
+    const nx = -uy, ny = ux;
+    for (let j = 0; j < strips.length; j++) {
+      if (i === j) continue;
+      const b = strips[j];
+      const bl = Math.hypot(b.x2 - b.x1, b.y2 - b.y1);
+      if (((b.x2 - b.x1) / bl) * ux + ((b.y2 - b.y1) / bl) * uy < PARALLEL_COS) continue;
+      if (Math.abs(a.thicknessMm - b.thicknessMm) > 40) continue;
+      const off = (b.x1 - a.x1) * nx + (b.y1 - a.y1) * ny;
+      if (Math.abs(off) > 30) continue;
+      const tb0 = (b.x1 - a.x1) * ux + (b.y1 - a.y1) * uy;
+      const gap = tb0 - al;
+      // Only bridge forward from a's end to b's start, so each gap is filled once.
+      if (gap <= 0 || gap > o.maxDoorMm) continue;
+      const h = Math.max(a.thicknessMm, b.thicknessMm) / 2;
+      const p = (t: number, s: number): Point => ({ x: a.x1 + ux * t + nx * s, y: a.y1 + uy * t + ny * s });
+      // Same rule as a dashed threshold: no swing, no door — a passage stays open.
+      const e0 = p(al, 0), e1 = p(tb0, 0);
+      const gapLine: Line = { ax: e0.x, ay: e0.y, bx: e1.x, by: e1.y, ux, uy, len: gap };
+      const faceA = p(al, -h), faceB = p(tb0, -h), faceC = p(al, h), faceD = p(tb0, h);
+      const edges: Line[] = [
+        { ax: faceA.x, ay: faceA.y, bx: faceB.x, by: faceB.y, ux, uy, len: gap },
+        { ax: faceC.x, ay: faceC.y, bx: faceD.x, by: faceD.y, ux, uy, len: gap },
+      ];
+      const isDoor = [gapLine, ...edges].some((l) => isDoorway(l, swingInk));
+      bridges.push({ quad: [p(al, -h), p(tb0, -h), p(tb0, h), p(al, h)], isDoor });
+    }
+  }
+  return bridges;
+}
+
+const THIN = 1;
+const WALL = 2;
+/** The outside cannot get in through a gap narrower than this (see outsideMask). */
+const OUTSIDE_SEAL_MM = 1000;
+
+/** A line as a thin quad, so it rasterizes with the same fill as a wall. */
+function lineQuad(ax: number, ay: number, bx: number, by: number, width: number): Point[] {
+  const len = Math.hypot(bx - ax, by - ay) || 1;
+  const nx = (-(by - ay) / len) * (width / 2), ny = ((bx - ax) / len) * (width / 2);
+  return [
+    { x: ax + nx, y: ay + ny },
+    { x: bx + nx, y: by + ny },
+    { x: bx - nx, y: by - ny },
+    { x: ax - nx, y: ay - ny },
+  ];
+}
+
+class Grid {
+  readonly w: number;
+  readonly h: number;
+  readonly cells: Uint8Array;
+  readonly cell: number;
+  constructor(widthMm: number, heightMm: number, cell: number) {
+    this.cell = cell;
+    this.w = Math.ceil(widthMm / cell) + 2;
+    this.h = Math.ceil(heightMm / cell) + 2;
+    this.cells = new Uint8Array(this.w * this.h);
+  }
+  /**
+   * Fill a convex polygon (quads here), conservatively: any cell it touches.
+   * WALL outranks THIN, so a wall is never downgraded by a line drawn over it.
+   */
+  fillConvex(poly: Point[], value: number = WALL) {
+    const c = this.cell;
+    const xs = poly.map((p) => p.x / c), ys = poly.map((p) => p.y / c);
+    const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(this.h - 1, Math.ceil(Math.max(...ys)));
+    for (let gy = y0; gy <= y1; gy++) {
+      // Intersect the polygon with the band [gy, gy+1] by sampling edges.
+      let minX = Infinity, maxX = -Infinity;
+      const band0 = gy, band1 = gy + 1;
+      for (let k = 0; k < poly.length; k++) {
+        const ax = xs[k], ay = ys[k], bx = xs[(k + 1) % poly.length], by = ys[(k + 1) % poly.length];
+        const lo = Math.max(band0, Math.min(ay, by)), hi = Math.min(band1, Math.max(ay, by));
+        if (lo > hi) continue;
+        if (ay === by) {
+          minX = Math.min(minX, ax, bx);
+          maxX = Math.max(maxX, ax, bx);
+        } else {
+          for (const yy of [lo, hi]) {
+            const x = ax + ((yy - ay) / (by - ay)) * (bx - ax);
+            minX = Math.min(minX, x);
+            maxX = Math.max(maxX, x);
+          }
+        }
+      }
+      if (minX > maxX) continue;
+      const x0 = Math.max(0, Math.floor(minX)), x1 = Math.min(this.w - 1, Math.floor(maxX));
+      for (let gx = x0; gx <= x1; gx++) {
+        const i = gy * this.w + gx;
+        if (this.cells[i] < value) this.cells[i] = value;
+      }
+    }
+  }
+}
+
+/**
+ * Fold the pockets that furniture lines cut out back into their room.
+ *
+ * A wardrobe front, a bathtub rim or a kitchen counter is a long line, so it
+ * becomes a THIN barrier and boxes off a pocket. A pocket is furniture when it
+ * is small and most of its edge is THIN; it joins the neighbour it shares the
+ * most thin edge with. Never the outside: a pocket open only to the outside is
+ * kept as found. Rewrites `labels`/`sizes` in place; returns the root per id.
+ */
+function mergeFurniture(g: Grid, labels: Int32Array, sizes: number[], cellArea: number): Int32Array {
+  const n = sizes.length;
+  const root = new Int32Array(n);
+  for (let i = 0; i < n; i++) root[i] = i;
+  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])));
+
+  const wallEdge = new Float64Array(n), thinEdge = new Float64Array(n);
+  const shared = new Map<number, number>();
+  const pair = (a: number, b: number) => (a < b ? a * n + b : b * n + a);
+  const REACH = 4;
+  for (let y = 1; y < g.h - 1; y++) {
+    for (let x = 1; x < g.w - 1; x++) {
+      const i = y * g.w + x;
+      const id = labels[i];
+      if (!id) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const v = g.cells[i + dy * g.w + dx];
+        if (v === WALL) wallEdge[id]++;
+        else if (v === THIN) {
+          thinEdge[id]++;
+          // Look across the line for the pocket on the other side.
+          for (let k = 2; k <= REACH; k++) {
+            const xx = x + dx * k, yy = y + dy * k;
+            if (xx < 0 || yy < 0 || xx >= g.w || yy >= g.h) break;
+            const j = yy * g.w + xx;
+            if (g.cells[j] === WALL) break;
+            const other = labels[j];
+            if (other && other !== id) {
+              const key = pair(id, other);
+              shared.set(key, (shared.get(key) ?? 0) + 1);
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const FURNITURE_MAX_MM2 = 3_000_000;
+  const order = [...Array(n).keys()].filter((i) => i >= 2).sort((a, b) => sizes[a] - sizes[b]);
+  for (const id of order) {
+    const area = sizes[id] * cellArea;
+    const edge = wallEdge[id] + thinEdge[id];
+    if (area > FURNITURE_MAX_MM2 || !edge || thinEdge[id] / edge < 0.4) continue;
+    let best = -1, bestShare = 0;
+    for (const [key, count] of shared) {
+      const a = Math.floor(key / n), b = key % n;
+      const other = a === id ? b : b === id ? a : -1;
+      if (other < 2 || count <= bestShare) continue;
+      best = other;
+      bestShare = count;
+    }
+    if (best < 0) continue;
+    const target = find(best);
+    if (target === id) continue;
+    root[id] = target;
+    sizes[target] += sizes[id];
+    for (const [key, count] of [...shared]) {
+      const a = Math.floor(key / n), b = key % n;
+      if (a !== id && b !== id) continue;
+      shared.delete(key);
+      const other = a === id ? b : a;
+      if (other === target) continue;
+      const k2 = pair(target, other);
+      shared.set(k2, (shared.get(k2) ?? 0) + count);
+    }
+    wallEdge[target] += wallEdge[id];
+    thinEdge[target] += thinEdge[id];
+  }
+  for (let i = 0; i < labels.length; i++) if (labels[i]) labels[i] = find(labels[i]);
+  // The furniture line itself now sits INSIDE one room: give it to that room so
+  // the outline runs around the whole room, not around the first pocket.
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 1; y < g.h - 1; y++) {
+      for (let x = 1; x < g.w - 1; x++) {
+        const i = y * g.w + x;
+        if (g.cells[i] !== THIN || labels[i]) continue;
+        let only = 0, mixed = false;
+        for (const j of [i - 1, i + 1, i - g.w, i + g.w]) {
+          const l = labels[j];
+          if (!l) continue;
+          if (only && l !== only) mixed = true;
+          only = l;
+        }
+        if (only > 1 && !mixed) labels[i] = only;
+      }
+    }
+  }
+  for (let i = 0; i < n; i++) root[i] = find(i);
+  return root;
+}
+
+/** Square max-filter of a 0/1 mask, radius r cells (separable, O(n·r)). */
+function dilate(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
+  const tmp = new Uint8Array(mask.length), out = new Uint8Array(mask.length);
+  for (let y = 0; y < h; y++) {
+    let last = -Infinity;
+    for (let x = 0; x < w; x++) if (mask[y * w + x]) last = x;
+      else tmp[y * w + x] = x - last <= r ? 1 : 0;
+    last = Infinity;
+    for (let x = w - 1; x >= 0; x--) {
+      const i = y * w + x;
+      if (mask[i]) { tmp[i] = 1; last = x; } else if (last - x <= r) tmp[i] = 1;
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let last = -Infinity;
+    for (let y = 0; y < h; y++) if (tmp[y * w + x]) last = y;
+      else out[y * w + x] = y - last <= r ? 1 : 0;
+    last = Infinity;
+    for (let y = h - 1; y >= 0; y--) {
+      const i = y * w + x;
+      if (tmp[i]) { out[i] = 1; last = y; } else if (last - y <= r) out[i] = 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Where the outside is, judged as if every gap narrower than 2·r were shut.
+ *
+ * Drawings are never watertight: two lines stop a hand-width apart at a bay,
+ * an entrance is drawn without a swing. Flooding the outside in through such a
+ * gap would swallow the whole flat. So the outside is flooded on a copy whose
+ * walls are fattened by r — it cannot squeeze through anything narrower than a
+ * generous door — and then grown back by r to reach the real wall faces. Rooms
+ * are never flooded this way, only the outside, so a narrow WC is unaffected.
+ */
+function outsideMask(g: Grid, r: number): Uint8Array {
+  const solid = new Uint8Array(g.cells.length);
+  for (let i = 0; i < solid.length; i++) solid[i] = g.cells[i] ? 1 : 0;
+  const fat = dilate(solid, g.w, g.h, r);
+  const reached = new Uint8Array(solid.length);
+  const stack: number[] = [];
+  for (let x = 0; x < g.w; x++) for (const y of [0, g.h - 1]) stack.push(y * g.w + x);
+  for (let y = 0; y < g.h; y++) for (const x of [0, g.w - 1]) stack.push(y * g.w + x);
+  while (stack.length) {
+    const i = stack.pop() as number;
+    if (reached[i] || fat[i]) continue;
+    reached[i] = 1;
+    const x = i % g.w, y = (i - x) / g.w;
+    if (x > 0) stack.push(i - 1);
+    if (x < g.w - 1) stack.push(i + 1);
+    if (y > 0) stack.push(i - g.w);
+    if (y < g.h - 1) stack.push(i + g.w);
+  }
+  const grown = dilate(reached, g.w, g.h, r);
+  for (let i = 0; i < grown.length; i++) if (solid[i]) grown[i] = 0;
+  return grown;
+}
+
+/** Label 4-connected free regions; region 1 is the outside (see outsideMask). */
+function labelRegions(g: Grid, outside: Uint8Array): { labels: Int32Array; sizes: number[] } {
+  const labels = new Int32Array(g.w * g.h);
+  const sizes: number[] = [0, 0];
+  const stack: number[] = [];
+  for (let i = 0; i < labels.length; i++) if (outside[i]) { labels[i] = 1; sizes[1]++; }
+  let next = 2;
+  const flood = (start: number, id: number) => {
+    let size = 0;
+    stack.push(start);
+    labels[start] = id;
+    while (stack.length) {
+      const i = stack.pop() as number;
+      size++;
+      const x = i % g.w, y = (i - x) / g.w;
+      const nb = [x > 0 ? i - 1 : -1, x < g.w - 1 ? i + 1 : -1, y > 0 ? i - g.w : -1, y < g.h - 1 ? i + g.w : -1];
+      for (const n of nb) {
+        if (n < 0 || labels[n] || g.cells[n]) continue;
+        labels[n] = id;
+        stack.push(n);
+      }
+    }
+    return size;
+  };
+  for (let i = 0; i < labels.length; i++) {
+    if (labels[i] || g.cells[i]) continue;
+    sizes.push(flood(i, next++));
+  }
+  // The paper inside a drawing frame is outside too: anything spanning most of
+  // the sheet both ways is the sheet, not a room. Fold it into label 1.
+  const minX = new Int32Array(next).fill(g.w), maxX = new Int32Array(next).fill(-1);
+  const minY = new Int32Array(next).fill(g.h), maxY = new Int32Array(next).fill(-1);
+  for (let i = 0; i < labels.length; i++) {
+    const l = labels[i];
+    if (!l) continue;
+    const x = i % g.w, y = (i - x) / g.w;
+    if (x < minX[l]) minX[l] = x;
+    if (x > maxX[l]) maxX[l] = x;
+    if (y < minY[l]) minY[l] = y;
+    if (y > maxY[l]) maxY[l] = y;
+  }
+  const paper = new Set<number>();
+  for (let l = 2; l < next; l++) {
+    if (maxX[l] - minX[l] > g.w * 0.7 && maxY[l] - minY[l] > g.h * 0.7) paper.add(l);
+  }
+  if (paper.size) {
+    for (let i = 0; i < labels.length; i++) {
+      if (paper.has(labels[i])) {
+        sizes[1] += 1;
+        sizes[labels[i]] -= 1;
+        labels[i] = 1;
+      }
+    }
+  }
+  return { labels, sizes };
+}
+
+/** Outline of one labeled region as a rectilinear polygon in grid units. */
+function traceOutline(labels: Int32Array, w: number, h: number, id: number): Point[] {
+  // Collect directed boundary edges with the region on the right, then chain them.
+  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && labels[y * w + x] === id;
+  const next = new Map<string, Point>();
+  const key = (x: number, y: number) => `${x},${y}`;
+  let start: Point | null = null;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!inside(x, y)) continue;
+      if (!inside(x, y - 1)) next.set(key(x, y), { x: x + 1, y });
+      if (!inside(x + 1, y)) next.set(key(x + 1, y), { x: x + 1, y: y + 1 });
+      if (!inside(x, y + 1)) next.set(key(x + 1, y + 1), { x, y: y + 1 });
+      if (!inside(x - 1, y)) next.set(key(x, y + 1), { x, y });
+      if (!start && !inside(x, y - 1)) start = { x, y };
+    }
+  }
+  if (!start) return [];
+  // Follow from the top-left corner; this is the outer ring (holes are pillars
+  // or shafts inside a room and are not part of its floor outline).
+  const pts: Point[] = [start];
+  let cur = next.get(key(start.x, start.y));
+  let guard = next.size + 1;
+  while (cur && (cur.x !== start.x || cur.y !== start.y) && guard-- > 0) {
+    pts.push(cur);
+    cur = next.get(key(cur.x, cur.y));
+  }
+  // Drop collinear vertices.
+  return pts.filter((p, i) => {
+    const a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length];
+    return !((a.x === p.x && p.x === b.x) || (a.y === p.y && p.y === b.y));
+  });
+}
+
+export function polygonArea(pts: Point[]): number {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    s += a.x * b.y - b.x * a.y;
+  }
+  return Math.abs(s) / 2;
+}
+
+export interface DetectResult {
+  walls: WallStrip[];
+  /** Door openings, as the threshold line (one edge of the opening), mm. */
+  doors: { x1: number; y1: number; x2: number; y2: number }[];
+  rooms: DetectedRoom[];
+  debug?: { w: number; h: number; cellMm: number; cells: Uint8Array; labels: Int32Array };
+}
+
+/**
+ * @param segments page lines (points)
+ * @param mmPerUnit millimetres per page unit — for a PDF at 1:N, 25.4 / 72 * N
+ * @param page page size in the same units as the segments
+ */
+export function detectPlan(
+  segments: Segment[],
+  arcs: ArcEnds[],
+  mmPerUnit: number,
+  page: { width: number; height: number },
+  options: DetectOptions = {},
+): DetectResult {
+  const o = { ...DEFAULTS, ...options };
+  // The drawing frame is not a wall: a line across most of the sheet is the
+  // border of the paper, and keeping it would wall the outside out.
+  const frameMm = 0.6 * Math.min(page.width, page.height) * mmPerUnit;
+  const lines = segments
+    .map((s) => toLine(s, mmPerUnit))
+    .filter((l): l is Line => l !== null && l.len < frameMm);
+  const { chains, dashes } = dashChains(lines, o);
+  // Swing ink: curves, and short strokes that are NOT part of a straight dashed
+  // line — a threshold's own dashes sit right where a swing would be tested.
+  const swingInk: Point[] = [
+    ...arcs.flatMap((a) => [
+      { x: a.x1 * mmPerUnit, y: a.y1 * mmPerUnit },
+      { x: a.x2 * mmPerUnit, y: a.y2 * mmPerUnit },
+    ]),
+    ...lines.filter((l) => l.len < o.minFaceMm && !dashes.has(l)).flatMap((l) => [{ x: l.ax, y: l.ay }, { x: l.bx, y: l.by }]),
+  ];
+  const found = findWallStrips(lines, o);
+  const strips = found.map((f) => f.strip);
+  // A threshold runs from jamb to jamb: both its ends sit where a wall ends.
+  // That is what tells it from a wardrobe divider or a door leaf, which also
+  // come with swing-like ink around them.
+  const jambs = found.flatMap((f) => [f.line, f.partner]).flatMap((l) => [{ x: l.ax, y: l.ay }, { x: l.bx, y: l.by }]);
+  const atJamb = (x: number, y: number) => jambs.some((j) => Math.hypot(j.x - x, j.y - y) < 150);
+  const jambToJamb = chains.filter((c) => c.len >= 400 && atJamb(c.ax, c.ay) && atJamb(c.bx, c.by));
+  const doorways = jambToJamb.filter((c) => c.len <= o.maxDoorMm && isDoorway(c, swingInk));
+  const bridges = doorBridges(strips, o, swingInk);
+  // A swingless opening is left open: between two rooms it is a passage and
+  // the rooms become one; to the outside it is an entrance, and outsideMask
+  // keeps the outside from flooding in through it.
+  const grid = new Grid(page.width * mmPerUnit, page.height * mmPerUnit, o.cellMm);
+  for (const f of found) grid.fillConvex(f.quad);
+  for (const b of bridges) if (b.isDoor) grid.fillConvex(b.quad);
+  // One threshold edge is enough to close a door; it needs no partner. When
+  // both edges are drawn, the sliver between them is the door itself — filled,
+  // so it cannot connect whatever lies at its ends.
+  for (const d of doorways) grid.fillConvex(lineQuad(d.ax, d.ay, d.bx, d.by, o.cellMm * 2));
+  for (const f of findWallStrips(doorways, { ...o, minFaceMm: 400 })) grid.fillConvex(f.quad);
+  // Every other long line is a THIN barrier: it seals an outer wall drawn with
+  // a single line, and it also boxes in furniture — which mergeFurniture undoes.
+  const long = lines.filter((l) => l.len >= o.minFaceMm);
+  for (const l of long) grid.fillConvex(lineQuad(l.ax, l.ay, l.bx, l.by, o.cellMm), THIN);
+
+  const { labels, sizes } = labelRegions(grid, outsideMask(grid, Math.round(OUTSIDE_SEAL_MM / 2 / o.cellMm)));
+  const cellArea = o.cellMm * o.cellMm;
+  const merged = mergeFurniture(grid, labels, sizes, cellArea);
+  // A pocket nobody can walk into is a shaft, a stairwell or a wall cavity —
+  // not a room. Walk each door's line and note the pockets on both sides.
+  const reachable = new Set<number>();
+  const doorLines = [
+    ...doorways.map((d) => [{ x: d.ax, y: d.ay }, { x: d.bx, y: d.by }]),
+    ...bridges.filter((b) => b.isDoor).map((b) => b.quad).map((q) => [
+      { x: (q[0].x + q[3].x) / 2, y: (q[0].y + q[3].y) / 2 },
+      { x: (q[1].x + q[2].x) / 2, y: (q[1].y + q[2].y) / 2 },
+    ]),
+  ];
+  for (const [a, b] of doorLines) {
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+    for (let t = 0.2; t <= 0.8; t += 0.2) {
+      for (const side of [-1, 1]) {
+        for (let step = 2; step <= 12; step++) {
+          const px = a.x + (b.x - a.x) * t + nx * side * step * o.cellMm;
+          const py = a.y + (b.y - a.y) * t + ny * side * step * o.cellMm;
+          const gx = Math.floor(px / o.cellMm), gy = Math.floor(py / o.cellMm);
+          if (gx < 0 || gy < 0 || gx >= grid.w || gy >= grid.h) break;
+          const l = labels[gy * grid.w + gx];
+          if (l) {
+            reachable.add(merged[l]);
+            break;
+          }
+        }
+      }
+    }
+  }
+  const sheetArea = grid.w * grid.h * cellArea;
+  const rooms: DetectedRoom[] = [];
+  for (let id = 2; id < sizes.length; id++) {
+    if (merged[id] !== id || !reachable.has(id)) continue;
+    const area = sizes[id] * cellArea;
+    // Smaller than a closet is a wall cavity; over 60 % of the sheet is the frame.
+    if (area < o.minRoomMm2 || area > sheetArea * 0.6) continue;
+    const outline = traceOutline(labels, grid.w, grid.h, id);
+    if (outline.length < 4) continue;
+    rooms.push({ points: outline.map((p) => ({ x: p.x * o.cellMm, y: p.y * o.cellMm })), areaMm2: area });
+  }
+  return {
+    walls: strips,
+    doors: doorways.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
+    rooms,
+    debug: o.debug ? { w: grid.w, h: grid.h, cellMm: o.cellMm, cells: grid.cells, labels } : undefined,
+  };
+}

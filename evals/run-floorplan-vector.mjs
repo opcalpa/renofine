@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+/**
+ * Nivå 1-evalet för vektor-PDF-importen (docs/floorplan-import-byggplan-2026-10.md).
+ *
+ * Läser en arkitekt-PDF med samma kod som appen (src/lib/vectorPlan), och
+ * dömer resultatet mot facit (geom-v2.json, handavläst 2026-10-08, Carls beslut i testfall/facit.md):
+ *   - rätt antal rum
+ *   - varje rum ±10 % area, totalt ±5 %
+ *   - inga två rum med identisk geometri (schablon)
+ *   - inget rum större än 60 % av arket
+ *
+ * Usage:
+ *   node evals/run-floorplan-vector.mjs [pdf] [--scale 20] [--facit geom.json] [--svg out.svg]
+ * Exit 0 = grinden klarad, 1 = inte.
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
+import { detectPlan, polygonArea } from '../src/lib/vectorPlan/rooms.ts';
+
+const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08');
+const args = process.argv.slice(2);
+const flag = (name, dflt) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : dflt;
+};
+const pdfPath = args[0] && !args[0].startsWith('--') ? args[0] : path.join(FALL_A, 'testfall/A-layout-revA.pdf');
+const scale = Number(flag('--scale', '20'));
+const facitPath = flag('--facit', path.join(FALL_A, 'geom-v2.json'));
+const svgPath = flag('--svg', null);
+
+const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(pdfPath)), verbosity: 0 }).promise;
+const layerNames = {};
+const oc = await doc.getOptionalContentConfig();
+for (const [id, group] of oc) layerNames[id] = group.name;
+const page = await doc.getPage(1);
+const vp = page.getViewport({ scale: 1 });
+const lines = extractPageLines(pdfjs.OPS, await page.getOperatorList(), vp, layerNames);
+const mmPerPt = (25.4 / 72) * scale;
+const t0 = performance.now();
+const result = detectPlan(lines.segments, lines.arcs, mmPerPt, vp, { debug: Boolean(svgPath) });
+const ms = Math.round(performance.now() - t0);
+
+const facitRooms = Object.entries(JSON.parse(fs.readFileSync(facitPath, 'utf8')).rooms).map(([name, pts]) => ({
+  name,
+  points: pts.map(([x, y]) => ({ x, y })),
+}));
+facitRooms.forEach((r) => (r.area = polygonArea(r.points)));
+
+// Facit and detection use different origins: align the two plans' bounding boxes.
+const bbox = (rooms) => {
+  const xs = rooms.flatMap((r) => r.points.map((p) => p.x));
+  const ys = rooms.flatMap((r) => r.points.map((p) => p.y));
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+};
+const centroid = (pts) => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length });
+const inside = (pt, poly) => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (a.y > pt.y !== b.y > pt.y && pt.x < ((b.x - a.x) * (pt.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+};
+
+const detected = result.rooms.map((r, i) => ({ id: i, points: r.points, area: r.areaMm2 }));
+// geom.json is in mm from the origin build.py snapped to: display px (78,190)
+// on plan_grid.png → page points, snapped to the nearest axis line. Redo that
+// snap here so facit lands on the page exactly where it was read.
+const snapOrigin = () => {
+  const [px, py] = [(78 * 1.02) / 0.9 + 60, (190 * 1.02) / 0.9 + 40];
+  const tol = 14;
+  const segs = lines.segments;
+  const V = segs.filter((s) => Math.abs(s.x1 - s.x2) < 0.3 && Math.abs(s.y1 - s.y2) > 8);
+  const H = segs.filter((s) => Math.abs(s.y1 - s.y2) < 0.3 && Math.abs(s.x1 - s.x2) > 8);
+  const cx = V.filter((v) => Math.abs(v.x1 - px) < tol && Math.min(v.y1, v.y2) - tol <= py && py <= Math.max(v.y1, v.y2) + tol);
+  const cy = H.filter((h) => Math.abs(h.y1 - py) < tol && Math.min(h.x1, h.x2) - tol <= px && px <= Math.max(h.x1, h.x2) + tol);
+  const sx = cx.length ? cx.reduce((a, b) => (Math.abs(b.x1 - px) < Math.abs(a.x1 - px) ? b : a)).x1 : px;
+  const sy = cy.length ? cy.reduce((a, b) => (Math.abs(b.y1 - py) < Math.abs(a.y1 - py) ? b : a)).y1 : py;
+  return { x: sx * mmPerPt, y: sy * mmPerPt };
+};
+const origin = snapOrigin();
+const dx = -origin.x, dy = -origin.y;
+detected.forEach((r) => (r.aligned = r.points.map((p) => ({ x: p.x + dx, y: p.y + dy }))));
+
+// A facit room matches the detected room containing its interior point.
+// The detected room covering most of the facit room's floor is its match.
+const rows = facitRooms.map((f) => {
+  const b = bbox([f]);
+  const votes = new Map();
+  for (let x = b.x + 100; x < b.x + b.w; x += 200) {
+    for (let y = b.y + 100; y < b.y + b.h; y += 200) {
+      if (!inside({ x, y }, f.points)) continue;
+      const d = detected.find((r) => inside({ x, y }, r.aligned));
+      if (d) votes.set(d, (votes.get(d) ?? 0) + 1);
+    }
+  }
+  const hit = [...votes.entries()].sort((p, q) => q[1] - p[1])[0]?.[0];
+  const ratio = hit ? hit.area / f.area : 0;
+  return { name: f.name, facit: f.area, hit, ratio, ok: hit && Math.abs(ratio - 1) <= 0.1 };
+});
+
+const shared = new Map();
+rows.forEach((r) => r.hit && shared.set(r.hit.id, [...(shared.get(r.hit.id) ?? []), r.name]));
+const sig = (r) => r.points.map((p) => `${Math.round(p.x - r.points[0].x)},${Math.round(p.y - r.points[0].y)}`).join(' ');
+const dupes = detected.filter((r, i) => detected.some((o, j) => j < i && sig(o) === sig(r)));
+const sheet = vp.width * vp.height * mmPerPt * mmPerPt;
+const huge = detected.filter((r) => r.area > sheet * 0.6);
+const totalFacit = facitRooms.reduce((s, r) => s + r.area, 0);
+const totalDetected = detected.reduce((s, r) => s + r.area, 0);
+
+const m2 = (v) => (v / 1e6).toFixed(1).padStart(5);
+console.log(`\n${path.basename(pdfPath)} @ 1:${scale} — ${lines.segments.length} linjer, ${result.walls.length} väggremsor, ${result.doors.length} dörrkanter, ${detected.length} rum (${ms} ms)\n`);
+console.log('Rum          facit   hittat   kvot   ok');
+for (const r of rows) {
+  const note = r.hit && shared.get(r.hit.id).length > 1 ? `  (delar yta med ${shared.get(r.hit.id).filter((n) => n !== r.name).join(', ')})` : '';
+  console.log(`${r.name.padEnd(11)} ${m2(r.facit)}   ${r.hit ? m2(r.hit.area) : '   — '}   ${r.hit ? r.ratio.toFixed(2) : '  — '}   ${r.ok ? '✅' : '❌'}${note}`);
+}
+const extra = detected.filter((d) => !shared.has(d.id));
+for (const e of extra) console.log(`(extra)     ${'     '}   ${m2(e.area)}`);
+
+const checks = [
+  ['antal rum', detected.length === facitRooms.length, `${detected.length} av ${facitRooms.length}`],
+  ['varje rum ±10 %', rows.every((r) => r.ok) && [...shared.values()].every((v) => v.length === 1), `${rows.filter((r) => r.ok).length} av ${rows.length}`],
+  ['totalt ±5 %', Math.abs(totalDetected / totalFacit - 1) <= 0.05, `${m2(totalDetected)} mot ${m2(totalFacit)} m²`],
+  ['ingen schablon', dupes.length === 0, `${dupes.length} identiska`],
+  ['inget rum > 60 % av arket', huge.length === 0, `${huge.length}`],
+];
+console.log('\nNivå 1');
+for (const [name, ok, detail] of checks) console.log(`  ${ok ? '✅' : '❌'} ${name.padEnd(26)} ${detail}`);
+const pass = checks.every(([, ok]) => ok);
+console.log(`\n${pass ? 'GRIND KLARAD' : 'GRIND EJ KLARAD'}\n`);
+
+if (svgPath) {
+  const W = vp.width * mmPerPt, H = vp.height * mmPerPt;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="2400" height="${Math.round((2400 * H) / W)}"><rect width="100%" height="100%" fill="white"/>`;
+  for (const s of lines.segments) svg += `<line x1="${s.x1 * mmPerPt}" y1="${s.y1 * mmPerPt}" x2="${s.x2 * mmPerPt}" y2="${s.y2 * mmPerPt}" stroke="#ccc" stroke-width="15"/>`;
+  // Outside (label 1) as faint dots: a room that leaks shows up as dotted.
+  const dbg = result.debug;
+  for (let y = 0; y < dbg.h; y += 4) for (let x = 0; x < dbg.w; x += 4) if (dbg.labels[y * dbg.w + x] === 1) svg += `<circle cx="${x * dbg.cellMm}" cy="${y * dbg.cellMm}" r="25" fill="#69c"/>`;
+  const hue = (i) => `hsl(${(i * 67) % 360} 70% 55%)`;
+  detected.forEach((r, i) => {
+    svg += `<polygon points="${r.points.map((p) => `${p.x},${p.y}`).join(' ')}" fill="${hue(i)}" fill-opacity="0.35" stroke="${hue(i)}" stroke-width="30"/>`;
+    const c = centroid(r.points);
+    svg += `<text x="${c.x}" y="${c.y}" font-size="260" text-anchor="middle">${i}: ${(r.area / 1e6).toFixed(1)}</text>`;
+  });
+  for (const f of facitRooms) svg += `<polygon points="${f.points.map((p) => `${p.x - dx},${p.y - dy}`).join(' ')}" fill="none" stroke="red" stroke-width="25" stroke-dasharray="120 60"/>`;
+  for (const d of result.doors) svg += `<line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="blue" stroke-width="60"/>`;
+  for (const w of result.walls) svg += `<line x1="${w.x1}" y1="${w.y1}" x2="${w.x2}" y2="${w.y2}" stroke="black" stroke-width="${w.thicknessMm}" stroke-opacity="0.5"/>`;
+  fs.writeFileSync(svgPath, svg + '</svg>');
+}
+process.exit(pass ? 0 : 1);
