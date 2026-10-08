@@ -43,6 +43,21 @@ export interface DetectOptions {
   /** Gaps up to this between collinear walls are doors and get closed. */
   maxDoorMm?: number;
   minRoomMm2?: number;
+  /**
+   * A door leaf is at most this many times the opening it swings in. Drawn
+   * geometry from a PDF is exact; a raster's round-off lands a little over.
+   */
+  maxSwingRatio?: number;
+  /** A dashed threshold shorter than this is not an opening (and a passage's second edge must reach it). */
+  minOpeningMm?: number;
+  /** How close a solid wall line must end to a threshold's end to carry on from it. */
+  touchMm?: number;
+  /**
+   * Jamb-to-jamb dashed lines on this layer are doorways without a swing.
+   * For callers that draw their own thresholds (the raster pre-step, which
+   * applies "a room ends at the wall's line" to every door-sized gap).
+   */
+  doorwayLayer?: string | null;
   /** Return the raster too, for the eval's overlay. */
   debug?: boolean;
 }
@@ -54,6 +69,10 @@ const DEFAULTS: Required<DetectOptions> = {
   minFaceMm: 250,
   maxDoorMm: 1300,
   minRoomMm2: 800_000,
+  maxSwingRatio: 1.12,
+  minOpeningMm: 400,
+  touchMm: 20,
+  doorwayLayer: null,
   debug: false,
 };
 
@@ -273,7 +292,7 @@ export function dashChains(lines: Line[], o: Required<DetectOptions>): { chains:
  * Without a swing the opening is a passage — a wall opened up, an archway —
  * and the spaces on either side stay one room, as the architect drew them.
  */
-export function isDoorway(chain: Line, swingInk: Point[]): boolean {
+export function isDoorway(chain: Line, swingInk: Point[], maxRatio = 1.12): boolean {
   const w = chain.len;
   const ends: [Point, Point][] = [
     [{ x: chain.ax, y: chain.ay }, { x: chain.bx, y: chain.by }],
@@ -286,7 +305,7 @@ export function isDoorway(chain: Line, swingInk: Point[]): boolean {
       const vx = p.x - hinge.x, vy = p.y - hinge.y;
       const d = Math.hypot(vx, vy);
       // The leaf is often a little narrower than the opening (750 in 800).
-      if (d < 0.7 * w || d > 1.12 * w) continue;
+      if (d < 0.7 * w || d > maxRatio * w) continue;
       const deg = (Math.acos(Math.max(-1, Math.min(1, (vx * ux + vy * uy) / d))) * 180) / Math.PI;
       if (deg <= 100) polar.push({ deg, d });
     }
@@ -319,8 +338,7 @@ function alongAny(quad: Point[], chains: Line[]): boolean {
 }
 
 /** Does a solid line carry on from the point at t along `c`, in line with it? */
-function continuesAt(c: Line, t: number, solid: Line[]): boolean {
-  const TOUCH = 20;
+function continuesAt(c: Line, t: number, solid: Line[], TOUCH = 20): boolean {
   const px = c.ax + c.ux * t, py = c.ay + c.uy * t;
   return solid.some((l) => {
     if (Math.abs(l.ux * c.ux + l.uy * c.uy) < PARALLEL_COS) return false;
@@ -367,7 +385,7 @@ function doorBridges(strips: WallStrip[], o: Required<DetectOptions>, swingInk: 
         { ax: faceA.x, ay: faceA.y, bx: faceB.x, by: faceB.y, ux, uy, len: gap, layer: '' },
         { ax: faceC.x, ay: faceC.y, bx: faceD.x, by: faceD.y, ux, uy, len: gap, layer: '' },
       ];
-      const isDoor = [gapLine, ...edges].some((l) => isDoorway(l, swingInk));
+      const isDoor = [gapLine, ...edges].some((l) => isDoorway(l, swingInk, o.maxSwingRatio));
       bridges.push({ quad: [p(al, -h), p(tb0, -h), p(tb0, h), p(al, h)], isDoor });
     }
   }
@@ -788,15 +806,15 @@ export function detectPlan(
   const jambLines = [...found.flatMap((f) => [f.line, f.partner]), ...lines.filter((l) => l.len >= o.minFaceMm && !l.object)];
   const jambs = jambLines.flatMap((l) => [{ x: l.ax, y: l.ay }, { x: l.bx, y: l.by }]);
   const atJamb = (x: number, y: number) => jambs.some((j) => Math.hypot(j.x - x, j.y - y) < 150);
-  const jambToJamb = chains.filter((c) => c.len >= 400 && atJamb(c.ax, c.ay) && atJamb(c.bx, c.by));
-  const doorways = jambToJamb.filter((c) => c.len <= o.maxDoorMm && isDoorway(c, swingInk));
+  const jambToJamb = chains.filter((c) => c.len >= o.minOpeningMm && atJamb(c.ax, c.ay) && atJamb(c.bx, c.by));
+  const doorways = jambToJamb.filter((c) => c.len <= o.maxDoorMm && ((o.doorwayLayer !== null && c.layer === o.doorwayLayer) || isDoorway(c, swingInk, o.maxSwingRatio)));
   // A swingless opening in a wall that stays is still the rooms' boundary
   // (Carl 2026-10-08: a room ends at the wall's line, not at its door). It is
   // told from a wall being demolished — dashed whole, from cross wall to
   // cross wall — by the solid wall line running on from both its ends.
   const solid = lines.filter((l) => l.len >= 30 && !dashes.has(l) && !l.object);
   const openings = jambToJamb.filter(
-    (c) => c.len <= o.maxDoorMm && !doorways.includes(c) && continuesAt(c, 0, solid) && continuesAt(c, c.len, solid),
+    (c) => c.len <= o.maxDoorMm && !doorways.includes(c) && continuesAt(c, 0, solid, o.touchMm) && continuesAt(c, c.len, solid, o.touchMm),
   );
   // What is left of the jamb-to-jamb dashes is a wall being torn down. A swing
   // that happens to land near one (the next room's door) must not shut it.
@@ -813,7 +831,7 @@ export function detectPlan(
   // so it cannot connect whatever lies at its ends.
   const passages = [...doorways, ...openings];
   for (const d of passages) grid.fillConvex(lineQuad(d.ax, d.ay, d.bx, d.by, o.cellMm * 2));
-  for (const f of findWallStrips(passages, { ...o, minFaceMm: 400 })) grid.fillConvex(f.quad);
+  for (const f of findWallStrips(passages, { ...o, minFaceMm: o.minOpeningMm })) grid.fillConvex(f.quad);
   // Every other long line is a THIN barrier: it seals an outer wall drawn with
   // a single line, and it also boxes in furniture — which mergeFurniture undoes.
   const long = lines.filter((l) => l.len >= o.minFaceMm);

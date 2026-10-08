@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { decode } from 'fast-png';
 import { extractRasterLines, padForEngine } from '../src/lib/rasterPlan/lines.ts';
 import { detectPlan, polygonArea } from '../src/lib/vectorPlan/rooms.ts';
+import { closeWallGaps, GAP_LAYER } from '../src/lib/rasterPlan/gaps.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08');
@@ -117,9 +118,17 @@ if (facitArg && facitArg.endsWith('geom-v3.json') || (!facitArg && base === 'pla
 
 // ── detect ────────────────────────────────────────────────────────────────
 const WORKING_MM_PER_PX = 15000 / W;
+// Raster round-off lands just outside the PDF-tuned door thresholds; loosen
+// them (--strict keeps the engine's defaults). --no-gaps skips Carl's rule.
+const looseOpts = args.includes('--strict') ? {} : { maxSwingRatio: 1.25, minOpeningMm: 350, touchMm: 40, doorwayLayer: GAP_LAYER };
+const useGaps = !args.includes('--no-gaps');
 const run = (mmPerPx) => {
   const t = performance.now();
-  const r = detectPlan(padded.segments, padded.arcs, mmPerPx, page, { debug: Boolean(svgPath) });
+  const closed = useGaps ? closeWallGaps(padded.segments, mmPerPx, { endGaps: !args.includes('--no-end-gaps') }, looseOpts) : { segments: padded.segments, dashes: 0 };
+  const segs = closed.segments;
+  const r = detectPlan(segs, padded.arcs, mmPerPx, page, { ...looseOpts, debug: Boolean(svgPath) });
+  r.gapDashes = closed.dashes;
+  r.segs = segs;
   r.ms = Math.round(performance.now() - t);
   r.mmPerPx = mmPerPx;
   // Rooms back in image px for matching and drawing.
@@ -148,7 +157,7 @@ if (args.includes('--scale1')) {
 
 const working = run(mmPerPxArg || knownMmPerPx || WORKING_MM_PER_PX);
 const scaleNote = mmPerPxArg ? 'angiven' : knownMmPerPx ? 'känd ur renderingen' : 'arbetsskala, antar 15 m bred bild';
-console.log(`Skala ${working.mmPerPx.toFixed(2)} mm/px (${scaleNote}): ${working.walls.length} väggremsor, ${working.doors.length} dörrar, ${working.passages.length} passager, ${working.rooms.length} rum (${working.ms} ms)`);
+console.log(`Skala ${working.mmPerPx.toFixed(2)} mm/px (${scaleNote}): ${working.gapDashes} tröskelstreck över väggluckor, ${working.walls.length} väggremsor, ${working.doors.length} dörrar, ${working.passages.length} passager, ${working.rooms.length} rum (${working.ms} ms)`);
 
 // Outer extent of the plan from its wall strips (centerline ± half thickness).
 const extent = (r) => {
@@ -204,7 +213,7 @@ if (widthMm && ext) {
 }
 
 if (real) {
-  console.log(`\nMed ett mått (${how}): ${real.mmPerPx.toFixed(2)} mm/px, ${real.walls.length} väggremsor, ${real.rooms.length} rum`);
+  console.log(`\nMed ett mått (${how}): ${real.mmPerPx.toFixed(2)} mm/px, ${real.walls.length} väggremsor, ${real.doors.length} dörrar, ${real.passages.length} passager, ${real.rooms.length} rum`);
   const rows = real === working ? match(real) : printRatios(real);
   const m2 = (v) => (v / 1e6).toFixed(1).padStart(5);
   const scored = rows.filter((x) => x.f.area);
@@ -254,6 +263,7 @@ if (svgPath) {
     svg += `<text x="${c.x}" y="${c.y}" font-size="${W / 60}" text-anchor="middle">${i}: ${real ? (room.areaMm2 / 1e6).toFixed(1) + ' m²' : Math.round(room.areaPx / 1000) + 'k px²'}</text>`;
   });
   for (const g of lines.segments) svg += `<line x1="${g.x1}" y1="${g.y1}" x2="${g.x2}" y2="${g.y2}" stroke="#e33" stroke-width="${W / 1500}"/>`;
+  for (const g of r.segs.filter((x) => x.layer === GAP_LAYER)) svg += `<line x1="${g.x1 - offset.x}" y1="${g.y1 - offset.y}" x2="${g.x2 - offset.x}" y2="${g.y2 - offset.y}" stroke="#d0d" stroke-width="${W / 400}"/>`;
   for (const a of lines.arcs) svg += `<circle cx="${a.x1}" cy="${a.y1}" r="${W / 1000}" fill="#e90"/>`;
   for (const w of r.walls) svg += `<line x1="${w.x1 / s - offset.x}" y1="${w.y1 / s - offset.y}" x2="${w.x2 / s - offset.x}" y2="${w.y2 / s - offset.y}" stroke="black" stroke-width="${w.thicknessMm / s}" stroke-opacity="0.35"/>`;
   for (const d of r.doors) svg += `<line x1="${d.x1 / s - offset.x}" y1="${d.y1 / s - offset.y}" x2="${d.x2 / s - offset.x}" y2="${d.y2 / s - offset.y}" stroke="blue" stroke-width="${W / 300}"/>`;
