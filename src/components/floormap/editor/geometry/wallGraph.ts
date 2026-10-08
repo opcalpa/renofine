@@ -259,9 +259,13 @@ function detectFaces(junctions: Junction[], walls: WallSeg[]): Face[] {
         signed += p.x * q.y - q.x * p.y;
       }
       signed /= 2;
-      // Screen coords have y down: interior faces from this walk come out
-      // with negative signed area; the outer face is the positive one.
-      if (signed >= 0) continue;
+      // The walk turns to the next half-edge clockwise from where it came
+      // from, so every bounded face is traced clockwise on screen (y down) —
+      // positive signed area — and the unbounded outer face comes out
+      // negative. (The opposite test looked right for a single loop, whose
+      // inside and outside are the same polygon, but turned a plan of several
+      // rooms into ONE room the size of the whole outline.)
+      if (signed <= 0) continue;
       const area = Math.abs(signed);
       if (area < 100) continue; // < ~1 m² at standard scale — sliver guard is per-caller
       const centroid = {
