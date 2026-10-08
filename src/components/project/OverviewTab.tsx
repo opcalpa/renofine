@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { Fragment, useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useProjectReminders } from "@/hooks/useProjectReminders";
@@ -16,8 +16,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { useTranslation } from "react-i18next";
 import { useOverviewData } from "./overview/useOverviewData";
-import { PulseCards } from "./overview/PulseCards";
-import { UpcomingPaymentsWidget } from "./overview/UpcomingPaymentsWidget";
+import { PulseTiles } from "./overview/PulseTiles";
+import { UnpaidInvoicesPanel, UnpaidInvoicesTile, useUnpaidInvoices } from "./overview/UnpaidInvoices";
 import { ProjectDocumentsCard } from "./overview/ProjectDocumentsCard";
 // OverviewFeedSection removed — unified into ProjectChatSection
 import { ProjectSettingsDialog } from "./overview/ProjectSettingsDialog";
@@ -30,7 +30,7 @@ import { useProjectLock } from "@/hooks/useProjectLock";
 import { CommentsSection } from "@/components/comments/CommentsSection";
 import { ProjectChatSection } from "./overview/ProjectChatSection";
 import { FieldInboxSection } from "./overview/FieldInboxSection";
-import { SiteReportCard } from "./overview/SiteReportCard";
+import { SiteReportComposer, SiteReportTile } from "./overview/SiteReport";
 import { PlanningTaskList } from "./overview/PlanningTaskList";
 import { PlanningRoomList } from "./overview/PlanningRoomList";
 import { HomeownerPlanningView } from "./overview/HomeownerPlanningView";
@@ -38,6 +38,7 @@ import { GuestPlanningSection } from "./overview/GuestPlanningSection";
 import { ProjectHeader } from "./overview/ProjectHeader";
 import { HouseholdRotDialog } from "./overview/HouseholdRotDialog";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { CompletedProjectSummary } from "./overview/CompletedProjectSummary";
 import { ReminderSection } from "./overview/ReminderSection";
 import { InspirationSection } from "./overview/InspirationSection";
@@ -246,6 +247,12 @@ const OverviewTab = ({
     refetch();
   };
 
+  // The overview's tiles: which one is open, and the unpaid invoices two of them share.
+  const [openTile, setOpenTile] = useState<string | null>(null);
+  const toggleTile = (id: string) => setOpenTile((cur) => (cur === id ? null : id));
+  const isMobile = useIsMobile();
+  const { data: unpaidInvoices = [] } = useUnpaidInvoices(project.id, !isGuest && purchasesTabEnabled);
+
   // ----- Guest: show planning tools (localStorage-backed) -----
   if (isGuest) {
     const handleActivateProject = () => {
@@ -409,6 +416,7 @@ const OverviewTab = ({
       {
         id: "rfq-banner",
         kind: "waiting",
+        placement: "lead",
         rank: { default: 10 },
         absentReason:
           isRfqProject && !isHomeowner && isPlanning
@@ -435,6 +443,7 @@ const OverviewTab = ({
         // What has stopped somebody on site. Renders nothing when nothing waits.
         id: "field-inbox",
         kind: "waiting",
+        placement: "lead",
         rank: { default: 20 },
         absentReason: fieldReason,
         render: () => (
@@ -451,9 +460,11 @@ const OverviewTab = ({
         // The owner's own report, in the same place they read everyone else's.
         id: "site-report",
         kind: "input",
+        placement: "tiles",
         rank: { default: 10, firmaagare: 10, hemagare: 20 },
         absentReason: fieldReason,
-        render: () => <SiteReportCard projectId={project.id} enabled />,
+        render: () => <SiteReportTile open={openTile === "site-report"} onToggle={() => toggleTile("site-report")} />,
+        renderPanel: () => <SiteReportComposer projectId={project.id} />,
       },
       {
         id: "quick-actions",
@@ -478,10 +489,11 @@ const OverviewTab = ({
       {
         id: "pulse",
         kind: "status",
+        placement: "tiles",
         rank: { default: 10 },
         absentReason: null,
         render: () => (
-          <PulseCards
+          <PulseTiles
             taskStats={taskStats}
             budgetStats={budgetStats}
             orderStats={orderStats}
@@ -491,23 +503,34 @@ const OverviewTab = ({
             isBuilder={!isHomeowner}
             loading={overviewLoading}
             showOrders={purchasesTabEnabled}
-            compact
           />
         ),
       },
       {
-        // Unpaid invoices are a decision, not orientation. Renders nothing when none are due.
+        // Unpaid invoices are a decision, not orientation. The tile vanishes when none are due.
         id: "upcoming-payments",
         kind: "waiting",
+        placement: "tiles",
         rank: { default: 30 },
         absentReason: purchasesTabEnabled ? null : "The purchases tab is off for this role.",
         render: () => (
-          <UpcomingPaymentsWidget
-            projectId={project.id}
+          <UnpaidInvoicesTile
+            invoices={unpaidInvoices}
             currency={project.currency}
-            onNavigateToPurchases={onNavigateToPurchases ? (poId) => onNavigateToPurchases(poId) : undefined}
+            open={openTile === "upcoming-payments"}
+            onToggle={() => toggleTile("upcoming-payments")}
           />
         ),
+        renderPanel: () =>
+          unpaidInvoices.length > 0 ? (
+            <UnpaidInvoicesPanel
+              projectId={project.id}
+              invoices={unpaidInvoices}
+              currency={project.currency}
+              onOpenInvoice={onNavigateToPurchases ? (poId) => onNavigateToPurchases(poId) : undefined}
+              onViewAll={onNavigateToPurchases ? () => onNavigateToPurchases() : undefined}
+            />
+          ) : null,
       },
       {
         id: "customer",
@@ -625,6 +648,23 @@ const OverviewTab = ({
       </div>
 
       {layout.lead.map((m) => <div key={m.id}>{m.render()}</div>)}
+
+      {layout.tiles.length > 0 && (() => {
+        const panel = layout.tiles.find((m) => m.id === openTile)?.renderPanel?.();
+        // On a phone the panel opens right under the row it came from, before
+        // the läget tiles; on desktop under the whole grid (the canvas).
+        const action = layout.tiles.filter((m) => m.kind !== "status");
+        const status = layout.tiles.filter((m) => m.kind === "status");
+        const panelBox = panel ? <div className="col-span-full">{panel}</div> : null;
+        return (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+            {action.map((m) => <Fragment key={m.id}>{m.render()}</Fragment>)}
+            {isMobile && panelBox}
+            {status.map((m) => <Fragment key={m.id}>{m.render()}</Fragment>)}
+            {!isMobile && panelBox}
+          </div>
+        );
+      })()}
 
       {/* DOM order is the mobile order (main → side → trail). On desktop the
           side column spans both rows, so main and trail stack on the left

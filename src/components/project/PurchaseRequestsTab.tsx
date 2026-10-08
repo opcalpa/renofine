@@ -297,7 +297,7 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
   // Auto-open a specific entity (material OR purchase order) from a deep link
   useEffect(() => {
     if (!openEntityId) return;
-    // PO match takes precedence — widgets like UpcomingPaymentsWidget pass po.id
+    // PO match takes precedence — widgets like UnpaidInvoicesPanel pass po.id
     const po = purchaseOrders.find((p) => p.id === openEntityId);
     if (po) {
       // Always the detail sheet. It used to depend on the view mode, so a

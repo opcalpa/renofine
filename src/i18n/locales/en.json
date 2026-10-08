@@ -3366,7 +3366,17 @@
     "overdueDays": "Overdue by {{count}} days",
     "dueToday": "Due today",
     "dueTomorrow": "Due tomorrow",
-    "dueInDays": "Due in {{count}} days"
+    "dueInDays": "Due in {{count}} days",
+    "allOverdue": "all overdue",
+    "someOverdue": "{{count}} overdue",
+    "invoiceCount_one": "{{count}} invoice",
+    "invoiceCount_other": "{{count}} invoices",
+    "hide": "Hide",
+    "show": "Show invoices",
+    "viewAllInPurchases": "View all in Purchases",
+    "markPaid": "Paid",
+    "markedPaid": "{{vendor}} marked as paid",
+    "undoFailed": "Could not undo"
   },
   "purchases": {
     "title": "Purchase Orders",
@@ -3735,7 +3745,9 @@
       "overdueCount_one": "{{count}} overdue",
       "blockedCount": "{{count}} blocked",
       "blockedCount_one": "{{count}} blocked",
-      "budgetAt": "Budget at {{percentage}}%"
+      "budgetAt": "Budget at {{percentage}}%",
+      "tasksLeft": "{{count}} left",
+      "endDatePassed": "End date passed"
     },
     "needsAction": {
       "title": "Needs Action",
@@ -8660,7 +8672,9 @@
     "hoursApproved": "Approved",
     "hoursDeclined": "Declined",
     "myHoursTotal": "{{hours}} h in the last 14 days",
-    "showAllHours": "Show all ({{count}})"
+    "showAllHours": "Show all ({{count}})",
+    "report": "Report",
+    "reportKinds": "Done · Hours · Order · Photo"
   },
   "fieldInbox": {
     "title": "From the field",

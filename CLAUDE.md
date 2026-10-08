@@ -214,8 +214,8 @@ Three kinds of module, three behaviours when empty:
 | Kind | Examples | Empty | Full |
 |---|---|---|---|
 | **Väntar på dig** (output needing the user) | Från fältet, approvals, unpaid invoices | **Disappears.** An empty decision tray is noise. | Top of the page. Sorted by cost of delay: someone standing still on site beats an invoice due in ten days. |
-| **Berätta något** (input) | Från bygget, quick capture, "+ Faktura" | **Shrinks** to one row that expands on touch. Always present: nobody can predict when someone wants to report. | Expands only when touched. |
-| **Läget** (orientation) | PulseCards, upcoming payments | **Shrinks** to one line ("inget nytt sedan i går"). | A card, never the full width. |
+| **Berätta något** (input) | Från bygget, quick capture, "+ Faktura" | **Shrinks** to one tile (or one row) that opens on touch. Always present: nobody can predict when someone wants to report. | Expands only when touched. |
+| **Läget** (orientation) | Arbeten, Tidslinje, Budget, Beställningar | **Shrinks** to one line ("inget nytt sedan i går"). | A tile, never the full width. |
 
 Hard rules:
 - **Input never pushes "väntar på dig" down.** An idle composer above three
@@ -232,8 +232,16 @@ Hard rules:
   `docs/intervjukit-2026-08.md`). PostHog has too few active users to rank by.
 - **Desktop never stretches a mobile control.** Full-width buttons and
   `flex-grow` on primary actions are mobile-only (`md:` resets them). On
-  desktop a "väntar" item is a row with its actions right-aligned; "berätta"
-  is one line; läget sits in a side column.
+  desktop a "väntar" item is a row with its actions right-aligned.
+
+**Översikt is a grid of equal tiles** (decided 2026-10-07, Claude Design canvas
+"Översikt som brickor"; built 2026-10-08). Att betala (väntar), Rapportera
+(berätta) and the four läget tiles share ONE grid — 3 columns desktop, 2 on a
+phone — in that order. A tile never shows its list; a click opens it full
+width under the grid (on a phone: right under the row it came from). So
+Rapportera is a tile the size of the others, not a wide composer, and läget
+is not a side column. Registry placement `tiles` + `renderPanel`. Lists that
+can stop someone on site (Från fältet) stay above the grid as `lead`.
 
 Mechanism: ONE module registry (roles, phases, kind, rank per role, `isEmpty`),
 read by one layout that filters, sorts and places into columns — not a dozen

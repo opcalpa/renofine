@@ -15,6 +15,8 @@ interface TileProps {
   /** Extra content under the value (rows of a summary tile). */
   children?: ReactNode;
   className?: string;
+  /** Läget tiles colour the number by how it is going; the kicker stays quiet. */
+  valueClassName?: string;
   ariaExpanded?: boolean;
 }
 
@@ -43,6 +45,7 @@ export function Tile({
   onClick,
   children,
   className,
+  valueClassName,
   ariaExpanded,
 }: TileProps) {
   const c = TONE[tone];
@@ -52,7 +55,7 @@ export function Tile({
         {icon}
         {kicker}
       </span>
-      <span className={cn("font-display text-2xl font-normal leading-tight tabular-nums", c.value)}>{value}</span>
+      <span className={cn("font-display text-2xl font-normal leading-tight tabular-nums", valueClassName ?? c.value)}>{value}</span>
       {sub && <span className="text-xs text-muted-foreground">{sub}</span>}
       {children}
       {hint && <span className="mt-auto pt-1 text-xs text-primary">{hint}</span>}

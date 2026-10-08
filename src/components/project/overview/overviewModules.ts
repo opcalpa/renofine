@@ -21,11 +21,12 @@ export type OverviewModuleKind = "waiting" | "input" | "status";
 export type OverviewRole = "firmaagare" | "hemagare" | "kund" | "medarbetare";
 
 /**
- * lead: full width above the columns · default: column by kind ·
- * trail: bottom of the main column — after the side column on mobile,
- * under the main modules on desktop (so the left column never runs short).
+ * lead: full width above the columns · tiles: the grid of equal tiles under
+ * the lead (decided 2026-10-07, canvas "Översikt som brickor") ·
+ * default: column by kind · trail: bottom of the main column — after the side
+ * column on mobile, under the main modules on desktop.
  */
-export type OverviewPlacement = "lead" | "column" | "trail";
+export type OverviewPlacement = "lead" | "tiles" | "column" | "trail";
 
 export interface OverviewModuleDef {
   id: string;
@@ -35,11 +36,15 @@ export interface OverviewModuleDef {
   rank: Partial<Record<OverviewRole, number>> & { default: number };
   /** null when the module exists for this viewer; otherwise the reason it does not. */
   absentReason: string | null;
+  /** For `tiles`: returns grid children — one tile, or several (läget). */
   render: () => ReactNode;
+  /** For `tiles`: what the tile opens, shown full width under the grid. */
+  renderPanel?: () => ReactNode;
 }
 
 export interface OverviewLayout {
   lead: OverviewModuleDef[];
+  tiles: OverviewModuleDef[];
   main: OverviewModuleDef[];
   side: OverviewModuleDef[];
   trail: OverviewModuleDef[];
@@ -69,7 +74,7 @@ export function layoutOverviewModules(
   defs: OverviewModuleDef[],
   role: OverviewRole
 ): OverviewLayout {
-  const layout: OverviewLayout = { lead: [], main: [], side: [], trail: [], absent: [] };
+  const layout: OverviewLayout = { lead: [], tiles: [], main: [], side: [], trail: [], absent: [] };
 
   const present = defs.filter((def) => {
     if (def.absentReason === null) return true;
@@ -84,6 +89,7 @@ export function layoutOverviewModules(
   for (const def of sorted) {
     const placement = def.placement ?? "column";
     if (placement === "lead") layout.lead.push(def);
+    else if (placement === "tiles") layout.tiles.push(def);
     else if (placement === "trail") layout.trail.push(def);
     else if (def.kind === "status") layout.side.push(def);
     else layout.main.push(def);
