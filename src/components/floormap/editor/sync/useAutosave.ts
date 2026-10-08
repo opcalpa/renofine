@@ -1,0 +1,163 @@
+/**
+ * Autosave for the v2 editor.
+ *
+ * Committed changes are saved after a short debounce, deletions at once, and
+ * whatever is still unsaved when the page is hidden, unloaded or the editor
+ * unmounts is flushed. Before this, a reload inside the debounce window
+ * silently brought deleted walls back.
+ *
+ * Saves are serialised: `saveShapesForPlan` upserts and then deletes every row
+ * not in the snapshot it was given, so two overlapping saves could let the
+ * older one delete what the newer one just added.
+ */
+
+import { useCallback, useEffect, useRef } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useFloorMapStore } from '../../store';
+import { FloorMapShape } from '../../types';
+import { saveShapesForPlan } from '../../utils/plans';
+import { useEditorUiStore } from '../state/uiStore';
+import { flushShapesWithKeepalive } from './keepaliveFlush';
+
+const AUTOSAVE_DEBOUNCE_MS = 2500;
+
+interface Snapshot {
+  planId: string;
+  shapes: FloorMapShape[];
+}
+
+interface AutosaveOptions {
+  enabled: boolean;
+  onFailure: () => void;
+}
+
+export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Promise<boolean> {
+  const dirtyCounter = useEditorUiStore((s) => s.dirtyCounter);
+  const dirtyUrgent = useEditorUiStore((s) => s.dirtyUrgent);
+
+  const pendingRef = useRef(false);
+  /** Bumped on plan switch so a timer armed for the old plan never fires. */
+  const planGenerationRef = useRef(0);
+  const inFlightRef = useRef<Promise<boolean> | null>(null);
+  const queuedRef = useRef<Promise<boolean> | null>(null);
+  const onFailureRef = useRef(onFailure);
+  onFailureRef.current = onFailure;
+
+  const runSave = useCallback(async (snapshot?: Snapshot): Promise<boolean> => {
+    const { currentPlanId, shapes } = useFloorMapStore.getState();
+    const planId = snapshot?.planId ?? currentPlanId;
+    if (!planId) return false;
+    pendingRef.current = false;
+    const ok = await saveShapesForPlan(planId, snapshot?.shapes ?? shapes);
+    if (!ok) {
+      pendingRef.current = true;
+      onFailureRef.current();
+    }
+    return ok;
+  }, []);
+
+  const save = useCallback(
+    (snapshot?: Snapshot): Promise<boolean> => {
+      if (inFlightRef.current) {
+        // A snapshot (plan switch) cannot wait: by then the store holds the
+        // next plan. Anything else joins one follow-up save that reads fresh state.
+        if (snapshot) {
+          const chained = inFlightRef.current.then(() => runSave(snapshot));
+          return chained;
+        }
+        if (!queuedRef.current) {
+          queuedRef.current = inFlightRef.current.then(() => {
+            queuedRef.current = null;
+            return save();
+          });
+        }
+        return queuedRef.current;
+      }
+      const run = runSave(snapshot).finally(() => {
+        inFlightRef.current = null;
+      });
+      inFlightRef.current = run;
+      return run;
+    },
+    [runSave]
+  );
+
+  // Debounced save on committed changes; destructive ones skip the wait.
+  useEffect(() => {
+    if (!enabled || dirtyCounter === 0) return;
+    pendingRef.current = true;
+    const generation = planGenerationRef.current;
+    const timer = setTimeout(() => {
+      if (generation === planGenerationRef.current) void save();
+    }, dirtyUrgent ? 0 : AUTOSAVE_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [dirtyCounter, dirtyUrgent, enabled, save]);
+
+  // Switching plan with unsaved edits: save them to the plan they belong to,
+  // before the next plan's shapes replace them in the store.
+  useEffect(() => {
+    if (!enabled) return;
+    return useFloorMapStore.subscribe((state, prev) => {
+      if (state.currentPlanId === prev.currentPlanId) return;
+      planGenerationRef.current += 1;
+      if (!prev.currentPlanId || !pendingRef.current) return;
+      pendingRef.current = false;
+      void save({ planId: prev.currentPlanId, shapes: prev.shapes });
+    });
+  }, [enabled, save]);
+
+  // Leaving the editor inside the debounce window (another tab in the app).
+  useEffect(
+    () => () => {
+      if (pendingRef.current) void save();
+    },
+    [save]
+  );
+
+  // The keepalive flush needs a token synchronously while the page unloads.
+  const accessTokenRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    void supabase.auth.getSession().then(({ data }) => {
+      accessTokenRef.current = data.session?.access_token ?? null;
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      accessTokenRef.current = session?.access_token ?? null;
+    });
+    return () => data.subscription.unsubscribe();
+  }, [enabled]);
+
+  // Page hidden or unloading with unsaved (or still-sending) changes: a normal
+  // request is cancelled with the page, a keepalive one is not.
+  useEffect(() => {
+    if (!enabled) return;
+    let flushedAt = -1;
+    const flush = () => {
+      if (!pendingRef.current && !inFlightRef.current) return;
+      const { currentPlanId, currentProjectId, shapes } = useFloorMapStore.getState();
+      const counter = useEditorUiStore.getState().dirtyCounter;
+      const token = accessTokenRef.current;
+      if (!currentPlanId || !token || flushedAt === counter) return;
+      flushedAt = counter;
+      flushShapesWithKeepalive({
+        planId: currentPlanId,
+        projectId: currentProjectId,
+        accessToken: token,
+        shapes,
+      });
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('beforeunload', flush);
+    };
+  }, [enabled]);
+
+  return useCallback(() => save(), [save]);
+}

@@ -114,7 +114,10 @@ export function commit(label: string, patches: Patch[]): Patch[] {
   } else {
     pushEntry({ label, patches: all });
   }
-  useEditorUiStore.getState().markDirty();
+  // A deletion is saved at once: a reload inside the debounce window used to
+  // bring the deleted shapes back. Mid-gesture removals wait for the gesture.
+  const destructive = !state.pending && patches.some((p) => p.op === 'remove');
+  useEditorUiStore.getState().markDirty(destructive);
   return patches;
 }
 
@@ -137,6 +140,7 @@ export function transaction<T>(label: string, fn: () => T): T {
     const { patches } = state.pending;
     state.pending = null;
     if (patches.length > 0) pushEntry({ label, patches });
+    if (patches.some((p) => p.op === 'remove')) useEditorUiStore.getState().markDirty(true);
     return result;
   } catch (err) {
     const { patches } = state.pending;

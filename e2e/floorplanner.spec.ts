@@ -605,6 +605,9 @@ test.describe('Floor planner v2', () => {
 
     // Place an electrical object inside the room via the rail's object panel
     await page.getByTestId('tool-objects').click();
+    // The panel opens on the shelf for the viewer's role (a guest: furniture),
+    // so find the outlet by name rather than assuming Electrical is open.
+    await page.getByPlaceholder(/Sök objekt|Search objects/).fill('Enkeluttag');
     await page.getByRole('button', { name: /Enkeluttag/ }).first().click();
     await page.mouse.move(box.x + 450, box.y + 400);
     await page.mouse.down();

@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { useIsProfessional } from '@/hooks/useIsProfessional';
 import { UnifiedObjectDefinition, ObjectCategory } from './types';
 import { ELECTRICAL_OBJECTS } from './definitions/electrical';
 import { KITCHEN_OBJECTS } from './definitions/kitchen';
@@ -61,6 +62,25 @@ const CATEGORIES: Array<{
   },
 ];
 
+/**
+ * Which shelf comes first depends on who is looking: a homeowner furnishing a
+ * room should not wade through outlets and dimmers to find a sofa, while a
+ * professional plans installations first. Unlisted categories keep their order.
+ */
+const CATEGORY_ORDER: Record<'homeowner' | 'professional', ObjectCategory[]> = {
+  homeowner: ['furniture', 'kitchen', 'plumbing', 'electrical'],
+  professional: ['electrical', 'plumbing', 'kitchen', 'furniture'],
+};
+
+function orderCategories(isProfessional: boolean) {
+  const order = CATEGORY_ORDER[isProfessional ? 'professional' : 'homeowner'];
+  const rank = (id: ObjectCategory) => {
+    const i = order.indexOf(id);
+    return i === -1 ? order.length : i;
+  };
+  return [...CATEGORIES].sort((a, b) => rank(a.id) - rank(b.id));
+}
+
 interface ObjectLibraryPanelProps {
   /** Callback when object is selected */
   onSelectObject: (definition: UnifiedObjectDefinition) => void;
@@ -70,6 +90,8 @@ interface ObjectLibraryPanelProps {
   viewMode?: 'floorplan' | 'elevation';
   /** Optional className */
   className?: string;
+  /** Focus the search field on open (desktop popovers; avoid on touch sheets). */
+  autoFocusSearch?: boolean;
 }
 
 /**
@@ -113,33 +135,39 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
   selectedObjectId,
   viewMode = 'floorplan',
   className,
+  autoFocusSearch,
 }) => {
   const { t } = useTranslation();
+  const { isProfessional } = useIsProfessional();
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
-    new Set(['electrical']) // Electrical expanded by default
-  );
+  const orderedCategories = useMemo(() => orderCategories(isProfessional), [isProfessional]);
+  // Until the person toggles a shelf, the first one for their role is open.
+  const [toggledCategories, setToggledCategories] = useState<Set<string> | null>(null);
+  const isSearching = searchQuery.trim().length > 0;
+  const expandedCategories = toggledCategories ?? new Set([orderedCategories[0].id]);
+  // A search shows every match, whichever shelves happen to be open.
+  const isExpanded = (id: string) => isSearching || expandedCategories.has(id);
 
   // Filter objects based on search
   const filteredCategories = useMemo(() => {
     if (!searchQuery.trim()) {
-      return CATEGORIES;
+      return orderedCategories;
     }
 
     const query = searchQuery.toLowerCase();
-    return CATEGORIES.map(category => ({
+    return orderedCategories.map(category => ({
       ...category,
       objects: category.objects.filter(obj =>
         obj.name.toLowerCase().includes(query) ||
         obj.tags.some(tag => tag.toLowerCase().includes(query))
       ),
     })).filter(category => category.objects.length > 0);
-  }, [searchQuery]);
+  }, [searchQuery, orderedCategories]);
 
   // Toggle category expansion
   const toggleCategory = (categoryId: string) => {
-    setExpandedCategories(prev => {
-      const next = new Set(prev);
+    setToggledCategories(() => {
+      const next = new Set(expandedCategories);
       if (next.has(categoryId)) {
         next.delete(categoryId);
       } else {
@@ -160,6 +188,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9"
+            autoFocus={autoFocusSearch}
           />
         </div>
       </div>
@@ -174,7 +203,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                 onClick={() => toggleCategory(category.id)}
                 className="flex items-center gap-2 w-full px-2 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-md transition-colors"
               >
-                {expandedCategories.has(category.id) ? (
+                {isExpanded(category.id) ? (
                   <ChevronDown className="h-4 w-4" />
                 ) : (
                   <ChevronRight className="h-4 w-4" />
@@ -187,7 +216,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
               </button>
 
               {/* Objects grid */}
-              {expandedCategories.has(category.id) && (
+              {isExpanded(category.id) && (
                 <div className="grid grid-cols-3 gap-2 mt-2 px-1">
                   {category.objects.map(obj => {
                     const isSelected = selectedObjectId === obj.id;

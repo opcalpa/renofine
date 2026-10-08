@@ -56,6 +56,8 @@ interface EditorUiState {
   canRedo: boolean;
   /** Bumped on every committed change — used by autosave. */
   dirtyCounter: number;
+  /** The latest change was destructive (a delete) — autosave skips its debounce. */
+  dirtyUrgent: boolean;
   /** Room shape awaiting the naming dialog (dblclick or new auto-room). */
   namingShapeId: string | null;
   /** rooms-table id whose details panel should open (dblclick on a linked room). */
@@ -101,7 +103,7 @@ interface EditorUiState {
   setSnapFeedback: (glyphs: SnapGlyph[], guides: SnapGuideLine[]) => void;
   setMarquee: (m: { start: Point; end: Point } | null) => void;
   setHistoryFlags: (canUndo: boolean, canRedo: boolean) => void;
-  markDirty: () => void;
+  markDirty: (urgent?: boolean) => void;
   setNamingShapeId: (id: string | null) => void;
   setRoomDetailsRoomId: (id: string | null) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
@@ -125,6 +127,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   canUndo: false,
   canRedo: false,
   dirtyCounter: 0,
+  dirtyUrgent: false,
   namingShapeId: null,
   roomDetailsRoomId: null,
   openingGhost: null,
@@ -144,7 +147,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setSnapFeedback: (glyphs, guides) => set({ snapGlyphs: glyphs, snapGuides: guides }),
   setMarquee: (m) => set({ marquee: m }),
   setHistoryFlags: (canUndo, canRedo) => set({ canUndo, canRedo }),
-  markDirty: () => set((s) => ({ dirtyCounter: s.dirtyCounter + 1 })),
+  markDirty: (urgent = false) =>
+    set((s) => ({ dirtyCounter: s.dirtyCounter + 1, dirtyUrgent: urgent })),
   setNamingShapeId: (id) => set({ namingShapeId: id }),
   setRoomDetailsRoomId: (id) => set({ roomDetailsRoomId: id }),
   setOpeningGhost: (g) => set({ openingGhost: g }),

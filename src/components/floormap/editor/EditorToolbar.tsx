@@ -334,6 +334,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
                 }}
                 selectedObjectId={pendingObjectId || undefined}
                 viewMode="floorplan"
+                autoFocusSearch
               />
             ) : (
               <TemplatesPanelV2 onPlaced={() => setObjectsOpen(false)} />

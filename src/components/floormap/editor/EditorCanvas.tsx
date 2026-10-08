@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import { supabase } from '@/integrations/supabase/client';
-import { loadShapesForPlan, saveShapesForPlan } from '../utils/plans';
+import { loadShapesForPlan } from '../utils/plans';
 import {
   enrichShapesWithRoomData,
   enrichStoreShapesWithRoomData,
@@ -45,11 +45,11 @@ import { migrateShapes } from './migration/migrateShapes';
 import { computeObjectPlacement, placeObjectWithLinkage } from './objects/placeObject';
 import { placeRoomOnPlan } from './placeRoomFromList';
 import { useEditorUiStore } from './state/uiStore';
+import { useAutosave } from './sync/useAutosave';
 import { mmToWorld } from './core/units';
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
-const AUTOSAVE_DEBOUNCE_MS = 2500;
 
 // v2 defaults wall dimensions ON (click-a-label editing depends on seeing
 // them) while the shared store default is off for v1's hover-tooltip model.
@@ -313,22 +313,14 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
 
   useEffect(() => () => controller.dispose(), [controller]);
 
-  const save = useCallback(async (): Promise<boolean> => {
-    const { currentPlanId: planId, shapes: current } = useFloorMapStore.getState();
-    if (!planId) return false;
-    const ok = await saveShapesForPlan(planId, current);
-    if (!ok) toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen'));
-    return ok;
-  }, [t]);
-
-  // Debounced autosave on committed changes. The demo never saves — the write
-  // would be refused by RLS anyway, and a guest deserves to hear that their
-  // drawing is temporary ONCE, not a failure notice every few seconds.
-  useEffect(() => {
-    if (isReadOnly || isDemo || dirtyCounter === 0) return;
-    const timer = setTimeout(save, AUTOSAVE_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [dirtyCounter, isReadOnly, isDemo, save]);
+  const notifySaveFailed = useCallback(
+    () => toast.error(t('floormap.saveFailed', 'Kunde inte spara planritningen')),
+    [t]
+  );
+  // The demo never saves — the write would be refused by RLS anyway, and a
+  // guest deserves to hear that their drawing is temporary ONCE, not a failure
+  // notice every few seconds.
+  const save = useAutosave({ enabled: !isReadOnly && !isDemo, onFailure: notifySaveFailed });
 
   // Say it once, the first time a guest actually changes something. Silence
   // would be its own small lie: the drawing looks as permanent as any other.

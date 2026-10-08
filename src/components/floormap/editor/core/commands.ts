@@ -125,6 +125,15 @@ export function isWall(shape: FloorMapShape): boolean {
   return shape.type === 'wall' && !!(shape.coordinates as LineCoordinates) && 'x1' in (shape.coordinates as object);
 }
 
+/** An opening, elevation shape or wall-mounted object whose host is one of `wallIds`. */
+export function isHungOnWall(shape: FloorMapShape, wallIds: Set<string>): boolean {
+  return (
+    (shape.parentWallId !== undefined && wallIds.has(shape.parentWallId)) ||
+    (shape.attachedToWall !== undefined && wallIds.has(shape.attachedToWall)) ||
+    (shape.wallRelative?.wallId !== undefined && wallIds.has(shape.wallRelative.wallId))
+  );
+}
+
 export interface ShapeAddParams {
   shape: Omit<FloorMapShape, 'id' | 'planId'> & Partial<Pick<FloorMapShape, 'id' | 'planId'>>;
 }
@@ -455,7 +464,15 @@ export const commands = {
         return;
       }
     }
-    const patches: Patch[] = targeted.map((s) => ({ op: 'remove' as const, shape: s }));
+    // What hangs on a deleted wall goes with it, in the same undo step: an
+    // opening or a wall-mounted object without its wall is invisible but would
+    // still be saved and counted.
+    const removedWallIds = new Set(targeted.filter((s) => s.type === 'wall').map((s) => s.id));
+    const dependents =
+      removedWallIds.size === 0
+        ? []
+        : shapes.filter((s) => !ids.has(s.id) && isHungOnWall(s, removedWallIds));
+    const patches: Patch[] = [...targeted, ...dependents].map((s) => ({ op: 'remove' as const, shape: s }));
     commit('Radera', patches);
     useFloorMapStore.getState().clearSelection();
   },
