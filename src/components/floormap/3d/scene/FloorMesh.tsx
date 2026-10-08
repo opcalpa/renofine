@@ -7,6 +7,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
+import { floorColor } from '../utils/sceneModel';
 
 interface FloorMeshProps {
   room: FloorMapShape;
@@ -40,12 +41,9 @@ export function FloorMesh({ room, isSelected, onClick }: FloorMeshProps) {
 
   if (!floorShape) return null;
 
-  // Get room color or use default
-  const floorColor = useMemo(() => {
-    if (isSelected) return '#E3F2FD';
-    if (room.color) return room.color;
-    return '#e8e4df';
-  }, [room.color, isSelected]);
+  // Same finish tint as the 2D plan (surfaceTint from floor_spec), else the
+  // room's plan colour as it reads over white.
+  const color = isSelected ? '#E3F2FD' : floorColor(room);
 
   return (
     <mesh
@@ -59,7 +57,7 @@ export function FloorMesh({ room, isSelected, onClick }: FloorMeshProps) {
     >
       <shapeGeometry args={[floorShape]} />
       <meshStandardMaterial
-        color={floorColor}
+        color={color}
         roughness={0.9}
         metalness={0.0}
         side={THREE.DoubleSide}

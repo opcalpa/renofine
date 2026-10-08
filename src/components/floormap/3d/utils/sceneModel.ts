@@ -1,0 +1,319 @@
+/**
+ * Scene model for the 3D view — turns plan shapes (already in mm) into what
+ * the meshes draw: wall pieces around openings, per-side wall finishes,
+ * resolved openings and the plan's bounding box for camera framing.
+ *
+ * Plan (x, y) maps to Three.js (x, elevation, y) — see floorPlanToThreeJS.
+ */
+
+import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
+import { pointInPolygon } from '../../utils/roomItemLink';
+
+export const DEFAULT_WALL_HEIGHT_MM = 2400;
+export const DEFAULT_WALL_THICKNESS_MM = 150;
+const NEUTRAL_WALL = '#f3f1ed';
+const NEUTRAL_FLOOR = '#e8e4df';
+
+const DOOR_HEIGHT_MM = 2100;
+const WINDOW_SILL_MM = 900;
+const WINDOW_HEIGHT_MM = 1200;
+const DEFAULT_OPENING_WIDTH_MM: Record<OpeningKind, number> = {
+  door: 890,
+  window: 1200,
+  sliding: 1590,
+  passage: 900,
+};
+
+export type OpeningKind = 'door' | 'window' | 'sliding' | 'passage';
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+export interface SceneBounds {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  maxY: number;
+}
+
+export interface ResolvedOpening {
+  id: string;
+  kind: OpeningKind;
+  wallId: string | null;
+  start: Point;
+  end: Point;
+  bottom: number;
+  top: number;
+  thickness: number;
+}
+
+export interface WallPiece {
+  start: number;
+  end: number;
+  bottom: number;
+  top: number;
+}
+
+export interface WallRenderData {
+  pieces: WallPiece[];
+  /** Colour of the face on the wall's normal side (-uy, ux). */
+  frontColor: string;
+  backColor: string;
+}
+
+function isCssColor(value: string | null | undefined): value is string {
+  return !!value && (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) || /^rgba?\(/i.test(value));
+}
+
+/**
+ * An rgba() room colour as it reads in 2D (composited over white), so a
+ * translucent plan tint becomes the same pale tone in 3D instead of a
+ * saturated opaque fill.
+ */
+export function flattenTint(color: string | null | undefined): string | null {
+  if (!isCssColor(color)) return null;
+  const m = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+  if (!m) return color;
+  const alpha = m[4] === undefined ? 1 : parseFloat(m[4]);
+  const mix = (c: string) => Math.round(parseInt(c, 10) * alpha + 255 * (1 - alpha));
+  return `rgb(${mix(m[1])}, ${mix(m[2])}, ${mix(m[3])})`;
+}
+
+/** Floor colour: the room's finish tint (same as 2D), else its plan tint. */
+export function floorColor(room: FloorMapShape): string {
+  return room.surfaceTint || flattenTint(room.color) || NEUTRAL_FLOOR;
+}
+
+function lineCoords(shape: FloorMapShape): LineCoordinates | null {
+  const c = shape.coordinates as LineCoordinates | undefined;
+  return c && typeof c.x1 === 'number' ? c : null;
+}
+
+function polygonPoints(shape: FloorMapShape): Point[] | null {
+  const c = shape.coordinates as PolygonCoordinates | undefined;
+  return c?.points && c.points.length >= 3 ? c.points : null;
+}
+
+function polygonArea(points: Point[]): number {
+  let area = 0;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    area += (points[j].x + points[i].x) * (points[j].y - points[i].y);
+  }
+  return Math.abs(area / 2);
+}
+
+export function getSceneBounds(
+  walls: FloorMapShape[],
+  rooms: FloorMapShape[],
+  extraPoints: Point[] = []
+): SceneBounds | null {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  let maxY = 0;
+  const add = (p: Point) => {
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minZ = Math.min(minZ, p.y);
+    maxZ = Math.max(maxZ, p.y);
+  };
+  for (const wall of walls) {
+    const c = lineCoords(wall);
+    if (!c) continue;
+    add({ x: c.x1, y: c.y1 });
+    add({ x: c.x2, y: c.y2 });
+    maxY = Math.max(maxY, wall.heightMM || DEFAULT_WALL_HEIGHT_MM);
+  }
+  for (const room of rooms) polygonPoints(room)?.forEach(add);
+  extraPoints.forEach(add);
+  if (minX === Infinity) return null;
+  return { minX, maxX, minZ, maxZ, maxY: maxY || DEFAULT_WALL_HEIGHT_MM };
+}
+
+function openingKind(shape: FloorMapShape): OpeningKind {
+  if (shape.openingKind) return shape.openingKind;
+  if (shape.type === 'window_line') return 'window';
+  if (shape.type === 'sliding_door_line') return 'sliding';
+  if (shape.type === 'door_line' || shape.type === 'door') return 'door';
+  return 'passage';
+}
+
+interface WallFrame {
+  a: Point;
+  u: Point;
+  length: number;
+  thickness: number;
+  height: number;
+}
+
+function frameOf(wall: FloorMapShape): WallFrame | null {
+  const c = lineCoords(wall);
+  if (!c) return null;
+  const length = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  if (length === 0) return null;
+  return {
+    a: { x: c.x1, y: c.y1 },
+    u: { x: (c.x2 - c.x1) / length, y: (c.y2 - c.y1) / length },
+    length,
+    thickness: wall.thicknessMM || DEFAULT_WALL_THICKNESS_MM,
+    height: wall.heightMM || DEFAULT_WALL_HEIGHT_MM,
+  };
+}
+
+function project(p: Point, f: WallFrame): { along: number; offset: number } {
+  const rx = p.x - f.a.x;
+  const ry = p.y - f.a.y;
+  return { along: rx * f.u.x + ry * f.u.y, offset: Math.abs(-rx * f.u.y + ry * f.u.x) };
+}
+
+function at(f: WallFrame, along: number): Point {
+  return { x: f.a.x + f.u.x * along, y: f.a.y + f.u.y * along };
+}
+
+/**
+ * Every door/window/passage with its host wall and vertical extent. v2
+ * openings are placed from positionOnWall + widthMM (authoritative); legacy
+ * line openings are matched to the wall their centerline lies on.
+ */
+export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[]): ResolvedOpening[] {
+  const frames = new Map<string, WallFrame>();
+  for (const wall of walls) {
+    const f = frameOf(wall);
+    if (f) frames.set(wall.id, f);
+  }
+  const result: ResolvedOpening[] = [];
+  for (const opening of openings) {
+    const kind = openingKind(opening);
+    const meta = opening.metadata ?? {};
+    const hostId = opening.parentWallId ?? opening.attachedToWall;
+    const host = hostId ? frames.get(hostId) : undefined;
+    let wallId: string | null = null;
+    let start: Point | null = null;
+    let end: Point | null = null;
+
+    if (host && hostId && typeof opening.positionOnWall === 'number') {
+      const width = Math.min((meta.widthMM as number) || DEFAULT_OPENING_WIDTH_MM[kind], host.length);
+      const center = Math.max(width / 2, Math.min(host.length - width / 2, opening.positionOnWall * host.length));
+      wallId = hostId;
+      start = at(host, center - width / 2);
+      end = at(host, center + width / 2);
+    } else {
+      const c = lineCoords(opening);
+      if (!c) continue;
+      start = { x: c.x1, y: c.y1 };
+      end = { x: c.x2, y: c.y2 };
+      let best = Infinity;
+      for (const [id, f] of frames) {
+        if (hostId && id !== hostId) continue;
+        const p1 = project(start, f);
+        const p2 = project(end, f);
+        const offset = Math.max(p1.offset, p2.offset);
+        const overlaps = Math.max(p1.along, p2.along) > 0 && Math.min(p1.along, p2.along) < f.length;
+        if (overlaps && offset <= f.thickness / 2 + 60 && offset < best) {
+          best = offset;
+          wallId = id;
+        }
+      }
+    }
+
+    const hostFrame = wallId ? frames.get(wallId) : undefined;
+    const wallHeight = hostFrame?.height ?? DEFAULT_WALL_HEIGHT_MM;
+    const isWindow = kind === 'window';
+    const bottom = isWindow ? ((meta.sillHeightMM as number) ?? WINDOW_SILL_MM) : 0;
+    const height = (meta.heightMM as number) || (isWindow ? WINDOW_HEIGHT_MM : DOOR_HEIGHT_MM);
+    result.push({
+      id: opening.id,
+      kind,
+      wallId,
+      start,
+      end,
+      bottom,
+      top: Math.min(bottom + height, wallHeight),
+      thickness: hostFrame?.thickness ?? DEFAULT_WALL_THICKNESS_MM,
+    });
+  }
+  return result;
+}
+
+function wallColorFallback(wall: FloorMapShape): string {
+  if (isCssColor(wall.treatmentColor)) return wall.treatmentColor;
+  if (isCssColor(wall.color)) return flattenTint(wall.color) ?? wall.color;
+  return NEUTRAL_WALL;
+}
+
+/** The smallest room whose polygon contains any of the sample points. */
+function roomAt(samples: Point[], rooms: Array<{ room: FloorMapShape; points: Point[]; area: number }>) {
+  let best: { room: FloorMapShape; area: number } | null = null;
+  for (const entry of rooms) {
+    if (best && entry.area >= best.area) continue;
+    if (samples.some((p) => pointInPolygon(p, entry.points))) best = entry;
+  }
+  return best?.room ?? null;
+}
+
+/**
+ * Per wall: the solid pieces left after cutting its openings out, and the
+ * colour of each long face — the wall colour of the room on that side.
+ */
+export function buildWallRenderData(
+  walls: FloorMapShape[],
+  rooms: FloorMapShape[],
+  openings: ResolvedOpening[]
+): Map<string, WallRenderData> {
+  const roomEntries = rooms
+    .map((room) => ({ room, points: polygonPoints(room) }))
+    .filter((e): e is { room: FloorMapShape; points: Point[] } => !!e.points)
+    .map((e) => ({ ...e, area: polygonArea(e.points) }));
+
+  const result = new Map<string, WallRenderData>();
+  for (const wall of walls) {
+    const f = frameOf(wall);
+    if (!f) continue;
+
+    const cuts = openings
+      .filter((o) => o.wallId === wall.id)
+      .map((o) => {
+        const a = project(o.start, f).along;
+        const b = project(o.end, f).along;
+        return {
+          start: Math.max(0, Math.min(a, b)),
+          end: Math.min(f.length, Math.max(a, b)),
+          bottom: o.bottom,
+          top: o.top,
+        };
+      })
+      .filter((c) => c.end > c.start)
+      .sort((a, b) => a.start - b.start);
+
+    const pieces: WallPiece[] = [];
+    let cursor = 0;
+    for (const cut of cuts) {
+      const start = Math.max(cut.start, cursor);
+      if (start > cursor) pieces.push({ start: cursor, end: start, bottom: 0, top: f.height });
+      if (cut.end > start) {
+        if (cut.bottom > 0) pieces.push({ start, end: cut.end, bottom: 0, top: cut.bottom });
+        if (cut.top < f.height) pieces.push({ start, end: cut.end, bottom: cut.top, top: f.height });
+      }
+      cursor = Math.max(cursor, cut.end);
+    }
+    if (cursor < f.length) pieces.push({ start: cursor, end: f.length, bottom: 0, top: f.height });
+
+    const offset = f.thickness / 2 + 100;
+    const n = { x: -f.u.y, y: f.u.x };
+    const samplesOn = (sign: number) =>
+      [0.25, 0.5, 0.75].map((t) => {
+        const p = at(f, f.length * t);
+        return { x: p.x + n.x * offset * sign, y: p.y + n.y * offset * sign };
+      });
+    const fallback = wallColorFallback(wall);
+    const frontRoom = roomAt(samplesOn(1), roomEntries);
+    const backRoom = roomAt(samplesOn(-1), roomEntries);
+    result.set(wall.id, {
+      pieces,
+      frontColor: (isCssColor(frontRoom?.wallSurfaceColor) && frontRoom?.wallSurfaceColor) || fallback,
+      backColor: (isCssColor(backRoom?.wallSurfaceColor) && backRoom?.wallSurfaceColor) || fallback,
+    });
+  }
+  return result;
+}

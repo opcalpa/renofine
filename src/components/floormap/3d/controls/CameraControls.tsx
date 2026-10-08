@@ -5,13 +5,23 @@
  */
 
 import { useRef, useEffect, useCallback } from 'react';
-import { useThree, useFrame } from '@react-three/fiber';
+import { useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
+import type { SceneBounds } from '../utils/sceneModel';
+
+// 3/4 view: 42° from vertical, seen from the plan's bottom edge and a
+// little from the left, so the plan keeps its 2D orientation (x right).
+const FIT_POLAR = (42 * Math.PI) / 180;
+const FIT_AZIMUTH = (-25 * Math.PI) / 180;
+const FIT_MARGIN = 1.08;
 
 interface CameraControlsProps {
-  initialTarget?: [number, number, number];
+  /** Plan bounding box (mm) to frame. */
+  bounds: SceneBounds | null;
+  /** Framing happens once per key: change it (plan switch, reset) to re-fit. */
+  fitKey: string;
   minDistance?: number;
   maxDistance?: number;
   minPolarAngle?: number;
@@ -20,7 +30,8 @@ interface CameraControlsProps {
 }
 
 export function CameraControls({
-  initialTarget = [0, 0, 0],
+  bounds,
+  fitKey,
   minDistance = 1000,
   maxDistance = 50000,
   minPolarAngle = 0.1,
@@ -28,19 +39,49 @@ export function CameraControls({
   enableDamping = true,
 }: CameraControlsProps) {
   const controlsRef = useRef<OrbitControlsType>(null);
-  const { camera, gl, raycaster, pointer, scene } = useThree();
+  const { camera, gl, raycaster, pointer } = useThree();
+  const maxDistanceRef = useRef(maxDistance);
+  const fittedKeyRef = useRef<string | null>(null);
 
   // Floor plane for raycasting (Y = 0)
   const floorPlane = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
-  const targetPoint = useRef(new THREE.Vector3());
   const zoomSpeed = 0.15;
 
+  // Frame the whole plan once per fitKey (and camera); later shape edits keep
+  // the user's camera where they left it.
   useEffect(() => {
-    if (controlsRef.current) {
-      controlsRef.current.target.set(...initialTarget);
-      controlsRef.current.update();
+    const controls = controlsRef.current;
+    if (!controls || !(camera instanceof THREE.PerspectiveCamera)) return;
+    const key = `${fitKey}|${camera.uuid}`;
+    if (fittedKeyRef.current === key) return;
+    if (!bounds) {
+      // Plan still loading (or empty): fit as soon as it has geometry.
+      fittedKeyRef.current = null;
+      return;
     }
-  }, [initialTarget]);
+    fittedKeyRef.current = key;
+
+    const center = new THREE.Vector3(
+      (bounds.minX + bounds.maxX) / 2,
+      bounds.maxY / 2,
+      (bounds.minZ + bounds.maxZ) / 2
+    );
+    const radius = 0.5 * Math.hypot(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ, bounds.maxY);
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+    const distance = Math.max(minDistance, (radius / Math.sin(Math.min(vFov, hFov) / 2)) * FIT_MARGIN);
+
+    maxDistanceRef.current = Math.max(maxDistance, distance * 2);
+    camera.far = Math.max(100000, distance * 6);
+    camera.updateProjectionMatrix();
+    camera.position.set(
+      center.x + distance * Math.sin(FIT_POLAR) * Math.sin(FIT_AZIMUTH),
+      center.y + distance * Math.cos(FIT_POLAR),
+      center.z + distance * Math.sin(FIT_POLAR) * Math.cos(FIT_AZIMUTH)
+    );
+    controls.target.copy(center);
+    controls.update();
+  }, [bounds, fitKey, camera, minDistance, maxDistance]);
 
   // Custom zoom handler for zoom-to-cursor
   const handleWheel = useCallback((event: WheelEvent) => {
@@ -59,7 +100,7 @@ export function CameraControls({
     const newDistance = THREE.MathUtils.clamp(
       currentDistance * zoomFactor,
       minDistance,
-      maxDistance
+      maxDistanceRef.current
     );
 
     // If we're not actually changing distance, skip
@@ -96,7 +137,7 @@ export function CameraControls({
     }
 
     controls.update();
-  }, [camera, pointer, raycaster, minDistance, maxDistance, zoomSpeed]);
+  }, [camera, pointer, raycaster, minDistance, zoomSpeed]);
 
   // Attach wheel listener
   useEffect(() => {
@@ -111,8 +152,10 @@ export function CameraControls({
   return (
     <OrbitControls
       ref={controlsRef}
+      makeDefault
       minDistance={minDistance}
-      maxDistance={maxDistance}
+      // Distance is clamped by the wheel handler (maxDistanceRef grows with the plan)
+      maxDistance={Infinity}
       minPolarAngle={minPolarAngle}
       maxPolarAngle={maxPolarAngle}
       enableDamping={enableDamping}

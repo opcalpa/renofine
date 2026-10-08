@@ -4,7 +4,8 @@
 
 import { useMemo, useCallback } from 'react';
 import { useFloorMapStore } from '../../store';
-import type { FloorMapShape, Position3D, LineCoordinates, PolygonCoordinates } from '../../types';
+import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
+import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
 
 /**
  * Valid shape types for 3D rendering
@@ -89,21 +90,25 @@ export function useSceneShapes(planId: string | null) {
 
     const pixelsPerMm = scaleSettings.pixelsPerMm || 0.1;
 
-    // Filter shapes for this plan, excluding non-structural types
-    const planShapes = shapes.filter((s) => {
-      if (s.planId !== planId) return false;
-      // Exclude image, text, measurement, etc.
-      if (EXCLUDED_TYPES.includes(s.type as typeof EXCLUDED_TYPES[number])) return false;
-      // Exclude elevation-only shapes
-      if (s.shapeViewMode === 'elevation') return false;
-      return true;
-    });
+    const onPlan = shapes.filter((s) => s.planId === planId && s.shapeViewMode !== 'elevation');
+
+    // Library objects are stored as freehand/symbol shapes, so they are picked
+    // out before the non-structural types are excluded.
+    const objects: SceneObject[] = [];
+    for (const shape of onPlan) {
+      if (!isSceneObject(shape)) continue;
+      const resolved = resolveSceneObject(shape, pixelsPerMm);
+      if (resolved) objects.push(resolved);
+    }
+
+    const planShapes = onPlan.filter(
+      (s) => !isSceneObject(s) && !EXCLUDED_TYPES.includes(s.type as typeof EXCLUDED_TYPES[number])
+    );
 
     // Convert all coordinates to millimeters and categorize
     const walls: FloorMapShape[] = [];
     const rooms: FloorMapShape[] = [];
     const openings: FloorMapShape[] = [];
-    const objects: FloorMapShape[] = [];
 
     for (const shape of planShapes) {
       const convertedShape = convertShapeToMm(shape, pixelsPerMm);
@@ -114,53 +119,11 @@ export function useSceneShapes(planId: string | null) {
         rooms.push(convertedShape);
       } else if (OPENING_TYPES.includes(shape.type as typeof OPENING_TYPES[number])) {
         openings.push(convertedShape);
-      } else if (shape.metadata?.isObjectLibrary === true) {
-        // Convert object placement coordinates too
-        const objShape = {
-          ...convertedShape,
-          metadata: {
-            ...convertedShape.metadata,
-            placementX: convertedShape.metadata?.placementX
-              ? pixelsToMm(convertedShape.metadata.placementX as number, pixelsPerMm)
-              : undefined,
-            placementY: convertedShape.metadata?.placementY
-              ? pixelsToMm(convertedShape.metadata.placementY as number, pixelsPerMm)
-              : undefined,
-          },
-        };
-        objects.push(objShape);
       }
     }
 
     return { walls, rooms, openings, objects, all: planShapes };
   }, [shapes, planId, scaleSettings.pixelsPerMm]);
-}
-
-/**
- * Hook for updating object position from 3D view
- */
-export function useObjectSync() {
-  const updateShape = useFloorMapStore((state) => state.updateShape);
-  const scaleSettings = useFloorMapStore((state) => state.scaleSettings);
-
-  const updateObjectFrom3D = useCallback(
-    (shapeId: string, position3D: Position3D, rotation?: number) => {
-      const pixelsPerMm = scaleSettings.pixelsPerMm || 0.1;
-
-      // Convert mm back to pixels for storage
-      updateShape(shapeId, {
-        position3D,
-        metadata: {
-          placementX: position3D.x * pixelsPerMm,
-          placementY: position3D.y * pixelsPerMm,
-          rotation: rotation,
-        },
-      });
-    },
-    [updateShape, scaleSettings.pixelsPerMm]
-  );
-
-  return { updateObjectFrom3D };
 }
 
 /**

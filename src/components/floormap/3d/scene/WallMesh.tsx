@@ -1,52 +1,73 @@
 /**
  * WallMesh - Renders a wall as 3D geometry
  *
- * Converts wall LineCoordinates to a 3D box mesh
+ * The wall is drawn as solid pieces around its openings (doors full height,
+ * windows above the sill), with each long face in the wall colour of the room
+ * on that side.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import type { FloorMapShape, LineCoordinates } from '../../types';
+import type { FloorMapShape } from '../../types';
 import { getWallGeometry } from '../utils/geometryBuilder';
+import type { WallRenderData } from '../utils/sceneModel';
 
 interface WallMeshProps {
   wall: FloorMapShape;
+  renderData?: WallRenderData;
   isSelected?: boolean;
   onClick?: () => void;
 }
 
-export function WallMesh({ wall, isSelected, onClick }: WallMeshProps) {
+const EDGE_COLOR = '#d9d5cf';
+const SELECTED_COLOR = '#64B5F6';
+
+export function WallMesh({ wall, renderData, isSelected, onClick }: WallMeshProps) {
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
+  const frontColor = renderData?.frontColor;
+  const backColor = renderData?.backColor;
+
+  // BoxGeometry face order: +x, -x, +y, -y, +z, -z. Local +z is the wall's
+  // normal side (rotation [0, -angle, 0] maps it to plan (-uy, ux)).
+  const materials = useMemo(() => {
+    const make = (color: string) =>
+      new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
+    if (isSelected) {
+      const selected = make(SELECTED_COLOR);
+      return [selected, selected, selected, selected, selected, selected];
+    }
+    const edge = make(EDGE_COLOR);
+    const front = make(frontColor ?? '#f3f1ed');
+    const back = make(backColor ?? '#f3f1ed');
+    return [edge, edge, edge, edge, front, back];
+  }, [frontColor, backColor, isSelected]);
+
+  useEffect(() => () => new Set(materials).forEach((m) => m.dispose()), [materials]);
 
   if (!geometry) return null;
-
-  const { length, height, thickness, centerX, centerY, centerZ, angle } = geometry;
-
-  // Create wall color based on material or default
-  const wallColor = useMemo(() => {
-    if (isSelected) return '#64B5F6';
-    if (wall.color) return wall.color;
-    return '#f5f5f5';
-  }, [wall.color, isSelected]);
+  const { length, height, thickness, centerX, centerZ, angle } = geometry;
+  const pieces = renderData?.pieces ?? [{ start: 0, end: length, bottom: 0, top: height }];
 
   return (
-    <mesh
-      position={[centerX, centerY, centerZ]}
+    <group
+      position={[centerX, 0, centerZ]}
       rotation={[0, -angle, 0]}
       onClick={(e) => {
         e.stopPropagation();
         onClick?.();
       }}
-      castShadow
-      receiveShadow
     >
-      <boxGeometry args={[length, height, thickness]} />
-      <meshStandardMaterial
-        color={wallColor}
-        roughness={0.8}
-        metalness={0.1}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
+      {pieces.map((piece) => (
+        <mesh
+          key={`${piece.start}-${piece.bottom}`}
+          position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, 0]}
+          material={materials}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[piece.end - piece.start, piece.top - piece.bottom, thickness]} />
+        </mesh>
+      ))}
+    </group>
   );
 }

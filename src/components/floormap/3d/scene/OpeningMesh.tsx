@@ -1,73 +1,39 @@
 /**
- * OpeningMesh - Renders doors and windows as 3D geometry
+ * OpeningMesh - Renders doors, windows and passages inside the wall cut
  *
- * Doors: Frame with optional swing arc visualization
- * Windows: Frame with glass pane
+ * The wall itself is cut by WallMesh; this draws the casing (doors, sliding
+ * doors) or casing + glass (windows) so the hole reads as what it is.
+ * Passages are a bare hole and draw nothing.
  */
 
-import { useMemo } from 'react';
 import * as THREE from 'three';
-import type { FloorMapShape, LineCoordinates } from '../../types';
+import type { ResolvedOpening } from '../utils/sceneModel';
 
 interface OpeningMeshProps {
-  opening: FloorMapShape;
+  opening: ResolvedOpening;
   isSelected?: boolean;
   onClick?: () => void;
 }
 
-// Default opening dimensions (mm)
-const DOOR_HEIGHT = 2100;
-const WINDOW_HEIGHT = 1200;
-const WINDOW_SILL_HEIGHT = 900;
-const FRAME_THICKNESS = 50;
-const DOOR_THICKNESS = 40;
+const FRAME = 50;
 
 export function OpeningMesh({ opening, isSelected, onClick }: OpeningMeshProps) {
-  const geometry = useMemo(() => {
-    const coords = opening.coordinates as LineCoordinates;
-    if (!coords || coords.x1 === undefined) return null;
+  if (opening.kind === 'passage') return null;
 
-    const dx = coords.x2 - coords.x1;
-    const dy = coords.y2 - coords.y1;
-    const width = Math.sqrt(dx * dx + dy * dy);
-    const angle = Math.atan2(dy, dx);
+  const { start, end, bottom, top, thickness, kind } = opening;
+  const width = Math.hypot(end.x - start.x, end.y - start.y);
+  const height = top - bottom;
+  if (width <= 0 || height <= 0) return null;
 
-    // Center position
-    const centerX = (coords.x1 + coords.x2) / 2;
-    const centerY = (coords.y1 + coords.y2) / 2;
-
-    // Determine if door or window
-    const isDoor = opening.type === 'door_line' || opening.type === 'door' || opening.type === 'sliding_door_line';
-    const isWindow = opening.type === 'window_line';
-
-    const height = isDoor ? DOOR_HEIGHT : WINDOW_HEIGHT;
-    const bottomHeight = isWindow ? WINDOW_SILL_HEIGHT : 0;
-
-    return {
-      width,
-      height,
-      bottomHeight,
-      centerX,
-      centerY,
-      angle,
-      isDoor,
-      isWindow,
-    };
-  }, [opening]);
-
-  if (!geometry) return null;
-
-  const { width, height, bottomHeight, centerX, centerY, angle, isDoor, isWindow } = geometry;
-
-  // Three.js Y is up, Z is Y from floor plan (no negation to avoid mirroring)
+  const angle = Math.atan2(end.y - start.y, end.x - start.x);
   const position: [number, number, number] = [
-    centerX,
-    bottomHeight + height / 2,
-    centerY,
+    (start.x + end.x) / 2,
+    bottom + height / 2,
+    (start.y + end.y) / 2,
   ];
-
-  const frameColor = isSelected ? '#64B5F6' : (isDoor ? '#8B4513' : '#A0522D');
-  const glassColor = '#88CCFF';
+  const isWindow = kind === 'window';
+  const frameColor = isSelected ? '#64B5F6' : isWindow ? '#f7f6f3' : '#e9e4dc';
+  const depth = thickness + 10;
 
   return (
     <group
@@ -78,64 +44,33 @@ export function OpeningMesh({ opening, isSelected, onClick }: OpeningMeshProps) 
         onClick?.();
       }}
     >
-      {/* Door frame/panel */}
-      {isDoor && (
-        <>
-          {/* Door panel */}
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[width - FRAME_THICKNESS, height - FRAME_THICKNESS, DOOR_THICKNESS]} />
-            <meshStandardMaterial
-              color={frameColor}
-              roughness={0.6}
-              metalness={0.1}
-            />
-          </mesh>
+      <mesh position={[0, height / 2 - FRAME / 2, 0]}>
+        <boxGeometry args={[width, FRAME, depth]} />
+        <meshStandardMaterial color={frameColor} roughness={0.6} />
+      </mesh>
+      <mesh position={[-width / 2 + FRAME / 2, 0, 0]}>
+        <boxGeometry args={[FRAME, height, depth]} />
+        <meshStandardMaterial color={frameColor} roughness={0.6} />
+      </mesh>
+      <mesh position={[width / 2 - FRAME / 2, 0, 0]}>
+        <boxGeometry args={[FRAME, height, depth]} />
+        <meshStandardMaterial color={frameColor} roughness={0.6} />
+      </mesh>
 
-          {/* Door handle */}
-          <mesh position={[width / 2 - 100, 0, DOOR_THICKNESS / 2 + 10]}>
-            <cylinderGeometry args={[15, 15, 80, 8]} />
-            <meshStandardMaterial color="#C0C0C0" metalness={0.8} roughness={0.2} />
-          </mesh>
-        </>
-      )}
-
-      {/* Window */}
       {isWindow && (
         <>
-          {/* Window frame - top */}
-          <mesh position={[0, height / 2 - FRAME_THICKNESS / 2, 0]}>
-            <boxGeometry args={[width, FRAME_THICKNESS, FRAME_THICKNESS]} />
-            <meshStandardMaterial color={frameColor} roughness={0.7} />
+          <mesh position={[0, -height / 2 + FRAME / 2, 0]}>
+            <boxGeometry args={[width, FRAME, depth]} />
+            <meshStandardMaterial color={frameColor} roughness={0.6} />
           </mesh>
-
-          {/* Window frame - bottom */}
-          <mesh position={[0, -height / 2 + FRAME_THICKNESS / 2, 0]}>
-            <boxGeometry args={[width, FRAME_THICKNESS, FRAME_THICKNESS]} />
-            <meshStandardMaterial color={frameColor} roughness={0.7} />
-          </mesh>
-
-          {/* Window frame - left */}
-          <mesh position={[-width / 2 + FRAME_THICKNESS / 2, 0, 0]}>
-            <boxGeometry args={[FRAME_THICKNESS, height, FRAME_THICKNESS]} />
-            <meshStandardMaterial color={frameColor} roughness={0.7} />
-          </mesh>
-
-          {/* Window frame - right */}
-          <mesh position={[width / 2 - FRAME_THICKNESS / 2, 0, 0]}>
-            <boxGeometry args={[FRAME_THICKNESS, height, FRAME_THICKNESS]} />
-            <meshStandardMaterial color={frameColor} roughness={0.7} />
-          </mesh>
-
-          {/* Glass pane */}
           <mesh>
-            <boxGeometry args={[width - FRAME_THICKNESS * 2, height - FRAME_THICKNESS * 2, 10]} />
+            <boxGeometry args={[width - FRAME * 2, height - FRAME * 2, 10]} />
             <meshPhysicalMaterial
-              color={glassColor}
+              color="#bfe3f5"
               transparent
-              opacity={0.3}
+              opacity={0.35}
               roughness={0}
               metalness={0}
-              transmission={0.9}
               side={THREE.DoubleSide}
             />
           </mesh>

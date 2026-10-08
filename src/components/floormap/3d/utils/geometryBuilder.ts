@@ -120,49 +120,6 @@ export function getFloorGeometry(room: FloorMapShape): {
 }
 
 /**
- * Get object position and dimensions from shape
- */
-export function getObjectGeometry(shape: FloorMapShape): {
-  position: [number, number, number];
-  dimensions: { width: number; height: number; depth: number };
-  rotation: number;
-} | null {
-  // Check for 3D dimensions first
-  const dims = shape.dimensions3D || {
-    width: (shape.metadata?.objectWidth as number) || 500,
-    height: (shape.metadata?.objectHeight as number) || 500,
-    depth: (shape.metadata?.objectDepth as number) || 500,
-  };
-
-  // Get position
-  let x = 0, y = 0, z = dims.height / 2;
-
-  if (shape.position3D) {
-    x = shape.position3D.x;
-    y = shape.position3D.y;
-    z = shape.position3D.z + dims.height / 2;
-  } else if (shape.metadata?.placementX !== undefined) {
-    x = shape.metadata.placementX as number;
-    y = shape.metadata.placementY as number;
-  } else if (shape.wallRelative) {
-    // Wall-relative position needs to be converted
-    // This is handled by the calling code which has access to the wall
-    x = shape.wallRelative.distanceFromWallStart;
-    y = shape.wallRelative.perpendicularOffset;
-    z = shape.wallRelative.elevationBottom + dims.height / 2;
-  }
-
-  const position = floorPlanToThreeJS(x, y, z);
-  const rotation = shape.rotation || (shape.metadata?.rotation as number) || 0;
-
-  return {
-    position,
-    dimensions: dims,
-    rotation: -rotation * (Math.PI / 180), // Convert degrees to radians, invert for Three.js
-  };
-}
-
-/**
  * Get a color for object category (fallback when no texture)
  */
 export function getCategoryColor(category?: string): string {

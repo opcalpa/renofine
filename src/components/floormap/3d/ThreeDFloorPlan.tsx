@@ -5,19 +5,24 @@
  * Syncs with the Zustand store for bidirectional editing.
  */
 
-import { Suspense, useMemo, useCallback } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
+import { Maximize2 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { CameraControls } from './controls/CameraControls';
-import { useSceneShapes, useSelectionSync, useObjectSync } from './hooks/useSceneSync';
-import type { FloorMapShape, Position3D, LineCoordinates, PolygonCoordinates } from '../types';
+import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
+import { buildWallRenderData, getSceneBounds, resolveOpenings } from './utils/sceneModel';
 
 interface ThreeDFloorPlanProps {
   projectId: string;
 }
+
+// Placeholder until CameraControls frames the plan; a stable reference so
+// re-renders never move the camera back.
+const INITIAL_CAMERA_POSITION: [number, number, number] = [0, 10000, 10000];
 
 // Loading fallback component
 function LoadingFallback() {
@@ -30,73 +35,36 @@ function LoadingFallback() {
 }
 
 // Scene content component - separated to use hooks inside Canvas
-function SceneContent({ planId }: { planId: string | null }) {
+function SceneContent({ planId, fitRequest }: { planId: string | null; fitRequest: number }) {
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const { selectedShapeId, selectShape } = useSelectionSync();
-  const { updateObjectFrom3D } = useObjectSync();
 
-  // Calculate scene center based on all shapes (coordinates are now in mm)
-  const sceneCenter = useMemo(() => {
-    const allShapes = [...walls, ...rooms, ...openings, ...objects];
-    if (allShapes.length === 0) return [0, 0, 0] as [number, number, number];
-
-    let minX = Infinity, maxX = -Infinity;
-    let minZ = Infinity, maxZ = -Infinity;
-
-    for (const shape of allShapes) {
-      if (shape.coordinates && 'x1' in shape.coordinates) {
-        const coords = shape.coordinates as LineCoordinates;
-        minX = Math.min(minX, coords.x1, coords.x2);
-        maxX = Math.max(maxX, coords.x1, coords.x2);
-        // Floor plan Y becomes Z in Three.js (no negation to avoid mirroring)
-        minZ = Math.min(minZ, coords.y1, coords.y2);
-        maxZ = Math.max(maxZ, coords.y1, coords.y2);
-      } else if (shape.coordinates && 'points' in shape.coordinates) {
-        const coords = shape.coordinates as PolygonCoordinates;
-        for (const p of coords.points) {
-          minX = Math.min(minX, p.x);
-          maxX = Math.max(maxX, p.x);
-          minZ = Math.min(minZ, p.y);
-          maxZ = Math.max(maxZ, p.y);
-        }
-      }
-    }
-
-    if (minX === Infinity) return [0, 0, 0] as [number, number, number];
-
-    return [
-      (minX + maxX) / 2,
-      0,
-      (minZ + maxZ) / 2,
-    ] as [number, number, number];
-  }, [walls, rooms, openings, objects]);
-
-  // Handle object position change from drag
-  const handleObjectMove = useCallback(
-    (shapeId: string, position: Position3D) => {
-      updateObjectFrom3D(shapeId, position);
-    },
-    [updateObjectFrom3D]
+  const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls), [openings, walls]);
+  const wallRenderData = useMemo(
+    () => buildWallRenderData(walls, rooms, resolvedOpenings),
+    [walls, rooms, resolvedOpenings]
   );
 
-  // Deselect when clicking empty space
-  const handlePointerMissed = useCallback(() => {
-    selectShape(null);
-  }, [selectShape]);
+  const bounds = useMemo(
+    () => getSceneBounds(walls, rooms, objects.map((o) => ({ x: o.centerX, y: o.centerY }))),
+    [walls, rooms, objects]
+  );
+  const gridCenter = bounds
+    ? [(bounds.minX + bounds.maxX) / 2, -5, (bounds.minZ + bounds.maxZ) / 2] as [number, number, number]
+    : [0, -5, 0] as [number, number, number];
 
   return (
     <>
-      {/* Camera and controls */}
-      {/* Position camera at front-left, elevated, looking at scene center */}
-      {/* With Z = floorPlanY, larger Z is "down" in the floor plan, so we offset camera to negative Z to see from "top" */}
       <PerspectiveCamera
         makeDefault
-        position={[sceneCenter[0] - 3000, 5000, sceneCenter[2] - 5000]}
+        position={INITIAL_CAMERA_POSITION}
         fov={50}
-        near={10}
+        // mm units: near 10 left too little depth precision at plan distance
+        // and the grid bled through floors and walls
+        near={100}
         far={100000}
       />
-      <CameraControls initialTarget={sceneCenter} />
+      <CameraControls bounds={bounds} fitKey={`${planId}:${fitRequest}`} />
 
       {/* Lighting */}
       <ambientLight intensity={0.5} />
@@ -122,7 +90,7 @@ function SceneContent({ planId }: { planId: string | null }) {
 
       {/* Grid helper */}
       <Grid
-        position={[sceneCenter[0], 0, sceneCenter[2]]}
+        position={gridCenter}
         args={[50000, 50000]}
         cellSize={500}
         cellThickness={0.5}
@@ -141,6 +109,7 @@ function SceneContent({ planId }: { planId: string | null }) {
         <WallMesh
           key={wall.id}
           wall={wall}
+          renderData={wallRenderData.get(wall.id)}
           isSelected={wall.id === selectedShapeId}
           onClick={() => selectShape(wall.id)}
         />
@@ -157,7 +126,7 @@ function SceneContent({ planId }: { planId: string | null }) {
       ))}
 
       {/* Render doors and windows */}
-      {openings.map((opening) => (
+      {resolvedOpenings.map((opening) => (
         <OpeningMesh
           key={opening.id}
           opening={opening}
@@ -170,11 +139,9 @@ function SceneContent({ planId }: { planId: string | null }) {
       {objects.map((obj) => (
         <ObjectMesh
           key={obj.id}
-          shape={obj}
-          walls={walls}
+          object={obj}
           isSelected={obj.id === selectedShapeId}
           onClick={() => selectShape(obj.id)}
-          onPositionChange={(pos) => handleObjectMove(obj.id, pos)}
         />
       ))}
     </>
@@ -184,6 +151,7 @@ function SceneContent({ planId }: { planId: string | null }) {
 export function ThreeDFloorPlan({ projectId }: ThreeDFloorPlanProps) {
   const { t } = useTranslation();
   const currentPlanId = useFloorMapStore((state) => state.currentPlanId);
+  const [fitRequest, setFitRequest] = useState(0);
 
   return (
     <div className="w-full h-full bg-gradient-to-b from-sky-100 to-sky-50">
@@ -200,14 +168,22 @@ export function ThreeDFloorPlan({ projectId }: ThreeDFloorPlanProps) {
         }}
       >
         <Suspense fallback={<LoadingFallback />}>
-          <SceneContent planId={currentPlanId} />
+          <SceneContent planId={currentPlanId} fitRequest={fitRequest} />
         </Suspense>
       </Canvas>
 
       {/* 3D View toolbar overlay */}
       <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-2 flex items-center gap-2 text-sm text-muted-foreground">
         <span className="font-medium">{t('floormap.3dView')}</span>
-        <span className="text-xs opacity-70">{t('floormap.3dViewHelp')}</span>
+        <span className="text-xs opacity-70 hidden md:inline">{t('floormap.3dViewHelp')}</span>
+        <button
+          type="button"
+          onClick={() => setFitRequest((n) => n + 1)}
+          className="ml-1 inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-xs font-medium text-foreground hover:bg-muted"
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+          {t('floormap.3dResetView')}
+        </button>
       </div>
     </div>
   );

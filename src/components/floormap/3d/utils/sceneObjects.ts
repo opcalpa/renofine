@@ -1,0 +1,84 @@
+/**
+ * Placed objects for the 3D view: one resolver for every way an object is
+ * stored — v2/v1 unified library objects (incl. custom_box), v1 legacy library
+ * objects and symbols carrying dimensions3D. Reads the raw (world-unit) shape
+ * and returns a box in mm: footprint centre, size, elevation and rotation.
+ */
+
+import type { FloorMapShape, SymbolCoordinates } from '../../types';
+import { getObjectDef, objectDimensionsMM } from '../../editor/objects/objectModel';
+import { getObjectDefinition } from '../../objectLibraryDefinitions';
+
+export interface SceneObject {
+  id: string;
+  centerX: number;
+  centerY: number;
+  width: number;
+  depth: number;
+  height: number;
+  bottom: number;
+  /** Plan rotation in degrees (canvas convention, clockwise with y down). */
+  rotationDeg: number;
+  category?: string;
+}
+
+export function isSceneObject(shape: FloorMapShape): boolean {
+  const meta = shape.metadata;
+  return (
+    !!meta?.isUnifiedObject ||
+    !!meta?.isObjectLibrary ||
+    (shape.type === 'symbol' && !!shape.dimensions3D)
+  );
+}
+
+export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): SceneObject | null {
+  const meta = shape.metadata ?? {};
+  const ppm = pixelsPerMm > 0 ? pixelsPerMm : 0.1;
+  const scale = (meta.scale as number) || 1;
+  const rel = shape.wallRelative;
+  const rotationDeg = shape.rotation ?? (meta.rotation as number) ?? 0;
+
+  let width = 0, depth = 0, height = 0, bottom = 0;
+  let category: string | undefined = shape.objectCategory;
+
+  const unified = getObjectDef(shape);
+  const legacy = !unified && meta.isObjectLibrary ? getObjectDefinition(meta.objectId as string) : undefined;
+  if (unified) {
+    const dims = objectDimensionsMM(shape) ?? unified.dimensions;
+    width = dims.width * scale;
+    depth = dims.depth * scale;
+    height = (meta.customHeightMM as number) || rel?.height || (meta.elevationHeight as number) || unified.dimensions.height;
+    bottom = rel?.elevationBottom ?? (meta.elevationBottom as number) ?? unified.wallBehavior.defaultElevationMM;
+    category = unified.category;
+  } else if (legacy) {
+    width = legacy.defaultWidth * scale;
+    depth = legacy.defaultHeight * scale;
+    height = rel?.height || (meta.elevationHeight as number) || legacy.height3D || legacy.elevationHeight || legacy.defaultHeight;
+    bottom = rel?.elevationBottom ?? (meta.elevationBottom as number) ?? legacy.elevationBottom ?? 0;
+    category = legacy.category;
+  }
+
+  if (shape.dimensions3D) {
+    width = shape.dimensions3D.width || width;
+    depth = shape.dimensions3D.depth || depth;
+    height = shape.dimensions3D.height || height;
+  }
+  if (!width || !depth || !height) return null;
+
+  let centerX: number, centerY: number;
+  if (typeof meta.placementX === 'number' && typeof meta.placementY === 'number') {
+    centerX = meta.placementX / ppm;
+    centerY = meta.placementY / ppm;
+  } else if (shape.position3D) {
+    centerX = shape.position3D.x;
+    centerY = shape.position3D.y;
+    bottom = shape.position3D.z || bottom;
+  } else {
+    const c = shape.coordinates as SymbolCoordinates | undefined;
+    if (typeof c?.x !== 'number') return null;
+    centerX = (c.x + (c.width || 0) / 2) / ppm;
+    centerY = (c.y + (c.height || 0) / 2) / ppm;
+  }
+
+  return { id: shape.id, centerX, centerY, width, depth, height, bottom: bottom || 0, rotationDeg, category };
+}
