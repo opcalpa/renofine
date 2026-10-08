@@ -21,6 +21,7 @@ import {
   PanelsTopLeft,
   PenLine,
   Redo2,
+  FileScan,
   FolderOpen,
   Ruler,
   Scaling,
@@ -63,6 +64,7 @@ import { resolveCalibrationTarget } from './tools/CalibrateTool';
 import { rasterizePdfPage } from '@/lib/pdfRaster';
 import { undo, redo } from './core/executor';
 import { useEditorUiStore } from './state/uiStore';
+import { VectorImport } from './VectorImportDialog';
 
 const OPENING_TOOLS: Array<{ tool: Tool; labelKey: string; fallback: string }> = [
   { tool: 'door_line', labelKey: 'floormap.tools.door', fallback: 'Dörr' },
@@ -138,6 +140,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
   const [underlayOpen, setUnderlayOpen] = useState(false);
   const [aiImportOpen, setAiImportOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [vectorImportOpen, setVectorImportOpen] = useState(false);
   /** A PDF picked from disk that turned out to have several pages. */
   const [pendingPdf, setPendingPdf] = useState<{ file: File; pageCount: number } | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -419,7 +422,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
             <ImagePlus className="h-5 w-5" />
           </button>
         </PopoverTrigger>
-        <PopoverContent side="right" align="start" className="ml-2 w-56 p-1">
+        <PopoverContent side="right" align="start" className="ml-2 w-64 p-1">
           <button
             data-testid="underlay-from-project"
             className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-gray-100"
@@ -470,6 +473,22 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
             {t('floormap.traceLayer', 'Rita av lagret (stegvis)')}
           </button>
           <button
+            data-testid="underlay-vector-import"
+            className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-gray-100"
+            onClick={() => {
+              setVectorImportOpen(true);
+              setUnderlayOpen(false);
+            }}
+          >
+            <FileScan className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" />
+            <span className="flex min-w-0 flex-col">
+              {t('floormap.readWallsFromPdf', 'Läs väggar ur PDF')}
+              <span className="text-xs text-muted-foreground">
+                {t('floormap.readWallsFromPdfHint', 'Arkitektritning som PDF (vektor), ingen AI')}
+              </span>
+            </span>
+          </button>
+          <button
             className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-gray-100"
             onClick={() => {
               setAiImportOpen(true);
@@ -504,6 +523,13 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
         open={pickerOpen}
         onOpenChange={setPickerOpen}
         onPick={handlePickStored}
+      />
+
+      <VectorImport
+        projectId={projectId}
+        open={vectorImportOpen}
+        onOpenChange={setVectorImportOpen}
+        viewCenter={viewCenter}
       />
 
       <UnderlayPageDialog

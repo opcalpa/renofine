@@ -13,7 +13,8 @@
 type PdfjsModule = typeof import('pdfjs-dist');
 
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
-async function loadPdfjs(): Promise<PdfjsModule> {
+/** pdf.js as a shared lazy chunk, worker configured. */
+export async function loadPdfjs(): Promise<PdfjsModule> {
   if (!pdfjsPromise) {
     pdfjsPromise = (async () => {
       const pdfjs = await import('pdfjs-dist');

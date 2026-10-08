@@ -736,6 +736,8 @@ export interface DetectResult {
   walls: WallStrip[];
   /** Door openings, as the threshold line (one edge of the opening), mm. */
   doors: { x1: number; y1: number; x2: number; y2: number }[];
+  /** Swingless openings from jamb to jamb in a wall that stays (passages), mm. */
+  passages: { x1: number; y1: number; x2: number; y2: number }[];
   rooms: DetectedRoom[];
   debug?: { w: number; h: number; cellMm: number; cells: Uint8Array; labels: Int32Array; rawLabels: Int32Array; root: Int32Array; reachable: number[] };
 }
@@ -867,6 +869,7 @@ export function detectPlan(
   return {
     walls: strips,
     doors: doorways.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
+    passages: openings.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
     rooms,
     debug: o.debug ? { w: grid.w, h: grid.h, cellMm: o.cellMm, cells: grid.cells, labels, rawLabels, root: merged, reachable: [...reachable] } : undefined,
   };

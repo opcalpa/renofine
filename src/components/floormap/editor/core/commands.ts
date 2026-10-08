@@ -152,6 +152,8 @@ export interface OpeningAddParams {
   t: number;
   kind: NonNullable<FloorMapShape['openingKind']>;
   widthMM?: number;
+  /** Joins the opening to a placed group (a template, an imported plan). */
+  groupId?: string;
 }
 
 export const commands = {
@@ -255,6 +257,7 @@ export const commands = {
       openingDirection: 'left',
       coordinates: { x1: 0, y1: 0, x2: 0, y2: 0 }, // derived at render time from the wall
       planId: planId(),
+      ...(params.groupId ? { groupId: params.groupId } : {}),
       metadata: { widthMM },
     };
     commit('Placera öppning', [{ op: 'add', shape }]);

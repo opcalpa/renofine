@@ -1,0 +1,329 @@
+/**
+ * "Läs väggar ur PDF" — an architect's vector drawing in, an editable plan out.
+ *
+ * Three questions, asked only when needed: which PDF (the project's own, or a
+ * local file), which page (multi-page sets), and which scale. The scale is
+ * found by trying the common ones and suggesting the one that yields the most
+ * plausible rooms; the person sees the per-scale result and may override it.
+ *
+ * The PDF is read on the device from its bytes. A guest — who cannot upload —
+ * gets the same walls and rooms; only the drawing-as-layer underneath needs
+ * storage, and its absence is said out loud rather than blocking the import.
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+import { getFileUrl } from '@/lib/fileUrl';
+import { rasterizePdfPage } from '@/lib/pdfRaster';
+import { countPdfPages, readVectorPage, type VectorPage } from '@/lib/vectorPlan/readPdfPage';
+import {
+  CANDIDATE_SCALES,
+  evaluateScale,
+  suggestScale,
+  type ScaleCandidate,
+} from '@/lib/vectorPlan/scale';
+import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
+import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
+import { commitVectorImport } from './vectorImport';
+
+interface Source {
+  bytes: Uint8Array;
+  name: string;
+  pageNumber: number;
+}
+
+interface Props {
+  projectId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  viewCenter: () => { x: number; y: number };
+}
+
+const yieldToPaint = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+const m2 = (mm2: number) => Math.round(mm2);
+
+export const VectorImport = ({ projectId, open, onOpenChange, viewCenter }: Props) => {
+  const { t } = useTranslation();
+  const [pendingPages, setPendingPages] = useState<{ bytes: Uint8Array; name: string; pageCount: number } | null>(null);
+  const [source, setSource] = useState<Source | null>(null);
+  // Stable: the scale step re-reads the PDF whenever its inputs change.
+  const closeSource = useCallback(() => setSource(null), []);
+
+  const readFailed = () => toast.error(t('floormap.vectorImport.readFailed', 'Kunde inte läsa PDF:en'));
+
+  const startWith = async (bytes: Uint8Array, name: string, pageNumber?: number) => {
+    onOpenChange(false);
+    if (pageNumber === undefined) {
+      const pageCount = await countPdfPages(bytes);
+      if (pageCount === 0) return readFailed();
+      if (pageCount > 1) {
+        setPendingPages({ bytes, name, pageCount });
+        return;
+      }
+    }
+    setSource({ bytes, name, pageNumber: pageNumber ?? 1 });
+  };
+
+  const handleLocal = async (file: File) => {
+    if (!isPdf(file)) {
+      toast.error(t('floormap.vectorImport.notPdf', 'Välj en PDF'));
+      return;
+    }
+    await startWith(new Uint8Array(await file.arrayBuffer()), file.name);
+  };
+
+  const handleStored = async (file: UnderlayCandidate, pageNumber: number) => {
+    const signed = await getFileUrl(file.path);
+    if (!signed) return readFailed();
+    try {
+      const bytes = new Uint8Array(await (await fetch(signed)).arrayBuffer());
+      // The picker already asked which page.
+      await startWith(bytes, file.name, pageNumber);
+    } catch {
+      readFailed();
+    }
+  };
+
+  return (
+    <>
+      <UnderlayPicker
+        projectId={projectId}
+        open={open}
+        onOpenChange={onOpenChange}
+        onPick={(file, page) => void handleStored(file, page)}
+        pdfOnly
+        title={t('floormap.vectorImport.pickerTitle', 'Välj arkitektritningen (PDF)')}
+        description={t(
+          'floormap.vectorImport.pickerDescription',
+          'Väggar, dörrar och rum läses ur ritningens linjer på din dator. Ingen AI, inget skickas iväg.'
+        )}
+        onUploadLocal={(file) => void handleLocal(file)}
+      />
+      <UnderlayPageDialog
+        open={pendingPages !== null}
+        name={pendingPages?.name ?? ''}
+        pageCount={pendingPages?.pageCount ?? 1}
+        onPick={(page) => {
+          const pending = pendingPages;
+          setPendingPages(null);
+          if (pending) setSource({ bytes: pending.bytes, name: pending.name, pageNumber: page });
+        }}
+        onCancel={() => setPendingPages(null)}
+      />
+      <VectorImportDialog
+        projectId={projectId}
+        source={source}
+        viewCenter={viewCenter}
+        onClose={closeSource}
+      />
+    </>
+  );
+};
+
+/** The scale step: try every candidate, suggest one, then lay the plan in. */
+const VectorImportDialog = ({
+  projectId,
+  source,
+  viewCenter,
+  onClose,
+}: {
+  projectId: string;
+  source: Source | null;
+  viewCenter: () => { x: number; y: number };
+  onClose: () => void;
+}) => {
+  const { t } = useTranslation();
+  const [page, setPage] = useState<VectorPage | null>(null);
+  const [candidates, setCandidates] = useState<ScaleCandidate[]>([]);
+  const [suggested, setSuggested] = useState<number | null>(null);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [reading, setReading] = useState(false);
+  const [placing, setPlacing] = useState(false);
+
+  useEffect(() => {
+    setPage(null);
+    setCandidates([]);
+    setSuggested(null);
+    setChosen(null);
+    if (!source) return;
+    let cancelled = false;
+    setReading(true);
+    void (async () => {
+      const read = await readVectorPage(source.bytes, source.pageNumber);
+      if (cancelled) return;
+      if (!read) {
+        setReading(false);
+        toast.error(t('floormap.vectorImport.readFailed', 'Kunde inte läsa PDF:en'));
+        onClose();
+        return;
+      }
+      const found: ScaleCandidate[] = [];
+      for (const scale of CANDIDATE_SCALES) {
+        // ~250 ms per run on an A1 sheet: let the spinner breathe in between.
+        await yieldToPaint();
+        if (cancelled) return;
+        found.push(evaluateScale(read.lines, scale));
+      }
+      const best = suggestScale(found);
+      setPage(read);
+      setCandidates(found);
+      setSuggested(best?.scale ?? null);
+      setChosen(best?.scale ?? found.find((c) => c.result.rooms.length > 0)?.scale ?? CANDIDATE_SCALES[2]);
+      setReading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [source, onClose, t]);
+
+  const candidate = candidates.find((c) => c.scale === chosen) ?? null;
+  const suggestion = candidates.find((c) => c.scale === suggested) ?? null;
+
+  /** The drawing itself as a calibrated layer: best effort, never blocking. */
+  const storeUnderlay = async (src: Source, vp: VectorPage) => {
+    try {
+      const raster = await rasterizePdfPage(
+        new File([src.bytes.slice()], src.name, { type: 'application/pdf' }),
+        src.pageNumber,
+        2400
+      );
+      if (!raster) return null;
+      const storagePath = await uploadDerived(projectId, raster.file);
+      return { storagePath, name: raster.file.name, pageWidthPt: vp.lines.width, pageHeightPt: vp.lines.height };
+    } catch {
+      return null;
+    }
+  };
+
+  const place = async () => {
+    if (!source || !page || !candidate) return;
+    if (candidate.result.rooms.length === 0) {
+      toast.error(t('floormap.vectorImport.noRooms', 'Hittade inga rum i PDF:en — är den en vektorritning?'));
+      return;
+    }
+    setPlacing(true);
+    const underlay = await storeUnderlay(source, page);
+    const counts = commitVectorImport({
+      candidate,
+      labels: page.labels,
+      viewCenter: viewCenter(),
+      underlay: underlay ?? undefined,
+      undoLabel: t('floormap.readWallsFromPdf', 'Läs väggar ur PDF'),
+      roomFallbackName: (n) => t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n }),
+    });
+    setPlacing(false);
+    toast.success(
+      t('floormap.vectorImport.added', 'Lade in {{rooms}} rum, {{walls}} väggar, {{doors}} dörrar ur PDF:en', {
+        rooms: counts.rooms,
+        walls: counts.walls,
+        doors: counts.doors + counts.passages,
+      })
+    );
+    if (!underlay) {
+      toast.info(
+        t(
+          'floormap.vectorImport.underlaySkipped',
+          'Ritningen kunde inte sparas som lager under planen. Väggarna och rummen är inlagda ändå.'
+        )
+      );
+    }
+    onClose();
+  };
+
+  return (
+    <Dialog open={source !== null} onOpenChange={(o) => !o && !placing && onClose()}>
+      <DialogContent size="lg" data-testid="vector-import-dialog">
+        <DialogHeader>
+          <DialogTitle>{t('floormap.readWallsFromPdf', 'Läs väggar ur PDF')}</DialogTitle>
+          <DialogDescription className="truncate">{source?.name}</DialogDescription>
+        </DialogHeader>
+
+        {reading || !page ? (
+          <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t('floormap.vectorImport.reading', 'Läser ritningen…')}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-sm" data-testid="vector-import-suggestion">
+              {suggestion
+                ? t('floormap.vectorImport.suggestion', 'Jag föreslår 1:{{scale}} — {{rooms}} rum, {{area}} m²', {
+                    scale: suggestion.scale,
+                    rooms: suggestion.result.rooms.length,
+                    area: m2(suggestion.totalM2),
+                  })
+                : t(
+                    'floormap.vectorImport.noScale',
+                    'Ingen skala gav rimliga rum. Välj skala själv, eller prova en annan PDF.'
+                  )}
+            </p>
+
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">{t('floormap.vectorImport.scaleLabel', 'Skala')}</span>
+              <Select value={chosen ? String(chosen) : undefined} onValueChange={(v) => setChosen(Number(v))}>
+                <SelectTrigger className="w-32" data-testid="vector-import-scale">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {candidates.map((c) => (
+                    <SelectItem key={c.scale} value={String(c.scale)}>
+                      1:{c.scale}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <table className="w-full text-xs" data-testid="vector-import-scales">
+              <thead>
+                <tr className="text-left text-muted-foreground">
+                  <th className="py-1 font-normal">{t('floormap.vectorImport.colScale', 'Skala')}</th>
+                  <th className="py-1 text-right font-normal">{t('floormap.vectorImport.colRooms', 'Rum')}</th>
+                  <th className="py-1 text-right font-normal">{t('floormap.vectorImport.colArea', 'Total yta')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {candidates.map((c) => (
+                  <tr key={c.scale} className={cn('border-t', c.scale === chosen && 'font-medium text-primary')}>
+                    <td className="py-1">1:{c.scale}</td>
+                    <td className="py-1 text-right">{c.result.rooms.length}</td>
+                    <td className="py-1 text-right">{m2(c.totalM2)} m²</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={placing}>
+            {t('common.cancel', 'Avbryt')}
+          </Button>
+          <Button data-testid="vector-import-confirm" onClick={() => void place()} disabled={!candidate || placing}>
+            {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {t('floormap.vectorImport.confirm', 'Lägg in')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};

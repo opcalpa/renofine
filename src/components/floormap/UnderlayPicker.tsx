@@ -11,9 +11,9 @@
  * page rather than silently taking the first.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileText, ImageIcon, Loader2 } from 'lucide-react';
+import { FileText, ImageIcon, Loader2, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getFileUrl } from '@/lib/fileUrl';
 import {
@@ -41,6 +41,15 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   /** Chosen file plus, for a multi-page PDF, the page the person picked. */
   onPick: (file: UnderlayCandidate, pageNumber: number) => void;
+  /** Offer PDFs only (the vector import reads line work, not pictures). */
+  pdfOnly?: boolean;
+  title?: string;
+  description?: string;
+  /**
+   * Adds a "Ladda upp PDF" choice that hands back the local file untouched —
+   * the caller decides whether it is ever uploaded.
+   */
+  onUploadLocal?: (file: File) => void;
 }
 
 /** Storage holds no "is this a drawing" flag — the extension is what we have. */
@@ -120,8 +129,18 @@ export const UnderlayPageDialog = ({
   );
 };
 
-export const UnderlayPicker = ({ projectId, open, onOpenChange, onPick }: Props) => {
+export const UnderlayPicker = ({
+  projectId,
+  open,
+  onOpenChange,
+  onPick,
+  pdfOnly = false,
+  title,
+  description,
+  onUploadLocal,
+}: Props) => {
   const { t } = useTranslation();
+  const localInputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<UnderlayCandidate[]>([]);
   const [loading, setLoading] = useState(false);
   /** A PDF awaiting its page choice; null while browsing. */
@@ -149,6 +168,7 @@ export const UnderlayPicker = ({ projectId, open, onOpenChange, onPick }: Props)
           continue;
         }
         if (!isCandidate(item.name, mime)) continue;
+        if (pdfOnly && !isPdf({ type: mime, name: item.name })) continue;
 
         found.push({
           path: fullPath,
@@ -175,7 +195,7 @@ export const UnderlayPicker = ({ projectId, open, onOpenChange, onPick }: Props)
       )
     );
     setFiles(withThumbs);
-  }, [projectId, t]);
+  }, [projectId, pdfOnly, t]);
 
   useEffect(() => {
     if (!open) {
@@ -206,15 +226,42 @@ export const UnderlayPicker = ({ projectId, open, onOpenChange, onPick }: Props)
       <DialogContent size="3xl" className="max-h-[85vh] overflow-y-auto" data-testid="underlay-picker">
         <DialogHeader>
           <DialogTitle>
-            {t('floormap.underlayPicker.title', 'Välj ritning ur projektets filer')}
+            {title ?? t('floormap.underlayPicker.title', 'Välj ritning ur projektets filer')}
           </DialogTitle>
           <DialogDescription>
-            {t(
-              'floormap.underlayPicker.description',
-              'Läggs under canvasen att kalkera på. Sätt skalan efteråt med Kalibrera skala.'
-            )}
+            {description ??
+              t(
+                'floormap.underlayPicker.description',
+                'Läggs under canvasen att kalkera på. Sätt skalan efteråt med Kalibrera skala.'
+              )}
           </DialogDescription>
         </DialogHeader>
+
+        {onUploadLocal && !pending && (
+          <div>
+            <Button
+              variant="outline"
+              size="sm"
+              data-testid="underlay-picker-upload"
+              onClick={() => localInputRef.current?.click()}
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              {t('floormap.underlayPicker.uploadPdf', 'Ladda upp PDF')}
+            </Button>
+            <input
+              ref={localInputRef}
+              type="file"
+              accept="application/pdf"
+              className="hidden"
+              data-testid="underlay-picker-file"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) onUploadLocal(file);
+              }}
+            />
+          </div>
+        )}
 
         {pending ? (
           <PageChoice
@@ -230,10 +277,12 @@ export const UnderlayPicker = ({ projectId, open, onOpenChange, onPick }: Props)
           </div>
         ) : files.length === 0 ? (
           <p className="py-8 text-sm text-muted-foreground">
-            {t(
-              'floormap.underlayPicker.empty',
-              'Inga bilder eller PDF:er i projektet ännu. Ladda upp en ritning under Filer först.'
-            )}
+            {pdfOnly
+              ? t('floormap.underlayPicker.emptyPdf', 'Inga PDF:er i projektet ännu.')
+              : t(
+                  'floormap.underlayPicker.empty',
+                  'Inga bilder eller PDF:er i projektet ännu. Ladda upp en ritning under Filer först.'
+                )}
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">

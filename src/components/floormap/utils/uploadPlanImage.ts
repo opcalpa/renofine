@@ -84,7 +84,8 @@ function makeShape(
   };
 }
 
-async function uploadDerived(projectId: string, file: File): Promise<string> {
+/** Store a derived file (a rasterized page) beside the project's uploads. */
+export async function uploadDerived(projectId: string, file: File): Promise<string> {
   const filePath = `projects/${projectId}/${DERIVED_FOLDER}/${Date.now()}-${file.name}`;
   const { error } = await supabase.storage.from('project-files').upload(filePath, file);
   if (error) throw error;
