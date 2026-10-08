@@ -15,6 +15,7 @@ import {
   UnifiedObjectDefinition,
   getUnifiedObjectById,
 } from '../../objectLibrary';
+import { CUSTOM_BOX, CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
 import { snapObjectToWall } from '../../canvas/utils/viewSync';
 import { mmToWorld, worldPerMm, worldToMm } from '../core/units';
 
@@ -27,9 +28,49 @@ export function isUnifiedObjectShape(shape: FloorMapShape): boolean {
   return !!shape.metadata?.isUnifiedObject && typeof shape.metadata?.unifiedObjectId === 'string';
 }
 
-export function getObjectDef(shape: FloorMapShape): UnifiedObjectDefinition | null {
+/** The catalog entry a stored object points at, without instance overrides. */
+function catalogDef(shape: FloorMapShape): UnifiedObjectDefinition | null {
   if (!isUnifiedObjectShape(shape)) return null;
-  return getUnifiedObjectById(shape.metadata!.unifiedObjectId as string) ?? null;
+  const id = shape.metadata!.unifiedObjectId as string;
+  // The "draw your own" menu entry is not an object of its own.
+  if (id === CUSTOM_DRAW_ID) return CUSTOM_BOX;
+  return getUnifiedObjectById(id) ?? null;
+}
+
+const positive = (v: unknown): number | null =>
+  typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null;
+
+/**
+ * The definition AS INSTANCED: the catalog entry with this shape's own size
+ * (customWidthMM/customDepthMM, elevationHeight) and floor elevation folded
+ * in. Everything that sizes an object from its definition — the wall snap
+ * while dragging above all — then uses the instance's real measurements
+ * instead of resetting a 2400 mm bench to the catalog's 600 mm.
+ */
+export function getObjectDef(shape: FloorMapShape): UnifiedObjectDefinition | null {
+  const def = catalogDef(shape);
+  if (!def) return null;
+  const meta = shape.metadata ?? {};
+  const width = positive(meta.customWidthMM) ?? def.dimensions.width;
+  const depth = positive(meta.customDepthMM) ?? def.dimensions.depth;
+  const height = positive(meta.elevationHeight) ?? def.dimensions.height;
+  const bottom =
+    typeof meta.elevationBottom === 'number' && meta.elevationBottom >= 0
+      ? meta.elevationBottom
+      : def.wallBehavior.defaultElevationMM;
+  if (
+    width === def.dimensions.width &&
+    depth === def.dimensions.depth &&
+    height === def.dimensions.height &&
+    bottom === def.wallBehavior.defaultElevationMM
+  ) {
+    return def;
+  }
+  return {
+    ...def,
+    dimensions: { width, depth, height },
+    wallBehavior: { ...def.wallBehavior, defaultElevationMM: bottom },
+  };
 }
 
 /** Object center + rotation in world units, from the authoritative metadata. */
@@ -49,10 +90,71 @@ export function objectPlacement(shape: FloorMapShape): { center: Point; rotation
 export function objectDimensionsMM(shape: FloorMapShape): { width: number; depth: number } | null {
   const def = getObjectDef(shape);
   if (!def) return null;
-  return {
-    width: (shape.metadata?.customWidthMM as number) || def.dimensions.width,
-    depth: (shape.metadata?.customDepthMM as number) || def.dimensions.depth,
-  };
+  return { width: def.dimensions.width, depth: def.dimensions.depth };
+}
+
+/**
+ * Height (mm). A wall-hosted object's wallRelative is the elevation view's
+ * contract and wins; a free-standing one carries metadata.elevationHeight.
+ * objectVerticalUpdates writes both, so they only diverge when another
+ * surface (the wall view) edits the wall-hosted copy — which then wins.
+ */
+export function objectHeightMM(shape: FloorMapShape): number | null {
+  const def = getObjectDef(shape);
+  if (!def) return null;
+  return positive(shape.wallRelative?.height) ?? def.dimensions.height;
+}
+
+/** Bottom of the object above the floor (mm), same precedence as the height. */
+export function objectElevationMM(shape: FloorMapShape): number | null {
+  const def = getObjectDef(shape);
+  if (!def) return null;
+  const rel = shape.wallRelative?.elevationBottom;
+  return typeof rel === 'number' && rel >= 0 ? rel : def.wallBehavior.defaultElevationMM;
+}
+
+/** Shape updates for a new height and/or floor elevation — one shape.update. */
+export function objectVerticalUpdates(
+  shape: FloorMapShape,
+  values: { heightMM?: number; elevationMM?: number }
+): Partial<FloorMapShape> {
+  const metadata = { ...shape.metadata };
+  if (values.heightMM !== undefined) metadata.elevationHeight = values.heightMM;
+  if (values.elevationMM !== undefined) metadata.elevationBottom = values.elevationMM;
+  const updates: Partial<FloorMapShape> = { metadata };
+  if (shape.wallRelative) {
+    updates.wallRelative = {
+      ...shape.wallRelative,
+      ...(values.heightMM !== undefined ? { height: values.heightMM } : {}),
+      ...(values.elevationMM !== undefined ? { elevationBottom: values.elevationMM } : {}),
+    };
+  }
+  return updates;
+}
+
+/**
+ * Non-rectangular outline (mm, object-local, centred on the object) for
+ * drawn custom objects — an L-shaped sofa, a corner desk. Null = the plain
+ * width × depth rectangle.
+ */
+export function objectFootprintMM(shape: FloorMapShape): Point[] | null {
+  const raw = shape.metadata?.footprint;
+  if (!Array.isArray(raw) || raw.length < 3) return null;
+  const pts: Point[] = [];
+  for (const p of raw) {
+    const x = (p as Point)?.x;
+    const y = (p as Point)?.y;
+    if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) {
+      return null;
+    }
+    pts.push({ x, y });
+  }
+  return pts;
+}
+
+/** A user-picked colour on the object (hex), or null for the symbol's own. */
+export function objectColor(shape: FloorMapShape): string | null {
+  return /^#[0-9a-f]{6}$/i.test(shape.color ?? '') ? (shape.color as string) : null;
 }
 
 /** Footprint (width × depth) in world units, including the instance scale. */
@@ -170,13 +272,15 @@ export function worldFromWallRelative(
 
 /** Build a new object shape in the legacy storage form. */
 export function buildObjectShape(
-  def: UnifiedObjectDefinition,
+  picked: UnifiedObjectDefinition,
   center: Point,
   rotation: number,
   planId: string | undefined,
   wallRelative: FloorMapShape['wallRelative'] | null,
   zIndex: number
 ): FloorMapShape {
+  // Dropping "Rita eget objekt" without drawing still yields a plain box.
+  const def = picked.id === CUSTOM_DRAW_ID ? CUSTOM_BOX : picked;
   return {
     id: uuidv4(),
     type: 'freehand',

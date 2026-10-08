@@ -1694,6 +1694,11 @@
       "customNameTitle": "Nombre del objeto",
       "customWidth": "Ancho (mm)",
       "customDepth": "Profundidad (mm)",
+      "objectHeight": "Altura (mm)",
+      "fromFloor": "desde el suelo",
+      "objectElevation": "Parte inferior sobre el suelo (mm)",
+      "objectColor": "Color",
+      "objectColorTitle": "Elige un color para el objeto",
       "finishColor": "Color/acabado",
       "finishColorTitle": "Color o material, p. ej. \"blanco\" o \"NCS S 3005-G80Y\"",
       "group": "Agrupar",
@@ -5854,7 +5859,8 @@
       "bookshelf": "Estantería"
     },
     "custom": {
-      "box": "Objeto personalizado"
+      "box": "Objeto personalizado",
+      "draw": "Dibuja tu propio objeto"
     }
   },
   "intake": {

@@ -1694,6 +1694,11 @@
       "customNameTitle": "Objektname",
       "customWidth": "Breite (mm)",
       "customDepth": "Tiefe (mm)",
+      "objectHeight": "Höhe (mm)",
+      "fromFloor": "ab Boden",
+      "objectElevation": "Unterkante über dem Boden (mm)",
+      "objectColor": "Farbe",
+      "objectColorTitle": "Farbe für das Objekt wählen",
       "finishColor": "Farbe/Ausführung",
       "finishColorTitle": "Farbe oder Material, z. B. \"weiß\" oder \"NCS S 3005-G80Y\"",
       "group": "Gruppieren",
@@ -5854,7 +5859,8 @@
       "bookshelf": "Bücherregal"
     },
     "custom": {
-      "box": "Individuelles Objekt"
+      "box": "Individuelles Objekt",
+      "draw": "Eigenes Objekt zeichnen"
     }
   },
   "intake": {

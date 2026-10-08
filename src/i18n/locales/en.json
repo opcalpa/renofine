@@ -2914,6 +2914,11 @@
       "customNameTitle": "Object name",
       "customWidth": "Width (mm)",
       "customDepth": "Depth (mm)",
+      "objectHeight": "Height (mm)",
+      "fromFloor": "from floor",
+      "objectElevation": "Bottom above the floor (mm)",
+      "objectColor": "Colour",
+      "objectColorTitle": "Pick a colour for the object",
       "finishColor": "Colour/finish",
       "finishColorTitle": "Colour or material, e.g. \"white\" or \"NCS S 3005-G80Y\"",
       "group": "Group",
@@ -5596,7 +5601,8 @@
       "bookshelf": "Bookshelf"
     },
     "custom": {
-      "box": "Custom object"
+      "box": "Custom object",
+      "draw": "Draw your own object"
     }
   },
   "intake": {

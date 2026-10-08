@@ -10409,7 +10409,8 @@ en ärlig indata.
 
 ---
 id: planner-autosave-flush-on-unload
-status: todo
+status: done
+updated: 2026-10-09
 priority: P2
 tags: [spaceplanner, bugfix, dataförlust]
 created: 2026-10-09
@@ -10424,7 +10425,8 @@ Fix: flush vid `beforeunload`/`visibilitychange` + spara direkt vid destruktiva 
 
 ---
 id: planner-object-categories-per-role
-status: todo
+status: done
+updated: 2026-10-09
 priority: P3
 tags: [spaceplanner, ux, dual-view]
 created: 2026-10-09
@@ -10459,7 +10461,8 @@ Skärmdump: /Users/calpa/PA/Documents/Projekt/Renofine/Floorplan-natt-2026-10-09
 
 ---
 id: planner-room-area-from-polygon
-status: todo
+status: done
+updated: 2026-10-09
 priority: P3
 tags: [spaceplanner, bugfix]
 created: 2026-10-09
@@ -10591,7 +10594,8 @@ dra in polygonen med halva väggtjockleken per kant (offset-polygon), eller spar
 
 ---
 id: planner-openings-outlive-their-walls
-status: todo
+status: done
+updated: 2026-10-09
 priority: P3
 tags: [spaceplanner, bugfix, datakvalitet]
 created: 2026-10-09

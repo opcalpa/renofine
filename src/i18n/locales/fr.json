@@ -1694,6 +1694,11 @@
       "customNameTitle": "Nom de l'objet",
       "customWidth": "Largeur (mm)",
       "customDepth": "Profondeur (mm)",
+      "objectHeight": "Hauteur (mm)",
+      "fromFloor": "du sol",
+      "objectElevation": "Bas au-dessus du sol (mm)",
+      "objectColor": "Couleur",
+      "objectColorTitle": "Choisir une couleur pour l'objet",
       "finishColor": "Couleur/finition",
       "finishColorTitle": "Couleur ou matériau, ex. « blanc » ou « NCS S 3005-G80Y »",
       "group": "Grouper",
@@ -5854,7 +5859,8 @@
       "bookshelf": "Bibliothèque"
     },
     "custom": {
-      "box": "Objet personnalisé"
+      "box": "Objet personnalisé",
+      "draw": "Dessiner votre objet"
     }
   },
   "intake": {

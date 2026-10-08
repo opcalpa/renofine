@@ -2,11 +2,19 @@
  * Placed objects for the 3D view: one resolver for every way an object is
  * stored — v2/v1 unified library objects (incl. custom_box), v1 legacy library
  * objects and symbols carrying dimensions3D. Reads the raw (world-unit) shape
- * and returns a box in mm: footprint centre, size, elevation and rotation.
+ * and returns a box in mm: footprint centre, size, elevation and rotation —
+ * plus the user's colour and, for drawn custom objects, the outline to extrude.
  */
 
 import type { FloorMapShape, SymbolCoordinates } from '../../types';
-import { getObjectDef, objectDimensionsMM } from '../../editor/objects/objectModel';
+import {
+  getObjectDef,
+  objectColor,
+  objectDimensionsMM,
+  objectElevationMM,
+  objectFootprintMM,
+  objectHeightMM,
+} from '../../editor/objects/objectModel';
 import { getObjectDefinition } from '../../objectLibraryDefinitions';
 
 export interface SceneObject {
@@ -20,6 +28,10 @@ export interface SceneObject {
   /** Plan rotation in degrees (canvas convention, clockwise with y down). */
   rotationDeg: number;
   category?: string;
+  /** User-picked colour (hex); null = the category colour. */
+  color: string | null;
+  /** Object-local outline in mm (centred, scale applied); null = a box. */
+  footprint: { x: number; y: number }[] | null;
 }
 
 export function isSceneObject(shape: FloorMapShape): boolean {
@@ -40,6 +52,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
 
   let width = 0, depth = 0, height = 0, bottom = 0;
   let category: string | undefined = shape.objectCategory;
+  let footprint: SceneObject['footprint'] = null;
 
   const unified = getObjectDef(shape);
   const legacy = !unified && meta.isObjectLibrary ? getObjectDefinition(meta.objectId as string) : undefined;
@@ -47,9 +60,10 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
     const dims = objectDimensionsMM(shape) ?? unified.dimensions;
     width = dims.width * scale;
     depth = dims.depth * scale;
-    height = (meta.customHeightMM as number) || rel?.height || (meta.elevationHeight as number) || unified.dimensions.height;
-    bottom = rel?.elevationBottom ?? (meta.elevationBottom as number) ?? unified.wallBehavior.defaultElevationMM;
+    height = objectHeightMM(shape) ?? unified.dimensions.height;
+    bottom = objectElevationMM(shape) ?? 0;
     category = unified.category;
+    footprint = objectFootprintMM(shape)?.map((p) => ({ x: p.x * scale, y: p.y * scale })) ?? null;
   } else if (legacy) {
     width = legacy.defaultWidth * scale;
     depth = legacy.defaultHeight * scale;
@@ -80,5 +94,17 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
     centerY = (c.y + (c.height || 0) / 2) / ppm;
   }
 
-  return { id: shape.id, centerX, centerY, width, depth, height, bottom: bottom || 0, rotationDeg, category };
+  return {
+    id: shape.id,
+    centerX,
+    centerY,
+    width,
+    depth,
+    height,
+    bottom: bottom || 0,
+    rotationDeg,
+    category,
+    color: objectColor(shape),
+    footprint,
+  };
 }

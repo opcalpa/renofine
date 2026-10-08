@@ -2283,6 +2283,11 @@
       "customNameTitle": "Objektets namn",
       "customWidth": "Bredd (mm)",
       "customDepth": "Djup (mm)",
+      "objectHeight": "Höjd (mm)",
+      "fromFloor": "från golv",
+      "objectElevation": "Underkant över golvet (mm)",
+      "objectColor": "Färg",
+      "objectColorTitle": "Välj färg på objektet",
       "finishColor": "Kulör/finish",
       "finishColorTitle": "Kulör eller material, t.ex. \"vit\" eller \"NCS S 3005-G80Y\"",
       "group": "Gruppera",
@@ -5596,7 +5601,8 @@
       "bookshelf": "Bokhylla"
     },
     "custom": {
-      "box": "Eget objekt"
+      "box": "Eget objekt",
+      "draw": "Rita eget objekt"
     }
   },
   "intake": {

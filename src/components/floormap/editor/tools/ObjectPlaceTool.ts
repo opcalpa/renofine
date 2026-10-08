@@ -6,6 +6,9 @@
  * objects magnetically snap flush to the nearest wall AND auto-rotate their
  * back against it; hold Cmd/Ctrl to suppress snapping. Click places the
  * object and selects it. Escape (or placing) returns to the select tool.
+ *
+ * The "Rita eget objekt" entry arms the same tool in draw mode: events go to
+ * CustomObjectDrawTool (drag a rectangle / click a polygon) instead.
  */
 
 import { useFloorMapStore } from '../../store';
@@ -15,6 +18,16 @@ import { mmToWorld } from '../core/units';
 import { trySnapObjectToWall } from '../objects/objectModel';
 import { objectCaptureMargin, placeObjectWithLinkage } from '../objects/placeObject';
 import { useEditorUiStore } from '../state/uiStore';
+import { CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
+import { CustomObjectDrawTool } from './CustomObjectDrawTool';
+
+/** Drawing finished — back to select, like after a placement. */
+const leaveObjectTool = () => {
+  useFloorMapStore.getState().setPendingObjectId(null);
+  useEditorUiStore.getState().setObjectGhost(null);
+};
+
+const isDrawMode = () => useFloorMapStore.getState().pendingObjectId === CUSTOM_DRAW_ID;
 
 export class ObjectPlaceTool extends BaseTool {
   readonly id = 'object';
@@ -25,7 +38,10 @@ export class ObjectPlaceTool extends BaseTool {
     wallRelative: import('../../types').FloorMapShape['wallRelative'] | null;
   } | null = null;
 
+  private readonly draw = new CustomObjectDrawTool(leaveObjectTool);
+
   deactivate(): void {
+    this.draw.deactivate();
     this.last = null;
     useEditorUiStore.getState().setObjectGhost(null);
     useEditorUiStore.getState().setSnapFeedback([], []);
@@ -36,6 +52,10 @@ export class ObjectPlaceTool extends BaseTool {
   }
 
   onPointerMove(e: ToolPointerEvent): void {
+    if (isDrawMode()) {
+      this.draw.onPointerMove(e);
+      return;
+    }
     const store = useFloorMapStore.getState();
     const defId = store.pendingObjectId;
     if (!defId) return;
@@ -73,6 +93,10 @@ export class ObjectPlaceTool extends BaseTool {
   }
 
   onPointerDown(e: ToolPointerEvent): void {
+    if (isDrawMode()) {
+      this.draw.onPointerDown(e);
+      return;
+    }
     if (e.button !== 0) return;
     const store = useFloorMapStore.getState();
     const defId = store.pendingObjectId;
@@ -85,7 +109,17 @@ export class ObjectPlaceTool extends BaseTool {
     useEditorUiStore.getState().setObjectGhost(null);
   }
 
+  onPointerUp(e: ToolPointerEvent): void {
+    if (isDrawMode()) this.draw.onPointerUp(e);
+  }
+
+  onDoubleClick(): void {
+    if (isDrawMode()) this.draw.onDoubleClick();
+  }
+
   onKeyDown(e: KeyboardEvent): boolean {
+    // Escape first cancels an outline in progress, a second Escape leaves.
+    if (isDrawMode() && this.draw.onKeyDown(e)) return true;
     if (e.key === 'Escape') {
       useFloorMapStore.getState().setPendingObjectId(null);
       this.deactivate();

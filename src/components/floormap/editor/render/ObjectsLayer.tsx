@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { Group, Path, Rect, Circle, Text } from 'react-konva';
+import { Group, Path, Rect, Circle, Text, Line } from 'react-konva';
 import { FloorMapShape } from '../../types';
 import {
   getUnifiedObjectById,
@@ -16,10 +16,14 @@ import {
 } from '../../objectLibrary';
 import {
   getObjectDef,
+  objectColor,
   objectDimensionsMM,
+  objectFootprintMM,
   objectFootprintWorld,
+  objectHeightMM,
   objectPlacement,
 } from '../objects/objectModel';
+import { mmToWorld } from '../core/units';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { normalizeWorkCategory, workCategoryColor } from '@/lib/workCategories';
@@ -34,7 +38,21 @@ const SELECT_COLOR = '#2563eb';
 const tradeAccent = (category: string): string | null =>
   normalizeWorkCategory(category) ? workCategoryColor(category) : null;
 
-const SymbolPaths: React.FC<{ symbol: SVGSymbol; w: number; d: number }> = ({ symbol, w, d }) => {
+/** Dark fills get a light label so the name stays readable on "Svart". */
+const isDark = (hex: string): boolean => {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+};
+
+const SymbolPaths: React.FC<{ symbol: SVGSymbol; w: number; d: number; fill?: string | null }> = ({
+  symbol,
+  w,
+  d,
+  fill,
+}) => {
   const [, , vbWidth, vbHeight] = symbol.viewBox.split(' ').map(Number);
   const scaleX = w / vbWidth;
   const scaleY = d / vbHeight;
@@ -44,7 +62,7 @@ const SymbolPaths: React.FC<{ symbol: SVGSymbol; w: number; d: number }> = ({ sy
         <Path
           key={i}
           data={path.d}
-          fill={path.fill && path.fill !== 'none' ? path.fill : undefined}
+          fill={path.fill && path.fill !== 'none' ? fill || path.fill : undefined}
           stroke={path.stroke === 'none' ? undefined : path.stroke || symbol.defaultStroke || '#374151'}
           strokeWidth={(path.strokeWidth ?? 2) * Math.min(scaleX, scaleY)}
           scaleX={scaleX}
@@ -74,40 +92,66 @@ const ObjectShape: React.FC<{
   // objects (electrical/plumbing/kitchen/vent/appliance) so trades read at a
   // glance. Layout objects (furniture/custom) stay neutral.
   const accent = tradeAccent(def.category);
+  const color = objectColor(shape);
+  const scale = (shape.metadata?.scale as number) || 1;
+  // Drawn custom objects (L-shaped sofa, corner desk) carry their own outline.
+  const outline = objectFootprintMM(shape)?.flatMap((p) => [
+    mmToWorld(p.x) * scale,
+    mmToWorld(p.y) * scale,
+  ]);
 
   return (
     <Group x={center.x} y={center.y} rotation={rotation} name={shape.id}>
-      {/* Hit area covering the footprint — doubles as the trade-colour pad. */}
-      <Rect
-        name={shape.id}
-        x={-w / 2 - pad}
-        y={-d / 2 - pad}
-        width={w + pad * 2}
-        height={d + pad * 2}
-        fill={accent ? `${accent}1f` : 'rgba(0,0,0,0.001)'}
-        stroke={accent && !isSelected ? accent : undefined}
-        strokeWidth={accent && !isSelected ? 1 / zoom : undefined}
-        cornerRadius={2 / zoom}
-        perfectDrawEnabled={false}
-      />
-      <Group x={-w / 2} y={-d / 2} listening={false}>
-        <SymbolPaths symbol={def.floorPlanSymbol} w={w} d={d} />
-      </Group>
+      {outline ? (
+        /* The outline itself is the hit area, so the empty corner of an L
+           selects whatever is underneath it. */
+        <Line
+          name={shape.id}
+          points={outline}
+          closed
+          fill={color ?? '#fefce8'}
+          stroke={isSelected ? SELECT_COLOR : '#a16207'}
+          strokeWidth={(isSelected ? 2 : 1.5) / zoom}
+          perfectDrawEnabled={false}
+        />
+      ) : (
+        <>
+          {/* Hit area covering the footprint — doubles as the trade-colour pad. */}
+          <Rect
+            name={shape.id}
+            x={-w / 2 - pad}
+            y={-d / 2 - pad}
+            width={w + pad * 2}
+            height={d + pad * 2}
+            fill={accent ? `${accent}1f` : 'rgba(0,0,0,0.001)'}
+            stroke={accent && !isSelected ? accent : undefined}
+            strokeWidth={accent && !isSelected ? 1 / zoom : undefined}
+            cornerRadius={2 / zoom}
+            perfectDrawEnabled={false}
+          />
+          <Group x={-w / 2} y={-d / 2} listening={false}>
+            <SymbolPaths symbol={def.floorPlanSymbol} w={w} d={d} fill={color} />
+          </Group>
+        </>
+      )}
       {/* Custom/DIY objects carry their own name + real dimensions — the whole
           point is seeing how YOUR measurements fit the room. */}
       {def.category === 'custom' && (() => {
         const dims = objectDimensionsMM(shape);
-        const label = `${shape.name || def.name}\n${dims ? `${Math.round(dims.width)}×${Math.round(dims.depth)} mm` : ''}`;
+        const height = objectHeightMM(shape);
+        const size = dims
+          ? `${Math.round(dims.width)}×${Math.round(dims.depth)}${height ? `×${Math.round(height)}` : ''} mm`
+          : '';
         return (
           <Text
             x={-w / 2}
             y={-11 / zoom}
             width={w}
             align="center"
-            text={label}
+            text={`${shape.name || def.name}\n${size}`}
             fontSize={Math.min(11 / zoom, w / 6)}
             lineHeight={1.2}
-            fill="#854d0e"
+            fill={color && isDark(color) ? '#ffffff' : '#854d0e'}
             listening={false}
             perfectDrawEnabled={false}
           />
@@ -137,6 +181,7 @@ const ObjectShape: React.FC<{
             height={d + pad * 2}
             stroke={SELECT_COLOR}
             strokeWidth={1.5 / zoom}
+            dash={outline ? [4 / zoom, 3 / zoom] : undefined}
             listening={false}
             perfectDrawEnabled={false}
           />

@@ -48,7 +48,7 @@ import { cn } from '@/lib/utils';
 import { formatMeasurement } from './utils/formatting';
 import { useMeasurement } from "@/contexts/MeasurementContext";
 import { wallRelativeToElevation, elevationToWallRelative, getWallGeometry } from './canvas/utils/wallCoordinates';
-import { worldFromWallRelative } from './editor/objects/objectModel';
+import { objectColor, worldFromWallRelative } from './editor/objects/objectModel';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { isEditorV2Enabled } from './editor/flag';
@@ -2905,7 +2905,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                                 <Path
                                   key={index}
                                   data={path.d}
-                                  fill={path.fill || 'none'}
+                                  fill={path.fill && path.fill !== 'none' ? objectColor(obj) ?? path.fill : 'none'}
                                   stroke={isSelected ? '#22c55e' : isDragging ? '#3b82f6' : (path.stroke || '#374151')}
                                   strokeWidth={(path.strokeWidth || 2) * Math.min(scaleX, scaleY)}
                                   scaleX={scaleX}
