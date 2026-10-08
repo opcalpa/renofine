@@ -30,6 +30,8 @@ const pdfPath = args[0] && !args[0].startsWith('--') ? args[0] : path.join(FALL_
 const scale = Number(flag('--scale', '20'));
 const facitPath = flag('--facit', path.join(FALL_A, 'geom-v2.json'));
 const svgPath = flag('--svg', null);
+// --raw: color the pockets as found, before furniture merging, labeled "id→root area".
+const raw = args.includes('--raw');
 
 const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(pdfPath)), verbosity: 0 }).promise;
 const layerNames = {};
@@ -141,7 +143,24 @@ if (svgPath) {
   const dbg = result.debug;
   for (let y = 0; y < dbg.h; y += 4) for (let x = 0; x < dbg.w; x += 4) if (dbg.labels[y * dbg.w + x] === 1) svg += `<circle cx="${x * dbg.cellMm}" cy="${y * dbg.cellMm}" r="25" fill="#69c"/>`;
   const hue = (i) => `hsl(${(i * 67) % 360} 70% 55%)`;
-  detected.forEach((r, i) => {
+  if (raw) {
+    const acc = new Map();
+    for (let y = 0; y < dbg.h; y += 2) for (let x = 0; x < dbg.w; x += 2) {
+      const l = dbg.rawLabels[y * dbg.w + x];
+      if (l < 2) continue;
+      svg += `<rect x="${x * dbg.cellMm}" y="${y * dbg.cellMm}" width="${dbg.cellMm * 2}" height="${dbg.cellMm * 2}" fill="${hue(l)}" fill-opacity="0.5"/>`;
+      const a = acc.get(l) ?? { x: 0, y: 0, n: 0 };
+      a.x += x; a.y += y; a.n++;
+      acc.set(l, a);
+    }
+    for (const [l, a] of acc) {
+      const m2 = (a.n * 4 * dbg.cellMm * dbg.cellMm) / 1e6;
+      if (m2 < 0.05) continue;
+      const tag = `${l}→${dbg.root[l]}${dbg.reachable.includes(dbg.root[l]) ? '' : '×'} ${m2.toFixed(2)}`;
+      svg += `<text x="${(a.x / a.n) * dbg.cellMm}" y="${(a.y / a.n) * dbg.cellMm}" font-size="110" text-anchor="middle">${tag}</text>`;
+    }
+  }
+  if (!raw) detected.forEach((r, i) => {
     svg += `<polygon points="${r.points.map((p) => `${p.x},${p.y}`).join(' ')}" fill="${hue(i)}" fill-opacity="0.35" stroke="${hue(i)}" stroke-width="30"/>`;
     const c = centroid(r.points);
     svg += `<text x="${c.x}" y="${c.y}" font-size="260" text-anchor="middle">${i}: ${(r.area / 1e6).toFixed(1)}</text>`;
