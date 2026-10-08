@@ -50,7 +50,7 @@ supabase/
 - **No `any` types** - use `unknown` if type is truly unknown
 - **No console.log in production** - only `console.error` for critical errors
 - **No dead code** - remove commented-out code immediately
-- **Files under 500 lines** - split larger files into modules
+- **Files under 1000 lines** - split larger files into modules; split earlier when a file holds more than one responsibility (raised from 500, Carl 2026-10-08)
 - **Self-documenting code** - clear names, minimal comments
 
 ### React Patterns
