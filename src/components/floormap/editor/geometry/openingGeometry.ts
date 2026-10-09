@@ -18,6 +18,7 @@ export interface Point {
 export const OPENING_DEFAULT_WIDTH_MM: Record<string, number> = {
   door: 890, // Swedish M9
   window: 1200,
+  balcony_door: 900,
   sliding: 1590,
   passage: 900,
 };

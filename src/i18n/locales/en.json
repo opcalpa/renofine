@@ -2940,7 +2940,8 @@
       "opacity": "Opacity",
       "fontSize": "Text size",
       "bold": "Bold",
-      "italic": "Italic"
+      "italic": "Italic",
+      "openingKind": "Opening type"
     },
     "view2d": "2D",
     "viewSettings": "View",
@@ -3096,6 +3097,13 @@
         "sand": "Sand",
         "black": "Black"
       }
+    },
+    "opening": {
+      "door": "Door",
+      "window": "Window",
+      "balconyDoor": "Balcony door",
+      "sliding": "Sliding door",
+      "passage": "Opening"
     }
   },
   "canvas": {
@@ -5604,7 +5612,8 @@
     },
     "custom": {
       "box": "Custom object",
-      "draw": "Draw your own object"
+      "draw": "Draw your own object",
+      "importedFixture": "Fixture"
     }
   },
   "intake": {

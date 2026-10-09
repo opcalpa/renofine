@@ -96,6 +96,40 @@ export const findRoomForWall = (
 const BUTTON_CLASS =
   'flex h-8 w-8 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors';
 
+const OPENING_KINDS: { kind: NonNullable<FloorMapShape['openingKind']>; labelKey: string; fallback: string }[] = [
+  { kind: 'door', labelKey: 'floormap.opening.door', fallback: 'Dörr' },
+  { kind: 'window', labelKey: 'floormap.opening.window', fallback: 'Fönster' },
+  { kind: 'balcony_door', labelKey: 'floormap.opening.balconyDoor', fallback: 'Balkongdörr' },
+  { kind: 'sliding', labelKey: 'floormap.opening.sliding', fallback: 'Skjutdörr' },
+  { kind: 'passage', labelKey: 'floormap.opening.passage', fallback: 'Öppning' },
+];
+
+/** What the opening is: an import can only guess (a balcony door is drawn as a window). */
+const OpeningKindSelect = ({ opening }: { opening: FloorMapShape }) => {
+  const { t } = useTranslation();
+  return (
+    <select
+      className="h-7 rounded-md border bg-white px-1.5 text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
+      value={opening.openingKind ?? 'door'}
+      title={t('floormap.selection.openingKind', 'Typ av öppning')}
+      data-testid="opening-kind"
+      onChange={(e) =>
+        execute('opening.setKind', {
+          id: opening.id,
+          kind: e.target.value as NonNullable<FloorMapShape['openingKind']>,
+        })
+      }
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      {OPENING_KINDS.map((o) => (
+        <option key={o.kind} value={o.kind}>
+          {t(o.labelKey, o.fallback)}
+        </option>
+      ))}
+    </select>
+  );
+};
+
 /** Width (mm) editor for a single selected opening; commits on Enter/blur. */
 const OpeningWidthInput = ({ opening }: { opening: FloorMapShape }) => {
   const { t } = useTranslation();
@@ -602,6 +636,7 @@ export const FloatingSelectionToolbar = () => {
 
       {singleOpening ? (
         <>
+          <OpeningKindSelect opening={selected[0]} />
           <OpeningWidthInput opening={selected[0]} />
           <button
             className={BUTTON_CLASS}

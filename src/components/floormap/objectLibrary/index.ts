@@ -46,6 +46,7 @@ export {
 export { PLUMBING_OBJECTS } from './definitions/plumbing';
 export { FURNITURE_OBJECTS } from './definitions/furniture';
 export { CUSTOM_OBJECTS, CUSTOM_BOX } from './definitions/custom';
+import { IMPORTED_FIXTURE } from './definitions/custom';
 
 // Get all objects
 import { ELECTRICAL_OBJECTS } from './definitions/electrical';
@@ -67,7 +68,8 @@ export const ALL_OBJECTS: UnifiedObjectDefinition[] = [
  * Get object definition by ID
  */
 export function getUnifiedObjectById(id: string): UnifiedObjectDefinition | undefined {
-  return ALL_OBJECTS.find(obj => obj.id === id);
+  // Imported fixtures resolve like any object but are never listed in the library.
+  return ALL_OBJECTS.find(obj => obj.id === id) ?? (id === IMPORTED_FIXTURE.id ? IMPORTED_FIXTURE : undefined);
 }
 
 /**

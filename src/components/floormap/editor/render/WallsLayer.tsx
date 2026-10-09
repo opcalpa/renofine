@@ -51,7 +51,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             closed
             fill={isSelected ? '#bfdbfe' : '#4b5563'}
             stroke={isSelected ? '#2563eb' : '#1f2937'}
-            strokeWidth={Math.max(0.75, 1 / zoom)}
+            strokeWidth={1 / zoom}
             perfectDrawEnabled={false}
           />
         );

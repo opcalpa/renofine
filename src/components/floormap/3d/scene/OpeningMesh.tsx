@@ -2,7 +2,7 @@
  * OpeningMesh - Renders doors, windows and passages inside the wall cut
  *
  * The wall itself is cut by WallMesh; this draws the casing (doors, sliding
- * doors) or casing + glass (windows) so the hole reads as what it is.
+ * doors) or casing + glass (windows, balcony doors) so the hole reads as what it is.
  * Passages are a bare hole and draw nothing.
  */
 
@@ -31,7 +31,8 @@ export function OpeningMesh({ opening, isSelected, onClick }: OpeningMeshProps) 
     bottom + height / 2,
     (start.y + end.y) / 2,
   ];
-  const isWindow = kind === 'window';
+  // A balcony door is a door-high window: glass in the frame, no sill.
+  const isWindow = kind === 'window' || kind === 'balcony_door';
   const frameColor = isSelected ? '#64B5F6' : isWindow ? '#f7f6f3' : '#e9e4dc';
   const depth = thickness + 10;
 

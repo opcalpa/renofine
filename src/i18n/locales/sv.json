@@ -2309,7 +2309,8 @@
       "opacity": "Genomskinlighet",
       "fontSize": "Textstorlek",
       "bold": "Fet",
-      "italic": "Kursiv"
+      "italic": "Kursiv",
+      "openingKind": "Typ av öppning"
     },
     "view2d": "2D",
     "viewSettings": "Visning",
@@ -2465,6 +2466,13 @@
         "sand": "Sand",
         "black": "Svart"
       }
+    },
+    "opening": {
+      "door": "Dörr",
+      "window": "Fönster",
+      "balconyDoor": "Balkongdörr",
+      "sliding": "Skjutdörr",
+      "passage": "Öppning"
     }
   },
   "canvas": {
@@ -5604,7 +5612,8 @@
     },
     "custom": {
       "box": "Eget objekt",
-      "draw": "Rita eget objekt"
+      "draw": "Rita eget objekt",
+      "importedFixture": "Inredning"
     }
   },
   "intake": {

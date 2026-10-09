@@ -20,11 +20,12 @@ const WINDOW_HEIGHT_MM = 1200;
 const DEFAULT_OPENING_WIDTH_MM: Record<OpeningKind, number> = {
   door: 890,
   window: 1200,
+  balcony_door: 900,
   sliding: 1590,
   passage: 900,
 };
 
-export type OpeningKind = 'door' | 'window' | 'sliding' | 'passage';
+export type OpeningKind = 'door' | 'window' | 'balcony_door' | 'sliding' | 'passage';
 
 interface Point {
   x: number;

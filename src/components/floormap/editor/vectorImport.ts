@@ -47,7 +47,7 @@ export interface VectorImportCounts {
 
 /**
  * The library object each kind becomes. An appliance the drawing does not
- * name (fridge? dishwasher?) and anything unclassified stay a custom box with
+ * name (fridge? dishwasher?) and anything unclassified become a neutral fixture with
  * an honest name; the measured size goes on as the instance's own size.
  */
 const OBJECT_FOR: Record<FixtureKind, string> = {
@@ -55,9 +55,9 @@ const OBJECT_FOR: Record<FixtureKind, string> = {
   bathtub: 'plumbing_bathtub',
   basin: 'plumbing_sink',
   toilet: 'plumbing_toilet',
-  appliance: 'custom_box',
+  appliance: 'imported_fixture',
   kitchen_unit: 'base_cabinet',
-  object: 'custom_box',
+  object: 'imported_fixture',
 };
 
 export interface VectorImportOptions {
@@ -131,7 +131,8 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
             height: mmToWorld(underlay.pageHeightPt * mmPerUnit),
           },
           imageUrl: underlay.storagePath,
-          imageOpacity: 0.5,
+          // Faint: the drawing is a reference under the plan, not a second plan.
+          imageOpacity: 0.2,
           locked: true,
           zIndex: Math.min(-100, ...store.shapes.map((s) => (s.zIndex ?? 0) - 1)),
           name: underlay.name,

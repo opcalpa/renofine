@@ -47,6 +47,31 @@ export const CUSTOM_BOX: UnifiedObjectDefinition = {
   description: 'Rita in en egen möbel eller installation med dina egna mått',
 };
 
+/**
+ * A fixture read out of an architect's drawing that has no better match (an
+ * unnamed appliance, a built-in). It is EXISTING, not the user's idea, so it
+ * draws neutral — the yellow sketch look of CUSTOM_BOX would read as a
+ * warning across a whole imported kitchen. Not offered in the library.
+ */
+export const IMPORTED_FIXTURE: UnifiedObjectDefinition = {
+  ...CUSTOM_BOX,
+  id: 'imported_fixture',
+  name: 'Inredning',
+  nameKey: 'objects.custom.importedFixture',
+  floorPlanSymbol: {
+    viewBox: '0 0 60 60',
+    paths: [{ d: 'M1,1 h58 v58 h-58 z', fill: '#f3f4f6', stroke: '#6b7280', strokeWidth: 1.2 }],
+    defaultStroke: '#6b7280',
+  },
+  elevationSymbol: {
+    viewBox: '0 0 60 72',
+    paths: [{ d: 'M1,1 h58 v70 h-58 z', fill: '#f3f4f6', stroke: '#6b7280', strokeWidth: 1.2 }],
+    defaultStroke: '#6b7280',
+  },
+  tags: ['inredning', 'import'],
+  description: 'Inredning inläst ur en ritning',
+};
+
 /** Id of the "draw your own" entry — a menu action, never a stored object. */
 export const CUSTOM_DRAW_ID = 'custom_draw';
 

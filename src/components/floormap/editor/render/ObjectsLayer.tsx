@@ -135,8 +135,9 @@ const ObjectShape: React.FC<{
         </>
       )}
       {/* Custom/DIY objects carry their own name + real dimensions — the whole
-          point is seeing how YOUR measurements fit the room. */}
-      {def.category === 'custom' && (() => {
+          point is seeing how YOUR measurements fit the room. A fixture read
+          from a drawing is not the user's idea and stays unlabelled. */}
+      {def.category === 'custom' && def.id !== 'imported_fixture' && (() => {
         const dims = objectDimensionsMM(shape);
         const height = objectHeightMM(shape);
         const size = dims

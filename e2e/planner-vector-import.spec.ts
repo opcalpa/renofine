@@ -84,6 +84,16 @@ test.describe('Läs väggar ur PDF', () => {
         return t >= -0.001 && t <= 1.001 && off < 0.5;
       });
     expect(ends.filter((p) => !onWall(p)), 'unjoined wall ends').toEqual([]);
+
+    // A plan cannot tell a balcony door from a window: the user switches it in one step.
+    const windowId = after.find((s) => s.type === 'opening' && s.openingKind === 'window')!.id;
+    await page.evaluate((id) => window.__rfEditorDebug.select([id]), windowId);
+    await page.getByTestId('opening-kind').selectOption('balcony_door');
+    const kindOf = () => page.evaluate((id) => window.__rfEditorDebug.getShapes().find((s) => s.id === id)?.openingKind, windowId);
+    await expect.poll(kindOf).toBe('balcony_door');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect.poll(kindOf).toBe('window');
     // Everything the import added is tagged with the same import id — but NOT
     // grouped: a click on one wall must select that wall, not the whole home.
     const added = after.slice(before);

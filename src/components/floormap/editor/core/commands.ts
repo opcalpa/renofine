@@ -413,6 +413,13 @@ export const commands = {
     ]);
   },
 
+  /** Door ↔ window ↔ balcony door…: the import cannot tell a balcony door from a window in plan. */
+  'opening.setKind'(params: { id: string; kind: NonNullable<FloorMapShape['openingKind']> }): void {
+    const shape = getShapes().find((s) => s.id === params.id);
+    if (!shape || shape.type !== 'opening' || shape.openingKind === params.kind) return;
+    commit('Byt öppningstyp', [makeUpdatePatch(shape, { openingKind: params.kind })]);
+  },
+
   'opening.flip'(params: { id: string }): void {
     const shape = getShapes().find((s) => s.id === params.id);
     if (!shape || shape.type !== 'opening') return;

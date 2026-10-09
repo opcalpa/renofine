@@ -1,7 +1,8 @@
 /**
  * Wall-hosted opening rendering: a filled quad "cuts" the wall graphic, then
  * the classic architectural symbol is drawn on top — door leaf + quarter-arc
- * swing, window double line, sliding door offset leaves, passage dashes.
+ * swing, window double line, balcony door (glass lines + leaf), sliding door
+ * offset leaves, passage dashes.
  * All geometry derives from the host wall, so openings follow wall edits.
  */
 
@@ -19,6 +20,10 @@ interface OpeningsLayerProps {
 
 const SELECT_COLOR = '#2563eb';
 const SYMBOL_COLOR = '#374151';
+/** Line weights in screen px: the leaf reads first, glass next, the swing last. */
+const SYMBOL_PX = 1.25;
+const LEAF_PX = 2;
+const SWING_PX = 1;
 
 export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
   shapes,
@@ -45,7 +50,9 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
         const { rect, edgeStart, edgeEnd, widthWorld, frame } = placement;
         const isSelected = selected.has(opening.id);
         const stroke = isSelected ? SELECT_COLOR : SYMBOL_COLOR;
-        const strokeWidth = Math.max(0.75, 1.25 / zoom);
+        // Screen pixels, not world units: a floor wall in world units vanishes
+        // to a fraction of a pixel when the whole home is in view.
+        const strokeWidth = SYMBOL_PX / zoom;
         const flip = opening.openingDirection === 'right' ? -1 : 1;
         const kind = opening.openingKind ?? 'door';
 
@@ -86,13 +93,13 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
               />
             ))}
 
-            {kind === 'door' && (
+            {(kind === 'door' || kind === 'balcony_door') && (
               <>
                 <Line
                   name={opening.id}
                   points={[hinge.x, hinge.y, leafEnd.x, leafEnd.y]}
                   stroke={stroke}
-                  strokeWidth={strokeWidth}
+                  strokeWidth={LEAF_PX / zoom}
                   hitStrokeWidth={10 / zoom}
                   perfectDrawEnabled={false}
                 />
@@ -104,15 +111,14 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                   angle={90}
                   rotation={flip === 1 ? hingeAngleDeg : hingeAngleDeg - 90}
                   stroke={stroke}
-                  strokeWidth={strokeWidth * 0.75}
-                  dash={[4 / zoom, 3 / zoom]}
+                  strokeWidth={SWING_PX / zoom}
                   listening={false}
                   perfectDrawEnabled={false}
                 />
               </>
             )}
 
-            {kind === 'window' && (
+            {(kind === 'window' || kind === 'balcony_door') && (
               <>
                 {[-0.5, 0, 0.5].map((offset) => (
                   <Line
