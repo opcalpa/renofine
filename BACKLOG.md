@@ -10666,3 +10666,22 @@ kraschar 3D-vyn: `Error creating WebGL context` från `<Canvas>`, felgränsen vi
 Fix: testa `WebGLRenderingContext` innan Canvas monteras och visa "3D kräver hårdvaruacceleration"
 med en länk tillbaka till 2D. Motbevisförsök: samma import i debug-Chromen (WebGL på) renderar 3D
 utan fel, så det är miljön, inte geometrin.
+
+---
+id: projects-table-last-changed
+status: todo
+priority: P2
+tags: [projects, ux, carl-request]
+created: 2026-10-09
+---
+## Mina projekt: kolumn "Senast ändrad" med en kort rad om vad, sorterbar
+Carls önskemål 2026-10-09: datum först (centralt), plus en mycket kort beskrivning av senaste ändringen
+i samma cell (t.ex. "i går · Faktura betald" / "3 okt · 4 väggar i Planritning"), sorterbar som de andra
+kolumnerna så senast ändrade hamnar överst.
+Motbevisförsök (kodläsning, inget byggt): `src/pages/Projects.tsx` visar i dag bara `created_at` och läser
+inte `updated_at`. `projects.updated_at` finns (trigger `update_projects_updated_at`) men bumpas BARA när
+projektraden själv ändras — inte när arbeten, inköp, filer eller planritningen ändras. Att sortera på den
+skulle alltså ljuga. Rätt källa är senaste raden i `activity_log` per projekt (har både tid och vad), men
+planritaren loggar troligen inte dit — kontrollera innan bygget och logga planändringar (debouncat, en rad
+per session) om det saknas. En SQL-vy/RPC `project_last_activity(project_ids)` som ger tid + kort text
+undviker N+1 från listan. Text via i18n-nyckel per aktivitetstyp, inte fri text.
