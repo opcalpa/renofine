@@ -1576,7 +1576,7 @@
     "roomDescription": "Descripción de la habitación",
     "loading3DView": "Cargando vista 3D...",
     "3dView": "Vista 3D",
-    "3dViewHelp": "Arrastre para rotar | Desplácese para hacer zoom en el cursor | Arrastre con el botón derecho para desplazar",
+    "3dViewHelp": "Arrastre para rotar · Dos dedos o Mayús+arrastrar para mover · Pellizque o rueda para hacer zoom · Doble clic para centrar",
     "3dResetView": "Restablecer vista",
     "renamePlan": "Cambiar nombre del plano",
     "renamePlanDescription": "Introduzca un nuevo nombre para el plano",

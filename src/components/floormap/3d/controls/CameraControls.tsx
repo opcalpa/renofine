@@ -1,7 +1,9 @@
 /**
  * Camera controls for 3D view
  *
- * Provides orbit controls with zoom-to-cursor functionality
+ * Orbit controls built for a laptop trackpad as much as a mouse: drag rotates,
+ * shift/ctrl-drag or a two-finger swipe moves, pinch or wheel zooms to the cursor,
+ * double-click centres on that spot of the floor.
  */
 
 import { useRef, useEffect, useCallback } from 'react';
@@ -45,7 +47,6 @@ export function CameraControls({
 
   // Floor plane for raycasting (Y = 0)
   const floorPlane = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
-  const zoomSpeed = 0.15;
 
   // Frame the whole plan once per fitKey (and camera); later shape edits keep
   // the user's camera where they left it.
@@ -83,71 +84,90 @@ export function CameraControls({
     controls.update();
   }, [bounds, fitKey, camera, minDistance, maxDistance]);
 
-  // Custom zoom handler for zoom-to-cursor
-  const handleWheel = useCallback((event: WheelEvent) => {
-    event.preventDefault();
-
-    if (!controlsRef.current) return;
-
+  // Zoom by a factor toward the floor point under the cursor.
+  const zoomAt = useCallback((factor: number) => {
     const controls = controlsRef.current;
-    const delta = event.deltaY > 0 ? 1 : -1;
-
-    // Calculate zoom factor
-    const zoomFactor = 1 + delta * zoomSpeed;
-
-    // Get current distance from target
+    if (!controls) return;
     const currentDistance = camera.position.distanceTo(controls.target);
-    const newDistance = THREE.MathUtils.clamp(
-      currentDistance * zoomFactor,
-      minDistance,
-      maxDistanceRef.current
-    );
-
-    // If we're not actually changing distance, skip
+    const newDistance = THREE.MathUtils.clamp(currentDistance * factor, minDistance, maxDistanceRef.current);
     if (Math.abs(newDistance - currentDistance) < 1) return;
 
-    // Cast ray from mouse position to floor plane
     raycaster.setFromCamera(pointer, camera);
-    const intersectPoint = new THREE.Vector3();
-
-    if (raycaster.ray.intersectPlane(floorPlane.current, intersectPoint)) {
-      // Calculate how much we're zooming (0 = no zoom, 1 = full zoom to point)
-      const zoomAmount = 1 - (newDistance / currentDistance);
-
-      // Move target towards the intersection point
-      const targetDelta = new THREE.Vector3()
-        .subVectors(intersectPoint, controls.target)
-        .multiplyScalar(zoomAmount * 0.5); // 0.5 factor for smoother feel
-
-      controls.target.add(targetDelta);
-
-      // Move camera towards the point as well, maintaining the new distance
-      const direction = new THREE.Vector3()
-        .subVectors(camera.position, controls.target)
-        .normalize();
-
-      camera.position.copy(controls.target).add(direction.multiplyScalar(newDistance));
-    } else {
-      // Fallback: simple zoom without moving target
-      const direction = new THREE.Vector3()
-        .subVectors(camera.position, controls.target)
-        .normalize();
-
-      camera.position.copy(controls.target).add(direction.multiplyScalar(newDistance));
+    const hit = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(floorPlane.current, hit)) {
+      // Pull the target toward the point under the cursor as we close in.
+      const zoomAmount = 1 - newDistance / currentDistance;
+      controls.target.add(new THREE.Vector3().subVectors(hit, controls.target).multiplyScalar(zoomAmount * 0.5));
     }
-
+    const direction = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
+    camera.position.copy(controls.target).add(direction.multiplyScalar(newDistance));
     controls.update();
-  }, [camera, pointer, raycaster, minDistance, zoomSpeed]);
+  }, [camera, pointer, raycaster, minDistance]);
 
-  // Attach wheel listener
+  // Slide camera and target together over the floor, by screen pixels.
+  const panBy = useCallback((dxPx: number, dyPx: number) => {
+    const controls = controlsRef.current;
+    if (!controls || !(camera instanceof THREE.PerspectiveCamera)) return;
+    const distance = camera.position.distanceTo(controls.target);
+    // World units per screen pixel at the target's depth.
+    const perPx = (2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / gl.domElement.clientHeight;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0).setY(0).normalize();
+    const forward = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), right).normalize();
+    const move = right.multiplyScalar(dxPx * perPx).add(forward.multiplyScalar(-dyPx * perPx));
+    camera.position.add(move);
+    controls.target.add(move);
+    controls.update();
+  }, [camera, gl.domElement]);
+
+  // Trackpad first, mouse unchanged:
+  //   pinch (ctrl+wheel on a Mac)  → zoom to cursor, proportional to the pinch
+  //   two-finger swipe             → move over the plan, like a map
+  //   mouse wheel (notched)        → zoom to cursor
+  // A trackpad sends dozens of small events per swipe; a fixed step per event
+  // made the old zoom race (Carl 2026-10-09: "svårt att förflytta sig").
+  const lastTrackpadRef = useRef(0);
+  const handleWheel = useCallback((event: WheelEvent) => {
+    event.preventDefault();
+    if (event.ctrlKey) {
+      zoomAt(Math.exp(event.deltaY * 0.01));
+      return;
+    }
+    const legacy = (event as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY ?? 0;
+    const notched =
+      event.deltaMode !== 0 ||
+      (event.deltaX === 0 && legacy !== 0 && Math.abs(legacy) % 120 === 0);
+    // Inside a swipe, a stray round number is still the trackpad.
+    const inSwipe = event.timeStamp - lastTrackpadRef.current < 250;
+    if (notched && !inSwipe) {
+      zoomAt(Math.exp(THREE.MathUtils.clamp(event.deltaY, -200, 200) * 0.0015));
+      return;
+    }
+    lastTrackpadRef.current = event.timeStamp;
+    panBy(event.deltaX, event.deltaY);
+  }, [zoomAt, panBy]);
+
+  // Double-click on the floor: centre the view there.
+  const handleDoubleClick = useCallback(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    raycaster.setFromCamera(pointer, camera);
+    const hit = new THREE.Vector3();
+    if (!raycaster.ray.intersectPlane(floorPlane.current, hit)) return;
+    const move = hit.sub(controls.target).setY(0);
+    camera.position.add(move);
+    controls.target.add(move);
+    controls.update();
+  }, [camera, pointer, raycaster]);
+
   useEffect(() => {
     const domElement = gl.domElement;
     domElement.addEventListener('wheel', handleWheel, { passive: false });
-
+    domElement.addEventListener('dblclick', handleDoubleClick);
     return () => {
       domElement.removeEventListener('wheel', handleWheel);
+      domElement.removeEventListener('dblclick', handleDoubleClick);
     };
-  }, [gl.domElement, handleWheel]);
+  }, [gl.domElement, handleWheel, handleDoubleClick]);
 
   return (
     <OrbitControls

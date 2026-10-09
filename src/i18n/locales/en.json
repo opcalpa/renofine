@@ -2731,7 +2731,7 @@
     "roomDescription": "Room Description",
     "loading3DView": "Loading 3D view...",
     "3dView": "3D View",
-    "3dViewHelp": "Drag to rotate | Scroll to zoom at cursor | Right-drag to pan",
+    "3dViewHelp": "Drag to rotate · Two fingers or Shift+drag to move · Pinch or wheel to zoom · Double-click to centre",
     "3dResetView": "Reset view",
     "undo": "Undo",
     "redo": "Redo",

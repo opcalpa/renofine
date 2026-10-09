@@ -2098,7 +2098,7 @@
     "roomDescription": "Rumsbeskrivning",
     "loading3DView": "Laddar 3D-vy...",
     "3dView": "3D-vy",
-    "3dViewHelp": "Dra för att rotera | Scrolla för att zooma vid markör | Högerdra för panorering",
+    "3dViewHelp": "Dra för att rotera · Två fingrar eller Shift+dra för att flytta · Nyp eller scrollhjul för att zooma · Dubbelklicka för att centrera",
     "3dResetView": "Återställ vy",
     "undo": "Ångra",
     "redo": "Gör om",
