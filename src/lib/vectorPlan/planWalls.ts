@@ -455,6 +455,20 @@ function splitAtJunctions(walls: PlanWall[]): PlanWall[] {
   return out;
 }
 
+const ENTRANCE_MM = [700, 1300];
+
+/**
+ * An entrance is drawn as a threshold with an arrow, no swing: the detector
+ * calls it a passage. A door-wide opening in a wall with outdoors (the
+ * stairwell) on one side is the front door; inside the home it stays an opening.
+ */
+function isEntrance(o: PlanOpening, walls: PlanWall[], rooms: Point[][]): boolean {
+  if (!rooms.length || o.widthMm < ENTRANCE_MM[0] || o.widthMm > ENTRANCE_MM[1]) return false;
+  const w = walls[o.wallIndex];
+  const L = len(w);
+  return facesOutside(w, w, o.t * L - o.widthMm / 2, o.t * L + o.widthMm / 2, rooms);
+}
+
 /** Step 4: host each opening on the wall it sits in. */
 function hostOpenings(walls: PlanWall[], lines: LineMm[], kind: PlanOpening['kind']): PlanOpening[] {
   const out: PlanOpening[] = [];
@@ -548,7 +562,7 @@ export function toPlanWalls(
   const walls = splitAtJunctions(joined.filter((w) => len(w) >= MIN_WALL_MM));
   const openings = dedupeOpenings(walls, [
     ...hostOpenings(walls, doors, 'door'),
-    ...hostOpenings(walls, passages, 'passage'),
+    ...hostOpenings(walls, passages, 'passage').map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
     ...hostOpenings(walls, banded.windows, 'window'),
   ]);
   return { walls, openings };
