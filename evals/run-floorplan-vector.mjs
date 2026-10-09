@@ -116,6 +116,12 @@ const sig = (r) => r.points.map((p) => `${Math.round(p.x - r.points[0].x)},${Mat
 const dupes = detected.filter((r, i) => detected.some((o, j) => j < i && sig(o) === sig(r)));
 const sheet = vp.width * vp.height * mmPerPt * mmPerPt;
 const huge = detected.filter((r) => r.area > sheet * 0.6);
+// Every polygon edge ≥ 300 mm is a wall in the elevation view. A room with 174
+// corners or 20 mm edges is a staircase traced off the grid, not a room; real
+// returns (window reveals, pillars) are 80 mm and up.
+const edgeLens = (pts) => pts.map((p, i) => Math.hypot(pts[(i + 1) % pts.length].x - p.x, pts[(i + 1) % pts.length].y - p.y));
+const maxCorners = Math.max(...detected.map((r) => r.points.length));
+const shortestEdge = Math.min(...detected.flatMap((r) => edgeLens(r.points)));
 const totalFacit = facitRooms.reduce((s, r) => s + r.area, 0);
 const totalDetected = detected.reduce((s, r) => s + r.area, 0);
 
@@ -129,12 +135,15 @@ for (const r of rows) {
 const extra = detected.filter((d) => !shared.has(d.id));
 for (const e of extra) console.log(`(extra)     ${'     '}   ${m2(e.area)}`);
 
+if (process.argv.includes("--corners")) for (const r of detected) { const e = edgeLens(r.points); console.log(`rum ${r.id} ${(r.area/1e6).toFixed(1)} m²: ${r.points.length} hörn, väggar ≥300: ${e.filter((l)=>l>=300).length}, korta: ${e.map((l,i)=>[l,i]).filter(([l])=>l<150).map(([l,i])=>`${Math.round(l)}@(${Math.round(r.points[i].x)},${Math.round(r.points[i].y)})`).join(" ")}`); }
 const checks = [
   ['antal rum', detected.length === facitRooms.length, `${detected.length} av ${facitRooms.length}`],
   ['varje rum ±10 %', rows.every((r) => r.ok) && [...shared.values()].every((v) => v.length === 1), `${rows.filter((r) => r.ok).length} av ${rows.length}`],
   ['totalt ±5 %', Math.abs(totalDetected / totalFacit - 1) <= 0.05, `${m2(totalDetected)} mot ${m2(totalFacit)} m²`],
   ['ingen schablon', dupes.length === 0, `${dupes.length} identiska`],
   ['inget rum > 60 % av arket', huge.length === 0, `${huge.length}`],
+  ['väggvy: ingen trappa (≤ 60 hörn)', maxCorners <= 60, `max ${maxCorners}`],
+  ['väggvy: ingen kant < 50 mm', shortestEdge >= 50, `kortast ${Math.round(shortestEdge)} mm`],
 ];
 console.log('\nNivå 1');
 for (const [name, ok, detail] of checks) console.log(`  ${ok ? '✅' : '❌'} ${name.padEnd(26)} ${detail}`);

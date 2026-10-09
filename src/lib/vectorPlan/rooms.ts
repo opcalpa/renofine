@@ -12,6 +12,7 @@
 
 import type { ArcEnds, Segment } from './segments.ts';
 import { findFixtures, type Fixture } from './fixtureShapes.ts';
+import { simplifyRing } from './simplifyRing.ts';
 
 export interface Point {
   x: number;
@@ -915,7 +916,11 @@ export function detectPlan(
     if (outline.length < 4) continue;
     // The floor runs to the wall faces, under the bathtub and the cabinets:
     // measure inside the outline, not the free cells between the fixtures.
-    const points = outline.map((p) => ({ x: p.x * o.cellMm, y: p.y * o.cellMm }));
+    // The outline follows grid cells, so a slanted wall comes out as a staircase
+    // of cell-sized steps. Straighten it: every polygon edge is a wall in the
+    // elevation view, and a 20 mm step is not a wall. A real return (90 mm and
+    // up) is far outside the tolerance and survives.
+    const points = simplifyRing(outline.map((p) => ({ x: p.x * o.cellMm, y: p.y * o.cellMm })), o.cellMm * 2.5);
     const area = polygonArea(points);
     // Smaller than a closet is a wall cavity; over 60 % of the sheet is the frame.
     if (area < o.minRoomMm2 || area > sheetArea * 0.6) continue;

@@ -68,6 +68,8 @@ interface RoomElevationViewProps {
   initialWallId?: string;
 }
 
+const MIN_ELEVATION_WALL_MM = 300;
+
 // formatDim moved inside component to use measurement context
 
 /**
@@ -535,7 +537,9 @@ function analyzeRoomSegments(
     const dy = end.y - start.y;
     const lengthPixels = Math.sqrt(dx * dx + dy * dy);
 
-    if (lengthPixels < 10 * pixelsPerMm) continue; // Skip very short edges (< 10mm)
+    // A return shorter than this (window reveal, pillar, niche step) is part of
+    // the walls beside it, not a wall to page through.
+    if (lengthPixels < MIN_ELEVATION_WALL_MM * pixelsPerMm) continue;
 
     const edgeAngle = Math.atan2(dy, dx);
     const direction = getEdgeDirectionHybrid(start, end, roomCenter);

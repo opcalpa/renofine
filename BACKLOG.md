@@ -10491,7 +10491,8 @@ och WC:ns installationslåda (räknas den in?). Fil: `~/PA/Documents/Projekt/Ren
 
 ---
 id: vector-import-stairstepped-room-polygons
-status: todo
+status: done
+updated: 2026-10-09
 priority: P1
 tags: [spaceplanner, import, bugfix, väggvy]
 created: 2026-10-09
@@ -10510,7 +10511,8 @@ Plan: ~/.claude/plans/floorplan-3d-vaggvy-2026-10-09.md §0.
 
 ---
 id: elevation-view-eval-contract
-status: todo
+status: done
+updated: 2026-10-09
 priority: P2
 tags: [spaceplanner, väggvy, eval]
 created: 2026-10-09
