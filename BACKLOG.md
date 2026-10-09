@@ -10639,7 +10639,8 @@ kördes aldrig om. Fix: skalfria regler (andel av bilden i stället för m²) el
 
 ---
 id: carl-restore-testprojekt-plan-shapes
-status: todo
+status: done
+updated: 2026-10-09
 priority: P2
 tags: [spaceplanner, carl, data]
 created: 2026-10-09

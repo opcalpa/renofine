@@ -3,7 +3,7 @@
  * Nivå 1-evalet för vektor-PDF-importen (docs/floorplan-import-byggplan-2026-10.md).
  *
  * Läser en arkitekt-PDF med samma kod som appen (src/lib/vectorPlan), och
- * dömer resultatet mot facit (geom-v3.json, handavläst 2026-10-08, Carls beslut i testfall/facit.md):
+ * dömer resultatet mot facit (geom-v4.json, handavläst 2026-10-08/09, Carls beslut i testfall/facit.md):
  *   - rätt antal rum
  *   - varje rum ±10 % area, totalt ±5 %
  *   - inga två rum med identisk geometri (schablon)
@@ -34,7 +34,7 @@ const flag = (name, dflt) => {
 };
 const pdfPath = args[0] && !args[0].startsWith('--') ? args[0] : path.join(FALL_A, 'testfall/A-layout-revA.pdf');
 const scale = Number(flag('--scale', '20'));
-const facitPath = flag('--facit', path.join(FALL_A, 'geom-v3.json'));
+const facitPath = flag('--facit', path.join(FALL_A, 'geom-v4.json'));
 const svgPath = flag('--svg', null);
 // --raw: color the pockets as found, before furniture merging, labeled "id→root area".
 const raw = args.includes('--raw');
