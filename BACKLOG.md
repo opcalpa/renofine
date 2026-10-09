@@ -10559,20 +10559,21 @@ kamerans position och riktning i 3D och i gå-läget (`3d-trackpad-navigation-an
 väggen; en hantverkare som ska borra vill veta om det är badrummet på andra sidan.
 
 ---
-id: vector-import-fixture-host-split-walls
+id: vector-import-walls-behind-fixtures
 status: todo
 priority: P3
 tags: [spaceplanner, import]
 created: 2026-10-09
 ---
-## 7 av 26 importerade inredningar får ingen vägg och syns därför inte i väggvyn
-`src/lib/vectorPlan/fixtureWall.ts hostWall` kräver att halva objektets bredd står mot EN väggform.
-Badkaret står mot en vägg som importen delat i två (1010 mm + resten), köksbänken mot västväggen står
-där väggen bara finns de nedersta 600 mm. Evalen skriver "Inredning mot vägg: 19 av 26". Fix: mät
-överlappet mot hela det kollinjära väggloppet och välj biten under objektets mitt.
-**Motbevisförsök:** står de ens mot en vägg? Ja för badkaret (glapp 1 mm) och köksbänken (0 mm), nej
-för garderoberna i Hall 2 (glapp 9–32 mm men ingen vägg i deras längd: de står mot en enkellinjevägg
-som inte är detekterad).
+## 7 av 26 importerade inredningar får ingen vägg: väggen bakom dem hittas inte
+Evalen skriver "Inredning mot vägg: 19 av 26". Felet är INTE kopplingen (`fixtureWall.ts hostWall`)
+utan att väggen bakom inredningen saknas i importen: badkarets bakvägg saknas mellan y 6624–8160 mm,
+köksbänken vid västväggen står där väggen bara detekterats nedanför 8243, garderoben i nischen
+(7092–7642, 6124) har ingen bakvägg alls. Troligen samma rot som `vector-import-misses-white-wardrobes`:
+inredningens linjer ligger an mot väggens yta och väggparet hittas inte där.
+**Motbevisförsök (gjort 2026-10-09):** första hypotesen var "väggen är delad i två bitar och ingen bit
+täcker halva objektet". Prövad med kollinjär summering av alla bitar på samma linje: 19 av 26
+oförändrat. Utskrift av väggarna kring varje objekt visade att ingen bit alls finns i objektets längd.
 
 ---
 id: 3d-trackpad-navigation-and-walk-mode
