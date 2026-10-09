@@ -28,8 +28,8 @@ import { decode } from 'fast-png';
 import { extractRasterLines, padForEngine } from '../src/lib/rasterPlan/lines.ts';
 import { detectPlan, polygonArea } from '../src/lib/vectorPlan/rooms.ts';
 import { closeWallGaps, GAP_LAYER } from '../src/lib/rasterPlan/gaps.ts';
-import { tagFilledWalls, WALL_LAYER } from '../src/lib/rasterPlan/fill.ts';
-import { toGray, otsu } from '../src/lib/rasterPlan/lines.ts';
+import { fillLevel, tagFilledWalls, WALL_LAYER } from '../src/lib/rasterPlan/fill.ts';
+import { toGray } from '../src/lib/rasterPlan/lines.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08');
@@ -126,7 +126,7 @@ const looseOpts = args.includes('--strict') ? {} : { maxSwingRatio: 1.25, minOpe
 const useGaps = !args.includes('--no-gaps');
 const useFill = !args.includes('--no-fill');
 const gray = toGray({ width: W, height: H, data: rgba });
-const inkThr = Number(flag('--ink', otsu(gray)));
+const inkThr = Number(flag('--ink', fillLevel(lines.info.threshold)));
 const ink = (x, y) => {
   const px = Math.round(x - offset.x), py = Math.round(y - offset.y);
   return px >= 0 && py >= 0 && px < W && py < H && gray[py * W + px] < inkThr;

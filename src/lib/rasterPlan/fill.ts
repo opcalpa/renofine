@@ -24,6 +24,13 @@ const FILLED = 0.6;
 /** The plan fills its walls when this share of all paired length is filled. */
 const FILLED_STYLE = 0.5;
 const SAMPLES_PER_STRIP = 24;
+/** Grey poché counts as fill: anything clearly darker than paper. */
+const PAPER_MARGIN = 200;
+
+/** Luminance under which a pixel is fill, from the line extractor's ink threshold. */
+export function fillLevel(inkThreshold: number): number {
+  return Math.max(inkThreshold + 1, PAPER_MARGIN);
+}
 
 export interface FillTagResult {
   segments: Segment[];
