@@ -26,6 +26,7 @@ interface Shape {
   name?: string;
   area?: number;
   groupId?: string;
+  wallRelative?: { wallId: string };
   metadata?: { importId?: string; isUnifiedObject?: boolean; customWidthMM?: number; customDepthMM?: number };
 }
 
@@ -113,6 +114,23 @@ test.describe('Läs väggar ur PDF', () => {
       expect(o.metadata?.customDepthMM, `${o.name} depth`).toBeGreaterThan(short * 0.95);
       expect(o.metadata?.customDepthMM, `${o.name} depth`).toBeLessThan(short * 1.05);
     }
+
+    // Each stands with its back to a wall, so it hangs on that wall: the wall
+    // view shows it (Carl 2026-10-09: the kitchen units were missing there).
+    for (const o of objects) expect(o.wallRelative?.wallId, `${o.name} hosted by a wall`).toBeTruthy();
+    const tub = objects.find((o) => o.name === 'Badkar')!;
+    await page.evaluate((id) => window.__rfEditorDebug.select([id]), tub.wallRelative!.wallId);
+    await page.getByTestId('show-wall-view').click();
+    const elevation = page.locator('[data-elevation-objects]');
+    await expect(elevation).toBeVisible();
+    await expect(elevation).not.toHaveAttribute('data-elevation-objects', '0');
+    // The mini plan shows the room from above; a click on a wall goes there.
+    await expect(page.getByTestId('elevation-mini-plan')).toBeVisible();
+    await page.getByTestId('mini-plan-wall-0').click();
+    await expect(page.getByText(/Vägg 1 av \d+/).first()).toBeVisible();
+    await page.getByTestId('mini-plan-wall-2').click();
+    await expect(page.getByText(/Vägg 3 av \d+/).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Planritning' }).last().click();
 
     // ONE undo takes the whole import back out.
     await page.keyboard.press('ControlOrMeta+z');

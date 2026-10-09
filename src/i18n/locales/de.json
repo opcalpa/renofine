@@ -1115,7 +1115,9 @@
     "selectRoom": "Raum für Wandansicht auswählen",
     "selectRoomDescription": "Wählen Sie, für welchen Raum Sie die Wandansicht sehen möchten",
     "noRoomsFound": "Keine Räume gefunden. Zeichnen Sie zuerst Räume im Grundriss.",
-    "suggestedRoom": "Angrenzender Raum"
+    "suggestedRoom": "Angrenzender Raum",
+    "miniPlanHint": "Wand anklicken",
+    "miniPlanLabel": "Der Raum von oben"
   },
   "elevationInfo": {
     "areaCalculation": "Flächenberechnung",

@@ -10525,7 +10525,7 @@ dörr/fönster landar på exakt ett segment. Samma skript som import-grinden. Pl
 
 ---
 id: elevation-view-room-miniplan
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, väggvy, ux]
 created: 2026-10-09
@@ -10537,6 +10537,42 @@ aktuell vägg markerad, pil från mitten = blickriktning, klick byter vägg. Rub
 "Vägg mot Rum 2 · norr". Återanvänds i 3D för kameraposition. **Motbevisförsök:** finns något i dag
 som visar var man står? Bara väderstrecket i rubriken ("↑ NORR"), vilket inte räcker i ett L-rum med
 två nordväggar. Plan §1.
+
+**Utfall 2026-10-09:** `elevation/RoomMiniPlan.tsx` i väggvyns nedre högra hörn: rummet, grannrummen
+nedtonade, aktuell vägg i orange med blickkon från där man står, klick på en vägg byter sida (e2e
+`planner-vector-import`). Samtidigt rotorsaken till Carls "Vägg 23, 82 cm" på köksväggen: väggvyn bläddrar
+nu VÄGGLÖP, inte polygonkanter (`elevation/edgeRuns.ts wallPages`, samma funktion i evalen), och
+importens vitvaror skär inte längre ur golvet. Kvar: rubriken "Vägg mot Rum 2" och återbruk i 3D, se
+`elevation-view-header-and-3d-miniplan`.
+
+---
+id: elevation-view-header-and-3d-miniplan
+status: todo
+priority: P3
+tags: [spaceplanner, väggvy, 3d]
+created: 2026-10-09
+---
+## Väggvyns rubrik säger vad väggen gränsar mot, och minikartan återanvänds i 3D
+"Vägg 9 av 13 · Svep…" blir "Vägg mot Rum 2 · söder" (granne via rumsgrafen). `RoomMiniPlan` visar
+kamerans position och riktning i 3D och i gå-läget (`3d-trackpad-navigation-and-walk-mode`).
+**Motbevisförsök:** behövs rubriken när minikartan finns? Minikartan visar VAR, inte VAD som är bakom
+väggen; en hantverkare som ska borra vill veta om det är badrummet på andra sidan.
+
+---
+id: vector-import-fixture-host-split-walls
+status: todo
+priority: P3
+tags: [spaceplanner, import]
+created: 2026-10-09
+---
+## 7 av 26 importerade inredningar får ingen vägg och syns därför inte i väggvyn
+`src/lib/vectorPlan/fixtureWall.ts hostWall` kräver att halva objektets bredd står mot EN väggform.
+Badkaret står mot en vägg som importen delat i två (1010 mm + resten), köksbänken mot västväggen står
+där väggen bara finns de nedersta 600 mm. Evalen skriver "Inredning mot vägg: 19 av 26". Fix: mät
+överlappet mot hela det kollinjära väggloppet och välj biten under objektets mitt.
+**Motbevisförsök:** står de ens mot en vägg? Ja för badkaret (glapp 1 mm) och köksbänken (0 mm), nej
+för garderoberna i Hall 2 (glapp 9–32 mm men ingen vägg i deras längd: de står mot en enkellinjevägg
+som inte är detekterad).
 
 ---
 id: 3d-trackpad-navigation-and-walk-mode

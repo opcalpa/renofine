@@ -31,7 +31,9 @@ import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
 import type { Fixture } from '@/lib/vectorPlan/fixtureShapes';
 import { classifyFixtures, type FixtureKind } from '@/lib/vectorPlan/fixtures';
 import { getUnifiedObjectById } from '../objectLibrary';
-import { buildObjectShape } from './objects/objectModel';
+import { buildObjectShape, worldFromWallRelative } from './objects/objectModel';
+import { hostWall } from '@/lib/vectorPlan/fixtureWall';
+import type { PlanWall } from '@/lib/vectorPlan/planWalls';
 import i18n from '@/i18n/config';
 
 const WALL_HEIGHT_MM = 2700;
@@ -143,7 +145,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
 
   const roomNames = names.map((n, i) => (n === opts.roomFallbackName(i + 1) ? undefined : n));
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
-  const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store });
+  const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: plan.walls, walls });
 
   let doors = 0, passages = 0, windows = 0;
   transaction(opts.undoLabel, () => {
@@ -180,6 +182,9 @@ function fixtureShapes(
     planId: string | undefined;
     importId: string;
     store: ReturnType<typeof useFloorMapStore.getState>;
+    /** The walls in mm and the shapes made from them, index for index. */
+    planWalls: PlanWall[];
+    walls: FloorMapShape[];
   },
 ): FloorMapShape[] {
   const classes = classifyFixtures(fixtures, roomNames, texts);
@@ -189,7 +194,8 @@ function fixtureShapes(
     if (!def) return [];
     // The library's width runs along the object's own x axis: lay it along the long side.
     const width = Math.max(f.w, f.h), depth = Math.min(f.w, f.h);
-    const shape = buildObjectShape(def, { x: at.X(f.x), y: at.Y(f.y) }, f.rotationDeg, at.planId, null, ++z);
+    const built = buildObjectShape(def, { x: at.X(f.x), y: at.Y(f.y) }, f.rotationDeg, at.planId, null, ++z);
+    const shape = onWall(built, hostWall(f, at.planWalls), at.walls);
     return [{
       ...shape,
       name: i18n.t(classes[i].labelKey, classes[i].label),
@@ -204,6 +210,35 @@ function fixtureShapes(
       },
     }];
   });
+}
+
+/**
+ * A fixture with its back to a wall is hosted by that wall, as if dropped there
+ * by hand: it then shows in the wall view and follows the wall when it moves.
+ * Position and rotation are derived the way the executor re-derives them, so
+ * the first wall edit does not make it jump.
+ */
+function onWall(shape: FloorMapShape, host: ReturnType<typeof hostWall>, walls: FloorMapShape[]): FloorMapShape {
+  const wall = host ? walls[host.wallIndex] : undefined;
+  if (!host || !wall) return shape;
+  const wallRelative = {
+    wallId: wall.id,
+    distanceFromWallStart: host.distanceFromWallStart,
+    perpendicularOffset: host.perpendicularOffset,
+    width: host.width,
+    depth: host.depth,
+    height: Number(shape.metadata?.elevationHeight) || 0,
+    elevationBottom: Number(shape.metadata?.elevationBottom) || 0,
+  };
+  const at = worldFromWallRelative(wallRelative, wall);
+  if (!at) return shape;
+  return {
+    ...shape,
+    wallRelative,
+    rotation: at.rotation,
+    coordinates: { points: [at.center, { x: at.center.x + 1, y: at.center.y + 1 }] },
+    metadata: { ...shape.metadata, placementX: at.center.x, placementY: at.center.y, rotation: at.rotation },
+  };
 }
 
 /** Frame the new plan, the same fit the zoom cluster's "Anpassa till ritningen" uses. */

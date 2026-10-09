@@ -1115,7 +1115,9 @@
     "selectRoom": "Seleccione la habitación para la vista de pared",
     "selectRoomDescription": "Seleccione para qué habitación desea ver la vista de pared",
     "noRoomsFound": "No se encontraron habitaciones. Dibuje las habitaciones en el plano primero.",
-    "suggestedRoom": "Habitación adyacente"
+    "suggestedRoom": "Habitación adyacente",
+    "miniPlanHint": "Haz clic en una pared",
+    "miniPlanLabel": "La habitación vista desde arriba"
   },
   "elevationInfo": {
     "areaCalculation": "Cálculo de área",

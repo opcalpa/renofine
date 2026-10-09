@@ -47,8 +47,10 @@ import { getPatternImage, onPatternLoad, resolveWallPattern } from './canvas/uti
 import { cn } from '@/lib/utils';
 import { formatMeasurement } from './utils/formatting';
 import { useMeasurement } from "@/contexts/MeasurementContext";
-import { wallRelativeToElevation, elevationToWallRelative, getWallGeometry } from './canvas/utils/wallCoordinates';
-import { objectColor, worldFromWallRelative } from './editor/objects/objectModel';
+import { wallRelativeToElevation, elevationToWallRelative } from './canvas/utils/wallCoordinates';
+import { isUnifiedObjectShape, objectColor, worldFromWallRelative } from './editor/objects/objectModel';
+import { RoomMiniPlan } from './elevation/RoomMiniPlan';
+import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { isEditorV2Enabled } from './editor/flag';
@@ -68,7 +70,7 @@ interface RoomElevationViewProps {
   initialWallId?: string;
 }
 
-const MIN_ELEVATION_WALL_MM = 300;
+
 
 // formatDim moved inside component to use measurement context
 
@@ -523,24 +525,23 @@ function analyzeRoomSegments(
   );
 
   // Tolerances
-  const wallTolerancePixels = 200 * pixelsPerMm;
   const openingTolerancePixels = 150 * pixelsPerMm;
 
+  // One page per wall RUN: edges on one line backed by the same wall are one
+  // wall (a notch or pillar no longer splits it), notch sides and returns are
+  // no page. An edge can be backed by several wall shapes (walls split at
+  // junctions, partial redraws, long shared walls) — all of them are kept so
+  // objects attached to any of them show.
+  const wallById = new Map(walls.map((w) => [w.id, w]));
+  const wallLines = walls.map((w) => ({ id: w.id, ...(w.coordinates as LineCoordinates) }));
+
   const segments: SegmentData[] = [];
-
-  // Process each edge of the room polygon as a separate segment
-  for (let i = 0; i < roomCoords.points.length; i++) {
-    const start = roomCoords.points[i];
-    const end = roomCoords.points[(i + 1) % roomCoords.points.length];
-
+  for (const page of wallPages(roomCoords.points, wallLines, pixelsPerMm)) {
+    const { start, end } = page;
+    const i = page.edgeIndex;
     const dx = end.x - start.x;
     const dy = end.y - start.y;
     const lengthPixels = Math.sqrt(dx * dx + dy * dy);
-
-    // A return shorter than this (window reveal, pillar, niche step) is part of
-    // the walls beside it, not a wall to page through.
-    if (lengthPixels < MIN_ELEVATION_WALL_MM * pixelsPerMm) continue;
-
     const edgeAngle = Math.atan2(dy, dx);
     const direction = getEdgeDirectionHybrid(start, end, roomCenter);
 
@@ -552,47 +553,8 @@ function analyzeRoomSegments(
       edgeIndex: i,
     };
 
-    // Find ALL walls covering this edge. An edge can be backed by several wall
-    // shapes (walls split at junctions, partial redraws, long shared walls) —
-    // matching only one hid every object attached to the others in this view.
-    // Overlap-based: unclamped projection of the wall onto the edge line.
-    const matchedWalls: Array<{ wall: FloorMapShape; overlap: number }> = [];
-    const edgeUx = (end.x - start.x) / (lengthPixels || 1);
-    const edgeUy = (end.y - start.y) / (lengthPixels || 1);
-
-    for (const wall of walls) {
-      const wallCoords = wall.coordinates as LineCoordinates;
-
-      // Check wall angle matches edge angle
-      const wallDx = wallCoords.x2 - wallCoords.x1;
-      const wallDy = wallCoords.y2 - wallCoords.y1;
-      const wallAngle = Math.atan2(wallDy, wallDx);
-      const angleDiff = Math.abs(edgeAngle - wallAngle);
-      const anglesMatch = angleDiff < 0.2 || Math.abs(angleDiff - Math.PI) < 0.2;
-
-      if (!anglesMatch) continue;
-
-      // Unclamped projection of both wall endpoints onto the edge axis:
-      // perpendicular distance must be small, and the wall must overlap the
-      // edge span. Handles walls extending past the edge and split walls.
-      const projections = [
-        { x: wallCoords.x1, y: wallCoords.y1 },
-        { x: wallCoords.x2, y: wallCoords.y2 },
-      ].map((p) => ({
-        along: (p.x - start.x) * edgeUx + (p.y - start.y) * edgeUy,
-        perp: Math.abs((p.x - start.x) * -edgeUy + (p.y - start.y) * edgeUx),
-      }));
-      if (Math.max(projections[0].perp, projections[1].perp) > wallTolerancePixels) continue;
-      const tMin = Math.min(projections[0].along, projections[1].along);
-      const tMax = Math.max(projections[0].along, projections[1].along);
-      const overlap = Math.min(tMax, lengthPixels) - Math.max(tMin, 0);
-      if (overlap < 10 * pixelsPerMm) continue; // needs ≥10 mm shared span
-
-      matchedWalls.push({ wall, overlap });
-    }
-
-    matchedWalls.sort((a, b) => b.overlap - a.overlap);
-    const foundWall = matchedWalls[0]?.wall ?? null;
+    const segWalls = page.wallIds.map((id) => wallById.get(id)!).filter(Boolean);
+    const foundWall = segWalls[0] ?? null;
     const wallHeight = foundWall?.heightMM || defaultWallHeight;
 
     // Find openings on this edge
@@ -634,14 +596,14 @@ function analyzeRoomSegments(
 
     segments.push({
       segmentIndex: i,
-      label: `Vägg ${i + 1}`,
+      label: `Vägg ${segments.length + 1}`,
       direction,
       edge,
       lengthPixels,
       lengthMM: lengthPixels / pixelsPerMm,
       hasWall: foundWall !== null,
       wall: foundWall,
-      walls: matchedWalls.map((m) => m.wall),
+      walls: segWalls,
       wallHeightMM: wallHeight,
       openings: edgeOpenings,
     });
@@ -836,45 +798,90 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
   const currentSegment = segmentData[currentSegmentIndex];
 
-  // Objects attached to the current wall segment. The edge can be backed by
-  // several wall shapes (split walls) — include objects hosted on ANY of them,
-  // re-expressing secondary hosts in the primary wall's axis so they render at
-  // the right spot. planId matching is tolerant (legacy shapes lack planId).
+  // Objects attached to the current wall segment. The run can be backed by
+  // several wall shapes (split walls, a wall broken by a notch) — include
+  // objects hosted on ANY of them, re-expressed along the view (the room edge,
+  // which may start elsewhere and run the other way than the wall). Objects on
+  // the far face of the wall belong to the neighbouring room's view.
+  // planId matching is tolerant (legacy shapes lack planId).
   const segmentObjects = useMemo(() => {
     const primary = currentSegment?.wall;
     if (!primary) return [];
     const segWalls = currentSegment.walls?.length ? currentSegment.walls : [primary];
-    const idSet = new Set(segWalls.map((w) => w.id));
-    const primaryGeom = getWallGeometry(primary);
+    const byId = new Map(segWalls.map((w) => [w.id, w]));
+    const roomPts = (room?.coordinates as PolygonCoordinates | undefined)?.points ?? [];
+    const inside = insideNear(currentSegment.edge, roomPts, 100 * pixelsPerMm);
 
     return shapes
       .filter(
         (s) =>
           s.wallRelative?.wallId &&
-          idSet.has(s.wallRelative.wallId) &&
+          byId.has(s.wallRelative.wallId) &&
           (!s.planId || !room?.planId || s.planId === room.planId)
       )
-      .map((s) => {
-        if (!s.wallRelative || s.wallRelative.wallId === primary.id || !primaryGeom) return s;
-        const host = shapes.find((w) => w.id === s.wallRelative!.wallId);
-        if (!host) return s;
-        const derived = worldFromWallRelative(s.wallRelative, host);
-        if (!derived) return s;
-        // Project the object's world centre onto the primary wall's own axis
-        // (the coordinate the renderer uses for distanceFromWallStart).
-        const alongPx =
-          (derived.center.x - primaryGeom.x1) * primaryGeom.unitX +
-          (derived.center.y - primaryGeom.y1) * primaryGeom.unitY;
-        const alongMM = alongPx / pixelsPerMm;
-        return {
-          ...s,
-          wallRelative: {
-            ...s.wallRelative,
-            distanceFromWallStart: alongMM - s.wallRelative.width / 2,
-          },
-        };
+      .flatMap((s) => {
+        const host = byId.get(s.wallRelative!.wallId)!;
+        const derived = worldFromWallRelative(s.wallRelative!, host);
+        if (!derived) return [s];
+        const hc = host.coordinates as LineCoordinates;
+        const halfThick = ((host.thicknessMM ?? 150) / 2 + 10) * pixelsPerMm;
+        const perp = Math.abs(
+          ((derived.center.x - hc.x1) * -(hc.y2 - hc.y1) + (derived.center.y - hc.y1) * (hc.x2 - hc.x1)) /
+            (Math.hypot(hc.x2 - hc.x1, hc.y2 - hc.y1) || 1)
+        );
+        if (
+          !s.metadata?.placedInElevation &&
+          perp > halfThick &&
+          sideOfWall(hc, derived.center) !== sideOfWall(hc, inside)
+        ) {
+          return [];
+        }
+        const along = viewAlongMm(currentSegment.edge, derived.center, pixelsPerMm);
+        return [{ ...s, wallRelative: { ...s.wallRelative!, distanceFromWallStart: along - s.wallRelative!.width / 2 } }];
       });
-  }, [currentSegment, shapes, room?.planId, pixelsPerMm]);
+  }, [currentSegment, shapes, room, pixelsPerMm]);
+
+  /**
+   * A position picked in the view (mm from the view's left end) → the wall it
+   * lands on and its wall-relative distance/offset there. In a run of several
+   * walls the wall under the object's centre hosts it; the offset puts the
+   * object's back on the room's face of the wall.
+   */
+  const hostAt = useCallback(
+    (viewLeftMm: number, widthMm: number, depthMm: number) => {
+      const seg = currentSegment;
+      const primary = seg?.wall;
+      if (!seg || !primary) return null;
+      const candidates = seg.walls?.length ? seg.walls : [primary];
+      const host =
+        candidates.find((w) => {
+          const c = w.coordinates as LineCoordinates;
+          const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / pixelsPerMm;
+          const d = wallDistanceMm(seg.edge, c, viewLeftMm, widthMm, pixelsPerMm) + widthMm / 2;
+          return d >= 0 && d <= L;
+        }) ?? primary;
+      const c = host.coordinates as LineCoordinates;
+      const roomPts = (room?.coordinates as PolygonCoordinates | undefined)?.points ?? [];
+      const side = sideOfWall(c, insideNear(seg.edge, roomPts, 100 * pixelsPerMm));
+      const halfThick = (host.thicknessMM ?? 150) / 2;
+      return {
+        wall: host,
+        distanceFromWallStart: wallDistanceMm(seg.edge, c, viewLeftMm, widthMm, pixelsPerMm),
+        perpendicularOffset: side > 0 ? halfThick : -halfThick - depthMm,
+      };
+    },
+    [currentSegment, room, pixelsPerMm]
+  );
+
+  // The rooms around this one, faint in the mini plan so the room reads in place.
+  const miniPlanNeighbours = useMemo(
+    () =>
+      shapes
+        .filter((s) => s.type === 'room' && s.id !== room?.id && s.planId === room?.planId)
+        .map((s) => (s.coordinates as PolygonCoordinates).points ?? [])
+        .filter((pts) => pts.length >= 3),
+    [shapes, room?.id, room?.planId]
+  );
 
   // Get the selected object (for details panel)
   const selectedObject = useMemo(() => {
@@ -886,9 +893,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   useEffect(() => {
     if (initialWallId && !initialIndexSet && segmentData.length > 0) {
       // Find which segment contains this wall ID
-      const index = segmentData.findIndex(seg =>
-        seg.wall?.id === initialWallId
-      );
+      // A page can be backed by several walls (a run): the clicked wall may be any of them.
+      const index = segmentData.findIndex((seg) => seg.walls?.some((w) => w.id === initialWallId));
       if (index >= 0) {
         setCurrentSegmentIndex(index);
       }
@@ -1405,21 +1411,40 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       visualization.wallY
     );
 
-    if (newWallRelative) {
-      // Update the shape's wall-relative position
-      updateShapeWallRelative(obj.id, {
-        distanceFromWallStart: Math.max(0, newWallRelative.distanceFromWallStart ?? 0),
+    const stored = useFloorMapStore.getState().shapes.find((s) => s.id === obj.id);
+    const target = newWallRelative && stored?.wallRelative
+      ? hostAt(newWallRelative.distanceFromWallStart ?? 0, obj.wallRelative.width, obj.wallRelative.depth)
+      : null;
+    if (newWallRelative && stored?.wallRelative && target) {
+      // The view runs along the room edge; store the position on the wall the
+      // object now stands against, in that wall's own direction. Keep the
+      // offset unless the object moved to another wall of the run.
+      const wallRelative: WallRelativePosition = {
+        ...stored.wallRelative,
+        wallId: target.wall.id,
+        distanceFromWallStart: Math.max(0, target.distanceFromWallStart),
+        perpendicularOffset:
+          target.wall.id === stored.wallRelative.wallId ? stored.wallRelative.perpendicularOffset : target.perpendicularOffset,
         elevationBottom: Math.max(0, newWallRelative.elevationBottom ?? 0),
-        // Preserve width/height/depth from existing data
-        width: obj.wallRelative.width,
-        height: obj.wallRelative.height,
-      });
+      };
+      const derived = isUnifiedObjectShape(stored) ? worldFromWallRelative(wallRelative, target.wall) : null;
+      if (derived) {
+        // Library objects render in the plan from their placement: move it too.
+        updateShape(obj.id, {
+          wallRelative,
+          rotation: derived.rotation,
+          coordinates: { points: [derived.center, { x: derived.center.x + 1, y: derived.center.y + 1 }] },
+          metadata: { ...stored.metadata, placementX: derived.center.x, placementY: derived.center.y, rotation: derived.rotation },
+        });
+      } else {
+        updateShapeWallRelative(obj.id, wallRelative);
+      }
     }
 
     isDraggingObjectRef.current = false;
     setDraggingObjectId(null);
     setDragPosition(null);
-  }, [visualization, updateShapeWallRelative]);
+  }, [visualization, updateShapeWallRelative, updateShape, hostAt]);
 
   /**
    * Handle selecting a unified object from the library
@@ -1469,7 +1494,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         visualization.wallY
       );
       if (!wr || typeof wr.distanceFromWallStart !== 'number') return;
-      const wc = wall.coordinates as { x1: number; y1: number };
+      const noteHost = hostAt(wr.distanceFromWallStart, 700, 10);
+      if (!noteHost) return;
+      const wc = noteHost.wall.coordinates as { x1: number; y1: number };
       const newId = crypto.randomUUID();
       addShape({
         id: newId,
@@ -1481,9 +1508,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         color: '#fef9c3',
         coordinates: { x: wc.x1, y: wc.y1 },
         wallRelative: {
-          wallId: wall.id,
-          distanceFromWallStart: Math.max(0, wr.distanceFromWallStart),
-          perpendicularOffset: 0,
+          wallId: noteHost.wall.id,
+          distanceFromWallStart: Math.max(0, noteHost.distanceFromWallStart),
+          perpendicularOffset: noteHost.perpendicularOffset,
           elevationBottom: Math.max(0, wr.elevationBottom ?? 1200),
           width: 700,
           height: 250,
@@ -1512,8 +1539,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         x: edge.start.x + (edge.end.x - edge.start.x) * f,
         y: edge.start.y + (edge.end.y - edge.start.y) * f,
       };
-      const { t } = projectOntoWall(worldPoint, frame);
-      execute('opening.add', { wallId: wall.id, t, kind: selectedOpeningKind });
+      // In a run of several walls the door goes into the one under the click.
+      const runWalls = currentSegment.walls?.length ? currentSegment.walls : [wall];
+      const hit = runWalls
+        .map((w) => ({ w, f: wallFrame(w) }))
+        .map(({ w, f }) => ({ w, p: f ? projectOntoWall(worldPoint, f) : null }))
+        .filter((h): h is { w: FloorMapShape; p: { t: number; distance: number } } => h.p !== null)
+        .sort((a, b) => a.p.distance - b.p.distance)[0];
+      const { t } = hit?.p ?? projectOntoWall(worldPoint, frame);
+      execute('opening.add', { wallId: hit?.w.id ?? wall.id, t, kind: selectedOpeningKind });
       return;
     }
 
@@ -1537,6 +1571,23 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       );
 
       if (!wallRelative) return;
+      const objDepth = selectedUnifiedObject.dimensions.depth;
+      const target = hostAt(wallRelative.distanceFromWallStart ?? 0, objWidth, objDepth);
+      if (!target) return;
+      const placedRelative: WallRelativePosition = {
+        wallId: target.wall.id,
+        distanceFromWallStart: Math.max(0, target.distanceFromWallStart),
+        perpendicularOffset: target.perpendicularOffset,
+        elevationBottom: Math.max(0, wallRelative.elevationBottom ?? defaultElevation),
+        width: objWidth,
+        height: objHeight,
+        depth: objDepth,
+      };
+      // Stand it where it hangs, so the plan and 3D show it there at once.
+      const placed = worldFromWallRelative(placedRelative, target.wall) ?? {
+        center: { x: (target.wall.coordinates as LineCoordinates).x1, y: (target.wall.coordinates as LineCoordinates).y1 },
+        rotation: 0,
+      };
 
       // Create the new shape with unified object metadata
       const newId = crypto.randomUUID();
@@ -1545,11 +1596,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         type: 'freehand', // Using freehand type like floor plan
         planId: currentPlanId || room?.planId,
         coordinates: {
-          points: [
-            { x: visualization.wall.coordinates.x1, y: visualization.wall.coordinates.y1 },
-            { x: visualization.wall.coordinates.x1 + 1, y: visualization.wall.coordinates.y1 + 1 },
-          ]
+          points: [placed.center, { x: placed.center.x + 1, y: placed.center.y + 1 }],
         },
+        rotation: placed.rotation,
         strokeColor: '#374151',
         color: 'transparent',
         strokeWidth: 2,
@@ -1560,23 +1609,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           height: objHeight,
           depth: selectedUnifiedObject.dimensions.depth,
         },
-        wallRelative: {
-          wallId: visualization.wall.id,
-          distanceFromWallStart: Math.max(0, wallRelative.distanceFromWallStart ?? 0),
-          perpendicularOffset: 0,
-          elevationBottom: Math.max(0, wallRelative.elevationBottom ?? defaultElevation),
-          width: objWidth,
-          height: objHeight,
-          depth: selectedUnifiedObject.dimensions.depth,
-        },
+        wallRelative: placedRelative,
         metadata: {
           isUnifiedObject: true,
           unifiedObjectId: selectedUnifiedObject.id,
           placedInElevation: true,
-          placementX: visualization.wall.coordinates.x1,
-          placementY: visualization.wall.coordinates.y1,
+          placementX: placed.center.x,
+          placementY: placed.center.y,
           scale: 1,
-          rotation: 0,
+          rotation: placed.rotation,
           elevationHeight: objHeight,
           elevationBottom: defaultElevation,
           depth: selectedUnifiedObject.dimensions.depth,
@@ -1626,6 +1667,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     );
 
     if (!wallRelative) return;
+    const symbolHost = hostAt(wallRelative.distanceFromWallStart ?? 0, objConfig.width, 50);
+    if (!symbolHost) return;
 
     // Create the new shape
     const newId = crypto.randomUUID();
@@ -1634,8 +1677,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       type: 'symbol',
       planId: currentPlanId || room?.planId,
       coordinates: {
-        x: visualization.wall.coordinates.x1,
-        y: visualization.wall.coordinates.y1,
+        x: (symbolHost.wall.coordinates as LineCoordinates).x1,
+        y: (symbolHost.wall.coordinates as LineCoordinates).y1,
         symbolType: selectedPlacement,
         size: objConfig.width,
       },
@@ -1647,9 +1690,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         depth: 50, // Electrical objects are shallow
       },
       wallRelative: {
-        wallId: visualization.wall.id,
-        distanceFromWallStart: Math.max(0, wallRelative.distanceFromWallStart ?? 0),
-        perpendicularOffset: 0, // Flush with wall
+        wallId: symbolHost.wall.id,
+        distanceFromWallStart: Math.max(0, symbolHost.distanceFromWallStart),
+        perpendicularOffset: symbolHost.perpendicularOffset, // flush with the room's face
         elevationBottom: Math.max(0, wallRelative.elevationBottom ?? objConfig.elevationBottom),
         width: objConfig.width,
         height: objConfig.height,
@@ -1666,7 +1709,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
     // Clear selection after placement (or keep selected for multiple placements)
     // setSelectedPlacement(null); // Uncomment to require re-selection after each placement
-  }, [selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, editorV2, visualization, currentSegment, zoom, panX, panY, placementObjects, addShape, currentPlanId, room, projectId, t]);
+  }, [selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, editorV2, visualization, currentSegment, zoom, panX, panY, placementObjects, addShape, currentPlanId, room, projectId, t, hostAt]);
 
   // Quick comment handlers (PROTOTYPE)
   const handleObjectRightClick = useCallback((
@@ -1961,6 +2004,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
         >
+        <RoomMiniPlan
+          // Clear of the wall bar (bottom 80 px) and of the next-wall arrow.
+          className="absolute bottom-[92px] right-[76px] z-20"
+          room={(room?.coordinates as PolygonCoordinates | undefined)?.points ?? []}
+          neighbours={miniPlanNeighbours}
+          pages={segmentData.map((seg) => ({ start: seg.edge.start, end: seg.edge.end, label: seg.label, hasWall: seg.hasWall }))}
+          current={currentSegmentIndex}
+          onSelect={goToSegment}
+        />
         {/* v2 shell: compact left tool rail — Välj / Objekt / Mät, same look
             as the floor-plan rail. (Öppning/Text kräver elevation-stöd som
             inte finns än — läggs till med elevation-pariteten.) */}
@@ -2546,7 +2598,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                           Math.min(1, (centerScreen - visualization.wallX) / visualization.wallWidth)
                         );
                         const edge = currentSegment.edge;
-                        const frame = wallFrame(visualization.wall!);
+                        // Slide along the opening's own wall: in a run of
+                        // several walls it need not be the primary one.
+                        const parent = shapes.find((w) => w.id === storeOpening.parentWallId) ?? visualization.wall!;
+                        const frame = wallFrame(parent);
                         if (!frame) return;
                         const worldPoint = {
                           x: edge.start.x + (edge.end.x - edge.start.x) * f,

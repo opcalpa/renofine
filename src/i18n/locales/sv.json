@@ -4315,7 +4315,9 @@
     "selectRoom": "Välj rum för väggvy",
     "selectRoomDescription": "Välj vilket rum du vill se väggvy för",
     "noRoomsFound": "Inga rum hittades. Rita rum i planlösningen först.",
-    "suggestedRoom": "Angränsande rum"
+    "suggestedRoom": "Angränsande rum",
+    "miniPlanHint": "Klicka på en vägg",
+    "miniPlanLabel": "Rummet sett ovanifrån"
   },
   "quickComment": {
     "addComment": "Lägg till kommentar",

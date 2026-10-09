@@ -2588,7 +2588,9 @@
     "selectRoom": "Select room for wall view",
     "selectRoomDescription": "Select which room you want to see the wall view for",
     "noRoomsFound": "No rooms found. Draw rooms in the floor plan first.",
-    "suggestedRoom": "Adjacent room"
+    "suggestedRoom": "Adjacent room",
+    "miniPlanHint": "Click a wall",
+    "miniPlanLabel": "The room seen from above"
   },
   "quickComment": {
     "addComment": "Add comment",

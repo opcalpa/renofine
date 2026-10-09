@@ -25,6 +25,8 @@ import { detectPlan, polygonArea } from '../src/lib/vectorPlan/rooms.ts';
 import { joinRuns, nameRooms } from '../src/lib/vectorPlan/labels.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { toPlanWalls, unjoinedEnds } from '../src/lib/vectorPlan/planWalls.ts';
+import { hostWall } from '../src/lib/vectorPlan/fixtureWall.ts';
+import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
 
 const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08');
 const args = process.argv.slice(2);
@@ -156,6 +158,18 @@ const plan = toPlanWalls(result.walls, result.doors, result.passages, result.roo
 const loose = unjoinedEnds(plan.walls);
 const kinds = plan.openings.reduce((m, o) => ((m[o.kind] = (m[o.kind] ?? 0) + 1), m), {});
 console.log(`Väggar för planeraren: ${plan.walls.length} väggar, ${plan.walls.length * 2} ändar, ${loose.length} osvetsade · öppningar ${JSON.stringify(kinds)}`);
+// Hosted fixtures show in the wall view; a free-standing one does not.
+const hosted = result.fixtures.filter((f) => hostWall(f, plan.walls)).length;
+console.log(`Inredning mot vägg (syns i väggvyn): ${hosted} av ${result.fixtures.length}`);
+// The wall view's pages, built by the same function the view uses (mm, 1 unit = 1 mm).
+// A page is a wall run: a notch around an appliance or a pillar must not split it.
+const planWallLines = plan.walls.map((w, i) => ({ id: String(i), ...w }));
+console.log('Väggvyns sidor per rum (längd i m, * = ingen vägg bakom)');
+for (const r of detected) {
+  const pages = wallPages(r.points, planWallLines, 1);
+  const label = rows.find((x) => x.hit?.id === r.id)?.name ?? `rum ${r.id}`;
+  console.log(`  ${label.padEnd(16)} ${String(pages.length).padStart(2)} sidor: ${pages.map((p) => (Math.hypot(p.end.x - p.start.x, p.end.y - p.start.y) / 1000).toFixed(1) + (p.wallIds.length ? '' : '*')).join(' ')}`);
+}
 if (args.includes('--ends')) for (const p of loose) console.log(`  osvetsad ${Math.round(p.x + dx)},${Math.round(p.y + dy)}`);
 console.log('');
 

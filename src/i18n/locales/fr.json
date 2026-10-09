@@ -1115,7 +1115,9 @@
     "selectRoom": "Sélectionner une pièce pour la vue murale",
     "selectRoomDescription": "Sélectionnez la pièce pour laquelle vous voulez voir la vue murale",
     "noRoomsFound": "Aucune pièce trouvée. Dessinez d'abord des pièces sur le plan.",
-    "suggestedRoom": "Pièce adjacente"
+    "suggestedRoom": "Pièce adjacente",
+    "miniPlanHint": "Cliquez sur un mur",
+    "miniPlanLabel": "La pièce vue de dessus"
   },
   "elevationInfo": {
     "areaCalculation": "Calcul de surface",
