@@ -142,13 +142,17 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       // merge them on top of the loaded shapes and adopt them into the plan.
       const store = useFloorMapStore.getState();
       const loadedIds = new Set(loaded.map((s) => s.id));
+      // Only shapes that belong to no plan yet or to THIS plan; the previous
+      // plan's shapes still in the store are not edits made here.
       const localUnsaved = canUndo()
         ? store.shapes
-            .filter((s) => !loadedIds.has(s.id))
+            .filter((s) => !loadedIds.has(s.id) && (!s.planId || s.planId === currentPlanId))
             .map((s) => (s.planId ? s : { ...s, planId: currentPlanId }))
         : [];
       store.setShapes([...loaded, ...localUnsaved]);
       if (localUnsaved.length === 0) resetHistory();
+      store.setLoadedPlanId(currentPlanId);
+      store.setLoadedPlanId(currentPlanId);
 
       const el = containerRef.current;
       const planShapes = loaded.filter((s) => s.planId === currentPlanId || !s.planId);

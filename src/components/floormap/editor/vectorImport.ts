@@ -81,7 +81,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   // shapes came from; undo is one step because the commit is one.
   const importId = `vector-import-${Date.now()}`;
 
-  const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points));
+  const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points), result.fixtures);
   const names = nameRooms(result.rooms, labels, mmPerUnit, opts.roomFallbackName);
 
   // Centre the plan (walls + rooms) on the view.

@@ -44,6 +44,25 @@ import {
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
 import { commitVectorImport } from './vectorImport';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useFloorMapStore } from '../store';
+import { createPlanInDB } from '../utils/plans';
+
+/** Resolves once the editor has loaded the given plan (switching is async). */
+const planLoaded = (planId: string) =>
+  new Promise<boolean>((resolve) => {
+    if (useFloorMapStore.getState().loadedPlanId === planId) return resolve(true);
+    const timer = setTimeout(() => {
+      unsubscribe();
+      resolve(false);
+    }, 15000);
+    const unsubscribe = useFloorMapStore.subscribe((state) => {
+      if (state.loadedPlanId !== planId) return;
+      clearTimeout(timer);
+      unsubscribe();
+      resolve(true);
+    });
+  });
 
 interface Source {
   bytes: Uint8Array;
@@ -158,6 +177,14 @@ const VectorImportDialog = ({
   const [chosen, setChosen] = useState<number | null>(null);
   const [reading, setReading] = useState(false);
   const [placing, setPlacing] = useState(false);
+  // A home dropped on top of another drawing is two homes on one plan: start a
+  // new plan by default whenever the current one already holds something.
+  const [inNewPlan, setInNewPlan] = useState(false);
+  useEffect(() => {
+    if (!source) return;
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    setInNewPlan(shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
+  }, [source]);
 
   useEffect(() => {
     setPage(null);
@@ -221,6 +248,21 @@ const VectorImportDialog = ({
       return;
     }
     setPlacing(true);
+    if (inNewPlan) {
+      const plan = await createPlanInDB(projectId, source.name.replace(/\.pdf$/i, ''));
+      if (!plan) {
+        setPlacing(false);
+        return;
+      }
+      const store = useFloorMapStore.getState();
+      store.addPlan(plan);
+      store.setCurrentPlanId(plan.id);
+      if (!(await planLoaded(plan.id))) {
+        setPlacing(false);
+        toast.error(t('floormap.vectorImport.newPlanFailed', 'Den nya planen laddades inte. Försök igen.'));
+        return;
+      }
+    }
     const underlay = await storeUnderlay(source, page);
     const counts = commitVectorImport({
       candidate,
@@ -294,6 +336,18 @@ const VectorImportDialog = ({
                 </SelectContent>
               </Select>
             </div>
+
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={inNewPlan}
+                onCheckedChange={(v) => setInNewPlan(v === true)}
+                disabled={placing}
+                data-testid="vector-import-new-plan"
+              />
+              {t('floormap.vectorImport.inNewPlan', 'Lägg i en ny plan "{{name}}"', {
+                name: source?.name.replace(/\.pdf$/i, '') ?? '',
+              })}
+            </label>
 
             <table className="w-full text-xs" data-testid="vector-import-scales">
               <thead>

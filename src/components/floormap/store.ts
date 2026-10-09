@@ -80,6 +80,8 @@ interface FloorMapStore {
   // Plans
   plans: FloorMapPlan[];
   currentPlanId: string | null;
+  /** The plan whose shapes the editor has finished loading (async after a switch). */
+  loadedPlanId: string | null;
 
   // Shapes
   shapes: FloorMapShape[];
@@ -151,6 +153,7 @@ interface FloorMapStore {
   updatePlan: (id: string, updates: Partial<FloorMapPlan>) => void;
   deletePlan: (id: string) => void;
   setCurrentPlanId: (id: string | null) => void;
+  setLoadedPlanId: (id: string | null) => void;
   
   // Actions - Shapes
   setShapes: (shapes: FloorMapShape[]) => void;
@@ -280,6 +283,7 @@ export const useFloorMapStore = create<FloorMapStore>((set, get) => ({
   simplified: false,
   plans: [],
   currentPlanId: null,
+  loadedPlanId: null,
   shapes: [],
   selectedShapeId: null,
   selectedShapeIds: [],
@@ -347,6 +351,7 @@ export const useFloorMapStore = create<FloorMapStore>((set, get) => ({
   })),
   
   setCurrentPlanId: (id) => set({ currentPlanId: id }),
+  setLoadedPlanId: (id) => set({ loadedPlanId: id }),
   
   // Actions
   setShapes: (shapes) => set((state) => {

@@ -19,6 +19,14 @@ import { saveShapesForPlan } from '../../utils/plans';
 import { useEditorUiStore } from '../state/uiStore';
 import { flushShapesWithKeepalive } from './keepaliveFlush';
 
+/**
+ * The store can hold another plan's shapes for a moment around a plan switch.
+ * A save writes every shape it is given INTO the plan (and deletes the plan's
+ * rows it was not given), so it must only ever see that plan's own shapes —
+ * otherwise a switch moves the old plan's drawing into the new one.
+ */
+const ofPlan = (shapes: FloorMapShape[], planId: string) => shapes.filter((s) => !s.planId || s.planId === planId);
+
 const AUTOSAVE_DEBOUNCE_MS = 2500;
 
 interface Snapshot {
@@ -48,7 +56,7 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
     const planId = snapshot?.planId ?? currentPlanId;
     if (!planId) return false;
     pendingRef.current = false;
-    const ok = await saveShapesForPlan(planId, snapshot?.shapes ?? shapes);
+    const ok = await saveShapesForPlan(planId, ofPlan(snapshot?.shapes ?? shapes, planId));
     if (!ok) {
       pendingRef.current = true;
       onFailureRef.current();
@@ -143,7 +151,7 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
         planId: currentPlanId,
         projectId: currentProjectId,
         accessToken: token,
-        shapes,
+        shapes: ofPlan(shapes, currentPlanId),
       });
     };
     const onVisibility = () => {

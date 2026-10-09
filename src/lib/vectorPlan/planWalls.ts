@@ -18,6 +18,8 @@
  */
 
 import type { Point, WallStrip } from './rooms.ts';
+import type { Fixture } from './fixtureShapes.ts';
+import { outlineWalls } from './outlineWalls.ts';
 
 export interface PlanWall {
   x1: number;
@@ -526,6 +528,8 @@ export function toPlanWalls(
   passages: LineMm[],
   /** Detected room outlines; windows are only looked for in walls facing out. */
   rooms: Point[][] = [],
+  /** Detected fixtures; a room edge along one is a cabinet front, not a wall. */
+  fixtures: Fixture[] = [],
 ): { walls: PlanWall[]; openings: PlanOpening[] } {
   // Glass drawn across a wall with unbroken faces: a window where the wall faces out.
   const glazed = strips.filter((s) => s.glazed && (!rooms.length || facesOutside(s, s, 0, len(s), rooms)));
@@ -536,6 +540,8 @@ export function toPlanWalls(
   const again = mergeWindowBands(joinCollinear(banded.walls, [...doors, ...passages, ...banded.windows]), rooms);
   banded.windows.push(...again.windows);
   const joined = joinCollinear(again.walls, [...doors, ...passages, ...banded.windows]);
+  // Room sides no wall covers were drawn with a single line: give them a wall.
+  joined.push(...outlineWalls(joined, rooms, fixtures));
   extendThroughOpenings(joined, [...doors, ...passages]);
   snapEnds(joined);
   weldEnds(joined);

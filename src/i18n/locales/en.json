@@ -3052,6 +3052,8 @@
     "readWallsFromPdf": "Read walls from PDF",
     "readWallsFromPdfHint": "Architect's drawing as PDF (vector), no AI",
     "vectorImport": {
+      "inNewPlan": "Put it in a new plan \"{{name}}\"",
+      "newPlanFailed": "The new plan did not load. Try again.",
       "pickerTitle": "Choose the architect's drawing (PDF)",
       "pickerDescription": "Walls, doors and rooms are read from the drawing's lines on your device. No AI, nothing is sent anywhere.",
       "reading": "Reading the drawing…",
