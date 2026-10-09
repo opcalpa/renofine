@@ -15,6 +15,7 @@ import { useFloorMapStore } from '../store';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { CameraControls } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
+import { SurfaceInspector3D } from './SurfaceInspector3D';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { buildWallRenderData, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
 
@@ -187,6 +188,8 @@ export function ThreeDFloorPlan({ projectId }: ThreeDFloorPlanProps) {
           <SceneContent planId={currentPlanId} fitRequest={fitRequest} mode={mode} />
         </Suspense>
       </Canvas>
+
+      <SurfaceInspector3D />
 
       {/* 3D View toolbar overlay */}
       <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-2 flex items-center gap-2 text-sm text-muted-foreground">
