@@ -10636,3 +10636,33 @@ Regeln "färre än 3 rum på en plan > 30 m²" beror på skalan. Fall C släppte
 totalen vid gissad skala var 9,3 m²; efter måttet (×1,004) var den fortfarande liten men regeln
 kördes aldrig om. Fix: skalfria regler (andel av bilden i stället för m²) eller kör spärren igen efter
 `plan.scaleGroup` och erbjud ångra. Lågt värde om modellvägen läggs ner (se raster-evalen).
+
+---
+id: carl-restore-testprojekt-plan-shapes
+status: todo
+priority: P2
+tags: [spaceplanner, carl, data]
+created: 2026-10-09
+---
+## Carl: flytta tillbaka testprojektets 60 former till sin plan (planbytesbuggen)
+När PDF-importen skapade planen "A-layout-revA" i testprojektet 39fcba06 flyttade planbytesbuggen
+(fixad i 5f907be7) den gamla planens 60 egna former in i den nya planen. "Furusundsgatan 14 – Layout
+rev A (vektor)" har nu 0 former. Bara testdata, men jag fick inte köra återställningen (spärr mot
+ändringar i delad databas). Kör i Supabase SQL-editorn, eller säg "kör" så gör jag det:
+`update floor_map_shapes set plan_id = '56b4a15b-7126-40c2-877f-68dd2b66e4ef' where plan_id = 'df30d0ac-f976-4656-af82-053d2410b831' and project_id = '39fcba06-e040-4560-979a-de4e573ab640' and shape_data->'metadata'->>'importId' is null;`
+Motbevisförsök: SELECT per plan visade 0 / 171 (varav 111 med import-id) — de 60 utan import-id är exakt
+den gamla planens antal före importen (60, uppmätt samma morgon).
+
+---
+id: planner-3d-no-webgl-fallback
+status: todo
+priority: P3
+tags: [spaceplanner, 3d]
+created: 2026-10-09
+---
+## 3D utan WebGL visar "Något gick fel" i stället för en förklaring
+En webbläsare utan WebGL (Playwrights headless-Chrome, gamla datorer, avstängd hårdvaruacceleration)
+kraschar 3D-vyn: `Error creating WebGL context` från `<Canvas>`, felgränsen visar "Något gick fel".
+Fix: testa `WebGLRenderingContext` innan Canvas monteras och visa "3D kräver hårdvaruacceleration"
+med en länk tillbaka till 2D. Motbevisförsök: samma import i debug-Chromen (WebGL på) renderar 3D
+utan fel, så det är miljön, inte geometrin.
