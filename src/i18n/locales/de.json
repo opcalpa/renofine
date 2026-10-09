@@ -1766,7 +1766,10 @@
     "allObjectsDeleted": "Alle Wände, Räume und Objekte in diesem Plan werden dauerhaft gelöscht.",
     "uploadTraceImage": "Zeichnung hochladen (Vorlage)",
     "aiImport": "Grundriss per KI interpretieren",
-    "roomsPlacedFromImport": "{{count}} Räume neben der Zeichnung platziert — an die richtige Stelle ziehen"
+    "roomsPlacedFromImport": "{{count}} Räume neben der Zeichnung platziert — an die richtige Stelle ziehen",
+    "3dWalk": "Herumgehen",
+    "3dOrbit": "Übersicht",
+    "3dWalkHelp": "Ziehen zum Umsehen · Pfeiltasten/WASD oder zwei Finger zum Gehen · Doppelklick auf den Boden, um dorthin zu gehen"
   },
   "heating": {
     "convector": "Konvektor",

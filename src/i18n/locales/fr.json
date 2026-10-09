@@ -1766,7 +1766,10 @@
     "allObjectsDeleted": "Tous les murs, pièces et objets de ce plan seront définitivement supprimés.",
     "uploadTraceImage": "Importer un dessin (calque)",
     "aiImport": "Interpréter le plan par IA",
-    "roomsPlacedFromImport": "{{count}} pièces placées à côté du plan — faites-les glisser en place"
+    "roomsPlacedFromImport": "{{count}} pièces placées à côté du plan — faites-les glisser en place",
+    "3dWalk": "Se promener",
+    "3dOrbit": "Vue d’ensemble",
+    "3dWalkHelp": "Glissez pour regarder · Flèches/WASD ou deux doigts pour marcher · Double-clic sur le sol pour y aller"
   },
   "heating": {
     "convector": "Convecteur",

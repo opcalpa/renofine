@@ -10577,7 +10577,7 @@ oförändrat. Utskrift av väggarna kring varje objekt visade att ingen bit alls
 
 ---
 id: 3d-trackpad-navigation-and-walk-mode
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, 3d, ux]
 created: 2026-10-09
@@ -10592,6 +10592,16 @@ Fix: tvåfinger-svep = panorera, nyp = zoom mot pekaren, drag = rotera, dubbelkl
 plus gå-läge (ögonhöjd 1,6 m, piltangenter/WASD, klick på golv = gå dit, dubbelklick rum = kliv in).
 Minikartan från väggvyn visar var man står. Plan §2.
 
+
+**Utfall 2026-10-09:** `CameraControls.tsx`: nyp zoomar proportionellt mot markören, tvåfingersvep
+flyttar som en karta, hackande scrollhjul zoomar som förut, Shift-dra flyttar, dubbelklick på golvet
+centrerar. Rotorsaken till "svårt att zooma": varje wheel-händelse var ett fast 15 %-steg och en
+styrplatta skickar dussintals per svep. Gå-läge (`WalkControls.tsx`, knappen "Gå runt"): ögonhöjd
+1,6 m, mitt i rummet man tittade på, dra = titta, piltangenter/WASD/två fingrar = gå, dubbelklick på
+golvet = gå dit. Verifierat på :9002 med syntetiska styrplatte- och tangenthändelser (ingen e2e:
+Playwrights headless-Chrome saknar WebGL, kort `planner-3d-no-webgl-fallback`). Kvar: kollisioner,
+tak i gå-läget (tak modelleras inte än, ingår i `surfaces-and-objects-in-all-three-views`) och
+minikartan i 3D (`elevation-view-header-and-3d-miniplan`).
 ---
 id: surfaces-and-objects-in-all-three-views
 status: todo

@@ -3106,7 +3106,10 @@
       "balconyDoor": "Balcony door",
       "sliding": "Sliding door",
       "passage": "Opening"
-    }
+    },
+    "3dWalk": "Walk around",
+    "3dOrbit": "Overview",
+    "3dWalkHelp": "Drag to look · Arrow keys/WASD or two fingers to walk · Double-click the floor to go there"
   },
   "canvas": {
     "settings": "Drawing Settings",

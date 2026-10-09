@@ -2473,7 +2473,10 @@
       "balconyDoor": "Balkongdörr",
       "sliding": "Skjutdörr",
       "passage": "Öppning"
-    }
+    },
+    "3dWalk": "Gå runt",
+    "3dOrbit": "Översikt",
+    "3dWalkHelp": "Dra för att titta · Piltangenter/WASD eller två fingrar för att gå · Dubbelklicka på golvet för att gå dit"
   },
   "canvas": {
     "settings": "Ritinställningar",

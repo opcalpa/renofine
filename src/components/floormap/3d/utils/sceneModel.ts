@@ -106,6 +106,39 @@ function polygonArea(points: Point[]): number {
   return Math.abs(area / 2);
 }
 
+/**
+ * Where walk mode stands you: the middle of the room you were looking at (the
+ * orbit target), or of the largest room when the target is outside every room.
+ * The middle of the plan's bounding box is often inside a wall.
+ */
+export function walkStartPoint(target: Point, rooms: FloorMapShape[]): Point | null {
+  const polys = rooms.map(polygonPoints).filter((p): p is Point[] => !!p && p.length >= 3);
+  if (polys.length === 0) return null;
+  const area = (pts: Point[]) =>
+    Math.abs(pts.reduce((s, p, i) => s + p.x * pts[(i + 1) % pts.length].y - pts[(i + 1) % pts.length].x * p.y, 0)) / 2;
+  const room = polys.find((p) => insidePolygon(target, p)) ?? polys.reduce((a, b) => (area(b) > area(a) ? b : a));
+  let cx = 0, cy = 0, a2 = 0;
+  room.forEach((p, i) => {
+    const q = room[(i + 1) % room.length];
+    const cross = p.x * q.y - q.x * p.y;
+    a2 += cross;
+    cx += (p.x + q.x) * cross;
+    cy += (p.y + q.y) * cross;
+  });
+  const centroid = a2 ? { x: cx / (3 * a2), y: cy / (3 * a2) } : room[0];
+  // An L-shaped room's centroid can fall outside it: then stay at the target.
+  return insidePolygon(centroid, room) ? centroid : insidePolygon(target, room) ? target : room[0];
+}
+
+function insidePolygon(pt: Point, poly: Point[]): boolean {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (a.y > pt.y !== b.y > pt.y && pt.x < ((b.x - a.x) * (pt.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+
 export function getSceneBounds(
   walls: FloorMapShape[],
   rooms: FloorMapShape[],

@@ -1766,7 +1766,10 @@
     "allObjectsDeleted": "Todas las paredes, habitaciones y objetos de este plano se eliminarán permanentemente.",
     "uploadTraceImage": "Subir dibujo (calcar)",
     "aiImport": "Interpretar plano con IA",
-    "roomsPlacedFromImport": "{{count}} habitaciones colocadas junto al plano — arrástralas a su sitio"
+    "roomsPlacedFromImport": "{{count}} habitaciones colocadas junto al plano — arrástralas a su sitio",
+    "3dWalk": "Recorrer",
+    "3dOrbit": "Vista general",
+    "3dWalkHelp": "Arrastre para mirar · Flechas/WASD o dos dedos para caminar · Doble clic en el suelo para ir allí"
   },
   "heating": {
     "convector": "Convector",

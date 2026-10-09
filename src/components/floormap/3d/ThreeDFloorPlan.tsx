@@ -5,16 +5,18 @@
  * Syncs with the Zustand store for bidirectional editing.
  */
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
-import { Maximize2 } from 'lucide-react';
+import { Footprints, Maximize2, Orbit } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { CameraControls } from './controls/CameraControls';
+import { WalkControls } from './controls/WalkControls';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
-import { buildWallRenderData, getSceneBounds, resolveOpenings } from './utils/sceneModel';
+import { buildWallRenderData, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
 
 interface ThreeDFloorPlanProps {
   projectId: string;
@@ -35,7 +37,9 @@ function LoadingFallback() {
 }
 
 // Scene content component - separated to use hooks inside Canvas
-function SceneContent({ planId, fitRequest }: { planId: string | null; fitRequest: number }) {
+type ViewMode = 'orbit' | 'walk';
+
+function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fitRequest: number; mode: ViewMode }) {
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const { selectedShapeId, selectShape } = useSelectionSync();
 
@@ -49,6 +53,13 @@ function SceneContent({ planId, fitRequest }: { planId: string | null; fitReques
     () => getSceneBounds(walls, rooms, objects.map((o) => ({ x: o.centerX, y: o.centerY }))),
     [walls, rooms, objects]
   );
+  // Where the orbit camera looks; walk mode stands you there.
+  const targetRef = useRef(new THREE.Vector3());
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per switch into walk mode
+  const walkStart = useMemo(() => {
+    const p = walkStartPoint({ x: targetRef.current.x, y: targetRef.current.z }, rooms);
+    return p ? { x: p.x, z: p.y } : { x: targetRef.current.x, z: targetRef.current.z };
+  }, [mode]);
   const gridCenter = bounds
     ? [(bounds.minX + bounds.maxX) / 2, -5, (bounds.minZ + bounds.maxZ) / 2] as [number, number, number]
     : [0, -5, 0] as [number, number, number];
@@ -64,7 +75,11 @@ function SceneContent({ planId, fitRequest }: { planId: string | null; fitReques
         near={100}
         far={100000}
       />
-      <CameraControls bounds={bounds} fitKey={`${planId}:${fitRequest}`} />
+      {mode === 'walk' ? (
+        <WalkControls start={walkStart} />
+      ) : (
+        <CameraControls bounds={bounds} fitKey={`${planId}:${fitRequest}`} targetRef={targetRef} />
+      )}
 
       {/* Lighting */}
       <ambientLight intensity={0.5} />
@@ -152,6 +167,7 @@ export function ThreeDFloorPlan({ projectId }: ThreeDFloorPlanProps) {
   const { t } = useTranslation();
   const currentPlanId = useFloorMapStore((state) => state.currentPlanId);
   const [fitRequest, setFitRequest] = useState(0);
+  const [mode, setMode] = useState<ViewMode>('orbit');
 
   return (
     <div className="w-full h-full bg-gradient-to-b from-sky-100 to-sky-50">
@@ -168,17 +184,31 @@ export function ThreeDFloorPlan({ projectId }: ThreeDFloorPlanProps) {
         }}
       >
         <Suspense fallback={<LoadingFallback />}>
-          <SceneContent planId={currentPlanId} fitRequest={fitRequest} />
+          <SceneContent planId={currentPlanId} fitRequest={fitRequest} mode={mode} />
         </Suspense>
       </Canvas>
 
       {/* 3D View toolbar overlay */}
       <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-2 flex items-center gap-2 text-sm text-muted-foreground">
         <span className="font-medium">{t('floormap.3dView')}</span>
-        <span className="text-xs opacity-70 hidden md:inline">{t('floormap.3dViewHelp')}</span>
+        <span className="text-xs opacity-70 hidden md:inline">
+          {mode === 'walk' ? t('floormap.3dWalkHelp') : t('floormap.3dViewHelp')}
+        </span>
         <button
           type="button"
-          onClick={() => setFitRequest((n) => n + 1)}
+          data-testid="3d-mode-toggle"
+          onClick={() => setMode((m) => (m === 'walk' ? 'orbit' : 'walk'))}
+          className="ml-1 inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-xs font-medium text-foreground hover:bg-muted"
+        >
+          {mode === 'walk' ? <Orbit className="h-3.5 w-3.5" /> : <Footprints className="h-3.5 w-3.5" />}
+          {mode === 'walk' ? t('floormap.3dOrbit') : t('floormap.3dWalk')}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMode('orbit');
+            setFitRequest((n) => n + 1);
+          }}
           className="ml-1 inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-xs font-medium text-foreground hover:bg-muted"
         >
           <Maximize2 className="h-3.5 w-3.5" />

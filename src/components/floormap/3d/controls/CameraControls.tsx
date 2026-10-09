@@ -29,6 +29,8 @@ interface CameraControlsProps {
   minPolarAngle?: number;
   maxPolarAngle?: number;
   enableDamping?: boolean;
+  /** Kept at the orbit target, so walk mode can start where you were looking. */
+  targetRef?: { current: THREE.Vector3 };
 }
 
 export function CameraControls({
@@ -39,6 +41,7 @@ export function CameraControls({
   minPolarAngle = 0.1,
   maxPolarAngle = Math.PI / 2.1, // Limit to prevent going below floor
   enableDamping = true,
+  targetRef,
 }: CameraControlsProps) {
   const controlsRef = useRef<OrbitControlsType>(null);
   const { camera, gl, raycaster, pointer } = useThree();
@@ -185,6 +188,9 @@ export function CameraControls({
       // Disable built-in zoom since we handle it ourselves
       enableZoom={false}
       // Enable touch gestures for rotate and pan
+      onChange={() => {
+        if (targetRef && controlsRef.current) targetRef.current.copy(controlsRef.current.target);
+      }}
       touches={{
         ONE: 1, // ROTATE
         TWO: 2, // DOLLY_PAN (we'll handle dolly separately)
