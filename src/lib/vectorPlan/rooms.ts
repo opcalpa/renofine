@@ -556,7 +556,10 @@ function mergeFurniture(g: Grid, labels: Int32Array, sizes: number[], cellArea: 
   const wallEdge = new Float64Array(n), thinEdge = new Float64Array(n);
   const shared = new Map<number, number>();
   const pair = (a: number, b: number) => (a < b ? a * n + b : b * n + a);
-  const REACH = 4;
+  // 120 mm: an appliance symbol is often a box inside a box 40 mm apart, so the
+  // inner pocket's neighbour sits two lines away. At 80 mm the dishwasher stayed
+  // a notch in the kitchen floor and split its wall in the elevation view.
+  const REACH = 6;
   for (let y = 1; y < g.h - 1; y++) {
     for (let x = 1; x < g.w - 1; x++) {
       const i = y * g.w + x;
