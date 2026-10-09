@@ -3062,7 +3062,7 @@
       "colRooms": "Rooms",
       "colArea": "Total area",
       "confirm": "Add to plan",
-      "added": "Added {{rooms}} rooms, {{walls}} walls, {{doors}} doors and {{objects}} objects from the PDF",
+      "added": "Added {{rooms}} rooms, {{walls}} walls, {{doors}} doors, {{windows}} windows and {{objects}} objects from the PDF",
       "noRooms": "Found no rooms in the PDF — is it a vector drawing?",
       "underlaySkipped": "The drawing could not be saved as a layer under the plan. The walls and rooms are in anyway.",
       "readFailed": "Could not read the PDF",

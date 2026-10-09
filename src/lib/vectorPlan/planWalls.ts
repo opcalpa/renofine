@@ -32,7 +32,7 @@ export interface PlanOpening {
   /** Centre along the wall, 0–1 from (x1, y1). */
   t: number;
   widthMm: number;
-  kind: 'door' | 'passage';
+  kind: 'door' | 'passage' | 'window';
 }
 
 type LineMm = { x1: number; y1: number; x2: number; y2: number };
@@ -133,6 +133,131 @@ function joinCollinear(strips: WallStrip[], openings: LineMm[]): PlanWall[] {
   return out;
 }
 
+/** A window symbol's own lines are thinner than this when paired. */
+const WINDOW_PIECE_MM = 210;
+/** Window bands share a face line; allow drawing slop between them. */
+const BAND_TOUCH_MM = 20;
+const MIN_WINDOW_MM = 300;
+
+function insidePoly(p: Point, poly: Point[]): boolean {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+
+/** Does the band of a and b, over [t0, t1] along a, have outdoors on one side? */
+function facesOutside(a: PlanWall, b: PlanWall, t0: number, t1: number, rooms: Point[][]): boolean {
+  const u = dir(a), nrm = { x: -u.y, y: u.x };
+  const offB = ((b.x1 + b.x2) / 2 - a.x1) * nrm.x + ((b.y1 + b.y2) / 2 - a.y1) * nrm.y;
+  const lo = Math.min(-a.thicknessMm / 2, offB - b.thicknessMm / 2);
+  const hi = Math.max(a.thicknessMm / 2, offB + b.thicknessMm / 2);
+  const t = (t0 + t1) / 2;
+  const base = { x: a.x1 + u.x * t, y: a.y1 + u.y * t };
+  const inRoom = (off: number) => rooms.some((r) => insidePoly({ x: base.x + nrm.x * off, y: base.y + nrm.y * off }, r));
+  // Probe past a built-in closet (carved out of the room) before calling it outdoors.
+  const outdoors = (edge: number, sign: number) => ![300, 1000].some((d) => inRoom(edge + sign * d));
+  return outdoors(lo, -1) || outdoors(hi, 1);
+}
+
+/**
+ * Step 1b: a window is drawn as two or three parallel lines inside the wall,
+ * and the detector pairs them as thin walls stacked on top of each other (or
+ * as a thin wall inside the real one). Merge each such stack into ONE wall as
+ * thick as the whole band, and report the stretch where pieces overlap as a
+ * window. Two signatures, nothing else merges:
+ *   - two thin pieces (≤ WINDOW_PIECE_MM) sharing a face line, or
+ *   - a piece lying inside another piece's band.
+ * A wall with a pillar or shaft against it (one thin, one thick piece side by
+ * side) matches neither and stays as it is. And a window looks out: a stack
+ * with a room on both sides is a double wall (a closet back against a
+ * partition), never a window. Bands that overlap by more than drawing slop
+ * are the same wall paired twice (outer faces and frame lines) and merge
+ * without becoming a window.
+ */
+function mergeWindowBands(walls: PlanWall[], rooms: Point[][]): { walls: PlanWall[]; windows: LineMm[] } {
+  const n = walls.length;
+  const parent = walls.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  const overlaps: { i: number; j: number; t0: number; t1: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = walls[i], b = walls[j];
+      if (angleCos(a, b) < PARALLEL_COS) continue;
+      const u = dir(a), nrm = { x: -u.y, y: u.x };
+      const offB = ((b.x1 + b.x2) / 2 - a.x1) * nrm.x + ((b.y1 + b.y2) / 2 - a.y1) * nrm.y;
+      const gap = Math.abs(offB) - (a.thicknessMm + b.thicknessMm) / 2;
+      if (gap > BAND_TOUCH_MM) continue;
+      const ta = [0, len(a)];
+      const tb = [(b.x1 - a.x1) * u.x + (b.y1 - a.y1) * u.y, (b.x2 - a.x1) * u.x + (b.y2 - a.y1) * u.y].sort((p, q) => p - q);
+      const t0 = Math.max(ta[0], tb[0]), t1 = Math.min(ta[1], tb[1]);
+      if (t1 - t0 < MIN_WINDOW_MM) continue;
+      const thinPair = a.thicknessMm <= WINDOW_PIECE_MM && b.thicknessMm <= WINDOW_PIECE_MM && gap >= -BAND_TOUCH_MM;
+      const inside =
+        Math.abs(offB) + b.thicknessMm / 2 <= a.thicknessMm / 2 + BAND_TOUCH_MM / 2 ||
+        Math.abs(offB) + a.thicknessMm / 2 <= b.thicknessMm / 2 + BAND_TOUCH_MM / 2;
+      const window = (thinPair || inside) && (!rooms.length || facesOutside(a, b, t0, t1, rooms));
+      // Two walls cannot share floor: bands that truly overlap are one wall drawn twice.
+      const sameWall = gap < -2 * BAND_TOUCH_MM;
+      if (!window && !sameWall) continue;
+      parent[find(j)] = find(i);
+      if (window) overlaps.push({ i, j, t0, t1 });
+    }
+  }
+  const groups = new Map<number, number[]>();
+  for (let i = 0; i < n; i++) groups.set(find(i), [...(groups.get(find(i)) ?? []), i]);
+
+  const out: PlanWall[] = [];
+  const windows: LineMm[] = [];
+  for (const members of groups.values()) {
+    if (members.length < 2) {
+      out.push(walls[members[0]]);
+      continue;
+    }
+    // Axis of the longest piece; every piece projected onto it.
+    const ref = walls[members.reduce((best, k) => (len(walls[k]) > len(walls[best]) ? k : best))];
+    const u = dir(ref), nrm = { x: -u.y, y: u.x }, o = { x: ref.x1, y: ref.y1 };
+    let lo = Infinity, hi = -Infinity, t0 = Infinity, t1 = -Infinity;
+    for (const k of members) {
+      const w = walls[k];
+      const off = ((w.x1 + w.x2) / 2 - o.x) * nrm.x + ((w.y1 + w.y2) / 2 - o.y) * nrm.y;
+      lo = Math.min(lo, off - w.thicknessMm / 2);
+      hi = Math.max(hi, off + w.thicknessMm / 2);
+      for (const [x, y] of [[w.x1, w.y1], [w.x2, w.y2]]) {
+        const t = (x - o.x) * u.x + (y - o.y) * u.y;
+        t0 = Math.min(t0, t);
+        t1 = Math.max(t1, t);
+      }
+    }
+    const mid = (lo + hi) / 2;
+    const at = (t: number) => ({ x: o.x + u.x * t + nrm.x * mid, y: o.y + u.y * t + nrm.y * mid });
+    const p0 = at(t0), p1 = at(t1);
+    out.push({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y, thicknessMm: Math.round(hi - lo) });
+    // The window runs where the symbol's pieces overlap, measured on the new axis.
+    const spans = overlaps
+      .filter((p) => find(p.i) === find(members[0]))
+      .map((p) => {
+        const a = walls[p.i], ua = dir(a);
+        const s0 = { x: a.x1 + ua.x * p.t0, y: a.y1 + ua.y * p.t0 }, s1 = { x: a.x1 + ua.x * p.t1, y: a.y1 + ua.y * p.t1 };
+        const q0 = (s0.x - o.x) * u.x + (s0.y - o.y) * u.y, q1 = (s1.x - o.x) * u.x + (s1.y - o.y) * u.y;
+        return [Math.min(q0, q1), Math.max(q0, q1)];
+      })
+      .sort((p, q) => p[0] - q[0]);
+    for (const [s, e] of spans.reduce<number[][]>((acc, sp) => {
+      const last = acc[acc.length - 1];
+      if (last && sp[0] <= last[1] + 1) last[1] = Math.max(last[1], sp[1]);
+      else acc.push([...sp]);
+      return acc;
+    }, [])) {
+      const a = at(s), b = at(e);
+      windows.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+    }
+  }
+  return { walls: out, windows };
+}
+
 /**
  * A door at the very end of a detected wall, with nothing detected beyond it:
  * the wall on the far side was drawn in a way that never paired (single line,
@@ -224,6 +349,78 @@ function snapEnds(walls: PlanWall[]): void {
   }
 }
 
+/**
+ * Step 2b: ends that almost meet become one corner. snapEnds moves each end
+ * on its own, so two walls that stop at each other's inner face (or a few
+ * centimetres short) keep separate end points and the planner draws an open
+ * square there instead of a mitred corner. Ends within a wall thickness of
+ * each other move together to the point closest to all their centerlines.
+ */
+function weldEnds(walls: PlanWall[]): void {
+  type End = { w: PlanWall; end: 'start' | 'end' };
+  const at = (e: End): Point => (e.end === 'start' ? { x: e.w.x1, y: e.w.y1 } : { x: e.w.x2, y: e.w.y2 });
+  const ends: End[] = walls.flatMap((w) => [{ w, end: 'start' as const }, { w, end: 'end' as const }]);
+  const used = new Set<End>();
+  for (const seed of ends) {
+    if (used.has(seed)) continue;
+    const cluster = [seed];
+    used.add(seed);
+    // Grow transitively: a corner where three walls stop short is one cluster.
+    for (let i = 0; i < cluster.length; i++) {
+      const p = at(cluster[i]);
+      for (const e of ends) {
+        if (used.has(e) || e.w === cluster[i].w) continue;
+        const q = at(e);
+        const tol = Math.max(e.w.thicknessMm, cluster[i].w.thicknessMm, 100);
+        if (Math.hypot(p.x - q.x, p.y - q.y) > tol) continue;
+        // Parallel neighbours (a window band, a cabinet row) only weld when
+        // they are practically touching; otherwise they are separate walls.
+        if (angleCos(e.w, cluster[i].w) > Math.cos((15 * Math.PI) / 180) && Math.hypot(p.x - q.x, p.y - q.y) > 30) continue;
+        cluster.push(e);
+        used.add(e);
+      }
+    }
+    weldCluster(cluster, at);
+  }
+}
+
+/** Sideways slack an end may move when welded; more would tilt the wall. */
+const WELD_SIDEWAYS_MM = 20;
+
+function weldCluster(start: { w: PlanWall; end: 'start' | 'end' }[], at: (e: { w: PlanWall; end: 'start' | 'end' }) => Point): void {
+  let cluster = start;
+  // Drop the ends that cannot reach the shared point without tilting, then retry.
+  for (let round = 0; round < 3; round++) {
+    if (cluster.length < 2 || new Set(cluster.map((e) => e.w)).size < cluster.length) return;
+    // Least-squares point nearest every centerline.
+    let a = 0, b = 0, c = 0, rx = 0, ry = 0;
+    for (const e of cluster) {
+      const u = dir(e.w), p = at(e);
+      const m00 = 1 - u.x * u.x, m01 = -u.x * u.y, m11 = 1 - u.y * u.y;
+      a += m00; b += m01; c += m11;
+      rx += m00 * p.x + m01 * p.y;
+      ry += m01 * p.x + m11 * p.y;
+    }
+    const det = a * c - b * b;
+    if (Math.abs(det) < 1e-6) return; // all parallel: nothing to meet at
+    const target = { x: (c * rx - b * ry) / det, y: (a * ry - b * rx) / det };
+    const reach = Math.max(...cluster.map((e) => e.w.thicknessMm), 100) * 1.5;
+    const fits = cluster.filter((e) => {
+      const p = at(e), u = dir(e.w);
+      const dx = target.x - p.x, dy = target.y - p.y;
+      return Math.hypot(dx, dy) <= reach && Math.abs(dx * -u.y + dy * u.x) <= WELD_SIDEWAYS_MM;
+    });
+    if (fits.length === cluster.length) {
+      for (const e of cluster) {
+        if (e.end === 'start') { e.w.x1 = target.x; e.w.y1 = target.y; }
+        else { e.w.x2 = target.x; e.w.y2 = target.y; }
+      }
+      return;
+    }
+    cluster = fits;
+  }
+}
+
 /** Step 3: split walls wherever another wall touches or crosses their interior. */
 function splitAtJunctions(walls: PlanWall[]): PlanWall[] {
   const cuts: number[][] = walls.map(() => []);
@@ -300,15 +497,53 @@ function dedupeOpenings(walls: PlanWall[], openings: PlanOpening[]): PlanOpening
   return kept;
 }
 
+/**
+ * Wall ends that meet nothing: no other wall end at the same point and no
+ * other wall's centerline through it. The planner only joins (miters) ends
+ * that share a point, so each of these renders as an open square corner.
+ */
+export function unjoinedEnds(walls: PlanWall[], tolMm = 1): Point[] {
+  const out: Point[] = [];
+  walls.forEach((w, i) => {
+    for (const p of [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }]) {
+      const met = walls.some((o, j) => {
+        if (i === j) return false;
+        if (Math.hypot(o.x1 - p.x, o.y1 - p.y) <= tolMm || Math.hypot(o.x2 - p.x, o.y2 - p.y) <= tolMm) return true;
+        const L = len(o);
+        const t = ((p.x - o.x1) * (o.x2 - o.x1) + (p.y - o.y1) * (o.y2 - o.y1)) / (L * L);
+        if (t <= 0 || t >= 1) return false;
+        return Math.abs((p.x - o.x1) * (o.y2 - o.y1) - (p.y - o.y1) * (o.x2 - o.x1)) / L <= tolMm;
+      });
+      if (!met) out.push(p);
+    }
+  });
+  return out;
+}
+
 export function toPlanWalls(
   strips: WallStrip[],
   doors: LineMm[],
   passages: LineMm[],
+  /** Detected room outlines; windows are only looked for in walls facing out. */
+  rooms: Point[][] = [],
 ): { walls: PlanWall[]; openings: PlanOpening[] } {
-  const joined = joinCollinear(strips, [...doors, ...passages]);
+  // Glass drawn across a wall with unbroken faces: a window where the wall faces out.
+  const glazed = strips.filter((s) => s.glazed && (!rooms.length || facesOutside(s, s, 0, len(s), rooms)));
+  const banded = mergeWindowBands(joinCollinear(strips, [...doors, ...passages]), rooms);
+  banded.windows.push(...glazed.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 })));
+  // Merged window walls now line up with the solid wall beside them: join
+  // again, and merge again — a join can bring two halves of one band together.
+  const again = mergeWindowBands(joinCollinear(banded.walls, [...doors, ...passages, ...banded.windows]), rooms);
+  banded.windows.push(...again.windows);
+  const joined = joinCollinear(again.walls, [...doors, ...passages, ...banded.windows]);
   extendThroughOpenings(joined, [...doors, ...passages]);
   snapEnds(joined);
+  weldEnds(joined);
   const walls = splitAtJunctions(joined.filter((w) => len(w) >= MIN_WALL_MM));
-  const openings = dedupeOpenings(walls, [...hostOpenings(walls, doors, 'door'), ...hostOpenings(walls, passages, 'passage')]);
+  const openings = dedupeOpenings(walls, [
+    ...hostOpenings(walls, doors, 'door'),
+    ...hostOpenings(walls, passages, 'passage'),
+    ...hostOpenings(walls, banded.windows, 'window'),
+  ]);
   return { walls, openings };
 }

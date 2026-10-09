@@ -41,6 +41,7 @@ export interface VectorImportCounts {
   walls: number;
   doors: number;
   passages: number;
+  windows: number;
   objects: number;
 }
 
@@ -80,7 +81,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   // shapes came from; undo is one step because the commit is one.
   const importId = `vector-import-${Date.now()}`;
 
-  const plan = toPlanWalls(result.walls, result.doors, result.passages);
+  const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points));
   const names = nameRooms(result.rooms, labels, mmPerUnit, opts.roomFallbackName);
 
   // Centre the plan (walls + rooms) on the view.
@@ -143,7 +144,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
   const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store });
 
-  let doors = 0, passages = 0;
+  let doors = 0, passages = 0, windows = 0;
   transaction(opts.undoLabel, () => {
     commit(
       opts.undoLabel,
@@ -159,12 +160,13 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
       });
       if (!opening) continue;
       if (o.kind === 'door') doors++;
+      else if (o.kind === 'window') windows++;
       else passages++;
     }
   });
 
   fitViewTo([...layer, ...rooms, ...walls]);
-  return { rooms: rooms.length, walls: walls.length, doors, passages, objects: objects.length };
+  return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length };
 }
 
 function fixtureShapes(

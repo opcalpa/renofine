@@ -25,6 +25,8 @@ export interface WallStrip {
   x2: number;
   y2: number;
   thicknessMm: number;
+  /** Lines run inside this stretch of wall: a window, if the wall faces out. */
+  glazed?: boolean;
 }
 
 export interface DetectedRoom {
@@ -139,9 +141,11 @@ function markObjectCopies(lines: Line[]) {
 }
 
 /** Strips between paired faces, as quads (4 corners) plus their centerline. */
-function hasLineBetween(faces: Line[], a: Line, i: number, j: number, d: number, lo: number, hi: number): boolean {
+/** Stretches of [lo, hi] along a where a parallel line runs between a and the face d away. */
+function linesBetween(faces: Line[], a: Line, i: number, j: number, d: number, lo: number, hi: number): number[][] {
   const nx = -a.uy, ny = a.ux;
   const [dMin, dMax] = d > 0 ? [10, d - 10] : [d + 10, -10];
+  const spans: number[][] = [];
   for (let k = 0; k < faces.length; k++) {
     if (k === i || k === j) continue;
     const c = faces[k];
@@ -150,10 +154,16 @@ function hasLineBetween(faces: Line[], a: Line, i: number, j: number, d: number,
     if (off <= dMin || off >= dMax) continue;
     const t0 = (c.ax - a.ax) * a.ux + (c.ay - a.ay) * a.uy;
     const t1 = (c.bx - a.ax) * a.ux + (c.by - a.ay) * a.uy;
-    const overlap = Math.min(hi, Math.max(t0, t1)) - Math.max(lo, Math.min(t0, t1));
-    if (overlap > (hi - lo) * 0.5) return true;
+    const s0 = Math.max(lo, Math.min(t0, t1)), s1 = Math.min(hi, Math.max(t0, t1));
+    if (s1 > s0) spans.push([s0, s1]);
   }
-  return false;
+  spans.sort((p, q) => p[0] - q[0]);
+  return spans.reduce<number[][]>((acc, sp) => {
+    const last = acc[acc.length - 1];
+    if (last && sp[0] <= last[1] + 1) last[1] = Math.max(last[1], sp[1]);
+    else acc.push([...sp]);
+    return acc;
+  }, []);
 }
 
 interface FoundStrip {
@@ -162,6 +172,9 @@ interface FoundStrip {
   line: Line;
   partner: Line;
 }
+
+/** Shortest stretch of glass lines that can be a window. */
+const MIN_GLAZED_MM = 300;
 
 export function findWallStrips(lines: Line[], o: Required<DetectOptions>): FoundStrip[] {
   const faces = lines.filter((l) => l.len >= o.minFaceMm && !l.object);
@@ -183,20 +196,41 @@ export function findWallStrips(lines: Line[], o: Required<DetectOptions>): Found
       const lo = Math.max(ta0, Math.min(tb0, tb1));
       const hi = Math.min(ta1, Math.max(tb0, tb1));
       if (hi - lo < o.minFaceMm) continue;
-      // A wall is solid between its faces. A third parallel line in between
-      // means this is two edges of a fixture (bathtub rim, counter, sink) —
-      // or the outer pair of a window, whose inner pairs cover it anyway.
-      if (hasLineBetween(faces, a, i, j, d, lo, hi)) continue;
       const p = (t: number, off: number): Point => ({ x: a.ax + a.ux * t + nx * off, y: a.ay + a.uy * t + ny * off });
-      // Two faces only overlap up to the inner corner; the square where two
-      // walls meet belongs to neither pair. Reach into it, but only as far as
-      // the longer face actually goes — never past where the drawing ends.
-      const reach = Math.min(thickness * 1.5, 300);
-      const lo2 = Math.max(Math.min(ta0, tb0, tb1), lo - reach);
-      const hi2 = Math.min(Math.max(ta1, tb0, tb1), hi + reach);
-      const quad = [p(lo2, 0), p(hi2, 0), p(hi2, d), p(lo2, d)];
-      const c0 = p(lo, d / 2), c1 = p(hi, d / 2);
-      out.push({ quad, strip: { x1: c0.x, y1: c0.y, x2: c1.x, y2: c1.y, thicknessMm: thickness }, line: a, partner: b });
+      const push = (s0: number, s1: number, glazed: boolean, reachLo: boolean, reachHi: boolean) => {
+        // Two faces only overlap up to the inner corner; the square where two
+        // walls meet belongs to neither pair. Reach into it, but only as far as
+        // the longer face actually goes — never past where the drawing ends.
+        const reach = Math.min(thickness * 1.5, 300);
+        const lo2 = reachLo ? Math.max(Math.min(ta0, tb0, tb1), s0 - reach) : s0;
+        const hi2 = reachHi ? Math.min(Math.max(ta1, tb0, tb1), s1 + reach) : s1;
+        const quad = [p(lo2, 0), p(hi2, 0), p(hi2, d), p(lo2, d)];
+        const c0 = p(s0, d / 2), c1 = p(s1, d / 2);
+        out.push({
+          quad,
+          strip: { x1: c0.x, y1: c0.y, x2: c1.x, y2: c1.y, thicknessMm: thickness, ...(glazed ? { glazed } : {}) },
+          line: a,
+          partner: b,
+        });
+      };
+      // A wall is solid between its faces. A parallel line between them over
+      // most of the pair is a fixture's edge (bathtub rim, counter) or the
+      // glass of a window drawn across a wall whose faces run on unbroken.
+      // Keep the pair as wall, and mark the stretch with lines inside as
+      // glazed: the plan step decides whether it is a window (it faces out).
+      const inner = linesBetween(faces, a, i, j, d, lo, hi);
+      const covered = inner.reduce((sum, [s0, s1]) => sum + s1 - s0, 0);
+      if (covered <= (hi - lo) * 0.5) {
+        push(lo, hi, false, true, true);
+        continue;
+      }
+      let cursor = lo;
+      for (const [s0, s1] of inner) {
+        if (s0 - cursor >= o.minFaceMm) push(cursor, s0, false, cursor === lo, false);
+        if (s1 - s0 >= MIN_GLAZED_MM) push(s0, s1, true, s0 === lo, s1 === hi);
+        cursor = s1;
+      }
+      if (hi - cursor >= o.minFaceMm) push(cursor, hi, false, false, true);
     }
   }
   return out;

@@ -11,6 +11,8 @@
  *
  * Rooms (interior, mm): SOVRUM 3500×4000 = 14.0 m², KÖK 3000×4000 = 12.0 m²,
  * HALL 6620×1800 = 11.9 m², BAD 2400×3000 = 7.2 m² (door from KÖK).
+ * A 1800 mm window in SOVRUM's north wall, drawn as CAD draws one: two glass
+ * lines inside the wall band and a jamb line across the wall at each end.
  * Fixtures, each one closed rectangle: a 2000×600 wardrobe against HALL's
  * south wall, a 1600×700 bathtub against BAD's east wall. The e2e asserts
  * against these numbers.
@@ -105,6 +107,11 @@ for (const [a, b] of [DOOR_SOVRUM, DOOR_KOK]) {
 }
 for (const x of DOOR_ENTRE) line(x, 5980, x, 6100);
 for (const y of DOOR_BAD) line(6680, y, 6800, y);
+
+// SOVRUM window: x 900–2700 in the north wall (faces y -60 / 60).
+const WINDOW_SOVRUM = [900, 2700];
+for (const y of [-20, 20]) line(WINDOW_SOVRUM[0], y, WINDOW_SOVRUM[1], y);
+for (const x of WINDOW_SOVRUM) line(x, -60, x, 60);
 
 /** Dashed threshold: 60 mm dashes, 40 mm gaps, each its own stroke. */
 const threshold = (y, a, b) => {

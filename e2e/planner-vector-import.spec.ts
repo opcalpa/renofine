@@ -66,6 +66,24 @@ test.describe('Läs väggar ur PDF', () => {
     }
     expect(after.filter((s) => s.type === 'wall').length).toBeGreaterThanOrEqual(8);
     expect(after.filter((s) => s.type === 'opening').length).toBeGreaterThanOrEqual(2);
+    // The window drawn across SOVRUM's north wall is a window, not wall.
+    expect(after.filter((s) => s.type === 'opening' && s.openingKind === 'window').length).toBe(1);
+    // Every wall end meets another wall: corners are joined, not open squares.
+    const wallsAdded = after.filter((s) => s.type === 'wall');
+    const ends = wallsAdded.flatMap((w) => {
+      const c = w.coordinates as { x1: number; y1: number; x2: number; y2: number };
+      return [{ id: w.id, x: c.x1, y: c.y1 }, { id: w.id, x: c.x2, y: c.y2 }];
+    });
+    const onWall = (p: { id: string; x: number; y: number }) =>
+      wallsAdded.some((w) => {
+        if (w.id === p.id) return false;
+        const c = w.coordinates as { x1: number; y1: number; x2: number; y2: number };
+        const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+        const t = ((p.x - c.x1) * (c.x2 - c.x1) + (p.y - c.y1) * (c.y2 - c.y1)) / (L * L);
+        const off = Math.abs((p.x - c.x1) * (c.y2 - c.y1) - (p.y - c.y1) * (c.x2 - c.x1)) / L;
+        return t >= -0.001 && t <= 1.001 && off < 0.5;
+      });
+    expect(ends.filter((p) => !onWall(p)), 'unjoined wall ends').toEqual([]);
     // Everything the import added is tagged with the same import id — but NOT
     // grouped: a click on one wall must select that wall, not the whole home.
     const added = after.slice(before);

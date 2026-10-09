@@ -24,6 +24,7 @@ import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { detectPlan, polygonArea } from '../src/lib/vectorPlan/rooms.ts';
 import { joinRuns, nameRooms } from '../src/lib/vectorPlan/labels.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
+import { toPlanWalls, unjoinedEnds } from '../src/lib/vectorPlan/planWalls.ts';
 
 const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08');
 const args = process.argv.slice(2);
@@ -139,6 +140,15 @@ console.log('\nNivå 1');
 for (const [name, ok, detail] of checks) console.log(`  ${ok ? '✅' : '❌'} ${name.padEnd(26)} ${detail}`);
 const pass = checks.every(([, ok]) => ok);
 console.log(`\n${pass ? 'GRIND KLARAD' : 'GRIND EJ KLARAD'}\n`);
+
+// ── Väggar som planeraren får ──────────────────────────────────────────────
+// Ends that meet no other wall render as open square corners in the editor.
+const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points));
+const loose = unjoinedEnds(plan.walls);
+const kinds = plan.openings.reduce((m, o) => ((m[o.kind] = (m[o.kind] ?? 0) + 1), m), {});
+console.log(`Väggar för planeraren: ${plan.walls.length} väggar, ${plan.walls.length * 2} ändar, ${loose.length} osvetsade · öppningar ${JSON.stringify(kinds)}`);
+if (args.includes('--ends')) for (const p of loose) console.log(`  osvetsad ${Math.round(p.x + dx)},${Math.round(p.y + dy)}`);
+console.log('');
 
 if (svgPath) {
   const W = vp.width * mmPerPt, H = vp.height * mmPerPt;

@@ -232,8 +232,9 @@ const VectorImportDialog = ({
     });
     setPlacing(false);
     toast.success(
-      t('floormap.vectorImport.added', 'Lade in {{rooms}} rum, {{walls}} väggar, {{doors}} dörrar och {{objects}} objekt ur PDF:en', {
+      t('floormap.vectorImport.added', 'Lade in {{rooms}} rum, {{walls}} väggar, {{doors}} dörrar, {{windows}} fönster och {{objects}} objekt ur PDF:en', {
         objects: counts.objects,
+        windows: counts.windows,
         rooms: counts.rooms,
         walls: counts.walls,
         doors: counts.doors + counts.passages,
