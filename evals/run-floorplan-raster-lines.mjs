@@ -28,6 +28,8 @@ import { decode } from 'fast-png';
 import { extractRasterLines, padForEngine } from '../src/lib/rasterPlan/lines.ts';
 import { detectPlan, polygonArea } from '../src/lib/vectorPlan/rooms.ts';
 import { closeWallGaps, GAP_LAYER } from '../src/lib/rasterPlan/gaps.ts';
+import { tagFilledWalls, WALL_LAYER } from '../src/lib/rasterPlan/fill.ts';
+import { toGray, otsu } from '../src/lib/rasterPlan/lines.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08');
@@ -122,12 +124,22 @@ const WORKING_MM_PER_PX = 15000 / W;
 // them (--strict keeps the engine's defaults). --no-gaps skips Carl's rule.
 const looseOpts = args.includes('--strict') ? {} : { maxSwingRatio: 1.25, minOpeningMm: 350, touchMm: 40, doorwayLayer: GAP_LAYER };
 const useGaps = !args.includes('--no-gaps');
+const useFill = !args.includes('--no-fill');
+const gray = toGray({ width: W, height: H, data: rgba });
+const inkThr = Number(flag('--ink', otsu(gray)));
+const ink = (x, y) => {
+  const px = Math.round(x - offset.x), py = Math.round(y - offset.y);
+  return px >= 0 && py >= 0 && px < W && py < H && gray[py * W + px] < inkThr;
+};
 const run = (mmPerPx) => {
   const t = performance.now();
-  const closed = useGaps ? closeWallGaps(padded.segments, mmPerPx, { endGaps: !args.includes('--no-end-gaps') }, looseOpts) : { segments: padded.segments, dashes: 0 };
+  const tagged = useFill ? tagFilledWalls(padded.segments, ink, mmPerPx, looseOpts) : { segments: padded.segments, applied: false, filledShare: 0, hollowStrips: 0 };
+  const opts = tagged.applied ? { ...looseOpts, wallLayers: [WALL_LAYER] } : looseOpts;
+  const closed = useGaps ? closeWallGaps(tagged.segments, mmPerPx, { endGaps: !args.includes('--no-end-gaps') }, opts) : { segments: tagged.segments, dashes: 0 };
   const segs = closed.segments;
-  const r = detectPlan(segs, padded.arcs, mmPerPx, page, { ...looseOpts, debug: Boolean(svgPath) });
+  const r = detectPlan(segs, padded.arcs, mmPerPx, page, { ...opts, debug: Boolean(svgPath) });
   r.gapDashes = closed.dashes;
+  r.fill = tagged;
   r.segs = segs;
   r.ms = Math.round(performance.now() - t);
   r.mmPerPx = mmPerPx;
@@ -157,6 +169,7 @@ if (args.includes('--scale1')) {
 
 const working = run(mmPerPxArg || knownMmPerPx || WORKING_MM_PER_PX);
 const scaleNote = mmPerPxArg ? 'angiven' : knownMmPerPx ? 'känd ur renderingen' : 'arbetsskala, antar 15 m bred bild';
+console.log(`Fyllnad: ${(working.fill.filledShare * 100).toFixed(0)} % av väggparen fyllda (bläck < ${inkThr}) → ${working.fill.applied ? `${working.fill.hollowStrips} ihåliga par räknas inte som vägg` : 'planen fyller inte sina väggar, inget filtrerat'}`);
 console.log(`Skala ${working.mmPerPx.toFixed(2)} mm/px (${scaleNote}): ${working.gapDashes} tröskelstreck över väggluckor, ${working.walls.length} väggremsor, ${working.doors.length} dörrar, ${working.passages.length} passager, ${working.rooms.length} rum (${working.ms} ms)`);
 
 // Outer extent of the plan from its wall strips (centerline ± half thickness).

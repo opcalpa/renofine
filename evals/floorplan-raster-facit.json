@@ -3,35 +3,168 @@
   "B2-villa-88kvm-rumsareor.png": {
     "widthMm": 13290,
     "rooms": [
-      { "name": "Sovrum 13,1", "m2": 13.1, "at": [362, 290] },
-      { "name": "Badrum", "m2": 6.4, "at": [813, 290] },
-      { "name": "Bastu", "m2": 3.2, "at": [1109, 290] },
-      { "name": "Kök & vardagsrum", "m2": 33.2, "at": [1452, 502] },
-      { "name": "Sovrum 9,3", "m2": 9.3, "at": [362, 845] },
-      { "name": "Sovrum 7,3", "m2": 7.3, "at": [1138, 845] },
-      { "name": "Entré", "m2": null, "at": [721, 829] }
-    ]
+      {
+        "name": "Sovrum 13,1",
+        "m2": 13.1,
+        "at": [
+          362,
+          290
+        ]
+      },
+      {
+        "name": "Badrum",
+        "m2": 6.4,
+        "at": [
+          813,
+          290
+        ]
+      },
+      {
+        "name": "Bastu",
+        "m2": 3.2,
+        "at": [
+          1109,
+          290
+        ]
+      },
+      {
+        "name": "Sovrum 9,3",
+        "m2": 9.3,
+        "at": [
+          362,
+          845
+        ]
+      },
+      {
+        "name": "Sovrum 7,3",
+        "m2": 7.3,
+        "at": [
+          1138,
+          845
+        ]
+      },
+      {
+        "name": "Kök & vardagsrum + Entré",
+        "m2": null,
+        "at": [
+          1452,
+          502
+        ]
+      }
+    ],
+    "_note": "2026-10-09: Entrén är öppen mot köket (ingen vägg eller öppning ritad emellan) och blir ETT rum enligt Carls regel (rummet avgränsas av väggens linje; jfr Furusundsgatans kök/vardagsrum). Tryckta 33,2 m² gäller bara köksdelen, så det sammanslagna rummet har ingen facit-yta. BOYTA 88 minus de andra rummen (39,3) = 48,7 inkl. innerväggar."
   },
   "B3-entreplan-rumsmatt.png": {
     "_dims": "Vardagsrum 3,60 x 5,00, Matsal 3,60 x 3,80, Kök 3,50 x 2,80, Sovrum 3,50 x 2,90, WC 1,40 x 1,00, Hall bredd 1,00. Outer width = 3,60 + 3,50 + inner wall + 2 outer walls, not printed: pass --width-mm only as an assumption.",
     "rooms": [
-      { "name": "Vardagsrum", "m2": 18.0, "at": [470, 520] },
-      { "name": "Matsal", "m2": 13.68, "at": [473, 940] },
-      { "name": "Kök", "m2": 9.8, "at": [820, 440] },
-      { "name": "Sovrum", "m2": 10.15, "at": [798, 990] },
-      { "name": "WC", "m2": 1.4, "at": [880, 600] },
-      { "name": "Hall", "m2": null, "at": [790, 690] }
+      {
+        "name": "Vardagsrum",
+        "m2": 18.0,
+        "at": [
+          470,
+          520
+        ]
+      },
+      {
+        "name": "Matsal",
+        "m2": 13.68,
+        "at": [
+          473,
+          940
+        ]
+      },
+      {
+        "name": "Kök",
+        "m2": 9.8,
+        "at": [
+          820,
+          440
+        ]
+      },
+      {
+        "name": "Sovrum",
+        "m2": 10.15,
+        "at": [
+          798,
+          990
+        ]
+      },
+      {
+        "name": "WC",
+        "m2": 1.4,
+        "at": [
+          880,
+          600
+        ]
+      },
+      {
+        "name": "Hall",
+        "m2": null,
+        "at": [
+          790,
+          690
+        ]
+      }
     ]
   },
   "B1-lagenhet-2rok-utan-matt.png": {
     "rooms": [
-      { "name": "Sovrum", "m2": null, "at": [218, 290] },
-      { "name": "Halvrum", "m2": null, "at": [182, 480] },
-      { "name": "Badrum", "m2": null, "at": [180, 640] },
-      { "name": "Entré/hall", "m2": null, "at": [283, 560] },
-      { "name": "Vardagsrum", "m2": null, "at": [436, 330] },
-      { "name": "Kök/Matplats", "m2": null, "at": [440, 600] },
-      { "name": "Balkong", "m2": null, "at": [436, 115] }
+      {
+        "name": "Sovrum",
+        "m2": null,
+        "at": [
+          218,
+          290
+        ]
+      },
+      {
+        "name": "Halvrum",
+        "m2": null,
+        "at": [
+          182,
+          480
+        ]
+      },
+      {
+        "name": "Badrum",
+        "m2": null,
+        "at": [
+          180,
+          640
+        ]
+      },
+      {
+        "name": "Entré/hall",
+        "m2": null,
+        "at": [
+          283,
+          560
+        ]
+      },
+      {
+        "name": "Vardagsrum",
+        "m2": null,
+        "at": [
+          436,
+          330
+        ]
+      },
+      {
+        "name": "Kök/Matplats",
+        "m2": null,
+        "at": [
+          440,
+          600
+        ]
+      },
+      {
+        "name": "Balkong",
+        "m2": null,
+        "at": [
+          436,
+          115
+        ]
+      }
     ]
   }
 }

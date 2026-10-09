@@ -475,8 +475,17 @@ export function padForEngine(lines: Pick<RasterLines, 'segments' | 'arcs' | 'wid
 } {
   const side = 2 * Math.max(lines.width, lines.height);
   const ox = (side - lines.width) / 2, oy = (side - lines.height) / 2;
+  // A line running along the image's own edge is a crop or scan border, never
+  // drawing: with the outer wall it would fence off a strip of outdoors as a room.
+  const E = 2;
+  const onEdge = (s: Segment) =>
+    (s.x1 <= E && s.x2 <= E) || (s.y1 <= E && s.y2 <= E) ||
+    (s.x1 >= lines.width - 1 - E && s.x2 >= lines.width - 1 - E) ||
+    (s.y1 >= lines.height - 1 - E && s.y2 >= lines.height - 1 - E);
   return {
-    segments: lines.segments.map((s) => ({ ...s, x1: s.x1 + ox, y1: s.y1 + oy, x2: s.x2 + ox, y2: s.y2 + oy })),
+    segments: lines.segments
+      .filter((s) => !onEdge(s))
+      .map((s) => ({ ...s, x1: s.x1 + ox, y1: s.y1 + oy, x2: s.x2 + ox, y2: s.y2 + oy })),
     arcs: lines.arcs.map((a) => ({ x1: a.x1 + ox, y1: a.y1 + oy, x2: a.x2 + ox, y2: a.y2 + oy })),
     page: { width: side, height: side },
     offset: { x: ox, y: oy },

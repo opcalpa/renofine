@@ -20,7 +20,7 @@
  */
 
 import type { Segment } from '../vectorPlan/segments.ts';
-import { findWallStrips, toLine, type DetectOptions, type Line } from '../vectorPlan/rooms.ts';
+import { toLine, wallStrips, withDefaults, type DetectOptions, type Line } from '../vectorPlan/rooms.ts';
 
 export const GAP_LAYER = 'raster-gap';
 
@@ -56,18 +56,14 @@ export function closeWallGaps(
 ): { segments: Segment[]; dashes: number; gaps: number } {
   const maxGap = options.maxGapMm ?? 1300;
   const minGap = options.minGapMm ?? 60;
-  const o: Required<DetectOptions> = {
-    cellMm: 20, minWallMm: 60, maxWallMm: 400, minFaceMm: 250, maxDoorMm: 1300, minRoomMm2: 800_000,
-    maxSwingRatio: 1.12, minOpeningMm: 400, touchMm: 20, doorwayLayer: null, debug: false,
-    ...detect,
-  };
+  const o = withDefaults(detect);
   const tol = Math.max(mmPerPx * 1.5, 5);
   const lines: Indexed[] = [];
   segments.forEach((s, i) => {
     const l = toLine(s, mmPerPx);
     if (l) lines.push({ ...l, seg: i });
   });
-  const found = findWallStrips(lines, o) as unknown as { line: Indexed; partner: Indexed }[];
+  const found = wallStrips(lines, o) as unknown as { line: Indexed; partner: Indexed }[];
   const faces = [...new Set(found.flatMap((f) => [f.line, f.partner]))];
   const short = lines.filter((c) => c.len < o.minFaceMm);
   const along = (a: Line, c: { ax: number; ay: number }) => (c.ax - a.ax) * a.ux + (c.ay - a.ay) * a.uy;

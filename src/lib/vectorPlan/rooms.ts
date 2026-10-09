@@ -61,6 +61,13 @@ export interface DetectOptions {
    * applies "a room ends at the wall's line" to every door-sized gap).
    */
   doorwayLayer?: string | null;
+  /**
+   * Only lines on these layers may pair into walls; the rest stay thin
+   * barriers. For callers that know which lines are walls better than the
+   * thickness rule does (the raster pre-step measures the ink between a
+   * pair: a wall is filled, a cabinet is hollow).
+   */
+  wallLayers?: string[] | null;
   /** Return the raster too, for the eval's overlay. */
   debug?: boolean;
 }
@@ -76,8 +83,13 @@ const DEFAULTS: Required<DetectOptions> = {
   minOpeningMm: 400,
   touchMm: 20,
   doorwayLayer: null,
+  wallLayers: null,
   debug: false,
 };
+
+export function withDefaults(o: DetectOptions = {}): Required<DetectOptions> {
+  return { ...DEFAULTS, ...o };
+}
 
 export interface Line {
   ax: number;
@@ -167,7 +179,7 @@ function linesBetween(faces: Line[], a: Line, i: number, j: number, d: number, l
   }, []);
 }
 
-interface FoundStrip {
+export interface FoundStrip {
   quad: Point[];
   strip: WallStrip;
   line: Line;
@@ -246,6 +258,13 @@ export function findWallStrips(lines: Line[], o: Required<DetectOptions>): Found
  * real share of all paired face length; strips from the rest are dropped
  * (their lines still act as thin barriers). Unlayered PDFs pass unchanged.
  */
+export function wallStrips(lines: Line[], o: Required<DetectOptions>): FoundStrip[] {
+  const found = findWallStrips(lines, o);
+  if (!o.wallLayers) return found;
+  const keep = new Set(o.wallLayers);
+  return found.filter((f) => keep.has(f.line.layer) && keep.has(f.partner.layer));
+}
+
 function keepWallLayers(found: FoundStrip[]): FoundStrip[] {
   const byLayer = new Map<string, number>();
   let total = 0;
@@ -832,7 +851,7 @@ export function detectPlan(
     ]),
     ...lines.filter((l) => l.len < o.minFaceMm && !dashes.has(l)).flatMap((l) => [{ x: l.ax, y: l.ay }, { x: l.bx, y: l.by }]),
   ];
-  const found = keepWallLayers(findWallStrips(lines, o));
+  const found = keepWallLayers(wallStrips(lines, o));
   const strips = found.map((f) => f.strip);
   // A threshold runs from jamb to jamb: both its ends sit where a wall ends.
   // That is what tells it from a wardrobe divider or a door leaf, which also
