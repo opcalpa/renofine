@@ -10490,6 +10490,86 @@ och WC:ns installationslåda (räknas den in?). Fil: `~/PA/Documents/Projekt/Ren
 + `testfall/facit.md`. Kör sedan `node evals/run-floorplan-vector.mjs`.
 
 ---
+id: vector-import-stairstepped-room-polygons
+status: todo
+priority: P1
+tags: [spaceplanner, import, bugfix, väggvy]
+created: 2026-10-09
+---
+## Importerade rum är trappstegade: sneda väggar blir 170 "väggar" om 2–4 cm i väggvyn
+Carl 2026-10-09: kök/vardagsrummet visar "Vägg 1 av 174 · 4,0 cm · Ingen vägg ritad". Rotorsak:
+`rooms.ts:746 traceOutline` ger rummets kontur som rutnätskontur (cell 20 mm); kollineär-rensningen
+tar bara bort punkter på raka rutnätslinjer, så burspråkets sneda vägg blir en trappa. Väggvyn gör
+en vägg per polygonkant. DB: importerade rum har 174/88/36/28/22/10/10/10/5 punkter, handritade 4–6.
+**Motbevisförsök:** kollade om det var väggvyn som splittrade (nej, `RoomElevationView.tsx:530` går
+kant för kant, och de handritade rummen i samma projekt ger 4–6 väggar) och om 2D-planen var
+oskyldig (nej, Carls skärmbild visar trappan i 2D också, så felet ligger i datan, inte i vyn).
+Fix: ring-Douglas–Peucker (finns i `outlineWalls.ts:38`) på rumskonturen i `rooms.ts:914`, ε ≈ 1,5 ×
+cellMm. Grind: ytor driver < 1 %, inget rum > 12 hörn, ingen kant < 150 mm. Importera om testplanen.
+Plan: ~/.claude/plans/floorplan-3d-vaggvy-2026-10-09.md §0.
+
+---
+id: elevation-view-eval-contract
+status: todo
+priority: P2
+tags: [spaceplanner, väggvy, eval]
+created: 2026-10-09
+---
+## Väggvyn ska ha en grind som importen: segment = hörn, inga flisor, varje vägg hittad
+Carl 2026-10-09: "vi måste kontrollera funktionaliteten lika hårt här som allt nu". I dag finns ingen
+mätning av väggvyn alls; trappstegsbuggen bröt tre regler samtidigt utan att något slog larm. Eval
+per rum: antal segment = polygonhörn, varje segment ≥ 150 mm, varje segment har en riktig vägg, varje
+dörr/fönster landar på exakt ett segment. Samma skript som import-grinden. Plan §4.
+
+---
+id: elevation-view-room-miniplan
+status: todo
+priority: P2
+tags: [spaceplanner, väggvy, ux]
+created: 2026-10-09
+---
+## Väggvyn: minikarta i hörnet som visar vilken vägg man tittar på, klickbar
+Carl 2026-10-09: väggvyn är "svår att förstå sig på utan en liten tillhörande floorplan-miniatyr".
+Ny `RoomMiniPlan` (ej `Minimap.tsx`, den visar canvasens viewport): rummet, grannrum nedtonade,
+aktuell vägg markerad, pil från mitten = blickriktning, klick byter vägg. Rubriken "Vägg 1 av N" blir
+"Vägg mot Rum 2 · norr". Återanvänds i 3D för kameraposition. **Motbevisförsök:** finns något i dag
+som visar var man står? Bara väderstrecket i rubriken ("↑ NORR"), vilket inte räcker i ett L-rum med
+två nordväggar. Plan §1.
+
+---
+id: 3d-trackpad-navigation-and-walk-mode
+status: todo
+priority: P2
+tags: [spaceplanner, 3d, ux]
+created: 2026-10-09
+---
+## 3D: går inte att panorera på en styrplatta, och man kan inte "gå runt" i lägenheten
+Carl 2026-10-09: "väldigt svårt att förflytta sig i objektet med zoom och positionering", vill
+navigera med styrplatta och "vandra runt". `CameraControls.tsx`: OrbitControls där panorering kräver
+högerdrag/ctrl-drag, vilket en Mac-styrplatta inte har; tvåfinger-svep går i dag till zoom.
+**Motbevisförsök:** testade tanken att det bara är dämpningen/hastigheten (rotateSpeed 0,5, zoom
+0,15): nej, problemet är att en hel frihetsgrad (sidledsflytt) saknar styrplatte-gest.
+Fix: tvåfinger-svep = panorera, nyp = zoom mot pekaren, drag = rotera, dubbelklick golv = centrera;
+plus gå-läge (ögonhöjd 1,6 m, piltangenter/WASD, klick på golv = gå dit, dubbelklick rum = kliv in).
+Minikartan från väggvyn visar var man står. Plan §2.
+
+---
+id: surfaces-and-objects-in-all-three-views
+status: todo
+priority: P2
+tags: [spaceplanner, 3d, väggvy, material, budget]
+created: 2026-10-09
+---
+## Vägg, golv och tak som ytor redigerbara från plan, väggvy och 3D; objekt placerbara i 3D
+Carl 2026-10-09: vill "full ritnings/objekt/material-funktioner" i 3D och väggvy, inkl. tak.
+Nuläge: väggvyn har objekt + ytchip per vägg (`RoomElevationView.tsx:2186`), inte golv/tak; 3D har
+bara markering (`ThreeDFloorPlan.tsx:113`), ingen placering eller ytredigering.
+Princip: EN modell, tre projektioner. Ytor först (vägg/golv/tak = samma instruktionsmodell, klick på
+ytan i valfri vy öppnar samma panel, 3D renderar via materialFactory), sedan drag-och-släpp från
+biblioteket på vägg/golv i 3D med den väggrelativa modellen. Tak: modelleras, döljs i orbit (skymmer
+allt), visas i gå-läget, "Visa tak"-knapp. Flytt i 3D v1 bara längs vägg/golv. Plan §3.
+
+---
 id: vector-import-misses-white-wardrobes
 status: todo
 priority: P2
