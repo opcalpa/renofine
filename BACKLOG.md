@@ -10476,7 +10476,8 @@ polygonen, etiketten fältet — två sanningar. Vektorimporten (A1) sätter are
 
 ---
 id: floorplan-facit-v3-korridor-wc
-status: todo
+status: done
+updated: 2026-10-09
 priority: P2
 tags: [spaceplanner, eval, carl]
 created: 2026-10-09
@@ -10487,6 +10488,22 @@ Facit v3 = v2 + WC 848×1280 + golvet under garderoberna i korridoren (Carls reg
 facit efter motorn. Avläs korridorens L-ben (går det ner till Hall 1:s vägg, y≈7024 i sidkoordinater?)
 och WC:ns installationslåda (räknas den in?). Fil: `~/PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08/geom-v3.json`
 + `testfall/facit.md`. Kör sedan `node evals/run-floorplan-vector.mjs`.
+
+---
+id: vector-import-misses-white-wardrobes
+status: todo
+priority: P2
+tags: [spaceplanner, import, geometri]
+created: 2026-10-09
+---
+## PDF-importen räknar inte golvet under vitfyllda garderober och i dörrnischer (rummen blir 7 % för små totalt)
+Mot facit v4 (en regel: golvyta inom väggarnas linje, garderober in) klarar varje rum ±10 % men totalen
+blir 89,6 mot 96,1 m² (0,93). Alla nio kvoter ligger under 1. Korridoren tappar ~0,8 m²: de två vita
+garderoberna över WC:n och nischen framför badrumsdörren hamnar utanför rummet. Köket 0,90.
+**Motbevisförsök:** kollade att det inte var facit som var för generöst — korridorens nya hörn är avlästa
+ur PDF-linjerna (4,2 mm/px), och zoombilden visar motorns lila yta stanna vid garderobernas vita fyllning,
+inte vid någon vägg. Köket: v2-anteckningen säger att facit där och var mäter till ytterväggens utsida
+(~1,7 m²), så köket kan vara facit-fel. Även med det avdraget: 89,6/94,4 = 0,95, på gränsen.
 
 ---
 id: planner-last-save-wins-across-sessions
