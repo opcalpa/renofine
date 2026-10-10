@@ -62,6 +62,8 @@ interface EditorUiState {
   namingShapeId: string | null;
   /** rooms-table id whose details panel should open (dblclick on a linked room). */
   roomDetailsRoomId: string | null;
+  /** Object whose details panel is open (dblclick in plan, wall view or 3D). */
+  objectDetailsId: string | null;
   /** Ghost preview while placing an opening on a wall. */
   openingGhost: { rect: Point[]; valid: boolean } | null;
   /** Laid-down measure-tool distances (cleared when the tool deactivates). */
@@ -106,6 +108,7 @@ interface EditorUiState {
   markDirty: (urgent?: boolean) => void;
   setNamingShapeId: (id: string | null) => void;
   setRoomDetailsRoomId: (id: string | null) => void;
+  setObjectDetailsId: (id: string | null) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
   setCalibration: (c: Calibration | null) => void;
@@ -130,6 +133,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   dirtyUrgent: false,
   namingShapeId: null,
   roomDetailsRoomId: null,
+  objectDetailsId: null,
   openingGhost: null,
   measurements: [],
   calibration: null,
@@ -151,6 +155,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     set((s) => ({ dirtyCounter: s.dirtyCounter + 1, dirtyUrgent: urgent })),
   setNamingShapeId: (id) => set({ namingShapeId: id }),
   setRoomDetailsRoomId: (id) => set({ roomDetailsRoomId: id }),
+  setObjectDetailsId: (id) => set({ objectDetailsId: id }),
   setOpeningGhost: (g) => set({ openingGhost: g }),
   setMeasurements: (m) => set({ measurements: m }),
   setCalibration: (c) => set({ calibration: c }),

@@ -9,6 +9,7 @@ import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
+import { isSizedObject } from '../objects/objectSize';
 import { mmToWorld } from '../core/units';
 import { shapeBounds } from '../geometry/bounds';
 import { openingCornerGuides } from '../geometry/openingGeometry';
@@ -305,6 +306,10 @@ export class SelectTool extends BaseTool {
   onDoubleClick(e: ToolPointerEvent): void {
     if (e.hitShape?.type === 'text') {
       useEditorUiStore.getState().setTextEditId(e.hitShape.id);
+      return;
+    }
+    if (e.hitShape && isSizedObject(e.hitShape)) {
+      useEditorUiStore.getState().setObjectDetailsId(e.hitShape.id);
       return;
     }
     if (e.hitShape?.type !== 'room') return;

@@ -8936,5 +8936,24 @@
     "undone": "Undone",
     "undoFailed": "Could not undo",
     "failed": "Could not save the payment"
+  },
+  "objectDetails": {
+    "title": "Object details",
+    "name": "Name",
+    "object": "Object",
+    "onWall": "against wall",
+    "size": "Size",
+    "width": "Width",
+    "depth": "Depth",
+    "height": "Height",
+    "fromFloor": "Above floor",
+    "moduleWidths": "Standard widths",
+    "look": "Appearance",
+    "status": "Status",
+    "comments": "Comments and photos",
+    "commentsNeedAccount": "With an account you can write comments and save photos on every object, for example how the cooker should look.",
+    "duplicate": "Duplicate",
+    "open": "Show details (double-click)",
+    "openShort": "Details"
   }
 }

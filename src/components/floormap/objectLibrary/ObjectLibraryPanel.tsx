@@ -97,7 +97,7 @@ interface ObjectLibraryPanelProps {
 /**
  * Render SVG preview of object symbol
  */
-const ObjectPreview: React.FC<{
+export const ObjectPreview: React.FC<{
   definition: UnifiedObjectDefinition;
   viewMode: 'floorplan' | 'elevation';
   isSelected: boolean;

@@ -150,7 +150,7 @@ export function CameraControls({
   }, [zoomAt, panBy]);
 
   // Double-click on the floor: centre the view there.
-  const handleDoubleClick = useCallback(() => {
+  const centreOn = useCallback(() => {
     const controls = controlsRef.current;
     if (!controls) return;
     raycaster.setFromCamera(pointer, camera);
@@ -161,6 +161,15 @@ export function CameraControls({
     controls.target.add(move);
     controls.update();
   }, [camera, pointer, raycaster]);
+
+  const handleDoubleClick = useCallback((e: MouseEvent) => {
+    // The scene's own handlers sit on the canvas's parent and run after this
+    // one: wait for the event to finish bubbling, then leave it alone if an
+    // object took it (it opened its details).
+    setTimeout(() => {
+      if (!e.defaultPrevented) centreOn();
+    });
+  }, [centreOn]);
 
   useEffect(() => {
     const domElement = gl.domElement;

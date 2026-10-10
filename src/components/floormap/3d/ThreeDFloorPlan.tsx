@@ -12,6 +12,7 @@ import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import { Footprints, Maximize2, Orbit } from 'lucide-react';
 import { useFloorMapStore } from '../store';
+import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { CameraControls } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
@@ -158,6 +159,10 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
           object={obj}
           isSelected={obj.id === selectedShapeId}
           onClick={() => selectShape(obj.id)}
+          onDoubleClick={() => {
+            selectShape(obj.id);
+            useEditorUiStore.getState().setObjectDetailsId(obj.id);
+          }}
         />
       ))}
     </>

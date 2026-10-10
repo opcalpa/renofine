@@ -28,6 +28,7 @@ import {
   Group,
   Italic,
   PaintBucket,
+  PanelRight,
   PanelTop,
   Ruler,
   RotateCw,
@@ -562,6 +563,7 @@ export const FloatingSelectionToolbar = () => {
   const viewState = useFloorMapStore((s) => s.viewState);
   const activeTool = useFloorMapStore((s) => s.activeTool);
   const marquee = useEditorUiStore((s) => s.marquee);
+  const detailsId = useEditorUiStore((s) => s.objectDetailsId);
 
   const selected = useMemo(
     () => shapes.filter((s) => selectedShapeIds.includes(s.id) && !s.locked),
@@ -631,7 +633,18 @@ export const FloatingSelectionToolbar = () => {
       {singleImage && <ImagePropsInput shape={selected[0]} />}
       {stylableOnly && <ShapeStyleInput shapes={selected} />}
       {singleText && <TextStyleInput shape={selected[0]} />}
-      {singleObject && <ObjectInputs shape={selected[0]} />}
+      {singleObject && detailsId !== selected[0].id && <ObjectInputs shape={selected[0]} />}
+      {singleObject && (
+        <button
+          className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          onClick={() => useEditorUiStore.getState().setObjectDetailsId(selected[0].id)}
+          title={t('objectDetails.open', 'Visa detaljer (dubbelklick)')}
+          data-testid="open-object-details"
+        >
+          <PanelRight className="h-4 w-4" />
+          {t('objectDetails.openShort', 'Detaljer')}
+        </button>
+      )}
       {groupLeader && <GroupNameInput leader={groupLeader} />}
 
       {singleOpening ? (

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { X, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -9,6 +9,7 @@ const DISMISSED_KEY = "beta-banner-dismissed-v1";
 export function BetaBanner() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const [params] = useSearchParams();
   const [isLoaded, setIsLoaded] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
@@ -25,7 +26,11 @@ export function BetaBanner() {
 
   // Don't render until we've checked localStorage (prevents flash).
   // Embedded demos (/embed/*) live inside an iframe on another site: no banner there.
-  if (!isLoaded || isDismissed || pathname.startsWith("/embed/")) {
+  // The full-screen planner is exactly one screen tall under its own fixed
+  // top bar: the banner would sit hidden behind that bar and push the bottom
+  // of the canvas (and the details panel's buttons) off screen.
+  const fullScreenPlanner = params.get("tab") === "spaceplanner" && params.get("subtab") === "floorplan";
+  if (!isLoaded || isDismissed || pathname.startsWith("/embed/") || fullScreenPlanner) {
     return null;
   }
 

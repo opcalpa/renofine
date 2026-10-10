@@ -8210,5 +8210,24 @@
   },
   "secondOpinion": {
     "offerShort": "Beaucoup de reçus — vérifier avec une autre lecture ?"
+  },
+  "objectDetails": {
+    "title": "Détails de l'objet",
+    "name": "Nom",
+    "object": "Objet",
+    "onWall": "contre le mur",
+    "size": "Dimensions",
+    "width": "Largeur",
+    "depth": "Profondeur",
+    "height": "Hauteur",
+    "fromFloor": "Au-dessus du sol",
+    "moduleWidths": "Largeurs standard",
+    "look": "Apparence",
+    "status": "Statut",
+    "comments": "Commentaires et photos",
+    "commentsNeedAccount": "Avec un compte, vous pouvez commenter et enregistrer des photos sur chaque objet, par exemple l’aspect de la cuisinière.",
+    "duplicate": "Dupliquer",
+    "open": "Afficher les détails (double-clic)",
+    "openShort": "Détails"
   }
 }

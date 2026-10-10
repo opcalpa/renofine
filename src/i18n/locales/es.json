@@ -8210,5 +8210,24 @@
   },
   "secondOpinion": {
     "offerShort": "Muchos recibos: ¿comprobar con otra lectura?"
+  },
+  "objectDetails": {
+    "title": "Detalles del objeto",
+    "name": "Nombre",
+    "object": "Objeto",
+    "onWall": "contra la pared",
+    "size": "Medidas",
+    "width": "Ancho",
+    "depth": "Fondo",
+    "height": "Alto",
+    "fromFloor": "Sobre el suelo",
+    "moduleWidths": "Anchos estándar",
+    "look": "Aspecto",
+    "status": "Estado",
+    "comments": "Comentarios y fotos",
+    "commentsNeedAccount": "Con una cuenta puedes escribir comentarios y guardar fotos en cada objeto, por ejemplo cómo debe ser la cocina.",
+    "duplicate": "Duplicar",
+    "open": "Ver detalles (doble clic)",
+    "openShort": "Detalles"
   }
 }

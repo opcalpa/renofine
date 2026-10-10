@@ -57,7 +57,8 @@ import { isEditorV2Enabled } from './editor/flag';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { execute } from './editor/core/commands';
 import { wallFrame, projectOntoWall } from './editor/geometry/openingGeometry';
-import { ElevationObjectPanel } from './ElevationObjectPanel';
+import { useEditorUiStore } from './editor/state/uiStore';
+import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { saveShapesForPlan } from './utils/plans';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
 import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
@@ -68,6 +69,8 @@ interface RoomElevationViewProps {
   projectId: string;
   /** Optional: Start at a specific wall by ID (when opened from wall selection) */
   initialWallId?: string;
+  /** Guests on the demo: the details panel explains comments need an account. */
+  isDemo?: boolean;
 }
 
 
@@ -665,6 +668,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   onClose,
   projectId,
   initialWallId,
+  isDemo,
 }) => {
   const { t } = useTranslation();
   const ms = useMeasurement();
@@ -883,12 +887,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     [shapes, room?.id, room?.planId]
   );
 
-  // Get the selected object (for details panel)
-  const selectedObject = useMemo(() => {
-    if (!selectedObjectId) return null;
-    return shapes.find(s => s.id === selectedObjectId) || null;
-  }, [selectedObjectId, shapes]);
-
   // Set initial segment based on initialWallId
   useEffect(() => {
     if (initialWallId && !initialIndexSet && segmentData.length > 0) {
@@ -914,8 +912,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     };
 
     updateDimensions();
-    window.addEventListener('resize', updateDimensions);
-    return () => window.removeEventListener('resize', updateDimensions);
+    // The details panel opening beside the canvas narrows it without a window resize.
+    const observer = new ResizeObserver(updateDimensions);
+    if (containerRef.current) observer.observe(containerRef.current);
+    return () => observer.disconnect();
   }, []);
 
   // Fetch comment counts for objects on the current segment
@@ -1998,7 +1998,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* Canvas container */}
         <div
           ref={containerRef}
-          className="flex-1 relative"
+          className="relative min-w-0 flex-1 overflow-hidden"
           style={{ cursor: isMeasureActive ? 'crosshair' : 'default' }}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
@@ -2805,6 +2805,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   return (
                     <Group
                       key={`elev-obj-${obj.id}`}
+                      name={`elev-obj-${obj.id}`}
                       x={displayX}
                       y={displayY}
                       draggable
@@ -2833,15 +2834,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                           setTextDraft(obj.text ?? '');
                           return;
                         }
-                        // Other objects: open the comments popover
-                        const stage = e.target.getStage();
-                        if (stage) {
-                          const containerRect = stage.container().getBoundingClientRect();
-                          const pointer = stage.getPointerPosition();
-                          if (pointer) {
-                            handleOpenComments(obj.id, containerRect.left + pointer.x, containerRect.top + pointer.y);
-                          }
-                        }
+                        // Other objects: the same Objektdetaljer panel as the plan and 3D
+                        setSelectedObjectId(obj.id);
+                        useEditorUiStore.getState().setObjectDetailsId(obj.id);
                       }}
                       onMouseDown={(e) => {
                         // Immediately set ref to block Stage dragging (sync, before drag starts)
@@ -2863,9 +2858,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       onClick={(e) => {
                         // Reset ref if click without drag
                         isDraggingObjectRef.current = false;
-                        // Select the object (opens details panel)
+                        // Select the object; an open details panel follows to it
                         e.cancelBubble = true;
                         setSelectedObjectId(obj.id);
+                        if (useEditorUiStore.getState().objectDetailsId) {
+                          useEditorUiStore.getState().setObjectDetailsId(obj.id);
+                        }
                       }}
                       onDragMove={(e) => {
                         e.cancelBubble = true;
@@ -3451,21 +3449,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         </div>
 
-        {/* Object Details Panel (right side) */}
-        {selectedObject && (
-          <ElevationObjectPanel
-            object={selectedObject}
-            onClose={() => setSelectedObjectId(null)}
-            onOpenComments={() => {
-              // Position popover to the left of the panel (roughly)
-              const x = window.innerWidth - 400; // Panel is on the right
-              const y = 150;
-              handleOpenComments(selectedObject.id, x, y);
-            }}
-            commentCount={commentCounts[selectedObject.id] || 0}
-            isCommentResolved={resolvedStatus[selectedObject.id] || false}
-          />
-        )}
+        {/* Objektdetaljer: the same panel as the plan and 3D (double-click an object) */}
+        <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} />
       </div>
 
       {/* Page indicator */}

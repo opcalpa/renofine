@@ -18,10 +18,11 @@ import {
   objectColor,
   objectDimensionsMM,
   objectElevationMM,
-  objectFootprintMM,
   objectHeightMM,
   objectVerticalUpdates,
 } from './objectModel';
+import { objectSizeUpdates } from './objectSize';
+import { useFloorMapStore } from '../../store';
 
 const INPUT_CLASS =
   'h-7 rounded-md border px-1.5 text-right text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary';
@@ -74,24 +75,8 @@ const CustomNameAndSize = ({ shape }: { shape: FloorMapShape }) => {
       depth.reset();
       return;
     }
-    if (w === dims.width && d === dims.depth) return;
-    // A drawn outline (L-shaped sofa) stretches with its bounding box.
-    const footprint = objectFootprintMM(shape);
-    const sx = w / dims.width;
-    const sy = d / dims.depth;
-    const updates: Partial<FloorMapShape> = {
-      metadata: {
-        ...shape.metadata,
-        customWidthMM: w,
-        customDepthMM: d,
-        ...(footprint ? { footprint: footprint.map((p) => ({ x: p.x * sx, y: p.y * sy })) } : {}),
-      },
-    };
-    // Wall-hosted custom objects must keep the elevation contract in sync.
-    if (shape.wallRelative) {
-      updates.wallRelative = { ...shape.wallRelative, width: w, depth: d };
-    }
-    execute('shape.update', { id: shape.id, updates });
+    const updates = objectSizeUpdates(shape, { width: w, depth: d }, useFloorMapStore.getState().shapes);
+    if (updates) execute('shape.update', { id: shape.id, updates });
   };
 
   return (
@@ -293,7 +278,7 @@ const ObjectColorInput = ({ shape }: { shape: FloorMapShape }) => {
 };
 
 /** Colour/material instruction for a single selected library object (P2). */
-const ObjectFinishInput = ({ shape }: { shape: FloorMapShape }) => {
+export const ObjectFinishInput = ({ shape, className = 'w-28' }: { shape: FloorMapShape; className?: string }) => {
   const { t } = useTranslation();
   const current = typeof shape.metadata?.finishColor === 'string' ? shape.metadata.finishColor : '';
   const [value, setValue] = useState(current);
@@ -317,7 +302,7 @@ const ObjectFinishInput = ({ shape }: { shape: FloorMapShape }) => {
   return (
     <input
       type="text"
-      className="h-7 w-28 rounded-md border px-1.5 text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
+      className={`h-7 ${className} rounded-md border px-1.5 text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary`}
       value={value}
       placeholder={t('floormap.selection.finishColor', 'Kulör/finish')}
       title={t('floormap.selection.finishColorTitle', 'Kulör eller material, t.ex. "vit" eller "NCS S 3005-G80Y"')}

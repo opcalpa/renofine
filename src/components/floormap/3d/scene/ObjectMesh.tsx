@@ -17,6 +17,7 @@ interface ObjectMeshProps {
   object: SceneObject;
   isSelected?: boolean;
   onClick?: () => void;
+  onDoubleClick?: () => void;
 }
 
 /**
@@ -41,7 +42,7 @@ function useFootprintGeometry(
   return geometry;
 }
 
-export function ObjectMesh({ object, isSelected, onClick }: ObjectMeshProps) {
+export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: ObjectMeshProps) {
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, category, color, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
 
@@ -57,6 +58,12 @@ export function ObjectMesh({ object, isSelected, onClick }: ObjectMeshProps) {
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
       onClick?.();
+    },
+    onDoubleClick: (e: ThreeEvent<MouseEvent>) => {
+      e.stopPropagation();
+      // The camera's own double-click (centre/walk there) leaves this one alone.
+      e.nativeEvent.preventDefault();
+      onDoubleClick?.();
     },
     castShadow: true,
     receiveShadow: true,

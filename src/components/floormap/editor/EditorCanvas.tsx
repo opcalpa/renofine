@@ -386,6 +386,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     const w = window as unknown as Record<string, unknown>;
     w.__rfEditorDebug = {
       getShapes: () => useFloorMapStore.getState().shapes,
+      getSelection: () => useFloorMapStore.getState().selectedShapeIds,
       getUi: () => useEditorUiStore.getState(),
       getView: () => useFloorMapStore.getState().viewState,
       // Scale calibration turns world units into millimetres, so a test that

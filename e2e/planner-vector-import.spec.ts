@@ -124,6 +124,20 @@ test.describe('Läs väggar ur PDF', () => {
     const elevation = page.locator('[data-elevation-objects]');
     await expect(elevation).toBeVisible();
     await expect(elevation).not.toHaveAttribute('data-elevation-objects', '0');
+    // Double-click the tub in the wall view: the same Objektdetaljer as the plan.
+    const tubAt = await page.evaluate((id) => {
+      const stage = (window as unknown as { Konva: { stages: { findOne: (f: (n: { attrs: { name?: string } }) => boolean) => { getClientRect: () => { x: number; y: number; width: number; height: number } } | undefined; container: () => HTMLElement }[] } }).Konva.stages[0];
+      const node = stage.findOne((n) => n.attrs.name === `elev-obj-${id}`);
+      if (!node) return null;
+      const r = node.getClientRect();
+      const c = stage.container().getBoundingClientRect();
+      return { x: c.left + r.x + r.width / 2, y: c.top + r.y + r.height / 2 };
+    }, tub.id);
+    expect(tubAt, 'tub drawn in the wall view').toBeTruthy();
+    await page.mouse.dblclick(tubAt!.x, tubAt!.y);
+    await expect(page.getByTestId('object-details-panel')).toBeVisible();
+    await expect(page.getByTestId('object-details-name')).toHaveValue('Badkar');
+    await page.getByTestId('object-details-close').click();
     // The mini plan shows the room from above; a click on a wall goes there.
     await expect(page.getByTestId('elevation-mini-plan')).toBeVisible();
     await page.getByTestId('mini-plan-wall-0').click();

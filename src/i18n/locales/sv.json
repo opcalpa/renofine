@@ -8936,5 +8936,24 @@
     "undone": "Ångrat",
     "undoFailed": "Kunde inte ångra",
     "failed": "Kunde inte spara betalningen"
+  },
+  "objectDetails": {
+    "title": "Objektdetaljer",
+    "name": "Namn",
+    "object": "Objekt",
+    "onWall": "mot vägg",
+    "size": "Mått",
+    "width": "Bredd",
+    "depth": "Djup",
+    "height": "Höjd",
+    "fromFloor": "Från golv",
+    "moduleWidths": "Standardbredder",
+    "look": "Utseende",
+    "status": "Status",
+    "comments": "Kommentarer och bilder",
+    "commentsNeedAccount": "Med ett konto kan du skriva kommentarer och spara bilder på varje objekt, till exempel hur spisen ska se ut.",
+    "duplicate": "Duplicera",
+    "open": "Visa detaljer (dubbelklick)",
+    "openShort": "Detaljer"
   }
 }

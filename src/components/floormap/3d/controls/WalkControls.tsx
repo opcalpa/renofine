@@ -96,11 +96,16 @@ export function WalkControls({ start }: WalkControlsProps) {
       if (e.ctrlKey) step(-e.deltaY * 20, 0);
       else step(-e.deltaY * 4, e.deltaX * 4);
     };
-    const onDoubleClick = () => {
+    const onDoubleClick = (e: MouseEvent) => {
       raycaster.setFromCamera(pointer, camera);
       const hit = new THREE.Vector3();
       if (!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
-      glide.current = { from: camera.position.clone(), to: new THREE.Vector3(hit.x, EYE_MM, hit.z), t: 0 };
+      // Objects handle the double-click after this listener (it opens their
+      // details): walk there only if none did.
+      setTimeout(() => {
+        if (e.defaultPrevented) return;
+        glide.current = { from: camera.position.clone(), to: new THREE.Vector3(hit.x, EYE_MM, hit.z), t: 0 };
+      });
     };
     const typing = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;

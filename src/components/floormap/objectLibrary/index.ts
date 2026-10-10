@@ -81,7 +81,7 @@ export function getObjectsByCategory(category: string): UnifiedObjectDefinition[
 
 type ObjectCategoryShape = {
   objectCategory?: unknown;
-  metadata?: { unifiedObjectId?: unknown } | null;
+  metadata?: { [key: string]: unknown; unifiedObjectId?: unknown } | null;
 };
 
 /**

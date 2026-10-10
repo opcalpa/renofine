@@ -6,6 +6,7 @@ import { UnifiedKonvaCanvas } from "./UnifiedKonvaCanvas";
 import { EditorCanvas } from "./editor/EditorCanvas";
 import { EditorToolbar } from "./editor/EditorToolbar";
 import { isEditorV2Enabled } from "./editor/flag";
+import { ObjectDetailsPanel } from "./details/ObjectDetailsPanel";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { supabase } from "@/integrations/supabase/client";
 import { RoomElevationView } from "./RoomElevationView";
@@ -340,7 +341,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           }
         `
       }} />
-      <div className={`flex flex-1 relative ${isDemo ? 'pt-[96px]' : 'pt-14'}`}> {/* Padding for fixed TopBar + optional demo banner */}
+      <div className={`flex min-h-0 flex-1 relative ${isDemo ? 'pt-[96px]' : 'pt-14'}`}> {/* Padding for fixed TopBar + optional demo banner */}
         {/* Left Toolbar - Show in floor plan mode when editable, or always in demo.
             v2: ONE consolidated rail (industry-consensus 8 slots) for both roles. */}
         {viewMode === 'floor' && (!isReadOnly || isDemo) && isEditorV2Enabled() && (
@@ -431,6 +432,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
                 room={elevationRoom}
                 projectId={projectId}
                 initialWallId={elevationWallId ?? undefined}
+                isDemo={isDemo}
                 onClose={() => {
                   setElevationRoom(null);
                   setElevationWallId(null);
@@ -454,6 +456,11 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
               <ThreeDFloorPlan projectId={projectId} />
             </Suspense>
           </main>
+        )}
+
+        {/* Objektdetaljer: one panel beside the canvas for plan, wall view and 3D. */}
+        {viewMode !== 'elevation' && (
+          <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={isReadOnly && !isDemo} />
         )}
 
       </div>

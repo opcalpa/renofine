@@ -1,0 +1,86 @@
+/**
+ * Objektdetaljer: double-click an object and one panel beside the canvas
+ * shows its name, measurements, colour and comments. Every field is one undo
+ * step, the panel follows the selection to the next object, and Escape or the
+ * cross closes it. (The wall view's double-click is covered in
+ * planner-vector-import.spec.ts, where the objects stand on walls.)
+ */
+import { test, expect, Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+const objectIds = (page: Page) =>
+  page.evaluate(() =>
+    window
+      .__rfEditorDebug!.getShapes()
+      .filter((s) => (s as { metadata?: { isUnifiedObject?: boolean } }).metadata?.isUnifiedObject)
+      .map((s) => s.id)
+  );
+
+const widthOf = (page: Page, id: string) =>
+  page.evaluate(
+    (shapeId) =>
+      (window.__rfEditorDebug!.getShapes().find((s) => s.id === shapeId) as { metadata?: { customWidthMM?: number } })
+        ?.metadata?.customWidthMM,
+    id
+  );
+
+/** Drop a library object on the canvas at (dx, dy) from its top-left; returns the screen point. */
+async function dropObject(page: Page, objectId: string, dx: number, dy: number) {
+  return page.evaluate(
+    ({ objectId, dx, dy }) => {
+      const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+      const rect = container.getBoundingClientRect();
+      const dt = new DataTransfer();
+      dt.setData('application/x-renofine-object', objectId);
+      const at = { clientX: rect.left + dx, clientY: rect.top + dy };
+      for (const type of ['dragover', 'drop']) {
+        container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+      }
+      return { x: at.clientX, y: at.clientY };
+    },
+    { objectId, dx, dy }
+  );
+}
+
+test('dubbelklick öppnar Objektdetaljer; mått är ett Ångra-steg och panelen följer markeringen', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+
+  const first = await dropObject(page, 'custom_box', 420, 380);
+  const second = await dropObject(page, 'custom_box', 700, 380);
+  const [firstId, secondId] = await objectIds(page);
+  expect(firstId && secondId).toBeTruthy();
+
+  await page.keyboard.press('Escape');
+  await page.mouse.dblclick(first.x, first.y);
+  const panel = page.getByTestId('object-details-panel');
+  await expect(panel).toBeVisible();
+  await expect(page.getByTestId('object-details-width')).toHaveValue('600');
+
+  // Width from the panel: stored, and one Cmd+Z takes it back.
+  await page.getByTestId('object-details-width').fill('1200');
+  await page.getByTestId('object-details-width').press('Enter');
+  await expect.poll(() => widthOf(page, firstId)).toBe(1200);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => widthOf(page, firstId)).not.toBe(1200);
+  await expect(page.getByTestId('object-details-width')).toHaveValue('600');
+
+  // The name is editable in the header.
+  await page.getByTestId('object-details-name').fill('Bänkskåp');
+  await page.getByTestId('object-details-name').press('Enter');
+  await expect
+    .poll(() => page.evaluate((id) => window.__rfEditorDebug!.getShapes().find((s) => s.id === id)?.name, firstId))
+    .toBe('Bänkskåp');
+
+  // Clicking the next object while the panel is open shows that one instead.
+  await page.mouse.click(second.x, second.y);
+  await expect(page.getByTestId('object-details-name')).not.toHaveValue('Bänkskåp');
+
+  // Escape closes; the selection row's "Detaljer" opens it again.
+  await page.getByTestId('object-details-close').click();
+  await expect(panel).toBeHidden();
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), firstId);
+  await page.getByTestId('open-object-details').click();
+  await expect(page.getByTestId('object-details-name')).toHaveValue('Bänkskåp');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+});

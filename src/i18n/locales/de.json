@@ -8210,5 +8210,24 @@
   },
   "secondOpinion": {
     "offerShort": "Viele Belege — mit einer anderen Auswertung abgleichen?"
+  },
+  "objectDetails": {
+    "title": "Objektdetails",
+    "name": "Name",
+    "object": "Objekt",
+    "onWall": "an der Wand",
+    "size": "Maße",
+    "width": "Breite",
+    "depth": "Tiefe",
+    "height": "Höhe",
+    "fromFloor": "Über Boden",
+    "moduleWidths": "Standardbreiten",
+    "look": "Aussehen",
+    "status": "Status",
+    "comments": "Kommentare und Fotos",
+    "commentsNeedAccount": "Mit einem Konto kannst du zu jedem Objekt Kommentare schreiben und Fotos speichern, zum Beispiel wie der Herd aussehen soll.",
+    "duplicate": "Duplizieren",
+    "open": "Details anzeigen (Doppelklick)",
+    "openShort": "Details"
   }
 }
