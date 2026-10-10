@@ -11,7 +11,7 @@ import { deleteWithUndo } from '../core/deleteWithUndo';
 import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
 import { MIN_OBJECT_MM, ObjectSize, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
-import { alongWallGuides, snapAlongWall, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
+import { alongWallGuides, snapAlongWall, snapFreeEdge, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { shapeBounds } from '../geometry/bounds';
 import { openingCornerGuides } from '../geometry/openingGeometry';
@@ -354,8 +354,29 @@ export class SelectTool extends BaseTool {
       // Depth from the wall face out to the pointer; the back stays on the wall.
       next = { depth: step(Math.abs(at.perp) - wallHalfThicknessMM(wall)) };
       updates = objectSizeUpdates(shape, next, store.shapes);
+    } else if (rotation % 90 === 0) {
+      // Free, axis-aligned object: the moving edge follows the pointer along
+      // one world axis and snaps to other objects' edges and the wall face on
+      // its side; the opposite edge stays.
+      const local = { right: [1, 0], left: [-1, 0], front: [0, 1], back: [0, -1] }[edge];
+      const turns = ((rotation / 90) % 4 + 4) % 4;
+      let [dx, dy] = local;
+      for (let i = 0; i < turns; i++) [dx, dy] = [-dy, dx];
+      const axis: 'x' | 'y' = dx !== 0 ? 'x' : 'y';
+      const sign = dx !== 0 ? dx : dy;
+      const extent = edge === 'left' || edge === 'right' ? start.width : start.depth ?? start.width;
+      const fixed = center[axis] - (sign * extent * ppm) / 2;
+      const raw = e.world[axis];
+      const snappedEdge = e.metaOrCtrl
+        ? { edge: raw, snapped: false }
+        : snapFreeEdge(shape, axis, fixed, raw, store.shapes, store.currentPlanId, EDGE_SNAP_PX / zoom);
+      const mm = ((snappedEdge.edge - fixed) * sign) / ppm;
+      const size = snappedEdge.snapped ? Math.max(MIN_OBJECT_MM, Math.round(mm)) : step(mm);
+      const moved = { ...center, [axis]: fixed + (sign * size * ppm) / 2 };
+      next = edge === 'left' || edge === 'right' ? { width: size } : { depth: size };
+      updates = objectSizeUpdates(shape, next, store.shapes, { center: moved });
     } else {
-      // Free object: work in its own frame, the opposite edge fixed.
+      // Free object at an odd angle: work in its own frame, the opposite edge fixed.
       const rad = (rotation * Math.PI) / 180;
       const cos = Math.cos(rad);
       const sin = Math.sin(rad);
@@ -478,6 +499,10 @@ export class SelectTool extends BaseTool {
     }
     if (e.hitShape && isSizedObject(e.hitShape)) {
       useEditorUiStore.getState().setObjectDetailsId(e.hitShape.id);
+      return;
+    }
+    if (e.hitShape?.type === 'wall') {
+      useEditorUiStore.getState().setWallDetailsId(e.hitShape.id);
       return;
     }
     if (e.hitShape?.type !== 'room') return;

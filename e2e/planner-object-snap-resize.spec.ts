@@ -108,8 +108,24 @@ test('skåp mot vägg: rätt sida, bakkant mot väggytan, kant i kant och handta
   await page.mouse.up();
   expect((await relOf(page, below)).distanceFromWallStart).toBeCloseTo(100, 0);
 
-  // The right grip of the second unit: 50 mm steps, its start stays, one undo.
-  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), next);
+  // A door at 4 500 mm on the wall (4 050–4 950): the second unit dragged onto
+  // it stops at the frame, never over it; the toolbar is out of the way meanwhile.
+  await page.evaluate((wallId) => window.__rfEditorDebug!.execute('opening.add', { wallId, t: 0.75, kind: 'door', widthMM: 900 }), b.wallId);
+  const n2 = await relOf(page, next);
+  const nFrom = await toScreen(page, { x: c.x - 300 + (n2.distanceFromWallStart + n2.width / 2) * 0.1, y: c.y + 40 });
+  const nTo = await toScreen(page, { x: c.x - 300 + 420, y: c.y + 40 }); // centre at 4 200: inside the door
+  await page.mouse.move(nFrom.x, nFrom.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(nFrom.x + ((nTo.x - nFrom.x) * i) / 8, nFrom.y);
+  await expect(page.getByTestId('selection-toolbar')).toHaveCount(0);
+  await page.mouse.up();
+  const n3 = await relOf(page, next);
+  expect(n3.distanceFromWallStart + n3.width, 'stops at the door frame').toBeLessThanOrEqual(4050 + 1);
+  expect(n3.distanceFromWallStart + n3.width).toBeGreaterThan(4050 - 1);
+  await expect(page.getByTestId('selection-toolbar')).toHaveCount(1);
+
+  // The right grip of the corner unit (room beside it): 50 mm steps, its start stays, one undo.
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), below);
   const grip = await page.evaluate((id) => {
     const st = (window as unknown as { Konva: { stages: { findOne: (f: (n: { attrs: { name?: string } }) => boolean) => { getClientRect: () => { x: number; y: number; width: number; height: number } } | undefined; container: () => HTMLElement }[] } }).Konva.stages[0];
     const n = st.findOne((x) => x.attrs.name === `objresize:${id}:right`);
@@ -117,19 +133,19 @@ test('skåp mot vägg: rätt sida, bakkant mot väggytan, kant i kant och handta
     const r = n.getClientRect();
     const box = st.container().getBoundingClientRect();
     return { x: box.left + r.x + r.width / 2, y: box.top + r.y + r.height / 2 };
-  }, next);
+  }, below);
   expect(grip, 'width grip drawn on the selected unit').toBeTruthy();
   const zoom = await page.evaluate(() => window.__rfEditorDebug!.getView().zoom);
-  const before = await relOf(page, next);
+  const before = await relOf(page, below);
   await page.mouse.move(grip!.x, grip!.y);
   await page.mouse.down();
   for (let i = 1; i <= 6; i++) await page.mouse.move(grip!.x + (17 * zoom * i) / 6, grip!.y);
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getUi().draftLabel)).toMatch(/mm$/);
   await page.mouse.up();
-  const after = await relOf(page, next);
+  const after = await relOf(page, below);
   expect(after.width).toBeGreaterThan(before.width);
   expect(after.width % 50).toBe(0);
   expect(after.distanceFromWallStart).toBeCloseTo(before.distanceFromWallStart, 3);
   await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(async () => (await relOf(page, next)).width).toBe(before.width);
+  await expect.poll(async () => (await relOf(page, below)).width).toBe(before.width);
 });

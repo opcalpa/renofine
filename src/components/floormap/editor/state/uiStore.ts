@@ -32,6 +32,8 @@ export interface SnapGuideLine {
   distanceLabel?: string;
   /** 'distance': a measured gap (blue, with end ticks); default: an alignment line. */
   kind?: 'align' | 'distance';
+  /** Which way a distance guide points from the object (free-object guides). */
+  dir?: 'left' | 'right' | 'up' | 'down';
 }
 
 export interface Measurement {
@@ -66,6 +68,10 @@ interface EditorUiState {
   roomDetailsRoomId: string | null;
   /** Object whose details panel is open (dblclick in plan, wall view or 3D). */
   objectDetailsId: string | null;
+  /** Wall whose details panel is open (dblclick on a wall). One details panel at a time. */
+  wallDetailsId: string | null;
+  /** A pointer gesture (move, resize, rotate) is in progress: overlays that would cover it hide. */
+  gestureActive: boolean;
   /** Ghost preview while placing an opening on a wall. */
   openingGhost: { rect: Point[]; valid: boolean } | null;
   /** Laid-down measure-tool distances (cleared when the tool deactivates). */
@@ -111,6 +117,8 @@ interface EditorUiState {
   setNamingShapeId: (id: string | null) => void;
   setRoomDetailsRoomId: (id: string | null) => void;
   setObjectDetailsId: (id: string | null) => void;
+  setWallDetailsId: (id: string | null) => void;
+  setGestureActive: (active: boolean) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
   setCalibration: (c: Calibration | null) => void;
@@ -136,6 +144,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   namingShapeId: null,
   roomDetailsRoomId: null,
   objectDetailsId: null,
+  wallDetailsId: null,
+  gestureActive: false,
   openingGhost: null,
   measurements: [],
   calibration: null,
@@ -157,7 +167,9 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     set((s) => ({ dirtyCounter: s.dirtyCounter + 1, dirtyUrgent: urgent })),
   setNamingShapeId: (id) => set({ namingShapeId: id }),
   setRoomDetailsRoomId: (id) => set({ roomDetailsRoomId: id }),
-  setObjectDetailsId: (id) => set({ objectDetailsId: id }),
+  setObjectDetailsId: (id) => set((s) => ({ objectDetailsId: id, wallDetailsId: id ? null : s.wallDetailsId })),
+  setWallDetailsId: (id) => set((s) => ({ wallDetailsId: id, objectDetailsId: id ? null : s.objectDetailsId })),
+  setGestureActive: (active) => set({ gestureActive: active }),
   setOpeningGhost: (g) => set({ openingGhost: g }),
   setMeasurements: (m) => set({ measurements: m }),
   setCalibration: (c) => set({ calibration: c }),

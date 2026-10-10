@@ -230,6 +230,7 @@ const ObjectShape: React.FC<{
               zoom={zoom}
               rotation={rotation}
               onWall={!!shape.wallRelative?.wallId}
+              hideBack={def.wallBehavior.canRotate && !shape.wallRelative?.wallId}
             />
           )}
         </>
@@ -249,7 +250,8 @@ function axisCursor(deg: number): string {
 
 /**
  * Grips on the selected object's edges: sides change the width, the front
- * the depth. A wall-hosted object has no back grip (its back is the wall).
+ * the depth. A wall-hosted object has no back grip (its back is the wall),
+ * and a free one keeps that edge for the rotate grip.
  * Grips hide when the object is too small on screen to grab them apart.
  */
 const ResizeHandles: React.FC<{
@@ -260,14 +262,16 @@ const ResizeHandles: React.FC<{
   zoom: number;
   rotation: number;
   onWall: boolean;
-}> = ({ id, w, d, pad, zoom, rotation, onWall }) => {
+  /** The rotate grip stands on the back edge; the two would overlap. */
+  hideBack: boolean;
+}> = ({ id, w, d, pad, zoom, rotation, onWall, hideBack }) => {
   const long = 14 / zoom;
   const short = 6 / zoom;
   const grips: { edge: string; x: number; y: number; vertical: boolean; show: boolean }[] = [
     { edge: 'left', x: -w / 2 - pad, y: 0, vertical: true, show: d * zoom >= 18 },
     { edge: 'right', x: w / 2 + pad, y: 0, vertical: true, show: d * zoom >= 18 },
     { edge: 'front', x: 0, y: d / 2 + pad, vertical: false, show: w * zoom >= 18 },
-    { edge: 'back', x: 0, y: -d / 2 - pad, vertical: false, show: w * zoom >= 18 && !onWall },
+    { edge: 'back', x: 0, y: -d / 2 - pad, vertical: false, show: w * zoom >= 18 && !onWall && !hideBack },
   ];
   const setCursor = (e: { target: { getStage: () => { container: () => HTMLElement } | null } }, cursor: string) => {
     const stage = e.target.getStage();

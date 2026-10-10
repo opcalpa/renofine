@@ -29,20 +29,58 @@ type Line = { x1: number; y1: number; x2: number; y2: number };
 
 const fmt = (mm: number) => `${Math.round(mm).toLocaleString('sv-SE')} mm`;
 
-/** Objects on the same wall whose height overlaps — an upper cabinet does not block a base unit. */
+/** Vertical band an opening occupies, mm: a door the full height, a window from its sill. */
+const DOOR_HEIGHT_MM = 2100;
+const WINDOW_SILL_MM = 900;
+const WINDOW_HEIGHT_MM = 1200;
+
+/**
+ * Doors and windows on a wall as if they were wall-relative rows, so a cabinet
+ * row stops at the door frame and reads "120 mm" to it. v2 openings keep
+ * their place as a 0–1 position along the wall plus a width in mm.
+ */
+function openingsAsRows(wallId: string, shapes: FloorMapShape[]): WallRel[] {
+  const wall = shapes.find((s) => s.id === wallId && s.type === 'wall');
+  const c = wall?.coordinates as Line | undefined;
+  if (!wall || typeof c?.x1 !== 'number') return [];
+  const lengthMm = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / worldPerMm();
+  return shapes
+    .filter((s) => s.type === 'opening' && s.parentWallId === wallId)
+    .map((o) => {
+      const width = (o.metadata?.widthMM as number) ?? 900;
+      const isWindow = o.openingKind === 'window';
+      const bottom = isWindow ? ((o.metadata?.sillHeightMM as number) ?? WINDOW_SILL_MM) : 0;
+      const height = (o.metadata?.heightMM as number) || (isWindow ? WINDOW_HEIGHT_MM : DOOR_HEIGHT_MM);
+      return {
+        wallId,
+        distanceFromWallStart: (o.positionOnWall ?? 0.5) * lengthMm - width / 2,
+        perpendicularOffset: 0,
+        width,
+        depth: 0,
+        height,
+        elevationBottom: bottom,
+      };
+    });
+}
+
+/**
+ * What else stands on the same wall at the object's height: other units and
+ * the openings. An upper cabinet does not block a base unit, and a base unit
+ * passes under a window but not through a door.
+ */
 export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapShape[]): WallRel[] {
   const band = (r: WallRel) => {
     const bottom = r.elevationBottom ?? 0;
     return [bottom, bottom + (r.height || Infinity)] as const;
   };
   const [lo, hi] = band(rel);
-  return shapes
+  const units = shapes
     .filter((s) => s.id !== selfId && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening')
-    .map((s) => s.wallRelative!)
-    .filter((r) => {
-      const [b, t] = band(r);
-      return b < hi && t > lo;
-    });
+    .map((s) => s.wallRelative!);
+  return [...units, ...openingsAsRows(rel.wallId, shapes)].filter((r) => {
+    const [b, t] = band(r);
+    return b < hi && t > lo;
+  });
 }
 
 interface WallFrame {
@@ -127,8 +165,8 @@ export function alongWallGuides(selfId: string, rel: WallRel, shapes: FloorMapSh
 
 /**
  * Snap a wall-hosted object's position along its wall: its start or end
- * meets a neighbour's edge or the corner face when within `thresholdMm`.
- * Returns the snapped start (mm), unchanged when nothing is near.
+ * meets a neighbour's edge or the corner face when within `thresholdMm`, and
+ * it is never left overlapping one. Returns the start (mm).
  */
 export function snapAlongWall(selfId: string, rel: WallRel, shapes: FloorMapShape[], thresholdMm: number): number {
   const f = wallFrame(rel.wallId, shapes);
@@ -136,7 +174,8 @@ export function snapAlongWall(selfId: string, rel: WallRel, shapes: FloorMapShap
   const start = rel.distanceFromWallStart;
   const w = rel.width;
   const edges = [f.insets.start, f.lengthMm - f.insets.end];
-  for (const n of wallNeighbours(selfId, rel, shapes)) {
+  const neighbours = wallNeighbours(selfId, rel, shapes);
+  for (const n of neighbours) {
     edges.push(n.distanceFromWallStart, n.distanceFromWallStart + n.width);
   }
   let best = start;
@@ -150,7 +189,22 @@ export function snapAlongWall(selfId: string, rel: WallRel, shapes: FloorMapShap
       }
     }
   }
-  return Math.max(f.insets.start, Math.min(f.lengthMm - f.insets.end - w, best));
+  best = Math.max(f.insets.start, Math.min(f.lengthMm - f.insets.end - w, best));
+  // Never over a neighbour at the same height (a door, the next unit): the
+  // object stops at the frame, and jumps past it once the pointer is beyond
+  // the middle — like a slider with a dead zone.
+  for (const n of neighbours) {
+    const nEnd = n.distanceFromWallStart + n.width;
+    if (best + w <= n.distanceFromWallStart + 1 || best >= nEnd - 1) continue;
+    const before = n.distanceFromWallStart - w;
+    const after = nEnd;
+    const fitsBefore = before >= f.insets.start - 1;
+    const fitsAfter = after + w <= f.lengthMm - f.insets.end + 1;
+    const mid = (n.distanceFromWallStart + nEnd) / 2;
+    const wantAfter = best + w / 2 > mid;
+    best = wantAfter ? (fitsAfter ? after : before) : fitsBefore ? before : after;
+  }
+  return best;
 }
 
 /**
@@ -223,6 +277,57 @@ function wallBoxes(shapes: FloorMapShape[]): Box[] {
   return out;
 }
 
+/** Everything a free object can line up with: the other objects' boxes and the wall faces. */
+function nearbyBoxes(shape: FloorMapShape, shapes: FloorMapShape[], planId: string | null): Box[] {
+  const onPlan = shapes.filter((s) => !planId || !s.planId || s.planId === planId);
+  return [
+    ...onPlan
+      .filter((s) => s.id !== shape.id && isUnifiedObjectShape(s))
+      .map((s) => boxAt(s, objectPlacement(s).center))
+      .filter((b): b is Box => !!b),
+    ...wallBoxes(onPlan),
+  ];
+}
+
+/**
+ * One edge of a free object (a resize handle) snapping along `axis`: to the
+ * other objects' edges, and to the wall face on its own side. `fixed` is the
+ * object's other edge on that axis — a wall's far face would put the object
+ * inside the wall, so only the face between the fixed edge and the pointer
+ * counts.
+ */
+export function snapFreeEdge(
+  shape: FloorMapShape,
+  axis: 'x' | 'y',
+  fixed: number,
+  edge: number,
+  shapes: FloorMapShape[],
+  planId: string | null,
+  thresholdWorld: number
+): { edge: number; snapped: boolean } {
+  const box = boxAt(shape, objectPlacement(shape).center);
+  if (!box) return { edge, snapped: false };
+  const [min, max, oMin, oMax] = axis === 'x' ? (['minX', 'maxX', 'minY', 'maxY'] as const) : (['minY', 'maxY', 'minX', 'maxX'] as const);
+  const near = thresholdWorld * 4;
+  const dir = Math.sign(edge - fixed) || 1;
+  let best = edge;
+  let bestD = thresholdWorld;
+  for (const o of nearbyBoxes(shape, shapes, planId)) {
+    if (o.facesOn && o.facesOn !== axis) continue;
+    if (o[oMax] < box[oMin] - near || o[oMin] > box[oMax] + near) continue;
+    for (const theirs of [o[min], o[max]]) {
+      // The near face only: never across the wall.
+      if (o.facesOn && (theirs - fixed) * dir > (o[dir > 0 ? min : max] - fixed) * dir + 0.01) continue;
+      const d = Math.abs(theirs - edge);
+      if (d < bestD) {
+        bestD = d;
+        best = theirs;
+      }
+    }
+  }
+  return { edge: best, snapped: best !== edge };
+}
+
 /**
  * Free (not wall-hosted) object: snap its box edges to other objects' edges
  * and to wall faces, then read the distance to the nearest thing on each
@@ -237,14 +342,7 @@ export function snapFreeObject(
 ): { center: Point; guides: SnapGuideLine[] } {
   const box = boxAt(shape, center);
   if (!box) return { center, guides: [] };
-  const onPlan = shapes.filter((s) => !planId || !s.planId || s.planId === planId);
-  const others: Box[] = [
-    ...onPlan
-      .filter((s) => s.id !== shape.id && isUnifiedObjectShape(s))
-      .map((s) => boxAt(s, objectPlacement(s).center))
-      .filter((b): b is Box => !!b),
-    ...wallBoxes(onPlan),
-  ];
+  const others = nearbyBoxes(shape, shapes, planId);
 
   // Per axis, the smallest shift that puts one of our edges on one of theirs,
   // among boxes that overlap us on the other axis (beside us, not far away).
@@ -258,6 +356,9 @@ export function snapFreeObject(
       if (o[oMax] < box[oMin] - near || o[oMin] > box[oMax] + near) continue;
       for (const mine of [box[min], box[max]]) {
         for (const theirs of [o[min], o[max]]) {
+          // Against a wall only face to face: the same-side pair would put
+          // the object inside the wall. Objects also line up front to front.
+          if (o.facesOn && (mine === box[min]) === (theirs === o[min])) continue;
           const d = theirs - mine;
           if (Math.abs(d) < bestD) {
             bestD = Math.abs(d);
@@ -294,8 +395,23 @@ export function snapFreeObject(
       dir === 'left' ? { x: b.minX, y: midY } : dir === 'right' ? { x: b.maxX, y: midY } : dir === 'up' ? { x: midX, y: b.minY } : { x: midX, y: b.maxY };
     const to =
       dir === 'left' ? { x: b.minX - dist, y: midY } : dir === 'right' ? { x: b.maxX + dist, y: midY } : dir === 'up' ? { x: midX, y: b.minY - dist } : { x: midX, y: b.maxY + dist };
-    guides.push({ from, to, distanceLabel: fmt(dist / ppm), kind: 'distance' });
+    guides.push({ from, to, distanceLabel: fmt(dist / ppm), kind: 'distance', dir });
   };
   (['left', 'right', 'up', 'down'] as const).forEach(ahead);
-  return { center: snapped, guides };
+  // Four lines at once is noise: per axis keep the nearer side, both only when
+  // the object is close to both (centring in a niche).
+  const BOTH_MM = 500;
+  const keep = (a: SnapGuideLine | undefined, b: SnapGuideLine | undefined) => {
+    if (!a || !b) return [a, b];
+    const la = gapOf(a);
+    const lb = gapOf(b);
+    if (la <= BOTH_MM * ppm && lb <= BOTH_MM * ppm) return [a, b];
+    return la <= lb ? [a] : [b];
+  };
+  const gapOf = (g: SnapGuideLine) => Math.hypot(g.to.x - g.from.x, g.to.y - g.from.y);
+  const byDir = (['left', 'right', 'up', 'down'] as const).map((d) => guides.find((g) => g.dir === d));
+  return {
+    center: snapped,
+    guides: [...keep(byDir[0], byDir[1]), ...keep(byDir[2], byDir[3])].filter((g): g is SnapGuideLine => !!g),
+  };
 }

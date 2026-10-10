@@ -157,9 +157,11 @@ export function transaction<T>(label: string, fn: () => T): T {
 export function beginGesture(label: string): void {
   if (state.pending) return; // nested — outer gesture/transaction wins
   state.pending = { label, patches: [] };
+  useEditorUiStore.getState().setGestureActive(true);
 }
 
 export function endGesture(): void {
+  useEditorUiStore.getState().setGestureActive(false);
   if (!state.pending) return;
   const { label, patches } = state.pending;
   state.pending = null;

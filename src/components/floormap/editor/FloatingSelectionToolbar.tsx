@@ -563,6 +563,9 @@ export const FloatingSelectionToolbar = () => {
   const viewState = useFloorMapStore((s) => s.viewState);
   const activeTool = useFloorMapStore((s) => s.activeTool);
   const marquee = useEditorUiStore((s) => s.marquee);
+  // Hidden while something is dragged: the row sits right where the live
+  // measurement and the guides above the object appear.
+  const gestureActive = useEditorUiStore((s) => s.gestureActive);
   const detailsId = useEditorUiStore((s) => s.objectDetailsId);
 
   const selected = useMemo(
@@ -596,7 +599,7 @@ export const FloatingSelectionToolbar = () => {
     // The row's width follows the selection; the canvas narrows when the details panel opens.
   }, [anchor, selected, detailsId]);
 
-  if (activeTool !== 'select' || marquee || selected.length === 0 || !anchor) return null;
+  if (activeTool !== 'select' || marquee || gestureActive || selected.length === 0 || !anchor) return null;
 
   const ids = selected.map((s) => s.id);
   const singleOpening = selected.length === 1 && selected[0].type === 'opening';

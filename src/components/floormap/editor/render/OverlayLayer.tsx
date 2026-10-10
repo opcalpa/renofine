@@ -193,7 +193,8 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
         />
       ))}
 
-      {/* Live length / typed dimension label at the cursor */}
+      {/* Live length / typed dimension label at the cursor. A readout with no
+          draft (resize, rotate) is a blue pill like the distance guides. */}
       {draftCursor && label && (
         <Group x={draftCursor.x} y={draftCursor.y} listening={false}>
           <Rect
@@ -201,8 +202,8 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
             y={px(-28)}
             width={px(label.length * 7.5 + 16)}
             height={px(20)}
-            fill={dimensionInput ? '#1d4ed8' : '#111827'}
-            cornerRadius={px(4)}
+            fill={dimensionInput ? '#1d4ed8' : draftPoints.length === 0 ? DISTANCE_COLOR : '#111827'}
+            cornerRadius={draftPoints.length === 0 ? px(10) : px(4)}
             opacity={0.9}
             perfectDrawEnabled={false}
           />

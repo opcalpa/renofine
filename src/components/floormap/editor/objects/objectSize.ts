@@ -23,6 +23,7 @@ import {
   worldFromWallRelative,
 } from './objectModel';
 import { worldPerMm } from '../core/units';
+import { wallNeighbours } from './objectSnap';
 
 export interface ObjectSize {
   width: number;
@@ -186,7 +187,7 @@ export function objectSizeUpdates(
 /**
  * Where a copy of a wall-hosted object goes: edge to edge beside it on the
  * same wall, at the same height — the next cabinet in the row. Tries the
- * first free slot to the right (past any units already standing there), then
+ * first free slot to the right (past any units or doors already there), then
  * to the left. Null when the wall has no room for it either way.
  */
 export function wallNeighbourSlot(
@@ -200,20 +201,7 @@ export function wallNeighbourSlot(
   if (!c || typeof c.x1 !== 'number') return null;
   const insets = wallEndInsetsMM(wall!, shapes.filter((s) => s.type === 'wall'));
   const wallMm = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / worldPerMm() - insets.end;
-  const band = (r: NonNullable<FloorMapShape['wallRelative']>) => {
-    const bottom = r.elevationBottom ?? 0;
-    return [bottom, bottom + (r.height || Infinity)] as const;
-  };
-  const [lo, hi] = band(rel);
-  // Units on the same wall whose height overlaps: an upper cabinet does not
-  // block a base cabinet below it.
-  const neighbours = shapes
-    .filter((s) => s.id !== shape.id && s.wallRelative?.wallId === rel.wallId)
-    .map((s) => s.wallRelative!)
-    .filter((r) => {
-      const [b, t] = band(r);
-      return b < hi && t > lo;
-    });
+  const neighbours = wallNeighbours(shape.id, rel, shapes);
   const EPS = 1;
   const blocker = (start: number) =>
     neighbours.find(
