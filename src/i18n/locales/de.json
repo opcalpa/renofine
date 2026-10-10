@@ -1647,7 +1647,8 @@
       "oven": "Backofen",
       "cooktop": "Kochfeld",
       "range_hood": "Dunstabzugshaube",
-      "kitchen_sink": "Küchenspüle"
+      "kitchen_sink": "Küchenspüle",
+      "depth": "T"
     },
     "image": {
       "notAnImage": "Bitte wählen Sie eine Bilddatei",
@@ -1769,7 +1770,9 @@
     "roomsPlacedFromImport": "{{count}} Räume neben der Zeichnung platziert — an die richtige Stelle ziehen",
     "3dWalk": "Herumgehen",
     "3dOrbit": "Übersicht",
-    "3dWalkHelp": "Ziehen zum Umsehen · Pfeiltasten/WASD oder zwei Finger zum Gehen · Doppelklick auf den Boden, um dorthin zu gehen"
+    "3dWalkHelp": "Ziehen zum Umsehen · Pfeiltasten/WASD oder zwei Finger zum Gehen · Doppelklick auf den Boden, um dorthin zu gehen",
+    "deletedNamed": "{{name}} gelöscht",
+    "deletedCount": "{{count}} gelöscht"
   },
   "heating": {
     "convector": "Konvektor",
@@ -8228,6 +8231,7 @@
     "commentsNeedAccount": "Mit einem Konto kannst du zu jedem Objekt Kommentare schreiben und Fotos speichern, zum Beispiel wie der Herd aussehen soll.",
     "duplicate": "Duplizieren",
     "open": "Details anzeigen (Doppelklick)",
-    "openShort": "Details"
+    "openShort": "Details",
+    "minimum": "Mindestens {{mm}} mm"
   }
 }

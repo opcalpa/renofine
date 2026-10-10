@@ -1647,7 +1647,8 @@
       "oven": "Horno",
       "cooktop": "Placa de cocción",
       "range_hood": "Campana extractora",
-      "kitchen_sink": "Fregadero de cocina"
+      "kitchen_sink": "Fregadero de cocina",
+      "depth": "P"
     },
     "image": {
       "notAnImage": "Elija un archivo de imagen",
@@ -1769,7 +1770,9 @@
     "roomsPlacedFromImport": "{{count}} habitaciones colocadas junto al plano — arrástralas a su sitio",
     "3dWalk": "Recorrer",
     "3dOrbit": "Vista general",
-    "3dWalkHelp": "Arrastre para mirar · Flechas/WASD o dos dedos para caminar · Doble clic en el suelo para ir allí"
+    "3dWalkHelp": "Arrastre para mirar · Flechas/WASD o dos dedos para caminar · Doble clic en el suelo para ir allí",
+    "deletedNamed": "{{name}} eliminado",
+    "deletedCount": "{{count}} eliminados"
   },
   "heating": {
     "convector": "Convector",
@@ -8228,6 +8231,7 @@
     "commentsNeedAccount": "Con una cuenta puedes escribir comentarios y guardar fotos en cada objeto, por ejemplo cómo debe ser la cocina.",
     "duplicate": "Duplicar",
     "open": "Ver detalles (doble clic)",
-    "openShort": "Detalles"
+    "openShort": "Detalles",
+    "minimum": "Al menos {{mm}} mm"
   }
 }

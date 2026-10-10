@@ -137,7 +137,11 @@ test.describe('Läs väggar ur PDF', () => {
     await page.mouse.dblclick(tubAt!.x, tubAt!.y);
     await expect(page.getByTestId('object-details-panel')).toBeVisible();
     await expect(page.getByTestId('object-details-name')).toHaveValue('Badkar');
-    await page.getByTestId('object-details-close').click();
+    // Escape closes the panel, not the wall view behind it.
+    await page.getByTestId('object-details-width').blur();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('object-details-panel')).toBeHidden();
+    await expect(elevation).toBeVisible();
     // The mini plan shows the room from above; a click on a wall goes there.
     await expect(page.getByTestId('elevation-mini-plan')).toBeVisible();
     await page.getByTestId('mini-plan-wall-0').click();

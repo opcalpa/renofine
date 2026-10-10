@@ -145,6 +145,54 @@ export function objectSizeUpdates(
   return updates;
 }
 
+/**
+ * Where a copy of a wall-hosted object goes: edge to edge beside it on the
+ * same wall, at the same height — the next cabinet in the row. Tries the
+ * first free slot to the right (past any units already standing there), then
+ * to the left. Null when the wall has no room for it either way.
+ */
+export function wallNeighbourSlot(
+  shape: FloorMapShape,
+  shapes: FloorMapShape[]
+): NonNullable<FloorMapShape['wallRelative']> | null {
+  const rel = shape.wallRelative;
+  if (!rel) return null;
+  const wall = shapes.find((s) => s.id === rel.wallId && s.type === 'wall');
+  const c = wall?.coordinates as { x1: number; y1: number; x2: number; y2: number } | undefined;
+  if (!c || typeof c.x1 !== 'number') return null;
+  const wallMm = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / worldPerMm();
+  const band = (r: NonNullable<FloorMapShape['wallRelative']>) => {
+    const bottom = r.elevationBottom ?? 0;
+    return [bottom, bottom + (r.height || Infinity)] as const;
+  };
+  const [lo, hi] = band(rel);
+  // Units on the same wall whose height overlaps: an upper cabinet does not
+  // block a base cabinet below it.
+  const neighbours = shapes
+    .filter((s) => s.id !== shape.id && s.wallRelative?.wallId === rel.wallId)
+    .map((s) => s.wallRelative!)
+    .filter((r) => {
+      const [b, t] = band(r);
+      return b < hi && t > lo;
+    });
+  const EPS = 1;
+  const blocker = (start: number) =>
+    neighbours.find(
+      (r) => r.distanceFromWallStart < start + rel.width - EPS && r.distanceFromWallStart + r.width > start + EPS
+    );
+  let right = rel.distanceFromWallStart + rel.width;
+  for (let b = blocker(right); b && right + rel.width <= wallMm + EPS; b = blocker(right)) {
+    right = b.distanceFromWallStart + b.width;
+  }
+  if (right + rel.width <= wallMm + EPS && !blocker(right)) return { ...rel, distanceFromWallStart: right };
+  let left = rel.distanceFromWallStart - rel.width;
+  for (let b = blocker(left); b && left >= -EPS; b = blocker(left)) {
+    left = b.distanceFromWallStart - rel.width;
+  }
+  if (left >= -EPS && !blocker(left)) return { ...rel, distanceFromWallStart: Math.max(0, left) };
+  return null;
+}
+
 /** An object the details panel opens for: a library object or a wall-view symbol. */
 export function isSizedObject(shape: FloorMapShape): boolean {
   return shape.type !== 'wall' && shape.type !== 'opening' && shape.type !== 'room' && objectSize(shape) != null;

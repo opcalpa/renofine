@@ -55,6 +55,15 @@ test('dubbelklick öppnar Objektdetaljer; mått är ett Ångra-steg och panelen 
   const panel = page.getByTestId('object-details-panel');
   await expect(panel).toBeVisible();
   await expect(page.getByTestId('object-details-width')).toHaveValue('600');
+  // Opened with a mouse, the width is ready to type over.
+  await expect(page.getByTestId('object-details-width')).toBeFocused();
+
+  // Escape in a field throws the typing away instead of saving it.
+  await page.getByTestId('object-details-width').fill('900');
+  await page.getByTestId('object-details-width').press('Escape');
+  await expect(page.getByTestId('object-details-width')).toHaveValue('600');
+  expect(await widthOf(page, firstId)).not.toBe(900);
+  await expect(panel).toBeVisible();
 
   // Width from the panel: stored, and one Cmd+Z takes it back.
   await page.getByTestId('object-details-width').fill('1200');
@@ -81,6 +90,27 @@ test('dubbelklick öppnar Objektdetaljer; mått är ett Ångra-steg och panelen 
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), firstId);
   await page.getByTestId('open-object-details').click();
   await expect(page.getByTestId('object-details-name')).toHaveValue('Bänkskåp');
+  await expect(page.getByTestId('object-details-width')).toBeFocused();
+  // The first Escape leaves the focused width field, the second closes.
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
+
+  // A click on empty floor deselects, and the panel goes with the selection.
+  await page.mouse.dblclick(first.x, first.y);
+  await expect(panel).toBeVisible();
+  await page.getByTestId('object-details-width').blur();
+  const canvas = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  await page.mouse.click(canvas.x + 200, canvas.y + 150);
+  await expect(panel).toBeHidden();
+
+  // Ta bort says what went, and its Ångra brings it back.
+  await page.mouse.dblclick(first.x, first.y);
+  await page.getByTestId('object-details-delete').click();
+  await expect(panel).toBeHidden();
+  const toast = page.locator('[data-sonner-toast]', { hasText: 'Bänkskåp borttaget' });
+  await expect(toast).toBeVisible();
+  await toast.getByRole('button', { name: 'Ångra' }).click();
+  await expect.poll(async () => (await objectIds(page)).includes(firstId)).toBe(true);
 });

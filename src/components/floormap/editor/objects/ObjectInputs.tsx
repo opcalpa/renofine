@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Check, Paintbrush } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -309,6 +310,8 @@ export const ObjectFinishInput = ({ shape, className = 'w-28' }: { shape: FloorM
       onChange={(e) => setValue(e.target.value)}
       onKeyDown={(e) => {
         e.stopPropagation();
+        // Escape throws the typing away; the blur then has nothing to save.
+        if (e.key === 'Escape') flushSync(() => setValue(current));
         if (e.key === 'Enter' || e.key === 'Escape') (e.target as HTMLInputElement).blur();
       }}
       onBlur={commit}

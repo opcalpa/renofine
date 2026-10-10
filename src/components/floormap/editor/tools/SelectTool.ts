@@ -7,6 +7,7 @@ import { LineCoordinates } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
+import { deleteWithUndo } from '../core/deleteWithUndo';
 import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
 import { isSizedObject } from '../objects/objectSize';
@@ -325,7 +326,7 @@ export class SelectTool extends BaseTool {
   onKeyDown(e: KeyboardEvent): boolean {
     const store = useFloorMapStore.getState();
     if ((e.key === 'Delete' || e.key === 'Backspace') && store.selectedShapeIds.length > 0) {
-      execute('shape.delete', { ids: store.selectedShapeIds });
+      deleteWithUndo(store.selectedShapeIds);
       return true;
     }
     if (e.key === 'Escape' && store.selectedShapeIds.length > 0) {

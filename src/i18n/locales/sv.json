@@ -2234,7 +2234,8 @@
       "oven": "Ugn",
       "cooktop": "Häll",
       "range_hood": "Köksfläkt",
-      "kitchen_sink": "Diskho"
+      "kitchen_sink": "Diskho",
+      "depth": "D"
     },
     "image": {
       "notAnImage": "Vänligen välj en bildfil",
@@ -2476,7 +2477,9 @@
     },
     "3dWalk": "Gå runt",
     "3dOrbit": "Översikt",
-    "3dWalkHelp": "Dra för att titta · Piltangenter/WASD eller två fingrar för att gå · Dubbelklicka på golvet för att gå dit"
+    "3dWalkHelp": "Dra för att titta · Piltangenter/WASD eller två fingrar för att gå · Dubbelklicka på golvet för att gå dit",
+    "deletedNamed": "{{name}} borttaget",
+    "deletedCount": "{{count}} borttagna"
   },
   "canvas": {
     "settings": "Ritinställningar",
@@ -8954,6 +8957,7 @@
     "commentsNeedAccount": "Med ett konto kan du skriva kommentarer och spara bilder på varje objekt, till exempel hur spisen ska se ut.",
     "duplicate": "Duplicera",
     "open": "Visa detaljer (dubbelklick)",
-    "openShort": "Detaljer"
+    "openShort": "Detaljer",
+    "minimum": "Minst {{mm}} mm"
   }
 }

@@ -12,7 +12,8 @@ import { FloorMapShape } from '../../types';
 import { commit, getShapes } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { boundsCenter, mapShapePoints, shapeBounds, unionBounds, Point } from '../geometry/bounds';
-import { isUnifiedObjectShape, objectPlacement } from '../objects/objectModel';
+import { isUnifiedObjectShape, objectPlacement, worldFromWallRelative } from '../objects/objectModel';
+import { wallNeighbourSlot } from '../objects/objectSize';
 import { worldToMm } from './units';
 import { useFloorMapStore } from '../../store';
 
@@ -240,7 +241,24 @@ export const selectionOps = {
       };
       // A copied room shape must not point at the original's rooms row.
       delete copy.roomId;
-      if (isUnifiedObjectShape(copy)) {
+      // One wall-hosted object, copied with Cmd+D or Duplicera: the copy is
+      // the next unit in the row, edge to edge on the same wall.
+      const slot =
+        originals.length === 1 && !params.offset && isUnifiedObjectShape(copy)
+          ? wallNeighbourSlot(original, getShapes())
+          : null;
+      const wall = slot ? getShapes().find((s) => s.id === slot.wallId) : undefined;
+      const placed = slot && wall ? worldFromWallRelative(slot, wall) : null;
+      if (slot && placed) {
+        copy.wallRelative = slot;
+        copy.metadata = { ...copy.metadata, placementX: placed.center.x, placementY: placed.center.y };
+        copy.coordinates = {
+          points: [
+            { x: placed.center.x, y: placed.center.y },
+            { x: placed.center.x + 1, y: placed.center.y + 1 },
+          ],
+        };
+      } else if (isUnifiedObjectShape(copy)) {
         // Placement is authoritative for objects — offset it too, and let the
         // copy start detached (it no longer sits flush against the wall).
         copy.metadata = {

@@ -17,7 +17,9 @@ import { cn } from '@/lib/utils';
 import { CommentsSection } from '@/components/comments/CommentsSection';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
+import { toast } from 'sonner';
 import { execute } from '../editor/core/commands';
+import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { getObjectDef, objectColor } from '../editor/objects/objectModel';
 import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
@@ -36,9 +38,14 @@ interface ObjectDetailsPanelProps {
   isReadOnly?: boolean;
 }
 
-const stopKeys = (e: React.KeyboardEvent<HTMLInputElement>) => {
-  // Backspace in a field must never delete the object on the canvas.
+/**
+ * Keys inside a panel field: Enter saves, Escape throws the typing away (the
+ * field goes back to the stored value), and nothing reaches the canvas —
+ * Backspace in a field must never delete the object.
+ */
+const fieldKeys = (e: React.KeyboardEvent<HTMLInputElement>, cancel: () => void) => {
   e.stopPropagation();
+  if (e.key === 'Escape') cancel();
   if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
 };
 
@@ -49,6 +56,7 @@ const MmField = ({
   onCommit,
   disabled,
   testId,
+  autoFocus,
 }: {
   label: string;
   value: number | null;
@@ -56,16 +64,50 @@ const MmField = ({
   onCommit: (mm: number) => void;
   disabled?: boolean;
   testId: string;
+  autoFocus?: boolean;
 }) => {
-  const [text, setText] = useState(value != null ? String(Math.round(value)) : '');
-  useEffect(() => setText(value != null ? String(Math.round(value)) : ''), [value]);
+  const { t } = useTranslation();
+  const stored = value != null ? String(Math.round(value)) : '';
+  const [text, setText] = useState(stored);
+  const cancelled = useRef(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => setText(stored), [stored]);
+  // Opened with a mouse: the width is ready to type over (dblclick → 800 → Enter).
+  // Not on touch, where focus would throw up the keyboard over the panel.
+  useEffect(() => {
+    if (autoFocus && window.matchMedia('(pointer: fine)').matches) inputRef.current?.select();
+  }, [autoFocus]);
   const commit = () => {
+    if (cancelled.current) {
+      cancelled.current = false;
+      setText(stored);
+      return;
+    }
     const mm = parseInt(text, 10);
     if (!Number.isFinite(mm) || mm < min) {
-      setText(value != null ? String(Math.round(value)) : '');
+      if (text.trim() !== '' && Number.isFinite(mm)) {
+        toast.info(t('objectDetails.minimum', 'Minst {{mm}} mm', { mm: min }));
+      }
+      setText(stored);
       return;
     }
     if (mm !== Math.round(value ?? -1)) onCommit(mm);
+  };
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Arrows step and save at once, so the object moves with each press.
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && value != null) {
+      e.preventDefault();
+      e.stopPropagation();
+      const step = (e.shiftKey ? 100 : 10) * (e.key === 'ArrowUp' ? 1 : -1);
+      const typed = parseInt(text, 10);
+      const next = Math.max(min, (Number.isFinite(typed) ? typed : Math.round(value)) + step);
+      setText(String(next));
+      if (next !== Math.round(value)) onCommit(next);
+      return;
+    }
+    fieldKeys(e, () => {
+      cancelled.current = true;
+    });
   };
   return (
     <label className="flex flex-col gap-1">
@@ -78,8 +120,9 @@ const MmField = ({
           min={min}
           step={10}
           disabled={disabled || value == null}
+          ref={inputRef}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={stopKeys}
+          onKeyDown={onKeyDown}
           onBlur={commit}
           onFocus={(e) => e.currentTarget.select()}
           data-testid={testId}
@@ -101,8 +144,14 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 const NameInput = ({ shape, fallback, disabled }: { shape: FloorMapShape; fallback: string; disabled?: boolean }) => {
   const { t } = useTranslation();
   const [name, setName] = useState(shape.name ?? '');
+  const cancelled = useRef(false);
   useEffect(() => setName(shape.name ?? ''), [shape.id, shape.name]);
   const commit = () => {
+    if (cancelled.current) {
+      cancelled.current = false;
+      setName(shape.name ?? '');
+      return;
+    }
     const trimmed = name.trim();
     if (trimmed && trimmed !== shape.name) execute('shape.update', { id: shape.id, updates: { name: trimmed } });
     else setName(shape.name ?? '');
@@ -113,7 +162,11 @@ const NameInput = ({ shape, fallback, disabled }: { shape: FloorMapShape; fallba
       placeholder={fallback}
       disabled={disabled}
       onChange={(e) => setName(e.target.value)}
-      onKeyDown={stopKeys}
+      onKeyDown={(e) =>
+        fieldKeys(e, () => {
+          cancelled.current = true;
+        })
+      }
       onBlur={commit}
       aria-label={t('objectDetails.name', 'Namn')}
       data-testid="object-details-name"
@@ -130,30 +183,50 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const close = () => useEditorUiStore.getState().setObjectDetailsId(null);
   const panelRef = useRef<HTMLElement>(null);
 
+  // The width is ready to type only when the panel OPENS. Following the
+  // selection to the next object must leave the keys with the canvas (Delete,
+  // arrows), or the next keypress edits a field instead of the object.
+  const [focusWidthFor, setFocusWidthFor] = useState<string | null>(null);
+  const prevId = useRef<string | null>(null);
+  useEffect(() => {
+    setFocusWidthFor(id && !prevId.current ? id : null);
+    prevId.current = id;
+  }, [id]);
+
   // The object went away (deleted, undone, plan switched): close.
   useEffect(() => {
     if (id && !shape) close();
   }, [id, shape]);
 
-  // While open, the panel follows the selection to the next object, like an
-  // inspector: click the cabinet beside it and its details are already there.
+  // While open, the panel follows the selection like an inspector: click the
+  // cabinet beside it and its details are already there; click empty floor or
+  // a wall and it closes, so it never shows an object that isn't selected.
+  // It reacts to a CHANGE of selection only — the wall view opens it with the
+  // wall still selected in the plan, and that must not close it.
   const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
+  const prevSelection = useRef(selectedIds);
   useEffect(() => {
-    if (!id || selectedIds.length !== 1 || selectedIds[0] === id) return;
-    const next = useFloorMapStore.getState().shapes.find((s) => s.id === selectedIds[0]);
-    if (next && isSizedObject(next)) useEditorUiStore.getState().setObjectDetailsId(next.id);
+    const changed = prevSelection.current !== selectedIds;
+    prevSelection.current = selectedIds;
+    if (!id || !changed || (selectedIds.length === 1 && selectedIds[0] === id)) return;
+    const next =
+      selectedIds.length === 1 ? useFloorMapStore.getState().shapes.find((s) => s.id === selectedIds[0]) : null;
+    useEditorUiStore.getState().setObjectDetailsId(next && isSizedObject(next) ? next.id : null);
   }, [id, selectedIds]);
 
+  // Capture phase, so the panel closes before the wall view's own Escape
+  // (which would close the whole wall view) sees the key.
   useEffect(() => {
     if (!id) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       const target = e.target as HTMLElement | null;
       if (target && panelRef.current?.contains(target) && target.tagName === 'INPUT') return;
+      e.preventDefault();
       close();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [id]);
 
   if (!shape || !size) return null;
@@ -182,7 +255,10 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   return (
     <aside
       ref={panelRef}
-      className="relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in"
+      // A phone has no room beside the canvas: the panel takes the screen
+      // (above the wall view's overlay and the tool palette) and the cross
+      // brings the drawing back.
+      className="relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-0 max-md:z-[210] max-md:w-auto max-md:border-l-0"
       data-testid="object-details-panel"
       aria-label={t('objectDetails.title', 'Objektdetaljer')}
     >
@@ -197,6 +273,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <div className="min-w-0 flex-1">
           <NameInput shape={shape} fallback={fallbackName} disabled={disabled} />
           <p className="truncate text-xs text-gray-500">
+            {shape.name?.trim() && shape.name.trim() !== fallbackName && `${fallbackName} · `}
             {categoryLabel}
             {onWall && ` · ${t('objectDetails.onWall', 'mot vägg')}`}
           </p>
@@ -215,7 +292,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Section title={t('objectDetails.size', 'Mått')}>
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-            <MmField label={t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_OBJECT_MM} disabled={disabled} testId="object-details-width" onCommit={(width) => commitSize({ width })} />
+            <MmField label={t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_OBJECT_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
             <MmField label={t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_OBJECT_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
             <MmField label={t('objectDetails.height', 'Höjd')} value={size.height} min={10} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
             <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />
@@ -230,6 +307,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
                     type="button"
                     onClick={() => commitSize({ width: w })}
                     data-testid={`object-details-module-${w}`}
+                    aria-pressed={Math.round(size.width) === w}
                     className={cn(
                       'h-7 rounded-full border px-2.5 text-xs tabular-nums transition-colors',
                       Math.round(size.width) === w
@@ -308,6 +386,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           <button
             type="button"
             onClick={() => execute('selection.duplicate', { ids: [shape.id] })}
+            data-testid="object-details-duplicate"
             className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border text-sm text-gray-700 hover:bg-gray-50"
           >
             <Copy className="h-4 w-4" />
@@ -315,7 +394,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           </button>
           <button
             type="button"
-            onClick={() => execute('shape.delete', { ids: [shape.id] })}
+            onClick={() => deleteWithUndo([shape.id])}
             data-testid="object-details-delete"
             className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-red-200 text-sm text-red-600 hover:bg-red-50"
           >

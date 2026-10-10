@@ -7,7 +7,7 @@
  * editor commands, so each is one undoable step.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FloorMapShape } from '../types';
 import {
   AlignCenterHorizontal,
@@ -583,6 +583,19 @@ export const FloatingSelectionToolbar = () => {
     };
   }, [selected, viewState]);
 
+  // Keep the whole row inside the canvas: centred over an object near the edge
+  // (or beside the details panel) it would otherwise be cut off.
+  const barRef = useRef<HTMLDivElement>(null);
+  const [left, setLeft] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = barRef.current;
+    const parent = el?.offsetParent as HTMLElement | null;
+    if (!el || !parent || !anchor) return;
+    const half = el.offsetWidth / 2;
+    setLeft(Math.max(half + 8, Math.min(anchor.x, parent.clientWidth - half - 8)));
+    // The row's width follows the selection; the canvas narrows when the details panel opens.
+  }, [anchor, selected, detailsId]);
+
   if (activeTool !== 'select' || marquee || selected.length === 0 || !anchor) return null;
 
   const ids = selected.map((s) => s.id);
@@ -619,9 +632,10 @@ export const FloatingSelectionToolbar = () => {
   return (
     <div
       className="absolute z-30 flex items-center gap-0.5 rounded-lg border bg-white p-1 shadow-lg"
+      ref={barRef}
       data-testid="selection-toolbar"
       style={{
-        left: anchor.x,
+        left: left ?? anchor.x,
         // High enough that the rotation grip (26 px above the selection box)
         // stays visible below the toolbar.
         top: Math.max(anchor.y - 84, 8),

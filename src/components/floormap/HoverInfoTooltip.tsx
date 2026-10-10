@@ -22,6 +22,8 @@ interface HoverInfoTooltipProps {
 // Calculate dimensions for different shape types
 function getShapeDimensions(shape: FloorMapShape, pixelsPerMm: number): {
   length?: number;
+  /** Objects: front to back, so it reads D, not L. */
+  depth?: number;
   width?: number;
   height?: number;
   area?: number;
@@ -108,7 +110,7 @@ function getShapeDimensions(shape: FloorMapShape, pixelsPerMm: number): {
         return {
           width: shape.wallRelative.width,
           height: shape.wallRelative.height,
-          length: shape.wallRelative.depth,
+          depth: shape.wallRelative.depth,
           type: coords.symbolType || shape.symbolType || 'object',
         };
       }
@@ -116,7 +118,7 @@ function getShapeDimensions(shape: FloorMapShape, pixelsPerMm: number): {
       if (shape.dimensions3D) {
         return {
           width: shape.dimensions3D.width,
-          length: shape.dimensions3D.depth,
+          depth: shape.dimensions3D.depth,
           height: shape.dimensions3D.height,
           type: coords.symbolType || 'object',
         };
@@ -139,7 +141,7 @@ function getShapeDimensions(shape: FloorMapShape, pixelsPerMm: number): {
         return {
           width: shape.wallRelative?.width || shape.dimensions3D?.width,
           height: shape.wallRelative?.height || shape.dimensions3D?.height,
-          length: shape.wallRelative?.depth || shape.dimensions3D?.depth,
+          depth: shape.wallRelative?.depth || shape.dimensions3D?.depth,
           type: objectId,
         };
       }
@@ -148,7 +150,7 @@ function getShapeDimensions(shape: FloorMapShape, pixelsPerMm: number): {
         return {
           width: shape.wallRelative.width,
           height: shape.wallRelative.height,
-          length: shape.wallRelative.depth,
+          depth: shape.wallRelative.depth,
           type: shape.metadata?.objectId as string || shape.objectCategory || 'object',
         };
       }
@@ -161,7 +163,7 @@ function getShapeDimensions(shape: FloorMapShape, pixelsPerMm: number): {
         return {
           width: shape.wallRelative.width,
           height: shape.wallRelative.height,
-          length: shape.wallRelative.depth,
+          depth: shape.wallRelative.depth,
           type: shape.symbolType || coords?.symbolType || shape.type,
         };
       }
@@ -212,7 +214,10 @@ export function HoverInfoTooltip({ shape, mousePosition, unit, pixelsPerMm }: Ho
     kitchen_sink: t('floormap.hoverInfo.kitchen_sink', 'Kitchen Sink'),
   };
 
-  const typeLabel = typeLabels[dims.type] || dims.type;
+  // An object's own name ("Köksinredning") over its library type, so the
+  // tooltip says what the details panel says.
+  const isWallLike = ['wall', 'line', 'window', 'door', 'slidingDoor', 'room'].includes(dims.type);
+  const typeLabel = (!isWallLike && shape.name?.trim()) || typeLabels[dims.type] || dims.type;
 
   return (
     <div
@@ -235,6 +240,12 @@ export function HoverInfoTooltip({ shape, mousePosition, unit, pixelsPerMm }: Ho
             <div className="flex justify-between gap-4">
               <span>{t('floormap.hoverInfo.width', 'W')}:</span>
               <span className="font-mono">{formatMeasurement(dims.width, unit)}</span>
+            </div>
+          )}
+          {dims.depth !== undefined && (
+            <div className="flex justify-between gap-4">
+              <span>{t('floormap.hoverInfo.depth', 'D')}:</span>
+              <span className="font-mono">{formatMeasurement(dims.depth, unit)}</span>
             </div>
           )}
           {dims.height !== undefined && (

@@ -1647,7 +1647,8 @@
       "oven": "Four",
       "cooktop": "Plaque de cuisson",
       "range_hood": "Hotte",
-      "kitchen_sink": "Évier de cuisine"
+      "kitchen_sink": "Évier de cuisine",
+      "depth": "P"
     },
     "image": {
       "notAnImage": "Veuillez choisir un fichier image",
@@ -1769,7 +1770,9 @@
     "roomsPlacedFromImport": "{{count}} pièces placées à côté du plan — faites-les glisser en place",
     "3dWalk": "Se promener",
     "3dOrbit": "Vue d’ensemble",
-    "3dWalkHelp": "Glissez pour regarder · Flèches/WASD ou deux doigts pour marcher · Double-clic sur le sol pour y aller"
+    "3dWalkHelp": "Glissez pour regarder · Flèches/WASD ou deux doigts pour marcher · Double-clic sur le sol pour y aller",
+    "deletedNamed": "{{name}} supprimé",
+    "deletedCount": "{{count}} supprimés"
   },
   "heating": {
     "convector": "Convecteur",
@@ -8228,6 +8231,7 @@
     "commentsNeedAccount": "Avec un compte, vous pouvez commenter et enregistrer des photos sur chaque objet, par exemple l’aspect de la cuisinière.",
     "duplicate": "Dupliquer",
     "open": "Afficher les détails (double-clic)",
-    "openShort": "Détails"
+    "openShort": "Détails",
+    "minimum": "Au moins {{mm}} mm"
   }
 }

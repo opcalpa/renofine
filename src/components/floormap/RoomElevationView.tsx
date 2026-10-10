@@ -1211,11 +1211,18 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     }
   }, [isPanning, isMeasuring, panX, panY, zoom]);
 
-  const handleStageMouseUp = useCallback(() => {
+  const handleStageMouseUp = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
     // Finish measuring - keep measurement visible until tool is deactivated
     if (isMeasuring) {
       setIsMeasuring(false);
       return;
+    }
+
+    // A click on empty wall (not a pan) closes the details panel with the selection.
+    const start = panStartRef.current;
+    const pointer = e.target.getStage()?.getPointerPosition();
+    if (start && pointer && Math.hypot(pointer.x - start.x, pointer.y - start.y) < 4) {
+      useEditorUiStore.getState().setObjectDetailsId(null);
     }
 
     setIsPanning(false);
@@ -1303,7 +1310,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       } else if (e.key === 'ArrowRight') {
         goToNextSegment();
       } else if (e.key === 'Escape') {
-        // First deselect placement tool, then close on second Escape
+        // The details panel closes first (it handles its own Escape), then the
+        // placement tool, and only then the wall view itself.
+        if (e.defaultPrevented || useEditorUiStore.getState().objectDetailsId) return;
         if (selectedPlacement || selectedUnifiedObject || selectedOpeningKind || textPlacementArmed || selectedElevOpeningId) {
           setSelectedPlacement(null);
           setSelectedUnifiedObject(null);
@@ -2585,6 +2594,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         isDraggingObjectRef.current = false;
                         setSelectedElevOpeningId(opening.shape.id);
                         setSelectedObjectId(null);
+                        useEditorUiStore.getState().setObjectDetailsId(null);
                       }}
                       onDragEnd={(e) => {
                         if (!storeOpening || !currentSegment) return;

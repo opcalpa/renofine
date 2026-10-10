@@ -2867,7 +2867,8 @@
       "oven": "Oven",
       "cooktop": "Cooktop",
       "range_hood": "Range Hood",
-      "kitchen_sink": "Kitchen Sink"
+      "kitchen_sink": "Kitchen Sink",
+      "depth": "D"
     },
     "image": {
       "notAnImage": "Please choose an image file",
@@ -3109,7 +3110,9 @@
     },
     "3dWalk": "Walk around",
     "3dOrbit": "Overview",
-    "3dWalkHelp": "Drag to look · Arrow keys/WASD or two fingers to walk · Double-click the floor to go there"
+    "3dWalkHelp": "Drag to look · Arrow keys/WASD or two fingers to walk · Double-click the floor to go there",
+    "deletedNamed": "{{name}} deleted",
+    "deletedCount": "{{count}} deleted"
   },
   "canvas": {
     "settings": "Drawing Settings",
@@ -8954,6 +8957,7 @@
     "commentsNeedAccount": "With an account you can write comments and save photos on every object, for example how the cooker should look.",
     "duplicate": "Duplicate",
     "open": "Show details (double-click)",
-    "openShort": "Details"
+    "openShort": "Details",
+    "minimum": "At least {{mm}} mm"
   }
 }
