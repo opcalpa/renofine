@@ -3237,13 +3237,15 @@ Kvarvarande paritetsblock: öppningar (dörr/fönster) och textanteckningar kan 
 
 ---
 id: objekt-kantsnap-avstandsguider
-status: todo
-priority: P3
+status: done
+priority: P2
 tags: [floorplanner, objekt, snapping]
 created: 2026-07-23
 ---
 ## Objekt-till-objekt-kantsnap med avståndsguider
 Fas 4-rest (SmartDraw-mönstret): när ett objekt dras nära ett annat ska kanterna snäppa och blå avståndsguider visas (avstånd till grannobjekt/vägg). Även "liknande objekt"-swap och favoriter i objektpanelen hör till fas 4-resten.
+
+**Klart 2026-10-10 (skiva C):** längs en vägg snäpper objektets ändar mot grannens kant och hörnväggens yta; fritt snäpper lådans kanter mot andra objekt och väggytor. Blå avståndslinjer visar glappet åt varje håll medan man drar. Cmd/Ctrl = fritt. "Liknande objekt"-byte och favoriter är kvar (eget kort vid behov).
 
 ---
 id: ytskikt-monster-p1
@@ -10667,7 +10669,7 @@ ur formen i stället för tvärtom.
 
 ---
 id: planner-wall-snap-ignores-thickness
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, bugfix, geometri]
 created: 2026-10-09
@@ -10680,9 +10682,11 @@ formens tal i storen och jämförde med 2D-skärmdumpen `Floorplan-natt-2026-10-
 — samma överlapp, alltså lagringen, inte renderingen. Fix: offset = väggens tjocklek/2 vid snap
 (`editor/objects/placeObject.ts` / `objectModel.ts`), och migrera gamla `wallRelative`-rader.
 
+**Klart 2026-10-10:** snäppet lägger bakkanten på väggens YTA (tjocklek/2 från mittlinjen), på den sida objektet dras/släpps, vänt mot rummet (180° på väggens −-sida). Gamla rader med offset 0 ligger kvar på mittlinjen tills objektet dras om — ingen datamigrering gjord (testprojekt; säg till så rättas de med SQL).
+
 ---
 id: planner-custom-box-snaps-to-wrong-side
-status: todo
+status: done
 priority: P3
 tags: [spaceplanner, bugfix, diy]
 created: 2026-10-09
@@ -10692,6 +10696,8 @@ Klick 700 mm innanför kökets yttervägg → lådan la sig UTANFÖR väggen (pl
 1019,6). **Motbevisförsök:** 2D-skärmdumpen visar lådan utanför köket också, så det är snap-logiken,
 inte 3D. Trolig orsak: sidvalet tar närmaste väggsida utan hänsyn till vilket rum klicket låg i.
 Fix: välj sidan som vetter mot rummet klicket föll i.
+
+**Klart 2026-10-10:** sidan väljs efter var objektet släpps (tecknet på avståndet från mittlinjen), inte alltid väggens +-sida. Samma ändring som `planner-wall-snap-ignores-thickness`.
 
 ---
 id: planner-line-shapes-become-3d-walls

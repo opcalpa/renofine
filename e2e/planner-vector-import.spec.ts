@@ -120,6 +120,8 @@ test.describe('Läs väggar ur PDF', () => {
     for (const o of objects) expect(o.wallRelative?.wallId, `${o.name} hosted by a wall`).toBeTruthy();
     const tub = objects.find((o) => o.name === 'Badkar')!;
     await page.evaluate((id) => window.__rfEditorDebug.select([id]), tub.wallRelative!.wallId);
+    // The plan canvas (and its debug handle) unmounts behind the wall view.
+    await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
     await page.getByTestId('show-wall-view').click();
     const elevation = page.locator('[data-elevation-objects]');
     await expect(elevation).toBeVisible();
@@ -142,6 +144,60 @@ test.describe('Läs väggar ur PDF', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('object-details-panel')).toBeHidden();
     await expect(elevation).toBeVisible();
+
+    // Grips on the selected tub resize it right in the wall view; one Cmd+Z undoes it.
+    const tubWidth = () =>
+      page.evaluate(
+        (id) =>
+          (window as unknown as { __keepDbg: { getShapes: () => Shape[] } }).__keepDbg.getShapes().find((s) => s.id === id)
+            ?.wallRelative as unknown as { width: number },
+        tub.id
+      ).then((r) => Math.round(r.width));
+    const tubNow = await page.evaluate((id) => {
+      const stage = (window as unknown as { Konva: { stages: { findOne: (f: (n: { attrs: { name?: string } }) => boolean) => { getClientRect: () => { x: number; y: number; width: number; height: number } } | undefined; container: () => HTMLElement }[] } }).Konva.stages[0];
+      const r = stage.findOne((n) => n.attrs.name === `elev-obj-${id}`)!.getClientRect();
+      const c = stage.container().getBoundingClientRect();
+      return { x: c.left + r.x + r.width / 2, y: c.top + r.y + r.height / 2 };
+    }, tub.id);
+    // The stage is resized when the panel closes; its hit area follows a frame later.
+    await expect
+      .poll(() =>
+        page.evaluate((at) => {
+          const st = (window as unknown as { Konva: { stages: { container: () => HTMLElement; getIntersection: (p: { x: number; y: number }) => { name: () => string } | null }[] } }).Konva.stages[0];
+          const c = st.container().getBoundingClientRect();
+          return st.getIntersection({ x: at.x - c.left, y: at.y - c.top })?.name();
+        }, tubNow)
+      )
+      .not.toBe('background');
+    // Past Konva's double-click window, so this click selects instead of reopening the panel.
+    await page.waitForTimeout(450);
+    await page.mouse.click(tubNow.x, tubNow.y);
+    const width0 = await tubWidth();
+    let resized = false;
+    for (const side of ['right', 'left'] as const) {
+      const findGrip = (name: string) => page.evaluate((name) => {
+        const st = (window as unknown as { Konva: { stages: { findOne: (f: (n: { attrs: { name?: string } }) => boolean) => { getClientRect: () => { x: number; y: number; width: number; height: number } } | undefined; container: () => HTMLElement }[] } }).Konva.stages[0];
+        const n = st.findOne((x) => x.attrs.name === name);
+        if (!n) return null;
+        const r = n.getClientRect();
+        const c = st.container().getBoundingClientRect();
+        return { x: c.left + r.x + r.width / 2, y: c.top + r.y + r.height / 2 };
+      }, name);
+      await expect.poll(() => findGrip(`elev-resize-${side}`), { message: `${side} grip in the wall view` }).toBeTruthy();
+      const grip = await findGrip(`elev-resize-${side}`);
+      const dir = side === 'right' ? 1 : -1;
+      await page.mouse.move(grip!.x, grip!.y);
+      await page.mouse.down();
+      for (let i = 1; i <= 5; i++) await page.mouse.move(grip!.x + dir * i * 12, grip!.y);
+      await page.mouse.up();
+      if ((await tubWidth()) !== width0) {
+        resized = true;
+        break;
+      }
+    }
+    expect(resized, 'one side of the tub had room to grow').toBe(true);
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect.poll(tubWidth).toBe(width0);
     // The mini plan shows the room from above; a click on a wall goes there.
     await expect(page.getByTestId('elevation-mini-plan')).toBeVisible();
     await page.getByTestId('mini-plan-wall-0').click();
@@ -149,6 +205,12 @@ test.describe('Läs väggar ur PDF', () => {
     await page.getByTestId('mini-plan-wall-2').click();
     await expect(page.getByText(/Vägg 3 av \d+/).first()).toBeVisible();
     await page.getByRole('button', { name: 'Planritning' }).last().click();
+
+    // Back on the plan nothing is reloaded: the demo's own seed (deleted at the
+    // start) must not come back once the canvas has remounted.
+    await expect.poll(async () => (await shapes(page)).length).toBe(after.length);
+    await page.waitForTimeout(800);
+    expect((await shapes(page)).length).toBe(after.length);
 
     // ONE undo takes the whole import back out.
     await page.keyboard.press('ControlOrMeta+z');

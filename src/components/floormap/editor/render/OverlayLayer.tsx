@@ -8,7 +8,7 @@
 
 import React from 'react';
 import { Line, Circle, Rect, Text, Group } from 'react-konva';
-import { useEditorUiStore, Measurement } from '../state/uiStore';
+import { useEditorUiStore, Measurement, SnapGuideLine } from '../state/uiStore';
 import { formatWorldAsMm } from '../core/units';
 
 /** A finished measure-tool distance: line, end ticks, centered mm badge. */
@@ -62,6 +62,64 @@ const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> =
     </Group>
   );
 };
+
+/** A live gap while dragging or resizing an object: blue line, end ticks, badge on the line. */
+const DistanceGuide: React.FC<{ guide: SnapGuideLine; px: (n: number) => number }> = ({ guide, px }) => {
+  const dx = guide.to.x - guide.from.x;
+  const dy = guide.to.y - guide.from.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const tick = px(4);
+  const nx = (-dy / length) * tick;
+  const ny = (dx / length) * tick;
+  const midX = (guide.from.x + guide.to.x) / 2;
+  const midY = (guide.from.y + guide.to.y) / 2;
+  const label = guide.distanceLabel ?? '';
+  const labelWidth = px(label.length * 6 + 10);
+  return (
+    <Group listening={false}>
+      <Line
+        points={[guide.from.x, guide.from.y, guide.to.x, guide.to.y]}
+        stroke={DISTANCE_COLOR}
+        strokeWidth={px(1)}
+        perfectDrawEnabled={false}
+      />
+      {[guide.from, guide.to].map((p, i) => (
+        <Line
+          key={i}
+          points={[p.x - nx, p.y - ny, p.x + nx, p.y + ny]}
+          stroke={DISTANCE_COLOR}
+          strokeWidth={px(1)}
+          perfectDrawEnabled={false}
+        />
+      ))}
+      {label && (
+        <>
+          <Rect
+            x={midX - labelWidth / 2}
+            y={midY - px(8)}
+            width={labelWidth}
+            height={px(16)}
+            fill={DISTANCE_COLOR}
+            cornerRadius={px(8)}
+            perfectDrawEnabled={false}
+          />
+          <Text
+            x={midX - labelWidth / 2}
+            y={midY - px(4.5)}
+            width={labelWidth}
+            align="center"
+            text={label}
+            fontSize={px(10)}
+            fill="#ffffff"
+            perfectDrawEnabled={false}
+          />
+        </>
+      )}
+    </Group>
+  );
+};
+
+const DISTANCE_COLOR = '#2563eb';
 
 interface OverlayLayerProps {
   zoom: number;
@@ -159,28 +217,32 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
         </Group>
       )}
 
-      {/* Alignment guides with distance badges */}
-      {snapGuides.map((g, i) => (
-        <React.Fragment key={i}>
-          <Line
-            points={[g.from.x, g.from.y, g.to.x, g.to.y]}
-            stroke="#db2777"
-            strokeWidth={px(1)}
-            dash={[px(4), px(3)]}
-            perfectDrawEnabled={false}
-          />
-          {g.distanceLabel && (
-            <Text
-              x={(g.from.x + g.to.x) / 2}
-              y={(g.from.y + g.to.y) / 2 - px(14)}
-              text={g.distanceLabel}
-              fontSize={px(10)}
-              fill="#db2777"
+      {/* Alignment guides (pink, dashed) and measured gaps (blue, ticked) */}
+      {snapGuides.map((g, i) =>
+        g.kind === 'distance' ? (
+          <DistanceGuide key={i} guide={g} px={px} />
+        ) : (
+          <React.Fragment key={i}>
+            <Line
+              points={[g.from.x, g.from.y, g.to.x, g.to.y]}
+              stroke="#db2777"
+              strokeWidth={px(1)}
+              dash={[px(4), px(3)]}
               perfectDrawEnabled={false}
             />
-          )}
-        </React.Fragment>
-      ))}
+            {g.distanceLabel && (
+              <Text
+                x={(g.from.x + g.to.x) / 2}
+                y={(g.from.y + g.to.y) / 2 - px(14)}
+                text={g.distanceLabel}
+                fontSize={px(10)}
+                fill="#db2777"
+                perfectDrawEnabled={false}
+              />
+            )}
+          </React.Fragment>
+        )
+      )}
 
       {/* Snap glyphs */}
       {snapGlyphs.map((glyph, i) => (

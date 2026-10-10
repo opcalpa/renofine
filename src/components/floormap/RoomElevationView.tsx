@@ -56,8 +56,10 @@ import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { isEditorV2Enabled } from './editor/flag';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { execute } from './editor/core/commands';
+import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
 import { wallFrame, projectOntoWall } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
+import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { saveShapesForPlan } from './utils/plans';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
@@ -676,7 +678,19 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
 
-  const { shapes, scaleSettings, updateShapeWallRelative, updateShape, addShape, deleteShape, currentPlanId, undo, redo, canUndo, canRedo } = useFloorMapStore();
+  const {
+    shapes,
+    scaleSettings,
+    updateShapeWallRelative: legacyUpdateWallRelative,
+    updateShape: legacyUpdateShape,
+    addShape: legacyAddShape,
+    deleteShape: legacyDeleteShape,
+    currentPlanId,
+    undo: legacyUndo,
+    redo: legacyRedo,
+    canUndo: legacyCanUndo,
+    canRedo: legacyCanRedo,
+  } = useFloorMapStore();
   const showSurfacePatterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
   const { pixelsPerMm } = scaleSettings;
   const adminDefaults = getAdminDefaults();
@@ -702,6 +716,43 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   // v2 shell: compact left tool rail (same look as the floor-plan rail)
   // replaces the amber placement strip.
   const editorV2 = isEditorV2Enabled();
+  // v2: the wall view writes through the executor, so its edits, the details
+  // panel's and the plan's share ONE history. The legacy snapshot history
+  // would undo the wrong step and overwrite newer edits made through it.
+  const { updateShape, updateShapeWallRelative, addShape, deleteShape, undo, redo, canUndo, canRedo } = useMemo(
+    () =>
+      editorV2
+        ? {
+            updateShape: (id: string, updates: Partial<FloorMapShape>) => execute('shape.update', { id, updates }),
+            updateShapeWallRelative: (id: string, wallRelative: Partial<WallRelativePosition>) => {
+              const current = useFloorMapStore.getState().shapes.find((s) => s.id === id)?.wallRelative;
+              execute('shape.update', { id, updates: { wallRelative: { ...current, ...wallRelative } as WallRelativePosition } });
+            },
+            addShape: (shape: FloorMapShape) => {
+              execute('shape.add', { shape });
+            },
+            deleteShape: (id: string) => execute('shape.delete', { ids: [id], confirmed: true }),
+            undo: () => {
+              historyUndo();
+            },
+            redo: () => {
+              historyRedo();
+            },
+            canUndo: historyCanUndo,
+            canRedo: historyCanRedo,
+          }
+        : {
+            updateShape: legacyUpdateShape,
+            updateShapeWallRelative: legacyUpdateWallRelative,
+            addShape: legacyAddShape,
+            deleteShape: legacyDeleteShape,
+            undo: legacyUndo,
+            redo: legacyRedo,
+            canUndo: legacyCanUndo,
+            canRedo: legacyCanRedo,
+          },
+    [editorV2, legacyUpdateShape, legacyUpdateWallRelative, legacyAddShape, legacyDeleteShape, legacyUndo, legacyRedo, legacyCanUndo, legacyCanRedo]
+  );
   // v2: opening placement directly in the wall view (door/window/sliding/passage)
   type OpeningKind = 'door' | 'window' | 'sliding' | 'passage';
   const [selectedOpeningKind, setSelectedOpeningKind] = useState<OpeningKind | null>(null);
@@ -1313,6 +1364,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         // The details panel closes first (it handles its own Escape), then the
         // placement tool, and only then the wall view itself.
         if (e.defaultPrevented || useEditorUiStore.getState().objectDetailsId) return;
+        // A selected object only deselects (the other Escape handler does that);
+        // the wall view closes on the next press.
+        if (selectedObjectId) return;
         if (selectedPlacement || selectedUnifiedObject || selectedOpeningKind || textPlacementArmed || selectedElevOpeningId) {
           setSelectedPlacement(null);
           setSelectedUnifiedObject(null);
@@ -1327,7 +1381,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToPreviousSegment, goToNextSegment, onClose, selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, selectedElevOpeningId]);
+  }, [goToPreviousSegment, goToNextSegment, onClose, selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, selectedElevOpeningId, selectedObjectId]);
 
   // Selection is per-wall — clear it when navigating to another segment.
   useEffect(() => {
@@ -3123,6 +3177,31 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     </Group>
                   );
                 })}
+
+                {/* Resize grips on the selected object (v2) */}
+                {editorV2 && selectedObjectId && !draggingObjectId && visualization.wall && (() => {
+                  const obj = segmentObjects.find((o) => o.id === selectedObjectId && o.type !== 'text' && o.wallRelative);
+                  if (!obj?.wallRelative) return null;
+                  const pos = wallRelativeToElevation(obj.wallRelative, visualization.wall, visualization.wallHeightMM, 0, visualization.effectiveScale, visualization.wallX, visualization.wallY);
+                  // Does screen-right run toward the end of the object's own wall? (A run of
+                  // walls can hold one that the view walks backwards.)
+                  const storedRel = shapes.find((s) => s.id === obj.id)?.wallRelative;
+                  const host = storedRel ? shapes.find((s) => s.id === storedRel.wallId) : undefined;
+                  const here = storedRel && host ? worldFromWallRelative(storedRel, host) : null;
+                  const ahead = storedRel && host ? worldFromWallRelative({ ...storedRel, distanceFromWallStart: storedRel.distanceFromWallStart + 100 }, host) : null;
+                  if (!pos || !here || !ahead || !currentSegment) return null;
+                  const direction =
+                    viewAlongMm(currentSegment.edge, ahead.center, pixelsPerMm) >= viewAlongMm(currentSegment.edge, here.center, pixelsPerMm) ? 1 : -1;
+                  return (
+                    <ElevationResizeHandles
+                      shape={obj}
+                      box={{ x: pos.x, y: pos.y, width: Math.max(pos.width, 20), height: Math.max(pos.height, 20) }}
+                      scale={visualization.effectiveScale}
+                      direction={direction}
+                      wallHeightMM={visualization.wallHeightMM}
+                    />
+                  );
+                })()}
 
                 {/* Smart dimension lines during drag */}
                 {draggingObjectId && dragPosition && visualization && (

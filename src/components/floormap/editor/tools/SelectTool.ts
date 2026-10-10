@@ -10,8 +10,9 @@ import { execute } from '../core/commands';
 import { deleteWithUndo } from '../core/deleteWithUndo';
 import { beginGesture, endGesture } from '../core/executor';
 import { snap } from '../snapping/SnapEngine';
-import { isSizedObject } from '../objects/objectSize';
-import { mmToWorld } from '../core/units';
+import { MIN_OBJECT_MM, ObjectSize, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
+import { alongWallGuides, snapAlongWall, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
+import { mmToWorld, worldPerMm } from '../core/units';
 import { shapeBounds } from '../geometry/bounds';
 import { openingCornerGuides } from '../geometry/openingGeometry';
 import {
@@ -19,6 +20,8 @@ import {
   isUnifiedObjectShape,
   objectPlacement,
   trySnapObjectToWall,
+  wallHalfThicknessMM,
+  worldFromWallRelative,
 } from '../objects/objectModel';
 import { Point, useEditorUiStore } from '../state/uiStore';
 
@@ -29,12 +32,49 @@ type DragMode =
   | { kind: 'move'; start: Point; last: Point; ids: string[] }
   | { kind: 'junction'; at: Point; wallIds: string[] }
   | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean }
-  | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number };
+  | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number }
+  | {
+      kind: 'object-resize';
+      id: string;
+      edge: ResizeEdge;
+      start: ObjectSize;
+      center: Point;
+      rotation: number;
+      /** Wall-hosted width handle: which end of the object (along its wall) moves. */
+      wallEnd: 'start' | 'end' | null;
+    };
+
+export type ResizeEdge = 'left' | 'right' | 'front' | 'back';
+
+/** Snap distance for object edges, in screen px. */
+const EDGE_SNAP_PX = 8;
+/** Resize steps in mm without Cmd/Ctrl: module sizes and fillers (150, 450) land on it. */
+const RESIZE_STEP_MM = 50;
+
+type WallLine = { x1: number; y1: number; x2: number; y2: number };
+
+/** Where a world point falls on a wall: mm along it from its start, and mm out along its left normal. */
+function onWallMm(wall: { coordinates: unknown }, p: Point): { along: number; perp: number } | null {
+  const c = wall.coordinates as WallLine;
+  if (typeof c?.x1 !== 'number') return null;
+  const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  if (L === 0) return null;
+  const ux = (c.x2 - c.x1) / L;
+  const uy = (c.y2 - c.y1) / L;
+  const ppm = worldPerMm();
+  return {
+    along: ((p.x - c.x1) * ux + (p.y - c.y1) * uy) / ppm,
+    perp: ((p.x - c.x1) * -uy + (p.y - c.y1) * ux) / ppm,
+  };
+}
 
 export class SelectTool extends BaseTool {
   readonly id = 'select';
 
   private drag: DragMode = { kind: 'none' };
+  /** Where the last press started, and whether it turned into a drag before release. */
+  private pressAt: Point | null = null;
+  private lastPressDragged = false;
 
   deactivate(): void {
     this.drag = { kind: 'none' };
@@ -44,6 +84,7 @@ export class SelectTool extends BaseTool {
   onPointerDown(e: ToolPointerEvent): void {
     if (e.button !== 0) return;
     const store = useFloorMapStore.getState();
+    this.pressAt = e.world;
 
     // Dimension label: open the inline length editor instead of selecting.
     if (e.hitName?.startsWith('dim:')) {
@@ -65,6 +106,29 @@ export class SelectTool extends BaseTool {
           startRotation: rotation,
         };
         beginGesture('Rotera objekt');
+        return;
+      }
+    }
+
+    // Resize handle on a selected library object.
+    if (e.hitName?.startsWith('objresize:')) {
+      const [, id, edge] = e.hitName.split(':');
+      const shape = store.shapes.find((s) => s.id === id);
+      const size = shape ? objectSize(shape) : null;
+      if (shape && size && isUnifiedObjectShape(shape)) {
+        const { center, rotation } = objectPlacement(shape);
+        let wallEnd: 'start' | 'end' | null = null;
+        const wall = shape.wallRelative && store.shapes.find((s) => s.id === shape.wallRelative!.wallId);
+        if (wall && (edge === 'left' || edge === 'right')) {
+          // The handle's side of the object, read along the wall's direction.
+          const rad = (rotation * Math.PI) / 180;
+          const sign = edge === 'right' ? 1 : -1;
+          const c = wall.coordinates as WallLine;
+          const dot = sign * (Math.cos(rad) * (c.x2 - c.x1) + Math.sin(rad) * (c.y2 - c.y1));
+          wallEnd = dot >= 0 ? 'end' : 'start';
+        }
+        this.drag = { kind: 'object-resize', id, edge: edge as ResizeEdge, start: size, center, rotation, wallEnd };
+        beginGesture('Ändra storlek');
         return;
       }
     }
@@ -168,6 +232,11 @@ export class SelectTool extends BaseTool {
       return;
     }
 
+    if (this.drag.kind === 'object-resize') {
+      this.resizeObject(e);
+      return;
+    }
+
     if (this.drag.kind === 'move') {
       // Move incrementally with grid-snapped delta from the last position;
       // the whole gesture becomes ONE undo entry via the transaction in onPointerUp.
@@ -181,10 +250,16 @@ export class SelectTool extends BaseTool {
     }
   }
 
-  /** Wall-magnet drag for a single object: capture, slide, release (hysteresis). */
+  /**
+   * Wall-magnet drag for a single object: capture, slide, release
+   * (hysteresis). On a wall its ends snap to the next unit and the corner
+   * face; free, its edges snap to other objects and walls. Either way the
+   * blue guides show the gaps. Cmd/Ctrl drags freely.
+   */
   private dragObject(e: ToolPointerEvent): void {
     if (this.drag.kind !== 'object-move') return;
     const store = useFloorMapStore.getState();
+    const ui = useEditorUiStore.getState();
     const shape = store.shapes.find((s) => s.id === (this.drag as { id: string }).id);
     const def = shape ? getObjectDef(shape) : null;
     if (!shape || !def) return;
@@ -194,11 +269,13 @@ export class SelectTool extends BaseTool {
       y: e.world.y + this.drag.grabOffset.y,
     };
     const zoom = store.viewState.zoom || 1;
+    const edgeSnapWorld = EDGE_SNAP_PX / zoom;
     // Release threshold is larger than capture so the object doesn't flicker
     // on and off the wall right at the boundary.
     const captureMargin = Math.max(20 / zoom, mmToWorld(150));
     const releaseMargin = captureMargin + 15 / zoom;
 
+    const size = objectSize(shape);
     let snapped: ReturnType<typeof trySnapObjectToWall> = null;
     if (!e.metaOrCtrl && def.wallBehavior.attachesToWall) {
       snapped = trySnapObjectToWall(
@@ -207,27 +284,110 @@ export class SelectTool extends BaseTool {
         store.shapes,
         store.currentPlanId,
         this.drag.attached ? releaseMargin : captureMargin,
-        shape.wallRelative
+        shape.wallRelative,
+        size ? { width: size.width, depth: size.depth ?? def.dimensions.depth, height: size.height, bottom: size.bottom } : undefined
       );
     }
 
     if (snapped) {
-      execute('object.moveTo', {
-        id: shape.id,
-        center: snapped.center,
-        rotation: snapped.rotation,
-        wallRelative: snapped.wallRelative,
-      });
+      let { wallRelative, center, rotation } = snapped;
+      const start = snapAlongWall(shape.id, wallRelative, store.shapes, edgeSnapWorld / worldPerMm());
+      const wall = store.shapes.find((s) => s.id === wallRelative.wallId);
+      if (start !== wallRelative.distanceFromWallStart && wall) {
+        wallRelative = { ...wallRelative, distanceFromWallStart: start };
+        const placed = worldFromWallRelative(wallRelative, wall);
+        if (placed) ({ center, rotation } = placed);
+      }
+      execute('object.moveTo', { id: shape.id, center, rotation, wallRelative });
+      ui.setSnapFeedback([], alongWallGuides(shape.id, wallRelative, useFloorMapStore.getState().shapes));
       this.drag = { ...this.drag, attached: true };
     } else {
+      const free = e.metaOrCtrl
+        ? { center: target, guides: [] }
+        : snapFreeObject(shape, target, store.shapes, store.currentPlanId, edgeSnapWorld);
       execute('object.moveTo', {
         id: shape.id,
-        center: target,
+        center: free.center,
         rotation: shape.rotation ?? 0,
         wallRelative: null,
       });
+      ui.setSnapFeedback([], free.guides);
       this.drag = { ...this.drag, attached: false };
     }
+  }
+
+  /**
+   * Resize-handle drag. The opposite edge stays put; a wall-hosted object
+   * keeps its back on the wall and its moving end snaps to the next unit or
+   * the corner face. Sizes step by 50 mm (Cmd/Ctrl: free), and the live size
+   * reads at the cursor.
+   */
+  private resizeObject(e: ToolPointerEvent): void {
+    if (this.drag.kind !== 'object-resize') return;
+    const { id, edge, start, center, rotation, wallEnd } = this.drag;
+    const store = useFloorMapStore.getState();
+    const ui = useEditorUiStore.getState();
+    const shape = store.shapes.find((s) => s.id === id);
+    if (!shape) return;
+    const ppm = worldPerMm();
+    const zoom = store.viewState.zoom || 1;
+    const thresholdMm = EDGE_SNAP_PX / zoom / ppm;
+    const step = (mm: number) => Math.max(MIN_OBJECT_MM, e.metaOrCtrl ? Math.round(mm) : Math.round(mm / RESIZE_STEP_MM) * RESIZE_STEP_MM);
+    const rel = shape.wallRelative;
+    const wall = rel ? store.shapes.find((s) => s.id === rel.wallId) : undefined;
+    const at = wall ? onWallMm(wall, e.world) : null;
+
+    let next: Partial<ObjectSize>;
+    let updates: ReturnType<typeof objectSizeUpdates>;
+    if (rel && wall && at && wallEnd) {
+      // Width along the wall: the fixed end is where the gesture started.
+      const fixed = wallEnd === 'end' ? rel.distanceFromWallStart : rel.distanceFromWallStart + rel.width;
+      const edgeAt = e.metaOrCtrl ? { edge: at.along, snapped: false } : snapWallEdge(id, rel, store.shapes, at.along, thresholdMm);
+      const raw = wallEnd === 'end' ? edgeAt.edge - fixed : fixed - edgeAt.edge;
+      // Never past the corner face or into the next unit: rounding up stops there.
+      const range = wallGapAround(id, rel, store.shapes);
+      const room = range ? (wallEnd === 'end' ? range.hi - fixed : fixed - range.lo) : Infinity;
+      const width = Math.min(room, edgeAt.snapped ? Math.max(MIN_OBJECT_MM, Math.round(raw)) : step(raw));
+      next = { width };
+      updates = objectSizeUpdates(shape, next, store.shapes, { along: wallEnd === 'end' ? 'start' : 'end' });
+    } else if (rel && wall && at) {
+      // Depth from the wall face out to the pointer; the back stays on the wall.
+      next = { depth: step(Math.abs(at.perp) - wallHalfThicknessMM(wall)) };
+      updates = objectSizeUpdates(shape, next, store.shapes);
+    } else {
+      // Free object: work in its own frame, the opposite edge fixed.
+      const rad = (rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const vx = e.world.x - center.x;
+      const vy = e.world.y - center.y;
+      const lx = (vx * cos + vy * sin) / ppm;
+      const ly = (-vx * sin + vy * cos) / ppm;
+      const w0 = start.width;
+      const d0 = start.depth ?? start.width;
+      let cx = 0;
+      let cy = 0;
+      if (edge === 'right' || edge === 'left') {
+        const width = step(edge === 'right' ? lx + w0 / 2 : w0 / 2 - lx);
+        cx = edge === 'right' ? -w0 / 2 + width / 2 : w0 / 2 - width / 2;
+        next = { width };
+      } else {
+        const depth = step(edge === 'front' ? ly + d0 / 2 : d0 / 2 - ly);
+        cy = edge === 'front' ? -d0 / 2 + depth / 2 : d0 / 2 - depth / 2;
+        next = { depth };
+      }
+      const moved = {
+        x: center.x + (cx * cos - cy * sin) * ppm,
+        y: center.y + (cx * sin + cy * cos) * ppm,
+      };
+      updates = objectSizeUpdates(shape, next, store.shapes, { center: moved });
+    }
+    if (updates) execute('shape.update', { id, updates });
+
+    const label = next.width != null ? next.width : next.depth!;
+    ui.setDraft([], e.world, `${Math.round(label).toLocaleString('sv-SE')} mm`);
+    const after = useFloorMapStore.getState().shapes.find((s) => s.id === id);
+    ui.setSnapFeedback([], after?.wallRelative ? alongWallGuides(id, after.wallRelative, useFloorMapStore.getState().shapes) : []);
   }
 
   /** Rotation-grip drag: free angle with soft 45° magnet; Shift = 15° steps. */
@@ -262,6 +422,8 @@ export class SelectTool extends BaseTool {
   onPointerUp(e: ToolPointerEvent): void {
     const ui = useEditorUiStore.getState();
     const store = useFloorMapStore.getState();
+    const zoom = store.viewState.zoom || 1;
+    this.lastPressDragged = !!this.pressAt && Math.hypot(e.world.x - this.pressAt.x, e.world.y - this.pressAt.y) * zoom > 3;
 
     if (this.drag.kind === 'marquee') {
       const { start } = this.drag;
@@ -288,7 +450,8 @@ export class SelectTool extends BaseTool {
       this.drag.kind === 'move' ||
       this.drag.kind === 'junction' ||
       this.drag.kind === 'object-move' ||
-      this.drag.kind === 'object-rotate'
+      this.drag.kind === 'object-rotate' ||
+      this.drag.kind === 'object-resize'
     ) {
       endGesture();
       ui.setSnapFeedback([], []);
@@ -305,6 +468,10 @@ export class SelectTool extends BaseTool {
   }
 
   onDoubleClick(e: ToolPointerEvent): void {
+    // A second press that became a drag (place an object, then grab it at
+    // once) is a move, not a double-click: the panel must not open and take
+    // the keyboard.
+    if (this.lastPressDragged) return;
     if (e.hitShape?.type === 'text') {
       useEditorUiStore.getState().setTextEditId(e.hitShape.id);
       return;

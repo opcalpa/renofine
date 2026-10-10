@@ -30,6 +30,8 @@ export interface SnapGuideLine {
   from: Point;
   to: Point;
   distanceLabel?: string;
+  /** 'distance': a measured gap (blue, with end ticks); default: an alignment line. */
+  kind?: 'align' | 'distance';
 }
 
 export interface Measurement {

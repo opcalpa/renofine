@@ -186,7 +186,8 @@ const ObjectShape: React.FC<{
             listening={false}
             perfectDrawEnabled={false}
           />
-          {showRotateHandle && def.wallBehavior.canRotate && (
+          {/* A wall-hosted object turns with its wall; its grip would sit behind the wall. */}
+          {showRotateHandle && def.wallBehavior.canRotate && !shape.wallRelative?.wallId && (
             <>
               <Circle
                 name={`objrotate:${shape.id}`}
@@ -220,9 +221,81 @@ const ObjectShape: React.FC<{
               />
             </>
           )}
+          {showRotateHandle && (
+            <ResizeHandles
+              id={shape.id}
+              w={w}
+              d={d}
+              pad={pad}
+              zoom={zoom}
+              rotation={rotation}
+              onWall={!!shape.wallRelative?.wallId}
+            />
+          )}
         </>
       )}
     </Group>
+  );
+};
+
+/** Cursor for dragging along an axis at `deg` on screen. */
+function axisCursor(deg: number): string {
+  const a = ((deg % 180) + 180) % 180;
+  if (a < 22.5 || a >= 157.5) return 'ew-resize';
+  if (a < 67.5) return 'nwse-resize';
+  if (a < 112.5) return 'ns-resize';
+  return 'nesw-resize';
+}
+
+/**
+ * Grips on the selected object's edges: sides change the width, the front
+ * the depth. A wall-hosted object has no back grip (its back is the wall).
+ * Grips hide when the object is too small on screen to grab them apart.
+ */
+const ResizeHandles: React.FC<{
+  id: string;
+  w: number;
+  d: number;
+  pad: number;
+  zoom: number;
+  rotation: number;
+  onWall: boolean;
+}> = ({ id, w, d, pad, zoom, rotation, onWall }) => {
+  const long = 14 / zoom;
+  const short = 6 / zoom;
+  const grips: { edge: string; x: number; y: number; vertical: boolean; show: boolean }[] = [
+    { edge: 'left', x: -w / 2 - pad, y: 0, vertical: true, show: d * zoom >= 18 },
+    { edge: 'right', x: w / 2 + pad, y: 0, vertical: true, show: d * zoom >= 18 },
+    { edge: 'front', x: 0, y: d / 2 + pad, vertical: false, show: w * zoom >= 18 },
+    { edge: 'back', x: 0, y: -d / 2 - pad, vertical: false, show: w * zoom >= 18 && !onWall },
+  ];
+  const setCursor = (e: { target: { getStage: () => { container: () => HTMLElement } | null } }, cursor: string) => {
+    const stage = e.target.getStage();
+    if (stage) stage.container().style.cursor = cursor;
+  };
+  return (
+    <>
+      {grips
+        .filter((g) => g.show)
+        .map((g) => (
+          <Rect
+            key={g.edge}
+            name={`objresize:${id}:${g.edge}`}
+            x={g.x - (g.vertical ? short : long) / 2}
+            y={g.y - (g.vertical ? long : short) / 2}
+            width={g.vertical ? short : long}
+            height={g.vertical ? long : short}
+            cornerRadius={short / 2}
+            fill="#ffffff"
+            stroke={SELECT_COLOR}
+            strokeWidth={1.5 / zoom}
+            hitStrokeWidth={8 / zoom}
+            onMouseEnter={(e) => setCursor(e, axisCursor(g.vertical ? rotation : rotation + 90))}
+            onMouseLeave={(e) => setCursor(e, '')}
+            perfectDrawEnabled={false}
+          />
+        ))}
+    </>
   );
 };
 

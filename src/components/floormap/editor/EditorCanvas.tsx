@@ -130,6 +130,12 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   // immediately instead of sitting off-screen.
   useEffect(() => {
     if (!currentPlanId) return;
+    // Back from the wall view or 3D, the canvas remounts on a plan the store
+    // already holds — and holds newer than the database (autosave lags, the
+    // demo never saves). Reloading would bring deleted shapes back and wipe
+    // the undo history.
+    const held = useFloorMapStore.getState();
+    if (held.loadedPlanId === currentPlanId && held.shapes.every((s) => !s.planId || s.planId === currentPlanId)) return;
     let cancelled = false;
     (async () => {
       const loaded = await enrichShapesWithRoomData(

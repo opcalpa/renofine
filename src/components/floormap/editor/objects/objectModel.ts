@@ -16,8 +16,7 @@ import {
   getUnifiedObjectById,
 } from '../../objectLibrary';
 import { CUSTOM_BOX, CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
-import { snapObjectToWall } from '../../canvas/utils/viewSync';
-import { mmToWorld, worldPerMm, worldToMm } from '../core/units';
+import { mmToWorld, worldPerMm } from '../core/units';
 
 export interface Point {
   x: number;
@@ -188,11 +187,65 @@ export function objectBounds(
   };
 }
 
+/** Half a wall's drawn thickness, mm — the same default the wall renderer uses. */
+export function wallHalfThicknessMM(wall: FloorMapShape): number {
+  return (wall.thicknessMM ?? 100) / 2;
+}
+
+type WallLine = { x1: number; y1: number; x2: number; y2: number };
+
+function wallLine(wall: FloorMapShape): WallLine | null {
+  const c = wall.coordinates as WallLine;
+  return typeof c?.x1 === 'number' ? c : null;
+}
+
 /**
- * Wall snap for a dragged/placed object. Wraps the legacy snapObjectToWall
- * (shared with v1 → identical wallRelative rows) with research-derived
- * thresholds: capture when the object's BACK edge is within `captureWorld`
- * of the wall, measured from the center via depth/2.
+ * How far in from each end of a wall an object can stand, mm: where another
+ * wall meets that end (a corner or a T), its face is half its thickness in
+ * from the shared centre point — a cabinet in the corner stops at that face,
+ * not inside the other wall.
+ */
+export function wallEndInsetsMM(wall: FloorMapShape, walls: FloorMapShape[]): { start: number; end: number } {
+  const c = wallLine(wall);
+  if (!c) return { start: 0, end: 0 };
+  const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  const ux = (c.x2 - c.x1) / L;
+  const uy = (c.y2 - c.y1) / L;
+  const insetAt = (px: number, py: number) => {
+    let inset = 0;
+    for (const other of walls) {
+      if (other.id === wall.id) continue;
+      const o = wallLine(other);
+      if (!o) continue;
+      const ol = Math.hypot(o.x2 - o.x1, o.y2 - o.y1);
+      if (ol === 0) continue;
+      const ox = (o.x2 - o.x1) / ol;
+      const oy = (o.y2 - o.y1) / ol;
+      if (Math.abs(ux * oy - uy * ox) < 0.2) continue; // a straight continuation, no corner
+      const t = Math.max(0, Math.min(ol, (px - o.x1) * ox + (py - o.y1) * oy));
+      if (Math.hypot(o.x1 + ox * t - px, o.y1 + oy * t - py) > mmToWorld(5)) continue;
+      inset = Math.max(inset, wallHalfThicknessMM(other));
+    }
+    return inset;
+  };
+  return { start: insetAt(c.x1, c.y1), end: insetAt(c.x2, c.y2) };
+}
+
+/** An object's size as wall snapping needs it, mm. */
+export interface SnapSizeMM {
+  width: number;
+  depth: number;
+  height?: number | null;
+  bottom?: number | null;
+}
+
+/**
+ * Wall snap for a dragged/placed object: capture when the object's BACK is
+ * within `captureWorld` of a wall's face. The object goes on the side of the
+ * wall it is on (the room it is dragged in), its back against the face — not
+ * the centre line — and between the faces of the walls meeting at the ends.
+ * `size` is the object's own size (a cabinet resized to 800 stays 800);
+ * without it the library default is used, as when placing a new one.
  */
 export function trySnapObjectToWall(
   def: UnifiedObjectDefinition,
@@ -200,49 +253,58 @@ export function trySnapObjectToWall(
   shapes: FloorMapShape[],
   planId: string | null,
   captureWorld: number,
-  existing?: FloorMapShape['wallRelative']
+  existing?: FloorMapShape['wallRelative'],
+  size?: SnapSizeMM
 ): { center: Point; rotation: number; wallRelative: NonNullable<FloorMapShape['wallRelative']> } | null {
   if (!def.wallBehavior.attachesToWall) return null;
-  const widthWorld = mmToWorld(def.dimensions.width);
-  const depthWorld = mmToWorld(def.dimensions.depth);
+  const width = size?.width ?? def.dimensions.width;
+  const depth = size?.depth ?? def.dimensions.depth;
   const walls = shapes.filter(
     (s) => s.type === 'wall' && (!planId || !s.planId || s.planId === planId)
   );
-  if (walls.length === 0) return null;
+  const ppm = worldPerMm();
+  const captureMm = captureWorld / ppm;
 
-  const temp: FloorMapShape = {
-    id: 'ghost',
-    type: 'freehand',
-    coordinates: {
-      x: center.x - widthWorld / 2,
-      y: center.y - depthWorld / 2,
-      width: widthWorld,
-      height: depthWorld,
-    },
-    objectCategory: def.category,
-    wallRelative: existing,
-  } as FloorMapShape;
+  let best: { wall: FloorMapShape; along: number; perp: number; score: number } | null = null;
+  for (const wall of walls) {
+    const c = wallLine(wall);
+    if (!c) continue;
+    const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+    if (L === 0) continue;
+    const ux = (c.x2 - c.x1) / L;
+    const uy = (c.y2 - c.y1) / L;
+    const along = ((center.x - c.x1) * ux + (center.y - c.y1) * uy) / ppm;
+    const perp = ((center.x - c.x1) * -uy + (center.y - c.y1) * ux) / ppm;
+    // Beside the wall's end rather than in front of it: not this wall.
+    if (along < -width / 2 || along > L / ppm + width / 2) continue;
+    const gap = Math.abs(perp) - depth / 2 - wallHalfThicknessMM(wall);
+    if (gap > captureMm) continue;
+    // The current host wins a tie, so an object in a corner does not flip walls.
+    const score = existing?.wallId === wall.id ? -Infinity : Math.abs(gap);
+    if (!best || score < best.score) best = { wall, along, perp, score };
+  }
+  if (!best) return null;
 
-  const snapped = snapObjectToWall(temp, walls, depthWorld / 2 + captureWorld);
-  if (!snapped?.wallRelative) return null;
-  const c = snapped.coordinates as { x: number; y: number } | undefined;
-  if (!c) return null;
-  return {
-    center: { x: c.x + widthWorld / 2, y: c.y + depthWorld / 2 },
-    rotation: snapped.rotation ?? 0,
-    // calculateWallAttachment works in its INPUT units (world px here), but
-    // the wallRelative contract — v1's renderer and the elevation view —
-    // stores millimeters. Convert the world-derived distances to mm.
-    wallRelative: {
-      wallId: snapped.wallRelative.wallId,
-      distanceFromWallStart: worldToMm(snapped.wallRelative.distanceFromWallStart),
-      perpendicularOffset: worldToMm(snapped.wallRelative.perpendicularOffset),
-      width: def.dimensions.width,
-      depth: def.dimensions.depth,
-      height: existing?.height ?? def.dimensions.height,
-      elevationBottom: existing?.elevationBottom ?? def.wallBehavior.defaultElevationMM,
-    },
+  const { wall, along, perp } = best;
+  const c = wallLine(wall)!;
+  const lengthMm = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / ppm;
+  const insets = wallEndInsetsMM(wall, walls);
+  const lo = insets.start;
+  const hi = Math.max(lo, lengthMm - insets.end - width);
+  const half = wallHalfThicknessMM(wall);
+  const wallRelative = {
+    wallId: wall.id,
+    distanceFromWallStart: Math.max(lo, Math.min(hi, along - width / 2)),
+    // Signed along the wall's left normal to the object's near edge:
+    // the back on the + side, the front on the − side.
+    perpendicularOffset: perp >= 0 ? half : -half - depth,
+    width,
+    depth,
+    height: size?.height ?? existing?.height ?? def.dimensions.height,
+    elevationBottom: size?.bottom ?? existing?.elevationBottom ?? def.wallBehavior.defaultElevationMM,
   };
+  const placed = worldFromWallRelative(wallRelative, wall);
+  return placed ? { center: placed.center, rotation: placed.rotation, wallRelative } : null;
 }
 
 /** World position + rotation derived from a wallRelative row (v1 formula). */
@@ -266,7 +328,9 @@ export function worldFromWallRelative(
       x: c.x1 + along * ux + perp * -uy,
       y: c.y1 + along * uy + perp * ux,
     },
-    rotation: (Math.atan2(dy, dx) * 180) / Math.PI,
+    // On the wall's − side the object turns round, so its back (the top of
+    // its plan symbol) still faces the wall and its front the room.
+    rotation: (Math.atan2(dy, dx) * 180) / Math.PI + (perp < 0 ? 180 : 0),
   };
 }
 
