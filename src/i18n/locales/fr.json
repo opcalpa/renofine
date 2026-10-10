@@ -8233,5 +8233,28 @@
     "open": "Afficher les détails (double-clic)",
     "openShort": "Détails",
     "minimum": "Au moins {{mm}} mm"
+  },
+  "wallDetails": {
+    "title": "Détails du mur",
+    "wall": "Mur",
+    "towards": "Vers {{room}}",
+    "towardsUnnamed": "Vers pièce sans nom",
+    "outside": "Extérieur",
+    "between": "entre {{a}} et {{b}}",
+    "thickness": "Épaisseur",
+    "paint": "Peinture",
+    "paintAbove": "Peinture au-dessus",
+    "inherited": "de la pièce : {{color}}",
+    "lowerBand": "Partie basse",
+    "bandColor": "{{material}}, teinte",
+    "construction": "Construction et instruction de travail",
+    "band": {
+      "none": "Aucune · peint entièrement",
+      "tile": "Carrelage",
+      "mosaic": "Mosaïque",
+      "stone": "Pierre naturelle",
+      "panel": "Lambris",
+      "concrete": "Béton"
+    }
   }
 }

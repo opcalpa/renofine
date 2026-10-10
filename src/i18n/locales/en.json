@@ -8959,5 +8959,28 @@
     "open": "Show details (double-click)",
     "openShort": "Details",
     "minimum": "At least {{mm}} mm"
+  },
+  "wallDetails": {
+    "title": "Wall details",
+    "wall": "Wall",
+    "towards": "Towards {{room}}",
+    "towardsUnnamed": "Towards unnamed room",
+    "outside": "Outside",
+    "between": "between {{a}} and {{b}}",
+    "thickness": "Thickness",
+    "paint": "Paint",
+    "paintAbove": "Paint above",
+    "inherited": "room's: {{color}}",
+    "lowerBand": "Lower part",
+    "bandColor": "{{material}}, colour",
+    "construction": "Construction and work instruction",
+    "band": {
+      "none": "None · painted all the way",
+      "tile": "Tiles",
+      "mosaic": "Mosaic",
+      "stone": "Natural stone",
+      "panel": "Panelling",
+      "concrete": "Concrete"
+    }
   }
 }

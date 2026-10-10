@@ -1,15 +1,18 @@
 import { useTheme } from "next-themes";
 import { Toaster as Sonner, toast } from "sonner";
+import { useSidePanelOpen } from "@/lib/sidePanel";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
+  // A details panel on the right (320 px) would otherwise sit under the toasts.
+  const panelOpen = useSidePanelOpen();
 
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
-      className="toaster group !bottom-20 md:!bottom-4"
+      className={`toaster group !bottom-20 md:!bottom-4 ${panelOpen ? "md:!right-[21rem]" : ""}`}
       position="bottom-right"
       toastOptions={{
         classNames: {

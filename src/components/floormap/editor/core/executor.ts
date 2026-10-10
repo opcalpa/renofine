@@ -169,12 +169,13 @@ export function endGesture(): void {
 }
 
 /**
- * Undo/redo clear the selection — except the object whose details panel is
- * open, if it still exists: Cmd+Z after typing a width must show the old width
- * in the panel, not close it.
+ * Undo/redo clear the selection — except the object or wall whose details
+ * panel is open, if it still exists: Cmd+Z after typing a width must show the
+ * old width in the panel, not close it.
  */
 function keepDetailsSelection(): void {
-  const keep = useEditorUiStore.getState().objectDetailsId;
+  const ui = useEditorUiStore.getState();
+  const keep = ui.objectDetailsId ?? ui.wallDetailsId;
   const store = useFloorMapStore.getState();
   if (keep && getShapes().some((s) => s.id === keep)) store.setSelectedShapeIds([keep]);
   else store.clearSelection();

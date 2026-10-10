@@ -10620,6 +10620,8 @@ ytan i valfri vy öppnar samma panel, 3D renderar via materialFactory), sedan dr
 biblioteket på vägg/golv i 3D med den väggrelativa modellen. Tak: modelleras, döljs i orbit (skymmer
 allt), visas i gå-läget, "Visa tak"-knapp. Flytt i 3D v1 bara längs vägg/golv. Plan §3.
 
+**Delvis klart 2026-10-10 (väggar):** dubbelklick på en vägg i plan, väggvy eller 3D öppnar Väggdetaljer: tjocklek/höjd, och per SIDA (döpt efter rummet den vetter mot) färg + nedre band (kakel/mosaik/natursten/panel/betong med höjd och kulör) + konstruktion/arbetsinstruktion. Lagras i `wall.sides.front/back` (`editor/geometry/wallSides.ts`). Väggvyn ritar bandet med mönster och höjdtext på den sida vyn visar; 3D delar väggbitarna vid bandets topp och målar varje sida. Kvar: golv och tak som samma panel, objektplacering i 3D, och att bandet når arbetarvyn som text ("kakel till 2 050 mot kök").
+
 ---
 id: vector-import-misses-white-wardrobes
 status: todo

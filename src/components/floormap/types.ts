@@ -130,6 +130,17 @@ export interface ShapeAssets {
 
 export type AnchorSide = 'n' | 'e' | 's' | 'w';
 
+/** One face of a wall: paint (or the room's colour when unset) with an optional lower band. */
+export interface WallSideFinish {
+  /** Paint colour above the band / whole face. null = inherit the room's wall colour. */
+  color?: string | null;
+  lower?: {
+    material: 'tile' | 'mosaic' | 'stone' | 'panel' | 'concrete';
+    heightMM: number;
+    color?: string | null;
+  } | null;
+}
+
 export interface FloorMapShape {
   id: string; // Unique persistent ID
   type: 'line' | 'rectangle' | 'wall' | 'circle' | 'polygon' | 'symbol' | 'measurement' | 'text' | 'sticky_note' | 'triangle' | 'door' | 'opening' | 'room' | 'freehand' | 'bezier' | 'window_line' | 'door_line' | 'sliding_door_line' | 'image' | 'connector';
@@ -145,6 +156,8 @@ export interface FloorMapShape {
   coordinates: LineCoordinates | RectangleCoordinates | CircleCoordinates | PolygonCoordinates | SymbolCoordinates | TextCoordinates | BezierCoordinates;
   heightMM?: number; // Wall height for elevation/3D view (for walls/lines)
   thicknessMM?: number; // Wall thickness (for walls/lines)
+  /** Per-face finish of a wall (kitchen side tiled, hall side painted); see editor/geometry/wallSides.ts. */
+  sides?: { front?: WallSideFinish; back?: WallSideFinish };
 
   // Unified 3D dimensions (mm) - drives both 2D and 3D rendering
   dimensions3D?: Dimensions3D;

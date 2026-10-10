@@ -8959,5 +8959,28 @@
     "open": "Visa detaljer (dubbelklick)",
     "openShort": "Detaljer",
     "minimum": "Minst {{mm}} mm"
+  },
+  "wallDetails": {
+    "title": "Väggdetaljer",
+    "wall": "Vägg",
+    "towards": "Mot {{room}}",
+    "towardsUnnamed": "Mot rum utan namn",
+    "outside": "Utsida",
+    "between": "mellan {{a}} och {{b}}",
+    "thickness": "Tjocklek",
+    "paint": "Färg",
+    "paintAbove": "Färg ovanför",
+    "inherited": "rummets: {{color}}",
+    "lowerBand": "Nedre del",
+    "bandColor": "{{material}}, kulör",
+    "construction": "Konstruktion och arbetsinstruktion",
+    "band": {
+      "none": "Ingen · målat hela vägen",
+      "tile": "Kakel",
+      "mosaic": "Mosaik",
+      "stone": "Natursten",
+      "panel": "Panel",
+      "concrete": "Betong"
+    }
   }
 }

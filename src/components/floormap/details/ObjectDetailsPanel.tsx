@@ -21,6 +21,7 @@ import { toast } from 'sonner';
 import { execute } from '../editor/core/commands';
 import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
+import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor } from '../editor/objects/objectModel';
 import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { ObjectFinishInput } from '../editor/objects/ObjectInputs';
@@ -49,7 +50,7 @@ const fieldKeys = (e: React.KeyboardEvent<HTMLInputElement>, cancel: () => void)
   if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
 };
 
-const MmField = ({
+export const MmField = ({
   label,
   value,
   min,
@@ -216,6 +217,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
 
   // Capture phase, so the panel closes before the wall view's own Escape
   // (which would close the whole wall view) sees the key.
+  useSidePanel(!!shape && !!size);
+
   useEffect(() => {
     if (!id) return;
     const onKey = (e: KeyboardEvent) => {

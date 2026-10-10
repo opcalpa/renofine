@@ -129,6 +129,10 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
           renderData={wallRenderData.get(wall.id)}
           isSelected={wall.id === selectedShapeId}
           onClick={() => selectShape(wall.id)}
+          onDoubleClick={() => {
+            selectShape(wall.id);
+            useEditorUiStore.getState().setWallDetailsId(wall.id);
+          }}
         />
       ))}
 

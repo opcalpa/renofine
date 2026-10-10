@@ -60,6 +60,8 @@ import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, ca
 import { wallFrame, projectOntoWall } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
+import { WallDetailsPanel } from './details/WallDetailsPanel';
+import { bandMaterial, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { saveShapesForPlan } from './utils/plans';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
@@ -761,7 +763,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const [textPlacementArmed, setTextPlacementArmed] = useState(false);
   const [textEditShapeId, setTextEditShapeId] = useState<string | null>(null);
   const [textDraft, setTextDraft] = useState('');
-  const [wallInfoOpen, setWallInfoOpen] = useState(false);
   // v2: selected opening in the wall view (slide/width/flip/delete editing)
   const [selectedElevOpeningId, setSelectedElevOpeningId] = useState<string | null>(null);
 
@@ -895,6 +896,20 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         return [{ ...s, wallRelative: { ...s.wallRelative!, distanceFromWallStart: along - s.wallRelative!.width / 2 } }];
       });
   }, [currentSegment, shapes, room, pixelsPerMm]);
+
+  // Which face of the wall this view looks at: the one the room is on. Its
+  // own finish (paint, lower band) is what the view paints.
+  const viewedSide: WallSideKey = useMemo(() => {
+    const wall = currentSegment?.wall;
+    const roomPts = (room?.coordinates as PolygonCoordinates | undefined)?.points ?? [];
+    if (!wall || !currentSegment || roomPts.length < 3) return 'front';
+    return wallSideOf(wall, insideNear(currentSegment.edge, roomPts, 100 * pixelsPerMm));
+  }, [currentSegment, room, pixelsPerMm]);
+  const viewedFinish = currentSegment?.wall?.sides?.[viewedSide];
+  const viewedBand = viewedFinish?.lower ?? null;
+  const viewedBandPreset = viewedBand ? bandMaterial(viewedBand.material) : null;
+  const viewedBandImg = viewedBandPreset?.pattern ? getPatternImage(viewedBandPreset.pattern) : null;
+  const facePaint = viewedFinish?.color ?? room?.wallSurfaceColor ?? null;
 
   /**
    * A position picked in the view (mm from the view's left end) → the wall it
@@ -2302,64 +2317,29 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           );
         })()}
 
-        {/* v2: wall surface info — the per-wall work instruction (material,
-            treatment, color code) + the room's wall color swatch. */}
+        {/* v2: the wall's surfaces — one chip that opens Väggdetaljer (paint and
+            band per face, construction notes). The summary reads what is set. */}
         {editorV2 && currentSegment?.wall && (
           <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2">
-            <Popover open={wallInfoOpen} onOpenChange={setWallInfoOpen}>
-              <PopoverTrigger asChild>
-                <button
-                  className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
-                  data-testid="wall-surface-chip"
-                >
-                  {room?.wallSurfaceColor && (
-                    <span
-                      className="h-3.5 w-3.5 rounded-full border border-black/10"
-                      style={{ backgroundColor: room.wallSurfaceColor }}
-                    />
-                  )}
-                  {[
-                    currentSegment.wall.material,
-                    currentSegment.wall.treatment,
-                    currentSegment.wall.treatmentColor,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ') || t('elevation.wallSurfaceEmpty', 'Ange ytskikt för väggen')}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent side="top" align="center" className="w-72 z-[250]">
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    {t('elevation.wallSurfaceTitle', 'Väggens ytskikt (arbetsinstruktion)')}
-                  </p>
-                  {(
-                    [
-                      ['material', t('elevation.wallMaterial', 'Material'), 'Gips, betong…'],
-                      ['treatment', t('elevation.wallTreatment', 'Behandling'), 'Målad, tapetserad…'],
-                      ['treatmentColor', t('elevation.wallColorCode', 'Färgkod'), 'NCS S 0300-N…'],
-                    ] as Array<['material' | 'treatment' | 'treatmentColor', string, string]>
-                  ).map(([field, label, placeholder]) => (
-                    <label key={field} className="block text-xs text-muted-foreground">
-                      {label}
-                      <input
-                        type="text"
-                        className="mt-0.5 h-8 w-full rounded-md border px-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                        placeholder={placeholder}
-                        defaultValue={(currentSegment.wall![field] as string) ?? ''}
-                        onKeyDown={(e) => e.stopPropagation()}
-                        onBlur={(e) => {
-                          const value = e.target.value.trim();
-                          if (value !== ((currentSegment.wall![field] as string) ?? '')) {
-                            updateShape(currentSegment.wall!.id, { [field]: value || undefined });
-                            handleSave();
-                          }
-                        }}
-                      />
-                    </label>
-                  ))}
-                </div>
-              </PopoverContent>
-            </Popover>
+            <button
+              className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
+              data-testid="wall-surface-chip"
+              onClick={() => useEditorUiStore.getState().setWallDetailsId(currentSegment.wall!.id)}
+            >
+              {facePaint && (
+                <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ backgroundColor: facePaint }} />
+              )}
+              {[
+                viewedBandPreset && viewedBand
+                  ? `${t(viewedBandPreset.labelKey, viewedBandPreset.fallback)} ${Math.round(viewedBand.heightMM).toLocaleString('sv-SE')}`
+                  : null,
+                currentSegment.wall.material,
+                currentSegment.wall.treatment,
+                currentSegment.wall.treatmentColor,
+              ]
+                .filter(Boolean)
+                .join(' · ') || t('elevation.wallSurfaceEmpty', 'Ange ytskikt för väggen')}
+            </button>
           </div>
         )}
 
@@ -2465,13 +2445,13 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   width={visualization.wallWidth}
                   height={visualization.wallHeight}
                   fill={visualization.hasWall
-                    ? (room?.wallSurfaceColor
-                      ? room.wallSurfaceColor
+                    ? (facePaint
+                      ? facePaint
                       : (room?.color
                         ? room.color.replace(/[\d.]+\)$/, '0.15)') // Make room color very subtle
                         : '#e5e7eb'))
                     : '#fafafa'}
-                  opacity={visualization.hasWall && room?.wallSurfaceColor ? 0.55 : 1}
+                  opacity={visualization.hasWall && facePaint ? 0.55 : 1}
                   stroke={directionColors[currentSegment.direction]}
                   strokeWidth={visualization.hasWall ? 3 : 2}
                   dash={visualization.hasWall ? undefined : [10, 5]}
@@ -2504,6 +2484,32 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     perfectDrawEnabled={false}
                   />
                 )}
+
+                {/* Lower band of this face (tiles to 2 050, panel to 1 200): colour,
+                    pattern, and its height written at the top edge. */}
+                {visualization.hasWall && viewedBand && viewedBandPreset && (() => {
+                  const h = Math.min(viewedBand.heightMM, visualization.wallHeightMM) * visualization.effectiveScale;
+                  const top = visualization.wallY + visualization.wallHeight - h;
+                  const scale = (viewedBand.material === 'mosaic' ? 5 : 10) * visualization.effectiveScale;
+                  return (
+                    <Group listening={false} name="elevation-band">
+                      <Rect x={visualization.wallX} y={top} width={visualization.wallWidth} height={h} fill={viewedBand.color ?? viewedBandPreset.color} />
+                      {viewedBandImg && (
+                        <Rect x={visualization.wallX} y={top} width={visualization.wallWidth} height={h} fillPatternImage={viewedBandImg} fillPatternRepeat="repeat" fillPatternScaleX={scale} fillPatternScaleY={scale} perfectDrawEnabled={false} />
+                      )}
+                      <Line points={[visualization.wallX, top, visualization.wallX + visualization.wallWidth, top]} stroke="#6b7280" strokeWidth={1} dash={[6, 4]} />
+                      <KonvaText
+                        x={visualization.wallX + visualization.wallWidth - 160}
+                        y={top - 14}
+                        width={156}
+                        align="right"
+                        text={`${t(viewedBandPreset.labelKey, viewedBandPreset.fallback)} · ${Math.round(viewedBand.heightMM).toLocaleString('sv-SE')} mm`}
+                        fontSize={10}
+                        fill="#374151"
+                      />
+                    </Group>
+                  );
+                })()}
 
                 {/* Wall pattern (brick-like) - only if wall exists and no material pattern */}
                 {visualization.hasWall && !wallPatternImg && Array.from({ length: Math.ceil(visualization.wallHeight / 30) }).map((_, rowIndex) => (
@@ -3540,6 +3546,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Objektdetaljer: the same panel as the plan and 3D (double-click an object) */}
         <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} />
+        <WallDetailsPanel inElevation />
       </div>
 
       {/* Page indicator */}

@@ -8,6 +8,7 @@
 
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
+import { bandMaterial } from '../../editor/geometry/wallSides';
 
 export const DEFAULT_WALL_HEIGHT_MM = 2400;
 export const DEFAULT_WALL_THICKNESS_MM = 150;
@@ -63,6 +64,9 @@ export interface WallRenderData {
   /** Colour of the face on the wall's normal side (-uy, ux). */
   frontColor: string;
   backColor: string;
+  /** Lower band on a face (tiles to 2 050 mm): its top and colour. */
+  frontBand?: { top: number; color: string };
+  backBand?: { top: number; color: string };
 }
 
 function isCssColor(value: string | null | undefined): value is string {
@@ -343,10 +347,23 @@ export function buildWallRenderData(
     const fallback = wallColorFallback(wall);
     const frontRoom = roomAt(samplesOn(1), roomEntries);
     const backRoom = roomAt(samplesOn(-1), roomEntries);
+    const faceColor = (side: 'front' | 'back', room: FloorMapShape | null) => {
+      const own = wall.sides?.[side]?.color;
+      if (isCssColor(own)) return own;
+      return (isCssColor(room?.wallSurfaceColor) && room?.wallSurfaceColor) || fallback;
+    };
+    const band = (side: 'front' | 'back') => {
+      const lower = wall.sides?.[side]?.lower;
+      const preset = lower ? bandMaterial(lower.material) : null;
+      if (!lower || !preset) return undefined;
+      return { top: Math.min(lower.heightMM, f.height), color: (isCssColor(lower.color) && lower.color) || preset.color };
+    };
     result.set(wall.id, {
       pieces,
-      frontColor: (isCssColor(frontRoom?.wallSurfaceColor) && frontRoom?.wallSurfaceColor) || fallback,
-      backColor: (isCssColor(backRoom?.wallSurfaceColor) && backRoom?.wallSurfaceColor) || fallback,
+      frontColor: faceColor('front', frontRoom),
+      backColor: faceColor('back', backRoom),
+      frontBand: band('front'),
+      backBand: band('back'),
     });
   }
   return result;

@@ -17,36 +17,64 @@ interface WallMeshProps {
   renderData?: WallRenderData;
   isSelected?: boolean;
   onClick?: () => void;
+  onDoubleClick?: () => void;
 }
 
 const EDGE_COLOR = '#d9d5cf';
 const SELECTED_COLOR = '#64B5F6';
 
-export function WallMesh({ wall, renderData, isSelected, onClick }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, onClick, onDoubleClick }: WallMeshProps) {
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
   const backColor = renderData?.backColor;
 
   // BoxGeometry face order: +x, -x, +y, -y, +z, -z. Local +z is the wall's
   // normal side (rotation [0, -angle, 0] maps it to plan (-uy, ux)).
+  const frontBand = renderData?.frontBand;
+  const backBand = renderData?.backBand;
+  // Four material sets: each face either in its band colour (below the band
+  // top) or its paint colour. A piece that straddles a band top is split.
   const materials = useMemo(() => {
     const make = (color: string) =>
       new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
     if (isSelected) {
       const selected = make(SELECTED_COLOR);
-      return [selected, selected, selected, selected, selected, selected];
+      const all = [selected, selected, selected, selected, selected, selected];
+      return { upper: all, frontLow: all, backLow: all, bothLow: all };
     }
     const edge = make(EDGE_COLOR);
     const front = make(frontColor ?? '#f3f1ed');
     const back = make(backColor ?? '#f3f1ed');
-    return [edge, edge, edge, edge, front, back];
-  }, [frontColor, backColor, isSelected]);
+    const frontLow = frontBand ? make(frontBand.color) : front;
+    const backLow = backBand ? make(backBand.color) : back;
+    return {
+      upper: [edge, edge, edge, edge, front, back],
+      frontLow: [edge, edge, edge, edge, frontLow, back],
+      backLow: [edge, edge, edge, edge, front, backLow],
+      bothLow: [edge, edge, edge, edge, frontLow, backLow],
+    };
+  }, [frontColor, backColor, frontBand, backBand, isSelected]);
 
-  useEffect(() => () => new Set(materials).forEach((m) => m.dispose()), [materials]);
+  useEffect(
+    () => () => new Set(Object.values(materials).flat()).forEach((m) => m.dispose()),
+    [materials]
+  );
 
   if (!geometry) return null;
   const { length, height, thickness, centerX, centerZ, angle } = geometry;
-  const pieces = renderData?.pieces ?? [{ start: 0, end: length, bottom: 0, top: height }];
+  const basePieces = renderData?.pieces ?? [{ start: 0, end: length, bottom: 0, top: height }];
+  const splits = [frontBand?.top, backBand?.top].filter((v): v is number => typeof v === 'number');
+  const pieces = basePieces.flatMap((piece) => {
+    const cuts = [...new Set(splits.filter((v) => v > piece.bottom && v < piece.top))].sort((a, b) => a - b);
+    const edges = [piece.bottom, ...cuts, piece.top];
+    return edges.slice(0, -1).map((bottom, i) => ({ ...piece, bottom, top: edges[i + 1] }));
+  });
+  const materialFor = (piece: { bottom: number; top: number }) => {
+    const mid = (piece.bottom + piece.top) / 2;
+    const f = !!frontBand && mid < frontBand.top;
+    const b = !!backBand && mid < backBand.top;
+    return f && b ? materials.bothLow : f ? materials.frontLow : b ? materials.backLow : materials.upper;
+  };
 
   return (
     <group
@@ -56,12 +84,17 @@ export function WallMesh({ wall, renderData, isSelected, onClick }: WallMeshProp
         e.stopPropagation();
         onClick?.();
       }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        e.nativeEvent.preventDefault();
+        onDoubleClick?.();
+      }}
     >
       {pieces.map((piece) => (
         <mesh
           key={`${piece.start}-${piece.bottom}`}
           position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, 0]}
-          material={materials}
+          material={materialFor(piece)}
           castShadow
           receiveShadow
         >

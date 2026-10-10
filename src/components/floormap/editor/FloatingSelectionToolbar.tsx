@@ -567,6 +567,7 @@ export const FloatingSelectionToolbar = () => {
   // measurement and the guides above the object appear.
   const gestureActive = useEditorUiStore((s) => s.gestureActive);
   const detailsId = useEditorUiStore((s) => s.objectDetailsId);
+  const wallDetailsId = useEditorUiStore((s) => s.wallDetailsId);
 
   const selected = useMemo(
     () => shapes.filter((s) => selectedShapeIds.includes(s.id) && !s.locked),
@@ -646,7 +647,7 @@ export const FloatingSelectionToolbar = () => {
       }}
     >
       {singleRoom && <RoomFinishInput room={selected[0]} />}
-      {wallsOnly && <WallPropsInput walls={selected} />}
+      {wallsOnly && !(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
       {singleImage && <ImagePropsInput shape={selected[0]} />}
       {stylableOnly && <ShapeStyleInput shapes={selected} />}
       {singleText && <TextStyleInput shape={selected[0]} />}

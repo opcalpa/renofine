@@ -8233,5 +8233,28 @@
     "open": "Details anzeigen (Doppelklick)",
     "openShort": "Details",
     "minimum": "Mindestens {{mm}} mm"
+  },
+  "wallDetails": {
+    "title": "Wanddetails",
+    "wall": "Wand",
+    "towards": "Zu {{room}}",
+    "towardsUnnamed": "Zu unbenanntem Raum",
+    "outside": "Außenseite",
+    "between": "zwischen {{a}} und {{b}}",
+    "thickness": "Dicke",
+    "paint": "Farbe",
+    "paintAbove": "Farbe darüber",
+    "inherited": "des Raums: {{color}}",
+    "lowerBand": "Unterer Teil",
+    "bandColor": "{{material}}, Farbton",
+    "construction": "Konstruktion und Arbeitsanweisung",
+    "band": {
+      "none": "Keiner · durchgehend gestrichen",
+      "tile": "Fliesen",
+      "mosaic": "Mosaik",
+      "stone": "Naturstein",
+      "panel": "Paneel",
+      "concrete": "Beton"
+    }
   }
 }

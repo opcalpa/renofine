@@ -8233,5 +8233,28 @@
     "open": "Ver detalles (doble clic)",
     "openShort": "Detalles",
     "minimum": "Al menos {{mm}} mm"
+  },
+  "wallDetails": {
+    "title": "Detalles de la pared",
+    "wall": "Pared",
+    "towards": "Hacia {{room}}",
+    "towardsUnnamed": "Hacia sala sin nombre",
+    "outside": "Exterior",
+    "between": "entre {{a}} y {{b}}",
+    "thickness": "Grosor",
+    "paint": "Pintura",
+    "paintAbove": "Pintura encima",
+    "inherited": "de la sala: {{color}}",
+    "lowerBand": "Parte inferior",
+    "bandColor": "{{material}}, tono",
+    "construction": "Construcción e instrucción de trabajo",
+    "band": {
+      "none": "Ninguna · pintada entera",
+      "tile": "Azulejo",
+      "mosaic": "Mosaico",
+      "stone": "Piedra natural",
+      "panel": "Panelado",
+      "concrete": "Hormigón"
+    }
   }
 }
