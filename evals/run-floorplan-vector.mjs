@@ -154,7 +154,7 @@ console.log(`\n${pass ? 'GRIND KLARAD' : 'GRIND EJ KLARAD'}\n`);
 
 // ── Väggar som planeraren får ──────────────────────────────────────────────
 // Ends that meet no other wall render as open square corners in the editor.
-const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points), result.fixtures);
+const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points), result.fixtures, result.bodies);
 const loose = unjoinedEnds(plan.walls);
 const kinds = plan.openings.reduce((m, o) => ((m[o.kind] = (m[o.kind] ?? 0) + 1), m), {});
 console.log(`Väggar för planeraren: ${plan.walls.length} väggar, ${plan.walls.length * 2} ändar, ${loose.length} osvetsade · öppningar ${JSON.stringify(kinds)}`);

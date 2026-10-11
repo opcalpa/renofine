@@ -546,8 +546,14 @@ class Grid {
  * is small and most of its edge is THIN; it joins the neighbour it shares the
  * most thin edge with. Never the outside: a pocket open only to the outside is
  * kept as found. Rewrites `labels`/`sizes` in place; returns the root per id.
+ *
+ * Nor is a pocket with the outside across one of its lines and real wall along
+ * a good part of its edge: that is wall body the strip finder could not pair —
+ * a thick corner whose outer face is a curve (Furusundsgatan, the north
+ * corner) — and folding it in would carry the room up into the wall. A
+ * wardrobe against a single-line outer wall keeps folding: its edge is thin.
  */
-function mergeFurniture(g: Grid, labels: Int32Array, sizes: number[], cellArea: number, atDoor: Set<number>): Int32Array {
+function mergeFurniture(g: Grid, labels: Int32Array, sizes: number[], cellArea: number, atDoor: Set<number>, bodies: Set<number>): Int32Array {
   const n = sizes.length;
   const root = new Int32Array(n);
   for (let i = 0; i < n; i++) root[i] = i;
@@ -595,6 +601,10 @@ function mergeFurniture(g: Grid, labels: Int32Array, sizes: number[], cellArea: 
     const area = sizes[id] * cellArea;
     const edge = wallEdge[id] + thinEdge[id];
     if (atDoor.has(id) || area > FURNITURE_MAX_MM2 || !edge || thinEdge[id] / edge < 0.4) continue;
+    if (shared.has(pair(id, 1)) && wallEdge[id] / edge >= 0.3) {
+      bodies.add(id);
+      continue;
+    }
     // Furniture stands in a room someone walks into: a neighbour with a door
     // beats a doorless one (a shaft) whatever the shared edge.
     let best = -1, bestShare = 0, bestDoor = false;
@@ -817,6 +827,11 @@ export interface DetectResult {
   rooms: DetectedRoom[];
   /** Fixed furnishings drawn in the rooms (wardrobes, bathtub, kitchen units), mm. */
   fixtures: Fixture[];
+  /**
+   * Wall body the strip finder could not pair (a thick corner whose outer face
+   * is a curve), as outlines, mm. The wall along a room side reaches across it.
+   */
+  bodies: Point[][];
   debug?: { w: number; h: number; cellMm: number; cells: Uint8Array; labels: Int32Array; rawLabels: Int32Array; root: Int32Array; reachable: number[] };
 }
 
@@ -928,7 +943,8 @@ export function detectPlan(
       }
     }
   }
-  const merged = mergeFurniture(grid, labels, sizes, cellArea, atDoor);
+  const bodyIds = new Set<number>();
+  const merged = mergeFurniture(grid, labels, sizes, cellArea, atDoor, bodyIds);
   const reachable = new Set([...atDoor].map((l) => merged[l]));
   const sheetArea = grid.w * grid.h * cellArea;
   const rooms: DetectedRoom[] = [];
@@ -976,6 +992,9 @@ export function detectPlan(
     doors: doorways.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
     passages: openings.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
     rooms,
+    bodies: [...bodyIds]
+      .filter((id) => merged[id] === id)
+      .map((id) => traceOutline(labels, grid.w, grid.h, id).map((p) => ({ x: p.x * o.cellMm, y: p.y * o.cellMm }))),
     debug: o.debug ? { w: grid.w, h: grid.h, cellMm: o.cellMm, cells: grid.cells, labels, rawLabels, root: merged, reachable: [...reachable] } : undefined,
   };
 }

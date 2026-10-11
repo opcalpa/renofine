@@ -10,6 +10,10 @@
  * becomes a thin wall just outside the floor. Corners are left to the weld
  * step that runs after this one.
  *
+ * Where the far side of that line is wall body (a thick corner the detector
+ * could not pair, see DetectResult.bodies), the wall reaches across the body
+ * instead, so the walls on either side of the corner can weld to it.
+ *
  * Pure, millimetres in and out.
  */
 
@@ -32,7 +36,7 @@ const SIMPLIFY_MM = 60;
 /** Shorter uncovered stretches are drawing slop, not a missing wall. */
 const MIN_RUN_MM = 400;
 const SAMPLE_MM = 100;
-const SQUARE_SIN = Math.sin((4 * Math.PI) / 180);
+const SQUARE_SIN = Math.sin((5 * Math.PI) / 180);
 /** How far outside the floor a wall face may lie and still count as covering it. */
 const COVER_SLOP_MM = 120;
 
@@ -45,11 +49,44 @@ function bandDistance(p: Point, w: Seg): number {
   return Math.abs((p.x - w.x1) * dy - (p.y - w.y1) * dx) / L - w.thicknessMm / 2;
 }
 
+function insidePoly(p: Point, poly: Point[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/** Body cells stop short of the lines around them; a face line is this thick. */
+const FACE_MM = 40;
+const MAX_BODY_MM = 1000;
+
+/**
+ * How far wall body reaches outward from the run [s, e] along an outline edge,
+ * 0 when the far side of the line is no body. Measured to the body's farthest
+ * corner, not along a ray: wall strips cut notches into a body's outline.
+ */
+function bodyDepth(a: Point, u: Point, n: Point, s: number, e: number, bodies: Point[][]): number {
+  const mid = (s + e) / 2;
+  const probe = { x: a.x + u.x * mid + n.x * FACE_MM * 1.5, y: a.y + u.y * mid + n.y * FACE_MM * 1.5 };
+  let depth = 0;
+  for (const body of bodies) {
+    if (!insidePoly(probe, body)) continue;
+    for (const v of body) {
+      const t = (v.x - a.x) * u.x + (v.y - a.y) * u.y;
+      if (t < s - FACE_MM || t > e + FACE_MM) continue;
+      depth = Math.max(depth, (v.x - a.x) * n.x + (v.y - a.y) * n.y);
+    }
+  }
+  return Math.min(depth, MAX_BODY_MM);
+}
+
 function nearFixture(p: Point, fixtures: Fixture[]): boolean {
   return fixtures.some((f) => Math.abs(p.x - f.x) <= f.w / 2 + COVER_SLOP_MM && Math.abs(p.y - f.y) <= f.h / 2 + COVER_SLOP_MM);
 }
 
-export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[]): Seg[] {
+export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[], bodies: Point[][] = []): Seg[] {
   const added: Seg[] = [];
   for (const raw of rooms) {
     const poly = simplifyRing(raw, SIMPLIFY_MM);
@@ -85,11 +122,12 @@ export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[]
         const e = end >= L - SAMPLE_MM * 1.5 ? L : end;
         runStart = null;
         if (e - s < MIN_RUN_MM) return;
-        const off = OUTLINE_WALL_MM / 2;
+        const thickness = Math.max(OUTLINE_WALL_MM, bodyDepth(a, u, n, s, e, bodies));
+        const off = thickness / 2;
         added.push({
           x1: a.x + u.x * s + n.x * off, y1: a.y + u.y * s + n.y * off,
           x2: a.x + u.x * e + n.x * off, y2: a.y + u.y * e + n.y * off,
-          thicknessMm: OUTLINE_WALL_MM,
+          thicknessMm: thickness,
         });
       };
       for (let t = SAMPLE_MM / 2; t < L; t += SAMPLE_MM) {

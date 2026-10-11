@@ -11187,7 +11187,7 @@ lärt sig köra om det. **Motbevisförsök:** samma omlayout-fälla som `planner
 
 ---
 id: vector-import-curved-wall-corners
-status: todo
+status: done
 priority: P1
 tags: [spaceplanner, import, bugfix, pelare-basal, carl-request]
 created: 2026-10-11
@@ -11206,6 +11206,15 @@ acceptabelt, men `edgeRuns.wallPages` bör slå ihop nästan-kollineära bitar t
 lägg till i `evals/floorplan-raster-facit`-mönstret. **Motbevisförsök:** kan hörnet vara två raka
 linjer i PDF:en? Nej, skärmbilden visar en mjuk båge i den importerade bakgrunden och "arcs" är
 exakt det kodvägen gör med den.
+**Utfall 2026-10-11 (Opus):** rotorsaken i kortet var FEL. I PDF:en är varje kurva en egen bana
+(`M C`), aldrig del av en sluten väggkontur; de enda slutna kurvbanorna är sex hela cirklar. Bågen är
+ett avfasat YTTERhörn (Carl: "visuell på utsidan, rumslinjen rak"). Det verkliga felet: hörnpartiet
+(0,6×0,6 m massiv vägg) hittades inte som väggremsa, blev en ficka och vecks in i köket som
+"inredning" (`mergeFurniture`). Fix: en ficka mot utsidan med ≥30 % riktig vägg i kanten är
+väggkropp (`DetectResult.bodies`), och `outlineWalls` ger rumssidan mot den fickans hela tjocklek, så
+snäpp/svets binder ihop de norra väggarna. Facit: Kök 40,0→39,8 m² (tungan borta), väggvyn 13→12
+sidor, osvetsade ändar 31→29, övriga rum oförändrade, raster-evalen identisk, e2e grön. Rakt hörn
+i stället för avfasat på utsidan (bågen ritas inte som vägg).
 
 ---
 id: floor-materials-look-like-what-they-are
