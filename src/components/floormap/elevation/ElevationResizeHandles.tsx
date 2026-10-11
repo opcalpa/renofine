@@ -56,7 +56,7 @@ export function ElevationResizeHandles({ shape, box, scale, direction, wallHeigh
       stage.setPointersPositions(ev);
       const p = layer.getRelativePointerPosition();
       if (!p) return;
-      const free = ev.metaKey || ev.ctrlKey;
+      const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
       const step = (mm: number) => Math.max(MIN_OBJECT_MM, free ? Math.round(mm) : Math.round(mm / STEP_MM) * STEP_MM);
       const shapes = useFloorMapStore.getState().shapes;
       const current = shapes.find((s) => s.id === shape.id);

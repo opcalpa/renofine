@@ -52,6 +52,7 @@ import { isUnifiedObjectShape, objectColor, worldFromWallRelative } from './edit
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { snapAlongWall } from './editor/objects/objectSnap';
+import { SnapToggle } from './editor/SnapToggle';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { isEditorV2Enabled } from './editor/flag';
@@ -2082,6 +2083,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
               <div className="w-px h-6 bg-gray-200 mx-1" />
             </>
           )}
+          {editorV2 && <SnapToggle className="mr-1 shadow-none" side="bottom" />}
           <Button variant="ghost" size="icon" onClick={handleZoomOut}>
             <ZoomOut className="h-4 w-4" />
           </Button>
@@ -3085,7 +3087,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         let constrainedX = Math.max(minX, Math.min(maxX, node.x()));
 
                         // Snap like the plan (Cmd/Ctrl held: free).
-                        const free = e.evt.metaKey || e.evt.ctrlKey;
+                        const free = e.evt.metaKey || e.evt.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
                         if (!free && obj.type !== 'text') {
                           const snapped = snapElevationDrag(obj, constrainedX, constrainedY, displayWidth, displayHeight);
                           constrainedX = Math.max(minX, Math.min(maxX, snapped.x));

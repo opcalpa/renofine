@@ -37,8 +37,10 @@ export interface ProjectSettings {
   // Grid visibility
   gridVisible: boolean;
   
-  // Snap to grid enabled
+  // Wall snapping: ends, junctions, alignment, 45°, grid (the magnet's first switch)
   snapEnabled: boolean;
+  // Object snapping: edge to edge, blue distance guides, wall-view heights (the magnet's second switch)
+  objectSnapEnabled: boolean;
   
   // Additional workspace preferences
   showDimensions: boolean; // Auto-show dimension labels
@@ -53,13 +55,33 @@ export interface ProjectSettings {
   canvasMarginMeters: number; // Margin outside grid area
 }
 
+/** The magnet's switches are a per-person habit: they outlive a reload. */
+const SNAP_PREF_KEY = 'renofine.snap';
+function readSnapPref(which: 'walls' | 'objects'): boolean {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SNAP_PREF_KEY) : null;
+    const prefs = raw ? (JSON.parse(raw) as Partial<Record<'walls' | 'objects', boolean>>) : {};
+    return prefs[which] !== false;
+  } catch {
+    return true;
+  }
+}
+function writeSnapPrefs(walls: boolean, objects: boolean): void {
+  try {
+    localStorage.setItem(SNAP_PREF_KEY, JSON.stringify({ walls, objects }));
+  } catch {
+    // Private mode / blocked storage: the switch still works for this session.
+  }
+}
+
 // Default project settings
 const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
   scale: '1:100',
   unit: 'mm',
   gridInterval: 100, // 10cm default - smooth for furniture, walls snap well
   gridVisible: true,
-  snapEnabled: true,
+  snapEnabled: readSnapPref('walls'),
+  objectSnapEnabled: readSnapPref('objects'),
   showDimensions: false, // Off by default - hover tooltip shows dimensions instead
   showAreaLabels: true,
   showSurfacePatterns: true,
@@ -211,6 +233,8 @@ interface FloorMapStore {
   setGridInterval: (interval: number) => void;
   toggleGrid: () => void;
   toggleSnap: () => void;
+  /** Set the magnet's two switches (walls / objects); either may be left out. */
+  setSnap: (next: { walls?: boolean; objects?: boolean }) => void;
   toggleDimensions: () => void;
   toggleAreaLabels: () => void;
   toggleSurfacePatterns: () => void;
@@ -1101,12 +1125,18 @@ export const useFloorMapStore = create<FloorMapStore>((set, get) => ({
     },
   })),
   
-  toggleSnap: () => set((state) => ({
-    projectSettings: {
-      ...state.projectSettings,
-      snapEnabled: !state.projectSettings.snapEnabled,
-    },
-  })),
+  toggleSnap: () => set((state) => {
+    const snapEnabled = !state.projectSettings.snapEnabled;
+    writeSnapPrefs(snapEnabled, state.projectSettings.objectSnapEnabled);
+    return { projectSettings: { ...state.projectSettings, snapEnabled } };
+  }),
+
+  setSnap: (next) => set((state) => {
+    const snapEnabled = next.walls ?? state.projectSettings.snapEnabled;
+    const objectSnapEnabled = next.objects ?? state.projectSettings.objectSnapEnabled;
+    writeSnapPrefs(snapEnabled, objectSnapEnabled);
+    return { projectSettings: { ...state.projectSettings, snapEnabled, objectSnapEnabled } };
+  }),
   
   toggleDimensions: () => set((state) => ({
     projectSettings: {

@@ -1,6 +1,7 @@
 /**
  * Top-bar view settings for the v2 editor (Figma-style view menu):
- * grid, snap, wall dimensions, room area labels and display unit.
+ * grid, wall dimensions, room area labels and display unit. (Snapping lives
+ * on the magnet beside the zoom.)
  * Only affects what is SHOWN — drawing defaults stay in contextual UI.
  */
 
@@ -44,7 +45,6 @@ export const ViewSettingsPopover = () => {
     projectSettings,
     toggleGrid,
     setGridInterval,
-    toggleSnap,
     toggleDimensions,
     toggleAreaLabels,
     toggleSurfacePatterns,
@@ -117,17 +117,6 @@ export const ViewSettingsPopover = () => {
               </Select>
             </div>
           )}
-
-          <div className="flex items-center justify-between">
-            <Label htmlFor="v2-snap" className="text-sm font-normal">
-              {t('canvas.snapToGrid', 'Snäpp till rutnät')}
-            </Label>
-            <Switch
-              id="v2-snap"
-              checked={projectSettings.snapEnabled}
-              onCheckedChange={toggleSnap}
-            />
-          </div>
 
           <Separator />
 

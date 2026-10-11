@@ -10970,10 +10970,17 @@ inte ändrar bredd. Hjälper rutnätet? Väggvyn har inget. Verifiera med e2e-de
 
 ---
 id: snap-magnet-toggle
-status: todo
+status: done
 priority: P3
 tags: [spaceplanner, snap, ux, carl-request]
 created: 2026-10-11
+
+**Utfall 2026-10-11:** `editor/SnapToggle.tsx` bredvid zoomen i planen och i väggvyns topprad: klick =
+allt av/på (toast), pilen = "Väggar och hörn" / "Objekt kant i kant". Nytt
+`projectSettings.objectSnapEnabled` + `setSnap`; båda sparas per person i localStorage
+(`renofine.snap`). Objektbrytaren stänger kant-i-kant, guider, 50 mm-steg och väggvyns höjdsnäpp men
+INTE väggfästet (då skulle skåp lossna från väggen och försvinna ur väggvyn). Visning-raden "Snäpp
+till rutnät" borttagen (den stängde all väggsnäpp). Cmd släpper fortfarande ett drag.
 ---
 ## En magnetknapp vid zoomen: av/på för all snäpp, två brytare under, "håll Cmd"-tips
 Carl 2026-10-11 frågade om objektsnäpp går att slå av/på "via topp menyn bredvid zoom eller liknande

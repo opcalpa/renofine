@@ -277,6 +277,8 @@ export class SelectTool extends BaseTool {
     const releaseMargin = captureMargin + 15 / zoom;
 
     const size = objectSize(shape);
+    // The magnet's object switch (or Cmd) frees the edges; hanging on a wall stays.
+    const objFree = e.metaOrCtrl || !store.projectSettings.objectSnapEnabled;
     let snapped: ReturnType<typeof trySnapObjectToWall> = null;
     if (!e.metaOrCtrl && def.wallBehavior.attachesToWall) {
       snapped = trySnapObjectToWall(
@@ -292,7 +294,7 @@ export class SelectTool extends BaseTool {
 
     if (snapped) {
       let { wallRelative, center, rotation } = snapped;
-      const start = snapAlongWall(shape.id, wallRelative, store.shapes, edgeSnapWorld / worldPerMm());
+      const start = objFree ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, store.shapes, edgeSnapWorld / worldPerMm());
       const wall = store.shapes.find((s) => s.id === wallRelative.wallId);
       if (start !== wallRelative.distanceFromWallStart && wall) {
         wallRelative = { ...wallRelative, distanceFromWallStart: start };
@@ -300,10 +302,10 @@ export class SelectTool extends BaseTool {
         if (placed) ({ center, rotation } = placed);
       }
       execute('object.moveTo', { id: shape.id, center, rotation, wallRelative });
-      ui.setSnapFeedback([], alongWallGuides(shape.id, wallRelative, useFloorMapStore.getState().shapes));
+      ui.setSnapFeedback([], objFree ? [] : alongWallGuides(shape.id, wallRelative, useFloorMapStore.getState().shapes));
       this.drag = { ...this.drag, attached: true };
     } else {
-      const free = e.metaOrCtrl
+      const free = objFree
         ? { center: target, guides: [] }
         : snapFreeObject(shape, target, store.shapes, store.currentPlanId, edgeSnapWorld);
       execute('object.moveTo', {
@@ -333,7 +335,8 @@ export class SelectTool extends BaseTool {
     const ppm = worldPerMm();
     const zoom = store.viewState.zoom || 1;
     const thresholdMm = EDGE_SNAP_PX / zoom / ppm;
-    const step = (mm: number) => Math.max(MIN_OBJECT_MM, e.metaOrCtrl ? Math.round(mm) : Math.round(mm / RESIZE_STEP_MM) * RESIZE_STEP_MM);
+    const objFree = e.metaOrCtrl || !store.projectSettings.objectSnapEnabled;
+    const step = (mm: number) => Math.max(MIN_OBJECT_MM, objFree ? Math.round(mm) : Math.round(mm / RESIZE_STEP_MM) * RESIZE_STEP_MM);
     const rel = shape.wallRelative;
     const wall = rel ? store.shapes.find((s) => s.id === rel.wallId) : undefined;
     const at = wall ? onWallMm(wall, e.world) : null;
@@ -343,7 +346,7 @@ export class SelectTool extends BaseTool {
     if (rel && wall && at && wallEnd) {
       // Width along the wall: the fixed end is where the gesture started.
       const fixed = wallEnd === 'end' ? rel.distanceFromWallStart : rel.distanceFromWallStart + rel.width;
-      const edgeAt = e.metaOrCtrl ? { edge: at.along, snapped: false } : snapWallEdge(id, rel, store.shapes, at.along, thresholdMm);
+      const edgeAt = objFree ? { edge: at.along, snapped: false } : snapWallEdge(id, rel, store.shapes, at.along, thresholdMm);
       const raw = wallEnd === 'end' ? edgeAt.edge - fixed : fixed - edgeAt.edge;
       // Never past the corner face or into the next unit: rounding up stops there.
       const range = wallGapAround(id, rel, store.shapes);
@@ -368,7 +371,7 @@ export class SelectTool extends BaseTool {
       const extent = edge === 'left' || edge === 'right' ? start.width : start.depth ?? start.width;
       const fixed = center[axis] - (sign * extent * ppm) / 2;
       const raw = e.world[axis];
-      const snappedEdge = e.metaOrCtrl
+      const snappedEdge = objFree
         ? { edge: raw, snapped: false }
         : snapFreeEdge(shape, axis, fixed, raw, store.shapes, store.currentPlanId, EDGE_SNAP_PX / zoom);
       const mm = ((snappedEdge.edge - fixed) * sign) / ppm;

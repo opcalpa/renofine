@@ -141,4 +141,28 @@ test('väggvyn: ett underskåp som dras intill ett annat fastnar kant i kant, Cm
     const [na, nb] = await cabinets(page);
     return Math.abs(gapOf(na.rel!, nb.rel!));
   }).toBeGreaterThan(5);
+
+  // The magnet beside the zoom: off means free without Cmd, and it is remembered.
+  await page.getByTestId('snap-toggle-button').click();
+  await expect(page.getByTestId('snap-toggle-button')).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => localStorage.getItem('renofine.snap'))).toBe('{"walls":false,"objects":false}');
+  const boxB3 = (await boxOf(page, b.id))!;
+  const gx = boxB3.x + boxB3.width / 2, gy = boxB3.y + boxB3.height / 2;
+  await page.mouse.move(gx, gy);
+  await page.mouse.down();
+  await page.mouse.move(gx + away / 2, gy, { steps: 4 });
+  await page.mouse.move(gx + away, gy, { steps: 4 });
+  await page.mouse.move(gx + (aIsLeft ? -2 : 2), gy, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => {
+    const [na, nb] = await cabinets(page);
+    return Math.abs(gapOf(na.rel!, nb.rel!));
+  }).toBeGreaterThan(5);
+  expect(await guidesShown(page)).toBe(false);
+
+  // Its menu holds the two switches; objects back on snaps again.
+  await page.getByTestId('snap-toggle-menu').click();
+  await page.getByTestId('snap-objects').click();
+  await expect(page.getByTestId('snap-toggle-button')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('renofine.snap'))).toBe('{"walls":false,"objects":true}');
 });

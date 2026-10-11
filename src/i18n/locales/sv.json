@@ -9042,5 +9042,18 @@
     "productPlaceholder": "Bestå matt…",
     "hex": "Färg på ritningen (hex)",
     "ncsHint": "NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller."
+  },
+  "snap": {
+    "title": "Snäpp",
+    "walls": "Väggar och hörn",
+    "wallsHint": "Ändar, linjering, 45°, rutnät",
+    "objects": "Objekt kant i kant",
+    "objectsHint": "Mot grannar och väggyta, höjder i väggvyn",
+    "hold": "Håll {{key}} medan du drar för att släppa en gång.",
+    "settings": "Snäppinställningar",
+    "offToast": "Snäpp av. När det är på: håll {{key}} för att släppa ett drag.",
+    "onToast": "Snäpp på",
+    "titleOn": "Snäpp på · klicka för att stänga av ({{key}} släpper ett drag)",
+    "titleOff": "Snäpp av · klicka för att slå på"
   }
 }

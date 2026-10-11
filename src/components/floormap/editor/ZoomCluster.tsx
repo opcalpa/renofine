@@ -1,5 +1,6 @@
 /**
- * Bottom-right zoom cluster (Figma convention): − / percent menu / +.
+ * Bottom-right zoom cluster (Figma convention): − / percent menu / +, with
+ * the snap magnet beside it.
  * Zooming keeps the viewport center fixed; the percent menu offers
  * fit-to-plan and zoom-to-100%.
  */
@@ -15,6 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useFloorMapStore } from '../store';
 import { calculateFitToContent } from '../canvas/utils/fitToContent';
+import { SnapToggle } from './SnapToggle';
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
@@ -55,53 +57,56 @@ export const ZoomCluster = ({ containerSize }: ZoomClusterProps) => {
   };
 
   return (
-    <div
-      className="absolute bottom-4 right-20 z-30 flex items-center rounded-lg border bg-white shadow-lg"
-      data-testid="zoom-cluster"
-    >
-      <button
-        className="flex h-9 w-9 items-center justify-center rounded-l-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-        title={t('floormap.zoom.out', 'Zooma ut')}
-        onClick={() => setZoomCentered(zoom / ZOOM_STEP)}
+    <div className="absolute bottom-4 right-20 z-30 flex items-center gap-2">
+      <SnapToggle />
+      <div
+        className="flex items-center rounded-lg border bg-white shadow-lg"
+        data-testid="zoom-cluster"
       >
-        <Minus className="h-4 w-4" />
-      </button>
+        <button
+          className="flex h-9 w-9 items-center justify-center rounded-l-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          title={t('floormap.zoom.out', 'Zooma ut')}
+          onClick={() => setZoomCentered(zoom / ZOOM_STEP)}
+        >
+          <Minus className="h-4 w-4" />
+        </button>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            className="flex h-9 min-w-[64px] items-center justify-center gap-1 px-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
-            title={t('floormap.zoom.menu', 'Zoomalternativ')}
-          >
-            {Math.round(zoom * 100)}%
-            <ChevronDown className="h-3 w-3 opacity-60" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" side="top" className="w-52">
-          <DropdownMenuItem onClick={fitToPlan}>
-            {t('floormap.zoom.fit', 'Anpassa till ritningen')}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setZoomCentered(1)}>
-            {t('floormap.zoom.to100', 'Zooma till 100 %')}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setZoomCentered(zoom * ZOOM_STEP)}>
-            {t('floormap.zoom.in', 'Zooma in')}
-            <DropdownMenuShortcut>+</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setZoomCentered(zoom / ZOOM_STEP)}>
-            {t('floormap.zoom.out', 'Zooma ut')}
-            <DropdownMenuShortcut>−</DropdownMenuShortcut>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className="flex h-9 min-w-[64px] items-center justify-center gap-1 px-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
+              title={t('floormap.zoom.menu', 'Zoomalternativ')}
+            >
+              {Math.round(zoom * 100)}%
+              <ChevronDown className="h-3 w-3 opacity-60" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" side="top" className="w-52">
+            <DropdownMenuItem onClick={fitToPlan}>
+              {t('floormap.zoom.fit', 'Anpassa till ritningen')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setZoomCentered(1)}>
+              {t('floormap.zoom.to100', 'Zooma till 100 %')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setZoomCentered(zoom * ZOOM_STEP)}>
+              {t('floormap.zoom.in', 'Zooma in')}
+              <DropdownMenuShortcut>+</DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setZoomCentered(zoom / ZOOM_STEP)}>
+              {t('floormap.zoom.out', 'Zooma ut')}
+              <DropdownMenuShortcut>−</DropdownMenuShortcut>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-      <button
-        className="flex h-9 w-9 items-center justify-center rounded-r-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-        title={t('floormap.zoom.in', 'Zooma in')}
-        onClick={() => setZoomCentered(zoom * ZOOM_STEP)}
-      >
-        <Plus className="h-4 w-4" />
-      </button>
+        <button
+          className="flex h-9 w-9 items-center justify-center rounded-r-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          title={t('floormap.zoom.in', 'Zooma in')}
+          onClick={() => setZoomCentered(zoom * ZOOM_STEP)}
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 };

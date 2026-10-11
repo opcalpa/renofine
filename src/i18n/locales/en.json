@@ -9042,5 +9042,18 @@
     "productPlaceholder": "e.g. matt finish…",
     "hex": "Colour on the drawing (hex)",
     "ncsHint": "NCS has no open colour table: pick the nearest shade for the drawing, the code is what counts."
+  },
+  "snap": {
+    "title": "Snapping",
+    "walls": "Walls and corners",
+    "wallsHint": "Ends, alignment, 45°, grid",
+    "objects": "Objects edge to edge",
+    "objectsHint": "To neighbours and the wall face, heights in the wall view",
+    "hold": "Hold {{key}} while dragging to let go once.",
+    "settings": "Snap settings",
+    "offToast": "Snapping off. When it is on, hold {{key}} to let go for one drag.",
+    "onToast": "Snapping on",
+    "titleOn": "Snapping on · click to turn off ({{key}} lets go for one drag)",
+    "titleOff": "Snapping off · click to turn on"
   }
 }
