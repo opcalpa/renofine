@@ -10,7 +10,11 @@ import { openDemoPlanner } from './lib/demoPlanner';
 
 type Sides = { front?: { color?: string | null; lower?: { material: string; heightMM: number } | null }; back?: unknown };
 const sidesOf = (page: Page, id: string) =>
-  page.evaluate((id) => (window.__rfEditorDebug!.getShapes().find((s) => s.id === id) as { sides?: Sides })?.sides ?? null, id);
+  page.evaluate(
+    // The wall view unmounts the plan's debug hook; the test keeps a copy.
+    (id) => ((((window as unknown as { __keepDbg?: typeof window.__rfEditorDebug }).__keepDbg ?? window.__rfEditorDebug)!.getShapes().find((s) => s.id === id) as { sides?: Sides })?.sides ?? null),
+    id
+  );
 
 test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar bandet, chipet öppnar panelen', async ({ page }) => {
   await openDemoPlanner(page, { blank: true });
@@ -49,6 +53,7 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
   // Tiles to 2 050 on the room side, sage paint above: two undo steps.
   await page.getByTestId('wall-front-band').selectOption('tile');
   await expect.poll(() => sidesOf(page, south)).toMatchObject({ front: { lower: { material: 'tile', heightMM: 2050 } } });
+  await page.getByTestId('wall-front-paint-presets').click();
   await page.getByTestId('wall-front-paint-salvia').click();
   await expect.poll(() => sidesOf(page, south)).toMatchObject({ front: { color: '#a8b59b' } });
   await panel.locator('header h3').click();
@@ -70,6 +75,43 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
     )
     .toBe(true);
   await expect(page.getByTestId('wall-surface-chip')).toContainText('Kakel 2 050');
+
+  // The band's top edge drags: down toward 1 200 it catches there, one undo step.
+  await page.getByTestId('wall-details-close').click();
+  await expect(panel).toBeHidden();
+  const gripAt = () =>
+    page.evaluate(() => {
+      type N = { getClientRect: () => { x: number; y: number; width: number; height: number }; getStage: () => { container: () => HTMLElement } };
+      const st = (window as unknown as { Konva: { stages: { findOne: (s: string) => N | undefined }[] } }).Konva.stages;
+      for (const s of st) {
+        const n = s.findOne('.elevation-band-grip');
+        if (n) {
+          const r = n.getClientRect();
+          const c = n.getStage().container().getBoundingClientRect();
+          return { x: c.left + r.x + r.width * 0.3, y: c.top + r.y + r.height / 2, width: r.width };
+        }
+      }
+      return null;
+    });
+  await expect.poll(async () => {
+    const a = JSON.stringify(await gripAt());
+    await page.waitForTimeout(150);
+    return a !== 'null' && a === JSON.stringify(await gripAt());
+  }).toBe(true);
+  const grip = (await gripAt())!;
+  const pxPerMm = grip.width / 5000;
+  await page.mouse.move(grip.x, grip.y);
+  await page.mouse.down();
+  await page.mouse.move(grip.x, grip.y + 400 * pxPerMm, { steps: 4 });
+  await page.mouse.move(grip.x, grip.y + 840 * pxPerMm, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => (await sidesOf(page, south))?.front?.lower?.heightMM).toBe(1200);
+  await expect(page.getByTestId('wall-surface-chip')).toContainText('Kakel 1 200');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await sidesOf(page, south))?.front?.lower?.heightMM).toBe(2050);
+  await page.getByTestId('wall-surface-chip').click();
+  await expect(panel).toBeVisible();
+
   // Escape closes the panel, not the wall view; the chip brings it back.
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();

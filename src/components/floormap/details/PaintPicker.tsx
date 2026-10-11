@@ -12,10 +12,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Palette, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { cleanPaint, isStandardCode, paintSpecOf, normaliseHex, paintLabel, type PaintColour, type PaintSpec } from '@/lib/paintColour';
-import { WALL_PAINT_CHIPS, wallPaintChip } from '../utils/roomFinish';
+import { cleanPaint, isStandardCode, paintSpecOf, normaliseHex, paintLabel, type PaintSpec } from '@/lib/paintColour';
+import { PAINT_PALETTES, paletteChip } from '../utils/paintPalettes';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useFloorMapStore } from '../store';
 import { projectPaints } from '../utils/projectPaints';
 import { TextField } from './panelParts';
@@ -43,6 +44,11 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
   const shown = current ?? normaliseHex(inheritedHex);
   const label = paintLabel(spec);
   const [open, setOpen] = useState(!!label);
+  const [presetsOpen, setPresetsOpen] = useState(false);
+  // Bumped when a hex typed in the code field became the colour: the field shows the code again.
+  const [codeFieldKey, setCodeFieldKey] = useState(0);
+  const [paletteId, setPaletteId] = useState(PAINT_PALETTES[0].id);
+  const palette = PAINT_PALETTES.find((p) => p.id === paletteId) ?? PAINT_PALETTES[0];
 
   // The native picker reports every drag step as 'input'; only its 'change'
   // (picker closed / value settled) becomes one undo step.
@@ -67,49 +73,23 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
     onSpec(specOf(cleanPaint({ ...spec, [field]: value || null })));
   };
   const chipName = (h: string | null) => {
-    const chip = wallPaintChip(h);
+    const chip = paletteChip(h);
     return chip ? t(chip.labelKey, chip.fallback) : h;
   };
 
   return (
     <div data-testid={`${testPrefix}-picker`}>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {WALL_PAINT_CHIPS.map((c) => {
-          const active = current === c.hex;
-          return (
-            <button
-              key={c.hex}
-              type="button"
-              disabled={disabled}
-              // Clicking the active swatch takes the colour off; the code stays.
-              onClick={() => onHex(active ? null : c.hex)}
-              title={t(c.labelKey, c.fallback)}
-              aria-label={t(c.labelKey, c.fallback)}
-              aria-pressed={active}
-              data-testid={`${testPrefix}-${c.fallback.toLowerCase()}`}
-              className={cn(
-                'h-6 w-6 rounded-full border border-black/15 transition-transform hover:scale-110',
-                active && 'ring-2 ring-primary ring-offset-2',
-                !current && inheritedHex && normaliseHex(inheritedHex) === c.hex && 'ring-1 ring-gray-400 ring-offset-1'
-              )}
-              style={{ backgroundColor: c.hex }}
-            />
-          );
-        })}
-        {/* Any colour: the system picker, full RGB. */}
+      <div className="flex items-center gap-2">
+        {/* The colour itself: a click opens the system picker (full RGB, and its own hex field). */}
         <label
           title={t('paint.custom', 'Egen kulör')}
           className={cn(
-            'relative flex h-6 w-6 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-black/15 transition-transform hover:scale-110',
-            current && !WALL_PAINT_CHIPS.some((c) => c.hex === current) && 'ring-2 ring-primary ring-offset-2',
+            'relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-black/15 transition-transform hover:scale-105',
+            !current && shown && 'border-dashed border-gray-400',
             disabled && 'pointer-events-none opacity-50'
           )}
-          style={{
-            background:
-              current && !WALL_PAINT_CHIPS.some((c) => c.hex === current)
-                ? current
-                : 'conic-gradient(#e11d48, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #e11d48)',
-          }}
+          style={{ background: shown ?? 'conic-gradient(#e11d48, #f59e0b, #84cc16, #06b6d4, #6366f1, #d946ef, #e11d48)' }}
+          data-testid={`${testPrefix}-swatch`}
         >
           <input
             type="color"
@@ -121,6 +101,77 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
             ref={customRef}
           />
         </label>
+        <Popover open={presetsOpen} onOpenChange={setPresetsOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              disabled={disabled}
+              data-testid={`${testPrefix}-presets`}
+              className="flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              <Palette className="h-3.5 w-3.5" />
+              {t('paint.presets', 'Förval')}
+              <ChevronDown className="h-3 w-3 opacity-60" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="z-[300] w-60 p-3">
+            {PAINT_PALETTES.length > 1 && (
+              <div className="mb-2 flex flex-wrap gap-1">
+                {PAINT_PALETTES.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPaletteId(p.id)}
+                    className={cn('h-6 rounded-full border px-2 text-[11px]', palette.id === p.id && 'border-primary bg-primary/5 text-primary')}
+                  >
+                    {t(p.labelKey, p.fallback)}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{t(palette.labelKey, palette.fallback)}</p>
+            <div className="grid grid-cols-6 gap-1.5">
+              {palette.chips.map((c) => {
+                const active = current === c.hex;
+                return (
+                  <button
+                    key={c.hex}
+                    type="button"
+                    onClick={() => {
+                      onHex(c.hex);
+                      setPresetsOpen(false);
+                    }}
+                    title={t(c.labelKey, c.fallback)}
+                    aria-label={t(c.labelKey, c.fallback)}
+                    aria-pressed={active}
+                    data-testid={`${testPrefix}-${c.fallback.toLowerCase()}`}
+                    className={cn(
+                      'h-7 w-7 rounded-full border border-black/15 transition-transform hover:scale-110',
+                      active && 'ring-2 ring-primary ring-offset-2'
+                    )}
+                    style={{ backgroundColor: c.hex }}
+                  />
+                );
+              })}
+            </div>
+            {current && (
+              <button
+                type="button"
+                onClick={() => {
+                  onHex(null);
+                  setPresetsOpen(false);
+                }}
+                data-testid={`${testPrefix}-clear`}
+                className="mt-2.5 text-[11px] text-gray-500 underline-offset-2 hover:underline"
+              >
+                {inheritedHex ? t('paint.inherit', 'Ingen egen färg (ärv rummets)') : t('paint.none', 'Ingen färg')}
+              </button>
+            )}
+          </PopoverContent>
+        </Popover>
+        <span className="min-w-0 flex-1 truncate text-xs text-gray-600" data-testid={`${testPrefix}-name`}>
+          {current ? chipName(current) : shown ? t('paint.inherited', 'Ärver {{name}}', { name: chipName(shown) }) : t('paint.noColour', 'Ingen färg vald')}
+        </span>
       </div>
 
       {recent.length > 0 && (
@@ -173,11 +224,18 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
         <div className="mt-2 grid grid-cols-2 gap-2">
           <div className="col-span-2">
             <TextField
+              key={codeFieldKey}
               label={t('paint.code', 'Kulörkod')}
               value={spec?.code ?? ''}
-              placeholder="NCS S 0502-Y, RAL 9010"
+              placeholder="NCS S 0502-Y, RAL 9010, #e8e4da"
               disabled={disabled}
-              onCommit={(v) => setField('code', v)}
+              // A hex typed here is the drawing's colour, not a code.
+              onCommit={(v) => {
+                if (normaliseHex(v) && v.trim().startsWith('#')) {
+                  onHex(normaliseHex(v));
+                  setCodeFieldKey((k) => k + 1);
+                } else setField('code', v);
+              }}
             />
             {spec?.code && !isStandardCode(spec.code) && (
               <p className="mt-0.5 text-[11px] text-gray-500">{t('paint.ownCode', 'Sparas som skrivet (inte NCS eller RAL)')}</p>
@@ -186,16 +244,6 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
           <TextField label={t('paint.brand', 'Fabrikat')} value={spec?.brand ?? ''} placeholder="Alcro, Beckers…" disabled={disabled} onCommit={(v) => setField('brand', v)} />
           <TextField label={t('paint.product', 'Produkt')} value={spec?.product ?? ''} placeholder={t('paint.productPlaceholder', 'Bestå matt…')} disabled={disabled} onCommit={(v) => setField('product', v)} />
           <div className="col-span-2">
-            <TextField
-              label={t('paint.hex', 'Färg på ritningen (hex)')}
-              value={current ?? ''}
-              placeholder="#e8e4da"
-              disabled={disabled}
-              onCommit={(v) => {
-                const h = normaliseHex(v);
-                if (h || !v) onHex(h);
-              }}
-            />
             {spec?.code?.startsWith('NCS') && (
               <p className="mt-0.5 text-[11px] text-gray-500">{t('paint.ncsHint', 'NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller.')}</p>
             )}

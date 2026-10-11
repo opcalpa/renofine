@@ -9040,8 +9040,15 @@
     "brand": "Make",
     "product": "Product",
     "productPlaceholder": "e.g. matt finish…",
-    "hex": "Colour on the drawing (hex)",
-    "ncsHint": "NCS has no open colour table: pick the nearest shade for the drawing, the code is what counts."
+    "ncsHint": "NCS has no open colour table: pick the nearest shade for the drawing, the code is what counts.",
+    "presets": "Presets",
+    "inherit": "No colour of its own (use the room's)",
+    "none": "No colour",
+    "inherited": "Uses {{name}}",
+    "noColour": "No colour chosen",
+    "palette": {
+      "common": "Common wall colours"
+    }
   },
   "snap": {
     "title": "Snapping",

@@ -9040,8 +9040,15 @@
     "brand": "Fabrikat",
     "product": "Produkt",
     "productPlaceholder": "Bestå matt…",
-    "hex": "Färg på ritningen (hex)",
-    "ncsHint": "NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller."
+    "ncsHint": "NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller.",
+    "presets": "Förval",
+    "inherit": "Ingen egen färg (ärv rummets)",
+    "none": "Ingen färg",
+    "inherited": "Ärver {{name}}",
+    "noColour": "Ingen färg vald",
+    "palette": {
+      "common": "Vanliga väggfärger"
+    }
   },
   "snap": {
     "title": "Snäpp",

@@ -10996,10 +10996,16 @@ känns lika vid alla zoomnivåer; behovet är "inte nu", och det täcker knappen
 
 ---
 id: paint-picker-hex-and-presets-behind-buttons
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, ux, carl-request]
 created: 2026-10-11
+
+**Utfall 2026-10-11:** väljarens rad = färgprovet (öppnar systemets väljare, RGB/HEX där) + "Förval"
+(palett-popover, `utils/paintPalettes.ts`, en palett i dag, flikar visas vid fler) + färgens namn.
+Hex-fältet borta; "#336699" i kodfältet blir färgen och kodfältet visar koden igen. "Ingen egen färg
+(ärv rummets)" i förvalen. Väggvyn: bandets överkant dras (`elevation/ElevationBandHandle.tsx`, 50 mm,
+fångar 900/1 200/1 400/2 050/2 100, ett ångra-steg); dubbelklick på kanten öppnar Väggdetaljer.
 ---
 ## Kulörväljaren: hex in i färghjulet, förvalen bakom en knapp, bandhöjden dras i väggvyn
 Carl 2026-10-11 på väljaren: "ska inte hex gömma sig bland denna rgb knapp, inni i den. Ska preset valen
@@ -11157,3 +11163,17 @@ scope)`), ett ångra-steg för gruppen, speglas till floor_spec/wall_spec per ru
 eller Esc; "fråga inte igen för färg i det här projektet" per typ. **Motbevisförsök:** räcker
 markera-flera + ändra? Det kräver att man vet i förväg; erbjudandet kommer när man redan ser
 resultatet på en vägg, vilket är när man bestämmer sig.
+
+---
+id: vector-import-test-wall-view-grip-flake
+status: todo
+priority: P3
+tags: [test, spaceplanner, bugfix]
+created: 2026-10-11
+---
+## e2e `planner-vector-import` faller 2 av 3 på main: storleksgreppet i väggvyn hittas inte
+`e2e/planner-vector-import.spec.ts:186` (`findGrip('elev-resize-…')`). Mätt 2026-10-11: 2/3 fel på ren
+main, samma med varje diff i dag — inte en regression, men testet maskerar riktiga fel eftersom alla
+lärt sig köra om det. **Motbevisförsök:** samma omlayout-fälla som `planner-elevation-snap` hade
+(väggvyn skalas om när en panel stängs, greppets position mäts mitt i)? Troligt: lägg samma
+"vänta tills positionen står still"-poll före `findGrip`, mät 10 körningar före/efter.

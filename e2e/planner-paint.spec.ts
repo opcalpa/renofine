@@ -63,6 +63,7 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
   const front = page.getByTestId('wall-side-front');
   await expect(front.locator('h4')).toHaveText(/Mot Kök/);
 
+  await page.getByTestId('wall-front-paint-presets').click();
   await page.getByTestId('wall-front-paint-vit').click();
   await page.getByTestId('wall-front-paint-more').click();
   const code = front.getByLabel('Kulörkod');
@@ -100,11 +101,17 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
   await recent.click();
   await expect.poll(() => roomOf(page)).toEqual({ hex: '#f4f3ef', paint: { code: 'NCS S 0502-Y', brand: 'Alcro' } });
   await expect(page.getByTestId('room-wall-paint-more')).toContainText('NCS S 0502-Y · Alcro');
-  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 
   // 3. A code of the maker's own is kept as typed, with a note.
   await page.getByTestId('room-floor-panel').getByLabel('Kulörkod').fill('Alcro 1234');
   await page.getByTestId('room-floor-panel').getByLabel('Kulörkod').press('Enter');
   await expect.poll(async () => (await roomOf(page)).paint?.code).toBe('Alcro 1234');
   await expect(page.getByTestId('room-floor-panel')).toContainText('Sparas som skrivet');
+
+  // 4. A hex typed in the code field is the drawing's colour; the code stays.
+  await page.getByTestId('room-floor-panel').getByLabel('Kulörkod').fill('#336699');
+  await page.getByTestId('room-floor-panel').getByLabel('Kulörkod').press('Enter');
+  await expect.poll(() => roomOf(page)).toMatchObject({ hex: '#336699', paint: { code: 'Alcro 1234' } });
+  await expect(page.getByTestId('room-floor-panel').getByLabel('Kulörkod')).toHaveValue('Alcro 1234');
+  if (process.env.SHOT) await page.getByTestId('room-floor-panel').screenshot({ path: process.env.SHOT });
 });

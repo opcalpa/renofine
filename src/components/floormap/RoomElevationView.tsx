@@ -55,6 +55,7 @@ import { snapAlongWall } from './editor/objects/objectSnap';
 import { SnapToggle } from './editor/SnapToggle';
 import { OpeningDetailsPanel } from './details/OpeningDetailsPanel';
 import { ElevationOpeningHandles } from './elevation/ElevationOpeningHandles';
+import { ElevationBandHandle } from './elevation/ElevationBandHandle';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { isEditorV2Enabled } from './editor/flag';
@@ -2648,6 +2649,20 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     </Group>
                   );
                 })()}
+                {/* Drag the band's top edge to change its height (v2). */}
+                {editorV2 && visualization.hasWall && viewedBand && currentSegment?.wall && (
+                  <ElevationBandHandle
+                    wallId={currentSegment.wall.id}
+                    side={viewedSide}
+                    x={visualization.wallX}
+                    width={visualization.wallWidth}
+                    topY={visualization.wallY + visualization.wallHeight - Math.min(viewedBand.heightMM, visualization.wallHeightMM) * visualization.effectiveScale}
+                    floorY={visualization.wallY + visualization.wallHeight}
+                    scale={visualization.effectiveScale}
+                    wallHeightMM={visualization.wallHeightMM}
+                    onDblClick={openWallDetails}
+                  />
+                )}
 
                 {/* Wall pattern (brick-like) - only if wall exists and no material pattern */}
                 {visualization.hasWall && !wallPatternImg && Array.from({ length: Math.ceil(visualization.wallHeight / 30) }).map((_, rowIndex) => (
