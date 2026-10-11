@@ -102,7 +102,12 @@ interface EditorUiState {
   /** Text shape being edited inline (placement or double-click). */
   textEditId: string | null;
   /** Request from the canvas to open the wall elevation view ("Visa väggvy"). */
-  elevationRequest: { roomShapeId: string; wallId: string } | null;
+  elevationRequest: {
+    roomShapeId: string;
+    wallId?: string;
+    /** Walking in from the mini plan: face the same way, near this point (world). */
+    facing?: { direction: string; at: { x: number; y: number } };
+  } | null;
   /** Live preview while placing a library object (true footprint, snapped state). */
   objectGhost: {
     definitionId: string;
@@ -133,7 +138,7 @@ interface EditorUiState {
   setWallLengthEditId: (id: string | null) => void;
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
   setTextEditId: (id: string | null) => void;
-  setElevationRequest: (r: { roomShapeId: string; wallId: string } | null) => void;
+  setElevationRequest: (r: EditorUiState['elevationRequest']) => void;
 }
 
 export const useEditorUiStore = create<EditorUiState>((set) => ({

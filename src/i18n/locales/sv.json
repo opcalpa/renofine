@@ -4324,7 +4324,9 @@
     "noRoomsFound": "Inga rum hittades. Rita rum i planlösningen först.",
     "suggestedRoom": "Angränsande rum",
     "miniPlanHint": "Klicka på en vägg",
-    "miniPlanLabel": "Rummet sett ovanifrån"
+    "miniPlanLabel": "Rummet sett ovanifrån",
+    "miniPlanGoTo": "Dubbelklicka: gå till {{room}}",
+    "miniPlanReset": "Dubbelklicka rummet: tillbaka"
   },
   "quickComment": {
     "addComment": "Lägg till kommentar",

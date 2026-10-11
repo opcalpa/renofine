@@ -74,6 +74,8 @@ interface RoomElevationViewProps {
   projectId: string;
   /** Optional: Start at a specific wall by ID (when opened from wall selection) */
   initialWallId?: string;
+  /** Walked in from another room's mini plan: start on the wall facing this way, nearest `at`. */
+  initialFacing?: { direction: string; at: { x: number; y: number } };
   /** Guests on the demo: the details panel explains comments need an account. */
   isDemo?: boolean;
 }
@@ -676,6 +678,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   onClose,
   projectId,
   initialWallId,
+  initialFacing,
   isDemo,
 }) => {
   const { t } = useTranslation();
@@ -958,8 +961,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     () =>
       shapes
         .filter((s) => s.type === 'room' && s.id !== room?.id && s.planId === room?.planId)
-        .map((s) => (s.coordinates as PolygonCoordinates).points ?? [])
-        .filter((pts) => pts.length >= 3),
+        .map((s) => ({ id: s.id, name: s.name?.trim() || null, points: (s.coordinates as PolygonCoordinates).points ?? [] }))
+        .filter((n) => n.points.length >= 3),
     [shapes, room?.id, room?.planId]
   );
 
@@ -973,8 +976,25 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         setCurrentSegmentIndex(index);
       }
       setInitialIndexSet(true);
+      return;
     }
-  }, [initialWallId, segmentData, initialIndexSet]);
+    if (initialFacing && !initialIndexSet && segmentData.length > 0) {
+      // Keep looking the same way as in the room you came from; with several
+      // walls that way (an L-room), the one nearest where you clicked; with
+      // none, the nearest wall at all.
+      const distTo = (seg: (typeof segmentData)[number]) => {
+        const { start: a, end: b } = seg.edge;
+        const L2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
+        const t = Math.max(0, Math.min(1, ((initialFacing.at.x - a.x) * (b.x - a.x) + (initialFacing.at.y - a.y) * (b.y - a.y)) / L2));
+        return Math.hypot(initialFacing.at.x - (a.x + t * (b.x - a.x)), initialFacing.at.y - (a.y + t * (b.y - a.y)));
+      };
+      const byDistance = segmentData.map((seg, i) => ({ seg, i })).sort((p, q) => distTo(p.seg) - distTo(q.seg));
+      const sameWay = byDistance.filter(({ seg }) => seg.direction === initialFacing.direction);
+      const pick = (sameWay.find(({ seg }) => seg.hasWall) ?? sameWay[0] ?? byDistance[0])?.i;
+      if (pick !== undefined) setCurrentSegmentIndex(pick);
+      setInitialIndexSet(true);
+    }
+  }, [initialWallId, initialFacing, segmentData, initialIndexSet]);
 
   // Handle container resize
   useEffect(() => {
@@ -1960,6 +1980,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     <div
       className="fixed inset-0 bg-gray-900 z-[200] flex flex-col"
       data-elevation-objects={segmentObjects.length}
+      data-wall-direction={currentSegment?.direction}
     >
       {/* Header */}
       <div className="bg-white border-b shadow-sm px-4 py-3 flex items-center justify-between">
@@ -2192,6 +2213,13 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           pages={segmentData.map((seg) => ({ start: seg.edge.start, end: seg.edge.end, label: seg.label, hasWall: seg.hasWall }))}
           current={currentSegmentIndex}
           onSelect={goToSegment}
+          onRoom={(roomShapeId, at) => {
+            const ui = useEditorUiStore.getState();
+            // Panels about the room you left close with it.
+            ui.setWallDetailsId(null);
+            ui.setObjectDetailsId(null);
+            ui.setElevationRequest({ roomShapeId, facing: { direction: currentSegment?.direction ?? '', at } });
+          }}
         />
         {/* v2 shell: compact left tool rail — Välj / Objekt / Mät, same look
             as the floor-plan rail. (Öppning/Text kräver elevation-stöd som

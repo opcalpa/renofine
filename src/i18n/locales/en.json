@@ -2590,7 +2590,9 @@
     "noRoomsFound": "No rooms found. Draw rooms in the floor plan first.",
     "suggestedRoom": "Adjacent room",
     "miniPlanHint": "Click a wall",
-    "miniPlanLabel": "The room seen from above"
+    "miniPlanLabel": "The room seen from above",
+    "miniPlanGoTo": "Double-click: go to {{room}}",
+    "miniPlanReset": "Double-click the room: back"
   },
   "quickComment": {
     "addComment": "Add comment",

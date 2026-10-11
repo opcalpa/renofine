@@ -10912,10 +10912,17 @@ dubbelklick på vägg med dubbelklick på objekt? Nej, objektet ligger ovanpå o
 
 ---
 id: elevation-miniplan-pan-and-room-switch
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, väggvy, ux, carl-request]
 created: 2026-10-11
+
+**Utfall 2026-10-11:** `elevation/RoomMiniPlan.tsx`: dra panorerar, hjulet zoomar (0,35–4×), dubbelklick
+på det egna rummet återställer; ett drag är aldrig ett väggklick. Grannrummen har id + namn, hovring
+säger "Dubbelklicka: gå till Sovrum", dubbelklick går dit via `elevationRequest.facing` och väggvyn
+landar på väggen åt SAMMA väderstreck (närmast klickpunkten i ett L-rum, annars närmaste vägg).
+Väggvyn nycklas per rum; Vägg-/Objektdetaljer från rummet man lämnade stängs. e2e
+`e2e/planner-miniplan-rooms.spec.ts`. Ej gjort: enkelklick på en grannvägg direkt till den väggen.
 ---
 ## Väggvyns minikarta: dra för att se hela bostaden, dubbelklicka ett annat rum för att hoppa dit
 Carl 2026-10-11: "ska man i denna floor plan miniatyr också kunna dra med musen för att se resten av hela

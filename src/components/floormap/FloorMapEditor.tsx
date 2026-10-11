@@ -67,6 +67,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   // Room-based elevation view state
   const [elevationRoom, setElevationRoom] = useState<FloorMapShape | null>(null);
   const [elevationWallId, setElevationWallId] = useState<string | null>(null);
+  const [elevationFacing, setElevationFacing] = useState<{ direction: string; at: { x: number; y: number } } | null>(null);
   const [roomPickerOpen, setRoomPickerOpen] = useState(false);
 
   // v2: "Visa väggvy" on a selected wall requests elevation for its room+wall.
@@ -84,7 +85,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
     if (!room) return;
     elevationRequestInFlightRef.current = true;
     setElevationRoom(room);
-    setElevationWallId(elevationRequest.wallId);
+    setElevationWallId(elevationRequest.wallId ?? null);
+    setElevationFacing(elevationRequest.facing ?? null);
     setRoomPickerOpen(false);
     useFloorMapStore.getState().setViewMode('elevation');
   }, [elevationRequest]);
@@ -114,6 +116,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
     if (viewMode !== 'elevation') {
       setElevationRoom(null);
       setElevationWallId(null);
+      setElevationFacing(null);
       elevationRequestInFlightRef.current = false;
     }
   }, [viewMode]);
@@ -431,7 +434,10 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
                 RoomPickerDialog overlays this area; cancelling it returns to floor. */}
             {elevationRoom && (
               <RoomElevationView
+                // A new room starts fresh: its own walls, its own first page.
+                key={elevationRoom.id}
                 room={elevationRoom}
+                initialFacing={elevationFacing ?? undefined}
                 projectId={projectId}
                 initialWallId={elevationWallId ?? undefined}
                 isDemo={isDemo}
