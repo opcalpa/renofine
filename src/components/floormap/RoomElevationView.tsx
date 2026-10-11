@@ -1110,9 +1110,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       const modKey = isMac ? e.metaKey : e.ctrlKey;
       const isZKey = e.key.toLowerCase() === 'z' || e.code === 'KeyZ';
 
-      // Escape - deselect and close context menu
+      // Escape - deselect and close context menu. Not preventDefault: the
+      // navigation handler below reads defaultPrevented as "a panel took this
+      // Escape", and both listen on window in whatever order React last
+      // registered them — so eating it here left a placement armed at random.
       if (e.key === 'Escape' && !isTyping) {
-        e.preventDefault();
         setSelectedObjectId(null);
         setShowContextMenu(null);
         setActiveComment(null);
@@ -1413,18 +1415,19 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         // The details panel closes first (it handles its own Escape), then the
         // placement tool, and only then the wall view itself.
         if (e.defaultPrevented || useEditorUiStore.getState().objectDetailsId) return;
-        // A selected object only deselects (the other Escape handler does that);
-        // the wall view closes on the next press.
-        if (selectedObjectId) return;
+        // An armed placement goes first: Escape puts the cursor back to normal.
         if (selectedPlacement || selectedUnifiedObject || selectedOpeningKind || textPlacementArmed || selectedElevOpeningId) {
           setSelectedPlacement(null);
           setSelectedUnifiedObject(null);
           setSelectedOpeningKind(null);
           setTextPlacementArmed(false);
           setSelectedElevOpeningId(null);
-        } else {
-          onClose();
+          return;
         }
+        // A selected object only deselects (the other Escape handler does that);
+        // the wall view closes on the next press.
+        if (selectedObjectId) return;
+        onClose();
       }
     };
 

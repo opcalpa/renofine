@@ -207,5 +207,13 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setWallLengthEditId: (id) => set({ wallLengthEditId: id }),
   setObjectGhost: (g) => set({ objectGhost: g }),
   setTextEditId: (id) => set({ textEditId: id }),
-  setElevationRequest: (r) => set({ elevationRequest: r }),
+  // Opening a wall view closes the plan's side panels: they end up hidden
+  // behind it, and an invisible panel still took the first Escape (Carl
+  // 2026-10-11: Esc did nothing in the wall view).
+  setElevationRequest: (r) =>
+    set(
+      r
+        ? { elevationRequest: r, wallDetailsId: null, wallDetailsSide: null, objectDetailsId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null }
+        : { elevationRequest: r }
+    ),
 }));
