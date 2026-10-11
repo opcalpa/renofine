@@ -9010,5 +9010,8 @@
     "rename": "Rename",
     "name": "Name it",
     "allDetails": "All room details"
+  },
+  "floorLegend": {
+    "title": "Legend"
   }
 }

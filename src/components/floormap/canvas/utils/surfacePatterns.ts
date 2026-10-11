@@ -84,6 +84,11 @@ const TILE_SVGS: Record<FloorPatternId, string> = {
     </g></svg>`,
 };
 
+/** The tile as a CSS-ready data URL — for HTML swatches, which need no load wait. */
+export function patternDataUrl(id: FloorPatternId): string {
+  return `data:image/svg+xml;utf8,${encodeURIComponent(TILE_SVGS[id])}`;
+}
+
 const imageCache = new Map<FloorPatternId, HTMLImageElement>();
 const loadListeners = new Set<() => void>();
 
@@ -102,7 +107,7 @@ export function getPatternImage(id: FloorPatternId): HTMLImageElement | null {
   if (cached) return cached.complete ? cached : null;
   const img = new Image();
   img.onload = () => loadListeners.forEach((cb) => cb());
-  img.src = `data:image/svg+xml;utf8,${encodeURIComponent(TILE_SVGS[id])}`;
+  img.src = patternDataUrl(id);
   imageCache.set(id, img);
   return img.complete ? img : null;
 }

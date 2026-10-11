@@ -22,7 +22,7 @@ import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { FLOOR_FINISH_CHOICES, floorFinishUpdates, saveRoomFinishToDb } from '../utils/roomFinish';
 import { FLOOR_STATES, HEATING_STROKE, MATCHING_FILL } from '../utils/floorLegend';
-import { getPatternImage, type FloorPatternId } from '../canvas/utils/surfacePatterns';
+import { patternDataUrl, type FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Chips, Section } from './panelParts';
 
 /** How a wooden floor is laid; stored as the floor_spec specification. */
@@ -33,15 +33,11 @@ const LAYINGS: { pattern: FloorPatternId; spec: string; labelKey: string; fallba
 const WOOD = new Set(['parkett', 'laminat']);
 
 const Swatch = ({ tint, pattern, fill }: { tint: string | null; pattern: FloorPatternId | null; fill?: string }) => {
-  const img = pattern ? getPatternImage(pattern) : null;
+  const url = pattern ? patternDataUrl(pattern) : null;
   return (
     <span
-      className="inline-block h-4 w-4 shrink-0 rounded-sm border border-black/15"
-      style={{
-        backgroundColor: fill ?? tint ?? '#f3f4f6',
-        backgroundImage: img ? `url(${img.src})` : undefined,
-        backgroundSize: '16px 16px',
-      }}
+      className="inline-block h-5 w-5 shrink-0 rounded-[3px] border border-black/15"
+      style={{ backgroundColor: fill ?? tint ?? '#f3f4f6', backgroundImage: url ? `url("${url}")` : undefined }}
     />
   );
 };

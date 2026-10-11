@@ -9010,5 +9010,8 @@
     "rename": "Byt namn",
     "name": "Namnge",
     "allDetails": "Alla rumsdetaljer"
+  },
+  "floorLegend": {
+    "title": "Teckenförklaring"
   }
 }

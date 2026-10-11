@@ -54,6 +54,11 @@ test('dubbelklick på ett rum: golvmaterial, fiskben, slipas och lackas, golvvä
   await page.getByTestId('room-floor-heating').click();
   await expect.poll(() => floorOf(page)).toMatchObject({ floorHeating: true });
   await expect(panel.locator('header')).toContainText('Golvvärme');
+  // The legend lists what the plan uses, nothing else.
+  const legend = page.getByTestId('floor-legend');
+  await expect(legend.getByTestId('floor-legend-row-parkett|refinish')).toContainText('Parkett · befintligt, slipas och lackas');
+  await expect(legend.getByTestId('floor-legend-row-parkett|refinish')).toContainText('Badrum');
+  await expect(legend.getByTestId('floor-legend-heating')).toBeVisible();
 
   // One step back takes only the heating; the panel stays.
   await panel.locator('header h3').click();
@@ -64,7 +69,9 @@ test('dubbelklick på ett rum: golvmaterial, fiskben, slipas och lackas, golvvä
   // Picking the active state again clears it.
   await page.getByTestId('room-floor-state-refinish').click();
   await expect.poll(() => floorOf(page)).toMatchObject({ floorState: null });
+  await expect(legend.getByTestId('floor-legend-row-parkett|-')).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 });
