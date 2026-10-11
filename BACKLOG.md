@@ -11143,6 +11143,14 @@ till ett objekt utan att rita). **Steg 1, före kod:** designsession på canvas 
 bredvid Josefins ritning; Carl väljer. Steg 2: grammatik + generator, migrera kök först (flest
 objekt, mest synliga). **Motbevisförsök:** blir linjeritning för "tunn" på telefon? Ja vid < 40 %
 zoom: grammatiken får en minsta linjebredd i skärmpixlar, som väggarna redan har.
+**Steg 1 GJORT 2026-10-12 (Fable):** canvasen ligger i
+`~/PA/Documents/Projekt/Renofine/Design/Canvas/2026-10-11 objektbibliotek linjestil/index.html` —
+tolv objekt (plan + väggvy) i Idag / A ren linje / B linje+ton, genererade ur en prototyp av grammatiken i
+sidan (inte handritade), bredvid Josefins kök/bad/golv; köksraden och badrummet komponerade; lådan
+(`diy-object-boards-look`); zoomprov 30/100/300 %; grammatiken i textform; åtta beslut åt Carl (stil A/B,
+koder K F DM U G vs RF DW OWEN, handtag i plan, överskåp streckade, kod vs symbol, fris som förval, lådans
+mått, migreringsordning). Rekommendation: B med tonen som släckbart lager, svenska koder, kök först.
+Väntar på Carls val innan steg 2.
 
 ---
 id: apply-change-to-siblings
