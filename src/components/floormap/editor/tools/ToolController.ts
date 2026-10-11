@@ -21,6 +21,7 @@ import { ObjectPlaceTool } from './ObjectPlaceTool';
 import { RoomRectTool } from './RoomRectTool';
 import { TextTool } from './TextTool';
 import { ShapeDrawTool } from './ShapeDrawTool';
+import { FloorZoneTool } from './FloorZoneTool';
 import { undo, redo } from '../core/executor';
 import { execute } from '../core/commands';
 import { mmToWorld } from '../core/units';
@@ -55,12 +56,19 @@ function wallBodyAt(p: { x: number; y: number }, shapes: FloorMapShape[], zoom: 
   return null;
 }
 
+/** The browser's double-click window. */
+const DOUBLE_CLICK_WINDOW_MS = 400;
+
 export class ToolController {
   private tools: Map<string, BaseTool> = new Map();
   private active: BaseTool;
   private spacePan: { previous: BaseTool } | null = null;
   /** While a resize-handle drag is in flight, the tool layer stays out of it. */
   private transformerGesture = false;
+  /** The pointer-up a double-click was last delivered for. */
+  private doubleClickedUp: { tool: BaseTool; at: number } | null = null;
+  /** Which tool handled the last pointer-up, and when. */
+  private lastUp: { tool: BaseTool; at: number } | null = null;
 
   constructor() {
     for (const tool of [
@@ -72,6 +80,7 @@ export class ToolController {
       new ObjectPlaceTool(),
       new RoomRectTool(),
       new TextTool(),
+      new FloorZoneTool(),
       // Free-form sketch primitives (DIY): line / rectangle / circle.
       new ShapeDrawTool('line'),
       new ShapeDrawTool('rectangle'),
@@ -168,9 +177,18 @@ export class ToolController {
     }
     const event = this.toEvent(e, stage);
     if (event) this.active.onPointerUp(event);
+    this.lastUp = { tool: this.active, at: performance.now() };
   }
 
   onDoubleClick(e: KonvaEventObject<MouseEvent | PointerEvent>, stage: Konva.Stage): void {
+    // Konva emits both 'dblclick' and 'pointerdblclick' for one pointer-up:
+    // a tool sees the double-click once.
+    // Nor may a double-click whose first click finished the previous tool's
+    // job reach the tool that took over.
+    const now = performance.now();
+    const firstClickElsewhere = !!this.lastUp && this.lastUp.tool !== this.active && now - this.lastUp.at < DOUBLE_CLICK_WINDOW_MS;
+    if (this.lastUp === this.doubleClickedUp || firstClickElsewhere) return;
+    this.doubleClickedUp = this.lastUp;
     const event = this.toEvent(e, stage);
     if (event) this.active.onDoubleClick(event);
   }
