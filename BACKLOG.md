@@ -11184,3 +11184,58 @@ main, samma med varje diff i dag — inte en regression, men testet maskerar rik
 lärt sig köra om det. **Motbevisförsök:** samma omlayout-fälla som `planner-elevation-snap` hade
 (väggvyn skalas om när en panel stängs, greppets position mäts mitt i)? Troligt: lägg samma
 "vänta tills positionen står still"-poll före `findGrip`, mät 10 körningar före/efter.
+
+---
+id: vector-import-curved-wall-corners
+status: todo
+priority: P1
+tags: [spaceplanner, import, bugfix, pelare-basal, carl-request]
+created: 2026-10-11
+---
+## PDF-importen tappar böjda väggar: kurvor i en väggkontur blir aldrig väggbitar
+Carl 2026-10-11 (Furusundsgatan-Layout): "detta lite böjda hörnet lite konstigt, ingen böjd eller
+ned väggdel som binder ihop dom två norra väggarna, och rumsritningen av det hörnet fick ett konstigt
+mönster". **Rotorsak (kodläsning):** `src/lib/vectorPlan/segments.ts` CURVE_TO/QUAD_TO lägger VARJE
+kurva i `arcs` (dörrsvängar) med bara ändpunkter; kurvan blir aldrig ett segment. Hörnets rundning
+försvinner, de två väggarna möts inte, rummet sluts över hacket, mönstret följer det felaktiga rummet.
+**Fix:** en kurva i en SLUTEN delbana (väggkropp; dörrsvängar är alltid öppna) plattas till 6–8
+linjesegment (sampla Bézier) i samma `sub`, så `loop`/tjocklek räknas som för raka bitar; öppna
+kurvor förblir dörrsvängar. Rummet följer då den böjda väggen; väggvyn får en kort sida per bit —
+acceptabelt, men `edgeRuns.wallPages` bör slå ihop nästan-kollineära bitar till ett väggløp
+(kontrollera om den redan gör det). **Facit:** Layout-PDF:en, hörnet mellan de norra väggarna;
+lägg till i `evals/floorplan-raster-facit`-mönstret. **Motbevisförsök:** kan hörnet vara två raka
+linjer i PDF:en? Nej, skärmbilden visar en mjuk båge i den importerade bakgrunden och "arcs" är
+exakt det kodvägen gör med den.
+
+---
+id: floor-materials-look-like-what-they-are
+status: todo
+priority: P1
+tags: [spaceplanner, design, 3d, pelare-visuell, carl-request]
+created: 2026-10-11
+---
+## Golv: en mönstergenerator för plan OCH 3D — format, läggning, riktning, fris, färg
+Carl 2026-10-11: "Klinker, Kakel och Mosaik ser typ identiskt ut"; "golvmönster måste se lite mer
+smakfullt ut, ett klassiskt fiskbensmönster ska se ut som fiskben (med eller utan fris)"; "Stav och
+fiskben borde kunna justeras i träbitarnas riktning i rummet samt storlek på skivorna"; "måste kunna
+byta färg på golvet"; 3D ska spegla samma känsla.
+**Nuläge:** material → EN ton (`floorMaterialColor.ts`; klinker/kakel/mosaik ±2 hex) + EN av sex
+handritade SVG-rutor (`surfacePatterns.ts`; klinker/kakel/mosaik = samma 30-rutnät, fiskben = kryssraster,
+plank 600×300). Ingen färgväljare för golv. 3D: platt färg (`3d/scene/FloorMesh.tsx`, `floorColor`).
+**Värdet av valet är ORDET** (pris, arbete, instruktion, offert): listan behålls, bilden görs sann.
+**Bygg i tre steg:**
+(a) `floorPattern.ts`: generator (material, format mm, läggning rak/förskjuten/diagonal/fiskben,
+riktning°, fris på/av + bredd) → canvas-tile i världsenheter; planen (`RoomMark`) och 3D
+(`CanvasTexture` på `FloorMesh`, repeat i mm) ritar ur samma funktion. Riktiga standardformat:
+stav 70×490, plank 120×600, plankgolv 220×2 200, mosaik 50×50, kakel 150×150, klinker 300×600 /
+600×600, natursten 400×800. Materialrutorna i Golvdetaljer = förhandsvisning av tile:n i sin ton.
+(b) Kontroller under materialet: läggning + riktning (förval längs rummets längsta vägg) + format
++ fris (klipp med `insetPolygon`: fält innanför, bård längs väggarna med stavarna längs väggen).
+Lagras i floor_spec (`specification` blir strukturerad: `{laying, direction, format, border}`) och
+på zonen. (c) Färg: `PaintPicker` på golvet (hex för ritningen, kod/fabrikat för köpet:
+"ek vitlaserad, Kährs …"); materialets ton är förvalet, färgen skriver över.
+**Design först:** samma canvas-session som `object-library-architect-line-style` — golven är del
+av ritgrammatiken; visa fiskben med fris bredvid Josefins "Flooring"-ritning. **Motbevisförsök:**
+räcker fler SVG-rutor? Nej: riktning/format/fris kan inte uttryckas i en fast ruta, och 3D skulle
+fortfarande rita platt. Blir generatorn tung? En tile per (material, format, läggning) cachas som
+bild; samma kostnad som i dag.
