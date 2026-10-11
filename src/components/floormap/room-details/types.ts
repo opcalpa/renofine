@@ -1,3 +1,4 @@
+import type { PaintColour } from "@/lib/paintColour";
 import { z } from "zod";
 
 // Checklist types (shared with tasks)
@@ -57,6 +58,8 @@ export interface CeilingSpec {
 export interface WallSpec {
   treatments?: string[];
   main_color?: string;
+  /** The colour as a record (hex + code + make); main_color stays its readable form. */
+  main_color_paint?: PaintColour;
   has_accent_wall?: boolean;
   accent_wall_color?: string;
 }
@@ -95,6 +98,14 @@ export const ceilingSpecSchema = z.object({
 export const wallSpecSchema = z.object({
   treatments: z.array(z.string()).optional(),
   main_color: z.string().optional(),
+  main_color_paint: z
+    .object({
+      hex: z.string().nullable().optional(),
+      code: z.string().nullable().optional(),
+      brand: z.string().nullable().optional(),
+      product: z.string().nullable().optional(),
+    })
+    .optional(),
   has_accent_wall: z.boolean().optional(),
   accent_wall_color: z.string().optional(),
 });

@@ -1,7 +1,9 @@
+import { paintLabel, type PaintColour } from "@/lib/paintColour";
 import { useTranslation } from "react-i18next";
 
 interface WallSpec {
   main_color?: string;
+  main_color_paint?: PaintColour;
   accent_wall_color?: string;
   has_accent_wall?: boolean;
   treatments?: string[];
@@ -26,6 +28,8 @@ interface ColorSwatchRowProps {
 interface SwatchItem {
   label: string;
   color: string;
+  /** What to buy ("NCS S 0502-Y · Alcro Bestå"), when the colour has a code. */
+  detail?: string | null;
 }
 
 /** Detect if a string can be used as CSS backgroundColor */
@@ -43,7 +47,10 @@ export function ColorSwatchRow({ wallSpec, ceilingSpec, floorSpec }: ColorSwatch
 
   const swatches: SwatchItem[] = [];
 
-  if (wallSpec?.main_color) {
+  const wallPaint = wallSpec?.main_color_paint;
+  if (wallPaint?.hex || paintLabel(wallPaint)) {
+    swatches.push({ label: t("worker.walls", "Walls"), color: wallPaint?.hex ?? "", detail: paintLabel(wallPaint) });
+  } else if (wallSpec?.main_color) {
     swatches.push({ label: t("worker.walls", "Walls"), color: wallSpec.main_color });
   }
   if (wallSpec?.has_accent_wall && wallSpec?.accent_wall_color) {
@@ -62,6 +69,7 @@ export function ColorSwatchRow({ wallSpec, ceilingSpec, floorSpec }: ColorSwatch
     <div className="flex flex-wrap gap-2">
       {swatches.map((s, i) => {
         const hex = isCssColor(s.color);
+        const text = s.detail ?? (hex ? null : s.color);
         return (
           <div
             key={i}
@@ -81,8 +89,8 @@ export function ColorSwatchRow({ wallSpec, ceilingSpec, floorSpec }: ColorSwatch
               <p className="rf-section-label leading-none">{s.label}</p>
               {/* Only surface a human-readable value (material/named colour);
                   a raw hex is noise for the worker — the swatch already shows it. */}
-              {!hex && (
-                <p className="text-xs font-medium text-[var(--rf-ink)] truncate max-w-[140px]">{s.color}</p>
+              {text && (
+                <p className="text-xs font-medium text-[var(--rf-ink)] truncate max-w-[180px]">{text}</p>
               )}
             </div>
           </div>

@@ -26,7 +26,9 @@ import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../u
 import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
 import { polygonAreaM2, zoneLook } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
-import { Chips, Section, TextField } from './panelParts';
+import { Section, TextField } from './panelParts';
+import { PaintPicker } from './PaintPicker';
+import { samePaint, type PaintSpec } from '@/lib/paintColour';
 import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSections';
 
 const m2 = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} m²`;
@@ -141,11 +143,12 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
       mirrorFloor({ floor_heating: on || undefined });
     },
   };
-  const setWallColor = (hex: string | null) => {
-    if ((room.wallSurfaceColor ?? null) === hex) return;
-    update({ wallSurfaceColor: hex });
+  // Hex draws the walls; code + make go to the room's instructions with it.
+  const setWallPaint = (hex: string | null, spec: PaintSpec | null) => {
+    if ((room.wallSurfaceColor ?? null) === hex && samePaint(room.wallPaint, spec)) return;
+    update({ wallSurfaceColor: hex, wallPaint: spec });
     if (hex) revealSurfaces();
-    mirror({ wallColor: hex });
+    mirror({ wallColor: hex, wallPaint: spec });
   };
 
   // ── One zone ──────────────────────────────────────────────────────────
@@ -318,7 +321,15 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
             </Section>
 
             <Section title={t('floorDetails.wallColor', 'Väggfärg i rummet')}>
-              <Chips value={room.wallSurfaceColor} onPick={setWallColor} disabled={disabled} testPrefix="room-wall-paint" />
+              <PaintPicker
+                hex={room.wallSurfaceColor}
+                spec={room.wallPaint}
+                onHex={(hex) => setWallPaint(hex, room.wallPaint ?? null)}
+                onSpec={(spec) => setWallPaint(room.wallSurfaceColor ?? null, spec)}
+                onPaint={setWallPaint}
+                disabled={disabled}
+                testPrefix="room-wall-paint"
+              />
             </Section>
           </>
         )}

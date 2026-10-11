@@ -10843,10 +10843,22 @@ undviker N+1 från listan. Text via i18n-nyckel per aktivitetstyp, inte fri text
 
 ---
 id: colour-as-one-record-ncs-rgb-brand
-status: todo
+status: done
 priority: P1
 tags: [spaceplanner, rumsinstruktioner, arbetarvy, carl-request, architecture]
 created: 2026-10-11
+
+**Utfall 2026-10-11:** `src/lib/paintColour.ts` (`PaintColour`/`PaintSpec`, NCS/RAL-normalisering,
+`paintLabel`, `paintFromLegacy`, `wallSpecPaintFields`) + EN väljare `details/PaintPicker.tsx` i
+Väggdetaljer (per sida), Golvdetaljer (rummets väggar), Objektdetaljer och Rumsdetaljer: chips, "Egen"
+(systemets färgväljare, full RGB), hex-fält, kulörkod, fabrikat, produkt, "Redan i projektet"
+(`utils/projectPaints.ts`). Lagring: hex ligger kvar i ritningens fält; koden bredvid (`sides[s].paint`,
+`wallPaint` ⇄ `wall_spec.main_color_paint`, `metadata.paint`). Gamla läsare (arbetarvy, checklistor,
+rumstabell, planens väggetikett, väggvyns objektetikett) får en läsbar rad: `main_color`,
+`wall.treatmentColor` och `metadata.finishColor` skrivs från posten. Ett riktigt fel stängt på vägen:
+planens färgchip skrev över en NCS-kod som skrivits i Rumsdetaljer. INTE gjort: RAL→hex automatiskt
+(kräver en verifierad tabell, gissas inte), tak/accentvägg/snickerier i samma väljare (samma komponent,
+ett anrop var), materialkoppling till inköp. e2e `e2e/planner-paint.spec.ts`.
 ---
 ## Kulör som EN post (hex + NCS/RAL + fabrikat), inte presets per panel
 Carl 2026-10-11 om objektpanelens färgchips: "varför dessa color presets!? bör kunna styra via full rgb

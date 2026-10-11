@@ -13,6 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { FloorMapShape } from '../../types';
 import { execute } from '../core/commands';
 import { updateRoomItemFinishForShape } from '../../utils/roomItemLink';
+import { paintFromLegacy, paintSpecOf } from '@/lib/paintColour';
 import { WALL_PAINT_CHIPS, wallPaintChip } from '../../utils/roomFinish';
 import {
   getObjectDef,
@@ -293,7 +294,9 @@ export const ObjectFinishInput = ({ shape, className = 'w-28' }: { shape: FloorM
     if (trimmed === current) return;
     execute('shape.update', {
       id: shape.id,
-      updates: { metadata: { ...shape.metadata, finishColor: trimmed || undefined } },
+      // The typed line replaces the whole colour record, so the panel cannot
+      // show an older code than the one just written here.
+      updates: { metadata: { ...shape.metadata, finishColor: trimmed || undefined, paint: paintSpecOf(paintFromLegacy(trimmed)) ?? undefined } },
     });
     // Mirror to the room_items row so the instruction reaches room details +
     // the worker view. Fire-and-forget: canvas is source of truth.

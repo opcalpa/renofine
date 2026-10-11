@@ -8982,7 +8982,8 @@
       "stone": "Natursten",
       "panel": "Panel",
       "concrete": "Betong"
-    }
+    },
+    "legacyCode": "Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan."
   },
   "floorDetails": {
     "title": "Golvdetaljer",
@@ -9026,5 +9027,17 @@
   },
   "floorLegend": {
     "title": "Teckenförklaring"
+  },
+  "paint": {
+    "custom": "Egen kulör",
+    "inProject": "Redan i projektet",
+    "addCode": "Lägg till kulörkod och fabrikat",
+    "code": "Kulörkod",
+    "ownCode": "Sparas som skrivet (inte NCS eller RAL)",
+    "brand": "Fabrikat",
+    "product": "Produkt",
+    "productPlaceholder": "Bestå matt…",
+    "hex": "Färg på ritningen (hex)",
+    "ncsHint": "NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller."
   }
 }

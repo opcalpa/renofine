@@ -24,10 +24,11 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor } from '../editor/objects/objectModel';
 import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
-import { ObjectFinishInput } from '../editor/objects/ObjectInputs';
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
-import { WALL_PAINT_CHIPS } from '../utils/roomFinish';
+import { PaintPicker } from './PaintPicker';
+import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
+import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -247,9 +248,21 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   };
 
   const color = objectColor(shape);
-  const setColor = (hex: string | null) => {
-    if (color === hex) return;
-    execute('shape.update', { id: shape.id, updates: { color: hex ?? 'transparent' } });
+  // Older objects carry only the free-text "Kulör/finish": read it as the code.
+  const paint = paintSpecOf(paintFromLegacy(null, shape.metadata?.paint as PaintSpec | undefined)) ??
+    (typeof shape.metadata?.finishColor === 'string' ? paintSpecOf(paintFromLegacy(shape.metadata.finishColor)) : null);
+  const setPaint = (hex: string | null, spec: PaintSpec | null) => {
+    if (color === hex && samePaint(paint, spec)) return;
+    // finishColor stays the one-line instruction the wall view, labels and
+    // room_items read; it is now written from the record.
+    const finishColor = paintLabel(spec) ?? undefined;
+    execute('shape.update', {
+      id: shape.id,
+      updates: { color: hex ?? 'transparent', metadata: { ...shape.metadata, paint: spec ?? undefined, finishColor } },
+    });
+    if ((shape.metadata?.finishColor ?? undefined) !== finishColor) {
+      void updateRoomItemFinishForShape(shape.id, finishColor ?? '').catch(() => undefined);
+    }
   };
 
   const isElectrical = isElectricalShape(shape);
@@ -328,27 +341,15 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         </Section>
 
         <Section title={t('objectDetails.look', 'Utseende')}>
-          <div className="flex flex-wrap gap-1.5">
-            {WALL_PAINT_CHIPS.map((c) => (
-              <button
-                key={c.hex}
-                type="button"
-                disabled={disabled}
-                onClick={() => setColor(color?.toLowerCase() === c.hex ? null : c.hex)}
-                title={t(c.labelKey, c.fallback)}
-                aria-label={t(c.labelKey, c.fallback)}
-                aria-pressed={color?.toLowerCase() === c.hex}
-                className={cn(
-                  'h-7 w-7 rounded-full border border-black/15 transition-transform hover:scale-110',
-                  color?.toLowerCase() === c.hex && 'ring-2 ring-primary ring-offset-2',
-                )}
-                style={{ backgroundColor: c.hex }}
-              />
-            ))}
-          </div>
-          <div className="mt-2.5">
-            <ObjectFinishInput shape={shape} className="w-full" />
-          </div>
+          <PaintPicker
+            hex={color}
+            spec={paint}
+            onHex={(hex) => setPaint(hex, paint)}
+            onSpec={(spec) => setPaint(color, spec)}
+            onPaint={setPaint}
+            disabled={disabled}
+            testPrefix="object-paint"
+          />
         </Section>
 
         {isElectrical && (

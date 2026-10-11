@@ -21,6 +21,14 @@ import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { MmField } from './ObjectDetailsPanel';
 import { Chips, Section, TextField } from './panelParts';
+import { PaintPicker } from './PaintPicker';
+import { paintLabel } from '@/lib/paintColour';
+
+/** The sides' paint codes as one line ("NCS S 0502-Y · Alcro / NCS S 1002-Y"), or null. */
+function sidesPaintLine(sides: FloorMapShape['sides']): string | null {
+  const labels = [...new Set(WALL_SIDE_KEYS.map((k) => paintLabel(sides?.[k]?.paint)).filter(Boolean))];
+  return labels.length ? labels.join(' / ') : null;
+}
 
 interface WallDetailsPanelProps {
   isReadOnly?: boolean;
@@ -84,8 +92,14 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const setSide = (side: WallSideKey, patch: Partial<WallSideFinish>) => {
     const current = wall.sides?.[side] ?? {};
     const next = { ...current, ...patch };
-    const empty = !next.color && !next.lower;
-    update({ sides: { ...wall.sides, [side]: empty ? undefined : next } });
+    const empty = !next.color && !next.lower && !next.paint;
+    const sides = { ...wall.sides, [side]: empty ? undefined : next };
+    // The wall's one-line colour code (plan label, worker view, 3D) follows the
+    // sides' codes; a code typed there before the sides had any is left alone.
+    const was = sidesPaintLine(wall.sides);
+    const now = sidesPaintLine(sides);
+    const treatmentColor = now ?? (wall.treatmentColor === was ? undefined : wall.treatmentColor);
+    update({ sides, treatmentColor });
   };
 
   const between = [roomName('front'), roomName('back')].filter(Boolean) as string[];
@@ -159,11 +173,20 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 {lower ? t('wallDetails.paintAbove', 'Färg ovanför') : t('wallDetails.paint', 'Färg')}
                 {inherited && (
                   <span className="ml-1 text-gray-400">
-                    · {t('wallDetails.inherited', 'rummets: {{color}}', { color: inheritedChip ? t(inheritedChip.labelKey, inheritedChip.fallback) : inherited })}
+                    · {t('wallDetails.inherited', 'rummets: {{color}}', { color: paintLabel(rooms[side]?.wallPaint) ?? (inheritedChip ? t(inheritedChip.labelKey, inheritedChip.fallback) : inherited) })}
                   </span>
                 )}
               </p>
-              <Chips value={finish?.color ?? inherited} onPick={(hex) => setSide(side, { color: hex })} disabled={disabled} testPrefix={`wall-${side}-paint`} />
+              <PaintPicker
+                hex={finish?.color}
+                spec={finish?.paint}
+                inheritedHex={inherited}
+                onHex={(hex) => setSide(side, { color: hex })}
+                onSpec={(paint) => setSide(side, { paint })}
+                onPaint={(hex, paint) => setSide(side, { color: hex, paint })}
+                disabled={disabled}
+                testPrefix={`wall-${side}-paint`}
+              />
 
               <p className="mb-1.5 mt-3 text-[11px] text-gray-500">{t('wallDetails.lowerBand', 'Nedre del')}</p>
               <div className="flex gap-2">
@@ -214,7 +237,11 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
           <div className="space-y-2">
             <TextField label={t('elevation.wallMaterial', 'Material')} value={wall.material ?? ''} placeholder="Gips, betong…" disabled={disabled} onCommit={(v) => update({ material: v || undefined })} />
             <TextField label={t('elevation.wallTreatment', 'Behandling')} value={wall.treatment ?? ''} placeholder="Målad, tapetserad…" disabled={disabled} onCommit={(v) => update({ treatment: v || undefined })} />
-            <TextField label={t('elevation.wallColorCode', 'Färgkod')} value={wall.treatmentColor ?? ''} placeholder="NCS S 0300-N…" disabled={disabled} onCommit={(v) => update({ treatmentColor: v || undefined })} />
+            {wall.treatmentColor && wall.treatmentColor !== sidesPaintLine(wall.sides) && (
+              <p className="text-[11px] text-gray-500" data-testid="wall-legacy-colour-code">
+                {t('wallDetails.legacyCode', 'Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan.', { code: wall.treatmentColor })}
+              </p>
+            )}
           </div>
         </Section>
       </div>

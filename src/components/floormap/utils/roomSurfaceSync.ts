@@ -8,6 +8,7 @@
  * canvas's load path; v2's EditorCanvas uses the same function.
  */
 
+import { paintFromLegacy, paintSpecOf, type PaintColour } from '@/lib/paintColour';
 import { supabase } from '@/integrations/supabase/client';
 import type { FloorMapShape, FloorState } from '../types';
 import { useFloorMapStore } from '../store';
@@ -57,7 +58,9 @@ export async function enrichShapesWithRoomData(
         state?: FloorState;
         floor_heating?: boolean;
       };
-      const wallSpec = (room.wall_spec || {}) as { main_color?: string };
+      const wallSpec = (room.wall_spec || {}) as { main_color?: string; main_color_paint?: PaintColour };
+      // main_color is a hex from the plan or text typed in Rumsdetaljer ("NCS S 0502-Y").
+      const wallPaint = paintFromLegacy(wallSpec.main_color, wallSpec.main_color_paint);
       const baseColor = room.color || shape.color || 'rgba(59, 130, 246, 0.2)';
       return {
         ...shape,
@@ -67,7 +70,8 @@ export async function enrichShapesWithRoomData(
         surfaceTint: resolveFloorTint(floorSpec.material, floorSpec.skirting_color),
         surfaceLabel: floorSpec.material || null,
         surfacePattern: resolveFloorPattern(floorSpec.material, floorSpec.specification),
-        wallSurfaceColor: wallSpec.main_color || null,
+        wallSurfaceColor: wallPaint?.hex ?? null,
+        wallPaint: wallPaint ? paintSpecOf(wallPaint) : null,
         // Rows written before the golvlegend have no state: keep the shape's own.
         floorState: floorSpec.state ?? shape.floorState,
         floorHeating: floorSpec.floor_heating ?? shape.floorHeating,
@@ -103,6 +107,7 @@ export async function enrichStoreShapesWithRoomData(): Promise<void> {
         surfaceLabel: e.surfaceLabel,
         surfacePattern: e.surfacePattern,
         wallSurfaceColor: e.wallSurfaceColor,
+        wallPaint: e.wallPaint,
         floorState: e.floorState,
         floorHeating: e.floorHeating,
       };

@@ -1,3 +1,4 @@
+import { paintFromLegacy } from "@/lib/paintColour";
 import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -49,9 +50,12 @@ export function useRoomInlineEdit(
           break;
 
         case "wallColor":
+          // Typed text replaces the whole colour, record included, so an
+          // older code from the plan cannot outlive what was just written.
           updates.wall_spec = {
             ...(room.wall_spec as WallSpec),
             main_color: value || undefined,
+            main_color_paint: paintFromLegacy(value) ?? undefined,
           };
           break;
 

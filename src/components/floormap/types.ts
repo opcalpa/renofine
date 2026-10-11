@@ -22,6 +22,8 @@
 // Grid size is defined in mm (default 500mm = 50cm)
 // Snap to grid and snap to endpoints use mm-based calculations
 
+import type { PaintSpec } from '@/lib/paintColour';
+
 export type SymbolType = 
   | 'line' 
   | 'rectangle' 
@@ -134,6 +136,8 @@ export type AnchorSide = 'n' | 'e' | 's' | 'w';
 export interface WallSideFinish {
   /** Paint colour above the band / whole face. null = inherit the room's wall colour. */
   color?: string | null;
+  /** Code, make and product of that paint ("NCS S 0502-Y · Alcro Bestå"). */
+  paint?: PaintSpec | null;
   lower?: {
     material: 'tile' | 'mosaic' | 'stone' | 'panel' | 'concrete';
     heightMM: number;
@@ -245,6 +249,8 @@ export interface FloorMapShape {
   surfaceLabel?: string | null; // Floor finish text (e.g. "Ek", "Klinker")
   surfacePattern?: string | null; // Floor pattern id (herringbone/plank/tileGrid/...), derived from floor_spec
   wallSurfaceColor?: string | null; // wall_spec.main_color — tints the wall face in elevation
+  /** Code, make and product of the room's wall paint (wall_spec.main_color_paint). */
+  wallPaint?: PaintSpec | null;
   /** What happens to the floor (golvlegenden): kept as is, sanded + refinished, or replaced. */
   floorState?: FloorState | null;
   /** Underfloor heating in this room — drawn as a dashed zone and listed in the legend. */

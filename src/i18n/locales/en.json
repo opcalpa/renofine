@@ -8982,7 +8982,8 @@
       "stone": "Natural stone",
       "panel": "Panelling",
       "concrete": "Concrete"
-    }
+    },
+    "legacyCode": "Colour code from before: {{code}}. Put it on the wall side above."
   },
   "floorDetails": {
     "title": "Floor details",
@@ -9026,5 +9027,17 @@
   },
   "floorLegend": {
     "title": "Legend"
+  },
+  "paint": {
+    "custom": "Custom colour",
+    "inProject": "Already in this project",
+    "addCode": "Add colour code and make",
+    "code": "Colour code",
+    "ownCode": "Saved as typed (not NCS or RAL)",
+    "brand": "Make",
+    "product": "Product",
+    "productPlaceholder": "e.g. matt finish…",
+    "hex": "Colour on the drawing (hex)",
+    "ncsHint": "NCS has no open colour table: pick the nearest shade for the drawing, the code is what counts."
   }
 }

@@ -9,6 +9,7 @@
  * so room enrichment on the next load resolves the same tint and pattern.
  */
 
+import { wallSpecPaintFields, type PaintSpec } from '@/lib/paintColour';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import type { FloorMapShape } from '../types';
@@ -94,7 +95,7 @@ export async function saveRoomFinishToDb(
   roomId: string,
   finish:
     | { floorMaterial: string | null }
-    | { wallColor: string | null }
+    | { wallColor: string | null; wallPaint?: PaintSpec | null }
     | { floor: Record<string, Json | undefined> }
 ): Promise<boolean> {
   const { data: room, error: readError } = await supabase
@@ -116,7 +117,7 @@ export async function saveRoomFinishToDb(
     updates.floor_spec = { ...floorSpec, ...finish.floor } as Json;
   } else {
     const wallSpec = (room.wall_spec ?? {}) as Record<string, Json | undefined>;
-    updates.wall_spec = { ...wallSpec, main_color: finish.wallColor ?? undefined } as Json;
+    updates.wall_spec = { ...wallSpec, ...wallSpecPaintFields(finish.wallColor, finish.wallPaint ?? null) } as Json;
   }
 
   const { error } = await supabase.from('rooms').update(updates).eq('id', roomId);

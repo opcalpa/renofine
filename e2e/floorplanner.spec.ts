@@ -877,7 +877,7 @@ test.describe('Floor planner v2', () => {
     await expect(page.locator('#v2-show-patterns')).toHaveCount(0);
   });
 
-  test('object finish edits from the selection toolbar and lands in metadata', async ({ page }) => {
+  test('object colour code from Objektdetaljer lands in metadata as the finish line', async ({ page }) => {
     await openDemoPlanner(page);
     const canvas = page.getByTestId('editor-v2-canvas');
     const box = (await canvas.boundingBox())!;
@@ -891,23 +891,24 @@ test.describe('Floor planner v2', () => {
     await page.mouse.down();
     await page.mouse.up();
 
-    // Select it → finish input appears in the selection toolbar
+    // Open Objektdetaljer → the colour code goes in its paint picker and is
+    // written back as the one-line finish the wall view and worker view read.
     await page.keyboard.press('v');
-    await page.mouse.move(box.x + 500, box.y + 400);
-    await page.mouse.down();
-    await page.mouse.up();
-    const finishInput = page.getByPlaceholder('Kulör/finish');
-    await expect(finishInput).toBeVisible();
-    await finishInput.fill('NCS S 3005-G80Y');
+    await page.mouse.dblclick(box.x + 500, box.y + 400);
+    await expect(page.getByTestId('object-details-panel')).toBeVisible();
+    await page.getByTestId('object-paint-more').click();
+    const finishInput = page.getByTestId('object-details-panel').getByLabel('Kulörkod');
+    await finishInput.fill('ncs s 3005-g80y');
     await finishInput.press('Enter');
 
-    const finish = await page.evaluate(() => {
-      const o = window.__rfEditorDebug!.getShapes().find(
-        (s) => (s as { metadata?: { isUnifiedObject?: boolean } }).metadata?.isUnifiedObject
-      ) as unknown as { metadata?: { finishColor?: string } };
-      return o?.metadata?.finishColor;
-    });
-    expect(finish).toBe('NCS S 3005-G80Y');
+    const finishOf = () =>
+      page.evaluate(() => {
+        const o = window.__rfEditorDebug!.getShapes().find(
+          (s) => (s as { metadata?: { isUnifiedObject?: boolean } }).metadata?.isUnifiedObject
+        ) as unknown as { metadata?: { finishColor?: string } };
+        return o?.metadata?.finishColor;
+      });
+    await expect.poll(finishOf).toBe('NCS S 3005-G80Y');
 
     // View settings: the wall colour-code toggle exists
     await page.keyboard.press('Escape');

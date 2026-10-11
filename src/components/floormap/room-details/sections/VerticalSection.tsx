@@ -10,6 +10,8 @@ import {
   TRIM_TYPE_OPTIONS,
 } from "../constants";
 import type { SectionProps, WallSpec, JoinerySpec } from "../types";
+import { PaintPicker } from "../../details/PaintPicker";
+import { paintFromLegacy, paintSpecOf, wallSpecPaintFields, type PaintSpec } from "@/lib/paintColour";
 
 function SpecRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -32,6 +34,9 @@ export function VerticalSection({ formData, updateSpec }: SectionProps) {
   const { t } = useTranslation();
   const wallSpec = formData.wall_spec as WallSpec;
   const joinerySpec = formData.joinery_spec as JoinerySpec;
+  const mainPaint = paintFromLegacy(wallSpec?.main_color, wallSpec?.main_color_paint);
+  const setMainPaint = (hex: string | null, spec: PaintSpec | null) =>
+    updateSpec("wall_spec", { ...wallSpec, ...wallSpecPaintFields(hex, spec) });
 
   return (
     <div className="space-y-1">
@@ -46,15 +51,18 @@ export function VerticalSection({ formData, updateSpec }: SectionProps) {
             placeholder={t("rooms.selectTreatment")}
           />
         </SpecRow>
-        <SpecRow label={t("rooms.mainColor")}>
-          <Input
-            id="wall-main-color"
-            value={wallSpec?.main_color || ""}
-            onChange={(e) => updateSpec("wall_spec", { ...wallSpec, main_color: e.target.value })}
-            placeholder={t("rooms.colorPlaceholder")}
-            className="h-8"
+        {/* Same picker as the plan's panels: swatch for the drawing, code + make for the painter. */}
+        <div className="py-2">
+          <span className="mb-1.5 block text-sm text-muted-foreground">{t("rooms.mainColor")}</span>
+          <PaintPicker
+            hex={mainPaint?.hex}
+            spec={paintSpecOf(mainPaint)}
+            onHex={(hex) => setMainPaint(hex, paintSpecOf(mainPaint))}
+            onSpec={(spec) => setMainPaint(mainPaint?.hex ?? null, spec)}
+            onPaint={setMainPaint}
+            testPrefix="room-main-paint"
           />
-        </SpecRow>
+        </div>
         {/* Accentvägg — checkbox row */}
         <div className="flex items-center gap-3 py-1.5">
           <span className="text-sm text-muted-foreground shrink-0 w-28">{t("rooms.featureWall")}</span>
