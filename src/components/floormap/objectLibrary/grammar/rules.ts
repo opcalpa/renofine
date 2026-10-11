@@ -1,0 +1,196 @@
+/**
+ * The drawing rules: one spec + the instance's real size in, the plan and the
+ * elevation out — both in mm. Everything that varies with size (door count,
+ * bowl count, handle length) is decided here from the measurements, so a
+ * resized object is redrawn, never stretched.
+ *
+ * The first prim of every result is the object's outline; the renderer keeps
+ * only that one when the object is too small on screen for detail.
+ */
+
+import { OBJECT_STYLE } from './objectStyle';
+import type { GrammarDims, GrammarSpec, LineWeight, Prim } from './types';
+
+const PLINTH = 150;
+const GAP = 3;
+const TALL_FROM = 1400;
+const MODULE = 600;
+
+/** Where the object sits vertically — decides plinth, handle side and plan dashing. */
+export interface GrammarContext {
+  /** Bottom of the object above the floor (mm). */
+  bottomMM: number;
+}
+
+const FLOOR: GrammarContext = { bottomMM: 0 };
+
+export const doorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math.ceil(w / MODULE - 0.01));
+export const bowlsFor = (w: number, bowls?: number) => bowls ?? (w >= 1000 ? 2 : 1);
+export const isOverhead = (ctx: GrammarContext) => ctx.bottomMM >= OBJECT_STYLE.overheadFromMM;
+
+const box = (w: number, h: number, extra: Partial<Extract<Prim, { t: 'rect' }>> = {}): Prim => ({
+  t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: 'tone', ...extra,
+});
+const seg = (x1: number, y1: number, x2: number, y2: number, line: LineWeight = 'hair'): Prim => ({
+  t: 'poly', pts: [x1, y1, x2, y2], line,
+});
+
+// ─── Plan ────────────────────────────────────────────────────────────────
+
+export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarContext = FLOOR): Prim[] {
+  // Above the cut plane (wall cabinets, hoods, a high shelf): dashed outline,
+  // no tone, nothing inside but the code — the convention on every plan.
+  if (isOverhead(ctx)) {
+    const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h: d, line: 'hidden' }];
+    if (spec.kind === 'hood') out.push(seg(0, 0, w, d, 'hidden'), seg(w, 0, 0, d, 'hidden'));
+    if ('code' in spec && spec.code) out.push({ t: 'code', x: w / 2, y: d / 2, code: spec.code });
+    return out;
+  }
+  switch (spec.kind) {
+    case 'cabinet': {
+      const n = doorsFor(w, spec.doors);
+      const out: Prim[] = [box(w, d)];
+      for (let i = 1; i < n; i++) out.push(seg((w * i) / n, 0, (w * i) / n, d));
+      if (spec.code) for (let i = 0; i < n; i++) out.push({ t: 'code', x: (w * (i + 0.5)) / n, y: d / 2, code: spec.code });
+      return out;
+    }
+    case 'appliance': {
+      const m = Math.min(20, w * 0.04, d * 0.04);
+      return [
+        box(w, d),
+        { t: 'rect', x: m, y: m, w: w - 2 * m, h: d - 2 * m, line: 'hair' },
+        { t: 'code', x: w / 2, y: d / 2, code: spec.code },
+      ];
+    }
+    case 'hob': {
+      const big = Math.min(w, d) * 0.17;
+      const small = Math.min(w, d) * 0.12;
+      return [
+        box(w, d, { r: 8 }),
+        { t: 'circle', x: w * 0.28, y: d * 0.3, r: big, line: 'hair' },
+        { t: 'circle', x: w * 0.72, y: d * 0.3, r: small, line: 'hair' },
+        { t: 'circle', x: w * 0.28, y: d * 0.7, r: small, line: 'hair' },
+        { t: 'circle', x: w * 0.72, y: d * 0.7, r: big, line: 'hair' },
+      ];
+    }
+    case 'hood':
+      return [box(w, d), seg(0, 0, w, d), seg(w, 0, 0, d)];
+    case 'sink': {
+      const n = bowlsFor(w, spec.bowls);
+      const side = Math.min(60, w * 0.08);
+      const back = Math.min(90, d * 0.2);
+      const front = Math.min(50, d * 0.1);
+      const gap = 40;
+      const bw = (w - 2 * side - (n - 1) * gap) / n;
+      const bh = d - back - front;
+      const out: Prim[] = [box(w, d, { r: 6 })];
+      for (let i = 0; i < n; i++) {
+        const x = side + i * (bw + gap);
+        out.push({ t: 'rect', x, y: back, w: bw, h: bh, r: Math.min(40, bw * 0.12), line: 'hair', fill: 'paper' });
+        out.push({ t: 'circle', x: x + bw / 2, y: back + bh * 0.55, r: Math.min(22, bw * 0.06), line: 'hair' });
+      }
+      out.push({ t: 'circle', x: w / 2, y: back / 2, r: Math.min(16, back * 0.3), line: 'hair' });
+      return out;
+    }
+    case 'box':
+      return [box(w, d)];
+  }
+}
+
+// ─── Elevation ───────────────────────────────────────────────────────────
+
+/** Door fronts in a grid; handles at the meeting edge, where a hand reaches. */
+function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext): Prim[] {
+  const out: Prim[] = [];
+  const tall = frontH + (ctx.bottomMM < 50 ? PLINTH : 0) >= TALL_FROM;
+  const rows = tall ? [0, frontH * 0.4, frontH] : [0, frontH];
+  const dw = (w - GAP * (cols - 1)) / cols;
+  for (let r = 0; r < rows.length - 1; r++) {
+    const y0 = rows[r] + (r > 0 ? GAP / 2 : 0);
+    const rh = rows[r + 1] - rows[r] - (rows.length > 2 ? GAP / 2 : 0);
+    // Wall cabinets and the upper row of a tall unit open from below; the rest from above.
+    const handleLow = isOverhead(ctx) || (tall && r === 0);
+    const hl = Math.min(128, rh * 0.3);
+    const hy = handleLow ? y0 + rh - Math.min(120, rh * 0.2) - hl / 2 : y0 + Math.min(180, rh * 0.2) + hl / 2;
+    for (let c = 0; c < cols; c++) {
+      const x0 = c * (dw + GAP);
+      out.push({ t: 'rect', x: x0, y: y0, w: dw, h: rh, line: 'outline', fill: 'tone' });
+      const hx = c % 2 === 0 ? x0 + dw - Math.min(50, dw * 0.12) : x0 + Math.min(50, dw * 0.12);
+      out.push(seg(hx, hy - hl / 2, hx, hy + hl / 2, 'outline'));
+    }
+  }
+  return out;
+}
+
+function plinthPrims(w: number, h: number): Prim[] {
+  const inset = Math.min(30, w * 0.05);
+  return [{ t: 'rect', x: inset, y: h - PLINTH, w: w - 2 * inset, h: PLINTH, line: 'hair' }];
+}
+
+const hasPlinth = (h: number, ctx: GrammarContext, wanted = true) => wanted && ctx.bottomMM < 50 && h >= 500;
+
+export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx: GrammarContext = FLOOR): Prim[] {
+  switch (spec.kind) {
+    case 'cabinet': {
+      const plinth = hasPlinth(h, ctx, spec.plinth ?? true);
+      const frontH = h - (plinth ? PLINTH : 0);
+      const out: Prim[] = [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, doorsFor(w, spec.doors), ctx)];
+      if (plinth) out.push(...plinthPrims(w, h));
+      if (spec.code) out.push({ t: 'code', x: w / 2, y: frontH / 2, code: spec.code });
+      return out;
+    }
+    case 'appliance': {
+      if (spec.front === 'panel') {
+        const plinth = hasPlinth(h, ctx);
+        const frontH = h - (plinth ? PLINTH : 0);
+        const out: Prim[] = [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, 1, ctx)];
+        if (plinth) out.push(...plinthPrims(w, h));
+        out.push({ t: 'code', x: w / 2, y: frontH / 2, code: spec.code });
+        return out;
+      }
+      if (spec.front === 'oven') {
+        const strip = Math.min(100, h * 0.17);
+        const wy = strip + h * 0.16;
+        return [
+          box(w, h),
+          seg(0, strip, w, strip),
+          seg(w * 0.15, strip + h * 0.07, w * 0.85, strip + h * 0.07, 'outline'),
+          { t: 'rect', x: w * 0.12, y: wy, w: w * 0.76, h: h - wy - h * 0.1, r: 6, line: 'hair', fill: 'paper' },
+          { t: 'code', x: w / 2, y: wy + (h - wy - h * 0.1) / 2, code: spec.code },
+        ];
+      }
+      const hl = Math.min(600, h * 0.3);
+      return [
+        box(w, h),
+        seg(w - Math.min(60, w * 0.1), h / 2 - hl / 2, w - Math.min(60, w * 0.1), h / 2 + hl / 2, 'outline'),
+        { t: 'code', x: w / 2, y: h / 2, code: spec.code },
+      ];
+    }
+    case 'hob':
+      return [box(w, h)];
+    case 'hood': {
+      const canopy = Math.min(h * 0.35, 160);
+      const lip = Math.min(40, canopy * 0.3);
+      const cw = Math.min(w * 0.4, 300);
+      const cx = (w - cw) / 2;
+      return [
+        { t: 'poly', pts: [cx, 0, cx + cw, 0, cx + cw, h - canopy, w, h - lip, w, h, 0, h, 0, h - lip, cx, h - canopy], closed: true, line: 'outline', fill: 'tone' },
+        seg(0, h - lip, w, h - lip),
+        seg(cx, h - canopy, cx + cw, h - canopy),
+      ];
+    }
+    case 'sink': {
+      const rim = Math.min(20, h * 0.15);
+      const tx = w / 2;
+      const top = h * 0.15;
+      const reach = Math.min(120, w * 0.15);
+      return [
+        box(w, rim, { y: h - rim }),
+        { t: 'poly', pts: [tx, h - rim, tx, top, tx + reach, top, tx + reach, top + Math.min(50, h * 0.2)], line: 'outline' },
+        { t: 'rect', x: tx - 25, y: h - rim - 30, w: 50, h: 30, line: 'hair' },
+      ];
+    }
+    case 'box':
+      return [box(w, h)];
+  }
+}

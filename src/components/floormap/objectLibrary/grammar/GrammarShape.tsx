@@ -1,0 +1,90 @@
+/**
+ * Konva renderer for grammar prims. Draws in mm inside a group scaled to the
+ * canvas; line widths and text are divided back out so they stay constant in
+ * screen pixels at every zoom.
+ */
+
+import React from 'react';
+import { Circle, Group, Line, Rect, Text } from 'react-konva';
+import { useTranslation } from 'react-i18next';
+import { CODE_FALLBACK, OBJECT_STYLE, codeKey } from './objectStyle';
+import { fillColor } from './toSymbol';
+import type { Prim } from './types';
+
+interface GrammarShapeProps {
+  prims: Prim[];
+  /** Canvas units per mm (the group's scale). */
+  unitsPerMm: number;
+  /** Screen pixels per mm (unitsPerMm × stage zoom). */
+  screenPxPerMm: number;
+  /** Object size in mm, to decide how much detail fits on screen. */
+  w: number;
+  h: number;
+  /** The object's own colour; replaces the tone. */
+  color?: string | null;
+  /** The object's rotation on screen; codes turn back by it so they always read upright. */
+  rotation?: number;
+  x?: number;
+  y?: number;
+}
+
+export const GrammarShape: React.FC<GrammarShapeProps> = ({
+  prims,
+  unitsPerMm,
+  screenPxPerMm,
+  w,
+  h,
+  color,
+  rotation = 0,
+  x = 0,
+  y = 0,
+}) => {
+  const { t } = useTranslation();
+  const px = 1 / screenPxPerMm; // one screen pixel, in mm
+  const detailed = Math.min(w, h) * screenPxPerMm >= OBJECT_STYLE.detailMinPx;
+  const shown = detailed ? prims : prims.slice(0, 1);
+  const fontMm = OBJECT_STYLE.codeFontPx * px;
+
+  return (
+    <Group x={x} y={y} scaleX={unitsPerMm} scaleY={unitsPerMm} listening={false}>
+      {shown.map((p, i) => {
+        if (p.t === 'code') {
+          if (Math.min(w, h) < fontMm * 2) return null;
+          const label = t(codeKey(p.code), CODE_FALLBACK[p.code]);
+          const boxW = fontMm * 6;
+          return (
+            <Text
+              key={i}
+              x={p.x}
+              y={p.y}
+              offsetX={boxW / 2}
+              offsetY={fontMm / 2}
+              rotation={-rotation}
+              width={boxW}
+              align="center"
+              text={label}
+              fontSize={fontMm}
+              fontStyle="300"
+              letterSpacing={fontMm * 0.12}
+              fill={OBJECT_STYLE.ink}
+              perfectDrawEnabled={false}
+            />
+          );
+        }
+        const stroke = p.line === 'hidden' ? OBJECT_STYLE.hiddenInk : OBJECT_STYLE.ink;
+        const common = {
+          stroke,
+          strokeWidth: OBJECT_STYLE.linePx[p.line] * px,
+          dash: p.line === 'hidden' ? OBJECT_STYLE.hiddenDashPx.map((v) => v * px) : undefined,
+          fill: fillColor(p.fill, color),
+          perfectDrawEnabled: false,
+        };
+        if (p.t === 'rect') {
+          return <Rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} cornerRadius={p.r} {...common} />;
+        }
+        if (p.t === 'circle') return <Circle key={i} x={p.x} y={p.y} radius={p.r} {...common} />;
+        return <Line key={i} points={p.pts} closed={p.closed} lineJoin="miter" {...common} />;
+      })}
+    </Group>
+  );
+};

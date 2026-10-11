@@ -11,30 +11,17 @@
  */
 
 import { UnifiedObjectDefinition } from '../types';
+import { grammarObject } from '../grammar/grammarObject';
 
-export const CUSTOM_BOX: UnifiedObjectDefinition = {
+export const CUSTOM_BOX: UnifiedObjectDefinition = grammarObject({
   id: 'custom_box',
   name: 'Eget objekt',
   nameKey: 'objects.custom.box',
   category: 'custom',
   dimensions: { width: 600, height: 750, depth: 600 },
-  floorPlanSymbol: {
-    // Sketch look: solid outline + light diagonal cross, reads as "planned/DIY"
-    viewBox: '0 0 60 60',
-    paths: [
-      { d: 'M1,1 h58 v58 h-58 z', fill: '#fefce8', stroke: '#a16207', strokeWidth: 1.5 },
-      { d: 'M1,1 L59,59 M59,1 L1,59', fill: 'none', stroke: '#eab308', strokeWidth: 0.75 },
-    ],
-    defaultStroke: '#a16207',
-  },
-  elevationSymbol: {
-    viewBox: '0 0 60 72',
-    paths: [
-      { d: 'M1,1 h58 v70 h-58 z', fill: '#fefce8', stroke: '#a16207', strokeWidth: 1.5 },
-      { d: 'M1,1 L59,71 M59,1 L1,71', fill: 'none', stroke: '#eab308', strokeWidth: 0.75 },
-    ],
-    defaultStroke: '#a16207',
-  },
+  // A plain box in the same line as the cabinets: a board, a shelf, a bench
+  // reads as what it is, with its measurements written on it.
+  grammar: { kind: 'box' },
   wallBehavior: {
     attachesToWall: true,
     penetratesWall: false,
@@ -45,29 +32,19 @@ export const CUSTOM_BOX: UnifiedObjectDefinition = {
   },
   tags: ['eget', 'diy', 'platsbyggd', 'custom', 'bänk', 'garderob', 'möbel', 'skiss'],
   description: 'Rita in en egen möbel eller installation med dina egna mått',
-};
+});
 
 /**
  * A fixture read out of an architect's drawing that has no better match (an
- * unnamed appliance, a built-in). It is EXISTING, not the user's idea, so it
- * draws neutral — the yellow sketch look of CUSTOM_BOX would read as a
- * warning across a whole imported kitchen. Not offered in the library.
+ * unnamed appliance, a built-in). Drawn as the same plain box; unlike a
+ * custom box it carries no name or measurements, since it is existing, not
+ * the user's idea. Not offered in the library.
  */
 export const IMPORTED_FIXTURE: UnifiedObjectDefinition = {
   ...CUSTOM_BOX,
   id: 'imported_fixture',
   name: 'Inredning',
   nameKey: 'objects.custom.importedFixture',
-  floorPlanSymbol: {
-    viewBox: '0 0 60 60',
-    paths: [{ d: 'M1,1 h58 v58 h-58 z', fill: '#f3f4f6', stroke: '#6b7280', strokeWidth: 1.2 }],
-    defaultStroke: '#6b7280',
-  },
-  elevationSymbol: {
-    viewBox: '0 0 60 72',
-    paths: [{ d: 'M1,1 h58 v70 h-58 z', fill: '#f3f4f6', stroke: '#6b7280', strokeWidth: 1.2 }],
-    defaultStroke: '#6b7280',
-  },
   tags: ['inredning', 'import'],
   description: 'Inredning inläst ur en ritning',
 };
@@ -86,13 +63,15 @@ export const CUSTOM_DRAW: UnifiedObjectDefinition = {
   id: CUSTOM_DRAW_ID,
   name: 'Rita eget objekt',
   nameKey: 'objects.custom.draw',
+  // A menu action, not a drawn object: its icon is an L-shape and a pen.
+  grammar: undefined,
   floorPlanSymbol: {
     viewBox: '0 0 60 60',
     paths: [
-      { d: 'M4,8 h52 v20 h-24 v28 h-28 z', fill: '#fefce8', stroke: '#a16207', strokeWidth: 1.5 },
-      { d: 'M36,52 L52,36 l4,4 L40,56 h-4 z', fill: '#eab308', stroke: '#a16207', strokeWidth: 1 },
+      { d: 'M4,8 h52 v20 h-24 v28 h-28 z', fill: '#f1f0eb', stroke: '#1f2328', strokeWidth: 1.2 },
+      { d: 'M36,52 L52,36 l4,4 L40,56 h-4 z', fill: 'none', stroke: '#1f2328', strokeWidth: 0.8 },
     ],
-    defaultStroke: '#a16207',
+    defaultStroke: '#1f2328',
   },
   tags: ['rita', 'skissa', 'eget', 'diy', 'l-form', 'hörn', 'soffa', 'skrivbord', 'custom'],
   description: 'Dra upp en rektangel eller klicka ut en egen form, t.ex. en hörnsoffa',

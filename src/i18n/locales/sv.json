@@ -5625,6 +5625,16 @@
       "box": "Eget objekt",
       "draw": "Rita eget objekt",
       "importedFixture": "Inredning"
+    },
+    "codes": {
+      "fridge": "K",
+      "freezer": "F",
+      "dishwasher": "DM",
+      "oven": "U",
+      "microwave": "MV",
+      "wardrobe": "G",
+      "washer": "TM",
+      "dryer": "TT"
     }
   },
   "intake": {

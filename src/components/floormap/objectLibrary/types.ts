@@ -8,6 +8,8 @@
  * - Follow IEC 60617 / SS-EN standards for electrical symbols
  */
 
+import type { GrammarSpec } from './grammar/types';
+
 export type ObjectCategory =
   | 'electrical'
   | 'plumbing'
@@ -97,6 +99,11 @@ export interface UnifiedObjectDefinition {
   floorPlanSymbol: SVGSymbol;
   /** Symbol for elevation/wall view (front-facing) */
   elevationSymbol: SVGSymbol;
+  /**
+   * Drawing-grammar description. When present, plan and wall view redraw the
+   * object from it at its real size; the two symbols above are generated.
+   */
+  grammar?: GrammarSpec;
 
   // === BEHAVIOR ===
   /** Wall attachment behavior */

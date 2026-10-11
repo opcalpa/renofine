@@ -5625,6 +5625,16 @@
       "box": "Custom object",
       "draw": "Draw your own object",
       "importedFixture": "Fixture"
+    },
+    "codes": {
+      "fridge": "RF",
+      "freezer": "F",
+      "dishwasher": "DW",
+      "oven": "OV",
+      "microwave": "MW",
+      "wardrobe": "WR",
+      "washer": "WM",
+      "dryer": "TD"
     }
   },
   "intake": {

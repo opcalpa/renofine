@@ -11150,7 +11150,15 @@ sidan (inte handritade), bredvid Josefins kök/bad/golv; köksraden och badrumme
 (`diy-object-boards-look`); zoomprov 30/100/300 %; grammatiken i textform; åtta beslut åt Carl (stil A/B,
 koder K F DM U G vs RF DW OWEN, handtag i plan, överskåp streckade, kod vs symbol, fris som förval, lådans
 mått, migreringsordning). Rekommendation: B med tonen som släckbart lager, svenska koder, kök först.
-Väntar på Carls val innan steg 2.
+Carl 2026-10-12: "kör på dina rekommendationer, så länge det blir universellt skalbart och snyggare".
+**Steg 2 kök GJORT 2026-10-12 (Opus):** `objectLibrary/grammar/` (types, objectStyle, rules, toSymbol,
+GrammarShape för Konva, GrammarSvg för panelen, grammarObject). Ritas om ur verkliga mått: 1 200 mm skåp =
+två luckor, 1 800 = tre, ho ≥ 1 000 = två hoar; ovanför 1 000 mm = streckat i plan (överskåp, fläkt);
+linjer i skärmpixlar, under 22 px bara konturen; koder ur i18n `objects.codes.*` (sv K F DM U, en RF F DW
+OV), alltid upprätta. Köket (10) + eget objekt/inredning flyttade; handelsfärgens platta av för
+grammatikobjekt; väggvyns markering utan skugga. Plan, väggvy, panel verifierade i gästdemot.
+**KVAR:** bad (toalett, handfat, badkar, dusch, TM, golvbrunn), möbler, 3D-ton, lådans material (trä/skiva),
+handtagstyp. El lämnas (redan linjesymboler).
 
 ---
 id: apply-change-to-siblings

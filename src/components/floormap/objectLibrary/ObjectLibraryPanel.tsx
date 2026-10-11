@@ -22,6 +22,7 @@ import { KITCHEN_OBJECTS } from './definitions/kitchen';
 import { PLUMBING_OBJECTS } from './definitions/plumbing';
 import { FURNITURE_OBJECTS } from './definitions/furniture';
 import { CUSTOM_OBJECTS } from './definitions/custom';
+import { GrammarSvg, elevationPrims, planPrims } from './grammar';
 
 // Category configuration
 const CATEGORIES: Array<{
@@ -102,6 +103,18 @@ export const ObjectPreview: React.FC<{
   viewMode: 'floorplan' | 'elevation';
   isSelected: boolean;
 }> = ({ definition, viewMode, isSelected }) => {
+  if (definition.grammar) {
+    const { width, depth, height } = definition.dimensions;
+    const ctx = { bottomMM: definition.wallBehavior.defaultElevationMM };
+    const elevation = viewMode === 'elevation';
+    // A thumbnail shows the object itself, so a wall cabinet is drawn solid
+    // here even though the plan dashes it as overhead.
+    const prims = elevation
+      ? elevationPrims(definition.grammar, { w: width, d: height }, ctx)
+      : planPrims(definition.grammar, { w: width, d: depth });
+    return <GrammarSvg prims={prims} w={width} h={elevation ? height : depth} className="w-full h-full" />;
+  }
+
   const symbol = viewMode === 'elevation'
     ? definition.elevationSymbol
     : definition.floorPlanSymbol;

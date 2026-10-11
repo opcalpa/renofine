@@ -5869,6 +5869,16 @@
     "custom": {
       "box": "Objet personnalisé",
       "draw": "Dessiner votre objet"
+    },
+    "codes": {
+      "fridge": "RÉF",
+      "freezer": "CONG",
+      "dishwasher": "LV",
+      "oven": "F",
+      "microwave": "MO",
+      "wardrobe": "PL",
+      "washer": "LL",
+      "dryer": "SL"
     }
   },
   "intake": {

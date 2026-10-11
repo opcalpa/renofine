@@ -71,6 +71,7 @@ import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { saveShapesForPlan } from './utils/plans';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
 import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
+import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 
 interface RoomElevationViewProps {
   room: FloorMapShape;
@@ -3195,30 +3196,42 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                           const [, , vbWidth, vbHeight] = symbol.viewBox.split(' ').map(Number);
                           const scaleX = displayWidth / vbWidth;
                           const scaleY = displayHeight / vbHeight;
+                          const mmScale = visualization.effectiveScale;
+                          const grammarW = displayWidth / mmScale;
+                          const grammarH = displayHeight / mmScale;
 
                           return (
                             <>
-                              {/* Hit area for drag/selection - must be first and visible for events */}
+                              {/* Hit area for drag/selection; the selection reads as a thin
+                                  outline, never a fill or a shadow on the drawing. */}
                               <Rect
                                 x={0}
                                 y={0}
                                 width={displayWidth}
                                 height={displayHeight}
-                                fill={isDragging ? 'rgba(191, 219, 254, 0.5)' : isSelected ? 'rgba(220, 252, 231, 0.5)' : 'rgba(249, 250, 251, 0.8)'}
-                                stroke={isDragging ? '#3b82f6' : isSelected ? '#22c55e' : '#d1d5db'}
-                                strokeWidth={isDragging ? 3 : isSelected ? 3 : 1}
-                                cornerRadius={4}
-                                shadowColor={isDragging ? '#000' : isSelected ? '#22c55e' : undefined}
-                                shadowBlur={isDragging ? 10 : isSelected ? 8 : 0}
-                                shadowOpacity={isDragging ? 0.3 : isSelected ? 0.4 : 0}
+                                fill="rgba(0,0,0,0.001)"
+                                stroke={isDragging || isSelected ? '#2563eb' : undefined}
+                                strokeWidth={1.5 / zoom}
                               />
-                              {/* SVG Symbol paths */}
-                              {symbol.paths.map((path, index) => (
+                              {unifiedDef.grammar ? (
+                                <GrammarShape
+                                  prims={elevationPrims(
+                                    unifiedDef.grammar,
+                                    { w: grammarW, d: grammarH },
+                                    { bottomMM: obj.wallRelative.elevationBottom ?? 0 }
+                                  )}
+                                  unitsPerMm={mmScale}
+                                  screenPxPerMm={mmScale * zoom}
+                                  w={grammarW}
+                                  h={grammarH}
+                                  color={objectColor(obj)}
+                                />
+                              ) : symbol.paths.map((path, index) => (
                                 <Path
                                   key={index}
                                   data={path.d}
                                   fill={path.fill && path.fill !== 'none' ? objectColor(obj) ?? path.fill : 'none'}
-                                  stroke={isSelected ? '#22c55e' : isDragging ? '#3b82f6' : (path.stroke || '#374151')}
+                                  stroke={path.stroke || '#374151'}
                                   strokeWidth={(path.strokeWidth || 2) * Math.min(scaleX, scaleY)}
                                   scaleX={scaleX}
                                   scaleY={scaleY}
@@ -3226,15 +3239,16 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                                   perfectDrawEnabled={false}
                                 />
                               ))}
-                              {/* Object name label */}
-                              {displayWidth > 50 && displayHeight > 25 && (
+                              {/* Name label — a drawn object already says what it is (code,
+                                  doors, bowl); only the user's own box needs its name. */}
+                              {displayWidth > 50 && displayHeight > 25 && (!unifiedDef.grammar || unifiedDef.grammar.kind === 'box') && (
                                 <KonvaText
                                   x={4}
                                   y={displayHeight - 14}
                                   width={displayWidth - 8}
                                   text={objName}
                                   fontSize={9}
-                                  fill={isDragging ? '#1e40af' : isSelected ? '#166534' : '#6b7280'}
+                                  fill={isDragging || isSelected ? '#1e40af' : '#6b7280'}
                                   wrap="none"
                                   ellipsis={true}
                                   listening={false}

@@ -5869,6 +5869,16 @@
     "custom": {
       "box": "Individuelles Objekt",
       "draw": "Eigenes Objekt zeichnen"
+    },
+    "codes": {
+      "fridge": "KS",
+      "freezer": "GS",
+      "dishwasher": "GSP",
+      "oven": "BO",
+      "microwave": "MW",
+      "wardrobe": "KL",
+      "washer": "WM",
+      "dryer": "TR"
     }
   },
   "intake": {
