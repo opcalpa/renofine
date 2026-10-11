@@ -10840,3 +10840,119 @@ skulle alltså ljuga. Rätt källa är senaste raden i `activity_log` per projek
 planritaren loggar troligen inte dit — kontrollera innan bygget och logga planändringar (debouncat, en rad
 per session) om det saknas. En SQL-vy/RPC `project_last_activity(project_ids)` som ger tid + kort text
 undviker N+1 från listan. Text via i18n-nyckel per aktivitetstyp, inte fri text.
+
+---
+id: colour-as-one-record-ncs-rgb-brand
+status: todo
+priority: P1
+tags: [spaceplanner, rumsinstruktioner, arbetarvy, carl-request, architecture]
+created: 2026-10-11
+---
+## Kulör som EN post (hex + NCS/RAL + fabrikat), inte presets per panel
+Carl 2026-10-11 om objektpanelens färgchips: "varför dessa color presets!? bör kunna styra via full rgb
+eller annan vanlig valfri standard färgkod, men även logga och skriva exakt NCS eller dylikt. Detta bör
+väl vara kopplat till Rumsinstruktioner, och alltså det man kan fördela i arbetsinstruktioner också.
+utöver NCS kanske också fabrikat/märke?"
+**Nuläge (kodläsning):** kulören bor på TRE ställen som inte känner till varandra. Objekt: `shape.color`
+(hex från chips, `details/ObjectDetailsPanel.tsx:249`) + fritext `metadata.finishColor` ("Kulör/finish",
+speglas till room_items → arbetarvyn, NCS-koder bevaras vid översättning). Rummets väggar:
+`wallSurfaceColor` hex ⇄ `wall_spec.main_color` (`room-details/types.ts:57`, bara en sträng). Väggsida:
+`wall.sides[side].color` hex (`editor/geometry/wallSides.ts`). NCS finns bara som placeholder-text.
+**Beslut att ta:** en kulör-post `{ hex, code?, brand?, product?, note? }` (`src/lib/colour.ts`) som
+ALLA ytor använder — objekt, väggsida, rum (vägg/golv/tak/snickerier), zon. Hex ritar; code + brand +
+product är det hantverkaren läser ("NCS S 0502-Y · Alcro Bestå matt"). Chipsen blir genvägar som fyller
+hex (och code där vi vet den), inte modellen. Väljaren: chips + "Egen" (native `<input type=color>` +
+hex-fält) + kodfält (NCS/RAL fri sträng, lätt mönsterkoll) + fabrikat/produkt. Nyligen använda kulörer i
+projektet överst så samma vit återkommer i alla rum. RAL Classic (≈213) har öppna sRGB-närmevärden →
+kod ger hex automatiskt; NCS (1 950, licensierat) har ingen öppen tabell → användaren väljer närmaste
+chip/hex själv, koden är det som gäller. Migrering: befintlig hex-sträng → `{hex}` vid läsning, inga
+schemaändringar (JSONB-fält + shape_data). Speglas till `room_items.finish` och rumsinstruktionerna så
+arbetsinstruktionerna får koden utan omskrivning (`worker-freetext-translation` behåller koder).
+**Motbevisförsök:** räcker fritextfältet "Kulör/finish"? Nej: det finns bara på objekt, inte på väggar,
+och det ritar ingenting (hex och text kan säga olika saker). Behövs fabrikat? Ja för offert/inköp
+(`materials`-raden kan peka på samma post), nej för ritningen — därför valfritt fält, inte eget steg.
+
+---
+id: elevation-wall-dblclick-opens-wall-details
+status: todo
+priority: P2
+tags: [spaceplanner, väggvy, carl-request]
+created: 2026-10-11
+---
+## Väggvyn: dubbelklick på själva väggen öppnar Väggdetaljer i panelen
+Carl 2026-10-11: "Vill i väggvy kunna dubbelklicka på själva väggen också och få fram väggens detaljer i
+drawer panelen. Ändra färg och lägga in färguppgifter, eller ifall det ska vara någon material med kontur."
+**Nuläge:** panelen finns (`details/WallDetailsPanel.tsx`, färg + kakelband per sida) och nås i väggvyn
+bara via knappen "Ange ytskikt för väggen" (`RoomElevationView.tsx:2327`); dubbelklick på väggytan gör
+inget, dubbelklick på objekt öppnar Objektdetaljer (`:2899`). Fix: dblclick på väggrektangeln →
+`setWallDetailsId(currentSegment.wall.id)` med RÄTT sida förvald (väggvyn vet vilken sida man ser,
+`wallSides.ts`). Konturmaterial = panelens band-begrepp utvidgat: hela väggen eller band i kakel/panel/
+bröstning med mönster ur samma mönsterbibliotek (`canvas/utils/surfacePatterns.ts`), ritat i väggvyn.
+Färguppgifterna kommer från `colour-as-one-record-ncs-rgb-brand`. **Motbevisförsök:** krockar
+dubbelklick på vägg med dubbelklick på objekt? Nej, objektet ligger ovanpå och tar händelsen först
+(`cancelBubble`); tomt väggparti når väggen. Går knappen att ta bort då? Behåll den på telefon
+(dubbeltapp är opålitligt), göm på desktop.
+
+---
+id: elevation-miniplan-pan-and-room-switch
+status: todo
+priority: P2
+tags: [spaceplanner, väggvy, ux, carl-request]
+created: 2026-10-11
+---
+## Väggvyns minikarta: dra för att se hela bostaden, dubbelklicka ett annat rum för att hoppa dit
+Carl 2026-10-11: "ska man i denna floor plan miniatyr också kunna dra med musen för att se resten av hela
+objektets rum, och kunna dubbelklicka på andra rum för att hoppa dit i nuvarande aktiverad väggvy
+perspektiv. nu kan man ju byta vägg i miniatyren, men att man också kan byta rum."
+**Nuläge:** `elevation/RoomMiniPlan.tsx` låser viewBox till rummets ruta + 18 % (`frame`), grannrummen
+ritas nedtonade men är inte klickbara (`neighbours: Pt[][]`, bara punkter, inga id:n). Byte av rum sker
+i dag utanför väggvyn. **Bygg:** (1) drag panorerar kartan (pointer-events på svg, viewBox-offset i
+state; dubbelklick på tomt återställer), hjul/nyp zoomar inom 0,5–3×; (2) grannarna får id + namn och
+blir träffytor: dubbelklick på ett grannrum byter rum i väggvyn och landar på den vägg som pekar åt
+SAMMA väderstreck som den man står vid (det är "nuvarande perspektiv" — man vänder sig inte om när man
+går in i nästa rum); saknar rummet vägg åt det hållet: närmaste vägg mot klickpunkten. Enkelklick
+på en grannvägg = samma byte, direkt till den väggen. Rubriken och kartan följer med (undo-fritt:
+navigering, ingen historik). **Motbevisförsök:** är "Tillbaka → välj rum → väggvy" tillräckligt? Tre
+klick och man tappar sammanhanget — hela poängen med kartan (kort `elevation-view-room-miniplan`) var
+att visa var man står i BOSTADEN, och då ska den också gå att gå i. Telefon: drag på kartan får inte
+stjäla svepet mellan väggar — kartan är en egen yta, svepet lyssnar på canvasen; verifiera.
+
+---
+id: elevation-object-drag-snap
+status: todo
+priority: P2
+tags: [spaceplanner, väggvy, snap, carl-request]
+created: 2026-10-11
+---
+## Väggvyn: samma snäpp som planen när man drar ett objekt (kant i kant, mot vägg, blå avstånd)
+Carl 2026-10-11: "märker nu att snap funkar fint i Floor plan view, men vill ju ha liknande lösning i
+Väggvy?" **Nuläge:** i planen snäpper objekt kant i kant, mot väggytan och visar blå avståndslinjer
+(`editor/objects/objectSnap.ts`, kort `objekt-kantsnap-avstandsguider`). I väggvyn gör bara
+storlekshandtagen det (`elevation/ElevationResizeHandles.tsx:81` via `snapWallEdge`); ett DRAG begränsas
+enbart till väggens kanter (`RoomElevationView.tsx:2938 onDragMove`), inget snäpp, inga guider.
+**Bygg:** i `onDragMove` använd `snapAlongWall` (längs väggen: grannens kant, hörnets väggyta) + ett
+nytt vertikalt snäpp: golv, överkant bänk (900 från golv), underkant överskåp (1 400), takhöjd, och
+grannobjektens över-/underkant; blå avståndsguider som i planen ("120 mm" till kylen, "900" från golv).
+Cmd släpper, samma som planen. Magnetknappen (`snap-magnet-toggle`) styr båda vyerna.
+**Motbevisförsök:** räcker handtagens snäpp? Nej, det vanliga är att man DRAR skåpet intill det förra,
+inte ändrar bredd. Hjälper rutnätet? Väggvyn har inget. Verifiera med e2e-deltan (inte totaler) i
+`planner-object-details`-mönstret.
+
+---
+id: snap-magnet-toggle
+status: todo
+priority: P3
+tags: [spaceplanner, snap, ux, carl-request]
+created: 2026-10-11
+---
+## En magnetknapp vid zoomen: av/på för all snäpp, två brytare under, "håll Cmd"-tips
+Carl 2026-10-11 frågade om objektsnäpp går att slå av/på "via topp menyn bredvid zoom eller liknande
+smart ställe" och om känslighet behövs. **Nuläge:** väggsnäpp styrs av "Snäpp till rutnät" under Visning
+(`editor/ViewSettingsPopover.tsx:122`, `projectSettings.snapEnabled`) — namnet ljuger, den stänger ALL
+väggsnäpp (ändar, mitt, linjering, 45°, rutnät, `snapping/SnapEngine.ts:54`). Objektsnäpp (`objectSnap.ts`)
+har INGEN brytare, släpps bara med Cmd som ingen vet om. **Bygg:** magnetknapp i zoomklustret (plan OCH
+väggvy): klick = allt av/på (toast "Snäpp av · håll Cmd för tillfälligt"), pil = två brytare "Väggar
+och hörn" / "Objekt mot kanter och väggar"; nytt fält `projectSettings.objectSnapEnabled`; Visning-raden
+tas bort. INGEN känslighetsreglage: trösklarna är i skärmpixlar (ENDPOINT_PX 12, EDGE_SNAP_PX 8) och
+känns lika vid alla zoomnivåer; behovet är "inte nu", och det täcker knappen + Cmd. **Motbevisförsök:**
+är Cmd tillräckligt? Nej — oupptäckbart, och på telefon finns ingen Cmd.
