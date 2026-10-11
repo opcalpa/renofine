@@ -53,13 +53,15 @@ import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { snapAlongWall } from './editor/objects/objectSnap';
 import { SnapToggle } from './editor/SnapToggle';
+import { OpeningDetailsPanel } from './details/OpeningDetailsPanel';
+import { ElevationOpeningHandles } from './elevation/ElevationOpeningHandles';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { isEditorV2Enabled } from './editor/flag';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { execute } from './editor/core/commands';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
-import { wallFrame, projectOntoWall } from './editor/geometry/openingGeometry';
+import { wallFrame, projectOntoWall, openingHeights } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
@@ -2756,12 +2758,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   // Opening height based on type
                   const isWindow = opening.type === 'window';
                   const isSlidingDoor = opening.type === 'sliding_door';
-                  const openingHeightMM = isWindow ? 1200 : 2100;
+                  // The same height and sill as Öppningsdetaljer and 3D.
+                  const { heightMM: openingHeightMM, sillMM: openingFromFloor } = openingHeights({
+                    openingKind: opening.shape.openingKind ?? (isWindow ? 'window' : 'door'),
+                    metadata: opening.shape.metadata,
+                  });
                   const openingHeight = openingHeightMM * visualization.effectiveScale;
 
                   // Opening position
                   const openingX = visualization.wallX + opening.positionT * visualization.wallWidth - openingWidth / 2;
-                  const openingFromFloor = isWindow ? 900 : 0;
                   const openingY = visualization.wallY + visualization.wallHeight - openingHeight - (openingFromFloor * visualization.effectiveScale);
 
                   const openingColor = isWindow ? '#0284c7' : isSlidingDoor ? '#10b981' : '#8b5cf6';
@@ -2791,6 +2796,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         setSelectedElevOpeningId(opening.shape.id);
                         setSelectedObjectId(null);
                         useEditorUiStore.getState().setObjectDetailsId(null);
+                      }}
+                      onDblClick={(e) => {
+                        if (!storeOpening) return;
+                        e.cancelBubble = true;
+                        setSelectedElevOpeningId(opening.shape.id);
+                        useEditorUiStore.getState().setOpeningDetailsId(opening.shape.id);
                       }}
                       onDragEnd={(e) => {
                         if (!storeOpening || !currentSegment) return;
@@ -2910,6 +2921,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         fontSize={9}
                         fill={openingColor}
                       />
+                      {/* Height (and a window's sill) by dragging, like the objects' grips. */}
+                      {isOpeningSelected && storeOpening && (
+                        <ElevationOpeningHandles
+                          opening={storeOpening}
+                          box={{ x: openingX, y: openingY, width: openingWidth, height: openingHeight }}
+                          scale={visualization.effectiveScale}
+                          floorY={visualization.wallY + visualization.wallHeight}
+                        />
+                      )}
                     </Group>
                   );
                 })}
@@ -3714,6 +3734,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* Objektdetaljer: the same panel as the plan and 3D (double-click an object) */}
         <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} />
         <WallDetailsPanel inElevation />
+        <OpeningDetailsPanel />
       </div>
 
       {/* Page indicator */}

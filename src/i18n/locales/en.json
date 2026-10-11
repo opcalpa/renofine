@@ -9055,5 +9055,14 @@
     "onToast": "Snapping on",
     "titleOn": "Snapping on · click to turn off ({{key}} lets go for one drag)",
     "titleOff": "Snapping off · click to turn on"
+  },
+  "openingDetails": {
+    "title": "Opening details",
+    "kind": "Type",
+    "sill": "Sill (from floor)",
+    "top": "Top {{mm}} mm from floor",
+    "swing": "Hinges",
+    "left": "Left",
+    "right": "Right"
   }
 }

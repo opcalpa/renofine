@@ -505,6 +505,10 @@ export class SelectTool extends BaseTool {
       useEditorUiStore.getState().setObjectDetailsId(e.hitShape.id);
       return;
     }
+    if (e.hitShape?.type === 'opening') {
+      useEditorUiStore.getState().setOpeningDetailsId(e.hitShape.id);
+      return;
+    }
     if (e.hitShape?.type === 'wall') {
       useEditorUiStore.getState().setWallDetailsId(e.hitShape.id);
       return;

@@ -1,0 +1,229 @@
+/**
+ * Öppningsdetaljer: double-click a door or window (plan or wall view) and one
+ * panel beside the canvas holds what it is and how big — kind, width, height,
+ * the sill of a window, which way a door opens. Same panel shape as
+ * Väggdetaljer and Objektdetaljer; every change is one undo step.
+ */
+
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AppWindow, DoorOpen, Trash2, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useSidePanel } from '@/lib/sidePanel';
+import { useFloorMapStore } from '../store';
+import { execute } from '../editor/core/commands';
+import { deleteWithUndo } from '../editor/core/deleteWithUndo';
+import { useEditorUiStore } from '../editor/state/uiStore';
+import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, openingHeights } from '../editor/geometry/openingGeometry';
+import { roomsBesideWall } from '../editor/geometry/wallSides';
+import { MmField } from './ObjectDetailsPanel';
+import { Section } from './panelParts';
+
+/** Common sizes as one-tap chips (mm). */
+const WIDTHS: Record<string, number[]> = {
+  door: [790, 890, 990],
+  window: [600, 900, 1200, 1500],
+  balcony_door: [790, 890],
+  sliding: [1190, 1590, 1990],
+  passage: [800, 900, 1200],
+};
+const HEIGHTS: Record<string, number[]> = {
+  door: [2040, 2100],
+  window: [600, 1200, 1400],
+  balcony_door: [2040, 2100],
+  sliding: [2040, 2100],
+  passage: [2040, 2100],
+};
+const SILLS = [600, 900, 1100];
+
+const Chips = ({ values, current, onPick, disabled, testPrefix }: { values: number[]; current: number; onPick: (v: number) => void; disabled: boolean; testPrefix: string }) => (
+  <div className="mt-1.5 flex flex-wrap gap-1">
+    {values.map((v) => (
+      <button
+        key={v}
+        type="button"
+        disabled={disabled}
+        onClick={() => onPick(v)}
+        aria-pressed={current === v}
+        data-testid={`${testPrefix}-${v}`}
+        className={cn(
+          'h-7 rounded-full border px-2.5 text-xs tabular-nums transition-colors hover:bg-gray-50',
+          current === v && 'border-primary bg-primary/5 text-primary'
+        )}
+      >
+        {v.toLocaleString('sv-SE')}
+      </button>
+    ))}
+  </div>
+);
+
+export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
+  const { t } = useTranslation();
+  const id = useEditorUiStore((s) => s.openingDetailsId);
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const planId = useFloorMapStore((s) => s.currentPlanId);
+  const opening = id ? shapes.find((s) => s.id === id && s.type === 'opening') ?? null : null;
+  const close = () => useEditorUiStore.getState().setOpeningDetailsId(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (id && !opening) close();
+  }, [id, opening]);
+
+  // Follows the plan's selection: another opening retargets, anything else closes.
+  const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
+  const prevSelection = useRef(selectedIds);
+  useEffect(() => {
+    const changed = prevSelection.current !== selectedIds;
+    prevSelection.current = selectedIds;
+    if (!id || !changed || (selectedIds.length === 1 && selectedIds[0] === id)) return;
+    const next = selectedIds.length === 1 ? useFloorMapStore.getState().shapes.find((s) => s.id === selectedIds[0]) : null;
+    useEditorUiStore.getState().setOpeningDetailsId(next?.type === 'opening' ? next.id : null);
+  }, [id, selectedIds]);
+
+  useSidePanel(!!opening);
+
+  useEffect(() => {
+    if (!id) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const target = e.target as HTMLElement | null;
+      if (target && panelRef.current?.contains(target) && ['INPUT', 'SELECT'].includes(target.tagName)) return;
+      e.preventDefault();
+      close();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [id]);
+
+  if (!opening) return null;
+
+  const disabled = !!isReadOnly;
+  const kind = opening.openingKind ?? 'door';
+  const isWindow = kind === 'window';
+  const swings = kind === 'door' || kind === 'balcony_door';
+  const widthMM = Math.round((opening.metadata?.widthMM as number | undefined) ?? OPENING_DEFAULT_WIDTH_MM[kind] ?? 900);
+  const { heightMM, sillMM } = openingHeights(opening);
+  const kindLabel = OPENING_KINDS.find((k) => k.kind === kind);
+  const wall = shapes.find((s) => s.id === opening.parentWallId);
+  const rooms = wall ? roomsBesideWall(wall, shapes, planId) : { front: null, back: null };
+  const between = [rooms.front?.name, rooms.back?.name].filter((n): n is string => !!n?.trim());
+  const setWidth = (mm: number) => execute('opening.setWidth', { id: opening.id, widthMM: mm });
+  const setHeight = (mm: number) => execute('opening.setHeight', { id: opening.id, heightMM: mm });
+  const setSill = (mm: number) => execute('opening.setHeight', { id: opening.id, sillMM: mm });
+  const Icon = isWindow ? AppWindow : DoorOpen;
+
+  return (
+    <aside
+      ref={panelRef}
+      className="relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-0 max-md:z-[210] max-md:w-auto max-md:border-l-0"
+      data-testid="opening-details-panel"
+      aria-label={t('openingDetails.title', 'Öppningsdetaljer')}
+    >
+      <header className="flex items-start gap-3 border-b px-4 py-3.5">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-gray-50 text-gray-600">
+          <Icon className="h-6 w-6" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-base font-semibold text-gray-900" data-testid="opening-details-title">
+            {kindLabel ? t(kindLabel.labelKey, kindLabel.fallback) : kind}
+          </h3>
+          <p className="truncate text-xs text-gray-500">
+            {widthMM.toLocaleString('sv-SE')} × {heightMM.toLocaleString('sv-SE')} mm
+            {between.length > 0 && ` · ${between.join(' / ')}`}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={close}
+          aria-label={t('common.close', 'Stäng')}
+          data-testid="opening-details-close"
+          className="-mr-1.5 flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <Section title={t('openingDetails.kind', 'Typ')}>
+          <div className="flex flex-wrap gap-1">
+            {OPENING_KINDS.map((k) => (
+              <button
+                key={k.kind}
+                type="button"
+                disabled={disabled}
+                aria-pressed={kind === k.kind}
+                data-testid={`opening-kind-${k.kind}`}
+                onClick={() => kind !== k.kind && execute('opening.setKind', { id: opening.id, kind: k.kind })}
+                className={cn(
+                  'h-8 rounded-md border px-2.5 text-sm text-gray-800 hover:bg-gray-50',
+                  kind === k.kind && 'border-primary bg-primary/5 ring-1 ring-primary'
+                )}
+              >
+                {t(k.labelKey, k.fallback)}
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t('objectDetails.size', 'Mått')}>
+          <MmField label={t('objectDetails.width', 'Bredd')} value={widthMM} min={300} onCommit={setWidth} disabled={disabled} testId="opening-width" />
+          <Chips values={WIDTHS[kind] ?? []} current={widthMM} onPick={setWidth} disabled={disabled} testPrefix="opening-width-chip" />
+          <div className="mt-3">
+            <MmField label={t('objectDetails.height', 'Höjd')} value={heightMM} min={200} onCommit={setHeight} disabled={disabled} testId="opening-height" />
+            <Chips values={HEIGHTS[kind] ?? []} current={heightMM} onPick={setHeight} disabled={disabled} testPrefix="opening-height-chip" />
+          </div>
+          {isWindow && (
+            <div className="mt-3">
+              <MmField label={t('openingDetails.sill', 'Bröstning (från golv)')} value={sillMM} min={0} onCommit={setSill} disabled={disabled} testId="opening-sill" />
+              <Chips values={SILLS} current={sillMM} onPick={setSill} disabled={disabled} testPrefix="opening-sill-chip" />
+              <p className="mt-1.5 text-[11px] text-gray-500">
+                {t('openingDetails.top', 'Överkant {{mm}} mm från golv', { mm: (sillMM + heightMM).toLocaleString('sv-SE') })}
+              </p>
+            </div>
+          )}
+        </Section>
+
+        {swings && (
+          <Section title={t('openingDetails.swing', 'Gångjärn')}>
+            <div className="flex gap-1.5">
+              {(['left', 'right'] as const).map((side) => {
+                const active = (opening.openingDirection ?? 'left') === side;
+                return (
+                  <button
+                    key={side}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={active}
+                    data-testid={`opening-hinge-${side}`}
+                    onClick={() => !active && execute('opening.flip', { id: opening.id })}
+                    className={cn(
+                      'h-8 flex-1 rounded-md border text-sm text-gray-800 hover:bg-gray-50',
+                      active && 'border-primary bg-primary/5 ring-1 ring-primary'
+                    )}
+                  >
+                    {side === 'left' ? t('openingDetails.left', 'Vänster') : t('openingDetails.right', 'Höger')}
+                  </button>
+                );
+              })}
+            </div>
+          </Section>
+        )}
+      </div>
+
+      {!disabled && (
+        <footer className="flex gap-2 border-t px-4 py-3">
+          <button
+            type="button"
+            data-testid="opening-details-delete"
+            onClick={() => deleteWithUndo([opening.id])}
+            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border border-red-200 text-sm text-red-600 hover:bg-red-50"
+          >
+            <Trash2 className="h-4 w-4" />
+            {t('common.delete', 'Ta bort')}
+          </button>
+        </footer>
+      )}
+    </aside>
+  );
+}

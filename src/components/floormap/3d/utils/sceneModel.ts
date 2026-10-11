@@ -9,15 +9,13 @@
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial } from '../../editor/geometry/wallSides';
+import { openingHeights } from '../../editor/geometry/openingGeometry';
 
 export const DEFAULT_WALL_HEIGHT_MM = 2400;
 export const DEFAULT_WALL_THICKNESS_MM = 150;
 const NEUTRAL_WALL = '#f3f1ed';
 const NEUTRAL_FLOOR = '#e8e4df';
 
-const DOOR_HEIGHT_MM = 2100;
-const WINDOW_SILL_MM = 900;
-const WINDOW_HEIGHT_MM = 1200;
 const DEFAULT_OPENING_WIDTH_MM: Record<OpeningKind, number> = {
   door: 890,
   window: 1200,
@@ -257,9 +255,8 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
 
     const hostFrame = wallId ? frames.get(wallId) : undefined;
     const wallHeight = hostFrame?.height ?? DEFAULT_WALL_HEIGHT_MM;
-    const isWindow = kind === 'window';
-    const bottom = isWindow ? ((meta.sillHeightMM as number) ?? WINDOW_SILL_MM) : 0;
-    const height = (meta.heightMM as number) || (isWindow ? WINDOW_HEIGHT_MM : DOOR_HEIGHT_MM);
+    // Same answer as the plan's panel and the wall view.
+    const { heightMM: height, sillMM: bottom } = openingHeights({ openingKind: kind, metadata: meta });
     result.push({
       id: opening.id,
       kind,

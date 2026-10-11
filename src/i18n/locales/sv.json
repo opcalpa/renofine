@@ -9055,5 +9055,14 @@
     "onToast": "Snäpp på",
     "titleOn": "Snäpp på · klicka för att stänga av ({{key}} släpper ett drag)",
     "titleOff": "Snäpp av · klicka för att slå på"
+  },
+  "openingDetails": {
+    "title": "Öppningsdetaljer",
+    "kind": "Typ",
+    "sill": "Bröstning (från golv)",
+    "top": "Överkant {{mm}} mm från golv",
+    "swing": "Gångjärn",
+    "left": "Vänster",
+    "right": "Höger"
   }
 }

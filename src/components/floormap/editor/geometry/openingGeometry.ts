@@ -23,6 +23,38 @@ export const OPENING_DEFAULT_WIDTH_MM: Record<string, number> = {
   passage: 900,
 };
 
+/** Standard heights (mm): a window 1 200 tall on a 900 sill, doors 2 100 from the floor. */
+export const OPENING_DEFAULT_HEIGHT_MM: Record<string, number> = {
+  door: 2100,
+  window: 1200,
+  balcony_door: 2100,
+  sliding: 2100,
+  passage: 2100,
+};
+export const WINDOW_DEFAULT_SILL_MM = 900;
+
+/**
+ * An opening's height and sill (bottom above the floor), in mm — the one
+ * answer the plan's panel, the wall view and 3D all read. Only windows have a
+ * sill; everything else stands on the floor.
+ */
+export function openingHeights(opening: Pick<FloorMapShape, 'openingKind' | 'metadata'>): { heightMM: number; sillMM: number } {
+  const kind = opening.openingKind ?? 'door';
+  const meta = (opening.metadata ?? {}) as { heightMM?: number; sillHeightMM?: number };
+  const heightMM = typeof meta.heightMM === 'number' && meta.heightMM > 0 ? meta.heightMM : OPENING_DEFAULT_HEIGHT_MM[kind] ?? 2100;
+  const sillMM = kind === 'window' ? (typeof meta.sillHeightMM === 'number' ? meta.sillHeightMM : WINDOW_DEFAULT_SILL_MM) : 0;
+  return { heightMM, sillMM };
+}
+
+/** The kinds an opening can be, with their names (plan toolbar, Öppningsdetaljer). */
+export const OPENING_KINDS: { kind: NonNullable<FloorMapShape['openingKind']>; labelKey: string; fallback: string }[] = [
+  { kind: 'door', labelKey: 'floormap.opening.door', fallback: 'Dörr' },
+  { kind: 'window', labelKey: 'floormap.opening.window', fallback: 'Fönster' },
+  { kind: 'balcony_door', labelKey: 'floormap.opening.balconyDoor', fallback: 'Balkongdörr' },
+  { kind: 'sliding', labelKey: 'floormap.opening.sliding', fallback: 'Skjutdörr' },
+  { kind: 'passage', labelKey: 'floormap.opening.passage', fallback: 'Öppning' },
+];
+
 export interface WallFrame {
   a: Point;
   b: Point;

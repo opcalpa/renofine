@@ -175,7 +175,7 @@ export function endGesture(): void {
  */
 function keepDetailsSelection(): void {
   const ui = useEditorUiStore.getState();
-  const keep = ui.objectDetailsId ?? ui.wallDetailsId ?? ui.roomPanelId;
+  const keep = ui.objectDetailsId ?? ui.wallDetailsId ?? ui.roomPanelId ?? ui.openingDetailsId;
   const store = useFloorMapStore.getState();
   if (keep && getShapes().some((s) => s.id === keep)) store.setSelectedShapeIds([keep]);
   else store.clearSelection();

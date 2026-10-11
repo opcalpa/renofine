@@ -17,6 +17,7 @@ import {
   openingPlacement,
   projectOntoWall,
   clampPosition,
+  openingHeights,
   OPENING_DEFAULT_WIDTH_MM,
 } from '../geometry/openingGeometry';
 import { useFloorMapStore } from '../../store';
@@ -411,6 +412,27 @@ export const commands = {
       makeUpdatePatch(shape, {
         metadata: { ...shape.metadata, widthMM },
         positionOnWall: t,
+      }),
+    ]);
+  },
+
+  /**
+   * Height and sill of an opening (mm). The opening stays inside the wall:
+   * the sill never below the floor, the top never above the wall's height.
+   */
+  'opening.setHeight'(params: { id: string; heightMM?: number; sillMM?: number }): void {
+    const shapes = getShapes();
+    const shape = shapes.find((s) => s.id === params.id);
+    if (!shape || shape.type !== 'opening') return;
+    const wall = shapes.find((s) => s.id === shape.parentWallId);
+    const wallHeightMM = wall?.heightMM ?? 2400;
+    const now = openingHeights(shape);
+    const sillMM = shape.openingKind === 'window' ? Math.round(Math.max(0, params.sillMM ?? now.sillMM)) : 0;
+    const heightMM = Math.round(Math.max(200, Math.min(params.heightMM ?? now.heightMM, wallHeightMM - sillMM)));
+    if (heightMM === now.heightMM && sillMM === now.sillMM && shape.metadata?.heightMM !== undefined) return;
+    commit('Ändra öppningshöjd', [
+      makeUpdatePatch(shape, {
+        metadata: { ...shape.metadata, heightMM, ...(shape.openingKind === 'window' ? { sillHeightMM: sillMM } : {}) },
       }),
     ]);
   },

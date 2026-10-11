@@ -11089,10 +11089,18 @@ till för att ändra, vilket är sällsyntare än att läsa.
 
 ---
 id: opening-details-height-and-sill
-status: todo
+status: done
 priority: P1
 tags: [spaceplanner, väggvy, 3d, pelare-basal, carl-request]
 created: 2026-10-11
+
+**Utfall 2026-10-11:** `details/OpeningDetailsPanel.tsx` (typ, bredd, höjd, bröstning för fönster,
+gångjärn för dörrar, standardmått som chips, Ta bort), dubbelklick i plan och väggvy. EN källa för
+höjd/bröstning: `openingGeometry.openingHeights` (plan-panel, väggvy och 3D läser samma; väggvyns
+hårda 1 200/2 100 borta). `opening.setHeight` håller öppningen inom väggen (bröstning ≥ 0, överkant ≤
+vägghöjd). Väggvyn: valt fönster/dörr får grepp överkant (+ underkant för fönster), 50 mm-steg som
+fångar 2 040/2 100 och bröstning 600/900/1 100. e2e `e2e/planner-opening-details.spec.ts` (väntar på
+Konvas träffkarta innan dubbelklick, 10/10).
 ---
 ## Öppningsdetaljer: fönster och dörrar får höjd, bröstning och slagsida — och ett höjdhandtag i väggvyn
 Carl 2026-10-11: "placerade ett fönster på väggen och kan inte ändra höjd på det?" **Nuläge:** ingen

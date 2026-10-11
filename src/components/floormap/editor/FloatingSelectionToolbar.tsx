@@ -7,6 +7,7 @@
  * editor commands, so each is one undoable step.
  */
 
+import { OPENING_KINDS } from './geometry/openingGeometry';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FloorMapShape } from '../types';
 import {
@@ -97,13 +98,6 @@ export const findRoomForWall = (
 const BUTTON_CLASS =
   'flex h-8 w-8 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors';
 
-const OPENING_KINDS: { kind: NonNullable<FloorMapShape['openingKind']>; labelKey: string; fallback: string }[] = [
-  { kind: 'door', labelKey: 'floormap.opening.door', fallback: 'Dörr' },
-  { kind: 'window', labelKey: 'floormap.opening.window', fallback: 'Fönster' },
-  { kind: 'balcony_door', labelKey: 'floormap.opening.balconyDoor', fallback: 'Balkongdörr' },
-  { kind: 'sliding', labelKey: 'floormap.opening.sliding', fallback: 'Skjutdörr' },
-  { kind: 'passage', labelKey: 'floormap.opening.passage', fallback: 'Öppning' },
-];
 
 /** What the opening is: an import can only guess (a balcony door is drawn as a window). */
 const OpeningKindSelect = ({ opening }: { opening: FloorMapShape }) => {
