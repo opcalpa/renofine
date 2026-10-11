@@ -11258,3 +11258,88 @@ kakel 150×150, klinker 300×600, natursten 400×800. Utzoomat glesas linjerna (
 chevronen) i stället för att bli brus. Motbevisförsök: kan en fast ruta räcka? Nej, riktningen
 följer nu rummet och 3D är inte längre platt. **Kvar:** (b) kontroller (läggning/riktning/format/fris),
 lagring i floor_spec + zon; (c) `PaintPicker` på golvet.
+
+---
+id: planner-view-switch-three-names
+status: todo
+priority: P2
+tags: [spaceplanner, ux, pelare-basal, carl-request]
+created: 2026-10-11
+---
+## Vyväljaren: Plan · Vägg · 3D i stället för "2D · 3D"
+Carl 2026-10-11: "i mitt huvud förrut som var 2d det som kallas väggvy … men nu blir knappen 2d det som är
+2d uppifrån". "2D/3D" är datorspråk; branschens ord är **Planvy** (floor plan), **Väggvy** (elevation),
+**3D**. Förslag (Fable-bedömning, ej beslutat): ett segment med tre lägen, alltid synliga: **Plan · Vägg ·
+3D**. "Vägg" utan valt rum går till senast visade vägg, annars "peka på ett rum". "Gå runt" är ett
+kameraläge INNE i 3D (knappen finns), inte en fjärde vy. **Motbevisförsök:** räcker en tooltip på "2D"?
+Nej: felet var att Carl, som byggt appen, läste knappen fel; en tooltip läses inte före klicket.
+**Carl väljer:** namnen och om "Vägg" ska finnas utan valt rum.
+
+---
+id: planner-room-view-menu
+status: todo
+priority: P2
+tags: [spaceplanner, ux, pelare-basal, carl-request]
+created: 2026-10-11
+---
+## Från ett rum: Väggvy · 3D · Gå runt
+Carl 2026-10-11: "om jag klickar på ett rum, både i rumsdetaljer i panelen, eller med högerklick … vill jag
+kunna välja dom olika vy perspektiven för det rummet, väggvy, 3d, eller Walk mode". Förslag: samma tre
+val på båda ställena (högerklick på rum + huvudet i Golv-/Rumsdetaljer): **Väggvy** (rummets första
+vägg, `setElevationRequest({roomShapeId})`), **3D** (kameran riktad mot rummet), **Gå runt** (3D med
+kameran inne i rummet; startpunkt finns i `walkStartPoint`). **Motbevisförsök:** finns det redan?
+Väggvy finns från Väggdetaljer och markeringsraden för en VÄGG, inte från ett rum; 3D/Gå runt öppnar
+alltid hela planen. **Carl väljer:** om panelens huvud eller en egen rad bär knapparna.
+
+---
+id: diy-object-boards-look
+status: todo
+priority: P2
+tags: [spaceplanner, design, pelare-visuell, carl-request]
+created: 2026-10-11
+---
+## Eget objekt ska se ut som det det är: lådor och skivor, inte en kryssruta
+Carl 2026-10-11 (bild: grön/brun ruta med gult kryss i väggvyn): "jag tänker att man vill kunna rita ut
+träskivor, plankor osv med helt skräddarsybara mått, som när jag ska ritaut ritning för våra nya elskåp
+så vill jag kunna rita ut det här och titta på det från dom olika perspektiven". **Nuläge (kodläst):**
+B×D×H, höjd över golv och färg FINNS redan (`e2e/planner-diy-object.spec.ts`, Objektdetaljer); det som
+saknas är utseendet: platshållarsymbolen med kryss, tjock färgad ram. Förslag: ett eget objekt ritas som
+en ren låda i arkitektens linje (tunn kontur, materialton, mått utskrivna) i plan, väggvy och 3D;
+staplingsbart (hylla 1 200 mm över golv bakom en skiva). **Hör till** canvas-sessionen
+`object-library-architect-line-style` (ritgrammatiken: hur ser en skiva ut i väggvyn = samma fråga som
+ett skåp). **Motbevisförsök:** behövs nya mått-fält? Nej, de finns; felet är bara att det ser ut som
+"okänt objekt".
+
+---
+id: room-drag-guard-and-boundary
+status: todo
+priority: P2
+tags: [spaceplanner, ux, pelare-smart, carl-request]
+created: 2026-10-11
+---
+## Rum som råkar flyttas när man tittar bland väggarna
+Carl 2026-10-11: "jag ofta råkar markera ett rum när jag tittar bland dess väggar … så råkar jag då flytta
+markerat rum en aningens. tänker att rum borde ha ng slags automatiskt snappning mot hur väggarna är
+utritade, men att man såklart kan bryta från detta … kök och vardagsrum … även fast inte vägg bryter
+igenom rummet". Förslag (ej beslutat): (1) ett rum vars kanter ligger på väggar flyttas inte av ett
+vanligt drag (flytt via uttrycklig åtgärd / handtag), (2) hörn som dras snäpper mot väggens INSIDA,
+(3) rum utan vägg emellan delas med en **rumsgräns**: en linje utan tjocklek (importen gör redan så vid
+passager). **Motbevisförsök:** räcker en drag-tröskel (t.ex. 6 px innan rummet rör sig)? Delvis: den
+tar bort darrningarna men inte det större problemet att rummet och väggarna kan glida isär.
+**Carl väljer:** låsa helt eller tröskel + snäpp.
+
+---
+id: elevation-dimension-chain-opening-spans
+status: todo
+priority: P3
+tags: [spaceplanner, elevation, pelare-visuell, carl-request]
+created: 2026-10-11
+---
+## Väggvyns måttkedja: öppningens bredd ser ut som en väggbit
+Carl 2026-10-11 (Rum 2, norra väggen): "måtten undertill … verkar uppdelad i flera mått, antar att detta
+är pga att det råkat genereras flera väggdelar". **Utrett:** inga extra väggdelar. Kedjan går hörn →
+fönstrets kanter → hörn: 0,05 (för smal för text) + **2,16 = fönstrets bredd** + 1,33 = 3,54 m väggen.
+Kedjan (`RoomElevationView`, "Auto dimension chain") ritar öppningens spann exakt som väggens, så det
+läses som väggbitar. Förslag: öppningens spann i öppningens färg (eller med en liten markering över),
+spann under ~100 mm utan streck-par som ser ut som en egen bit. **Motbevisförsök:** kan det vara två
+väggar? Nej: planens data har en vägg längs kanten och fönstret 941f7676 är exakt 2,16 m.
