@@ -9009,7 +9009,20 @@
     "wallColor": "Wall colour in the room",
     "rename": "Rename",
     "name": "Name it",
-    "allDetails": "All room details"
+    "allDetails": "All room details",
+    "zone": {
+      "title": "Floor zones in the room",
+      "add": "Draw a zone",
+      "help": "A part of the floor that differs, e.g. tiles in the kitchen end.",
+      "drawHint": "Drag a rectangle in the room, or click corner by corner and double-click to finish. Esc cancels.",
+      "untitled": "Zone",
+      "inRoom": "Zone in {{room}}",
+      "nameTitle": "Zone name",
+      "namePlaceholder": "e.g. Kitchen end, Entrance",
+      "heatingLabel": "Underfloor heating in the zone",
+      "delete": "Delete zone",
+      "deleted": "Zone deleted"
+    }
   },
   "floorLegend": {
     "title": "Legend"

@@ -11,6 +11,8 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { floorLegendRows, HEATING_STROKE, type FloorLegendRow } from '../utils/floorLegend';
 import { patternDataUrl } from '../canvas/utils/surfacePatterns';
+import { zoneAsFloor } from '../utils/floorZones';
+import type { FloorMapShape } from '../types';
 
 const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
 
@@ -39,8 +41,17 @@ export function FloorLegend() {
     () => shapes.filter((s) => s.type === 'room' && (s.planId === planId || !s.planId)),
     [shapes, planId]
   );
-  const rows = useMemo(() => floorLegendRows(rooms), [rooms]);
-  const heated = useMemo(() => rooms.filter((r) => r.floorHeating), [rooms]);
+  // Each floor zone counts as a floor of its own, listed under its room's name.
+  const floors = useMemo(
+    () =>
+      rooms.flatMap((r) => [
+        r,
+        ...(r.floorZones ?? []).map((z) => ({ ...r, ...zoneAsFloor(z), id: z.id, name: z.label?.trim() && r.name ? `${r.name} · ${z.label.trim()}` : z.label?.trim() || r.name }) as FloorMapShape),
+      ]),
+    [rooms]
+  );
+  const rows = useMemo(() => floorLegendRows(floors), [floors]);
+  const heated = useMemo(() => floors.filter((r) => r.floorHeating), [floors]);
 
   if (surfacesHidden || (rows.length === 0 && heated.length === 0)) return null;
 
@@ -75,7 +86,7 @@ export function FloorLegend() {
               <RowSwatch row={row} />
               <span className="min-w-0">
                 <span className="block text-gray-900">{label(row)}</span>
-                {row.rooms.length > 0 && <span className="block truncate text-[11px] text-gray-500">{row.rooms.join(', ')}</span>}
+                {row.rooms.length > 0 && <span className="block truncate text-[11px] text-gray-500">{[...new Set(row.rooms)].join(', ')}</span>}
               </span>
             </li>
           ))}
@@ -84,7 +95,7 @@ export function FloorLegend() {
               <span className="mt-px inline-block h-5 w-8 shrink-0 rounded-[3px] border-2 border-dashed" style={{ borderColor: HEATING_STROKE }} />
               <span className="min-w-0">
                 <span className="block text-gray-900">{t('floorDetails.heating', 'Golvvärme')}</span>
-                <span className="block truncate text-[11px] text-gray-500">{heated.map((r) => r.name).filter(Boolean).join(', ')}</span>
+                <span className="block truncate text-[11px] text-gray-500">{[...new Set(heated.map((r) => r.name).filter(Boolean))].join(', ')}</span>
               </span>
             </li>
           )}

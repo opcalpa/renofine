@@ -12,6 +12,9 @@ import { Line, Rect, Circle, Text, Image as KonvaImage, Group } from 'react-konv
 import useImage from 'use-image';
 import { useTranslation } from 'react-i18next';
 import { floorLook, HEATING_STROKE } from '../../utils/floorLegend';
+import { polygonCentroid, zoneLook } from '../../utils/floorZones';
+import { floorMaterialLabel } from '../../utils/roomFinish';
+import { useEditorUiStore } from '../state/uiStore';
 import { insetPolygon } from '../geometry/insetPolygon';
 import { mmToWorld } from '../core/units';
 import {
@@ -21,6 +24,7 @@ import {
 } from '../../canvas/utils/surfacePatterns';
 import {
   FloorMapShape,
+  FloorZone,
   LineCoordinates,
   RectangleCoordinates,
   CircleCoordinates,
@@ -64,6 +68,7 @@ const RoomMark: React.FC<{
   showPatterns: boolean;
 }> = ({ shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns }) => {
   const { t } = useTranslation();
+  const activeZoneId = useEditorUiStore((s) => (s.roomPanelId === shape.id ? s.roomPanelZoneId : null));
   const c = shape.coordinates as PolygonCoordinates;
   const look = floorLook(shape);
   const patternId = showSurfaces && showPatterns ? look.pattern : null;
@@ -95,6 +100,28 @@ const RoomMark: React.FC<{
           perfectDrawEnabled={false}
         />
       )}
+      {shape.floorZones?.length ? (
+        <Group
+          listening={false}
+          // Zones never spill past the room's outline.
+          clipFunc={(ctx) => {
+            ctx.beginPath();
+            c.points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+            ctx.closePath();
+          }}
+        >
+          {shape.floorZones.map((zone) => (
+            <ZoneMark
+              key={zone.id}
+              zone={zone}
+              zoom={zoom}
+              active={zone.id === activeZoneId}
+              showSurfaces={showSurfaces}
+              showPatterns={showPatterns}
+            />
+          ))}
+        </Group>
+      ) : null}
       {showSurfaces && shape.floorHeating && (
         <>
           <Line
@@ -144,6 +171,69 @@ const RoomMark: React.FC<{
   );
 };
 
+/** A floor zone: its own floor look, a dashed edge, heating and a small label. */
+const ZoneMark: React.FC<{
+  zone: FloorZone;
+  zoom: number;
+  active: boolean;
+  showSurfaces: boolean;
+  showPatterns: boolean;
+}> = ({ zone, zoom, active, showSurfaces, showPatterns }) => {
+  const { t } = useTranslation();
+  const look = zoneLook(zone);
+  const patternImg = usePatternImage(showSurfaces && showPatterns ? look.pattern : null);
+  if (zone.points.length < 3) return null;
+  const flat = zone.points.flatMap((p) => [p.x, p.y]);
+  const center = polygonCentroid(zone.points);
+  const material = floorMaterialLabel(zone.material);
+  const label = zone.label?.trim() || (material ? t(material.key, material.fallback) : null);
+  const fill = showSurfaces ? look.fill ?? zone.tint ?? null : null;
+  return (
+    <>
+      {/* An opaque base so the room's own floor does not show through. */}
+      <Line points={flat} closed fill={fill ?? '#ffffff'} opacity={fill ? 1 : 0.55} listening={false} perfectDrawEnabled={false} />
+      {patternImg && (
+        <Line points={flat} closed fillPatternImage={patternImg} fillPatternRepeat="repeat" opacity={look.patternOpacity} listening={false} perfectDrawEnabled={false} />
+      )}
+      {showSurfaces && zone.heating && (
+        <Line
+          points={insetPolygon(zone.points, mmToWorld(ZONE_HEATING_INSET_MM)).flatMap((p) => [p.x, p.y])}
+          closed
+          stroke={HEATING_STROKE}
+          strokeWidth={2 / zoom}
+          dash={[8 / zoom, 5 / zoom]}
+          listening={false} perfectDrawEnabled={false}
+        />
+      )}
+      <Line
+        points={flat}
+        closed
+        stroke={active ? SELECT_COLOR : ZONE_STROKE}
+        strokeWidth={(active ? 2.5 : 1.25) / zoom}
+        dash={[6 / zoom, 4 / zoom]}
+        listening={false} perfectDrawEnabled={false}
+      />
+      {label && (
+        <Text
+          x={center.x}
+          y={center.y}
+          width={160 / zoom}
+          offsetX={80 / zoom}
+          offsetY={6 / zoom}
+          text={label}
+          fontSize={11 / zoom}
+          fontStyle="italic"
+          fill="#334155"
+          align="center"
+          listening={false} perfectDrawEnabled={false}
+        />
+      )}
+    </>
+  );
+};
+
+const ZONE_STROKE = '#475569';
+const ZONE_HEATING_INSET_MM = 80;
 const SELECT_COLOR = '#2563eb';
 /** Half a typical wall plus a margin: the heating zone's dashed edge sits inside the room. */
 const HEATING_INSET_MM = 160;

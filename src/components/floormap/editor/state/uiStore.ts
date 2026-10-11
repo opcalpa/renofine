@@ -72,6 +72,8 @@ interface EditorUiState {
   wallDetailsId: string | null;
   /** Room whose Golvdetaljer panel is open (dblclick on a room). */
   roomPanelId: string | null;
+  /** Floor zone inside that room the panel is editing; null = the whole room. */
+  roomPanelZoneId: string | null;
   /** A pointer gesture (move, resize, rotate) is in progress: overlays that would cover it hide. */
   gestureActive: boolean;
   /** Ghost preview while placing an opening on a wall. */
@@ -120,7 +122,7 @@ interface EditorUiState {
   setRoomDetailsRoomId: (id: string | null) => void;
   setObjectDetailsId: (id: string | null) => void;
   setWallDetailsId: (id: string | null) => void;
-  setRoomPanelId: (id: string | null) => void;
+  setRoomPanelId: (id: string | null, zoneId?: string | null) => void;
   setGestureActive: (active: boolean) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
@@ -149,6 +151,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   objectDetailsId: null,
   wallDetailsId: null,
   roomPanelId: null,
+  roomPanelZoneId: null,
   gestureActive: false,
   openingGhost: null,
   measurements: [],
@@ -176,7 +179,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId })),
   setWallDetailsId: (id) =>
     set((s) => (id ? { wallDetailsId: id, objectDetailsId: null, roomPanelId: null } : { wallDetailsId: null, objectDetailsId: s.objectDetailsId })),
-  setRoomPanelId: (id) => set(id ? { roomPanelId: id, objectDetailsId: null, wallDetailsId: null } : { roomPanelId: null }),
+  setRoomPanelId: (id, zoneId = null) =>
+    set(id ? { roomPanelId: id, roomPanelZoneId: zoneId, objectDetailsId: null, wallDetailsId: null } : { roomPanelId: null, roomPanelZoneId: null }),
   setGestureActive: (active) => set({ gestureActive: active }),
   setOpeningGhost: (g) => set({ openingGhost: g }),
   setMeasurements: (m) => set({ measurements: m }),

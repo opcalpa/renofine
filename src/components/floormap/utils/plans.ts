@@ -67,6 +67,7 @@ export const shapeToRow = (shape: FloorMapShape, planId: string, projectId: stri
     wallSurfaceColor: shape.wallSurfaceColor,
     floorState: shape.floorState,
     floorHeating: shape.floorHeating,
+    floorZones: shape.floorZones,
     // Väggdetaljer: paint + lower band per face (was never saved before 2026-10-11)
     sides: shape.sides,
   },
@@ -345,6 +346,7 @@ export const loadShapesForPlan = async (planId: string): Promise<FloorMapShape[]
         wallSurfaceColor: dbShape.shape_data?.wallSurfaceColor,
         floorState: dbShape.shape_data?.floorState,
         floorHeating: dbShape.shape_data?.floorHeating,
+        floorZones: dbShape.shape_data?.floorZones,
         sides: dbShape.shape_data?.sides,
       }));
 

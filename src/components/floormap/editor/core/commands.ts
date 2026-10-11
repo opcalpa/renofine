@@ -107,7 +107,9 @@ function translateCoordinates(shape: FloorMapShape, dx: number, dy: number): Par
   }
   if ('points' in c) {
     const points = (c.points as Point[]).map((p) => ({ x: p.x + dx, y: p.y + dy }));
-    return { coordinates: { ...(c as object), points } as FloorMapShape['coordinates'] };
+    // A room's floor zones travel with it.
+    const floorZones = shape.floorZones?.map((z) => ({ ...z, points: z.points.map((p) => ({ x: p.x + dx, y: p.y + dy })) }));
+    return { coordinates: { ...(c as object), points } as FloorMapShape['coordinates'], ...(floorZones ? { floorZones } : {}) };
   }
   if ('left' in c) {
     return { coordinates: { ...(c as object), left: (c.left as number) + dx, top: (c.top as number) + dy } as FloorMapShape['coordinates'] };

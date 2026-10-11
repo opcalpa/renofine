@@ -9009,7 +9009,20 @@
     "wallColor": "Väggfärg i rummet",
     "rename": "Byt namn",
     "name": "Namnge",
-    "allDetails": "Alla rumsdetaljer"
+    "allDetails": "Alla rumsdetaljer",
+    "zone": {
+      "title": "Zoner i rummet",
+      "add": "Rita en zon",
+      "help": "En del av golvet som skiljer sig, t.ex. klinker i köksdelen.",
+      "drawHint": "Dra en rektangel i rummet, eller klicka hörn för hörn och dubbelklicka för att avsluta. Esc avbryter.",
+      "untitled": "Zon",
+      "inRoom": "Zon i {{room}}",
+      "nameTitle": "Zonens namn",
+      "namePlaceholder": "t.ex. Köksdel, Hall vid dörren",
+      "heatingLabel": "Golvvärme i zonen",
+      "delete": "Ta bort zonen",
+      "deleted": "Zonen togs bort"
+    }
   },
   "floorLegend": {
     "title": "Teckenförklaring"
