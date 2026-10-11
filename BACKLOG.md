@@ -11086,3 +11086,66 @@ Konstruktion: "Gips · målad". En rad öppen i taget per sida; Objekt- och Golv
 mönster. Mät först: hur många rader en vägg har i Carls testprojekt efter sockel + länkar.
 **Motbevisförsök:** döljer det kontroller? Raden VISAR läget, så inget blir osynligt; ett klick
 till för att ändra, vilket är sällsyntare än att läsa.
+
+---
+id: opening-details-height-and-sill
+status: todo
+priority: P1
+tags: [spaceplanner, väggvy, 3d, pelare-basal, carl-request]
+created: 2026-10-11
+---
+## Öppningsdetaljer: fönster och dörrar får höjd, bröstning och slagsida — och ett höjdhandtag i väggvyn
+Carl 2026-10-11: "placerade ett fönster på väggen och kan inte ändra höjd på det?" **Nuläge:** ingen
+höjd finns i UI:t. Väggvyn ritar fönster 1 200 / dörrar 2 100 hårt (`RoomElevationView.tsx:2759`),
+3D läser `metadata.heightMM` + `sillHeightMM` med samma standard (`sceneModel.ts:261`), Objektdetaljer
+öppnas inte för öppningar (`objectSize.isSizedObject` utesluter 'opening'), inga handtag. **Bygg:** en
+panel `details/OpeningDetailsPanel.tsx` (samma skal som de andra) med bredd, höjd, bröstning (fönster),
+slagsida/öppningsriktning (dörr), typ; skrivs till de fält 3D redan läser, väggvyn läser samma;
+höjdhandtag överkant + underkant i väggvyn via `ElevationResizeHandles`-mönstret (50 mm-steg, snäpp mot
+grannfönstrets kanter och 900/2 100). Dubbelklick på öppningen i plan och väggvy öppnar panelen.
+Standardhöjder som chips: fönster 1 200/1 400, dörr 2 040/2 100, balkongdörr 2 100.
+**Motbevisförsök:** räcker 3D:s metadata? Nej, ingen kan sätta den. Är det en bugg? Nej, en saknad
+basfunktion: varje planerare i branschen har fönsterhöjd.
+
+---
+id: object-library-architect-line-style
+status: todo
+priority: P1
+tags: [spaceplanner, design, pelare-visuell, carl-request]
+created: 2026-10-11
+---
+## Objektbiblioteket ritas om som arkitektens linjeritning — ur EN ritgrammatik, inte 44 handritade ikoner
+Carl 2026-10-11: "översyn och fokuserat arbete för att snygga till objekten så att det liknar mer våra
+egna ritningar, eller sådant som skapas i ex. Ikeas Kitchen planner", inspo i
+`~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar` (Josefins kök 1:20, planen med G/DW/RF).
+**Nuläge:** 44 definitioner (`objectLibrary/definitions/*.ts`) med handritade SVG-paths: ljusgrå
+fyllning #f3f4f6, mörk kontur #374151, olika linjetjocklekar per objekt; elevationsymboler likaså.
+**Beslut (förslag):** arkitektens linjeritning, inte Ikeas skuggade stil: hårfina linjer, inga fyllningar
+utom ytskikt, EN grå för dolda kanter, standardkoder i text (G, DW, F, RF), tunna dörrbågar. Det matchar
+PDF-importen, legenden och golvmönstren, och är det hantverkaren läser. **Form:** `objectStyle.ts` med
+tre linjetjocklekar, färger, kodtext; definitionerna blir parametriska ("skåp 600, två luckor, handtag
+mitt") och symbolerna för plan, väggvy och 3D GENERERAS ur grammatiken (agent-läsbart: Renaida lägger
+till ett objekt utan att rita). **Steg 1, före kod:** designsession på canvas med tio objekt i stilen
+bredvid Josefins ritning; Carl väljer. Steg 2: grammatik + generator, migrera kök först (flest
+objekt, mest synliga). **Motbevisförsök:** blir linjeritning för "tunn" på telefon? Ja vid < 40 %
+zoom: grammatiken får en minsta linjebredd i skärmpixlar, som väggarna redan har.
+
+---
+id: apply-change-to-siblings
+status: todo
+priority: P2
+tags: [spaceplanner, ux, pelare-smart, carl-request]
+created: 2026-10-11
+---
+## "Samma i resten av rummet?" — en erbjudande-rad efter varje ytändring, generell för alla ytor
+Carl 2026-10-11: smarta funktioner som "frågar om man vill använda vald färg i resten av rummet,
+eller resten av objektet, eller att man får dropdownlista och kan bocka i vilka".
+**Form:** varje ändring på en yta vet sina SYSKON: de andra sidorna av väggen, de andra väggarna i
+rummet, de andra skåpen i raden, alla rum med samma golv, sockel i hela rummet. Efter ändringen en rad
+under kontrollen (inte modal, blockerar inget): "Samma färg på de 3 andra väggarna i Köket? Ja ·
+Välj…", Välj = kryssrutor per syskon med deras nuvarande värde. En mekanik (`applyToSiblings(change,
+scope)`), ett ångra-steg för gruppen, speglas till floor_spec/wall_spec per rum.
+**Regler mot tjat:** visas bara när ≥ 2 syskon finns OCH skiljer sig; försvinner vid nästa ändring
+eller Esc; "fråga inte igen för färg i det här projektet" per typ. **Motbevisförsök:** räcker
+markera-flera + ändra? Det kräver att man vet i förväg; erbjudandet kommer när man redan ser
+resultatet på en vägg, vilket är när man bestämmer sig.
