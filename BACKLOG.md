@@ -10993,3 +10993,96 @@ och hörn" / "Objekt mot kanter och väggar"; nytt fält `projectSettings.object
 tas bort. INGEN känslighetsreglage: trösklarna är i skärmpixlar (ENDPOINT_PX 12, EDGE_SNAP_PX 8) och
 känns lika vid alla zoomnivåer; behovet är "inte nu", och det täcker knappen + Cmd. **Motbevisförsök:**
 är Cmd tillräckligt? Nej — oupptäckbart, och på telefon finns ingen Cmd.
+
+---
+id: paint-picker-hex-and-presets-behind-buttons
+status: todo
+priority: P2
+tags: [spaceplanner, ux, carl-request]
+created: 2026-10-11
+---
+## Kulörväljaren: hex in i färghjulet, förvalen bakom en knapp, bandhöjden dras i väggvyn
+Carl 2026-10-11 på väljaren: "ska inte hex gömma sig bland denna rgb knapp, inni i den. Ska preset valen
+gömma sig bakom en preset knapp, där man kanske senare kan växla mellan olika vanliga/populära
+färgkategorier"; och om Nedre del: "kanske man ska kunna dra på linjen för att justera höjden".
+**Bygg:** (1) hex-fältet tas bort ur det utfällda; systemets färgväljare har redan RGB/hex, och en
+hex typad i kodfältet ("#e8e4da") tolkas som färg. (2) Chipsen blir en knapp "Förval" (palettikon) som
+öppnar raden; palett-id lagras så fler paletter kan läggas till senare (Alcro populära, NCS-vita, RAL
+klassiska) utan att väljaren byggs om. (3) I väggvyn får bandets överkant (`elevation-band`) ett grepp:
+drag ändrar `lower.heightMM` i 50 mm-steg med etikett, ett undo-steg (`beginGesture`/`endGesture`).
+**Motbevisförsök:** är hex-fältet värdelöst? Nästan: en designer klistrar in hex, men kodfältet tar
+den. Chips bakom knapp = ett klick till för "vit" som är 80 % av fallen; lös med att de tre senast
+använda ligger kvar synliga ("Redan i projektet" + senaste chip).
+
+---
+id: wall-side-outside-says-so
+status: todo
+priority: P3
+tags: [spaceplanner, väggvy, ux, carl-request]
+created: 2026-10-11
+---
+## Väggdetaljer: "Utsida" förklarar sig, och erbjuder ingen rumsfärg
+Carl 2026-10-11: "vad är 'utsida' och den färgen?" **Nuläge:** "Utsida" = ingen rumspolygon 100 mm
+utanför väggtjockleken (`wallSides.ts roomsBesideWall`); sidan ärver inget, en färg där är satt
+för hand. Fix: rubriken får hjälptext "hör inte till något rum: yttervägg, trapphus eller grannen";
+färgraden visas bara om man öppnar "Måla ändå" (balkong, förråd). **Fälla att verifiera:** om
+rummets polygon slutar innanför väggkroppen (importerade planer) kan insidan också läsa "Utsida";
+kontrollera mot A-layout-importen innan fixen, höj offset eller sampla fler punkter om så.
+
+---
+id: skirting-as-room-surface
+status: todo
+priority: P2
+tags: [spaceplanner, väggvy, 3d, rumsinstruktioner, carl-request]
+created: 2026-10-11
+---
+## Golvsockel: slå på per rum, höjd och sort, ritas i väggvyn och 3D, undantag per vägg
+Carl 2026-10-11: "En smart funktion för att lägga/aktivera golvsockel, och justera dess höjd, och
+sort (kan man lägga in en produktlänk exempelvis)". **Nuläge:** `floor_spec.skirting_type` +
+`skirting_color` finns i rumsinstruktionerna (ingen UI i planens paneler), gamla
+`WallSmartDataSection` räknar sockelmeter per vägg; inget ritas. **Beslut:** sockeln är en
+RUMS-egenskap (golv och sockel hör ihop) i Golvdetaljer: på/av, höjd (56/70/95/120 + fri), sort
+(slät, profilerad, kakelsockel), kulör via `PaintPicker` (NCS/fabrikat), produktlänk
+(`surface-and-object-product-links`). Väggsidan i Väggdetaljer får bara "ingen sockel här" (bakom
+skåpen, skjutdörrsparti). Ritas som remsa längst ner i väggvyn och som list i 3D; längd = rummets
+omkrets minus undantag och dörrar → mängd i arbetsinstruktion/offert. **Motbevisförsök:** per vägg
+i stället? Nej, 95 % av rum har samma sockel runt om; undantaget är det som är per vägg.
+
+---
+id: surface-and-object-product-links
+status: todo
+priority: P2
+tags: [spaceplanner, inköp, rumsinstruktioner, architecture, carl-request]
+created: 2026-10-11
+---
+## Produktlänk och inköpskoppling på allt som ska köpas: objekt, kulör, golv, band, sockel
+Carl 2026-10-11: "produktlänkar är för övrigt bra på alla objekt, möbel/inredningsobjekt, Färg, osv.
+en sådan extern länk men vore bra om man även kunde koppla till inköpsorder i appen."
+**Nuläge:** `room_items.detail.product_link` finns och visas i Rumsdetaljer + gamla tooltip, men den
+nya Objektdetaljer-panelen visar den inte; `room_items.purchase_order_item_id` finns i schemat
+(kopplingen är modellerad, inte exponerad). Ytskikt (kulör, golv, band, sockel) kan inte ha länk alls.
+**Form:** en kulör, ett golv, ett band, en sockel är samma sorts sak som ett objekt: något som ska
+köpas. `PaintColour`/golvspec/band får `link?: string` och `purchaseItemId?: string`; i panelen två
+rader "Produktlänk" och "Beställning: koppla / skapa". Objektdetaljer får samma rader (läser
+room_items). Kopplingen går via den befintliga PO-modellen (`project_universal_purchase_model`), inte
+ny tabell. **Motbevisförsök:** räcker fritextnotering? Nej: länken är det hantverkaren klickar på
+i fält, och kopplingen är det som gör att "köpt men aldrig fakturerat" (painkiller-strategin) kan
+upptäckas för material också.
+
+---
+id: details-panels-rows-that-open
+status: todo
+priority: P2
+tags: [spaceplanner, ux, design]
+created: 2026-10-11
+---
+## Detaljpanelerna: varje yta är en rad som visar sitt läge, kontrollerna öppnas vid klick
+Carl 2026-10-11: "Tänker också generellt hur vi optimerar ytan för dessa menyer". **Nuläge:**
+Väggdetaljer har tre sektioner per sida + konstruktion i 320 px; med sockel, länkar och band-höjd blir
+det en rulle. **Princip (samma som Översikt-brickorna):** stängd panel = en lista man läser på fem
+sekunder, öppen rad = alla kontroller. Färg: chip + "NCS S 0502-Y · Alcro" → klick öppnar
+`PaintPicker`. Nedre del: "Kakel till 2 050" → material, höjd, färg. Sockel: "Sockel 70 mm · vit".
+Konstruktion: "Gips · målad". En rad öppen i taget per sida; Objekt- och Golvdetaljer samma
+mönster. Mät först: hur många rader en vägg har i Carls testprojekt efter sockel + länkar.
+**Motbevisförsök:** döljer det kontroller? Raden VISAR läget, så inget blir osynligt; ett klick
+till för att ändra, vilket är sällsyntare än att läsa.
