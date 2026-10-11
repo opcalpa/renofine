@@ -51,6 +51,7 @@ import { wallRelativeToElevation, elevationToWallRelative } from './canvas/utils
 import { isUnifiedObjectShape, objectColor, worldFromWallRelative } from './editor/objects/objectModel';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
+import { snapAlongWall } from './editor/objects/objectSnap';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { isEditorV2Enabled } from './editor/flag';
@@ -624,6 +625,9 @@ function analyzeRoomSegments(
 }
 
 // Direction colors
+/** Screen px within which a dragged object catches an edge or a height. */
+const ELEVATION_SNAP_PX = 8;
+
 const directionColors: Record<WallDirection, string> = {
   north: '#3b82f6', // Blue
   east: '#10b981',  // Green
@@ -700,6 +704,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   // Track which object is being dragged and its current position
   const [draggingObjectId, setDraggingObjectId] = useState<string | null>(null);
   const [dragPosition, setDragPosition] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  /** Blue guide lines (px) where the dragged object snapped: x = vertical lines, y = horizontal. */
+  const [dragSnapLines, setDragSnapLines] = useState<{ xs: number[]; ys: { y: number; label: string | null }[] } | null>(null);
 
   // Ref to immediately block Stage dragging (state update is async, ref is sync)
   const isDraggingObjectRef = useRef(false);
@@ -945,6 +951,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     },
     [currentSegment, room, pixelsPerMm]
   );
+
 
   // The rooms around this one, faint in the mini plan so the room reads in place.
   const miniPlanNeighbours = useMemo(
@@ -1461,6 +1468,97 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
    * Converts the new screen position back to wall-relative coordinates
    * and syncs with the floor plan.
    */
+  /**
+   * Snap a dragged object the way the plan does. Along the wall: its ends meet
+   * the next unit's edge or the corner face (`snapAlongWall`, in the object's
+   * own wall, so a run of walls and a wall walked backwards both work). Up and
+   * down: floor, worktop (900), the underside of wall units (1 400), the
+   * ceiling, and the neighbours' top and bottom edges. Returns the box's
+   * snapped top-left (px) and the guide lines to draw.
+   */
+  const snapElevationDrag = useCallback(
+    (obj: FloorMapShape, x: number, y: number, w: number, h: number) => {
+      const viz = visualization;
+      const seg = currentSegment;
+      const none = { x, y, lines: null };
+      if (!viz || !seg || !obj.wallRelative) return none;
+      const scale = viz.effectiveScale;
+      const threshold = ELEVATION_SNAP_PX;
+      const xs: number[] = [];
+      const ys: { y: number; label: string | null }[] = [];
+      const floorY = viz.wallY + viz.wallHeight;
+      const shapesNow = useFloorMapStore.getState().shapes;
+
+      // Along the wall, in the host wall's millimetres.
+      const viewLeftMm = (x - viz.wallX) / scale;
+      const target = hostAt(viewLeftMm, obj.wallRelative.width, obj.wallRelative.depth ?? 0);
+      const stored = shapesNow.find((sh) => sh.id === obj.id)?.wallRelative;
+      let nx = x;
+      if (target && stored) {
+        const bottomMm = Math.max(0, (floorY - (y + h)) / scale);
+        const rel = { ...stored, wallId: target.wall.id, distanceFromWallStart: target.distanceFromWallStart, elevationBottom: bottomMm };
+        const snappedStart = snapAlongWall(obj.id, rel, shapesNow, threshold / scale);
+        const delta = snappedStart - target.distanceFromWallStart;
+        if (Math.abs(delta) > 0.5) {
+          const c = target.wall.coordinates as LineCoordinates;
+          const wallDir = { x: c.x2 - c.x1, y: c.y2 - c.y1 };
+          const edgeDir = { x: seg.edge.end.x - seg.edge.start.x, y: seg.edge.end.y - seg.edge.start.y };
+          const dir = wallDir.x * edgeDir.x + wallDir.y * edgeDir.y >= 0 ? 1 : -1;
+          nx = x + delta * dir * scale;
+          // Mark the edge that caught something: a neighbour or the frame.
+          const others = segmentObjects.filter((o) => o.id !== obj.id && o.wallRelative && o.type !== 'text');
+          const edgesPx = [viz.wallX, viz.wallX + viz.wallWidth];
+          for (const o of others) {
+            const p = wallRelativeToElevation(o.wallRelative!, viz.wall!, viz.wallHeightMM, 0, scale, viz.wallX, viz.wallY);
+            if (p) edgesPx.push(p.x, p.x + p.width);
+          }
+          for (const ex of [nx, nx + w]) if (edgesPx.some((e) => Math.abs(e - ex) < 1.5)) xs.push(ex);
+          // Caught on a corner's wall face (inside the frame): mark the end nearest the corner.
+          if (!xs.length) xs.push(nx - viz.wallX < viz.wallX + viz.wallWidth - (nx + w) ? nx : nx + w);
+        }
+      }
+
+      // Up and down, in px on the view.
+      const mmY = (mm: number) => floorY - mm * scale;
+      const bottomTargets: { y: number; label: string | null }[] = [
+        { y: floorY, label: null },
+        { y: mmY(900), label: '900' },
+        { y: mmY(1400), label: '1 400' },
+      ];
+      const topTargets: { y: number; label: string | null }[] = [{ y: viz.wallY, label: null }];
+      for (const o of segmentObjects) {
+        if (o.id === obj.id || !o.wallRelative || o.type === 'text') continue;
+        const p = wallRelativeToElevation(o.wallRelative, viz.wall!, viz.wallHeightMM, 0, scale, viz.wallX, viz.wallY);
+        if (!p) continue;
+        bottomTargets.push({ y: p.y, label: null }, { y: p.y + p.height, label: null });
+        topTargets.push({ y: p.y, label: null }, { y: p.y + p.height, label: null });
+      }
+      let ny = y;
+      let best = threshold;
+      let hit: { y: number; label: string | null } | null = null;
+      for (const tgt of bottomTargets) {
+        const d = Math.abs(y + h - tgt.y);
+        if (d < best) {
+          best = d;
+          ny = tgt.y - h;
+          hit = tgt;
+        }
+      }
+      for (const tgt of topTargets) {
+        const d = Math.abs(y - tgt.y);
+        if (d < best) {
+          best = d;
+          ny = tgt.y;
+          hit = tgt;
+        }
+      }
+      // The floor is where things stand anyway: no line for it.
+      if (hit && hit.y !== floorY) ys.push(hit);
+      return { x: nx, y: ny, lines: xs.length || ys.length ? { xs, ys } : null };
+    },
+    [visualization, currentSegment, hostAt, segmentObjects]
+  );
+
   const handleObjectDragEnd = useCallback((
     obj: FloorMapShape,
     e: Konva.KonvaEventObject<DragEvent>
@@ -1525,6 +1623,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     isDraggingObjectRef.current = false;
     setDraggingObjectId(null);
     setDragPosition(null);
+    setDragSnapLines(null);
   }, [visualization, updateShapeWallRelative, updateShape, hostAt]);
 
   /**
@@ -2954,8 +3053,19 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         const minX = visualization.wallX;
                         const maxX = visualization.wallX + visualization.wallWidth - displayWidth;
 
-                        const constrainedY = Math.max(minY, Math.min(maxY, node.y()));
-                        const constrainedX = Math.max(minX, Math.min(maxX, node.x()));
+                        let constrainedY = Math.max(minY, Math.min(maxY, node.y()));
+                        let constrainedX = Math.max(minX, Math.min(maxX, node.x()));
+
+                        // Snap like the plan (Cmd/Ctrl held: free).
+                        const free = e.evt.metaKey || e.evt.ctrlKey;
+                        if (!free && obj.type !== 'text') {
+                          const snapped = snapElevationDrag(obj, constrainedX, constrainedY, displayWidth, displayHeight);
+                          constrainedX = Math.max(minX, Math.min(maxX, snapped.x));
+                          constrainedY = Math.max(minY, Math.min(maxY, snapped.y));
+                          setDragSnapLines(snapped.lines);
+                        } else {
+                          setDragSnapLines(null);
+                        }
 
                         node.y(constrainedY);
                         node.x(constrainedX);
@@ -3215,6 +3325,26 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     />
                   );
                 })()}
+
+                {/* Snap guides while dragging: where the object caught an edge or a height. */}
+                {draggingObjectId && dragSnapLines && visualization && (
+                  <Group listening={false} name="elevation-snap-guides">
+                    {dragSnapLines.xs.map((x, i) => (
+                      <Line key={`sx${i}`} points={[x, visualization.wallY, x, visualization.wallY + visualization.wallHeight]} stroke="#2563eb" strokeWidth={1.5} dash={[6, 4]} />
+                    ))}
+                    {dragSnapLines.ys.map((g, i) => (
+                      <Group key={`sy${i}`}>
+                        <Line points={[visualization.wallX, g.y, visualization.wallX + visualization.wallWidth, g.y]} stroke="#2563eb" strokeWidth={1.5} dash={[6, 4]} />
+                        {g.label && (
+                          <>
+                            <Rect x={visualization.wallX - 52} y={g.y - 9} width={46} height={18} cornerRadius={9} fill="#2563eb" />
+                            <KonvaText x={visualization.wallX - 52} y={g.y - 5} width={46} align="center" text={g.label} fontSize={11} fill="#ffffff" />
+                          </>
+                        )}
+                      </Group>
+                    ))}
+                  </Group>
+                )}
 
                 {/* Smart dimension lines during drag */}
                 {draggingObjectId && dragPosition && visualization && (

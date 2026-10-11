@@ -10936,10 +10936,16 @@ stjäla svepet mellan väggar — kartan är en egen yta, svepet lyssnar på can
 
 ---
 id: elevation-object-drag-snap
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, väggvy, snap, carl-request]
 created: 2026-10-11
+
+**Utfall 2026-10-11:** `RoomElevationView.snapElevationDrag`: längs väggen via planens `snapAlongWall`
+i objektets EGEN vägg (fungerar i väggløp och baklänges-väggar, samma räkning som `hostAt`), i höjd
+mot golv/900/1 400/tak och grannarnas över- och underkant; blå streckade hjälplinjer, höjd-etikett
+vid 900/1 400. Cmd/Ctrl drar fritt. e2e `e2e/planner-elevation-snap.spec.ts` (mäter glappet i
+wallRelative, väntar ut omlayouten när panelen stängs). Magnetknappen återstår (`snap-magnet-toggle`).
 ---
 ## Väggvyn: samma snäpp som planen när man drar ett objekt (kant i kant, mot vägg, blå avstånd)
 Carl 2026-10-11: "märker nu att snap funkar fint i Floor plan view, men vill ju ha liknande lösning i
