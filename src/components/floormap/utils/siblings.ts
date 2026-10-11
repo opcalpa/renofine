@@ -1,0 +1,215 @@
+/**
+ * "Samma i resten av rummet?" — after a change to one surface, the others
+ * like it that differ: the other walls facing the same room, the other units
+ * of the same kind in the room. One mechanism for every surface: a builder
+ * returns an offer (what, where, which targets), the panel shows it under the
+ * control, and accepting applies to the chosen targets in ONE undo step.
+ *
+ * Offers are never blocking and never asked twice for the same change: the
+ * panel drops the offer on the next change, on Escape, or when it closes.
+ */
+
+import type { FloorMapShape, WallSideFinish } from '../types';
+import { execute } from '../editor/core/commands';
+import { transaction } from '../editor/core/executor';
+import { roomsBesideWall, sidesPaintLine, WALL_SIDE_KEYS, type WallSideKey } from '../editor/geometry/wallSides';
+import { getObjectDef, objectPlacement } from '../editor/objects/objectModel';
+import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
+import { pointInPolygon, updateRoomItemFinishForShape } from './roomItemLink';
+
+export interface SiblingTarget {
+  id: string;
+  /** What it is: "Vägg mot norr · 4 000 mm", "Underskåp 600". */
+  label: string;
+  /** What it has now, in words ("Benvit", "rummets färg", "Kakel 2 050"). */
+  current: string;
+  apply: () => void;
+}
+
+export interface SiblingOffer {
+  /** Which control the offer belongs under (a panel may hold several). */
+  anchor: string;
+  /** i18n key + values for the question. */
+  questionKey: string;
+  questionFallback: string;
+  values: Record<string, string | number>;
+  targets: SiblingTarget[];
+}
+
+/** Apply an offer to some (or all) of its targets as one undo step. */
+export function acceptOffer(offer: SiblingOffer, ids?: string[], label = 'Samma i resten av rummet'): void {
+  const chosen = ids ? offer.targets.filter((t) => ids.includes(t.id)) : offer.targets;
+  if (chosen.length === 0) return;
+  transaction(label, () => chosen.forEach((t) => t.apply()));
+}
+
+// ── Wall faces facing one room ─────────────────────────────────────────
+
+type Face = { wall: FloorMapShape; side: WallSideKey };
+
+/** Every wall face on the plan that faces `roomId`. */
+export function facesOfRoom(roomId: string, shapes: FloorMapShape[], planId: string | null): Face[] {
+  const faces: Face[] = [];
+  for (const wall of shapes) {
+    if (wall.type !== 'wall' || (planId && wall.planId && wall.planId !== planId)) continue;
+    const rooms = roomsBesideWall(wall, shapes, planId);
+    for (const side of WALL_SIDE_KEYS) if (rooms[side]?.id === roomId) faces.push({ wall, side });
+  }
+  return faces;
+}
+
+const faceKey = (f: Face) => `${f.wall.id}:${f.side}`;
+
+export type Compass = 'north' | 'south' | 'east' | 'west';
+
+/** Where in the room a face sits: the wall on the room's north side faces south into it. */
+export function faceCompass(f: Face): Compass {
+  const c = f.wall.coordinates as { x1: number; y1: number; x2: number; y2: number };
+  const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) || 1;
+  const ux = (c.x2 - c.x1) / L, uy = (c.y2 - c.y1) / L;
+  // The face's normal points into the room; the wall lies the other way (screen y runs south).
+  const nx = f.side === 'front' ? -uy : uy, ny = f.side === 'front' ? ux : -ux;
+  const wx = -nx, wy = -ny;
+  return Math.abs(wx) > Math.abs(wy) ? (wx > 0 ? 'east' : 'west') : wy > 0 ? 'south' : 'north';
+}
+const lengthMM = (wall: FloorMapShape, worldToMm: (w: number) => number) => {
+  const c = wall.coordinates as { x1: number; y1: number; x2: number; y2: number };
+  return Math.round(worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1)));
+};
+
+function setFace(face: Face, patch: Partial<WallSideFinish>): void {
+  const current = face.wall.sides?.[face.side] ?? {};
+  const next = { ...current, ...patch };
+  const empty = !next.color && !next.lower && !next.paint;
+  const sides = { ...face.wall.sides, [face.side]: empty ? undefined : next };
+  const was = sidesPaintLine(face.wall.sides);
+  const now = sidesPaintLine(sides);
+  const treatmentColor = now ?? (face.wall.treatmentColor === was ? undefined : face.wall.treatmentColor);
+  execute('shape.update', { id: face.wall.id, updates: { sides, treatmentColor } });
+}
+
+interface WallOfferInput {
+  wall: FloorMapShape;
+  side: WallSideKey;
+  shapes: FloorMapShape[];
+  planId: string | null;
+  worldToMm: (w: number) => number;
+  /** "Norra väggen · 4 000 mm". */
+  faceName: (compass: Compass, mm: number) => string;
+  /** Names a colour for the "now has" column. */
+  colourName: (hex: string | null | undefined, paint: PaintSpec | null | undefined) => string;
+  bandName: (lower: WallSideFinish['lower']) => string;
+}
+
+/** After a face's paint changed: the room's other faces with a different paint. */
+export function wallPaintOffer(input: WallOfferInput): SiblingOffer | null {
+  const { wall, side, shapes, planId } = input;
+  const room = roomsBesideWall(wall, shapes, planId)[side];
+  if (!room) return null;
+  const mine = wall.sides?.[side];
+  const hex = mine?.color ?? null;
+  const paint = mine?.paint ?? null;
+  if (!hex && !paintLabel(paint)) return null;
+  const targets = facesOfRoom(room.id, shapes, planId)
+    .filter((f) => faceKey(f) !== `${wall.id}:${side}`)
+    .filter((f) => (f.wall.sides?.[f.side]?.color ?? null) !== hex || !samePaint(f.wall.sides?.[f.side]?.paint, paint))
+    .map((f) => ({
+      id: faceKey(f),
+      label: input.faceName(faceCompass(f), lengthMM(f.wall, input.worldToMm)),
+      current: input.colourName(f.wall.sides?.[f.side]?.color, f.wall.sides?.[f.side]?.paint),
+      apply: () => setFace(f, { color: hex, paint }),
+    }));
+  if (targets.length === 0) return null;
+  return {
+    anchor: `paint:${side}`,
+    questionKey: 'siblings.wallPaint',
+    questionFallback: 'Samma färg på {{count}} till väggar i {{room}}?',
+    values: { count: targets.length, room: room.name?.trim() || '' },
+    targets,
+  };
+}
+
+/** After a face's lower band changed: the room's other faces with a different band. */
+export function wallBandOffer(input: WallOfferInput): SiblingOffer | null {
+  const { wall, side, shapes, planId } = input;
+  const room = roomsBesideWall(wall, shapes, planId)[side];
+  if (!room) return null;
+  const lower = wall.sides?.[side]?.lower ?? null;
+  const same = (l: WallSideFinish['lower']) =>
+    (l ?? null) === lower || (!!l && !!lower && l.material === lower.material && l.heightMM === lower.heightMM && (l.color ?? null) === (lower.color ?? null));
+  const targets = facesOfRoom(room.id, shapes, planId)
+    .filter((f) => faceKey(f) !== `${wall.id}:${side}`)
+    .filter((f) => !same(f.wall.sides?.[f.side]?.lower))
+    .map((f) => ({
+      id: faceKey(f),
+      label: input.faceName(faceCompass(f), lengthMM(f.wall, input.worldToMm)),
+      current: input.bandName(f.wall.sides?.[f.side]?.lower),
+      apply: () => setFace(f, { lower: lower ? { ...lower } : null }),
+    }));
+  if (targets.length === 0) return null;
+  return {
+    anchor: `band:${side}`,
+    questionKey: lower ? 'siblings.wallBand' : 'siblings.wallBandOff',
+    questionFallback: lower ? 'Samma nedre del på {{count}} till väggar i {{room}}?' : 'Ta bort nedre delen på {{count}} till väggar i {{room}}?',
+    values: { count: targets.length, room: room.name?.trim() || '' },
+    targets,
+  };
+}
+
+// ── Objects of the same kind in the same room ──────────────────────────
+
+/** The room an object stands in (by its placement centre). */
+function roomOf(shape: FloorMapShape, shapes: FloorMapShape[]): FloorMapShape | null {
+  const { center } = objectPlacement(shape);
+  return (
+    shapes.find((s) => {
+      if (s.type !== 'room' || (shape.planId && s.planId && s.planId !== shape.planId)) return false;
+      const pts = (s.coordinates as { points?: { x: number; y: number }[] }).points;
+      return !!pts && pts.length >= 3 && pointInPolygon(center, pts);
+    }) ?? null
+  );
+}
+
+interface ObjectOfferInput {
+  shape: FloorMapShape;
+  shapes: FloorMapShape[];
+  colourName: (hex: string | null | undefined, paint: PaintSpec | null | undefined) => string;
+  kindName: string;
+}
+
+const objectHex = (s: FloorMapShape) => (/^#[0-9a-f]{6}$/i.test(s.color ?? '') ? (s.color as string) : null);
+
+/** After an object's colour changed: the room's other objects of the same kind with another colour. */
+export function objectPaintOffer({ shape, shapes, colourName, kindName }: ObjectOfferInput): SiblingOffer | null {
+  const def = getObjectDef(shape);
+  const room = roomOf(shape, shapes);
+  if (!def || !room) return null;
+  const hex = objectHex(shape);
+  const paint = (shape.metadata?.paint as PaintSpec | undefined) ?? null;
+  const targets = shapes
+    .filter((s) => s.id !== shape.id && getObjectDef(s)?.id === def.id && roomOf(s, shapes)?.id === room.id)
+    .filter((s) => objectHex(s) !== hex || !samePaint(s.metadata?.paint as PaintSpec | undefined, paint))
+    .map((s) => ({
+      id: s.id,
+      label: s.name?.trim() || kindName,
+      current: colourName(objectHex(s), s.metadata?.paint as PaintSpec | undefined),
+      apply: () => {
+        const finishColor = paintLabel(paint) ?? undefined;
+        execute('shape.update', {
+          id: s.id,
+          updates: { color: hex ?? 'transparent', metadata: { ...s.metadata, paint: paint ?? undefined, finishColor } },
+        });
+        if ((s.metadata?.finishColor ?? undefined) !== finishColor) {
+          void updateRoomItemFinishForShape(s.id, finishColor ?? '').catch(() => undefined);
+        }
+      },
+    }));
+  if (targets.length === 0) return null;
+  return {
+    anchor: 'paint',
+    questionKey: 'siblings.objectPaint',
+    questionFallback: 'Samma kulör på {{count}} till {{kind}} i {{room}}?',
+    values: { count: targets.length, kind: kindName.toLocaleLowerCase('sv-SE'), room: room.name?.trim() || '' },
+    targets,
+  };
+}

@@ -8,7 +8,7 @@
  * repaint from the same fields.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, X } from 'lucide-react';
 import { useFloorMapStore } from '../store';
@@ -16,19 +16,16 @@ import type { FloorMapShape, WallSideFinish } from '../types';
 import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
-import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, roomsBesideWall } from '../editor/geometry/wallSides';
+import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, roomsBesideWall, sidesPaintLine } from '../editor/geometry/wallSides';
 import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { MmField } from './ObjectDetailsPanel';
 import { Chips, Section, TextField } from './panelParts';
 import { PaintPicker } from './PaintPicker';
-import { paintLabel } from '@/lib/paintColour';
+import { paintLabel, type PaintSpec } from '@/lib/paintColour';
+import { SiblingOfferBar } from './SiblingOfferBar';
+import { wallBandOffer, wallPaintOffer, type Compass, type SiblingOffer } from '../utils/siblings';
 
-/** The sides' paint codes as one line ("NCS S 0502-Y · Alcro / NCS S 1002-Y"), or null. */
-function sidesPaintLine(sides: FloorMapShape['sides']): string | null {
-  const labels = [...new Set(WALL_SIDE_KEYS.map((k) => paintLabel(sides?.[k]?.paint)).filter(Boolean))];
-  return labels.length ? labels.join(' / ') : null;
-}
 
 interface WallDetailsPanelProps {
   isReadOnly?: boolean;
@@ -45,6 +42,9 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const wall = id ? shapes.find((s) => s.id === id && s.type === 'wall') ?? null : null;
   const close = () => useEditorUiStore.getState().setWallDetailsId(null);
   const panelRef = useRef<HTMLElement>(null);
+  // "Samma i resten av rummet?" after a paint or band change; another wall drops it.
+  const [offer, setOffer] = useState<SiblingOffer | null>(null);
+  useEffect(() => setOffer(null), [id]);
 
   useEffect(() => {
     if (id && !wall) close();
@@ -93,7 +93,15 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
     return rooms[side] ? t('wallDetails.towardsUnnamed', 'Mot rum utan namn') : t('wallDetails.outside', 'Utsida');
   };
   const update = (updates: Partial<FloorMapShape>) => execute('shape.update', { id: wall.id, updates });
-  const setSide = (side: WallSideKey, patch: Partial<WallSideFinish>) => {
+  const colourName = (hex: string | null | undefined, paint: PaintSpec | null | undefined) => {
+    const chip = hex ? wallPaintChip(hex) : null;
+    return paintLabel(paint) ?? (chip ? t(chip.labelKey, chip.fallback) : hex ?? t('siblings.roomColour', 'rummets färg'));
+  };
+  const bandName = (l: WallSideFinish['lower']) => {
+    const m = l ? bandMaterial(l.material) : null;
+    return m && l ? `${t(m.labelKey, m.fallback)} ${l.heightMM.toLocaleString('sv-SE')}` : t('siblings.noBand', 'målat hela vägen');
+  };
+  const setSide = (side: WallSideKey, patch: Partial<WallSideFinish>, offerKind?: 'paint' | 'band') => {
     const current = wall.sides?.[side] ?? {};
     const next = { ...current, ...patch };
     const empty = !next.color && !next.lower && !next.paint;
@@ -104,6 +112,22 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
     const now = sidesPaintLine(sides);
     const treatmentColor = now ?? (wall.treatmentColor === was ? undefined : wall.treatmentColor);
     update({ sides, treatmentColor });
+    if (!offerKind) return;
+    const store = useFloorMapStore.getState();
+    const fresh = store.shapes.find((x) => x.id === wall.id);
+    if (!fresh) return;
+    const input = {
+      wall: fresh,
+      side,
+      shapes: store.shapes,
+      planId: store.currentPlanId,
+      worldToMm,
+      faceName: (compass: Compass, mm: number) =>
+        `${t(`siblings.face.${compass}`, { north: 'Norra väggen', south: 'Södra väggen', east: 'Östra väggen', west: 'Västra väggen' }[compass])} · ${mm.toLocaleString('sv-SE')} mm`,
+      colourName,
+      bandName,
+    };
+    setOffer(offerKind === 'paint' ? wallPaintOffer(input) : wallBandOffer(input));
   };
 
   const between = [roomName('front'), roomName('back')].filter(Boolean) as string[];
@@ -198,12 +222,13 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 hex={finish?.color}
                 spec={finish?.paint}
                 inheritedHex={inherited}
-                onHex={(hex) => setSide(side, { color: hex })}
-                onSpec={(paint) => setSide(side, { paint })}
-                onPaint={(hex, paint) => setSide(side, { color: hex, paint })}
+                onHex={(hex) => setSide(side, { color: hex }, 'paint')}
+                onSpec={(paint) => setSide(side, { paint }, 'paint')}
+                onPaint={(hex, paint) => setSide(side, { color: hex, paint }, 'paint')}
                 disabled={disabled}
                 testPrefix={`wall-${side}-paint`}
               />
+              {offer?.anchor === `paint:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
 
               <p className="mb-1.5 mt-3 text-[11px] text-gray-500">{t('wallDetails.lowerBand', 'Nedre del')}</p>
               <div className="flex gap-2">
@@ -214,7 +239,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                   onKeyDown={(e) => e.stopPropagation()}
                   onChange={(e) => {
                     const m = bandMaterial(e.target.value);
-                    setSide(side, { lower: m ? { material: m.value, heightMM: lower?.heightMM ?? m.heightMM, color: lower?.color ?? null } : null });
+                    setSide(side, { lower: m ? { material: m.value, heightMM: lower?.heightMM ?? m.heightMM, color: lower?.color ?? null } : null }, 'band');
                   }}
                   className="h-9 min-w-0 flex-1 rounded-md border bg-white px-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:bg-gray-50"
                 >
@@ -233,7 +258,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                       min={100}
                       disabled={disabled}
                       testId={`wall-${side}-band-height`}
-                      onCommit={(mm) => setSide(side, { lower: { ...lower, heightMM: mm } })}
+                      onCommit={(mm) => setSide(side, { lower: { ...lower, heightMM: mm } }, 'band')}
                     />
                   </div>
                 )}
@@ -243,9 +268,10 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                   <p className="mb-1.5 text-[11px] text-gray-500">
                     {t('wallDetails.bandColor', '{{material}}, kulör', { material: t(preset.labelKey, preset.fallback) })}
                   </p>
-                  <Chips value={lower.color ?? preset.color} onPick={(hex) => setSide(side, { lower: { ...lower, color: hex } })} disabled={disabled} testPrefix={`wall-${side}-band-color`} />
+                  <Chips value={lower.color ?? preset.color} onPick={(hex) => setSide(side, { lower: { ...lower, color: hex } }, 'band')} disabled={disabled} testPrefix={`wall-${side}-band-color`} />
                 </div>
               )}
+              {offer?.anchor === `band:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
             </Section>
           );
         })}

@@ -9071,5 +9071,27 @@
     "swing": "Hinges",
     "left": "Left",
     "right": "Right"
+  },
+  "siblings": {
+    "objectPaint": "Same colour on {{count}} more {{kind}} in {{room}}?",
+    "yes": "Yes, all",
+    "choose": "Choose…",
+    "applyPicked": "Apply to {{count}} chosen",
+    "applied": "Changed on {{count}} more",
+    "roomColour": "the room's colour",
+    "noBand": "painted all the way",
+    "noColour": "no colour",
+    "face": {
+      "north": "North wall",
+      "south": "South wall",
+      "east": "East wall",
+      "west": "West wall"
+    },
+    "wallPaint_one": "Same colour on 1 more wall in {{room}}?",
+    "wallPaint_other": "Same colour on {{count}} more walls in {{room}}?",
+    "wallBand_one": "Same lower part on 1 more wall in {{room}}?",
+    "wallBand_other": "Same lower part on {{count}} more walls in {{room}}?",
+    "wallBandOff_one": "Remove the lower part on 1 more wall in {{room}}?",
+    "wallBandOff_other": "Remove the lower part on {{count}} more walls in {{room}}?"
   }
 }

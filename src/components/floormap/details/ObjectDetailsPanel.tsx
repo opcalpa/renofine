@@ -27,6 +27,9 @@ import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type Objec
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
+import { SiblingOfferBar } from './SiblingOfferBar';
+import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
+import { paletteChip } from '../utils/paintPalettes';
 import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
 
@@ -184,6 +187,9 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const size = shape ? objectSize(shape) : null;
   const close = () => useEditorUiStore.getState().setObjectDetailsId(null);
   const panelRef = useRef<HTMLElement>(null);
+  // "Samma kulör på de andra …?" after a colour change; another object drops it.
+  const [offer, setOffer] = useState<SiblingOffer | null>(null);
+  useEffect(() => setOffer(null), [id]);
 
   // The width is ready to type only when the panel OPENS. Following the
   // selection to the next object must leave the keys with the canvas (Delete,
@@ -263,6 +269,21 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     if ((shape.metadata?.finishColor ?? undefined) !== finishColor) {
       void updateRoomItemFinishForShape(shape.id, finishColor ?? '').catch(() => undefined);
     }
+    const shapesNow = useFloorMapStore.getState().shapes;
+    const fresh = shapesNow.find((x) => x.id === shape.id);
+    setOffer(
+      fresh
+        ? objectPaintOffer({
+            shape: fresh,
+            shapes: shapesNow,
+            kindName: def ? t(def.nameKey, def.name) : t('objectDetails.object', 'objekt'),
+            colourName: (hex, p) => {
+              const chip = paletteChip(hex);
+              return paintLabel(p) ?? (chip ? t(chip.labelKey, chip.fallback) : hex ?? t('siblings.noColour', 'ingen färg'));
+            },
+          })
+        : null
+    );
   };
 
   const isElectrical = isElectricalShape(shape);
@@ -350,6 +371,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             disabled={disabled}
             testPrefix="object-paint"
           />
+          {offer && <SiblingOfferBar key={offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
         </Section>
 
         {isElectrical && (

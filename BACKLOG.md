@@ -11146,10 +11146,17 @@ zoom: grammatiken får en minsta linjebredd i skärmpixlar, som väggarna redan 
 
 ---
 id: apply-change-to-siblings
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, ux, pelare-smart, carl-request]
 created: 2026-10-11
+
+**Utfall 2026-10-11:** EN mekanism `utils/siblings.ts` (`SiblingOffer` = fråga + mål med "har nu",
+`acceptOffer` i EN `transaction` = ett ångra-steg) + EN rad `details/SiblingOfferBar.tsx` ("Ja, alla" /
+"Välj…" med kryssrutor, ×). Tre byggare: väggfärg och nedre del mot samma rum (`facesOfRoom`,
+väggarna namngivna "Norra väggen · 4 000 mm"), skåpskulör på samma sort i samma rum. Speglar
+treatmentColor och room_items som de enskilda ändringarna. KVAR: golv/zoner, sockel (när den finns),
+"fråga inte igen" per typ — inte byggt, mät först om erbjudandet upplevs som tjat.
 ---
 ## "Samma i resten av rummet?" — en erbjudande-rad efter varje ytändring, generell för alla ytor
 Carl 2026-10-11: smarta funktioner som "frågar om man vill använda vald färg i resten av rummet,

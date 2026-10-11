@@ -9071,5 +9071,27 @@
     "swing": "Gångjärn",
     "left": "Vänster",
     "right": "Höger"
+  },
+  "siblings": {
+    "objectPaint": "Samma kulör på {{count}} till {{kind}} i {{room}}?",
+    "yes": "Ja, alla",
+    "choose": "Välj…",
+    "applyPicked": "Använd på {{count}} valda",
+    "applied": "Ändrat på {{count}} till",
+    "roomColour": "rummets färg",
+    "noBand": "målat hela vägen",
+    "noColour": "ingen färg",
+    "face": {
+      "north": "Norra väggen",
+      "south": "Södra väggen",
+      "east": "Östra väggen",
+      "west": "Västra väggen"
+    },
+    "wallPaint_one": "Samma färg på 1 till vägg i {{room}}?",
+    "wallPaint_other": "Samma färg på {{count}} till väggar i {{room}}?",
+    "wallBand_one": "Samma nedre del på 1 till vägg i {{room}}?",
+    "wallBand_other": "Samma nedre del på {{count}} till väggar i {{room}}?",
+    "wallBandOff_one": "Ta bort nedre delen på 1 till vägg i {{room}}?",
+    "wallBandOff_other": "Ta bort nedre delen på {{count}} till väggar i {{room}}?"
   }
 }

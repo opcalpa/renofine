@@ -12,6 +12,7 @@
 import type { FloorMapShape, WallSideFinish } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
 import { mmToWorld } from '../core/units';
+import { paintLabel } from '@/lib/paintColour';
 
 export type WallSideKey = 'front' | 'back';
 
@@ -93,4 +94,10 @@ export function roomsBesideWall(
 /** The paint colour that shows on a face: the wall's own, else the room's. */
 export function wallFaceColor(wall: FloorMapShape, side: WallSideKey, room: FloorMapShape | null): string | null {
   return wall.sides?.[side]?.color ?? room?.wallSurfaceColor ?? null;
+}
+
+/** The sides' paint codes as one line ("NCS S 0502-Y · Alcro / NCS S 1002-Y"), or null. */
+export function sidesPaintLine(sides: FloorMapShape['sides']): string | null {
+  const labels = [...new Set(WALL_SIDE_KEYS.map((k) => paintLabel(sides?.[k]?.paint)).filter(Boolean))];
+  return labels.length ? labels.join(' / ') : null;
 }
