@@ -23,6 +23,7 @@ import { TextTool } from './TextTool';
 import { ShapeDrawTool } from './ShapeDrawTool';
 import { undo, redo } from '../core/executor';
 import { execute } from '../core/commands';
+import { mmToWorld } from '../core/units';
 import { copySelection, cutSelection, pasteClipboard } from '../core/clipboard';
 
 /** True if the Konva node (or an ancestor) is a resize Transformer / its anchor. */
@@ -33,6 +34,25 @@ function isTransformerNode(node: Konva.Node | null | undefined): boolean {
     n = n.getParent?.();
   }
   return false;
+}
+
+/** The wall whose drawn body (its thickness, minus a 1 px edge) contains the point. */
+function wallBodyAt(p: { x: number; y: number }, shapes: FloorMapShape[], zoom: number): FloorMapShape | null {
+  const planId = useFloorMapStore.getState().currentPlanId;
+  for (const w of shapes) {
+    if (w.type !== 'wall' || (planId && w.planId && w.planId !== planId)) continue;
+    const c = w.coordinates as { x1: number; y1: number; x2: number; y2: number };
+    if (typeof c?.x1 !== 'number') continue;
+    const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+    if (L === 0) continue;
+    const ux = (c.x2 - c.x1) / L;
+    const uy = (c.y2 - c.y1) / L;
+    const along = (p.x - c.x1) * ux + (p.y - c.y1) * uy;
+    const perp = Math.abs((p.x - c.x1) * -uy + (p.y - c.y1) * ux);
+    const half = mmToWorld(w.thicknessMM ?? 100) / 2 - 1 / (zoom || 1);
+    if (along >= 0 && along <= L && perp <= half) return w;
+  }
+  return null;
 }
 
 export class ToolController {
@@ -92,9 +112,19 @@ export class ToolController {
 
     // Hit shape via Konva node name convention: nodes carry shape id in `name`.
     let hitShape: FloorMapShape | null = null;
-    const targetId = e.target?.name();
-    if (targetId) {
-      hitShape = shapes.find((s) => s.id === targetId) ?? null;
+    let hitName = e.target?.name() || null;
+    if (hitName) {
+      hitShape = shapes.find((s) => s.id === hitName) ?? null;
+    }
+    // Inside a wall's thickness the wall wins over an object standing against
+    // it (a tub drawn into the wall line covers the whole short wall otherwise),
+    // so a click or double-click on the wall body reaches the wall.
+    if (hitShape && hitShape.type !== 'wall' && hitShape.type !== 'opening') {
+      const wall = wallBodyAt(world, shapes, viewState.zoom);
+      if (wall) {
+        hitShape = wall;
+        hitName = wall.id;
+      }
     }
 
     return {
@@ -104,7 +134,7 @@ export class ToolController {
       metaOrCtrl: e.evt.metaKey || e.evt.ctrlKey,
       altKey: e.evt.altKey,
       hitShape,
-      hitName: targetId || null,
+      hitName,
       button: e.evt.button ?? 0,
     };
   }
