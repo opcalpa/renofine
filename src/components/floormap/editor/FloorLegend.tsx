@@ -10,20 +10,21 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { floorLegendRows, HEATING_STROKE, type FloorLegendRow } from '../utils/floorLegend';
-import { patternDataUrl } from '../canvas/utils/surfacePatterns';
+import { floorPatternFor, floorSwatchUrl } from '../canvas/utils/floorPattern';
 import { zoneAsFloor } from '../utils/floorZones';
 import type { FloorMapShape } from '../types';
 
 const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
 
 const RowSwatch = ({ row }: { row: FloorLegendRow }) => {
-  const url = row.look.pattern ? patternDataUrl(row.look.pattern) : null;
+  const piece = floorPatternFor(row.look.pattern, row.material);
+  const url = piece ? floorSwatchUrl(piece, null) : null;
   return (
     <span className="relative mt-px inline-block h-5 w-8 shrink-0 overflow-hidden rounded-[3px] border border-black/20" style={{ backgroundColor: row.look.fill ?? row.tint ?? '#f3f4f6' }}>
       {url && (
         <span
           className="absolute inset-0"
-          style={{ backgroundImage: `url("${url}")`, opacity: row.look.patternOpacity }}
+          style={{ backgroundImage: `url("${url}")`, backgroundSize: 'cover', opacity: row.look.patternOpacity }}
         />
       )}
     </span>

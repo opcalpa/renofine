@@ -194,8 +194,8 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
       .join(' · ');
 
   const headerSwatch = zone
-    ? { tint: zone.tint ?? null, pattern: (zone.pattern as FloorPatternId) ?? null, fill: zone.state === 'newMatching' ? MATCHING_FILL : undefined }
-    : { tint: room.surfaceTint ?? null, pattern: (room.surfacePattern as FloorPatternId) ?? null, fill: room.floorState === 'newMatching' ? MATCHING_FILL : undefined };
+    ? { tint: zone.tint ?? null, pattern: (zone.pattern as FloorPatternId) ?? null, material: zone.material ?? null, fill: zone.state === 'newMatching' ? MATCHING_FILL : undefined }
+    : { tint: room.surfaceTint ?? null, pattern: (room.surfacePattern as FloorPatternId) ?? null, material: room.surfaceLabel ?? null, fill: room.floorState === 'newMatching' ? MATCHING_FILL : undefined };
   const title = zone ? zoneTitle(zone) : roomName ?? t('floorDetails.unnamed', 'Rum utan namn');
   const subtitle = zone
     ? t('floorDetails.zone.inRoom', 'Zon i {{room}}', { room: roomName ?? t('floorDetails.unnamed', 'Rum utan namn') }) + ` · ${m2(polygonAreaM2(zone.points))}`
@@ -288,7 +288,7 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
                           data-testid="room-floor-zone-row"
                           className="flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left hover:bg-gray-50"
                         >
-                          <Swatch tint={z.tint ?? null} pattern={look.pattern} fill={look.fill ?? undefined} />
+                          <Swatch tint={z.tint ?? null} pattern={look.pattern} material={z.material} fill={look.fill ?? undefined} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm text-gray-900">{zoneTitle(z)}</span>
                             <span className="block truncate text-[11px] text-gray-500">{zoneSubtitle(z)}</span>

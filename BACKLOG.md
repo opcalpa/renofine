@@ -11218,7 +11218,7 @@ i stället för avfasat på utsidan (bågen ritas inte som vägg).
 
 ---
 id: floor-materials-look-like-what-they-are
-status: todo
+status: doing
 priority: P1
 tags: [spaceplanner, design, 3d, pelare-visuell, carl-request]
 created: 2026-10-11
@@ -11248,3 +11248,13 @@ av ritgrammatiken; visa fiskben med fris bredvid Josefins "Flooring"-ritning. **
 räcker fler SVG-rutor? Nej: riktning/format/fris kan inte uttryckas i en fast ruta, och 3D skulle
 fortfarande rita platt. Blir generatorn tung? En tile per (material, format, läggning) cachas som
 bild; samma kostnad som i dag.
+**Steg (a) KLART 2026-10-11 (Opus):** `canvas/utils/floorPattern.ts` ritar golvet som riktiga bitar
+i mm (rutnät, förskjuten rad med slumpade skarvar ≥ 1/5 bit, fiskben 45° ur en axelriktad trappa
+med bandvektor (l, l), prickar för betong/matta), riktning + start längs rummets längsta vägg.
+Planen (`editor/render/FloorPatternShape.tsx`, klippt till rum/zon), 3D (`FloorMesh`, CanvasTexture
+över rummets ruta, lätt tonvariation per stav) och rutorna i Golvdetaljer + legenden (`floorSwatchUrl`)
+ritar ur samma funktion. Format: stav 70×490, laminat 190×1290, plankgolv 220×2200, mosaik 50×50,
+kakel 150×150, klinker 300×600, natursten 400×800. Utzoomat glesas linjerna (fiskben behåller
+chevronen) i stället för att bli brus. Motbevisförsök: kan en fast ruta räcka? Nej, riktningen
+följer nu rummet och 3D är inte längre platt. **Kvar:** (b) kontroller (läggning/riktning/format/fris),
+lagring i floor_spec + zon; (c) `PaintPicker` på golvet.

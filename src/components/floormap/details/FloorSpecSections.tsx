@@ -12,7 +12,8 @@ import { Switch } from '@/components/ui/switch';
 import type { FloorState } from '../types';
 import { FLOOR_FINISH_CHOICES, floorFinishUpdates } from '../utils/roomFinish';
 import { FLOOR_STATES, HEATING_STROKE } from '../utils/floorLegend';
-import { patternDataUrl, type FloorPatternId } from '../canvas/utils/surfacePatterns';
+import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
+import { floorPatternFor, floorSwatchUrl } from '../canvas/utils/floorPattern';
 import { Section } from './panelParts';
 
 /** How a wooden floor is laid; stored as the floor_spec specification. */
@@ -22,12 +23,13 @@ export const LAYINGS: { pattern: FloorPatternId; spec: string; labelKey: string;
 ];
 const WOOD = new Set(['parkett', 'laminat']);
 
-export const Swatch = ({ tint, pattern, fill }: { tint: string | null; pattern: FloorPatternId | null; fill?: string }) => {
-  const url = pattern ? patternDataUrl(pattern) : null;
+export const Swatch = ({ tint, pattern, material, fill }: { tint: string | null; pattern: FloorPatternId | null; material?: string | null; fill?: string }) => {
+  const piece = fill ? null : floorPatternFor(pattern, material);
+  const url = piece ? floorSwatchUrl(piece, tint) : null;
   return (
     <span
       className="inline-block h-5 w-5 shrink-0 rounded-[3px] border border-black/15"
-      style={{ backgroundColor: fill ?? tint ?? '#f3f4f6', backgroundImage: url ? `url("${url}")` : undefined }}
+      style={{ backgroundColor: fill ?? tint ?? '#f3f4f6', backgroundImage: url ? `url("${url}")` : undefined, backgroundSize: 'cover' }}
     />
   );
 };
@@ -72,7 +74,7 @@ export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onSta
                   active && 'border-primary bg-primary/5 ring-1 ring-primary'
                 )}
               >
-                <Swatch tint={look.surfaceTint ?? null} pattern={(look.surfacePattern as FloorPatternId) ?? null} />
+                <Swatch tint={look.surfaceTint ?? null} pattern={(look.surfacePattern as FloorPatternId) ?? null} material={choice.value} />
                 <span className="truncate">{t(choice.labelKey, choice.fallback)}</span>
               </button>
             );
@@ -97,7 +99,7 @@ export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onSta
                       active && 'border-primary bg-primary/5 ring-1 ring-primary'
                     )}
                   >
-                    <Swatch tint={value.tint} pattern={l.pattern} />
+                    <Swatch tint={value.tint} pattern={l.pattern} material={value.material} />
                     {t(l.labelKey, l.fallback)}
                   </button>
                 );

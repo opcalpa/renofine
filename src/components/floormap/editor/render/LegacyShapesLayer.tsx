@@ -7,7 +7,7 @@
  * phases; selection and rigid move already work via the shape `name` id.
  */
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Line, Rect, Circle, Text, Image as KonvaImage, Group } from 'react-konva';
 import useImage from 'use-image';
 import { useTranslation } from 'react-i18next';
@@ -17,11 +17,8 @@ import { floorMaterialLabel } from '../../utils/roomFinish';
 import { useEditorUiStore } from '../state/uiStore';
 import { insetPolygon } from '../geometry/insetPolygon';
 import { mmToWorld } from '../core/units';
-import {
-  FloorPatternId,
-  getPatternImage,
-  onPatternLoad,
-} from '../../canvas/utils/surfacePatterns';
+import { floorPatternFor } from '../../canvas/utils/floorPattern';
+import { FloorPatternShape } from './FloorPatternShape';
 import {
   FloorMapShape,
   FloorZone,
@@ -48,16 +45,6 @@ interface LegacyShapesLayerProps {
   showPatterns?: boolean;
 }
 
-/** The tile image for a floor pattern, re-rendering when it finishes loading. */
-function usePatternImage(id: FloorPatternId | null): HTMLImageElement | null {
-  const [, bump] = useState(0);
-  useEffect(() => {
-    if (!id) return;
-    return onPatternLoad(() => bump((n) => n + 1));
-  }, [id]);
-  return id ? getPatternImage(id) : null;
-}
-
 /** Room polygon with finish tint + optional scale-true floor pattern. */
 const RoomMark: React.FC<{
   shape: FloorMapShape;
@@ -71,8 +58,7 @@ const RoomMark: React.FC<{
   const activeZoneId = useEditorUiStore((s) => (s.roomPanelId === shape.id ? s.roomPanelZoneId : null));
   const c = shape.coordinates as PolygonCoordinates;
   const look = floorLook(shape);
-  const patternId = showSurfaces && showPatterns ? look.pattern : null;
-  const patternImg = usePatternImage(patternId);
+  const pattern = showSurfaces && showPatterns ? floorPatternFor(look.pattern, shape.surfaceLabel) : null;
   if (!c?.points?.length) return null;
   const flat = c.points.flatMap((p) => [p.x, p.y]);
   const cx = c.points.reduce((sum, p) => sum + p.x, 0) / c.points.length;
@@ -89,17 +75,7 @@ const RoomMark: React.FC<{
         strokeWidth={strokeWidth}
         perfectDrawEnabled={false}
       />
-      {patternImg && (
-        <Line
-          points={flat}
-          closed
-          fillPatternImage={patternImg}
-          fillPatternRepeat="repeat"
-          opacity={look.patternOpacity}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
-      )}
+      {pattern && <FloorPatternShape points={c.points} pattern={pattern} zoom={zoom} opacity={look.patternOpacity} />}
       {shape.floorZones?.length ? (
         <Group
           listening={false}
@@ -181,7 +157,7 @@ const ZoneMark: React.FC<{
 }> = ({ zone, zoom, active, showSurfaces, showPatterns }) => {
   const { t } = useTranslation();
   const look = zoneLook(zone);
-  const patternImg = usePatternImage(showSurfaces && showPatterns ? look.pattern : null);
+  const pattern = showSurfaces && showPatterns ? floorPatternFor(look.pattern, zone.material) : null;
   if (zone.points.length < 3) return null;
   const flat = zone.points.flatMap((p) => [p.x, p.y]);
   const center = polygonCentroid(zone.points);
@@ -192,9 +168,7 @@ const ZoneMark: React.FC<{
     <>
       {/* An opaque base so the room's own floor does not show through. */}
       <Line points={flat} closed fill={fill ?? '#ffffff'} opacity={fill ? 1 : 0.55} listening={false} perfectDrawEnabled={false} />
-      {patternImg && (
-        <Line points={flat} closed fillPatternImage={patternImg} fillPatternRepeat="repeat" opacity={look.patternOpacity} listening={false} perfectDrawEnabled={false} />
-      )}
+      {pattern && <FloorPatternShape points={zone.points} pattern={pattern} zoom={zoom} opacity={look.patternOpacity} />}
       {showSurfaces && zone.heating && (
         <Line
           points={insetPolygon(zone.points, mmToWorld(ZONE_HEATING_INSET_MM)).flatMap((p) => [p.x, p.y])}
