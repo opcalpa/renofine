@@ -73,6 +73,13 @@ supabase/
 - **Never modify existing migrations** - create new ones
 
 ### User Experience
+- **Planerarens tre pelare (Carl 2026-10-11):** smarta funktioner, basala förväntade funktioner från
+  branschens verktyg, och visuell stil. Varje planerar-kort i BACKLOG.md bär `pelare-smart`,
+  `pelare-basal` eller `pelare-visuell`; håll balansen synlig när du föreslår nästa steg.
+- **Gör inget fult.** Renofine är ett medvetet skandinaviskt verktyg: hårfina linjer, få färger,
+  arkitektens ritspråk (se `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar`), inga
+  fyllda ikoner eller skuggor på ritytan. Titta på det du byggt i en skärmbild innan du säger klart;
+  ser det ut som en standardkomponent som inte hör hemma, är det inte klart.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

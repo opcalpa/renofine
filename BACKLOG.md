@@ -279,7 +279,7 @@ generösare än gränssnittet — skyddet satt bara i klienten.
 id: kalibrera-om-hela-planen
 status: todo
 priority: P3
-tags: [floorplanner, skala, idea]
+tags: [floorplanner, skala, idea, pelare-basal]
 created: 2026-08-25
 ---
 ## Skala om det man REDAN ritat, inte bara bakgrundsbilden
@@ -3176,7 +3176,7 @@ Billigt nu, ovärderligt i det ögonblick distributionen startar.
 id: diy-sketch-vision
 status: todo
 priority: P2
-tags: [floorplanner, diy, homeowner, vision]
+tags: [floorplanner, diy, homeowner, vision, pelare-smart]
 created: 2026-07-23
 ---
 ## DIY-skissverktyget — "Paint med riktiga mått" (Carls vision, epic)
@@ -3199,7 +3199,7 @@ Fix: unlink-kontroll (hover-X eller meny) på båda sidor + bekräftelse.
 id: room-area-stale-efter-geometri-radering
 status: todo
 priority: P3
-tags: [floorplanner, rooms, data-integrity, cowork-fynd]
+tags: [floorplanner, rooms, data-integrity, cowork-fynd, pelare-basal]
 created: 2026-07-23
 ---
 ## Rumsmått ligger kvar när ritgeometrin raderas (stale area)
@@ -3219,7 +3219,7 @@ Cowork-fynd: `?tab=spaceplanner&subtab=floorplan&editor=v2` överlever inte relo
 id: demo-seed-ritade-rum
 status: todo
 priority: P3
-tags: [demo, floorplanner, testbarhet]
+tags: [demo, floorplanner, testbarhet, pelare-basal]
 created: 2026-07-23
 ---
 ## Seeda demon med ritade rum på planritningen
@@ -3229,7 +3229,7 @@ Cowork-fynd: demons Floor Plan 1 är tom — rummen finns bara som entiteter i R
 id: elevation-oppningar-text
 status: todo
 priority: P2
-tags: [floorplanner, elevation, paritet]
+tags: [floorplanner, elevation, paritet, pelare-basal]
 created: 2026-07-23
 ---
 ## Väggvyn: öppningar + text ritbara direkt i elevation
@@ -3491,7 +3491,7 @@ Cowork-fynd (varv 2): X-knappen återkallar åtkomsten men den inaktiva posten l
 id: vaggvy-enhet-imperial-i-gast
 status: todo
 priority: P3
-tags: [floorplanner, elevation, i18n, enheter]
+tags: [floorplanner, elevation, i18n, enheter, pelare-basal]
 created: 2026-07-24
 ---
 ## Enhetsformat skiljer mellan plan (mm) och väggvy (m/ft)
@@ -4677,7 +4677,7 @@ Nästa: S5 (merge-förslag) / S6 (plan-arv).
 id: floorplan-quality-epic
 status: todo
 priority: P1
-tags: [epic, renaida, spaceplanner, kvalitet, evals]
+tags: [epic, renaida, spaceplanner, kvalitet, evals, pelare-smart]
 created: 2026-08-23
 ---
 ## EPIC: Renaida ritar som ett proffs — mätbar kvalitet i Space Planner
@@ -4708,7 +4708,7 @@ Kort: `floorplan-eval-harness`, `floorplan-regularize`, `floorplan-scale-calibra
 id: floorplan-eval-harness
 status: todo
 priority: P1
-tags: [evals, spaceplanner, renaida, mätning]
+tags: [evals, spaceplanner, renaida, mätning, pelare-smart]
 created: 2026-08-23
 ---
 ## 1. Eval för planritnings-tolkning (geometriska mått, ingen judge)
@@ -4727,7 +4727,7 @@ om en ändring hjälpte eller stjälpte.
 id: floorplan-regularize
 status: todo
 priority: P1
-tags: [spaceplanner, geometri, kvalitet]
+tags: [spaceplanner, geometri, kvalitet, pelare-smart]
 created: 2026-08-23
 ---
 ## 2. regularizePlan() — deterministisk uppstädning (störst lyft, noll AI)
@@ -4746,7 +4746,7 @@ Deterministiskt → testbart i [[floorplan-eval-harness]]. Noll extra modellkost
 id: floorplan-scale-calibration
 status: todo
 priority: P2
-tags: [spaceplanner, renaida, mått, estimering]
+tags: [spaceplanner, renaida, mått, estimering, pelare-smart]
 created: 2026-08-23
 ---
 ## 3. Skalkalibrering ur bilden istället för gissning
@@ -4760,7 +4760,7 @@ för mått→estimering-kopplingen.
 id: floorplan-native-openings
 status: todo
 priority: P2
-tags: [spaceplanner, renaida, datamodell]
+tags: [spaceplanner, renaida, datamodell, pelare-smart]
 created: 2026-08-23
 ---
 ## 4. AI-dörrar/fönster blir nativa openings, inte lösa symboler
@@ -4776,7 +4776,7 @@ efter [[floorplan-regularize]].
 id: floorplan-correction-learning
 status: todo
 priority: P2
-tags: [renaida, lärande, spaceplanner, wow-engine]
+tags: [renaida, lärande, spaceplanner, wow-engine, pelare-smart]
 created: 2026-08-23
 ---
 ## 5. Lärande ur användarens rättningar (svaret på "bättre med tiden")
@@ -6418,7 +6418,7 @@ ser den ut som tysk täckning som inte finns.
 id: floorplanner-ui-is-hardcoded-swedish
 status: todo
 priority: P2
-tags: [i18n, floorplanner, nattsvep]
+tags: [i18n, floorplanner, nattsvep, pelare-basal]
 created: 2026-09-03
 ---
 ## Ritverktyget pratar svenska oavsett vilket sprak anvandaren valt
@@ -10444,7 +10444,7 @@ Skärmdump: /Users/calpa/PA/Documents/Projekt/Renofine/Floorplan-natt-2026-10-09
 id: wallview-mixed-language
 status: todo
 priority: P4
-tags: [spaceplanner, i18n]
+tags: [spaceplanner, i18n, pelare-basal]
 created: 2026-10-09
 ---
 ## Väggvyn: väggnamnet "Vägg N" är hårdkodat svenskt även på engelska
@@ -10551,7 +10551,7 @@ importens vitvaror skär inte längre ur golvet. Kvar: rubriken "Vägg mot Rum 2
 id: elevation-view-header-and-3d-miniplan
 status: todo
 priority: P3
-tags: [spaceplanner, väggvy, 3d]
+tags: [spaceplanner, väggvy, 3d, pelare-basal]
 created: 2026-10-09
 ---
 ## Väggvyns rubrik säger vad väggen gränsar mot, och minikartan återanvänds i 3D
@@ -10564,7 +10564,7 @@ väggen; en hantverkare som ska borra vill veta om det är badrummet på andra s
 id: vector-import-walls-behind-fixtures
 status: todo
 priority: P3
-tags: [spaceplanner, import]
+tags: [spaceplanner, import, pelare-smart]
 created: 2026-10-09
 ---
 ## 7 av 26 importerade inredningar får ingen vägg: väggen bakom dem hittas inte
@@ -10608,7 +10608,7 @@ minikartan i 3D (`elevation-view-header-and-3d-miniplan`).
 id: surfaces-and-objects-in-all-three-views
 status: todo
 priority: P2
-tags: [spaceplanner, 3d, väggvy, material, budget]
+tags: [spaceplanner, 3d, väggvy, material, budget, pelare-basal]
 created: 2026-10-09
 ---
 ## Vägg, golv och tak som ytor redigerbara från plan, väggvy och 3D; objekt placerbara i 3D
@@ -10626,7 +10626,7 @@ allt), visas i gå-läget, "Visa tak"-knapp. Flytt i 3D v1 bara längs vägg/gol
 id: vector-import-misses-white-wardrobes
 status: todo
 priority: P2
-tags: [spaceplanner, import, geometri]
+tags: [spaceplanner, import, geometri, pelare-smart]
 created: 2026-10-09
 ---
 ## PDF-importen räknar inte golvet under vitfyllda garderober och i dörrnischer (rummen blir 7 % för små totalt)
@@ -10642,7 +10642,7 @@ inte vid någon vägg. Köket: v2-anteckningen säger att facit där och var mä
 id: planner-last-save-wins-across-sessions
 status: todo
 priority: P2
-tags: [spaceplanner, samarbete, dataförlust]
+tags: [spaceplanner, samarbete, dataförlust, pelare-basal]
 created: 2026-10-09
 ---
 ## Två sessioner på samma plan: sista sparningen vinner, den andra skrivs över
@@ -10658,7 +10658,7 @@ när hantverkaren sparade".
 id: planner-undo-does-not-reach-rooms-row
 status: todo
 priority: P3
-tags: [spaceplanner, bugfix]
+tags: [spaceplanner, bugfix, pelare-basal]
 created: 2026-10-09
 ---
 ## Ångra återställer formen men inte rooms-raden → ytskiktet kommer tillbaka efter omladdning
@@ -10705,7 +10705,7 @@ Fix: välj sidan som vetter mot rummet klicket föll i.
 id: planner-line-shapes-become-3d-walls
 status: todo
 priority: P3
-tags: [spaceplanner, 3d, bugfix]
+tags: [spaceplanner, 3d, bugfix, pelare-basal]
 created: 2026-10-09
 ---
 ## Ritade linjer (Former-verktyget) blir fullhöjdsväggar i 3D
@@ -10717,7 +10717,7 @@ inga linjer) — läst ur `3d/hooks/useSceneSync.ts`. Verifiera med ett streck, 
 id: planner-t-wall-does-not-split-room
 status: todo
 priority: P2
-tags: [spaceplanner, geometri, bugfix]
+tags: [spaceplanner, geometri, bugfix, pelare-basal]
 created: 2026-10-09
 ---
 ## En vägg som slutar mitt på en annan vägg delar inte rummet
@@ -10733,7 +10733,7 @@ finns i SnapEngine; knuten saknas i grafen). Repro: scratch `repro-faces.mjs` 20
 id: planner-room-area-centerline-vs-floor
 status: todo
 priority: P2
-tags: [spaceplanner, geometri, budget]
+tags: [spaceplanner, geometri, budget, pelare-basal]
 created: 2026-10-09
 ---
 ## Rumsytan mäts till väggarnas mittlinje, inte golvet (6–9 % för stort)
@@ -10766,7 +10766,7 @@ sparas och räknas. Fix: kaskad i `shape.delete` (öppningar + väggobjekt följ
 id: trace-walls-step-overwrites-rooms
 status: todo
 priority: P3
-tags: [spaceplanner, avritning, bugfix]
+tags: [spaceplanner, avritning, bugfix, pelare-smart]
 created: 2026-10-09
 ---
 ## Avritningen: steget "väggar" skriver över rummen från steget "rum"
@@ -10782,7 +10782,7 @@ Fix om vägen behålls: låt väggsteget inte rekoncilera rum som redan har en p
 id: trace-gate-rerun-after-measurement
 status: todo
 priority: P3
-tags: [spaceplanner, avritning]
+tags: [spaceplanner, avritning, pelare-smart]
 created: 2026-10-09
 ---
 ## Rimlighetsspärren körs vid gissad skala och inte om efter "Ange ett mått"
@@ -10812,7 +10812,7 @@ den gamla planens antal före importen (60, uppmätt samma morgon).
 id: planner-3d-no-webgl-fallback
 status: todo
 priority: P3
-tags: [spaceplanner, 3d]
+tags: [spaceplanner, 3d, pelare-basal]
 created: 2026-10-09
 ---
 ## 3D utan WebGL visar "Något gick fel" i stället för en förklaring
@@ -11024,7 +11024,7 @@ använda ligger kvar synliga ("Redan i projektet" + senaste chip).
 id: wall-side-outside-says-so
 status: todo
 priority: P3
-tags: [spaceplanner, väggvy, ux, carl-request]
+tags: [spaceplanner, väggvy, ux, carl-request, pelare-basal]
 created: 2026-10-11
 ---
 ## Väggdetaljer: "Utsida" förklarar sig, och erbjuder ingen rumsfärg
@@ -11039,7 +11039,7 @@ kontrollera mot A-layout-importen innan fixen, höj offset eller sampla fler pun
 id: skirting-as-room-surface
 status: todo
 priority: P2
-tags: [spaceplanner, väggvy, 3d, rumsinstruktioner, carl-request]
+tags: [spaceplanner, väggvy, 3d, rumsinstruktioner, carl-request, pelare-basal]
 created: 2026-10-11
 ---
 ## Golvsockel: slå på per rum, höjd och sort, ritas i väggvyn och 3D, undantag per vägg
@@ -11058,7 +11058,7 @@ i stället? Nej, 95 % av rum har samma sockel runt om; undantaget är det som ä
 id: surface-and-object-product-links
 status: todo
 priority: P2
-tags: [spaceplanner, inköp, rumsinstruktioner, architecture, carl-request]
+tags: [spaceplanner, inköp, rumsinstruktioner, architecture, carl-request, pelare-smart]
 created: 2026-10-11
 ---
 ## Produktlänk och inköpskoppling på allt som ska köpas: objekt, kulör, golv, band, sockel
@@ -11079,7 +11079,7 @@ upptäckas för material också.
 id: details-panels-rows-that-open
 status: todo
 priority: P2
-tags: [spaceplanner, ux, design]
+tags: [spaceplanner, ux, design, pelare-visuell]
 created: 2026-10-11
 ---
 ## Detaljpanelerna: varje yta är en rad som visar sitt läge, kontrollerna öppnas vid klick
@@ -11168,7 +11168,7 @@ resultatet på en vägg, vilket är när man bestämmer sig.
 id: vector-import-test-wall-view-grip-flake
 status: todo
 priority: P3
-tags: [test, spaceplanner, bugfix]
+tags: [test, spaceplanner, bugfix, pelare-basal]
 created: 2026-10-11
 ---
 ## e2e `planner-vector-import` faller 2 av 3 på main: storleksgreppet i väggvyn hittas inte
