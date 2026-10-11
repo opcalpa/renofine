@@ -2466,7 +2466,8 @@
         "darkGreen": "Mörkgrön",
         "sand": "Sand",
         "black": "Svart"
-      }
+      },
+      "naturalStone": "Natursten"
     },
     "opening": {
       "door": "Dörr",
@@ -8982,5 +8983,32 @@
       "panel": "Panel",
       "concrete": "Betong"
     }
+  },
+  "floorDetails": {
+    "title": "Golvdetaljer",
+    "unnamed": "Rum utan namn",
+    "material": "Golv",
+    "laying": {
+      "title": "Läggning",
+      "plank": "Rak stav",
+      "herringbone": "Fiskben"
+    },
+    "stateTitle": "Vad händer med golvet",
+    "state": {
+      "keep": "Befintligt, behålls",
+      "keepHint": "Rörs inte",
+      "refinish": "Befintligt, slipas och lackas",
+      "refinishHint": "Samma golv, nytt ytskikt",
+      "new": "Nytt golv",
+      "newHint": "Materialet ovan läggs nytt",
+      "newMatching": "Nytt, matchar befintligt",
+      "newMatchingHint": "Kompletteras så det inte syns"
+    },
+    "heating": "Golvvärme",
+    "heatingLabel": "Golvvärme i rummet",
+    "wallColor": "Väggfärg i rummet",
+    "rename": "Byt namn",
+    "name": "Namnge",
+    "allDetails": "Alla rumsdetaljer"
   }
 }

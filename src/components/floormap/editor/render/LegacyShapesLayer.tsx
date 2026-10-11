@@ -10,6 +10,10 @@
 import React, { useEffect, useState } from 'react';
 import { Line, Rect, Circle, Text, Image as KonvaImage, Group } from 'react-konva';
 import useImage from 'use-image';
+import { useTranslation } from 'react-i18next';
+import { floorLook, HEATING_STROKE } from '../../utils/floorLegend';
+import { insetPolygon } from '../geometry/insetPolygon';
+import { mmToWorld } from '../core/units';
 import {
   FloorPatternId,
   getPatternImage,
@@ -59,11 +63,10 @@ const RoomMark: React.FC<{
   showSurfaces: boolean;
   showPatterns: boolean;
 }> = ({ shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns }) => {
+  const { t } = useTranslation();
   const c = shape.coordinates as PolygonCoordinates;
-  const patternId =
-    showSurfaces && showPatterns && shape.surfacePattern
-      ? (shape.surfacePattern as FloorPatternId)
-      : null;
+  const look = floorLook(shape);
+  const patternId = showSurfaces && showPatterns ? look.pattern : null;
   const patternImg = usePatternImage(patternId);
   if (!c?.points?.length) return null;
   const flat = c.points.flatMap((p) => [p.x, p.y]);
@@ -76,7 +79,7 @@ const RoomMark: React.FC<{
         name={shape.id}
         points={flat}
         closed
-        fill={(showSurfaces ? shape.surfaceTint : null) || shape.color || 'rgba(96, 165, 250, 0.10)'}
+        fill={(showSurfaces ? look.fill ?? shape.surfaceTint : null) || shape.color || 'rgba(96, 165, 250, 0.10)'}
         stroke={isSelected ? SELECT_COLOR : shape.strokeColor || '#93c5fd'}
         strokeWidth={strokeWidth}
         perfectDrawEnabled={false}
@@ -87,9 +90,37 @@ const RoomMark: React.FC<{
           closed
           fillPatternImage={patternImg}
           fillPatternRepeat="repeat"
+          opacity={look.patternOpacity}
           listening={false}
           perfectDrawEnabled={false}
         />
+      )}
+      {showSurfaces && shape.floorHeating && (
+        <>
+          <Line
+            // Inside the room, clear of the walls drawn over its edge.
+            points={insetPolygon(c.points, mmToWorld(HEATING_INSET_MM)).flatMap((p) => [p.x, p.y])}
+            closed
+            stroke={HEATING_STROKE}
+            strokeWidth={2 / zoom}
+            dash={[8 / zoom, 5 / zoom]}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+          <Text
+            x={cx}
+            y={cy + (shape.name ? (shape.area && showAreaLabels ? 34 : 19) : 0) / zoom}
+            width={160 / zoom}
+            offsetX={80 / zoom}
+            text={t('floorDetails.heating', 'Golvvärme').toUpperCase()}
+            fontSize={10 / zoom}
+            fontStyle="bold"
+            fill={HEATING_STROKE}
+            align="center"
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        </>
       )}
       {shape.name && (
         <Text
@@ -114,6 +145,8 @@ const RoomMark: React.FC<{
 };
 
 const SELECT_COLOR = '#2563eb';
+/** Half a typical wall plus a margin: the heating zone's dashed edge sits inside the room. */
+const HEATING_INSET_MM = 160;
 
 const BackgroundImage: React.FC<{ shape: FloorMapShape; isSelected: boolean; zoom: number }> = ({
   shape,

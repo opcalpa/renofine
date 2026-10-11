@@ -34,6 +34,7 @@ export const FLOOR_FINISH_CHOICES: FloorFinishOption[] = [
   { value: 'betong', labelKey: 'materials.concrete', fallback: 'Betong' },
   { value: 'malat_golv', labelKey: 'materials.paintedFloor', fallback: 'Målat golv' },
   { value: 'matta', labelKey: 'floormap.finish.wallToWallCarpet', fallback: 'Heltäckningsmatta' },
+  { value: 'sten', labelKey: 'floormap.finish.naturalStone', fallback: 'Natursten' },
   { value: null, labelKey: 'floormap.finish.floorUnknown', fallback: 'Inget/okänt' },
 ];
 
@@ -91,7 +92,10 @@ export function wallPaintChip(color: string | null | undefined): WallPaintChip |
  */
 export async function saveRoomFinishToDb(
   roomId: string,
-  finish: { floorMaterial: string | null } | { wallColor: string | null }
+  finish:
+    | { floorMaterial: string | null }
+    | { wallColor: string | null }
+    | { floor: Record<string, Json | undefined> }
 ): Promise<boolean> {
   const { data: room, error: readError } = await supabase
     .from('rooms')
@@ -107,6 +111,9 @@ export async function saveRoomFinishToDb(
   if ('floorMaterial' in finish) {
     const floorSpec = (room.floor_spec ?? {}) as Record<string, Json | undefined>;
     updates.floor_spec = { ...floorSpec, material: finish.floorMaterial ?? undefined } as Json;
+  } else if ('floor' in finish) {
+    const floorSpec = (room.floor_spec ?? {}) as Record<string, Json | undefined>;
+    updates.floor_spec = { ...floorSpec, ...finish.floor } as Json;
   } else {
     const wallSpec = (room.wall_spec ?? {}) as Record<string, Json | undefined>;
     updates.wall_spec = { ...wallSpec, main_color: finish.wallColor ?? undefined } as Json;

@@ -141,6 +141,9 @@ export interface WallSideFinish {
   } | null;
 }
 
+/** The floor's fate in the renovation, as an architect's flooring plan states it. */
+export type FloorState = 'keep' | 'refinish' | 'new' | 'newMatching';
+
 export interface FloorMapShape {
   id: string; // Unique persistent ID
   type: 'line' | 'rectangle' | 'wall' | 'circle' | 'polygon' | 'symbol' | 'measurement' | 'text' | 'sticky_note' | 'triangle' | 'door' | 'opening' | 'room' | 'freehand' | 'bezier' | 'window_line' | 'door_line' | 'sliding_door_line' | 'image' | 'connector';
@@ -226,6 +229,10 @@ export interface FloorMapShape {
   surfaceLabel?: string | null; // Floor finish text (e.g. "Ek", "Klinker")
   surfacePattern?: string | null; // Floor pattern id (herringbone/plank/tileGrid/...), derived from floor_spec
   wallSurfaceColor?: string | null; // wall_spec.main_color — tints the wall face in elevation
+  /** What happens to the floor (golvlegenden): kept as is, sanded + refinished, or replaced. */
+  floorState?: FloorState | null;
+  /** Underfloor heating in this room — drawn as a dashed zone and listed in the legend. */
+  floorHeating?: boolean;
 
   // Image-specific properties (for background images)
   imageUrl?: string; // Public URL from Supabase storage

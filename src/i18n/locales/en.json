@@ -3099,7 +3099,8 @@
         "darkGreen": "Dark green",
         "sand": "Sand",
         "black": "Black"
-      }
+      },
+      "naturalStone": "Natural stone"
     },
     "opening": {
       "door": "Door",
@@ -8982,5 +8983,32 @@
       "panel": "Panelling",
       "concrete": "Concrete"
     }
+  },
+  "floorDetails": {
+    "title": "Floor details",
+    "unnamed": "Unnamed room",
+    "material": "Floor",
+    "laying": {
+      "title": "Laying pattern",
+      "plank": "Straight plank",
+      "herringbone": "Herringbone"
+    },
+    "stateTitle": "What happens to the floor",
+    "state": {
+      "keep": "Existing, kept",
+      "keepHint": "Left untouched",
+      "refinish": "Existing, sanded and refinished",
+      "refinishHint": "Same floor, new surface",
+      "new": "New floor",
+      "newHint": "The material above is laid new",
+      "newMatching": "New, matching existing",
+      "newMatchingHint": "Patched so it does not show"
+    },
+    "heating": "Underfloor heating",
+    "heatingLabel": "Underfloor heating in this room",
+    "wallColor": "Wall colour in the room",
+    "rename": "Rename",
+    "name": "Name it",
+    "allDetails": "All room details"
   }
 }

@@ -9,7 +9,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
-import { FloorMapShape } from '../types';
+import type { FloorMapShape, FloorState } from '../types';
 import { useFloorMapStore } from '../store';
 import { resolveFloorTint } from '../canvas/utils/floorMaterialColor';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
@@ -54,6 +54,8 @@ export async function enrichShapesWithRoomData(
         material?: string;
         specification?: string;
         skirting_color?: string;
+        state?: FloorState;
+        floor_heating?: boolean;
       };
       const wallSpec = (room.wall_spec || {}) as { main_color?: string };
       const baseColor = room.color || shape.color || 'rgba(59, 130, 246, 0.2)';
@@ -66,6 +68,9 @@ export async function enrichShapesWithRoomData(
         surfaceLabel: floorSpec.material || null,
         surfacePattern: resolveFloorPattern(floorSpec.material, floorSpec.specification),
         wallSurfaceColor: wallSpec.main_color || null,
+        // Rows written before the golvlegend have no state: keep the shape's own.
+        floorState: floorSpec.state ?? shape.floorState,
+        floorHeating: floorSpec.floor_heating ?? shape.floorHeating,
       };
     });
   } catch (err) {
@@ -98,6 +103,8 @@ export async function enrichStoreShapesWithRoomData(): Promise<void> {
         surfaceLabel: e.surfaceLabel,
         surfacePattern: e.surfacePattern,
         wallSurfaceColor: e.wallSurfaceColor,
+        floorState: e.floorState,
+        floorHeating: e.floorHeating,
       };
     })
   );

@@ -505,14 +505,9 @@ export class SelectTool extends BaseTool {
       useEditorUiStore.getState().setWallDetailsId(e.hitShape.id);
       return;
     }
-    if (e.hitShape?.type !== 'room') return;
-    // Linked rooms open the full room-details panel (same as the rooms
-    // list); unlinked auto-rooms get the naming dialog first.
-    if (e.hitShape.roomId) {
-      useEditorUiStore.getState().setRoomDetailsRoomId(e.hitShape.roomId);
-    } else {
-      useEditorUiStore.getState().setNamingShapeId(e.hitShape.id);
-    }
+    // Rooms open Golvdetaljer beside the canvas, like walls and objects; the
+    // full room dialog and the naming dialog are one click away in its footer.
+    if (e.hitShape?.type === 'room') useEditorUiStore.getState().setRoomPanelId(e.hitShape.id);
   }
 
   onKeyDown(e: KeyboardEvent): boolean {
