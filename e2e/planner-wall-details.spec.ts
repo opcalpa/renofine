@@ -77,4 +77,29 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
   await page.getByTestId('wall-surface-chip').click();
   await expect(panel).toBeVisible();
   await expect(page.getByTestId('wall-side-front').locator('h4')).toHaveText(/Mot Rum/i);
+  // Opened from the wall view, the face you are looking at is first and marked.
+  await expect(panel.locator('section').filter({ has: page.getByTestId('wall-side-viewed') })).toHaveCount(1);
+  await expect(page.getByTestId('wall-side-viewed')).toHaveText('den du ser');
+
+  // A double-click on the wall face itself (clear of objects) opens it too.
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  const face = await page.evaluate(() => {
+    type N = { getClientRect: () => { x: number; y: number; width: number; height: number }; getStage: () => { container: () => HTMLElement } };
+    const st = (window as unknown as { Konva: { stages: { findOne: (f: (n: { attrs: { name?: string } }) => boolean) => N | undefined }[] } }).Konva.stages;
+    for (const s of st) {
+      const n = s.findOne((n) => n.attrs.name === 'elevation-wall-face');
+      if (n) {
+        const r = n.getClientRect();
+        const c = n.getStage().container().getBoundingClientRect();
+        // Upper part of the wall: above the band and the furniture.
+        return { x: c.left + r.x + r.width * 0.5, y: c.top + r.y + r.height * 0.15 };
+      }
+    }
+    return null;
+  });
+  expect(face).not.toBeNull();
+  await page.mouse.dblclick(face!.x, face!.y);
+  await expect(panel).toBeVisible();
+  await expect(page.getByTestId('wall-side-viewed')).toBeVisible();
 });

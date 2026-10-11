@@ -8983,7 +8983,8 @@
       "panel": "Panelling",
       "concrete": "Concrete"
     },
-    "legacyCode": "Colour code from before: {{code}}. Put it on the wall side above."
+    "legacyCode": "Colour code from before: {{code}}. Put it on the wall side above.",
+    "viewedSide": "the one you see"
   },
   "floorDetails": {
     "title": "Floor details",

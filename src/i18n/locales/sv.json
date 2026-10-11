@@ -8983,7 +8983,8 @@
       "panel": "Panel",
       "concrete": "Betong"
     },
-    "legacyCode": "Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan."
+    "legacyCode": "Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan.",
+    "viewedSide": "den du ser"
   },
   "floorDetails": {
     "title": "Golvdetaljer",

@@ -10886,10 +10886,15 @@ och det ritar ingenting (hex och text kan säga olika saker). Behövs fabrikat? 
 
 ---
 id: elevation-wall-dblclick-opens-wall-details
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, väggvy, carl-request]
 created: 2026-10-11
+
+**Utfall 2026-10-11:** dubbelklick (och dubbeltapp) på väggytan i väggvyn öppnar Väggdetaljer;
+sidan du tittar på listas först och märks "den du ser" (`uiStore.wallDetailsSide`, även från
+ytskiktschipet). Färguppgifterna = kulörväljaren (kort `colour-as-one-record-ncs-rgb-brand`). KVAR:
+"material med kontur" över hela väggen (i dag bara nedre bandet) — eget kort vid behov.
 ---
 ## Väggvyn: dubbelklick på själva väggen öppnar Väggdetaljer i panelen
 Carl 2026-10-11: "Vill i väggvy kunna dubbelklicka på själva väggen också och få fram väggens detaljer i

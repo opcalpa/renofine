@@ -39,6 +39,7 @@ interface WallDetailsPanelProps {
 export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelProps) {
   const { t } = useTranslation();
   const id = useEditorUiStore((s) => s.wallDetailsId);
+  const viewedSide = useEditorUiStore((s) => s.wallDetailsSide);
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const wall = id ? shapes.find((s) => s.id === id && s.type === 'wall') ?? null : null;
@@ -77,6 +78,9 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   }, [id]);
 
   if (!wall) return null;
+
+  // From the wall view, the face you were looking at comes first.
+  const sideOrder = viewedSide ? [viewedSide, ...WALL_SIDE_KEYS.filter((k) => k !== viewedSide)] : WALL_SIDE_KEYS;
 
   const disabled = !!isReadOnly;
   const c = wall.coordinates as { x1: number; y1: number; x2: number; y2: number };
@@ -161,14 +165,27 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
           </div>
         </Section>
 
-        {WALL_SIDE_KEYS.map((side) => {
+        {sideOrder.map((side) => {
           const finish = wall.sides?.[side];
           const inherited = !finish?.color ? rooms[side]?.wallSurfaceColor ?? null : null;
           const inheritedChip = wallPaintChip(inherited);
           const lower = finish?.lower ?? null;
           const preset = lower ? bandMaterial(lower.material) : null;
           return (
-            <Section key={side} title={sideTitle(side)} testId={`wall-side-${side}`}>
+            <Section
+              key={side}
+              title={
+                <>
+                  {sideTitle(side)}
+                  {viewedSide === side && (
+                    <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-medium normal-case tracking-normal text-amber-800" data-testid="wall-side-viewed">
+                      {t('wallDetails.viewedSide', 'den du ser')}
+                    </span>
+                  )}
+                </>
+              }
+              testId={`wall-side-${side}`}
+            >
               <p className="mb-1.5 text-[11px] text-gray-500">
                 {lower ? t('wallDetails.paintAbove', 'Färg ovanför') : t('wallDetails.paint', 'Färg')}
                 {inherited && (

@@ -906,6 +906,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     return wallSideOf(wall, insideNear(currentSegment.edge, roomPts, 100 * pixelsPerMm));
   }, [currentSegment, room, pixelsPerMm]);
   const viewedFinish = currentSegment?.wall?.sides?.[viewedSide];
+  const openWallDetails = () => {
+    if (currentSegment?.wall) useEditorUiStore.getState().setWallDetailsId(currentSegment.wall.id, viewedSide);
+  };
   const viewedBand = viewedFinish?.lower ?? null;
   const viewedBandPreset = viewedBand ? bandMaterial(viewedBand.material) : null;
   const viewedBandImg = viewedBandPreset?.pattern ? getPatternImage(viewedBandPreset.pattern) : null;
@@ -2324,7 +2327,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
               data-testid="wall-surface-chip"
-              onClick={() => useEditorUiStore.getState().setWallDetailsId(currentSegment.wall!.id)}
+              onClick={openWallDetails}
             >
               {facePaint && (
                 <span className="h-3.5 w-3.5 rounded-full border border-black/10" style={{ backgroundColor: facePaint }} />
@@ -2455,6 +2458,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   stroke={directionColors[currentSegment.direction]}
                   strokeWidth={visualization.hasWall ? 3 : 2}
                   dash={visualization.hasWall ? undefined : [10, 5]}
+                  // Double-click the wall itself: Väggdetaljer, on the face you see.
+                  onDblClick={editorV2 && currentSegment.wall ? openWallDetails : undefined}
+                  onDblTap={editorV2 && currentSegment.wall ? openWallDetails : undefined}
+                  name="elevation-wall-face"
                 />
 
                 {/* Show "No wall" message if no wall exists */}

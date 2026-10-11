@@ -70,6 +70,8 @@ interface EditorUiState {
   objectDetailsId: string | null;
   /** Wall whose details panel is open (dblclick on a wall). One details panel at a time. */
   wallDetailsId: string | null;
+  /** The face the wall view was looking at when it opened Väggdetaljer: listed first, marked. */
+  wallDetailsSide: 'front' | 'back' | null;
   /** Room whose Golvdetaljer panel is open (dblclick on a room). */
   roomPanelId: string | null;
   /** Floor zone inside that room the panel is editing; null = the whole room. */
@@ -121,7 +123,7 @@ interface EditorUiState {
   setNamingShapeId: (id: string | null) => void;
   setRoomDetailsRoomId: (id: string | null) => void;
   setObjectDetailsId: (id: string | null) => void;
-  setWallDetailsId: (id: string | null) => void;
+  setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null) => void;
   setRoomPanelId: (id: string | null, zoneId?: string | null) => void;
   setGestureActive: (active: boolean) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
@@ -150,6 +152,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   roomDetailsRoomId: null,
   objectDetailsId: null,
   wallDetailsId: null,
+  wallDetailsSide: null,
   roomPanelId: null,
   roomPanelZoneId: null,
   gestureActive: false,
@@ -177,8 +180,12 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   // One details panel at a time: opening one closes the others.
   setObjectDetailsId: (id) =>
     set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId })),
-  setWallDetailsId: (id) =>
-    set((s) => (id ? { wallDetailsId: id, objectDetailsId: null, roomPanelId: null } : { wallDetailsId: null, objectDetailsId: s.objectDetailsId })),
+  setWallDetailsId: (id, side = null) =>
+    set((s) =>
+      id
+        ? { wallDetailsId: id, wallDetailsSide: side, objectDetailsId: null, roomPanelId: null }
+        : { wallDetailsId: null, wallDetailsSide: null, objectDetailsId: s.objectDetailsId }
+    ),
   setRoomPanelId: (id, zoneId = null) =>
     set(id ? { roomPanelId: id, roomPanelZoneId: zoneId, objectDetailsId: null, wallDetailsId: null } : { roomPanelId: null, roomPanelZoneId: null }),
   setGestureActive: (active) => set({ gestureActive: active }),
