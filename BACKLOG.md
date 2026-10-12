@@ -12132,3 +12132,109 @@ väljas, mätas och beställas.
 
 **Motbevisförsök:** läste huvudet i ElevationWorktops. Att den inte går att markera är ett beslut,
 inte en bugg. Kortet föreslår att ändra beslutet utan att göra skivan fristående.
+
+---
+id: planner-qa-sprint-2026-10
+status: doing
+priority: P1
+tags: [floorplanner, kvalitet, e2e, 3d, import, pelare-basal]
+created: 2026-10-13
+---
+## Kvalitetssäkra planerarens löften innan vi bygger vidare
+
+Beslut 2026-10-13 (`docs/planeraren-som-satsning-2026-10.md`): QA före visuellt. Mätt läge: 78 gröna
+planerar-e2e, men **3D har noll e2e** (Playwrights Chrome saknar WebGL), **raster- och vektorkärnorna
+saknar enhetstester** (repot saknar vitest), `sv.json:1755` lovar "realistisk visualisering" som 3D inte
+ger, och två test är ostadiga (`planner-opening-details`, zoom i floorplanner).
+
+**Delar:**
+1. Copy: ersätt "realistisk" med vad 3D faktiskt gör (alla språk).
+2. 3D-e2e via mjukvaru-GL (`--use-angle=swiftshader` / `--enable-unsafe-swiftshader`): öppna 3D,
+   kameran rör sig, cutaway, klick markerar.
+3. Vitest för `src/lib/rasterPlan` och vektorkärnan: rena funktioner, snabba, i CI-skriptet.
+4. [[planner-last-save-wins-across-sessions]].
+5. De två ostadiga testerna: hitta orsaken, inte fler retries.
+
+**Motbevisförsök:** körde hela planner-sviten seriellt 2026-10-12, 78/78 gröna — täckningsluckorna är
+verkliga (kartläggning per funktionsområde), inte röda test.
+
+---
+id: planner-3d-daylight-and-ceiling
+status: todo
+priority: P1
+tags: [floorplanner, 3d, visuellt, pelare-visuell]
+created: 2026-10-13
+---
+## 3D: dagsljus genom fönstren och tak, så rummet känns som ett rum
+
+Beslut 2026-10-13: "känsla för hur det blir" byggs med ljus, tak och ögonhöjd, inte med katalog eller
+fotorealism. I dag: ambient + ett riktat ljus + hemisfär, inget tak, fönster är hål med blått glas.
+
+**Förslag:** solljus från fönstrens faktiska väderstreck (planens norr), mjuka skuggor på golvet; tak
+som syns inifrån (gå-läget, ögonhöjd) men döljs i fågelperspektiv; varmare ambient.
+
+**Eval-grind:** Köket i Furusundsgatan från tre kamerapositioner, före/efter i
+`Design/Granskning/`, Carl dömer. "Klar" = Carl säger att det känns som ett rum.
+
+**Motbevisförsök:** läste `ThreeDFloorPlan.tsx`: ljuset är generiskt och oberoende av fönstren; tak
+modelleras inte (bekräftat i `3d-trackpad-navigation-and-walk-mode`, "tak modelleras inte än").
+
+---
+id: planner-3d-grammar-fronts
+status: todo
+priority: P2
+tags: [floorplanner, 3d, kök, grammatik, pelare-visuell]
+created: 2026-10-13
+---
+## 3D: skåp och vitvaror får sina fronter ur grammatiken, inte färgade lådor
+
+Grammatiken ritar redan dörrar, lådor (när [[cabinet-front-drawers]] är klart), handtag, sockel och
+bänkskiva i väggvyn. I 3D är samma objekt lådor med kontur. Fronten ur väggvyn läggs på lådans
+framsida (SVG/canvas-textur ur `elevationPrims`, eller geometri för handtag och sockel), bänkskivan
+som egen skiva över raden. Eval-grind som [[planner-3d-daylight-and-ceiling]].
+
+**Motbevisförsök:** `ObjectMesh.tsx` ritar `boxGeometry` + `Edges`; ingen front.
+
+---
+id: planner-3d-customer-snapshot
+status: todo
+priority: P3
+tags: [floorplanner, 3d, kundvy, delning, pelare-visuell]
+created: 2026-10-13
+---
+## En 3D-bild kunden kan öppna i Kundvyn
+
+Webbsvepet 2026-10-12: kontraktörer säger att 3D:s värde är att kunden "får en riktig känsla", och
+Chief Architects delbara viewer är deras säljpunkt. Spara en vy (kamera + plan) som kunden ser i
+Kundvyn, utan att kunna redigera. Bygger på dagsljus och fronter.
+
+**Motbevisförsök:** sökte efter delning av 3D/kamera i kundvyn: inget.
+
+---
+id: planner-feeds-estimate-verify
+status: todo
+priority: P2
+tags: [floorplanner, estimering, smartestimate, pelare-smart]
+created: 2026-10-13
+---
+## Matar ritningen estimatet i dag? Verifiera innan något byggs
+
+Beslutet 2026-10-13 pekar ut "ritning → materiallista → offert → kundens ja" som det proffs byter
+för. Juni-strategin sa samma sak (mått in i estimeringen). Ingen vet om planerarens rum, ytor,
+golvmaterial, kulörer och objekt i dag når SmartEstimate/materialRecipes. Kodläs flödet ände till
+ände och skriv ner vad som når fram och vad som stannar i ritningen. Inga byggkort förrän det är gjort.
+
+---
+id: user-research-planner-pros-five-calls
+status: todo
+priority: P1
+tags: [user-research, carl, floorplanner, proffs]
+created: 2026-10-13
+---
+## Fem samtal med köks- och badrumsfirmor, planeraren som demo
+
+Carl 2026-10-13: ja till samtal. Frågan som inte får gissas i kod: vilka planerarfunktioner en firma
+som ritar varje dag kallar "kan inte leva utan". Använd `docs/intervjukit-2026-08.md`; visa
+väggvyn + ordna + 3D, fråga vad de gör i dag och vad ritningen ska ge ifrån sig (materiallista,
+offert, kund-ja). Utfall loggas i kortet; inga feature-kort ur samtalen, bara anteckningar tills fem
+är gjorda.
