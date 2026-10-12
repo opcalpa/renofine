@@ -13,6 +13,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { dragSign } from '../hooks/useInvertDrag';
 
 const EYE_MM = 1600;
 const WALK_MM_PER_S = 1400;
@@ -82,8 +83,9 @@ export function WalkControls({ start }: WalkControlsProps) {
     const onMove = (e: PointerEvent) => {
       if (!dragging) return;
       // Drag the scene: dragging right turns you left, like grabbing the view.
-      yaw.current += (e.clientX - dragging.x) * LOOK_RAD_PER_PX;
-      pitch.current = THREE.MathUtils.clamp(pitch.current + (e.clientY - dragging.y) * LOOK_RAD_PER_PX, -MAX_PITCH, MAX_PITCH);
+      const sign = dragSign();
+      yaw.current += (e.clientX - dragging.x) * LOOK_RAD_PER_PX * sign;
+      pitch.current = THREE.MathUtils.clamp(pitch.current + (e.clientY - dragging.y) * LOOK_RAD_PER_PX * sign, -MAX_PITCH, MAX_PITCH);
       dragging = { x: e.clientX, y: e.clientY };
     };
     const onUp = (e: PointerEvent) => {

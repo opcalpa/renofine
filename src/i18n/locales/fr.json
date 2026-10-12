@@ -1578,6 +1578,8 @@
     "3dView": "Vue 3D",
     "3dViewHelp": "Glissez pour pivoter · Deux doigts ou Maj+glisser pour déplacer · Pincez ou molette pour zoomer · Double-clic pour centrer",
     "3dResetView": "Réinitialiser la vue",
+    "3dInvertDrag": "Inverser la souris",
+    "3dInvertDragHint": "Glisser tourne la vue dans l'autre sens, en 3D et en mode balade",
     "renamePlan": "Renommer le plan",
     "renamePlanDescription": "Saisissez un nouveau nom pour le plan",
     "planRenamed": "Plan renommé",

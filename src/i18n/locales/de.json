@@ -1578,6 +1578,8 @@
     "3dView": "3D-Ansicht",
     "3dViewHelp": "Ziehen zum Drehen · Zwei Finger oder Umschalt+Ziehen zum Verschieben · Pinch oder Mausrad zum Zoomen · Doppelklick zum Zentrieren",
     "3dResetView": "Ansicht zurücksetzen",
+    "3dInvertDrag": "Maus umkehren",
+    "3dInvertDragHint": "Ziehen dreht die Ansicht in die andere Richtung, in 3D und beim Umhergehen",
     "renamePlan": "Plan umbenennen",
     "renamePlanDescription": "Geben Sie einen neuen Namen für den Plan ein",
     "planRenamed": "Plan umbenannt",

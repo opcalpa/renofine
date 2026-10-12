@@ -2100,6 +2100,8 @@
     "3dView": "3D-vy",
     "3dViewHelp": "Dra för att rotera · Två fingrar eller Shift+dra för att flytta · Nyp eller scrollhjul för att zooma · Dubbelklicka för att centrera",
     "3dResetView": "Återställ vy",
+    "3dInvertDrag": "Omvänd mus",
+    "3dInvertDragHint": "Dra vrider vyn åt andra hållet, i 3D och när du går runt",
     "undo": "Ångra",
     "redo": "Gör om",
     "selectAll": "Markera alla",

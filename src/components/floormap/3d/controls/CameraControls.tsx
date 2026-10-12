@@ -12,6 +12,7 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
 import type { SceneBounds } from '../utils/sceneModel';
+import { dragSign } from '../hooks/useInvertDrag';
 
 // 3/4 view: 42° from vertical, seen from the plan's bottom edge and a
 // little from the left, so the plan keeps its 2D orientation (x right).
@@ -218,7 +219,8 @@ export function CameraControls({
     const onMove = (e: PointerEvent) => {
       const controls = controlsRef.current;
       if (!drag || e.pointerId !== drag.id || !controls) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const sign = dragSign();
+      const dx = (e.clientX - drag.x) * sign, dy = (e.clientY - drag.y) * sign;
       drag.x = e.clientX;
       drag.y = e.clientY;
       const up = new THREE.Vector3(0, 1, 0);

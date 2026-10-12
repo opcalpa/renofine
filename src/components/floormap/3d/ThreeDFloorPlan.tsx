@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
-import { Footprints, Maximize2, Orbit } from 'lucide-react';
+import { ArrowLeftRight, Footprints, Maximize2, Orbit } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
@@ -19,6 +19,7 @@ import { WalkControls } from './controls/WalkControls';
 import { SurfaceInspector3D } from './SurfaceInspector3D';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useCutaway } from './hooks/useCutaway';
+import { useInvertDrag } from './hooks/useInvertDrag';
 import { buildWallRenderData, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
 
 interface ThreeDFloorPlanProps {
@@ -194,6 +195,8 @@ export function ThreeDFloorPlan({ projectId }: ThreeDFloorPlanProps) {
   const currentPlanId = useFloorMapStore((state) => state.currentPlanId);
   const [fitRequest, setFitRequest] = useState(0);
   const [mode, setMode] = useState<ViewMode>('orbit');
+  const invertDrag = useInvertDrag((s) => s.inverted);
+  const toggleInvertDrag = useInvertDrag((s) => s.toggle);
 
   return (
     <div className="w-full h-full bg-gradient-to-b from-sky-100 to-sky-50">
@@ -241,6 +244,19 @@ export function ThreeDFloorPlan({ projectId }: ThreeDFloorPlanProps) {
         >
           <Maximize2 className="h-3.5 w-3.5" />
           {t('floormap.3dResetView')}
+        </button>
+        <button
+          type="button"
+          data-testid="3d-invert-drag"
+          aria-pressed={invertDrag}
+          title={t('floormap.3dInvertDragHint')}
+          onClick={toggleInvertDrag}
+          className={`ml-1 inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium hover:bg-muted ${
+            invertDrag ? 'border-foreground/40 bg-muted text-foreground' : 'border-border bg-white text-foreground'
+          }`}
+        >
+          <ArrowLeftRight className="h-3.5 w-3.5" />
+          {t('floormap.3dInvertDrag')}
         </button>
       </div>
     </div>

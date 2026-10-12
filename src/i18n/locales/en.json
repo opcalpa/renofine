@@ -2735,6 +2735,8 @@
     "3dView": "3D View",
     "3dViewHelp": "Drag to rotate · Two fingers or Shift+drag to move · Pinch or wheel to zoom · Double-click to centre",
     "3dResetView": "Reset view",
+    "3dInvertDrag": "Invert drag",
+    "3dInvertDragHint": "Drag turns the view the other way, in 3D and when walking",
     "undo": "Undo",
     "redo": "Redo",
     "selectAll": "Select All",
