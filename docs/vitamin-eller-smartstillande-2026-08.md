@@ -20,7 +20,7 @@ hypotes — inte en egenskap.*
 | Offert med ROT | **Svagt smärtstillande** | 17 offerter, nästan alla Carls |
 | "Från fältet" — byggarens inkorg | **Vitamin** (i dag) | 0 externa |
 | Gästens plan | **Vitamin, i säljande syfte** | 36 gäster, 0 konton |
-| Planritning / canvas | **Vitamin** | — |
+| Planritning / canvas | **Vitamin** (aug 2026; UPPHÄVD 2026-10-13, se `docs/planeraren-som-satsning-2026-10.md`) | — |
 | Projekt, rum, uppgifter | **Vitamin** | 12 externa projekt |
 
 **Den obekväma raden:** de tre starkaste smärtstillande flödena är byggda för en
