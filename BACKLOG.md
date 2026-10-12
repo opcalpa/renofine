@@ -11687,7 +11687,8 @@ hela. Piltangenter och "rum inom väggar flyttas inte" ingår INTE (det senare h
 id: planner-room-bound-to-walls
 status: todo
 priority: P1
-tags: [floorplanner, rum, väggar, arkitektur, fran-test, pelare-smart, designbeslut]
+updated: 2026-10-12
+tags: [floorplanner, rum, väggar, arkitektur, fran-test, pelare-smart, design-spikad]
 created: 2026-10-12
 ---
 ## Rummet hör ihop med väggarna: snäpper dikt, följer med när en vägg flyttas
@@ -11732,11 +11733,50 @@ ritar väggar; rum flyttas bara hela, sedan efca3300 via namnet). Inget byggt. F
 (1) mittlinje eller insida, och hur befintliga ytor flyttas över; (2) ska importerade fria rum bindas till
 närmaste väggar; (3) poster vid delning/borttagning (ursprungsfrågan).
 
+**Beslut 2026-10-12 (omdömesmodellen). Bygg i denna ordning, varje steg eget kort/commit:**
+1. **Rummets kant = väggens INSIDA.** Det är vad arkitekten mäter, vad golvläggaren köper efter och vad
+   Archicad/Revit/RoomSketcher gör. `roomReconciler` skriver rummets polygon som slingan förskjuten inåt
+   PER KANT med den kantens väggs halva tjocklek (inte jämn inset: väggarna är olika tjocka). Kanter utan
+   vägg (öppen sida) ligger kvar på mittlinje-slingan. Hörnen räknas som skärningen mellan grannkanternas
+   förskjutna linjer; vid spetsiga hörn kortas som i `wallGraph.cornerPoints`. Verifierat att inget annat
+   måste ritas om: väggvyn hittar väggen inom 200 mm (`WALL_TOLERANCE_MM`; höj till max(200, halva
+   tjockleken + 50) för 400-väggar), Väggdetaljer provar 100 mm innanför väggytan, 3D:s golv slutar då
+   vid väggen i stället för under den.
+   **Befintliga planer:** räkna om EN gång vid plan-laddning, tyst, utan ångra-post (rummen matchar ändå
+   sin slinga; `polygonsEqual` ser skillnaden). Ingen toast: siffran blir rätt, och ingen har lovat den
+   gamla. Spegla `area` till rumsposten som i dag. Mät på testprojektet före/efter: Kök 10,3 → ~9,6 m².
+2. **Delning (ny vägg delar ett rum):** rummet behåller identitet (id, roomId, namn, golv, väggfärg,
+   zoner) för DEN DEL SOM INNEHÅLLER DESS NAMNETIKETTS PUNKT (centroiden); saknas den i båda → den större.
+   Den andra delen blir ett nytt rum som ÄRVER golv (material, läggning, kulör, läge, golvvärme) och
+   rummets väggfärg, men INTE namn (needsNaming som i dag), inte roomId, inte zoner. Skälet: golvet är
+   fysiskt detsamma på båda sidor om en ny vägg; namnet och rumsposten är inte det. Ytskikt per vägg
+   bor redan på väggen (`wall.sides`), så de följer med av sig själva; den nya väggen får inga sidor och
+   visar rummets färg. Zoner stannar hos den del som innehåller zonens centroid (renderns clipFunc
+   klipper dem redan mot rummet).
+3. **Sammanslagning (en vägg tas bort, två rum blir ett):** överlevaren = rummet med roomId om bara ett
+   har; annars det större. Förloraren tas INTE bort tyst: har det roomId → samma treval som vid
+   radering (`setPendingRoomShapeDeletion`: slå ihop posterna / behåll posten utan yta / ångra); saknar
+   det roomId → tas bort i samma ångra-steg. **Golvet minns var väggen stod:** skiljer sig golvspec
+   (material/kulör/läge/golvvärme) mellan de två, blir förlorarens gamla yta en GOLVZON i överlevaren
+   med förlorarens spec och förlorarens namn som zonnamn. Lika spec → ingen zon. Det är fysiskt sant
+   (två golv möts där väggen stod) och ingen data försvinner.
+   **BUGG i dag (kodläst):** ett NAMNGIVET rum vars slinga försvinner lämnas kvar som spökpolygon ovanpå
+   det sammanslagna rummet (bara auto-rum flaggas `detached`). Steg 3 stänger den.
+4. **Importerade fria rum (öppen plan):** binds i IMPORTEN, inte i reconcilern: en rumskant inom 150 mm
+   från en väggs yta snäpps till ytan i `toPlanWalls`-steget; kanter utan vägg lämnas (streckade sedan
+   c67a2dc2). Reconcilern rör som i dag bara rum som matchar en sluten slinga; öppna rum förblir fria,
+   som i Archicad.
+**Inte nu:** redigerbara rumshörn och "fyll rummet" (kortet [[vector-import-room-open-edge-without-wall]])
+tas EFTER steg 1–3, eftersom de bara är meningsfulla för rum utan sluten slinga.
+**Mät:** eval med fyra fall (kvadrat; kvadrat + delande vägg; två rum, ta bort mellanvägg med olika/lika
+golv; L-rum med öppen sida) mot `wallGraph` + reconciler, före varje steg. e2e för steg 2 och 3.
+
 ---
 id: planner-multiselect-bulk-actions-all-views
 status: todo
 priority: P2
-tags: [floorplanner, markering, väggvy, 3d, bulk, fran-test, pelare-basal]
+updated: 2026-10-12
+tags: [floorplanner, markering, väggvy, 3d, bulk, fran-test, pelare-basal, design-spikad]
 created: 2026-10-12
 ---
 ## Markera flera i planen, väggvyn och 3D, och ändra alla på en gång
@@ -11770,6 +11810,38 @@ hantverkaren att ge upp och rita i papper.
 
 **Motbevisförsök:** kollade om väggvyn eller 3D redan har någon markeringsram (sökte marquee/Shift i
 `elevation/` och `3d/`). Inget hittat.
+
+**Beslut 2026-10-12 (omdömesmodellen): fyra skivor, i denna ordning. Önskelistan ovan är rätt men
+byggs inte som ett kort.**
+
+**Skiva A — en panel för flera (planen).** Rutmarkering och Shift-klick finns redan i planen (och
+fungerar sedan efca3300). Med 2+ markerade av SAMMA SLAG öppnar dubbelklick (eller den flytande
+verktygsraden) detaljpanelen i flerläge. Samma `Row`-komponenter (details-panels-rows-that-open):
+- Rubrik: "3 × Underskåp" när alla har samma definition, annars "3 objekt" / "2 väggar"; undertitel =
+  kategorierna. Inget namnfält.
+- Visade rader = snittet av vad alla har. Objekt: Mått, Utseende, Status (el). Väggar: Mått,
+  Konstruktion. INTE väggsidorna (de beror på rummet bredvid; "samma på fler väggar" är redan
+  SiblingOfferBar). Blandade slag (vägg + skåp) → ingen panel; verktygsraden visar bara radera/duplicera.
+- **"Blandat" i raden:** tal visas som intervall i gray-400, "600–900 mm"; val (material, handtag,
+  status) som ordet "blandat" i gray-400. Lika värden visas som vanligt i gray-900. I öppen rad: tomt
+  fält med platshållare "blandat", chips utan aktiv; ett nytt värde skrivs till ALLA i ett ångra-steg
+  (`shape.update` tar redan `ids: string[]`; `wall.setThickness/Height` likaså).
+- Bredd på objekt med väggfäste: samma `objectSizeUpdates` per objekt (kantsnäpp per objekt, inte
+  gemensamt).
+**Skiva B — justera och fördela (planen, objekt på samma vägg).** Högerklicksmenyn vid 2+ objekt får:
+justera vänster/höger/överkant/underkant (i väggens riktning när alla sitter på samma vägg, annars i
+planens axlar), fördela jämnt, dikt mot varandra, matcha första markerade (mått + utseende). Kortkommandon
+bredvid, ett ångra-steg per åtgärd. Gruppera/lås/dölj finns delvis (grupp = "eget objekt"); lämna.
+**Skiva C — väggvyn.** Rutmarkering och Shift-klick i väggvyn med planens regler (vänster→höger helt
+inne, höger→vänster rör). Markeringen ÄR redan samma store (`selectedShapeIds`) → panelen från skiva A
+återanvänds utan ändring. Här bor "åtta skåp i rad": höjd över golv och höjd på alla i ett svep.
+**Skiva D — 3D.** Shift-klick + "markera likadana" (alla av samma definition på väggen / i rummet).
+Byggs TILLSAMMANS med [[planner-3d-edit-objects]], eftersom 3D-klick-till-markering är samma mekanik.
+
+**Ordning:** A → C → B → D. A ger värde direkt åt det som redan finns; C är det Carl faktiskt beskrev
+(köksraden); B är bekvämlighet; D väntar på 3D-redigeringen.
+**Motbevis inför bygget:** räkna hur ofta "blandat" uppstår i testprojektet (markera alla underskåp på
+Kökets vägg): är allt lika, är intervallvisningen onödig komplexitet och "blandat" räcker även för tal.
 
 ---
 id: vector-import-wall-junctions-messy
