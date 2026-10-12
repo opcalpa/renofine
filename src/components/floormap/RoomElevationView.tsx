@@ -2845,6 +2845,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       }}
                     >
                       <Rect
+                        name={isWindow ? 'elevation-window' : 'elevation-door'}
                         x={openingX}
                         y={openingY}
                         width={openingWidth}

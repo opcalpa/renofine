@@ -96,7 +96,6 @@ test('väggvyn: ett underskåp som dras intill ett annat fastnar kant i kant, Cm
   await page.mouse.dblclick(onWall.x, onWall.y);
   await page.getByTestId('wall-details-show-elevation').click();
   await expect(page.locator('[data-elevation-objects]')).toHaveAttribute('data-elevation-objects', '2');
-  await page.keyboard.press('Escape');
 
   // Closing the panel widens the view and it re-lays out: measure once it is still.
   await expect

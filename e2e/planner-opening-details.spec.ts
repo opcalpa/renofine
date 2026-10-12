@@ -96,14 +96,13 @@ test('fönster: höjd och bröstning från panelen och genom att dra i väggvyn,
   await page.mouse.dblclick(onWindow.x - 90, onWindow.y);
   await page.getByTestId('wall-details-show-elevation').click();
   await expect(page.locator('[data-elevation-objects]')).toBeVisible();
-  await page.keyboard.press('Escape');
 
   const windowBox = () =>
     page.evaluate(() => {
-      type N = { getClientRect: () => { x: number; y: number; width: number; height: number }; getStage: () => { container: () => HTMLElement }; getClassName: () => string; attrs: { fill?: string } };
+      type N = { getClientRect: () => { x: number; y: number; width: number; height: number }; getStage: () => { container: () => HTMLElement }; getClassName: () => string; name: () => string };
       const stages = (window as unknown as { Konva: { stages: { find: (f: (n: N) => boolean) => N[] }[] } }).Konva.stages;
       for (const st of stages) {
-        const rects = st.find((n) => n.getClassName() === 'Rect' && n.attrs.fill === '#bae6fd');
+        const rects = st.find((n) => n.getClassName() === 'Rect' && n.name() === 'elevation-window');
         if (rects.length) {
           const r = rects[0].getClientRect();
           const c = rects[0].getStage().container().getBoundingClientRect();
