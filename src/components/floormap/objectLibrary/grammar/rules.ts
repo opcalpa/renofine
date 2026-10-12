@@ -156,9 +156,10 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     case 'cabinet': {
       const plinth = hasPlinth(h, ctx, spec.plinth ?? true);
       const frontH = h - (plinth ? PLINTH : 0);
-      const out: Prim[] = [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, doorsFor(w, spec.doors), ctx)];
+      const doors = doorsFor(w, spec.doors);
+      const out: Prim[] = [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, doors, ctx)];
       if (plinth) out.push(...plinthPrims(w, h));
-      if (spec.code) out.push({ t: 'code', x: w / 2, y: frontH / 2, code: spec.code });
+      if (spec.code) out.push({ t: 'code', x: w / doors / 2, y: frontH / 2, code: spec.code });
       return out;
     }
     case 'appliance': {
@@ -185,25 +186,28 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
         ];
       }
       if (spec.front === 'oven') {
+        // Same face as the other appliances — box, handle, code — plus the
+        // control strip that tells it apart from a drawer.
         const strip = Math.min(100, h * 0.17);
-        const wy = strip + h * 0.16;
+        const hy = strip + Math.min(60, h * 0.1);
+        const hw = w * 0.7;
         return [
           box(w, h),
           seg(0, strip, w, strip),
-          seg(w * 0.15, strip + h * 0.07, w * 0.85, strip + h * 0.07, 'outline'),
-          { t: 'rect', x: w * 0.12, y: wy, w: w * 0.76, h: h - wy - h * 0.1, r: 6, line: 'hair', fill: 'paper' },
-          { t: 'code', x: w / 2, y: wy + (h - wy - h * 0.1) / 2, code: spec.code },
+          { t: 'rect', x: (w - hw) / 2, y: hy - 7, w: hw, h: 14, r: 7, line: 'outline', fill: 'paper' },
+          { t: 'code', x: w / 2, y: strip + (h - strip) / 2, code: spec.code },
         ];
       }
       const hl = Math.min(600, h * 0.3);
       return [
         box(w, h),
-        seg(w - Math.min(60, w * 0.1), h / 2 - hl / 2, w - Math.min(60, w * 0.1), h / 2 + hl / 2, 'outline'),
+        ...handlePrim('bar', w - Math.min(60, w * 0.1), h / 2, hl),
         { t: 'code', x: w / 2, y: h / 2, code: spec.code },
       ];
     }
     case 'hob':
-      return [box(w, h)];
+      // Built into the worktop: from the front only its glass edge shows.
+      return [box(w, Math.min(h, 8), { y: h - Math.min(h, 8) })];
     case 'hood': {
       const canopy = Math.min(h * 0.35, 160);
       const lip = Math.min(40, canopy * 0.3);
@@ -216,7 +220,8 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       ];
     }
     case 'sink': {
-      const rim = Math.min(20, h * 0.15);
+      // Set into the worktop: only a thin rim shows above it.
+      const rim = Math.min(8, h * 0.15);
       const tx = w / 2;
       const top = h * 0.15;
       const reach = Math.min(120, w * 0.15);

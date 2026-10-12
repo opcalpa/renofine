@@ -16,9 +16,15 @@ export const seg = (x1: number, y1: number, x2: number, y2: number, line: LineWe
   t: 'poly', pts: [x1, y1, x2, y2], line,
 });
 
-/** A handle centred at (x, y), `len` long — a bar, a knob, or nothing (push to open). */
+const BAR_MM = 14;
+
+/**
+ * A handle centred at (x, y), `len` long — a bar, a knob, or nothing (push to
+ * open). The bar has its real thickness so two doors meeting read as a pair of
+ * handles, not as a line drawn twice.
+ */
 export function handlePrim(style: HandleStyle | undefined, x: number, y: number, len: number): Prim[] {
   if (style === 'none') return [];
-  if (style === 'knob') return [{ t: 'circle', x, y, r: Math.min(14, len * 0.15), line: 'outline' }];
-  return [seg(x, y - len / 2, x, y + len / 2, 'outline')];
+  if (style === 'knob') return [{ t: 'circle', x, y, r: Math.min(14, len * 0.15), line: 'outline', fill: 'paper' }];
+  return [{ t: 'rect', x: x - BAR_MM / 2, y: y - len / 2, w: BAR_MM, h: len, r: BAR_MM / 2, line: 'outline', fill: 'paper' }];
 }

@@ -61,7 +61,8 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims): Prim[
     }
     case 'wardrobe': {
       const n = wardrobeDoorsFor(w, spec.doors);
-      return [box(w, d), ...dividers(n, 0, w, 0, d), { t: 'code', x: w / 2, y: d / 2, code: 'wardrobe' }];
+      // The code sits on the first door, never on the seam between two.
+      return [box(w, d), ...dividers(n, 0, w, 0, d), { t: 'code', x: w / n / 2, y: d / 2, code: 'wardrobe' }];
     }
     case 'shelf':
       return [box(w, d), seg(0, d - Math.min(20, d * 0.08), w, d - Math.min(20, d * 0.08))];
@@ -139,7 +140,7 @@ export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims
         out.push(...handlePrim(handle, hx, h * 0.45, hl));
       }
       out.push({ t: 'rect', x: 20, y: h - plinth, w: w - 40, h: plinth, line: 'hair' });
-      out.push({ t: 'code', x: w / 2, y: h * 0.25, code: 'wardrobe' });
+      out.push({ t: 'code', x: dw / 2, y: h * 0.25, code: 'wardrobe' });
       return out;
     }
     case 'shelf': {
