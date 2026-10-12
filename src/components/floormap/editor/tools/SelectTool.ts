@@ -13,6 +13,7 @@ import { snap } from '../snapping/SnapEngine';
 import { MIN_OBJECT_MM, ObjectSize, isSizedObject, objectSize, objectSizeUpdates } from '../objects/objectSize';
 import { alongWallGuides, snapAlongWall, snapFreeEdge, snapFreeObject, snapWallEdge, wallGapAround } from '../objects/objectSnap';
 import { mmToWorld, worldPerMm } from '../core/units';
+import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { shapeBounds } from '../geometry/bounds';
 import { openingCornerGuides } from '../geometry/openingGeometry';
 import {
@@ -143,9 +144,8 @@ export class SelectTool extends BaseTool {
         .filter((s) => s.type === 'wall' && s.coordinates && 'x1' in (s.coordinates as object))
         .filter((s) => {
           const c = s.coordinates as LineCoordinates;
-          return (
-            Math.hypot(c.x1 - at.x, c.y1 - at.y) < 1 || Math.hypot(c.x2 - at.x, c.y2 - at.y) < 1
-          );
+          const weld = mmToWorld(WALL_WELD_MM);
+          return Math.hypot(c.x1 - at.x, c.y1 - at.y) < weld || Math.hypot(c.x2 - at.x, c.y2 - at.y) < weld;
         })
         .map((s) => s.id);
       this.drag = { kind: 'junction', at, wallIds };

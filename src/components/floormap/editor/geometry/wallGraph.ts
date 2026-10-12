@@ -46,6 +46,13 @@ export interface WallGraph {
 }
 
 const JUNCTION_MERGE_EPS = 0.5; // world units
+/**
+ * Ends this close are ONE corner where walls are drawn and grabbed: an
+ * imported plan leaves ends 5–30 mm apart, which drew as overlapping boxes
+ * and wedges instead of a mitred corner. Room detection keeps the strict
+ * merge — rooms are rewritten from it, so it must not move under existing plans.
+ */
+export const WALL_WELD_MM = 30;
 /** How far off a wall's centreline another wall's end may stop and still be a T. */
 const T_JOIN_EPS = 1; // world units
 
@@ -59,10 +66,10 @@ interface WallSeg {
   halfWidth: number; // world units
 }
 
-function buildJunctions(walls: WallSeg[]): Junction[] {
+function buildJunctions(walls: WallSeg[], eps = JUNCTION_MERGE_EPS): Junction[] {
   const junctions: Junction[] = [];
   const find = (p: Point) =>
-    junctions.find((j) => Math.hypot(j.at.x - p.x, j.at.y - p.y) < JUNCTION_MERGE_EPS);
+    junctions.find((j) => Math.hypot(j.at.x - p.x, j.at.y - p.y) < eps);
   for (const wall of walls) {
     for (const end of ['start', 'end'] as const) {
       const p = end === 'start' ? wall.a : wall.b;
@@ -134,12 +141,17 @@ function cornerPoints(
 
   const dir = { x: Math.cos(theta), y: Math.sin(theta) };
   const odir = { x: Math.cos(phi), y: Math.sin(phi) };
-  const MITER_LIMIT = Math.max(hw, ohw) * 4;
+  // A right angle needs at most √2 × the thicker wall; a sharp one is cut
+  // short at that reach (a bevelled point, never a needle — and never the
+  // butt cap's notch either).
+  const MITER_LIMIT = Math.max(hw, ohw) * 2;
 
   const clamp = (p: Point | null, fallback: Point): Point => {
     if (!p) return fallback;
-    if (Math.hypot(p.x - at.x, p.y - at.y) > MITER_LIMIT) return fallback;
-    return p;
+    const reach = Math.hypot(p.x - at.x, p.y - at.y);
+    if (reach <= MITER_LIMIT) return p;
+    const k = MITER_LIMIT / reach;
+    return { x: at.x + (p.x - at.x) * k, y: at.y + (p.y - at.y) * k };
   };
 
   const left = clamp(
@@ -394,7 +406,7 @@ function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) > JUNCTION_MERGE_EPS);
 
   const wallsById = new Map(walls.map((w) => [w.id, w]));
-  const junctions = buildJunctions(walls);
+  const junctions = buildJunctions(walls, mmToWorld(WALL_WELD_MM));
   const junctionByWallEnd = new Map<string, Junction>();
   for (const junction of junctions) {
     for (const end of junction.ends) {
@@ -416,7 +428,7 @@ function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph
     };
   });
 
-  return { junctions, junctionByWallEnd, outlines, faces: detectFaces(junctions, walls) };
+  return { junctions, junctionByWallEnd, outlines, faces: detectFaces(buildJunctions(walls), walls) };
 }
 
 let cache: { shapes: FloorMapShape[]; planId: string | null; graph: WallGraph } | null = null;

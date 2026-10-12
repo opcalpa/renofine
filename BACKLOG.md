@@ -11759,7 +11759,8 @@ hantverkaren att ge upp och rita i papper.
 
 ---
 id: vector-import-wall-junctions-messy
-status: todo
+status: done
+updated: 2026-10-12
 priority: P1
 tags: [floorplanner, import, väggar, hörn, fran-test, pelare-visuell]
 created: 2026-10-12
@@ -11786,6 +11787,20 @@ möts, eller när importen lämnar en liten förskjutning, räknas ändarna var 
 
 **Motbevisförsök:** inte gjort i koden än. Byggaren ska först kolla om väggrafen redan räknar gering per
 nod och bara importens förskjutningar orsakar kilarna. Då räcker sammanslagningen av ändpunkter.
+
+**Utfall 2026-10-12 (mätt på Furusundsgatan 14, 55 importerade väggar, 1 enhet = 10 mm):** kortets
+hypotes stämde bara till hälften. Väggrafen geringar redan per nod, men (a) importens ändar låg 5–30 mm
+isär och räknades inte som hörn (gränsen var 5 mm) → överlappande lådor, och (b) varje vägg ritades med
+EGEN kontur → sömmar, kilar och streck tvärs över T. Gjort:
+- `WallsLayer`: alla konturer i dubbel bredd först, alla fyllningar ovanpå → bara unionens kant syns.
+- `wallGraph`: hörn svetsas inom `WALL_WELD_MM` = 30 mm för ritning och hörnhandtag; geringsspetsar
+  kortas vid 2 × tjockaste väggen i stället för att bli nålar eller hack. `junction.move` och
+  `SelectTool` använder samma 30 mm, så första draget i ett sådant hörn lagar datan.
+- Rumsdetekteringen behåller 5 mm MED AVSIKT: `roomReconciler` skriver om rum ur den, och en ändrad
+  tolerans skulle tyst dela/ändra rum i befintliga planer → hör till [[planner-room-bound-to-walls]] nivå 2.
+- Före/efter: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-12-importhorn/`.
+**Inte gjort:** att rätta datan vid import (50 mm-sammanslagning, 2° → 90°/45°) = [[floorplan-regularize]];
+3D-skarven = [[planner-3d-wall-junction-flicker]].
 
 ---
 id: vector-import-room-open-edge-without-wall

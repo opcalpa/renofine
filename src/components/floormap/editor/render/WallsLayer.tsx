@@ -38,24 +38,52 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
 
   return (
     <>
-      {graph.outlines.map((outline) => {
-        const wall = wallById.get(outline.wallId);
-        if (!wall) return null;
-        const isSelected = selected.has(outline.wallId);
-        const flat = outline.points.flatMap((p) => [p.x, p.y]);
-        return (
+      {/* The walls read as ONE body, like an architect's plan: every outline
+          is stroked first at double width, then every fill covers the inner
+          half. Only the edge of the union survives — no seam where two walls
+          join, no line across a T, no wedge where an import's ends overlap. */}
+      {graph.outlines.map((outline) =>
+        wallById.has(outline.wallId) ? (
+          <Line
+            key={`edge-${outline.wallId}`}
+            points={outline.points.flatMap((p) => [p.x, p.y])}
+            closed
+            stroke="#1f2937"
+            strokeWidth={2 / zoom}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        ) : null
+      )}
+      {graph.outlines.map((outline) =>
+        wallById.has(outline.wallId) ? (
           <Line
             key={outline.wallId}
             name={outline.wallId}
-            points={flat}
+            points={outline.points.flatMap((p) => [p.x, p.y])}
             closed
-            fill={isSelected ? '#bfdbfe' : '#4b5563'}
-            stroke={isSelected ? '#2563eb' : '#1f2937'}
-            strokeWidth={1 / zoom}
+            fill="#4b5563"
+            // Seals the anti-aliased hairline where two mitred fills meet.
+            stroke="#4b5563"
+            strokeWidth={0.6 / zoom}
             perfectDrawEnabled={false}
           />
-        );
-      })}
+        ) : null
+      )}
+      {graph.outlines
+        .filter((outline) => selected.has(outline.wallId))
+        .map((outline) => (
+          <Line
+            key={`sel-${outline.wallId}`}
+            points={outline.points.flatMap((p) => [p.x, p.y])}
+            closed
+            fill="#bfdbfe"
+            stroke="#2563eb"
+            strokeWidth={1 / zoom}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        ))}
 
       {/* Junction handles for selected walls */}
       {graph.junctions

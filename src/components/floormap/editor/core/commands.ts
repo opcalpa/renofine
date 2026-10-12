@@ -12,6 +12,7 @@ import { getAdminDefaults } from '../../canvas/constants';
 import { commit, getShapes, transaction } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { mmToWorld, worldToMm } from './units';
+import { WALL_WELD_MM } from '../geometry/wallGraph';
 import {
   wallFrame,
   openingPlacement,
@@ -460,8 +461,10 @@ export const commands = {
     for (const shape of shapes) {
       if (!isWall(shape)) continue;
       const c = shape.coordinates as LineCoordinates;
-      const touchesStart = Math.hypot(c.x1 - params.at.x, c.y1 - params.at.y) < JUNCTION_EPSILON;
-      const touchesEnd = Math.hypot(c.x2 - params.at.x, c.y2 - params.at.y) < JUNCTION_EPSILON;
+      // Ends drawn as one corner move as one (and an import's near-miss heals on the first drag).
+      const weld = mmToWorld(WALL_WELD_MM);
+      const touchesStart = Math.hypot(c.x1 - params.at.x, c.y1 - params.at.y) < weld;
+      const touchesEnd = Math.hypot(c.x2 - params.at.x, c.y2 - params.at.y) < weld;
       if (!touchesStart && !touchesEnd) continue;
       patches.push(
         makeUpdatePatch(shape, {
