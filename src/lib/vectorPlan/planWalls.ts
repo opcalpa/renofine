@@ -470,7 +470,7 @@ function isEntrance(o: PlanOpening, walls: PlanWall[], rooms: Point[][]): boolea
 }
 
 /** Step 4: host each opening on the wall it sits in. */
-function hostOpenings(walls: PlanWall[], lines: LineMm[], kind: PlanOpening['kind']): PlanOpening[] {
+function hostOpenings(walls: PlanWall[], lines: LineMm[], kind: PlanOpening['kind'], reach = 150): PlanOpening[] {
   const out: PlanOpening[] = [];
   for (const d of lines) {
     const width = len(d);
@@ -484,7 +484,7 @@ function hostOpenings(walls: PlanWall[], lines: LineMm[], kind: PlanOpening['kin
       const along = (mx - w.x1) * ux + (my - w.y1) * uy;
       if (along < width / 2 - 1 || along > L - width / 2 + 1) continue;
       const dist = Math.abs((mx - w.x1) * -uy + (my - w.y1) * ux);
-      if (dist > w.thicknessMm / 2 + 150) continue;
+      if (dist > w.thicknessMm / 2 + reach) continue;
       if (!best || dist < best.dist) best = { wallIndex, t: along / L, dist };
     }
     if (best) out.push({ wallIndex: best.wallIndex, t: best.t, widthMm: Math.round(width), kind });
@@ -546,6 +546,12 @@ export function toPlanWalls(
   fixtures: Fixture[] = [],
   /** Wall body the detector could not pair into strips; see DetectResult.bodies. */
   bodies: Point[][] = [],
+  /**
+   * How far (mm) beyond a wall's face an opening line may lie and still be in
+   * that wall. A drawing puts its thresholds in the wall (150); a sketch's
+   * doors come from where two grown rooms met, which can be a hand's width off.
+   */
+  hostReachMm = 150,
 ): { walls: PlanWall[]; openings: PlanOpening[] } {
   // Glass drawn across a wall with unbroken faces: a window where the wall faces out.
   const glazed = strips.filter((s) => s.glazed && (!rooms.length || facesOutside(s, s, 0, len(s), rooms)));
@@ -563,8 +569,8 @@ export function toPlanWalls(
   weldEnds(joined);
   const walls = splitAtJunctions(joined.filter((w) => len(w) >= MIN_WALL_MM));
   const openings = dedupeOpenings(walls, [
-    ...hostOpenings(walls, doors, 'door'),
-    ...hostOpenings(walls, passages, 'passage').map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
+    ...hostOpenings(walls, doors, 'door', hostReachMm),
+    ...hostOpenings(walls, passages, 'passage', hostReachMm).map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
     ...hostOpenings(walls, banded.windows, 'window'),
   ]);
   return { walls, openings };

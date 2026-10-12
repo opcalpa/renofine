@@ -20,7 +20,8 @@
  * Pure: no DOM, no Node APIs.
  */
 
-import { otsu, toGray, type RasterImage } from './lines.ts';
+import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
+import { squareRoomsToLines } from './cells.ts';
 import { traceOutline, type Point } from '../vectorPlan/rooms.ts';
 
 export interface RoomSeed {
@@ -69,6 +70,8 @@ export interface SeedOptions {
   k?: number;
   /** Smallest unnamed room, share of the sheet (default 0.5 %). */
   minRoomShare?: number;
+  /** Square each room to the sketch's long lines (default true; cells.ts). */
+  straighten?: boolean;
 }
 
 const OUTSIDE = -1;
@@ -276,7 +279,64 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     labels[i] = l === OUTSIDE ? OUTSIDE : l > 0 && roomOf[l] >= 0 && kept[i] === roomOf[l] + 1 ? roomOf[l] + 1 : 0;
   }
   const { doors, passages } = meetLines(labels, W, H, Math.round(0.07 * S));
+  if (options.straighten ?? true) {
+    // The squaring votes on each room's FLOOR (furniture filled in), not on
+    // where the growth flowed: a bed is floor of the bedroom.
+    const floor = new Int32Array(N);
+    for (let i = 0; i < N; i++) floor[i] = kept[i] ? kept[i] : label[i] === OUTSIDE ? OUTSIDE : 0;
+    straighten(img, rooms, floor, ink, W, H, thr);
+  }
   return { width: W, height: H, rooms, doors, passages, labels };
+}
+
+/**
+ * Rooms squared to the sketch's long lines (cells.ts). A squared outline that
+ * lost or gained too much against the grown floor is a cut gone wrong — the
+ * room keeps its grown outline then.
+ */
+function straighten(img: RasterImage, rooms: SeededRoom[], floor: Int32Array, ink: Uint8Array, W: number, H: number, thr: number) {
+  const S = Math.max(W, H);
+  const { segments } = extractRasterLines(img, { threshold: thr, minLen: Math.round(0.05 * S), dashes: false, diagonals: false });
+  const { outlines, claimedBy } = squareRoomsToLines(floor, ink, W, H, rooms.length, segments, {
+    merge: Math.max(2, Math.round(0.006 * S)),
+    thin: Math.max(3, Math.round(0.012 * S)),
+  });
+  // A squared room that took a large share of a neighbour's floor (a pantry
+  // drawn as a few strokes inside the nook's cells) is a cut gone wrong too.
+  const N = W * H, R = rooms.length;
+  const took = new Int32Array((R + 1) * (R + 1));
+  for (let i = 0; i < N; i++) if (floor[i] > 0 && claimedBy[i] && claimedBy[i] !== floor[i]) took[claimedBy[i] * (R + 1) + floor[i]]++;
+  const fallback: number[] = [];
+  outlines.forEach((pts, k) => {
+    const ratio = pts ? polygonAreaPx(pts) / rooms[k].areaPx : 0;
+    let thief = false;
+    for (let o = 0; o < R; o++) if (took[(k + 1) * (R + 1) + o + 1] > 0.3 * rooms[o].areaPx) thief = true;
+    if (ratio > 0.5 && ratio < 2 && !thief) rooms[k].points = pts!;
+    else fallback.push(k);
+  });
+  if (!fallback.length) return;
+  // A room the cuts could not square keeps its grown floor — minus whatever a
+  // squared neighbour now covers, so no two rooms overlap.
+  const cell = Math.max(2, Math.round(0.015 * S));
+  const dropped = new Set(fallback.map((k) => k + 1));
+  for (const k of fallback) {
+    const mask = new Int32Array(N);
+    for (let i = 0; i < N; i++) {
+      const c = claimedBy[i];
+      mask[i] = floor[i] === k + 1 && (!c || c === k + 1 || dropped.has(c)) ? 1 : 0;
+    }
+    const pts = squareOutline(mask, W, H, cell);
+    if (pts.length >= 3) rooms[k].points = pts;
+  }
+}
+
+function polygonAreaPx(pts: Point[]): number {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    a += p.x * q.y - q.x * p.y;
+  }
+  return Math.abs(a) / 2;
 }
 
 /**

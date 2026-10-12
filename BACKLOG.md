@@ -11315,6 +11315,30 @@ Nej: felet var att Carl, som byggt appen, läste knappen fel; en tooltip läses 
 **Carl väljer:** namnen och om "Vägg" ska finnas utan valt rum.
 
 ---
+id: planner-3d-edit-objects
+status: todo
+priority: P2
+tags: [spaceplanner, 3d, pelare-basal, carl-request]
+created: 2026-10-12
+---
+## Rita ut och ändra objekt direkt i 3D, som i plan och väggvy
+Carl 2026-10-12: "jag vill dessutom kunna rita ut och ändra objekt i 3d läge precis som jag ska kunna i floor plan
+och vägg vy läge, både rita ut objekt och justera befintligt utplacerade … justera höjder bredder flytta objekten".
+**Nuläge (kodläst):** i 3D markerar ett klick objektet och ett dubbelklick öppnar Objektdetaljer
+(`ThreeDFloorPlan.tsx` → `setObjectDetailsId`) — bredd/djup/höjd/höjd över golv går alltså redan att SKRIVA in i 3D.
+Saknas: dra för att flytta, grepp för storlek/höjd, och att lägga till ett nytt objekt ur biblioteket.
+**Förslag, i skivor:** (1) flytta = dra objektet över golvet: stråle från pekaren mot golvplanet (y = 0), skriv
+centerX/Y via executorn (`shape.update`, EN historik med plan/väggvy), samma snäpp som planen
+(`editor/objects/objectSnap.ts`, `objectModel.trySnapObjectToWall`), kameran (`CameraControls`) av under draget;
+(2) lägg till = välj i biblioteket, klicka på golvet där det ska stå (samma create-kommando som planen);
+(3) grepp på lådan: sidogrepp drar bredd/djup, toppgrepp drar höjd, ett grepp lyfter (höjd över golv). Skiva 1+2 ≈
+ett pass, skiva 3 ett till. Klickspärren från 12 okt (`3d/scene/clickSlop.ts`) skiljer redan drag från klick.
+**Motbevisförsök:** behövs det, när panelen redan tar mått? Panelen tar SIFFROR; Carl ber om att dra, som i plan och
+väggvy — de två vyerna har grepp sedan 10 okt (`elevation/ElevationResizeHandles.tsx`), 3D är den enda utan.
+**Designfrågor (omdömesmodellen):** hur greppen ser ut i 3D utan att bli fula (hårfina, bara på valt objekt), och om
+"lägg till" i 3D placerar på golvet under pekaren eller mot närmaste vägg.
+
+---
 id: planner-room-view-menu
 status: todo
 priority: P2
@@ -11439,3 +11463,18 @@ master rätt), H1 rummen på rätt plats men (1) trappsteg där två rum möts p
 (säng + garderob) gör hack, (3) 1–3 av ~10 dörrar hamnar i väggarna, (4) WC:t blir litet (toaletten fyller
 det). NÄSTA: räta rummens kanter mot skissens långa bläcklinjer (linjedetektorns segment finns redan) — löser
 1 och 2; dörrar: sök dörrlinjen mot väggen med 300 mm tolerans i stället för 150. Inte i appen än.
+**Steg 2b KANTRÄTNING KLAR 2026-10-12 (Opus):** `src/lib/rasterPlan/cells.ts` (`squareRoomsToLines`): arket
+delas i celler längs varje långt axelparallellt bläckstreck (linjedetektorn, minLen 5 %, utan streckade/diagonaler),
+varje cell går till rummet som äger mest av dess GOLV (möbler ifyllda — rösten på tillväxtens etiketter gjorde
+sängen till ett hål, kvot 0,12–0,52), en sluten ficka utan rum med ett enda rum runt sig går till det rummet, rummet =
+unionen av sina celler. Spärrar: rätat rum med areakvot utanför 0,5–2 eller som tar > 30 % av ett grannrums golv
+faller tillbaka på sitt växta golv MINUS det rätade grannar täcker (aldrig överlapp). `toPlanWalls` har fått
+`hostReachMm` (standard 150, PDF-importen oförändrad; skissevalen skickar 300). Utfall
+(`utfall-2026-10-12/*-steg2-ratad.png`): H1 sovrummet med sängen en hel rektangel, kök/verandor raka, H4 de flesta rum
+rektanglar (wet bar, pool room, guest/boys bedroom, deck, closet 4 hörn). **Motbevis:** är det bara färre hörn, inte
+rätt rum? Areorna rör sig mot rummens verkliga mått (H1 sovrum 4,5→5,1 och 7,3→8,6 m², kök 7,3→8,2), ingen
+överlapp, pantryt behåller 2,1 m² (före spärren åt frukosthörnan det: 0,1 m²). **Kvar:** (a) H1:s DÖRRAR — de tre
+"dörrlinjerna" är 73/81/291 mm, alltså rum som nuddar; dörrarna är ritade som blad + båge och bläcket stoppar
+tillväxten, så rummen möts aldrig i öppningen. Tolerans hjälper inte: läs svängbågarna (`lines.ts swingInk`) som
+dörrar mellan de två rum bågen ligger mellan. (b) Entréns svans ut genom ytterdörren (utsidan under bågen räknas
+till entrén). (c) Gröna sovrummets ficka bakom fåtölj+säng tas inte (grannceller öppna). (d) WC litet (toaletten).

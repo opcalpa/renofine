@@ -61,7 +61,7 @@ const mm = (p) => ({ x: p.x * mmPerPx, y: p.y * mmPerPx });
 const line = (l) => ({ x1: l.x1 * mmPerPx, y1: l.y1 * mmPerPx, x2: l.x2 * mmPerPx, y2: l.y2 * mmPerPx });
 const roomsMm = plan.rooms.map((r) => r.points.map(mm));
 const t1 = performance.now();
-const { walls, openings } = toPlanWalls([], plan.doors.map(line), plan.passages.map(line), roomsMm, [], []);
+const { walls, openings } = toPlanWalls([], plan.doors.map(line), plan.passages.map(line), roomsMm, [], [], 300);
 const tWalls = Math.round(performance.now() - t1);
 
 console.log(`${path.basename(file)} ${W}×${H}: ${plan.rooms.length} rum, ${plan.doors.length} dörrlinjer, ${plan.passages.length} passager → ${walls.length} väggar, ${openings.filter((o) => o.kind === 'door').length} dörrar, ${openings.filter((o) => o.kind === 'passage').length} öppningar, ${openings.filter((o) => o.kind === 'window').length} fönster (${tRooms} + ${tWalls} ms, ${mmPerPx.toFixed(1)} mm/px)`);
