@@ -22,13 +22,13 @@ import type { FloorMapShape, FloorState, FloorZone } from '../types';
 import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { undo } from '../editor/core/executor';
-import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb } from '../utils/roomFinish';
+import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
 import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
 import { polygonAreaM2, zoneLook } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
-import { Section, TextField } from './panelParts';
+import { Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { PaintPicker } from './PaintPicker';
-import { samePaint, type PaintSpec } from '@/lib/paintColour';
+import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSections';
 import type { FloorLayout } from '../canvas/utils/floorPattern';
 
@@ -65,6 +65,8 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
   }, [id, selectedIds]);
 
   useSidePanel(!!room);
+  // A zone just drawn has no floor yet: its material is what you came for.
+  const { openId, toggle } = useOpenRow(`${id}:${zoneId}`, zone && !zone.material ? 'floor-material' : null);
 
   useEffect(() => {
     if (!id) return;
@@ -109,6 +111,10 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
   };
 
   const roomName = room.name?.trim() || null;
+  const wallChipName = (hex: string | null | undefined) => {
+    const chip = wallPaintChip(hex ?? null);
+    return chip ? t(chip.labelKey, chip.fallback) : hex ?? null;
+  };
   const openZone = (zid: string | null) => useEditorUiStore.getState().setRoomPanelId(room.id, zid);
   const startZone = () => {
     useFloorMapStore.getState().setActiveTool('floor_zone');
@@ -279,8 +285,15 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
       {/* Keyed so a zone (or the way back to the room) opens scrolled to the top. */}
       <div key={zone?.id ?? 'room'} className="min-h-0 flex-1 overflow-y-auto">
         {zone && zoneValue ? (
-          <>
-            <Section title={t('floorDetails.zone.nameTitle', 'Zonens namn')}>
+          <RowGroup title={t('floorDetails.zone.group', 'Zonen')}>
+            <Row
+              id="zone-name"
+              label={t('floorDetails.zone.nameRow', 'Namn')}
+              value={zone.label?.trim() || t('floorDetails.notGiven', 'inte angivet')}
+              unset={!zone.label?.trim()}
+              open={openId === 'zone-name'}
+              onToggle={toggle}
+            >
               <TextField
                 label=""
                 value={zone.label ?? ''}
@@ -288,79 +301,108 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
                 onCommit={(v) => updateZone({ label: v || null })}
                 disabled={disabled}
               />
-            </Section>
+            </Row>
             <FloorSpecSections
               value={zoneValue}
               disabled={disabled}
               heatingLabel={t('floorDetails.zone.heatingLabel', 'Golvvärme i zonen')}
+              openId={openId}
+              onToggle={toggle}
               {...zoneHandlers}
             />
-          </>
+          </RowGroup>
         ) : (
           <>
-            <FloorSpecSections
-              value={roomValue}
-              disabled={disabled}
-              heatingLabel={t('floorDetails.heatingLabel', 'Golvvärme i rummet')}
-              {...roomHandlers}
-            />
-
-            <Section title={t('floorDetails.zone.title', 'Zoner i rummet')} testId="room-floor-zones">
-              {(room.floorZones?.length ?? 0) > 0 && (
-                <ul className="mb-2 space-y-1">
-                  {room.floorZones!.map((z) => {
-                    const look = zoneLook(z);
-                    return (
-                      <li key={z.id}>
-                        <button
-                          type="button"
-                          onClick={() => openZone(z.id)}
-                          data-testid="room-floor-zone-row"
-                          className="flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left hover:bg-gray-50"
-                        >
-                          <Swatch tint={z.tint ?? null} pattern={look.pattern} material={z.material} fill={look.fill ?? undefined} />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm text-gray-900">{zoneTitle(z)}</span>
-                            <span className="block truncate text-[11px] text-gray-500">{zoneSubtitle(z)}</span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {!disabled &&
-                (drawingZone ? (
-                  <p className="rounded-md border border-dashed border-primary/50 bg-primary/5 px-2.5 py-2 text-xs text-gray-700" data-testid="room-floor-zone-hint">
-                    {t('floorDetails.zone.drawHint', 'Dra en rektangel i rummet, eller klicka hörn för hörn och dubbelklicka för att avsluta. Esc avbryter.')}
-                  </p>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={startZone}
-                    data-testid="room-floor-add-zone"
-                    className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-sm text-gray-700 hover:bg-gray-50"
-                  >
-                    <Plus className="h-4 w-4" />
-                    {t('floorDetails.zone.add', 'Rita en zon')}
-                  </button>
-                ))}
-              {!room.floorZones?.length && !drawingZone && (
-                <p className="mt-1.5 text-[11px] text-gray-500">{t('floorDetails.zone.help', 'En del av golvet som skiljer sig, t.ex. klinker i köksdelen.')}</p>
-              )}
-            </Section>
-
-            <Section title={t('floorDetails.wallColor', 'Väggfärg i rummet')}>
-              <PaintPicker
-                hex={room.wallSurfaceColor}
-                spec={room.wallPaint}
-                onHex={(hex) => setWallPaint(hex, room.wallPaint ?? null)}
-                onSpec={(spec) => setWallPaint(room.wallSurfaceColor ?? null, spec)}
-                onPaint={setWallPaint}
+            <RowGroup title={t('floorDetails.floorGroup', 'Golvet')}>
+              <FloorSpecSections
+                value={roomValue}
                 disabled={disabled}
-                testPrefix="room-wall-paint"
+                heatingLabel={t('floorDetails.heatingLabel', 'Golvvärme i rummet')}
+                openId={openId}
+                onToggle={toggle}
+                {...roomHandlers}
               />
-            </Section>
+              <div data-testid="room-floor-zones">
+                <Row
+                  id="floor-zones"
+                  label={t('floorDetails.zone.row', 'Zoner')}
+                  value={
+                    room.floorZones?.length
+                      ? `${room.floorZones.length} · ${room.floorZones.map(zoneTitle).join(', ')}`
+                      : t('floorDetails.zone.none', 'inga')
+                  }
+                  unset={!room.floorZones?.length}
+                  open={openId === 'floor-zones' || drawingZone}
+                  onToggle={toggle}
+                >
+                  {(room.floorZones?.length ?? 0) > 0 && (
+                    <ul className="mb-2 space-y-1">
+                      {room.floorZones!.map((z) => {
+                        const look = zoneLook(z);
+                        return (
+                          <li key={z.id}>
+                            <button
+                              type="button"
+                              onClick={() => openZone(z.id)}
+                              data-testid="room-floor-zone-row"
+                              className="flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left hover:bg-gray-50"
+                            >
+                              <Swatch tint={z.tint ?? null} pattern={look.pattern} material={z.material} fill={look.fill ?? undefined} />
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm text-gray-900">{zoneTitle(z)}</span>
+                                <span className="block truncate text-[11px] text-gray-500">{zoneSubtitle(z)}</span>
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  {!disabled &&
+                    (drawingZone ? (
+                      <p className="rounded-md border border-dashed border-primary/50 bg-primary/5 px-2.5 py-2 text-xs text-gray-700" data-testid="room-floor-zone-hint">
+                        {t('floorDetails.zone.drawHint', 'Dra en rektangel i rummet, eller klicka hörn för hörn och dubbelklicka för att avsluta. Esc avbryter.')}
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={startZone}
+                        data-testid="room-floor-add-zone"
+                        className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-dashed text-sm text-gray-700 hover:bg-gray-50"
+                      >
+                        <Plus className="h-4 w-4" />
+                        {t('floorDetails.zone.add', 'Rita en zon')}
+                      </button>
+                    ))}
+                  {!room.floorZones?.length && !drawingZone && (
+                    <p className="mt-1.5 text-[11px] text-gray-500">{t('floorDetails.zone.help', 'En del av golvet som skiljer sig, t.ex. klinker i köksdelen.')}</p>
+                  )}
+                </Row>
+              </div>
+            </RowGroup>
+
+            <RowGroup title={t('floorDetails.roomGroup', 'Rummet')}>
+              <Row
+                id="room-wall-paint"
+                label={t('floorDetails.wallColorRow', 'Väggfärg')}
+                value={paintLabel(room.wallPaint) ?? wallChipName(room.wallSurfaceColor) ?? t('wallDetails.noPaint', 'ingen vald')}
+                unset={!room.wallSurfaceColor && !room.wallPaint}
+                swatch={room.wallSurfaceColor ?? null}
+                open={openId === 'room-wall-paint'}
+                onToggle={toggle}
+              >
+                <PaintPicker
+                  hex={room.wallSurfaceColor}
+                  spec={room.wallPaint}
+                  onHex={(hex) => setWallPaint(hex, room.wallPaint ?? null)}
+                  onSpec={(spec) => setWallPaint(room.wallSurfaceColor ?? null, spec)}
+                  onPaint={setWallPaint}
+                  disabled={disabled}
+                  testPrefix="room-wall-paint"
+                  expanded
+                />
+              </Row>
+            </RowGroup>
           </>
         )}
       </div>

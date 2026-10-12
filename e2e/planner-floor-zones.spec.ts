@@ -49,9 +49,11 @@ test('golvzon: rita rektangel och polygon i ett rum, klinker + golvvärme, legen
   await page.mouse.dblclick(roomSpot.x, roomSpot.y);
   const panel = page.getByTestId('room-floor-panel');
   await expect(panel).toBeVisible();
+  await page.getByTestId('row-floor-material-toggle').click();
   await page.getByTestId('room-floor-material-parkett').click();
 
   // 1. A dragged rectangle in the right half becomes a zone, opened in the panel.
+  await page.getByTestId('row-floor-zones-toggle').click();
   await page.getByTestId('room-floor-add-zone').click();
   await expect(page.getByTestId('room-floor-zone-hint')).toBeVisible();
   const a = await toPage(c.x + 60, c.y - 150);
@@ -65,9 +67,13 @@ test('golvzon: rita rektangel och polygon i ett rum, klinker + golvvärme, legen
   await expect(page.getByTestId('room-floor-zone-back')).toBeVisible();
   await expect(panel).toContainText('Zon i Vardagsrum');
 
+  // A zone just drawn opens on its material.
   await page.getByTestId('room-floor-material-klinker').click();
+  await page.getByTestId('row-floor-state-toggle').click();
   await page.getByTestId('room-floor-state-new').click();
+  await page.getByTestId('row-floor-heating-toggle').click();
   await page.getByTestId('room-floor-heating').click();
+  await page.getByTestId('row-zone-name-toggle').click();
   const nameField = panel.getByPlaceholder(/Köksdel/);
   await nameField.fill('Köksdel');
   await nameField.press('Enter');
@@ -89,6 +95,8 @@ test('golvzon: rita rektangel och polygon i ett rum, klinker + golvvärme, legen
   // Escape steps from the zone back to the room, which lists the zone.
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('room-floor-zone-back')).toBeHidden();
+  await expect(page.getByTestId('row-floor-zones-value')).toContainText('1 · Klinker');
+  await page.getByTestId('row-floor-zones-toggle').click();
   await expect(page.getByTestId('room-floor-zone-row')).toHaveCount(1);
 
   // 2. A polygon: click three corners, double-click the fourth.
@@ -113,5 +121,6 @@ test('golvzon: rita rektangel och polygon i ett rum, klinker + golvvärme, legen
   // 4. Delete removes just that zone.
   await page.getByTestId('room-floor-zone-delete').click();
   await expect.poll(async () => (await zonesOf(page)).map((z) => z.material)).toEqual([null]);
+  await page.getByTestId('row-floor-zones-toggle').click();
   await expect(page.getByTestId('room-floor-zone-row')).toHaveCount(1);
 });

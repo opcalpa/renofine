@@ -8287,6 +8287,14 @@
     }
   },
   "floorDetails": {
+    "notChosen": "non choisi",
+    "withBorder": "frise",
+    "materialTone": "teinte du matériau",
+    "stateRow": "Ce qui est prévu",
+    "notGiven": "non renseigné",
+    "floorGroup": "Le sol",
+    "roomGroup": "La pièce",
+    "wallColorRow": "Couleur des murs",
     "laying": {
       "grid": "Droit",
       "staggered": "Décalé",

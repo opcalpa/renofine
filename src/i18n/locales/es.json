@@ -8287,6 +8287,14 @@
     }
   },
   "floorDetails": {
+    "notChosen": "sin elegir",
+    "withBorder": "friso",
+    "materialTone": "tono del material",
+    "stateRow": "Qué se hace",
+    "notGiven": "no indicado",
+    "floorGroup": "El suelo",
+    "roomGroup": "La habitación",
+    "wallColorRow": "Color de pared",
     "laying": {
       "grid": "Recto",
       "staggered": "Escalonado",

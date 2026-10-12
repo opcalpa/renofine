@@ -1,6 +1,6 @@
 /**
  * The floor facts a room and a floor zone share — material and laying, what
- * happens to the floor, underfloor heating — as the sections of Golvdetaljer.
+ * happens to the floor, underfloor heating — as the rows of Golvdetaljer.
  * The caller decides where a change goes (the room shape + floor_spec, or one
  * zone on the room).
  */
@@ -21,8 +21,8 @@ import {
   floorSwatchUrl,
   type FloorLayout,
 } from '../canvas/utils/floorPattern';
-import type { PaintSpec } from '@/lib/paintColour';
-import { Section } from './panelParts';
+import { paintLabel, type PaintSpec as PaintSpec } from '@/lib/paintColour';
+import { Row } from './panelParts';
 import { PaintPicker } from './PaintPicker';
 
 /** How a wooden floor is laid; stored as the floor_spec specification. */
@@ -55,6 +55,19 @@ export const Swatch = ({
   );
 };
 
+/** The same swatch as a CSS background, for a panel row's box. */
+export function swatchBackground(
+  tint: string | null,
+  pattern: FloorPatternId | null,
+  material?: string | null,
+  layout?: FloorLayout | null,
+  fill?: string
+): string {
+  const piece = fill ? null : layout ? floorPieces(pattern, material, layout) : floorPatternFor(pattern, material);
+  const url = piece ? floorSwatchUrl(piece, tint) : null;
+  return `${url ? `url("${url}") center / cover, ` : ''}${fill ?? tint ?? '#f3f4f6'}`;
+}
+
 export interface FloorSpecValue {
   material: string | null;
   tint: string | null;
@@ -77,6 +90,9 @@ interface FloorSpecSectionsProps {
   /** The floor's colour: hex for the drawing, code and make for the purchase. null hex = the material's tone. */
   onPaint: (hex: string | null, spec: PaintSpec | null) => void;
   heatingLabel: string;
+  /** The panel's one open row. */
+  openId: string | null;
+  onToggle: (id: string) => void;
 }
 
 const chip = (active: boolean) =>
@@ -145,37 +161,71 @@ function LayoutControls({ value, disabled, onLayout }: { value: FloorSpecValue; 
   );
 }
 
-export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onState, onHeating, onLayout, onPaint, heatingLabel }: FloorSpecSectionsProps) {
+export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onState, onHeating, onLayout, onPaint, heatingLabel, openId, onToggle }: FloorSpecSectionsProps) {
   const { t } = useTranslation();
+  const choice = FLOOR_FINISH_CHOICES.find((c) => c.value === value.material);
+  const pattern = (value.pattern as FloorPatternId) ?? null;
+  const floorBox = value.material ? swatchBackground(value.tint, pattern, value.material, value.layout) : null;
+  const piece = value.material ? floorPieces(value.pattern, value.material, value.layout) : null;
+  const laidInPieces = !!piece && piece.laying !== 'dots';
+  const layingName = (() => {
+    if (!piece) return null;
+    if (piece.wood) {
+      const l = LAYINGS.find((x) => x.pattern === value.pattern);
+      return l ? t(l.labelKey, l.fallback) : null;
+    }
+    const tl = value.layout?.laying ?? (piece.laying === 'staggered' ? 'staggered' : 'grid');
+    return t(`floorDetails.laying.${tl}`, tl);
+  })();
+  const layingValue = piece
+    ? [
+        layingName,
+        `${cm(piece.w)} × ${cm(piece.l)}`,
+        (value.layout?.turn ?? 0) === 90 ? t('floorDetails.acrossWall', 'Tvärs').toLowerCase() : t('floorDetails.alongWall', 'Längs längsta väggen').toLowerCase(),
+        piece.wood && piece.border ? t('floorDetails.withBorder', 'fris') : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+  const stateOption = FLOOR_STATES.find((s) => s.value === value.state);
+  const row = (id: string) => ({ id: `floor-${id}`, open: openId === `floor-${id}`, onToggle });
   return (
     <>
-      <Section title={t('floorDetails.material', 'Golv')}>
+      <Row
+        {...row('material')}
+        label={t('floorDetails.material', 'Golv')}
+        value={choice && value.material ? t(choice.labelKey, choice.fallback) : t('floorDetails.notChosen', 'inte valt')}
+        unset={!value.material}
+        swatch={floorBox}
+      >
         <div className="grid grid-cols-2 gap-1.5">
-          {FLOOR_FINISH_CHOICES.map((choice) => {
-            const look = floorFinishUpdates(choice.value);
-            const active = value.material === choice.value;
+          {FLOOR_FINISH_CHOICES.map((c) => {
+            const look = floorFinishUpdates(c.value);
+            const active = value.material === c.value;
             return (
               <button
-                key={choice.value ?? 'none'}
+                key={c.value ?? 'none'}
                 type="button"
                 disabled={disabled}
                 aria-pressed={active}
-                data-testid={`room-floor-material-${choice.value ?? 'none'}`}
-                onClick={() => choice.value !== value.material && onMaterial(choice.value)}
+                data-testid={`room-floor-material-${c.value ?? 'none'}`}
+                onClick={() => c.value !== value.material && onMaterial(c.value)}
                 className={cn(
                   'flex h-9 min-w-0 items-center gap-2 rounded-md border px-2 text-left text-sm text-gray-800 hover:bg-gray-50 disabled:opacity-60',
                   active && 'border-primary bg-primary/5 ring-1 ring-primary'
                 )}
               >
-                <Swatch tint={look.surfaceTint ?? null} pattern={(look.surfacePattern as FloorPatternId) ?? null} material={choice.value} />
-                <span className="truncate">{t(choice.labelKey, choice.fallback)}</span>
+                <Swatch tint={look.surfaceTint ?? null} pattern={(look.surfacePattern as FloorPatternId) ?? null} material={c.value} />
+                <span className="truncate">{t(c.labelKey, c.fallback)}</span>
               </button>
             );
           })}
         </div>
-        {value.material && WOOD.has(value.material) && (
-          <div className="mt-3">
-            <p className="mb-1.5 text-[11px] text-gray-500">{t('floorDetails.laying.title', 'Läggning')}</p>
+      </Row>
+
+      {laidInPieces && (
+        <Row {...row('laying')} label={t('floorDetails.laying.title', 'Läggning')} value={layingValue} swatch={floorBox}>
+          {value.material && WOOD.has(value.material) && (
             <div className="flex gap-1.5">
               {LAYINGS.map((l) => {
                 const active = value.pattern === l.pattern;
@@ -198,13 +248,19 @@ export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onSta
                 );
               })}
             </div>
-          </div>
-        )}
-        {value.material && <LayoutControls value={value} disabled={disabled} onLayout={onLayout} />}
-      </Section>
+          )}
+          <LayoutControls value={value} disabled={disabled} onLayout={onLayout} />
+        </Row>
+      )}
 
       {value.material && (
-        <Section title={t('floorDetails.colour', 'Golvets färg')}>
+        <Row
+          {...row('colour')}
+          label={t('floorDetails.colour', 'Golvets färg')}
+          value={paintLabel(value.paint) ?? (value.tint ? t('floorDetails.materialTone', 'materialets ton') : t('floorDetails.notChosen', 'inte valt'))}
+          unset={!value.paint}
+          swatch={value.tint ?? null}
+        >
           <PaintPicker
             hex={value.tint}
             spec={value.paint}
@@ -213,40 +269,53 @@ export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onSta
             onPaint={onPaint}
             disabled={disabled}
             testPrefix="room-floor-paint"
+            expanded
           />
-        </Section>
+        </Row>
       )}
 
-      <Section title={t('floorDetails.stateTitle', 'Vad händer med golvet')} testId="room-floor-state">
-        <div className="space-y-1">
-          {FLOOR_STATES.map((s) => {
-            const active = value.state === s.value;
-            return (
-              <button
-                key={s.value}
-                type="button"
-                disabled={disabled}
-                aria-pressed={active}
-                data-testid={`room-floor-state-${s.value}`}
-                // Clicking the active state clears it.
-                onClick={() => onState(active ? null : s.value)}
-                className={cn(
-                  'flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left hover:bg-gray-50 disabled:opacity-60',
-                  active && 'border-primary bg-primary/5 ring-1 ring-primary'
-                )}
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-gray-900">{t(s.labelKey, s.fallback)}</span>
-                  <span className="block text-[11px] text-gray-500">{t(s.hintKey, s.hintFallback)}</span>
-                </span>
-                {active && <Check className="h-4 w-4 shrink-0 text-primary" />}
-              </button>
-            );
-          })}
-        </div>
-      </Section>
+      <div data-testid="room-floor-state">
+        <Row
+          {...row('state')}
+          label={t('floorDetails.stateRow', 'Vad händer')}
+          value={stateOption ? t(stateOption.labelKey, stateOption.fallback) : t('floorDetails.notGiven', 'inte angivet')}
+          unset={!stateOption}
+        >
+          <div className="space-y-1">
+            {FLOOR_STATES.map((s) => {
+              const active = value.state === s.value;
+              return (
+                <button
+                  key={s.value}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={active}
+                  data-testid={`room-floor-state-${s.value}`}
+                  // Clicking the active state clears it.
+                  onClick={() => onState(active ? null : s.value)}
+                  className={cn(
+                    'flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left hover:bg-gray-50 disabled:opacity-60',
+                    active && 'border-primary bg-primary/5 ring-1 ring-primary'
+                  )}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm text-gray-900">{t(s.labelKey, s.fallback)}</span>
+                    <span className="block text-[11px] text-gray-500">{t(s.hintKey, s.hintFallback)}</span>
+                  </span>
+                  {active && <Check className="h-4 w-4 shrink-0 text-primary" />}
+                </button>
+              );
+            })}
+          </div>
+        </Row>
+      </div>
 
-      <Section title={t('floorDetails.heating', 'Golvvärme')}>
+      <Row
+        {...row('heating')}
+        label={t('floorDetails.heating', 'Golvvärme')}
+        value={value.heating ? t('common.yes', 'ja').toLowerCase() : t('common.no', 'nej').toLowerCase()}
+        unset={!value.heating}
+      >
         <label className="flex items-center justify-between gap-3 text-sm text-gray-800">
           <span className="flex items-center gap-2">
             <span className="inline-block h-3 w-5 rounded-sm border-2 border-dashed" style={{ borderColor: HEATING_STROKE }} />
@@ -254,7 +323,7 @@ export function FloorSpecSections({ value, disabled, onMaterial, onLaying, onSta
           </span>
           <Switch checked={value.heating} disabled={disabled} onCheckedChange={onHeating} data-testid="room-floor-heating" />
         </label>
-      </Section>
+      </Row>
     </>
   );
 }

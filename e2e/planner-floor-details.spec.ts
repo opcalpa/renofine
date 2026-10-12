@@ -45,12 +45,16 @@ test('dubbelklick på ett rum: golvmaterial, fiskben, slipas och lackas, golvvä
   const panel = page.getByTestId('room-floor-panel');
   await expect(panel).toBeVisible();
 
+  await page.getByTestId('row-floor-material-toggle').click();
   await page.getByTestId('room-floor-material-parkett').click();
   await expect.poll(() => floorOf(page)).toMatchObject({ surfaceLabel: 'parkett', surfacePattern: 'plank' });
+  await page.getByTestId('row-floor-laying-toggle').click();
   await page.getByTestId('room-floor-laying-herringbone').click();
   await expect.poll(() => floorOf(page)).toMatchObject({ surfacePattern: 'herringbone' });
+  await page.getByTestId('row-floor-state-toggle').click();
   await page.getByTestId('room-floor-state-refinish').click();
   await expect.poll(() => floorOf(page)).toMatchObject({ floorState: 'refinish' });
+  await page.getByTestId('row-floor-heating-toggle').click();
   await page.getByTestId('room-floor-heating').click();
   await expect.poll(() => floorOf(page)).toMatchObject({ floorHeating: true });
   await expect(panel.locator('header')).toContainText('Golvvärme');
@@ -66,7 +70,10 @@ test('dubbelklick på ett rum: golvmaterial, fiskben, slipas och lackas, golvvä
   await expect.poll(() => floorOf(page)).toMatchObject({ floorHeating: false, floorState: 'refinish', surfacePattern: 'herringbone' });
   await expect(panel).toBeVisible();
 
-  // Picking the active state again clears it.
+  // Closed, the rows read the floor back; picking the active state again clears it.
+  await expect(page.getByTestId('row-floor-laying-value')).toContainText('Fiskben');
+  await expect(page.getByTestId('row-floor-state-value')).toContainText(/slipas/i);
+  await page.getByTestId('row-floor-state-toggle').click();
   await page.getByTestId('room-floor-state-refinish').click();
   await expect.poll(() => floorOf(page)).toMatchObject({ floorState: null });
   await expect(legend.getByTestId('floor-legend-row-parkett|-')).toBeVisible();

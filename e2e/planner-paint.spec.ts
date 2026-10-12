@@ -96,11 +96,12 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
   const inRoom = await toPage(c.x - 150, c.y + 100);
   await page.mouse.dblclick(inRoom.x, inRoom.y);
   await expect(page.getByTestId('room-floor-panel')).toBeVisible();
+  await page.getByTestId('row-room-wall-paint-toggle').click();
   const recent = page.getByTestId('room-wall-paint-recent');
   await expect(recent).toHaveText('NCS S 0502-Y · Alcro');
   await recent.click();
   await expect.poll(() => roomOf(page)).toEqual({ hex: '#f4f3ef', paint: { code: 'NCS S 0502-Y', brand: 'Alcro' } });
-  await expect(page.getByTestId('room-wall-paint-more')).toContainText('NCS S 0502-Y · Alcro');
+  await expect(page.getByTestId('row-room-wall-paint-value')).toContainText('NCS S 0502-Y · Alcro');
 
   // 3. A code of the maker's own is kept as typed, with a note.
   await page.getByTestId('room-floor-panel').getByLabel('Kulörkod').fill('Alcro 1234');

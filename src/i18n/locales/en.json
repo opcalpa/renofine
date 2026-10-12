@@ -9018,6 +9018,14 @@
     "viewedSide": "the one you see"
   },
   "floorDetails": {
+    "notChosen": "not chosen",
+    "withBorder": "frieze",
+    "materialTone": "the material's tone",
+    "stateRow": "What happens",
+    "notGiven": "not given",
+    "floorGroup": "The floor",
+    "roomGroup": "The room",
+    "wallColorRow": "Wall colour",
     "title": "Floor details",
     "unnamed": "Unnamed room",
     "material": "Floor",
@@ -9047,6 +9055,10 @@
     "name": "Name it",
     "allDetails": "All room details",
     "zone": {
+      "group": "The zone",
+      "nameRow": "Name",
+      "row": "Zones",
+      "none": "none",
       "title": "Floor zones in the room",
       "add": "Draw a zone",
       "help": "A part of the floor that differs, e.g. tiles in the kitchen end.",

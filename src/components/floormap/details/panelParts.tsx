@@ -4,7 +4,7 @@
  * wherever they appear.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -23,7 +23,10 @@ export const Section = ({ title, children, testId }: { title: React.ReactNode; c
  */
 export function useOpenRow(resetKey: unknown, initial: string | null = null) {
   const [openId, setOpenId] = useState<string | null>(initial);
-  useEffect(() => setOpenId(initial), [resetKey, initial]);
+  // Only another wall/room/zone starts over; an edit that changes `initial` does not.
+  const initialRef = useRef(initial);
+  initialRef.current = initial;
+  useEffect(() => setOpenId(initialRef.current), [resetKey]);
   const toggle = (id: string) => setOpenId((cur) => (cur === id ? null : id));
   return { openId, toggle };
 }

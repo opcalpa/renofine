@@ -9018,6 +9018,14 @@
     "viewedSide": "den du ser"
   },
   "floorDetails": {
+    "notChosen": "inte valt",
+    "withBorder": "fris",
+    "materialTone": "materialets ton",
+    "stateRow": "Vad händer",
+    "notGiven": "inte angivet",
+    "floorGroup": "Golvet",
+    "roomGroup": "Rummet",
+    "wallColorRow": "Väggfärg",
     "title": "Golvdetaljer",
     "unnamed": "Rum utan namn",
     "material": "Golv",
@@ -9047,6 +9055,10 @@
     "name": "Namnge",
     "allDetails": "Alla rumsdetaljer",
     "zone": {
+      "group": "Zonen",
+      "nameRow": "Namn",
+      "row": "Zoner",
+      "none": "inga",
       "title": "Zoner i rummet",
       "add": "Rita en zon",
       "help": "En del av golvet som skiljer sig, t.ex. klinker i köksdelen.",

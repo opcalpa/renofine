@@ -8287,6 +8287,14 @@
     }
   },
   "floorDetails": {
+    "notChosen": "nicht gewählt",
+    "withBorder": "Fries",
+    "materialTone": "Ton des Materials",
+    "stateRow": "Was passiert",
+    "notGiven": "nicht angegeben",
+    "floorGroup": "Der Boden",
+    "roomGroup": "Der Raum",
+    "wallColorRow": "Wandfarbe",
     "laying": {
       "grid": "Gerade",
       "staggered": "Versetzt",
