@@ -17,7 +17,7 @@ import { floorMaterialLabel } from '../../utils/roomFinish';
 import { useEditorUiStore } from '../state/uiStore';
 import { insetPolygon } from '../geometry/insetPolygon';
 import { mmToWorld } from '../core/units';
-import { floorPatternFor } from '../../canvas/utils/floorPattern';
+import { floorPieces } from '../../canvas/utils/floorPattern';
 import { FloorPatternShape } from './FloorPatternShape';
 import {
   FloorMapShape,
@@ -58,7 +58,7 @@ const RoomMark: React.FC<{
   const activeZoneId = useEditorUiStore((s) => (s.roomPanelId === shape.id ? s.roomPanelZoneId : null));
   const c = shape.coordinates as PolygonCoordinates;
   const look = floorLook(shape);
-  const pattern = showSurfaces && showPatterns ? floorPatternFor(look.pattern, shape.surfaceLabel) : null;
+  const pattern = showSurfaces && showPatterns ? floorPieces(look.pattern, shape.surfaceLabel, shape.floorLayout) : null;
   if (!c?.points?.length) return null;
   const flat = c.points.flatMap((p) => [p.x, p.y]);
   const cx = c.points.reduce((sum, p) => sum + p.x, 0) / c.points.length;
@@ -157,7 +157,7 @@ const ZoneMark: React.FC<{
 }> = ({ zone, zoom, active, showSurfaces, showPatterns }) => {
   const { t } = useTranslation();
   const look = zoneLook(zone);
-  const pattern = showSurfaces && showPatterns ? floorPatternFor(look.pattern, zone.material) : null;
+  const pattern = showSurfaces && showPatterns ? floorPieces(look.pattern, zone.material, zone.layout) : null;
   if (zone.points.length < 3) return null;
   const flat = zone.points.flatMap((p) => [p.x, p.y]);
   const center = polygonCentroid(zone.points);

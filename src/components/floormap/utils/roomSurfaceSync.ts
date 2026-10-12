@@ -8,12 +8,13 @@
  * canvas's load path; v2's EditorCanvas uses the same function.
  */
 
-import { paintFromLegacy, paintSpecOf, type PaintColour } from '@/lib/paintColour';
+import { paintFromLegacy, paintSpecOf, type PaintColour, type PaintSpec } from '@/lib/paintColour';
 import { supabase } from '@/integrations/supabase/client';
 import type { FloorMapShape, FloorState } from '../types';
 import { useFloorMapStore } from '../store';
 import { resolveFloorTint } from '../canvas/utils/floorMaterialColor';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
+import type { FloorLayout } from '../canvas/utils/floorPattern';
 
 /** Darker variant of an rgba color for the room stroke. */
 export function darkerRoomStroke(rgbaColor: string): string {
@@ -57,6 +58,9 @@ export async function enrichShapesWithRoomData(
         skirting_color?: string;
         state?: FloorState;
         floor_heating?: boolean;
+        layout?: FloorLayout;
+        color_hex?: string;
+        color_paint?: PaintSpec;
       };
       const wallSpec = (room.wall_spec || {}) as { main_color?: string; main_color_paint?: PaintColour };
       // main_color is a hex from the plan or text typed in Rumsdetaljer ("NCS S 0502-Y").
@@ -67,7 +71,8 @@ export async function enrichShapesWithRoomData(
         name: room.name,
         color: baseColor,
         strokeColor: darkerRoomStroke(baseColor),
-        surfaceTint: resolveFloorTint(floorSpec.material, floorSpec.skirting_color),
+        // A colour picked for the floor overrides the material's own tone.
+        surfaceTint: floorSpec.color_hex || resolveFloorTint(floorSpec.material, floorSpec.skirting_color),
         surfaceLabel: floorSpec.material || null,
         surfacePattern: resolveFloorPattern(floorSpec.material, floorSpec.specification),
         wallSurfaceColor: wallPaint?.hex ?? null,
@@ -75,6 +80,8 @@ export async function enrichShapesWithRoomData(
         // Rows written before the golvlegend have no state: keep the shape's own.
         floorState: floorSpec.state ?? shape.floorState,
         floorHeating: floorSpec.floor_heating ?? shape.floorHeating,
+        floorLayout: floorSpec.layout ?? shape.floorLayout,
+        floorPaint: floorSpec.color_paint ?? shape.floorPaint,
       };
     });
   } catch (err) {
@@ -110,6 +117,8 @@ export async function enrichStoreShapesWithRoomData(): Promise<void> {
         wallPaint: e.wallPaint,
         floorState: e.floorState,
         floorHeating: e.floorHeating,
+        floorLayout: e.floorLayout,
+        floorPaint: e.floorPaint,
       };
     })
   );

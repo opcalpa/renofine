@@ -8277,5 +8277,18 @@
       "panel": "Panelado",
       "concrete": "Hormigón"
     }
+  },
+  "floorDetails": {
+    "laying": {
+      "grid": "Recto",
+      "staggered": "Escalonado",
+      "diagonal": "Diagonal"
+    },
+    "format": "Formato (cm)",
+    "direction": "Dirección",
+    "alongWall": "A lo largo de la pared más larga",
+    "acrossWall": "Transversal",
+    "border": "Cenefa junto a las paredes",
+    "colour": "Color del suelo"
   }
 }

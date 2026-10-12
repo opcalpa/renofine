@@ -30,6 +30,7 @@ import { Section, TextField } from './panelParts';
 import { PaintPicker } from './PaintPicker';
 import { samePaint, type PaintSpec } from '@/lib/paintColour';
 import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSections';
+import type { FloorLayout } from '../canvas/utils/floorPattern';
 
 const m2 = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} m²`;
 
@@ -121,12 +122,27 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
     pattern: room.surfacePattern ?? null,
     state: room.floorState ?? null,
     heating: !!room.floorHeating,
+    layout: room.floorLayout ?? null,
+    paint: room.floorPaint ?? null,
   };
   const roomHandlers = {
     onMaterial: (value: string | null) => {
-      update(floorFinishUpdates(value));
+      // A new material starts from its own standard laying and tone.
+      update({ ...floorFinishUpdates(value), floorLayout: null, floorPaint: null });
       if (value) revealSurfaces();
-      mirrorFloor({ material: value ?? undefined, specification: undefined });
+      mirrorFloor({ material: value ?? undefined, specification: undefined, layout: undefined, color_hex: undefined, color_paint: undefined });
+    },
+    onLayout: (patch: FloorLayout) => {
+      const layout = { ...(room.floorLayout ?? {}), ...patch };
+      update({ floorLayout: layout });
+      mirrorFloor({ layout: layout as Json });
+    },
+    onPaint: (hex: string | null, spec: PaintSpec | null) => {
+      if ((room.surfaceTint ?? null) === hex && samePaint(room.floorPaint, spec)) return;
+      const tint = hex ?? floorFinishUpdates(room.surfaceLabel ?? null).surfaceTint ?? null;
+      update({ surfaceTint: tint, floorPaint: spec });
+      revealSurfaces();
+      mirrorFloor({ color_hex: hex ?? undefined, color_paint: (spec ?? undefined) as Json | undefined });
     },
     onLaying: (l: { pattern: string; spec: string }) => {
       update({ surfacePattern: l.pattern });
@@ -165,13 +181,27 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
     });
   };
   const zoneValue: FloorSpecValue | null = zone
-    ? { material: zone.material ?? null, tint: zone.tint ?? null, pattern: zone.pattern ?? null, state: zone.state ?? null, heating: !!zone.heating }
+    ? {
+        material: zone.material ?? null,
+        tint: zone.tint ?? null,
+        pattern: zone.pattern ?? null,
+        state: zone.state ?? null,
+        heating: !!zone.heating,
+        layout: zone.layout ?? null,
+        paint: zone.paint ?? null,
+      }
     : null;
   const zoneHandlers = {
     onMaterial: (value: string | null) => {
       const look = floorFinishUpdates(value);
-      updateZone({ material: value, tint: look.surfaceTint ?? null, pattern: look.surfacePattern ?? null });
+      updateZone({ material: value, tint: look.surfaceTint ?? null, pattern: look.surfacePattern ?? null, layout: null, paint: null });
       if (value) revealSurfaces();
+    },
+    onLayout: (patch: FloorLayout) => updateZone({ layout: { ...(zone?.layout ?? {}), ...patch } }),
+    onPaint: (hex: string | null, spec: PaintSpec | null) => {
+      if (!zone || ((zone.tint ?? null) === hex && samePaint(zone.paint, spec))) return;
+      updateZone({ tint: hex ?? floorFinishUpdates(zone.material ?? null).surfaceTint ?? null, paint: spec });
+      revealSurfaces();
     },
     onLaying: (l: { pattern: string }) => updateZone({ pattern: l.pattern }),
     onState: (state: FloorState | null) => {
@@ -194,8 +224,8 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
       .join(' · ');
 
   const headerSwatch = zone
-    ? { tint: zone.tint ?? null, pattern: (zone.pattern as FloorPatternId) ?? null, material: zone.material ?? null, fill: zone.state === 'newMatching' ? MATCHING_FILL : undefined }
-    : { tint: room.surfaceTint ?? null, pattern: (room.surfacePattern as FloorPatternId) ?? null, material: room.surfaceLabel ?? null, fill: room.floorState === 'newMatching' ? MATCHING_FILL : undefined };
+    ? { tint: zone.tint ?? null, pattern: (zone.pattern as FloorPatternId) ?? null, material: zone.material ?? null, layout: zone.layout, fill: zone.state === 'newMatching' ? MATCHING_FILL : undefined }
+    : { tint: room.surfaceTint ?? null, pattern: (room.surfacePattern as FloorPatternId) ?? null, material: room.surfaceLabel ?? null, layout: room.floorLayout, fill: room.floorState === 'newMatching' ? MATCHING_FILL : undefined };
   const title = zone ? zoneTitle(zone) : roomName ?? t('floorDetails.unnamed', 'Rum utan namn');
   const subtitle = zone
     ? t('floorDetails.zone.inRoom', 'Zon i {{room}}', { room: roomName ?? t('floorDetails.unnamed', 'Rum utan namn') }) + ` · ${m2(polygonAreaM2(zone.points))}`

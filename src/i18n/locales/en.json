@@ -9016,7 +9016,10 @@
     "laying": {
       "title": "Laying pattern",
       "plank": "Straight plank",
-      "herringbone": "Herringbone"
+      "herringbone": "Herringbone",
+      "grid": "Straight",
+      "staggered": "Staggered",
+      "diagonal": "Diagonal"
     },
     "stateTitle": "What happens to the floor",
     "state": {
@@ -9047,7 +9050,13 @@
       "heatingLabel": "Underfloor heating in the zone",
       "delete": "Delete zone",
       "deleted": "Zone deleted"
-    }
+    },
+    "format": "Format (cm)",
+    "direction": "Direction",
+    "alongWall": "Along the longest wall",
+    "acrossWall": "Across",
+    "border": "Frieze along the walls",
+    "colour": "Floor colour"
   },
   "floorLegend": {
     "title": "Legend"

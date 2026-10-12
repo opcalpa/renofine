@@ -10,7 +10,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import { floorColor } from '../utils/sceneModel';
-import { drawFloorPattern, floorPatternFor, floorRun, reach, PATTERN_STROKE, type FloorPattern } from '../../canvas/utils/floorPattern';
+import { drawFloor, floorPieces, PATTERN_STROKE, type FloorPattern } from '../../canvas/utils/floorPattern';
 
 interface FloorMeshProps {
   room: FloorMapShape;
@@ -39,11 +39,7 @@ function floorTexture(points: { x: number; y: number }[], pattern: FloorPattern,
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.scale(k, k);
   ctx.translate(-x0, -y0);
-  const run = floorRun(points);
-  drawFloorPattern(ctx, pattern, {
-    origin: run.origin,
-    angle: run.angle,
-    radius: reach(run.origin, points),
+  drawFloor(ctx, pattern, points, {
     pxPerMm: k,
     stroke: PATTERN_STROKE,
     lineWidthPx: 1,
@@ -85,8 +81,8 @@ export function FloorMesh({ room, isSelected, onClick }: FloorMeshProps) {
   // Same finish tint as the 2D plan (surfaceTint from floor_spec), else the
   // room's plan colour as it reads over white.
   const color = isSelected ? '#E3F2FD' : floorColor(room);
-  const pattern = floorPatternFor(room.surfacePattern, room.surfaceLabel);
-  const patternKey = pattern ? `${pattern.laying}:${pattern.w}:${pattern.l}` : '';
+  const pattern = floorPieces(room.surfacePattern, room.surfaceLabel, room.floorLayout);
+  const patternKey = pattern ? JSON.stringify(pattern) : '';
 
   const texture = useMemo(
     () => (pattern && coords?.points?.length >= 3 ? floorTexture(coords.points, pattern, color) : null),

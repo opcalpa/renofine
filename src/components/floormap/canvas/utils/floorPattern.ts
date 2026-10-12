@@ -11,6 +11,7 @@
  */
 
 import type { FloorPatternId } from './surfacePatterns';
+import { insetPolygon } from '../../editor/geometry/insetPolygon';
 
 export type FloorLaying = 'grid' | 'staggered' | 'herringbone' | 'dots';
 
@@ -22,6 +23,58 @@ export interface FloorPattern {
   l: number;
   /** Wood: joints fall at random and the pieces differ a little in tone. */
   wood: boolean;
+  /** Extra turn from the room's longest wall, radians (diagonal = π/4, across = π/2). */
+  turn?: number;
+  /** Frieze (bård) along the walls, mm wide; 0 or missing = none. */
+  border?: number;
+}
+
+/**
+ * What the user chose about a floor, stored on the room (and in floor_spec as
+ * `layout`) or on a zone. Every field is optional: what is missing comes from
+ * the material's standard.
+ */
+export interface FloorLayout {
+  laying?: 'grid' | 'staggered' | 'diagonal';
+  /** Piece format, mm. */
+  w?: number;
+  l?: number;
+  /** 0 = along the longest wall (the default), 90 = across it. */
+  turn?: 0 | 90;
+  /** Frieze on/off; herringbone has one unless switched off. */
+  border?: boolean;
+  borderMM?: number;
+}
+
+/** Standard formats on sale, by kind of floor (mm, width × length). */
+export const STAVE_FORMATS: [number, number][] = [[70, 490], [90, 600], [140, 1200], [190, 1290], [220, 2200]];
+export const TILE_FORMATS: [number, number][] = [[50, 50], [150, 150], [200, 200], [300, 300], [300, 600], [600, 600], [400, 800], [600, 1200]];
+
+/**
+ * The floor as drawn: the material's standard laying and format, with the
+ * user's layout on top. Two defaults from the design session (Carl 2026-10-12):
+ * herringbone gets a frieze, and a tile at least twice as long as it is wide
+ * is laid staggered (half bond), the way it is sold to be laid.
+ */
+export function floorPieces(
+  pattern: FloorPatternId | string | null | undefined,
+  material: string | null | undefined,
+  layout?: FloorLayout | null
+): FloorPattern | null {
+  const base = floorPatternFor(pattern, material);
+  if (!base || base.laying === 'dots') return base;
+  const w = layout?.w ?? base.w;
+  const l = layout?.l ?? base.l;
+  let laying = base.laying;
+  let turn = layout?.turn === 90 ? Math.PI / 2 : 0;
+  if (!base.wood) {
+    const chosen = layout?.laying ?? (l >= 2 * w ? 'staggered' : 'grid');
+    laying = chosen === 'staggered' ? 'staggered' : 'grid';
+    if (chosen === 'diagonal') turn += Math.PI / 4;
+  }
+  const borderOn = layout?.border ?? laying === 'herringbone';
+  const border = borderOn ? layout?.borderMM ?? (base.wood ? 2 * w : w) : 0;
+  return { ...base, laying, w, l, turn, border };
 }
 
 const has = (material: string | null | undefined, re: RegExp) => !!material && re.test(material);
@@ -111,7 +164,7 @@ export function drawFloorPattern(ctx: CanvasRenderingContext2D, p: FloorPattern,
   const R = o.radius;
   ctx.save();
   ctx.translate(o.origin.x, o.origin.y);
-  ctx.rotate(o.angle);
+  ctx.rotate(o.angle + (p.turn ?? 0));
   ctx.strokeStyle = o.stroke;
   ctx.fillStyle = o.stroke;
   ctx.lineWidth = (o.lineWidthPx ?? 0.75) / o.pxPerMm;
@@ -164,7 +217,8 @@ function drawStaggered(ctx: CanvasRenderingContext2D, p: FloorPattern, R: number
     ctx.moveTo(-R, y);
     ctx.lineTo(R, y);
     if (step > 1) continue;
-    off = (off + 0.2 + 0.6 * hash(r, 1)) % 1;
+    // Tiles are laid in half bond; wood joints fall at random.
+    off = p.wood ? (off + 0.2 + 0.6 * hash(r, 1)) % 1 : (r & 1) * 0.5;
     for (let x = -Math.ceil(R / p.l + 1) * p.l + off * p.l; x <= R; x += p.l) {
       if (shade) {
         ctx.save();
@@ -243,6 +297,92 @@ function drawDots(ctx: CanvasRenderingContext2D, p: FloorPattern, R: number, pxP
     }
   }
   ctx.fill();
+  ctx.restore();
+}
+
+/** Where the floor meets the wall: the room outline runs on the walls' centre lines. */
+const WALL_FACE_MM = 60;
+
+const tracePath = (ctx: CanvasRenderingContext2D, pts: Pt[]) => {
+  ctx.beginPath();
+  pts.forEach((q, i) => (i === 0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y)));
+  ctx.closePath();
+};
+
+/**
+ * A whole floor inside its outline (mm): the field in its laying, and the
+ * frieze when there is one — staves running along each wall, mitred at the
+ * corners, the field stopping at its inner edge. Plan and 3D both call this.
+ */
+export function drawFloor(
+  ctx: CanvasRenderingContext2D,
+  p: FloorPattern,
+  outline: Pt[],
+  o: Omit<DrawFloorOptions, 'origin' | 'angle' | 'radius'>
+): void {
+  const run = floorRun(outline);
+  const radius = reach(run.origin, outline);
+  const face = p.border ? insetPolygon(outline, WALL_FACE_MM) : outline;
+  const inner = p.border ? insetPolygon(face, p.border) : outline;
+  const framed = p.border && inner !== face && face !== outline;
+  ctx.save();
+  tracePath(ctx, framed ? inner : outline);
+  ctx.clip();
+  drawFloorPattern(ctx, p, { ...o, origin: run.origin, angle: run.angle, radius });
+  ctx.restore();
+  if (!framed) return;
+  const lw = (o.lineWidthPx ?? 0.75) / o.pxPerMm;
+  const rows = Math.max(1, Math.round(p.border! / p.w));
+  for (let i = 0; i < outline.length; i++) {
+    const j = (i + 1) % outline.length;
+    // The band along this wall: from the outline (under the wall) to the inner edge.
+    const quad = [outline[i], outline[j], inner[j], inner[i]];
+    const ax = face[j].x - face[i].x, ay = face[j].y - face[i].y;
+    const len = Math.hypot(ax, ay);
+    if (len < 1) continue;
+    const ux = ax / len, uy = ay / len;
+    const nx = inner[i].x - face[i].x, ny = inner[i].y - face[i].y;
+    const nlen = Math.hypot(nx, ny) || 1;
+    const vx = -uy * Math.sign(ux * ny - uy * nx || 1), vy = ux * Math.sign(ux * ny - uy * nx || 1);
+    ctx.save();
+    tracePath(ctx, quad);
+    ctx.clip();
+    if (o.shade) {
+      ctx.fillStyle = o.shade;
+      ctx.fill();
+    }
+    ctx.strokeStyle = o.stroke;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    const ext = nlen * 2 + p.l;
+    for (let r = 0; r <= rows; r++) {
+      const d = (r * p.border!) / rows;
+      const sx = face[i].x + vx * d, sy = face[i].y + vy * d;
+      ctx.moveTo(sx - ux * ext, sy - uy * ext);
+      ctx.lineTo(sx + ux * (len + ext), sy + uy * (len + ext));
+      if (r === rows) continue;
+      // Joints along the row, offset row to row.
+      for (let s0 = ((r % 2) * p.l) / 2; s0 < len; s0 += p.l) {
+        const jx = face[i].x + ux * s0 + vx * d, jy = face[i].y + uy * s0 + vy * d;
+        ctx.moveTo(jx, jy);
+        ctx.lineTo(jx + vx * (p.border! / rows), jy + vy * (p.border! / rows));
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  // The mitres and the field's edge read as one frame.
+  ctx.save();
+  ctx.strokeStyle = o.stroke;
+  ctx.lineWidth = lw * 1.4;
+  ctx.beginPath();
+  for (let i = 0; i < outline.length; i++) {
+    ctx.moveTo(face[i].x, face[i].y);
+    ctx.lineTo(inner[i].x, inner[i].y);
+  }
+  ctx.stroke();
+  tracePath(ctx, inner);
+  ctx.stroke();
   ctx.restore();
 }
 

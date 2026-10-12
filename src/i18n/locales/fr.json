@@ -8277,5 +8277,18 @@
       "panel": "Lambris",
       "concrete": "Béton"
     }
+  },
+  "floorDetails": {
+    "laying": {
+      "grid": "Droit",
+      "staggered": "Décalé",
+      "diagonal": "Diagonale"
+    },
+    "format": "Format (cm)",
+    "direction": "Sens",
+    "alongWall": "Le long du mur le plus long",
+    "acrossWall": "En travers",
+    "border": "Frise le long des murs",
+    "colour": "Couleur du sol"
   }
 }

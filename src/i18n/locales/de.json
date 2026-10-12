@@ -8277,5 +8277,18 @@
       "panel": "Paneel",
       "concrete": "Beton"
     }
+  },
+  "floorDetails": {
+    "laying": {
+      "grid": "Gerade",
+      "staggered": "Versetzt",
+      "diagonal": "Diagonal"
+    },
+    "format": "Format (cm)",
+    "direction": "Richtung",
+    "alongWall": "Entlang der längsten Wand",
+    "acrossWall": "Quer",
+    "border": "Fries an den Wänden",
+    "colour": "Bodenfarbe"
   }
 }

@@ -9016,7 +9016,10 @@
     "laying": {
       "title": "Läggning",
       "plank": "Rak stav",
-      "herringbone": "Fiskben"
+      "herringbone": "Fiskben",
+      "grid": "Rak",
+      "staggered": "Förskjuten",
+      "diagonal": "Diagonal"
     },
     "stateTitle": "Vad händer med golvet",
     "state": {
@@ -9047,7 +9050,13 @@
       "heatingLabel": "Golvvärme i zonen",
       "delete": "Ta bort zonen",
       "deleted": "Zonen togs bort"
-    }
+    },
+    "format": "Format (cm)",
+    "direction": "Riktning",
+    "alongWall": "Längs längsta väggen",
+    "acrossWall": "Tvärs",
+    "border": "Fris längs väggarna",
+    "colour": "Golvets färg"
   },
   "floorLegend": {
     "title": "Teckenförklaring"

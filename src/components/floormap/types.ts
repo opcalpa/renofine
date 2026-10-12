@@ -23,6 +23,7 @@
 // Snap to grid and snap to endpoints use mm-based calculations
 
 import type { PaintSpec } from '@/lib/paintColour';
+import type { FloorLayout } from './canvas/utils/floorPattern';
 
 export type SymbolType = 
   | 'line' 
@@ -162,6 +163,10 @@ export interface FloorZone {
   pattern?: string | null;
   state?: FloorState | null;
   heating?: boolean;
+  /** Laying, format, direction and frieze; missing = the material's standard. */
+  layout?: FloorLayout | null;
+  /** The floor's colour as bought (code, make); the hex is `tint`. */
+  paint?: PaintSpec | null;
 }
 
 export interface FloorMapShape {
@@ -255,6 +260,10 @@ export interface FloorMapShape {
   floorState?: FloorState | null;
   /** Underfloor heating in this room — drawn as a dashed zone and listed in the legend. */
   floorHeating?: boolean;
+  /** Laying, format, direction and frieze of the room's floor (mirrored to floor_spec.layout). */
+  floorLayout?: FloorLayout | null;
+  /** The floor's colour as bought; its hex is surfaceTint (mirrored to floor_spec.color_hex/color_paint). */
+  floorPaint?: PaintSpec | null;
   /** Floor zones inside the room (golvzoner), each with its own material and state. */
   floorZones?: FloorZone[];
 

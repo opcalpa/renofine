@@ -11247,7 +11247,7 @@ i stället för avfasat på utsidan (bågen ritas inte som vägg).
 
 ---
 id: floor-materials-look-like-what-they-are
-status: doing
+status: done
 priority: P1
 tags: [spaceplanner, design, 3d, pelare-visuell, carl-request]
 created: 2026-10-11
@@ -11287,6 +11287,16 @@ kakel 150×150, klinker 300×600, natursten 400×800. Utzoomat glesas linjerna (
 chevronen) i stället för att bli brus. Motbevisförsök: kan en fast ruta räcka? Nej, riktningen
 följer nu rummet och 3D är inte längre platt. **Kvar:** (b) kontroller (läggning/riktning/format/fris),
 lagring i floor_spec + zon; (c) `PaintPicker` på golvet.
+**Steg (b)+(c) KLART 2026-10-12 (Opus):** Golvdetaljer har under materialet Läggning (klinker/kakel/sten:
+Rak/Förskjuten/Diagonal), Format (stav 7×49 … 22×220, plattor 5×5 … 60×120 cm), Riktning (längs längsta
+väggen/tvärs) och Fris (trägolv, av/på, bredd = två stavar). Förval enligt designsessionen: fiskben får fris,
+platta med längd ≥ 2× bredd läggs förskjutet (halvt förband). `floorPieces()` + `drawFloor()` i
+floorPattern.ts — frisen ligger innanför väggytan, stavar längs varje vägg med gering i hörnen; plan och 3D
+ritar ur samma funktion. Golvets färg: PaintPicker (hex skriver tonen, kod/fabrikat i `floorPaint`).
+Lagras på rummet (`floorLayout`, `floorPaint`) och zonen (`layout`, `paint`), speglas till floor_spec
+(`layout`, `color_hex`, `color_paint`); nytt material nollställer läggning och färg. Verifierat i gästdemot
+(fiskben+fris, tvärs, klinker förskjuten, diagonal 60×60, 3D), golv-e2e gröna. Kvar: legendens ruta visar
+materialets standard, inte vald läggning.
 
 ---
 id: planner-view-switch-three-names

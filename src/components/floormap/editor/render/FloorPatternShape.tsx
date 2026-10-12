@@ -7,7 +7,7 @@
 import React from 'react';
 import { Shape } from 'react-konva';
 import type Konva from 'konva';
-import { drawFloorPattern, floorRun, reach, PATTERN_STROKE, type FloorPattern } from '../../canvas/utils/floorPattern';
+import { drawFloor, PATTERN_STROKE, type FloorPattern } from '../../canvas/utils/floorPattern';
 import { worldPerMm } from '../core/units';
 
 interface Pt {
@@ -24,8 +24,6 @@ export const FloorPatternShape: React.FC<{
 }> = ({ points, pattern, zoom, opacity }) => {
   const perMm = worldPerMm();
   const mm = points.map((p) => ({ x: p.x / perMm, y: p.y / perMm }));
-  const run = floorRun(mm);
-  const radius = reach(run.origin, mm);
   return (
     <Shape
       listening={false}
@@ -39,13 +37,7 @@ export const FloorPatternShape: React.FC<{
         ctx.closePath();
         ctx.clip();
         ctx.scale(perMm, perMm);
-        drawFloorPattern(ctx, pattern, {
-          origin: run.origin,
-          angle: run.angle,
-          radius,
-          pxPerMm: perMm * zoom,
-          stroke: PATTERN_STROKE,
-        });
+        drawFloor(ctx, pattern, mm, { pxPerMm: perMm * zoom, stroke: PATTERN_STROKE });
         ctx.restore();
       }}
     />
