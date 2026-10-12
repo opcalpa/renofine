@@ -39,7 +39,17 @@ export function WallMesh({ wall, renderData, isSelected, onClick, onDoubleClick 
     const make = (color: string) =>
       new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
     if (isSelected) {
-      const selected = make(SELECTED_COLOR);
+      // Welded walls overlap at corners: one wall's end face lies in the other's
+      // long face, and coplanar faces flicker as the camera moves. Pulled toward
+      // the camera, the selected wall wins every tie.
+      const selected = new THREE.MeshStandardMaterial({
+        color: SELECTED_COLOR,
+        roughness: 0.85,
+        metalness: 0,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -4,
+      });
       const all = [selected, selected, selected, selected, selected, selected];
       return { upper: all, frontLow: all, backLow: all, bothLow: all };
     }
