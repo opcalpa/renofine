@@ -11428,3 +11428,14 @@ sovrum 7,3 −1 %, bastu −14 %; sovrum 9,3 +99 % = entrén saknar frö i facit
 INNE i rummen ("3,50" med sin linje) stänger in fröna. Tryckta planer behåller linjedetektorn; fröväxten är
 skissvägen. Överlägg `utfall-2026-10-12/*-steg1.png`. Kvar till steg 2: väggens hålrum hamnar i
 grannrummet (smala armar) → öppna bort armar smalare än en dörr innan polygonen spåras.
+**Steg 2 PÅBÖRJAT 2026-10-12 (Opus):** modulen `src/lib/rasterPlan/seeds.ts` (`seedRooms`, ren, körs i
+webbläsaren) + `evals/run-floorplan-raster-sketch.mjs` som kör HELA kedjan: modellens frön → rum →
+`toPlanWalls` (PDF-importens egen väggbyggare, `outlineWalls` gör väggarna ur rummen) → väggar/dörrar i mm.
+Rummets golv = regionen stängd över möbelstreck, hål fyllda, armar in i väggens hålrum borttagna, ortogonalt
+hölje (varje rad/kolumn en sammanhängande sträcka, aldrig in i grannrummet), kontur på grovt rutnät (1,5 %)
+så rummen blir rätvinkliga. Dörrlinje = där två rum möts utan bläck; rätas till axeln inom 10° (hostOpenings
+kräver 2°). Utfall (`utfall-2026-10-12/*-steg2-kedjan.png`): H4 läser som en plan (sovrum, family, deck,
+master rätt), H1 rummen på rätt plats men (1) trappsteg där två rum möts på öppet golv, (2) möbler i HÖRN
+(säng + garderob) gör hack, (3) 1–3 av ~10 dörrar hamnar i väggarna, (4) WC:t blir litet (toaletten fyller
+det). NÄSTA: räta rummens kanter mot skissens långa bläcklinjer (linjedetektorns segment finns redan) — löser
+1 och 2; dörrar: sök dörrlinjen mot väggen med 300 mm tolerans i stället för 150. Inte i appen än.

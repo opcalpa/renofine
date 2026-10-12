@@ -1,0 +1,566 @@
+/**
+ * Rooms out of a HAND-DRAWN plan by seeded growth over the ink.
+ *
+ * A sketch has no wall pairs to find: walls wobble, furniture is drawn as
+ * heavily as walls, doors are gaps. What a sketch does have is written room
+ * names. So: one seed per room, where its name is written (the vision model
+ * answers that — it can read, it cannot measure). Every seed grows through the
+ * white at the same pace, slower the narrower the floor, so two rooms meet IN
+ * the door between them, and furniture is just ink the growth flows around.
+ * A closed white area no seed reaches is a room nobody named.
+ *
+ * Out: per room a rectilinear-ish outline, plus the lines where two rooms meet
+ * without ink between them (doors, or passages when the meeting is long).
+ * Pixels in, pixels out; the caller decides mm per pixel.
+ *
+ * Measured on four sketches (evals/run-floorplan-raster-seeds.mjs): the line
+ * detector gets 0 of 4; this gets every named room. Printed estate-agent plans
+ * keep the line detector — dimension lines inside their rooms wall the seeds in.
+ *
+ * Pure: no DOM, no Node APIs.
+ */
+
+import { otsu, toGray, type RasterImage } from './lines.ts';
+import { traceOutline, type Point } from '../vectorPlan/rooms.ts';
+
+export interface RoomSeed {
+  name: string;
+  /** Where the room's name is written, pixels. */
+  x: number;
+  y: number;
+}
+
+export interface SeededRoom {
+  name: string;
+  /** True for a closed area no seed reached ("Rum utan namn"). */
+  unnamed: boolean;
+  /** Floor outline, pixels, clockwise in image space. */
+  points: Point[];
+  areaPx: number;
+}
+
+export interface MeetLine {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  /** Rooms on each side: indexes into rooms, or -1 for outside. */
+  a: number;
+  b: number;
+}
+
+export interface SeededPlan {
+  width: number;
+  height: number;
+  rooms: SeededRoom[];
+  /** Two rooms (or a room and the outside) meeting across a door-wide gap. */
+  doors: MeetLine[];
+  /** Meeting across more than a door's width: an opening without a door. */
+  passages: MeetLine[];
+  /** Per pixel: 0 ink/unclaimed, -1 outside, else room index + 1. */
+  labels: Int32Array;
+}
+
+export interface SeedOptions {
+  threshold?: number;
+  /** Floor wider than this share of the sheet counts as open (default 4 %). */
+  capShare?: number;
+  /** Slowdown near ink (default 3). */
+  k?: number;
+  /** Smallest unnamed room, share of the sheet (default 0.5 %). */
+  minRoomShare?: number;
+}
+
+const OUTSIDE = -1;
+
+function neighbours(i: number, W: number, H: number): number[] {
+  const x = i % W, y = (i / W) | 0;
+  return [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1];
+}
+
+/** Chamfer distance to the nearest ink pixel, capped. */
+function distanceToInk(wall: Uint8Array, W: number, H: number, cap: number): Float32Array {
+  const d = new Float32Array(W * H).fill(cap);
+  for (let i = 0; i < W * H; i++) if (wall[i]) d[i] = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    let v = d[i];
+    if (x > 0) v = Math.min(v, d[i - 1] + 1);
+    if (y > 0) {
+      v = Math.min(v, d[i - W] + 1);
+      if (x > 0) v = Math.min(v, d[i - W - 1] + 1.4);
+      if (x < W - 1) v = Math.min(v, d[i - W + 1] + 1.4);
+    }
+    d[i] = v;
+  }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+    const i = y * W + x;
+    let v = d[i];
+    if (x < W - 1) v = Math.min(v, d[i + 1] + 1);
+    if (y < H - 1) {
+      v = Math.min(v, d[i + W] + 1);
+      if (x < W - 1) v = Math.min(v, d[i + W + 1] + 1.4);
+      if (x > 0) v = Math.min(v, d[i + W - 1] + 1.4);
+    }
+    d[i] = v;
+  }
+  return d;
+}
+
+/** Min-heap of (cost, pixel). */
+class Heap {
+  private i: number[] = [];
+  private c: number[] = [];
+  get size() {
+    return this.i.length;
+  }
+  push(cost: number, px: number) {
+    const { i, c } = this;
+    i.push(px);
+    c.push(cost);
+    let k = i.length - 1;
+    while (k > 0) {
+      const p = (k - 1) >> 1;
+      if (c[p] <= c[k]) break;
+      [i[p], i[k]] = [i[k], i[p]];
+      [c[p], c[k]] = [c[k], c[p]];
+      k = p;
+    }
+  }
+  pop(): [number, number] {
+    const { i, c } = this;
+    const top: [number, number] = [i[0], c[0]];
+    const li = i.pop()!, lc = c.pop()!;
+    if (i.length) {
+      i[0] = li;
+      c[0] = lc;
+      let k = 0;
+      for (;;) {
+        const l = 2 * k + 1, r = l + 1;
+        let m = k;
+        if (l < i.length && c[l] < c[m]) m = l;
+        if (r < i.length && c[r] < c[m]) m = r;
+        if (m === k) break;
+        [i[m], i[k]] = [i[k], i[m]];
+        [c[m], c[k]] = [c[k], c[m]];
+        k = m;
+      }
+    }
+    return top;
+  }
+}
+
+export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOptions = {}): SeededPlan {
+  const W = img.width, H = img.height, N = W * H, S = Math.max(W, H);
+  const gray = toGray(img);
+  const thr = options.threshold ?? otsu(gray);
+
+  // Ink, with a 1-px bridge over hairline breaks in a pen stroke.
+  const ink = new Uint8Array(N);
+  for (let i = 0; i < N; i++) ink[i] = gray[i] < thr ? 1 : 0;
+  const r0 = Math.max(1, Math.round(0.002 * S));
+  const wall = new Uint8Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let v = 0;
+    for (let dy = -r0; dy <= r0 && !v; dy++) for (let dx = -r0; dx <= r0; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx >= 0 && yy >= 0 && xx < W && yy < H && ink[yy * W + xx]) {
+        v = 1;
+        break;
+      }
+    }
+    wall[y * W + x] = v;
+  }
+
+  const cap = Math.round((options.capShare ?? 0.04) * S);
+  const K = options.k ?? 3;
+  const dist = distanceToInk(wall, W, H, cap);
+
+  // Seeds: a written name sits on ink and in the clutter around it. Move to the
+  // most open floor nearby, then climb to a local top of clearance, so the
+  // first steps are not through a pocket between letters.
+  const snap = (x: number, y: number): number | null => {
+    const R = Math.round(0.03 * S);
+    let best: number | null = null, bd = Infinity;
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const xx = x + dx, yy = y + dy;
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+      const i = yy * W + xx;
+      if (wall[i]) continue;
+      const d = -dist[i] + 0.15 * Math.hypot(dx, dy);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    return best;
+  };
+  const climb = (start: number): number => {
+    let i = start;
+    for (let n = 0; n < W + H; n++) {
+      const x = i % W, y = (i / W) | 0;
+      let best = i;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx;
+        if (dist[j] > dist[best]) best = j;
+      }
+      if (best === i) return i;
+      i = best;
+    }
+    return i;
+  };
+
+  // label: 0 = none yet, OUTSIDE, or seed index + 1 (rooms numbered later).
+  const label = new Int32Array(N);
+  const cost = new Float64Array(N).fill(Infinity);
+  const heap = new Heap();
+  const start = (i: number, l: number) => {
+    cost[i] = 0;
+    label[i] = l;
+    heap.push(0, i);
+  };
+  // The sheet's corners belong to the outside, so a room open to the edge (a
+  // porch, a deck) does not take the whole page.
+  for (const [x, y] of [[1, 1], [W - 2, 1], [1, H - 2], [W - 2, H - 2]]) {
+    const i = y * W + x;
+    if (!wall[i]) start(i, OUTSIDE);
+  }
+  seeds.forEach((s, k) => {
+    const j = snap(Math.round(s.x), Math.round(s.y));
+    if (j != null) start(climb(j), k + 1);
+  });
+  while (heap.size) {
+    const [i, c0] = heap.pop();
+    if (c0 > cost[i]) continue;
+    for (const j of neighbours(i, W, H)) {
+      if (j < 0 || wall[j]) continue;
+      const c = c0 + 1 + (K * cap) / Math.max(dist[j], 1);
+      if (c < cost[j]) {
+        cost[j] = c;
+        label[j] = label[i];
+        heap.push(c, j);
+      }
+    }
+  }
+
+  const names = seeds.map((s) => ({ name: s.name, unnamed: false }));
+  findUnnamedRooms(label, wall, dist, W, H, (options.minRoomShare ?? 0.005) * N, names);
+
+  // Rooms: the floor includes the furniture standing on it, so first close
+  // over furniture strokes and fill what they enclose; then drop the narrow
+  // arms a growth pushes into a wall's hollow; keep the main piece.
+  const close = Math.max(2, Math.round(0.012 * S));
+  const arm = Math.max(2, Math.round(0.005 * S));
+  const rooms: SeededRoom[] = [];
+  const roomOf = new Int32Array(names.length + 1).fill(-1);
+  const kept = new Int32Array(N);
+  names.forEach((n, k) => {
+    const id = k + 1;
+    const mask = floorMask(label, id, W, H, close, arm);
+    let area = 0;
+    for (let i = 0; i < N; i++) if (mask[i]) area++;
+    if (!area) return;
+    const outline = squareOutline(mask, W, H, Math.max(2, Math.round(0.015 * S)));
+    if (outline.length < 3) return;
+    roomOf[id] = rooms.length;
+    for (let i = 0; i < N; i++) if (mask[i] && !kept[i]) kept[i] = rooms.length + 1;
+    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area });
+  });
+
+  // Final labels in room numbering; arms trimmed off count as no room.
+  const labels = new Int32Array(N);
+  for (let i = 0; i < N; i++) {
+    const l = label[i];
+    labels[i] = l === OUTSIDE ? OUTSIDE : l > 0 && roomOf[l] >= 0 && kept[i] === roomOf[l] + 1 ? roomOf[l] + 1 : 0;
+  }
+  const { doors, passages } = meetLines(labels, W, H, Math.round(0.07 * S));
+  return { width: W, height: H, rooms, doors, passages, labels };
+}
+
+/**
+ * A closed white area no seed reached is a room nobody named — a hall behind a
+ * drawn door, the main room of a sketch where only the garage is written. Not:
+ * the paper inside a drawn frame (spans most of the sheet), a wall's hollow
+ * (narrow everywhere), furniture or a closet drawn inside one room (meets only
+ * that room across the ink).
+ */
+function findUnnamedRooms(
+  label: Int32Array,
+  wall: Uint8Array,
+  dist: Float32Array,
+  W: number,
+  H: number,
+  minPx: number,
+  names: { name: string; unnamed: boolean }[]
+) {
+  const N = W * H, S = Math.max(W, H);
+  const seen = new Uint8Array(N);
+  const stack = new Int32Array(N);
+  for (let s0 = 0; s0 < N; s0++) {
+    if (seen[s0] || wall[s0] || label[s0]) continue;
+    let sp = 0, border = false;
+    const px: number[] = [];
+    stack[sp++] = s0;
+    seen[s0] = 1;
+    while (sp) {
+      const i = stack[--sp];
+      px.push(i);
+      const x = i % W, y = (i / W) | 0;
+      if (x === 0 || y === 0 || x === W - 1 || y === H - 1) border = true;
+      for (const j of neighbours(i, W, H)) if (j >= 0 && !seen[j] && !wall[j] && !label[j]) {
+        seen[j] = 1;
+        stack[sp++] = j;
+      }
+    }
+    if (border || px.length < minPx) continue;
+    let x0 = W, y0 = H, x1 = 0, y1 = 0, open = 0;
+    for (const i of px) {
+      const x = i % W, y = (i / W) | 0;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      open = Math.max(open, dist[i]);
+    }
+    if (x1 - x0 > 0.75 * W && y1 - y0 > 0.75 * H) continue;
+    if (open < 0.015 * S) continue;
+    const reach = Math.max(4, Math.round(0.025 * S));
+    const touch = new Set<number>();
+    for (const i of px) {
+      const x = i % W, y = (i / W) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const n0 = (y + dy) * W + x + dx;
+        if (n0 < 0 || n0 >= N || !wall[n0]) continue;
+        for (let k = 2; k <= reach; k++) {
+          const xx = x + dx * k, yy = y + dy * k;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) {
+            touch.add(OUTSIDE);
+            break;
+          }
+          const j = yy * W + xx;
+          if (wall[j]) continue;
+          if (label[j]) touch.add(label[j]);
+          break;
+        }
+      }
+    }
+    if (touch.size <= 1 && !touch.has(OUTSIDE)) continue;
+    names.push({ name: '', unnamed: true });
+    for (const i of px) label[i] = names.length;
+  }
+}
+
+function orthoHull(m: Uint8Array, label: Int32Array, id: number, W: number, H: number) {
+  const free = (i: number) => !(label[i] && label[i] !== id);
+  for (let pass = 0; pass < 3; pass++) {
+    let changed = false;
+    for (let y = 0; y < H; y++) {
+      let a = -1, b = -1;
+      for (let x = 0; x < W; x++) if (m[y * W + x]) { if (a < 0) a = x; b = x; }
+      if (a < 0) continue;
+      // Fill the gaps between pieces of this row, unless another room is in the gap.
+      let x = a;
+      while (x <= b) {
+        if (m[y * W + x]) { x++; continue; }
+        let e = x; while (e <= b && !m[y * W + e]) e++;
+        let ok = true; for (let k = x; k < e; k++) if (!free(y * W + k)) { ok = false; break; }
+        if (ok) { for (let k = x; k < e; k++) m[y * W + k] = 1; changed = true; }
+        x = e;
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      let a = -1, b = -1;
+      for (let y = 0; y < H; y++) if (m[y * W + x]) { if (a < 0) a = y; b = y; }
+      if (a < 0) continue;
+      let y = a;
+      while (y <= b) {
+        if (m[y * W + x]) { y++; continue; }
+        let e = y; while (e <= b && !m[e * W + x]) e++;
+        let ok = true; for (let k = y; k < e; k++) if (!free(k * W + x)) { ok = false; break; }
+        if (ok) { for (let k = y; k < e; k++) m[k * W + x] = 1; changed = true; }
+        y = e;
+      }
+    }
+    if (!changed) break;
+  }
+}
+
+/**
+ * The outline of a mask on a coarse grid: a cell is floor when most of it is.
+ * Rectilinear by construction — a sketched wall a few degrees off square
+ * becomes a straight wall, not a sawn diagonal.
+ */
+function squareOutline(mask: Int32Array, W: number, H: number, cell: number): Point[] {
+  const gw = Math.ceil(W / cell), gh = Math.ceil(H / cell);
+  const grid = new Int32Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    let n = 0, on = 0;
+    for (let y = gy * cell; y < Math.min(H, (gy + 1) * cell); y++) for (let x = gx * cell; x < Math.min(W, (gx + 1) * cell); x++) {
+      n++;
+      if (mask[y * W + x]) on++;
+    }
+    grid[gy * gw + gx] = on * 2 >= n ? 1 : 0;
+  }
+  return traceOutline(grid, gw, gh, 1).map((p) => ({ x: Math.min(W, p.x * cell), y: Math.min(H, p.y * cell) }));
+}
+
+/** Grow (or, with grow = false, shrink) a mask by r pixels. */
+function morph(mask: Uint8Array, W: number, H: number, r: number, grow: boolean): Uint8Array {
+  const N = W * H;
+  const src = new Uint8Array(N);
+  // Distance from the pixels that stay put: the mask when growing, its outside when shrinking.
+  for (let i = 0; i < N; i++) src[i] = grow ? mask[i] : mask[i] ? 0 : 1;
+  const d = distanceToInk(src, W, H, r + 2);
+  const out = new Uint8Array(N);
+  for (let i = 0; i < N; i++) out[i] = grow ? (d[i] <= r ? 1 : 0) : (d[i] > r ? 1 : 0);
+  return out;
+}
+
+/**
+ * The floor of region `id`: closed over furniture strokes and holes filled
+ * (furniture stands on the floor), arms narrower than 2·arm removed, and only
+ * the largest piece kept.
+ */
+function floorMask(label: Int32Array, id: number, W: number, H: number, close: number, arm: number): Int32Array {
+  const N = W * H;
+  let m: Uint8Array = new Uint8Array(N);
+  for (let i = 0; i < N; i++) m[i] = label[i] === id ? 1 : 0;
+  // Closing: grow then shrink — bridges strokes thinner than 2·close.
+  m = morph(morph(m, W, H, close, true), W, H, close, false);
+  // A closing may not take what other regions own.
+  for (let i = 0; i < N; i++) if (label[i] && label[i] !== id) m[i] = 0;
+  // Fill holes: whatever the outside cannot reach without crossing the mask.
+  const reach = new Uint8Array(N);
+  const stack: number[] = [];
+  for (let x = 0; x < W; x++) for (const y of [0, H - 1]) { const i = y * W + x; if (!m[i] && !reach[i]) { reach[i] = 1; stack.push(i); } }
+  for (let y = 0; y < H; y++) for (const x of [0, W - 1]) { const i = y * W + x; if (!m[i] && !reach[i]) { reach[i] = 1; stack.push(i); } }
+  while (stack.length) {
+    const i = stack.pop()!;
+    for (const j of neighbours(i, W, H)) if (j >= 0 && !m[j] && !reach[j]) { reach[j] = 1; stack.push(j); }
+  }
+  for (let i = 0; i < N; i++) if (!reach[i] && !(label[i] && label[i] !== id)) m[i] = 1;
+  // Opening: shrink then grow — drops arms into a wall's hollow.
+  const opened = morph(morph(m, W, H, arm, false), W, H, arm, true);
+  for (let i = 0; i < N; i++) opened[i] = opened[i] && m[i] ? 1 : 0;
+  // Rooms in a plan are rectilinear: make every row and column of the room
+  // one unbroken run (an orthogonal hull), so a bed or a counter against the
+  // wall is floor of the room, not a notch in it. Never into another room.
+  orthoHull(opened, label, id, W, H);
+  // Largest piece.
+  const comp = new Int32Array(N);
+  let best = 0, bestSize = 0, next = 0;
+  for (let s0 = 0; s0 < N; s0++) {
+    if (!opened[s0] || comp[s0]) continue;
+    const c = ++next;
+    let size = 0;
+    const st = [s0];
+    comp[s0] = c;
+    while (st.length) {
+      const i = st.pop()!;
+      size++;
+      for (const j of neighbours(i, W, H)) if (j >= 0 && opened[j] && !comp[j]) { comp[j] = c; st.push(j); }
+    }
+    if (size > bestSize) { bestSize = size; best = c; }
+  }
+  const out = new Int32Array(N);
+  for (let i = 0; i < N; i++) out[i] = comp[i] === best && best ? 1 : 0;
+  return out;
+}
+
+/**
+ * Where two regions touch with no ink between them: the line they meet on.
+ * Pixel pairs are grouped per pair of regions and per run; a run as long as a
+ * door is a door, longer is a passage (an open plan, a wide opening).
+ */
+function meetLines(labels: Int32Array, W: number, H: number, doorMax: number): { doors: MeetLine[]; passages: MeetLine[] } {
+  const groups = new Map<string, Point[]>();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const a = labels[y * W + x];
+    if (!a) continue;
+    for (const [dx, dy] of [[1, 0], [0, 1]]) {
+      if (x + dx >= W || y + dy >= H) continue;
+      const b = labels[(y + dy) * W + x + dx];
+      if (!b || b === a) continue;
+      if (a === OUTSIDE && b === OUTSIDE) continue;
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+      let g = groups.get(key);
+      if (!g) groups.set(key, (g = []));
+      g.push({ x: x + dx / 2 + 0.5, y: y + dy / 2 + 0.5 });
+    }
+  }
+  const doors: MeetLine[] = [], passages: MeetLine[] = [];
+  for (const [key, pts] of groups) {
+    const [a, b] = key.split('|').map(Number);
+    // Split into runs: points further apart than a few pixels are another opening.
+    for (const run of clusters(pts, 4)) {
+      if (run.length < 3) continue;
+      const line = squareUp(principalLine(run));
+      const len = Math.hypot(line.x2 - line.x1, line.y2 - line.y1);
+      const m: MeetLine = { ...line, a: a === OUTSIDE ? -1 : a - 1, b: b === OUTSIDE ? -1 : b - 1 };
+      (len <= doorMax ? doors : passages).push(m);
+    }
+  }
+  return { doors, passages };
+}
+
+/** A sketched line within 10° of an axis is that axis (walls are squared the same way). */
+function squareUp(l: { x1: number; y1: number; x2: number; y2: number }) {
+  const dx = l.x2 - l.x1, dy = l.y2 - l.y1, L = Math.hypot(dx, dy);
+  const mx = (l.x1 + l.x2) / 2, my = (l.y1 + l.y2) / 2, sin10 = Math.sin((10 * Math.PI) / 180);
+  if (Math.abs(dy) <= L * sin10) return { x1: mx - L / 2, y1: my, x2: mx + L / 2, y2: my };
+  if (Math.abs(dx) <= L * sin10) return { x1: mx, y1: my - L / 2, x2: mx, y2: my + L / 2 };
+  return l;
+}
+
+function clusters(pts: Point[], gap: number): Point[][] {
+  const out: Point[][] = [];
+  const left = new Set(pts.map((_, i) => i));
+  const cell = (p: Point) => `${Math.floor(p.x / gap)},${Math.floor(p.y / gap)}`;
+  const grid = new Map<string, number[]>();
+  pts.forEach((p, i) => {
+    const k = cell(p);
+    const g = grid.get(k);
+    if (g) g.push(i);
+    else grid.set(k, [i]);
+  });
+  for (const s of pts.keys()) {
+    if (!left.has(s)) continue;
+    left.delete(s);
+    const run = [pts[s]];
+    const queue = [s];
+    while (queue.length) {
+      const i = queue.pop()!;
+      const cx = Math.floor(pts[i].x / gap), cy = Math.floor(pts[i].y / gap);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        for (const j of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
+          if (!left.has(j) || Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y) > gap) continue;
+          left.delete(j);
+          run.push(pts[j]);
+          queue.push(j);
+        }
+      }
+    }
+    out.push(run);
+  }
+  return out;
+}
+
+/** The segment a cloud of points lies along (principal axis, end to end). */
+function principalLine(pts: Point[]): { x1: number; y1: number; x2: number; y2: number } {
+  const n = pts.length;
+  const mx = pts.reduce((s, p) => s + p.x, 0) / n, my = pts.reduce((s, p) => s + p.y, 0) / n;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const p of pts) {
+    sxx += (p.x - mx) ** 2;
+    syy += (p.y - my) ** 2;
+    sxy += (p.x - mx) * (p.y - my);
+  }
+  const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  const ux = Math.cos(ang), uy = Math.sin(ang);
+  let lo = Infinity, hi = -Infinity;
+  for (const p of pts) {
+    const t = (p.x - mx) * ux + (p.y - my) * uy;
+    lo = Math.min(lo, t);
+    hi = Math.max(hi, t);
+  }
+  return { x1: mx + ux * lo, y1: my + uy * lo, x2: mx + ux * hi, y2: my + uy * hi };
+}

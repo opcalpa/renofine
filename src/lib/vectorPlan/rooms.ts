@@ -776,7 +776,7 @@ function labelRegions(g: Grid, outside: Uint8Array): { labels: Int32Array; sizes
 }
 
 /** Outline of one labeled region as a rectilinear polygon in grid units. */
-function traceOutline(labels: Int32Array, w: number, h: number, id: number): Point[] {
+export function traceOutline(labels: Int32Array, w: number, h: number, id: number): Point[] {
   // Collect directed boundary edges with the region on the right, then chain them.
   const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && labels[y * w + x] === id;
   const next = new Map<string, Point>();
