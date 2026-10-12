@@ -11818,3 +11818,33 @@ känns hela importen opålitlig, fast nittio procent blev rätt.
 
 **Motbevisförsök:** kollade om "fyll rummet" redan finns i rumsverktyget. Inte undersökt fullt; byggaren
 ska först kolla `editor/tools/` efter ett klicka-i-område-läge.
+
+---
+id: startsida-ett-fonster
+status: todo
+priority: P2
+tags: [growth, startsida, designbeslut, carl, fran-test]
+created: 2026-10-12
+---
+## Startsidan som ett fönster: planen direkt i heron, resten bort
+
+Carl 2026-10-12: startsidan känns som dåtidens SaaS (löften, siffror, elva sektioner).
+Resonemang och alternativ i /Users/calpa/Developer/Renofine/docs/startsida-omtanke-2026-10.md.
+
+**Fakta:** 49 besökare på renofine.com sedan 27 aug, 4 skrev i "Vad ska du renovera", 3 fick
+plan, 1 konto. Heron har två dörrar: en chatt med förskrivna svar och en riktig inmatning som
+leder bort till /start. Planen (spann, ROT, ordning, glömt, frågor) finns redan och är sidans
+starkaste show-not-tell, men ligger bakom en navigering.
+
+**Väntar på Carls beslut:**
+1. Målgrupp för heron: firmaägaren (läckaget, kvitto till fakturarad) eller hemägaren/designern
+   (planen, planeraren)?
+2. Steg D först (byt bara heron: bort med manus-chatten, planen renderas inline) eller direkt A
+   (hela sidan blir en skärm, resten till /funktioner)?
+3. Ska "släpp ett kvitto" bli en andra inmatning i samma ruta (A+)? Kräver gäst-kvittotolkning.
+
+**Rollväxlare avråds** (tre skyltfönster, ingen trafik att lära av, rollen syns i inputen).
+
+**Motbevisförsök:** kollade om de tomma produktramarna i skärmbilden var trasiga bilder.
+Nej, alla laddar vid scroll; det var lazy-loading i helsidesdumpen. Kollade om starter-flödet
+redan renderar planen på startsidan. Nej, den navigerar till /start.
