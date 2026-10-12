@@ -65,6 +65,7 @@ import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, ca
 import { wallFrame, projectOntoWall, openingHeights } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
+import { ElevationWorktops } from './elevation/ElevationWorktops';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
 import { bandMaterial, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
@@ -72,6 +73,7 @@ import { saveShapesForPlan } from './utils/plans';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
 import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
+import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
 
 interface RoomElevationViewProps {
   room: FloorMapShape;
@@ -635,12 +637,6 @@ function analyzeRoomSegments(
 /** Screen px within which a dragged object catches an edge or a height. */
 const ELEVATION_SNAP_PX = 8;
 
-const directionColors: Record<WallDirection, string> = {
-  north: '#3b82f6', // Blue
-  east: '#10b981',  // Green
-  south: '#f59e0b', // Amber
-  west: '#8b5cf6',  // Purple
-};
 
 /**
  * Get fill color for object category in elevation view
@@ -2026,14 +2022,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         <div className="flex items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                style={{
-                  backgroundColor: currentSegment ? directionColors[currentSegment.direction] : '#888',
-                  color: 'white',
-                }}
-                className="hover:opacity-90 gap-2"
-              >
+              <Button variant="outline" className="gap-2">
                 {currentSegment?.label || t('roomElevation.wall', 'Wall')}
                 <span className="opacity-80">
                   {getDirectionIcon(currentSegment?.direction || 'north')}
@@ -2049,10 +2038,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   className="flex items-center justify-between gap-3 cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
-                    <div
-                      className="w-3 h-3 rounded-full"
-                      style={{ backgroundColor: directionColors[seg.direction] }}
-                    />
                     <span className={index === currentSegmentIndex ? 'font-semibold' : ''}>
                       {seg.label}
                     </span>
@@ -2586,13 +2571,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   fill={visualization.hasWall
                     ? (facePaint
                       ? facePaint
-                      : (room?.color
-                        ? room.color.replace(/[\d.]+\)$/, '0.15)') // Make room color very subtle
-                        : '#e5e7eb'))
+                      : OBJECT_STYLE.paper)
                     : '#fafafa'}
                   opacity={visualization.hasWall && facePaint ? 0.55 : 1}
-                  stroke={directionColors[currentSegment.direction]}
-                  strokeWidth={visualization.hasWall ? 3 : 2}
+                  stroke={OBJECT_STYLE.ink}
+                  strokeWidth={(visualization.hasWall ? 1.5 : 1) / zoom}
                   dash={visualization.hasWall ? undefined : [10, 5]}
                   // Double-click the wall itself: Väggdetaljer, on the face you see.
                   onDblClick={editorV2 && currentSegment.wall ? openWallDetails : undefined}
@@ -2788,8 +2771,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   const openingX = visualization.wallX + opening.positionT * visualization.wallWidth - openingWidth / 2;
                   const openingY = visualization.wallY + visualization.wallHeight - openingHeight - (openingFromFloor * visualization.effectiveScale);
 
-                  const openingColor = isWindow ? '#0284c7' : isSlidingDoor ? '#10b981' : '#8b5cf6';
-                  const openingFill = isWindow ? '#bae6fd' : isSlidingDoor ? '#d1fae5' : '#e9d5ff';
+                  // The opening is a hole in the drawing: paper (glass a shade off it),
+                  // an ink edge, and its label and measures in the grey of the hidden line.
+                  const openingColor = OBJECT_STYLE.hiddenInk;
+                  const openingFill = isWindow ? '#f3f5f6' : OBJECT_STYLE.paper;
 
                   // v2 openings (store shape type 'opening') are editable here:
                   // slide along the wall, and select for width/flip/delete.
@@ -2865,11 +2850,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         width={openingWidth}
                         height={openingHeight}
                         fill={openingFill}
-                        stroke={isOpeningSelected ? '#22c55e' : openingColor}
-                        strokeWidth={isOpeningSelected ? 3 : 2}
-                        shadowColor={isOpeningSelected ? '#22c55e' : undefined}
-                        shadowBlur={isOpeningSelected ? 8 : 0}
-                        shadowOpacity={isOpeningSelected ? 0.4 : 0}
+                        stroke={isOpeningSelected ? '#2563eb' : OBJECT_STYLE.ink}
+                        strokeWidth={(isOpeningSelected ? 1.5 : 1.15) / zoom}
                       />
                       {/* Opening label */}
                       <KonvaText
@@ -3005,6 +2987,19 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     </Group>
                   );
                 })()}
+
+                {visualization.wall && (
+                  <ElevationWorktops
+                    objects={segmentObjects}
+                    wall={visualization.wall}
+                    wallX={visualization.wallX}
+                    wallY={visualization.wallY}
+                    wallLengthMM={visualization.wallLengthMM}
+                    wallHeightMM={visualization.wallHeightMM}
+                    scale={visualization.effectiveScale}
+                    zoom={zoom}
+                  />
+                )}
 
                 {/* Wall-attached objects (furniture, cabinets, etc.) - DRAGGABLE for bidirectional sync */}
                 {segmentObjects.map((obj) => {
@@ -3631,9 +3626,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   x={visualization.wallX + visualization.wallWidth / 2 - 60}
                   y={visualization.wallY + visualization.wallHeight + 30}
                   text={`${currentSegment.label} · ${getDirectionIcon(currentSegment.direction)} ${t(`directions.${currentSegment.direction}`, currentSegment.direction).toUpperCase()}`}
-                  fontSize={16}
-                  fontStyle="bold"
-                  fill={directionColors[currentSegment.direction]}
+                  fontSize={12}
+                  fill={OBJECT_STYLE.hiddenInk}
                 />
               </>
             )}
@@ -3778,12 +3772,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             className={cn(
               "w-2.5 h-2.5 rounded-full transition-all",
               index === currentSegmentIndex
-                ? "scale-125"
+                ? "scale-125 bg-foreground"
                 : "bg-gray-300 hover:bg-gray-400"
             )}
-            style={{
-              backgroundColor: index === currentSegmentIndex ? directionColors[seg.direction] : undefined,
-            }}
             title={`${seg.label} (${t(`directions.${seg.direction}`, seg.direction)})`}
           />
         ))}
