@@ -11107,6 +11107,37 @@ mönster. Mät först: hur många rader en vägg har i Carls testprojekt efter s
 **Motbevisförsök:** döljer det kontroller? Raden VISAR läget, så inget blir osynligt; ett klick
 till för att ändra, vilket är sällsyntare än att läsa.
 
+**Mätt 2026-10-12 (testprojektet, panelhöjd 706 px):** Väggdetaljer 752 px innehåll med TOMMA sidor,
+Golvdetaljer 1 371 px (golvrutnätet ensamt 260 px), Objektdetaljer 706 px. Mock av radformen:
+`~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-12-detaljpaneler-rader/mock.html` (+ .png).
+Med rader: vägg ~545 px inklusive sockelrader som inte finns än, golv ~450 px.
+
+**Design spikad 2026-10-12 (omdömesmodellen). Bygg exakt så här, på arbetshästen:**
+1. **Raden** (`panelParts.Row`): 42 px hög, `px-4`, flex: [ruta 18 px] [etikett 13 px gray-500]
+   [värde 13 px gray-900, högerställt, `truncate`] [ChevronRight 14 px gray-400]. Hårfin linje
+   (gray-100) mellan rader. Hela raden är en `<button aria-expanded>`. Rutan finns BARA på rader
+   med kulör/material att visa (Färg, Nedre del, Sockel, Golv, Läggning, Golvets färg, Väggfärg,
+   Utseende); streckad ruta = inget valt. Mått/Konstruktion/Vad händer/Golvvärme/Zoner har ingen
+   ruta, etiketten börjar ändå på samma x. Inget valt → värdet i gray-400 ("rummets: Vit",
+   "målat hela vägen", "ingen", "nej"). En rad försvinner aldrig; den visar sitt läge.
+2. **Öppen rad:** etiketten blir gray-900 `font-medium`, pilen vrids 90°, kontrollerna under i
+   `pb-4 pl-[46px]` (i linje med etiketten). EN rad öppen i taget per panel (ny öppnar → förra
+   stängs). Klick på öppen rad stänger den. Esc stänger panelen som i dag, inte raden.
+   `SiblingOfferBar` renderas inne i den öppna raden. `PaintPicker` får prop `expanded` och visas
+   helt utfälld i en öppen rad (ingen dubbel ihopfällning). Panelen öppnas med ALLA rader stängda,
+   utom när den öppnas med avsikt: väggvyns "Ange ytskikt"-knapp öppnar direkt Färg-raden för
+   sidan man ser.
+3. **Grupper:** rubrik som dagens `Section`-titel (11 px versaler gray-500) men `pt-3.5 pb-1`, utan
+   egen ram. Vägg: Mått (ogrupperad) · "Mot <rum>" (+ "den du ser") → Färg [ovanför] · Nedre del ·
+   (Sockel när den finns) · "Mot <rum>" lika · "Väggen" → Konstruktion. Golv: "Golvet" → Golv ·
+   Läggning (rak/fiskben + format + riktning + fris i EN öppen rad) · Golvets färg · Vad händer ·
+   Golvvärme · Zoner · "Rummet" → Väggfärg. Objekt: Mått · Utseende · Status · Kommentarer
+   (värde "2 kommentarer · 1 bild"). Öppning: Typ · Mått · Gångjärn. Värdeformat: `Kakel till
+   2 050 · vit`, `167 × 2 700 mm`, `Rak 7 × 49 · längs längsta väggen`, `Gips · målad`.
+4. **Ordning att bygga:** Väggdetaljer → Golvdetaljer (värst) → Objekt → Öppning. Alla test-id på
+   kontrollerna behålls; e2e måste klicka raden först (`row-<namn>`), uppdatera specarna i samma
+   commit. Sidfot (Visa väggvy / Byt namn / Duplicera, Ta bort) oförändrad.
+
 ---
 id: opening-details-height-and-sill
 status: done
