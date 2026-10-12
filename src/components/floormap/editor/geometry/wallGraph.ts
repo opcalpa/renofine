@@ -46,6 +46,8 @@ export interface WallGraph {
 }
 
 const JUNCTION_MERGE_EPS = 0.5; // world units
+/** How far off a wall's centreline another wall's end may stop and still be a T. */
+const T_JOIN_EPS = 1; // world units
 
 const isWallShape = (s: FloorMapShape): s is FloorMapShape & { coordinates: LineCoordinates } =>
   s.type === 'wall' && !!s.coordinates && 'x1' in (s.coordinates as object);
@@ -161,6 +163,60 @@ function cornerPoints(
   return { left, right };
 }
 
+/** Junctions lying on the wall's centreline between its ends, in order from `a`. */
+function nodesAlong(wall: WallSeg, junctions: Junction[], aIdx: number, bIdx: number): number[] {
+  const dx = wall.b.x - wall.a.x;
+  const dy = wall.b.y - wall.a.y;
+  const len2 = dx * dx + dy * dy;
+  const len = Math.sqrt(len2);
+  const hits: { idx: number; t: number }[] = [];
+  junctions.forEach((j, idx) => {
+    if (idx === aIdx || idx === bIdx) return;
+    const t = ((j.at.x - wall.a.x) * dx + (j.at.y - wall.a.y) * dy) / len2;
+    if (t * len < JUNCTION_MERGE_EPS || (1 - t) * len < JUNCTION_MERGE_EPS) return;
+    const off = Math.abs((j.at.x - wall.a.x) * dy - (j.at.y - wall.a.y) * dx) / len;
+    if (off < T_JOIN_EPS) hits.push({ idx, t });
+  });
+  return hits.sort((l, r) => l.t - r.t).map((h) => h.idx);
+}
+
+/**
+ * Drops walls that end in the open (a half-wall standing into a room), and
+ * whatever then hangs free behind them. They enclose nothing; left in, a room
+ * whose wall they touch would trace in along them and back out — a spike.
+ */
+function pruneDangling(edges: { a: number; b: number }[]): void {
+  for (;;) {
+    const degree = new Map<number, number>();
+    for (const e of edges) {
+      degree.set(e.a, (degree.get(e.a) ?? 0) + 1);
+      degree.set(e.b, (degree.get(e.b) ?? 0) + 1);
+    }
+    const before = edges.length;
+    for (let i = edges.length - 1; i >= 0; i--) {
+      if (degree.get(edges[i].a) === 1 || degree.get(edges[i].b) === 1) edges.splice(i, 1);
+    }
+    if (edges.length === before) return;
+  }
+}
+
+/**
+ * Removes T-feet that lie on a straight run of a room's outline (the far side
+ * of the wall the T stands on). Only nodes the T split added — corners that
+ * were already there stay, so rooms without a T keep their exact polygon.
+ */
+function dropTFeet(nodes: number[], junctions: Junction[], tNodes: Set<number>): number[] {
+  return nodes.filter((n, i) => {
+    if (!tNodes.has(n)) return true;
+    const prev = junctions[nodes[(i - 1 + nodes.length) % nodes.length]].at;
+    const p = junctions[n].at;
+    const next = junctions[nodes[(i + 1) % nodes.length]].at;
+    const cross = (p.x - prev.x) * (next.y - p.y) - (p.y - prev.y) * (next.x - p.x);
+    const span = Math.hypot(next.x - prev.x, next.y - prev.y) || 1;
+    return Math.abs(cross) / span > 0.01;
+  });
+}
+
 /**
  * Planar face detection: walk half-edges always taking the sharpest turn in a
  * consistent direction; every interior region enclosed by walls comes out as
@@ -179,12 +235,19 @@ function detectFaces(junctions: Junction[], walls: WallSeg[]): Face[] {
     b: number;
   }
   const edges: Edge[] = [];
+  const tNodes = new Set<number>();
   for (const wall of walls) {
     const a = findNode(wall.a);
     const b = findNode(wall.b);
     if (a === -1 || b === -1 || a === b) continue;
-    edges.push({ a, b });
+    // A wall that ends against the middle of this one (a T) is a node on it:
+    // the edge is split there, or the new wall never divides the room.
+    const along = nodesAlong(wall, junctions, a, b);
+    along.forEach((n) => tNodes.add(n));
+    const chain = [a, ...along, b];
+    for (let i = 0; i < chain.length - 1; i++) edges.push({ a: chain[i], b: chain[i + 1] });
   }
+  pruneDangling(edges);
 
   // Per-node outgoing half-edges sorted by angle.
   const outgoing = new Map<number, { to: number; edgeIdx: number; angle: number }[]>();
@@ -251,7 +314,8 @@ function detectFaces(junctions: Junction[], walls: WallSeg[]): Face[] {
       }
       if (!ok || polygonNodes.length < 3) continue;
 
-      const points = polygonNodes.map((n) => ({ ...junctions[n].at }));
+      const points = dropTFeet(polygonNodes, junctions, tNodes).map((n) => ({ ...junctions[n].at }));
+      if (points.length < 3) continue;
       let signed = 0;
       for (let i = 0; i < points.length; i++) {
         const p = points[i];

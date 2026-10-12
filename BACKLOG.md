@@ -10715,7 +10715,7 @@ inga linjer) — läst ur `3d/hooks/useSceneSync.ts`. Verifiera med ett streck, 
 
 ---
 id: planner-t-wall-does-not-split-room
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, geometri, bugfix, pelare-basal]
 created: 2026-10-09
@@ -10729,6 +10729,12 @@ ytdetektionen (den buggen är fixad i f529273b). Hemägaren märker: "jag drog e
 delades inte". Fix: dela värdväggen vid T-koppling i `wallGraph`/`wall.draw` (snap till segment
 finns i SnapEngine; knuten saknas i grafen). Repro: scratch `repro-faces.mjs` 2026-10-09.
 
+**Klart 2026-10-12:** löst i den härledda väggrafen, inte genom att dela den sparade väggen
+(`editor/geometry/wallGraph.ts`): en knut som ligger på en väggs mittlinje (≤ 10 mm) delar kanten
+när rummen letas; lösa ändar (halvväggar in i rummet) rensas så konturen inte får en spik, och
+T-fötter på en rak sida tas bort. Ingen data ändras. Mätt mot alla 11 sparade planer: tre planer
+med 5 ritade rum gav 1 yta före och 5 efter; ingen plan tappade en yta. Kvar: en vägg som
+KORSAR en annan (kors, inte T) delar fortfarande inte.
 ---
 id: planner-room-area-centerline-vs-floor
 status: todo
