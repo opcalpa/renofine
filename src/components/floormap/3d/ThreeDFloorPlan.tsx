@@ -18,6 +18,7 @@ import { CameraControls } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
 import { SurfaceInspector3D } from './SurfaceInspector3D';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
+import { useCutaway } from './hooks/useCutaway';
 import { buildWallRenderData, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
 
 interface ThreeDFloorPlanProps {
@@ -66,6 +67,9 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
     const p = walkStartPoint({ x: targetRef.current.x, y: targetRef.current.z }, rooms);
     return p ? { x: p.x, z: p.y } : { x: targetRef.current.x, z: targetRef.current.z };
   }, [mode]);
+  // Walls between the orbit camera and its target are drawn cut down.
+  const cut = useCutaway(walls, rooms, targetRef, mode === 'orbit');
+
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
   // (1 + fadeDistance) — kilometres of triangle in mm units — and the depth it
   // interpolates across them is too coarse to stay under a floor 25 mm above:
@@ -126,7 +130,7 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
         sectionSize={5000}
         sectionThickness={1}
         sectionColor="#999999"
-        fadeDistance={gridSize}
+        fadeDistance={gridSize * 4}
         fadeStrength={1}
         followCamera={false}
       />
@@ -138,6 +142,7 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
           wall={wall}
           renderData={wallRenderData.get(wall.id)}
           isSelected={wall.id === selectedShapeId}
+          cut={cut.has(wall.id)}
           onClick={() => selectShape(wall.id)}
           onDoubleClick={() => {
             selectShape(wall.id);
@@ -157,7 +162,7 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
       ))}
 
       {/* Render doors and windows */}
-      {resolvedOpenings.map((opening) => (
+      {resolvedOpenings.filter((o) => !(o.wallId && cut.has(o.wallId))).map((opening) => (
         <OpeningMesh
           key={opening.id}
           opening={opening}

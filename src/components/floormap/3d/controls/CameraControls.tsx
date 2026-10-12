@@ -85,7 +85,8 @@ export function CameraControls({
     );
     controls.target.copy(center);
     controls.update();
-  }, [bounds, fitKey, camera, minDistance, maxDistance]);
+    targetRef?.current.copy(center);
+  }, [bounds, fitKey, camera, minDistance, maxDistance, targetRef]);
 
   // Zoom by a factor toward the floor point under the cursor.
   const zoomAt = useCallback((factor: number) => {

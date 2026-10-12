@@ -12,11 +12,14 @@ import type { FloorMapShape } from '../../types';
 import { getWallGeometry } from '../utils/geometryBuilder';
 import type { WallRenderData } from '../utils/sceneModel';
 import { wasDrag } from './clickSlop';
+import { CUT_HEIGHT_MM } from '../utils/cutaway';
 
 interface WallMeshProps {
   wall: FloorMapShape;
   renderData?: WallRenderData;
   isSelected?: boolean;
+  /** Drawn as a low stub: it stands between the camera and what it looks at. */
+  cut?: boolean;
   onClick?: () => void;
   onDoubleClick?: () => void;
 }
@@ -24,7 +27,7 @@ interface WallMeshProps {
 const EDGE_COLOR = '#d9d5cf';
 const SELECTED_COLOR = '#64B5F6';
 
-export function WallMesh({ wall, renderData, isSelected, onClick, onDoubleClick }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleClick }: WallMeshProps) {
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
   const backColor = renderData?.backColor;
@@ -73,7 +76,10 @@ export function WallMesh({ wall, renderData, isSelected, onClick, onDoubleClick 
 
   if (!geometry) return null;
   const { length, height, thickness, centerX, centerZ, angle } = geometry;
-  const basePieces = renderData?.pieces ?? [{ start: 0, end: length, bottom: 0, top: height }];
+  const solid = renderData?.pieces ?? [{ start: 0, end: length, bottom: 0, top: height }];
+  const basePieces = cut
+    ? solid.filter((p) => p.bottom < CUT_HEIGHT_MM).map((p) => ({ ...p, top: Math.min(p.top, CUT_HEIGHT_MM) }))
+    : solid;
   const splits = [frontBand?.top, backBand?.top].filter((v): v is number => typeof v === 'number');
   const pieces = basePieces.flatMap((piece) => {
     const cuts = [...new Set(splits.filter((v) => v > piece.bottom && v < piece.top))].sort((a, b) => a - b);

@@ -11340,7 +11340,7 @@ väggvy — de två vyerna har grepp sedan 10 okt (`elevation/ElevationResizeHan
 
 ---
 id: planner-3d-wall-junction-flicker
-status: todo
+status: partial
 priority: P2
 tags: [spaceplanner, 3d, bug, pelare-visuell, carl-request]
 created: 2026-10-12
@@ -11357,10 +11357,11 @@ väggs kropp tillbaka till den väggens yta (genomgående vägg behåller, stump
 den längre) — då finns inga sammanfallande ytor alls, inte heller omarkerat. **Motbevisförsök:** är det
 gallret/djupet från i morse? Nej — den fixen (d67c970e) gällde golvet mot gallret; det här är vägg mot vägg
 och syns i Carls bild EFTER fixen. Verifiera med skärmbild från låg vinkel på ett T-möte, före/efter.
+**Steg 1 KLART 2026-10-12 (a386b5b2):** markerad vägg med polygonOffset, skarven ren i skärmbild. Steg 2 kvar.
 
 ---
 id: planner-3d-cutaway-walls-between-you-and-the-room
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, 3d, ux, pelare-basal, carl-request]
 created: 2026-10-12
@@ -11387,6 +11388,7 @@ när dubbelklick redan centrerar på golvet? Dubbelklick flyttar MÅLET, men ytt
 kameran vid låg vinkel — exakt Carls bild i morse (kameran mot golvet, en vägg i vägen). ~½ dag + e2e-bild.
 **Designval åt Carl:** stumphöjd (300 mm sockel vs 900 mm bröstning) och om bara den närmaste väggen viker
 eller alla på siktlinjen (förslag: alla — annars står nästa vägg i vägen).
+**LEVERERAT 2026-10-12 (Opus):** `3d/utils/cutaway.ts` + `3d/hooks/useCutaway.ts`, stump 300 mm, alla väggar (Carls "kör" på förslagen). Två rättelser under bygget: (1) bara när orbit-målet ligger I ETT RUM — inifrån ett rum mot en punkt bortom väggen vek väggen man tittade på; (2) strålar till rummets hörn (15 % in) + mitt, inte en stråle — väggarna är delade vid varje knutpunkt, en stråle öppnade bara en springa. Öppningar i en fälld vägg göms. Verifierat i Carls plan: rummet syns som dockskåp från låg vinkel, uppifrån/utzoomat orört.
 
 ---
 id: import-objects-and-surfaces-translated-to-our-library
