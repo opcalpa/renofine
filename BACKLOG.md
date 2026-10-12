@@ -11416,3 +11416,15 @@ appen via SAMMA `toPlanWalls`/`commitVectorImport`-mönster som PDF-importen, ba
 "Ange ett mått", som "föreslagna rum att justera" (rummen ritas, användaren drar hörn); (4) modellen som
 namngivare = fröets etikett (sv/en). Designfrågor till omdömesmodellen: hur ser "justera rummen" ut, och
 ska oetiketterade utrymmen (hall) få ett frö av användaren med ett klick?
+**Steg 1 KÖRT 2026-10-12 (Opus):** tre fel i prototypen hittade och rättade (bucketkön gav upp vid
+kostnad 10⁷, kostnaden i Float32 kastade 94 % av pixlarna som "inaktuella", fröna startade i
+textfickor). Vattendelare (Meyer, frön klättrar till rummets topp) PRÖVAD och förkastad: varje möbel är
+en egen topp lägre än dörrhalsen, så ett rum rinner genom dörren. Geodetisk tillväxt P=1, tak 4 % bäst
+(svept P 1–3, tak 4–8 %). NYTT: sluten vit yta utan frö = "Rum utan namn" (inte pappersramen ≥ 75 %,
+inte möbel/garderob som bara gränsar till ett rum, inte väggens hålrum med frigång < 1,5 %). Utfall:
+H1 9 rum, 0 falska; H2 bostadsrummet + ett förråd hittade fast bara GARAGE/PORCH är skrivna (utanför
+huset); H4 15 + badrummet bakom klädkammaren + ytan vid trappan. Tryckta: B2 3 av 4 nära (badrum −3 %,
+sovrum 7,3 −1 %, bastu −14 %; sovrum 9,3 +99 % = entrén saknar frö i facit), B3 0 av 4 — mått-linjerna
+INNE i rummen ("3,50" med sin linje) stänger in fröna. Tryckta planer behåller linjedetektorn; fröväxten är
+skissvägen. Överlägg `utfall-2026-10-12/*-steg1.png`. Kvar till steg 2: väggens hålrum hamnar i
+grannrummet (smala armar) → öppna bort armar smalare än en dörr innan polygonen spåras.
