@@ -38,6 +38,10 @@ function LoadingFallback() {
   );
 }
 
+/** The grid lies well under the floors (y = 1) and reaches this far past the plan, mm. */
+const GRID_Y = -25;
+const GRID_MARGIN = 8000;
+
 // Scene content component - separated to use hooks inside Canvas
 type ViewMode = 'orbit' | 'walk';
 
@@ -62,9 +66,16 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
     const p = walkStartPoint({ x: targetRef.current.x, y: targetRef.current.z }, rooms);
     return p ? { x: p.x, z: p.y } : { x: targetRef.current.x, z: targetRef.current.z };
   }, [mode]);
+  // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
+  // (1 + fadeDistance) — kilometres of triangle in mm units — and the depth it
+  // interpolates across them is too coarse to stay under a floor 25 mm above:
+  // the lines flickered through every floor as the camera moved.
   const gridCenter = bounds
-    ? [(bounds.minX + bounds.maxX) / 2, -5, (bounds.minZ + bounds.maxZ) / 2] as [number, number, number]
-    : [0, -5, 0] as [number, number, number];
+    ? [(bounds.minX + bounds.maxX) / 2, GRID_Y, (bounds.minZ + bounds.maxZ) / 2] as [number, number, number]
+    : [0, GRID_Y, 0] as [number, number, number];
+  const gridSize = bounds
+    ? Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) + 2 * GRID_MARGIN
+    : 20000;
 
   return (
     <>
@@ -108,17 +119,16 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
       {/* Grid helper */}
       <Grid
         position={gridCenter}
-        args={[50000, 50000]}
+        args={[gridSize, gridSize]}
         cellSize={500}
         cellThickness={0.5}
         cellColor="#cccccc"
         sectionSize={5000}
         sectionThickness={1}
         sectionColor="#999999"
-        fadeDistance={30000}
+        fadeDistance={gridSize}
         fadeStrength={1}
         followCamera={false}
-        infiniteGrid={true}
       />
 
       {/* Render walls */}

@@ -15,6 +15,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
+import { wasDrag } from './clickSlop';
 
 const SELECTED_INK = '#2563eb';
 
@@ -69,7 +70,7 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: Objec
     rotation: [0, (-rotationDeg * Math.PI) / 180, 0] as [number, number, number],
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
-      onClick?.();
+      if (!wasDrag(e)) onClick?.();
     },
     onDoubleClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();

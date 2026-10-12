@@ -8,9 +8,11 @@
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { Line } from '@react-three/drei';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import { floorColor } from '../utils/sceneModel';
 import { drawFloor, floorPieces, PATTERN_STROKE, type FloorPattern } from '../../canvas/utils/floorPattern';
+import { wasDrag } from './clickSlop';
 
 interface FloorMeshProps {
   room: FloorMapShape;
@@ -21,6 +23,10 @@ interface FloorMeshProps {
 /** Texture pixels per mm, and the largest side a texture may have. */
 const TEXTURE_PX_PER_MM = 0.25;
 const MAX_TEXTURE_PX = 2048;
+
+/** The selection outline: object ink, just above the floor (y = 1). */
+const SELECTED_INK = '#2563eb';
+const OUTLINE_Y = 4;
 
 /** The floor's pieces in its tone, as a texture spanning the room's bounding box. */
 function floorTexture(points: { x: number; y: number }[], pattern: FloorPattern, tint: string): THREE.CanvasTexture | null {
@@ -79,8 +85,16 @@ export function FloorMesh({ room, isSelected, onClick }: FloorMeshProps) {
   }, [coords]);
 
   // Same finish tint as the 2D plan (surfaceTint from floor_spec), else the
-  // room's plan colour as it reads over white.
-  const color = isSelected ? '#E3F2FD' : floorColor(room);
+  // room's plan colour as it reads over white. Selection never repaints the
+  // floor — it draws the room's outline in ink, like a selected object.
+  const color = floorColor(room);
+  const outline = useMemo(
+    () =>
+      coords?.points?.length >= 3
+        ? [...coords.points, coords.points[0]].map((p) => [p.x, OUTLINE_Y, p.y] as [number, number, number])
+        : null,
+    [coords]
+  );
   const pattern = floorPieces(room.surfacePattern, room.surfaceLabel, room.floorLayout);
   const patternKey = pattern ? JSON.stringify(pattern) : '';
 
@@ -94,23 +108,26 @@ export function FloorMesh({ room, isSelected, onClick }: FloorMeshProps) {
   if (!floorShape) return null;
 
   return (
-    <mesh
-      rotation={[-Math.PI / 2, 0, 0]}
-      position={[0, 1, 0]} // Slightly above 0 to avoid z-fighting
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick?.();
-      }}
-      receiveShadow
-    >
-      <shapeGeometry args={[floorShape]} />
-      <meshStandardMaterial
-        color={texture ? '#ffffff' : color}
-        map={texture}
-        roughness={0.9}
-        metalness={0.0}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
+    <>
+      {isSelected && outline && <Line points={outline} color={SELECTED_INK} lineWidth={2} />}
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 1, 0]} // Slightly above 0 to avoid z-fighting
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!wasDrag(e)) onClick?.();
+        }}
+        receiveShadow
+      >
+        <shapeGeometry args={[floorShape]} />
+        <meshStandardMaterial
+          color={texture ? '#ffffff' : color}
+          map={texture}
+          roughness={0.9}
+          metalness={0.0}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+    </>
   );
 }

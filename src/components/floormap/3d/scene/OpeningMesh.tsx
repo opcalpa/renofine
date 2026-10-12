@@ -8,6 +8,7 @@
 
 import * as THREE from 'three';
 import type { ResolvedOpening } from '../utils/sceneModel';
+import { wasDrag } from './clickSlop';
 
 interface OpeningMeshProps {
   opening: ResolvedOpening;
@@ -42,7 +43,7 @@ export function OpeningMesh({ opening, isSelected, onClick }: OpeningMeshProps) 
       rotation={[0, -angle, 0]}
       onClick={(e) => {
         e.stopPropagation();
-        onClick?.();
+        if (!wasDrag(e)) onClick?.();
       }}
     >
       <mesh position={[0, height / 2 - FRAME / 2, 0]}>

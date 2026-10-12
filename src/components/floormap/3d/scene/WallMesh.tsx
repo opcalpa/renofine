@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import type { FloorMapShape } from '../../types';
 import { getWallGeometry } from '../utils/geometryBuilder';
 import type { WallRenderData } from '../utils/sceneModel';
+import { wasDrag } from './clickSlop';
 
 interface WallMeshProps {
   wall: FloorMapShape;
@@ -82,7 +83,7 @@ export function WallMesh({ wall, renderData, isSelected, onClick, onDoubleClick 
       rotation={[0, -angle, 0]}
       onClick={(e) => {
         e.stopPropagation();
-        onClick?.();
+        if (!wasDrag(e)) onClick?.();
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();
