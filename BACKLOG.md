@@ -12015,3 +12015,120 @@ starkaste show-not-tell, men ligger bakom en navigering.
 **Motbevisförsök:** kollade om de tomma produktramarna i skärmbilden var trasiga bilder.
 Nej, alla laddar vid scroll; det var lazy-loading i helsidesdumpen. Kollade om starter-flödet
 redan renderar planen på startsidan. Nej, den navigerar till /start.
+
+---
+id: cabinet-front-drawers
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, kök, grammatik, fran-test, pelare-basal]
+created: 2026-10-13
+---
+## Skåpfronten: lådor, dörrar eller låda över dörrar
+
+Carl 2026-10-12: "vi har breda köksskåp där lådorna ligger horisontellt, inte vertikalt uppdelade så
+här". I dag ritar väggvyn varje underskåp som dörrar. Grammatiken har bara `cabinet { doors }`
+(`objectLibrary/grammar/types.ts:24`), inget för lådor.
+
+**Förslag:**
+- Fronten blir ett val per skåp: **dörrar**, **lådor (2–4)**, **låda över dörrar**. Lådor delas
+  horisontellt med handtag mitt på varje låda.
+- Standard ur bredden: smalt skåp får dörr, brett skåp (≥ 600 mm) får lådor i ett underskåp.
+  Användaren ändrar i Objektdetaljer med ett klick, och för hela raden via flermarkeringen.
+- Samma front i 3D och i planens objektsymbol behövs inte (planen visar inte fronter).
+
+**Varför det spelar roll:** fronten är det första hantverkaren och kunden känner igen i väggvyn. Fel
+indelning gör att ritningen inte ser ut som köket man beställt.
+
+**Motbevisförsök:** sökte efter drawer/låda i grammatiken och reglerna. Finns inte.
+
+---
+id: kitchen-appliances-named-and-drawn
+status: todo
+priority: P1
+tags: [floorplanner, väggvy, kök, vitvaror, import, fran-test, pelare-basal]
+created: 2026-10-13
+---
+## "Vitvara" ska bli spis, diskmaskin, diskho, kyl: typ som går att byta, och synlig i ritningen
+
+Carl 2026-10-12, Jossis kök: tre lådor som heter "Vitvara". Han ville se att det är spis/ugn,
+diskmaskin och diskho. Och en kyl och frys i helhöjd till höger med toppskåp, väggskåp över hela
+raden och fläkt i skåpet över spisen. **Ska fungera för alla kök, inte bara detta.**
+
+**Läge i dag (kodläst):** biblioteket har redan kyl, frys, diskmaskin, ugn, häll, fläkt och diskho med
+egen grammatik, och `front: 'panel'` för integrerade vitvaror finns. "Vitvara" är den generiska
+kategorin (`sv.json` `appliance`) som importen ger när den inte vet mer. Det är kortet
+[[import-objects-and-surfaces-translated-to-our-library]] som ska översätta importen.
+
+**Förslag:**
+1. **Byt typ på ett objekt.** I Objektdetaljer: "Det här är en …" med kökets vitvaror som val.
+   Bredd, djup och plats behålls, bara grammatiken byts. Fungerar på flera markerade.
+2. **Integrerad diskmaskin** ritas med skåplucka, men med en liten diskmaskinsmarkering (DM) i
+   fronten, så den syns som vitvara fast den ser ut som ett skåp.
+3. **Diskhon** ritas i väggvyn med en kran ovanför bänkskivan, i samma hårfina stil som resten.
+   Diskhon är en del av bänkskivan, inte ett eget skåp.
+4. **Spis/ugn** visar ugnslucka och hällen som en tunn linje på bänkskivan. **Fläkten** sitter i
+   ett väggskåp och ritas som ett väggskåp med fläktmarkering i underkant.
+5. **"Fyll raden"**: väggskåp över hela underskåpsraden med ett kommando, i samma bredder som
+   underskåpen, med plats lämnad för fläkt och helhöjdsskåp.
+6. **Helhöjdsskåp för kyl/frys** med toppskåp ovanpå, så raden slutar rakt mot taket.
+
+**Varför det spelar roll:** i kökets väggvy är vitvarorna det hantverkaren behöver: var vatten,
+avlopp, el för spis och fläktkanal ska fram. "Vitvara" ger inget av det.
+
+**Motbevisförsök:** kollade om typen redan går att byta i panelen (sökte efter byt typ/swap i
+details och editor). Hittade inget.
+
+---
+id: cabinet-plinth-height-and-run
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, kök, sockel, fran-test, pelare-visuell]
+created: 2026-10-13
+---
+## Sockeln: justerbar höjd och en sammanhängande sockel längs raden
+
+Carl 2026-10-12: skåpen verkar ha fast höjd från golv. Han vill kunna lägga sockel hela vägen,
+snyggt.
+
+**Läge i dag (kodläst):** sockeln är fast 150 mm (`grammar/rules.ts:17`) och ritas per skåp, bara om
+skåpet står på golvet och är minst 500 mm högt. I väggvyn blir det en sockelbit under varje skåp,
+med glipor där skåp och vitvaror möts.
+
+**Förslag:**
+- Sockeln räknas **per rad**, som bänkskivan redan gör ([[cabinet-worktop-selectable]]): en
+  sammanhängande list under alla golvskåp och integrerade vitvaror i rad.
+- Höjden ställs för raden: 100, 150 eller egen. Skåpen lyfts med den, så bänkskivans höjd följer.
+- Indrag och "ingen sockel, ben" som val. Fristående vitvaror (spis) bryter sockeln.
+
+**Varför det spelar roll:** en sockel med avbrott ser ut som ett ritfel. Och sockelhöjden ändrar
+bänkskivans höjd, som snickaren behöver veta.
+
+**Motbevisförsök:** kollade om sockeln redan kan stängas av per skåp: ja (`plinth: false`), men höjden
+är fast och det finns ingen radlogik.
+
+---
+id: cabinet-worktop-selectable
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, kök, bänkskiva, fran-test, pelare-basal]
+created: 2026-10-13
+---
+## Bänkskivan går inte att markera: material, kulör, tjocklek och överhäng
+
+Carl 2026-10-12: "är det en bänkskiva ovanpå skåpen? Kan inte markera den."
+
+**Läge i dag (kodläst):** bänkskivan ritas ovanpå varje rad underskåp men är medvetet bara ritning
+(`elevation/ElevationWorktops.tsx:2`): "the cabinets under it stay the things you select and drag".
+
+**Förslag:**
+- Bänkskivan blir markerbar **som rad**, men räknas fortfarande ur skåpen. Klick på skivan öppnar
+  Bänkskivedetaljer, klick på fronten markerar skåpet som i dag.
+- Detaljerna: material (laminat, trä, sten, komposit, rostfritt), kulör/ytskikt som post,
+  tjocklek, överhäng fram och i ändarna, och utskärningar (diskho, häll) som syns i ritningen.
+- Bänkskivan blir en post i rummet, som golv och kulör, så den kan hamna i inköp och offert.
+
+**Varför det spelar roll:** bänkskivan är en av kökets största enskilda poster. Den måste kunna
+väljas, mätas och beställas.
+
+**Motbevisförsök:** läste huvudet i ElevationWorktops. Att den inte går att markera är ett beslut,
+inte en bugg. Kortet föreslår att ändra beslutet utan att göra skivan fristående.
