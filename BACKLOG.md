@@ -11877,6 +11877,16 @@ INTE än. Motbevisförsöket gick inte att göra: testprojektet har bara 3 objek
 intervallet behölls eftersom tjocklek/höjd på väggar redan skiljer sig i importerade planer.
 e2e `planner-multi-details.spec.ts`. Kvar: skiva C (väggvyn) → B → D.
 
+**Skiva C KLAR 2026-10-12 (arbetshästen):** `elevation/useElevationSelection.ts`. Ett drag på tom vägg ritar
+rutan (vänster→höger helt inne, höger→vänster rör), Shift-klick lägger till/tar bort, dubbelklick på en av
+flera öppnar flerpanelen, Delete tar alla i ett ångra-steg, Esc: panelen → markeringen → väggvyn.
+Avvikelser mot kortet: (1) väggvyn hade EGEN lokal markering (`selectedObjectId`), inte storens; nu skriver
+den till `selectedShapeIds` (filtrerat till väggens objekt, rensas vid vägg-byte) och `selectedObjectId` är
+kvar som enkelmarkering för greppen. (2) **Beteendeändring:** drag på tom yta panorerade förut — nu ritar
+det rutan, som i planen; panorera med Space+drag eller mittenknappen. (3) Flera markerade saknade synlig
+markering (inga grepp) → hårfin blå ram runt varje. Drag av en av flera flyttar fortfarande bara den
+(hör till skiva B). e2e `planner-elevation-multiselect.spec.ts`. Kvar: B → D.
+
 ---
 id: vector-import-wall-junctions-messy
 status: done

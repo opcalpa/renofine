@@ -2569,6 +2569,7 @@
     "selectTool": "Select (Esc)",
     "toDeselect": "to cancel",
     "objectDeleted": "Object deleted",
+    "objectsDeleted": "{{count}} objects deleted",
     "objectCopied": "Object copied",
     "objectPasted": "Object pasted",
     "noteName": "Note",

@@ -1096,6 +1096,7 @@
     "selectTool": "Auswählen (Esc)",
     "toDeselect": "zum Abbrechen",
     "objectDeleted": "Objekt gelöscht",
+    "objectsDeleted": "{{count}} Objekte gelöscht",
     "objectCopied": "Objekt kopiert",
     "objectPasted": "Objekt eingefügt",
     "noteName": "Notiz",

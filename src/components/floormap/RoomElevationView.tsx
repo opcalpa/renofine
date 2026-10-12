@@ -75,6 +75,7 @@ import { HoverInfoTooltip } from './HoverInfoTooltip';
 import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
+import { useElevationSelection } from './elevation/useElevationSelection';
 
 interface RoomElevationViewProps {
   room: FloorMapShape;
@@ -911,6 +912,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       });
   }, [currentSegment, shapes, room, pixelsPerMm]);
 
+  const segmentObjectIds = useMemo(
+    () => segmentObjects.filter((o) => o.type !== 'text').map((o) => o.id),
+    [segmentObjects]
+  );
+  const elevSel = useElevationSelection(segmentObjectIds, selectedObjectId, setSelectedObjectId, currentSegmentIndex);
+
   // Which face of the wall this view looks at: the one the room is on. Its
   // own finish (paint, lower band) is what the view paints.
   const viewedSide: WallSideKey = useMemo(() => {
@@ -1116,13 +1123,22 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       // Escape", and both listen on window in whatever order React last
       // registered them — so eating it here left a placement armed at random.
       if (e.key === 'Escape' && !isTyping) {
+        // The multi panel takes the first Escape (it prevents default); the next clears.
+        if (elevSel.multiIds.length && !e.defaultPrevented) elevSel.clear();
         setSelectedObjectId(null);
         setShowContextMenu(null);
         setActiveComment(null);
       }
 
-      // Delete key - delete selected object
-      if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && selectedObjectId) {
+      // Delete key - delete the selected objects, several in one undo step
+      if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && elevSel.multiIds.length) {
+        e.preventDefault();
+        const ids = elevSel.multiIds;
+        if (editorV2) execute('shape.delete', { ids, confirmed: true });
+        else ids.forEach(deleteShape);
+        elevSel.clear();
+        toast.success(t('elevation.objectsDeleted', '{{count}} objekt borttagna', { count: ids.length }));
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && selectedObjectId) {
         e.preventDefault();
         deleteShape(selectedObjectId);
         setSelectedObjectId(null);
@@ -1199,7 +1215,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedObjectId, clipboard, currentSegment, segmentObjects, currentPlanId, deleteShape, undo, redo, canUndo, canRedo, addShape, handleSave, t]);
+  }, [selectedObjectId, elevSel, editorV2, clipboard, currentSegment, segmentObjects, currentPlanId, deleteShape, undo, redo, canUndo, canRedo, addShape, handleSave, t]);
 
   // Navigation (segment-based)
   const goToPreviousSegment = useCallback(() => {
@@ -1271,21 +1287,26 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       return;
     }
 
-    // Only start panning if clicking on Stage/Layer/background, not on objects
-    const clickedOnEmpty = e.target === e.target.getStage() ||
-                           e.target.getClassName() === 'Layer' ||
-                           e.target.attrs?.name === 'background';
+    // Empty = anything but an object: the wall face and its paint count too.
+    // (Openings, grips and handles stop the event before it gets here.)
+    const clickedOnEmpty = !e.target.findAncestor(
+      (n: Konva.Node) => n.name().startsWith('elev-obj-'),
+      true
+    );
 
     if (clickedOnEmpty && !selectedPlacement && !isDraggingObjectRef.current) {
-      // Deselect object when clicking on empty space
-      setSelectedObjectId(null);
-
-      setIsPanning(true);
-      if (pointer) {
-        panStartRef.current = { x: pointer.x, y: pointer.y, panX, panY };
+      panStartRef.current = { x: pointer.x, y: pointer.y, panX, panY };
+      // Like the plan: a drag on empty wall draws a selection box; Space held
+      // or the middle button pans. An armed placement keeps the old pan.
+      const armed = selectedUnifiedObject || selectedOpeningKind || textPlacementArmed;
+      if (!armed && !elevSel.spaceRef.current && e.evt.button !== 1) {
+        const at = { x: (pointer.x - panX) / zoom, y: (pointer.y - panY) / zoom };
+        elevSel.setMarquee({ start: at, end: at });
+        return;
       }
+      setIsPanning(true);
     }
-  }, [selectedPlacement, panX, panY, isMeasureActive, zoom]);
+  }, [selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, elevSel, panX, panY, isMeasureActive, zoom]);
 
   const handleStageMouseMove = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
     // Handle measure tool movement
@@ -1302,6 +1323,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       return;
     }
 
+    if (elevSel.marquee) {
+      const pointer = e.target.getStage()?.getPointerPosition();
+      if (pointer) {
+        const end = { x: (pointer.x - panX) / zoom, y: (pointer.y - panY) / zoom };
+        elevSel.setMarquee({ start: elevSel.marquee.start, end });
+      }
+      return;
+    }
+
     if (!isPanning || !panStartRef.current) return;
 
     const stage = e.target.getStage();
@@ -1312,7 +1342,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       setPanX(panStartRef.current.panX + dx);
       setPanY(panStartRef.current.panY + dy);
     }
-  }, [isPanning, isMeasuring, panX, panY, zoom]);
+  }, [isPanning, isMeasuring, elevSel, panX, panY, zoom]);
 
   const handleStageMouseUp = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
     // Finish measuring - keep measurement visible until tool is deactivated
@@ -1321,21 +1351,29 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       return;
     }
 
-    // A click on empty wall (not a pan) closes the details panel with the selection.
+    // A click on empty wall (not a pan, not a box) clears the selection and
+    // closes the details panel with it; Shift keeps what is selected.
     const start = panStartRef.current;
     const pointer = e.target.getStage()?.getPointerPosition();
-    if (start && pointer && Math.hypot(pointer.x - start.x, pointer.y - start.y) < 4) {
+    const isClick = !!start && !!pointer && Math.hypot(pointer.x - start.x, pointer.y - start.y) < 4;
+    if (elevSel.marquee && pointer) {
+      if (!isClick) elevSel.finishMarquee({ x: (pointer.x - panX) / zoom, y: (pointer.y - panY) / zoom }, e.evt.shiftKey);
+      else elevSel.setMarquee(null);
+    }
+    if (isClick) {
+      if (!e.evt.shiftKey) elevSel.clear();
       useEditorUiStore.getState().setObjectDetailsId(null);
     }
 
     setIsPanning(false);
     panStartRef.current = null;
-  }, [isMeasuring]);
+  }, [isMeasuring, elevSel, panX, panY, zoom]);
 
   const handleStageMouseLeave = useCallback(() => {
     setIsPanning(false);
+    elevSel.setMarquee(null);
     panStartRef.current = null;
-  }, []);
+  }, [elevSel]);
 
   // Handle wheel for zoom (zooms toward cursor position)
   const handleWheel = useCallback((e: Konva.KonvaEventObject<WheelEvent>) => {
@@ -1427,14 +1465,14 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         }
         // A selected object only deselects (the other Escape handler does that);
         // the wall view closes on the next press.
-        if (selectedObjectId) return;
+        if (selectedObjectId || elevSel.multiIds.length) return;
         onClose();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToPreviousSegment, goToNextSegment, onClose, selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, selectedElevOpeningId, selectedObjectId]);
+  }, [goToPreviousSegment, goToNextSegment, onClose, selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, selectedElevOpeningId, selectedObjectId, elevSel.multiIds.length]);
 
   // Selection is per-wall — clear it when navigating to another segment.
   useEffect(() => {
@@ -2529,7 +2567,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           scaleY={zoom}
           x={panX}
           y={panY}
-          style={{ cursor: isPanning ? 'grabbing' : (selectedPlacement || selectedUnifiedObject) ? 'crosshair' : 'grab' }}
+          style={{ cursor: isPanning ? 'grabbing' : (selectedPlacement || selectedUnifiedObject) ? 'crosshair' : 'default' }}
         >
           <Layer>
             {/* Background - named for pan detection */}
@@ -2845,7 +2883,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       }}
                       onMouseLeave={(e) => {
                         const container = e.target.getStage()?.container();
-                        if (container) container.style.cursor = 'grab';
+                        if (container) container.style.cursor = 'default';
                       }}
                     >
                       <Rect
@@ -3062,7 +3100,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   const isCommentResolved = resolvedStatus[obj.id] || false;
 
                   // Check if object is selected (for details panel)
-                  const isSelected = selectedObjectId === obj.id;
+                  const isSelected = selectedObjectId === obj.id || elevSel.multiIds.includes(obj.id);
+                  if (obj.type !== 'text') {
+                    elevSel.boxesRef.current.set(obj.id, { x: pos.x, y: pos.y, width: displayWidth, height: displayHeight });
+                  }
 
                   return (
                     <Group
@@ -3096,8 +3137,13 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                           setTextDraft(obj.text ?? '');
                           return;
                         }
+                        // One of several selected: the panel that edits them all.
+                        if (elevSel.multiIds.includes(obj.id)) {
+                          useEditorUiStore.getState().setMultiDetailsOpen(true);
+                          return;
+                        }
                         // Other objects: the same Objektdetaljer panel as the plan and 3D
-                        setSelectedObjectId(obj.id);
+                        elevSel.clickObject(obj.id, false);
                         useEditorUiStore.getState().setObjectDetailsId(obj.id);
                       }}
                       onMouseDown={(e) => {
@@ -3120,9 +3166,17 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       onClick={(e) => {
                         // Reset ref if click without drag
                         isDraggingObjectRef.current = false;
-                        // Select the object; an open details panel follows to it
+                        // Select the object (Shift: add or remove it); an open
+                        // details panel follows to it.
                         e.cancelBubble = true;
-                        setSelectedObjectId(obj.id);
+                        if (e.evt.shiftKey && obj.type !== 'text') {
+                          elevSel.clickObject(obj.id, true);
+                          return;
+                        }
+                        // A click on one of several keeps them, so the second
+                        // click of a double-click can open the panel for all.
+                        if (elevSel.multiIds.includes(obj.id)) return;
+                        elevSel.clickObject(obj.id, false);
                         if (useEditorUiStore.getState().objectDetailsId) {
                           useEditorUiStore.getState().setObjectDetailsId(obj.id);
                         }
@@ -3169,7 +3223,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       onMouseLeave={(e) => {
                         // Hide hover tooltip and reset cursor
                         const container = e.target.getStage()?.container();
-                        if (container) container.style.cursor = 'grab';
+                        if (container) container.style.cursor = 'default';
                         setHoveredObjectId(null);
                         setHoverMousePosition(null);
                       }}
@@ -3340,6 +3394,21 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         />
                       )}
 
+                      {/* One of several selected: no grips to show it, so a hairline frame does. */}
+                      {elevSel.multiIds.includes(obj.id) && (
+                        <Rect
+                          name="elevation-multi-frame"
+                          x={-3 / zoom}
+                          y={-3 / zoom}
+                          width={displayWidth + 6 / zoom}
+                          height={displayHeight + 6 / zoom}
+                          stroke="#2563eb"
+                          strokeWidth={1 / zoom}
+                          listening={false}
+                          perfectDrawEnabled={false}
+                        />
+                      )}
+
                       {/* Comment indicator - shows when object has comments */}
                       {hasComments && !isDragging && (
                         <Group
@@ -3362,7 +3431,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                           }}
                           onMouseLeave={(e) => {
                             const container = e.target.getStage()?.container();
-                            if (container) container.style.cursor = 'grab';
+                            if (container) container.style.cursor = 'default';
                           }}
                         >
                           {/* Comment bubble background - green if resolved, blue if active */}
@@ -3424,6 +3493,22 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     />
                   );
                 })()}
+
+                {/* Selection box: the plan's look. */}
+                {elevSel.marquee && (
+                  <Rect
+                    name="elevation-marquee"
+                    x={Math.min(elevSel.marquee.start.x, elevSel.marquee.end.x)}
+                    y={Math.min(elevSel.marquee.start.y, elevSel.marquee.end.y)}
+                    width={Math.abs(elevSel.marquee.end.x - elevSel.marquee.start.x)}
+                    height={Math.abs(elevSel.marquee.end.y - elevSel.marquee.start.y)}
+                    fill="rgba(37, 99, 235, 0.08)"
+                    stroke="#2563eb"
+                    strokeWidth={1 / zoom}
+                    listening={false}
+                    perfectDrawEnabled={false}
+                  />
+                )}
 
                 {/* Snap guides while dragging: where the object caught an edge or a height. */}
                 {draggingObjectId && dragSnapLines && visualization && (

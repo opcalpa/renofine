@@ -1667,6 +1667,7 @@
     "selectTool": "Вибір (Esc)",
     "toDeselect": "для скасування",
     "objectDeleted": "Об'єкт видалено",
+    "objectsDeleted": "Видалено об'єктів: {{count}}",
     "objectCopied": "Об'єкт скопійовано",
     "objectPasted": "Об'єкт вставлено",
     "installed": "Встановлено",

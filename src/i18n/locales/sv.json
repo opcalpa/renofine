@@ -4306,6 +4306,7 @@
     "selectTool": "Markera (Esc)",
     "toDeselect": "avbryt",
     "objectDeleted": "Objekt borttaget",
+    "objectsDeleted": "{{count}} objekt borttagna",
     "objectCopied": "Objekt kopierat",
     "objectPasted": "Objekt klistrat in",
     "noteName": "Anteckning",

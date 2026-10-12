@@ -1705,6 +1705,7 @@
     "selectTool": "Zaznacz (Esc)",
     "toDeselect": "aby anulować",
     "objectDeleted": "Obiekt usunięty",
+    "objectsDeleted": "Usunięto obiekty: {{count}}",
     "objectCopied": "Obiekt skopiowany",
     "objectPasted": "Obiekt wklejony",
     "confirmDelete": "Czy na pewno chcesz usunąć ten obiekt?",

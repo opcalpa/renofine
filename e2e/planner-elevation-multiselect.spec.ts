@@ -1,0 +1,151 @@
+/**
+ * Flermarkering, skiva C: in the wall view a box drawn left→right takes the
+ * units wholly inside, right→left everything it touches, and Shift-click adds
+ * or removes one. A double-click on one of them opens the plan's multi panel,
+ * so a whole kitchen row gets one height in one undo step. Space-drag pans.
+ */
+import { test, expect, Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+type Dbg = NonNullable<typeof window.__rfEditorDebug>;
+// The wall view unmounts the plan's debug hook; the test keeps a copy.
+const dbg = (page: Page) => page.evaluate(() => { (window as unknown as { __keepDbg: Dbg }).__keepDbg = window.__rfEditorDebug!; });
+const selection = (page: Page) =>
+  page.evaluate(() => [...(window as unknown as { __keepDbg: Dbg }).__keepDbg.getSelection()].sort());
+async function boxOf(page: Page, id: string) {
+  return page.evaluate((id) => {
+    type N = { getClientRect: () => { x: number; y: number; width: number; height: number }; getStage: () => { container: () => HTMLElement } };
+    const stages = (window as unknown as { Konva: { stages: { findOne: (sel: string) => N | undefined }[] } }).Konva.stages;
+    for (const st of stages) {
+      const n = st.findOne(`.elev-obj-${id}`);
+      if (n) {
+        const r = n.getClientRect();
+        const c = n.getStage().container().getBoundingClientRect();
+        return { x: c.left + r.x, y: c.top + r.y, width: r.width, height: r.height };
+      }
+    }
+    return null;
+  }, id);
+}
+
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
+  await page.mouse.move(to.x, to.y, { steps: 4 });
+  await page.mouse.up();
+}
+
+test('väggvyn: rutmarkering och Shift-klick, en panel för hela raden, Space panorerar', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 250, y: c.y - 200 }, { x: c.x + 250, y: c.y - 200 }, { x: c.x + 250, y: c.y + 200 }, { x: c.x - 250, y: c.y + 200 }, { x: c.x - 250, y: c.y - 200 }],
+      thicknessMM: 120,
+    });
+  }, c);
+  const naming = page.getByRole('dialog');
+  await expect(naming).toBeVisible();
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Kök');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+
+  // Three base cabinets against the south wall, apart.
+  const drop = (wx: number, wy: number) =>
+    page.evaluate(
+      ({ wx, wy }) => {
+        const v = window.__rfEditorDebug!.getView();
+        const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+        const rect = container.getBoundingClientRect();
+        const dt = new DataTransfer();
+        dt.setData('application/x-renofine-object', 'base_cabinet');
+        const at = { clientX: rect.left + wx * v.zoom + v.panX, clientY: rect.top + wy * v.zoom + v.panY };
+        for (const type of ['dragover', 'drop']) container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+      },
+      { wx, wy }
+    );
+  await drop(c.x - 170, c.y + 160);
+  await drop(c.x, c.y + 160);
+  await drop(c.x + 170, c.y + 160);
+  const cabinetIds = () =>
+    page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => (s as { name?: string }).name === 'Underskåp').map((s) => s.id));
+  await expect.poll(async () => (await cabinetIds()).length).toBe(3);
+  const ids = await cabinetIds();
+
+  // Open the south wall's view.
+  await page.keyboard.press('Escape');
+  await dbg(page);
+  const onWall = await page.evaluate((c) => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+    return { x: r.left + (c.x + 230) * v.zoom + v.panX, y: r.top + (c.y + 200) * v.zoom + v.panY };
+  }, c);
+  await page.mouse.dblclick(onWall.x, onWall.y);
+  await page.getByTestId('wall-details-show-elevation').click();
+  await expect(page.locator('[data-elevation-objects]')).toHaveAttribute('data-elevation-objects', '3');
+  await expect
+    .poll(async () => {
+      const first = JSON.stringify(await boxOf(page, ids[0]));
+      await page.waitForTimeout(150);
+      return first === JSON.stringify(await boxOf(page, ids[0]));
+    })
+    .toBe(true);
+
+  // Left to right on screen.
+  const boxes = (await Promise.all(ids.map((id) => boxOf(page, id)))).map((b, i) => ({ id: ids[i], ...b! }));
+  boxes.sort((a, b) => a.x - b.x);
+  const [l, m, r] = boxes;
+  const top = Math.min(...boxes.map((b) => b.y)) - 20;
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height)) + 10;
+
+  // Left→right around the two left units: wholly inside, both, not the third.
+  await drag(page, { x: l.x - 15, y: top }, { x: m.x + m.width + 5, y: bottom });
+  await expect.poll(() => selection(page)).toEqual([l.id, m.id].sort());
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+
+  // Right→left touching the right half of the middle unit and the right one: both touched.
+  await page.mouse.click(onWall.x, 30); // clear (outside the wall)
+  await drag(page, { x: r.x + r.width + 15, y: top }, { x: m.x + m.width / 2, y: bottom });
+  await expect.poll(() => selection(page)).toEqual([m.id, r.id].sort());
+
+  // Shift-click adds the left one, and again removes it.
+  await page.keyboard.down('Shift');
+  await page.mouse.click(l.x + l.width / 2, l.y + l.height / 2);
+  await page.keyboard.up('Shift');
+  await expect.poll(() => selection(page)).toEqual([...ids].sort());
+
+  // Double-click one of them: the plan's panel for all three; one height, one undo step.
+  await page.mouse.dblclick(m.x + m.width / 2, m.y + m.height / 2);
+  const panel = page.getByTestId('multi-details-panel');
+  await expect(panel).toBeVisible();
+  await expect(page.getByTestId('multi-details-title')).toHaveText('3 × Underskåp');
+  await page.getByTestId('row-multi-size-toggle').click();
+  await page.getByTestId('multi-height').fill('720');
+  await page.getByTestId('multi-height').press('Enter');
+  await expect(page.getByTestId('row-multi-size-value')).toContainText('× 720 mm');
+  await panel.locator('header h3').click();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(page.getByTestId('row-multi-size-value')).not.toContainText('× 720 mm');
+  await expect.poll(() => selection(page)).toEqual([...ids].sort());
+
+  // Escape: the panel first, then the selection — the wall view stays open.
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect.poll(() => selection(page)).toEqual([]);
+  await expect(page.locator('[data-elevation-objects]')).toBeVisible();
+
+  // Space held: a drag on the wall pans and selects nothing.
+  const before = (await boxOf(page, l.id))!;
+  await page.keyboard.down('Space');
+  await drag(page, { x: l.x - 15, y: top }, { x: r.x + r.width + 15, y: bottom });
+  await page.keyboard.up('Space');
+  await expect.poll(() => selection(page)).toEqual([]);
+  expect((await boxOf(page, l.id))!.x).not.toBeCloseTo(before.x, 0);
+});
