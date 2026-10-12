@@ -11766,6 +11766,16 @@ närmaste väggar; (3) poster vid delning/borttagning (ursprungsfrågan).
    från en väggs yta snäpps till ytan i `toPlanWalls`-steget; kanter utan vägg lämnas (streckade sedan
    c67a2dc2). Reconcilern rör som i dag bara rum som matchar en sluten slinga; öppna rum förblir fria,
    som i Archicad.
+5. **Två tal för hela objektet (Carl 2026-10-12: "specifika rums kvm och samlad kvm för hela
+   objektet").** Visa båda, med rätt namn, i planens legend/översikt och i rumslistan:
+   - **Golvyta** = summan av rummen mätt till väggarnas insidor (steg 1). Golvläggarens tal.
+   - **Boarea, uppskattad enligt SS 21054** = ytan innanför YTTERVÄGGARNAS insida, innerväggarna
+     INRÄKNADE. Mäklarens och deklarationens tal; alltid större än golvytan, skillnaden = innerväggarna.
+     Räknas som ytan inom väggunionens yttre kontur minus yttervägg (väggrafen har konturen sedan
+     73062791). Reservation i UI:t: takhöjd under 1,90 m är biarea, så "uppskattad, kontrollmät".
+   - Exakta tal kräver SANN tjocklek: importen gissar tjocklek på väggar den inte kan mäta → markera
+     gissad tjocklek i Väggdetaljer ("uppskattad") tills användaren bekräftat; hör till
+     [[floorplan-regularize]].
 **Inte nu:** redigerbara rumshörn och "fyll rummet" (kortet [[vector-import-room-open-edge-without-wall]])
 tas EFTER steg 1–3, eftersom de bara är meningsfulla för rum utan sluten slinga.
 **Mät:** eval med fyra fall (kvadrat; kvadrat + delande vägg; två rum, ta bort mellanvägg med olika/lika
