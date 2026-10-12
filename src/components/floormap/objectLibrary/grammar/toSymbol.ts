@@ -7,7 +7,7 @@
 
 import type { SVGSymbol } from '../types';
 import { OBJECT_STYLE } from './objectStyle';
-import type { Prim } from './types';
+import type { Fill, Prim } from './types';
 
 /** Stroke widths in mm, for renderers that scale strokes with the symbol. */
 const STROKE_MM = { outline: 14, hair: 7, hidden: 8 } as const;
@@ -38,8 +38,12 @@ export function primPath(p: Prim): string | null {
   }
 }
 
-export const fillColor = (fill: 'tone' | 'paper' | undefined, own?: string | null): string | undefined =>
-  fill === 'tone' ? own || OBJECT_STYLE.tone : fill === 'paper' ? OBJECT_STYLE.paper : undefined;
+export const fillColor = (fill: Fill | undefined, own?: string | null): string | undefined =>
+  fill === 'tone' || fill === 'wood'
+    ? own || (fill === 'wood' ? OBJECT_STYLE.wood : OBJECT_STYLE.tone)
+    : fill === 'paper'
+      ? OBJECT_STYLE.paper
+      : undefined;
 
 export function primsToSymbol(prims: Prim[], w: number, h: number): SVGSymbol {
   const paths: SVGSymbol['paths'] = [];

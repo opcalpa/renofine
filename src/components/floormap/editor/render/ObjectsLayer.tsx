@@ -15,12 +15,13 @@ import {
   SVGSymbol,
   UnifiedObjectDefinition,
 } from '../../objectLibrary';
-import { GrammarShape, OBJECT_STYLE, planPrims } from '../../objectLibrary/grammar';
+import { GrammarShape, OBJECT_STYLE, planPrims, type GrammarContext } from '../../objectLibrary/grammar';
 import {
   getObjectDef,
   objectColor,
   objectDimensionsMM,
   objectElevationMM,
+  objectGrammarContext,
   objectFootprintMM,
   objectFootprintWorld,
   objectHeightMM,
@@ -87,10 +88,10 @@ const ObjectSymbol: React.FC<{
   w: number;
   d: number;
   zoom: number;
-  bottomMM: number;
+  ctx: GrammarContext;
   rotation: number;
   color?: string | null;
-}> = ({ def, w, d, zoom, bottomMM, rotation, color }) => {
+}> = ({ def, w, d, zoom, ctx, rotation, color }) => {
   if (!def.grammar) {
     return (
       <Group x={-w / 2} y={-d / 2} listening={false}>
@@ -103,7 +104,7 @@ const ObjectSymbol: React.FC<{
   const dMm = d / unitsPerMm;
   return (
     <GrammarShape
-      prims={planPrims(def.grammar, { w: wMm, d: dMm }, { bottomMM })}
+      prims={planPrims(def.grammar, { w: wMm, d: dMm }, ctx)}
       unitsPerMm={unitsPerMm}
       screenPxPerMm={unitsPerMm * zoom}
       w={wMm}
@@ -171,7 +172,7 @@ const ObjectShape: React.FC<{
             cornerRadius={2 / zoom}
             perfectDrawEnabled={false}
           />
-          <ObjectSymbol def={def} w={w} d={d} zoom={zoom} bottomMM={objectElevationMM(shape) ?? 0} rotation={rotation} color={color} />
+          <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={objectGrammarContext(shape)} rotation={rotation} color={color} />
         </>
       )}
       {/* Custom/DIY objects carry their own name + real dimensions — the whole
@@ -183,10 +184,14 @@ const ObjectShape: React.FC<{
         const size = dims
           ? `${Math.round(dims.width)}×${Math.round(dims.depth)}${height ? `×${Math.round(height)}` : ''} mm`
           : '';
+        // Turned more than a quarter (a box against a south wall): turn the
+        // text back half a turn so it never reads upside down.
+        const turn = ((rotation % 360) + 360) % 360;
         return (
           <Text
-            x={-w / 2}
-            y={-11 / zoom}
+            rotation={turn > 90 && turn <= 270 ? 180 : 0}
+            offsetX={w / 2}
+            offsetY={11 / zoom}
             width={w}
             align="center"
             text={`${shape.name || def.name}\n${size}`}
@@ -394,7 +399,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
             w={ghost.widthWorld}
             d={ghost.depthWorld}
             zoom={zoom}
-            bottomMM={ghostDef.wallBehavior.defaultElevationMM}
+            ctx={{ bottomMM: ghostDef.wallBehavior.defaultElevationMM }}
             rotation={ghost.rotation}
           />
           <Rect

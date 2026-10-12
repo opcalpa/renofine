@@ -11,8 +11,8 @@
 import { bathElevation, bathPlan } from './bathRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { OBJECT_STYLE } from './objectStyle';
-import { box, seg } from './prims';
-import type { GrammarDims, GrammarSpec, Prim } from './types';
+import { box, handlePrim, seg } from './prims';
+import type { BoxMaterial, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
 
 const PLINTH = 150;
 const GAP = 3;
@@ -23,6 +23,10 @@ const MODULE = 600;
 export interface GrammarContext {
   /** Bottom of the object above the floor (mm). */
   bottomMM: number;
+  /** Door handles (wall view only). Default: a bar. */
+  handle?: HandleStyle;
+  /** A custom box's material. Default: a painted board. */
+  material?: BoxMaterial;
 }
 
 const FLOOR: GrammarContext = { bottomMM: 0 };
@@ -31,6 +35,19 @@ export const doorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math
 export const bowlsFor = (w: number, bowls?: number) => bowls ?? (w >= 1000 ? 2 : 1);
 export const isOverhead = (ctx: GrammarContext) => ctx.bottomMM >= OBJECT_STYLE.overheadFromMM;
 
+
+/** Objects whose doors carry a handle — the ones a handle style applies to. */
+export const hasDoors = (spec?: GrammarSpec) =>
+  spec?.kind === 'cabinet' || spec?.kind === 'wardrobe' || (spec?.kind === 'appliance' && spec.front === 'panel');
+
+/** Wood grain: three hairlines of uneven length along the box's long side, clear of the centred label. */
+function grain(w: number, h: number): Prim[] {
+  const runs: [number, number, number][] = [[0.16, 0.08, 0.62], [0.3, 0.3, 0.92], [0.8, 0.12, 0.78]];
+  return runs.map(([at, a, b]) => (w >= h ? seg(w * a, h * at, w * b, h * at) : seg(w * at, h * a, w * at, h * b)));
+}
+
+const woodBox = (w: number, h: number, ctx: GrammarContext): Prim[] =>
+  ctx.material === 'wood' ? [box(w, h, { fill: 'wood' }), ...grain(w, h)] : [box(w, h)];
 
 // ─── Plan ────────────────────────────────────────────────────────────────
 
@@ -90,7 +107,7 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
       return out;
     }
     case 'box':
-      return [box(w, d)];
+      return woodBox(w, d, ctx);
     case 'toilet':
     case 'basin':
     case 'bathtub':
@@ -121,7 +138,7 @@ function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext
       const x0 = c * (dw + GAP);
       out.push({ t: 'rect', x: x0, y: y0, w: dw, h: rh, line: 'outline', fill: 'tone' });
       const hx = c % 2 === 0 ? x0 + dw - Math.min(50, dw * 0.12) : x0 + Math.min(50, dw * 0.12);
-      out.push(seg(hx, hy - hl / 2, hx, hy + hl / 2, 'outline'));
+      out.push(...handlePrim(ctx.handle, hx, hy, hl));
     }
   }
   return out;
@@ -210,7 +227,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       ];
     }
     case 'box':
-      return [box(w, h)];
+      return woodBox(w, h, ctx);
     case 'toilet':
     case 'basin':
     case 'bathtub':
@@ -218,6 +235,6 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     case 'drain':
       return bathElevation(spec.kind, { w, d: h });
     default:
-      return furnitureElevation(spec, { w, d: h });
+      return furnitureElevation(spec, { w, d: h }, ctx.handle);
   }
 }

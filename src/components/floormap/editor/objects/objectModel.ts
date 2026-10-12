@@ -9,6 +9,8 @@
  * sync pass re-derives it from wallRelative whenever the host wall moves.
  */
 
+import type { GrammarContext } from '../../objectLibrary/grammar/rules';
+import { BOX_MATERIALS, HANDLE_STYLES, type BoxMaterial, type HandleStyle } from '../../objectLibrary/grammar/types';
 import { v4 as uuidv4 } from 'uuid';
 import { FloorMapShape } from '../../types';
 import {
@@ -149,6 +151,17 @@ export function objectFootprintMM(shape: FloorMapShape): Point[] | null {
     pts.push({ x, y });
   }
   return pts;
+}
+
+/** How the grammar draws this instance: where it hangs, its handles, its material. */
+export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
+  const handle = shape.metadata?.handle;
+  const material = shape.metadata?.material;
+  return {
+    bottomMM: objectElevationMM(shape) ?? 0,
+    handle: HANDLE_STYLES.includes(handle as HandleStyle) ? (handle as HandleStyle) : undefined,
+    material: BOX_MATERIALS.includes(material as BoxMaterial) ? (material as BoxMaterial) : undefined,
+  };
 }
 
 /** A user-picked colour on the object (hex), or null for the symbol's own. */

@@ -4,7 +4,7 @@
  * pixels: lines never fatten or vanish with zoom, the way walls already behave.
  */
 
-import type { Fill, GrammarSpec, LineWeight, ObjectCode } from './types';
+import type { BoxMaterial, Fill, GrammarSpec, LineWeight, ObjectCode } from './types';
 
 export const OBJECT_STYLE = {
   ink: '#1f2328',
@@ -12,6 +12,8 @@ export const OBJECT_STYLE = {
   /** Fixed furnishings (cabinets, appliances, porcelain). Never rooms or floors. */
   tone: '#f1f0eb',
   paper: '#ffffff',
+  /** A wood box: pale oak, in plan, wall view and 3D alike. */
+  wood: '#eadfca',
   linePx: { outline: 1.15, hair: 0.6, hidden: 0.7 } satisfies Record<LineWeight, number>,
   hiddenDashPx: [4, 2.5],
   codeFontPx: 10,
@@ -37,4 +39,5 @@ export const codeKey = (code: ObjectCode) => `objects.codes.${code}`;
 
 /** Loose furniture is drawn on paper; everything built in carries the tone. */
 const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair']);
-export const surfaceOf = (spec?: GrammarSpec): Fill => (spec && LOOSE.has(spec.kind) ? 'paper' : 'tone');
+export const surfaceOf = (spec?: GrammarSpec, material?: BoxMaterial): Fill =>
+  spec?.kind === 'box' && material === 'wood' ? 'wood' : spec && LOOSE.has(spec.kind) ? 'paper' : 'tone';

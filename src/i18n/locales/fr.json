@@ -8242,7 +8242,18 @@
     "duplicate": "Dupliquer",
     "open": "Afficher les détails (double-clic)",
     "openShort": "Détails",
-    "minimum": "Au moins {{mm}} mm"
+    "minimum": "Au moins {{mm}} mm",
+    "material": "Matériau",
+    "materials": {
+      "board": "Panneau",
+      "wood": "Bois"
+    },
+    "handle": "Poignées",
+    "handles": {
+      "bar": "Barre",
+      "knob": "Bouton",
+      "none": "Sans poignée"
+    }
   },
   "wallDetails": {
     "title": "Détails du mur",

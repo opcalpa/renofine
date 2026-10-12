@@ -8242,7 +8242,18 @@
     "duplicate": "Duplicar",
     "open": "Ver detalles (doble clic)",
     "openShort": "Detalles",
-    "minimum": "Al menos {{mm}} mm"
+    "minimum": "Al menos {{mm}} mm",
+    "material": "Material",
+    "materials": {
+      "board": "Tablero",
+      "wood": "Madera"
+    },
+    "handle": "Tiradores",
+    "handles": {
+      "bar": "Barra",
+      "knob": "Pomo",
+      "none": "Sin tirador"
+    }
   },
   "wallDetails": {
     "title": "Detalles de la pared",

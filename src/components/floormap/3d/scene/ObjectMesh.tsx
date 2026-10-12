@@ -54,7 +54,7 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: Objec
   const material = (
     <>
       <meshStandardMaterial
-        color={color ?? (surface === 'paper' ? OBJECT_STYLE.paper : OBJECT_STYLE.tone)}
+        color={color ?? OBJECT_STYLE[surface]}
         roughness={0.85}
         metalness={0}
         // Faces step back a hair so the ink edges never flicker into them.

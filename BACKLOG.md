@@ -11123,7 +11123,7 @@ basfunktion: varje planerare i branschen har fönsterhöjd.
 
 ---
 id: object-library-architect-line-style
-status: todo
+status: done
 priority: P1
 tags: [spaceplanner, design, pelare-visuell, carl-request]
 created: 2026-10-11
@@ -11167,7 +11167,11 @@ objekt-e2e gröna.
 planens ton (inbyggt) eller papper (lösa möbler, `surfaceOf`) och tunn bläcklinje på kanterna (drei Edges,
 polygonOffset mot z-fighting) — vit arkitektmodell. Vald = blå kant. Egen färg vinner fortfarande.
 Formerna är fortfarande lådor i 3D (toalett/soffa som volym) — eget steg om det behövs.
-**KVAR:** lådans material (trä/skiva), handtagstyp. El lämnas (redan linjesymboler).
+**Steg 5 KLART 2026-10-12 — material + handtag:** Objektdetaljer har Material (Skiva/Trä) på eget objekt
+och Handtag (Stång/Knopp/Greppfritt) på skåp, garderob och integrerad vitvara; `metadata.material/handle`
+läses av `objectGrammarContext` och slår igenom i plan, väggvy och 3D (trä = ljus ek + ådring). Lådans
+namn/mått vänds upprätt när lådan står mot en sydvägg. Stapling fungerar (Från golv 1 200 → streckad i
+plan, svävar i väggvy/3D). **Kortet är klart** utom 3D-former (toalett/soffa som volym) — eget kort vid behov.
 
 ---
 id: apply-change-to-siblings
@@ -11318,7 +11322,7 @@ alltid hela planen. **Carl väljer:** om panelens huvud eller en egen rad bär k
 
 ---
 id: diy-object-boards-look
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, design, pelare-visuell, carl-request]
 created: 2026-10-11

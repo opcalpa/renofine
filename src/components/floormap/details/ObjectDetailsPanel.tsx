@@ -22,7 +22,9 @@ import { execute } from '../editor/core/commands';
 import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
-import { getObjectDef, objectColor } from '../editor/objects/objectModel';
+import { getObjectDef, objectColor, objectGrammarContext } from '../editor/objects/objectModel';
+import { hasDoors } from '../objectLibrary/grammar/rules';
+import { BOX_MATERIALS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
 import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
@@ -144,6 +146,48 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
     <h4 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h4>
     {children}
   </section>
+);
+
+/** A row of mutually exclusive chips — handle style, material. */
+const Choice = <T extends string>({
+  label,
+  options,
+  value,
+  onPick,
+  disabled,
+  testPrefix,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T;
+  onPick: (v: T) => void;
+  disabled?: boolean;
+  testPrefix: string;
+}) => (
+  <div className="mt-3">
+    <p className="mb-1.5 text-[11px] text-gray-500">{label}</p>
+    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          disabled={disabled}
+          onClick={() => value !== o.value && onPick(o.value)}
+          data-testid={`${testPrefix}-${o.value}`}
+          className={cn(
+            'h-7 rounded-full border px-2.5 text-xs transition-colors',
+            value === o.value
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-gray-200 text-gray-700 hover:border-gray-400 hover:bg-gray-50',
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  </div>
 );
 
 const NameInput = ({ shape, fallback, disabled }: { shape: FloorMapShape; fallback: string; disabled?: boolean }) => {
@@ -286,6 +330,10 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     );
   };
 
+  const look = objectGrammarContext(shape);
+  const setMeta = (key: 'handle' | 'material', value: string) =>
+    execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, [key]: value } } });
+
   const isElectrical = isElectricalShape(shape);
   const installed = shape.metadata?.installStatus === 'installed';
 
@@ -372,6 +420,26 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             testPrefix="object-paint"
           />
           {offer && <SiblingOfferBar key={offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
+          {def?.grammar?.kind === 'box' && (
+            <Choice
+              label={t('objectDetails.material', 'Material')}
+              options={BOX_MATERIALS.map((m) => ({ value: m, label: t(`objectDetails.materials.${m}`, m) }))}
+              value={look.material ?? 'board'}
+              onPick={(m) => setMeta('material', m)}
+              disabled={disabled}
+              testPrefix="object-material"
+            />
+          )}
+          {hasDoors(def?.grammar) && (
+            <Choice
+              label={t('objectDetails.handle', 'Handtag')}
+              options={HANDLE_STYLES.map((h) => ({ value: h, label: t(`objectDetails.handles.${h}`, h) }))}
+              value={look.handle ?? 'bar'}
+              onPick={(h) => setMeta('handle', h)}
+              disabled={disabled}
+              testPrefix="object-handle"
+            />
+          )}
         </Section>
 
         {isElectrical && (

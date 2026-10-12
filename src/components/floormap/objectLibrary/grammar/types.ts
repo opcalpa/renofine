@@ -61,8 +61,16 @@ export interface GrammarDims {
 /** Line weights — the whole style is three lines. */
 export type LineWeight = 'outline' | 'hair' | 'hidden';
 
-/** `tone` = fixed-furnishing tone (or the object's own colour); `paper` = white inset. */
-export type Fill = 'tone' | 'paper';
+/** `tone` = fixed-furnishing tone (or the object's own colour); `paper` = white inset; `wood` = a wood box. */
+export type Fill = 'tone' | 'paper' | 'wood';
+
+/** How a door is opened. Drawn only in the wall view — never in plan. */
+export type HandleStyle = 'bar' | 'knob' | 'none';
+export const HANDLE_STYLES: HandleStyle[] = ['bar', 'knob', 'none'];
+
+/** What a custom box is made of: a painted board (the default) or wood with its grain. */
+export type BoxMaterial = 'board' | 'wood';
+export const BOX_MATERIALS: BoxMaterial[] = ['board', 'wood'];
 
 /**
  * One drawn element in mm, origin at the top-left of the object's box.

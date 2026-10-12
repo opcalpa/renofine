@@ -8971,7 +8971,18 @@
     "duplicate": "Duplicera",
     "open": "Visa detaljer (dubbelklick)",
     "openShort": "Detaljer",
-    "minimum": "Minst {{mm}} mm"
+    "minimum": "Minst {{mm}} mm",
+    "material": "Material",
+    "materials": {
+      "board": "Skiva",
+      "wood": "Trä"
+    },
+    "handle": "Handtag",
+    "handles": {
+      "bar": "Stång",
+      "knob": "Knopp",
+      "none": "Greppfritt"
+    }
   },
   "wallDetails": {
     "title": "Väggdetaljer",

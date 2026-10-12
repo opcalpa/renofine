@@ -13,6 +13,7 @@ import {
   objectDimensionsMM,
   objectElevationMM,
   objectFootprintMM,
+  objectGrammarContext,
   objectHeightMM,
 } from '../../editor/objects/objectModel';
 import { getObjectDefinition } from '../../objectLibraryDefinitions';
@@ -109,7 +110,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
     rotationDeg,
     category,
     color: objectColor(shape),
-    surface: surfaceOf(unified?.grammar),
+    surface: surfaceOf(unified?.grammar, objectGrammarContext(shape).material),
     footprint,
   };
 }

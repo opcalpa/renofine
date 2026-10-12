@@ -8971,7 +8971,18 @@
     "duplicate": "Duplicate",
     "open": "Show details (double-click)",
     "openShort": "Details",
-    "minimum": "At least {{mm}} mm"
+    "minimum": "At least {{mm}} mm",
+    "material": "Material",
+    "materials": {
+      "board": "Board",
+      "wood": "Wood"
+    },
+    "handle": "Handles",
+    "handles": {
+      "bar": "Bar",
+      "knob": "Knob",
+      "none": "Handleless"
+    }
   },
   "wallDetails": {
     "title": "Wall details",

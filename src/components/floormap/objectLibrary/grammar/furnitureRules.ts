@@ -5,8 +5,8 @@
  * and shelf counts follow the real size, like the kitchen's doors.
  */
 
-import { box, seg, sheet } from './prims';
-import type { GrammarDims, GrammarSpec, Prim } from './types';
+import { box, handlePrim, seg, sheet } from './prims';
+import type { GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
 
 export type FurnitureSpec = Extract<GrammarSpec, { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'wardrobe' | 'shelf' }>;
 
@@ -68,7 +68,7 @@ export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims): Prim[
   }
 }
 
-export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims): Prim[] {
+export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims, handle?: HandleStyle): Prim[] {
   switch (spec.kind) {
     case 'bed': {
       // Seen from the foot: frame, mattress line, legs.
@@ -136,7 +136,7 @@ export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims
         out.push({ t: 'rect', x: x0, y: 0, w: dw, h: h - plinth, line: 'outline', fill: 'tone' });
         // Handles meet in pairs, at hand height.
         const hx = i % 2 === 0 ? x0 + dw - Math.min(50, dw * 0.12) : x0 + Math.min(50, dw * 0.12);
-        out.push(seg(hx, h * 0.45 - hl / 2, hx, h * 0.45 + hl / 2, 'outline'));
+        out.push(...handlePrim(handle, hx, h * 0.45, hl));
       }
       out.push({ t: 'rect', x: 20, y: h - plinth, w: w - 40, h: plinth, line: 'hair' });
       out.push({ t: 'code', x: w / 2, y: h * 0.25, code: 'wardrobe' });

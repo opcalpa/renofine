@@ -8242,7 +8242,18 @@
     "duplicate": "Duplizieren",
     "open": "Details anzeigen (Doppelklick)",
     "openShort": "Details",
-    "minimum": "Mindestens {{mm}} mm"
+    "minimum": "Mindestens {{mm}} mm",
+    "material": "Material",
+    "materials": {
+      "board": "Platte",
+      "wood": "Holz"
+    },
+    "handle": "Griffe",
+    "handles": {
+      "bar": "Stange",
+      "knob": "Knopf",
+      "none": "Grifflos"
+    }
   },
   "wallDetails": {
     "title": "Wanddetails",
