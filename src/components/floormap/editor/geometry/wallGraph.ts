@@ -218,13 +218,49 @@ function dropTFeet(nodes: number[], junctions: Junction[], tNodes: Set<number>):
 }
 
 /**
+ * Points where two walls cross through each other's middles (an X). No wall
+ * ends there, so no junction exists — without a node the crossing never
+ * divides the room. Only for face detection; outlines keep the real junctions.
+ */
+function crossingPoints(walls: WallSeg[], junctions: Junction[]): Point[] {
+  const points: Point[] = [];
+  const known = (p: Point) =>
+    [...junctions.map((j) => j.at), ...points].some(
+      (q) => Math.hypot(q.x - p.x, q.y - p.y) < JUNCTION_MERGE_EPS,
+    );
+  for (let i = 0; i < walls.length; i++) {
+    for (let k = i + 1; k < walls.length; k++) {
+      const w = walls[i];
+      const o = walls[k];
+      const d1 = { x: w.b.x - w.a.x, y: w.b.y - w.a.y };
+      const d2 = { x: o.b.x - o.a.x, y: o.b.y - o.a.y };
+      const det = d1.x * d2.y - d1.y * d2.x;
+      const len1 = Math.hypot(d1.x, d1.y);
+      const len2 = Math.hypot(d2.x, d2.y);
+      if (Math.abs(det) < 1e-9 * len1 * len2) continue;
+      const t = ((o.a.x - w.a.x) * d2.y - (o.a.y - w.a.y) * d2.x) / det;
+      const u = ((o.a.x - w.a.x) * d1.y - (o.a.y - w.a.y) * d1.x) / det;
+      const inside = (f: number, len: number) => f * len > JUNCTION_MERGE_EPS && (1 - f) * len > JUNCTION_MERGE_EPS;
+      if (!inside(t, len1) || !inside(u, len2)) continue;
+      const p = { x: w.a.x + d1.x * t, y: w.a.y + d1.y * t };
+      if (!known(p)) points.push(p);
+    }
+  }
+  return points;
+}
+
+/**
  * Planar face detection: walk half-edges always taking the sharpest turn in a
  * consistent direction; every interior region enclosed by walls comes out as
  * one face. The outer (unbounded) face is discarded by orientation sign, tiny
  * slivers by a minimum area.
  */
-function detectFaces(junctions: Junction[], walls: WallSeg[]): Face[] {
-  // Graph nodes = junctions; edges = walls between junction indices.
+function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
+  // Graph nodes = junctions plus X crossings; edges = walls between node indices.
+  const crossings = crossingPoints(walls, wallJunctions).map(
+    (at, i): Junction => ({ id: `x${i}`, at, ends: [] }),
+  );
+  const junctions = [...wallJunctions, ...crossings];
   const nodeIndex = new Map<Junction, number>();
   junctions.forEach((j, i) => nodeIndex.set(j, i));
   const findNode = (p: Point) =>
@@ -235,7 +271,7 @@ function detectFaces(junctions: Junction[], walls: WallSeg[]): Face[] {
     b: number;
   }
   const edges: Edge[] = [];
-  const tNodes = new Set<number>();
+  const tNodes = new Set<number>(crossings.map((_, i) => wallJunctions.length + i));
   for (const wall of walls) {
     const a = findNode(wall.a);
     const b = findNode(wall.b);

@@ -11591,3 +11591,15 @@ rätt rum? Areorna rör sig mot rummens verkliga mått (H1 sovrum 4,5→5,1 och 
 tillväxten, så rummen möts aldrig i öppningen. Tolerans hjälper inte: läs svängbågarna (`lines.ts swingInk`) som
 dörrar mellan de två rum bågen ligger mellan. (b) Entréns svans ut genom ytterdörren (utsidan under bågen räknas
 till entrén). (c) Gröna sovrummets ficka bakom fåtölj+säng tas inte (grannceller öppna). (d) WC litet (toaletten).
+
+---
+id: planner-crossing-walls-split-room
+status: done
+priority: P3
+tags: [spaceplanner, bugfix, pelare-basal]
+created: 2026-10-12
+updated: 2026-10-12
+---
+## Två väggar som korsar varandra (X) delar rummet
+T-kopplingen (653c916a) delade rummet när en vägg slutade mot en annan, men i ett kors slutar ingen vägg i korsningen, så ingen knut fanns och rummet förblev ett (taggigt, 12 hörn). Samma sak för en vägg som ritats lite förbi ytterväggen.
+**Klart 2026-10-12:** `wallGraph.crossingPoints` lägger korsningar som noder i rumsdetekteringen (inte i väggkonturerna). Mätt mot modulen före/efter: kvadrat+X ände mot ände 1→4 rum, vägg som sticker ut genom ytterväggen 1→2, kors som sticker ut båda 1→4; kvadrat, T och kolinjära hörn oförändrade; fristående kors inne i ett rum delar inte (omsluter inget). e2e floorplanner + minikarta 35/35 seriellt.
