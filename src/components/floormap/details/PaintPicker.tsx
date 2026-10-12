@@ -34,16 +34,19 @@ interface PaintPickerProps {
   testPrefix: string;
   /** Shown faded when this surface has no colour of its own (e.g. the room's). */
   inheritedHex?: string | null;
+  /** Inside an open panel row: code, make and product shown, no fold of its own. */
+  expanded?: boolean;
 }
 
-export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testPrefix, inheritedHex }: PaintPickerProps) {
+export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testPrefix, inheritedHex, expanded }: PaintPickerProps) {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const recent = useMemo(() => projectPaints(shapes), [shapes]);
   const current = normaliseHex(hex);
   const shown = current ?? normaliseHex(inheritedHex);
   const label = paintLabel(spec);
-  const [open, setOpen] = useState(!!label);
+  const [folded, setOpen] = useState(!!label);
+  const open = expanded || folded;
   const [presetsOpen, setPresetsOpen] = useState(false);
   // Bumped when a hex typed in the code field became the colour: the field shows the code again.
   const [codeFieldKey, setCodeFieldKey] = useState(0);
@@ -206,6 +209,7 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
         </div>
       )}
 
+      {!expanded && (
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -219,6 +223,7 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
         </span>
         {open ? <ChevronUp className="h-3.5 w-3.5 text-gray-400" /> : label ? <ChevronDown className="h-3.5 w-3.5 text-gray-400" /> : <Plus className="h-3.5 w-3.5 text-gray-400" />}
       </button>
+      )}
 
       {open && (
         <div className="mt-2 grid grid-cols-2 gap-2">

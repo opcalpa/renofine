@@ -60,6 +60,7 @@ test('samma i resten av rummet: färg (Välj), nedre del (Ja) och skåpskulör, 
   await expect(panel).toBeVisible();
   const side = panel.locator('section').filter({ has: page.getByText(/Mot Kök/) }).first();
   const prefix = (await side.getAttribute('data-testid'))!.replace('wall-side-', 'wall-');
+  await page.getByTestId(`row-${prefix}-paint-toggle`).click();
   await page.getByTestId(`${prefix}-paint-presets`).click();
   await page.getByTestId(`${prefix}-paint-salvia`).click();
   const offer = page.getByTestId('sibling-offer');
@@ -78,6 +79,7 @@ test('samma i resten av rummet: färg (Välj), nedre del (Ja) och skåpskulör, 
   await expect.poll(() => paintedCount(page, '#a8b59b')).toBe(1);
 
   // 2. Tiles on this wall: "Ja, alla" puts them on all four.
+  await page.getByTestId(`row-${prefix}-band-toggle`).click();
   await side.locator('select').selectOption('tile');
   await expect(offer).toContainText('Samma nedre del på 3 till väggar i Kök?');
   await page.getByTestId('sibling-offer-yes').click();

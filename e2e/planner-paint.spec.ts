@@ -63,9 +63,9 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
   const front = page.getByTestId('wall-side-front');
   await expect(front.locator('h4')).toHaveText(/Mot Kök/);
 
+  await page.getByTestId('row-wall-front-paint-toggle').click();
   await page.getByTestId('wall-front-paint-presets').click();
   await page.getByTestId('wall-front-paint-vit').click();
-  await page.getByTestId('wall-front-paint-more').click();
   const code = front.getByLabel('Kulörkod');
   await code.fill('s 0502-y');
   await code.press('Enter');
@@ -80,7 +80,7 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
     front: { color: '#f4f3ef', paint: { code: 'NCS S 0502-Y', brand: 'Alcro', product: 'Bestå matt' } },
     treatmentColor: 'NCS S 0502-Y · Alcro Bestå matt',
   });
-  await expect(page.getByTestId('wall-front-paint-more')).toContainText('NCS S 0502-Y · Alcro Bestå matt');
+  await expect(page.getByTestId('row-wall-front-paint-value')).toContainText('NCS S 0502-Y · Alcro Bestå matt');
 
   // One field, one undo step — and the wall's code line follows.
   await wallPanel.locator('header h3').click();

@@ -4,7 +4,9 @@
  * wherever they appear.
  */
 
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WALL_PAINT_CHIPS } from '../utils/roomFinish';
 
@@ -13,6 +15,78 @@ export const Section = ({ title, children, testId }: { title: React.ReactNode; c
     <h4 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h4>
     {children}
   </section>
+);
+
+/**
+ * A panel reads as a list of rows: each shows its state in one line and opens
+ * its controls on a click. One row open at a time per panel.
+ */
+export function useOpenRow(resetKey: unknown, initial: string | null = null) {
+  const [openId, setOpenId] = useState<string | null>(initial);
+  useEffect(() => setOpenId(initial), [resetKey, initial]);
+  const toggle = (id: string) => setOpenId((cur) => (cur === id ? null : id));
+  return { openId, toggle };
+}
+
+/** A heading over a few rows ("Mot Kök", "Golvet"); no frame of its own. */
+export const RowGroup = ({ title, children, testId }: { title: React.ReactNode; children: React.ReactNode; testId?: string }) => (
+  <section data-testid={testId}>
+    <h4 className="px-4 pb-1 pt-3.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h4>
+    <div className="divide-y divide-gray-100">{children}</div>
+  </section>
+);
+
+/**
+ * `swatch`: a CSS background for the colour or material it shows, `null` for
+ * a dashed box (nothing chosen), omitted for rows that have nothing to show.
+ * `unset` greys the value: the row is still there, it just says so.
+ */
+export const Row = ({
+  id,
+  label,
+  value,
+  swatch,
+  unset,
+  open,
+  onToggle,
+  children,
+}: {
+  id: string;
+  label: React.ReactNode;
+  value: React.ReactNode;
+  swatch?: string | null;
+  unset?: boolean;
+  open: boolean;
+  onToggle: (id: string) => void;
+  children: React.ReactNode;
+}) => (
+  <div data-testid={`row-${id}`} data-open={open || undefined}>
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={() => onToggle(id)}
+      data-testid={`row-${id}-toggle`}
+      className="flex h-[42px] w-full items-center gap-3 px-4 text-left hover:bg-gray-50"
+    >
+      <span
+        className={cn(
+          'h-[18px] w-[18px] shrink-0 rounded',
+          swatch === null && 'border border-dashed border-black/25',
+          swatch && 'border border-black/10'
+        )}
+        style={swatch ? { background: swatch } : undefined}
+      />
+      <span className={cn('shrink-0 text-[13px]', open ? 'font-medium text-gray-900' : 'text-gray-500')}>{label}</span>
+      <span
+        className={cn('ml-auto min-w-0 truncate text-right text-[13px]', unset ? 'text-gray-400' : 'text-gray-900')}
+        data-testid={`row-${id}-value`}
+      >
+        {value}
+      </span>
+      <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform', open && 'rotate-90')} />
+    </button>
+    {open && <div className="pb-4 pl-[46px] pr-4">{children}</div>}
+  </div>
 );
 
 export const Chips = ({

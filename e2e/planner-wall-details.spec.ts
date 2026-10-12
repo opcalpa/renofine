@@ -51,8 +51,14 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
   await expect(page.getByTestId('selection-toolbar').locator('input')).toHaveCount(0);
 
   // Tiles to 2 050 on the room side, sage paint above: two undo steps.
+  // Closed, the panel reads as rows; a row opens its controls.
+  await expect(page.getByTestId('row-wall-front-band-value')).toHaveText('målat hela vägen');
+  await page.getByTestId('row-wall-front-band-toggle').click();
   await page.getByTestId('wall-front-band').selectOption('tile');
   await expect.poll(() => sidesOf(page, south)).toMatchObject({ front: { lower: { material: 'tile', heightMM: 2050 } } });
+  await expect(page.getByTestId('row-wall-front-band-value')).toContainText('Kakel till 2 050');
+  await page.getByTestId('row-wall-front-paint-toggle').click();
+  await expect(page.getByTestId('wall-front-band')).toBeHidden();
   await page.getByTestId('wall-front-paint-presets').click();
   await page.getByTestId('wall-front-paint-salvia').click();
   await expect.poll(() => sidesOf(page, south)).toMatchObject({ front: { color: '#a8b59b' } });
@@ -76,9 +82,9 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
     .toBe(true);
   await expect(page.getByTestId('wall-surface-chip')).toContainText('Kakel 2 050');
 
-  // The band's top edge drags: down toward 1 200 it catches there, one undo step.
-  await page.getByTestId('wall-details-close').click();
+  // Opening the wall view closed the plan's panel (126cf1f5: a hidden panel took the first Esc).
   await expect(panel).toBeHidden();
+  // The band's top edge drags: down toward 1 200 it catches there, one undo step.
   const gripAt = () =>
     page.evaluate(() => {
       type N = { getClientRect: () => { x: number; y: number; width: number; height: number }; getStage: () => { container: () => HTMLElement } };
@@ -122,6 +128,8 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
   // Opened from the wall view, the face you are looking at is first and marked.
   await expect(panel.locator('section').filter({ has: page.getByTestId('wall-side-viewed') })).toHaveCount(1);
   await expect(page.getByTestId('wall-side-viewed')).toHaveText('den du ser');
+  // ...and its paint row is already open: the chip was a request to edit it.
+  await expect(page.getByTestId('row-wall-front-paint')).toHaveAttribute('data-open', 'true');
 
   // A double-click on the wall face itself (clear of objects) opens it too.
   await page.keyboard.press('Escape');

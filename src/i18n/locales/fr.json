@@ -8259,6 +8259,11 @@
     }
   },
   "wallDetails": {
+    "noPaint": "aucune choisie",
+    "bandValue": "{{material}} jusqu’à {{height}}",
+    "theWall": "Le mur",
+    "constructionRow": "Construction",
+    "notGiven": "non renseigné",
     "title": "Détails du mur",
     "wall": "Mur",
     "towards": "Vers {{room}}",

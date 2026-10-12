@@ -8259,6 +8259,11 @@
     }
   },
   "wallDetails": {
+    "noPaint": "keine gewählt",
+    "bandValue": "{{material}} bis {{height}}",
+    "theWall": "Die Wand",
+    "constructionRow": "Aufbau",
+    "notGiven": "nicht angegeben",
     "title": "Wanddetails",
     "wall": "Wand",
     "towards": "Zu {{room}}",

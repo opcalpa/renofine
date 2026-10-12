@@ -8988,6 +8988,11 @@
     }
   },
   "wallDetails": {
+    "noPaint": "ingen vald",
+    "bandValue": "{{material}} till {{height}}",
+    "theWall": "Väggen",
+    "constructionRow": "Konstruktion",
+    "notGiven": "inte angivet",
     "title": "Väggdetaljer",
     "wall": "Vägg",
     "towards": "Mot {{room}}",

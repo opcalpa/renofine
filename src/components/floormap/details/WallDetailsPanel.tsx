@@ -20,7 +20,7 @@ import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, ro
 import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { MmField } from './ObjectDetailsPanel';
-import { Chips, Section, TextField } from './panelParts';
+import { Chips, Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { PaintPicker } from './PaintPicker';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { SiblingOfferBar } from './SiblingOfferBar';
@@ -63,6 +63,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   }, [id, selectedIds]);
 
   useSidePanel(!!wall);
+  // From the wall view ("Ange ytskikt"), the paint of the face you look at opens at once.
+  const { openId, toggle } = useOpenRow(id, viewedSide ? `wall-${viewedSide}-paint` : null);
 
   useEffect(() => {
     if (!id) return;
@@ -168,36 +170,68 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <Section title={t('objectDetails.size', 'Mått')}>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-            <MmField
-              label={t('wallDetails.thickness', 'Tjocklek')}
-              value={wall.thicknessMM ?? 150}
-              min={30}
-              disabled={disabled}
-              testId="wall-details-thickness"
-              onCommit={(mm) => execute('wall.setThickness', { ids: [wall.id], thicknessMM: mm })}
-            />
-            <MmField
-              label={t('objectDetails.height', 'Höjd')}
-              value={wall.heightMM ?? 2400}
-              min={300}
-              disabled={disabled}
-              testId="wall-details-height"
-              onCommit={(mm) => execute('wall.setHeight', { ids: [wall.id], heightMM: mm })}
-            />
-          </div>
-        </Section>
+        <div className="border-b">
+          <Row
+            id="wall-size"
+            label={t('objectDetails.size', 'Mått')}
+            value={`${(wall.thicknessMM ?? 150).toLocaleString('sv-SE')} × ${(wall.heightMM ?? 2400).toLocaleString('sv-SE')} mm`}
+            open={openId === 'wall-size'}
+            onToggle={toggle}
+          >
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+              <MmField
+                label={t('wallDetails.thickness', 'Tjocklek')}
+                value={wall.thicknessMM ?? 150}
+                min={30}
+                disabled={disabled}
+                testId="wall-details-thickness"
+                onCommit={(mm) => execute('wall.setThickness', { ids: [wall.id], thicknessMM: mm })}
+              />
+              <MmField
+                label={t('objectDetails.height', 'Höjd')}
+                value={wall.heightMM ?? 2400}
+                min={300}
+                disabled={disabled}
+                testId="wall-details-height"
+                onCommit={(mm) => execute('wall.setHeight', { ids: [wall.id], heightMM: mm })}
+              />
+            </div>
+          </Row>
+        </div>
 
         {sideOrder.map((side) => {
           const finish = wall.sides?.[side];
           const inherited = !finish?.color ? rooms[side]?.wallSurfaceColor ?? null : null;
           const inheritedChip = wallPaintChip(inherited);
+          const inheritedName = inherited
+            ? paintLabel(rooms[side]?.wallPaint) ?? (inheritedChip ? t(inheritedChip.labelKey, inheritedChip.fallback) : inherited)
+            : null;
           const lower = finish?.lower ?? null;
           const preset = lower ? bandMaterial(lower.material) : null;
+          const bandHex = lower ? lower.color ?? preset?.color ?? null : null;
+          const bandChip = wallPaintChip(bandHex);
+          const ownPaint = finish?.color || finish?.paint;
+          const paintValue = ownPaint
+            ? colourName(finish?.color, finish?.paint)
+            : inheritedName
+              ? t('wallDetails.inherited', 'rummets: {{color}}', { color: inheritedName })
+              : t('wallDetails.noPaint', 'ingen vald');
+          const bandValue =
+            lower && preset
+              ? [
+                  t('wallDetails.bandValue', '{{material}} till {{height}}', {
+                    material: t(preset.labelKey, preset.fallback),
+                    height: lower.heightMM.toLocaleString('sv-SE'),
+                  }),
+                  bandChip ? t(bandChip.labelKey, bandChip.fallback).toLowerCase() : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : t('siblings.noBand', 'målat hela vägen');
           return (
-            <Section
+            <RowGroup
               key={side}
+              testId={`wall-side-${side}`}
               title={
                 <>
                   {sideTitle(side)}
@@ -208,85 +242,104 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                   )}
                 </>
               }
-              testId={`wall-side-${side}`}
             >
-              <p className="mb-1.5 text-[11px] text-gray-500">
-                {lower ? t('wallDetails.paintAbove', 'Färg ovanför') : t('wallDetails.paint', 'Färg')}
-                {inherited && (
-                  <span className="ml-1 text-gray-400">
-                    · {t('wallDetails.inherited', 'rummets: {{color}}', { color: paintLabel(rooms[side]?.wallPaint) ?? (inheritedChip ? t(inheritedChip.labelKey, inheritedChip.fallback) : inherited) })}
-                  </span>
-                )}
-              </p>
-              <PaintPicker
-                hex={finish?.color}
-                spec={finish?.paint}
-                inheritedHex={inherited}
-                onHex={(hex) => setSide(side, { color: hex }, 'paint')}
-                onSpec={(paint) => setSide(side, { paint }, 'paint')}
-                onPaint={(hex, paint) => setSide(side, { color: hex, paint }, 'paint')}
-                disabled={disabled}
-                testPrefix={`wall-${side}-paint`}
-              />
-              {offer?.anchor === `paint:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
-
-              <p className="mb-1.5 mt-3 text-[11px] text-gray-500">{t('wallDetails.lowerBand', 'Nedre del')}</p>
-              <div className="flex gap-2">
-                <select
-                  value={lower?.material ?? ''}
+              <Row
+                id={`wall-${side}-paint`}
+                label={lower ? t('wallDetails.paintAbove', 'Färg ovanför') : t('wallDetails.paint', 'Färg')}
+                value={paintValue}
+                unset={!ownPaint}
+                swatch={finish?.color ?? inherited ?? null}
+                open={openId === `wall-${side}-paint`}
+                onToggle={toggle}
+              >
+                <PaintPicker
+                  hex={finish?.color}
+                  spec={finish?.paint}
+                  inheritedHex={inherited}
+                  onHex={(hex) => setSide(side, { color: hex }, 'paint')}
+                  onSpec={(paint) => setSide(side, { paint }, 'paint')}
+                  onPaint={(hex, paint) => setSide(side, { color: hex, paint }, 'paint')}
                   disabled={disabled}
-                  data-testid={`wall-${side}-band`}
-                  onKeyDown={(e) => e.stopPropagation()}
-                  onChange={(e) => {
-                    const m = bandMaterial(e.target.value);
-                    setSide(side, { lower: m ? { material: m.value, heightMM: lower?.heightMM ?? m.heightMM, color: lower?.color ?? null } : null }, 'band');
-                  }}
-                  className="h-9 min-w-0 flex-1 rounded-md border bg-white px-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:bg-gray-50"
-                >
-                  <option value="">{t('wallDetails.band.none', 'Ingen · målat hela vägen')}</option>
-                  {WALL_BAND_MATERIALS.map((m) => (
-                    <option key={m.value} value={m.value}>
-                      {t(m.labelKey, m.fallback)}
-                    </option>
-                  ))}
-                </select>
-                {lower && (
-                  <div className="w-28 shrink-0">
-                    <MmField
-                      label=""
-                      value={lower.heightMM}
-                      min={100}
-                      disabled={disabled}
-                      testId={`wall-${side}-band-height`}
-                      onCommit={(mm) => setSide(side, { lower: { ...lower, heightMM: mm } }, 'band')}
-                    />
+                  testPrefix={`wall-${side}-paint`}
+                  expanded
+                />
+                {offer?.anchor === `paint:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
+              </Row>
+              <Row
+                id={`wall-${side}-band`}
+                label={t('wallDetails.lowerBand', 'Nedre del')}
+                value={bandValue}
+                unset={!lower}
+                swatch={bandHex}
+                open={openId === `wall-${side}-band`}
+                onToggle={toggle}
+              >
+                <div className="flex gap-2">
+                  <select
+                    value={lower?.material ?? ''}
+                    disabled={disabled}
+                    data-testid={`wall-${side}-band`}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    onChange={(e) => {
+                      const m = bandMaterial(e.target.value);
+                      setSide(side, { lower: m ? { material: m.value, heightMM: lower?.heightMM ?? m.heightMM, color: lower?.color ?? null } : null }, 'band');
+                    }}
+                    className="h-9 min-w-0 flex-1 rounded-md border bg-white px-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:bg-gray-50"
+                  >
+                    <option value="">{t('wallDetails.band.none', 'Ingen · målat hela vägen')}</option>
+                    {WALL_BAND_MATERIALS.map((m) => (
+                      <option key={m.value} value={m.value}>
+                        {t(m.labelKey, m.fallback)}
+                      </option>
+                    ))}
+                  </select>
+                  {lower && (
+                    <div className="w-24 shrink-0">
+                      <MmField
+                        label=""
+                        value={lower.heightMM}
+                        min={100}
+                        disabled={disabled}
+                        testId={`wall-${side}-band-height`}
+                        onCommit={(mm) => setSide(side, { lower: { ...lower, heightMM: mm } }, 'band')}
+                      />
+                    </div>
+                  )}
+                </div>
+                {lower && preset && (
+                  <div className="mt-3">
+                    <p className="mb-1.5 text-[11px] text-gray-500">
+                      {t('wallDetails.bandColor', '{{material}}, kulör', { material: t(preset.labelKey, preset.fallback) })}
+                    </p>
+                    <Chips value={lower.color ?? preset.color} onPick={(hex) => setSide(side, { lower: { ...lower, color: hex } }, 'band')} disabled={disabled} testPrefix={`wall-${side}-band-color`} />
                   </div>
                 )}
-              </div>
-              {lower && preset && (
-                <div className="mt-2">
-                  <p className="mb-1.5 text-[11px] text-gray-500">
-                    {t('wallDetails.bandColor', '{{material}}, kulör', { material: t(preset.labelKey, preset.fallback) })}
-                  </p>
-                  <Chips value={lower.color ?? preset.color} onPick={(hex) => setSide(side, { lower: { ...lower, color: hex } }, 'band')} disabled={disabled} testPrefix={`wall-${side}-band-color`} />
-                </div>
-              )}
-              {offer?.anchor === `band:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
-            </Section>
+                {offer?.anchor === `band:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
+              </Row>
+            </RowGroup>
           );
         })}
 
-        <Section title={t('wallDetails.construction', 'Konstruktion och arbetsinstruktion')}>
-          <div className="space-y-2">
-            <TextField label={t('elevation.wallMaterial', 'Material')} value={wall.material ?? ''} placeholder="Gips, betong…" disabled={disabled} onCommit={(v) => update({ material: v || undefined })} />
-            <TextField label={t('elevation.wallTreatment', 'Behandling')} value={wall.treatment ?? ''} placeholder="Målad, tapetserad…" disabled={disabled} onCommit={(v) => update({ treatment: v || undefined })} />
-            {wall.treatmentColor && wall.treatmentColor !== sidesPaintLine(wall.sides) && (
-              <p className="text-[11px] text-gray-500" data-testid="wall-legacy-colour-code">
-                {t('wallDetails.legacyCode', 'Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan.', { code: wall.treatmentColor })}
-              </p>
-            )}
-          </div>
-        </Section>
+        <RowGroup title={t('wallDetails.theWall', 'Väggen')}>
+          <Row
+            id="wall-construction"
+            label={t('wallDetails.constructionRow', 'Konstruktion')}
+            value={[wall.material, wall.treatment].filter(Boolean).join(' · ') || t('wallDetails.notGiven', 'inte angivet')}
+            unset={!wall.material && !wall.treatment}
+            open={openId === 'wall-construction'}
+            onToggle={toggle}
+          >
+            <div className="space-y-2">
+              <TextField label={t('elevation.wallMaterial', 'Material')} value={wall.material ?? ''} placeholder="Gips, betong…" disabled={disabled} onCommit={(v) => update({ material: v || undefined })} />
+              <TextField label={t('elevation.wallTreatment', 'Behandling')} value={wall.treatment ?? ''} placeholder="Målad, tapetserad…" disabled={disabled} onCommit={(v) => update({ treatment: v || undefined })} />
+              {wall.treatmentColor && wall.treatmentColor !== sidesPaintLine(wall.sides) && (
+                <p className="text-[11px] text-gray-500" data-testid="wall-legacy-colour-code">
+                  {t('wallDetails.legacyCode', 'Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan.', { code: wall.treatmentColor })}
+                </p>
+              )}
+            </div>
+          </Row>
+        </RowGroup>
       </div>
 
       {!inElevation && (rooms.front || rooms.back) && (

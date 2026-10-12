@@ -8988,6 +8988,11 @@
     }
   },
   "wallDetails": {
+    "noPaint": "none chosen",
+    "bandValue": "{{material}} to {{height}}",
+    "theWall": "The wall",
+    "constructionRow": "Construction",
+    "notGiven": "not given",
     "title": "Wall details",
     "wall": "Wall",
     "towards": "Towards {{room}}",
