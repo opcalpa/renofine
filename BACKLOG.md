@@ -11495,7 +11495,7 @@ tar bort darrningarna men inte det större problemet att rummet och väggarna ka
 
 ---
 id: elevation-dimension-chain-opening-spans
-status: todo
+status: done
 priority: P3
 tags: [spaceplanner, elevation, pelare-visuell, carl-request]
 created: 2026-10-11
@@ -11509,6 +11509,9 @@ läses som väggbitar. Förslag: öppningens spann i öppningens färg (eller me
 spann under ~100 mm utan streck-par som ser ut som en egen bit. **Motbevisförsök:** kan det vara två
 väggar? Nej: planens data har en vägg längs kanten och fönstret 941f7676 är exakt 2,16 m.
 
+**Klart 2026-10-12:** kedjan ritas som spann: väggbitar heldragna, öppningar streckade i
+öppningens grå med måttet i grått. En väggbit under 100 mm får inget eget streckpar eller mått.
+Väggens etikett flyttad under kedjan (låg ovanpå). Verifierat på Rum 2 söder (dörr 89 cm).
 ---
 id: raster-import-hand-drawn-seeded-growth
 status: todo

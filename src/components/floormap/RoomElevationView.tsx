@@ -2941,47 +2941,64 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     a selected wall. Only when openings give it segments. */}
                 {visualization.openings.length > 0 && (() => {
                   const chainY = visualization.wallY + visualization.wallHeight + 26;
-                  const marks: number[] = [visualization.wallX];
+                  const x0 = visualization.wallX;
+                  const x1 = visualization.wallX + visualization.wallWidth;
+                  const scale = visualization.effectiveScale;
+                  // Spans along the wall: wall pieces solid in ink, openings dashed in
+                  // the opening's grey — so a window's width never reads as a wall piece.
+                  const spans: { from: number; to: number; opening: boolean }[] = [];
+                  let at = x0;
                   const sorted = [...visualization.openings].sort((a, b) => a.positionT - b.positionT);
                   for (const op of sorted) {
-                    const w = (op.widthPixels / pixelsPerMm) * visualization.effectiveScale;
-                    const left = visualization.wallX + op.positionT * visualization.wallWidth - w / 2;
-                    marks.push(
-                      Math.max(visualization.wallX, left),
-                      Math.min(visualization.wallX + visualization.wallWidth, left + w)
-                    );
+                    const w = (op.widthPixels / pixelsPerMm) * scale;
+                    const left = Math.max(at, x0 + op.positionT * visualization.wallWidth - w / 2);
+                    const right = Math.min(x1, left + w);
+                    if (left > at) spans.push({ from: at, to: left, opening: false });
+                    if (right > left) spans.push({ from: left, to: right, opening: true });
+                    at = Math.max(at, right);
                   }
-                  marks.push(visualization.wallX + visualization.wallWidth);
-                  marks.sort((a, b) => a - b);
+                  if (x1 > at) spans.push({ from: at, to: x1, opening: false });
+                  // A sliver of wall (< 100 mm) beside an opening is not a piece of its own:
+                  // no tick pair, no label — it read as a stray extra wall.
+                  const sliver = (sp: { from: number; to: number; opening: boolean }) =>
+                    !sp.opening && (sp.to - sp.from) / scale < 100;
+                  const ticks = new Set<number>([x0, x1]);
+                  spans.forEach((sp, i) => {
+                    if (sliver(sp)) return;
+                    if (i > 0 && !sliver(spans[i - 1])) ticks.add(sp.from);
+                    if (i < spans.length - 1 && !sliver(spans[i + 1])) ticks.add(sp.to);
+                  });
                   return (
                     <Group listening={false}>
-                      <Line
-                        points={[marks[0], chainY, marks[marks.length - 1], chainY]}
-                        stroke="#6b7280"
-                        strokeWidth={1}
-                      />
-                      {marks.map((x, i) => (
+                      {spans.map((sp, i) => (
                         <Line
-                          key={`chain-tick-${i}`}
+                          key={`chain-span-${i}`}
+                          points={[sp.from, chainY, sp.to, chainY]}
+                          stroke={sp.opening ? OBJECT_STYLE.hiddenInk : '#6b7280'}
+                          strokeWidth={1}
+                          dash={sp.opening ? OBJECT_STYLE.hiddenDashPx.map((v) => v * 1.5) : undefined}
+                        />
+                      ))}
+                      {[...ticks].map((x) => (
+                        <Line
+                          key={`chain-tick-${x}`}
                           points={[x, chainY - 5, x, chainY + 5]}
                           stroke="#6b7280"
                           strokeWidth={1}
                         />
                       ))}
-                      {marks.slice(0, -1).map((x, i) => {
-                        const next = marks[i + 1];
-                        if (next - x < 24) return null; // too narrow for a label
-                        const segMM = (next - x) / visualization.effectiveScale;
+                      {spans.map((sp, i) => {
+                        if (sliver(sp) || sp.to - sp.from < 24) return null; // too narrow for a label
                         return (
                           <KonvaText
                             key={`chain-label-${i}`}
-                            x={(x + next) / 2 - 40}
+                            x={(sp.from + sp.to) / 2 - 40}
                             y={chainY - 16}
                             width={80}
                             align="center"
-                            text={formatDim(segMM)}
+                            text={formatDim((sp.to - sp.from) / scale)}
                             fontSize={10}
-                            fill="#374151"
+                            fill={sp.opening ? OBJECT_STYLE.hiddenInk : '#374151'}
                           />
                         );
                       })}
@@ -3625,7 +3642,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 {/* Segment label */}
                 <KonvaText
                   x={visualization.wallX + visualization.wallWidth / 2 - 60}
-                  y={visualization.wallY + visualization.wallHeight + 30}
+                  // Below the dimension chain when there is one, never on top of it.
+                  y={visualization.wallY + visualization.wallHeight + (visualization.openings.length > 0 ? 46 : 30)}
                   text={`${currentSegment.label} · ${getDirectionIcon(currentSegment.direction)} ${t(`directions.${currentSegment.direction}`, currentSegment.direction).toUpperCase()}`}
                   fontSize={12}
                   fill={OBJECT_STYLE.hiddenInk}
