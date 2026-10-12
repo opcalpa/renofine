@@ -2086,6 +2086,7 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "dragNameToMove": "Dra i namnet för att flytta rummet",
     "fixtures": {
       "wardrobe": "Garderob",
       "bathtub": "Badkar",

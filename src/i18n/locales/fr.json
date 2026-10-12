@@ -1500,6 +1500,7 @@
     }
   },
   "floormap": {
+    "dragNameToMove": "Faites glisser le nom pour déplacer la pièce",
     "fixtures": {
       "wardrobe": "Armoire",
       "bathtub": "Baignoire",

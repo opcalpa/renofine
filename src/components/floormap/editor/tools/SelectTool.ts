@@ -28,7 +28,8 @@ import { zoneAt } from '../../utils/floorZones';
 
 type DragMode =
   | { kind: 'none' }
-  | { kind: 'maybe-marquee'; start: Point }
+  /** `room`: pressed on a room's floor; a click without a drag selects it. */
+  | { kind: 'maybe-marquee'; start: Point; room?: { id: string; shift: boolean } }
   | { kind: 'marquee'; start: Point }
   | { kind: 'move'; start: Point; last: Point; ids: string[] }
   | { kind: 'junction'; at: Point; wallIds: string[] }
@@ -152,14 +153,25 @@ export class SelectTool extends BaseTool {
       return;
     }
 
-    if (e.hitShape && !e.hitShape.locked) {
-      const id = e.hitShape.id;
+    // A room's name is its grip: dragging it moves the room.
+    const labelRoom = e.hitName?.startsWith('roomlabel:') ? store.shapes.find((s) => s.id === e.hitName!.slice(10)) : null;
+    const hit = labelRoom ?? e.hitShape;
+
+    // A finished plan is almost all floor: a drag there draws a marquee, never
+    // moves the room by accident (Carl 2026-10-12). A click still selects it.
+    if (hit?.type === 'room' && !labelRoom) {
+      this.drag = { kind: 'maybe-marquee', start: e.world, room: { id: hit.id, shift: e.shiftKey } };
+      return;
+    }
+
+    if (hit && !hit.locked) {
+      const id = hit.id;
       const selected = store.selectedShapeIds;
       // A grouped shape selects (and moves) as its whole "eget objekt" unit —
       // shift-click still breaks out to toggle the single member.
       const groupMembers =
-        e.hitShape.groupId && !e.shiftKey
-          ? store.shapes.filter((s) => s.groupId === e.hitShape!.groupId).map((s) => s.id)
+        hit.groupId && !e.shiftKey
+          ? store.shapes.filter((s) => s.groupId === hit!.groupId).map((s) => s.id)
           : null;
       if (e.shiftKey) {
         store.setSelectedShapeIds(
@@ -175,13 +187,13 @@ export class SelectTool extends BaseTool {
       const ids = useFloorMapStore.getState().selectedShapeIds;
       // A single library object drags with wall-magnet semantics
       // (capture → slide along wall → release with hysteresis).
-      if (ids.length === 1 && isUnifiedObjectShape(e.hitShape) && ids[0] === e.hitShape.id) {
-        const { center } = objectPlacement(e.hitShape);
+      if (ids.length === 1 && isUnifiedObjectShape(hit) && ids[0] === hit.id) {
+        const { center } = objectPlacement(hit);
         this.drag = {
           kind: 'object-move',
-          id: e.hitShape.id,
+          id: hit.id,
           grabOffset: { x: center.x - e.world.x, y: center.y - e.world.y },
-          attached: !!e.hitShape.wallRelative?.wallId,
+          attached: !!hit.wallRelative?.wallId,
         };
         beginGesture('Flytta objekt');
         return;
@@ -202,6 +214,7 @@ export class SelectTool extends BaseTool {
     if (this.drag.kind === 'maybe-marquee') {
       if (Math.hypot(e.world.x - this.drag.start.x, e.world.y - this.drag.start.y) > 2) {
         this.drag = { kind: 'marquee', start: this.drag.start };
+      if (!e.shiftKey) useFloorMapStore.getState().clearSelection();
       }
     }
 
@@ -450,18 +463,31 @@ export class SelectTool extends BaseTool {
     const zoom = store.viewState.zoom || 1;
     this.lastPressDragged = !!this.pressAt && Math.hypot(e.world.x - this.pressAt.x, e.world.y - this.pressAt.y) * zoom > 3;
 
+    // A press on a room's floor that never became a marquee was a click on the room.
+    if (this.drag.kind === 'maybe-marquee' && this.drag.room) {
+      const { id, shift } = this.drag.room;
+      const selected = store.selectedShapeIds;
+      store.setSelectedShapeIds(shift ? (selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]) : [id]);
+    }
+
     if (this.drag.kind === 'marquee') {
       const { start } = this.drag;
       const minX = Math.min(start.x, e.world.x);
       const maxX = Math.max(start.x, e.world.x);
       const minY = Math.min(start.y, e.world.y);
       const maxY = Math.max(start.y, e.world.y);
+      // CAD convention: left → right takes what lies wholly inside, right →
+      // left everything the box touches. A room only ever comes along whole.
+      const crossing = e.world.x < start.x;
       const hitIds = store.shapes
         .filter((s) => s.planId === store.currentPlanId || !s.planId)
         .filter((s) => !s.locked && s.type !== 'image')
         .filter((s) => {
           const b = shapeBounds(s);
-          return b && b.minX >= minX && b.maxX <= maxX && b.minY >= minY && b.maxY <= maxY;
+          if (!b) return false;
+          const inside = b.minX >= minX && b.maxX <= maxX && b.minY >= minY && b.maxY <= maxY;
+          if (inside || !crossing || s.type === 'room') return inside;
+          return b.maxX >= minX && b.minX <= maxX && b.maxY >= minY && b.minY <= maxY;
         })
         .map((s) => s.id);
       const merged = e.shiftKey
@@ -497,6 +523,12 @@ export class SelectTool extends BaseTool {
     // once) is a move, not a double-click: the panel must not open and take
     // the keyboard.
     if (this.lastPressDragged) return;
+    if (e.hitName?.startsWith('roomlabel:')) {
+      const roomId = e.hitName.slice(10);
+      const room = useFloorMapStore.getState().shapes.find((s) => s.id === roomId);
+      if (room) useEditorUiStore.getState().setRoomPanelId(room.id, zoneAt(room, e.world)?.id ?? null);
+      return;
+    }
     if (e.hitShape?.type === 'text') {
       useEditorUiStore.getState().setTextEditId(e.hitShape.id);
       return;

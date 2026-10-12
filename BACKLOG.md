@@ -11646,7 +11646,8 @@ T-kopplingen (653c916a) delade rummet när en vägg slutade mot en annan, men i 
 
 ---
 id: planner-floor-drag-moves-room
-status: todo
+status: done
+updated: 2026-10-12
 priority: P1
 tags: [floorplanner, markering, fran-test, pelare-basal]
 created: 2026-10-12
@@ -11674,6 +11675,13 @@ ens att golvet nu ligger snett. Planen tappar sin trovärdighet tyst.
 
 **Motbevisförsök:** kollade om det redan finns ett sätt att starta rutmarkering över en form (Shift, Alt).
 Nej: Shift-klick växlar markering men ett Shift-drag på rummet blir också en flytt.
+
+**Utfall 2026-10-12:** `SelectTool` — tryck på rummets golv blir `maybe-marquee` med rummet i reserv;
+utan drag markeras rummet vid släpp (Shift växlar), med drag blir det en ruta. Namnetiketten
+(`roomlabel:<id>`, `LegacyShapesLayer`) är greppet: flyttmarkör + webbläsartips "Dra i namnet för att
+flytta rummet", dubbelklick på namnet öppnar Golvdetaljer. Rutan höger→vänster tar allt den rör, rum bara
+hela. Piltangenter och "rum inom väggar flyttas inte" ingår INTE (det senare hör till
+[[planner-room-bound-to-walls]]). e2e `planner-floor-drag.spec.ts` + 40 rumsnära test gröna.
 
 ---
 id: planner-room-bound-to-walls

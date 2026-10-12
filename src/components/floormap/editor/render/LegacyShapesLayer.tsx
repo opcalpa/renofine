@@ -139,7 +139,20 @@ const RoomMark: React.FC<{
           fill={shape.metadata?.scaleGuessed ? '#6b7280' : '#1f2937'}
           align="center"
           offsetX={(shape.name.length * 3.5) / zoom}
-          listening={false}
+          // The name is the room's grip: a drag on the floor draws a marquee.
+          name={`roomlabel:${shape.id}`}
+          onMouseEnter={(e) => {
+            const container = e.target.getStage()?.container();
+            if (!container) return;
+            container.style.cursor = 'move';
+            container.title = t('floormap.dragNameToMove', 'Dra i namnet för att flytta rummet');
+          }}
+          onMouseLeave={(e) => {
+            const container = e.target.getStage()?.container();
+            if (!container) return;
+            container.style.cursor = '';
+            container.title = '';
+          }}
           perfectDrawEnabled={false}
         />
       )}

@@ -2721,6 +2721,7 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "dragNameToMove": "Drag the name to move the room",
     "fixtures": {
       "wardrobe": "Wardrobe",
       "bathtub": "Bathtub",
