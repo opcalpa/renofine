@@ -11382,3 +11382,37 @@ Kedjan (`RoomElevationView`, "Auto dimension chain") ritar öppningens spann exa
 läses som väggbitar. Förslag: öppningens spann i öppningens färg (eller med en liten markering över),
 spann under ~100 mm utan streck-par som ser ut som en egen bit. **Motbevisförsök:** kan det vara två
 väggar? Nej: planens data har en vägg längs kanten och fönstret 941f7676 är exakt 2,16 m.
+
+---
+id: raster-import-hand-drawn-seeded-growth
+status: todo
+priority: P1
+tags: [spaceplanner, import, raster, pelare-smart, carl-request]
+created: 2026-10-12
+---
+## Handskissade planer in: rummen växer ur frön över bläcket, modellen sätter bara fröna
+Carl 2026-10-12: "fler olika sorters importer funkar lika bra, ex. handskissade floorplans med blandad
+kvalitet … så vi tränar så alla funkar typ lika bra" (fyra testbilder, `testfall/hand/` i
+`~/PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08/`).
+**Uppmätt i dag (Fable):** linjedetektorn (`run-floorplan-raster-lines.mjs`) klarar 0 av 4: H1 17 rum
+för 9, H2 12 för 1–3, H4 4 rum varav ett på 80 % av golvet, H3 1 rum. Vision-modellen som
+geometrikälla är redan mätt påhittad 3/3 (doc `floorplan-raster-eval-2026-10-09.md`). En naiv
+flödesfyllning av de vita ytorna läcker genom varje dörr, och större stängning äter rummen före dörrarna
+(`utfall-2026-10-12/H1-vita-ytor-naivt.png`).
+**Det som bär:** `evals/run-floorplan-raster-seeds.mjs`. Ett frö per rum (där etiketten sitter), alla
+frön växer genom det vita i samma takt, långsammare nära bläck (Dijkstra över avståndskartan), så två
+rum möts INNE i dörröppningen. Möbler är bara bläck som växten flyter runt. Fröet flyttas till öppet
+golv (störst frigång), hörnen är "Ute". Modellen (claude-sonnet-5-5, ~3 000 tokens ≈ 2 öre/bild) får
+bara frågan den kan svara på: vilka rumsetiketter finns och ungefär var (procent). **Utfall:** H1 9 av 9
+etiketterade rum rätt (hallen saknar etikett → delas mellan entré och vardagsrum), H4 15 av 15 rätt
+(kök+frukosthörna blir ett rum: ingen vägg emellan, Carls regel). Överlägg i `utfall-2026-10-12/`.
+**Motbevisförsök:** är det fröna som gör jobbet, inte modellen? Ja — handsatta frön ger samma rum; och
+är det bara dessa två bilder? H2 (tuschskiss, ett stort rum) och tryckta B1/B3 är INTE körda med frön
+än; H3 är en axonometri (ingen plan) och ska inte vara ett testfall. Gör dem först i steg 1.
+**Steg:** (1) kör frön på H2, B1, B2, B3, plan_grid med facit → jämför mot linjedetektorn, så vägen
+ersätter, inte bara kompletterar; (2) polygon per rum: `traceOutline` + rätlinjig förenkling, snäpp till
+linjedetektorns väggar där de finns; väggar = bläcket mellan två rum, dörr = där två rum möts; (3) in i
+appen via SAMMA `toPlanWalls`/`commitVectorImport`-mönster som PDF-importen, bakom rimlighetsspärren och
+"Ange ett mått", som "föreslagna rum att justera" (rummen ritas, användaren drar hörn); (4) modellen som
+namngivare = fröets etikett (sv/en). Designfrågor till omdömesmodellen: hur ser "justera rummen" ut, och
+ska oetiketterade utrymmen (hall) få ett frö av användaren med ett klick?
