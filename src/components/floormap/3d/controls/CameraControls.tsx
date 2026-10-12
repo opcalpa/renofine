@@ -1,9 +1,9 @@
 /**
  * Camera controls for 3D view
  *
- * Orbit controls built for a laptop trackpad as much as a mouse: drag rotates,
- * shift/ctrl-drag or a two-finger swipe moves, pinch or wheel zooms to the cursor,
- * double-click centres on that spot of the floor.
+ * Orbit controls built for a laptop trackpad as much as a mouse: drag rotates
+ * around the point you pressed on, shift/ctrl-drag or a two-finger swipe moves,
+ * pinch or wheel zooms to the cursor, double-click centres on that spot of the floor.
  */
 
 import { useRef, useEffect, useCallback } from 'react';
@@ -18,6 +18,15 @@ import type { SceneBounds } from '../utils/sceneModel';
 const FIT_POLAR = (42 * Math.PI) / 180;
 const FIT_AZIMUTH = (-25 * Math.PI) / 180;
 const FIT_MARGIN = 1.08;
+
+/** The ground grid's name: pressing on it is pressing on the floor, not on a thing. */
+export const GRID_NAME = 'rf-grid';
+/** Radians per dragged pixel. */
+const ROTATE_PER_PX = 0.005;
+/** A pivot closer than this (mm) to the camera, or above it, swings the view wildly: use the floor instead. */
+const MIN_PIVOT_MM = 1000;
+/** The camera never dips below this height (mm). */
+const MIN_CAMERA_Y = 100;
 
 interface CameraControlsProps {
   /** Plan bounding box (mm) to frame. */
@@ -44,7 +53,7 @@ export function CameraControls({
   targetRef,
 }: CameraControlsProps) {
   const controlsRef = useRef<OrbitControlsType>(null);
-  const { camera, gl, raycaster, pointer } = useThree();
+  const { camera, gl, raycaster, pointer, scene } = useThree();
   const maxDistanceRef = useRef(maxDistance);
   const fittedKeyRef = useRef<string | null>(null);
 
@@ -150,6 +159,82 @@ export function CameraControls({
     panBy(event.deltaX, event.deltaY);
   }, [zoomAt, panBy]);
 
+  // Drag rotates around the point under the cursor at press (SketchUp, Fusion,
+  // Google Earth): press on a corner, drag, and you swing around that corner.
+  // The camera, its view and the orbit target turn together about the pivot as
+  // one rigid motion, so nothing jumps and the camera still looks at its target.
+  const pivotAt = useCallback((clientX: number, clientY: number): THREE.Vector3 | null => {
+    const rect = gl.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hit = raycaster
+      .intersectObjects(scene.children, true)
+      .find((h) => (h.object as THREE.Mesh).isMesh && h.object.name !== GRID_NAME && h.object.parent?.name !== GRID_NAME);
+    if (hit && hit.point.y < camera.position.y && hit.distance >= MIN_PIVOT_MM) return hit.point.clone();
+    const floor = new THREE.Vector3();
+    return raycaster.ray.intersectPlane(floorPlane.current, floor) && camera.position.distanceTo(floor) >= MIN_PIVOT_MM
+      ? floor
+      : null;
+  }, [camera, gl.domElement, raycaster, scene]);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const pointers = new Set<number>();
+    let drag: { id: number; x: number; y: number; pivot: THREE.Vector3 } | null = null;
+
+    const turn = (rotation: THREE.Quaternion, pivot: THREE.Vector3) => {
+      const controls = controlsRef.current;
+      if (!controls) return;
+      camera.position.sub(pivot).applyQuaternion(rotation).add(pivot);
+      camera.quaternion.premultiply(rotation);
+      controls.target.sub(pivot).applyQuaternion(rotation).add(pivot);
+    };
+
+    const onDown = (e: PointerEvent) => {
+      pointers.add(e.pointerId);
+      // A second finger is a pinch or a swipe: OrbitControls takes it.
+      if (pointers.size > 1) { drag = null; return; }
+      if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
+      const controls = controlsRef.current;
+      const pivot = pivotAt(e.clientX, e.clientY) ?? controls?.target.clone() ?? null;
+      if (pivot) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pivot };
+    };
+    const onMove = (e: PointerEvent) => {
+      const controls = controlsRef.current;
+      if (!drag || e.pointerId !== drag.id || !controls) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      const up = new THREE.Vector3(0, 1, 0);
+      turn(new THREE.Quaternion().setFromAxisAngle(up, -dx * ROTATE_PER_PX), drag.pivot);
+      camera.updateMatrixWorld();
+      // Tilt about the camera's own horizontal axis, inside the polar limits.
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
+      const tilt = new THREE.Quaternion().setFromAxisAngle(right, -dy * ROTATE_PER_PX);
+      const offset = camera.position.clone().sub(controls.target).applyQuaternion(tilt);
+      const polar = offset.angleTo(up);
+      const nextY = camera.position.clone().sub(drag.pivot).applyQuaternion(tilt).add(drag.pivot).y;
+      if (polar >= minPolarAngle && polar <= maxPolarAngle && nextY >= MIN_CAMERA_Y) turn(tilt, drag.pivot);
+      camera.updateMatrixWorld();
+      controls.update();
+    };
+    const onUp = (e: PointerEvent) => {
+      pointers.delete(e.pointerId);
+      if (drag && e.pointerId === drag.id) drag = null;
+    };
+
+    el.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  }, [camera, gl.domElement, pivotAt, minPolarAngle, maxPolarAngle]);
+
   // Double-click on the floor: centre the view there.
   const centreOn = useCallback(() => {
     const controls = controlsRef.current;
@@ -193,7 +278,9 @@ export function CameraControls({
       maxPolarAngle={maxPolarAngle}
       enableDamping={enableDamping}
       dampingFactor={0.05}
-      rotateSpeed={0.5}
+      // Rotation is ours (around the pressed point, above); OrbitControls keeps
+      // shift/ctrl-drag panning and two-finger gestures.
+      enableRotate={false}
       panSpeed={0.8}
       // Disable built-in zoom since we handle it ourselves
       enableZoom={false}
@@ -202,7 +289,7 @@ export function CameraControls({
         if (targetRef && controlsRef.current) targetRef.current.copy(controlsRef.current.target);
       }}
       touches={{
-        ONE: 1, // ROTATE
+        ONE: 1, // ROTATE — taken by our pivot rotation (one pointer)
         TWO: 2, // DOLLY_PAN (we'll handle dolly separately)
       }}
     />
