@@ -159,6 +159,22 @@ export function CameraControls({
     panBy(event.deltaX, event.deltaY);
   }, [zoomAt, panBy]);
 
+  // Dev-only handle for e2e/screenshots: put the camera exactly somewhere.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __rf3d?: unknown };
+    w.__rf3d = {
+      look: (from: [number, number, number], at: [number, number, number]) => {
+        const controls = controlsRef.current;
+        if (!controls) return;
+        camera.position.set(...from);
+        controls.target.set(...at);
+        controls.update();
+      },
+    };
+    return () => { delete w.__rf3d; };
+  }, [camera]);
+
   // Drag rotates around the point under the cursor at press (SketchUp, Fusion,
   // Google Earth): press on a corner, drag, and you swing around that corner.
   // The camera, its view and the orbit target turn together about the pivot as

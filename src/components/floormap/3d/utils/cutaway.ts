@@ -49,6 +49,8 @@ function distanceToRing(x: number, y: number, pts: { x: number; y: number }[]): 
 
 /** Rays from the camera to these points of the target's room: its corners pulled this share toward its middle, and the middle. */
 const CORNER_INSET = 0.15;
+/** The room's own wall stands up to this far (mm) past its outline: half the thickest wall. */
+const ROOM_EDGE_MM = 250;
 
 /**
  * Ids of walls hiding the room the orbit target stands in. One ray to the
@@ -68,18 +70,42 @@ export function wallsOnSightLine(camera: P3, target: P3, walls: FloorMapShape[],
   if (!room) return [];
   const cx = room.reduce((a, p) => a + p.x, 0) / room.length;
   const cz = room.reduce((a, p) => a + p.y, 0) / room.length;
+  // Only points IN the room: an L-shaped room's middle, and corners pulled
+  // toward it, can fall in the next room — and the rays then cut its walls.
   const aims = [
     { x: target.x, z: target.z },
     { x: cx, z: cz },
     ...room.map((p) => ({ x: p.x + (cx - p.x) * CORNER_INSET, z: p.y + (cz - p.y) * CORNER_INSET })),
-  ];
+  ].filter((a) => inside(a.x, a.z, room));
   const out = new Set<string>();
-  for (const aim of aims) for (const id of wallsThrough(camera, { x: aim.x, y: target.y, z: aim.z }, walls)) out.add(id);
+  for (const aim of aims) {
+    const end = { x: aim.x, y: target.y, z: aim.z };
+    // A wall the ray meets after it has entered the room is inside or beyond
+    // it (the kitchen's wall seen across the living room), not in the way.
+    const enter = firstEntry(camera, end, room);
+    for (const id of wallsThrough(camera, end, walls, enter)) out.add(id);
+  }
   return [...out];
 }
 
+/** Where (t, 0 … 1) the segment camera → end first crosses into the room's outline, plus a wall's width. */
+function firstEntry(camera: P3, end: P3, room: { x: number; y: number }[]): number {
+  const dx = end.x - camera.x, dz = end.z - camera.z, L = Math.hypot(dx, dz) || 1;
+  let first = 1;
+  for (let i = 0, j = room.length - 1; i < room.length; j = i++) {
+    const a = room[j], b = room[i];
+    const ex = b.x - a.x, ez = b.y - a.y;
+    const den = dx * ez - dz * ex;
+    if (Math.abs(den) < 1e-9) continue;
+    const t = ((a.x - camera.x) * ez - (a.y - camera.z) * ex) / den;
+    const u = ((a.x - camera.x) * dz - (a.y - camera.z) * dx) / den;
+    if (t > 0 && t < first && u >= 0 && u <= 1) first = t;
+  }
+  return Math.min(1, first + ROOM_EDGE_MM / L);
+}
+
 /** Walls the segment camera → aim passes through below their top. */
-function wallsThrough(camera: P3, target: P3, walls: FloorMapShape[]): string[] {
+function wallsThrough(camera: P3, target: P3, walls: FloorMapShape[], until: number): string[] {
   const out: string[] = [];
   const dx = target.x - camera.x, dz = target.z - camera.z;
   for (const wall of walls) {
@@ -92,7 +118,7 @@ function wallsThrough(camera: P3, target: P3, walls: FloorMapShape[]): string[] 
     const t = ((c.x1 - camera.x) * ez - (c.y1 - camera.z) * ex) / den;
     const u = ((c.x1 - camera.x) * dz - (c.y1 - camera.z) * dx) / den;
     // t < 1 strictly: a wall the target stands on (a double-click on its foot) is not in the way.
-    if (t <= 0 || t >= 0.98 || u < 0 || u > 1) continue;
+    if (t <= 0 || t >= Math.min(0.98, until) || u < 0 || u > 1) continue;
     const heightAt = camera.y + t * (target.y - camera.y);
     if (heightAt < (wall.heightMM || 2400)) out.push(wall.id);
   }
