@@ -902,7 +902,7 @@
     "goToFloorMapEditor": "Przejdź do Edytora planu piętra",
     "needHelp": "Potrzebujesz pomocy?",
     "keyboardShortcuts": "Skróty klawiszowe: Naciśnij ? aby zobaczyć wszystkie skróty",
-    "viewModes": "Tryby widoku: Plan piętra pokazuje widok 2D z góry, Elewacja wyświetla widok z boku z wysokościami ścian, 3D zapewnia realistyczną wizualizację",
+    "viewModes": "Tryby widoku: Plan piętra pokazuje widok 2D z góry, Elewacja wyświetla widok z boku z wysokościami ścian, 3D pokazuje pomieszczenie z Twoimi kolorami i podłogami, do obejścia",
     "multiPlanProjects": "Projekty wieloplanowe: Utwórz oddzielne plany dla różnych pięter lub alternatywnych projektów"
   },
   "profile": {

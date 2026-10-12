@@ -235,7 +235,7 @@
     "goToFloorMapEditor": "Eiti į plano redaktorių",
     "needHelp": "Reikia pagalbos?",
     "keyboardShortcuts": "Klaviatūros spartieji klavišai: Paspauskite ? norėdami pamatyti visus sparčiuosius klavišus",
-    "viewModes": "Peržiūros režimai: Planas rodo 2D vaizdą iš viršaus, Aukštis rodo šoninį vaizdą su sienų aukščiais, 3D suteikia realistišką vizualizaciją",
+    "viewModes": "Peržiūros režimai: Planas rodo 2D vaizdą iš viršaus, Aukštis rodo šoninį vaizdą su sienų aukščiais, 3D rodo kambarį su jūsų spalvomis ir grindimis, kad galėtumėte jį apeiti",
     "multiPlanProjects": "Kelių planų projektai: Sukurkite atskirus planus skirtingiems aukštams ar dizaino alternatyvoms"
   },
   "profile": {

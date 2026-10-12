@@ -4050,7 +4050,7 @@
     "tipNavigate": "Navegar: Panorámica (arrastrar), Zoom (desplazar) o usar atajos de teclado (? para ayuda)",
     "tipSavePlans": "Guardar planos: Crea múltiples planos de planta y alterna entre ellos",
     "title": "Planificador de espacios",
-    "viewModes": "Modos de vista: Plano muestra vista 2D superior, Elevación muestra vista lateral con alturas de pared, 3D ofrece visualización realista"
+    "viewModes": "Modos de vista: Plano muestra vista 2D superior, Elevación muestra vista lateral con alturas de pared, 3D muestra la habitación con tus colores y suelos para recorrerla"
   },
   "statuses": {
     "blocked": "Bloqueado",

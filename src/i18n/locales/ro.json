@@ -235,7 +235,7 @@
     "goToFloorMapEditor": "Mergi la Editorul de hartă podea",
     "needHelp": "Ai nevoie de ajutor?",
     "keyboardShortcuts": "Scurtături tastatură: Apasă ? pentru a vedea toate scurtăturile",
-    "viewModes": "Moduri de vizualizare: Planul podea arată vedere 2D de sus, Elevația afișează vedere laterală cu înălțimile pereților, 3D oferă vizualizare realistă",
+    "viewModes": "Moduri de vizualizare: Planul podea arată vedere 2D de sus, Elevația afișează vedere laterală cu înălțimile pereților, 3D arată camera cu culorile și pardoselile tale, ca să te plimbi prin ea",
     "multiPlanProjects": "Proiecte cu mai multe planuri: Creează planuri separate pentru diferite etaje sau alternative de design"
   },
   "profile": {

@@ -1605,7 +1605,7 @@
     "goToFloorMapEditor": "Go to Floor Map Editor",
     "needHelp": "Need Help?",
     "keyboardShortcuts": "Keyboard Shortcuts: Press ? to view all shortcuts",
-    "viewModes": "View Modes: Floor Plan shows 2D top-down, Elevation displays side view with wall heights, 3D provides realistic visualization",
+    "viewModes": "View Modes: Floor Plan shows 2D top-down, Elevation displays side view with wall heights, 3D shows the room with your colours and floors, to walk around in",
     "multiPlanProjects": "Multi-Plan Projects: Create separate plans for different floors or design alternatives"
   },
   "profile": {

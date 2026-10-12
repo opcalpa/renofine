@@ -1752,7 +1752,7 @@
     "goToFloorMapEditor": "Gå till planlösningsredigeraren",
     "needHelp": "Behöver du hjälp?",
     "keyboardShortcuts": "Tangentbordsgenvägar: Tryck ? för att visa alla genvägar",
-    "viewModes": "Vylägen: Planlösning visar 2D ovanifrån, Elevation visar sidovy med vägghöjder, 3D ger realistisk visualisering",
+    "viewModes": "Vylägen: Planlösning visar 2D ovanifrån, Elevation visar sidovy med vägghöjder, 3D visar rummet med dina kulörer och golv, att gå runt i",
     "multiPlanProjects": "Flerprojektplaner: Skapa separata planer för olika våningar eller designalternativ"
   },
   "roles": {

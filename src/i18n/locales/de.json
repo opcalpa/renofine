@@ -4050,7 +4050,7 @@
     "tipNavigate": "Navigieren: Schwenken (ziehen), Zoomen (scrollen) oder Tastenkürzel verwenden (? für Hilfe)",
     "tipSavePlans": "Pläne speichern: Erstellen Sie mehrere Grundrisse und wechseln Sie zwischen ihnen",
     "title": "Raumplaner",
-    "viewModes": "Ansichtsmodi: Grundriss zeigt 2D-Draufsicht, Aufriss zeigt Seitenansicht mit Wandhöhen, 3D bietet realistische Visualisierung"
+    "viewModes": "Ansichtsmodi: Grundriss zeigt 2D-Draufsicht, Aufriss zeigt Seitenansicht mit Wandhöhen, 3D zeigt den Raum mit Ihren Farben und Böden zum Umhergehen"
   },
   "statuses": {
     "blocked": "Blockiert",

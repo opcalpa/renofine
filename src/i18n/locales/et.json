@@ -235,7 +235,7 @@
     "goToFloorMapEditor": "Mine põhiplaani redaktorisse",
     "needHelp": "Vajad abi?",
     "keyboardShortcuts": "Klaviatuuri kiirklahvid: Vajuta ? kõigi kiirklahvide vaatamiseks",
-    "viewModes": "Vaaterežiimid: Põhiplaan näitab 2D ülevaadet, kõrgusvaade kuvab külgvaate seinakõrgustega, 3D pakub realistlikku visualiseerimist",
+    "viewModes": "Vaaterežiimid: Põhiplaan näitab 2D ülevaadet, kõrgusvaade kuvab külgvaate seinakõrgustega, 3D näitab ruumi teie värvide ja põrandatega, et selles ringi käia",
     "multiPlanProjects": "Mitme plaaniga projektid: Loo eraldi plaanid erinevatele korrustele või disainialternatiividele"
   },
   "profile": {

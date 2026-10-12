@@ -4050,7 +4050,7 @@
     "tipNavigate": "Naviguer : Panoramique (glisser), Zoom (défiler) ou utiliser les raccourcis clavier (? pour l'aide)",
     "tipSavePlans": "Sauvegarder les plans : Créez plusieurs plans d'étage et basculez entre eux",
     "title": "Planificateur d'espace",
-    "viewModes": "Modes de vue : Le plan montre la vue 2D de dessus, l'élévation affiche la vue latérale avec les hauteurs de murs, la 3D offre une visualisation réaliste"
+    "viewModes": "Modes de vue : Le plan montre la vue 2D de dessus, l'élévation affiche la vue latérale avec les hauteurs de murs, la 3D montre la pièce avec vos couleurs et sols, pour en faire le tour"
   },
   "statuses": {
     "blocked": "Bloqué",
