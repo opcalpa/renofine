@@ -9170,5 +9170,16 @@
     "wallBand_other": "Same lower part on {{count}} more walls in {{room}}?",
     "wallBandOff_one": "Remove the lower part on 1 more wall in {{room}}?",
     "wallBandOff_other": "Remove the lower part on {{count}} more walls in {{room}}?"
+  },
+  "arrange": {
+    "alignLeft": "Same left edge",
+    "alignRight": "Same right edge",
+    "alignBottom": "Same height above floor",
+    "alignTop": "Same top edge",
+    "distribute": "Distribute evenly",
+    "flush": "Edge to edge",
+    "match": "Like the first one",
+    "notHere": "Not possible with this selection",
+    "notHereHint": "Arranging in a row needs all on the same wall or all free-standing; distributing needs at least three."
   }
 }

@@ -25,6 +25,7 @@ import { calculateFitToContent } from '../canvas/utils/fitToContent';
 import { EditorHud } from './EditorHud';
 import { FloatingSelectionToolbar } from './FloatingSelectionToolbar';
 import { EditorContextMenu } from './EditorContextMenu';
+import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { FloorLegend } from './FloorLegend';
 import { WallLengthEditor } from './WallLengthEditor';
@@ -71,6 +72,7 @@ interface EditorCanvasProps {
 }
 
 export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanvasProps) => {
+  useArrangeShortcuts(!isReadOnly);
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);

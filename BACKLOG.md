@@ -11887,6 +11887,18 @@ det rutan, som i planen; panorera med Space+drag eller mittenknappen. (3) Flera 
 markering (inga grepp) → hårfin blå ram runt varje. Drag av en av flera flyttar fortfarande bara den
 (hör till skiva B). e2e `planner-elevation-multiselect.spec.ts`. Kvar: B → D.
 
+**Skiva B KLAR 2026-10-12 (arbetshästen):** `editor/objects/objectArrange.ts` (logiken) + `editor/ArrangeMenu.tsx`
+(menyrader + ⌥-tangenter), i planens OCH väggvyns högerklick, överst under "N markerade". Sju åtgärder:
+samma vänster-/högerkant (⌥A/⌥D), samma höjd över golv (⌥S), samma överkant (⌥W), fördela jämnt (⌥H, 3+),
+kant i kant (⌥K), som den första = mått + utseende (⌥M). Samma vägg → längs väggen, vänster = vänster sett
+inifrån rummet (väggens − sida vänds); alla fria → planens axlar (fördela/kant i kant längs den axel de sprider
+sig mest); blandat (olika väggar, vägg+fritt) → bara höjd och "som den första", annars rycks de loss från
+väggen. Ett ångra-steg per åtgärd. **Följdändring i executorn:** ångra/gör om behåller markeringen när
+steget bara ÄNDRADE markerade former (inget lagt till/raderat) — förut rensades den alltid, så "prova
+fördela, ångra, prova kant i kant" krävde ny markering. Drag av flera i väggvyn och "matcha" utan att
+dra med bredd när väggen tar slut (ingen klämning mot väggens längd) är kvar. e2e `planner-arrange.spec.ts`.
+Kvar: D (3D, ihop med `planner-3d-edit-objects`).
+
 ---
 id: vector-import-wall-junctions-messy
 status: done

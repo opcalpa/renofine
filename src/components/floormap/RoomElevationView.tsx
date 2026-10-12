@@ -76,6 +76,7 @@ import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedOb
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
 import { useElevationSelection } from './elevation/useElevationSelection';
+import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
 
 interface RoomElevationViewProps {
   room: FloorMapShape;
@@ -731,6 +732,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   // v2 shell: compact left tool rail (same look as the floor-plan rail)
   // replaces the amber placement strip.
   const editorV2 = isEditorV2Enabled();
+  useArrangeShortcuts(editorV2);
   // v2: the wall view writes through the executor, so its edits, the details
   // panel's and the plan's share ONE history. The legacy snapshot history
   // would undo the wrong step and overwrite newer edits made through it.
@@ -3841,10 +3843,18 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* Right-click context menu */}
         {showContextMenu && (
           <div
-            className="fixed bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-[300] min-w-[160px]"
+            className="fixed bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-[300] min-w-[240px]"
             style={{ left: showContextMenu.x, top: showContextMenu.y }}
             onClick={(e) => e.stopPropagation()}
           >
+            {editorV2 && elevSel.multiIds.includes(showContextMenu.objectId) && (
+              <div className="px-1">
+                <ArrangeMenuItems
+                  itemClass="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100"
+                  onDone={() => setShowContextMenu(null)}
+                />
+              </div>
+            )}
             <button
               className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 flex items-center gap-2"
               onClick={() => handleOpenComments(showContextMenu.objectId, showContextMenu.x, showContextMenu.y)}

@@ -8332,5 +8332,16 @@
     "acrossWall": "En travers",
     "border": "Frise le long des murs",
     "colour": "Couleur du sol"
+  },
+  "arrange": {
+    "alignLeft": "Même bord gauche",
+    "alignRight": "Même bord droit",
+    "alignBottom": "Même hauteur au-dessus du sol",
+    "alignTop": "Même bord supérieur",
+    "distribute": "Répartir uniformément",
+    "flush": "Bord à bord",
+    "match": "Comme le premier",
+    "notHere": "Impossible avec cette sélection",
+    "notHereHint": "Aligner en rangée exige qu'ils soient tous sur le même mur ou tous libres ; répartir en exige au moins trois."
   }
 }

@@ -8332,5 +8332,16 @@
     "acrossWall": "Quer",
     "border": "Fries an den Wänden",
     "colour": "Bodenfarbe"
+  },
+  "arrange": {
+    "alignLeft": "Gleiche linke Kante",
+    "alignRight": "Gleiche rechte Kante",
+    "alignBottom": "Gleiche Höhe über Boden",
+    "alignTop": "Gleiche Oberkante",
+    "distribute": "Gleichmäßig verteilen",
+    "flush": "Kante an Kante",
+    "match": "Wie das erste",
+    "notHere": "Mit dieser Auswahl nicht möglich",
+    "notHereHint": "In einer Reihe anordnen erfordert, dass alle an derselben Wand oder alle frei stehen; Verteilen erfordert mindestens drei."
   }
 }

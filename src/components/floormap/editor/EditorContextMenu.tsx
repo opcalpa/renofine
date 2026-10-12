@@ -38,6 +38,7 @@ import { getRecentObjectIds } from './state/recentObjects';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { getObjectDef } from './objects/objectModel';
 import { findRoomForWall } from './FloatingSelectionToolbar';
+import { ArrangeMenuItems } from './ArrangeMenu';
 
 interface EditorContextMenuProps {
   x: number;
@@ -96,11 +97,13 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, onCl
 
   // Clamp to the viewport
   const style = useMemo(() => {
-    const width = 224;
+    const width = 240;
     const maxH = 420;
+    const top = Math.max(8, Math.min(y, window.innerHeight - maxH - 8));
     return {
       left: Math.min(x, window.innerWidth - width - 8),
-      top: Math.min(y, window.innerHeight - maxH - 8),
+      top,
+      maxHeight: window.innerHeight - top - 8,
     };
   }, [x, y]);
 
@@ -126,7 +129,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, onCl
     <div
       ref={menuRef}
       data-testid="editor-context-menu"
-      className="fixed z-[120] w-56 rounded-lg border bg-white p-1 shadow-xl"
+      className="fixed z-[120] w-60 overflow-y-auto rounded-lg border bg-white p-1 shadow-xl"
       style={style}
       onContextMenu={(e) => e.preventDefault()}
     >
@@ -139,6 +142,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, onCl
                 : t('contextMenu.selection', 'Markering')
               : t('contextMenu.selectionCount', '{{count}} markerade', { count: selected.length })}
           </p>
+          {selected.length > 1 && <ArrangeMenuItems itemClass={ITEM_CLASS} onDone={onClose} />}
           <button className={ITEM_CLASS} onClick={run(() => execute('selection.duplicate', { ids }))}>
             <CopyPlus className="h-4 w-4" />
             {t('contextMenu.duplicate', 'Duplicera')}

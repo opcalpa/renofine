@@ -208,11 +208,17 @@ export function attachEffect(effect: HistoryEffect): boolean {
 /**
  * Undo/redo clear the selection — except what the open details panel shows
  * (the object, wall or room, or every shape in the panel for several), if it still exists: Cmd+Z after typing a width must show the
- * old width in the panel, not close it.
+ * old width in the panel, not close it. A selection the step only changed
+ * (arranged, moved, resized — nothing added or removed) stays too: undo one
+ * arrangement, try another.
  */
-function keepDetailsSelection(): void {
+function keepDetailsSelection(entry: HistoryEntry): void {
   const ui = useEditorUiStore.getState();
   const store0 = useFloorMapStore.getState();
+  const selected = new Set(store0.selectedShapeIds);
+  const onlyChangedSelected =
+    entry.patches.length > 0 && entry.patches.every((p) => p.op === 'update' && selected.has(p.id));
+  if (onlyChangedSelected) return;
   // The panel for several keeps all of them that still exist.
   if (ui.multiDetailsOpen) {
     const ids = new Set(getShapes().map((s) => s.id));
@@ -235,7 +241,7 @@ export function undo(): HistoryEntry | null {
   entry.effects?.slice().reverse().forEach((e) => e.undo());
   state.fresh = null;
   state.redoStack.push(entry);
-  keepDetailsSelection();
+  keepDetailsSelection(entry);
   useEditorUiStore.getState().markDirty();
   syncUiFlags();
   return entry;
@@ -248,7 +254,7 @@ export function redo(): HistoryEntry | null {
   entry.effects?.forEach((e) => e.redo());
   state.fresh = null;
   state.undoStack.push(entry);
-  keepDetailsSelection();
+  keepDetailsSelection(entry);
   useEditorUiStore.getState().markDirty();
   syncUiFlags();
   return entry;

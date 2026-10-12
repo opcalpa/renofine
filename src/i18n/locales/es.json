@@ -8332,5 +8332,16 @@
     "acrossWall": "Transversal",
     "border": "Cenefa junto a las paredes",
     "colour": "Color del suelo"
+  },
+  "arrange": {
+    "alignLeft": "Mismo borde izquierdo",
+    "alignRight": "Mismo borde derecho",
+    "alignBottom": "Misma altura sobre el suelo",
+    "alignTop": "Mismo borde superior",
+    "distribute": "Distribuir uniformemente",
+    "flush": "Borde con borde",
+    "match": "Como el primero",
+    "notHere": "No es posible con esta selección",
+    "notHereHint": "Ordenar en fila requiere que todos estén en la misma pared o todos libres; distribuir requiere al menos tres."
   }
 }
