@@ -11091,7 +11091,8 @@ upptäckas för material också.
 
 ---
 id: details-panels-rows-that-open
-status: todo
+status: done
+updated: 2026-10-12
 priority: P2
 tags: [spaceplanner, ux, design, pelare-visuell]
 created: 2026-10-11
@@ -11137,6 +11138,14 @@ Med rader: vägg ~545 px inklusive sockelrader som inte finns än, golv ~450 px.
 4. **Ordning att bygga:** Väggdetaljer → Golvdetaljer (värst) → Objekt → Öppning. Alla test-id på
    kontrollerna behålls; e2e måste klicka raden först (`row-<namn>`), uppdatera specarna i samma
    commit. Sidfot (Visa väggvy / Byt namn / Duplicera, Ta bort) oförändrad.
+
+**Utfall 2026-10-12 (arbetshästen):** 14299823 vägg, a7c7ae21 golv, 69ccf380 objekt + öppning.
+`panelParts`: `Row` / `RowGroup` / `useOpenRow` (nollställs bara vid nytt föremål); `PaintPicker expanded`.
+Mätt efter: vägg och golv ryms utan rullning (golv var 1 371 px). Startrader: väggvyns chip →
+färgraden för sidan man ser; nyritad zon → Golv; objekt → Mått (bredden fokuserad som förut);
+öppning → Mått. Kommentarsraden räknar via `comments.drawing_object_id` (head-count). Ingen
+sockelrad: sockel finns inte i modellen än. Två avvikelser från specen: objektets Utseende-värde
+skriver "handtag stång" (ensamt "stång" lästes inte); "Greppfritt" står utan prefix.
 
 ---
 id: opening-details-height-and-sill
