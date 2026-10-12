@@ -30,11 +30,17 @@ export interface WallOutline {
 }
 
 export interface Face {
-  /** Closed polygon (junction points, first point not repeated). */
+  /** Closed polygon (junction points on the walls' centrelines, first point not repeated). */
   points: Point[];
   /** Absolute area in world units². */
   area: number;
   centroid: Point;
+  /**
+   * The same loop at the walls' inner faces: each edge moved in by ITS wall's
+   * half thickness. A room is measured here — a thick wall is not floor.
+   */
+  inner: Point[];
+  innerArea: number;
 }
 
 export interface WallGraph {
@@ -218,7 +224,8 @@ function pruneDangling(edges: { a: number; b: number }[]): void {
  * were already there stay, so rooms without a T keep their exact polygon.
  */
 function dropTFeet(nodes: number[], junctions: Junction[], tNodes: Set<number>): number[] {
-  return nodes.filter((n, i) => {
+  return nodes.map((_, i) => i).filter((i) => {
+    const n = nodes[i];
     if (!tNodes.has(n)) return true;
     const prev = junctions[nodes[(i - 1 + nodes.length) % nodes.length]].at;
     const p = junctions[n].at;
@@ -261,6 +268,50 @@ function crossingPoints(walls: WallSeg[], junctions: Junction[]): Point[] {
   return points;
 }
 
+function signedArea(points: Point[]): number {
+  let sum = 0;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    const q = points[(i + 1) % points.length];
+    sum += p.x * q.y - q.x * p.y;
+  }
+  return sum / 2;
+}
+
+/**
+ * Moves each edge of a clockwise-on-screen loop (positive signed area, y
+ * down) inward by its own distance; corners are where neighbouring moved
+ * edges meet. A corner sharper than the walls allow is cut short, as in
+ * the wall outlines, instead of shooting out as a needle.
+ */
+function insetPerEdge(points: Point[], dist: number[]): Point[] {
+  const n = points.length;
+  const lines = points.map((p, i) => {
+    const q = points[(i + 1) % n];
+    const L = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+    const dir = { x: (q.x - p.x) / L, y: (q.y - p.y) / L };
+    // Positive signed area with y down: the interior is to the right of travel.
+    const inward = { x: -dir.y, y: dir.x };
+    const d = dist[i];
+    return { p: { x: p.x + inward.x * d, y: p.y + inward.y * d }, dir };
+  });
+  return points.map((corner, i) => {
+    const a = lines[(i - 1 + n) % n];
+    const b = lines[i];
+    const det = a.dir.x * b.dir.y - a.dir.y * b.dir.x;
+    const limit = Math.max(dist[(i - 1 + n) % n], dist[i]) * 3;
+    if (Math.abs(det) > 1e-9) {
+      const t = ((b.p.x - a.p.x) * b.dir.y - (b.p.y - a.p.y) * b.dir.x) / det;
+      const hit = { x: a.p.x + a.dir.x * t, y: a.p.y + a.dir.y * t };
+      const reach = Math.hypot(hit.x - corner.x, hit.y - corner.y);
+      if (reach <= limit) return hit;
+      const k = limit / reach;
+      return { x: corner.x + (hit.x - corner.x) * k, y: corner.y + (hit.y - corner.y) * k };
+    }
+    return b.p;
+  });
+}
+
 /**
  * Planar face detection: walk half-edges always taking the sharpest turn in a
  * consistent direction; every interior region enclosed by walls comes out as
@@ -281,6 +332,7 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
   interface Edge {
     a: number;
     b: number;
+    halfWidth: number;
   }
   const edges: Edge[] = [];
   const tNodes = new Set<number>(crossings.map((_, i) => wallJunctions.length + i));
@@ -293,7 +345,7 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
     const along = nodesAlong(wall, junctions, a, b);
     along.forEach((n) => tNodes.add(n));
     const chain = [a, ...along, b];
-    for (let i = 0; i < chain.length - 1; i++) edges.push({ a: chain[i], b: chain[i + 1] });
+    for (let i = 0; i < chain.length - 1; i++) edges.push({ a: chain[i], b: chain[i + 1], halfWidth: wall.halfWidth });
   }
   pruneDangling(edges);
 
@@ -325,6 +377,7 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
       if (visited.has(startKey)) continue;
 
       const polygonNodes: number[] = [];
+      const polygonEdges: number[] = [];
       let u = from;
       let v = to;
       let currentEdge = edgeIdx;
@@ -334,6 +387,7 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
       while (steps++ < edges.length * 2 + 4) {
         visited.add(`${currentEdge}:${u}`);
         polygonNodes.push(u);
+        polygonEdges.push(currentEdge);
         // At v, arriving from u: pick the next outgoing half-edge just
         // before the reverse direction in angular order (sharpest turn).
         const list = outgoing.get(v)!;
@@ -362,8 +416,11 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
       }
       if (!ok || polygonNodes.length < 3) continue;
 
-      const points = dropTFeet(polygonNodes, junctions, tNodes).map((n) => ({ ...junctions[n].at }));
+      const kept = dropTFeet(polygonNodes, junctions, tNodes);
+      const points = kept.map((i) => ({ ...junctions[polygonNodes[i]].at }));
       if (points.length < 3) continue;
+      // A dropped T-foot lies on the same line, so the edge leaving a kept node is its wall.
+      const keptHalfWidths = kept.map((i) => edges[polygonEdges[i]].halfWidth);
       let signed = 0;
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
@@ -384,7 +441,8 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
         x: points.reduce((s, p) => s + p.x, 0) / points.length,
         y: points.reduce((s, p) => s + p.y, 0) / points.length,
       };
-      faces.push({ points, area, centroid });
+      const inner = insetPerEdge(points, keptHalfWidths);
+      faces.push({ points, area, centroid, inner, innerArea: Math.abs(signedArea(inner)) });
     }
   });
 

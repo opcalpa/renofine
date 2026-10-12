@@ -551,7 +551,7 @@ function analyzeRoomSegments(
   // junctions, partial redraws, long shared walls) — all of them are kept so
   // objects attached to any of them show.
   const wallById = new Map(walls.map((w) => [w.id, w]));
-  const wallLines = walls.map((w) => ({ id: w.id, ...(w.coordinates as LineCoordinates) }));
+  const wallLines = walls.map((w) => ({ id: w.id, ...(w.coordinates as LineCoordinates), thicknessMM: w.thicknessMM }));
 
   const segments: SegmentData[] = [];
   for (const page of wallPages(roomCoords.points, wallLines, pixelsPerMm)) {

@@ -39,6 +39,8 @@ export interface WallLine {
   y1: number;
   x2: number;
   y2: number;
+  /** A room edge sits at the wall's inner face, half this from its centreline. */
+  thicknessMM?: number;
 }
 
 export interface WallPage {
@@ -55,7 +57,6 @@ export function wallsAlong(start: Pt, end: Pt, walls: WallLine[], pxPerMm: numbe
   const L = Math.hypot(end.x - start.x, end.y - start.y);
   const ang = Math.atan2(end.y - start.y, end.x - start.x);
   const ux = (end.x - start.x) / (L || 1), uy = (end.y - start.y) / (L || 1);
-  const tol = WALL_TOLERANCE_MM * pxPerMm;
   const matched: { id: string; overlap: number }[] = [];
   for (const w of walls) {
     const d = Math.abs(ang - Math.atan2(w.y2 - w.y1, w.x2 - w.x1));
@@ -64,6 +65,7 @@ export function wallsAlong(start: Pt, end: Pt, walls: WallLine[], pxPerMm: numbe
       along: (p.x - start.x) * ux + (p.y - start.y) * uy,
       perp: Math.abs((p.x - start.x) * -uy + (p.y - start.y) * ux),
     }));
+    const tol = Math.max(WALL_TOLERANCE_MM, (w.thicknessMM ?? 0) / 2 + 50) * pxPerMm;
     if (Math.max(pr[0].perp, pr[1].perp) > tol) continue;
     const overlap = Math.min(Math.max(pr[0].along, pr[1].along), L) - Math.max(Math.min(pr[0].along, pr[1].along), 0);
     if (overlap < 10 * pxPerMm) continue;

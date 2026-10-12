@@ -103,7 +103,11 @@ test.describe('Floor planner v2', () => {
       roomsBefore
     );
     expect(created.length).toBe(1);
-    expect(created[0].area).toBeCloseTo(12, 1);
+    // Measured to the walls' inner faces (2026-10-12): 4 × 3 m less the wall thickness.
+    const t = await page.evaluate(() =>
+      (window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').pop() as { thicknessMM?: number }).thicknessMM ?? 0
+    );
+    expect(created[0].area).toBeCloseTo(((4000 - t) * (3000 - t)) / 1e6, 1);
 
     // The naming dialog opens for the new room — cancel keeps the room.
     const namingDialog = page.getByRole('dialog');

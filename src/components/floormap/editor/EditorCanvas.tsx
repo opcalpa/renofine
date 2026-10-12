@@ -40,7 +40,7 @@ import { OpeningsLayer } from './render/OpeningsLayer';
 import { OverlayLayer } from './render/OverlayLayer';
 import { ResizeTransformer } from './render/ResizeTransformer';
 import { ToolController } from './tools/ToolController';
-import { resetHistory, canUndo, canRedo, undo, redo } from './core/executor';
+import { resetHistory, canUndo, canRedo, undo, redo, settleLoadedRooms } from './core/executor';
 import { execute } from './core/commands';
 import { migrateShapes } from './migration/migrateShapes';
 import { computeObjectPlacement, placeObjectWithLinkage } from './objects/placeObject';
@@ -158,6 +158,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         : [];
       store.setShapes([...loaded, ...localUnsaved]);
       if (localUnsaved.length === 0) resetHistory();
+      // Rooms measured to the old wall centrelines move to the inner faces once.
+      if (settleLoadedRooms() && !isReadOnly) useEditorUiStore.getState().markDirty(false);
       store.setLoadedPlanId(currentPlanId);
       store.setLoadedPlanId(currentPlanId);
 

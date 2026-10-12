@@ -11,7 +11,7 @@ import { useFloorMapStore } from '../../store';
 import { FloorMapShape } from '../../types';
 import { Patch, applyPatches, invertPatches } from './patches';
 import { useEditorUiStore } from '../state/uiStore';
-import { buildRoomReconcilePatches } from '../geometry/roomReconciler';
+import { buildRoomReconcilePatches, takeMergedRoomsWithRecord } from '../geometry/roomReconciler';
 import { buildOpeningSyncPatches } from '../geometry/openingSync';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
 
@@ -128,6 +128,16 @@ export function commit(label: string, patches: Patch[]): Patch[] {
   } else {
     pushEntry({ label, patches: all });
   }
+  // A removed wall merged a room that has a record: ask, as on any deletion,
+  // instead of keeping or dropping the record silently.
+  const merged = takeMergedRoomsWithRecord();
+  if (merged.length > 0) {
+    useFloorMapStore.getState().setPendingRoomShapeDeletion({
+      shapeIds: merged.map((m) => m.shapeId),
+      rooms: merged,
+      via: 'v2',
+    });
+  }
   // A deletion is saved at once: a reload inside the debounce window used to
   // bring the deleted shapes back. Mid-gesture removals wait for the gesture.
   const destructive = !state.pending && patches.some((p) => p.op === 'remove');
@@ -240,6 +250,18 @@ export function canUndo(): boolean {
 
 export function canRedo(): boolean {
   return state.redoStack.length > 0;
+}
+
+/**
+ * Brings a freshly loaded plan's rooms to their walls (inner faces, since
+ * 2026-10-12) without an undo step: nobody did anything, the measure changed.
+ * Returns whether anything moved, so the caller can save it.
+ */
+export function settleLoadedRooms(): boolean {
+  const patches = buildRoomReconcilePatches(getShapes(), { reshapeOnly: true });
+  if (patches.length === 0) return false;
+  setShapes(applyPatches(getShapes(), patches));
+  return true;
 }
 
 /** Reset history — called when a different plan's shapes are loaded. */
