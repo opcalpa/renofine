@@ -73,6 +73,9 @@ const RoomMark: React.FC<{
         fill={(showSurfaces ? look.fill ?? shape.surfaceTint : null) || shape.color || 'rgba(96, 165, 250, 0.10)'}
         stroke={isSelected ? SELECT_COLOR : shape.strokeColor || '#93c5fd'}
         strokeWidth={strokeWidth}
+        // The walls are drawn over the room, so the dash only shows where an
+        // edge has no wall: an open side, not a wall that went missing.
+        dash={isSelected ? undefined : [6 / zoom, 4 / zoom]}
         perfectDrawEnabled={false}
       />
       {pattern && <FloorPatternShape points={c.points} pattern={pattern} zoom={zoom} opacity={look.patternOpacity} />}

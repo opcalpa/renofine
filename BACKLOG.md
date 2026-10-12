@@ -11718,6 +11718,20 @@ ska avgöras innan byggaren börjar på nivå 2. Nivå 1 kan byggas direkt.
 **Motbevisförsök:** kollade om rummen redan följer väggarna efter flytt (sökte efter synk mellan vägg och
 rumspolygon i editor-storet). Hittade ingen sådan koppling.
 
+**Rättelse 2026-10-12 (byggaren, kodläst):** kopplingen FINNS, i `editor/geometry/roomReconciler.ts`, som
+körs efter varje väggändring (`executor.ts:100`). Varje rum som överlappar en sluten väggslinga får sin
+polygon och yta ERSATT av slingan; nya slingor blir nya rum ("Rum N"); auto-rum vars slinga försvann
+flaggas `detached`. Två saker följer:
+- **Slingan följer väggarnas MITTLINJE**, inte insidan. Rummets kvadratmeter räknas därför till mitten av
+  väggen och blir för stor (en 120 mm vägg runt 3 × 4 m ger ca 0,8 m² för mycket). Att flytta kanten till
+  insidan ändrar ytan i varje befintlig plan vid nästa väggändring = designbeslut, hör till nivå 2.
+- Importerade rum i öppna planer (Furusundsgatan: 1 sluten slinga av 55 väggar) matchas inte och står
+  fritt, därav glappen Carl ser.
+**Nivå 1 som skriven har ingen yta i v2:** det finns inget sätt att rita eller dra en rumskant (rumsverktyget
+ritar väggar; rum flyttas bara hela, sedan efca3300 via namnet). Inget byggt. Frågor till omdömesmodellen:
+(1) mittlinje eller insida, och hur befintliga ytor flyttas över; (2) ska importerade fria rum bindas till
+närmaste väggar; (3) poster vid delning/borttagning (ursprungsfrågan).
+
 ---
 id: planner-multiselect-bulk-actions-all-views
 status: todo
@@ -11833,6 +11847,16 @@ känns hela importen opålitlig, fast nittio procent blev rätt.
 
 **Motbevisförsök:** kollade om "fyll rummet" redan finns i rumsverktyget. Inte undersökt fullt; byggaren
 ska först kolla `editor/tools/` efter ett klicka-i-område-läge.
+
+**Byggaren 2026-10-12:** inget "fyll rummet"-läge finns, och ingen redigering av rumshörn i v2. Mätt på
+Furusundsgatan (sparad import 8 okt): Rum 1 läcker ut genom glappet mellan två väggändar i norr och gör en
+utbuktning (rät vinkel, ingen spetsig pigg; 0 hörn under 30° i planens 9 rum). **Dagens importkod gör rätt
+där** (eval Fall A, efter 4a8197a2: köket följer vägglinjen), så felet sitter i planer importerade före
+fixen. Jossis plan finns inte i databasen, så hans pigg är omätt — be om filen innan importen ändras.
+**Gjort:** rummets kontur ritas streckad; väggarna ligger över, så strecket syns bara på kanter utan vägg.
+**Kvar, väntar på [[planner-room-bound-to-walls]]-beslutet:** rumshörn som går att redigera, "fyll rummet",
+klippning mot ny vägg (reconcilern skriver i dag över slutna rum vid varje väggändring), samt om gamla
+importer ska importeras om.
 
 ---
 id: startsida-ett-fonster
