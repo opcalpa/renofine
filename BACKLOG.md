@@ -11339,6 +11339,100 @@ väggvy — de två vyerna har grepp sedan 10 okt (`elevation/ElevationResizeHan
 "lägg till" i 3D placerar på golvet under pekaren eller mot närmaste vägg.
 
 ---
+id: planner-3d-wall-junction-flicker
+status: todo
+priority: P2
+tags: [spaceplanner, 3d, bug, pelare-visuell, carl-request]
+created: 2026-10-12
+---
+## Väggskarvar flimrar i 3D där två väggar möts utan att vara ihopslagna
+Carl 2026-10-12 (bild): den markerade (blå) väggens kanter flimrar där en annan vägg slutar mot den.
+**Rotorsak (kodläst):** varje vägg är en låda (`WallMesh.tsx`, `boxGeometry` per bit). Planens svetsade
+väggar är förlängda med halva tjockleken i hörnen, så den ena väggens ändyta ligger i EXAKT samma plan som
+den andras långsida — två ytor på samma djup, och grafikkortet väljer slumpvis vilken som syns per bildruta
+(z-fighting). Omarkerat syns det knappt (ändyta #d9d5cf mot sida #f3f1ed), markerat blir det blått mot beige.
+**Fix i två steg:** (1) nu: den markerade väggens material får `polygonOffset` (factor −1) så markeringen
+alltid vinner — två rader. (2) riktigt: i `sceneModel.ts` kortas en vägg vars ände ligger inne i en annan
+väggs kropp tillbaka till den väggens yta (genomgående vägg behåller, stumpen kortas; i ett L-hörn behåller
+den längre) — då finns inga sammanfallande ytor alls, inte heller omarkerat. **Motbevisförsök:** är det
+gallret/djupet från i morse? Nej — den fixen (d67c970e) gällde golvet mot gallret; det här är vägg mot vägg
+och syns i Carls bild EFTER fixen. Verifiera med skärmbild från låg vinkel på ett T-möte, före/efter.
+
+---
+id: planner-3d-cutaway-walls-between-you-and-the-room
+status: todo
+priority: P2
+tags: [spaceplanner, 3d, ux, pelare-basal, carl-request]
+created: 2026-10-12
+---
+## 3D: väggen mellan dig och det du tittar på viker undan, i stället för att kameran flyttas in i rummet
+Carl 2026-10-12: "när man kör 3d läge och ändrar vinkel för att se önskad del, så hamnar man ofta bakom en
+vägg och utanför själva ritningen, klassiskt problem … hjälpa användaren att … hamna mot önskad position fast
+innifrån det rum den befinner sig i … med maximalt avstånd innifrån det rummet?" — och hans egen reservation:
+"kanske blir en oönskad funktion och krånglar till det? man ska ju också kunna zooma långt utanför".
+**Bedömning (Fable):** reservationen stämmer. Att flytta kameran in i rummet (a) kräver att vi gissar VILKET
+rum när kameran står utanför, (b) hoppar — orienteringen tappas, (c) ger i ett WC ~1 m sikt, (d) strider mot
+orbit-modellen (kameran kretsar kring en målpunkt) och mot utzoomningen. Branschens svar (Sweet Home 3D:s
+"aerial view", Planner 5D, HomeByMe:s dockskåp) är det omvända: kameran gör som i dag, men **väggar som ligger
+MELLAN kameran och målpunkten viker undan**. Så hamnar man aldrig "bakom" en vägg, och utzoomning ändras inte
+(uppifrån korsar siktlinjen inga väggar, så inget viker). **Mekanik:** per bildruta, för varje vägg: skär
+sträckan kamera→orbit-mål (projicerad på golvet) väggens plan-linje? Ja → väggen ritas som en låg stump
+(~300 mm, ett snitt som i en sektionsritning; INTE genomskinlig — det ser billigt ut och bryter "gör inget
+fult"), öppningar och objekt bakom står kvar. Hysteres (~150 ms) så en vägg som siktlinjen snuddar inte
+blinkar. Räkningen är 2D-segment mot ≤ 100 väggar — gratis. Återanvänder `pieces` i `WallMesh` (top = min(top,
+STUB)). Gå-läget rörs inte (man är redan inne i rummet). **Hör ihop med** `planner-room-view-menu`: "3D" från
+ett rum sätter målpunkten i rummets mitt, och då viker ytterväggen framför just det rummet. Tillsammans är
+det hela svaret på Carls fråga utan ett nytt läge eller en ny knapp. **Motbevisförsök:** behövs det alls,
+när dubbelklick redan centrerar på golvet? Dubbelklick flyttar MÅLET, men ytterväggen står kvar framför
+kameran vid låg vinkel — exakt Carls bild i morse (kameran mot golvet, en vägg i vägen). ~½ dag + e2e-bild.
+**Designval åt Carl:** stumphöjd (300 mm sockel vs 900 mm bröstning) och om bara den närmaste väggen viker
+eller alla på siktlinjen (förslag: alla — annars står nästa vägg i vägen).
+
+---
+id: import-objects-and-surfaces-translated-to-our-library
+status: todo
+priority: P2
+tags: [spaceplanner, import, raster, vector, pelare-smart, carl-request]
+created: 2026-10-12
+---
+## Importen översätter skissens möbler, inredning och ytskikt till VÅRT bibliotek — aldrig en kopia av bilden
+**Princip (Carl 2026-10-12, gäller ALLA importer: skiss, PDF, foto):** "det handlar aldrig om att vi ska
+försöka återskapa den identiskt, men rums- och väggmässigt så identiskt som möjligt i samma skala, samt … även
+gärna utplacerade standardobjekt … väggfärg, golvmaterial, möbler osv ska gärna komma med fast översättas till
+vår struktur, vårt bibliotek, så att man snabbt kan kasta iväg den importerade layer-bilden och köra vidare
+med vår design — men åkt snålskjuts rejält på handskissen" (parkett/kakel, säng, soffa, matta, fåtölj,
+köksskåp, spis, ugn, badkar, kommod, dusch, toalett, diskmaskin, taklampa). Observerat i testerna: ritade
+soffor m.m. tolkas inte som objekt utan kan skära av rummet som en vägg.
+**Bedömning (Fable):** ingen modell ska tränas. Vi frågar modellen bara det den kan svara på (se
+`feedback_ask_the_model_only_what_it_can_answer`, samma som rumsfröna): **vad** står där och **ungefär var**
+("soffa, här", "parkett i vardagsrummet", "kakel i badet"). Mått och form kommer ur VÅRT bibliotek i
+standardstorlek — det är själva poängen (översätt, kopiera inte). PDF-vägen gör redan detta för fast inredning:
+`vectorPlan/fixtures.ts` (FixtureKind), `fixtureWall.hostWall` (ryggen mot vägg → väggbundet objekt),
+`toPlanWalls(…, fixtures)` (en rumskant längs en fixtur är skåpfront, inte vägg), `mergeFurniture`. Skissen
+ska in i SAMMA kontrakt (`Fixture` → bibliotekskod), inte en egen väg.
+**Ordningen är nyckeln: objekt FÖRST, väggar sedan.** När en glyf är ett objekt maskas dess bläck bort innan
+linjedetektorn och fröväxten körs — då kan soffan varken skära rummet eller (ny risk sedan kanträtningen
+12 okt, `cells.ts`: ett långt soffstreck ≥ 5 % av arket blir en cellskärning) räta en rumskant fel.
+**Bekräftelse-UX, som Granska i filimporten, inte ett frågebatteri:** importbilden visas med våra
+grammatik-symboler lagda över glyferna; varje förslag är en rad "Soffa · 2 100" med ✓ / byt / ta bort;
+glyfer modellen inte känner igen ("något står här") = ett tryck → välj i biblioteket; och "klicka där och
+välj Soffa" för det modellen missade. Varje bekräftelse (glyf-urklipp → kod) loggas — det ÄR träningsdatat
+om vi någonsin vill träna, men inget kräver det nu (mät först: `feedback_measure_the_signal_before_you_gate_on_it`).
+**Skivor:** (0) principen ovan in i importdialogens hjälptext ("Vi bygger om din skiss med våra väggar och
+möbler, i din skala"); (1) modellens svar utökas i SAMMA anrop som rumsnamnen: objekt + ytskikt per rum
+(~3 000 tokens, ≈ 2 öre/bild); (2) glyfmask: den sammanhängande bläckkomponenten under modellens punkt,
+begränsad till rummets celler, tas ur bläcket före linjer/frön; (3) placering: standardstorlek ur
+biblioteket, väggbundet när glyfens rygg nuddar vägg (hostWall), annars fritt mitt i glyfen; (4) Granska-
+överlägget med rader + "klicka där"; (5) ytskikt: parkett/kakel/klinker → `floorLayout`/floor_spec,
+väggkulör bara om skissen är färglagd (sällan); (6) loggning av bekräftelser. Skiva 1–3 mäts på H1/H4 INNAN
+UI byggs: H1 har tvättmaskin, soffa, två sängar, toalett, badkar, spis, diskho — hur många namnges rätt, och
+hur långt från glyfen landar punkten (väntat 5–10 % av bilden ≈ 40 cm i ett 4 m-rum → användaren drar).
+**Motbevisförsök:** räcker det inte att möblerna fylls i som golv (det gör fröväxten redan)? Nej: då
+försvinner de — Carl vill ha dem SOM objekt i vårt bibliotek, det är snålskjutsen. Och är modellens namngivning
+pålitlig nog? Rumsnamnen var 9/9 och 15/15; möbelglyfer är mindre och mer varierade — därför mätningen i
+skiva 1 före UI. Hör ihop med `raster-import-hand-drawn-seeded-growth` (steg 3, "in i appen").
+
+---
 id: planner-room-view-menu
 status: todo
 priority: P2
