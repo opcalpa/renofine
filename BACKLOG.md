@@ -11163,7 +11163,11 @@ soffa/fåtölj: sitsar ur bredd, bord, stol, garderob G med luckor ur bredd, bok
 TV-bänk = skåp utan sockel). Lösa möbler ritas på papper (bara kontur), fast inredning i ton — planen
 visar direkt vad som är byggt. Ny prim `ellipse`. Plan, väggvy, panel verifierade i gästdemot; 6/6
 objekt-e2e gröna.
-**KVAR:** 3D-ton, lådans material (trä/skiva), handtagstyp. El lämnas (redan linjesymboler).
+**Steg 4 KLART 2026-10-12 — 3D/gå runt:** kategorifärgerna (vete, sand, ljusblått) borta; objekten får
+planens ton (inbyggt) eller papper (lösa möbler, `surfaceOf`) och tunn bläcklinje på kanterna (drei Edges,
+polygonOffset mot z-fighting) — vit arkitektmodell. Vald = blå kant. Egen färg vinner fortfarande.
+Formerna är fortfarande lådor i 3D (toalett/soffa som volym) — eget steg om det behövs.
+**KVAR:** lådans material (trä/skiva), handtagstyp. El lämnas (redan linjesymboler).
 
 ---
 id: apply-change-to-siblings

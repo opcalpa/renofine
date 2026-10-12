@@ -16,6 +16,8 @@ import {
   objectHeightMM,
 } from '../../editor/objects/objectModel';
 import { getObjectDefinition } from '../../objectLibraryDefinitions';
+import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
+import type { Fill } from '../../objectLibrary/grammar/types';
 
 export interface SceneObject {
   id: string;
@@ -28,8 +30,10 @@ export interface SceneObject {
   /** Plan rotation in degrees (canvas convention, clockwise with y down). */
   rotationDeg: number;
   category?: string;
-  /** User-picked colour (hex); null = the category colour. */
+  /** User-picked colour (hex); null = the surface tone. */
   color: string | null;
+  /** Same rule as the plan: built-in in tone, loose furniture on paper. */
+  surface: Fill;
   /** Object-local outline in mm (centred, scale applied); null = a box. */
   footprint: { x: number; y: number }[] | null;
 }
@@ -105,6 +109,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
     rotationDeg,
     category,
     color: objectColor(shape),
+    surface: surfaceOf(unified?.grammar),
     footprint,
   };
 }

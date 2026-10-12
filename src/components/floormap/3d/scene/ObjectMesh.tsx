@@ -4,14 +4,19 @@
  *
  * Footprint (width × depth) and rotation come from the plan, height and
  * elevation from the object (wall-mounted cabinets float at their elevation),
- * colour from the user's pick when there is one.
+ * colour from the user's pick when there is one — otherwise the plan's tone
+ * (built in) or paper (loose furniture), with the architect's ink on the
+ * edges so the model reads like the drawing.
  */
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
+import { Edges } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
-import { getCategoryColor } from '../utils/geometryBuilder';
+import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
+
+const SELECTED_INK = '#2563eb';
 
 interface ObjectMeshProps {
   object: SceneObject;
@@ -43,15 +48,22 @@ function useFootprintGeometry(
 }
 
 export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: ObjectMeshProps) {
-  const { centerX, centerY, width, depth, height, bottom, rotationDeg, category, color, footprint } = object;
+  const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
 
   const material = (
-    <meshStandardMaterial
-      color={isSelected ? '#64B5F6' : color ?? getCategoryColor(category)}
-      roughness={0.7}
-      metalness={0.1}
-    />
+    <>
+      <meshStandardMaterial
+        color={color ?? (surface === 'paper' ? OBJECT_STYLE.paper : OBJECT_STYLE.tone)}
+        roughness={0.85}
+        metalness={0}
+        // Faces step back a hair so the ink edges never flicker into them.
+        polygonOffset
+        polygonOffsetFactor={1}
+        polygonOffsetUnits={1}
+      />
+      <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
+    </>
   );
   const common = {
     rotation: [0, (-rotationDeg * Math.PI) / 180, 0] as [number, number, number],

@@ -4,7 +4,7 @@
  * pixels: lines never fatten or vanish with zoom, the way walls already behave.
  */
 
-import type { LineWeight, ObjectCode } from './types';
+import type { Fill, GrammarSpec, LineWeight, ObjectCode } from './types';
 
 export const OBJECT_STYLE = {
   ink: '#1f2328',
@@ -34,3 +34,7 @@ export const CODE_FALLBACK: Record<ObjectCode, string> = {
 };
 
 export const codeKey = (code: ObjectCode) => `objects.codes.${code}`;
+
+/** Loose furniture is drawn on paper; everything built in carries the tone. */
+const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair']);
+export const surfaceOf = (spec?: GrammarSpec): Fill => (spec && LOOSE.has(spec.kind) ? 'paper' : 'tone');
