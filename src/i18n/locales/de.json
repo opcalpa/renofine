@@ -8228,6 +8228,13 @@
     "offerShort": "Viele Belege — mit einer anderen Auswertung abgleichen?"
   },
   "objectDetails": {
+    "handleValue": "Griff {{style}}",
+    "fromFloorShort": "{{mm}} über Boden",
+    "planned": "geplant",
+    "commentsRow": "Kommentare",
+    "needsAccount": "Konto nötig",
+    "commentCount": "{{count}}",
+    "noComments": "noch keine",
     "title": "Objektdetails",
     "name": "Name",
     "object": "Objekt",

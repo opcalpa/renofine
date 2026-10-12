@@ -116,6 +116,7 @@ test('samma i resten av rummet: färg (Välj), nedre del (Ja) och skåpskulör, 
   await page.keyboard.press('Escape');
   await page.mouse.dblclick(onCab.x, onCab.y);
   await expect(page.getByTestId('object-details-panel')).toBeVisible();
+  await page.getByTestId('row-object-look-toggle').click();
   await page.getByTestId('object-paint-presets').click();
   await page.getByTestId('object-paint-mörkgrön').click();
   await expect(offer).toContainText('Samma kulör på 1 till underskåp i Kök?');

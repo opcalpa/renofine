@@ -8957,6 +8957,13 @@
     "failed": "Kunde inte spara betalningen"
   },
   "objectDetails": {
+    "handleValue": "handtag {{style}}",
+    "fromFloorShort": "{{mm}} från golv",
+    "planned": "planerad",
+    "commentsRow": "Kommentarer",
+    "needsAccount": "kräver konto",
+    "commentCount": "{{count}} st",
+    "noComments": "inga än",
     "title": "Objektdetaljer",
     "name": "Namn",
     "object": "Objekt",
@@ -9114,6 +9121,7 @@
     "titleOff": "Snäpp av · klicka för att slå på"
   },
   "openingDetails": {
+    "sillShort": "bröstning {{mm}}",
     "title": "Öppningsdetaljer",
     "kind": "Typ",
     "sill": "Bröstning (från golv)",

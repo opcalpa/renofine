@@ -8228,6 +8228,13 @@
     "offerShort": "Muchos recibos: ¿comprobar con otra lectura?"
   },
   "objectDetails": {
+    "handleValue": "tirador {{style}}",
+    "fromFloorShort": "{{mm}} del suelo",
+    "planned": "previsto",
+    "commentsRow": "Comentarios",
+    "needsAccount": "requiere cuenta",
+    "commentCount": "{{count}}",
+    "noComments": "ninguno aún",
     "title": "Detalles del objeto",
     "name": "Nombre",
     "object": "Objeto",

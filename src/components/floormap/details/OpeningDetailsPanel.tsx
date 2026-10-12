@@ -17,7 +17,7 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, openingHeights } from '../editor/geometry/openingGeometry';
 import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
-import { Section } from './panelParts';
+import { Row, useOpenRow } from './panelParts';
 
 /** Common sizes as one-tap chips (mm). */
 const WIDTHS: Record<string, number[]> = {
@@ -82,6 +82,8 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   }, [id, selectedIds]);
 
   useSidePanel(!!opening);
+  // Height and sill are what this panel was made for (Carl 2026-10-11): sizes open first.
+  const { openId, toggle } = useOpenRow(id, 'opening-size');
 
   useEffect(() => {
     if (!id) return;
@@ -145,7 +147,14 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <Section title={t('openingDetails.kind', 'Typ')}>
+        <div className="divide-y divide-gray-100 border-b">
+        <Row
+          id="opening-kind"
+          label={t('openingDetails.kind', 'Typ')}
+          value={kindLabel ? t(kindLabel.labelKey, kindLabel.fallback) : kind}
+          open={openId === 'opening-kind'}
+          onToggle={toggle}
+        >
           <div className="flex flex-wrap gap-1">
             {OPENING_KINDS.map((k) => (
               <button
@@ -164,9 +173,18 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
               </button>
             ))}
           </div>
-        </Section>
+        </Row>
 
-        <Section title={t('objectDetails.size', 'Mått')}>
+        <Row
+          id="opening-size"
+          label={t('objectDetails.size', 'Mått')}
+          value={
+            `${widthMM.toLocaleString('sv-SE')} × ${heightMM.toLocaleString('sv-SE')} mm` +
+            (isWindow ? ` · ${t('openingDetails.sillShort', 'bröstning {{mm}}', { mm: sillMM.toLocaleString('sv-SE') })}` : '')
+          }
+          open={openId === 'opening-size'}
+          onToggle={toggle}
+        >
           <MmField label={t('objectDetails.width', 'Bredd')} value={widthMM} min={300} onCommit={setWidth} disabled={disabled} testId="opening-width" />
           <Chips values={WIDTHS[kind] ?? []} current={widthMM} onPick={setWidth} disabled={disabled} testPrefix="opening-width-chip" />
           <div className="mt-3">
@@ -182,10 +200,16 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
               </p>
             </div>
           )}
-        </Section>
+        </Row>
 
         {swings && (
-          <Section title={t('openingDetails.swing', 'Gångjärn')}>
+          <Row
+            id="opening-hinge"
+            label={t('openingDetails.swing', 'Gångjärn')}
+            value={(opening.openingDirection ?? 'left') === 'left' ? t('openingDetails.left', 'Vänster') : t('openingDetails.right', 'Höger')}
+            open={openId === 'opening-hinge'}
+            onToggle={toggle}
+          >
             <div className="flex gap-1.5">
               {(['left', 'right'] as const).map((side) => {
                 const active = (opening.openingDirection ?? 'left') === side;
@@ -207,8 +231,9 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
                 );
               })}
             </div>
-          </Section>
+          </Row>
         )}
+        </div>
       </div>
 
       {!disabled && (

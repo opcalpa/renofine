@@ -29,6 +29,9 @@ import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type Objec
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
+import { Row, useOpenRow } from './panelParts';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { SiblingOfferBar } from './SiblingOfferBar';
 import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
 import { paletteChip } from '../utils/paintPalettes';
@@ -141,13 +144,6 @@ export const MmField = ({
   );
 };
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="border-b px-4 py-3.5">
-    <h4 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">{title}</h4>
-    {children}
-  </section>
-);
-
 /** A row of mutually exclusive chips — handle style, material. */
 const Choice = <T extends string>({
   label,
@@ -189,6 +185,8 @@ const Choice = <T extends string>({
     </div>
   </div>
 );
+
+const mmText = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
 
 const NameInput = ({ shape, fallback, disabled }: { shape: FloorMapShape; fallback: string; disabled?: boolean }) => {
   const { t } = useTranslation();
@@ -244,6 +242,19 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     setFocusWidthFor(id && !prevId.current ? id : null);
     prevId.current = id;
   }, [id]);
+
+  // Opening the panel is a request to size the object (the width is ready to
+  // type); following the selection to the next one opens nothing.
+  const { openId, toggle } = useOpenRow(id, id && !prevId.current ? 'object-size' : null);
+  const commentCount = useQuery({
+    queryKey: ['drawing-object-comment-count', id],
+    enabled: !!id && !isDemo,
+    queryFn: async () => {
+      const { count, error } = await supabase.from('comments').select('id', { count: 'exact', head: true }).eq('drawing_object_id', id!);
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
 
   // The object went away (deleted, undone, plan switched): close.
   useEffect(() => {
@@ -334,6 +345,20 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const setMeta = (key: 'handle' | 'material', value: string) =>
     execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, [key]: value } } });
 
+  const lookChip = paletteChip(color);
+  const lookValue =
+    [
+      paintLabel(paint) ?? (lookChip ? t(lookChip.labelKey, lookChip.fallback) : color),
+      def?.grammar?.kind === 'box' ? t(`objectDetails.materials.${look.material ?? 'board'}`, look.material ?? 'board').toLowerCase() : null,
+      hasDoors(def?.grammar)
+        ? (look.handle ?? 'bar') === 'none'
+          ? t('objectDetails.handles.none', 'Greppfritt').toLowerCase()
+          : t('objectDetails.handleValue', 'handtag {{style}}', { style: t(`objectDetails.handles.${look.handle ?? 'bar'}`, look.handle ?? 'bar').toLowerCase() })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' · ') || t('wallDetails.noPaint', 'ingen vald');
+
   const isElectrical = isElectricalShape(shape);
   const installed = shape.metadata?.installStatus === 'installed';
 
@@ -375,7 +400,14 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <Section title={t('objectDetails.size', 'Mått')}>
+        <div className="divide-y divide-gray-100 border-b">
+        <Row
+          id="object-size"
+          label={t('objectDetails.size', 'Mått')}
+          value={`${mmText(size.width)} × ${mmText(size.depth)} × ${mmText(size.height)} mm${size.bottom ? ` · ${t('objectDetails.fromFloorShort', '{{mm}} från golv', { mm: mmText(size.bottom) })}` : ''}`}
+          open={openId === 'object-size'}
+          onToggle={toggle}
+        >
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
             <MmField label={t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_OBJECT_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
             <MmField label={t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_OBJECT_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
@@ -407,9 +439,17 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               </div>
             </div>
           )}
-        </Section>
+        </Row>
 
-        <Section title={t('objectDetails.look', 'Utseende')}>
+        <Row
+          id="object-look"
+          label={t('objectDetails.look', 'Utseende')}
+          value={lookValue}
+          unset={!color && !paint}
+          swatch={color ?? null}
+          open={openId === 'object-look'}
+          onToggle={toggle}
+        >
           <PaintPicker
             hex={color}
             spec={paint}
@@ -418,6 +458,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             onPaint={setPaint}
             disabled={disabled}
             testPrefix="object-paint"
+            expanded
           />
           {offer && <SiblingOfferBar key={offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           {def?.grammar?.kind === 'box' && (
@@ -440,10 +481,17 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               testPrefix="object-handle"
             />
           )}
-        </Section>
+        </Row>
 
         {isElectrical && (
-          <Section title={t('objectDetails.status', 'Status')}>
+          <Row
+            id="object-status"
+            label={t('objectDetails.status', 'Status')}
+            value={installed ? t('elevation.installed', 'Installerad') : t('objectDetails.planned', 'planerad')}
+            unset={!installed}
+            open={openId === 'object-status'}
+            onToggle={toggle}
+          >
             <button
               type="button"
               disabled={disabled}
@@ -461,10 +509,26 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               {installed ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
               {installed ? t('elevation.installed', 'Installerad') : t('elevation.markInstalled', 'Markera som installerad')}
             </button>
-          </Section>
+          </Row>
         )}
 
-        <Section title={t('objectDetails.comments', 'Kommentarer och bilder')}>
+        <Row
+          id="object-comments"
+          label={t('objectDetails.commentsRow', 'Kommentarer')}
+          value={
+            isDemo
+              ? t('objectDetails.needsAccount', 'kräver konto')
+              : commentCount.data
+                ? t('objectDetails.commentCount', '{{count}} st', { count: commentCount.data })
+                : t('objectDetails.noComments', 'inga än')
+          }
+          unset={!commentCount.data}
+          open={openId === 'object-comments'}
+          onToggle={(rowId) => {
+            if (openId === rowId) void commentCount.refetch();
+            toggle(rowId);
+          }}
+        >
           {isDemo ? (
             <p className="text-xs text-gray-500">
               {t('objectDetails.commentsNeedAccount', 'Med ett konto kan du skriva kommentarer och spara bilder på varje objekt, till exempel hur spisen ska se ut.')}
@@ -472,7 +536,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           ) : (
             <CommentsSection drawingObjectId={shape.id} projectId={projectId} compact />
           )}
-        </Section>
+        </Row>
+        </div>
       </div>
 
       {!disabled && (

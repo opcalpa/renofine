@@ -808,6 +808,7 @@ test.describe('Floor planner v2', () => {
 
     // Surface instruction: open the chip, set material, blur commits
     await page.getByTestId('wall-surface-chip').click();
+    await page.getByTestId('row-wall-construction-toggle').click();
     const materialInput = page.getByPlaceholder('Gips, betong…');
     await materialInput.fill('Gips');
     await materialInput.blur();
@@ -896,7 +897,7 @@ test.describe('Floor planner v2', () => {
     await page.keyboard.press('v');
     await page.mouse.dblclick(box.x + 500, box.y + 400);
     await expect(page.getByTestId('object-details-panel')).toBeVisible();
-    await page.getByTestId('object-paint-more').click();
+    await page.getByTestId('row-object-look-toggle').click();
     const finishInput = page.getByTestId('object-details-panel').getByLabel('Kulörkod');
     await finishInput.fill('ncs s 3005-g80y');
     await finishInput.press('Enter');

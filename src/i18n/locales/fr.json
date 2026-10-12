@@ -8228,6 +8228,13 @@
     "offerShort": "Beaucoup de reçus — vérifier avec une autre lecture ?"
   },
   "objectDetails": {
+    "handleValue": "poignée {{style}}",
+    "fromFloorShort": "{{mm}} du sol",
+    "planned": "prévu",
+    "commentsRow": "Commentaires",
+    "needsAccount": "compte requis",
+    "commentCount": "{{count}}",
+    "noComments": "aucun",
     "title": "Détails de l'objet",
     "name": "Nom",
     "object": "Objet",

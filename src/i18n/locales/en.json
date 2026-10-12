@@ -8957,6 +8957,13 @@
     "failed": "Could not save the payment"
   },
   "objectDetails": {
+    "handleValue": "handle {{style}}",
+    "fromFloorShort": "{{mm}} above floor",
+    "planned": "planned",
+    "commentsRow": "Comments",
+    "needsAccount": "needs an account",
+    "commentCount": "{{count}}",
+    "noComments": "none yet",
     "title": "Object details",
     "name": "Name",
     "object": "Object",
@@ -9114,6 +9121,7 @@
     "titleOff": "Snapping off · click to turn on"
   },
   "openingDetails": {
+    "sillShort": "sill {{mm}}",
     "title": "Opening details",
     "kind": "Type",
     "sill": "Sill (from floor)",
