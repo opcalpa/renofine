@@ -11157,8 +11157,13 @@ två luckor, 1 800 = tre, ho ≥ 1 000 = två hoar; ovanför 1 000 mm = streckat
 linjer i skärmpixlar, under 22 px bara konturen; koder ur i18n `objects.codes.*` (sv K F DM U, en RF F DW
 OV), alltid upprätta. Köket (10) + eget objekt/inredning flyttade; handelsfärgens platta av för
 grammatikobjekt; väggvyns markering utan skugga. Plan, väggvy, panel verifierade i gästdemot.
-**KVAR:** bad (toalett, handfat, badkar, dusch, TM, golvbrunn), möbler, 3D-ton, lådans material (trä/skiva),
-handtagstyp. El lämnas (redan linjesymboler).
+**Steg 3 KLART 2026-10-12 — bad + möbler:** bathRules.ts (toalett, handfat, badkar, dusch med glas,
+golvbrunn; tvättmaskin = vitvara med trumfront + TM) och furnitureRules.ts (säng: kuddar ur bredd,
+soffa/fåtölj: sitsar ur bredd, bord, stol, garderob G med luckor ur bredd, bokhylla: hyllplan ur höjd;
+TV-bänk = skåp utan sockel). Lösa möbler ritas på papper (bara kontur), fast inredning i ton — planen
+visar direkt vad som är byggt. Ny prim `ellipse`. Plan, väggvy, panel verifierade i gästdemot; 6/6
+objekt-e2e gröna.
+**KVAR:** 3D-ton, lådans material (trä/skiva), handtagstyp. El lämnas (redan linjesymboler).
 
 ---
 id: apply-change-to-siblings

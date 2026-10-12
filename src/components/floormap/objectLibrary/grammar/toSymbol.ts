@@ -25,6 +25,8 @@ export function primPath(p: Prim): string | null {
     }
     case 'circle':
       return `M${p.x - p.r},${p.y} a${p.r},${p.r} 0 1 0 ${2 * p.r},0 a${p.r},${p.r} 0 1 0 ${-2 * p.r},0 z`;
+    case 'ellipse':
+      return `M${p.x - p.rx},${p.y} a${p.rx},${p.ry} 0 1 0 ${2 * p.rx},0 a${p.rx},${p.ry} 0 1 0 ${-2 * p.rx},0 z`;
     case 'poly': {
       const [x0, y0, ...rest] = p.pts;
       let d = `M${x0},${y0}`;

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { Circle, Group, Line, Rect, Text } from 'react-konva';
+import { Circle, Ellipse, Group, Line, Rect, Text } from 'react-konva';
 import { useTranslation } from 'react-i18next';
 import { CODE_FALLBACK, OBJECT_STYLE, codeKey } from './objectStyle';
 import { fillColor } from './toSymbol';
@@ -83,6 +83,7 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
           return <Rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} cornerRadius={p.r} {...common} />;
         }
         if (p.t === 'circle') return <Circle key={i} x={p.x} y={p.y} radius={p.r} {...common} />;
+        if (p.t === 'ellipse') return <Ellipse key={i} x={p.x} y={p.y} radiusX={p.rx} radiusY={p.ry} {...common} />;
         return <Line key={i} points={p.pts} closed={p.closed} lineJoin="miter" {...common} />;
       })}
     </Group>

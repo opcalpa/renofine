@@ -1,0 +1,156 @@
+/**
+ * Furniture rules. Loose furniture is drawn on paper — outline only — so the
+ * plan shows at a glance what is built in (toned) and what can be moved.
+ * Wardrobes and shelving are built in and keep the tone. Pillow, seat, door
+ * and shelf counts follow the real size, like the kitchen's doors.
+ */
+
+import { box, seg, sheet } from './prims';
+import type { GrammarDims, GrammarSpec, Prim } from './types';
+
+export type FurnitureSpec = Extract<GrammarSpec, { kind: 'bed' | 'sofa' | 'table' | 'chair' | 'wardrobe' | 'shelf' }>;
+
+export const pillowsFor = (w: number, pillows?: number) => pillows ?? (w >= 1200 ? 2 : 1);
+const armFor = (w: number) => Math.min(180, w * 0.12);
+export const seatsFor = (w: number, seats?: number) =>
+  seats ?? Math.max(1, Math.round((w - 2 * armFor(w)) / 650));
+export const shelvesFor = (h: number, shelves?: number) => shelves ?? Math.max(1, Math.round(h / 380) - 1);
+const wardrobeDoorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math.ceil(w / 600 - 0.01));
+
+/** Evenly divided vertical lines across a span. */
+const dividers = (n: number, x0: number, x1: number, y0: number, y1: number): Prim[] =>
+  Array.from({ length: n - 1 }, (_, i) => {
+    const x = x0 + ((x1 - x0) * (i + 1)) / n;
+    return seg(x, y0, x, y1);
+  });
+
+export function furniturePlan(spec: FurnitureSpec, { w, d }: GrammarDims): Prim[] {
+  switch (spec.kind) {
+    case 'bed': {
+      const n = pillowsFor(w, spec.pillows);
+      const m = Math.min(80, w * 0.06);
+      const ph = Math.min(380, d * 0.18);
+      const pw = (w - m * (n + 1)) / n;
+      const fold = m + ph + Math.min(260, d * 0.12);
+      const out: Prim[] = [sheet(w, d)];
+      for (let i = 0; i < n; i++) {
+        out.push({ t: 'rect', x: m + i * (pw + m), y: m, w: pw, h: ph, r: Math.min(60, ph * 0.25), line: 'hair' });
+      }
+      // The turned-down duvet: a fold line with its corner folded back.
+      const c = Math.min(220, w * 0.18);
+      out.push(seg(0, fold, w, fold), { t: 'poly', pts: [w - c, fold, w, fold + c], line: 'hair' });
+      return out;
+    }
+    case 'sofa': {
+      const arm = armFor(w);
+      const back = Math.min(220, d * 0.25);
+      const n = seatsFor(w, spec.seats);
+      return [
+        sheet(w, d, { r: Math.min(40, arm * 0.3) }),
+        seg(arm, back, w - arm, back),
+        seg(arm, back, arm, d),
+        seg(w - arm, back, w - arm, d),
+        ...dividers(n, arm, w - arm, back, d),
+      ];
+    }
+    case 'table':
+      return [sheet(w, d, { r: Math.min(10, w * 0.02) })];
+    case 'chair': {
+      const back = Math.min(70, d * 0.16);
+      return [sheet(w, d, { r: Math.min(30, w * 0.08) }), seg(0, back, w, back)];
+    }
+    case 'wardrobe': {
+      const n = wardrobeDoorsFor(w, spec.doors);
+      return [box(w, d), ...dividers(n, 0, w, 0, d), { t: 'code', x: w / 2, y: d / 2, code: 'wardrobe' }];
+    }
+    case 'shelf':
+      return [box(w, d), seg(0, d - Math.min(20, d * 0.08), w, d - Math.min(20, d * 0.08))];
+  }
+}
+
+export function furnitureElevation(spec: FurnitureSpec, { w, d: h }: GrammarDims): Prim[] {
+  switch (spec.kind) {
+    case 'bed': {
+      // Seen from the foot: frame, mattress line, legs.
+      const leg = Math.min(120, h * 0.22);
+      const top = h * 0.15;
+      return [
+        sheet(w, h - leg, { y: top, h: h - leg - top }),
+        seg(0, top + (h - leg - top) * 0.55, w, top + (h - leg - top) * 0.55),
+        { t: 'rect', x: 30, y: h - leg, w: 40, h: leg, line: 'hair' },
+        { t: 'rect', x: w - 70, y: h - leg, w: 40, h: leg, line: 'hair' },
+      ];
+    }
+    case 'sofa': {
+      const arm = armFor(w);
+      const leg = Math.min(70, h * 0.09);
+      const armTop = h * 0.32;
+      const seat = h * 0.55;
+      const out: Prim[] = [
+        {
+          t: 'poly',
+          pts: [0, armTop, arm, armTop, arm, 0, w - arm, 0, w - arm, armTop, w, armTop, w, h - leg, 0, h - leg],
+          closed: true, line: 'outline', fill: 'paper',
+        },
+        seg(arm, armTop, arm, h - leg),
+        seg(w - arm, armTop, w - arm, h - leg),
+        seg(arm, seat, w - arm, seat),
+        ...dividers(seatsFor(w, spec.seats), arm, w - arm, 0, seat),
+      ];
+      out.push(
+        { t: 'rect', x: arm * 0.4, y: h - leg, w: 30, h: leg, line: 'hair' },
+        { t: 'rect', x: w - arm * 0.4 - 30, y: h - leg, w: 30, h: leg, line: 'hair' },
+      );
+      return out;
+    }
+    case 'table': {
+      const top = Math.min(40, h * 0.06);
+      const leg = Math.min(60, w * 0.05);
+      const inset = Math.min(60, w * 0.05);
+      return [
+        sheet(w, top),
+        { t: 'rect', x: inset, y: top, w: leg, h: h - top, line: 'outline', fill: 'paper' },
+        { t: 'rect', x: w - inset - leg, y: top, w: leg, h: h - top, line: 'outline', fill: 'paper' },
+      ];
+    }
+    case 'chair': {
+      const seatY = h * 0.52;
+      const seatH = Math.min(40, h * 0.05);
+      const leg = Math.min(30, w * 0.07);
+      return [
+        { t: 'rect', x: 0, y: seatY, w, h: seatH, line: 'outline', fill: 'paper' },
+        { t: 'rect', x: leg, y: 0, w: w - 2 * leg, h: seatY, r: 8, line: 'hair', fill: 'paper' },
+        { t: 'rect', x: leg, y: seatY + seatH, w: leg, h: h - seatY - seatH, line: 'hair' },
+        { t: 'rect', x: w - 2 * leg, y: seatY + seatH, w: leg, h: h - seatY - seatH, line: 'hair' },
+      ];
+    }
+    case 'wardrobe': {
+      const n = wardrobeDoorsFor(w, spec.doors);
+      const plinth = Math.min(80, h * 0.05);
+      const gap = 3;
+      const dw = (w - gap * (n - 1)) / n;
+      const hl = Math.min(300, h * 0.15);
+      const out: Prim[] = [box(w, h, { fill: undefined })];
+      for (let i = 0; i < n; i++) {
+        const x0 = i * (dw + gap);
+        out.push({ t: 'rect', x: x0, y: 0, w: dw, h: h - plinth, line: 'outline', fill: 'tone' });
+        // Handles meet in pairs, at hand height.
+        const hx = i % 2 === 0 ? x0 + dw - Math.min(50, dw * 0.12) : x0 + Math.min(50, dw * 0.12);
+        out.push(seg(hx, h * 0.45 - hl / 2, hx, h * 0.45 + hl / 2, 'outline'));
+      }
+      out.push({ t: 'rect', x: 20, y: h - plinth, w: w - 40, h: plinth, line: 'hair' });
+      out.push({ t: 'code', x: w / 2, y: h * 0.25, code: 'wardrobe' });
+      return out;
+    }
+    case 'shelf': {
+      const side = Math.min(20, w * 0.04);
+      const n = shelvesFor(h, spec.shelves);
+      const out: Prim[] = [box(w, h), { t: 'rect', x: side, y: side, w: w - 2 * side, h: h - 2 * side, line: 'hair', fill: 'paper' }];
+      for (let i = 1; i <= n; i++) {
+        const y = side + ((h - 2 * side) * i) / (n + 1);
+        out.push(seg(side, y, w - side, y));
+      }
+      return out;
+    }
+  }
+}

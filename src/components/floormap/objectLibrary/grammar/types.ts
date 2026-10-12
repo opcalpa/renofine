@@ -23,13 +23,31 @@ export type GrammarSpec =
   /** Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. */
   | { kind: 'cabinet'; doors?: number; plinth?: boolean; code?: ObjectCode }
   /** Appliance shown by its code; `front` decides how the face is drawn. */
-  | { kind: 'appliance'; code: ObjectCode; front: 'panel' | 'oven' | 'tall' }
+  | { kind: 'appliance'; code: ObjectCode; front: 'panel' | 'oven' | 'tall' | 'drum' }
   | { kind: 'hob' }
   | { kind: 'hood' }
   /** Worktop sink. `bowls` omitted = two from 1 000 mm of width. */
   | { kind: 'sink'; bowls?: number }
   /** A plain box of the user's own size: board, shelf, bench. */
-  | { kind: 'box' };
+  | { kind: 'box' }
+  // Bathroom — porcelain carries the fixed-furnishing tone.
+  | { kind: 'toilet' }
+  | { kind: 'basin' }
+  | { kind: 'bathtub' }
+  /** Shower area: the floor is not furniture, so no tone — glass screen at the front. */
+  | { kind: 'shower' }
+  | { kind: 'drain' }
+  // Furniture — loose, so drawn on paper (no tone): the plan reads what is built in.
+  /** `pillows` omitted = two from 1 200 mm of width. */
+  | { kind: 'bed'; pillows?: number }
+  /** `seats` omitted = one per ~650 mm between the arms. An armchair is one seat. */
+  | { kind: 'sofa'; seats?: number }
+  | { kind: 'table' }
+  | { kind: 'chair' }
+  /** Full-height doors, one code. `doors` omitted = one per ≤ 600 mm. */
+  | { kind: 'wardrobe'; doors?: number }
+  /** Open shelving. `shelves` omitted = one per ~380 mm of height. */
+  | { kind: 'shelf'; shelves?: number };
 
 export type GrammarKind = GrammarSpec['kind'];
 
@@ -54,4 +72,5 @@ export type Prim =
   | { t: 'rect'; x: number; y: number; w: number; h: number; r?: number; line: LineWeight; fill?: Fill }
   | { t: 'poly'; pts: number[]; closed?: boolean; line: LineWeight; fill?: Fill }
   | { t: 'circle'; x: number; y: number; r: number; line: LineWeight; fill?: Fill }
+  | { t: 'ellipse'; x: number; y: number; rx: number; ry: number; line: LineWeight; fill?: Fill }
   | { t: 'code'; x: number; y: number; code: ObjectCode };

@@ -8,8 +8,11 @@
  * only that one when the object is too small on screen for detail.
  */
 
+import { bathElevation, bathPlan } from './bathRules';
+import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { OBJECT_STYLE } from './objectStyle';
-import type { GrammarDims, GrammarSpec, LineWeight, Prim } from './types';
+import { box, seg } from './prims';
+import type { GrammarDims, GrammarSpec, Prim } from './types';
 
 const PLINTH = 150;
 const GAP = 3;
@@ -28,12 +31,6 @@ export const doorsFor = (w: number, doors?: number) => doors ?? Math.max(1, Math
 export const bowlsFor = (w: number, bowls?: number) => bowls ?? (w >= 1000 ? 2 : 1);
 export const isOverhead = (ctx: GrammarContext) => ctx.bottomMM >= OBJECT_STYLE.overheadFromMM;
 
-const box = (w: number, h: number, extra: Partial<Extract<Prim, { t: 'rect' }>> = {}): Prim => ({
-  t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: 'tone', ...extra,
-});
-const seg = (x1: number, y1: number, x2: number, y2: number, line: LineWeight = 'hair'): Prim => ({
-  t: 'poly', pts: [x1, y1, x2, y2], line,
-});
 
 // ─── Plan ────────────────────────────────────────────────────────────────
 
@@ -94,6 +91,14 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
     }
     case 'box':
       return [box(w, d)];
+    case 'toilet':
+    case 'basin':
+    case 'bathtub':
+    case 'shower':
+    case 'drain':
+      return bathPlan(spec.kind, { w, d });
+    default:
+      return furniturePlan(spec, { w, d });
   }
 }
 
@@ -148,6 +153,20 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
         out.push({ t: 'code', x: w / 2, y: frontH / 2, code: spec.code });
         return out;
       }
+      if (spec.front === 'drum') {
+        // Washer / dryer: control strip, round door with its glass.
+        const strip = Math.min(120, h * 0.15);
+        const r = Math.min(w * 0.32, (h - strip) * 0.36);
+        const cy = strip + (h - strip) * 0.47;
+        return [
+          box(w, h),
+          seg(0, strip, w, strip),
+          { t: 'rect', x: w * 0.08, y: strip * 0.3, w: w * 0.3, h: strip * 0.4, line: 'hair', fill: 'paper' },
+          { t: 'circle', x: w / 2, y: cy, r, line: 'outline' },
+          { t: 'circle', x: w / 2, y: cy, r: r * 0.72, line: 'hair', fill: 'paper' },
+          { t: 'code', x: w / 2, y: cy, code: spec.code },
+        ];
+      }
       if (spec.front === 'oven') {
         const strip = Math.min(100, h * 0.17);
         const wy = strip + h * 0.16;
@@ -192,5 +211,13 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     }
     case 'box':
       return [box(w, h)];
+    case 'toilet':
+    case 'basin':
+    case 'bathtub':
+    case 'shower':
+    case 'drain':
+      return bathElevation(spec.kind, { w, d: h });
+    default:
+      return furnitureElevation(spec, { w, d: h });
   }
 }
