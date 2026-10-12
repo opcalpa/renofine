@@ -9086,6 +9086,12 @@
     "border": "Frieze along the walls",
     "colour": "Floor colour"
   },
+  "planAreas": {
+    "floor": "Floor area",
+    "boa": "Living area, estimated",
+    "floorHint": "The rooms, measured to the walls' inner faces. What the floor layer buys by.",
+    "boaHint": "Inside the outer walls, interior walls included (Swedish standard SS 21054). Estimated: headroom under 1.90 m counts as secondary area, measure to confirm."
+  },
   "floorLegend": {
     "title": "Legend"
   },

@@ -13,6 +13,7 @@ import { floorLegendRows, HEATING_STROKE, type FloorLegendRow } from '../utils/f
 import { floorPatternFor, floorSwatchUrl } from '../canvas/utils/floorPattern';
 import { zoneAsFloor } from '../utils/floorZones';
 import type { FloorMapShape } from '../types';
+import { planAreas } from '../utils/planAreas';
 
 const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
 
@@ -53,8 +54,10 @@ export function FloorLegend() {
   );
   const rows = useMemo(() => floorLegendRows(floors), [floors]);
   const heated = useMemo(() => floors.filter((r) => r.floorHeating), [floors]);
+  const areas = useMemo(() => planAreas(shapes, planId), [shapes, planId]);
+  const m2 = (v: number) => `${v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m²`;
 
-  if (surfacesHidden || (rows.length === 0 && heated.length === 0)) return null;
+  if (surfacesHidden || (rows.length === 0 && heated.length === 0 && areas.rooms === 0)) return null;
 
   // "Parkett · befintligt, slipas och lackas" — the state reads as a qualifier.
   const label = (row: FloorLegendRow) => {
@@ -82,6 +85,18 @@ export function FloorLegend() {
       </button>
       {open && (
         <ul className="space-y-1.5 border-t px-3 py-2.5">
+          {areas.rooms > 0 && (
+            <li className="space-y-0.5 border-b pb-2 tabular-nums" data-testid="plan-areas">
+              <span className="flex justify-between gap-4" title={t('planAreas.floorHint', 'Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.')}>
+                <span className="text-gray-500">{t('planAreas.floor', 'Golvyta')}</span>
+                <span className="text-gray-900" data-testid="plan-areas-floor">{m2(areas.floorM2)}</span>
+              </span>
+              <span className="flex justify-between gap-4" title={t('planAreas.boaHint', 'Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.')}>
+                <span className="text-gray-500">{t('planAreas.boa', 'Boarea, uppskattad')}</span>
+                <span className="text-gray-900" data-testid="plan-areas-boa">≈ {m2(areas.boaM2)}</span>
+              </span>
+            </li>
+          )}
           {rows.map((row) => (
             <li key={row.key} className="flex items-start gap-2" data-testid={`floor-legend-row-${row.key}`}>
               <RowSwatch row={row} />

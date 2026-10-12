@@ -1499,6 +1499,12 @@
       "invalidName": "El nombre necesita al menos una letra o un dígito."
     }
   },
+  "planAreas": {
+    "floor": "Superficie de suelo",
+    "boa": "Superficie habitable, estimada",
+    "floorHint": "Las habitaciones, medidas hasta la cara interior de las paredes.",
+    "boaHint": "Dentro de los muros exteriores, tabiques incluidos (norma sueca SS 21054). Estimada, conviene medir."
+  },
   "floormap": {
     "dragNameToMove": "Arrastra el nombre para mover la habitación",
     "fixtures": {

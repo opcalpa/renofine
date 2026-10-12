@@ -11685,7 +11685,7 @@ hela. Piltangenter och "rum inom väggar flyttas inte" ingår INTE (det senare h
 
 ---
 id: planner-room-bound-to-walls
-status: todo
+status: done
 priority: P1
 updated: 2026-10-12
 tags: [floorplanner, rum, väggar, arkitektur, fran-test, pelare-smart, design-spikad]
@@ -11778,6 +11778,21 @@ närmaste väggar; (3) poster vid delning/borttagning (ursprungsfrågan).
      [[floorplan-regularize]].
 **Inte nu:** redigerbara rumshörn och "fyll rummet" (kortet [[vector-import-room-open-edge-without-wall]])
 tas EFTER steg 1–3, eftersom de bara är meningsfulla för rum utan sluten slinga.
+
+**Utfall 2026-10-12 (arbetshästen):**
+- Steg 1–3 i fce35af5. `wallGraph.Face.inner/innerArea` (inset per kant, mätt: 4×3 m med 120-väggar →
+  11,17 m²; 400-vägg på en sida → bara den kanten flyttas). Reconcilern: identitet via etikettpunkt,
+  `boundToWalls`-markering (bara bundna rum kan slås ihop bort; ett fritt rum i en slinga lämnas),
+  delning ärver golv + väggfärg + zoner vars centroid hamnar i nya delen, sammanslagning lägger
+  förlorarens golv som zon när specen skiljer sig, förlorare med rumspost → `RoomShapeDeletionDialog`.
+  Laddning: `settleLoadedRooms` (bara omformning, ingen ångra-post, sparas). e2e
+  `planner-room-split-merge` + hela planner-sviten 74/74.
+- Steg 4: **inget att bygga för nya importer.** Vektorimporten fyller rummen mellan väggremsorna, så
+  de ligger redan på väggytan (eval Fall A). Testprojektet har 0 slutna slingor av 36 väggar, så dess
+  rum står fria och rörs inte av reconcilern. Gamla importer behåller sin form.
+- Steg 5: `utils/planAreas.ts` + teckenförklaringen ("Golvyta" / "Boarea, uppskattad ≈", förklaring i
+  tooltip). Testprojektet: 87,5 m² golvyta, ≈ 94,3 m² boarea (6,8 m² innerväggar). Kvar: markera
+  GISSAD väggtjocklek från importen (hör till [[floorplan-regularize]]).
 **Mät:** eval med fyra fall (kvadrat; kvadrat + delande vägg; två rum, ta bort mellanvägg med olika/lika
 golv; L-rum med öppen sida) mot `wallGraph` + reconciler, före varje steg. e2e för steg 2 och 3.
 

@@ -9086,6 +9086,12 @@
     "border": "Fris längs väggarna",
     "colour": "Golvets färg"
   },
+  "planAreas": {
+    "floor": "Golvyta",
+    "boa": "Boarea, uppskattad",
+    "floorHint": "Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.",
+    "boaHint": "Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät."
+  },
   "floorLegend": {
     "title": "Teckenförklaring"
   },

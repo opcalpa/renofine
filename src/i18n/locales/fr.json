@@ -1499,6 +1499,12 @@
       "invalidName": "Le nom doit contenir au moins une lettre ou un chiffre."
     }
   },
+  "planAreas": {
+    "floor": "Surface au sol",
+    "boa": "Surface habitable, estimée",
+    "floorHint": "Les pièces, mesurées jusqu’à la face intérieure des murs.",
+    "boaHint": "À l’intérieur des murs extérieurs, cloisons comprises (norme suédoise SS 21054). Estimée, à vérifier."
+  },
   "floormap": {
     "dragNameToMove": "Faites glisser le nom pour déplacer la pièce",
     "fixtures": {
