@@ -67,6 +67,7 @@ export const MmField = ({
   disabled,
   testId,
   autoFocus,
+  mixed,
 }: {
   label: string;
   value: number | null;
@@ -75,6 +76,8 @@ export const MmField = ({
   disabled?: boolean;
   testId: string;
   autoFocus?: boolean;
+  /** Several objects with different values: empty, "blandat", and what you type goes to all. */
+  mixed?: boolean;
 }) => {
   const { t } = useTranslation();
   const stored = value != null ? String(Math.round(value)) : '';
@@ -129,7 +132,8 @@ export const MmField = ({
           value={text}
           min={min}
           step={10}
-          disabled={disabled || value == null}
+          disabled={disabled || (value == null && !mixed)}
+          placeholder={mixed ? t('multiDetails.mixed', 'blandat') : undefined}
           ref={inputRef}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
@@ -145,7 +149,7 @@ export const MmField = ({
 };
 
 /** A row of mutually exclusive chips — handle style, material. */
-const Choice = <T extends string>({
+export const Choice = <T extends string>({
   label,
   options,
   value,
@@ -155,7 +159,8 @@ const Choice = <T extends string>({
 }: {
   label: string;
   options: { value: T; label: string }[];
-  value: T;
+  /** null = several objects that differ: no chip lit. */
+  value: T | null;
   onPick: (v: T) => void;
   disabled?: boolean;
   testPrefix: string;

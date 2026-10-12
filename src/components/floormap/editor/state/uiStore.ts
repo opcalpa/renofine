@@ -76,6 +76,8 @@ interface EditorUiState {
   roomPanelId: string | null;
   /** Door or window whose Öppningsdetaljer panel is open (dblclick on an opening). */
   openingDetailsId: string | null;
+  /** One details panel for the whole selection (2+ of one kind): a change goes to all. */
+  multiDetailsOpen: boolean;
   /** Floor zone inside that room the panel is editing; null = the whole room. */
   roomPanelZoneId: string | null;
   /** A pointer gesture (move, resize, rotate) is in progress: overlays that would cover it hide. */
@@ -133,6 +135,7 @@ interface EditorUiState {
   setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null) => void;
   setRoomPanelId: (id: string | null, zoneId?: string | null) => void;
   setOpeningDetailsId: (id: string | null) => void;
+  setMultiDetailsOpen: (open: boolean) => void;
   setGestureActive: (active: boolean) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
@@ -163,6 +166,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   wallDetailsSide: null,
   roomPanelId: null,
   openingDetailsId: null,
+  multiDetailsOpen: false,
   roomPanelZoneId: null,
   gestureActive: false,
   openingGhost: null,
@@ -197,6 +201,12 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     ),
   setRoomPanelId: (id, zoneId = null) =>
     set(id ? { roomPanelId: id, roomPanelZoneId: zoneId, objectDetailsId: null, wallDetailsId: null, openingDetailsId: null } : { roomPanelId: null, roomPanelZoneId: null }),
+  setMultiDetailsOpen: (open) =>
+    set(
+      open
+        ? { multiDetailsOpen: true, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null }
+        : { multiDetailsOpen: false }
+    ),
   setOpeningDetailsId: (id) =>
     set(id ? { openingDetailsId: id, objectDetailsId: null, wallDetailsId: null, roomPanelId: null, roomPanelZoneId: null } : { openingDetailsId: null }),
   setGestureActive: (active) => set({ gestureActive: active }),

@@ -9086,6 +9086,17 @@
     "border": "Fris längs väggarna",
     "colour": "Golvets färg"
   },
+  "multiDetails": {
+    "mixed": "blandat",
+    "walls": "{{count}} väggar",
+    "objects": "{{count}} objekt",
+    "title": "Flera markerade",
+    "hint": "Det du ändrar gäller alla",
+    "undoSize": "Ändra mått",
+    "undoPaint": "Ändra kulör",
+    "undoLook": "Ändra utseende",
+    "undoWall": "Ändra väggar"
+  },
   "planAreas": {
     "floor": "Golvyta",
     "boa": "Boarea, uppskattad",

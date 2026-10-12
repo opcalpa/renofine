@@ -54,6 +54,7 @@ import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from '
 import { snapAlongWall } from './editor/objects/objectSnap';
 import { SnapToggle } from './editor/SnapToggle';
 import { OpeningDetailsPanel } from './details/OpeningDetailsPanel';
+import { MultiDetailsPanel } from './details/MultiDetailsPanel';
 import { ElevationOpeningHandles } from './elevation/ElevationOpeningHandles';
 import { ElevationBandHandle } from './elevation/ElevationBandHandle';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
@@ -3783,6 +3784,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} />
         <WallDetailsPanel inElevation />
         <OpeningDetailsPanel />
+        <MultiDetailsPanel />
       </div>
 
       {/* Page indicator */}

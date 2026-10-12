@@ -11868,6 +11868,15 @@ Byggs TILLSAMMANS med [[planner-3d-edit-objects]], eftersom 3D-klick-till-marker
 **Motbevis inför bygget:** räkna hur ofta "blandat" uppstår i testprojektet (markera alla underskåp på
 Kökets vägg): är allt lika, är intervallvisningen onödig komplexitet och "blandat" räcker även för tal.
 
+**Skiva A KLAR 2026-10-12 (arbetshästen):** `details/MultiDetailsPanel.tsx` (monterad i plan och väggvy),
+`uiStore.multiDetailsOpen`, dubbelklick på en av flera markerade öppnar den. Objekt: Mått (fyra fält),
+Utseende (kulör, material, handtag); väggar: Mått, Konstruktion. `MmField mixed` = tomt fält med
+"blandat"; intervall "120–200 mm" i gray-400. Varje ändring = ett ångra-steg (`transaction`), och ångra
+behåller hela markeringen när flerpanelen är öppen (`keepDetailsSelection`). Status-raden för el ingår
+INTE än. Motbevisförsöket gick inte att göra: testprojektet har bara 3 objekt, inga underskåp i rad;
+intervallet behölls eftersom tjocklek/höjd på väggar redan skiljer sig i importerade planer.
+e2e `planner-multi-details.spec.ts`. Kvar: skiva C (väggvyn) → B → D.
+
 ---
 id: vector-import-wall-junctions-messy
 status: done

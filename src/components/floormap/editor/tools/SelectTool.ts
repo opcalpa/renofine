@@ -523,6 +523,12 @@ export class SelectTool extends BaseTool {
     // once) is a move, not a double-click: the panel must not open and take
     // the keyboard.
     if (this.lastPressDragged) return;
+    // A double-click on one of several selected shapes edits them all.
+    const selection = useFloorMapStore.getState().selectedShapeIds;
+    if (selection.length > 1 && e.hitShape && selection.includes(e.hitShape.id)) {
+      useEditorUiStore.getState().setMultiDetailsOpen(true);
+      return;
+    }
     if (e.hitName?.startsWith('roomlabel:')) {
       const roomId = e.hitName.slice(10);
       const room = useFloorMapStore.getState().shapes.find((s) => s.id === roomId);

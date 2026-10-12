@@ -1499,6 +1499,17 @@
       "invalidName": "Der Name braucht mindestens einen Buchstaben oder eine Ziffer."
     }
   },
+  "multiDetails": {
+    "mixed": "gemischt",
+    "walls": "{{count}} Wände",
+    "objects": "{{count}} Objekte",
+    "title": "Mehrere ausgewählt",
+    "hint": "Änderungen gelten für alle",
+    "undoSize": "Maße ändern",
+    "undoPaint": "Farbe ändern",
+    "undoLook": "Aussehen ändern",
+    "undoWall": "Wände ändern"
+  },
   "planAreas": {
     "floor": "Bodenfläche",
     "boa": "Wohnfläche, geschätzt",

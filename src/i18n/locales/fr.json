@@ -1499,6 +1499,17 @@
       "invalidName": "Le nom doit contenir au moins une lettre ou un chiffre."
     }
   },
+  "multiDetails": {
+    "mixed": "mixte",
+    "walls": "{{count}} murs",
+    "objects": "{{count}} objets",
+    "title": "Plusieurs sélectionnés",
+    "hint": "Vos modifications s’appliquent à tous",
+    "undoSize": "Modifier les dimensions",
+    "undoPaint": "Modifier la couleur",
+    "undoLook": "Modifier l’aspect",
+    "undoWall": "Modifier les murs"
+  },
   "planAreas": {
     "floor": "Surface au sol",
     "boa": "Surface habitable, estimée",

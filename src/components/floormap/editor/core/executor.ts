@@ -206,12 +206,22 @@ export function attachEffect(effect: HistoryEffect): boolean {
 }
 
 /**
- * Undo/redo clear the selection — except the object, wall or room whose details
- * panel is open, if it still exists: Cmd+Z after typing a width must show the
+ * Undo/redo clear the selection — except what the open details panel shows
+ * (the object, wall or room, or every shape in the panel for several), if it still exists: Cmd+Z after typing a width must show the
  * old width in the panel, not close it.
  */
 function keepDetailsSelection(): void {
   const ui = useEditorUiStore.getState();
+  const store0 = useFloorMapStore.getState();
+  // The panel for several keeps all of them that still exist.
+  if (ui.multiDetailsOpen) {
+    const ids = new Set(getShapes().map((s) => s.id));
+    const still = store0.selectedShapeIds.filter((id) => ids.has(id));
+    if (still.length > 1) {
+      store0.setSelectedShapeIds(still);
+      return;
+    }
+  }
   const keep = ui.objectDetailsId ?? ui.wallDetailsId ?? ui.roomPanelId ?? ui.openingDetailsId;
   const store = useFloorMapStore.getState();
   if (keep && getShapes().some((s) => s.id === keep)) store.setSelectedShapeIds([keep]);

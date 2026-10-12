@@ -9086,6 +9086,17 @@
     "border": "Frieze along the walls",
     "colour": "Floor colour"
   },
+  "multiDetails": {
+    "mixed": "mixed",
+    "walls": "{{count}} walls",
+    "objects": "{{count}} objects",
+    "title": "Several selected",
+    "hint": "What you change applies to all",
+    "undoSize": "Change size",
+    "undoPaint": "Change colour",
+    "undoLook": "Change look",
+    "undoWall": "Change walls"
+  },
   "planAreas": {
     "floor": "Floor area",
     "boa": "Living area, estimated",
