@@ -10442,7 +10442,8 @@ Skärmdump: /Users/calpa/PA/Documents/Projekt/Renofine/Floorplan-natt-2026-10-09
 
 ---
 id: wallview-mixed-language
-status: todo
+status: done
+updated: 2026-10-12
 priority: P4
 tags: [spaceplanner, i18n, pelare-basal]
 created: 2026-10-09
@@ -10460,6 +10461,8 @@ Med profilspråk en visar väggvyn "Vägg 3" + "Wall 3 of 6 · Swipe or use arro
 testat i sv-läge ännu (testkontot är en) — kan vara helt rätt på svenska. Kontrollera `RoomElevationView.tsx`
 (3453 rader, kandidat för delning) för hårdkodade "Vägg"-strängar och väderstreck.
 Skärmdump: /Users/calpa/PA/Documents/Projekt/Renofine/Floorplan-natt-2026-10-09/kritiker/06-vaggvy.png
+
+**Klart 2026-10-12:** väggens namn byggs nu med `roomElevation.wallName` ("Vägg {{n}}"/"Wall {{n}}", sju språk) vid visning. Verifierat i appen på en (rubrik, väljare, minikarta, måttrad = "Wall 1") och nyckeln mot sv/de/pl/uk via appens i18n.
 
 ---
 id: planner-room-area-from-polygon

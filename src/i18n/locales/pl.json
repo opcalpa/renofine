@@ -4246,7 +4246,8 @@
     "object": "Obiekt",
     "segmentTooSmall": "Segment jest zbyt mały, aby go wyświetlić",
     "backToFloorPlan": "Rzut kondygnacji",
-    "wallCounter": "Ściana {{n}} z {{total}}"
+    "wallCounter": "Ściana {{n}} z {{total}}",
+    "wallName": "Ściana {{n}}"
   },
   "intake": {
     "title": "Opowiedz nam o swoim projekcie",

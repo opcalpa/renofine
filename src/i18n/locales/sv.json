@@ -5537,6 +5537,7 @@
     "noEdgeForDirection": "Ingen rumskant för denna riktning",
     "backToFloorPlan": "Planritning",
     "wallCounter": "Vägg {{n}} av {{total}}",
+    "wallName": "Vägg {{n}}",
     "noWallDrawn": "Ingen vägg ritad",
     "object": "Objekt",
     "segmentTooSmall": "Segmentet är för litet för att visas"

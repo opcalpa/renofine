@@ -5,7 +5,7 @@
  * User can swipe between wall segments of any room shape.
  *
  * SEGMENT-BASED APPROACH (v2):
- * - Each room edge is a separate wall segment ("Vägg 1", "Vägg 2", etc.)
+ * - Each room edge is a separate wall segment ("Wall 1", "Wall 2", etc., translated)
  * - Works well for L-shaped and complex rooms
  * - Direction indicates which way you LOOK when viewing the wall
  * - Uses room polygon edges as the baseline dimensions
@@ -158,7 +158,7 @@ interface DirectionData {
 interface SegmentData {
   /** Unique index of this segment in the room polygon */
   segmentIndex: number;
-  /** Human-readable label: "Vägg 1", "Vägg 2", etc. */
+  /** Human-readable, translated label: "Wall 1", "Wall 2", etc. */
   label: string;
   /** Cardinal direction this segment faces */
   direction: WallDirection;
@@ -518,7 +518,8 @@ function analyzeRoomDirections(
 function analyzeRoomSegments(
   room: FloorMapShape,
   allShapes: FloorMapShape[],
-  pixelsPerMm: number
+  pixelsPerMm: number,
+  wallName: (n: number) => string
 ): SegmentData[] {
   try {
     // Safety check for undefined room or coordinates
@@ -613,7 +614,7 @@ function analyzeRoomSegments(
 
     segments.push({
       segmentIndex: i,
-      label: `Vägg ${segments.length + 1}`,
+      label: wallName(segments.length + 1),
       direction,
       edge,
       lengthPixels,
@@ -859,8 +860,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
   // Analyze room segments - returns one entry per wall segment (better for L-shaped rooms)
   const segmentData = useMemo(() => {
-    return analyzeRoomSegments(room, shapes, pixelsPerMm);
-  }, [room, shapes, pixelsPerMm]);
+    return analyzeRoomSegments(room, shapes, pixelsPerMm, (n) =>
+      t('roomElevation.wallName', 'Wall {{n}}', { n }),
+    );
+  }, [room, shapes, pixelsPerMm, t]);
 
   const currentSegment = segmentData[currentSegmentIndex];
 

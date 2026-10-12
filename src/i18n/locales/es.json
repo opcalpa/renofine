@@ -3585,6 +3585,7 @@
     "noEdgeForDirection": "No hay borde de habitación para esta dirección",
     "backToFloorPlan": "Plano de planta",
     "wallCounter": "Pared {{n}} de {{total}}",
+    "wallName": "Pared {{n}}",
     "noWallDrawn": "No hay pared dibujada",
     "object": "Objeto",
     "segmentTooSmall": "El segmento es demasiado pequeño para mostrarse"

@@ -4197,6 +4197,7 @@
     "noEdgeForDirection": "Немає краю кімнати для цього напрямку",
     "backToFloorPlan": "План поверху",
     "wallCounter": "Стіна {{n}} з {{total}}",
+    "wallName": "Стіна {{n}}",
     "noWallDrawn": "Стіну не намальовано",
     "object": "Об'єкт",
     "segmentTooSmall": "Сегмент занадто малий для відображення"

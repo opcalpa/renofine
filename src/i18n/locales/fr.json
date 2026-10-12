@@ -3585,6 +3585,7 @@
     "noEdgeForDirection": "Aucun bord de pièce dans cette direction",
     "backToFloorPlan": "Plan d'étage",
     "wallCounter": "Mur {{n}} sur {{total}}",
+    "wallName": "Mur {{n}}",
     "noWallDrawn": "Aucun mur dessiné",
     "object": "Objet",
     "segmentTooSmall": "Le segment est trop petit pour être affiché"

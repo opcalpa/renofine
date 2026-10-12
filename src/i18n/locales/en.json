@@ -5537,6 +5537,7 @@
     "noEdgeForDirection": "No room edge for this direction",
     "backToFloorPlan": "Floor plan",
     "wallCounter": "Wall {{n}} of {{total}}",
+    "wallName": "Wall {{n}}",
     "noWallDrawn": "No wall drawn",
     "object": "Object",
     "segmentTooSmall": "Segment is too small to display"

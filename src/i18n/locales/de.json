@@ -3585,6 +3585,7 @@
     "noEdgeForDirection": "Keine Raumkante für diese Richtung",
     "backToFloorPlan": "Grundriss",
     "wallCounter": "Wand {{n}} von {{total}}",
+    "wallName": "Wand {{n}}",
     "noWallDrawn": "Keine Wand gezeichnet",
     "object": "Objekt",
     "segmentTooSmall": "Segment ist zu klein für die Anzeige"
