@@ -8,8 +8,9 @@
  * A wall is in the way only when the sight line passes THROUGH it: it crosses
  * the wall's line on the plan below the wall's top. Seen from above the line
  * passes over every wall, so zooming out shows the plan untouched. And only
- * when the target lies in a room: from inside a room, looking at a point
- * beyond its wall, that wall is what you are looking at.
+ * when the camera stands OUTSIDE the plan and the target lies in a room: from
+ * inside, the wall in front of you is what you are looking at — cutting it
+ * showed the wardrobes through the living room's wall (Carl 2026-10-12).
  */
 
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
@@ -32,6 +33,20 @@ function inside(x: number, y: number, pts: { x: number; y: number }[]): boolean 
   return hit;
 }
 
+/** A camera this close to a room (mm) is inside the plan: in a wall's body, a doorway, a gap between rooms. */
+const INSIDE_MARGIN_MM = 400;
+
+function distanceToRing(x: number, y: number, pts: { x: number; y: number }[]): number {
+  let best = Infinity;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[j], b = pts[i];
+    const ex = b.x - a.x, ey = b.y - a.y, L2 = ex * ex + ey * ey || 1;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * ex + (y - a.y) * ey) / L2));
+    best = Math.min(best, Math.hypot(x - a.x - t * ex, y - a.y - t * ey));
+  }
+  return best;
+}
+
 /** Rays from the camera to these points of the target's room: its corners pulled this share toward its middle, and the middle. */
 const CORNER_INSET = 0.15;
 
@@ -42,9 +57,14 @@ const CORNER_INSET = 0.15;
  * Three.js space: x, y up, z = plan y.
  */
 export function wallsOnSightLine(camera: P3, target: P3, walls: FloorMapShape[], rooms: FloorMapShape[]): string[] {
-  const room = rooms
+  const rings = rooms
     .map((r) => (r.coordinates as PolygonCoordinates | undefined)?.points)
-    .find((pts) => !!pts && pts.length >= 3 && inside(target.x, target.z, pts));
+    .filter((pts): pts is { x: number; y: number }[] => !!pts && pts.length >= 3);
+  const cameraInPlan = rings.some(
+    (pts) => inside(camera.x, camera.z, pts) || distanceToRing(camera.x, camera.z, pts) < INSIDE_MARGIN_MM
+  );
+  if (cameraInPlan) return [];
+  const room = rings.find((pts) => inside(target.x, target.z, pts));
   if (!room) return [];
   const cx = room.reduce((a, p) => a + p.x, 0) / room.length;
   const cz = room.reduce((a, p) => a + p.y, 0) / room.length;
