@@ -5,9 +5,9 @@
  * Syncs with the Zustand store for bidirectional editing.
  */
 
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { Environment, Grid, PerspectiveCamera } from '@react-three/drei';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeftRight, Footprints, Maximize2, Orbit } from 'lucide-react';
@@ -70,6 +70,28 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
   }, [mode]);
   // Walls between the orbit camera and its target are drawn cut down.
   const cut = useCutaway(walls, rooms, targetRef, mode === 'orbit');
+
+  // Dev-only: what the scene drew, for e2e (a screenshot cannot say which wall is cut).
+  const camera = useThree((st) => st.camera);
+  const size = useThree((st) => st.size);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const w = window as unknown as { __rf3dScene?: unknown };
+    w.__rf3dScene = {
+      counts: () => ({ walls: walls.length, rooms: rooms.length, openings: resolvedOpenings.length, objects: objects.length }),
+      cut: () => [...cut],
+      camera: () => camera.position.toArray(),
+      selected: () => useFloorMapStore.getState().selectedShapeId,
+      /** Where an object's top centre is on the canvas, px. */
+      screenOf: (id: string) => {
+        const o = objects.find((x) => x.id === id);
+        if (!o) return null;
+        const v = new THREE.Vector3(o.centerX, o.bottom + o.height, o.centerY).project(camera);
+        return { x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height };
+      },
+    };
+    return () => { delete w.__rf3dScene; };
+  }, [walls, rooms, resolvedOpenings, objects, cut, camera, size]);
 
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
   // (1 + fadeDistance) — kilometres of triangle in mm units — and the depth it

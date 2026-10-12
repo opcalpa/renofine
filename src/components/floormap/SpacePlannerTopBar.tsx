@@ -505,6 +505,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
             size="sm"
             onClick={() => setViewMode("3d")}
             className="h-8 px-2 md:px-3 text-xs"
+            data-testid="view-3d"
           >
             <Box className="h-4 w-4 md:mr-1" />
             <span className="hidden md:inline">{editorV2 ? "3D" : t("3D View")}</span>
