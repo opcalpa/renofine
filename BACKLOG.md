@@ -11634,3 +11634,170 @@ updated: 2026-10-12
 ## Två väggar som korsar varandra (X) delar rummet
 T-kopplingen (653c916a) delade rummet när en vägg slutade mot en annan, men i ett kors slutar ingen vägg i korsningen, så ingen knut fanns och rummet förblev ett (taggigt, 12 hörn). Samma sak för en vägg som ritats lite förbi ytterväggen.
 **Klart 2026-10-12:** `wallGraph.crossingPoints` lägger korsningar som noder i rumsdetekteringen (inte i väggkonturerna). Mätt mot modulen före/efter: kvadrat+X ände mot ände 1→4 rum, vägg som sticker ut genom ytterväggen 1→2, kors som sticker ut båda 1→4; kvadrat, T och kolinjära hörn oförändrade; fristående kors inne i ett rum delar inte (omsluter inget). e2e floorplanner + minikarta 35/35 seriellt.
+
+---
+id: planner-floor-drag-moves-room
+status: todo
+priority: P1
+tags: [floorplanner, markering, fran-test, pelare-basal]
+created: 2026-10-12
+---
+## Ett drag på golvet flyttar hela rummet i stället för att markera
+
+Carl 2026-10-12 (testar efter senaste bygget): "ofta när jag försöker multiselecta flyttar jag hela rummet
+jag klickar på, man klickar ju alltid på en golvyta". Ett rum som glider några cm ligger sen inte dikt mot
+väggarna, och det är oönskat i nästan alla fall.
+
+**Rotorsak (kodläst):** `editor/tools/SelectTool.ts:155` behandlar en träff på rummet som vilken form som
+helst och startar `move`. Rutmarkeringen startar bara på helt tom yta (rad 194), och i en färdig plan finns
+nästan ingen tom yta: allt innanför ytterväggarna är golv.
+
+**Förslag:**
+- Ett drag som börjar på golvet startar en **rutmarkering**, aldrig en flytt. Ett klick utan drag markerar
+  rummet som i dag (öppnar Golvdetaljer).
+- Rummet flyttas bara avsiktligt: dra i rummets namnetikett, eller markera det och använd piltangenter.
+  Ett rum som omsluts av väggar flyttas inte alls fristående (se [[planner-room-bound-to-walls]]).
+- Rutmarkeringen följer standarden i CAD: vänster→höger tar det som ligger helt inne, höger→vänster tar
+  allt den rör. Rummet självt tas bara med om rutan omsluter hela.
+
+**Varför det spelar roll:** hemägaren som ska markera tre skåp flyttar i stället köket, och ser kanske inte
+ens att golvet nu ligger snett. Planen tappar sin trovärdighet tyst.
+
+**Motbevisförsök:** kollade om det redan finns ett sätt att starta rutmarkering över en form (Shift, Alt).
+Nej: Shift-klick växlar markering men ett Shift-drag på rummet blir också en flytt.
+
+---
+id: planner-room-bound-to-walls
+status: todo
+priority: P1
+tags: [floorplanner, rum, väggar, arkitektur, fran-test, pelare-smart, designbeslut]
+created: 2026-10-12
+---
+## Rummet hör ihop med väggarna: snäpper dikt, följer med när en vägg flyttas
+
+Carl 2026-10-12: "rumsytan ska ligga dikt med utritade väggar … rummet måste justeras när man justerar
+väggarna som berör rumsytan, så man inte måste justera båda efter varandra". I dag är rum och väggar två
+oberoende former som råkar ligga ovanpå varandra.
+
+**Branschstandard:** i Archicad, Revit och RoomSketcher är rummet *härlett* ur väggarna. Rummets gräns är
+väggarnas insida. Flyttar du en vägg ändras rummets yta och kvadratmeter direkt. Ett rum utan omslutande
+väggar (en zon i ett öppet kök) är undantaget och ritas fritt.
+
+**Förslag, två nivåer:**
+1. **Snäpp nu:** när en rumskant ritas eller dras nära en väggs insida (t.ex. inom 150 mm) låses den mot
+   ytan, inte mittlinjen. Billigt och tar bort det mesta av glappet.
+2. **Bindning sen:** varje rumskant som ligger mot en vägg minns vilken vägg och vilken sida. Flyttas eller
+   förtjockas väggen räknas kanten om. Kvadratmetern, golvlegenden och väggvyns väggar följer med.
+   Kanter utan vägg (öppen planlösning) förblir fria.
+
+**Byggstenen finns redan:** den härledda väggrafen (`wallGraph`) hittar redan rum ur T- och korsväggar
+(korten [[planner-t-wall-does-not-split-room]] och [[planner-crossing-walls-split-room]]). Frågan är om det
+SPARADE rummet ska räknas om ur samma graf.
+
+**Designbeslut för omdömesmodellen innan bygget:** vad händer med rummets poster (golv, kulör, ytskikt per
+vägg) när en vägg delar rummet i två eller tas bort? Ärver båda delarna? Detta påverkar datamodellen och
+ska avgöras innan byggaren börjar på nivå 2. Nivå 1 kan byggas direkt.
+
+**Motbevisförsök:** kollade om rummen redan följer väggarna efter flytt (sökte efter synk mellan vägg och
+rumspolygon i editor-storet). Hittade ingen sådan koppling.
+
+---
+id: planner-multiselect-bulk-actions-all-views
+status: todo
+priority: P2
+tags: [floorplanner, markering, väggvy, 3d, bulk, fran-test, pelare-basal]
+created: 2026-10-12
+---
+## Markera flera i planen, väggvyn och 3D, och ändra alla på en gång
+
+Carl 2026-10-12: "kunna dra med musen och multiselecta objekt i väggvyn, 3D och planen, och sedan
+snabbkommandon/högerklick på samtliga markerade, t.ex. justera höjden på alla köksskåp på rad, ändra
+tjocklek på flera väggar".
+
+**Läge i dag (kodläst):** planen har rutmarkering och Shift-klick, och flytande verktygsraden kan redan
+sätta tjocklek och höjd på flera väggar (B1, `42e4383`). Högerklicksmenyn räknar "N markerade" men erbjuder
+bara duplicera, kopiera, rotera och radera. Väggvyn och 3D saknar flermarkering helt.
+
+**Förslag:**
+- **Markera:** rutmarkering i väggvyn (samma regler som planen). I 3D Shift-klick, plus "markera
+  likadana" (alla överskåp på väggen, alla fönster i rummet). Markeringen delas mellan vyerna.
+- **Gemensam panel:** med flera markerade visar detaljpanelen bara fälten de har gemensamt. Olika värden
+  visas som "blandat", och ett nytt värde skrivs till alla. Ett ångra-steg för hela ändringen.
+- **Bulkåtgärder, vedertagna i SketchUp, RoomSketcher och Archicad:**
+  - samma höjd, djup, bredd eller höjd över golv
+  - justera kanter: vänster, höger, överkant, underkant, mot väggen
+  - fördela jämnt längs väggen, eller lägg dikt mot varandra utan mellanrum
+  - samma som första markerade ("matcha")
+  - väggar: tjocklek, väggtyp, höjd, ytskikt och kulör per sida
+  - gruppera till eget objekt, lås, dölj, radera
+- **Högerklick:** samma åtgärder i menyn, med kortkommando bredvid.
+
+**Varför det spelar roll:** en kökslinje är åtta skåp. Att ändra höjden åtta gånger är det som får
+hantverkaren att ge upp och rita i papper.
+
+**Beroende:** [[planner-floor-drag-moves-room]] först, annars går det inte att starta en markering i planen.
+
+**Motbevisförsök:** kollade om väggvyn eller 3D redan har någon markeringsram (sökte marquee/Shift i
+`elevation/` och `3d/`). Inget hittat.
+
+---
+id: vector-import-wall-junctions-messy
+status: todo
+priority: P1
+tags: [floorplanner, import, väggar, hörn, fran-test, pelare-visuell]
+created: 2026-10-12
+---
+## Importerade väggar möts i taggiga hörn med spetsar och överlapp
+
+Carl 2026-10-12 (Jossis planritning): hörn där flera väggar möts blir "väldigt konstigt med olika kanter
+som möts från alla håll, ett är spetsigt". Även en tjock vägg som smalnar av i sneda kilar mot ett hörn,
+och en vägg som skjuter in snett genom en annan.
+
+**Trolig orsak:** varje vägg ritas som en egen rektangel med egna avfasade ändar. När tre eller fler väggar
+möts, eller när importen lämnar en liten förskjutning, räknas ändarna var för sig och blir kilar och spetsar.
+
+**Förslag, skalbart:**
+- Hörnen räknas i en enda nod i väggrafen, inte per vägg. Två väggar: geringshörn med en gräns, så en
+  spetsig vinkel blir avfasad och aldrig en nål. T-möte: den anslutande väggen slutar rakt mot den andra
+  väggens yta. Tre eller fler: väggkropparna slås ihop till en polygon runt noden.
+- Importen lägger ändpunkter som ligger inom t.ex. 50 mm från varandra i samma nod, och rätar upp vinklar
+  inom 2° mot närmaste 90° eller 45°. Det hör ihop med [[floorplan-regularize]].
+- Samma nodlogik ska gälla 3D, så skarven inte flimrar där heller ([[planner-3d-wall-junction-flicker]]).
+
+**Varför det spelar roll:** en arkitektritning har rena hörn. Taggiga hörn får planen att se trasig ut, och
+"gör inget fult" är en hård regel här.
+
+**Motbevisförsök:** inte gjort i koden än. Byggaren ska först kolla om väggrafen redan räknar gering per
+nod och bara importens förskjutningar orsakar kilarna. Då räcker sammanslagningen av ändpunkter.
+
+---
+id: vector-import-room-open-edge-without-wall
+status: todo
+priority: P2
+tags: [floorplanner, import, rum, fran-test, pelare-basal]
+created: 2026-10-12
+---
+## Importerat rum följer en konstig kontur där väggen saknas, och användaren kan inte laga det
+
+Carl 2026-10-12: en importerad kant där ingen vägg finns mellan två väggbitar. Golvet ritas ut i en
+taggig form med pigg, och det ser ut som en bortsprängd fasadvägg mot det fria. "Hur lagar man detta själv
+som användare?"
+
+**Två delar:**
+1. **Importen:** en rumskontur som går mellan två väggändar utan vägg emellan ska stängas med en rak kant
+   mellan ändarna. Om gapet är litet (under t.ex. 1 m) och ligger i ytterkonturen ska importen föreslå en
+   vägg där. Piggarna i konturen ska rensas med samma förenkling som trappstegen
+   ([[vector-import-stairstepped-room-polygons]]).
+2. **Användarens verktyg:**
+   - Rita väggen som saknas. Rummet ska då klippas mot den nya väggen
+     (kräver [[planner-room-bound-to-walls]]).
+   - "Fyll rummet": klicka inne i ett område som omsluts av väggar, så ritas rummet om dikt mot dem.
+     Det är så RoomSketcher och Floorplanner gör.
+   - Redigera rumshörn direkt, och kunna ta bort ett hörn (piggen) med ett klick.
+   - En rumskant utan vägg ritas streckad, så ingen tror att väggen är borta.
+
+**Varför det spelar roll:** hemägaren som importerar sin ritning ser ett fel och har ingen väg ut. Då
+känns hela importen opålitlig, fast nittio procent blev rätt.
+
+**Motbevisförsök:** kollade om "fyll rummet" redan finns i rumsverktyget. Inte undersökt fullt; byggaren
+ska först kolla `editor/tools/` efter ett klicka-i-område-läge.
