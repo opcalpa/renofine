@@ -15,9 +15,19 @@ import { buildRoomReconcilePatches } from '../geometry/roomReconciler';
 import { buildOpeningSyncPatches } from '../geometry/openingSync';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
 
+/**
+ * Something a step did outside the shapes (a rooms row it mirrored into).
+ * Undo and redo run it so the outside world follows the drawing back.
+ */
+export interface HistoryEffect {
+  undo: () => void;
+  redo: () => void;
+}
+
 export interface HistoryEntry {
   label: string;
   patches: Patch[];
+  effects?: HistoryEffect[];
 }
 
 const HISTORY_LIMIT = 100;
@@ -26,13 +36,16 @@ interface ExecutorState {
   undoStack: HistoryEntry[];
   redoStack: HistoryEntry[];
   /** Non-null while inside a transaction: patches accumulate here. */
-  pending: { label: string; patches: Patch[] } | null;
+  pending: { label: string; patches: Patch[]; effects?: HistoryEffect[] } | null;
+  /** The entry the latest commit created — and only that commit. */
+  fresh: HistoryEntry | null;
 }
 
 const state: ExecutorState = {
   undoStack: [],
   redoStack: [],
   pending: null,
+  fresh: null,
 };
 
 function syncUiFlags() {
@@ -73,6 +86,7 @@ let reconciling = false;
  * Returns the patches for callers that need the result (e.g. created ids).
  */
 export function commit(label: string, patches: Patch[]): Patch[] {
+  state.fresh = null;
   if (patches.length === 0) return patches;
   setShapes(applyPatches(getShapes(), patches));
 
@@ -122,6 +136,7 @@ export function commit(label: string, patches: Patch[]): Patch[] {
 }
 
 function pushEntry(entry: HistoryEntry) {
+  state.fresh = entry;
   state.undoStack.push(entry);
   if (state.undoStack.length > HISTORY_LIMIT) state.undoStack.shift();
   state.redoStack = [];
@@ -137,9 +152,9 @@ export function transaction<T>(label: string, fn: () => T): T {
   state.pending = { label, patches: [] };
   try {
     const result = fn();
-    const { patches } = state.pending;
+    const { patches, effects } = state.pending;
     state.pending = null;
-    if (patches.length > 0) pushEntry({ label, patches });
+    if (patches.length > 0) pushEntry({ label, patches, effects });
     if (patches.some((p) => p.op === 'remove')) useEditorUiStore.getState().markDirty(true);
     return result;
   } catch (err) {
@@ -163,9 +178,21 @@ export function beginGesture(label: string): void {
 export function endGesture(): void {
   useEditorUiStore.getState().setGestureActive(false);
   if (!state.pending) return;
-  const { label, patches } = state.pending;
+  const { label, patches, effects } = state.pending;
   state.pending = null;
-  if (patches.length > 0) pushEntry({ label, patches });
+  if (patches.length > 0) pushEntry({ label, patches, effects });
+}
+
+/**
+ * Tie a side effect to the step the last command just made (or to the open
+ * transaction). Call it right after execute(); if that command changed
+ * nothing there is no step, and the effect is not attached to an older one.
+ */
+export function attachEffect(effect: HistoryEffect): boolean {
+  const target = state.pending ?? state.fresh;
+  if (!target) return false;
+  (target.effects ??= []).push(effect);
+  return true;
 }
 
 /**
@@ -185,6 +212,8 @@ export function undo(): HistoryEntry | null {
   const entry = state.undoStack.pop();
   if (!entry) return null;
   setShapes(applyPatches(getShapes(), invertPatches(entry.patches)));
+  entry.effects?.slice().reverse().forEach((e) => e.undo());
+  state.fresh = null;
   state.redoStack.push(entry);
   keepDetailsSelection();
   useEditorUiStore.getState().markDirty();
@@ -196,6 +225,8 @@ export function redo(): HistoryEntry | null {
   const entry = state.redoStack.pop();
   if (!entry) return null;
   setShapes(applyPatches(getShapes(), entry.patches));
+  entry.effects?.forEach((e) => e.redo());
+  state.fresh = null;
   state.undoStack.push(entry);
   keepDetailsSelection();
   useEditorUiStore.getState().markDirty();
@@ -216,5 +247,6 @@ export function resetHistory() {
   state.undoStack = [];
   state.redoStack = [];
   state.pending = null;
+  state.fresh = null;
   syncUiFlags();
 }

@@ -10656,7 +10656,7 @@ när hantverkaren sparade".
 
 ---
 id: planner-undo-does-not-reach-rooms-row
-status: todo
+status: done
 priority: P3
 tags: [spaceplanner, bugfix, pelare-basal]
 created: 2026-10-09
@@ -10669,6 +10669,11 @@ provas live (inget rum på testplanen har roomId) — följer ur koden, verifier
 Fix: låt executorn köra undo-sidoeffekter (skriv tillbaka föregående spec), eller gör raden härledd
 ur formen i stället för tvärtom.
 
+**Klart 2026-10-12:** executorn fick sidoeffekter per historiksteg (`attachEffect`, körs vid
+ångra/gör om). `saveRoomFinishToDb` knyter radens spec FÖRE och EFTER skrivningen till steget som
+just lade ytan på formen, så Cmd+Z skriver tillbaka exakt den gamla kolumnen (ingen omvänd
+mappning form → rad). Verifierat live med ett tillfälligt kopplat rum: sätt vinyl → ångra (rad +
+form tomma) → gör om (båda vinyl) → ångra → omladdning: golvet förblir tomt. Testposten raderad.
 ---
 id: planner-wall-snap-ignores-thickness
 status: done

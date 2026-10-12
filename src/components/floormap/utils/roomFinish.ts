@@ -16,6 +16,7 @@ import type { FloorMapShape } from '../types';
 import { resolveFloorTint } from '../canvas/utils/floorMaterialColor';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { FLOOR_MATERIAL_OPTIONS } from '../room-details/constants';
+import { attachEffect } from '../editor/core/executor';
 
 export interface FloorFinishOption {
   /** Stored value — a FLOOR_MATERIAL_OPTIONS value, or null for "unknown". */
@@ -86,18 +87,21 @@ export function wallPaintChip(color: string | null | undefined): WallPaintChip |
   return WALL_PAINT_CHIPS.find((c) => c.hex.toLowerCase() === color.toLowerCase()) ?? null;
 }
 
-/**
- * Mirror a finish into the linked rooms row, merging into the existing spec
- * so no other floor/wall field is lost. Returns false on failure (the caller
- * tells the user; the shape already holds the finish).
- */
-export async function saveRoomFinishToDb(
-  roomId: string,
-  finish:
-    | { floorMaterial: string | null }
-    | { wallColor: string | null; wallPaint?: PaintSpec | null }
-    | { floor: Record<string, Json | undefined> }
-): Promise<boolean> {
+type RoomFinish =
+  | { floorMaterial: string | null }
+  | { wallColor: string | null; wallPaint?: PaintSpec | null }
+  | { floor: Record<string, Json | undefined> };
+
+type SpecColumn = 'floor_spec' | 'wall_spec';
+
+interface FinishWrite {
+  ok: boolean;
+  column?: SpecColumn;
+  before?: Json | null;
+  after?: Json;
+}
+
+async function writeRoomFinish(roomId: string, finish: RoomFinish): Promise<FinishWrite> {
   const { data: room, error: readError } = await supabase
     .from('rooms')
     .select('floor_spec, wall_spec')
@@ -105,25 +109,51 @@ export async function saveRoomFinishToDb(
     .single();
   if (readError || !room) {
     console.error('Failed to read room finishes:', readError);
-    return false;
+    return { ok: false };
   }
 
-  const updates: { floor_spec?: Json; wall_spec?: Json } = {};
+  let column: SpecColumn;
+  let after: Json;
   if ('floorMaterial' in finish) {
     const floorSpec = (room.floor_spec ?? {}) as Record<string, Json | undefined>;
-    updates.floor_spec = { ...floorSpec, material: finish.floorMaterial ?? undefined } as Json;
+    column = 'floor_spec';
+    after = { ...floorSpec, material: finish.floorMaterial ?? undefined } as Json;
   } else if ('floor' in finish) {
     const floorSpec = (room.floor_spec ?? {}) as Record<string, Json | undefined>;
-    updates.floor_spec = { ...floorSpec, ...finish.floor } as Json;
+    column = 'floor_spec';
+    after = { ...floorSpec, ...finish.floor } as Json;
   } else {
     const wallSpec = (room.wall_spec ?? {}) as Record<string, Json | undefined>;
-    updates.wall_spec = { ...wallSpec, ...wallSpecPaintFields(finish.wallColor, finish.wallPaint ?? null) } as Json;
+    column = 'wall_spec';
+    after = { ...wallSpec, ...wallSpecPaintFields(finish.wallColor, finish.wallPaint ?? null) } as Json;
   }
 
-  const { error } = await supabase.from('rooms').update(updates).eq('id', roomId);
+  const ok = await writeSpec(roomId, column, after);
+  return { ok, column, before: room[column], after };
+}
+
+async function writeSpec(roomId: string, column: SpecColumn, value: Json | null): Promise<boolean> {
+  const { error } = await supabase.from('rooms').update({ [column]: value }).eq('id', roomId);
   if (error) {
     console.error('Failed to save room finish:', error);
     return false;
   }
   return true;
+}
+
+/**
+ * Mirror a finish into the linked rooms row, merging into the existing spec
+ * so no other floor/wall field is lost. Call it right after the execute() that
+ * put the finish on the shape: the row's previous spec is tied to that undo
+ * step, so Cmd+Z puts the row back too — otherwise the next load copied the
+ * undone finish straight back onto the drawing. Resolves false on failure
+ * (the caller tells the user; the shape already holds the finish).
+ */
+export function saveRoomFinishToDb(roomId: string, finish: RoomFinish): Promise<boolean> {
+  const write = writeRoomFinish(roomId, finish);
+  attachEffect({
+    undo: () => void write.then((w) => w.ok && w.column && writeSpec(roomId, w.column, w.before ?? null)),
+    redo: () => void write.then((w) => w.ok && w.column && w.after !== undefined && writeSpec(roomId, w.column, w.after)),
+  });
+  return write.then((w) => w.ok);
 }
