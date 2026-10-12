@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+/**
+ * Unit tests for the planner's pure cores (wall graph, PDF/raster import,
+ * arrange) without a test framework dependency: each tests/unit/*.test.ts is
+ * bundled with esbuild (already a Vite dependency; resolves `@/` and
+ * extensionless imports like the app does) and run with Node's own test
+ * runner. No new packages, so the lockfile Cloudflare builds from is
+ * untouched.
+ *
+ * Usage: node scripts/unit-test.mjs [filter]
+ */
+import { build } from 'esbuild';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const testDir = path.join(root, 'tests/unit');
+const outDir = path.join(root, 'node_modules/.cache/unit-tests');
+const filter = process.argv[2];
+
+const entries = fs
+  .readdirSync(testDir)
+  .filter((f) => f.endsWith('.test.ts') && (!filter || f.includes(filter)))
+  .map((f) => path.join(testDir, f));
+if (!entries.length) {
+  console.error('No unit tests matched.');
+  process.exit(1);
+}
+
+fs.rmSync(outDir, { recursive: true, force: true });
+await build({
+  entryPoints: entries,
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  outdir: outDir,
+  outExtension: { '.js': '.mjs' },
+  alias: { '@': path.join(root, 'src') },
+  external: ['node:*'],
+  loader: { '.svg': 'text', '.png': 'empty', '.jpg': 'empty', '.webp': 'empty' },
+  define: {
+    'import.meta.env': JSON.stringify({ DEV: false, PROD: true, MODE: 'test', VITE_SUPABASE_URL: 'http://localhost', VITE_SUPABASE_PUBLISHABLE_KEY: 'test' }),
+  },
+  // Node's ESM bundle needs `require` for the odd CommonJS dependency.
+  banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+  logLevel: 'error',
+});
+
+const files = fs.readdirSync(outDir).filter((f) => f.endsWith('.mjs')).map((f) => path.join(outDir, f));
+const run = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...files], { stdio: 'inherit' });
+process.exit(run.status ?? 1);

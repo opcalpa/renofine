@@ -323,12 +323,16 @@ export function extractRasterLines(img: RasterImage, options: RasterLineOptions 
   }
 
   // Ink no long axis-aligned band explains: diagonal walls, door swings, text.
+  // A dropped grid line is explained too — left uncovered, the diagonal pass
+  // found it again at 0° and put the grid back in.
   const covered = new Uint8Array(W * H);
   const cover = (bands: Band[], horizontal: boolean) => {
     for (const b of bands) {
-      if (grid.has(b) || b.a1 - b.a0 < o.minLen) continue;
-      const t = b.c1 - b.c0 + 1;
-      if (t > o.maxThick || t * 2 > b.a1 - b.a0) continue;
+      if (!grid.has(b)) {
+        if (b.a1 - b.a0 < o.minLen) continue;
+        const t = b.c1 - b.c0 + 1;
+        if (t > o.maxThick || t * 2 > b.a1 - b.a0) continue;
+      }
       for (let c = b.c0 - 1; c <= b.c1 + 1; c++) {
         for (let a = b.a0 - 1; a <= b.a1; a++) {
           const x = horizontal ? a : c, y = horizontal ? c : a;
