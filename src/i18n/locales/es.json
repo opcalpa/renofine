@@ -8297,7 +8297,15 @@
       "drawerDoors": "Cajón sobre puertas"
     },
     "plinth": "Zócalo",
-    "plinthLegs": "Patas"
+    "plinthLegs": "Patas",
+    "gapsTitle": "Distancias",
+    "gaps": {
+      "back": "Detrás",
+      "left": "Izquierda",
+      "right": "Derecha"
+    },
+    "gapsHint": "Visto de frente. Escribe una distancia y el objeto se mueve allí.",
+    "gapsNone": "nada al lado"
   },
   "wallDetails": {
     "noPaint": "ninguno elegido",

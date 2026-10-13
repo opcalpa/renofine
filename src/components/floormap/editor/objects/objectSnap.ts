@@ -415,3 +415,29 @@ export function snapFreeObject(
     guides: [...keep(byDir[0], byDir[1]), ...keep(byDir[2], byDir[3])].filter((g): g is SnapGuideLine => !!g),
   };
 }
+
+export type WorldDir = 'left' | 'right' | 'up' | 'down';
+
+/**
+ * A free object's clear distance to the nearest object or wall face straight
+ * out from each side (world units; null = nothing that way). Unlike the drag
+ * guides, anything overlapping the side counts — not just what is opposite
+ * its middle — since these are the numbers you type to place it exactly.
+ */
+export function freeGapsWorld(shape: FloorMapShape, shapes: FloorMapShape[], planId: string | null): Record<WorldDir, number | null> | null {
+  const b = boxAt(shape, objectPlacement(shape).center);
+  if (!b) return null;
+  const others = nearbyBoxes(shape, shapes, planId);
+  const EPS = 0.01;
+  const gap = (dir: WorldDir): number | null => {
+    let dist = Infinity;
+    for (const o of others) {
+      const facing = dir === 'left' || dir === 'right' ? o.minY < b.maxY - EPS && o.maxY > b.minY + EPS : o.minX < b.maxX - EPS && o.maxX > b.minX + EPS;
+      if (!facing) continue;
+      const d = dir === 'left' ? b.minX - o.maxX : dir === 'right' ? o.minX - b.maxX : dir === 'up' ? b.minY - o.maxY : o.minY - b.maxY;
+      if (d >= -EPS && d < dist) dist = Math.max(0, d);
+    }
+    return Number.isFinite(dist) ? dist : null;
+  };
+  return { left: gap('left'), right: gap('right'), up: gap('up'), down: gap('down') };
+}

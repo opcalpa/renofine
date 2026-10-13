@@ -12539,7 +12539,7 @@ ritningshuvud kan ingen mäta i den, och det är skalan som skiljer "ritning" fr
 
 ---
 id: custom-slabs-in-every-material
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, objekt, material, pelare-smart, pelare-basal, carl-request]
 created: 2026-10-13
@@ -12556,6 +12556,17 @@ trä, rostfritt, med samma genererade mönster (`worktop-plan-outline-and-materi
 snäpp kan rättas till exakt mått; (3) produktpost med URL som allt annat material. Då är en kökssoffa
 tre skivor trä + en dyna, ett elskåp två skivor och en lucka. **Motbevisförsök:** är det inte bara fler
 val i en panel som redan finns? Ja, medvetet: ingen ny objekttyp, bara samma vokabulär överallt.
+
+**Klart 2026-10-13 (arbetshästen):** (1) `canvas/utils/slabMaterials.ts` är EN vokabulär (målad skiva,
+laminat, marmor, sten, trä, rostfritt) med färg och ytfinish; bänkskivan = samma utan målad skiva.
+Mönstret är en egen grammatik-prim (`pattern`), så plan (bakom Ytmönster), väggvy, stänkskiva och 3D
+ritar samma ådror; en ritad L-form får mönstret klippt till konturen och på locket i 3D. Materialvalet
+står först under Utseende. (2) Objektdetaljer → **Avstånd**: vänster, höger och bak sett framifrån
+(`editor/objects/objectGaps.ts`). På vägg: längs väggen till granne/öppning/hörn och ut från väggens yta;
+fritt: närmaste objekt eller väggyta rakt ut, bara för objekt i rät vinkel mot planen. Ett inskrivet mått
+flyttar objektet dit, ett ångra-steg per fält. e2e `planner-object-gaps`, enhetstest `slabMaterials`.
+**Kvar/känt:** ett väggobjekt som dras snäpper tillbaka kant i kant med väggen (bak-avståndet nollas).
+Produktposten med länk fanns redan via PaintPicker.
 
 ---
 id: floor-zone-across-rooms

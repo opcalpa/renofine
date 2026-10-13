@@ -9009,7 +9009,15 @@
       "drawerDoors": "Drawer over doors"
     },
     "plinth": "Plinth",
-    "plinthLegs": "Legs"
+    "plinthLegs": "Legs",
+    "gapsTitle": "Distances",
+    "gaps": {
+      "back": "Back",
+      "left": "Left",
+      "right": "Right"
+    },
+    "gapsHint": "Seen from the front. Type a distance and the object moves there.",
+    "gapsNone": "nothing beside it"
   },
   "wallDetails": {
     "noPaint": "none chosen",

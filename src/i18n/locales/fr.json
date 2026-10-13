@@ -8297,7 +8297,15 @@
       "drawerDoors": "Tiroir au-dessus des portes"
     },
     "plinth": "Plinthe",
-    "plinthLegs": "Pieds"
+    "plinthLegs": "Pieds",
+    "gapsTitle": "Distances",
+    "gaps": {
+      "back": "Arrière",
+      "left": "Gauche",
+      "right": "Droite"
+    },
+    "gapsHint": "Vu de face. Saisissez une distance et l’objet s’y déplace.",
+    "gapsNone": "rien à côté"
   },
   "wallDetails": {
     "noPaint": "aucune choisie",

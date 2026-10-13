@@ -9009,7 +9009,15 @@
       "drawerDoors": "Låda över dörrar"
     },
     "plinth": "Sockel",
-    "plinthLegs": "Ben"
+    "plinthLegs": "Ben",
+    "gapsTitle": "Avstånd",
+    "gaps": {
+      "back": "Bak",
+      "left": "Vänster",
+      "right": "Höger"
+    },
+    "gapsHint": "Sett framifrån. Skriv ett mått så flyttas objektet dit.",
+    "gapsNone": "inget intill"
   },
   "wallDetails": {
     "noPaint": "ingen vald",

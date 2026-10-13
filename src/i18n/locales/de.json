@@ -8297,7 +8297,15 @@
       "drawerDoors": "Schublade über Türen"
     },
     "plinth": "Sockel",
-    "plinthLegs": "Füße"
+    "plinthLegs": "Füße",
+    "gapsTitle": "Abstände",
+    "gaps": {
+      "back": "Hinten",
+      "left": "Links",
+      "right": "Rechts"
+    },
+    "gapsHint": "Von vorne gesehen. Maß eingeben, das Objekt rückt dorthin.",
+    "gapsNone": "nichts daneben"
   },
   "wallDetails": {
     "noPaint": "keine gewählt",

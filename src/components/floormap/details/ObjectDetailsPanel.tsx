@@ -40,6 +40,7 @@ import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { useWorktopGroup } from '../editor/render/WorktopsPlan';
 import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
+import { moveForGap, objectGaps, type GapSide } from '../editor/objects/objectGaps';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -153,6 +154,47 @@ export const MmField = ({
 
 
 const mmText = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
+
+/**
+ * Where the object stands, as three numbers seen from its front: to the wall
+ * (or whatever is) behind it, and to its neighbours left and right. Typing one
+ * moves the object so that gap is exact; the snap only gets it close.
+ */
+const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) => {
+  const { t } = useTranslation();
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const planId = useFloorMapStore((s) => s.currentPlanId);
+  const gaps = useMemo(() => objectGaps(shape, shapes, planId), [shape, shapes, planId]);
+  if (!gaps) return null;
+  const label = (side: GapSide) => t(`objectDetails.gaps.${side}`, side);
+  // Left and right first, as you face it; flush against the wall behind (0) is the usual case and goes unsaid.
+  const order: GapSide[] = ['left', 'right', 'back'];
+  const said = order.filter((side) => gaps[side] != null && !(side === 'back' && Math.round(gaps.back!) === 0));
+  const summary = said.length
+    ? `${said.map((side) => `${label(side).toLowerCase()} ${mmText(gaps[side]!)}`).join(' · ')} mm`
+    : t('objectDetails.gapsNone', 'inget intill');
+  const setGap = (side: GapSide, mm: number) => {
+    const s = useFloorMapStore.getState();
+    const move = moveForGap(shape, side, mm, s.shapes, s.currentPlanId);
+    if (move) execute('object.moveTo', { id: shape.id, ...move });
+  };
+  return (
+    <Row
+      id="object-gaps"
+      label={t('objectDetails.gapsTitle', 'Avstånd')}
+      value={summary}
+      open={open}
+      onToggle={onToggle}
+    >
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+        {order.map((side) => (
+          <MmField key={side} label={label(side)} value={gaps[side]} min={0} disabled={disabled} testId={`object-gap-${side}`} onCommit={(mm) => setGap(side, mm)} />
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-gray-400">{t('objectDetails.gapsHint', 'Sett framifrån. Skriv ett mått så flyttas objektet dit.')}</p>
+    </Row>
+  );
+};
 
 const NameInput = ({ shape, fallback, disabled }: { shape: FloorMapShape; fallback: string; disabled?: boolean }) => {
   const { t } = useTranslation();
@@ -422,6 +464,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             </div>
           )}
         </Row>
+        <ObjectGapsRow shape={shape} disabled={disabled} open={openId === 'object-gaps'} onToggle={toggle} />
 
         <Row
           id="object-look"
