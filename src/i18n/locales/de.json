@@ -8470,5 +8470,24 @@
   "elLegend": {
     "title": "Legende",
     "lone": "Nicht mit Schalter oder Leuchte verbunden"
+  },
+  "takeoff": {
+    "row": "Mengen",
+    "floor": "Boden",
+    "floorRest": "Restlicher Boden",
+    "wallNet": "Wand netto",
+    "wallGross": "brutto",
+    "wallOpenings": "abzüglich Türen und Fenster",
+    "wallBehind": "abzüglich hinter Schränken und Geräten",
+    "skirting": "Sockelleiste",
+    "cornice": "Deckenleiste",
+    "pcs": "Stk.",
+    "wallShort": "Wand",
+    "skirtingShort": "Leiste",
+    "copied": "Mengen kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "noWalls": "Zeichne Wände um den Raum, dann werden Wandfläche und Leisten gezählt.",
+    "copy": "Mengen kopieren",
+    "help": "Aus der Zeichnung gezählt. Änderst du Wände, Öffnungen oder Schränke, wird neu gezählt."
   }
 }

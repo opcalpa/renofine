@@ -9315,5 +9315,24 @@
   "elLegend": {
     "title": "Legend",
     "lone": "Not linked to a switch or light"
+  },
+  "takeoff": {
+    "row": "Quantities",
+    "floor": "Floor",
+    "floorRest": "Rest of the floor",
+    "wallNet": "Wall, net",
+    "wallGross": "gross",
+    "wallOpenings": "minus doors and windows",
+    "wallBehind": "minus behind cabinets and appliances",
+    "skirting": "Skirting",
+    "cornice": "Cornice",
+    "pcs": "pcs",
+    "wallShort": "wall",
+    "skirtingShort": "skirting",
+    "copied": "Quantities copied",
+    "copyFailed": "Could not copy",
+    "noWalls": "Draw walls around the room to count wall area and skirting.",
+    "copy": "Copy quantities",
+    "help": "Counted from the drawing. Change walls, openings or cabinets and it recounts."
   }
 }

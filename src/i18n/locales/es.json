@@ -8470,5 +8470,24 @@
   "elLegend": {
     "title": "Leyenda",
     "lone": "Sin vincular a interruptor o lámpara"
+  },
+  "takeoff": {
+    "row": "Cantidades",
+    "floor": "Suelo",
+    "floorRest": "Resto del suelo",
+    "wallNet": "Pared neta",
+    "wallGross": "bruta",
+    "wallOpenings": "menos puertas y ventanas",
+    "wallBehind": "menos detrás de muebles y electrodomésticos",
+    "skirting": "Rodapié",
+    "cornice": "Moldura de techo",
+    "pcs": "uds",
+    "wallShort": "pared",
+    "skirtingShort": "rodapié",
+    "copied": "Cantidades copiadas",
+    "copyFailed": "No se pudo copiar",
+    "noWalls": "Dibuja paredes alrededor de la habitación para contar superficie de pared y rodapié.",
+    "copy": "Copiar cantidades",
+    "help": "Contado desde el plano. Si cambias paredes, aberturas o muebles, se recalcula."
   }
 }

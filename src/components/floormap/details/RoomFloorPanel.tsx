@@ -28,6 +28,7 @@ import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floo
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { PaintPicker } from './PaintPicker';
+import { RoomTakeoffRow } from './RoomTakeoffRow';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSections';
 import type { FloorLayout } from '../canvas/utils/floorPattern';
@@ -414,6 +415,7 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
                   expanded
                 />
               </Row>
+              <RoomTakeoffRow room={room} shapes={shapes} open={openId === 'room-takeoff'} onToggle={toggle} />
             </RowGroup>
           </>
         )}

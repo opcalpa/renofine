@@ -9315,5 +9315,24 @@
   "elLegend": {
     "title": "Teckenförklaring",
     "lone": "Ej kopplad till brytare eller lampa"
+  },
+  "takeoff": {
+    "row": "Mängder",
+    "floor": "Golv",
+    "floorRest": "Resten av golvet",
+    "wallNet": "Vägg netto",
+    "wallGross": "brutto",
+    "wallOpenings": "minus dörrar och fönster",
+    "wallBehind": "minus bakom skåp och vitvaror",
+    "skirting": "Golvlist",
+    "cornice": "Taklist",
+    "pcs": "st",
+    "wallShort": "vägg",
+    "skirtingShort": "list",
+    "copied": "Mängderna är kopierade",
+    "copyFailed": "Kunde inte kopiera",
+    "noWalls": "Rita väggar runt rummet så räknas väggyta och list.",
+    "copy": "Kopiera mängderna",
+    "help": "Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om."
   }
 }

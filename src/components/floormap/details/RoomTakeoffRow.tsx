@@ -1,0 +1,115 @@
+/**
+ * Mängder (BACKLOG takeoff-from-the-drawing, step 2): the room's quantities
+ * read off the drawing, in one row of the room panel. Closed it says the two
+ * numbers a builder asks for first; open it lists wall per face, skirting,
+ * floor per zone and a count per object, with a button that copies it all as
+ * plain lines for the quote or a supplier mail.
+ */
+
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Copy } from 'lucide-react';
+import { toast } from 'sonner';
+import type { FloorMapShape } from '../types';
+import { roomTakeoff, type RoomTakeoff } from '../editor/takeoff/roomTakeoff';
+import { getAdminDefaults } from '../canvas/constants';
+import { floorMaterialLabel } from '../utils/roomFinish';
+import { Row } from './panelParts';
+
+const num = (v: number, digits = 1) => v.toLocaleString('sv-SE', { maximumFractionDigits: digits });
+const sqm = (v: number) => `${num(v)} m²`;
+const m = (mm: number) => `${num(mm / 1000)} m`;
+
+const OPENING_KEYS = {
+  door: ['floormap.opening.door', 'Dörr'],
+  window: ['floormap.opening.window', 'Fönster'],
+  balcony_door: ['floormap.opening.balconyDoor', 'Balkongdörr'],
+  sliding: ['floormap.opening.sliding', 'Skjutdörr'],
+  passage: ['floormap.opening.passage', 'Öppning'],
+} as const;
+
+interface Line {
+  label: string;
+  value: string;
+  sub?: boolean;
+}
+
+export function RoomTakeoffRow({
+  room,
+  shapes,
+  open,
+  onToggle,
+}: {
+  room: FloorMapShape;
+  shapes: FloorMapShape[];
+  open: boolean;
+  onToggle: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const takeoff: RoomTakeoff = useMemo(() => roomTakeoff(room, shapes, getAdminDefaults().wallHeightMM), [room, shapes]);
+
+  const lines: Line[] = [];
+  lines.push({ label: t('takeoff.floor', 'Golv'), value: sqm(takeoff.floorSqm) });
+  if (takeoff.zones.length) {
+    for (const z of takeoff.zones) {
+      const material = floorMaterialLabel(z.material);
+      const name = z.label?.trim() || (material ? t(material.key, material.fallback) : t('floorDetails.zone.untitled', 'Zon'));
+      lines.push({ label: name, value: sqm(z.sqm), sub: true });
+    }
+    lines.push({ label: t('takeoff.floorRest', 'Resten av golvet'), value: sqm(takeoff.floorOwnSqm), sub: true });
+  }
+  if (takeoff.faces.length) {
+    lines.push({ label: t('takeoff.wallNet', 'Vägg netto'), value: sqm(takeoff.wallNetSqm) });
+    if (takeoff.wallGrossSqm !== takeoff.wallNetSqm) lines.push({ label: t('takeoff.wallGross', 'brutto'), value: sqm(takeoff.wallGrossSqm), sub: true });
+    if (takeoff.wallOpeningsSqm > 0) lines.push({ label: t('takeoff.wallOpenings', 'minus dörrar och fönster'), value: sqm(takeoff.wallOpeningsSqm), sub: true });
+    if (takeoff.wallBehindObjectsSqm > 0) lines.push({ label: t('takeoff.wallBehind', 'minus bakom skåp och vitvaror'), value: sqm(takeoff.wallBehindObjectsSqm), sub: true });
+    lines.push({ label: t('takeoff.skirting', 'Golvlist'), value: m(takeoff.skirtingMm) });
+    lines.push({ label: t('takeoff.cornice', 'Taklist'), value: m(takeoff.corniceMm) });
+  }
+  for (const [kind, n] of Object.entries(takeoff.openings)) {
+    const [key, fallback] = OPENING_KEYS[kind as keyof typeof OPENING_KEYS];
+    lines.push({ label: t(key, fallback), value: `${n} ${t('takeoff.pcs', 'st')}` });
+  }
+  for (const o of takeoff.objects) {
+    lines.push({ label: t(o.nameKey, o.name), value: `${o.count} ${t('takeoff.pcs', 'st')}` });
+  }
+
+  const summary = takeoff.faces.length
+    ? `${sqm(takeoff.wallNetSqm)} ${t('takeoff.wallShort', 'vägg')} · ${m(takeoff.skirtingMm)} ${t('takeoff.skirtingShort', 'list')}`
+    : sqm(takeoff.floorSqm);
+
+  const copy = () => {
+    const name = room.name?.trim() || t('floorDetails.unnamed', 'Rum utan namn');
+    const text = [name, ...lines.map((l) => `${l.sub ? '  ' : ''}${l.label}\t${l.value}`)].join('\n');
+    navigator.clipboard.writeText(text).then(
+      () => toast.success(t('takeoff.copied', 'Mängderna är kopierade')),
+      () => toast.error(t('takeoff.copyFailed', 'Kunde inte kopiera'))
+    );
+  };
+
+  return (
+    <Row id="room-takeoff" label={t('takeoff.row', 'Mängder')} value={summary} open={open} onToggle={onToggle}>
+      <dl className="space-y-1 text-[12px]" data-testid="room-takeoff-lines">
+        {lines.map((l, i) => (
+          <div key={i} className="flex items-baseline justify-between gap-3">
+            <dt className={l.sub ? 'pl-3 text-gray-500' : 'text-gray-700'}>{l.label}</dt>
+            <dd className={l.sub ? 'tabular-nums text-gray-500' : 'tabular-nums text-gray-900'}>{l.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {!takeoff.faces.length && (
+        <p className="mt-2 text-[11px] text-gray-500">{t('takeoff.noWalls', 'Rita väggar runt rummet så räknas väggyta och list.')}</p>
+      )}
+      <button
+        type="button"
+        onClick={copy}
+        data-testid="room-takeoff-copy"
+        className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-md border text-[12px] text-gray-700 hover:bg-gray-50"
+      >
+        <Copy className="h-3.5 w-3.5" />
+        {t('takeoff.copy', 'Kopiera mängderna')}
+      </button>
+      <p className="mt-1.5 text-[11px] text-gray-500">{t('takeoff.help', 'Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om.')}</p>
+    </Row>
+  );
+}

@@ -8470,5 +8470,24 @@
   "elLegend": {
     "title": "Légende",
     "lone": "Non relié à un interrupteur ou une lampe"
+  },
+  "takeoff": {
+    "row": "Quantités",
+    "floor": "Sol",
+    "floorRest": "Reste du sol",
+    "wallNet": "Mur net",
+    "wallGross": "brut",
+    "wallOpenings": "moins portes et fenêtres",
+    "wallBehind": "moins derrière meubles et électroménager",
+    "skirting": "Plinthe",
+    "cornice": "Corniche",
+    "pcs": "pcs",
+    "wallShort": "mur",
+    "skirtingShort": "plinthe",
+    "copied": "Quantités copiées",
+    "copyFailed": "Copie impossible",
+    "noWalls": "Dessinez les murs autour de la pièce pour compter surface murale et plinthes.",
+    "copy": "Copier les quantités",
+    "help": "Compté depuis le plan. Modifiez murs, ouvertures ou meubles et tout se recalcule."
   }
 }
