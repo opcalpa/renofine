@@ -12527,7 +12527,7 @@ finns; därför max en dag på korpus + skript, och inga nya importkort förrän
 
 ---
 id: multi-sheet-import-merge-layers
-status: todo
+status: archived
 priority: P2
 tags: [floorplanner, import, vector, lager, pelare-smart]
 created: 2026-10-13
@@ -12872,6 +12872,10 @@ satsen genom det flödet, så bygg flödet samtidigt som satsen, inte före.
 objekt" och byggs genom [[object-host-relation]], som ska finnas först. Kvar här som rena objekt:
 vägghängd WC, handdukstork, duschset, takdusch, spegel, inbyggt kar.
 
+**Carl 2026-10-13 kväll, speglar** (`docs/ritningsmappen-som-facit-2026-10.md` §2): väggvyn är rätt
+(rektangel med reflexstreck, LED-list). I planen är en 20 mm låda bara ett streck: rita spegeln som
+hårfin rektangel med **glaslinjen** som en andra linje mot rummet, namn vid val. 3D-spegelyta är
+parkerad 3D-känsla.
 ---
 id: plan-ceiling-lamps-cover-fixtures
 status: todo
@@ -13119,3 +13123,88 @@ ser el-noterna); hur många rutor tål en vy innan den blir ful (gruppering per 
 med lista i marginalen som på Jossis blad). **Motbevisförsök:** räcker det att Arbetarvyn listar
 noterna? Nej: listan säger VAD men inte VAR, och "var" är exakt det en ritning finns för; Carls poäng är
 att se instruktionen och detaljen samtidigt.
+
+---
+id: rounded-corners-on-polygons
+status: todo
+priority: P2
+tags: [floorplanner, plan, geometri, import, objekt, architecture, pelare-basal, pelare-visuell, carl-request]
+created: 2026-10-13
+---
+## Rundade former: en radie per hörn på rum, väggkropp och eget objekt, inte en ny väggtyp
+
+Carl 2026-10-13: "verktyget ska kunna hantera/skapa/importera rundade former. vi har en del sådana i vår
+fina gamla funkis lägenhet, och ex precis nedanför vardagsrumsbalkongdörren så sticker det ut en liten bit
+från väggen, det ska vara en rund böj och ej kantig". Analys `docs/ritningsmappen-som-facit-2026-10.md` §4.
+**Kodläst:** väggar är två punkter, rum raka polygoner, egna objekt raka polygoner (`CustomObjectDrawTool`,
+`metadata.footprint`), grammatiken har ingen båge; vektorimporten kastar kurvorna
+([[vector-import-curved-wall-corners]]: "bågen ritas inte som vägg"). **Vad funkisen har** är hörn med
+radie (rundade ytterhörn, D-formade nischändar, utsticket, soffans ände), inte väggar böjda längs sin
+längd. **Förslag:** `cornerRadiusMM` per hörnpunkt på rummets polygon, väggkroppens kontur (hörnet mellan
+två väggar) och det egna objektets fotavtryck. Radien plattas internt till 6–8 segment för area, offset
+och snäpp, så ingen befintlig matematik ändras; planen ritar bågen; väggvyn påverkas inte; 3D extruderar
+den plattade polygonen som fotavtrycket redan gör. Importen lägger tillbaka bågarna den i dag kastar.
+UI: ett handtag på hörnet, samma gest i Rita eget objekt och på rumshörnet. **Steg 2, bara när någon
+visar den:** vägg böjd längs sin längd (`bulgeMM`, burspråk). **Motbevisförsök:** går utsticket att rita
+som ett eget objekt med raka hörn? Ja, därför P2: inget av Carls rum går *inte* att rita, men de ritas
+fel, och det syns först när man går in i rummet.
+
+---
+id: sketch-to-site-built-object
+status: todo
+priority: P2
+tags: [floorplanner, objekt, snickeri, import, ai, pelare-smart, carl-request]
+created: 2026-10-13
+---
+## Skiss eller ritning av ett platsbygge blir en skivlista i gruppens vokabulär
+
+Carl 2026-10-13: kökssoffan ("vår platsbyggda soffa skulle påminna om denna skiss, fast ett I längs
+långväggen, inte ett L"), importerad och AI-tolkad, byggd pö om pö i verktyget. Analys
+`docs/ritningsmappen-som-facit-2026-10.md` §3. Underlag: `Furusundsgatan 14 Köks soffa rev A.pdf` (2 840
+lång, sits 520, 650 hög, ben 25, ribbor 30 med 7 mm spalt, rundad ände) och `Kökssoffa ritning.png`.
+**Modellen är beslutad i [[site-built-shelf-as-one-object]]:** platsbyggt = en grupp skivor med inbördes
+mått; "pö om pö" är att lägga skiva för skiva i gruppen. **Läsaren**, samma kontrakt för två källor:
+vektor-PDF (måtten är text i filen, inget gissas, läsaren parar text med linjer) och handskiss
+(modellen ger skivor och proportioner, användaren skriver de mm hon vet). Resultatet är alltid en
+skivlista i gruppens vokabulär med Granska-rader ("Sits 2 840 × 520 × 25 ✓"), aldrig en bild som
+placeras ut (principen i [[import-objects-and-surfaces-translated-to-our-library]]). **Kodläst:** ingen
+edge-funktion skapar objekt (`MissingObjectRequest` skickar text till inkorgen; `process-floorplan`
+läser planer med GPT-4o); läsaren blir en ny funktion på Claude. **Ordning:** (0) mätskript som kör
+soffan rev A och Kitchen detalj C (ekhyllan) genom vision och räknar rätta skivor och mått, före UI
+(`feedback_measure_the_signal_before_you_gate_on_it`); (1) läsaren bakom "Importera ritning" i Rita
+eget objekt; (2) rundade änden via [[rounded-corners-on-polygons]]. Kräver gruppen (steg 1 i
+hyllkortet) först. **Motbevisförsök:** är det inte snabbare att skriva tre skivor för hand? För soffan
+ja; för ekhyllans tio skivor och för en firma som får snickarritningar varje vecka, nej.
+
+---
+id: drawing-folder-builds-the-home
+status: todo
+priority: P2
+tags: [floorplanner, import, vector, lager, väggvy, pelare-smart, carl-request]
+created: 2026-10-13
+---
+## Släpp ritningsmappen: varje fil klassificeras, riktas in och matar sitt lager; väggvyerna ger höjderna
+
+Carl 2026-10-13: "importera en hel mapp med flera ritningsfiler, som gås igenom och tillsammans bygger
+upp en multilevel ritning av ett objekt … switcha mellan elritning, olika golvmaterial, detaljerad
+väggvy med platsbyggda hyllor, täcksidor, socklar". Ersätter [[multi-sheet-import-merge-layers]].
+Analys `docs/ritningsmappen-som-facit-2026-10.md` §1. **Kodläst:** tre importvägar, alla en fil och en
+sida i taget (`VectorImportDialog`/`vectorImport.ts`, `UnderlayPicker` + `traceLayer.ts`, gamla
+AI-importen); bladen är filterförval (`editor/sheets.ts`), inte data. **Det nya mot det gamla kortet:**
+planbladen ger bredder, **väggvyerna ger höjderna** (Kitchen AA: överskåp på 1 400, uttag på 1 140,
+hyllans plan). Utan en väggvy-läsare blir ett importerat kök lådor i standardhöjd. **Mekanism:** samma
+väg som dokumentens "Släpp din mapp" (klassificering + Granska): varje fil klassificeras till blad av
+plan (Layout/Golv/El), väggvy av rum (Bathroom sida 1 av 4) eller objektritning (soffan →
+[[sketch-to-site-built-object]]); riktas in mot basplanens väggar (samma CAD-origo, annars kalibreringen);
+skickas till sin läsare. Fil utan läsare blir ett **underlägg knutet till bladet eller väggsidan**
+(Flooring under Golv-bladet, Kitchen AA under kökets norra vägg), så "växla mellan el och golv" finns
+från dag ett, ärligt som bild. **Ordning:** (0) klassificering + underlägg per blad och väggsida;
+(1) golvläsaren (skraffering → zon, "FLOOR HEATING" → golvvärme) mätt på Flooring; (2) el-läsaren
+(symbol → el-objekt, båge → `controls`) mätt på RCP; (3) väggvy-läsaren (→ `wallRelative` med höjd och
+underkant, ugn i skåp via [[object-host-relation]], hylla som grupp) mätt på Kitchen AA och Bathroom
+AA–DD. Varje läsare mäts med skript på Jossis blad före UI. Mappen är sist i kön med flit: den är
+facitet som visar att mekanismerna var universella, och går inte att köra innan de finns.
+**Motbevisförsök:** för ovanligt med flerbladsset? För hemägare ja; för firmorna är det exakt de projekt
+där en arkitekt varit med och bladen offereras efter, och läsarna är samma kod som ett enda blad kräver.
+Byggs inte: en AI som "tolkar hela mappen" i ett svep; modellen frågas bara vilken sort, vilket rum,
+vilken vägg.
