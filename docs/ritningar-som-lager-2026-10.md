@@ -245,3 +245,7 @@ Uppdaterad efter Carls svar, allt arbetshäst-jobb i den här ordningen:
 5. **El enligt standard**: vägglampa, spot, spotskena, koppling brytare→lampa, "ej kopplad".
 6. **Korpusen** när Carls bilder kommer; mät innan flerblads-import byggs.
 7. **Planversioner + revisionsmoln**, sedan **export som ritning** med revisionsrad.
+
+*Läge 2026-10-13 em: 1–4 klara (bladen till steg 1), 5 pågår. Väggvyn fick ett eget andra varv efter
+facit mot Jossis kök och badrum: `vaggvyn-som-universellt-verktyg-2026-10.md` (fem mekanismer, med
+ordning). Dess punkt 1, värd-relationen, går före vitvaru- och våtrumskorten.*

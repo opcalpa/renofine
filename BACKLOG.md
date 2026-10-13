@@ -12849,6 +12849,11 @@ golvbrunn, tvättmaskin. Inget av ovan.
 ett bra flöde för att utöka biblioteket" → [[object-library-intake-flow]]. Det här kortet är första
 satsen genom det flödet, så bygg flödet samtidigt som satsen, inte före.
 
+**Andra varvet 2026-10-13 em (omdömesmodellen):** nischen är en väggegenskap, inte ett objekt →
+[[wall-niche-and-glass]]. Tvättställ i kommoden, lampor på spegeln och spolplattan över WC är "objekt i
+objekt" och byggs genom [[object-host-relation]], som ska finnas först. Kvar här som rena objekt:
+vägghängd WC, handdukstork, duschset, takdusch, spegel, inbyggt kar.
+
 ---
 id: plan-ceiling-lamps-cover-fixtures
 status: todo
@@ -12927,3 +12932,120 @@ elementskydd, vägglampa/spot/skena/downlight ([[electrical-symbols-standard-and
 ventilationsdon och galler ([[ventilation-sheet-and-objects]]), spolplatta, nisch, glasvägg, hög frys.
 **Motbevisförsök:** är det bara "skriv fler definitioner"? Nej: det som gör objekt dyra är att varje vy
 har egna specialfall; mallen + kontaktkartan tvingar fram att ALLA vyer ritar ur grammatiken.
+---
+id: object-host-relation
+status: todo
+priority: P1
+tags: [floorplanner, väggvy, 3d, objekt, architecture, facit, pelare-smart, pelare-basal]
+created: 2026-10-13
+---
+## Objekt i objekt: en värd-relation så ugnen tar över skåpets front och lampan sitter på spegeln
+
+Andra varvet efter facit ([[elevation-parity-jossi-kitchen-bathroom]]), analys
+`docs/vaggvyn-som-universellt-verktyg-2026-10.md` §2.1. Åtta av Jossis element är ett objekt som sitter
+i eller på ett annat: ugn i ugnsskåpet, fläkt i överskåpet, uttag inne i ekhyllan, toppskåp på kylen,
+tvättställ nedsänkta i kommoden, lampor på spegeln, spolplatta över WC, hon i skivan. **Kodläst:** enda
+värden i dag är en vägg (`wallRelative.wallId`, `types.ts:420`); inget `hostId`/`parentId` finns, så
+Carls princip "aldrig dubbla lager ovanpå varandra" ([[kitchen-integrated-appliances-facit]]) kan bara
+byggas som ett specialfall per par. **Förslag:** `host: { id, kind: 'wall' | 'object' | 'ceiling' | 'floor' }`
+med läge relativt värden; väggen blir ett fall av värd, inte ett eget system. Barnet följer värden vid
+flytt, kopia och radering, och **tar över sin del av värdens front**: grammatiken får barnens urtag
+och ritar fronten runt dem (väggvy, 3D, plan ur samma regel). Taket som värd ger downlights, spotskena
+och nedsänkt tak ([[plan-ceiling-lamps-cover-fixtures]], takplanen i [[plan-sheets-as-filters]]).
+Släpp ett objekt på ett annat i väggvyn = värd; Objektdetaljer visar "Sitter i: Ugnsskåp 600".
+**Ordning:** byggs FÖRE [[kitchen-integrated-appliances-facit]] och [[bathroom-wet-room-objects]], som
+sedan går genom den. **Motbevisförsök:** räcker grannsökning (som `keepsDoors` och `bottomMM` gör i dag)?
+Nej: grannsökning hittar läget men inte ägarskapet, så ugnen blir kvar när skåpet tas bort, och fronten
+vet inte att den ska lämna plats. En lagrad relation är det Renaida svarar med på "vad sitter i skåpet?".
+
+---
+id: elevation-dimension-chain-along-objects
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, kök, mått, facit, pelare-basal, pelare-visuell]
+created: 2026-10-13
+---
+## Måttkedja längs objekten i väggvyn: 13 · 800 · 13 · 600 · 600, det snickaren bygger efter
+
+Jossis AA har en kedja under skåpraden: glipa, skåp, glipa, skåp. Våra glipor syns som luft men ingen
+kan läsa dem (facitets `renofine-kok-AA.png`). **Kodläst:** väggvyn har väggens höjdmått
+(`RoomElevationView.tsx:2770`) och öppningskedjan ([[elevation-dimension-chain-opening-spans]], klar),
+inget längs objekt. **Förslag:** samma kedjekod över objektens kanter på väggen: hörn → första skåpet →
+varje glipa (streckad, i grått som öppningsspannen) → sista skåpet → hörn; en kedja per rad (golv,
+överskåp), höjdmått på sidan för rader med höjd över golv (överskåpens underkant, uttagen). Ritas när
+Mått är på (standard på i Rumsblad). Analys `docs/vaggvyn-som-universellt-verktyg-2026-10.md` §2.5.
+**Motbevisförsök:** räcker Avstånd-fältet i Objektdetaljer? Nej, det är för den som ritar; kedjan är
+för den som bygger och läser bladet utan appen.
+
+---
+id: wall-niche-and-glass
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, 3d, badrum, vägg, facit, pelare-basal]
+created: 2026-10-13
+---
+## Nisch som öppning utan genomgång, glas som väggmaterial
+
+Jossis DD: två nischer 300 höga över karet med mått; köket: glasvägg intill ekhyllan. **Kodläst:**
+öppningar finns (dörr, fönster, `sillHeightMM`, bredd) och väggen har `heightMM` (låg vägg går redan),
+men en väggsida är en platt rektangel med ett nedre band; inget urtag, inget väggmaterial som ritas
+annorlunda. **Förslag:** nisch = öppningsposten med `through: false` och `depthMM`: urtag med mått i
+väggvyn, hack i väggen i planen, hål i 3D-meshen. Samma post ger spegelskåp infällt och infälld hylla.
+Glasvägg = `material: 'glass'` på väggen: hårfin dubbel linje i planen, genomskinlig i väggvy och 3D.
+Nischen flyttas hit från [[bathroom-wet-room-objects]]. Analys
+`docs/vaggvyn-som-universellt-verktyg-2026-10.md` §2.2. **Motbevisförsök:** är nischen ett objekt
+(negativ låda) i stället? Nej, den ändrar väggen (kakel runt kanterna, mängd i plattsättarens lista)
+och ska följa väggen när den flyttas, precis som ett fönster.
+
+---
+id: elevation-free-objects-and-section-lines
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, kök, architecture, facit, pelare-smart]
+created: 2026-10-13
+---
+## Väggvyn visar det som står i rummet, och en snittlinje i planen ger vyn från sidan
+
+Jossis BB tittar på ekhyllan från sidan, genom rummet, och planen bär A–A och B–B som säger var man
+står. **Kodläst:** vår vy är "vägg N i rum R"; `segmentObjects` (`RoomElevationView.tsx:882`) visar bara
+objekt med just den väggens id och returnerar `[]` utan vägg. Därför syns aldrig en köksö, en halvö,
+ett fristående kar eller hyllan mot glasväggen ([[worktop-corners-and-islands]] lämnade medvetet
+"väggvy för en ö"). **Förslag, två steg.** Steg 1: väggsidan visar alla objekt i rummet inom ett djup
+från väggen, projicerade på väggens linje efter position, inte vägg-id; det närmare betraktaren ritas
+framför. Steg 2: snittlinje som eget objekt i planen (två punkter + blickriktning); väggvyerna är de
+automatiska snitten innanför varje vägg, en egen linje ger BB-vyn, och snittmarkeringarna i planen
+kommer ur samma data. Analys `docs/vaggvyn-som-universellt-verktyg-2026-10.md` §2.3.
+**Motbevisförsök:** täcker 3D behovet (som ö-kortet antog)? För hemägaren ja; snickaren bygger efter
+en måttsatt vy, och ön är standardfrågan i varje nytt kök. Steg 1 är litet; steg 2 väntar på en
+efterfrågan.
+
+---
+id: elevation-height-labels-on-demand
+status: todo
+priority: P3
+tags: [floorplanner, väggvy, pelare-visuell]
+created: 2026-10-13
+---
+## Höjdetiketten "↑1.40 m" under varje objekt bara för valt objekt eller med Mått på
+
+Facitets `renofine-kok-AA.png`: fem "↑1.40 m" under överskåpsraden, "↑1.14 m" under varje uttag,
+"↑1.85 m" på toppskåpen. Jossi måttsätter en gång per rad. **Kodläst:** etiketten ritas alltid när
+`elevationBottom > 0` (`RoomElevationView.tsx:3398`), ingen toggle. **Förslag:** visa för valt objekt
+och när Mått är på; i övrigt ingen etikett. Med [[elevation-dimension-chain-along-objects]] ersätts
+den av höjdmåttet på radens sida. "Gör inget fult." **Motbevisförsök:** behövs den för att se att ett
+objekt hänger? Nej, luften under objektet och golvlinjen visar det.
+
+---
+id: room-ceiling-height-same-in-rest-of-room
+status: todo
+priority: P3
+tags: [floorplanner, väggvy, badrum, rum, pelare-basal]
+created: 2026-10-13
+---
+## Takhöjd: "Samma i resten av rummet" i Väggdetaljer
+
+Facit, badrummet: nedsänkt tak 2 250 krävde Väggdetaljer fyra gånger. **Kodläst:** `wall.setHeight`
+tar redan `ids[]` (`WallDetailsPanel.tsx:196`), kakelbandet har knappen "Samma i resten av rummet".
+**Förslag:** samma knapp för höjden, sätter alla rummets väggar. På sikt blir takhöjden en
+rumsegenskap när taket är en värd ([[object-host-relation]]); knappen behövs nu. **Motbevisförsök:**
+finns rumstakhöjd redan i rumsinstruktionerna? Inget `ceilingHeight` i `types.ts`; bara väggens.
