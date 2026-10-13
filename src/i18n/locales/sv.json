@@ -9053,9 +9053,9 @@
     "cutoutsHint": "Diskho och häll som står på raden blir urtag i skivan. Flytta eller byt dem i ritningen.",
     "materials": {
       "laminate": "Laminat",
-      "wood": "Trä",
+      "marble": "Marmor",
       "stone": "Sten",
-      "composite": "Komposit",
+      "wood": "Trä",
       "steel": "Rostfritt"
     },
     "cutouts": {
@@ -9164,7 +9164,9 @@
     "noColour": "Ingen färg vald",
     "palette": {
       "common": "Vanliga väggfärger"
-    }
+    },
+    "url": "Länk till produkten",
+    "openUrl": "Öppna länken"
   },
   "snap": {
     "title": "Snäpp",

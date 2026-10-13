@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronUp, Palette, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Palette, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { cleanPaint, isStandardCode, paintSpecOf, normaliseHex, paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { PAINT_PALETTES, paletteChip } from '../utils/paintPalettes';
@@ -248,6 +248,23 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
           </div>
           <TextField label={t('paint.brand', 'Fabrikat')} value={spec?.brand ?? ''} placeholder="Alcro, Beckers…" disabled={disabled} onCommit={(v) => setField('brand', v)} />
           <TextField label={t('paint.product', 'Produkt')} value={spec?.product ?? ''} placeholder={t('paint.productPlaceholder', 'Bestå matt…')} disabled={disabled} onCommit={(v) => setField('product', v)} />
+          <div className="col-span-2 flex items-end gap-1.5">
+            <div className="min-w-0 flex-1">
+              <TextField label={t('paint.url', 'Länk till produkten')} value={spec?.url ?? ''} placeholder="https://…" disabled={disabled} onCommit={(v) => setField('url', v)} />
+            </div>
+            {spec?.url && (
+              <a
+                href={spec.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t('paint.openUrl', 'Öppna länken')}
+                data-testid={`${testPrefix}-open-url`}
+                className="mb-px flex h-9 w-9 shrink-0 items-center justify-center rounded-md border text-gray-600 hover:bg-gray-50"
+              >
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            )}
+          </div>
           <div className="col-span-2">
             {spec?.code?.startsWith('NCS') && (
               <p className="mt-0.5 text-[11px] text-gray-500">{t('paint.ncsHint', 'NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller.')}</p>

@@ -18,6 +18,8 @@ export interface PaintColour {
   brand?: string | null;
   /** Product / finish, e.g. "Bestå matt", "Scotte 7". */
   product?: string | null;
+  /** Where to buy or read about it — the same link on every material and object. */
+  url?: string | null;
 }
 
 /** Everything but the hex: the record kept beside a surface's drawing hex. */
@@ -72,6 +74,8 @@ export function cleanPaint(p: PaintColour | null | undefined): PaintColour | nul
   if (code) out.code = code;
   if (p.brand?.trim()) out.brand = p.brand.trim();
   if (p.product?.trim()) out.product = p.product.trim();
+  const url = normaliseUrl(p.url);
+  if (url) out.url = url;
   return Object.keys(out).length ? out : null;
 }
 
@@ -87,11 +91,24 @@ export function paintFromLegacy(value: string | null | undefined, record?: Paint
   return hex ? { hex } : { code: normaliseCode(v) };
 }
 
+/** "byggmax.se/x" → "https://byggmax.se/x"; text that is no address → null. */
+export function normaliseUrl(value: string | null | undefined): string | null {
+  const v = value?.trim();
+  if (!v || /\s/.test(v)) return null;
+  const withScheme = /^https?:\/\//i.test(v) ? v : `https://${v}`;
+  try {
+    const u = new URL(withScheme);
+    return u.hostname.includes('.') ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The record without its hex; null when it says nothing beyond the hex. */
 export function paintSpecOf(p: PaintColour | null | undefined): PaintSpec | null {
   if (!p) return null;
   const { hex: _hex, ...rest } = p;
-  return paintLabel(rest) ? rest : null;
+  return paintLabel(rest) || rest.url ? rest : null;
 }
 
 /** What a room's wall_spec stores: a readable main_color plus the record. */
@@ -107,4 +124,5 @@ export const samePaint = (a: PaintColour | null | undefined, b: PaintColour | nu
   (a?.hex ?? null) === (b?.hex ?? null) &&
   (a?.code ?? null) === (b?.code ?? null) &&
   (a?.brand ?? null) === (b?.brand ?? null) &&
-  (a?.product ?? null) === (b?.product ?? null);
+  (a?.product ?? null) === (b?.product ?? null) &&
+  (a?.url ?? null) === (b?.url ?? null);

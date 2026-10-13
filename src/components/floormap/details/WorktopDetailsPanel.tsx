@@ -31,6 +31,7 @@ import {
 import { MmField } from './ObjectDetailsPanel';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { PaintPicker } from './PaintPicker';
+import { slabSwatchUrl } from '../canvas/utils/slabPattern';
 
 const mm = (v: number) => Math.round(v).toLocaleString('sv-SE');
 
@@ -137,7 +138,7 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             label={t('worktopDetails.material', 'Material')}
             value={lookValue}
             unset={!spec.material && !spec.color}
-            swatch={hex}
+            swatch={hex ? `url("${slabSwatchUrl(spec.material, hex, 36)}") center / cover, ${hex}` : null}
             open={openId === 'worktop-look'}
             onToggle={toggle}
           >

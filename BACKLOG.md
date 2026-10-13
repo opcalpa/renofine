@@ -12380,6 +12380,13 @@ kom just ur planen). **Carl 2026-10-13 em:** streckade delningar JA. Få, motive
 material: fabrikat, produkt, **produkt-URL** (ny på `PaintSpec`/materialposten, delas av golv/kulör/
 objekt) och inköpskoppling via room_items.
 
+**Del 1 klar 2026-10-13 (arbetshästen):** fem material (laminat, marmor, sten, trä, rostfritt) med färg och
+standardtjocklek (sten/marmor 20, övriga 30) i `elevation/worktops.ts`; mönstren i
+`canvas/utils/slabPattern.ts` (ådrad, prickig, ådring, slät; seedat, samma vokabulär ska användas av eget
+objekt); 3D-skivans ovansida får mönstret, marmor/sten/stål lite glans; panelens rad visar ett prov.
+**Produkt-URL på kulörposten** (`PaintColour.url`, `normaliseUrl`) och i PaintPicker med öppna-knapp, så
+vägg, golv, objekt och skiva har den. Kvar: planens kontur + streckade delningar (del 2).
+
 ---
 id: worktop-corners-and-islands
 status: todo

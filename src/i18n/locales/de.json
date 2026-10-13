@@ -8339,9 +8339,9 @@
     "cutoutsHint": "Spüle und Kochfeld auf der Zeile werden zu Ausschnitten in der Platte. In der Zeichnung verschieben oder tauschen.",
     "materials": {
       "laminate": "Laminat",
-      "wood": "Holz",
+      "marble": "Marmor",
       "stone": "Stein",
-      "composite": "Komposit",
+      "wood": "Holz",
       "steel": "Edelstahl"
     },
     "cutouts": {
@@ -8386,5 +8386,9 @@
     "fillAbove": "Oberschränke über der Reihe",
     "fillAboveNone": "Nichts zu füllen",
     "fillAboveNoneHint": "Über der Reihe ist schon etwas, oder die Auswahl sind keine Küchenschränke an einer Wand."
+  },
+  "paint": {
+    "url": "Produktlink",
+    "openUrl": "Link öffnen"
   }
 }

@@ -8339,9 +8339,9 @@
     "cutoutsHint": "L'évier et la plaque posés sur la rangée deviennent des découpes. Déplacez-les ou changez-les dans le dessin.",
     "materials": {
       "laminate": "Stratifié",
-      "wood": "Bois",
+      "marble": "Marbre",
       "stone": "Pierre",
-      "composite": "Composite",
+      "wood": "Bois",
       "steel": "Inox"
     },
     "cutouts": {
@@ -8386,5 +8386,9 @@
     "fillAbove": "Meubles hauts au-dessus de la rangée",
     "fillAboveNone": "Rien à remplir",
     "fillAboveNoneHint": "La rangée a déjà quelque chose au-dessus, ou la sélection n’est pas des meubles de cuisine contre un mur."
+  },
+  "paint": {
+    "url": "Lien vers le produit",
+    "openUrl": "Ouvrir le lien"
   }
 }

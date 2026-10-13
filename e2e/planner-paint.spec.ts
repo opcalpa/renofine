@@ -72,7 +72,7 @@ test('kulör: färgprov + NCS-kod + fabrikat på en väggsida, ett ångra-steg p
   const brand = front.getByLabel('Fabrikat');
   await brand.fill('Alcro');
   await brand.press('Enter');
-  const product = front.getByLabel('Produkt');
+  const product = front.getByLabel('Produkt', { exact: true });
   await product.fill('Bestå matt');
   await product.press('Enter');
 

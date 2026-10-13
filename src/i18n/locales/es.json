@@ -8339,9 +8339,9 @@
     "cutoutsHint": "El fregadero y la placa sobre la fila se convierten en huecos en la encimera. Muévelos o cámbialos en el dibujo.",
     "materials": {
       "laminate": "Laminado",
-      "wood": "Madera",
+      "marble": "Mármol",
       "stone": "Piedra",
-      "composite": "Compuesto",
+      "wood": "Madera",
       "steel": "Acero inoxidable"
     },
     "cutouts": {
@@ -8386,5 +8386,9 @@
     "fillAbove": "Muebles altos sobre la fila",
     "fillAboveNone": "Nada que rellenar",
     "fillAboveNoneHint": "La fila ya tiene algo encima, o la selección no son muebles de cocina contra una pared."
+  },
+  "paint": {
+    "url": "Enlace al producto",
+    "openUrl": "Abrir el enlace"
   }
 }

@@ -14,17 +14,33 @@ export const WORKTOP_MM = 30;
 /** Units closer than this belong to the same run (a filler strip, a rounding gap). */
 const RUN_GAP_MM = 20;
 
-export const WORKTOP_MATERIALS = ['laminate', 'wood', 'stone', 'composite', 'steel'] as const;
+/**
+ * The few worktops people actually choose between (Carl 2026-10-13: motivated,
+ * never overworked). Each has its own look in plan and 3D, its colour and its
+ * usual thickness.
+ */
+export const WORKTOP_MATERIALS = ['laminate', 'marble', 'stone', 'wood', 'steel'] as const;
 export type WorktopMaterial = (typeof WORKTOP_MATERIALS)[number];
 
 /** Each material's own colour, used until a colour is chosen. Muted, so the drawing stays quiet. */
 export const WORKTOP_MATERIAL_COLOR: Record<WorktopMaterial, string> = {
   laminate: '#f1f0eb',
+  marble: '#eeece7',
+  stone: '#c9c7c1',
   wood: '#e3cfae',
-  stone: '#c9c8c3',
-  composite: '#e9e7e1',
   steel: '#d5d8da',
 };
+
+/** Usual thickness, mm: stone is cut in 20 (Jossi's Bänkskiva.pdf), laminate and wood come in 30. */
+export const WORKTOP_MATERIAL_THICKNESS: Record<WorktopMaterial, number> = {
+  laminate: 30,
+  marble: 20,
+  stone: 20,
+  wood: 30,
+  steel: 30,
+};
+
+const isMaterial = (m: unknown): m is WorktopMaterial => typeof m === 'string' && (WORKTOP_MATERIALS as readonly string[]).includes(m);
 
 /**
  * What the worktop over a run is. Stored on every base unit of the run
@@ -45,9 +61,10 @@ export interface WorktopSpec {
 
 export const WORKTOP_OVERHANG_FRONT_MM = 20;
 
-export const worktopThickness = (s: WorktopSpec | undefined) => s?.thicknessMM ?? WORKTOP_MM;
+export const worktopThickness = (s: WorktopSpec | undefined) =>
+  s?.thicknessMM ?? (isMaterial(s?.material) ? WORKTOP_MATERIAL_THICKNESS[s.material] : WORKTOP_MM);
 export const worktopColor = (s: WorktopSpec | undefined): string | null =>
-  s?.color ?? (s?.material ? WORKTOP_MATERIAL_COLOR[s.material] : null);
+  s?.color ?? (isMaterial(s?.material) ? WORKTOP_MATERIAL_COLOR[s.material] : null);
 
 export function worktopOf(metadata: Record<string, unknown> | undefined): WorktopSpec | undefined {
   const w = metadata?.worktop;

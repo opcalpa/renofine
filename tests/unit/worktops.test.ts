@@ -41,3 +41,12 @@ test('a sink and a hob standing over the run are its cut-outs; one beside it is 
 test('a wall cabinet carries no worktop', () => {
   assert.equal(worktopRuns([cab('w', 0, { bottomMM: 1400, heightMM: 700 })]).length, 0);
 });
+
+test('thickness follows the material until one is typed: stone 20, laminate 30', async () => {
+  const { worktopThickness } = await import('@/components/floormap/elevation/worktops');
+  assert.equal(worktopThickness(undefined), 30);
+  assert.equal(worktopThickness({ material: 'marble' }), 20);
+  assert.equal(worktopThickness({ material: 'stone' }), 20);
+  assert.equal(worktopThickness({ material: 'laminate' }), 30);
+  assert.equal(worktopThickness({ material: 'stone', thicknessMM: 30 }), 30);
+});

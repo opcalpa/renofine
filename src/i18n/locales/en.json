@@ -9053,9 +9053,9 @@
     "cutoutsHint": "A sink and hob standing on the run become cut-outs in the worktop. Move or swap them in the drawing.",
     "materials": {
       "laminate": "Laminate",
-      "wood": "Wood",
+      "marble": "Marble",
       "stone": "Stone",
-      "composite": "Composite",
+      "wood": "Wood",
       "steel": "Stainless steel"
     },
     "cutouts": {
@@ -9164,7 +9164,9 @@
     "noColour": "No colour chosen",
     "palette": {
       "common": "Common wall colours"
-    }
+    },
+    "url": "Product link",
+    "openUrl": "Open the link"
   },
   "snap": {
     "title": "Snapping",
