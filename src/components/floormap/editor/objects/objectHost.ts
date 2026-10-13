@@ -277,6 +277,56 @@ function followUpdates(child: FloorMapShape, host: FloorMapShape, offset: Object
   };
 }
 
+export type HostGapSide = 'left' | 'right' | 'below';
+
+/**
+ * Where a hosted child sits, as Avstånd measured in its host rather than to
+ * the wall: mm to the host's left and right side as seen from the front, and
+ * below to the host's underside (built in) or its top (standing on it). Null
+ * for a child turned in its host, which has no clean left and right.
+ */
+export function hostGaps(child: FloorMapShape, shapes: FloorMapShape[]): { host: FloorMapShape; gaps: Record<HostGapSide, number> } | null {
+  const at = objectHostOf(child);
+  const host = at ? shapes.find((s) => s.id === at.id) : undefined;
+  const hostW = host ? objectDimensionsMM(host)?.width : undefined;
+  const hostH = host ? objectHeightMM(host) : null;
+  const w = objectDimensionsMM(child)?.width;
+  if (!at || !host || !hostW || !hostH || !w || Math.abs(at.turn) > 0.5) return null;
+  const restsOn = at.aboveMM >= hostH - TOL_MM;
+  return {
+    host,
+    gaps: {
+      left: hostW / 2 + at.alongMM - w / 2,
+      right: hostW / 2 - at.alongMM - w / 2,
+      below: restsOn ? at.aboveMM - hostH : at.aboveMM,
+    },
+  };
+}
+
+/** The child's shape updates for `side` to measure `mm` in its host; it never leaves the host. */
+export function moveInHost(child: FloorMapShape, side: HostGapSide, mm: number, shapes: FloorMapShape[]): Partial<FloorMapShape> | null {
+  const found = hostGaps(child, shapes);
+  const at = objectHostOf(child);
+  if (!found || !at) return null;
+  const { host } = found;
+  const hostW = objectDimensionsMM(host)!.width;
+  const hostH = objectHeightMM(host)!;
+  const w = objectDimensionsMM(child)!.width;
+  const h = objectHeightMM(child) ?? 0;
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(Math.max(lo, hi), v));
+  const next = { ...at };
+  if (side === 'left') next.alongMM = clamp(mm, 0, hostW - w) - hostW / 2 + w / 2;
+  else if (side === 'right') next.alongMM = hostW / 2 - w / 2 - clamp(mm, 0, hostW - w);
+  else next.aboveMM = at.aboveMM >= hostH - TOL_MM ? hostH + clamp(mm, 0, RESTS_ON_MM) : clamp(mm, 0, hostH - h);
+  const byId = new Map(shapes.map((s) => [s.id, s]));
+  const wallOf: WallLookup = (id) => {
+    const s = byId.get(id);
+    return s?.type === 'wall' ? s : undefined;
+  };
+  const updates = followUpdates(child, host, next, wallOf);
+  return updates ? { ...updates, metadata: { ...updates.metadata, host: next } } : null;
+}
+
 const sameOffset = (a: ObjectHost, b: ObjectHost) =>
   a.id === b.id &&
   Math.abs(a.alongMM - b.alongMM) < 0.5 &&

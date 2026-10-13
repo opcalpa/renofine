@@ -13029,7 +13029,13 @@ blir täckremsa, och bredvid ett smalare barn blir det täckpaneler. Väggvyn oc
 annars försvann ugnen inne i skåpets låda. Enhetstest `hostFront` (3), e2e `planner-object-host` test 2 med
 skärmbilder (väggvy + 3D, SwiftShader). **Inte ändrat:** planen (ugnen ritas fortfarande ovanpå högskåpet sett
 uppifrån, som på Jossis plan där bara skåpet syns; avgör vid behov). Test 1 i samma fil flakar i långa seriekörningar
-(dubbelklicket), grönt 2/2 ensamt. **Kvar:** taket som värd (downlights), Avstånd mätt mot värden.
+(dubbelklicket), grönt 2/2 ensamt. **Kvar:** taket som värd (downlights).
+
+**Avstånd mätt mot värden klart 2026-10-13 (arbetshästen).** Sitter objektet i eller på ett annat visar Avstånd
+vänster, höger och under mätt i värden (`hostGaps`/`moveInHost` i `objectHost.ts`): ugnen 0 · 0 · 800 över
+högskåpets underkant, toppskåpet på kylen "under" = glipan över kylens topp. Skrivet mått flyttar barnet inom
+värden och aldrig ut ur den. Tipsraden säger "Mätt mot Högskåp 600". Enhetstest i `objectHost` (6), e2e-steg i
+`planner-object-host` test 1. **Kvar:** taket som värd (downlights).
 
 ---
 id: elevation-dimension-chain-along-objects

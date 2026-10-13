@@ -12,6 +12,15 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { getObjectDef } from '../editor/objects/objectModel';
 import { objectChildren, objectHostOf } from '../editor/objects/objectHost';
 import { Row } from './panelParts';
+import type { TFunction } from 'i18next';
+
+/** "Högskåp 600": the name and the width, as a joiner says it. */
+export const hostLabel = (s: FloorMapShape, t: TFunction) => {
+  const def = getObjectDef(s);
+  const name = s.name?.trim() || (def ? t(def.nameKey, def.name) : t('objectDetails.object', 'Objekt'));
+  const width = s.wallRelative?.width ?? def?.dimensions.width;
+  return width ? `${name} ${Math.round(width)}` : name;
+};
 
 export const HostRow = ({ shape, open, onToggle }: { shape: FloorMapShape; open: boolean; onToggle: (id: string) => void }) => {
   const { t } = useTranslation();
@@ -21,13 +30,7 @@ export const HostRow = ({ shape, open, onToggle }: { shape: FloorMapShape; open:
   const children = objectChildren(shape.id, shapes);
   if (!host && children.length === 0) return null;
 
-  /** "Högskåp 600": the name and the width, as a joiner says it. */
-  const nameOf = (s: FloorMapShape) => {
-    const def = getObjectDef(s);
-    const name = s.name?.trim() || (def ? t(def.nameKey, def.name) : t('objectDetails.object', 'Objekt'));
-    const width = s.wallRelative?.width ?? def?.dimensions.width;
-    return width ? `${name} ${Math.round(width)}` : name;
-  };
+  const nameOf = (s: FloorMapShape) => hostLabel(s, t);
   const openShape = (id: string) => {
     useFloorMapStore.getState().setSelectedShapeIds([id]);
     useEditorUiStore.getState().setObjectDetailsId(id);

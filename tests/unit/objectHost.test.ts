@@ -11,6 +11,8 @@ import { buildObjectSyncPatches } from '@/components/floormap/editor/geometry/ob
 import { worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
 import {
   buildHostSyncPatches,
+  hostGaps,
+  moveInHost,
   objectHostOf,
   remapHost,
   withHostedDescendants,
@@ -117,4 +119,28 @@ test('delete and copy take what is hosted along; a copy without its host drops i
   const alone = structuredClone(shapes[1]);
   remapHost(alone, new Map());
   assert.equal(objectHostOf(alone), null);
+});
+
+test('Avstånd in the host: sides and underside of the housing; typing one moves the child and keeps it in', () => {
+  const tall = onWall('tall', 'tall_cabinet', 1000, 600, 2100, 100);
+  const micro = onWall('micro', 'oven', 1050, 450, 400, 1300, 400);
+  let shapes = sync([wall, tall, micro], ['micro']);
+  assert.deepEqual(hostGaps(get(shapes, 'micro'), shapes)?.gaps, { left: 50, right: 100, below: 1200 });
+
+  const centre = moveInHost(get(shapes, 'micro'), 'left', 75, shapes)!;
+  shapes = sync(shapes.map((s) => (s.id === 'micro' ? { ...s, ...centre } : s)), ['micro']);
+  assert.equal(Math.round(get(shapes, 'micro').wallRelative!.distanceFromWallStart), 1075);
+  assert.deepEqual(hostGaps(get(shapes, 'micro'), shapes)?.gaps, { left: 75, right: 75, below: 1200 });
+
+  // Too low a number stops at the housing's bottom: it never leaves the host.
+  const down = moveInHost(get(shapes, 'micro'), 'below', -300, shapes)!;
+  shapes = sync(shapes.map((s) => (s.id === 'micro' ? { ...s, ...down } : s)), ['micro']);
+  assert.equal(Math.round(get(shapes, 'micro').wallRelative!.elevationBottom), 100);
+  assert.equal(objectHostOf(get(shapes, 'micro'))?.id, 'tall');
+
+  // On top of the fridge, "under" is the gap over its top.
+  const fridge = onWall('fridge', 'refrigerator', 2000, 600, 1850, 0);
+  const top = onWall('top', 'wall_cabinet', 2000, 600, 400, 1870, 600);
+  const onFridge = sync([wall, fridge, top], ['top']);
+  assert.equal(Math.round(hostGaps(get(onFridge, 'top'), onFridge)!.gaps.below), 20);
 });

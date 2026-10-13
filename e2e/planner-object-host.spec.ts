@@ -109,6 +109,17 @@ test('ugnen i högskåpet: följer med, raderas med, kopieras med, syns i Objekt
   await expect(row).toContainText(opened.includes(oven) ? 'Sitter iHögskåp 600' : 'InnehållerUgn 600');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/object-host-panel.png` });
 
+  // Avstånd on the oven is measured in the unit: sides 0, 800 over its underside. Typing 900 lifts it.
+  if (!opened.includes(oven)) await panel.getByTestId('object-host-link').first().click();
+  await expect(panel.getByTestId('row-object-gaps-value')).toContainText('under 800');
+  await panel.getByTestId('row-object-gaps-toggle').click();
+  const below = panel.getByTestId('object-gap-below');
+  await below.fill('900');
+  await below.press('Enter');
+  await expect.poll(async () => Math.round((await get(page, oven))!.wallRelative!.elevationBottom)).toBe(900);
+  expect((await get(page, oven))!.metadata?.host?.id).toBe(tall);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/object-host-gaps.png` });
+
   // Delete the unit: the oven goes too; one undo brings both back, still hosted.
   const count = (await shapes(page)).length;
   await page.evaluate((id) => window.__rfEditorDebug!.execute('shape.delete', { ids: [id] }), tall);

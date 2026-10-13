@@ -9042,9 +9042,11 @@
     "gaps": {
       "back": "Bak",
       "left": "Vänster",
-      "right": "Höger"
+      "right": "Höger",
+      "below": "Under"
     },
     "gapsHint": "Sett framifrån. Skriv ett mått så flyttas objektet dit.",
+    "gapsInHostHint": "Mätt mot {{host}}, sett framifrån. Skriv ett mått så flyttas objektet dit.",
     "gapsNone": "inget intill"
   },
   "wallDetails": {

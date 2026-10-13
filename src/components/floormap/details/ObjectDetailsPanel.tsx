@@ -43,7 +43,8 @@ import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { moveForGap, objectGaps, type GapSide } from '../editor/objects/objectGaps';
 import { SwitchLinksRow } from './SwitchLinksRow';
-import { HostRow } from './HostRow';
+import { HostRow, hostLabel } from './HostRow';
+import { hostGaps, moveInHost, type HostGapSide } from '../editor/objects/objectHost';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -168,6 +169,8 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const gaps = useMemo(() => objectGaps(shape, shapes, planId), [shape, shapes, planId]);
+  const hosted = useMemo(() => hostGaps(shape, shapes), [shape, shapes]);
+  if (hosted) return <HostGapsRow shape={shape} hosted={hosted} disabled={disabled} open={open} onToggle={onToggle} />;
   if (!gaps) return null;
   const label = (side: GapSide) => t(`objectDetails.gaps.${side}`, side);
   // Left and right first, as you face it; flush against the wall behind (0) is the usual case and goes unsaid.
@@ -195,6 +198,46 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
         ))}
       </div>
       <p className="mt-2 text-[11px] text-gray-400">{t('objectDetails.gapsHint', 'Sett framifrån. Skriv ett mått så flyttas objektet dit.')}</p>
+    </Row>
+  );
+};
+
+/**
+ * Avstånd for an object in or on another: measured in the host (the oven to
+ * the housing's sides and underside), since that is what the joiner sets.
+ */
+const HostGapsRow = ({
+  shape,
+  hosted,
+  disabled,
+  open,
+  onToggle,
+}: {
+  shape: FloorMapShape;
+  hosted: NonNullable<ReturnType<typeof hostGaps>>;
+  disabled: boolean;
+  open: boolean;
+  onToggle: (id: string) => void;
+}) => {
+  const { t } = useTranslation();
+  const order: HostGapSide[] = ['left', 'right', 'below'];
+  const label = (side: HostGapSide) => t(`objectDetails.gaps.${side}`, side);
+  const { gaps } = hosted;
+  const summary = `${order.map((side) => `${label(side).toLowerCase()} ${mmText(gaps[side])}`).join(' · ')} mm`;
+  const setGap = (side: HostGapSide, mm: number) => {
+    const updates = moveInHost(shape, side, mm, useFloorMapStore.getState().shapes);
+    if (updates) execute('shape.update', { id: shape.id, updates });
+  };
+  return (
+    <Row id="object-gaps" label={t('objectDetails.gapsTitle', 'Avstånd')} value={summary} open={open} onToggle={onToggle}>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+        {order.map((side) => (
+          <MmField key={side} label={label(side)} value={gaps[side]} min={0} disabled={disabled} testId={`object-gap-${side}`} onCommit={(mm) => setGap(side, mm)} />
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-gray-400">
+        {t('objectDetails.gapsInHostHint', 'Mätt mot {{host}}, sett framifrån. Skriv ett mått så flyttas objektet dit.', { host: hostLabel(hosted.host, t) })}
+      </p>
     </Row>
   );
 };

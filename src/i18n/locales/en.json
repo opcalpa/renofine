@@ -9042,9 +9042,11 @@
     "gaps": {
       "back": "Back",
       "left": "Left",
-      "right": "Right"
+      "right": "Right",
+      "below": "Below"
     },
     "gapsHint": "Seen from the front. Type a distance and the object moves there.",
+    "gapsInHostHint": "Measured against {{host}}, seen from the front. Type a distance and the object moves there.",
     "gapsNone": "nothing beside it"
   },
   "wallDetails": {
