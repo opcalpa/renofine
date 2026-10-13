@@ -12028,7 +12028,7 @@ redan renderar planen på startsidan. Nej, den navigerar till /start.
 
 ---
 id: cabinet-front-drawers
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, väggvy, kök, grammatik, fran-test, pelare-basal]
 created: 2026-10-13
@@ -12050,6 +12050,13 @@ här". I dag ritar väggvyn varje underskåp som dörrar. Grammatiken har bara `
 indelning gör att ritningen inte ser ut som köket man beställt.
 
 **Motbevisförsök:** sökte efter drawer/låda i grammatiken och reglerna. Finns inte.
+
+**Klart 2026-10-13 (arbetshästen, natten), f3db16f2:** `CabinetFront` i grammatiken (`doors`/`drawers`/
+`drawerDoors`), val **Front** i Utseende-raden (en och flera). Lådor: 3 (grund överst, 20/40/40 %) eller 2 under
+600 mm front; låda över dörrar = en låda ≤ 200 mm. Lådhandtag ligger tvärs (`handlePrim(..., horizontal)`).
+**Avvikelse:** standard lådor från **800 mm**, inte 600 som kortet föreslog — 600 är standardmodulen och skulle ha
+ändrat varje befintligt underskåp; Carl sa "breda köksskåp". Säg till om 600 ska gälla. Bara underskåp på golvet
+(väggskåp och högskåp har alltid dörrar). Fronten i 3D: [[planner-3d-grammar-fronts]].
 
 ---
 id: kitchen-appliances-named-and-drawn
@@ -12088,6 +12095,13 @@ avlopp, el för spis och fläktkanal ska fram. "Vitvara" ger inget av det.
 **Motbevisförsök:** kollade om typen redan går att byta i panelen (sökte efter byt typ/swap i
 details och editor). Hittade inget.
 
+**Delvis klart 2026-10-13 (arbetshästen, natten), f3db16f2:** punkt 1 "byt typ" byggd: raden **Typ** överst i
+Objektdetaljer och i panelen för flera (`details/ObjectTypeRow.tsx`, `editor/objects/objectRetype.ts`). Bredd, djup
+och plats behålls; höjd och höjd över golv blir den nya typens (importen vet dem aldrig); ett namn ingen valt
+("Vitvara", typens eget) byts, ett eget namn står kvar. Ett ångra-steg, även för flera. Punkt 2–4 fanns redan i
+grammatiken (kodläst + skärmbild): integrerad diskmaskin = skåplucka med DM, diskhon har kran, ugnen lucka, hällen
+en kant i bänkskivan. **Kvar:** 5 "Fyll raden" med överskåp, 6 helhöjdsskåp med toppskåp.
+
 ---
 id: cabinet-plinth-height-and-run
 status: todo
@@ -12115,6 +12129,13 @@ bänkskivans höjd, som snickaren behöver veta.
 
 **Motbevisförsök:** kollade om sockeln redan kan stängas av per skåp: ja (`plinth: false`), men höjden
 är fast och det finns ingen radlogik.
+
+**Delvis klart 2026-10-13 (arbetshästen, natten), f3db16f2:** sockelhöjd per skåp (`metadata.plinthMM`:
+ben/100/150/200), val **Sockel** i Utseende (en och flera → hela raden på en gång). I väggvyn ritas EN sockel under
+varje rad golvskåp/integrerade vitvaror (`plinthPrims` i `elevation/worktops.ts`, `ElevationPlinths` ritas efter
+skåpen och täcker deras skarvar); fristående vitvaror och skåp på ben bryter raden. **Kvar (beslut):** "skåpen lyfts
+med sockeln" — i dag ligger sockeln INOM skåpets höjd (frontens höjd minskar), så bänkskivan står still. Att lyfta
+skåpet ändrar bänkskivans höjd, vilket är snickarens fråga; avgörs med Carl. Indrag/sockel i 3D ej gjort.
 
 ---
 id: cabinet-worktop-selectable
@@ -12145,7 +12166,7 @@ inte en bugg. Kortet föreslår att ändra beslutet utan att göra skivan frist�
 
 ---
 id: planner-qa-sprint-2026-10
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, kvalitet, e2e, 3d, import, pelare-basal]
 created: 2026-10-13
@@ -12167,6 +12188,15 @@ ger, och två test är ostadiga (`planner-opening-details`, zoom i floorplanner)
 
 **Motbevisförsök:** körde hela planner-sviten seriellt 2026-10-12, 78/78 gröna — täckningsluckorna är
 verkliga (kartläggning per funktionsområde), inte röda test.
+
+**Klart 2026-10-13 natt (arbetshästen):** 1 copy (9 språk, 30a4b04f) · 2 3D-e2e via SwiftShader + `__rf3dScene`
+(94c3132c) · 3 `npm run test:unit` utan nya paket, 26 test (f342d0e0) — **fynd: mörkt rutnät (rutat papper) togs bort
+men diagonalpasset lade tillbaka det**, fixat, eval B1–B3/H1–H4 identiskt · 4 last-save-wins (1b94f1b1, verifierat
+skarpt med motprov) · 5 ostadiga test: zoomtestet var en riktig bugg (demots sparbesked utlöstes av laddningen och
+låg över zoomknapparna, c8e4c1b4); `planner-opening-details` 12/12 i rad, inte ostadigt längre. Bonus: demots röda
+"Kunde inte spara rummet" (4508928e), två föråldrade test (`demo-planner-save`, `worker-wall-resolution`) efter
+gårdagens teckenförklaring och radpaneler. Helsviten: se current-status. Kvar kända röda: `language-switching`,
+`pwa-share-target` (sedan tidigare, orsak ej undersökt).
 
 ---
 id: planner-3d-daylight-and-ceiling
@@ -12248,3 +12278,19 @@ som ritar varje dag kallar "kan inte leva utan". Använd `docs/intervjukit-2026-
 väggvyn + ordna + 3D, fråga vad de gör i dag och vad ritningen ska ge ifrån sig (materiallista,
 offert, kund-ja). Utfall loggas i kortet; inga feature-kort ur samtalen, bara anteckningar tills fem
 är gjorda.
+
+---
+id: planner-toasts-cover-the-canvas
+status: todo
+priority: P3
+tags: [floorplanner, toasts, designbeslut, carl, pelare-basal]
+created: 2026-10-13
+---
+## Toasts ligger över ritytan och zoomknapparna nere till höger
+
+Sett 2026-10-13 natt: toasts (nere till höger, desktop) täcker planerarens zoomknappar, Renaidas knapp och den del
+av ritytan där man drar. Ett drag som slutar under en toast tappas. Jag flyttade dem 80 px upp — då låg de mitt i
+ritytan i stället (golvzon-testet föll) — och backade. **Designval för Carl:** i planeraren uppe i mitten under
+verktygsraden, till vänster om zoomen, eller kortare visningstid. **Motbevisförsök:** kollade om zoomtestets fel
+bara var toastens timing — delvis (sparbeskedet kom vid laddning, fixat), men en riktig ändring visar fortfarande
+toasten där.
