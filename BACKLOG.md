@@ -12767,8 +12767,8 @@ panelen för flera, Väggdetaljer, Golvdetaljer. Skripten och skärmbilder sida 
 ---
 id: kitchen-integrated-appliances-facit
 status: todo
-priority: P2
-tags: [floorplanner, väggvy, kök, vitvaror, facit, pelare-basal]
+priority: P1
+tags: [floorplanner, väggvy, kök, vitvaror, facit, pelare-basal, carl-request]
 created: 2026-10-13
 ---
 ## Integrerade vitvaror ritas som Jossi ritar dem: ugn i skåpet, hög frys, dörrsvängar
@@ -12788,11 +12788,20 @@ Från facit ([[elevation-parity-jossi-kitchen-bathroom]]), skärmbild `renofine-
 **Motbevisförsök:** kollade [[kitchen-appliances-named-and-drawn]] (klart): det gav typbyte, DM-front,
 kran och ⌥U men inte ugn i skåp, hög frys eller svängar.
 
+**Carl 2026-10-13: ja, fixa.** Tre principer som styr bygget: (a) *aldrig dubbla lager ovanpå varandra*:
+ugnen TAR ÖVER sin del av fronten i stället för att läggas ovanpå; samma regel för DM-front, mikro i
+överskåp, ho i bänkskiva. (b) Kyl och frys i **standardutföranden hel/halv**: hel 600 × 1 850–2 000
+(helhöjd, med eller utan toppskåp), halv 600 × 850 (bänk), plus kyl/frys-kombi; valet är en TYP i
+Objektdetaljer, inte en inskriven höjd. (c) **Dörrsvängen spåras** som egenskap (gångjärn vänster/höger),
+"så de inte monteras felaktigt": streckad i planen, och står i Arbetarvyn och beställningen ("kyl 600,
+gångjärn höger"). Ventilation är större än en markering på fronten och lyfts ut till
+[[ventilation-sheet-and-objects]]; galler och fläkt i skåp blir objekt där, med en markering här.
+
 ---
 id: site-built-shelf-as-one-object
 status: todo
-priority: P3
-tags: [floorplanner, väggvy, kök, snickeri, facit, pelare-smart]
+priority: P2
+tags: [floorplanner, väggvy, kök, snickeri, facit, pelare-smart, carl-request]
 created: 2026-10-13
 ---
 ## Platsbyggd hylla som ett objekt: sidor, hyllplan och delare ur ett mått
@@ -12805,11 +12814,23 @@ Men det kräver rätt ordning (sidan mot väggen först, sedan planen, sedan and
 **Motbevisförsök:** `furniture_bookshelf` har hyllplan ur höjd men inga delare och är en lös möbel.
 Vänta på samtalen innan det byggs: är platsbyggt snickeri vanligt hos firmorna?
 
+**Carl 2026-10-13 (ersätter "vänta på samtalen"):** platsbyggt ska gå att rita med mm-precision, och det
+är bredare än hyllan: platsbyggda hyllor (kökshyllan med vinfack), täcksidor, soffor, elementskydd, egna
+elskåp ("mina elskåp vill jag testa rita ut själv"). Element (radiator) saknas helt som objekt och måste
+finnas, elementskyddet står framför det → första satsen i [[object-library-intake-flow]].
+**Omtolkat förslag:** inte EN hylltyp utan en *platsbyggt-modell*: ett objekt = en grupp skivor med
+inbördes mått (sida, plan, delare, front, täcksida), så kökssoffan, hyllan, elementskyddet och elskåpet
+är samma sak med olika skivor. Steg 1: "gruppera till ett objekt" av egna skivor (ritade med dagens
+Avstånd-fält), gruppen flyttas, kopieras och måttsätts som ett; väggvyn och kaplistan ritar skivorna.
+Steg 2: parametrar på gruppen (antal fack, delare i rutnät = vinfack, spaltgaller = elementskydd, lucka =
+elskåp) som genererar skivorna, så tio dialoger blir en. **Motbevisförsök steg 1:** är gruppering bara
+flermarkering? Nej, gruppen har ett mått och en kaplista, och överlever en omladdning.
+
 ---
 id: bathroom-wet-room-objects
 status: todo
-priority: P2
-tags: [floorplanner, väggvy, badrum, bibliotek, facit, pelare-basal]
+priority: P1
+tags: [floorplanner, väggvy, badrum, bibliotek, facit, pelare-basal, carl-request]
 created: 2026-10-13
 ---
 ## Våtrummets objekt: vägghängd WC, spolplatta, handdukstork, duschset, nisch, spegel
@@ -12823,6 +12844,10 @@ Badrummet gick till hälften; resten är objekt som saknas, inte motorn:
 - Nedsänkta tvättställ i kommoden (i dag skålar ovanpå).
 **Motbevisförsök:** grep i biblioteket (`plumbing.ts`, `furniture.ts`): toalett, handfat, dusch, badkar,
 golvbrunn, tvättmaskin. Inget av ovan.
+
+**Carl 2026-10-13: lägg till alltihop.** Och det viktigare: "objekt kommer inkomma konstant, vi behöver
+ett bra flöde för att utöka biblioteket" → [[object-library-intake-flow]]. Det här kortet är första
+satsen genom det flödet, så bygg flödet samtidigt som satsen, inte före.
 
 ---
 id: plan-ceiling-lamps-cover-fixtures
@@ -12840,3 +12865,65 @@ karet i "Alla lager". Jossi ritar downlights som små cirklar på ett eget takbl
 dolda, på El & tak synliga. Hör ihop med [[electrical-symbols-standard-and-switch-links]] och
 [[plan-sheets-as-filters]].
 **Motbevisförsök:** är det bara Alla lager? Nej, rutan är objektets egen storlek och kategorifärg.
+
+**Varför orange (kodläst 2026-10-13):** inte symbolen. `CEILING_LAMP.floorPlanSymbol` är en hårfin cirkel
+med kryss, 300 mm. Rutan är *fackfärgsdynan* i `editor/render/ObjectsLayer.tsx` (rad 174–215): varje
+objekt UTAN grammatik får fotavtrycket fyllt med yrkeskategorins färg (el = amber `#f59e0b` i 12 %) plus
+kontur, för att spegla Arbetarvyns färgspråk. Lamporna i facit var 400 mm (Jossis downlights ritade som
+Taklampa), så dynan blev en 400-ruta över kommoden. Belysning är de enda vanliga objekten utan grammatik,
+så dynan syns nästan bara på el. **Carl 2026-10-13:** vi har ett universellt taklampobjekt, men det har
+bara varit el-anvisning; planerna ska kunna visa BÅDE själva lampdesignobjektet (armaturen i verklig
+storlek, som en möbel) OCH den utritade el-anvisningen (SS-EN-ikonen). **Förslag (ersätter ovan):**
+(1) belysning blir grammatikobjekt (`kind: 'light'`, ingen dyna) med två ritsätt som bladet väljer:
+*design* = fotavtryck i verklig storlek, hårfin kontur, på Planritning och i 3D; *symbol* = standardikonen
+på El & tak; (2) egna typer: downlight (Ø 70–90), spot, spotskena, vägglampa, pendel, så Jossis takplan
+inte ritas med 400-lampor; (3) fackfärgsdynan bara på Alla lager, aldrig på ett blad, och tunnare (kontur
+utan fyllning). (1)–(2) byggs tillsammans med [[electrical-symbols-standard-and-switch-links]], som är
+nästa jobb; (3) är en rad.
+
+---
+id: ventilation-sheet-and-objects
+status: todo
+priority: P2
+tags: [floorplanner, blad, ventilation, bibliotek, pelare-basal, carl-request]
+created: 2026-10-13
+---
+## Ventilation som eget blad: don, galler, fläkt och kanaldragning över samma plan
+
+Carl 2026-10-13: "ventilation är ett viktigt lager generellt och kanske inte bara visuellt ska synas utan
+finnas med i ett heltäckande ventilationsplan, såsom en el-plan". Jossis kök: fläkt i överskåpet ("prepare
+electricity inside cupboard"), galler i skåptopp och sockel ("ventilation cut on site"). **Kodläst:**
+biblioteket har bara `range_hood`; inga don, galler eller kanaler; bladregistret (`editor/sheets.ts`) har
+Planritning · Golv · El & tak och tar ett nytt blad som en rad. **Förslag:** (1) objekt: frånluftsdon,
+tilluftsdon, galler (sockel/skåptopp/vägg), fläktutlopp i vägg, kanal som linje med dimension (Ø 100/125),
+alla med höjd över golv som el; (2) blad "Ventilation" i registret med egen legend, dolt på Planritning;
+(3) i Arbetarvyn för ventilationsfirman: per rum "1 frånluftsdon i tak, fläkt kanal Ø 125 till yttervägg".
+Hör ihop med [[plan-sheets-as-filters]] (bladen per yrkesgrupp) och [[kitchen-integrated-appliances-facit]].
+**Motbevisförsök:** behöver hemägaren det? Nej, men OVK och bygglov kräver det, och ventilationsfirman är
+en yrkesgrupp som i dag får ingenting från planen. Litet första steg: bara objekten + bladet, ingen
+flödesberäkning.
+
+---
+id: object-library-intake-flow
+status: todo
+priority: P1
+tags: [floorplanner, bibliotek, objekt, verktyg, pelare-basal, carl-request]
+created: 2026-10-13
+---
+## Nytt objekt i biblioteket på en kvart: ett flöde, en fil, ett test
+
+Carl 2026-10-13: "kommer inkomma objekt konstant som vi behöver ha bra flöde för att utöka biblioteket".
+Facit mot Jossi gav 15+ saknade objekt på två rum. **Kodläst:** ett objekt i dag = definition i
+`objectLibrary/definitions/*.ts` + grammatikregel i `grammar/*Rules.ts` + i18n-nyckel i fem språk + tags
++ ev. väggvy-/3D-specialfall + e2e; inget av det är samlat, så ett objekt kostar en timme och glöms i
+något lager (bokhyllan syns i plan men inte i 3D, spegeln är en låda). **Förslag:** (1) EN mall per
+objekt: id, namn (sv/en), kategori, mått, grammatik-kind + parametrar, väggbeteende, tags; allt annat
+härleds; (2) `npm run object:check` som ritar varje objekt i plan, väggvy och 3D till en kontaktkarta
+(PNG) så ett nytt objekt synas med ögonen innan det commitas, "gör inget fult"; (3) i18n: saknad
+översättning faller tillbaka på svenska i stället för att stoppa; (4) i appen: "Saknar du ett objekt?"
+i bibliotekspanelen som skriver ett backlog-kort med rummet och måttet (Renaida-rutan senare).
+**Första satsen genom flödet:** våtrummet ([[bathroom-wet-room-objects]]), element (radiator) och
+elementskydd, vägglampa/spot/skena/downlight ([[electrical-symbols-standard-and-switch-links]]),
+ventilationsdon och galler ([[ventilation-sheet-and-objects]]), spolplatta, nisch, glasvägg, hög frys.
+**Motbevisförsök:** är det bara "skriv fler definitioner"? Nej: det som gör objekt dyra är att varje vy
+har egna specialfall; mallen + kontaktkartan tvingar fram att ALLA vyer ritar ur grammatiken.
