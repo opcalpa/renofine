@@ -12320,3 +12320,23 @@ ritytan i stället (golvzon-testet föll) — och backade. **Designval för Carl
 verktygsraden, till vänster om zoomen, eller kortare visningstid. **Motbevisförsök:** kollade om zoomtestets fel
 bara var toastens timing — delvis (sparbeskedet kom vid laddning, fixat), men en riktig ändring visar fortfarande
 toasten där.
+
+---
+id: carl-review-night-2026-10-13
+status: todo
+priority: P1
+tags: [carl, floorplanner, granskning, pelare-visuell]
+created: 2026-10-13
+---
+## Carl: sex beslut efter nattpasset 13 okt
+
+1. **Push:** 16 commits ligger lokalt (allt grönt utom två gamla röda e2e). Säg "pusha".
+2. **Döm 3D-känslan:** `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-13-3d-dagsljus-tak/jamfor.html`
+   (dagsljus + tak, tre kameror före/efter) och `fronter-i-3d.png` (lådor/dörrar/DM i 3D). Ja → korten
+   `planner-3d-daylight-and-ceiling` och `planner-3d-grammar-fronts` stängs.
+3. **Lådor som standard från 800 mm** (inte 600 som kortet föreslog — annars ändras varje befintligt underskåp)?
+4. **Sockeln:** ligger nu inom skåpets höjd (bänkskivan står still). Ska en högre sockel i stället lyfta skåpet och
+   bänkskivan?
+5. **Toasts i planeraren:** de täcker ritytan nere till höger (`planner-toasts-cover-the-canvas`). Uppe i mitten?
+6. **Fem samtal** med köks-/badrumsfirmor (`user-research-planner-pros-five-calls`) — underlag: ritningen matar i dag
+   bara yta + omkrets till estimatet (`planner-feeds-estimate-verify`).
