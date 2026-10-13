@@ -12626,3 +12626,57 @@ de berörda formerna i valt blad; (3) revisionsraden i ritningshuvudet vid expor
 (`sheet-export-with-title-block`); (4) Kundvy/Arbetarvy: "ändrat sedan du senast såg ritningen".
 **Motbevisförsök:** är det Ångra-historiken? Nej, den är per session och försvinner; versioner är
 namngivna, delade punkter i tiden. Efter samtalen: fråga om firmorna skickar reviderade ritningar.
+
+---
+id: elevation-parity-jossi-kitchen-bathroom
+status: todo
+priority: P1
+tags: [floorplanner, väggvy, kök, badrum, facit, fran-test, pelare-basal, pelare-visuell]
+created: 2026-10-13
+---
+## Facit: rita om Jossis köks- och badrumsblad i appen och lista det som inte går
+
+Carl 2026-10-13: "har vi kört igenom väggvy som Jossi gjort i badrum och köket? Köket innehåller ju
+custom bokhylla längst till höger, höger om frysen". Inget kort har jämfört väggvyn mot Jossis blad.
+Bladen: /Users/calpa/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/ (Kitchen.pdf rev A
+2025-08-11, Bathroom.pdf rev D 2025-08-11, WC.pdf).
+
+**Metod:** rita köket och badrummet i testprojektet från noll med appens verktyg, lägg väggvyn bredvid
+Jossis elevation i samma skala, och för varje element nedan skriv: går / går fult / går inte. Det som
+inte går blir ett eget kort med skärmbild före. Det här är vårt facit för "kan Renofine rita det en
+arkitekt ritar".
+
+**Köket (elevation AA, BB, detalj C, plan 1:20) — vad som finns på bladet:**
+- underskåp 800·600·600·600·800 med 13 mm glipor, lådor/dörrar, integrerad DM, Smeg-ugn i raden
+- diskho med kran, stenskiva, uttag på stänkskivan 1 140 mm över golv (centrerade mellan skåp)
+- överskåp över hela raden, fläkt i överskåpet ("prepare electricity inside cupboard"),
+  ventilationsgaller i skåptoppen och i sockeln ("ventilation cut on site")
+- kyl (RF) och frys (F) i helhöjd 600+600 med toppskåp, dörrsvängar i planen
+- **platsbyggd ekhylla höger om frysen:** öppna fack med vertikala delare, uttag inne i hyllan,
+  glasvägg intill, låg vägg i linje med bänken (detalj C, 1:10)
+- sockel "built on site, painted to match cabinet" längs hela raden
+- kökssoffan i planen (streckad, egen ritning: Köks soffa rev A)
+
+**Badrummet (elevation AA–DD, plan, takplan):**
+- kakel i rutmönster till en höjd, målat ovanför; kaklad hylla bakom kommoden
+- kommod med två lådor och två tvättställ, spegel med två lampor, vägghängd WC med spolplatta
+- inbyggt badkar, duschset och takdusch, nischer i väggen med mått, handdukstork
+- dörr med svängriktning, uttag med höjdmått, vägglampor 2 050 mm CC AFFL
+- takplan: nedsänkt tak med downlights, golvvärme i planen, revisionsmoln
+
+**Vet vi redan (kodläst 2026-10-13):** biblioteket saknar handdukstork, spegel, vägglampa, spot och
+downlight, duschset/takdusch, spolplatta, nisch, glasvägg och ventilationsgaller. Bokhylla finns bara
+som lös möbel (`furniture_bookshelf`, hyllplan ur höjd), inte som platsbyggd med vertikala delare.
+Eget objekt i alla material finns ([[custom-slabs-in-every-material]]), så ekhyllan kan troligen ritas
+som skivor; facit avgör om det blir snyggt nog. Täcks redan av egna kort: fronter
+([[cabinet-front-drawers]]), sockel ([[cabinet-plinth-height-and-run]]), bänkskiva och kaplista,
+el-symboler ([[electrical-symbols-standard-and-switch-links]]), takplan och rumsblad
+([[plan-sheets-as-filters]]), revisionsmoln.
+
+**Varför det spelar roll:** Jossis blad är det en snickare och en elektriker faktiskt jobbar efter.
+Kan vi inte rita dem är väggvyn en skiss, inte en ritning. Det är också demon i de fem samtalen med
+köks- och badrumsfirmor.
+
+**Motbevisförsök:** letade efter ett befintligt paritetskort (Kitchen.pdf, Bathroom, bokhylla, facit
+i backloggen). Det som finns är planfacit (`floorplan-facit-v3-korridor-wc`) och bladkort, inget
+som jämför väggvyerna element för element.
