@@ -133,10 +133,18 @@ export function wallGapAround(selfId: string, rel: WallRel, shapes: FloorMapShap
 function obstacles(f: WallFrame, neighbours: WallRel[], start: number, end: number) {
   let left = f.insets.start;
   let right = f.lengthMm - f.insets.end;
+  // A neighbour belongs to the side its centre is on, so one that overlaps by a
+  // few millimetres still counts as the neighbour (a negative gap) instead of
+  // vanishing — typing "0" must close up to it, not jump past it. One that
+  // mostly overlaps (a sink in its cabinet) stands with it, not beside it.
+  const mid = (start + end) / 2;
   for (const n of neighbours) {
-    const nEnd = n.distanceFromWallStart + n.width;
-    if (nEnd <= start + 1) left = Math.max(left, nEnd);
-    if (n.distanceFromWallStart >= end - 1) right = Math.min(right, n.distanceFromWallStart);
+    const nStart = n.distanceFromWallStart;
+    const nEnd = nStart + n.width;
+    const overlap = Math.min(end, nEnd) - Math.max(start, nStart);
+    if (overlap > Math.min(end - start, n.width) / 2) continue;
+    if (nStart + n.width / 2 < mid) left = Math.max(left, nEnd);
+    else right = Math.min(right, nStart);
   }
   return { left, right };
 }

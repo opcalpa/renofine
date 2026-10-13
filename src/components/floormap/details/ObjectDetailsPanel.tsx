@@ -25,7 +25,7 @@ import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
 import { cabinetFront, frontIsChoice, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
 import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
-import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, plinthUpdates, type ObjectSize } from '../editor/objects/objectSize';
+import { MIN_TYPED_MM, isSizedObject, objectSize, objectSizeUpdates, plinthUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
@@ -435,8 +435,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           onToggle={toggle}
         >
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-            <MmField label={t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_OBJECT_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
-            <MmField label={t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_OBJECT_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
+            <MmField label={t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
+            <MmField label={t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
             <MmField label={t('objectDetails.height', 'Höjd')} value={size.height} min={10} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
             <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />
           </div>

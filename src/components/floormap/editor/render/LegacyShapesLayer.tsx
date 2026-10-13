@@ -165,7 +165,9 @@ const PlanZones: React.FC<{ rooms: FloorMapShape[]; zoom: number; showSurfaces: 
   showSurfaces,
   showPatterns,
 }) => {
-  const active = useEditorUiStore((s) => (s.roomPanelId ? { roomId: s.roomPanelId, zoneId: s.roomPanelZoneId } : null));
+  // Two primitives, not one object: a fresh object per read makes React re-render forever while Golvdetaljer is open.
+  const activeRoomId = useEditorUiStore((s) => s.roomPanelId);
+  const activeZoneId = useEditorUiStore((s) => s.roomPanelZoneId);
   if (!rooms.some((r) => r.floorZones?.length)) return null;
   return (
     <Group
@@ -186,7 +188,7 @@ const PlanZones: React.FC<{ rooms: FloorMapShape[]; zoom: number; showSurfaces: 
             zone={zone}
             labelAt={zoneLabelPoint(zone, rooms)}
             zoom={zoom}
-            active={active?.roomId === room.id && active.zoneId === zone.id}
+            active={activeRoomId === room.id && activeZoneId === zone.id}
             showSurfaces={showSurfaces}
             showPatterns={showPatterns}
           />

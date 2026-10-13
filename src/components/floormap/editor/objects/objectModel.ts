@@ -301,8 +301,12 @@ export function trySnapObjectToWall(
     if (along < -width / 2 || along > L / ppm + width / 2) continue;
     const gap = Math.abs(perp) - depth / 2 - wallHalfThicknessMM(wall);
     if (gap > captureMm) continue;
-    // The current host wins a tie, so an object in a corner does not flip walls.
-    const score = existing?.wallId === wall.id ? -Infinity : Math.abs(gap);
+    // A negative gap is the pointer AT the wall (the box would reach into it):
+    // that wall is the closest, not the farthest. Among walls the box already
+    // reaches, the one the pointer is nearest wins, so a drop against the long
+    // wall in a corner stays on the long wall. The current host wins a tie, so
+    // an object in a corner does not flip walls.
+    const score = existing?.wallId === wall.id ? -Infinity : Math.max(gap, 0) + (Math.abs(perp) - wallHalfThicknessMM(wall)) * 1e-3;
     if (!best || score < best.score) best = { wall, along, perp, score };
   }
   if (!best) return null;

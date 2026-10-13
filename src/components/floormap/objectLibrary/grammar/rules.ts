@@ -156,18 +156,19 @@ function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext
 const DRAWERS_FROM = 600;
 
 /**
- * Whether the cabinet's face is a choice at all: a base unit standing on the
- * floor. Wall cabinets and tall units always have doors.
+ * Whether the cabinet's face is a choice at all: a base unit, on the floor or
+ * hung below a metre. Wall cabinets and tall units always have doors.
  */
 export function frontIsChoice(spec: GrammarSpec | undefined, { d: h }: GrammarDims, ctx: GrammarContext): boolean {
-  if (spec?.kind !== 'cabinet' || spec.doors !== undefined || isOverhead(ctx) || ctx.bottomMM >= 50) return false;
+  // A wall-hung vanity (a bathroom kommod 400 mm up) is a base unit too; only wall cabinets are not.
+  if (spec?.kind !== 'cabinet' || spec.doors !== undefined || isOverhead(ctx)) return false;
   return h < TALL_FROM;
 }
 
-/** The face a base cabinet gets: the user's pick, else drawers from 600 mm unless it keeps doors. */
+/** The face a base cabinet gets: the user's pick, else drawers from 600 mm on the floor unless it keeps doors. */
 export function cabinetFront(spec: GrammarSpec | undefined, dims: GrammarDims, ctx: GrammarContext): CabinetFront {
   if (!frontIsChoice(spec, dims, ctx)) return 'doors';
-  return ctx.front ?? (dims.w >= DRAWERS_FROM && !ctx.keepsDoors ? 'drawers' : 'doors');
+  return ctx.front ?? (ctx.bottomMM < 50 && dims.w >= DRAWERS_FROM && !ctx.keepsDoors ? 'drawers' : 'doors');
 }
 
 /** Drawers stacked across the full width; a shallow top drawer, deeper ones under it. Handles lie across. */

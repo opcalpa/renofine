@@ -3203,11 +3203,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         const node = e.target;
                         const wallBottom = visualization.wallY + visualization.wallHeight;
                         const minY = visualization.wallY; // Can't go above wall top
-                        const maxY = wallBottom - displayHeight; // Can't go below floor
+                        const maxY = wallBottom - pos.height; // Can't go below floor
 
                         // Also constrain horizontal to wall bounds
                         const minX = visualization.wallX;
-                        const maxX = visualization.wallX + visualization.wallWidth - displayWidth;
+                        const maxX = visualization.wallX + visualization.wallWidth - pos.width;
 
                         let constrainedY = Math.max(minY, Math.min(maxY, node.y()));
                         let constrainedX = Math.max(minX, Math.min(maxX, node.x()));
@@ -3284,16 +3284,21 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                           const scaleX = displayWidth / vbWidth;
                           const scaleY = displayHeight / vbHeight;
                           const mmScale = visualization.effectiveScale;
-                          const grammarW = displayWidth / mmScale;
-                          const grammarH = displayHeight / mmScale;
+                          // A drawn object is drawn at its true size — a 20 mm shelf board
+                          // stays 20 mm; only the hit area grows to the 20 px minimum,
+                          // around the drawing rather than down through the floor.
+                          const grammarW = pos.width / mmScale;
+                          const grammarH = pos.height / mmScale;
+                          const hitX = unifiedDef.grammar ? (pos.width - displayWidth) / 2 : 0;
+                          const hitY = unifiedDef.grammar ? (pos.height - displayHeight) / 2 : 0;
 
                           return (
                             <>
                               {/* Hit area for drag/selection; the selection reads as a thin
                                   outline, never a fill or a shadow on the drawing. */}
                               <Rect
-                                x={0}
-                                y={0}
+                                x={hitX}
+                                y={hitY}
                                 width={displayWidth}
                                 height={displayHeight}
                                 fill="rgba(0,0,0,0.001)"

@@ -34,7 +34,10 @@ export interface ObjectSize {
   bottom: number | null;
 }
 
+/** The smallest size a drag handle stops at, so an object never collapses under the pointer. */
 export const MIN_OBJECT_MM = 50;
+/** The smallest size you may TYPE: a board in a site-built shelf is 16–22 mm. */
+export const MIN_TYPED_MM = 10;
 
 export function objectSize(shape: FloorMapShape): ObjectSize | null {
   if (isUnifiedObjectShape(shape)) {

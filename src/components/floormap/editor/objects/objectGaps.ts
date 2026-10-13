@@ -93,6 +93,8 @@ export function moveForGap(shape: FloorMapShape, side: GapSide, mm: number, shap
     if (side === 'back') next.perpendicularOffset = plus ? half + mm : -half - rel.depth - mm;
     else if ((side === 'left') === plus) next.distanceFromWallStart = span.lo + mm;
     else next.distanceFromWallStart = span.hi - mm - rel.width;
+    // A gap larger than the room there stops at the next thing; never through it.
+    next.distanceFromWallStart = Math.max(span.lo, Math.min(span.hi - rel.width, next.distanceFromWallStart));
     const placed = worldFromWallRelative(next, wall);
     return placed ? { center: placed.center, rotation: placed.rotation, wallRelative: next } : null;
   }

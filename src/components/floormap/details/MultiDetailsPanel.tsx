@@ -21,7 +21,7 @@ import { getObjectDef, objectColor, objectGrammarContext } from '../editor/objec
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { cabinetFront, frontIsChoice, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
 import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
-import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, plinthUpdates, type ObjectSize } from '../editor/objects/objectSize';
+import { MIN_TYPED_MM, isSizedObject, objectSize, objectSizeUpdates, plinthUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { paletteChip } from '../utils/paintPalettes';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { MmField } from './ObjectDetailsPanel';
@@ -217,8 +217,8 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
         <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
           {(
             [
-              ['width', t('objectDetails.width', 'Bredd'), MIN_OBJECT_MM],
-              ['depth', t('objectDetails.depth', 'Djup'), MIN_OBJECT_MM],
+              ['width', t('objectDetails.width', 'Bredd'), MIN_TYPED_MM],
+              ['depth', t('objectDetails.depth', 'Djup'), MIN_TYPED_MM],
               ['height', t('objectDetails.height', 'Höjd'), 10],
               ['bottom', t('objectDetails.fromFloor', 'Från golv'), 0],
             ] as const
