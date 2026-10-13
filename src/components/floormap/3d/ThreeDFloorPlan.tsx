@@ -14,13 +14,15 @@ import { ArrowLeftRight, Footprints, Maximize2, Orbit } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
+import { Daylight } from './scene/Daylight';
+import { CeilingMesh } from './scene/CeilingMesh';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
 import { SurfaceInspector3D } from './SurfaceInspector3D';
 import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useCutaway } from './hooks/useCutaway';
 import { useInvertDrag } from './hooks/useInvertDrag';
-import { buildWallRenderData, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
+import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
 
 interface ThreeDFloorPlanProps {
   projectId: string;
@@ -121,27 +123,14 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
         <CameraControls bounds={bounds} fitKey={`${planId}:${fitRequest}`} targetRef={targetRef} />
       )}
 
-      {/* Lighting */}
-      <ambientLight intensity={0.5} />
-      <directionalLight
-        position={[5000, 10000, 5000]}
-        intensity={1}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-far={50000}
-        shadow-camera-left={-10000}
-        shadow-camera-right={10000}
-        shadow-camera-top={10000}
-        shadow-camera-bottom={-10000}
-      />
-      <hemisphereLight
-        color="#ffffff"
-        groundColor="#444444"
-        intensity={0.3}
-      />
+      {/* Daylight through the windows, ceilings that close the rooms */}
+      <Daylight bounds={bounds} />
+      {rooms.map((room) => (
+        <CeilingMesh key={`ceiling-${room.id}`} room={room} heightMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM} />
+      ))}
 
       {/* Environment for reflections */}
-      <Environment preset="apartment" />
+      <Environment preset="apartment" environmentIntensity={0.5} />
 
       {/* Grid helper */}
       <Grid

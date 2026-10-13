@@ -12200,7 +12200,7 @@ gårdagens teckenförklaring och radpaneler. Helsviten: se current-status. Kvar 
 
 ---
 id: planner-3d-daylight-and-ceiling
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, 3d, visuellt, pelare-visuell]
 created: 2026-10-13
@@ -12219,6 +12219,13 @@ som syns inifrån (gå-läget, ögonhöjd) men döljs i fågelperspektiv; varmar
 **Motbevisförsök:** läste `ThreeDFloorPlan.tsx`: ljuset är generiskt och oberoende av fönstren; tak
 modelleras inte (bekräftat i `3d-trackpad-navigation-and-walk-mode`, "tak modelleras inte än").
 
+**Byggt 2026-10-13 natt (arbetshästen) — VÄNTAR PÅ CARLS BEDÖMNING:** `3d/scene/Daylight.tsx` (sol från sydväst ~35°,
+skuggkameran anpassad till planen, 4096-karta; ljus himmel + ljus studs så taket i skugga läses vitt; IBL ner till
+0,5) och `3d/scene/CeilingMesh.tsx` (tak per rum, vänt nedåt: syns inifrån och under nedfälld vägg, inte ovanifrån;
+kastar skugga åt båda håll så solen kommer in genom fönstren, inte genom taket). Första försöket blev för mörkt
+(rostbruna väggar, brungrått tak) — ljusade upp fyllnaden. Före/efter från tre kameror:
+`~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-13-3d-dagsljus-tak/jamfor.html`. 3D-e2e grön.
+Inte gjort: väderstreck ur verkligheten (planens överkant antas vara norr), tid på dygnet.
 ---
 id: planner-3d-grammar-fronts
 status: todo
