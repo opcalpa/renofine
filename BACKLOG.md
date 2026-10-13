@@ -12321,7 +12321,7 @@ offert, kund-ja). Utfall loggas i kortet; inga feature-kort ur samtalen, bara an
 
 ---
 id: planner-toasts-cover-the-canvas
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, toasts, designbeslut, carl, pelare-basal]
 created: 2026-10-13
@@ -12334,6 +12334,9 @@ ritytan i stället (golvzon-testet föll) — och backade. **Designval för Carl
 verktygsraden, till vänster om zoomen, eller kortare visningstid. **Motbevisförsök:** kollade om zoomtestets fel
 bara var toastens timing — delvis (sparbeskedet kom vid laddning, fixat), men en riktig ändring visar fortfarande
 toasten där.
+
+**Klart 2026-10-13 (Carls val: uppe i mitten):** medan planeraren är öppen (`useToastsAtTop` i FloorMapEditor) lägger
+toastern sig uppe i mitten under toppraden och demobannern; i resten av appen nere till höger som förut.
 
 ---
 id: carl-review-night-2026-10-13

@@ -28,6 +28,7 @@ import { ensurePlansForProject } from "./utils/plans";
 import { Box, Loader2 } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { CanvasHint } from "@/components/onboarding/CanvasHint";
+import { useToastsAtTop } from "@/lib/sidePanel";
 
 // Lazy load the 3D view for code splitting (reduces initial bundle size)
 const ThreeDFloorPlan = lazy(() => import("./3d/ThreeDFloorPlan"));
@@ -46,6 +47,8 @@ interface FloorMapEditorProps {
 
 export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isReadOnly, isDemo, highlightedRoomIds, showPinterest, simplified }: FloorMapEditorProps) => {
   const { t } = useTranslation();
+  // The canvas fills the screen to its corner controls: toasts go to the top here.
+  useToastsAtTop();
   const {
     plans,
     currentPlanId,

@@ -22,3 +22,25 @@ export function useSidePanel(open: boolean): void {
 }
 
 export const useSidePanelOpen = () => useSidePanelStore((s) => s.count > 0);
+
+/**
+ * The planner's canvas fills the screen down to the zoom buttons in the
+ * bottom-right corner, where toasts covered them and swallowed drags. While
+ * it is open the toasts go to the top, centred under the top bar (Carl
+ * 2026-10-13).
+ */
+const useToastsAtTopStore = create<{ count: number; add: (n: number) => void }>((set) => ({
+  count: 0,
+  add: (n) => set((s) => ({ count: Math.max(0, s.count + n) })),
+}));
+
+/** Call from a full-screen canvas; toasts sit at the top while it is mounted. */
+export function useToastsAtTop(): void {
+  const add = useToastsAtTopStore((s) => s.add);
+  useEffect(() => {
+    add(1);
+    return () => add(-1);
+  }, [add]);
+}
+
+export const useToastsAtTopActive = () => useToastsAtTopStore((s) => s.count > 0);
