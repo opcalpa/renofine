@@ -12983,7 +12983,7 @@ vet inte att den ska lämna plats. En lagrad relation är det Renaida svarar med
 
 ---
 id: elevation-dimension-chain-along-objects
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, väggvy, kök, mått, facit, pelare-basal, pelare-visuell]
 created: 2026-10-13
@@ -13000,6 +13000,15 @@ Mått är på (standard på i Rumsblad). Analys `docs/vaggvyn-som-universellt-ve
 **Motbevisförsök:** räcker Avstånd-fältet i Objektdetaljer? Nej, det är för den som ritar; kedjan är
 för den som bygger och läser bladet utan appen.
 
+
+**Klart 2026-10-13 kväll (arbetshästen):** `elevation/objectChains.ts` (ren funktion, enhetstest
+`tests/unit/objectChains.test.ts`): golvraden (underkant < 300) under väggen, hängda raden ovanför,
+hörn → kanter → glipor (streckade i dolt grått) → hörn. Uttag/brytare (< 150 mm) och det som står på
+en golvenhet (diskho, häll) ger inga egna kanter; överlapp kapas. Metriskt i rena mm som Jossi, tum
+med enhet. **Ändrat mot förslaget:** kedjan ritas alltid (som öppningskedjan), inte bara med Mått,
+eftersom väggvyn saknar egen Mått-växel och demot redan har Mått på. Glipor under ~24 px får ingen
+siffra (13 mm syns som streck utan tal; Jossi skriver 13 under linjen, kvar som förbättring). e2e
+`planner-elevation-chains`.
 ---
 id: wall-niche-and-glass
 status: todo
@@ -13044,7 +13053,7 @@ efterfrågan.
 
 ---
 id: elevation-height-labels-on-demand
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, väggvy, pelare-visuell]
 created: 2026-10-13
@@ -13058,9 +13067,13 @@ och när Mått är på; i övrigt ingen etikett. Med [[elevation-dimension-chain
 den av höjdmåttet på radens sida. "Gör inget fult." **Motbevisförsök:** behövs den för att se att ett
 objekt hänger? Nej, luften under objektet och golvlinjen visar det.
 
+
+**Klart 2026-10-13 kväll:** etiketten bara för valt objekt. **Ändrat mot förslaget:** inte med Mått
+på, eftersom demot och många projekt har Mått på och det var just då skräpet syntes; kedjorna bär
+nu måtten längs raden.
 ---
 id: room-ceiling-height-same-in-rest-of-room
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, väggvy, badrum, rum, pelare-basal]
 created: 2026-10-13
@@ -13072,3 +13085,8 @@ tar redan `ids[]` (`WallDetailsPanel.tsx:196`), kakelbandet har knappen "Samma i
 **Förslag:** samma knapp för höjden, sätter alla rummets väggar. På sikt blir takhöjden en
 rumsegenskap när taket är en värd ([[object-host-relation]]); knappen behövs nu. **Motbevisförsök:**
 finns rumstakhöjd redan i rumsinstruktionerna? Inget `ceilingHeight` i `types.ts`; bara väggens.
+
+**Klart 2026-10-13 kväll:** `wallHeightOffer` i `utils/siblings.ts`, samma erbjudanderad som färg och
+kakelband, under Höjd i Väggdetaljer; ett ångra-steg för de andra väggarna. i18n-nyckeln
+`siblings.wallHeight` går på fallback tills el-sessionens ocommittade språkfiler är inne (läggs då i
+alla fem). e2e i `planner-elevation-chains`.

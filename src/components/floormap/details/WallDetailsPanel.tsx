@@ -24,7 +24,7 @@ import { Chips, Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { PaintPicker } from './PaintPicker';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { SiblingOfferBar } from './SiblingOfferBar';
-import { wallBandOffer, wallPaintOffer, type Compass, type SiblingOffer } from '../utils/siblings';
+import { wallBandOffer, wallHeightOffer, wallPaintOffer, type Compass, type SiblingOffer } from '../utils/siblings';
 
 
 interface WallDetailsPanelProps {
@@ -124,12 +124,22 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
       shapes: store.shapes,
       planId: store.currentPlanId,
       worldToMm,
-      faceName: (compass: Compass, mm: number) =>
-        `${t(`siblings.face.${compass}`, { north: 'Norra väggen', south: 'Södra väggen', east: 'Östra väggen', west: 'Västra väggen' }[compass])} · ${mm.toLocaleString('sv-SE')} mm`,
+      faceName,
       colourName,
       bandName,
     };
     setOffer(offerKind === 'paint' ? wallPaintOffer(input) : wallBandOffer(input));
+  };
+
+  const faceName = (compass: Compass, mm: number) =>
+    `${t(`siblings.face.${compass}`, { north: 'Norra väggen', south: 'Södra väggen', east: 'Östra väggen', west: 'Västra väggen' }[compass])} · ${mm.toLocaleString('sv-SE')} mm`;
+  // Height is the wall's, not a face's: ask about the room you look from, else the one with a name.
+  const offerHeight = () => {
+    const store = useFloorMapStore.getState();
+    const fresh = store.shapes.find((x) => x.id === wall.id);
+    if (!fresh) return;
+    const side: WallSideKey = viewedSide ?? (rooms.front ? 'front' : 'back');
+    setOffer(wallHeightOffer({ wall: fresh, side, shapes: store.shapes, planId: store.currentPlanId, worldToMm, faceName }));
   };
 
   const between = [roomName('front'), roomName('back')].filter(Boolean) as string[];
@@ -193,9 +203,13 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 min={300}
                 disabled={disabled}
                 testId="wall-details-height"
-                onCommit={(mm) => execute('wall.setHeight', { ids: [wall.id], heightMM: mm })}
+                onCommit={(mm) => {
+                  execute('wall.setHeight', { ids: [wall.id], heightMM: mm });
+                  offerHeight();
+                }}
               />
             </div>
+            {offer?.anchor === 'height' && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           </Row>
         </div>
 

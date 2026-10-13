@@ -156,6 +156,36 @@ export function wallBandOffer(input: WallOfferInput): SiblingOffer | null {
   };
 }
 
+/**
+ * After a wall's height changed: the room's other walls with another height
+ * (a built-down ceiling is set once, not wall by wall — Jossi's bathroom 2 250).
+ * Height belongs to the wall, not the face, so each wall is offered once.
+ */
+export function wallHeightOffer(input: Omit<WallOfferInput, 'colourName' | 'bandName'>): SiblingOffer | null {
+  const { wall, side, shapes, planId } = input;
+  const room = roomsBesideWall(wall, shapes, planId)[side];
+  if (!room) return null;
+  const heightMM = wall.heightMM ?? 2400;
+  const seen = new Set([wall.id]);
+  const targets = facesOfRoom(room.id, shapes, planId)
+    .filter((f) => !seen.has(f.wall.id) && seen.add(f.wall.id))
+    .filter((f) => (f.wall.heightMM ?? 2400) !== heightMM)
+    .map((f) => ({
+      id: f.wall.id,
+      label: input.faceName(faceCompass(f), lengthMM(f.wall, input.worldToMm)),
+      current: `${(f.wall.heightMM ?? 2400).toLocaleString('sv-SE')} mm`,
+      apply: () => execute('wall.setHeight', { ids: [f.wall.id], heightMM }),
+    }));
+  if (targets.length === 0) return null;
+  return {
+    anchor: 'height',
+    questionKey: 'siblings.wallHeight',
+    questionFallback: 'Samma höjd på {{count}} till väggar i {{room}}?',
+    values: { count: targets.length, room: room.name?.trim() || '' },
+    targets,
+  };
+}
+
 // ── Objects of the same kind in the same room ──────────────────────────
 
 /** The room an object stands in (by its placement centre). */

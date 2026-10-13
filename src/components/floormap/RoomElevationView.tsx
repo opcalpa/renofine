@@ -52,6 +52,7 @@ import { keepsDoors } from './editor/objects/cabinetDefaults';
 import { isUnifiedObjectShape, objectColor, objectGrammarContext, objectTint, worldFromWallRelative } from './editor/objects/objectModel';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
+import { objectChains } from './elevation/objectChains';
 import { snapAlongWall } from './editor/objects/objectSnap';
 import { SnapToggle } from './editor/SnapToggle';
 import { OpeningDetailsPanel } from './details/OpeningDetailsPanel';
@@ -1529,6 +1530,30 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       openings: currentSegment.openings,
     };
   }, [currentSegment, dimensions, pixelsPerMm]);
+
+  // Chains along the objects (Jossi's AA: 13 · 800 · 13 · 600 …), floor row and hung row.
+  const chains = useMemo(
+    () =>
+      visualization?.wall
+        ? objectChains(
+            segmentObjects.flatMap((obj) =>
+              obj.wallRelative
+                ? [{
+                    leftMM: obj.wallRelative.distanceFromWallStart,
+                    widthMM: obj.wallRelative.width,
+                    heightMM: obj.wallRelative.height,
+                    bottomMM: obj.wallRelative.elevationBottom,
+                  }]
+                : []
+            ),
+            visualization.wallLengthMM
+          )
+        : [],
+    [segmentObjects, visualization]
+  );
+  const hasFloorChain = chains.some((c) => c.row === 'floor');
+  // Metric chains read like Jossi's: bare millimetres. Imperial keeps its unit.
+  const chainDim = (mm: number) => (ms.system === 'metric' ? Math.round(mm).toLocaleString('sv-SE') : formatDim(mm));
 
   // P2: material pattern on the wall face (kakel/klinker → tile grid, sten →
   // large format, betong → speckle) resolved from the wall's surface
@@ -3059,6 +3084,53 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   );
                 })()}
 
+                {/* Object chains: the floor row under the wall (below the openings' chain),
+                    the hung row above it. */}
+                {chains.length > 0 && (() => {
+                  const scale = visualization.effectiveScale;
+                  const below = visualization.wallY + visualization.wallHeight + (visualization.openings.length > 0 ? 52 : 26);
+                  const above = visualization.wallY - 14;
+                  return (
+                    <Group listening={false} name="object-chains">
+                      {chains.map((chain) => {
+                        const y = chain.row === 'floor' ? below : above;
+                        const x = (mm: number) => visualization.wallX + mm * scale;
+                        const ticks = new Set<number>(chain.spans.flatMap((sp) => [x(sp.fromMM), x(sp.toMM)]));
+                        return (
+                          <Group key={chain.row} name={`chain-${chain.row}`}>
+                            {chain.spans.map((sp, i) => (
+                              <Line
+                                key={`span-${i}`}
+                                points={[x(sp.fromMM), y, x(sp.toMM), y]}
+                                stroke={sp.kind === 'gap' ? OBJECT_STYLE.hiddenInk : '#6b7280'}
+                                strokeWidth={1}
+                                dash={sp.kind === 'gap' ? OBJECT_STYLE.hiddenDashPx.map((v) => v * 1.5) : undefined}
+                              />
+                            ))}
+                            {[...ticks].map((tx) => (
+                              <Line key={`tick-${tx}`} points={[tx, y - 4, tx, y + 4]} stroke="#6b7280" strokeWidth={1} />
+                            ))}
+                            {chain.spans.map((sp, i) =>
+                              (sp.toMM - sp.fromMM) * scale < 24 ? null : (
+                                <KonvaText
+                                  key={`label-${i}`}
+                                  x={(x(sp.fromMM) + x(sp.toMM)) / 2 - 40}
+                                  y={y - 14}
+                                  width={80}
+                                  align="center"
+                                  text={chainDim(sp.toMM - sp.fromMM)}
+                                  fontSize={9}
+                                  fill={sp.kind === 'gap' ? OBJECT_STYLE.hiddenInk : '#374151'}
+                                />
+                              )
+                            )}
+                          </Group>
+                        );
+                      })}
+                    </Group>
+                  );
+                })()}
+
                 {visualization.wall && (
                   <ElevationWorktops
                     interactive
@@ -3394,8 +3466,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         </>
                       )}
 
-                      {/* Elevation height indicator (small text below object) */}
-                      {obj.wallRelative.elevationBottom > 0 && !isDragging && (
+                      {/* Height above floor under the selected object only — a label under every
+                          hanging unit and outlet read as clutter (facit 2026-10-13); the chains carry the run. */}
+                      {obj.wallRelative.elevationBottom > 0 && !isDragging && isSelected && (
                         <KonvaText
                           x={0}
                           y={displayHeight + 3}
@@ -3768,7 +3841,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 <KonvaText
                   x={visualization.wallX + visualization.wallWidth / 2 - 60}
                   // Below the dimension chain when there is one, never on top of it.
-                  y={visualization.wallY + visualization.wallHeight + (visualization.openings.length > 0 ? 46 : 30)}
+                  y={visualization.wallY + visualization.wallHeight + (visualization.openings.length > 0 ? 46 : 30) + (hasFloorChain ? 26 : 0)}
                   text={`${currentSegment.label} · ${getDirectionIcon(currentSegment.direction)} ${t(`directions.${currentSegment.direction}`, currentSegment.direction).toUpperCase()}`}
                   fontSize={12}
                   fill={OBJECT_STYLE.hiddenInk}
