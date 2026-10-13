@@ -11,6 +11,7 @@
 import { bathElevation, bathPlan } from './bathRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { OBJECT_STYLE } from './objectStyle';
+import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
 import type { BoxMaterial, CabinetFront, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
 
@@ -45,14 +46,11 @@ export const isOverhead = (ctx: GrammarContext) => ctx.bottomMM >= OBJECT_STYLE.
 export const hasDoors = (spec?: GrammarSpec) =>
   spec?.kind === 'cabinet' || spec?.kind === 'wardrobe' || (spec?.kind === 'appliance' && spec.front === 'panel');
 
-/** Wood grain: three hairlines of uneven length along the box's long side, clear of the centred label. */
-function grain(w: number, h: number): Prim[] {
-  const runs: [number, number, number][] = [[0.16, 0.08, 0.62], [0.3, 0.3, 0.92], [0.8, 0.12, 0.78]];
-  return runs.map(([at, a, b]) => (w >= h ? seg(w * a, h * at, w * b, h * at) : seg(w * at, h * a, w * at, h * b)));
+/** A box in its material: the outline first, then the material's look over it (plain materials have none). */
+function materialBox(w: number, h: number, ctx: GrammarContext): Prim[] {
+  const look = slabLookOf(ctx.material);
+  return look === 'plain' ? [box(w, h)] : [box(w, h), { t: 'pattern', x: 0, y: 0, w, h, look }];
 }
-
-const woodBox = (w: number, h: number, ctx: GrammarContext): Prim[] =>
-  ctx.material === 'wood' ? [box(w, h, { fill: 'wood' }), ...grain(w, h)] : [box(w, h)];
 
 // ─── Plan ────────────────────────────────────────────────────────────────
 
@@ -112,7 +110,7 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
       return out;
     }
     case 'box':
-      return woodBox(w, d, ctx);
+      return materialBox(w, d, ctx);
     case 'toilet':
     case 'basin':
     case 'bathtub':
@@ -296,7 +294,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       ];
     }
     case 'box':
-      return woodBox(w, h, ctx);
+      return materialBox(w, h, ctx);
     case 'toilet':
     case 'basin':
     case 'bathtub':

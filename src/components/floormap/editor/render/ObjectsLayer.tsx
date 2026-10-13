@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { Group, Path, Rect, Circle, Text, Line } from 'react-konva';
+import { Group, Path, Rect, Circle, Text, Line, Shape } from 'react-konva';
 import { FloorMapShape } from '../../types';
 import {
   getUnifiedObjectById,
@@ -18,7 +18,7 @@ import {
 import { GrammarShape, OBJECT_STYLE, planPrims, type GrammarContext } from '../../objectLibrary/grammar';
 import {
   getObjectDef,
-  objectColor,
+  objectTint,
   objectDimensionsMM,
   objectElevationMM,
   objectGrammarContext,
@@ -32,6 +32,7 @@ import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { normalizeWorkCategory, workCategoryColor } from '@/lib/workCategories';
 import { usePlanWorktops, WorktopsPlan } from './WorktopsPlan';
+import { drawSlabPattern, seedOf, slabLookOf, type SlabLook } from '../../canvas/utils/slabPattern';
 
 const SELECT_COLOR = '#2563eb';
 
@@ -92,7 +93,9 @@ const ObjectSymbol: React.FC<{
   ctx: GrammarContext;
   rotation: number;
   color?: string | null;
-}> = ({ def, w, d, zoom, ctx, rotation, color }) => {
+  seed?: string;
+  showPattern?: boolean;
+}> = ({ def, w, d, zoom, ctx, rotation, color, seed, showPattern }) => {
   if (!def.grammar) {
     return (
       <Group x={-w / 2} y={-d / 2} listening={false}>
@@ -114,16 +117,49 @@ const ObjectSymbol: React.FC<{
       rotation={rotation}
       x={-w / 2}
       y={-d / 2}
+      seed={seed}
+      showPattern={showPattern}
     />
   );
 };
+
+/** A drawn outline's material look (an L-shaped wood bench), clipped to the outline. */
+const OutlinePattern: React.FC<{ outline: number[]; look: SlabLook; unitsPerMm: number; zoom: number; seed: string }> = ({
+  outline,
+  look,
+  unitsPerMm,
+  zoom,
+  seed,
+}) => (
+  <Shape
+    listening={false}
+    perfectDrawEnabled={false}
+    sceneFunc={(context) => {
+      const ctx = context._context as CanvasRenderingContext2D;
+      const xs = outline.filter((_, i) => i % 2 === 0);
+      const ys = outline.filter((_, i) => i % 2 === 1);
+      const minX = Math.min(...xs), minY = Math.min(...ys);
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i < outline.length; i += 2) ctx.lineTo(outline[i], outline[i + 1]);
+      ctx.closePath();
+      ctx.clip();
+      ctx.translate(minX, minY);
+      ctx.scale(unitsPerMm, unitsPerMm);
+      const l = (Math.max(...xs) - minX) / unitsPerMm, w = (Math.max(...ys) - minY) / unitsPerMm;
+      drawSlabPattern(ctx, look, l, w, { pxPerMm: unitsPerMm * zoom, seed: seedOf(seed) });
+      ctx.restore();
+    }}
+  />
+);
 
 const ObjectShape: React.FC<{
   shape: FloorMapShape;
   isSelected: boolean;
   showRotateHandle: boolean;
   zoom: number;
-}> = ({ shape, isSelected, showRotateHandle, zoom }) => {
+  showPatterns: boolean;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns }) => {
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
   if (!def || !footprint) return null;
@@ -136,7 +172,9 @@ const ObjectShape: React.FC<{
   // glance. Layout objects (furniture/custom) stay neutral, and so do objects
   // drawn by the grammar: their code and line already say what they are.
   const accent = def.grammar ? null : tradeAccent(def.category);
-  const color = objectColor(shape);
+  const color = objectTint(shape);
+  const ctx = objectGrammarContext(shape);
+  const look = slabLookOf(ctx.material);
   const scale = (shape.metadata?.scale as number) || 1;
   // Drawn custom objects (L-shaped sofa, corner desk) carry their own outline.
   const outline = objectFootprintMM(shape)?.flatMap((p) => [
@@ -149,15 +187,20 @@ const ObjectShape: React.FC<{
       {outline ? (
         /* The outline itself is the hit area, so the empty corner of an L
            selects whatever is underneath it. */
-        <Line
-          name={shape.id}
-          points={outline}
-          closed
-          fill={color ?? OBJECT_STYLE.tone}
-          stroke={isSelected ? SELECT_COLOR : OBJECT_STYLE.ink}
-          strokeWidth={(isSelected ? 2 : OBJECT_STYLE.linePx.outline) / zoom}
-          perfectDrawEnabled={false}
-        />
+        <>
+          <Line
+            name={shape.id}
+            points={outline}
+            closed
+            fill={color ?? OBJECT_STYLE.tone}
+            stroke={isSelected ? SELECT_COLOR : OBJECT_STYLE.ink}
+            strokeWidth={(isSelected ? 2 : OBJECT_STYLE.linePx.outline) / zoom}
+            perfectDrawEnabled={false}
+          />
+          {showPatterns && look !== 'plain' && (
+            <OutlinePattern outline={outline} look={look} unitsPerMm={mmToWorld(1) * scale} zoom={zoom} seed={shape.id} />
+          )}
+        </>
       ) : (
         <>
           {/* Hit area covering the footprint — doubles as the trade-colour pad. */}
@@ -173,7 +216,7 @@ const ObjectShape: React.FC<{
             cornerRadius={2 / zoom}
             perfectDrawEnabled={false}
           />
-          <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={objectGrammarContext(shape)} rotation={rotation} color={color} />
+          <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} />
         </>
       )}
       {/* Custom/DIY objects carry their own name + real dimensions — the whole
@@ -387,6 +430,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       isSelected={selected.has(shape.id)}
       showRotateHandle={selectedIds.length === 1}
       zoom={zoom}
+      showPatterns={!!showPatterns}
     />
   );
 

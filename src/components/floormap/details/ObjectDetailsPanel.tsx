@@ -22,7 +22,7 @@ import { execute } from '../editor/core/commands';
 import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
-import { getObjectDef, objectColor, objectGrammarContext } from '../editor/objects/objectModel';
+import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
 import { cabinetFront, frontIsChoice, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
 import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
 import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
@@ -39,7 +39,7 @@ import { paletteChip } from '../utils/paintPalettes';
 import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { useWorktopGroup } from '../editor/render/WorktopsPlan';
-import { slabSwatchUrl } from '../canvas/utils/slabPattern';
+import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -319,6 +319,12 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const plinthChoice = plinthIsChoice(def?.grammar, size.height ?? 0, size.bottom ?? 0);
   const plinth = plinthHeight(look);
 
+  // A box in a patterned material shows its look in the row's swatch, like the worktop.
+  const tint = objectTint(shape);
+  const lookSwatch =
+    def?.grammar?.kind === 'box' && tint && slabLookOf(look.material) !== 'plain'
+      ? `url("${slabSwatchUrl(look.material, tint, 36)}") center / cover, ${tint}`
+      : tint;
   const lookChip = paletteChip(color);
   const lookValue =
     [
@@ -421,11 +427,23 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           id="object-look"
           label={t('objectDetails.look', 'Utseende')}
           value={lookValue}
-          unset={!color && !paint}
-          swatch={color ?? null}
+          unset={!color && !paint && !look.material}
+          swatch={lookSwatch}
           open={openId === 'object-look'}
           onToggle={toggle}
         >
+          {def?.grammar?.kind === 'box' && (
+            <div className="mb-3">
+              <Choice
+                label={t('objectDetails.material', 'Material')}
+                options={BOX_MATERIALS.map((m) => ({ value: m, label: t(`objectDetails.materials.${m}`, m) }))}
+                value={look.material ?? 'board'}
+                onPick={(m) => setMeta('material', m)}
+                disabled={disabled}
+                testPrefix="object-material"
+              />
+            </div>
+          )}
           <PaintPicker
             hex={color}
             spec={paint}
@@ -437,16 +455,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             expanded
           />
           {offer && <SiblingOfferBar key={offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
-          {def?.grammar?.kind === 'box' && (
-            <Choice
-              label={t('objectDetails.material', 'Material')}
-              options={BOX_MATERIALS.map((m) => ({ value: m, label: t(`objectDetails.materials.${m}`, m) }))}
-              value={look.material ?? 'board'}
-              onPick={(m) => setMeta('material', m)}
-              disabled={disabled}
-              testPrefix="object-material"
-            />
-          )}
           {frontChoice && (
             <Choice
               label={t('objectDetails.front', 'Front')}

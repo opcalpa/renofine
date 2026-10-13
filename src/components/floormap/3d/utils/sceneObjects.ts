@@ -9,7 +9,7 @@
 import type { FloorMapShape, SymbolCoordinates } from '../../types';
 import {
   getObjectDef,
-  objectColor,
+  objectTint,
   objectDimensionsMM,
   objectElevationMM,
   objectFootprintMM,
@@ -118,8 +118,8 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
     bottom: bottom || 0,
     rotationDeg,
     category,
-    color: objectColor(shape),
-    surface: surfaceOf(unified?.grammar, objectGrammarContext(shape).material),
+    color: objectTint(shape),
+    surface: surfaceOf(unified?.grammar),
     footprint,
     spec: unified?.grammar,
     grammarCtx: { ...objectGrammarContext(shape), bottomMM: bottom || 0 },

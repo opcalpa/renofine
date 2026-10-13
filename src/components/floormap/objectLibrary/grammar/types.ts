@@ -8,6 +8,9 @@
  * and an agent can add an object without drawing anything.
  */
 
+import { SLAB_MATERIALS, type SlabMaterial } from '../../canvas/utils/slabMaterials';
+import type { SlabLook } from '../../canvas/utils/slabPattern';
+
 /** Standard object codes, read off the drawing by the trades (K, F, DM …). */
 export type ObjectCode =
   | 'fridge'
@@ -61,8 +64,8 @@ export interface GrammarDims {
 /** Line weights — the whole style is three lines. */
 export type LineWeight = 'outline' | 'hair' | 'hidden';
 
-/** `tone` = fixed-furnishing tone (or the object's own colour); `paper` = white inset; `wood` = a wood box. */
-export type Fill = 'tone' | 'paper' | 'wood';
+/** `tone` = fixed-furnishing tone (or the object's own colour); `paper` = white inset. */
+export type Fill = 'tone' | 'paper';
 
 /** How a door is opened. Drawn only in the wall view — never in plan. */
 export type HandleStyle = 'bar' | 'knob' | 'none';
@@ -72,9 +75,9 @@ export const HANDLE_STYLES: HandleStyle[] = ['bar', 'knob', 'none'];
 export type CabinetFront = 'doors' | 'drawers' | 'drawerDoors';
 export const CABINET_FRONTS: CabinetFront[] = ['doors', 'drawers', 'drawerDoors'];
 
-/** What a custom box is made of: a painted board (the default) or wood with its grain. */
-export type BoxMaterial = 'board' | 'wood';
-export const BOX_MATERIALS: BoxMaterial[] = ['board', 'wood'];
+/** What a custom box is made of — the worktop's vocabulary; a painted board by default. */
+export type BoxMaterial = SlabMaterial;
+export const BOX_MATERIALS: readonly BoxMaterial[] = SLAB_MATERIALS;
 
 /**
  * One drawn element in mm, origin at the top-left of the object's box.
@@ -85,4 +88,6 @@ export type Prim =
   | { t: 'poly'; pts: number[]; closed?: boolean; line: LineWeight; fill?: Fill }
   | { t: 'circle'; x: number; y: number; r: number; line: LineWeight; fill?: Fill }
   | { t: 'ellipse'; x: number; y: number; rx: number; ry: number; line: LineWeight; fill?: Fill }
-  | { t: 'code'; x: number; y: number; code: ObjectCode };
+  | { t: 'code'; x: number; y: number; code: ObjectCode }
+  /** A material's look (veins, speckles, grain) over a w × h area; `l` runs along w. */
+  | { t: 'pattern'; x: number; y: number; w: number; h: number; look: SlabLook };

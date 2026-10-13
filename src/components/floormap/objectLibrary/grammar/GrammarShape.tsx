@@ -5,11 +5,12 @@
  */
 
 import React from 'react';
-import { Circle, Ellipse, Group, Line, Rect, Text } from 'react-konva';
+import { Circle, Ellipse, Group, Line, Rect, Shape, Text } from 'react-konva';
 import { useTranslation } from 'react-i18next';
 import { CODE_FALLBACK, OBJECT_STYLE, codeKey } from './objectStyle';
 import { fillColor } from './toSymbol';
 import type { Prim } from './types';
+import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
 
 interface GrammarShapeProps {
   prims: Prim[];
@@ -28,6 +29,10 @@ interface GrammarShapeProps {
   y?: number;
   /** Konva node name, for tests to find what was drawn. */
   name?: string;
+  /** Draw the material's look (the plan hides it behind "Ytmönster"). Default on. */
+  showPattern?: boolean;
+  /** Keeps the look the same every time this object is drawn (its id). */
+  seed?: string;
 }
 
 export const GrammarShape: React.FC<GrammarShapeProps> = ({
@@ -41,6 +46,8 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
   x = 0,
   y = 0,
   name,
+  showPattern = true,
+  seed = '',
 }) => {
   const { t } = useTranslation();
   const px = 1 / screenPxPerMm; // one screen pixel, in mm
@@ -51,6 +58,22 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
   return (
     <Group name={name} x={x} y={y} scaleX={unitsPerMm} scaleY={unitsPerMm} listening={false}>
       {shown.map((p, i) => {
+        if (p.t === 'pattern') {
+          if (!showPattern) return null;
+          return (
+            <Shape
+              key={i}
+              perfectDrawEnabled={false}
+              sceneFunc={(context) => {
+                const ctx = context._context as CanvasRenderingContext2D;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                drawSlabPattern(ctx, p.look, p.w, p.h, { pxPerMm: screenPxPerMm, seed: seedOf(seed) });
+                ctx.restore();
+              }}
+            />
+          );
+        }
         if (p.t === 'code') {
           if (Math.min(w, h) < fontMm * 2) return null;
           const label = t(codeKey(p.code), CODE_FALLBACK[p.code]);

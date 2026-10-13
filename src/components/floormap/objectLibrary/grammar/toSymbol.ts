@@ -34,13 +34,14 @@ export function primPath(p: Prim): string | null {
       return p.closed ? `${d} z` : d;
     }
     case 'code':
+    case 'pattern':
       return null;
   }
 }
 
 export const fillColor = (fill: Fill | undefined, own?: string | null): string | undefined =>
-  fill === 'tone' || fill === 'wood'
-    ? own || (fill === 'wood' ? OBJECT_STYLE.wood : OBJECT_STYLE.tone)
+  fill === 'tone'
+    ? own || OBJECT_STYLE.tone
     : fill === 'paper'
       ? OBJECT_STYLE.paper
       : undefined;
@@ -49,7 +50,7 @@ export function primsToSymbol(prims: Prim[], w: number, h: number): SVGSymbol {
   const paths: SVGSymbol['paths'] = [];
   for (const p of prims) {
     const d = primPath(p);
-    if (!d || p.t === 'code') continue;
+    if (!d || p.t === 'code' || p.t === 'pattern') continue;
     paths.push({
       d,
       fill: fillColor(p.fill) ?? 'none',

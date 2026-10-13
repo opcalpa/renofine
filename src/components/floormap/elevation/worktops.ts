@@ -9,6 +9,7 @@
 import type { GrammarSpec, Prim } from '../objectLibrary/grammar/types';
 import { PLINTH_MM } from '../objectLibrary/grammar/rules';
 import type { PaintSpec } from '@/lib/paintColour';
+import { SLAB_MATERIALS, slabMaterialColor, type SlabMaterial } from '../canvas/utils/slabMaterials';
 
 export const WORKTOP_MM = 30;
 /** Units closer than this belong to the same run (a filler strip, a rounding gap). */
@@ -16,20 +17,11 @@ const RUN_GAP_MM = 20;
 
 /**
  * The few worktops people actually choose between (Carl 2026-10-13: motivated,
- * never overworked). Each has its own look in plan and 3D, its colour and its
- * usual thickness.
+ * never overworked): the slab vocabulary less the painted board. Each has its
+ * own look in plan and 3D, its colour and its usual thickness.
  */
-export const WORKTOP_MATERIALS = ['laminate', 'marble', 'stone', 'wood', 'steel'] as const;
+export const WORKTOP_MATERIALS = SLAB_MATERIALS.filter((m) => m !== 'board') as Exclude<SlabMaterial, 'board'>[];
 export type WorktopMaterial = (typeof WORKTOP_MATERIALS)[number];
-
-/** Each material's own colour, used until a colour is chosen. Muted, so the drawing stays quiet. */
-export const WORKTOP_MATERIAL_COLOR: Record<WorktopMaterial, string> = {
-  laminate: '#f1f0eb',
-  marble: '#eeece7',
-  stone: '#c9c7c1',
-  wood: '#e3cfae',
-  steel: '#d5d8da',
-};
 
 /** Usual thickness, mm: stone is cut in 20 (Jossi's Bänkskiva.pdf), laminate and wood come in 30. */
 export const WORKTOP_MATERIAL_THICKNESS: Record<WorktopMaterial, number> = {
@@ -70,7 +62,7 @@ export const WORKTOP_OVERHANG_FRONT_MM = 20;
 export const worktopThickness = (s: WorktopSpec | undefined) =>
   s?.thicknessMM ?? (isMaterial(s?.material) ? WORKTOP_MATERIAL_THICKNESS[s.material] : WORKTOP_MM);
 export const worktopColor = (s: WorktopSpec | undefined): string | null =>
-  s?.color ?? (isMaterial(s?.material) ? WORKTOP_MATERIAL_COLOR[s.material] : null);
+  s?.color ?? slabMaterialColor(s?.material);
 
 export function worktopOf(metadata: Record<string, unknown> | undefined): WorktopSpec | undefined {
   const w = metadata?.worktop;

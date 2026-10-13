@@ -8274,8 +8274,12 @@
     "minimum": "Mindestens {{mm}} mm",
     "material": "Material",
     "materials": {
-      "board": "Platte",
-      "wood": "Holz"
+      "board": "Lackierte Platte",
+      "laminate": "Laminat",
+      "marble": "Marmor",
+      "stone": "Stein",
+      "wood": "Holz",
+      "steel": "Edelstahl"
     },
     "handle": "Griffe",
     "handles": {

@@ -8274,8 +8274,12 @@
     "minimum": "Au moins {{mm}} mm",
     "material": "Matériau",
     "materials": {
-      "board": "Panneau",
-      "wood": "Bois"
+      "board": "Panneau peint",
+      "laminate": "Stratifié",
+      "marble": "Marbre",
+      "stone": "Pierre",
+      "wood": "Bois",
+      "steel": "Inox"
     },
     "handle": "Poignées",
     "handles": {

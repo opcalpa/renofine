@@ -15,6 +15,7 @@ import { GrammarShape } from '../objectLibrary/grammar';
 import type { Prim } from '../objectLibrary/grammar/types';
 import { plinthPrims, worktopColor, worktopOf, worktopRect, worktopRuns, type WallUnit } from './worktops';
 import { box } from '../objectLibrary/grammar/prims';
+import { slabLookOf } from '../canvas/utils/slabPattern';
 
 interface Props {
   objects: FloorMapShape[];
@@ -86,7 +87,7 @@ export function ElevationWorktops(props: Props & { interactive?: boolean; onPick
       {runs.map((run) => {
         const r = worktopRect(run, wallHeightMM);
         const splash = run.spec?.splashbackMM ?? 0;
-        const fill = run.spec?.material === 'wood' ? ('wood' as const) : ('tone' as const);
+        const look = slabLookOf(run.spec?.material);
         const selected = !!openIds && run.ids.some((id) => openIds.includes(id));
         const pick = () => {
           if (!interactive || !run.ids.length) return;
@@ -96,7 +97,7 @@ export function ElevationWorktops(props: Props & { interactive?: boolean; onPick
         return (
           <Group key={run.ids.join('|') || run.leftMM} name="elevation-worktop" x={wallX} y={wallY} scaleX={scale} scaleY={scale}>
             <GrammarShape
-              prims={[box(r.w, r.h, { x: r.x, y: r.y, fill })]}
+              prims={[box(r.w, r.h, { x: r.x, y: r.y })]}
               unitsPerMm={1}
               screenPxPerMm={pxPerMm}
               w={r.w}
@@ -106,7 +107,11 @@ export function ElevationWorktops(props: Props & { interactive?: boolean; onPick
             {splash > 0 && (
               // Stänkskiva: the same material up the wall, over the run only (not past its ends).
               <GrammarShape
-                prims={[box(run.widthMM, splash, { x: run.leftMM, y: r.y - splash, fill })]}
+                prims={[
+                  box(run.widthMM, splash, { x: run.leftMM, y: r.y - splash }),
+                  ...(look === 'plain' ? [] : [{ t: 'pattern' as const, x: run.leftMM, y: r.y - splash, w: run.widthMM, h: splash, look }]),
+                ]}
+                seed={run.ids[0]}
                 unitsPerMm={1}
                 screenPxPerMm={pxPerMm}
                 w={run.widthMM}

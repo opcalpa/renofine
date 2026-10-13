@@ -8986,8 +8986,12 @@
     "minimum": "Minst {{mm}} mm",
     "material": "Material",
     "materials": {
-      "board": "Skiva",
-      "wood": "Trä"
+      "board": "Målad skiva",
+      "laminate": "Laminat",
+      "marble": "Marmor",
+      "stone": "Sten",
+      "wood": "Trä",
+      "steel": "Rostfritt"
     },
     "handle": "Handtag",
     "handles": {

@@ -8986,8 +8986,12 @@
     "minimum": "At least {{mm}} mm",
     "material": "Material",
     "materials": {
-      "board": "Board",
-      "wood": "Wood"
+      "board": "Painted board",
+      "laminate": "Laminate",
+      "marble": "Marble",
+      "stone": "Stone",
+      "wood": "Wood",
+      "steel": "Stainless steel"
     },
     "handle": "Handles",
     "handles": {

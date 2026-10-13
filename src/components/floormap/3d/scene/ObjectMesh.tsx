@@ -17,6 +17,9 @@ import type { SceneObject } from '../utils/sceneObjects';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { wasDrag } from './clickSlop';
 import { frontTexture, hasFront } from './frontTexture';
+import { slabLookOf } from '../../canvas/utils/slabPattern';
+import { slabFinish } from '../../canvas/utils/slabMaterials';
+import { useSlabTextures } from './slabTexture';
 
 const SELECTED_INK = '#2563eb';
 
@@ -62,19 +65,47 @@ function useFront(object: SceneObject): THREE.CanvasTexture | null {
   return texture;
 }
 
+/**
+ * A box's material look on its faces: top, ends and front each get the
+ * pattern at their own size. A drawn outline gets it on its caps only — the
+ * caps' UVs are plan millimetres, so the texture is stretched over the
+ * outline's bounds.
+ */
+function useSlabFaces(object: SceneObject, tint: string): { box: (THREE.Texture | null)[]; caps: THREE.Texture | null } {
+  const { width, depth, height, footprint, grammarCtx, id } = object;
+  const look = slabLookOf(grammarCtx?.material);
+  const bounds = useMemo(() => {
+    if (!footprint) return null;
+    const xs = footprint.map((p) => p.x), vs = footprint.map((p) => -p.y);
+    return { minX: Math.min(...xs), minV: Math.min(...vs), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...vs) - Math.min(...vs) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by value below
+  }, [footprint ? JSON.stringify(footprint) : '']);
+  const sizes: [number, number][] = bounds ? [[bounds.w, bounds.h]] : [[width, depth], [depth, height], [width, height]];
+  const [top, end, front] = useSlabTextures(look, sizes, tint, id);
+  if (bounds && top) {
+    top.repeat.set(1 / bounds.w, 1 / bounds.h);
+    top.offset.set(-bounds.minX / bounds.w, -bounds.minV / bounds.h);
+  }
+  // Box faces: +x, −x, +y, −y, +z, −z.
+  return { box: bounds ? [] : [end, end, top, top, front, front], caps: bounds ? top : null };
+}
+
 export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: ObjectMeshProps) {
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
   const front = useFront(object);
+  const tint = color ?? OBJECT_STYLE[surface];
+  const slab = useSlabFaces(object, tint);
+  const finish = slabFinish(object.grammarCtx?.material);
 
   const face = (attach?: string, map?: THREE.Texture | null) => (
     <meshStandardMaterial
       key={attach ?? 'all'}
       attach={attach ?? 'material'}
-      color={map ? '#ffffff' : color ?? OBJECT_STYLE[surface]}
+      color={map ? '#ffffff' : tint}
       map={map ?? null}
-      roughness={0.85}
-      metalness={0}
+      roughness={finish.roughness}
+      metalness={finish.metalness}
       // Faces step back a hair so the ink edges never flicker into them.
       polygonOffset
       polygonOffsetFactor={1}
@@ -84,7 +115,13 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: Objec
   // Box faces: +x, −x, +y, −y, +z (front, toward the room), −z.
   const material = (
     <>
-      {front ? [0, 1, 2, 3, 4, 5].map((i) => face(`material-${i}`, i === 4 ? front : null)) : face()}
+      {front
+        ? [0, 1, 2, 3, 4, 5].map((i) => face(`material-${i}`, i === 4 ? front : null))
+        : slab.caps
+          ? [face('material-0', slab.caps), face('material-1')]
+          : slab.box.some(Boolean)
+            ? slab.box.map((map, i) => face(`material-${i}`, map))
+            : face()}
       <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
     </>
   );

@@ -8274,8 +8274,12 @@
     "minimum": "Al menos {{mm}} mm",
     "material": "Material",
     "materials": {
-      "board": "Tablero",
-      "wood": "Madera"
+      "board": "Tablero pintado",
+      "laminate": "Laminado",
+      "marble": "Mármol",
+      "stone": "Piedra",
+      "wood": "Madera",
+      "steel": "Acero inoxidable"
     },
     "handle": "Tiradores",
     "handles": {

@@ -48,7 +48,7 @@ import { cn } from '@/lib/utils';
 import { formatMeasurement } from './utils/formatting';
 import { useMeasurement } from "@/contexts/MeasurementContext";
 import { wallRelativeToElevation, elevationToWallRelative } from './canvas/utils/wallCoordinates';
-import { isUnifiedObjectShape, objectColor, objectGrammarContext, worldFromWallRelative } from './editor/objects/objectModel';
+import { isUnifiedObjectShape, objectColor, objectGrammarContext, objectTint, worldFromWallRelative } from './editor/objects/objectModel';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { snapAlongWall } from './editor/objects/objectSnap';
@@ -3310,7 +3310,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                                   screenPxPerMm={mmScale * zoom}
                                   w={grammarW}
                                   h={grammarH}
-                                  color={objectColor(obj)}
+                                  color={objectTint(obj)}
+                                  seed={obj.id}
                                 />
                               ) : symbol.paths.map((path, index) => (
                                 <Path

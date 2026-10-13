@@ -10,7 +10,8 @@
  */
 
 import type { GrammarContext } from '../../objectLibrary/grammar/rules';
-import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES, type BoxMaterial, type CabinetFront, type HandleStyle } from '../../objectLibrary/grammar/types';
+import { isSlabMaterial, slabMaterialColor } from '../../canvas/utils/slabMaterials';
+import { CABINET_FRONTS, HANDLE_STYLES, type CabinetFront, type HandleStyle } from '../../objectLibrary/grammar/types';
 import { v4 as uuidv4 } from 'uuid';
 import { FloorMapShape } from '../../types';
 import {
@@ -161,7 +162,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
   return {
     bottomMM: objectElevationMM(shape) ?? 0,
     handle: HANDLE_STYLES.includes(handle as HandleStyle) ? (handle as HandleStyle) : undefined,
-    material: BOX_MATERIALS.includes(material as BoxMaterial) ? (material as BoxMaterial) : undefined,
+    material: isSlabMaterial(material) ? material : undefined,
     front: CABINET_FRONTS.includes(front as CabinetFront) ? (front as CabinetFront) : undefined,
     plinthMM: typeof shape.metadata?.plinthMM === 'number' && shape.metadata.plinthMM >= 0 ? shape.metadata.plinthMM : undefined,
   };
@@ -170,6 +171,11 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
 /** A user-picked colour on the object (hex), or null for the symbol's own. */
 export function objectColor(shape: FloorMapShape): string | null {
   return /^#[0-9a-f]{6}$/i.test(shape.color ?? '') ? (shape.color as string) : null;
+}
+
+/** What the object is drawn in: the picked colour, else its material's (wood, stone …), else null for the tone. */
+export function objectTint(shape: FloorMapShape): string | null {
+  return objectColor(shape) ?? slabMaterialColor(objectGrammarContext(shape).material);
 }
 
 /** Footprint (width × depth) in world units, including the instance scale. */

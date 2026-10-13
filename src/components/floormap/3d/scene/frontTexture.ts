@@ -9,6 +9,7 @@ import { elevationPrims, type GrammarContext } from '../../objectLibrary/grammar
 import { CODE_FALLBACK, OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { fillColor, primPath } from '../../objectLibrary/grammar/toSymbol';
 import type { GrammarSpec } from '../../objectLibrary/grammar/types';
+import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
 
 /** Kinds whose wall-view drawing IS their front; the rest (a sofa, a sink) keep a plain box. */
 const FRONTED = new Set(['cabinet', 'appliance', 'wardrobe', 'shelf']);
@@ -43,6 +44,13 @@ export function frontTexture(
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText(CODE_FALLBACK[p.code], p.x, p.y);
+      continue;
+    }
+    if (p.t === 'pattern') {
+      g.save();
+      g.translate(p.x, p.y);
+      drawSlabPattern(g, p.look, p.w, p.h, { pxPerMm: k, seed: seedOf(JSON.stringify(spec)) });
+      g.restore();
       continue;
     }
     const d = primPath(p);
