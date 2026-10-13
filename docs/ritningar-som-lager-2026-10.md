@@ -171,12 +171,77 @@ Carls krav: det ska vara kul, intuitivt och smart att bygga helt själv. Det imp
 10. **Bänkskiveleverantörens verktyg** (dina skärmbilder): vilken tjänst är det? Deras export
     (L-form, lila kant, skarvcirklar) är en bra förlaga för kaplistan.
 
+## 6b. Carls svar samma dag (beslut)
+
+1. **Streckade** delningar under skivan i planen.
+2. **Få, motiverade skivmönster**, inte överarbetat: laminat (slät, standard), **marmor** (ådrad),
+   **sten** (prickig), **trä** (ådring), **rostfritt** (slät). Skivan ska bära produktinfo som allt
+   annat material: fabrikat, produkt, **produkt-URL** och inköpskoppling. Kodläst: kulörposten har
+   fabrikat + produkt men ingen URL; inköpskopplingen finns via room_items. URL läggs på posten
+   EN gång (`PaintSpec`/materialpost) så golv, kulör, skiva och objekt får den samtidigt.
+3. **Köksö:** alternativ om bygget är vanligt. Det viktiga är att man **kan rita allt manuellt som
+   egna skivor** i olika material (som Carls specialbyggda kökssoffa): "det är ju bara custom skivor
+   av olika sorters material man kan rita ut". Snäpp parallellt med närmaste vägg är bra, så länge
+   exakta avstånd går att ange manuellt. Kodläst: eget objekt har bara material skiva/trä och inget
+   fält för avstånd till vägg.
+4. **Golvzon får gå mellan rum.** Carls följdfråga: delas den vid rumsgränsen eller inte, när samma
+   golv löper fritt? Svar nedan (§6c).
+5. **Bågar brytare→lampa: ja.** Symbolerna är branschstandard (se §6c).
+6. **De vågiga linjerna är inte zoner utan revisionsmoln** (se §6c).
+7. Bladnamnen ok. Mått: toggle i alla blad, inte eget blad (§6c).
+8. Frågan "vilket blad betalar firman för" var fel ställd. Carls svar: **en optimerad kombination av
+   all data som fördelas som digitala instruktioner till varje inblandad byggare**, i text och bild.
+   Bladen är alltså per yrkesgrupp, och det är fördelningen som är produkten, inte ett enskilt blad.
+9. Skärmbilderna var slumpvalda från Google. Fler mäklarbilder och mer av Jossis material kommer.
+
+## 6c. Svar tillbaka (omdömesmodellen)
+
+**Golvzon mellan rum.** Zonen är en egen yta oberoende av rummen. Rummens kvadratmeter räknas som i
+dag (rumspolygonen), zonens kvadratmeter per rum som snittet zon ∩ rum, och Golv-bladets legend
+visar båda: "Nytt golv, ek: Kök 12,4 + Vardagsrum 3,1 = **15,5 m²**". Ingen linje ritas där samma golv
+löper fritt (Jossis grå yta har ingen). En **hårfin tröskellinje** ritas bara där golvet byter eller
+en riktig tröskel finns. Golvläggaren ser en yta och en summa; hemägaren ser m² per rum. Jossis
+streck-prick-linjer i dörröppningarna är rumsgränser utan vägg (de finns hos oss sedan importen).
+
+**El-symboler.** Jossi ritar enligt svensk elritningsstandard (SS-EN 60617 / SEK handbok 406): taklampa
+= cirkel med kors, strömbrytare = cirkel med ett streck (två streck = trapp/kron), vägguttag =
+halvcirkel på väggen med ett streck per uttag, vägglampa = halvcirkel med kors, och **streckad
+koppling från brytare till den lampa den styr**. Det är det elektrikern läser, så vi följer det rakt
+av. Kodläst: vi har uttag, brytare, dimmer, USB/data/TV-uttag och taklampa; saknar vägglampa, spot,
+spotskena, och själva kopplingen. Kopplingen lagras på brytaren (`controls: [lampId]`), ritas i
+El-bladet, och en brytare utan lampa (eller lampa utan brytare) markeras i bladet som "ej kopplad",
+det är elektrikerns första fråga.
+
+**Revisionsmoln.** Den vågiga "pratbubblan" är CAD-konventionen *revision cloud*: den omsluter det
+som ändrats sedan förra revisionen. Belägg i hennes egna blad: Layout rev A säger "mirrored layout to
+bathroom, added door, revised number of wardrobes in corridor" och molnen ligger exakt runt badrummet
+och korridorens garderober; Flooring rev A "carpet and no heating to hall 2" → moln runt hall 2 +
+badrummet; Bathroom rev A "mirrored layout & new position to entrance" → hela bladet i moln. Det är
+en feature vi kan ge gratis: **planen får versioner, och skillnaden mellan två versioner ritas som
+moln + en revisionsrad i ritningshuvudet**. Byggaren ser direkt vad som ändrats sedan hen fick
+ritningen. Kodläst: ingen versionshistorik för planen finns i dag.
+
+**Mått.** Inte ett blad. Väggmått är en toggle redan; måttkedjor längs skåprader (som i Jossis
+kökplan) läggs till som del av samma toggle. Standard: av i Planritning (hemägarens blad), på i
+Rumsblad (snickarens). Bladen blir: **Planritning · Golv · El & tak · Rumsblad**, med Mått och
+Ytmönster som toggles ovanpå vilket som helst.
+
+**Egna skivor i alla material.** Carls princip gör materiallistan till EN vokabulär: samma fem
+material (plus skiva/målat) med samma mönster för bänkskiva, eget objekt och i förlängningen
+hyllor, bänkar, kökssoffor. Eget objekt får dessutom: exakt avstånd till vägg och till grannobjekt som
+fält, stapling (höjd över golv finns), och mönstret i väggvy/3D. Då blir "custom bygge" riktigt: en
+kökssoffa är tre skivor trä + en dyna.
+
 ## 7. Ordning (förslag)
 
-1. **Bänkskivan färdig som enhet** (arbetshästen, 1–2 dagar): plan-konturen med urtag, material-
-   utseenden bakom Ytmönster, hörn (L) och öar, kaplistan. Allt är byggbart på det som finns.
-2. **Blad-väljaren** (arbetshästen, 1 dag): registret + fyra blad över befintliga toggles + legend.
-   Datagapen (bågar, arbetsområde, takplan) är egna kort efter Carls svar.
-3. **Korpusen** (Carl + arbetshästen): samla bilderna, ett eval-skript per familj, mät. Först därefter
-   flerblads-import och mäklarvägen.
-4. **Export som ritning** (efter samtalen): bygg det blad firmorna pekar på.
+Uppdaterad efter Carls svar, allt arbetshäst-jobb i den här ordningen:
+
+1. **Bänkskivan färdig som enhet**: plan-kontur med urtag + streckade delningar, fem material med
+   mönster bakom Ytmönster och i 3D, produkt-URL på materialposten, hörn (L), öar och fria rader,
+   kaplista med stänkskiva.
+2. **Egna skivor i alla material** + avstånd till vägg/granne som fält (samma vokabulär).
+3. **Golvzon mellan rum** med m² per rum och summa i legenden.
+4. **Blad-väljaren**: register + Planritning/Golv/El & tak/Rumsblad, Mått och Ytmönster som toggles.
+5. **El enligt standard**: vägglampa, spot, spotskena, koppling brytare→lampa, "ej kopplad".
+6. **Korpusen** när Carls bilder kommer; mät innan flerblads-import byggs.
+7. **Planversioner + revisionsmoln**, sedan **export som ritning** med revisionsrad.

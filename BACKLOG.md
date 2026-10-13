@@ -12375,7 +12375,10 @@ som i Jossis Bänkskiva.pdf, laminat 30). Klick i planen: skåpet förblir klick
 "Bänkskiva: sten · 1 800 →" i Objektdetaljer för ett underskåp öppnar Bänkskivedetaljer.
 **Motbevisförsök:** räcker 3D för känslan så planen får vara helt ren? Nästan, men utan konturen i
 planen syns inte att raden ÄR en skiva (Carls ursprungliga fråga "är det en bänkskiva ovanpå skåpen?"
-kom just ur planen). **Carl väljer:** streckade delningar eller inte (fråga 1 i dokumentet).
+kom just ur planen). **Carl 2026-10-13 em:** streckade delningar JA. Få, motiverade mönster: laminat (slät, standard), marmor
+(ådrad), sten (prickig), trä (ådring), rostfritt (slät); inte överarbetat. Skivan bär produktinfo som allt
+material: fabrikat, produkt, **produkt-URL** (ny på `PaintSpec`/materialposten, delas av golv/kulör/
+objekt) och inköpskoppling via room_items.
 
 ---
 id: worktop-corners-and-islands
@@ -12395,8 +12398,11 @@ plan/3D, posten har `pieces[]` med skarvar som Jossis kaplista (830/1 100/2 000)
 rygg mot rygg → en skiva över båda, barhäng på ryggsidan som val (300 mm); (4) skåp som släpps i rummet
 snäpper parallellt med närmaste vägg och kant i kant mot fria skåp; (5) paketobjektet "Köksö"
 (2 × underskåp rygg mot rygg, 900 × 2 400) i biblioteket. Väggvy för en ö lämnas (ingen vägg att se
-mot); 3D täcker. **Motbevisförsök:** kan vägg-id räcka om öar är sällsynta hos våra användare? Nej,
-köksön är standardfrågan i varje nytt kök, och felet syns direkt (skiva saknas eller står snett).
+mot); 3D täcker. **Carl 2026-10-13 em:** alternativ bara om bygget är vanligt; det viktiga är att allt
+går att rita manuellt som egna skivor (se `custom-slabs-in-every-material`); snäpp parallellt med
+närmaste vägg ja, så länge exakta avstånd kan anges för hand. **Motbevisförsök:** kan vägg-id räcka om
+öar är sällsynta hos våra användare? Nej, köksön är standardfrågan i varje nytt kök, och felet syns
+direkt (skiva saknas eller står snett).
 
 ---
 id: worktop-cut-list-sheet
@@ -12429,7 +12435,10 @@ created: 2026-10-13
 ## Blad som filter: Planritning · Golv · El & tak · Mått · Rumsblad över samma plan
 
 Carl 2026-10-13: Jossis golvplan och elplan ska bli "toggle-bara filter som applicerar olika typer av
-praktisk info ovanpå samma planritning". **Kodläst:** `ViewSettingsPopover` har redan toggles för
+praktisk info ovanpå samma planritning". Em samma dag: bladen är per YRKESGRUPP, "en optimerad
+kombination av all data som fördelas som digitala instruktioner till varje inblandad byggare", i text
+och bild. Mått är ingen eget blad utan en toggle (av i Planritning, på i Rumsblad); bladen blir
+Planritning · Golv · El & tak · Rumsblad. **Kodläst:** `ViewSettingsPopover` har redan toggles för
 rutnät, väggmått, rumsareor, ytmönster, färgkoder och objekt; golvlegend finns. Ett blad är alltså en
 FÖRINSTÄLLNING av toggles + en legend, ingen ny datamodell. **Förslag:** ett bladregister (namn,
 toggles, legendkälla), en Blad-väljare bredvid 2D/3D, fem blad enligt tabellen i
@@ -12495,3 +12504,82 @@ ritningshuvud (projekt, adress, ritad av, datum, rev, skala, bladnamn), noter ("
 på plats"), legend, skalstock, norrpil; Rumsbladet med plan + fyra väggvyer + takplan. Bygg det blad
 firmorna pekar på i samtalen först. **Motbevisförsök:** räcker en skärmbild? Nej: utan skala och
 ritningshuvud kan ingen mäta i den, och det är skalan som skiljer "ritning" från "bild".
+
+---
+id: custom-slabs-in-every-material
+status: todo
+priority: P2
+tags: [floorplanner, objekt, material, pelare-smart, pelare-basal, carl-request]
+created: 2026-10-13
+---
+## Egna skivor i alla material, med exakt avstånd till vägg och granne
+
+Carl 2026-10-13: "viktiga är väl att man Kan om man Vill rita ut sådana tweaks helt manuellt med custom
+bygge … precis som jag vill rita ut en custom made kökssoffa, det är ju bara custom skivor av olika
+sorters material man kan rita ut va". **Kodläst:** eget objekt (`custom_box`) har B×D×H, höjd över golv
+och material skiva/trä; inget fält för avstånd till vägg eller granne; inget mönster i väggvy/3D.
+**Förslag:** (1) EN materialvokabulär för bänkskiva och eget objekt: målad skiva, laminat, marmor, sten,
+trä, rostfritt, med samma genererade mönster (`worktop-plan-outline-and-material-looks`) i väggvy och
+3D; (2) fält i Objektdetaljer: avstånd till vägg (ryggen), avstånd till vänster/höger granne, så ett
+snäpp kan rättas till exakt mått; (3) produktpost med URL som allt annat material. Då är en kökssoffa
+tre skivor trä + en dyna, ett elskåp två skivor och en lucka. **Motbevisförsök:** är det inte bara fler
+val i en panel som redan finns? Ja, medvetet: ingen ny objekttyp, bara samma vokabulär överallt.
+
+---
+id: floor-zone-across-rooms
+status: todo
+priority: P2
+tags: [floorplanner, golv, blad, pelare-basal, carl-request]
+created: 2026-10-13
+---
+## Golvzon som går mellan rum: en yta för golvläggaren, m² per rum för hemägaren
+
+Jossis Flooring: kökets nya golv (grått) fortsätter in i vardagsrummet utan linje. Carl 2026-10-13: "Golvzon
+kan gå mellan rum ja … ska funka att räkna kvm på rum och totalt oavsett, men kanske mer praktiskt för
+golvläggare att se hela golvytan mellan rum". **Kodläst:** zoner bor inuti rumsformen (`floorZones`).
+**Förslag:** zonen blir en egen yta (planform) oberoende av rum; rummets m² som i dag; zonens m² per rum
+= zon ∩ rum; Golv-bladets legend: "Nytt golv, ek: Kök 12,4 + Vardagsrum 3,1 = 15,5 m²". Ingen linje där
+samma golv löper fritt; hårfin tröskellinje bara där golvet byter eller en tröskel finns. Rumsgräns utan
+vägg finns redan (importen). **Motbevisförsök:** räcker "vardagsrummet får en zon som pekar på kökets
+golv"? Det ger rätt m² men två ytor i stället för en, och golvläggaren ser skarven som inte finns.
+
+---
+id: electrical-symbols-standard-and-switch-links
+status: todo
+priority: P2
+tags: [floorplanner, el, blad, pelare-basal, pelare-smart, carl-request]
+created: 2026-10-13
+---
+## El-bladet enligt svensk standard: vägglampa, spot, skena, och bågen brytare→lampa
+
+Carl 2026-10-13 om Jossis RCP: siktet = taklampa, vågen från den = vilken strömbrytare (cirkel med ett
+streck) som styr den; halvcirkel med två streck = stickpropp (dubbeluttag). Det är SS-EN 60617/SEK
+handbok 406, det elektrikern läser. **Kodläst:** vi har uttag (enkel/dubbel/USB/data/TV), brytare,
+dimmer, taklampa; saknar vägglampa, spot, spotskena, downlight i skåp, och kopplingen. **Förslag:** (1)
+symbolerna i grammatiken enligt standarden (ett streck per uttag, kors i cirkel, halvcirkel med kors för
+vägglampa); (2) vägglampa, spot, spotskena (linje med n spots), downlight; (3) `controls: [lampId]` på
+brytaren, dras som "koppla" från brytare till lampa, ritas som streckad båge i El-bladet; (4) "ej
+kopplad" markering på lampa utan brytare och tvärtom; (5) i Arbetarvyn för elektrikern: lista per rum
+"3 uttag, 1 taklampa styrd av brytare vid dörren". **Motbevisförsök:** behöver hemägaren se bågarna?
+Nej, därför bara i El-bladet; i Planritning syns bara symbolerna.
+
+---
+id: plan-versions-and-revision-clouds
+status: todo
+priority: P3
+tags: [floorplanner, blad, export, versioner, pelare-smart]
+created: 2026-10-13
+---
+## Planversioner med revisionsmoln: byggaren ser vad som ändrats sedan hen fick ritningen
+
+De vågiga "pratbubblorna" i Jossis blad är CAD:s *revision cloud*: de omsluter det som ändrats sedan
+förra revisionen. Belägg: Layout rev A "mirrored layout to bathroom, added door, revised number of
+wardrobes in corridor" = exakt molnens innehåll; Flooring rev A "carpet and no heating to hall 2" =
+moln runt hall 2; Bathroom rev A "mirrored layout & new position to entrance" = hela bladet i moln.
+**Kodläst:** ingen versionshistorik för planen finns (sparningen är en diff mot baseline, men inget
+sparas som version). **Förslag:** (1) "Spara som version" (namn, datum, rev-bokstav) = ögonblicksbild
+av planens former; (2) skillnad mellan två versioner (nya/ändrade/borttagna former) ritas som moln runt
+de berörda formerna i valt blad; (3) revisionsraden i ritningshuvudet vid export
+(`sheet-export-with-title-block`); (4) Kundvy/Arbetarvy: "ändrat sedan du senast såg ritningen".
+**Motbevisförsök:** är det Ångra-historiken? Nej, den är per session och försvinner; versioner är
+namngivna, delade punkter i tiden. Efter samtalen: fråga om firmorna skickar reviderade ritningar.
