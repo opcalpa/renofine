@@ -10,7 +10,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Plug, Droplets, Sofa, ChevronDown, ChevronRight, ChefHat, PencilRuler } from 'lucide-react';
+import { Search, Plug, Droplets, Sofa, ChevronDown, ChevronRight, ChefHat, PencilRuler, Heater } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -21,8 +21,10 @@ import { ELECTRICAL_OBJECTS } from './definitions/electrical';
 import { KITCHEN_OBJECTS } from './definitions/kitchen';
 import { PLUMBING_OBJECTS } from './definitions/plumbing';
 import { FURNITURE_OBJECTS } from './definitions/furniture';
+import { HEATING_OBJECTS } from './definitions/heating';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { GrammarSvg, elevationPrims, planPrims } from './grammar';
+import { MissingObjectRequest } from './MissingObjectRequest';
 
 // Category configuration
 const CATEGORIES: Array<{
@@ -50,6 +52,12 @@ const CATEGORIES: Array<{
     objects: PLUMBING_OBJECTS,
   },
   {
+    id: 'hvac',
+    nameKey: 'objectLibrary.categories.hvac',
+    icon: <Heater className="h-4 w-4" />,
+    objects: HEATING_OBJECTS,
+  },
+  {
     id: 'furniture',
     nameKey: 'objectLibrary.categories.furniture',
     icon: <Sofa className="h-4 w-4" />,
@@ -69,8 +77,8 @@ const CATEGORIES: Array<{
  * professional plans installations first. Unlisted categories keep their order.
  */
 const CATEGORY_ORDER: Record<'homeowner' | 'professional', ObjectCategory[]> = {
-  homeowner: ['furniture', 'kitchen', 'plumbing', 'electrical'],
-  professional: ['electrical', 'plumbing', 'kitchen', 'furniture'],
+  homeowner: ['furniture', 'kitchen', 'plumbing', 'electrical', 'hvac'],
+  professional: ['electrical', 'plumbing', 'hvac', 'kitchen', 'furniture'],
 };
 
 function orderCategories(isProfessional: boolean) {
@@ -171,11 +179,12 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
     return orderedCategories.map(category => ({
       ...category,
       objects: category.objects.filter(obj =>
+        t(obj.nameKey, obj.name).toLowerCase().includes(query) ||
         obj.name.toLowerCase().includes(query) ||
         obj.tags.some(tag => tag.toLowerCase().includes(query))
       ),
     })).filter(category => category.objects.length > 0);
-  }, [searchQuery, orderedCategories]);
+  }, [searchQuery, orderedCategories, t]);
 
   // Toggle category expansion
   const toggleCategory = (categoryId: string) => {
@@ -249,7 +258,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                             ? "border-blue-500 bg-blue-50"
                             : "border-transparent hover:border-muted"
                         )}
-                        title={obj.name}
+                        title={t(obj.nameKey, obj.name)}
                       >
                         {/* Symbol preview */}
                         <div className="w-10 h-10 mb-1">
@@ -260,8 +269,8 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                           />
                         </div>
                         {/* Name */}
-                        <span className="text-xs text-center truncate w-full">
-                          {obj.name}
+                        <span className="text-xs text-center leading-tight line-clamp-2 w-full">
+                          {t(obj.nameKey, obj.name)}
                         </span>
                       </button>
                     );
@@ -276,6 +285,10 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
               <p>{t('objectLibrary.noResults', 'Inga objekt hittades')}</p>
             </div>
           )}
+
+          <div className="px-2 py-3 text-center">
+            <MissingObjectRequest query={searchQuery} />
+          </div>
         </div>
       </ScrollArea>
 

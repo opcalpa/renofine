@@ -5569,6 +5569,13 @@
     "hint": "Click to select, drag to place",
     "objectSelected": "{{name}} selected - click on drawing to place",
     "objectSelectedWall": "{{name}} selected - click on the wall to place",
+    "missing": {
+      "ask": "Missing an object?",
+      "placeholder": "What is missing? Sizes help, e.g. \"radiator cover 1 100 × 850\"",
+      "send": "Send",
+      "sent": "Thanks! We'll add it to the library.",
+      "failed": "Could not send. Please try again."
+    },
     "categories": {
       "electrical": "Electrical",
       "kitchen": "Kitchen",
@@ -5577,7 +5584,7 @@
       "appliances": "Appliances",
       "doors": "Doors",
       "windows": "Windows",
-      "hvac": "HVAC",
+      "hvac": "Heating & ventilation",
       "lighting": "Lighting",
       "custom": "Custom / DIY"
     }
@@ -5615,7 +5622,19 @@
       "shower": "Shower",
       "bathtub": "Bathtub",
       "washingMachine": "Washing machine",
-      "floorDrain": "Floor drain"
+      "floorDrain": "Floor drain",
+      "toiletWallHung": "Wall-hung WC",
+      "flushPlate": "Flush plate",
+      "bathtubBuiltIn": "Built-in bathtub",
+      "towelRail": "Towel rail",
+      "showerSet": "Shower set",
+      "rainShower": "Rain shower",
+      "mirror": "Mirror",
+      "mirrorLit": "Mirror with lighting"
+    },
+    "hvac": {
+      "radiator": "Radiator",
+      "radiatorCover": "Radiator cover"
     },
     "furniture": {
       "bedDouble": "Double bed",

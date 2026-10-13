@@ -5831,6 +5831,13 @@
     "hint": "Cliquez pour sélectionner, glissez pour placer",
     "objectSelected": "{{name}} sélectionné - cliquez sur le dessin pour le placer",
     "objectSelectedWall": "{{name}} sélectionné - cliquez sur le mur pour le placer",
+    "missing": {
+      "ask": "Il manque un objet ?",
+      "placeholder": "Que manque-t-il ? Avec les dimensions si possible, ex. « cache-radiateur 1 100 × 850 »",
+      "send": "Envoyer",
+      "sent": "Merci ! Nous l'ajouterons à la bibliothèque.",
+      "failed": "Envoi impossible. Réessayez."
+    },
     "categories": {
       "electrical": "Électricité",
       "kitchen": "Cuisine",
@@ -5839,7 +5846,7 @@
       "appliances": "Électroménager",
       "doors": "Portes",
       "windows": "Fenêtres",
-      "hvac": "CVC",
+      "hvac": "Chauffage et ventilation",
       "lighting": "Éclairage",
       "custom": "Personnalisé / bricolage"
     }
@@ -5877,7 +5884,19 @@
       "shower": "Douche",
       "bathtub": "Baignoire",
       "washingMachine": "Lave-linge",
-      "floorDrain": "Siphon de sol"
+      "floorDrain": "Siphon de sol",
+      "toiletWallHung": "WC suspendu",
+      "flushPlate": "Plaque de commande",
+      "bathtubBuiltIn": "Baignoire encastrée",
+      "towelRail": "Sèche-serviettes",
+      "showerSet": "Barre de douche",
+      "rainShower": "Douche de tête",
+      "mirror": "Miroir",
+      "mirrorLit": "Miroir éclairé"
+    },
+    "hvac": {
+      "radiator": "Radiateur",
+      "radiatorCover": "Cache-radiateur"
     },
     "furniture": {
       "bedDouble": "Lit double",

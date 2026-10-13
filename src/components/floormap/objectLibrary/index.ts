@@ -45,6 +45,7 @@ export {
 // Definitions - Plumbing & Furniture
 export { PLUMBING_OBJECTS } from './definitions/plumbing';
 export { FURNITURE_OBJECTS } from './definitions/furniture';
+export { HEATING_OBJECTS } from './definitions/heating';
 export { CUSTOM_OBJECTS, CUSTOM_BOX } from './definitions/custom';
 import { IMPORTED_FIXTURE } from './definitions/custom';
 
@@ -53,6 +54,7 @@ import { ELECTRICAL_OBJECTS } from './definitions/electrical';
 import { KITCHEN_OBJECTS } from './definitions/kitchen';
 import { PLUMBING_OBJECTS } from './definitions/plumbing';
 import { FURNITURE_OBJECTS } from './definitions/furniture';
+import { HEATING_OBJECTS } from './definitions/heating';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { UnifiedObjectDefinition } from './types';
 
@@ -61,6 +63,7 @@ export const ALL_OBJECTS: UnifiedObjectDefinition[] = [
   ...KITCHEN_OBJECTS,
   ...PLUMBING_OBJECTS,
   ...FURNITURE_OBJECTS,
+  ...HEATING_OBJECTS,
   ...CUSTOM_OBJECTS,
 ];
 

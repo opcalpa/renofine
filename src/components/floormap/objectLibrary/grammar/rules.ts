@@ -8,7 +8,8 @@
  * only that one when the object is too small on screen for detail.
  */
 
-import { bathElevation, bathPlan } from './bathRules';
+import { bathElevation, bathOverheadPlan, bathPlan, isBathSpec } from './bathRules';
+import { heatElevation, heatPlan, isHeatSpec } from './heatRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
@@ -60,6 +61,8 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
   // Above the cut plane (wall cabinets, hoods, a high shelf): dashed outline,
   // no tone, nothing inside but the code — the convention on every plan.
   if (isOverhead(ctx)) {
+    const own = isBathSpec(spec) ? bathOverheadPlan(spec, { w, d }) : null;
+    if (own) return own;
     const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h: d, line: 'hidden' }];
     if (spec.kind === 'hood') out.push(seg(0, 0, w, d, 'hidden'), seg(w, 0, 0, d, 'hidden'));
     if ('code' in spec && spec.code) out.push({ t: 'code', x: w / 2, y: d / 2, code: spec.code });
@@ -113,13 +116,9 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
     }
     case 'box':
       return materialBox(w, d, ctx);
-    case 'toilet':
-    case 'basin':
-    case 'bathtub':
-    case 'shower':
-    case 'drain':
-      return bathPlan(spec.kind, { w, d });
     default:
+      if (isBathSpec(spec)) return bathPlan(spec, { w, d });
+      if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
       return furniturePlan(spec, { w, d });
   }
 }
@@ -301,13 +300,9 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     }
     case 'box':
       return materialBox(w, h, ctx);
-    case 'toilet':
-    case 'basin':
-    case 'bathtub':
-    case 'shower':
-    case 'drain':
-      return bathElevation(spec.kind, { w, d: h });
     default:
+      if (isBathSpec(spec)) return bathElevation(spec, { w, d: h });
+      if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
       return furnitureElevation(spec, { w, d: h }, ctx.handle);
   }
 }

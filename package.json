@@ -13,7 +13,8 @@
     "typecheck:strict": "bash scripts/typecheck-strict.sh",
     "test:e2e": "npx playwright test",
     "test:e2e:ui": "npx playwright test --ui",
-    "test:unit": "node scripts/unit-test.mjs"
+    "test:unit": "node scripts/unit-test.mjs",
+    "object:sheet": "node scripts/object-sheet.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

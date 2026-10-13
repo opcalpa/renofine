@@ -5831,6 +5831,13 @@
     "hint": "Haga clic para seleccionar, arrastre para colocar",
     "objectSelected": "{{name}} seleccionado: haga clic en el dibujo para colocarlo",
     "objectSelectedWall": "{{name}} seleccionado: haga clic en la pared para colocarlo",
+    "missing": {
+      "ask": "¿Falta un objeto?",
+      "placeholder": "¿Qué falta? Mejor con medidas, p. ej. \"cubreradiador 1 100 × 850\"",
+      "send": "Enviar",
+      "sent": "¡Gracias! Lo añadiremos a la biblioteca.",
+      "failed": "No se pudo enviar. Inténtalo de nuevo."
+    },
     "categories": {
       "electrical": "Electricidad",
       "kitchen": "Cocina",
@@ -5839,7 +5846,7 @@
       "appliances": "Electrodomésticos",
       "doors": "Puertas",
       "windows": "Ventanas",
-      "hvac": "Climatización",
+      "hvac": "Calefacción y ventilación",
       "lighting": "Iluminación",
       "custom": "Personalizado / Bricolaje"
     }
@@ -5877,7 +5884,19 @@
       "shower": "Ducha",
       "bathtub": "Bañera",
       "washingMachine": "Lavadora",
-      "floorDrain": "Desagüe de suelo"
+      "floorDrain": "Desagüe de suelo",
+      "toiletWallHung": "Inodoro suspendido",
+      "flushPlate": "Pulsador",
+      "bathtubBuiltIn": "Bañera empotrada",
+      "towelRail": "Toallero eléctrico",
+      "showerSet": "Barra de ducha",
+      "rainShower": "Ducha de techo",
+      "mirror": "Espejo",
+      "mirrorLit": "Espejo con iluminación"
+    },
+    "hvac": {
+      "radiator": "Radiador",
+      "radiatorCover": "Cubreradiador"
     },
     "furniture": {
       "bedDouble": "Cama doble",

@@ -12846,7 +12846,7 @@ flermarkering? Nej, gruppen har ett mått och en kaplista, och överlever en oml
 
 ---
 id: bathroom-wet-room-objects
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, väggvy, badrum, bibliotek, facit, pelare-basal, carl-request]
 created: 2026-10-13
@@ -12871,6 +12871,15 @@ satsen genom det flödet, så bygg flödet samtidigt som satsen, inte före.
 [[wall-niche-and-glass]]. Tvättställ i kommoden, lampor på spegeln och spolplattan över WC är "objekt i
 objekt" och byggs genom [[object-host-relation]], som ska finnas först. Kvar här som rena objekt:
 vägghängd WC, handdukstork, duschset, takdusch, spegel, inbyggt kar.
+
+**Klart 2026-10-13 kväll (arbetshästen), första satsen genom [[object-library-intake-flow]]:** vägghängd WC (skål
+100 över golv, ingen cistern), spolplatta (1 000), inbyggt badkar (kakelfront med inspektionslucka), handdukstork
+(stegar efter höjd), duschset (stång + handdusch + blandare, 950), takdusch (Ø 300 på arm, 2 100, streckad i
+planen), spegel och spegel med belysning. Plus element och elementskydd under en ny hylla **Värme & ventilation**
+(`hvac`, där ventilationsdonen hamnar). Väggvyn och planen ritar dem ur grammatiken; 3D ger element, skydd,
+spegel, spolplatta, handdukstork och det inbyggda karet sin front. e2e `planner-wet-room-objects`. Spolplattan är
+ett eget objekt tills [[object-host-relation]] binder den till WC:n. **Kvar på kortet:** nisch
+([[wall-niche-and-glass]]), tvättställ nedsänkt i kommod och lampor på spegeln (värd-relationen).
 
 **Carl 2026-10-13 kväll, speglar** (`docs/ritningsmappen-som-facit-2026-10.md` §2): väggvyn är rätt
 (rektangel med reflexstreck, LED-list). I planen är en 20 mm låda bara ett streck: rita spegeln som
@@ -12937,7 +12946,7 @@ flödesberäkning.
 
 ---
 id: object-library-intake-flow
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, bibliotek, objekt, verktyg, pelare-basal, carl-request]
 created: 2026-10-13
@@ -12959,6 +12968,17 @@ elementskydd, vägglampa/spot/skena/downlight ([[electrical-symbols-standard-and
 ventilationsdon och galler ([[ventilation-sheet-and-objects]]), spolplatta, nisch, glasvägg, hög frys.
 **Motbevisförsök:** är det bara "skriv fler definitioner"? Nej: det som gör objekt dyra är att varje vy
 har egna specialfall; mallen + kontaktkartan tvingar fram att ALLA vyer ritar ur grammatiken.
+
+**Steg 1 klart 2026-10-13 kväll (arbetshästen):** (1) mallen: `grammarObject` tar `mount: 'floor' | 'loose' |
+{ wall: mm }` i stället för sex rader väggbeteende; ett nytt objekt = en post + en grammatikregel + namnet i en/sv
+(de/fr/es bästa försök). Hur man gör står överst i `grammar/grammarObject.ts`. (2) `npm run object:sheet [filter]`
+ritar alla objekt (eller en kategori/ett id) i plan och väggvy på ett blad till PNG, i debug-Chrome på 9002; första
+körningen fångade tre fula ritningar direkt. (3) `tests/unit/library.test.ts`: unikt id, namn i en+sv, plan och
+väggvy ritar med kontur först och inga NaN, upphängt objekt sitter på vägg. Biblioteket visar översatta namn
+(föll tillbaka på svenska `name` sedan förut men panelen läste aldrig nyckeln). (4) "Saknar du ett objekt?" i
+bibliotekspanelen skickar det man sökte på till feedback-inkorgen (`send-feedback`, typ suggestion, märkt
+`[Objektbiblioteket]`). **Kvar:** 3D-former per objekt (porslinet, handdukstorken är lådor med målad front),
+el-objekten (statiska symboler) in i samma mall, en bibliotekskategori för typbyte (element går inte att byta typ).
 ---
 id: object-host-relation
 status: todo

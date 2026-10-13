@@ -5569,6 +5569,13 @@
     "hint": "Klicka för att välja, dra för att placera",
     "objectSelected": "{{name}} vald - klicka på canvas för att placera",
     "objectSelectedWall": "{{name}} vald - klicka på väggen för att placera",
+    "missing": {
+      "ask": "Saknar du ett objekt?",
+      "placeholder": "Vad saknas? Gärna mått, t.ex. \"elementskydd 1 100 × 850\"",
+      "send": "Skicka",
+      "sent": "Tack! Vi lägger till det i biblioteket.",
+      "failed": "Kunde inte skicka. Försök igen."
+    },
     "categories": {
       "electrical": "El",
       "kitchen": "Kök",
@@ -5577,7 +5584,7 @@
       "appliances": "Vitvaror",
       "doors": "Dörrar",
       "windows": "Fönster",
-      "hvac": "Ventilation",
+      "hvac": "Värme & ventilation",
       "lighting": "Belysning",
       "custom": "Eget / DIY"
     }
@@ -5615,7 +5622,19 @@
       "shower": "Dusch",
       "bathtub": "Badkar",
       "washingMachine": "Tvättmaskin",
-      "floorDrain": "Golvbrunn"
+      "floorDrain": "Golvbrunn",
+      "toiletWallHung": "Vägghängd WC",
+      "flushPlate": "Spolplatta",
+      "bathtubBuiltIn": "Inbyggt badkar",
+      "towelRail": "Handdukstork",
+      "showerSet": "Duschset",
+      "rainShower": "Takdusch",
+      "mirror": "Spegel",
+      "mirrorLit": "Spegel med belysning"
+    },
+    "hvac": {
+      "radiator": "Element",
+      "radiatorCover": "Elementskydd"
     },
     "furniture": {
       "bedDouble": "Dubbelsäng",

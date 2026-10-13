@@ -34,12 +34,28 @@ export type GrammarSpec =
   /** A plain box of the user's own size: board, shelf, bench. */
   | { kind: 'box' }
   // Bathroom — porcelain carries the fixed-furnishing tone.
-  | { kind: 'toilet' }
+  /** `wallHung`: bowl on a frame, cistern hidden in the wall (the plan dashes it). */
+  | { kind: 'toilet'; wallHung?: boolean }
   | { kind: 'basin' }
-  | { kind: 'bathtub' }
+  /** `builtIn`: boxed in with a tiled front and an access hatch, not a free-standing tub. */
+  | { kind: 'bathtub'; builtIn?: boolean }
   /** Shower area: the floor is not furniture, so no tone — glass screen at the front. */
   | { kind: 'shower' }
   | { kind: 'drain' }
+  /** Heated towel rail: two stiles, a rung per ~120 mm of height. */
+  | { kind: 'towelRail' }
+  /** Riser rail with hand shower and mixer, on the wall. */
+  | { kind: 'showerSet' }
+  /** Overhead shower head on an arm from the wall. */
+  | { kind: 'rainShower' }
+  /** `lit`: a light strip along the top. */
+  | { kind: 'mirror'; lit?: boolean }
+  /** Flush plate on the wall above a wall-hung WC: two buttons. */
+  | { kind: 'flushPlate' }
+  // Heating — panel radiator and the site-built cover in front of it.
+  | { kind: 'radiator' }
+  /** Slatted front, closed top: a slat per ~40 mm of width. */
+  | { kind: 'radiatorCover' }
   // Furniture — loose, so drawn on paper (no tone): the plan reads what is built in.
   /** `pillows` omitted = two from 1 200 mm of width. */
   | { kind: 'bed'; pillows?: number }

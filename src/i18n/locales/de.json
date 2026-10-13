@@ -5831,6 +5831,13 @@
     "hint": "Klicken zum Auswählen, ziehen zum Platzieren",
     "objectSelected": "{{name}} ausgewählt – auf die Zeichnung klicken, um zu platzieren",
     "objectSelectedWall": "{{name}} ausgewählt – auf die Wand klicken, um zu platzieren",
+    "missing": {
+      "ask": "Fehlt ein Objekt?",
+      "placeholder": "Was fehlt? Gern mit Maßen, z. B. \"Heizkörperverkleidung 1 100 × 850\"",
+      "send": "Senden",
+      "sent": "Danke! Wir nehmen es in die Bibliothek auf.",
+      "failed": "Senden fehlgeschlagen. Bitte erneut versuchen."
+    },
     "categories": {
       "electrical": "Elektro",
       "kitchen": "Küche",
@@ -5839,7 +5846,7 @@
       "appliances": "Geräte",
       "doors": "Türen",
       "windows": "Fenster",
-      "hvac": "Heizung/Lüftung",
+      "hvac": "Heizung & Lüftung",
       "lighting": "Beleuchtung",
       "custom": "Individuell / DIY"
     }
@@ -5877,7 +5884,19 @@
       "shower": "Dusche",
       "bathtub": "Badewanne",
       "washingMachine": "Waschmaschine",
-      "floorDrain": "Bodenablauf"
+      "floorDrain": "Bodenablauf",
+      "toiletWallHung": "Wand-WC",
+      "flushPlate": "Drückerplatte",
+      "bathtubBuiltIn": "Eingebaute Badewanne",
+      "towelRail": "Handtuchheizkörper",
+      "showerSet": "Brausegarnitur",
+      "rainShower": "Regendusche",
+      "mirror": "Spiegel",
+      "mirrorLit": "Spiegel mit Beleuchtung"
+    },
+    "hvac": {
+      "radiator": "Heizkörper",
+      "radiatorCover": "Heizkörperverkleidung"
     },
     "furniture": {
       "bedDouble": "Doppelbett",
