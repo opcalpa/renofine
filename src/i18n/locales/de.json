@@ -8282,7 +8282,18 @@
       "bar": "Stange",
       "knob": "Knopf",
       "none": "Grifflos"
-    }
+    },
+    "type": "Typ",
+    "typeHint": "Das ist ein … Größe und Platz bleiben, die Höhe wird die des Typs.",
+    "undoType": "Typ ändern",
+    "front": "Front",
+    "fronts": {
+      "doors": "Türen",
+      "drawers": "Schubladen",
+      "drawerDoors": "Schublade über Türen"
+    },
+    "plinth": "Sockel",
+    "plinthLegs": "Füße"
   },
   "wallDetails": {
     "noPaint": "keine gewählt",

@@ -8994,7 +8994,18 @@
       "bar": "Bar",
       "knob": "Knob",
       "none": "Handleless"
-    }
+    },
+    "type": "Type",
+    "typeHint": "This is a … Size and place stay, the height becomes the type’s.",
+    "undoType": "Change type",
+    "front": "Front",
+    "fronts": {
+      "doors": "Doors",
+      "drawers": "Drawers",
+      "drawerDoors": "Drawer over doors"
+    },
+    "plinth": "Plinth",
+    "plinthLegs": "Legs"
   },
   "wallDetails": {
     "noPaint": "none chosen",

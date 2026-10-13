@@ -8282,7 +8282,18 @@
       "bar": "Barre",
       "knob": "Bouton",
       "none": "Sans poignée"
-    }
+    },
+    "type": "Type",
+    "typeHint": "C’est un … Taille et place restent, la hauteur devient celle du type.",
+    "undoType": "Changer le type",
+    "front": "Façade",
+    "fronts": {
+      "doors": "Portes",
+      "drawers": "Tiroirs",
+      "drawerDoors": "Tiroir au-dessus des portes"
+    },
+    "plinth": "Plinthe",
+    "plinthLegs": "Pieds"
   },
   "wallDetails": {
     "noPaint": "aucune choisie",

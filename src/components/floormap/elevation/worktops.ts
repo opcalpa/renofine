@@ -8,6 +8,7 @@
 
 import { box } from '../objectLibrary/grammar/prims';
 import type { GrammarSpec, Prim } from '../objectLibrary/grammar/types';
+import { PLINTH_MM } from '../objectLibrary/grammar/rules';
 
 export const WORKTOP_MM = 30;
 /** Units closer than this belong to the same run (a filler strip, a rounding gap). */
@@ -19,6 +20,8 @@ export interface WallUnit {
   bottomMM: number;
   heightMM: number;
   spec?: GrammarSpec;
+  /** Its plinth height (0 = on legs). */
+  plinthMM?: number;
 }
 
 /** A base unit carries the worktop: standing on the floor, at counter height. */
@@ -33,6 +36,40 @@ export interface Worktop {
   widthMM: number;
   /** Underside of the worktop above the floor. */
   bottomMM: number;
+}
+
+/** Runs of units closer than RUN_GAP_MM, left to right. */
+function runsOf(units: WallUnit[]): WallUnit[][] {
+  const runs: WallUnit[][] = [];
+  let end = -Infinity;
+  for (const u of [...units].sort((a, b) => a.leftMM - b.leftMM)) {
+    if (runs.length && u.leftMM <= end + RUN_GAP_MM) {
+      runs[runs.length - 1].push(u);
+      end = Math.max(end, u.leftMM + u.widthMM);
+    } else {
+      runs.push([u]);
+      end = u.leftMM + u.widthMM;
+    }
+  }
+  return runs;
+}
+
+/**
+ * One plinth under each run of base units, instead of a piece under every
+ * cabinet with a seam (and a gap at each appliance) between them. Its height
+ * is the run's tallest plinth; units on legs (plinth 0) break the run.
+ */
+export function plinthPrims(units: WallUnit[], wallHeightMM: number): Prim[] {
+  const onPlinth = units.filter((u) => isBaseUnit(u) && (u.plinthMM ?? PLINTH_MM) > 0);
+  return runsOf(onPlinth)
+    .filter((run) => run.length > 1)
+    .map((run) => {
+      const left = run[0].leftMM;
+      const right = Math.max(...run.map((u) => u.leftMM + u.widthMM));
+      const h = Math.max(...run.map((u) => u.plinthMM ?? PLINTH_MM));
+      const inset = 30;
+      return { t: 'rect', x: left + inset, y: wallHeightMM - h, w: right - left - 2 * inset, h, line: 'hair', fill: 'paper' } as Prim;
+    });
 }
 
 export function worktopRuns(units: WallUnit[]): Worktop[] {

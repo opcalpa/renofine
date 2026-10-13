@@ -167,3 +167,46 @@ export const TextField = ({
     />
   </label>
 );
+
+/** A row of mutually exclusive chips — handle style, material. */
+export const Choice = <T extends string>({
+  label,
+  options,
+  value,
+  onPick,
+  disabled,
+  testPrefix,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  /** null = several objects that differ: no chip lit. */
+  value: T | null;
+  onPick: (v: T) => void;
+  disabled?: boolean;
+  testPrefix: string;
+}) => (
+  <div className="mt-3">
+    <p className="mb-1.5 text-[11px] text-gray-500">{label}</p>
+    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          disabled={disabled}
+          onClick={() => value !== o.value && onPick(o.value)}
+          data-testid={`${testPrefix}-${o.value}`}
+          className={cn(
+            'h-7 rounded-full border px-2.5 text-xs transition-colors',
+            value === o.value
+              ? 'border-primary bg-primary text-primary-foreground'
+              : 'border-gray-200 text-gray-700 hover:border-gray-400 hover:bg-gray-50',
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  </div>
+);

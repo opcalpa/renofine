@@ -8994,7 +8994,18 @@
       "bar": "Stång",
       "knob": "Knopp",
       "none": "Greppfritt"
-    }
+    },
+    "type": "Typ",
+    "typeHint": "Det här är en … Storlek och plats behålls, höjden blir typens.",
+    "undoType": "Byt typ",
+    "front": "Front",
+    "fronts": {
+      "doors": "Dörrar",
+      "drawers": "Lådor",
+      "drawerDoors": "Låda över dörrar"
+    },
+    "plinth": "Sockel",
+    "plinthLegs": "Ben"
   },
   "wallDetails": {
     "noPaint": "ingen vald",

@@ -10,7 +10,7 @@
  */
 
 import type { GrammarContext } from '../../objectLibrary/grammar/rules';
-import { BOX_MATERIALS, HANDLE_STYLES, type BoxMaterial, type HandleStyle } from '../../objectLibrary/grammar/types';
+import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES, type BoxMaterial, type CabinetFront, type HandleStyle } from '../../objectLibrary/grammar/types';
 import { v4 as uuidv4 } from 'uuid';
 import { FloorMapShape } from '../../types';
 import {
@@ -157,10 +157,13 @@ export function objectFootprintMM(shape: FloorMapShape): Point[] | null {
 export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
   const handle = shape.metadata?.handle;
   const material = shape.metadata?.material;
+  const front = shape.metadata?.front;
   return {
     bottomMM: objectElevationMM(shape) ?? 0,
     handle: HANDLE_STYLES.includes(handle as HandleStyle) ? (handle as HandleStyle) : undefined,
     material: BOX_MATERIALS.includes(material as BoxMaterial) ? (material as BoxMaterial) : undefined,
+    front: CABINET_FRONTS.includes(front as CabinetFront) ? (front as CabinetFront) : undefined,
+    plinthMM: typeof shape.metadata?.plinthMM === 'number' && shape.metadata.plinthMM >= 0 ? shape.metadata.plinthMM : undefined,
   };
 }
 

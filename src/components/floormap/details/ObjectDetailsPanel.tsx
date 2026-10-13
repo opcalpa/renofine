@@ -23,13 +23,14 @@ import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext } from '../editor/objects/objectModel';
-import { hasDoors } from '../objectLibrary/grammar/rules';
-import { BOX_MATERIALS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
+import { cabinetFront, frontIsChoice, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
+import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
 import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
-import { Row, useOpenRow } from './panelParts';
+import { Choice, Row, useOpenRow } from './panelParts';
+import { ObjectTypeRow } from './ObjectTypeRow';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { SiblingOfferBar } from './SiblingOfferBar';
@@ -148,48 +149,6 @@ export const MmField = ({
   );
 };
 
-/** A row of mutually exclusive chips — handle style, material. */
-export const Choice = <T extends string>({
-  label,
-  options,
-  value,
-  onPick,
-  disabled,
-  testPrefix,
-}: {
-  label: string;
-  options: { value: T; label: string }[];
-  /** null = several objects that differ: no chip lit. */
-  value: T | null;
-  onPick: (v: T) => void;
-  disabled?: boolean;
-  testPrefix: string;
-}) => (
-  <div className="mt-3">
-    <p className="mb-1.5 text-[11px] text-gray-500">{label}</p>
-    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          disabled={disabled}
-          onClick={() => value !== o.value && onPick(o.value)}
-          data-testid={`${testPrefix}-${o.value}`}
-          className={cn(
-            'h-7 rounded-full border px-2.5 text-xs transition-colors',
-            value === o.value
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'border-gray-200 text-gray-700 hover:border-gray-400 hover:bg-gray-50',
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  </div>
-);
 
 const mmText = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
 
@@ -347,14 +306,20 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   };
 
   const look = objectGrammarContext(shape);
-  const setMeta = (key: 'handle' | 'material', value: string) =>
+  const frontDims = { w: size.width, d: size.height ?? 0 };
+  const frontChoice = frontIsChoice(def?.grammar, frontDims, look);
+  const front = cabinetFront(def?.grammar, frontDims, look);
+  const setMeta = (key: 'handle' | 'material' | 'front' | 'plinthMM', value: string | number) =>
     execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, [key]: value } } });
+  const plinthChoice = plinthIsChoice(def?.grammar, size.height ?? 0, size.bottom ?? 0);
+  const plinth = plinthHeight(look);
 
   const lookChip = paletteChip(color);
   const lookValue =
     [
       paintLabel(paint) ?? (lookChip ? t(lookChip.labelKey, lookChip.fallback) : color),
       def?.grammar?.kind === 'box' ? t(`objectDetails.materials.${look.material ?? 'board'}`, look.material ?? 'board').toLowerCase() : null,
+      frontChoice ? t(`objectDetails.fronts.${front}`, front).toLowerCase() : null,
       hasDoors(def?.grammar)
         ? (look.handle ?? 'bar') === 'none'
           ? t('objectDetails.handles.none', 'Greppfritt').toLowerCase()
@@ -406,6 +371,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
+        <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
         <Row
           id="object-size"
           label={t('objectDetails.size', 'Mått')}
@@ -474,6 +440,26 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               onPick={(m) => setMeta('material', m)}
               disabled={disabled}
               testPrefix="object-material"
+            />
+          )}
+          {frontChoice && (
+            <Choice
+              label={t('objectDetails.front', 'Front')}
+              options={CABINET_FRONTS.map((f) => ({ value: f, label: t(`objectDetails.fronts.${f}`, f) }))}
+              value={front}
+              onPick={(f) => setMeta('front', f)}
+              disabled={disabled}
+              testPrefix="object-front"
+            />
+          )}
+          {plinthChoice && (
+            <Choice
+              label={t('objectDetails.plinth', 'Sockel')}
+              options={PLINTH_CHOICES.map((mm) => ({ value: String(mm), label: mm ? `${mm / 10} cm` : t('objectDetails.plinthLegs', 'Ben') }))}
+              value={String(plinth)}
+              onPick={(mm) => setMeta('plinthMM', Number(mm))}
+              disabled={disabled}
+              testPrefix="object-plinth"
             />
           )}
           {hasDoors(def?.grammar) && (

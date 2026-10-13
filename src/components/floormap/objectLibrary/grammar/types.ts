@@ -68,6 +68,10 @@ export type Fill = 'tone' | 'paper' | 'wood';
 export type HandleStyle = 'bar' | 'knob' | 'none';
 export const HANDLE_STYLES: HandleStyle[] = ['bar', 'knob', 'none'];
 
+/** A base cabinet's face: doors, a stack of drawers, or one drawer over doors. */
+export type CabinetFront = 'doors' | 'drawers' | 'drawerDoors';
+export const CABINET_FRONTS: CabinetFront[] = ['doors', 'drawers', 'drawerDoors'];
+
 /** What a custom box is made of: a painted board (the default) or wood with its grain. */
 export type BoxMaterial = 'board' | 'wood';
 export const BOX_MATERIALS: BoxMaterial[] = ['board', 'wood'];

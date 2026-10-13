@@ -26,6 +26,8 @@ interface GrammarShapeProps {
   rotation?: number;
   x?: number;
   y?: number;
+  /** Konva node name, for tests to find what was drawn. */
+  name?: string;
 }
 
 export const GrammarShape: React.FC<GrammarShapeProps> = ({
@@ -38,6 +40,7 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
   rotation = 0,
   x = 0,
   y = 0,
+  name,
 }) => {
   const { t } = useTranslation();
   const px = 1 / screenPxPerMm; // one screen pixel, in mm
@@ -46,7 +49,7 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
   const fontMm = OBJECT_STYLE.codeFontPx * px;
 
   return (
-    <Group x={x} y={y} scaleX={unitsPerMm} scaleY={unitsPerMm} listening={false}>
+    <Group name={name} x={x} y={y} scaleX={unitsPerMm} scaleY={unitsPerMm} listening={false}>
       {shown.map((p, i) => {
         if (p.t === 'code') {
           if (Math.min(w, h) < fontMm * 2) return null;

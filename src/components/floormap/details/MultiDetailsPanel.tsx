@@ -18,14 +18,15 @@ import { transaction } from '../editor/core/executor';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext } from '../editor/objects/objectModel';
-import { hasDoors } from '../objectLibrary/grammar/rules';
-import { BOX_MATERIALS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
+import { cabinetFront, frontIsChoice, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
+import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
 import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { paletteChip } from '../utils/paintPalettes';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
-import { Choice, MmField } from './ObjectDetailsPanel';
+import { MmField } from './ObjectDetailsPanel';
 import { PaintPicker } from './PaintPicker';
-import { Row, TextField, useOpenRow } from './panelParts';
+import { Choice, Row, TextField, useOpenRow } from './panelParts';
+import { ObjectTypeRow } from './ObjectTypeRow';
 
 type Kind = 'object' | 'wall';
 const kindOf = (s: FloorMapShape): Kind | null => (s.type === 'wall' ? 'wall' : isSizedObject(s) ? 'object' : null);
@@ -170,7 +171,19 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
   const allDoors = defs.every((d) => hasDoors(d?.grammar));
   const material = common(looks.map((l) => l.material ?? 'board'));
   const handle = common(looks.map((l) => l.handle ?? 'bar'));
-  const setMeta = (key: 'handle' | 'material', value: string) =>
+  const fronts = shapes.map((s, i) => {
+    const z = objectSize(s);
+    const dims = { w: z?.width ?? 0, d: z?.height ?? 0 };
+    return frontIsChoice(defs[i]?.grammar, dims, looks[i]) ? cabinetFront(defs[i]?.grammar, dims, looks[i]) : null;
+  });
+  const frontChoice = fronts.every((f) => f !== null);
+  const front = frontChoice ? common(fronts) : null;
+  const plinthChoice = shapes.every((s, i) => {
+    const z = objectSize(s);
+    return plinthIsChoice(defs[i]?.grammar, z?.height ?? 0, z?.bottom ?? 0);
+  });
+  const plinth = plinthChoice ? common(looks.map(plinthHeight)) : null;
+  const setMeta = (key: 'handle' | 'material' | 'front' | 'plinthMM', value: string | number) =>
     all(t('multiDetails.undoLook', 'Ändra utseende'), () => {
       for (const id of ids) {
         const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
@@ -190,6 +203,7 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
 
   return (
     <>
+      <ObjectTypeRow shapes={shapes} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
       <Row
         id="multi-size"
         label={t('objectDetails.size', 'Mått')}
@@ -238,6 +252,26 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
             onPick={(m) => setMeta('material', m)}
             disabled={disabled}
             testPrefix="multi-material"
+          />
+        )}
+        {frontChoice && (
+          <Choice
+            label={t('objectDetails.front', 'Front')}
+            options={CABINET_FRONTS.map((f) => ({ value: f, label: t(`objectDetails.fronts.${f}`, f) }))}
+            value={front}
+            onPick={(f) => setMeta('front', f)}
+            disabled={disabled}
+            testPrefix="multi-front"
+          />
+        )}
+        {plinthChoice && (
+          <Choice
+            label={t('objectDetails.plinth', 'Sockel')}
+            options={PLINTH_CHOICES.map((mm) => ({ value: String(mm), label: mm ? `${mm / 10} cm` : t('objectDetails.plinthLegs', 'Ben') }))}
+            value={plinth === null ? null : String(plinth)}
+            onPick={(mm) => setMeta('plinthMM', Number(mm))}
+            disabled={disabled}
+            testPrefix="multi-plinth"
           />
         )}
         {allDoors && (

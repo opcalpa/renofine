@@ -66,7 +66,7 @@ import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, ca
 import { wallFrame, projectOntoWall, openingHeights } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
-import { ElevationWorktops } from './elevation/ElevationWorktops';
+import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
 import { bandMaterial, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
@@ -3470,6 +3470,20 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     </Group>
                   );
                 })}
+
+                {/* One plinth under each run of base units, over the cabinets' own pieces. */}
+                {visualization.wall && (
+                  <ElevationPlinths
+                    objects={segmentObjects}
+                    wall={visualization.wall}
+                    wallX={visualization.wallX}
+                    wallY={visualization.wallY}
+                    wallLengthMM={visualization.wallLengthMM}
+                    wallHeightMM={visualization.wallHeightMM}
+                    scale={visualization.effectiveScale}
+                    zoom={zoom}
+                  />
+                )}
 
                 {/* Resize grips on the selected object (v2) */}
                 {editorV2 && selectedObjectId && !draggingObjectId && visualization.wall && (() => {

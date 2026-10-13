@@ -23,8 +23,10 @@ const BAR_MM = 14;
  * open). The bar has its real thickness so two doors meeting read as a pair of
  * handles, not as a line drawn twice.
  */
-export function handlePrim(style: HandleStyle | undefined, x: number, y: number, len: number): Prim[] {
+export function handlePrim(style: HandleStyle | undefined, x: number, y: number, len: number, horizontal = false): Prim[] {
   if (style === 'none') return [];
   if (style === 'knob') return [{ t: 'circle', x, y, r: Math.min(14, len * 0.15), line: 'outline', fill: 'paper' }];
+  // A drawer's bar lies across it; a door's stands along the opening edge.
+  if (horizontal) return [{ t: 'rect', x: x - len / 2, y: y - BAR_MM / 2, w: len, h: BAR_MM, r: BAR_MM / 2, line: 'outline', fill: 'paper' }];
   return [{ t: 'rect', x: x - BAR_MM / 2, y: y - len / 2, w: BAR_MM, h: len, r: BAR_MM / 2, line: 'outline', fill: 'paper' }];
 }

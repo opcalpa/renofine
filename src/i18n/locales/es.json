@@ -8282,7 +8282,18 @@
       "bar": "Barra",
       "knob": "Pomo",
       "none": "Sin tirador"
-    }
+    },
+    "type": "Tipo",
+    "typeHint": "Esto es un … El tamaño y el lugar se mantienen, la altura pasa a ser la del tipo.",
+    "undoType": "Cambiar tipo",
+    "front": "Frente",
+    "fronts": {
+      "doors": "Puertas",
+      "drawers": "Cajones",
+      "drawerDoors": "Cajón sobre puertas"
+    },
+    "plinth": "Zócalo",
+    "plinthLegs": "Patas"
   },
   "wallDetails": {
     "noPaint": "ninguno elegido",

@@ -12,9 +12,10 @@ import { bathElevation, bathPlan } from './bathRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { box, handlePrim, seg } from './prims';
-import type { BoxMaterial, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
+import type { BoxMaterial, CabinetFront, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
 
-const PLINTH = 150;
+/** Standard plinth height; a cabinet's own `plinthMM` overrides it (0 = legs, no plinth). */
+export const PLINTH_MM = 150;
 const GAP = 3;
 const TALL_FROM = 1400;
 const MODULE = 600;
@@ -27,6 +28,10 @@ export interface GrammarContext {
   handle?: HandleStyle;
   /** A custom box's material. Default: a painted board. */
   material?: BoxMaterial;
+  /** A base cabinet's face. Default: from its width (see `cabinetFront`). */
+  front?: CabinetFront;
+  /** Plinth height under a floor unit, mm. Default PLINTH_MM; 0 = none. */
+  plinthMM?: number;
 }
 
 const FLOOR: GrammarContext = { bottomMM: 0 };
@@ -124,7 +129,7 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
 /** Door fronts in a grid; handles at the meeting edge, where a hand reaches. */
 function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext): Prim[] {
   const out: Prim[] = [];
-  const tall = frontH + (ctx.bottomMM < 50 ? PLINTH : 0) >= TALL_FROM;
+  const tall = frontH + (ctx.bottomMM < 50 ? plinthOf(ctx) : 0) >= TALL_FROM;
   const rows = tall ? [0, frontH * 0.4, frontH] : [0, frontH];
   const dw = (w - GAP * (cols - 1)) / cols;
   for (let r = 0; r < rows.length - 1; r++) {
@@ -144,30 +149,89 @@ function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext
   return out;
 }
 
-function plinthPrims(w: number, h: number): Prim[] {
-  const inset = Math.min(30, w * 0.05);
-  return [{ t: 'rect', x: inset, y: h - PLINTH, w: w - 2 * inset, h: PLINTH, line: 'hair' }];
+/** Below this a base cabinet's default face is doors; from it, drawers (a wide pan drawer unit). */
+const DRAWERS_FROM = 800;
+
+/**
+ * Whether the cabinet's face is a choice at all: a base unit standing on the
+ * floor. Wall cabinets and tall units always have doors.
+ */
+export function frontIsChoice(spec: GrammarSpec | undefined, { d: h }: GrammarDims, ctx: GrammarContext): boolean {
+  if (spec?.kind !== 'cabinet' || spec.doors !== undefined || isOverhead(ctx) || ctx.bottomMM >= 50) return false;
+  return h < TALL_FROM;
 }
 
-const hasPlinth = (h: number, ctx: GrammarContext, wanted = true) => wanted && ctx.bottomMM < 50 && h >= 500;
+/** The face a base cabinet gets: the user's pick, else drawers when it is wide. */
+export function cabinetFront(spec: GrammarSpec | undefined, dims: GrammarDims, ctx: GrammarContext): CabinetFront {
+  if (!frontIsChoice(spec, dims, ctx)) return 'doors';
+  return ctx.front ?? (dims.w >= DRAWERS_FROM ? 'drawers' : 'doors');
+}
+
+/** Drawers stacked across the full width; a shallow top drawer, deeper ones under it. Handles lie across. */
+function drawerFronts(w: number, y0: number, frontH: number, count: number, ctx: GrammarContext): Prim[] {
+  const shares = count === 1 ? [1] : count === 2 ? [0.5, 0.5] : [0.2, 0.4, 0.4];
+  const out: Prim[] = [];
+  let y = y0;
+  shares.forEach((share, i) => {
+    const rh = frontH * share - (i < shares.length - 1 ? GAP : 0);
+    out.push({ t: 'rect', x: 0, y, w, h: rh, line: 'outline', fill: 'tone' });
+    out.push(...handlePrim(ctx.handle, w / 2, y + Math.min(60, rh * 0.25), Math.min(320, w * 0.4), true));
+    y += rh + GAP;
+  });
+  return out;
+}
+
+const plinthOf = (ctx: GrammarContext) => Math.max(0, ctx.plinthMM ?? PLINTH_MM);
+
+/** Plinth heights offered for a floor unit, mm (0 = on legs). */
+export const PLINTH_CHOICES = [0, 100, 150, 200] as const;
+
+/** Whether the unit stands on a plinth that can be chosen: a cabinet or integrated appliance on the floor. */
+export function plinthIsChoice(spec: GrammarSpec | undefined, heightMM: number, bottomMM: number): boolean {
+  const unit = (spec?.kind === 'cabinet' && spec.plinth !== false) || (spec?.kind === 'appliance' && spec.front === 'panel');
+  return unit && bottomMM < 50 && heightMM >= 500;
+}
+
+/** The plinth height the unit has now. */
+export const plinthHeight = (ctx: GrammarContext) => plinthOf(ctx);
+
+function plinthPrims(w: number, h: number, ctx: GrammarContext): Prim[] {
+  const inset = Math.min(30, w * 0.05);
+  const p = plinthOf(ctx);
+  return [{ t: 'rect', x: inset, y: h - p, w: w - 2 * inset, h: p, line: 'hair' }];
+}
+
+/** A prim moved down by `dy` (the doors under a top drawer). */
+function shiftY(p: Prim, dy: number): Prim {
+  return 'y' in p ? { ...p, y: p.y + dy } : p;
+}
+
+const hasPlinth = (h: number, ctx: GrammarContext, wanted = true) => wanted && plinthOf(ctx) > 0 && ctx.bottomMM < 50 && h >= 500;
 
 export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx: GrammarContext = FLOOR): Prim[] {
   switch (spec.kind) {
     case 'cabinet': {
       const plinth = hasPlinth(h, ctx, spec.plinth ?? true);
-      const frontH = h - (plinth ? PLINTH : 0);
+      const frontH = h - (plinth ? plinthOf(ctx) : 0);
       const doors = doorsFor(w, spec.doors);
-      const out: Prim[] = [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, doors, ctx)];
-      if (plinth) out.push(...plinthPrims(w, h));
+      const front = cabinetFront(spec, { w, d: h }, ctx);
+      const out: Prim[] = [box(w, h, { fill: undefined })];
+      if (front === 'drawers') out.push(...drawerFronts(w, 0, frontH, frontH >= 600 ? 3 : 2, ctx));
+      else if (front === 'drawerDoors') {
+        const top = Math.min(200, frontH * 0.22);
+        out.push(...drawerFronts(w, 0, top, 1, ctx));
+        out.push(...doorFronts(w, frontH - top - GAP, doors, ctx).map((p) => shiftY(p, top + GAP)));
+      } else out.push(...doorFronts(w, frontH, doors, ctx));
+      if (plinth) out.push(...plinthPrims(w, h, ctx));
       if (spec.code) out.push({ t: 'code', x: w / doors / 2, y: frontH / 2, code: spec.code });
       return out;
     }
     case 'appliance': {
       if (spec.front === 'panel') {
         const plinth = hasPlinth(h, ctx);
-        const frontH = h - (plinth ? PLINTH : 0);
+        const frontH = h - (plinth ? plinthOf(ctx) : 0);
         const out: Prim[] = [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, 1, ctx)];
-        if (plinth) out.push(...plinthPrims(w, h));
+        if (plinth) out.push(...plinthPrims(w, h, ctx));
         out.push({ t: 'code', x: w / 2, y: frontH / 2, code: spec.code });
         return out;
       }
