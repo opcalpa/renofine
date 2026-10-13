@@ -12305,11 +12305,13 @@ om vad ritningen ska ge ifrån sig; det här är underlaget till det samtalet.
 ---
 id: user-research-planner-pros-five-calls
 status: todo
-priority: P1
+priority: P3
 tags: [user-research, carl, floorplanner, proffs]
 created: 2026-10-13
 ---
 ## Fem samtal med köks- och badrumsfirmor, planeraren som demo
+
+**Parkerat 2026-10-13 (Carl):** inga samtal förrän planeraren är top notch. Väck bara när Carl säger till.
 
 Carl 2026-10-13: ja till samtal. Frågan som inte får gissas i kod: vilka planerarfunktioner en firma
 som ritar varje dag kallar "kan inte leva utan". Använd `docs/intervjukit-2026-08.md`; visa
@@ -12335,7 +12337,7 @@ toasten där.
 
 ---
 id: carl-review-night-2026-10-13
-status: todo
+status: done
 priority: P1
 tags: [carl, floorplanner, granskning, pelare-visuell]
 created: 2026-10-13
@@ -12352,6 +12354,15 @@ created: 2026-10-13
 5. **Toasts i planeraren:** de täcker ritytan nere till höger (`planner-toasts-cover-the-canvas`). Uppe i mitten?
 6. **Fem samtal** med köks-/badrumsfirmor (`user-research-planner-pros-five-calls`) — underlag: ritningen matar i dag
    bara yta + omkrets till estimatet (`planner-feeds-estimate-verify`).
+
+**Carls svar 2026-10-13 12:15 (via loggsessionen):** (1) Pushat 12:12, HEAD 078c38f4. (2) 3D-känslan parkerad
+tills plan och väggvy sitter; korten för dagsljus/tak och fronter i 3D står kvar öppna, ingen mer 3D-tid nu.
+(3) Lådor som standard i underskåp från 600 mm (nordisk norm: IKEA METOD, Marbodal, Vedum, Ballingslöv),
+undantag diskbänksskåp, hörnskåp och ugnsskåp; att befintliga skåp ändrar utseende är okej. (4) En högre sockel
+lyfter skåpet och bänkskivan; stommen har fast mått, sockel/ben 8–15 cm. (5) Toasts uppe i mitten
+(`planner-toasts-cover-the-canvas`). (6) Fem samtal parkerade tills planeraren är top notch, se
+`docs/planeraren-som-satsning-2026-10.md` (ändring 13 okt em). Därefter: facit-korten först
+(`elevation-parity-jossi-kitchen-bathroom`), sedan de öppna planerarkorten.
 
 ---
 id: worktop-plan-outline-and-material-looks

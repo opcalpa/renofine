@@ -48,6 +48,15 @@ värderar högst. Den besvaras av fem samtal med köks-/badrumsfirmor med
 planeraren som demo, enligt `docs/intervjukit-2026-08.md`. Inga feature-kort
 ur gissningar; bara `user-research`-kort.
 
+### Ändring 2026-10-13 em (Carl): funktion före samtal, för planeraren
+
+Carl: inga samtal med firmor förrän planeraren är top notch, "annars kommer de aldrig byta från
+nuvarande lösningar". De fem samtalen (`user-research-planner-pros-five-calls`) är parkerade tills
+Carl säger till. Det ändrar augustihållningen "samtal före kod" (`feedback_thor_user_research_first`)
+**för planeraren**: här styr i stället facit, alltså Jossis riktiga blad (`elevation-parity-jossi-kitchen-bathroom`),
+som mått på "top notch". För resten av appen gäller samtal före kod som förut. 3D-känslan är också
+parkerad tills plan och väggvy (2D) sitter.
+
 ## Vad vi inte bygger
 
 Möbelkatalog i 3D, fotorealistisk renderare, foto-texturer, renderingskrediter.
