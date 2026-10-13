@@ -40,7 +40,7 @@ await build({
   external: ['node:*'],
   loader: { '.svg': 'text', '.png': 'empty', '.jpg': 'empty', '.webp': 'empty' },
   define: {
-    'import.meta.env': JSON.stringify({ DEV: false, PROD: true, MODE: 'test', VITE_SUPABASE_URL: 'http://localhost', VITE_SUPABASE_PUBLISHABLE_KEY: 'test' }),
+    'import.meta.env': JSON.stringify({ DEV: false, PROD: true, MODE: 'test', VITE_SUPABASE_URL: 'http://localhost', VITE_SUPABASE_PUBLISHABLE_KEY: 'test', VITE_SUPABASE_ANON_KEY: 'test' }),
   },
   // Node's ESM bundle needs `require` for the odd CommonJS dependency.
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },

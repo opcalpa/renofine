@@ -10643,7 +10643,7 @@ inte vid någon vägg. Köket: v2-anteckningen säger att facit där och var mä
 
 ---
 id: planner-last-save-wins-across-sessions
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, samarbete, dataförlust, pelare-basal]
 created: 2026-10-09
@@ -10656,6 +10656,16 @@ laddade om. **Motbevisförsök:** kontrollerade att det inte var samma rum som �
 rum, olika sessioner. Fix-riktning: spara per form (upsert på id) i stället för hela planen, och/eller
 versionsstämpel på planen med "någon annan har ändrat — ladda om". Hemägaren märker: "min dörr försvann
 när hantverkaren sparade".
+
+**Klart 2026-10-13 (arbetshästen, QA-sprinten):** sparningen är en diff mot det sessionen senast såg i
+databasen (`utils/planBaseline.ts`, sätts vid laddning och efter varje lyckad sparning): skriver bara
+former den själv ändrat/lagt till, raderar bara former den själv tagit bort, rör aldrig en rad den inte
+sett. Samma i sista-chansen-sparningen (`keepaliveFlush`). Utan utgångsläge (plan sparad utan att ha
+laddats) gäller den gamla hela-planen-skrivningen. `shapeToRow` utbruten till `utils/shapeRow.ts`.
+**Verifierat skarpt** i testprojektet (två flikar i :9002, plan 56b4a15b): ny kod → B:s anteckning
+överlevde A:s sparning; **motprov med gamla koden → B:s anteckning raderades**. Testraderna städade.
+Enhetstester `tests/unit/planBaseline.test.ts`. Kvar: två som ändrar SAMMA form samtidigt — sist
+vinner fortfarande (ingen versionsstämpel); ovanligt, och syns direkt.
 
 ---
 id: planner-undo-does-not-reach-rooms-row

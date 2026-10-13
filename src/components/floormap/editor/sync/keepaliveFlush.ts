@@ -16,6 +16,7 @@
 
 import { FloorMapShape } from '../../types';
 import { shapeToRow } from '../../utils/plans';
+import { planDiff } from '../../utils/planBaseline';
 
 const KEEPALIVE_BODY_LIMIT = 60_000;
 const MAX_URL_LENGTH = 8_000;
@@ -48,14 +49,21 @@ export function flushShapesWithKeepalive({ planId, projectId, accessToken, shape
     Prefer: 'return=minimal',
   };
 
-  const keep = shapes.map((s) => `"${s.id}"`).join(',');
-  const deleteUrl =
-    `${endpoint}?plan_id=eq.${encodeURIComponent(planId)}` +
-    (shapes.length > 0 ? `&id=not.in.(${encodeURIComponent(keep)})` : '');
-  if (deleteUrl.length <= MAX_URL_LENGTH) send(deleteUrl, { method: 'DELETE', headers }, true);
+  // With a baseline only this session's own changes go out (another tab's new
+  // shapes are not deleted); without one, the whole plan as before.
+  const diff = planDiff(planId, shapes);
+  const quoted = (ids: string[]) => encodeURIComponent(ids.map((id) => `"${id}"`).join(','));
+  const deleteUrl = diff
+    ? diff.deleteIds.length > 0
+      ? `${endpoint}?plan_id=eq.${encodeURIComponent(planId)}&id=in.(${quoted(diff.deleteIds)})`
+      : null
+    : `${endpoint}?plan_id=eq.${encodeURIComponent(planId)}` +
+      (shapes.length > 0 ? `&id=not.in.(${quoted(shapes.map((s) => s.id))})` : '');
+  if (deleteUrl && deleteUrl.length <= MAX_URL_LENGTH) send(deleteUrl, { method: 'DELETE', headers }, true);
 
-  if (shapes.length === 0 || !projectId) return;
-  const body = JSON.stringify(shapes.map((s) => shapeToRow(s, planId, projectId)));
+  const toWrite = diff ? diff.upsert : shapes;
+  if (toWrite.length === 0 || !projectId) return;
+  const body = JSON.stringify(toWrite.map((s) => shapeToRow(s, planId, projectId)));
   const fits = new TextEncoder().encode(body).length <= KEEPALIVE_BODY_LIMIT;
   send(
     `${endpoint}?on_conflict=id`,

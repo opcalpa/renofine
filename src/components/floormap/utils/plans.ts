@@ -14,68 +14,11 @@ import {
  * The floor_map_shapes row for a shape. Shared by the normal save and the
  * keepalive flush that runs while the page unloads, so both write the same row.
  */
-export const shapeToRow = (shape: FloorMapShape, planId: string, projectId: string) => ({
-  id: shape.id,
-  project_id: projectId, // CRITICAL: Required for RLS
-  plan_id: planId,
-  shape_type: shape.type,
-  color: shape.color || null,
-  stroke_color: shape.strokeColor || null,
-  shape_data: {
-    coordinates: shape.coordinates,
-    points: shape.coordinates, // Legacy compatibility
-    strokeColor: shape.strokeColor,
-    fillColor: shape.fillColor,
-    text: shape.text,
-    thicknessMM: shape.thicknessMM,
-    heightMM: shape.heightMM,
-    name: shape.name,
-    notes: shape.notes,
-    symbolType: shape.symbolType,
-    metadata: shape.metadata,
-    // Image-specific properties
-    imageUrl: shape.imageUrl,
-    imageOpacity: shape.imageOpacity,
-    locked: shape.locked,
-    zIndex: shape.zIndex,
-    // View mode property
-    shapeViewMode: shape.shapeViewMode,
-    // Parent wall reference for elevation shapes
-    parentWallId: shape.parentWallId,
-    // Material properties
-    material: shape.material,
-    materialSpec: shape.materialSpec,
-    treatment: shape.treatment,
-    treatmentColor: shape.treatmentColor,
-    manufacturer: shape.manufacturer,
-    productCode: shape.productCode,
-    // Wall-relative positioning (for elevation objects like outlets, switches)
-    wallRelative: shape.wallRelative,
-    // Rotation + object/opening fields (dropped before 2026-07 — losing
-    // rotation made wall-snapped objects "lie down" after a reload)
-    rotation: shape.rotation,
-    objectCategory: shape.objectCategory,
-    openingKind: shape.openingKind,
-    positionOnWall: shape.positionOnWall,
-    openingDirection: shape.openingDirection,
-    area: shape.area,
-    // Room finishes (skiva E): rooms without a rooms row keep their
-    // floor material and wall colour only here.
-    surfaceTint: shape.surfaceTint,
-    surfaceLabel: shape.surfaceLabel,
-    surfacePattern: shape.surfacePattern,
-    wallSurfaceColor: shape.wallSurfaceColor,
-    wallPaint: shape.wallPaint,
-    floorState: shape.floorState,
-    floorHeating: shape.floorHeating,
-    floorZones: shape.floorZones,
-    floorLayout: shape.floorLayout,
-    floorPaint: shape.floorPaint,
-    // Väggdetaljer: paint + lower band per face (was never saved before 2026-10-11)
-    sides: shape.sides,
-  },
-  room_id: shape.roomId || null,
-});
+import { planDiff, setPlanBaseline } from './planBaseline';
+import { shapeToRow } from './shapeRow';
+
+export { shapeToRow } from './shapeRow';
+
 
 /**
  * Load all plans for a project
@@ -360,6 +303,8 @@ export const loadShapesForPlan = async (planId: string): Promise<FloorMapShape[]
 
       // Cache to localStorage
       saveShapesToLocalStorage(planId, shapes);
+      // What this session now knows is in the database: saves send only changes against it.
+      setPlanBaseline(planId, shapes);
       return shapes;
     } else {
       // Load from localStorage if offline
@@ -426,6 +371,36 @@ export const saveShapesForPlan = async (
     }
     
     // Found project_id
+
+    // Only this session's own changes, when it knows what the database held:
+    // another tab's new shapes are never deleted, its edits never overwritten
+    // by an unchanged stale copy.
+    const diff = planDiff(planId, shapes);
+    if (diff) {
+      if (diff.upsert.length > 0) {
+        const { error: upsertError } = await (supabase as any)
+          .from('floor_map_shapes')
+          .upsert(diff.upsert.map((shape) => shapeToRow(shape, planId, planData.project_id)), { onConflict: 'id', ignoreDuplicates: false });
+        if (upsertError) throw upsertError;
+      }
+      if (diff.deleteIds.length > 0) {
+        const { data: gone } = await (supabase as any)
+          .from('floor_map_shapes')
+          .select('id, room_id')
+          .in('id', diff.deleteIds);
+        const { error: deleteError } = await (supabase as any)
+          .from('floor_map_shapes')
+          .delete()
+          .in('id', diff.deleteIds);
+        if (deleteError) throw deleteError;
+        const roomIdsToClear = (gone || []).filter((s: any) => s.room_id).map((s: any) => s.room_id);
+        if (roomIdsToClear.length > 0) {
+          await (supabase as any).from('rooms').update({ floor_plan_position: null }).in('id', roomIdsToClear);
+        }
+      }
+      setPlanBaseline(planId, shapes);
+      return true;
+    }
 
     // Upsert shapes (UPDATE existing or INSERT new) - much safer than DELETE + INSERT
     if (shapes.length > 0) {
@@ -510,6 +485,7 @@ export const saveShapesForPlan = async (
       }
     }
 
+    setPlanBaseline(planId, shapes);
     return true;
   } catch (error) {
     console.error('❌ Error saving shapes for plan:', error);
