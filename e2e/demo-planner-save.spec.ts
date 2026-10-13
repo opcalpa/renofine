@@ -63,8 +63,9 @@ test('a guest can draw in the demo, and is told the truth about it', async ({ pa
     await page.waitForTimeout(80);
   };
   await page.keyboard.press('w');
-  await click(150, 560);
-  await click(450, 560);
+  // Right of the legend in the bottom-left corner (it grew with Golvyta/Boarea).
+  await click(330, 560);
+  await click(600, 560);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
 

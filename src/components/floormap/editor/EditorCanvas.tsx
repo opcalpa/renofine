@@ -106,6 +106,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   const scaleSettings = useFloorMapStore((s) => s.scaleSettings);
   const projectSettings = useFloorMapStore((s) => s.projectSettings);
   const dirtyCounter = useEditorUiStore((s) => s.dirtyCounter);
+  // Dirty count after the plan loaded (rooms settled on load are not an edit).
+  const loadDirtyRef = useRef(0);
 
   const controller = useMemo(() => new ToolController(), []);
 
@@ -162,7 +164,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       if (localUnsaved.length === 0) resetHistory();
       // Rooms measured to the old wall centrelines move to the inner faces once.
       if (settleLoadedRooms() && !isReadOnly) useEditorUiStore.getState().markDirty(false);
-      store.setLoadedPlanId(currentPlanId);
+      // Changes the load itself made are not the guest's.
+      loadDirtyRef.current = useEditorUiStore.getState().dirtyCounter;
       store.setLoadedPlanId(currentPlanId);
 
       const el = containerRef.current;
@@ -341,7 +344,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   // would be its own small lie: the drawing looks as permanent as any other.
   const demoNoticeShown = useRef(false);
   useEffect(() => {
-    if (!isDemo || dirtyCounter === 0 || demoNoticeShown.current) return;
+    if (!isDemo || dirtyCounter <= loadDirtyRef.current || demoNoticeShown.current) return;
     demoNoticeShown.current = true;
     toast.info(
       t(
