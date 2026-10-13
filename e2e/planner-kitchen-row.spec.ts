@@ -110,6 +110,20 @@ test('köksraden: byt typ till diskmaskin, lådor i skåpet, en sockel under hel
   await expect.poll(async () => Promise.all(ids.map(async (id) => (await meta(page, id)).plinthMM))).toEqual([100, 100, 100]);
   await page.getByTestId('multi-details-close').click();
 
+  // In plan the row carries one worktop; from a unit's details, its row opens Bänkskivedetaljer.
+  const planWorktops = () =>
+    page.evaluate(() =>
+      (window as unknown as { Konva: { stages: { find: (sel: string) => unknown[] }[] } }).Konva.stages.reduce((n, st) => n + st.find('.plan-worktop').length, 0),
+    );
+  await expect.poll(planWorktops).toBe(1);
+  await page.keyboard.press('Escape');
+  await page.mouse.dblclick(firstOnPage.x, firstOnPage.y);
+  await expect(page.getByTestId('object-details-panel')).toBeVisible();
+  await page.getByTestId('row-object-worktop-toggle').click();
+  await expect(page.getByTestId('worktop-details-panel')).toBeVisible();
+  await expect(page.getByTestId('worktop-details-size')).toContainText('1 800 ×');
+  await page.getByTestId('worktop-details-close').click();
+
   // ⌥U: a wall cabinet over each unit, as wide as it, 1 400 above the floor; a second run adds nothing.
   const uppers = () =>
     page.evaluate(() =>

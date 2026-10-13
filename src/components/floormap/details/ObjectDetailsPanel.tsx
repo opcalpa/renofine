@@ -38,6 +38,8 @@ import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
 import { paletteChip } from '../utils/paintPalettes';
 import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
+import { useWorktopOf } from '../editor/render/WorktopsPlan';
+import { slabSwatchUrl } from '../canvas/utils/slabPattern';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -244,6 +246,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   // Capture phase, so the panel closes before the wall view's own Escape
   // (which would close the whole wall view) sees the key.
   useSidePanel(!!shape && !!size);
+  const worktop = useWorktopOf(shape?.id ?? null);
 
   useEffect(() => {
     if (!id) return;
@@ -473,6 +476,24 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             />
           )}
         </Row>
+
+        {worktop && (
+          <Row
+            id="object-worktop"
+            label={t('worktopDetails.worktop', 'Bänkskiva')}
+            value={[
+              worktop.spec?.material ? t(`worktopDetails.materials.${worktop.spec.material}`, worktop.spec.material) : null,
+              `${Math.round(worktop.length).toLocaleString('sv-SE')} mm`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            swatch={worktop.color ? `url("${slabSwatchUrl(worktop.spec?.material, worktop.color, 36)}") center / cover, ${worktop.color}` : undefined}
+            open={false}
+            onToggle={() => useEditorUiStore.getState().setWorktopDetailsIds(worktop.ids)}
+          >
+            {null}
+          </Row>
+        )}
 
         {isElectrical && (
           <Row

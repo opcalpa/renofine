@@ -45,3 +45,9 @@ test('different walls never share a slab; wall cabinets get none', () => {
   ]);
   assert.deepEqual(ws.map((w) => w.ids), [['a'], ['b']]);
 });
+
+test('the joints between units, from the slab centre, for the dashed lines in plan', () => {
+  const [w] = sceneWorktops([unit('a', 300, 300), unit('b', 900, 300), unit('c', 1500, 300)]);
+  assert.deepEqual(w.joints.map(Math.round), [-300, 300]);
+  assert.equal(w.unitsDepth, 600);
+});

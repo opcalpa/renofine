@@ -31,6 +31,7 @@ import { mmToWorld } from '../core/units';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { normalizeWorkCategory, workCategoryColor } from '@/lib/workCategories';
+import { usePlanWorktops, WorktopsPlan } from './WorktopsPlan';
 
 const SELECT_COLOR = '#2563eb';
 
@@ -362,6 +363,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   zoom,
 }) => {
   const hiddenCategories = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories);
+  const showPatterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
   const ghost = useEditorUiStore((s) => s.objectGhost);
   const selected = new Set(selectedIds);
 
@@ -373,17 +375,32 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
 
   const ghostDef = ghost ? getUnifiedObjectById(ghost.definitionId) : null;
 
+  // The worktop lies over its base units and under everything else (sink,
+  // hob, the dashed wall cabinets above it). A selected unit comes up over it,
+  // so its selection and grips stay visible.
+  const worktops = usePlanWorktops(objects);
+  const under = new Set(worktops.flatMap((w) => w.ids).filter((id) => !selected.has(id)));
+  const drawObject = (shape: FloorMapShape) => (
+    <ObjectShape
+      key={shape.id}
+      shape={shape}
+      isSelected={selected.has(shape.id)}
+      showRotateHandle={selectedIds.length === 1}
+      zoom={zoom}
+    />
+  );
+
+  // One keyed list: a unit that comes up over the worktop is MOVED, not
+  // remounted — a remount between the two clicks of a double-click loses it.
+  const drawn = [
+    ...objects.filter((s) => under.has(s.id)).map(drawObject),
+    <WorktopsPlan key="worktops" worktops={worktops} zoom={zoom} showPattern={!!showPatterns} />,
+    ...objects.filter((s) => !under.has(s.id)).map(drawObject),
+  ];
+
   return (
     <>
-      {objects.map((shape) => (
-        <ObjectShape
-          key={shape.id}
-          shape={shape}
-          isSelected={selected.has(shape.id)}
-          showRotateHandle={selectedIds.length === 1}
-          zoom={zoom}
-        />
-      ))}
+      {drawn}
 
       {/* Placement ghost: the real symbol at true scale, translucent */}
       {ghost && ghostDef && (

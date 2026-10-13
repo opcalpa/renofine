@@ -12355,7 +12355,7 @@ created: 2026-10-13
 
 ---
 id: worktop-plan-outline-and-material-looks
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, kök, bänkskiva, pelare-visuell, carl-request]
 created: 2026-10-13
@@ -12385,7 +12385,14 @@ standardtjocklek (sten/marmor 20, övriga 30) i `elevation/worktops.ts`; mönstr
 `canvas/utils/slabPattern.ts` (ådrad, prickig, ådring, slät; seedat, samma vokabulär ska användas av eget
 objekt); 3D-skivans ovansida får mönstret, marmor/sten/stål lite glans; panelens rad visar ett prov.
 **Produkt-URL på kulörposten** (`PaintColour.url`, `normaliseUrl`) och i PaintPicker med öppna-knapp, så
-vägg, golv, objekt och skiva har den. Kvar: planens kontur + streckade delningar (del 2).
+vägg, golv, objekt och skiva har den.
+**Del 2 klar samma dag:** planen ritar skivan (`editor/render/WorktopsPlan.tsx`) ur samma beräkning som 3D
+(`sceneWorktops`, nu med `joints` + `unitsDepth`): en kontur över raden, fyllning i materialets färg,
+mönstret bakom Ytmönster, skarvar och skåpens front streckade (dolda linjer). Ordningen i ObjectsLayer:
+underskåp → skiva → resten (diskho, häll, streckade överskåp ovanpå); ett markerat underskåp kommer upp över
+skivan. EN nycklad lista, annars monteras skåpet om mellan dubbelklickets två klick och panelen öppnas inte
+(hittat i e2e). Objektdetaljer för ett underskåp har raden "Bänkskiva · marmor · 1 800 mm" som öppnar
+Bänkskivedetaljer. Kortet klart; hörn/öar och kaplista i sina egna kort.
 
 ---
 id: worktop-corners-and-islands

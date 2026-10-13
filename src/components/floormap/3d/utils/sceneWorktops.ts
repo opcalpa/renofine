@@ -33,6 +33,10 @@ export interface SceneWorktop {
   rotationDeg: number;
   color: string | null;
   spec?: WorktopSpec;
+  /** Where one unit meets the next, mm along the slab from its centre (left negative). */
+  joints: number[];
+  /** How deep the units under it reach from its back edge; the rest is the front overhang. */
+  unitsDepth: number;
 }
 
 const norm = (deg: number) => ((Math.round(deg) % 360) + 360) % 360;
@@ -75,6 +79,8 @@ export function sceneWorktops(objects: SceneObject[]): SceneWorktop[] {
       const length = worktopLength(run);
       const alongMid = run.leftMM - (run.spec?.overhangLeftMM ?? 0) + length / 2;
       const outMid = back + depth / 2;
+      const runUnits = units.filter((x) => x.id && run.ids.includes(x.id)).sort((a, b) => a.leftMM - b.leftMM);
+      const joints = runUnits.slice(1).map((x) => x.leftMM - alongMid);
       out.push({
         ids: run.ids,
         centerX: u.x * alongMid + n.x * outMid,
@@ -86,6 +92,8 @@ export function sceneWorktops(objects: SceneObject[]): SceneWorktop[] {
         rotationDeg: rot,
         color: worktopColor(run.spec),
         spec: run.spec,
+        joints,
+        unitsDepth: run.depthMM,
       });
     }
   }
