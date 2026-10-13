@@ -16,6 +16,8 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { Daylight } from './scene/Daylight';
 import { CeilingMesh } from './scene/CeilingMesh';
+import { WorktopMesh } from './scene/WorktopMesh';
+import { sceneWorktops } from './utils/sceneWorktops';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
 import { WalkControls } from './controls/WalkControls';
 import { SurfaceInspector3D } from './SurfaceInspector3D';
@@ -54,6 +56,8 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
   const { selectedShapeId, selectShape } = useSelectionSync();
 
   const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls), [openings, walls]);
+  const worktops = useMemo(() => sceneWorktops(objects), [objects]);
+  const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
   const wallRenderData = useMemo(
     () => buildWallRenderData(walls, rooms, resolvedOpenings),
     [walls, rooms, resolvedOpenings]
@@ -80,7 +84,8 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
     if (!import.meta.env.DEV) return;
     const w = window as unknown as { __rf3dScene?: unknown };
     w.__rf3dScene = {
-      counts: () => ({ walls: walls.length, rooms: rooms.length, openings: resolvedOpenings.length, objects: objects.length }),
+      counts: () => ({ walls: walls.length, rooms: rooms.length, openings: resolvedOpenings.length, objects: objects.length, worktops: worktops.length }),
+      worktops: () => worktops.map((w) => ({ ids: w.ids, length: Math.round(w.length), depth: Math.round(w.depth), thickness: w.thickness, bottom: w.bottom, color: w.color })),
       cut: () => [...cut],
       camera: () => camera.position.toArray(),
       selected: () => useFloorMapStore.getState().selectedShapeId,
@@ -91,9 +96,18 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
         const v = new THREE.Vector3(o.centerX, o.bottom + o.height, o.centerY).project(camera);
         return { x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height };
       },
+      /** Where the middle of an object's front (the face toward the room) is on the canvas, px. */
+      frontOf: (id: string) => {
+        const o = objects.find((x) => x.id === id);
+        if (!o) return null;
+        const th = (-o.rotationDeg * Math.PI) / 180;
+        const r = o.depth / 2 + 5;
+        const v = new THREE.Vector3(o.centerX + Math.sin(th) * r, o.bottom + o.height / 2, o.centerY + Math.cos(th) * r).project(camera);
+        return { x: ((v.x + 1) / 2) * size.width, y: ((1 - v.y) / 2) * size.height };
+      },
     };
     return () => { delete w.__rf3dScene; };
-  }, [walls, rooms, resolvedOpenings, objects, cut, camera, size]);
+  }, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size]);
 
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
   // (1 + fadeDistance) — kilometres of triangle in mm units — and the depth it
@@ -190,10 +204,26 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
           key={obj.id}
           object={obj}
           isSelected={obj.id === selectedShapeId}
-          onClick={() => selectShape(obj.id)}
+          onClick={() => {
+            selectShape(obj.id);
+            useEditorUiStore.getState().setWorktopDetailsIds(null);
+          }}
           onDoubleClick={() => {
             selectShape(obj.id);
             useEditorUiStore.getState().setObjectDetailsId(obj.id);
+          }}
+        />
+      ))}
+
+      {/* One worktop over each run of base units; a click opens Bänkskivedetaljer */}
+      {worktops.map((w) => (
+        <WorktopMesh
+          key={w.ids.join('|')}
+          worktop={w}
+          isSelected={!!worktopIds && w.ids.some((id) => worktopIds.includes(id))}
+          onClick={() => {
+            selectShape(null);
+            useEditorUiStore.getState().setWorktopDetailsIds(w.ids);
           }}
         />
       ))}

@@ -6,7 +6,8 @@
  * - a drag turns the camera
  * - seen low from outside, the wall between camera and room is cut to a stub;
  *   seen from above, nothing is cut
- * - a click on the cabinet selects it in the shared store
+ * - a click on the cabinet's front selects it in the shared store; a click on
+ *   the worktop over it (from above) opens Bänkskivedetaljer
  */
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
@@ -15,7 +16,7 @@ test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-s
 
 type Look = { look: (from: [number, number, number], at: [number, number, number]) => void };
 /** Call a method on the dev-only 3D scene handle; null until the scene is up. */
-const scene = <T,>(page: Page, method: 'counts' | 'cut' | 'camera' | 'selected' | 'screenOf', arg?: string) =>
+const scene = <T,>(page: Page, method: 'counts' | 'cut' | 'camera' | 'selected' | 'screenOf' | 'frontOf' | 'worktops', arg?: string) =>
   page.evaluate(
     ([m, a]) => {
       const s = (window as unknown as { __rf3dScene?: Record<string, (x?: string) => unknown> }).__rf3dScene;
@@ -69,7 +70,9 @@ test('3D: väggar, rum och skåp syns, drag vrider kameran, väggen framför fä
   await page.keyboard.press('Escape');
 
   await page.getByTestId('view-3d').click();
-  await expect.poll(() => scene(page, 'counts'), { timeout: 20000 }).toEqual({ walls: 4, rooms: 1, openings: 0, objects: 1 });
+  await expect.poll(() => scene(page, 'counts'), { timeout: 20000 }).toEqual({ walls: 4, rooms: 1, openings: 0, objects: 1, worktops: 1 });
+  // The worktop lies on the cabinet: as long as it, 20 past its front, on top of it.
+  expect(await scene(page, 'worktops')).toEqual([{ ids: [ids.cab], length: 600, depth: 620, thickness: 30, bottom: 870, color: null }]);
 
   // A drag turns the camera.
   const canvas = page.locator('canvas').last();
@@ -93,8 +96,23 @@ test('3D: väggar, rum och skåp syns, drag vrider kameran, väggen framför fä
   await page.evaluate((m) => (window as unknown as { __rf3d: Look }).__rf3d.look([m.x, 15000, m.z + 1], [m.x, 0, m.z]), mid);
   await expect.poll(() => scene(page, 'cut')).toEqual([]);
 
-  // A click on the cabinet selects it — the same selection as the plan.
-  const at = await scene<{ x: number; y: number }>(page, 'screenOf', ids.cab);
-  await page.mouse.click(box.x + at!.x, box.y + at!.y);
+  // From above, the cabinet's top is the worktop: a click there opens Bänkskivedetaljer.
+  const top = await scene<{ x: number; y: number }>(page, 'screenOf', ids.cab);
+  await page.mouse.click(box.x + top!.x, box.y + top!.y);
+  await expect(page.getByTestId('worktop-details-panel')).toBeVisible();
+  await expect(page.getByTestId('worktop-details-size')).toContainText('600 × 620 × 30');
+
+  // Seen from the room, a click on the cabinet's front selects it — the same selection as the plan.
+  await page.evaluate((m) => (window as unknown as { __rf3d: Look }).__rf3d.look([m.x, 1200, m.z - 1500], [m.x, 500, m.maxZ]), mid);
+  // The open panel took width from the canvas: measure it again.
+  await page.waitForTimeout(300);
+  const box2 = (await canvas.boundingBox())!;
+  const front = await scene<{ x: number; y: number }>(page, 'frontOf', ids.cab);
+  await page.mouse.click(box2.x + front!.x, box2.y + front!.y);
   await expect.poll(() => scene(page, 'selected')).toBe(ids.cab);
+  await expect(page.getByTestId('worktop-details-panel')).toBeHidden();
+  if (process.env.SHOT_WORKTOP) {
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: process.env.SHOT_WORKTOP });
+  }
 });

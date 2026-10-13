@@ -12173,8 +12173,12 @@ inte en bugg. Kortet föreslår att ändra beslutet utan att göra skivan frist�
 PaintPicker), tjocklek, överhäng fram och i båda ändar, och urtag (diskho/häll som står över raden, lästa ur
 ritningen). Lagras som `metadata.worktop` på VARJE underskåp i raden (ett ångra-steg), så raden räknas fortfarande
 ur skåpen; väggvyn ritar skivan i materialets/kulörens färg, tjocklek och ändöverhäng. Längd/djup i panelens huvud
-= det snickaren beställer. Enhetstest `tests/unit/worktops.test.ts`, e2e i `planner-kitchen-row`. **Kvar:**
-bänkskivan i 3D och i planen (djup + framöverhäng syns först där), och bänkskivan som post i inköp/offert.
+= det snickaren beställer. Enhetstest `tests/unit/worktops.test.ts`, e2e i `planner-kitchen-row`.
+**3D klart samma dag:** `3d/utils/sceneWorktops.ts` räknar samma rader (samma vägg + samma vridning, kant i kant) i
+skåpens egen ram; `scene/WorktopMesh.tsx` ritar en skiva med bläckkant, stål/sten med lite glans. Klick på skivan
+öppnar Bänkskivedetaljer (panelen finns nu även bredvid 3D), klick på ett skåps front markerar skåpet. Enhetstest
+`tests/unit/sceneWorktops.test.ts`, `planner-3d` e2e utökad. **Kvar:** skivan i planen (streckad kontur?
+designfråga), fristående köksö (panelen kräver vägg i dag), och bänkskivan som post i inköp/offert.
 
 ---
 id: planner-qa-sprint-2026-10

@@ -20,6 +20,7 @@ import { getObjectDefinition } from '../../objectLibraryDefinitions';
 import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
 import type { Fill, GrammarSpec } from '../../objectLibrary/grammar/types';
 import type { GrammarContext } from '../../objectLibrary/grammar/rules';
+import { worktopOf, type WorktopSpec } from '../../elevation/worktops';
 
 export interface SceneObject {
   id: string;
@@ -41,6 +42,10 @@ export interface SceneObject {
   /** The drawing grammar's spec and context, for the front the wall view draws. */
   spec?: GrammarSpec;
   grammarCtx?: GrammarContext;
+  /** The wall it stands against, so a kitchen run is read per wall. */
+  wallId?: string;
+  /** Bänkskivedetaljer, stored on the base units of a run. */
+  worktop?: WorktopSpec;
 }
 
 export function isSceneObject(shape: FloorMapShape): boolean {
@@ -118,5 +123,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
     footprint,
     spec: unified?.grammar,
     grammarCtx: { ...objectGrammarContext(shape), bottomMM: bottom || 0 },
+    wallId: rel?.wallId,
+    worktop: worktopOf(meta),
   };
 }
