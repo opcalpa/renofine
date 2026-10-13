@@ -59,6 +59,7 @@ export function WorktopMesh({ worktop, isSelected, onClick, onDoubleClick }: Wor
   const { centerX, centerY, bottom, length, depth, thickness, rotationDeg, color, spec } = worktop;
   const finish = (spec?.material && FINISH[spec.material]) || { roughness: 0.85, metalness: 0 };
   const tint = color ?? OBJECT_STYLE.tone;
+  const splash = worktop.againstWall ? spec?.splashbackMM ?? 0 : 0;
   const top = useTopTexture(spec?.material, Math.round(length), Math.round(depth), tint, worktop.ids[0] ?? '');
   // Box faces: +x, −x, +y (top), −y, +z, −z.
   const face = (i: number) => (
@@ -94,6 +95,14 @@ export function WorktopMesh({ worktop, isSelected, onClick, onDoubleClick }: Wor
       <boxGeometry args={[length, thickness, depth]} />
       {[0, 1, 2, 3, 4, 5].map(face)}
       <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
+      {splash > 0 && (
+        // Stänkskiva: up the wall from the top's back edge, as thick as the top.
+        <mesh position={[0, thickness / 2 + splash / 2, -depth / 2 + thickness / 2]} castShadow receiveShadow>
+          <boxGeometry args={[length, splash, thickness]} />
+          <meshStandardMaterial color={tint} roughness={finish.roughness} metalness={finish.metalness} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
+          <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
+        </mesh>
+      )}
     </mesh>
   );
 }

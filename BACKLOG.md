@@ -12431,7 +12431,7 @@ samma sak), exakta avståndsfält (i `custom-slabs-in-every-material`).
 
 ---
 id: worktop-cut-list-sheet
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, kök, bänkskiva, offert, pelare-smart]
 created: 2026-10-13
@@ -12449,6 +12449,13 @@ och som rad i inköp/offert. **Motbevisförsök:** gör leverantörerna detta sj
 mot foto/skiss med ett mätbesök; en exakt kaplista ur ritningen sparar besöket och är det snickaren
 skickar i dag för hand (Jossi gjorde den själv). Verifieras i de fem samtalen
 (`user-research-planner-pros-five-calls`): "vem ritar er kaplista i dag?".
+
+**Del 1 klar 2026-10-13 (arbetshästen):** stänkskiva på posten (`splashbackMM`, val Ingen/10/15 cm + egen
+höjd i Mått, bara när någon bit står mot vägg), ritad i väggvyn (egen form över raden, inte förbi ändarna) och i
+3D (lika tjock som skivan, längs bakkanten). `worktopCutList()` i `sceneWorktops.ts`: varje bit med mått och
+urtag, en stänkskiva per bit mot vägg, tjocklek, löpmeter. Panelens rad "Kaplista" visar listan och kopierar den
+som text (material, kulör/produkt, länk sist). e2e i `planner-kitchen-row`, enhetstest. **Kvar:** kaplistan som
+PDF-blad med bitarnas konturer (hör till `sheet-export-with-title-block`) och som rad i inköp/offert.
 
 ---
 id: plan-sheets-as-filters

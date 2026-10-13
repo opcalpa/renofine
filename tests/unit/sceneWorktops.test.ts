@@ -106,3 +106,16 @@ test('two rows meeting at a corner are one worktop in two pieces that meet at a 
   assert.equal(Math.round(down.length), 1200 - 20);
   assert.equal(Math.round(down.centerY - down.length / 2), 620);
 });
+
+test('the cut list: each piece with its cut-outs, a splashback per piece on a wall, running metres', async () => {
+  const { worktopCutList } = await import('@/components/floormap/3d/utils/sceneWorktops');
+  const spec = { material: 'stone' as const, splashbackMM: 150 };
+  const top = [unit('t1', 300, 300, { wallId: 'top', worktop: spec }), unit('t2', 900, 300, { wallId: 'top' })];
+  const left = [unit('l1', 300, 900, { wallId: 'left', rotationDeg: 270 }), unit('l2', 300, 1500, { wallId: 'left', rotationDeg: 270 })];
+  const sink = unit('s', 900, 300, { spec: { kind: 'sink' }, width: 500, bottom: 870, height: 200, wallId: undefined });
+  const list = worktopCutList(sceneWorktops([...top, ...left, sink]));
+  assert.deepEqual(list.pieces.map((p) => [p.lengthMM, p.depthMM, p.cutouts.length]).sort(), [[1180, 620, 0], [1200, 620, 1]]);
+  assert.deepEqual(list.splashbacks.map((s) => s.lengthMM).sort(), [1180, 1200]);
+  assert.equal(list.thicknessMM, 20);
+  assert.equal(list.totalLengthMM, 2380);
+});

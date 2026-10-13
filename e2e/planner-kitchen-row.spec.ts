@@ -177,11 +177,25 @@ test('köksraden: byt typ till diskmaskin, lådor i skåpet, en sockel under hel
   await page.getByTestId('worktop-material-stone').click();
   const materials = () => Promise.all(ids.map(async (id) => ((await meta(page, id)).worktop as { material?: string } | undefined)?.material ?? null));
   await expect.poll(materials).toEqual(['stone', 'stone', 'stone']);
+  // A 15 cm splashback, and the cut list says what to order: one piece, stone 20 mm, its splashback.
+  await page.getByTestId('row-worktop-size-toggle').click();
+  await page.getByTestId('worktop-splash-150').click();
+  await expect.poll(async () => ((await meta(page, ids[0])).worktop as { splashbackMM?: number }).splashbackMM).toBe(150);
+  await page.getByTestId('row-worktop-cutlist-toggle').click();
+  const cut = page.getByTestId('worktop-cutlist');
+  await expect(cut).toContainText('Sten · 20 mm');
+  await expect(cut).toContainText('Bit 1: 1 800 × 620 mm');
+  await expect(cut).toContainText('Stänkskiva: 1 800 × 150 mm');
+  await expect(cut).toContainText('Totalt 1,8 löpmeter');
+  await page.getByTestId('row-worktop-look-toggle').click();
   if (process.env.SHOT_WORKTOP) {
-    await page.getByTestId('row-worktop-size-toggle').click();
+    await page.getByTestId('row-worktop-cutlist-toggle').click();
     await page.screenshot({ path: process.env.SHOT_WORKTOP });
   }
   await panel.locator('header').click();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => ((await meta(page, ids[0])).worktop as { splashbackMM?: number }).splashbackMM).toBeUndefined();
+  await expect.poll(materials).toEqual(['stone', 'stone', 'stone']);
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(materials).toEqual([null, null, null]);
   await page.keyboard.press('Escape');

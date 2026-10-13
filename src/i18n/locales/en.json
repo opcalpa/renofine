@@ -9067,7 +9067,22 @@
     "endsValue": "ends {{left}}/{{right}}",
     "pieces": "{{count}} pieces",
     "overhangBack": "Bar overhang at back",
-    "barValue": "bar {{mm}}"
+    "barValue": "bar {{mm}}",
+    "cut": {
+      "row": "Cut list",
+      "value": "{{n}} pieces · {{m}} m",
+      "piece": "Piece {{n}}: {{l}} × {{d}} mm",
+      "cutout": "cut-out {{kind}} {{w}}",
+      "splash": "Splashback: {{l}} × {{h}} mm",
+      "total": "Total {{m}} running metres",
+      "copy": "Copy the cut list",
+      "copied": "Cut list copied",
+      "copyFailed": "Could not copy"
+    },
+    "splashback": "Splashback",
+    "splashNone": "None",
+    "splashHeight": "Splashback height",
+    "splashValue": "splashback {{mm}}"
   },
   "floorDetails": {
     "notChosen": "not chosen",

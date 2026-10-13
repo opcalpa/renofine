@@ -47,6 +47,8 @@ export interface SceneWorktop {
   cutouts: { kind: 'sink' | 'hob'; widthMM: number }[];
   /** A free row standing alone: its back can reach out as a bar. */
   canBar: boolean;
+  /** Its back is against a wall: it can have a splashback there. */
+  againstWall: boolean;
 }
 
 type Pt = { x: number; y: number };
@@ -302,8 +304,29 @@ export function sceneWorktops(objects: SceneObject[]): SceneWorktop[] {
         hidden: hiddenLines(s),
         cutouts,
         canBar: s.free && !s.merged && pieces.length === 1,
+        againstWall: !s.free && !s.merged,
       });
     }
   }
   return out;
+}
+
+export interface WorktopCutList {
+  pieces: { lengthMM: number; depthMM: number; cutouts: SceneWorktop['cutouts'] }[];
+  splashbacks: { lengthMM: number; heightMM: number }[];
+  thicknessMM: number;
+  /** Running metres of top, the unit worktops are priced in. */
+  totalLengthMM: number;
+}
+
+/** What is ordered from the stone or joinery supplier: each piece, its cut-outs, the splashbacks. */
+export function worktopCutList(pieces: SceneWorktop[]): WorktopCutList {
+  const splash = pieces[0]?.spec?.splashbackMM ?? 0;
+  const round = (v: number) => Math.round(v);
+  return {
+    pieces: pieces.map((p) => ({ lengthMM: round(p.length), depthMM: round(p.depth), cutouts: p.cutouts })),
+    splashbacks: splash > 0 ? pieces.filter((p) => p.againstWall).map((p) => ({ lengthMM: round(p.length), heightMM: splash })) : [],
+    thicknessMM: pieces[0]?.thickness ?? 0,
+    totalLengthMM: round(pieces.reduce((n, p) => n + p.length, 0)),
+  };
 }

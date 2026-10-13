@@ -8353,7 +8353,22 @@
     "endsValue": "bouts {{left}}/{{right}}",
     "pieces": "{{count}} pièces",
     "overhangBack": "Débord bar à l'arrière",
-    "barValue": "bar {{mm}}"
+    "barValue": "bar {{mm}}",
+    "cut": {
+      "row": "Liste de découpe",
+      "value": "{{n}} pièces · {{m}} ml",
+      "piece": "Pièce {{n}} : {{l}} × {{d}} mm",
+      "cutout": "découpe {{kind}} {{w}}",
+      "splash": "Crédence : {{l}} × {{h}} mm",
+      "total": "Total {{m}} mètres linéaires",
+      "copy": "Copier la liste de découpe",
+      "copied": "Liste de découpe copiée",
+      "copyFailed": "Impossible de copier"
+    },
+    "splashback": "Crédence",
+    "splashNone": "Aucune",
+    "splashHeight": "Hauteur de crédence",
+    "splashValue": "crédence {{mm}}"
   },
   "floorDetails": {
     "notChosen": "non choisi",

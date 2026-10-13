@@ -59,7 +59,11 @@ export interface WorktopSpec {
   overhangRightMM?: number;
   /** A free-standing row's bar: how far the top reaches out past the backs. */
   overhangBackMM?: number;
+  /** Stänkskiva: a strip of the same material up the wall behind it, mm high; 0 or missing = none. */
+  splashbackMM?: number;
 }
+
+export const SPLASHBACK_CHOICES = [0, 100, 150] as const;
 
 export const WORKTOP_OVERHANG_FRONT_MM = 20;
 

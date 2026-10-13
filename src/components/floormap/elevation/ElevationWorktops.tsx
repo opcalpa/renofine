@@ -85,6 +85,8 @@ export function ElevationWorktops(props: Props & { interactive?: boolean; onPick
     <Group name="elevation-worktops">
       {runs.map((run) => {
         const r = worktopRect(run, wallHeightMM);
+        const splash = run.spec?.splashbackMM ?? 0;
+        const fill = run.spec?.material === 'wood' ? ('wood' as const) : ('tone' as const);
         const selected = !!openIds && run.ids.some((id) => openIds.includes(id));
         const pick = () => {
           if (!interactive || !run.ids.length) return;
@@ -94,13 +96,24 @@ export function ElevationWorktops(props: Props & { interactive?: boolean; onPick
         return (
           <Group key={run.ids.join('|') || run.leftMM} name="elevation-worktop" x={wallX} y={wallY} scaleX={scale} scaleY={scale}>
             <GrammarShape
-              prims={[box(r.w, r.h, { x: r.x, y: r.y, fill: run.spec?.material === 'wood' ? 'wood' : 'tone' })]}
+              prims={[box(r.w, r.h, { x: r.x, y: r.y, fill })]}
               unitsPerMm={1}
               screenPxPerMm={pxPerMm}
               w={r.w}
               h={Math.max(r.h, 1)}
               color={worktopColor(run.spec)}
             />
+            {splash > 0 && (
+              // Stänkskiva: the same material up the wall, over the run only (not past its ends).
+              <GrammarShape
+                prims={[box(run.widthMM, splash, { x: run.leftMM, y: r.y - splash, fill })]}
+                unitsPerMm={1}
+                screenPxPerMm={pxPerMm}
+                w={run.widthMM}
+                h={splash}
+                color={worktopColor(run.spec)}
+              />
+            )}
             {interactive && (
               <Rect
                 name="elevation-worktop-hit"

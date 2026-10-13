@@ -8,7 +8,8 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
+import { Copy, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { transaction } from '../editor/core/executor';
@@ -17,7 +18,9 @@ import { useSidePanel } from '@/lib/sidePanel';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { paletteChip } from '../utils/paintPalettes';
 import { useWorktopGroup } from '../editor/render/WorktopsPlan';
+import { worktopCutList } from '../3d/utils/sceneWorktops';
 import {
+  SPLASHBACK_CHOICES,
   WORKTOP_MATERIALS,
   WORKTOP_OVERHANG_FRONT_MM,
   worktopColor,
@@ -89,6 +92,28 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const left = spec.overhangLeftMM ?? 0;
   const right = spec.overhangRightMM ?? 0;
   const front = spec.overhangFrontMM ?? WORKTOP_OVERHANG_FRONT_MM;
+  const splash = spec.splashbackMM ?? 0;
+  const list = worktopCutList(found);
+  const cutText = [
+    [t('worktopDetails.worktop', 'Bänkskiva'), spec.material ? materialName(spec.material) : null, `${mm(list.thicknessMM)} mm`, colourName].filter(Boolean).join(' · '),
+    ...list.pieces.map((p, i) =>
+      [
+        t('worktopDetails.cut.piece', 'Bit {{n}}: {{l}} × {{d}} mm', { n: i + 1, l: mm(p.lengthMM), d: mm(p.depthMM) }),
+        ...p.cutouts.map((c) => t('worktopDetails.cut.cutout', 'urtag {{kind}} {{w}}', { kind: t(`worktopDetails.cutouts.${c.kind}`, c.kind).toLowerCase(), w: mm(c.widthMM) })),
+      ].join(' · ')
+    ),
+    ...list.splashbacks.map((b) => t('worktopDetails.cut.splash', 'Stänkskiva: {{l}} × {{h}} mm', { l: mm(b.lengthMM), h: mm(b.heightMM) })),
+    t('worktopDetails.cut.total', 'Totalt {{m}} löpmeter', { m: (list.totalLengthMM / 1000).toLocaleString('sv-SE', { maximumFractionDigits: 2 }) }),
+    spec.paint?.url ?? null,
+  ].filter(Boolean) as string[];
+  const copyCutList = async () => {
+    try {
+      await navigator.clipboard.writeText(cutText.join('\n'));
+      toast.success(t('worktopDetails.cut.copied', 'Kaplistan är kopierad'));
+    } catch {
+      toast.error(t('worktopDetails.cut.copyFailed', 'Kunde inte kopiera'));
+    }
+  };
   const cutoutsValue = cutouts.length
     ? cutouts.map((c) => `${t(`worktopDetails.cutouts.${c.kind}`, c.kind)} ${mm(c.widthMM)}`).join(' · ')
     : t('worktopDetails.noCutouts', 'inga');
@@ -163,9 +188,10 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             label={t('objectDetails.size', 'Mått')}
             value={[
               t('worktopDetails.thicknessValue', '{{mm}} tjock', { mm: mm(worktopThickness(spec)) }),
-              t('worktopDetails.frontValue', 'fram {{mm}}', { mm: mm(front) }),
+              front !== WORKTOP_OVERHANG_FRONT_MM ? t('worktopDetails.frontValue', 'fram {{mm}}', { mm: mm(front) }) : null,
               left || right ? t('worktopDetails.endsValue', 'ändar {{left}}/{{right}}', { left: mm(left), right: mm(right) }) : null,
               spec.overhangBackMM ? t('worktopDetails.barValue', 'barhäng {{mm}}', { mm: mm(spec.overhangBackMM) }) : null,
+              splash ? t('worktopDetails.splashValue', 'stänkskiva {{mm}}', { mm: mm(splash) }) : null,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -177,6 +203,23 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
               <MmField label={t('worktopDetails.overhangFront', 'Överhäng fram')} value={front} min={0} disabled={disabled} testId="worktop-overhang-front" onCommit={(v) => set({ overhangFrontMM: v })} />
               <MmField label={t('worktopDetails.overhangLeft', 'Vänster ände')} value={left} min={0} disabled={disabled} testId="worktop-overhang-left" onCommit={(v) => set({ overhangLeftMM: v })} />
               <MmField label={t('worktopDetails.overhangRight', 'Höger ände')} value={right} min={0} disabled={disabled} testId="worktop-overhang-right" onCommit={(v) => set({ overhangRightMM: v })} />
+              {found.some((p) => p.againstWall) && (
+                <div className="col-span-2">
+                  <Choice
+                    label={t('worktopDetails.splashback', 'Stänkskiva')}
+                    options={SPLASHBACK_CHOICES.map((v) => ({ value: String(v), label: v ? `${v / 10} cm` : t('worktopDetails.splashNone', 'Ingen') }))}
+                    value={(SPLASHBACK_CHOICES as readonly number[]).includes(splash) ? String(splash) : null}
+                    onPick={(v) => set({ splashbackMM: Number(v) || undefined })}
+                    disabled={disabled}
+                    testPrefix="worktop-splash"
+                  />
+                  {splash > 0 && (
+                    <div className="mt-2 w-1/2 pr-1.5">
+                      <MmField label={t('worktopDetails.splashHeight', 'Stänkskivans höjd')} value={splash} min={20} disabled={disabled} testId="worktop-splash-height" onCommit={(v) => set({ splashbackMM: v })} />
+                    </div>
+                  )}
+                </div>
+              )}
               {first.canBar && (
                 <MmField label={t('worktopDetails.overhangBack', 'Barhäng bak')} value={spec.overhangBackMM ?? 0} min={0} disabled={disabled} testId="worktop-overhang-back" onCommit={(v) => set({ overhangBackMM: v })} />
               )}
@@ -194,6 +237,34 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             <p className="text-xs text-gray-500">
               {t('worktopDetails.cutoutsHint', 'Diskho och häll som står på raden blir urtag i skivan. Flytta eller byt dem i ritningen.')}
             </p>
+          </Row>
+
+          <Row
+            id="worktop-cutlist"
+            label={t('worktopDetails.cut.row', 'Kaplista')}
+            value={t('worktopDetails.cut.value', '{{n}} bitar · {{m}} lpm', {
+              n: list.pieces.length + list.splashbacks.length,
+              m: (list.totalLengthMM / 1000).toLocaleString('sv-SE', { maximumFractionDigits: 2 }),
+            })}
+            open={openId === 'worktop-cutlist'}
+            onToggle={toggle}
+          >
+            <ul className="space-y-1 text-xs text-gray-700" data-testid="worktop-cutlist">
+              {cutText.map((line) => (
+                <li key={line} className="break-words">
+                  {line}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={copyCutList}
+              data-testid="worktop-cutlist-copy"
+              className="mt-3 flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs text-gray-700 hover:bg-gray-50"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              {t('worktopDetails.cut.copy', 'Kopiera kaplistan')}
+            </button>
           </Row>
         </div>
       </div>

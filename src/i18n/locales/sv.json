@@ -9067,7 +9067,22 @@
     "endsValue": "ändar {{left}}/{{right}}",
     "pieces": "{{count}} bitar",
     "overhangBack": "Barhäng bak",
-    "barValue": "barhäng {{mm}}"
+    "barValue": "barhäng {{mm}}",
+    "cut": {
+      "row": "Kaplista",
+      "value": "{{n}} bitar · {{m}} lpm",
+      "piece": "Bit {{n}}: {{l}} × {{d}} mm",
+      "cutout": "urtag {{kind}} {{w}}",
+      "splash": "Stänkskiva: {{l}} × {{h}} mm",
+      "total": "Totalt {{m}} löpmeter",
+      "copy": "Kopiera kaplistan",
+      "copied": "Kaplistan är kopierad",
+      "copyFailed": "Kunde inte kopiera"
+    },
+    "splashback": "Stänkskiva",
+    "splashNone": "Ingen",
+    "splashHeight": "Stänkskivans höjd",
+    "splashValue": "stänkskiva {{mm}}"
   },
   "floorDetails": {
     "notChosen": "inte valt",

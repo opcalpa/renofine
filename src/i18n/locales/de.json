@@ -8353,7 +8353,22 @@
     "endsValue": "Enden {{left}}/{{right}}",
     "pieces": "{{count}} Teile",
     "overhangBack": "Thekenüberstand hinten",
-    "barValue": "Theke {{mm}}"
+    "barValue": "Theke {{mm}}",
+    "cut": {
+      "row": "Zuschnittliste",
+      "value": "{{n}} Teile · {{m}} lfm",
+      "piece": "Teil {{n}}: {{l}} × {{d}} mm",
+      "cutout": "Ausschnitt {{kind}} {{w}}",
+      "splash": "Spritzschutz: {{l}} × {{h}} mm",
+      "total": "Gesamt {{m}} laufende Meter",
+      "copy": "Zuschnittliste kopieren",
+      "copied": "Zuschnittliste kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen"
+    },
+    "splashback": "Spritzschutz",
+    "splashNone": "Keiner",
+    "splashHeight": "Höhe Spritzschutz",
+    "splashValue": "Spritzschutz {{mm}}"
   },
   "floorDetails": {
     "notChosen": "nicht gewählt",
