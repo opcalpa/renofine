@@ -9001,6 +9001,11 @@
     "moduleWidths": "Standard widths",
     "look": "Appearance",
     "status": "Status",
+    "host": {
+      "in": "Sits in",
+      "holds": "Holds",
+      "hint": "Moves, copies and deletes with {{host}}. Move it out to free it."
+    },
     "comments": "Comments and photos",
     "commentsNeedAccount": "With an account you can write comments and save photos on every object, for example how the cooker should look.",
     "duplicate": "Duplicate",

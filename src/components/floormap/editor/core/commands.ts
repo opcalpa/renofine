@@ -30,6 +30,7 @@ import {
   objectPlacement,
 } from '../objects/objectModel';
 import { getUnifiedObjectById } from '../../objectLibrary';
+import { withHostedDescendants } from '../objects/objectHost';
 
 export interface Point {
   x: number;
@@ -502,10 +503,13 @@ export const commands = {
     // opening or a wall-mounted object without its wall is invisible but would
     // still be saved and counted.
     const removedWallIds = new Set(targeted.filter((s) => s.type === 'wall').map((s) => s.id));
-    const dependents =
+    const onWalls =
       removedWallIds.size === 0
         ? []
         : shapes.filter((s) => !ids.has(s.id) && isHungOnWall(s, removedWallIds));
+    // The oven goes with its housing, the lamps with the mirror.
+    const going = withHostedDescendants([...targeted, ...onWalls].map((s) => s.id), shapes);
+    const dependents = shapes.filter((s) => going.has(s.id) && !targeted.includes(s));
     const patches: Patch[] = [...targeted, ...dependents].map((s) => ({ op: 'remove' as const, shape: s }));
     commit('Radera', patches);
     useFloorMapStore.getState().clearSelection();

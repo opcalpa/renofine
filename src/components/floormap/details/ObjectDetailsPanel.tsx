@@ -43,6 +43,7 @@ import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { moveForGap, objectGaps, type GapSide } from '../editor/objects/objectGaps';
 import { SwitchLinksRow } from './SwitchLinksRow';
+import { HostRow } from './HostRow';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -434,6 +435,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
+        <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
         <Row
           id="object-size"
           label={t('objectDetails.size', 'Mått')}

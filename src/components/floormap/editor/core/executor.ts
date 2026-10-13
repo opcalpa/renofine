@@ -14,6 +14,8 @@ import { useEditorUiStore } from '../state/uiStore';
 import { buildRoomReconcilePatches, takeMergedRoomsWithRecord } from '../geometry/roomReconciler';
 import { buildOpeningSyncPatches } from '../geometry/openingSync';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
+import { buildHostSyncPatches } from '../objects/objectHost';
+import { isUnifiedObjectShape } from '../objects/objectModel';
 
 /**
  * Something a step did outside the shapes (a rooms row it mirrored into).
@@ -77,6 +79,17 @@ function touchesOpenings(patches: Patch[], shapes: FloorMapShape[]): boolean {
   );
 }
 
+/** Library objects the patches added or changed. */
+function touchedObjectIds(patches: Patch[], shapes: FloorMapShape[]): Set<string> {
+  const objectIds = new Set(shapes.filter(isUnifiedObjectShape).map((s) => s.id));
+  const ids = new Set<string>();
+  for (const p of patches) {
+    const id = p.op === 'update' ? p.id : p.op === 'add' ? p.shape.id : null;
+    if (id && objectIds.has(id)) ids.add(id);
+  }
+  return ids;
+}
+
 let reconciling = false;
 
 /**
@@ -120,6 +133,17 @@ export function commit(label: string, patches: Patch[]): Patch[] {
       }
     } finally {
       reconciling = false;
+    }
+  }
+  // Objects in or on other objects follow their host, and find one when they land in it.
+  if (!reconciling) {
+    const touched = touchedObjectIds(all, getShapes());
+    if (touched.size > 0) {
+      const hostPatches = buildHostSyncPatches(getShapes(), touched);
+      if (hostPatches.length > 0) {
+        setShapes(applyPatches(getShapes(), hostPatches));
+        all = [...all, ...hostPatches];
+      }
     }
   }
 

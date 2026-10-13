@@ -12880,11 +12880,11 @@ planen), spegel och spegel med belysning. Plus element och elementskydd under en
 spegel, spolplatta, handdukstork och det inbyggda karet sin front. e2e `planner-wet-room-objects`. Spolplattan är
 ett eget objekt tills [[object-host-relation]] binder den till WC:n. **Kvar på kortet:** nisch
 ([[wall-niche-and-glass]]), tvättställ nedsänkt i kommod och lampor på spegeln (värd-relationen).
-
 **Carl 2026-10-13 kväll, speglar** (`docs/ritningsmappen-som-facit-2026-10.md` §2): väggvyn är rätt
 (rektangel med reflexstreck, LED-list). I planen är en 20 mm låda bara ett streck: rita spegeln som
 hårfin rektangel med **glaslinjen** som en andra linje mot rummet, namn vid val. 3D-spegelyta är
 parkerad 3D-känsla.
+
 ---
 id: plan-ceiling-lamps-cover-fixtures
 status: todo
@@ -12981,7 +12981,7 @@ bibliotekspanelen skickar det man sökte på till feedback-inkorgen (`send-feedb
 el-objekten (statiska symboler) in i samma mall, en bibliotekskategori för typbyte (element går inte att byta typ).
 ---
 id: object-host-relation
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, väggvy, 3d, objekt, architecture, facit, pelare-smart, pelare-basal]
 created: 2026-10-13
@@ -13004,6 +13004,21 @@ Släpp ett objekt på ett annat i väggvyn = värd; Objektdetaljer visar "Sitter
 sedan går genom den. **Motbevisförsök:** räcker grannsökning (som `keepsDoors` och `bottomMM` gör i dag)?
 Nej: grannsökning hittar läget men inte ägarskapet, så ugnen blir kvar när skåpet tas bort, och fronten
 vet inte att den ska lämna plats. En lagrad relation är det Renaida svarar med på "vad sitter i skåpet?".
+
+**Steg 1 klart 2026-10-13 kväll (arbetshästen): relationen.** `editor/objects/objectHost.ts`: barnet bär
+`metadata.host` (värdens id + läge i värdens egen ram: mm längs, tvärs, över underkanten, vridning). Ett
+pass i `executor.commit()` bredvid väggsynken håller relationen efter VARJE ändring, oavsett väg (plan-drag,
+väggvy, panelfält, väggflytt): värden flyttas → barnet följer (med sin väggrad); barnet flyttas → kvar i
+värden = ny offset, utanför = ny värd eller ingen; ett objekt utan värd som landar i eller på ett annat
+**på samma vägg** knyts (spännet inom värdens, höjden inom den eller underkanten på dess topp ±80 mm;
+minsta värden vinner). Samma-vägg-regeln håller pallen under bordet och soffan på mattan fria. Radera tar
+barnen med (ett ångra-steg), Duplicera och Kopiera tar med dem (kopian får egen ugn), en kopia utan sin
+värd släpper den. Objektdetaljer: "Sitter i · Högskåp 600" / "Innehåller · Ugn 600", klick öppnar den
+andra. Ingen "lossa"-knapp: man flyttar ut objektet. Enhetstest `objectHost` (5), e2e
+`planner-object-host`; testlöparen fick en tom `canvas`-stub så kärnor som läser katalogen kan testas.
+**Kvar (steg 2):** barnet tar över sin del av värdens front i grammatiken (väggvy, plan, 3D): ugnsskåpets
+luckor ritas runt ugnen. Väntar på att våtrums-/värmesessionens grammatikändringar committas. Sedan taket
+som värd (downlights), och Avstånd i panelen mätt mot värden i stället för väggen.
 
 ---
 id: elevation-dimension-chain-along-objects

@@ -36,7 +36,8 @@ await build({
   format: 'esm',
   outdir: outDir,
   outExtension: { '.js': '.mjs' },
-  alias: { '@': path.join(root, 'src') },
+  // Objects' catalog sits beside React/Konva components; Konva's Node build wants native canvas.
+  alias: { '@': path.join(root, 'src'), canvas: path.join(root, 'scripts/unit-test-stubs/canvas.cjs') },
   external: ['node:*'],
   loader: { '.svg': 'text', '.png': 'empty', '.jpg': 'empty', '.webp': 'empty' },
   define: {

@@ -9001,6 +9001,11 @@
     "moduleWidths": "Standardbredder",
     "look": "Utseende",
     "status": "Status",
+    "host": {
+      "in": "Sitter i",
+      "holds": "Innehåller",
+      "hint": "Följer med när {{host}} flyttas, kopieras eller tas bort. Flytta ut det för att lossa det."
+    },
     "comments": "Kommentarer och bilder",
     "commentsNeedAccount": "Med ett konto kan du skriva kommentarer och spara bilder på varje objekt, till exempel hur spisen ska se ut.",
     "duplicate": "Duplicera",

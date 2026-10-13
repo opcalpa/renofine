@@ -14,6 +14,7 @@ import { Patch, makeUpdatePatch } from './patches';
 import { boundsCenter, mapShapePoints, shapeBounds, unionBounds, Point } from '../geometry/bounds';
 import { isUnifiedObjectShape, objectPlacement, worldFromWallRelative } from '../objects/objectModel';
 import { wallNeighbourSlot } from '../objects/objectSize';
+import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
 import { worldToMm } from './units';
 import { useFloorMapStore } from '../../store';
 
@@ -214,9 +215,11 @@ export const selectionOps = {
 
   'selection.duplicate'(params: SelectionDuplicateParams): string[] {
     const offset = params.offset ?? { x: 30, y: 30 };
-    const idSet = new Set(params.ids);
+    // What sits in a copied object comes along: a copied oven housing has its oven.
+    const idSet = withHostedDescendants(params.ids, getShapes());
     const originals = getShapes().filter((s) => idSet.has(s.id) && !s.locked);
     const idMap = new Map(originals.map((s) => [s.id, uuidv4()]));
+    const roots = originals.filter((s) => !idMap.has(objectHostOf(s)?.id ?? ''));
 
     const patches: Patch[] = [];
     for (const original of originals) {
@@ -241,10 +244,11 @@ export const selectionOps = {
       };
       // A copied room shape must not point at the original's rooms row.
       delete copy.roomId;
+      remapHost(copy, idMap);
       // One wall-hosted object, copied with Cmd+D or Duplicera: the copy is
       // the next unit in the row, edge to edge on the same wall.
       const slot =
-        originals.length === 1 && !params.offset && isUnifiedObjectShape(copy)
+        roots.length === 1 && roots[0] === original && !params.offset && isUnifiedObjectShape(copy)
           ? wallNeighbourSlot(original, getShapes())
           : null;
       const wall = slot ? getShapes().find((s) => s.id === slot.wallId) : undefined;

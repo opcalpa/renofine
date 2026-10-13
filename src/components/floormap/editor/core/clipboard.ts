@@ -15,6 +15,7 @@ import { commit, getShapes } from './executor';
 import { Patch } from './patches';
 import { mapShapePoints } from '../geometry/bounds';
 import { isUnifiedObjectShape } from '../objects/objectModel';
+import { remapHost, withHostedDescendants } from '../objects/objectHost';
 
 let clipboard: FloorMapShape[] = [];
 let pasteCount = 0;
@@ -23,7 +24,7 @@ const PASTE_OFFSET_WORLD = 30; // = 300 mm at standard scale
 
 export function copySelection(): number {
   const { shapes, selectedShapeIds } = useFloorMapStore.getState();
-  const idSet = new Set(selectedShapeIds);
+  const idSet = withHostedDescendants(selectedShapeIds, shapes);
   clipboard = structuredClone(shapes.filter((s) => idSet.has(s.id) && !s.locked));
   pasteCount = 0;
   return clipboard.length;
@@ -73,6 +74,7 @@ export function pasteClipboard(): string[] {
       ...mapShapePoints(original, (p) => ({ x: p.x + offset, y: p.y + offset })),
     };
     delete copy.roomId;
+    remapHost(copy, idMap);
     if (isUnifiedObjectShape(copy)) {
       copy.metadata = {
         ...copy.metadata,
