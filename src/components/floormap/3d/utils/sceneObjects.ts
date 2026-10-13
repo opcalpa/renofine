@@ -15,10 +15,12 @@ import {
   objectFootprintMM,
   objectGrammarContext,
   objectHeightMM,
+  objectPlacement,
 } from '../../editor/objects/objectModel';
 import { getObjectDefinition } from '../../objectLibraryDefinitions';
 import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
 import { keepsDoors } from '../../editor/objects/cabinetDefaults';
+import { builtInto, hostCutouts } from '../../editor/objects/objectHost';
 import type { Fill, GrammarSpec } from '../../objectLibrary/grammar/types';
 import type { GrammarContext } from '../../objectLibrary/grammar/rules';
 import { worktopOf, type WorktopSpec } from '../../elevation/worktops';
@@ -110,6 +112,18 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     centerY = (c.y + (c.height || 0) / 2) / ppm;
   }
 
+  // Built into a housing (the oven in its tall unit): the face sits flush
+  // with the host's front, a hair proud of it, where the host's front leaves
+  // its slot open. Inside the host's box it would not be seen at all.
+  const inside = footprint ? null : builtInto(shape, shapes);
+  const hostDepth = inside ? objectDimensionsMM(inside.host)?.depth : undefined;
+  if (inside && hostDepth) {
+    const rad = (objectPlacement(inside.host).rotation * Math.PI) / 180;
+    centerX -= inside.at.acrossMM * -Math.sin(rad);
+    centerY -= inside.at.acrossMM * Math.cos(rad);
+    depth = hostDepth + 2;
+  }
+
   return {
     id: shape.id,
     centerX,
@@ -124,7 +138,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     surface: surfaceOf(unified?.grammar),
     footprint,
     spec: unified?.grammar,
-    grammarCtx: { ...objectGrammarContext(shape), bottomMM: bottom || 0, keepsDoors: keepsDoors(shape, shapes) },
+    grammarCtx: { ...objectGrammarContext(shape), bottomMM: bottom || 0, keepsDoors: keepsDoors(shape, shapes), cutouts: hostCutouts(shape, shapes) },
     wallId: rel?.wallId,
     worktop: worktopOf(meta),
   };

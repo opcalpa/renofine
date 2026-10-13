@@ -21,6 +21,7 @@
  */
 
 import type { FloorMapShape } from '../../types';
+import type { Cutout } from '../../objectLibrary/grammar/rules';
 import { Patch, makeUpdatePatch } from '../core/patches';
 import { worldPerMm } from '../core/units';
 import {
@@ -60,6 +61,37 @@ export function objectHostOf(shape: FloorMapShape): ObjectHost | null {
 /** The objects hosted by `hostId`, directly. */
 export function objectChildren(hostId: string, shapes: FloorMapShape[]): FloorMapShape[] {
   return shapes.filter((s) => objectHostOf(s)?.id === hostId);
+}
+
+/**
+ * The children that sit IN the host (not on top of it), as cutouts in the
+ * host's elevation: mm from its left and from its top. The grammar draws the
+ * host's front around them, so the oven takes its slot in the housing instead
+ * of being drawn over a door.
+ */
+export function hostCutouts(host: FloorMapShape, shapes: FloorMapShape[]): Cutout[] {
+  const hostW = objectDimensionsMM(host)?.width;
+  const hostH = objectHeightMM(host);
+  if (!hostW || !hostH) return [];
+  const out: Cutout[] = [];
+  for (const child of objectChildren(host.id, shapes)) {
+    const at = objectHostOf(child)!;
+    const w = objectDimensionsMM(child)?.width;
+    const h = objectHeightMM(child);
+    if (!w || !h || at.aboveMM >= hostH - TOL_MM) continue;
+    out.push({ x: hostW / 2 + at.alongMM - w / 2, y: hostH - at.aboveMM - h, w, h });
+  }
+  return out;
+}
+
+/** The host `child` is built into (inside its body, not resting on its top), with where it sits. */
+export function builtInto(child: FloorMapShape, shapes: FloorMapShape[]): { host: FloorMapShape; at: ObjectHost } | null {
+  const at = objectHostOf(child);
+  if (!at) return null;
+  const host = shapes.find((s) => s.id === at.id);
+  const hostH = host ? objectHeightMM(host) : null;
+  if (!host || !hostH || at.aboveMM >= hostH - TOL_MM) return null;
+  return { host, at };
 }
 
 /** `ids` plus everything hosted in them, at any depth (what a delete takes along). */

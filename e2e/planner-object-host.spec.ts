@@ -10,6 +10,8 @@ import { openDemoPlanner } from './lib/demoPlanner';
 type Rel = { wallId: string; distanceFromWallStart: number; perpendicularOffset: number; width: number; depth: number; height: number; elevationBottom: number };
 type Shape = { id: string; type: string; coordinates: { x1: number; y1: number; x2: number; y2: number }; wallRelative?: Rel; metadata?: { host?: { id: string }; unifiedObjectId?: string; placementX: number; placementY: number } };
 test.use({ locale: 'sv-SE' });
+// The last test steps into 3D: Playwright's Chrome has no GPU, SwiftShader gives it WebGL (as in planner-3d).
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
 
 const U = 0.1; // world units per mm in the demo
 const W = 3200;
@@ -124,4 +126,50 @@ test('ugnen i högskåpet: följer med, raderas med, kopieras med, syns i Objekt
   const copyOven = all.find((s) => s.metadata?.unifiedObjectId === 'oven' && s.id !== oven)!;
   expect(copyOven.metadata?.host?.id).toBe(copy.id);
   expect(Math.round(copyOven.wallRelative!.distanceFromWallStart)).toBe(Math.round(copy.wallRelative!.distanceFromWallStart));
+});
+
+test('fronten lämnar plats: högskåpets luckor ritas runt ugnen i väggvyn och 3D', async ({ page }) => {
+  test.setTimeout(90000);
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(
+    (pts) => window.__rfEditorDebug!.execute('wall.draw', { points: pts, thicknessMM: 120 }),
+    [[-h, -h], [W + h, -h], [W + h, D + h], [-h, D + h], [-h, -h]].map(([x, y]) => ({ x: O + x * U, y: O + y * U })),
+  );
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Kök');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+
+  const tall = await drop(page, 'tall_cabinet', 600, 300);
+  const oven = await drop(page, 'oven', 2000, 300);
+  await place(page, tall, h + 13, 0);
+  await place(page, oven, h + 13, 800);
+  await expect.poll(async () => (await get(page, oven))!.metadata?.host?.id).toBe(tall);
+
+  // Wall view of the north wall, where both stand.
+  await page.keyboard.press('Escape');
+  const onWall = await page.evaluate(
+    ({ x, y }) => {
+      const v = window.__rfEditorDebug!.getView();
+      const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+      return { x: r.left + x * v.zoom + v.panX, y: r.top + y * v.zoom + v.panY };
+    },
+    { x: O + (W / 2) * U, y: O - h * U },
+  );
+  await page.mouse.dblclick(onWall.x, onWall.y);
+  await page.getByTestId('wall-details-show-elevation').click();
+  await expect(page.locator('[data-elevation-objects]')).toHaveAttribute('data-elevation-objects', '2');
+  await page.waitForTimeout(400);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/host-front-elevation.png` });
+
+  // 3D, standing in the room facing the unit: the oven's face is in the housing's slot.
+  await page.keyboard.press('Escape');
+  await page.getByTestId('view-3d').click();
+  await expect
+    .poll(() => page.evaluate(() => ((window as unknown as { __rf3dScene?: { counts: () => { objects: number } } }).__rf3dScene?.counts().objects ?? 0)), { timeout: 20000 })
+    .toBe(2);
+  const x = 1000 - h + h + 13 + 300;
+  await page.evaluate((x) => (window as unknown as { __rf3d: { look: (a: number[], b: number[]) => void } }).__rf3d.look([x, 1300, 940 + 2200], [x, 1100, 940]), x);
+  await page.waitForTimeout(600);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/host-front-3d.png` });
 });

@@ -13020,6 +13020,17 @@ andra. Ingen "lossa"-knapp: man flyttar ut objektet. Enhetstest `objectHost` (5)
 luckor ritas runt ugnen. Väntar på att våtrums-/värmesessionens grammatikändringar committas. Sedan taket
 som värd (downlights), och Avstånd i panelen mätt mot värden i stället för väggen.
 
+**Steg 2 klart 2026-10-13 (arbetshästen): fronten lämnar plats.** `GrammarContext.cutouts` (urtag i värdens
+väggvy-ram, mm från vänster och toppen) och `hostCutouts(host, shapes)` i `objectHost.ts`: barn som sitter I värden
+(inte på dess topp) blir urtag. Skåpets grammatik (`frontsAround` i `rules.ts`) ritar luckorna i banden runt
+urtagen: bandet ovanför det översta öppnas underifrån (handtag nere, som högskåpets övre rad), band under 120 mm
+blir täckremsa, och bredvid ett smalare barn blir det täckpaneler. Väggvyn och 3D läser samma regel (3D via
+`frontTexture`); i 3D läggs barnet i liv med värdens front (`builtInto` i `sceneObjects.ts`, djup = värdens + 2 mm),
+annars försvann ugnen inne i skåpets låda. Enhetstest `hostFront` (3), e2e `planner-object-host` test 2 med
+skärmbilder (väggvy + 3D, SwiftShader). **Inte ändrat:** planen (ugnen ritas fortfarande ovanpå högskåpet sett
+uppifrån, som på Jossis plan där bara skåpet syns; avgör vid behov). Test 1 i samma fil flakar i långa seriekörningar
+(dubbelklicket), grönt 2/2 ensamt. **Kvar:** taket som värd (downlights), Avstånd mätt mot värden.
+
 ---
 id: elevation-dimension-chain-along-objects
 status: done

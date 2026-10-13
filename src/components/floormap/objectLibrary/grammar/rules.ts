@@ -36,6 +36,18 @@ export interface GrammarContext {
   plinthMM?: number;
   /** A base unit that keeps doors by default: under the sink, in a corner (see cabinetDefaults). */
   keepsDoors?: boolean;
+  /**
+   * Objects sitting in this one (an oven in its housing), in the elevation's
+   * frame: mm from the left and from the top. The front is drawn around them.
+   */
+  cutouts?: Cutout[];
+}
+
+export interface Cutout {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 const FLOOR: GrammarContext = { bottomMM: 0 };
@@ -126,16 +138,16 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
 // ─── Elevation ───────────────────────────────────────────────────────────
 
 /** Door fronts in a grid; handles at the meeting edge, where a hand reaches. */
-function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext): Prim[] {
+function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext, opensFromBelow = false): Prim[] {
   const out: Prim[] = [];
-  const tall = frontH + (ctx.bottomMM < 50 ? plinthOf(ctx) : 0) >= TALL_FROM;
+  const tall = !opensFromBelow && frontH + (ctx.bottomMM < 50 ? plinthOf(ctx) : 0) >= TALL_FROM;
   const rows = tall ? [0, frontH * 0.4, frontH] : [0, frontH];
   const dw = (w - GAP * (cols - 1)) / cols;
   for (let r = 0; r < rows.length - 1; r++) {
     const y0 = rows[r] + (r > 0 ? GAP / 2 : 0);
     const rh = rows[r + 1] - rows[r] - (rows.length > 2 ? GAP / 2 : 0);
     // Wall cabinets and the upper row of a tall unit open from below; the rest from above.
-    const handleLow = isOverhead(ctx) || (tall && r === 0);
+    const handleLow = opensFromBelow || isOverhead(ctx) || (tall && r === 0);
     const hl = Math.min(128, rh * 0.3);
     const hy = handleLow ? y0 + rh - Math.min(120, rh * 0.2) - hl / 2 : y0 + Math.min(180, rh * 0.2) + hl / 2;
     for (let c = 0; c < cols; c++) {
@@ -145,6 +157,41 @@ function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext
       out.push(...handlePrim(ctx.handle, hx, hy, hl));
     }
   }
+  return out;
+}
+
+/** Under this height a band between built-in objects is a filler strip, not a door. */
+const FILLER_UNDER_MM = 120;
+
+/**
+ * Doors around the objects built into the unit: the oven takes its slot and
+ * the doors fill the bands above and under it (Jossi's AA). A band above the
+ * topmost object opens from below, like the top row of a tall unit; a band too
+ * thin for a door is a filler strip; beside a narrower object, filler panels.
+ */
+function frontsAround(w: number, frontH: number, cols: number, ctx: GrammarContext, cutouts: Cutout[]): Prim[] {
+  const spans = cutouts
+    .map((c) => ({ ...c, top: Math.max(0, c.y), bottom: Math.min(frontH, c.y + c.h) }))
+    .filter((c) => c.bottom - c.top > GAP)
+    .sort((a, b) => a.top - b.top);
+  const out: Prim[] = [];
+  const band = (y0: number, y1: number, opensFromBelow: boolean) => {
+    const top = y0 + (y0 > 0 ? GAP / 2 : 0);
+    const h = y1 - top - (y1 < frontH ? GAP / 2 : 0);
+    if (h <= GAP) return;
+    if (h < FILLER_UNDER_MM) out.push({ t: 'rect', x: 0, y: top, w, h, line: 'outline', fill: 'tone' });
+    else out.push(...doorFronts(w, h, cols, ctx, opensFromBelow).map((p) => shiftY(p, top)));
+  };
+  let y = 0;
+  spans.forEach((c, i) => {
+    if (c.top > y) band(y, c.top, i === 0);
+    const left = Math.max(0, c.x);
+    const right = Math.min(w, c.x + c.w);
+    if (left > GAP) out.push({ t: 'rect', x: 0, y: c.top, w: left - GAP / 2, h: c.bottom - c.top, line: 'outline', fill: 'tone' });
+    if (w - right > GAP) out.push({ t: 'rect', x: right + GAP / 2, y: c.top, w: w - right - GAP / 2, h: c.bottom - c.top, line: 'outline', fill: 'tone' });
+    y = Math.max(y, c.bottom);
+  });
+  if (y < frontH) band(y, frontH, false);
   return out;
 }
 
@@ -219,14 +266,15 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       const doors = doorsFor(w, spec.doors);
       const front = cabinetFront(spec, { w, d: h }, ctx);
       const out: Prim[] = [box(w, h, { fill: undefined })];
-      if (front === 'drawers') out.push(...drawerFronts(w, 0, frontH, frontH >= 600 ? 3 : 2, ctx));
+      if (ctx.cutouts?.length) out.push(...frontsAround(w, frontH, doors, ctx, ctx.cutouts));
+      else if (front === 'drawers') out.push(...drawerFronts(w, 0, frontH, frontH >= 600 ? 3 : 2, ctx));
       else if (front === 'drawerDoors') {
         const top = Math.min(200, frontH * 0.22);
         out.push(...drawerFronts(w, 0, top, 1, ctx));
         out.push(...doorFronts(w, frontH - top - GAP, doors, ctx).map((p) => shiftY(p, top + GAP)));
       } else out.push(...doorFronts(w, frontH, doors, ctx));
       if (plinth) out.push(...plinthPrims(w, h, ctx));
-      if (spec.code) out.push({ t: 'code', x: w / doors / 2, y: frontH / 2, code: spec.code });
+      if (spec.code && !ctx.cutouts?.length) out.push({ t: 'code', x: w / doors / 2, y: frontH / 2, code: spec.code });
       return out;
     }
     case 'appliance': {
