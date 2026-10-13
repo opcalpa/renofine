@@ -13090,3 +13090,32 @@ finns rumstakhöjd redan i rumsinstruktionerna? Inget `ceilingHeight` i `types.t
 kakelband, under Höjd i Väggdetaljer; ett ångra-steg för de andra väggarna. i18n-nyckeln
 `siblings.wallHeight_one/_other` i en och sv (de/fr/es saknar hela `siblings` sedan tidigare, faller
 tillbaka som färg och kakelband). e2e i `planner-elevation-chains`.
+
+---
+id: work-instructions-callout-layer
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, 3d, blad, instruktioner, arbetarvy, pelare-smart, pelare-visuell, carl-request]
+created: 2026-10-13
+---
+## Arbetsinstruktioner som lager: textrutor med streckade hänvisningslinjer till detaljerna, i alla vyer
+
+Carl 2026-10-13: "arbetsinstruktioner vore häftigt att kunna aktivera/titta på samtidigt som dom olika
+perspektivvyerna, kanske textrutor med streckade noder till dom placerade detaljerna". Jossis blad gör
+det: noter i marginalen med en tunn linje och en prick på det de gäller ("prepare electricity inside
+cupboard for kitchen fan", "ventilation cut on site"). **Kodläst:** texten finns redan, utspridd:
+`shape.notes` per objekt (`types.ts:210`, "Construction notes and instructions"), väggsidans
+konstruktion/arbetsinstruktion i Väggdetaljer (`wall.sides`), väggnoter i väggvyn (`WallNote`,
+`worker/roomObjectShared.tsx:73`), rumsinstruktionerna (`room-instructions/`). Ingen av dem ritas som
+not med hänvisning; Arbetarvyn visar dem som listor. **Förslag:** ett reglage "Instruktioner" (i Visning,
+och påslaget på bladen per yrkesgrupp i [[plan-sheets-as-filters]]) som i plan, väggvy och 3D ritar
+varje instruktion som en hårfin textruta i marginalen, med streckad linje och en prick på objektet,
+väggsidan eller rummet den hör till. Rutorna läggs i marginalen och sorteras så linjerna inte korsar
+(Jossis blad: vänster/höger kant); i 3D följer rutan sin ankarpunkt i skärmplanet. Klick på rutan
+markerar detaljen, dubbelklick redigerar texten. Samma rutor i Arbetarvyns väggvy, översatta
+([[worker-freetext-translation]]). **Öppna designfrågor (omdömesmodellen, före bygge):** en
+instruktionsmodell eller fyra källor som läses var för sig; filtreras rutorna per yrkesgrupp (elektrikern
+ser el-noterna); hur många rutor tål en vy innan den blir ful (gruppering per vägg, numrerade prickar
+med lista i marginalen som på Jossis blad). **Motbevisförsök:** räcker det att Arbetarvyn listar
+noterna? Nej: listan säger VAD men inte VAR, och "var" är exakt det en ritning finns för; Carls poäng är
+att se instruktionen och detaljen samtidigt.
