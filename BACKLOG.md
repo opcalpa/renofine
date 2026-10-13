@@ -13294,7 +13294,15 @@ nyritade väggars 2 400). `nonPaintableAreaSqm` = inskrivet avdrag annars ritnin
 köpet:** `updateRoomRow` skrev över hela `dimensions` vid varje väggflytt, så ett inskrivet "ej målbar yta" och
 bredd/djup försvann; nu slås de ihop. Synken körs också när bara en öppning eller vägghöjd ändras (nyckeln tar med
 dem). Verifierat mot DB på testprojektets Kök (2 700, 5,18 m², manuellt avdrag kvar), enhetstest `roomDrawnMetrics`.
-`pointInPolygon` flyttad till `editor/geometry/` (roomItemLink drog in Supabase i rena kärnor). **Kvar:** steg 1–4.
+`pointInPolygon` flyttad till `editor/geometry/` (roomItemLink drog in Supabase i rena kärnor). 
+**Steg 1 klart 2026-10-13:** `editor/takeoff/roomTakeoff.ts` = räknaren. En väggsida är en sträcka av rummets egen kontur
+som löper längs en vägg (parallell, inom halva tjockleken + 60 mm), så en vägg genom hela lägenheten räknas bara där
+den gränsar rummet och en öppen sida har ingen väggyta. Per sida: längd, höjd, brutto, öppningar, bakom objekt (kök,
+vitvaror, möbler, egna objekt med väggfäste och djup ≥ 250 mm), netto. Plus list (konturen längs väggar minus dörr,
+balkongdörr, skjutdörr, öppning), taklist, golv per zon och rummets eget golv, antal öppningar per sort, antal per
+objektdefinition. Enhetstest `roomTakeoff` (6). Körd på testprojektets plan: Kök 10,34 m² golv, 33,31 m² nettovägg,
+12,6 m list, 2 dörrar + 1 fönster. **Kvar:** steg 2 (raden Mängder i Rumsdetaljer), 3 (artikellista + firmans pris),
+4 (SmartEstimate och offerten läser räknaren; i dag läser de fortfarande steg 0:s rumsfält).
 
 **Motbevisförsök:** finns räkningen redan någonstans i v2? Sökte takeoff/mängd/skirting/netArea i
 `editor/`, `details/`, `room-details/`: bara v1-panelen och den manuella avdragsrutan. Är "pris per

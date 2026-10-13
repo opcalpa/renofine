@@ -12,7 +12,7 @@
 
 import type { FloorMapShape, FloorZone } from '../types';
 import { floorLook, type FloorLook } from './floorLegend';
-import { pointInPolygon } from './roomItemLink';
+import { pointInPolygon } from '../editor/geometry/pointInPolygon';
 import { worldToMm } from '../editor/core/units';
 import polygonClipping, { type Polygon } from 'polygon-clipping';
 
