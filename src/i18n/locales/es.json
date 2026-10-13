@@ -8323,6 +8323,35 @@
       "concrete": "Hormigón"
     }
   },
+  "worktopDetails": {
+    "title": "Encimera",
+    "worktop": "Encimera",
+    "undo": "Cambiar encimera",
+    "notChosen": "sin elegir",
+    "overUnits": "sobre {{count}} muebles",
+    "material": "Material",
+    "thickness": "Grosor",
+    "overhangFront": "Vuelo frontal",
+    "overhangLeft": "Extremo izquierdo",
+    "overhangRight": "Extremo derecho",
+    "cutoutsRow": "Huecos",
+    "noCutouts": "ninguno",
+    "cutoutsHint": "El fregadero y la placa sobre la fila se convierten en huecos en la encimera. Muévelos o cámbialos en el dibujo.",
+    "materials": {
+      "laminate": "Laminado",
+      "wood": "Madera",
+      "stone": "Piedra",
+      "composite": "Compuesto",
+      "steel": "Acero inoxidable"
+    },
+    "cutouts": {
+      "sink": "Fregadero",
+      "hob": "Placa"
+    },
+    "thicknessValue": "{{mm}} de grosor",
+    "frontValue": "frente {{mm}}",
+    "endsValue": "extremos {{left}}/{{right}}"
+  },
   "floorDetails": {
     "notChosen": "sin elegir",
     "withBorder": "friso",

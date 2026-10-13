@@ -6,22 +6,67 @@
  * Works in wall millimetres: x from the wall's left edge as drawn, y from the floor.
  */
 
-import { box } from '../objectLibrary/grammar/prims';
 import type { GrammarSpec, Prim } from '../objectLibrary/grammar/types';
 import { PLINTH_MM } from '../objectLibrary/grammar/rules';
+import type { PaintSpec } from '@/lib/paintColour';
 
 export const WORKTOP_MM = 30;
 /** Units closer than this belong to the same run (a filler strip, a rounding gap). */
 const RUN_GAP_MM = 20;
 
+export const WORKTOP_MATERIALS = ['laminate', 'wood', 'stone', 'composite', 'steel'] as const;
+export type WorktopMaterial = (typeof WORKTOP_MATERIALS)[number];
+
+/** Each material's own colour, used until a colour is chosen. Muted, so the drawing stays quiet. */
+export const WORKTOP_MATERIAL_COLOR: Record<WorktopMaterial, string> = {
+  laminate: '#f1f0eb',
+  wood: '#e3cfae',
+  stone: '#c9c8c3',
+  composite: '#e9e7e1',
+  steel: '#d5d8da',
+};
+
+/**
+ * What the worktop over a run is. Stored on every base unit of the run
+ * (`metadata.worktop`), so the run is still counted from its cabinets: move a
+ * cabinet out and it takes the worktop's description with it.
+ */
+export interface WorktopSpec {
+  material?: WorktopMaterial;
+  color?: string;
+  paint?: PaintSpec;
+  thicknessMM?: number;
+  /** Past the cabinet fronts. Only the plan and 3D show it. */
+  overhangFrontMM?: number;
+  /** Past the run's ends, as drawn in the wall view. */
+  overhangLeftMM?: number;
+  overhangRightMM?: number;
+}
+
+export const WORKTOP_OVERHANG_FRONT_MM = 20;
+
+export const worktopThickness = (s: WorktopSpec | undefined) => s?.thicknessMM ?? WORKTOP_MM;
+export const worktopColor = (s: WorktopSpec | undefined): string | null =>
+  s?.color ?? (s?.material ? WORKTOP_MATERIAL_COLOR[s.material] : null);
+
+export function worktopOf(metadata: Record<string, unknown> | undefined): WorktopSpec | undefined {
+  const w = metadata?.worktop;
+  return w && typeof w === 'object' ? (w as WorktopSpec) : undefined;
+}
+
 export interface WallUnit {
+  /** The shape it was read from, when there is one. */
+  id?: string;
   leftMM: number;
   widthMM: number;
   bottomMM: number;
   heightMM: number;
+  /** Out from the wall, mm. */
+  depthMM?: number;
   spec?: GrammarSpec;
   /** Its plinth height (0 = on legs). */
   plinthMM?: number;
+  worktop?: WorktopSpec;
 }
 
 /** A base unit carries the worktop: standing on the floor, at counter height. */
@@ -32,11 +77,23 @@ export function isBaseUnit(u: WallUnit): boolean {
 }
 
 export interface Worktop {
+  /** Over the base units only, without overhang. */
   leftMM: number;
   widthMM: number;
   /** Underside of the worktop above the floor. */
   bottomMM: number;
+  /** The deepest unit under it. */
+  depthMM: number;
+  /** The units it rests on, left to right. */
+  ids: string[];
+  /** The leftmost unit's description that has one: the run's. */
+  spec?: WorktopSpec;
 }
+
+/** Length as the snickare orders it: the run plus both end overhangs. */
+export const worktopLength = (w: Worktop) =>
+  w.widthMM + (w.spec?.overhangLeftMM ?? 0) + (w.spec?.overhangRightMM ?? 0);
+export const worktopDepth = (w: Worktop) => w.depthMM + (w.spec?.overhangFrontMM ?? WORKTOP_OVERHANG_FRONT_MM);
 
 /** Runs of units closer than RUN_GAP_MM, left to right. */
 function runsOf(units: WallUnit[]): WallUnit[][] {
@@ -81,17 +138,29 @@ export function worktopRuns(units: WallUnit[]): Worktop[] {
     if (cur && u.leftMM <= cur.leftMM + cur.widthMM + RUN_GAP_MM) {
       cur.widthMM = Math.max(cur.widthMM, u.leftMM + u.widthMM - cur.leftMM);
       cur.bottomMM = Math.max(cur.bottomMM, top);
+      cur.depthMM = Math.max(cur.depthMM, u.depthMM ?? 0);
     } else {
-      cur = { leftMM: u.leftMM, widthMM: u.widthMM, bottomMM: top };
+      cur = { leftMM: u.leftMM, widthMM: u.widthMM, bottomMM: top, depthMM: u.depthMM ?? 0, ids: [] };
       runs.push(cur);
     }
+    if (u.id) cur.ids.push(u.id);
+    cur.spec ??= u.worktop;
   }
   return runs;
 }
 
-/** The worktops as prims in wall millimetres, origin at the wall's top-left (y down). */
-export function worktopPrims(units: WallUnit[], wallHeightMM: number): Prim[] {
-  return worktopRuns(units).map((r) =>
-    box(r.widthMM, WORKTOP_MM, { x: r.leftMM, y: wallHeightMM - r.bottomMM - WORKTOP_MM }),
-  );
+/** What is set into the worktop: sinks and hobs whose middle stands over the run. */
+export function worktopCutouts(run: Worktop, units: WallUnit[]): { kind: 'sink' | 'hob'; widthMM: number }[] {
+  const right = run.leftMM + run.widthMM;
+  return units
+    .filter((u) => (u.spec?.kind === 'sink' || u.spec?.kind === 'hob') && u.leftMM + u.widthMM / 2 > run.leftMM && u.leftMM + u.widthMM / 2 < right)
+    .sort((a, b) => a.leftMM - b.leftMM)
+    .map((u) => ({ kind: u.spec!.kind as 'sink' | 'hob', widthMM: Math.round(u.widthMM) }));
+}
+
+/** The worktop's box in wall millimetres, origin at the wall's top-left (y down). */
+export function worktopRect(r: Worktop, wallHeightMM: number) {
+  const h = worktopThickness(r.spec);
+  const left = r.spec?.overhangLeftMM ?? 0;
+  return { x: r.leftMM - left, y: wallHeightMM - r.bottomMM - h, w: worktopLength(r), h };
 }

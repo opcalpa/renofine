@@ -70,6 +70,7 @@ import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorkto
 import { WallDetailsPanel } from './details/WallDetailsPanel';
 import { bandMaterial, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
+import { WorktopDetailsPanel } from './details/WorktopDetailsPanel';
 import { saveShapesForPlan } from './utils/plans';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
 import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
@@ -919,6 +920,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     [segmentObjects]
   );
   const elevSel = useElevationSelection(segmentObjectIds, selectedObjectId, setSelectedObjectId, currentSegmentIndex);
+  // Selecting a cabinet (or several) leaves the worktop: one thing selected at a time.
+  useEffect(() => {
+    if (selectedObjectId || elevSel.multiIds.length) useEditorUiStore.getState().setWorktopDetailsIds(null);
+  }, [selectedObjectId, elevSel.multiIds.length]);
+  // Another wall, or leaving the wall view, closes it too.
+  useEffect(() => () => useEditorUiStore.getState().setWorktopDetailsIds(null), [currentSegmentIndex]);
 
   // Which face of the wall this view looks at: the one the room is on. Its
   // own finish (paint, lower band) is what the view paints.
@@ -1296,6 +1303,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       true
     );
 
+    if (clickedOnEmpty) useEditorUiStore.getState().setWorktopDetailsIds(null);
     if (clickedOnEmpty && !selectedPlacement && !isDraggingObjectRef.current) {
       panStartRef.current = { x: pointer.x, y: pointer.y, panX, panY };
       // Like the plan: a drag on empty wall draws a selection box; Space held
@@ -3052,6 +3060,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
                 {visualization.wall && (
                   <ElevationWorktops
+                    interactive
+                    onPick={() => {
+                      setSelectedObjectId(null);
+                      elevSel.clear();
+                    }}
                     objects={segmentObjects}
                     wall={visualization.wall}
                     wallX={visualization.wallX}
@@ -3894,6 +3907,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         <WallDetailsPanel inElevation />
         <OpeningDetailsPanel />
         <MultiDetailsPanel />
+        <WorktopDetailsPanel />
       </div>
 
       {/* Page indicator */}

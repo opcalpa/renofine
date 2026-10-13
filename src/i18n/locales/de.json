@@ -8323,6 +8323,35 @@
       "concrete": "Beton"
     }
   },
+  "worktopDetails": {
+    "title": "Arbeitsplatte",
+    "worktop": "Arbeitsplatte",
+    "undo": "Arbeitsplatte ändern",
+    "notChosen": "nicht gewählt",
+    "overUnits": "über {{count}} Schränken",
+    "material": "Material",
+    "thickness": "Stärke",
+    "overhangFront": "Überstand vorne",
+    "overhangLeft": "Linkes Ende",
+    "overhangRight": "Rechtes Ende",
+    "cutoutsRow": "Ausschnitte",
+    "noCutouts": "keine",
+    "cutoutsHint": "Spüle und Kochfeld auf der Zeile werden zu Ausschnitten in der Platte. In der Zeichnung verschieben oder tauschen.",
+    "materials": {
+      "laminate": "Laminat",
+      "wood": "Holz",
+      "stone": "Stein",
+      "composite": "Komposit",
+      "steel": "Edelstahl"
+    },
+    "cutouts": {
+      "sink": "Spüle",
+      "hob": "Kochfeld"
+    },
+    "thicknessValue": "{{mm}} stark",
+    "frontValue": "vorne {{mm}}",
+    "endsValue": "Enden {{left}}/{{right}}"
+  },
   "floorDetails": {
     "notChosen": "nicht gewählt",
     "withBorder": "Fries",

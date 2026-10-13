@@ -9037,6 +9037,35 @@
     "legacyCode": "Colour code from before: {{code}}. Put it on the wall side above.",
     "viewedSide": "the one you see"
   },
+  "worktopDetails": {
+    "title": "Worktop details",
+    "worktop": "Worktop",
+    "undo": "Change worktop",
+    "notChosen": "not chosen",
+    "overUnits": "over {{count}} units",
+    "material": "Material",
+    "thickness": "Thickness",
+    "overhangFront": "Front overhang",
+    "overhangLeft": "Left end",
+    "overhangRight": "Right end",
+    "cutoutsRow": "Cut-outs",
+    "noCutouts": "none",
+    "cutoutsHint": "A sink and hob standing on the run become cut-outs in the worktop. Move or swap them in the drawing.",
+    "materials": {
+      "laminate": "Laminate",
+      "wood": "Wood",
+      "stone": "Stone",
+      "composite": "Composite",
+      "steel": "Stainless steel"
+    },
+    "cutouts": {
+      "sink": "Sink",
+      "hob": "Hob"
+    },
+    "thicknessValue": "{{mm}} thick",
+    "frontValue": "front {{mm}}",
+    "endsValue": "ends {{left}}/{{right}}"
+  },
   "floorDetails": {
     "notChosen": "not chosen",
     "withBorder": "frieze",

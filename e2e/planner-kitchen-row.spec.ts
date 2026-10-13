@@ -141,6 +141,37 @@ test('köksraden: byt typ till diskmaskin, lådor i skåpet, en sockel under hel
       (window as unknown as { Konva: { stages: { find: (sel: string) => unknown[] }[] } }).Konva.stages.reduce((n, st) => n + st.find('.elevation-plinths').length, 0),
     );
   await expect.poll(plinths).toBe(1);
+
+  // A click on the worktop opens Bänkskivedetaljer; stone goes to every unit of the run in one undo step.
+  const worktopAt = await page.evaluate(() => {
+    const st = (window as unknown as { Konva: { stages: { find: (sel: string) => { getClientRect: () => { x: number; y: number; width: number; height: number } }[]; container: () => HTMLElement }[] } }).Konva.stages;
+    for (const s of st) {
+      const hit = s.find('.elevation-worktop-hit')[0];
+      if (!hit) continue;
+      const r = hit.getClientRect();
+      const c = s.container().getBoundingClientRect();
+      return { x: c.left + r.x + r.width / 2, y: c.top + r.y + r.height / 2 };
+    }
+    return null;
+  });
+  expect(worktopAt).not.toBeNull();
+  await page.mouse.click(worktopAt!.x, worktopAt!.y);
+  const panel = page.getByTestId('worktop-details-panel');
+  await expect(panel).toBeVisible();
+  await expect(page.getByTestId('worktop-details-size')).toContainText('1 800 ×');
+  await page.getByTestId('row-worktop-look-toggle').click();
+  await page.getByTestId('worktop-material-stone').click();
+  const materials = () => Promise.all(ids.map(async (id) => ((await meta(page, id)).worktop as { material?: string } | undefined)?.material ?? null));
+  await expect.poll(materials).toEqual(['stone', 'stone', 'stone']);
+  if (process.env.SHOT_WORKTOP) {
+    await page.getByTestId('row-worktop-size-toggle').click();
+    await page.screenshot({ path: process.env.SHOT_WORKTOP });
+  }
+  await panel.locator('header').click();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(materials).toEqual([null, null, null]);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
   await page.waitForTimeout(400);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 });

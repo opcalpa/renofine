@@ -8323,6 +8323,35 @@
       "concrete": "Béton"
     }
   },
+  "worktopDetails": {
+    "title": "Plan de travail",
+    "worktop": "Plan de travail",
+    "undo": "Modifier le plan de travail",
+    "notChosen": "non choisi",
+    "overUnits": "sur {{count}} meubles",
+    "material": "Matériau",
+    "thickness": "Épaisseur",
+    "overhangFront": "Débord avant",
+    "overhangLeft": "Bout gauche",
+    "overhangRight": "Bout droit",
+    "cutoutsRow": "Découpes",
+    "noCutouts": "aucune",
+    "cutoutsHint": "L'évier et la plaque posés sur la rangée deviennent des découpes. Déplacez-les ou changez-les dans le dessin.",
+    "materials": {
+      "laminate": "Stratifié",
+      "wood": "Bois",
+      "stone": "Pierre",
+      "composite": "Composite",
+      "steel": "Inox"
+    },
+    "cutouts": {
+      "sink": "Évier",
+      "hob": "Plaque"
+    },
+    "thicknessValue": "{{mm}} d'épaisseur",
+    "frontValue": "avant {{mm}}",
+    "endsValue": "bouts {{left}}/{{right}}"
+  },
   "floorDetails": {
     "notChosen": "non choisi",
     "withBorder": "frise",

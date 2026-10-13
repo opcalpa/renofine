@@ -1,0 +1,203 @@
+/**
+ * Bänkskivedetaljer: a click on the worktop in the wall view. The worktop is
+ * still counted from the base units under it — its length, depth and the sink
+ * and hob set into it are read from them — but what it IS (material, colour,
+ * thickness, overhang) is chosen here, and written to every unit of the run as
+ * one undo step.
+ */
+
+import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { X } from 'lucide-react';
+import { useFloorMapStore } from '../store';
+import { execute } from '../editor/core/commands';
+import { transaction } from '../editor/core/executor';
+import { useEditorUiStore } from '../editor/state/uiStore';
+import { useSidePanel } from '@/lib/sidePanel';
+import { paintLabel, type PaintSpec } from '@/lib/paintColour';
+import { paletteChip } from '../utils/paintPalettes';
+import { wallUnitsOf } from '../elevation/ElevationWorktops';
+import {
+  WORKTOP_MATERIALS,
+  WORKTOP_OVERHANG_FRONT_MM,
+  worktopColor,
+  worktopCutouts,
+  worktopDepth,
+  worktopLength,
+  worktopRuns,
+  worktopThickness,
+  type WorktopSpec,
+} from '../elevation/worktops';
+import { MmField } from './ObjectDetailsPanel';
+import { Choice, Row, useOpenRow } from './panelParts';
+import { PaintPicker } from './PaintPicker';
+
+const mm = (v: number) => Math.round(v).toLocaleString('sv-SE');
+
+export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
+  const { t } = useTranslation();
+  const ids = useEditorUiStore((s) => s.worktopDetailsIds);
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const close = () => useEditorUiStore.getState().setWorktopDetailsIds(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  // The run as it is drawn now: a unit added to or dragged out of it changes what the panel edits.
+  const found = useMemo(() => {
+    if (!ids?.length) return null;
+    const anchor = shapes.find((s) => ids.includes(s.id) && s.wallRelative);
+    const wallId = anchor?.wallRelative?.wallId;
+    const wall = wallId ? shapes.find((s) => s.id === wallId) : undefined;
+    if (!anchor || !wall) return null;
+    const units = wallUnitsOf(shapes.filter((s) => s.wallRelative?.wallId === wallId), wall, wall.heightMM ?? 2400);
+    const run = worktopRuns(units).find((r) => r.ids.includes(anchor.id));
+    return run ? { run, cutouts: worktopCutouts(run, units) } : null;
+  }, [ids, shapes]);
+
+  useEffect(() => {
+    if (ids && !found) close();
+  }, [ids, found]);
+
+  useSidePanel(!!found);
+  const { openId, toggle } = useOpenRow(ids?.[0] ?? null);
+
+  useEffect(() => {
+    if (!ids) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const target = e.target as HTMLElement | null;
+      if (target && panelRef.current?.contains(target) && ['INPUT', 'SELECT'].includes(target.tagName)) return;
+      e.preventDefault();
+      close();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [ids]);
+
+  if (!found) return null;
+  const { run, cutouts } = found;
+  const spec = run.spec ?? {};
+  const disabled = !!isReadOnly;
+
+  const set = (patch: Partial<WorktopSpec>) =>
+    transaction(t('worktopDetails.undo', 'Ändra bänkskiva'), () => {
+      const next: WorktopSpec = { ...spec, ...patch };
+      for (const id of run.ids) {
+        const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
+        if (shape) execute('shape.update', { id, updates: { metadata: { ...shape.metadata, worktop: next } } });
+      }
+    });
+
+  const materialName = (m: string) => t(`worktopDetails.materials.${m}`, m);
+  const hex = worktopColor(spec);
+  const chip = spec.color ? paletteChip(spec.color) : null;
+  const colourName = paintLabel(spec.paint) ?? (chip ? t(chip.labelKey, chip.fallback) : spec.color ?? null);
+  const lookValue =
+    [spec.material ? materialName(spec.material) : null, colourName?.toLowerCase()].filter(Boolean).join(' · ') ||
+    t('worktopDetails.notChosen', 'inte vald');
+  const left = spec.overhangLeftMM ?? 0;
+  const right = spec.overhangRightMM ?? 0;
+  const front = spec.overhangFrontMM ?? WORKTOP_OVERHANG_FRONT_MM;
+  const cutoutsValue = cutouts.length
+    ? cutouts.map((c) => `${t(`worktopDetails.cutouts.${c.kind}`, c.kind)} ${mm(c.widthMM)}`).join(' · ')
+    : t('worktopDetails.noCutouts', 'inga');
+
+  return (
+    <aside
+      ref={panelRef}
+      className="relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-0 max-md:z-[210] max-md:w-auto max-md:border-l-0"
+      data-testid="worktop-details-panel"
+      aria-label={t('worktopDetails.title', 'Bänkskivedetaljer')}
+    >
+      <header className="flex items-start gap-3 border-b px-4 py-3.5">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-gray-50">
+          <span className="block h-1.5 w-8 border border-gray-700" style={{ background: hex ?? '#f1f0eb' }} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-base font-semibold text-gray-900">{t('worktopDetails.worktop', 'Bänkskiva')}</h3>
+          <p className="truncate text-xs text-gray-500" data-testid="worktop-details-size">
+            {mm(worktopLength(run))} × {mm(worktopDepth(run))} × {mm(worktopThickness(spec))} mm
+          </p>
+          <p className="truncate text-xs text-gray-500">{t('worktopDetails.overUnits', 'över {{count}} skåp', { count: run.ids.length })}</p>
+        </div>
+        <button
+          type="button"
+          onClick={close}
+          aria-label={t('common.close', 'Stäng')}
+          data-testid="worktop-details-close"
+          className="-mr-1.5 flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </header>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="divide-y divide-gray-100 border-b">
+          <Row
+            id="worktop-look"
+            label={t('worktopDetails.material', 'Material')}
+            value={lookValue}
+            unset={!spec.material && !spec.color}
+            swatch={hex}
+            open={openId === 'worktop-look'}
+            onToggle={toggle}
+          >
+            <Choice
+              label={t('worktopDetails.material', 'Material')}
+              options={WORKTOP_MATERIALS.map((m) => ({ value: m, label: materialName(m) }))}
+              value={spec.material ?? null}
+              onPick={(material) => set({ material })}
+              disabled={disabled}
+              testPrefix="worktop-material"
+            />
+            <div className="mt-3">
+              <PaintPicker
+                hex={spec.color}
+                spec={spec.paint}
+                onHex={(color) => set({ color: color ?? undefined })}
+                onSpec={(paint: PaintSpec | null) => set({ paint: paint ?? undefined })}
+                onPaint={(color, paint) => set({ color: color ?? undefined, paint: paint ?? undefined })}
+                disabled={disabled}
+                testPrefix="worktop-paint"
+                expanded
+              />
+            </div>
+          </Row>
+
+          <Row
+            id="worktop-size"
+            label={t('objectDetails.size', 'Mått')}
+            value={[
+              t('worktopDetails.thicknessValue', '{{mm}} tjock', { mm: mm(worktopThickness(spec)) }),
+              t('worktopDetails.frontValue', 'fram {{mm}}', { mm: mm(front) }),
+              left || right ? t('worktopDetails.endsValue', 'ändar {{left}}/{{right}}', { left: mm(left), right: mm(right) }) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            open={openId === 'worktop-size'}
+            onToggle={toggle}
+          >
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+              <MmField label={t('worktopDetails.thickness', 'Tjocklek')} value={worktopThickness(spec)} min={6} disabled={disabled} testId="worktop-thickness" onCommit={(v) => set({ thicknessMM: v })} />
+              <MmField label={t('worktopDetails.overhangFront', 'Överhäng fram')} value={front} min={0} disabled={disabled} testId="worktop-overhang-front" onCommit={(v) => set({ overhangFrontMM: v })} />
+              <MmField label={t('worktopDetails.overhangLeft', 'Vänster ände')} value={left} min={0} disabled={disabled} testId="worktop-overhang-left" onCommit={(v) => set({ overhangLeftMM: v })} />
+              <MmField label={t('worktopDetails.overhangRight', 'Höger ände')} value={right} min={0} disabled={disabled} testId="worktop-overhang-right" onCommit={(v) => set({ overhangRightMM: v })} />
+            </div>
+          </Row>
+
+          <Row
+            id="worktop-cutouts"
+            label={t('worktopDetails.cutoutsRow', 'Urtag')}
+            value={cutoutsValue}
+            unset={!cutouts.length}
+            open={openId === 'worktop-cutouts'}
+            onToggle={toggle}
+          >
+            <p className="text-xs text-gray-500">
+              {t('worktopDetails.cutoutsHint', 'Diskho och häll som står på raden blir urtag i skivan. Flytta eller byt dem i ritningen.')}
+            </p>
+          </Row>
+        </div>
+      </div>
+    </aside>
+  );
+}

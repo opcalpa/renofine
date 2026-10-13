@@ -12143,7 +12143,7 @@ skåpet ändrar bänkskivans höjd, vilket är snickarens fråga; avgörs med Ca
 
 ---
 id: cabinet-worktop-selectable
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, väggvy, kök, bänkskiva, fran-test, pelare-basal]
 created: 2026-10-13
@@ -12167,6 +12167,14 @@ väljas, mätas och beställas.
 
 **Motbevisförsök:** läste huvudet i ElevationWorktops. Att den inte går att markera är ett beslut,
 inte en bugg. Kortet föreslår att ändra beslutet utan att göra skivan fristående.
+
+**Delvis klart 2026-10-13 (arbetshästen):** klick på bänkskivan i väggvyn öppnar **Bänkskivedetaljer**
+(`details/WorktopDetailsPanel.tsx`): material (laminat/trä/sten/komposit/rostfritt), kulör som post (samma
+PaintPicker), tjocklek, överhäng fram och i båda ändar, och urtag (diskho/häll som står över raden, lästa ur
+ritningen). Lagras som `metadata.worktop` på VARJE underskåp i raden (ett ångra-steg), så raden räknas fortfarande
+ur skåpen; väggvyn ritar skivan i materialets/kulörens färg, tjocklek och ändöverhäng. Längd/djup i panelens huvud
+= det snickaren beställer. Enhetstest `tests/unit/worktops.test.ts`, e2e i `planner-kitchen-row`. **Kvar:**
+bänkskivan i 3D och i planen (djup + framöverhäng syns först där), och bänkskivan som post i inköp/offert.
 
 ---
 id: planner-qa-sprint-2026-10

@@ -78,6 +78,8 @@ interface EditorUiState {
   openingDetailsId: string | null;
   /** One details panel for the whole selection (2+ of one kind): a change goes to all. */
   multiDetailsOpen: boolean;
+  /** Bänkskivedetaljer: the base units a clicked worktop rests on (wall view). */
+  worktopDetailsIds: string[] | null;
   /** Floor zone inside that room the panel is editing; null = the whole room. */
   roomPanelZoneId: string | null;
   /** A pointer gesture (move, resize, rotate) is in progress: overlays that would cover it hide. */
@@ -136,6 +138,7 @@ interface EditorUiState {
   setRoomPanelId: (id: string | null, zoneId?: string | null) => void;
   setOpeningDetailsId: (id: string | null) => void;
   setMultiDetailsOpen: (open: boolean) => void;
+  setWorktopDetailsIds: (ids: string[] | null) => void;
   setGestureActive: (active: boolean) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
@@ -167,6 +170,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   roomPanelId: null,
   openingDetailsId: null,
   multiDetailsOpen: false,
+  worktopDetailsIds: null,
   roomPanelZoneId: null,
   gestureActive: false,
   openingGhost: null,
@@ -192,23 +196,29 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setRoomDetailsRoomId: (id) => set({ roomDetailsRoomId: id }),
   // One details panel at a time: opening one closes the others.
   setObjectDetailsId: (id) =>
-    set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId })),
+    set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId })),
   setWallDetailsId: (id, side = null) =>
     set((s) =>
       id
-        ? { wallDetailsId: id, wallDetailsSide: side, objectDetailsId: null, roomPanelId: null, openingDetailsId: null }
+        ? { wallDetailsId: id, wallDetailsSide: side, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }
         : { wallDetailsId: null, wallDetailsSide: null, objectDetailsId: s.objectDetailsId }
     ),
   setRoomPanelId: (id, zoneId = null) =>
-    set(id ? { roomPanelId: id, roomPanelZoneId: zoneId, objectDetailsId: null, wallDetailsId: null, openingDetailsId: null } : { roomPanelId: null, roomPanelZoneId: null }),
+    set(id ? { roomPanelId: id, roomPanelZoneId: zoneId, objectDetailsId: null, wallDetailsId: null, openingDetailsId: null, worktopDetailsIds: null } : { roomPanelId: null, roomPanelZoneId: null }),
   setMultiDetailsOpen: (open) =>
     set(
       open
-        ? { multiDetailsOpen: true, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null }
+        ? { multiDetailsOpen: true, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, worktopDetailsIds: null }
         : { multiDetailsOpen: false }
     ),
+  setWorktopDetailsIds: (ids) =>
+    set(
+      ids?.length
+        ? { worktopDetailsIds: ids, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, multiDetailsOpen: false }
+        : { worktopDetailsIds: null }
+    ),
   setOpeningDetailsId: (id) =>
-    set(id ? { openingDetailsId: id, objectDetailsId: null, wallDetailsId: null, roomPanelId: null, roomPanelZoneId: null } : { openingDetailsId: null }),
+    set(id ? { openingDetailsId: id, objectDetailsId: null, wallDetailsId: null, roomPanelId: null, roomPanelZoneId: null, worktopDetailsIds: null } : { openingDetailsId: null }),
   setGestureActive: (active) => set({ gestureActive: active }),
   setOpeningGhost: (g) => set({ openingGhost: g }),
   setMeasurements: (m) => set({ measurements: m }),
@@ -223,7 +233,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setElevationRequest: (r) =>
     set(
       r
-        ? { elevationRequest: r, wallDetailsId: null, wallDetailsSide: null, objectDetailsId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null }
+        ? { elevationRequest: r, wallDetailsId: null, wallDetailsSide: null, objectDetailsId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, worktopDetailsIds: null }
         : { elevationRequest: r }
     ),
 }));

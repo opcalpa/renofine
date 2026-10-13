@@ -9037,6 +9037,35 @@
     "legacyCode": "Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan.",
     "viewedSide": "den du ser"
   },
+  "worktopDetails": {
+    "title": "Bänkskivedetaljer",
+    "worktop": "Bänkskiva",
+    "undo": "Ändra bänkskiva",
+    "notChosen": "inte vald",
+    "overUnits": "över {{count}} skåp",
+    "material": "Material",
+    "thickness": "Tjocklek",
+    "overhangFront": "Överhäng fram",
+    "overhangLeft": "Vänster ände",
+    "overhangRight": "Höger ände",
+    "cutoutsRow": "Urtag",
+    "noCutouts": "inga",
+    "cutoutsHint": "Diskho och häll som står på raden blir urtag i skivan. Flytta eller byt dem i ritningen.",
+    "materials": {
+      "laminate": "Laminat",
+      "wood": "Trä",
+      "stone": "Sten",
+      "composite": "Komposit",
+      "steel": "Rostfritt"
+    },
+    "cutouts": {
+      "sink": "Diskho",
+      "hob": "Häll"
+    },
+    "thicknessValue": "{{mm}} tjock",
+    "frontValue": "fram {{mm}}",
+    "endsValue": "ändar {{left}}/{{right}}"
+  },
   "floorDetails": {
     "notChosen": "inte valt",
     "withBorder": "fris",

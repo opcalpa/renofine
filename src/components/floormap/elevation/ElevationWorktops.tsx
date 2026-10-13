@@ -1,17 +1,20 @@
 /**
  * Draws what a run of base units shares on the wall in view: the worktop over
- * it, and one plinth under it. Purely drawn — the cabinets stay the things you
- * select and drag. The plinth is drawn after the cabinets, over the seams of
- * their own plinth pieces.
+ * it, and one plinth under it. The cabinets stay the things you drag; a click
+ * on the worktop opens Bänkskivedetaljer for the whole run. The plinth is
+ * drawn after the cabinets, over the seams of their own plinth pieces.
  */
 
 import { useMemo } from 'react';
+import { Group, Rect } from 'react-konva';
 import type { FloorMapShape } from '../types';
+import { useEditorUiStore } from '../editor/state/uiStore';
 import { wallRelativeToElevation } from '../canvas/utils/wallCoordinates';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { GrammarShape } from '../objectLibrary/grammar';
 import type { Prim } from '../objectLibrary/grammar/types';
-import { plinthPrims, worktopPrims, type WallUnit } from './worktops';
+import { plinthPrims, worktopColor, worktopOf, worktopRect, worktopRuns, type WallUnit } from './worktops';
+import { box } from '../objectLibrary/grammar/prims';
 
 interface Props {
   objects: FloorMapShape[];
@@ -25,26 +28,32 @@ interface Props {
   zoom: number;
 }
 
+/** Exported so Bänkskivedetaljer reads the run exactly as it is drawn. */
+export function wallUnitsOf(objects: FloorMapShape[], wall: FloorMapShape, wallHeightMM: number, scale = 1, wallX = 0, wallY = 0): WallUnit[] {
+  const units: WallUnit[] = [];
+  for (const o of objects) {
+    const id = o.metadata?.isUnifiedObject ? (o.metadata.unifiedObjectId as string | undefined) : undefined;
+    if (!o.wallRelative || !id) continue;
+    const pos = wallRelativeToElevation(o.wallRelative, wall, wallHeightMM, 0, scale, wallX, wallY);
+    if (!pos) continue;
+    const plinth = o.metadata?.plinthMM;
+    units.push({
+      id: o.id,
+      leftMM: (pos.x - wallX) / scale,
+      widthMM: pos.width / scale,
+      bottomMM: o.wallRelative.elevationBottom ?? 0,
+      heightMM: pos.height / scale,
+      depthMM: o.wallRelative.depth,
+      spec: getUnifiedObjectById(id)?.grammar,
+      plinthMM: typeof plinth === 'number' && plinth >= 0 ? plinth : undefined,
+      worktop: worktopOf(o.metadata),
+    });
+  }
+  return units;
+}
+
 function useWallUnits({ objects, wall, wallX, wallY, wallHeightMM, scale }: Props): WallUnit[] {
-  return useMemo(() => {
-    const units: WallUnit[] = [];
-    for (const o of objects) {
-      const id = o.metadata?.isUnifiedObject ? (o.metadata.unifiedObjectId as string | undefined) : undefined;
-      if (!o.wallRelative || !id) continue;
-      const pos = wallRelativeToElevation(o.wallRelative, wall, wallHeightMM, 0, scale, wallX, wallY);
-      if (!pos) continue;
-      const plinth = o.metadata?.plinthMM;
-      units.push({
-        leftMM: (pos.x - wallX) / scale,
-        widthMM: pos.width / scale,
-        bottomMM: o.wallRelative.elevationBottom ?? 0,
-        heightMM: pos.height / scale,
-        spec: getUnifiedObjectById(id)?.grammar,
-        plinthMM: typeof plinth === 'number' && plinth >= 0 ? plinth : undefined,
-      });
-    }
-    return units;
-  }, [objects, wall, wallX, wallY, wallHeightMM, scale]);
+  return useMemo(() => wallUnitsOf(objects, wall, wallHeightMM, scale, wallX, wallY), [objects, wall, wallX, wallY, wallHeightMM, scale]);
 }
 
 function WallPrims({ prims, wallX, wallY, wallLengthMM, wallHeightMM, scale, zoom, name }: Omit<Props, 'objects' | 'wall'> & { prims: Prim[]; name: string }) {
@@ -63,10 +72,77 @@ function WallPrims({ prims, wallX, wallY, wallLengthMM, wallHeightMM, scale, zoo
   );
 }
 
-export function ElevationWorktops(props: Props) {
+/** Hit band around a thin worktop, in screen pixels: it stays clickable zoomed out. */
+const HIT_PX = 8;
+
+export function ElevationWorktops(props: Props & { interactive?: boolean; onPick?: () => void }) {
   const units = useWallUnits(props);
-  const prims = useMemo(() => worktopPrims(units, props.wallHeightMM), [units, props.wallHeightMM]);
-  return <WallPrims {...props} prims={prims} name="elevation-worktops" />;
+  const runs = useMemo(() => worktopRuns(units), [units]);
+  const openIds = useEditorUiStore((s) => s.worktopDetailsIds);
+  const { wallX, wallY, wallHeightMM, scale, zoom, interactive, onPick } = props;
+  if (!runs.length) return null;
+  const pxPerMm = scale * zoom;
+  return (
+    <Group name="elevation-worktops">
+      {runs.map((run) => {
+        const r = worktopRect(run, wallHeightMM);
+        const selected = !!openIds && run.ids.some((id) => openIds.includes(id));
+        const pick = () => {
+          if (!interactive || !run.ids.length) return;
+          onPick?.();
+          useEditorUiStore.getState().setWorktopDetailsIds(run.ids);
+        };
+        return (
+          <Group key={run.ids.join('|') || run.leftMM} name="elevation-worktop" x={wallX} y={wallY} scaleX={scale} scaleY={scale}>
+            <GrammarShape
+              prims={[box(r.w, r.h, { x: r.x, y: r.y, fill: run.spec?.material === 'wood' ? 'wood' : 'tone' })]}
+              unitsPerMm={1}
+              screenPxPerMm={pxPerMm}
+              w={r.w}
+              h={Math.max(r.h, 1)}
+              color={worktopColor(run.spec)}
+            />
+            {interactive && (
+              <Rect
+                name="elevation-worktop-hit"
+                x={r.x}
+                y={r.y}
+                width={r.w}
+                height={r.h}
+                fill="rgba(0,0,0,0.001)"
+                stroke={selected ? '#2563eb' : undefined}
+                strokeWidth={1.5 / pxPerMm}
+                hitStrokeWidth={HIT_PX / pxPerMm}
+                strokeHitEnabled
+                onMouseDown={(e) => {
+                  e.cancelBubble = true;
+                }}
+                onTouchStart={(e) => {
+                  e.cancelBubble = true;
+                }}
+                onClick={(e) => {
+                  e.cancelBubble = true;
+                  pick();
+                }}
+                onTap={(e) => {
+                  e.cancelBubble = true;
+                  pick();
+                }}
+                onMouseEnter={(e) => {
+                  const c = e.target.getStage()?.container();
+                  if (c) c.style.cursor = 'pointer';
+                }}
+                onMouseLeave={(e) => {
+                  const c = e.target.getStage()?.container();
+                  if (c) c.style.cursor = '';
+                }}
+              />
+            )}
+          </Group>
+        );
+      })}
+    </Group>
+  );
 }
 
 export function ElevationPlinths(props: Props) {
