@@ -9256,5 +9256,17 @@
     "fillAbove": "Överskåp över raden",
     "fillAboveNone": "Inget att fylla",
     "fillAboveNoneHint": "Raden har redan något ovanför, eller markeringen är inga köksskåp mot en vägg."
+  },
+  "sheets": {
+    "title": "Blad",
+    "custom": "Eget urval",
+    "all": "Alla lager",
+    "allHint": "Allt på en gång, för att rita",
+    "plan": "Planritning",
+    "planHint": "Väggar, öppningar, rum, inredning och möbler",
+    "floor": "Golv",
+    "floorHint": "Golv, zoner och golvvärme med teckenförklaring, utan möbler och el",
+    "electrical": "El & tak",
+    "electricalHint": "Uttag, brytare och belysning, utan golv och möbler"
   }
 }

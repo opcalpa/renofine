@@ -8420,5 +8420,17 @@
   "paint": {
     "url": "Enlace al producto",
     "openUrl": "Abrir el enlace"
+  },
+  "sheets": {
+    "title": "Plano",
+    "custom": "Selección propia",
+    "all": "Todas las capas",
+    "allHint": "Todo a la vez, para dibujar",
+    "plan": "Planta",
+    "planHint": "Paredes, aberturas, estancias, mobiliario fijo y muebles",
+    "floor": "Suelos",
+    "floorHint": "Suelos, zonas y suelo radiante con leyenda, sin muebles ni electricidad",
+    "electrical": "Electricidad y techo",
+    "electricalHint": "Enchufes, interruptores e iluminación, sin suelos ni muebles"
   }
 }

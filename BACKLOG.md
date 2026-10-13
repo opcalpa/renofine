@@ -12459,7 +12459,7 @@ PDF-blad med bitarnas konturer (hör till `sheet-export-with-title-block`) och s
 
 ---
 id: plan-sheets-as-filters
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, blad, lager, pelare-basal, pelare-smart, carl-request]
 created: 2026-10-13
@@ -12481,6 +12481,15 @@ efter Carls svar:** golvzon över rumsgräns, bågar brytare→lampa (`controls:
 spotskena, downlights i skåp). **Motbevisförsök:** är det bara toggles-popovern med andra namn? Nej:
 legenden per blad, Rumsbladet (flera vyer på en yta) och att exporten senare blir "ett blad" gör
 skillnaden; men steg 1 ÄR bara registret + presets, medvetet litet.
+
+**Steg 1 klart 2026-10-13 (arbetshästen):** `editor/sheets.ts` är bladregistret (Alla lager · Planritning · Golv ·
+El & tak), varje blad = exakt vilka kategorier som döljs ('surface' = golvytorna) + ev. Ytmönster. Aktivt blad
+LÄSES UR reglagen (ingen egen state): ändras ett reglage för hand står väljaren på "Eget urval". Väljaren
+(`editor/SheetPicker.tsx`) sitter bredvid Visning i 2D, med en rad per blad om vad det visar. Legend följer redan
+med: golvlegenden syns på Golv och försvinner på Planritning/El & tak. "Alla lager" lades till som arbetsvy och
+standard, så ingen som placerat el ser den försvinna. Mått och Ytmönster förblir egna reglage. e2e
+`planner-sheets`, enhetstest `sheets`. **Kvar:** Rumsblad (plan + väggvyer + takplan för ett rum), el-legend på
+El & tak (hör ihop med `electrical-symbols-standard-and-switch-links`), skåp streckade på Golv.
 
 ---
 id: import-corpus-and-evals

@@ -8420,5 +8420,17 @@
   "paint": {
     "url": "Produktlink",
     "openUrl": "Link öffnen"
+  },
+  "sheets": {
+    "title": "Blatt",
+    "custom": "Eigene Auswahl",
+    "all": "Alle Ebenen",
+    "allHint": "Alles auf einmal, zum Zeichnen",
+    "plan": "Grundriss",
+    "planHint": "Wände, Öffnungen, Räume, Einbauten und Möbel",
+    "floor": "Boden",
+    "floorHint": "Böden, Zonen und Fußbodenheizung mit Legende, ohne Möbel und Elektrik",
+    "electrical": "Elektro & Decke",
+    "electricalHint": "Steckdosen, Schalter und Beleuchtung, ohne Böden und Möbel"
   }
 }

@@ -44,6 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
 import { isEditorV2Enabled } from "./editor/flag";
 import { ViewSettingsPopover } from "./editor/ViewSettingsPopover";
+import { SheetPicker } from "./editor/SheetPicker";
 import { InheritPlanSection } from "./InheritPlanSection";
 import type { FloorMapPlan } from "./types";
 
@@ -462,6 +463,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
 
       <div className="ml-auto flex items-center gap-2">
         {/* View settings (v2: full popover — display-only, safe in read-only; v1: plain grid toggle) */}
+        {editorV2 && viewMode === 'floor' && <SheetPicker />}
         {editorV2 && viewMode === 'floor' && <ViewSettingsPopover />}
         {!editorV2 && !isReadOnly && viewMode === 'floor' && (
             <Button

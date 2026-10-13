@@ -9256,5 +9256,17 @@
     "fillAbove": "Wall cabinets over the row",
     "fillAboveNone": "Nothing to fill",
     "fillAboveNoneHint": "The row already has something above it, or the selection is not kitchen units against a wall."
+  },
+  "sheets": {
+    "title": "Sheet",
+    "custom": "Custom mix",
+    "all": "All layers",
+    "allHint": "Everything at once, for drawing",
+    "plan": "Floor plan",
+    "planHint": "Walls, openings, rooms, fittings and furniture",
+    "floor": "Flooring",
+    "floorHint": "Floors, zones and underfloor heating with the legend, without furniture and electrics",
+    "electrical": "Electrical & ceiling",
+    "electricalHint": "Sockets, switches and lighting, without floors and furniture"
   }
 }

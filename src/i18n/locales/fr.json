@@ -8420,5 +8420,17 @@
   "paint": {
     "url": "Lien vers le produit",
     "openUrl": "Ouvrir le lien"
+  },
+  "sheets": {
+    "title": "Planche",
+    "custom": "Sélection libre",
+    "all": "Tous les calques",
+    "allHint": "Tout à la fois, pour dessiner",
+    "plan": "Plan",
+    "planHint": "Murs, ouvertures, pièces, aménagements et meubles",
+    "floor": "Sols",
+    "floorHint": "Sols, zones et chauffage au sol avec légende, sans meubles ni électricité",
+    "electrical": "Électricité & plafond",
+    "electricalHint": "Prises, interrupteurs et éclairage, sans sols ni meubles"
   }
 }

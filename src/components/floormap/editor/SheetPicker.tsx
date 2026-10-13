@@ -1,0 +1,54 @@
+/**
+ * Blad-väljaren beside the view settings: Alla lager · Planritning · Golv ·
+ * El & tak. Picking a sheet sets the switches in its row of `sheets.ts`; the
+ * button names the sheet the switches match, or "Eget urval".
+ */
+
+import { Check, Layers } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useFloorMapStore } from '../store';
+import { SHEETS, activeSheet, sheetSettings } from './sheets';
+
+export const SheetPicker = () => {
+  const { t } = useTranslation();
+  const hidden = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories);
+  const patterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
+  const active = activeSheet({ hiddenObjectCategories: hidden, showSurfacePatterns: patterns });
+  const name = active ? t(active.labelKey, active.fallback) : t('sheets.custom', 'Eget urval');
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 gap-1.5 px-2 text-xs text-muted-foreground"
+          title={t('sheets.title', 'Blad')}
+          data-testid="sheet-picker"
+        >
+          <Layers className="h-4 w-4" />
+          <span className="max-md:hidden">{name}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      {/* z above the demo banner (z-[59]), like the view settings */}
+      <DropdownMenuContent align="end" sideOffset={8} className="z-[70] w-72">
+        {SHEETS.map((sheet) => (
+          <DropdownMenuItem
+            key={sheet.id}
+            onClick={() => useFloorMapStore.getState().setProjectSettings(sheetSettings(sheet))}
+            className="flex cursor-pointer items-start gap-2 py-2"
+            data-testid={`sheet-${sheet.id}`}
+          >
+            <Check className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${active?.id === sheet.id ? 'opacity-100' : 'opacity-0'}`} />
+            <span className="min-w-0">
+              <span className="block text-sm">{t(sheet.labelKey, sheet.fallback)}</span>
+              <span className="block text-[11px] leading-snug text-muted-foreground">{t(sheet.hintKey, sheet.hintFallback)}</span>
+            </span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
