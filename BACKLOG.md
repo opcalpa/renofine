@@ -13243,3 +13243,118 @@ facitet som visar att mekanismerna var universella, och går inte att köra inna
 där en arkitekt varit med och bladen offereras efter, och läsarna är samma kod som ett enda blad kräver.
 Byggs inte: en AI som "tolkar hela mappen" i ett svep; modellen frågas bara vilken sort, vilket rum,
 vilken vägg.
+
+---
+id: takeoff-from-the-drawing
+status: todo
+priority: P1
+tags: [floorplanner, estimering, offert, takeoff, pelare-smart, carl-request]
+created: 2026-10-13
+---
+## Mängdning ur ritningen: nettoväggyta, listmeter, antal per symbol och artikellista med firmans pris
+
+Carl 2026-10-13 klistrade in två önskelistor (AutoCAD/Revit-stil och SketchUp/Winner-stil) och frågade var
+vi står. Båda listorna har samma hål: det som händer EFTER ritningen. AutoCAD-listan kallar det takeoff,
+Winner-listan artikellista. Det är det proffsen byter för (`docs/planeraren-som-satsning-2026-10.md` §29).
+
+**Läge i dag (kodläst 2026-10-13):** ritningen ger estimatet två tal per rum, yta och omkrets
+(`editor/sync/roomTableSync.ts:15-35`, se [[planner-feeds-estimate-verify]]). Väggyta i
+`lib/materialRecipes.ts:139-152` = omkrets × takhöjd minus ett MANUELLT `non_paintable_area_sqm`; dörrar och
+fönster på ritningen dras aldrig av. Listmeter finns bara i gamla v1-panelen `WallSmartDataSection.tsx:99-105`
+(per vägg, × 1,1, inget dörravdrag). El-legenden räknar symboler för hela planen men bara som visning
+(`editor/ElectricalLegend.tsx:56-67`). `room_items` speglar objekten per rum (`editor/sync/roomItemSync.ts`)
+men inget objekt har pris. Offerten kastar rummets yta: `CreateQuoteV2.tsx:826` tar emot `_areaSqm` och
+använder den inte.
+
+**Bygg, i denna ordning (varje steg ger något på egen hand):**
+0. **Billigaste vinsten:** planeraren skriver `ceiling_height_mm` (väggarnas höjd) och
+   `non_paintable_area_sqm` (öppningarnas yta) till rummet. Då blir dagens recept rätt utan nytt UI.
+1. **En räknare, `editor/takeoff/roomTakeoff.ts`**, ren funktion per rum: golvyta per golvzon,
+   väggyta brutto och netto per väggsida (minus öppningar, minus det som står mot väggen i väggvyn: skåp,
+   kakel bakom skåp räknas separat), listmeter golv/tak minus dörröppningar, antal per objektdefinition
+   (uttag, brytare, spots, golvbrunn, blandare). Samma mönster som `3d/utils/sceneWorktops.ts`: en räknare
+   som plan, panel och estimat läser.
+2. **Visa den:** en rad "Mängder" i Rumsdetaljer (och i Rumsbladet när det finns), med kopiera-knapp.
+3. **Artikellista:** objekten ur `room_items` med antal, bredd/höjd och ett pris som FIRMAN sätter
+   (pris på objektdefinitionen per konto, som kulörpostens produktlänk). Ingen katalog med våra priser
+   (beslutet "ingen möbelkatalog" står).
+4. **Mata vidare:** SmartEstimate läser räknarens nettoyta och antal (el och VVS per punkt i stället
+   för per m² golv, `WORK_TYPE_AREA` i materialRecipes), och offerten får "Hämta mängder från ritningen"
+   som rader, i stället för att kasta `_areaSqm`.
+
+**End user:** firman ritar köket en gång och får kvadratmeter kakel, meter golvlist, antal uttag och en
+artikellista med sina egna priser, utan att räkna om för hand.
+
+**Motbevisförsök:** finns räkningen redan någonstans i v2? Sökte takeoff/mängd/skirting/netArea i
+`editor/`, `details/`, `room-details/`: bara v1-panelen och den manuella avdragsrutan. Är "pris per
+objekt" en katalog i smyg? Nej om priset bor på firmans konto och är tomt tills firman fyller i det.
+
+---
+id: phasing-existing-demolish-new
+status: todo
+priority: P1
+tags: [floorplanner, fasning, rivning, väggvy, pelare-basal, carl-request]
+created: 2026-10-13
+---
+## Fasning: befintligt, rivs och nytt på väggar och objekt, som på en ombyggnadsritning
+
+Ur samma två önskelistor (Carl 2026-10-13). Winner och 2020 ritar nya kök i tomma rum; vår kund river
+ett kök först. En ombyggnadsritning utan "den här väggen försvinner" är en nybyggnadsritning.
+
+**Läge i dag (kodläst):** status finns bara per RUM som datafält (`existing`/`to_be_renovated`/
+`new_construction`, visas som etikett i `RoomsList.tsx:218-226`). Väggar och objekt har inget fält
+(`types.ts`), och `editor/render/WallsLayer.tsx` ritar alla väggar lika. "rivning" i koden är bara
+ordet "beskrivning".
+
+**Bygg:**
+1. `metadata.phase: 'existing' | 'demolish' | 'new'` på vägg, öppning och objekt (default `existing`
+   i gamla planer, `new` på det som ritas efter att fasning slagits på i projektet).
+2. Ritspråk enligt svensk praxis, inte listans färger: befintligt = tunn svart/grå, rivs = streckad
+   kontur, nytt = fylld eller tjockare linje (stäm av mot Jossis blad innan, se
+   `docs/ritningar-som-lager-2026-10.md`). Gör inget fult: få färger.
+3. Rad "Fas" i Vägg-/Objekt-/Öppningsdetaljer och i panelen för flera.
+4. Blad: "Befintligt", "Rivning", "Nytt" som filter i bladregistret (`editor/sheets.ts`).
+5. Mängdningen ([[takeoff-from-the-drawing]]) räknar rivning separat: m² vägg som rivs, antal objekt
+   som rivs ut. Det är rivningsposten i offerten.
+
+**End user:** firman visar kunden vad som rivs och vad som byggs nytt på samma ritning, och
+rivningsposten räknas ur ritningen i stället för att gissas.
+
+**Motbevisförsök:** räcker rumsstatusen? Nej: ett rum renoveras men bara en av dess väggar rivs.
+
+---
+id: planner-cad-basics-polish
+status: todo
+priority: P2
+tags: [floorplanner, snäpp, markering, kortkommandon, pelare-basal, carl-request]
+created: 2026-10-13
+---
+## CAD-basics som nästan finns: samla de små luckorna i ett poleringskort
+
+Ur Carls två önskelistor 2026-10-13 (AutoCAD/Revit och SketchUp/Winner). Det mesta på listorna finns
+redan (window/crossing, ändpunkt-/mittpunktsnäpp, 45°-lås, grepp i väggändar, livemått med siffror +
+Enter, öppningar som sitter fast, vrid mot vägg, kantsnäpp, auto-höjd per typ, bänkskiva och sockel per
+rad, väggvy per rum, fördela jämnt). Det som saknas är små saker som var för sig tar timmar:
+
+- **Crossing syns:** rutan ser likadan ut åt båda hållen (`editor/render/OverlayLayer.tsx:275-286`).
+  Vänster→höger heldragen, höger→vänster streckad (samma blå, inget grönt).
+- **Hover-markering i v2:** objekt och väggar får en tunn kontur under pekaren innan klick
+  (`SelectTool` har ingen idle-hover).
+- **Snäppmarkörer med form:** kvadrat = ändpunkt, triangel = mittpunkt (i dag cirklar i olika färg,
+  `OverlayLayer.tsx:249-259`). Plus vinkelrätt och förlängning längs väggens egen riktning i
+  `editor/snapping/SnapEngine.ts`.
+- **Navigation:** mittenklick-pan i v2 (`SelectTool.ts:89` ignorerar knapp ≠ 0; v1 hade det),
+  +/− och 0 (passa in) på tangentbordet, "zooma till markering".
+- **Kortkommandon:** M = flytta är i dag mät; överväg M flytta / Shift+M mät. Visa kortkommandona i en
+  `?`-dialog (`KeyboardShortcutsDialog.tsx` är död kod, återanvänd eller radera).
+- **Byt typ för el och ventilation:** `retypeChoices` (`editor/objects/objectRetype.ts:13-24`) returnerar
+  tomt för `electrical`/`hvac`, så ett uttag kan inte bli dubbeluttag.
+- **Markera likadana:** "alla av samma typ i rummet/planen" från högerklick (hör ihop med skiva D i
+  [[planner-multiselect-bulk-actions-all-views]]).
+- **Täcksidor:** radens ändar får täcksida automatiskt (förslag, slås av per ände), samma familj som
+  sockel och bänkskiva ([[cabinet-plinth-height-and-run]]).
+
+**Byggs INTE nu (vänta på samtal):** offset, trim/extend, baspunkt-flytt, array. Det är riktiga
+CAD-verktyg men för en köks-/badrumsfirma täcker "Överskåp över raden" och "fördela jämnt" samma behov.
+
+**End user:** den som kommer från AutoCAD eller SketchUp känner igen sig direkt och slipper leta.
