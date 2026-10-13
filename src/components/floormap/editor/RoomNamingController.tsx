@@ -18,11 +18,12 @@ import { useEditorUiStore } from './state/uiStore';
 import { execute } from './core/commands';
 import {
   insertRoomRow,
+  roomSyncKey,
   updateRoomRow,
   fetchUnplacedRooms,
   ProjectRoomOption,
 } from './sync/roomTableSync';
-import { FloorMapShape, PolygonCoordinates } from '../types';
+import { FloorMapShape } from '../types';
 import { enrichStoreShapesWithRoomData } from '../utils/roomSurfaceSync';
 
 const NAMING_STABILITY_MS = 1200;
@@ -47,7 +48,7 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
   const tracing = useEditorUiStore((s) => s.traceLayerId !== null);
 
   const [projectRooms, setProjectRooms] = useState<ProjectRoomOption[]>([]);
-  const lastSyncedPolygons = useRef(new Map<string, string>());
+  const lastSyncedKeys = useRef(new Map<string, string>());
 
   const namingShape = namingShapeId ? shapes.find((s) => s.id === namingShapeId) ?? null : null;
 
@@ -86,17 +87,16 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
   useEffect(() => {
     if (isReadOnly || dirtyCounter === 0) return;
     const timer = setTimeout(() => {
-      const linked = useFloorMapStore
-        .getState()
-        .shapes.filter(
+      const shapes = useFloorMapStore.getState().shapes;
+      const linked = shapes.filter(
           (s): s is FloorMapShape =>
             s.type === 'room' && !!s.roomId && !s.metadata?.detached
         );
       for (const room of linked) {
-        const polygonKey = JSON.stringify((room.coordinates as PolygonCoordinates)?.points ?? []);
-        if (lastSyncedPolygons.current.get(room.roomId!) === polygonKey) continue;
-        updateRoomRow(room).then((ok) => {
-          if (ok) lastSyncedPolygons.current.set(room.roomId!, polygonKey);
+        const syncKey = roomSyncKey(room, shapes);
+        if (lastSyncedKeys.current.get(room.roomId!) === syncKey) continue;
+        updateRoomRow(room, shapes).then((ok) => {
+          if (ok) lastSyncedKeys.current.set(room.roomId!, syncKey);
         });
       }
     }, ROOM_SYNC_DEBOUNCE_MS);
@@ -121,7 +121,7 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
     if (existingRoomId) {
       clearNeedsNaming(shape, { roomId: existingRoomId, name: roomName, color });
       const updated = useFloorMapStore.getState().shapes.find((s) => s.id === shape.id);
-      if (updated) await updateRoomRow(updated);
+      if (updated) await updateRoomRow(updated, useFloorMapStore.getState().shapes);
       // Pull the room's finishes (tint/pattern/wall colour) onto the shape
       // right away — linking should bring the whole room, not just the name.
       await enrichStoreShapesWithRoomData();
@@ -134,7 +134,7 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       clearNeedsNaming(shape, { name: roomName, color });
       return;
     }
-    const newRoomId = await insertRoomRow(currentProjectId, { ...shape, name: roomName }, roomName);
+    const newRoomId = await insertRoomRow(currentProjectId, { ...shape, name: roomName }, roomName, useFloorMapStore.getState().shapes);
     if (newRoomId) {
       clearNeedsNaming(shape, { roomId: newRoomId, name: roomName, color });
       toast.success(t('floormap.roomSaved', 'Rummet "{{name}}" sparades i projektet', { name: roomName }));

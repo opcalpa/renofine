@@ -10,7 +10,7 @@
  */
 
 import type { FloorMapShape, WallSideFinish } from '../../types';
-import { pointInPolygon } from '../../utils/roomItemLink';
+import { pointInPolygon } from './pointInPolygon';
 import { mmToWorld } from '../core/units';
 import { paintLabel } from '@/lib/paintColour';
 

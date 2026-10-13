@@ -1,4 +1,5 @@
 import type { Room } from "./types";
+import { nonPaintableAreaSqm } from "@/lib/materialRecipes";
 
 const DEFAULT_CEILING_MM = 2400;
 
@@ -14,7 +15,7 @@ export function computeWallArea(room: Room): number | null {
 export function computePaintableWallArea(room: Room): number | null {
   const wallArea = computeWallArea(room);
   if (!wallArea || wallArea <= 0) return null;
-  const nonPaintable = room.dimensions?.non_paintable_area_sqm ?? 0;
+  const nonPaintable = nonPaintableAreaSqm(room.dimensions);
   return Math.max(0, wallArea - nonPaintable);
 }
 

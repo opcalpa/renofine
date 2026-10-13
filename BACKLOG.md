@@ -13246,7 +13246,7 @@ vilken vägg.
 
 ---
 id: takeoff-from-the-drawing
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, estimering, offert, takeoff, pelare-smart, carl-request]
 created: 2026-10-13
@@ -13284,6 +13284,17 @@ använder den inte.
 
 **End user:** firman ritar köket en gång och får kvadratmeter kakel, meter golvlist, antal uttag och en
 artikellista med sina egna priser, utan att räkna om för hand.
+
+**Steg 0 klart 2026-10-13 (arbetshästen):** `editor/sync/roomDrawnMetrics.ts` räknar rummets takhöjd (den höjd
+mest väggläng har) och öppningarnas yta (dörr räknas i båda rummen den öppnar mot, fönster på en lång vägg bara i
+rummet det sitter i). Synken skriver `dimensions.drawn_openings_sqm` och `ceiling_height_mm` (bara om raden saknar
+höjd, planeraren skrev den förra, eller väggarna har annan höjd än standard; en inskriven takhöjd ersätts aldrig av
+nyritade väggars 2 400). `nonPaintableAreaSqm` = inskrivet avdrag annars ritningens öppningar;
+`computeNetWallAreaSqm` används av målning, kakel, väggarbetenas timmar och SmartEstimate-kortet. **Bugg fixad på
+köpet:** `updateRoomRow` skrev över hela `dimensions` vid varje väggflytt, så ett inskrivet "ej målbar yta" och
+bredd/djup försvann; nu slås de ihop. Synken körs också när bara en öppning eller vägghöjd ändras (nyckeln tar med
+dem). Verifierat mot DB på testprojektets Kök (2 700, 5,18 m², manuellt avdrag kvar), enhetstest `roomDrawnMetrics`.
+`pointInPolygon` flyttad till `editor/geometry/` (roomItemLink drog in Supabase i rena kärnor). **Kvar:** steg 1–4.
 
 **Motbevisförsök:** finns räkningen redan någonstans i v2? Sökte takeoff/mängd/skirting/netArea i
 `editor/`, `details/`, `room-details/`: bara v1-panelen och den manuella avdragsrutan. Är "pris per

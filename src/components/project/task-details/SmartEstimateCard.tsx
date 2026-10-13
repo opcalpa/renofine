@@ -12,7 +12,7 @@ import {
   detectWorkType,
   estimateTaskMultiRoom,
   computeFloorAreaSqm,
-  computeWallAreaSqm,
+  computeNetWallAreaSqm,
   WORK_TYPE_LABEL_KEYS,
   type RecipeEstimationSettings,
   type RecipeRoom,
@@ -122,7 +122,7 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
   const estimatedTotal = laborTotal + materialCost + extraMaterialsCost;
 
   const areaType = result.areaType;
-  const areaFn = areaType === "wall" ? computeWallAreaSqm : computeFloorAreaSqm;
+  const areaFn = areaType === "wall" ? computeNetWallAreaSqm : computeFloorAreaSqm;
   const areaLabel = areaType === "wall" ? t("planningTasks.wallArea", "wall area") : t("planningTasks.floorArea", "floor area");
 
   const startEdit = (field: string, currentValue: number) => {

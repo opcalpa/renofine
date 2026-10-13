@@ -69,6 +69,8 @@ export interface RecipeRoom {
     height_mm?: number;
     perimeter_mm?: number;
     non_paintable_area_sqm?: number;
+    /** Doors and windows on the drawing (m²), written by the floor planner. */
+    drawn_openings_sqm?: number;
   } | null;
   ceiling_height_mm?: number | null;
 }
@@ -149,6 +151,21 @@ export function computeWallAreaSqm(room: RecipeRoom): number | null {
     return (perim / 1000) * (ceilingMm / 1000);
   }
   return null;
+}
+
+/**
+ * Wall area that is not painted or tiled: what the user typed wins (it may
+ * include wardrobes), otherwise the doors and windows on the drawing.
+ */
+export function nonPaintableAreaSqm(dimensions: RecipeRoom["dimensions"]): number {
+  return dimensions?.non_paintable_area_sqm ?? dimensions?.drawn_openings_sqm ?? 0;
+}
+
+/** Wall area minus doors, windows and anything else not painted or tiled. */
+export function computeNetWallAreaSqm(room: RecipeRoom): number | null {
+  const gross = computeWallAreaSqm(room);
+  if (gross === null) return null;
+  return Math.max(0, gross - nonPaintableAreaSqm(room.dimensions));
 }
 
 function parseNum(raw: Record<string, unknown>, key: string, fallback: number): number {
@@ -272,12 +289,8 @@ function recipePainting(
   room: RecipeRoom,
   settings: RecipeEstimationSettings
 ): MaterialSuggestion | null {
-  const wallArea = computeWallAreaSqm(room);
-  if (!wallArea || wallArea <= 0) return null;
-
-  const nonPaintable = room.dimensions?.non_paintable_area_sqm ?? 0;
-  const paintable = Math.max(0, wallArea - nonPaintable);
-  if (paintable <= 0) return null;
+  const paintable = computeNetWallAreaSqm(room);
+  if (!paintable || paintable <= 0) return null;
 
   const quantity = Math.ceil(
     (paintable / settings.paint_coverage_sqm_per_liter) * settings.paint_coats
@@ -363,7 +376,7 @@ function recipeTiling(
   room: RecipeRoom,
   settings: RecipeEstimationSettings
 ): MaterialSuggestion | null {
-  const wallArea = computeWallAreaSqm(room);
+  const wallArea = computeNetWallAreaSqm(room);
   if (!wallArea || wallArea <= 0) return null;
 
   const quantity = Math.round(wallArea * 1.1 * 10) / 10;
@@ -495,7 +508,7 @@ export function estimateTaskMultiRoom(
   const rate = merged[rateKey] as number;
 
   // Compute total area across all rooms
-  const areaFn = areaType === "wall" ? computeWallAreaSqm : computeFloorAreaSqm;
+  const areaFn = areaType === "wall" ? computeNetWallAreaSqm : computeFloorAreaSqm;
   let totalArea = 0;
   for (const room of rooms) {
     const area = areaFn(room);

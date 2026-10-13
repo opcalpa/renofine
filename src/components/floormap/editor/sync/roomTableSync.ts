@@ -5,50 +5,77 @@
  * links an existing room) in the naming dialog; linked rooms get their
  * area/perimeter/position kept in sync as walls move. Same storage semantics
  * as the legacy editor: dimensions.area_sqm (m²), perimeter_mm, and
- * floor_plan_position.points in world units.
+ * floor_plan_position.points in world units. Also the drawing's ceiling height
+ * and door/window area (dimensions.drawn_openings_sqm), so the estimate paints
+ * the walls that are there.
  */
 
 import { supabase } from '@/integrations/supabase/client';
 import { FloorMapShape, PolygonCoordinates } from '../../types';
-import { worldToMm } from '../core/units';
+import { getAdminDefaults } from '../../canvas/constants';
+import { roomDrawnMetrics, roomPolygonMetrics } from './roomDrawnMetrics';
 
-function roomMetrics(shape: FloorMapShape): {
+interface RoomRowMetrics {
   areaSqM: number;
   perimeterMm: number;
   points: { x: number; y: number }[];
-} | null {
+  ceilingHeightMm: number | null;
+  openingsAreaSqm: number;
+}
+
+function roomMetrics(shape: FloorMapShape, shapes: FloorMapShape[]): RoomRowMetrics | null {
   const points = (shape.coordinates as PolygonCoordinates)?.points;
   if (!points || points.length < 3) return null;
-  let area = 0;
-  let perimeterWorld = 0;
-  for (let i = 0; i < points.length; i++) {
-    const j = (i + 1) % points.length;
-    area += points[i].x * points[j].y - points[j].x * points[i].y;
-    perimeterWorld += Math.hypot(points[j].x - points[i].x, points[j].y - points[i].y);
-  }
-  const mmPerWorld = worldToMm(1);
-  const areaSqM = (Math.abs(area) / 2) * mmPerWorld * mmPerWorld / 1_000_000;
   return {
-    areaSqM: parseFloat(areaSqM.toFixed(2)),
-    perimeterMm: Math.round(perimeterWorld * mmPerWorld),
+    ...roomPolygonMetrics(points),
+    ...roomDrawnMetrics(shape, shapes, getAdminDefaults().wallHeightMM),
     points,
   };
+}
+
+/** What the drawing says about a room, as one string: the sync skips rows whose key has not changed. */
+export function roomSyncKey(shape: FloorMapShape, shapes: FloorMapShape[]): string {
+  const m = roomMetrics(shape, shapes);
+  return m ? JSON.stringify([m.points, m.ceilingHeightMm, m.openingsAreaSqm]) : '';
+}
+
+/**
+ * The planner owns the ceiling height only when it has something to say: the
+ * row has none, the planner wrote the current one, or the walls were given a
+ * height other than the default (a built-down ceiling). A height typed in the
+ * rooms table is never replaced by the default 2 400 of freshly drawn walls.
+ */
+function ceilingToWrite(
+  drawn: number | null,
+  current: number | null,
+  previouslyDrawn: number | undefined
+): number | null {
+  if (drawn === null || drawn === current) return null;
+  if (current === null || current === previouslyDrawn) return drawn;
+  return drawn !== getAdminDefaults().wallHeightMM ? drawn : null;
 }
 
 /** Create a rooms row for a confirmed auto-room. Returns the new room id. */
 export async function insertRoomRow(
   projectId: string,
   shape: FloorMapShape,
-  name: string
+  name: string,
+  shapes: FloorMapShape[]
 ): Promise<string | null> {
-  const metrics = roomMetrics(shape);
+  const metrics = roomMetrics(shape, shapes);
   if (!metrics) return null;
   const { data, error } = await supabase
     .from('rooms')
     .insert({
       project_id: projectId,
       name,
-      dimensions: { area_sqm: metrics.areaSqM, perimeter_mm: metrics.perimeterMm },
+      dimensions: {
+        area_sqm: metrics.areaSqM,
+        perimeter_mm: metrics.perimeterMm,
+        drawn_openings_sqm: metrics.openingsAreaSqm,
+        ...(metrics.ceilingHeightMm !== null ? { drawn_ceiling_mm: metrics.ceilingHeightMm } : {}),
+      },
+      ceiling_height_mm: metrics.ceilingHeightMm,
       floor_plan_position: { points: metrics.points },
     })
     .select('id')
@@ -60,15 +87,37 @@ export async function insertRoomRow(
   return data.id;
 }
 
-/** Update dimensions/position on an existing rooms row after wall edits. */
-export async function updateRoomRow(shape: FloorMapShape): Promise<boolean> {
+/**
+ * Update the rooms row after edits on the plan. Merges into `dimensions`:
+ * width, depth and a typed non-paintable area stay as the user left them.
+ */
+export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[]): Promise<boolean> {
   if (!shape.roomId) return false;
-  const metrics = roomMetrics(shape);
+  const metrics = roomMetrics(shape, shapes);
   if (!metrics) return false;
+  const { data: row, error: readError } = await supabase
+    .from('rooms')
+    .select('dimensions, ceiling_height_mm')
+    .eq('id', shape.roomId)
+    .single();
+  if (readError) {
+    console.error('updateRoomRow read failed:', readError);
+    return false;
+  }
+  const existing = (row?.dimensions ?? {}) as Record<string, unknown>;
+  const previouslyDrawn = typeof existing.drawn_ceiling_mm === 'number' ? existing.drawn_ceiling_mm : undefined;
+  const ceiling = ceilingToWrite(metrics.ceilingHeightMm, row?.ceiling_height_mm ?? null, previouslyDrawn);
   const { error } = await supabase
     .from('rooms')
     .update({
-      dimensions: { area_sqm: metrics.areaSqM, perimeter_mm: metrics.perimeterMm },
+      dimensions: {
+        ...existing,
+        area_sqm: metrics.areaSqM,
+        perimeter_mm: metrics.perimeterMm,
+        drawn_openings_sqm: metrics.openingsAreaSqm,
+        ...(ceiling !== null ? { drawn_ceiling_mm: ceiling } : {}),
+      },
+      ...(ceiling !== null ? { ceiling_height_mm: ceiling } : {}),
       floor_plan_position: { points: metrics.points },
     })
     .eq('id', shape.roomId);

@@ -31,6 +31,8 @@ export interface Room {
     height_mm?: number;
     perimeter_mm?: number;
     non_paintable_area_sqm?: number;
+    drawn_openings_sqm?: number;
+    drawn_ceiling_mm?: number;
   } | null;
   floor_plan_position: {
     points?: { x: number; y: number }[];

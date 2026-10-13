@@ -25,6 +25,7 @@ import type { Room } from "@/components/floormap/room-details/types";
 import {
   computeFloorAreaSqm,
   computeWallAreaSqm,
+  nonPaintableAreaSqm,
   parseEstimationSettings,
   type RecipeEstimationSettings,
 } from "@/lib/materialRecipes";
@@ -71,7 +72,7 @@ const DEFAULT_CEILING_MM = 2400;
 function computePaintLiters(room: Room, settings: EstimationSettings): number | null {
   const wallArea = computeWallAreaSqm(room);
   if (!wallArea || wallArea <= 0) return null;
-  const nonPaintable = room.dimensions?.non_paintable_area_sqm ?? 0;
+  const nonPaintable = nonPaintableAreaSqm(room.dimensions);
   const paintable = Math.max(0, wallArea - nonPaintable);
   if (paintable <= 0) return null;
   return Math.ceil((paintable / settings.paint_coverage_sqm_per_liter) * settings.paint_coats);
@@ -126,7 +127,7 @@ function PaintFormulaPopover({ settings, onSettingsChange, room, children }: Pai
 
   // Room-specific calculation breakdown
   const wallArea = room ? computeWallAreaSqm(room) : null;
-  const nonPaintable = room?.dimensions?.non_paintable_area_sqm ?? 0;
+  const nonPaintable = nonPaintableAreaSqm(room?.dimensions ?? null);
   const paintable = wallArea ? Math.max(0, wallArea - nonPaintable) : null;
   const result = paintable
     ? Math.ceil((paintable / settings.paint_coverage_sqm_per_liter) * settings.paint_coats)
