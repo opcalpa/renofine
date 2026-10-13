@@ -12232,7 +12232,7 @@ kastar skugga åt båda håll så solen kommer in genom fönstren, inte genom ta
 Inte gjort: väderstreck ur verkligheten (planens överkant antas vara norr), tid på dygnet.
 ---
 id: planner-3d-grammar-fronts
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, 3d, kök, grammatik, pelare-visuell]
 created: 2026-10-13
@@ -12246,6 +12246,11 @@ som egen skiva över raden. Eval-grind som [[planner-3d-daylight-and-ceiling]].
 
 **Motbevisförsök:** `ObjectMesh.tsx` ritar `boxGeometry` + `Edges`; ingen front.
 
+**Byggt 2026-10-13 natt (arbetshästen) — VÄNTAR PÅ CARLS BEDÖMNING:** `3d/scene/frontTexture.ts` ritar
+väggvyns prims (samma `elevationPrims`, samma bläck) till en canvastextur på lådans framsida (+z, mot rummet) för
+skåp, vitvaror, garderober och hyllor; övriga (soffa, diskho) behåller lådan. Lådor, dörrar, handtag, sockel och
+koder (DM) syns alltså i 3D precis som i väggvyn. Skärmbild: `Design/Granskning/2026-10-13-3d-dagsljus-tak/
+fronter-i-3d.png`. **Kvar:** bänkskivan som egen skiva i 3D, handtag som geometri (nu bara målade).
 ---
 id: planner-3d-customer-snapshot
 status: todo

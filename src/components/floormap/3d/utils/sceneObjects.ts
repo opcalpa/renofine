@@ -18,7 +18,8 @@ import {
 } from '../../editor/objects/objectModel';
 import { getObjectDefinition } from '../../objectLibraryDefinitions';
 import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
-import type { Fill } from '../../objectLibrary/grammar/types';
+import type { Fill, GrammarSpec } from '../../objectLibrary/grammar/types';
+import type { GrammarContext } from '../../objectLibrary/grammar/rules';
 
 export interface SceneObject {
   id: string;
@@ -37,6 +38,9 @@ export interface SceneObject {
   surface: Fill;
   /** Object-local outline in mm (centred, scale applied); null = a box. */
   footprint: { x: number; y: number }[] | null;
+  /** The drawing grammar's spec and context, for the front the wall view draws. */
+  spec?: GrammarSpec;
+  grammarCtx?: GrammarContext;
 }
 
 export function isSceneObject(shape: FloorMapShape): boolean {
@@ -112,5 +116,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
     color: objectColor(shape),
     surface: surfaceOf(unified?.grammar, objectGrammarContext(shape).material),
     footprint,
+    spec: unified?.grammar,
+    grammarCtx: { ...objectGrammarContext(shape), bottomMM: bottom || 0 },
   };
 }
