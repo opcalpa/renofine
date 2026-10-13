@@ -25,7 +25,7 @@ import {
   worldFromWallRelative,
 } from '../objects/objectModel';
 import { Point, useEditorUiStore } from '../state/uiStore';
-import { zoneAt } from '../../utils/floorZones';
+import { planRooms, planZoneAt, zoneAt } from '../../utils/floorZones';
 
 type DragMode =
   | { kind: 'none' }
@@ -553,8 +553,18 @@ export class SelectTool extends BaseTool {
     }
     // Rooms open Golvdetaljer beside the canvas, like walls and objects; the
     // full room dialog and the naming dialog are one click away in its footer.
-    // A double-click on a floor zone opens that zone.
-    if (e.hitShape?.type === 'room') useEditorUiStore.getState().setRoomPanelId(e.hitShape.id, zoneAt(e.hitShape, e.world)?.id ?? null);
+    // A double-click on a floor zone opens that zone — also where it runs on
+    // into the next room: the zone is opened in the room that holds it.
+    if (e.hitShape?.type === 'room') {
+      const store = useFloorMapStore.getState();
+      const hit = planZoneAt(planRooms(store.shapes, store.currentPlanId), e.world);
+      if (hit) {
+        // The panel follows the selection: select the room that holds the zone.
+        if (hit.room.id !== e.hitShape.id) store.setSelectedShapeIds([hit.room.id]);
+        useEditorUiStore.getState().setRoomPanelId(hit.room.id, hit.zone.id);
+      }
+      else useEditorUiStore.getState().setRoomPanelId(e.hitShape.id, null);
+    }
   }
 
   onKeyDown(e: KeyboardEvent): boolean {

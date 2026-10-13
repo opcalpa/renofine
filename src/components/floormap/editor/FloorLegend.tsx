@@ -11,8 +11,8 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { floorLegendRows, HEATING_STROKE, type FloorLegendRow } from '../utils/floorLegend';
 import { floorPatternFor, floorSwatchUrl } from '../canvas/utils/floorPattern';
-import { zoneAsFloor } from '../utils/floorZones';
-import type { FloorMapShape } from '../types';
+import { zoneAsFloor, zoneRoomAreas } from '../utils/floorZones';
+import type { FloorMapShape, FloorZone } from '../types';
 import { planAreas } from '../utils/planAreas';
 
 const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
@@ -32,6 +32,19 @@ const RowSwatch = ({ row }: { row: FloorLegendRow }) => {
   );
 };
 
+const dec = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** "Kök · Klinker", or for a zone across rooms "Kök 12,4 + Vardagsrum 3,1 = 15,5 m²". */
+function zoneName(zone: FloorZone, room: FloorMapShape, rooms: FloorMapShape[]): string | undefined {
+  const label = zone.label?.trim();
+  const parts = zoneRoomAreas(zone, rooms).filter((p) => p.name);
+  if (parts.length > 1) {
+    const sum = `${parts.map((p) => `${p.name} ${dec(p.m2)}`).join(' + ')} = ${dec(parts.reduce((n, p) => n + p.m2, 0))} m²`;
+    return label ? `${label}: ${sum}` : sum;
+  }
+  return label && room.name ? `${room.name} · ${label}` : label || room.name;
+}
+
 export function FloorLegend() {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -43,12 +56,13 @@ export function FloorLegend() {
     () => shapes.filter((s) => s.type === 'room' && (s.planId === planId || !s.planId)),
     [shapes, planId]
   );
-  // Each floor zone counts as a floor of its own, listed under its room's name.
+  // Each floor zone counts as a floor of its own, listed under its room's name —
+  // or, when it runs on into the next room, as the m² it covers in each.
   const floors = useMemo(
     () =>
       rooms.flatMap((r) => [
         r,
-        ...(r.floorZones ?? []).map((z) => ({ ...r, ...zoneAsFloor(z), id: z.id, name: z.label?.trim() && r.name ? `${r.name} · ${z.label.trim()}` : z.label?.trim() || r.name }) as FloorMapShape),
+        ...(r.floorZones ?? []).map((z) => ({ ...r, ...zoneAsFloor(z), id: z.id, name: zoneName(z, r, rooms) }) as FloorMapShape),
       ]),
     [rooms]
   );
@@ -102,7 +116,7 @@ export function FloorLegend() {
               <RowSwatch row={row} />
               <span className="min-w-0">
                 <span className="block text-gray-900">{label(row)}</span>
-                {row.rooms.length > 0 && <span className="block truncate text-[11px] text-gray-500">{[...new Set(row.rooms)].join(', ')}</span>}
+                {row.rooms.length > 0 && <span className="block text-[11px] text-gray-500">{[...new Set(row.rooms)].join(', ')}</span>}
               </span>
             </li>
           ))}

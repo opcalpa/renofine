@@ -24,7 +24,7 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { undo } from '../editor/core/executor';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
 import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
-import { polygonAreaM2, zoneLook } from '../utils/floorZones';
+import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { PaintPicker } from './PaintPicker';
@@ -224,8 +224,18 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
     const material = floorMaterialLabel(z.material);
     return z.label?.trim() || (material ? t(material.key, material.fallback) : t('floorDetails.zone.untitled', 'Zon'));
   };
+  // m² inside the rooms (a zone drawn past an outer wall counts only what is floor), per room when it runs on.
+  const zoneRooms = (z: FloorZone) => zoneRoomAreas(z, planRooms(shapes, useFloorMapStore.getState().currentPlanId));
+  const zoneArea = (z: FloorZone) => {
+    const parts = zoneRooms(z);
+    const total = parts.length ? parts.reduce((n, p) => n + p.m2, 0) : polygonAreaM2(z.points);
+    const unnamed = t('floorDetails.unnamed', 'Rum utan namn');
+    return parts.length > 1
+      ? `${parts.map((p) => `${p.name || unnamed} ${p.m2.toLocaleString('sv-SE', { maximumFractionDigits: 1 })}`).join(' + ')} = ${m2(total)}`
+      : m2(total);
+  };
   const zoneSubtitle = (z: FloorZone) =>
-    [m2(polygonAreaM2(z.points)), z.state ? t(floorStateOption(z.state)!.labelKey, floorStateOption(z.state)!.fallback) : null, z.heating ? t('floorDetails.heating', 'Golvvärme') : null]
+    [zoneArea(z), z.state ? t(floorStateOption(z.state)!.labelKey, floorStateOption(z.state)!.fallback) : null, z.heating ? t('floorDetails.heating', 'Golvvärme') : null]
       .filter(Boolean)
       .join(' · ');
 
@@ -234,7 +244,9 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
     : { tint: room.surfaceTint ?? null, pattern: (room.surfacePattern as FloorPatternId) ?? null, material: room.surfaceLabel ?? null, layout: room.floorLayout, fill: room.floorState === 'newMatching' ? MATCHING_FILL : undefined };
   const title = zone ? zoneTitle(zone) : roomName ?? t('floorDetails.unnamed', 'Rum utan namn');
   const subtitle = zone
-    ? t('floorDetails.zone.inRoom', 'Zon i {{room}}', { room: roomName ?? t('floorDetails.unnamed', 'Rum utan namn') }) + ` · ${m2(polygonAreaM2(zone.points))}`
+    ? zoneRooms(zone).length > 1
+      ? zoneArea(zone)
+      : t('floorDetails.zone.inRoom', 'Zon i {{room}}', { room: roomName ?? t('floorDetails.unnamed', 'Rum utan namn') }) + ` · ${zoneArea(zone)}`
     : [room.area ? `${room.metadata?.scaleGuessed ? '≈ ' : ''}${room.area.toFixed(1)} m²` : null, room.floorHeating ? t('floorDetails.heating', 'Golvvärme') : null]
         .filter(Boolean)
         .join(' · ');
@@ -269,7 +281,7 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
           <h3 className={cn('truncate text-base font-semibold', zone || roomName ? 'text-gray-900' : 'text-gray-400')} data-testid="room-floor-title">
             {title}
           </h3>
-          {subtitle && <p className="truncate text-xs text-gray-500">{subtitle}</p>}
+          {subtitle && <p className="text-xs text-gray-500">{subtitle}</p>}
         </div>
         <button
           type="button"

@@ -12570,7 +12570,7 @@ Produktposten med länk fanns redan via PaintPicker.
 
 ---
 id: floor-zone-across-rooms
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, golv, blad, pelare-basal, carl-request]
 created: 2026-10-13
@@ -12585,6 +12585,15 @@ golvläggare att se hela golvytan mellan rum". **Kodläst:** zoner bor inuti rum
 samma golv löper fritt; hårfin tröskellinje bara där golvet byter eller en tröskel finns. Rumsgräns utan
 vägg finns redan (importen). **Motbevisförsök:** räcker "vardagsrummet får en zon som pekar på kökets
 golv"? Det ger rätt m² men två ytor i stället för en, och golvläggaren ser skarven som inte finns.
+
+**Klart 2026-10-13 (arbetshästen):** ingen ny formtyp och ingen migration: zonen sparas kvar på rummet där den
+ritades men får löpa in i grannrummen. Planen ritar i fyra skikt (bakgrund → alla rums golv → alla zoner klippta
+mot rummen TILLSAMMANS → rummens namn/golvvärme → resten), så ingen linje syns där samma golv fortsätter och inget
+rumsnamn täcks. `utils/floorZones.ts`: `zoneRoomAreas` (zon ∩ rum med polygon-clipping, ritrummet först),
+`planZoneAt` (dubbelklick hittar zonen från grannrummet och markerar rummet som äger den), `zoneLabelPoint`
+(namnet i största biten). Panel och teckenförklaring: "Kök 2,6 + Vardagsrum 2,7 = 5,3 m²"; zonens m² räknas nu
+bara innanför rummen. e2e `planner-floor-zone-across`. **Kvar/känt:** flyttas eller tas ritrummet bort följer
+zonen med; zoner syns fortfarande inte i 3D; tröskellinje där golvet byter = zonens streckade kant som förut.
 
 ---
 id: electrical-symbols-standard-and-switch-links

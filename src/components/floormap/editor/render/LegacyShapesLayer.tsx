@@ -12,7 +12,7 @@ import { Line, Rect, Circle, Text, Image as KonvaImage, Group } from 'react-konv
 import useImage from 'use-image';
 import { useTranslation } from 'react-i18next';
 import { floorLook, HEATING_STROKE } from '../../utils/floorLegend';
-import { polygonCentroid, zoneLook } from '../../utils/floorZones';
+import { zoneLabelPoint, zoneLook } from '../../utils/floorZones';
 import { floorMaterialLabel } from '../../utils/roomFinish';
 import { useEditorUiStore } from '../state/uiStore';
 import { insetPolygon } from '../geometry/insetPolygon';
@@ -45,17 +45,22 @@ interface LegacyShapesLayerProps {
   showPatterns?: boolean;
 }
 
-/** Room polygon with finish tint + optional scale-true floor pattern. */
+/**
+ * A room in plan, in two parts: its floor (tint + scale-true pattern) and its
+ * marks (heating, name). Every room's floor is drawn first, then the floor
+ * zones over all of them, then the marks — so a zone runs on from one room
+ * into the next without covering either room's name.
+ */
 const RoomMark: React.FC<{
+  part: 'floor' | 'marks';
   shape: FloorMapShape;
   isSelected: boolean;
   zoom: number;
   showAreaLabels: boolean;
   showSurfaces: boolean;
   showPatterns: boolean;
-}> = ({ shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns }) => {
+}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns }) => {
   const { t } = useTranslation();
-  const activeZoneId = useEditorUiStore((s) => (s.roomPanelId === shape.id ? s.roomPanelZoneId : null));
   const c = shape.coordinates as PolygonCoordinates;
   const look = floorLook(shape);
   const pattern = showSurfaces && showPatterns ? floorPieces(look.pattern, shape.surfaceLabel, shape.floorLayout) : null;
@@ -64,43 +69,29 @@ const RoomMark: React.FC<{
   const cx = c.points.reduce((sum, p) => sum + p.x, 0) / c.points.length;
   const cy = c.points.reduce((sum, p) => sum + p.y, 0) / c.points.length;
   const strokeWidth = Math.max(0.75, (shape.strokeWidth ?? 1.5) / zoom);
+  if (part === 'floor') {
+    return (
+      <Group>
+        <Line
+          name={shape.id}
+          points={flat}
+          closed
+          fill={(showSurfaces ? look.fill ?? shape.surfaceTint : null) || shape.color || 'rgba(96, 165, 250, 0.10)'}
+          stroke={isSelected ? SELECT_COLOR : shape.strokeColor || '#93c5fd'}
+          strokeWidth={strokeWidth}
+          // The walls are drawn over the room, so the dash only shows where an
+          // edge has no wall: an open side, not a wall that went missing.
+          dash={isSelected ? undefined : [6 / zoom, 4 / zoom]}
+          perfectDrawEnabled={false}
+        />
+        {pattern && <FloorPatternShape points={c.points} pattern={pattern} zoom={zoom} opacity={look.patternOpacity} />}
+      </Group>
+    );
+  }
   return (
     <Group>
-      <Line
-        name={shape.id}
-        points={flat}
-        closed
-        fill={(showSurfaces ? look.fill ?? shape.surfaceTint : null) || shape.color || 'rgba(96, 165, 250, 0.10)'}
-        stroke={isSelected ? SELECT_COLOR : shape.strokeColor || '#93c5fd'}
-        strokeWidth={strokeWidth}
-        // The walls are drawn over the room, so the dash only shows where an
-        // edge has no wall: an open side, not a wall that went missing.
-        dash={isSelected ? undefined : [6 / zoom, 4 / zoom]}
-        perfectDrawEnabled={false}
-      />
-      {pattern && <FloorPatternShape points={c.points} pattern={pattern} zoom={zoom} opacity={look.patternOpacity} />}
-      {shape.floorZones?.length ? (
-        <Group
-          listening={false}
-          // Zones never spill past the room's outline.
-          clipFunc={(ctx) => {
-            ctx.beginPath();
-            c.points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-            ctx.closePath();
-          }}
-        >
-          {shape.floorZones.map((zone) => (
-            <ZoneMark
-              key={zone.id}
-              zone={zone}
-              zoom={zoom}
-              active={zone.id === activeZoneId}
-              showSurfaces={showSurfaces}
-              showPatterns={showPatterns}
-            />
-          ))}
-        </Group>
-      ) : null}
+      {/* A zone over the room would hide its selected edge: draw it again on top. */}
+      {isSelected && <Line points={flat} closed stroke={SELECT_COLOR} strokeWidth={strokeWidth} listening={false} perfectDrawEnabled={false} />}
       {showSurfaces && shape.floorHeating && (
         <>
           <Line
@@ -163,20 +154,63 @@ const RoomMark: React.FC<{
   );
 };
 
+/**
+ * Every floor zone on the plan, clipped to the rooms together rather than to
+ * the room that holds it: a zone runs on into the next room, and where the
+ * same floor continues no line is drawn.
+ */
+const PlanZones: React.FC<{ rooms: FloorMapShape[]; zoom: number; showSurfaces: boolean; showPatterns: boolean }> = ({
+  rooms,
+  zoom,
+  showSurfaces,
+  showPatterns,
+}) => {
+  const active = useEditorUiStore((s) => (s.roomPanelId ? { roomId: s.roomPanelId, zoneId: s.roomPanelZoneId } : null));
+  if (!rooms.some((r) => r.floorZones?.length)) return null;
+  return (
+    <Group
+      listening={false}
+      clipFunc={(ctx) => {
+        ctx.beginPath();
+        for (const room of rooms) {
+          const pts = (room.coordinates as PolygonCoordinates)?.points ?? [];
+          pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.closePath();
+        }
+      }}
+    >
+      {rooms.flatMap((room) =>
+        (room.floorZones ?? []).map((zone) => (
+          <ZoneMark
+            key={zone.id}
+            zone={zone}
+            labelAt={zoneLabelPoint(zone, rooms)}
+            zoom={zoom}
+            active={active?.roomId === room.id && active.zoneId === zone.id}
+            showSurfaces={showSurfaces}
+            showPatterns={showPatterns}
+          />
+        ))
+      )}
+    </Group>
+  );
+};
+
 /** A floor zone: its own floor look, a dashed edge, heating and a small label. */
 const ZoneMark: React.FC<{
   zone: FloorZone;
+  labelAt: { x: number; y: number };
   zoom: number;
   active: boolean;
   showSurfaces: boolean;
   showPatterns: boolean;
-}> = ({ zone, zoom, active, showSurfaces, showPatterns }) => {
+}> = ({ zone, labelAt, zoom, active, showSurfaces, showPatterns }) => {
   const { t } = useTranslation();
   const look = zoneLook(zone);
   const pattern = showSurfaces && showPatterns ? floorPieces(look.pattern, zone.material, zone.layout) : null;
   if (zone.points.length < 3) return null;
   const flat = zone.points.flatMap((p) => [p.x, p.y]);
-  const center = polygonCentroid(zone.points);
+  const center = labelAt;
   const material = floorMaterialLabel(zone.material);
   const label = zone.label?.trim() || (material ? t(material.key, material.fallback) : null);
   const fill = showSurfaces ? look.fill ?? zone.tint ?? null : null;
@@ -450,30 +484,33 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
     .filter((s) => s.shapeViewMode !== 'elevation')
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 
+  const rooms = visible.filter((s) => s.type === 'room');
+  const roomMark = (shape: FloorMapShape, part: 'floor' | 'marks') => (
+    <RoomMark
+      key={`${part}:${shape.id}`}
+      part={part}
+      shape={shape}
+      isSelected={selected.has(shape.id)}
+      zoom={zoom}
+      showAreaLabels={showAreaLabels}
+      showSurfaces={showSurfaces}
+      showPatterns={showPatterns}
+    />
+  );
+
+  // Background images, then every room's floor, the floor zones over all of
+  // them, the rooms' marks, and the rest of the drawing on top.
   return (
     <>
-      {visible.map((shape) =>
-        shape.type === 'image' ? (
-          <BackgroundImage
-            key={shape.id}
-            shape={shape}
-            isSelected={selected.has(shape.id)}
-            zoom={zoom}
-          />
-        ) : shape.type === 'room' ? (
-          <RoomMark
-            key={shape.id}
-            shape={shape}
-            isSelected={selected.has(shape.id)}
-            zoom={zoom}
-            showAreaLabels={showAreaLabels}
-            showSurfaces={showSurfaces}
-            showPatterns={showPatterns}
-          />
-        ) : (
-          renderShape(shape, selected.has(shape.id), zoom, showAreaLabels)
-        )
-      )}
+      {visible
+        .filter((s) => s.type === 'image')
+        .map((shape) => <BackgroundImage key={shape.id} shape={shape} isSelected={selected.has(shape.id)} zoom={zoom} />)}
+      {rooms.map((shape) => roomMark(shape, 'floor'))}
+      <PlanZones rooms={rooms} zoom={zoom} showSurfaces={showSurfaces} showPatterns={showPatterns} />
+      {rooms.map((shape) => roomMark(shape, 'marks'))}
+      {visible
+        .filter((s) => s.type !== 'image' && s.type !== 'room')
+        .map((shape) => renderShape(shape, selected.has(shape.id), zoom, showAreaLabels))}
     </>
   );
 };
