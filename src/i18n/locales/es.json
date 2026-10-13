@@ -5853,7 +5853,11 @@
       "usbOutlet": "Enchufe USB",
       "dataOutlet": "Toma de datos",
       "tvOutlet": "Toma de TV",
-      "ceilingLamp": "Lámpara de techo"
+      "ceilingLamp": "Lámpara de techo",
+      "wallLamp": "Aplique",
+      "downlight": "Downlight",
+      "spotlight": "Foco",
+      "spotTrack": "Carril de focos"
     },
     "kitchen": {
       "baseCabinet": "Armario bajo",
@@ -8432,5 +8436,20 @@
     "floorHint": "Suelos, zonas y suelo radiante con leyenda, sin muebles ni electricidad",
     "electrical": "Electricidad y techo",
     "electricalHint": "Enchufes, interruptores e iluminación, sin suelos ni muebles"
+  },
+  "switchLinks": {
+    "controls": "Controla",
+    "controlledBy": "Controlada por",
+    "noLight": "ninguna lámpara",
+    "noSwitch": "ningún interruptor",
+    "link": "Vincular lámparas",
+    "done": "Listo",
+    "unlink": "Desvincular",
+    "linkHint": "Haz clic en las lámparas del plano. Otra vez para desvincular.",
+    "lightHint": "Selecciona el interruptor y pulsa \"Vincular lámparas\"."
+  },
+  "elLegend": {
+    "title": "Leyenda",
+    "lone": "Sin vincular a interruptor o lámpara"
   }
 }

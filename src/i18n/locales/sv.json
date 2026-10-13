@@ -5591,7 +5591,11 @@
       "usbOutlet": "USB-uttag",
       "dataOutlet": "Datauttag",
       "tvOutlet": "TV-uttag",
-      "ceilingLamp": "Taklampa"
+      "ceilingLamp": "Taklampa",
+      "wallLamp": "Vägglampa",
+      "downlight": "Downlight",
+      "spotlight": "Spot",
+      "spotTrack": "Spotskena"
     },
     "kitchen": {
       "baseCabinet": "Underskåp",
@@ -9268,5 +9272,20 @@
     "floorHint": "Golv, zoner och golvvärme med teckenförklaring, utan möbler och el",
     "electrical": "El & tak",
     "electricalHint": "Uttag, brytare och belysning, utan golv och möbler"
+  },
+  "switchLinks": {
+    "controls": "Styr",
+    "controlledBy": "Styrs av",
+    "noLight": "ingen lampa",
+    "noSwitch": "ingen brytare",
+    "link": "Koppla lampor",
+    "done": "Klar",
+    "unlink": "Koppla bort",
+    "linkHint": "Klicka på lamporna i planen. Klicka igen för att koppla bort.",
+    "lightHint": "Välj strömbrytaren och tryck \"Koppla lampor\" för att koppla den här lampan."
+  },
+  "elLegend": {
+    "title": "Teckenförklaring",
+    "lone": "Ej kopplad till brytare eller lampa"
   }
 }

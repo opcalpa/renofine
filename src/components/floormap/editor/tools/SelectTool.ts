@@ -25,6 +25,7 @@ import {
   worldFromWallRelative,
 } from '../objects/objectModel';
 import { Point, useEditorUiStore } from '../state/uiStore';
+import { isLight, toggleControl } from '../objects/switchLinks';
 import { planRooms, planZoneAt, zoneAt } from '../../utils/floorZones';
 
 type DragMode =
@@ -88,6 +89,20 @@ export class SelectTool extends BaseTool {
     if (e.button !== 0) return;
     const store = useFloorMapStore.getState();
     this.pressAt = e.world;
+
+    // "Koppla lampor": a click on a light links it to the switch (again unlinks);
+    // a click on empty floor ends it. Nothing is selected or moved meanwhile.
+    const linking = useEditorUiStore.getState().linkingSwitchId;
+    if (linking) {
+      const sw = store.shapes.find((s) => s.id === linking);
+      if (sw && e.hitShape && isLight(e.hitShape)) {
+        execute('shape.update', { id: sw.id, updates: { metadata: toggleControl(sw, e.hitShape.id) } });
+      } else if (!e.hitShape) {
+        useEditorUiStore.getState().setLinkingSwitchId(null);
+      }
+      this.pressAt = null;
+      return;
+    }
 
     // Dimension label: open the inline length editor instead of selecting.
     if (e.hitName?.startsWith('dim:')) {
@@ -523,6 +538,8 @@ export class SelectTool extends BaseTool {
     // once) is a move, not a double-click: the panel must not open and take
     // the keyboard.
     if (this.lastPressDragged) return;
+    // Linking lights: two quick clicks link and unlink, they open nothing.
+    if (useEditorUiStore.getState().linkingSwitchId) return;
     // A double-click on one of several selected shapes edits them all.
     const selection = useFloorMapStore.getState().selectedShapeIds;
     if (selection.length > 1 && e.hitShape && selection.includes(e.hitShape.id)) {

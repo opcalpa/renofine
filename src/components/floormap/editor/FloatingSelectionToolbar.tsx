@@ -560,6 +560,8 @@ export const FloatingSelectionToolbar = () => {
   // Hidden while something is dragged: the row sits right where the live
   // measurement and the guides above the object appear.
   const gestureActive = useEditorUiStore((s) => s.gestureActive);
+  // While linking lights the plan is for clicking lights; the bar would cover them.
+  const linking = useEditorUiStore((s) => !!s.linkingSwitchId);
   const detailsId = useEditorUiStore((s) => s.objectDetailsId);
   const wallDetailsId = useEditorUiStore((s) => s.wallDetailsId);
 
@@ -594,7 +596,7 @@ export const FloatingSelectionToolbar = () => {
     // The row's width follows the selection; the canvas narrows when the details panel opens.
   }, [anchor, selected, detailsId]);
 
-  if (activeTool !== 'select' || marquee || gestureActive || selected.length === 0 || !anchor) return null;
+  if (activeTool !== 'select' || marquee || gestureActive || linking || selected.length === 0 || !anchor) return null;
 
   const ids = selected.map((s) => s.id);
   const singleOpening = selected.length === 1 && selected[0].type === 'opening';

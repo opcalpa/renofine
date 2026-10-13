@@ -5853,7 +5853,11 @@
       "usbOutlet": "USB-Steckdose",
       "dataOutlet": "Netzwerkdose",
       "tvOutlet": "TV-Anschluss",
-      "ceilingLamp": "Deckenleuchte"
+      "ceilingLamp": "Deckenleuchte",
+      "wallLamp": "Wandleuchte",
+      "downlight": "Downlight",
+      "spotlight": "Strahler",
+      "spotTrack": "Stromschiene"
     },
     "kitchen": {
       "baseCabinet": "Unterschrank",
@@ -8432,5 +8436,20 @@
     "floorHint": "Böden, Zonen und Fußbodenheizung mit Legende, ohne Möbel und Elektrik",
     "electrical": "Elektro & Decke",
     "electricalHint": "Steckdosen, Schalter und Beleuchtung, ohne Böden und Möbel"
+  },
+  "switchLinks": {
+    "controls": "Schaltet",
+    "controlledBy": "Geschaltet von",
+    "noLight": "keine Leuchte",
+    "noSwitch": "kein Schalter",
+    "link": "Leuchten verbinden",
+    "done": "Fertig",
+    "unlink": "Trennen",
+    "linkHint": "Klicken Sie im Plan auf die Leuchten. Erneut klicken zum Trennen.",
+    "lightHint": "Wählen Sie den Schalter und drücken Sie \"Leuchten verbinden\"."
+  },
+  "elLegend": {
+    "title": "Legende",
+    "lone": "Nicht mit Schalter oder Leuchte verbunden"
   }
 }

@@ -28,6 +28,7 @@ import { EditorContextMenu } from './EditorContextMenu';
 import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { FloorLegend } from './FloorLegend';
+import { ElectricalLegend } from './ElectricalLegend';
 import { WallLengthEditor } from './WallLengthEditor';
 import { CalibrationEditor } from './CalibrationEditor';
 import { TraceLayerPanel } from './TraceLayerPanel';
@@ -530,6 +531,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       <EditorHud />
       <ZoomCluster containerSize={size} />
       <FloorLegend />
+      <ElectricalLegend />
       {!isReadOnly && <FloatingSelectionToolbar />}
       {!isReadOnly && <WallLengthEditor />}
       {!isReadOnly && <CalibrationEditor />}

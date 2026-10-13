@@ -33,6 +33,10 @@ import { useEditorUiStore } from '../state/uiStore';
 import { normalizeWorkCategory, workCategoryColor } from '@/lib/workCategories';
 import { usePlanWorktops, WorktopsPlan } from './WorktopsPlan';
 import { drawSlabPattern, seedOf, slabLookOf, type SlabLook } from '../../canvas/utils/slabPattern';
+import { ElectricalSymbol, electricalBox } from './ElectricalSymbol';
+import { SwitchLinksLayer } from './SwitchLinksLayer';
+import { switchLinks } from '../objects/switchLinks';
+import { activeSheet } from '../sheets';
 
 const SELECT_COLOR = '#2563eb';
 
@@ -159,19 +163,27 @@ const ObjectShape: React.FC<{
   showRotateHandle: boolean;
   zoom: number;
   showPatterns: boolean;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns }) => {
+  /** El & tak: electrical objects as the bare symbol. */
+  symbolOnly: boolean;
+  /** A light or switch without its partner, marked on El & tak. */
+  lone: boolean;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone }) => {
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
   if (!def || !footprint) return null;
   const { center, rotation } = objectPlacement(shape);
   const { w, d } = footprint;
+  const onWall = !!shape.wallRelative?.wallId;
+  // A socket is clicked and outlined by its symbol, not its 45 mm plate.
+  const box = def.electrical ? electricalBox(def.electrical, w, d, onWall) : { x: -w / 2, y: -d / 2, w, h: d };
   const pad = 3 / zoom;
   const gripOffset = 26 / zoom;
   // Trade colour-coding: a faint tinted pad + thin border behind work-item
   // objects (electrical/plumbing/kitchen/vent/appliance) so trades read at a
   // glance. Layout objects (furniture/custom) stay neutral, and so do objects
-  // drawn by the grammar: their code and line already say what they are.
-  const accent = def.grammar ? null : tradeAccent(def.category);
+  // drawn by the grammar or the electrician's symbol: their code and line
+  // already say what they are (a light's pad covered the WC it hung over).
+  const accent = def.grammar || def.electrical ? null : tradeAccent(def.category);
   const color = objectTint(shape);
   const ctx = objectGrammarContext(shape);
   const look = slabLookOf(ctx.material);
@@ -206,17 +218,31 @@ const ObjectShape: React.FC<{
           {/* Hit area covering the footprint — doubles as the trade-colour pad. */}
           <Rect
             name={shape.id}
-            x={-w / 2 - pad}
-            y={-d / 2 - pad}
-            width={w + pad * 2}
-            height={d + pad * 2}
+            x={box.x - pad}
+            y={box.y - pad}
+            width={box.w + pad * 2}
+            height={box.h + pad * 2}
             fill={accent ? `${accent}1f` : 'rgba(0,0,0,0.001)'}
             stroke={accent && !isSelected ? accent : undefined}
             strokeWidth={accent && !isSelected ? 1 / zoom : undefined}
             cornerRadius={2 / zoom}
             perfectDrawEnabled={false}
           />
-          <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} />
+          {def.electrical ? (
+            <ElectricalSymbol
+              spec={def.electrical}
+              w={w}
+              d={d}
+              widthMM={objectDimensionsMM(shape)?.width ?? def.dimensions.width}
+              onWall={onWall}
+              zoom={zoom}
+              rotation={rotation}
+              symbolOnly={symbolOnly}
+              lone={lone}
+            />
+          ) : (
+            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} />
+          )}
         </>
       )}
       {/* Custom/DIY objects carry their own name + real dimensions — the whole
@@ -265,10 +291,10 @@ const ObjectShape: React.FC<{
       {isSelected && (
         <>
           <Rect
-            x={-w / 2 - pad}
-            y={-d / 2 - pad}
-            width={w + pad * 2}
-            height={d + pad * 2}
+            x={box.x - pad}
+            y={box.y - pad}
+            width={box.w + pad * 2}
+            height={box.h + pad * 2}
             stroke={SELECT_COLOR}
             strokeWidth={1.5 / zoom}
             dash={outline ? [4 / zoom, 3 / zoom] : undefined}
@@ -408,6 +434,8 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const hiddenCategories = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories);
   const showPatterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
   const ghost = useEditorUiStore((s) => s.objectGhost);
+  const linking = useEditorUiStore((s) => s.linkingSwitchId);
+  const onElectricalSheet = activeSheet({ hiddenObjectCategories: hiddenCategories ?? [], showSurfacePatterns: !!showPatterns })?.id === 'electrical';
   const selected = new Set(selectedIds);
 
   const objects = shapes
@@ -422,6 +450,8 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   // hob, the dashed wall cabinets above it). A selected unit comes up over it,
   // so its selection and grips stay visible.
   const worktops = usePlanWorktops(objects);
+  const links = switchLinks(objects);
+  const lone = new Set(onElectricalSheet ? [...links.loneLights, ...links.loneSwitches] : []);
   const under = new Set(worktops.flatMap((w) => w.ids).filter((id) => !selected.has(id)));
   const drawObject = (shape: FloorMapShape) => (
     <ObjectShape
@@ -431,6 +461,8 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       showRotateHandle={selectedIds.length === 1}
       zoom={zoom}
       showPatterns={!!showPatterns}
+      symbolOnly={onElectricalSheet}
+      lone={lone.has(shape.id)}
     />
   );
 
@@ -442,9 +474,15 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
     ...objects.filter((s) => !under.has(s.id)).map(drawObject),
   ];
 
+  // The arcs are the electrician's: all of them on El & tak, elsewhere only
+  // those of the switch or light in hand.
+  const focus = new Set([...selectedIds, ...(linking ? [linking] : [])]);
+  const shownLinks = onElectricalSheet ? links.links : links.links.filter((l) => focus.has(l.switchId) || focus.has(l.lightId));
+
   return (
     <>
       {drawn}
+      <SwitchLinksLayer links={shownLinks} shapes={objects} zoom={zoom} />
 
       {/* Placement ghost: the real symbol at true scale, translucent */}
       {ghost && ghostDef && (

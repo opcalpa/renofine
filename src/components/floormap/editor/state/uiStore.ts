@@ -68,6 +68,8 @@ interface EditorUiState {
   roomDetailsRoomId: string | null;
   /** Object whose details panel is open (dblclick in plan, wall view or 3D). */
   objectDetailsId: string | null;
+  /** "Koppla lampor": the switch whose lights a click on the plan adds or removes. */
+  linkingSwitchId: string | null;
   /** Wall whose details panel is open (dblclick on a wall). One details panel at a time. */
   wallDetailsId: string | null;
   /** The face the wall view was looking at when it opened Väggdetaljer: listed first, marked. */
@@ -134,6 +136,7 @@ interface EditorUiState {
   setNamingShapeId: (id: string | null) => void;
   setRoomDetailsRoomId: (id: string | null) => void;
   setObjectDetailsId: (id: string | null) => void;
+  setLinkingSwitchId: (id: string | null) => void;
   setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null) => void;
   setRoomPanelId: (id: string | null, zoneId?: string | null) => void;
   setOpeningDetailsId: (id: string | null) => void;
@@ -165,6 +168,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   namingShapeId: null,
   roomDetailsRoomId: null,
   objectDetailsId: null,
+  linkingSwitchId: null,
   wallDetailsId: null,
   wallDetailsSide: null,
   roomPanelId: null,
@@ -196,7 +200,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setRoomDetailsRoomId: (id) => set({ roomDetailsRoomId: id }),
   // One details panel at a time: opening one closes the others.
   setObjectDetailsId: (id) =>
-    set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId })),
+    set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null, linkingSwitchId: s.linkingSwitchId === id ? id : null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId, linkingSwitchId: null })),
+  setLinkingSwitchId: (id) => set({ linkingSwitchId: id }),
   setWallDetailsId: (id, side = null) =>
     set((s) =>
       id

@@ -21,6 +21,7 @@ export const SINGLE_OUTLET: UnifiedObjectDefinition = {
   name: 'Enkeluttag',
   nameKey: 'objects.electrical.singleOutlet',
   category: 'electrical',
+  electrical: { symbol: 'outlet', outlets: 1 },
 
   dimensions: {
     width: 80,
@@ -116,6 +117,7 @@ export const DOUBLE_OUTLET: UnifiedObjectDefinition = {
   name: 'Dubbeluttag',
   nameKey: 'objects.electrical.doubleOutlet',
   category: 'electrical',
+  electrical: { symbol: 'outlet', outlets: 2 },
 
   dimensions: {
     width: 150,
@@ -233,6 +235,7 @@ export const LIGHT_SWITCH: UnifiedObjectDefinition = {
   name: 'Strömbrytare',
   nameKey: 'objects.electrical.lightSwitch',
   category: 'electrical',
+  electrical: { symbol: 'switch' },
 
   dimensions: {
     width: 80,
@@ -317,6 +320,7 @@ export const DIMMER_SWITCH: UnifiedObjectDefinition = {
   name: 'Dimmer',
   nameKey: 'objects.electrical.dimmerSwitch',
   category: 'electrical',
+  electrical: { symbol: 'dimmer' },
 
   dimensions: {
     width: 80,
@@ -423,6 +427,7 @@ export const USB_OUTLET: UnifiedObjectDefinition = {
   name: 'USB-uttag',
   nameKey: 'objects.electrical.usbOutlet',
   category: 'electrical',
+  electrical: { symbol: 'outlet', outlets: 1, label: 'USB' },
 
   dimensions: {
     width: 80,
@@ -513,6 +518,7 @@ export const DATA_OUTLET: UnifiedObjectDefinition = {
   name: 'Datauttag',
   nameKey: 'objects.electrical.dataOutlet',
   category: 'electrical',
+  electrical: { symbol: 'outlet', outlets: 1, label: 'Data' },
 
   dimensions: {
     width: 80,
@@ -595,6 +601,7 @@ export const TV_OUTLET: UnifiedObjectDefinition = {
   name: 'TV-uttag',
   nameKey: 'objects.electrical.tvOutlet',
   category: 'electrical',
+  electrical: { symbol: 'outlet', outlets: 1, label: 'TV' },
 
   dimensions: {
     width: 80,
@@ -687,6 +694,7 @@ export const CEILING_LAMP: UnifiedObjectDefinition = {
   name: 'Taklampa',
   nameKey: 'objects.electrical.ceilingLamp',
   category: 'electrical',
+  electrical: { symbol: 'lamp' },
 
   dimensions: {
     width: 300,
@@ -771,6 +779,70 @@ export const CEILING_LAMP: UnifiedObjectDefinition = {
 };
 
 /**
+ * Lights beyond the ceiling point (Jossi's bathroom and kitchen: wall lamps
+ * 2 050 CC, downlights in a lowered ceiling, spots on a track). The plan
+ * symbol comes from `electrical`; the two SVGs are only the wall view.
+ */
+const lampFace = (d: string): UnifiedObjectDefinition['elevationSymbol'] => ({
+  viewBox: '0 0 80 80',
+  paths: [{ d, fill: 'none', stroke: '#374151', strokeWidth: 2 }],
+  defaultStroke: '#374151',
+});
+const crossCircle = 'M14,40 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0 M22,22 L58,58 M58,22 L22,58';
+
+export const WALL_LAMP: UnifiedObjectDefinition = {
+  id: 'wall_lamp',
+  name: 'Vägglampa',
+  nameKey: 'objects.electrical.wallLamp',
+  category: 'electrical',
+  electrical: { symbol: 'wallLamp' },
+  dimensions: { width: 150, height: 200, depth: 120 },
+  floorPlanSymbol: lampFace(crossCircle),
+  elevationSymbol: lampFace('M20,8 h40 v64 h-40 z M28,20 h24 v40 h-24 z'),
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 2050, side: 'interior', canFlip: false, canRotate: false },
+  tags: ['el', 'belysning', 'vägglampa', 'lampa', 'wall lamp', 'sconce', 'armatur'],
+};
+
+export const DOWNLIGHT: UnifiedObjectDefinition = {
+  id: 'downlight',
+  name: 'Downlight',
+  nameKey: 'objects.electrical.downlight',
+  category: 'electrical',
+  electrical: { symbol: 'downlight' },
+  dimensions: { width: 90, height: 80, depth: 90 },
+  floorPlanSymbol: lampFace(crossCircle),
+  elevationSymbol: lampFace('M10,30 h60 M24,30 v12 h32 v-12'),
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, side: 'none', canFlip: false, canRotate: false },
+  tags: ['el', 'belysning', 'downlight', 'infälld', 'spotlight', 'lampa', 'armatur'],
+};
+
+export const SPOTLIGHT: UnifiedObjectDefinition = {
+  id: 'spotlight',
+  name: 'Spot',
+  nameKey: 'objects.electrical.spotlight',
+  category: 'electrical',
+  electrical: { symbol: 'spot' },
+  dimensions: { width: 100, height: 150, depth: 100 },
+  floorPlanSymbol: lampFace(crossCircle),
+  elevationSymbol: lampFace('M30,8 h20 v6 h-20 z M40,14 v10 M30,24 h20 l6,24 h-32 z'),
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, side: 'none', canFlip: false, canRotate: true },
+  tags: ['el', 'belysning', 'spot', 'spotlight', 'riktbar', 'lampa', 'armatur'],
+};
+
+export const SPOT_TRACK: UnifiedObjectDefinition = {
+  id: 'spot_track',
+  name: 'Spotskena',
+  nameKey: 'objects.electrical.spotTrack',
+  category: 'electrical',
+  electrical: { symbol: 'track' },
+  dimensions: { width: 1200, height: 150, depth: 60 },
+  floorPlanSymbol: lampFace('M4,40 H76'),
+  elevationSymbol: lampFace('M4,10 H76 M16,10 v8 l-6,20 h12 z M40,10 v8 l-6,20 h12 z M64,10 v8 l-6,20 h12 z'),
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, side: 'none', canFlip: false, canRotate: true },
+  tags: ['el', 'belysning', 'spotskena', 'skena', 'track', 'spotlights', 'lampa', 'armatur'],
+};
+
+/**
  * All electrical objects
  */
 export const ELECTRICAL_OBJECTS: UnifiedObjectDefinition[] = [
@@ -782,6 +854,10 @@ export const ELECTRICAL_OBJECTS: UnifiedObjectDefinition[] = [
   DATA_OUTLET,
   TV_OUTLET,
   CEILING_LAMP,
+  WALL_LAMP,
+  DOWNLIGHT,
+  SPOTLIGHT,
+  SPOT_TRACK,
 ];
 
 export default ELECTRICAL_OBJECTS;

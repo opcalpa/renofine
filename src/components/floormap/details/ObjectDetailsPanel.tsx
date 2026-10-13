@@ -42,6 +42,7 @@ import { useWorktopGroup } from '../editor/render/WorktopsPlan';
 import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { moveForGap, objectGaps, type GapSide } from '../editor/objects/objectGaps';
+import { SwitchLinksRow } from './SwitchLinksRow';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -301,7 +302,13 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       const target = e.target as HTMLElement | null;
       if (target && panelRef.current?.contains(target) && target.tagName === 'INPUT') return;
       e.preventDefault();
-      close();
+      // The first Escape ends "Koppla lampor"; the next closes the panel.
+      const ui = useEditorUiStore.getState();
+      if (ui.linkingSwitchId) {
+        // ...and keeps the switch selected: the canvas must not see this Escape.
+        e.stopImmediatePropagation();
+        ui.setLinkingSwitchId(null);
+      } else close();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -467,6 +474,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           )}
         </Row>
         <ObjectGapsRow shape={shape} disabled={disabled} open={openId === 'object-gaps'} onToggle={toggle} />
+        <SwitchLinksRow shape={shape} disabled={disabled} open={openId === 'object-lights' || openId === 'object-switches'} onToggle={toggle} />
 
         <Row
           id="object-look"

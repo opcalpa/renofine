@@ -12502,8 +12502,8 @@ LÄSES UR reglagen (ingen egen state): ändras ett reglage för hand står välj
 (`editor/SheetPicker.tsx`) sitter bredvid Visning i 2D, med en rad per blad om vad det visar. Legend följer redan
 med: golvlegenden syns på Golv och försvinner på Planritning/El & tak. "Alla lager" lades till som arbetsvy och
 standard, så ingen som placerat el ser den försvinna. Mått och Ytmönster förblir egna reglage. e2e
-`planner-sheets`, enhetstest `sheets`. **Kvar:** Rumsblad (plan + väggvyer + takplan för ett rum), el-legend på
-El & tak (hör ihop med `electrical-symbols-standard-and-switch-links`), skåp streckade på Golv.
+`planner-sheets`, enhetstest `sheets`. **Kvar:** Rumsblad (plan + väggvyer + takplan för ett rum), skåp streckade på Golv. (El-legenden på
+El & tak klar 2026-10-13 med `electrical-symbols-standard-and-switch-links`.)
 
 ---
 id: import-corpus-and-evals
@@ -12620,7 +12620,7 @@ zonen med; zoner syns fortfarande inte i 3D; tröskellinje där golvet byter = z
 
 ---
 id: electrical-symbols-standard-and-switch-links
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, el, blad, pelare-basal, pelare-smart, carl-request]
 created: 2026-10-13
@@ -12637,6 +12637,24 @@ brytaren, dras som "koppla" från brytare till lampa, ritas som streckad båge i
 kopplad" markering på lampa utan brytare och tvärtom; (5) i Arbetarvyn för elektrikern: lista per rum
 "3 uttag, 1 taklampa styrd av brytare vid dörren". **Motbevisförsök:** behöver hemägaren se bågarna?
 Nej, därför bara i El-bladet; i Planritning syns bara symbolerna.
+
+**Klart 2026-10-13 (arbetshästen):** (1) symbolerna ritas som på Jossis RCP/electrical-blad (kollat mot
+`Furusundsgatan 14-Ceiling.pdf`, inte ur minnet): uttag = halvkupol med raka sidan på väggytan och ett streck
+per uttag ut i rummet, brytare = liten ring framför väggen med snett streck, dimmer + pil över strecket,
+lampa = cirkel med kors som når utanför, TV/data = T med text. De ritas i RITNINGSSTORLEK (180 mm, 3,6 mm på
+ett 1:50-blad), inte som 80 mm-dosan som krympte till två prickar; klickytan är symbolen.
+`editor/render/ElectricalSymbol.tsx`, beskrivningen per objekt i `electrical` på definitionen. (2) Nya:
+Vägglampa (2 050 över golv), Downlight, Spot (med riktningspil), Spotskena (en spot per 400 mm). (3) Brytaren
+har `metadata.controls`; Objektdetaljer → **Styr** → "Koppla lampor", sedan ett klick per lampa i planen (igen
+= koppla bort; Esc avslutar och behåller brytaren markerad; flytande verktygsraden göms under tiden). Lampan
+visar **Styrs av**. Bågarna (grå streckade, `render/SwitchLinksLayer.tsx`) syns alla på El & tak, annars bara
+för den markerade brytaren/lampan. (4) Okopplad lampa eller brytare får en liten bärnstensprick på El & tak,
+och **Teckenförklaringen på El & tak** (`editor/ElectricalLegend.tsx`) listar varje symbol som används med
+antal, ritad av samma kod som bladet, plus "Ej kopplad" med antal. Lampornas orangea fackfärgsdyna är borta
+(se [[plan-ceiling-lamps-cover-fixtures]]). Enhetstest `switchLinks`, e2e `planner-el-sheet`.
+**Kvar:** (5) elektrikerns lista per rum i Arbetarvyn ("3 uttag, 1 taklampa styrd av brytaren vid dörren"),
+egen satsning; trappkoppling (två brytare, en lampa) fungerar redan i datan men har ingen egen symbol;
+väggvyn ritar de nya lamporna med enkla ikoner, inte grammatik.
 
 ---
 id: plan-versions-and-revision-clouds
@@ -12870,6 +12888,11 @@ karet i "Alla lager". Jossi ritar downlights som små cirklar på ett eget takbl
 dolda, på El & tak synliga. Hör ihop med [[electrical-symbols-standard-and-switch-links]] och
 [[plan-sheets-as-filters]].
 **Motbevisförsök:** är det bara Alla lager? Nej, rutan är objektets egen storlek och kategorifärg.
+
+**Delvis klart 2026-10-13 med el-bladet:** dynan är borta för allt med el-symbol; en taklampa, downlight,
+spot och skena ritas på Alla lager som verklig storlek streckad (hänger över snittplanet) plus el-symbolen, på
+El & tak bara symbolen; downlight/spot/skena finns som egna typer. **Kvar:** lampan som designobjekt i 3D och
+väggvy (grammatik `kind: 'light'`), och om Planritning ska visa armaturerna (i dag döljer bladet all el).
 
 **Varför orange (kodläst 2026-10-13):** inte symbolen. `CEILING_LAMP.floorPlanSymbol` är en hårfin cirkel
 med kryss, 300 mm. Rutan är *fackfärgsdynan* i `editor/render/ObjectsLayer.tsx` (rad 174–215): varje

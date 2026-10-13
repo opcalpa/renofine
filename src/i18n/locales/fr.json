@@ -5853,7 +5853,11 @@
       "usbOutlet": "Prise USB",
       "dataOutlet": "Prise réseau",
       "tvOutlet": "Prise TV",
-      "ceilingLamp": "Plafonnier"
+      "ceilingLamp": "Plafonnier",
+      "wallLamp": "Applique",
+      "downlight": "Spot encastré",
+      "spotlight": "Spot",
+      "spotTrack": "Rail de spots"
     },
     "kitchen": {
       "baseCabinet": "Meuble bas",
@@ -8432,5 +8436,20 @@
     "floorHint": "Sols, zones et chauffage au sol avec légende, sans meubles ni électricité",
     "electrical": "Électricité & plafond",
     "electricalHint": "Prises, interrupteurs et éclairage, sans sols ni meubles"
+  },
+  "switchLinks": {
+    "controls": "Commande",
+    "controlledBy": "Commandé par",
+    "noLight": "aucune lampe",
+    "noSwitch": "aucun interrupteur",
+    "link": "Relier des lampes",
+    "done": "Terminé",
+    "unlink": "Délier",
+    "linkHint": "Cliquez sur les lampes du plan. Cliquez à nouveau pour délier.",
+    "lightHint": "Sélectionnez l'interrupteur et appuyez sur \"Relier des lampes\"."
+  },
+  "elLegend": {
+    "title": "Légende",
+    "lone": "Non relié à un interrupteur ou une lampe"
   }
 }

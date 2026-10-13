@@ -5591,7 +5591,11 @@
       "usbOutlet": "USB Outlet",
       "dataOutlet": "Data Outlet",
       "tvOutlet": "TV Outlet",
-      "ceilingLamp": "Ceiling Lamp"
+      "ceilingLamp": "Ceiling Lamp",
+      "wallLamp": "Wall Lamp",
+      "downlight": "Downlight",
+      "spotlight": "Spotlight",
+      "spotTrack": "Spot Track"
     },
     "kitchen": {
       "baseCabinet": "Base Cabinet",
@@ -9268,5 +9272,20 @@
     "floorHint": "Floors, zones and underfloor heating with the legend, without furniture and electrics",
     "electrical": "Electrical & ceiling",
     "electricalHint": "Sockets, switches and lighting, without floors and furniture"
+  },
+  "switchLinks": {
+    "controls": "Controls",
+    "controlledBy": "Controlled by",
+    "noLight": "no light",
+    "noSwitch": "no switch",
+    "link": "Link lights",
+    "done": "Done",
+    "unlink": "Unlink",
+    "linkHint": "Click the lights on the plan. Click again to unlink.",
+    "lightHint": "Select the switch and press \"Link lights\" to link this light."
+  },
+  "elLegend": {
+    "title": "Legend",
+    "lone": "Not linked to a switch or light"
   }
 }

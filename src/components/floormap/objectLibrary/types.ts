@@ -45,6 +45,21 @@ export interface SVGSymbol {
 }
 
 /**
+ * What an electrical object is on the El & tak sheet, in the words of
+ * SS-EN 60617 / SEK handbok 406: the electrician reads the symbol, not the
+ * product. Lights and switches are what a switch→lamp link joins.
+ */
+export type ElectricalSymbolKind = 'outlet' | 'switch' | 'dimmer' | 'lamp' | 'wallLamp' | 'downlight' | 'spot' | 'track';
+
+export interface ElectricalSpec {
+  symbol: ElectricalSymbolKind;
+  /** Sockets in one box: one stroke each on the outlet symbol. */
+  outlets?: number;
+  /** A short tag beside the outlet ("USB", "TV", "Data"). */
+  label?: string;
+}
+
+/**
  * Wall attachment behavior
  */
 export interface WallBehavior {
@@ -104,6 +119,8 @@ export interface UnifiedObjectDefinition {
    * object from it at its real size; the two symbols above are generated.
    */
   grammar?: GrammarSpec;
+  /** Electrical objects: the standard symbol drawn in plan instead of `floorPlanSymbol`. */
+  electrical?: ElectricalSpec;
 
   // === BEHAVIOR ===
   /** Wall attachment behavior */
