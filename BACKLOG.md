@@ -13088,5 +13088,5 @@ finns rumstakhöjd redan i rumsinstruktionerna? Inget `ceilingHeight` i `types.t
 
 **Klart 2026-10-13 kväll:** `wallHeightOffer` i `utils/siblings.ts`, samma erbjudanderad som färg och
 kakelband, under Höjd i Väggdetaljer; ett ångra-steg för de andra väggarna. i18n-nyckeln
-`siblings.wallHeight` går på fallback tills el-sessionens ocommittade språkfiler är inne (läggs då i
-alla fem). e2e i `planner-elevation-chains`.
+`siblings.wallHeight_one/_other` i en och sv (de/fr/es saknar hela `siblings` sedan tidigare, faller
+tillbaka som färg och kakelband). e2e i `planner-elevation-chains`.

@@ -9245,7 +9245,9 @@
     "wallBand_one": "Same lower part on 1 more wall in {{room}}?",
     "wallBand_other": "Same lower part on {{count}} more walls in {{room}}?",
     "wallBandOff_one": "Remove the lower part on 1 more wall in {{room}}?",
-    "wallBandOff_other": "Remove the lower part on {{count}} more walls in {{room}}?"
+    "wallBandOff_other": "Remove the lower part on {{count}} more walls in {{room}}?",
+    "wallHeight_one": "Same height on 1 more wall in {{room}}?",
+    "wallHeight_other": "Same height on {{count}} more walls in {{room}}?"
   },
   "arrange": {
     "alignLeft": "Same left edge",
