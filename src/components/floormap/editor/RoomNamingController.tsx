@@ -30,9 +30,11 @@ const ROOM_SYNC_DEBOUNCE_MS = 2500;
 
 interface RoomNamingControllerProps {
   isReadOnly?: boolean;
+  /** The demo writes nothing: a room is named on the drawing only, without a refused insert and its error. */
+  isDemo?: boolean;
 }
 
-export const RoomNamingController = ({ isReadOnly }: RoomNamingControllerProps) => {
+export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControllerProps) => {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const currentPlanId = useFloorMapStore((s) => s.currentPlanId);
@@ -128,6 +130,10 @@ export const RoomNamingController = ({ isReadOnly }: RoomNamingControllerProps) 
     }
 
     if (!currentProjectId) return;
+    if (isDemo) {
+      clearNeedsNaming(shape, { name: roomName, color });
+      return;
+    }
     const newRoomId = await insertRoomRow(currentProjectId, { ...shape, name: roomName }, roomName);
     if (newRoomId) {
       clearNeedsNaming(shape, { roomId: newRoomId, name: roomName, color });

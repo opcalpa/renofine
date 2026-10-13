@@ -93,6 +93,8 @@ test('wall note + surface finish resolve to the linked room from serialized v2 s
   await noteInput.press('Enter');
 
   await page.getByTestId('wall-surface-chip').click();
+  // Väggdetaljer as rows (2026-10-12): the material sits under "Konstruktion".
+  await page.getByTestId('row-wall-construction-toggle').click();
   const materialInput = page.getByPlaceholder('Gips, betong…');
   await materialInput.fill('Gips');
   await materialInput.blur();

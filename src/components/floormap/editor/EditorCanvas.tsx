@@ -535,7 +535,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       {!isReadOnly && <CalibrationEditor />}
       {!isReadOnly && <TraceLayerPanel />}
       {!isReadOnly && <TextEditor />}
-      <RoomNamingController isReadOnly={isReadOnly} />
+      <RoomNamingController isReadOnly={isReadOnly} isDemo={isDemo} />
       <Stage
         ref={stageRef}
         width={size.width}

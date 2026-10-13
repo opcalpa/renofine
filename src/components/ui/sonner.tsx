@@ -12,7 +12,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
-      className={`toaster group !bottom-20 ${panelOpen ? "md:!right-[21rem]" : ""}`}
+      className={`toaster group !bottom-20 md:!bottom-4 ${panelOpen ? "md:!right-[21rem]" : ""}`}
       position="bottom-right"
       toastOptions={{
         classNames: {
