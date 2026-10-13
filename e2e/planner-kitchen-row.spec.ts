@@ -92,22 +92,27 @@ test('köksraden: byt typ till diskmaskin, lådor i skåpet, en sockel under hel
   await expect.poll(async () => (await meta(page, ids[1])).unifiedObjectId).toBe('dishwasher');
   await page.getByTestId('object-details-close').click();
 
-  // The first one gets drawers.
+  // Drawers are the default from 600 mm (the Nordic norm); the first one is set to doors.
   const first = await centreOf(ids[0]);
   const firstOnPage = await toPage(first.x, first.y);
   await page.mouse.dblclick(firstOnPage.x, firstOnPage.y);
   await page.getByTestId('row-object-look-toggle').click();
-  await page.getByTestId('object-front-drawers').click();
-  await expect.poll(async () => (await meta(page, ids[0])).front).toBe('drawers');
+  await expect(page.getByTestId('object-front-drawers')).toHaveAttribute('aria-checked', 'true');
+  await page.getByTestId('object-front-doors').click();
+  await expect.poll(async () => (await meta(page, ids[0])).front).toBe('doors');
   await page.getByTestId('object-details-close').click();
 
-  // All three: a 10 cm plinth, one undo step.
+  // All three: a 10 cm plinth, one undo step. The carcass keeps its height, so
+  // the unit (and the worktop on it) comes down by the 5 cm the plinth lost.
+  const heightOf = async (id: string) => Number((await meta(page, id)).elevationHeight ?? 0);
+  const heightsBefore = await Promise.all(ids.map(heightOf));
   await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids);
   await page.mouse.dblclick(firstOnPage.x, firstOnPage.y);
   await expect(page.getByTestId('multi-details-panel')).toBeVisible();
   await page.getByTestId('row-multi-look-toggle').click();
   await page.getByTestId('multi-plinth-100').click();
   await expect.poll(async () => Promise.all(ids.map(async (id) => (await meta(page, id)).plinthMM))).toEqual([100, 100, 100]);
+  await expect.poll(async () => Promise.all(ids.map(heightOf))).toEqual(heightsBefore.map((h) => h - 50));
   await page.getByTestId('multi-details-close').click();
 
   // In plan the row carries one worktop; from a unit's details, its row opens Bänkskivedetaljer.

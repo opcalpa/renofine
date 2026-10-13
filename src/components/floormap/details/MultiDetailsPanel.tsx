@@ -18,9 +18,10 @@ import { transaction } from '../editor/core/executor';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext } from '../editor/objects/objectModel';
+import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { cabinetFront, frontIsChoice, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
 import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
-import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
+import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, plinthUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { paletteChip } from '../utils/paintPalettes';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { MmField } from './ObjectDetailsPanel';
@@ -165,7 +166,8 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
         });
       }
     });
-  const looks = shapes.map(objectGrammarContext);
+  const plan = useFloorMapStore((s) => s.shapes);
+  const looks = shapes.map((s) => ({ ...objectGrammarContext(s), keepsDoors: keepsDoors(s, plan) }));
   const defs = shapes.map(getObjectDef);
   const allBoxes = defs.every((d) => d?.grammar?.kind === 'box');
   const allDoors = defs.every((d) => hasDoors(d?.grammar));
@@ -183,7 +185,7 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
     return plinthIsChoice(defs[i]?.grammar, z?.height ?? 0, z?.bottom ?? 0);
   });
   const plinth = plinthChoice ? common(looks.map(plinthHeight)) : null;
-  const setMeta = (key: 'handle' | 'material' | 'front' | 'plinthMM', value: string | number) =>
+  const setMeta = (key: 'handle' | 'material' | 'front', value: string | number) =>
     all(t('multiDetails.undoLook', 'Ändra utseende'), () => {
       for (const id of ids) {
         const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
@@ -269,7 +271,15 @@ function ObjectRows({ shapes, ids, disabled, openId, toggle, all }: RowsProps & 
             label={t('objectDetails.plinth', 'Sockel')}
             options={PLINTH_CHOICES.map((mm) => ({ value: String(mm), label: mm ? `${mm / 10} cm` : t('objectDetails.plinthLegs', 'Ben') }))}
             value={plinth === null ? null : String(plinth)}
-            onPick={(mm) => setMeta('plinthMM', Number(mm))}
+            onPick={(mm) =>
+              all(t('multiDetails.undoLook', 'Ändra utseende'), () => {
+                for (const id of ids) {
+                  const plan = useFloorMapStore.getState().shapes;
+                  const shape = plan.find((s) => s.id === id);
+                  if (shape) execute('shape.update', { id, updates: plinthUpdates(shape, Number(mm), plan) });
+                }
+              })
+            }
             disabled={disabled}
             testPrefix="multi-plinth"
           />

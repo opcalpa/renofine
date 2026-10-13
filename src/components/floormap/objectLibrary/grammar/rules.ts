@@ -33,6 +33,8 @@ export interface GrammarContext {
   front?: CabinetFront;
   /** Plinth height under a floor unit, mm. Default PLINTH_MM; 0 = none. */
   plinthMM?: number;
+  /** A base unit that keeps doors by default: under the sink, in a corner (see cabinetDefaults). */
+  keepsDoors?: boolean;
 }
 
 const FLOOR: GrammarContext = { bottomMM: 0 };
@@ -147,8 +149,11 @@ function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext
   return out;
 }
 
-/** Below this a base cabinet's default face is doors; from it, drawers (a wide pan drawer unit). */
-const DRAWERS_FROM = 800;
+/**
+ * From this width a base cabinet's default face is drawers — the Nordic norm
+ * (Carl 2026-10-13) — unless it is a unit that keeps doors (sink, corner).
+ */
+const DRAWERS_FROM = 600;
 
 /**
  * Whether the cabinet's face is a choice at all: a base unit standing on the
@@ -159,10 +164,10 @@ export function frontIsChoice(spec: GrammarSpec | undefined, { d: h }: GrammarDi
   return h < TALL_FROM;
 }
 
-/** The face a base cabinet gets: the user's pick, else drawers when it is wide. */
+/** The face a base cabinet gets: the user's pick, else drawers from 600 mm unless it keeps doors. */
 export function cabinetFront(spec: GrammarSpec | undefined, dims: GrammarDims, ctx: GrammarContext): CabinetFront {
   if (!frontIsChoice(spec, dims, ctx)) return 'doors';
-  return ctx.front ?? (dims.w >= DRAWERS_FROM ? 'drawers' : 'doors');
+  return ctx.front ?? (dims.w >= DRAWERS_FROM && !ctx.keepsDoors ? 'drawers' : 'doors');
 }
 
 /** Drawers stacked across the full width; a shallow top drawer, deeper ones under it. Handles lie across. */

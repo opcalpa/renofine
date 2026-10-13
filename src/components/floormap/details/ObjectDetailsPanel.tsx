@@ -25,7 +25,7 @@ import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
 import { cabinetFront, frontIsChoice, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
 import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
-import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
+import { MIN_OBJECT_MM, isSizedObject, objectSize, objectSizeUpdates, plinthUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
@@ -40,6 +40,7 @@ import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { useWorktopGroup } from '../editor/render/WorktopsPlan';
 import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
+import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { moveForGap, objectGaps, type GapSide } from '../editor/objects/objectGaps';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
@@ -234,6 +235,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const { t } = useTranslation();
   const id = useEditorUiStore((s) => s.objectDetailsId);
   const shape = useFloorMapStore((s) => (id ? s.shapes.find((x) => x.id === id) ?? null : null));
+  const allShapes = useFloorMapStore((s) => s.shapes);
   const size = shape ? objectSize(shape) : null;
   const close = () => useEditorUiStore.getState().setObjectDetailsId(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -352,11 +354,11 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     );
   };
 
-  const look = objectGrammarContext(shape);
+  const look = { ...objectGrammarContext(shape), keepsDoors: keepsDoors(shape, allShapes) };
   const frontDims = { w: size.width, d: size.height ?? 0 };
   const frontChoice = frontIsChoice(def?.grammar, frontDims, look);
   const front = cabinetFront(def?.grammar, frontDims, look);
-  const setMeta = (key: 'handle' | 'material' | 'front' | 'plinthMM', value: string | number) =>
+  const setMeta = (key: 'handle' | 'material' | 'front', value: string | number) =>
     execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, [key]: value } } });
   const plinthChoice = plinthIsChoice(def?.grammar, size.height ?? 0, size.bottom ?? 0);
   const plinth = plinthHeight(look);
@@ -513,7 +515,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               label={t('objectDetails.plinth', 'Sockel')}
               options={PLINTH_CHOICES.map((mm) => ({ value: String(mm), label: mm ? `${mm / 10} cm` : t('objectDetails.plinthLegs', 'Ben') }))}
               value={String(plinth)}
-              onPick={(mm) => setMeta('plinthMM', Number(mm))}
+              onPick={(mm) => execute('shape.update', { id: shape.id, updates: plinthUpdates(shape, Number(mm), useFloorMapStore.getState().shapes) })}
               disabled={disabled}
               testPrefix="object-plinth"
             />

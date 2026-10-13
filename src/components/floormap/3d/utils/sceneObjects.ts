@@ -18,6 +18,7 @@ import {
 } from '../../editor/objects/objectModel';
 import { getObjectDefinition } from '../../objectLibraryDefinitions';
 import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
+import { keepsDoors } from '../../editor/objects/cabinetDefaults';
 import type { Fill, GrammarSpec } from '../../objectLibrary/grammar/types';
 import type { GrammarContext } from '../../objectLibrary/grammar/rules';
 import { worktopOf, type WorktopSpec } from '../../elevation/worktops';
@@ -57,7 +58,8 @@ export function isSceneObject(shape: FloorMapShape): boolean {
   );
 }
 
-export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): SceneObject | null {
+/** `shapes` (the plan) lets a base unit read its neighbours: one under the sink keeps doors. */
+export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, shapes: FloorMapShape[] = []): SceneObject | null {
   const meta = shape.metadata ?? {};
   const ppm = pixelsPerMm > 0 ? pixelsPerMm : 0.1;
   const scale = (meta.scale as number) || 1;
@@ -122,7 +124,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number): S
     surface: surfaceOf(unified?.grammar),
     footprint,
     spec: unified?.grammar,
-    grammarCtx: { ...objectGrammarContext(shape), bottomMM: bottom || 0 },
+    grammarCtx: { ...objectGrammarContext(shape), bottomMM: bottom || 0, keepsDoors: keepsDoors(shape, shapes) },
     wallId: rel?.wallId,
     worktop: worktopOf(meta),
   };

@@ -48,6 +48,7 @@ import { cn } from '@/lib/utils';
 import { formatMeasurement } from './utils/formatting';
 import { useMeasurement } from "@/contexts/MeasurementContext";
 import { wallRelativeToElevation, elevationToWallRelative } from './canvas/utils/wallCoordinates';
+import { keepsDoors } from './editor/objects/cabinetDefaults';
 import { isUnifiedObjectShape, objectColor, objectGrammarContext, objectTint, worldFromWallRelative } from './editor/objects/objectModel';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
@@ -3304,7 +3305,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                                   prims={elevationPrims(
                                     unifiedDef.grammar,
                                     { w: grammarW, d: grammarH },
-                                    { ...objectGrammarContext(obj), bottomMM: obj.wallRelative.elevationBottom ?? 0 }
+                                    { ...objectGrammarContext(obj), bottomMM: obj.wallRelative.elevationBottom ?? 0, keepsDoors: keepsDoors(obj, shapes) }
                                   )}
                                   unitsPerMm={mmScale}
                                   screenPxPerMm={mmScale * zoom}

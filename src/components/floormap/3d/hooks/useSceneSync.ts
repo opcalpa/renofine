@@ -97,7 +97,7 @@ export function useSceneShapes(planId: string | null) {
     const objects: SceneObject[] = [];
     for (const shape of onPlan) {
       if (!isSceneObject(shape)) continue;
-      const resolved = resolveSceneObject(shape, pixelsPerMm);
+      const resolved = resolveSceneObject(shape, pixelsPerMm, onPlan);
       if (resolved) objects.push(resolved);
     }
 

@@ -17,6 +17,7 @@ import {
   objectDimensionsMM,
   objectElevationMM,
   objectFootprintMM,
+  objectGrammarContext,
   objectHeightMM,
   objectVerticalUpdates,
   wallEndInsetsMM,
@@ -24,6 +25,7 @@ import {
 } from './objectModel';
 import { worldPerMm } from '../core/units';
 import { wallNeighbours } from './objectSnap';
+import { plinthHeight } from '../../objectLibrary/grammar/rules';
 
 export interface ObjectSize {
   width: number;
@@ -223,4 +225,16 @@ export function wallNeighbourSlot(
 /** An object the details panel opens for: a library object or a wall-view symbol. */
 export function isSizedObject(shape: FloorMapShape): boolean {
   return shape.type !== 'wall' && shape.type !== 'opening' && shape.type !== 'room' && objectSize(shape) != null;
+}
+
+/**
+ * A new plinth under a floor unit. The carcass has a fixed height (IKEA 80 cm,
+ * Marbodal/Vedum ~70–72), so a higher plinth lifts the unit and the worktop on
+ * it: the object's height changes by as much as the plinth (Carl 2026-10-13).
+ */
+export function plinthUpdates(shape: FloorMapShape, plinthMM: number, shapes: FloorMapShape[]): Partial<FloorMapShape> {
+  const current = objectSize(shape);
+  const was = plinthHeight(objectGrammarContext(shape));
+  const sized = current?.height != null ? objectSizeUpdates(shape, { height: current.height - was + plinthMM }, shapes) : null;
+  return { ...sized, metadata: { ...shape.metadata, ...sized?.metadata, plinthMM } };
 }
