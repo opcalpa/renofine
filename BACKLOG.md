@@ -12352,3 +12352,146 @@ created: 2026-10-13
 5. **Toasts i planeraren:** de täcker ritytan nere till höger (`planner-toasts-cover-the-canvas`). Uppe i mitten?
 6. **Fem samtal** med köks-/badrumsfirmor (`user-research-planner-pros-five-calls`) — underlag: ritningen matar i dag
    bara yta + omkrets till estimatet (`planner-feeds-estimate-verify`).
+
+---
+id: worktop-plan-outline-and-material-looks
+status: todo
+priority: P2
+tags: [floorplanner, kök, bänkskiva, pelare-visuell, carl-request]
+created: 2026-10-13
+---
+## Bänkskivan i planen: en kontur över raden, urtag, materialets mönster bakom Ytmönster
+
+Carl 2026-10-13: skivan ska läsas som EN lång enhet ovanpå de separata skåpen; "kanske något
+marmorliknande eller mer varierat prickigt som sten … eller slät med tydlig spishäll och diskho?"
+(två skärmbilder från en bänkskiveleverantörs ritverktyg). **Bedömning (Fable, `docs/ritningar-som-lager-2026-10.md` §3):**
+båda, för olika blad. I planen slät: en enda kontur över raden med överhänget som hårfin linje utanför
+fronterna, diskho/häll som urtag (prims finns i grammatiken), skåpens delningar under skivan streckade
+(dolda linjer, som Jossi ritar skåp under golv). Med "Ytmönster" på och i 3D: materialets mönster
+genererat som golvmönstren (`floorPattern.ts` → CanvasTexture): ådrat (marmor), prickigt (granit,
+fint för komposit), ådring (trä), slät (laminat/rostfritt). Materiallistan blir: laminat, trä,
+marmor/ådrad sten, granit/prickig sten, komposit, rostfritt. Standardtjocklek per material (sten 20
+som i Jossis Bänkskiva.pdf, laminat 30). Klick i planen: skåpet förblir klickmålet; en rad
+"Bänkskiva: sten · 1 800 →" i Objektdetaljer för ett underskåp öppnar Bänkskivedetaljer.
+**Motbevisförsök:** räcker 3D för känslan så planen får vara helt ren? Nästan, men utan konturen i
+planen syns inte att raden ÄR en skiva (Carls ursprungliga fråga "är det en bänkskiva ovanpå skåpen?"
+kom just ur planen). **Carl väljer:** streckade delningar eller inte (fråga 1 i dokumentet).
+
+---
+id: worktop-corners-and-islands
+status: todo
+priority: P2
+tags: [floorplanner, kök, bänkskiva, pelare-smart, carl-request]
+created: 2026-10-13
+---
+## Vinkelrader blir en skiva; köksöar och fria skåp får rader utan vägg
+
+Carl 2026-10-13: "gällande köksö så ska det såklart gå att ställa skåp ute i rummet, men default snap
+är mot vägg". **Läge:** 3D räknar redan rader på riktning + rygglinje (`sceneWorktops.ts`, `free:`),
+men `WorktopDetailsPanel` kräver en vägg, och två rader som möts i ett hörn blir två skivor.
+**Förslag:** (1) EN radräknare delad av plan, väggvy, 3D och panel: grupp = riktning + rygglinje
+(vägg-id bara som bonus); (2) rader på vinkelräta väggar som möts i hörnet → en L-skiva (polygon) i
+plan/3D, posten har `pieces[]` med skarvar som Jossis kaplista (830/1 100/2 000); (3) ö = två rader
+rygg mot rygg → en skiva över båda, barhäng på ryggsidan som val (300 mm); (4) skåp som släpps i rummet
+snäpper parallellt med närmaste vägg och kant i kant mot fria skåp; (5) paketobjektet "Köksö"
+(2 × underskåp rygg mot rygg, 900 × 2 400) i biblioteket. Väggvy för en ö lämnas (ingen vägg att se
+mot); 3D täcker. **Motbevisförsök:** kan vägg-id räcka om öar är sällsynta hos våra användare? Nej,
+köksön är standardfrågan i varje nytt kök, och felet syns direkt (skiva saknas eller står snett).
+
+---
+id: worktop-cut-list-sheet
+status: todo
+priority: P2
+tags: [floorplanner, kök, bänkskiva, offert, pelare-smart]
+created: 2026-10-13
+---
+## Kaplista för bänkskivan: det blad som beställs hos stenleverantören
+
+Jossis `Bänkskiva.pdf` (2025) är en kaplista: varje bit som rektangel med mått, "håltagning för diskho
+och blandare", stänkskivor 3 430×150 + 2 × 620×150, tjocklek 20. Carls skärmbild 2 (leverantörens verktyg)
+visar samma sak som L-form med lila polerad kant och skarvcirklar. Strategin 13 okt: det som får en
+firma att byta är att ritningen PRODUCERAR något. **Förslag:** (1) stänkskiva på bänkskiveposten
+(höjd, 150 standard, eller "upp till överskåpen"), ritas i väggvyn som band och i 3D som tunn skiva;
+(2) `pieces[]` ur `worktop-corners-and-islands`; (3) en genererad sida "Bänkskiva" (plan-kontur per bit,
+mått, urtag med diskhons/hällens mått, blandarhål, stänkskivor, material, tjocklek, löpmeter) som PDF
+och som rad i inköp/offert. **Motbevisförsök:** gör leverantörerna detta själva från en skiss? Ja, men
+mot foto/skiss med ett mätbesök; en exakt kaplista ur ritningen sparar besöket och är det snickaren
+skickar i dag för hand (Jossi gjorde den själv). Verifieras i de fem samtalen
+(`user-research-planner-pros-five-calls`): "vem ritar er kaplista i dag?".
+
+---
+id: plan-sheets-as-filters
+status: todo
+priority: P1
+tags: [floorplanner, blad, lager, pelare-basal, pelare-smart, carl-request]
+created: 2026-10-13
+---
+## Blad som filter: Planritning · Golv · El & tak · Mått · Rumsblad över samma plan
+
+Carl 2026-10-13: Jossis golvplan och elplan ska bli "toggle-bara filter som applicerar olika typer av
+praktisk info ovanpå samma planritning". **Kodläst:** `ViewSettingsPopover` har redan toggles för
+rutnät, väggmått, rumsareor, ytmönster, färgkoder och objekt; golvlegend finns. Ett blad är alltså en
+FÖRINSTÄLLNING av toggles + en legend, ingen ny datamodell. **Förslag:** ett bladregister (namn,
+toggles, legendkälla), en Blad-väljare bredvid 2D/3D, fem blad enligt tabellen i
+`docs/ritningar-som-lager-2026-10.md` §2; Rumsblad = plan + alla väggvyer + takplan för ett rum (Jossis
+Bathroom). Registret är Renaidas svar på "varför syns inte golvvärmen?". **Datagap som blir egna kort
+efter Carls svar:** golvzon över rumsgräns, bågar brytare→lampa (`controls: [lampId]`), arbetsområde
+(vågig linje), snittmarkeringar A–A i planen, noter med hänvisningslinje, takplan (sänkt tak,
+spotskena, downlights i skåp). **Motbevisförsök:** är det bara toggles-popovern med andra namn? Nej:
+legenden per blad, Rumsbladet (flera vyer på en yta) och att exporten senare blir "ett blad" gör
+skillnaden; men steg 1 ÄR bara registret + presets, medvetet litet.
+
+---
+id: import-corpus-and-evals
+status: todo
+priority: P1
+tags: [floorplanner, import, raster, vector, evals, pelare-smart, carl-request]
+created: 2026-10-13
+---
+## Ritningskorpus med ett eval per familj, innan fler importverktyg byggs
+
+Carl 2026-10-13: "vi ska inte bygga enbart ett verktyg som visar upp bara våra ritningar … ska funka i
+massa olika miljöer och typer av ritningar, skisser osv. Screenshots från mäklarannonser är viktigt."
+**Läge:** vektor-vägen testas på en genererad fixtur + Jossis Layout, raster-vägen på H1–H4;
+`evals/run-floorplan-raster-sketch.mjs` finns. Ingen mäklarbild, inget mobilfoto, ingen
+köksplanerare-utskrift. **Förslag:** fem familjer (arkitekt-PDF: Jossis sju; mäklarskärmbild ×10 från
+Carl; handskiss H1–H4; mobilfoto av pappersritning ×3; köksplanerare-utskrift ×2) i `evals/fixtures/`,
+ett skript per familj som mäter rum rätt namngivna, väggfel i mm, objekt hittade. Mäklarplaner har
+facit i bilden (m² per rum) som skalkontroll. Mät FÖRST (`feedback_measure_the_signal_before_you_gate_on_it`),
+bygg sedan det som faller. **Motbevisförsök:** blir det ett evals-projekt i stället för produkt? Risken
+finns; därför max en dag på korpus + skript, och inga nya importkort förrän siffrorna finns.
+
+---
+id: multi-sheet-import-merge-layers
+status: todo
+priority: P2
+tags: [floorplanner, import, vector, lager, pelare-smart]
+created: 2026-10-13
+---
+## Importera Layout + Golv + El av samma plan och slå ihop dem till lager
+
+Jossis tre planblad delar exakt samma väggar (samma CAD-origo). **Förslag:** importera flera PDF:er →
+rikta in på väggarna → varje blad matar sitt lager: skrafferingar → golvzoner + "FLOOR HEATING"-text →
+golvvärme, el-symboler (hårkors = taklampa, halvcirkel på vägg = vägglampa, brytare, uttag) → el-objekt
+med bågar, streckade boxar → skåp under något. Mäts på Jossis tre blad innan UI (hur många zoner/
+symboler rätt). Hör ihop med `import-objects-and-surfaces-translated-to-our-library` (samma kontrakt:
+översätt till vårt bibliotek, kopiera inte). **Motbevisförsök:** hur vanligt är flerblads-set hos
+våra användare? Bara när en arkitekt varit inblandad; men det är precis de projekt där proffsen
+behöver bladen för att offerera, och vägen är densamma som för ett blad.
+
+---
+id: sheet-export-with-title-block
+status: todo
+priority: P2
+tags: [floorplanner, export, blad, pelare-visuell, pelare-basal]
+created: 2026-10-13
+---
+## Export som ritning: A3 i skala med ritningshuvud, legend, skalstock och norrpil
+
+Det som gör att något ritat från noll kan skickas till en snickare och se ut som Jossis blad.
+**Läge:** bara offert-/faktura-PDF finns (`quotePdfService`), ingen ritningsexport. **Förslag:** ett
+blad (ur `plan-sheets-as-filters`) exporteras som PDF A3/A4 i vald skala (1:50/1:20) med
+ritningshuvud (projekt, adress, ritad av, datum, rev, skala, bladnamn), noter ("alla mått kontrolleras
+på plats"), legend, skalstock, norrpil; Rumsbladet med plan + fyra väggvyer + takplan. Bygg det blad
+firmorna pekar på i samtalen först. **Motbevisförsök:** räcker en skärmbild? Nej: utan skala och
+ritningshuvud kan ingen mäta i den, och det är skalan som skiljer "ritning" från "bild".
