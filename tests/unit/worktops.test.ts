@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { worktopCutouts, worktopDepth, worktopLength, worktopRect, worktopRuns, type WallUnit } from '@/components/floormap/elevation/worktops';
+import { worktopLength, worktopRect, worktopRuns, type WallUnit } from '@/components/floormap/elevation/worktops';
 
 const cab = (id: string, leftMM: number, extra: Partial<WallUnit> = {}): WallUnit => ({
   id, leftMM, widthMM: 600, bottomMM: 0, heightMM: 870, depthMM: 560, spec: { kind: 'cabinet' }, ...extra,
@@ -22,20 +22,10 @@ test("the run's description is its leftmost unit's that has one", () => {
   assert.equal(run.spec?.material, 'stone');
 });
 
-test('length adds the end overhangs, depth the front one', () => {
+test('length adds the end overhangs', () => {
   const [run] = worktopRuns([cab('a', 0, { worktop: { overhangLeftMM: 20, overhangRightMM: 30, overhangFrontMM: 40, thicknessMM: 12 } }), cab('b', 600)]);
   assert.equal(worktopLength(run), 1250);
-  assert.equal(worktopDepth(run), 600);
   assert.deepEqual(worktopRect(run, 2400), { x: -20, y: 2400 - 870 - 12, w: 1250, h: 12 });
-});
-
-test('a sink and a hob standing over the run are its cut-outs; one beside it is not', () => {
-  const units = [cab('a', 0), cab('b', 600), cab('c', 1200)];
-  const [run] = worktopRuns(units);
-  const sink: WallUnit = { leftMM: 50, widthMM: 500, bottomMM: 900, heightMM: 200, spec: { kind: 'sink' } };
-  const hob: WallUnit = { leftMM: 1200, widthMM: 600, bottomMM: 900, heightMM: 10, spec: { kind: 'hob' } };
-  const away: WallUnit = { leftMM: 2500, widthMM: 600, bottomMM: 900, heightMM: 10, spec: { kind: 'hob' } };
-  assert.deepEqual(worktopCutouts(run, [...units, sink, hob, away]), [{ kind: 'sink', widthMM: 500 }, { kind: 'hob', widthMM: 600 }]);
 });
 
 test('a wall cabinet carries no worktop', () => {

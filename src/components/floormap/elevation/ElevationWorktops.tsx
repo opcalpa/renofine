@@ -28,8 +28,7 @@ interface Props {
   zoom: number;
 }
 
-/** Exported so Bänkskivedetaljer reads the run exactly as it is drawn. */
-export function wallUnitsOf(objects: FloorMapShape[], wall: FloorMapShape, wallHeightMM: number, scale = 1, wallX = 0, wallY = 0): WallUnit[] {
+function wallUnitsOf(objects: FloorMapShape[], wall: FloorMapShape, wallHeightMM: number, scale = 1, wallX = 0, wallY = 0): WallUnit[] {
   const units: WallUnit[] = [];
   for (const o of objects) {
     const id = o.metadata?.isUnifiedObject ? (o.metadata.unifiedObjectId as string | undefined) : undefined;

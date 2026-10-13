@@ -8350,7 +8350,10 @@
     },
     "thicknessValue": "{{mm}} de grosor",
     "frontValue": "frente {{mm}}",
-    "endsValue": "extremos {{left}}/{{right}}"
+    "endsValue": "extremos {{left}}/{{right}}",
+    "pieces": "{{count}} piezas",
+    "overhangBack": "Vuelo de barra detrás",
+    "barValue": "barra {{mm}}"
   },
   "floorDetails": {
     "notChosen": "sin elegir",

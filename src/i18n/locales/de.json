@@ -8350,7 +8350,10 @@
     },
     "thicknessValue": "{{mm}} stark",
     "frontValue": "vorne {{mm}}",
-    "endsValue": "Enden {{left}}/{{right}}"
+    "endsValue": "Enden {{left}}/{{right}}",
+    "pieces": "{{count}} Teile",
+    "overhangBack": "Thekenüberstand hinten",
+    "barValue": "Theke {{mm}}"
   },
   "floorDetails": {
     "notChosen": "nicht gewählt",

@@ -28,8 +28,11 @@ export function usePlanWorktops(objects: FloorMapShape[]): SceneWorktop[] {
   }, [objects]);
 }
 
-/** The worktop a base unit carries, if it is part of a run; for the link from Objektdetaljer. */
-export function useWorktopOf(unitId: string | null): SceneWorktop | null {
+/**
+ * Every piece of the worktop these units belong to (two for an L), read from
+ * the current plan — what Bänkskivedetaljer and Objektdetaljer show.
+ */
+export function useWorktopGroup(unitIds: string[] | null): SceneWorktop[] {
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const objects = useMemo(
@@ -37,7 +40,11 @@ export function useWorktopOf(unitId: string | null): SceneWorktop | null {
     [shapes, planId]
   );
   const worktops = usePlanWorktops(objects);
-  return unitId ? worktops.find((w) => w.ids.includes(unitId)) ?? null : null;
+  return useMemo(() => {
+    if (!unitIds?.length) return [];
+    const hit = worktops.find((w) => w.groupIds.some((id) => unitIds.includes(id)));
+    return hit ? worktops.filter((w) => w.groupIds === hit.groupIds) : [];
+  }, [worktops, unitIds]);
 }
 
 const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolean }> = ({ w, zoom, showPattern }) => {
@@ -48,9 +55,6 @@ const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolea
   const look = slabLookOf(w.spec?.material);
   const fill = w.color ?? OBJECT_STYLE.tone;
   const hidden = { stroke: OBJECT_STYLE.ink, strokeWidth: OBJECT_STYLE.linePx.hidden * px, dash: OBJECT_STYLE.hiddenDashPx.map((v) => v * px), perfectDrawEnabled: false, listening: false };
-  const front = -D / 2 + w.unitsDepth * k;
-  const leftEdge = -L / 2 + (w.spec?.overhangLeftMM ?? 0) * k;
-  const rightEdge = L / 2 - (w.spec?.overhangRightMM ?? 0) * k;
   return (
     <Group x={w.centerX * k} y={w.centerY * k} rotation={w.rotationDeg} listening={false} name="plan-worktop">
       <Rect x={-L / 2} y={-D / 2} width={L} height={D} fill={fill} perfectDrawEnabled={false} />
@@ -67,10 +71,9 @@ const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolea
           }}
         />
       )}
-      {w.joints.map((j) => (
-        <Line key={j} points={[j * k, -D / 2, j * k, front]} {...hidden} />
+      {w.hidden.map(([x1, y1, x2, y2], i) => (
+        <Line key={i} points={[x1 * k, y1 * k, x2 * k, y2 * k]} {...hidden} />
       ))}
-      {front < D / 2 - px && <Line points={[leftEdge, front, rightEdge, front]} {...hidden} />}
       <Rect
         x={-L / 2}
         y={-D / 2}

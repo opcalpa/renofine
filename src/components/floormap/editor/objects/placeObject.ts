@@ -20,6 +20,9 @@ export interface ObjectPlacement {
   wallRelative: FloorMapShape['wallRelative'] | null;
 }
 
+/** How far from a wall a free unit still turns to stand parallel to it, mm. */
+const PARALLEL_REACH_MM = 6000;
+
 /** Capture margin beyond the flush distance: max(20 screen px, 150 mm). */
 export function objectCaptureMargin(): number {
   const zoom = useFloorMapStore.getState().viewState.zoom || 1;
@@ -34,8 +37,8 @@ export function computeObjectPlacement(
 ): ObjectPlacement | null {
   const def = getUnifiedObjectById(definitionId);
   if (!def) return null;
+  const store = useFloorMapStore.getState();
   if (!suppressSnap) {
-    const store = useFloorMapStore.getState();
     const snapped = trySnapObjectToWall(
       def,
       world,
@@ -45,7 +48,10 @@ export function computeObjectPlacement(
     );
     if (snapped) return snapped;
   }
-  return { center: world, rotation: 0, wallRelative: null };
+  // Out in the room (a kitchen island): where it is dropped, but turned like
+  // the nearest wall, so it stands square to the room instead of 3° off.
+  const square = trySnapObjectToWall(def, world, store.shapes, store.currentPlanId, mmToWorld(PARALLEL_REACH_MM));
+  return { center: world, rotation: square?.rotation ?? 0, wallRelative: null };
 }
 
 /**

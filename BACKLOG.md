@@ -12396,7 +12396,7 @@ Bänkskivedetaljer. Kortet klart; hörn/öar och kaplista i sina egna kort.
 
 ---
 id: worktop-corners-and-islands
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, kök, bänkskiva, pelare-smart, carl-request]
 created: 2026-10-13
@@ -12417,6 +12417,17 @@ går att rita manuellt som egna skivor (se `custom-slabs-in-every-material`); sn
 närmaste vägg ja, så länge exakta avstånd kan anges för hand. **Motbevisförsök:** kan vägg-id räcka om
 öar är sällsynta hos våra användare? Nej, köksön är standardfrågan i varje nytt kök, och felet syns
 direkt (skiva saknas eller står snett).
+
+**Klart 2026-10-13 (arbetshästen):** `3d/utils/sceneWorktops.ts` är nu EN räknare för plan, 3D och panel:
+rader (vägg eller fri rygglinje) → öar (två rader rygg mot rygg inom 30 mm = en skiva över båda) → barhäng
+(`overhangBackMM`, bara en fri rad som står ensam, fältet "Barhäng bak" syns då) → hörn (två vinkelräta rader
+som överlappar: den som bara når in med sitt överhäng kapas till den andras kant, båda i samma grupp =
+`groupIds`, panelen visar "2 bitar" och längderna "1 800 + 1 180"). Dolda linjer räknas generellt ur skåpens
+kanter inom skivan (skarvar, fronter, linjen där två rader möts), urtag ur diskho/häll inom skivan. Panelen
+kräver ingen vägg längre. Fria skåp vrids parallellt med närmaste vägg inom 6 m (bara objekt som hör till vägg,
+inte lösa möbler); avstånden syns med de blå hjälplinjerna vid drag. Enhetstester för ö, barhäng, hörn,
+urtag och dolda linjer. **Inte gjort:** paketobjektet "Köksö" (vänta på om det behövs: två skåp + ⌥K ger
+samma sak), exakta avståndsfält (i `custom-slabs-in-every-material`).
 
 ---
 id: worktop-cut-list-sheet

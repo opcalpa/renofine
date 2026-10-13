@@ -220,10 +220,10 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
         <WorktopMesh
           key={w.ids.join('|')}
           worktop={w}
-          isSelected={!!worktopIds && w.ids.some((id) => worktopIds.includes(id))}
+          isSelected={!!worktopIds && w.groupIds.some((id) => worktopIds.includes(id))}
           onClick={() => {
             selectShape(null);
-            useEditorUiStore.getState().setWorktopDetailsIds(w.ids);
+            useEditorUiStore.getState().setWorktopDetailsIds(w.groupIds);
           }}
         />
       ))}

@@ -9064,7 +9064,10 @@
     },
     "thicknessValue": "{{mm}} thick",
     "frontValue": "front {{mm}}",
-    "endsValue": "ends {{left}}/{{right}}"
+    "endsValue": "ends {{left}}/{{right}}",
+    "pieces": "{{count}} pieces",
+    "overhangBack": "Bar overhang at back",
+    "barValue": "bar {{mm}}"
   },
   "floorDetails": {
     "notChosen": "not chosen",

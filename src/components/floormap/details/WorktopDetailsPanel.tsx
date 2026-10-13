@@ -6,7 +6,7 @@
  * one undo step.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { useFloorMapStore } from '../store';
@@ -16,15 +16,11 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { paletteChip } from '../utils/paintPalettes';
-import { wallUnitsOf } from '../elevation/ElevationWorktops';
+import { useWorktopGroup } from '../editor/render/WorktopsPlan';
 import {
   WORKTOP_MATERIALS,
   WORKTOP_OVERHANG_FRONT_MM,
   worktopColor,
-  worktopCutouts,
-  worktopDepth,
-  worktopLength,
-  worktopRuns,
   worktopThickness,
   type WorktopSpec,
 } from '../elevation/worktops';
@@ -42,17 +38,10 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const close = () => useEditorUiStore.getState().setWorktopDetailsIds(null);
   const panelRef = useRef<HTMLElement>(null);
 
-  // The run as it is drawn now: a unit added to or dragged out of it changes what the panel edits.
-  const found = useMemo(() => {
-    if (!ids?.length) return null;
-    const anchor = shapes.find((s) => ids.includes(s.id) && s.wallRelative);
-    const wallId = anchor?.wallRelative?.wallId;
-    const wall = wallId ? shapes.find((s) => s.id === wallId) : undefined;
-    if (!anchor || !wall) return null;
-    const units = wallUnitsOf(shapes.filter((s) => s.wallRelative?.wallId === wallId), wall, wall.heightMM ?? 2400);
-    const run = worktopRuns(units).find((r) => r.ids.includes(anchor.id));
-    return run ? { run, cutouts: worktopCutouts(run, units) } : null;
-  }, [ids, shapes]);
+  // The worktop as it is drawn now, all its pieces: a unit added to or dragged
+  // out of a row changes what the panel edits.
+  const pieces = useWorktopGroup(ids);
+  const found = pieces.length ? pieces : null;
 
   useEffect(() => {
     if (ids && !found) close();
@@ -75,14 +64,16 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   }, [ids]);
 
   if (!found) return null;
-  const { run, cutouts } = found;
-  const spec = run.spec ?? {};
+  const first = found[0];
+  const groupIds = first.groupIds;
+  const cutouts = found.flatMap((p) => p.cutouts);
+  const spec = first.spec ?? {};
   const disabled = !!isReadOnly;
 
   const set = (patch: Partial<WorktopSpec>) =>
     transaction(t('worktopDetails.undo', 'Ändra bänkskiva'), () => {
       const next: WorktopSpec = { ...spec, ...patch };
-      for (const id of run.ids) {
+      for (const id of groupIds) {
         const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
         if (shape) execute('shape.update', { id, updates: { metadata: { ...shape.metadata, worktop: next } } });
       }
@@ -116,9 +107,12 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold text-gray-900">{t('worktopDetails.worktop', 'Bänkskiva')}</h3>
           <p className="truncate text-xs text-gray-500" data-testid="worktop-details-size">
-            {mm(worktopLength(run))} × {mm(worktopDepth(run))} × {mm(worktopThickness(spec))} mm
+            {found.map((p) => mm(p.length)).join(' + ')} × {mm(first.depth)} × {mm(worktopThickness(spec))} mm
           </p>
-          <p className="truncate text-xs text-gray-500">{t('worktopDetails.overUnits', 'över {{count}} skåp', { count: run.ids.length })}</p>
+          <p className="truncate text-xs text-gray-500">
+            {found.length > 1 && `${t('worktopDetails.pieces', '{{count}} bitar', { count: found.length })} · `}
+            {t('worktopDetails.overUnits', 'över {{count}} skåp', { count: groupIds.length })}
+          </p>
         </div>
         <button
           type="button"
@@ -171,6 +165,7 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
               t('worktopDetails.thicknessValue', '{{mm}} tjock', { mm: mm(worktopThickness(spec)) }),
               t('worktopDetails.frontValue', 'fram {{mm}}', { mm: mm(front) }),
               left || right ? t('worktopDetails.endsValue', 'ändar {{left}}/{{right}}', { left: mm(left), right: mm(right) }) : null,
+              spec.overhangBackMM ? t('worktopDetails.barValue', 'barhäng {{mm}}', { mm: mm(spec.overhangBackMM) }) : null,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -182,6 +177,9 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
               <MmField label={t('worktopDetails.overhangFront', 'Överhäng fram')} value={front} min={0} disabled={disabled} testId="worktop-overhang-front" onCommit={(v) => set({ overhangFrontMM: v })} />
               <MmField label={t('worktopDetails.overhangLeft', 'Vänster ände')} value={left} min={0} disabled={disabled} testId="worktop-overhang-left" onCommit={(v) => set({ overhangLeftMM: v })} />
               <MmField label={t('worktopDetails.overhangRight', 'Höger ände')} value={right} min={0} disabled={disabled} testId="worktop-overhang-right" onCommit={(v) => set({ overhangRightMM: v })} />
+              {first.canBar && (
+                <MmField label={t('worktopDetails.overhangBack', 'Barhäng bak')} value={spec.overhangBackMM ?? 0} min={0} disabled={disabled} testId="worktop-overhang-back" onCommit={(v) => set({ overhangBackMM: v })} />
+              )}
             </div>
           </Row>
 

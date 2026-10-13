@@ -1,18 +1,24 @@
 /**
- * The worktops in 3D, counted from the same runs as the wall view: base units
- * against one wall, turned the same way, edge to edge. Each run gets one slab
- * over the units, as deep as the deepest unit plus the front overhang, past
- * the ends by the end overhangs.
+ * The worktops of a plan, counted from its base units — one calculation for
+ * plan, 3D and Bänkskivedetaljer:
  *
- * Works in the units' own frame: `u` runs along the fronts (left to right as
+ * - a ROW is base units turned the same way, edge to edge, against one wall
+ *   (or, free in the room, standing on one back line);
+ * - two rows BACK TO BACK are an island: one slab over both;
+ * - a free row standing alone may have a bar overhang at its back;
+ * - two rows meeting at a CORNER are one worktop in two pieces: the piece that
+ *   only reaches into the other is cut back to its edge, so they meet at a
+ *   joint instead of lying on top of each other.
+ *
+ * Each slab works in its own frame: `u` runs along the fronts (left to right as
  * you face them, as the wall view draws them), `n` points out of the fronts.
+ * Lines and cut-outs are given in that frame, from the slab's centre.
  */
 
 import type { SceneObject } from './sceneObjects';
 import {
   WORKTOP_OVERHANG_FRONT_MM,
   worktopColor,
-  worktopLength,
   worktopRuns,
   worktopThickness,
   type WallUnit,
@@ -20,8 +26,10 @@ import {
 } from '../../elevation/worktops';
 
 export interface SceneWorktop {
-  /** The base units it rests on — what Bänkskivedetaljer edits. */
+  /** The base units under this piece. */
   ids: string[];
+  /** Every unit of the whole worktop (both pieces of an L, both rows of an island) — what Bänkskivedetaljer edits. */
+  groupIds: string[];
   centerX: number;
   centerY: number;
   /** Underside above the floor, mm. */
@@ -33,29 +41,66 @@ export interface SceneWorktop {
   rotationDeg: number;
   color: string | null;
   spec?: WorktopSpec;
-  /** Where one unit meets the next, mm along the slab from its centre (left negative). */
-  joints: number[];
-  /** How deep the units under it reach from its back edge; the rest is the front overhang. */
-  unitsDepth: number;
+  /** The units' edges under the slab (joints, fronts, the line two rows meet on): [x1, y1, x2, y2], y + toward the front. */
+  hidden: [number, number, number, number][];
+  /** Sinks and hobs set into it. */
+  cutouts: { kind: 'sink' | 'hob'; widthMM: number }[];
+  /** A free row standing alone: its back can reach out as a bar. */
+  canBar: boolean;
+}
+
+type Pt = { x: number; y: number };
+type Unit = WallUnit & { back: number };
+
+interface Slab {
+  rot: number;
+  u: Pt;
+  n: Pt;
+  /** Along u: left and right edge. Along n: back and front edge. */
+  a0: number;
+  a1: number;
+  o0: number;
+  o1: number;
+  free: boolean;
+  merged: boolean;
+  ids: string[];
+  /** The units' footprints, as world corners. */
+  rects: Pt[][];
+  bottom: number;
+  spec?: WorktopSpec;
 }
 
 const norm = (deg: number) => ((Math.round(deg) % 360) + 360) % 360;
+const frame = (rot: number) => {
+  const th = (-rot * Math.PI) / 180;
+  return { u: { x: Math.cos(th), y: -Math.sin(th) }, n: { x: Math.sin(th), y: Math.cos(th) } };
+};
+const dot = (p: Pt, v: Pt) => p.x * v.x + p.y * v.y;
+const corners = (s: Slab): Pt[] =>
+  [
+    [s.a0, s.o0],
+    [s.a1, s.o0],
+    [s.a1, s.o1],
+    [s.a0, s.o1],
+  ].map(([a, o]) => ({ x: s.u.x * a + s.n.x * o, y: s.u.y * a + s.n.y * o }));
+const range = (pts: Pt[], v: Pt): [number, number] => {
+  const d = pts.map((p) => dot(p, v));
+  return [Math.min(...d), Math.max(...d)];
+};
 
-export function sceneWorktops(objects: SceneObject[]): SceneWorktop[] {
-  // Group by wall and direction; free-standing units by direction and the line their backs stand on.
-  const groups = new Map<string, { rot: number; units: (WallUnit & { back: number })[] }>();
+/** Rows of base units, one slab each, before islands and corners are joined. */
+function rows(objects: SceneObject[]): Slab[] {
+  const groups = new Map<string, { rot: number; free: boolean; units: Unit[]; objs: Map<string, SceneObject> }>();
   for (const o of objects) {
     const rot = norm(o.rotationDeg);
-    const th = (-rot * Math.PI) / 180;
-    const u = { x: Math.cos(th), y: -Math.sin(th) };
-    const n = { x: Math.sin(th), y: Math.cos(th) };
-    const along = o.centerX * u.x + o.centerY * u.y;
-    const back = o.centerX * n.x + o.centerY * n.y - o.depth / 2;
+    const { u, n } = frame(rot);
+    const c = { x: o.centerX, y: o.centerY };
+    const back = dot(c, n) - o.depth / 2;
     const key = `${o.wallId ?? `free:${Math.round(back / 50)}`}:${rot}`;
-    const g = groups.get(key) ?? { rot, units: [] };
+    const g = groups.get(key) ?? { rot, free: !o.wallId, units: [], objs: new Map() };
     g.units.push({
       id: o.id,
-      leftMM: along - o.width / 2,
+      leftMM: dot(c, u) - o.width / 2,
       widthMM: o.width,
       bottomMM: o.bottom,
       heightMM: o.height,
@@ -64,36 +109,199 @@ export function sceneWorktops(objects: SceneObject[]): SceneWorktop[] {
       worktop: o.worktop,
       back,
     });
+    g.objs.set(o.id, o);
     groups.set(key, g);
   }
 
-  const out: SceneWorktop[] = [];
-  for (const { rot, units } of groups.values()) {
-    const th = (-rot * Math.PI) / 180;
-    const u = { x: Math.cos(th), y: -Math.sin(th) };
-    const n = { x: Math.sin(th), y: Math.cos(th) };
+  const out: Slab[] = [];
+  for (const { rot, free, units, objs } of groups.values()) {
+    const { u, n } = frame(rot);
     for (const run of worktopRuns(units)) {
-      const backs = units.filter((x) => x.id && run.ids.includes(x.id)).map((x) => x.back);
-      const back = Math.min(...backs);
-      const depth = run.depthMM + (run.spec?.overhangFrontMM ?? WORKTOP_OVERHANG_FRONT_MM);
-      const length = worktopLength(run);
-      const alongMid = run.leftMM - (run.spec?.overhangLeftMM ?? 0) + length / 2;
-      const outMid = back + depth / 2;
-      const runUnits = units.filter((x) => x.id && run.ids.includes(x.id)).sort((a, b) => a.leftMM - b.leftMM);
-      const joints = runUnits.slice(1).map((x) => x.leftMM - alongMid);
+      const mine = units.filter((x) => x.id && run.ids.includes(x.id));
+      const back = Math.min(...mine.map((x) => x.back));
       out.push({
+        rot,
+        u,
+        n,
+        a0: run.leftMM - (run.spec?.overhangLeftMM ?? 0),
+        a1: run.leftMM + run.widthMM + (run.spec?.overhangRightMM ?? 0),
+        o0: back,
+        o1: back + run.depthMM + (run.spec?.overhangFrontMM ?? WORKTOP_OVERHANG_FRONT_MM),
+        free,
+        merged: false,
         ids: run.ids,
-        centerX: u.x * alongMid + n.x * outMid,
-        centerY: u.y * alongMid + n.y * outMid,
+        rects: run.ids.map((id) => {
+          const o = objs.get(id)!;
+          const ou = frame(norm(o.rotationDeg));
+          const c = { x: o.centerX, y: o.centerY };
+          return [
+            [-1, -1],
+            [1, -1],
+            [1, 1],
+            [-1, 1],
+          ].map(([i, j]) => ({
+            x: c.x + (ou.u.x * i * o.width + ou.n.x * j * o.depth) / 2,
+            y: c.y + (ou.u.y * i * o.width + ou.n.y * j * o.depth) / 2,
+          }));
+        }),
         bottom: run.bottomMM,
+        spec: run.spec,
+      });
+    }
+  }
+  return out;
+}
+
+/** How close two back lines must be to count as one, mm. */
+const BACK_TOUCH_MM = 30;
+
+/** Two rows back to back become one island slab, in the first row's frame. */
+function joinIslands(slabs: Slab[]): Slab[] {
+  const out = [...slabs];
+  for (let i = 0; i < out.length; i++) {
+    for (let j = i + 1; j < out.length; j++) {
+      const a = out[i], b = out[j];
+      if ((a.rot - b.rot + 360) % 360 !== 180 || Math.abs(a.bottom - b.bottom) > 50) continue;
+      const bc = corners(b);
+      const [ba0, ba1] = range(bc, a.u);
+      const [bo0, bo1] = range(bc, a.n);
+      if (Math.abs(bo1 - a.o0) > BACK_TOUCH_MM || Math.min(ba1, a.a1) - Math.max(ba0, a.a0) <= 0) continue;
+      out[i] = {
+        ...a,
+        a0: Math.min(a.a0, ba0),
+        a1: Math.max(a.a1, ba1),
+        o0: bo0,
+        merged: true,
+        ids: [...a.ids, ...b.ids],
+        rects: [...a.rects, ...b.rects],
+        bottom: Math.max(a.bottom, b.bottom),
+        spec: a.spec ?? b.spec,
+      };
+      out.splice(j, 1);
+      j = i;
+    }
+  }
+  return out;
+}
+
+/**
+ * Rows meeting at a corner: the piece that reaches only a little into the
+ * other (its front overhang's worth) is cut back to the other's edge.
+ * Returns the groups (indexes of pieces that make one worktop).
+ */
+function joinCorners(slabs: Slab[]): number[][] {
+  const parent = slabs.map((_, i) => i);
+  const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (let i = 0; i < slabs.length; i++) {
+    for (let j = 0; j < slabs.length; j++) {
+      if (i === j) continue;
+      const a = slabs[i], b = slabs[j];
+      const turn = (a.rot - b.rot + 360) % 360;
+      if ((turn !== 90 && turn !== 270) || Math.abs(a.bottom - b.bottom) > 50) continue;
+      // a's footprint in b's frame.
+      const ac = corners(a);
+      const [aa0, aa1] = range(ac, b.u);
+      const [ao0, ao1] = range(ac, b.n);
+      if (Math.min(ao1, b.o1) - Math.max(ao0, b.o0) <= 1) continue;
+      const lo = Math.max(aa0, b.a0), hi = Math.min(aa1, b.a1);
+      if (hi - lo <= 1) continue;
+      // b's footprint in a's frame: how far a reaches into b along a.
+      const [ba0, ba1] = range(corners(b), a.u);
+      const aOverlap = Math.min(ba1, a.a1) - Math.max(ba0, a.a0);
+      // Cut the piece that only reaches in by a little; the other runs through the corner.
+      if (hi - lo > aOverlap) continue;
+      if (lo <= b.a0 + 1) b.a0 = hi;
+      else if (hi >= b.a1 - 1) b.a1 = lo;
+      else continue;
+      parent[find(j)] = find(i);
+    }
+  }
+  const groups = new Map<number, number[]>();
+  slabs.forEach((_, i) => groups.set(find(i), [...(groups.get(find(i)) ?? []), i]));
+  return [...groups.values()];
+}
+
+/** Liang–Barsky: the part of a segment inside [x0, x1] × [y0, y1], or null. */
+function clip(x1: number, y1: number, x2: number, y2: number, bx: number, by: number): [number, number, number, number] | null {
+  let t0 = 0, t1 = 1;
+  const dx = x2 - x1, dy = y2 - y1;
+  for (const [p, q] of [[-dx, x1 + bx], [dx, bx - x1], [-dy, y1 + by], [dy, by - y1]]) {
+    if (Math.abs(p) < 1e-9) {
+      if (q < 0) return null;
+      continue;
+    }
+    const r = q / p;
+    if (p < 0) t0 = Math.max(t0, r);
+    else t1 = Math.min(t1, r);
+    if (t0 > t1) return null;
+  }
+  return [x1 + t0 * dx, y1 + t0 * dy, x1 + t1 * dx, y1 + t1 * dy];
+}
+
+/** The units' edges in the slab's frame, once each, without those lying on its own outline. */
+function hiddenLines(s: Slab): SceneWorktop['hidden'] {
+  const ca = (s.a0 + s.a1) / 2, co = (s.o0 + s.o1) / 2;
+  const hx = (s.a1 - s.a0) / 2, hy = (s.o1 - s.o0) / 2;
+  const local = (p: Pt) => ({ x: dot(p, s.u) - ca, y: dot(p, s.n) - co });
+  const seen = new Set<string>();
+  const out: SceneWorktop['hidden'] = [];
+  const near = (a: number, b: number) => Math.abs(a - b) < 2;
+  for (const r of s.rects) {
+    const pts = r.map(local);
+    for (let k = 0; k < 4; k++) {
+      const p = pts[k], q = pts[(k + 1) % 4];
+      const c = clip(p.x, p.y, q.x, q.y, hx, hy);
+      if (!c) continue;
+      const [x1, y1, x2, y2] = c;
+      if (Math.hypot(x2 - x1, y2 - y1) < 5) continue;
+      const onEdge = (near(x1, x2) && (near(Math.abs(x1), hx))) || (near(y1, y2) && near(Math.abs(y1), hy));
+      if (onEdge) continue;
+      const key = [Math.round(Math.min(x1, x2)), Math.round(Math.min(y1, y2)), Math.round(Math.max(x1, x2)), Math.round(Math.max(y1, y2))].join(',');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push([x1, y1, x2, y2]);
+    }
+  }
+  return out;
+}
+
+export function sceneWorktops(objects: SceneObject[]): SceneWorktop[] {
+  const slabs = joinIslands(rows(objects));
+  // A free row standing alone: its back may reach out as a bar.
+  for (const s of slabs) if (s.free && !s.merged) s.o0 -= s.spec?.overhangBackMM ?? 0;
+  const groups = joinCorners(slabs);
+
+  const fixtures = objects.filter((o) => o.spec?.kind === 'sink' || o.spec?.kind === 'hob');
+  const out: SceneWorktop[] = [];
+  for (const group of groups) {
+    const pieces = group.map((i) => slabs[i]);
+    const spec = pieces.find((p) => p.spec)?.spec;
+    const groupIds = pieces.flatMap((p) => p.ids);
+    for (const s of pieces) {
+      const ca = (s.a0 + s.a1) / 2, co = (s.o0 + s.o1) / 2;
+      const length = s.a1 - s.a0, depth = s.o1 - s.o0;
+      const cutouts = fixtures
+        .filter((f) => {
+          const c = { x: f.centerX, y: f.centerY };
+          return Math.abs(dot(c, s.u) - ca) < length / 2 && Math.abs(dot(c, s.n) - co) < depth / 2;
+        })
+        .sort((p, q) => dot({ x: p.centerX, y: p.centerY }, s.u) - dot({ x: q.centerX, y: q.centerY }, s.u))
+        .map((f) => ({ kind: f.spec!.kind as 'sink' | 'hob', widthMM: Math.round(f.width) }));
+      out.push({
+        ids: s.ids,
+        groupIds,
+        centerX: s.u.x * ca + s.n.x * co,
+        centerY: s.u.y * ca + s.n.y * co,
+        bottom: s.bottom,
         length,
         depth,
-        thickness: worktopThickness(run.spec),
-        rotationDeg: rot,
-        color: worktopColor(run.spec),
-        spec: run.spec,
-        joints,
-        unitsDepth: run.depthMM,
+        thickness: worktopThickness(spec),
+        rotationDeg: s.rot,
+        color: worktopColor(spec),
+        spec,
+        hidden: hiddenLines(s),
+        cutouts,
+        canBar: s.free && !s.merged && pieces.length === 1,
       });
     }
   }

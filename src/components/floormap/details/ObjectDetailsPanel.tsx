@@ -10,7 +10,7 @@
  * while it changes.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Circle, Copy, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -38,7 +38,7 @@ import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
 import { paletteChip } from '../utils/paintPalettes';
 import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
-import { useWorktopOf } from '../editor/render/WorktopsPlan';
+import { useWorktopGroup } from '../editor/render/WorktopsPlan';
 import { slabSwatchUrl } from '../canvas/utils/slabPattern';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
@@ -246,7 +246,9 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   // Capture phase, so the panel closes before the wall view's own Escape
   // (which would close the whole wall view) sees the key.
   useSidePanel(!!shape && !!size);
-  const worktop = useWorktopOf(shape?.id ?? null);
+  const worktopIds = useMemo(() => (shape ? [shape.id] : null), [shape?.id]);
+  const worktopPieces = useWorktopGroup(worktopIds);
+  const worktop = worktopPieces[0] ?? null;
 
   useEffect(() => {
     if (!id) return;
@@ -483,13 +485,13 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             label={t('worktopDetails.worktop', 'Bänkskiva')}
             value={[
               worktop.spec?.material ? t(`worktopDetails.materials.${worktop.spec.material}`, worktop.spec.material) : null,
-              `${Math.round(worktop.length).toLocaleString('sv-SE')} mm`,
+              `${Math.round(worktopPieces.reduce((n, p) => n + p.length, 0)).toLocaleString('sv-SE')} mm`,
             ]
               .filter(Boolean)
               .join(' · ')}
             swatch={worktop.color ? `url("${slabSwatchUrl(worktop.spec?.material, worktop.color, 36)}") center / cover, ${worktop.color}` : undefined}
             open={false}
-            onToggle={() => useEditorUiStore.getState().setWorktopDetailsIds(worktop.ids)}
+            onToggle={() => useEditorUiStore.getState().setWorktopDetailsIds(worktop.groupIds)}
           >
             {null}
           </Row>

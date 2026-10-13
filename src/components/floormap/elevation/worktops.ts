@@ -57,6 +57,8 @@ export interface WorktopSpec {
   /** Past the run's ends, as drawn in the wall view. */
   overhangLeftMM?: number;
   overhangRightMM?: number;
+  /** A free-standing row's bar: how far the top reaches out past the backs. */
+  overhangBackMM?: number;
 }
 
 export const WORKTOP_OVERHANG_FRONT_MM = 20;
@@ -110,7 +112,6 @@ export interface Worktop {
 /** Length as the snickare orders it: the run plus both end overhangs. */
 export const worktopLength = (w: Worktop) =>
   w.widthMM + (w.spec?.overhangLeftMM ?? 0) + (w.spec?.overhangRightMM ?? 0);
-export const worktopDepth = (w: Worktop) => w.depthMM + (w.spec?.overhangFrontMM ?? WORKTOP_OVERHANG_FRONT_MM);
 
 /** Runs of units closer than RUN_GAP_MM, left to right. */
 function runsOf(units: WallUnit[]): WallUnit[][] {
@@ -164,15 +165,6 @@ export function worktopRuns(units: WallUnit[]): Worktop[] {
     cur.spec ??= u.worktop;
   }
   return runs;
-}
-
-/** What is set into the worktop: sinks and hobs whose middle stands over the run. */
-export function worktopCutouts(run: Worktop, units: WallUnit[]): { kind: 'sink' | 'hob'; widthMM: number }[] {
-  const right = run.leftMM + run.widthMM;
-  return units
-    .filter((u) => (u.spec?.kind === 'sink' || u.spec?.kind === 'hob') && u.leftMM + u.widthMM / 2 > run.leftMM && u.leftMM + u.widthMM / 2 < right)
-    .sort((a, b) => a.leftMM - b.leftMM)
-    .map((u) => ({ kind: u.spec!.kind as 'sink' | 'hob', widthMM: Math.round(u.widthMM) }));
 }
 
 /** The worktop's box in wall millimetres, origin at the wall's top-left (y down). */

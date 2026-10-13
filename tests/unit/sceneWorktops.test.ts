@@ -46,8 +46,63 @@ test('different walls never share a slab; wall cabinets get none', () => {
   assert.deepEqual(ws.map((w) => w.ids), [['a'], ['b']]);
 });
 
-test('the joints between units, from the slab centre, for the dashed lines in plan', () => {
-  const [w] = sceneWorktops([unit('a', 300, 300), unit('b', 900, 300), unit('c', 1500, 300)]);
-  assert.deepEqual(w.joints.map(Math.round), [-300, 300]);
-  assert.equal(w.unitsDepth, 600);
+
+/** Rounded, each line from its lower end, so direction does not matter. */
+const hiddenAt = (w: { hidden: [number, number, number, number][] }) =>
+  w.hidden.map((l) => {
+    const [x1, y1, x2, y2] = l.map(Math.round);
+    return x1 < x2 || (x1 === x2 && y1 <= y2) ? [x1, y1, x2, y2] : [x2, y2, x1, y1];
+  });
+
+test('the units under the slab are hidden lines: the joints and the fronts under the overhang', () => {
+  const [w] = sceneWorktops([unit('a', 300, 300), unit('b', 900, 300)]);
+  // Slab: 1 200 × 620, centre (600, 310). The joint at x = 0 from the back (−310) to the fronts (290);
+  // the fronts from end to end (they lie on the slab's ends, not its outline).
+  assert.deepEqual(hiddenAt(w).sort(), [[-600, 290, 0, 290], [0, 290, 600, 290], [0, -310, 0, 290]].sort());
+});
+
+test('sinks and hobs over a slab are its cut-outs; one elsewhere is not', () => {
+  const sink = unit('s', 300, 400, { spec: { kind: 'sink' }, width: 500, bottom: 870, height: 200, wallId: undefined });
+  const hob = unit('h', 3000, 300, { spec: { kind: 'hob' }, bottom: 870, height: 10, wallId: undefined });
+  const [w] = sceneWorktops([unit('a', 300, 300), unit('b', 900, 300), sink, hob]);
+  assert.deepEqual(w.cutouts, [{ kind: 'sink', widthMM: 500 }]);
+});
+
+test('two rows back to back are one island slab over both', () => {
+  const ws = sceneWorktops([
+    unit('a', 300, 900, { wallId: undefined }),
+    unit('b', 900, 900, { wallId: undefined }),
+    unit('c', 300, 300, { wallId: undefined, rotationDeg: 180 }),
+    unit('d', 900, 300, { wallId: undefined, rotationDeg: 180 }),
+  ]);
+  assert.equal(ws.length, 1);
+  assert.deepEqual([...ws[0].ids].sort(), ['a', 'b', 'c', 'd']);
+  // 600 + 600 deep units, 20 overhang on each front.
+  assert.equal(Math.round(ws[0].depth), 1240);
+  assert.equal(Math.round(ws[0].length), 1200);
+  assert.equal(ws[0].canBar, false);
+});
+
+test('a free row alone can have a bar at its back', () => {
+  const [w] = sceneWorktops([unit('a', 300, 900, { wallId: undefined, worktop: { overhangBackMM: 300 } }), unit('b', 900, 900, { wallId: undefined })]);
+  assert.equal(w.canBar, true);
+  assert.equal(Math.round(w.depth), 920);
+});
+
+test('two rows meeting at a corner are one worktop in two pieces that meet at a joint', () => {
+  // Along the top wall (fronts +y), from the corner at x = 0; down the left wall (fronts +x), starting under the first.
+  const top = [unit('t1', 300, 300, { wallId: 'top' }), unit('t2', 900, 300, { wallId: 'top' })];
+  const left = [
+    unit('l1', 300, 900, { wallId: 'left', rotationDeg: 270 }),
+    unit('l2', 300, 1500, { wallId: 'left', rotationDeg: 270 }),
+  ];
+  const ws = sceneWorktops([...top, ...left]);
+  assert.equal(ws.length, 2);
+  assert.deepEqual([...ws[0].groupIds].sort(), ['l1', 'l2', 't1', 't2']);
+  const along = ws.find((w) => w.ids.includes('t1'))!;
+  const down = ws.find((w) => w.ids.includes('l1'))!;
+  // The top piece runs through the corner; the other is cut back to its front edge (y = 620).
+  assert.equal(Math.round(along.length), 1200);
+  assert.equal(Math.round(down.length), 1200 - 20);
+  assert.equal(Math.round(down.centerY - down.length / 2), 620);
 });
