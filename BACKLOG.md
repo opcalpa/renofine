@@ -12661,7 +12661,7 @@ namngivna, delade punkter i tiden. Efter samtalen: fråga om firmorna skickar re
 
 ---
 id: elevation-parity-jossi-kitchen-bathroom
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, väggvy, kök, badrum, facit, fran-test, pelare-basal, pelare-visuell]
 created: 2026-10-13
@@ -12712,3 +12712,131 @@ köks- och badrumsfirmor.
 **Motbevisförsök:** letade efter ett befintligt paritetskort (Kitchen.pdf, Bathroom, bokhylla, facit
 i backloggen). Det som finns är planfacit (`floorplan-facit-v3-korridor-wc`) och bladkort, inget
 som jämför väggvyerna element för element.
+
+**Utfört 2026-10-13 (arbetshästen).** Köket och badrummet ritade från noll i demot (inget sparat), som
+en användare gör det: släpp ur biblioteket, Bredd/Höjd/Från golv/Avstånd i Objektdetaljer, ⌥U,
+panelen för flera, Väggdetaljer, Golvdetaljer. Skripten och skärmbilder sida vid sida:
+`~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-13-facit-jossi/jamfor.html`.
+
+**Sju fel hittade och rättade på vägen** (e2e `planner-facit-jossi`, motprov: faller utan rättningarna):
+1. **Avstånd hoppade förbi grannen.** En granne som överlappade 3 mm räknades inte, så "0" flyttade
+   diskmaskinen över skåpet bredvid. Nu hör grannen till den sida dess mitt står på (`objectSnap.ts`).
+2. **Avstånd gick genom väggen** när man skrev mer än det fanns plats för. Nu stannar det vid nästa sak.
+3. **Släpp mot långväggen i ett hörn landade på sidoväggen.** Pekaren tätt mot väggen räknades som
+   långt bort. Nu vinner väggen lådan redan når, närmast pekaren (`objectModel.ts`).
+4. **20 mm skivor gick inte att skriva** (minst 50). Nu minst 10 mm i fälten; handtagen stannar på 50.
+5. **Väggvyn ritade små objekt uppblåsta till 20 px**, så ekhyllans skivor blev ~110 mm och bottenhyllan
+   gick genom golvet. Nu ritas de i verklig storlek; bara klickytan är minst 20 px.
+6. **Vägghängd kommod kunde inte få lådor** (allt över 50 mm räknades som överskåp). Nu gäller valet
+   under 1 m; standarden lådor från 600 gäller fortfarande bara på golvet.
+7. **Golvdetaljer loopade React** ("Maximum update depth") via ett instabilt store-urval i `PlanZones`.
+
+**Facit, köket:**
+| Element på bladet | Läge |
+|---|---|
+| Underskåp 800·600·600·600·800, 13 mm glipor | går (Bredd + Avstånd, efter fix 1) |
+| Lådor/luckor, diskbänksskåpet med luckor | går |
+| Integrerad DM, diskho med kran, stenskiva, sockel längs raden | går |
+| Smeg-ugn i ugnsskåpet | går fult: skåpets lådfront syns runt ugnen → [[kitchen-integrated-appliances-facit]] |
+| Uttag 1 140 över golv | går (Från golv); symbolen är två prickar → [[electrical-symbols-standard-and-switch-links]] |
+| Överskåp över raden, upp till toppskåpen | går (⌥U, sedan Höjd 1 000 på alla fem i panelen för flera) |
+| Kyl + frys i helhöjd med toppskåp | går fult: Frys finns bara som bänkfrys 850, höjden måste skrivas; inga dörrsvängar i planen → [[kitchen-integrated-appliances-facit]] |
+| Platsbyggd ekhylla, delare, öppna fack | går efter fix 3–5, men tio skivor i rätt ordning → [[site-built-shelf-as-one-object]] |
+| Fläkt i skåp, ventilationsgaller, glasvägg | går inte → [[kitchen-integrated-appliances-facit]] (galler, fläkt), glasvägg ej kort än |
+| Måttkedja 13·800·13·600… | går inte i väggvyn → [[elevation-dimension-chain-opening-spans]] |
+| Kökssoffan, detalj C 1:10 | ej prövat |
+
+**Facit, badrummet:**
+| Element på bladet | Läge |
+|---|---|
+| Nedsänkt tak, väggar 2 250 | går, men vägg för vägg (fyra gånger, inget "samma i resten av rummet" för höjd) |
+| Kakel i rutmönster till 1 950, målat ovanför, alla väggar | går (Nedre del + Samma i resten av rummet) |
+| Kaklad hylla bakom kommoden | går (eget objekt 150 djup) |
+| Vägghängd kommod med två lådor | går efter fix 6 |
+| Två tvättställ | går (ritas som skålar ovanpå, Jossis är nedsänkta) |
+| Spegel med två lampor | går fult (en låda som heter Spegel) → [[bathroom-wet-room-objects]] |
+| Vägghängd WC med spolplatta | går fult: golvstående toalett → [[bathroom-wet-room-objects]] |
+| Inbyggt badkar 1 450 × 700 | går (oval fristående i planen, låda i väggvyn) |
+| Duschset, takdusch, nischer, handdukstork | går inte → [[bathroom-wet-room-objects]] |
+| Dörr med svängriktning, uttag med höjdmått, golvvärme | går |
+| Vägglampor 2 050 CC, downlights i nedsänkt tak | går fult: taklampor ritas som 400 mm orange rutor över kommod och WC → [[plan-ceiling-lamps-cover-fixtures]] |
+
+**Slutsats:** köket går att rita så det läses som Jossis AA; badrummet går till hälften. Det som saknas
+är våtrumsobjekten och integrerade vitvaror, inte motorn.
+
+---
+id: kitchen-integrated-appliances-facit
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, kök, vitvaror, facit, pelare-basal]
+created: 2026-10-13
+---
+## Integrerade vitvaror ritas som Jossi ritar dem: ugn i skåpet, hög frys, dörrsvängar
+
+Från facit ([[elevation-parity-jossi-kitchen-bathroom]]), skärmbild `renofine-kok-AA.png` i
+`Design/Granskning/2026-10-13-facit-jossi/`.
+1. **Ugnen i ugnsskåpet:** ugnen ritas ovanpå skåpets lådfront, så en lådremsa syns ovanför och under
+   "U". På bladet ersätter ugnen fronten (en låda under). Förslag: en ugn som står i ett underskåp tar
+   över den delen av fronten i väggvyn och 3D.
+2. **Hög frys:** biblioteket har bara bänkfrys (850). Jossis kök har kyl och frys i helhöjd 600+600.
+   Förslag: Frys som typ med höjd 1 850 som val, eller "Frys hög" i biblioteket; ⌥U ger då toppskåp.
+3. **Dörrsvängar i planen** för kyl och frys (bladet ritar dem streckade). Förslag: samma sväng som
+   dörrar, tunn streckad, på helhöjdsskåp och kyl/frys.
+4. **Integrerade djup:** kyl/frys är 650 djupa och sticker ut 50 mm förbi raden; integrerade är 600.
+5. **Ventilationsgaller** i sockel och skåptopp, **fläkt i överskåp** (bladet: "prepare electricity inside
+   cupboard for kitchen fan"): en markering på fronten.
+**Motbevisförsök:** kollade [[kitchen-appliances-named-and-drawn]] (klart): det gav typbyte, DM-front,
+kran och ⌥U men inte ugn i skåp, hög frys eller svängar.
+
+---
+id: site-built-shelf-as-one-object
+status: todo
+priority: P3
+tags: [floorplanner, väggvy, kök, snickeri, facit, pelare-smart]
+created: 2026-10-13
+---
+## Platsbyggd hylla som ett objekt: sidor, hyllplan och delare ur ett mått
+
+Facit ([[elevation-parity-jossi-kitchen-bathroom]]): Jossis ekhylla höger om frysen gick att rita som
+tio egna objekt (två sidor, sex plan, en delare) i trä, och ser rätt ut i väggvyn efter dagens rättningar.
+Men det kräver rätt ordning (sidan mot väggen först, sedan planen, sedan andra sidan) och tio dialoger.
+**Förslag:** ett objekt "Platsbyggd hylla" med bredd/djup/höjd, skivtjocklek, antal fack och delare
+(vertikala, med avstånd), material. Väggvyn ritar skivorna, kaplistan räknar dem som bänkskivan.
+**Motbevisförsök:** `furniture_bookshelf` har hyllplan ur höjd men inga delare och är en lös möbel.
+Vänta på samtalen innan det byggs: är platsbyggt snickeri vanligt hos firmorna?
+
+---
+id: bathroom-wet-room-objects
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, badrum, bibliotek, facit, pelare-basal]
+created: 2026-10-13
+---
+## Våtrummets objekt: vägghängd WC, spolplatta, handdukstork, duschset, nisch, spegel
+
+Facit ([[elevation-parity-jossi-kitchen-bathroom]]), skärmbilder `renofine-badrum-AA.png` och `-DD.png`.
+Badrummet gick till hälften; resten är objekt som saknas, inte motorn:
+- **Vägghängd WC** (ritas i dag golvstående med cistern) och **spolplatta** på väggen ovanför.
+- **Handdukstork** (stegar på väggen, med höjd), **duschset** (stång + handdusch) och **takdusch**.
+- **Nisch**: ett urtag i väggen med mått (bladet: två nischer 300 höga över karet), syns i väggvyn och planen.
+- **Spegel** med lampor (i dag en låda som heter Spegel), **inbyggt badkar** med front i stället för ovalt kar.
+- Nedsänkta tvättställ i kommoden (i dag skålar ovanpå).
+**Motbevisförsök:** grep i biblioteket (`plumbing.ts`, `furniture.ts`): toalett, handfat, dusch, badkar,
+golvbrunn, tvättmaskin. Inget av ovan.
+
+---
+id: plan-ceiling-lamps-cover-fixtures
+status: todo
+priority: P2
+tags: [floorplanner, plan, el, tak, facit, pelare-visuell]
+created: 2026-10-13
+---
+## Taklampor i planen täcker kommod och WC med orange rutor
+
+Facit ([[elevation-parity-jossi-kitchen-bathroom]]), `renofine-badrum-plan.png`: sex taklampor (för
+Jossis downlights) ritas som 400 × 400 mm orangea rutor med kryss, ovanpå kommoden, toaletten och
+karet i "Alla lager". Jossi ritar downlights som små cirklar på ett eget takblad. "Gör inget fult."
+**Förslag:** taklampor ritas hårfint och litet (som SS-EN-symbolen) och utan fyllning; på Planritning
+dolda, på El & tak synliga. Hör ihop med [[electrical-symbols-standard-and-switch-links]] och
+[[plan-sheets-as-filters]].
+**Motbevisförsök:** är det bara Alla lager? Nej, rutan är objektets egen storlek och kategorifärg.
