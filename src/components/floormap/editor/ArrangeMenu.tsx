@@ -15,6 +15,7 @@ import {
   AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart,
   Paintbrush,
+  PanelTop,
 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { arrange, availableArrange, type ArrangeAction } from './objects/objectArrange';
@@ -35,6 +36,7 @@ const ITEMS: Array<{
   { action: 'distribute', code: 'KeyH', labelKey: 'arrange.distribute', fallback: 'Fördela jämnt', Icon: AlignHorizontalSpaceAround },
   { action: 'flush', code: 'KeyK', labelKey: 'arrange.flush', fallback: 'Kant i kant', Icon: AlignHorizontalDistributeCenter },
   { action: 'match', code: 'KeyM', labelKey: 'arrange.match', fallback: 'Som den första', Icon: Paintbrush },
+  { action: 'fill-above', code: 'KeyU', labelKey: 'arrange.fillAbove', fallback: 'Överskåp över raden', Icon: PanelTop },
 ];
 
 const shortcutText = (code: string) => `${isMac ? '⌥' : 'Alt+'}${code.slice(3)}`;
@@ -43,7 +45,7 @@ function run(action: ArrangeAction, t: TFunction): boolean {
   const { shapes, selectedShapeIds } = useFloorMapStore.getState();
   const item = ITEMS.find((i) => i.action === action)!;
   const selected = selectedShapeIds.map((id) => shapes.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s);
-  if (!availableArrange(selected).has(action)) return false;
+  if (!availableArrange(selected, shapes).has(action)) return false;
   arrange(action, selectedShapeIds, shapes, t(item.labelKey, item.fallback));
   return true;
 }
@@ -60,11 +62,16 @@ export function useArrangeShortcuts(enabled = true) {
       const item = ITEMS.find((i) => i.code === e.code);
       if (!item || useFloorMapStore.getState().selectedShapeIds.length < 2) return;
       e.preventDefault();
-      if (!run(item.action, t)) {
-        toast.message(t('arrange.notHere', 'Går inte med den här markeringen'), {
-          description: t('arrange.notHereHint', 'Ordna i rad kräver att alla står på samma vägg eller alla står fritt; fördela kräver minst tre.'),
+      if (run(item.action, t)) return;
+      if (item.action === 'fill-above') {
+        toast.message(t('arrange.fillAboveNone', 'Inget att fylla'), {
+          description: t('arrange.fillAboveNoneHint', 'Raden har redan något ovanför, eller markeringen är inga köksskåp mot en vägg.'),
         });
+        return;
       }
+      toast.message(t('arrange.notHere', 'Går inte med den här markeringen'), {
+        description: t('arrange.notHereHint', 'Ordna i rad kräver att alla står på samma vägg eller alla står fritt; fördela kräver minst tre.'),
+      });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -77,7 +84,7 @@ export function ArrangeMenuItems({ itemClass, onDone }: { itemClass: string; onD
   const shapes = useFloorMapStore((s) => s.shapes);
   const ids = useFloorMapStore((s) => s.selectedShapeIds);
   const selected = ids.map((id) => shapes.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s);
-  const available = availableArrange(selected);
+  const available = availableArrange(selected, shapes);
   if (!available.size) return null;
   return (
     <>

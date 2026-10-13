@@ -12060,7 +12060,7 @@ indelning gör att ritningen inte ser ut som köket man beställt.
 
 ---
 id: kitchen-appliances-named-and-drawn
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, väggvy, kök, vitvaror, import, fran-test, pelare-basal]
 created: 2026-10-13
@@ -12100,7 +12100,11 @@ Objektdetaljer och i panelen för flera (`details/ObjectTypeRow.tsx`, `editor/ob
 och plats behålls; höjd och höjd över golv blir den nya typens (importen vet dem aldrig); ett namn ingen valt
 ("Vitvara", typens eget) byts, ett eget namn står kvar. Ett ångra-steg, även för flera. Punkt 2–4 fanns redan i
 grammatiken (kodläst + skärmbild): integrerad diskmaskin = skåplucka med DM, diskhon har kran, ugnen lucka, hällen
-en kant i bänkskivan. **Kvar:** 5 "Fyll raden" med överskåp, 6 helhöjdsskåp med toppskåp.
+en kant i bänkskivan. **Natten forts.:** 5 och 6 byggda som Ordna-åtgärden **"Överskåp över raden"** (⌥U, `editor/objects/fillRowAbove.ts`):
+ett överskåp per köksenhet på golvet, lika brett, 1 400 från golvet; över en häll en köksfläkt; över ett högskåp/kyl
+ett toppskåp upp till taket (om ≥ 250 mm); platser med något ovanför lämnas, så två körningar ger inget dubbelt.
+De nya överskåpen blir markerade (justera höjd på alla direkt). e2e i `planner-kitchen-row`. Kortet är därmed klart
+utom ev. polering efter Carls test.
 
 ---
 id: cabinet-plinth-height-and-run
@@ -12259,7 +12263,7 @@ Kundvyn, utan att kunna redigera. Bygger på dagsljus och fronter.
 
 ---
 id: planner-feeds-estimate-verify
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, estimering, smartestimate, pelare-smart]
 created: 2026-10-13
@@ -12271,6 +12275,16 @@ för. Juni-strategin sa samma sak (mått in i estimeringen). Ingen vet om planer
 golvmaterial, kulörer och objekt i dag når SmartEstimate/materialRecipes. Kodläs flödet ände till
 ände och skriv ner vad som når fram och vad som stannar i ritningen. Inga byggkort förrän det är gjort.
 
+**Verifierat 2026-10-13 natt (kodläsning, fil:rad i agentrapporten, sammanfattat):** ritningen matar estimatet med
+**två tal per rum**: yta och omkrets (`editor/sync/roomTableSync.ts` → `rooms.dimensions` → `lib/materialRecipes.ts`
+`computeFloorAreaSqm`/`computeWallAreaSqm`, och `quotes/ImportRoomDialog.tsx` för offertens yta) — och bara för rum
+länkade till en rooms-rad. **Stannar i ritningen:** väggarnas höjd (takhöjden blir standard), dörrar/fönster (inget
+avdrag; `non_paintable_area_sqm` skrivs aldrig av planeraren), golvmaterial och väggfärg (`floor_spec`/`wall_spec`
+skrivs men läses bara för visning — receptet räknar standardpris × yta), golvzoner, golvvärme, väggsidornas band,
+objektmått. Köksobjekt blir `room_items` men utan pris, antal eller inköpsrad. **Billigaste vinsten:** planeraren
+skriver `ceiling_height_mm` (väggarnas höjd) och `non_paintable_area_sqm` (öppningarnas yta) till rummet; därefter
+receptet läser `floor_spec.material`. Inga byggkort skapade — beslutet "planeraren som satsning" säger samtal först
+om vad ritningen ska ge ifrån sig; det här är underlaget till det samtalet.
 ---
 id: user-research-planner-pros-five-calls
 status: todo

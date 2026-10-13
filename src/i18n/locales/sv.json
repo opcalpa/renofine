@@ -9191,6 +9191,9 @@
     "flush": "Kant i kant",
     "match": "Som den första",
     "notHere": "Går inte med den här markeringen",
-    "notHereHint": "Ordna i rad kräver att alla står på samma vägg eller alla står fritt; fördela kräver minst tre."
+    "notHereHint": "Ordna i rad kräver att alla står på samma vägg eller alla står fritt; fördela kräver minst tre.",
+    "fillAbove": "Överskåp över raden",
+    "fillAboveNone": "Inget att fylla",
+    "fillAboveNoneHint": "Raden har redan något ovanför, eller markeringen är inga köksskåp mot en vägg."
   }
 }

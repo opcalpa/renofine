@@ -110,13 +110,32 @@ test('köksraden: byt typ till diskmaskin, lådor i skåpet, en sockel under hel
   await expect.poll(async () => Promise.all(ids.map(async (id) => (await meta(page, id)).plinthMM))).toEqual([100, 100, 100]);
   await page.getByTestId('multi-details-close').click();
 
+  // ⌥U: a wall cabinet over each unit, as wide as it, 1 400 above the floor; a second run adds nothing.
+  const uppers = () =>
+    page.evaluate(() =>
+      window.__rfEditorDebug!.getShapes()
+        .filter((s) => (s as unknown as { metadata?: { unifiedObjectId?: string } }).metadata?.unifiedObjectId === 'wall_cabinet')
+        .map((s) => {
+          const r = (s as unknown as { wallRelative: { width: number; elevationBottom: number } }).wallRelative;
+          return [Math.round(r.width), Math.round(r.elevationBottom)];
+        }),
+    );
+  await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids);
+  await page.keyboard.press('Alt+KeyU');
+  await expect.poll(uppers).toEqual([[600, 1400], [600, 1400], [600, 1400]]);
+  await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids);
+  await page.keyboard.press('Alt+KeyU');
+  await page.waitForTimeout(300);
+  expect((await uppers()).length).toBe(3);
+  await page.keyboard.press('Escape');
+
   // The wall view draws one plinth under the row.
   await page.keyboard.press('Escape');
   await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
   const onWall = await toPage(c.x + 250, c.y + 200);
   await page.mouse.dblclick(onWall.x, onWall.y);
   await page.getByTestId('wall-details-show-elevation').click();
-  await expect(page.locator('[data-elevation-objects]')).toHaveAttribute('data-elevation-objects', '3');
+  await expect(page.locator('[data-elevation-objects]')).toHaveAttribute('data-elevation-objects', '6');
   const plinths = () =>
     page.evaluate(() =>
       (window as unknown as { Konva: { stages: { find: (sel: string) => unknown[] }[] } }).Konva.stages.reduce((n, st) => n + st.find('.elevation-plinths').length, 0),

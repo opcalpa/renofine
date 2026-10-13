@@ -16,6 +16,8 @@ import { execute } from '../core/commands';
 import { transaction } from '../core/executor';
 import { isUnifiedObjectShape, objectBounds, worldFromWallRelative } from './objectModel';
 import { isSizedObject, objectSize, objectSizeUpdates } from './objectSize';
+import { fillAboveSlots, fillRowAbove } from './fillRowAbove';
+import { useFloorMapStore } from '../../store';
 
 export type ArrangeAction =
   | 'align-left'
@@ -24,7 +26,8 @@ export type ArrangeAction =
   | 'align-top'
   | 'distribute'
   | 'flush'
-  | 'match';
+  | 'match'
+  | 'fill-above';
 
 type WallRel = NonNullable<FloorMapShape['wallRelative']>;
 
@@ -38,10 +41,11 @@ export function arrangeMode(objects: FloorMapShape[]): ArrangeMode {
 }
 
 /** Which actions make sense for this selection. */
-export function availableArrange(objects: FloorMapShape[]): Set<ArrangeAction> {
+export function availableArrange(objects: FloorMapShape[], shapes: FloorMapShape[] = objects): Set<ArrangeAction> {
   const sized = objects.filter(isSizedObject);
   if (sized.length < 2 || sized.length !== objects.length) return new Set();
   const out = new Set<ArrangeAction>(['align-bottom', 'align-top', 'match']);
+  if (fillAboveSlots(sized, shapes).length > 0) out.add('fill-above');
   if (arrangeMode(sized) !== 'mixed') {
     out.add('align-left');
     out.add('align-right');
@@ -139,7 +143,14 @@ export function arrange(action: ArrangeAction, ids: string[], shapes: FloorMapSh
   const objects = ids
     .map((id) => shapes.find((s) => s.id === id))
     .filter((s): s is FloorMapShape => !!s && isSizedObject(s));
-  if (!availableArrange(objects).has(action)) return;
+  if (!availableArrange(objects, shapes).has(action)) return;
+
+  if (action === 'fill-above') {
+    const added = transaction(label, () => fillRowAbove(objects, shapes));
+    // The new upper row is what the user adjusts next (height, all at once).
+    if (added.length) useFloorMapStore.getState().setSelectedShapeIds(added);
+    return;
+  }
 
   transaction(label, () => {
     if (action === 'align-bottom' || action === 'align-top') {

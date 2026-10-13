@@ -9191,6 +9191,9 @@
     "flush": "Edge to edge",
     "match": "Like the first one",
     "notHere": "Not possible with this selection",
-    "notHereHint": "Arranging in a row needs all on the same wall or all free-standing; distributing needs at least three."
+    "notHereHint": "Arranging in a row needs all on the same wall or all free-standing; distributing needs at least three.",
+    "fillAbove": "Wall cabinets over the row",
+    "fillAboveNone": "Nothing to fill",
+    "fillAboveNoneHint": "The row already has something above it, or the selection is not kitchen units against a wall."
   }
 }

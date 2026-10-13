@@ -8353,6 +8353,9 @@
     "flush": "Kante an Kante",
     "match": "Wie das erste",
     "notHere": "Mit dieser Auswahl nicht möglich",
-    "notHereHint": "In einer Reihe anordnen erfordert, dass alle an derselben Wand oder alle frei stehen; Verteilen erfordert mindestens drei."
+    "notHereHint": "In einer Reihe anordnen erfordert, dass alle an derselben Wand oder alle frei stehen; Verteilen erfordert mindestens drei.",
+    "fillAbove": "Oberschränke über der Reihe",
+    "fillAboveNone": "Nichts zu füllen",
+    "fillAboveNoneHint": "Über der Reihe ist schon etwas, oder die Auswahl sind keine Küchenschränke an einer Wand."
   }
 }
