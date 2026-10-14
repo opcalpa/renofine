@@ -1,0 +1,226 @@
+/**
+ * "Läs väggen ur en ritning": pick the architect's PDF, and the elevation that
+ * shows this wall is found by its width, read, and laid on the wall — the tiled
+ * band on this face, the cabinets at their drawn size. One undo step.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { readVectorPage } from '@/lib/vectorPlan/readPdfPage';
+import type { FloorMapShape } from '../types';
+import type { WallSideKey } from '../editor/geometry/wallSides';
+import { execute } from '../editor/core/commands';
+import { commit, transaction } from '../editor/core/executor';
+import { cabinetShapes, countBoxes, FIT_SHARE, isWet, matchViews, type HostAt, type ViewMatch } from './elevationImport';
+
+const mmText = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
+
+export function ElevationImportDialog({
+  open,
+  onClose,
+  wall,
+  side,
+  wallLengthMm,
+  hostAt,
+  planId,
+  roomId,
+  standingOnWall,
+}: {
+  open: boolean;
+  onClose: () => void;
+  wall: FloorMapShape;
+  side: WallSideKey;
+  wallLengthMm: number;
+  hostAt: HostAt;
+  planId: string | undefined;
+  roomId?: string;
+  /** Objects already standing on the floor along this wall. */
+  standingOnWall: number;
+}) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [matches, setMatches] = useState<ViewMatch[] | null>(null);
+  const [chosen, setChosen] = useState(0);
+  const [tiles, setTiles] = useState(true);
+  const [upper, setUpper] = useState(true);
+  const [lower, setLower] = useState(true);
+
+  useEffect(() => {
+    if (!open) return;
+    setMatches(null);
+    setFileName(null);
+    setChosen(0);
+    setTiles(true);
+    setUpper(true);
+    setLower(standingOnWall === 0);
+  }, [open, standingOnWall]);
+
+  const read = async (file: File) => {
+    setReading(true);
+    setFileName(file.name);
+    const page = await readVectorPage(new Uint8Array(await file.arrayBuffer()), 1);
+    setReading(false);
+    if (!page) {
+      toast.error(t('elevationImport.notVector', 'Det gick inte att läsa ritningen. Är det en PDF från ett ritprogram?'));
+      return;
+    }
+    // One row per view: its best-fitting scale only.
+    const all = matchViews(page.lines, page.floor, wallLengthMm);
+    const seen = new Set<string>();
+    const views = all.filter((m) => {
+      const key = `${Math.round(m.view.x0)},${Math.round(m.view.floorY)}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    setMatches(views.slice(0, 6));
+    setChosen(0);
+  };
+
+  const match = matches?.[chosen] ?? null;
+  const n = match ? countBoxes(match.view) : null;
+  const tileMm = match?.view.tileTopMm ?? null;
+
+  const apply = () => {
+    if (!match) return;
+    const label = t('elevationImport.undo', 'Vägg ur ritning');
+    const kinds = new Set<'base' | 'wall' | 'tall'>([...(upper ? (['wall'] as const) : []), ...(lower ? (['base', 'tall'] as const) : [])]);
+    const cabinets = cabinetShapes(match.view, kinds, { hostAt, planId, roomId, zIndex: 100, vanityName: t('elevationImport.vanity', 'Kommod') });
+    transaction(label, () => {
+      if (tiles && tileMm) {
+        const current = wall.sides?.[side] ?? {};
+        const sides = { ...wall.sides, [side]: { ...current, lower: { material: 'tile' as const, heightMM: tileMm, color: current.lower?.color ?? null } } };
+        execute('shape.update', { id: wall.id, updates: { sides } });
+      }
+      if (cabinets.length) commit(label, cabinets.map((shape) => ({ op: 'add' as const, shape })));
+    });
+    toast.success(
+      t('elevationImport.done', 'Väggen har fått {{what}} ur ritningen', {
+        what: [tiles && tileMm ? t('elevationImport.doneTiles', 'kakel till {{mm}} mm', { mm: mmText(tileMm) }) : null, cabinets.length ? t('elevationImport.doneObjects', '{{n}} objekt', { n: cabinets.length }) : null]
+          .filter(Boolean)
+          .join(t('elevationImport.and', ' och ')),
+      }),
+    );
+    onClose();
+  };
+
+  const nothing = !!match && !(tiles && tileMm) && !(upper && n!.wall) && !(lower && n!.base + n!.tall);
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent size="md" data-testid="elevation-import-dialog">
+        <DialogHeader>
+          <DialogTitle>{t('elevationImport.title', 'Läs väggen ur en ritning')}</DialogTitle>
+          <DialogDescription>
+            {t('elevationImport.intro', 'Välj arkitektens PDF med väggvyer. Vyn som är lika bred som väggen ({{mm}} mm) läggs på väggen: kakel och skåp i ritad storlek.', { mm: mmText(wallLengthMm) })}
+          </DialogDescription>
+        </DialogHeader>
+
+        <input
+          ref={input}
+          type="file"
+          accept="application/pdf"
+          className="hidden"
+          data-testid="elevation-import-file"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void read(f);
+            e.target.value = '';
+          }}
+        />
+
+        {reading ? (
+          <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t('elevationImport.reading', 'Letar väggvyer i {{name}}…', { name: fileName ?? '' })}
+          </div>
+        ) : !matches ? (
+          <Button variant="outline" onClick={() => input.current?.click()} data-testid="elevation-import-pick">
+            {t('elevationImport.pick', 'Välj PDF')}
+          </Button>
+        ) : !matches.length ? (
+          <p className="text-sm text-muted-foreground">
+            {t('elevationImport.none', 'Hittade ingen väggvy i {{name}}. En väggvy är ritad med golv, tak och väggarna i ändarna.', { name: fileName ?? '' })}
+          </p>
+        ) : (
+          <div className="space-y-4">
+            <RadioGroup value={String(chosen)} onValueChange={(v) => setChosen(Number(v))} className="gap-2" data-testid="elevation-import-views">
+              {matches.map((m, i) => (
+                <label key={i} className="flex items-start gap-2 text-sm">
+                  <RadioGroupItem value={String(i)} className="mt-0.5" />
+                  <span className="flex min-w-0 flex-col">
+                    <span>
+                      {t('elevationImport.view', 'Vy {{w}} × {{h}} mm (1:{{scale}})', { w: mmText(m.view.widthMm), h: mmText(m.view.heightMm), scale: m.scale })}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {m.off <= FIT_SHARE
+                        ? t('elevationImport.fits', 'Lika bred som väggen')
+                        : t('elevationImport.differs', '{{mm}} mm från väggens längd', { mm: mmText(Math.abs(m.view.widthMm - wallLengthMm)) })}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </RadioGroup>
+
+            {match && n && (
+              <div className="space-y-2 border-t pt-3 text-sm">
+                {tileMm ? (
+                  <label className="flex items-center gap-2">
+                    <Checkbox checked={tiles} onCheckedChange={(v) => setTiles(v === true)} data-testid="elevation-import-tiles" />
+                    {t('elevationImport.tiles', 'Kakel från golvet till {{mm}} mm, på den här sidan av väggen', { mm: mmText(tileMm) })}
+                  </label>
+                ) : null}
+                {n.wall > 0 && (
+                  <label className="flex items-center gap-2">
+                    <Checkbox checked={upper} onCheckedChange={(v) => setUpper(v === true)} />
+                    {isWet(match.view)
+                      ? t('elevationImport.mirror', '{{n}} spegel i ritad storlek och höjd', { n: n.wall })
+                      : t('elevationImport.upper', '{{n}} överskåp i ritad storlek och höjd', { n: n.wall })}
+                  </label>
+                )}
+                {n.base + n.tall > 0 && (
+                  <label className="flex items-start gap-2">
+                    <Checkbox checked={lower} onCheckedChange={(v) => setLower(v === true)} className="mt-0.5" />
+                    <span className="flex min-w-0 flex-col">
+                      <span>
+                        {isWet(match.view) && !n.tall
+                          ? t('elevationImport.vanityRow', '{{n}} kommod i ritad storlek', { n: n.base })
+                          : t('elevationImport.lower', '{{base}} underskåp och {{tall}} högskåp i ritad storlek', { base: n.base, tall: n.tall })}
+                      </span>
+                      {standingOnWall > 0 && (
+                        <span className="text-xs text-muted-foreground">
+                          {t('elevationImport.lowerHint', 'Väggen har redan {{n}} saker på golvet: bocka i bara om de ska läggas till', { n: standingOnWall })}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                )}
+                {!tileMm && n.wall + n.base + n.tall === 0 && (
+                  <p className="text-muted-foreground">{t('elevationImport.empty', 'Vyn har inget kakel och inga skåp som går att läsa.')}</p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            {t('common.cancel', 'Avbryt')}
+          </Button>
+          {matches?.length ? (
+            <Button onClick={apply} disabled={!match || nothing} data-testid="elevation-import-apply">
+              {t('elevationImport.apply', 'Lägg på väggen')}
+            </Button>
+          ) : null}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

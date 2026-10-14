@@ -8649,5 +8649,31 @@
     "projectName": "Mi plano",
     "linkSent": "This address already has an account. We've emailed a sign-in link to {{email}}. Open it in this browser and the drawing lands in the account.",
     "claimed": "Your drawing is now in your account."
+  },
+  "elevationImport": {
+    "open": "Traer azulejos y muebles de un plano",
+    "title": "Leer la pared de un plano",
+    "intro": "Elige el PDF del arquitecto con alzados. La vista tan ancha como esta pared ({{mm}} mm) se pone en la pared: azulejos y muebles a su tamaño dibujado.",
+    "pick": "Elegir PDF",
+    "reading": "Buscando alzados en {{name}}…",
+    "none": "No se encontró ningún alzado en {{name}}.",
+    "notVector": "No se pudo leer el plano.",
+    "view": "Vista {{w}} × {{h}} mm (1:{{scale}})",
+    "fits": "Tan ancha como la pared",
+    "differs": "A {{mm}} mm de la longitud de la pared",
+    "tiles": "Azulejos desde el suelo hasta {{mm}} mm, en este lado de la pared",
+    "upper": "{{n}} muebles altos a su tamaño y altura dibujados",
+    "lower": "{{base}} muebles bajos y {{tall}} columnas a su tamaño dibujado",
+    "lowerHint": "La pared ya tiene {{n}} cosas en el suelo: marca solo si se deben añadir",
+    "empty": "La vista no tiene azulejos ni muebles legibles.",
+    "apply": "Poner en la pared",
+    "undo": "Pared desde plano",
+    "done": "La pared recibió {{what}} del plano",
+    "doneTiles": "azulejos hasta {{mm}} mm",
+    "and": " y ",
+    "vanity": "Mueble de lavabo",
+    "mirror": "{{n}} espejo a su tamaño y altura dibujados",
+    "vanityRow": "{{n}} mueble de lavabo a su tamaño dibujado",
+    "doneObjects": "{{n}} objetos"
   }
 }

@@ -8649,5 +8649,31 @@
     "projectName": "Meine Zeichnung",
     "linkSent": "This address already has an account. We've emailed a sign-in link to {{email}}. Open it in this browser and the drawing lands in the account.",
     "claimed": "Your drawing is now in your account."
+  },
+  "elevationImport": {
+    "open": "Fliesen und Schränke aus einer Zeichnung holen",
+    "title": "Wand aus einer Zeichnung lesen",
+    "intro": "Wählen Sie die PDF des Architekten mit Wandansichten. Die Ansicht, die so breit ist wie die Wand ({{mm}} mm), kommt auf die Wand: Fliesen und Schränke in gezeichneter Größe.",
+    "pick": "PDF wählen",
+    "reading": "Suche Wandansichten in {{name}}…",
+    "none": "Keine Wandansicht in {{name}} gefunden.",
+    "notVector": "Die Zeichnung konnte nicht gelesen werden.",
+    "view": "Ansicht {{w}} × {{h}} mm (1:{{scale}})",
+    "fits": "So breit wie die Wand",
+    "differs": "{{mm}} mm von der Wandlänge entfernt",
+    "tiles": "Fliesen vom Boden bis {{mm}} mm, auf dieser Wandseite",
+    "upper": "{{n}} Hängeschränke in gezeichneter Größe und Höhe",
+    "lower": "{{base}} Unterschränke und {{tall}} Hochschränke in gezeichneter Größe",
+    "lowerHint": "Die Wand hat schon {{n}} Dinge am Boden: nur anhaken, wenn diese dazukommen sollen",
+    "empty": "Die Ansicht hat keine lesbaren Fliesen oder Schränke.",
+    "apply": "Auf die Wand legen",
+    "undo": "Wand aus Zeichnung",
+    "done": "Die Wand hat {{what}} aus der Zeichnung bekommen",
+    "doneTiles": "Fliesen bis {{mm}} mm",
+    "and": " und ",
+    "vanity": "Waschtischunterschrank",
+    "mirror": "{{n}} Spiegel in gezeichneter Größe und Höhe",
+    "vanityRow": "{{n}} Waschtischunterschrank in gezeichneter Größe",
+    "doneObjects": "{{n}} Objekte"
   }
 }

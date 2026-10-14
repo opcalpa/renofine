@@ -84,6 +84,7 @@ import { GlassFace } from './elevation/GlassFace';
 import { ElevationFreeObjects } from './elevation/ElevationFreeObjects';
 import { freeObjectsInView } from './elevation/freeObjects';
 import { useElevationSelection } from './elevation/useElevationSelection';
+import { ElevationImportDialog } from './elevation/ElevationImportDialog';
 import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
 
 interface RoomElevationViewProps {
@@ -953,6 +954,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     return wallSideOf(wall, insideNear(currentSegment.edge, roomPts, 100 * pixelsPerMm));
   }, [currentSegment, room, pixelsPerMm]);
   const viewedFinish = currentSegment?.wall?.sides?.[viewedSide];
+  const [elevationImportOpen, setElevationImportOpen] = useState(false);
   const openWallDetails = () => {
     if (currentSegment?.wall) useEditorUiStore.getState().setWallDetailsId(currentSegment.wall.id, viewedSide);
   };
@@ -2537,7 +2539,14 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* v2: the wall's surfaces — one chip that opens Väggdetaljer (paint and
             band per face, construction notes). The summary reads what is set. */}
         {editorV2 && currentSegment?.wall && (
-          <div className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2">
+          <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+            <button
+              className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
+              data-testid="elevation-import-open"
+              onClick={() => setElevationImportOpen(true)}
+            >
+              {t('elevationImport.open', 'Hämta kakel och skåp från en ritning')}
+            </button>
             <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
               data-testid="wall-surface-chip"
@@ -2558,6 +2567,20 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 .join(' · ') || t('elevation.wallSurfaceEmpty', 'Ange ytskikt för väggen')}
             </button>
           </div>
+        )}
+
+        {editorV2 && currentSegment?.wall && (
+          <ElevationImportDialog
+            open={elevationImportOpen}
+            onClose={() => setElevationImportOpen(false)}
+            wall={currentSegment.wall}
+            side={viewedSide}
+            wallLengthMm={currentSegment.edge.lengthPixels / pixelsPerMm}
+            hostAt={hostAt}
+            planId={currentPlanId || room?.planId}
+            roomId={room?.roomId}
+            standingOnWall={segmentObjects.filter((o) => (o.wallRelative?.elevationBottom ?? 0) < 300 && o.type !== 'text').length}
+          />
         )}
 
         {/* Navigation arrows */}

@@ -8649,5 +8649,31 @@
     "projectName": "Mon plan",
     "linkSent": "This address already has an account. We've emailed a sign-in link to {{email}}. Open it in this browser and the drawing lands in the account.",
     "claimed": "Your drawing is now in your account."
+  },
+  "elevationImport": {
+    "open": "Reprendre carrelage et meubles d'un plan",
+    "title": "Lire le mur depuis un plan",
+    "intro": "Choisissez le PDF de l'architecte avec les élévations. La vue aussi large que ce mur ({{mm}} mm) est posée sur le mur : carrelage et meubles à leur taille dessinée.",
+    "pick": "Choisir un PDF",
+    "reading": "Recherche des élévations dans {{name}}…",
+    "none": "Aucune élévation trouvée dans {{name}}.",
+    "notVector": "Le plan n'a pas pu être lu.",
+    "view": "Vue {{w}} × {{h}} mm (1:{{scale}})",
+    "fits": "Aussi large que le mur",
+    "differs": "À {{mm}} mm de la longueur du mur",
+    "tiles": "Carrelage du sol jusqu'à {{mm}} mm, de ce côté du mur",
+    "upper": "{{n}} meubles hauts à leur taille et hauteur dessinées",
+    "lower": "{{base}} meubles bas et {{tall}} colonnes à leur taille dessinée",
+    "lowerHint": "Le mur a déjà {{n}} éléments au sol : cochez seulement s'il faut les ajouter",
+    "empty": "La vue n'a ni carrelage ni meubles lisibles.",
+    "apply": "Poser sur le mur",
+    "undo": "Mur depuis le plan",
+    "done": "Le mur a reçu {{what}} depuis le plan",
+    "doneTiles": "carrelage jusqu'à {{mm}} mm",
+    "and": " et ",
+    "vanity": "Meuble vasque",
+    "mirror": "{{n}} miroir à sa taille et hauteur dessinées",
+    "vanityRow": "{{n}} meuble vasque à sa taille dessinée",
+    "doneObjects": "{{n}} objets"
   }
 }
