@@ -2513,7 +2513,9 @@
         "elDoubleOutlet": "Dubbeluttag",
         "elDoubleOutletOutcome": "på väggen, syns i väggvyn",
         "elSingleOutlet": "Enkeluttag",
-        "elSingleOutletOutcome": "på väggen, syns i väggvyn"
+        "elSingleOutletOutcome": "på väggen, syns i väggvyn",
+        "elTvOutlet": "TV-uttag",
+        "elTvOutletOutcome": "på väggen, syns i väggvyn"
       }
     },
     "finish": {

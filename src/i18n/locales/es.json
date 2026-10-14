@@ -1870,7 +1870,9 @@
         "elDoubleOutlet": "Enchufes dobles",
         "elDoubleOutletOutcome": "en la pared, visibles en la vista de pared",
         "elSingleOutlet": "Enchufes simples",
-        "elSingleOutletOutcome": "en la pared, visibles en la vista de pared"
+        "elSingleOutletOutcome": "en la pared, visibles en la vista de pared",
+        "elTvOutlet": "Tomas de TV",
+        "elTvOutletOutcome": "en la pared, visibles en la vista de pared"
       }
     },
     "layerUploading": "Añadiendo \"{{name}}\" como fondo…",

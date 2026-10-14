@@ -1870,7 +1870,9 @@
         "elDoubleOutlet": "Doppelsteckdosen",
         "elDoubleOutletOutcome": "an der Wand, sichtbar in der Wandansicht",
         "elSingleOutlet": "Einzelsteckdosen",
-        "elSingleOutletOutcome": "an der Wand, sichtbar in der Wandansicht"
+        "elSingleOutletOutcome": "an der Wand, sichtbar in der Wandansicht",
+        "elTvOutlet": "Antennendosen",
+        "elTvOutletOutcome": "an der Wand, sichtbar in der Wandansicht"
       }
     },
     "layerUploading": "\"{{name}}\" wird als Hintergrund eingefügt…",

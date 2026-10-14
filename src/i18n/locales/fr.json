@@ -1870,7 +1870,9 @@
         "elDoubleOutlet": "Prises doubles",
         "elDoubleOutletOutcome": "au mur, visibles dans la vue murale",
         "elSingleOutlet": "Prises simples",
-        "elSingleOutletOutcome": "au mur, visibles dans la vue murale"
+        "elSingleOutletOutcome": "au mur, visibles dans la vue murale",
+        "elTvOutlet": "Prises TV",
+        "elTvOutletOutcome": "au mur, visibles dans la vue murale"
       }
     },
     "layerUploading": "Ajout de \"{{name}}\" en fond…",

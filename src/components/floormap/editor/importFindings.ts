@@ -72,6 +72,7 @@ const EL_ROWS: { kind: ElKind; key: string; label: string; outcome: string }[] =
   { kind: 'downlight', key: 'elDownlight', label: 'Downlights', outcome: 'i taket, där de är ritade' },
   { kind: 'spot_track', key: 'elSpotTrack', label: 'Spotskenor', outcome: 'i ritad längd' },
   { kind: 'light_switch', key: 'elSwitch', label: 'Strömbrytare', outcome: 'på väggen, och vilka lampor varje brytare tänder' },
+  { kind: 'tv_outlet', key: 'elTvOutlet', label: 'TV-uttag', outcome: 'på väggen, syns i väggvyn' },
   { kind: 'double_outlet', key: 'elDoubleOutlet', label: 'Dubbeluttag', outcome: 'på väggen, syns i väggvyn' },
   { kind: 'single_outlet', key: 'elSingleOutlet', label: 'Enkeluttag', outcome: 'på väggen, syns i väggvyn' },
 ];

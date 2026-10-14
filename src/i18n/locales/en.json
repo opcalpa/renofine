@@ -3151,7 +3151,9 @@
         "elDoubleOutlet": "Double sockets",
         "elDoubleOutletOutcome": "on the wall, shown in the wall view",
         "elSingleOutlet": "Single sockets",
-        "elSingleOutletOutcome": "on the wall, shown in the wall view"
+        "elSingleOutletOutcome": "on the wall, shown in the wall view",
+        "elTvOutlet": "TV sockets",
+        "elTvOutletOutcome": "on the wall, shown in the wall view"
       }
     },
     "finish": {

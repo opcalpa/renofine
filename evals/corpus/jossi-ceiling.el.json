@@ -1,8 +1,8 @@
 {
   "sheet": "Furusundsgatan 14-Ceiling.pdf",
   "scale": 20,
-  "source": "Handräknat 2026-10-14 ur Jossis RCP/el-blad (rev A) i inzoomade renderingar. Brytarna vid hallens dörr är fyra i en klunga, badrummets två sitter staplade 17 pt isär och linjerna startar mellan dem; vilken av dem som styr vad syns inte på bladet, så en koppling räknas om någon brytare i klungan (inom 40 pt) styr lampan. Punkter i sidans pt.",
-  "counts": { "ceiling_lamp": 7, "downlight": 27, "spot_track": 1, "double_outlet": 26, "single_outlet": 0, "light_switch": 19 },
+  "source": "Handräknat 2026-10-14 ur Jossis RCP/el-blad (rev A) i inzoomade renderingar. Brytarna vid hallens dörr är fyra i en klunga, badrummets två sitter staplade 17 pt isär och linjerna startar mellan dem; vilken av dem som styr vad syns inte på bladet, så en koppling räknas om någon brytare i klungan (inom 40 pt) styr lampan. TV-uttagen (Rum 2 och vardagsrummet) är ritade som uttag med ⊥ TV bredvid. Punkter i sidans pt.",
+  "counts": { "ceiling_lamp": 7, "downlight": 27, "spot_track": 1, "double_outlet": 24, "tv_outlet": 2, "single_outlet": 0, "light_switch": 19 },
   "links": [
     { "name": "Rum 1", "switch": [302, 743], "lamp": [290, 559] },
     { "name": "Rum 2", "switch": [576, 745], "lamp": [700, 559] },

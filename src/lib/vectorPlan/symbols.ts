@@ -20,7 +20,7 @@
  */
 import type { PageLines, Segment } from './segments.ts';
 
-export type ElKind = 'ceiling_lamp' | 'downlight' | 'spot_track' | 'single_outlet' | 'double_outlet' | 'light_switch';
+export type ElKind = 'ceiling_lamp' | 'downlight' | 'spot_track' | 'single_outlet' | 'double_outlet' | 'tv_outlet' | 'light_switch';
 
 export interface ElSymbol {
   kind: ElKind;
@@ -237,8 +237,48 @@ export function readElectrical(lines: PageLines, bounds?: { x0: number; y0: numb
       if (tail) symbols.push({ kind: 'light_switch', x: c.x, y: c.y });
     }
   }
+  markTv(symbols, lines.segments.filter((s) => !s.gray));
   const tracked = spotTracks(symbols, lines.segments);
   return { symbols: tracked, links: linkSwitches(lines, tracked) };
+}
+
+/** The TV mark ⊥: two strokes this long (page points)… */
+const TEE_PT: [number, number] = [5, 20];
+/** …the stem ending on the bar's middle within this… */
+const TEE_JOIN_PT = 1.5;
+/** …beside an outlet within this. */
+const TEE_REACH_PT = 45;
+
+/**
+ * The aerial outlet is drawn as an outlet with ⊥ "TV" beside it (the text is
+ * often strokes, the ⊥ is always there): the outlet nearest a ⊥ is the TV outlet.
+ */
+function markTv(symbols: ElSymbol[], segments: Segment[]): void {
+  const outlets = symbols.filter((s) => s.kind === 'double_outlet' || s.kind === 'single_outlet');
+  if (!outlets.length) return;
+  const short = segments.filter((s) => {
+    const len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+    return len >= TEE_PT[0] && len <= TEE_PT[1] && (Math.abs(s.x1 - s.x2) < 0.2 || Math.abs(s.y1 - s.y2) < 0.2);
+  });
+  const tees: { x: number; y: number }[] = [];
+  for (const bar of short) {
+    const mx = (bar.x1 + bar.x2) / 2, my = (bar.y1 + bar.y2) / 2;
+    const flat = Math.abs(bar.y1 - bar.y2) < 0.2;
+    const stem = short.find(
+      (st) =>
+        st !== bar &&
+        (flat ? Math.abs(st.x1 - st.x2) < 0.2 : Math.abs(st.y1 - st.y2) < 0.2) &&
+        (Math.hypot(st.x1 - mx, st.y1 - my) <= TEE_JOIN_PT || Math.hypot(st.x2 - mx, st.y2 - my) <= TEE_JOIN_PT),
+    );
+    if (stem) tees.push({ x: mx, y: my });
+  }
+  for (const t of tees) {
+    const near = outlets
+      .map((o) => ({ o, d: Math.hypot(o.x - t.x, o.y - t.y) }))
+      .filter((n) => n.d <= TEE_REACH_PT && n.o.kind !== 'tv_outlet')
+      .sort((a, b) => a.d - b.d)[0];
+    if (near) near.o.kind = 'tv_outlet';
+  }
 }
 
 /** A track is at least this many spots in one straight line… */
