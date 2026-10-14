@@ -183,7 +183,8 @@ export function removeHatching(lines: PageLines): Unhatched {
   const mesh = triangleMesh(lines.segments);
 
   const isHatch = lines.segments.map((s, i) => {
-    if (isDot(s) || grid.has(i) || mesh.has(i)) return true;
+    // A grey floor's outline is the floor, not a wall: it goes with the hatch.
+    if (isDot(s) || grid.has(i) || mesh.has(i) || s.tone) return true;
     const c = cellOf(s);
     const id = c >= 0 ? near[c] : 0;
     return id > 0 && lengths[i] < SHORT && ownAngles[id].has(angleOf(s));

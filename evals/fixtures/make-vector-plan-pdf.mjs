@@ -15,7 +15,8 @@
  * lines inside the wall band and a jamb line across the wall at each end.
  * Fixtures, each one closed rectangle: a 2000×600 wardrobe against HALL's
  * south wall, a 1600×700 bathtub against BAD's east wall. The e2e asserts
- * against these numbers.
+ * against these numbers. Floor hatching: herringbone over SOVRUM, a grey tone
+ * over KÖK — they land as the rooms' floors, never as walls.
  *
  * Usage: node evals/fixtures/make-vector-plan-pdf.mjs [out.pdf]
  */
@@ -164,6 +165,21 @@ swing(6800, DOOR_BAD[0], 900, 1, 1);
 const box = (x, y, w, h) => doc.rect(pt(x, 'x'), pt(y, 'y'), w * PT_PER_MM, h * PT_PER_MM);
 box(4200, 5380, 2000, 600);
 box(8500, 900, 700, 1600);
+
+// Floor hatching, the way a flooring sheet draws it, at paper size: herringbone
+// staves over SOVRUM (existing parquet) and a grey tone over KÖK (new floor laid
+// to match). The import must keep both out of the walls and land them as floors.
+doc.setLineWidth(0.2);
+const [hx0, hy0, hx1, hy1] = [pt(160, 'x'), pt(160, 'y'), pt(3460, 'x'), pt(3960, 'y')];
+for (let x = hx0; x + 10 < hx1; x += 7) {
+  for (let y = hy0 + 7; y < hy1; y += 7) {
+    doc.line(x, y, x + 6, y - 6);
+    doc.line(x + 4, y - 6, x + 10, y);
+  }
+}
+doc.setFillColor(128, 128, 128);
+doc.rect(pt(3780, 'x'), pt(160, 'y'), (6580 - 3780) * PT_PER_MM, (3960 - 160) * PT_PER_MM, 'F');
+doc.setLineWidth(0.5);
 
 doc.setFont('helvetica', 'normal');
 doc.setFontSize(9);

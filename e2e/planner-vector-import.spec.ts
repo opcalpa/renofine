@@ -27,6 +27,8 @@ interface Shape {
   area?: number;
   groupId?: string;
   wallRelative?: { wallId: string };
+  surfacePattern?: string | null;
+  floorState?: string | null;
   metadata?: { importId?: string; isUnifiedObject?: boolean; customWidthMM?: number; customDepthMM?: number };
 }
 
@@ -65,6 +67,13 @@ test.describe('Läs väggar ur PDF', () => {
       expect(room.area, `${room.name} area`).toBeGreaterThan(drawn * 0.9);
       expect(room.area, `${room.name} area`).toBeLessThan(drawn * 1.1);
     }
+    // The flooring hatch landed as floors, not walls: herringbone parquet kept and
+    // sanded in SOVRUM, KÖK's grey tone a new floor laid to match it.
+    const room = (name: string) => rooms.find((r) => r.name === name);
+    expect(room('SOVRUM')?.surfacePattern).toBe('herringbone');
+    expect(room('SOVRUM')?.floorState).toBe('refinish');
+    expect(room('KÖK')?.floorState).toBe('newMatching');
+    expect(room('HALL')?.floorState ?? null).toBeNull();
     expect(after.filter((s) => s.type === 'wall').length).toBeGreaterThanOrEqual(8);
     expect(after.filter((s) => s.type === 'opening').length).toBeGreaterThanOrEqual(2);
     // The window drawn across SOVRUM's north wall is a window, not wall.

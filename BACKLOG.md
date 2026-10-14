@@ -13916,3 +13916,18 @@ spegeln är ett hål i kaklet), målat ovanför. **Förslag:** detektorn utgår 
 planens rum, föremål som står på den); flödet startar i väggvyn ("Läs den här väggen ur en ritning"), väggen är given
 och vyn vars bredd passar väggens längd föreslås. Ur vyn: kakelbandets höjd → `wall.sides[sida].lower`, överskåp
 (saknas i planen) och sockelskåpens höjder → objekt på väggen.
+
+**Steg 1–2 klara 2026-10-14 natt (arbetshästen):** `lib/vectorPlan/elevations.ts` hittar vyerna: golvlinje + taklinje
+en rumshöjd ovanför (2,2–3,3 m, taket får vara ritat i bitar) + en vägg golv–tak i minst ena änden; planvyer avvisas
+(väggpar under golvet/över taket, dörrbågar, "tak" som andra föremål står på, golvlinje som är del av bladets ram).
+Innerbredd mellan de genomskurna väggarnas insidor. Kakel = rutmönstrets översta rad (mönsterytor snäppta till
+kakel/färg-linjen, eller jämnt fördelade rader). Skåp = fronter i samma kolumn, staplade; bara i vyer med bänkskiva.
+Väggvyn: "Hämta kakel och skåp från en ritning" (`elevation/ElevationImportDialog.tsx`, `elevationImport.ts`): bladets
+skala = den där vyerna blir en rumshöjd, vyn som är lika bred som väggen föreslås, bockar för kakel / överskåp (spegel
+i våtrum) / underskåp+högskåp (kommod i våtrum; avbockade om väggen redan har saker på golvet), ett ångra-steg.
+**Mätt** (`evals/run-elevations.mjs`, facit i `evals/corpus/jossi-{kitchen,bathroom,wc}.elev.json`): kök 3/3 (AA 5 362
+mm = väggvyns 5 360, 5 underskåp, 8 överskåp, 2 högskåp), badrum 6/6 (2 770/1 450 mm = Layoutens 4,0 m², kakel 2 250),
+WC 5/5 (kakel 1 170 mot måttsatta 1 200). Planbladen ger 0 vyer utom Layout rev E (1 falsk). I appen: köksväggen fick
+8 överskåp, badrumsväggen kakel + spegel + kommod. **Kvar:** vilken vy som är vilken vägg när två väggar är lika långa
+(snittmarkeringarna A–A i planen är streck), nischer, handdukstork, duschset, uttagens höjder ur vyn, att uppdatera
+befintliga underskåps höjd i stället för att lägga nya, Detail C (1:10).
