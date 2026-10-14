@@ -13439,3 +13439,28 @@ rad, väggvy per rum, fördela jämnt). Det som saknas är små saker som var f�
 CAD-verktyg men för en köks-/badrumsfirma täcker "Överskåp över raden" och "fördela jämnt" samma behov.
 
 **End user:** den som kommer från AutoCAD eller SketchUp känner igen sig direkt och slipper leta.
+
+---
+id: planner-user-test-2026-10-14
+status: todo
+priority: P1
+tags: [floorplanner, användartest, fran-test, pelare-basal]
+created: 2026-10-14
+---
+## Användartest 14 okt: 46 fynd, fem blockerar — fixa i ordning
+
+Två körningar av samma personauppdrag (`~/PA/Documents/Projekt/Renofine/Planerartest-2026-10-14/uppdrag.md`):
+Claude Code + Playwright mot lokala demot (`rapport.md`, 37 fynd: 5 blockerar, 19 irriterar, 11 fula, 2 saknas) och
+Cowork på renofine.com som gäst (`rapport-cowork.md`, 9 fynd, bara Sara; stoppade utan inloggning).
+
+**Ordning (beslutad i sessionen):**
+1. F27 — dras en hel vägg lossnar den från grannväggarna, hörnen öppnas, rummets yta räknas inte om (hörndrag fungerar).
+2. F01 — rumverktyget gör nästan kvadratiska rum till kvadrater (2 100 × 2 400 blev 2 300 × 2 300). F02/F03 hör ihop: rumverktyget tar inga inskrivna mått, måtten gäller väggmitt.
+3. F07 — väggvyn visar fot/tum när webbläsaren är på engelska, "3.45 m" med punkt på svenska; planen visar mm. F06/F20 decimaler.
+4. F35/F36 — telefon: toppraden flödar över (2D/3D/Visning utanför), ett tryck + drag flyttar rummet.
+5. F18/F19 — Mängder drar inte av golvlist bakom skåp (11,3 m i st f ~8,3); bänkskiva, stänkskydd, sockel saknas i listan. F21 "1 bitar".
+6. Resten (F04 mått på mörk vägg, F08 Renaida-knappen över panelknappar, F10 3D-krasch tar hela planeraren, F28 Esc kastar ritade segment, F29 Cmd+D/C/V på dörr, F32 Shift-rotation 15°, F33 kopiera rum+möbel …) se rapporten.
+
+**Väntar på Carl:** Cowork F02/F03 — gäst kan inte rita i eget projekt ("Ingen behörighet" utan förklaring, ingen väg dit).
+Ska gäst rita, eller kräver ritning konto? Oavsett: byt återvändsgränden mot förklaring + väg.
+**Infra:** claude-bridge tillagd i Claude-appens MCP-config 2026-10-14 (backup `.bak-2026-10-14`); kräver omstart av appen, okänt om Cowork får lokala MCP.
