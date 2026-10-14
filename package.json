@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run typecheck:strict && vite build",
+    "build": "npm run typecheck:strict && npm run test:unit && vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "deploy": "npm run build",

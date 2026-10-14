@@ -318,6 +318,18 @@ src/i18n/locales/
 - [ ] New i18n keys added to `en.json` and `sv.json`
 - [ ] `npm run test:e2e` passes after major changes
 
+## Before Pushing (Carl 2026-10-14)
+
+- **`npm run test:golden` must be green before every push** — the planner's
+  stability guards (first click, Esc, duplicate, palette drop, save drawing,
+  core editor). A red one that also fails alone is a regression; one that only
+  fails in a long serial run is a known flake (re-run it alone, then decide).
+- **Deploys are gated on unit tests:** `npm run build` runs `test:unit` (fuzz +
+  property tests, ~10 s) before `vite build`, so Cloudflare ships nothing that
+  breaks them. Keep unit tests free of network, browser APIs and flakes.
+- GitHub Actions for e2e is deliberately NOT set up yet: e2e runs against the
+  live demo and flakes; a CI that is sometimes red for no reason gets ignored.
+
 ## Pending Migrations & Deploy Steps
 
 **MANDATORY RULE:** Whenever you create new migration files, modify database schemas, or make changes that require remote actions (Supabase migrations, `git push`, edge function deploys, etc.), you MUST:
