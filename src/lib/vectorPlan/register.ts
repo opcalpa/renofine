@@ -84,26 +84,48 @@ function peak(votes: Map<number, number>): number | null {
   return (s / n) * BIN_MM;
 }
 
-/** How much of the sheet's wall length lands on a plan wall after the shift. */
+/**
+ * How much of the sheet's wall length lands on a plan wall after the shift,
+ * counting the walls that fall where the plan is. A sheet can hold more than
+ * the plan: the US set's E-100 draws the basement beside the first floor that
+ * A-101 has, and its basement walls have nothing to land on (2026-10-15). As
+ * long as most of the sheet lies elsewhere, though, it is measured whole: a
+ * corner of overlap is no evidence.
+ */
 function landed(sheet: { v: Axis[]; h: Axis[] }, plan: { v: Axis[]; h: Axis[] }, dx: number, dy: number): number {
-  const one = (as: Axis[], bs: Axis[], along: number, across: number) => {
-    let hit = 0, total = 0;
+  const xs = [...plan.v.map((a) => a.at), ...plan.h.flatMap((a) => [a.lo, a.hi])];
+  const ys = [...plan.h.map((a) => a.at), ...plan.v.flatMap((a) => [a.lo, a.hi])];
+  const box = { x0: Math.min(...xs) - BOX_MARGIN_MM, x1: Math.max(...xs) + BOX_MARGIN_MM, y0: Math.min(...ys) - BOX_MARGIN_MM, y1: Math.max(...ys) + BOX_MARGIN_MM };
+  const inBox = (x: number, y: number) => x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1;
+  let hit = 0, total = 0, hitIn = 0, totalIn = 0;
+  const one = (as: Axis[], bs: Axis[], along: number, across: number, vertical: boolean) => {
     for (const a of as) {
       const len = a.hi - a.lo;
-      total += len;
       let best = 0;
       for (const b of bs) {
         if (Math.abs(a.at + across - b.at) > LAND_MM) continue;
         best = Math.max(best, Math.min(a.hi + along, b.hi) - Math.max(a.lo + along, b.lo));
       }
-      hit += Math.max(0, Math.min(len, best));
+      const got = Math.max(0, Math.min(len, best));
+      total += len;
+      hit += got;
+      const mid = (a.lo + a.hi) / 2 + along, at = a.at + across;
+      if (vertical ? inBox(at, mid) : inBox(mid, at)) {
+        totalIn += len;
+        hitIn += got;
+      }
     }
-    return { hit, total };
   };
-  const v = one(sheet.v, plan.v, dy, dx);
-  const h = one(sheet.h, plan.h, dx, dy);
-  return v.total + h.total ? (v.hit + h.hit) / (v.total + h.total) : 0;
+  one(sheet.v, plan.v, dy, dx, true);
+  one(sheet.h, plan.h, dx, dy, false);
+  if (!total) return 0;
+  return totalIn >= total * MIN_INSIDE ? hitIn / totalIn : hit / total;
 }
+
+/** The plan's extent grows by this before a sheet wall counts as "where the plan is". */
+const BOX_MARGIN_MM = 600;
+/** At least this share of the sheet must lie where the plan is to be measured there alone. */
+const MIN_INSIDE = 0.3;
 
 export function registerSheet(sheetWalls: Line[], planWalls: Line[]): Registration | null {
   const sheet = axes(sheetWalls), plan = axes(planWalls);

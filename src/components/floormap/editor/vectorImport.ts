@@ -236,6 +236,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   });
 
   let doors = 0, passages = 0, windows = 0;
+  const before = new Set(useFloorMapStore.getState().shapes.map((s) => s.id));
   transaction(opts.undoLabel, () => {
     commit(
       opts.undoLabel,
@@ -253,6 +254,14 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
       if (o.kind === 'door' || o.kind === 'sliding' || o.kind === 'balcony_door') doors++;
       else if (o.kind === 'window') windows++;
       else passages++;
+    }
+    // A loop of imported walls the reader did not call a room still becomes
+    // one in the planner. It is named like the import's own ("Rum 10")
+    // instead of asking: the question arrived after the import, on top of
+    // whatever came next (the US set, 2026-10-15).
+    for (const shape of useFloorMapStore.getState().shapes) {
+      if (shape.type !== 'room' || before.has(shape.id) || !shape.metadata?.needsNaming) continue;
+      execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, needsNaming: undefined } } });
     }
   });
 

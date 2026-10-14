@@ -32,3 +32,15 @@ test('another home does not fit', () => {
   const r = registerSheet(other, flat);
   assert.ok(!r || r.fit < REGISTER_MIN_FIT, `fit ${r?.fit}`);
 });
+
+test('a sheet that also draws another floor beside the plan still lands on the plan it shares', () => {
+  // The US set's E-100: the first floor A-101 has, and the basement beside it.
+  const basement = shift([
+    ...rect(0, 0, 12000, 8000),
+    ...[4000, 8000].map((x) => ({ x1: x, y1: 0, x2: x, y2: 8000 })),
+    { x1: 0, y1: 4000, x2: 12000, y2: 4000 },
+  ], 0, 9000);
+  const r = registerSheet(shift([...flat, ...basement], 700, -300), flat);
+  assert.ok(r && r.fit >= REGISTER_MIN_FIT, `fit ${r?.fit}`);
+  assert.ok(Math.abs(r!.dx + 700) <= 20 && Math.abs(r!.dy - 300) <= 20);
+});

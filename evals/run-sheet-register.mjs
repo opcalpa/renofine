@@ -14,7 +14,7 @@ import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { detectPlan } from '../src/lib/vectorPlan/rooms.ts';
 import { REGISTER_MIN_FIT, registerSheet } from '../src/lib/vectorPlan/register.ts';
 
-const mmPerPt = (25.4 / 72) * 20;
+const mmPerPt = (25.4 / 72) * Number(process.env.SCALE ?? 20);
 const walls = async (f) => {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(f)), verbosity: 0 }).promise;
   const page = await doc.getPage(1);
