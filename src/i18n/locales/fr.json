@@ -1525,6 +1525,12 @@
     "outdoor": "Balcon/terrasse",
     "outdoorHint": "Balcon, terrasse et patio. Jamais comptés dans la surface au sol ni la surface habitable."
   },
+  "legendDock": {
+    "floor": "Sol",
+    "el": "Électricité",
+    "hide": "Replier",
+    "show": "Afficher"
+  },
   "floormap": {
     "dragNameToMove": "Faites glisser le nom pour déplacer la pièce",
     "fixtures": {

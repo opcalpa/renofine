@@ -9305,6 +9305,12 @@
     "outdoor": "Balkong/uteplats",
     "outdoorHint": "Balkong, altan och uteplats. Räknas aldrig in i golvytan eller boarean."
   },
+  "legendDock": {
+    "floor": "Golv",
+    "el": "El",
+    "hide": "Fäll ihop",
+    "show": "Visa"
+  },
   "floorLegend": {
     "title": "Teckenförklaring"
   },

@@ -1525,6 +1525,12 @@
     "outdoor": "Balcón/terraza",
     "outdoorHint": "Balcón, terraza y patio. Nunca forman parte de la superficie de suelo ni de la habitable."
   },
+  "legendDock": {
+    "floor": "Suelo",
+    "el": "Electricidad",
+    "hide": "Plegar",
+    "show": "Mostrar"
+  },
   "floormap": {
     "dragNameToMove": "Arrastra el nombre para mover la habitación",
     "fixtures": {

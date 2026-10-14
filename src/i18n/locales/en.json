@@ -9305,6 +9305,12 @@
     "outdoor": "Balcony/terrace",
     "outdoorHint": "Balcony, terrace and patio. Never part of the floor area or the living area."
   },
+  "legendDock": {
+    "floor": "Floor",
+    "el": "El",
+    "hide": "Collapse",
+    "show": "Show"
+  },
   "floorLegend": {
     "title": "Legend"
   },

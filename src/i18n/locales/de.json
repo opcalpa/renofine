@@ -1525,6 +1525,12 @@
     "outdoor": "Balkon/Terrasse",
     "outdoorHint": "Balkon, Terrasse und Freisitz. Nie Teil der Boden- oder Wohnfläche."
   },
+  "legendDock": {
+    "floor": "Boden",
+    "el": "Elektro",
+    "hide": "Einklappen",
+    "show": "Anzeigen"
+  },
   "floormap": {
     "dragNameToMove": "Am Namen ziehen, um den Raum zu verschieben",
     "fixtures": {

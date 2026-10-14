@@ -1,0 +1,69 @@
+/**
+ * The one panel at the bottom left: every legend the plan has, as tabs.
+ * Floor and El & tak used to float as two panels in the same spot and cover
+ * each other (and, on a narrow window, the tool rail). A tab shows only when
+ * its legend has something to list; with one, the header is just its title.
+ */
+
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useFloorLegend } from './FloorLegend';
+import { useElectricalLegend } from './ElectricalLegend';
+
+const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
+
+export function LegendDock() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(startsOpen);
+  const [picked, setPicked] = useState<string | null>(null);
+  const floor = useFloorLegend();
+  const el = useElectricalLegend();
+
+  const tabs = [
+    { id: 'floor', label: t('legendDock.floor', 'Golv'), body: floor },
+    { id: 'el', label: t('legendDock.el', 'El'), body: el },
+  ].filter((tab) => tab.body);
+  if (tabs.length === 0) return null;
+  const active = tabs.find((tab) => tab.id === picked) ?? tabs[0];
+
+  const Chevron = open ? ChevronDown : ChevronUp;
+  return (
+    <div
+      className="absolute bottom-4 left-20 z-30 max-w-[min(20rem,calc(100%-6rem))] rounded-lg border bg-white/95 text-xs shadow-lg backdrop-blur max-md:bottom-20"
+      data-testid="legend-dock"
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <div className="flex items-center gap-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+        <span className="mr-2">{t('floorLegend.title', 'Teckenförklaring')}</span>
+        {tabs.length > 1 &&
+          tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setPicked(tab.id);
+                setOpen(true);
+              }}
+              aria-pressed={tab.id === active.id}
+              data-testid={`legend-tab-${tab.id}`}
+              className={`rounded px-1.5 py-0.5 ${tab.id === active.id ? 'bg-gray-100 text-gray-900' : 'hover:text-gray-900'}`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-label={open ? t('legendDock.hide', 'Fäll ihop') : t('legendDock.show', 'Visa')}
+          data-testid="legend-dock-toggle"
+          className="ml-auto rounded p-0.5 hover:text-gray-900"
+        >
+          <Chevron className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      {open && <div className="border-t">{active.body}</div>}
+    </div>
+  );
+}
