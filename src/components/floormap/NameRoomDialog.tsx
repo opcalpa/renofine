@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Dialog,
@@ -44,12 +44,27 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
     setSelectedRoomId(null);
   };
 
+  // One room in the project not yet on the plan (Renaida's "Kök"): that is
+  // almost surely the one being drawn. Shown selected, so it can be changed —
+  // left unlinked, the room list kept Renaida's guess (Cowork F115).
+  useEffect(() => {
+    if (open && projectRooms.length === 1 && !selectedRoomId && !selectedPreset) {
+      setSelectedRoomId(projectRooms[0].id);
+      setRoomName(projectRooms[0].name);
+    }
+  }, [open, projectRooms]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleConfirm = () => {
     if (roomName.trim()) {
-      const color = selectedRoomId
-        ? projectRooms.find(r => r.id === selectedRoomId)?.color
+      // Typing a project room's own name links to it instead of making a twin.
+      const linkId =
+        selectedRoomId ??
+        projectRooms.find((r) => r.name.trim().toLowerCase() === roomName.trim().toLowerCase())?.id ??
+        null;
+      const color = linkId
+        ? projectRooms.find(r => r.id === linkId)?.color
         : ROOM_PRESETS.find(p => p.value === selectedPreset)?.color;
-      onConfirm(roomName.trim(), color, selectedRoomId ?? undefined);
+      onConfirm(roomName.trim(), color, linkId ?? undefined);
       reset();
     }
   };
