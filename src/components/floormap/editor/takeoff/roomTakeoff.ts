@@ -161,7 +161,8 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     for (const o of faceOpenings(face, openings, points)) {
       const widthMm = (o.metadata?.widthMM as number | undefined) ?? 900;
       const kind = o.openingKind ?? 'door';
-      openingsMm2 += widthMm * Math.min(openingHeights(o).heightMM, heightMm);
+      // A niche keeps its wall (its back is tiled or painted too): counted, never deducted.
+      if (kind !== 'niche') openingsMm2 += widthMm * Math.min(openingHeights(o).heightMM, heightMm);
       if (FLOOR_OPENINGS.has(kind)) floorGapsMm += widthMm;
       if (!counted.has(o.id)) {
         counted.add(o.id);

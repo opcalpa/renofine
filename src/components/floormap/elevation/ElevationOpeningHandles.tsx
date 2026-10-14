@@ -11,7 +11,7 @@ import type Konva from 'konva';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { beginGesture, endGesture } from '../editor/core/executor';
-import { openingHeights } from '../editor/geometry/openingGeometry';
+import { hasSill, openingHeights } from '../editor/geometry/openingGeometry';
 
 const STEP_MM = 50;
 const CATCH_MM = 40;
@@ -40,7 +40,7 @@ const catchStop = (mm: number, stops: number[]) => {
 export function ElevationOpeningHandles({ opening, box, scale, floorY }: Props) {
   const [label, setLabel] = useState<{ text: string; x: number; y: number } | null>(null);
   const dragging = useRef(false);
-  const isWindow = opening.openingKind === 'window';
+  const isWindow = hasSill(opening.openingKind);
 
   const begin = (edge: Edge, e: Konva.KonvaEventObject<MouseEvent>) => {
     e.cancelBubble = true;

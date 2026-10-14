@@ -90,6 +90,7 @@ export class ToolController {
       new OpeningTool('window_line', 'window'),
       new OpeningTool('sliding_door_line', 'sliding'),
       new OpeningTool('opening_line', 'passage'),
+      new OpeningTool('niche_line', 'niche'),
     ]) {
       this.tools.set(tool.id, tool);
     }

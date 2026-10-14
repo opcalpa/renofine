@@ -16,6 +16,7 @@ import {
   openingCornerGuides,
   openingPlacement,
   OPENING_DEFAULT_WIDTH_MM,
+  wallFrame,
 } from '../geometry/openingGeometry';
 import { useEditorUiStore } from '../state/uiStore';
 
@@ -64,7 +65,16 @@ export class OpeningTool extends BaseTool {
       wallId: this.hover.wallId,
       t: this.hover.t,
       kind: this.kind,
+      ...(this.kind === 'niche' ? { nicheSide: this.sideOf(e.world, this.hover.wallId) } : {}),
     });
+  }
+
+  /** The face of the wall the pointer is on: a niche opens toward where you clicked. */
+  private sideOf(world: { x: number; y: number }, wallId: string): 'front' | 'back' {
+    const wall = useFloorMapStore.getState().shapes.find((s) => s.id === wallId);
+    const frame = wall ? wallFrame(wall) : null;
+    if (!frame) return 'front';
+    return (world.x - frame.a.x) * frame.n.x + (world.y - frame.a.y) * frame.n.y >= 0 ? 'front' : 'back';
   }
 
   onKeyDown(e: KeyboardEvent): boolean {

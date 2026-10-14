@@ -1634,7 +1634,8 @@
       "connector": "Conector",
       "stickyNote": "Nota adhesiva",
       "wall": "Pared",
-      "underlay": "Capa base e importación"
+      "underlay": "Capa base e importación",
+      "niche": "Hornacina"
     },
     "hoverInfo": {
       "wall": "Pared",
@@ -1759,7 +1760,8 @@
       "door": "Puerta",
       "window": "Ventana",
       "sliding": "Puerta corredera",
-      "passage": "Paso"
+      "passage": "Paso",
+      "niche": "Hornacina"
     },
     "measureDistance": "Medir distancia",
     "keyboardShortcuts": "Atajos de teclado",
@@ -1793,7 +1795,10 @@
     "3dOrbit": "Vista general",
     "3dWalkHelp": "Arrastre para mirar · Flechas/WASD o dos dedos para caminar · Doble clic en el suelo para ir allí",
     "deletedNamed": "{{name}} eliminado",
-    "deletedCount": "{{count}} eliminados"
+    "deletedCount": "{{count}} eliminados",
+    "opening": {
+      "niche": "Hornacina"
+    }
   },
   "heating": {
     "convector": "Convector",
@@ -3613,7 +3618,8 @@
     "wallName": "Pared {{n}}",
     "noWallDrawn": "No hay pared dibujada",
     "object": "Objeto",
-    "segmentTooSmall": "El segmento es demasiado pequeño para mostrarse"
+    "segmentTooSmall": "El segmento es demasiado pequeño para mostrarse",
+    "niche": "Hornacina"
   },
   "roomForm": {
     "confirmDelete": "¿Seguro que desea eliminar esta habitación? Esta acción no se puede deshacer.",
@@ -8498,5 +8504,12 @@
     "noWalls": "Dibuja paredes alrededor de la habitación para contar superficie de pared y rodapié.",
     "copy": "Copiar cantidades",
     "help": "Contado desde el plano. Si cambias paredes, aberturas o muebles, se recalcula."
+  },
+  "openingDetails": {
+    "niche": "Hornacina",
+    "nicheDepth": "Profundidad en la pared",
+    "nicheSide": "Abierta hacia",
+    "nicheFront": "cara frontal",
+    "nicheBack": "exterior"
   }
 }

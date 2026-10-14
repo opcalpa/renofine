@@ -19,7 +19,8 @@ interface OpeningMeshProps {
 const FRAME = 50;
 
 export function OpeningMesh({ opening, isSelected, onClick }: OpeningMeshProps) {
-  if (opening.kind === 'passage') return null;
+  // A passage is a bare hole; a niche is the wall's own recess (WallMesh).
+  if (opening.kind === 'passage' || opening.kind === 'niche') return null;
 
   const { start, end, bottom, top, thickness, kind } = opening;
   const width = Math.hypot(end.x - start.x, end.y - start.y);

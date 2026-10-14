@@ -18,6 +18,7 @@ import {
   openingPlacement,
   projectOntoWall,
   clampPosition,
+  hasSill,
   openingHeights,
   OPENING_DEFAULT_WIDTH_MM,
 } from '../geometry/openingGeometry';
@@ -215,6 +216,8 @@ export interface OpeningAddParams {
   groupId?: string;
   /** Tags the opening with the import that created it, so it leaves with it. */
   importId?: string;
+  /** A niche's side: the face the user clicked on. */
+  nicheSide?: 'front' | 'back';
 }
 
 export const commands = {
@@ -319,9 +322,13 @@ export const commands = {
       coordinates: { x1: 0, y1: 0, x2: 0, y2: 0 }, // derived at render time from the wall
       planId: planId(),
       ...(params.groupId ? { groupId: params.groupId } : {}),
-      metadata: { widthMM, ...(params.importId ? { importId: params.importId } : {}) },
+      metadata: {
+        widthMM,
+        ...(params.importId ? { importId: params.importId } : {}),
+        ...(params.kind === 'niche' ? { nicheSide: params.nicheSide ?? 'front' } : {}),
+      },
     };
-    commit('Placera öppning', [{ op: 'add', shape }]);
+    commit(params.kind === 'niche' ? 'Placera nisch' : 'Placera öppning', [{ op: 'add', shape }]);
     return shape;
   },
 
@@ -429,14 +436,27 @@ export const commands = {
     const wall = shapes.find((s) => s.id === shape.parentWallId);
     const wallHeightMM = wall?.heightMM ?? 2400;
     const now = openingHeights(shape);
-    const sillMM = shape.openingKind === 'window' ? Math.round(Math.max(0, params.sillMM ?? now.sillMM)) : 0;
+    const sillMM = hasSill(shape.openingKind) ? Math.round(Math.max(0, params.sillMM ?? now.sillMM)) : 0;
     const heightMM = Math.round(Math.max(200, Math.min(params.heightMM ?? now.heightMM, wallHeightMM - sillMM)));
     if (heightMM === now.heightMM && sillMM === now.sillMM && shape.metadata?.heightMM !== undefined) return;
     commit('Ändra öppningshöjd', [
       makeUpdatePatch(shape, {
-        metadata: { ...shape.metadata, heightMM, ...(shape.openingKind === 'window' ? { sillHeightMM: sillMM } : {}) },
+        metadata: { ...shape.metadata, heightMM, ...(hasSill(shape.openingKind) ? { sillHeightMM: sillMM } : {}) },
       }),
     ]);
+  },
+
+  /** A niche's depth into the wall and the face it opens on. */
+  'opening.setNiche'(params: { id: string; depthMM?: number; side?: 'front' | 'back' }): void {
+    const shapes = getShapes();
+    const shape = shapes.find((s) => s.id === params.id);
+    if (!shape || shape.type !== 'opening' || shape.openingKind !== 'niche') return;
+    const wall = shapes.find((s) => s.id === shape.parentWallId);
+    const maxDepth = Math.max(10, (wall?.thicknessMM ?? 120) - 20);
+    const depthMM = params.depthMM !== undefined ? Math.round(Math.max(10, Math.min(params.depthMM, maxDepth))) : shape.metadata?.depthMM;
+    const nicheSide = params.side ?? shape.metadata?.nicheSide ?? 'front';
+    if (depthMM === shape.metadata?.depthMM && nicheSide === shape.metadata?.nicheSide) return;
+    commit('Ändra nisch', [makeUpdatePatch(shape, { metadata: { ...shape.metadata, depthMM, nicheSide } })]);
   },
 
   /** Door ↔ window ↔ balcony door…: the import cannot tell a balcony door from a window in plan. */

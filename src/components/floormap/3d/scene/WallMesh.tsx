@@ -27,6 +27,7 @@ interface WallMeshProps {
 
 const EDGE_COLOR = '#d9d5cf';
 const SELECTED_COLOR = '#64B5F6';
+const NICHE_SHADE = '#cfcac2';
 
 export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleClick }: WallMeshProps) {
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
@@ -57,7 +58,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
         polygonOffsetUnits: -4,
       });
       const all = [selected, selected, selected, selected, selected, selected];
-      return { upper: all, frontLow: all, backLow: all, bothLow: all };
+      return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all };
     }
     if (glass) {
       const pane = new THREE.MeshPhysicalMaterial({
@@ -71,18 +72,22 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
         side: THREE.DoubleSide,
       });
       const all = [pane, pane, pane, pane, pane, pane];
-      return { upper: all, frontLow: all, backLow: all, bothLow: all };
+      return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all };
     }
     const edge = make(EDGE_COLOR);
     const front = make(frontColor ?? '#f3f1ed');
     const back = make(backColor ?? '#f3f1ed');
     const frontLow = frontBand ? make(frontBand.color) : front;
     const backLow = backBand ? make(backBand.color) : back;
+    // A niche's back face sits in its own shadow: a shade under the edge tone.
+    const recess = make(NICHE_SHADE);
     return {
       upper: [edge, edge, edge, edge, front, back],
       frontLow: [edge, edge, edge, edge, frontLow, back],
       backLow: [edge, edge, edge, edge, front, backLow],
       bothLow: [edge, edge, edge, edge, frontLow, backLow],
+      nicheFront: [recess, recess, recess, recess, recess, back],
+      nicheBack: [recess, recess, recess, recess, front, recess],
     };
   }, [frontColor, backColor, frontBand, backBand, isSelected, glass]);
 
@@ -103,7 +108,9 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
     const edges = [piece.bottom, ...cuts, piece.top];
     return edges.slice(0, -1).map((bottom, i) => ({ ...piece, bottom, top: edges[i + 1] }));
   });
-  const materialFor = (piece: { bottom: number; top: number }) => {
+  const materialFor = (piece: { bottom: number; top: number; offset?: number }) => {
+    // The piece behind a niche: pushed back from the face the niche opens on.
+    if (piece.offset) return piece.offset < 0 ? materials.nicheFront : materials.nicheBack;
     const mid = (piece.bottom + piece.top) / 2;
     const f = !!frontBand && mid < frontBand.top;
     const b = !!backBand && mid < backBand.top;
@@ -127,13 +134,13 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
       {pieces.map((piece) => (
         <mesh
           key={`${piece.start}-${piece.bottom}`}
-          position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, 0]}
+          position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, piece.offset ?? 0]}
           material={materialFor(piece)}
           castShadow={!glass}
           receiveShadow={!glass}
         >
-          <boxGeometry args={[piece.end - piece.start, piece.top - piece.bottom, thickness]} />
-          {glass && !isSelected && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={thickness} />}
+          <boxGeometry args={[piece.end - piece.start, piece.top - piece.bottom, piece.thickness ?? thickness]} />
+          {glass && !isSelected && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} />}
         </mesh>
       ))}
     </group>

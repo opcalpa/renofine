@@ -21,6 +21,7 @@ export const OPENING_DEFAULT_WIDTH_MM: Record<string, number> = {
   balcony_door: 900,
   sliding: 1590,
   passage: 900,
+  niche: 600,
 };
 
 /** Standard heights (mm): a window 1 200 tall on a 900 sill, doors 2 100 from the floor. */
@@ -30,19 +31,40 @@ export const OPENING_DEFAULT_HEIGHT_MM: Record<string, number> = {
   balcony_door: 2100,
   sliding: 2100,
   passage: 2100,
+  niche: 300,
 };
 export const WINDOW_DEFAULT_SILL_MM = 900;
+export const NICHE_DEFAULT_SILL_MM = 1100;
+export const NICHE_DEFAULT_DEPTH_MM = 100;
+
+/** Kinds that sit above the floor on a sill: a window, a niche. */
+export const hasSill = (kind: FloorMapShape['openingKind']): boolean => kind === 'window' || kind === 'niche';
+
+/**
+ * A niche (BACKLOG wall-niche-and-glass) is an opening that does not go
+ * through: a recess `depthMM` deep into the wall from one face. `side` 1 is
+ * the wall's normal side (the plan's n, 3D's local +z), -1 the other.
+ */
+export function nicheOf(opening: Pick<FloorMapShape, 'openingKind' | 'metadata'>, wallThicknessMM?: number): { depthMM: number; side: 1 | -1 } | null {
+  if (opening.openingKind !== 'niche') return null;
+  const meta = (opening.metadata ?? {}) as { depthMM?: number; nicheSide?: 'front' | 'back' };
+  const want = typeof meta.depthMM === 'number' && meta.depthMM > 0 ? meta.depthMM : NICHE_DEFAULT_DEPTH_MM;
+  // Never through the wall: at least 20 mm stays behind the recess.
+  const depthMM = wallThicknessMM ? Math.min(want, Math.max(10, wallThicknessMM - 20)) : want;
+  return { depthMM, side: meta.nicheSide === 'back' ? -1 : 1 };
+}
 
 /**
  * An opening's height and sill (bottom above the floor), in mm — the one
- * answer the plan's panel, the wall view and 3D all read. Only windows have a
- * sill; everything else stands on the floor.
+ * answer the plan's panel, the wall view and 3D all read. Only windows and
+ * niches have a sill; everything else stands on the floor.
  */
 export function openingHeights(opening: Pick<FloorMapShape, 'openingKind' | 'metadata'>): { heightMM: number; sillMM: number } {
   const kind = opening.openingKind ?? 'door';
   const meta = (opening.metadata ?? {}) as { heightMM?: number; sillHeightMM?: number };
   const heightMM = typeof meta.heightMM === 'number' && meta.heightMM > 0 ? meta.heightMM : OPENING_DEFAULT_HEIGHT_MM[kind] ?? 2100;
-  const sillMM = kind === 'window' ? (typeof meta.sillHeightMM === 'number' ? meta.sillHeightMM : WINDOW_DEFAULT_SILL_MM) : 0;
+  const defaultSill = kind === 'niche' ? NICHE_DEFAULT_SILL_MM : WINDOW_DEFAULT_SILL_MM;
+  const sillMM = hasSill(kind) ? (typeof meta.sillHeightMM === 'number' ? meta.sillHeightMM : defaultSill) : 0;
   return { heightMM, sillMM };
 }
 
@@ -53,6 +75,7 @@ export const OPENING_KINDS: { kind: NonNullable<FloorMapShape['openingKind']>; l
   { kind: 'balcony_door', labelKey: 'floormap.opening.balconyDoor', fallback: 'Balkongdörr' },
   { kind: 'sliding', labelKey: 'floormap.opening.sliding', fallback: 'Skjutdörr' },
   { kind: 'passage', labelKey: 'floormap.opening.passage', fallback: 'Öppning' },
+  { kind: 'niche', labelKey: 'floormap.opening.niche', fallback: 'Nisch' },
 ];
 
 export interface WallFrame {

@@ -26,6 +26,7 @@ const OPENING_KEYS = {
   balcony_door: ['floormap.opening.balconyDoor', 'Balkongdörr'],
   sliding: ['floormap.opening.sliding', 'Skjutdörr'],
   passage: ['floormap.opening.passage', 'Öppning'],
+  niche: ['floormap.opening.niche', 'Nisch'],
 } as const;
 
 interface Line {

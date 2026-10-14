@@ -180,7 +180,7 @@ export interface FloorMapShape {
   // Door/window specific properties
   openingDirection?: 'left' | 'right'; // For door_line - which way the door opens
   /** v2 wall-hosted openings: which kind of opening a type:'opening' shape is. */
-  openingKind?: 'door' | 'window' | 'balcony_door' | 'sliding' | 'passage';
+  openingKind?: 'door' | 'window' | 'balcony_door' | 'sliding' | 'passage' | 'niche';
   coordinates: LineCoordinates | RectangleCoordinates | CircleCoordinates | PolygonCoordinates | SymbolCoordinates | TextCoordinates | BezierCoordinates;
   heightMM?: number; // Wall height for elevation/3D view (for walls/lines)
   thicknessMM?: number; // Wall thickness (for walls/lines)
@@ -378,7 +378,7 @@ export const FONT_SIZE_PRESETS: Record<FontSizePreset, number> = {
 };
 
 export type ViewMode = 'floor' | 'elevation' | '3d';
-export type Tool = 'select' | 'freehand' | 'line' | 'wall' | 'room' | 'eraser' | 'rectangle' | 'circle' | 'triangle' | 'polygon' | 'symbol' | 'object' | 'measure' | 'calibrate' | 'text' | 'sticky_note' | 'pan' | 'door' | 'opening' | 'scissors' | 'glue' | 'bezier' | 'window_line' | 'door_line' | 'sliding_door_line' | 'opening_line' | 'connector' | 'floor_zone';
+export type Tool = 'select' | 'freehand' | 'line' | 'wall' | 'room' | 'eraser' | 'rectangle' | 'circle' | 'triangle' | 'polygon' | 'symbol' | 'object' | 'measure' | 'calibrate' | 'text' | 'sticky_note' | 'pan' | 'door' | 'opening' | 'scissors' | 'glue' | 'bezier' | 'window_line' | 'door_line' | 'sliding_door_line' | 'opening_line' | 'niche_line' | 'connector' | 'floor_zone';
 export type Unit = 'mm' | 'cm' | 'm' | 'inch' | 'ft' | 'yd';
 export type MeasurementSystem = 'metric' | 'imperial';
 

@@ -67,7 +67,7 @@ export function roomDrawnMetrics(
   let openingsMm2 = 0;
   if (points.length >= 3) {
     for (const opening of shapes) {
-      if (opening.type !== 'opening' || !opening.parentWallId) continue;
+      if (opening.type !== 'opening' || !opening.parentWallId || opening.openingKind === 'niche') continue;
       const wall = walls.get(opening.parentWallId);
       if (!wall || !openingOpensInto(opening, wall, points)) continue;
       const widthMm = (opening.metadata?.widthMM as number | undefined) ?? 900;

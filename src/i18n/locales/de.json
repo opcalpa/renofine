@@ -1634,7 +1634,8 @@
       "connector": "Verbinder",
       "stickyNote": "Notizzettel",
       "wall": "Wand",
-      "underlay": "Basisebene & Import"
+      "underlay": "Basisebene & Import",
+      "niche": "Nische"
     },
     "hoverInfo": {
       "wall": "Wand",
@@ -1759,7 +1760,8 @@
       "door": "Tür",
       "window": "Fenster",
       "sliding": "Schiebetür",
-      "passage": "Durchgang"
+      "passage": "Durchgang",
+      "niche": "Nische"
     },
     "measureDistance": "Entfernung messen",
     "keyboardShortcuts": "Tastenkombinationen",
@@ -1793,7 +1795,10 @@
     "3dOrbit": "Übersicht",
     "3dWalkHelp": "Ziehen zum Umsehen · Pfeiltasten/WASD oder zwei Finger zum Gehen · Doppelklick auf den Boden, um dorthin zu gehen",
     "deletedNamed": "{{name}} gelöscht",
-    "deletedCount": "{{count}} gelöscht"
+    "deletedCount": "{{count}} gelöscht",
+    "opening": {
+      "niche": "Nische"
+    }
   },
   "heating": {
     "convector": "Konvektor",
@@ -3613,7 +3618,8 @@
     "wallName": "Wand {{n}}",
     "noWallDrawn": "Keine Wand gezeichnet",
     "object": "Objekt",
-    "segmentTooSmall": "Segment ist zu klein für die Anzeige"
+    "segmentTooSmall": "Segment ist zu klein für die Anzeige",
+    "niche": "Nische"
   },
   "roomForm": {
     "confirmDelete": "Möchten Sie diesen Raum wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -8498,5 +8504,12 @@
     "noWalls": "Zeichne Wände um den Raum, dann werden Wandfläche und Leisten gezählt.",
     "copy": "Mengen kopieren",
     "help": "Aus der Zeichnung gezählt. Änderst du Wände, Öffnungen oder Schränke, wird neu gezählt."
+  },
+  "openingDetails": {
+    "niche": "Nische",
+    "nicheDepth": "Tiefe in die Wand",
+    "nicheSide": "Offen zu",
+    "nicheFront": "Vorderseite",
+    "nicheBack": "Außenseite"
   }
 }

@@ -1634,7 +1634,8 @@
       "connector": "Connecteur",
       "stickyNote": "Note autocollante",
       "wall": "Mur",
-      "underlay": "Calque de base & import"
+      "underlay": "Calque de base & import",
+      "niche": "Niche"
     },
     "hoverInfo": {
       "wall": "Mur",
@@ -1759,7 +1760,8 @@
       "door": "Porte",
       "window": "Fenêtre",
       "sliding": "Porte coulissante",
-      "passage": "Passage"
+      "passage": "Passage",
+      "niche": "Niche"
     },
     "measureDistance": "Mesurer la distance",
     "keyboardShortcuts": "Raccourcis clavier",
@@ -1793,7 +1795,10 @@
     "3dOrbit": "Vue d’ensemble",
     "3dWalkHelp": "Glissez pour regarder · Flèches/WASD ou deux doigts pour marcher · Double-clic sur le sol pour y aller",
     "deletedNamed": "{{name}} supprimé",
-    "deletedCount": "{{count}} supprimés"
+    "deletedCount": "{{count}} supprimés",
+    "opening": {
+      "niche": "Niche"
+    }
   },
   "heating": {
     "convector": "Convecteur",
@@ -3613,7 +3618,8 @@
     "wallName": "Mur {{n}}",
     "noWallDrawn": "Aucun mur dessiné",
     "object": "Objet",
-    "segmentTooSmall": "Le segment est trop petit pour être affiché"
+    "segmentTooSmall": "Le segment est trop petit pour être affiché",
+    "niche": "Niche"
   },
   "roomForm": {
     "confirmDelete": "Voulez-vous vraiment supprimer cette pièce ? Cette action est irréversible.",
@@ -8498,5 +8504,12 @@
     "noWalls": "Dessinez les murs autour de la pièce pour compter surface murale et plinthes.",
     "copy": "Copier les quantités",
     "help": "Compté depuis le plan. Modifiez murs, ouvertures ou meubles et tout se recalcule."
+  },
+  "openingDetails": {
+    "niche": "Niche",
+    "nicheDepth": "Profondeur dans le mur",
+    "nicheSide": "Ouverte vers",
+    "nicheFront": "face avant",
+    "nicheBack": "extérieur"
   }
 }

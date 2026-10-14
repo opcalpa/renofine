@@ -47,6 +47,8 @@ const KIND_TO_LEGACY: Partial<Record<string, FloorMapShape['type']>> = {
   door: 'door_line',
   window: 'window_line',
   sliding: 'sliding_door_line',
+  // A niche sits on a sill like a window; the wall view tells it apart by openingKind.
+  niche: 'window_line',
 };
 
 /**

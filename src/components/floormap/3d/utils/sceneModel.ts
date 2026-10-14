@@ -9,7 +9,7 @@
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial } from '../../editor/geometry/wallSides';
-import { openingHeights } from '../../editor/geometry/openingGeometry';
+import { nicheOf, openingHeights } from '../../editor/geometry/openingGeometry';
 
 export const DEFAULT_WALL_HEIGHT_MM = 2400;
 export const DEFAULT_WALL_THICKNESS_MM = 150;
@@ -22,9 +22,10 @@ const DEFAULT_OPENING_WIDTH_MM: Record<OpeningKind, number> = {
   balcony_door: 900,
   sliding: 1590,
   passage: 900,
+  niche: 600,
 };
 
-export type OpeningKind = 'door' | 'window' | 'balcony_door' | 'sliding' | 'passage';
+export type OpeningKind = 'door' | 'window' | 'balcony_door' | 'sliding' | 'passage' | 'niche';
 
 interface Point {
   x: number;
@@ -48,6 +49,8 @@ export interface ResolvedOpening {
   bottom: number;
   top: number;
   thickness: number;
+  /** A niche: recess depth (mm) and the face it opens on (1 = the wall's normal side). */
+  niche?: { depthMM: number; side: 1 | -1 };
 }
 
 export interface WallPiece {
@@ -55,6 +58,9 @@ export interface WallPiece {
   end: number;
   bottom: number;
   top: number;
+  /** What is left of the wall behind a niche: its thickness and its offset from the centre line (local z). */
+  thickness?: number;
+  offset?: number;
 }
 
 export interface WallRenderData {
@@ -266,6 +272,7 @@ export function resolveOpenings(openings: FloorMapShape[], walls: FloorMapShape[
       bottom,
       top: Math.min(bottom + height, wallHeight),
       thickness: hostFrame?.thickness ?? DEFAULT_WALL_THICKNESS_MM,
+      ...(kind === 'niche' ? { niche: nicheOf({ openingKind: kind, metadata: meta }, hostFrame?.thickness)! } : {}),
     });
   }
   return result;
@@ -316,6 +323,7 @@ export function buildWallRenderData(
           end: Math.min(f.length, Math.max(a, b)),
           bottom: o.bottom,
           top: o.top,
+          niche: o.niche,
         };
       })
       .filter((c) => c.end > c.start)
@@ -329,6 +337,11 @@ export function buildWallRenderData(
       if (cut.end > start) {
         if (cut.bottom > 0) pieces.push({ start, end: cut.end, bottom: 0, top: cut.bottom });
         if (cut.top < f.height) pieces.push({ start, end: cut.end, bottom: cut.top, top: f.height });
+        // A niche leaves the wall behind its recess standing, thinner and pushed to the far face.
+        if (cut.niche) {
+          const rest = f.thickness - cut.niche.depthMM;
+          pieces.push({ start, end: cut.end, bottom: cut.bottom, top: cut.top, thickness: rest, offset: -cut.niche.side * (f.thickness - rest) / 2 });
+        }
       }
       cursor = Math.max(cursor, cut.end);
     }

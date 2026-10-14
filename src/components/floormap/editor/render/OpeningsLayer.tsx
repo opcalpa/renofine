@@ -2,14 +2,17 @@
  * Wall-hosted opening rendering: a filled quad "cuts" the wall graphic, then
  * the classic architectural symbol is drawn on top — door leaf + quarter-arc
  * swing, window double line, balcony door (glass lines + leaf), sliding door
- * offset leaves, passage dashes.
+ * offset leaves, passage dashes. A niche cuts only one face: a notch as deep
+ * as the recess, dashed when it sits above the plan's cut height.
  * All geometry derives from the host wall, so openings follow wall edits.
  */
 
 import React from 'react';
 import { Line, Arc, Group } from 'react-konva';
 import { FloorMapShape } from '../../types';
-import { openingPlacement } from '../geometry/openingGeometry';
+import { nicheOf, openingHeights, openingPlacement } from '../geometry/openingGeometry';
+import { mmToWorld, worldToMm } from '../core/units';
+import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 
 interface OpeningsLayerProps {
   shapes: FloorMapShape[];
@@ -65,6 +68,28 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
           y: hinge.y + swingNormal.y * widthWorld * flip,
         };
         const hingeAngleDeg = (Math.atan2(leafDir.y, leafDir.x) * 180) / Math.PI;
+
+        const niche = nicheOf(opening, worldToMm(frame.halfThickness * 2));
+        if (niche) {
+          const face = frame.halfThickness * niche.side;
+          const back = (frame.halfThickness - mmToWorld(niche.depthMM)) * niche.side;
+          const off = (p: { x: number; y: number }, d: number) => [p.x + frame.n.x * d, p.y + frame.n.y * d];
+          const overhead = openingHeights(opening).sillMM >= OBJECT_STYLE.overheadFromMM;
+          return (
+            <Line
+              key={opening.id}
+              name={opening.id}
+              points={[...off(edgeStart, face), ...off(edgeStart, back), ...off(edgeEnd, back), ...off(edgeEnd, face)]}
+              closed
+              fill={overhead ? 'transparent' : '#ffffff'}
+              stroke={isSelected ? SELECT_COLOR : overhead ? OBJECT_STYLE.hiddenInk : SYMBOL_COLOR}
+              strokeWidth={(overhead ? OBJECT_STYLE.linePx.hidden : SYMBOL_PX) / zoom}
+              dash={overhead ? OBJECT_STYLE.hiddenDashPx.map((d) => d / zoom) : undefined}
+              hitStrokeWidth={10 / zoom}
+              perfectDrawEnabled={false}
+            />
+          );
+        }
 
         return (
           <Group key={opening.id}>

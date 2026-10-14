@@ -2203,7 +2203,8 @@
       "stickyNote": "Post-it-lapp",
       "wall": "Vägg",
       "underlay": "Underlag & import",
-      "calibrate": "Kalibrera skala"
+      "calibrate": "Kalibrera skala",
+      "niche": "Nisch"
     },
     "hoverInfo": {
       "wall": "Vägg",
@@ -2329,7 +2330,8 @@
       "door": "Dörr",
       "window": "Fönster",
       "sliding": "Skjutdörr",
-      "passage": "Passage"
+      "passage": "Passage",
+      "niche": "Nisch"
     },
     "measureDistance": "Mät avstånd",
     "keyboardShortcuts": "Kortkommandon",
@@ -2477,7 +2479,8 @@
       "window": "Fönster",
       "balconyDoor": "Balkongdörr",
       "sliding": "Skjutdörr",
-      "passage": "Öppning"
+      "passage": "Öppning",
+      "niche": "Nisch"
     },
     "3dWalk": "Gå runt",
     "3dOrbit": "Översikt",
@@ -5548,7 +5551,8 @@
     "wallName": "Vägg {{n}}",
     "noWallDrawn": "Ingen vägg ritad",
     "object": "Objekt",
-    "segmentTooSmall": "Segmentet är för litet för att visas"
+    "segmentTooSmall": "Segmentet är för litet för att visas",
+    "niche": "Nisch"
   },
   "wallElevation": {
     "title": "Väggvy",
@@ -9258,7 +9262,12 @@
     "top": "Överkant {{mm}} mm från golv",
     "swing": "Gångjärn",
     "left": "Vänster",
-    "right": "Höger"
+    "right": "Höger",
+    "niche": "Nisch",
+    "nicheDepth": "Djup in i väggen",
+    "nicheSide": "Öppen mot",
+    "nicheFront": "framsida",
+    "nicheBack": "utsida"
   },
   "siblings": {
     "objectPaint": "Samma kulör på {{count}} till {{kind}} i {{room}}?",

@@ -2839,7 +2839,8 @@
       "stickyNote": "Sticky note",
       "wall": "Wall",
       "underlay": "Base layer & import",
-      "calibrate": "Calibrate scale"
+      "calibrate": "Calibrate scale",
+      "niche": "Niche"
     },
     "hoverInfo": {
       "wall": "Wall",
@@ -2965,7 +2966,8 @@
       "door": "Door",
       "window": "Window",
       "sliding": "Sliding door",
-      "passage": "Passage"
+      "passage": "Passage",
+      "niche": "Niche"
     },
     "measureDistance": "Measure distance",
     "keyboardShortcuts": "Keyboard Shortcuts",
@@ -3113,7 +3115,8 @@
       "window": "Window",
       "balconyDoor": "Balcony door",
       "sliding": "Sliding door",
-      "passage": "Opening"
+      "passage": "Opening",
+      "niche": "Niche"
     },
     "3dWalk": "Walk around",
     "3dOrbit": "Overview",
@@ -5548,7 +5551,8 @@
     "wallName": "Wall {{n}}",
     "noWallDrawn": "No wall drawn",
     "object": "Object",
-    "segmentTooSmall": "Segment is too small to display"
+    "segmentTooSmall": "Segment is too small to display",
+    "niche": "Niche"
   },
   "wallElevation": {
     "title": "Wall Elevation View",
@@ -9258,7 +9262,12 @@
     "top": "Top {{mm}} mm from floor",
     "swing": "Hinges",
     "left": "Left",
-    "right": "Right"
+    "right": "Right",
+    "niche": "Niche",
+    "nicheDepth": "Depth into the wall",
+    "nicheSide": "Opens toward",
+    "nicheFront": "front",
+    "nicheBack": "outside"
   },
   "siblings": {
     "objectPaint": "Same colour on {{count}} more {{kind}} in {{room}}?",

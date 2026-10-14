@@ -66,7 +66,7 @@ import { isEditorV2Enabled } from './editor/flag';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { execute } from './editor/core/commands';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
-import { wallFrame, projectOntoWall, openingHeights } from './editor/geometry/openingGeometry';
+import { wallFrame, projectOntoWall, openingHeights, nicheOf } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
@@ -2859,6 +2859,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   // an ink edge, and its label and measures in the grey of the hidden line.
                   const openingColor = OBJECT_STYLE.hiddenInk;
                   const openingFill = isWindow ? '#f3f5f6' : OBJECT_STYLE.paper;
+                  // A niche opens on one face: seen from there a recess with its
+                  // reveal, from the other side a hidden (dashed) outline.
+                  const niche = nicheOf(opening.shape);
+                  const nicheSeen = !niche || opening.shape.parentWallId !== currentSegment?.wall?.id || (niche.side === 1 ? 'front' : 'back') === viewedSide;
 
                   // v2 openings (store shape type 'opening') are editable here:
                   // slide along the wall, and select for width/flip/delete.
@@ -2929,27 +2933,44 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       }}
                     >
                       <Rect
-                        name={isWindow ? 'elevation-window' : 'elevation-door'}
+                        name={niche ? 'elevation-niche' : isWindow ? 'elevation-window' : 'elevation-door'}
                         x={openingX}
                         y={openingY}
                         width={openingWidth}
                         height={openingHeight}
-                        fill={openingFill}
-                        stroke={isOpeningSelected ? '#2563eb' : OBJECT_STYLE.ink}
-                        strokeWidth={(isOpeningSelected ? 1.5 : 1.15) / zoom}
+                        fill={niche ? (nicheSeen ? OBJECT_STYLE.tone : undefined) : openingFill}
+                        stroke={isOpeningSelected ? '#2563eb' : niche && !nicheSeen ? OBJECT_STYLE.hiddenInk : OBJECT_STYLE.ink}
+                        strokeWidth={(isOpeningSelected ? 1.5 : niche && !nicheSeen ? OBJECT_STYLE.linePx.hidden : 1.15) / zoom}
+                        dash={niche && !nicheSeen ? OBJECT_STYLE.hiddenDashPx.map((d) => d / zoom) : undefined}
                       />
+                      {niche && nicheSeen && (
+                        // The reveal: the recess's back face, inset by its depth seen in perspective.
+                        <Rect
+                          x={openingX + Math.min(openingWidth, openingHeight) * 0.08}
+                          y={openingY + Math.min(openingWidth, openingHeight) * 0.08}
+                          width={openingWidth - Math.min(openingWidth, openingHeight) * 0.16}
+                          height={openingHeight - Math.min(openingWidth, openingHeight) * 0.16}
+                          stroke={OBJECT_STYLE.ink}
+                          strokeWidth={OBJECT_STYLE.linePx.hair / zoom}
+                          listening={false}
+                        />
+                      )}
                       {/* Opening label */}
-                      <KonvaText
-                        x={openingX + openingWidth / 2 - 20}
-                        y={openingY + openingHeight / 2 - 6}
-                        text={isWindow
-                          ? t('roomElevation.window', 'Window')
-                          : isSlidingDoor
-                            ? t('roomElevation.slidingDoor', 'Sliding Door')
-                            : t('roomElevation.door', 'Door')}
-                        fontSize={10}
-                        fill={openingColor}
-                      />
+                      {(!niche || nicheSeen) && (
+                        <KonvaText
+                          x={openingX + openingWidth / 2 - 20}
+                          y={openingY + openingHeight / 2 - 6}
+                          text={niche
+                            ? t('roomElevation.niche', 'Nisch')
+                            : isWindow
+                              ? t('roomElevation.window', 'Window')
+                              : isSlidingDoor
+                                ? t('roomElevation.slidingDoor', 'Sliding Door')
+                                : t('roomElevation.door', 'Door')}
+                          fontSize={10}
+                          fill={openingColor}
+                        />
+                      )}
                       {/* Opening width dimension - above the opening */}
                       <Line
                         points={[

@@ -7,14 +7,14 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppWindow, DoorOpen, Trash2, X } from 'lucide-react';
+import { AppWindow, DoorOpen, SquareDashed, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSidePanel } from '@/lib/sidePanel';
 import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
-import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, openingHeights } from '../editor/geometry/openingGeometry';
+import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, hasSill, nicheOf, openingHeights } from '../editor/geometry/openingGeometry';
 import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
 import { Row, useOpenRow } from './panelParts';
@@ -26,6 +26,7 @@ const WIDTHS: Record<string, number[]> = {
   balcony_door: [790, 890],
   sliding: [1190, 1590, 1990],
   passage: [800, 900, 1200],
+  niche: [300, 600, 900],
 };
 const HEIGHTS: Record<string, number[]> = {
   door: [2040, 2100],
@@ -33,8 +34,10 @@ const HEIGHTS: Record<string, number[]> = {
   balcony_door: [2040, 2100],
   sliding: [2040, 2100],
   passage: [2040, 2100],
+  niche: [300, 600],
 };
 const SILLS = [600, 900, 1100];
+const NICHE_DEPTHS = [60, 100, 150];
 
 const Chips = ({ values, current, onPick, disabled, testPrefix }: { values: number[]; current: number; onPick: (v: number) => void; disabled: boolean; testPrefix: string }) => (
   <div className="mt-1.5 flex flex-wrap gap-1">
@@ -102,7 +105,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
 
   const disabled = !!isReadOnly;
   const kind = opening.openingKind ?? 'door';
-  const isWindow = kind === 'window';
+  const isWindow = hasSill(kind);
   const swings = kind === 'door' || kind === 'balcony_door';
   const widthMM = Math.round((opening.metadata?.widthMM as number | undefined) ?? OPENING_DEFAULT_WIDTH_MM[kind] ?? 900);
   const { heightMM, sillMM } = openingHeights(opening);
@@ -113,7 +116,9 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const setWidth = (mm: number) => execute('opening.setWidth', { id: opening.id, widthMM: mm });
   const setHeight = (mm: number) => execute('opening.setHeight', { id: opening.id, heightMM: mm });
   const setSill = (mm: number) => execute('opening.setHeight', { id: opening.id, sillMM: mm });
-  const Icon = isWindow ? AppWindow : DoorOpen;
+  const niche = nicheOf(opening, wall?.thicknessMM ?? undefined);
+  const Icon = niche ? SquareDashed : isWindow ? AppWindow : DoorOpen;
+  const roomName = (r: typeof rooms.front, fallback: string) => r?.name?.trim() || fallback;
 
   return (
     <aside
@@ -201,6 +206,54 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             </div>
           )}
         </Row>
+
+        {niche && (
+          <Row
+            id="opening-niche"
+            label={t('openingDetails.niche', 'Nisch')}
+            value={`${niche.depthMM.toLocaleString('sv-SE')} mm · ${
+              niche.side === 1
+                ? roomName(rooms.front, t('openingDetails.nicheFront', 'framsida'))
+                : roomName(rooms.back, t('openingDetails.nicheBack', 'baksida'))
+            }`}
+            open={openId === 'opening-niche'}
+            onToggle={toggle}
+          >
+            <MmField
+              label={t('openingDetails.nicheDepth', 'Djup in i väggen')}
+              value={niche.depthMM}
+              min={10}
+              onCommit={(mm) => execute('opening.setNiche', { id: opening.id, depthMM: mm })}
+              disabled={disabled}
+              testId="opening-niche-depth"
+            />
+            <Chips values={NICHE_DEPTHS} current={niche.depthMM} onPick={(mm) => execute('opening.setNiche', { id: opening.id, depthMM: mm })} disabled={disabled} testPrefix="opening-niche-depth-chip" />
+            <p className="mb-1.5 mt-3 text-[11px] text-gray-500">{t('openingDetails.nicheSide', 'Öppen mot')}</p>
+            <div className="flex gap-1.5">
+              {(['front', 'back'] as const).map((side) => {
+                const active = (niche.side === 1 ? 'front' : 'back') === side;
+                return (
+                  <button
+                    key={side}
+                    type="button"
+                    disabled={disabled}
+                    aria-pressed={active}
+                    data-testid={`opening-niche-side-${side}`}
+                    onClick={() => !active && execute('opening.setNiche', { id: opening.id, side })}
+                    className={cn(
+                      'h-8 min-w-0 flex-1 truncate rounded-md border px-2 text-sm text-gray-800 hover:bg-gray-50',
+                      active && 'border-primary bg-primary/5 ring-1 ring-primary'
+                    )}
+                  >
+                    {side === 'front'
+                      ? roomName(rooms.front, t('openingDetails.nicheFront', 'framsida'))
+                      : roomName(rooms.back, t('openingDetails.nicheBack', 'baksida'))}
+                  </button>
+                );
+              })}
+            </div>
+          </Row>
+        )}
 
         {swings && (
           <Row
