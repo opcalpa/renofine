@@ -9,8 +9,9 @@ import { useFloorMapStore } from '../../store';
 import { FloorMapShape } from '../../types';
 import { getUnifiedObjectById } from '../../objectLibrary';
 import { execute } from '../core/commands';
-import { mmToWorld } from '../core/units';
-import { trySnapObjectToWall } from './objectModel';
+import { mmToWorld, worldToMm } from '../core/units';
+import { trySnapObjectToWall, worldFromWallRelative } from './objectModel';
+import { snapAlongWall } from './objectSnap';
 import { findLinkedRoomAt, resolveRoomItemLinkage } from '../sync/roomItemSync';
 import { pushRecentObject } from '../state/recentObjects';
 
@@ -27,6 +28,22 @@ const PARALLEL_REACH_MM = 6000;
 export function objectCaptureMargin(): number {
   const zoom = useFloorMapStore.getState().viewState.zoom || 1;
   return Math.max(20 / zoom, mmToWorld(150));
+}
+
+/**
+ * A unit dropped near a corner or the next unit goes flush against it, as
+ * when it is dragged there: it landed where the pointer was, 175 mm from the
+ * corner (CW-F18) or 25 mm off it after the grid (C-F17), and nothing said so.
+ */
+function settleAlongWall(placement: ObjectPlacement, shapes: FloorMapShape[]): ObjectPlacement {
+  const rel = placement.wallRelative;
+  if (!rel) return placement;
+  const start = snapAlongWall('', rel, shapes, worldToMm(objectCaptureMargin()));
+  if (Math.abs(start - rel.distanceFromWallStart) < 0.5) return placement;
+  const wall = shapes.find((s) => s.id === rel.wallId);
+  const next = { ...rel, distanceFromWallStart: start };
+  const at = wall ? worldFromWallRelative(next, wall) : null;
+  return at ? { center: at.center, rotation: at.rotation, wallRelative: next } : placement;
 }
 
 /** Snap-aware placement for a definition at a world point. */
@@ -46,7 +63,7 @@ export function computeObjectPlacement(
       store.currentPlanId,
       objectCaptureMargin()
     );
-    if (snapped) return snapped;
+    if (snapped) return settleAlongWall(snapped, store.shapes);
   }
   // Out in the room (a kitchen island): where it is dropped, but turned like
   // the nearest wall, so it stands square to the room instead of 3° off.

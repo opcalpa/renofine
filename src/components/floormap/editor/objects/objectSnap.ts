@@ -64,9 +64,10 @@ function openingsAsRows(wallId: string, shapes: FloorMapShape[]): WallRel[] {
 }
 
 /**
- * What else stands on the same wall at the object's height: other units and
- * the openings. An upper cabinet does not block a base unit, and a base unit
- * passes under a window but not through a door.
+ * What else stands on the same wall at the object's height, on the same face:
+ * other units and the openings (which go through both faces). An upper
+ * cabinet does not block a base unit, and a base unit passes under a window
+ * but not through a door.
  */
 export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapShape[]): WallRel[] {
   const band = (r: WallRel) => {
@@ -74,9 +75,13 @@ export function wallNeighbours(selfId: string, rel: WallRel, shapes: FloorMapSha
     return [bottom, bottom + (r.height || Infinity)] as const;
   };
   const [lo, hi] = band(rel);
+  // A unit on the other face of the wall is in another room: never in the
+  // way. (It pushed a cabinet 600 mm aside and then blocked it from its corner.)
+  const side = (r: WallRel) => (r.perpendicularOffset ?? 0) >= 0;
   const units = shapes
     .filter((s) => s.id !== selfId && s.wallRelative?.wallId === rel.wallId && s.type !== 'opening')
-    .map((s) => s.wallRelative!);
+    .map((s) => s.wallRelative!)
+    .filter((r) => side(r) === side(rel));
   return [...units, ...openingsAsRows(rel.wallId, shapes)].filter((r) => {
     const [b, t] = band(r);
     return b < hi && t > lo;

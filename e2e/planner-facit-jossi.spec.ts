@@ -53,8 +53,14 @@ async function type(page: Page, testId: string, mm: number) {
 }
 
 async function openRow(page: Page, row: string) {
+  // The panel can re-render between reading the state and the click (a new
+  // selection settling), which left the row shut and the next fill waiting
+  // 30 s: open until it IS open.
   const t = page.getByTestId(`row-${row}-toggle`);
-  if ((await t.getAttribute('aria-expanded')) !== 'true') await t.click();
+  await expect(async () => {
+    if ((await t.getAttribute('aria-expanded')) !== 'true') await t.click();
+    await expect(t).toHaveAttribute('aria-expanded', 'true', { timeout: 500 });
+  }).toPass({ timeout: 5000 });
 }
 
 test('facit Jossi: Avstånd, tunna skivor, hörnsläpp, hängd kommod, Golvdetaljer utan loop', async ({ page }) => {

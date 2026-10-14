@@ -80,3 +80,35 @@ test('a free table copied with Cmd+D lands beside itself, not on top', async ({ 
   expect(centres[1].placementY).toBeCloseTo(centres[0].placementY, 0);
   expect(Math.abs(centres[1].placementX - centres[0].placementX)).toBeGreaterThan(50);
 });
+
+test('a cabinet dropped near the corner goes flush into it, not 25 or 175 mm off (C-F17, CW-F18)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 300, y: c.y - 200 }, { x: c.x + 300, y: c.y - 200 }, { x: c.x + 300, y: c.y + 200 }, { x: c.x - 300, y: c.y + 200 }, { x: c.x - 300, y: c.y - 200 }],
+      thicknessMM: 150,
+    });
+  }, c);
+  const card = page.getByRole('dialog');
+  await expect(card).toBeVisible();
+  await card.getByRole('button', { name: /behåll/i }).click();
+  // Dropped with its left edge ~120 mm from the inner corner.
+  await page.evaluate((c) => {
+    const v = window.__rfEditorDebug!.getView();
+    const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+    const rect = container.getBoundingClientRect();
+    const dt = new DataTransfer();
+    dt.setData('application/x-renofine-object', 'base_cabinet');
+    const wx = c.x - 300 + 7.5 + 12 + 30, wy = c.y - 200 + 40;
+    const at = { clientX: rect.left + wx * v.zoom + v.panX, clientY: rect.top + wy * v.zoom + v.panY };
+    for (const type of ['dragover', 'drop']) container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+  }, c);
+  const rel = await page.evaluate(() => (window.__rfEditorDebug!.getShapes().find((s) => (s as { name?: string }).name === 'Underskåp') as unknown as { wallRelative: Rel }).wallRelative);
+  // The inner corner sits half a wall (75 mm) in from the wall's start: flush = 75.
+  expect(Math.round(rel.distanceFromWallStart)).toBe(75);
+});
