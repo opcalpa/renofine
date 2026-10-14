@@ -536,6 +536,98 @@ export function unjoinedEnds(walls: PlanWall[], tolMm = 1): Point[] {
   return out;
 }
 
+/** An end that meets no other end and stands on no other wall's centreline. */
+function isLoose(walls: PlanWall[], self: PlanWall, p: Point): boolean {
+  return !walls.some((o) => {
+    if (o === self) return false;
+    if (Math.hypot(o.x1 - p.x, o.y1 - p.y) <= SNAP_MM || Math.hypot(o.x2 - p.x, o.y2 - p.y) <= SNAP_MM) return true;
+    const L = len(o);
+    const t = ((p.x - o.x1) * (o.x2 - o.x1) + (p.y - o.y1) * (o.y2 - o.y1)) / (L * L);
+    return t > 0 && t < 1 && Math.abs((p.x - o.x1) * (o.y2 - o.y1) - (p.y - o.y1) * (o.x2 - o.x1)) / L <= 1;
+  });
+}
+
+/** Widest gap in a wall line that is still an opening in that wall, not open floor. */
+const BRIDGE_GAP_MM = 1200;
+/** Narrower than this nobody walks through: the gap is filled with wall. */
+const PASSAGE_MIN_MM = 500;
+
+/**
+ * Step 2c: two loose ends on one wall line, a door's width apart, are one
+ * wall with an opening in it. Left apart, the planner's rooms never closed
+ * and a room imported from the drawing did not follow its walls (Cowork F208:
+ * Jossi's Layout sheet left 49 of 102 wall ends loose, 2 of 8 rooms bound).
+ */
+function closeLineGaps(walls: PlanWall[]): { walls: PlanWall[]; passages: LineMm[] } {
+  const passages: LineMm[] = [];
+  const out = walls.map((w) => ({ ...w }));
+  let merged = true;
+  while (merged) {
+    merged = false;
+    search: for (let i = 0; i < out.length; i++) {
+      for (let j = 0; j < out.length; j++) {
+        if (i === j) continue;
+        const a = out[i];
+        const b = out[j];
+        if (angleCos(a, b) < PARALLEL_COS) continue;
+        const aEnd = { x: a.x2, y: a.y2 };
+        const aStart = { x: a.x1, y: a.y1 };
+        // Orient both along the same direction, a before b.
+        const d = dir(a);
+        const along = (p: Point) => p.x * d.x + p.y * d.y;
+        const [a0, a1] = along(aStart) <= along(aEnd) ? [aStart, aEnd] : [aEnd, aStart];
+        const bs = { x: b.x1, y: b.y1 };
+        const be = { x: b.x2, y: b.y2 };
+        const [b0, b1] = along(bs) <= along(be) ? [bs, be] : [be, bs];
+        const gap = along(b0) - along(a1);
+        if (gap <= SNAP_MM || gap > BRIDGE_GAP_MM) continue;
+        // On one line: b's near end sits on a's centreline, sideways.
+        const side = Math.abs((b0.x - a0.x) * d.y - (b0.y - a0.y) * d.x);
+        if (side > 30) continue;
+        if (!isLoose(out, a, a1) || !isLoose(out, b, b0)) continue;
+        if (gap >= PASSAGE_MIN_MM) passages.push({ x1: a1.x, y1: a1.y, x2: b0.x, y2: b0.y });
+        out[i] = { x1: a0.x, y1: a0.y, x2: b1.x, y2: b1.y, thicknessMm: Math.max(a.thicknessMm, b.thicknessMm) };
+        out.splice(j, 1);
+        merged = true;
+        break search;
+      }
+    }
+  }
+  return { walls: out, passages };
+}
+
+/**
+ * Step 2d: an end that stops at another wall's face, or a few millimetres off
+ * its centreline, goes onto the centreline — a T the room detection can see
+ * (it joins within a millimetre, by design: it rewrites rooms from it).
+ */
+function seatTees(walls: PlanWall[]): void {
+  const COS_30 = Math.cos((30 * Math.PI) / 180);
+  for (const w of walls) {
+    for (const end of ['start', 'end'] as const) {
+      const p = end === 'start' ? { x: w.x1, y: w.y1 } : { x: w.x2, y: w.y2 };
+      if (!isLoose(walls, w, p)) continue;
+      let best: { p: Point; move: number } | null = null;
+      for (const o of walls) {
+        if (o === w || angleCos(w, o) > COS_30) continue;
+        const hit = intersect(w, o);
+        if (!hit || hit.tb <= 0 || hit.tb >= 1) continue;
+        const move = Math.hypot(hit.p.x - p.x, hit.p.y - p.y);
+        if (move > o.thicknessMm / 2 + 30) continue;
+        if (!best || move < best.move) best = { p: hit.p, move };
+      }
+      if (!best) continue;
+      if (end === 'start') {
+        w.x1 = best.p.x;
+        w.y1 = best.p.y;
+      } else {
+        w.x2 = best.p.x;
+        w.y2 = best.p.y;
+      }
+    }
+  }
+}
+
 export function toPlanWalls(
   strips: WallStrip[],
   doors: LineMm[],
@@ -567,10 +659,12 @@ export function toPlanWalls(
   extendThroughOpenings(joined, [...doors, ...passages]);
   snapEnds(joined);
   weldEnds(joined);
-  const walls = splitAtJunctions(joined.filter((w) => len(w) >= MIN_WALL_MM));
+  const bridged = closeLineGaps(joined);
+  seatTees(bridged.walls);
+  const walls = splitAtJunctions(bridged.walls.filter((w) => len(w) >= MIN_WALL_MM));
   const openings = dedupeOpenings(walls, [
     ...hostOpenings(walls, doors, 'door', hostReachMm),
-    ...hostOpenings(walls, passages, 'passage', hostReachMm).map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
+    ...hostOpenings(walls, [...passages, ...bridged.passages], 'passage', hostReachMm).map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
     ...hostOpenings(walls, banded.windows, 'window'),
   ]);
   return { walls, openings };

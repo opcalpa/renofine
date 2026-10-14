@@ -16,6 +16,7 @@ import { buildOpeningSyncPatches } from '../geometry/openingSync';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
 import { buildHostSyncPatches } from '../objects/objectHost';
 import { isUnifiedObjectShape } from '../objects/objectModel';
+import { buildFreeRoomFollowPatches } from '../geometry/freeRoomFollow';
 
 /**
  * Something a step did outside the shapes (a rooms row it mirrored into).
@@ -114,6 +115,12 @@ export function commit(label: string, patches: Patch[]): Patch[] {
         if (roomPatches.length > 0) {
           setShapes(applyPatches(getShapes(), roomPatches));
           all = [...all, ...roomPatches];
+        }
+        // Rooms no closed loop holds still follow the walls they lie against.
+        const followPatches = buildFreeRoomFollowPatches(patches, getShapes());
+        if (followPatches.length > 0) {
+          setShapes(applyPatches(getShapes(), followPatches));
+          all = [...all, ...followPatches];
         }
       }
       // Keep openings' derived world coordinates fresh (elevation view +
