@@ -13479,20 +13479,43 @@ Radera testprojekten "Cowork-test – Sara badrum" och "Cowork-test – Ahmed k�
 id: guest-can-draw
 status: todo
 priority: P1
-tags: [floorplanner, gäst, tratt, pelare-basal, fran-test]
+tags: [floorplanner, gäst, tratt, plg, pelare-basal, fran-test]
 created: 2026-10-14
 ---
-## Gäster ska kunna rita (Carl 14 okt: "absolut")
+## Gäster ska kunna rita: B lat, e-post är sparfunktionen (beslut Carl + omdömesmodellen 14 okt)
 
-**Nuläge (kodläst 14 okt):** `ProjectDetail.tsx` ger gästen ritfliken bara när projektet lämnat status "planning"
-(`guestProjectActive`), och gästprojekt startar i planning → "Ingen behörighet". Men att bara låsa upp fliken räcker inte:
-planeraren läser och sparar direkt mot Supabase (`floormap/utils/plans.ts`, `useAutosave`, `roomTableSync`, `roomItemSync`,
-mallar, importens filuppladdning) och en gäst har ingen session. `guestStorageService` har färdiga
-`getGuestFloorPlans/saveGuestFloorPlan` som INGEN kod anropar, och `guestMigrationService` flyttar rum och arbeten men inga ritningar.
+**Beslut:** anonym Supabase-användare (B), men skapad LAT: först när besökaren ger sin e-post (eller vill ha något bara
+servern ger). Fram till dess kör planeraren i minnet + en draft i webbläsaren. Ingen anonym användare för den som bara testar.
 
-**Arkitekturval (omdömesmodellen):**
-- A. Lokal lagring: planerarens datalager får en gästgren (localStorage), varje sync-väg måste ha gästvariant, migrering vid konto. Många ställen, risk att någon väg glöms.
-- B. Supabase anonym inloggning: gästen får en riktig (anonym) användare, allt funkar via RLS som för alla andra; vid kontoskapande länkas identiteten och uid består, ingen migrering. Kräver att hela gästläget flyttas dit (i dag localStorage), rate limit/CAPTCHA och städning av övergivna anonyma konton.
+**Verifierat 14 okt:** demot kör redan planeraren i minnet (`EditorCanvas.tsx`, autosave av för demot). AI-tolkningen
+(`process-floorplan`) tar base64, vektor-PDF läses i klienten: ingen fil behöver nå servern innan e-posten. `process-floorplan`
+har INGEN användarkontroll i dag (kostnadsexponering). `extract-property-document` spärrar redan `is_anonymous`.
+`guestStorageService.getGuestFloorPlans/saveGuestFloorPlan` används av ingen. `guestMigrationService` flyttar inte ritningar.
+Anonym inloggning är inte påslagen (ingen `[auth]` i config.toml).
 
-**Oavsett väg:** byt återvändsgränden direkt (förklaring + "Skapa konto gratis, projektet följer med"), ge gästens projekt en synlig väg till ritningen, startsidans funktionslista nämner ritning och 3D (CW-F02).
-**End user:** Sara ritar sitt badrum innan hon behöver bestämma sig för ett konto, alltså ser hon det bästa i Renofine först.
+**Tre nivåer, en fråga:**
+- Nivå 0 (besökare): planeraren på startsidan, i minnet + draft i localStorage (EN nyckel, hela ritningen). Rita, släpp PDF, 3D.
+  Återbesök i samma webbläsare: "Din ritning från i går finns kvar". Demotexten "sparas inte" byts mot "sparas i den här webbläsaren".
+- Nivå 1 (e-post = spara): frågas EN gång, när de vill ha länk/dela/pris. Inget lösenord. `signInAnonymously` → projekt ur draften →
+  `updateUser({ email })` → magisk länk. Anonymt läge varar sekunder; obekräftade städas av cron.
+- Nivå 2: tillbaka via länken, projektet är deras, allt som vanligt.
+
+**Mejl:** länken direkt + EN påminnelse efter 7 dagar utan återbesök. Servicemejl om ritningen de bad oss spara, inget mer.
+Nyhetsbrev = egen kryssruta, inte nu. **Mät, jaga inte:** PostHog `planner_home_started`, `planner_home_imported_own`,
+`planner_home_opened_3d`, `planner_home_asked_price`, `planner_home_gave_email`.
+
+**Steg:**
+1. `process-floorplan`: gräns per IP + kräv apikey-session, oavsett resten. (Säkerhet först, kostar pengar i dag.)
+2. Supabase: slå på anonym inloggning + Turnstile; pg_cron som raderar anonyma användare utan aktivitet efter 30 dagar;
+   RLS-genomgång: inbjudningar, delning, kundvy, e-post, dyra edge-funktioner spärras med `is_anonymous`.
+3. Planerarens draft i localStorage (en nyckel) + "finns kvar"-banderollen; demoläget blir nivå 0.
+4. "Mejla mig länken": anonym användare → projekt → e-post → magisk länk. Gräns ett projekt per anonym användare.
+5. Återvändsgränden i gästprojektet (CW-F02/F03) byts mot väg + förklaring; startsidans funktionslista nämner ritning och 3D.
+6. Mejlen (länk + 7-dagarspåminnelse) och de fem händelserna.
+7. Fas 2: det guidade gästflödet ("Fortsätt utan konto") flyttas till samma mekanism; `guestStorageService` + `guestMigrationService` tas bort.
+
+**Publika sidan "släpp din planritning" (kort `planner-on-the-home-page`):** samma mekanism. Går live när de basala felen
+(rumverktyget, enheter, mobilens topprad) är fixade och Cowork-varv 2+3 är gröna på import. Rubriken lovar PDF från arkitekt/mäklare
+först; "skärmbild/URL" när rasterimporten klarar en vanlig mäklarbild.
+**End user:** Sara ritar sitt badrum på startsidan utan att bestämma sig för något, webbläsaren minns det, och e-posten ber vi om
+först när hon vill ha länken, dela eller se ett pris.
