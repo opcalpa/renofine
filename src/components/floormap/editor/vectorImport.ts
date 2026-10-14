@@ -34,6 +34,7 @@ import { getUnifiedObjectById } from '../objectLibrary';
 import { buildObjectShape, worldFromWallRelative } from './objects/objectModel';
 import { hostWall } from '@/lib/vectorPlan/fixtureWall';
 import type { PlanWall } from '@/lib/vectorPlan/planWalls';
+import type { FoundInImport } from './importFindings';
 import i18n from '@/i18n/config';
 
 const WALL_HEIGHT_MM = 2700;
@@ -71,6 +72,47 @@ export interface VectorImportOptions {
   underlay?: { storagePath: string; name: string; pageWidthPt: number; pageHeightPt: number };
   undoLabel: string;
   roomFallbackName: (n: number) => string;
+  /** Furnishing kinds the person unticked in the confirmation. */
+  skipFixtureKinds?: readonly FixtureKind[];
+}
+
+export interface VectorImportPreview {
+  plan: ReturnType<typeof toPlanWalls>;
+  names: string[];
+  fixtureKinds: FixtureKind[];
+  found: Omit<FoundInImport, 'floorPatterns'>;
+}
+
+/**
+ * Everything the import will place, worked out without placing it: the
+ * confirmation lists these counts and the commit places exactly these, so the
+ * two can never disagree.
+ */
+export function previewVectorImport(
+  candidate: ScaleCandidate,
+  labels: RoomLabel[],
+  roomFallbackName: (n: number) => string,
+): VectorImportPreview {
+  const { result, mmPerUnit } = candidate;
+  const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points), result.fixtures, result.bodies);
+  const names = nameRooms(result.rooms, labels, mmPerUnit, roomFallbackName);
+  const roomNames = names.map((n, i) => (n === roomFallbackName(i + 1) ? undefined : n));
+  const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
+  const fixtureKinds = classifyFixtures(result.fixtures, roomNames, texts).map((c) => c.kind);
+  const count = (kind: string) => plan.openings.filter((o) => o.kind === kind).length;
+  return {
+    plan,
+    names,
+    fixtureKinds,
+    found: {
+      rooms: result.rooms.length,
+      walls: plan.walls.length,
+      doors: count('door'),
+      passages: count('passage'),
+      windows: count('window'),
+      fixtures: fixtureKinds,
+    },
+  };
 }
 
 export function commitVectorImport(opts: VectorImportOptions): VectorImportCounts {
@@ -83,8 +125,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   // shapes came from; undo is one step because the commit is one.
   const importId = `vector-import-${Date.now()}`;
 
-  const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points), result.fixtures, result.bodies);
-  const names = nameRooms(result.rooms, labels, mmPerUnit, opts.roomFallbackName);
+  const { plan, names } = previewVectorImport(candidate, labels, opts.roomFallbackName);
 
   // Centre the plan (walls + rooms) on the view.
   const xs = [...plan.walls.flatMap((w) => [w.x1, w.x2]), ...result.rooms.flatMap((r) => r.points.map((p) => p.x))];
@@ -145,7 +186,8 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
 
   const roomNames = names.map((n, i) => (n === opts.roomFallbackName(i + 1) ? undefined : n));
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
-  const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: plan.walls, walls });
+  const skip = new Set(opts.skipFixtureKinds ?? []);
+  const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: plan.walls, walls, skip });
 
   let doors = 0, passages = 0, windows = 0;
   transaction(opts.undoLabel, () => {
@@ -185,11 +227,13 @@ function fixtureShapes(
     /** The walls in mm and the shapes made from them, index for index. */
     planWalls: PlanWall[];
     walls: FloorMapShape[];
+    skip: ReadonlySet<FixtureKind>;
   },
 ): FloorMapShape[] {
   const classes = classifyFixtures(fixtures, roomNames, texts);
   let z = Math.max(0, ...at.store.shapes.filter((s) => s.type !== 'room').map((s) => s.zIndex ?? 0), 99);
   return fixtures.flatMap((f, i) => {
+    if (at.skip.has(classes[i].kind)) return [];
     const def = getUnifiedObjectById(OBJECT_FOR[classes[i].kind]);
     if (!def) return [];
     // The library's width runs along the object's own x axis: lay it along the long side.

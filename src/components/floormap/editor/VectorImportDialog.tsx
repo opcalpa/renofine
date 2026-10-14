@@ -11,7 +11,7 @@
  * storage, and its absence is said out loud rather than blocking the import.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -43,7 +43,9 @@ import {
 import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
-import { commitVectorImport } from './vectorImport';
+import { commitVectorImport, previewVectorImport } from './vectorImport';
+import { hasFloorPatterns, importFindings, skippedKinds } from './importFindings';
+import { ImportFindingsList } from './ImportFindingsList';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useFloorMapStore } from '../store';
 import { createPlanInDB } from '../utils/plans';
@@ -177,6 +179,7 @@ const VectorImportDialog = ({
   const [reading, setReading] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [placing, setPlacing] = useState(false);
+  const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   // A home dropped on top of another drawing is two homes on one plan: start a
   // new plan by default whenever the current one already holds something.
   const [inNewPlan, setInNewPlan] = useState(false);
@@ -188,6 +191,7 @@ const VectorImportDialog = ({
 
   useEffect(() => {
     setPage(null);
+    setUnticked(new Set());
     setCandidates([]);
     setSuggested(null);
     setChosen(null);
@@ -233,6 +237,27 @@ const VectorImportDialog = ({
   }, [source, onClose, t]);
 
   const candidate = candidates.find((c) => c.scale === chosen) ?? null;
+  const roomFallbackName = useCallback((n: number) => t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n }), [t]);
+  // What the chosen scale would place, counted the way the commit places it.
+  const findings = useMemo(() => {
+    if (!candidate || !page) return [];
+    const preview = previewVectorImport(candidate, page.labels, roomFallbackName);
+    return importFindings({
+      ...preview.found,
+      floorPatterns: hasFloorPatterns(page.hatch, candidate.result.rooms, candidate.mmPerUnit),
+    });
+  }, [candidate, page, roomFallbackName]);
+  const placedCount = (id: string) => findings.find((f) => f.id === id)?.count ?? 0;
+  const objectCount = findings
+    .filter((f) => f.fixtureKind && !unticked.has(f.id))
+    .reduce((sum, f) => sum + f.count, 0);
+  const toggleFinding = (id: string, included: boolean) =>
+    setUnticked((prev) => {
+      const next = new Set(prev);
+      if (included) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const suggestion = candidates.find((c) => c.scale === suggested) ?? null;
 
   /** The drawing itself as a calibrated layer: best effort, never blocking. */
@@ -280,7 +305,8 @@ const VectorImportDialog = ({
       viewCenter: viewCenter(),
       underlay: underlay ?? undefined,
       undoLabel: t('floormap.readWallsFromPdf', 'Läs väggar ur PDF'),
-      roomFallbackName: (n) => t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n }),
+      roomFallbackName,
+      skipFixtureKinds: skippedKinds(findings, unticked),
     });
     setPlacing(false);
     toast.success(
@@ -305,7 +331,7 @@ const VectorImportDialog = ({
 
   return (
     <Dialog open={source !== null} onOpenChange={(o) => !o && !placing && onClose()}>
-      <DialogContent size="lg" data-testid="vector-import-dialog">
+      <DialogContent size="xl" className="md:max-h-[calc(100vh-14rem)]" data-testid="vector-import-dialog">
         <DialogHeader>
           <DialogTitle>{t('floormap.readWallsFromPdf', 'Läs väggar ur PDF')}</DialogTitle>
           <DialogDescription className="truncate">{source?.name}</DialogDescription>
@@ -379,6 +405,7 @@ const VectorImportDialog = ({
                 ))}
               </tbody>
             </table>
+            <ImportFindingsList findings={findings} unticked={unticked} onToggle={toggleFinding} disabled={placing} />
           </div>
         )}
 
@@ -388,7 +415,13 @@ const VectorImportDialog = ({
           </Button>
           <Button data-testid="vector-import-confirm" onClick={() => void place()} disabled={!candidate || placing}>
             {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {t('floormap.vectorImport.confirm', 'Lägg in')}
+            {findings.length
+              ? t('floormap.vectorImport.confirmCounts', 'Lägg in {{rooms}} rum, {{walls}} väggar och {{objects}} objekt', {
+                  rooms: placedCount('rooms'),
+                  walls: placedCount('walls'),
+                  objects: objectCount,
+                })
+              : t('floormap.vectorImport.confirm', 'Lägg in')}
           </Button>
         </DialogFooter>
       </DialogContent>
