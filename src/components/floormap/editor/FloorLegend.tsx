@@ -71,7 +71,7 @@ export function FloorLegend() {
   const areas = useMemo(() => planAreas(shapes, planId), [shapes, planId]);
   const m2 = (v: number) => `${v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m²`;
 
-  if (surfacesHidden || (rows.length === 0 && heated.length === 0 && areas.rooms === 0)) return null;
+  if (surfacesHidden || (rows.length === 0 && heated.length === 0 && areas.rooms === 0 && areas.outdoorRooms === 0)) return null;
 
   // "Parkett · befintligt, slipas och lackas" — the state reads as a qualifier.
   const label = (row: FloorLegendRow) => {
@@ -99,7 +99,7 @@ export function FloorLegend() {
       </button>
       {open && (
         <ul className="space-y-1.5 border-t px-3 py-2.5">
-          {areas.rooms > 0 && (
+          {(areas.rooms > 0 || areas.outdoorRooms > 0) && (
             <li className="space-y-0.5 border-b pb-2 tabular-nums" data-testid="plan-areas">
               <span className="flex justify-between gap-4" title={t('planAreas.floorHint', 'Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.')}>
                 <span className="text-gray-500">{t('planAreas.floor', 'Golvyta')}</span>
@@ -109,6 +109,12 @@ export function FloorLegend() {
                 <span className="text-gray-500">{t('planAreas.boa', 'Boarea, uppskattad')}</span>
                 <span className="text-gray-900" data-testid="plan-areas-boa">≈ {m2(areas.boaM2)}</span>
               </span>
+              {areas.outdoorRooms > 0 && (
+                <span className="flex justify-between gap-4" title={t('planAreas.outdoorHint', 'Balkong, altan och uteplats. Räknas aldrig in i golvytan eller boarean.')}>
+                  <span className="text-gray-500">{t('planAreas.outdoor', 'Balkong/uteplats')}</span>
+                  <span className="text-gray-900" data-testid="plan-areas-outdoor">{m2(areas.outdoorM2)}</span>
+                </span>
+              )}
             </li>
           )}
           {rows.map((row) => (

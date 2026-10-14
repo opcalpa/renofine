@@ -176,7 +176,8 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
     name: names[i],
     area: parseFloat((room.areaMm2 / 1e6).toFixed(2)),
     zIndex: -10,
-    metadata: { source: 'vector-pdf', importId },
+    // A balcony is a room on the plan but never living space (see planAreas).
+    metadata: { source: 'vector-pdf', importId, ...(room.kind === 'balcony' ? { outdoor: true } : {}) },
     ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }))),
   }));
 

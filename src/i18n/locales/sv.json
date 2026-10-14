@@ -9301,7 +9301,9 @@
     "floor": "Golvyta",
     "boa": "Boarea, uppskattad",
     "floorHint": "Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.",
-    "boaHint": "Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät."
+    "boaHint": "Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.",
+    "outdoor": "Balkong/uteplats",
+    "outdoorHint": "Balkong, altan och uteplats. Räknas aldrig in i golvytan eller boarean."
   },
   "floorLegend": {
     "title": "Teckenförklaring"

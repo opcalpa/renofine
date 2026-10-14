@@ -1521,7 +1521,9 @@
     "floor": "Surface au sol",
     "boa": "Surface habitable, estimée",
     "floorHint": "Les pièces, mesurées jusqu’à la face intérieure des murs.",
-    "boaHint": "À l’intérieur des murs extérieurs, cloisons comprises (norme suédoise SS 21054). Estimée, à vérifier."
+    "boaHint": "À l’intérieur des murs extérieurs, cloisons comprises (norme suédoise SS 21054). Estimée, à vérifier.",
+    "outdoor": "Balcon/terrasse",
+    "outdoorHint": "Balcon, terrasse et patio. Jamais comptés dans la surface au sol ni la surface habitable."
   },
   "floormap": {
     "dragNameToMove": "Faites glisser le nom pour déplacer la pièce",

@@ -18,6 +18,7 @@ import {
   Home,
   type LucideIcon,
 } from "lucide-react";
+import { OUTDOOR_ROOM_WORDS } from "../utils/outdoorRoom";
 
 interface RoomTypeMatch {
   icon: LucideIcon;
@@ -42,7 +43,7 @@ const ROOM_TYPE_TABLE: RoomTypeMatch[] = [
   { icon: Car, match: ["garage", "carport"] },
   { icon: ArrowDownToLine, match: ["källare", "basement"] },
   { icon: ArrowUpToLine, match: ["vind", "loft", "attic"] },
-  { icon: Trees, match: ["altan", "patio", "balkong", "balcony", "uteplats"] },
+  { icon: Trees, match: OUTDOOR_ROOM_WORDS },
   { icon: Home, match: ["gäst", "guest"] },
 ];
 

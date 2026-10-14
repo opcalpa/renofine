@@ -1521,7 +1521,9 @@
     "floor": "Superficie de suelo",
     "boa": "Superficie habitable, estimada",
     "floorHint": "Las habitaciones, medidas hasta la cara interior de las paredes.",
-    "boaHint": "Dentro de los muros exteriores, tabiques incluidos (norma sueca SS 21054). Estimada, conviene medir."
+    "boaHint": "Dentro de los muros exteriores, tabiques incluidos (norma sueca SS 21054). Estimada, conviene medir.",
+    "outdoor": "Balcón/terraza",
+    "outdoorHint": "Balcón, terraza y patio. Nunca forman parte de la superficie de suelo ni de la habitable."
   },
   "floormap": {
     "dragNameToMove": "Arrastra el nombre para mover la habitación",

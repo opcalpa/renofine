@@ -1521,7 +1521,9 @@
     "floor": "Bodenfläche",
     "boa": "Wohnfläche, geschätzt",
     "floorHint": "Die Räume, bis zur Innenseite der Wände gemessen.",
-    "boaHint": "Innerhalb der Außenwände, Innenwände eingerechnet (schwedische Norm SS 21054). Geschätzt, bitte nachmessen."
+    "boaHint": "Innerhalb der Außenwände, Innenwände eingerechnet (schwedische Norm SS 21054). Geschätzt, bitte nachmessen.",
+    "outdoor": "Balkon/Terrasse",
+    "outdoorHint": "Balkon, Terrasse und Freisitz. Nie Teil der Boden- oder Wohnfläche."
   },
   "floormap": {
     "dragNameToMove": "Am Namen ziehen, um den Raum zu verschieben",
