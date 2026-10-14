@@ -67,7 +67,7 @@ const renderSymbol = (
       <Path
         key={index}
         data={path.d}
-        fill={path.fill || 'none'}
+        fill={path.fill && path.fill !== 'none' ? path.fill : undefined}
         stroke={isSelected ? '#3b82f6' : (path.stroke || symbol.defaultStroke || '#374151')}
         strokeWidth={strokeWidth}
         scaleX={scaleX}

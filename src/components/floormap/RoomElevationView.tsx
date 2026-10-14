@@ -3431,7 +3431,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                                 <Path
                                   key={index}
                                   data={path.d}
-                                  fill={path.fill && path.fill !== 'none' ? objectColor(obj) ?? path.fill : 'none'}
+                                  fill={path.fill && path.fill !== 'none' ? objectColor(obj) ?? path.fill : undefined}
                                   stroke={path.stroke || '#374151'}
                                   strokeWidth={(path.strokeWidth || 2) * Math.min(scaleX, scaleY)}
                                   scaleX={scaleX}

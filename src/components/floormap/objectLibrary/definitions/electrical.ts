@@ -664,7 +664,7 @@ export const TV_OUTLET: UnifiedObjectDefinition = {
       // Center pin
       {
         d: 'M40,36 A4,4 0 1,1 40,44 A4,4 0 1,1 40,36',
-        fill: '#fbbf24',
+        fill: '#ffffff',
         stroke: 'none',
       },
     ],
@@ -752,15 +752,16 @@ export const CEILING_LAMP: UnifiedObjectDefinition = {
       // Shade (trapezoid, wider at the bottom)
       {
         d: 'M32,26 H48 L56,52 H24 Z',
-        fill: '#fef3c7',
+        fill: '#f1f0eb',
         stroke: '#374151',
         strokeWidth: 2,
       },
       // Bulb glow
       {
         d: 'M40,52 a4,4 0 1,0 0.01,0',
-        fill: '#fbbf24',
-        stroke: 'none',
+        fill: '#ffffff',
+        stroke: '#374151',
+        strokeWidth: 1,
       },
     ],
     defaultStroke: '#374151',
