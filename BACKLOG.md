@@ -13861,6 +13861,10 @@ köksbladets L-formade väggslingor (1:20 → 1:25); "kompakta slingor = inredni
 Korridor 9,7 mot 12,3 (tvättnischen 0,8 blir eget rum), Hall 2 4,6 mot 5,3, Kök 38,8 mot rev A:s 43,7 (rev A:s egen
 körning ger 39,8 — balkongen hörde aldrig till köket; facit är rev A, inte rev E). Balkongerna hamnar där räckena är ritade:
 ovanför Rum 1 och Rum 3 vid de sneda fasaderna — Carl sa "ovanför Rum 2 och vardagsrummet", stäm av.
+**Pass 3 (samma kväll):** tvättnischen var en tvättpelare bakom en skjutlucka på 472 mm som lästes som skjutdörr →
+skjutdörrar kräver nu ≥ 600 mm öppning (smalare = skåpfront). Antal rum 9 av 9 (+2 balkong), korridor 9,7 → 10,6.
+Korridor och Hall 2 avviker mot rev A för att planen är **ändrad** (rev A har en vägg mellan dem ~280 mm högre, rev E
+har tvättpelaren i korridoren) — inte ett läsfel; justera inga regler mot det. Nästa steg för rev E är ett eget facit.
 
 ---
 id: show-menu-groups-and-detail
