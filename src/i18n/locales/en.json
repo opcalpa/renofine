@@ -3010,7 +3010,7 @@
     },
     "roomsPlacedFromImport": "{{count}} rooms placed beside the drawing — drag them into place",
     "savedOffline": "Saved locally. Your changes will sync once you are back online.",
-    "demoNotSaved": "This is the demo — your drawing is not saved. Create an account to keep it.",
+    "demoNotSaved": "Your drawing is saved in this browser. Create an account to reach it anywhere.",
     "calibrate": {
       "prompt": "How long is that in reality?",
       "hint": "Click along something you know the measurement of — a wall, a door — then type it",
@@ -3122,7 +3122,9 @@
     "3dOrbit": "Overview",
     "3dWalkHelp": "Drag to look · Arrow keys/WASD or two fingers to walk · Double-click the floor to go there",
     "deletedNamed": "{{name}} deleted",
-    "deletedCount": "{{count}} deleted"
+    "deletedCount": "{{count}} deleted",
+    "draftRestored": "Your drawing from {{when}} is still here.",
+    "draftStartOver": "Start over"
   },
   "canvas": {
     "settings": "Drawing Settings",

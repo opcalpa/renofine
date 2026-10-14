@@ -1798,7 +1798,10 @@
     "deletedCount": "{{count}} supprimés",
     "opening": {
       "niche": "Niche"
-    }
+    },
+    "demoNotSaved": "Votre plan est enregistré dans ce navigateur. Créez un compte pour y accéder partout.",
+    "draftRestored": "Votre plan du {{when}} est toujours là.",
+    "draftStartOver": "Recommencer"
   },
   "heating": {
     "convector": "Convecteur",

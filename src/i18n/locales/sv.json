@@ -2374,7 +2374,7 @@
     },
     "roomsPlacedFromImport": "{{count}} rum utplacerade bredvid ritningen — dra dem på plats",
     "savedOffline": "Sparat lokalt. Ändringarna synkas när du är uppkopplad igen.",
-    "demoNotSaved": "Det här är demot — din ritning sparas inte. Skapa ett konto för att behålla den.",
+    "demoNotSaved": "Din ritning sparas i den här webbläsaren. Skapa ett konto för att nå den överallt.",
     "calibrate": {
       "prompt": "Hur lång är sträckan i verkligheten?",
       "hint": "Klicka längs något du vet måttet på — en vägg, en dörr — och skriv in måttet",
@@ -2486,7 +2486,9 @@
     "3dOrbit": "Översikt",
     "3dWalkHelp": "Dra för att titta · Piltangenter/WASD eller två fingrar för att gå · Dubbelklicka på golvet för att gå dit",
     "deletedNamed": "{{name}} borttaget",
-    "deletedCount": "{{count}} borttagna"
+    "deletedCount": "{{count}} borttagna",
+    "draftRestored": "Din ritning från {{when}} finns kvar.",
+    "draftStartOver": "Börja om"
   },
   "canvas": {
     "settings": "Ritinställningar",

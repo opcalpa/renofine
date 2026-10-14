@@ -72,8 +72,8 @@ test('a guest can draw in the demo, and is told the truth about it', async ({ pa
   // Drawing still works — the fix must not turn the demo into a picture.
   expect(await wallCount(page)).toBe(before + 1);
 
-  // Said once, honestly, instead of a network error that is not happening.
-  await expect(page.getByText(/din ritning sparas inte/i)).toBeVisible({ timeout: 5000 });
+  // Said once, honestly: the drawing lives in this browser, not on our servers.
+  await expect(page.getByText(/sparas i den här webbläsaren/i)).toBeVisible({ timeout: 5000 });
 
   // Past the 2.5s autosave debounce: nothing may be attempted or claimed.
   await page.waitForTimeout(4000);

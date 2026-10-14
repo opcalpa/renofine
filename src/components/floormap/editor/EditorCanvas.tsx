@@ -14,6 +14,7 @@ import { KonvaEventObject } from 'konva/lib/Node';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
+import { FloorMapShape } from '../types';
 import { supabase } from '@/integrations/supabase/client';
 import { loadShapesForPlan } from '../utils/plans';
 import {
@@ -49,6 +50,7 @@ import { computeObjectPlacement, placeObjectWithLinkage } from './objects/placeO
 import { placeRoomOnPlan } from './placeRoomFromList';
 import { useEditorUiStore } from './state/uiStore';
 import { useAutosave } from './sync/useAutosave';
+import { clearDemoDraft, readDemoDraft, writeDemoDraft } from './sync/demoDraft';
 import { mmToWorld } from './core/units';
 
 const MIN_ZOOM = 0.1;
@@ -74,7 +76,7 @@ interface EditorCanvasProps {
 
 export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanvasProps) => {
   useArrangeShortcuts(!isReadOnly);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
@@ -131,6 +133,29 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     return () => observer.disconnect();
   }, []);
 
+  const isDemoRef = useRef(isDemo);
+  isDemoRef.current = isDemo;
+  const announceDraft = useCallback(
+    (savedAt: string, original: FloorMapShape[]) => {
+      const when = new Date(savedAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' });
+      toast.info(t('floormap.draftRestored', 'Din ritning från {{when}} finns kvar.', { when }), {
+        // Long enough to find "Börja om" after a reload, guide and all.
+        duration: 15000,
+        action: {
+          label: t('floormap.draftStartOver', 'Börja om'),
+          onClick: () => {
+            clearDemoDraft();
+            useFloorMapStore.getState().setShapes(original);
+            resetHistory();
+          },
+        },
+      });
+    },
+    [t, i18n.language]
+  );
+  const announceDraftRef = useRef(announceDraft);
+  announceDraftRef.current = announceDraft;
+
   // Load shapes for the current plan, then zoom to fit its content so
   // freshly imported plans (AI import lands on a new plan) are visible
   // immediately instead of sitting off-screen.
@@ -144,10 +169,13 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     if (held.loadedPlanId === currentPlanId && held.shapes.every((s) => !s.planId || s.planId === currentPlanId)) return;
     let cancelled = false;
     (async () => {
-      const loaded = await enrichShapesWithRoomData(
+      const fromDatabase = await enrichShapesWithRoomData(
         migrateShapes(await loadShapesForPlan(currentPlanId))
       );
       if (cancelled) return;
+      // The demo's visitor gets back what they drew here last time.
+      const draft = isDemoRef.current ? readDemoDraft(currentPlanId) : null;
+      const loaded = draft ? draft.shapes : fromDatabase;
 
       // The user may have drawn while the plan was still loading (plan id
       // resolves asynchronously on first open). Never wipe those edits —
@@ -168,6 +196,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       // Changes the load itself made are not the guest's.
       loadDirtyRef.current = useEditorUiStore.getState().dirtyCounter;
       store.setLoadedPlanId(currentPlanId);
+      if (draft) announceDraftRef.current(draft.savedAt, fromDatabase);
 
       const el = containerRef.current;
       const planShapes = loaded.filter((s) => s.planId === currentPlanId || !s.planId);
@@ -341,6 +370,16 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   // notice every few seconds.
   const save = useAutosave({ enabled: !isReadOnly && !isDemo, onFailure: notifySaveFailed });
 
+  // Keep the visitor's drawing in this browser, a moment after each change.
+  useEffect(() => {
+    if (!isDemo || !currentPlanId || dirtyCounter <= loadDirtyRef.current) return;
+    const timer = window.setTimeout(() => {
+      const shapes = useFloorMapStore.getState().shapes.filter((sh) => !sh.planId || sh.planId === currentPlanId);
+      writeDemoDraft(currentPlanId, shapes);
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [isDemo, currentPlanId, dirtyCounter]);
+
   // Say it once, the first time a guest actually changes something. Silence
   // would be its own small lie: the drawing looks as permanent as any other.
   const demoNoticeShown = useRef(false);
@@ -350,7 +389,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     toast.info(
       t(
         'floormap.demoNotSaved',
-        'Det här är demot — din ritning sparas inte. Skapa ett konto för att behålla den.'
+        'Din ritning sparas i den här webbläsaren. Skapa ett konto för att nå den överallt.'
       )
     );
   }, [isDemo, dirtyCounter, t]);

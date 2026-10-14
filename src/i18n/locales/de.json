@@ -1798,7 +1798,10 @@
     "deletedCount": "{{count}} gelöscht",
     "opening": {
       "niche": "Nische"
-    }
+    },
+    "demoNotSaved": "Deine Zeichnung wird in diesem Browser gespeichert. Erstelle ein Konto, um überall darauf zuzugreifen.",
+    "draftRestored": "Deine Zeichnung vom {{when}} ist noch da.",
+    "draftStartOver": "Neu beginnen"
   },
   "heating": {
     "convector": "Konvektor",
