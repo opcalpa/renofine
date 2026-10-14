@@ -48,8 +48,6 @@ const KIND_FACTS: Record<HatchKind, Omit<FloorFacts, 'kind'>> = {
   solid: { material: null, pattern: null, state: 'new' },
 };
 
-/** A hatch over this share of a room is the room's floor. */
-const ROOM_SHARE = 0.5;
 /** A smaller hatch inside a room is a zone when it is at least this big (a laundry niche is 0.7 m²). */
 const ZONE_MIN_MM2 = 0.3e6;
 /** Room interiors are sampled on this grid, mm. */
@@ -120,7 +118,11 @@ export function landFloorLayer(
     }
     const ranked = [...byKind].sort((a, b) => b[1].n - a[1].n);
     const [top] = ranked;
-    const floor = top && top[1].n / samples >= ROOM_SHARE ? (JSON.parse(top[0]) as FloorFacts) : null;
+    // A room always has its own floor — the hatch covering most of it — and a
+    // zone is only ever a difference on top. With no floor of its own, a room
+    // split between two hatches looked like it had no floor at all (Carl
+    // 2026-10-14: "zoner ... som inte visar samma golv som resten av rummet").
+    const floor = top ? (JSON.parse(top[0]) as FloorFacts) : null;
     const zones: RoomFloor['zones'] = [];
     for (const [key, { n, areas: ids }] of ranked) {
       if (floor && key === top[0]) continue;
