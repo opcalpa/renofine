@@ -25,6 +25,12 @@ import { collectGroup, groupAt, groupOf, planHasImportGroup } from '../geometry/
 /** How far off a wall a click may land, in screen pixels. */
 const GROUP_HIT_PX = 12;
 
+const contains = (s: FloorMapShape, p: Point): boolean => {
+  const c = s.coordinates as { x?: number; y?: number; width?: number; height?: number } | undefined;
+  if (!c || c.x === undefined || c.y === undefined || !c.width || !c.height) return false;
+  return p.x >= c.x && p.x <= c.x + c.width && p.y >= c.y && p.y <= c.y + c.height;
+};
+
 /** Constrain to the dominant axis, the way a plan's walls run. */
 function orthogonal(from: Point, to: Point): Point {
   return Math.abs(to.x - from.x) >= Math.abs(to.y - from.y)
@@ -40,7 +46,7 @@ function orthogonal(from: Point, to: Point): Point {
  * several and none selected we refuse rather than guess, because silently
  * rescaling the wrong drawing is worse than an extra click.
  */
-export function resolveCalibrationTarget(): FloorMapShape | 'ambiguous' | null {
+export function resolveCalibrationTarget(at?: Point): FloorMapShape | 'ambiguous' | null {
   const store = useFloorMapStore.getState();
   const onPlan = store.shapes.filter(
     (s) => s.type === 'image' && s.planId === store.currentPlanId,
@@ -53,6 +59,9 @@ export function resolveCalibrationTarget(): FloorMapShape | 'ambiguous' | null {
   const picked = onPlan.filter((s) => selected.has(s.id));
   if (picked.length === 1) return picked[0];
   if (onPlan.length === 1) return onPlan[0];
+  // Several drawings, none selected: the one you measured on is the one meant.
+  const under = at ? onPlan.filter((s) => contains(s, at)) : [];
+  if (under.length === 1) return under[0];
   return 'ambiguous';
 }
 
@@ -73,7 +82,8 @@ export class CalibrateTool extends BaseTool {
     const target = resolveCalibrationTarget();
     // A traced or imported plan can be rescaled from one measurement even
     // when there is no picture under it (or several).
-    if ((target && target !== 'ambiguous') || planHasImportGroup()) {
+    // Several drawings: measuring on one of them says which (Cowork F105).
+    if (target || planHasImportGroup()) {
       toast.info(
         i18n.t(
           'floormap.calibrate.hint',
@@ -132,6 +142,19 @@ export class CalibrateTool extends BaseTool {
       return;
     }
 
+    this.finish(to, e.hitShape);
+  }
+
+  /** Dragging along the measure works as well as two clicks. */
+  onPointerUp(e: ToolPointerEvent): void {
+    if (!this.start || this.ui().calibration) return;
+    const to = this.resolvePoint(e);
+    if (Math.hypot(to.x - this.start.x, to.y - this.start.y) < CALIBRATE_MIN_SPAN) return;
+    this.finish(to, e.hitShape);
+  }
+
+  private finish(to: Point, hit: FloorMapShape | null): void {
+    if (!this.start) return;
     if (Math.hypot(to.x - this.start.x, to.y - this.start.y) < CALIBRATE_MIN_SPAN) {
       // Too short to derive a factor from — keep the first point and let them
       // try the second click again rather than resetting the whole gesture.
@@ -142,7 +165,7 @@ export class CalibrateTool extends BaseTool {
     const tolerance = GROUP_HIT_PX / (useFloorMapStore.getState().viewState.zoom || 1);
     const group =
       groupOf(this.startHit) ??
-      groupOf(e.hitShape) ??
+      groupOf(hit) ??
       groupAt(this.start, tolerance) ??
       groupAt(to, tolerance);
     if (group) {
@@ -155,10 +178,9 @@ export class CalibrateTool extends BaseTool {
       }
     }
 
-    const target = resolveCalibrationTarget();
+    const target = resolveCalibrationTarget(this.start);
     if (!target || target === 'ambiguous') {
-      // The toolbar refuses to activate without a target, so reaching here
-      // means the plan changed mid-gesture. Drop it quietly.
+      toast.info(i18n.t('floormap.calibrate.pickLayer', 'Markera vilken ritning du vill kalibrera först'));
       this.cancel();
       return;
     }

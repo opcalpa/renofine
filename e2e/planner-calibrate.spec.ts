@@ -188,6 +188,37 @@ test.describe('Skalkalibrering av bildlager', () => {
     await expect(page.getByTestId('calibration-input')).toBeVisible({ timeout: 5000 });
   });
 
+  test('två lager utan markering: man drar längs måttet på det ena, och verktyget släpper efteråt (Cowork F105)', async ({ page }) => {
+    await openDemoPlanner(page, { blank: true });
+    const first = await addLayer(page);
+    // A second drawing far away, and nothing selected: once this was a refusal.
+    await page.evaluate(() => {
+      const dbg = window.__rfEditorDebug!;
+      dbg.execute('shape.add', {
+        shape: { type: 'image', coordinates: { x: 3000, y: 0, width: 800, height: 600 }, imageUrl: 'projects/none/b.png', zIndex: -100 },
+      });
+      dbg.select([]);
+    });
+    await pinView(page);
+    await page.getByTestId('tool-calibrate').click();
+    await expect.poll(async () => page.evaluate(() => window.__rfEditorDebug?.getTool()), { timeout: 5000 }).toBe('calibrate');
+
+    const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+    await page.mouse.move(box.x + 200, box.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 350, box.y + 200, { steps: 5 });
+    await page.mouse.move(box.x + 500, box.y + 200, { steps: 5 });
+    await page.mouse.up();
+    const input = page.getByTestId('calibration-input');
+    await expect(input).toBeVisible({ timeout: 5000 });
+    await input.fill('5000');
+    await input.press('Enter');
+
+    const after = await layer(page, first);
+    expect(after!.coordinates.width).not.toBeCloseTo(1000, 0);
+    await expect.poll(async () => page.evaluate(() => window.__rfEditorDebug?.getTool()), { timeout: 5000 }).toBe('select');
+  });
+
   test('tangenten K når samma verktyg som knappen', async ({ page }) => {
     await openDemoPlanner(page, { blank: true });
     await addLayer(page);

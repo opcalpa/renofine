@@ -93,6 +93,8 @@ export const CalibrationEditor = () => {
         toast.success(
           t('floormap.calibrate.groupDone', 'Ritningen är omskalad — måtten följer nu det du angav'),
         );
+        // Done: the next click should select, not start another measurement (Cowork F105).
+        useFloorMapStore.getState().setActiveTool('select');
       }
       close();
       return;
@@ -123,6 +125,7 @@ export const CalibrationEditor = () => {
           span: (spanMM / 1000).toLocaleString('sv-SE', { maximumFractionDigits: 2 }),
         }),
       );
+      useFloorMapStore.getState().setActiveTool('select');
     }
     close();
   };
