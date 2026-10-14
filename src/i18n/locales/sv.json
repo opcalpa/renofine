@@ -9364,7 +9364,10 @@
     "order": "Antal × längd × bredd × tjocklek",
     "copy": "Kopiera kaplistan",
     "copied": "Kaplistan är kopierad",
-    "untitled": "Eget objekt"
+    "untitled": "Eget objekt",
+    "corners": "{{count}} rundade hörn r {{mm}}",
+    "block": "kropp",
+    "blockHelp": "En kropp är tjockare än en skiva ({{mm}} mm). Rita den som skivor för att få dem i kaplistan."
   },
   "cornerRadii": {
     "row": "Rundade hörn",

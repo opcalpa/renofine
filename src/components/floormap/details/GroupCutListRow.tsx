@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
-import { groupCutList } from '../editor/objects/groupCutList';
+import { groupCutList, MAX_BOARD_MM } from '../editor/objects/groupCutList';
 import { Row } from './panelParts';
 
 const mm = (v: number) => Math.round(v).toLocaleString('sv-SE');
@@ -27,9 +27,16 @@ export function GroupCutListRows({
   const list = groupCutList(members);
   if (!list) return null;
   const material = (m: string | null) => (m ? t(`objectDetails.materials.${m}`, m).toLowerCase() : '');
-  const lines = list.boards.map(
-    (b) => `${b.count} × ${mm(b.lengthMM)} × ${mm(b.widthMM)} × ${mm(b.thicknessMM)} mm${b.material ? ` ${material(b.material)}` : ''}`
+  const corners = (radii: number[]) =>
+    radii.length
+      ? ` · ${t('groupCutList.corners', '{{count}} rundade hörn r {{mm}}', { count: radii.length, mm: [...new Set(radii)].map(mm).join('/') })}`
+      : '';
+  const lines = list.boards.map((b) =>
+    b.isBlock
+      ? `${b.count} × ${t('groupCutList.block', 'kropp')} ${mm(b.lengthMM)} × ${mm(b.widthMM)} × ${mm(b.thicknessMM)} mm${b.material ? ` ${material(b.material)}` : ''}${corners(b.cornerRadiiMM)}`
+      : `${b.count} × ${mm(b.lengthMM)} × ${mm(b.widthMM)} × ${mm(b.thicknessMM)} mm${b.material ? ` ${material(b.material)}` : ''}${corners(b.cornerRadiiMM)}`
   );
+  const hasBlocks = list.boards.some((b) => b.isBlock);
   const outer = `${mm(list.widthMM)} × ${mm(list.depthMM)} × ${mm(list.heightMM)} mm`;
 
   const copy = () => {
@@ -60,6 +67,11 @@ export function GroupCutListRows({
           ))}
         </ul>
         <p className="mt-1.5 text-[11px] text-gray-500">{t('groupCutList.order', 'Antal × längd × bredd × tjocklek')}</p>
+        {hasBlocks && (
+          <p className="mt-1 text-[11px] text-gray-500">
+            {t('groupCutList.blockHelp', 'En kropp är tjockare än en skiva ({{mm}} mm). Rita den som skivor för att få dem i kaplistan.', { mm: MAX_BOARD_MM })}
+          </p>
+        )}
         <button
           type="button"
           onClick={copy}

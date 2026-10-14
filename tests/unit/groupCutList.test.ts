@@ -66,3 +66,20 @@ test('a group turned along a vertical wall keeps width along it and depth across
   assert.equal(list.widthMM, 1200);
   assert.equal(list.depthMM, 300);
 });
+
+test('a block is not a board: its height is not printed as a thickness (Cowork F122)', () => {
+  const list = groupCutList([board('a', 0, 0, 1400, 1100, 750, 0), board('b', 2000, 0, 1400, 1100, 750, 0)])!;
+  assert.equal(list.boards.length, 1);
+  assert.equal(list.boards[0].isBlock, true);
+  assert.equal(list.boards[0].count, 2);
+});
+
+test('rounded corners travel with the board into the cut list', () => {
+  const rounded = board('r', 0, 0, 1200, 300, 22, 0);
+  rounded.metadata = { ...rounded.metadata, cornerRadiiMM: [200, 0, 200, 0] };
+  const list = groupCutList([rounded, board('s', 0, 500, 1200, 300, 22, 0)])!;
+  const withCorners = list.boards.find((b) => b.cornerRadiiMM.length > 0)!;
+  assert.deepEqual(withCorners.cornerRadiiMM, [200, 200]);
+  assert.equal(withCorners.isBlock, false);
+  assert.equal(list.boards.length, 2);
+});

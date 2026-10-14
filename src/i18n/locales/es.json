@@ -8524,7 +8524,10 @@
     "order": "Cantidad × largo × ancho × grosor",
     "copy": "Copiar lista de corte",
     "copied": "Lista de corte copiada",
-    "untitled": "Objeto propio"
+    "untitled": "Objeto propio",
+    "corners": "{{count}} esquinas redondeadas r {{mm}}",
+    "block": "bloque",
+    "blockHelp": "Un bloque es más grueso que un tablero ({{mm}} mm). Dibújalo como tableros para tenerlos en la lista de corte."
   },
   "cornerRadii": {
     "row": "Esquinas redondeadas",

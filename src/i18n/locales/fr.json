@@ -8524,7 +8524,10 @@
     "order": "Nombre × longueur × largeur × épaisseur",
     "copy": "Copier la liste de débit",
     "copied": "Liste de débit copiée",
-    "untitled": "Objet personnalisé"
+    "untitled": "Objet personnalisé",
+    "corners": "{{count}} coins arrondis r {{mm}}",
+    "block": "bloc",
+    "blockHelp": "Un bloc est plus épais qu'un panneau ({{mm}} mm). Dessinez-le en panneaux pour les avoir dans la liste de découpe."
   },
   "cornerRadii": {
     "row": "Coins arrondis",

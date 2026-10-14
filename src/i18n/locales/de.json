@@ -8524,7 +8524,10 @@
     "order": "Anzahl × Länge × Breite × Stärke",
     "copy": "Zuschnittliste kopieren",
     "copied": "Zuschnittliste kopiert",
-    "untitled": "Eigenes Objekt"
+    "untitled": "Eigenes Objekt",
+    "corners": "{{count}} abgerundete Ecken r {{mm}}",
+    "block": "Korpus",
+    "blockHelp": "Ein Korpus ist dicker als eine Platte ({{mm}} mm). Zeichne ihn als Platten, um sie in der Zuschnittliste zu haben."
   },
   "cornerRadii": {
     "row": "Abgerundete Ecken",

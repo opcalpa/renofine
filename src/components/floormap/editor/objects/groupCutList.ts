@@ -13,11 +13,21 @@ import { objectFootprintWorld, objectPlacement } from './objectModel';
 import { objectSize } from './objectSize';
 import { worldToMm } from '../core/units';
 
+/**
+ * Thicker than this is no board: a 750 mm block is a box to be built of
+ * boards, and its height must not be printed as a thickness (Cowork F122).
+ */
+export const MAX_BOARD_MM = 100;
+
 export interface GroupBoard {
   lengthMM: number;
   widthMM: number;
+  /** For a block (`isBlock`), its third and smallest measure, not a thickness. */
   thicknessMM: number;
   material: string | null;
+  /** Rounded corners as drawn, radius per corner (mm), only those > 0. */
+  cornerRadiiMM: number[];
+  isBlock: boolean;
   count: number;
 }
 
@@ -65,8 +75,11 @@ export function groupCutList(members: FloorMapShape[]): GroupCutList | null {
   for (const { s, z } of sized) {
     const [lengthMM, widthMM, thicknessMM] = [z.width, z.depth ?? 0, z.height].map(Math.round).sort((a, b) => b - a);
     const material = typeof s.metadata?.material === 'string' ? (s.metadata.material as string) : null;
-    const key = `${lengthMM}|${widthMM}|${thicknessMM}|${material}`;
-    const row = byKey.get(key) ?? { lengthMM, widthMM, thicknessMM, material, count: 0 };
+    const raw = s.metadata?.cornerRadiiMM;
+    const cornerRadiiMM = Array.isArray(raw) ? raw.map(Number).filter((r) => r > 0).map(Math.round).sort((a, b) => b - a) : [];
+    const isBlock = thicknessMM > MAX_BOARD_MM;
+    const key = `${lengthMM}|${widthMM}|${thicknessMM}|${material}|${cornerRadiiMM.join(',')}`;
+    const row = byKey.get(key) ?? { lengthMM, widthMM, thicknessMM, material, cornerRadiiMM, isBlock, count: 0 };
     row.count++;
     byKey.set(key, row);
   }

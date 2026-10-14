@@ -9364,7 +9364,10 @@
     "order": "Count × length × width × thickness",
     "copy": "Copy cut list",
     "copied": "Cut list copied",
-    "untitled": "Custom object"
+    "untitled": "Custom object",
+    "corners": "{{count}} rounded corners r {{mm}}",
+    "block": "block",
+    "blockHelp": "A block is thicker than a board ({{mm}} mm). Draw it as boards to get them in the cut list."
   },
   "cornerRadii": {
     "row": "Rounded corners",
