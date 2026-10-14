@@ -13548,7 +13548,7 @@ rättelser) · Esc avslutar, förstör aldrig · Ångra tar alltid tillbaka exak
 inte rört flyttar sig · hjulet och zoomen beter sig som i alla ritprogram. Fynden från de fyra rapporterna faller i sju klasser;
 varje klass får EN rotfix, EN invariant i kod och EN vakt (fuzz-/egenskapstest eller e2e), inte 108 enskilda lagningar.
 
-**Pass 1, interaktionens integritet (1–2 dagar).** CW-F10 första klicket på verktygsraden ignoreras (det mest frätande felet för
+**Pass 1, interaktionens integritet (1–2 dagar).** ✅ 14 okt: CW-F10 + C-F05 + F210 + F211 = SAMMA rotorsak, namndialogen öppnades 1,2 s sent och MODAL över nästa handling; nu icke-modal, på motsatt sida om rummet, frågar en gång per rum, "Behåll Rum N" i st f Avbryt, dubbla rumstyper borta (vakt: `e2e/planner-first-click.spec.ts`). Kvar i passet: CW-F21, C-F28, C-F02, CW-F23, CW-F13. Upptäckt: `planner-room-split-merge` är röd även före ändringen (sammanslagning efter delning ger 2 rum) → pass 2. CW-F10 första klicket på verktygsraden ignoreras (det mest frätande felet för
 känslan; troligen fokus/övergång i `ToolController`) · CW-F21 dörr/fönster-verktyget ligger kvar · C-F28 Esc kastar ritade segment
 · C-F02 Tab/Enter läcker till sidans meny mitt i ett drag · C-F05/F210/F211 namndialogen kommer sent, slukar nästa klick, loopar vid
 Ångra, lämnar rum vid Avbryt · CW-F23 Cmd+D lägger kopian diagonalt · CW-F13 drag från paletten ibland inget.
