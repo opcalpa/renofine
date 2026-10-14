@@ -41,3 +41,5 @@ e2e/.auth/
 supabase/.temp/
 .posthog-proxy-secret
 .pq.sh
+evals/lab/
+e2e/zz-lab-*

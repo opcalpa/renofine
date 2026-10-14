@@ -2484,7 +2484,9 @@
         "fixture_object": "Objekt utan namn",
         "fixture_objectOutcome": "som lådor i uppmätt storlek, döp om dem efteråt",
         "floorPatterns": "Golvmönster",
-        "floorPatternsOutcome": "hålls utanför väggarna och rummen"
+        "floorPatternsOutcome": "hålls utanför väggarna och rummen",
+        "floors": "Golvet ur ritningen",
+        "floorsOutcome": "{{rooms}} rum och {{zones}} golvzoner får material, mönster och om golvet behålls eller läggs nytt"
       }
     },
     "finish": {

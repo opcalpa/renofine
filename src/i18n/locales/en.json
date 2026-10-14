@@ -3122,7 +3122,9 @@
         "fixture_object": "Unnamed objects",
         "fixture_objectOutcome": "as boxes at their measured size, rename them afterwards",
         "floorPatterns": "Floor patterns",
-        "floorPatternsOutcome": "kept out of the walls and rooms"
+        "floorPatternsOutcome": "kept out of the walls and rooms",
+        "floors": "Floors from the drawing",
+        "floorsOutcome": "{{rooms}} rooms and {{zones}} floor zones get material, pattern and whether the floor is kept or laid new"
       }
     },
     "finish": {

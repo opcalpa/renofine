@@ -44,7 +44,7 @@ import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
 import { commitVectorImport, previewVectorImport } from './vectorImport';
-import { hasFloorPatterns, importFindings, skippedKinds } from './importFindings';
+import { floorsSkipped, hasFloorPatterns, importFindings, skippedKinds } from './importFindings';
 import { ImportFindingsList } from './ImportFindingsList';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useFloorMapStore } from '../store';
@@ -241,7 +241,7 @@ const VectorImportDialog = ({
   // What the chosen scale would place, counted the way the commit places it.
   const findings = useMemo(() => {
     if (!candidate || !page) return [];
-    const preview = previewVectorImport(candidate, page.labels, roomFallbackName);
+    const preview = previewVectorImport(candidate, page.labels, roomFallbackName, page.floor);
     return importFindings({
       ...preview.found,
       floorPatterns: hasFloorPatterns(page.hatch, candidate.result.rooms, candidate.mmPerUnit),
@@ -307,6 +307,8 @@ const VectorImportDialog = ({
       undoLabel: t('floormap.readWallsFromPdf', 'Läs väggar ur PDF'),
       roomFallbackName,
       skipFixtureKinds: skippedKinds(findings, unticked),
+      floor: page.floor,
+      skipFloors: floorsSkipped(unticked),
     });
     setPlacing(false);
     toast.success(

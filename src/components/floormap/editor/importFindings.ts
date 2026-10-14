@@ -34,6 +34,8 @@ export interface ImportFinding {
   presence?: boolean;
   /** Set on furnishing rows: the kind the tick leaves out. */
   fixtureKind?: FixtureKind;
+  /** Numbers the label and outcome texts interpolate. */
+  params?: Record<string, number>;
 }
 
 export interface FoundInImport {
@@ -46,6 +48,9 @@ export interface FoundInImport {
   fixtures: FixtureKind[];
   /** Floor hatching was taken out before the walls were read. */
   floorPatterns: boolean;
+  /** Rooms whose own floor the hatch gives, and floor zones inside rooms. */
+  floorRooms?: number;
+  floorZones?: number;
 }
 
 export const FINDING_GROUPS: { id: FindingGroup; labelKey: string; label: string }[] = [
@@ -114,12 +119,24 @@ export function importFindings(found: FoundInImport): ImportFinding[] {
       fixtureKind: kind,
     });
   }
-  rows.push({
-    ...row('floorPatterns', 'floor', found.floorPatterns ? 1 : 0, 'floorPatterns', 'Golvmönster', 'hålls utanför väggarna och rummen', false),
-    presence: true,
-  });
+  const landed = (found.floorRooms ?? 0) + (found.floorZones ?? 0);
+  if (landed) {
+    rows.push({
+      ...row('floors', 'floor', landed, 'floors', 'Golvet ur ritningen', '{{rooms}} rum och {{zones}} golvzoner får material, mönster och om golvet behålls eller läggs nytt', true),
+      presence: true,
+      params: { rooms: found.floorRooms ?? 0, zones: found.floorZones ?? 0 },
+    });
+  } else {
+    rows.push({
+      ...row('floorPatterns', 'floor', found.floorPatterns ? 1 : 0, 'floorPatterns', 'Golvmönster', 'hålls utanför väggarna och rummen', false),
+      presence: true,
+    });
+  }
   return rows.filter((r) => r.count > 0);
 }
+
+/** Did the person leave the floor out? */
+export const floorsSkipped = (unticked: ReadonlySet<string>) => unticked.has('floors');
 
 /** The furnishing kinds left out by the ticks. */
 export function skippedKinds(findings: ImportFinding[], unticked: ReadonlySet<string>): FixtureKind[] {

@@ -24,6 +24,8 @@ export interface Segment {
    * wide both ways; a wall piece drawn as a loop is long and thin.
    */
   loop?: { w: number; h: number };
+  /** Part of the outline of a tone fill, which `fills` already carries exactly. */
+  tone?: true;
 }
 
 /** Start and end of a curve. A door swing ends on the jamb it closes against. */
@@ -34,9 +36,20 @@ export interface ArcEnds {
   y2: number;
 }
 
+/** A filled area that is neither white nor black: a floor drawn as a tone. */
+export interface FillRing {
+  points: { x: number; y: number }[];
+  /** Rings of the same path inside the outline: a frame of tone around a hatch. */
+  holes?: { x: number; y: number }[][];
+  /** '#rrggbb'. */
+  color: string;
+}
+
 export interface PageLines {
   segments: Segment[];
   arcs: ArcEnds[];
+  /** Grey (or coloured) filled areas bigger than a dot. Absent on older callers. */
+  fills?: FillRing[];
   /** Page size in points (1/72 inch), y pointing down like the canvas. */
   width: number;
   height: number;
@@ -89,13 +102,23 @@ export function extractPageLines(
   const ctmStack: Matrix[] = [];
   let layer = '';
   const layerStack: string[] = [];
+  const fills: FillRing[] = [];
+  let fillColor = '#000000';
+  const fillStack: string[] = [];
+  const fillOps = new Set([ops.fill, ops.eoFill, ops.fillStroke, ops.eoFillStroke, ops.closeFillStroke, ops.closeEOFillStroke]);
 
   for (let i = 0; i < list.fnArray.length; i++) {
     const fn = list.fnArray[i];
     const args = list.argsArray[i] as unknown[] | null;
 
-    if (fn === ops.save) ctmStack.push(ctm);
-    else if (fn === ops.restore) ctm = ctmStack.pop() ?? ctm;
+    if (fn === ops.save) {
+      ctmStack.push(ctm);
+      fillStack.push(fillColor);
+    } else if (fn === ops.restore) {
+      ctm = ctmStack.pop() ?? ctm;
+      fillColor = fillStack.pop() ?? fillColor;
+    } else if (fn === ops.setFillRGBColor) fillColor = typeof args?.[0] === 'string' ? (args[0] as string) : fillColor;
+    else if (fn === ops.setFillGray) fillColor = grayHex(Number(args?.[0] ?? 0));
     else if (fn === ops.transform) ctm = multiply(ctm, args as unknown as Matrix);
     else if (fn === ops.beginMarkedContentProps) {
       layerStack.push(layer);
@@ -111,7 +134,17 @@ export function extractPageLines(
       if (!data) continue;
       let cx = 0, cy = 0, sx = 0, sy = 0;
       let sub: Segment[] = [];
+      const tone = fillOps.has(paint as number) && isTone(fillColor);
+      const toneRings: { x: number; y: number }[][] = [];
       const closeSub = (closed: boolean) => {
+        if (tone && sub.length >= 3) {
+          const ring = sub.map((g) => ({ x: g.x1, y: g.y1 }));
+          const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y);
+          if (Math.max(...xs) - Math.min(...xs) > FILL_MIN_PT && Math.max(...ys) - Math.min(...ys) > FILL_MIN_PT) {
+            toneRings.push(ring);
+            for (const g of sub) g.tone = true;
+          }
+        }
         if (closed && sub.length >= 3) {
           const xs = sub.flatMap((g) => [g.x1, g.x2]), ys = sub.flatMap((g) => [g.y1, g.y2]);
           const loop = { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
@@ -159,7 +192,48 @@ export function extractPageLines(
         }
       }
       closeSub(Math.abs(cx - sx) < 1e-6 && Math.abs(cy - sy) < 1e-6);
+      fills.push(...withHoles(toneRings, fillColor));
     }
   }
-  return { segments, arcs, width: page.width, height: page.height };
+  return { segments, arcs, fills, width: page.width, height: page.height };
+}
+
+/** Rings of one filled path: a ring inside another is that one's hole (even-odd, one level). */
+function withHoles(rings: { x: number; y: number }[][], color: string): FillRing[] {
+  const out: FillRing[] = [];
+  const holeOf = rings.map((r, i) => rings.findIndex((o, j) => j !== i && pointIn(r[0], o) && ringSpan(o) > ringSpan(r)));
+  rings.forEach((r, i) => {
+    if (holeOf[i] >= 0) return;
+    const holes = rings.filter((_, j) => holeOf[j] === i);
+    out.push(holes.length ? { points: r, holes, color } : { points: r, color });
+  });
+  return out;
+}
+
+const ringSpan = (r: { x: number; y: number }[]) =>
+  Math.max(...r.map((p) => p.x)) - Math.min(...r.map((p) => p.x)) + Math.max(...r.map((p) => p.y)) - Math.min(...r.map((p) => p.y));
+
+function pointIn(p: { x: number; y: number }, poly: { x: number; y: number }[]): boolean {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+
+/** A fill this small (page points, both ways) is a dot of a hatch, not an area. */
+const FILL_MIN_PT = 8;
+
+const grayHex = (g: number) => {
+  const v = Math.round(Math.max(0, Math.min(1, g)) * 255).toString(16).padStart(2, '0');
+  return `#${v}${v}${v}`;
+};
+
+/** Neither paper nor ink: white and black fills are backgrounds and wall poché. */
+function isTone(hex: string): boolean {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return false;
+  const lum = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
+  return lum > 0.15 && lum < 0.95;
 }

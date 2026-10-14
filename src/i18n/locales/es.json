@@ -1841,7 +1841,9 @@
         "fixture_object": "Objetos sin nombre",
         "fixture_objectOutcome": "como cajas a su tamaño medido, renómbralas después",
         "floorPatterns": "Patrones de suelo",
-        "floorPatternsOutcome": "no se convierten en paredes ni habitaciones"
+        "floorPatternsOutcome": "no se convierten en paredes ni habitaciones",
+        "floors": "Suelos del plano",
+        "floorsOutcome": "{{rooms}} habitaciones y {{zones}} zonas de suelo reciben material, patrón y si el suelo se conserva o se pone nuevo"
       }
     },
     "layerUploading": "Añadiendo \"{{name}}\" como fondo…",

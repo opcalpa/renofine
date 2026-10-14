@@ -49,3 +49,12 @@ test('hatching off the plan (the title block) is not floor', () => {
   assert.equal(hasFloorPatterns([titleBlock], [room], 7.056), false);
   assert.equal(hasFloorPatterns([carpet], [room], 7.056), true);
 });
+
+test('a floor that lands on the rooms is one optional row with rooms and zones counted', () => {
+  const rows = importFindings({ ...found, fixtures: [], floorRooms: 6, floorZones: 4 });
+  const floor = rows.find((r) => r.id === 'floors');
+  assert.ok(floor);
+  assert.equal(floor.optional, true);
+  assert.deepEqual(floor.params, { rooms: 6, zones: 4 });
+  assert.equal(rows.find((r) => r.id === 'floorPatterns'), undefined, 'the yes/no row gives way');
+});

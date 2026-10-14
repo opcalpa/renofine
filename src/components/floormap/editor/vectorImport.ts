@@ -35,6 +35,10 @@ import { buildObjectShape, worldFromWallRelative } from './objects/objectModel';
 import { hostWall } from '@/lib/vectorPlan/fixtureWall';
 import type { PlanWall } from '@/lib/vectorPlan/planWalls';
 import type { FoundInImport } from './importFindings';
+import { landFloorLayer, type FloorFacts, type RoomFloor } from '@/lib/vectorPlan/floorLayer';
+import type { HatchArea, HatchGrid } from '@/lib/vectorPlan/hatch';
+import { resolveFloorTint } from '../canvas/utils/floorMaterialColor';
+import type { FloorZone } from '../types';
 import i18n from '@/i18n/config';
 
 const WALL_HEIGHT_MM = 2700;
@@ -74,12 +78,18 @@ export interface VectorImportOptions {
   roomFallbackName: (n: number) => string;
   /** Furnishing kinds the person unticked in the confirmation. */
   skipFixtureKinds?: readonly FixtureKind[];
+  /** The sheet's hatch by kind; lands on the rooms as their floors. */
+  floor?: { areas: HatchArea[]; grid: HatchGrid };
+  /** The person unticked "Golvet ur ritningen". */
+  skipFloors?: boolean;
 }
 
 export interface VectorImportPreview {
   plan: ReturnType<typeof toPlanWalls>;
   names: string[];
   fixtureKinds: FixtureKind[];
+  /** Per room, the floor and zones the hatch gives (empty without a hatch). */
+  floors: RoomFloor[];
   found: Omit<FoundInImport, 'floorPatterns'>;
 }
 
@@ -92,8 +102,10 @@ export function previewVectorImport(
   candidate: ScaleCandidate,
   labels: RoomLabel[],
   roomFallbackName: (n: number) => string,
+  floor?: { areas: HatchArea[]; grid: HatchGrid },
 ): VectorImportPreview {
   const { result, mmPerUnit } = candidate;
+  const floors = floor ? landFloorLayer(floor.areas, floor.grid, result.rooms, mmPerUnit, labels) : [];
   const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points), result.fixtures, result.bodies);
   const names = nameRooms(result.rooms, labels, mmPerUnit, roomFallbackName);
   const roomNames = names.map((n, i) => (n === roomFallbackName(i + 1) ? undefined : n));
@@ -104,6 +116,7 @@ export function previewVectorImport(
     plan,
     names,
     fixtureKinds,
+    floors,
     found: {
       rooms: result.rooms.length,
       walls: plan.walls.length,
@@ -111,6 +124,8 @@ export function previewVectorImport(
       passages: count('passage'),
       windows: count('window'),
       fixtures: fixtureKinds,
+      floorRooms: floors.filter((f) => f.floor).length,
+      floorZones: floors.reduce((n, f) => n + f.zones.length, 0),
     },
   };
 }
@@ -125,7 +140,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   // shapes came from; undo is one step because the commit is one.
   const importId = `vector-import-${Date.now()}`;
 
-  const { plan, names } = previewVectorImport(candidate, labels, opts.roomFallbackName);
+  const { plan, names, floors } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor);
 
   // Centre the plan (walls + rooms) on the view.
   const xs = [...plan.walls.flatMap((w) => [w.x1, w.x2]), ...result.rooms.flatMap((r) => r.points.map((p) => p.x))];
@@ -146,6 +161,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
     area: parseFloat((room.areaMm2 / 1e6).toFixed(2)),
     zIndex: -10,
     metadata: { source: 'vector-pdf', importId },
+    ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }))),
   }));
 
   const walls: FloorMapShape[] = plan.walls.map((w) => ({
@@ -212,6 +228,22 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
 
   fitViewTo([...layer, ...rooms, ...walls]);
   return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length };
+}
+
+/**
+ * A room's floor as the fields Golvdetaljer writes: the same material,
+ * pattern and state a person would pick there, so the panel, the floor legend
+ * and 3D read an imported floor exactly like a hand-set one.
+ */
+function floorFields(floor: RoomFloor | undefined, toWorld: (p: { x: number; y: number }) => { x: number; y: number }): Partial<FloorMapShape> {
+  if (!floor || (!floor.floor && !floor.zones.length)) return {};
+  const facts = (f: FloorFacts) => ({ material: f.material, tint: resolveFloorTint(f.material), pattern: f.pattern, state: f.state });
+  const own = floor.floor ? facts(floor.floor) : null;
+  const zones: FloorZone[] = floor.zones.map((z) => ({ id: uuidv4(), points: z.points.map(toWorld), ...facts(z.facts) }));
+  return {
+    ...(own ? { surfaceLabel: own.material, surfaceTint: own.tint, surfacePattern: own.pattern, floorState: own.state } : {}),
+    ...(zones.length ? { floorZones: zones } : {}),
+  };
 }
 
 function fixtureShapes(

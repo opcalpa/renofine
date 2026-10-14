@@ -1,0 +1,21 @@
+{
+  "sheet": "Furusundsgatan 14-Flooring.pdf",
+  "scale": 20,
+  "source": "Handavläst ur Jossis golvblad (rev A, 2025-05-18) med legenden: fiskben = befintligt, slipas; grått = nytt golv som matchar befintligt; prickar = matta; rutnät = ny klinker; sten i förband = natursten 'fallande'. Punkter i sidans pt.",
+  "rooms": [
+    { "name": "Rum 1", "at": [324, 450], "kind": "dots", "state": "new" },
+    { "name": "Rum 2", "at": [720, 450], "kind": "herringbone", "state": "refinish" },
+    { "name": "Rum 3", "at": [1152, 450], "kind": "dots", "state": "new" },
+    { "name": "Vardagsrum", "at": [1710, 450], "kind": "herringbone", "state": "refinish" },
+    { "name": "Kök (grått)", "at": [1980, 1008], "kind": "solid", "state": "newMatching" },
+    { "name": "Kök, vid skåpen", "at": [1600, 1060], "kind": "solid", "state": "newMatching" },
+    { "name": "Korridor, mitten", "at": [630, 783], "kind": "herringbone", "state": "refinish" },
+    { "name": "Korridor, grå ram", "at": [630, 718], "kind": "solid", "state": "newMatching" },
+    { "name": "Korridor öst (grått)", "at": [1080, 846], "kind": "solid", "state": "newMatching" },
+    { "name": "Hall 2", "at": [342, 1080], "kind": "dots", "state": "new" },
+    { "name": "Badrum", "at": [684, 1026], "kind": "tiles", "state": "new" },
+    { "name": "WC", "at": [891, 990], "kind": "tiles", "state": "new" },
+    { "name": "Hall 1", "at": [1080, 1170], "kind": "stone", "state": "new" },
+    { "name": "Tvättnisch", "at": [216, 774], "kind": "tiles", "state": "new" }
+  ]
+}

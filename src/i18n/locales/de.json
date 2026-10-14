@@ -1841,7 +1841,9 @@
         "fixture_object": "Objekte ohne Namen",
         "fixture_objectOutcome": "als Boxen in gemessener Größe, später umbenennen",
         "floorPatterns": "Bodenmuster",
-        "floorPatternsOutcome": "werden nicht zu Wänden oder Räumen"
+        "floorPatternsOutcome": "werden nicht zu Wänden oder Räumen",
+        "floors": "Böden aus der Zeichnung",
+        "floorsOutcome": "{{rooms}} Räume und {{zones}} Bodenzonen erhalten Material, Muster und ob der Boden bleibt oder neu verlegt wird"
       }
     },
     "layerUploading": "\"{{name}}\" wird als Hintergrund eingefügt…",

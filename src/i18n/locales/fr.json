@@ -1841,7 +1841,9 @@
         "fixture_object": "Objets sans nom",
         "fixture_objectOutcome": "en boîtes à leur taille mesurée, à renommer ensuite",
         "floorPatterns": "Motifs de sol",
-        "floorPatternsOutcome": "ne deviennent ni murs ni pièces"
+        "floorPatternsOutcome": "ne deviennent ni murs ni pièces",
+        "floors": "Sols du plan",
+        "floorsOutcome": "{{rooms}} pièces et {{zones}} zones de sol reçoivent matériau, motif et si le sol est conservé ou refait"
       }
     },
     "layerUploading": "Ajout de \"{{name}}\" en fond…",
