@@ -13474,3 +13474,25 @@ tillfrågas om mått; efter inloggning ingen siffra alls; guidens rum "Badrum" �
 **Väntar på Carl:** ska gäst kunna rita i eget projekt, eller kräver ritning konto? Oavsett: byt återvändsgränden mot förklaring + väg.
 Radera testprojekten "Cowork-test – Sara badrum" och "Cowork-test – Ahmed kök" när testet är klart (Carls konto).
 **Infra:** claude-bridge tillagd i Claude-appens MCP-config 2026-10-14 (backup `.bak-2026-10-14`); kräver omstart av appen, okänt om Cowork får lokala MCP.
+
+---
+id: guest-can-draw
+status: todo
+priority: P1
+tags: [floorplanner, gäst, tratt, pelare-basal, fran-test]
+created: 2026-10-14
+---
+## Gäster ska kunna rita (Carl 14 okt: "absolut")
+
+**Nuläge (kodläst 14 okt):** `ProjectDetail.tsx` ger gästen ritfliken bara när projektet lämnat status "planning"
+(`guestProjectActive`), och gästprojekt startar i planning → "Ingen behörighet". Men att bara låsa upp fliken räcker inte:
+planeraren läser och sparar direkt mot Supabase (`floormap/utils/plans.ts`, `useAutosave`, `roomTableSync`, `roomItemSync`,
+mallar, importens filuppladdning) och en gäst har ingen session. `guestStorageService` har färdiga
+`getGuestFloorPlans/saveGuestFloorPlan` som INGEN kod anropar, och `guestMigrationService` flyttar rum och arbeten men inga ritningar.
+
+**Arkitekturval (omdömesmodellen):**
+- A. Lokal lagring: planerarens datalager får en gästgren (localStorage), varje sync-väg måste ha gästvariant, migrering vid konto. Många ställen, risk att någon väg glöms.
+- B. Supabase anonym inloggning: gästen får en riktig (anonym) användare, allt funkar via RLS som för alla andra; vid kontoskapande länkas identiteten och uid består, ingen migrering. Kräver att hela gästläget flyttas dit (i dag localStorage), rate limit/CAPTCHA och städning av övergivna anonyma konton.
+
+**Oavsett väg:** byt återvändsgränden direkt (förklaring + "Skapa konto gratis, projektet följer med"), ge gästens projekt en synlig väg till ritningen, startsidans funktionslista nämner ritning och 3D (CW-F02).
+**End user:** Sara ritar sitt badrum innan hon behöver bestämma sig för ett konto, alltså ser hon det bästa i Renofine först.
