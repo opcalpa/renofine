@@ -9263,6 +9263,8 @@
     "name": "Name it",
     "allDetails": "All room details",
     "zone": {
+      "what": "A zone is a part of the room with its own floor, such as tiles by the front door.",
+      "whatMatching": "New floor goes in here and should look like the rest of the room, where a wall comes out or damage is repaired.",
       "group": "The zone",
       "nameRow": "Name",
       "row": "Zones",

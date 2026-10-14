@@ -5,7 +5,9 @@
  * - keep        existing floor, untouched        → its pattern, faded
  * - refinish    existing, sanded and refinished  → its pattern, full strength
  * - new         new floor (material says which)  → its pattern on its tint
- * - newMatching new floor matching the existing  → solid grey, like the PDF
+ * - newMatching new floor matching the existing  → its pattern on grey: the PDF's
+ *                grey marks where, the pattern says it is the same floor
+ *                (solid grey alone read as "no floor here", Carl 2026-10-14)
  *
  * Underfloor heating is a separate yes/no per room, drawn as a dashed zone.
  * The legend lists only what the plan actually uses, one row per
@@ -34,8 +36,8 @@ export const FLOOR_STATES: FloorStateOption[] = [
 export const floorStateOption = (state: FloorState | null | undefined) =>
   FLOOR_STATES.find((s) => s.value === state) ?? null;
 
-/** Solid fill for "new, matching existing" — the PDF's dark grey. */
-export const MATCHING_FILL = '#8d8d8d';
+/** Ground for "new, matching existing" — the PDF's grey, light enough for the pattern to read. */
+export const MATCHING_FILL = '#adadad';
 /** Dashed outline colour for an underfloor-heating zone. */
 export const HEATING_STROKE = '#d9622b';
 
@@ -52,7 +54,7 @@ export function floorLook(shape: Pick<FloorMapShape, 'surfacePattern' | 'floorSt
   const pattern = (shape.surfacePattern as FloorPatternId | null | undefined) ?? null;
   switch (shape.floorState) {
     case 'newMatching':
-      return { fill: MATCHING_FILL, pattern: null, patternOpacity: 0 };
+      return { fill: MATCHING_FILL, pattern, patternOpacity: 0.9 };
     case 'keep':
       return { fill: null, pattern, patternOpacity: 0.4 };
     default:
@@ -84,8 +86,7 @@ export function floorLegendRows(rooms: FloorMapShape[]): FloorLegendRow[] {
     const material = room.surfaceLabel ?? null;
     const state = room.floorState ?? null;
     if (!material && !state) continue;
-    // "New, matching" is one look whatever the material: one row.
-    const key = state === 'newMatching' ? 'newMatching' : `${material ?? '-'}|${state ?? '-'}`;
+    const key = `${material ?? '-'}|${state ?? '-'}`;
     const existing = rows.get(key);
     if (existing) {
       if (room.name) existing.rooms.push(room.name);
@@ -94,11 +95,11 @@ export function floorLegendRows(rooms: FloorMapShape[]): FloorLegendRow[] {
     const opt = floorStateOption(state);
     rows.set(key, {
       key,
-      material: state === 'newMatching' ? null : material,
+      material,
       state,
       tint: room.surfaceTint ?? null,
       look: floorLook(room),
-      materialLabel: state === 'newMatching' ? null : floorMaterialLabel(material),
+      materialLabel: floorMaterialLabel(material),
       stateLabel: opt ? { key: opt.labelKey, fallback: opt.fallback } : null,
       rooms: room.name ? [room.name] : [],
     });

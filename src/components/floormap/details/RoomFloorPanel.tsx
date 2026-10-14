@@ -296,6 +296,13 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
         </button>
       </header>
 
+      {zone && (
+        <p className="border-b bg-gray-50 px-4 py-2.5 text-xs text-gray-600" data-testid="room-floor-zone-what">
+          {t('floorDetails.zone.what', 'En zon är en del av rummet med ett eget golv, till exempel klinker vid ytterdörren.')}
+          {zone.state === 'newMatching' &&
+            ` ${t('floorDetails.zone.whatMatching', 'Här läggs nytt golv som ska se ut som resten av rummet, där en vägg tas bort eller en skada lagas.')}`}
+        </p>
+      )}
       {/* Keyed so a zone (or the way back to the room) opens scrolled to the top. */}
       <div key={zone?.id ?? 'room'} className="min-h-0 flex-1 overflow-y-auto">
         {zone && zoneValue ? (
