@@ -209,11 +209,15 @@ export function transaction<T>(label: string, fn: () => T): T {
 /**
  * Pointer-gesture variant of transaction(): open at drag start, flush at
  * drag end. Commits in between accumulate into one undo entry.
+ *
+ * `hideOverlays: false` for a gesture made IN an overlay (a slider in the
+ * selection bar): hiding the bar would unmount the slider mid-drag, its
+ * pointerup would never come, and the bar would stay hidden.
  */
-export function beginGesture(label: string): void {
+export function beginGesture(label: string, { hideOverlays = true }: { hideOverlays?: boolean } = {}): void {
   if (state.pending) return; // nested — outer gesture/transaction wins
   state.pending = { label, patches: [] };
-  useEditorUiStore.getState().setGestureActive(true);
+  if (hideOverlays) useEditorUiStore.getState().setGestureActive(true);
 }
 
 export function endGesture(): void {

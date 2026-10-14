@@ -332,7 +332,7 @@ const ShapeStyleInput = ({ shapes }: { shapes: FloorMapShape[] }) => {
           value={opacityPct}
           data-testid="shape-opacity"
           className="w-16 accent-primary"
-          onPointerDown={() => beginGesture('Ändra genomskinlighet')}
+          onPointerDown={() => beginGesture('Ändra genomskinlighet', { hideOverlays: false })}
           onChange={(e) => execute('selection.setStyle', { ids, opacity: parseInt(e.target.value, 10) / 100 })}
           onPointerUp={() => endGesture()}
           onPointerCancel={() => endGesture()}
@@ -411,7 +411,7 @@ const ImagePropsInput = ({ shape }: { shape: FloorMapShape }) => {
           value={opacityPct}
           data-testid="image-opacity"
           className="w-20 accent-primary"
-          onPointerDown={() => beginGesture('Ändra bildopacitet')}
+          onPointerDown={() => beginGesture('Ändra bildopacitet', { hideOverlays: false })}
           onChange={(e) => execute('image.setOpacity', { id: shape.id, opacity: parseInt(e.target.value, 10) / 100 })}
           onPointerUp={() => endGesture()}
           onPointerCancel={() => endGesture()}

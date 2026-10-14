@@ -1453,16 +1453,21 @@ test.describe('Floor planner v2', () => {
     expect(scaled!.width).toBeCloseTo(800, 1); // 8000 mm ÷ 10
     expect(scaled!.height).toBeCloseTo(600, 1); // 300 × (800/400) — aspect kept
 
-    // Opacity command clamps into [0.05, 1] and applies
-    const op = await page.evaluate((imgId) => {
-      const dbg = window.__rfEditorDebug! as unknown as {
-        execute: (n: string, p: unknown) => void;
-        getShapes: () => Array<{ id: string; imageOpacity?: number }>;
-      };
-      dbg.execute('image.setOpacity', { id: imgId, opacity: 0.2 });
-      return dbg.getShapes().find((s) => s.id === imgId)?.imageOpacity;
-    }, id);
-    expect(op).toBeCloseTo(0.2, 5);
+    // Opacity by dragging the slider like a person: the bar must stay up through
+    // the drag (it used to hide on gesture start, unmounting the slider mid-drag).
+    const slider = page.getByTestId('image-opacity');
+    const sb = (await slider.boundingBox())!;
+    await page.mouse.move(sb.x + sb.width * 0.4, sb.y + sb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(sb.x + sb.width * 0.1, sb.y + sb.height / 2, { steps: 5 });
+    await expect(page.getByTestId('selection-toolbar')).toBeVisible();
+    await page.mouse.up();
+    await expect(page.getByTestId('selection-toolbar')).toBeVisible();
+    const op = await page.evaluate(
+      (imgId) => window.__rfEditorDebug!.getShapes().find((s) => s.id === imgId) as { imageOpacity?: number } | undefined,
+      id
+    );
+    expect(op!.imageOpacity!).toBeLessThan(0.3);
   });
 
   test('wall properties: thickness preset + height edit from the selection toolbar', async ({ page }) => {
