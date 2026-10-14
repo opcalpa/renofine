@@ -13456,7 +13456,7 @@ inloggad, Ahmed/Johan/Mikko delvis, Lena ej). Nedan C-Fnn = Code-rapporten, CW-F
 Andra Cowork-varvet (`uppdrag-2.md`, Lena med Jossis blad i `jossi-blad/`, resten av köket, CAD-greppen, nattens nyheter) → `rapport-cowork-2.md`.
 
 **Ordning (beslutad 14 okt efter Cowork-rapporten):**
-1. C-F27 + CW-F11 — samma grundfel: att ändra EN sida av ett rum håller inte ihop rektangeln. Dra hel vägg → lossnar
+1. ✅ KLAR 14 okt (c3b775bb, `editor/geometry/wallStretch.ts`) C-F27 + CW-F11 — samma grundfel: att ändra EN sida av ett rum håller inte ihop rektangeln. Dra hel vägg → lossnar
    från grannarna, ytan räknas inte om. Skriv mått 3000→2100 → bara ett hörn flyttas, rummet blir trapets. Fixa båda vägarna.
 2. CW-F02/F03 — gästen hittar ingen väg till ritningen, direkt-URL ger "Ingen behörighet" utan förklaring. Bekräftat av två körningar. Väntar på Carls beslut (se nedan).
 3. C-F01 — rumverktyget gör nästan kvadratiska rum till kvadrater (2 100 × 2 400 blev 2 300 × 2 300). C-F02/F03: tar inga inskrivna mått, måtten gäller väggmitt.
