@@ -190,12 +190,14 @@ export const formatLength = (valueMM: number, system: MeasurementSystem): string
     if (totalInches < 12) {
       return `${totalInches.toFixed(1)} in`;
     }
-    const feet = Math.floor(totalInches / 12);
-    const inches = totalInches % 12;
-    if (inches < 0.1) {
+    // Round to whole inches first, so 23.6 in reads 2' 0", not 1' 12".
+    const whole = Math.round(totalInches);
+    const feet = Math.floor(whole / 12);
+    const inches = whole % 12;
+    if (inches === 0) {
       return `${feet} ft`;
     }
-    return `${feet}' ${Math.round(inches)}"`;
+    return `${feet}' ${inches}"`;
   }
 
   // Metric
