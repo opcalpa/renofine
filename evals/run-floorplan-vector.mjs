@@ -76,7 +76,7 @@ const inside = (pt, poly) => {
   return c;
 };
 
-const detected = result.rooms.map((r, i) => ({ id: i, points: r.points, area: r.areaMm2 }));
+const detected = result.rooms.map((r, i) => ({ id: i, points: r.points, area: r.areaMm2, kind: r.kind }));
 // geom.json is in mm from the origin build.py snapped to: display px (78,190)
 // on plan_grid.png → page points, snapped to the nearest axis line. Redo that
 // snap here so facit lands on the page exactly where it was read.
@@ -126,7 +126,8 @@ const edgeLens = (pts) => pts.map((p, i) => Math.hypot(pts[(i + 1) % pts.length]
 const maxCorners = Math.max(...detected.map((r) => r.points.length));
 const shortestEdge = Math.min(...detected.flatMap((r) => edgeLens(r.points)));
 const totalFacit = facitRooms.reduce((s, r) => s + r.area, 0);
-const totalDetected = detected.reduce((s, r) => s + r.area, 0);
+const indoor = detected.filter((r) => r.kind !== 'balcony');
+const totalDetected = indoor.reduce((s, r) => s + r.area, 0);
 
 const m2 = (v) => (v / 1e6).toFixed(1).padStart(5);
 console.log(`\n${path.basename(pdfPath)} @ 1:${scale} — ${lines.segments.length} linjer, ${result.walls.length} väggremsor, ${result.doors.length} dörrkanter, ${detected.length} rum (${ms} ms)\n`);
@@ -136,11 +137,11 @@ for (const r of rows) {
   console.log(`${r.name.padEnd(11)} ${m2(r.facit)}   ${r.hit ? m2(r.hit.area) : '   — '}   ${r.hit ? r.ratio.toFixed(2) : '  — '}   ${r.ok ? '✅' : '❌'}${note}`);
 }
 const extra = detected.filter((d) => !shared.has(d.id));
-for (const e of extra) console.log(`(extra)     ${'     '}   ${m2(e.area)}`);
+for (const e of extra) console.log(`${e.kind === 'balcony' ? '(balkong)  ' : '(extra)    '} ${'     '}   ${m2(e.area)}`);
 
 if (process.argv.includes("--corners")) for (const r of detected) { const e = edgeLens(r.points); console.log(`rum ${r.id} ${(r.area/1e6).toFixed(1)} m²: ${r.points.length} hörn, väggar ≥300: ${e.filter((l)=>l>=300).length}, korta: ${e.map((l,i)=>[l,i]).filter(([l])=>l<150).map(([l,i])=>`${Math.round(l)}@(${Math.round(r.points[i].x)},${Math.round(r.points[i].y)})`).join(" ")}`); }
 const checks = [
-  ['antal rum', detected.length === facitRooms.length, `${detected.length} av ${facitRooms.length}`],
+  ['antal rum', indoor.length === facitRooms.length, `${indoor.length} av ${facitRooms.length}${indoor.length < detected.length ? ` (+${detected.length - indoor.length} balkong)` : ''}`],
   ['varje rum ±10 %', rows.every((r) => r.ok) && [...shared.values()].every((v) => v.length === 1), `${rows.filter((r) => r.ok).length} av ${rows.length}`],
   ['totalt ±5 %', Math.abs(totalDetected / totalFacit - 1) <= 0.05, `${m2(totalDetected)} mot ${m2(totalFacit)} m²`],
   ['ingen schablon', dupes.length === 0, `${dupes.length} identiska`],

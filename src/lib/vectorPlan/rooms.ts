@@ -38,6 +38,8 @@ export interface DetectedRoom {
   /** Interior outline, mm, clockwise in canvas space. */
   points: Point[];
   areaMm2: number;
+  /** Outside the facade, open to the outside on most of its edge. */
+  kind?: 'balcony';
 }
 
 export interface DetectOptions {
@@ -108,6 +110,8 @@ export interface Line {
   object?: boolean;
   /** Part of any closed subpath. A dash of a dash-dot line never is. */
   closed?: boolean;
+  /** That closed subpath: its identity and its sides in mm. */
+  loop?: { key: object; minMm: number; maxMm: number };
   layer: string;
 }
 
@@ -126,7 +130,8 @@ export function toLine(s: Segment, scale: number): Line | null {
     s.loop !== undefined &&
     Math.max(s.loop.w, s.loop.h) * scale < MAX_OBJECT_MM &&
     Math.min(s.loop.w, s.loop.h) * scale > MIN_OBJECT_MM;
-  return { ax, ay, bx, by, ux: dx / len, uy: dy / len, len, object, closed: s.loop !== undefined, layer: s.layer };
+  const loop = s.loop && { key: s.loop, minMm: Math.min(s.loop.w, s.loop.h) * scale, maxMm: Math.max(s.loop.w, s.loop.h) * scale };
+  return { ax, ay, bx, by, ux: dx / len, uy: dy / len, len, object, closed: s.loop !== undefined, layer: s.layer, ...(loop ? { loop } : {}) };
 }
 
 /**
@@ -193,8 +198,38 @@ export interface FoundStrip {
 /** Shortest stretch of glass lines that can be a window. */
 const MIN_GLAZED_MM = 300;
 
+/**
+ * The edge of a small compact loop — a toilet (280 × 430), a basin, a
+ * cabinet — is furniture, whatever it pairs with. A wall drawn as a loop is
+ * long and thin, or L- and T-shaped and then large.
+ */
+function isCompactLoop(l: Line): boolean {
+  return Boolean(l.loop && l.loop.maxMm < COMPACT_LOOP_MM && l.loop.maxMm < 2 * l.loop.minMm);
+}
+const COMPACT_LOOP_MM = 1000;
+
+/**
+ * A wall face meets something at both ends: a corner, a jamb, another wall.
+ * A line that stops in mid-air is a shelf, a cistern box or a towel rail.
+ */
+function anchoredBothEnds(lines: Line[]): Set<Line> {
+  const TOUCH = 10;
+  const touches = (x: number, y: number, self: Line) =>
+    lines.some((m) => {
+      if (m === self) return false;
+      const vx = x - m.ax, vy = y - m.ay;
+      const t = vx * m.ux + vy * m.uy;
+      if (t < -TOUCH || t > m.len + TOUCH) return false;
+      return Math.abs(vx * -m.uy + vy * m.ux) < TOUCH;
+    });
+  return new Set(lines.filter((l) => l.len >= 250 && touches(l.ax, l.ay, l) && touches(l.bx, l.by, l)));
+}
+
 export function findWallStrips(lines: Line[], o: Required<DetectOptions>): FoundStrip[] {
-  const faces = lines.filter((l) => l.len >= o.minFaceMm && !l.object);
+  // Layers tell walls from furniture where the PDF has them (keepWallLayers);
+  // without layers, a face must at least be anchored like a wall.
+  const anchored = lines.some((l) => l.layer !== '') ? null : anchoredBothEnds(lines);
+  const faces = lines.filter((l) => l.len >= o.minFaceMm && !l.object && (!anchored || anchored.has(l)));
   const out: FoundStrip[] = [];
   for (let i = 0; i < faces.length; i++) {
     const a = faces[i];
@@ -206,6 +241,7 @@ export function findWallStrips(lines: Line[], o: Required<DetectOptions>): Found
       const d = (b.ax - a.ax) * nx + (b.ay - a.ay) * ny;
       const thickness = Math.abs(d);
       if (thickness < o.minWallMm || thickness > o.maxWallMm) continue;
+      if (isCompactLoop(a) || isCompactLoop(b)) continue;
       // Overlap along a's direction.
       const ta0 = 0, ta1 = a.len;
       const tb0 = (b.ax - a.ax) * a.ux + (b.ay - a.ay) * a.uy;
@@ -495,7 +531,15 @@ function closers(lines: Line[], long: Line[], dashes: Set<Line>, o: Required<Det
  * corner) — and folding it in would carry the room up into the wall. A
  * wardrobe against a single-line outer wall keeps folding: its edge is thin.
  */
-function mergeFurniture(g: Grid, labels: Int32Array, sizes: number[], cellArea: number, atDoor: Set<number>, bodies: Set<number>): Int32Array {
+function mergeFurniture(
+  g: Grid,
+  labels: Int32Array,
+  sizes: number[],
+  cellArea: number,
+  atDoor: Set<number>,
+  bodies: Set<number>,
+  balconies: Set<number>,
+): Int32Array {
   const n = sizes.length;
   const root = new Int32Array(n);
   for (let i = 0; i < n; i++) root[i] = i;
@@ -537,12 +581,28 @@ function mergeFurniture(g: Grid, labels: Int32Array, sizes: number[], cellArea: 
   }
 
   const FURNITURE_MAX_MM2 = 3_000_000;
+  const BALCONY_MIN_MM2 = 1_000_000, BALCONY_MAX_MM2 = 15_000_000;
   const doorIn = new Set(atDoor);
   const order = [...Array(n).keys()].filter((i) => i >= 2).sort((a, b) => sizes[a] - sizes[b]);
   for (const id of order) {
     const area = sizes[id] * cellArea;
     const edge = wallEdge[id] + thinEdge[id];
-    if (atDoor.has(id) || area > FURNITURE_MAX_MM2 || !edge || thinEdge[id] / edge < 0.4) continue;
+    if (atDoor.has(id) || !edge) continue;
+    // A balcony: outside the facade, a railing round most of it, the facade on
+    // one side. A wardrobe along a single-line outer wall (or a nook by the
+    // entrance) borders its room about as much as the outside.
+    const outside = shared.get(pair(id, 1)) ?? 0;
+    let indoors = 0;
+    for (const [key, count] of shared) {
+      const a = Math.floor(key / n), b = key % n;
+      if ((a === id && b >= 2) || (b === id && a >= 2)) indoors += count;
+    }
+    // …and it is reached from a room, through the facade.
+    if (area >= BALCONY_MIN_MM2 && area <= BALCONY_MAX_MM2 && outside / edge >= 0.4 && outside >= 1.5 * indoors && indoors >= 0.15 * edge) {
+      balconies.add(id);
+      continue;
+    }
+    if (area > FURNITURE_MAX_MM2 || thinEdge[id] / edge < 0.4) continue;
     if (shared.has(pair(id, 1)) && wallEdge[id] / edge >= 0.3) {
       bodies.add(id);
       continue;
@@ -739,8 +799,9 @@ export function detectPlan(
     }
   }
   const bodyIds = new Set<number>();
-  const merged = mergeFurniture(grid, labels, sizes, cellArea, atDoor, bodyIds);
-  const reachable = new Set([...atDoor].map((l) => merged[l]));
+  const balconyIds = new Set<number>();
+  const merged = mergeFurniture(grid, labels, sizes, cellArea, atDoor, bodyIds, balconyIds);
+  const reachable = new Set([...atDoor, ...balconyIds].map((l) => merged[l]));
   const sheetArea = grid.w * grid.h * cellArea;
   const rooms: DetectedRoom[] = [];
   for (let id = 2; id < sizes.length; id++) {
@@ -757,7 +818,7 @@ export function detectPlan(
     const area = polygonArea(points);
     // Smaller than a closet is a wall cavity; over 60 % of the sheet is the frame.
     if (area < o.minRoomMm2 || area > sheetArea * 0.6) continue;
-    rooms.push({ points, areaMm2: area });
+    rooms.push({ points, areaMm2: area, ...(balconyIds.has(id) ? { kind: 'balcony' as const } : {}) });
   }
   const loopBoxes = new Map<NonNullable<Segment['loop']>, { x0: number; y0: number; x1: number; y1: number; layer: string }>();
   for (const s of segments) {

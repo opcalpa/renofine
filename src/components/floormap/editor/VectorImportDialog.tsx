@@ -243,7 +243,11 @@ const VectorImportDialog = ({
   }, [source, onClose, t]);
 
   const candidate = candidates.find((c) => c.scale === chosen) ?? null;
-  const roomFallbackName = useCallback((n: number) => t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n }), [t]);
+  const roomFallbackName = useCallback(
+    (n: number, kind?: 'balcony') =>
+      kind === 'balcony' ? t('floormap.vectorImport.balconyFallback', 'Balcony') : t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n }),
+    [t],
+  );
   // What the chosen scale would place, counted the way the commit places it.
   const findings = useMemo(() => {
     if (!candidate || !page) return [];

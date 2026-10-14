@@ -78,7 +78,12 @@ function insidePolygon(p: Point, poly: Point[]): boolean {
  * converted with `mmPerUnit`. A room holding both a kitchen and a living-room
  * label is the open plan the architect drew as one space: "Kök/vardagsrum".
  */
-export function nameRooms(rooms: { points: Point[] }[], labels: RoomLabel[], mmPerUnit: number, fallback: (n: number) => string): string[] {
+export function nameRooms(
+  rooms: { points: Point[]; kind?: 'balcony' }[],
+  labels: RoomLabel[],
+  mmPerUnit: number,
+  fallback: (n: number, kind?: 'balcony') => string,
+): string[] {
   const used = new Set<string>();
   return rooms.map((room, i) => {
     const inside = labels.filter(
@@ -95,7 +100,7 @@ export function nameRooms(rooms: { points: Point[] }[], labels: RoomLabel[], mmP
       )[0];
       name = best.text;
     } else {
-      name = fallback(i + 1);
+      name = fallback(i + 1, room.kind);
     }
     // Two rooms with one label (a label straddling a wall) stay distinguishable.
     let unique = name;

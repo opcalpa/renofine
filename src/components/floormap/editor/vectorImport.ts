@@ -79,7 +79,7 @@ export interface VectorImportOptions {
   /** Rasterized page already in storage; becomes a locked layer under the plan. */
   underlay?: { storagePath: string; name: string; pageWidthPt: number; pageHeightPt: number };
   undoLabel: string;
-  roomFallbackName: (n: number) => string;
+  roomFallbackName: (n: number, kind?: 'balcony') => string;
   /** Furnishing kinds the person unticked in the confirmation. */
   skipFixtureKinds?: readonly FixtureKind[];
   /** The sheet's hatch by kind; lands on the rooms as their floors. */
@@ -111,7 +111,7 @@ export interface VectorImportPreview {
 export function previewVectorImport(
   candidate: ScaleCandidate,
   labels: RoomLabel[],
-  roomFallbackName: (n: number) => string,
+  roomFallbackName: (n: number, kind?: 'balcony') => string,
   floor?: { areas: HatchArea[]; grid: HatchGrid },
   lines?: PageLines,
 ): VectorImportPreview {

@@ -2460,6 +2460,7 @@
       "readFailed": "Kunde inte läsa PDF:en",
       "notPdf": "Välj en PDF",
       "roomFallback": "Rum {{n}}",
+      "balconyFallback": "Balkong",
       "tryingScales": "Prövar skalor och letar rum… {{done}} av {{total}}",
       "confirmEl": "Lägg in {{symbols}} el-objekt",
       "elAdded": "Lade in {{electrical}} el-objekt ur ritningen",

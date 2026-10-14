@@ -36,6 +36,12 @@ const MODULE_TOL_MM = 15;
 const MODULE_MIN_SIDES = 8;
 /** …when this share of them hits, and no other scale comes close. */
 const MODULE_SHARE = 0.4;
+/**
+ * How far ahead the module share must be. 2.5, not 3: with furniture lines no
+ * longer read as walls, more fixtures are found at a wrong scale too (rev E
+ * at 1:25: 11/46), and the right one led by 2.9× (28/40 at 1:20).
+ */
+const MODULE_LEAD = 2.5;
 
 /** Keep the room raster under ~2 M cells whatever the sheet and scale. */
 const MAX_CELLS = 2_000_000;
@@ -63,7 +69,8 @@ export function evaluateScale(lines: PageLines, scale: number): ScaleCandidate {
   const sheetMm2 = lines.width * mmPerUnit * lines.height * mmPerUnit;
   const cellMm = Math.max(20, Math.ceil(Math.sqrt(sheetMm2 / MAX_CELLS)));
   const result = detectPlan(lines.segments, lines.arcs, mmPerUnit, lines, { cellMm });
-  const areas = result.rooms.map((r) => r.areaMm2 / 1e6);
+  // Balconies are not evidence for a scale: at a wrong scale every pocket at the sheet's edge looks like one.
+  const areas = result.rooms.filter((r) => r.kind !== 'balcony').map((r) => r.areaMm2 / 1e6);
   const totalM2 = areas.reduce((s, a) => s + a, 0);
   const sides = result.fixtures.flatMap((f) => [f.w, f.h]);
   return {
@@ -94,7 +101,7 @@ export function suggestScale(candidates: ScaleCandidate[]): ScaleCandidate | nul
   const usable = candidates.filter((c) => c.plausibleTotal && c.plausibleRooms > 0);
   const byModules = [...usable].sort((a, b) => moduleShare(b) - moduleShare(a));
   const [first, second] = byModules;
-  if (first && moduleShare(first) >= MODULE_SHARE && (!second || moduleShare(first) >= 3 * moduleShare(second))) return first;
+  if (first && moduleShare(first) >= MODULE_SHARE && (!second || moduleShare(first) >= MODULE_LEAD * moduleShare(second))) return first;
   const ranked = usable
     .sort(
       (a, b) =>
