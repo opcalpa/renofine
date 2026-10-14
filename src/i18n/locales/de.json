@@ -8417,7 +8417,8 @@
       "total": "Gesamt {{m}} laufende Meter",
       "copy": "Zuschnittliste kopieren",
       "copied": "Zuschnittliste kopiert",
-      "copyFailed": "Kopieren fehlgeschlagen"
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "cutoutAt": "Ausschnitt {{kind}} {{w}} M/M {{at}} von links"
     },
     "splashback": "Spritzschutz",
     "splashNone": "Keiner",

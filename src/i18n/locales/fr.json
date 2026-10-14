@@ -8417,7 +8417,8 @@
       "total": "Total {{m}} mètres linéaires",
       "copy": "Copier la liste de découpe",
       "copied": "Liste de découpe copiée",
-      "copyFailed": "Impossible de copier"
+      "copyFailed": "Impossible de copier",
+      "cutoutAt": "découpe {{kind}} {{w}} axe à {{at}} de la gauche"
     },
     "splashback": "Crédence",
     "splashNone": "Aucune",

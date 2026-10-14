@@ -8417,7 +8417,8 @@
       "total": "Total {{m}} metros lineales",
       "copy": "Copiar la lista de corte",
       "copied": "Lista de corte copiada",
-      "copyFailed": "No se pudo copiar"
+      "copyFailed": "No se pudo copiar",
+      "cutoutAt": "recorte {{kind}} {{w}} eje a {{at}} desde la izquierda"
     },
     "splashback": "Salpicadero",
     "splashNone": "Ninguno",

@@ -9135,7 +9135,8 @@
       "total": "Totalt {{m}} löpmeter",
       "copy": "Kopiera kaplistan",
       "copied": "Kaplistan är kopierad",
-      "copyFailed": "Kunde inte kopiera"
+      "copyFailed": "Kunde inte kopiera",
+      "cutoutAt": "urtag {{kind}} {{w}} c/c {{at}} från vänster"
     },
     "splashback": "Stänkskiva",
     "splashNone": "Ingen",

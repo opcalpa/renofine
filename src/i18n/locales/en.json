@@ -9135,7 +9135,8 @@
       "total": "Total {{m}} running metres",
       "copy": "Copy the cut list",
       "copied": "Cut list copied",
-      "copyFailed": "Could not copy"
+      "copyFailed": "Could not copy",
+      "cutoutAt": "{{kind}} cut-out {{w}} c/c {{at}} from left"
     },
     "splashback": "Splashback",
     "splashNone": "None",

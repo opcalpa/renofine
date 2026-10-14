@@ -99,7 +99,7 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
     ...list.pieces.map((p, i) =>
       [
         t('worktopDetails.cut.piece', 'Bit {{n}}: {{l}} × {{d}} mm', { n: i + 1, l: mm(p.lengthMM), d: mm(p.depthMM) }),
-        ...p.cutouts.map((c) => t('worktopDetails.cut.cutout', 'urtag {{kind}} {{w}}', { kind: t(`worktopDetails.cutouts.${c.kind}`, c.kind).toLowerCase(), w: mm(c.widthMM) })),
+        ...p.cutouts.map((c) => t('worktopDetails.cut.cutoutAt', 'urtag {{kind}} {{w}} c/c {{at}} från vänster', { kind: t(`worktopDetails.cutouts.${c.kind}`, c.kind).toLowerCase(), w: mm(c.widthMM), at: mm(c.fromLeftMM) })),
       ].join(' · ')
     ),
     ...list.splashbacks.map((b) => t('worktopDetails.cut.splash', 'Stänkskiva: {{l}} × {{h}} mm', { l: mm(b.lengthMM), h: mm(b.heightMM) })),

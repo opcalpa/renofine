@@ -44,7 +44,8 @@ export interface SceneWorktop {
   /** The units' edges under the slab (joints, fronts, the line two rows meet on): [x1, y1, x2, y2], y + toward the front. */
   hidden: [number, number, number, number][];
   /** Sinks and hobs set into it. */
-  cutouts: { kind: 'sink' | 'hob'; widthMM: number }[];
+  /** `fromLeftMM`: the cut-out's centre from the slab's left end as you face the fronts (c/c). */
+  cutouts: { kind: 'sink' | 'hob'; widthMM: number; fromLeftMM: number }[];
   /** A free row standing alone: its back can reach out as a bar. */
   canBar: boolean;
   /** Its back is against a wall: it can have a splashback there. */
@@ -288,7 +289,11 @@ export function sceneWorktops(objects: SceneObject[]): SceneWorktop[] {
           return Math.abs(dot(c, s.u) - ca) < length / 2 && Math.abs(dot(c, s.n) - co) < depth / 2;
         })
         .sort((p, q) => dot({ x: p.centerX, y: p.centerY }, s.u) - dot({ x: q.centerX, y: q.centerY }, s.u))
-        .map((f) => ({ kind: f.spec!.kind as 'sink' | 'hob', widthMM: Math.round(f.width) }));
+        .map((f) => ({
+          kind: f.spec!.kind as 'sink' | 'hob',
+          widthMM: Math.round(f.width),
+          fromLeftMM: Math.round(dot({ x: f.centerX, y: f.centerY }, s.u) - s.a0),
+        }));
       out.push({
         ids: s.ids,
         groupIds,
