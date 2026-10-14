@@ -3126,7 +3126,8 @@
     "deletedNamed": "{{name}} deleted",
     "deletedCount": "{{count}} deleted",
     "draftRestored": "Your drawing from {{when}} is still here.",
-    "draftStartOver": "Start over"
+    "draftStartOver": "Start over",
+    "layerUploading": "Adding \"{{name}}\" as a background…"
   },
   "canvas": {
     "settings": "Drawing Settings",

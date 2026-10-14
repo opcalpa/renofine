@@ -158,17 +158,25 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
   };
 
   /** One landing place for every route onto the canvas. */
-  const placeLayer = (shape: FloorMapShape | null, name: string) => {
-    if (!shape) return;
+  const placeLayer = (shape: FloorMapShape | null, name: string, toastId?: string | number) => {
+    if (!shape) {
+      if (toastId !== undefined) toast.dismiss(toastId);
+      return;
+    }
     useFloorMapStore.getState().addShape(shape);
     toast.success(
       t(
         'floormap.imageAddedTrace',
         '"{{name}}" tillagd — sätt skalan med Kalibrera skala innan du ritar',
         { name }
-      )
+      ),
+      toastId !== undefined ? { id: toastId } : undefined
     );
   };
+
+  /** Said at once: reading and uploading a PDF takes several seconds (Cowork F103). */
+  const announceUpload = (name: string) =>
+    toast.loading(t('floormap.layerUploading', 'Lägger in "{{name}}" som underlag…', { name }));
 
   const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -192,6 +200,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
 
   const uploadAndPlace = async (file: File, page: number) => {
     const store = useFloorMapStore.getState();
+    const toastId = announceUpload(file.name);
     const shape = await uploadPlanImage(
       projectId,
       file,
@@ -199,12 +208,13 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
       viewCenter(),
       page
     );
-    placeLayer(shape, shape?.name ?? file.name);
+    placeLayer(shape, file.name, toastId);
   };
 
   const handlePickStored = async (file: UnderlayCandidate, page: number) => {
     setPickerOpen(false);
     const store = useFloorMapStore.getState();
+    const toastId = announceUpload(file.name);
     const shape = await planLayerFromStoredFile(
       projectId,
       file.path,
@@ -213,7 +223,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
       viewCenter(),
       page
     );
-    placeLayer(shape, shape?.name ?? file.name);
+    placeLayer(shape, file.name, toastId);
   };
 
   return (

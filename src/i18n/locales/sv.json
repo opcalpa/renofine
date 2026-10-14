@@ -2490,7 +2490,8 @@
     "deletedNamed": "{{name}} borttaget",
     "deletedCount": "{{count}} borttagna",
     "draftRestored": "Din ritning från {{when}} finns kvar.",
-    "draftStartOver": "Börja om"
+    "draftStartOver": "Börja om",
+    "layerUploading": "Lägger in \"{{name}}\" som underlag…"
   },
   "canvas": {
     "settings": "Ritinställningar",

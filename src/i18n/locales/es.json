@@ -1805,7 +1805,8 @@
     "draftStartOver": "Empezar de nuevo",
     "vectorImport": {
       "tryingScales": "Probando escalas y buscando habitaciones… {{done}} de {{total}}"
-    }
+    },
+    "layerUploading": "Añadiendo \"{{name}}\" como fondo…"
   },
   "heating": {
     "convector": "Convector",

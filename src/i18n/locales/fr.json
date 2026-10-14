@@ -1805,7 +1805,8 @@
     "draftStartOver": "Recommencer",
     "vectorImport": {
       "tryingScales": "Essai des échelles et recherche des pièces… {{done}} sur {{total}}"
-    }
+    },
+    "layerUploading": "Ajout de \"{{name}}\" en fond…"
   },
   "heating": {
     "convector": "Convecteur",
