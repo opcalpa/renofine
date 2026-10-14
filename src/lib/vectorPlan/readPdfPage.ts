@@ -9,10 +9,14 @@
 import type { TextItem, TextMarkedContent } from 'pdfjs-dist/types/src/display/api';
 import { loadPdfjs } from '@/lib/pdfRaster';
 import { extractPageLines, type PageLines } from './segments.ts';
+import { removeHatching, type HatchRegion } from './hatch.ts';
 import { joinRuns, type RoomLabel, type TextRun } from './labels.ts';
 
 export interface VectorPage {
+  /** The line work with the hatching taken out: what the plan detection reads. */
   lines: PageLines;
+  /** Where the hatching was (floor patterns), for the floor layer later. */
+  hatch: HatchRegion[];
   labels: RoomLabel[];
   pageCount: number;
   pageNumber: number;
@@ -50,14 +54,16 @@ export async function readVectorPage(bytes: Uint8Array, pageNumber = 1): Promise
     const page = await doc.getPage(wanted);
     const viewport = page.getViewport({ scale: 1 });
     const operatorList = await page.getOperatorList();
-    const lines = extractPageLines(pdfjs.OPS as unknown as Record<string, number>, operatorList, viewport, layerNames);
+    const drawn = extractPageLines(pdfjs.OPS as unknown as Record<string, number>, operatorList, viewport, layerNames);
+    // A flooring sheet's hatch is 99 % of its lines; read as walls it froze the tab.
+    const { lines, regions } = removeHatching(drawn);
     const content = await page.getTextContent();
     const runs: TextRun[] = content.items.filter(isTextItem).map((item) => {
       // Text space → the same y-down page space the lines are in.
       const m = pdfjs.Util.transform(viewport.transform, item.transform);
       return { str: item.str, x: m[4], y: m[5], width: item.width, height: item.height };
     });
-    return { lines, labels: joinRuns(runs), pageCount: doc.numPages, pageNumber: wanted };
+    return { lines, hatch: regions, labels: joinRuns(runs), pageCount: doc.numPages, pageNumber: wanted };
   } catch (error) {
     console.error('readVectorPage failed', error);
     return null;
