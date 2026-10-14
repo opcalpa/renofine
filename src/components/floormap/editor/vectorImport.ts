@@ -235,7 +235,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
  * pattern and state a person would pick there, so the panel, the floor legend
  * and 3D read an imported floor exactly like a hand-set one.
  */
-function floorFields(floor: RoomFloor | undefined, toWorld: (p: { x: number; y: number }) => { x: number; y: number }): Partial<FloorMapShape> {
+export function floorFields(floor: RoomFloor | undefined, toWorld: (p: { x: number; y: number }) => { x: number; y: number }): Partial<FloorMapShape> {
   if (!floor || (!floor.floor && !floor.zones.length)) return {};
   const facts = (f: FloorFacts) => ({ material: f.material, tint: resolveFloorTint(f.material), pattern: f.pattern, state: f.state });
   const own = floor.floor ? facts(floor.floor) : null;

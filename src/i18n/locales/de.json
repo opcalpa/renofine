@@ -1811,6 +1811,13 @@
     "draftStartOver": "Neu beginnen",
     "vectorImport": {
       "tryingScales": "Maßstäbe werden geprüft, Räume gesucht… {{done}} von {{total}}",
+      "floorUndo": "Böden aus der Zeichnung",
+      "floorAdded": "Die Böden der Zeichnung liegen jetzt in {{rooms}} Räumen",
+      "modeFloor": "Böden auf den vorhandenen Plan legen",
+      "modeFloorHint": "{{rooms}} Räume erhalten Böden, mit {{zones}} Bodenzonen, wo der Boden wechselt. Wände und Räume bleiben, wie sie sind.",
+      "modeWhole": "Ganze Zeichnung einfügen",
+      "modeWholeHint": "Wände, Räume, Türen und Einrichtung noch einmal, als eigener Plan",
+      "confirmFloor": "Böden in {{rooms}} Räume legen",
       "confirmCounts": "{{rooms}} Räume, {{walls}} Wände und {{objects}} Objekte einfügen",
       "findings": {
         "groupFrame": "Grundriss",

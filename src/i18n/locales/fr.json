@@ -1811,6 +1811,13 @@
     "draftStartOver": "Recommencer",
     "vectorImport": {
       "tryingScales": "Essai des échelles et recherche des pièces… {{done}} sur {{total}}",
+      "floorUndo": "Sols du plan",
+      "floorAdded": "Les sols du plan sont maintenant dans {{rooms}} pièces",
+      "modeFloor": "Poser les sols sur le plan existant",
+      "modeFloorHint": "{{rooms}} pièces reçoivent un sol, avec {{zones}} zones où le sol change. Murs et pièces restent tels quels.",
+      "modeWhole": "Ajouter tout le plan",
+      "modeWholeHint": "Murs, pièces, portes et mobilier une fois de plus, comme un plan à part",
+      "confirmFloor": "Poser les sols dans {{rooms}} pièces",
       "confirmCounts": "Ajouter {{rooms}} pièces, {{walls}} murs et {{objects}} objets",
       "findings": {
         "groupFrame": "La structure",

@@ -1811,6 +1811,13 @@
     "draftStartOver": "Empezar de nuevo",
     "vectorImport": {
       "tryingScales": "Probando escalas y buscando habitaciones… {{done}} de {{total}}",
+      "floorUndo": "Suelos del plano",
+      "floorAdded": "Los suelos del plano están ahora en {{rooms}} habitaciones",
+      "modeFloor": "Poner los suelos en el plano que ya tienes",
+      "modeFloorHint": "{{rooms}} habitaciones reciben suelo, con {{zones}} zonas donde cambia el suelo. Paredes y habitaciones no cambian.",
+      "modeWhole": "Añadir todo el plano",
+      "modeWholeHint": "Paredes, habitaciones, puertas y mobiliario otra vez, como un plano propio",
+      "confirmFloor": "Poner los suelos en {{rooms}} habitaciones",
       "confirmCounts": "Añadir {{rooms}} habitaciones, {{walls}} paredes y {{objects}} objetos",
       "findings": {
         "groupFrame": "La estructura",

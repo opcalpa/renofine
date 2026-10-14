@@ -46,6 +46,8 @@ import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
 import { commitVectorImport, previewVectorImport } from './vectorImport';
 import { floorsSkipped, hasFloorPatterns, importFindings, skippedKinds } from './importFindings';
 import { ImportFindingsList } from './ImportFindingsList';
+import { commitFloorOverlay, previewFloorOverlay } from './sheetOverlay';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useFloorMapStore } from '../store';
 import { createPlanInDB } from '../utils/plans';
@@ -183,8 +185,12 @@ const VectorImportDialog = ({
   // A home dropped on top of another drawing is two homes on one plan: start a
   // new plan by default whenever the current one already holds something.
   const [inNewPlan, setInNewPlan] = useState(false);
+  // A flooring sheet of the home already on the plan: lay its floors on that
+  // plan's rooms instead of drawing the home a second time (null = that, when possible).
+  const [wholeSheet, setWholeSheet] = useState(false);
   useEffect(() => {
     if (!source) return;
+    setWholeSheet(false);
     const { shapes, currentPlanId } = useFloorMapStore.getState();
     setInNewPlan(shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
   }, [source]);
@@ -247,6 +253,12 @@ const VectorImportDialog = ({
       floorPatterns: hasFloorPatterns(page.hatch, candidate.result.rooms, candidate.mmPerUnit),
     });
   }, [candidate, page, roomFallbackName]);
+  const overlay = useMemo(() => {
+    if (!candidate || !page) return null;
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    return previewFloorOverlay(candidate, page.floor, page.labels, shapes.filter((s) => s.planId === currentPlanId));
+  }, [candidate, page]);
+  const floorOnly = overlay !== null && !wholeSheet;
   const placedCount = (id: string) => findings.find((f) => f.id === id)?.count ?? 0;
   const objectCount = findings
     .filter((f) => f.fixtureKind && !unticked.has(f.id))
@@ -276,7 +288,19 @@ const VectorImportDialog = ({
     }
   };
 
+  const placeFloor = () => {
+    if (!overlay) return;
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    const n = commitFloorOverlay(overlay, shapes.filter((s) => s.planId === currentPlanId), t('floormap.vectorImport.floorUndo', 'Golv ur ritningen'));
+    toast.success(t('floormap.vectorImport.floorAdded', 'Golvet ur ritningen ligger nu i {{rooms}} rum', { rooms: n }));
+    onClose();
+  };
+
   const place = async () => {
+    if (floorOnly) {
+      placeFloor();
+      return;
+    }
     if (!source || !page || !candidate) return;
     if (candidate.result.rooms.length === 0) {
       toast.error(t('floormap.vectorImport.noRooms', 'Hittade inga rum i PDF:en — är den en vektorritning?'));
@@ -377,17 +401,51 @@ const VectorImportDialog = ({
               </Select>
             </div>
 
-            <label className="flex items-center gap-2 text-sm">
-              <Checkbox
-                checked={inNewPlan}
-                onCheckedChange={(v) => setInNewPlan(v === true)}
+            {overlay && (
+              <RadioGroup
+                value={floorOnly ? 'floor' : 'whole'}
+                onValueChange={(v) => setWholeSheet(v === 'whole')}
                 disabled={placing}
-                data-testid="vector-import-new-plan"
-              />
-              {t('floormap.vectorImport.inNewPlan', 'Lägg i en ny plan "{{name}}"', {
-                name: source?.name.replace(/\.pdf$/i, '') ?? '',
-              })}
-            </label>
+                className="gap-2"
+                data-testid="vector-import-mode"
+              >
+                <label className="flex items-start gap-2 text-sm">
+                  <RadioGroupItem value="floor" className="mt-0.5" data-testid="vector-import-mode-floor" />
+                  <span className="flex min-w-0 flex-col">
+                    <span>{t('floormap.vectorImport.modeFloor', 'Lägg golvet på planen du har')}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t('floormap.vectorImport.modeFloorHint', '{{rooms}} rum får golv, med {{zones}} golvzoner där golvet byter. Väggar och rum ändras inte.', {
+                        rooms: overlay.rooms.length,
+                        zones: overlay.floorZones,
+                      })}
+                    </span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-2 text-sm">
+                  <RadioGroupItem value="whole" className="mt-0.5" data-testid="vector-import-mode-whole" />
+                  <span className="flex min-w-0 flex-col">
+                    <span>{t('floormap.vectorImport.modeWhole', 'Lägg in hela ritningen')}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t('floormap.vectorImport.modeWholeHint', 'Väggar, rum, dörrar och inredning en gång till, som en egen plan')}
+                    </span>
+                  </span>
+                </label>
+              </RadioGroup>
+            )}
+
+            {!floorOnly && (
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={inNewPlan}
+                  onCheckedChange={(v) => setInNewPlan(v === true)}
+                  disabled={placing}
+                  data-testid="vector-import-new-plan"
+                />
+                {t('floormap.vectorImport.inNewPlan', 'Lägg i en ny plan "{{name}}"', {
+                  name: source?.name.replace(/\.pdf$/i, '') ?? '',
+                })}
+              </label>
+            )}
 
             <table className="w-full text-xs" data-testid="vector-import-scales">
               <thead>
@@ -407,7 +465,7 @@ const VectorImportDialog = ({
                 ))}
               </tbody>
             </table>
-            <ImportFindingsList findings={findings} unticked={unticked} onToggle={toggleFinding} disabled={placing} />
+            {!floorOnly && <ImportFindingsList findings={findings} unticked={unticked} onToggle={toggleFinding} disabled={placing} />}
           </div>
         )}
 
@@ -417,7 +475,9 @@ const VectorImportDialog = ({
           </Button>
           <Button data-testid="vector-import-confirm" onClick={() => void place()} disabled={!candidate || placing}>
             {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {findings.length
+            {floorOnly
+              ? t('floormap.vectorImport.confirmFloor', 'Lägg golvet i {{rooms}} rum', { rooms: overlay.rooms.length })
+              : findings.length
               ? t('floormap.vectorImport.confirmCounts', 'Lägg in {{rooms}} rum, {{walls}} väggar och {{objects}} objekt', {
                   rooms: placedCount('rooms'),
                   walls: placedCount('walls'),
