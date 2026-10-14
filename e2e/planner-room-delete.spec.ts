@@ -61,3 +61,18 @@ test('a wall the neighbouring room also lies against stays', async ({ page }) =>
   expect(sharedStays).toBe(true);
   expect(await count(page, 'room')).toBe(1);
 });
+
+test('a room copied with a chair pastes as a whole room, walls and all (C-F33)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  await drawRooms(page, [[[200, 200], [500, 200], [500, 400], [200, 400], [200, 200]]]);
+  const chair = await page.evaluate(() => (window.__rfEditorDebug!.execute('object.place', { definitionId: 'furniture_dining_table', center: { x: 350, y: 300 } }) as { id: string }).id);
+  const [room] = await roomIds(page);
+  await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), [room, chair]);
+  await page.keyboard.press('ControlOrMeta+c');
+  await page.keyboard.press('ControlOrMeta+v');
+  await expect.poll(() => count(page, 'room')).toBe(2);
+  expect(await count(page, 'wall')).toBe(8);
+  // The pasted room sits in its own pasted walls, measured like the first.
+  const areas = await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room').map((s) => (s as { area?: number }).area));
+  expect(areas[1]).toBeCloseTo(areas[0]!, 1);
+});

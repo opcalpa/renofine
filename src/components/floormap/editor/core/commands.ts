@@ -33,6 +33,7 @@ import {
 } from '../objects/objectModel';
 import { getUnifiedObjectById } from '../../objectLibrary';
 import { withHostedDescendants } from '../objects/objectHost';
+import { wallsOnlyBounding } from '../geometry/roomWalls';
 
 export interface Point {
   x: number;
@@ -801,36 +802,6 @@ export type CommandParams<N extends CommandName> = Parameters<(typeof commands)[
 export type CommandResult<N extends CommandName> = ReturnType<(typeof commands)[N]>;
 
 /** Execute a named command. The single entry point for UI tools and Renaida. */
-/** How far beyond its face a room's edge may lie and still be against the wall. */
-const ROOM_WALL_TOUCH_MM = 40;
-
-function wallTouchesRoom(wall: FloorMapShape, room: FloorMapShape): boolean {
-  const c = wall.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
-  const pts = (room.coordinates as { points?: { x: number; y: number }[] }).points ?? [];
-  if (typeof c.x1 !== 'number' || pts.length < 3) return false;
-  const mid = { x: (c.x1 + c.x2!) / 2, y: (c.y1 + c.y2!) / 2 };
-  const reach = mmToWorld((wall.thicknessMM ?? 0) / 2 + ROOM_WALL_TOUCH_MM);
-  return pts.some((a, i) => {
-    const b = pts[(i + 1) % pts.length];
-    const L2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
-    if (!L2) return false;
-    const t = Math.max(0, Math.min(1, ((mid.x - a.x) * (b.x - a.x) + (mid.y - a.y) * (b.y - a.y)) / L2));
-    return Math.hypot(mid.x - (a.x + t * (b.x - a.x)), mid.y - (a.y + t * (b.y - a.y))) <= reach;
-  });
-}
-
-/** The walls that lie against the rooms being deleted and against no room that stays. */
-function wallsOnlyBounding(rooms: FloorMapShape[], shapes: FloorMapShape[], deleting: Set<string>): FloorMapShape[] {
-  if (rooms.length === 0) return [];
-  const staying = shapes.filter((s) => s.type === 'room' && !deleting.has(s.id));
-  return shapes.filter(
-    (w) =>
-      w.type === 'wall' &&
-      rooms.some((r) => (w.planId ?? r.planId) === r.planId && wallTouchesRoom(w, r)) &&
-      !staying.some((r) => (w.planId ?? r.planId) === r.planId && wallTouchesRoom(w, r))
-  );
-}
-
 export function execute<N extends CommandName>(name: N, params: CommandParams<N>): CommandResult<N> {
   const handler = commands[name] as (p: CommandParams<N>) => CommandResult<N>;
   return handler(params);

@@ -20,6 +20,7 @@ import { useFloorMapStore } from '../../store';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { openingCopySlot } from '../geometry/openingGeometry';
+import { withRoomWalls } from '../geometry/roomWalls';
 
 /** Structural shapes are never folded into a free-form group. */
 const NON_GROUPABLE = new Set<FloorMapShape['type']>(['wall', 'room', 'opening', 'image']);
@@ -218,7 +219,8 @@ export const selectionOps = {
 
   'selection.duplicate'(params: SelectionDuplicateParams): string[] {
     // What sits in a copied object comes along: a copied oven housing has its oven.
-    const idSet = withHostedDescendants(params.ids, getShapes());
+    // A room comes with its walls and their openings, as on copy (C-F33).
+    const idSet = withHostedDescendants(withRoomWalls(params.ids, getShapes()), getShapes());
     const originals = getShapes().filter((s) => idSet.has(s.id) && !s.locked);
     const idMap = new Map(originals.map((s) => [s.id, uuidv4()]));
     const roots = originals.filter((s) => !idMap.has(objectHostOf(s)?.id ?? ''));
