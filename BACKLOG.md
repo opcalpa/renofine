@@ -13701,3 +13701,66 @@ Mätskripten ligger i sessionens scratchpad (`prof.mjs`, `density.mjs`), flyttas
 är standard i AutoCAD/Revit/ArchiCAD-export, och varje arkitekt-PDF med ett golvblad har dem; mäklar-
 och skissfamiljerna berörs inte alls (rastervägen). Risk: en mycket tät möbelritning (rutnätsgolv i
 3D-vy) klassas som mönster; därför bara korta segment, bara dominerande klasser, bara inom rum.
+
+---
+id: import-confirmation-checklist
+status: todo
+priority: P1
+tags: [floorplanner, import, vector, raster, ux, pelare-basal, pelare-smart, carl-request]
+created: 2026-10-14
+---
+## Bekräftelsen vid import: allt vi hittade, grupperat som bladen, bocka av det du inte vill ha
+
+Carl 2026-10-14: "en bekräftelsefråga vid import, som ber en bocka av sådant man ej vill ha med, men där
+allt identifierat som går att lyfta in står listat … utöver default standard (väggar, dörrar,
+öppningar, fönster, balkong, speglar, innefönster) … Inredning (soffor, bord, mattor, säng, lampor,
+badkar, kommod, handfat, diskho, spis/ugn, tvättmaskin, diskmaskin), El-plan, Golv-plan, Ventilationsplan".
+
+**Läge (kodläst):** `VectorImportDialog` visar skala + rum/m² per skala + "Lägg i ny plan" och knappen
+"Lägg in"; allt som hittats läggs in osett, och först toasten säger "Lade in 6 rum, 14 väggar, 5 dörrar,
+2 fönster och 15 objekt". Skissvägen har ingen bekräftelse alls (kortet
+`import-objects-and-surfaces-translated-to-our-library` skisserar "Granska"-raderna). Två vägar, noll
+gemensam avstämning.
+
+**Förslag: EN bekräftelse för båda vägarna, driven av ett importregister.** Varje detektor (rum, väggar,
+dörrar, passager, fönster, balkong, inredning per sort, golvytor, el-symboler, ventilation) deklarerar i
+`editor/importFindings.ts`: grupp, etikett, förvald bock, vilket blad (`sheets.ts`) den hör till, och
+vad som händer när den läggs in ("som objekt du kan flytta", "som golvfakta på rummet"). Dialogen
+renderar registret, aldrig en hög `if`; grupper utan träff visas inte alls (ingen tom "Ventilation"-
+rad). Per `feedback_agent_readable_architecture` är registret svaret när någon frågar Renaida "varför
+kom inte balkongen med?".
+
+Grupper, i denna ordning (= bladens ordning, så bladväljaren efteråt känns igen):
+1. **Stommen** — rum, väggar, dörrar, öppningar, fönster, innerfönster/glasvägg, balkong. Alltid med,
+   listad med antal men utan bockar (en import utan väggar är ingen import; ta bort efteråt går).
+2. **Inredning** — en rad per sort med antal: "Garderob · 13 · som objekt du kan flytta", badkar, WC,
+   tvättställ, kommod, spegel, vitvaror (F/RF/DW/ugn/tvättmaskin), köksskåp, soffa, säng, bord, matta,
+   lampa. Fast inredning förbockad; lösa möbler förbockade också (Carl vill åka snålskjuts), men som
+   egen undergrupp så en firma kan bocka av "Lösa möbler" med ett tryck.
+3. **Golv** — "Golvytor · 5: fiskben befintligt slipas (3 rum), matta (3), klinker (2), sten (1), nytt
+   matchande (1) · som golvfakta i Golv-bladet" (kommer ur `import-hatch-as-floor-layer` steg 3).
+4. **El & tak** — uttag, brytare, lampor (när el-symboler läses; i dag ingen detektor → raden finns inte).
+5. **Ventilation** — don, kanal (när det finns en detektor; i dag ingen).
+6. **Det vi inte förstod** — "N figurer vi inte kände igen ligger kvar i ritningens bild under planen",
+   ärligt och utan bock; senare: tryck på figuren i underlaget → välj i biblioteket.
+
+Knappen säger vad som händer och räknar om vid varje bock: "Lägg in 6 rum, 14 väggar, 5 dörrar, 13
+garderober och 5 golvytor". Mobil: listan fyller arket; desktop: `DialogContent size="2xl"`, aldrig
+`max-w-*` (CLAUDE.md). Texten per rad följer UI-regeln "säg vad som händer": utfall, inte mekanism.
+
+**Balkongen (Carls observation, verifierad på bladet):** Jossis Layout har två balkonger ovanför Rum 2
+och vardagsrummet, ritade utanför fasaden med räcke som EN tunn linje och öppen mot gården. Rumsletaren
+förseglar "ute" (`outsideMask`), så ytan räknas som utomhus och försvinner tyst; Fall A ger 9 rum och
+ingen av dem är en balkong. Egen detektor: yta avgränsad av fasadvägg + enkla linjer (räcke) utanför
+den förseglade konturen, mellan 1 och 15 m² → rum av typen balkong (typen finns i `roomTypeIcons`).
+Byggs som första "stomme"-tillägg i detta kort; mäts på Fall A (två balkonger, ±10 % area).
+
+**Ordning:** efter `import-hatch-as-floor-layer` steg 1–2 (kraschvakt + mönstersteg), så Golv-raden har
+något att visa. Steg här: (1) registret + dialogen för det som redan hittas (stomme, inredning per
+sort, "inte förstått"), (2) balkong-detektorn, (3) Golv-raden när steg 3 i mönsterkortet landar, (4)
+skissvägen in i samma dialog (ersätter "Granska"-skissen i objektskortet).
+
+**Motbevisförsök:** blir det ett frågebatteri som bromsar den som bara vill ha väggarna? Nej: allt är
+förbockat, en knapp räcker, och stommen har inga bockar. Blir listan lång? Den växer bara med det som
+faktiskt hittades, grupper utan träff syns inte. Är en toast efteråt lika bra? Nej: toasten kan inte
+ångra per sort, och den visar inte "det vi inte förstod", som är det som avgör om man litar på importen.
