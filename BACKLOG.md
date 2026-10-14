@@ -13506,10 +13506,10 @@ Nyhetsbrev = egen kryssruta, inte nu. **Mät, jaga inte:** PostHog `planner_home
 
 **Steg:**
 1. ✅ 14 okt (9793df28, deployad, verifierad 5×400 + 429) `process-floorplan`: gräns per IP + kräv apikey-session, oavsett resten. (Säkerhet först, kostar pengar i dag.)
-2. Supabase: slå på anonym inloggning (Turnstile skippad tills missbruk syns, beslut 14 okt); pg_cron som raderar anonyma användare utan aktivitet efter 30 dagar;
+2. ✅ delvis 14 okt (de021424, migration applicerad, 12 funktioner deployade): e-postsynk till profilen, RESTRICTIVE mot inbjudningar/kundförfrågningar för anonyma (verifierat båda vägar), pg_cron-städning 03.17, gränshjälparen räknar anonyma per IP. KVAR: Carl slår på anonym inloggning i dashboarden (nekat för agenten). Supabase: slå på anonym inloggning (Turnstile skippad tills missbruk syns, beslut 14 okt); pg_cron som raderar anonyma användare utan aktivitet efter 30 dagar;
    RLS-genomgång: inbjudningar, delning, kundvy, e-post, dyra edge-funktioner spärras med `is_anonymous`.
 3. ✅ 14 okt (e1bafda5) Planerarens draft i localStorage (en nyckel) + "finns kvar"-banderollen; demoläget blir nivå 0.
-4. "Mejla mig länken": anonym användare → projekt → e-post → magisk länk. Gräns ett projekt per anonym användare.
+4. ✅ byggt 14 okt (c1dd14c6), EJ verifierat ände till ände: `saveDemoDrawing.ts`, `SaveDrawingDialog`, banderollens "Spara min ritning". Testa när anonym inloggning är på: vilka mejl kommer (mailer_autoconfirm=true i prod, bekräftelsemejl och/eller magisk länk?). "Mejla mig länken": anonym användare → projekt → e-post → magisk länk. Gräns ett projekt per anonym användare.
 5. ✅ delvis 14 okt (0b9cec17): Yta syns i gästens meny, `GuestPlannerGate` förklarar + konto/demo; kvar: startsidans funktionslista. Återvändsgränden i gästprojektet (CW-F02/F03) byts mot väg + förklaring; startsidans funktionslista nämner ritning och 3D.
 6. Mejlen (länk + 7-dagarspåminnelse) och de fem händelserna.
 7. Fas 2: det guidade gästflödet ("Fortsätt utan konto") flyttas till samma mekanism; `guestStorageService` + `guestMigrationService` tas bort.
