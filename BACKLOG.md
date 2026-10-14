@@ -13320,6 +13320,14 @@ balkongdörr, skjutdörr, öppning), taklist, golv per zon och rummets eget golv
 objektdefinition. Enhetstest `roomTakeoff` (6). Körd på testprojektets plan: Kök 10,34 m² golv, 33,31 m² nettovägg,
 12,6 m list, 2 dörrar + 1 fönster. **Kvar:** steg 2 (raden Mängder i Rumsdetaljer), 3 (artikellista + firmans pris),
 4 (SmartEstimate och offerten läser räknaren; i dag läser de fortfarande steg 0:s rumsfält).
+**Steg 2 klart 2026-10-14 natt (a449e24c):** raden "Mängder" i Golvdetaljer under Rummet (`details/RoomTakeoffRow.tsx`):
+stängd "42 m² vägg · 17,5 m list", öppen golv per zon, vägg netto/brutto/avdrag, golv- och taklist, öppningar och objekt
+per sort, "Kopiera mängderna" (tabbseparerat). e2e `planner-room-takeoff`.
+**Steg 4, offertdelen klar (90e618c4):** synken skriver `dimensions.takeoff` (floor_sqm, wall_net_sqm, skirting_m,
+cornice_m); offertens rumsväljare (`ImportRoomDialog`) visar "Antal ur ritningen: Golv · Vägg · List" och sätter antal +
+enhet på raden. Verifierat i :9002 mot testprojektet (43,8 m² = 17,52 × 2,5), testrummet städat. Rum som inte ritats om
+sedan i natt saknar `takeoff` tills nästa ändring i planen (då synkas alla länkade rum). **Kvar:** steg 3 (artikellista +
+firmans pris, kräver tabell per konto: beslut om modell), SmartEstimate per punkt för el/VVS.
 
 **Motbevisförsök:** finns räkningen redan någonstans i v2? Sökte takeoff/mängd/skirting/netArea i
 `editor/`, `details/`, `room-details/`: bara v1-panelen och den manuella avdragsrutan. Är "pris per
