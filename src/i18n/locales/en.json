@@ -2085,11 +2085,13 @@
     "other": "Other"
   },
   "nameRoomDialog": {
-    "title": "Name Room",
+    "title": "Name the room",
     "description": "Give the room a name that will be shown on the floor plan.",
     "placeholder": "e.g. Living room, Kitchen...",
     "yourRooms": "Project rooms",
-    "commonRooms": "Common rooms"
+    "commonRooms": "Common rooms",
+    "keepName": "Keep \"{{name}}\"",
+    "skip": "Skip"
   },
   "roomPresets": {
     "kitchen": "Kitchen",

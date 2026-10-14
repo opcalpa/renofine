@@ -2187,7 +2187,9 @@
     "placeholder": "z.B. Wohnzimmer, Küche...",
     "title": "Raum benennen",
     "yourRooms": "Projekträume",
-    "commonRooms": "Häufige Räume"
+    "commonRooms": "Häufige Räume",
+    "keepName": "Keep \"{{name}}\"",
+    "skip": "Skip"
   },
   "nav": {
     "changelog": "Neuigkeiten",

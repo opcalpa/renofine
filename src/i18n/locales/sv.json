@@ -3830,11 +3830,13 @@
     "other": "Övrigt"
   },
   "nameRoomDialog": {
-    "title": "Namnge Rum",
+    "title": "Namnge rummet",
     "description": "Ge rummet ett namn som visas på planritningen.",
     "placeholder": "ex. Vardagsrum, Kök...",
     "yourRooms": "Projektets rum",
-    "commonRooms": "Vanliga rum"
+    "commonRooms": "Vanliga rum",
+    "keepName": "Behåll \"{{name}}\"",
+    "skip": "Hoppa över"
   },
   "roomPresets": {
     "kitchen": "Kök",

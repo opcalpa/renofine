@@ -26,8 +26,19 @@ import {
 import { FloorMapShape } from '../types';
 import { enrichStoreShapesWithRoomData } from '../utils/roomSurfaceSync';
 
-const NAMING_STABILITY_MS = 1200;
+// Short: the question belongs to the gesture that made the room, not to
+// whatever the user moved on to (a late dialog read as a lost click).
+const NAMING_STABILITY_MS = 500;
 const ROOM_SYNC_DEBOUNCE_MS = 2500;
+
+/** The half of the screen the room is NOT in, so the question never hides its answer. */
+function sideAwayFrom(room: FloorMapShape): 'left' | 'right' {
+  const points = (room.coordinates as { points?: { x: number }[] }).points ?? [];
+  if (points.length === 0) return 'right';
+  const { zoom, panX } = useFloorMapStore.getState().viewState;
+  const centre = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+  return centre * zoom + panX > window.innerWidth / 2 ? 'left' : 'right';
+}
 
 interface RoomNamingControllerProps {
   isReadOnly?: boolean;
@@ -49,8 +60,12 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
 
   const [projectRooms, setProjectRooms] = useState<ProjectRoomOption[]>([]);
   const lastSyncedKeys = useRef(new Map<string, string>());
+  // Each room is asked once. Undo brings back a room still marked as needing
+  // a name, and asking again made the dialog loop (Cowork F210).
+  const asked = useRef(new Set<string>());
 
   const namingShape = namingShapeId ? shapes.find((s) => s.id === namingShapeId) ?? null : null;
+  const namingSide = namingShape ? sideAwayFrom(namingShape) : 'right';
 
   // Queue: first stable unnamed auto-room opens the dialog.
   useEffect(() => {
@@ -60,7 +75,8 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
         s.type === 'room' &&
         (s.planId === currentPlanId || !s.planId) &&
         s.metadata?.needsNaming &&
-        !s.metadata?.detached
+        !s.metadata?.detached &&
+        !asked.current.has(s.id)
     );
     if (!candidate) return;
     const timer = setTimeout(() => {
@@ -68,7 +84,9 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       const fresh = useFloorMapStore
         .getState()
         .shapes.find((s) => s.id === candidate.id && s.metadata?.needsNaming && !s.metadata?.detached);
-      if (fresh) setNamingShapeId(fresh.id);
+      if (!fresh) return;
+      asked.current.add(fresh.id);
+      setNamingShapeId(fresh.id);
     }, NAMING_STABILITY_MS);
     return () => clearTimeout(timer);
   }, [shapes, currentPlanId, isReadOnly, namingShapeId, setNamingShapeId, tracing]);
@@ -162,6 +180,8 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       }}
       onConfirm={handleConfirm}
       onCancel={handleCancel}
+      modal={false}
+      side={namingSide}
       defaultName={namingShape?.name ?? ''}
       projectRooms={projectRooms}
     />

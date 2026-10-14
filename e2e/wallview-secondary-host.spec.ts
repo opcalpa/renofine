@@ -56,7 +56,7 @@ test('wall view shows objects hosted on secondary walls along the same edge', as
   await click(300, 300);
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible({ timeout: 5000 });
-  await dialog.getByRole('button', { name: 'Avbryt' }).click();
+  await dialog.getByRole('button', { name: /behåll/i }).click();
   await expect(dialog).not.toBeVisible({ timeout: 5000 });
 
   // Overlay: a second collinear wall along part of the top edge (split-wall scenario)

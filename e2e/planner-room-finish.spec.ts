@@ -32,7 +32,7 @@ test('room floor material and wall colour from the selection toolbar, undoable',
 
   const naming = page.getByRole('dialog');
   if (await naming.waitFor({ state: 'visible', timeout: 5000 }).then(() => true).catch(() => false)) {
-    await naming.getByRole('button', { name: /avbryt/i }).click();
+    await naming.getByRole('button', { name: /behåll/i }).click();
     await expect(naming).not.toBeVisible();
   }
 

@@ -2187,7 +2187,9 @@
     "placeholder": "p. ex. Salon, Cuisine...",
     "title": "Nommer la pièce",
     "yourRooms": "Pièces du projet",
-    "commonRooms": "Pièces courantes"
+    "commonRooms": "Pièces courantes",
+    "keepName": "Keep \"{{name}}\"",
+    "skip": "Skip"
   },
   "nav": {
     "changelog": "Nouveautés",

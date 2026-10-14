@@ -112,7 +112,7 @@ test.describe('Floor planner v2', () => {
     // The naming dialog opens for the new room — cancel keeps the room.
     const namingDialog = page.getByRole('dialog');
     await expect(namingDialog).toBeVisible({ timeout: 5000 });
-    await namingDialog.getByRole('button', { name: /avbryt/i }).click();
+    await namingDialog.getByRole('button', { name: /behåll/i }).click();
     await expect(namingDialog).not.toBeVisible();
 
     // Deleting a wall must NOT delete the room (detached, undoable)
@@ -455,7 +455,7 @@ test.describe('Floor planner v2', () => {
     await click(300, 200);
     const naming = page.getByRole('dialog');
     await expect(naming).toBeVisible({ timeout: 5000 });
-    await naming.getByRole('button', { name: /avbryt/i }).click();
+    await naming.getByRole('button', { name: /behåll/i }).click();
     await expect(naming).not.toBeVisible();
 
     const room = async () =>

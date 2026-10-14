@@ -2187,7 +2187,9 @@
     "placeholder": "p. ej. Salón, Cocina...",
     "title": "Nombrar habitación",
     "yourRooms": "Habitaciones del proyecto",
-    "commonRooms": "Habitaciones comunes"
+    "commonRooms": "Habitaciones comunes",
+    "keepName": "Keep \"{{name}}\"",
+    "skip": "Skip"
   },
   "nav": {
     "changelog": "Novedades",

@@ -20,6 +20,14 @@ interface NameRoomDialogProps {
   /** roomId is set when the user picked an existing project room, so the shape links to it. */
   onConfirm: (roomName: string, color?: string, roomId?: string) => void;
   onCancel: () => void;
+  /**
+   * false = the drawing stays usable around it: no backdrop, and a click
+   * outside keeps the room's current name and still reaches the canvas
+   * (the v2 editor; a late dialog used to swallow the next click, CW-F10/C-F05).
+   */
+  modal?: boolean;
+  /** Non-modal only: the side of the screen the card sits on, away from the room. */
+  side?: 'left' | 'right';
   defaultName?: string;
   /** The project's already-created rooms that aren't placed on the plan yet. */
   projectRooms?: ProjectRoomOption[];
@@ -30,6 +38,8 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
   onOpenChange,
   onConfirm,
   onCancel,
+  modal = true,
+  side = 'right',
   defaultName = '',
   projectRooms = [],
 }) => {
@@ -97,10 +107,22 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
   };
 
   const hasProjectRooms = projectRooms.length > 0;
+  // A type the project already has is offered once, under "Projektets rum" (C-F05).
+  const projectNames = new Set(projectRooms.map((r) => r.name.trim().toLowerCase()));
+  const presets = ROOM_PRESETS.filter(
+    (p) => !projectNames.has(t(p.labelKey, p.defaultName).trim().toLowerCase())
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+    <Dialog open={open} onOpenChange={onOpenChange} modal={modal}>
+      <DialogContent
+        className={cn(
+          "sm:max-w-[425px]",
+          // Beside the drawing, not on top of the room it is asking about.
+          !modal && "md:top-auto md:bottom-6 md:translate-x-0 md:translate-y-0",
+          !modal && (side === 'right' ? "md:left-auto md:right-6" : "md:left-24 md:right-auto")
+        )}
+      >
         <DialogHeader>
           <DialogTitle>{t('nameRoomDialog.title')}</DialogTitle>
           <DialogDescription>
@@ -147,7 +169,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
               </span>
             )}
             <div className="grid grid-cols-3 gap-2">
-              {ROOM_PRESETS.map((preset) => {
+              {presets.map((preset) => {
                 const Icon = preset.icon;
                 const isActive = selectedPreset === preset.value;
                 return (
@@ -192,7 +214,9 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={handleCancel}>
-            {t('common.cancel')}
+            {defaultName
+              ? t('nameRoomDialog.keepName', 'Behåll "{{name}}"', { name: defaultName })
+              : t('nameRoomDialog.skip', 'Hoppa över')}
           </Button>
           <Button
             type="submit"
