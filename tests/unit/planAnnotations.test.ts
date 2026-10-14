@@ -41,6 +41,12 @@ test('a sliding leaf over the opening that runs on into the wall closes it, face
   assert.deepEqual([Math.min(...ys), Math.max(...ys)], [0, 120]);
 });
 
+test('a leaf over a gap narrower than a door is a cabinet front, not a sliding door', () => {
+  const faces = [line(0, 0, 1000, 0), line(1470, 0, 3000, 0), line(0, 120, 1000, 120), line(1470, 120, 3000, 120)];
+  const leaf = [line(1200, 50, 2000, 50), line(1200, 90, 2000, 90)];
+  assert.equal(slidingDoorOpenings([...faces, ...leaf], opts).length, 0);
+});
+
 test('glass that stops at the jambs is a window, not a sliding door', () => {
   const glass = [line(1000, 50, 1700, 50), line(1000, 70, 1700, 70)];
   assert.equal(slidingDoorOpenings([...wallFaces, ...glass], opts).length, 0);

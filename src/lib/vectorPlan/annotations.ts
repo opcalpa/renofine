@@ -47,14 +47,17 @@ export function dropDimensionLines(lines: Line[], near: number): Line[] {
  *
  * Along the leaf's axis, the opening is where the wall's faces stop on BOTH
  * sides. A window's glass also sits in the band, but stops at the jambs; a
- * leaf must run at least MIN_PAST_JAMB_MM past one of them.
+ * leaf must run at least MIN_PAST_JAMB_MM past one of them. A leaf over less
+ * than MIN_DOOR_MM is a cabinet front — rev E's washer tower sits behind one
+ * (472 mm) in the corridor, and closing it made the nook a room of its own.
  * Returns each opening as a quad from face to face.
  */
 export function slidingDoorOpenings(
   lines: Line[],
   o: { minOpeningMm: number; maxDoorMm: number; maxWallMm: number },
 ): Point[][] {
-  const MIN_LEAF_MM = 300, MAX_LEAF_MM = 2000, MAX_LEAF_THICK_MM = 80, MIN_PAST_JAMB_MM = 100;
+  const MIN_LEAF_MM = 300, MAX_LEAF_MM = 2000, MAX_LEAF_THICK_MM = 80, MIN_PAST_JAMB_MM = 100, MIN_DOOR_MM = 600;
+  const minGap = Math.max(o.minOpeningMm, MIN_DOOR_MM);
   const candidates = lines.filter((l) => l.len >= MIN_LEAF_MM && l.len <= MAX_LEAF_MM);
   const parallel = lines.filter((l) => l.len >= 30);
   const out: Point[][] = [];
@@ -93,7 +96,7 @@ export function slidingDoorOpenings(
         if (covered((g0 + g1) / 2)) continue;
         const lo = g0, hi = g1;
         const gap = hi - lo;
-        if (gap < o.minOpeningMm || gap > o.maxDoorMm) continue;
+        if (gap < minGap || gap > o.maxDoorMm) continue;
         const cover = Math.min(hi, leafHi) - Math.max(lo, leafLo);
         if (cover < 0.3 * gap) continue;
         if (leafLo > lo - MIN_PAST_JAMB_MM && leafHi < hi + MIN_PAST_JAMB_MM) continue;
