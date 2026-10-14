@@ -13725,7 +13725,7 @@ mät mot `import-corpus-and-evals`, och textläsningen hör till `floorplan-scal
 
 ---
 id: import-confirmation-checklist
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, import, vector, raster, ux, pelare-basal, pelare-smart, carl-request]
 created: 2026-10-14
@@ -13790,6 +13790,24 @@ faktiskt hittades, grupper utan träff syns inte. Är en toast efteråt lika bra
 snabbfilter i planeraren efteråt som filtrerar bort grupper (Inredning) och ner på detaljnivå
 (golvmönster) → kortet `show-menu-groups-and-detail`. Samma register matar båda: det man bockar av vid
 import och det man döljer efteråt heter samma sak.
+
+**Steg 1 klart 2026-10-14 (arbetshästen):** `editor/importFindings.ts` = registret (grupp, antal, vad som händer,
+valbar eller inte; tomma rader visas inte), `editor/ImportFindingsList.tsx` = listan, `previewVectorImport` i
+`vectorImport.ts` räknar fram exakt det som `commitVectorImport` sedan lägger in (`skipFixtureKinds`). Stommen
+med tunn bock utan kryssruta, inredning per sort förbockad, Golvmönster som ja/nej-rad (en mönsteryta spänner
+ofta över flera rum, så ett antal vore fel tills steg 3 i mönsterkortet). Knappen: "Lägg in 6 rum, 74 väggar och
+23 objekt", räknar om vid bock. Verifierat i appen med Jossis golvblad: bocka av Garderober → 23 → 10 objekt, och
+exakt de 10 lades in. Dialogen `md:max-h-[calc(100vh-14rem)]` (basens `md:max-h-[85vh]` vann över oprefixat
+max-h och lade toppen under demoraden). Mobil: planeraren v2 visas inte på telefon, så dialogen nås inte där i dag.
+`tests/unit/importFindings.test.ts` (5).
+**Balkongen, uppmätt 2026-10-14 (inte byggd):** Fall A (rev A) har inga balkonger; Jossis Layout (rev E) har två,
+ritade som tunt linjepar (49 mm vid 1:20) med rundade hörn. De hittas REDAN som fickor (2,56 + 2,49 m²) men
+`mergeFurniture` viker in dem i rummet bakom fasaden (tunna kanter = som en garderob). Samma blad har två fel
+till: Rum 2 och Rum 3 blir rum utan dörr (rev E:s skjutdörrar känns inte igen) och Rum 1 delas av
+garderobslinjen; Layout rev E ger 7 rum / 67 m² mot rev A:s 9 / 90. Förslag: balkong = ficka som mergeFurniture
+skulle vika, men som ligger utanför fasaden (bortom en väggremsa från målet, mot ute) → eget rum, typ balkong;
+och skjutdörren som eget kort. Mät båda mot rev E med facit från rev A. Rasterkoden flyttad till
+`roomRaster.ts` som förberedelse (rooms.ts var på 1000 rader).
 
 ---
 id: show-menu-groups-and-detail
