@@ -53,6 +53,10 @@ import { useAutosave } from './sync/useAutosave';
 import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from './sync/demoDraft';
 import { mmToWorld } from './core/units';
 
+// Once per visit, not once per mount: back from the wall view or 3D the
+// canvas remounts, and the notice came back every time (C-F15).
+let demoNoticeShownThisVisit = false;
+
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
 
@@ -387,10 +391,9 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
 
   // Say it once, the first time a guest actually changes something. Silence
   // would be its own small lie: the drawing looks as permanent as any other.
-  const demoNoticeShown = useRef(false);
   useEffect(() => {
-    if (!isDemo || dirtyCounter <= loadDirtyRef.current || demoNoticeShown.current) return;
-    demoNoticeShown.current = true;
+    if (!isDemo || dirtyCounter <= loadDirtyRef.current || demoNoticeShownThisVisit) return;
+    demoNoticeShownThisVisit = true;
     toast.info(
       t(
         'floormap.demoNotSaved',
