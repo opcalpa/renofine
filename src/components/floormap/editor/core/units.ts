@@ -28,4 +28,3 @@ export function formatWorldAsMm(world: number): string {
   const mm = Math.round(worldToMm(world));
   return `${mm.toLocaleString('sv-SE')} mm`;
 }
-
