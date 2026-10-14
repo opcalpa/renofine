@@ -13520,8 +13520,14 @@ facit · "Cowork-test – Lena import" har ett underskåp i Rum 7 väggvy.
 **Eget kort behövs (strategiskt, ej bugg):** CW-F01/F15 — priset följer inte ritningen. Gästen får 96 100–163 400 kr utan att
 tillfrågas om mått; efter inloggning ingen siffra alls; guidens rum "Badrum" är inte kopplat till det ritade "Rum 1". Mängdräknaren finns men matar inte gästens pris.
 
-**Väntar på Carl (varv 3):** F202: ska "Spara min ritning" logga in direkt (i dag, autoconfirm) eller först när mejllänken öppnats?
-Direkt = ingen friktion, men vem som helst kan skapa konto på någons adress. · ✅ Mejlen kommer fram (Carl 14 okt: magiska länkar levereras). · Radera +cowork3 och
+**BESLUT F202 (Carl + omdömesmodellen 14 okt): A, inloggad direkt, men ärlig text.** Besökaren är redan inne som anonym
+användare innan hon skriver adressen; e-posten är bara vägen tillbaka, så "vänta på länken" skyddar inget och lägger tillbaka
+friktionen i tratten. Värsta fall = någon annans adress får ett mejl om en ritning utan pengar eller personuppgifter (Canva/Figma gör
+samma val). Bygg det förlåtande A-paketet: (1) dialogen säger "Vi skapar ett konto på den här adressen och mejlar dig en länk dit",
+knapp "Spara och mejla mig länken" · (2) adress som redan finns → mejla magisk länk direkt i stället för "Logga in"-återvändsgränd,
+draften i webbläsaren kopieras in när hon kommer tillbaka · (3) /auth får "Mejla mig en länk" (lösenordsfritt; `signInWithOtp` finns
+i dag bara i spara-tjänsten) · (4) F203: `own`-filtret i `SaveDrawingDialog` tar hela demots plan, kopiera bara formerna hon ritat
+själv (diff mot demots sparade uppsättning). ✅ Mejlen kommer fram (Carl 14 okt). · Radera +cowork3 och
 "Cowork-test – Sara badrum"?
 **Väntar på Carl:** ska gäst kunna rita i eget projekt, eller kräver ritning konto? Oavsett: byt återvändsgränden mot förklaring + väg.
 Radera testprojekten "Cowork-test – Sara badrum" och "Cowork-test – Ahmed kök" när testet är klart (Carls konto).
