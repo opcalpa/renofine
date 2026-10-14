@@ -242,8 +242,8 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           <Row
             id="worktop-cutlist"
             label={t('worktopDetails.cut.row', 'Kaplista')}
-            value={t('worktopDetails.cut.value', '{{n}} bitar · {{m}} lpm', {
-              n: list.pieces.length + list.splashbacks.length,
+            value={t('worktopDetails.cut.value', '{{count}} bitar · {{m}} lpm', {
+              count: list.pieces.length + list.splashbacks.length,
               m: (list.totalLengthMM / 1000).toLocaleString('sv-SE', { maximumFractionDigits: 2 }),
             })}
             open={openId === 'worktop-cutlist'}

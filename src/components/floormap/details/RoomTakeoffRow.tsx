@@ -16,7 +16,8 @@ import { getAdminDefaults } from '../canvas/constants';
 import { floorMaterialLabel } from '../utils/roomFinish';
 import { Row } from './panelParts';
 
-const num = (v: number, digits = 1) => v.toLocaleString('sv-SE', { maximumFractionDigits: digits });
+// One decimal on every row, so the lines add up when read side by side (user test F20).
+const num = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const sqm = (v: number) => `${num(v)} m²`;
 const m = (mm: number) => `${num(mm / 1000)} m`;
 
@@ -65,6 +66,9 @@ export function RoomTakeoffRow({
     if (takeoff.wallOpeningsSqm > 0) lines.push({ label: t('takeoff.wallOpenings', 'minus dörrar och fönster'), value: sqm(takeoff.wallOpeningsSqm), sub: true });
     if (takeoff.wallBehindObjectsSqm > 0) lines.push({ label: t('takeoff.wallBehind', 'minus bakom skåp och vitvaror'), value: sqm(takeoff.wallBehindObjectsSqm), sub: true });
     lines.push({ label: t('takeoff.skirting', 'Golvlist'), value: m(takeoff.skirtingMm) });
+    if (takeoff.skirtingBehindObjectsMm > 0) {
+      lines.push({ label: t('takeoff.skirtingBehind', 'ingen bakom skåp och vitvaror'), value: m(takeoff.skirtingBehindObjectsMm), sub: true });
+    }
     lines.push({ label: t('takeoff.cornice', 'Taklist'), value: m(takeoff.corniceMm) });
   }
   for (const [kind, n] of Object.entries(takeoff.openings)) {

@@ -61,11 +61,12 @@ const shapes: FloorMapShape[] = [
   kitchen,
 ];
 
-test('the outline along the walls gives wall area, cornice and skirting minus the door', () => {
+test('the outline along the walls gives wall area, cornice and skirting minus the door and the base cabinet', () => {
   const t = roomTakeoff(kitchen, shapes, 2400);
   assert.equal(t.faces.length, 4);
   assert.equal(t.corniceMm, 13600);
-  assert.equal(t.skirtingMm, 12700);
+  assert.equal(t.skirtingBehindObjectsMm, 600); // the base cabinet on its plinth; the wall cabinet hangs
+  assert.equal(t.skirtingMm, 13600 - 900 - 600);
   assert.equal(t.wallGrossSqm, 34);
   assert.equal(t.wallOpeningsSqm, 3.09);
 });
@@ -104,4 +105,16 @@ test('a wall through the whole flat counts only the stretch that bounds this roo
   const t = roomTakeoff(kitchen, long, 2400);
   assert.equal(t.faces[0].lengthMm, 3900);
   assert.equal(t.wallOpeningsSqm, 0); // the window at 7 200 mm is in the next room
+});
+
+test('no skirting behind a cabinet run: overlapping units counted once, hung units not at all (user test F18)', () => {
+  const run = [
+    onWall('b1', 'base_cabinet', 'e', 200, 600, 720, 100, 600),
+    onWall('b2', 'base_cabinet', 'e', 700, 600, 720, 100, 600), // overlaps b1 by 100
+    onWall('tall', 'base_cabinet', 'e', 1300, 600, 2100, 0, 600),
+    onWall('hung', 'wall_cabinet', 'e', 2000, 600, 700, 1400, 350),
+  ];
+  const t = roomTakeoff(kitchen, [...shapes, ...run], 2400);
+  assert.equal(t.skirtingBehindObjectsMm, 600 + 1700);
+  assert.equal(t.skirtingMm, 13600 - 900 - 600 - 1700);
 });

@@ -61,8 +61,10 @@ export interface RoomTakeoff {
   wallOpeningsSqm: number;
   wallBehindObjectsSqm: number;
   wallNetSqm: number;
-  /** Floor skirting: the walled outline minus door, balcony door and passage widths (mm). */
+  /** Floor skirting: the walled outline minus door, balcony door and passage widths and what stands on the floor against the wall (mm). */
   skirtingMm: number;
+  /** Skirting left out behind cabinets, appliances and wardrobes on the floor (mm). */
+  skirtingBehindObjectsMm: number;
   /** Ceiling cornice: the walled outline (mm). */
   corniceMm: number;
   openings: Partial<Record<OpeningKind, number>>;
@@ -75,6 +77,8 @@ const FLOOR_OPENINGS: ReadonlySet<OpeningKind> = new Set(['door', 'balcony_door'
 /** Objects that stand against the wall and hide it: kitchen units, appliances, wardrobes, built-ins. */
 const HIDES_WALL: ReadonlySet<ObjectCategory> = new Set(['kitchen', 'appliances', 'furniture', 'custom']);
 const HIDES_WALL_MIN_DEPTH_MM = 250;
+/** A unit this close to the floor (plinth included) stands where the skirting would run: none goes behind it. */
+const ON_FLOOR_MAX_BOTTOM_MM = 200;
 
 const sqm = (mm2: number) => Math.round(mm2 / 10_000) / 100;
 
@@ -122,8 +126,10 @@ function faceOpenings(face: Face, openings: FloorMapShape[], room: Pt[]) {
   });
 }
 
-function faceHiddenMm2(face: Face, objects: FloorMapShape[], room: Pt[], wallHeightMm: number): number {
+/** Wall hidden behind objects on this face (mm²), and the length of skirting they stand in front of (mm, overlaps merged). */
+function faceHidden(face: Face, objects: FloorMapShape[], room: Pt[], wallHeightMm: number): { mm2: number; skirtingMm: number } {
   let mm2 = 0;
+  const onFloor: Array<[number, number]> = [];
   for (const o of objects) {
     const rel = o.wallRelative;
     const def = getObjectDef(o);
@@ -135,8 +141,17 @@ function faceHiddenMm2(face: Face, objects: FloorMapShape[], room: Pt[], wallHei
     const bottom = Math.max(0, rel.elevationBottom ?? 0);
     const top = Math.min(wallHeightMm, bottom + rel.height);
     if (right > left && top > bottom) mm2 += (right - left) * (top - bottom);
+    if (right > left && bottom <= ON_FLOOR_MAX_BOTTOM_MM) onFloor.push([left, right]);
   }
-  return mm2;
+  onFloor.sort((a, b) => a[0] - b[0]);
+  let skirtingMm = 0;
+  let end = -Infinity;
+  for (const [l, r] of onFloor) {
+    if (r <= end) continue;
+    skirtingMm += r - Math.max(l, end);
+    end = r;
+  }
+  return { mm2, skirtingMm };
 }
 
 export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaultWallHeightMm: number): RoomTakeoff {
@@ -151,6 +166,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   const counted = new Set<string>();
   let walledMm = 0;
   let floorGapsMm = 0;
+  let skirtingBehindMm = 0;
 
   for (let i = 0; i < points.length && points.length >= 3; i++) {
     const face = wallAlong(points[i], points[(i + 1) % points.length], walls);
@@ -170,7 +186,9 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
       }
     }
     const grossMm2 = lengthMm * heightMm;
-    const hiddenMm2 = Math.min(faceHiddenMm2(face, objects, points, heightMm), grossMm2 - openingsMm2);
+    const hidden = faceHidden(face, objects, points, heightMm);
+    const hiddenMm2 = Math.min(hidden.mm2, grossMm2 - openingsMm2);
+    skirtingBehindMm += Math.min(hidden.skirtingMm, lengthMm);
     walledMm += lengthMm;
     faces.push({
       wallId: face.wall.id,
@@ -214,7 +232,8 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     wallOpeningsSqm: sum('openingsSqm'),
     wallBehindObjectsSqm: sum('behindObjectsSqm'),
     wallNetSqm: sum('netSqm'),
-    skirtingMm: Math.round(Math.max(0, walledMm - floorGapsMm)),
+    skirtingMm: Math.round(Math.max(0, walledMm - floorGapsMm - skirtingBehindMm)),
+    skirtingBehindObjectsMm: Math.round(skirtingBehindMm),
     corniceMm: Math.round(walledMm),
     openings: openingCounts,
     objects: [...byDef.values()].sort((a, b) => a.category.localeCompare(b.category) || b.count - a.count),
