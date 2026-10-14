@@ -80,6 +80,11 @@ supabase/
   arkitektens ritspråk (se `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar`), inga
   fyllda ikoner eller skuggor på ritytan. Titta på det du byggt i en skärmbild innan du säger klart;
   ser det ut som en standardkomponent som inte hör hemma, är det inte klart.
+- **Import bygger bara det man kan rita själv (Carl 2026-10-14).** Allt en import skapar ska gå att rita
+  för hand med samma verktyg, och varje importerad del ska gå att markera, flytta och ta bort för sig.
+  Inga specialväggar eller specialrum som bara importen kan göra: en öppen spis eller halvrund pelare
+  blir ett objekt i biblioteket. En zon är en golvyta som skiljer sig från rummets; rummet har alltid
+  sitt eget golv och en zon skapas bara när vi vet varför den finns.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

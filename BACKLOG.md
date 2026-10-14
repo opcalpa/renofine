@@ -14008,3 +14008,19 @@ Carl testade importen av Jossis blad i appen (skärmbilder 21:56–22:05). Statu
    (en tredje vägg möter fogen), inga onödiga delningar. Importen delar medvetet där en tvärvägg möter
    (`splitAtJunctions`), för planeraren hittar rum ur delade ändpunkter. En vägg som löper igenom T-korsningar kräver
    att rumsdetekteringen klarar ändar mitt på en vägg. Kärnändring, beslut hos Carl om det är värt det.
+
+**Pass 2 samma kväll (arbetshästen), efter Carls designfrågor:**
+- ✅ Säljplaner utan läsbara väggar får inget skalförslag (40043a79): förslag kräver ≥ 2 rimliga rum; dialogen säger
+  "Mäklarplaner ritar ofta väggarna som fyllda ytor … lägg den som underlag och rita av den". Baslinje på Carls tio nya
+  planer (`~/PA/Documents/Projekt/Renofine/Renomate Random/Floor plans/`): säljplanerna 0–3 rum (fyllda väggar, text som
+  konturer, upp till 29 000 linjer); USA-arkitektens A-101 7 rum, E-100 (el, samma hus) 14 rum utan en enda egen regel.
+  A-101 föreslås 1:20 men är troligen 1:48 (fot/tum): eget kort när USA-setet blir korpus.
+- ✅ Rummet får alltid eget golv ur golvbladet (d5a58f63); zoner är bara skillnader ovanpå.
+- ✅ El & tak tonar möbler och kök till 30 % i stället för att gömma dem (60031b28): `Sheet.focus`.
+- ✅ "Hela väggen" markerar alla bitar av en rak vägg delad vid T-korsningar (23ea72dd) — svaret på 7c utan att röra
+  rumsdetekteringen.
+- ✅ Golvmönster i bildminne per zoom (a343f64e): panorering p95 50 → 33 ms vid hela planen. Resten (median 17 ms, 19 utan
+  mönster) är React-omritning av lagren vid panorering; nästa steg om en svag laptop hackar.
+- Kvar: zonens `label` som bär anledningen ("Ny parkett där väggen tas bort"), motor för säljplaner (fyllda väggar,
+  samma som annonsbilderna), lager ur flera blad över varandra (A-101 + E-100 är första testet).
+
