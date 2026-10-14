@@ -13563,7 +13563,7 @@ kontrollerar: varje rum = sin väggslingas polygon (`roomReconciler`), inga för
 snäpper inte mot hörn, hamnar utanför väggen · F209 vägg bara längs normalen utan indikation.
 Vakt: identiteten "måttkedjan i väggvyn summerar till väggens innerlängd" som enhetstest (`objectChains`), och snäpp-tester i
 `cornerSnap`/`SnapEngine` med ursprung i innerkant.
-**Pass 4, en enda formatterare (½ dag).** C-F06 punkt/komma · C-F07 fot/tum följer webbläsaren · CW-F20 blandade enheter · C-F37
+**Pass 4, en enda formatterare (½ dag).** ✅ 14 okt: standard metriskt (webbläsarens språk väljer inte tum), väggvyn i mm, formatLength/formatSqm med appens decimaltecken, rumsetikett + golvpanel via formatSqm. Lint-förbudet mot toFixed i floormap/ hoppat över (många legitima `parseFloat(x.toFixed())`), grep-revision gjord i stället. Kvar: C-F37 radbrytning på telefon (→ pass 6), CW-F20 väggvyns innermått vs planens mittlinjemått utan förklaring (hör ihop med C-F03). C-F06 punkt/komma · C-F07 fot/tum följer webbläsaren · CW-F20 blandade enheter · C-F37
 radbrytning. `formatLength` är enda vägen; projektets enhet + locale, aldrig webbläsarens. Vakt: eslint-förbud mot `toFixed`/
 `toLocaleString` i `floormap/` (0 träffar i dag, håll det så) + snapshot-test av etiketter i sv/en.
 **Pass 5, robusthet (1 dag).** C-F10 3D-krasch tar hela planeraren (error boundary runt 3D, inte sektionen) · F204 gamla motorn
