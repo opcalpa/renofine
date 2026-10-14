@@ -13900,7 +13900,7 @@ ritad längd, brytaren med `metadata.controls`. Full import: gruppen "El & belys
 elen på planen du har". **Mätt:** `evals/run-electrical.mjs` mot `evals/corpus/jossi-ceiling.el.json` (handräknat i
 inzoomade renderingar): 7 taklampor, 27 downlights, 1 skena, 26 dubbeluttag, 19 brytare — alla rätt; 14/14 kopplingar.
 I appen: Layout rev A → Flooring → Ceiling ger 79 el-objekt, 42 av 45 uttag/brytare på vägg, 37 kopplingar; köks-
-väggens uttag och brytare syns i väggvyn. **Kvar:** TV-uttag (⊥ TV läses som dubbeluttag), vägglampor (badrummets
+väggens uttag och brytare syns i väggvyn. **TV-uttag klart** (⊥ bredvid uttaget, 2/2). **Kvar:** vägglampor (badrummets
 "wall mounted light fixtures 2050"), handdukstork, golvvärmens text (streck), uttagens höjd ur noter ("1140 mm from
 finished floor" är streck), vilken brytare i en klunga som styr vad (Jossi drar alla linjer till klungan).
 **Motbevisförsök:** är det bara Jossi? Symbolerna är svensk standard och storlekarna läses i papperets pt (symboler
@@ -13936,4 +13936,6 @@ mm = väggvyns 5 360, 5 underskåp, 8 överskåp, 2 högskåp), badrum 6/6 (2 77
 WC 5/5 (kakel 1 170 mot måttsatta 1 200). Planbladen ger 0 vyer utom Layout rev E (1 falsk). I appen: köksväggen fick
 8 överskåp, badrumsväggen kakel + spegel + kommod. **Kvar:** vilken vy som är vilken vägg när två väggar är lika långa
 (snittmarkeringarna A–A i planen är streck), nischer, handdukstork, duschset, uttagens höjder ur vyn, att uppdatera
-befintliga underskåps höjd i stället för att lägga nya, Detail C (1:10).
+befintliga underskåps höjd i stället för att lägga nya, Detail C (1:10). e2e `planner-elevation-import` (genererad
+köksvy `e2e/fixtures/vaggvy-kok.pdf`): 4 överskåp + 4 underskåp i ritad storlek, inga speglar, Ångra tar bort.
+Granskning (oberoende agent) gav fem fynd i kvällens import, alla åtgärdade i a5d8081d.
