@@ -8521,5 +8521,13 @@
     "copy": "Zuschnittliste kopieren",
     "copied": "Zuschnittliste kopiert",
     "untitled": "Eigenes Objekt"
+  },
+  "cornerRadii": {
+    "row": "Abgerundete Ecken",
+    "value": "{{count}} Ecken · r {{mm}} mm",
+    "none": "keine",
+    "corner": "Ecke {{n}}",
+    "help": "Klicke die Ecken an, die gerundet werden sollen. Der Radius gilt für die markierten.",
+    "radius": "Radius"
   }
 }

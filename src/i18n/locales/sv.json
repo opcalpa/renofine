@@ -9362,5 +9362,13 @@
     "copy": "Kopiera kaplistan",
     "copied": "Kaplistan är kopierad",
     "untitled": "Eget objekt"
+  },
+  "cornerRadii": {
+    "row": "Rundade hörn",
+    "value": "{{count}} hörn · r {{mm}} mm",
+    "none": "inga",
+    "corner": "Hörn {{n}}",
+    "help": "Klicka på hörnen som ska rundas. Radien gäller de markerade.",
+    "radius": "Radie"
   }
 }

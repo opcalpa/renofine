@@ -12,7 +12,7 @@ import {
   objectTint,
   objectDimensionsMM,
   objectElevationMM,
-  objectFootprintMM,
+  objectOutlineMM,
   objectGrammarContext,
   objectHeightMM,
   objectPlacement,
@@ -81,7 +81,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     height = objectHeightMM(shape) ?? unified.dimensions.height;
     bottom = objectElevationMM(shape) ?? 0;
     category = unified.category;
-    footprint = objectFootprintMM(shape)?.map((p) => ({ x: p.x * scale, y: p.y * scale })) ?? null;
+    footprint = objectOutlineMM(shape)?.map((p) => ({ x: p.x * scale, y: p.y * scale })) ?? null;
   } else if (legacy) {
     width = legacy.defaultWidth * scale;
     depth = legacy.defaultHeight * scale;

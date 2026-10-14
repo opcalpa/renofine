@@ -10,6 +10,7 @@
  * while it changes.
  */
 
+import { CornerRadiiRow } from './CornerRadiiRow';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Circle, Copy, Trash2, X } from 'lucide-react';
@@ -519,6 +520,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           )}
         </Row>
         <ObjectGapsRow shape={shape} disabled={disabled} open={openId === 'object-gaps'} onToggle={toggle} />
+        {def?.category === 'custom' && <CornerRadiiRow key={shape.id} shape={shape} disabled={disabled} open={openId === 'object-corners'} onToggle={toggle} />}
         <SwitchLinksRow shape={shape} disabled={disabled} open={openId === 'object-lights' || openId === 'object-switches'} onToggle={toggle} />
 
         <Row

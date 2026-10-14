@@ -8521,5 +8521,13 @@
     "copy": "Copier la liste de débit",
     "copied": "Liste de débit copiée",
     "untitled": "Objet personnalisé"
+  },
+  "cornerRadii": {
+    "row": "Coins arrondis",
+    "value": "{{count}} coins · r {{mm}} mm",
+    "none": "aucun",
+    "corner": "Coin {{n}}",
+    "help": "Cliquez les coins à arrondir. Le rayon s’applique aux coins choisis.",
+    "radius": "Rayon"
   }
 }

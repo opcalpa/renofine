@@ -22,7 +22,7 @@ import {
   objectDimensionsMM,
   objectElevationMM,
   objectGrammarContext,
-  objectFootprintMM,
+  objectOutlineMM,
   objectFootprintWorld,
   objectHeightMM,
   objectPlacement,
@@ -189,7 +189,7 @@ const ObjectShape: React.FC<{
   const look = slabLookOf(ctx.material);
   const scale = (shape.metadata?.scale as number) || 1;
   // Drawn custom objects (L-shaped sofa, corner desk) carry their own outline.
-  const outline = objectFootprintMM(shape)?.flatMap((p) => [
+  const outline = objectOutlineMM(shape)?.flatMap((p) => [
     mmToWorld(p.x) * scale,
     mmToWorld(p.y) * scale,
   ]);

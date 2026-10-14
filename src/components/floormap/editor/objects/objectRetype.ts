@@ -42,6 +42,7 @@ export function retypeUpdates(shape: FloorMapShape, next: UnifiedObjectDefinitio
   };
   // A drawn outline (an L-shaped bench) belongs to the old object, not to a cabinet.
   delete metadata.footprint;
+  delete metadata.cornerRadiiMM;
   return {
     metadata,
     objectCategory: next.category as FloorMapShape['objectCategory'],

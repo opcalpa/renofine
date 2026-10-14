@@ -9362,5 +9362,13 @@
     "copy": "Copy cut list",
     "copied": "Cut list copied",
     "untitled": "Custom object"
+  },
+  "cornerRadii": {
+    "row": "Rounded corners",
+    "value": "{{count}} corners · r {{mm}} mm",
+    "none": "none",
+    "corner": "Corner {{n}}",
+    "help": "Click the corners to round. The radius applies to those picked.",
+    "radius": "Radius"
   }
 }

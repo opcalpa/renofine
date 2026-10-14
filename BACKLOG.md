@@ -13226,6 +13226,16 @@ visar den:** vägg böjd längs sin längd (`bulgeMM`, burspråk). **Motbevisfö
 som ett eget objekt med raka hörn? Ja, därför P2: inget av Carls rum går *inte* att rita, men de ritas
 fel, och det syns först när man går in i rummet.
 
+**Steg 1 klart 2026-10-14 natt (arbetshästen): eget objekt.** `editor/geometry/roundedCorners.ts` (`roundPolygon`, 8
+segment per kvartsbåge, radie som inte får plats krymps och delar kanten med grannhörnet; enhetstest).
+`metadata.cornerRadiiMM` per hörn i konturens ordning; `objectOutlineMM` = fotavtrycket eller lådans fyra hörn,
+rundat; planen och 3D läser den. Objektdetaljer → **Rundade hörn** (bara egna objekt): konturen i miniatyr, klicka
+hörnen, en radie i mm. Byte av typ tar bort radierna. e2e `planner-corner-radii`. **Kodläst hinder för rum:**
+rummets hörn räknas om ur väggarna vid varje väggändring (`roomReconciler.ts:164`), så en radie per rumshörn
+måste sitta på **väggkroppens hörn** (knutpunkten) och rummet ärva den, annars stämmer golv och vägg inte. Det är
+steg 2: radie på en knutpunkt, väggens kontur ritas med båge, reconcilern rundar rummets motsvarande hörn.
+Utsticket vid balkongdörren går att rita i dag som eget objekt med två rundade hörn.
+
 ---
 id: sketch-to-site-built-object
 status: todo

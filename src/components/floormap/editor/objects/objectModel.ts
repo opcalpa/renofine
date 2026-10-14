@@ -9,6 +9,7 @@
  * sync pass re-derives it from wallRelative whenever the host wall moves.
  */
 
+import { roundPolygon } from '../geometry/roundedCorners';
 import type { GrammarContext } from '../../objectLibrary/grammar/rules';
 import { isSlabMaterial, slabMaterialColor } from '../../canvas/utils/slabMaterials';
 import { CABINET_FRONTS, HANDLE_STYLES, type CabinetFront, type HandleStyle } from '../../objectLibrary/grammar/types';
@@ -152,6 +153,33 @@ export function objectFootprintMM(shape: FloorMapShape): Point[] | null {
     pts.push({ x, y });
   }
   return pts;
+}
+
+/** Radius per corner of the object's outline (mm), in the outline's corner order. */
+export function objectCornerRadiiMM(shape: FloorMapShape): number[] | null {
+  const raw = shape.metadata?.cornerRadiiMM;
+  return Array.isArray(raw) && raw.some((r) => typeof r === 'number' && r > 0) ? raw.map((r) => (typeof r === 'number' && r > 0 ? r : 0)) : null;
+}
+
+/**
+ * The outline the plan and 3D draw (mm, object-local): the drawn footprint,
+ * or the plain width × depth rectangle once a corner is rounded, with its
+ * rounded corners flattened into arcs. Null = draw the plain box.
+ */
+export function objectOutlineMM(shape: FloorMapShape): Point[] | null {
+  const radii = objectCornerRadiiMM(shape);
+  const footprint = objectFootprintMM(shape);
+  if (!radii) return footprint;
+  const corners = footprint ?? rectCornersMM(shape);
+  return corners ? roundPolygon(corners, radii) : null;
+}
+
+/** The plain box's corners (mm, object-local): the corners a rounded box is rounded from. */
+export function rectCornersMM(shape: FloorMapShape): Point[] | null {
+  const dims = objectDimensionsMM(shape);
+  if (!dims) return null;
+  const w = dims.width / 2, d = dims.depth / 2;
+  return [{ x: -w, y: -d }, { x: w, y: -d }, { x: w, y: d }, { x: -w, y: d }];
 }
 
 /** How the grammar draws this instance: where it hangs, its handles, its material. */

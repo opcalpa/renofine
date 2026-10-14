@@ -8521,5 +8521,13 @@
     "copy": "Copiar lista de corte",
     "copied": "Lista de corte copiada",
     "untitled": "Objeto propio"
+  },
+  "cornerRadii": {
+    "row": "Esquinas redondeadas",
+    "value": "{{count}} esquinas · r {{mm}} mm",
+    "none": "ninguna",
+    "corner": "Esquina {{n}}",
+    "help": "Haz clic en las esquinas a redondear. El radio se aplica a las marcadas.",
+    "radius": "Radio"
   }
 }
