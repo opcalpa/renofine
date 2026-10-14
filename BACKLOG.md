@@ -13568,12 +13568,13 @@ radbrytning. `formatLength` är enda vägen; projektets enhet + locale, aldrig w
 `toLocaleString` i `floormap/` (0 träffar i dag, håll det så) + snapshot-test av etiketter i sv/en.
 **Pass 5, robusthet (1 dag).** C-F10 3D-krasch tar hela planeraren (error boundary runt 3D, inte sektionen) · F204 gamla motorn
 visas 25–30 s vid omladdning utan laddningsindikator · C-F15 demotoasten loopar · CW-F07 3D ljusblå i 8 s utan indikator.
-**Pass 6, mobilen (beslut hos Carl).** Telefonen får v1-editorn (C-F34) och ett tryck+drag flyttar rum (C-F36). Förslag: v2 som
+**Pass 6, mobilen (BESLUTAT Carl 14 okt: ja).** Telefonen får v1-editorn (C-F34) och ett tryck+drag flyttar rum (C-F36). Bygg: v2 som
 VISARE på telefon (panorera, zooma, läsa mått, Post-it), ingen flytt utan långtryck, aldrig v1. Mobilen ska inte ha SketchUp-känsla,
 den ska vara ofarlig.
 **Pass 7, upptäckbarhet (strö in löpande).** C-F16 "bänkskiva" ger noll träffar · CW-F16 glasvägg hittas inte · F217 måttkedjan
 finns men hittades inte · C-F26 tooltips saknas på halva listen. Sökindexet tar med funktioner som inte är objekt.
 
+**Ordning (Carl 14 okt):** F202-paketet först (ligger i tratten), sedan pass 1 → 2 → 4 → 3 → 5 → 6 → 7.
 **Stabilitetsmått (det vi tittar på varje vecka):** gyllene vägen grön i CI vid varje push · fuzz-testet grönt · Coworks
 regressionsmanus (uppdrag-4.md) med andel godkända steg per varv. Stiger andelen inte varv för varv är sprinten inte klar.
 **Cowork byter roll:** från "persona + funktionsrunda" till regressionsjägare på vardagsslingan (samma manus varje varv, samma
