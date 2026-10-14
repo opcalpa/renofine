@@ -12986,6 +12986,8 @@ väggvy ritar med kontur först och inga NaN, upphängt objekt sitter på vägg.
 bibliotekspanelen skickar det man sökte på till feedback-inkorgen (`send-feedback`, typ suggestion, märkt
 `[Objektbiblioteket]`). **Kvar:** 3D-former per objekt (porslinet, handdukstorken är lådor med målad front),
 el-objekten (statiska symboler) in i samma mall, en bibliotekskategori för typbyte (element går inte att byta typ).
+**2026-10-14 natt (90c5a031):** el-symbolerna i väggvyn var svarta klossar för att Konva läser `fill="none"` som svart;
+rättat, och de gula fyllningarna (TV-uttag, taklampa) är papper/ton. Symbolerna är fortfarande statiska SVG, inte mallen.
 ---
 id: object-host-relation
 status: doing
