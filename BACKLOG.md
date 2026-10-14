@@ -13723,6 +13723,24 @@ streck (0 textobjekt i alla sju blad, därför heter rummen "Rum N"). Rangordnin
 mät mot `import-corpus-and-evals`, och textläsningen hör till `floorplan-scale-calibration`.
 **Kvar:** steg 3 (landning som golvfakta/zoner), steg 4 (bonussignaler).
 
+
+**Steg 3 klart 2026-10-14 natt (arbetshästen, Carl AFK: "träna tills det sitter"):** mönstret landar som golvfakta.
+`hatch.ts` sorterar varje cell per sort (prickar = matta, korta diagonaler = fiskben, slutna bitar = sten/klinker
+efter form, raka streck/rutnät = klinker, triangelnät = ton) och ger `areas` + `grid`; grå fyllnad läses nu ur
+PDF:ens fill-ops (`segments.ts` `fills`, med hål), den var osynlig förut. `floorLayer.ts` (`landFloorLayer`):
+mönster över ≥ 50 % av rummet = rummets golv, mindre yta ≥ 0,3 m² = golvzon (en per bit; en grå ram runt fiskben
+blir zon med hålet kvar som "nyckelhål"), legendtext bredvid en mönsterruta styr material/tillstånd, annars
+mönstrets standard (fiskben → parkett slipas, ton bland trägolv → nytt som matchar, prickar → matta nytt, klinker/sten
+→ nytt). Landar som samma fält Golvdetaljer skriver (`floorFields`). Dialogen: "Golvet ur ritningen — 6 rum och 5
+golvzoner får …", förbockad. **Skalförslaget** fixat: inredning som mäter standardmoduler (600 djup, 300–800 fronter)
+avgör mellan grannskalor (golvbladet nu 1:20, 38/46 träffar mot 4/60). **Lager:** ett andra blad av samma hem
+passas in på planen med väggarna (`register.ts`, Ceiling 99 %, Flooring 74 %, köksbladet 18 % avvisas) och
+"Lägg golvet på planen du har" lägger golvet på befintliga rum utan nya väggar (`sheetOverlay.ts`). Verifierat i
+appen som gäst: Layout rev A → Flooring ger 9 rum med golv inkl. WC:ns klinker. Eval `run-floor-layer.mjs` mot
+`evals/corpus/jossi-flooring.floor.json`: 13/14 (WC hittas inte som rum när golvbladet importeras ensamt).
+**Kvar:** golvbladet ensamt slår ihop Rum 1 + Rum 2 + korridor (inga dörrbågar på golvbladet; mönstrets gränser i
+dörröppningarna kunde skilja rummen), "FLOOR HEATING" går inte att läsa (texten är streck), legendrutorna på
+Jossis blad är för små för täthetsmasken (legendläsningen är byggd men oprövad på riktig text).
 ---
 id: import-confirmation-checklist
 status: doing
@@ -13853,3 +13871,48 @@ Visning? Det ger detaljnivån men inte gruppbocken ("bort med all inredning" är
 
 **Ordning:** efter `import-confirmation-checklist` steg 1 (registret finns då). e2e: `planner-sheets`
 utökas med "bocka av Inredning → inga objekt i furniture/kitchen/… syns, bladet säger Eget urval".
+
+---
+id: import-electrical-sheet
+status: done
+priority: P1
+tags: [floorplanner, import, vector, el, blad, pelare-smart, carl-request]
+created: 2026-10-14
+---
+## El-bladet ur en PDF: lampor, downlights, skenor, uttag, brytare och vilken brytare som tänder vad
+
+Carl 2026-10-14 natt: "träna om och om igen på alla Jossis layouts … golv och el osv, så att vi kan återskapa samtliga
+i vårt system, skalbart till andra filer, designers och objekt". **Byggt (arbetshästen):** `lib/vectorPlan/symbols.ts`
+läser SS-EN 60617-symbolerna ur vektorn. Cirklar hittas ur sina bitar (varje kurvbit och varje kedja av korta streck
+röstar på centrum och radie), så streckade lampor hittas som heldragna. Kors = taklampa/downlight, halvkupa med ben =
+uttag (ett ben per uttag), liten ring med snett streck = brytare, downlights på en ritad linje = spotskena. De grå
+streckade linjerna följs i ritordning (korsande linjer hålls isär); brytaren vid linjens ände (≤ 35 pt) eller den linjen
+passerar (≤ 18 pt) tänder lamporna linjen når. Symbolerna läses inom planens ram (ritningshuvudets text gav en falsk
+brytare). `editor/electricalImport.ts` lägger bibliotekets egna objekt: uttag/brytare värdas av väggen (`elHost` i
+`fixtureWall.ts`: närmaste väggyta ≤ 450 mm i alla vinklar, uttagets vägg = den bakom kupan), lampor fritt, skenan i
+ritad längd, brytaren med `metadata.controls`. Full import: gruppen "El & belysning" i bekräftelsen; lager-läget: "Lägg
+elen på planen du har". **Mätt:** `evals/run-electrical.mjs` mot `evals/corpus/jossi-ceiling.el.json` (handräknat i
+inzoomade renderingar): 7 taklampor, 27 downlights, 1 skena, 26 dubbeluttag, 19 brytare — alla rätt; 14/14 kopplingar.
+I appen: Layout rev A → Flooring → Ceiling ger 79 el-objekt, 42 av 45 uttag/brytare på vägg, 37 kopplingar; köks-
+väggens uttag och brytare syns i väggvyn. **Kvar:** TV-uttag (⊥ TV läses som dubbeluttag), vägglampor (badrummets
+"wall mounted light fixtures 2050"), handdukstork, golvvärmens text (streck), uttagens höjd ur noter ("1140 mm from
+finished floor" är streck), vilken brytare i en klunga som styr vad (Jossi drar alla linjer till klungan).
+**Motbevisförsök:** är det bara Jossi? Symbolerna är svensk standard och storlekarna läses i papperets pt (symboler
+ritas i fast pappersstorlek); radieintervallen är mätta på ett blad och behöver ett andra arkitektblad innan de litas
+på. Korpusen (`evals/run-jossi-corpus.mjs`) kör alla grindar i ett kommando.
+
+---
+id: import-elevation-to-wall-view
+status: doing
+priority: P1
+tags: [floorplanner, import, vector, väggvy, kök, badrum, pelare-smart, carl-request]
+created: 2026-10-14
+---
+## Jossis väggvyer (kök AA/BB, badrum AA–DD) in i väggvyn: kakelhöjd, skåp, höjder
+
+Carl 2026-10-14 natt: "både wall view kök och badrum". **Mätt:** badrummets vyer är ramar (loopar 2 770 × 2 650 mm),
+köksvyn AA är bara en golvlinje med skåp på (ingen ram). Kakel = rutmönster upp till en kant (badrum AA ~2 300 mm,
+spegeln är ett hål i kaklet), målat ovanför. **Förslag:** detektorn utgår från golvlinjen (lång vågrät linje utanför
+planens rum, föremål som står på den); flödet startar i väggvyn ("Läs den här väggen ur en ritning"), väggen är given
+och vyn vars bredd passar väggens längd föreslås. Ur vyn: kakelbandets höjd → `wall.sides[sida].lower`, överskåp
+(saknas i planen) och sockelskåpens höjder → objekt på väggen.
