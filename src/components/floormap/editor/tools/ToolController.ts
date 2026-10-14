@@ -10,6 +10,7 @@ import Konva from 'konva';
 import { KonvaEventObject } from 'konva/lib/Node';
 import { FloorMapShape, Tool } from '../../types';
 import { useFloorMapStore } from '../../store';
+import { useEditorUiStore } from '../state/uiStore';
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { SelectTool } from './SelectTool';
 import { WallTool } from './WallTool';
@@ -65,6 +66,7 @@ export class ToolController {
   private spacePan: { previous: BaseTool } | null = null;
   /** While a resize-handle drag is in flight, the tool layer stays out of it. */
   private transformerGesture = false;
+  private pressed = false;
   /** The pointer-up a double-click was last delivered for. */
   private doubleClickedUp: { tool: BaseTool; at: number } | null = null;
   /** Which tool handled the last pointer-up, and when. */
@@ -162,7 +164,18 @@ export class ToolController {
     // the pointerdown so the compat mousedown's default action (moving focus
     // to the page body) doesn't immediately blur-close that editor.
     if (event.hitName?.startsWith('dim:')) e.evt.preventDefault();
+    this.pressed = true;
     this.active.onPointerDown(event);
+  }
+
+  /**
+   * Mid-gesture: a button held on the canvas, or a chain/rectangle being
+   * drawn. Keys then belong to the drawing — a Tab or Enter the tool does not
+   * use must not reach the page and open its menu (C-F02).
+   */
+  private busy(): boolean {
+    const ui = useEditorUiStore.getState();
+    return this.pressed || ui.draftPoints.length > 0 || ui.dimensionInput.length > 0;
   }
 
   onPointerMove(e: KonvaEventObject<MouseEvent | PointerEvent>, stage: Konva.Stage): void {
@@ -172,6 +185,7 @@ export class ToolController {
   }
 
   onPointerUp(e: KonvaEventObject<MouseEvent | PointerEvent>, stage: Konva.Stage): void {
+    this.pressed = false;
     if (this.transformerGesture) {
       this.transformerGesture = false;
       return;
@@ -249,6 +263,7 @@ export class ToolController {
 
     // Active tool gets first go at everything else.
     if (this.active.onKeyDown(e)) return true;
+    if ((e.key === 'Tab' || e.key === 'Enter') && this.busy()) return true;
 
     // One-key tool shortcuts
     if (!mod && !e.altKey) {

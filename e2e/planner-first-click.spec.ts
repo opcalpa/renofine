@@ -94,3 +94,20 @@ test('Escape ends a wall chain and keeps the segments already drawn (C-F28)', as
   await page.keyboard.press('Escape');
   await expect.poll(() => isActive(page, 'tool-select')).toBe(true);
 });
+
+test('Tab and Enter mid-drawing stay in the drawing, never open the page menu (C-F02)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  expect(await clickOnce(page, 'tool-wall')).toBe(true);
+  await tap(page, c.x + 300, c.y + 200);
+  await page.mouse.move(c.x + 500, c.y + 200);
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  const focused = await page.evaluate(() => document.activeElement?.tagName);
+  expect(['BODY', 'DIV', 'CANVAS']).toContain(focused);
+  await tap(page, c.x + 600, c.y + 200);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => shapeCount(page)).toBe(1);
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
