@@ -13972,3 +13972,39 @@ WC 5/5 (kakel 1 170 mot måttsatta 1 200). Planbladen ger 0 vyer utom Layout rev
 befintliga underskåps höjd i stället för att lägga nya, Detail C (1:10). e2e `planner-elevation-import` (genererad
 köksvy `e2e/fixtures/vaggvy-kok.pdf`): 4 överskåp + 4 underskåp i ritad storlek, inga speglar, Ångra tar bort.
 Granskning (oberoende agent) gav fem fynd i kvällens import, alla åtgärdade i a5d8081d.
+
+---
+id: planner-carl-test-2026-10-14-kvall
+status: doing
+priority: P1
+tags: [floorplanner, import, ux, bugfix, pelare-basal, pelare-visuell, carl-request]
+created: 2026-10-14
+---
+## Carls test av rev E i appen 14 okt kväll: sju fynd
+
+Carl testade importen av Jossis blad i appen (skärmbilder 21:56–22:05). Status per fynd:
+
+1. ✅ **Opacitet på importerad bild: raden försvann** (0a18038d). Rotorsak: markeringsraden döljer sig vid varje gest,
+   även en som startas i raden själv; reglaget avmonterades mitt i draget och pointerup kom aldrig. `beginGesture(label,
+   { hideOverlays: false })`. e2e drar nu reglaget med musen (gamla testet anropade kommandot och såg aldrig felet).
+2. ✅ **Väggar försvann vid inzoomning, och 4. panoreringen hackade** (7eb11a0d). Rotorsak, uppmätt med debugger-paus
+   mitt i hänget: mattans prickar (14 mm) ritades över hela rummet vid varje bildruta, ~1 M cirklar vid hög zoom; sidan
+   stod still i minuter så väggarna hann aldrig ritas. Alla golvmönster ritar nu bara dukens synliga del. Zoomsteg
+   100–350 ms (var: hängning), panorering vid 800 % median 18 ms/bildruta. Enhetstest `floorPatternViewport.test.ts`.
+3. ✅ **Två paneler på varandra nere till vänster** (78d9ea92). `LegendDock`: en panel, en flik per förklaring som har
+   innehåll (Golv, El), alltid till höger om verktygsraden (låg förut över den i smalt fönster). Nya förklaringar ska
+   in som flik här, inte som egen flytande panel.
+5. ✅ **"Zon i Rum 1" visade inte rummets golv** (712bd5fb). Zonen var rätt (golvbladets grå = ny parkett som matchar
+   befintlig) men ritades platt grå. Nu fiskben på ljusare grått, förklaringen säger "Parkett · nytt, matchar
+   befintligt", zonpanelen förklarar vad en zon är och varför den här finns.
+6. ⏳ **Öppen spis i Rum 1**: Jossi ritar en extra utbuktning (skorstensstocken + spisen). Förslag: biblioteksobjekt
+   "Öppen spis" (eldstad + stock, mot vägg och i hörn), sedan att importen känner igen symbolen. Ej påbörjat.
+7a. ⏳ **Balkongdörr från vardagsrummet ut till balkongen ovanför Rum 3**: saknas. Nu när balkongen är eget rum
+   (`kind: 'balcony'`) går regeln att skriva: en öppning ≥ 600 mm i väggen mellan ett rum och ett balkongrum är
+   `balcony_door`, inte fönster. Behöver labbkörning på rev E först (vad importen hittar i den väggen i dag).
+7b. ⏳ **Ytterkanten mot vardagsrummet/Rum 1 är rundad som en halv pelare**: planeraren har bara raka väggar. Förslag:
+   pelare-objekt (rund/halvrund, valfri diameter) i stället för böjd väggtyp (veckor i väggraf, väggvy, 3D).
+7c. ❓ **Tre väggobjekt för en vägg**: mätt på rev E: 15 par raka grannar med samma tjocklek, ALLA vid en T-korsning
+   (en tredje vägg möter fogen), inga onödiga delningar. Importen delar medvetet där en tvärvägg möter
+   (`splitAtJunctions`), för planeraren hittar rum ur delade ändpunkter. En vägg som löper igenom T-korsningar kräver
+   att rumsdetekteringen klarar ändar mitt på en vägg. Kärnändring, beslut hos Carl om det är värt det.
