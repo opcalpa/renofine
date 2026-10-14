@@ -81,6 +81,8 @@ import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
 import { isGlassWall } from './utils/wallGlass';
 import { GlassFace } from './elevation/GlassFace';
+import { ElevationFreeObjects } from './elevation/ElevationFreeObjects';
+import { freeObjectsInView } from './elevation/freeObjects';
 import { useElevationSelection } from './elevation/useElevationSelection';
 import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
 
@@ -918,6 +920,13 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         const along = viewAlongMm(currentSegment.edge, derived.center, pixelsPerMm);
         return [{ ...s, wallRelative: { ...s.wallRelative!, distanceFromWallStart: along - s.wallRelative!.width / 2 } }];
       });
+  }, [currentSegment, shapes, room, pixelsPerMm]);
+
+  // Free objects in the room (no wall of their own), seen toward this wall.
+  const freeObjects = useMemo(() => {
+    const roomPts = (room?.coordinates as PolygonCoordinates | undefined)?.points ?? [];
+    if (!currentSegment?.wall || roomPts.length < 3) return [];
+    return freeObjectsInView(shapes, roomPts, currentSegment.edge, insideNear(currentSegment.edge, roomPts, 100 * pixelsPerMm), pixelsPerMm, room?.planId);
   }, [currentSegment, shapes, room, pixelsPerMm]);
 
   const segmentObjectIds = useMemo(
@@ -3590,6 +3599,23 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     </Group>
                   );
                 })}
+
+                {/* What stands free in the room (an island, a bath), in front of the wall. */}
+                {visualization.wall && freeObjects.length > 0 && (
+                  <ElevationFreeObjects
+                    objects={freeObjects}
+                    wallX={visualization.wallX}
+                    floorY={visualization.wallY + visualization.wallHeight}
+                    scale={visualization.effectiveScale}
+                    zoom={zoom}
+                    selectedId={selectedObjectId}
+                    onSelect={(id) => elevSel.clickObject(id, false)}
+                    onOpen={(id) => {
+                      elevSel.clickObject(id, false);
+                      useEditorUiStore.getState().setObjectDetailsId(id);
+                    }}
+                  />
+                )}
 
                 {/* One plinth under each run of base units, over the cabinets' own pieces. */}
                 {visualization.wall && (
