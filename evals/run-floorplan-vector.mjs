@@ -129,6 +129,7 @@ const totalFacit = facitRooms.reduce((s, r) => s + r.area, 0);
 const indoor = detected.filter((r) => r.kind !== 'balcony');
 const totalDetected = indoor.reduce((s, r) => s + r.area, 0);
 
+if (flag('--dump', null)) fs.writeFileSync(flag('--dump', null), JSON.stringify({ mmPerPt, origin, facit: facitRooms.map((f) => ({ name: f.name, points: f.points })), detected: detected.map((d) => ({ area: d.area, points: d.aligned })) }));
 const m2 = (v) => (v / 1e6).toFixed(1).padStart(5);
 console.log(`\n${path.basename(pdfPath)} @ 1:${scale} — ${lines.segments.length} linjer, ${result.walls.length} väggremsor, ${result.doors.length} dörrkanter, ${detected.length} rum (${ms} ms)\n`);
 console.log('Rum          facit   hittat   kvot   ok');

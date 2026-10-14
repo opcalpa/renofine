@@ -13997,12 +13997,14 @@ Carl testade importen av Jossis blad i appen (skärmbilder 21:56–22:05). Statu
 5. ✅ **"Zon i Rum 1" visade inte rummets golv** (712bd5fb). Zonen var rätt (golvbladets grå = ny parkett som matchar
    befintlig) men ritades platt grå. Nu fiskben på ljusare grått, förklaringen säger "Parkett · nytt, matchar
    befintligt", zonpanelen förklarar vad en zon är och varför den här finns.
-6. ⏳ **Öppen spis i Rum 1**: Jossi ritar en extra utbuktning (skorstensstocken + spisen). Förslag: biblioteksobjekt
-   "Öppen spis" (eldstad + stock, mot vägg och i hörn), sedan att importen känner igen symbolen. Ej påbörjat.
-7a. ⏳ **Balkongdörr från vardagsrummet ut till balkongen ovanför Rum 3**: saknas. Nu när balkongen är eget rum
+6. ✅ **Öppen spis i Rum 1** (e1ab4436): biblioteksobjekt "Öppen spis" och "Öppen spis i hörn" i nya kategorin
+   Byggdelar. Kvar: att importen känner igen Jossis symbol och lägger objektet själv.
+7a. ✅ **Balkongdörr** (57fe5871): båda balkongerna får balkongdörr (1 500 + 1 457 mm). Var: saknas. Nu när balkongen är eget rum
    (`kind: 'balcony'`) går regeln att skriva: en öppning ≥ 600 mm i väggen mellan ett rum och ett balkongrum är
    `balcony_door`, inte fönster. Behöver labbkörning på rev E först (vad importen hittar i den väggen i dag).
-7b. ⏳ **Ytterkanten mot vardagsrummet/Rum 1 är rundad som en halv pelare**: planeraren har bara raka väggar. Förslag:
+7b. ✅ **Halvrund ytterkant** (e1ab4436): "Pelare, halvrund" och "Pelare, rund" i Byggdelar, formen följer måtten,
+   cylinder i 3D. Kvar: importen lägger den inte själv (fasadens rundade ände blir i dag ett hål vid Balkong 2). Var:
+   planeraren har bara raka väggar. Förslag:
    pelare-objekt (rund/halvrund, valfri diameter) i stället för böjd väggtyp (veckor i väggraf, väggvy, 3D).
 7c. ❓ **Tre väggobjekt för en vägg**: mätt på rev E: 15 par raka grannar med samma tjocklek, ALLA vid en T-korsning
    (en tredje vägg möter fogen), inga onödiga delningar. Importen delar medvetet där en tvärvägg möter
@@ -14023,4 +14025,87 @@ Carl testade importen av Jossis blad i appen (skärmbilder 21:56–22:05). Statu
   mönster) är React-omritning av lagren vid panorering; nästa steg om en svag laptop hackar.
 - Kvar: zonens `label` som bär anledningen ("Ny parkett där väggen tas bort"), motor för säljplaner (fyllda väggar,
   samma som annonsbilderna), lager ur flera blad över varandra (A-101 + E-100 är första testet).
+
+**Pass 3, natt 15 okt (arbetshästen, autonomt medan Carl sov):**
+- ✅ Zonen säger varför den finns (e91fe509): smal remsa nytt-som-matchar (medelbredd ≤ 700 mm) = "Lagning där vägg
+  eller skåp tas bort", bredare = "Nytt golv som ser ut som resten", läsbar text i zonen (KÖK) vinner; annat golv får
+  inget namn (materialet säger det). Ritytan visar namnet bara där det får plats (medelbredd).
+- ✅ Pelare + öppen spis (e1ab4436), se 6 och 7b.
+- ✅ Balkongdörren (57fe5871), tre orsaker: glas mot balkong räknades inte som "ut"; en 85 mm remsa golv i fasadens
+  yttre band gav en egen vägg i full höjd framför dörren (rummen öppnas nu morfologiskt, < 150 mm skärs bort); fasaden
+  parades bara delvis (vägg ≤ 250 mm utanför golvet växer nu ut till det: 248 → 360 mm).
+- ✅ Skalan som står på ritningen vinner (ef1271ab): "1:50", 1/4"=1'-0" → 1:48. Alla fem USA-blad 1:48; sex säljplaner
+  1:100 som det står (förut 1:75/1:200).
+- ✅ Blad med två planer passar på planen det delar (eb6cc01a): E-100 → A-101 99 % (var 36 %). Rum som planeraren
+  hittar under en import frågar inte längre "Namnge rummet" ovanpå nästa dialog.
+- ✅ Bara planen (6f4cd527): säljplanens teckenförklaring, skalstock och sidhuvud blir inte väggar/rum.
+- Nya kort: `import-us-electrical-symbols`, `import-sale-plans-floor-and-junk`, `import-rev-e-facit-and-facade-pocket`,
+  `demo-guest-underlay-not-saved`.
+
+---
+id: import-rev-e-facit-and-facade-pocket
+status: todo
+priority: P2
+tags: [floorplanner, import, eval, pelare-basal]
+created: 2026-10-15
+---
+## Rev E behöver ett eget facit — och Rum 2 läcker in i fasaden
+
+Natten 15 okt: rev A-facit (`~/PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08/geom-v4.json`) lagt över
+rev E (`node evals/run-floorplan-vector.mjs <Layout.pdf> --dump x.json` + `evals/lab/overlay.mjs`, labbfil) hamnar
+~25 pt fel: origo-snäppet är inställt på rev A:s sidplacering. Ett rev E-facit måste läsas av rum för rum ur rev E:s
+egna linjer; att rätta rev A rum för rum går inte. Inte gjort i natt med flit: ett slarvigt facit styr framtida
+justeringar fel (feedback_self_verification_has_a_ceiling) — gör det dagtid, gärna med Carl som tittar på rummen.
+
+Samtidigt sett: Rum 2:s yta tar med fasadens massiva del mellan balkongdörrens glas och den rundade änden (en sluten
+ficka i väggkroppen som slås ihop med rummet, rooms.ts `mergeFurniture`). Och vid Balkong 2 blir den rundade änden ett
+hål i fasaden + en kort stubbvägg. Båda fanns före nattens ändringar (jämfört mot ae2a774a i en worktree).
+Rev E-raden i korpusen: 5/9 mot rev A, oförändrat.
+
+---
+id: import-us-electrical-symbols
+status: todo
+priority: P3
+tags: [floorplanner, import, electrical, international, pelare-smart]
+created: 2026-10-15
+---
+## Elritningar med amerikanska symboler (E-100 som lager på A-101)
+
+USA-setet (`~/PA/Documents/Projekt/Renofine/Renomate Random/Floor plans/Samma hus, olika ritningstyper (USA)/`):
+skalan (1:48) och passningen (99 %) fungerar sedan natten 15 okt, men E-100:s symboler (ANSI: uttag som cirkel med två
+streck, brytare "S", infällda spotlights) läses som 22 st, mest felaktiga brytare (`node evals/run-electrical.mjs
+<E-100> --scale 48`). Ett lager med dem vore sämre än inget, så dialogen erbjuder det inte. Kräver en egen
+symbolläsare (symbols.ts) + facit för E-100. Först en fråga till Carl: är USA en marknad nu, eller bara en testkorpus?
+Samma blad: ett amerikanskt enfamiljshus får tre "Balkong" (uteplats/veranda läses som balkong).
+
+---
+id: import-sale-plans-floor-and-junk
+status: todo
+priority: P3
+tags: [floorplanner, import, pelare-basal]
+created: 2026-10-15
+---
+## Säljplaner: golvmönstren betyder något annat, och nyckelplanen hänger kvar
+
+Efter natten 15 okt läses säljplanerna i skalan de anger (1:100) och utan teckenförklaring/sidhuvud
+(`src/lib/vectorPlan/mainPlan.ts`). 01 ger 4 rum/28 m² (35 annonserat), 08 9 rum/103 m² (118). Kvar: (1) golvlagret
+tolkar säljplanens mönster med Jossis betydelser — köket blir "klinker", en balkong "parkett"; en säljplans mönster är
+oftast bara "så här ser golvet ut", inte renoveringsbeslut. (2) Bitar av nyckelplanen nära lägenheten hänger med
+(rör planen inom 600 mm). (3) 02, 04, 07, 10 ger fortfarande 0–4 rum. Labb: `evals/lab/mainplan.mjs`,
+`evals/lab/scales-all.mjs` (labbfiler, gitignorerade).
+
+---
+id: demo-guest-underlay-not-saved
+status: todo
+priority: P3
+tags: [floorplanner, import, demo, ux]
+created: 2026-10-15
+---
+## Gäst i demot: "Ritningen kunde inte sparas som lager under planen"
+
+Varje PDF-import som gäst visar den rutan: `storeUnderlay` (VectorImportDialog) laddar upp sidan till
+demoprojektets lagring, vilket gästen inte får. Väggar och rum läggs in ändå, så texten är sann — men en gäst som
+provar importen ser ett fel varje gång, och ritningen saknas som underlag. Förslag: i demot behålla sidan lokalt
+(objekt-URL) i stället för att ladda upp, och spara den först när gästen sparar sin ritning. Ej påverkat: riktiga
+projekt.
 
