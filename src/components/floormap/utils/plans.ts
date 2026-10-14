@@ -67,7 +67,7 @@ export const loadPlansFromDB = async (projectId: string): Promise<FloorMapPlan[]
       return cachedPlans;
     }
     
-    toast.error('Failed to load floor plans');
+    toast.error(i18n.t('floorPlans.loadFailed', 'Kunde inte ladda planritningarna'));
     return [];
   }
 };
@@ -77,7 +77,9 @@ export const loadPlansFromDB = async (projectId: string): Promise<FloorMapPlan[]
  */
 export const createPlanInDB = async (
   projectId: string,
-  name: string
+  name: string,
+  /** Quiet when the plan is made for the user, not by them (first open). */
+  opts: { quiet?: boolean } = {}
 ): Promise<FloorMapPlan | null> => {
   try {
     const { data, error } = await (supabase as any)
@@ -92,7 +94,7 @@ export const createPlanInDB = async (
 
     if (error) throw error;
 
-    toast.success('Floor plan created');
+    if (!opts.quiet) toast.success(i18n.t('floorPlans.created', 'Planritning skapad'));
     return {
       id: data.id,
       projectId: data.project_id,
@@ -104,7 +106,7 @@ export const createPlanInDB = async (
     };
   } catch (error) {
     console.error('Error creating plan:', error);
-    toast.error('Failed to create floor plan');
+    toast.error(i18n.t('floorPlans.createFailed', 'Kunde inte skapa planritningen'));
     return null;
   }
 };
@@ -129,7 +131,7 @@ export const ensurePlansForProject = async (
   const run = (async () => {
     const loaded = await loadPlansFromDB(projectId);
     if (loaded.length > 0) return loaded;
-    const created = await createPlanInDB(projectId, defaultPlanName);
+    const created = await createPlanInDB(projectId, defaultPlanName, { quiet: true });
     return created ? [created] : [];
   })();
 
@@ -162,11 +164,11 @@ export const updatePlanInDB = async (
 
     if (error) throw error;
 
-    toast.success('Floor plan updated');
+    toast.success(i18n.t('floorPlans.updated', 'Planritningen uppdaterad'));
     return true;
   } catch (error) {
     console.error('Error updating plan:', error);
-    toast.error('Failed to update floor plan');
+    toast.error(i18n.t('floorPlans.updateFailed', 'Kunde inte uppdatera planritningen'));
     return false;
   }
 };
@@ -183,11 +185,11 @@ export const deletePlanFromDB = async (planId: string): Promise<boolean> => {
 
     if (error) throw error;
 
-    toast.success('Floor plan deleted');
+    toast.success(i18n.t('floorPlans.deleted', 'Planritningen raderad'));
     return true;
   } catch (error) {
     console.error('Error deleting plan:', error);
-    toast.error('Failed to delete floor plan');
+    toast.error(i18n.t('floorPlans.deleteFailed', 'Kunde inte radera planritningen'));
     return false;
   }
 };
@@ -214,11 +216,11 @@ export const setDefaultPlan = async (
 
     if (error) throw error;
 
-    toast.success('Default plan set');
+    toast.success(i18n.t('floorPlans.defaultSet', 'Standardplan vald'));
     return true;
   } catch (error) {
     console.error('Error setting default plan:', error);
-    toast.error('Failed to set default plan');
+    toast.error(i18n.t('floorPlans.defaultSetFailed', 'Kunde inte välja standardplan'));
     return false;
   }
 };

@@ -8538,5 +8538,17 @@
     "body": "El plano se guarda en tu cuenta. Crea una cuenta gratis, tu proyecto viene contigo y empiezas a dibujar. ¿Quieres probar primero? En la demo dibujas libremente y queda guardado en este navegador.",
     "createAccount": "Crear cuenta gratis",
     "tryDemo": "Probar la herramienta de dibujo"
+  },
+  "floorPlans": {
+    "defaultName": "Plano 1",
+    "loadFailed": "No se pudieron cargar los planos",
+    "created": "Plano creado",
+    "createFailed": "No se pudo crear el plano",
+    "updated": "Plano actualizado",
+    "updateFailed": "No se pudo actualizar el plano",
+    "deleted": "Plano eliminado",
+    "deleteFailed": "No se pudo eliminar el plano",
+    "defaultSet": "Plano predeterminado establecido",
+    "defaultSetFailed": "No se pudo establecer el plano predeterminado"
   }
 }

@@ -9378,5 +9378,17 @@
     "body": "The drawing is saved to your account. Create a free account, your project comes along and you can start drawing. Want to try first? In the demo you draw freely, and what you draw stays in this browser.",
     "createAccount": "Create free account",
     "tryDemo": "Try the drawing tool"
+  },
+  "floorPlans": {
+    "defaultName": "Floor plan 1",
+    "loadFailed": "Could not load the floor plans",
+    "created": "Floor plan created",
+    "createFailed": "Could not create the floor plan",
+    "updated": "Floor plan updated",
+    "updateFailed": "Could not update the floor plan",
+    "deleted": "Floor plan deleted",
+    "deleteFailed": "Could not delete the floor plan",
+    "defaultSet": "Default plan set",
+    "defaultSetFailed": "Could not set the default plan"
   }
 }

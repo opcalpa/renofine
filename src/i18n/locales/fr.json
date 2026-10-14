@@ -8538,5 +8538,17 @@
     "body": "Le plan est enregistré dans votre compte. Créez un compte gratuit, votre projet vous suit et vous dessinez tout de suite. Envie d'essayer d'abord ? Dans la démo, vous dessinez librement et tout reste dans ce navigateur.",
     "createAccount": "Créer un compte gratuit",
     "tryDemo": "Essayer l'outil de dessin"
+  },
+  "floorPlans": {
+    "defaultName": "Plan 1",
+    "loadFailed": "Impossible de charger les plans",
+    "created": "Plan créé",
+    "createFailed": "Impossible de créer le plan",
+    "updated": "Plan mis à jour",
+    "updateFailed": "Impossible de mettre à jour le plan",
+    "deleted": "Plan supprimé",
+    "deleteFailed": "Impossible de supprimer le plan",
+    "defaultSet": "Plan par défaut défini",
+    "defaultSetFailed": "Impossible de définir le plan par défaut"
   }
 }

@@ -214,7 +214,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   const loadInitialData = async () => {
     // Shared bootstrap: two mounts racing here used to create two identical
     // "Floor Plan 1" rows (see ensurePlansForProject).
-    const loadedPlans = await ensurePlansForProject(projectId, t("Floor Plan 1"));
+    const loadedPlans = await ensurePlansForProject(projectId, t('floorPlans.defaultName', 'Planritning 1'));
     if (loadedPlans.length === 0) return;
 
     setPlans(loadedPlans);
