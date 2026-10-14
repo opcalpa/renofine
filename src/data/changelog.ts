@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 export const DEMO_PROJECT_PATH = "/projects/demo";
 
 export const changelog: ChangelogEntry[] = [
+  // ── 2026-10-15 ──
+  {
+    date: "2026-10-15",
+    title: "Pelare och öppen spis att placera på ritningen",
+    description: "Under Byggdelar bland objekten finns nu en rund pelare, en halvrund pelare som står mot väggen och en öppen spis, både mot vägg och i hörn. Ändrar du måtten behåller pelaren sin runda form, och i 3D syns den som en riktig pelare i stället för en låda.",
+    tags: ["Canvas", "Nyhet"],
+  },
+  {
+    date: "2026-10-15",
+    title: "Arkitektens PDF ger rätt skala och balkongdörrar",
+    description: "Står skalan på ritningen, till exempel \"Skala 1:100\" eller en amerikansk 1/4\" = 1'-0\", används den direkt i stället för en gissning. Dörren ut till balkongen kommer med, teckenförklaringen och sidhuvudet på mäklarens planritning blir inte längre väggar, och golvytor som läggs nytt får ett namn som säger varför, till exempel \"Lagning där vägg eller skåp tas bort\".",
+    tags: ["Canvas", "Import", "Förbättring"],
+  },
   // ── 2026-08-26 ──
   {
     date: "2026-08-26",
