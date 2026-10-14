@@ -159,6 +159,41 @@ function toneShift(hex: string, amount: number): string {
 
 /** Below this many pixels a piece is drawn in coarser lines, not as noise. */
 const MIN_PIECE_PX = 3;
+/** A carpet's dots appear only once they are this far apart on screen. */
+const MIN_DOT_PX = 6;
+
+interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/**
+ * The part of the ±R field that lands on the canvas, in the current local
+ * coordinates. Zoomed in on a plan only a few pieces show; drawing the whole
+ * room's floor every frame froze the page (a carpet's dots: ~1 M arcs).
+ */
+function visibleBox(ctx: CanvasRenderingContext2D, R: number): Box {
+  const full = { x0: -R, y0: -R, x1: R, y1: R };
+  if (typeof ctx.getTransform !== 'function' || !ctx.canvas) return full;
+  const inv = ctx.getTransform().inverse();
+  if (!Number.isFinite(inv.a)) return full;
+  const { width, height } = ctx.canvas;
+  const pts = [
+    [0, 0],
+    [width, 0],
+    [0, height],
+    [width, height],
+  ].map(([x, y]) => inv.transformPoint({ x, y }));
+  const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y);
+  return {
+    x0: Math.max(-R, Math.min(...xs)),
+    y0: Math.max(-R, Math.min(...ys)),
+    x1: Math.min(R, Math.max(...xs)),
+    y1: Math.min(R, Math.max(...ys)),
+  };
+}
 
 export function drawFloorPattern(ctx: CanvasRenderingContext2D, p: FloorPattern, o: DrawFloorOptions): void {
   const R = o.radius;
@@ -181,27 +216,29 @@ export function drawFloorPattern(ctx: CanvasRenderingContext2D, p: FloorPattern,
       drawHerringbone(ctx, p, R, step, o.shade);
       break;
     case 'dots':
-      if (step === 1) drawDots(ctx, p, R, o.pxPerMm);
+      if (p.w * o.pxPerMm >= MIN_DOT_PX) drawDots(ctx, p, R, o.pxPerMm);
       break;
   }
   ctx.restore();
 }
 
 function drawGrid(ctx: CanvasRenderingContext2D, p: FloorPattern, R: number, step: number, shade?: string | null) {
+  const b = visibleBox(ctx, R);
   if (shade) {
     ctx.save();
     ctx.fillStyle = shade;
-    ctx.fillRect(-R, -R, 2 * R, 2 * R);
+    ctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
     ctx.restore();
   }
   ctx.beginPath();
-  for (let x = -Math.ceil(R / p.l) * p.l; x <= R; x += p.l * step) {
-    ctx.moveTo(x, -R);
-    ctx.lineTo(x, R);
+  const dx = p.l * step, dy = p.w * step;
+  for (let x = Math.floor(b.x0 / dx) * dx; x <= b.x1; x += dx) {
+    ctx.moveTo(x, b.y0);
+    ctx.lineTo(x, b.y1);
   }
-  for (let y = -Math.ceil(R / p.w) * p.w; y <= R; y += p.w * step) {
-    ctx.moveTo(-R, y);
-    ctx.lineTo(R, y);
+  for (let y = Math.floor(b.y0 / dy) * dy; y <= b.y1; y += dy) {
+    ctx.moveTo(b.x0, y);
+    ctx.lineTo(b.x1, y);
   }
   ctx.stroke();
 }
@@ -210,16 +247,21 @@ function drawStaggered(ctx: CanvasRenderingContext2D, p: FloorPattern, R: number
   const rows = Math.ceil(R / p.w);
   // Joints fall at random along each row, but never within a fifth of a piece
   // of the row before — a floor layer's rule, and no visible staircase.
+  // Every row's offset is still walked (it carries from row to row, so the
+  // floor does not shift as you pan); only visible rows and pieces are drawn.
+  const b = visibleBox(ctx, R);
   let off = 0;
   ctx.beginPath();
   for (let r = -rows; r < rows; r += step) {
     const y = r * p.w;
-    ctx.moveTo(-R, y);
-    ctx.lineTo(R, y);
+    if (step === 1) off = p.wood ? (off + 0.2 + 0.6 * hash(r, 1)) % 1 : (r & 1) * 0.5;
+    if (y + p.w < b.y0 || y > b.y1) continue;
+    ctx.moveTo(b.x0, y);
+    ctx.lineTo(b.x1, y);
     if (step > 1) continue;
     // Tiles are laid in half bond; wood joints fall at random.
-    off = p.wood ? (off + 0.2 + 0.6 * hash(r, 1)) % 1 : (r & 1) * 0.5;
-    for (let x = -Math.ceil(R / p.l + 1) * p.l + off * p.l; x <= R; x += p.l) {
+    const first = -Math.ceil(R / p.l + 1) * p.l + off * p.l;
+    for (let x = first + Math.max(0, Math.floor((b.x0 - p.l - first) / p.l)) * p.l; x <= b.x1; x += p.l) {
       if (shade) {
         ctx.save();
         ctx.fillStyle = toneShift(shade, (hash(r, x) - 0.5) * 0.12);
@@ -245,7 +287,9 @@ function drawHerringbone(ctx: CanvasRenderingContext2D, p: FloorPattern, R: numb
   ctx.rotate(Math.PI / 4);
   const bands = Math.ceil((R * 1.5) / l) + 1;
   const ks = Math.ceil((R * 1.5) / w) + Math.ceil(l / w);
-  const inside = (x: number, y: number) => x * x + y * y <= (R + l) * (R + l);
+  const b = visibleBox(ctx, R + l);
+  const inside = (x: number, y: number) =>
+    x * x + y * y <= (R + l) * (R + l) && x <= b.x1 && x + l + w >= b.x0 && y <= b.y1 && y + l >= b.y0;
   if (step > 1) {
     // Far out: every n-th stave's long side, so the chevrons still read.
     ctx.beginPath();
@@ -289,8 +333,9 @@ function drawDots(ctx: CanvasRenderingContext2D, p: FloorPattern, R: number, pxP
   ctx.save();
   ctx.globalAlpha *= 0.7;
   ctx.beginPath();
-  for (let gy = -Math.ceil(R / p.w); gy * p.w <= R; gy++) {
-    for (let gx = -Math.ceil(R / p.l); gx * p.l <= R; gx++) {
+  const b = visibleBox(ctx, R);
+  for (let gy = Math.floor(b.y0 / p.w) - 1; gy * p.w <= b.y1 + p.w; gy++) {
+    for (let gx = Math.floor(b.x0 / p.l) - 1; gx * p.l <= b.x1 + p.l; gx++) {
       const x = (gx + hash(gx, gy)) * p.l, y = (gy + hash(gy, gx)) * p.w;
       ctx.moveTo(x + r, y);
       ctx.arc(x, y, r, 0, Math.PI * 2);
