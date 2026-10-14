@@ -59,3 +59,49 @@ export function hostWall(f: Fixture, walls: PlanWall[]): FixtureOnWall | null {
   });
   return best;
 }
+
+/**
+ * Architects draw a switch a hand off the wall and an outlet stacked beside
+ * it, up to ~450 mm out (Jossi, measured): the nearest wall face within that,
+ * at any angle (façades are slanted), is the host. An outlet's dome bulges
+ * into the room, so its wall is the one behind it. The symbol lands on that
+ * face, in the same wall-relative form a hand-placed outlet has.
+ */
+const EL_REACH_MM = 450;
+
+export function elHost(
+  p: { x: number; y: number },
+  facing: { x: number; y: number } | undefined,
+  width: number,
+  depth: number,
+  walls: PlanWall[],
+): FixtureOnWall | null {
+  let best: FixtureOnWall | null = null;
+  let bestGap = Infinity;
+  walls.forEach((w, wallIndex) => {
+    const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+    if (L < 1) return;
+    const ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+    const along = (p.x - w.x1) * ux + (p.y - w.y1) * uy;
+    if (along < -width / 2 || along > L + width / 2) return;
+    const perp = (p.x - w.x1) * -uy + (p.y - w.y1) * ux;
+    const gap = Math.abs(perp) - w.thicknessMm / 2;
+    if (gap > EL_REACH_MM || gap < -w.thicknessMm) return;
+    // The wall behind an outlet: the dome faces away from it.
+    if (facing && (-uy * facing.x + ux * facing.y) * Math.sign(perp || 1) < 0.3) return;
+    if (gap >= bestGap) return;
+    bestGap = gap;
+    const side = Math.sign(perp || 1);
+    const centre = side * (w.thicknessMm / 2 + depth / 2);
+    best = {
+      wallIndex,
+      distanceFromWallStart: Math.max(0, Math.min(L - width, along - width / 2)),
+      perpendicularOffset: centre - depth / 2,
+      width,
+      depth,
+      rotationDeg: (Math.atan2(uy, ux) * 180) / Math.PI,
+    };
+  });
+  // A dome drawn the other way round (or read so) still belongs on its nearest wall.
+  return best ?? (facing ? elHost(p, undefined, width, depth, walls) : null);
+}

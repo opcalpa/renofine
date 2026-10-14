@@ -9,7 +9,7 @@
  */
 import type { FloorMapShape } from '../types';
 import { execute } from './core/commands';
-import { transaction } from './core/executor';
+import { commit, transaction } from './core/executor';
 import { mmToWorld, worldToMm } from './core/units';
 import { landFloorLayer, type RoomFloor } from '@/lib/vectorPlan/floorLayer';
 import type { HatchArea, HatchGrid } from '@/lib/vectorPlan/hatch';
@@ -17,6 +17,10 @@ import type { RoomLabel } from '@/lib/vectorPlan/labels';
 import { REGISTER_MIN_FIT, registerSheet } from '@/lib/vectorPlan/register';
 import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import { floorFields } from './vectorImport';
+import type { PageLines } from '@/lib/vectorPlan/segments';
+import type { ElReading } from '@/lib/vectorPlan/symbols';
+import type { PlanWall } from '@/lib/vectorPlan/planWalls';
+import { countElectrical, electricalShapes, readSheetElectrical } from './electricalImport';
 
 type Pt = { x: number; y: number };
 
@@ -24,53 +28,81 @@ export interface FloorOverlayPreview {
   /** Plan mm = sheet mm + shift. */
   shift: { dx: number; dy: number };
   fit: number;
+  mmPerPt: number;
   rooms: { id: string; floor: RoomFloor }[];
   floorRooms: number;
   floorZones: number;
+  /** Electrical symbols on the sheet, in its own page points. */
+  electrical: ElReading;
+  /** How many electrical symbols, and lamps reached by a switch. */
+  elSymbols: number;
+  elLinks: number;
 }
 
-const planWallsMm = (shapes: FloorMapShape[]) =>
-  shapes
-    .filter((s) => s.type === 'wall')
-    .map((s) => {
-      const c = s.coordinates as { x1: number; y1: number; x2: number; y2: number };
-      return { x1: worldToMm(c.x1), y1: worldToMm(c.y1), x2: worldToMm(c.x2), y2: worldToMm(c.y2) };
-    });
+const wallShapes = (shapes: FloorMapShape[]) => shapes.filter((s) => s.type === 'wall');
 
-/** What the sheet's floor would do to this plan's rooms, or null when it does not fit the plan. */
+const planWallsMm = (shapes: FloorMapShape[]): PlanWall[] =>
+  wallShapes(shapes).map((s) => {
+    const c = s.coordinates as { x1: number; y1: number; x2: number; y2: number };
+    return { x1: worldToMm(c.x1), y1: worldToMm(c.y1), x2: worldToMm(c.x2), y2: worldToMm(c.y2), thicknessMm: s.thicknessMM ?? 100 };
+  });
+
+/**
+ * What the sheet would add to this plan — floors on its rooms, electrical on
+ * its walls and ceiling — or null when the sheet does not fit the plan or
+ * brings neither.
+ */
 export function previewFloorOverlay(
   candidate: ScaleCandidate,
   floor: { areas: HatchArea[]; grid: HatchGrid },
   labels: RoomLabel[],
   planShapes: FloorMapShape[],
+  lines?: PageLines,
 ): FloorOverlayPreview | null {
-  const rooms = planShapes.filter((s) => s.type === 'room' && (s.coordinates as { points?: Pt[] }).points?.length);
-  if (!rooms.length || !floor.areas.length) return null;
+  if (!wallShapes(planShapes).length) return null;
   const reg = registerSheet(candidate.result.walls, planWallsMm(planShapes));
   if (!reg || reg.fit < REGISTER_MIN_FIT) return null;
+  const rooms = planShapes.filter((s) => s.type === 'room' && (s.coordinates as { points?: Pt[] }).points?.length);
   const inSheet = rooms.map((r) => ({
     points: (r.coordinates as { points: Pt[] }).points.map((p) => ({ x: worldToMm(p.x) - reg.dx, y: worldToMm(p.y) - reg.dy })),
   }));
-  const floors = landFloorLayer(floor.areas, floor.grid, inSheet, candidate.mmPerUnit, labels);
-  const landed = rooms.map((r, i) => ({ id: r.id, floor: floors[i] })).filter((r) => r.floor.floor || r.floor.zones.length);
-  if (!landed.length) return null;
+  const floors = floor.areas.length && rooms.length ? landFloorLayer(floor.areas, floor.grid, inSheet, candidate.mmPerUnit, labels) : [];
+  const landed = floors.map((f, i) => ({ id: rooms[i].id, floor: f })).filter((r) => r.floor.floor || r.floor.zones.length);
+  const electrical = lines ? readSheetElectrical(lines, candidate.result.walls, candidate.mmPerUnit) : { symbols: [], links: [] };
+  if (!landed.length && !electrical.symbols.length) return null;
   return {
     shift: { dx: reg.dx, dy: reg.dy },
     fit: reg.fit,
+    mmPerPt: candidate.mmPerUnit,
     rooms: landed,
     floorRooms: landed.filter((r) => r.floor.floor).length,
     floorZones: landed.reduce((n, r) => n + r.floor.zones.length, 0),
+    electrical,
+    elSymbols: electrical.symbols.length,
+    elLinks: countElectrical(electrical).links,
   };
 }
 
 /**
- * Lay the floors on the rooms, one undo step. A room's own floor is replaced
+ * Lay the floors on the rooms and the electrical on the walls, one undo step. A room's own floor is replaced
  * (that is what the sheet says); zones drawn by hand stay and the sheet's are
  * added beside them.
  */
-export function commitFloorOverlay(preview: FloorOverlayPreview, planShapes: FloorMapShape[], undoLabel: string): number {
+export function commitFloorOverlay(preview: FloorOverlayPreview, planShapes: FloorMapShape[], undoLabel: string, planId?: string): { rooms: number; electrical: number } {
   const toWorld = (p: Pt) => ({ x: mmToWorld(p.x + preview.shift.dx), y: mmToWorld(p.y + preview.shift.dy) });
+  const el = electricalShapes(preview.electrical, {
+    toPlan: (p) => ({ x: p.x * preview.mmPerPt + preview.shift.dx, y: p.y * preview.mmPerPt + preview.shift.dy }),
+    mmPerPt: preview.mmPerPt,
+    X: mmToWorld,
+    Y: mmToWorld,
+    planId,
+    importId: `sheet-import-${Date.now()}`,
+    zIndex: Math.max(99, ...planShapes.filter((s) => s.type !== 'room').map((s) => s.zIndex ?? 0)),
+    planWalls: planWallsMm(planShapes),
+    wallShapes: wallShapes(planShapes),
+  });
   transaction(undoLabel, () => {
+    if (el.length) commit(undoLabel, el.map((shape) => ({ op: 'add' as const, shape })));
     for (const { id, floor } of preview.rooms) {
       const room = planShapes.find((s) => s.id === id);
       const updates = floorFields(floor, toWorld);
@@ -78,5 +110,5 @@ export function commitFloorOverlay(preview: FloorOverlayPreview, planShapes: Flo
       execute('shape.update', { id, updates });
     }
   });
-  return preview.rooms.length;
+  return { rooms: preview.rooms.length, electrical: el.length };
 }

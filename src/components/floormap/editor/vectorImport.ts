@@ -31,7 +31,8 @@ import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
 import type { Fixture } from '@/lib/vectorPlan/fixtureShapes';
 import { classifyFixtures, type FixtureKind } from '@/lib/vectorPlan/fixtures';
 import { getUnifiedObjectById } from '../objectLibrary';
-import { buildObjectShape, worldFromWallRelative } from './objects/objectModel';
+import { buildObjectShape } from './objects/objectModel';
+import { onWall } from './importOnWall';
 import { hostWall } from '@/lib/vectorPlan/fixtureWall';
 import type { PlanWall } from '@/lib/vectorPlan/planWalls';
 import type { FoundInImport } from './importFindings';
@@ -39,6 +40,9 @@ import { landFloorLayer, type FloorFacts, type RoomFloor } from '@/lib/vectorPla
 import type { HatchArea, HatchGrid } from '@/lib/vectorPlan/hatch';
 import { resolveFloorTint } from '../canvas/utils/floorMaterialColor';
 import type { FloorZone } from '../types';
+import type { PageLines } from '@/lib/vectorPlan/segments';
+import type { ElKind, ElReading } from '@/lib/vectorPlan/symbols';
+import { countElectrical, electricalShapes, readSheetElectrical } from './electricalImport';
 import i18n from '@/i18n/config';
 
 const WALL_HEIGHT_MM = 2700;
@@ -82,6 +86,10 @@ export interface VectorImportOptions {
   floor?: { areas: HatchArea[]; grid: HatchGrid };
   /** The person unticked "Golvet ur ritningen". */
   skipFloors?: boolean;
+  /** The sheet's line work, for its electrical symbols. */
+  lines?: PageLines;
+  /** Electrical kinds the person unticked. */
+  skipElKinds?: readonly ElKind[];
 }
 
 export interface VectorImportPreview {
@@ -90,6 +98,8 @@ export interface VectorImportPreview {
   fixtureKinds: FixtureKind[];
   /** Per room, the floor and zones the hatch gives (empty without a hatch). */
   floors: RoomFloor[];
+  /** Electrical symbols inside the plan, with which switch lights which lamps. */
+  electrical: ElReading;
   found: Omit<FoundInImport, 'floorPatterns'>;
 }
 
@@ -103,6 +113,7 @@ export function previewVectorImport(
   labels: RoomLabel[],
   roomFallbackName: (n: number) => string,
   floor?: { areas: HatchArea[]; grid: HatchGrid },
+  lines?: PageLines,
 ): VectorImportPreview {
   const { result, mmPerUnit } = candidate;
   const floors = floor ? landFloorLayer(floor.areas, floor.grid, result.rooms, mmPerUnit, labels) : [];
@@ -112,11 +123,14 @@ export function previewVectorImport(
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
   const fixtureKinds = classifyFixtures(result.fixtures, roomNames, texts).map((c) => c.kind);
   const count = (kind: string) => plan.openings.filter((o) => o.kind === kind).length;
+  const electrical = lines ? readSheetElectrical(lines, plan.walls, mmPerUnit) : { symbols: [], links: [] };
+  const el = countElectrical(electrical);
   return {
     plan,
     names,
     fixtureKinds,
     floors,
+    electrical,
     found: {
       rooms: result.rooms.length,
       walls: plan.walls.length,
@@ -126,6 +140,8 @@ export function previewVectorImport(
       fixtures: fixtureKinds,
       floorRooms: floors.filter((f) => f.floor).length,
       floorZones: floors.reduce((n, f) => n + f.zones.length, 0),
+      electrical: el.kinds,
+      switchLinks: el.links,
     },
   };
 }
@@ -140,7 +156,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   // shapes came from; undo is one step because the commit is one.
   const importId = `vector-import-${Date.now()}`;
 
-  const { plan, names, floors } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor);
+  const { plan, names, floors, electrical } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor, opts.lines);
 
   // Centre the plan (walls + rooms) on the view.
   const xs = [...plan.walls.flatMap((w) => [w.x1, w.x2]), ...result.rooms.flatMap((r) => r.points.map((p) => p.x))];
@@ -204,12 +220,24 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
   const skip = new Set(opts.skipFixtureKinds ?? []);
   const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: plan.walls, walls, skip });
+  const el = electricalShapes(electrical, {
+    toPlan: (p) => ({ x: p.x * mmPerUnit, y: p.y * mmPerUnit }),
+    mmPerPt: mmPerUnit,
+    X,
+    Y,
+    planId,
+    importId,
+    zIndex: Math.max(99, ...objects.map((o) => o.zIndex ?? 0)),
+    planWalls: plan.walls,
+    wallShapes: walls,
+    skip: new Set(opts.skipElKinds ?? []),
+  });
 
   let doors = 0, passages = 0, windows = 0;
   transaction(opts.undoLabel, () => {
     commit(
       opts.undoLabel,
-      [...layer, ...rooms, ...walls, ...objects].map((shape) => ({ op: 'add' as const, shape })),
+      [...layer, ...rooms, ...walls, ...objects, ...el].map((shape) => ({ op: 'add' as const, shape })),
     );
     for (const o of plan.openings) {
       const opening = execute('opening.add', {
@@ -227,7 +255,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   });
 
   fitViewTo([...layer, ...rooms, ...walls]);
-  return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length };
+  return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length + el.length };
 }
 
 /**
@@ -286,35 +314,6 @@ function fixtureShapes(
       },
     }];
   });
-}
-
-/**
- * A fixture with its back to a wall is hosted by that wall, as if dropped there
- * by hand: it then shows in the wall view and follows the wall when it moves.
- * Position and rotation are derived the way the executor re-derives them, so
- * the first wall edit does not make it jump.
- */
-function onWall(shape: FloorMapShape, host: ReturnType<typeof hostWall>, walls: FloorMapShape[]): FloorMapShape {
-  const wall = host ? walls[host.wallIndex] : undefined;
-  if (!host || !wall) return shape;
-  const wallRelative = {
-    wallId: wall.id,
-    distanceFromWallStart: host.distanceFromWallStart,
-    perpendicularOffset: host.perpendicularOffset,
-    width: host.width,
-    depth: host.depth,
-    height: Number(shape.metadata?.elevationHeight) || 0,
-    elevationBottom: Number(shape.metadata?.elevationBottom) || 0,
-  };
-  const at = worldFromWallRelative(wallRelative, wall);
-  if (!at) return shape;
-  return {
-    ...shape,
-    wallRelative,
-    rotation: at.rotation,
-    coordinates: { points: [at.center, { x: at.center.x + 1, y: at.center.y + 1 }] },
-    metadata: { ...shape.metadata, placementX: at.center.x, placementY: at.center.y, rotation: at.rotation },
-  };
 }
 
 /** Frame the new plan, the same fit the zoom cluster's "Anpassa till ritningen" uses. */

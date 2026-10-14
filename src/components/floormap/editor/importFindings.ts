@@ -15,8 +15,9 @@
  */
 import type { FixtureKind } from '@/lib/vectorPlan/fixtures';
 import type { HatchRegion } from '@/lib/vectorPlan/hatch';
+import type { ElKind } from '@/lib/vectorPlan/symbols';
 
-export type FindingGroup = 'frame' | 'furnishing' | 'floor';
+export type FindingGroup = 'frame' | 'furnishing' | 'floor' | 'electrical';
 
 export interface ImportFinding {
   /** Stable id: what the dialog's ticks are keyed by. */
@@ -34,6 +35,8 @@ export interface ImportFinding {
   presence?: boolean;
   /** Set on furnishing rows: the kind the tick leaves out. */
   fixtureKind?: FixtureKind;
+  /** Set on electrical rows: the kind the tick leaves out. */
+  elKind?: ElKind;
   /** Numbers the label and outcome texts interpolate. */
   params?: Record<string, number>;
 }
@@ -51,12 +54,26 @@ export interface FoundInImport {
   /** Rooms whose own floor the hatch gives, and floor zones inside rooms. */
   floorRooms?: number;
   floorZones?: number;
+  /** Electrical symbols by kind, and lamps reached by a switch's line. */
+  electrical?: Partial<Record<ElKind, number>>;
+  switchLinks?: number;
 }
 
 export const FINDING_GROUPS: { id: FindingGroup; labelKey: string; label: string }[] = [
   { id: 'frame', labelKey: 'floormap.vectorImport.findings.groupFrame', label: 'Stommen' },
   { id: 'furnishing', labelKey: 'floormap.vectorImport.findings.groupFurnishing', label: 'Inredning' },
   { id: 'floor', labelKey: 'floormap.vectorImport.findings.groupFloor', label: 'Golv' },
+  { id: 'electrical', labelKey: 'floormap.vectorImport.findings.groupElectrical', label: 'El & belysning' },
+];
+
+/** Electrical rows in the order an electrician reads a sheet: light, then what switches it, then power. */
+const EL_ROWS: { kind: ElKind; key: string; label: string; outcome: string }[] = [
+  { kind: 'ceiling_lamp', key: 'elCeilingLamp', label: 'Taklampor', outcome: 'i taket, där de är ritade' },
+  { kind: 'downlight', key: 'elDownlight', label: 'Downlights', outcome: 'i taket, där de är ritade' },
+  { kind: 'spot_track', key: 'elSpotTrack', label: 'Spotskenor', outcome: 'i ritad längd' },
+  { kind: 'light_switch', key: 'elSwitch', label: 'Strömbrytare', outcome: 'på väggen, och vilka lampor varje brytare tänder' },
+  { kind: 'double_outlet', key: 'elDoubleOutlet', label: 'Dubbeluttag', outcome: 'på väggen, syns i väggvyn' },
+  { kind: 'single_outlet', key: 'elSingleOutlet', label: 'Enkeluttag', outcome: 'på väggen, syns i väggvyn' },
 ];
 
 /** Fixed order of furnishing kinds: the ones the drawing named first, the unnamed last. */
@@ -119,6 +136,9 @@ export function importFindings(found: FoundInImport): ImportFinding[] {
       fixtureKind: kind,
     });
   }
+  for (const r of EL_ROWS) {
+    rows.push({ ...row(`el:${r.kind}`, 'electrical', found.electrical?.[r.kind] ?? 0, r.key, r.label, r.outcome, true), elKind: r.kind });
+  }
   const landed = (found.floorRooms ?? 0) + (found.floorZones ?? 0);
   if (landed) {
     rows.push({
@@ -133,6 +153,11 @@ export function importFindings(found: FoundInImport): ImportFinding[] {
     });
   }
   return rows.filter((r) => r.count > 0);
+}
+
+/** The electrical kinds left out by the ticks. */
+export function skippedElKinds(findings: ImportFinding[], unticked: ReadonlySet<string>): ElKind[] {
+  return findings.filter((f) => f.elKind && unticked.has(f.id)).map((f) => f.elKind!);
 }
 
 /** Did the person leave the floor out? */

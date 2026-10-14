@@ -44,7 +44,7 @@ import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
 import { commitVectorImport, previewVectorImport } from './vectorImport';
-import { floorsSkipped, hasFloorPatterns, importFindings, skippedKinds } from './importFindings';
+import { floorsSkipped, hasFloorPatterns, importFindings, skippedElKinds, skippedKinds } from './importFindings';
 import { ImportFindingsList } from './ImportFindingsList';
 import { commitFloorOverlay, previewFloorOverlay } from './sheetOverlay';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -247,7 +247,7 @@ const VectorImportDialog = ({
   // What the chosen scale would place, counted the way the commit places it.
   const findings = useMemo(() => {
     if (!candidate || !page) return [];
-    const preview = previewVectorImport(candidate, page.labels, roomFallbackName, page.floor);
+    const preview = previewVectorImport(candidate, page.labels, roomFallbackName, page.floor, page.lines);
     return importFindings({
       ...preview.found,
       floorPatterns: hasFloorPatterns(page.hatch, candidate.result.rooms, candidate.mmPerUnit),
@@ -256,12 +256,12 @@ const VectorImportDialog = ({
   const overlay = useMemo(() => {
     if (!candidate || !page) return null;
     const { shapes, currentPlanId } = useFloorMapStore.getState();
-    return previewFloorOverlay(candidate, page.floor, page.labels, shapes.filter((s) => s.planId === currentPlanId));
+    return previewFloorOverlay(candidate, page.floor, page.labels, shapes.filter((s) => s.planId === currentPlanId), page.lines);
   }, [candidate, page]);
   const floorOnly = overlay !== null && !wholeSheet;
   const placedCount = (id: string) => findings.find((f) => f.id === id)?.count ?? 0;
   const objectCount = findings
-    .filter((f) => f.fixtureKind && !unticked.has(f.id))
+    .filter((f) => (f.fixtureKind || f.elKind) && !unticked.has(f.id))
     .reduce((sum, f) => sum + f.count, 0);
   const toggleFinding = (id: string, included: boolean) =>
     setUnticked((prev) => {
@@ -291,8 +291,14 @@ const VectorImportDialog = ({
   const placeFloor = () => {
     if (!overlay) return;
     const { shapes, currentPlanId } = useFloorMapStore.getState();
-    const n = commitFloorOverlay(overlay, shapes.filter((s) => s.planId === currentPlanId), t('floormap.vectorImport.floorUndo', 'Golv ur ritningen'));
-    toast.success(t('floormap.vectorImport.floorAdded', 'Golvet ur ritningen ligger nu i {{rooms}} rum', { rooms: n }));
+    const n = commitFloorOverlay(overlay, shapes.filter((s) => s.planId === currentPlanId), t('floormap.vectorImport.floorUndo', 'Golv ur ritningen'), currentPlanId || undefined);
+    toast.success(
+      n.electrical && !n.rooms
+        ? t('floormap.vectorImport.elAdded', 'Lade in {{electrical}} el-objekt ur ritningen', n)
+        : n.electrical
+        ? t('floormap.vectorImport.sheetAdded', 'Lade in {{electrical}} el-objekt och golv i {{rooms}} rum ur ritningen', n)
+        : t('floormap.vectorImport.floorAdded', 'Golvet ur ritningen ligger nu i {{rooms}} rum', n),
+    );
     onClose();
   };
 
@@ -333,6 +339,8 @@ const VectorImportDialog = ({
       skipFixtureKinds: skippedKinds(findings, unticked),
       floor: page.floor,
       skipFloors: floorsSkipped(unticked),
+      lines: page.lines,
+      skipElKinds: skippedElKinds(findings, unticked),
     });
     setPlacing(false);
     toast.success(
@@ -412,13 +420,29 @@ const VectorImportDialog = ({
                 <label className="flex items-start gap-2 text-sm">
                   <RadioGroupItem value="floor" className="mt-0.5" data-testid="vector-import-mode-floor" />
                   <span className="flex min-w-0 flex-col">
-                    <span>{t('floormap.vectorImport.modeFloor', 'Lägg golvet på planen du har')}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {t('floormap.vectorImport.modeFloorHint', '{{rooms}} rum får golv, med {{zones}} golvzoner där golvet byter. Väggar och rum ändras inte.', {
-                        rooms: overlay.rooms.length,
-                        zones: overlay.floorZones,
-                      })}
+                    <span>
+                      {overlay.rooms.length && overlay.elSymbols
+                        ? t('floormap.vectorImport.modeFloorAndEl', 'Lägg golvet och elen på planen du har')
+                        : overlay.elSymbols
+                          ? t('floormap.vectorImport.modeEl', 'Lägg elen på planen du har')
+                          : t('floormap.vectorImport.modeFloor', 'Lägg golvet på planen du har')}
                     </span>
+                    {overlay.rooms.length > 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        {t('floormap.vectorImport.modeFloorHint', '{{rooms}} rum får golv, med {{zones}} golvzoner där golvet byter. Väggar och rum ändras inte.', {
+                          rooms: overlay.rooms.length,
+                          zones: overlay.floorZones,
+                        })}
+                      </span>
+                    )}
+                    {overlay.elSymbols > 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        {t('floormap.vectorImport.modeElHint', '{{symbols}} lampor, uttag och brytare läggs in där de är ritade, och brytarna tänder sina {{links}} lampor. Väggar och rum ändras inte.', {
+                          symbols: overlay.elSymbols,
+                          links: overlay.elLinks,
+                        })}
+                      </span>
+                    )}
                   </span>
                 </label>
                 <label className="flex items-start gap-2 text-sm">
@@ -476,7 +500,11 @@ const VectorImportDialog = ({
           <Button data-testid="vector-import-confirm" onClick={() => void place()} disabled={!candidate || placing}>
             {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {floorOnly
-              ? t('floormap.vectorImport.confirmFloor', 'Lägg golvet i {{rooms}} rum', { rooms: overlay.rooms.length })
+              ? overlay.elSymbols && !overlay.rooms.length
+                ? t('floormap.vectorImport.confirmEl', 'Lägg in {{symbols}} el-objekt', { symbols: overlay.elSymbols })
+                : overlay.elSymbols
+                ? t('floormap.vectorImport.confirmSheet', 'Lägg in {{symbols}} el-objekt och golv i {{rooms}} rum', { symbols: overlay.elSymbols, rooms: overlay.rooms.length })
+                : t('floormap.vectorImport.confirmFloor', 'Lägg golvet i {{rooms}} rum', { rooms: overlay.rooms.length })
               : findings.length
               ? t('floormap.vectorImport.confirmCounts', 'Lägg in {{rooms}} rum, {{walls}} väggar och {{objects}} objekt', {
                   rooms: placedCount('rooms'),
