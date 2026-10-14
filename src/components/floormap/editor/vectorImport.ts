@@ -134,7 +134,7 @@ export function previewVectorImport(
     found: {
       rooms: result.rooms.length,
       walls: plan.walls.length,
-      doors: count('door'),
+      doors: count('door') + count('sliding'),
       passages: count('passage'),
       windows: count('window'),
       fixtures: fixtureKinds,
@@ -248,7 +248,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
         importId,
       });
       if (!opening) continue;
-      if (o.kind === 'door') doors++;
+      if (o.kind === 'door' || o.kind === 'sliding') doors++;
       else if (o.kind === 'window') windows++;
       else passages++;
     }

@@ -34,10 +34,10 @@ export interface PlanOpening {
   /** Centre along the wall, 0–1 from (x1, y1). */
   t: number;
   widthMm: number;
-  kind: 'door' | 'passage' | 'window';
+  kind: 'door' | 'sliding' | 'passage' | 'window';
 }
 
-type LineMm = { x1: number; y1: number; x2: number; y2: number };
+type LineMm = { x1: number; y1: number; x2: number; y2: number; sliding?: true };
 
 const PARALLEL_COS = Math.cos((2 * Math.PI) / 180);
 /** Collinear pieces closer than this join: the gap is a crossing wall. */
@@ -663,7 +663,8 @@ export function toPlanWalls(
   seatTees(bridged.walls);
   const walls = splitAtJunctions(bridged.walls.filter((w) => len(w) >= MIN_WALL_MM));
   const openings = dedupeOpenings(walls, [
-    ...hostOpenings(walls, doors, 'door', hostReachMm),
+    ...hostOpenings(walls, doors.filter((d) => !d.sliding), 'door', hostReachMm),
+    ...hostOpenings(walls, doors.filter((d) => d.sliding), 'sliding', hostReachMm),
     ...hostOpenings(walls, [...passages, ...bridged.passages], 'passage', hostReachMm).map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
     ...hostOpenings(walls, banded.windows, 'window'),
   ]);

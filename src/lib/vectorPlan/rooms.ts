@@ -13,6 +13,7 @@
 import type { ArcEnds, Segment } from './segments.ts';
 import { findFixtures, type Fixture } from './fixtureShapes.ts';
 import { simplifyRing } from './simplifyRing.ts';
+import { dropDimensionLines, slidingDoorOpenings, splitChainsAtJambs } from './annotations.ts';
 import { Grid, THIN, WALL, OUTSIDE_SEAL_MM, lineQuad, labelRegions, outsideMask, traceOutline } from './roomRaster.ts';
 
 export { traceOutline };
@@ -396,15 +397,18 @@ function alongAny(quad: Point[], chains: Line[]): boolean {
 
 /** Does a solid line carry on from the point at t along `c`, in line with it? */
 function continuesAt(c: Line, t: number, solid: Line[], TOUCH = 20): boolean {
-  const px = c.ax + c.ux * t, py = c.ay + c.uy * t;
   return solid.some((l) => {
     if (Math.abs(l.ux * c.ux + l.uy * c.uy) < PARALLEL_COS) return false;
     if (Math.abs((l.ax - c.ax) * -c.uy + (l.ay - c.ay) * c.ux) > TOUCH) return false;
     const t0 = (l.ax - c.ax) * c.ux + (l.ay - c.ay) * c.uy;
     const t1 = (l.bx - c.ax) * c.ux + (l.by - c.ay) * c.uy;
     const [lo, hi] = [Math.min(t0, t1), Math.max(t0, t1)];
-    // Ends at the point and runs away from the opening, not through it.
-    return t === 0 ? Math.abs(hi - t) < TOUCH && lo < t - TOUCH : Math.abs(lo - t) < TOUCH && hi > t + TOUCH;
+    // Ends at the point and runs away from the opening, not through it. A
+    // face may overshoot the jamb a little into the opening (rev E: 50 mm).
+    const OVERSHOOT = 3 * TOUCH;
+    return t === 0
+      ? hi > t - TOUCH && hi < t + OVERSHOOT && lo < t - TOUCH
+      : lo < t + TOUCH && lo > t - OVERSHOOT && hi > t + TOUCH;
   });
 }
 
@@ -608,8 +612,8 @@ export function polygonArea(pts: Point[]): number {
 
 export interface DetectResult {
   walls: WallStrip[];
-  /** Door openings, as the threshold line (one edge of the opening), mm. */
-  doors: { x1: number; y1: number; x2: number; y2: number }[];
+  /** Door openings, as the threshold line (one edge of the opening), mm. A sliding door has no swing. */
+  doors: { x1: number; y1: number; x2: number; y2: number; sliding?: true }[];
   /** Swingless openings from jamb to jamb in a wall that stays (passages), mm. */
   passages: { x1: number; y1: number; x2: number; y2: number }[];
   rooms: DetectedRoom[];
@@ -642,10 +646,11 @@ export function detectPlan(
   const isFrame = (s: Segment) =>
     (s.loop !== undefined && s.loop.w > 0.7 * page.width && s.loop.h > 0.7 * page.height) ||
     Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > 0.9 * Math.min(page.width, page.height);
-  const lines = segments
+  const drawn = segments
     .filter((s) => !isFrame(s))
     .map((s) => toLine(s, mmPerUnit))
     .filter((l): l is Line => l !== null);
+  const lines = dropDimensionLines(drawn, 6 * mmPerUnit);
   markObjectCopies(lines);
   const { chains, dashes } = dashChains(lines, o);
   // Swing ink: curves, and short strokes that are NOT part of a straight dashed
@@ -666,7 +671,7 @@ export function detectPlan(
   const jambLines = [...found.flatMap((f) => [f.line, f.partner]), ...lines.filter((l) => l.len >= o.minFaceMm && !l.object)];
   const jambs = jambLines.flatMap((l) => [{ x: l.ax, y: l.ay }, { x: l.bx, y: l.by }]);
   const atJamb = (x: number, y: number) => jambs.some((j) => Math.hypot(j.x - x, j.y - y) < 150);
-  const jambToJamb = chains.filter((c) => c.len >= o.minOpeningMm && atJamb(c.ax, c.ay) && atJamb(c.bx, c.by));
+  const jambToJamb = splitChainsAtJambs(chains, lines.filter((l) => !dashes.has(l)), o.minOpeningMm).filter((c) => c.len >= o.minOpeningMm && atJamb(c.ax, c.ay) && atJamb(c.bx, c.by));
   const doorways = jambToJamb.filter((c) => c.len <= o.maxDoorMm && ((o.doorwayLayer !== null && c.layer === o.doorwayLayer) || isDoorway(c, swingInk, o.maxSwingRatio)));
   // A swingless opening in a wall that stays is still the rooms' boundary
   // (Carl 2026-10-08: a room ends at the wall's line, not at its door). It is
@@ -686,6 +691,8 @@ export function detectPlan(
   const grid = new Grid(page.width * mmPerUnit, page.height * mmPerUnit, o.cellMm);
   for (const f of found) grid.fillConvex(f.quad);
   for (const b of bridges) if (b.isDoor) grid.fillConvex(b.quad);
+  const sliding = slidingDoorOpenings(lines.filter((l) => !dashes.has(l)), o);
+  for (const q of sliding) grid.fillConvex(q);
   // One threshold edge is enough to close a door; it needs no partner. When
   // both edges are drawn, the sliver between them is the door itself — filled,
   // so it cannot connect whatever lies at its ends.
@@ -707,7 +714,7 @@ export function detectPlan(
   const atDoor = new Set<number>();
   const doorLines = [
     ...passages.map((d) => [{ x: d.ax, y: d.ay }, { x: d.bx, y: d.by }]),
-    ...bridges.filter((b) => b.isDoor).map((b) => b.quad).map((q) => [
+    ...[...bridges.filter((b) => b.isDoor).map((b) => b.quad), ...sliding].map((q) => [
       { x: (q[0].x + q[3].x) / 2, y: (q[0].y + q[3].y) / 2 },
       { x: (q[1].x + q[2].x) / 2, y: (q[1].y + q[2].y) / 2 },
     ]),
@@ -777,7 +784,10 @@ export function detectPlan(
   return {
     walls: strips,
     fixtures,
-    doors: doorways.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
+    doors: [
+      ...doorways.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
+      ...sliding.map((q) => ({ x1: (q[0].x + q[3].x) / 2, y1: (q[0].y + q[3].y) / 2, x2: (q[1].x + q[2].x) / 2, y2: (q[1].y + q[2].y) / 2, sliding: true as const })),
+    ],
     passages: openings.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
     rooms,
     bodies: [...bodyIds]

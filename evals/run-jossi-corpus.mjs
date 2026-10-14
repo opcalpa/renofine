@@ -22,6 +22,8 @@ const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-
 const RUNS = [
   { name: 'Layout rev A — rummens nivå 1-grind', cmd: ['evals/run-floorplan-vector.mjs', path.join(FALL_A, 'testfall/A-layout-revA.pdf')], section: ['Nivå 1', 'GRIND'] },
   { name: 'Layout rev A — inredning', cmd: ['evals/run-floorplan-vector.mjs', path.join(FALL_A, 'testfall/A-layout-revA.pdf')], score: /(\d+) av (\d+) träffar/ },
+  // Rev E is a later design than rev A: rev A's facit is a yardstick here, not the truth (balcony, bathroom, WC moved).
+  { name: 'Layout rev E — rum ±10 % mot rev A', cmd: ['evals/run-floorplan-vector.mjs', sheet('Layout')], score: /varje rum ±10 %\s+(\d+) av (\d+)/ },
   { name: 'Golv — golvfakta per rum/zon', cmd: ['evals/run-floor-layer.mjs', sheet('Flooring'), '--facit', 'evals/corpus/jossi-flooring.floor.json'], score: /(\d+) av (\d+)$/m },
   { name: 'El — antal per sort', cmd: ['evals/run-electrical.mjs', sheet('Ceiling'), '--facit', 'evals/corpus/jossi-ceiling.el.json'], count: /✅ (?!koppling)/g, total: /[✅❌] (?!koppling)/g },
   { name: 'El — kopplingar brytare→lampa', cmd: ['evals/run-electrical.mjs', sheet('Ceiling'), '--facit', 'evals/corpus/jossi-ceiling.el.json'], score: /kopplingar (\d+) av (\d+)/ },
