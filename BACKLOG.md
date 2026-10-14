@@ -13119,6 +13119,12 @@ kommer ur samma data. Analys `docs/vaggvyn-som-universellt-verktyg-2026-10.md` �
 en måttsatt vy, och ön är standardfrågan i varje nytt kök. Steg 1 är litet; steg 2 väntar på en
 efterfrågan.
 
+**Steg 1 klart 2026-10-14 natt (2bcfbbe6):** `elevation/freeObjects.ts` (ren) + `ElevationFreeObjects.tsx`. Objekt utan
+`wallRelative` och utan värd, vars mitt ligger i rummet och som står inom halva rummets djup från väggen, projiceras på
+vyns linje efter hörnen; närmast ritas överst. Egen grammatik när fronten vetter mot vyn, annars enkel låda (sidan).
+Klick markerar, dubbelklick öppnar Objektdetaljer, ingen dragning (de sitter inte på väggen). e2e
+`planner-elevation-free-objects`. **Kvar:** skåp på sidoväggarna i snitt, steg 2 (snittlinje A–A).
+
 ---
 id: elevation-height-labels-on-demand
 status: done
