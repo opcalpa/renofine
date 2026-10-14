@@ -13847,6 +13847,20 @@ badrum/WC på bladet och skriv ett eget rev E-facit innan fler regler.
 Skjutdörrarna landar som `openingKind: 'sliding'` (rak linje i väggen, ingen båge): rev E 4 skjutdörrar + 5 slagdörrar.
 **Fynd i appen (fanns före ändringen, ej fixat):** efter import av rev E lägger planeraren till ett rum utöver importens
 (Rum 10, 0,9 m²) och öppnar "Namnge rummet" direkt; rev A gör det inte. Troligen ett rum som planeraren sluter ur väggarna.
+**Rev E pass 2, 2026-10-14 sen kväll (arbetshästen):** 5 av 9 mot rev A (var 4), plus två balkonger som egna rum.
+Rev E är en **platt export**: inga lager, inga fyllningar, alla linjer 0,72 pt — bara geometrin skiljer vägg från möbel.
+Byggt: (1) **balkong** = ficka utan dörr, 1–15 m², ≥ 40 % av kanten mot ute, minst 1,5× mer mot ute än mot rum och ≥ 15 %
+mot ett rum (genom fasaden) → eget rum `kind: 'balcony'`, namnet "Balkong" (`floormap.vectorImport.balconyFallback`),
+räknas inte i skalförslaget (vid fel skala liknar varje kantficka en balkong: 17 "balkonger" vid 1:200 innan det spärrades).
+(2) **väggsida måste vara förankrad i båda ändar** (bara PDF:er utan lager; lagren sköter det annars): hyllor och cisternlåda
+i WC:n slutar i luften → WC 0,9 ✅, badrum 2,1 → 3,4. (3) **kompakt slinga** (< 1 m, < 2:1, t.ex. toaletten 280 × 430) är
+aldrig en väggsida. (4) Skalförslagets modulledning 3× → 2,5× (rev E 28/40 vid 1:20 mot 11/46 vid 1:25 = 2,9×).
+Mätt på alla åtta Jossi-blad: alla planblad föreslås 1:20 som förut. Fällor på vägen: "slinga måste vara smal" slog ut
+köksbladets L-formade väggslingor (1:20 → 1:25); "kompakta slingor = inredning" slog ut rev A:s korridorvägg.
+**Kvar:** Badrum 3,4 mot 4,3 (badkarsnischen 3741–3861 är en riktig 120 mm-vägg i båda revisionerna — kolla facit),
+Korridor 9,7 mot 12,3 (tvättnischen 0,8 blir eget rum), Hall 2 4,6 mot 5,3, Kök 38,8 mot rev A:s 43,7 (rev A:s egen
+körning ger 39,8 — balkongen hörde aldrig till köket; facit är rev A, inte rev E). Balkongerna hamnar där räckena är ritade:
+ovanför Rum 1 och Rum 3 vid de sneda fasaderna — Carl sa "ovanför Rum 2 och vardagsrummet", stäm av.
 
 ---
 id: show-menu-groups-and-detail
