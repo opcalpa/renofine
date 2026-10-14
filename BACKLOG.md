@@ -13493,7 +13493,7 @@ verktyg, inte appen; kvar som fynd är bara att rimlighetsgräns saknas (F212).
 Ej testat (→ varv 4): F216 hörndragning/snäpp 0/45/90°, Shift-klick, Shift-rotera, Mellanslag+dra, skriva längd under ritning;
 F207 rita vidare i "Min ritning" + ladda om (rektangelverktyget skapade inget rum i smal panel, osäker).
 Föreslagen ordning för varv 3:
-a. Gäst-spara (hör till `guest-can-draw`): F201 dialogen säger "vi mejlar en länk", men man blir inloggad direkt i ett konto; ordet konto
+a. ✅ KLAR 14 okt (F202-paketet, se beslutet nedan). Gäst-spara (hör till `guest-can-draw`): F201 dialogen säger "vi mejlar en länk", men man blir inloggad direkt i ett konto; ordet konto
    står aldrig. F202 inloggad utan att öppna mejlet, så vem som helst kan skapa konto på någon annans adress (följd av
    `mailer_autoconfirm=true`); efter utloggning visar /auth lösenord, ingen "mejla länken igen". F203 "Min ritning" innehåller hela
    Vasastan-demot plus besökarens rum, utan att det sägs. **F202 = beslut hos Carl** (se nedan).
