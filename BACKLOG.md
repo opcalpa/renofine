@@ -13554,7 +13554,7 @@ känslan; troligen fokus/övergång i `ToolController`) · CW-F21 dörr/fönster
 Ångra, lämnar rum vid Avbryt · CW-F23 Cmd+D lägger kopian diagonalt · CW-F13 drag från paletten ibland inget.
 Vakt: e2e "gyllene vägen" med bara tangentbord och mus (rita rum → skriv mått → dörr → fönster → tre skåp → Ångra ×10 → Gör om ×10
 → ladda om), körs i CI vid varje push. Invariant: tangenter i ett aktivt verktyg når aldrig sidan.
-**Pass 2, rummet och väggarna är EN sak (2–3 dagar).** F208 PDF-importerade väggar är inte kopplade till rummen · CW-F12 Delete
+**Pass 2, rummet och väggarna är EN sak (2–3 dagar).** ✅ 14 okt: F208 (41fe3b4b, fritt rum följer väggen + importen sluter glapp i linje och sätter T på mittlinjen; Jossis Layout 7/7 rum följer), CW-F12 (095d1a39, rummets egna väggar raderas med), C-F33 (8cc0fe02, rum kopieras med väggar och öppningar, inklistring bredvid), F212 (084f3686, 10 mm–200 m), dold bugg: koppling till projektrum nollade golvet i alla rum (2266de25, split-merge grön igen). Vakt: `tests/unit/editorFuzz.test.ts` (25 frön × 60 steg, fem invarianter, motprov: fångar brutet Ångra). Kvar: C-F03 mått = insida (designval), detekteringskvalitet i PDF-importen (45 lösa ändar på Layout-bladet, parallella väggpar) → eget kort vid behov. F208 PDF-importerade väggar är inte kopplade till rummen · CW-F12 Delete
 på rum lämnar väggarna · C-F33 rum faller bort tyst vid kopiering · F212 rimlighetsgräns på mått (max 200 m, min 100 mm, och ett
 mått som skär ett annat rum säger till) · C-F03 skrivet mått = insida, med vald sida synlig.
 Vakt: fuzz-test över `executor` (slumpade sekvenser av commit/undo/redo/paste/delete över `commands.ts`) som efter varje steg

@@ -46,6 +46,14 @@ await build({
   // Node's ESM bundle needs `require` for the odd CommonJS dependency.
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
   logLevel: 'error',
+  plugins: [
+    {
+      name: 'i18n-stub',
+      setup(b) {
+        b.onResolve({ filter: /^@\/i18n\/config$/ }, () => ({ path: path.join(root, 'scripts/unit-test-stubs/i18n.mjs') }));
+      },
+    },
+  ],
 });
 
 const files = fs.readdirSync(outDir).filter((f) => f.endsWith('.mjs')).map((f) => path.join(outDir, f));
