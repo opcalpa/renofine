@@ -13465,7 +13465,7 @@ Andra Cowork-varvet (`uppdrag-2.md`, Lena med Jossis blad i `jossi-blad/`, reste
 5. C-F07 + CW-F20 — enheter: fot/tum på engelsk webbläsare, "3.45 m" med punkt, måttkedja utan enhet, planen i mm. C-F06/F20 decimaler.
 6. Mobil: C-F35/F36 toppraden flödar över, tryck+drag flyttar rummet · CW-F25 inga mått, dörr/fönster syns inte · CW-F26 Post-it markerar rummet i st f att placera · CW-F27 dubbel kontur runt väggar.
 7. Fult: CW-F08 mättade rumsfärger som standard (bryter "Gör inget fult").
-8. C-F18/F19 — Mängder drar inte av golvlist bakom skåp (11,3 m i st f ~8,3); bänkskiva, stänkskydd, sockel saknas. C-F21 "1 bitar". (CW-F19: Mängder nås bara via dubbelklick.)
+8. ✅ delvis 14 okt (91a0004a): C-F18 golvlist bakom skåp, C-F20 en decimal, C-F21 "1 bit". KVAR: C-F19, CW-F19. C-F18/F19 — Mängder drar inte av golvlist bakom skåp (11,3 m i st f ~8,3); bänkskiva, stänkskydd, sockel saknas. C-F21 "1 bitar". (CW-F19: Mängder nås bara via dubbelklick.)
 9. Resten: C-F04, C-F08, C-F10 (3D-krasch tar hela planeraren), C-F28, C-F29, C-F32, C-F33; CW-F04/F05/F06/F07/F10/F13/F17/F22/F24 (flera märkta osäker → återskapa före kort). CW-F22 = adress skapas ur projektnamnet, kolla som datafel.
 
 **Cowork varv 2 (14 okt, `rapport-cowork-2.md`, F101–F126: 0 blockerar, 10 irriterar, 10 fula, 6 saknas).** Bra: vektorimporten lägger
