@@ -13826,6 +13826,12 @@ garderobslinjen; Layout rev E ger 7 rum / 67 m² mot rev A:s 9 / 90. Förslag: b
 skulle vika, men som ligger utanför fasaden (bortom en väggremsa från målet, mot ute) → eget rum, typ balkong;
 och skjutdörren som eget kort. Mät båda mot rev E med facit från rev A. Rasterkoden flyttad till
 `roomRaster.ts` som förberedelse (rooms.ts var på 1000 rader).
+**Mätt 2026-10-14 natt:** rev E har måttkedjor inne i rummen ("2000", "3590", "2080", "2630": tunn linje med ett
+snedstreck i 45° vid varje ände, strecket 3,4 pt innanför linjens ände). De läses som väggar: Rum 1 delas av "2630"
+och en remsa skärs av Rum 2. En måttfilterregel (snedstreck ±15° kring 45°, mitt på linjen inom 6 pt från änden) hittar
+85 måttlinjer på rev E och 41 på kök/badrum, 0 på rev A/golv/el. **Men** att ta bort dem ger rev E 2 rum (87 + 2 m²):
+måttlinjerna stängde av en slump öppningar som rumsletaren inte stänger själv (skjutdörrarna). Ordning: öppningarna
+först (skjutdörr = två tunna överlappande blad i en glipa), sedan måttfiltret. Regeln ligger i sessionens historik.
 
 ---
 id: show-menu-groups-and-detail
