@@ -13,11 +13,12 @@ import { KITCHEN_OBJECTS } from '@/components/floormap/objectLibrary/definitions
 import { PLUMBING_OBJECTS } from '@/components/floormap/objectLibrary/definitions/plumbing';
 import { FURNITURE_OBJECTS } from '@/components/floormap/objectLibrary/definitions/furniture';
 import { HEATING_OBJECTS } from '@/components/floormap/objectLibrary/definitions/heating';
+import { BUILDING_OBJECTS } from '@/components/floormap/objectLibrary/definitions/building';
 import { CUSTOM_OBJECTS } from '@/components/floormap/objectLibrary/definitions/custom';
 import { elevationPrims, planPrims } from '@/components/floormap/objectLibrary/grammar/rules';
 import type { Prim } from '@/components/floormap/objectLibrary/grammar/types';
 
-const ALL = [...ELECTRICAL_OBJECTS, ...KITCHEN_OBJECTS, ...PLUMBING_OBJECTS, ...FURNITURE_OBJECTS, ...HEATING_OBJECTS, ...CUSTOM_OBJECTS];
+const ALL = [...ELECTRICAL_OBJECTS, ...KITCHEN_OBJECTS, ...PLUMBING_OBJECTS, ...FURNITURE_OBJECTS, ...HEATING_OBJECTS, ...BUILDING_OBJECTS, ...CUSTOM_OBJECTS];
 
 const lookup = (dict: unknown, key: string) =>
   key.split('.').reduce<unknown>((node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined), dict);

@@ -10,6 +10,7 @@
 
 import { bathElevation, bathOverheadPlan, bathPlan, isBathSpec } from './bathRules';
 import { heatElevation, heatPlan, isHeatSpec } from './heatRules';
+import { buildingElevation, buildingPlan, isBuildingSpec } from './buildingRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
@@ -131,6 +132,7 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
     default:
       if (isBathSpec(spec)) return bathPlan(spec, { w, d });
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
+      if (isBuildingSpec(spec)) return buildingPlan(spec, { w, d });
       return furniturePlan(spec, { w, d });
   }
 }
@@ -351,6 +353,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     default:
       if (isBathSpec(spec)) return bathElevation(spec, { w, d: h });
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
+      if (isBuildingSpec(spec)) return buildingElevation(spec, { w, d: h });
       return furnitureElevation(spec, { w, d: h }, ctx.handle);
   }
 }

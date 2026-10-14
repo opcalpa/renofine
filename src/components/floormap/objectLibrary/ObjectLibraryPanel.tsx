@@ -10,7 +10,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Plug, Droplets, Sofa, ChevronDown, ChevronRight, ChefHat, PencilRuler, Heater } from 'lucide-react';
+import { Search, Plug, Droplets, Sofa, ChevronDown, ChevronRight, ChefHat, PencilRuler, Heater, BrickWall } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -22,6 +22,7 @@ import { KITCHEN_OBJECTS } from './definitions/kitchen';
 import { PLUMBING_OBJECTS } from './definitions/plumbing';
 import { FURNITURE_OBJECTS } from './definitions/furniture';
 import { HEATING_OBJECTS } from './definitions/heating';
+import { BUILDING_OBJECTS } from './definitions/building';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { GrammarSvg, elevationPrims, planPrims } from './grammar';
 import { MissingObjectRequest } from './MissingObjectRequest';
@@ -57,6 +58,12 @@ const CATEGORIES: Array<{
     nameKey: 'objectLibrary.categories.hvac',
     icon: <Heater className="h-4 w-4" />,
     objects: HEATING_OBJECTS,
+  },
+  {
+    id: 'structure',
+    nameKey: 'objectLibrary.categories.structure',
+    icon: <BrickWall className="h-4 w-4" />,
+    objects: BUILDING_OBJECTS,
   },
   {
     id: 'furniture',

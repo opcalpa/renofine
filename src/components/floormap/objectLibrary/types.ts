@@ -20,6 +20,7 @@ export type ObjectCategory =
   | 'windows'
   | 'hvac'
   | 'lighting'
+  | 'structure'
   | 'custom';
 
 export type WallAttachmentSide = 'interior' | 'exterior' | 'both' | 'none';

@@ -5680,7 +5680,8 @@
       "windows": "Fönster",
       "hvac": "Värme & ventilation",
       "lighting": "Belysning",
-      "custom": "Eget / DIY"
+      "custom": "Eget / DIY",
+      "structure": "Byggdelar"
     }
   },
   "objects": {
@@ -5757,6 +5758,12 @@
       "wardrobe": "G",
       "washer": "TM",
       "dryer": "TT"
+    },
+    "structure": {
+      "pillar": "Pelare, rund",
+      "pillarHalf": "Pelare, halvrund",
+      "fireplace": "Öppen spis",
+      "fireplaceCorner": "Öppen spis i hörn"
     }
   },
   "intake": {

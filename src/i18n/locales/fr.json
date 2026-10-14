@@ -5952,7 +5952,8 @@
       "windows": "Fenêtres",
       "hvac": "Chauffage et ventilation",
       "lighting": "Éclairage",
-      "custom": "Personnalisé / bricolage"
+      "custom": "Personnalisé / bricolage",
+      "structure": "Éléments de construction"
     }
   },
   "objects": {
@@ -6028,6 +6029,12 @@
       "wardrobe": "PL",
       "washer": "LL",
       "dryer": "SL"
+    },
+    "structure": {
+      "pillar": "Colonne ronde",
+      "pillarHalf": "Demi-colonne",
+      "fireplace": "Cheminée ouverte",
+      "fireplaceCorner": "Cheminée d'angle"
     }
   },
   "intake": {

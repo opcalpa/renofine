@@ -5952,7 +5952,8 @@
       "windows": "Fenster",
       "hvac": "Heizung & Lüftung",
       "lighting": "Beleuchtung",
-      "custom": "Individuell / DIY"
+      "custom": "Individuell / DIY",
+      "structure": "Bauteile"
     }
   },
   "objects": {
@@ -6028,6 +6029,12 @@
       "wardrobe": "KL",
       "washer": "WM",
       "dryer": "TR"
+    },
+    "structure": {
+      "pillar": "Säule, rund",
+      "pillarHalf": "Säule, halbrund",
+      "fireplace": "Offener Kamin",
+      "fireplaceCorner": "Eckkamin"
     }
   },
   "intake": {

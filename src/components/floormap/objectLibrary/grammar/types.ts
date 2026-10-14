@@ -66,7 +66,12 @@ export type GrammarSpec =
   /** Full-height doors, one code. `doors` omitted = one per ≤ 600 mm. */
   | { kind: 'wardrobe'; doors?: number }
   /** Open shelving. `shelves` omitted = one per ~380 mm of height. */
-  | { kind: 'shelf'; shelves?: number };
+  | { kind: 'shelf'; shelves?: number }
+  // Building parts — part of the house, not furnishing: drawn on the tone like built-ins.
+  /** A column, round (Ø = the smaller side) or `half`: a half round with its flat side on the wall. */
+  | { kind: 'pillar'; half?: boolean }
+  /** Open fireplace: the hearth's opening at the front; `corner` stands in a corner, front cut at 45°. */
+  | { kind: 'fireplace'; corner?: boolean };
 
 export type GrammarKind = GrammarSpec['kind'];
 

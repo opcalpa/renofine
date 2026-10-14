@@ -12,7 +12,7 @@ import type { GrammarSpec } from '../../objectLibrary/grammar/types';
 import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
 
 /** Kinds whose wall-view drawing IS their front; the rest (a sofa, a sink) keep a plain box. */
-const FRONTED = new Set(['cabinet', 'appliance', 'wardrobe', 'shelf', 'radiator', 'radiatorCover', 'mirror', 'flushPlate', 'towelRail']);
+const FRONTED = new Set(['cabinet', 'appliance', 'wardrobe', 'shelf', 'radiator', 'radiatorCover', 'mirror', 'flushPlate', 'towelRail', 'fireplace']);
 const PX_PER_MM = 0.6;
 const MAX_PX = 1536;
 

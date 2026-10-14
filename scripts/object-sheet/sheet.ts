@@ -9,6 +9,7 @@ import { KITCHEN_OBJECTS } from '@/components/floormap/objectLibrary/definitions
 import { PLUMBING_OBJECTS } from '@/components/floormap/objectLibrary/definitions/plumbing';
 import { FURNITURE_OBJECTS } from '@/components/floormap/objectLibrary/definitions/furniture';
 import { HEATING_OBJECTS } from '@/components/floormap/objectLibrary/definitions/heating';
+import { BUILDING_OBJECTS } from '@/components/floormap/objectLibrary/definitions/building';
 import { CUSTOM_OBJECTS } from '@/components/floormap/objectLibrary/definitions/custom';
 import { elevationPrims, planPrims } from '@/components/floormap/objectLibrary/grammar/rules';
 import { fillColor, primPath } from '@/components/floormap/objectLibrary/grammar/toSymbol';
@@ -16,7 +17,7 @@ import { CODE_FALLBACK, OBJECT_STYLE } from '@/components/floormap/objectLibrary
 import type { Prim } from '@/components/floormap/objectLibrary/grammar/types';
 import type { SVGSymbol, UnifiedObjectDefinition } from '@/components/floormap/objectLibrary/types';
 
-const ALL = [...ELECTRICAL_OBJECTS, ...KITCHEN_OBJECTS, ...PLUMBING_OBJECTS, ...FURNITURE_OBJECTS, ...HEATING_OBJECTS, ...CUSTOM_OBJECTS];
+const ALL = [...ELECTRICAL_OBJECTS, ...KITCHEN_OBJECTS, ...PLUMBING_OBJECTS, ...FURNITURE_OBJECTS, ...HEATING_OBJECTS, ...BUILDING_OBJECTS, ...CUSTOM_OBJECTS];
 const BOX_PX = 150;
 /** Screen-like weights at the sheet's 2× pixel ratio. */
 const PX = { outline: 1.4, hair: 0.75, hidden: 0.9 } as const;

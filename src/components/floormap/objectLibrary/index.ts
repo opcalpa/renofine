@@ -46,6 +46,7 @@ export {
 export { PLUMBING_OBJECTS } from './definitions/plumbing';
 export { FURNITURE_OBJECTS } from './definitions/furniture';
 export { HEATING_OBJECTS } from './definitions/heating';
+export { BUILDING_OBJECTS } from './definitions/building';
 export { CUSTOM_OBJECTS, CUSTOM_BOX } from './definitions/custom';
 import { IMPORTED_FIXTURE } from './definitions/custom';
 
@@ -55,6 +56,7 @@ import { KITCHEN_OBJECTS } from './definitions/kitchen';
 import { PLUMBING_OBJECTS } from './definitions/plumbing';
 import { FURNITURE_OBJECTS } from './definitions/furniture';
 import { HEATING_OBJECTS } from './definitions/heating';
+import { BUILDING_OBJECTS } from './definitions/building';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { UnifiedObjectDefinition } from './types';
 
@@ -64,6 +66,7 @@ export const ALL_OBJECTS: UnifiedObjectDefinition[] = [
   ...PLUMBING_OBJECTS,
   ...FURNITURE_OBJECTS,
   ...HEATING_OBJECTS,
+  ...BUILDING_OBJECTS,
   ...CUSTOM_OBJECTS,
 ];
 

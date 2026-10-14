@@ -5680,7 +5680,8 @@
       "windows": "Windows",
       "hvac": "Heating & ventilation",
       "lighting": "Lighting",
-      "custom": "Custom / DIY"
+      "custom": "Custom / DIY",
+      "structure": "Building parts"
     }
   },
   "objects": {
@@ -5757,6 +5758,12 @@
       "wardrobe": "WR",
       "washer": "WM",
       "dryer": "TD"
+    },
+    "structure": {
+      "pillar": "Column, round",
+      "pillarHalf": "Column, half round",
+      "fireplace": "Open fireplace",
+      "fireplaceCorner": "Corner fireplace"
     }
   },
   "intake": {
