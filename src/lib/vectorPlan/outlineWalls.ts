@@ -10,6 +10,11 @@
  * becomes a thin wall just outside the floor. Corners are left to the weld
  * step that runs after this one.
  *
+ * Where a wall the detector did find stands a little way outside the floor
+ * (a facade whose outer band is drawn as glazing lines, so only part of it
+ * was paired), that wall grows to the floor's edge instead: a second thin
+ * wall in front of it would stand across the balcony door (rev E, 2026-10-15).
+ *
  * Where the far side of that line is wall body (a thick corner the detector
  * could not pair, see DetectResult.bodies), the wall reaches across the body
  * instead, so the walls on either side of the corner can weld to it.
@@ -39,6 +44,10 @@ const SAMPLE_MM = 100;
 const SQUARE_SIN = Math.sin((5 * Math.PI) / 180);
 /** How far outside the floor a wall face may lie and still count as covering it. */
 const COVER_SLOP_MM = 120;
+
+/** A found wall this far outside the floor grows to meet it rather than get a thin wall in front. */
+const GROW_MM = 250;
+const PARALLEL_COS = Math.cos((3 * Math.PI) / 180);
 
 /** Distance from p to a wall's band edge, negative inside the band; Infinity off its length. */
 function bandDistance(p: Point, w: Seg): number {
@@ -82,6 +91,32 @@ function bodyDepth(a: Point, u: Point, n: Point, s: number, e: number, bodies: P
   return Math.min(depth, MAX_BODY_MM);
 }
 
+/**
+ * Grow each wall that runs parallel just outside this edge (face ≤ GROW_MM
+ * from the floor, nothing but empty drawing between) so its face lies on it.
+ */
+function growToEdge(walls: Seg[], a: Point, u: Point, n: Point, L: number, rooms: Point[][]): void {
+  for (const w of walls) {
+    const wl = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1;
+    const wu = { x: (w.x2 - w.x1) / wl, y: (w.y2 - w.y1) / wl };
+    if (Math.abs(wu.x * u.x + wu.y * u.y) < PARALLEL_COS) continue;
+    // The wall must lie along the edge for at least half its own length.
+    const t1 = (w.x1 - a.x) * u.x + (w.y1 - a.y) * u.y, t2 = (w.x2 - a.x) * u.x + (w.y2 - a.y) * u.y;
+    const lo = Math.max(0, Math.min(t1, t2)), hi = Math.min(L, Math.max(t1, t2));
+    if (hi - lo < Math.min(wl, L) / 2) continue;
+    // Its near face, measured outward from the floor's edge.
+    const off = ((w.x1 + w.x2) / 2 - a.x) * n.x + ((w.y1 + w.y2) / 2 - a.y) * n.y;
+    const gap = off - w.thicknessMm / 2;
+    if (gap <= COVER_SLOP_MM - 30 || gap > GROW_MM) continue;
+    const mid = (lo + hi) / 2;
+    const between = { x: a.x + u.x * mid + n.x * (gap / 2), y: a.y + u.y * mid + n.y * (gap / 2) };
+    if (rooms.some((r) => insidePoly(between, r))) continue;
+    w.thicknessMm += gap;
+    w.x1 -= (n.x * gap) / 2; w.y1 -= (n.y * gap) / 2;
+    w.x2 -= (n.x * gap) / 2; w.y2 -= (n.y * gap) / 2;
+  }
+}
+
 function nearFixture(p: Point, fixtures: Fixture[]): boolean {
   return fixtures.some((f) => Math.abs(p.x - f.x) <= f.w / 2 + COVER_SLOP_MM && Math.abs(p.y - f.y) <= f.h / 2 + COVER_SLOP_MM);
 }
@@ -107,6 +142,7 @@ export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[]
       if (Math.abs(u.y) < SQUARE_SIN) u = { x: Math.sign(u.x), y: 0 };
       else if (Math.abs(u.x) < SQUARE_SIN) u = { x: 0, y: Math.sign(u.y) };
       const n = { x: -u.y * out, y: u.x * out };
+      growToEdge(walls, a, u, n, L, rooms);
       // Probe just outside the floor: a wall there covers this stretch.
       const covered = (t: number) => {
         const p = { x: a.x + u.x * t + n.x * 30, y: a.y + u.y * t + n.y * 30 };

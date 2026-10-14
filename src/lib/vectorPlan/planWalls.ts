@@ -34,7 +34,7 @@ export interface PlanOpening {
   /** Centre along the wall, 0–1 from (x1, y1). */
   t: number;
   widthMm: number;
-  kind: 'door' | 'sliding' | 'passage' | 'window';
+  kind: 'door' | 'sliding' | 'passage' | 'window' | 'balcony_door';
 }
 
 type LineMm = { x1: number; y1: number; x2: number; y2: number; sliding?: true };
@@ -644,14 +644,18 @@ export function toPlanWalls(
    * doors come from where two grown rooms met, which can be a hand's width off.
    */
   hostReachMm = 150,
+  /** The rooms (same objects as in `rooms`) that are balconies: outdoors for glass, rooms for walls. */
+  balconies: Point[][] = [],
 ): { walls: PlanWall[]; openings: PlanOpening[] } {
+  // Glass toward a balcony looks out like glass toward the street.
+  const indoor = rooms.filter((r) => !balconies.includes(r));
   // Glass drawn across a wall with unbroken faces: a window where the wall faces out.
-  const glazed = strips.filter((s) => s.glazed && (!rooms.length || facesOutside(s, s, 0, len(s), rooms)));
-  const banded = mergeWindowBands(joinCollinear(strips, [...doors, ...passages]), rooms);
+  const glazed = strips.filter((s) => s.glazed && (!indoor.length || facesOutside(s, s, 0, len(s), indoor)));
+  const banded = mergeWindowBands(joinCollinear(strips, [...doors, ...passages]), indoor);
   banded.windows.push(...glazed.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 })));
   // Merged window walls now line up with the solid wall beside them: join
   // again, and merge again — a join can bring two halves of one band together.
-  const again = mergeWindowBands(joinCollinear(banded.walls, [...doors, ...passages, ...banded.windows]), rooms);
+  const again = mergeWindowBands(joinCollinear(banded.walls, [...doors, ...passages, ...banded.windows]), indoor);
   banded.windows.push(...again.windows);
   const joined = joinCollinear(again.walls, [...doors, ...passages, ...banded.windows]);
   // Room sides no wall covers were drawn with a single line: give them a wall.
@@ -668,5 +672,39 @@ export function toPlanWalls(
     ...hostOpenings(walls, [...passages, ...bridged.passages], 'passage', hostReachMm).map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
     ...hostOpenings(walls, banded.windows, 'window'),
   ]);
-  return { walls, openings };
+  return { walls, openings: markBalconyDoors(openings, walls, indoor, balconies) };
+}
+
+const BALCONY_DOOR_MIN_MM = 600;
+
+/**
+ * A balcony is reached through a door, and the plan draws that door as glass
+ * in the facade (no swing): the widest opening ≥ 600 mm between a room and
+ * the balcony is its door. Others stay windows — a kitchen window looking out
+ * over the balcony is still a window (Carl 2026-10-14, rev E).
+ */
+function markBalconyDoors(openings: PlanOpening[], walls: PlanWall[], indoor: Point[][], balconies: Point[][]): PlanOpening[] {
+  if (!balconies.length) return openings;
+  const out = [...openings];
+  for (const balcony of balconies) {
+    let best = -1;
+    out.forEach((o, i) => {
+      if ((o.kind !== 'window' && o.kind !== 'passage') || o.widthMm < BALCONY_DOOR_MIN_MM) return;
+      if (!between(o, walls[o.wallIndex], indoor, balcony)) return;
+      if (best < 0 || o.widthMm > out[best].widthMm) best = i;
+    });
+    if (best >= 0) out[best] = { ...out[best], kind: 'balcony_door' };
+  }
+  return out;
+}
+
+/** Does the opening have a room on one side of its wall and the balcony on the other? */
+function between(o: PlanOpening, w: PlanWall, indoor: Point[][], balcony: Point[]): boolean {
+  const u = dir(w), n = { x: -u.y, y: u.x };
+  const L = len(w);
+  const at = { x: w.x1 + u.x * o.t * L, y: w.y1 + u.y * o.t * L };
+  const probe = (sign: number) => ({ x: at.x + n.x * sign * (w.thicknessMm / 2 + 300), y: at.y + n.y * sign * (w.thicknessMm / 2 + 300) });
+  const inRoom = (p: Point) => indoor.some((r) => insidePoly(p, r));
+  const a = probe(1), b = probe(-1);
+  return (insidePoly(a, balcony) && inRoom(b)) || (insidePoly(b, balcony) && inRoom(a));
 }

@@ -117,7 +117,8 @@ export function previewVectorImport(
 ): VectorImportPreview {
   const { result, mmPerUnit } = candidate;
   const floors = floor ? landFloorLayer(floor.areas, floor.grid, result.rooms, mmPerUnit, labels) : [];
-  const plan = toPlanWalls(result.walls, result.doors, result.passages, result.rooms.map((r) => r.points), result.fixtures, result.bodies);
+  const roomOutlines = result.rooms.map((r) => r.points);
+  const plan = toPlanWalls(result.walls, result.doors, result.passages, roomOutlines, result.fixtures, result.bodies, undefined, roomOutlines.filter((_, i) => result.rooms[i].kind === 'balcony'));
   const names = nameRooms(result.rooms, labels, mmPerUnit, roomFallbackName);
   const roomNames = names.map((n, i) => (n === roomFallbackName(i + 1) ? undefined : n));
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
@@ -134,7 +135,7 @@ export function previewVectorImport(
     found: {
       rooms: result.rooms.length,
       walls: plan.walls.length,
-      doors: count('door') + count('sliding'),
+      doors: count('door') + count('sliding') + count('balcony_door'),
       passages: count('passage'),
       windows: count('window'),
       fixtures: fixtureKinds,
@@ -249,7 +250,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
         importId,
       });
       if (!opening) continue;
-      if (o.kind === 'door' || o.kind === 'sliding') doors++;
+      if (o.kind === 'door' || o.kind === 'sliding' || o.kind === 'balcony_door') doors++;
       else if (o.kind === 'window') windows++;
       else passages++;
     }

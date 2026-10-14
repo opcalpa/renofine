@@ -14,9 +14,12 @@ import type { ArcEnds, Segment } from './segments.ts';
 import { findFixtures, type Fixture } from './fixtureShapes.ts';
 import { simplifyRing } from './simplifyRing.ts';
 import { dropDimensionLines, slidingDoorOpenings, splitChainsAtJambs } from './annotations.ts';
-import { Grid, THIN, WALL, OUTSIDE_SEAL_MM, lineQuad, labelRegions, outsideMask, traceOutline } from './roomRaster.ts';
+import { Grid, THIN, WALL, OUTSIDE_SEAL_MM, lineQuad, labelRegions, openRegion, outsideMask, traceOutline } from './roomRaster.ts';
 
 export { traceOutline };
+
+/** Floor narrower than this is a strip inside a wall, not floor (see openRegion). */
+const SLIVER_MM = 150;
 
 export interface Point {
   x: number;
@@ -806,6 +809,7 @@ export function detectPlan(
   const rooms: DetectedRoom[] = [];
   for (let id = 2; id < sizes.length; id++) {
     if (merged[id] !== id || !reachable.has(id)) continue;
+    openRegion(labels, grid.w, grid.h, id, Math.floor(SLIVER_MM / 2 / o.cellMm));
     const outline = traceOutline(labels, grid.w, grid.h, id);
     if (outline.length < 4) continue;
     // The floor runs to the wall faces, under the bathtub and the cabinets:

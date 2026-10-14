@@ -220,3 +220,65 @@ export function traceOutline(labels: Int32Array, w: number, h: number, id: numbe
     return !((a.x === p.x && p.x === b.x) || (a.y === p.y && p.y === b.y));
   });
 }
+
+/**
+ * Cut off strips of a region narrower than 2k + 1 cells (a morphological
+ * opening with a square, which keeps rectangles and corners whole). A facade
+ * whose outer band is drawn with glazing lines leaves an 85 mm strip of
+ * "floor" inside the wall, joined to the room at the wall's end; traced as
+ * part of the room it got a wall of its own, standing across the balcony door
+ * (rev E, 2026-10-15). No floor is that narrow.
+ *
+ * Changes nothing when the cut would split the region or take more than
+ * MAX_CUT of it: then the strip is not a sliver but part of the room's shape.
+ */
+export function openRegion(labels: Int32Array, w: number, h: number, id: number, k: number): void {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1, total = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (labels[y * w + x] !== id) continue;
+    total++;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  if (!total) return;
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+  const orig = new Uint8Array(bw * bh);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) orig[y * bw + x] = labels[(y + y0) * w + x + x0] === id ? 1 : 0;
+  // Separable square: along x, then along y. `all` = erode (every cell set), else dilate.
+  const pass = (src: Uint8Array, all: boolean, horizontal: boolean) => {
+    const out = new Uint8Array(src.length);
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      let v = all ? 1 : 0;
+      for (let d = -k; d <= k; d++) {
+        const xx = horizontal ? x + d : x, yy = horizontal ? y : y + d;
+        const s = xx >= 0 && yy >= 0 && xx < bw && yy < bh ? src[yy * bw + xx] : 0;
+        if (all ? !s : s) { v = all ? 0 : 1; break; }
+      }
+      out[y * bw + x] = v;
+    }
+    return out;
+  };
+  const eroded = pass(pass(orig, true, true), true, false);
+  const opened = pass(pass(eroded, false, true), false, false);
+  let kept = 0, seed = -1;
+  for (let i = 0; i < opened.length; i++) if ((opened[i] &= orig[i])) { kept++; if (seed < 0) seed = i; }
+  if (!kept || total - kept > total * MAX_CUT || total === kept) return;
+  // One piece, or leave it: a strip that held two parts together is the room's.
+  const seen = new Uint8Array(opened.length);
+  const stack = [seed];
+  seen[seed] = 1;
+  let reached = 0;
+  while (stack.length) {
+    const i = stack.pop()!;
+    reached++;
+    const x = i % bw, y = (i / bw) | 0;
+    for (const j of [x > 0 ? i - 1 : -1, x < bw - 1 ? i + 1 : -1, y > 0 ? i - bw : -1, y < bh - 1 ? i + bw : -1]) {
+      if (j >= 0 && opened[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+    }
+  }
+  if (reached !== kept) return;
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    if (orig[y * bw + x] && !opened[y * bw + x]) labels[(y + y0) * w + x + x0] = 0;
+  }
+}
+
+const MAX_CUT = 0.05;
