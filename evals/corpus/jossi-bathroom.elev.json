@@ -1,0 +1,13 @@
+{
+  "sheet": "Furusundsgatan 14-Bathroom.pdf",
+  "scale": 20,
+  "source": "Handavläst 2026-10-14 ur Jossis badrumsblad (rev A): elevation AA, BB, CC, DD och ett andra DD (reviderat). Kakel från golvet till ~2 250 mm, målat ovanför (AA: 'paint' / 'ceramic tile'); spegeln och dörren är hål i kaklet. Bredd = innermått mellan de genomskurna väggarna (golvlinjen sticker in i väggarna): 2 770 × 1 450 mm = Layoutens 4,0 m². Punkter = vyns vänstra ände och golvlinje i sidans pt.",
+  "expectedViews": 5,
+  "views": [
+    { "name": "Badrum AA", "at": [222, 646], "widthMm": 2770, "tileTopMm": 2250 },
+    { "name": "Badrum BB", "at": [745, 646], "widthMm": 2771, "tileTopMm": 2250 },
+    { "name": "Badrum CC", "at": [1240, 646], "widthMm": 1450, "tileTopMm": 2250 },
+    { "name": "Badrum DD", "at": [1618, 646], "widthMm": 1450, "tileTopMm": 2250 },
+    { "name": "Badrum DD (rev)", "at": [1943, 646], "widthMm": 1450, "tileTopMm": 2250 }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "sheet": "Furusundsgatan 14-Kitchen.pdf",
+  "scale": 20,
+  "source": "Handavläst 2026-10-14 ur Jossis köksblad (rev A): elevation AA (köksväggen, 5 362 mm mellan väggarna, ovanpå planens mått 13·800·600·600·600·800·600·600·75–100), BB (snitt genom hyllan och glasväggen, ingen vägg: bara att den hittas döms). Två bänkskivor i AA inom väggens innermått (stenskivan på den låga väggen ligger utanför, 4 743–5 422 mm). Detail C är 1:10 och ska inte läsas som en vy i 1:20. Punkter = vyns vänstra ände och golvlinje i sidans pt.",
+  "expectedViews": 2,
+  "views": [
+    { "name": "Kök AA", "at": [227, 666], "widthMm": 5362, "tileTopMm": null, "boxes": { "base": 5, "wall": 8, "tall": 2, "worktop": 2 } },
+    { "name": "Kök BB", "at": [1187, 666], "tileTopMm": null }
+  ]
+}

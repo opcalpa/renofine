@@ -1,0 +1,12 @@
+{
+  "sheet": "Furusundsgatan 14-WC.pdf",
+  "scale": 20,
+  "source": "Handavläst 2026-10-14 ur Jossis WC-blad (rev A): elevation AA–DD, kakel till 1 200 mm (måttsatt i AA), målat ovanför, spegel över kommoden i CC. Bredder avlästa i renderingen (918/890/1214/1334 mm) och stämmer med vektorn inom 30 mm. DD har kakel bara i en remsa vid WC:n, så bandet döms inte där. Punkter = vyns vänstra ände och golvlinje i sidans pt.",
+  "expectedViews": 4,
+  "views": [
+    { "name": "WC AA", "at": [296, 646], "widthMm": 890, "tileTopMm": 1200 },
+    { "name": "WC BB", "at": [594, 646], "widthMm": 890, "tileTopMm": 1200 },
+    { "name": "WC CC", "at": [887, 646], "widthMm": 1215, "tileTopMm": 1200 },
+    { "name": "WC DD", "at": [1224, 646], "widthMm": 1330 }
+  ]
+}

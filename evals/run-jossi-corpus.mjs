@@ -25,6 +25,9 @@ const RUNS = [
   { name: 'Golv — golvfakta per rum/zon', cmd: ['evals/run-floor-layer.mjs', sheet('Flooring'), '--facit', 'evals/corpus/jossi-flooring.floor.json'], score: /(\d+) av (\d+)$/m },
   { name: 'El — antal per sort', cmd: ['evals/run-electrical.mjs', sheet('Ceiling'), '--facit', 'evals/corpus/jossi-ceiling.el.json'], count: /✅ (?!koppling)/g, total: /[✅❌] (?!koppling)/g },
   { name: 'El — kopplingar brytare→lampa', cmd: ['evals/run-electrical.mjs', sheet('Ceiling'), '--facit', 'evals/corpus/jossi-ceiling.el.json'], score: /kopplingar (\d+) av (\d+)/ },
+  { name: 'Väggvy kök — vyer, skåp', cmd: ['evals/run-elevations.mjs', sheet('Kitchen'), '--facit', 'evals/corpus/jossi-kitchen.elev.json'], score: /(\d+) av (\d+) vyer/ },
+  { name: 'Väggvy badrum — vyer, kakelhöjd', cmd: ['evals/run-elevations.mjs', sheet('Bathroom'), '--facit', 'evals/corpus/jossi-bathroom.elev.json'], score: /(\d+) av (\d+) vyer/ },
+  { name: 'Väggvy WC — vyer, kakelhöjd', cmd: ['evals/run-elevations.mjs', sheet('WC'), '--facit', 'evals/corpus/jossi-wc.elev.json'], score: /(\d+) av (\d+) vyer/ },
   {
     name: 'Lager — bladen passar på Layout',
     cmd: ['evals/run-sheet-register.mjs', sheet('Layout (2)'), `${sheet('Flooring')}=ja`, `${sheet('Ceiling')}=ja`, `${sheet('Kitchen')}=nej`, `${sheet('Bathroom')}=nej`],
