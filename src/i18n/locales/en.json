@@ -9281,7 +9281,11 @@
       "namePlaceholder": "e.g. Kitchen end, Entrance",
       "heatingLabel": "Underfloor heating in the zone",
       "delete": "Delete zone",
-      "deleted": "Zone deleted"
+      "deleted": "Zone deleted",
+      "reason": {
+        "patch": "Patch where a wall or cupboard comes out",
+        "matching": "New floor to match the rest"
+      }
     },
     "format": "Format (cm)",
     "direction": "Direction",

@@ -64,7 +64,7 @@ console.log(`${path.basename(pdfPath)} 1:${scale} — ${areas.length} mönsteryt
 plan.rooms.forEach((r, i) => {
   const c = pt(centroid(r.points));
   const f = floors[i];
-  console.log(`  rum ${i} @${Math.round(c.x)},${Math.round(c.y)} ${(r.areaMm2 / 1e6).toFixed(1)} m²  golv ${fmt(f.floor)}${f.zones.map((z) => `  + zon ${fmt(z.facts)} ${(z.areaMm2 / 1e6).toFixed(1)} m²`).join('')}`);
+  console.log(`  rum ${i} @${Math.round(c.x)},${Math.round(c.y)} ${(r.areaMm2 / 1e6).toFixed(1)} m²  golv ${fmt(f.floor)}${f.zones.map((z) => `  + zon ${fmt(z.facts)} ${(z.areaMm2 / 1e6).toFixed(1)} m² b${Math.round(z.widthMm)} ${z.why.reason}${z.why.place ? ` "${z.why.place}"` : ""}`).join('')}`);
 });
 
 let pass = true;

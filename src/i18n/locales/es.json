@@ -8535,7 +8535,13 @@
     "alongWall": "A lo largo de la pared más larga",
     "acrossWall": "Transversal",
     "border": "Cenefa junto a las paredes",
-    "colour": "Color del suelo"
+    "colour": "Color del suelo",
+    "zone": {
+      "reason": {
+        "patch": "Reparación donde se quita una pared o un armario",
+        "matching": "Suelo nuevo a juego con el resto"
+      }
+    }
   },
   "arrange": {
     "alignLeft": "Mismo borde izquierdo",

@@ -268,7 +268,7 @@ export function floorFields(floor: RoomFloor | undefined, toWorld: (p: { x: numb
   if (!floor || (!floor.floor && !floor.zones.length)) return {};
   const facts = (f: FloorFacts) => ({ material: f.material, tint: resolveFloorTint(f.material), pattern: f.pattern, state: f.state });
   const own = floor.floor ? facts(floor.floor) : null;
-  const zones: FloorZone[] = floor.zones.map((z) => ({ id: uuidv4(), points: z.points.map(toWorld), ...facts(z.facts) }));
+  const zones: FloorZone[] = floor.zones.map((z) => ({ id: uuidv4(), points: z.points.map(toWorld), label: zoneLabel(z), ...facts(z.facts) }));
   return {
     // A sheet that says nothing about the material (a bare grey tone) leaves the
     // room's own material alone and only says what happens to the floor.
@@ -276,6 +276,21 @@ export function floorFields(floor: RoomFloor | undefined, toWorld: (p: { x: numb
     ...(own?.state ? { floorState: own.state } : {}),
     ...(zones.length ? { floorZones: zones } : {}),
   };
+}
+
+/**
+ * The zone's name says why it is there, so nobody has to guess what a grey
+ * patch in the living room is (Carl 2026-10-14). A name written in the zone
+ * wins; otherwise what the sheet shows: a patch where something comes out, or
+ * a part relaid to match.
+ */
+export function zoneLabel(zone: RoomFloor['zones'][number]): string | null {
+  const { reason, place } = zone.why;
+  if (place) return place.charAt(0).toUpperCase() + place.slice(1).toLowerCase();
+  if (reason === 'patch') return i18n.t('floorDetails.zone.reason.patch', 'Lagning där vägg eller skåp tas bort');
+  if (reason === 'matching') return i18n.t('floorDetails.zone.reason.matching', 'Nytt golv som ser ut som resten');
+  // Another floor says what it is by its material; a name would only repeat it.
+  return null;
 }
 
 function fixtureShapes(

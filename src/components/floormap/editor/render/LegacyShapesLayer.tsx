@@ -217,6 +217,13 @@ const ZoneMark: React.FC<{
   const material = floorMaterialLabel(zone.material);
   const label = zone.label?.trim() || (material ? t(material.key, material.fallback) : null);
   const fill = showSurfaces ? look.fill ?? zone.tint ?? null : null;
+  // The name only where it fits: a 300 mm patch strip with a sentence across
+  // it reads as clutter; the legend and the panel carry the name anyway.
+  // Mean width (2 × area / edge length), so a thin frame round a corridor counts as thin.
+  const xs = zone.points.map((p) => p.x);
+  const boxW = (Math.max(...xs) - Math.min(...xs)) * zoom;
+  const textW = Math.min(160, boxW - 12);
+  const showLabel = !!label && textW >= 80 && meanWidth(zone.points) * zoom >= 34;
   return (
     <>
       {/* An opaque base so the room's own floor does not show through. */}
@@ -240,12 +247,14 @@ const ZoneMark: React.FC<{
         dash={[6 / zoom, 4 / zoom]}
         listening={false} perfectDrawEnabled={false}
       />
-      {label && (
+      {showLabel && (
         <Text
           x={center.x}
           y={center.y}
-          width={160 / zoom}
-          offsetX={80 / zoom}
+          width={textW / zoom}
+          height={28 / zoom}
+          ellipsis
+          offsetX={textW / 2 / zoom}
           offsetY={6 / zoom}
           text={label}
           fontSize={11 / zoom}
@@ -258,6 +267,16 @@ const ZoneMark: React.FC<{
     </>
   );
 };
+
+function meanWidth(points: { x: number; y: number }[]): number {
+  let area = 0, edge = 0;
+  points.forEach((p, i) => {
+    const q = points[(i + 1) % points.length];
+    area += p.x * q.y - q.x * p.y;
+    edge += Math.hypot(q.x - p.x, q.y - p.y);
+  });
+  return edge ? Math.abs(area) / edge : 0;
+}
 
 const ZONE_STROKE = '#475569';
 const ZONE_HEATING_INSET_MM = 80;

@@ -8535,7 +8535,13 @@
     "alongWall": "Le long du mur le plus long",
     "acrossWall": "En travers",
     "border": "Frise le long des murs",
-    "colour": "Couleur du sol"
+    "colour": "Couleur du sol",
+    "zone": {
+      "reason": {
+        "patch": "Raccord là où un mur ou un placard est retiré",
+        "matching": "Nouveau sol assorti au reste"
+      }
+    }
   },
   "arrange": {
     "alignLeft": "Même bord gauche",

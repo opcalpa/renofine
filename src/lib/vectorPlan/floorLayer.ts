@@ -27,11 +27,23 @@ export interface FloorFacts {
   kind: HatchKind;
 }
 
+/**
+ * Why a zone is there, as far as the sheet shows it. A narrow strip of new
+ * floor laid to match is a patch where something comes out (a wall, a
+ * wardrobe); a wider one is a part of the room relaid to match the rest; a
+ * zone of another kind is simply another floor. `place` is a name written
+ * inside the zone when the sheet stores it as text ("KÖK").
+ */
+export interface ZoneWhy {
+  reason: 'patch' | 'matching' | 'differs';
+  place: string | null;
+}
+
 export interface RoomFloor {
   /** The room's own floor, when one hatch covers most of it. */
   floor: FloorFacts | null;
   /** Parts of the room with another floor, outline in mm. */
-  zones: { points: Pt[]; facts: FloorFacts; areaMm2: number }[];
+  zones: { points: Pt[]; facts: FloorFacts; areaMm2: number; widthMm: number; why: ZoneWhy }[];
 }
 
 /**
@@ -50,6 +62,8 @@ const KIND_FACTS: Record<HatchKind, Omit<FloorFacts, 'kind'>> = {
 
 /** A smaller hatch inside a room is a zone when it is at least this big (a laundry niche is 0.7 m²). */
 const ZONE_MIN_MM2 = 0.3e6;
+/** A matching zone no wider than this is a patch strip (a removed wall is 70–250 mm, a wardrobe 600). */
+const PATCH_MAX_WIDTH_MM = 700;
 /** Room interiors are sampled on this grid, mm. */
 const SAMPLE_MM = 100;
 
@@ -129,7 +143,9 @@ export function landFloorLayer(
       if (n * SAMPLE_MM * SAMPLE_MM < ZONE_MIN_MM2) continue;
       const facts = JSON.parse(key) as FloorFacts;
       for (const piece of clipToRoom(ids.map((i) => shapeOf(areas[i], rings[i], holes[i], grid, cellMm)), room.points)) {
-        if (piece.areaMm2 >= ZONE_MIN_MM2) zones.push({ ...piece, facts });
+        if (piece.areaMm2 < ZONE_MIN_MM2) continue;
+        const reason = facts.state !== 'newMatching' ? 'differs' : piece.widthMm <= PATCH_MAX_WIDTH_MM ? 'patch' : 'matching';
+        zones.push({ ...piece, facts, why: { reason, place: placeIn(piece.points, labels, mmPerPt) } });
       }
     }
     return { floor, zones };
@@ -177,16 +193,16 @@ function shapeOf(area: HatchArea, ring: Pt[] | undefined, holes: Pt[][], grid: H
  * ring, so a piece with a hole (a tone framing a hatch) gets a zero-width cut
  * from the hole to the outline: the same area, drawn and measured right.
  */
-function clipToRoom(shapes: MultiPolygon[], room: Pt[]): { points: Pt[]; areaMm2: number }[] {
+function clipToRoom(shapes: MultiPolygon[], room: Pt[]): { points: Pt[]; areaMm2: number; widthMm: number }[] {
   const merged = shapes.length > 1 ? polygonClipping.union(shapes[0], ...shapes.slice(1)) : shapes[0];
   if (!merged?.length) return [];
   const roomPoly: Polygon = [closed(room)];
   return polygonClipping.intersection(merged, roomPoly).map((poly) => {
     const [outer, ...inner] = poly.map((ring) => simplify(ring.slice(0, -1).map(([x, y]) => ({ x, y })), 20));
-    return {
-      points: inner.length ? bridgeHoles(outer, inner) : outer,
-      areaMm2: ringArea(outer) - inner.reduce((s, h) => s + ringArea(h), 0),
-    };
+    const areaMm2 = ringArea(outer) - inner.reduce((s, h) => s + ringArea(h), 0);
+    // Mean width: a strip or a frame of width w has area ≈ w × half its edge length.
+    const edge = [outer, ...inner].reduce((s, r) => s + perimeter(r), 0);
+    return { points: inner.length ? bridgeHoles(outer, inner) : outer, areaMm2, widthMm: edge ? (2 * areaMm2) / edge : 0 };
   });
 }
 
@@ -296,6 +312,20 @@ function inside(p: Pt, poly: Pt[]): boolean {
     if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
   }
   return c;
+}
+
+function perimeter(pts: Pt[]): number {
+  return pts.reduce((s, p, i) => s + Math.hypot(pts[(i + 1) % pts.length].x - p.x, pts[(i + 1) % pts.length].y - p.y), 0);
+}
+
+/** A name written inside the zone (not a legend line, which says what a floor is). */
+function placeIn(points: Pt[], labels: LegendLabel[], mmPerPt: number): string | null {
+  for (const l of labels) {
+    const text = l.text.trim();
+    if (text.length < 2 || /\d/.test(text) || factsFromWords(text)) continue;
+    if (inside({ x: l.x * mmPerPt, y: l.y * mmPerPt }, points)) return text;
+  }
+  return null;
 }
 
 function ringArea(pts: Pt[]): number {

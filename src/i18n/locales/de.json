@@ -8535,7 +8535,13 @@
     "alongWall": "Entlang der längsten Wand",
     "acrossWall": "Quer",
     "border": "Fries an den Wänden",
-    "colour": "Bodenfarbe"
+    "colour": "Bodenfarbe",
+    "zone": {
+      "reason": {
+        "patch": "Ausbesserung, wo Wand oder Schrank entfernt wird",
+        "matching": "Neuer Boden passend zum Rest"
+      }
+    }
   },
   "arrange": {
     "alignLeft": "Gleiche linke Kante",

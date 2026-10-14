@@ -9281,7 +9281,11 @@
       "namePlaceholder": "t.ex. Köksdel, Hall vid dörren",
       "heatingLabel": "Golvvärme i zonen",
       "delete": "Ta bort zonen",
-      "deleted": "Zonen togs bort"
+      "deleted": "Zonen togs bort",
+      "reason": {
+        "patch": "Lagning där vägg eller skåp tas bort",
+        "matching": "Nytt golv som ser ut som resten"
+      }
     },
     "format": "Format (cm)",
     "direction": "Riktning",

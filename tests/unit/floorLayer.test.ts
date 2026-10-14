@@ -135,3 +135,23 @@ test("a stroked grey outline stays among the lines (it may be a wall's poché); 
   assert.equal(lines.segments.filter((s) => stroked.includes(s)).length, 4);
   assert.equal(lines.segments.filter((s) => filled.includes(s)).length, 0);
 });
+
+test('a zone says why it is there: a narrow matching strip is a patch, a wide one relaid, another hatch another floor', () => {
+  const strip: FillRing = { points: box(500, 110, 540, 490), color: '#808080' };
+  const wide: FillRing = { points: box(800, 110, 990, 490), color: '#808080' };
+  const [r] = land(page([...herringbone(110, 110, 490, 490), ...herringbone(550, 110, 800, 300), ...dots(560, 320, 790, 490)], [strip, wide]), [room(100, 100, 1000, 500)]);
+  const at = (x: number, y: number) => r.zones.find((z) => z.points.some((p) => Math.hypot(p.x - x * MM, p.y - y * MM) < 30 * MM));
+  assert.equal(r.floor?.kind, 'herringbone');
+  assert.equal(at(520, 110)?.why.reason, 'patch', `strip ${Math.round(40 * MM)} mm wide`);
+  assert.equal(at(990, 110)?.why.reason, 'matching');
+  assert.equal(r.zones.find((z) => z.facts.kind === 'dots')?.why.reason, 'differs');
+});
+
+test('a name written inside a zone is its place; a legend line is not', () => {
+  const tone: FillRing = { points: box(700, 110, 990, 490), color: '#808080' };
+  const [r] = land(page(herringbone(110, 110, 700, 490), [tone]), [room(100, 100, 1000, 500)], [
+    { text: 'KÖK', x: 850, y: 300 },
+    { text: 'carpet', x: 820, y: 200 },
+  ] as never[]);
+  assert.equal(r.zones[0].why.place, 'KÖK');
+});
