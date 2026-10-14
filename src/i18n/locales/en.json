@@ -9372,5 +9372,11 @@
     "corner": "Corner {{n}}",
     "help": "Click the corners to round. The radius applies to those picked.",
     "radius": "Radius"
+  },
+  "guestPlanner": {
+    "title": "Draw your floor plan",
+    "body": "The drawing is saved to your account. Create a free account, your project comes along and you can start drawing. Want to try first? In the demo you draw freely, and what you draw stays in this browser.",
+    "createAccount": "Create free account",
+    "tryDemo": "Try the drawing tool"
   }
 }

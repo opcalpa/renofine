@@ -8532,5 +8532,11 @@
     "corner": "Ecke {{n}}",
     "help": "Klicke die Ecken an, die gerundet werden sollen. Der Radius gilt für die markierten.",
     "radius": "Radius"
+  },
+  "guestPlanner": {
+    "title": "Zeichne deinen Grundriss",
+    "body": "Die Zeichnung wird in deinem Konto gespeichert. Erstelle ein kostenloses Konto, dein Projekt kommt mit und du kannst sofort zeichnen. Erst ausprobieren? In der Demo zeichnest du frei, und es bleibt in diesem Browser.",
+    "createAccount": "Kostenloses Konto erstellen",
+    "tryDemo": "Zeichenwerkzeug ausprobieren"
   }
 }

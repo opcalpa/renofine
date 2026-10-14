@@ -8532,5 +8532,11 @@
     "corner": "Esquina {{n}}",
     "help": "Haz clic en las esquinas a redondear. El radio se aplica a las marcadas.",
     "radius": "Radio"
+  },
+  "guestPlanner": {
+    "title": "Dibuja tu plano",
+    "body": "El plano se guarda en tu cuenta. Crea una cuenta gratis, tu proyecto viene contigo y empiezas a dibujar. ¿Quieres probar primero? En la demo dibujas libremente y queda guardado en este navegador.",
+    "createAccount": "Crear cuenta gratis",
+    "tryDemo": "Probar la herramienta de dibujo"
   }
 }

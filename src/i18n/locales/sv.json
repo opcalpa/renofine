@@ -9372,5 +9372,11 @@
     "corner": "Hörn {{n}}",
     "help": "Klicka på hörnen som ska rundas. Radien gäller de markerade.",
     "radius": "Radie"
+  },
+  "guestPlanner": {
+    "title": "Rita din planlösning",
+    "body": "Ritningen sparas i ditt konto. Skapa ett gratis konto, så följer projektet med och du ritar direkt. Vill du prova först? I demot ritar du fritt, och det du ritar finns kvar i den här webbläsaren.",
+    "createAccount": "Skapa konto gratis",
+    "tryDemo": "Prova ritverktyget"
   }
 }

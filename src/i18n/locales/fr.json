@@ -8532,5 +8532,11 @@
     "corner": "Coin {{n}}",
     "help": "Cliquez les coins à arrondir. Le rayon s’applique aux coins choisis.",
     "radius": "Rayon"
+  },
+  "guestPlanner": {
+    "title": "Dessinez votre plan",
+    "body": "Le plan est enregistré dans votre compte. Créez un compte gratuit, votre projet vous suit et vous dessinez tout de suite. Envie d'essayer d'abord ? Dans la démo, vous dessinez librement et tout reste dans ce navigateur.",
+    "createAccount": "Créer un compte gratuit",
+    "tryDemo": "Essayer l'outil de dessin"
   }
 }

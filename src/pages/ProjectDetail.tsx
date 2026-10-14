@@ -31,6 +31,7 @@ import { useScrollDirection } from "@/hooks/useScrollDirection";
 import { isTeamV2MaskingEnabled } from "@/lib/featureFlags";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
+import { GuestPlannerGate } from "@/components/project/GuestPlannerGate";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ChevronDown, FolderOpen, Lock, BookOpen, Loader2, MessageSquare, PartyPopper, X, Zap, FileText, LayoutGrid } from "lucide-react";
@@ -268,7 +269,9 @@ const ProjectDetail = () => {
   const guestProjectActive = isGuest && project?.status && project.status !== "planning";
   const tabPermissionMap: Record<string, string> = isGuest ? {
     overview: "edit",
-    spaceplanner: guestProjectActive ? "edit" : "none",
+    // Shown, so the guest can find the planner; GuestPlannerGate explains
+    // what it takes, since the planner itself saves to an account.
+    spaceplanner: "edit",
     files: "none",
     tasks: guestProjectActive ? "edit" : "none",
     purchases: "none",
@@ -2233,7 +2236,9 @@ const ProjectDetail = () => {
 
         <TabsContent value="spaceplanner" className="m-0 h-screen">
           <ErrorBoundary>
-          {isTabBlocked("spaceplanner") ? (
+          {isGuest ? (
+            <GuestPlannerGate />
+          ) : isTabBlocked("spaceplanner") ? (
             <NoAccessPlaceholder />
           ) : (
             <>
