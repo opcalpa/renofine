@@ -2448,7 +2448,7 @@
       "pickerDescription": "Väggar, dörrar och rum läses ur ritningens linjer på din dator. Ingen AI, inget skickas iväg.",
       "reading": "Läser ritningen…",
       "suggestion": "Jag föreslår 1:{{scale}} — {{rooms}} rum, {{area}} m²",
-      "noScale": "Ingen skala gav rimliga rum. Välj skala själv, eller prova en annan PDF.",
+      "noScale": "Jag hittar inga rum i den här ritningen. Mäklarplaner ritar ofta väggarna som fyllda ytor, och dem kan jag inte läsa än. Lägg den som underlag och rita av den, eller välj skala själv om det är en arkitektritning.",
       "scaleLabel": "Skala",
       "colScale": "Skala",
       "colRooms": "Rum",

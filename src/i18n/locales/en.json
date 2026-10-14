@@ -3086,7 +3086,7 @@
       "pickerDescription": "Walls, doors and rooms are read from the drawing's lines on your device. No AI, nothing is sent anywhere.",
       "reading": "Reading the drawing…",
       "suggestion": "I suggest 1:{{scale}} — {{rooms}} rooms, {{area}} m²",
-      "noScale": "No scale gave plausible rooms. Choose a scale yourself, or try another PDF.",
+      "noScale": "I can't find any rooms in this drawing. Estate agents' plans often draw walls as filled shapes, which I can't read yet. Use it as a background layer and trace it, or choose a scale yourself if it is an architect's drawing.",
       "scaleLabel": "Scale",
       "colScale": "Scale",
       "colRooms": "Rooms",

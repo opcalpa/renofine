@@ -393,7 +393,7 @@ const VectorImportDialog = ({
                   })
                 : t(
                     'floormap.vectorImport.noScale',
-                    'Ingen skala gav rimliga rum. Välj skala själv, eller prova en annan PDF.'
+                    'Jag hittar inga rum i den här ritningen. Mäklarplaner ritar ofta väggarna som fyllda ytor, och dem kan jag inte läsa än. Lägg den som underlag och rita av den, eller välj skala själv om det är en arkitektritning.'
                   )}
             </p>
 

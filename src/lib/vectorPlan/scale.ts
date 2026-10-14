@@ -43,6 +43,14 @@ const MODULE_SHARE = 0.4;
  */
 const MODULE_LEAD = 2.5;
 
+/**
+ * A plan has at least a room and a bathroom. One "room" is what the detector
+ * returns when it found no walls at all — the sheet's frame, or the outline of
+ * an estate agent's plan drawn with filled walls (14 Oct 2026: nine of ten
+ * Peab/Riksbyggen sale plans gave 0–1 rooms at "1:20"). Better to say so.
+ */
+const MIN_PLAN_ROOMS = 2;
+
 /** Keep the room raster under ~2 M cells whatever the sheet and scale. */
 const MAX_CELLS = 2_000_000;
 
@@ -98,7 +106,7 @@ const moduleShare = (c: ScaleCandidate) => (c.moduleSides >= MODULE_MIN_SIDES ? 
  * scale whose doors are door-sized, then to the finer scale.
  */
 export function suggestScale(candidates: ScaleCandidate[]): ScaleCandidate | null {
-  const usable = candidates.filter((c) => c.plausibleTotal && c.plausibleRooms > 0);
+  const usable = candidates.filter((c) => c.plausibleTotal && c.plausibleRooms >= MIN_PLAN_ROOMS);
   const byModules = [...usable].sort((a, b) => moduleShare(b) - moduleShare(a));
   const [first, second] = byModules;
   if (first && moduleShare(first) >= MODULE_SHARE && (!second || moduleShare(first) >= MODULE_LEAD * moduleShare(second))) return first;

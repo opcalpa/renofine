@@ -22,3 +22,7 @@ test('without module evidence, most plausible rooms wins as before', () => {
 test('module evidence that is not clearly ahead does not override', () => {
   assert.equal(suggestScale([cand(20, 6, 10, 20), cand(25, 9, 6, 20)])?.scale, 25);
 });
+
+test('one room at every scale is no plan: no suggestion', () => {
+  assert.equal(suggestScale([cand(20, 1, 0, 0), cand(50, 1, 0, 0), cand(100, 0, 0, 0)]), null);
+});
