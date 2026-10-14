@@ -3361,7 +3361,13 @@
     "accept": "Aceptar",
     "viewProject": "Ver proyecto",
     "youDeclined": "Ha rechazado el presupuesto",
-    "confirmDeleteQuote": "¿Está seguro? Esto no se puede deshacer."
+    "confirmDeleteQuote": "¿Está seguro? Esto no se puede deshacer.",
+    "roomQty": {
+      "floor": "Suelo",
+      "wall": "Pared",
+      "skirting": "Rodapié",
+      "useAs": "Cantidad del plano:"
+    }
   },
   "roles": {
     "acceptInvitation": "Aceptar",

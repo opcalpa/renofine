@@ -5249,7 +5249,13 @@
     "accept": "Accept",
     "viewProject": "View project",
     "youDeclined": "You declined the quote",
-    "confirmDeleteQuote": "Are you sure? This cannot be undone."
+    "confirmDeleteQuote": "Are you sure? This cannot be undone.",
+    "roomQty": {
+      "floor": "Floor",
+      "wall": "Wall",
+      "skirting": "Skirting",
+      "useAs": "Quantity from the drawing:"
+    }
   },
   "invoices": {
     "title": "Invoices",

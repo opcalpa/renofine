@@ -18,7 +18,7 @@ import { QuoteItemRow, type QuoteItem } from "@/components/quotes/QuoteItemRow";
 import { QuoteSummary } from "@/components/quotes/QuoteSummary";
 import { QuotePreview } from "@/components/quotes/QuotePreview";
 import { QuoteDocument } from "@/components/quotes/QuoteDocument";
-import { ImportRoomDialog } from "@/components/quotes/ImportRoomDialog";
+import { ImportRoomDialog, type RoomQuantity } from "@/components/quotes/ImportRoomDialog";
 import { CreateClientDialog, type Client } from "@/components/quotes/CreateClientDialog";
 import { REVERSE_CHARGE_NOTE, normalizeVatNumber, reverseChargeAvailability, reverseChargeProblems } from "@/lib/reverseCharge";
 import { Input } from "@/components/ui/input";
@@ -823,11 +823,13 @@ export default function CreateQuoteV2() {
     setDragOverItemIdx(null);
   }, []);
 
-  const handleRoomSelect = useCallback((roomId: string, _areaSqm: number, roomName: string) => {
+  const handleRoomSelect = useCallback((roomId: string, _areaSqm: number, roomName: string, quantity?: RoomQuantity) => {
     if (!importRoomItemId) return;
     setItems((prev) =>
       prev.map((i) =>
-        i.id === importRoomItemId ? { ...i, roomId, roomName } : i
+        i.id === importRoomItemId
+          ? { ...i, roomId, roomName, ...(quantity ? { quantity: quantity.value, unit: quantity.unit } : {}) }
+          : i
       )
     );
     setImportRoomItemId(null);

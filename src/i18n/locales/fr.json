@@ -3361,7 +3361,13 @@
     "accept": "Accepter",
     "viewProject": "Voir le projet",
     "youDeclined": "Vous avez refusé le devis",
-    "confirmDeleteQuote": "Êtes-vous sûr(e) ? Cette action est irréversible."
+    "confirmDeleteQuote": "Êtes-vous sûr(e) ? Cette action est irréversible.",
+    "roomQty": {
+      "floor": "Sol",
+      "wall": "Mur",
+      "skirting": "Plinthe",
+      "useAs": "Quantité depuis le plan :"
+    }
   },
   "roles": {
     "acceptInvitation": "Accepter",

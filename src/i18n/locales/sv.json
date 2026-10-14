@@ -5249,7 +5249,13 @@
     "accept": "Acceptera",
     "viewProject": "Visa projekt",
     "youDeclined": "Du avböjde offerten",
-    "confirmDeleteQuote": "Är du säker? Det går inte att ångra."
+    "confirmDeleteQuote": "Är du säker? Det går inte att ångra.",
+    "roomQty": {
+      "floor": "Golv",
+      "wall": "Vägg",
+      "skirting": "List",
+      "useAs": "Antal ur ritningen:"
+    }
   },
   "invoices": {
     "title": "Fakturor",

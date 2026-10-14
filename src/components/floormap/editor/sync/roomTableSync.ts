@@ -14,6 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { FloorMapShape, PolygonCoordinates } from '../../types';
 import { getAdminDefaults } from '../../canvas/constants';
 import { roomDrawnMetrics, roomPolygonMetrics } from './roomDrawnMetrics';
+import { roomTakeoff } from '../takeoff/roomTakeoff';
 
 interface RoomRowMetrics {
   areaSqM: number;
@@ -21,6 +22,21 @@ interface RoomRowMetrics {
   points: { x: number; y: number }[];
   ceilingHeightMm: number | null;
   openingsAreaSqm: number;
+  takeoff: DrawnTakeoff;
+}
+
+/** The quantities the quote and estimate read off the rooms row (`dimensions.takeoff`). */
+export interface DrawnTakeoff {
+  floor_sqm: number;
+  wall_net_sqm: number;
+  skirting_m: number;
+  cornice_m: number;
+}
+
+function drawnTakeoff(shape: FloorMapShape, shapes: FloorMapShape[]): DrawnTakeoff {
+  const t = roomTakeoff(shape, shapes, getAdminDefaults().wallHeightMM);
+  const m = (mm: number) => Math.round(mm / 100) / 10;
+  return { floor_sqm: t.floorSqm, wall_net_sqm: t.wallNetSqm, skirting_m: m(t.skirtingMm), cornice_m: m(t.corniceMm) };
 }
 
 function roomMetrics(shape: FloorMapShape, shapes: FloorMapShape[]): RoomRowMetrics | null {
@@ -29,6 +45,7 @@ function roomMetrics(shape: FloorMapShape, shapes: FloorMapShape[]): RoomRowMetr
   return {
     ...roomPolygonMetrics(points),
     ...roomDrawnMetrics(shape, shapes, getAdminDefaults().wallHeightMM),
+    takeoff: drawnTakeoff(shape, shapes),
     points,
   };
 }
@@ -36,7 +53,7 @@ function roomMetrics(shape: FloorMapShape, shapes: FloorMapShape[]): RoomRowMetr
 /** What the drawing says about a room, as one string: the sync skips rows whose key has not changed. */
 export function roomSyncKey(shape: FloorMapShape, shapes: FloorMapShape[]): string {
   const m = roomMetrics(shape, shapes);
-  return m ? JSON.stringify([m.points, m.ceilingHeightMm, m.openingsAreaSqm]) : '';
+  return m ? JSON.stringify([m.points, m.ceilingHeightMm, m.openingsAreaSqm, m.takeoff]) : '';
 }
 
 /**
@@ -73,6 +90,7 @@ export async function insertRoomRow(
         area_sqm: metrics.areaSqM,
         perimeter_mm: metrics.perimeterMm,
         drawn_openings_sqm: metrics.openingsAreaSqm,
+        takeoff: { ...metrics.takeoff },
         ...(metrics.ceilingHeightMm !== null ? { drawn_ceiling_mm: metrics.ceilingHeightMm } : {}),
       },
       ceiling_height_mm: metrics.ceilingHeightMm,
@@ -115,6 +133,7 @@ export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[
         area_sqm: metrics.areaSqM,
         perimeter_mm: metrics.perimeterMm,
         drawn_openings_sqm: metrics.openingsAreaSqm,
+        takeoff: { ...metrics.takeoff },
         ...(ceiling !== null ? { drawn_ceiling_mm: ceiling } : {}),
       },
       ...(ceiling !== null ? { ceiling_height_mm: ceiling } : {}),

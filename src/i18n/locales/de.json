@@ -3361,7 +3361,13 @@
     "accept": "Annehmen",
     "viewProject": "Projekt ansehen",
     "youDeclined": "Sie haben das Angebot abgelehnt",
-    "confirmDeleteQuote": "Sind Sie sicher? Dies kann nicht rückgängig gemacht werden."
+    "confirmDeleteQuote": "Sind Sie sicher? Dies kann nicht rückgängig gemacht werden.",
+    "roomQty": {
+      "floor": "Boden",
+      "wall": "Wand",
+      "skirting": "Leiste",
+      "useAs": "Menge aus der Zeichnung:"
+    }
   },
   "roles": {
     "acceptInvitation": "Akzeptieren",
