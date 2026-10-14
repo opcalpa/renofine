@@ -6,13 +6,17 @@
  * read at the wrong scale, the walls come out too thin or too thick to pair,
  * door gaps too wide to be doors, and rooms vanish or balloon. The scale that
  * yields the most rooms of a plausible size is the suggestion; the person can
- * always override it.
+ * always override it. A scale printed on the sheet is tried too, and wins when
+ * the plan reads at it.
  */
 
 import { detectPlan, type DetectResult } from './rooms.ts';
 import type { PageLines } from './segments.ts';
 
 export const CANDIDATE_SCALES = [20, 25, 50, 75, 100, 200] as const;
+
+/** The common scales plus the ones the sheet prints, in order. */
+export const scalesToTry = (written: readonly number[]): number[] => [...new Set([...CANDIDATE_SCALES, ...written])].sort((a, b) => a - b);
 
 /** A WC is ~1 m² (Fall A's is 0.9 read off the drawing), so the floor is 0.5. */
 const MIN_ROOM_M2 = 0.5;
@@ -105,8 +109,11 @@ const moduleShare = (c: ScaleCandidate) => (c.moduleSides >= MODULE_MIN_SIDES ? 
  * that evidence: most plausible rooms with a plausible total, a tie to the
  * scale whose doors are door-sized, then to the finer scale.
  */
-export function suggestScale(candidates: ScaleCandidate[]): ScaleCandidate | null {
+export function suggestScale(candidates: ScaleCandidate[], written: readonly number[] = []): ScaleCandidate | null {
   const usable = candidates.filter((c) => c.plausibleTotal && c.plausibleRooms >= MIN_PLAN_ROOMS);
+  // The scale printed on the sheet wins when it reads as a plan (scaleText.ts).
+  const said = usable.filter((c) => written.includes(c.scale)).sort((a, b) => b.plausibleRooms - a.plausibleRooms);
+  if (said.length) return said[0];
   const byModules = [...usable].sort((a, b) => moduleShare(b) - moduleShare(a));
   const [first, second] = byModules;
   if (first && moduleShare(first) >= MODULE_SHARE && (!second || moduleShare(first) >= MODULE_LEAD * moduleShare(second))) return first;

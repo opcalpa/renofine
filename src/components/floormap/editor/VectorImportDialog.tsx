@@ -38,9 +38,11 @@ import { countPdfPages, readVectorPage, type VectorPage } from '@/lib/vectorPlan
 import {
   CANDIDATE_SCALES,
   suggestScale,
+  scalesToTry,
   type ScaleCandidate,
 } from '@/lib/vectorPlan/scale';
 import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
+import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
 import { commitVectorImport, previewVectorImport } from './vectorImport';
@@ -216,7 +218,8 @@ const VectorImportDialog = ({
         return;
       }
       // Seconds per scale on an architect's sheet: in workers, side by side.
-      run = evaluateScales(read.lines, CANDIDATE_SCALES, (done, total) => setProgress({ done, total }));
+      const written = scalesFromText(read.labels.map((l) => l.text));
+      run = evaluateScales(read.lines, scalesToTry(written), (done, total) => setProgress({ done, total }));
       let found: ScaleCandidate[];
       try {
         found = await run.promise;
@@ -229,7 +232,7 @@ const VectorImportDialog = ({
         return;
       }
       if (cancelled) return;
-      const best = suggestScale(found);
+      const best = suggestScale(found, written);
       setPage(read);
       setCandidates(found);
       setSuggested(best?.scale ?? null);
