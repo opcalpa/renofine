@@ -2289,6 +2289,8 @@
       "alignMenu": "Justera & fördela",
       "openingWidth": "Öppningens bredd (mm)",
       "showWallView": "Visa väggvy — öppningar, objekt och ytor på denna vägg",
+      "wallRun": "Hela väggen",
+      "wallRunTitle": "Väggen är delad där andra väggar möter den. Markera alla {{n}} delar, så kan du ändra tjocklek och höjd på en gång.",
       "wallView": "Väggvy",
       "customName": "Namn",
       "customNameTitle": "Objektets namn",

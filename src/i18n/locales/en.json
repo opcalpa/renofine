@@ -2927,6 +2927,8 @@
       "alignMenu": "Align & distribute",
       "openingWidth": "Opening width (mm)",
       "showWallView": "Show wall view — openings, objects and finishes on this wall",
+      "wallRun": "Whole wall",
+      "wallRunTitle": "The wall is split where other walls meet it. Select all {{n}} parts to change thickness and height at once.",
       "wallView": "Wall view",
       "customName": "Name",
       "customNameTitle": "Object name",

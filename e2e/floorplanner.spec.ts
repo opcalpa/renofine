@@ -1470,6 +1470,26 @@ test.describe('Floor planner v2', () => {
     expect(op!.imageOpacity!).toBeLessThan(0.3);
   });
 
+  test('"Hela väggen" selects every piece of a straight wall split at T-junctions', async ({ page }) => {
+    await openDemoPlanner(page);
+    await page.keyboard.press('v');
+    const ids = await page.evaluate(() => {
+      const dbg = window.__rfEditorDebug! as unknown as {
+        execute: (n: string, p: unknown) => { id: string };
+        select: (ids: string[]) => void;
+      };
+      const add = (x1: number, y1: number, x2: number, y2: number) =>
+        dbg.execute('shape.add', { shape: { type: 'wall', coordinates: { x1, y1, x2, y2 }, thicknessMM: 120, heightMM: 2500 } }).id;
+      const run = [add(100, 600, 200, 600), add(200, 600, 350, 600), add(350, 600, 500, 600)];
+      add(200, 600, 200, 700); // a wall meeting the run: not part of it
+      dbg.select([run[1]]);
+      return run;
+    });
+    await page.getByTestId('select-wall-run').click();
+    const selection = await page.evaluate(() => window.__rfEditorDebug!.getSelection());
+    expect([...selection].sort()).toEqual([...ids].sort());
+  });
+
   test('wall properties: thickness preset + height edit from the selection toolbar', async ({ page }) => {
     await openDemoPlanner(page);
     const canvas = page.getByTestId('editor-v2-canvas');

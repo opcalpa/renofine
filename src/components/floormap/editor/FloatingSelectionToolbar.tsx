@@ -28,6 +28,7 @@ import {
   FlipVertical2,
   Group,
   Italic,
+  MoveHorizontal,
   PaintBucket,
   PanelRight,
   PanelTop,
@@ -53,6 +54,7 @@ import { execute } from './core/commands';
 import { beginGesture, endGesture } from './core/executor';
 import { worldToMm } from './core/units';
 import { unionBounds } from './geometry/bounds';
+import { straightRun } from './geometry/wallRun';
 import type { AlignMode } from './core/selectionOps';
 import { isGroupable, STYLABLE_TYPES } from './core/selectionOps';
 import { pointInPolygon } from '../utils/roomItemLink';
@@ -609,6 +611,7 @@ export const FloatingSelectionToolbar = () => {
   const stylableOnly =
     selected.length >= 1 && selected.every((s) => STYLABLE_TYPES.has(s.type) && !getObjectDef(s));
   const singleText = selected.length === 1 && selected[0].type === 'text';
+  const wallRun = singleWall ? straightRun(selected[0], shapes) : [];
   const wallRoom = singleWall
     ? findRoomForWall(selected[0], shapes, useFloorMapStore.getState().currentPlanId)
     : null;
@@ -769,6 +772,18 @@ export const FloatingSelectionToolbar = () => {
             )}
           </DropdownMenuContent>
         </DropdownMenu>
+      )}
+
+      {wallRun.length > 1 && (
+        <button
+          className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          data-testid="select-wall-run"
+          title={t('floormap.selection.wallRunTitle', 'Väggen är delad där andra väggar möter den. Markera alla {{n}} delar, så kan du ändra tjocklek och höjd på en gång.', { n: wallRun.length })}
+          onClick={() => useFloorMapStore.getState().setSelectedShapeIds(wallRun)}
+        >
+          <MoveHorizontal className="h-4 w-4" />
+          {t('floormap.selection.wallRun', 'Hela väggen')}
+        </button>
       )}
 
       {singleWall && wallRoom && (
