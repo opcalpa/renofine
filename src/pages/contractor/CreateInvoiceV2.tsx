@@ -27,7 +27,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { QuoteItemRow, type QuoteItem } from "@/components/quotes/QuoteItemRow";
 import { QuoteSummary } from "@/components/quotes/QuoteSummary";
 import { InvoicePreview } from "@/components/invoices/InvoicePreview";
-import { ImportRoomDialog } from "@/components/quotes/ImportRoomDialog";
+import { ImportRoomDialog, type RoomQuantity } from "@/components/quotes/ImportRoomDialog";
 import { CreateClientDialog, type Client } from "@/components/quotes/CreateClientDialog";
 import {
   createInvoice,
@@ -327,11 +327,13 @@ export default function CreateInvoiceV2() {
   );
 
   const handleRoomSelect = useCallback(
-    (roomId: string, areaSqm: number) => {
+    (roomId: string, areaSqm: number, _roomName: string, quantity?: RoomQuantity) => {
       if (!importRoomItemId) return;
+      // A quantity picked from the drawing (floor, wall, skirting) wins over the room's floor area.
+      const value = quantity ?? { value: areaSqm, unit: "m2" as const };
       setItems((prev) =>
         prev.map((i) =>
-          i.id === importRoomItemId ? { ...i, quantity: areaSqm, unit: "m2", roomId } : i
+          i.id === importRoomItemId ? { ...i, quantity: value.value, unit: value.unit, roomId } : i
         )
       );
       setImportRoomItemId(null);
