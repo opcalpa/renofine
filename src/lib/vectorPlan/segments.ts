@@ -26,6 +26,8 @@ export interface Segment {
   loop?: { w: number; h: number };
   /** Part of the outline of a tone fill, which `fills` already carries exactly. */
   tone?: true;
+  /** Stroked in grey: on an electrical plan, the line from a switch to its lamps. */
+  gray?: true;
 }
 
 /** Start and end of a curve. A door swing ends on the jamb it closes against. */
@@ -45,9 +47,26 @@ export interface FillRing {
   color: string;
 }
 
+/**
+ * A short curve piece, kept with its midpoint: three points fix the circle it
+ * lies on, so dashed circles (a lamp in a ceiling plan) are found from their
+ * dashes. Long curves (door swings) stay in `arcs` only.
+ */
+export interface CurvePiece {
+  gray?: true;
+  x0: number;
+  y0: number;
+  xm: number;
+  ym: number;
+  x1: number;
+  y1: number;
+}
+
 export interface PageLines {
   segments: Segment[];
   arcs: ArcEnds[];
+  /** Curve pieces under CURVE_PIECE_PT across, and grey curves of any length, for symbol reading. Absent on older callers. */
+  curves?: CurvePiece[];
   /** Grey (or coloured) filled areas bigger than a dot. Absent on older callers. */
   fills?: FillRing[];
   /** Page size in points (1/72 inch), y pointing down like the canvas. */
@@ -103,8 +122,11 @@ export function extractPageLines(
   let layer = '';
   const layerStack: string[] = [];
   const fills: FillRing[] = [];
+  const curves: CurvePiece[] = [];
   let fillColor = '#000000';
   const fillStack: string[] = [];
+  let strokeGray = false;
+  const strokeStack: boolean[] = [];
   const fillOps = new Set([ops.fill, ops.eoFill, ops.fillStroke, ops.eoFillStroke, ops.closeFillStroke, ops.closeEOFillStroke]);
 
   for (let i = 0; i < list.fnArray.length; i++) {
@@ -114,10 +136,14 @@ export function extractPageLines(
     if (fn === ops.save) {
       ctmStack.push(ctm);
       fillStack.push(fillColor);
+      strokeStack.push(strokeGray);
     } else if (fn === ops.restore) {
       ctm = ctmStack.pop() ?? ctm;
       fillColor = fillStack.pop() ?? fillColor;
-    } else if (fn === ops.setFillRGBColor) fillColor = typeof args?.[0] === 'string' ? (args[0] as string) : fillColor;
+      strokeGray = strokeStack.pop() ?? strokeGray;
+    } else if (fn === ops.setStrokeRGBColor) strokeGray = typeof args?.[0] === 'string' && isTone(args[0] as string);
+    else if (fn === ops.setStrokeGray) strokeGray = isTone(grayHex(Number(args?.[0] ?? 0)));
+    else if (fn === ops.setFillRGBColor) fillColor = typeof args?.[0] === 'string' ? (args[0] as string) : fillColor;
     else if (fn === ops.setFillGray) fillColor = grayHex(Number(args?.[0] ?? 0));
     else if (fn === ops.transform) ctm = multiply(ctm, args as unknown as Matrix);
     else if (fn === ops.beginMarkedContentProps) {
@@ -162,7 +188,8 @@ export function extractPageLines(
         } else if (op === LINE_TO) {
           const [nx, ny] = apply(ctm, data[k + 1], data[k + 2]);
           if (nx !== cx || ny !== cy) {
-            const seg = { x1: cx, y1: cy, x2: nx, y2: ny, layer };
+            const seg: Segment = { x1: cx, y1: cy, x2: nx, y2: ny, layer };
+            if (strokeGray) seg.gray = true;
             segments.push(seg);
             sub.push(seg);
           }
@@ -171,6 +198,13 @@ export function extractPageLines(
         } else if (op === CURVE_TO) {
           const [nx, ny] = apply(ctm, data[k + 5], data[k + 6]);
           arcs.push({ x1: cx, y1: cy, x2: nx, y2: ny });
+          // Grey curves of any length: a switch's line to its lamps is drawn as long Béziers.
+          if (strokeGray || Math.hypot(nx - cx, ny - cy) < CURVE_PIECE_PT) {
+            const [ax, ay] = apply(ctm, data[k + 1], data[k + 2]);
+            const [bx, by] = apply(ctm, data[k + 3], data[k + 4]);
+            // The Bézier at t = ½.
+            curves.push({ ...(strokeGray ? { gray: true as const } : {}), x0: cx, y0: cy, xm: (cx + 3 * ax + 3 * bx + nx) / 8, ym: (cy + 3 * ay + 3 * by + ny) / 8, x1: nx, y1: ny });
+          }
           cx = nx; cy = ny;
           k += 7;
         } else if (op === QUAD_TO) {
@@ -195,7 +229,7 @@ export function extractPageLines(
       fills.push(...withHoles(toneRings, fillColor));
     }
   }
-  return { segments, arcs, fills, width: page.width, height: page.height };
+  return { segments, arcs, fills, curves, width: page.width, height: page.height };
 }
 
 /** Rings of one filled path: a ring inside another is that one's hole (even-odd, one level). */
@@ -221,6 +255,9 @@ function pointIn(p: { x: number; y: number }, poly: { x: number; y: number }[]):
   }
   return c;
 }
+
+/** Curve pieces shorter than this (page points) are kept whole for symbol reading. */
+const CURVE_PIECE_PT = 40;
 
 /** A fill this small (page points, both ways) is a dot of a hatch, not an area. */
 const FILL_MIN_PT = 8;

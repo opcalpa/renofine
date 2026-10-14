@@ -1,0 +1,22 @@
+{
+  "sheet": "Furusundsgatan 14-Ceiling.pdf",
+  "scale": 20,
+  "source": "Handräknat 2026-10-14 ur Jossis RCP/el-blad (rev A) i inzoomade renderingar. Brytarna vid hallens dörr är fyra i en klunga, badrummets två sitter staplade 17 pt isär och linjerna startar mellan dem; vilken av dem som styr vad syns inte på bladet, så en koppling räknas om någon brytare i klungan (inom 40 pt) styr lampan. Punkter i sidans pt.",
+  "counts": { "ceiling_lamp": 7, "downlight": 27, "spot_track": 1, "double_outlet": 26, "single_outlet": 0, "light_switch": 19 },
+  "links": [
+    { "name": "Rum 1", "switch": [302, 743], "lamp": [290, 559] },
+    { "name": "Rum 2", "switch": [576, 745], "lamp": [700, 559] },
+    { "name": "Rum 3", "switch": [1118, 743], "lamp": [1128, 550] },
+    { "name": "Vardagsrum, vid fönstret", "switch": [1779, 366], "lamp": [1922, 556] },
+    { "name": "Vardagsrum, från hallen", "switch": [1310, 1020], "lamp": [1522, 581], "reach": 40 },
+    { "name": "Kök, två lampor", "switch": [1791, 848], "lamp": [2041, 962] },
+    { "name": "Köksöns skena", "switch": [1791, 868], "lamp": [1868, 1163] },
+    { "name": "WC", "switch": [926, 1176], "lamp": [827, 1140] },
+    { "name": "Badrum, spegeln", "switch": [654, 988], "lamp": [749, 1210], "reach": 20 },
+    { "name": "Badrum, taket", "switch": [654, 988], "lamp": [600, 1052], "reach": 20 },
+    { "name": "Hall 2", "switch": [246, 1344], "lamp": [318, 1144] },
+    { "name": "Hall 2, trappkoppling", "switch": [356, 971], "lamp": [318, 1144] },
+    { "name": "Hall 1", "switch": [1107, 1345], "lamp": [1053, 1279] },
+    { "name": "Under köksskåpen", "switch": [1908, 1261], "lamp": [1850, 1253] }
+  ]
+}
