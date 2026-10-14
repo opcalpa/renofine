@@ -4,7 +4,8 @@
  * - Click places vertices; the rubber-band segment shows a live mm label.
  * - Type digits + Enter while drawing to commit the segment at an exact
  *   length in the current direction (type-to-dimension).
- * - Enter/double-click/Escape ends the chain; snapping back onto the start
+ * - Enter/double-click/Escape ends the chain, keeping every placed segment;
+ *   snapping back onto the start
  *   point closes it.
  */
 
@@ -95,10 +96,16 @@ export class WallTool extends BaseTool {
 
   onKeyDown(e: KeyboardEvent): boolean {
     if (e.key === 'Escape') {
-      // First Escape cancels the rubber-band chain; tool switch is handled
-      // upstream when there is nothing to cancel.
+      // Escape ends the command and keeps what is drawn, as in AutoCAD; only
+      // the rubber band goes (C-F28: it used to throw away finished segments).
+      // A typed length not yet confirmed is cleared first. With nothing in
+      // progress the controller switches back to select.
+      if (this.ui().dimensionInput.length > 0) {
+        this.ui().setDimensionInput('');
+        return true;
+      }
       if (this.points.length > 0) {
-        this.cancel();
+        this.finish();
         return true;
       }
       return false;

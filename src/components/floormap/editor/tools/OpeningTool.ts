@@ -61,12 +61,20 @@ export class OpeningTool extends BaseTool {
 
   onPointerDown(e: ToolPointerEvent): void {
     if (e.button !== 0 || !this.hover) return;
-    execute('opening.add', {
+    const placed = execute('opening.add', {
       wallId: this.hover.wallId,
       t: this.hover.t,
       kind: this.kind,
       ...(this.kind === 'niche' ? { nicheSide: this.sideOf(e.world, this.hover.wallId) } : {}),
     });
+    if (!placed) return;
+    // One click, one door: placed, selected, and the tool lets go — the next
+    // click must not drop another one unasked (Cowork CW-F21). Shift keeps it.
+    if (e.shiftKey) return;
+    this.deactivate();
+    const store = useFloorMapStore.getState();
+    store.setSelectedShapeIds([placed.id]);
+    store.setActiveTool('select');
   }
 
   /** The face of the wall the pointer is on: a niche opens toward where you clicked. */

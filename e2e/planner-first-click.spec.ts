@@ -69,9 +69,28 @@ test('the first click on a tool always lands, also while the naming card is up',
   await page.waitForTimeout(900);
   await expect(card).toBeHidden();
 
-  // A door placed and released, then the next tool on the first click.
+  // A door placed: the tool lets go, the door is selected, a second click places nothing (CW-F21).
   await page.getByTestId('tool-opening').click();
   await page.getByRole('button', { name: 'Dörr', exact: true }).click();
+  const beforeDoor = await shapeCount(page);
   await tap(page, X + 150, Y);
-  expect(await clickOnce(page, 'tool-select')).toBe(true);
+  await expect.poll(() => shapeCount(page)).toBe(beforeDoor + 1);
+  expect(await isActive(page, 'tool-select')).toBe(true);
+  await tap(page, X + 250, Y);
+  expect(await shapeCount(page)).toBe(beforeDoor + 1);
+  expect(await clickOnce(page, 'tool-wall')).toBe(true);
+});
+
+test('Escape ends a wall chain and keeps the segments already drawn (C-F28)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  expect(await clickOnce(page, 'tool-wall')).toBe(true);
+  await tap(page, c.x + 300, c.y + 200);
+  await tap(page, c.x + 600, c.y + 200);
+  await page.mouse.move(c.x + 600, c.y + 400);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => shapeCount(page)).toBe(1);
+  // A second Escape leaves the tool.
+  await page.keyboard.press('Escape');
+  await expect.poll(() => isActive(page, 'tool-select')).toBe(true);
 });
