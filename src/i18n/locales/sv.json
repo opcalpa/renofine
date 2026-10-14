@@ -9083,7 +9083,10 @@
       "concrete": "Betong"
     },
     "legacyCode": "Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan.",
-    "viewedSide": "den du ser"
+    "viewedSide": "den du ser",
+    "kind": "Sort",
+    "kindSolid": "Vägg",
+    "kindGlass": "Glasvägg"
   },
   "worktopDetails": {
     "title": "Bänkskivedetaljer",

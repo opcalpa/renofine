@@ -8362,7 +8362,10 @@
       "stone": "Pierre naturelle",
       "panel": "Lambris",
       "concrete": "Béton"
-    }
+    },
+    "kind": "Type",
+    "kindSolid": "Mur",
+    "kindGlass": "Paroi vitrée"
   },
   "worktopDetails": {
     "title": "Plan de travail",

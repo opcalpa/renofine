@@ -20,7 +20,8 @@ import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, ro
 import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { MmField } from './ObjectDetailsPanel';
-import { Chips, Row, RowGroup, TextField, useOpenRow } from './panelParts';
+import { Chips, Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
+import { GLASS_MATERIAL, isGlassWall } from '../utils/wallGlass';
 import { PaintPicker } from './PaintPicker';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { SiblingOfferBar } from './SiblingOfferBar';
@@ -343,7 +344,18 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             open={openId === 'wall-construction'}
             onToggle={toggle}
           >
-            <div className="space-y-2">
+            <Choice
+              label={t('wallDetails.kind', 'Sort')}
+              options={[
+                { value: 'solid', label: t('wallDetails.kindSolid', 'Vägg') },
+                { value: 'glass', label: t('wallDetails.kindGlass', 'Glasvägg') },
+              ]}
+              value={isGlassWall(wall) ? 'glass' : 'solid'}
+              onPick={(v) => update({ material: v === 'glass' ? GLASS_MATERIAL : undefined })}
+              disabled={disabled}
+              testPrefix="wall-kind"
+            />
+            <div className="mt-3 space-y-2">
               <TextField label={t('elevation.wallMaterial', 'Material')} value={wall.material ?? ''} placeholder="Gips, betong…" disabled={disabled} onCommit={(v) => update({ material: v || undefined })} />
               <TextField label={t('elevation.wallTreatment', 'Behandling')} value={wall.treatment ?? ''} placeholder="Målad, tapetserad…" disabled={disabled} onCommit={(v) => update({ treatment: v || undefined })} />
               {wall.treatmentColor && wall.treatmentColor !== sidesPaintLine(wall.sides) && (

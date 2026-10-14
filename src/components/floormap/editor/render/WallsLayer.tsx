@@ -11,6 +11,7 @@ import { Line, Circle, Text } from 'react-konva';
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { getWallGraph } from '../geometry/wallGraph';
 import { formatWorldAsMm } from '../core/units';
+import { GLASS_TINT, isGlassWall } from '../../utils/wallGlass';
 
 interface WallsLayerProps {
   shapes: FloorMapShape[];
@@ -55,21 +56,44 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           />
         ) : null
       )}
-      {graph.outlines.map((outline) =>
-        wallById.has(outline.wallId) ? (
-          <Line
-            key={outline.wallId}
-            name={outline.wallId}
-            points={outline.points.flatMap((p) => [p.x, p.y])}
-            closed
-            fill="#4b5563"
-            // Seals the anti-aliased hairline where two mitred fills meet.
-            stroke="#4b5563"
-            strokeWidth={0.6 / zoom}
-            perfectDrawEnabled={false}
-          />
-        ) : null
-      )}
+      {/* Glass first, so a solid wall it meets still covers the joint. A glass
+          wall is paper between its two hairlines, with a hairline down the
+          middle: the architect's glazed partition. */}
+      {[...graph.outlines]
+        .sort((a, b) => Number(isGlassWall(wallById.get(b.wallId))) - Number(isGlassWall(wallById.get(a.wallId))))
+        .map((outline) => {
+          const wall = wallById.get(outline.wallId);
+          if (!wall) return null;
+          const glass = isGlassWall(wall);
+          return (
+            <Line
+              key={outline.wallId}
+              name={outline.wallId}
+              points={outline.points.flatMap((p) => [p.x, p.y])}
+              closed
+              fill={glass ? GLASS_TINT : '#4b5563'}
+              // Seals the anti-aliased hairline where two mitred fills meet.
+              stroke={glass ? GLASS_TINT : '#4b5563'}
+              strokeWidth={0.6 / zoom}
+              perfectDrawEnabled={false}
+            />
+          );
+        })}
+      {shapes
+        .filter((s) => s.type === 'wall' && isGlassWall(s) && wallById.has(s.id) && graph.outlines.some((o) => o.wallId === s.id))
+        .map((wall) => {
+          const c = wall.coordinates as LineCoordinates;
+          return (
+            <Line
+              key={`glass-${wall.id}`}
+              points={[c.x1, c.y1, c.x2, c.y2]}
+              stroke="#1f2937"
+              strokeWidth={0.6 / zoom}
+              listening={false}
+              perfectDrawEnabled={false}
+            />
+          );
+        })}
       {graph.outlines
         .filter((outline) => selected.has(outline.wallId))
         .map((outline) => (

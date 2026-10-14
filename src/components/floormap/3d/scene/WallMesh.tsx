@@ -13,6 +13,7 @@ import { getWallGeometry } from '../utils/geometryBuilder';
 import type { WallRenderData } from '../utils/sceneModel';
 import { wasDrag } from './clickSlop';
 import { CUT_HEIGHT_MM } from '../utils/cutaway';
+import { isGlassWall } from '../../utils/wallGlass';
 
 interface WallMeshProps {
   wall: FloorMapShape;
@@ -34,8 +35,10 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
 
   // BoxGeometry face order: +x, -x, +y, -y, +z, -z. Local +z is the wall's
   // normal side (rotation [0, -angle, 0] maps it to plan (-uy, ux)).
-  const frontBand = renderData?.frontBand;
-  const backBand = renderData?.backBand;
+  const glass = isGlassWall(wall);
+  // Glass carries no paint or tile band: the pane is the same on both sides.
+  const frontBand = glass ? undefined : renderData?.frontBand;
+  const backBand = glass ? undefined : renderData?.backBand;
   // Four material sets: each face either in its band colour (below the band
   // top) or its paint colour. A piece that straddles a band top is split.
   const materials = useMemo(() => {
@@ -56,6 +59,20 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
       const all = [selected, selected, selected, selected, selected, selected];
       return { upper: all, frontLow: all, backLow: all, bothLow: all };
     }
+    if (glass) {
+      const pane = new THREE.MeshPhysicalMaterial({
+        color: '#dfeef0',
+        roughness: 0.05,
+        metalness: 0,
+        transmission: 0,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const all = [pane, pane, pane, pane, pane, pane];
+      return { upper: all, frontLow: all, backLow: all, bothLow: all };
+    }
     const edge = make(EDGE_COLOR);
     const front = make(frontColor ?? '#f3f1ed');
     const back = make(backColor ?? '#f3f1ed');
@@ -67,7 +84,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
       backLow: [edge, edge, edge, edge, front, backLow],
       bothLow: [edge, edge, edge, edge, frontLow, backLow],
     };
-  }, [frontColor, backColor, frontBand, backBand, isSelected]);
+  }, [frontColor, backColor, frontBand, backBand, isSelected, glass]);
 
   useEffect(
     () => () => new Set(Object.values(materials).flat()).forEach((m) => m.dispose()),
@@ -112,12 +129,24 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
           key={`${piece.start}-${piece.bottom}`}
           position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, 0]}
           material={materialFor(piece)}
-          castShadow
-          receiveShadow
+          castShadow={!glass}
+          receiveShadow={!glass}
         >
           <boxGeometry args={[piece.end - piece.start, piece.top - piece.bottom, thickness]} />
+          {glass && !isSelected && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={thickness} />}
         </mesh>
       ))}
     </group>
+  );
+}
+
+/** The pane's frame as hairlines, so the glass reads as a pane and not as a missing wall. */
+function GlassEdges({ width, height, depth }: { width: number; height: number; depth: number }) {
+  const geometry = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(width, height, depth)), [width, height, depth]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <lineSegments geometry={geometry} raycast={() => null}>
+      <lineBasicMaterial color="#7f9396" />
+    </lineSegments>
   );
 }

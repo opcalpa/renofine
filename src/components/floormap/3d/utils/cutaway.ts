@@ -13,6 +13,7 @@
  * showed the wardrobes through the living room's wall (Carl 2026-10-12).
  */
 
+import { isGlassWall } from '../../utils/wallGlass';
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 
 /** What a cut wall is drawn down to, mm (a skirting-high section). */
@@ -109,6 +110,8 @@ function wallsThrough(camera: P3, target: P3, walls: FloorMapShape[], until: num
   const out: string[] = [];
   const dx = target.x - camera.x, dz = target.z - camera.z;
   for (const wall of walls) {
+    // Glass is looked through, not cut: the pane stays standing.
+    if (isGlassWall(wall)) continue;
     const c = wall.coordinates as LineCoordinates | undefined;
     if (!c || typeof c.x1 !== 'number') continue;
     const ex = c.x2 - c.x1, ez = c.y2 - c.y1;

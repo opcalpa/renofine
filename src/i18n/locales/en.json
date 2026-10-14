@@ -9083,7 +9083,10 @@
       "concrete": "Concrete"
     },
     "legacyCode": "Colour code from before: {{code}}. Put it on the wall side above.",
-    "viewedSide": "the one you see"
+    "viewedSide": "the one you see",
+    "kind": "Type",
+    "kindSolid": "Wall",
+    "kindGlass": "Glass wall"
   },
   "worktopDetails": {
     "title": "Worktop details",

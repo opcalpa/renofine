@@ -79,6 +79,8 @@ import { HoverInfoTooltip } from './HoverInfoTooltip';
 import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
+import { isGlassWall } from './utils/wallGlass';
+import { GlassFace } from './elevation/GlassFace';
 import { useElevationSelection } from './elevation/useElevationSelection';
 import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
 
@@ -2661,6 +2663,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   onDblTap={editorV2 && currentSegment.wall ? openWallDetails : undefined}
                   name="elevation-wall-face"
                 />
+                {visualization.hasWall && isGlassWall(currentSegment?.wall) && (
+                  <GlassFace x={visualization.wallX} y={visualization.wallY} width={visualization.wallWidth} height={visualization.wallHeight} zoom={zoom} />
+                )}
 
                 {/* Show "No wall" message if no wall exists */}
                 {!visualization.hasWall && (
@@ -2731,7 +2736,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 )}
 
                 {/* Wall pattern (brick-like) - only if wall exists and no material pattern */}
-                {visualization.hasWall && !wallPatternImg && Array.from({ length: Math.ceil(visualization.wallHeight / 30) }).map((_, rowIndex) => (
+                {visualization.hasWall && !wallPatternImg && !isGlassWall(currentSegment?.wall) && Array.from({ length: Math.ceil(visualization.wallHeight / 30) }).map((_, rowIndex) => (
                   <Line
                     key={`row-${rowIndex}`}
                     points={[
