@@ -13832,6 +13832,21 @@ och en remsa skärs av Rum 2. En måttfilterregel (snedstreck ±15° kring 45°,
 85 måttlinjer på rev E och 41 på kök/badrum, 0 på rev A/golv/el. **Men** att ta bort dem ger rev E 2 rum (87 + 2 m²):
 måttlinjerna stängde av en slump öppningar som rumsletaren inte stänger själv (skjutdörrarna). Ordning: öppningarna
 först (skjutdörr = två tunna överlappande blad i en glipa), sedan måttfiltret. Regeln ligger i sessionens historik.
+**Rev E byggt 2026-10-14 kväll (arbetshästen):** 7 rum / 67 m² → **9 rum / 88 m²**; Rum 1, Rum 3, Hall 1 och Kök/vardagsrum
+inom ±10 % av rev A:s facit. Fyra regler, alla i `lib/vectorPlan/annotations.ts` + `rooms.ts`, enhetstest
+`tests/unit/planAnnotations.test.ts`: (1) **skjutdörr** hittas från bladet, inte från väggremsorna (väggen bredvid är ofta en
+T-stump för kort att paras): längs bladets axel är öppningen där väggens båda sidor tar slut, och bladet ska fortsätta minst
+100 mm in i väggen (fönsterglas slutar vid smygen). Fylls som dörr och skickas till planeraren som dörr: rev E 3 → 9 dörrar,
+15 → 11 fönster (bladen lästes som glas). (2) **måttlinjer** (snedstreck 30–60° som korsar linjen, mitten på den, inom 6 pt
+från varje ände) tas bort med sina streck. (3) **tröskelkedjan delas vid smygen**: hallens streckprickade öppning fortsatte
+rakt in i köksskåpens streckade kant (< 80 mm glipa) → 1 650 mm "riven vägg". (4) `continuesAt` tål att väggsidan sticker
+50 mm in i öppningen. Korpusen oförändrad på alla andra blad; ny rad "Layout rev E — rum ±10 % mot rev A" (4 av 9).
+**Kvar på rev E** (mätt mot rev A, som är en äldre planlösning, så inte säkert fel): balkongen viks in i Rum 2 (15,0 mot 12,8,
+se förslaget ovan), Badrum 2,1 mot 4,3, WC saknas, Korridor 9,0 mot 12,3 (tvättnischen 0,8 blir eget). Nästa steg: läs rev E:s
+badrum/WC på bladet och skriv ett eget rev E-facit innan fler regler.
+Skjutdörrarna landar som `openingKind: 'sliding'` (rak linje i väggen, ingen båge): rev E 4 skjutdörrar + 5 slagdörrar.
+**Fynd i appen (fanns före ändringen, ej fixat):** efter import av rev E lägger planeraren till ett rum utöver importens
+(Rum 10, 0,9 m²) och öppnar "Namnge rummet" direkt; rev A gör det inte. Troligen ett rum som planeraren sluter ur väggarna.
 
 ---
 id: show-menu-groups-and-detail
