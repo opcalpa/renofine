@@ -2499,7 +2499,10 @@
     "draftStartOver": "Börja om",
     "layerUploading": "Lägger in \"{{name}}\" som underlag…",
     "lengthTooLong": "{{value}} mm är längre än något i ett hem. Största mått är 200 m.",
-    "lengthTooShort": "Mått under 10 mm går inte att bygga."
+    "lengthTooShort": "Mått under 10 mm går inte att bygga.",
+    "threeDUnavailableTitle": "3D går inte att visa i den här webbläsaren",
+    "threeDUnavailableBody": "Ritningen är kvar som den var. 3D kräver grafikacceleration, som är avstängd eller saknas här.",
+    "threeDBackToPlan": "Tillbaka till ritningen"
   },
   "canvas": {
     "settings": "Ritinställningar",

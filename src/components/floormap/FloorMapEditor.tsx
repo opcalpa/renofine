@@ -32,6 +32,7 @@ import { useToastsAtTop } from "@/lib/sidePanel";
 
 // Lazy load the 3D view for code splitting (reduces initial bundle size)
 const ThreeDFloorPlan = lazy(() => import("./3d/ThreeDFloorPlan"));
+import { ThreeDBoundary } from "./3d/ThreeDBoundary";
 
 interface FloorMapEditorProps {
   projectId: string;
@@ -467,7 +468,9 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
                 </div>
               </div>
             }>
-              <ThreeDFloorPlan projectId={projectId} />
+              <ThreeDBoundary>
+                <ThreeDFloorPlan projectId={projectId} />
+              </ThreeDBoundary>
             </Suspense>
           </main>
         )}

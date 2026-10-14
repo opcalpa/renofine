@@ -1814,7 +1814,10 @@
     },
     "layerUploading": "Añadiendo \"{{name}}\" como fondo…",
     "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",
-    "lengthTooShort": "Lengths under 10 mm cannot be built."
+    "lengthTooShort": "Lengths under 10 mm cannot be built.",
+    "threeDUnavailableTitle": "3D cannot be shown in this browser",
+    "threeDUnavailableBody": "Your drawing is just as it was. 3D needs graphics acceleration, which is off or missing here.",
+    "threeDBackToPlan": "Back to the drawing"
   },
   "heating": {
     "convector": "Convector",
