@@ -13476,7 +13476,7 @@ Föreslagen ordning för varv 2:
 a. ✅ F115 14 okt (107f9333): enda oplacerade rummet förvalt i namndialogen, inskrivet namn kopplas i st f tvilling. F116 öppen (produktfråga). F115 — rummets yta i rumslistan (10 m² från Renaida) uppdateras inte från ritningen (9,1 m²); ritat rum ska vinna, gissning ska märkas.
    F116 — Cowork gick hemägarens "Planering → Be om offert": där når ritningens mängder inte fram. Byggarens offerteditor HAR rumsväljaren
    (90e618c4) men Ahmed hittade den inte. Två frågor: mängder i hemägarens offertförfrågan, och vägen till byggarens offert.
-b. F103/F106 — PDF-uppladdning utan bekräftelse; "Läs väggar ur PDF" fryser fliken >40 s utan förlopp (troligen tolkning på huvudtråden).
+b. ✅ 14 okt: F106 (9f10185f) skalorna i workers, 75 s → 29 s och fliken fri, förlopp i dialogen; F103 (e8d4caa7) besked direkt vid uppladdning. Kvar att överväga: själva detekteringen är 6–24 s per skala (rooms.ts). F103/F106 — PDF-uppladdning utan bekräftelse; "Läs väggar ur PDF" fryser fliken >40 s utan förlopp (troligen tolkning på huvudtråden).
 c. ✅ delvis 14 okt: F122 (c2bccd8b), F113 (d898fec9), F123 (85269f61), F105 (e6cc2eec). KVAR: F102 (timing i Renaidas chatt, reproducera först), F119. Snabba buggar: F102 byte av projektnamn tappar första tecknet · F122 kaplistan visar höjden som tjocklek · F113 urtagets position saknas
    i kaplistan · F123 Cmd+C/V på dörr (= C-F29) · F105 kalibrera kräver markering + två klick, verktyget ligger kvar · F119 dubbelklick-tips.
 d. F107 rumsnamn ur PDF-bladets text (vektorimporten har texten) + vinkelväggar · F109 el-symbolerna ~5 px, brytaren snäpper inte mot vägg.
