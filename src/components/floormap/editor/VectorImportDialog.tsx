@@ -37,10 +37,10 @@ import { rasterizePdfPage } from '@/lib/pdfRaster';
 import { countPdfPages, readVectorPage, type VectorPage } from '@/lib/vectorPlan/readPdfPage';
 import {
   CANDIDATE_SCALES,
-  evaluateScale,
   suggestScale,
   type ScaleCandidate,
 } from '@/lib/vectorPlan/scale';
+import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
 import { commitVectorImport } from './vectorImport';
@@ -77,7 +77,6 @@ interface Props {
   viewCenter: () => { x: number; y: number };
 }
 
-const yieldToPaint = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 const m2 = (mm2: number) => Math.round(mm2);
 
 export const VectorImport = ({ projectId, open, onOpenChange, viewCenter }: Props) => {
@@ -176,6 +175,7 @@ const VectorImportDialog = ({
   const [suggested, setSuggested] = useState<number | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const [reading, setReading] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [placing, setPlacing] = useState(false);
   // A home dropped on top of another drawing is two homes on one plan: start a
   // new plan by default whenever the current one already holds something.
@@ -193,7 +193,9 @@ const VectorImportDialog = ({
     setChosen(null);
     if (!source) return;
     let cancelled = false;
+    let run: ScaleRun | null = null;
     setReading(true);
+    setProgress(null);
     void (async () => {
       const read = await readVectorPage(source.bytes, source.pageNumber);
       if (cancelled) return;
@@ -203,13 +205,20 @@ const VectorImportDialog = ({
         onClose();
         return;
       }
-      const found: ScaleCandidate[] = [];
-      for (const scale of CANDIDATE_SCALES) {
-        // ~250 ms per run on an A1 sheet: let the spinner breathe in between.
-        await yieldToPaint();
+      // Seconds per scale on an architect's sheet: in workers, side by side.
+      run = evaluateScales(read.lines, CANDIDATE_SCALES, (done, total) => setProgress({ done, total }));
+      let found: ScaleCandidate[];
+      try {
+        found = await run.promise;
+      } catch (error) {
+        console.error('Scale evaluation failed:', error);
         if (cancelled) return;
-        found.push(evaluateScale(read.lines, scale));
+        setReading(false);
+        toast.error(t('floormap.vectorImport.readFailed', 'Kunde inte läsa PDF:en'));
+        onClose();
+        return;
       }
+      if (cancelled) return;
       const best = suggestScale(found);
       setPage(read);
       setCandidates(found);
@@ -219,6 +228,7 @@ const VectorImportDialog = ({
     })();
     return () => {
       cancelled = true;
+      run?.cancel();
     };
   }, [source, onClose, t]);
 
@@ -304,7 +314,9 @@ const VectorImportDialog = ({
         {reading || !page ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            {t('floormap.vectorImport.reading', 'Läser ritningen…')}
+            {progress
+              ? t('floormap.vectorImport.tryingScales', 'Prövar skalor och letar rum… {{done}} av {{total}}', progress)
+              : t('floormap.vectorImport.reading', 'Läser ritningen…')}
           </div>
         ) : (
           <div className="space-y-4">

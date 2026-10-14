@@ -2446,7 +2446,8 @@
       "underlaySkipped": "Ritningen kunde inte sparas som lager under planen. Väggarna och rummen är inlagda ändå.",
       "readFailed": "Kunde inte läsa PDF:en",
       "notPdf": "Välj en PDF",
-      "roomFallback": "Rum {{n}}"
+      "roomFallback": "Rum {{n}}",
+      "tryingScales": "Prövar skalor och letar rum… {{done}} av {{total}}"
     },
     "finish": {
       "floor": "Golv",

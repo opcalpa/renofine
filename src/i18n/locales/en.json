@@ -3082,7 +3082,8 @@
       "underlaySkipped": "The drawing could not be saved as a layer under the plan. The walls and rooms are in anyway.",
       "readFailed": "Could not read the PDF",
       "notPdf": "Choose a PDF",
-      "roomFallback": "Room {{n}}"
+      "roomFallback": "Room {{n}}",
+      "tryingScales": "Trying scales and looking for rooms… {{done}} of {{total}}"
     },
     "finish": {
       "floor": "Floor",

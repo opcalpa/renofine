@@ -1802,7 +1802,10 @@
     },
     "demoNotSaved": "Deine Zeichnung wird in diesem Browser gespeichert. Erstelle ein Konto, um überall darauf zuzugreifen.",
     "draftRestored": "Deine Zeichnung vom {{when}} ist noch da.",
-    "draftStartOver": "Neu beginnen"
+    "draftStartOver": "Neu beginnen",
+    "vectorImport": {
+      "tryingScales": "Maßstäbe werden geprüft, Räume gesucht… {{done}} von {{total}}"
+    }
   },
   "heating": {
     "convector": "Konvektor",

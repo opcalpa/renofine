@@ -1802,7 +1802,10 @@
     },
     "demoNotSaved": "Tu plano se guarda en este navegador. Crea una cuenta para acceder desde cualquier lugar.",
     "draftRestored": "Tu plano del {{when}} sigue aquí.",
-    "draftStartOver": "Empezar de nuevo"
+    "draftStartOver": "Empezar de nuevo",
+    "vectorImport": {
+      "tryingScales": "Probando escalas y buscando habitaciones… {{done}} de {{total}}"
+    }
   },
   "heating": {
     "convector": "Convector",
