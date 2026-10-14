@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useFloorMapStore } from "@/components/floormap/store";
 import { clearDemoDraft } from "@/components/floormap/editor/sync/demoDraft";
+import { useEditorUiStore } from "@/components/floormap/editor/state/uiStore";
 import { saveDemoDrawing } from "@/services/saveDemoDrawing";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 
@@ -54,6 +55,10 @@ export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps
     }
     analytics.capture(AnalyticsEvents.PLANNER_GAVE_EMAIL, { shapes: own.length });
     clearDemoDraft();
+    // The demo's unsaved-change counter must not follow into the new project:
+    // there it made the first autosave write to the demo's plan (refused).
+    // Only the counter — clearing the plan id made the demo reload its own plan.
+    useEditorUiStore.setState({ dirtyCounter: 0, dirtyUrgent: false });
     onOpenChange(false);
     toast.success(
       result.emailed
@@ -64,7 +69,7 @@ export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
       <DialogContent size="sm">
         <form onSubmit={submit}>
           <DialogHeader>

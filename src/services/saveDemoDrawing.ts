@@ -23,6 +23,10 @@ export type SaveDrawingResult =
   | { status: 'failed'; message: string };
 
 export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): Promise<SaveDrawingResult> {
+  // A new profile carries the default language, and useProfileLanguage
+  // switches the app to it the moment a user exists — the visitor's own
+  // language is kept and written to the profile instead.
+  const language = i18n.resolvedLanguage ?? i18n.language;
   const { data: sessionData } = await supabase.auth.getSession();
   const existing = sessionData.session?.user;
   const signedIn = !!existing && !existing.is_anonymous;
@@ -51,6 +55,10 @@ export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): P
     .eq('user_id', user.id)
     .single();
   if (profileError || !profile) return { status: 'failed', message: profileError?.message ?? 'No profile' };
+  if (!signedIn) {
+    await supabase.from('profiles').update({ language_preference: language }).eq('id', profile.id);
+    if (i18n.language !== language) await i18n.changeLanguage(language);
+  }
 
   const { data: project, error: projectError } = await supabase
     .from('projects')
