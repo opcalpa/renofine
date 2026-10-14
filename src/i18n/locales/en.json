@@ -9352,5 +9352,15 @@
     "noWalls": "Draw walls around the room to count wall area and skirting.",
     "copy": "Copy quantities",
     "help": "Counted from the drawing. Change walls, openings or cabinets and it recounts."
+  },
+  "groupCutList": {
+    "outer": "Outer size",
+    "outerHelp": "Width × depth × height over all parts. Bottom {{mm}} mm above the floor.",
+    "row": "Cut list",
+    "count": "{{count}} boards",
+    "order": "Count × length × width × thickness",
+    "copy": "Copy cut list",
+    "copied": "Cut list copied",
+    "untitled": "Custom object"
   }
 }

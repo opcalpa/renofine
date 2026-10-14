@@ -9352,5 +9352,15 @@
     "noWalls": "Rita väggar runt rummet så räknas väggyta och list.",
     "copy": "Kopiera mängderna",
     "help": "Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om."
+  },
+  "groupCutList": {
+    "outer": "Yttermått",
+    "outerHelp": "Bredd × djup × höjd över alla delar. Underkant {{mm}} mm från golvet.",
+    "row": "Kaplista",
+    "count": "{{count}} skivor",
+    "order": "Antal × längd × bredd × tjocklek",
+    "copy": "Kopiera kaplistan",
+    "copied": "Kaplistan är kopierad",
+    "untitled": "Eget objekt"
   }
 }

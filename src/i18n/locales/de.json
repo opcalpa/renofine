@@ -8511,5 +8511,15 @@
     "nicheSide": "Offen zu",
     "nicheFront": "Vorderseite",
     "nicheBack": "Außenseite"
+  },
+  "groupCutList": {
+    "outer": "Außenmaß",
+    "outerHelp": "Breite × Tiefe × Höhe über alle Teile. Unterkante {{mm}} mm über dem Boden.",
+    "row": "Zuschnittliste",
+    "count": "{{count}} Platten",
+    "order": "Anzahl × Länge × Breite × Stärke",
+    "copy": "Zuschnittliste kopieren",
+    "copied": "Zuschnittliste kopiert",
+    "untitled": "Eigenes Objekt"
   }
 }

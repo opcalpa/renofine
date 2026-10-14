@@ -8511,5 +8511,15 @@
     "nicheSide": "Abierta hacia",
     "nicheFront": "cara frontal",
     "nicheBack": "exterior"
+  },
+  "groupCutList": {
+    "outer": "Medidas exteriores",
+    "outerHelp": "Ancho × fondo × alto de todo el conjunto. Base a {{mm}} mm del suelo.",
+    "row": "Lista de corte",
+    "count": "{{count}} tableros",
+    "order": "Cantidad × largo × ancho × grosor",
+    "copy": "Copiar lista de corte",
+    "copied": "Lista de corte copiada",
+    "untitled": "Objeto propio"
   }
 }

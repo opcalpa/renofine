@@ -8511,5 +8511,15 @@
     "nicheSide": "Ouverte vers",
     "nicheFront": "face avant",
     "nicheBack": "extérieur"
+  },
+  "groupCutList": {
+    "outer": "Dimensions hors tout",
+    "outerHelp": "Largeur × profondeur × hauteur de l’ensemble. Bas à {{mm}} mm du sol.",
+    "row": "Liste de débit",
+    "count": "{{count}} panneaux",
+    "order": "Nombre × longueur × largeur × épaisseur",
+    "copy": "Copier la liste de débit",
+    "copied": "Liste de débit copiée",
+    "untitled": "Objet personnalisé"
   }
 }

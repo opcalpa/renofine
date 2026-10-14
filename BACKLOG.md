@@ -12844,6 +12844,13 @@ Steg 2: parametrar på gruppen (antal fack, delare i rutnät = vinfack, spaltgal
 elskåp) som genererar skivorna, så tio dialoger blir en. **Motbevisförsök steg 1:** är gruppering bara
 flermarkering? Nej, gruppen har ett mått och en kaplista, och överlever en omladdning.
 
+**Steg 1 klart 2026-10-14 natt (arbetshästen).** Gruppering fanns redan ("Gruppera"/"Dela upp objektet" i
+markeringsverktygen, `selection.group`, klick markerar hela gruppen, överlever omladdning). Nytt: när hela gruppen är
+markerad bär panelen för flera gruppens namn, **Yttermått** (bredd × djup × höjd i gruppens egen vridning) och
+**Kaplista** (antal × längd × bredd × tjocklek, lika skivor räknade, material) med "Kopiera kaplistan"
+(`editor/objects/groupCutList.ts`, `details/GroupCutListRow.tsx`, enhetstest + e2e `planner-group-cut-list`).
+**Kvar:** steg 2 (parametrar som genererar skivorna), gruppen som en markering i väggvyn.
+
 ---
 id: bathroom-wet-room-objects
 status: doing

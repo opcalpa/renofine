@@ -28,6 +28,7 @@ import { MmField } from './ObjectDetailsPanel';
 import { PaintPicker } from './PaintPicker';
 import { Choice, Row, TextField, useOpenRow } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
+import { GroupCutListRows } from './GroupCutListRow';
 
 type Kind = 'object' | 'wall';
 const kindOf = (s: FloorMapShape): Kind | null => (s.type === 'wall' ? 'wall' : isSizedObject(s) ? 'object' : null);
@@ -86,12 +87,17 @@ export function MultiDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
 
   const defs = selected.map(getObjectDef);
   const sameDef = kind === 'object' ? common(defs.map((d) => d?.id ?? null)) : null;
+  // A whole group selected (a site-built shelf): its name, measure and cut list.
+  const groupId = kind === 'object' ? common(selected.map((s) => s.groupId ?? null)) : null;
+  const group = groupId && shapes.filter((s) => s.groupId === groupId).length === selected.length ? selected : null;
+  const groupName = group ? (group.find((s) => s.isGroupLeader)?.name?.trim() || t('groupCutList.untitled', 'Eget objekt')) : null;
   const title =
-    kind === 'wall'
+    groupName ??
+    (kind === 'wall'
       ? t('multiDetails.walls', '{{count}} väggar', { count: selected.length })
       : sameDef && defs[0]
         ? `${selected.length} × ${t(defs[0].nameKey, defs[0].name)}`
-        : t('multiDetails.objects', '{{count}} objekt', { count: selected.length });
+        : t('multiDetails.objects', '{{count}} objekt', { count: selected.length }));
 
   return (
     <aside
@@ -117,6 +123,7 @@ export function MultiDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
+          {group && groupName && <GroupCutListRows members={group} name={groupName} openId={openId} toggle={toggle} />}
           {kind === 'object' ? (
             <ObjectRows shapes={selected} ids={ids} disabled={disabled} openId={openId} toggle={toggle} all={all} />
           ) : (
