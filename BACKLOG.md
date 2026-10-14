@@ -13067,7 +13067,7 @@ siffra (13 mm syns som streck utan tal; Jossi skriver 13 under linjen, kvar som 
 `planner-elevation-chains`.
 ---
 id: wall-niche-and-glass
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, väggvy, 3d, badrum, vägg, facit, pelare-basal]
 created: 2026-10-13
@@ -13084,6 +13084,18 @@ Nischen flyttas hit från [[bathroom-wet-room-objects]]. Analys
 `docs/vaggvyn-som-universellt-verktyg-2026-10.md` §2.2. **Motbevisförsök:** är nischen ett objekt
 (negativ låda) i stället? Nej, den ändrar väggen (kakel runt kanterna, mängd i plattsättarens lista)
 och ska följa väggen när den flyttas, precis som ett fönster.
+
+**Klart 2026-10-14 natt (arbetshästen).** Glas (08b43f66): `utils/wallGlass.ts` (`isGlassWall` = materialet börjar
+med glas/glass), Väggdetaljer → Konstruktion → Sort Vägg/Glasvägg. Plan: ljus ruta mellan hårfina linjer + mittlinje
+(glas ritas före massiva väggar så skarven täcks). Väggvy `elevation/GlassFace.tsx`: ton + två glasmarkeringar. 3D:
+genomskinlig ruta med hårfin ram, fälls aldrig av snittet. Nisch (b36885fe): ny `openingKind: 'niche'` i stället för
+`through: false` (hela öppningskedjan läser redan sorten), verktyget Nisch under Öppning, sidan = där man klickar
+(`metadata.nicheSide`), `metadata.depthMM` (100, max väggtjocklek − 20), bröstning 1 100, 600 × 300. Plan: urtag,
+streckat över snitthöjden. Väggvy: urtag med smyg från sin sida, streckat från baksidan (väggvyn läser den som
+`window_line` via openingSync). 3D: väggen tunnare bakom (`WallPiece.thickness/offset`), skuggad bakyta.
+Öppningsdetaljer: djup + "Öppen mot <rum>". Mängder: räknas som antal, dras aldrig av väggytan. e2e
+`planner-glass-wall`, `planner-niche`. **Kvar:** nischens smyg i mängderna (kakel runt kanterna), infällt spegelskåp
+som objekt i nischen (värd-relationen).
 
 ---
 id: elevation-free-objects-and-section-lines
