@@ -72,6 +72,10 @@ test('rummet mäts till väggarnas insida, delas och slås ihop utan att tappa g
     return wall!.id;
   }, { x: c.x - w / 4 });
   await page.evaluate((id) => window.__rfEditorDebug!.execute('shape.delete', { ids: [id] }), splitWall);
+  // "Kök" was linked to the demo's own Kök (Cowork F115), so the merge asks before letting go of that record.
+  const ask = page.getByRole('dialog');
+  await expect(ask).toContainText('Kök');
+  await ask.getByRole('button', { name: /bara ritningen/ }).click();
   await expect.poll(async () => (await rooms(page)).length).toBe(1);
   const merged = (await rooms(page))[0];
   expect(merged.id).toBe(living.id);

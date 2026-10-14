@@ -95,30 +95,45 @@ export async function enrichShapesWithRoomData(
  * may land while it is in flight — so only the enrichment fields are merged
  * onto the CURRENT shapes; geometry is never touched or reverted.
  */
-export async function enrichStoreShapesWithRoomData(): Promise<void> {
+/**
+ * Bring rooms-table finishes onto linked room shapes in the store. After a
+ * link: only that shape (`onlyIds`) and only fields the record has
+ * (`fillOnly`) — linking used to rewrite every room from the database and
+ * wiped a floor chosen a second earlier (planner-room-split-merge:
+ * Vardagsrum's parkett went to nothing). Never onto a shape edited while the
+ * fetch was out.
+ */
+export async function enrichStoreShapesWithRoomData(
+  opts: { onlyIds?: string[]; fillOnly?: boolean } = {}
+): Promise<void> {
+  const { onlyIds, fillOnly = false } = opts;
   const snapshot = useFloorMapStore.getState().shapes;
-  const enriched = await enrichShapesWithRoomData(snapshot);
-  if (enriched === snapshot) return;
+  const wanted = onlyIds ? snapshot.filter((s) => onlyIds.includes(s.id)) : snapshot;
+  const enriched = await enrichShapesWithRoomData(wanted);
+  if (enriched === wanted) return;
   const byId = new Map(enriched.map((s) => [s.id, s]));
+  const before = new Map(snapshot.map((s) => [s.id, s]));
   const store = useFloorMapStore.getState();
   store.setShapes(
     store.shapes.map((s) => {
       const e = byId.get(s.id);
-      if (!e || s.type !== 'room' || !s.roomId) return s;
+      if (!e || s.type !== 'room' || !s.roomId || before.get(s.id) !== s) return s;
+      // Linking fills what the record has; an edit in Rumsdetaljer is the record, blanks included.
+      const keep = <K extends keyof FloorMapShape>(k: K) => (fillOnly ? (e[k] ?? s[k]) : e[k]) as FloorMapShape[K];
       return {
         ...s,
-        name: e.name,
-        color: e.color,
-        strokeColor: e.strokeColor,
-        surfaceTint: e.surfaceTint,
-        surfaceLabel: e.surfaceLabel,
-        surfacePattern: e.surfacePattern,
-        wallSurfaceColor: e.wallSurfaceColor,
-        wallPaint: e.wallPaint,
-        floorState: e.floorState,
-        floorHeating: e.floorHeating,
-        floorLayout: e.floorLayout,
-        floorPaint: e.floorPaint,
+        name: keep('name'),
+        color: keep('color'),
+        strokeColor: keep('strokeColor'),
+        surfaceTint: keep('surfaceTint'),
+        surfaceLabel: keep('surfaceLabel'),
+        surfacePattern: keep('surfacePattern'),
+        wallSurfaceColor: keep('wallSurfaceColor'),
+        wallPaint: keep('wallPaint'),
+        floorState: keep('floorState'),
+        floorHeating: keep('floorHeating'),
+        floorLayout: keep('floorLayout'),
+        floorPaint: keep('floorPaint'),
       };
     })
   );
