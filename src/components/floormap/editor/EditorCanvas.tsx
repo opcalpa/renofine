@@ -554,6 +554,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
           if (placement) placeObjectWithLinkage(defId, placement);
           useFloorMapStore.getState().setPendingObjectId(null);
           useEditorUiStore.getState().setObjectGhost(null);
+          useEditorUiStore.getState().setPaletteDragging(false);
         },
       };
 

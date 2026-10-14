@@ -55,6 +55,8 @@ interface EditorUiState {
   snapGuides: SnapGuideLine[];
 
   marquee: { start: Point; end: Point } | null;
+  /** An object is being dragged out of the palette: the palette steps aside so the whole canvas takes the drop. */
+  paletteDragging: boolean;
 
   canUndo: boolean;
   canRedo: boolean;
@@ -131,6 +133,7 @@ interface EditorUiState {
   setDimensionInput: (v: string) => void;
   setSnapFeedback: (glyphs: SnapGlyph[], guides: SnapGuideLine[]) => void;
   setMarquee: (m: { start: Point; end: Point } | null) => void;
+  setPaletteDragging: (on: boolean) => void;
   setHistoryFlags: (canUndo: boolean, canRedo: boolean) => void;
   markDirty: (urgent?: boolean) => void;
   setNamingShapeId: (id: string | null) => void;
@@ -161,6 +164,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   snapGlyphs: [],
   snapGuides: [],
   marquee: null,
+  paletteDragging: false,
   canUndo: false,
   canRedo: false,
   dirtyCounter: 0,
@@ -193,6 +197,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setDimensionInput: (v) => set({ dimensionInput: v }),
   setSnapFeedback: (glyphs, guides) => set({ snapGlyphs: glyphs, snapGuides: guides }),
   setMarquee: (m) => set({ marquee: m }),
+  setPaletteDragging: (on) => set({ paletteDragging: on }),
   setHistoryFlags: (canUndo, canRedo) => set({ canUndo, canRedo }),
   markDirty: (urgent = false) =>
     set((s) => ({ dirtyCounter: s.dirtyCounter + 1, dirtyUrgent: urgent })),

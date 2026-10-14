@@ -128,6 +128,8 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
   const { t } = useTranslation();
   const activeTool = useFloorMapStore((s) => s.activeTool);
   const setActiveTool = useFloorMapStore((s) => s.setActiveTool);
+  // Dropping where the palette lies placed nothing (CW-F13); while dragging it lets the drop through.
+  const paletteDragging = useEditorUiStore((s) => s.paletteDragging);
   const pendingObjectId = useFloorMapStore((s) => s.pendingObjectId);
   const setPendingObjectId = useFloorMapStore((s) => s.setPendingObjectId);
   const canUndo = useEditorUiStore((s) => s.canUndo);
@@ -312,7 +314,14 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
             <Blocks className="h-5 w-5" />
           </button>
         </PopoverTrigger>
-        <PopoverContent side="right" align="start" className="ml-2 flex h-96 w-72 flex-col p-0">
+        <PopoverContent
+          side="right"
+          align="start"
+          className={cn(
+            'ml-2 flex h-96 w-72 flex-col p-0 transition-opacity',
+            paletteDragging && 'palette-dragging pointer-events-none opacity-30'
+          )}
+        >
           {/* Objekt | Mallar tab strip (P2: templates surfaced in v2) */}
           <div className="flex shrink-0 border-b text-xs">
             {(

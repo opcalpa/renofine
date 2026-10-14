@@ -485,3 +485,9 @@ All colors MUST be HSL.
     display: none;
   }
 }
+
+/* An object dragged out of the palette: Radix's positioning wrapper must let
+   the drop through too, or the canvas under the palette never gets it (CW-F13). */
+[data-radix-popper-content-wrapper]:has(> .palette-dragging) {
+  pointer-events: none;
+}

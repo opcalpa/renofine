@@ -25,6 +25,7 @@ import { HEATING_OBJECTS } from './definitions/heating';
 import { CUSTOM_OBJECTS } from './definitions/custom';
 import { GrammarSvg, elevationPrims, planPrims } from './grammar';
 import { MissingObjectRequest } from './MissingObjectRequest';
+import { useEditorUiStore } from '../editor/state/uiStore';
 
 // Category configuration
 const CATEGORIES: Array<{
@@ -251,7 +252,9 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
                           // v2 canvas accepts drops of this type (click-to-place still works)
                           e.dataTransfer.setData('application/x-renofine-object', obj.id);
                           e.dataTransfer.effectAllowed = 'copy';
+                          useEditorUiStore.getState().setPaletteDragging(true);
                         }}
+                        onDragEnd={() => useEditorUiStore.getState().setPaletteDragging(false)}
                         className={cn(
                           "flex flex-col items-center p-2 rounded-lg border-2 transition-all hover:bg-muted/50",
                           isSelected
