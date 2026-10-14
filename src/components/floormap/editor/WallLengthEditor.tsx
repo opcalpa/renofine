@@ -1,34 +1,17 @@
 /**
  * Inline wall-length editor — opens when a wall's dimension label is clicked.
  *
- * Typing a new mm value moves the wall's freer endpoint (the one shared with
- * fewer walls) via junction.move, so connected walls follow and rooms
- * reconcile — the dimension-chain behavior: click a measurement, type the
- * real one, the plan adapts.
+ * Typing a new mm value moves the wall's freer end and pushes the walls
+ * meeting it there (wall.typeLength), so a rectangle stays a rectangle and
+ * rooms reconcile — click a measurement, type the real one, the plan adapts.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FloorMapShape, LineCoordinates } from '../types';
+import { LineCoordinates } from '../types';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
-import { execute, transaction, JUNCTION_EPSILON } from './core/commands';
-import { mmToWorld, worldToMm } from './core/units';
-
-function endpointConnections(shapes: FloorMapShape[], p: { x: number; y: number }): number {
-  return shapes.filter(
-    (s) =>
-      s.type === 'wall' &&
-      s.coordinates &&
-      'x1' in (s.coordinates as object) &&
-      ((): boolean => {
-        const c = s.coordinates as LineCoordinates;
-        return (
-          Math.hypot(c.x1 - p.x, c.y1 - p.y) < JUNCTION_EPSILON ||
-          Math.hypot(c.x2 - p.x, c.y2 - p.y) < JUNCTION_EPSILON
-        );
-      })()
-  ).length;
-}
+import { execute } from './core/commands';
+import { worldToMm } from './core/units';
 
 export const WallLengthEditor = () => {
   const wallLengthEditId = useEditorUiStore((s) => s.wallLengthEditId);
@@ -73,31 +56,7 @@ export const WallLengthEditor = () => {
       close();
       return;
     }
-    const { c } = current;
-    const a = { x: c.x1, y: c.y1 };
-    const b = { x: c.x2, y: c.y2 };
-    const length = Math.hypot(b.x - a.x, b.y - a.y);
-    if (length === 0) {
-      close();
-      return;
-    }
-    const freshShapes = useFloorMapStore.getState().shapes;
-    // Move the freer endpoint so junctions (and their rooms) stay intact.
-    const moveEnd = endpointConnections(freshShapes, b) <= endpointConnections(freshShapes, a);
-    const from = moveEnd ? b : a;
-    const anchor = moveEnd ? a : b;
-    const u = { x: (from.x - anchor.x) / length, y: (from.y - anchor.y) / length };
-    const target = {
-      x: anchor.x + u.x * mmToWorld(lengthMM),
-      y: anchor.y + u.y * mmToWorld(lengthMM),
-    };
-    transaction('Sätt vägglängd', () => {
-      execute('junction.move', { at: from, to: target });
-      execute('shape.update', {
-        id: wall.id,
-        updates: { metadata: { ...wall.metadata, lengthMM } },
-      });
-    });
+    execute('wall.typeLength', { id: wall.id, lengthMM });
     close();
   };
 

@@ -394,6 +394,66 @@ test.describe('Floor planner v2', () => {
     expect(length).toBe(4000);
   });
 
+  test('a room keeps its corners: typed length and wall drag (user test F11/F27)', async ({ page }) => {
+    await openDemoPlanner(page, { blank: true });
+    const canvas = page.getByTestId('editor-v2-canvas');
+    const box = (await canvas.boundingBox())!;
+    const roomsBefore = await shapeIds(page, 'room');
+    const click = async (x: number, y: number) => {
+      await page.mouse.move(box.x + x, box.y + y);
+      await page.mouse.down();
+      await page.mouse.up();
+      await page.waitForTimeout(60);
+    };
+    await page.keyboard.press('w');
+    await click(300, 200);
+    await click(700, 200);
+    await click(700, 500);
+    await click(300, 500);
+    await click(300, 200);
+    const naming = page.getByRole('dialog');
+    await expect(naming).toBeVisible({ timeout: 5000 });
+    await naming.getByRole('button', { name: /avbryt/i }).click();
+    await expect(naming).not.toBeVisible();
+
+    const room = async () =>
+      page.evaluate((before) => {
+        const shapes = window.__rfEditorDebug!.getShapes() as Array<{ id: string; type: string; area?: number; coordinates?: unknown }>;
+        const r = shapes.find((s) => s.type === 'room' && !before.includes(s.id))!;
+        const pts = (r.coordinates as { points: { x: number; y: number }[] }).points;
+        const xs = pts.map((p) => Math.round(p.x * 10));
+        const ys = pts.map((p) => Math.round(p.y * 10));
+        return { area: r.area!, corners: pts.length, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+      }, roomsBefore);
+
+    // Type 3000 on the top wall (4000): the far wall is pushed, the room stays a rectangle.
+    await page.keyboard.press('v');
+    await page.mouse.click(box.x + 522, box.y + 191);
+    const input = page.getByTestId('wall-length-input');
+    await expect(input).toBeVisible();
+    await input.fill('3000');
+    await input.press('Enter');
+    // The room is measured to the walls' inner faces.
+    const t = await page.evaluate(() =>
+      (window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').pop() as { thicknessMM?: number }).thicknessMM ?? 0
+    );
+    let r = await room();
+    expect(r.corners).toBe(4);
+    expect(r.w).toBe(3000 - t);
+    expect(r.h).toBe(3000 - t);
+
+    // Drag the bottom wall 50 px down: side walls stretch, the room grows to 3000 × 3500.
+    await page.mouse.move(box.x + 450, box.y + 500);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 470, box.y + 525, { steps: 5 });
+    await page.mouse.move(box.x + 470, box.y + 550, { steps: 5 });
+    await page.mouse.up();
+    r = await room();
+    expect(r.corners).toBe(4);
+    expect(r.w).toBe(3000 - t);
+    expect(r.h).toBe(3500 - t);
+  });
+
   test('fast drawing of separate wall chains commits every chain', async ({ page }) => {
     // Regression: Konva synthesizes a dblclick across a finished chain (the
     // Enter that ended it), which used to swallow the next chain's first

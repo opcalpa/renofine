@@ -13,6 +13,7 @@ import { commit, getShapes, transaction } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { mmToWorld, worldToMm } from './units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
+import { constrainWallDrag, setWallLength, stretchMove } from '../geometry/wallStretch';
 import {
   wallFrame,
   openingPlacement,
@@ -262,8 +263,17 @@ export const commands = {
   'shape.move'(params: ShapeMoveParams): void {
     const shapes = getShapes();
     const ids = new Set(params.ids);
+    const { dx, dy } = constrainWallDrag(shapes, params.ids, params.dx, params.dy);
+    params = { ...params, dx, dy };
     const patches: Patch[] = [];
+    // Moved walls drag the ends of the walls they meet, so corners stay shut.
+    const walls = stretchMove(shapes, ids, dx, dy);
     for (const shape of shapes) {
+      const stretched = walls.get(shape.id);
+      if (stretched) {
+        patches.push(makeUpdatePatch(shape, { coordinates: stretched }));
+        continue;
+      }
       if (!ids.has(shape.id)) continue;
       if (shape.type === 'opening' && shape.parentWallId) {
         // When the host wall moves too, the opening rides along with it (the
@@ -739,6 +749,25 @@ export const commands = {
         metadata: { ...shape.metadata, scaleCalibrated: true },
       }),
     ]);
+  },
+
+  /** A typed length that keeps the room: the wall at the far end is pushed, not one corner. */
+  'wall.typeLength'(params: { id: string; lengthMM: number }): void {
+    const shapes = getShapes();
+    const moves = setWallLength(shapes, params.id, params.lengthMM);
+    if (!moves) return;
+    const patches: Patch[] = [];
+    for (const shape of shapes) {
+      const c = moves.get(shape.id);
+      if (!c) continue;
+      patches.push(
+        makeUpdatePatch(shape, {
+          coordinates: c,
+          ...(shape.id === params.id ? { metadata: { ...shape.metadata, lengthMM: Math.round(params.lengthMM) } } : {}),
+        })
+      );
+    }
+    commit('Sätt vägglängd', patches);
   },
 
   'wall.setLength'(params: WallSetLengthParams): void {
