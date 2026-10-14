@@ -15,6 +15,7 @@ import { GuestMigrationDialog } from "@/components/guest";
 import { hasGuestProjectsToMigrate, migrateGuestProjects } from "@/services/guestMigrationService";
 import { useGuestMode } from "@/hooks/useGuestMode";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
+import { sendSignInLink } from "@/services/pendingDrawing";
 
 const Auth = () => {
   const { t } = useTranslation();
@@ -26,6 +27,7 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+  const [linkLoading, setLinkLoading] = useState(false);
   const [showResetForm, setShowResetForm] = useState(false);
   const [showMigrationDialog, setShowMigrationDialog] = useState(false);
   const [profileIdForMigration, setProfileIdForMigration] = useState<string | null>(null);
@@ -238,6 +240,32 @@ const Auth = () => {
     }
   };
 
+  // No password needed: the same link "Spara min ritning" sends (F202).
+  const handleSignInLink = async () => {
+    if (!email) {
+      toast({
+        title: t('auth.emailRequiredForLink', 'Skriv din e-post först'),
+        variant: "destructive",
+      });
+      return;
+    }
+    setLinkLoading(true);
+    const sent = await sendSignInLink(email.trim(), redirect || "/start");
+    setLinkLoading(false);
+    toast(
+      sent
+        ? {
+            title: t('auth.linkSentTitle', 'Kolla mejlen'),
+            description: t('auth.linkSent', 'Länken i mejlet till {{email}} loggar in dig, utan lösenord.', { email: email.trim() }),
+          }
+        : {
+            title: t('auth.linkFailedTitle', 'Ingen länk skickad'),
+            description: t('auth.linkFailed', 'Adressen har inget konto än. Skapa ett under fliken Skapa konto.'),
+            variant: "destructive",
+          }
+    );
+  };
+
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
@@ -368,6 +396,17 @@ const Auth = () => {
                   )}
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? t('auth.signingIn', 'Signing in...') : t('auth.signIn', 'Sign In')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full"
+                    onClick={handleSignInLink}
+                    disabled={linkLoading}
+                    data-testid="auth-signin-link"
+                  >
+                    {linkLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {t('auth.sendSignInLink', 'Mejla mig en inloggningslänk i stället')}
                   </Button>
 
                   <div className="relative">

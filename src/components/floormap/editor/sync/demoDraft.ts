@@ -15,6 +15,21 @@ export interface DemoDraft {
   planId: string;
   savedAt: string;
   shapes: FloorMapShape[];
+  /** The demo's own shapes as first loaded (id → JSON), so a save keeps only the visitor's. */
+  baseline?: Record<string, string>;
+}
+
+let baseline = new Map<string, string>();
+
+/** The demo as it stood before the visitor touched it — set once per load. */
+export function setDemoBaseline(shapes: FloorMapShape[] | Record<string, string>): void {
+  baseline = Array.isArray(shapes)
+    ? new Map(shapes.map((s) => [s.id, JSON.stringify(s)]))
+    : new Map(Object.entries(shapes));
+}
+
+export function demoBaseline(): ReadonlyMap<string, string> {
+  return baseline;
 }
 
 export function readDemoDraft(planId: string): DemoDraft | null {
@@ -30,7 +45,7 @@ export function readDemoDraft(planId: string): DemoDraft | null {
 
 export function writeDemoDraft(planId: string, shapes: FloorMapShape[]): void {
   try {
-    const draft: DemoDraft = { planId, savedAt: new Date().toISOString(), shapes };
+    const draft: DemoDraft = { planId, savedAt: new Date().toISOString(), shapes, baseline: Object.fromEntries(baseline) };
     localStorage.setItem(KEY, JSON.stringify(draft));
   } catch {
     // Full or blocked storage: the drawing simply lives as long as the tab.

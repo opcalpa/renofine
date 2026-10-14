@@ -794,7 +794,13 @@
     "creatingAccount": "Creating account...",
     "createAccount": "Create Account",
     "loginFailed": "Sign in failed",
-    "tryAgain": "Please try again or use email sign in."
+    "tryAgain": "Please try again or use email sign in.",
+    "sendSignInLink": "Email me a sign-in link instead",
+    "emailRequiredForLink": "Enter your email first",
+    "linkSentTitle": "Check your email",
+    "linkSent": "The link in the email to {{email}} signs you in, no password.",
+    "linkFailedTitle": "No link sent",
+    "linkFailed": "This address has no account yet. Create one under the Sign Up tab."
   },
   "projects": {
     "title": "My Projects",
@@ -9404,14 +9410,14 @@
   },
   "demoSave": {
     "title": "Save your drawing",
-    "body": "We'll email you a link, so you can reach the drawing from any device. No password needed.",
+    "body": "We create an account on this address and email you a link to it. Then you can reach the drawing from any device. No password needed.",
     "emailPlaceholder": "you@email.com",
-    "submit": "Email me the link",
-    "emailTaken": "That address already has an account. Sign in, and the drawing stays in this browser.",
-    "signIn": "Sign in",
-    "savedEmailed": "Saved! We've emailed the link to {{email}}.",
+    "submit": "Save and email me the link",
+    "savedEmailed": "Saved in your new account. We've emailed the link to {{email}}.",
     "saved": "Saved to your account.",
     "failed": "The drawing couldn't be saved. Try again in a moment.",
-    "projectName": "My drawing"
+    "projectName": "My drawing",
+    "linkSent": "This address already has an account. We've emailed a sign-in link to {{email}}. Open it in this browser and the drawing lands in the account.",
+    "claimed": "Your drawing is now in your account."
   }
 }

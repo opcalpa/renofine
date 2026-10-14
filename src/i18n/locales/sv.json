@@ -794,7 +794,13 @@
     "creatingAccount": "Skapar konto...",
     "createAccount": "Skapa konto",
     "loginFailed": "Inloggningen misslyckades",
-    "tryAgain": "Försök igen eller logga in med e-post."
+    "tryAgain": "Försök igen eller logga in med e-post.",
+    "sendSignInLink": "Mejla mig en inloggningslänk i stället",
+    "emailRequiredForLink": "Skriv din e-post först",
+    "linkSentTitle": "Kolla mejlen",
+    "linkSent": "Länken i mejlet till {{email}} loggar in dig, utan lösenord.",
+    "linkFailedTitle": "Ingen länk skickad",
+    "linkFailed": "Adressen har inget konto än. Skapa ett under fliken Skapa konto."
   },
   "projects": {
     "title": "Mina projekt",
@@ -9404,14 +9410,14 @@
   },
   "demoSave": {
     "title": "Spara din ritning",
-    "body": "Vi mejlar dig en länk, så når du ritningen från vilken enhet som helst. Inget lösenord behövs.",
+    "body": "Vi skapar ett konto på adressen och mejlar dig en länk dit. Då når du ritningen från vilken enhet som helst. Inget lösenord behövs.",
     "emailPlaceholder": "din@epost.se",
-    "submit": "Mejla mig länken",
-    "emailTaken": "Den adressen har redan ett konto. Logga in, så finns ritningen kvar i den här webbläsaren.",
-    "signIn": "Logga in",
-    "savedEmailed": "Sparad! Vi har mejlat länken till {{email}}.",
+    "submit": "Spara och mejla mig länken",
+    "savedEmailed": "Sparad i ditt nya konto. Vi har mejlat länken dit till {{email}}.",
     "saved": "Sparad i ditt konto.",
     "failed": "Det gick inte att spara ritningen. Försök igen om en stund.",
-    "projectName": "Min ritning"
+    "projectName": "Min ritning",
+    "linkSent": "Adressen har redan ett konto. Vi har mejlat en inloggningslänk till {{email}}. Öppna den i den här webbläsaren, så hamnar ritningen i kontot.",
+    "claimed": "Din ritning ligger nu i ditt konto."
   }
 }

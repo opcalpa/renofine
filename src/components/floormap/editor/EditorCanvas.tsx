@@ -50,7 +50,7 @@ import { computeObjectPlacement, placeObjectWithLinkage } from './objects/placeO
 import { placeRoomOnPlan } from './placeRoomFromList';
 import { useEditorUiStore } from './state/uiStore';
 import { useAutosave } from './sync/useAutosave';
-import { clearDemoDraft, readDemoDraft, writeDemoDraft } from './sync/demoDraft';
+import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from './sync/demoDraft';
 import { mmToWorld } from './core/units';
 
 const MIN_ZOOM = 0.1;
@@ -195,6 +195,11 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       if (settleLoadedRooms() && !isReadOnly) useEditorUiStore.getState().markDirty(false);
       // Changes the load itself made are not the guest's.
       loadDirtyRef.current = useEditorUiStore.getState().dirtyCounter;
+      // Settled, so the load's own corrections don't count as the visitor's.
+      if (isDemoRef.current) {
+        const settled = useFloorMapStore.getState().shapes.filter((s) => loadedIds.has(s.id));
+        setDemoBaseline(draft?.baseline ?? (draft ? fromDatabase : settled));
+      }
       store.setLoadedPlanId(currentPlanId);
       if (draft) announceDraftRef.current(draft.savedAt, fromDatabase);
 

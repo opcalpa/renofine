@@ -82,6 +82,7 @@ const Renaida = lazy(() => import("./components/Renaida").then((m) => ({ default
 import { InstallPwaBanner } from "./components/InstallPwaBanner";
 import { BetaBanner } from "./components/BetaBanner";
 import { Canonical } from "./components/seo/Canonical";
+import { ClaimPendingDrawing } from "./components/demo/ClaimPendingDrawing";
 
 /** Only show Renaida on authenticated/app pages, not public landing pages.
  *  MUST live inside BrowserRouter and read useLocation — window.location read
@@ -169,6 +170,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <Canonical />
+            <ClaimPendingDrawing />
             <BetaBanner />
             <Suspense fallback={<RouteFallback />}>
             <Routes>

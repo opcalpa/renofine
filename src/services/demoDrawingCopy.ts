@@ -25,3 +25,30 @@ export function copyShapesForNewPlan(shapes: FloorMapShape[], planId: string): F
     return { ...rest, planId };
   });
 }
+
+/**
+ * What the visitor drew, out of everything on the demo's plan (Cowork F203).
+ *
+ * New and changed shapes are theirs; the demo's untouched apartment is not.
+ * Anything a kept shape points at (the wall a door hangs on) comes along, or
+ * the copy would hold doors on nothing. With nothing of their own the whole
+ * plan goes: they pressed save on what they see.
+ */
+export function visitorShapes(shapes: FloorMapShape[], demoBaseline: ReadonlyMap<string, string>): FloorMapShape[] {
+  const byId = new Map(shapes.map((s) => [s.id, s]));
+  const kept = new Set(
+    shapes.filter((s) => demoBaseline.get(s.id) !== JSON.stringify(s)).map((s) => s.id)
+  );
+  if (kept.size === 0) return shapes;
+  const queue = [...kept];
+  while (queue.length) {
+    const json = JSON.stringify(byId.get(queue.pop()!));
+    for (const ref of json.match(UUID) ?? []) {
+      if (byId.has(ref) && !kept.has(ref)) {
+        kept.add(ref);
+        queue.push(ref);
+      }
+    }
+  }
+  return shapes.filter((s) => kept.has(s.id));
+}

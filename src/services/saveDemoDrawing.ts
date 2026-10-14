@@ -19,8 +19,12 @@ import { copyShapesForNewPlan } from './demoDrawingCopy';
 
 export type SaveDrawingResult =
   | { status: 'saved'; projectId: string; emailed: boolean }
-  | { status: 'email-taken' }
+  /** The address already has an account; `linkSent` = a sign-in link is on its way. */
+  | { status: 'email-taken'; linkSent: boolean }
   | { status: 'failed'; message: string };
+
+/** Supabase's answer when a sign-in link is asked for an address without an account. */
+const NO_ACCOUNT = /otp_disabled|signups? not allowed|user not found/i;
 
 export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): Promise<SaveDrawingResult> {
   // A new profile carries the default language, and useProfileLanguage
@@ -31,6 +35,19 @@ export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): P
   const existing = sessionData.session?.user;
   const signedIn = !!existing && !existing.is_anonymous;
 
+  if (!signedIn && !existing) {
+    // An address with an account gets its sign-in link here, before any
+    // anonymous user exists: nothing to throw away, no session to swap.
+    const probe = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/start` },
+    });
+    if (!probe.error) return { status: 'email-taken', linkSent: true };
+    if (!NO_ACCOUNT.test(`${probe.error.code ?? ''} ${probe.error.message}`)) {
+      return { status: 'failed', message: probe.error.message };
+    }
+  }
+
   if (!signedIn) {
     if (!existing) {
       const { error } = await supabase.auth.signInAnonymously();
@@ -40,7 +57,7 @@ export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): P
     const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: redirect });
     if (error) {
       if (error.code === 'email_exists' || /already been registered|already registered/i.test(error.message)) {
-        return { status: 'email-taken' };
+        return { status: 'email-taken', linkSent: false };
       }
       return { status: 'failed', message: error.message };
     }

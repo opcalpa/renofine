@@ -14,9 +14,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useFloorMapStore } from "@/components/floormap/store";
-import { clearDemoDraft } from "@/components/floormap/editor/sync/demoDraft";
+import { clearDemoDraft, demoBaseline } from "@/components/floormap/editor/sync/demoDraft";
 import { useEditorUiStore } from "@/components/floormap/editor/state/uiStore";
 import { saveDemoDrawing } from "@/services/saveDemoDrawing";
+import { visitorShapes } from "@/services/demoDrawingCopy";
+import { sendSignInLink, setPendingDrawing } from "@/services/pendingDrawing";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 
 interface SaveDrawingDialogProps {
@@ -26,28 +28,39 @@ interface SaveDrawingDialogProps {
 
 /**
  * The one question a visitor is asked: where should we send your drawing?
- * An e-mail address is the whole sign-up (guest-can-draw, nivå 1).
+ * An e-mail address is the whole sign-up (guest-can-draw, nivå 1), and the
+ * dialog says so: it creates an account (F201). An address that already has
+ * one gets a sign-in link, and the drawing waits in this browser (F202).
  */
 export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
-  const [taken, setTaken] = useState(false);
+  const [linkSentTo, setLinkSentTo] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
     setBusy(true);
-    setTaken(false);
+    setLinkSentTo(null);
     const { shapes, currentPlanId } = useFloorMapStore.getState();
-    const own = shapes.filter((s) => !s.planId || s.planId === currentPlanId);
-    const result = await saveDemoDrawing(email.trim(), own);
-    setBusy(false);
+    const onPlan = shapes.filter((s) => !s.planId || s.planId === currentPlanId);
+    const own = visitorShapes(onPlan, demoBaseline());
+    const address = email.trim();
+    const result = await saveDemoDrawing(address, own);
     if (result.status === "email-taken") {
-      setTaken(true);
+      setPendingDrawing(own);
+      const sent = result.linkSent || (await sendSignInLink(address));
+      setBusy(false);
+      if (!sent) {
+        toast.error(t("demoSave.failed", "Det gick inte att spara ritningen. Försök igen om en stund."));
+        return;
+      }
+      setLinkSentTo(address);
       return;
     }
+    setBusy(false);
     if (result.status === "failed") {
       console.error("Save demo drawing failed:", result.message);
       toast.error(t("demoSave.failed", "Det gick inte att spara ritningen. Försök igen om en stund."));
@@ -62,7 +75,7 @@ export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps
     onOpenChange(false);
     toast.success(
       result.emailed
-        ? t("demoSave.savedEmailed", "Sparad! Vi har mejlat länken till {{email}}.", { email: email.trim() })
+        ? t("demoSave.savedEmailed", "Sparad i ditt nya konto. Vi har mejlat länken dit till {{email}}.", { email: address })
         : t("demoSave.saved", "Sparad i ditt konto.")
     );
     navigate(`/projects/${result.projectId}?tab=spaceplanner&subtab=floorplan`);
@@ -77,7 +90,7 @@ export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps
             <DialogDescription>
               {t(
                 "demoSave.body",
-                "Vi mejlar dig en länk, så når du ritningen från vilken enhet som helst. Inget lösenord behövs."
+                "Vi skapar ett konto på adressen och mejlar dig en länk dit. Då når du ritningen från vilken enhet som helst. Inget lösenord behövs."
               )}
             </DialogDescription>
           </DialogHeader>
@@ -92,21 +105,19 @@ export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps
             onChange={(e) => setEmail(e.target.value)}
             data-testid="save-drawing-email"
           />
-          {taken && (
-            <p className="mb-4 text-sm text-muted-foreground">
+          {linkSentTo && (
+            <p className="mb-4 text-sm text-muted-foreground" data-testid="save-drawing-link-sent">
               {t(
-                "demoSave.emailTaken",
-                "Den adressen har redan ett konto. Logga in, så finns ritningen kvar i den här webbläsaren."
-              )}{" "}
-              <button type="button" className="underline" onClick={() => navigate("/auth")}>
-                {t("demoSave.signIn", "Logga in")}
-              </button>
+                "demoSave.linkSent",
+                "Adressen har redan ett konto. Vi har mejlat en inloggningslänk till {{email}}. Öppna den i den här webbläsaren, så hamnar ritningen i kontot.",
+                { email: linkSentTo }
+              )}
             </p>
           )}
           <DialogFooter>
             <Button type="submit" disabled={busy || !email.trim()}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t("demoSave.submit", "Mejla mig länken")}
+              {t("demoSave.submit", "Spara och mejla mig länken")}
             </Button>
           </DialogFooter>
         </form>

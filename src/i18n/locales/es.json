@@ -422,7 +422,13 @@
     "checkEmail": "Revise su correo electrónico",
     "confirmEmailDescription": "Enviamos un enlace de confirmación a {{email}}. Haga clic en él para activar su cuenta.",
     "loginFailed": "Error al iniciar sesión",
-    "tryAgain": "Inténtelo de nuevo o inicie sesión con correo electrónico."
+    "tryAgain": "Inténtelo de nuevo o inicie sesión con correo electrónico.",
+    "sendSignInLink": "Email me a sign-in link instead",
+    "emailRequiredForLink": "Enter your email first",
+    "linkSentTitle": "Check your email",
+    "linkSent": "The link in the email to {{email}} signs you in, no password.",
+    "linkFailedTitle": "No link sent",
+    "linkFailed": "This address has no account yet. Create one under the Sign Up tab."
   },
   "budget": {
     "advancedFilter": "Filtro+",
@@ -8569,11 +8575,11 @@
     "body": "Te enviamos un enlace por correo para acceder al plano desde cualquier dispositivo. Sin contraseña.",
     "emailPlaceholder": "tu@correo.es",
     "submit": "Envíame el enlace",
-    "emailTaken": "Esa dirección ya tiene una cuenta. Inicia sesión y el plano seguirá en este navegador.",
-    "signIn": "Iniciar sesión",
     "savedEmailed": "¡Guardado! Enviamos el enlace a {{email}}.",
     "saved": "Guardado en tu cuenta.",
     "failed": "No se pudo guardar el plano. Inténtalo de nuevo en un momento.",
-    "projectName": "Mi plano"
+    "projectName": "Mi plano",
+    "linkSent": "This address already has an account. We've emailed a sign-in link to {{email}}. Open it in this browser and the drawing lands in the account.",
+    "claimed": "Your drawing is now in your account."
   }
 }

@@ -422,7 +422,13 @@
     "checkEmail": "Überprüfen Sie Ihre E-Mails",
     "confirmEmailDescription": "Wir haben einen Bestätigungslink an {{email}} gesendet. Klicken Sie darauf, um Ihr Konto zu aktivieren.",
     "loginFailed": "Anmeldung fehlgeschlagen",
-    "tryAgain": "Bitte versuchen Sie es erneut oder melden Sie sich per E-Mail an."
+    "tryAgain": "Bitte versuchen Sie es erneut oder melden Sie sich per E-Mail an.",
+    "sendSignInLink": "Email me a sign-in link instead",
+    "emailRequiredForLink": "Enter your email first",
+    "linkSentTitle": "Check your email",
+    "linkSent": "The link in the email to {{email}} signs you in, no password.",
+    "linkFailedTitle": "No link sent",
+    "linkFailed": "This address has no account yet. Create one under the Sign Up tab."
   },
   "budget": {
     "advancedFilter": "Filter+",
@@ -8569,11 +8575,11 @@
     "body": "Wir mailen dir einen Link, damit du die Zeichnung von jedem Gerät aus erreichst. Kein Passwort nötig.",
     "emailPlaceholder": "du@email.de",
     "submit": "Link per E-Mail senden",
-    "emailTaken": "Diese Adresse hat bereits ein Konto. Melde dich an, die Zeichnung bleibt in diesem Browser.",
-    "signIn": "Anmelden",
     "savedEmailed": "Gespeichert! Wir haben den Link an {{email}} gesendet.",
     "saved": "In deinem Konto gespeichert.",
     "failed": "Die Zeichnung konnte nicht gespeichert werden. Versuche es gleich noch einmal.",
-    "projectName": "Meine Zeichnung"
+    "projectName": "Meine Zeichnung",
+    "linkSent": "This address already has an account. We've emailed a sign-in link to {{email}}. Open it in this browser and the drawing lands in the account.",
+    "claimed": "Your drawing is now in your account."
   }
 }
