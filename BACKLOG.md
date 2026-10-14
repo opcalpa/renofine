@@ -13447,7 +13447,7 @@ priority: P1
 tags: [floorplanner, användartest, fran-test, pelare-basal]
 created: 2026-10-14
 ---
-## Användartest 14 okt: 64 fynd (Code 37 + Cowork 27), fixa i ordning
+## Användartest 14 okt: 90 fynd (Code 37 + Cowork 27 + Cowork varv 2 26), fixa i ordning
 
 Två körningar av samma personauppdrag (`~/PA/Documents/Projekt/Renofine/Planerartest-2026-10-14/uppdrag.md`):
 Claude Code + Playwright mot lokala demot (`rapport.md`, 37 fynd: 5 blockerar, 19 irriterar, 11 fula, 2 saknas) och
@@ -13467,6 +13467,24 @@ Andra Cowork-varvet (`uppdrag-2.md`, Lena med Jossis blad i `jossi-blad/`, reste
 7. Fult: CW-F08 mättade rumsfärger som standard (bryter "Gör inget fult").
 8. C-F18/F19 — Mängder drar inte av golvlist bakom skåp (11,3 m i st f ~8,3); bänkskiva, stänkskydd, sockel saknas. C-F21 "1 bitar". (CW-F19: Mängder nås bara via dubbelklick.)
 9. Resten: C-F04, C-F08, C-F10 (3D-krasch tar hela planeraren), C-F28, C-F29, C-F32, C-F33; CW-F04/F05/F06/F07/F10/F13/F17/F22/F24 (flera märkta osäker → återskapa före kort). CW-F22 = adress skapas ur projektnamnet, kolla som datafel.
+
+**Cowork varv 2 (14 okt, `rapport-cowork-2.md`, F101–F126: 0 blockerar, 10 irriterar, 10 fula, 6 saknas).** Bra: vektorimporten lägger
+väggarna rätt, kalibreringen exakt (16,84 mot 16,82 m), brytare→lampa smidigt, bänkskivans urtag automatiskt, glasvägg och rundade hörn
+bra i 2D/3D, grupp-kaplistan. Ej testat: Mikko på 390 px (Cowork kunde inte ändra fönsterbredd), Ceiling/Kitchen/Bathroom som facit, Shift-klick/
+Shift-rotera/Mellanslag+dra/zoom mot pekaren.
+Föreslagen ordning för varv 2:
+a. F115 — rummets yta i rumslistan (10 m² från Renaida) uppdateras inte från ritningen (9,1 m²); ritat rum ska vinna, gissning ska märkas.
+   F116 — Cowork gick hemägarens "Planering → Be om offert": där når ritningens mängder inte fram. Byggarens offerteditor HAR rumsväljaren
+   (90e618c4) men Ahmed hittade den inte. Två frågor: mängder i hemägarens offertförfrågan, och vägen till byggarens offert.
+b. F103/F106 — PDF-uppladdning utan bekräftelse; "Läs väggar ur PDF" fryser fliken >40 s utan förlopp (troligen tolkning på huvudtråden).
+c. Snabba buggar: F102 byte av projektnamn tappar första tecknet · F122 kaplistan visar höjden som tjocklek · F113 urtagets position saknas
+   i kaplistan · F123 Cmd+C/V på dörr (= C-F29) · F105 kalibrera kräver markering + två klick, verktyget ligger kvar · F119 dubbelklick-tips.
+d. F107 rumsnamn ur PDF-bladets text (vektorimporten har texten) + vinkelväggar · F109 el-symbolerna ~5 px, brytaren snäpper inte mot vägg.
+e. Saknas: F111 mikrovågsugn + högskåp med inbyggd ugn som enhet · F112 "ugnen 450 från golvet" · F117 utskrift/export av ritningen ·
+   F110 el ur arkitektbladet · F121 köksö i paletten, badkar som låda i 3D.
+f. Fult: F104 blekt underlag + ikoner utan etiketter (= C-F10) · F118 måttkedjan · F120 nisch syns knappt i 2D · F125/F126 (osäkra).
+g. F101 Renaida förstår inte "importera PDF" och återanvänder text från annat projekt (kolla minnesläckan mellan projekt först).
+Testdata: "Cowork-test – Lena import" och "Cowork-test – Ahmed kök" på Carls konto.
 
 **Eget kort behövs (strategiskt, ej bugg):** CW-F01/F15 — priset följer inte ritningen. Gästen får 96 100–163 400 kr utan att
 tillfrågas om mått; efter inloggning ingen siffra alls; guidens rum "Badrum" är inte kopplat till det ritade "Rum 1". Mängdräknaren finns men matar inte gästens pris.
