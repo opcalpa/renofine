@@ -13521,7 +13521,7 @@ facit · "Cowork-test – Lena import" har ett underskåp i Rum 7 väggvy.
 tillfrågas om mått; efter inloggning ingen siffra alls; guidens rum "Badrum" är inte kopplat till det ritade "Rum 1". Mängdräknaren finns men matar inte gästens pris.
 
 **Väntar på Carl (varv 3):** F202: ska "Spara min ritning" logga in direkt (i dag, autoconfirm) eller först när mejllänken öppnats?
-Direkt = ingen friktion, men vem som helst kan skapa konto på någons adress. · Kom mejlet till +cowork3 fram? · Radera +cowork3 och
+Direkt = ingen friktion, men vem som helst kan skapa konto på någons adress. · ✅ Mejlen kommer fram (Carl 14 okt: magiska länkar levereras). · Radera +cowork3 och
 "Cowork-test – Sara badrum"?
 **Väntar på Carl:** ska gäst kunna rita i eget projekt, eller kräver ritning konto? Oavsett: byt återvändsgränden mot förklaring + väg.
 Radera testprojekten "Cowork-test – Sara badrum" och "Cowork-test – Ahmed kök" när testet är klart (Carls konto).
