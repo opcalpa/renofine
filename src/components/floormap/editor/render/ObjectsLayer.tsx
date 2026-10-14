@@ -12,6 +12,7 @@ import { FloorMapShape } from '../../types';
 import {
   getUnifiedObjectById,
   isObjectCategoryHidden,
+  getShapeObjectCategory,
   SVGSymbol,
   UnifiedObjectDefinition,
 } from '../../objectLibrary';
@@ -157,6 +158,9 @@ const OutlinePattern: React.FC<{ outline: number[]; look: SlabLook; unitsPerMm: 
   />
 );
 
+/** How strongly an object outside the sheet's focus shows. */
+const FADED_OPACITY = 0.3;
+
 const ObjectShape: React.FC<{
   shape: FloorMapShape;
   isSelected: boolean;
@@ -167,7 +171,9 @@ const ObjectShape: React.FC<{
   symbolOnly: boolean;
   /** A light or switch without its partner, marked on El & tak. */
   lone: boolean;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone }) => {
+  /** Outside the sheet's focus: drawn faint, not clickable. */
+  faded: boolean;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded }) => {
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
   if (!def || !footprint) return null;
@@ -195,7 +201,7 @@ const ObjectShape: React.FC<{
   ]);
 
   return (
-    <Group x={center.x} y={center.y} rotation={rotation} name={shape.id}>
+    <Group x={center.x} y={center.y} rotation={rotation} name={shape.id} opacity={faded ? FADED_OPACITY : 1} listening={!faded}>
       {outline ? (
         /* The outline itself is the hit area, so the empty corner of an L
            selects whatever is underneath it. */
@@ -435,7 +441,9 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const showPatterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
   const ghost = useEditorUiStore((s) => s.objectGhost);
   const linking = useEditorUiStore((s) => s.linkingSwitchId);
-  const onElectricalSheet = activeSheet({ hiddenObjectCategories: hiddenCategories ?? [], showSurfacePatterns: !!showPatterns })?.id === 'electrical';
+  const sheet = activeSheet({ hiddenObjectCategories: hiddenCategories ?? [], showSurfacePatterns: !!showPatterns });
+  const onElectricalSheet = sheet?.id === 'electrical';
+  const outOfFocus = (s: FloorMapShape) => !!sheet?.focus && !sheet.focus.includes(getShapeObjectCategory(s) ?? '');
   const selected = new Set(selectedIds);
 
   const objects = shapes
@@ -463,6 +471,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       showPatterns={!!showPatterns}
       symbolOnly={onElectricalSheet}
       lone={lone.has(shape.id)}
+      faded={outOfFocus(shape) && !selected.has(shape.id)}
     />
   );
 
@@ -470,7 +479,10 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   // remounted — a remount between the two clicks of a double-click loses it.
   const drawn = [
     ...objects.filter((s) => under.has(s.id)).map(drawObject),
-    <WorktopsPlan key="worktops" worktops={worktops} zoom={zoom} showPattern={!!showPatterns} />,
+    // A worktop is never what a focused sheet is about (it is no socket or lamp).
+    <Group key="worktops" opacity={sheet?.focus ? FADED_OPACITY : 1} listening={!sheet?.focus}>
+      <WorktopsPlan worktops={worktops} zoom={zoom} showPattern={!!showPatterns} />
+    </Group>,
     ...objects.filter((s) => !under.has(s.id)).map(drawObject),
   ];
 

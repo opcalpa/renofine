@@ -31,6 +31,12 @@ export interface Sheet {
   hidden: string[];
   /** Floor patterns; undefined = the sheet leaves the Ytmönster switch as it is. */
   patterns?: boolean;
+  /**
+   * The categories the sheet is about. Every other object is drawn faint and
+   * can't be clicked: the way an electrical drawing keeps the furniture as a
+   * grey backdrop so you can see where the sockets go.
+   */
+  focus?: string[];
 }
 
 export const SHEETS: Sheet[] = [
@@ -64,8 +70,9 @@ export const SHEETS: Sheet[] = [
     labelKey: 'sheets.electrical',
     fallback: 'El & tak',
     hintKey: 'sheets.electricalHint',
-    hintFallback: 'Uttag, brytare och belysning, utan golv och möbler',
-    hidden: [SURFACES, ...LOOSE_FURNITURE],
+    hintFallback: 'Uttag, brytare och belysning, med möblerna svagt i bakgrunden',
+    hidden: [SURFACES],
+    focus: ELECTRICAL,
   },
 ];
 

@@ -9413,7 +9413,7 @@
     "floor": "Golv",
     "floorHint": "Golv, zoner och golvvärme med teckenförklaring, utan möbler och el",
     "electrical": "El & tak",
-    "electricalHint": "Uttag, brytare och belysning, utan golv och möbler"
+    "electricalHint": "Uttag, brytare och belysning, med möblerna svagt i bakgrunden"
   },
   "switchLinks": {
     "controls": "Styr",

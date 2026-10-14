@@ -9413,7 +9413,7 @@
     "floor": "Flooring",
     "floorHint": "Floors, zones and underfloor heating with the legend, without furniture and electrics",
     "electrical": "Electrical & ceiling",
-    "electricalHint": "Sockets, switches and lighting, without floors and furniture"
+    "electricalHint": "Sockets, switches and lighting, with the furniture faint behind"
   },
   "switchLinks": {
     "controls": "Controls",
