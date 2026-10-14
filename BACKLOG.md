@@ -13559,7 +13559,7 @@ på rum lämnar väggarna · C-F33 rum faller bort tyst vid kopiering · F212 ri
 mått som skär ett annat rum säger till) · C-F03 skrivet mått = insida, med vald sida synlig.
 Vakt: fuzz-test över `executor` (slumpade sekvenser av commit/undo/redo/paste/delete över `commands.ts`) som efter varje steg
 kontrollerar: varje rum = sin väggslingas polygon (`roomReconciler`), inga föräldralösa väggar, undo(redo(x)) = x, inga NaN/∞.
-**Pass 3, snäpp och ursprung (1–2 dagar).** C-F17 25 mm-glappet (rutnätet utgår från väggmitt, inte insida) · CW-F18/F215 skåp
+**Pass 3, snäpp och ursprung (1–2 dagar).** ✅ 14 okt (9a7c1d7c): placering snäpper kant i kant mot hörn och granne som draget gjorde (C-F17, CW-F18); dold bugg: skåp på andra sidan väggen räknades som granne (knuffade/spärrade). Vakt: egenskapstest `objectChains` (200 slumpade rader summerar till väggen) + `planner-duplicate-beside` hörnfallet. Kvar: F215 placering i VÄGGVYN (skåp delvis utanför 1,56 m-vägg, RoomElevationView egen väg), F209 indikation att vägg dras längs normalen. C-F17 25 mm-glappet (rutnätet utgår från väggmitt, inte insida) · CW-F18/F215 skåp
 snäpper inte mot hörn, hamnar utanför väggen · F209 vägg bara längs normalen utan indikation.
 Vakt: identiteten "måttkedjan i väggvyn summerar till väggens innerlängd" som enhetstest (`objectChains`), och snäpp-tester i
 `cornerSnap`/`SnapEngine` med ursprung i innerkant.

@@ -41,3 +41,24 @@ test('overlapping units are clipped, not counted twice', () => {
   const [floor] = objectChains([unit(0, 610), unit(600, 600)], 1200);
   assert.deepEqual(floor.spans.map((s) => s.toMM - s.fromMM), [610, 590]);
 });
+
+test('every chain adds up to the wall: random runs, no edge lost or counted twice (C-F17)', () => {
+  // A carpenter adds the chain up and must land on the wall; 25 mm missing was the bug.
+  let seed = 7;
+  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let n = 0; n < 200; n++) {
+    const wall = 1500 + Math.round(r() * 4500);
+    const items = Array.from({ length: 1 + Math.floor(r() * 6) }, () => {
+      const width = 150 + Math.round(r() * 800);
+      return { leftMM: Math.round(r() * (wall - width)), widthMM: width, heightMM: 300 + Math.round(r() * 1800), bottomMM: r() < 0.6 ? 0 : 1400 };
+    });
+    for (const chain of objectChains(items, wall)) {
+      const total = chain.spans.reduce((sum, s) => sum + (s.toMM - s.fromMM), 0);
+      assert.equal(Math.round(total), wall, `row ${chain.row}: ${JSON.stringify(chain.spans)}`);
+      chain.spans.forEach((s, i) => {
+        assert.ok(s.toMM > s.fromMM, `empty span ${JSON.stringify(s)}`);
+        if (i > 0) assert.equal(s.fromMM, chain.spans[i - 1].toMM, 'spans meet edge to edge');
+      });
+    }
+  }
+});
