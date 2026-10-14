@@ -1,0 +1,48 @@
+import { test, expect, type Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+/**
+ * The room tool (user test 14 Oct, F01/F02): a nearly square bathroom stays
+ * the size it was drawn, Shift makes a square, and the measure can be typed
+ * mid-drag — width, Tab, depth, Enter.
+ */
+
+/** Outer size (mm) of the walls drawn by the last rectangle. */
+const lastRect = (page: Page) =>
+  page.evaluate(() => {
+    const walls = (window.__rfEditorDebug!.getShapes() as Array<{ type: string; coordinates: { x1: number; y1: number; x2: number; y2: number } }>)
+      .filter((s) => s.type === 'wall')
+      .slice(-4);
+    const xs = walls.flatMap((w) => [w.coordinates.x1, w.coordinates.x2]);
+    const ys = walls.flatMap((w) => [w.coordinates.y1, w.coordinates.y2]);
+    return { walls: walls.length, w: Math.round((Math.max(...xs) - Math.min(...xs)) * 10), d: Math.round((Math.max(...ys) - Math.min(...ys)) * 10) };
+  });
+
+test('a nearly square drag stays the size it was drawn', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  await page.keyboard.press('r');
+  await page.mouse.move(box.x + 300, box.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 400, box.y + 270, { steps: 5 });
+  await page.mouse.move(box.x + 510, box.y + 390, { steps: 5 });
+  await page.mouse.up();
+  expect(await lastRect(page)).toEqual({ walls: 4, w: 2100, d: 2400 });
+});
+
+test('typed mid-drag: 2100, Tab, 2400, Enter', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  await page.keyboard.press('r');
+  await page.mouse.move(box.x + 300, box.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 450, box.y + 300, { steps: 5 });
+  await page.keyboard.type('2100');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('2400');
+  await page.keyboard.press('Enter');
+  await page.mouse.up();
+  expect(await lastRect(page)).toEqual({ walls: 4, w: 2100, d: 2400 });
+  // Enter did its job on the canvas, not on a menu behind it.
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
