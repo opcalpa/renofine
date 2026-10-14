@@ -43,6 +43,7 @@ import {
 } from '@/lib/vectorPlan/scale';
 import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
+import { mainPlanOnly } from '@/lib/vectorPlan/mainPlan';
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
 import { commitVectorImport, previewVectorImport } from './vectorImport';
@@ -245,7 +246,11 @@ const VectorImportDialog = ({
     };
   }, [source, onClose, t]);
 
-  const candidate = candidates.find((c) => c.scale === chosen) ?? null;
+  // The plan alone: a sale plan's legend, scale bar and key plan are not walls.
+  const candidate = useMemo(() => {
+    const c = candidates.find((x) => x.scale === chosen);
+    return c ? { ...c, result: mainPlanOnly(c.result) } : null;
+  }, [candidates, chosen]);
   const roomFallbackName = useCallback(
     (n: number, kind?: 'balcony') =>
       kind === 'balcony' ? t('floormap.vectorImport.balconyFallback', 'Balcony') : t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n }),
