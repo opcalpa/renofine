@@ -32,6 +32,7 @@ import { RoomTakeoffRow } from './RoomTakeoffRow';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSections';
 import type { FloorLayout } from '../canvas/utils/floorPattern';
+import { formatSqm } from '@/components/floormap/utils/units';
 
 const m2 = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} m²`;
 
@@ -248,7 +249,7 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
     ? zoneRooms(zone).length > 1
       ? zoneArea(zone)
       : t('floorDetails.zone.inRoom', 'Zon i {{room}}', { room: roomName ?? t('floorDetails.unnamed', 'Rum utan namn') }) + ` · ${zoneArea(zone)}`
-    : [room.area ? `${room.metadata?.scaleGuessed ? '≈ ' : ''}${room.area.toFixed(1)} m²` : null, room.floorHeating ? t('floorDetails.heating', 'Golvvärme') : null]
+    : [room.area ? `${room.metadata?.scaleGuessed ? '≈ ' : ''}${formatSqm(room.area)}` : null, room.floorHeating ? t('floorDetails.heating', 'Golvvärme') : null]
         .filter(Boolean)
         .join(' · ');
 

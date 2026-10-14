@@ -1,4 +1,5 @@
 import { Unit, MeasurementSystem } from '../types';
+import i18n from '@/i18n/config';
 
 // Conversion factors to mm
 const UNIT_TO_MM: Record<Unit, number> = {
@@ -200,11 +201,17 @@ export const formatLength = (valueMM: number, system: MeasurementSystem): string
     return `${feet}' ${inches}"`;
   }
 
-  // Metric
-  if (valueMM < 10) return `${valueMM.toFixed(1)} mm`;
-  if (valueMM < 1000) return `${(valueMM / 10).toFixed(1)} cm`;
-  return `${(valueMM / 1000).toFixed(2)} m`;
+  // Metric, with the decimal sign of the app's language: "3,45 m" in Swedish (C-F06).
+  const n = (v: number, d: number) =>
+    v.toLocaleString(i18n.resolvedLanguage ?? i18n.language ?? 'sv', { minimumFractionDigits: d, maximumFractionDigits: d });
+  if (valueMM < 10) return `${n(valueMM, 1)} mm`;
+  if (valueMM < 1000) return `${n(valueMM / 10, 1)} cm`;
+  return `${n(valueMM / 1000, 2)} m`;
 };
+
+/** An area in m² with one decimal, in the app language's own way: "4,4 m²" (C-F06). */
+export const formatSqm = (m2: number): string =>
+  `${m2.toLocaleString(i18n.resolvedLanguage ?? i18n.language ?? 'sv', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m²`;
 
 // ── Coverage conversion (paint etc.) ──
 

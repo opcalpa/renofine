@@ -31,6 +31,7 @@ import {
 } from '../../types';
 import { useFileUrl } from '@/lib/fileUrl';
 import { effectiveImageSize } from './imageSize';
+import { formatSqm } from '@/components/floormap/utils/units';
 
 interface LegacyShapesLayerProps {
   shapes: FloorMapShape[];
@@ -126,7 +127,7 @@ const RoomMark: React.FC<{
           text={
             shape.area && showAreaLabels
               ? // A guessed scale gives a guessed area: say so with "≈".
-                `${shape.name}\n${shape.metadata?.scaleGuessed ? '≈ ' : ''}${shape.area.toFixed(1)} m²`
+                `${shape.name}\n${shape.metadata?.scaleGuessed ? '≈ ' : ''}${formatSqm(shape.area)}`
               : shape.name
           }
           fontSize={13 / zoom}

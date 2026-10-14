@@ -16,13 +16,13 @@ import {
 } from "@/components/floormap/utils/units";
 
 /**
- * Detect default measurement system from browser locale.
- * US, Myanmar, Liberia use imperial; everyone else metric.
+ * Renofine measures in millimetres unless the person chooses otherwise.
+ * The browser's language is not a choice: a Swedish carpenter on an English
+ * computer (en-US) got feet and inches in the wall view (user test C-F07).
+ * Imperial comes only from the profile setting or this browser's own pick.
  */
 function detectDefaultSystem(): MeasurementSystem {
-  const lang = navigator.language || "en";
-  const isImperial = /^en-(US|LR|MM)$/i.test(lang);
-  return isImperial ? "imperial" : "metric";
+  return "metric";
 }
 
 const STORAGE_KEY = "renofine_measurement_system";

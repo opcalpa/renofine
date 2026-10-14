@@ -696,7 +696,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 }) => {
   const { t } = useTranslation();
   const ms = useMeasurement();
-  const formatDim = (value: number): string => ms.fmtLength(value);
+  // Millimetres, as in the plan: "3.45 m" here and "3 450 mm" there read as two
+  // different walls (C-F07/CW-F20). Imperial only when chosen.
+  const formatDim = (value: number): string =>
+    ms.system === 'metric' ? `${Math.round(value).toLocaleString('sv-SE')} mm` : ms.fmtLength(value);
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
 
