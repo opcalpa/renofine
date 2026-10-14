@@ -73,7 +73,8 @@ function clientIp(req: Request): string {
 }
 
 /**
- * The `sub` of a signed-in user, or null for the anon key / anything unreadable.
+ * The `sub` of a signed-in user, or null for the anon key, an anonymous user
+ * or anything unreadable.
  * Signature is NOT checked here — see the trustJwt note at the top of the file.
  */
 function jwtSubject(req: Request): string | null {
@@ -83,8 +84,11 @@ function jwtSubject(req: Request): string | null {
     const payload = token.split('.')[1];
     if (!payload) return null;
     const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
-    const claims = JSON.parse(json) as { role?: string; sub?: string };
+    const claims = JSON.parse(json) as { role?: string; sub?: string; is_anonymous?: boolean };
     if (claims.role !== 'authenticated') return null;
+    // An anonymous user is a visitor with a session: each new one is a fresh
+    // sub, so a per-user bucket would hand out a new quota per sign-in.
+    if (claims.is_anonymous) return null;
     return typeof claims.sub === 'string' && claims.sub ? claims.sub : null;
   } catch {
     return null;
