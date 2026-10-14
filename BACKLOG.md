@@ -13626,3 +13626,78 @@ Nyhetsbrev = egen kryssruta, inte nu. **Mät, jaga inte:** PostHog `planner_home
 först; "skärmbild/URL" när rasterimporten klarar en vanlig mäklarbild.
 **End user:** Sara ritar sitt badrum på startsidan utan att bestämma sig för något, webbläsaren minns det, och e-posten ber vi om
 först när hon vill ha länken, dela eller se ett pris.
+
+---
+id: import-hatch-as-floor-layer
+status: todo
+priority: P1
+tags: [floorplanner, import, vector, golv, pelare-smart, pelare-basal, carl-request]
+created: 2026-10-14
+---
+## Skrafferingar i en PDF blir golvlager, aldrig 640 000 väggkandidater
+
+Carl 2026-10-14 försökte importera Jossis `Furusundsgatan 14-Flooring.pdf`: fliken låste sig i minuter
+och kraschade. Han vill att mönstret läses som **ett mönsterlager på golvet** (färg, material,
+egenskaper), inte som enskilda linjer, och att väggar/dörrar/fönster/soffor ändå hittas.
+
+**Uppmätt (omdömesmodellen, samma kod som appen, Node):** bladet har 640 277 linjesegment. 632 764
+(98,8 %) är **45 197 prickar** i mattans skraffering (AutoCAD DOTS: varje prick en sluten 14-hörning,
+0,7 pt bred). Fiskben, kakelrutor och sten är ~3 700 segment. `evaluateScale` tar **318 s/skala**
+med allt, **2,8 s** utan prickarna, **0,23 s** utan hela golvlagret. Appen kör 6 skalor i 6 workers
+med varsin kopia (52 MB structured clone + ~750 MB heap per worker ≈ 5 GB) → fliken dör.
+**Mönsterlinjerna förstör dessutom resultatet** vid 1:20: utan bara prickarna 9 rum / 66 m² / 16
+"dörrar" (fiskbenet styckar rummen, glipor i mönstret läses som dörrar); utan hela golvlagret 6 rum /
+88 m² / 5 dörrar. Så prickarna är prestandan, de övriga mönstren är kvaliteten; båda måste bort före
+väggsökningen.
+
+**Principen:** ritningen är en stapel grammatiker som skalas av i ordning, mest repetitiv först.
+Väggar = långa parallella par, dörrar = båge + glipa, inredning = slutna loopar i möbelstorlek
+(`fixtures.ts`), text = textlagret, och **mönster = massrepetition över en yta**. Mönstret har den
+tydligaste signaturen av alla och är billigast att ta först; sedan kör resten exakt som i dag.
+Mönstret blir aldrig former på canvasen: det landar som **golvfakta** som redan finns i modellen
+(`surfacePattern`, `floorState` keep/refinish/new/newMatching, `floorZones`, golvlegenden) och
+underlaget (rastret av PDF:en) visar det exakta utseendet som i dag. Jossis legend mappar 1:1:
+fiskben → herringbone + refinish · grå fyllning → newMatching · prickar → textile · rutnät →
+tileGrid + new · fallande sten → largeTile + new.
+
+**Motbevisförsök på regler, mätt på fem blad (Flooring, Layout, Bathroom, Kitchen, Fall A):**
+1. *Lagernamn (FLOOR)* — träffar här, men Layout.pdf saknar lager helt; duger bara som bonus.
+2. *Liten sluten loop < 2 pt = prick* — entydig: 632 764 träffar i Flooring, 0–399 i de andra. Håller.
+3. *Familj = samma vinkel + samma längd ±2 %, ≥150 medlemmar* — tar fiskbenet rent (2×1 071 stavar),
+   men tar OCKSÅ strecken i streckade linjer (familjen 3,5 pt vid 0°/90° finns i ALLA fem blad, i
+   lagren I4N/I2N/DIMENSIONS) som `dashChains`/`closers` i rooms.ts behöver. **Fallerar.**
+4. *Grannens riktning (vid sidan = mönster, i linje = streckad)* — fiskbenets närmaste granne ligger
+   "i linje" (100 %), så regeln dömer fel åt båda håll. **Fallerar.**
+5. *Täthet över yta:* rutnät 24 pt, summa korta segment (< 60 pt) per cell, tröskel, 3×3-öppning,
+   sammanhängande blobbar ≥ 0,4 m². **Håller:** Flooring ger en 51 m²-blob (alla fiskbens- och
+   mattrum) + 7,3 m² (Hall 2) + fyra små; Layout/Kitchen/Fall A ger bara ritningshuvud + notruta
+   (vektoriserad text, utanför rummen, ofarligt); Bathroom ger kakelytan 1,0 m². 0,7 s för 640k segment.
+   Streckade linjer är en cell breda och dör i öppningen. **Inuti en blob tas bara segment i blobbens
+   dominerande klasser** (prick, 45°/135° lika långa, 0°/90° lika långa), så en kort dörrpost eller
+   väggände inuti överlever.
+
+**Förslag, i byggordning:**
+1. **Kraschvakt (oberoende av allt annat):** segmentbudget före `evaluateScales` (> 50 000 → mönster-
+   steget måste ha kört, annars en körning i taget i stället för sex), segment till workers som
+   `Float64Array` (transferable, inte 640k objekt), och beskedet "Ritningen har N linjer, det tar en
+   stund" i dialogen. Fuzz-/enhetstest: en syntetisk sida med 500k prickar klarar sig på < 5 s.
+2. **Prick- och mönstersteget** i `lib/vectorPlan/hatch.ts` (rent, körs i harnessen): regel 2 + regel 5
+   → `{ regions: { polygon, kind: 'dots'|'herringbone'|'grid'|'bond'|'solid', classes }[], rest:
+   Segment[] }`. `readVectorPage` kör det före `evaluateScales`. Eval: Flooring ska ge 6 rum / ~88 m² /
+   5 dörrar vid 1:20 (= siffran utan golvlagret), Fall A oförändrat.
+3. **Landning:** region ∩ rum ≥ 80 % → rummets `surfacePattern` + `floorState`; annars en `FloorZone`
+   med regionens polygon klippt till rummet (köksgrå in i vardagsrummet = zon över rumsgräns, öppen
+   fråga från `plan-sheets-as-filters`). Legendtexten (samma kod som rumsnamnen, `labels.ts`) ger
+   staten: skraffering närmast "existing … refinish" → refinish, osv. Utan legend: bara mönstret.
+   Dialogen säger "N golvytor lästa som golvlager" och Golv-bladet visar dem direkt.
+4. **Bonus:** lagernamn (FLOOR/HATCH/PATTERN) och fyllda ytor (`fill`-ops, solid grå) som extra signal.
+
+Hör ihop med `import-corpus-and-evals` (Flooring blir korpusens första mönsterfall),
+`multi-sheet-import-merge-layers` (arkiverat; steg 3 är dess golvdel), `floorplan-scale-calibration`
+(bladet säger "SCALE 1:20" i ritningshuvudet och skalstocken; läses den slipper vi fem skalor av sex).
+Mätskripten ligger i sessionens scratchpad (`prof.mjs`, `density.mjs`), flyttas till `evals/` i steg 2.
+
+**Motbevisförsök på hela kortet:** är det bara Jossis blad? Nej: DOTS/ANSI31/AR-HBONE-skrafferingar
+är standard i AutoCAD/Revit/ArchiCAD-export, och varje arkitekt-PDF med ett golvblad har dem; mäklar-
+och skissfamiljerna berörs inte alls (rastervägen). Risk: en mycket tät möbelritning (rutnätsgolv i
+3D-vy) klassas som mönster; därför bara korta segment, bara dominerande klasser, bara inom rum.
