@@ -6495,7 +6495,8 @@
       "builder": "Demo - Builder",
       "homeowner": "Demo - Homeowner",
       "changeRole": "Change role",
-      "signUp": "Create account"
+      "signUp": "Create account",
+      "saveDrawing": "Save my drawing"
     },
     "roles": {
       "builder": "Builder",
@@ -9390,5 +9391,17 @@
     "deleteFailed": "Could not delete the floor plan",
     "defaultSet": "Default plan set",
     "defaultSetFailed": "Could not set the default plan"
+  },
+  "demoSave": {
+    "title": "Save your drawing",
+    "body": "We'll email you a link, so you can reach the drawing from any device. No password needed.",
+    "emailPlaceholder": "you@email.com",
+    "submit": "Email me the link",
+    "emailTaken": "That address already has an account. Sign in, and the drawing stays in this browser.",
+    "signIn": "Sign in",
+    "savedEmailed": "Saved! We've emailed the link to {{email}}.",
+    "saved": "Saved to your account.",
+    "failed": "The drawing couldn't be saved. Try again in a moment.",
+    "projectName": "My drawing"
   }
 }

@@ -6694,7 +6694,8 @@
       "builder": "Démo - Entrepreneur",
       "homeowner": "Démo - Propriétaire",
       "changeRole": "Changer de rôle",
-      "signUp": "Créer un compte"
+      "signUp": "Créer un compte",
+      "saveDrawing": "Enregistrer mon plan"
     },
     "roles": {
       "builder": "Entrepreneur",
@@ -8550,5 +8551,17 @@
     "deleteFailed": "Impossible de supprimer le plan",
     "defaultSet": "Plan par défaut défini",
     "defaultSetFailed": "Impossible de définir le plan par défaut"
+  },
+  "demoSave": {
+    "title": "Enregistrer votre plan",
+    "body": "Nous vous envoyons un lien par e-mail pour retrouver le plan depuis n'importe quel appareil. Aucun mot de passe.",
+    "emailPlaceholder": "vous@email.fr",
+    "submit": "M'envoyer le lien",
+    "emailTaken": "Cette adresse a déjà un compte. Connectez-vous, le plan reste dans ce navigateur.",
+    "signIn": "Se connecter",
+    "savedEmailed": "Enregistré ! Lien envoyé à {{email}}.",
+    "saved": "Enregistré dans votre compte.",
+    "failed": "Impossible d'enregistrer le plan. Réessayez dans un instant.",
+    "projectName": "Mon plan"
   }
 }

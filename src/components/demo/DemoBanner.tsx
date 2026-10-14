@@ -16,6 +16,8 @@ interface DemoBannerProps {
   onPhaseChange: (phase: DemoPhase) => void;
   onRoleChange: (role: DemoViewRole) => void;
   infoText?: string;
+  /** In the planner: the call to action keeps the visitor's drawing instead. */
+  onSaveDrawing?: () => void;
 }
 
 const PHASES: { value: DemoPhase; labelKey: string }[] = [
@@ -29,7 +31,7 @@ const ROLES: { value: DemoViewRole; labelKey: string }[] = [
   { value: "homeowner", labelKey: "demo.roles.homeowner" },
 ];
 
-export function DemoBanner({ role, phase, onPhaseChange, onRoleChange, infoText }: DemoBannerProps) {
+export function DemoBanner({ role, phase, onPhaseChange, onRoleChange, infoText, onSaveDrawing }: DemoBannerProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -76,9 +78,11 @@ export function DemoBanner({ role, phase, onPhaseChange, onRoleChange, infoText 
         <Button
           size="sm"
           className="h-7 text-xs bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-          onClick={() => navigate("/auth")}
+          onClick={onSaveDrawing ?? (() => navigate("/auth"))}
         >
-          {t("demo.banner.signUp", "Create account")}
+          {onSaveDrawing
+            ? t("demo.banner.saveDrawing", "Spara min ritning")
+            : t("demo.banner.signUp", "Create account")}
         </Button>
 
         {/* Info popover — replaces the blue info bar */}

@@ -6694,7 +6694,8 @@
       "builder": "Demo - Constructor",
       "homeowner": "Demo - Propietario",
       "changeRole": "Cambiar rol",
-      "signUp": "Crear cuenta"
+      "signUp": "Crear cuenta",
+      "saveDrawing": "Guardar mi plano"
     },
     "roles": {
       "builder": "Constructor",
@@ -8550,5 +8551,17 @@
     "deleteFailed": "No se pudo eliminar el plano",
     "defaultSet": "Plano predeterminado establecido",
     "defaultSetFailed": "No se pudo establecer el plano predeterminado"
+  },
+  "demoSave": {
+    "title": "Guarda tu plano",
+    "body": "Te enviamos un enlace por correo para acceder al plano desde cualquier dispositivo. Sin contraseña.",
+    "emailPlaceholder": "tu@correo.es",
+    "submit": "Envíame el enlace",
+    "emailTaken": "Esa dirección ya tiene una cuenta. Inicia sesión y el plano seguirá en este navegador.",
+    "signIn": "Iniciar sesión",
+    "savedEmailed": "¡Guardado! Enviamos el enlace a {{email}}.",
+    "saved": "Guardado en tu cuenta.",
+    "failed": "No se pudo guardar el plano. Inténtalo de nuevo en un momento.",
+    "projectName": "Mi plano"
   }
 }

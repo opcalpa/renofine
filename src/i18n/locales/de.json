@@ -6694,7 +6694,8 @@
       "builder": "Demo - Bauunternehmer",
       "homeowner": "Demo - Hausbesitzer",
       "changeRole": "Rolle ändern",
-      "signUp": "Konto erstellen"
+      "signUp": "Konto erstellen",
+      "saveDrawing": "Meine Zeichnung speichern"
     },
     "roles": {
       "builder": "Bauunternehmer",
@@ -8550,5 +8551,17 @@
     "deleteFailed": "Grundriss konnte nicht gelöscht werden",
     "defaultSet": "Standardplan festgelegt",
     "defaultSetFailed": "Standardplan konnte nicht festgelegt werden"
+  },
+  "demoSave": {
+    "title": "Zeichnung speichern",
+    "body": "Wir mailen dir einen Link, damit du die Zeichnung von jedem Gerät aus erreichst. Kein Passwort nötig.",
+    "emailPlaceholder": "du@email.de",
+    "submit": "Link per E-Mail senden",
+    "emailTaken": "Diese Adresse hat bereits ein Konto. Melde dich an, die Zeichnung bleibt in diesem Browser.",
+    "signIn": "Anmelden",
+    "savedEmailed": "Gespeichert! Wir haben den Link an {{email}} gesendet.",
+    "saved": "In deinem Konto gespeichert.",
+    "failed": "Die Zeichnung konnte nicht gespeichert werden. Versuche es gleich noch einmal.",
+    "projectName": "Meine Zeichnung"
   }
 }

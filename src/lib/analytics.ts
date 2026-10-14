@@ -63,6 +63,8 @@ export const AnalyticsEvents = {
   // Purchases / Materials
   PURCHASE_ORDER_CREATED: "purchase_order_created",
   RECEIPT_CAPTURED: "receipt_captured",
+  // guest-can-draw: the visitor gave an e-mail address to keep their demo drawing.
+  PLANNER_GAVE_EMAIL: "planner_home_gave_email",
   RECEIPT_ANALYZED: "receipt_analyzed",
 
   // Collaboration

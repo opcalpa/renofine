@@ -32,6 +32,7 @@ import { isTeamV2MaskingEnabled } from "@/lib/featureFlags";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { GuestPlannerGate } from "@/components/project/GuestPlannerGate";
+import { SaveDrawingDialog } from "@/components/demo/SaveDrawingDialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ChevronDown, FolderOpen, Lock, BookOpen, Loader2, MessageSquare, PartyPopper, X, Zap, FileText, LayoutGrid } from "lucide-react";
@@ -159,6 +160,7 @@ const ProjectDetail = () => {
   // For the public demo, we ignore guest mode completely
   const isPublicDemoProject = projectId === PUBLIC_DEMO_PROJECT_ID;
   const isGuest = isPublicDemoProject ? false : isGuestFromContext;
+  const [saveDrawingOpen, setSaveDrawingOpen] = useState(false);
   const demoPrefs = useDemoPreferences();
   const [showDemoRoleModal, setShowDemoRoleModal] = useState(false);
   // Planning tab — contractor-side "Create quote" dialog
@@ -2152,7 +2154,9 @@ const ProjectDetail = () => {
             phase={demoPrefs.preferences.phase}
             onPhaseChange={demoPrefs.setPhase}
             onRoleChange={demoPrefs.setRole}
+            onSaveDrawing={activeTab === "spaceplanner" ? () => setSaveDrawingOpen(true) : undefined}
           />
+          <SaveDrawingDialog open={saveDrawingOpen} onOpenChange={setSaveDrawingOpen} />
         </div>
       )}
       {!isHeaderVisible && isPersonalDemo && (

@@ -6495,7 +6495,8 @@
       "builder": "Demo - Byggare",
       "homeowner": "Demo - Hemägare",
       "changeRole": "Byt roll",
-      "signUp": "Skapa konto"
+      "signUp": "Skapa konto",
+      "saveDrawing": "Spara min ritning"
     },
     "roles": {
       "builder": "Byggare",
@@ -9390,5 +9391,17 @@
     "deleteFailed": "Kunde inte radera planritningen",
     "defaultSet": "Standardplan vald",
     "defaultSetFailed": "Kunde inte välja standardplan"
+  },
+  "demoSave": {
+    "title": "Spara din ritning",
+    "body": "Vi mejlar dig en länk, så når du ritningen från vilken enhet som helst. Inget lösenord behövs.",
+    "emailPlaceholder": "din@epost.se",
+    "submit": "Mejla mig länken",
+    "emailTaken": "Den adressen har redan ett konto. Logga in, så finns ritningen kvar i den här webbläsaren.",
+    "signIn": "Logga in",
+    "savedEmailed": "Sparad! Vi har mejlat länken till {{email}}.",
+    "saved": "Sparad i ditt konto.",
+    "failed": "Det gick inte att spara ritningen. Försök igen om en stund.",
+    "projectName": "Min ritning"
   }
 }
