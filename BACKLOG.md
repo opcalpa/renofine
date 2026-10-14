@@ -13534,6 +13534,54 @@ Radera testprojekten "Cowork-test – Sara badrum" och "Cowork-test – Ahmed k�
 **Infra:** claude-bridge tillagd i Claude-appens MCP-config 2026-10-14 (backup `.bak-2026-10-14`); kräver omstart av appen, okänt om Cowork får lokala MCP.
 
 ---
+id: planner-stability-sprint
+status: todo
+priority: P1
+tags: [floorplanner, stabilitet, fran-test, pelare-basal]
+created: 2026-10-14
+---
+## Stabilitetssprinten: 108 fynd är sju mekanismfel, täpp dem per klass med en invariant och ett test var
+
+Beslut (Carl + omdömesmodellen 14 okt): före nya funktioner ska ritverktyget kännas stabilt som SketchUp de första fem minuterna.
+Det betyder sju löften till användaren: ett klick gör exakt en sak direkt · det jag ritar förblir det jag ritade (inga tysta
+rättelser) · Esc avslutar, förstör aldrig · Ångra tar alltid tillbaka exakt ett steg · en siffra jag skriver används · inget jag
+inte rört flyttar sig · hjulet och zoomen beter sig som i alla ritprogram. Fynden från de fyra rapporterna faller i sju klasser;
+varje klass får EN rotfix, EN invariant i kod och EN vakt (fuzz-/egenskapstest eller e2e), inte 108 enskilda lagningar.
+
+**Pass 1, interaktionens integritet (1–2 dagar).** CW-F10 första klicket på verktygsraden ignoreras (det mest frätande felet för
+känslan; troligen fokus/övergång i `ToolController`) · CW-F21 dörr/fönster-verktyget ligger kvar · C-F28 Esc kastar ritade segment
+· C-F02 Tab/Enter läcker till sidans meny mitt i ett drag · C-F05/F210/F211 namndialogen kommer sent, slukar nästa klick, loopar vid
+Ångra, lämnar rum vid Avbryt · CW-F23 Cmd+D lägger kopian diagonalt · CW-F13 drag från paletten ibland inget.
+Vakt: e2e "gyllene vägen" med bara tangentbord och mus (rita rum → skriv mått → dörr → fönster → tre skåp → Ångra ×10 → Gör om ×10
+→ ladda om), körs i CI vid varje push. Invariant: tangenter i ett aktivt verktyg når aldrig sidan.
+**Pass 2, rummet och väggarna är EN sak (2–3 dagar).** F208 PDF-importerade väggar är inte kopplade till rummen · CW-F12 Delete
+på rum lämnar väggarna · C-F33 rum faller bort tyst vid kopiering · F212 rimlighetsgräns på mått (max 200 m, min 100 mm, och ett
+mått som skär ett annat rum säger till) · C-F03 skrivet mått = insida, med vald sida synlig.
+Vakt: fuzz-test över `executor` (slumpade sekvenser av commit/undo/redo/paste/delete över `commands.ts`) som efter varje steg
+kontrollerar: varje rum = sin väggslingas polygon (`roomReconciler`), inga föräldralösa väggar, undo(redo(x)) = x, inga NaN/∞.
+**Pass 3, snäpp och ursprung (1–2 dagar).** C-F17 25 mm-glappet (rutnätet utgår från väggmitt, inte insida) · CW-F18/F215 skåp
+snäpper inte mot hörn, hamnar utanför väggen · F209 vägg bara längs normalen utan indikation.
+Vakt: identiteten "måttkedjan i väggvyn summerar till väggens innerlängd" som enhetstest (`objectChains`), och snäpp-tester i
+`cornerSnap`/`SnapEngine` med ursprung i innerkant.
+**Pass 4, en enda formatterare (½ dag).** C-F06 punkt/komma · C-F07 fot/tum följer webbläsaren · CW-F20 blandade enheter · C-F37
+radbrytning. `formatLength` är enda vägen; projektets enhet + locale, aldrig webbläsarens. Vakt: eslint-förbud mot `toFixed`/
+`toLocaleString` i `floormap/` (0 träffar i dag, håll det så) + snapshot-test av etiketter i sv/en.
+**Pass 5, robusthet (1 dag).** C-F10 3D-krasch tar hela planeraren (error boundary runt 3D, inte sektionen) · F204 gamla motorn
+visas 25–30 s vid omladdning utan laddningsindikator · C-F15 demotoasten loopar · CW-F07 3D ljusblå i 8 s utan indikator.
+**Pass 6, mobilen (beslut hos Carl).** Telefonen får v1-editorn (C-F34) och ett tryck+drag flyttar rum (C-F36). Förslag: v2 som
+VISARE på telefon (panorera, zooma, läsa mått, Post-it), ingen flytt utan långtryck, aldrig v1. Mobilen ska inte ha SketchUp-känsla,
+den ska vara ofarlig.
+**Pass 7, upptäckbarhet (strö in löpande).** C-F16 "bänkskiva" ger noll träffar · CW-F16 glasvägg hittas inte · F217 måttkedjan
+finns men hittades inte · C-F26 tooltips saknas på halva listen. Sökindexet tar med funktioner som inte är objekt.
+
+**Stabilitetsmått (det vi tittar på varje vecka):** gyllene vägen grön i CI vid varje push · fuzz-testet grönt · Coworks
+regressionsmanus (uppdrag-4.md) med andel godkända steg per varv. Stiger andelen inte varv för varv är sprinten inte klar.
+**Cowork byter roll:** från "persona + funktionsrunda" till regressionsjägare på vardagsslingan (samma manus varje varv, samma
+facitvärden) plus ett "försök ha sönder det"-avsnitt. Önskemål om funktioner loggas separat och räknas inte som fynd.
+**End user:** den som provar Renofine första gången upplever att verktyget gör exakt vad hon gör, varje gång. Det är hela skillnaden
+mellan "ett AI-verktyg som nästan funkar" och något hon vågar rita sitt badrum i.
+
+---
 id: guest-can-draw
 status: todo
 priority: P1
