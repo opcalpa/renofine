@@ -38,7 +38,7 @@ const summary = (v) => {
   return k;
 };
 views.forEach((v, i) => {
-  console.log(`  vy ${i + 1} @${Math.round(v.x0)},${Math.round(v.floorY)}  ${v.widthMm} × ${v.heightMm} mm  kakel ${v.tileTopMm ?? '—'}  ${JSON.stringify(summary(v))}`);
+  console.log(`  vy ${i + 1} @${Math.round(v.x0)},${Math.round(v.floorY)}  ${v.widthMm} × ${v.heightMm} mm  kakel ${v.tileTopMm ?? '—'}${v.tileTopMm ? ` (${Math.round(v.tileShare * 100)} %)` : ''}  ${JSON.stringify(summary(v))}`);
   if (args.includes('--boxes')) for (const b of v.boxes) console.log(`      ${b.kind.padEnd(7)} ${b.leftMm}–${b.rightMm}  h ${b.bottomMm}–${b.topMm}  fronter ${b.fronts}`);
 });
 

@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+/**
+ * Build the synthetic wall view the "Hämta kakel och skåp från en ritning" e2e
+ * reads: an A3 sheet at 1:20 with one elevation, drawn the way an architect's
+ * CAD export draws one —
+ *   - a floor line and a ceiling line 2 700 mm above it, over the wall's
+ *     3 500 mm (the SOVRUM wall of vektorplan-tre-rum.pdf), the cut walls at
+ *     both ends rising floor to ceiling;
+ *   - four 600 mm base cabinets, each two fronts (80–480, 480–880), and a
+ *     worktop 880–900 over them;
+ *   - four 600 mm wall cabinets, one front each, 1 500–2 300;
+ *   - a tile grid from the floor to 1 200 mm at the right end, rows 100 mm apart.
+ * The e2e asserts against these numbers.
+ *
+ * Usage: node evals/fixtures/make-elevation-pdf.mjs [out.pdf]
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { jsPDF } from 'jspdf';
+
+const out = process.argv[2] ?? path.join('e2e', 'fixtures', 'vaggvy-kok.pdf');
+const PT_PER_MM = 1 / ((25.4 / 72) * 20);
+const X0 = 200, FLOOR = 650;
+const x = (mm) => X0 + mm * PT_PER_MM;
+const y = (mm) => FLOOR - mm * PT_PER_MM;
+
+const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a3' });
+const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+doc.setLineWidth(0.25);
+doc.rect(20, 20, W - 40, H - 40);
+doc.setLineWidth(0.5);
+const line = (x1, y1, x2, y2) => doc.line(x(x1), y(y1), x(x2), y(y2));
+const box = (l, b, r, t) => doc.rect(x(l), y(t), (r - l) * PT_PER_MM, (t - b) * PT_PER_MM);
+
+// Floor (a little past the walls) and ceiling, cut walls 150 mm thick at both ends.
+line(-300, 0, 3800, 0);
+line(0, 2700, 3500, 2700);
+for (const w of [0, 3500]) line(w, 0, w, 2700);
+line(-150, 0, -150, 2700);
+line(3650, 0, 3650, 2700);
+// Base cabinets: two fronts each, and the worktop.
+for (let i = 0; i < 4; i++) {
+  box(i * 600, 80, (i + 1) * 600, 480);
+  box(i * 600, 480, (i + 1) * 600, 880);
+}
+box(0, 880, 2400, 900);
+// Wall cabinets.
+for (let i = 0; i < 4; i++) box(i * 600, 1500, (i + 1) * 600, 2300);
+// Tiles behind the free end, floor to 1 200 mm.
+doc.setLineWidth(0.15);
+for (let mm = 100; mm <= 1200; mm += 100) line(2450, mm, 3500, mm);
+for (let mm = 2450; mm <= 3500; mm += 100) line(mm, 0, mm, 1200);
+
+doc.setFont('helvetica', 'normal');
+doc.setFontSize(9);
+doc.text('elevation AA 1:20', x(0), y(-300));
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, Buffer.from(doc.output('arraybuffer')));
+console.log(`wrote ${out}`);

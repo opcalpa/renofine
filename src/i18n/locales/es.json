@@ -8674,6 +8674,7 @@
     "vanity": "Mueble de lavabo",
     "mirror": "{{n}} espejo a su tamaño y altura dibujados",
     "vanityRow": "{{n}} mueble de lavabo a su tamaño dibujado",
-    "doneObjects": "{{n}} objetos"
+    "doneObjects": "{{n}} objetos",
+    "partialTiles": "Los azulejos en parte de la pared ({{share}} %) no se añaden: la franja de azulejos recorre toda la pared."
   }
 }

@@ -8674,6 +8674,7 @@
     "vanity": "Waschtischunterschrank",
     "mirror": "{{n}} Spiegel in gezeichneter Größe und Höhe",
     "vanityRow": "{{n}} Waschtischunterschrank in gezeichneter Größe",
-    "doneObjects": "{{n}} Objekte"
+    "doneObjects": "{{n}} Objekte",
+    "partialTiles": "Fliesen auf einem Teil der Wand ({{share}} %) werden nicht übernommen: das Fliesenband läuft über die ganze Wand."
   }
 }

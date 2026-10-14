@@ -9512,6 +9512,7 @@
     "vanity": "Kommod",
     "mirror": "{{n}} spegel i ritad storlek och höjd",
     "vanityRow": "{{n}} kommod i ritad storlek",
-    "doneObjects": "{{n}} objekt"
+    "doneObjects": "{{n}} objekt",
+    "partialTiles": "Kakel på en del av väggen ({{share}} %) läggs inte in: väggens kakelband går hela väggen."
   }
 }

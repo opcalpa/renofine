@@ -8674,6 +8674,7 @@
     "vanity": "Meuble vasque",
     "mirror": "{{n}} miroir à sa taille et hauteur dessinées",
     "vanityRow": "{{n}} meuble vasque à sa taille dessinée",
-    "doneObjects": "{{n}} objets"
+    "doneObjects": "{{n}} objets",
+    "partialTiles": "Le carrelage sur une partie du mur ({{share}} %) n'est pas ajouté : la bande carrelée couvre tout le mur."
   }
 }

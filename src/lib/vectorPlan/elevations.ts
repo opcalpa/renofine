@@ -46,6 +46,8 @@ export interface ElevationView {
   heightMm: number;
   /** Tiles from the floor up to this height, mm; null when the wall is not tiled. */
   tileTopMm: number | null;
+  /** Share of the view's width the tiles cover (a wet room's wall ~1, a kitchen's splash end less). */
+  tileShare: number;
   boxes: ElevationBox[];
 }
 
@@ -109,7 +111,9 @@ export function findElevations(
 
   const horizontals = segments
     .filter((s) => Math.abs(s.y1 - s.y2) < 0.3 && Math.abs(s.x2 - s.x1) > 4)
-    .map((s) => ({ x0: Math.min(s.x1, s.x2), x1: Math.max(s.x1, s.x2), y: s.y1 }));
+    .map((s) => ({ x0: Math.min(s.x1, s.x2), x1: Math.max(s.x1, s.x2), y: s.y1, boxed: !!s.loop }));
+  // Tile rows are loose lines; a cabinet front's edges belong to its box.
+  const loose = horizontals.filter((h) => !h.boxed);
 
   const views: ElevationView[] = [];
   for (const f of longH) {
@@ -199,6 +203,7 @@ export function findElevations(
       widthMm: Math.round(mm(x1 - x0)),
       heightMm: Math.round(mm(f.y - topY)),
       tileTopMm,
+      tileShare: tileTopMm === null ? 0 : tileCover({ x0, x1, y0: f.y - tileTopMm / mmPerPt, y1: f.y }, areas, grid, loose),
       boxes,
     });
   }
@@ -242,6 +247,37 @@ function ceilingOver(f: { x0: number; x1: number; y: number }, lines: { x0: numb
   const most = Math.max(0, ...found.map((c) => c.cover));
   for (const c of found) if (c.cover >= 0.9 * most && (!best || c.y < best.y)) best = c;
   return best;
+}
+
+/**
+ * How much of the band's width has tiles: tile cells by column, or tile rows
+ * (lines inside the band) by their spans, whichever says more.
+ */
+function tileCover(band: Box, areas: HatchArea[], grid: HatchGrid, lines: { x0: number; x1: number; y: number }[]): number {
+  const w = band.x1 - band.x0;
+  if (w <= 0) return 0;
+  const cols = new Set<number>();
+  for (const a of areas) {
+    if (a.kind !== 'tiles' || !a.cells) continue;
+    for (const c of a.cells) {
+      const cx = c % grid.cols, cy = (c / grid.cols) | 0;
+      const x = (cx + 0.5) * grid.cell, y = (cy + 0.5) * grid.cell;
+      if (x >= band.x0 && x <= band.x1 && y >= band.y0 && y <= band.y1) cols.add(cx);
+    }
+  }
+  const byCells = (cols.size * grid.cell) / w;
+  const spans = lines
+    .filter((l) => l.y > band.y0 + 0.5 && l.y < band.y1 - 0.5)
+    .map((l) => [Math.max(l.x0, band.x0), Math.min(l.x1, band.x1)])
+    .filter(([a, b]) => b > a)
+    .sort((a, b) => a[0] - b[0]);
+  let covered = 0, end = band.x0;
+  for (const [a, b] of spans) {
+    if (b <= end) continue;
+    covered += b - Math.max(a, end);
+    end = b;
+  }
+  return Math.min(1, Math.max(byCells, covered / w));
 }
 
 /** Bounding boxes of closed subpaths, page points. */

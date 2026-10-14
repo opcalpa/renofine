@@ -9512,6 +9512,7 @@
     "vanity": "Vanity unit",
     "mirror": "{{n}} mirror at its drawn size and height",
     "vanityRow": "{{n}} vanity unit at its drawn size",
-    "doneObjects": "{{n}} objects"
+    "doneObjects": "{{n}} objects",
+    "partialTiles": "Tiles on part of the wall ({{share}} %) are not added: the wall's tiled band runs its whole length."
   }
 }

@@ -74,8 +74,12 @@ const WET_OBJECT_FOR: Record<Fitted, string> = {
   tall: 'tall_cabinet',
 };
 
-/** Is this view a wet room's wall? Its boxes are then a mirror and a vanity, not kitchen cabinets. */
-export const isWet = (view: ElevationView) => view.tileTopMm !== null;
+/**
+ * Is this view a wet room's wall? Tiled across most of it from the floor: its
+ * boxes are then a mirror and a vanity. A kitchen tiled at one end is not.
+ */
+export const isWet = (view: ElevationView) => view.tileTopMm !== null && view.tileShare >= WET_SHARE;
+const WET_SHARE = 0.5;
 
 export type HostAt = (
   viewLeftMm: number,

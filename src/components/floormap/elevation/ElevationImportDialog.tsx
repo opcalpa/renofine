@@ -19,6 +19,7 @@ import { commit, transaction } from '../editor/core/executor';
 import { cabinetShapes, countBoxes, FIT_SHARE, isWet, matchViews, type HostAt, type ViewMatch } from './elevationImport';
 
 const mmText = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
+const BAND_SHARE = 0.5;
 
 export function ElevationImportDialog({
   open,
@@ -86,7 +87,9 @@ export function ElevationImportDialog({
 
   const match = matches?.[chosen] ?? null;
   const n = match ? countBoxes(match.view) : null;
-  const tileMm = match?.view.tileTopMm ?? null;
+  // The wall's lower band runs its whole length: only tiles over most of it make one.
+  const tileMm = match && match.view.tileShare >= BAND_SHARE ? match.view.tileTopMm : null;
+  const partialTiles = match && match.view.tileTopMm !== null && !tileMm ? Math.round(match.view.tileShare * 100) : null;
 
   const apply = () => {
     if (!match) return;
@@ -177,6 +180,11 @@ export function ElevationImportDialog({
                     {t('elevationImport.tiles', 'Kakel från golvet till {{mm}} mm, på den här sidan av väggen', { mm: mmText(tileMm) })}
                   </label>
                 ) : null}
+                {partialTiles !== null && (
+                  <p className="text-xs text-muted-foreground">
+                    {t('elevationImport.partialTiles', 'Kakel på en del av väggen ({{share}} %) läggs inte in: väggens kakelband går hela väggen.', { share: partialTiles })}
+                  </p>
+                )}
                 {n.wall > 0 && (
                   <label className="flex items-center gap-2">
                     <Checkbox checked={upper} onCheckedChange={(v) => setUpper(v === true)} />

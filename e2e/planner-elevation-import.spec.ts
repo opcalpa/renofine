@@ -1,0 +1,84 @@
+/**
+ * "Hämta kakel och skåp från en ritning": an architect's wall view laid onto
+ * the wall that is open in the wall view.
+ *
+ * The plan comes from the vector import's fixture (SOVRUM's north wall is
+ * 3 500 mm inside); the wall view from evals/fixtures/make-elevation-pdf.mjs:
+ * one kitchen elevation 3 500 mm wide at 1:20 with four 600 mm base cabinets
+ * (80–880), four wall cabinets (1 500–2 300), a worktop, and tiles at one end
+ * only (a kitchen's splash end, not a wet room: no band, no mirrors).
+ * Runs as a guest on the demo; nothing is stored.
+ */
+import { test, expect } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+interface Shape {
+  id: string;
+  type: string;
+  coordinates: { x1?: number; y1?: number; x2?: number; y2?: number };
+  wallRelative?: { wallId: string; elevationBottom: number; height: number; width: number };
+  sides?: { front?: { lower?: unknown }; back?: { lower?: unknown } };
+  metadata?: { unifiedObjectId?: string; source?: string };
+}
+
+const shapes = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => (window.__rfEditorDebug?.getShapes() ?? []) as unknown as Shape[]);
+
+test('a kitchen elevation puts its cabinets on the open wall at their drawn size, and one Ångra takes them away', async ({ page }) => {
+  test.setTimeout(120000);
+  await openDemoPlanner(page, { blank: true });
+  await page.getByTestId('tool-underlay').click();
+  await page.getByTestId('underlay-vector-import').click();
+  await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
+  await expect(page.getByTestId('vector-import-suggestion')).toContainText('1:50', { timeout: 30000 });
+  await page.getByTestId('vector-import-confirm').click();
+  await expect(page.getByTestId('vector-import-dialog')).toBeHidden({ timeout: 15000 });
+
+  // SOVRUM's north wall: the topmost horizontal wall on the left.
+  const wallId = await page.evaluate(() => {
+    const walls = (window.__rfEditorDebug?.getShapes() ?? []).filter((s) => s.type === 'wall') as unknown as Shape[];
+    const flat = walls.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - (w.coordinates.y2 ?? 0)) < 1);
+    const top = Math.min(...flat.map((w) => w.coordinates.y1 ?? 0));
+    return flat.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - top) < 1).sort((a, b) => Math.min(a.coordinates.x1!, a.coordinates.x2!) - Math.min(b.coordinates.x1!, b.coordinates.x2!))[0].id;
+  });
+  await page.evaluate((id) => window.__rfEditorDebug?.select?.([id]), wallId);
+  // The plan canvas (and its debug handle) unmounts behind the wall view.
+  await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
+  await page.getByTestId('show-wall-view').click();
+  await page.getByTestId('elevation-import-open').click();
+  await page.getByTestId('elevation-import-file').setInputFiles('e2e/fixtures/vaggvy-kok.pdf');
+  const dialog = page.getByTestId('elevation-import-dialog');
+  await expect(dialog.getByTestId('elevation-import-views')).toBeVisible({ timeout: 30000 });
+  await expect(dialog).toContainText('3 500');
+  await expect(dialog).toContainText('4 överskåp');
+  await expect(dialog).toContainText('4 underskåp');
+  // Tiles at one end only: said, not laid as a band over the whole wall.
+  await expect(dialog.getByTestId('elevation-import-tiles')).toHaveCount(0);
+  await expect(dialog).toContainText('läggs inte in');
+
+  const before = await page.evaluate(() => ((window as unknown as { __keepDbg: { getShapes: () => unknown[] } }).__keepDbg.getShapes() as Shape[]).length);
+  await page.getByTestId('elevation-import-apply').click();
+  await expect(dialog).toBeHidden();
+
+  const all = () => page.evaluate(() => (window as unknown as { __keepDbg: { getShapes: () => unknown[] } }).__keepDbg.getShapes() as Shape[]);
+  const added = (await all()).filter((s) => s.metadata?.source === 'vector-pdf-elevation');
+  const upper = added.filter((s) => s.metadata?.unifiedObjectId === 'wall_cabinet');
+  const lower = added.filter((s) => s.metadata?.unifiedObjectId === 'base_cabinet');
+  expect(upper).toHaveLength(4);
+  expect(lower).toHaveLength(4);
+  for (const u of upper) {
+    expect(u.wallRelative?.width).toBeCloseTo(600, -1);
+    expect(u.wallRelative?.elevationBottom).toBeCloseTo(1500, -1);
+    expect(u.wallRelative?.height).toBeCloseTo(800, -1);
+  }
+  for (const b of lower) {
+    expect(b.wallRelative?.elevationBottom).toBeCloseTo(80, -1);
+    expect(b.wallRelative?.height).toBeCloseTo(800, -1);
+  }
+  // A kitchen wall: no mirrors.
+  expect(added.some((s) => s.metadata?.unifiedObjectId === 'plumbing_mirror')).toBe(false);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await all()).length).toBe(before);
+});
