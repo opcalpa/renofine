@@ -13447,7 +13447,7 @@ priority: P1
 tags: [floorplanner, användartest, fran-test, pelare-basal]
 created: 2026-10-14
 ---
-## Användartest 14 okt: 90 fynd (Code 37 + Cowork 27 + Cowork varv 2 26), fixa i ordning
+## Användartest 14 okt: 108 fynd (Code 37 + Cowork 27 + varv 2 26 + varv 3 18), fixa i ordning
 
 Två körningar av samma personauppdrag (`~/PA/Documents/Projekt/Renofine/Planerartest-2026-10-14/uppdrag.md`):
 Claude Code + Playwright mot lokala demot (`rapport.md`, 37 fynd: 5 blockerar, 19 irriterar, 11 fula, 2 saknas) och
@@ -13486,9 +13486,43 @@ f. Fult: F104 blekt underlag + ikoner utan etiketter (= C-F10) · F118 måttkedj
 g. F101 Renaida förstår inte "importera PDF" och återanvänder text från annat projekt (kolla minnesläckan mellan projekt först).
 Testdata: "Cowork-test – Lena import" och "Cowork-test – Ahmed kök" på Carls konto.
 
+**Cowork varv 3 (14 okt, `uppdrag-3.md` → `rapport-cowork-3.md`, F201–F218: 0 blockerar, 8 irriterar, 5 fula, 5 saknas; version live 10.40).**
+Bra: gästens ritning överlever omladdning, gästprojektet har "Yta", hel vägg dras med grannarna och rummet förblir rektangel med ny yta,
+dubbelklick på mått skriver om väggen (även PDF-väggar), Ångra på PDF-väggar. Rättelse från Cowork: "rum ~24 km långt" var Coworks
+verktyg, inte appen; kvar som fynd är bara att rimlighetsgräns saknas (F212).
+Ej testat (→ varv 4): F216 hörndragning/snäpp 0/45/90°, Shift-klick, Shift-rotera, Mellanslag+dra, skriva längd under ritning;
+F207 rita vidare i "Min ritning" + ladda om (rektangelverktyget skapade inget rum i smal panel, osäker).
+Föreslagen ordning för varv 3:
+a. Gäst-spara (hör till `guest-can-draw`): F201 dialogen säger "vi mejlar en länk", men man blir inloggad direkt i ett konto; ordet konto
+   står aldrig. F202 inloggad utan att öppna mejlet, så vem som helst kan skapa konto på någon annans adress (följd av
+   `mailer_autoconfirm=true`); efter utloggning visar /auth lösenord, ingen "mejla länken igen". F203 "Min ritning" innehåller hela
+   Vasastan-demot plus besökarens rum, utan att det sägs. **F202 = beslut hos Carl** (se nedan).
+b. F208 PDF-importerade väggar: grannväggen följer med vid drag, men rummets kontur och yta (4,3 m²) ändras inte. Ritade rum fungerar
+   (F209), så felet sitter i kopplingen import→rum. Återskapa i "Cowork-test – Lena import", Rum 6.
+c. F205 guidens väg "Rita din planlösning" → "Prova ritverktyget" leder till Vasastan-demot, inte besökarens badrum med angivna mått
+   (= samma hål som CW-F01/F15 nedan).
+d. F204 efter omladdning visas den gamla ritmotorn (engelska "Floor Plan"/"3D View", tjockt rutnät) i 25–30 s utan laddningsindikator.
+e. Namndialogen: F210 Ångra efter rumsdelning öppnar "Namnge rum" om och om igen · F211 dialogen dyker upp för rektangel/ritning
+   även vid avbryt, och "Avbryt" lämnar ändå ett rum. F212 ingen rimlighetsgräns på inskrivna mått (tiotals km accepteras och sparas,
+   zoom-to-fit gör allt osynligt).
+f. Väggvyn mot Jossis blad (hör till `elevation-parity-jossi-kitchen-bathroom` m.fl.): F214 saknar kakel/väggfinish per zon,
+   stenbänkskiva mot glasvägg, platsbyggd ekhylla, nisch med mått (300/450/100), ventilationshål, uttag på höjd, vägglampor 2050 CC ·
+   F215 underskåp kom B600 och satt delvis utanför 1,56 m-väggen; ingen väg till modulen 800/600/…/13 mm fogar · F217 ingen
+   måttkedja över skåpen · F218 anteckningar/revisionsrader saknas (= `work-instructions-callout-layer`). **Kolla först:** måttkedja
+   längs skåpen (eb102df5), nisch (b36885fe) och glasvägg (08b43f66) finns redan, så F217 och delar av F214 kan vara "hittades inte"
+   snarare än "saknas". Då är felet upptäckbarhet.
+g. Fult/småsaker: F206 två ord för samma sak ("sparas lokalt, logga in" i guiden vs "sparas i den här webbläsaren" i ritningen) ·
+   F209 vägg dras bara längs sin normal utan indikation · F213 Ctrl+scroll zoomar trögt (63→69 % på 5 klick) och inte mot pekaren (osäker).
+Testdata varv 3: konto carl.palmquist+cowork3@gmail.com med projekt "Min ritning" (b41e01c0-f9b8-48dc-a645-b21b17e9fa02) ·
+"Cowork-test – Sara gäst" (2c235852-…) · "Cowork-test – Sara badrum" (e74cfed8-…) är FÖRSTÖRT av Coworks misstag, använd inte som
+facit · "Cowork-test – Lena import" har ett underskåp i Rum 7 väggvy.
+
 **Eget kort behövs (strategiskt, ej bugg):** CW-F01/F15 — priset följer inte ritningen. Gästen får 96 100–163 400 kr utan att
 tillfrågas om mått; efter inloggning ingen siffra alls; guidens rum "Badrum" är inte kopplat till det ritade "Rum 1". Mängdräknaren finns men matar inte gästens pris.
 
+**Väntar på Carl (varv 3):** F202: ska "Spara min ritning" logga in direkt (i dag, autoconfirm) eller först när mejllänken öppnats?
+Direkt = ingen friktion, men vem som helst kan skapa konto på någons adress. · Kom mejlet till +cowork3 fram? · Radera +cowork3 och
+"Cowork-test – Sara badrum"?
 **Väntar på Carl:** ska gäst kunna rita i eget projekt, eller kräver ritning konto? Oavsett: byt återvändsgränden mot förklaring + väg.
 Radera testprojekten "Cowork-test – Sara badrum" och "Cowork-test – Ahmed kök" när testet är klart (Carls konto).
 **Infra:** claude-bridge tillagd i Claude-appens MCP-config 2026-10-14 (backup `.bak-2026-10-14`); kräver omstart av appen, okänt om Cowork får lokala MCP.
