@@ -13459,8 +13459,8 @@ Andra Cowork-varvet (`uppdrag-2.md`, Lena med Jossis blad i `jossi-blad/`, reste
 1. ✅ KLAR 14 okt (c3b775bb, `editor/geometry/wallStretch.ts`) C-F27 + CW-F11 — samma grundfel: att ändra EN sida av ett rum håller inte ihop rektangeln. Dra hel vägg → lossnar
    från grannarna, ytan räknas inte om. Skriv mått 3000→2100 → bara ett hörn flyttas, rummet blir trapets. Fixa båda vägarna.
 2. CW-F02/F03 — gästen hittar ingen väg till ritningen, direkt-URL ger "Ingen behörighet" utan förklaring. Bekräftat av två körningar. Väntar på Carls beslut (se nedan).
-3. C-F01 — rumverktyget gör nästan kvadratiska rum till kvadrater (2 100 × 2 400 blev 2 300 × 2 300). C-F02/F03: tar inga inskrivna mått, måtten gäller väggmitt.
-4. Snabbfixar: CW-F14 engelska texter ("Floor plan created", "Floor Plan 1") · CW-F21 dörr/fönster-verktyget står kvar efter placering ·
+3. ✅ 14 okt (9502bc93) C-F01/F02: inget 45°-snäpp, Shift = kvadrat, mått skrivs mitt i draget (bredd, Tab, djup, Enter). KVAR: C-F03 mått i väggmitt vs insida. C-F01 — rumverktyget gör nästan kvadratiska rum till kvadrater (2 100 × 2 400 blev 2 300 × 2 300). C-F02/F03: tar inga inskrivna mått, måtten gäller väggmitt.
+4. ✅ delvis 14 okt: CW-F14 (dea277cc), dörr Cmd+D/C/V = CW-F23-dörrdelen/C-F29/F123 (85269f61). KVAR: CW-F21, CW-F12, CW-F23 för möbler, CW-F18. Snabbfixar: CW-F14 engelska texter ("Floor plan created", "Floor Plan 1") · CW-F21 dörr/fönster-verktyget står kvar efter placering ·
    CW-F12 Delete på rum lämnar väggarna · CW-F23 Cmd+D lägger kopian diagonalt (panelknappen lägger intill) · CW-F18 skåp snäpper inte mot vägg/hörn.
 5. C-F07 + CW-F20 — enheter: fot/tum på engelsk webbläsare, "3.45 m" med punkt, måttkedja utan enhet, planen i mm. C-F06/F20 decimaler.
 6. Mobil: C-F35/F36 toppraden flödar över, tryck+drag flyttar rummet · CW-F25 inga mått, dörr/fönster syns inte · CW-F26 Post-it markerar rummet i st f att placera · CW-F27 dubbel kontur runt väggar.
@@ -13473,11 +13473,11 @@ väggarna rätt, kalibreringen exakt (16,84 mot 16,82 m), brytare→lampa smidig
 bra i 2D/3D, grupp-kaplistan. Ej testat: Mikko på 390 px (Cowork kunde inte ändra fönsterbredd), Ceiling/Kitchen/Bathroom som facit, Shift-klick/
 Shift-rotera/Mellanslag+dra/zoom mot pekaren.
 Föreslagen ordning för varv 2:
-a. F115 — rummets yta i rumslistan (10 m² från Renaida) uppdateras inte från ritningen (9,1 m²); ritat rum ska vinna, gissning ska märkas.
+a. ✅ F115 14 okt (107f9333): enda oplacerade rummet förvalt i namndialogen, inskrivet namn kopplas i st f tvilling. F116 öppen (produktfråga). F115 — rummets yta i rumslistan (10 m² från Renaida) uppdateras inte från ritningen (9,1 m²); ritat rum ska vinna, gissning ska märkas.
    F116 — Cowork gick hemägarens "Planering → Be om offert": där når ritningens mängder inte fram. Byggarens offerteditor HAR rumsväljaren
    (90e618c4) men Ahmed hittade den inte. Två frågor: mängder i hemägarens offertförfrågan, och vägen till byggarens offert.
 b. F103/F106 — PDF-uppladdning utan bekräftelse; "Läs väggar ur PDF" fryser fliken >40 s utan förlopp (troligen tolkning på huvudtråden).
-c. Snabba buggar: F102 byte av projektnamn tappar första tecknet · F122 kaplistan visar höjden som tjocklek · F113 urtagets position saknas
+c. ✅ delvis 14 okt: F122 (c2bccd8b), F113 (d898fec9), F123 (85269f61), F105 (e6cc2eec). KVAR: F102 (timing i Renaidas chatt, reproducera först), F119. Snabba buggar: F102 byte av projektnamn tappar första tecknet · F122 kaplistan visar höjden som tjocklek · F113 urtagets position saknas
    i kaplistan · F123 Cmd+C/V på dörr (= C-F29) · F105 kalibrera kräver markering + två klick, verktyget ligger kvar · F119 dubbelklick-tips.
 d. F107 rumsnamn ur PDF-bladets text (vektorimporten har texten) + vinkelväggar · F109 el-symbolerna ~5 px, brytaren snäpper inte mot vägg.
 e. Saknas: F111 mikrovågsugn + högskåp med inbyggd ugn som enhet · F112 "ugnen 450 från golvet" · F117 utskrift/export av ritningen ·
