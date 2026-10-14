@@ -12,7 +12,8 @@
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import { snap } from '../snapping/SnapEngine';
-import { checkLengthMm, formatWorldAsMm, mmToWorld } from '../core/units';
+import { formatWorldAsMm, mmToWorld } from '../core/units';
+import { checkLengthMm } from '../core/lengthGuard';
 import { Point, useEditorUiStore } from '../state/uiStore';
 
 export class WallTool extends BaseTool {

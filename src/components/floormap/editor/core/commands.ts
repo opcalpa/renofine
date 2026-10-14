@@ -11,7 +11,8 @@ import { FloorMapShape, ImageCoordinates, LineCoordinates } from '../../types';
 import { getAdminDefaults } from '../../canvas/constants';
 import { commit, getShapes, transaction } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
-import { checkLengthMm, mmToWorld, worldToMm } from './units';
+import { mmToWorld, worldToMm } from './units';
+import { checkLengthMm } from './lengthGuard';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { constrainWallDrag, setWallLength, stretchMove } from '../geometry/wallStretch';
 import {
