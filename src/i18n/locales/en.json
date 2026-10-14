@@ -3135,7 +3135,9 @@
     "deletedCount": "{{count}} deleted",
     "draftRestored": "Your drawing from {{when}} is still here.",
     "draftStartOver": "Start over",
-    "layerUploading": "Adding \"{{name}}\" as a background…"
+    "layerUploading": "Adding \"{{name}}\" as a background…",
+    "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",
+    "lengthTooShort": "Lengths under 10 mm cannot be built."
   },
   "canvas": {
     "settings": "Drawing Settings",

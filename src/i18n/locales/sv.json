@@ -2497,7 +2497,9 @@
     "deletedCount": "{{count}} borttagna",
     "draftRestored": "Din ritning från {{when}} finns kvar.",
     "draftStartOver": "Börja om",
-    "layerUploading": "Lägger in \"{{name}}\" som underlag…"
+    "layerUploading": "Lägger in \"{{name}}\" som underlag…",
+    "lengthTooLong": "{{value}} mm är längre än något i ett hem. Största mått är 200 m.",
+    "lengthTooShort": "Mått under 10 mm går inte att bygga."
   },
   "canvas": {
     "settings": "Ritinställningar",

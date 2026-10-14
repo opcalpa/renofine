@@ -1812,7 +1812,9 @@
     "vectorImport": {
       "tryingScales": "Essai des échelles et recherche des pièces… {{done}} sur {{total}}"
     },
-    "layerUploading": "Ajout de \"{{name}}\" en fond…"
+    "layerUploading": "Ajout de \"{{name}}\" en fond…",
+    "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",
+    "lengthTooShort": "Lengths under 10 mm cannot be built."
   },
   "heating": {
     "convector": "Convecteur",

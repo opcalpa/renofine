@@ -11,7 +11,7 @@ import { FloorMapShape, ImageCoordinates, LineCoordinates } from '../../types';
 import { getAdminDefaults } from '../../canvas/constants';
 import { commit, getShapes, transaction } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
-import { mmToWorld, worldToMm } from './units';
+import { checkLengthMm, mmToWorld, worldToMm } from './units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { constrainWallDrag, setWallLength, stretchMove } from '../geometry/wallStretch';
 import {
@@ -758,6 +758,7 @@ export const commands = {
 
   /** A typed length that keeps the room: the wall at the far end is pushed, not one corner. */
   'wall.typeLength'(params: { id: string; lengthMM: number }): void {
+    if (!checkLengthMm(params.lengthMM)) return;
     const shapes = getShapes();
     const moves = setWallLength(shapes, params.id, params.lengthMM);
     if (!moves) return;
@@ -776,6 +777,7 @@ export const commands = {
   },
 
   'wall.setLength'(params: WallSetLengthParams): void {
+    if (!checkLengthMm(params.lengthMM)) return;
     const shape = getShapes().find((s) => s.id === params.id);
     if (!shape || !isWall(shape)) return;
     const c = shape.coordinates as LineCoordinates;

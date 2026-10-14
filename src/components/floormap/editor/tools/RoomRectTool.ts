@@ -12,7 +12,7 @@
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import { snap } from '../snapping/SnapEngine';
-import { formatWorldAsMm, mmToWorld } from '../core/units';
+import { checkLengthMm, formatWorldAsMm, mmToWorld } from '../core/units';
 import { Point, useEditorUiStore } from '../state/uiStore';
 
 export class RoomRectTool extends BaseTool {
@@ -129,6 +129,13 @@ export class RoomRectTool extends BaseTool {
       return true;
     }
     if (e.key === 'Enter') {
+      const typedW = parseInt(this.typed.w, 10);
+      const typedD = parseInt(this.typed.d, 10);
+      if ((this.typed.w && !checkLengthMm(typedW)) || (this.typed.d && !checkLengthMm(typedD))) {
+        this.typed = { w: '', d: '', field: 'w' };
+        this.refresh();
+        return true;
+      }
       const a = this.start;
       const b = this.typedCorner();
       this.cancel();

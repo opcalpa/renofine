@@ -12,7 +12,7 @@
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import { snap } from '../snapping/SnapEngine';
-import { formatWorldAsMm, mmToWorld } from '../core/units';
+import { checkLengthMm, formatWorldAsMm, mmToWorld } from '../core/units';
 import { Point, useEditorUiStore } from '../state/uiStore';
 
 export class WallTool extends BaseTool {
@@ -126,6 +126,10 @@ export class WallTool extends BaseTool {
       const anchor = this.points[this.points.length - 1];
       if (input && anchor && this.lastSnapped) {
         const lengthMM = parseInt(input, 10);
+        if (!checkLengthMm(lengthMM)) {
+          this.ui().setDimensionInput('');
+          return true;
+        }
         if (lengthMM > 0) {
           const dx = this.lastSnapped.x - anchor.x;
           const dy = this.lastSnapped.y - anchor.y;

@@ -1812,7 +1812,9 @@
     "vectorImport": {
       "tryingScales": "Maßstäbe werden geprüft, Räume gesucht… {{done}} von {{total}}"
     },
-    "layerUploading": "\"{{name}}\" wird als Hintergrund eingefügt…"
+    "layerUploading": "\"{{name}}\" wird als Hintergrund eingefügt…",
+    "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",
+    "lengthTooShort": "Lengths under 10 mm cannot be built."
   },
   "heating": {
     "convector": "Konvektor",
