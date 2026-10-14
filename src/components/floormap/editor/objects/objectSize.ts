@@ -241,3 +241,35 @@ export function plinthUpdates(shape: FloorMapShape, plinthMM: number, shapes: Fl
   const sized = current?.height != null ? objectSizeUpdates(shape, { height: current.height - was + plinthMM }, shapes) : null;
   return { ...sized, metadata: { ...shape.metadata, ...sized?.metadata, plinthMM } };
 }
+
+/**
+ * Several units on one wall, copied together (Cmd+D on a run of cabinets):
+ * how far along the wall the copy goes so it continues the row edge to edge —
+ * after it if there is room, else before it. Null when the selection is not
+ * one row on one wall, or the copy would not fit (Cowork CW-F23).
+ */
+export function wallRowShift(rows: FloorMapShape[], shapes: FloorMapShape[]): number | null {
+  const rels = rows.map((s) => s.wallRelative);
+  if (rels.length < 2 || rels.some((r) => !r) || new Set(rels.map((r) => r!.wallId)).size !== 1) return null;
+  const wall = shapes.find((s) => s.id === rels[0]!.wallId && s.type === 'wall');
+  const c = wall?.coordinates as { x1: number; y1: number; x2: number; y2: number } | undefined;
+  if (!c || typeof c.x1 !== 'number') return null;
+  const insets = wallEndInsetsMM(wall!, shapes.filter((s) => s.type === 'wall'));
+  const wallMm = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) / worldPerMm() - insets.end;
+  const start = Math.min(...rels.map((r) => r!.distanceFromWallStart));
+  const end = Math.max(...rels.map((r) => r!.distanceFromWallStart + r!.width));
+  const span = end - start;
+  const own = new Set(rows.map((s) => s.id));
+  const EPS = 1;
+  const fits = (shift: number) =>
+    rels.every((rel) => {
+      const from = rel!.distanceFromWallStart + shift;
+      if (from < insets.start - EPS || from + rel!.width > wallMm + EPS) return false;
+      return wallNeighbours('', rel!, shapes.filter((s) => !own.has(s.id))).every(
+        (n) => n.distanceFromWallStart >= from + rel!.width - EPS || n.distanceFromWallStart + n.width <= from + EPS
+      );
+    });
+  if (fits(span)) return span;
+  if (fits(-span)) return -span;
+  return null;
+}

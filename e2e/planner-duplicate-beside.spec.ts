@@ -1,0 +1,82 @@
+/**
+ * Cmd+D lays the copy where a hand would put it (Cowork CW-F23, Code C-F29):
+ * a run of cabinets continues along its wall, a free piece of furniture
+ * lands beside itself — never diagonally on top of the original.
+ */
+import { test, expect, Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+type Rel = { wallId: string; distanceFromWallStart: number; width: number };
+const cabinets = (page: Page) =>
+  page.evaluate(() =>
+    window.__rfEditorDebug!.getShapes()
+      .filter((s) => (s as { name?: string }).name === 'Underskåp')
+      .map((s) => ({ id: s.id, rel: (s as unknown as { wallRelative?: Rel }).wallRelative ?? null }))
+  );
+
+test('two cabinets copied with Cmd+D continue the row on the same wall', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 300, y: c.y - 200 }, { x: c.x + 300, y: c.y - 200 }, { x: c.x + 300, y: c.y + 200 }, { x: c.x - 300, y: c.y + 200 }, { x: c.x - 300, y: c.y - 200 }],
+      thicknessMM: 120,
+    });
+  }, c);
+  const naming = page.getByRole('dialog');
+  await expect(naming).toBeVisible();
+  await naming.getByRole('button', { name: /behåll/i }).click();
+
+  const drop = (wx: number, wy: number) =>
+    page.evaluate(({ wx, wy }) => {
+      const v = window.__rfEditorDebug!.getView();
+      const container = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+      const rect = container.getBoundingClientRect();
+      const dt = new DataTransfer();
+      dt.setData('application/x-renofine-object', 'base_cabinet');
+      const at = { clientX: rect.left + wx * v.zoom + v.panX, clientY: rect.top + wy * v.zoom + v.panY };
+      for (const type of ['dragover', 'drop']) container.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+    }, { wx, wy });
+  await drop(c.x - 200, c.y + 160);
+  await drop(c.x - 50, c.y + 160);
+  const two = await cabinets(page);
+  expect(two).toHaveLength(2);
+  expect(two.every((x) => x.rel && x.rel.wallId === two[0].rel!.wallId)).toBe(true);
+
+  await page.keyboard.press('Escape');
+  await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), two.map((x) => x.id));
+  await page.keyboard.press('ControlOrMeta+d');
+  await expect.poll(async () => (await cabinets(page)).length).toBe(4);
+
+  const all = (await cabinets(page)).map((x) => x.rel!);
+  expect(all.every((r) => r && r.wallId === two[0].rel!.wallId)).toBe(true);
+  // Four units, edge to edge, no overlaps: sorted along the wall, each starts where the last ended.
+  const sorted = [...all].sort((a, b) => a.distanceFromWallStart - b.distanceFromWallStart);
+  for (let i = 1; i < sorted.length; i++) {
+    expect(sorted[i].distanceFromWallStart).toBeGreaterThanOrEqual(sorted[i - 1].distanceFromWallStart + sorted[i - 1].width - 1);
+  }
+});
+
+test('a free table copied with Cmd+D lands beside itself, not on top', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const id = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    const c = { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+    return (window.__rfEditorDebug!.execute('object.place', { definitionId: 'furniture_dining_table', center: c }) as { id: string }).id;
+  });
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), id);
+  await page.keyboard.press('ControlOrMeta+d');
+  const centres = await page.evaluate(() =>
+    window.__rfEditorDebug!.getShapes()
+      .filter((s) => (s as unknown as { metadata?: { unifiedObjectId?: string } }).metadata?.unifiedObjectId === 'furniture_dining_table')
+      .map((s) => (s as unknown as { metadata: { placementX: number; placementY: number } }).metadata)
+  );
+  expect(centres).toHaveLength(2);
+  expect(centres[1].placementY).toBeCloseTo(centres[0].placementY, 0);
+  expect(Math.abs(centres[1].placementX - centres[0].placementX)).toBeGreaterThan(50);
+});

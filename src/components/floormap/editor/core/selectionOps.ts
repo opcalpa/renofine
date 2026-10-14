@@ -13,7 +13,7 @@ import { commit, getShapes } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { boundsCenter, mapShapePoints, shapeBounds, unionBounds, Point } from '../geometry/bounds';
 import { isUnifiedObjectShape, objectPlacement, worldFromWallRelative } from '../objects/objectModel';
-import { wallNeighbourSlot } from '../objects/objectSize';
+import { wallNeighbourSlot, wallRowShift } from '../objects/objectSize';
 import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
 import { worldToMm } from './units';
 import { useFloorMapStore } from '../../store';
@@ -217,12 +217,17 @@ export const selectionOps = {
   },
 
   'selection.duplicate'(params: SelectionDuplicateParams): string[] {
-    const offset = params.offset ?? { x: 30, y: 30 };
     // What sits in a copied object comes along: a copied oven housing has its oven.
     const idSet = withHostedDescendants(params.ids, getShapes());
     const originals = getShapes().filter((s) => idSet.has(s.id) && !s.locked);
     const idMap = new Map(originals.map((s) => [s.id, uuidv4()]));
     const roots = originals.filter((s) => !idMap.has(objectHostOf(s)?.id ?? ''));
+    // A run of units on one wall continues along it; anything else lands
+    // beside the selection, never half on top of it (CW-F23).
+    const rowShift = params.offset ? null : wallRowShift(roots, getShapes());
+    const beside = unionBounds(roots.filter((s) => s.type !== 'opening'));
+    const offset =
+      params.offset ?? (beside && beside.maxX > beside.minX ? { x: beside.maxX - beside.minX, y: 0 } : { x: 30, y: 30 });
 
     const patches: Patch[] = [];
     for (const original of originals) {
@@ -260,7 +265,9 @@ export const selectionOps = {
       const slot =
         roots.length === 1 && roots[0] === original && !params.offset && isUnifiedObjectShape(copy)
           ? wallNeighbourSlot(original, getShapes())
-          : null;
+          : rowShift !== null && original.wallRelative && isUnifiedObjectShape(copy)
+            ? { ...original.wallRelative, distanceFromWallStart: original.wallRelative.distanceFromWallStart + rowShift }
+            : null;
       const wall = slot ? getShapes().find((s) => s.id === slot.wallId) : undefined;
       const placed = slot && wall ? worldFromWallRelative(slot, wall) : null;
       if (slot && placed) {
