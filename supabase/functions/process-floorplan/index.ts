@@ -1,4 +1,16 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { checkRateLimit, rateLimitedBody } from '../_shared/rateLimit.ts';
+
+/**
+ * Every call spends a vision-model call, and the publishable key is enough
+ * to reach this function (verify_jwt waves the anon key through). Visitors
+ * on the public planner may try a few drawings; a signed-in user imports
+ * a plan now and then. Neither needs more than this.
+ */
+const RATE_LIMIT_SCOPE = 'process-floorplan';
+const RATE_LIMIT_TIERS = { anon: 5, authenticated: 30, windowMinutes: 60 };
+/** A floor plan scan as base64; anything larger is not a drawing we can read. */
+const MAX_IMAGE_CHARS = 12_000_000;
 
 const ALLOWED_ORIGINS = [
   'http://localhost:5173',
@@ -267,10 +279,22 @@ serve(async (req) => {
   }
 
   try {
+    // verify_jwt = true (default for this function), so the JWT's sub is trusted.
+    const rl = await checkRateLimit(req, RATE_LIMIT_SCOPE, RATE_LIMIT_TIERS, true);
+    if (!rl.allowed) {
+      return new Response(JSON.stringify(rateLimitedBody({ walls: [], doors: [], rooms: [] })), {
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        status: 429,
+      });
+    }
+
     const { image, ratio, imageWidth, imageHeight } = await req.json();
 
     if (!image) {
       throw new Error('image is required');
+    }
+    if (typeof image !== 'string' || image.length > MAX_IMAGE_CHARS) {
+      throw new Error('image is too large');
     }
 
     if (!ratio || ratio <= 0) {

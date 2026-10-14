@@ -72,6 +72,11 @@ async function callVisionAPI(
   });
 
   if (error) {
+    // The function caps how many drawings one visitor or user may read per hour.
+    const status = (error as { context?: { status?: number } }).context?.status;
+    if (status === 429) {
+      throw new Error('Du har tolkat många ritningar på kort tid. Vänta en stund och försök igen.');
+    }
     console.error('Supabase Edge Function error:', error);
     throw new Error(`AI-analys misslyckades: ${error.message}`);
   }
