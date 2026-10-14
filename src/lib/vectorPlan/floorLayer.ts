@@ -76,9 +76,15 @@ export function landFloorLayer(
   const rings = areas.map((a) => a.ring?.map(toMm));
   const holes = areas.map((a) => a.holes?.map((h) => h.map(toMm)) ?? []);
 
+  // Each ring's box, so a sample far from a fill costs four comparisons, not a polygon walk.
+  const boxes = rings.map((r) => r && { x0: Math.min(...r.map((q) => q.x)), x1: Math.max(...r.map((q) => q.x)), y0: Math.min(...r.map((q) => q.y)), y1: Math.max(...r.map((q) => q.y)) });
   const areaAt = (p: Pt): number => {
     // A tone is drawn on top of the hatch around it: it wins where both are.
-    for (let i = 0; i < areas.length; i++) if (rings[i] && inside(p, rings[i]!) && !holes[i].some((h) => inside(p, h))) return i;
+    for (let i = 0; i < areas.length; i++) {
+      const b = boxes[i];
+      if (!b || p.x < b.x0 || p.x > b.x1 || p.y < b.y0 || p.y > b.y1) continue;
+      if (inside(p, rings[i]!) && !holes[i].some((h) => inside(p, h))) return i;
+    }
     const cx = Math.floor(p.x / cellMm), cy = Math.floor(p.y / cellMm);
     if (cx < 0 || cy < 0 || cx >= grid.cols || cy >= grid.rows) return -1;
     return owner[cy * grid.cols + cx];

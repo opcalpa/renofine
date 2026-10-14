@@ -269,7 +269,10 @@ export function floorFields(floor: RoomFloor | undefined, toWorld: (p: { x: numb
   const own = floor.floor ? facts(floor.floor) : null;
   const zones: FloorZone[] = floor.zones.map((z) => ({ id: uuidv4(), points: z.points.map(toWorld), ...facts(z.facts) }));
   return {
-    ...(own ? { surfaceLabel: own.material, surfaceTint: own.tint, surfacePattern: own.pattern, floorState: own.state } : {}),
+    // A sheet that says nothing about the material (a bare grey tone) leaves the
+    // room's own material alone and only says what happens to the floor.
+    ...(own?.material ? { surfaceLabel: own.material, surfaceTint: own.tint, surfacePattern: own.pattern } : {}),
+    ...(own?.state ? { floorState: own.state } : {}),
     ...(zones.length ? { floorZones: zones } : {}),
   };
 }

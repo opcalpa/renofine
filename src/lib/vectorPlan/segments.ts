@@ -26,6 +26,8 @@ export interface Segment {
   loop?: { w: number; h: number };
   /** Part of the outline of a tone fill, which `fills` already carries exactly. */
   tone?: true;
+  /** …painted as a fill only, never stroked: an outline nobody drew as a line. */
+  fillOnly?: true;
   /** Stroked in grey: on an electrical plan, the line from a switch to its lamps. */
   gray?: true;
 }
@@ -161,6 +163,7 @@ export function extractPageLines(
       let cx = 0, cy = 0, sx = 0, sy = 0;
       let sub: Segment[] = [];
       const tone = fillOps.has(paint as number) && isTone(fillColor);
+      const pureFill = paint === ops.fill || paint === ops.eoFill;
       const toneRings: { x: number; y: number }[][] = [];
       const closeSub = (closed: boolean) => {
         if (tone && sub.length >= 3) {
@@ -168,7 +171,10 @@ export function extractPageLines(
           const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y);
           if (Math.max(...xs) - Math.min(...xs) > FILL_MIN_PT && Math.max(...ys) - Math.min(...ys) > FILL_MIN_PT) {
             toneRings.push(ring);
-            for (const g of sub) g.tone = true;
+            for (const g of sub) {
+              g.tone = true;
+              if (pureFill) g.fillOnly = true;
+            }
           }
         }
         if (closed && sub.length >= 3) {
@@ -234,6 +240,9 @@ export function extractPageLines(
 
 /** Rings of one filled path: a ring inside another is that one's hole (even-odd, one level). */
 function withHoles(rings: { x: number; y: number }[][], color: string): FillRing[] {
+  // A path of thousands of filled pieces (staves exported as shapes) has no frames
+  // with holes worth an all-pairs test: each piece is its own area.
+  if (rings.length > HOLE_TEST_MAX) return rings.map((points) => ({ points, color }));
   const out: FillRing[] = [];
   const holeOf = rings.map((r, i) => rings.findIndex((o, j) => j !== i && pointIn(r[0], o) && ringSpan(o) > ringSpan(r)));
   rings.forEach((r, i) => {
@@ -255,6 +264,9 @@ function pointIn(p: { x: number; y: number }, poly: { x: number; y: number }[]):
   }
   return c;
 }
+
+/** Above this many rings in one filled path, holes are not looked for. */
+const HOLE_TEST_MAX = 200;
 
 /** Curve pieces shorter than this (page points) are kept whole for symbol reading. */
 const CURVE_PIECE_PT = 40;

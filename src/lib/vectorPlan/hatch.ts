@@ -183,8 +183,9 @@ export function removeHatching(lines: PageLines): Unhatched {
   const mesh = triangleMesh(lines.segments);
 
   const isHatch = lines.segments.map((s, i) => {
-    // A grey floor's outline is the floor, not a wall: it goes with the hatch.
-    if (isDot(s) || grid.has(i) || mesh.has(i) || s.tone) return true;
+    // A grey floor filled without a stroke has an outline nobody drew: it goes with
+    // the hatch. A stroked grey fill may be a wall's poché and stays a candidate.
+    if (isDot(s) || grid.has(i) || mesh.has(i) || s.fillOnly) return true;
     const c = cellOf(s);
     const id = c >= 0 ? near[c] : 0;
     return id > 0 && lengths[i] < SHORT && ownAngles[id].has(angleOf(s));
@@ -365,13 +366,29 @@ function fillAreas(lines: PageLines): HatchArea[] {
     seen.add(key);
     return true;
   });
-  return fills.map((f) => ({
+  // A long strip a few points wide is a wall's poché or a counter's edge, not a floor.
+  return fills.filter((f) => !isStrip(f.points)).map((f) => ({
     kind: 'solid' as const,
     ring: f.points,
     ...(f.holes ? { holes: f.holes } : {}),
     area: ringArea(f.points) - (f.holes ?? []).reduce((s, h) => s + ringArea(h), 0),
   }));
 }
+
+/** A tone narrower than this (twice area over perimeter, page points)… */
+const STRIP_WIDTH_PT = 12;
+/** …and this many times longer than wide is a strip: poché, not floor. */
+const STRIP_ASPECT = 8;
+
+function isStrip(pts: { x: number; y: number }[]): boolean {
+  const width = (2 * ringArea(pts)) / perimeter(pts);
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  const long = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  return width < STRIP_WIDTH_PT && long > STRIP_ASPECT * width;
+}
+
+const perimeter = (pts: { x: number; y: number }[]) =>
+  pts.reduce((s, p, i) => s + Math.hypot(pts[(i + 1) % pts.length].x - p.x, pts[(i + 1) % pts.length].y - p.y), 0) || 1;
 
 const ringArea = (pts: { x: number; y: number }[]) => {
   let a = 0;

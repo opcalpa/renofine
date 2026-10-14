@@ -121,3 +121,17 @@ test('a hole bridged into one ring keeps the area and crosses nothing', () => {
   }
   assert.equal(Math.abs(a) / 2, 100 * 100 - 2 * 20 * 20);
 });
+
+test('a long thin grey strip (a wall drawn as grey poché) is no floor', () => {
+  const strip: FillRing = { points: box(110, 110, 990, 118), color: '#808080' };
+  const { areas } = removeHatching(page([], [strip]));
+  assert.equal(areas.filter((a) => a.kind === 'solid').length, 0);
+});
+
+test("a stroked grey outline stays among the lines (it may be a wall's poché); a pure fill's goes", () => {
+  const stroked = [seg(100, 100, 400, 100), seg(400, 100, 400, 110), seg(400, 110, 100, 110), seg(100, 110, 100, 100)].map((s) => ({ ...s, tone: true as const }));
+  const filled = [seg(100, 300, 400, 300), seg(400, 300, 400, 500), seg(400, 500, 100, 500), seg(100, 500, 100, 300)].map((s) => ({ ...s, tone: true as const, fillOnly: true as const }));
+  const { lines } = removeHatching(page([...stroked, ...filled]));
+  assert.equal(lines.segments.filter((s) => stroked.includes(s)).length, 4);
+  assert.equal(lines.segments.filter((s) => filled.includes(s)).length, 0);
+});

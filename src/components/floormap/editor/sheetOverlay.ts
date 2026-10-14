@@ -17,6 +17,7 @@ import type { RoomLabel } from '@/lib/vectorPlan/labels';
 import { REGISTER_MIN_FIT, registerSheet } from '@/lib/vectorPlan/register';
 import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import { floorFields } from './vectorImport';
+import { saveRoomFinishToDb } from '../utils/roomFinish';
 import type { PageLines } from '@/lib/vectorPlan/segments';
 import type { ElReading } from '@/lib/vectorPlan/symbols';
 import type { PlanWall } from '@/lib/vectorPlan/planWalls';
@@ -108,6 +109,17 @@ export function commitFloorOverlay(preview: FloorOverlayPreview, planShapes: Flo
       const updates = floorFields(floor, toWorld);
       if (updates.floorZones && room?.floorZones?.length) updates.floorZones = [...room.floorZones, ...updates.floorZones];
       execute('shape.update', { id, updates });
+      // A room linked to its record keeps its floor there too (Golvdetaljer does
+      // the same), or the record's empty floor_spec would wipe it on reload.
+      const own = floor.floor;
+      if (room?.roomId && own && (own.material || own.state)) {
+        void saveRoomFinishToDb(room.roomId, {
+          floor: {
+            ...(own.material ? { material: own.material, specification: own.pattern === 'herringbone' ? 'fiskben' : undefined } : {}),
+            ...(own.state ? { state: own.state } : {}),
+          },
+        });
+      }
     }
   });
   return { rooms: preview.rooms.length, electrical: el.length };

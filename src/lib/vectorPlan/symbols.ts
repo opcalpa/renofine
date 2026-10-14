@@ -91,8 +91,11 @@ function pieces(lines: PageLines): [number, number, number, number, number, numb
   const flush = () => {
     if (chain.length >= 2) {
       const pts = [[chain[0].x1, chain[0].y1], ...chain.map((s) => [s.x2, s.y2])];
-      const m = pts[Math.floor(pts.length / 2)], e = pts[pts.length - 1];
-      out.push([pts[0][0], pts[0][1], m[0], m[1], e[0], e[1]]);
+      const n = pts.length - 1;
+      // A closed ring ends where it starts: fit through thirds of it instead.
+      const closed = Math.hypot(pts[0][0] - pts[n][0], pts[0][1] - pts[n][1]) < 1e-3;
+      const [a, b, c] = closed ? [0, Math.floor(n / 3), Math.floor((2 * n) / 3)] : [0, Math.floor(pts.length / 2), n];
+      out.push([pts[a][0], pts[a][1], pts[b][0], pts[b][1], pts[c][0], pts[c][1]]);
     }
     chain = [];
   };
