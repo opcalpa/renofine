@@ -13447,20 +13447,30 @@ priority: P1
 tags: [floorplanner, användartest, fran-test, pelare-basal]
 created: 2026-10-14
 ---
-## Användartest 14 okt: 46 fynd, fem blockerar — fixa i ordning
+## Användartest 14 okt: 64 fynd (Code 37 + Cowork 27), fixa i ordning
 
 Två körningar av samma personauppdrag (`~/PA/Documents/Projekt/Renofine/Planerartest-2026-10-14/uppdrag.md`):
 Claude Code + Playwright mot lokala demot (`rapport.md`, 37 fynd: 5 blockerar, 19 irriterar, 11 fula, 2 saknas) och
-Cowork på renofine.com som gäst (`rapport-cowork.md`, 9 fynd, bara Sara; stoppade utan inloggning).
+Cowork på renofine.com (`rapport-cowork.md`, 27 fynd: 2 blockerar, 20 irriterar, 3 fula, 2 saknas; Sara som gäst och
+inloggad, Ahmed/Johan/Mikko delvis, Lena ej). Nedan C-Fnn = Code-rapporten, CW-Fnn = Cowork-rapporten.
+Andra Cowork-varvet (`uppdrag-2.md`, Lena med Jossis blad i `jossi-blad/`, resten av köket, CAD-greppen, nattens nyheter) → `rapport-cowork-2.md`.
 
-**Ordning (beslutad i sessionen):**
-1. F27 — dras en hel vägg lossnar den från grannväggarna, hörnen öppnas, rummets yta räknas inte om (hörndrag fungerar).
-2. F01 — rumverktyget gör nästan kvadratiska rum till kvadrater (2 100 × 2 400 blev 2 300 × 2 300). F02/F03 hör ihop: rumverktyget tar inga inskrivna mått, måtten gäller väggmitt.
-3. F07 — väggvyn visar fot/tum när webbläsaren är på engelska, "3.45 m" med punkt på svenska; planen visar mm. F06/F20 decimaler.
-4. F35/F36 — telefon: toppraden flödar över (2D/3D/Visning utanför), ett tryck + drag flyttar rummet.
-5. F18/F19 — Mängder drar inte av golvlist bakom skåp (11,3 m i st f ~8,3); bänkskiva, stänkskydd, sockel saknas i listan. F21 "1 bitar".
-6. Resten (F04 mått på mörk vägg, F08 Renaida-knappen över panelknappar, F10 3D-krasch tar hela planeraren, F28 Esc kastar ritade segment, F29 Cmd+D/C/V på dörr, F32 Shift-rotation 15°, F33 kopiera rum+möbel …) se rapporten.
+**Ordning (beslutad 14 okt efter Cowork-rapporten):**
+1. C-F27 + CW-F11 — samma grundfel: att ändra EN sida av ett rum håller inte ihop rektangeln. Dra hel vägg → lossnar
+   från grannarna, ytan räknas inte om. Skriv mått 3000→2100 → bara ett hörn flyttas, rummet blir trapets. Fixa båda vägarna.
+2. CW-F02/F03 — gästen hittar ingen väg till ritningen, direkt-URL ger "Ingen behörighet" utan förklaring. Bekräftat av två körningar. Väntar på Carls beslut (se nedan).
+3. C-F01 — rumverktyget gör nästan kvadratiska rum till kvadrater (2 100 × 2 400 blev 2 300 × 2 300). C-F02/F03: tar inga inskrivna mått, måtten gäller väggmitt.
+4. Snabbfixar: CW-F14 engelska texter ("Floor plan created", "Floor Plan 1") · CW-F21 dörr/fönster-verktyget står kvar efter placering ·
+   CW-F12 Delete på rum lämnar väggarna · CW-F23 Cmd+D lägger kopian diagonalt (panelknappen lägger intill) · CW-F18 skåp snäpper inte mot vägg/hörn.
+5. C-F07 + CW-F20 — enheter: fot/tum på engelsk webbläsare, "3.45 m" med punkt, måttkedja utan enhet, planen i mm. C-F06/F20 decimaler.
+6. Mobil: C-F35/F36 toppraden flödar över, tryck+drag flyttar rummet · CW-F25 inga mått, dörr/fönster syns inte · CW-F26 Post-it markerar rummet i st f att placera · CW-F27 dubbel kontur runt väggar.
+7. Fult: CW-F08 mättade rumsfärger som standard (bryter "Gör inget fult").
+8. C-F18/F19 — Mängder drar inte av golvlist bakom skåp (11,3 m i st f ~8,3); bänkskiva, stänkskydd, sockel saknas. C-F21 "1 bitar". (CW-F19: Mängder nås bara via dubbelklick.)
+9. Resten: C-F04, C-F08, C-F10 (3D-krasch tar hela planeraren), C-F28, C-F29, C-F32, C-F33; CW-F04/F05/F06/F07/F10/F13/F17/F22/F24 (flera märkta osäker → återskapa före kort). CW-F22 = adress skapas ur projektnamnet, kolla som datafel.
 
-**Väntar på Carl:** Cowork F02/F03 — gäst kan inte rita i eget projekt ("Ingen behörighet" utan förklaring, ingen väg dit).
-Ska gäst rita, eller kräver ritning konto? Oavsett: byt återvändsgränden mot förklaring + väg.
+**Eget kort behövs (strategiskt, ej bugg):** CW-F01/F15 — priset följer inte ritningen. Gästen får 96 100–163 400 kr utan att
+tillfrågas om mått; efter inloggning ingen siffra alls; guidens rum "Badrum" är inte kopplat till det ritade "Rum 1". Mängdräknaren finns men matar inte gästens pris.
+
+**Väntar på Carl:** ska gäst kunna rita i eget projekt, eller kräver ritning konto? Oavsett: byt återvändsgränden mot förklaring + väg.
+Radera testprojekten "Cowork-test – Sara badrum" och "Cowork-test – Ahmed kök" när testet är klart (Carls konto).
 **Infra:** claude-bridge tillagd i Claude-appens MCP-config 2026-10-14 (backup `.bak-2026-10-14`); kräver omstart av appen, okänt om Cowork får lokala MCP.
