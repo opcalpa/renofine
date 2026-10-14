@@ -17,6 +17,12 @@ export interface SnapInput {
   point: Point;
   /** Anchor for ortho/45 constraint (e.g. previous polyline vertex). */
   anchor?: Point;
+  /**
+   * Far ends of the walls meeting at a dragged corner. Each one that the
+   * pointer is nearly square (or 45°) to holds its wall straight; two of
+   * them pin the corner where both walls are straight.
+   */
+  anchors?: Point[];
   /** Hold-key override: disable all snapping (Cmd/Ctrl held). */
   disabled?: boolean;
   /** Force ortho to anchor (Shift held). */
@@ -47,6 +53,26 @@ const wallLines = (shapes: FloorMapShape[], planId: string | null, ignore: Set<s
       !ignore.has(s.id)
   );
 
+/** The 0/45/90° direction from `from` to `to`, when the pointer is that close to it. */
+function squareAngle(from: Point, to: Point): number | null {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  if (Math.hypot(dx, dy) === 0) return null;
+  const angle = Math.atan2(dy, dx);
+  const step = Math.PI / 4;
+  const snapped = Math.round(angle / step) * step;
+  return Math.abs(angle - snapped) * (180 / Math.PI) < ORTHO_SNAP_DEG ? snapped : null;
+}
+
+function intersectRays(r1: { a: Point; angle: number }, r2: { a: Point; angle: number }): Point | null {
+  const d1 = { x: Math.cos(r1.angle), y: Math.sin(r1.angle) };
+  const d2 = { x: Math.cos(r2.angle), y: Math.sin(r2.angle) };
+  const det = d1.x * d2.y - d1.y * d2.x;
+  if (Math.abs(det) < 1e-6) return null;
+  const t = ((r2.a.x - r1.a.x) * d2.y - (r2.a.y - r1.a.y) * d2.x) / det;
+  return { x: r1.a.x + d1.x * t, y: r1.a.y + d1.y * t };
+}
+
 export function snap(input: SnapInput): SnapResult {
   const state = useFloorMapStore.getState();
   const { zoom } = state.viewState;
@@ -57,6 +83,26 @@ export function snap(input: SnapInput): SnapResult {
   let point: Point = { ...input.point };
   const glyphs: SnapGlyph[] = [];
   const guides: SnapGuideLine[] = [];
+
+  // 0. A dragged corner keeps its walls straight. Without this a corner
+  //    dropped on the grid left an imported wall (ends off the grid) a hair
+  //    crooked, and nothing could pull it straight again.
+  if (input.anchors?.length && snapEnabled && !input.anchor) {
+    const rays = input.anchors
+      .map((a) => ({ a, angle: squareAngle(a, point) }))
+      .filter((r): r is { a: Point; angle: number } => r.angle !== null);
+    const corner = rays.length >= 2 ? intersectRays(rays[0], rays[1]) : null;
+    if (corner) {
+      return {
+        point: corner,
+        glyphs: [{ kind: 'alignment', at: corner }],
+        guides: [rays[0], rays[1]].map((r) => ({ from: r.a, to: corner, distanceLabel: formatWorldAsMm(Math.hypot(corner.x - r.a.x, corner.y - r.a.y)) })),
+      };
+    }
+    if (rays.length >= 1) {
+      return snap({ ...input, anchors: undefined, anchor: rays[0].a });
+    }
+  }
 
   // 1. Angle constraint relative to anchor (applied first; positional snaps
   //    then project onto the constrained ray).

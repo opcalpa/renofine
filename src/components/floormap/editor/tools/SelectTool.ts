@@ -243,6 +243,7 @@ export class SelectTool extends BaseTool {
         point: e.world,
         disabled: e.metaOrCtrl,
         ignoreIds: this.drag.wallIds,
+        anchors: this.farEnds(this.drag.at, this.drag.wallIds),
       });
       ui.setSnapFeedback(result.glyphs, result.guides);
       if (result.point.x === this.drag.at.x && result.point.y === this.drag.at.y) return;
@@ -524,6 +525,18 @@ export class SelectTool extends BaseTool {
       ui.setDraft([], null, null);
     }
     this.drag = { kind: 'none' };
+  }
+
+  /** The other end of each wall meeting at a dragged corner. */
+  private farEnds(at: Point, wallIds: string[]): Point[] {
+    const weld = mmToWorld(WALL_WELD_MM);
+    return useFloorMapStore
+      .getState()
+      .shapes.filter((s) => wallIds.includes(s.id))
+      .map((s) => {
+        const c = s.coordinates as LineCoordinates;
+        return Math.hypot(c.x1 - at.x, c.y1 - at.y) < weld ? { x: c.x2, y: c.y2 } : { x: c.x1, y: c.y1 };
+      });
   }
 
   // v1 moves the selection rigidly; walls connected to unselected walls keep

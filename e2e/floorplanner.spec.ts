@@ -454,6 +454,49 @@ test.describe('Floor planner v2', () => {
     expect(r.h).toBe(3500 - t);
   });
 
+  test('a dragged corner straightens off-grid walls (import drift)', async ({ page }) => {
+    await openDemoPlanner(page, { blank: true });
+    const canvas = page.getByTestId('editor-v2-canvas');
+    const box = (await canvas.boundingBox())!;
+    const isMac = process.platform === 'darwin';
+    const mod = isMac ? 'Meta' : 'Control';
+    // Draw an L with snapping off (Cmd/Ctrl held), so the ends sit off the grid like an import.
+    await page.keyboard.press('w');
+    await page.keyboard.down(mod);
+    for (const [x, y] of [[303, 207], [707, 203], [704, 503]] as const) {
+      await page.mouse.move(box.x + x, box.y + y);
+      await page.mouse.down();
+      await page.mouse.up();
+      await page.waitForTimeout(60);
+    }
+    await page.keyboard.up(mod);
+    await page.keyboard.press('Enter');
+
+    const walls = async () =>
+      page.evaluate(() =>
+        (window.__rfEditorDebug!.getShapes() as Array<{ type: string; coordinates: { x1: number; y1: number; x2: number; y2: number } }>)
+          .filter((s) => s.type === 'wall')
+          .slice(-2)
+          .map((s) => s.coordinates)
+      );
+    const [top, side] = await walls();
+    // Select the top wall so its corner handles show, then drag the shared corner a little.
+    await page.keyboard.press('v');
+    await page.mouse.click(box.x + 500, box.y + (top.y1 + top.y2) / 2);
+    await page.mouse.move(box.x + top.x2, box.y + top.y2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + top.x2 + 6, box.y + top.y2 + 4, { steps: 4 });
+    await page.mouse.move(box.x + top.x2 + 10, box.y + top.y2 + 6, { steps: 4 });
+    await page.mouse.up();
+
+    const [t2, s2] = await walls();
+    // Both walls are straight again: the top runs level, the side runs plumb.
+    expect(Math.abs(t2.y2 - t2.y1)).toBeLessThan(0.01);
+    expect(Math.abs(s2.x2 - s2.x1)).toBeLessThan(0.01);
+    expect(t2.y1).toBeCloseTo(top.y1, 2);
+    expect(s2.x2).toBeCloseTo(side.x2, 2);
+  });
+
   test('fast drawing of separate wall chains commits every chain', async ({ page }) => {
     // Regression: Konva synthesizes a dblclick across a finished chain (the
     // Enter that ended it), which used to swallow the next chain's first
