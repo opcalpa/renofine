@@ -13764,3 +13764,53 @@ skissvägen in i samma dialog (ersätter "Granska"-skissen i objektskortet).
 förbockat, en knapp räcker, och stommen har inga bockar. Blir listan lång? Den växer bara med det som
 faktiskt hittades, grupper utan träff syns inte. Är en toast efteråt lika bra? Nej: toasten kan inte
 ångra per sort, och den visar inte "det vi inte förstod", som är det som avgör om man litar på importen.
+
+**Carls beslut 2026-10-14:** (1) stommen utan bockar, (2) lösa möbler förbockade åt alla, och (3) ett
+snabbfilter i planeraren efteråt som filtrerar bort grupper (Inredning) och ner på detaljnivå
+(golvmönster) → kortet `show-menu-groups-and-detail`. Samma register matar båda: det man bockar av vid
+import och det man döljer efteråt heter samma sak.
+
+---
+id: show-menu-groups-and-detail
+status: todo
+priority: P2
+tags: [floorplanner, ux, blad, visning, pelare-basal, carl-request]
+created: 2026-10-14
+---
+## Visa-menyn: blad som ett tryck, grupper med en bock, detaljer under varje grupp
+
+Carl 2026-10-14: "snabbfilter meny … där man snabbt kan filtrera bort typ Inredning, och in på
+detaljnivå, golvmönster osv".
+
+**Läge (kodläst):** två knappar bredvid varandra i 2D-listen: **Blad** (`SheetPicker`: Alla lager ·
+Planritning · Golv · El & tak, presets över reglagen) och **Visning** (`ViewSettingsPopover`: rutnät +
+täthet, väggmått, rumsareor, "Ytor & färg" med Ytmönster och färgkoder, "Visa objekt" med en bock per
+objektkategori (electrical, plumbing, kitchen, appliances, furniture, doors, windows, hvac, lighting,
+custom), enhet). Allt Carl ber om FINNS som reglage, men i två menyer, med kategoriernas kodnamn som
+etiketter och utan nivån "grupp".
+
+**Förslag: EN knapp, "Visa", där Blad och Visning sitter i dag** (inte uppe till vänster: där bor
+verktygen, och den som vill dölja något letar där sidan visas, inte där den ritar). Innehåll, uppifrån:
+1. **Bladen** som en rad chips: Alla · Planritning · Golv · El & tak (ett tryck = preset, som nu).
+   Ändrar man något under står chipsen på "Eget urval", som i dag.
+2. **Grupperna**, samma namn och ordning som importbekräftelsen (`import-confirmation-checklist`):
+   **Inredning** (fast · lösa möbler) · **Golv** (golvmönster · golvzoner · golvvärme · legend) ·
+   **El & tak** (uttag & brytare · belysning) · **Mått** (väggmått · rumsareor · måttkedjor längs
+   skåp) · **Rityta** (rutnät · täthet · enhet). En bock per grupp som slår av/på allt i gruppen;
+   en liten pil fäller ut detaljerna, varje detalj med egen bock. Gruppen visar "2 av 4" när den är
+   delvis på.
+3. Texten per rad säger vad som döljs ("Lösa möbler: soffor, sängar, bord"), aldrig kategorinamnet.
+
+Mekanism: grupperna och detaljerna deklareras i SAMMA register som importbekräftelsen läser
+(`editor/importFindings.ts` → döp om till `editor/planLayers.ts`: grupp, detaljer, vilka
+objektkategorier/reglage varje detalj styr). `sheets.ts` blir presets över registret i stället för
+över råa kategorilistor. `hiddenObjectCategories` + `showSurfacePatterns` m.fl. förblir lagringen;
+ingen migration.
+
+**Motbevisförsök:** tappar vi något med att slå ihop Blad och Visning? Nej: bladen blir första raden
+i samma meny, ett tryck som förut. Blir menyn lång på mobil? Grupperna är hopfällda som standard, så
+den är fem rader + chips; detaljnivån öppnas bara av den som vill. Går det att bara byta etiketter i
+Visning? Det ger detaljnivån men inte gruppbocken ("bort med all inredning" är tio tryck i dag).
+
+**Ordning:** efter `import-confirmation-checklist` steg 1 (registret finns då). e2e: `planner-sheets`
+utökas med "bocka av Inredning → inga objekt i furniture/kitchen/… syns, bladet säger Eget urval".
