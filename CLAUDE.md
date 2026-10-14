@@ -187,6 +187,9 @@ A plain `max-w-2xl` in `className` is unprefixed → at `md+` the base's
 ```
 Sizes: `sm | md | lg | xl | 2xl | 3xl | 4xl | 5xl | 6xl | 7xl`. Same trap for
 padding: to change the base `md:p-6`, use a `md:`-prefixed class (`md:p-0`).
+Same trap for height: the base has `md:max-h-[85vh]`, so a tall dialog needs
+`md:max-h-[…]` (the import dialog: `md:max-h-[calc(100vh-14rem)]` keeps its top
+below the planner's bars, which sit above the dialog overlay).
 
 ### Button text that must wrap — put the class on the CHILD, not the Button
 `Button`'s base carries `whitespace-nowrap`, so an option-card button with a
