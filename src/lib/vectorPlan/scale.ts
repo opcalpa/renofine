@@ -23,6 +23,20 @@ const MAX_TOTAL_M2 = 600;
 const MIN_DOOR_MM = 600;
 const MAX_DOOR_MM = 1100;
 
+/**
+ * Cabinet, wardrobe and appliance modules (IKEA, Ballingslöv, Vedum): fronts
+ * 300–800 wide, carcasses 600 deep. Read at the right scale, an architect's
+ * fixtures land on these to the millimetre; a quarter off, almost none do.
+ * Measured 2026-10-14 on Jossi's seven sheets: at 1:20 38/46 sides hit, at
+ * 1:25 4/60 — the one signal that tells two neighbouring scales apart.
+ */
+const MODULES_MM = [300, 400, 450, 500, 600, 800];
+const MODULE_TOL_MM = 15;
+/** Module evidence counts from this many fixture sides… */
+const MODULE_MIN_SIDES = 8;
+/** …when this share of them hits, and no other scale comes close. */
+const MODULE_SHARE = 0.4;
+
 /** Keep the room raster under ~2 M cells whatever the sheet and scale. */
 const MAX_CELLS = 2_000_000;
 
@@ -37,6 +51,9 @@ export interface ScaleCandidate {
   totalM2: number;
   /** False when the total floor area is implausible for one plan. */
   plausibleTotal: boolean;
+  /** Fixture sides that measure a standard module at this scale, of how many. */
+  moduleHits: number;
+  moduleSides: number;
 }
 
 export const mmPerUnitForScale = (scale: number) => (25.4 / 72) * scale;
@@ -48,6 +65,7 @@ export function evaluateScale(lines: PageLines, scale: number): ScaleCandidate {
   const result = detectPlan(lines.segments, lines.arcs, mmPerUnit, lines, { cellMm });
   const areas = result.rooms.map((r) => r.areaMm2 / 1e6);
   const totalM2 = areas.reduce((s, a) => s + a, 0);
+  const sides = result.fixtures.flatMap((f) => [f.w, f.h]);
   return {
     scale,
     mmPerUnit,
@@ -59,17 +77,25 @@ export function evaluateScale(lines: PageLines, scale: number): ScaleCandidate {
     }).length,
     totalM2,
     plausibleTotal: totalM2 >= MIN_TOTAL_M2 && totalM2 <= MAX_TOTAL_M2,
+    moduleHits: sides.filter((d) => MODULES_MM.some((m) => Math.abs(d - m) <= MODULE_TOL_MM)).length,
+    moduleSides: sides.length,
   };
 }
 
+const moduleShare = (c: ScaleCandidate) => (c.moduleSides >= MODULE_MIN_SIDES ? c.moduleHits / c.moduleSides : 0);
+
 /**
- * Most plausible rooms with a plausible total. Neighbouring scales often find
- * the same rooms (1:20 and 1:25 differ by a quarter), so a tie goes to the
- * scale whose doors are door-sized — then to the finer scale.
+ * Fixtures that measure as cabinet modules settle it: the furniture is drawn
+ * to size, the rooms only seem plausible at two neighbouring scales. Without
+ * that evidence: most plausible rooms with a plausible total, a tie to the
+ * scale whose doors are door-sized, then to the finer scale.
  */
 export function suggestScale(candidates: ScaleCandidate[]): ScaleCandidate | null {
-  const ranked = candidates
-    .filter((c) => c.plausibleTotal && c.plausibleRooms > 0)
+  const usable = candidates.filter((c) => c.plausibleTotal && c.plausibleRooms > 0);
+  const byModules = [...usable].sort((a, b) => moduleShare(b) - moduleShare(a));
+  const [first, second] = byModules;
+  if (first && moduleShare(first) >= MODULE_SHARE && (!second || moduleShare(first) >= 3 * moduleShare(second))) return first;
+  const ranked = usable
     .sort(
       (a, b) =>
         b.plausibleRooms - a.plausibleRooms || b.plausibleDoors - a.plausibleDoors || a.scale - b.scale,
