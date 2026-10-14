@@ -11,6 +11,9 @@
 import { v4 as uuidv4 } from 'uuid';
 import { FloorMapShape } from '../../types';
 import { useFloorMapStore } from '../../store';
+import { toast } from 'sonner';
+import i18n from '@/i18n/config';
+import { openingCopySlot } from '../geometry/openingGeometry';
 import { commit, getShapes } from './executor';
 import { Patch } from './patches';
 import { mapShapePoints } from '../geometry/bounds';
@@ -55,13 +58,20 @@ export function pasteClipboard(): string[] {
   const patches: Patch[] = [];
   for (const original of clipboard) {
     if (original.type === 'opening') {
-      if (!original.parentWallId || !idMap.has(original.parentWallId)) continue;
+      const wallComes = !!original.parentWallId && idMap.has(original.parentWallId);
+      // A lone door or window lands next to the original on its wall, if that wall is here.
+      const slot = wallComes ? null : openingCopySlot(original, getShapes());
+      if (!wallComes && slot === null) {
+        toast.info(i18n.t('floormap.selection.openingNoRoom', 'Det finns ingen plats på väggen för en till.'));
+        continue;
+      }
       patches.push({
         op: 'add',
         shape: {
           ...structuredClone(original),
           id: idMap.get(original.id)!,
-          parentWallId: idMap.get(original.parentWallId)!,
+          parentWallId: wallComes ? idMap.get(original.parentWallId!)! : original.parentWallId,
+          ...(slot !== null ? { positionOnWall: slot } : {}),
           planId,
         },
       });

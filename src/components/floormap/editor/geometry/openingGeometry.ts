@@ -208,3 +208,33 @@ export function findNearestWall(
   }
   return best ? { wall: best.wall, t: best.t } : null;
 }
+
+/** Gap between a copied opening and the one it was copied from. */
+const OPENING_COPY_GAP_MM = 100;
+
+/**
+ * Where a copy of a lone opening goes (Cmd+D, Cmd+C/V; user test F29/F123):
+ * on the same wall, next to the original — after it first, else before it —
+ * clear of every other opening on that wall. Null when the wall has no room.
+ */
+export function openingCopySlot(opening: FloorMapShape, shapes: FloorMapShape[]): number | null {
+  const wall = shapes.find((s) => s.id === opening.parentWallId);
+  const frame = wall && wallFrame(wall);
+  if (!frame) return null;
+  const widthOf = (o: FloorMapShape) => mmToWorld((o.metadata?.widthMM as number) ?? OPENING_DEFAULT_WIDTH_MM[o.openingKind ?? 'door'] ?? 900);
+  const w = widthOf(opening);
+  const at = (opening.positionOnWall ?? 0.5) * frame.length;
+  const step = w + mmToWorld(OPENING_COPY_GAP_MM);
+  const taken = shapes
+    .filter((s) => s.type === 'opening' && s.parentWallId === opening.parentWallId)
+    .map((s) => ({ c: (s.positionOnWall ?? 0.5) * frame.length, hw: widthOf(s) / 2 }));
+  const free = (c: number) =>
+    c - w / 2 >= 0 &&
+    c + w / 2 <= frame.length &&
+    taken.every((o) => Math.abs(o.c - c) >= o.hw + w / 2 + mmToWorld(OPENING_COPY_GAP_MM) - 1e-6);
+  // Nearest free spot first: right next to it, then one further out, either side.
+  for (let k = 1; k * step <= frame.length; k++) {
+    for (const c of [at + k * step, at - k * step]) if (free(c)) return c / frame.length;
+  }
+  return null;
+}

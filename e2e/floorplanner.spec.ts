@@ -157,6 +157,48 @@ test.describe('Floor planner v2', () => {
     expect(door).toEqual({ kind: 'door', hosted: true, widthMM: 890 });
   });
 
+  test('Cmd+D and Cmd+C/V on a lone door put the copy next to it on the wall (F29/F123)', async ({ page }) => {
+    await openDemoPlanner(page, { blank: true });
+    const canvas = page.getByTestId('editor-v2-canvas');
+    const box = (await canvas.boundingBox())!;
+    await page.keyboard.press('w');
+    for (const x of [200, 900]) {
+      await page.mouse.move(box.x + x, box.y + 350);
+      await page.mouse.down();
+      await page.mouse.up();
+    }
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('d');
+    await page.mouse.move(box.x + 350, box.y + 352);
+    await page.waitForTimeout(100);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.keyboard.press('Escape');
+
+    const doors = () =>
+      page.evaluate(() =>
+        (window.__rfEditorDebug!.getShapes() as Array<{ id: string; type: string; parentWallId?: string; positionOnWall?: number }>)
+          .filter((s) => s.type === 'opening')
+          .map((s) => ({ id: s.id, wall: s.parentWallId, t: s.positionOnWall ?? 0 }))
+      );
+    const [first] = await doors();
+    const mod = process.platform === 'darwin' ? 'Meta' : 'Control';
+
+    await page.evaluate((id) => window.__rfEditorDebug!.execute('selection.duplicate', { ids: [id] }), first.id);
+    let now = await doors();
+    expect(now.length).toBe(2);
+    expect(now[1].wall).toBe(first.wall);
+    expect(now[1].t).not.toBeCloseTo(first.t, 2);
+
+    // Keyboard path: click the original door, copy, paste.
+    await page.mouse.click(box.x + 350, box.y + 350);
+    await page.keyboard.press(`${mod}+c`);
+    await page.keyboard.press(`${mod}+v`);
+    now = await doors();
+    expect(now.length).toBe(3);
+    expect(new Set(now.map((d) => d.wall)).size).toBe(1);
+  });
+
   test('measure tool lays down a measurement without creating shapes', async ({ page }) => {
     await openDemoPlanner(page);
     const canvas = page.getByTestId('editor-v2-canvas');

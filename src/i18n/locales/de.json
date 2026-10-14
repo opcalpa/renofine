@@ -1745,7 +1745,8 @@
       "opacity": "Deckkraft",
       "fontSize": "Textgröße",
       "bold": "Fett",
-      "italic": "Kursiv"
+      "italic": "Kursiv",
+      "openingNoRoom": "An der Wand ist kein Platz für noch eine."
     },
     "view2d": "2D",
     "viewSettings": "Ansicht",

@@ -2315,7 +2315,8 @@
       "fontSize": "Textstorlek",
       "bold": "Fet",
       "italic": "Kursiv",
-      "openingKind": "Typ av öppning"
+      "openingKind": "Typ av öppning",
+      "openingNoRoom": "Det finns ingen plats på väggen för en till."
     },
     "view2d": "2D",
     "viewSettings": "Visning",

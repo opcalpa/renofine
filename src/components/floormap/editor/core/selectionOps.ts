@@ -17,6 +17,9 @@ import { wallNeighbourSlot } from '../objects/objectSize';
 import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
 import { worldToMm } from './units';
 import { useFloorMapStore } from '../../store';
+import { toast } from 'sonner';
+import i18n from '@/i18n/config';
+import { openingCopySlot } from '../geometry/openingGeometry';
 
 /** Structural shapes are never folded into a free-form group. */
 const NON_GROUPABLE = new Set<FloorMapShape['type']>(['wall', 'room', 'opening', 'image']);
@@ -226,13 +229,20 @@ export const selectionOps = {
       // An opening only makes sense on its wall — copy it when the wall
       // comes along (remapped), silently skip it otherwise.
       if (original.type === 'opening') {
-        if (!original.parentWallId || !idMap.has(original.parentWallId)) continue;
+        const wallComes = !!original.parentWallId && idMap.has(original.parentWallId);
+        // A lone door or window goes next to itself on the same wall.
+        const slot = wallComes ? null : openingCopySlot(original, getShapes());
+        if (!wallComes && slot === null) {
+          toast.info(i18n.t('floormap.selection.openingNoRoom', 'Det finns ingen plats på väggen för en till.'));
+          continue;
+        }
         patches.push({
           op: 'add',
           shape: {
             ...structuredClone(original),
             id: idMap.get(original.id)!,
-            parentWallId: idMap.get(original.parentWallId)!,
+            parentWallId: wallComes ? idMap.get(original.parentWallId!)! : original.parentWallId,
+            ...(slot !== null ? { positionOnWall: slot } : {}),
           },
         });
         continue;

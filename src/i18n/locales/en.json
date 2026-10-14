@@ -2951,7 +2951,8 @@
       "fontSize": "Text size",
       "bold": "Bold",
       "italic": "Italic",
-      "openingKind": "Opening type"
+      "openingKind": "Opening type",
+      "openingNoRoom": "There's no room on the wall for another one."
     },
     "view2d": "2D",
     "viewSettings": "View",

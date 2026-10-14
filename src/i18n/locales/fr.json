@@ -1745,7 +1745,8 @@
       "opacity": "Opacité",
       "fontSize": "Taille du texte",
       "bold": "Gras",
-      "italic": "Italique"
+      "italic": "Italique",
+      "openingNoRoom": "Il n'y a pas de place sur le mur pour une autre."
     },
     "view2d": "2D",
     "viewSettings": "Affichage",

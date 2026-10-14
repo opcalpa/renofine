@@ -1745,7 +1745,8 @@
       "opacity": "Opacidad",
       "fontSize": "Tamaño de texto",
       "bold": "Negrita",
-      "italic": "Cursiva"
+      "italic": "Cursiva",
+      "openingNoRoom": "No hay sitio en la pared para otra."
     },
     "view2d": "2D",
     "viewSettings": "Vista",
