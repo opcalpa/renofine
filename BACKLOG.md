@@ -13629,7 +13629,7 @@ först när hon vill ha länken, dela eller se ett pris.
 
 ---
 id: import-hatch-as-floor-layer
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, import, vector, golv, pelare-smart, pelare-basal, carl-request]
 created: 2026-10-14
@@ -13701,6 +13701,27 @@ Mätskripten ligger i sessionens scratchpad (`prof.mjs`, `density.mjs`), flyttas
 är standard i AutoCAD/Revit/ArchiCAD-export, och varje arkitekt-PDF med ett golvblad har dem; mäklar-
 och skissfamiljerna berörs inte alls (rastervägen). Risk: en mycket tät möbelritning (rutnätsgolv i
 3D-vy) klassas som mönster; därför bara korta segment, bara dominerande klasser, bara inom rum.
+
+**Steg 1–2 klara 2026-10-14 (arbetshästen):** `lib/vectorPlan/hatch.ts` (`removeHatching`) körs i `readVectorPage`
+och i `evals/run-floorplan-vector.mjs`. Fem regler, var och en mätt mot sju blad: (1) prick = sluten loop < 2 pt,
+(2) täthet över yta + ytans dominerande VINKLAR (inte längder, så avklippta kantstavar följer med) i ytan och en
+cell runt den, (3) jämnt fördelade parallella långa linjer ≥ 6 med steg < 48 pt (klinkerrutnät, trappor),
+(4) trianglat fyllnadsnät, (5) ett namngivet lager ≥ 500 linjer som är ≥ 95 % mönster tas bort helt (FLOOR är
+100 %, inget annat lager i de sju bladen når 90 %). VectorPage bär `hatch: HatchRegion[]` för steg 3.
+Kraschvakt: `evaluateScales` kör en skala i taget över `PARALLEL_LINE_BUDGET` (50 000 linjer).
+**Mätt:** Flooring 640 277 → 2 850 linjer på 0,1 s, 1:20 = 6 rum / 87,7 m² / 5 dörrar = exakt referensen
+(hela golvlagret borttaget), 0,3 s/skala i stället för 318 s. I appen (Playwright mot :5002, gäst i demot):
+dialogen klar på 4,0 s, 9 rum / 52 väggar / 17 öppningar inlagda (vid föreslagna 1:25, se nedan).
+Layout, Kitchen, Fall A: exakt oförändrade (Fall A-evalets utskrift identisk; dess grind var röd redan före,
+WC-stol + tvättställ saknas). Detaljbladen ändras: WC 3,8 → 4,1 m², takplanen 23 → 21 objekt, Bathroom 5 rum /
+12,9 m² → 7 / 20,0 (kakelrutnäten i väggvyerna tas bort) — blad med väggvyer, inte planer man importerar.
+`tests/unit/vectorHatch.test.ts` (6 tester: prickar, fiskben + kantstavar + dörrpost, rutnät mot väggpar och
+fönster, streckad tröskel kvar, mönsterlager, 300 000 prick-segment < 3 s).
+**Nytt fynd:** skalförslaget väljer 1:25 för golvbladet (9 rimliga rum / 2 dörrar mot 1:20:s 6 / 5) eftersom
+`suggestScale` rangordnar rum före dörrar. Bladets "1:20" går inte att läsa: AutoCAD exporterade ALL text som
+streck (0 textobjekt i alla sju blad, därför heter rummen "Rum N"). Rangordningen ändras inte på gissning;
+mät mot `import-corpus-and-evals`, och textläsningen hör till `floorplan-scale-calibration`.
+**Kvar:** steg 3 (landning som golvfakta/zoner), steg 4 (bonussignaler).
 
 ---
 id: import-confirmation-checklist
