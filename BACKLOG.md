@@ -3249,13 +3249,16 @@ Fas 4-rest (SmartDraw-mönstret): när ett objekt dras nära ett annat ska kante
 
 ---
 id: ytskikt-monster-p1
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, ytskikt, homeowner-wow]
 created: 2026-07-24
+updated: 2026-10-15
 ---
 ## Ytskikt P1: golvmönster + ytor/mönster-toggles + enhetlig ytskikts-vokabulär
 Carls beslut 2026-07-24 ("kör på detta 3"). Golvmönster-tiles (fiskbens, rak parkett, klinker, storformat, betong) härledda ur floor_spec.material, renderade på planens rum (Konva fillPattern) + samma tiles i arbetarens SVG-vy. Visning-popovern (v2) får "Ytor & färg" (portas från v1) + "Mönster"-toggle. Gemensam SurfaceSpecFields-komponent (material+behandling+kulör) som första steg mot EN ytskikts-vokabulär över floor/wall/ceiling/joinery-spec (agent-läsbart: en action-typ för Renaida).
+
+**Kö B 2026-10-15 (arbetshästen):** stängt. Golvmönster på planens rum, "Ytor & färg" och "Ytmönster" i Visning finns i v2 (kodläst). Byggdes aldrig: mönstren i arbetarvyns SVG och en gemensam `SurfaceSpecFields`. Inget nytt kort; ta upp när arbetarvyn behöver golvmönster.
 
 ---
 id: ytskikt-monster-p2
@@ -3554,10 +3557,11 @@ LEVERERAT 2026-07-28 (`bdb99cc`): (a) subtyp för alla kategorier (härledd ur g
 
 ---
 id: room-delete-canvas-no-persist-freeze
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, canvas, bug, data-integrity, objekt-instruktions-audit]
 created: 2026-08-14
+updated: 2026-10-15
 ---
 ## Rumsradering: canvas-radering persisterar aldrig + möjlig renderar-freeze
 
@@ -3575,6 +3579,8 @@ Ur objekt-instruktions-auditens (2026-08-04) buggflagga, **re-verifierad mot kod
 2. **Renderar-freeze (hypotes, ej statiskt bevisad — kräver runtime-repro).** Delad post-delete-cleanup (`deleteShapes`+`regenerateAutoWalls`, `store.ts:395-444`) re-fyrar effekten `UnifiedKonvaCanvas.tsx:701-710` (global CustomEvent på varje shapes-ändring) + comment-fetch + autosave; om någon lyssnare skriver tillbaka i `shapes` → obunden synkron re-render låser main-tråden. Panel-vägen (`useRoomForm.ts:267-300`, `ProjectDetail.tsx:728-788`) fyrar DELETE före ev. freeze → kan committa men toast/setRoomsData körs aldrig ("blir aldrig klar"). Bekräfta med React-profiler / `console.count` på :701-710-effekten under radering.
 
 **Latent relaterat:** rumslistans bulk-delete (`RoomsList.tsx:193-210`, `rooms-list-v2/RoomsListV2.tsx:234-252`) loopar `onDeleteRoom` som var för sig poppar egen `confirm()` → N blockerande confirm-dialoger, ej awaitade. DB-cascade är frisk (FK ON DELETE CASCADE/SET NULL verifierat) — problemet är helt klient-sida.
+
+**Kö B 2026-10-15 (arbetshästen):** stängt. Del 1 (3-valsdialogen) och del 2 (native confirm) är fixade; själva raderingen mot DB är inte klickad på riktigt efter fixen. Fryser den igen: nytt kort med stacken (pausa JS via CDP, `feedback_pause_the_hang`).
 
 ---
 id: worker-view-ui-chrome-i18n
@@ -3629,10 +3635,11 @@ Audit 2026-08-04 (Keerthi Naidu, US-realtor, bad om detta i mars; Carl trodde de
 
 ---
 id: floorplanner-v2-default-parity
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, editor-v2, parity, default-flip, audit]
 created: 2026-08-09
+updated: 2026-10-15
 ---
 ## Floorplanner v2 → default (desktop-first flip + paritets-closeout)
 Paritets-audit 2026-08-09 (v1 vs v2, 3 blocker-tiers). Beslut: **desktop-first flip** — skeppa v2 nu, täpp kvarvarande gap drivet av verklig användning i st.f. spekulativt (aktivering, ej floorplanner, är flaskhalsen).
@@ -3650,6 +3657,8 @@ Paritets-audit 2026-08-09 (v1 vs v2, 3 blocker-tiers). Beslut: **desktop-first f
 - Not: resize-handtag täcker EJ text-box (typsnitts-kontroller i st.f.) eller biblioteksobjekt (vägg-magnet+rotate); äldre bilder m. width=0 saknar mm-skala-input tills materialiserade.
 
 **MEDVETET EJ portat (v1-cruft mot Renofines modell):** B6 (noteringar/material/foto per canvas-shape — bor i Rumsdetaljer/rums-objekt), B8 (sticky note/bezier/connector/eraser — whiteboard, ej måttsatt plan; frihand ev. för DIY), B10 (skapa-väggar-från-rum — rum deriveras ur väggar i v2). B10 = ej regression.
+
+**Kö B 2026-10-15 (arbetshästen):** stängt. v2 är standard på desktop sedan augusti. B9 mobil = pass 6 i stabilitetssprinten (Carls beslut mobil vs import står i current-status); ritskala-preset/canvasstorlek i ViewSettings har ingen efterfrågan, inget kort.
 
 ---
 id: renaida-project-creation-dialog
@@ -11498,6 +11507,8 @@ försvinner de — Carl vill ha dem SOM objekt i vårt bibliotek, det är snåls
 pålitlig nog? Rumsnamnen var 9/9 och 15/15; möbelglyfer är mindre och mer varierade — därför mätningen i
 skiva 1 före UI. Hör ihop med `raster-import-hand-drawn-seeded-growth` (steg 3, "in i appen").
 
+Från `import-confirmation-checklist` (Kö B 15 okt): skissvägen ska in i SAMMA bekräftelse som vektorvägen (`editor/importFindings.ts` + `ImportFindingsList.tsx`), inte en egen Granska-lista.
+
 ---
 id: planner-room-view-menu
 status: todo
@@ -12143,10 +12154,11 @@ skåpet ändrar bänkskivans höjd, vilket är snickarens fråga; avgörs med Ca
 
 ---
 id: cabinet-worktop-selectable
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, väggvy, kök, bänkskiva, fran-test, pelare-basal]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## Bänkskivan går inte att markera: material, kulör, tjocklek och överhäng
 
@@ -12179,6 +12191,8 @@ skåpens egen ram; `scene/WorktopMesh.tsx` ritar en skiva med bläckkant, stål/
 öppnar Bänkskivedetaljer (panelen finns nu även bredvid 3D), klick på ett skåps front markerar skåpet. Enhetstest
 `tests/unit/sceneWorktops.test.ts`, `planner-3d` e2e utökad. **Kvar:** skivan i planen (streckad kontur?
 designfråga), fristående köksö (panelen kräver vägg i dag), och bänkskivan som post i inköp/offert.
+
+**Kö B 2026-10-15 (arbetshästen):** stängt. Markerbar skiva, detaljer, 3D och kaplista klara; köksö och undantag klara i `worktop-corners-and-islands` / `worktop-exceptions-not-free-object`. Rest: skivan som post i inköp/offert → `takeoff-from-the-drawing` steg 3; skivan i planen (streckad kontur?) är en designfråga utan kort.
 
 ---
 id: planner-qa-sprint-2026-10
@@ -12216,10 +12230,11 @@ gårdagens teckenförklaring och radpaneler. Helsviten: se current-status. Kvar 
 
 ---
 id: planner-3d-daylight-and-ceiling
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, 3d, visuellt, pelare-visuell]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## 3D: dagsljus genom fönstren och tak, så rummet känns som ett rum
 
@@ -12242,12 +12257,16 @@ kastar skugga åt båda håll så solen kommer in genom fönstren, inte genom ta
 (rostbruna väggar, brungrått tak) — ljusade upp fyllnaden. Före/efter från tre kameror:
 `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-13-3d-dagsljus-tak/jamfor.html`. 3D-e2e grön.
 Inte gjort: väderstreck ur verkligheten (planens överkant antas vara norr), tid på dygnet.
+
+**Kö B 2026-10-15 (arbetshästen):** stängt som bygge; Carls bedömning (jamfor.html) är eget todo-kort `carl-review-3d-light-and-fronts`.
+
 ---
 id: planner-3d-grammar-fronts
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, 3d, kök, grammatik, pelare-visuell]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## 3D: skåp och vitvaror får sina fronter ur grammatiken, inte färgade lådor
 
@@ -12263,6 +12282,9 @@ väggvyns prims (samma `elevationPrims`, samma bläck) till en canvastextur på 
 skåp, vitvaror, garderober och hyllor; övriga (soffa, diskho) behåller lådan. Lådor, dörrar, handtag, sockel och
 koder (DM) syns alltså i 3D precis som i väggvyn. Skärmbild: `Design/Granskning/2026-10-13-3d-dagsljus-tak/
 fronter-i-3d.png`. **Kvar:** bänkskivan som egen skiva i 3D, handtag som geometri (nu bara målade).
+
+**Kö B 2026-10-15 (arbetshästen):** stängt. Bänkskivan som egen skiva i 3D finns (`scene/WorktopMesh.tsx`). Rest: handtag som geometri, och Carls bedömning → `carl-review-3d-light-and-fronts`.
+
 ---
 id: planner-3d-customer-snapshot
 status: todo
@@ -12445,10 +12467,11 @@ samma sak), exakta avståndsfält (i `custom-slabs-in-every-material`).
 
 ---
 id: worktop-cut-list-sheet
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, kök, bänkskiva, offert, pelare-smart]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## Kaplista för bänkskivan: det blad som beställs hos stenleverantören
 
@@ -12471,12 +12494,15 @@ urtag, en stänkskiva per bit mot vägg, tjocklek, löpmeter. Panelens rad "Kapl
 som text (material, kulör/produkt, länk sist). e2e i `planner-kitchen-row`, enhetstest. **Kvar:** kaplistan som
 PDF-blad med bitarnas konturer (hör till `sheet-export-with-title-block`) och som rad i inköp/offert.
 
+**Kö B 2026-10-15 (arbetshästen):** stängt. Stänkskiva + kaplista som text klara. Rest: kaplistan som PDF-blad med bitarnas konturer → `sheet-export-with-title-block`; som rad i inköp/offert → `takeoff-from-the-drawing` steg 3.
+
 ---
 id: plan-sheets-as-filters
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, blad, lager, pelare-basal, pelare-smart, carl-request]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## Blad som filter: Planritning · Golv · El & tak · Mått · Rumsblad över samma plan
 
@@ -12505,6 +12531,8 @@ standard, så ingen som placerat el ser den försvinna. Mått och Ytmönster fö
 `planner-sheets`, enhetstest `sheets`. **Kvar:** Rumsblad (plan + väggvyer + takplan för ett rum), skåp streckade på Golv. (El-legenden på
 El & tak klar 2026-10-13 med `electrical-symbols-standard-and-switch-links`.)
 
+**Kö B 2026-10-15 (arbetshästen):** stängt efter steg 1 (register + väljare + legender, El & tak med fokus). Rest: Rumsbladet och skåp streckade på Golv → nytt kort `room-sheet`.
+
 ---
 id: import-corpus-and-evals
 status: todo
@@ -12524,6 +12552,8 @@ ett skript per familj som mäter rum rätt namngivna, väggfel i mm, objekt hitt
 facit i bilden (m² per rum) som skalkontroll. Mät FÖRST (`feedback_measure_the_signal_before_you_gate_on_it`),
 bygg sedan det som faller. **Motbevisförsök:** blir det ett evals-projekt i stället för produkt? Risken
 finns; därför max en dag på korpus + skript, och inga nya importkort förrän siffrorna finns.
+
+Från `import-hatch-as-floor-layer` (Kö B 15 okt): golvbladet importerat ensamt slår ihop Rum 1 + Rum 2 + korridor (inga dörrbågar; mönstrets gränser i öppningarna kunde skilja), legendrutorna på Jossis blad är för små för täthetsmasken (legendläsningen oprövad på riktig text).
 
 ---
 id: multi-sheet-import-merge-layers
@@ -12559,6 +12589,8 @@ ritningshuvud (projekt, adress, ritad av, datum, rev, skala, bladnamn), noter ("
 på plats"), legend, skalstock, norrpil; Rumsbladet med plan + fyra väggvyer + takplan. Bygg det blad
 firmorna pekar på i samtalen först. **Motbevisförsök:** räcker en skärmbild? Nej: utan skala och
 ritningshuvud kan ingen mäta i den, och det är skalan som skiljer "ritning" från "bild".
+
+Från `worktop-cut-list-sheet` (Kö B 15 okt): bänkskivans kaplista som eget blad, bitarnas konturer med mått, urtag (diskho/häll/blandarhål), stänkskivor, material, tjocklek; data finns i `worktopCutList()`.
 
 ---
 id: custom-slabs-in-every-material
@@ -12853,10 +12885,11 @@ markerad bär panelen för flera gruppens namn, **Yttermått** (bredd × djup ×
 
 ---
 id: bathroom-wet-room-objects
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, väggvy, badrum, bibliotek, facit, pelare-basal, carl-request]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## Våtrummets objekt: vägghängd WC, spolplatta, handdukstork, duschset, nisch, spegel
 
@@ -12891,6 +12924,8 @@ ett eget objekt tills [[object-host-relation]] binder den till WC:n. **Kvar på 
 (rektangel med reflexstreck, LED-list). I planen är en 20 mm låda bara ett streck: rita spegeln som
 hårfin rektangel med **glaslinjen** som en andra linje mot rummet, namn vid val. 3D-spegelyta är
 parkerad 3D-känsla.
+
+**Kö B 2026-10-15 (arbetshästen):** stängt. Spegeln i planen ritas nu som hårfin rektangel med glaslinje mot rummet (streckad, hänger över snittet; 242d5fe2). Nisch klar i `wall-niche-and-glass`. Rest: tvättställ nedsänkt i kommod och lampor på spegeln → `object-host-ceiling-and-bath`.
 
 ---
 id: plan-ceiling-lamps-cover-fixtures
@@ -12953,10 +12988,11 @@ flödesberäkning.
 
 ---
 id: object-library-intake-flow
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, bibliotek, objekt, verktyg, pelare-basal, carl-request]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## Nytt objekt i biblioteket på en kvart: ett flöde, en fil, ett test
 
@@ -12988,12 +13024,16 @@ bibliotekspanelen skickar det man sökte på till feedback-inkorgen (`send-feedb
 el-objekten (statiska symboler) in i samma mall, en bibliotekskategori för typbyte (element går inte att byta typ).
 **2026-10-14 natt (90c5a031):** el-symbolerna i väggvyn var svarta klossar för att Konva läser `fill="none"` som svart;
 rättat, och de gula fyllningarna (TV-uttag, taklampa) är papper/ton. Symbolerna är fortfarande statiska SVG, inte mallen.
+
+**Kö B 2026-10-15 (arbetshästen):** stängt efter steg 1 (mall, `object:sheet`, `library.test`, "Saknar du ett objekt?"). Rest: 3D-former per objekt, el-symbolerna in i mallen, typbyte → `object-library-3d-and-el-template`.
+
 ---
 id: object-host-relation
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, väggvy, 3d, objekt, architecture, facit, pelare-smart, pelare-basal]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## Objekt i objekt: en värd-relation så ugnen tar över skåpets front och lampan sitter på spegeln
 
@@ -13045,6 +13085,8 @@ vänster, höger och under mätt i värden (`hostGaps`/`moveInHost` i `objectHos
 högskåpets underkant, toppskåpet på kylen "under" = glipan över kylens topp. Skrivet mått flyttar barnet inom
 värden och aldrig ut ur den. Tipsraden säger "Mätt mot Högskåp 600". Enhetstest i `objectHost` (6), e2e-steg i
 `planner-object-host` test 1. **Kvar:** taket som värd (downlights).
+
+**Kö B 2026-10-15 (arbetshästen):** stängt efter steg 1–2 + avstånd mot värden. Rest: taket som värd (downlights, spotskena, sänkt tak) → `object-host-ceiling-and-bath`.
 
 ---
 id: elevation-dimension-chain-along-objects
@@ -13300,10 +13342,11 @@ vilken vägg.
 
 ---
 id: takeoff-from-the-drawing
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, estimering, offert, takeoff, pelare-smart, carl-request]
 created: 2026-10-13
+updated: 2026-10-15
 ---
 ## Mängdning ur ritningen: nettoväggyta, listmeter, antal per symbol och artikellista med firmans pris
 
@@ -13369,6 +13412,8 @@ firmans pris, kräver tabell per konto: beslut om modell), SmartEstimate per pun
 **Motbevisförsök:** finns räkningen redan någonstans i v2? Sökte takeoff/mängd/skirting/netArea i
 `editor/`, `details/`, `room-details/`: bara v1-panelen och den manuella avdragsrutan. Är "pris per
 objekt" en katalog i smyg? Nej om priset bor på firmans konto och är tomt tills firman fyller i det.
+
+**Kö B 2026-10-15 (arbetshästen):** tillbaka till todo. Steg 0–2 + offertdelen av 4 klara. Kvar: steg 3 (artikellista med FIRMANS pris; kräver beslut om modellen: pris per objektdefinition per konto) — tar också bänkskivan som post (från `cabinet-worktop-selectable`, `worktop-cut-list-sheet`); SmartEstimate per punkt för el/VVS. Beslutet tas på omdömesmodellen.
 
 ---
 id: phasing-existing-demolish-new
@@ -13629,10 +13674,11 @@ först när hon vill ha länken, dela eller se ett pris.
 
 ---
 id: import-hatch-as-floor-layer
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, import, vector, golv, pelare-smart, pelare-basal, carl-request]
 created: 2026-10-14
+updated: 2026-10-15
 ---
 ## Skrafferingar i en PDF blir golvlager, aldrig 640 000 väggkandidater
 
@@ -13741,12 +13787,16 @@ appen som gäst: Layout rev A → Flooring ger 9 rum med golv inkl. WC:ns klinke
 **Kvar:** golvbladet ensamt slår ihop Rum 1 + Rum 2 + korridor (inga dörrbågar på golvbladet; mönstrets gränser i
 dörröppningarna kunde skilja rummen), "FLOOR HEATING" går inte att läsa (texten är streck), legendrutorna på
 Jossis blad är för små för täthetsmasken (legendläsningen är byggd men oprövad på riktig text).
+
+**Kö B 2026-10-15 (arbetshästen):** stängt efter steg 1–3. Rest (forskning, ej beslutat): golvbladet ensamt slår ihop Rum 1 + 2 + korridor, legendrutorna för små för masken → antecknat på `import-corpus-and-evals`.
+
 ---
 id: import-confirmation-checklist
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, import, vector, raster, ux, pelare-basal, pelare-smart, carl-request]
 created: 2026-10-14
+updated: 2026-10-15
 ---
 ## Bekräftelsen vid import: allt vi hittade, grupperat som bladen, bocka av det du inte vill ha
 
@@ -13866,6 +13916,8 @@ skjutdörrar kräver nu ≥ 600 mm öppning (smalare = skåpfront). Antal rum 9 
 Korridor och Hall 2 avviker mot rev A för att planen är **ändrad** (rev A har en vägg mellan dem ~280 mm högre, rev E
 har tvättpelaren i korridoren) — inte ett läsfel; justera inga regler mot det. Nästa steg för rev E är ett eget facit.
 
+**Kö B 2026-10-15 (arbetshästen):** stängt efter steg 1–3 (register, balkong som eget rum, golvraden). Rest: steg 4 skissvägen in i samma dialog → antecknat på `import-objects-and-surfaces-translated-to-our-library`; rev E-felen → `import-rev-e-facit-and-facade-pocket`.
+
 ---
 id: show-menu-groups-and-detail
 status: todo
@@ -13942,10 +13994,11 @@ på. Korpusen (`evals/run-jossi-corpus.mjs`) kör alla grindar i ett kommando.
 
 ---
 id: import-elevation-to-wall-view
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, import, vector, väggvy, kök, badrum, pelare-smart, carl-request]
 created: 2026-10-14
+updated: 2026-10-15
 ---
 ## Jossis väggvyer (kök AA/BB, badrum AA–DD) in i väggvyn: kakelhöjd, skåp, höjder
 
@@ -13973,12 +14026,15 @@ befintliga underskåps höjd i stället för att lägga nya, Detail C (1:10). e2
 köksvy `e2e/fixtures/vaggvy-kok.pdf`): 4 överskåp + 4 underskåp i ritad storlek, inga speglar, Ångra tar bort.
 Granskning (oberoende agent) gav fem fynd i kvällens import, alla åtgärdade i a5d8081d.
 
+**Kö B 2026-10-15 (arbetshästen):** stängt efter steg 1–2 (kök 3/3, badrum 6/6, WC 5/5). Rest → nytt kort `import-elevation-pass-2`.
+
 ---
 id: planner-carl-test-2026-10-14-kvall
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, import, ux, bugfix, pelare-basal, pelare-visuell, carl-request]
 created: 2026-10-14
+updated: 2026-10-15
 ---
 ## Carls test av rev E i appen 14 okt kväll: sju fynd
 
@@ -14041,6 +14097,8 @@ Carl testade importen av Jossis blad i appen (skärmbilder 21:56–22:05). Statu
 - ✅ Bara planen (6f4cd527): säljplanens teckenförklaring, skalstock och sidhuvud blir inte väggar/rum.
 - Nya kort: `import-us-electrical-symbols`, `import-sale-plans-floor-and-junk`, `import-rev-e-facit-and-facade-pocket`,
   `demo-guest-underlay-not-saved`.
+
+**Kö B 2026-10-15 (arbetshästen):** stängt. Alla fynd ✅ utom 7c, som "Hela väggen" (23ea72dd) svarar på utan kärnändring; vill Carl ändå ha väggar genom T-korsningar blir det ett eget beslut. Säljplanernas motor → `import-sale-plans-floor-and-junk`.
 
 ---
 id: import-rev-e-facit-and-facade-pocket
@@ -14112,10 +14170,11 @@ projekt.
 
 ---
 id: planner-carl-test-2026-10-15-morgon
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, import, usertest, pelare-basal, pelare-visuell, pelare-smart]
 created: 2026-10-15
+updated: 2026-10-15
 ---
 ## Carls apptest 15 okt morgon: elva fynd (balkong, skjutdörr, skena, bänkskiva, import)
 
@@ -14179,6 +14238,7 @@ Loggat på arbetshästen, inget byggt än. **Typ:** B = bugg/exekvering (arbetsh
 9 → `ceiling-objects-hang-from-ceiling`, 4+5(D) → `spot-track-count-and-switch-from-lamp`,
 11 → `import-one-door-ask-and-suggest`. Kvar här: 3 (Carls omimport) och balkongdörrens bladtyp.
 
+**Kö B 2026-10-15 (arbetshästen):** stängt. Designfrågorna har egna kort (alla klara i kö A). Rest: punkt 3 (Carls omimport av rev E) och balkongdörrens bladtyp → todo-kort `carl-reimport-rev-e-and-balcony-door`.
 
 ---
 id: balcony-railing-and-rounded-corners
@@ -14269,10 +14329,11 @@ Ej gjort: klick på skivan i PLANEN (den ligger över skåpen och tar inte klick
 
 ---
 id: diy-object-is-a-board
-status: doing
+status: todo
 priority: P2
 tags: [floorplanner, kitchen, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
+updated: 2026-10-15
 ---
 ## Eget objekt = en skiva med material och tjocklek, inte en låda med mått
 
@@ -14305,6 +14366,8 @@ Biblioteket: "Platsbyggt" med Skiva · Skiva, rita formen · Hylla (`board_shelf
 Vakt: unit `boards.test.ts`; e2e `planner-board.spec.ts` (plywood ⇒ 18, 7 mm skrivs, hål i kaplistan, på väggen 1 200).
 **Kvar:** hålen ritas inte i plan/väggvy/3D än (bara data + kaplista) · "Skiva, rita formen" ger fortfarande en
 750 hög kropp (standardmåtten ändrades inte för att inte krympa befintliga ritningar; borde sätta 18 vid ritning).
+
+**Kö B 2026-10-15 (arbetshästen):** "Skiva, rita formen" ger nu en 18 mm skiva (1bfc2ae0; redan ritade ändras inte). Tillbaka till todo med en sak kvar: hålen ritas inte i plan/väggvy/3D (bara data + kaplista).
 
 ---
 id: cabinet-front-as-rows
@@ -14406,10 +14469,11 @@ Vakt: e2e `planner-spots-and-switch.spec.ts`. Ej gjort: klick på en båge i pla
 
 ---
 id: import-one-door-ask-and-suggest
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, import, ux, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
+updated: 2026-10-15
 ---
 ## En dörr in: "Ladda upp en ritning" läser, säger vad den tror och frågar bara när den är osäker
 
@@ -14479,12 +14543,15 @@ Vakt: unit `importMerge.test.ts` (6); e2e `planner-import-one-door` utökad (sam
 **Kvar:** fas 3 (mappen) · golden med Jossis fyra blad i följd går inte i repot (ritningarna är Carls) — täcks av
 fixture-e2e ovan · lager per import i en framtida Visa-meny (`show-menu-groups-and-detail`).
 
+**Kö B 2026-10-15 (arbetshästen):** tillbaka till todo, fas 1–2 ("värdet") klara och live. Kvar: fas 3 mappen, flera filer på en gång, två skalor nära ⇒ två knappar.
+
 ---
 id: room-type-field-and-rules
-status: doing
+status: todo
 priority: P1
 tags: [floorplanner, import, domain, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
+updated: 2026-10-15
 ---
 ## Rumstyp: ett fält, en regelfunktion, välgrundade förval, aldrig tvång
 
@@ -14543,6 +14610,8 @@ Vakt: unit `roomType.test.ts` (rev E 9+2 rum) + `planAreas.test.ts`; e2e `planne
 **Kvar:** storlek/läge som tips (minsta
 våtrum ⇒ wc, rummet med ytterdörren ⇒ hall: kräver ytterdörr-kunskap) · fas 2 våtrum + "Fyll i vanliga val"
 · fas 3 kök · `renovationPlan.ts`/`labels.ts`/`elevationImport.ts` gissar fortfarande själva (fas 2).
+
+**Kö B 2026-10-15 (arbetshästen):** tillbaka till todo, fas 1 klar och live. Nästa: fas 2 (våtrummen + "Fyll i vanliga val", och `renovationPlan.ts`/`labels.ts`/`elevationImport.ts` läser typen i stället för att gissa själva), fas 3 kök, storlek/läge som tips.
 
 ---
 id: wall-end-grips-detach-to-t
@@ -14634,3 +14703,90 @@ importen). Steg 4: ett rum utan väggar vid kanterna (`isWallFreeRoom`) får hö
 flyttar hörnet (snäpp), ytan räknas om. Vakt: e2e `planner-room-split.spec.ts` (dela ⇒ 2 rum, namnet kvar, gränsen
 1 mm; Ångra ⇒ 1; hörngrepp ändrar yta).
 Ej mätt: hur många av rev E:s rum som nu binds i appen (evalerna kör inte reconcilern) — värt en titt vid Carls test.
+
+---
+id: carl-review-3d-light-and-fronts
+status: todo
+priority: P2
+tags: [carl, floorplanner, 3d, pelare-visuell]
+created: 2026-10-15
+---
+## Carl: döm 3D-ljuset, taket och fronterna (byggt 13 okt, aldrig bedömt)
+
+Ur `planner-3d-daylight-and-ceiling` och `planner-3d-grammar-fronts` (Kö B 15 okt). Eval-grinden var "klar = Carl säger
+att det känns som ett rum". Titta på
+`~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-13-3d-dagsljus-tak/jamfor.html` (före/efter, tre kameror) och
+`fronter-i-3d.png` i samma mapp, eller öppna 3D på Furusundsgatans kök. Svara: känns det som ett rum? Om ja: kvar är
+handtag som geometri (nu målade på fronten), väderstreck ur verkligheten (planens överkant antas vara norr), tid på dygnet.
+Om nej: vad stör först.
+
+---
+id: carl-reimport-rev-e-and-balcony-door
+status: todo
+priority: P1
+tags: [carl, floorplanner, import, pelare-basal]
+created: 2026-10-15
+---
+## Carl: importera om rev E, och avgör balkongdörren
+
+Ur `planner-carl-test-2026-10-15-morgon` (Kö B 15 okt). (1) Carls projekt importerades före skjutdörrsigenkänningen
+gick live; importera Layout rev E igen och se att de fyra 710-dörrarna blir skjutdörrar. Titta samtidigt på 1 000 mm-
+slagdörren vid tvättnischen (x ≈ 2 980), ej verifierad mot ritningen. (2) Balkongdörren (omdömesfråga): glas gissas
+inte längre som dörr ("längst delad kant" pekade fel på rev E). Carl: dörr från VARDAGSRUM och RUM 2, Rum 1 och 3 bara
+fönster. Ledtråd i `balcony-railing-and-rounded-corners`: tunna väggar 55/58 mm mot just Rum 2/vardagsrum. Och
+bladtypen: slagdörr i glas, eller okänt? Tas på omdömesmodellen.
+
+---
+id: object-host-ceiling-and-bath
+status: todo
+priority: P2
+tags: [floorplanner, objekt, väggvy, 3d, pelare-smart, pelare-basal]
+created: 2026-10-15
+---
+## Värd-relationen steg 3: taket som värd, tvättställ i kommoden, lampor på spegeln
+
+Rest ur `object-host-relation` och `bathroom-wet-room-objects` (Kö B 15 okt). Relationen (`editor/objects/objectHost.ts`)
+och fronten som lämnar plats (`GrammarContext.cutouts`) finns. Kvar: (1) `host.kind: 'ceiling'`: downlights, spotskena och
+sänkt tak hänger i taket och följer det (`ceiling-objects-hang-from-ceiling` ritar dem redan från taklinjen, men utan
+relation); (2) tvättställ nedsänkt i kommodens skiva (urtag uppifrån, inte i fronten); (3) lampor på spegeln. Vakt:
+`objectHost`-unit + `planner-object-host` e2e utökad.
+
+---
+id: object-library-3d-and-el-template
+status: todo
+priority: P3
+tags: [floorplanner, bibliotek, 3d, el, pelare-visuell]
+created: 2026-10-15
+---
+## Objektbiblioteket: 3D-former, el-symbolerna i mallen, byta typ
+
+Rest ur `object-library-intake-flow` (Kö B 15 okt). (1) 3D-former per objekt: porslinet och handdukstorken är lådor med
+målad front. (2) El-symbolerna är statiska SVG, inte `grammarObject`-mallen, så de syns inte i `object:sheet` och har
+egna specialfall. (3) En bibliotekskategori för typbyte (ett element går inte att byta till ett annat element).
+
+---
+id: room-sheet
+status: todo
+priority: P2
+tags: [floorplanner, blad, pelare-basal, carl-request]
+created: 2026-10-15
+---
+## Rumsbladet: planen, alla väggvyer och takplanen för ett rum på en yta
+
+Rest ur `plan-sheets-as-filters` (Kö B 15 okt), Jossis Bathroom-blad som förebild. Ett rum: dess plan, varje väggvy och
+takplanen på ett blad, med mått på (Mått är av i Planritning, på i Rumsblad). Samma blad blir senare en sida i
+`sheet-export-with-title-block`. Också: skåp ritas streckade på Golv-bladet (Jossis golvblad), inte dolda eller tonade.
+
+---
+id: import-elevation-pass-2
+status: todo
+priority: P2
+tags: [floorplanner, import, vector, väggvy, pelare-smart]
+created: 2026-10-15
+---
+## Väggvyimporten, varv 2: rätt vägg vid lika långa, uppdatera befintliga skåp, fler föremål
+
+Rest ur `import-elevation-to-wall-view` (Kö B 15 okt). Kvar: vilken vy som är vilken vägg när två väggar är lika långa
+(snittmarkeringarna A–A i planen är streck), nischer, handdukstork, duschset, uttagens höjder ur vyn, Detail C (1:10).
+Att uppdatera befintliga underskåp i stället för att lägga nya är delvis löst av `importMerge.landOnWall` (samma vägg,
+överlapp ≥ 50 %); kolla höjdändringen. Mät i `evals/run-elevations.mjs`.
