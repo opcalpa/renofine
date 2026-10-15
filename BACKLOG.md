@@ -14863,3 +14863,32 @@ nästa kök är redan prissatt.
 **Carl avgör:** ja/nej till modellen, och två val: (a) firma först, profil som reserv (rekommenderat); (b) `hours_per_unit`
 på artikeln (rekommenderat, det är Bygglets artikelbegrepp).
 
+
+---
+id: import-doorless-thin-wall-plans
+status: todo
+priority: P2
+tags: [floorplanner, import, vector, pelare-basal, carl-request]
+created: 2026-10-15
+---
+## Arkitektplaner utan dörrsymboler och med tunna innerväggar ger 0 rum
+
+Carl 15 okt: Lazulis "LGHT 1601, alternativ planlösning" (`~/PA/Documents/Projekt/Renofine/Renomate Random/Floor plans/05
+Lägenhet 3 rok arkitektritning (Simon Crest).pdf`, 1:100/A3) importeras inte. Appen sa "Jag hittar varken rum eller
+väggvyer" och skyllde på fyllda väggar, vilket var fel (texten rättad 15 okt).
+
+**Uppmätt (arbetshästen, `evals/lab/strips.mjs <pdf> 100 out.svg`, gitignorerad):** 454 linjer, 297 väggremsor, 0 dörrar,
+**0 rum** vid både 1:20 och 1:100. Tre orsaker, i den ordning de slår:
+1. **Inga dörrsymboler alls.** Dörrarna är glipor i väggen, utan båge, blad eller tröskel. `detectPlan` behåller bara rum
+   som en dörr eller passage leder in i (`atDoor`), och en glipa utan båge lämnas öppen som passage (Carls beslut 08 okt),
+   så alla rum slängs. Prövat och backat: på ett blad utan en enda ritad dörr läsa glipan mellan två väggbitar i linje
+   + väggände mot tvärvägg som dörr ⇒ 2 rum (69 + 8 m², fel), eftersom 2 och 3 nedan står kvar.
+2. **Tunna innerväggar paras bara delvis.** Mellanväggarna (~70–95 mm vid 1:100) blir väggremsor på sina ställen och en
+   ensam grå linje på andra (väggen mellan sovrummen), så rummen läcker ihop även med dörrarna stängda.
+3. **Ritningshuvudets tabell blir väggremsor** (de flesta av de 297). Ofarligt för rummen, men brus för skalförslaget;
+   `mainPlan.ts` (legend/skalstock/sidhuvud) ska pröva det här bladet.
+
+**Förslag:** facit först (rita LGHT 1601 för hand i appen: 2 sovrum, hall, bad, kök/vardagsrum, altan), sedan (2) före
+(1): en vägg är också EN linje med en parallell partner inom 60–120 mm i 1:100; därefter gliporna som dörrar bara när bladet
+inte har en enda ritad dörr. Mät mot Jossi-korpusen (`node evals/run-jossi-corpus.mjs`, ska vara oförändrad) och mot de tio
+säljplanerna. Ramar och textfält är inte problemet här: planen hittas, det är innehållet som inte läses.

@@ -363,7 +363,7 @@ export const VectorImportDialog = ({
           <p className="text-sm" data-testid="drawing-kind-none">
             {t(
               'floormap.drawingImport.none',
-              'Jag hittar varken rum eller väggvyer i ritningen. Mäklarplaner ritar ofta väggarna som fyllda ytor, och dem kan jag inte läsa än. Lägg den som underlag, så kan du rita av den.'
+              'Jag hittar varken rum eller väggvyer i ritningen. Det händer när väggarna är fyllda ytor eller när dörrarna bara är glipor i väggen, och sådana ritningar kan jag inte läsa än. Lägg den som underlag, så kan du rita av den.'
             )}
           </p>
         ) : kind === 'elevation' && source ? (
