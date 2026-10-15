@@ -20,7 +20,7 @@ export const changelog: ChangelogEntry[] = [
   {
     date: "2026-10-15",
     title: "Rumstyp, balkonger och räcken",
-    description: "Varje rum vet nu om det är kök, badrum, sovrum, balkong och så vidare, gissat ur namnet eller det som står i rummet, och du kan alltid välja själv. En balkong ritas som en balkong: ett räcke med rundade hörn, inget golv i boytan och sin egen rad i teckenförklaringen. Räcke finns också som egen väggsort i Väggdetaljer. Ritningen gissar inte längre vilket glas som är balkongdörren; visar den inte det sägs det i stället.",
+    description: "Varje rum vet nu om det är kök, badrum, sovrum, balkong och så vidare, gissat ur namnet eller det som står i rummet, och du kan alltid välja själv. En balkong ritas som en balkong: ett räcke med rundade hörn, inget golv i boytan och sin egen rad i teckenförklaringen. Räcke finns också som egen väggsort i Väggdetaljer. Balkongdörren hittas där arkitekten ritar den som en enkel linje mellan fasaden och balkongen, också när den leder snett ut från rummet bredvid; glas med fönsterband gissas aldrig som dörr, och visar ritningen ingen dörr sägs det i stället.",
     tags: ["Canvas", "Nyhet"],
   },
   {

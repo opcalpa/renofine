@@ -14284,6 +14284,7 @@ alls i Rum 2:s/vardagsrummets vägg mot balkongerna. Därför: glas blir aldrig 
 öppning utan glas ≥ 600; annars fönster kvar + raden "Ingen balkongdörr på ritningen" i importbekräftelsen.
 Ledtråd för Fable (ej byggd): de tunna väggarna 55/58 mellan balkong och just Rum 2 resp. vardagsrummet (fasadfickan)
 ligger där dörrarna sitter. Labb: `evals/lab/balcony-rooms.mjs`.
+**Byggd 15 okt kväll (Fable):** ledtråden stämde, se `carl-reimport-rev-e-and-balcony-door` (regeln `glassLine`).
 **Följdfixar:** `probes`/`between` mätte på fel sida för väggar ritade "baklänges" (dir() vänder dem); ändrad
 väggtjocklek räknade inte om rummen (`touchesWalls` såg bara koordinater) — nu följer rummet insidan.
 Vakt: unit `railingLines.test.ts`, `balconyDoor.test.ts` (3 nya); e2e `planner-wall-kinds.spec.ts`.
@@ -14735,6 +14736,17 @@ slagdörren vid tvättnischen (x ≈ 2 980), ej verifierad mot ritningen. (2) Ba
 inte längre som dörr ("längst delad kant" pekade fel på rev E). Carl: dörr från VARDAGSRUM och RUM 2, Rum 1 och 3 bara
 fönster. Ledtråd i `balcony-railing-and-rounded-corners`: tunna väggar 55/58 mm mot just Rum 2/vardagsrum. Och
 bladtypen: slagdörr i glas, eller okänt? Tas på omdömesmodellen.
+
+**(2) löst 15 okt kväll (Fable, mätt på bladet):** Rum 1 och Rum 3 möter balkongen med fönsterband (fyra linjer); Rum 2
+och vardagsrummet möter den med EN tunn linje (100 mm) mellan fasadpelarens rundade ände och nästa fasad, snett ut
+från rummet: glasdörren sedd uppifrån, utan blad. Regel `glassLine` i `planWalls.ts`: en vägg utan öppning, ≥ 600 mm,
+som längs hela sin längd har balkongen på ena sidan och ett inomhusrum på den andra, och som är högst HÄLFTEN så tjock
+som den tjockaste väggen mellan samma balkong och rummen (fasaden, 306–360), är balkongdörren; längsta vinner. Rev E:
+1 081 mm mot Rum 2, 990 mm mot vardagsrummet, 0 balkonger utan dörr; rev E:s rum, korpusen, rev A, tio säljplaner och
+USA-setet oförändrade (A-101:s balkong förblir ärligt utan dörr). Skiss med lika tjocka väggar får ingen gissad dörr.
+Unit `balconyDoor.test.ts` (+2). **Bladtyp:** ritningen visar inget blad, så dörren läggs in som `balcony_door`
+(ritas med slag + glas); vill Carl ha skjutdörr byts den i Öppningsdetaljer. **Kvar här:** (1) Carls omimport och
+1 000-dörren vid tvättnischen.
 
 ---
 id: object-host-ceiling-and-bath

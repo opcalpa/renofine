@@ -73,6 +73,45 @@ test('an opening without glass toward the balcony is its door', () => {
   assert.equal(balconiesWithoutDoor, 0);
 });
 
+// Rev E's sawtooth corner: the balcony on the left, the room bulging out
+// beside it, and between them a single 100 mm line from the facade pier up
+// to the bulge's outer wall — the glass door seen from above, no leaf.
+const sawRoom = [{ x: 0, y: 300 }, { x: 2000, y: 300 }, { x: 2000, y: -1000 }, { x: 3500, y: -1000 }, { x: 3500, y: 300 }, { x: 6000, y: 300 }, { x: 6000, y: 4000 }, { x: 0, y: 4000 }];
+// The balcony floor meets the facade's outer face (else the facade grows to it and reads thick).
+const sawBalcony = (facadeMm: number) => [{ x: 400, y: -1500 }, { x: 2000, y: -1500 }, { x: 2000, y: 300 - facadeMm }, { x: 400, y: 300 - facadeMm }];
+// Walls sit face to the floor, whatever their thickness, so none grows to it.
+const sawHouse = (facadeMm: number, lineMm: number) => {
+  const h = facadeMm / 2;
+  return [
+    wall(0, 300 - h, 2000, 300 - h, facadeMm),
+    wall(3500, 300 - h, 6000, 300 - h, facadeMm),
+    wall(2000, -1000 - h, 3500, -1000 - h, facadeMm),
+    wall(3500 + h, -1000 - facadeMm, 3500 + h, 300, facadeMm),
+    wall(0, 4000 + h, 6000, 4000 + h, facadeMm),
+    wall(-h, 0, -h, 4000 + facadeMm, facadeMm),
+    wall(6000 + h, 0, 6000 + h, 4000 + facadeMm, facadeMm),
+    wall(2000, -1000, 2000, 300 - facadeMm, lineMm),
+    wall(350, 300 - facadeMm, 350, -1550, 100),
+    wall(350, -1550, 2050, -1550, 100),
+    wall(2050, -1550, 2050, -1000, 100),
+  ];
+};
+
+test('a thin line between the balcony and a room, where the facade is thick, is the balcony door drawn as glass', () => {
+  const { openings, balconiesWithoutDoor } = toPlanWalls(sawHouse(300, 100) as never, [], [], [sawRoom, sawBalcony(300)], [], [], undefined, [sawBalcony(300)]);
+  const door = openings.find((o) => o.kind === 'balcony_door');
+  assert.ok(door, JSON.stringify(openings));
+  // The line is welded to the wall centrelines either end, as in rev E (1 081 for a ~1 000 door).
+  assert.ok(door.widthMm >= 1000 && door.widthMm <= 1350, String(door.widthMm));
+  assert.equal(balconiesWithoutDoor, 0);
+});
+
+test('a sketch whose walls are all thin gets no guessed balcony door', () => {
+  const { openings, balconiesWithoutDoor } = toPlanWalls(sawHouse(100, 100) as never, [], [], [sawRoom, sawBalcony(100)], [], [], undefined, [sawBalcony(100)]);
+  assert.ok(!openings.some((o) => o.kind === 'balcony_door'), JSON.stringify(openings));
+  assert.equal(balconiesWithoutDoor, 1);
+});
+
 test("the balcony's outer edge is railing; the facade between room and balcony stays a wall", () => {
   const { walls, railings } = toPlanWalls(house as never, [], [], [room, balcony], [], [], undefined, [balcony]);
   const railingWalls = railings.map((i) => walls[i]);

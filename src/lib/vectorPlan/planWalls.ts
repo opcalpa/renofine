@@ -677,17 +677,22 @@ export function toPlanWalls(
 }
 
 const BALCONY_DOOR_MIN_MM = 600;
+/** A wall at most this share as thick as the facade beside it is glass drawn as a line. */
+const GLASS_LINE_SHARE = 0.5;
 const DOOR_KINDS: ReadonlySet<PlanOpening['kind']> = new Set(['door', 'sliding', 'balcony_door']);
 
 /**
  * A balcony is reached through a door, but a plan without door leaves draws
- * that door as glass in the facade, the same as a window. Glass is therefore
- * never guessed to be the door: in rev E the widest glass toward each balcony
- * was Rum 1's and Rum 3's window, while the doors are in Rum 2 and the living
- * room, whose glass the drawing does not show (Carl 2026-10-15; the room that
- * shares the longest edge was tried and points at the same wrong rooms).
- * Only an opening without glass (a gap in the wall) ≥ 600 mm becomes the
- * door. A balcony left without one is counted, and the import says so.
+ * that door as glass in the facade, the same as a window. Glass with panes
+ * is therefore never guessed to be the door: in rev E the widest glass toward
+ * each balcony was Rum 1's and Rum 3's window, while the doors are in Rum 2
+ * and the living room (Carl 2026-10-15; the room that shares the longest edge
+ * was tried and points at the same wrong rooms). What rev E does draw for
+ * those two doors is ONE thin line between the facade pier and the next
+ * facade, 100 mm against a 300–360 mm facade: a glass door seen from above,
+ * no leaf. So the door is an opening without glass (a gap in the wall)
+ * ≥ 600 mm, or else such a glass line (`glassLine`). A balcony left without
+ * one is counted, and the import says so.
  */
 function markBalconyDoors(
   openings: PlanOpening[],
@@ -705,10 +710,41 @@ function markBalconyDoors(
       if (o.kind !== 'passage' || o.widthMm < BALCONY_DOOR_MIN_MM || !toBalcony(o)) return;
       if (best < 0 || o.widthMm > out[best].widthMm) best = i;
     });
-    if (best >= 0) out[best] = { ...out[best], kind: 'balcony_door' };
+    if (best >= 0) {
+      out[best] = { ...out[best], kind: 'balcony_door' };
+      continue;
+    }
+    const line = glassLine(walls, out, indoor, balcony);
+    if (line >= 0) out.push({ wallIndex: line, t: 0.5, widthMm: len(walls[line]), kind: 'balcony_door' });
     else withoutDoor++;
   }
   return { openings: out, withoutDoor };
+}
+
+/**
+ * The wall that is the balcony door drawn as a line: it runs between the
+ * balcony and an indoor room along its whole length, holds no opening, is
+ * ≥ 600 mm, and is at most half as thick as the thickest wall between that
+ * balcony and the rooms (the facade). The longest such wall wins. A sketch
+ * whose walls are all alike has no thin one, so it stays without door rather
+ * than getting a guessed one.
+ */
+function glassLine(walls: PlanWall[], openings: PlanOpening[], indoor: Point[][], balcony: Point[]): number {
+  const opened = new Set(openings.map((o) => o.wallIndex));
+  const inRoom = (p: Point) => indoor.some((r) => insidePoly(p, r));
+  const divides = walls.map((w) =>
+    [0.25, 0.5, 0.75].every((t) => {
+      const [a, b] = probes(w, t);
+      return (insidePoly(a, balcony) && inRoom(b)) || (insidePoly(b, balcony) && inRoom(a));
+    })
+  );
+  const facadeMm = Math.max(0, ...walls.filter((_, i) => divides[i]).map((w) => w.thicknessMm));
+  let best = -1;
+  walls.forEach((w, i) => {
+    if (!divides[i] || opened.has(i) || len(w) < BALCONY_DOOR_MIN_MM || w.thicknessMm > facadeMm * GLASS_LINE_SHARE) return;
+    if (best < 0 || len(w) > len(walls[best])) best = i;
+  });
+  return best;
 }
 
 /** The points either side of a wall at `t` (0–1), just past its faces. */
