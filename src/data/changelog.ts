@@ -13,6 +13,36 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-10-15 ──
   {
     date: "2026-10-15",
+    title: "En knapp för att ladda upp en ritning",
+    description: "\"Ladda upp en ritning\" ersätter menyn med fem val. Planritning, väggvy, golv- eller elblad eller en vanlig bild: Renofine läser filen och säger vad den hittar, till exempel \"Det här är en planritning i 1:50 med 9 rum\", och frågar bara när det är oklart. En väggvy hittar själv väggen den hör till. Ritar man in samma sak två gånger uppdateras det som redan finns, och under Visning kan allt från en ritning tas bort i ett steg.",
+    tags: ["Canvas", "Import", "Nyhet"],
+  },
+  {
+    date: "2026-10-15",
+    title: "Rumstyp, balkonger och räcken",
+    description: "Varje rum vet nu om det är kök, badrum, sovrum, balkong och så vidare, gissat ur namnet eller det som står i rummet, och du kan alltid välja själv. En balkong ritas som en balkong: ett räcke med rundade hörn, inget golv i boytan och sin egen rad i teckenförklaringen. Räcke finns också som egen väggsort i Väggdetaljer. Ritningen gissar inte längre vilket glas som är balkongdörren; visar den inte det sägs det i stället.",
+    tags: ["Canvas", "Nyhet"],
+  },
+  {
+    date: "2026-10-15",
+    title: "Dela rum, och rum som följer väggarna",
+    description: "\"Dela rum\" drar en rumsgräns från vägg till vägg, till exempel mellan kök och vardagsrum, utan att bygga en vägg. Ett rum som inte följer sina väggar säger varför och visar glappet, och \"Stäng glappet\" lagar det. En markerad vägg har nu grepp vid ändarna som lossar den från hörnet eller sätter den mot en annan vägg.",
+    tags: ["Canvas", "Förbättring"],
+  },
+  {
+    date: "2026-10-15",
+    title: "Köket: skåpfronter i rader och bänkskivans undantag",
+    description: "Ett underskåps front är nu rader du väljer själv, lådor och dörrar i valfri ordning, och höjden drar du i väggvyn. Bänkskivan följer fortfarande skåpen, men ett skåp kan sakna skiva, utsticken säger vad de betyder och Mängder räknar lådorna.",
+    tags: ["Canvas", "Förbättring"],
+  },
+  {
+    date: "2026-10-15",
+    title: "Skivor, lampor och spottar",
+    description: "Det egna objektet heter nu Skiva: välj material (plywood, MDF, spånskiva, trä, sten, stål) så följer tjockleken med, lägg den liggande, på kant eller som hylla på väggen, och få en kaplista med hål och urtag. Taklampor, downlights och spotskenor hänger från taket i väggvyn, en skena kan få fler spottar och en lampa kan själv välja sin brytare.",
+    tags: ["Canvas", "Nyhet"],
+  },
+  {
+    date: "2026-10-15",
     title: "Pelare och öppen spis att placera på ritningen",
     description: "Under Byggdelar bland objekten finns nu en rund pelare, en halvrund pelare som står mot väggen och en öppen spis, både mot vägg och i hörn. Ändrar du måtten behåller pelaren sin runda form, och i 3D syns den som en riktig pelare i stället för en låda.",
     tags: ["Canvas", "Nyhet"],
