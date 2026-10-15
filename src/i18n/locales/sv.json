@@ -2619,7 +2619,18 @@
         "west": "väster"
       },
       "elevation_one": "Det här är en väggvy, väggen sedd rakt framifrån, med kakel och skåp i ritad storlek.",
-      "elevation_other": "Det här är väggvyer: {{count}} väggar sedda rakt framifrån, med kakel och skåp i ritad storlek."
+      "elevation_other": "Det här är väggvyer: {{count}} väggar sedda rakt framifrån, med kakel och skåp i ritad storlek.",
+      "samePlan": "Den här planen finns redan här (passar {{fit}} %). Hela ritningen igen ger dubbla väggar och rum: välj en ny plan, eller lägg bara golvet och elen på den du har."
+    },
+    "imports": {
+      "title": "Importerade ritningar",
+      "unnamed": "ritningen",
+      "parts_one": "{{count}} del",
+      "parts_other": "{{count}} delar",
+      "remove": "Ta bort allt",
+      "removeHint": "Tar bort väggar, rum, objekt och zoner som ritningen lade in. Golv som sattes på rum du redan hade står kvar.",
+      "removeStep": "Ta bort ritningen",
+      "removed": "Allt från \"{{name}}\" är borttaget"
     }
   },
   "canvas": {
@@ -9589,7 +9600,7 @@
     "tiles": "Kakel från golvet till {{mm}} mm, på den här sidan av väggen",
     "upper": "{{n}} överskåp i ritad storlek och höjd",
     "lower": "{{base}} underskåp och {{tall}} högskåp i ritad storlek",
-    "lowerHint": "Väggen har redan {{n}} saker på golvet: bocka i bara om de ska läggas till",
+    "lowerHint": "Väggen har redan {{n}} saker på golvet. Där ritningen har ett skåp byts det som står där mot ritningens mått och sort, inget läggs dubbelt.",
     "empty": "Vyn har inget kakel och inga skåp som går att läsa.",
     "apply": "Lägg på väggen",
     "undo": "Vägg ur ritning",

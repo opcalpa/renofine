@@ -88,6 +88,8 @@ export interface DrawingSource {
 const MIN_LINES = 20;
 /** A sheet lying on the drawn plan this well is that plan's floor or electrical: laid there by default. */
 const SURE_FIT = 0.8;
+/** This well, it is the same plan read again. */
+const SAME_PLAN_FIT = 0.95;
 
 const m2 = (mm2: number) => Math.round(mm2);
 
@@ -249,7 +251,7 @@ export const VectorImportDialog = ({
   const placeFloor = () => {
     if (!overlay) return;
     const { shapes, currentPlanId } = useFloorMapStore.getState();
-    const n = commitFloorOverlay(overlay, shapes.filter((s) => s.planId === currentPlanId), t('floormap.vectorImport.floorUndo', 'Golv ur ritningen'), currentPlanId || undefined);
+    const n = commitFloorOverlay(overlay, shapes.filter((s) => s.planId === currentPlanId), t('floormap.vectorImport.floorUndo', 'Golv ur ritningen'), currentPlanId || undefined, source?.name);
     toast.success(
       n.electrical && !n.rooms
         ? t('floormap.vectorImport.elAdded', 'Lade in {{electrical}} el-objekt ur ritningen', n)
@@ -293,6 +295,7 @@ export const VectorImportDialog = ({
       viewCenter: viewCenter(),
       underlay: underlay ?? undefined,
       undoLabel: t('floormap.readWallsFromPdf', 'Läs väggar ur PDF'),
+      importName: source.name,
       roomFallbackName,
       skipFixtureKinds: skippedKinds(findings, unticked),
       floor: page.floor,
@@ -451,6 +454,11 @@ export const VectorImportDialog = ({
               </RadioGroup>
             )}
 
+            {!floorOnly && overlay && overlay.fit >= SAME_PLAN_FIT && (
+              <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="vector-import-same-plan">
+                {t('floormap.drawingImport.samePlan', 'Den här planen finns redan här (passar {{fit}} %). Hela ritningen igen ger dubbla väggar och rum: välj en ny plan, eller lägg bara golvet och elen på den du har.', { fit: Math.round(overlay.fit * 100) })}
+              </p>
+            )}
             {!floorOnly && (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox

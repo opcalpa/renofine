@@ -28,6 +28,7 @@ import { useMeasurement } from '@/contexts/MeasurementContext';
 import { useFloorMapStore } from '../store';
 import { getShapeObjectCategory } from '../objectLibrary';
 import { WORK_CATEGORY_LABELS } from '@/lib/workCategories';
+import { ImportedDrawings } from './ImportedDrawings';
 
 const GRID_INTERVAL_OPTIONS = [
   { value: 50, labelKey: 'canvas.gridFine' },
@@ -187,7 +188,7 @@ export const ViewSettingsPopover = () => {
               </Label>
               {presentObjectCategories.map((cat) => {
                 const [labelKey, fallback] =
-                  WORK_CATEGORY_LABELS[cat] ?? [`roomItems.cat${cat}`, cat];
+                  WORK_CATEGORY_LABELS[cat] ?? [`objectLibrary.categories.${cat}`, cat];
                 return (
                   <div key={cat} className="flex items-center justify-between">
                     <Label htmlFor={`v2-show-cat-${cat}`} className="text-sm font-normal">
@@ -225,6 +226,8 @@ export const ViewSettingsPopover = () => {
               ))}
             </div>
           </div>
+
+          <ImportedDrawings />
         </div>
       </PopoverContent>
     </Popover>

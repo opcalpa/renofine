@@ -167,6 +167,8 @@ export interface FloorZone {
   layout?: FloorLayout | null;
   /** The floor's colour as bought (code, make); the hex is `tint`. */
   paint?: PaintSpec | null;
+  /** Laid by a drawing's import: "Ta bort allt från ritningen" takes it out again. */
+  importId?: string;
 }
 
 export interface FloorMapShape {

@@ -17,6 +17,8 @@ import type { WallSideKey } from '../editor/geometry/wallSides';
 import { execute } from '../editor/core/commands';
 import { commit, transaction } from '../editor/core/executor';
 import { cabinetShapes, countBoxes, FIT_SHARE, isWet, matchViews, type HostAt, type ViewMatch } from './elevationImport';
+import { landOnWall } from '../editor/importMerge';
+import { useFloorMapStore } from '../store';
 
 const mmText = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
 const BAND_SHARE = 0.5;
@@ -63,7 +65,8 @@ export function ElevationImportDialog({
     setChosen(0);
     setTiles(true);
     setUpper(true);
-    setLower(standingOnWall === 0);
+    // What already stands where the drawing has a cabinet is updated, not doubled: safe to tick.
+    setLower(true);
   }, [open, standingOnWall]);
 
   useEffect(() => {
@@ -104,14 +107,21 @@ export function ElevationImportDialog({
     if (!match) return;
     const label = t('elevationImport.undo', 'Vägg ur ritning');
     const kinds = new Set<'base' | 'wall' | 'tall'>([...(upper ? (['wall'] as const) : []), ...(lower ? (['base', 'tall'] as const) : [])]);
-    const cabinets = cabinetShapes(match.view, kinds, { hostAt, planId, roomId, zIndex: 100, vanityName: t('elevationImport.vanity', 'Kommod') });
+    const importId = `elevation-import-${Date.now()}`;
+    const cabinets = cabinetShapes(match.view, kinds, { hostAt, planId, roomId, zIndex: 100, vanityName: t('elevationImport.vanity', 'Kommod') }).map((c) => ({
+      ...c,
+      metadata: { ...c.metadata, importId, importName: fileName ?? undefined },
+    }));
+    // Koppla före skapa: the plan's module where the view draws a tall cabinet becomes that cabinet.
+    const landing = landOnWall(cabinets, useFloorMapStore.getState().shapes);
     transaction(label, () => {
       if (tiles && tileMm) {
         const current = wall.sides?.[side] ?? {};
         const sides = { ...wall.sides, [side]: { ...current, lower: { material: 'tile' as const, heightMM: tileMm, color: current.lower?.color ?? null } } };
         execute('shape.update', { id: wall.id, updates: { sides } });
       }
-      if (cabinets.length) commit(label, cabinets.map((shape) => ({ op: 'add' as const, shape })));
+      if (landing.add.length) commit(label, landing.add.map((shape) => ({ op: 'add' as const, shape })));
+      for (const u of landing.update) execute('shape.update', u);
     });
     toast.success(
       t('elevationImport.done', 'Väggen har fått {{what}} ur ritningen', {
@@ -214,7 +224,7 @@ export function ElevationImportDialog({
                       </span>
                       {standingOnWall > 0 && (
                         <span className="text-xs text-muted-foreground">
-                          {t('elevationImport.lowerHint', 'Väggen har redan {{n}} saker på golvet: bocka i bara om de ska läggas till', { n: standingOnWall })}
+                          {t('elevationImport.lowerHint', 'Väggen har redan {{n}} saker på golvet. Där ritningen har ett skåp byts det som står där mot ritningens mått och sort, inget läggs dubbelt.', { n: standingOnWall })}
                         </span>
                       )}
                     </span>

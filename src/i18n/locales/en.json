@@ -3260,7 +3260,18 @@
         "west": "west"
       },
       "elevation_one": "This is a wall elevation, the wall seen straight on, with tiles and cabinets at drawn size.",
-      "elevation_other": "These are wall elevations: {{count}} walls seen straight on, with tiles and cabinets at drawn size."
+      "elevation_other": "These are wall elevations: {{count}} walls seen straight on, with tiles and cabinets at drawn size.",
+      "samePlan": "This plan is already here ({{fit}} % fit). The whole drawing again gives double walls and rooms: choose a new plan, or lay only the floor and electrics on the one you have."
+    },
+    "imports": {
+      "title": "Imported drawings",
+      "unnamed": "the drawing",
+      "parts_one": "{{count}} part",
+      "parts_other": "{{count}} parts",
+      "remove": "Remove all",
+      "removeHint": "Removes the walls, rooms, objects and zones the drawing added. Floors set on rooms you already had stay.",
+      "removeStep": "Remove the drawing",
+      "removed": "Everything from \"{{name}}\" is removed"
     }
   },
   "canvas": {
@@ -9589,7 +9600,7 @@
     "tiles": "Tiles from the floor up to {{mm}} mm, on this side of the wall",
     "upper": "{{n}} wall cabinets at their drawn size and height",
     "lower": "{{base}} base cabinets and {{tall}} tall cabinets at their drawn size",
-    "lowerHint": "The wall already has {{n}} things on the floor: tick only if these should be added",
+    "lowerHint": "The wall already has {{n}} things on the floor. Where the drawing has a cabinet, what stands there takes the drawing's size and kind; nothing is doubled.",
     "empty": "The view has no tiles or cabinets that can be read.",
     "apply": "Put on the wall",
     "undo": "Wall from drawing",

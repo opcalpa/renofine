@@ -74,6 +74,8 @@ const OBJECT_FOR: Record<FixtureKind, string> = {
 
 export interface VectorImportOptions {
   candidate: ScaleCandidate;
+  /** The file's name: lists the import under Visning, where all it added can be taken out. */
+  importName?: string;
   labels: RoomLabel[];
   /** World point the plan is centred on. */
   viewCenter: { x: number; y: number };
@@ -158,6 +160,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   // imported a home wants to grab ONE wall. The import id only tags where the
   // shapes came from; undo is one step because the commit is one.
   const importId = `vector-import-${Date.now()}`;
+  const importName = opts.importName;
 
   const { plan, names, floors, electrical } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor, opts.lines);
 
@@ -180,8 +183,8 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
     area: parseFloat((room.areaMm2 / 1e6).toFixed(2)),
     zIndex: -10,
     // The drawing tells a balcony by its shape, not its name: chosen, so a renamed one stays outdoors (roomRules).
-    metadata: { source: 'vector-pdf', importId, ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}) },
-    ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }))),
+    metadata: { source: 'vector-pdf', importId, importName, ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}) },
+    ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }), importId)),
   }));
 
   // A balcony's outer edge is its railing, drawn as thick as the drawing has it so the m² stay.
@@ -194,7 +197,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
     thicknessMM: w.thicknessMm,
     heightMM: railings.has(i) ? RAILING_HEIGHT_MM : WALL_HEIGHT_MM,
     strokeColor: '#374151',
-    metadata: { lengthMM: Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1)), importId, ...(railings.has(i) ? { wallKind: 'railing' } : {}) },
+    metadata: { lengthMM: Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1)), importId, importName, ...(railings.has(i) ? { wallKind: 'railing' } : {}) },
   }));
 
   const layer: FloorMapShape[] = underlay
@@ -217,7 +220,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
           locked: true,
           zIndex: Math.min(-100, ...store.shapes.map((s) => (s.zIndex ?? 0) - 1)),
           name: underlay.name,
-          metadata: { source: 'vector-pdf', importId, scaleCalibrated: true },
+          metadata: { source: 'vector-pdf', importId, importName, scaleCalibrated: true },
         },
       ]
     : [];
@@ -239,6 +242,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
     skip: new Set(opts.skipElKinds ?? []),
   });
 
+  for (const s of [...objects, ...el]) s.metadata = { ...s.metadata, importName };
   let doors = 0, passages = 0, windows = 0;
   const before = new Set(useFloorMapStore.getState().shapes.map((s) => s.id));
   transaction(opts.undoLabel, () => {
@@ -278,11 +282,15 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
  * pattern and state a person would pick there, so the panel, the floor legend
  * and 3D read an imported floor exactly like a hand-set one.
  */
-export function floorFields(floor: RoomFloor | undefined, toWorld: (p: { x: number; y: number }) => { x: number; y: number }): Partial<FloorMapShape> {
+export function floorFields(
+  floor: RoomFloor | undefined,
+  toWorld: (p: { x: number; y: number }) => { x: number; y: number },
+  importId?: string,
+): Partial<FloorMapShape> {
   if (!floor || (!floor.floor && !floor.zones.length)) return {};
   const facts = (f: FloorFacts) => ({ material: f.material, tint: resolveFloorTint(f.material), pattern: f.pattern, state: f.state });
   const own = floor.floor ? facts(floor.floor) : null;
-  const zones: FloorZone[] = floor.zones.map((z) => ({ id: uuidv4(), points: z.points.map(toWorld), label: zoneLabel(z), ...facts(z.facts) }));
+  const zones: FloorZone[] = floor.zones.map((z) => ({ id: uuidv4(), points: z.points.map(toWorld), label: zoneLabel(z), ...facts(z.facts), ...(importId ? { importId } : {}) }));
   return {
     // A sheet that says nothing about the material (a bare grey tone) leaves the
     // room's own material alone and only says what happens to the floor.

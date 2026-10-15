@@ -1940,10 +1940,21 @@
         "west": "ouest"
       },
       "elevation_one": "C'est une élévation, le mur vu de face, avec carrelage et meubles à la taille dessinée.",
-      "elevation_other": "Ce sont des élévations : {{count}} murs vus de face, avec carrelage et meubles à la taille dessinée."
+      "elevation_other": "Ce sont des élévations : {{count}} murs vus de face, avec carrelage et meubles à la taille dessinée.",
+      "samePlan": "Ce plan est déjà là ({{fit}} %). Tout le dessin à nouveau double murs et pièces : choisissez un nouveau plan, ou posez seulement sol et électricité sur l'existant."
     },
     "underlayPicker": {
       "uploadLocal": "Importer depuis l'ordinateur"
+    },
+    "imports": {
+      "title": "Plans importés",
+      "unnamed": "le plan",
+      "parts_one": "{{count}} élément",
+      "parts_other": "{{count}} éléments",
+      "remove": "Tout supprimer",
+      "removeHint": "Supprime murs, pièces, objets et zones ajoutés par le plan. Les sols posés sur vos pièces existantes restent.",
+      "removeStep": "Supprimer le plan",
+      "removed": "Tout ce qui vient de \"{{name}}\" est supprimé"
     }
   },
   "heating": {
@@ -8750,7 +8761,7 @@
     "tiles": "Carrelage du sol jusqu'à {{mm}} mm, de ce côté du mur",
     "upper": "{{n}} meubles hauts à leur taille et hauteur dessinées",
     "lower": "{{base}} meubles bas et {{tall}} colonnes à leur taille dessinée",
-    "lowerHint": "Le mur a déjà {{n}} éléments au sol : cochez seulement s'il faut les ajouter",
+    "lowerHint": "Le mur a déjà {{n}} éléments au sol. Là où le dessin a un meuble, l'existant prend sa taille et son type ; rien n'est doublé.",
     "empty": "La vue n'a ni carrelage ni meubles lisibles.",
     "apply": "Poser sur le mur",
     "undo": "Mur depuis le plan",

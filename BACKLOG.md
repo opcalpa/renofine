@@ -14419,6 +14419,18 @@ vector-import, elevation-import/multiselect).
 **Ej gjort i fas 1:** två skalor nära ⇒ två knappar (suggestScale säger inte hur säker den är; Jossis Layout har 9
 rum vid 1:20 och 11 vid 1:25 men modulerna avgör) · flera filer på en gång · "Lägg på den väggen / Välj vägg" när
 ingen vägg passar (visar närmaste med skillnad i %).
+**Fas 2 klar (15 okt).** `editor/importMerge.ts`: `landOnWall` (väggvyns skåp: samma vägg, samma nivå — golv/hängd
+skiljs vid 600 — överlapp ≥ 50 % längs väggen, bara inredningskategorier ⇒ uppdatera samma id, användarens data
+kvar), `landByPosition` (el-symboler: samma objekt inom 300 mm), `landZones` (zon där en ny landar ersätts). Väggvyn
+och golv/el-läget går genom dem; "Underskåp" förbockat nu när inget dubbleras. `importId` + `importName` på allt
+importerat (plan, objekt, el, väggvyns skåp, golvzoner `FloorZone.importId`). Visning → "Importerade ritningar"
+(`ImportedDrawings.tsx`, `importsOnPlan`): fil, datum, antal delar, "Ta bort allt" = ett ångrasteg (zoner ur rum
+tas, golv på befintliga rum står kvar, sagt i hinten). Samma plan igen (passning ≥ 0,95) i helritningsläge ⇒ gul
+rad "Den här planen finns redan här…". Följdfix: Visa objekt visade "furniture" oöversatt.
+Vakt: unit `importMerge.test.ts` (6); e2e `planner-import-one-door` utökad (samma väggvy två gånger ⇒ 8 skåp, inte
+16; Ta bort allt på väggvyn ⇒ 0 skåp, väggarna kvar; Ångra ⇒ 8).
+**Kvar:** fas 3 (mappen) · golden med Jossis fyra blad i följd går inte i repot (ritningarna är Carls) — täcks av
+fixture-e2e ovan · lager per import i en framtida Visa-meny (`show-menu-groups-and-detail`).
 
 ---
 id: room-type-field-and-rules

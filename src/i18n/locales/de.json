@@ -1940,10 +1940,21 @@
         "west": "Westen"
       },
       "elevation_one": "Das ist eine Wandansicht, die Wand von vorn, mit Fliesen und Schränken in gezeichneter Größe.",
-      "elevation_other": "Das sind Wandansichten: {{count}} Wände von vorn, mit Fliesen und Schränken in gezeichneter Größe."
+      "elevation_other": "Das sind Wandansichten: {{count}} Wände von vorn, mit Fliesen und Schränken in gezeichneter Größe.",
+      "samePlan": "Dieser Plan ist schon hier ({{fit}} % Passung). Die ganze Zeichnung noch einmal ergibt doppelte Wände und Räume: wähle einen neuen Plan oder lege nur Boden und Elektrik auf den vorhandenen."
     },
     "underlayPicker": {
       "uploadLocal": "Vom Computer hochladen"
+    },
+    "imports": {
+      "title": "Importierte Zeichnungen",
+      "unnamed": "die Zeichnung",
+      "parts_one": "{{count}} Teil",
+      "parts_other": "{{count}} Teile",
+      "remove": "Alles entfernen",
+      "removeHint": "Entfernt Wände, Räume, Objekte und Zonen, die die Zeichnung eingefügt hat. Böden auf vorhandenen Räumen bleiben.",
+      "removeStep": "Zeichnung entfernen",
+      "removed": "Alles aus \"{{name}}\" ist entfernt"
     }
   },
   "heating": {
@@ -8750,7 +8761,7 @@
     "tiles": "Fliesen vom Boden bis {{mm}} mm, auf dieser Wandseite",
     "upper": "{{n}} Hängeschränke in gezeichneter Größe und Höhe",
     "lower": "{{base}} Unterschränke und {{tall}} Hochschränke in gezeichneter Größe",
-    "lowerHint": "Die Wand hat schon {{n}} Dinge am Boden: nur anhaken, wenn diese dazukommen sollen",
+    "lowerHint": "Die Wand hat schon {{n}} Dinge auf dem Boden. Wo die Zeichnung einen Schrank hat, übernimmt das Vorhandene Maß und Art der Zeichnung; nichts wird doppelt.",
     "empty": "Die Ansicht hat keine lesbaren Fliesen oder Schränke.",
     "apply": "Auf die Wand legen",
     "undo": "Wand aus Zeichnung",

@@ -22,6 +22,10 @@ import type { PageLines } from '@/lib/vectorPlan/segments';
 import type { ElReading } from '@/lib/vectorPlan/symbols';
 import type { PlanWall } from '@/lib/vectorPlan/planWalls';
 import { countElectrical, electricalShapes, readSheetElectrical } from './electricalImport';
+import { landByPosition, landZones } from './importMerge';
+
+/** Half a cabinet module: an object of the same kind this close is the one already there. */
+const SAME_SPOT_MM = 300;
 
 type Pt = { x: number; y: number };
 
@@ -89,25 +93,36 @@ export function previewFloorOverlay(
  * (that is what the sheet says); zones drawn by hand stay and the sheet's are
  * added beside them.
  */
-export function commitFloorOverlay(preview: FloorOverlayPreview, planShapes: FloorMapShape[], undoLabel: string, planId?: string): { rooms: number; electrical: number } {
+export function commitFloorOverlay(
+  preview: FloorOverlayPreview,
+  planShapes: FloorMapShape[],
+  undoLabel: string,
+  planId?: string,
+  importName?: string,
+): { rooms: number; electrical: number } {
   const toWorld = (p: Pt) => ({ x: mmToWorld(p.x + preview.shift.dx), y: mmToWorld(p.y + preview.shift.dy) });
-  const el = electricalShapes(preview.electrical, {
+  const importId = `sheet-import-${Date.now()}`;
+  const read = electricalShapes(preview.electrical, {
     toPlan: (p) => ({ x: p.x * preview.mmPerPt + preview.shift.dx, y: p.y * preview.mmPerPt + preview.shift.dy }),
     mmPerPt: preview.mmPerPt,
     X: mmToWorld,
     Y: mmToWorld,
     planId,
-    importId: `sheet-import-${Date.now()}`,
+    importId,
     zIndex: Math.max(99, ...planShapes.filter((s) => s.type !== 'room').map((s) => s.zIndex ?? 0)),
     planWalls: planWallsMm(planShapes),
     wallShapes: wallShapes(planShapes),
   });
+  for (const s of read) s.metadata = { ...s.metadata, importName };
+  // Koppla före skapa: the same sheet read again, or a lamp already drawn there, updates instead of doubling.
+  const el = landByPosition(read, planShapes, mmToWorld(SAME_SPOT_MM));
   transaction(undoLabel, () => {
-    if (el.length) commit(undoLabel, el.map((shape) => ({ op: 'add' as const, shape })));
+    if (el.add.length) commit(undoLabel, el.add.map((shape) => ({ op: 'add' as const, shape })));
+    for (const u of el.update) execute('shape.update', u);
     for (const { id, floor } of preview.rooms) {
       const room = planShapes.find((s) => s.id === id);
-      const updates = floorFields(floor, toWorld);
-      if (updates.floorZones && room?.floorZones?.length) updates.floorZones = [...room.floorZones, ...updates.floorZones];
+      const updates = floorFields(floor, toWorld, importId);
+      if (updates.floorZones && room?.floorZones?.length) updates.floorZones = landZones(room.floorZones, updates.floorZones, mmToWorld(SAME_SPOT_MM));
       execute('shape.update', { id, updates });
       // A room linked to its record keeps its floor there too (Golvdetaljer does
       // the same), or the record's empty floor_spec would wipe it on reload.
@@ -122,5 +137,5 @@ export function commitFloorOverlay(preview: FloorOverlayPreview, planShapes: Flo
       }
     }
   });
-  return { rooms: preview.rooms.length, electrical: el.length };
+  return { rooms: preview.rooms.length, electrical: el.add.length + el.update.length };
 }

@@ -1940,10 +1940,21 @@
         "west": "oeste"
       },
       "elevation_one": "Es un alzado, la pared vista de frente, con azulejos y muebles a tamaño dibujado.",
-      "elevation_other": "Son alzados: {{count}} paredes vistas de frente, con azulejos y muebles a tamaño dibujado."
+      "elevation_other": "Son alzados: {{count}} paredes vistas de frente, con azulejos y muebles a tamaño dibujado.",
+      "samePlan": "Este plano ya está aquí ({{fit}} %). Todo el dibujo otra vez duplica paredes y estancias: elige un plano nuevo o pon solo el suelo y la electricidad en el que tienes."
     },
     "underlayPicker": {
       "uploadLocal": "Subir desde el ordenador"
+    },
+    "imports": {
+      "title": "Planos importados",
+      "unnamed": "el plano",
+      "parts_one": "{{count}} parte",
+      "parts_other": "{{count}} partes",
+      "remove": "Quitar todo",
+      "removeHint": "Quita las paredes, estancias, objetos y zonas que añadió el plano. Los suelos puestos en estancias que ya tenías se quedan.",
+      "removeStep": "Quitar el plano",
+      "removed": "Todo lo de \"{{name}}\" se ha quitado"
     }
   },
   "heating": {
@@ -8750,7 +8761,7 @@
     "tiles": "Azulejos desde el suelo hasta {{mm}} mm, en este lado de la pared",
     "upper": "{{n}} muebles altos a su tamaño y altura dibujados",
     "lower": "{{base}} muebles bajos y {{tall}} columnas a su tamaño dibujado",
-    "lowerHint": "La pared ya tiene {{n}} cosas en el suelo: marca solo si se deben añadir",
+    "lowerHint": "La pared ya tiene {{n}} cosas en el suelo. Donde el dibujo tiene un mueble, lo que hay toma su tamaño y tipo; nada se duplica.",
     "empty": "La vista no tiene azulejos ni muebles legibles.",
     "apply": "Poner en la pared",
     "undo": "Pared desde plano",
