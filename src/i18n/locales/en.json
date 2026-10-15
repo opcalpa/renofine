@@ -9549,7 +9549,10 @@
     "done": "Done",
     "unlink": "Unlink",
     "linkHint": "Click the lights on the plan. Click again to unlink.",
-    "lightHint": "Select the switch and press \"Link lights\" to link this light."
+    "lightHint": "Select the switch and press \"Link lights\" to link this light.",
+    "choose": "Choose switch",
+    "chooseHint": "Click the switch on the plan. Click again to unlink.",
+    "lightHint2": "Press \"Choose switch\" and click the switch that turns this light on."
   },
   "elLegend": {
     "title": "Legend",
@@ -9576,7 +9579,8 @@
     "help": "Counted from the drawing. Change walls, openings or cabinets and it recounts.",
     "railing": "Railing",
     "railingShort": "railing",
-    "drawers": "Drawers in the cabinets"
+    "drawers": "Drawers in the cabinets",
+    "spots": "Spots on tracks"
   },
   "groupCutList": {
     "outer": "Outer size",
@@ -9708,5 +9712,14 @@
     "addCircle": "Round hole",
     "addRect": "Rectangular cut-out",
     "holesHint": "The hole's centre, from the board's left end and the edge nearest you. Goes into the cut list."
+  },
+  "spots": {
+    "row": "Spots",
+    "value": "{{count}} · one per {{mm}} mm",
+    "fewer": "One spot fewer",
+    "more": "One more spot",
+    "auto": "One per 400 mm",
+    "setHint": "The count stays when the track gets longer or shorter; the spacing is recalculated.",
+    "autoHint": "Follows the length: one spot per 400 mm. Change the count and it stays."
   }
 }

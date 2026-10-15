@@ -24,6 +24,7 @@ import { frontHeightOf, frontIsChoice, frontRowsOf } from '../../objectLibrary/g
 import { drawerCount } from '../../objectLibrary/grammar/frontRows';
 import { keepsDoors } from '../objects/cabinetDefaults';
 import { objectSize } from '../objects/objectSize';
+import { trackSpots } from '../objects/trackSpots';
 
 type Pt = { x: number; y: number };
 type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
@@ -78,6 +79,8 @@ export interface RoomTakeoff {
   objects: ObjectCount[];
   /** Drawers in the room's cabinets: bought one by one, runners and all. */
   drawers: number;
+  /** Spots on the room's tracks: bought one by one. */
+  spots: number;
 }
 
 /** Openings a skirting board stops at; a window leaves the floor alone. */
@@ -217,10 +220,12 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
 
   const byDef = new Map<string, ObjectCount>();
   let drawers = 0;
+  let spots = 0;
   for (const o of objects) {
     if (points.length < 3 || !pointInPolygon(objectPlacement(o).center, points)) continue;
     const def = getObjectDef(o)!;
     drawers += drawersIn(o, def, shapes);
+    if (def.id === 'spot_track') spots += trackSpots(objectSize(o).width, o.metadata?.spots);
     const row = byDef.get(def.id) ?? { defId: def.id, nameKey: def.nameKey, name: def.name, category: def.category, count: 0 };
     row.count++;
     byDef.set(def.id, row);
@@ -254,6 +259,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     railingMm: Math.round(railingMm),
     openings: openingCounts,
     drawers,
+    spots,
     objects: [...byDef.values()].sort((a, b) => a.category.localeCompare(b.category) || b.count - a.count),
   };
 }

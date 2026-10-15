@@ -51,6 +51,7 @@ import { WorktopRow } from './WorktopRow';
 import { BoardRows } from './BoardRows';
 import { BOARD_THICKNESSES, boardMountOf, isBoardId, sizeForBoard } from '../objectLibrary/boards';
 import { isSlabMaterial } from '../canvas/utils/slabMaterials';
+import { SpotsRow } from './SpotsRow';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -353,8 +354,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       e.preventDefault();
       // The first Escape ends "Koppla lampor"; the next closes the panel.
       const ui = useEditorUiStore.getState();
-      if (ui.linkingSwitchId) {
-        // ...and keeps the switch selected: the canvas must not see this Escape.
+      if (ui.linkingSwitchId || ui.linkingLightId) {
+        // ...and keeps the switch (or light) selected: the canvas must not see this Escape.
         e.stopImmediatePropagation();
         ui.setLinkingSwitchId(null);
       } else close();
@@ -499,6 +500,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
         <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
         <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />
+        {def?.id === 'spot_track' && <SpotsRow shape={shape} lengthMM={size.width} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
         {isBoard ? (
           <BoardRows shape={shape} size={size} disabled={disabled} openId={openId} toggle={toggle} autoFocus={!disabled && focusWidthFor === shape.id} />
         ) : (

@@ -14,6 +14,7 @@ import type { Context } from 'konva/lib/Context';
 import type { ElectricalSpec } from '../../objectLibrary/types';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { mmToWorld } from '../core/units';
+import { trackSpots } from '../objects/trackSpots';
 
 /** The symbol's size on the drawing, in mm: 3.6 mm on a 1:50 sheet. */
 export const SYMBOL_MM = 180;
@@ -29,8 +30,7 @@ export interface Box {
 
 const OVERHEAD_LIGHTS = new Set(['lamp', 'downlight', 'spot', 'track']);
 
-/** Spots on a track: one per 400 mm, never fewer than two. */
-export const trackSpots = (widthMM: number) => Math.max(2, Math.round(widthMM / 400));
+export { trackSpots };
 
 /**
  * The area the symbol covers, in the object's own frame (world units, back
@@ -134,11 +134,11 @@ const DRAW: Record<Exclude<ElectricalSpec['symbol'], 'track'>, (spec: Electrical
  * size and `w` a track's length, in the caller's units. Shared by the plan and
  * the legend, so the legend shows exactly what the sheet draws.
  */
-export function traceSymbol(c: CanvasRenderingContext2D, spec: ElectricalSpec, S: number, y0: number, w: number, widthMM: number) {
+export function traceSymbol(c: CanvasRenderingContext2D, spec: ElectricalSpec, S: number, y0: number, w: number, widthMM: number, spots?: number) {
   if (spec.symbol === 'track') {
     c.moveTo(-w / 2, 0);
     c.lineTo(w / 2, 0);
-    const n = trackSpots(widthMM);
+    const n = trackSpots(widthMM, spots);
     for (let i = 0; i < n; i++) lightPoint(c, -w / 2 + (w * (i + 0.5)) / n, 0, S * 0.1);
     return;
   }
@@ -157,7 +157,9 @@ export const ElectricalSymbol: React.FC<{
   symbolOnly: boolean;
   lone: boolean;
   ink?: string;
-}> = ({ spec, w, d, widthMM, onWall, zoom, rotation, symbolOnly, lone, ink = OBJECT_STYLE.ink }) => {
+  /** A track's spots as set; missing = one per 400 mm. */
+  spots?: number;
+}> = ({ spec, w, d, widthMM, onWall, zoom, rotation, symbolOnly, lone, ink = OBJECT_STYLE.ink, spots }) => {
   const S = mmToWorld(SYMBOL_MM);
   const y0 = onWall ? -d / 2 : 0;
   const line = OBJECT_STYLE.linePx.outline / zoom;
@@ -185,7 +187,7 @@ export const ElectricalSymbol: React.FC<{
     c.lineWidth = line;
     // A ceiling point hangs above the cut plane: dashed, as on Jossi's sheet.
     if (spec.symbol === 'lamp') c.setLineDash([3 / zoom, 2 / zoom]);
-    traceSymbol(c, spec, S, y0, w, widthMM);
+    traceSymbol(c, spec, S, y0, w, widthMM, spots);
     c.stroke();
     c.setLineDash([]);
 

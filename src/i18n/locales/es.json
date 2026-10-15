@@ -8703,7 +8703,10 @@
     "done": "Listo",
     "unlink": "Desvincular",
     "linkHint": "Haz clic en las lámparas del plano. Otra vez para desvincular.",
-    "lightHint": "Selecciona el interruptor y pulsa \"Vincular lámparas\"."
+    "lightHint": "Selecciona el interruptor y pulsa \"Vincular lámparas\".",
+    "choose": "Elegir interruptor",
+    "chooseHint": "Haz clic en el interruptor en el plano. Otro clic lo desvincula.",
+    "lightHint2": "Pulsa \"Elegir interruptor\" y haz clic en el que enciende la lámpara."
   },
   "elLegend": {
     "title": "Leyenda",
@@ -8730,7 +8733,8 @@
     "help": "Contado desde el plano. Si cambias paredes, aberturas o muebles, se recalcula.",
     "railing": "Barandilla",
     "railingShort": "barandilla",
-    "drawers": "Cajones en los muebles"
+    "drawers": "Cajones en los muebles",
+    "spots": "Focos en carriles"
   },
   "openingDetails": {
     "niche": "Hornacina",
@@ -8869,5 +8873,14 @@
     "addCircle": "Agujero redondo",
     "addRect": "Recorte rectangular",
     "holesHint": "El centro del agujero, desde el extremo izquierdo y el borde más cercano. Va a la lista de corte."
+  },
+  "spots": {
+    "row": "Focos",
+    "value": "{{count}} · uno cada {{mm}} mm",
+    "fewer": "Un foco menos",
+    "more": "Un foco más",
+    "auto": "Uno cada 400 mm",
+    "setHint": "El número se mantiene si el carril cambia de largo; la separación se recalcula.",
+    "autoHint": "Sigue el largo: un foco cada 400 mm. Cambia el número y se mantiene."
   }
 }

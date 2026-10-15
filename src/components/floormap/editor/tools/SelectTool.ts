@@ -25,7 +25,7 @@ import {
   worldFromWallRelative,
 } from '../objects/objectModel';
 import { Point, useEditorUiStore } from '../state/uiStore';
-import { isLight, toggleControl } from '../objects/switchLinks';
+import { isLight, isSwitch, toggleControl } from '../objects/switchLinks';
 import { objectHostOf } from '../objects/objectHost';
 import { planRooms, planZoneAt, polygonAreaM2, zoneAt } from '../../utils/floorZones';
 import type { FloorMapShape } from '../../types';
@@ -100,6 +100,17 @@ export class SelectTool extends BaseTool {
 
     // "Koppla lampor": a click on a light links it to the switch (again unlinks);
     // a click on empty floor ends it. Nothing is selected or moved meanwhile.
+    // "Välj brytare", the same from the light's side: a click on a switch links it to the light.
+    const linkingLight = useEditorUiStore.getState().linkingLightId;
+    if (linkingLight) {
+      if (e.hitShape && isSwitch(e.hitShape)) {
+        execute('shape.update', { id: e.hitShape.id, updates: { metadata: toggleControl(e.hitShape, linkingLight) } });
+      } else if (!e.hitShape) {
+        useEditorUiStore.getState().setLinkingLightId(null);
+      }
+      this.pressAt = null;
+      return;
+    }
     const linking = useEditorUiStore.getState().linkingSwitchId;
     if (linking) {
       const sw = store.shapes.find((s) => s.id === linking);

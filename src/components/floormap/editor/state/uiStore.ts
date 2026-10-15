@@ -72,6 +72,8 @@ interface EditorUiState {
   objectDetailsId: string | null;
   /** "Koppla lampor": the switch whose lights a click on the plan adds or removes. */
   linkingSwitchId: string | null;
+  /** "Välj brytare" on a light: the same linking, from the light's side — a click on a switch links it. */
+  linkingLightId: string | null;
   /** Wall whose details panel is open (dblclick on a wall). One details panel at a time. */
   wallDetailsId: string | null;
   /** The face the wall view was looking at when it opened Väggdetaljer: listed first, marked. */
@@ -145,6 +147,7 @@ interface EditorUiState {
   setRoomDetailsRoomId: (id: string | null) => void;
   setObjectDetailsId: (id: string | null) => void;
   setLinkingSwitchId: (id: string | null) => void;
+  setLinkingLightId: (id: string | null) => void;
   setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null) => void;
   setRoomPanelId: (id: string | null, zoneId?: string | null) => void;
   setOpeningDetailsId: (id: string | null) => void;
@@ -179,6 +182,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   roomDetailsRoomId: null,
   objectDetailsId: null,
   linkingSwitchId: null,
+  linkingLightId: null,
   wallDetailsId: null,
   wallDetailsSide: null,
   roomPanelId: null,
@@ -212,8 +216,9 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setRoomDetailsRoomId: (id) => set({ roomDetailsRoomId: id }),
   // One details panel at a time: opening one closes the others.
   setObjectDetailsId: (id) =>
-    set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null, linkingSwitchId: s.linkingSwitchId === id ? id : null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId, linkingSwitchId: null })),
-  setLinkingSwitchId: (id) => set({ linkingSwitchId: id }),
+    set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null, linkingSwitchId: s.linkingSwitchId === id ? id : null, linkingLightId: s.linkingLightId === id ? id : null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId, linkingSwitchId: null, linkingLightId: null })),
+  setLinkingSwitchId: (id) => set({ linkingSwitchId: id, linkingLightId: null }),
+  setLinkingLightId: (id) => set({ linkingLightId: id, linkingSwitchId: null }),
   setWallDetailsId: (id, side = null) =>
     set((s) =>
       id

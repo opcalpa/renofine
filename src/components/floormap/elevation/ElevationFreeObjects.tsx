@@ -14,6 +14,7 @@ import { Group, Line, Rect } from 'react-konva';
 import { getObjectDef, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
 import { GrammarShape, elevationPrims } from '../objectLibrary/grammar';
 import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
+import { trackSpots } from '../editor/objects/trackSpots';
 import type { FreeObjectInView } from './freeObjects';
 
 interface Props {
@@ -66,7 +67,7 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
               </>
             )}
             {o.ceiling && def && !def.grammar ? (
-              <CeilingDrawing kind={def.id} w={w} h={h} scale={scale} zoom={zoom} />
+              <CeilingDrawing kind={def.id} w={w} h={h} scale={scale} zoom={zoom} spots={o.shape.metadata?.spots} />
             ) : def?.grammar && o.faceOn ? (
               <GrammarShape
                 prims={elevationPrims(def.grammar, { w: o.widthMM, d: o.heightMM }, { ...objectGrammarContext(o.shape), bottomMM: o.bottomMM })}
@@ -100,7 +101,7 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
  * black blocks): the track with a spot every 400 mm, a downlight as a short
  * notch under the ceiling, a lamp as its shade under a cover.
  */
-function CeilingDrawing({ kind, w, h, scale, zoom }: { kind: string; w: number; h: number; scale: number; zoom: number }) {
+function CeilingDrawing({ kind, w, h, scale, zoom, spots: setSpots }: { kind: string; w: number; h: number; scale: number; zoom: number; spots?: unknown }) {
   const ink = OBJECT_STYLE.ink;
   const hair = OBJECT_STYLE.linePx.hair / zoom;
   const line = OBJECT_STYLE.linePx.outline / zoom;
@@ -117,7 +118,7 @@ function CeilingDrawing({ kind, w, h, scale, zoom }: { kind: string; w: number; 
   );
   if (kind === 'spot_track') {
     const rail = Math.min(h, 35 * scale);
-    const spots = Math.max(2, Math.round(w / scale / 400));
+    const spots = trackSpots(w / scale, setSpots);
     const step = w / spots;
     return (
       <>

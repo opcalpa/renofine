@@ -34,6 +34,7 @@ export const SwitchLinksRow = ({ shape, disabled, open, onToggle }: { shape: Flo
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const linking = useEditorUiStore((s) => s.linkingSwitchId === shape.id);
+  const choosing = useEditorUiStore((s) => s.linkingLightId === shape.id);
   const { nameOf, summary } = useNames();
 
   if (isLight(shape)) {
@@ -47,8 +48,43 @@ export const SwitchLinksRow = ({ shape, disabled, open, onToggle }: { shape: Flo
         open={open}
         onToggle={onToggle}
       >
-        <p className="text-[11px] text-gray-500" data-testid="switch-links-light-hint">
-          {t('switchLinks.lightHint', 'Välj strömbrytaren och tryck "Koppla lampor" för att koppla den här lampan.')}
+        {switches.length > 0 && (
+          <ul className="mb-2.5 space-y-1" data-testid="switch-links-switches">
+            {switches.map((sw) => (
+              <li key={sw.id} className="flex items-center justify-between text-xs text-gray-700">
+                <span>{nameOf(sw)}</span>
+                {!disabled && (
+                  <button
+                    type="button"
+                    onClick={() => execute('shape.update', { id: sw.id, updates: { metadata: toggleControl(sw, shape.id) } })}
+                    className="rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                    aria-label={t('switchLinks.unlink', 'Koppla bort')}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {!disabled && (
+          <button
+            type="button"
+            data-testid="switch-links-choose"
+            aria-pressed={choosing}
+            onClick={() => useEditorUiStore.getState().setLinkingLightId(choosing ? null : shape.id)}
+            className={cn(
+              'h-8 w-full rounded-md border text-xs font-medium transition-colors',
+              choosing ? 'border-primary bg-primary text-primary-foreground' : 'border-gray-200 text-gray-700 hover:border-gray-400 hover:bg-gray-50',
+            )}
+          >
+            {choosing ? t('switchLinks.done', 'Klar') : t('switchLinks.choose', 'Välj brytare')}
+          </button>
+        )}
+        <p className="mt-2 text-[11px] text-gray-500" data-testid="switch-links-light-hint">
+          {choosing
+            ? t('switchLinks.chooseHint', 'Klicka på brytaren i planen. Klicka igen för att koppla bort.')
+            : t('switchLinks.lightHint2', 'Tryck "Välj brytare" och klicka på den brytare som tänder lampan.')}
         </p>
       </Row>
     );

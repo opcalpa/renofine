@@ -9549,7 +9549,10 @@
     "done": "Klar",
     "unlink": "Koppla bort",
     "linkHint": "Klicka på lamporna i planen. Klicka igen för att koppla bort.",
-    "lightHint": "Välj strömbrytaren och tryck \"Koppla lampor\" för att koppla den här lampan."
+    "lightHint": "Välj strömbrytaren och tryck \"Koppla lampor\" för att koppla den här lampan.",
+    "choose": "Välj brytare",
+    "chooseHint": "Klicka på brytaren i planen. Klicka igen för att koppla bort.",
+    "lightHint2": "Tryck \"Välj brytare\" och klicka på den brytare som tänder lampan."
   },
   "elLegend": {
     "title": "Teckenförklaring",
@@ -9576,7 +9579,8 @@
     "help": "Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om.",
     "railing": "Räcke",
     "railingShort": "räcke",
-    "drawers": "Lådor i skåpen"
+    "drawers": "Lådor i skåpen",
+    "spots": "Spottar på skenor"
   },
   "groupCutList": {
     "outer": "Yttermått",
@@ -9708,5 +9712,14 @@
     "addCircle": "Runt hål",
     "addRect": "Rektangulärt urtag",
     "holesHint": "Mitten av hålet, mätt från skivans vänstra ände och från kanten närmast dig. Hamnar i kaplistan."
+  },
+  "spots": {
+    "row": "Spottar",
+    "value": "{{count}} · en per {{mm}} mm",
+    "fewer": "En spot färre",
+    "more": "En spot till",
+    "auto": "En per 400 mm",
+    "setHint": "Antalet står kvar när skenan blir längre eller kortare; avståndet räknas om.",
+    "autoHint": "Följer längden: en spot per 400 mm. Ändra antalet så står det kvar."
   }
 }

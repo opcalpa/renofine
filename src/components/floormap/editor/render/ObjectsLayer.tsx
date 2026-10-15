@@ -240,6 +240,7 @@ const ObjectShape: React.FC<{
               w={w}
               d={d}
               widthMM={objectDimensionsMM(shape)?.width ?? def.dimensions.width}
+              spots={typeof shape.metadata?.spots === 'number' ? shape.metadata.spots : undefined}
               onWall={onWall}
               zoom={zoom}
               rotation={rotation}
@@ -442,7 +443,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const hiddenCategories = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories);
   const showPatterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
   const ghost = useEditorUiStore((s) => s.objectGhost);
-  const linking = useEditorUiStore((s) => s.linkingSwitchId);
+  const linking = useEditorUiStore((s) => s.linkingSwitchId ?? s.linkingLightId);
   const sheet = activeSheet({ hiddenObjectCategories: hiddenCategories ?? [], showSurfacePatterns: !!showPatterns });
   const onElectricalSheet = sheet?.id === 'electrical';
   const outOfFocus = (s: FloorMapShape) => !!sheet?.focus && !sheet.focus.includes(getShapeObjectCategory(s) ?? '');

@@ -14381,7 +14381,7 @@ Ej gjort: 3D använder fortfarande `defaultElevationMM` för takobjekt (kortet g
 
 ---
 id: spot-track-count-and-switch-from-lamp
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, electrical, pelare-basal, fable-beslut]
 created: 2026-10-15
@@ -14396,6 +14396,13 @@ created: 2026-10-15
    hittade den inte. Lampans rad "Styrs av: ingen brytare" får knappen "Välj brytare" som startar samma
    kopplingsläge spegelvänt (klicka en brytare i planen). Klick på en båge på planen markerar paret och erbjuder
    "Koppla bort". En mekanism, två ingångar. Ingen koppling i väggvyn (planen är där lamporna är).
+
+**Klart 15 okt (arbetshästen).** 1) `metadata.spots` (`editor/objects/trackSpots.ts`, ren): satt antal vinner, annars
+längd/400 (min 2); planen, väggvyn och Mängder ("Spottar på skenor N st") läser samma. Objektdetaljer: raden "Spottar:
+4 · en per 300 mm" med − / + och "En per 400 mm" (tillbaka till följer längden); satt antal står kvar när skenan
+ändras. 2) Lampans "Styrs av": brytarna listas med Koppla bort, och "Välj brytare" startar samma kopplingsläge
+spegelvänt (`linkingLightId`): klick på en brytare i planen kopplar (igen = bort), tomt golv eller Esc avslutar.
+Vakt: e2e `planner-spots-and-switch.spec.ts`. Ej gjort: klick på en båge i planen för att markera paret.
 
 ---
 id: import-one-door-ask-and-suggest

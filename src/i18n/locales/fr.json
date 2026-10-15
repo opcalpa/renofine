@@ -8703,7 +8703,10 @@
     "done": "Terminé",
     "unlink": "Délier",
     "linkHint": "Cliquez sur les lampes du plan. Cliquez à nouveau pour délier.",
-    "lightHint": "Sélectionnez l'interrupteur et appuyez sur \"Relier des lampes\"."
+    "lightHint": "Sélectionnez l'interrupteur et appuyez sur \"Relier des lampes\".",
+    "choose": "Choisir l'interrupteur",
+    "chooseHint": "Cliquez sur l'interrupteur dans le plan. Cliquez à nouveau pour délier.",
+    "lightHint2": "Appuyez sur « Choisir l'interrupteur » et cliquez sur celui qui allume la lampe."
   },
   "elLegend": {
     "title": "Légende",
@@ -8730,7 +8733,8 @@
     "help": "Compté depuis le plan. Modifiez murs, ouvertures ou meubles et tout se recalcule.",
     "railing": "Garde-corps",
     "railingShort": "garde-corps",
-    "drawers": "Tiroirs des meubles"
+    "drawers": "Tiroirs des meubles",
+    "spots": "Spots sur rails"
   },
   "openingDetails": {
     "niche": "Niche",
@@ -8869,5 +8873,14 @@
     "addCircle": "Trou rond",
     "addRect": "Découpe rectangulaire",
     "holesHint": "Le centre du trou, depuis le bout gauche et le bord le plus proche. Va dans la liste de coupe."
+  },
+  "spots": {
+    "row": "Spots",
+    "value": "{{count}} · un tous les {{mm}} mm",
+    "fewer": "Un spot de moins",
+    "more": "Un spot de plus",
+    "auto": "Un tous les 400 mm",
+    "setHint": "Le nombre reste quand le rail change de longueur ; l'espacement est recalculé.",
+    "autoHint": "Suit la longueur : un spot tous les 400 mm. Changez le nombre et il reste."
   }
 }

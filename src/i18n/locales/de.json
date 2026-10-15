@@ -8703,7 +8703,10 @@
     "done": "Fertig",
     "unlink": "Trennen",
     "linkHint": "Klicken Sie im Plan auf die Leuchten. Erneut klicken zum Trennen.",
-    "lightHint": "Wählen Sie den Schalter und drücken Sie \"Leuchten verbinden\"."
+    "lightHint": "Wählen Sie den Schalter und drücken Sie \"Leuchten verbinden\".",
+    "choose": "Schalter wählen",
+    "chooseHint": "Klicke auf den Schalter im Plan. Nochmal klicken trennt.",
+    "lightHint2": "Drücke \"Schalter wählen\" und klicke auf den Schalter, der die Lampe einschaltet."
   },
   "elLegend": {
     "title": "Legende",
@@ -8730,7 +8733,8 @@
     "help": "Aus der Zeichnung gezählt. Änderst du Wände, Öffnungen oder Schränke, wird neu gezählt.",
     "railing": "Geländer",
     "railingShort": "Geländer",
-    "drawers": "Schubladen in den Schränken"
+    "drawers": "Schubladen in den Schränken",
+    "spots": "Spots auf Schienen"
   },
   "openingDetails": {
     "niche": "Nische",
@@ -8869,5 +8873,14 @@
     "addCircle": "Rundes Loch",
     "addRect": "Rechteckiger Ausschnitt",
     "holesHint": "Mitte des Lochs, vom linken Ende und von der vorderen Kante. Kommt in die Zuschnittliste."
+  },
+  "spots": {
+    "row": "Spots",
+    "value": "{{count}} · einer pro {{mm}} mm",
+    "fewer": "Ein Spot weniger",
+    "more": "Ein Spot mehr",
+    "auto": "Einer pro 400 mm",
+    "setHint": "Die Anzahl bleibt, wenn die Schiene länger oder kürzer wird; der Abstand wird neu berechnet.",
+    "autoHint": "Folgt der Länge: ein Spot pro 400 mm. Ändere die Anzahl, dann bleibt sie."
   }
 }
