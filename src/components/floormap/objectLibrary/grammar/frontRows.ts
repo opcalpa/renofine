@@ -16,9 +16,17 @@ const TOP_DRAWER_MM = 200;
 /** A row is never thinner than this, mm: what is left goes to the others. */
 export const MIN_ROW_MM = 80;
 
-/** The rows a chip writes. Drawers: three, or two in a unit lower than 600 front. */
+/** The shallow top drawer of a three-drawer unit (cutlery), mm. */
+const CUTLERY_DRAWER_MM = 150;
+
+/**
+ * The rows a chip writes. Drawers: a shallow top drawer over two deep ones, the
+ * Nordic norm (cutlery on top, pots below; Carl 2026-10-15), or two equal in a
+ * unit lower than 600 front.
+ */
 export function macroRows(front: CabinetFront, frontH: number): FrontRow[] {
-  if (front === 'drawers') return frontH >= 600 ? [{ kind: 'drawer' }, { kind: 'drawer' }, { kind: 'drawer' }] : [{ kind: 'drawer' }, { kind: 'drawer' }];
+  if (front === 'drawers')
+    return frontH >= 600 ? [{ kind: 'drawer', heightMM: CUTLERY_DRAWER_MM }, { kind: 'drawer' }, { kind: 'drawer' }] : [{ kind: 'drawer' }, { kind: 'drawer' }];
   if (front === 'drawerDoors') return [{ kind: 'drawer', heightMM: TOP_DRAWER_MM }, { kind: 'doors' }];
   return [{ kind: 'doors' }];
 }

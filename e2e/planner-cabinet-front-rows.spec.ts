@@ -45,11 +45,11 @@ test('fronten: Lådor, anpassa raderna, dra skarven i väggvyn, ångra', async (
   await expect(page.getByTestId('object-front-drawers')).toHaveAttribute('aria-checked', 'true');
   expect(await front()).toBeNull();
 
-  // Two drawers over a row of doors: from the chip's three rows, the last becomes doors and one drawer goes.
+  // From the chip's three rows (shallow top drawer, two deep), the last becomes doors.
   await page.getByTestId('object-front-custom').click();
   await expect(page.getByTestId('front-row')).toHaveCount(3);
   await page.getByTestId('front-row-2-doors').click();
-  await expect.poll(front).toEqual({ rows: [{ kind: 'drawer' }, { kind: 'drawer' }, { kind: 'doors' }] });
+  await expect.poll(front).toEqual({ rows: [{ kind: 'drawer', heightMM: 150 }, { kind: 'drawer' }, { kind: 'doors' }] });
   // The chips no longer light: the rows are the user's own.
   await expect(page.getByTestId('object-front-drawers')).toHaveAttribute('aria-checked', 'false');
 
@@ -95,9 +95,9 @@ test('fronten: Lådor, anpassa raderna, dra skarven i väggvyn, ångra', async (
   await page.mouse.up();
   const dragged = (await keep(cab)) as { rows: { kind: string; heightMM?: number }[] };
   // Dragged up: the top drawer is locked lower than its share, never under the minimum.
-  expect(dragged.rows[0].heightMM).toBeLessThan(230);
+  expect(dragged.rows[0].heightMM).toBeLessThan(150);
   expect(dragged.rows[0].heightMM).toBeGreaterThanOrEqual(80);
 
   await page.keyboard.press('ControlOrMeta+z');
-  await expect.poll(() => keep(cab)).toEqual({ rows: [{ kind: 'drawer' }, { kind: 'drawer' }, { kind: 'doors' }] });
+  await expect.poll(() => keep(cab)).toEqual({ rows: [{ kind: 'drawer', heightMM: 150 }, { kind: 'drawer' }, { kind: 'doors' }] });
 });

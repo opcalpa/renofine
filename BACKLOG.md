@@ -14339,7 +14339,7 @@ dra skarven i väggvyn, Ångra.
 lika, sista raden tar resten, ingen rad under 80 mm; `macroOf`, `drawerCount`). `metadata.front = { rows }`,
 strängvärdet läses som sitt makro (`objectGrammarContext.frontRows`). `rules.ts`: `rowFronts` ritar rad för rad
 (låda = band med handtag mitt på, dörrar = stående paneler), `frontRowsOf`, `frontHeightOf`; 3D-fronterna följer
-(samma `elevationPrims`). Obs: Lådor-chipet ger nu tre LIKA lådor (förut 20/40/40). Objektdetaljer: chipsen kvar,
+(samma `elevationPrims`). Lådor-chipet = grund topplåda 150 + två lika djupa (Carl 15 okt: det vanligaste). Objektdetaljer: chipsen kvar,
 lyser inte när raderna är egna; "Anpassa raderna" ⇒ `FrontRowsEditor` (Låda/Dörrar, 1/2 dörrar, ta bort, lägg till,
 inga höjdsiffror). Väggvyn: `ElevationFrontJoints` — grepp på skarvarna på markerat skåp, drag = raden ovanför låses
 (50 mm-steg, Cmd fritt), raden under ger; ett ångrasteg. Mängder: "Lådor i skåpen N st". Vakt: unit
