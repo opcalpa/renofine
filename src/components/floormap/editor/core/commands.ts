@@ -557,6 +557,16 @@ export const commands = {
     commit('Ändra', [makeUpdatePatch(shape, params.updates)]);
   },
 
+  /** Several shapes changed as one step: one Cmd+Z takes them all back. */
+  'shapes.update'(params: { label: string; changes: ShapeUpdateParams[] }): void {
+    const shapes = getShapes();
+    const patches = params.changes.flatMap((c) => {
+      const shape = shapes.find((s) => s.id === c.id);
+      return shape ? [makeUpdatePatch(shape, c.updates)] : [];
+    });
+    if (patches.length) commit(params.label, patches);
+  },
+
   /**
    * Give a background image a REAL scale.
    *

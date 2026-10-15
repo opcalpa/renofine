@@ -2518,7 +2518,9 @@
         "elSingleOutlet": "Enkeluttag",
         "elSingleOutletOutcome": "på väggen, syns i väggvyn",
         "elTvOutlet": "TV-uttag",
-        "elTvOutletOutcome": "på väggen, syns i väggvyn"
+        "elTvOutletOutcome": "på väggen, syns i väggvyn",
+        "balconyNoDoor": "Ingen balkongdörr på ritningen",
+        "balconyNoDoorOutcome": "lägg till den där den sitter: Dörr i verktygen, eller byt ett fönster till balkongdörr"
       }
     },
     "finish": {
@@ -9185,7 +9187,9 @@
     "viewedSide": "den du ser",
     "kind": "Sort",
     "kindSolid": "Vägg",
-    "kindGlass": "Glasvägg"
+    "kindGlass": "Glasvägg",
+    "kindRailing": "Räcke",
+    "railingHint": "Ett räcke på 1,1 m. Räknas i meter, inte som väggyta, och får inga fönster eller dörrar."
   },
   "worktopDetails": {
     "title": "Bänkskivedetaljer",
@@ -9466,7 +9470,9 @@
     "copyFailed": "Kunde inte kopiera",
     "noWalls": "Rita väggar runt rummet så räknas väggyta och list.",
     "copy": "Kopiera mängderna",
-    "help": "Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om."
+    "help": "Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om.",
+    "railing": "Räcke",
+    "railingShort": "räcke"
   },
   "groupCutList": {
     "outer": "Yttermått",
@@ -9566,6 +9572,10 @@
     "hall": "Hall",
     "storage": "Förråd",
     "balcony": "Balkong / altan",
-    "other": "Annat"
+    "other": "Annat",
+    "railingStep": "Räcke",
+    "railingDone": "{{count}} kanter är nu räcke",
+    "railingOffer": "Balkongens {{count}} ytterkanter är ritade som väggar.",
+    "railingApply": "Gör dem till räcke, 1,1 m högt"
   }
 }

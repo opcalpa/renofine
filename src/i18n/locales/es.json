@@ -1882,7 +1882,9 @@
         "elSingleOutlet": "Enchufes simples",
         "elSingleOutletOutcome": "en la pared, visibles en la vista de pared",
         "elTvOutlet": "Tomas de TV",
-        "elTvOutletOutcome": "en la pared, visibles en la vista de pared"
+        "elTvOutletOutcome": "en la pared, visibles en la vista de pared",
+        "balconyNoDoor": "No hay puerta de balcón en el plano",
+        "balconyNoDoorOutcome": "añádela donde está: Puerta en las herramientas, o cambia una ventana a puerta de balcón"
       }
     },
     "layerUploading": "Añadiendo \"{{name}}\" como fondo…",
@@ -8476,7 +8478,9 @@
     },
     "kind": "Tipo",
     "kindSolid": "Pared",
-    "kindGlass": "Pared de vidrio"
+    "kindGlass": "Pared de vidrio",
+    "kindRailing": "Barandilla",
+    "railingHint": "Una barandilla de 1,1 m. Se cuenta en metros, no como superficie de pared, y no lleva ventanas ni puertas."
   },
   "worktopDetails": {
     "title": "Encimera",
@@ -8618,7 +8622,9 @@
     "copyFailed": "No se pudo copiar",
     "noWalls": "Dibuja paredes alrededor de la habitación para contar superficie de pared y rodapié.",
     "copy": "Copiar cantidades",
-    "help": "Contado desde el plano. Si cambias paredes, aberturas o muebles, se recalcula."
+    "help": "Contado desde el plano. Si cambias paredes, aberturas o muebles, se recalcula.",
+    "railing": "Barandilla",
+    "railingShort": "barandilla"
   },
   "openingDetails": {
     "niche": "Hornacina",
@@ -8725,6 +8731,10 @@
     "hall": "Recibidor",
     "storage": "Trastero",
     "balcony": "Balcón / terraza",
-    "other": "Otro"
+    "other": "Otro",
+    "railingStep": "Barandilla",
+    "railingDone": "{{count}} bordes son ahora barandilla",
+    "railingOffer": "Los {{count}} bordes exteriores del balcón están dibujados como paredes.",
+    "railingApply": "Convertirlos en barandilla de 1,1 m"
   }
 }

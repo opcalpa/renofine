@@ -36,24 +36,48 @@ test('a strip that holds two parts of a room together stays', () => {
   assert.equal(labels.filter((l) => l === 2).length, before);
 });
 
-test('glass in the facade between a room and its balcony is the balcony door; a second pane stays a window', () => {
-  // Room below y = 0, facade 300 mm thick at y = 0…300 (centre 150), balcony above it.
-  const room = [{ x: 0, y: 300 }, { x: 6000, y: 300 }, { x: 6000, y: 4000 }, { x: 0, y: 4000 }];
-  const balcony = [{ x: 500, y: -1500 }, { x: 4500, y: -1500 }, { x: 4500, y: 0 }, { x: 500, y: 0 }];
-  const wall = (x1: number, y1: number, x2: number, y2: number, t: number) => ({ x1, y1, x2, y2, thicknessMm: t });
+// Room below y = 0, facade 300 mm thick at y = 0…300 (centre 150), balcony above it with a 100 mm edge.
+const room = [{ x: 0, y: 300 }, { x: 6000, y: 300 }, { x: 6000, y: 4000 }, { x: 0, y: 4000 }];
+const balcony = [{ x: 500, y: -1500 }, { x: 4500, y: -1500 }, { x: 4500, y: 0 }, { x: 500, y: 0 }];
+const wall = (x1: number, y1: number, x2: number, y2: number, t: number) => ({ x1, y1, x2, y2, thicknessMm: t });
+const house = [
+  wall(0, 150, 6000, 150, 300),
+  wall(0, 4150, 6000, 4150, 300),
+  wall(-150, 0, -150, 4300, 300),
+  wall(6150, 0, 6150, 4300, 300),
+  // The balcony's edge: three thin walls out from the facade.
+  wall(450, 0, 450, -1550, 100),
+  wall(450, -1550, 4550, -1550, 100),
+  wall(4550, -1550, 4550, 0, 100),
+];
+
+test('glass toward a balcony is never guessed to be its door: the panes stay windows and the balcony is counted as without door', () => {
+  // Carl 2026-10-15, rev E: the widest glass was Rum 1's window; the door is in Rum 2, drawn without glass.
   const strips = [
-    wall(0, 150, 6000, 150, 300),
-    wall(0, 4150, 6000, 4150, 300),
-    wall(-150, 0, -150, 4300, 300),
-    wall(6150, 0, 6150, 4300, 300),
-    // Two glazed panes in the facade: 1 400 mm toward the balcony, 900 mm too.
+    ...house,
     { ...wall(1000, 150, 2400, 150, 300), glazed: true },
     { ...wall(3200, 150, 4100, 150, 300), glazed: true },
   ];
-  const { openings } = toPlanWalls(strips as never, [], [], [room, balcony], [], [], undefined, [balcony]);
+  const { openings, balconiesWithoutDoor } = toPlanWalls(strips as never, [], [], [room, balcony], [], [], undefined, [balcony]);
   const kinds = openings.map((o) => `${o.kind} ${Math.round(o.widthMm)}`).sort();
-  assert.ok(kinds.includes('balcony_door 1400'), kinds.join(', '));
-  assert.ok(kinds.includes('window 900'), kinds.join(', '));
+  assert.ok(!kinds.some((k) => k.startsWith('balcony_door')), kinds.join(', '));
+  assert.ok(kinds.includes('window 1400') && kinds.includes('window 900'), kinds.join(', '));
+  assert.equal(balconiesWithoutDoor, 1);
+});
+
+test('an opening without glass toward the balcony is its door', () => {
+  const strips = [wall(0, 150, 1000, 150, 300), wall(2000, 150, 6000, 150, 300), ...house.slice(1)];
+  const gap = { x1: 1000, y1: 150, x2: 2000, y2: 150 };
+  const { openings, balconiesWithoutDoor } = toPlanWalls(strips as never, [], [gap], [room, balcony], [], [], undefined, [balcony]);
+  assert.ok(openings.some((o) => o.kind === 'balcony_door' && Math.round(o.widthMm) === 1000), JSON.stringify(openings));
+  assert.equal(balconiesWithoutDoor, 0);
+});
+
+test("the balcony's outer edge is railing; the facade between room and balcony stays a wall", () => {
+  const { walls, railings } = toPlanWalls(house as never, [], [], [room, balcony], [], [], undefined, [balcony]);
+  const railingWalls = railings.map((i) => walls[i]);
+  assert.equal(railingWalls.length, 3, JSON.stringify(railingWalls));
+  assert.ok(railingWalls.every((w) => Math.min(w.y1, w.y2) < -100), 'all on the balcony side');
 });
 
 test('a wall standing a little outside the floor grows to it instead of getting a thin wall in front', () => {

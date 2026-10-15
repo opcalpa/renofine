@@ -19,6 +19,7 @@ import {
   wallFrame,
 } from '../geometry/openingGeometry';
 import { useEditorUiStore } from '../state/uiStore';
+import { isRailing } from '../../utils/wallKind';
 
 const SNAP_DISTANCE_PX = 30;
 
@@ -41,7 +42,8 @@ export class OpeningTool extends BaseTool {
   onPointerMove(e: ToolPointerEvent): void {
     const store = useFloorMapStore.getState();
     const maxDistance = SNAP_DISTANCE_PX / store.viewState.zoom;
-    const hit = findNearestWall(e.world, store.shapes, store.currentPlanId, maxDistance);
+    // A railing takes no door or window.
+    const hit = findNearestWall(e.world, store.shapes.filter((s) => !isRailing(s)), store.currentPlanId, maxDistance);
     if (!hit) {
       this.hover = null;
       useEditorUiStore.getState().setOpeningGhost(null);

@@ -3159,7 +3159,9 @@
         "elSingleOutlet": "Single sockets",
         "elSingleOutletOutcome": "on the wall, shown in the wall view",
         "elTvOutlet": "TV sockets",
-        "elTvOutletOutcome": "on the wall, shown in the wall view"
+        "elTvOutletOutcome": "on the wall, shown in the wall view",
+        "balconyNoDoor": "No balcony door on the drawing",
+        "balconyNoDoorOutcome": "add it where it is: Door in the tools, or switch a window to a balcony door"
       }
     },
     "finish": {
@@ -9185,7 +9187,9 @@
     "viewedSide": "the one you see",
     "kind": "Type",
     "kindSolid": "Wall",
-    "kindGlass": "Glass wall"
+    "kindGlass": "Glass wall",
+    "kindRailing": "Railing",
+    "railingHint": "A 1.1 m railing. Counted in metres, not as wall area, and takes no windows or doors."
   },
   "worktopDetails": {
     "title": "Worktop details",
@@ -9466,7 +9470,9 @@
     "copyFailed": "Could not copy",
     "noWalls": "Draw walls around the room to count wall area and skirting.",
     "copy": "Copy quantities",
-    "help": "Counted from the drawing. Change walls, openings or cabinets and it recounts."
+    "help": "Counted from the drawing. Change walls, openings or cabinets and it recounts.",
+    "railing": "Railing",
+    "railingShort": "railing"
   },
   "groupCutList": {
     "outer": "Outer size",
@@ -9566,6 +9572,10 @@
     "hall": "Hall",
     "storage": "Storage",
     "balcony": "Balcony / terrace",
-    "other": "Other"
+    "other": "Other",
+    "railingStep": "Railing",
+    "railingDone": "{{count}} edges are now railing",
+    "railingOffer": "The balcony's {{count}} outer edges are drawn as walls.",
+    "railingApply": "Make them a railing, 1.1 m high"
   }
 }

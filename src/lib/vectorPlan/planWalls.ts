@@ -646,7 +646,7 @@ export function toPlanWalls(
   hostReachMm = 150,
   /** The rooms (same objects as in `rooms`) that are balconies: outdoors for glass, rooms for walls. */
   balconies: Point[][] = [],
-): { walls: PlanWall[]; openings: PlanOpening[] } {
+): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number } {
   // Glass toward a balcony looks out like glass toward the street.
   const indoor = rooms.filter((r) => !balconies.includes(r));
   // Glass drawn across a wall with unbroken faces: a window where the wall faces out.
@@ -672,39 +672,81 @@ export function toPlanWalls(
     ...hostOpenings(walls, [...passages, ...bridged.passages], 'passage', hostReachMm).map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
     ...hostOpenings(walls, banded.windows, 'window'),
   ]);
-  return { walls, openings: markBalconyDoors(openings, walls, indoor, balconies) };
+  const marked = markBalconyDoors(openings, walls, indoor, balconies);
+  return { walls, openings: marked.openings, railings: railingWalls(walls, marked.openings, indoor, balconies), balconiesWithoutDoor: marked.withoutDoor };
 }
 
 const BALCONY_DOOR_MIN_MM = 600;
+const DOOR_KINDS: ReadonlySet<PlanOpening['kind']> = new Set(['door', 'sliding', 'balcony_door']);
 
 /**
- * A balcony is reached through a door, and the plan draws that door as glass
- * in the facade (no swing): the widest opening ≥ 600 mm between a room and
- * the balcony is its door. Others stay windows — a kitchen window looking out
- * over the balcony is still a window (Carl 2026-10-14, rev E).
+ * A balcony is reached through a door, but a plan without door leaves draws
+ * that door as glass in the facade, the same as a window. Glass is therefore
+ * never guessed to be the door: in rev E the widest glass toward each balcony
+ * was Rum 1's and Rum 3's window, while the doors are in Rum 2 and the living
+ * room, whose glass the drawing does not show (Carl 2026-10-15; the room that
+ * shares the longest edge was tried and points at the same wrong rooms).
+ * Only an opening without glass (a gap in the wall) ≥ 600 mm becomes the
+ * door. A balcony left without one is counted, and the import says so.
  */
-function markBalconyDoors(openings: PlanOpening[], walls: PlanWall[], indoor: Point[][], balconies: Point[][]): PlanOpening[] {
-  if (!balconies.length) return openings;
+function markBalconyDoors(
+  openings: PlanOpening[],
+  walls: PlanWall[],
+  indoor: Point[][],
+  balconies: Point[][]
+): { openings: PlanOpening[]; withoutDoor: number } {
   const out = [...openings];
+  let withoutDoor = 0;
   for (const balcony of balconies) {
+    const toBalcony = (o: PlanOpening) => between(o, walls[o.wallIndex], indoor, balcony);
+    if (out.some((o) => DOOR_KINDS.has(o.kind) && toBalcony(o))) continue;
     let best = -1;
     out.forEach((o, i) => {
-      if ((o.kind !== 'window' && o.kind !== 'passage') || o.widthMm < BALCONY_DOOR_MIN_MM) return;
-      if (!between(o, walls[o.wallIndex], indoor, balcony)) return;
+      if (o.kind !== 'passage' || o.widthMm < BALCONY_DOOR_MIN_MM || !toBalcony(o)) return;
       if (best < 0 || o.widthMm > out[best].widthMm) best = i;
     });
     if (best >= 0) out[best] = { ...out[best], kind: 'balcony_door' };
+    else withoutDoor++;
   }
-  return out;
+  return { openings: out, withoutDoor };
+}
+
+/** The points either side of a wall at `t` (0–1), just past its faces. */
+function probes(w: PlanWall, t: number): [Point, Point] {
+  // The wall's own direction, not dir(): `t` runs from (x1, y1), and dir() may turn the wall round.
+  const L = len(w) || 1;
+  const u = { x: (w.x2 - w.x1) / L, y: (w.y2 - w.y1) / L }, n = { x: -u.y, y: u.x };
+  const at = { x: w.x1 + u.x * t * L, y: w.y1 + u.y * t * L };
+  const reach = w.thicknessMm / 2 + 300;
+  return [
+    { x: at.x + n.x * reach, y: at.y + n.y * reach },
+    { x: at.x - n.x * reach, y: at.y - n.y * reach },
+  ];
 }
 
 /** Does the opening have a room on one side of its wall and the balcony on the other? */
 function between(o: PlanOpening, w: PlanWall, indoor: Point[][], balcony: Point[]): boolean {
-  const u = dir(w), n = { x: -u.y, y: u.x };
-  const L = len(w);
-  const at = { x: w.x1 + u.x * o.t * L, y: w.y1 + u.y * o.t * L };
-  const probe = (sign: number) => ({ x: at.x + n.x * sign * (w.thicknessMm / 2 + 300), y: at.y + n.y * sign * (w.thicknessMm / 2 + 300) });
   const inRoom = (p: Point) => indoor.some((r) => insidePoly(p, r));
-  const a = probe(1), b = probe(-1);
+  const [a, b] = probes(w, o.t);
   return (insidePoly(a, balcony) && inRoom(b)) || (insidePoly(b, balcony) && inRoom(a));
+}
+
+/**
+ * The walls that are a balcony's railing: a balcony on one side, no indoor
+ * room on the other, along their whole length, and nothing opening in them.
+ * The facade between a room and its balcony stays a wall.
+ */
+function railingWalls(walls: PlanWall[], openings: PlanOpening[], indoor: Point[][], balconies: Point[][]): number[] {
+  if (!balconies.length) return [];
+  const opened = new Set(openings.map((o) => o.wallIndex));
+  const inRoom = (p: Point) => indoor.some((r) => insidePoly(p, r));
+  const onBalcony = (p: Point) => balconies.some((b) => insidePoly(p, b));
+  return walls.flatMap((w, i) => {
+    if (opened.has(i)) return [];
+    const railing = [0.25, 0.5, 0.75].every((t) => {
+      const [a, b] = probes(w, t);
+      return (onBalcony(a) && !inRoom(b) && !onBalcony(b)) || (onBalcony(b) && !inRoom(a) && !onBalcony(a));
+    });
+    return railing ? [i] : [];
+  });
 }

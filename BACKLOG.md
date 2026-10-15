@@ -14182,7 +14182,7 @@ Loggat på arbetshästen, inget byggt än. **Typ:** B = bugg/exekvering (arbetsh
 
 ---
 id: balcony-railing-and-rounded-corners
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, pelare-visuell, pelare-basal, fable-beslut]
 created: 2026-10-15
@@ -14209,6 +14209,26 @@ Importen (`vectorImport.ts`): balkongrummets kanter som inte delas med ett inomh
 och balkongdörren förblir vägg och dörr. Räcket får hörnradie där två räcken möts. Vakt: rev E-korpusen ger 2
 balkonger med räcke, Jossis m² oförändrade; golden `planner-wall-kinds` (rita räcke för hand, byt vägg↔räcke,
 Mängder visar lpm).
+
+**Klart 15 okt (arbetshästen).** `utils/wallKind.ts` (`metadata.wallKind`, glas-regexen kvar som fallback,
+`wallKindUpdates` minns väggens tjocklek/höjd så Räcke → Vägg ger tillbaka dem). Planen: `geometry/railingLines.ts`
+(räcken som möts ände mot ände = en löpning, hörn böjs 150 mm, två `hiddenInk`-hårlinjer, lock vid fri ände),
+ingen fyllnad, klickbar. Väggdetaljer "Vägg · Glasvägg · Räcke" + hint, inga sidor/ytskikt för räcke; dörr/fönster
+kan inte sättas i räcke (OpeningTool). Mängder: "Räcke X m", ingen väggyta/list/taklist. Balkong = transparent golv
+(om inget valts), grå streckad hårlinje, etikett "Balkong · 2,7 m²" i grått. Golvdetaljer för balkong: "Gör dem
+till räcke, 1,1 m högt" (`BalconyRailingOffer`, ett ångrasteg via nytt `shapes.update`). Import: balkongens
+ytterkanter blir räcke i ritad tjocklek (m² oförändrade, korpusen oförändrad).
+**Balkongdörren (NASTA-UPP-regeln prövad mot rev E, motbevisad):** längst delad kant pekar på Rum 1 (1,6 m mot Rum
+2:s 1,2 m) och Rum 3 (1,5 m mot vardagsrummets 1,3 m) = samma fel som bredaste glaset. Importen hittar inget glas
+alls i Rum 2:s/vardagsrummets vägg mot balkongerna. Därför: glas blir aldrig en gissad balkongdörr, bara en
+öppning utan glas ≥ 600; annars fönster kvar + raden "Ingen balkongdörr på ritningen" i importbekräftelsen.
+Ledtråd för Fable (ej byggd): de tunna väggarna 55/58 mellan balkong och just Rum 2 resp. vardagsrummet (fasadfickan)
+ligger där dörrarna sitter. Labb: `evals/lab/balcony-rooms.mjs`.
+**Följdfixar:** `probes`/`between` mätte på fel sida för väggar ritade "baklänges" (dir() vänder dem); ändrad
+väggtjocklek räknade inte om rummen (`touchesWalls` såg bara koordinater) — nu följer rummet insidan.
+Vakt: unit `railingLines.test.ts`, `balconyDoor.test.ts` (3 nya); e2e `planner-wall-kinds.spec.ts`.
+Ej gjort: 3D ej skärmbildsgranskad (räcket får 1 100 höjd via heightMM, samma vägg-mesh); radien går inte att ändra
+(kortet: inte nu).
 
 ---
 id: worktop-exceptions-not-free-object
@@ -14441,7 +14461,7 @@ namnet bestämma igen; inredningen i ett namnlöst rum tänder sitt chip. Golvde
 "gissat ur namnet / ur det som står i rummet" och "Räknas som …". Legenden: Biarea-rad (förråd utan vägg mot
 bostaden), Golvyta/Boarea döljs när planen bara har uteyta. Importens balkong sätter `roomType: 'balcony'`.
 Vakt: unit `roomType.test.ts` (rev E 9+2 rum) + `planAreas.test.ts`; e2e `planner-room-type.spec.ts`.
-**Kvar:** räckeförslaget (görs i `balcony-railing-and-rounded-corners`) · storlek/läge som tips (minsta
+**Kvar:** storlek/läge som tips (minsta
 våtrum ⇒ wc, rummet med ytterdörren ⇒ hall: kräver ytterdörr-kunskap) · fas 2 våtrum + "Fyll i vanliga val"
 · fas 3 kök · `renovationPlan.ts`/`labels.ts`/`elevationImport.ts` gissar fortfarande själva (fas 2).
 

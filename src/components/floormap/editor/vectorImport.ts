@@ -44,6 +44,7 @@ import type { PageLines } from '@/lib/vectorPlan/segments';
 import type { ElKind, ElReading } from '@/lib/vectorPlan/symbols';
 import { countElectrical, electricalShapes, readSheetElectrical } from './electricalImport';
 import i18n from '@/i18n/config';
+import { RAILING_HEIGHT_MM } from '../utils/wallKind';
 
 const WALL_HEIGHT_MM = 2700;
 
@@ -138,6 +139,7 @@ export function previewVectorImport(
       doors: count('door') + count('sliding') + count('balcony_door'),
       passages: count('passage'),
       windows: count('window'),
+      balconiesWithoutDoor: plan.balconiesWithoutDoor,
       fixtures: fixtureKinds,
       floorRooms: floors.filter((f) => f.floor).length,
       floorZones: floors.reduce((n, f) => n + f.zones.length, 0),
@@ -182,15 +184,17 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
     ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }))),
   }));
 
-  const walls: FloorMapShape[] = plan.walls.map((w) => ({
+  // A balcony's outer edge is its railing, drawn as thick as the drawing has it so the m² stay.
+  const railings = new Set(plan.railings);
+  const walls: FloorMapShape[] = plan.walls.map((w, i) => ({
     id: uuidv4(),
     type: 'wall',
     planId,
     coordinates: { x1: X(w.x1), y1: Y(w.y1), x2: X(w.x2), y2: Y(w.y2) },
     thicknessMM: w.thicknessMm,
-    heightMM: WALL_HEIGHT_MM,
+    heightMM: railings.has(i) ? RAILING_HEIGHT_MM : WALL_HEIGHT_MM,
     strokeColor: '#374151',
-    metadata: { lengthMM: Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1)), importId },
+    metadata: { lengthMM: Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1)), importId, ...(railings.has(i) ? { wallKind: 'railing' } : {}) },
   }));
 
   const layer: FloorMapShape[] = underlay

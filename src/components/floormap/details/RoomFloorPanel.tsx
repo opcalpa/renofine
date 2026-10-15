@@ -29,6 +29,7 @@ import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { ROOM_TYPES, roomTypeOf, type RoomType } from '../utils/roomType';
 import { roomRules } from '../utils/roomRules';
+import { BalconyRailingOffer } from './BalconyRailingOffer';
 import { PaintPicker } from './PaintPicker';
 import { RoomTakeoffRow } from './RoomTakeoffRow';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
@@ -440,6 +441,9 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
                   )}
                 </Row>
               </div>
+              {roomType.type === 'balcony' && (
+                <BalconyRailingOffer room={room} shapes={shapes} planId={useFloorMapStore.getState().currentPlanId} disabled={disabled} />
+              )}
               <Row
                 id="room-wall-paint"
                 label={t('floorDetails.wallColorRow', 'Väggfärg')}

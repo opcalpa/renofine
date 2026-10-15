@@ -14,6 +14,9 @@ import { useTranslation } from 'react-i18next';
 import { floorLook, HEATING_STROKE } from '../../utils/floorLegend';
 import { zoneLabelPoint, zoneLook } from '../../utils/floorZones';
 import { floorMaterialLabel } from '../../utils/roomFinish';
+import { roomTypeOf } from '../../utils/roomType';
+import { roomRules } from '../../utils/roomRules';
+import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { useEditorUiStore } from '../state/uiStore';
 import { insetPolygon } from '../geometry/insetPolygon';
 import { mmToWorld } from '../core/units';
@@ -70,6 +73,13 @@ const RoomMark: React.FC<{
   const cx = c.points.reduce((sum, p) => sum + p.x, 0) / c.points.length;
   const cy = c.points.reduce((sum, p) => sum + p.y, 0) / c.points.length;
   const strokeWidth = Math.max(0.75, (shape.strokeWidth ?? 1.5) / zoom);
+  // A balcony is no living space and must not look like one: no floor colour
+  // unless one is chosen, a grey dashed hairline, a grey label on one line.
+  const outdoor = roomRules(roomTypeOf(shape).type).area === 'outdoor';
+  const chosenFloor = showSurfaces ? look.fill ?? shape.surfaceTint : null;
+  // A guessed scale gives a guessed area: say so with "≈".
+  const area = shape.area && showAreaLabels ? `${shape.metadata?.scaleGuessed ? '≈ ' : ''}${formatSqm(shape.area)}` : null;
+  const label = shape.name ? (area ? `${shape.name}${outdoor ? ' · ' : '\n'}${area}` : shape.name) : '';
   if (part === 'floor') {
     return (
       <Group>
@@ -77,9 +87,9 @@ const RoomMark: React.FC<{
           name={shape.id}
           points={flat}
           closed
-          fill={(showSurfaces ? look.fill ?? shape.surfaceTint : null) || shape.color || 'rgba(96, 165, 250, 0.10)'}
-          stroke={isSelected ? SELECT_COLOR : shape.strokeColor || '#93c5fd'}
-          strokeWidth={strokeWidth}
+          fill={outdoor ? chosenFloor || 'transparent' : chosenFloor || shape.color || 'rgba(96, 165, 250, 0.10)'}
+          stroke={isSelected ? SELECT_COLOR : outdoor ? OBJECT_STYLE.hiddenInk : shape.strokeColor || '#93c5fd'}
+          strokeWidth={outdoor && !isSelected ? OBJECT_STYLE.linePx.hair / zoom : strokeWidth}
           // The walls are drawn over the room, so the dash only shows where an
           // edge has no wall: an open side, not a wall that went missing.
           dash={isSelected ? undefined : [6 / zoom, 4 / zoom]}
@@ -124,16 +134,11 @@ const RoomMark: React.FC<{
         <Text
           x={cx}
           y={cy}
-          text={
-            shape.area && showAreaLabels
-              ? // A guessed scale gives a guessed area: say so with "≈".
-                `${shape.name}\n${shape.metadata?.scaleGuessed ? '≈ ' : ''}${formatSqm(shape.area)}`
-              : shape.name
-          }
+          text={label}
           fontSize={13 / zoom}
-          fill={shape.metadata?.scaleGuessed ? '#6b7280' : '#1f2937'}
+          fill={shape.metadata?.scaleGuessed || outdoor ? '#6b7280' : '#1f2937'}
           align="center"
-          offsetX={(shape.name.length * 3.5) / zoom}
+          offsetX={(Math.max(...label.split('\n').map((l) => l.length)) * 3.5) / zoom}
           // The name is the room's grip: a drag on the floor draws a marquee.
           name={`roomlabel:${shape.id}`}
           onMouseEnter={(e) => {

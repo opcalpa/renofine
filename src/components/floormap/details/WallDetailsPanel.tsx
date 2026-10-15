@@ -21,7 +21,7 @@ import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { MmField } from './ObjectDetailsPanel';
 import { Chips, Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
-import { GLASS_MATERIAL, isGlassWall } from '../utils/wallGlass';
+import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
 import { PaintPicker } from './PaintPicker';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { SiblingOfferBar } from './SiblingOfferBar';
@@ -214,7 +214,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
           </Row>
         </div>
 
-        {sideOrder.map((side) => {
+        {/* A railing has no surfaces to paint or tile. */}
+        {wallKindOf(wall) !== 'railing' && sideOrder.map((side) => {
           const finish = wall.sides?.[side];
           const inherited = !finish?.color ? rooms[side]?.wallSurfaceColor ?? null : null;
           const inheritedChip = wallPaintChip(inherited);
@@ -347,14 +348,20 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             <Choice
               label={t('wallDetails.kind', 'Sort')}
               options={[
-                { value: 'solid', label: t('wallDetails.kindSolid', 'Vägg') },
+                { value: 'wall', label: t('wallDetails.kindSolid', 'Vägg') },
                 { value: 'glass', label: t('wallDetails.kindGlass', 'Glasvägg') },
+                { value: 'railing', label: t('wallDetails.kindRailing', 'Räcke') },
               ]}
-              value={isGlassWall(wall) ? 'glass' : 'solid'}
-              onPick={(v) => update({ material: v === 'glass' ? GLASS_MATERIAL : undefined })}
+              value={wallKindOf(wall)}
+              onPick={(v) => update(wallKindUpdates(wall, v))}
               disabled={disabled}
               testPrefix="wall-kind"
             />
+            {wallKindOf(wall) === 'railing' && (
+              <p className="mt-2 text-[11px] text-gray-500" data-testid="wall-kind-railing-hint">
+                {t('wallDetails.railingHint', 'Ett räcke på 1,1 m. Räknas i meter, inte som väggyta, och får inga fönster eller dörrar.')}
+              </p>
+            )}
             <div className="mt-3 space-y-2">
               <TextField label={t('elevation.wallMaterial', 'Material')} value={wall.material ?? ''} placeholder="Gips, betong…" disabled={disabled} onCommit={(v) => update({ material: v || undefined })} />
               <TextField label={t('elevation.wallTreatment', 'Behandling')} value={wall.treatment ?? ''} placeholder="Målad, tapetserad…" disabled={disabled} onCommit={(v) => update({ treatment: v || undefined })} />
@@ -387,3 +394,4 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
     </aside>
   );
 }
+

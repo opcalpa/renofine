@@ -47,6 +47,8 @@ export interface FoundInImport {
   doors: number;
   passages: number;
   windows: number;
+  /** Balconies the drawing shows no door to (glass is never guessed to be one). */
+  balconiesWithoutDoor?: number;
   /** One entry per fixture found, in the order the importer places them. */
   fixtures: FixtureKind[];
   /** Floor hatching was taken out before the walls were read. */
@@ -126,6 +128,8 @@ export function importFindings(found: FoundInImport): ImportFinding[] {
     row('doors', 'frame', found.doors, 'doors', 'Dörrar', 'i väggarna, med slagriktning', false),
     row('passages', 'frame', found.passages, 'passages', 'Öppningar utan dörr', 'i väggarna', false),
     row('windows', 'frame', found.windows, 'windows', 'Fönster', 'i väggarna', false),
+    // Said, not ticked: the drawing does not show which glass is the door, so the person adds it.
+    { ...row('balconyNoDoor', 'frame', found.balconiesWithoutDoor ?? 0, 'balconyNoDoor', 'Ingen balkongdörr på ritningen', 'lägg till den där den sitter: Dörr i verktygen, eller byt ett fönster till balkongdörr', false), presence: true },
   ];
   const perKind = new Map<FixtureKind, number>();
   for (const k of found.fixtures) perKind.set(k, (perKind.get(k) ?? 0) + 1);

@@ -1882,7 +1882,9 @@
         "elSingleOutlet": "Einzelsteckdosen",
         "elSingleOutletOutcome": "an der Wand, sichtbar in der Wandansicht",
         "elTvOutlet": "Antennendosen",
-        "elTvOutletOutcome": "an der Wand, sichtbar in der Wandansicht"
+        "elTvOutletOutcome": "an der Wand, sichtbar in der Wandansicht",
+        "balconyNoDoor": "Keine Balkontür in der Zeichnung",
+        "balconyNoDoorOutcome": "füge sie dort ein, wo sie ist: Tür in den Werkzeugen, oder ein Fenster zur Balkontür machen"
       }
     },
     "layerUploading": "\"{{name}}\" wird als Hintergrund eingefügt…",
@@ -8476,7 +8478,9 @@
     },
     "kind": "Art",
     "kindSolid": "Wand",
-    "kindGlass": "Glaswand"
+    "kindGlass": "Glaswand",
+    "kindRailing": "Geländer",
+    "railingHint": "Ein Geländer von 1,1 m. Wird in Metern gezählt, nicht als Wandfläche, und bekommt keine Fenster oder Türen."
   },
   "worktopDetails": {
     "title": "Arbeitsplatte",
@@ -8618,7 +8622,9 @@
     "copyFailed": "Kopieren fehlgeschlagen",
     "noWalls": "Zeichne Wände um den Raum, dann werden Wandfläche und Leisten gezählt.",
     "copy": "Mengen kopieren",
-    "help": "Aus der Zeichnung gezählt. Änderst du Wände, Öffnungen oder Schränke, wird neu gezählt."
+    "help": "Aus der Zeichnung gezählt. Änderst du Wände, Öffnungen oder Schränke, wird neu gezählt.",
+    "railing": "Geländer",
+    "railingShort": "Geländer"
   },
   "openingDetails": {
     "niche": "Nische",
@@ -8725,6 +8731,10 @@
     "hall": "Flur",
     "storage": "Abstellraum",
     "balcony": "Balkon / Terrasse",
-    "other": "Sonstiges"
+    "other": "Sonstiges",
+    "railingStep": "Geländer",
+    "railingDone": "{{count}} Kanten sind jetzt Geländer",
+    "railingOffer": "Die {{count}} Außenkanten des Balkons sind als Wände gezeichnet.",
+    "railingApply": "Zu einem 1,1 m hohen Geländer machen"
   }
 }

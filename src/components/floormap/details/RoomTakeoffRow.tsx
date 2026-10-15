@@ -71,6 +71,7 @@ export function RoomTakeoffRow({
     }
     lines.push({ label: t('takeoff.cornice', 'Taklist'), value: m(takeoff.corniceMm) });
   }
+  if (takeoff.railingMm > 0) lines.push({ label: t('takeoff.railing', 'Räcke'), value: m(takeoff.railingMm) });
   for (const [kind, n] of Object.entries(takeoff.openings)) {
     const [key, fallback] = OPENING_KEYS[kind as keyof typeof OPENING_KEYS];
     lines.push({ label: t(key, fallback), value: `${n} ${t('takeoff.pcs', 'st')}` });
@@ -81,7 +82,9 @@ export function RoomTakeoffRow({
 
   const summary = takeoff.faces.length
     ? `${sqm(takeoff.wallNetSqm)} ${t('takeoff.wallShort', 'vägg')} · ${m(takeoff.skirtingMm)} ${t('takeoff.skirtingShort', 'list')}`
-    : sqm(takeoff.floorSqm);
+    : takeoff.railingMm > 0
+      ? `${sqm(takeoff.floorSqm)} · ${m(takeoff.railingMm)} ${t('takeoff.railingShort', 'räcke')}`
+      : sqm(takeoff.floorSqm);
 
   const copy = () => {
     const name = room.name?.trim() || t('floorDetails.unnamed', 'Rum utan namn');
@@ -102,7 +105,7 @@ export function RoomTakeoffRow({
           </div>
         ))}
       </dl>
-      {!takeoff.faces.length && (
+      {!takeoff.faces.length && !takeoff.railingMm && (
         <p className="mt-2 text-[11px] text-gray-500">{t('takeoff.noWalls', 'Rita väggar runt rummet så räknas väggyta och list.')}</p>
       )}
       <button

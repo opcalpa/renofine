@@ -19,6 +19,7 @@ import { pointInPolygon } from '../geometry/pointInPolygon';
 import { getObjectDef, objectPlacement } from '../objects/objectModel';
 import { mmToWorld, worldToMm } from '../core/units';
 import { polygonAreaM2, zoneRoomAreas } from '../../utils/floorZones';
+import { isRailing } from '../../utils/wallKind';
 
 type Pt = { x: number; y: number };
 type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
@@ -67,6 +68,8 @@ export interface RoomTakeoff {
   skirtingBehindObjectsMm: number;
   /** Ceiling cornice: the walled outline (mm). */
   corniceMm: number;
+  /** Railing along the room's outline (mm): counted in running metres, never as wall, skirting or cornice. */
+  railingMm: number;
   openings: Partial<Record<OpeningKind, number>>;
   objects: ObjectCount[];
 }
@@ -167,10 +170,15 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   let walledMm = 0;
   let floorGapsMm = 0;
   let skirtingBehindMm = 0;
+  let railingMm = 0;
 
   for (let i = 0; i < points.length && points.length >= 3; i++) {
     const face = wallAlong(points[i], points[(i + 1) % points.length], walls);
     if (!face) continue;
+    if (isRailing(face.wall)) {
+      railingMm += face.toMm - face.fromMm;
+      continue;
+    }
     const heightMm = face.wall.heightMM ?? defaultWallHeightMm;
     const lengthMm = face.toMm - face.fromMm;
     let openingsMm2 = 0;
@@ -235,6 +243,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     skirtingMm: Math.round(Math.max(0, walledMm - floorGapsMm - skirtingBehindMm)),
     skirtingBehindObjectsMm: Math.round(skirtingBehindMm),
     corniceMm: Math.round(walledMm),
+    railingMm: Math.round(railingMm),
     openings: openingCounts,
     objects: [...byDef.values()].sort((a, b) => a.category.localeCompare(b.category) || b.count - a.count),
   };

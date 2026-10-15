@@ -10,8 +10,11 @@ import React from 'react';
 import { Line, Circle, Text } from 'react-konva';
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { getWallGraph } from '../geometry/wallGraph';
-import { formatWorldAsMm } from '../core/units';
+import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { GLASS_TINT, isGlassWall } from '../../utils/wallGlass';
+import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isRailing } from '../../utils/wallKind';
+import { railingLines } from '../geometry/railingLines';
+import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 
 interface WallsLayerProps {
   shapes: FloorMapShape[];
@@ -36,6 +39,19 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   const wallById = new Map(
     shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s])
   );
+  const drawn = new Set(graph.outlines.map((o) => o.wallId));
+  const railings = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isRailing(s));
+  const railingIds = new Set(railings.map((r) => r.id));
+  // Drawn first, so a wall or glass it meets covers the joint.
+  const order = (id: string) => (railingIds.has(id) ? 2 : isGlassWall(wallById.get(id)) ? 1 : 0);
+  const railingStrokes = railingLines(
+    railings.map((r) => {
+      const c = r.coordinates as LineCoordinates;
+      return { id: r.id, a: { x: c.x1, y: c.y1 }, b: { x: c.x2, y: c.y2 }, thickness: mmToWorld(r.thicknessMM ?? RAILING_THICKNESS_MM) };
+    }),
+    (id, end) => graph.junctionByWallEnd.get(`${id}:${end}`),
+    mmToWorld(RAILING_CORNER_RADIUS_MM)
+  );
 
   return (
     <>
@@ -44,7 +60,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           half. Only the edge of the union survives — no seam where two walls
           join, no line across a T, no wedge where an import's ends overlap. */}
       {graph.outlines.map((outline) =>
-        wallById.has(outline.wallId) ? (
+        wallById.has(outline.wallId) && !railingIds.has(outline.wallId) ? (
           <Line
             key={`edge-${outline.wallId}`}
             points={outline.points.flatMap((p) => [p.x, p.y])}
@@ -60,10 +76,23 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           wall is paper between its two hairlines, with a hairline down the
           middle: the architect's glazed partition. */}
       {[...graph.outlines]
-        .sort((a, b) => Number(isGlassWall(wallById.get(b.wallId))) - Number(isGlassWall(wallById.get(a.wallId))))
+        .sort((a, b) => order(b.wallId) - order(a.wallId))
         .map((outline) => {
           const wall = wallById.get(outline.wallId);
           if (!wall) return null;
+          if (railingIds.has(outline.wallId)) {
+            // No fill of its own: only there to be clicked. The hairlines come below.
+            return (
+              <Line
+                key={outline.wallId}
+                name={outline.wallId}
+                points={outline.points.flatMap((p) => [p.x, p.y])}
+                closed
+                fill="transparent"
+                perfectDrawEnabled={false}
+              />
+            );
+          }
           const glass = isGlassWall(wall);
           return (
             <Line
@@ -94,6 +123,18 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             />
           );
         })}
+      {/* Jossi's railing: two grey hairlines, round at the corners. */}
+      {railingStrokes.map((line, i) => (
+        <Line
+          key={`railing-${i}`}
+          points={line.points.flatMap((p) => [p.x, p.y])}
+          closed={line.closed}
+          stroke={OBJECT_STYLE.hiddenInk}
+          strokeWidth={OBJECT_STYLE.linePx.hair / zoom}
+          listening={false}
+          perfectDrawEnabled={false}
+        />
+      ))}
       {graph.outlines
         .filter((outline) => selected.has(outline.wallId))
         .map((outline) => (

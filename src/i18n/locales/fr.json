@@ -1882,7 +1882,9 @@
         "elSingleOutlet": "Prises simples",
         "elSingleOutletOutcome": "au mur, visibles dans la vue murale",
         "elTvOutlet": "Prises TV",
-        "elTvOutletOutcome": "au mur, visibles dans la vue murale"
+        "elTvOutletOutcome": "au mur, visibles dans la vue murale",
+        "balconyNoDoor": "Pas de porte-fenêtre sur le plan",
+        "balconyNoDoorOutcome": "ajoutez-la à sa place : Porte dans les outils, ou changez une fenêtre en porte-fenêtre"
       }
     },
     "layerUploading": "Ajout de \"{{name}}\" en fond…",
@@ -8476,7 +8478,9 @@
     },
     "kind": "Type",
     "kindSolid": "Mur",
-    "kindGlass": "Paroi vitrée"
+    "kindGlass": "Paroi vitrée",
+    "kindRailing": "Garde-corps",
+    "railingHint": "Un garde-corps de 1,1 m. Compté en mètres, pas en surface de mur, sans fenêtres ni portes."
   },
   "worktopDetails": {
     "title": "Plan de travail",
@@ -8618,7 +8622,9 @@
     "copyFailed": "Copie impossible",
     "noWalls": "Dessinez les murs autour de la pièce pour compter surface murale et plinthes.",
     "copy": "Copier les quantités",
-    "help": "Compté depuis le plan. Modifiez murs, ouvertures ou meubles et tout se recalcule."
+    "help": "Compté depuis le plan. Modifiez murs, ouvertures ou meubles et tout se recalcule.",
+    "railing": "Garde-corps",
+    "railingShort": "garde-corps"
   },
   "openingDetails": {
     "niche": "Niche",
@@ -8725,6 +8731,10 @@
     "hall": "Entrée",
     "storage": "Rangement",
     "balcony": "Balcon / terrasse",
-    "other": "Autre"
+    "other": "Autre",
+    "railingStep": "Garde-corps",
+    "railingDone": "{{count}} bords sont maintenant un garde-corps",
+    "railingOffer": "Les {{count}} bords extérieurs du balcon sont dessinés comme des murs.",
+    "railingApply": "En faire un garde-corps de 1,1 m"
   }
 }

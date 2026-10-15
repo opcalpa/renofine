@@ -68,7 +68,8 @@ function touchesWalls(patches: Patch[], shapes: FloorMapShape[]): boolean {
   const wallIds = new Set(shapes.filter((s) => s.type === 'wall').map((s) => s.id));
   return patches.some((p) =>
     p.op === 'update'
-      ? wallIds.has(p.id) && p.after.coordinates !== undefined
+      ? // Thickness too: rooms run to the walls' inner faces, so a thinner wall makes the room bigger.
+        wallIds.has(p.id) && (p.after.coordinates !== undefined || p.after.thicknessMM !== undefined)
       : p.shape.type === 'wall'
   );
 }

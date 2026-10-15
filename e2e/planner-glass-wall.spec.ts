@@ -45,7 +45,7 @@ test('glasvägg: välj i Väggdetaljer, planen och väggvyn ritar glas, ångra',
   const panel = page.getByTestId('wall-details-panel');
   await expect(panel).toBeVisible();
   await page.getByTestId('row-wall-construction-toggle').click();
-  await expect(page.getByTestId('wall-kind-solid')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('wall-kind-wall')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('wall-kind-glass').click();
   await expect.poll(materialOf).toBe('Glas');
   await expect(page.getByTestId('row-wall-construction-value')).toContainText('Glas');
