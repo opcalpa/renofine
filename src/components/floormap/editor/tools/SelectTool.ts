@@ -37,6 +37,8 @@ type DragMode =
   /** `copy`: Option/Alt was held at the press; the first move duplicates and drags the copies. */
   | { kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true }
   | { kind: 'junction'; at: Point; wallIds: string[] }
+  /** One wall's end on its own, out of its corner (wall-end-grips-detach-to-t). */
+  | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
   | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; copy?: true }
   | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number }
   | {
@@ -153,6 +155,14 @@ export class SelectTool extends BaseTool {
       }
     }
 
+    // End grip: only this wall's end moves; the other walls at the corner stay.
+    if (e.hitName?.startsWith('wallend:')) {
+      const [, wallId, end] = e.hitName.split(':');
+      this.drag = { kind: 'wall-end', wallId, end: end === 'start' ? 'start' : 'end' };
+      beginGesture('Flytta väggände');
+      return;
+    }
+
     // Junction handle: drag moves every wall endpoint meeting at that point.
     if (e.hitName?.startsWith('junction:')) {
       const [, xs, ys] = e.hitName.split(':');
@@ -241,6 +251,11 @@ export class SelectTool extends BaseTool {
 
     if (this.drag.kind === 'marquee') {
       ui.setMarquee({ start: this.drag.start, end: e.world });
+      return;
+    }
+
+    if (this.drag.kind === 'wall-end') {
+      this.dragWallEnd(this.drag.wallId, this.drag.end, e);
       return;
     }
 
@@ -546,6 +561,7 @@ export class SelectTool extends BaseTool {
     if (
       this.drag.kind === 'move' ||
       this.drag.kind === 'junction' ||
+      this.drag.kind === 'wall-end' ||
       this.drag.kind === 'object-move' ||
       this.drag.kind === 'object-rotate' ||
       this.drag.kind === 'object-resize'
@@ -555,6 +571,42 @@ export class SelectTool extends BaseTool {
       ui.setDraft([], null, null);
     }
     this.drag = { kind: 'none' };
+  }
+
+  /**
+   * Move one wall's end. Another wall's end within reach welds to it (an L);
+   * another wall's centre line within reach takes it as a T; otherwise the
+   * end goes where the pointer is (grid and guides as for any point).
+   */
+  private dragWallEnd(wallId: string, end: 'start' | 'end', e: ToolPointerEvent): void {
+    const store = useFloorMapStore.getState();
+    const ui = useEditorUiStore.getState();
+    const wall = store.shapes.find((s) => s.id === wallId);
+    if (!wall) return;
+    const c = wall.coordinates as LineCoordinates;
+    const result = snap({ point: e.world, disabled: e.metaOrCtrl, ignoreIds: [wallId] });
+    let point = result.point;
+    const onEnd = result.glyphs.some((g) => g.kind === 'endpoint');
+    if (!onEnd && !e.metaOrCtrl) {
+      const reach = EDGE_SNAP_PX / store.viewState.zoom;
+      let best: { p: Point; d: number } | null = null;
+      for (const o of store.shapes) {
+        if (o.id === wallId || o.type !== 'wall' || (store.currentPlanId && o.planId && o.planId !== store.currentPlanId)) continue;
+        const l = o.coordinates as LineCoordinates;
+        const dx = l.x2 - l.x1, dy = l.y2 - l.y1;
+        const L2 = dx * dx + dy * dy || 1;
+        const t = ((e.world.x - l.x1) * dx + (e.world.y - l.y1) * dy) / L2;
+        if (t <= 0 || t >= 1) continue;
+        const p = { x: l.x1 + dx * t, y: l.y1 + dy * t };
+        const d = Math.hypot(e.world.x - p.x, e.world.y - p.y);
+        if (d <= reach + mmToWorld((o.thicknessMM ?? 100) / 2) && (!best || d < best.d)) best = { p, d };
+      }
+      if (best) point = best.p;
+    }
+    ui.setSnapFeedback(result.glyphs, result.guides);
+    const next = end === 'start' ? { ...c, x1: point.x, y1: point.y } : { ...c, x2: point.x, y2: point.y };
+    if (next.x1 === c.x1 && next.y1 === c.y1 && next.x2 === c.x2 && next.y2 === c.y2) return;
+    execute('shape.update', { id: wallId, updates: { coordinates: next } });
   }
 
   /** The other end of each wall meeting at a dragged corner. */

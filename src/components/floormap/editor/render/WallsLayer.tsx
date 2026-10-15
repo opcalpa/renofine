@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { Line, Circle, Text } from 'react-konva';
+import { Line, Circle, Rect, Text } from 'react-konva';
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { getWallGraph } from '../geometry/wallGraph';
 import { formatWorldAsMm, mmToWorld } from '../core/units';
@@ -149,6 +149,44 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             perfectDrawEnabled={false}
           />
         ))}
+
+      {/* End grips, just inside each end of a single selected wall: they move
+          this wall's end alone (the corner circle moves every wall there). Drop
+          one on another wall and it stands on it as a T. */}
+      {selectedIds.length === 1 &&
+        (() => {
+          const wall = wallById.get(selectedIds[0]);
+          if (!wall) return null;
+          const c = wall.coordinates as LineCoordinates;
+          const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+          if (L * zoom < 60) return null;
+          const ux = (c.x2 - c.x1) / L, uy = (c.y2 - c.y1) / L;
+          const inset = Math.min(18 / zoom, L / 4);
+          const angle = (Math.atan2(uy, ux) * 180) / Math.PI;
+          return (['start', 'end'] as const).map((end) => {
+            const x = end === 'start' ? c.x1 + ux * inset : c.x2 - ux * inset;
+            const y = end === 'start' ? c.y1 + uy * inset : c.y2 - uy * inset;
+            return (
+              <Rect
+                key={`wallend-${end}`}
+                name={`wallend:${wall.id}:${end}`}
+                x={x}
+                y={y}
+                width={10 / zoom}
+                height={6 / zoom}
+                offsetX={5 / zoom}
+                offsetY={3 / zoom}
+                rotation={angle}
+                cornerRadius={2 / zoom}
+                fill="#ffffff"
+                stroke="#2563eb"
+                strokeWidth={1.5 / zoom}
+                hitStrokeWidth={8 / zoom}
+                perfectDrawEnabled={false}
+              />
+            );
+          });
+        })()}
 
       {/* Junction handles for selected walls */}
       {graph.junctions

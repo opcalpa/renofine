@@ -14539,7 +14539,7 @@ våtrum ⇒ wc, rummet med ytterdörren ⇒ hall: kräver ytterdörr-kunskap) ·
 
 ---
 id: wall-end-grips-detach-to-t
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, walls, pelare-basal, fable-beslut]
 created: 2026-10-15
@@ -14560,6 +14560,14 @@ Två grepp, två betydelser, ingen modifierartangent (Alt betyder redan kopiera)
 3. Omvänt, T → L: dra ändgreppet från väggkroppen till hörnet; inom 30 mm svetsar `weldEnds` som förut.
 Rum som är bundna till väggarna följer via reconcilern utan särskild kod. Vakt: e2e rita en rektangel, dra ena
 sidans ändgrepp till motstående vägg ⇒ två rum, Ångra ⇒ ett.
+
+**Klart 15 okt (arbetshästen).** `WallsLayer`: på EN markerad vägg ritas två små grepp strax innanför ändarna
+(`wallend:<id>:start|end`, vägglinjens riktning, dolda när väggen är kortare än 60 px). `SelectTool` drag
+`wall-end`: bara den väggens ände flyttas; snäpper till en annan väggs ände (svetsar, L) via SnapEngine, annars till
+närmaste väggs MITTLINJE inom 8 px + halva tjockleken (T, grafens T-regel kräver ändpunkt på mittlinjen), annars fri
+(rutnät/guider). Rum följer via reconcilern; ett ångrasteg. Den röda punkten för en lös ände: glapp-markeringen från
+`room-boundaries…` steg 3 visar den när rummet är markerat. Vakt: e2e `planner-wall-end-grips.spec.ts` (stump dras
+till motstående vägg ⇒ T, 2 rum; Ångra ⇒ 1; hörnets grannvägg står kvar när toppväggens ände dras in).
 
 ---
 id: room-boundaries-and-free-rooms
