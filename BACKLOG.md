@@ -14159,3 +14159,17 @@ Loggat på arbetshästen, inget byggt än. **Typ:** B = bugg/exekvering (arbetsh
    objekt från planen och väggvyn utan dubbletter, och låta väggvyn förfina planens tolkning (köksmodulen = hög
    kyl/frys). Hänger ihop med `show-menu-groups-and-detail` och `import-confirmation-checklist`; menyknapparna ska
    samtidigt slås ihop, utan att något blir svårare att hitta.
+
+**Tillägg 15 okt fm (Carl, efter bugpasset) — alla tre är designfrågor (omdömesmodellen):**
+12. **D – En bit bänkskiva går inte att ta bort.** Inte importens dubbletter: skivan är inget objekt utan räknas fram
+   ur raden av underskåp (`sceneWorktops`/`worktopRuns`). En vitvara eller lucka i raden delar skivan i bitar
+   ("600 × 620, över 1 skåp"); det finns ingen bit att radera och ingen inställning "ingen skiva här". Hör ihop med
+   punkt 8: skiva som eget objekt (längd, flytta, ta bort) eller skåpens egenskap med undantag?
+13. **D – Eget objekt (DIY) vs ritade former.** Carl vill rita en hylla/elskåpsskiva fritt: rektangel/form, alla mått,
+   hål, material med ytfinish. Dagens golv: dra = minst 50 mm (`MIN_OBJECT_MM`), skrivet mått minst 10 mm
+   (`MIN_TYPED_MM`); 7 mm skiva går inte. Fråga: ska DIY bli "rita en skiva" med material/tjocklek (plywood 6–7,
+   MDF 12–19 osv) och urtag, i stället för en låda med mått?
+14. **D – Fronter/lådor per modul.** I dag tre förval (Dörrar, Lådor, Låda över dörrar). Verkligheten: 2 eller 3
+   lådor, smalare topplåda, 80-skåp med luckor delade horisontellt i stället för två dörrar. Förslag att pröva:
+   fronten som en uppdelning (riktning horisontell/vertikal + antal + justerbara höjder genom att dra skarven i
+   väggvyn), förvalen blir startpunkter. Inget kök-specifikt verktyg.
