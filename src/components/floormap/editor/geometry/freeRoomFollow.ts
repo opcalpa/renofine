@@ -7,6 +7,12 @@
  * (Cowork F208: Rum 6 in the PDF import stayed 4.3 m² after its wall moved).
  * Here each corner that lies against a moved wall moves with it, across the
  * wall only: a wall sliding along itself changes no room.
+ *
+ * Only a whole wall moved in one piece carries the corners along it. When an
+ * end is dragged on its own (the ends move differently), only the corner at
+ * that end follows, all the way; the corners along the wall stay. Moving them
+ * by the wall's shift at their spot bent the outline into diagonals and
+ * spikes (Carl 2026-10-15, Rum 7 under the bathtub).
  */
 
 import { FloorMapShape } from '../../types';
@@ -41,7 +47,9 @@ export function buildFreeRoomFollowPatches(patches: Patch[], shapes: FloorMapSha
     if (p.op !== 'update') return [];
     const wall = byId.get(p.id);
     if (wall?.type !== 'wall' || !isLine(p.before.coordinates) || !isLine(p.after.coordinates)) return [];
-    return [{ wall, from: p.before.coordinates, to: p.after.coordinates }];
+    const from = p.before.coordinates, to = p.after.coordinates;
+    const whole = Math.hypot(to.x1 - from.x1 - (to.x2 - from.x2), to.y1 - from.y1 - (to.y2 - from.y2)) < 1e-6;
+    return [{ wall, from, to, whole }];
   });
   if (moved.length === 0) return [];
 
@@ -52,10 +60,15 @@ export function buildFreeRoomFollowPatches(patches: Patch[], shapes: FloorMapSha
     if (points.length < 3) continue;
     let changed = false;
     const next = points.map((v) => {
+      const atEnd = endFollow(v, moved, room);
+      if (atEnd) {
+        changed = true;
+        return { x: v.x + atEnd.x, y: v.y + atEnd.y };
+      }
       let dx = 0;
       let dy = 0;
-      for (const { wall, from, to } of moved) {
-        if (wall.planId && room.planId && wall.planId !== room.planId) continue;
+      for (const { wall, from, to, whole } of moved) {
+        if (!whole || (wall.planId && room.planId && wall.planId !== room.planId)) continue;
         const ax = from.x2 - from.x1;
         const ay = from.y2 - from.y1;
         const L = Math.hypot(ax, ay);
@@ -86,4 +99,28 @@ export function buildFreeRoomFollowPatches(patches: Patch[], shapes: FloorMapSha
     );
   }
   return out;
+}
+
+/**
+ * The shift of a dragged wall end this corner sits at, if any. Several walls
+ * share a junction and all report the same end shift: the first is enough.
+ */
+function endFollow(
+  v: Point,
+  moved: { wall: FloorMapShape; from: Line; to: Line; whole: boolean }[],
+  room: FloorMapShape
+): Point | null {
+  for (const { wall, from, to, whole } of moved) {
+    if (whole || (wall.planId && room.planId && wall.planId !== room.planId)) continue;
+    const reach = mmToWorld((wall.thicknessMM ?? 0) + TOUCH_MM);
+    const ends: [Point, Point][] = [
+      [{ x: from.x1, y: from.y1 }, { x: to.x1 - from.x1, y: to.y1 - from.y1 }],
+      [{ x: from.x2, y: from.y2 }, { x: to.x2 - from.x2, y: to.y2 - from.y2 }],
+    ];
+    for (const [at, shift] of ends) {
+      if (Math.hypot(shift.x, shift.y) < 1e-9) continue;
+      if (Math.hypot(v.x - at.x, v.y - at.y) <= reach) return shift;
+    }
+  }
+  return null;
 }

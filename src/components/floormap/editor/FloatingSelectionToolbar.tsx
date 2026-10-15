@@ -61,6 +61,7 @@ import { pointInPolygon } from '../utils/roomItemLink';
 import { getObjectDef } from './objects/objectModel';
 import { ObjectInputs } from './objects/ObjectInputs';
 import { RoomFinishInput } from './RoomFinishInput';
+import { RoomGapAction } from './RoomGapAction';
 
 /**
  * The room a wall belongs to: probe just inside the wall on both sides of
@@ -646,6 +647,7 @@ export const FloatingSelectionToolbar = () => {
       }}
     >
       {singleRoom && <RoomFinishInput room={selected[0]} />}
+      {singleRoom && <RoomGapAction room={selected[0]} />}
       {wallsOnly && !(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
       {singleImage && <ImagePropsInput shape={selected[0]} />}
       {stylableOnly && <ShapeStyleInput shapes={selected} />}

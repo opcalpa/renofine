@@ -14491,7 +14491,7 @@ sidans ändgrepp till motstående vägg ⇒ två rum, Ångra ⇒ ett.
 
 ---
 id: room-boundaries-and-free-rooms
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, rooms, import, pelare-basal, pelare-smart, fable-beslut]
 created: 2026-10-15
@@ -14524,3 +14524,15 @@ sluts den inte (ett glapp någon annanstans) står rummet kvar kantigt utan att 
 
 Ordning: 2 (buggfix, liten) → 3 → 1 (inkl. importen) → 4. Vakt: unit på `freeRoomFollow` (ändflytt ger inga
 diagonaler), e2e "Dela rum" + Ångra, rev E-korpusen oförändrad i m².
+
+**Steg 2 + 3 klara (15 okt, arbetshästen).** Steg 2: `freeRoomFollow` skiljer hel väggflytt (båda ändar samma
+förskjutning, som förut) från ändflytt: då följer bara hörnet inom tjocklek + 40 mm från den dragna änden, hela
+förskjutningen; övriga hörn står still. Steg 3: `geometry/roomGaps.ts` (lösa ändar nära ett fritt rum, närmaste
+par eller ände som slutar före en vägg; ≤ 150 mm ⇒ ändringen som stänger: väggen glappet fortsätter förlängs, den
+andra står rak). Etiketten "följer inte väggarna" (rum med rumspost), röd punkt + streckad linje vid glappet när
+rummet är markerat, verktygsraden "Stäng glappet (100 mm)" (ett ångrasteg, toast "Rummet följer nu väggarna") eller
+"Glapp 900 mm i väggarna" med hint när det är bredare. Avvikelse från kortet: knappen sitter i markeringsraden, inte
+som klick på punkten (punkten är ritad, inte klickbar). Vakt: unit `freeRoomFollow.test.ts` (ny), `roomGaps.test.ts`;
+e2e `planner-room-gap.spec.ts`.
+**Kvar:** steg 1 (rumsgräns + Dela rum + importen sluter glapp; bredare glapp får då "Lägg en rumsgräns här") och
+steg 4 (hörngrepp för väggfria rum) — kö A punkt 10.

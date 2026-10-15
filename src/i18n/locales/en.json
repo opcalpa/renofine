@@ -3211,7 +3211,17 @@
     "lengthTooShort": "Lengths under 10 mm cannot be built.",
     "threeDUnavailableTitle": "3D cannot be shown in this browser",
     "threeDUnavailableBody": "Your drawing is just as it was. 3D needs graphics acceleration, which is off or missing here.",
-    "threeDBackToPlan": "Back to the drawing"
+    "threeDBackToPlan": "Back to the drawing",
+    "roomGap": {
+      "label": "doesn't follow the walls",
+      "wide": "Gap {{mm}} mm in the walls",
+      "wideHint": "The walls around the room don't meet. Drag the wall end at the red dot to the next wall and the room follows the walls.",
+      "step": "Close the gap",
+      "closed": "The room now follows the walls",
+      "closedMore": "The gap is closed. The room has more gaps: select it again to see the next.",
+      "closeHint": "The wall end at the red dot moves to the next wall, so the walls close the room.",
+      "close": "Close the gap ({{mm}} mm)"
+    }
   },
   "canvas": {
     "settings": "Drawing Settings",

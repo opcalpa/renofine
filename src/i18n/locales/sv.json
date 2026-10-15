@@ -2570,7 +2570,17 @@
     "lengthTooShort": "Mått under 10 mm går inte att bygga.",
     "threeDUnavailableTitle": "3D går inte att visa i den här webbläsaren",
     "threeDUnavailableBody": "Ritningen är kvar som den var. 3D kräver grafikacceleration, som är avstängd eller saknas här.",
-    "threeDBackToPlan": "Tillbaka till ritningen"
+    "threeDBackToPlan": "Tillbaka till ritningen",
+    "roomGap": {
+      "label": "följer inte väggarna",
+      "wide": "Glapp {{mm}} mm i väggarna",
+      "wideHint": "Väggarna runt rummet möts inte. Dra väggänden vid den röda punkten till nästa vägg, så följer rummet väggarna.",
+      "step": "Stäng glappet",
+      "closed": "Rummet följer nu väggarna",
+      "closedMore": "Glappet är stängt. Rummet har fler glapp: markera det igen för att se nästa.",
+      "closeHint": "Väggänden vid den röda punkten flyttas till nästa vägg, så sluter väggarna rummet.",
+      "close": "Stäng glappet ({{mm}} mm)"
+    }
   },
   "canvas": {
     "settings": "Ritinställningar",

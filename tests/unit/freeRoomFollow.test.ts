@@ -49,3 +49,14 @@ test('a room a metre away from the moved wall stays put', () => {
   const far = { ...room(), coordinates: { points: [{ x: 0, y: 1000 * K }, { x: 3000 * K, y: 1000 * K }, { x: 3000 * K, y: 3000 * K }, { x: 0, y: 3000 * K }] } } as unknown as FloorMapShape;
   assert.equal(buildFreeRoomFollowPatches(move(line(0, -500, 3000, -500)), [wall, far]).length, 0);
 });
+
+test('a wall end dragged alone moves only the corner at that end, all the way; the rest stays (no diagonals, Carl 15 okt)', () => {
+  const withMid = {
+    ...room(),
+    coordinates: { points: [{ x: 0, y: 50 * K }, { x: 1500 * K, y: 50 * K }, { x: 3000 * K, y: 50 * K }, { x: 3000 * K, y: 2050 * K }, { x: 0, y: 2050 * K }] },
+  } as unknown as FloorMapShape;
+  const [p] = buildFreeRoomFollowPatches(move(line(0, 0, 3400, -300)), [wall, withMid]);
+  assert.ok(p && p.op === 'update');
+  const pts = (p.after.coordinates as { points: { x: number; y: number }[] }).points.map((q) => [Math.round(q.x / K), Math.round(q.y / K)]);
+  assert.deepEqual(pts, [[0, 50], [1500, 50], [3400, -250], [3000, 2050], [0, 2050]]);
+});

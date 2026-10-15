@@ -1892,7 +1892,17 @@
     "lengthTooShort": "Lengths under 10 mm cannot be built.",
     "threeDUnavailableTitle": "3D cannot be shown in this browser",
     "threeDUnavailableBody": "Your drawing is just as it was. 3D needs graphics acceleration, which is off or missing here.",
-    "threeDBackToPlan": "Back to the drawing"
+    "threeDBackToPlan": "Back to the drawing",
+    "roomGap": {
+      "label": "folgt den Wänden nicht",
+      "wide": "Lücke {{mm}} mm in den Wänden",
+      "wideHint": "Die Wände um den Raum treffen sich nicht. Zieh das Wandende am roten Punkt zur nächsten Wand, dann folgt der Raum den Wänden.",
+      "step": "Lücke schließen",
+      "closed": "Der Raum folgt jetzt den Wänden",
+      "closedMore": "Die Lücke ist geschlossen. Der Raum hat weitere Lücken: wähle ihn erneut aus, um die nächste zu sehen.",
+      "closeHint": "Das Wandende am roten Punkt wird zur nächsten Wand verschoben, sodass die Wände den Raum schließen.",
+      "close": "Lücke schließen ({{mm}} mm)"
+    }
   },
   "heating": {
     "convector": "Konvektor",

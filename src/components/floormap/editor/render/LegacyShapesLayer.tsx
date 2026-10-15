@@ -17,6 +17,7 @@ import { floorMaterialLabel } from '../../utils/roomFinish';
 import { roomTypeOf } from '../../utils/roomType';
 import { roomRules } from '../../utils/roomRules';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
+import { roomGap, type RoomGap } from '../geometry/roomGaps';
 import { useEditorUiStore } from '../state/uiStore';
 import { insetPolygon } from '../geometry/insetPolygon';
 import { mmToWorld } from '../core/units';
@@ -63,7 +64,9 @@ const RoomMark: React.FC<{
   showAreaLabels: boolean;
   showSurfaces: boolean;
   showPatterns: boolean;
-}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns }) => {
+  /** The gap that keeps this room from following its walls. */
+  gap: RoomGap | null;
+}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns, gap }) => {
   const { t } = useTranslation();
   const c = shape.coordinates as PolygonCoordinates;
   const look = floorLook(shape);
@@ -155,6 +158,38 @@ const RoomMark: React.FC<{
           }}
           perfectDrawEnabled={false}
         />
+      )}
+      {/* Says why the room stands still while walls move, and, selected, where the gap is. */}
+      {gap && shape.name && shape.roomId && (
+        <Text
+          x={cx}
+          y={cy + ((area && !outdoor ? 34 : 19) / zoom)}
+          width={200 / zoom}
+          offsetX={100 / zoom}
+          text={t('floormap.roomGap.label', 'följer inte väggarna')}
+          fontSize={10 / zoom}
+          fill="#b91c1c"
+          align="center"
+          listening={false}
+          perfectDrawEnabled={false}
+        />
+      )}
+      {gap && isSelected && (
+        <>
+          {gap.ends.length === 2 && (
+            <Line
+              points={[gap.ends[0].x, gap.ends[0].y, gap.ends[1].x, gap.ends[1].y]}
+              stroke="#dc2626"
+              strokeWidth={1.5 / zoom}
+              dash={[4 / zoom, 3 / zoom]}
+              listening={false}
+              perfectDrawEnabled={false}
+            />
+          )}
+          {gap.ends.map((p, i) => (
+            <Circle key={i} name="room-gap-end" x={p.x} y={p.y} radius={5 / zoom} fill="#dc2626" stroke="#ffffff" strokeWidth={1.5 / zoom} listening={false} perfectDrawEnabled={false} />
+          ))}
+        </>
       )}
     </Group>
   );
@@ -512,6 +547,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 
   const rooms = visible.filter((s) => s.type === 'room');
+  const gaps = new Map(rooms.map((r) => [r.id, roomGap(r, shapes, planId)]));
   const roomMark = (shape: FloorMapShape, part: 'floor' | 'marks') => (
     <RoomMark
       key={`${part}:${shape.id}`}
@@ -522,6 +558,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
       showAreaLabels={showAreaLabels}
       showSurfaces={showSurfaces}
       showPatterns={showPatterns}
+      gap={gaps.get(shape.id) ?? null}
     />
   );
 

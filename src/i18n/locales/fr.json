@@ -1892,7 +1892,17 @@
     "lengthTooShort": "Lengths under 10 mm cannot be built.",
     "threeDUnavailableTitle": "3D cannot be shown in this browser",
     "threeDUnavailableBody": "Your drawing is just as it was. 3D needs graphics acceleration, which is off or missing here.",
-    "threeDBackToPlan": "Back to the drawing"
+    "threeDBackToPlan": "Back to the drawing",
+    "roomGap": {
+      "label": "ne suit pas les murs",
+      "wide": "Écart de {{mm}} mm dans les murs",
+      "wideHint": "Les murs autour de la pièce ne se rejoignent pas. Faites glisser l'extrémité du mur au point rouge jusqu'au mur suivant et la pièce suivra les murs.",
+      "step": "Fermer l'écart",
+      "closed": "La pièce suit maintenant les murs",
+      "closedMore": "L'écart est fermé. La pièce en a d'autres : sélectionnez-la à nouveau pour voir le suivant.",
+      "closeHint": "L'extrémité du mur au point rouge rejoint le mur suivant, et les murs ferment la pièce.",
+      "close": "Fermer l'écart ({{mm}} mm)"
+    }
   },
   "heating": {
     "convector": "Convecteur",

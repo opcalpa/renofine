@@ -1892,7 +1892,17 @@
     "lengthTooShort": "Lengths under 10 mm cannot be built.",
     "threeDUnavailableTitle": "3D cannot be shown in this browser",
     "threeDUnavailableBody": "Your drawing is just as it was. 3D needs graphics acceleration, which is off or missing here.",
-    "threeDBackToPlan": "Back to the drawing"
+    "threeDBackToPlan": "Back to the drawing",
+    "roomGap": {
+      "label": "no sigue las paredes",
+      "wide": "Hueco de {{mm}} mm en las paredes",
+      "wideHint": "Las paredes alrededor de la estancia no se juntan. Arrastra el extremo de la pared en el punto rojo hasta la siguiente y la estancia seguirá las paredes.",
+      "step": "Cerrar el hueco",
+      "closed": "La estancia ahora sigue las paredes",
+      "closedMore": "El hueco está cerrado. La estancia tiene más huecos: selecciónala de nuevo para ver el siguiente.",
+      "closeHint": "El extremo de la pared en el punto rojo se lleva a la siguiente pared, y las paredes cierran la estancia.",
+      "close": "Cerrar el hueco ({{mm}} mm)"
+    }
   },
   "heating": {
     "convector": "Convector",
