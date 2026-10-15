@@ -25,6 +25,18 @@ import {
 } from './sync/roomTableSync';
 import { FloorMapShape } from '../types';
 import { enrichStoreShapesWithRoomData } from '../utils/roomSurfaceSync';
+import { fixtureSignsInRoom, roomTypeFromFixtures, roomTypeFromName, type RoomType } from '../utils/roomType';
+
+/**
+ * A chip chooses the type. A typed name that tells a type ("Badrum") lets the
+ * name decide again; one that does not ("Rum 9") keeps what was chosen, so a
+ * renamed balcony stays outdoors.
+ */
+function chosenTypeAfterNaming(name: string, chip: RoomType | undefined, current: unknown): RoomType | undefined {
+  if (chip) return chip;
+  if (roomTypeFromName(name)) return undefined;
+  return current as RoomType | undefined;
+}
 
 // Short: the question belongs to the gesture that made the room, not to
 // whatever the user moved on to (a late dialog read as a lost click).
@@ -66,6 +78,7 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
 
   const namingShape = namingShapeId ? shapes.find((s) => s.id === namingShapeId) ?? null : null;
   const namingSide = namingShape ? sideAwayFrom(namingShape) : 'right';
+  const suggestedType = namingShape ? roomTypeFromFixtures(fixtureSignsInRoom(namingShape, shapes)) ?? undefined : undefined;
 
   // Queue: first stable unnamed auto-room opens the dialog.
   useEffect(() => {
@@ -131,13 +144,16 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
     });
   };
 
-  const handleConfirm = async (roomName: string, color?: string, existingRoomId?: string) => {
+  const handleConfirm = async (roomName: string, color?: string, existingRoomId?: string, chip?: RoomType) => {
     const shape = namingShape;
     setNamingShapeId(null);
     if (!shape) return;
+    // The old import flag `outdoor` becomes the chosen type it meant.
+    const current = shape.metadata?.roomType ?? (shape.metadata?.outdoor ? 'balcony' : undefined);
+    const typed = { metadata: { roomType: chosenTypeAfterNaming(roomName, chip, current), outdoor: undefined } };
 
     if (existingRoomId) {
-      clearNeedsNaming(shape, { roomId: existingRoomId, name: roomName, color });
+      clearNeedsNaming(shape, { roomId: existingRoomId, name: roomName, color, ...typed });
       const updated = useFloorMapStore.getState().shapes.find((s) => s.id === shape.id);
       if (updated) await updateRoomRow(updated, useFloorMapStore.getState().shapes);
       // Pull the room's finishes (tint/pattern/wall colour) onto the shape
@@ -149,17 +165,18 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
 
     if (!currentProjectId) return;
     if (isDemo) {
-      clearNeedsNaming(shape, { name: roomName, color });
+      clearNeedsNaming(shape, { name: roomName, color, ...typed });
       return;
     }
-    const newRoomId = await insertRoomRow(currentProjectId, { ...shape, name: roomName }, roomName, useFloorMapStore.getState().shapes);
+    const named = { ...shape, name: roomName, metadata: { ...shape.metadata, ...typed.metadata } };
+    const newRoomId = await insertRoomRow(currentProjectId, named, roomName, useFloorMapStore.getState().shapes);
     if (newRoomId) {
-      clearNeedsNaming(shape, { roomId: newRoomId, name: roomName, color });
+      clearNeedsNaming(shape, { roomId: newRoomId, name: roomName, color, ...typed });
       toast.success(t('floormap.roomSaved', 'Rummet "{{name}}" sparades i projektet', { name: roomName }));
     } else {
       // Keep the canvas room usable even when the row can't be written
       // (e.g. guest mode / RLS) — honest about what didn't happen.
-      clearNeedsNaming(shape, { name: roomName, color });
+      clearNeedsNaming(shape, { name: roomName, color, ...typed });
       toast.error(
         t('floormap.roomSaveFailed', 'Kunde inte spara rummet i projektet — det finns kvar på ritningen')
       );
@@ -184,6 +201,7 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       side={namingSide}
       defaultName={namingShape?.name ?? ''}
       projectRooms={projectRooms}
+      suggestedType={suggestedType}
     />
   );
 };

@@ -3915,7 +3915,10 @@
     "livingRoom": "Vardagsrum",
     "bathroom": "Badrum",
     "hallway": "Hall",
-    "laundry": "Tvättstuga"
+    "laundry": "Tvättstuga",
+    "wc": "WC",
+    "storage": "Förråd",
+    "balcony": "Balkong"
   },
   "insights": {
     "totalArea": "Total yta",
@@ -9318,7 +9321,9 @@
     "floorHint": "Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.",
     "boaHint": "Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.",
     "outdoor": "Balkong/uteplats",
-    "outdoorHint": "Balkong, altan och uteplats. Räknas aldrig in i golvytan eller boarean."
+    "outdoorHint": "Balkong, altan och uteplats. Räknas aldrig in i golvytan eller boarean.",
+    "bia": "Biarea",
+    "biaHint": "Förråd utanför bostaden, till exempel i källaren. Ingår i golvytan men inte i boarean (SS 21054)."
   },
   "legendDock": {
     "floor": "Golv",
@@ -9540,5 +9545,27 @@
     "vanityRow": "{{n}} kommod i ritad storlek",
     "doneObjects": "{{n}} objekt",
     "partialTiles": "Kakel på en del av väggen ({{share}} %) läggs inte in: väggens kakelband går hela väggen."
+  },
+  "roomTypes": {
+    "row": "Rumstyp",
+    "pick": "Vad är det för rum?",
+    "fromName": "gissat ur namnet",
+    "fromFixtures": "gissat ur det som står i rummet",
+    "pickHint": "Välj en annan om gissningen är fel. Typen styr hur rummet räknas, aldrig det du själv valt.",
+    "countsAs": {
+      "boa": "Räknas som boarea",
+      "bia": "Räknas som biarea: förråd utanför bostaden",
+      "outdoor": "Räknas som uteyta, aldrig som boarea"
+    },
+    "bedroom": "Sovrum",
+    "living": "Vardagsrum",
+    "kitchen": "Kök",
+    "bathroom": "Badrum",
+    "wc": "WC",
+    "laundry": "Tvättstuga",
+    "hall": "Hall",
+    "storage": "Förråd",
+    "balcony": "Balkong / altan",
+    "other": "Annat"
   }
 }

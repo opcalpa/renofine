@@ -3782,6 +3782,7 @@ export type Database = {
           pinterest_board_url: string | null
           priority: string | null
           project_id: string
+          room_type: string | null
           status: string | null
           updated_at: string
           wall_spec: Json | null
@@ -3807,6 +3808,7 @@ export type Database = {
           pinterest_board_url?: string | null
           priority?: string | null
           project_id: string
+          room_type?: string | null
           status?: string | null
           updated_at?: string
           wall_spec?: Json | null
@@ -3832,6 +3834,7 @@ export type Database = {
           pinterest_board_url?: string | null
           priority?: string | null
           project_id?: string
+          room_type?: string | null
           status?: string | null
           updated_at?: string
           wall_spec?: Json | null

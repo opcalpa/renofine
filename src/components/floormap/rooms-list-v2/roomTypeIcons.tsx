@@ -18,7 +18,7 @@ import {
   Home,
   type LucideIcon,
 } from "lucide-react";
-import { OUTDOOR_ROOM_WORDS } from "../utils/outdoorRoom";
+import { OUTDOOR_ROOM_WORDS } from "../utils/roomType";
 
 interface RoomTypeMatch {
   icon: LucideIcon;

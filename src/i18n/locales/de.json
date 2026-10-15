@@ -1523,7 +1523,9 @@
     "floorHint": "Die Räume, bis zur Innenseite der Wände gemessen.",
     "boaHint": "Innerhalb der Außenwände, Innenwände eingerechnet (schwedische Norm SS 21054). Geschätzt, bitte nachmessen.",
     "outdoor": "Balkon/Terrasse",
-    "outdoorHint": "Balkon, Terrasse und Freisitz. Nie Teil der Boden- oder Wohnfläche."
+    "outdoorHint": "Balkon, Terrasse und Freisitz. Nie Teil der Boden- oder Wohnfläche.",
+    "bia": "Nebenfläche",
+    "biaHint": "Abstellraum außerhalb der Wohnung, z. B. im Keller. Teil der Bodenfläche, nicht der Wohnfläche."
   },
   "legendDock": {
     "floor": "Boden",
@@ -5531,7 +5533,10 @@
     "livingRoom": "Wohnzimmer",
     "bathroom": "Badezimmer",
     "hallway": "Flur",
-    "laundry": "Waschküche"
+    "laundry": "Waschküche",
+    "wc": "WC",
+    "storage": "Abstellraum",
+    "balcony": "Balkon"
   },
   "insights": {
     "totalArea": "Gesamtfläche",
@@ -8699,5 +8704,27 @@
     "vanityRow": "{{n}} Waschtischunterschrank in gezeichneter Größe",
     "doneObjects": "{{n}} Objekte",
     "partialTiles": "Fliesen auf einem Teil der Wand ({{share}} %) werden nicht übernommen: das Fliesenband läuft über die ganze Wand."
+  },
+  "roomTypes": {
+    "row": "Raumtyp",
+    "pick": "Was für ein Raum ist das?",
+    "fromName": "aus dem Namen geschätzt",
+    "fromFixtures": "aus der Einrichtung geschätzt",
+    "pickHint": "Wähle einen anderen, wenn die Schätzung falsch ist. Der Typ bestimmt, wie der Raum zählt, nie das, was du gewählt hast.",
+    "countsAs": {
+      "boa": "Zählt als Wohnfläche",
+      "bia": "Zählt als Nebenfläche: Abstellraum außerhalb der Wohnung",
+      "outdoor": "Zählt als Außenfläche, nie als Wohnfläche"
+    },
+    "bedroom": "Schlafzimmer",
+    "living": "Wohnzimmer",
+    "kitchen": "Küche",
+    "bathroom": "Badezimmer",
+    "wc": "WC",
+    "laundry": "Waschküche",
+    "hall": "Flur",
+    "storage": "Abstellraum",
+    "balcony": "Balkon / Terrasse",
+    "other": "Sonstiges"
   }
 }

@@ -14382,7 +14382,7 @@ dubblerade skåp/symboler, kylen i planen är högskåp efteråt, "Ta bort" på 
 
 ---
 id: room-type-field-and-rules
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, import, domain, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
@@ -14432,6 +14432,18 @@ rader + räcke-förslaget. **Fas 2:** våtrumsreglerna + snabbgenerera. **Fas 3:
 gissningsordningen (namn > inredning > storlek) med Jossis rev E (9 rum: 3 bedroom, kitchen, bathroom, wc,
 2 hall, laundry-nisch) + Fall A; e2e: döp ett rum "Badrum" ⇒ legenden visar boyta oförändrad och Mängder får
 tätskikt; byt till Balkong ⇒ uteyta + räckeförslag.
+
+**Fas 1 klar (15 okt, arbetshästen).** `utils/roomType.ts` (fältet `metadata.roomType`, gissning namn >
+inredning > "Rum N" = sovrum > annat, fem språk) + `utils/roomRules.ts` (yta: boa/bia/uteyta, källa per regel)
+ersätter `isOutdoorRoom` (borttagen). `rooms.room_type` (migration 20261015120000, applicerad) skrivs av
+synken. Namndialogen: nio typchips (+WC, Förråd, Balkong), chip = valt, skrivet namn som säger en typ låter
+namnet bestämma igen; inredningen i ett namnlöst rum tänder sitt chip. Golvdetaljer: raden "Rumstyp" med
+"gissat ur namnet / ur det som står i rummet" och "Räknas som …". Legenden: Biarea-rad (förråd utan vägg mot
+bostaden), Golvyta/Boarea döljs när planen bara har uteyta. Importens balkong sätter `roomType: 'balcony'`.
+Vakt: unit `roomType.test.ts` (rev E 9+2 rum) + `planAreas.test.ts`; e2e `planner-room-type.spec.ts`.
+**Kvar:** räckeförslaget (görs i `balcony-railing-and-rounded-corners`) · storlek/läge som tips (minsta
+våtrum ⇒ wc, rummet med ytterdörren ⇒ hall: kräver ytterdörr-kunskap) · fas 2 våtrum + "Fyll i vanliga val"
+· fas 3 kök · `renovationPlan.ts`/`labels.ts`/`elevationImport.ts` gissar fortfarande själva (fas 2).
 
 ---
 id: wall-end-grips-detach-to-t

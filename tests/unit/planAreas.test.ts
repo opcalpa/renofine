@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planAreas } from '@/components/floormap/utils/planAreas';
-import { isOutdoorRoom } from '@/components/floormap/utils/outdoorRoom';
+import { roomTypeOf } from '@/components/floormap/utils/roomType';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 const room = (name: string, area: number, metadata: Record<string, unknown> = {}): FloorMapShape => ({
@@ -19,10 +19,12 @@ const room = (name: string, area: number, metadata: Record<string, unknown> = {}
 });
 
 test('a balcony from the import (flagged) and one drawn by hand (named) are both outdoors', () => {
-  assert.equal(isOutdoorRoom(room('Rum 4', 5, { outdoor: true })), true);
-  assert.equal(isOutdoorRoom(room('Balkong 2', 5)), true);
-  assert.equal(isOutdoorRoom(room('Uteplats', 5)), true);
-  assert.equal(isOutdoorRoom(room('Sovrum', 5)), false);
+  const isOutdoor = (r: FloorMapShape) => roomTypeOf(r).type === 'balcony';
+  assert.equal(isOutdoor(room('Rum 4', 5, { outdoor: true })), true);
+  assert.equal(isOutdoor(room('Rum 4', 5, { roomType: 'balcony' })), true);
+  assert.equal(isOutdoor(room('Balkong 2', 5)), true);
+  assert.equal(isOutdoor(room('Uteplats', 5)), true);
+  assert.equal(isOutdoor(room('Sovrum', 5)), false);
 });
 
 test('floor area and living area leave balconies out; they get their own sum', () => {
@@ -32,4 +34,18 @@ test('floor area and living area leave balconies out; they get their own sum', (
   assert.equal(areas.rooms, 2);
   assert.equal(areas.outdoorRooms, 2);
   assert.equal(areas.outdoorM2, 5.8);
+});
+
+test('a storeroom with no wall shared with the home is biarea: in the floor area, not in the boarea', () => {
+  const areas = planAreas([room('Kök', 20), room('Förråd', 3)], null);
+  assert.equal(areas.floorM2, 23);
+  assert.equal(areas.biaM2, 3);
+  assert.equal(areas.biaRooms, 1);
+  assert.equal(areas.boaM2, 20);
+});
+
+test('a chosen type wins over the name', () => {
+  const areas = planAreas([room('Kök', 20), room('Balkong', 4, { roomType: 'living' })], null);
+  assert.equal(areas.outdoorRooms, 0);
+  assert.equal(areas.floorM2, 24);
 });

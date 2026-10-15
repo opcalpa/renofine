@@ -177,8 +177,8 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
     name: names[i],
     area: parseFloat((room.areaMm2 / 1e6).toFixed(2)),
     zIndex: -10,
-    // A balcony is a room on the plan but never living space (see planAreas).
-    metadata: { source: 'vector-pdf', importId, ...(room.kind === 'balcony' ? { outdoor: true } : {}) },
+    // The drawing tells a balcony by its shape, not its name: chosen, so a renamed one stays outdoors (roomRules).
+    metadata: { source: 'vector-pdf', importId, ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}) },
     ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }))),
   }));
 

@@ -7,7 +7,7 @@
  * as the legacy editor: dimensions.area_sqm (m²), perimeter_mm, and
  * floor_plan_position.points in world units. Also the drawing's ceiling height
  * and door/window area (dimensions.drawn_openings_sqm), so the estimate paints
- * the walls that are there.
+ * the walls that are there. And the room's type (`room_type`), chosen or guessed.
  */
 
 import { supabase } from '@/integrations/supabase/client';
@@ -15,6 +15,7 @@ import { FloorMapShape, PolygonCoordinates } from '../../types';
 import { getAdminDefaults } from '../../canvas/constants';
 import { roomDrawnMetrics, roomPolygonMetrics } from './roomDrawnMetrics';
 import { roomTakeoff } from '../takeoff/roomTakeoff';
+import { roomTypeOf, type RoomType } from '../../utils/roomType';
 
 interface RoomRowMetrics {
   areaSqM: number;
@@ -23,6 +24,7 @@ interface RoomRowMetrics {
   ceilingHeightMm: number | null;
   openingsAreaSqm: number;
   takeoff: DrawnTakeoff;
+  roomType: RoomType;
 }
 
 /** The quantities the quote and estimate read off the rooms row (`dimensions.takeoff`). */
@@ -46,6 +48,7 @@ function roomMetrics(shape: FloorMapShape, shapes: FloorMapShape[]): RoomRowMetr
     ...roomPolygonMetrics(points),
     ...roomDrawnMetrics(shape, shapes, getAdminDefaults().wallHeightMM),
     takeoff: drawnTakeoff(shape, shapes),
+    roomType: roomTypeOf(shape, shapes).type,
     points,
   };
 }
@@ -53,7 +56,7 @@ function roomMetrics(shape: FloorMapShape, shapes: FloorMapShape[]): RoomRowMetr
 /** What the drawing says about a room, as one string: the sync skips rows whose key has not changed. */
 export function roomSyncKey(shape: FloorMapShape, shapes: FloorMapShape[]): string {
   const m = roomMetrics(shape, shapes);
-  return m ? JSON.stringify([m.points, m.ceilingHeightMm, m.openingsAreaSqm, m.takeoff]) : '';
+  return m ? JSON.stringify([m.points, m.ceilingHeightMm, m.openingsAreaSqm, m.takeoff, m.roomType]) : '';
 }
 
 /**
@@ -86,6 +89,7 @@ export async function insertRoomRow(
     .insert({
       project_id: projectId,
       name,
+      room_type: metrics.roomType,
       dimensions: {
         area_sqm: metrics.areaSqM,
         perimeter_mm: metrics.perimeterMm,
@@ -137,6 +141,7 @@ export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[
         ...(ceiling !== null ? { drawn_ceiling_mm: ceiling } : {}),
       },
       ...(ceiling !== null ? { ceiling_height_mm: ceiling } : {}),
+      room_type: metrics.roomType,
       floor_plan_position: { points: metrics.points },
     })
     .eq('id', shape.roomId);

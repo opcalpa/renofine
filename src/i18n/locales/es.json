@@ -1523,7 +1523,9 @@
     "floorHint": "Las habitaciones, medidas hasta la cara interior de las paredes.",
     "boaHint": "Dentro de los muros exteriores, tabiques incluidos (norma sueca SS 21054). Estimada, conviene medir.",
     "outdoor": "Balcón/terraza",
-    "outdoorHint": "Balcón, terraza y patio. Nunca forman parte de la superficie de suelo ni de la habitable."
+    "outdoorHint": "Balcón, terraza y patio. Nunca forman parte de la superficie de suelo ni de la habitable.",
+    "bia": "Superficie auxiliar",
+    "biaHint": "Trastero fuera de la vivienda, p. ej. en el sótano. Cuenta en la superficie de suelo, no en la útil."
   },
   "legendDock": {
     "floor": "Suelo",
@@ -5531,7 +5533,10 @@
     "livingRoom": "Salón",
     "bathroom": "Baño",
     "hallway": "Pasillo",
-    "laundry": "Lavadero"
+    "laundry": "Lavadero",
+    "wc": "Aseo",
+    "storage": "Trastero",
+    "balcony": "Balcón"
   },
   "insights": {
     "totalArea": "Área total",
@@ -8699,5 +8704,27 @@
     "vanityRow": "{{n}} mueble de lavabo a su tamaño dibujado",
     "doneObjects": "{{n}} objetos",
     "partialTiles": "Los azulejos en parte de la pared ({{share}} %) no se añaden: la franja de azulejos recorre toda la pared."
+  },
+  "roomTypes": {
+    "row": "Tipo de estancia",
+    "pick": "¿Qué tipo de estancia es?",
+    "fromName": "deducido del nombre",
+    "fromFixtures": "deducido de lo que hay en la estancia",
+    "pickHint": "Elige otro si la suposición es errónea. El tipo decide cómo se cuenta la estancia, nunca lo que has elegido.",
+    "countsAs": {
+      "boa": "Cuenta como superficie útil",
+      "bia": "Cuenta como superficie auxiliar: trastero fuera de la vivienda",
+      "outdoor": "Cuenta como superficie exterior, nunca como útil"
+    },
+    "bedroom": "Dormitorio",
+    "living": "Salón",
+    "kitchen": "Cocina",
+    "bathroom": "Baño",
+    "wc": "Aseo",
+    "laundry": "Lavadero",
+    "hall": "Recibidor",
+    "storage": "Trastero",
+    "balcony": "Balcón / terraza",
+    "other": "Otro"
   }
 }

@@ -1523,7 +1523,9 @@
     "floorHint": "Les pièces, mesurées jusqu’à la face intérieure des murs.",
     "boaHint": "À l’intérieur des murs extérieurs, cloisons comprises (norme suédoise SS 21054). Estimée, à vérifier.",
     "outdoor": "Balcon/terrasse",
-    "outdoorHint": "Balcon, terrasse et patio. Jamais comptés dans la surface au sol ni la surface habitable."
+    "outdoorHint": "Balcon, terrasse et patio. Jamais comptés dans la surface au sol ni la surface habitable.",
+    "bia": "Surface annexe",
+    "biaHint": "Rangement hors du logement, p. ex. à la cave. Compté dans la surface au sol, pas dans la surface habitable."
   },
   "legendDock": {
     "floor": "Sol",
@@ -5531,7 +5533,10 @@
     "livingRoom": "Salon",
     "bathroom": "Salle de bain",
     "hallway": "Couloir",
-    "laundry": "Buanderie"
+    "laundry": "Buanderie",
+    "wc": "WC",
+    "storage": "Rangement",
+    "balcony": "Balcon"
   },
   "insights": {
     "totalArea": "Surface totale",
@@ -8699,5 +8704,27 @@
     "vanityRow": "{{n}} meuble vasque à sa taille dessinée",
     "doneObjects": "{{n}} objets",
     "partialTiles": "Le carrelage sur une partie du mur ({{share}} %) n'est pas ajouté : la bande carrelée couvre tout le mur."
+  },
+  "roomTypes": {
+    "row": "Type de pièce",
+    "pick": "Quel type de pièce ?",
+    "fromName": "deviné à partir du nom",
+    "fromFixtures": "deviné à partir de l'équipement",
+    "pickHint": "Choisissez-en un autre si la supposition est fausse. Le type décide comment la pièce est comptée, jamais ce que vous avez choisi.",
+    "countsAs": {
+      "boa": "Compte comme surface habitable",
+      "bia": "Compte comme surface annexe : rangement hors du logement",
+      "outdoor": "Compte comme surface extérieure, jamais habitable"
+    },
+    "bedroom": "Chambre",
+    "living": "Séjour",
+    "kitchen": "Cuisine",
+    "bathroom": "Salle de bain",
+    "wc": "WC",
+    "laundry": "Buanderie",
+    "hall": "Entrée",
+    "storage": "Rangement",
+    "balcony": "Balcon / terrasse",
+    "other": "Autre"
   }
 }

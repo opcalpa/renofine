@@ -26,7 +26,9 @@ import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintCh
 import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
-import { Row, RowGroup, TextField, useOpenRow } from './panelParts';
+import { Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
+import { ROOM_TYPES, roomTypeOf, type RoomType } from '../utils/roomType';
+import { roomRules } from '../utils/roomRules';
 import { PaintPicker } from './PaintPicker';
 import { RoomTakeoffRow } from './RoomTakeoffRow';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
@@ -174,6 +176,16 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
     if (hex) revealSurfaces();
     mirror({ wallColor: hex, wallPaint: spec });
   };
+
+  // A pick is the user's: it wins over the name and the fixtures from now on.
+  const roomType = roomTypeOf(room, shapes);
+  const setRoomType = (type: RoomType) => update({ metadata: { ...room.metadata, roomType: type, outdoor: undefined } });
+  const roomTypeSource =
+    roomType.from === 'name'
+      ? t('roomTypes.fromName', 'gissat ur namnet')
+      : roomType.from === 'fixtures'
+        ? t('roomTypes.fromFixtures', 'gissat ur det som står i rummet')
+        : null;
 
   // ── One zone ──────────────────────────────────────────────────────────
   const updateZone = (patch: Partial<FloorZone>) => {
@@ -403,6 +415,31 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
             </RowGroup>
 
             <RowGroup title={t('floorDetails.roomGroup', 'Rummet')}>
+              <div data-testid="room-type-row">
+                <Row
+                  id="room-type"
+                  label={t('roomTypes.row', 'Rumstyp')}
+                  value={[t(`roomTypes.${roomType.type}`), roomTypeSource].filter(Boolean).join(' · ')}
+                  unset={roomType.type === 'other'}
+                  open={openId === 'room-type'}
+                  onToggle={toggle}
+                >
+                  <p className="text-xs text-gray-700" data-testid="room-type-counts-as">
+                    {t(`roomTypes.countsAs.${roomRules(roomType.type).area}`)}
+                  </p>
+                  <Choice
+                    label={t('roomTypes.pick', 'Vad är det för rum?')}
+                    options={ROOM_TYPES.map((v) => ({ value: v, label: t(`roomTypes.${v}`) }))}
+                    value={roomType.type}
+                    onPick={setRoomType}
+                    disabled={disabled}
+                    testPrefix="room-type"
+                  />
+                  {roomType.from !== 'chosen' && (
+                    <p className="mt-2 text-[11px] text-gray-500">{t('roomTypes.pickHint')}</p>
+                  )}
+                </Row>
+              </div>
               <Row
                 id="room-wall-paint"
                 label={t('floorDetails.wallColorRow', 'Väggfärg')}

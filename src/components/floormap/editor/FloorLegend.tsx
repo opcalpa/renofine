@@ -82,14 +82,24 @@ export function useFloorLegend(): ReactNode {
     <ul className="space-y-1.5 px-3 py-2.5" data-testid="floor-legend">
       {(areas.rooms > 0 || areas.outdoorRooms > 0) && (
         <li className="space-y-0.5 border-b pb-2 tabular-nums" data-testid="plan-areas">
-          <span className="flex justify-between gap-4" title={t('planAreas.floorHint', 'Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.')}>
-            <span className="text-gray-500">{t('planAreas.floor', 'Golvyta')}</span>
-            <span className="text-gray-900" data-testid="plan-areas-floor">{m2(areas.floorM2)}</span>
-          </span>
-          <span className="flex justify-between gap-4" title={t('planAreas.boaHint', 'Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.')}>
-            <span className="text-gray-500">{t('planAreas.boa', 'Boarea, uppskattad')}</span>
-            <span className="text-gray-900" data-testid="plan-areas-boa">≈ {m2(areas.boaM2)}</span>
-          </span>
+          {areas.rooms > 0 && (
+            <>
+              <span className="flex justify-between gap-4" title={t('planAreas.floorHint', 'Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.')}>
+                <span className="text-gray-500">{t('planAreas.floor', 'Golvyta')}</span>
+                <span className="text-gray-900" data-testid="plan-areas-floor">{m2(areas.floorM2)}</span>
+              </span>
+              <span className="flex justify-between gap-4" title={t('planAreas.boaHint', 'Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.')}>
+                <span className="text-gray-500">{t('planAreas.boa', 'Boarea, uppskattad')}</span>
+                <span className="text-gray-900" data-testid="plan-areas-boa">≈ {m2(areas.boaM2)}</span>
+              </span>
+            </>
+          )}
+          {areas.biaRooms > 0 && (
+            <span className="flex justify-between gap-4" title={t('planAreas.biaHint', 'Förråd utanför bostaden, till exempel i källaren. Ingår i golvytan men inte i boarean (SS 21054).')}>
+              <span className="text-gray-500">{t('planAreas.bia', 'Biarea')}</span>
+              <span className="text-gray-900" data-testid="plan-areas-bia">{m2(areas.biaM2)}</span>
+            </span>
+          )}
           {areas.outdoorRooms > 0 && (
             <span className="flex justify-between gap-4" title={t('planAreas.outdoorHint', 'Balkong, altan och uteplats. Räknas aldrig in i golvytan eller boarean.')}>
               <span className="text-gray-500">{t('planAreas.outdoor', 'Balkong/uteplats')}</span>

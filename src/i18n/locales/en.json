@@ -2099,7 +2099,10 @@
     "livingRoom": "Living Room",
     "bathroom": "Bathroom",
     "hallway": "Hallway",
-    "laundry": "Laundry Room"
+    "laundry": "Laundry Room",
+    "wc": "WC",
+    "storage": "Storage",
+    "balcony": "Balcony"
   },
   "insights": {
     "totalArea": "Total area",
@@ -9318,7 +9321,9 @@
     "floorHint": "The rooms, measured to the walls' inner faces. What the floor layer buys by.",
     "boaHint": "Inside the outer walls, interior walls included (Swedish standard SS 21054). Estimated: headroom under 1.90 m counts as secondary area, measure to confirm.",
     "outdoor": "Balcony/terrace",
-    "outdoorHint": "Balcony, terrace and patio. Never part of the floor area or the living area."
+    "outdoorHint": "Balcony, terrace and patio. Never part of the floor area or the living area.",
+    "bia": "Secondary area",
+    "biaHint": "Storage outside the home, e.g. in the basement. Part of the floor area, not of the living area (SS 21054)."
   },
   "legendDock": {
     "floor": "Floor",
@@ -9540,5 +9545,27 @@
     "vanityRow": "{{n}} vanity unit at its drawn size",
     "doneObjects": "{{n}} objects",
     "partialTiles": "Tiles on part of the wall ({{share}} %) are not added: the wall's tiled band runs its whole length."
+  },
+  "roomTypes": {
+    "row": "Room type",
+    "pick": "What kind of room is it?",
+    "fromName": "guessed from the name",
+    "fromFixtures": "guessed from what stands in the room",
+    "pickHint": "Pick another if the guess is wrong. The type decides how the room is counted, never what you have chosen.",
+    "countsAs": {
+      "boa": "Counts as living area",
+      "bia": "Counts as secondary area: storage outside the home",
+      "outdoor": "Counts as outdoor area, never as living area"
+    },
+    "bedroom": "Bedroom",
+    "living": "Living room",
+    "kitchen": "Kitchen",
+    "bathroom": "Bathroom",
+    "wc": "WC",
+    "laundry": "Laundry",
+    "hall": "Hall",
+    "storage": "Storage",
+    "balcony": "Balcony / terrace",
+    "other": "Other"
   }
 }

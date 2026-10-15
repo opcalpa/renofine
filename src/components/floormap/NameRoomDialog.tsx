@@ -13,12 +13,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ROOM_PRESETS, presetIconForName, type ProjectRoomOption } from './roomPresets';
 import { cn } from '@/lib/utils';
+import type { RoomType } from './utils/roomType';
 
 interface NameRoomDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** roomId is set when the user picked an existing project room, so the shape links to it. */
-  onConfirm: (roomName: string, color?: string, roomId?: string) => void;
+  /**
+   * roomId is set when the user picked an existing project room, so the shape links to it.
+   * roomType is set when a chip was picked: the chip chooses the type, a typed name lets the name tell it.
+   */
+  onConfirm: (roomName: string, color?: string, roomId?: string, roomType?: RoomType) => void;
   onCancel: () => void;
   /**
    * false = the drawing stays usable around it: no backdrop, and a click
@@ -31,6 +35,8 @@ interface NameRoomDialogProps {
   defaultName?: string;
   /** The project's already-created rooms that aren't placed on the plan yet. */
   projectRooms?: ProjectRoomOption[];
+  /** What the fixtures in a nameless room say it is (a WC and a shower: Badrum): that chip starts lit. */
+  suggestedType?: RoomType;
 }
 
 export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
@@ -42,6 +48,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
   side = 'right',
   defaultName = '',
   projectRooms = [],
+  suggestedType,
 }) => {
   const { t } = useTranslation();
   const [roomName, setRoomName] = useState(defaultName);
@@ -64,6 +71,15 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
     }
   }, [open, projectRooms]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    if (!open || defaultName || projectRooms.length === 1 || !suggestedType) return;
+    const preset = ROOM_PRESETS.find((p) => p.roomType === suggestedType);
+    if (preset && !selectedPreset && !selectedRoomId) {
+      setSelectedPreset(preset.value);
+      setRoomName(t(preset.labelKey, preset.defaultName));
+    }
+  }, [open, suggestedType]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleConfirm = () => {
     if (roomName.trim()) {
       // Typing a project room's own name links to it instead of making a twin.
@@ -71,10 +87,9 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
         selectedRoomId ??
         projectRooms.find((r) => r.name.trim().toLowerCase() === roomName.trim().toLowerCase())?.id ??
         null;
-      const color = linkId
-        ? projectRooms.find(r => r.id === linkId)?.color
-        : ROOM_PRESETS.find(p => p.value === selectedPreset)?.color;
-      onConfirm(roomName.trim(), color, linkId ?? undefined);
+      const preset = ROOM_PRESETS.find(p => p.value === selectedPreset);
+      const color = linkId ? projectRooms.find(r => r.id === linkId)?.color : preset?.color;
+      onConfirm(roomName.trim(), color, linkId ?? undefined, preset?.roomType);
       reset();
     }
   };
@@ -176,6 +191,8 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
                   <button
                     key={preset.value}
                     type="button"
+                    data-testid={`name-room-preset-${preset.value}`}
+                    aria-pressed={isActive}
                     onClick={() => handlePresetClick(preset)}
                     className={cn(
                       "flex items-center gap-2 px-3 py-2 rounded-full border text-sm font-medium transition-colors",
