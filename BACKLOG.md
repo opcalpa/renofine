@@ -14907,3 +14907,9 @@ väggvyer" och skyllde på fyllda väggar, vilket var fel (texten rättad 15 okt
 (1): en vägg är också EN linje med en parallell partner inom 60–120 mm i 1:100; därefter gliporna som dörrar bara när bladet
 inte har en enda ritad dörr. Mät mot Jossi-korpusen (`node evals/run-jossi-corpus.mjs`, ska vara oförändrad) och mot de tio
 säljplanerna. Ramar och textfält är inte problemet här: planen hittas, det är innehållet som inte läses.
+
+**Ny bugg hittad och fixad 15 okt sen kväll:** "Lägg den som underlag" misslyckades OCKSÅ för just den här filen: Supabase
+Storage vägrar nycklar med å/ä/ö ("Invalid key", 400) och filnamnet "05 Lägenhet … (Simon Crest)" gick rakt in i nyckeln.
+Bara en kort toast "Kunde inte ladda upp". `lib/storageName.ts` (`storageSafeName`: ä → a, övrigt utanför A-Z 0-9 . _ - → _)
+används nu i planerarens fem uppladdningar (v2 `uploadPlanImage`, v1-canvas, SimpleToolbar, Mobile-, Homeowner-toolbar).
+Verifierat inloggad: filen läggs som underlag med "Rita av / Sätt skalan / Låt AI läsa av den". Unit `storageName.test.ts`.

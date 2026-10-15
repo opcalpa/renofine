@@ -117,6 +117,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { ObjectLibraryPanel } from "./objectLibrary/ObjectLibraryPanel";
 import { UnifiedObjectDefinition } from "./objectLibrary/types";
+import { storageSafeName } from "@/lib/storageName";
 
 interface ToolItem {
   id: string;
@@ -366,7 +367,7 @@ export const SimpleToolbar = ({
     if (file.size > 10 * 1024 * 1024) { toast.error('Max 10MB'); return; }
     setIsUploadingImage(true);
     try {
-      const filePath = `projects/${projectId}/Uppladdade filer/${Date.now()}-${file.name}`;
+      const filePath = `projects/${projectId}/Uppladdade filer/${Date.now()}-${storageSafeName(file.name)}`;
       const { error: uploadError } = await supabase.storage.from('project-files').upload(filePath, file);
       if (uploadError) throw uploadError;
       const cx = (window.innerWidth / 2 - viewState.panX) / viewState.zoom;

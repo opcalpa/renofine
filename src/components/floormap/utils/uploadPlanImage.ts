@@ -20,6 +20,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getFileUrl } from '@/lib/fileUrl';
 import { rasterizePdfPage, PLAN_RASTER_LONG_SIDE } from '@/lib/pdfRaster';
 import { FloorMapShape } from '../types';
+import { storageSafeName } from '@/lib/storageName';
 
 /** What the layer pickers will take: drawings arrive as either. */
 export const UNDERLAY_ACCEPT = 'image/*,application/pdf';
@@ -86,7 +87,7 @@ function makeShape(
 
 /** Store a derived file (a rasterized page) beside the project's uploads. */
 export async function uploadDerived(projectId: string, file: File): Promise<string> {
-  const filePath = `projects/${projectId}/${DERIVED_FOLDER}/${Date.now()}-${file.name}`;
+  const filePath = `projects/${projectId}/${DERIVED_FOLDER}/${Date.now()}-${storageSafeName(file.name)}`;
   const { error } = await supabase.storage.from('project-files').upload(filePath, file);
   if (error) throw error;
   return filePath;

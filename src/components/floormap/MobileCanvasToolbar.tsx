@@ -41,6 +41,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Tool, FloorMapShape } from './types';
+import { storageSafeName } from '@/lib/storageName';
 
 interface MobileCanvasToolbarProps {
   projectId: string;
@@ -138,7 +139,7 @@ export const MobileCanvasToolbar: React.FC<MobileCanvasToolbarProps> = ({
       }
       setIsUploadingImage(true);
       try {
-        const filePath = `projects/${projectId}/Uppladdade filer/${Date.now()}-${file.name}`;
+        const filePath = `projects/${projectId}/Uppladdade filer/${Date.now()}-${storageSafeName(file.name)}`;
         const { error: uploadError } = await supabase.storage
           .from('project-files')
           .upload(filePath, file);

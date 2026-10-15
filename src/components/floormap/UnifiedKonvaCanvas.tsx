@@ -106,6 +106,7 @@ import { formatMeasurement } from './utils/formatting';
 import { CanvasEmptyState } from './CanvasEmptyState';
 import { InlineCommentPopover } from '@/components/comments/InlineCommentPopover';
 import { MessageCircle } from 'lucide-react';
+import { storageSafeName } from '@/lib/storageName';
 
 // Canvas dimensions are now dynamic - read from projectSettings
 // Default: 50m × 50m grid + 10m margin = 70m total (configurable in Canvas Settings)
@@ -639,7 +640,7 @@ export const UnifiedKonvaCanvas: React.FC<UnifiedKonvaCanvasProps> = ({ onRoomCr
     setIsUploadingCanvasImage(true);
     try {
       const projectId = useFloorMapStore.getState().currentProjectId;
-      const filePath = `projects/${projectId}/Uppladdade filer/${Date.now()}-${file.name}`;
+      const filePath = `projects/${projectId}/Uppladdade filer/${Date.now()}-${storageSafeName(file.name)}`;
       const { error: uploadError } = await supabase.storage.from('project-files').upload(filePath, file);
       if (uploadError) throw uploadError;
       // Place at center of visible viewport
