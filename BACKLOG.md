@@ -13414,6 +13414,9 @@ firmans pris, kräver tabell per konto: beslut om modell), SmartEstimate per pun
 objekt" en katalog i smyg? Nej om priset bor på firmans konto och är tomt tills firman fyller i det.
 
 **Kö B 2026-10-15 (arbetshästen):** tillbaka till todo. Steg 0–2 + offertdelen av 4 klara. Kvar: steg 3 (artikellista med FIRMANS pris; kräver beslut om modellen: pris per objektdefinition per konto) — tar också bänkskivan som post (från `cabinet-worktop-selectable`, `worktop-cut-list-sheet`); SmartEstimate per punkt för el/VVS. Beslutet tas på omdömesmodellen.
+**Prismodellen beslutad 15 okt kväll (Fable), väntar på Carls ja:** priset bor i firmans prislista, kortet
+`company-price-list-articles`. Steg 3 här = artikellistan i Mängder läser den (antal per objektsort × à-pris, tom ruta
+när priset saknas, skrivet pris sparas som artikel) och offertens "Hämta mängder" sätter `unit_price` ur den.
 
 ---
 id: phasing-existing-demolish-new
@@ -14802,3 +14805,61 @@ Rest ur `import-elevation-to-wall-view` (Kö B 15 okt). Kvar: vilken vy som är 
 (snittmarkeringarna A–A i planen är streck), nischer, handdukstork, duschset, uttagens höjder ur vyn, Detail C (1:10).
 Att uppdatera befintliga underskåp i stället för att lägga nya är delvis löst av `importMerge.landOnWall` (samma vägg,
 överlapp ≥ 50 %); kolla höjdändringen. Mät i `evals/run-elevations.mjs`.
+
+---
+id: company-price-list-articles
+status: todo
+priority: P1
+tags: [carl, beslut, floorplanner, offert, estimering, bygglet-epic, pelare-smart, fable-beslut]
+created: 2026-10-15
+---
+## Firmans prislista ("Artiklar"): ett à-pris per sak firman säljer, som mängderna och offerten läser
+
+**Beslut (Fable 15 okt, på Carls fråga från `takeoff-from-the-drawing` steg 3). Väntar på Carls ja.**
+
+**Läge:** priser finns på fyra ställen och inget är återanvändbart: `profiles.estimation_settings` (fem à-priser som JSON,
+per person, inte per firma), `materials.price_per_unit` (per projekt), `quote_items.unit_price` (per offert),
+`companies.default_hourly_rate`. En firma som offererar samma tjugo jobb kan inte spara ett enda à-pris
+(`docs/vinn-bygglet-kunder-2026-08.md` rad 72 och 165: "Artiklar/prislista" är ett av hålen mot Bygglet). Ritningen
+räknar nu antal per objektsort (`roomTakeoff.ts`) men ingen sort har pris.
+
+**Modellen: EN tabell `price_items`, firmans prislista.**
+- **Ägare:** `company_id` (firman) när personen är medlem i en, annars `profile_id` (enmansfirma utan `companies`-rad).
+  Läsning i ett projekt: projektets `company_id` → firmans lista; saknas den → den inloggades egna. En hemägare har ingen
+  prislista: artikellistan visar antal utan pris. RLS: medlemmar läser och skriver sin firmas rader; egna rader ägs av
+  profilen (samma mönster som `companies`/`company_members`).
+- **Nyckel:** `kind` (`object` · `work` · `material`) + `key`. `object` = objektdefinitionens id (`electrical_outlet_double`,
+  `plumbing_toilet_wall`…), det som räknaren redan räknar per sort; `work` = arbete per enhet (`tile_sqm`, `paint_sqm`,
+  `skirting_m`, `demolition_sqm`), samma nycklar som materialreceptens arbetstyper; `material` = firmans egna (fri nyckel).
+  Unik per ägare + kind + key.
+- **Rad:** `title` (firmans eget namn, "Dubbeluttag infällt"), `unit` (st · m2 · m · h), `unit_price` **ex moms** (proffs
+  ex moms, CLAUDE.md), `hours_per_unit` (valfri: tid per enhet, det Bygglets artiklar har och det SmartEstimate behöver för
+  arbetskostnad), `is_rot_eligible`, `supplier_url` (samma idé som kulörpostens produktlänk), `notes`, `updated_at`.
+- **Fylls "koppla före skapa", aldrig med våra priser:** listan är tom tills firman fyller den (beslutet "ingen katalog"
+  står). Raden Mängder → Artiklar visar varje objektsort med antal och en tom prisruta; skriver firman 450 sparas artikeln
+  och nästa projekt har den. En sida "Prislista" under firmans inställningar listar och redigerar; CSV-import av Bygglets
+  artikelexport är ett senare kort (bytesargument).
+- **Offerten fryser priset:** "Hämta mängder från ritningen" ger rader med antal, enhet och `unit_price` ur listan som
+  KOPIA; att ändra prislistan senare rör inga skickade offerter.
+- **SmartEstimate:** läser artikeln (`work`-nyckeln) om den finns, annars dagens `estimation_settings`. De fem JSON-priserna
+  migreras inte nu; när listan har tagit över blir de en vy av den (ett kort då, inte nu).
+
+**Varför en tabell och inte JSON på profilen:** firman delar listan (RLS per företag), varje rad har historik, och det är
+registret Renaida svarar ur på "vad tar ni för ett uttag?" (`feedback_agent_readable_architecture`). Varför inte
+`materials`: den är per projekt och är inköp, inte à-pris. Varför inte `quote_items`: per offert, inget att återanvända.
+
+**Motbevisförsök:** är det en katalog i smyg? Nej: noll rader från oss, firman skriver varje pris. Är det för mycket för
+en enmansfirma? Nej: listan växer bara av det hen själv skrivit i ett projekt; sidan Prislista är frivillig. Finns det
+redan i Bygglet-epiken? Som hål, inte som modell; det här ÄR modellen för den raden.
+
+**Bygg (arbetshästen, ~1 dag):** (1) migration `price_items` + RLS (idempotent, revert-SQL i huvudet), (2)
+`lib/priceList.ts` (läs för projekt, skriv, nyckel ur objektdefinition/arbetstyp), (3) raden Artiklar i
+`RoomTakeoffRow` med prisruta, (4) offertens `ImportRoomDialog` sätter `unit_price`, (5) sidan Prislista. Vakt: unit på
+nyckelmappningen; e2e: skriv ett pris i Mängder → offertens "Hämta mängder" får à-priset; hemägare ser antal utan pris.
+
+**End user:** firman ritar köket och får en artikellista med SINA priser, offerten fylls med rätt antal och à-pris, och
+nästa kök är redan prissatt.
+
+**Carl avgör:** ja/nej till modellen, och två val: (a) firma först, profil som reserv (rekommenderat); (b) `hours_per_unit`
+på artikeln (rekommenderat, det är Bygglets artikelbegrepp).
+
