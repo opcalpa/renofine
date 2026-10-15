@@ -27,8 +27,7 @@ const shapes = (page: import('@playwright/test').Page) =>
 test('a kitchen elevation puts its cabinets on the open wall at their drawn size, and one Ångra takes them away', async ({ page }) => {
   test.setTimeout(120000);
   await openDemoPlanner(page, { blank: true });
-  await page.getByTestId('tool-underlay').click();
-  await page.getByTestId('underlay-vector-import').click();
+  await page.getByTestId('tool-import-drawing').click();
   await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
   await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
   await expect(page.getByTestId('vector-import-suggestion')).toContainText('1:50', { timeout: 30000 });

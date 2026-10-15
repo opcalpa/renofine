@@ -955,6 +955,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   }, [currentSegment, room, pixelsPerMm]);
   const viewedFinish = currentSegment?.wall?.sides?.[viewedSide];
   const [elevationImportOpen, setElevationImportOpen] = useState(false);
+  const pendingWallImport = useEditorUiStore((s) => s.pendingWallImport);
+  const [preloadedSheet, setPreloadedSheet] = useState<{ bytes: Uint8Array; name: string } | null>(null);
+  // A wall view sheet chosen on the plan opens here, on the wall it fits, already read.
+  useEffect(() => {
+    if (!pendingWallImport || currentSegment?.wall?.id !== pendingWallImport.wallId) return;
+    setPreloadedSheet({ bytes: pendingWallImport.bytes, name: pendingWallImport.name });
+    setElevationImportOpen(true);
+    useEditorUiStore.getState().setPendingWallImport(null);
+  }, [pendingWallImport, currentSegment?.wall?.id]);
   const openWallDetails = () => {
     if (currentSegment?.wall) useEditorUiStore.getState().setWallDetailsId(currentSegment.wall.id, viewedSide);
   };
@@ -2573,7 +2582,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {editorV2 && currentSegment?.wall && (
           <ElevationImportDialog
             open={elevationImportOpen}
-            onClose={() => setElevationImportOpen(false)}
+            onClose={() => {
+              setElevationImportOpen(false);
+              setPreloadedSheet(null);
+            }}
+            preloaded={preloadedSheet}
             wall={currentSegment.wall}
             side={viewedSide}
             wallLengthMm={currentSegment.edge.lengthPixels / pixelsPerMm}

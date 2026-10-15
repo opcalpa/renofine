@@ -118,6 +118,11 @@ interface EditorUiState {
     /** Walking in from the mini plan: face the same way, near this point (world). */
     facing?: { direction: string; at: { x: number; y: number } };
   } | null;
+  /**
+   * An elevation sheet read from the plan's "Ladda upp en ritning", waiting for
+   * its wall view to open: the view then reads it at once.
+   */
+  pendingWallImport: { bytes: Uint8Array; name: string; wallId: string } | null;
   /** Live preview while placing a library object (true footprint, snapped state). */
   objectGhost: {
     definitionId: string;
@@ -154,6 +159,7 @@ interface EditorUiState {
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
   setTextEditId: (id: string | null) => void;
   setElevationRequest: (r: EditorUiState['elevationRequest']) => void;
+  setPendingWallImport: (p: EditorUiState['pendingWallImport']) => void;
 }
 
 export const useEditorUiStore = create<EditorUiState>((set) => ({
@@ -189,6 +195,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   textEditId: null,
   objectGhost: null,
   elevationRequest: null,
+  pendingWallImport: null,
 
   setDraft: (points, cursor, label) =>
     set({ draftPoints: points, draftCursor: cursor, draftLabel: label }),
@@ -240,6 +247,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   // Opening a wall view closes the plan's side panels: they end up hidden
   // behind it, and an invisible panel still took the first Escape (Carl
   // 2026-10-11: Esc did nothing in the wall view).
+  setPendingWallImport: (p) => set({ pendingWallImport: p }),
   setElevationRequest: (r) =>
     set(
       r

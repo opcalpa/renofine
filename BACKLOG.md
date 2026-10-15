@@ -14359,7 +14359,7 @@ created: 2026-10-15
 
 ---
 id: import-one-door-ask-and-suggest
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, import, ux, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
@@ -14399,6 +14399,26 @@ mappsläpp som ger AI-grovskiss, inget dubblettskydd någonstans, `importId` anv
 Fas 2 = dubblettregeln + importId överallt + "Ta bort allt från ritningen". Fas 3 = mappen. Fas 1–2 är värdet.
 Vakt: golden `planner-import-one-door`: Jossis Layout → Flooring → Ceiling → Kitchen i följd ger EN plan, inga
 dubblerade skåp/symboler, kylen i planen är högskåp efteråt, "Ta bort" på Kitchen tar bara väggvyns delar.
+
+**Fas 1 klar (15 okt, arbetshästen).** Verktygsfältets Underlag-meny (5 val) + Kalibrera-knappen ersatta av EN knapp
+"Ladda upp en ritning" (`editor/DrawingImport.tsx`): projektets filer eller datorn, bild eller PDF, sidfråga vid
+flera sidor. Klassaren `lib/vectorPlan/sheetKind.ts` (mätt på Jossis 7 blad + säljplaner + e2e-fixturer med
+`evals/lab/classify.mjs`): **vyerna avgör, inte rummen** — planblad har ≤ 1 falsk vy och 7–11 rum, väggvyblad 2–5
+vyer men också 4–6 falska "rum"; golv-/elblad med få rum räknas som plan när de passar planen du har; båda
+läsningarna rimliga ⇒ fråga med två knappar ("En planritning, sedd uppifrån" / "Väggvyer, väggarna rakt
+framifrån"). Bekräftelsen i vardagsord: "Det här är en planritning i 1:50 med 4 rum, 45 m². Den passar planen du
+redan har till 99 %." Golv/el-läget förvalt vid passning ≥ 0,8 (0,5–0,8 erbjuds). Skalväljaren bakom "Fel skala?
+Välj en annan". Väggvy från planen: `elevation/sheetWalls.ts` matchar varje vy mot rummens väggsidor ("Passar
+väggen åt norr i SOVRUM (3 500 mm)"), "Öppna väggen" öppnar väggvyn med ritningen redan inläst
+(`pendingWallImport`). Bild / bild-PDF (< 20 linjer) / varken rum eller vyer ⇒ lager + "Bilden ligger under planen"
+med Rita av · Sätt skalan · Låt AI läsa av den (AI läser bilden som redan ligger, ingen ny uppladdning). Rita av +
+Sätt skalan finns också i en markerad bilds verktygsrad; K-genvägen kvar.
+Vakt: unit `sheetKind.test.ts` (12 blad); e2e `planner-import-one-door.spec.ts` (plan → väggvy från planen → rätt
+vägg, 8 skåp; bild-PDF → lager → Rita av); fem specs flyttade till nya ingången (underlay, trace, calibrate,
+vector-import, elevation-import/multiselect).
+**Ej gjort i fas 1:** två skalor nära ⇒ två knappar (suggestScale säger inte hur säker den är; Jossis Layout har 9
+rum vid 1:20 och 11 vid 1:25 men modulerna avgör) · flera filer på en gång · "Lägg på den väggen / Välj vägg" när
+ingen vägg passar (visar närmaste med skillnad i %).
 
 ---
 id: room-type-field-and-rules

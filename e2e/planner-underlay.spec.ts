@@ -16,23 +16,22 @@ import { openDemoPlanner, countShapes } from './lib/demoPlanner';
 /** Playwright resolves relative paths from the project root. */
 const FIXTURE_PDF = 'e2e/fixtures/tvasidig-ritning.pdf';
 
+/** One button in ("Ladda upp en ritning"): the picker offers the project's files and the computer. */
 async function openUnderlayMenu(page: Page): Promise<void> {
-  await page.getByTestId('tool-underlay').click();
+  await page.getByTestId('tool-import-drawing').click();
+  await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
 }
 
 test.describe('Underlag på canvasen', () => {
-  test('menyn erbjuder både projektets filer och en ny uppladdning', async ({ page }) => {
+  test('knappen erbjuder både projektets filer och en ny uppladdning', async ({ page }) => {
     await openDemoPlanner(page, { blank: true });
     await openUnderlayMenu(page);
-
-    await expect(page.getByTestId('underlay-from-project')).toBeVisible();
-    await expect(page.getByTestId('underlay-upload')).toBeVisible();
+    await expect(page.getByTestId('underlay-picker-upload')).toBeVisible();
   });
 
   test('väljaren listar ritningar som redan finns i projektet', async ({ page }) => {
     await openDemoPlanner(page, { blank: true });
     await openUnderlayMenu(page);
-    await page.getByTestId('underlay-from-project').click();
 
     await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
     // The demo ships images and a PDF under its own storage prefix.
@@ -46,7 +45,6 @@ test.describe('Underlag på canvasen', () => {
     const before = await countShapes(page, 'image');
 
     await openUnderlayMenu(page);
-    await page.getByTestId('underlay-from-project').click();
     await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
 
     // Pick by NAME, not by thumbnail: the thumbnail is a signed transform that
@@ -72,6 +70,11 @@ test.describe('Underlag på canvasen', () => {
     await expect
       .poll(async () => countShapes(page, 'image'), { timeout: 15000 })
       .toBe(before + 1);
+    // A picture has nothing to read: what can be done with it is offered right there.
+    await expect(page.getByTestId('layer-next-steps')).toBeVisible();
+    await expect(page.getByTestId('layer-step-trace')).toBeVisible();
+    await expect(page.getByTestId('layer-step-calibrate')).toBeVisible();
+    await expect(page.getByTestId('layer-step-ai')).toBeVisible();
   });
 
   test('en flersidig PDF frågar vilken sida innan något läggs in', async ({ page }) => {
@@ -80,7 +83,7 @@ test.describe('Underlag på canvasen', () => {
 
     await openUnderlayMenu(page);
     // The input is hidden by design; setInputFiles does not need it visible.
-    await page.locator('input[type="file"]').setInputFiles(FIXTURE_PDF);
+    await page.getByTestId('underlay-picker-file').setInputFiles(FIXTURE_PDF);
 
     await expect(page.getByTestId('underlay-page-dialog')).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId('underlay-page-1')).toBeVisible();
@@ -94,7 +97,7 @@ test.describe('Underlag på canvasen', () => {
     const before = await countShapes(page, 'image');
 
     await openUnderlayMenu(page);
-    await page.locator('input[type="file"]').setInputFiles(FIXTURE_PDF);
+    await page.getByTestId('underlay-picker-file').setInputFiles(FIXTURE_PDF);
     await expect(page.getByTestId('underlay-page-dialog')).toBeVisible({ timeout: 15000 });
 
     await page.getByRole('button', { name: 'Avbryt' }).click();
@@ -104,7 +107,8 @@ test.describe('Underlag på canvasen', () => {
 
   test('filväljaren tar emot PDF, inte bara bilder', async ({ page }) => {
     await openDemoPlanner(page, { blank: true });
-    const accept = await page.locator('input[type="file"]').getAttribute('accept');
+    await openUnderlayMenu(page);
+    const accept = await page.getByTestId('underlay-picker-file').getAttribute('accept');
     expect(accept).toContain('application/pdf');
     expect(accept).toContain('image/');
   });

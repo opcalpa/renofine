@@ -112,9 +112,11 @@ const SCHABLON = {
   fixtures: [],
 };
 
+/** "Rita av" sits on the picture itself: select the layer, then its toolbar offers it. */
 async function openTrace(page: Page): Promise<void> {
-  await page.getByTestId('tool-underlay').click();
-  await page.getByTestId('underlay-trace').click();
+  const layerId = await page.evaluate(() => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'image')!.id);
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), layerId);
+  await page.getByTestId('image-trace').click();
   await expect(page.getByTestId('trace-layer-panel')).toBeVisible({ timeout: 20000 });
 }
 
@@ -297,10 +299,9 @@ test.describe('Rita av lagret stegvis', () => {
     expect((await roomAreas(page))['Bad']).toBeCloseTo(before['Bad'], 2);
   });
 
-  test('utan lager förklarar menyn vad som saknas', async ({ page }) => {
+  test('utan lager finns ingen Rita av att trycka på', async ({ page }) => {
     await openDemoPlanner(page, { blank: true });
-    await page.getByTestId('tool-underlay').click();
-    await page.getByTestId('underlay-trace').click();
+    await expect(page.getByTestId('image-trace')).toHaveCount(0);
     await expect(page.getByTestId('trace-layer-panel')).toBeHidden();
   });
 });

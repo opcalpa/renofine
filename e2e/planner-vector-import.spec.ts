@@ -40,9 +40,7 @@ test.describe('Läs väggar ur PDF', () => {
     await openDemoPlanner(page, { blank: true });
     const before = (await shapes(page)).length;
 
-    await page.getByTestId('tool-underlay').click();
-    await expect(page.getByTestId('underlay-vector-import')).toBeVisible();
-    await page.getByTestId('underlay-vector-import').click();
+    await page.getByTestId('tool-import-drawing').click();
 
     await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
     // A local file is parsed in place; nothing has to be uploaded first.
@@ -226,11 +224,12 @@ test.describe('Läs väggar ur PDF', () => {
     await expect.poll(async () => (await shapes(page)).length, { timeout: 5000 }).toBe(before);
   });
 
-  test('menyraden förklarar vad den gör', async ({ page }) => {
+  test('en knapp in: väljaren säger vad som händer innan något läggs in', async ({ page }) => {
     await openDemoPlanner(page, { blank: true });
-    await page.getByTestId('tool-underlay').click();
-    const item = page.getByTestId('underlay-vector-import');
-    await expect(item).toContainText('Läs väggar ur PDF');
-    await expect(item).toContainText('ingen AI');
+    await page.getByTestId('tool-import-drawing').click();
+    const picker = page.getByTestId('underlay-picker');
+    await expect(picker).toContainText('Ladda upp en ritning');
+    await expect(picker).toContainText('säger vad jag hittar innan något läggs in');
+    await expect(page.getByTestId('underlay-picker-upload')).toContainText('Ladda upp från datorn');
   });
 });

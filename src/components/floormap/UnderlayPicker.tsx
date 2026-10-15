@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { isPdf, storedPdfPageCount } from './utils/uploadPlanImage';
+import { UNDERLAY_ACCEPT, isPdf, storedPdfPageCount } from './utils/uploadPlanImage';
 
 export interface UnderlayCandidate {
   path: string;
@@ -46,8 +46,9 @@ interface Props {
   title?: string;
   description?: string;
   /**
-   * Adds a "Ladda upp PDF" choice that hands back the local file untouched —
-   * the caller decides whether it is ever uploaded.
+   * Adds a "Ladda upp från datorn" choice that hands back the local file
+   * untouched (a PDF only with `pdfOnly`) — the caller decides whether it is
+   * ever uploaded.
    */
   onUploadLocal?: (file: File) => void;
 }
@@ -246,12 +247,14 @@ export const UnderlayPicker = ({
               onClick={() => localInputRef.current?.click()}
             >
               <Upload className="mr-2 h-4 w-4" />
-              {t('floormap.underlayPicker.uploadPdf', 'Ladda upp PDF')}
+              {pdfOnly
+                ? t('floormap.underlayPicker.uploadPdf', 'Ladda upp PDF')
+                : t('floormap.underlayPicker.uploadLocal', 'Ladda upp från datorn')}
             </Button>
             <input
               ref={localInputRef}
               type="file"
-              accept="application/pdf"
+              accept={pdfOnly ? 'application/pdf' : UNDERLAY_ACCEPT}
               className="hidden"
               data-testid="underlay-picker-file"
               onChange={(e) => {

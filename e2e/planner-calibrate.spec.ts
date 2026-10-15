@@ -49,6 +49,14 @@ function layer(page: Page, id: string): Promise<ImageLike | undefined> {
   );
 }
 
+
+/** "Sätt skalan" sits on the picture itself: select the layer, then its toolbar offers it. */
+async function startCalibrate(page: import('@playwright/test').Page): Promise<void> {
+  const layerId = await page.evaluate(() => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'image')!.id);
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), layerId);
+  await page.getByTestId('image-calibrate').click();
+}
+
 test.describe('Skalkalibrering av bildlager', () => {
   test('sätter lagrets skala så en känd sträcka blir det mått man skrev in', async ({ page }) => {
     await openDemoPlanner(page, { blank: true });
@@ -175,7 +183,7 @@ test.describe('Skalkalibrering av bildlager', () => {
     await addLayer(page);
     await pinView(page);
 
-    await page.getByTestId('tool-calibrate').click();
+    await startCalibrate(page);
     await expect
       .poll(async () => page.evaluate(() => window.__rfEditorDebug?.getTool()), { timeout: 5000 })
       .toBe('calibrate');
@@ -200,7 +208,7 @@ test.describe('Skalkalibrering av bildlager', () => {
       dbg.select([]);
     });
     await pinView(page);
-    await page.getByTestId('tool-calibrate').click();
+    await startCalibrate(page);
     await expect.poll(async () => page.evaluate(() => window.__rfEditorDebug?.getTool()), { timeout: 5000 }).toBe('calibrate');
 
     const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
@@ -234,12 +242,11 @@ test.describe('Skalkalibrering av bildlager', () => {
       .toBe('calibrate');
   });
 
-  test('utan bildlager förklarar knappen vad som saknas i stället för att göra något', async ({
-    page,
-  }) => {
+  test('utan bildlager finns ingen Sätt skalan, och K gör ingenting', async ({ page }) => {
     await openDemoPlanner(page, { blank: true });
 
-    await page.getByTestId('tool-calibrate').click();
+    await expect(page.getByTestId('image-calibrate')).toHaveCount(0);
+    await page.keyboard.press('k');
     // Refuses rather than starting a gesture that has nothing to rescale.
     await expect
       .poll(async () => page.evaluate(() => window.__rfEditorDebug?.getTool()), { timeout: 3000 })

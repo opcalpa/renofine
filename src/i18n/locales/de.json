@@ -1762,7 +1762,8 @@
       "fontSize": "Textgröße",
       "bold": "Fett",
       "italic": "Kursiv",
-      "openingNoRoom": "An der Wand ist kein Platz für noch eine."
+      "openingNoRoom": "An der Wand ist kein Platz für noch eine.",
+      "imageTrace": "Nachzeichnen"
     },
     "view2d": "2D",
     "viewSettings": "Ansicht",
@@ -1902,6 +1903,47 @@
       "closedMore": "Die Lücke ist geschlossen. Der Raum hat weitere Lücken: wähle ihn erneut aus, um die nächste zu sehen.",
       "closeHint": "Das Wandende am roten Punkt wird zur nächsten Wand verschoben, sodass die Wände den Raum schließen.",
       "close": "Lücke schließen ({{mm}} mm)"
+    },
+    "drawingImport": {
+      "title": "Zeichnung hochladen",
+      "description": "Ein Grundriss, eine Wandansicht oder ein Bild. Ich lese es auf deinem Computer und sage, was ich finde, bevor etwas eingefügt wird.",
+      "layerTitle": "Das Bild liegt unter dem Plan",
+      "layerDescription": "Ich finde keine Linien, aus denen ich Wände lesen kann, also liegt \"{{name}}\" als Ebene zum Nachzeichnen. Was möchtest du jetzt tun?",
+      "trace": "Nachzeichnen, Raum für Raum",
+      "traceHint": "Ich schlage Wände und Räume aus dem Bild vor, du bestätigst sie einzeln.",
+      "calibrate": "Maßstab setzen",
+      "calibrateHint": "Klicke auf etwas, dessen Länge du kennst, dann misst alles richtig.",
+      "ai": "Von KI lesen lassen",
+      "aiHint": "Das Bild wird an die KI geschickt, die einen groben Plan zeichnet, den du danach korrigierst.",
+      "later": "Jetzt nichts, ich zeichne selbst",
+      "titleElevation": "Wandansichten",
+      "titlePlan": "Grundriss",
+      "ask": "Ich sehe Räume und Wandansichten in der Zeichnung. Was ist es?",
+      "askPlan": "Ein Grundriss, von oben",
+      "askElevation": "Wandansichten, Wände von vorn",
+      "none": "Ich finde weder Räume noch Wandansichten. Verkaufspläne zeichnen Wände oft als Flächen, die ich noch nicht lesen kann. Lege sie als Ebene ein und zeichne sie nach.",
+      "plan": "Das ist ein Grundriss im Maßstab 1:{{scale}} mit {{rooms}} Räumen, {{area}} m².",
+      "planNoScale": "Ich finde bei den üblichen Maßstäben keine Räume. Wähle den Maßstab selbst, wenn es eine Architektenzeichnung ist.",
+      "fits": "Er passt zu {{fit}} % auf deinen Plan.",
+      "otherScale": "Falscher Maßstab? Anderen wählen",
+      "asLayer": "Als Ebene einfügen",
+      "noRooms": "Der Plan hat noch keine Räume mit Wänden. Füge zuerst den Grundriss ein.",
+      "viewWidth": "Ansicht {{n}}, {{mm}} mm breit",
+      "fitsWall": "Passt zur Wand nach {{direction}} in {{room}} ({{mm}} mm)",
+      "nearestWall": "Am nächsten: Wand nach {{direction}} in {{room}}, {{mm}} mm ({{off}} % Abweichung)",
+      "openWall": "Wand öffnen",
+      "openWallHint": "Die Wand öffnet sich mit der Zeichnung schon gelesen. Dort wählst du Fliesen und Schränke.",
+      "facing": {
+        "north": "Norden",
+        "south": "Süden",
+        "east": "Osten",
+        "west": "Westen"
+      },
+      "elevation_one": "Das ist eine Wandansicht, die Wand von vorn, mit Fliesen und Schränken in gezeichneter Größe.",
+      "elevation_other": "Das sind Wandansichten: {{count}} Wände von vorn, mit Fliesen und Schränken in gezeichneter Größe."
+    },
+    "underlayPicker": {
+      "uploadLocal": "Vom Computer hochladen"
     }
   },
   "heating": {

@@ -2324,7 +2324,8 @@
       "bold": "Fet",
       "italic": "Kursiv",
       "openingKind": "Typ av öppning",
-      "openingNoRoom": "Det finns ingen plats på väggen för en till."
+      "openingNoRoom": "Det finns ingen plats på väggen för en till.",
+      "imageTrace": "Rita av"
     },
     "view2d": "2D",
     "viewSettings": "Visning",
@@ -2404,7 +2405,8 @@
       "pageTitle": "Vilken sida?",
       "page": "Sida {{page}}",
       "uploadPdf": "Ladda upp PDF",
-      "emptyPdf": "Inga PDF:er i projektet ännu."
+      "emptyPdf": "Inga PDF:er i projektet ännu.",
+      "uploadLocal": "Ladda upp från datorn"
     },
     "underlayFromProject": "Ur projektets filer",
     "imageAddedTrace": "\"{{name}}\" tillagd — sätt skalan med Kalibrera skala innan du ritar",
@@ -2580,6 +2582,44 @@
       "closedMore": "Glappet är stängt. Rummet har fler glapp: markera det igen för att se nästa.",
       "closeHint": "Väggänden vid den röda punkten flyttas till nästa vägg, så sluter väggarna rummet.",
       "close": "Stäng glappet ({{mm}} mm)"
+    },
+    "drawingImport": {
+      "title": "Ladda upp en ritning",
+      "description": "En planritning, en väggvy eller en bild. Jag läser den på din dator och säger vad jag hittar innan något läggs in.",
+      "layerTitle": "Bilden ligger under planen",
+      "layerDescription": "Jag hittar inga linjer att läsa väggar ur, så \"{{name}}\" ligger som ett lager du kan rita på. Vad vill du göra nu?",
+      "trace": "Rita av den, rum för rum",
+      "traceHint": "Jag föreslår väggar och rum ur bilden, du godkänner dem ett i taget.",
+      "calibrate": "Sätt skalan",
+      "calibrateHint": "Klicka på något vars längd du vet, så mäter allt du ritar rätt.",
+      "ai": "Låt AI läsa av den",
+      "aiHint": "Bilden skickas till AI, som ritar en grov plan du rättar efteråt.",
+      "later": "Inget nu, jag ritar själv",
+      "titleElevation": "Väggvyer",
+      "titlePlan": "Planritning",
+      "ask": "Jag ser både rum och väggvyer i ritningen. Vad är den?",
+      "askPlan": "En planritning, sedd uppifrån",
+      "askElevation": "Väggvyer, väggarna rakt framifrån",
+      "none": "Jag hittar varken rum eller väggvyer i ritningen. Mäklarplaner ritar ofta väggarna som fyllda ytor, och dem kan jag inte läsa än. Lägg den som underlag, så kan du rita av den.",
+      "plan": "Det här är en planritning i 1:{{scale}} med {{rooms}} rum, {{area}} m².",
+      "planNoScale": "Jag hittar inga rum vid de vanliga skalorna. Välj skala själv om det är en arkitektritning.",
+      "fits": "Den passar planen du redan har till {{fit}} %.",
+      "otherScale": "Fel skala? Välj en annan",
+      "asLayer": "Lägg den som underlag",
+      "noRooms": "Planen har inga rum med väggar än. Lägg in planritningen först, så hittar jag väggarna vyerna hör till.",
+      "viewWidth": "Vy {{n}}, {{mm}} mm bred",
+      "fitsWall": "Passar väggen åt {{direction}} i {{room}} ({{mm}} mm)",
+      "nearestWall": "Närmast: väggen åt {{direction}} i {{room}}, {{mm}} mm (skiljer {{off}} %)",
+      "openWall": "Öppna väggen",
+      "openWallHint": "Väggen öppnas med ritningen redan inläst. Där väljer du kakel och skåp och lägger dem på väggen.",
+      "facing": {
+        "north": "norr",
+        "south": "söder",
+        "east": "öster",
+        "west": "väster"
+      },
+      "elevation_one": "Det här är en väggvy, väggen sedd rakt framifrån, med kakel och skåp i ritad storlek.",
+      "elevation_other": "Det här är väggvyer: {{count}} väggar sedda rakt framifrån, med kakel och skåp i ritad storlek."
     }
   },
   "canvas": {

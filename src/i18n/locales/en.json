@@ -2965,7 +2965,8 @@
       "bold": "Bold",
       "italic": "Italic",
       "openingKind": "Opening type",
-      "openingNoRoom": "There's no room on the wall for another one."
+      "openingNoRoom": "There's no room on the wall for another one.",
+      "imageTrace": "Trace"
     },
     "view2d": "2D",
     "viewSettings": "View",
@@ -3045,7 +3046,8 @@
       "pageTitle": "Which page?",
       "page": "Page {{page}}",
       "uploadPdf": "Upload PDF",
-      "emptyPdf": "No PDFs in the project yet."
+      "emptyPdf": "No PDFs in the project yet.",
+      "uploadLocal": "Upload from computer"
     },
     "underlayFromProject": "From the project's files",
     "imageAddedTrace": "\"{{name}}\" added — set the scale with Calibrate scale before you draw",
@@ -3221,6 +3223,44 @@
       "closedMore": "The gap is closed. The room has more gaps: select it again to see the next.",
       "closeHint": "The wall end at the red dot moves to the next wall, so the walls close the room.",
       "close": "Close the gap ({{mm}} mm)"
+    },
+    "drawingImport": {
+      "title": "Upload a drawing",
+      "description": "A floor plan, a wall elevation or a picture. I read it on your computer and tell you what I find before anything is added.",
+      "layerTitle": "The picture lies under the plan",
+      "layerDescription": "I find no lines to read walls from, so \"{{name}}\" lies as a layer you can draw on. What do you want to do now?",
+      "trace": "Trace it, room by room",
+      "traceHint": "I suggest walls and rooms from the picture, you approve them one at a time.",
+      "calibrate": "Set the scale",
+      "calibrateHint": "Click something whose length you know, and everything you draw measures right.",
+      "ai": "Let AI read it",
+      "aiHint": "The picture is sent to AI, which draws a rough plan you correct afterwards.",
+      "later": "Nothing now, I will draw myself",
+      "titleElevation": "Wall elevations",
+      "titlePlan": "Floor plan",
+      "ask": "I see both rooms and wall elevations in the drawing. What is it?",
+      "askPlan": "A floor plan, seen from above",
+      "askElevation": "Wall elevations, walls seen straight on",
+      "none": "I find neither rooms nor wall elevations in the drawing. Sale plans often draw walls as filled areas, which I cannot read yet. Add it as a layer and trace it.",
+      "plan": "This is a floor plan at 1:{{scale}} with {{rooms}} rooms, {{area}} m².",
+      "planNoScale": "I find no rooms at the common scales. Pick the scale yourself if it is an architect drawing.",
+      "fits": "It fits the plan you already have to {{fit}} %.",
+      "otherScale": "Wrong scale? Pick another",
+      "asLayer": "Add it as a layer",
+      "noRooms": "The plan has no rooms with walls yet. Add the floor plan first, and I will find the walls the elevations belong to.",
+      "viewWidth": "View {{n}}, {{mm}} mm wide",
+      "fitsWall": "Fits the wall facing {{direction}} in {{room}} ({{mm}} mm)",
+      "nearestWall": "Closest: the wall facing {{direction}} in {{room}}, {{mm}} mm ({{off}} % off)",
+      "openWall": "Open the wall",
+      "openWallHint": "The wall opens with the drawing already read. There you pick tiles and cabinets and lay them on the wall.",
+      "facing": {
+        "north": "north",
+        "south": "south",
+        "east": "east",
+        "west": "west"
+      },
+      "elevation_one": "This is a wall elevation, the wall seen straight on, with tiles and cabinets at drawn size.",
+      "elevation_other": "These are wall elevations: {{count}} walls seen straight on, with tiles and cabinets at drawn size."
     }
   },
   "canvas": {

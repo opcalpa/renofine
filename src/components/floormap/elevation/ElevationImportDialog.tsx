@@ -31,6 +31,7 @@ export function ElevationImportDialog({
   planId,
   roomId,
   standingOnWall,
+  preloaded,
 }: {
   open: boolean;
   onClose: () => void;
@@ -42,6 +43,8 @@ export function ElevationImportDialog({
   roomId?: string;
   /** Objects already standing on the floor along this wall. */
   standingOnWall: number;
+  /** A sheet already chosen on the plan ("Ladda upp en ritning"): read at once, no file question. */
+  preloaded?: { bytes: Uint8Array; name: string } | null;
 }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
@@ -63,10 +66,16 @@ export function ElevationImportDialog({
     setLower(standingOnWall === 0);
   }, [open, standingOnWall]);
 
-  const read = async (file: File) => {
+  useEffect(() => {
+    if (open && preloaded) void readBytes(preloaded.bytes, preloaded.name);
+  }, [open, preloaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const read = async (file: File) => readBytes(new Uint8Array(await file.arrayBuffer()), file.name);
+
+  const readBytes = async (bytes: Uint8Array, name: string) => {
     setReading(true);
-    setFileName(file.name);
-    const page = await readVectorPage(new Uint8Array(await file.arrayBuffer()), 1);
+    setFileName(name);
+    const page = await readVectorPage(bytes, 1);
     setReading(false);
     if (!page) {
       toast.error(t('elevationImport.notVector', 'Det gick inte att läsa ritningen. Är det en PDF från ett ritprogram?'));

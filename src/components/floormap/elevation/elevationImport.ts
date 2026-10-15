@@ -40,6 +40,13 @@ export interface ViewMatch {
  * fit none exactly, and then the closest is offered with the difference said.
  */
 export function matchViews(lines: PageLines, floor: { areas: HatchArea[]; grid: HatchGrid }, wallLengthMm: number): ViewMatch[] {
+  const sheet = sheetViews(lines, floor);
+  if (!sheet) return [];
+  return sheet.views.map((view) => ({ scale: sheet.scale, view, off: Math.abs(view.widthMm - wallLengthMm) / wallLengthMm })).sort((a, b) => a.off - b.off);
+}
+
+/** The sheet's wall views at the scale where they stand a room high, or null when it has none. */
+export function sheetViews(lines: PageLines, floor: { areas: HatchArea[]; grid: HatchGrid }): { scale: number; views: ElevationView[] } | null {
   let best: { scale: number; views: ElevationView[]; score: number } | null = null;
   for (const scale of ELEVATION_SCALES) {
     const views = findElevations(lines.segments, floor.areas, floor.grid, mmPerUnitForScale(scale), lines.arcs);
@@ -48,9 +55,7 @@ export function matchViews(lines: PageLines, floor: { areas: HatchArea[]; grid: 
     const score = off[Math.floor(off.length / 2)];
     if (!best || score < best.score) best = { scale, views, score };
   }
-  if (!best) return [];
-  const { scale } = best;
-  return best.views.map((view) => ({ scale, view, off: Math.abs(view.widthMm - wallLengthMm) / wallLengthMm })).sort((a, b) => a.off - b.off);
+  return best ? { scale: best.scale, views: best.views } : null;
 }
 
 /** A typical ceiling height, mm: what an elevation's height is at its right scale. */

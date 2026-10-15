@@ -32,6 +32,7 @@ import {
   PaintBucket,
   PanelRight,
   PanelTop,
+  PenLine,
   Ruler,
   RotateCw,
   Square,
@@ -420,6 +421,27 @@ const ImagePropsInput = ({ shape }: { shape: FloorMapShape }) => {
           onPointerCancel={() => endGesture()}
         />
       </label>
+      {/* What a picture under the plan is for: draw on it at the right scale. */}
+      <button
+        type="button"
+        className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+        onClick={() => useEditorUiStore.getState().setTraceLayerId(shape.id)}
+        title={t('floormap.drawingImport.traceHint', 'Jag föreslår väggar och rum ur bilden, du godkänner dem ett i taget.')}
+        data-testid="image-trace"
+      >
+        <PenLine className="h-3.5 w-3.5" />
+        {t('floormap.selection.imageTrace', 'Rita av')}
+      </button>
+      <button
+        type="button"
+        className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+        onClick={() => useFloorMapStore.getState().setActiveTool('calibrate')}
+        title={t('floormap.drawingImport.calibrateHint', 'Klicka på något vars längd du vet, så mäter allt du ritar rätt.')}
+        data-testid="image-calibrate"
+      >
+        <Ruler className="h-3.5 w-3.5" />
+        {t('floormap.drawingImport.calibrate', 'Sätt skalan')}
+      </button>
     </div>
   );
 };

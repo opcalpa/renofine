@@ -1762,7 +1762,8 @@
       "fontSize": "Tamaño de texto",
       "bold": "Negrita",
       "italic": "Cursiva",
-      "openingNoRoom": "No hay sitio en la pared para otra."
+      "openingNoRoom": "No hay sitio en la pared para otra.",
+      "imageTrace": "Calcar"
     },
     "view2d": "2D",
     "viewSettings": "Vista",
@@ -1902,6 +1903,47 @@
       "closedMore": "El hueco está cerrado. La estancia tiene más huecos: selecciónala de nuevo para ver el siguiente.",
       "closeHint": "El extremo de la pared en el punto rojo se lleva a la siguiente pared, y las paredes cierran la estancia.",
       "close": "Cerrar el hueco ({{mm}} mm)"
+    },
+    "drawingImport": {
+      "title": "Subir un plano",
+      "description": "Un plano, un alzado o una imagen. Lo leo en tu ordenador y te digo lo que encuentro antes de añadir nada.",
+      "layerTitle": "La imagen está bajo el plano",
+      "layerDescription": "No encuentro líneas de las que leer paredes, así que \"{{name}}\" queda como capa para dibujar encima. ¿Qué quieres hacer?",
+      "trace": "Calcarla, estancia por estancia",
+      "traceHint": "Propongo paredes y estancias de la imagen, tú las apruebas una a una.",
+      "calibrate": "Fijar la escala",
+      "calibrateHint": "Haz clic en algo cuya longitud conozcas y todo medirá bien.",
+      "ai": "Que la lea la IA",
+      "aiHint": "La imagen se envía a la IA, que dibuja un plano aproximado que corriges después.",
+      "later": "Nada ahora, dibujo yo",
+      "titleElevation": "Alzados",
+      "titlePlan": "Plano",
+      "ask": "Veo estancias y alzados en el dibujo. ¿Qué es?",
+      "askPlan": "Un plano, visto desde arriba",
+      "askElevation": "Alzados, paredes vistas de frente",
+      "none": "No encuentro ni estancias ni alzados. Los planos de venta suelen dibujar las paredes rellenas, y aún no las sé leer. Añádelo como capa y cálcalo.",
+      "plan": "Esto es un plano a 1:{{scale}} con {{rooms}} estancias, {{area}} m².",
+      "planNoScale": "No encuentro estancias en las escalas habituales. Elige la escala si es un plano de arquitecto.",
+      "fits": "Encaja con tu plano en un {{fit}} %.",
+      "otherScale": "¿Escala incorrecta? Elige otra",
+      "asLayer": "Añadir como capa",
+      "noRooms": "El plano aún no tiene estancias con paredes. Añade primero el plano.",
+      "viewWidth": "Vista {{n}}, {{mm}} mm de ancho",
+      "fitsWall": "Encaja con la pared hacia el {{direction}} en {{room}} ({{mm}} mm)",
+      "nearestWall": "La más cercana: pared hacia el {{direction}} en {{room}}, {{mm}} mm ({{off}} % de diferencia)",
+      "openWall": "Abrir la pared",
+      "openWallHint": "La pared se abre con el dibujo ya leído. Allí eliges azulejos y muebles.",
+      "facing": {
+        "north": "norte",
+        "south": "sur",
+        "east": "este",
+        "west": "oeste"
+      },
+      "elevation_one": "Es un alzado, la pared vista de frente, con azulejos y muebles a tamaño dibujado.",
+      "elevation_other": "Son alzados: {{count}} paredes vistas de frente, con azulejos y muebles a tamaño dibujado."
+    },
+    "underlayPicker": {
+      "uploadLocal": "Subir desde el ordenador"
     }
   },
   "heating": {

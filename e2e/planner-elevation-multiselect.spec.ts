@@ -154,8 +154,7 @@ test('väggvyn: en ruta som börjar på fönstret bakom köket markerar, fönstr
   test.setTimeout(120000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openDemoPlanner(page, { blank: true });
-  await page.getByTestId('tool-underlay').click();
-  await page.getByTestId('underlay-vector-import').click();
+  await page.getByTestId('tool-import-drawing').click();
   await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
   await expect(page.getByTestId('vector-import-suggestion')).toContainText('1:50', { timeout: 30000 });
   await page.getByTestId('vector-import-confirm').click();

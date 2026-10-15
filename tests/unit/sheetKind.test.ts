@@ -1,0 +1,34 @@
+/**
+ * The sheet classifier against what the detectors found on real sheets
+ * (evals/lab/classify.mjs, 15 okt): Jossi's set and the sale-plan corpus.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { classifySheet } from '@/lib/vectorPlan/sheetKind';
+
+const sheets: [string, number, number, boolean, string][] = [
+  // name, plausible rooms, views, lies on the drawn plan, kind
+  ['Layout rev E', 11, 1, false, 'plan'],
+  ['Layout (2)', 9, 1, false, 'plan'],
+  ['Ceiling (el)', 9, 1, true, 'plan'],
+  ['Flooring onto the plan', 6, 1, true, 'plan'],
+  ['Kitchen', 6, 2, false, 'elevation'],
+  ['Bathroom', 6, 5, false, 'elevation'],
+  ['WC', 5, 4, false, 'elevation'],
+  ['Köks soffa (sketch)', 0, 0, false, 'none'],
+  // A sale plan's filled walls read as 2 rooms at 1:75: a plan, and the import says how little it found.
+  ['Riksbyggen sale plan (filled walls)', 2, 0, false, 'plan'],
+  ['Villa bygglov', 5, 0, false, 'plan'],
+];
+
+for (const [name, rooms, views, fitsPlan, kind] of sheets) {
+  test(`${name} is ${kind}`, () => assert.equal(classifySheet({ rooms, views, fitsPlan }), kind));
+}
+
+test('a flooring sheet with no plan drawn yet is asked about, not guessed', () => {
+  assert.equal(classifySheet({ rooms: 6, views: 1, fitsPlan: false }), 'ask');
+});
+
+test('an elevation sheet of one wall only, with no rooms read, is an elevation', () => {
+  assert.equal(classifySheet({ rooms: 0, views: 1, fitsPlan: false }), 'elevation');
+});

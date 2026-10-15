@@ -1762,7 +1762,8 @@
       "fontSize": "Taille du texte",
       "bold": "Gras",
       "italic": "Italique",
-      "openingNoRoom": "Il n'y a pas de place sur le mur pour une autre."
+      "openingNoRoom": "Il n'y a pas de place sur le mur pour une autre.",
+      "imageTrace": "Décalquer"
     },
     "view2d": "2D",
     "viewSettings": "Affichage",
@@ -1902,6 +1903,47 @@
       "closedMore": "L'écart est fermé. La pièce en a d'autres : sélectionnez-la à nouveau pour voir le suivant.",
       "closeHint": "L'extrémité du mur au point rouge rejoint le mur suivant, et les murs ferment la pièce.",
       "close": "Fermer l'écart ({{mm}} mm)"
+    },
+    "drawingImport": {
+      "title": "Importer un plan",
+      "description": "Un plan, une élévation ou une image. Je le lis sur votre ordinateur et je dis ce que je trouve avant d'ajouter quoi que ce soit.",
+      "layerTitle": "L'image est sous le plan",
+      "layerDescription": "Je ne trouve pas de lignes pour lire des murs, donc \"{{name}}\" est un calque sur lequel dessiner. Que voulez-vous faire ?",
+      "trace": "La décalquer, pièce par pièce",
+      "traceHint": "Je propose murs et pièces à partir de l'image, vous les validez un à un.",
+      "calibrate": "Régler l'échelle",
+      "calibrateHint": "Cliquez sur quelque chose dont vous connaissez la longueur, et tout se mesure juste.",
+      "ai": "La faire lire par l'IA",
+      "aiHint": "L'image est envoyée à l'IA, qui dessine un plan grossier à corriger ensuite.",
+      "later": "Rien maintenant, je dessine moi-même",
+      "titleElevation": "Élévations",
+      "titlePlan": "Plan",
+      "ask": "Je vois des pièces et des élévations dans le dessin. Qu'est-ce que c'est ?",
+      "askPlan": "Un plan, vu de dessus",
+      "askElevation": "Des élévations, murs vus de face",
+      "none": "Je ne trouve ni pièces ni élévations. Les plans de vente dessinent souvent les murs en aplats, que je ne sais pas encore lire. Ajoutez-le comme calque et décalquez-le.",
+      "plan": "C'est un plan au 1:{{scale}} avec {{rooms}} pièces, {{area}} m².",
+      "planNoScale": "Je ne trouve aucune pièce aux échelles courantes. Choisissez l'échelle si c'est un plan d'architecte.",
+      "fits": "Il correspond à votre plan à {{fit}} %.",
+      "otherScale": "Mauvaise échelle ? En choisir une autre",
+      "asLayer": "Ajouter comme calque",
+      "noRooms": "Le plan n'a pas encore de pièces avec murs. Ajoutez d'abord le plan.",
+      "viewWidth": "Vue {{n}}, {{mm}} mm de large",
+      "fitsWall": "Correspond au mur côté {{direction}} de {{room}} ({{mm}} mm)",
+      "nearestWall": "Le plus proche : mur côté {{direction}} de {{room}}, {{mm}} mm ({{off}} % d’écart)",
+      "openWall": "Ouvrir le mur",
+      "openWallHint": "Le mur s’ouvre avec le dessin déjà lu. Vous y choisissez carrelage et meubles.",
+      "facing": {
+        "north": "nord",
+        "south": "sud",
+        "east": "est",
+        "west": "ouest"
+      },
+      "elevation_one": "C'est une élévation, le mur vu de face, avec carrelage et meubles à la taille dessinée.",
+      "elevation_other": "Ce sont des élévations : {{count}} murs vus de face, avec carrelage et meubles à la taille dessinée."
+    },
+    "underlayPicker": {
+      "uploadLocal": "Importer depuis l'ordinateur"
     }
   },
   "heating": {

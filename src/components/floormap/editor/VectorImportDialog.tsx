@@ -1,10 +1,13 @@
 /**
- * "Läs väggar ur PDF" — an architect's vector drawing in, an editable plan out.
+ * The reader behind "Ladda upp en ritning": a PDF's line work in, and first a
+ * sentence about what it is (sheetKind.ts) — a plan, wall views, or neither —
+ * then the way in that fits it. A plan gets walls, rooms and furniture (or,
+ * when it lies on the plan already drawn, only its floor and electrical); wall
+ * views open the wall they fit; neither lies down as a layer. Asked only when
+ * the detectors disagree, with two buttons.
  *
- * Three questions, asked only when needed: which PDF (the project's own, or a
- * local file), which page (multi-page sets), and which scale. The scale is
- * found by trying the common ones and suggesting the one that yields the most
- * plausible rooms; the person sees the per-scale result and may override it.
+ * The scale is found by trying the common ones and suggesting the one that
+ * yields the most plausible rooms; another can still be picked.
  *
  * The PDF is read on the device from its bytes. A guest — who cannot upload —
  * gets the same walls and rooms; only the drawing-as-layer underneath needs
@@ -32,9 +35,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { getFileUrl } from '@/lib/fileUrl';
 import { rasterizePdfPage } from '@/lib/pdfRaster';
-import { countPdfPages, readVectorPage, type VectorPage } from '@/lib/vectorPlan/readPdfPage';
+import { readVectorPage, type VectorPage } from '@/lib/vectorPlan/readPdfPage';
+import { classifySheet, type SheetKind } from '@/lib/vectorPlan/sheetKind';
 import {
   CANDIDATE_SCALES,
   suggestScale,
@@ -44,8 +47,10 @@ import {
 import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { mainPlanOnly } from '@/lib/vectorPlan/mainPlan';
-import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
-import { isPdf, uploadDerived } from '../utils/uploadPlanImage';
+import { uploadDerived } from '../utils/uploadPlanImage';
+import type { FloorMapShape } from '../types';
+import { sheetViews } from '../elevation/elevationImport';
+import { ElevationSheetChoice } from './ElevationSheetChoice';
 import { commitVectorImport, previewVectorImport } from './vectorImport';
 import { floorsSkipped, hasFloorPatterns, importFindings, skippedElKinds, skippedKinds } from './importFindings';
 import { ImportFindingsList } from './ImportFindingsList';
@@ -71,108 +76,30 @@ const planLoaded = (planId: string) =>
     });
   });
 
-interface Source {
+/** A PDF picked to be read, and how to lay it down as a picture instead. */
+export interface DrawingSource {
   bytes: Uint8Array;
   name: string;
   pageNumber: number;
+  asLayer: () => Promise<FloorMapShape | null>;
 }
 
-interface Props {
-  projectId: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  viewCenter: () => { x: number; y: number };
-}
+/** Fewer lines than this is a picture inside a PDF (a scan, a photo): nothing to read. */
+const MIN_LINES = 20;
+/** A sheet lying on the drawn plan this well is that plan's floor or electrical: laid there by default. */
+const SURE_FIT = 0.8;
 
 const m2 = (mm2: number) => Math.round(mm2);
 
-export const VectorImport = ({ projectId, open, onOpenChange, viewCenter }: Props) => {
-  const { t } = useTranslation();
-  const [pendingPages, setPendingPages] = useState<{ bytes: Uint8Array; name: string; pageCount: number } | null>(null);
-  const [source, setSource] = useState<Source | null>(null);
-  // Stable: the scale step re-reads the PDF whenever its inputs change.
-  const closeSource = useCallback(() => setSource(null), []);
-
-  const readFailed = () => toast.error(t('floormap.vectorImport.readFailed', 'Kunde inte läsa PDF:en'));
-
-  const startWith = async (bytes: Uint8Array, name: string, pageNumber?: number) => {
-    onOpenChange(false);
-    if (pageNumber === undefined) {
-      const pageCount = await countPdfPages(bytes);
-      if (pageCount === 0) return readFailed();
-      if (pageCount > 1) {
-        setPendingPages({ bytes, name, pageCount });
-        return;
-      }
-    }
-    setSource({ bytes, name, pageNumber: pageNumber ?? 1 });
-  };
-
-  const handleLocal = async (file: File) => {
-    if (!isPdf(file)) {
-      toast.error(t('floormap.vectorImport.notPdf', 'Välj en PDF'));
-      return;
-    }
-    await startWith(new Uint8Array(await file.arrayBuffer()), file.name);
-  };
-
-  const handleStored = async (file: UnderlayCandidate, pageNumber: number) => {
-    const signed = await getFileUrl(file.path);
-    if (!signed) return readFailed();
-    try {
-      const bytes = new Uint8Array(await (await fetch(signed)).arrayBuffer());
-      // The picker already asked which page.
-      await startWith(bytes, file.name, pageNumber);
-    } catch {
-      readFailed();
-    }
-  };
-
-  return (
-    <>
-      <UnderlayPicker
-        projectId={projectId}
-        open={open}
-        onOpenChange={onOpenChange}
-        onPick={(file, page) => void handleStored(file, page)}
-        pdfOnly
-        title={t('floormap.vectorImport.pickerTitle', 'Välj arkitektritningen (PDF)')}
-        description={t(
-          'floormap.vectorImport.pickerDescription',
-          'Väggar, dörrar och rum läses ur ritningens linjer på din dator. Ingen AI, inget skickas iväg.'
-        )}
-        onUploadLocal={(file) => void handleLocal(file)}
-      />
-      <UnderlayPageDialog
-        open={pendingPages !== null}
-        name={pendingPages?.name ?? ''}
-        pageCount={pendingPages?.pageCount ?? 1}
-        onPick={(page) => {
-          const pending = pendingPages;
-          setPendingPages(null);
-          if (pending) setSource({ bytes: pending.bytes, name: pending.name, pageNumber: page });
-        }}
-        onCancel={() => setPendingPages(null)}
-      />
-      <VectorImportDialog
-        projectId={projectId}
-        source={source}
-        viewCenter={viewCenter}
-        onClose={closeSource}
-      />
-    </>
-  );
-};
-
-/** The scale step: try every candidate, suggest one, then lay the plan in. */
-const VectorImportDialog = ({
+/** Read the sheet, say what it is, then lay it in the way that fits it. */
+export const VectorImportDialog = ({
   projectId,
   source,
   viewCenter,
   onClose,
 }: {
   projectId: string;
-  source: Source | null;
+  source: DrawingSource | null;
   viewCenter: () => { x: number; y: number };
   onClose: () => void;
 }) => {
@@ -185,15 +112,19 @@ const VectorImportDialog = ({
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [placing, setPlacing] = useState(false);
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
+  const [views, setViews] = useState<ReturnType<typeof sheetViews>>(null);
+  // The person's answer when the sheet reads as both a plan and wall views.
+  const [kindAnswer, setKindAnswer] = useState<'plan' | 'elevation' | null>(null);
+  const [otherScale, setOtherScale] = useState(false);
   // A home dropped on top of another drawing is two homes on one plan: start a
   // new plan by default whenever the current one already holds something.
   const [inNewPlan, setInNewPlan] = useState(false);
   // A flooring sheet of the home already on the plan: lay its floors on that
   // plan's rooms instead of drawing the home a second time (null = that, when possible).
-  const [wholeSheet, setWholeSheet] = useState(false);
+  const [wholeSheet, setWholeSheet] = useState<boolean | null>(null);
   useEffect(() => {
     if (!source) return;
-    setWholeSheet(false);
+    setWholeSheet(null);
     const { shapes, currentPlanId } = useFloorMapStore.getState();
     setInNewPlan(shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
   }, [source]);
@@ -204,6 +135,9 @@ const VectorImportDialog = ({
     setCandidates([]);
     setSuggested(null);
     setChosen(null);
+    setViews(null);
+    setKindAnswer(null);
+    setOtherScale(false);
     if (!source) return;
     let cancelled = false;
     let run: ScaleRun | null = null;
@@ -216,6 +150,13 @@ const VectorImportDialog = ({
         setReading(false);
         toast.error(t('floormap.vectorImport.readFailed', 'Kunde inte läsa PDF:en'));
         onClose();
+        return;
+      }
+      // A scan or a photo saved as PDF: a picture to draw on, not lines to read.
+      if (read.lines.segments.length < MIN_LINES) {
+        setReading(false);
+        onClose();
+        await source.asLayer();
         return;
       }
       // Seconds per scale on an architect's sheet: in workers, side by side.
@@ -234,6 +175,7 @@ const VectorImportDialog = ({
       }
       if (cancelled) return;
       const best = suggestScale(found, written);
+      setViews(sheetViews(read.lines, read.floor));
       setPage(read);
       setCandidates(found);
       setSuggested(best?.scale ?? null);
@@ -256,6 +198,7 @@ const VectorImportDialog = ({
       kind === 'balcony' ? t('floormap.vectorImport.balconyFallback', 'Balcony') : t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n }),
     [t],
   );
+  const suggestion = candidates.find((c) => c.scale === suggested) ?? null;
   // What the chosen scale would place, counted the way the commit places it.
   const findings = useMemo(() => {
     if (!candidate || !page) return [];
@@ -270,7 +213,11 @@ const VectorImportDialog = ({
     const { shapes, currentPlanId } = useFloorMapStore.getState();
     return previewFloorOverlay(candidate, page.floor, page.labels, shapes.filter((s) => s.planId === currentPlanId), page.lines);
   }, [candidate, page]);
-  const floorOnly = overlay !== null && !wholeSheet;
+  // On the plan already drawn: lay its floor and electrical there when it fits well; a looser fit is offered, not chosen.
+  const floorOnly = overlay !== null && (wholeSheet === null ? overlay.fit >= SURE_FIT : !wholeSheet);
+  const kind: SheetKind | null = page
+    ? kindAnswer ?? classifySheet({ rooms: suggestion?.plausibleRooms ?? 0, views: views?.views.length ?? 0, fitsPlan: overlay !== null })
+    : null;
   const placedCount = (id: string) => findings.find((f) => f.id === id)?.count ?? 0;
   const objectCount = findings
     .filter((f) => (f.fixtureKind || f.elKind) && !unticked.has(f.id))
@@ -282,10 +229,9 @@ const VectorImportDialog = ({
       else next.add(id);
       return next;
     });
-  const suggestion = candidates.find((c) => c.scale === suggested) ?? null;
 
   /** The drawing itself as a calibrated layer: best effort, never blocking. */
-  const storeUnderlay = async (src: Source, vp: VectorPage) => {
+  const storeUnderlay = async (src: DrawingSource, vp: VectorPage) => {
     try {
       const raster = await rasterizePdfPage(
         new File([src.bytes.slice()], src.name, { type: 'application/pdf' }),
@@ -379,7 +325,13 @@ const VectorImportDialog = ({
     <Dialog open={source !== null} onOpenChange={(o) => !o && !placing && onClose()}>
       <DialogContent size="xl" className="md:max-h-[calc(100vh-14rem)]" data-testid="vector-import-dialog">
         <DialogHeader>
-          <DialogTitle>{t('floormap.readWallsFromPdf', 'Läs väggar ur PDF')}</DialogTitle>
+          <DialogTitle>
+            {kind === 'elevation'
+              ? t('floormap.drawingImport.titleElevation', 'Väggvyer')
+              : kind === 'plan'
+                ? t('floormap.drawingImport.titlePlan', 'Planritning')
+                : t('floormap.drawingImport.title', 'Ladda upp en ritning')}
+          </DialogTitle>
           <DialogDescription className="truncate">{source?.name}</DialogDescription>
         </DialogHeader>
 
@@ -390,21 +342,49 @@ const VectorImportDialog = ({
               ? t('floormap.vectorImport.tryingScales', 'Prövar skalor och letar rum… {{done}} av {{total}}', progress)
               : t('floormap.vectorImport.reading', 'Läser ritningen…')}
           </div>
+        ) : kind === 'ask' ? (
+          <div className="space-y-3" data-testid="drawing-kind-question">
+            <p className="text-sm">
+              {t('floormap.drawingImport.ask', 'Jag ser både rum och väggvyer i ritningen. Vad är den?')}
+            </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button variant="outline" onClick={() => setKindAnswer('plan')} data-testid="drawing-kind-plan">
+                {t('floormap.drawingImport.askPlan', 'En planritning, sedd uppifrån')}
+              </Button>
+              <Button variant="outline" onClick={() => setKindAnswer('elevation')} data-testid="drawing-kind-elevation">
+                {t('floormap.drawingImport.askElevation', 'Väggvyer, väggarna rakt framifrån')}
+              </Button>
+            </div>
+          </div>
+        ) : kind === 'none' ? (
+          <p className="text-sm" data-testid="drawing-kind-none">
+            {t(
+              'floormap.drawingImport.none',
+              'Jag hittar varken rum eller väggvyer i ritningen. Mäklarplaner ritar ofta väggarna som fyllda ytor, och dem kan jag inte läsa än. Lägg den som underlag, så kan du rita av den.'
+            )}
+          </p>
+        ) : kind === 'elevation' && source ? (
+          <ElevationSheetChoice views={views?.views ?? []} bytes={source.bytes} name={source.name} onDone={onClose} />
         ) : (
           <div className="space-y-4">
             <p className="text-sm" data-testid="vector-import-suggestion">
               {suggestion
-                ? t('floormap.vectorImport.suggestion', 'Jag föreslår 1:{{scale}} — {{rooms}} rum, {{area}} m²', {
+                ? t('floormap.drawingImport.plan', 'Det här är en planritning i 1:{{scale}} med {{rooms}} rum, {{area}} m².', {
                     scale: suggestion.scale,
                     rooms: suggestion.result.rooms.length,
                     area: m2(suggestion.totalM2),
                   })
-                : t(
-                    'floormap.vectorImport.noScale',
-                    'Jag hittar inga rum i den här ritningen. Mäklarplaner ritar ofta väggarna som fyllda ytor, och dem kan jag inte läsa än. Lägg den som underlag och rita av den, eller välj skala själv om det är en arkitektritning.'
-                  )}
+                : t('floormap.drawingImport.planNoScale', 'Jag hittar inga rum vid de vanliga skalorna. Välj skala själv om det är en arkitektritning.')}
+              {overlay &&
+                ` ${t('floormap.drawingImport.fits', 'Den passar planen du redan har till {{fit}} %.', { fit: Math.round(overlay.fit * 100) })}`}
             </p>
 
+            {suggestion && !otherScale ? (
+              <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setOtherScale(true)} data-testid="vector-import-other-scale">
+                {t('floormap.drawingImport.otherScale', 'Fel skala? Välj en annan')}
+              </button>
+            ) : (
+            <>
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">{t('floormap.vectorImport.scaleLabel', 'Skala')}</span>
               <Select value={chosen ? String(chosen) : undefined} onValueChange={(v) => setChosen(Number(v))}>
@@ -420,6 +400,8 @@ const VectorImportDialog = ({
                 </SelectContent>
               </Select>
             </div>
+            </>
+            )}
 
             {overlay && (
               <RadioGroup
@@ -483,6 +465,7 @@ const VectorImportDialog = ({
               </label>
             )}
 
+            {(otherScale || !suggestion) && (
             <table className="w-full text-xs" data-testid="vector-import-scales">
               <thead>
                 <tr className="text-left text-muted-foreground">
@@ -501,6 +484,7 @@ const VectorImportDialog = ({
                 ))}
               </tbody>
             </table>
+            )}
             {!floorOnly && <ImportFindingsList findings={findings} unticked={unticked} onToggle={toggleFinding} disabled={placing} />}
           </div>
         )}
@@ -509,7 +493,19 @@ const VectorImportDialog = ({
           <Button variant="ghost" onClick={onClose} disabled={placing}>
             {t('common.cancel', 'Avbryt')}
           </Button>
-          <Button data-testid="vector-import-confirm" onClick={() => void place()} disabled={!candidate || placing}>
+          {kind === 'none' && source && (
+            <Button
+              data-testid="drawing-as-layer"
+              onClick={() => {
+                const src = source;
+                onClose();
+                void src.asLayer();
+              }}
+            >
+              {t('floormap.drawingImport.asLayer', 'Lägg den som underlag')}
+            </Button>
+          )}
+          {(kind === 'plan' || kind === null) && <Button data-testid="vector-import-confirm" onClick={() => void place()} disabled={!candidate || placing}>
             {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {floorOnly
               ? overlay.elSymbols && !overlay.rooms.length
@@ -524,7 +520,7 @@ const VectorImportDialog = ({
                   objects: objectCount,
                 })
               : t('floormap.vectorImport.confirm', 'Lägg in')}
-          </Button>
+          </Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
