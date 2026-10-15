@@ -70,6 +70,12 @@ export interface WallBehavior {
   penetratesWall: boolean;
   /** Default height from floor in mm */
   defaultElevationMM: number;
+  /**
+   * Fixed to the ceiling (lamps, downlights, spot tracks): it has no height of
+   * its own above the floor, it hangs down from the room's ceiling line —
+   * a pendant by its `metadata.pendantMM`.
+   */
+  mount?: 'ceiling';
   /** Which side of wall it attaches to */
   side: WallAttachmentSide;
   /** Can be flipped/mirrored */

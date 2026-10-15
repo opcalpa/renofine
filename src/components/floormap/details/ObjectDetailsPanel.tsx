@@ -368,6 +368,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const isModule = def?.category === 'kitchen' || /garderob|skåp|wardrobe|cabinet/i.test(`${shape.name} ${def?.name}`);
   const disabled = !!isReadOnly;
 
+  const onCeiling = def?.wallBehavior.mount === 'ceiling';
+  const pendantMM = typeof shape.metadata?.pendantMM === 'number' ? (shape.metadata.pendantMM as number) : 0;
   const commitSize = (next: Partial<ObjectSize>) => {
     const updates = objectSizeUpdates(shape, next, useFloorMapStore.getState().shapes);
     if (updates) execute('shape.update', { id: shape.id, updates });
@@ -483,7 +485,13 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <Row
           id="object-size"
           label={t('objectDetails.size', 'Mått')}
-          value={`${mmText(size.width)} × ${mmText(size.depth)} × ${mmText(size.height)} mm${size.bottom ? ` · ${t('objectDetails.fromFloorShort', '{{mm}} från golv', { mm: mmText(size.bottom) })}` : ''}`}
+          value={`${mmText(size.width)} × ${mmText(size.depth)} × ${mmText(size.height)} mm${
+            onCeiling
+              ? ` · ${pendantMM ? t('objectDetails.pendantShort', 'hänger {{mm}} från taket', { mm: mmText(pendantMM) }) : t('objectDetails.onCeiling', 'i taket')}`
+              : size.bottom
+                ? ` · ${t('objectDetails.fromFloorShort', '{{mm}} från golv', { mm: mmText(size.bottom) })}`
+                : ''
+          }`}
           open={openId === 'object-size'}
           onToggle={toggle}
         >
@@ -491,8 +499,25 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             <MmField label={t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
             <MmField label={t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
             <MmField label={t('objectDetails.height', 'Höjd')} value={size.height} min={10} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
-            <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />
+            {/* A ceiling object hangs from the ceiling: no height above the floor of its own, a pendant its rod. */}
+            {!onCeiling ? (
+              <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />
+            ) : def?.id === 'ceiling_lamp' ? (
+              <MmField
+                label={t('objectDetails.pendant', 'Pendellängd')}
+                value={pendantMM}
+                min={0}
+                disabled={disabled}
+                testId="object-details-pendant"
+                onCommit={(mm) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, pendantMM: mm || undefined } } })}
+              />
+            ) : null}
           </div>
+          {onCeiling && (
+            <p className="mt-2 text-[11px] text-gray-500" data-testid="object-details-ceiling">
+              {t('objectDetails.ceilingHint', 'Sitter i taket och hänger från taklinjen i väggvyn, hur högt taket än är.')}
+            </p>
+          )}
           {isModule && !disabled && (
             <div className="mt-3">
               <p className="mb-1.5 text-[11px] text-gray-500">{t('objectDetails.moduleWidths', 'Standardbredder')}</p>

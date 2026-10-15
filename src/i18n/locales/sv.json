@@ -5702,7 +5702,8 @@
     "noWallDrawn": "Ingen vägg ritad",
     "object": "Objekt",
     "segmentTooSmall": "Segmentet är för litet för att visas",
-    "niche": "Nisch"
+    "niche": "Nisch",
+    "ceilingAt": "Tak {{mm}}"
   },
   "wallElevation": {
     "title": "Väggvy",
@@ -9215,7 +9216,11 @@
     },
     "gapsHint": "Sett framifrån. Skriv ett mått så flyttas objektet dit.",
     "gapsInHostHint": "Mätt mot {{host}}, sett framifrån. Skriv ett mått så flyttas objektet dit.",
-    "gapsNone": "inget intill"
+    "gapsNone": "inget intill",
+    "pendantShort": "hänger {{mm}} från taket",
+    "onCeiling": "i taket",
+    "pendant": "Pendellängd",
+    "ceilingHint": "Sitter i taket och hänger från taklinjen i väggvyn, hur högt taket än är."
   },
   "wallDetails": {
     "noPaint": "ingen vald",

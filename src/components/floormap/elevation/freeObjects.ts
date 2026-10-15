@@ -23,6 +23,8 @@ export interface FreeObjectInView {
   distanceMM: number;
   /** Its front (or back) faces the view; otherwise its side does, drawn as a plain box. */
   faceOn: boolean;
+  /** Hangs from the ceiling line (a lamp, a downlight, a spot track), this far down on a rod. */
+  ceiling?: { pendantMM: number };
 }
 
 function inPolygon(pt: Pt, poly: Pt[]): boolean {
@@ -43,6 +45,8 @@ export function freeObjectsInView(
   inside: Pt,
   pxPerMm: number,
   planId: string | null | undefined,
+  /** The room's ceiling here (the wall's height): what ceiling-mounted objects hang from. */
+  ceilingMM = 2400,
 ): FreeObjectInView[] {
   if (roomPoints.length < 3) return [];
   const ex = edge.end.x - edge.start.x, ey = edge.end.y - edge.start.y;
@@ -81,14 +85,21 @@ export function freeObjectsInView(
     const distanceMM = Math.min(...corners.map((p) => ((p.x - edge.start.x) * n.x + (p.y - edge.start.y) * n.y) / pxPerMm));
     if (distanceMM > depthMM / 2) continue;
 
+    const heightMM = positive(s.metadata?.elevationHeight) ?? objectHeightMM(s) ?? def.dimensions.height;
+    // A ceiling object hangs from the ceiling line; its own "height above the floor" would put it above the ceiling.
+    const pendantMM = def.wallBehavior.mount === 'ceiling' ? positive(s.metadata?.pendantMM) ?? 0 : null;
     out.push({
       shape: s,
       leftMM: left,
       widthMM: right - left,
-      heightMM: positive(s.metadata?.elevationHeight) ?? objectHeightMM(s) ?? def.dimensions.height,
-      bottomMM: (typeof s.metadata?.elevationBottom === 'number' ? (s.metadata.elevationBottom as number) : null) ?? objectElevationMM(s) ?? 0,
+      heightMM,
+      bottomMM:
+        pendantMM !== null
+          ? Math.max(0, ceilingMM - pendantMM - heightMM)
+          : (typeof s.metadata?.elevationBottom === 'number' ? (s.metadata.elevationBottom as number) : null) ?? objectElevationMM(s) ?? 0,
       distanceMM: Math.max(0, distanceMM),
       faceOn: Math.abs(ax.x * u.x + ax.y * u.y) >= Math.SQRT1_2,
+      ...(pendantMM !== null ? { ceiling: { pendantMM } } : {}),
     });
   }
   return out.sort((a, b) => b.distanceMM - a.distanceMM);

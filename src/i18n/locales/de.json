@@ -3778,7 +3778,8 @@
     "noWallDrawn": "Keine Wand gezeichnet",
     "object": "Objekt",
     "segmentTooSmall": "Segment ist zu klein für die Anzeige",
-    "niche": "Nische"
+    "niche": "Nische",
+    "ceilingAt": "Decke {{mm}}"
   },
   "roomForm": {
     "confirmDelete": "Möchten Sie diesen Raum wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -8510,7 +8511,11 @@
       "right": "Rechts"
     },
     "gapsHint": "Von vorne gesehen. Maß eingeben, das Objekt rückt dorthin.",
-    "gapsNone": "nichts daneben"
+    "gapsNone": "nichts daneben",
+    "pendantShort": "hängt {{mm}} von der Decke",
+    "onCeiling": "an der Decke",
+    "pendant": "Pendellänge",
+    "ceilingHint": "An der Decke befestigt, hängt in der Wandansicht an der Deckenlinie, egal wie hoch die Decke ist."
   },
   "wallDetails": {
     "noPaint": "keine gewählt",

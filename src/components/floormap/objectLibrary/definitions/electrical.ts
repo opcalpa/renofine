@@ -771,6 +771,7 @@ export const CEILING_LAMP: UnifiedObjectDefinition = {
     attachesToWall: false,
     penetratesWall: false,
     defaultElevationMM: 2400, // ceiling height
+    mount: 'ceiling',
     side: 'none',
     canFlip: false,
     canRotate: true,
@@ -813,7 +814,7 @@ export const DOWNLIGHT: UnifiedObjectDefinition = {
   dimensions: { width: 90, height: 80, depth: 90 },
   floorPlanSymbol: lampFace(crossCircle),
   elevationSymbol: lampFace('M10,30 h60 M24,30 v12 h32 v-12'),
-  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, side: 'none', canFlip: false, canRotate: false },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: false },
   tags: ['el', 'belysning', 'downlight', 'infälld', 'spotlight', 'lampa', 'armatur'],
 };
 
@@ -826,7 +827,7 @@ export const SPOTLIGHT: UnifiedObjectDefinition = {
   dimensions: { width: 100, height: 150, depth: 100 },
   floorPlanSymbol: lampFace(crossCircle),
   elevationSymbol: lampFace('M30,8 h20 v6 h-20 z M40,14 v10 M30,24 h20 l6,24 h-32 z'),
-  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, side: 'none', canFlip: false, canRotate: true },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: true },
   tags: ['el', 'belysning', 'spot', 'spotlight', 'riktbar', 'lampa', 'armatur'],
 };
 
@@ -839,7 +840,7 @@ export const SPOT_TRACK: UnifiedObjectDefinition = {
   dimensions: { width: 1200, height: 150, depth: 60 },
   floorPlanSymbol: lampFace('M4,40 H76'),
   elevationSymbol: lampFace('M4,10 H76 M16,10 v8 l-6,20 h12 z M40,10 v8 l-6,20 h12 z M64,10 v8 l-6,20 h12 z'),
-  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, side: 'none', canFlip: false, canRotate: true },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: true },
   tags: ['el', 'belysning', 'spotskena', 'skena', 'track', 'spotlights', 'lampa', 'armatur'],
 };
 

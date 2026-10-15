@@ -3778,7 +3778,8 @@
     "noWallDrawn": "Aucun mur dessiné",
     "object": "Objet",
     "segmentTooSmall": "Le segment est trop petit pour être affiché",
-    "niche": "Niche"
+    "niche": "Niche",
+    "ceilingAt": "Plafond {{mm}}"
   },
   "roomForm": {
     "confirmDelete": "Voulez-vous vraiment supprimer cette pièce ? Cette action est irréversible.",
@@ -8510,7 +8511,11 @@
       "right": "Droite"
     },
     "gapsHint": "Vu de face. Saisissez une distance et l’objet s’y déplace.",
-    "gapsNone": "rien à côté"
+    "gapsNone": "rien à côté",
+    "pendantShort": "suspendu à {{mm}} du plafond",
+    "onCeiling": "au plafond",
+    "pendant": "Longueur de suspension",
+    "ceilingHint": "Fixé au plafond, il pend de la ligne de plafond dans l'élévation, quelle que soit sa hauteur."
   },
   "wallDetails": {
     "noPaint": "aucune choisie",

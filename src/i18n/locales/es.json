@@ -3778,7 +3778,8 @@
     "noWallDrawn": "No hay pared dibujada",
     "object": "Objeto",
     "segmentTooSmall": "El segmento es demasiado pequeño para mostrarse",
-    "niche": "Hornacina"
+    "niche": "Hornacina",
+    "ceilingAt": "Techo {{mm}}"
   },
   "roomForm": {
     "confirmDelete": "¿Seguro que desea eliminar esta habitación? Esta acción no se puede deshacer.",
@@ -8510,7 +8511,11 @@
       "right": "Derecha"
     },
     "gapsHint": "Visto de frente. Escribe una distancia y el objeto se mueve allí.",
-    "gapsNone": "nada al lado"
+    "gapsNone": "nada al lado",
+    "pendantShort": "cuelga {{mm}} del techo",
+    "onCeiling": "en el techo",
+    "pendant": "Largo del colgante",
+    "ceilingHint": "Fijado al techo, cuelga de la línea del techo en el alzado, sea cual sea su altura."
   },
   "wallDetails": {
     "noPaint": "ninguno elegido",

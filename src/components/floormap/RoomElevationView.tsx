@@ -930,7 +930,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const freeObjects = useMemo(() => {
     const roomPts = (room?.coordinates as PolygonCoordinates | undefined)?.points ?? [];
     if (!currentSegment?.wall || roomPts.length < 3) return [];
-    return freeObjectsInView(shapes, roomPts, currentSegment.edge, insideNear(currentSegment.edge, roomPts, 100 * pixelsPerMm), pixelsPerMm, room?.planId);
+    return freeObjectsInView(shapes, roomPts, currentSegment.edge, insideNear(currentSegment.edge, roomPts, 100 * pixelsPerMm), pixelsPerMm, room?.planId, currentSegment.wallHeightMM);
   }, [currentSegment, shapes, room, pixelsPerMm]);
 
   const segmentObjectIds = useMemo(
@@ -2714,6 +2714,19 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 />
                 {visualization.hasWall && isGlassWall(currentSegment?.wall) && (
                   <GlassFace x={visualization.wallX} y={visualization.wallY} width={visualization.wallWidth} height={visualization.wallHeight} zoom={zoom} />
+                )}
+
+                {/* The ceiling line says how high the room is: lamps and tracks hang from it. */}
+                {visualization.hasWall && (
+                  <KonvaText
+                    x={visualization.wallX + 6 / zoom}
+                    y={visualization.wallY + 4 / zoom}
+                    text={t('roomElevation.ceilingAt', 'Tak {{mm}}', { mm: Math.round(visualization.wallHeightMM).toLocaleString('sv-SE') })}
+                    fontSize={10 / zoom}
+                    fill={OBJECT_STYLE.hiddenInk}
+                    listening={false}
+                    name="elevation-ceiling-label"
+                  />
                 )}
 
                 {/* Show "No wall" message if no wall exists */}

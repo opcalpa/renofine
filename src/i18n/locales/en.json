@@ -5702,7 +5702,8 @@
     "noWallDrawn": "No wall drawn",
     "object": "Object",
     "segmentTooSmall": "Segment is too small to display",
-    "niche": "Niche"
+    "niche": "Niche",
+    "ceilingAt": "Ceiling {{mm}}"
   },
   "wallElevation": {
     "title": "Wall Elevation View",
@@ -9215,7 +9216,11 @@
     },
     "gapsHint": "Seen from the front. Type a distance and the object moves there.",
     "gapsInHostHint": "Measured against {{host}}, seen from the front. Type a distance and the object moves there.",
-    "gapsNone": "nothing beside it"
+    "gapsNone": "nothing beside it",
+    "pendantShort": "hangs {{mm}} from the ceiling",
+    "onCeiling": "on the ceiling",
+    "pendant": "Pendant length",
+    "ceilingHint": "Fixed to the ceiling, it hangs from the ceiling line in the wall view, however high the ceiling is."
   },
   "wallDetails": {
     "noPaint": "none chosen",

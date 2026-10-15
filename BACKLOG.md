@@ -14316,7 +14316,7 @@ dra skarven i väggvyn, Ångra.
 
 ---
 id: ceiling-objects-hang-from-ceiling
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, electrical, elevation, pelare-visuell, fable-beslut]
 created: 2026-10-15
@@ -14338,6 +14338,15 @@ created: 2026-10-15
 
 Vakt: e2e `planner-elevation-ceiling-objects`: placera spotskena + downlight i ett rum med tak 2 700, öppna
 väggvyn, skenans överkant = taklinjen, inget objekt ovanför taket; ändra takhöjd → följer.
+
+**Klart 15 okt (arbetshästen).** `WallBehavior.mount: 'ceiling'` på taklampa, downlight, spot, spotskena.
+`freeObjectsInView` får rummets takhöjd (väggens `heightMM`): takobjekt har överkant på taklinjen, en taklampa
+hänger `metadata.pendantMM` lägre. Väggvyn ritar dem i hårlinjer, inte som utdragen ikon (skenan + en spot per
+400 mm, downlight = kort hack under taket, lampa = kåpa + stam + skärm) med kåpstreck på taklinjen och stång för
+pendel; "Tak 2 700" i grått på taklinjen. Objektdetaljer: "Från golv" ersatt av "i taket" (+ "Pendellängd" för
+taklampan) och hinten "Sitter i taket och hänger från taklinjen…". Vakt: unit `ceilingObjects.test.ts`; e2e
+`planner-elevation-ceiling-objects.spec.ts` (tak 2 700 ⇒ överkant på taklinjen, 3 000 ⇒ följer).
+Ej gjort: 3D använder fortfarande `defaultElevationMM` för takobjekt (kortet gällde väggvyn).
 
 ---
 id: spot-track-count-and-switch-from-lamp
