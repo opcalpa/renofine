@@ -118,7 +118,8 @@ export function ElevationImportDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent size="md" data-testid="elevation-import-dialog">
+      {/* The wall view is a full-screen layer at z-[200]; the base z-50 opens behind it. */}
+      <DialogContent size="md" className="z-[300]" overlayClassName="z-[300]" data-testid="elevation-import-dialog">
         <DialogHeader>
           <DialogTitle>{t('elevationImport.title', 'Läs väggen ur en ritning')}</DialogTitle>
           <DialogDescription>

@@ -47,6 +47,19 @@ test('a kitchen elevation puts its cabinets on the open wall at their drawn size
   await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
   await page.getByTestId('show-wall-view').click();
   await page.getByTestId('elevation-import-open').click();
+  // Seen, not just mounted: the wall view is a full-screen layer, and a dialog
+  // under it reads fine to a locator while the user sees nothing happen.
+  const onTop = await page.getByTestId('elevation-import-dialog').evaluate((el) => {
+    // A modal dialog turns pointer events off on the page behind it, and
+    // elementFromPoint skips such elements; turn them back on to see the stack.
+    const body = document.body.style.pointerEvents;
+    document.body.style.pointerEvents = 'auto';
+    const r = el.getBoundingClientRect();
+    const hit = el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + 20));
+    document.body.style.pointerEvents = body;
+    return hit;
+  });
+  expect(onTop).toBe(true);
   await page.getByTestId('elevation-import-file').setInputFiles('e2e/fixtures/vaggvy-kok.pdf');
   const dialog = page.getByTestId('elevation-import-dialog');
   await expect(dialog.getByTestId('elevation-import-views')).toBeVisible({ timeout: 30000 });
