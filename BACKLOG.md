@@ -14432,3 +14432,63 @@ rader + räcke-förslaget. **Fas 2:** våtrumsreglerna + snabbgenerera. **Fas 3:
 gissningsordningen (namn > inredning > storlek) med Jossis rev E (9 rum: 3 bedroom, kitchen, bathroom, wc,
 2 hall, laundry-nisch) + Fall A; e2e: döp ett rum "Badrum" ⇒ legenden visar boyta oförändrad och Mängder får
 tätskikt; byt till Balkong ⇒ uteyta + räckeförslag.
+
+---
+id: wall-end-grips-detach-to-t
+status: todo
+priority: P2
+tags: [floorplanner, walls, pelare-basal, fable-beslut]
+created: 2026-10-15
+---
+## Lossa en vägg från hörnet: ändgrepp på väggen, hörngrepp på knutpunkten
+
+**Beslut (Fable 15 okt).** `junction.move` flyttar varje väggände inom 30 mm av punkten (`commands.ts:491`), och
+`wallStretch` drar grannarna med när en hel vägg flyttas. Det är rätt förval (F27: väggar håller ihop), men det
+finns ingen väg att bryta ett L till ett T: Carl drog hörnet och fick hela hörnet med sig.
+
+Två grepp, två betydelser, ingen modifierartangent (Alt betyder redan kopiera):
+1. **Hörngreppet** (finns): cirkeln i knutpunkten flyttar alla väggändar där, som i dag.
+2. **Ändgreppet** (nytt): på en MARKERAD vägg visas ett litet grepp strax innanför varje ände (samma form som
+   objektens storleksgrepp). Drag i det flyttar bara den väggens ände; de andra väggarna i hörnet står kvar.
+   Släpps änden på en annan väggs kropp snäpper den mot väggens liv och sätts som T (`seatTees` finns i
+   importens pipeline, återanvänd). Släpps den fritt blir det en lös ände, markerad med den röda punkt som
+   lösa ändar redan har i importen, så glappet syns.
+3. Omvänt, T → L: dra ändgreppet från väggkroppen till hörnet; inom 30 mm svetsar `weldEnds` som förut.
+Rum som är bundna till väggarna följer via reconcilern utan särskild kod. Vakt: e2e rita en rektangel, dra ena
+sidans ändgrepp till motstående vägg ⇒ två rum, Ångra ⇒ ett.
+
+---
+id: room-boundaries-and-free-rooms
+status: todo
+priority: P1
+tags: [floorplanner, rooms, import, pelare-basal, pelare-smart, fable-beslut]
+created: 2026-10-15
+---
+## Rumsytor: alltid ur väggarna, osynlig rumsgräns för delade rum, och visa glappet när de inte följer
+
+**Beslut (Fable 15 okt).** Carls tre fynd har en rot: ett rum är antingen *bundet* (ritas om ur väggslingan av
+`roomReconciler`) eller *fritt* (importen kunde inte sluta slingan, eller ritat för hand). Fria rum följer en
+heuristik (`freeRoomFollow.ts`) som flyttar hörn "tvärs över" en flyttad vägg med väggens förskjutning i den
+punkten; när man drar en väggÄNDE (inte hela väggen) blir förskjutningen olika längs väggen, och rummet får
+diagonaler och spikar (Carls "Rum 7" under badkaret). Och ett fritt rum blir bundet först när slingan sluts;
+sluts den inte (ett glapp någon annanstans) står rummet kvar kantigt utan att säga varför (Carls tredje bild).
+
+1. **Rumsgräns = en sort vägg** (`kind: 'boundary'`, läggs till i väggsort-listan från balkongkortet). Den sluter
+   slingan i väggrafen men har 0 tjocklek, ingen höjd, ingen yta, ingen 3D, och ritas som en hårfin streckad
+   linje (dold i Visning om man vill). Verktyget heter "Dela rum": dra en linje tvärs ett rum ⇒ två rum, det med
+   etiketten behåller namn och post (reconcilern gör redan så). Det är Carls kök + vardagsrum. Importen lägger
+   en rumsgräns där två rum möts utan vägg (passage utan karm, zonbyte), och i varje glapp den inte kan sluta
+   ⇒ inga fria rum ur importen längre.
+2. **Fria rum följer bara hela väggflyttar.** `freeRoomFollow`: när en vägg flyttas parallellt följer hörnen som
+   i dag; när bara en ände flyttas följer enbart hörn inom TOUCH av den änden, övriga står stilla. Inga diagonaler.
+   (Rotfix tills 1 gör fria rum sällsynta.)
+3. **Säg varför rummet inte följer.** Ett fritt rum med rumspost får en liten markering i etiketten ("följer inte
+   väggarna") och, markerat, en röd punkt vid närmaste glapp i slingan (lösa ändar finns redan som data,
+   `unjoinedEnds`). Klick på punkten: "Stäng glappet" = förläng/svetsa närmaste ändar om < 150 mm, annars lägg
+   en rumsgräns över glappet. Efteråt binder reconcilern rummet och toasten säger "Rummet följer nu väggarna".
+4. **Hörn att dra i** (manuell kontroll) finns INTE för bundna rum: formen ÄR väggarna, och den som vill ändra
+   formen flyttar en vägg eller en rumsgräns. Fria rum (bara handritade utan väggar) får hörngrepp som v1 hade,
+   så ett skissat rum går att rätta. Ingen "klipp rummet"-funktion utöver "Dela rum".
+
+Ordning: 2 (buggfix, liten) → 3 → 1 (inkl. importen) → 4. Vakt: unit på `freeRoomFollow` (ändflytt ger inga
+diagonaler), e2e "Dela rum" + Ångra, rev E-korpusen oförändrad i m².
