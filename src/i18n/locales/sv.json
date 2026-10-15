@@ -5747,7 +5747,7 @@
       "windows": "Fönster",
       "hvac": "Värme & ventilation",
       "lighting": "Belysning",
-      "custom": "Eget / DIY",
+      "custom": "Platsbyggt",
       "structure": "Byggdelar"
     }
   },
@@ -5812,9 +5812,10 @@
       "bookshelf": "Bokhylla"
     },
     "custom": {
-      "box": "Eget objekt",
-      "draw": "Rita eget objekt",
-      "importedFixture": "Inredning"
+      "box": "Skiva",
+      "draw": "Skiva, rita formen",
+      "importedFixture": "Inredning",
+      "shelf": "Hylla"
     },
     "codes": {
       "fridge": "K",
@@ -9188,7 +9189,10 @@
       "marble": "Marmor",
       "stone": "Sten",
       "wood": "Trä",
-      "steel": "Rostfritt"
+      "steel": "Rostfritt",
+      "plywood": "Plywood",
+      "mdf": "MDF",
+      "chipboard": "Spånskiva"
     },
     "handle": "Handtag",
     "handles": {
@@ -9667,5 +9671,32 @@
     "railingDone": "{{count}} kanter är nu räcke",
     "railingOffer": "Balkongens {{count}} ytterkanter är ritade som väggar.",
     "railingApply": "Gör dem till räcke, 1,1 m högt"
+  },
+  "boards": {
+    "mount": {
+      "lying": "Ligger",
+      "edge": "Står på kant",
+      "wall": "På väggen"
+    },
+    "mountLabel": "Läge",
+    "length": "Längd",
+    "width": "Bredd",
+    "thickness": "Tjocklek",
+    "soldIn": "Säljs i",
+    "fromFloor": "Höjd över golv",
+    "holesRow": "Hål och urtag",
+    "noHoles": "inga",
+    "holeCircle": "hål ø{{d}} vid {{x}}/{{y}}",
+    "holeRect": "urtag {{w}} × {{h}} vid {{x}}/{{y}}",
+    "circle": "Runt hål",
+    "rect": "Rektangulärt urtag",
+    "removeHole": "Ta bort",
+    "fromLeft": "Från vänster",
+    "fromTop": "Från kanten",
+    "diameter": "Diameter",
+    "height": "Höjd",
+    "addCircle": "Runt hål",
+    "addRect": "Rektangulärt urtag",
+    "holesHint": "Mitten av hålet, mätt från skivans vänstra ände och från kanten närmast dig. Hamnar i kaplistan."
   }
 }

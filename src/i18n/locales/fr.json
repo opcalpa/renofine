@@ -6023,7 +6023,7 @@
       "windows": "Fenêtres",
       "hvac": "Chauffage et ventilation",
       "lighting": "Éclairage",
-      "custom": "Personnalisé / bricolage",
+      "custom": "Fait sur mesure",
       "structure": "Éléments de construction"
     }
   },
@@ -6088,8 +6088,9 @@
       "bookshelf": "Bibliothèque"
     },
     "custom": {
-      "box": "Objet personnalisé",
-      "draw": "Dessiner votre objet"
+      "box": "Panneau",
+      "draw": "Panneau, dessiner la forme",
+      "shelf": "Étagère"
     },
     "codes": {
       "fridge": "RÉF",
@@ -8485,7 +8486,10 @@
       "marble": "Marbre",
       "stone": "Pierre",
       "wood": "Bois",
-      "steel": "Inox"
+      "steel": "Inox",
+      "plywood": "Contreplaqué",
+      "mdf": "MDF",
+      "chipboard": "Aggloméré"
     },
     "handle": "Poignées",
     "handles": {
@@ -8828,5 +8832,32 @@
     "railingDone": "{{count}} bords sont maintenant un garde-corps",
     "railingOffer": "Les {{count}} bords extérieurs du balcon sont dessinés comme des murs.",
     "railingApply": "En faire un garde-corps de 1,1 m"
+  },
+  "boards": {
+    "mount": {
+      "lying": "À plat",
+      "edge": "Sur chant",
+      "wall": "Au mur"
+    },
+    "mountLabel": "Position",
+    "length": "Longueur",
+    "width": "Largeur",
+    "thickness": "Épaisseur",
+    "soldIn": "Vendu en",
+    "fromFloor": "Hauteur du sol",
+    "holesRow": "Trous et découpes",
+    "noHoles": "aucun",
+    "holeCircle": "trou ø{{d}} à {{x}}/{{y}}",
+    "holeRect": "découpe {{w}} × {{h}} à {{x}}/{{y}}",
+    "circle": "Trou rond",
+    "rect": "Découpe rectangulaire",
+    "removeHole": "Supprimer",
+    "fromLeft": "Depuis la gauche",
+    "fromTop": "Depuis le bord",
+    "diameter": "Diamètre",
+    "height": "Hauteur",
+    "addCircle": "Trou rond",
+    "addRect": "Découpe rectangulaire",
+    "holesHint": "Le centre du trou, depuis le bout gauche et le bord le plus proche. Va dans la liste de coupe."
   }
 }

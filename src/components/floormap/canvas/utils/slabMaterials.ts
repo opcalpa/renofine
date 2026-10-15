@@ -8,7 +8,7 @@
  * (slabPattern) and how it catches light in 3D.
  */
 
-export const SLAB_MATERIALS = ['board', 'laminate', 'marble', 'stone', 'wood', 'steel'] as const;
+export const SLAB_MATERIALS = ['board', 'plywood', 'mdf', 'chipboard', 'laminate', 'marble', 'stone', 'wood', 'steel'] as const;
 export type SlabMaterial = (typeof SLAB_MATERIALS)[number];
 
 export const isSlabMaterial = (m: unknown): m is SlabMaterial =>
@@ -17,6 +17,9 @@ export const isSlabMaterial = (m: unknown): m is SlabMaterial =>
 /** Muted, so the drawing stays quiet. A painted board takes the fixed-furnishing tone. */
 export const SLAB_MATERIAL_COLOR: Record<SlabMaterial, string> = {
   board: '#f1f0eb',
+  plywood: '#e9d8b6',
+  mdf: '#d3c7b3',
+  chipboard: '#d8c4a0',
   laminate: '#f1f0eb',
   marble: '#eeece7',
   stone: '#c9c7c1',
@@ -27,6 +30,9 @@ export const SLAB_MATERIAL_COLOR: Record<SlabMaterial, string> = {
 /** Stone and steel catch a little light; board, laminate and wood stay matt. */
 export const SLAB_FINISH: Record<SlabMaterial, { roughness: number; metalness: number }> = {
   board: { roughness: 0.85, metalness: 0 },
+  plywood: { roughness: 0.85, metalness: 0 },
+  mdf: { roughness: 0.9, metalness: 0 },
+  chipboard: { roughness: 0.9, metalness: 0 },
   laminate: { roughness: 0.85, metalness: 0 },
   marble: { roughness: 0.45, metalness: 0 },
   stone: { roughness: 0.55, metalness: 0 },

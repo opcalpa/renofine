@@ -15,7 +15,8 @@ import { grammarObject } from '../grammar/grammarObject';
 
 export const CUSTOM_BOX: UnifiedObjectDefinition = grammarObject({
   id: 'custom_box',
-  name: 'Eget objekt',
+  // A board: what is built on site is boards (boards.ts). The stored id stays.
+  name: 'Skiva',
   nameKey: 'objects.custom.box',
   category: 'custom',
   dimensions: { width: 600, height: 750, depth: 600 },
@@ -61,7 +62,7 @@ export const CUSTOM_DRAW_ID = 'custom_draw';
 export const CUSTOM_DRAW: UnifiedObjectDefinition = {
   ...CUSTOM_BOX,
   id: CUSTOM_DRAW_ID,
-  name: 'Rita eget objekt',
+  name: 'Skiva, rita formen',
   nameKey: 'objects.custom.draw',
   // A menu action, not a drawn object: its icon is an L-shape and a pen.
   grammar: undefined,
@@ -77,4 +78,27 @@ export const CUSTOM_DRAW: UnifiedObjectDefinition = {
   description: 'Dra upp en rektangel eller klicka ut en egen form, t.ex. en hörnsoffa',
 };
 
-export const CUSTOM_OBJECTS: UnifiedObjectDefinition[] = [CUSTOM_BOX, CUSTOM_DRAW];
+/**
+ * Hylla: the same board, on the wall at a height. Not a shelf object of its
+ * own (diy-object-is-a-board): a board pre-filled to lie on the wall.
+ */
+export const BOARD_SHELF: UnifiedObjectDefinition = grammarObject({
+  id: 'board_shelf',
+  name: 'Hylla',
+  nameKey: 'objects.custom.shelf',
+  category: 'custom',
+  dimensions: { width: 800, height: 18, depth: 250 },
+  grammar: { kind: 'box' },
+  wallBehavior: {
+    attachesToWall: true,
+    penetratesWall: false,
+    defaultElevationMM: 1200,
+    side: 'interior',
+    canFlip: false,
+    canRotate: true,
+  },
+  tags: ['hylla', 'skiva', 'vägghylla', 'platsbyggd', 'shelf', 'board', 'diy'],
+  description: 'En skiva på väggen, på den höjd du väljer',
+});
+
+export const CUSTOM_OBJECTS: UnifiedObjectDefinition[] = [CUSTOM_BOX, CUSTOM_DRAW, BOARD_SHELF];

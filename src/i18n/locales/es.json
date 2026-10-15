@@ -6023,7 +6023,7 @@
       "windows": "Ventanas",
       "hvac": "Calefacción y ventilación",
       "lighting": "Iluminación",
-      "custom": "Personalizado / Bricolaje",
+      "custom": "Hecho a medida",
       "structure": "Elementos constructivos"
     }
   },
@@ -6088,8 +6088,9 @@
       "bookshelf": "Estantería"
     },
     "custom": {
-      "box": "Objeto personalizado",
-      "draw": "Dibuja tu propio objeto"
+      "box": "Tablero",
+      "draw": "Tablero, dibujar la forma",
+      "shelf": "Estante"
     },
     "codes": {
       "fridge": "FR",
@@ -8485,7 +8486,10 @@
       "marble": "Mármol",
       "stone": "Piedra",
       "wood": "Madera",
-      "steel": "Acero inoxidable"
+      "steel": "Acero inoxidable",
+      "plywood": "Contrachapado",
+      "mdf": "MDF",
+      "chipboard": "Aglomerado"
     },
     "handle": "Tiradores",
     "handles": {
@@ -8828,5 +8832,32 @@
     "railingDone": "{{count}} bordes son ahora barandilla",
     "railingOffer": "Los {{count}} bordes exteriores del balcón están dibujados como paredes.",
     "railingApply": "Convertirlos en barandilla de 1,1 m"
+  },
+  "boards": {
+    "mount": {
+      "lying": "Tumbado",
+      "edge": "De canto",
+      "wall": "En la pared"
+    },
+    "mountLabel": "Posición",
+    "length": "Largo",
+    "width": "Ancho",
+    "thickness": "Grosor",
+    "soldIn": "Se vende en",
+    "fromFloor": "Altura sobre el suelo",
+    "holesRow": "Agujeros y recortes",
+    "noHoles": "ninguno",
+    "holeCircle": "agujero ø{{d}} en {{x}}/{{y}}",
+    "holeRect": "recorte {{w}} × {{h}} en {{x}}/{{y}}",
+    "circle": "Agujero redondo",
+    "rect": "Recorte rectangular",
+    "removeHole": "Quitar",
+    "fromLeft": "Desde la izquierda",
+    "fromTop": "Desde el borde",
+    "diameter": "Diámetro",
+    "height": "Alto",
+    "addCircle": "Agujero redondo",
+    "addRect": "Recorte rectangular",
+    "holesHint": "El centro del agujero, desde el extremo izquierdo y el borde más cercano. Va a la lista de corte."
   }
 }

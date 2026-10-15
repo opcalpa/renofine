@@ -6023,7 +6023,7 @@
       "windows": "Fenster",
       "hvac": "Heizung & Lüftung",
       "lighting": "Beleuchtung",
-      "custom": "Individuell / DIY",
+      "custom": "Vor Ort gebaut",
       "structure": "Bauteile"
     }
   },
@@ -6088,8 +6088,9 @@
       "bookshelf": "Bücherregal"
     },
     "custom": {
-      "box": "Individuelles Objekt",
-      "draw": "Eigenes Objekt zeichnen"
+      "box": "Platte",
+      "draw": "Platte, Form zeichnen",
+      "shelf": "Regalbrett"
     },
     "codes": {
       "fridge": "KS",
@@ -8485,7 +8486,10 @@
       "marble": "Marmor",
       "stone": "Stein",
       "wood": "Holz",
-      "steel": "Edelstahl"
+      "steel": "Edelstahl",
+      "plywood": "Sperrholz",
+      "mdf": "MDF",
+      "chipboard": "Spanplatte"
     },
     "handle": "Griffe",
     "handles": {
@@ -8828,5 +8832,32 @@
     "railingDone": "{{count}} Kanten sind jetzt Geländer",
     "railingOffer": "Die {{count}} Außenkanten des Balkons sind als Wände gezeichnet.",
     "railingApply": "Zu einem 1,1 m hohen Geländer machen"
+  },
+  "boards": {
+    "mount": {
+      "lying": "Liegend",
+      "edge": "Hochkant",
+      "wall": "An der Wand"
+    },
+    "mountLabel": "Lage",
+    "length": "Länge",
+    "width": "Breite",
+    "thickness": "Stärke",
+    "soldIn": "Erhältlich in",
+    "fromFloor": "Höhe über Boden",
+    "holesRow": "Löcher und Ausschnitte",
+    "noHoles": "keine",
+    "holeCircle": "Loch ø{{d}} bei {{x}}/{{y}}",
+    "holeRect": "Ausschnitt {{w}} × {{h}} bei {{x}}/{{y}}",
+    "circle": "Rundes Loch",
+    "rect": "Rechteckiger Ausschnitt",
+    "removeHole": "Entfernen",
+    "fromLeft": "Von links",
+    "fromTop": "Von der Kante",
+    "diameter": "Durchmesser",
+    "height": "Höhe",
+    "addCircle": "Rundes Loch",
+    "addRect": "Rechteckiger Ausschnitt",
+    "holesHint": "Mitte des Lochs, vom linken Ende und von der vorderen Kante. Kommt in die Zuschnittliste."
   }
 }

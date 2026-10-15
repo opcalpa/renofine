@@ -20,7 +20,9 @@ const RUN_GAP_MM = 20;
  * never overworked): the slab vocabulary less the painted board. Each has its
  * own look in plan and 3D, its colour and its usual thickness.
  */
-export const WORKTOP_MATERIALS = SLAB_MATERIALS.filter((m) => m !== 'board') as Exclude<SlabMaterial, 'board'>[];
+/** Raw boards (plywood, MDF, chipboard) are what a box is built of, not a worktop's top. */
+const NOT_WORKTOPS: readonly SlabMaterial[] = ['board', 'plywood', 'mdf', 'chipboard'];
+export const WORKTOP_MATERIALS = SLAB_MATERIALS.filter((m) => !NOT_WORKTOPS.includes(m)) as Exclude<SlabMaterial, 'board' | 'plywood' | 'mdf' | 'chipboard'>[];
 export type WorktopMaterial = (typeof WORKTOP_MATERIALS)[number];
 
 /** Usual thickness, mm: stone is cut in 20 (Jossi's Bänkskiva.pdf), laminate and wood come in 30. */

@@ -13,7 +13,7 @@ export type SlabLook = 'plain' | 'veined' | 'speckled' | 'grain';
 export function slabLookOf(material: string | null | undefined): SlabLook {
   if (material === 'marble') return 'veined';
   if (material === 'stone') return 'speckled';
-  if (material === 'wood') return 'grain';
+  if (material === 'wood' || material === 'plywood') return 'grain';
   return 'plain';
 }
 

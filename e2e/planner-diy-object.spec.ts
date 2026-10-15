@@ -140,8 +140,8 @@ test('Rita eget objekt: six clicks make an L-shaped object with a 6-point footpr
   // Pick "Rita eget objekt" in the object panel (open its shelf if needed).
   await page.getByTestId('tool-objects').click();
   await expect(page.getByPlaceholder('Sök objekt...')).toBeVisible();
-  const entry = page.locator('button[title="Rita eget objekt"]');
-  if ((await entry.count()) === 0) await page.getByRole('button', { name: /Eget \/ DIY/ }).click();
+  const entry = page.locator('button[title="Skiva, rita formen"]');
+  if ((await entry.count()) === 0) await page.getByRole('button', { name: /Platsbyggt/ }).click();
   await entry.click();
   await expect(page.getByPlaceholder('Sök objekt...')).toBeHidden();
   expect(await page.evaluate(() => (window.__rfEditorDebug as unknown as { getTool: () => string }).getTool())).toBe(
@@ -166,7 +166,7 @@ test('Rita eget objekt: six clicks make an L-shaped object with a 6-point footpr
   expect(added).toHaveLength(1);
   const f = (await fields(page, added[0]))!;
   expect(f.unifiedObjectId).toBe('custom_box');
-  expect(f.name).toBe('Eget objekt');
+  expect(f.name).toBe('Skiva');
   expect(f.h).toBe(750);
   expect(f.bottom).toBe(0);
   expect(f.footprint).toHaveLength(6);
@@ -200,8 +200,8 @@ test('Rita eget objekt: a dragged rectangle is a plain custom box (no footprint)
 
   await page.getByTestId('tool-objects').click();
   await expect(page.getByPlaceholder('Sök objekt...')).toBeVisible();
-  const entry = page.locator('button[title="Rita eget objekt"]');
-  if ((await entry.count()) === 0) await page.getByRole('button', { name: /Eget \/ DIY/ }).click();
+  const entry = page.locator('button[title="Skiva, rita formen"]');
+  if ((await entry.count()) === 0) await page.getByRole('button', { name: /Platsbyggt/ }).click();
   await entry.click();
   await expect(page.getByPlaceholder('Sök objekt...')).toBeHidden();
 

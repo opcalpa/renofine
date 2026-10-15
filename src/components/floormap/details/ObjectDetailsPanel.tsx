@@ -48,6 +48,9 @@ import { SwitchLinksRow } from './SwitchLinksRow';
 import { HostRow, hostLabel } from './HostRow';
 import { hostGaps, moveInHost, type HostGapSide } from '../editor/objects/objectHost';
 import { WorktopRow } from './WorktopRow';
+import { BoardRows } from './BoardRows';
+import { BOARD_THICKNESSES, boardMountOf, isBoardId, sizeForBoard } from '../objectLibrary/boards';
+import { isSlabMaterial } from '../canvas/utils/slabMaterials';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -369,6 +372,15 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const isModule = def?.category === 'kitchen' || /garderob|skåp|wardrobe|cabinet/i.test(`${shape.name} ${def?.name}`);
   const disabled = !!isReadOnly;
 
+  const isBoard = isBoardId(def?.id);
+  // A board's material comes with its usual thickness (edited after, if need be).
+  const setBoardMaterial = (m: string) => {
+    const dims = { width: size.width, depth: size.depth ?? 0, height: size.height ?? 0, bottom: size.bottom ?? 0 };
+    const mount = boardMountOf(shape, dims);
+    const thick = isSlabMaterial(m) ? BOARD_THICKNESSES[m][0] : null;
+    const updates = thick ? objectSizeUpdates(shape, sizeForBoard(mount, { thicknessMM: thick }), useFloorMapStore.getState().shapes) ?? {} : {};
+    execute('shape.update', { id: shape.id, updates: { ...updates, metadata: { ...shape.metadata, ...updates.metadata, material: m } } });
+  };
   const onCeiling = def?.wallBehavior.mount === 'ceiling';
   const pendantMM = typeof shape.metadata?.pendantMM === 'number' ? (shape.metadata.pendantMM as number) : 0;
   const commitSize = (next: Partial<ObjectSize>) => {
@@ -487,6 +499,9 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
         <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
         <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />
+        {isBoard ? (
+          <BoardRows shape={shape} size={size} disabled={disabled} openId={openId} toggle={toggle} autoFocus={!disabled && focusWidthFor === shape.id} />
+        ) : (
         <Row
           id="object-size"
           label={t('objectDetails.size', 'Mått')}
@@ -503,7 +518,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
             <MmField label={t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
             <MmField label={t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
-            <MmField label={t('objectDetails.height', 'Höjd')} value={size.height} min={10} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
+            <MmField label={t('objectDetails.height', 'Höjd')} value={size.height} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
             {/* A ceiling object hangs from the ceiling: no height above the floor of its own, a pendant its rod. */}
             {!onCeiling ? (
               <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />
@@ -549,6 +564,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             </div>
           )}
         </Row>
+        )}
         <ObjectGapsRow shape={shape} disabled={disabled} open={openId === 'object-gaps'} onToggle={toggle} />
         {def?.category === 'custom' && <CornerRadiiRow key={shape.id} shape={shape} disabled={disabled} open={openId === 'object-corners'} onToggle={toggle} />}
         <SwitchLinksRow shape={shape} disabled={disabled} open={openId === 'object-lights' || openId === 'object-switches'} onToggle={toggle} />
@@ -568,7 +584,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
                 label={t('objectDetails.material', 'Material')}
                 options={BOX_MATERIALS.map((m) => ({ value: m, label: t(`objectDetails.materials.${m}`, m) }))}
                 value={look.material ?? 'board'}
-                onPick={(m) => setMeta('material', m)}
+                onPick={(m) => (isBoard ? setBoardMaterial(m) : setMeta('material', m))}
                 disabled={disabled}
                 testPrefix="object-material"
               />

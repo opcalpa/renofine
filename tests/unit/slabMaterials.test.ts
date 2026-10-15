@@ -24,8 +24,8 @@ test('the outline stays first, so a box too small for detail still draws its edg
   assert.equal(first.t, 'rect');
 });
 
-test('worktop materials are the slab vocabulary less the painted board, in the same colours', () => {
-  assert.deepEqual(WORKTOP_MATERIALS, SLAB_MATERIALS.filter((m) => m !== 'board'));
+test('worktop materials are the slab vocabulary less the raw boards (painted, plywood, MDF, chipboard), in the same colours', () => {
+  assert.deepEqual(WORKTOP_MATERIALS, SLAB_MATERIALS.filter((m) => !['board', 'plywood', 'mdf', 'chipboard'].includes(m)));
   for (const m of WORKTOP_MATERIALS) assert.equal(worktopColor({ material: m }), slabMaterialColor(m));
   assert.equal(slabMaterialColor('board'), null);
 });

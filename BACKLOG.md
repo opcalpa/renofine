@@ -14269,7 +14269,7 @@ Ej gjort: klick på skivan i PLANEN (den ligger över skåpen och tar inte klick
 
 ---
 id: diy-object-is-a-board
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, kitchen, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
@@ -14294,6 +14294,17 @@ i skivor (`groupCutList.ts`, MAX_BOARD 100). Därför:
    på väggen, förifylld). Ersätter "Eget objekt" som namn, lagringen oförändrad.
 
 Vakt: unit `library.test` (nya id:n), e2e: skriv 7 mm tjocklek, kaplistan visar skivan med material och mått.
+
+**Mest klart 15 okt (arbetshästen).** `objectLibrary/boards.ts`: tjockleksförval per material (plywood 6–18, MDF
+12–22, spånskiva 16–22, trä 20–40, sten 20/30, stål 2/3), läge ligger/står på kant/på väggen (läses ur det tunna
+måttet när inget är valt, så befintliga objekt ändras inte), L × B × T ↔ bredd/djup/höjd per läge, hål/urtag,
+kapradens text. Nya material plywood, MDF, spånskiva (inte bänkskivor). Objektdetaljer för skiva: Mått-raden säger
+Längd × Bredd × Tjocklek + Läge + "Säljs i"-chips (+ Höjd över golv på väggen), materialvalet sätter tjockleken, raden
+"Hål och urtag" (runt/rektangulärt, mitt från vänster/kanten), "Kaplista" med kopiering. `MIN_TYPED_MM` 10 → 3.
+Biblioteket: "Platsbyggt" med Skiva · Skiva, rita formen · Hylla (`board_shelf`, 800 × 250 × 18 på 1 200).
+Vakt: unit `boards.test.ts`; e2e `planner-board.spec.ts` (plywood ⇒ 18, 7 mm skrivs, hål i kaplistan, på väggen 1 200).
+**Kvar:** hålen ritas inte i plan/väggvy/3D än (bara data + kaplista) · "Skiva, rita formen" ger fortfarande en
+750 hög kropp (standardmåtten ändrades inte för att inte krympa befintliga ritningar; borde sätta 18 vid ritning).
 
 ---
 id: cabinet-front-as-rows

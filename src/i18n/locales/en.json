@@ -5747,7 +5747,7 @@
       "windows": "Windows",
       "hvac": "Heating & ventilation",
       "lighting": "Lighting",
-      "custom": "Custom / DIY",
+      "custom": "Built on site",
       "structure": "Building parts"
     }
   },
@@ -5812,9 +5812,10 @@
       "bookshelf": "Bookshelf"
     },
     "custom": {
-      "box": "Custom object",
-      "draw": "Draw your own object",
-      "importedFixture": "Fixture"
+      "box": "Board",
+      "draw": "Board, draw the shape",
+      "importedFixture": "Fixture",
+      "shelf": "Shelf"
     },
     "codes": {
       "fridge": "RF",
@@ -9188,7 +9189,10 @@
       "marble": "Marble",
       "stone": "Stone",
       "wood": "Wood",
-      "steel": "Stainless steel"
+      "steel": "Stainless steel",
+      "plywood": "Plywood",
+      "mdf": "MDF",
+      "chipboard": "Chipboard"
     },
     "handle": "Handles",
     "handles": {
@@ -9667,5 +9671,32 @@
     "railingDone": "{{count}} edges are now railing",
     "railingOffer": "The balcony's {{count}} outer edges are drawn as walls.",
     "railingApply": "Make them a railing, 1.1 m high"
+  },
+  "boards": {
+    "mount": {
+      "lying": "Lying",
+      "edge": "On edge",
+      "wall": "On the wall"
+    },
+    "mountLabel": "Position",
+    "length": "Length",
+    "width": "Width",
+    "thickness": "Thickness",
+    "soldIn": "Sold in",
+    "fromFloor": "Height above floor",
+    "holesRow": "Holes and cut-outs",
+    "noHoles": "none",
+    "holeCircle": "hole ø{{d}} at {{x}}/{{y}}",
+    "holeRect": "cut-out {{w}} × {{h}} at {{x}}/{{y}}",
+    "circle": "Round hole",
+    "rect": "Rectangular cut-out",
+    "removeHole": "Remove",
+    "fromLeft": "From the left",
+    "fromTop": "From the edge",
+    "diameter": "Diameter",
+    "height": "Height",
+    "addCircle": "Round hole",
+    "addRect": "Rectangular cut-out",
+    "holesHint": "The hole's centre, from the board's left end and the edge nearest you. Goes into the cut list."
   }
 }
