@@ -14173,3 +14173,209 @@ Loggat på arbetshästen, inget byggt än. **Typ:** B = bugg/exekvering (arbetsh
    lådor, smalare topplåda, 80-skåp med luckor delade horisontellt i stället för två dörrar. Förslag att pröva:
    fronten som en uppdelning (riktning horisontell/vertikal + antal + justerbara höjder genom att dra skarven i
    väggvyn), förvalen blir startpunkter. Inget kök-specifikt verktyg.
+
+**Fable-beslut 15 okt:** designfrågorna har egna kort: 1–2 → `balcony-railing-and-rounded-corners`,
+8+12 → `worktop-exceptions-not-free-object`, 13 → `diy-object-is-a-board`, 14 → `cabinet-front-as-rows`,
+9 → `ceiling-objects-hang-from-ceiling`, 4+5(D) → `spot-track-count-and-switch-from-lamp`,
+11 → `import-one-door-ask-and-suggest`. Kvar här: 3 (Carls omimport) och balkongdörrens bladtyp.
+
+
+---
+id: balcony-railing-and-rounded-corners
+status: todo
+priority: P1
+tags: [floorplanner, import, pelare-visuell, pelare-basal, fable-beslut]
+created: 2026-10-15
+---
+## Balkongen ritas som en balkong: räcke som väggsort, rundade hörn, ingen golvfärg
+
+**Beslut (Fable 15 okt).** Jossi ritar räcket som en grå hårfin dubbellinje med rundade hörn, utan fyllnad; vi ritar
+fulla väggar och blått rumsgolv, så balkongen ser ut som boyta. Tre delar, alla ritbara för hand:
+
+1. **Räcke = en sort vägg**, inte ett objekt. Rummet behöver en sluten kant (rumsreconcilern räknar hörn ur
+   väggarna), och ett räcke står exakt där en vägg skulle stå. Ny explicit `kind: 'wall' | 'glass' | 'railing'` på
+   väggen (glas i dag = material-regex i `utils/wallGlass.ts`; behåll regexen som fallback men skriv `kind` vid
+   val). Räcke: standardtjocklek 40, höjd 1 100, ritas som två hårlinjer `hiddenInk` utan fyllnad, inga ytskikt,
+   inga öppningar, Mängder räknar löpmeter räcke i stället för väggyta. Väljs i Väggdetaljer: "Vägg · Glasvägg ·
+   Räcke" (en rad, samma mekanism som glas i dag). I 3D: 1 100 hög tunn skiva.
+2. **Rundade hörn = egenskap på knutpunkten**, inte krökta väggar. Där två räcken möts ritas hörnet som en båge
+   (radie standard 150 mm, `cornerRadiusMM` på knutpunkten i `wallGraph`); rumspolygonen förblir rak (ytan ändras
+   försumbart). Samma egenskap kan senare slås på för vanliga väggar, men inte nu. Krökta väggar (burspråk) byggs
+   INTE: fasadens halvrunda ände är redan en pelare (e1ab4436).
+3. **Utomhusrum utan golvfärg.** `isOutdoorRoom` ⇒ ingen blå fyllnad, kontur streckad hårlinje, etikett i grått
+   "Balkong · 2,7 m²". Legenden räknar redan bort ytan; nu syns det också på ritningen.
+
+Importen (`vectorImport.ts`): balkongrummets kanter som inte delas med ett inomhusrum blir räcken; fasadväggen
+och balkongdörren förblir vägg och dörr. Räcket får hörnradie där två räcken möts. Vakt: rev E-korpusen ger 2
+balkonger med räcke, Jossis m² oförändrade; golden `planner-wall-kinds` (rita räcke för hand, byt vägg↔räcke,
+Mängder visar lpm).
+
+---
+id: worktop-exceptions-not-free-object
+status: todo
+priority: P2
+tags: [floorplanner, kitchen, pelare-basal, fable-beslut]
+created: 2026-10-15
+---
+## Bänkskivan förblir härledd ur skåpraden, men får sina tre undantag
+
+**Beslut (Fable 15 okt), vägval synligt för Carl.** Två modeller stod mot varandra:
+(A) härledd ur underskåpen som i dag (`worktopRuns`), med undantag; (B) eget objekt med längd som flyttas fritt.
+Rekommendation **A**. Skäl: skivan följer skåpen när de flyttas, hörn- och ö-skarvar samt ho/häll-urtag räknas
+automatiskt, och Jossi, IKEA och Winner härleder den alla ur skåpen. Med B måste varje skåpflytt följas av en
+skivflytt, och skarvar/urtag görs om för hand. Det Carl saknade är inte en fri skiva utan tre undantag:
+
+1. **"Ingen bänkskiva här"** per skåp: `metadata.worktop = { none: true }` bryter raden och ritar/räknar ingen bit.
+   I Bänkskivedetaljer för en bit: knappen "Ta bort bänkskivan här" (skriver none på bitens skåp). I
+   Objektdetaljer för skåpet: raden Bänkskiva visar "ingen · Lägg tillbaka". Löser Carls oraderbara 600-bit.
+2. **Säg vad måtten betyder.** "Vänster/Höger ände" läses som en position (Carl skrev 2 000 och fick en 4,8 m
+   skiva). Byt till "Sticker ut åt vänster/höger" med hinten "utanför skåpraden", och visa totalen som en läsbar
+   summa: "Längd 4 832 = skåpraden 832 + utstick 2 000 + 2 000". Utstick större än 600 får en varning i raden.
+3. **Varför går den inte att flytta?** Klick på skivan i planen/väggvyn öppnar Bänkskivedetaljer med raden "Följer
+   skåpen under den: flytta skåpen så följer skivan." (säg-vad-som-händer-regeln, inte en död yta).
+
+Inte nu: skiva över en vitvara utan front (kräver att `isBaseUnit` lär sig fristående spis/diskmaskin). Vakt:
+unit-test på `worktopRuns` med none-skåp; e2e "ta bort bänkskivan här" + ångra.
+
+---
+id: diy-object-is-a-board
+status: todo
+priority: P2
+tags: [floorplanner, kitchen, pelare-smart, pelare-basal, fable-beslut]
+created: 2026-10-15
+---
+## Eget objekt = en skiva med material och tjocklek, inte en låda med mått
+
+**Beslut (Fable 15 okt).** Allt platsbyggt (hylla, sockel, elskåpets sidor, bänk, nischens klädsel) är skivor som
+sågas och sätts ihop; Jossi kallar det "built on site" och ritar det i en egen detalj 1:10; kaplistan tänker redan
+i skivor (`groupCutList.ts`, MAX_BOARD 100). Därför:
+
+1. **Primitiven byter betydelse:** `custom_box` förblir lagringen, men panelen presenterar den som en skiva:
+   Material först (plywood 6/9/12/15/18, MDF 12/16/19/22, spånskiva 16/18/22, massivt trä 20–40, sten 20/30,
+   stål 2–3), där materialet sätter **tjockleken** (minsta måttet) som förval, redigerbart. Måtten heter
+   Längd × Bredd × Tjocklek. `MIN_TYPED_MM` 10 → **3**; draghandtagens golv 50 kvarstår (7 mm dras ingen ändå).
+2. **Läge är placering, inte form:** "Ligger · Står på kant · På väggen" (hylla = skiva på väggen på höjd X).
+   Samma skiva, tre lägen; ingen separat hyllobjekt behövs.
+3. **Hål och urtag** på skivan: samma Urtag-rad som bänkskivan har i dag (rektangel/cirkel, position, mått),
+   så ett uttagshål i elskåpets sida eller ett ventilationsurtag i hyllan ritas och hamnar i kaplistan.
+4. **"Rita en skiva"** (CustomObjectDrawTool) ger en skiva med ritad kontur (footprint) i stället för en låda;
+   rundade hörn finns redan. "Platsbyggd grupp" = flera skivor (finns).
+5. **Namn i biblioteket:** kategorin "Platsbyggt" med "Skiva (placera)", "Skiva (rita formen)", "Hylla" (= skiva
+   på väggen, förifylld). Ersätter "Eget objekt" som namn, lagringen oförändrad.
+
+Vakt: unit `library.test` (nya id:n), e2e: skriv 7 mm tjocklek, kaplistan visar skivan med material och mått.
+
+---
+id: cabinet-front-as-rows
+status: todo
+priority: P2
+tags: [floorplanner, kitchen, pelare-basal, pelare-visuell, fable-beslut]
+created: 2026-10-15
+---
+## Skåpfronten är en indelning i rader, förvalen är startpunkter
+
+**Beslut (Fable 15 okt).** I dag tre förval (`CabinetFront`), lådantal 2/3 ur höjden, andelar 0,2/0,4/0,4
+hårdkodade (`rules.ts:224,272`), dörrantal ur bredden. Verkligheten i Carls kök: 2 lika lådor, 3 lådor, smalare
+topplåda, 80-skåp med två fronter på höjden i stället för två dörrar. Inget köksspecifikt verktyg; i stället:
+
+1. **Modell:** `metadata.front = { rows: [{ kind: 'drawer' | 'doors', heightMM?: number, doors?: number }] }`.
+   De tre chipsen blir makron som skriver rader: Dörrar = [{doors}], Lådor = [{drawer},{drawer},{drawer}] (eller
+   två under 600 hög), Låda över dörrar = [{drawer, 200},{doors}]. Gamla strängvärdet läses som sitt makro.
+   Dörrantal per rad: automatiskt ur bredden (`doorsFor`) om `doors` saknas. Höjd utan `heightMM` = resten delat
+   lika; en satt höjd är låst.
+2. **UI i Objektdetaljer:** chipsen kvar som i dag + "Anpassa": lista med rader (lägg till/ta bort, byt låda↔dörrar,
+   dörrar 1/2). Ingen höjdsiffra att skriva här.
+3. **Höjden ändras i väggvyn genom att dra skarven** mellan två rader (snäpp 50 mm, Cmd fritt), som
+   `ElevationResizeHandles`. Carls "dubbelklicka för att justera" blir "dra linjen": en mekanism per betydelse.
+   Handtaget ritas bara på markerat skåp.
+4. **Ritningen** följer Jossi: låda = horisontellt band med handtag mitt på, dörr = stående panel med handtag vid
+   kanten; `drawerFronts`/`doorFronts` byggs om till att rita rader. Lådantal går in i Mängder (lådor kostar).
+
+Vakt: unit på rad-upplösningen (makron, resthöjd, låst höjd), e2e: välj Lådor, Anpassa till 2 rader + topplåda,
+dra skarven i väggvyn, Ångra.
+
+---
+id: ceiling-objects-hang-from-ceiling
+status: todo
+priority: P2
+tags: [floorplanner, electrical, elevation, pelare-visuell, fable-beslut]
+created: 2026-10-15
+---
+## Takobjekt hänger från taklinjen i väggvyn och ritas med sin symbol
+
+**Beslut (Fable 15 okt).** Downlight, spot, spotskena och taklampa saknar `wallRelative` och ritas i dag som
+"fria objekt": en tonad rektangel på y = golv − (2 400 + höjd), alltså ovanför takkanten, utan symbol
+(`elevation/freeObjects.ts`, `ElevationFreeObjects.tsx:66–74`). Därför svävade Carls skena och downlight.
+
+1. **Montering i stället för höjd.** El-definitionerna får `mount: 'ceiling'` (taklampa, downlight, spot, skena).
+   Ett takmonterat objekt har inget eget `elevationBottom`: det sitter vid rummets taklinje (väggens `heightMM`,
+   2 700 om rummet säger det), och hänger nedåt sin höjd. Lodrät drag är avstängd för dem; en taklampa har i
+   stället "Pendellängd" (mm) i Objektdetaljer. "↑ 1 600 mm" försvinner för dessa (det var ett omöjligt läge).
+2. **Ritas med symbolen:** fria objekt med `elevationSymbol` ritas med den (pendelstång + skärm, skena med
+   spottar hängande, downlight = kort notch i taklinjen, inte en låda). Small lines explain: ett 2 mm kåpstreck
+   på taklinjen för pendel/skena.
+3. **Taklinjen** ritas som egen hårlinje med texten "Tak 2 700" i gråttonad etikett, så takhöjden syns.
+
+Vakt: e2e `planner-elevation-ceiling-objects`: placera spotskena + downlight i ett rum med tak 2 700, öppna
+väggvyn, skenans överkant = taklinjen, inget objekt ovanför taket; ändra takhöjd → följer.
+
+---
+id: spot-track-count-and-switch-from-lamp
+status: todo
+priority: P3
+tags: [floorplanner, electrical, pelare-basal, fable-beslut]
+created: 2026-10-15
+---
+## Spottar räknas, och lampan kan själv välja sin brytare
+
+**Beslut (Fable 15 okt), två små saker på samma el-rad:**
+1. **Spotskenan:** `metadata.spots` (antal). Förval = längd/400 (min 2) som i dag; i Objektdetaljer raden
+   "Spottar: 4 · en per 400 mm" med stepper. Satt antal består när längden ändras (avståndet räknas om = längd/n).
+   Antalet går in i Mängder/artikellistan (det är där värdet finns: spottar köps styckvis).
+2. **Koppling från lampans sida.** Mekanismen finns (`SwitchLinksRow`, "Koppla lampor" på brytaren) men Carl
+   hittade den inte. Lampans rad "Styrs av: ingen brytare" får knappen "Välj brytare" som startar samma
+   kopplingsläge spegelvänt (klicka en brytare i planen). Klick på en båge på planen markerar paret och erbjuder
+   "Koppla bort". En mekanism, två ingångar. Ingen koppling i väggvyn (planen är där lamporna är).
+
+---
+id: import-one-door-ask-and-suggest
+status: todo
+priority: P1
+tags: [floorplanner, import, ux, pelare-smart, pelare-basal, fable-beslut]
+created: 2026-10-15
+---
+## En dörr in: "Ladda upp en ritning" läser, säger vad den tror och frågar bara när den är osäker
+
+**Beslut (Fable 15 okt).** I dag: fem val i Underlag-flyouten + AI-tolka, väggvyns egen import inne i väggvyn,
+mappsläpp som ger AI-grovskiss, inget dubblettskydd någonstans, `importId` används bara av kalibreringen
+(faktarapport 15 okt). Användaren måste veta VAD hen har innan hen får välja; det ska systemet säga.
+
+**Princip:** en knapp, en läsare, en bekräftelse per blad, och "koppla före skapa".
+
+1. **En knapp:** "Ladda upp en ritning" ersätter flyoutens fem val i verktygsfältet (ur projektets filer eller
+   från disken, flera filer/sidor = flera blad). "Rita av lagret", "Kalibrera" och "AI-tolka" försvinner som
+   toppval och blir steg som erbjuds när bladet är en bild utan vektorer.
+2. **Läsaren klassar varje blad** med detektorerna som redan finns: vektorer? (`readVectorPage`), rum
+   (`detectPlan`/`mainPlan`), el-symboler (`symbols.ts`), golvfyllnad (`floorLayer`), väggvyer (`elevations.ts`
+   `matchViews`), passning mot befintlig plan (`registerSheet`). Resultat: Planritning · Golv · El & tak · Väggvy ·
+   Bild. Osäkert (två sorter nära varandra, fit 0,3–0,5, två skalor) ⇒ en fråga med två knappar, aldrig en meny.
+3. **En bekräftelse per blad i vardagsord:** "Det här är en planritning i 1:50 med 9 rum. Du har redan en plan
+   som passar till 99 %." → "Lägg golv/el/skåp på den du har" (förval vid passning ≥ 0,8) eller "Lägg som ny
+   plan". Findings-bockarna (`importFindings.ts`) kvar som i dag. Väggvy: "Det här är en väggvy 3 500 mm bred.
+   Den passar Kökets norra vägg." → "Lägg på den väggen" / "Välj vägg". Kan startas från planen, inte bara
+   inifrån väggvyn.
+4. **Koppla före skapa (dubblettregeln):** ett importerat objekt som landar där ett objekt av samma sort redan
+   står (samma vägg, överlapp ≥ 50 % längs väggen) UPPDATERAR det i stället för att lägga ett nytt: samma id,
+   nya mått/sort. Så förfinar väggvyn planen: planens 600-modul vid x blir högskåp kyl/frys när väggvyn säger
+   `tall` där. Golvzoner och el-symboler: samma regel (position ± halv modul). Vakt mot "samma fil igen": en
+   import vars blad passar en tidigare import till ≥ 0,95 och med samma antal fynd föreslår "Uppdatera den
+   förra importen" i stället för en ny.
+5. **Varje import är ett "Importerat"-lager i Visa-menyn** (hänger på `show-menu-groups-and-detail`): namn på
+   filen, datum, antal delar, och "Ta bort allt från den här ritningen" (äntligen en andra användare av
+   `importId`; alla flöden sätter `importId` + `source`, även väggvyns skåp och golvändringar).
+6. **Mappen:** filer klassade `floor_plan` går genom samma läsare; AI-grovskissen bara när inga vektorer finns.
+
+**Ordning:** fas 1 = knappen + klassaren + bekräftelsen per blad (ersätter flyouten; väggvyimport från planen).
+Fas 2 = dubblettregeln + importId överallt + "Ta bort allt från ritningen". Fas 3 = mappen. Fas 1–2 är värdet.
+Vakt: golden `planner-import-one-door`: Jossis Layout → Flooring → Ceiling → Kitchen i följd ger EN plan, inga
+dubblerade skåp/symboler, kylen i planen är högskåp efteråt, "Ta bort" på Kitchen tar bara väggvyns delar.
