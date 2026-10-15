@@ -14913,3 +14913,12 @@ Storage vägrar nycklar med å/ä/ö ("Invalid key", 400) och filnamnet "05 Läg
 Bara en kort toast "Kunde inte ladda upp". `lib/storageName.ts` (`storageSafeName`: ä → a, övrigt utanför A-Z 0-9 . _ - → _)
 används nu i planerarens fem uppladdningar (v2 `uploadPlanImage`, v1-canvas, SimpleToolbar, Mobile-, Homeowner-toolbar).
 Verifierat inloggad: filen läggs som underlag med "Rita av / Sätt skalan / Låt AI läsa av den". Unit `storageName.test.ts`.
+
+**Mätt 15 okt sen kväll (arbetshästen), underlag till Fables beslut om "gör sitt bästa":** samma blad som SKÄRMBILD (PNG
+110 dpi) genom bildkedjan i evals (`run-floorplan-raster-sketch.mjs --ask`: modellen läser rumsnamn → rummen växer ur
+bilden → samma väggbyggare som PDF): **05 Lazuli ⇒ 8 av 8 rum på rätt plats, 40 väggar, 6 dörrar**, plus 2 skräprum i
+ritningshuvudet (logga, titelruta). **06 Riksbyggen ⇒ 9 av 9 rum på rätt plats** + skräprummet "RH ca 2300" (takhöjdstext);
+Sovrum 2, Bad och Sovrum 3 växer bara delvis. Ytorna fel i båda: en bild saknar skala (antar 15 m brett blad), fast bladen
+SÄGER skalan ("1:100/A3") eller m² per rum ("Sovrum 1 ca 11 m²"). **Bildkedjan finns bara i evals**: appens "Låt AI läsa
+av den" kör den äldre `AIFloorPlanImport`. PDF-vägen på samma filer (klassaren): 05 ⇒ 0 rum; övriga 2–11 "rum" med okänd
+kvalitet. Slutsats att pröva: en PDF som vektorläsaren ger upp på kan gå bildvägen automatiskt.
