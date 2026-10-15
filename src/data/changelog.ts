@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-10-15 ──
   {
     date: "2026-10-15",
+    title: "Dina priser på det du ritat",
+    description: "Under Mängder i ett rum står nu golv, vägg, golvlist och varje sak du ritat med antal och en ruta för ditt à-pris ex moms. Skriver du ett pris sparas det i firmans prislista, så nästa projekt redan är prissatt, och rummet visar vad det kostar. I offerten och fakturan följer priset med när du hämtar antalet ur ritningen; ett pris du redan skrivit på raden ändras aldrig.",
+    tags: ["Canvas", "Offert", "Nyhet"],
+  },
+  {
+    date: "2026-10-15",
     title: "En knapp för att ladda upp en ritning",
     description: "\"Ladda upp en ritning\" ersätter menyn med fem val. Planritning, väggvy, golv- eller elblad eller en vanlig bild: Renofine läser filen och säger vad den hittar, till exempel \"Det här är en planritning i 1:50 med 9 rum\", och frågar bara när det är oklart. En väggvy hittar själv väggen den hör till. Ritar man in samma sak två gånger uppdateras det som redan finns, och under Visning kan allt från en ritning tas bort i ett steg.",
     tags: ["Canvas", "Import", "Nyhet"],
