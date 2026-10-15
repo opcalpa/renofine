@@ -112,6 +112,9 @@ export function bathPlan(spec: BathSpec, { w, d }: GrammarDims): Prim[] {
       ];
     }
     case 'mirror':
+      // A hairline box on paper with the glass as a second line toward the
+      // room: a 30 mm box alone reads as a stroke (Carl 2026-10-13).
+      return [sheet(w, d, { line: 'hair' }), seg(0, d * 0.6, w, d * 0.6)];
     case 'flushPlate':
       return [box(w, d)];
   }
@@ -119,10 +122,11 @@ export function bathPlan(spec: BathSpec, { w, d }: GrammarDims): Prim[] {
 
 /**
  * Bath fittings that hang above the plan's cut plane: the rain shower keeps
- * its round head (dashed), the rest fall back to the dashed box.
+ * its round head and the mirror its glass line (dashed), the rest fall back
+ * to the dashed box.
  */
 export function bathOverheadPlan(spec: BathSpec, dims: GrammarDims): Prim[] | null {
-  if (spec.kind !== 'rainShower') return null;
+  if (spec.kind !== 'rainShower' && spec.kind !== 'mirror') return null;
   return bathPlan(spec, dims).map((p) => ({ ...p, line: 'hidden' as const }));
 }
 
