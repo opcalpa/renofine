@@ -27,7 +27,9 @@ import {
 import { Point, useEditorUiStore } from '../state/uiStore';
 import { isLight, toggleControl } from '../objects/switchLinks';
 import { objectHostOf } from '../objects/objectHost';
-import { planRooms, planZoneAt, zoneAt } from '../../utils/floorZones';
+import { planRooms, planZoneAt, polygonAreaM2, zoneAt } from '../../utils/floorZones';
+import type { FloorMapShape } from '../../types';
+import { snapToWallLine } from '../geometry/wallLineSnap';
 
 type DragMode =
   | { kind: 'none' }
@@ -39,6 +41,8 @@ type DragMode =
   | { kind: 'junction'; at: Point; wallIds: string[] }
   /** One wall's end on its own, out of its corner (wall-end-grips-detach-to-t). */
   | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
+  /** A corner of a room drawn without walls (room-boundaries-and-free-rooms step 4). */
+  | { kind: 'room-vertex'; roomId: string; index: number }
   | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; copy?: true }
   | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number }
   | {
@@ -155,6 +159,14 @@ export class SelectTool extends BaseTool {
       }
     }
 
+    // Corner grip of a room with no walls: its corner is its shape.
+    if (e.hitName?.startsWith('roomvertex:')) {
+      const [, roomId, index] = e.hitName.split(':');
+      this.drag = { kind: 'room-vertex', roomId, index: Number(index) };
+      beginGesture('Flytta rummets hörn');
+      return;
+    }
+
     // End grip: only this wall's end moves; the other walls at the corner stay.
     if (e.hitName?.startsWith('wallend:')) {
       const [, wallId, end] = e.hitName.split(':');
@@ -256,6 +268,21 @@ export class SelectTool extends BaseTool {
 
     if (this.drag.kind === 'wall-end') {
       this.dragWallEnd(this.drag.wallId, this.drag.end, e);
+      return;
+    }
+
+    if (this.drag.kind === 'room-vertex') {
+      const { roomId, index } = this.drag;
+      const room = useFloorMapStore.getState().shapes.find((s) => s.id === roomId);
+      const points = (room?.coordinates as { points?: Point[] } | undefined)?.points;
+      if (!room || !points?.[index]) return;
+      const result = snap({ point: e.world, disabled: e.metaOrCtrl });
+      ui.setSnapFeedback(result.glyphs, result.guides);
+      const next = points.map((p, i) => (i === index ? result.point : p));
+      execute('shape.update', {
+        id: roomId,
+        updates: { coordinates: { ...(room.coordinates as object), points: next } as FloorMapShape['coordinates'], area: parseFloat(polygonAreaM2(next).toFixed(2)) },
+      });
       return;
     }
 
@@ -562,6 +589,7 @@ export class SelectTool extends BaseTool {
       this.drag.kind === 'move' ||
       this.drag.kind === 'junction' ||
       this.drag.kind === 'wall-end' ||
+      this.drag.kind === 'room-vertex' ||
       this.drag.kind === 'object-move' ||
       this.drag.kind === 'object-rotate' ||
       this.drag.kind === 'object-resize'
@@ -588,20 +616,8 @@ export class SelectTool extends BaseTool {
     let point = result.point;
     const onEnd = result.glyphs.some((g) => g.kind === 'endpoint');
     if (!onEnd && !e.metaOrCtrl) {
-      const reach = EDGE_SNAP_PX / store.viewState.zoom;
-      let best: { p: Point; d: number } | null = null;
-      for (const o of store.shapes) {
-        if (o.id === wallId || o.type !== 'wall' || (store.currentPlanId && o.planId && o.planId !== store.currentPlanId)) continue;
-        const l = o.coordinates as LineCoordinates;
-        const dx = l.x2 - l.x1, dy = l.y2 - l.y1;
-        const L2 = dx * dx + dy * dy || 1;
-        const t = ((e.world.x - l.x1) * dx + (e.world.y - l.y1) * dy) / L2;
-        if (t <= 0 || t >= 1) continue;
-        const p = { x: l.x1 + dx * t, y: l.y1 + dy * t };
-        const d = Math.hypot(e.world.x - p.x, e.world.y - p.y);
-        if (d <= reach + mmToWorld((o.thicknessMM ?? 100) / 2) && (!best || d < best.d)) best = { p, d };
-      }
-      if (best) point = best.p;
+      const onLine = snapToWallLine(e.world, store.shapes, store.currentPlanId, EDGE_SNAP_PX / store.viewState.zoom, [wallId]);
+      if (onLine) point = onLine.point;
     }
     ui.setSnapFeedback(result.glyphs, result.guides);
     const next = end === 'start' ? { ...c, x1: point.x, y1: point.y } : { ...c, x2: point.x, y2: point.y };

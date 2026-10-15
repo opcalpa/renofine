@@ -17,7 +17,7 @@ import { floorMaterialLabel } from '../../utils/roomFinish';
 import { roomTypeOf } from '../../utils/roomType';
 import { roomRules } from '../../utils/roomRules';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
-import { roomGap, type RoomGap } from '../geometry/roomGaps';
+import { isWallFreeRoom, roomGap, type RoomGap } from '../geometry/roomGaps';
 import { useEditorUiStore } from '../state/uiStore';
 import { insetPolygon } from '../geometry/insetPolygon';
 import { mmToWorld } from '../core/units';
@@ -66,7 +66,9 @@ const RoomMark: React.FC<{
   showPatterns: boolean;
   /** The gap that keeps this room from following its walls. */
   gap: RoomGap | null;
-}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns, gap }) => {
+  /** No wall at its edges: its corners shape it, and get grips when it is selected. */
+  wallFree: boolean;
+}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns, gap, wallFree }) => {
   const { t } = useTranslation();
   const c = shape.coordinates as PolygonCoordinates;
   const look = floorLook(shape);
@@ -174,6 +176,21 @@ const RoomMark: React.FC<{
           perfectDrawEnabled={false}
         />
       )}
+      {wallFree && isSelected &&
+        c.points.map((p, i) => (
+          <Circle
+            key={`v${i}`}
+            name={`roomvertex:${shape.id}:${i}`}
+            x={p.x}
+            y={p.y}
+            radius={5 / zoom}
+            fill="#ffffff"
+            stroke={SELECT_COLOR}
+            strokeWidth={1.5 / zoom}
+            hitStrokeWidth={8 / zoom}
+            perfectDrawEnabled={false}
+          />
+        ))}
       {gap && isSelected && (
         <>
           {gap.ends.length === 2 && (
@@ -548,6 +565,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
 
   const rooms = visible.filter((s) => s.type === 'room');
   const gaps = new Map(rooms.map((r) => [r.id, roomGap(r, shapes, planId)]));
+  const wallFree = new Set(rooms.filter((r) => selected.has(r.id) && isWallFreeRoom(r, shapes, planId)).map((r) => r.id));
   const roomMark = (shape: FloorMapShape, part: 'floor' | 'marks') => (
     <RoomMark
       key={`${part}:${shape.id}`}
@@ -559,6 +577,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
       showSurfaces={showSurfaces}
       showPatterns={showPatterns}
       gap={gaps.get(shape.id) ?? null}
+      wallFree={wallFree.has(shape.id)}
     />
   );
 

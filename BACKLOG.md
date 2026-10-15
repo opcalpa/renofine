@@ -14571,7 +14571,7 @@ till motstående vägg ⇒ T, 2 rum; Ångra ⇒ 1; hörnets grannvägg står kva
 
 ---
 id: room-boundaries-and-free-rooms
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, rooms, import, pelare-basal, pelare-smart, fable-beslut]
 created: 2026-10-15
@@ -14616,3 +14616,14 @@ som klick på punkten (punkten är ritad, inte klickbar). Vakt: unit `freeRoomFo
 e2e `planner-room-gap.spec.ts`.
 **Kvar:** steg 1 (rumsgräns + Dela rum + importen sluter glapp; bredare glapp får då "Lägg en rumsgräns här") och
 steg 4 (hörngrepp för väggfria rum) — kö A punkt 10.
+**Steg 1 + 4 klara (15 okt).** Väggsorten `boundary` (`wallKind.ts`, 1 mm, väljs också i Väggdetaljer "Rumsgräns"):
+ritas som streckad `hiddenInk`-hårlinje utan mått, klickbar; ingen 3D (`useSceneSync`), ingen väggvy (väggvyn ser
+öppet), ingen väggyta/list i Mängder, inga öppningar. `RoomSplitTool` ("Dela rum", `room_split`): två klick från vägg
+till vägg (snäpper till väggände eller mittlinje, `geometry/wallLineSnap.ts` delas med ändgreppen), toast "Rummet är
+delat i två" eller varför inte; delen med namnet behåller namn och post. Ingång: "Dela rum" i ett markerat rums
+verktygsrad; bredare glapp ⇒ "Lägg en rumsgräns över glappet (900 mm)". Importen (`closeImportGaps`): varje fritt rum
+får sina ritmissar stängda och en rumsgräns över glapp ≤ 2,5 m tills det binds (högst 6 per rum, ett ångrasteg med
+importen). Steg 4: ett rum utan väggar vid kanterna (`isWallFreeRoom`) får hörngrepp när det är markerat; drag
+flyttar hörnet (snäpp), ytan räknas om. Vakt: e2e `planner-room-split.spec.ts` (dela ⇒ 2 rum, namnet kvar, gränsen
+1 mm; Ångra ⇒ 1; hörngrepp ändrar yta).
+Ej mätt: hur många av rev E:s rum som nu binds i appen (evalerna kör inte reconcilern) — värt en titt vid Carls test.

@@ -1902,7 +1902,9 @@
       "closed": "La estancia ahora sigue las paredes",
       "closedMore": "El hueco está cerrado. La estancia tiene más huecos: selecciónala de nuevo para ver el siguiente.",
       "closeHint": "El extremo de la pared en el punto rojo se lleva a la siguiente pared, y las paredes cierran la estancia.",
-      "close": "Cerrar el hueco ({{mm}} mm)"
+      "close": "Cerrar el hueco ({{mm}} mm)",
+      "boundary": "Poner un límite sobre el hueco ({{mm}} mm)",
+      "boundaryHint": "Un límite de estancia, no una pared, cierra el hueco para que la estancia siga las paredes."
     },
     "drawingImport": {
       "title": "Subir un plano",
@@ -1955,6 +1957,12 @@
       "removeHint": "Quita las paredes, estancias, objetos y zonas que añadió el plano. Los suelos puestos en estancias que ya tenías se quedan.",
       "removeStep": "Quitar el plano",
       "removed": "Todo lo de \"{{name}}\" se ha quitado"
+    },
+    "roomSplit": {
+      "button": "Dividir estancia",
+      "hint": "Haz clic donde empieza y donde acaba la línea, de pared a pared. La estancia pasa a ser dos, sin construir una pared.",
+      "done": "La estancia está dividida en dos",
+      "notClosed": "La línea se queda, pero no va de pared a pared: trázala de una pared a otra."
     }
   },
   "heating": {
@@ -8559,7 +8567,9 @@
     "kindSolid": "Pared",
     "kindGlass": "Pared de vidrio",
     "kindRailing": "Barandilla",
-    "railingHint": "Una barandilla de 1,1 m. Se cuenta en metros, no como superficie de pared, y no lleva ventanas ni puertas."
+    "railingHint": "Una barandilla de 1,1 m. Se cuenta en metros, no como superficie de pared, y no lleva ventanas ni puertas.",
+    "kindBoundary": "Límite de estancia",
+    "boundaryHint": "No es una pared, solo donde se juntan dos estancias: separa las superficies sin grosor, altura ni acabado."
   },
   "worktopDetails": {
     "title": "Encimera",

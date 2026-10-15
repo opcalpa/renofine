@@ -1902,7 +1902,9 @@
       "closed": "Der Raum folgt jetzt den Wänden",
       "closedMore": "Die Lücke ist geschlossen. Der Raum hat weitere Lücken: wähle ihn erneut aus, um die nächste zu sehen.",
       "closeHint": "Das Wandende am roten Punkt wird zur nächsten Wand verschoben, sodass die Wände den Raum schließen.",
-      "close": "Lücke schließen ({{mm}} mm)"
+      "close": "Lücke schließen ({{mm}} mm)",
+      "boundary": "Raumgrenze über die Lücke legen ({{mm}} mm)",
+      "boundaryHint": "Eine Raumgrenze, keine Wand, schließt die Lücke, damit der Raum den Wänden folgt."
     },
     "drawingImport": {
       "title": "Zeichnung hochladen",
@@ -1955,6 +1957,12 @@
       "removeHint": "Entfernt Wände, Räume, Objekte und Zonen, die die Zeichnung eingefügt hat. Böden auf vorhandenen Räumen bleiben.",
       "removeStep": "Zeichnung entfernen",
       "removed": "Alles aus \"{{name}}\" ist entfernt"
+    },
+    "roomSplit": {
+      "button": "Raum teilen",
+      "hint": "Klicke, wo die Linie beginnt und endet, von Wand zu Wand. Der Raum wird zu zwei, ohne eine Wand.",
+      "done": "Der Raum ist geteilt",
+      "notClosed": "Die Linie bleibt, erreicht aber nicht Wand zu Wand: zieh sie von einer Wand zur anderen."
     }
   },
   "heating": {
@@ -8559,7 +8567,9 @@
     "kindSolid": "Wand",
     "kindGlass": "Glaswand",
     "kindRailing": "Geländer",
-    "railingHint": "Ein Geländer von 1,1 m. Wird in Metern gezählt, nicht als Wandfläche, und bekommt keine Fenster oder Türen."
+    "railingHint": "Ein Geländer von 1,1 m. Wird in Metern gezählt, nicht als Wandfläche, und bekommt keine Fenster oder Türen.",
+    "kindBoundary": "Raumgrenze",
+    "boundaryHint": "Keine Wand, nur wo zwei Räume sich treffen: trennt die Flächen, ohne Stärke, Höhe oder Oberfläche."
   },
   "worktopDetails": {
     "title": "Arbeitsplatte",

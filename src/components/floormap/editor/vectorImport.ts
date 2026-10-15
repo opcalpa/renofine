@@ -45,6 +45,7 @@ import type { ElKind, ElReading } from '@/lib/vectorPlan/symbols';
 import { countElectrical, electricalShapes, readSheetElectrical } from './electricalImport';
 import i18n from '@/i18n/config';
 import { RAILING_HEIGHT_MM } from '../utils/wallKind';
+import { roomGap } from './geometry/roomGaps';
 
 const WALL_HEIGHT_MM = 2700;
 
@@ -271,6 +272,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
       if (shape.type !== 'room' || before.has(shape.id) || !shape.metadata?.needsNaming) continue;
       execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, needsNaming: undefined } } });
     }
+    closeImportGaps(rooms.map((r) => r.id), planId ?? null);
   });
 
   fitViewTo([...layer, ...rooms, ...walls]);
@@ -364,4 +366,30 @@ function fitViewTo(shapes: FloorMapShape[]) {
   const height = canvas?.clientHeight || window.innerHeight;
   const fitted = calculateFitToContent(shapes, width, height);
   if (fitted) useFloorMapStore.getState().setViewState(fitted);
+}
+
+/** A gap wider than this is open floor, not a passage: left for the person to judge. */
+const MAX_BOUNDARY_MM = 2500;
+/** Gaps closed per room before giving up (a room with more is not one room). */
+const MAX_GAPS_PER_ROOM = 6;
+
+/**
+ * No free rooms out of the import (room-boundaries-and-free-rooms step 1): a
+ * room whose walls do not meet gets its slips closed and a room boundary
+ * across each passage left open, until its loop closes and the reconciler
+ * binds it — so it follows the walls from the start.
+ */
+function closeImportGaps(roomIds: string[], planId: string | null) {
+  for (const id of roomIds) {
+    for (let i = 0; i < MAX_GAPS_PER_ROOM; i++) {
+      const shapes = useFloorMapStore.getState().shapes;
+      const room = shapes.find((s) => s.id === id);
+      if (!room || room.metadata?.boundToWalls) break;
+      const gap = roomGap(room, shapes, planId);
+      if (!gap) break;
+      if (gap.close) execute('shapes.update', { label: 'Stäng glappet', changes: gap.close });
+      else if (gap.ends.length === 2 && gap.mm <= MAX_BOUNDARY_MM) execute('wall.draw', { points: gap.ends, wallKind: 'boundary' });
+      else break;
+    }
+  }
 }

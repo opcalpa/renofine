@@ -215,7 +215,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
         </div>
 
         {/* A railing has no surfaces to paint or tile. */}
-        {wallKindOf(wall) !== 'railing' && sideOrder.map((side) => {
+        {wallKindOf(wall) !== 'railing' && wallKindOf(wall) !== 'boundary' && sideOrder.map((side) => {
           const finish = wall.sides?.[side];
           const inherited = !finish?.color ? rooms[side]?.wallSurfaceColor ?? null : null;
           const inheritedChip = wallPaintChip(inherited);
@@ -351,12 +351,18 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 { value: 'wall', label: t('wallDetails.kindSolid', 'Vägg') },
                 { value: 'glass', label: t('wallDetails.kindGlass', 'Glasvägg') },
                 { value: 'railing', label: t('wallDetails.kindRailing', 'Räcke') },
+                { value: 'boundary', label: t('wallDetails.kindBoundary', 'Rumsgräns') },
               ]}
               value={wallKindOf(wall)}
               onPick={(v) => update(wallKindUpdates(wall, v))}
               disabled={disabled}
               testPrefix="wall-kind"
             />
+            {wallKindOf(wall) === 'boundary' && (
+              <p className="mt-2 text-[11px] text-gray-500" data-testid="wall-kind-boundary-hint">
+                {t('wallDetails.boundaryHint', 'Ingen vägg, bara var två rum möts: den skiljer ytorna åt men har ingen tjocklek, höjd eller yta.')}
+              </p>
+            )}
             {wallKindOf(wall) === 'railing' && (
               <p className="mt-2 text-[11px] text-gray-500" data-testid="wall-kind-railing-hint">
                 {t('wallDetails.railingHint', 'Ett räcke på 1,1 m. Räknas i meter, inte som väggyta, och får inga fönster eller dörrar.')}

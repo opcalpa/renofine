@@ -6,6 +6,7 @@ import { useMemo, useCallback } from 'react';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
+import { isBoundary } from '../../utils/wallKind';
 
 /**
  * Valid shape types for 3D rendering
@@ -114,7 +115,8 @@ export function useSceneShapes(planId: string | null) {
       const convertedShape = convertShapeToMm(shape, pixelsPerMm);
 
       if (WALL_TYPES.includes(shape.type as typeof WALL_TYPES[number])) {
-        walls.push(convertedShape);
+        // A room boundary is a line on the plan, nothing standing in 3D.
+        if (!isBoundary(shape)) walls.push(convertedShape);
       } else if (ROOM_TYPES.includes(shape.type as typeof ROOM_TYPES[number])) {
         rooms.push(convertedShape);
       } else if (OPENING_TYPES.includes(shape.type as typeof OPENING_TYPES[number])) {

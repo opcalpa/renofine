@@ -2581,7 +2581,9 @@
       "closed": "Rummet följer nu väggarna",
       "closedMore": "Glappet är stängt. Rummet har fler glapp: markera det igen för att se nästa.",
       "closeHint": "Väggänden vid den röda punkten flyttas till nästa vägg, så sluter väggarna rummet.",
-      "close": "Stäng glappet ({{mm}} mm)"
+      "close": "Stäng glappet ({{mm}} mm)",
+      "boundary": "Lägg en rumsgräns över glappet ({{mm}} mm)",
+      "boundaryHint": "En rumsgräns, ingen vägg, läggs över glappet så att rummet sluts och följer väggarna."
     },
     "drawingImport": {
       "title": "Ladda upp en ritning",
@@ -2631,6 +2633,12 @@
       "removeHint": "Tar bort väggar, rum, objekt och zoner som ritningen lade in. Golv som sattes på rum du redan hade står kvar.",
       "removeStep": "Ta bort ritningen",
       "removed": "Allt från \"{{name}}\" är borttaget"
+    },
+    "roomSplit": {
+      "button": "Dela rum",
+      "hint": "Klicka där linjen börjar och där den slutar, från vägg till vägg. Rummet blir två, utan att en vägg byggs.",
+      "done": "Rummet är delat i två",
+      "notClosed": "Linjen ligger kvar, men den når inte vägg till vägg: dra den från en vägg till en annan för att dela rummet."
     }
   },
   "canvas": {
@@ -9266,7 +9274,9 @@
     "kindSolid": "Vägg",
     "kindGlass": "Glasvägg",
     "kindRailing": "Räcke",
-    "railingHint": "Ett räcke på 1,1 m. Räknas i meter, inte som väggyta, och får inga fönster eller dörrar."
+    "railingHint": "Ett räcke på 1,1 m. Räknas i meter, inte som väggyta, och får inga fönster eller dörrar.",
+    "kindBoundary": "Rumsgräns",
+    "boundaryHint": "Ingen vägg, bara var två rum möts: den skiljer ytorna åt men har ingen tjocklek, höjd eller yta."
   },
   "worktopDetails": {
     "title": "Bänkskivedetaljer",

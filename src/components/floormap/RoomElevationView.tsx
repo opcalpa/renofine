@@ -87,6 +87,7 @@ import { useElevationSelection } from './elevation/useElevationSelection';
 import { ElevationImportDialog } from './elevation/ElevationImportDialog';
 import { ElevationFrontJoints } from './elevation/ElevationFrontJoints';
 import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
+import { isBoundary } from './utils/wallKind';
 
 interface RoomElevationViewProps {
   room: FloorMapShape;
@@ -564,7 +565,8 @@ function analyzeRoomSegments(
   // junctions, partial redraws, long shared walls) — all of them are kept so
   // objects attached to any of them show.
   const wallById = new Map(walls.map((w) => [w.id, w]));
-  const wallLines = walls.map((w) => ({ id: w.id, ...(w.coordinates as LineCoordinates), thicknessMM: w.thicknessMM }));
+  // A room boundary is no wall to look at: the view there is open, as without a wall.
+  const wallLines = walls.filter((w) => !isBoundary(w)).map((w) => ({ id: w.id, ...(w.coordinates as LineCoordinates), thicknessMM: w.thicknessMM }));
 
   const segments: SegmentData[] = [];
   for (const page of wallPages(roomCoords.points, wallLines, pixelsPerMm)) {

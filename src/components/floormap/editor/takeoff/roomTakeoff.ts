@@ -19,7 +19,7 @@ import { pointInPolygon } from '../geometry/pointInPolygon';
 import { getObjectDef, objectGrammarContext, objectPlacement } from '../objects/objectModel';
 import { mmToWorld, worldToMm } from '../core/units';
 import { polygonAreaM2, zoneRoomAreas } from '../../utils/floorZones';
-import { isRailing } from '../../utils/wallKind';
+import { isBoundary, isRailing } from '../../utils/wallKind';
 import { frontHeightOf, frontIsChoice, frontRowsOf } from '../../objectLibrary/grammar/rules';
 import { drawerCount } from '../../objectLibrary/grammar/frontRows';
 import { keepsDoors } from '../objects/cabinetDefaults';
@@ -180,7 +180,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
 
   for (let i = 0; i < points.length && points.length >= 3; i++) {
     const face = wallAlong(points[i], points[(i + 1) % points.length], walls);
-    if (!face) continue;
+    if (!face || isBoundary(face.wall)) continue;
     if (isRailing(face.wall)) {
       railingMm += face.toMm - face.fromMm;
       continue;

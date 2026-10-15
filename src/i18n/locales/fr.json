@@ -1902,7 +1902,9 @@
       "closed": "La pièce suit maintenant les murs",
       "closedMore": "L'écart est fermé. La pièce en a d'autres : sélectionnez-la à nouveau pour voir le suivant.",
       "closeHint": "L'extrémité du mur au point rouge rejoint le mur suivant, et les murs ferment la pièce.",
-      "close": "Fermer l'écart ({{mm}} mm)"
+      "close": "Fermer l'écart ({{mm}} mm)",
+      "boundary": "Poser une limite sur l'écart ({{mm}} mm)",
+      "boundaryHint": "Une limite de pièce, pas un mur, ferme l'écart pour que la pièce suive les murs."
     },
     "drawingImport": {
       "title": "Importer un plan",
@@ -1955,6 +1957,12 @@
       "removeHint": "Supprime murs, pièces, objets et zones ajoutés par le plan. Les sols posés sur vos pièces existantes restent.",
       "removeStep": "Supprimer le plan",
       "removed": "Tout ce qui vient de \"{{name}}\" est supprimé"
+    },
+    "roomSplit": {
+      "button": "Diviser la pièce",
+      "hint": "Cliquez où la ligne commence et où elle finit, de mur à mur. La pièce devient deux, sans construire de mur.",
+      "done": "La pièce est divisée en deux",
+      "notClosed": "La ligne reste, mais elle ne va pas de mur à mur : tracez-la d'un mur à un autre."
     }
   },
   "heating": {
@@ -8559,7 +8567,9 @@
     "kindSolid": "Mur",
     "kindGlass": "Paroi vitrée",
     "kindRailing": "Garde-corps",
-    "railingHint": "Un garde-corps de 1,1 m. Compté en mètres, pas en surface de mur, sans fenêtres ni portes."
+    "railingHint": "Un garde-corps de 1,1 m. Compté en mètres, pas en surface de mur, sans fenêtres ni portes.",
+    "kindBoundary": "Limite de pièce",
+    "boundaryHint": "Pas un mur, seulement là où deux pièces se rejoignent : sépare les surfaces sans épaisseur, hauteur ni revêtement."
   },
   "worktopDetails": {
     "title": "Plan de travail",

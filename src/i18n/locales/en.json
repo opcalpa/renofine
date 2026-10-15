@@ -3222,7 +3222,9 @@
       "closed": "The room now follows the walls",
       "closedMore": "The gap is closed. The room has more gaps: select it again to see the next.",
       "closeHint": "The wall end at the red dot moves to the next wall, so the walls close the room.",
-      "close": "Close the gap ({{mm}} mm)"
+      "close": "Close the gap ({{mm}} mm)",
+      "boundary": "Lay a room boundary over the gap ({{mm}} mm)",
+      "boundaryHint": "A room boundary, not a wall, is laid over the gap so the room closes and follows the walls."
     },
     "drawingImport": {
       "title": "Upload a drawing",
@@ -3272,6 +3274,12 @@
       "removeHint": "Removes the walls, rooms, objects and zones the drawing added. Floors set on rooms you already had stay.",
       "removeStep": "Remove the drawing",
       "removed": "Everything from \"{{name}}\" is removed"
+    },
+    "roomSplit": {
+      "button": "Split room",
+      "hint": "Click where the line starts and where it ends, wall to wall. The room becomes two, without building a wall.",
+      "done": "The room is split in two",
+      "notClosed": "The line stays, but it does not reach wall to wall: draw it from one wall to another to split the room."
     }
   },
   "canvas": {
@@ -9266,7 +9274,9 @@
     "kindSolid": "Wall",
     "kindGlass": "Glass wall",
     "kindRailing": "Railing",
-    "railingHint": "A 1.1 m railing. Counted in metres, not as wall area, and takes no windows or doors."
+    "railingHint": "A 1.1 m railing. Counted in metres, not as wall area, and takes no windows or doors.",
+    "kindBoundary": "Room boundary",
+    "boundaryHint": "No wall, only where two rooms meet: it separates the areas but has no thickness, height or surface."
   },
   "worktopDetails": {
     "title": "Worktop details",

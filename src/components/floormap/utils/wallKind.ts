@@ -14,41 +14,60 @@
 import type { FloorMapShape } from '../types';
 import { GLASS_MATERIAL, isGlassWall } from './wallGlass';
 
-export type WallKind = 'wall' | 'glass' | 'railing';
+export type WallKind = 'wall' | 'glass' | 'railing' | 'boundary';
 
 export const RAILING_THICKNESS_MM = 40;
 export const RAILING_HEIGHT_MM = 1100;
 /** The bend where two railings meet, as Jossi draws the balconies. */
 export const RAILING_CORNER_RADIUS_MM = 150;
 
+/**
+ * A room boundary (room-boundaries-and-free-rooms): where two rooms meet with
+ * no wall between them (the kitchen end of a living room, a passage without a
+ * frame). It closes the loop so both rooms follow the walls, and is nothing
+ * else: no thickness to speak of, no height, no surface, nothing in 3D.
+ */
+export const BOUNDARY_THICKNESS_MM = 1;
+
 type WallLike = Pick<FloorMapShape, 'material' | 'metadata'> | null | undefined;
 
 export function wallKindOf(wall: WallLike): WallKind {
   const kind = wall?.metadata?.wallKind;
-  if (kind === 'wall' || kind === 'glass' || kind === 'railing') return kind;
+  if (kind === 'wall' || kind === 'glass' || kind === 'railing' || kind === 'boundary') return kind;
   return isGlassWall(wall) ? 'glass' : 'wall';
 }
 
 export const isRailing = (wall: WallLike): boolean => wallKindOf(wall) === 'railing';
+export const isBoundary = (wall: WallLike): boolean => wallKindOf(wall) === 'boundary';
+/** Railings and boundaries: no wall to take a door or a window. */
+export const takesNoOpenings = (wall: WallLike): boolean => isRailing(wall) || isBoundary(wall);
+
+/** Sorts with a size of their own; switching back gives the wall its own size again. */
+const OWN_SIZE: Partial<Record<WallKind, { thicknessMM: number; heightMM?: number }>> = {
+  railing: { thicknessMM: RAILING_THICKNESS_MM, heightMM: RAILING_HEIGHT_MM },
+  boundary: { thicknessMM: BOUNDARY_THICKNESS_MM },
+};
 
 /**
- * Switching sort. A railing takes its own size and remembers the wall's, so
- * switching back gives the wall its thickness and height again.
+ * Switching sort. A railing or a boundary takes its own size and remembers
+ * the wall's (`railingFrom`), so switching back gives the wall its thickness
+ * and height again.
  */
 export function wallKindUpdates(wall: FloorMapShape, kind: WallKind): Partial<FloorMapShape> {
   const from = wall.metadata?.railingFrom as { thicknessMM?: number; heightMM?: number } | undefined;
-  const wasRailing = wallKindOf(wall) === 'railing';
-  const restore = wasRailing && from ? { thicknessMM: from.thicknessMM, heightMM: from.heightMM } : {};
+  const sized = !!OWN_SIZE[wallKindOf(wall)];
+  const restore = sized && from ? { thicknessMM: from.thicknessMM, heightMM: from.heightMM } : {};
   const material = isGlassWall({ material: wall.material }) ? undefined : wall.material;
-  if (kind === 'railing') {
+  const own = OWN_SIZE[kind];
+  if (own) {
     return {
       material,
-      thicknessMM: RAILING_THICKNESS_MM,
-      heightMM: RAILING_HEIGHT_MM,
+      thicknessMM: own.thicknessMM,
+      ...(own.heightMM ? { heightMM: own.heightMM } : sized && from?.heightMM ? { heightMM: from.heightMM } : {}),
       metadata: {
         ...wall.metadata,
-        wallKind: 'railing',
-        railingFrom: wasRailing ? from : { thicknessMM: wall.thicknessMM, heightMM: wall.heightMM },
+        wallKind: kind,
+        railingFrom: sized ? from : { thicknessMM: wall.thicknessMM, heightMM: wall.heightMM },
       },
     };
   }

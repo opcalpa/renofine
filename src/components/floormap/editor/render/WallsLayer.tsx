@@ -12,7 +12,7 @@ import { FloorMapShape, LineCoordinates } from '../../types';
 import { getWallGraph } from '../geometry/wallGraph';
 import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { GLASS_TINT, isGlassWall } from '../../utils/wallGlass';
-import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isRailing } from '../../utils/wallKind';
+import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isBoundary, isRailing } from '../../utils/wallKind';
 import { railingLines } from '../geometry/railingLines';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 
@@ -42,8 +42,11 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   const drawn = new Set(graph.outlines.map((o) => o.wallId));
   const railings = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isRailing(s));
   const railingIds = new Set(railings.map((r) => r.id));
+  const boundaries = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isBoundary(s));
+  // Only drawn by their own line: no body, no edge.
+  const lineOnly = new Set([...railingIds, ...boundaries.map((b) => b.id)]);
   // Drawn first, so a wall or glass it meets covers the joint.
-  const order = (id: string) => (railingIds.has(id) ? 2 : isGlassWall(wallById.get(id)) ? 1 : 0);
+  const order = (id: string) => (lineOnly.has(id) ? 2 : isGlassWall(wallById.get(id)) ? 1 : 0);
   const railingStrokes = railingLines(
     railings.map((r) => {
       const c = r.coordinates as LineCoordinates;
@@ -60,7 +63,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           half. Only the edge of the union survives — no seam where two walls
           join, no line across a T, no wedge where an import's ends overlap. */}
       {graph.outlines.map((outline) =>
-        wallById.has(outline.wallId) && !railingIds.has(outline.wallId) ? (
+        wallById.has(outline.wallId) && !lineOnly.has(outline.wallId) ? (
           <Line
             key={`edge-${outline.wallId}`}
             points={outline.points.flatMap((p) => [p.x, p.y])}
@@ -80,9 +83,20 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
         .map((outline) => {
           const wall = wallById.get(outline.wallId);
           if (!wall) return null;
-          if (railingIds.has(outline.wallId)) {
-            // No fill of its own: only there to be clicked. The hairlines come below.
-            return (
+          if (lineOnly.has(outline.wallId)) {
+            // No fill of its own: only there to be clicked. The lines come below.
+            const c = wall.coordinates as LineCoordinates;
+            return isBoundary(wall) ? (
+              <Line
+                key={outline.wallId}
+                name={outline.wallId}
+                points={[c.x1, c.y1, c.x2, c.y2]}
+                stroke="transparent"
+                strokeWidth={1 / zoom}
+                hitStrokeWidth={10 / zoom}
+                perfectDrawEnabled={false}
+              />
+            ) : (
               <Line
                 key={outline.wallId}
                 name={outline.wallId}
@@ -123,6 +137,21 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             />
           );
         })}
+      {/* A room boundary: where two rooms meet with no wall, a fine dashed line. */}
+      {boundaries.map((b) => {
+        const c = b.coordinates as LineCoordinates;
+        return (
+          <Line
+            key={`boundary-${b.id}`}
+            points={[c.x1, c.y1, c.x2, c.y2]}
+            stroke={OBJECT_STYLE.hiddenInk}
+            strokeWidth={OBJECT_STYLE.linePx.hair / zoom}
+            dash={OBJECT_STYLE.hiddenDashPx.map((v) => v / zoom)}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        );
+      })}
       {/* Jossi's railing: two grey hairlines, round at the corners. */}
       {railingStrokes.map((line, i) => (
         <Line
@@ -209,7 +238,8 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
       {showDimensions &&
         graph.outlines.map((outline) => {
           const wall = wallById.get(outline.wallId);
-          if (!wall) return null;
+          // A room boundary is no wall to measure.
+          if (!wall || isBoundary(wall)) return null;
           const c = wall.coordinates as LineCoordinates;
           const length = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
           if (length * zoom < 40) return null; // too small to label

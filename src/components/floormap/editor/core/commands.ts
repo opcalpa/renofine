@@ -35,6 +35,7 @@ import {
 import { getUnifiedObjectById } from '../../objectLibrary';
 import { withHostedDescendants } from '../objects/objectHost';
 import { wallsOnlyBounding } from '../geometry/roomWalls';
+import { BOUNDARY_THICKNESS_MM } from '../../utils/wallKind';
 
 export interface Point {
   x: number;
@@ -55,6 +56,8 @@ export interface WallDrawParams {
   points: Point[];
   thicknessMM?: number;
   heightMM?: number;
+  /** 'boundary': a room boundary (Dela rum), drawn as a line, no wall. */
+  wallKind?: 'boundary';
 }
 
 export interface ShapeMoveParams {
@@ -249,16 +252,19 @@ export const commands = {
         id: uuidv4(),
         type: 'wall',
         coordinates: { x1: a.x, y1: a.y, x2: b.x, y2: b.y },
-        thicknessMM: params.thicknessMM ?? defaults.wallThicknessMM,
+        thicknessMM: params.wallKind === 'boundary' ? BOUNDARY_THICKNESS_MM : params.thicknessMM ?? defaults.wallThicknessMM,
         heightMM: params.heightMM ?? defaults.wallHeightMM,
         strokeColor: '#374151',
         planId: planId(),
-        metadata: { lengthMM: Math.round(worldToMm(Math.hypot(b.x - a.x, b.y - a.y))) },
+        metadata: {
+          lengthMM: Math.round(worldToMm(Math.hypot(b.x - a.x, b.y - a.y))),
+          ...(params.wallKind ? { wallKind: params.wallKind } : {}),
+        },
       };
       created.push(wall);
       patches.push({ op: 'add', shape: wall });
     }
-    commit('Rita vägg', patches);
+    commit(params.wallKind === 'boundary' ? 'Dela rum' : 'Rita vägg', patches);
     return created;
   },
 

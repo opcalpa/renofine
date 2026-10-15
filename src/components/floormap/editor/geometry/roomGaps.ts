@@ -132,3 +132,19 @@ export function roomGap(room: FloorMapShape, shapes: FloorMapShape[], planId: st
   }
   return { ends: [near[0].at], mm: 0, close: null };
 }
+
+/**
+ * A room drawn by hand with no wall at its edges (step 4): it has no loop to
+ * follow, so its own corners are what shape it, and they get grips.
+ */
+export function isWallFreeRoom(room: FloorMapShape, shapes: FloorMapShape[], planId: string | null): boolean {
+  if (room.type !== 'room' || isBound(room)) return false;
+  const outline = pointsOf(room);
+  if (outline.length < 3) return false;
+  return !shapes.some((w) => {
+    if (w.type !== 'wall' || (planId && w.planId && w.planId !== planId)) return false;
+    const c = lineOf(w);
+    const reach = mmToWorld((w.thicknessMM ?? 100) / 2 + 40);
+    return outline.some((p) => distToSegment(p, { x: c.x1, y: c.y1 }, { x: c.x2, y: c.y2 }).d <= reach);
+  });
+}

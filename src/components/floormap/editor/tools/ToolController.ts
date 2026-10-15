@@ -27,6 +27,7 @@ import { undo, redo } from '../core/executor';
 import { execute } from '../core/commands';
 import { mmToWorld } from '../core/units';
 import { copySelection, cutSelection, pasteClipboard } from '../core/clipboard';
+import { RoomSplitTool } from './RoomSplitTool';
 
 /** True if the Konva node (or an ancestor) is a resize Transformer / its anchor. */
 function isTransformerNode(node: Konva.Node | null | undefined): boolean {
@@ -83,6 +84,7 @@ export class ToolController {
       new RoomRectTool(),
       new TextTool(),
       new FloorZoneTool(),
+      new RoomSplitTool(),
       // Free-form sketch primitives (DIY): line / rectangle / circle.
       new ShapeDrawTool('line'),
       new ShapeDrawTool('rectangle'),
