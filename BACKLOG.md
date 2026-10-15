@@ -14109,3 +14109,46 @@ provar importen ser ett fel varje gång, och ritningen saknas som underlag. För
 (objekt-URL) i stället för att ladda upp, och spara den först när gästen sparar sin ritning. Ej påverkat: riktiga
 projekt.
 
+
+---
+id: planner-carl-test-2026-10-15-morgon
+status: todo
+priority: P1
+tags: [floorplanner, import, usertest, pelare-basal, pelare-visuell, pelare-smart]
+created: 2026-10-15
+---
+## Carls apptest 15 okt morgon: elva fynd (balkong, skjutdörr, skena, bänkskiva, import)
+
+Loggat på arbetshästen, inget byggt än. **Typ:** B = bugg/exekvering (arbetshästen), D = designfråga
+(omdömesmodellen först), F = faktafråga (besvarad i sessionen, kodverifierad).
+
+1. **D – Balkongen ser ut som boyta.** Jossis ritning: balkongräcket är en hårfin dubbellinje med rundade hörn;
+   vår import ritar fulla väggar (2 250 × 1 089, 2,7 m²) som för ett rum. Behövs: ett eget ritspråk för uteplats
+   (räcke = tunn linje, annan fyllnad/ingen golvfärg) så ingen tror att det är boyta. m² räknas redan inte i boarea
+   (`utils/outdoorRoom.ts`), men det syns inte.
+2. **D – Rundade hörn.** Balkongräckets hörn och fasadens halvrunda ände (Rum 2/Balkong 2). Planeraren har bara raka
+   väggar; halvrund pelare finns som objekt (e1ab4436). Fråga: räcke som eget objekt/linjetyp med hörnradie, eller
+   vägg med radie? Hänger ihop med `import-rev-e-facit-and-facade-pocket`.
+3. **B – Skjutdörr blir slagdörr.** Rev E: två förskjutna parallella blad i öppningen (tydligt skjutdörr på ritningen)
+   importeras som vanlig slagdörr med båge. Skjutdörrsigenkänningen (≥ 600 mm) missar det här fallet. Utred vilket rum.
+4. **F – Kan användaren rätta en fel koppling brytare→lampa?** Ja: `SwitchLinksRow` + "Koppla lampor", klicka lampan
+   igen = koppla bort (`switchLinks.ts toggleControl`). Kolla att det går att hitta (Carl visste inte om det).
+5. **B/D – Spotskenans längd.** Skenan är ett objekt med bredd = längd; spottar ritas en per 400 mm
+   (`ElectricalSymbol.tsx trackSpots`). Önskat: dra/skriv längden, antal följer ett standardavstånd som går att ändra
+   (eller skriv antal). Verifiera att handtagen ändrar längden och spottarna följer.
+6. **B – Alt/Option-dra = kopiera.** Branschstandard (Figma, Illustrator, Sketch, PowerPoint; SketchUp Ctrl/Option med
+   flytta). Fanns i v1 (`dragSystem.ts isDuplicating`), saknas i v2:s `SelectTool`. Bygg i v2.
+7. **B – Markera flera genom att dra i väggvyn** fungerar sällan. Planvyn har marquee (`SelectTool`); väggvyn
+   (`RoomElevationView`) verkar sakna den, eller så startar draget på ett objekt och flyttar det. Reproducera.
+8. **D – Bänkskivans mått.** I dag "vänster ände/höger ände" (överhäng 2 000/2 000) → skivan 4 832 mm. Carl vill ha
+   EN längd och kunna flytta/centrera skivan själv. Och: skivan går inte att flytta ovanpå skåpen (bugg, B).
+9. **D – Downlight och spotskena i väggvyn.** Svävar mitt i väggen med en grön ikon och måttet "1 600 mm"; skenan
+   ska sitta mot taket och visa sitt fäste. Små linjer (pendel, takfäste, ljuskägla) förklarar objektet. Gå igenom
+   väggvyns symboler för takobjekt.
+10. **B – "Hämta kakel och skåp från en ritning": inget händer.** Knappen öppnar `ElevationImportDialog` (öppnas i
+   e2e). Reproducera Carls fall: hamnar dialogen bakom väggvyn, eller tyst fel vid läsning?
+11. **D – EN importknapp som frågar och föreslår.** Ett "+ / Ladda upp"-flöde som läser filen, säger vad det tror att
+   den är (planritning, väggvy, el, golv) och frågar: "Lägga objekten på rummet du redan har?". Måste slå ihop
+   objekt från planen och väggvyn utan dubbletter, och låta väggvyn förfina planens tolkning (köksmodulen = hög
+   kyl/frys). Hänger ihop med `show-menu-groups-and-detail` och `import-confirmation-checklist`; menyknapparna ska
+   samtidigt slås ihop, utan att något blir svårare att hitta.
