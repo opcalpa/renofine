@@ -21,3 +21,8 @@ test('every scale on the sheet, and nothing that only looks like one', () => {
   assert.deepEqual(scalesFromText(['SCALE: 1/4"=1\'-0"', 'SCALE: 1/8"=1\'-0"']), [48, 96]);
   assert.deepEqual(scalesFromText(['2025-05-18', '3,5 m²', '1/2', 'DWG 11:30', 'Rum 1']), []);
 });
+
+test('a scale written with its paper size is read: 1:100/A3 (Lazuli, 2026-10-15)', () => {
+  assert.deepEqual(scalesFromText(['1:100/A3']), [100]);
+  assert.deepEqual(scalesFromText(['SKALA 1:50/A1']), [50]);
+});

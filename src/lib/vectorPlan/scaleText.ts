@@ -8,7 +8,8 @@
  * 1/4" and a key plan at 1/8". The geometry picks among them.
  */
 
-const METRIC = /(?:^|[^\d/.,])1\s*:\s*(\d{1,4})(?![\d/])/g;
+// "1:100/A3" (scale for that paper size) counts; "1:100/2" (a ratio of ratios) does not.
+const METRIC = /(?:^|[^\d/.,])1\s*:\s*(\d{1,4})(?!\d)(?!\/(?![A-Ea-e]\d))/g;
 // 1/4" = 1'-0", 3/16"=1', 1 1/2" = 1'-0", 1" = 10'-0"
 const IMPERIAL = /(\d+(?:\s+\d+\/\d+)?|\d+\/\d+)\s*(?:"|''|”|″|in\b\.?)\s*=\s*(\d+)\s*(?:'|’|′|ft\b\.?)\s*(?:-?\s*(\d+)\s*(?:"|”|″))?/gi;
 

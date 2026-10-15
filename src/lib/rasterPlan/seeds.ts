@@ -72,6 +72,66 @@ export interface SeedOptions {
   minRoomShare?: number;
   /** Square each room to the sketch's long lines (default true; cells.ts). */
   straighten?: boolean;
+  /**
+   * A printed plan on a sheet (picturePlan.ts), not a sketch: keep the rooms
+   * inside the plan's own walls (and, as a lab switch, lift a seed out of the
+   * furniture its name is printed on). Off for sketches, which read right without it.
+   */
+  sheet?: boolean;
+  /** Lab switches for the two sheet rules (evals only). */
+  sheetRules?: { confine?: boolean; escape?: boolean };
+}
+
+/** 8-connected components of the ink: a building's walls hang together; a legend, a logo, a title block are islands. */
+function inkComponents(wall: Uint8Array, W: number, H: number): Int32Array {
+  const comp = new Int32Array(W * H);
+  let next = 0;
+  const stack: number[] = [];
+  for (let s = 0; s < W * H; s++) {
+    if (!wall[s] || comp[s]) continue;
+    comp[s] = ++next;
+    stack.push(s);
+    while (stack.length) {
+      const i = stack.pop()!;
+      const x = i % W, y = (i / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx;
+        if (wall[j] && !comp[j]) {
+          comp[j] = next;
+          stack.push(j);
+        }
+      }
+    }
+  }
+  return comp;
+}
+
+/** 4-connected components of the free floor (inside `inside`), with their sizes. */
+function floorComponents(wall: Uint8Array, inside: (i: number) => boolean, W: number, H: number): { comp: Int32Array; size: number[] } {
+  const comp = new Int32Array(W * H);
+  const size = [0];
+  const stack: number[] = [];
+  for (let s = 0; s < W * H; s++) {
+    if (wall[s] || comp[s] || !inside(s)) continue;
+    const id = size.length;
+    size.push(0);
+    comp[s] = id;
+    stack.push(s);
+    while (stack.length) {
+      const i = stack.pop()!;
+      size[id]++;
+      const x = i % W, y = (i / W) | 0;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) {
+        if (j >= 0 && !wall[j] && !comp[j] && inside(j)) {
+          comp[j] = id;
+          stack.push(j);
+        }
+      }
+    }
+  }
+  return { comp, size };
 }
 
 const OUTSIDE = -1;
@@ -215,6 +275,90 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     return i;
   };
 
+  /**
+   * A printed sheet (options.sheet). The plan is the ink island nearest most
+   * seeds; everything beyond its frame is outside, held there by an outside
+   * ring, so a hall open at the entrance stops at the plan instead of filling
+   * the paper. A seed whose floor is a small pocket apart from the main floor
+   * sits on furniture its name is printed on ("Sovrum 1" on the bed): it is
+   * lifted to the nearest point of the main floor.
+   */
+  const confineToPlan = (at: (number | null)[]): (number | null)[] => {
+    const comp = inkComponents(wall, W, H);
+    const votes = new Map<number, number>();
+    const R = Math.round(0.04 * S);
+    for (const i of at) {
+      if (i == null) continue;
+      const x0 = i % W, y0 = (i / W) | 0;
+      let best = 0, bd = Infinity;
+      for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
+        const xx = x0 + dx, yy = y0 + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const c = comp[yy * W + xx];
+        const d = dx * dx + dy * dy;
+        if (c && d < bd) {
+          bd = d;
+          best = c;
+        }
+      }
+      if (best) votes.set(best, (votes.get(best) ?? 0) + 1);
+    }
+    // Measured 2026-10-15 over the ten sale plans (total inside ±25 % of the written flat area):
+    // confine 4/6 and it stops the 170 m² leak in 07; escape 1/6 — lifting a seed off the bed
+    // let neighbours take the room. Escape stays off until a per-room facit says otherwise.
+    const rules = { confine: true, escape: false, ...options.sheetRules };
+    const plan = [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (!plan) return at;
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let i = 0; i < N; i++) {
+      if (comp[i] !== plan) continue;
+      const x = i % W, y = (i / W) | 0;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    const m = Math.max(2, r0 * 2);
+    x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(W - 1, x1 + m); y1 = Math.min(H - 1, y1 + m);
+    if (!rules.confine) { x0 = 0; y0 = 0; x1 = W - 1; y1 = H - 1; }
+    else for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      const onRing = (x === x0 || x === x1 || y === y0 || y === y1) && x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      if (onRing && !wall[i]) start(i, OUTSIDE);
+      else if (x < x0 || x > x1 || y < y0 || y > y1) wall[i] = 1;
+    }
+    const inside = (i: number) => {
+      const x = i % W, y = (i / W) | 0;
+      return x > x0 && x < x1 && y > y0 && y < y1;
+    };
+    const floor = floorComponents(wall, inside, W, H);
+    const count = new Map<number, number>();
+    for (const i of at) if (i != null && floor.comp[i]) count.set(floor.comp[i], (count.get(floor.comp[i]) ?? 0) + 1);
+    const main = [...count.entries()].sort((a, b) => b[1] - a[1] || floor.size[b[0]] - floor.size[a[0]])[0]?.[0];
+    if (!main || !rules.escape) return at;
+    return at.map((i) => {
+      if (i == null) return i;
+      const c = floor.comp[i];
+      if (c === main || floor.size[c] * 6 > floor.size[main]) return i;
+      // Ring outward from the seed until the main floor is met.
+      const x0s = i % W, y0s = (i / W) | 0;
+      for (let r = 1; r < S; r++) {
+        let hit: number | null = null, hd = Infinity;
+        for (let dy = -r; dy <= r; dy++) for (const dx of Math.abs(dy) === r ? Array.from({ length: 2 * r + 1 }, (_, k) => k - r) : [-r, r]) {
+          const xx = x0s + dx, yy = y0s + dy;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+          const j = yy * W + xx;
+          if (floor.comp[j] === main && dx * dx + dy * dy < hd) {
+            hd = dx * dx + dy * dy;
+            hit = j;
+          }
+        }
+        if (hit != null) return hit;
+      }
+      return i;
+    });
+  };
+
   // label: 0 = none yet, OUTSIDE, or seed index + 1 (rooms numbered later).
   const label = new Int32Array(N);
   const cost = new Float64Array(N).fill(Infinity);
@@ -230,8 +374,9 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     const i = y * W + x;
     if (!wall[i]) start(i, OUTSIDE);
   }
-  seeds.forEach((s, k) => {
-    const j = snap(Math.round(s.x), Math.round(s.y));
+  let snapped = seeds.map((s) => snap(Math.round(s.x), Math.round(s.y)));
+  if (options.sheet) snapped = confineToPlan(snapped);
+  snapped.forEach((j, k) => {
     if (j != null) start(climb(j), k + 1);
   });
   while (heap.size) {
