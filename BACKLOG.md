@@ -14297,7 +14297,7 @@ Vakt: unit `library.test` (nya id:n), e2e: skriv 7 mm tjocklek, kaplistan visar 
 
 ---
 id: cabinet-front-as-rows
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, kitchen, pelare-basal, pelare-visuell, fable-beslut]
 created: 2026-10-15
@@ -14323,6 +14323,16 @@ topplåda, 80-skåp med två fronter på höjden i stället för två dörrar. I
 
 Vakt: unit på rad-upplösningen (makron, resthöjd, låst höjd), e2e: välj Lådor, Anpassa till 2 rader + topplåda,
 dra skarven i väggvyn, Ångra.
+
+**Klart 15 okt (arbetshästen).** `grammar/frontRows.ts` (`macroRows`, `resolveRows`: satt höjd låst, resten delas
+lika, sista raden tar resten, ingen rad under 80 mm; `macroOf`, `drawerCount`). `metadata.front = { rows }`,
+strängvärdet läses som sitt makro (`objectGrammarContext.frontRows`). `rules.ts`: `rowFronts` ritar rad för rad
+(låda = band med handtag mitt på, dörrar = stående paneler), `frontRowsOf`, `frontHeightOf`; 3D-fronterna följer
+(samma `elevationPrims`). Obs: Lådor-chipet ger nu tre LIKA lådor (förut 20/40/40). Objektdetaljer: chipsen kvar,
+lyser inte när raderna är egna; "Anpassa raderna" ⇒ `FrontRowsEditor` (Låda/Dörrar, 1/2 dörrar, ta bort, lägg till,
+inga höjdsiffror). Väggvyn: `ElevationFrontJoints` — grepp på skarvarna på markerat skåp, drag = raden ovanför låses
+(50 mm-steg, Cmd fritt), raden under ger; ett ångrasteg. Mängder: "Lådor i skåpen N st". Vakt: unit
+`frontRows.test.ts` (5); e2e `planner-cabinet-front-rows.spec.ts`.
 
 ---
 id: ceiling-objects-hang-from-ceiling

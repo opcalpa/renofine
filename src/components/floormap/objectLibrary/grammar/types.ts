@@ -96,6 +96,18 @@ export const HANDLE_STYLES: HandleStyle[] = ['bar', 'knob', 'none'];
 export type CabinetFront = 'doors' | 'drawers' | 'drawerDoors';
 export const CABINET_FRONTS: CabinetFront[] = ['doors', 'drawers', 'drawerDoors'];
 
+/**
+ * A base cabinet's face as rows from the top: a drawer, or a row of doors.
+ * The three fronts above are starting points that write rows; a row without
+ * `heightMM` shares what the set rows leave, and `doors` missing = from the
+ * width (one per 600). Stored as `metadata.front = { rows }`.
+ */
+export interface FrontRow {
+  kind: 'drawer' | 'doors';
+  heightMM?: number;
+  doors?: number;
+}
+
 /** What a custom box is made of — the worktop's vocabulary; a painted board by default. */
 export type BoxMaterial = SlabMaterial;
 export const BOX_MATERIALS: readonly BoxMaterial[] = SLAB_MATERIALS;

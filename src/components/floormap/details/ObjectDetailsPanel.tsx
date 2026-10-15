@@ -24,7 +24,9 @@ import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
-import { cabinetFront, frontIsChoice, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
+import { cabinetFront, frontHeightOf, frontIsChoice, frontRowsOf, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
+import { macroOf } from '../objectLibrary/grammar/frontRows';
+import { FrontRowsEditor } from './FrontRowsEditor';
 import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
 import { MIN_TYPED_MM, isSizedObject, objectSize, objectSizeUpdates, plinthUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
@@ -285,6 +287,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const size = shape ? objectSize(shape) : null;
   const close = () => useEditorUiStore.getState().setObjectDetailsId(null);
   const panelRef = useRef<HTMLElement>(null);
+  // "Anpassa raderna" opened for this object: the row list shows before the first change.
+  const [customFront, setCustomFront] = useState<string | null>(null);
   // "Samma kulör på de andra …?" after a colour change; another object drops it.
   const [offer, setOffer] = useState<SiblingOffer | null>(null);
   useEffect(() => setOffer(null), [id]);
@@ -409,6 +413,9 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const frontDims = { w: size.width, d: size.height ?? 0 };
   const frontChoice = frontIsChoice(def?.grammar, frontDims, look);
   const front = cabinetFront(def?.grammar, frontDims, look);
+  const frontH = frontHeightOf(def?.grammar, size.height ?? 0, look);
+  const ownRows = look.frontRows ?? null;
+  const rows = frontRowsOf(def?.grammar, frontDims, look, frontH);
   const setMeta = (key: 'handle' | 'material' | 'front', value: string | number) =>
     execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, [key]: value } } });
   const plinthChoice = plinthIsChoice(def?.grammar, size.height ?? 0, size.bottom ?? 0);
@@ -579,14 +586,26 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           />
           {offer && <SiblingOfferBar key={offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           {frontChoice && (
-            <Choice
-              label={t('objectDetails.front', 'Front')}
-              options={CABINET_FRONTS.map((f) => ({ value: f, label: t(`objectDetails.fronts.${f}`, f) }))}
-              value={front}
-              onPick={(f) => setMeta('front', f)}
-              disabled={disabled}
-              testPrefix="object-front"
-            />
+            <>
+              <Choice
+                label={t('objectDetails.front', 'Front')}
+                options={CABINET_FRONTS.map((f) => ({ value: f, label: t(`objectDetails.fronts.${f}`, f) }))}
+                value={ownRows ? macroOf(ownRows, frontH) : front}
+                onPick={(f) => setMeta('front', f)}
+                disabled={disabled}
+                testPrefix="object-front"
+              />
+              {/* The chips are starting points; the rows are the front. */}
+              {ownRows || customFront === shape.id ? (
+                <FrontRowsEditor rows={rows} onChange={(next) => execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, front: { rows: next } } } })} disabled={disabled} />
+              ) : (
+                !disabled && (
+                  <button type="button" className="mt-1.5 text-xs text-gray-600 underline" onClick={() => setCustomFront(shape.id)} data-testid="object-front-custom">
+                    {t('objectDetails.frontCustom', 'Anpassa raderna')}
+                  </button>
+                )
+              )}
+            </>
           )}
           {plinthChoice && (
             <Choice

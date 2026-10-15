@@ -8515,7 +8515,14 @@
     "pendantShort": "cuelga {{mm}} del techo",
     "onCeiling": "en el techo",
     "pendant": "Largo del colgante",
-    "ceilingHint": "Fijado al techo, cuelga de la línea del techo en el alzado, sea cual sea su altura."
+    "ceilingHint": "Fijado al techo, cuelga de la línea del techo en el alzado, sea cual sea su altura.",
+    "frontRow": "Fila {{n}}",
+    "frontDrawer": "Cajón",
+    "frontDoors": "Puertas",
+    "frontRemoveRow": "Quitar la fila",
+    "frontAddRow": "Añadir una fila",
+    "frontRowsHint": "La altura de una fila se cambia en el alzado: arrastra la línea entre dos filas.",
+    "frontCustom": "Personalizar las filas"
   },
   "wallDetails": {
     "noPaint": "ninguno elegido",
@@ -8708,7 +8715,8 @@
     "copy": "Copiar cantidades",
     "help": "Contado desde el plano. Si cambias paredes, aberturas o muebles, se recalcula.",
     "railing": "Barandilla",
-    "railingShort": "barandilla"
+    "railingShort": "barandilla",
+    "drawers": "Cajones en los muebles"
   },
   "openingDetails": {
     "niche": "Hornacina",

@@ -85,6 +85,7 @@ import { ElevationFreeObjects } from './elevation/ElevationFreeObjects';
 import { freeObjectsInView } from './elevation/freeObjects';
 import { useElevationSelection } from './elevation/useElevationSelection';
 import { ElevationImportDialog } from './elevation/ElevationImportDialog';
+import { ElevationFrontJoints } from './elevation/ElevationFrontJoints';
 import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
 
 interface RoomElevationViewProps {
@@ -3704,13 +3705,16 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   const direction =
                     viewAlongMm(currentSegment.edge, ahead.center, pixelsPerMm) >= viewAlongMm(currentSegment.edge, here.center, pixelsPerMm) ? 1 : -1;
                   return (
-                    <ElevationResizeHandles
-                      shape={obj}
-                      box={{ x: pos.x, y: pos.y, width: Math.max(pos.width, 20), height: Math.max(pos.height, 20) }}
-                      scale={visualization.effectiveScale}
-                      direction={direction}
-                      wallHeightMM={visualization.wallHeightMM}
-                    />
+                    <>
+                      <ElevationResizeHandles
+                        shape={obj}
+                        box={{ x: pos.x, y: pos.y, width: Math.max(pos.width, 20), height: Math.max(pos.height, 20) }}
+                        scale={visualization.effectiveScale}
+                        direction={direction}
+                        wallHeightMM={visualization.wallHeightMM}
+                      />
+                      <ElevationFrontJoints shape={obj} box={{ x: pos.x, y: pos.y, width: pos.width, height: pos.height }} scale={visualization.effectiveScale} />
+                    </>
                   );
                 })()}
 

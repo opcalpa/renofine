@@ -9220,7 +9220,14 @@
     "pendantShort": "hangs {{mm}} from the ceiling",
     "onCeiling": "on the ceiling",
     "pendant": "Pendant length",
-    "ceilingHint": "Fixed to the ceiling, it hangs from the ceiling line in the wall view, however high the ceiling is."
+    "ceilingHint": "Fixed to the ceiling, it hangs from the ceiling line in the wall view, however high the ceiling is.",
+    "frontRow": "Row {{n}}",
+    "frontDrawer": "Drawer",
+    "frontDoors": "Doors",
+    "frontRemoveRow": "Remove the row",
+    "frontAddRow": "Add a row",
+    "frontRowsHint": "Change a row's height in the wall view: drag the line between two rows.",
+    "frontCustom": "Customise the rows"
   },
   "wallDetails": {
     "noPaint": "none chosen",
@@ -9554,7 +9561,8 @@
     "copy": "Copy quantities",
     "help": "Counted from the drawing. Change walls, openings or cabinets and it recounts.",
     "railing": "Railing",
-    "railingShort": "railing"
+    "railingShort": "railing",
+    "drawers": "Drawers in the cabinets"
   },
   "groupCutList": {
     "outer": "Outer size",

@@ -8515,7 +8515,14 @@
     "pendantShort": "hängt {{mm}} von der Decke",
     "onCeiling": "an der Decke",
     "pendant": "Pendellänge",
-    "ceilingHint": "An der Decke befestigt, hängt in der Wandansicht an der Deckenlinie, egal wie hoch die Decke ist."
+    "ceilingHint": "An der Decke befestigt, hängt in der Wandansicht an der Deckenlinie, egal wie hoch die Decke ist.",
+    "frontRow": "Reihe {{n}}",
+    "frontDrawer": "Schublade",
+    "frontDoors": "Türen",
+    "frontRemoveRow": "Reihe entfernen",
+    "frontAddRow": "Reihe hinzufügen",
+    "frontRowsHint": "Die Höhe einer Reihe änderst du in der Wandansicht: zieh die Linie zwischen zwei Reihen.",
+    "frontCustom": "Reihen anpassen"
   },
   "wallDetails": {
     "noPaint": "keine gewählt",
@@ -8708,7 +8715,8 @@
     "copy": "Mengen kopieren",
     "help": "Aus der Zeichnung gezählt. Änderst du Wände, Öffnungen oder Schränke, wird neu gezählt.",
     "railing": "Geländer",
-    "railingShort": "Geländer"
+    "railingShort": "Geländer",
+    "drawers": "Schubladen in den Schränken"
   },
   "openingDetails": {
     "niche": "Nische",

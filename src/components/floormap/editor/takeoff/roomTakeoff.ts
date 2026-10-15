@@ -16,10 +16,14 @@ import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import type { ObjectCategory } from '../../objectLibrary/types';
 import { wallFrame, openingHeights } from '../geometry/openingGeometry';
 import { pointInPolygon } from '../geometry/pointInPolygon';
-import { getObjectDef, objectPlacement } from '../objects/objectModel';
+import { getObjectDef, objectGrammarContext, objectPlacement } from '../objects/objectModel';
 import { mmToWorld, worldToMm } from '../core/units';
 import { polygonAreaM2, zoneRoomAreas } from '../../utils/floorZones';
 import { isRailing } from '../../utils/wallKind';
+import { frontHeightOf, frontIsChoice, frontRowsOf } from '../../objectLibrary/grammar/rules';
+import { drawerCount } from '../../objectLibrary/grammar/frontRows';
+import { keepsDoors } from '../objects/cabinetDefaults';
+import { objectSize } from '../objects/objectSize';
 
 type Pt = { x: number; y: number };
 type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
@@ -72,6 +76,8 @@ export interface RoomTakeoff {
   railingMm: number;
   openings: Partial<Record<OpeningKind, number>>;
   objects: ObjectCount[];
+  /** Drawers in the room's cabinets: bought one by one, runners and all. */
+  drawers: number;
 }
 
 /** Openings a skirting board stops at; a window leaves the floor alone. */
@@ -210,9 +216,11 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   }
 
   const byDef = new Map<string, ObjectCount>();
+  let drawers = 0;
   for (const o of objects) {
     if (points.length < 3 || !pointInPolygon(objectPlacement(o).center, points)) continue;
     const def = getObjectDef(o)!;
+    drawers += drawersIn(o, def, shapes);
     const row = byDef.get(def.id) ?? { defId: def.id, nameKey: def.nameKey, name: def.name, category: def.category, count: 0 };
     row.count++;
     byDef.set(def.id, row);
@@ -245,6 +253,17 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     corniceMm: Math.round(walledMm),
     railingMm: Math.round(railingMm),
     openings: openingCounts,
+    drawers,
     objects: [...byDef.values()].sort((a, b) => a.category.localeCompare(b.category) || b.count - a.count),
   };
+}
+
+/** The drawers in a cabinet's front, as it is drawn (its own rows, or its chip's). */
+function drawersIn(o: FloorMapShape, def: NonNullable<ReturnType<typeof getObjectDef>>, shapes: FloorMapShape[]): number {
+  if (def.grammar?.kind !== 'cabinet') return 0;
+  const size = objectSize(o);
+  const dims = { w: size.width, d: size.height ?? def.dimensions.height };
+  const ctx = { ...objectGrammarContext(o), keepsDoors: keepsDoors(o, shapes) };
+  if (!frontIsChoice(def.grammar, dims, ctx)) return 0;
+  return drawerCount(frontRowsOf(def.grammar, dims, ctx, frontHeightOf(def.grammar, dims.d, ctx)));
 }

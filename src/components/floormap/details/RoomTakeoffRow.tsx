@@ -79,6 +79,7 @@ export function RoomTakeoffRow({
   for (const o of takeoff.objects) {
     lines.push({ label: t(o.nameKey, o.name), value: `${o.count} ${t('takeoff.pcs', 'st')}` });
   }
+  if (takeoff.drawers > 0) lines.push({ label: t('takeoff.drawers', 'Lådor i skåpen'), value: `${takeoff.drawers} ${t('takeoff.pcs', 'st')}` });
 
   const summary = takeoff.faces.length
     ? `${sqm(takeoff.wallNetSqm)} ${t('takeoff.wallShort', 'vägg')} · ${m(takeoff.skirtingMm)} ${t('takeoff.skirtingShort', 'list')}`

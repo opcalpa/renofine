@@ -8515,7 +8515,14 @@
     "pendantShort": "suspendu à {{mm}} du plafond",
     "onCeiling": "au plafond",
     "pendant": "Longueur de suspension",
-    "ceilingHint": "Fixé au plafond, il pend de la ligne de plafond dans l'élévation, quelle que soit sa hauteur."
+    "ceilingHint": "Fixé au plafond, il pend de la ligne de plafond dans l'élévation, quelle que soit sa hauteur.",
+    "frontRow": "Rang {{n}}",
+    "frontDrawer": "Tiroir",
+    "frontDoors": "Portes",
+    "frontRemoveRow": "Supprimer le rang",
+    "frontAddRow": "Ajouter un rang",
+    "frontRowsHint": "Changez la hauteur d'un rang dans l'élévation : faites glisser la ligne entre deux rangs.",
+    "frontCustom": "Personnaliser les rangs"
   },
   "wallDetails": {
     "noPaint": "aucune choisie",
@@ -8708,7 +8715,8 @@
     "copy": "Copier les quantités",
     "help": "Compté depuis le plan. Modifiez murs, ouvertures ou meubles et tout se recalcule.",
     "railing": "Garde-corps",
-    "railingShort": "garde-corps"
+    "railingShort": "garde-corps",
+    "drawers": "Tiroirs des meubles"
   },
   "openingDetails": {
     "niche": "Niche",

@@ -15,7 +15,8 @@ import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { BoxMaterial, CabinetFront, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
+import type { BoxMaterial, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
+import { macroRows, resolveRows } from './frontRows';
 
 /** Standard plinth height; a cabinet's own `plinthMM` overrides it (0 = legs, no plinth). */
 export const PLINTH_MM = 150;
@@ -33,6 +34,8 @@ export interface GrammarContext {
   material?: BoxMaterial;
   /** A base cabinet's face. Default: from its width (see `cabinetFront`). */
   front?: CabinetFront;
+  /** The face as the user's own rows (frontRows.ts); wins over `front`. */
+  frontRows?: FrontRow[];
   /** Plinth height under a floor unit, mm. Default PLINTH_MM; 0 = none. */
   plinthMM?: number;
   /** A base unit that keeps doors by default: under the sink, in a corner (see cabinetDefaults). */
@@ -219,17 +222,27 @@ export function cabinetFront(spec: GrammarSpec | undefined, dims: GrammarDims, c
   return ctx.front ?? (ctx.bottomMM < 50 && dims.w >= DRAWERS_FROM && !ctx.keepsDoors ? 'drawers' : 'doors');
 }
 
-/** Drawers stacked across the full width; a shallow top drawer, deeper ones under it. Handles lie across. */
-function drawerFronts(w: number, y0: number, frontH: number, count: number, ctx: GrammarContext): Prim[] {
-  const shares = count === 1 ? [1] : count === 2 ? [0.5, 0.5] : [0.2, 0.4, 0.4];
+/** The rows a base cabinet's face has: the user's own, else its chip's. */
+export function frontRowsOf(spec: GrammarSpec | undefined, dims: GrammarDims, ctx: GrammarContext, frontH: number): FrontRow[] {
+  if (frontIsChoice(spec, dims, ctx) && ctx.frontRows?.length) return ctx.frontRows;
+  return macroRows(cabinetFront(spec, dims, ctx), frontH);
+}
+
+/**
+ * The face row by row, as Jossi draws it: a drawer is a band across the full
+ * width with its handle lying across the middle top, a row of doors stands
+ * with handles at the meeting edge.
+ */
+function rowFronts(w: number, frontH: number, rows: FrontRow[], ctx: GrammarContext, cols: number): Prim[] {
   const out: Prim[] = [];
-  let y = y0;
-  shares.forEach((share, i) => {
-    const rh = frontH * share - (i < shares.length - 1 ? GAP : 0);
-    out.push({ t: 'rect', x: 0, y, w, h: rh, line: 'outline', fill: 'tone' });
-    out.push(...handlePrim(ctx.handle, w / 2, y + Math.min(60, rh * 0.25), Math.min(320, w * 0.4), true));
-    y += rh + GAP;
-  });
+  for (const r of resolveRows(rows, frontH)) {
+    if (r.kind === 'drawer') {
+      out.push({ t: 'rect', x: 0, y: r.y, w, h: r.h, line: 'outline', fill: 'tone' });
+      out.push(...handlePrim(ctx.handle, w / 2, r.y + Math.min(60, r.h * 0.25), Math.min(320, w * 0.4), true));
+    } else {
+      out.push(...doorFronts(w, r.h, r.doors ?? cols, ctx).map((p) => shiftY(p, r.y)));
+    }
+  }
   return out;
 }
 
@@ -260,21 +273,21 @@ function shiftY(p: Prim, dy: number): Prim {
 
 const hasPlinth = (h: number, ctx: GrammarContext, wanted = true) => wanted && plinthOf(ctx) > 0 && ctx.bottomMM < 50 && h >= 500;
 
+/** The height the fronts share: the cabinet less its plinth. */
+export function frontHeightOf(spec: GrammarSpec | undefined, h: number, ctx: GrammarContext): number {
+  if (spec?.kind !== 'cabinet') return h;
+  return h - (hasPlinth(h, ctx, spec.plinth ?? true) ? plinthOf(ctx) : 0);
+}
+
 export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx: GrammarContext = FLOOR): Prim[] {
   switch (spec.kind) {
     case 'cabinet': {
       const plinth = hasPlinth(h, ctx, spec.plinth ?? true);
       const frontH = h - (plinth ? plinthOf(ctx) : 0);
       const doors = doorsFor(w, spec.doors);
-      const front = cabinetFront(spec, { w, d: h }, ctx);
       const out: Prim[] = [box(w, h, { fill: undefined })];
       if (ctx.cutouts?.length) out.push(...frontsAround(w, frontH, doors, ctx, ctx.cutouts));
-      else if (front === 'drawers') out.push(...drawerFronts(w, 0, frontH, frontH >= 600 ? 3 : 2, ctx));
-      else if (front === 'drawerDoors') {
-        const top = Math.min(200, frontH * 0.22);
-        out.push(...drawerFronts(w, 0, top, 1, ctx));
-        out.push(...doorFronts(w, frontH - top - GAP, doors, ctx).map((p) => shiftY(p, top + GAP)));
-      } else out.push(...doorFronts(w, frontH, doors, ctx));
+      else out.push(...rowFronts(w, frontH, frontRowsOf(spec, { w, d: h }, ctx, frontH), ctx, doors));
       if (plinth) out.push(...plinthPrims(w, h, ctx));
       if (spec.code && !ctx.cutouts?.length) out.push({ t: 'code', x: w / doors / 2, y: frontH / 2, code: spec.code });
       return out;

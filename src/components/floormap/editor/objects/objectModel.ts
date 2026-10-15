@@ -21,6 +21,7 @@ import {
 } from '../../objectLibrary';
 import { CUSTOM_BOX, CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
 import { mmToWorld, worldPerMm } from '../core/units';
+import { isFrontRows } from '../../objectLibrary/grammar/frontRows';
 
 export interface Point {
   x: number;
@@ -192,6 +193,8 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     handle: HANDLE_STYLES.includes(handle as HandleStyle) ? (handle as HandleStyle) : undefined,
     material: isSlabMaterial(material) ? material : undefined,
     front: CABINET_FRONTS.includes(front as CabinetFront) ? (front as CabinetFront) : undefined,
+    // The user's own rows (`{ rows }`); an older string value is its chip's macro.
+    frontRows: isFrontRows(front) ? front.rows : undefined,
     plinthMM: typeof shape.metadata?.plinthMM === 'number' && shape.metadata.plinthMM >= 0 ? shape.metadata.plinthMM : undefined,
   };
 }

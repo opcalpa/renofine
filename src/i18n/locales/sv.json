@@ -9220,7 +9220,14 @@
     "pendantShort": "hänger {{mm}} från taket",
     "onCeiling": "i taket",
     "pendant": "Pendellängd",
-    "ceilingHint": "Sitter i taket och hänger från taklinjen i väggvyn, hur högt taket än är."
+    "ceilingHint": "Sitter i taket och hänger från taklinjen i väggvyn, hur högt taket än är.",
+    "frontRow": "Rad {{n}}",
+    "frontDrawer": "Låda",
+    "frontDoors": "Dörrar",
+    "frontRemoveRow": "Ta bort raden",
+    "frontAddRow": "Lägg till en rad",
+    "frontRowsHint": "Höjden på en rad ändrar du i väggvyn: dra linjen mellan två rader.",
+    "frontCustom": "Anpassa raderna"
   },
   "wallDetails": {
     "noPaint": "ingen vald",
@@ -9554,7 +9561,8 @@
     "copy": "Kopiera mängderna",
     "help": "Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om.",
     "railing": "Räcke",
-    "railingShort": "räcke"
+    "railingShort": "räcke",
+    "drawers": "Lådor i skåpen"
   },
   "groupCutList": {
     "outer": "Yttermått",
