@@ -11637,6 +11637,9 @@ master rätt), H1 rummen på rätt plats men (1) trappsteg där två rum möts p
 (säng + garderob) gör hack, (3) 1–3 av ~10 dörrar hamnar i väggarna, (4) WC:t blir litet (toaletten fyller
 det). NÄSTA: räta rummens kanter mot skissens långa bläcklinjer (linjedetektorns segment finns redan) — löser
 1 och 2; dörrar: sök dörrlinjen mot väggen med 300 mm tolerans i stället för 150. Inte i appen än.
+**Steg 3 BESLUTAT 15 okt (Fable):** bildvägen in i appen som steg 2 i importens stege, med frön ur PDF:ens textlager när det
+finns, skalstege och grind över korpusen — se `import-doorless-thin-wall-plans`. Tryckta planer går INTE längre bara
+linjevägen: 05/06 som skärmbild gav 8/8 och 9/9 rum.
 **Steg 2b KANTRÄTNING KLAR 2026-10-12 (Opus):** `src/lib/rasterPlan/cells.ts` (`squareRoomsToLines`): arket
 delas i celler längs varje långt axelparallellt bläckstreck (linjedetektorn, minLen 5 %, utan streckade/diagonaler),
 varje cell går till rummet som äger mest av dess GOLV (möbler ifyllda — rösten på tillväxtens etiketter gjorde
@@ -14922,3 +14925,48 @@ Sovrum 2, Bad och Sovrum 3 växer bara delvis. Ytorna fel i båda: en bild sakna
 SÄGER skalan ("1:100/A3") eller m² per rum ("Sovrum 1 ca 11 m²"). **Bildkedjan finns bara i evals**: appens "Låt AI läsa
 av den" kör den äldre `AIFloorPlanImport`. PDF-vägen på samma filer (klassaren): 05 ⇒ 0 rum; övriga 2–11 "rum" med okänd
 kvalitet. Slutsats att pröva: en PDF som vektorläsaren ger upp på kan gå bildvägen automatiskt.
+
+**BESLUT (Fable 15 okt sen kväll): importen är en STEGE, aldrig ett nej.** Carls krav: snabbt något att jobba vidare
+på, inte 100 % rätt; foton av handskisser, skärmbilder och PDF:er med text och dekor runt om. Principen: varje steg ger
+något man själv kunde ritat (CLAUDE.md), och varje steg SÄGER vad det är.
+
+1. **Linjeläsaren först** (vektor-PDF med symboler: Jossi, rev A/E). Exakt när den träffar. Ger den < 2 rum är det inte
+   ett slut, utan nästa steg: "Jag hittar inga rum med linjerna; jag läser den som bild i stället." Ingen ny fråga.
+2. **Bildvägen med frön** (`rasterPlan/seeds.ts` + `toPlanWalls`, samma commit-väg som PDF). Fröna = rumsnamnen:
+   **ur PDF:ens textlager när det finns** (05 har 115 textposter med exakta lägen; gratis, deterministiskt, samma
+   ordlista som `roomType.ts`), annars ur synmodellen (skärmbild, foto). Frön bara ur ord som ÄR rumsnamn eller
+   "ca NN m²"-rader, och bara inom planens kluster (`mainPlan.ts`): då försvinner skräprummen "Lazuli", "PLANRITNING",
+   "RH ca 2300" utan att fråga modellen om mer än den kan svara på. Öppningar = där två rum möts utan bläck ⇒
+   `passage` (öppning utan blad, byts till dörr i Öppningsdetaljer). Carls "inga dörrar men öppningar" är alltså redan
+   bildvägens grammatik; ingen ny dörregel i linjeläsaren behövs (experimentet 15 okt backas för gott).
+3. **Skalet** när inga namn går att läsa: ett frö i planens mitt ⇒ hela golvet som ETT rum "Rum 1" + väggarna runt.
+   Användaren delar med "Dela rum" (finns). Det är Carls "ta in skalet" och det är ritbart för hand.
+4. **Bara underlag** när inte ens ett golv går att sluta: som i dag, med Rita av / Sätt skalan.
+
+**Skalan på en bild** (i dag: 15 m-antagande ⇒ alla ytor fel): stege även här. (a) summan "ca 89 m²" i rubrik eller
+filnamn mot summan av inomhusrummens pixlar — ETT tal, en faktor, står på varje svensk säljplan; (b) m² per rum i
+etiketterna, median över rummen; (c) skalstock ("0 1 2 3 4 5 m"); (d) dörrbredd ≈ 850 mm som svag prior; (e) annars
+15 m + raden "måtten är gissade" och "Sätt skalan" erbjuds direkt efteråt. "1:100/A3" räcker INTE för en skärmbild
+(pappersstorleken är borta); för en PDF-sida gör den det (`scaleText.ts`).
+
+**Ärlighet i bekräftelsen** (`importFindings`): "Läst som bild: 8 rum, väggarna ungefärliga, måtten ur '89 m²'." Allt
+får `importId` så "Ta bort allt" och Ångra fungerar som i dag.
+
+**Grind före automatik (SIL):** bildvägen blir automatiskt steg 2 först när korpusen säger ja: 01–10 i `Renomate Random/
+Floor plans` + 05/06 som PNG + `testfall/hand/` med facit (rumsnamn på rätt plats ≥ 80 %, skräprum ≤ 1, yta ±25 % när
+skalkälla a–c finns). Tills dess ligger den bakom knappen "Låt AI läsa av den" (som byter från gamla
+`AIFloorPlanImport` till den här kedjan). Säljplanerna 01–04/07–10 är OMÄTTA på bildvägen: det är grindens jobb.
+
+**Motbevisförsök:** (1) Räcker linjeläsaren om den lär sig glipor? Nej: 05 gav 2 rum efter det, väggarna läcker ändå;
+fröna separerar rummen med namnen, inte med väggarna. (2) Dubbelbygge mot `raster-import-hand-drawn-seeded-growth`?
+Nej: det ÄR dess steg 3, med två tillägg (frön ur textlagret, skalstegen) och en ändring (tryckta planer går inte
+längre bara linjevägen). (3) Blir det en "AI-gissning" som Carl avfärdat förut? Nej: modellen får bara frågan den kan
+svara på (vilka namn, ungefär var), geometrin kommer ur bläcket och väggarna ur vår egen byggare. (4) Foton: kedjan är
+byggd för skisser men foton (perspektiv, ljus, skuggor) är omätta — **Carl: lägg 3–5 riktiga foton av handskisser i
+`Renomate Random/Floor plans/foton/` innan något trimmas mot dem.**
+
+**Bygg (arbetshästen):** (1) `lib/pictureImport.ts`: rasterisera → frön (textlager | synmodell | mittfrö) → seedRooms →
+toPlanWalls → samma commit som vektor; eval `run-picture-import.mjs` över korpusen med facit. (2) "Låt AI läsa av den" →
+kedjan; bekräftelsen med ärlighetsraden. (3) Skalstegen a–e. (4) Automatiskt steg 2 när grinden är grön. (5) Foton när
+Carls bilder finns. Vakt: unit på fröfiltret (ordlista + kluster) och skalstegen; e2e: 05 som PDF ⇒ rum med namn,
+"Ta bort allt" ⇒ tomt.
