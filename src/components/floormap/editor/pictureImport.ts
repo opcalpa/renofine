@@ -1,0 +1,99 @@
+/**
+ * The picture rung in the app (BACKLOG import-doorless-thin-wall-plans): a
+ * PDF page the line reader found no rooms in, read as a picture. The page's
+ * own text gives the room names (no model, no cost); the rooms grow out of the
+ * rendered page (`readPicturePlan`). The result is shaped as a ScaleCandidate
+ * in PIXEL units, so it lands through `commitVectorImport` like any import:
+ * one undo step, listed under Visning, "Ta bort allt" works.
+ */
+import { rasterizePdfPage } from '@/lib/pdfRaster';
+import type { VectorPage } from '@/lib/vectorPlan/readPdfPage';
+import type { RoomLabel } from '@/lib/vectorPlan/labels';
+import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
+import { scalesFromText } from '@/lib/vectorPlan/scaleText';
+import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
+import { roomTypeFromName } from '../utils/roomType';
+
+/** Render resolution: enough for a 1:100 sale plan's walls, light enough to grow rooms on in the tab. */
+const PICTURE_DPI = 100;
+
+export interface PictureCandidate {
+  candidate: ScaleCandidate;
+  /** The room names as labels, in the candidate's (pixel) units. */
+  labels: RoomLabel[];
+  /** Pixels per PDF point: the underlay's size in the candidate's units. */
+  pxPerPt: number;
+  scaleSource: ScaleSource;
+  names: string[];
+  totalM2: number;
+}
+
+async function decode(file: File): Promise<{ width: number; height: number; data: Uint8ClampedArray } | null> {
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(bitmap, 0, 0);
+  const { data } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+  return { width: bitmap.width, height: bitmap.height, data };
+}
+
+/** Null when the page has fewer than two room names to grow from. */
+export async function readPageAsPicture(
+  bytes: Uint8Array,
+  pageNumber: number,
+  page: VectorPage,
+  fileName: string,
+): Promise<PictureCandidate | null> {
+  const widthPx = Math.round((page.lines.width * PICTURE_DPI) / 72);
+  const raster = await rasterizePdfPage(new File([bytes.slice()], fileName, { type: 'application/pdf' }), pageNumber, widthPx);
+  if (!raster) return null;
+  const img = await decode(raster.file);
+  if (!img) return null;
+  const pxPerPt = img.width / page.lines.width;
+  const texts = page.labels.map((l) => ({ text: l.text, x: l.x * pxPerPt, y: l.y * pxPerPt }));
+  const seeds = seedsFromTexts(texts, img.width, img.height);
+  if (seeds.length < 2) return null;
+  const written = scalesFromText(page.labels.map((l) => l.text))[0];
+  const picture = readPicturePlan(img, seeds, {
+    writtenMmPerPx: written ? ((25.4 / 72) * written) / pxPerPt : null,
+    totalM2: totalM2FromTexts([...page.labels.map((l) => l.text), fileName]),
+  });
+  if (!picture.rooms.length) return null;
+  const k = picture.scale.mmPerPx;
+  const line = (l: { x1: number; y1: number; x2: number; y2: number }) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
+  const rooms = picture.rooms.map((r) => ({
+    points: r.points,
+    areaMm2: r.m2 * 1e6,
+    ...(roomTypeFromName(r.name) === 'balcony' ? { kind: 'balcony' as const } : {}),
+  }));
+  const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');
+  const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
+  return {
+    candidate: {
+      scale: 0,
+      mmPerUnit: k,
+      result: {
+        walls: [],
+        doors: picture.plan.doors.map(line),
+        passages: picture.plan.passages.map(line),
+        rooms,
+        fixtures: [],
+        bodies: [],
+      },
+      plausibleRooms: rooms.length,
+      plausibleDoors: picture.plan.doors.length,
+      totalM2,
+      plausibleTotal: true,
+      moduleHits: 0,
+      moduleSides: 0,
+    },
+    labels: seeds.map((s) => ({ text: s.name, x: s.x, y: s.y })),
+    pxPerPt,
+    scaleSource: picture.scale.source,
+    names: picture.rooms.filter((r) => !r.unnamed).map((r) => r.name),
+    totalM2,
+  };
+}

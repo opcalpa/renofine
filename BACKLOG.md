@@ -14965,6 +14965,19 @@ svara på (vilka namn, ungefär var), geometrin kommer ur bläcket och väggarna
 byggd för skisser men foton (perspektiv, ljus, skuggor) är omätta — **Carl: lägg 3–5 riktiga foton av handskisser i
 `Renomate Random/Floor plans/foton/` innan något trimmas mot dem.**
 
+**Steg 1–2 byggda 15 okt kväll (arbetshästen):** `lib/rasterPlan/picturePlan.ts` (frön ur korta rumsnamn inom planens
+kluster, "Bad/"+"Tvätt" ihop, m² ur "ca 11 m²", skalstege skriven > m² per rum > lägenhetens yta > gissning, läckspärr) +
+`seedRooms({ sheet })` (rummen hålls inom planens bläckö). Eval `evals/run-picture-import.mjs` (kör med `npx tsx`):
+Lazuli 7/7 namngivna rum, 4 av 6 säljplaner inom ±25 % av skriven yta. Möbelregeln (lyft fröet ur sängen) mätt 1 av 6 och
+avstängd (`sheetRules.escape`). I appen: dialogens "hittar inga rum"-läge läser PDF-sidan som bild med textlagrets
+namn (ingen AI, ingen kostnad) och föreslår "Som bild hittar jag 7 rum: … Måtten följer skalan som står på ritningen"
+→ "Lägg in 7 rum som förslag" (`editor/pictureImport.ts`, `PictureSuggestion.tsx`, landar via `commitVectorImport`: ett
+ångrasteg, under Visning). Verifierat som gäst i demot: Lazuli ⇒ 7 rum, 35 väggar, 70 m², altan som uteplats, Ångra ⇒ 0.
+Labbtest `evals/lab/zz-lab-picture.spec.ts` (Carls PDF ligger utanför repot). Fixar: "1:100/A3" lästes inte, "m²" matchade
+aldrig. **Kvar:** skärmbild/foto (namn ur synmodellen kräver en edge-funktion; "Låt AI läsa av den" kör fortfarande gamla
+`AIFloorPlanImport`), skalet som ett rum när inga namn finns, rum-för-rum-facit för grinden (06: sovrummen växer bara i
+sängen), 04 (flera lägenheter på ett blad), skalsteg c–d (skalstock, dörrbredd).
+
 **Bygg (arbetshästen):** (1) `lib/pictureImport.ts`: rasterisera → frön (textlager | synmodell | mittfrö) → seedRooms →
 toPlanWalls → samma commit som vektor; eval `run-picture-import.mjs` över korpusen med facit. (2) "Låt AI läsa av den" →
 kedjan; bekräftelsen med ärlighetsraden. (3) Skalstegen a–e. (4) Automatiskt steg 2 när grinden är grön. (5) Foton när

@@ -54,6 +54,7 @@ import { ElevationSheetChoice } from './ElevationSheetChoice';
 import { commitVectorImport, previewVectorImport } from './vectorImport';
 import { floorsSkipped, hasFloorPatterns, importFindings, skippedElKinds, skippedKinds } from './importFindings';
 import { ImportFindingsList } from './ImportFindingsList';
+import { PictureSuggestion } from './PictureSuggestion';
 import { commitFloorOverlay, previewFloorOverlay } from './sheetOverlay';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -360,12 +361,24 @@ export const VectorImportDialog = ({
             </div>
           </div>
         ) : kind === 'none' ? (
-          <p className="text-sm" data-testid="drawing-kind-none">
-            {t(
-              'floormap.drawingImport.none',
-              'Jag hittar varken rum eller väggvyer i ritningen. Det händer när väggarna är fyllda ytor eller när dörrarna bara är glipor i väggen, och sådana ritningar kan jag inte läsa än. Lägg den som underlag, så kan du rita av den.'
+          <div className="space-y-3">
+            <p className="text-sm" data-testid="drawing-kind-none">
+              {t(
+                'floormap.drawingImport.none',
+                'Jag hittar varken rum eller väggvyer i ritningen. Det händer när väggarna är fyllda ytor eller när dörrarna bara är glipor i väggen, och sådana ritningar kan jag inte läsa än. Lägg den som underlag, så kan du rita av den.'
+              )}
+            </p>
+            {source && page && (
+              <PictureSuggestion
+                source={source}
+                page={page}
+                projectId={projectId}
+                viewCenter={viewCenter}
+                roomFallbackName={roomFallbackName}
+                onDone={onClose}
+              />
             )}
-          </p>
+          </div>
         ) : kind === 'elevation' && source ? (
           <ElevationSheetChoice views={views?.views ?? []} bytes={source.bytes} name={source.name} onDone={onClose} />
         ) : (

@@ -2639,6 +2639,18 @@
       "hint": "Klicka där linjen börjar och där den slutar, från vägg till vägg. Rummet blir två, utan att en vägg byggs.",
       "done": "Rummet är delat i två",
       "notClosed": "Linjen ligger kvar, men den når inte vägg till vägg: dra den från en vägg till en annan för att dela rummet."
+    },
+    "pictureImport": {
+      "reading": "Jag läser den som bild i stället, med rumsnamnen som står på den …",
+      "scaleWritten": "Måtten följer skalan som står på ritningen.",
+      "scaleRooms": "Måtten följer ytorna som står i rummen.",
+      "scaleTotal": "Måtten följer lägenhetens yta som står på ritningen.",
+      "scaleGuess": "Måtten är gissade: sätt skalan efteråt genom att klicka på något du vet längden på.",
+      "undo": "Rum ur ritningen som bild",
+      "added": "Lade in {{rooms}} rum och {{walls}} väggar som förslag. Dra i väggarna där de inte stämmer.",
+      "found": "Som bild hittar jag {{count}} rum: {{names}}.",
+      "rough": "Väggarna blir ungefärliga, ett förslag att justera.",
+      "confirm": "Lägg in {{count}} rum som förslag"
     }
   },
   "canvas": {

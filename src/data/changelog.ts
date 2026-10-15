@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-10-15 ──
   {
     date: "2026-10-15",
+    title: "Ritningar som linjerna inte räcker till läses som bild",
+    description: "När Renofine inte hittar rummen i en PDF, till exempel en arkitektplan där dörrarna bara är glipor i väggen, läser den sidan som en bild i stället, med rumsnamnen som står på den. Du får ett förslag som \"Som bild hittar jag 7 rum: Badrum, Kök, Hall …\", får veta varifrån måtten kommer, och kan lägga in rummen med ett klick och justera väggarna efteråt. Ett filnamn med å, ä eller ö stoppar inte längre uppladdningen.",
+    tags: ["Canvas", "Import", "Förbättring"],
+  },
+  {
+    date: "2026-10-15",
     title: "Dina priser på det du ritat",
     description: "Under Mängder i ett rum står nu golv, vägg, golvlist och varje sak du ritat med antal och en ruta för ditt à-pris ex moms. Skriver du ett pris sparas det i firmans prislista, så nästa projekt redan är prissatt, och rummet visar vad det kostar. I offerten och fakturan följer priset med när du hämtar antalet ur ritningen; ett pris du redan skrivit på raden ändras aldrig.",
     tags: ["Canvas", "Offert", "Nyhet"],
