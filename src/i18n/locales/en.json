@@ -9721,5 +9721,21 @@
     "auto": "One per 400 mm",
     "setHint": "The count stays when the track gets longer or shorter; the spacing is recalculated.",
     "autoHint": "Follows the length: one spot per 400 mm. Change the count and it stays."
+  },
+  "articles": {
+    "title": "With your prices",
+    "exVat": "unit price excl. VAT",
+    "floor": "Floor",
+    "wall": "Wall",
+    "skirting": "Skirting",
+    "sum": "Total excl. VAT",
+    "unpriced": "{{count}} rows have no price. Type a price and it is saved in your price list, and follows you to the next project and the quote.",
+    "help": "The prices live in your price list and follow you to the next project and the quote.",
+    "badPrice": "Write the price as a number, for example 450",
+    "cleared": "The price for {{name}} is removed from the price list",
+    "saved": "{{name}}: {{price}} saved in the price list",
+    "saveFailed": "Could not save the price",
+    "pricePlaceholder": "price",
+    "priceFor": "Price for {{name}}, SEK excl. VAT"
   }
 }

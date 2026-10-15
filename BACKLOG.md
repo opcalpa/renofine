@@ -14863,6 +14863,21 @@ nästa kök är redan prissatt.
 **Carl avgör:** ja/nej till modellen, och två val: (a) firma först, profil som reserv (rekommenderat); (b) `hours_per_unit`
 på artikeln (rekommenderat, det är Bygglets artikelbegrepp).
 
+**Carl 15 okt: ja, båda valen. Steg 1–4 byggda samma kväll (arbetshästen):** migration `20261015180000_price_items.sql`
+(APPLICERAD; ägare firma xor profil, unik nyckel per ägare via två partiella index, RLS via `my_company_ids()` /
+`get_user_profile_id()`). `lib/priceListCore.ts` (ren: nycklar, rad = antal × pris i hela kronor, osatt pris räknas som
+"saknar pris", aldrig 0 kr) + `lib/priceList.ts` (vems lista: projektets firma → personens firma → personen själv;
+`usePriceList`). Mängder → "Med dina priser" (`details/RoomArticles.tsx`): golv, vägg netto, golvlist och varje
+objektsort med antal och en prisruta; skrivet pris sparas i listan, summa ex moms, bara för proffs (`useIsProfessional`),
+aldrig i demot. Offert och faktura: "Antal ur ritningen" sätter à-priset ur listan när raden saknar pris; ett pris som
+står på raden skrivs aldrig över. **Verifierat:** RLS mot tabellen med testkonton (medlem läser/skriver firmans rad,
+utomstående ser 0 och nekas skriva/ändra, enmansfirma egen rad, dubblett nekas), allt rullat tillbaka; inloggad som pmfull
+i appen: pris 300 på golvet → "30,5 m² × 300 kr = 9 156 kr", offertens Golv-knapp ⇒ antal 30,5 + à-pris 300; testdata
+borttagen. Unit `priceList.test.ts` (3), golden 49/49, `planner-room-takeoff` grön.
+**Kvar:** (5) sidan Prislista (lista/redigera alla, CSV från Bygglet), `hours_per_unit` i UI:t, SmartEstimate läser
+artikeln, de/fr/es-översättning. **Sett på vägen (ej rört):** i offerten kan "Välj rum" på sista raden hamna under den
+fastsittande summarutan när raden ligger längst ner i fönstret; scrolla lite så går den att klicka.
+
 
 ---
 id: import-doorless-thin-wall-plans

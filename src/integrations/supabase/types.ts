@@ -2219,6 +2219,72 @@ export type Database = {
         }
         Relationships: []
       }
+      price_items: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          hours_per_unit: number | null
+          id: string
+          is_rot_eligible: boolean
+          key: string
+          kind: string
+          notes: string | null
+          profile_id: string | null
+          supplier_url: string | null
+          title: string
+          unit: string
+          unit_price_ex_vat: number | null
+          updated_at: string
+        }
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          hours_per_unit?: number | null
+          id?: string
+          is_rot_eligible?: boolean
+          key: string
+          kind: string
+          notes?: string | null
+          profile_id?: string | null
+          supplier_url?: string | null
+          title: string
+          unit?: string
+          unit_price_ex_vat?: number | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          hours_per_unit?: number | null
+          id?: string
+          is_rot_eligible?: boolean
+          key?: string
+          kind?: string
+          notes?: string | null
+          profile_id?: string | null
+          supplier_url?: string | null
+          title?: string
+          unit?: string
+          unit_price_ex_vat?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_items_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "price_items_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

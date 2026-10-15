@@ -9721,5 +9721,21 @@
     "auto": "En per 400 mm",
     "setHint": "Antalet står kvar när skenan blir längre eller kortare; avståndet räknas om.",
     "autoHint": "Följer längden: en spot per 400 mm. Ändra antalet så står det kvar."
+  },
+  "articles": {
+    "title": "Med dina priser",
+    "exVat": "à-pris ex moms",
+    "floor": "Golv",
+    "wall": "Vägg",
+    "skirting": "Golvlist",
+    "sum": "Summa ex moms",
+    "unpriced": "{{count}} rader saknar pris. Skriv ett pris så sparas det i din prislista och följer med till nästa projekt och offerten.",
+    "help": "Priserna ligger i din prislista och följer med till nästa projekt och offerten.",
+    "badPrice": "Skriv priset som ett tal, till exempel 450",
+    "cleared": "Priset för {{name}} är borttaget ur prislistan",
+    "saved": "{{name}}: {{price}} sparat i prislistan",
+    "saveFailed": "Kunde inte spara priset",
+    "pricePlaceholder": "pris",
+    "priceFor": "Pris för {{name}}, kr ex moms"
   }
 }

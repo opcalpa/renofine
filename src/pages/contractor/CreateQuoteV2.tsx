@@ -828,7 +828,14 @@ export default function CreateQuoteV2() {
     setItems((prev) =>
       prev.map((i) =>
         i.id === importRoomItemId
-          ? { ...i, roomId, roomName, ...(quantity ? { quantity: quantity.value, unit: quantity.unit } : {}) }
+          ? {
+              ...i,
+              roomId,
+              roomName,
+              ...(quantity ? { quantity: quantity.value, unit: quantity.unit } : {}),
+              // The firm's price list fills an empty à-pris; a price already on the row is never replaced.
+              ...(quantity?.unitPriceExVat != null && !i.unitPrice ? { unitPrice: quantity.unitPriceExVat } : {}),
+            }
           : i
       )
     );

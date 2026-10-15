@@ -41,9 +41,11 @@ const m2 = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 
 
 interface RoomFloorPanelProps {
   isReadOnly?: boolean;
+  /** The firm's price list is read per project (Artiklar under Mängder); null in the demo. */
+  projectId?: string | null;
 }
 
-export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
+export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelProps) {
   const { t } = useTranslation();
   const id = useEditorUiStore((s) => s.roomPanelId);
   const zoneId = useEditorUiStore((s) => s.roomPanelZoneId);
@@ -464,7 +466,7 @@ export function RoomFloorPanel({ isReadOnly }: RoomFloorPanelProps) {
                   expanded
                 />
               </Row>
-              <RoomTakeoffRow room={room} shapes={shapes} open={openId === 'room-takeoff'} onToggle={toggle} />
+              <RoomTakeoffRow room={room} shapes={shapes} projectId={projectId} open={openId === 'room-takeoff'} onToggle={toggle} />
             </RowGroup>
           </>
         )}

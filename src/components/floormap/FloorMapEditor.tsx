@@ -480,7 +480,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           <>
             <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={isReadOnly && !isDemo} />
             <WallDetailsPanel isReadOnly={isReadOnly && !isDemo} />
-            <RoomFloorPanel isReadOnly={isReadOnly && !isDemo} />
+            <RoomFloorPanel isReadOnly={isReadOnly && !isDemo} projectId={isDemo ? null : projectId} />
             <OpeningDetailsPanel isReadOnly={isReadOnly && !isDemo} />
             <MultiDetailsPanel isReadOnly={isReadOnly && !isDemo} />
             <WorktopDetailsPanel isReadOnly={isReadOnly && !isDemo} />

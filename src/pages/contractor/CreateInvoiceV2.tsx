@@ -333,7 +333,16 @@ export default function CreateInvoiceV2() {
       const value = quantity ?? { value: areaSqm, unit: "m2" as const };
       setItems((prev) =>
         prev.map((i) =>
-          i.id === importRoomItemId ? { ...i, quantity: value.value, unit: value.unit, roomId } : i
+          i.id === importRoomItemId
+            ? {
+                ...i,
+                quantity: value.value,
+                unit: value.unit,
+                roomId,
+                // The firm's price list fills an empty à-pris; a price already on the row is never replaced.
+                ...(quantity?.unitPriceExVat != null && !i.unitPrice ? { unitPrice: quantity.unitPriceExVat } : {}),
+              }
+            : i
         )
       );
       setImportRoomItemId(null);

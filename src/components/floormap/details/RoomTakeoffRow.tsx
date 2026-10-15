@@ -15,6 +15,7 @@ import { roomTakeoff, type RoomTakeoff } from '../editor/takeoff/roomTakeoff';
 import { getAdminDefaults } from '../canvas/constants';
 import { floorMaterialLabel } from '../utils/roomFinish';
 import { Row } from './panelParts';
+import { RoomArticles } from './RoomArticles';
 
 // One decimal on every row, so the lines add up when read side by side (user test F20).
 const num = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -39,11 +40,13 @@ interface Line {
 export function RoomTakeoffRow({
   room,
   shapes,
+  projectId,
   open,
   onToggle,
 }: {
   room: FloorMapShape;
   shapes: FloorMapShape[];
+  projectId: string | null;
   open: boolean;
   onToggle: (id: string) => void;
 }) {
@@ -120,6 +123,7 @@ export function RoomTakeoffRow({
         {t('takeoff.copy', 'Kopiera mängderna')}
       </button>
       <p className="mt-1.5 text-[11px] text-gray-500">{t('takeoff.help', 'Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om.')}</p>
+      <RoomArticles takeoff={takeoff} projectId={projectId} />
     </Row>
   );
 }

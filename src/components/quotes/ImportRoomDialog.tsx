@@ -3,6 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { DoorOpen, Check } from "lucide-react";
+import { usePriceList } from "@/lib/priceList";
+import { priceOf, type WorkKey } from "@/lib/priceListCore";
 
 interface Room {
   id: string;
@@ -13,6 +15,8 @@ interface Room {
 export interface RoomQuantity {
   value: number;
   unit: "m2" | "m";
+  /** The firm's price for this work (prislistan), ex moms; null when it has none. */
+  unitPriceExVat: number | null;
 }
 
 /** What the planner wrote to `dimensions.takeoff` (roomTableSync). */
@@ -37,6 +41,8 @@ interface ImportRoomDialogProps {
 export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedRoomId }: ImportRoomDialogProps) {
   const { t } = useTranslation();
   const [rooms, setRooms] = useState<Room[]>([]);
+  // The quote is a professional's page: the list is read whenever the dialog opens.
+  const { index } = usePriceList(projectId, open && !!projectId);
 
   useEffect(() => {
     if (!open || !projectId) return;
@@ -67,9 +73,9 @@ export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedR
             const isSelected = room.id === selectedRoomId;
             const takeoff = (room.dimensions as Record<string, unknown> | null)?.takeoff as DrawnTakeoff | undefined;
             const quantities = [
-              { key: "floor", label: t("quotes.roomQty.floor", "Golv"), value: takeoff?.floor_sqm, unit: "m2" as const },
-              { key: "wall", label: t("quotes.roomQty.wall", "Vägg"), value: takeoff?.wall_net_sqm, unit: "m2" as const },
-              { key: "skirting", label: t("quotes.roomQty.skirting", "List"), value: takeoff?.skirting_m, unit: "m" as const },
+              { key: "floor", work: "floor_sqm" as WorkKey, label: t("quotes.roomQty.floor", "Golv"), value: takeoff?.floor_sqm, unit: "m2" as const },
+              { key: "wall", work: "wall_sqm" as WorkKey, label: t("quotes.roomQty.wall", "Vägg"), value: takeoff?.wall_net_sqm, unit: "m2" as const },
+              { key: "skirting", work: "skirting_m" as WorkKey, label: t("quotes.roomQty.skirting", "List"), value: takeoff?.skirting_m, unit: "m" as const },
             ].filter((q): q is typeof q & { value: number } => typeof q.value === "number" && q.value > 0);
             return (
               <div
@@ -110,7 +116,7 @@ export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedR
                         type="button"
                         data-testid={`room-qty-${q.key}`}
                         onClick={() => {
-                          onSelect(room.id, area ?? 0, room.name, { value: q.value, unit: q.unit });
+                          onSelect(room.id, area ?? 0, room.name, { value: q.value, unit: q.unit, unitPriceExVat: priceOf(index, "work", q.work) });
                           onClose();
                         }}
                         className="rounded-md border px-2 py-0.5 text-xs tabular-nums hover:border-primary/50 hover:bg-primary/5"
