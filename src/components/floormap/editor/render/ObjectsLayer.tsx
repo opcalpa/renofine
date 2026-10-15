@@ -373,7 +373,7 @@ function axisCursor(deg: number): string {
  * Grips on the selected object's edges: sides change the width, the front
  * the depth. A wall-hosted object has no back grip (its back is the wall),
  * and a free one keeps that edge for the rotate grip.
- * Grips hide when the object is too small on screen to grab them apart.
+ * A pair of grips hides when its two edges are too close on screen to grab apart.
  */
 const ResizeHandles: React.FC<{
   id: string;
@@ -389,10 +389,12 @@ const ResizeHandles: React.FC<{
   const long = 14 / zoom;
   const short = 6 / zoom;
   const grips: { edge: string; x: number; y: number; vertical: boolean; show: boolean }[] = [
-    { edge: 'left', x: -w / 2 - pad, y: 0, vertical: true, show: d * zoom >= 18 },
-    { edge: 'right', x: w / 2 + pad, y: 0, vertical: true, show: d * zoom >= 18 },
-    { edge: 'front', x: 0, y: d / 2 + pad, vertical: false, show: w * zoom >= 18 },
-    { edge: 'back', x: 0, y: -d / 2 - pad, vertical: false, show: w * zoom >= 18 && !onWall && !hideBack },
+    // A pair of grips needs room between them, not along them: a 60 mm deep
+    // spot track still gets its length grips (Carl 2026-10-15).
+    { edge: 'left', x: -w / 2 - pad, y: 0, vertical: true, show: w * zoom >= 18 },
+    { edge: 'right', x: w / 2 + pad, y: 0, vertical: true, show: w * zoom >= 18 },
+    { edge: 'front', x: 0, y: d / 2 + pad, vertical: false, show: d * zoom >= 18 },
+    { edge: 'back', x: 0, y: -d / 2 - pad, vertical: false, show: d * zoom >= 18 && !onWall && !hideBack },
   ];
   const setCursor = (e: { target: { getStage: () => { container: () => HTMLElement } | null } }, cursor: string) => {
     const stage = e.target.getStage();
