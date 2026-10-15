@@ -112,3 +112,46 @@ test('a cabinet dropped near the corner goes flush into it, not 25 or 175 mm off
   // The inner corner sits half a wall (75 mm) in from the wall's start: flush = 75.
   expect(Math.round(rel.distanceFromWallStart)).toBe(75);
 });
+
+test('Option/Alt-drag leaves the table where it was and drags a copy; an Alt-click copies nothing', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const table = () =>
+    page.evaluate(() =>
+      window.__rfEditorDebug!.getShapes()
+        .filter((s) => (s as unknown as { metadata?: { unifiedObjectId?: string } }).metadata?.unifiedObjectId === 'furniture_dining_table')
+        .map((s) => ({ id: s.id, ...(s as unknown as { metadata: { placementX: number; placementY: number } }).metadata }))
+    );
+  const at = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    const c = { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+    window.__rfEditorDebug!.execute('object.place', { definitionId: 'furniture_dining_table', center: c });
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  const [original] = await table();
+
+  // An Alt-click without a drag: still one table.
+  await page.keyboard.down('Alt');
+  await page.mouse.click(at.x, at.y);
+  await page.keyboard.up('Alt');
+  expect(await table()).toHaveLength(1);
+
+  await page.keyboard.down('Alt');
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 80, at.y, { steps: 6 });
+  await page.mouse.move(at.x + 200, at.y, { steps: 6 });
+  await page.mouse.up();
+  await page.keyboard.up('Alt');
+
+  const after = await table();
+  expect(after).toHaveLength(2);
+  const kept = after.find((t) => t.id === original.id)!;
+  const copy = after.find((t) => t.id !== original.id)!;
+  expect(kept.placementX).toBeCloseTo(original.placementX, 3);
+  expect(copy.placementX).toBeGreaterThan(original.placementX + 50);
+  // The copy is what is selected, and one Ångra takes it away.
+  expect(await page.evaluate(() => window.__rfEditorDebug!.getSelection())).toEqual([copy.id]);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await table()).length).toBe(1);
+});

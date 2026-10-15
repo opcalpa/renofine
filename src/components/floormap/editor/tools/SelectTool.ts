@@ -26,6 +26,7 @@ import {
 } from '../objects/objectModel';
 import { Point, useEditorUiStore } from '../state/uiStore';
 import { isLight, toggleControl } from '../objects/switchLinks';
+import { objectHostOf } from '../objects/objectHost';
 import { planRooms, planZoneAt, zoneAt } from '../../utils/floorZones';
 
 type DragMode =
@@ -33,9 +34,10 @@ type DragMode =
   /** `room`: pressed on a room's floor; a click without a drag selects it. */
   | { kind: 'maybe-marquee'; start: Point; room?: { id: string; shift: boolean } }
   | { kind: 'marquee'; start: Point }
-  | { kind: 'move'; start: Point; last: Point; ids: string[] }
+  /** `copy`: Option/Alt was held at the press; the first move duplicates and drags the copies. */
+  | { kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true }
   | { kind: 'junction'; at: Point; wallIds: string[] }
-  | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean }
+  | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; copy?: true }
   | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number }
   | {
       kind: 'object-resize';
@@ -200,6 +202,8 @@ export class SelectTool extends BaseTool {
         store.setSelectedShapeIds([id]);
       }
       const ids = useFloorMapStore.getState().selectedShapeIds;
+      // Option/Alt-drag copies, as in every drawing program (Carl 2026-10-15).
+      const copy = e.altKey && !e.shiftKey ? ({ copy: true } as const) : {};
       // A single library object drags with wall-magnet semantics
       // (capture → slide along wall → release with hysteresis).
       if (ids.length === 1 && isUnifiedObjectShape(hit) && ids[0] === hit.id) {
@@ -209,12 +213,13 @@ export class SelectTool extends BaseTool {
           id: hit.id,
           grabOffset: { x: center.x - e.world.x, y: center.y - e.world.y },
           attached: !!hit.wallRelative?.wallId,
+          ...copy,
         };
-        beginGesture('Flytta objekt');
+        beginGesture('copy' in copy ? 'Kopiera' : 'Flytta objekt');
         return;
       }
-      this.drag = { kind: 'move', start: e.world, last: e.world, ids };
-      beginGesture('Flytta');
+      this.drag = { kind: 'move', start: e.world, last: e.world, ids, ...copy };
+      beginGesture('copy' in copy ? 'Kopiera' : 'Flytta');
       return;
     }
 
@@ -225,6 +230,7 @@ export class SelectTool extends BaseTool {
 
   onPointerMove(e: ToolPointerEvent): void {
     const ui = useEditorUiStore.getState();
+    this.copyOnFirstMove();
 
     if (this.drag.kind === 'maybe-marquee') {
       if (Math.hypot(e.world.x - this.drag.start.x, e.world.y - this.drag.start.y) > 2) {
@@ -278,6 +284,30 @@ export class SelectTool extends BaseTool {
       this.drag = { ...this.drag, last: result.point };
       this.updateOpeningGuides(this.drag.ids);
     }
+  }
+
+  /**
+   * An Option/Alt-drag leaves the originals where they were and drags copies
+   * made in place. Made on the first move, not at the press, so an Alt-click
+   * leaves no copy lying on top of the original. Same gesture, one Ångra.
+   */
+  private copyOnFirstMove(): void {
+    const drag = this.drag;
+    if ((drag.kind !== 'move' && drag.kind !== 'object-move') || !drag.copy) return;
+    const ids = drag.kind === 'move' ? drag.ids : [drag.id];
+    const copies = execute('selection.duplicate', { ids, offset: { x: 0, y: 0 } }) ?? [];
+    if (drag.kind === 'move') {
+      this.drag = { ...drag, ids: copies.length ? copies : ids, copy: undefined };
+      return;
+    }
+    // The object's own copy: the one not hosted inside another copy.
+    const shapes = useFloorMapStore.getState().shapes;
+    const own = copies.find((id) => {
+      const shape = shapes.find((s) => s.id === id);
+      return shape && !copies.includes(objectHostOf(shape)?.id ?? '');
+    }) ?? copies[0];
+    this.drag = { ...drag, id: own ?? drag.id, attached: false, copy: undefined };
+    if (own) useFloorMapStore.getState().setSelectedShapeIds([own]);
   }
 
   /**
