@@ -20,8 +20,12 @@ import { mmToWorld, worldToMm } from '../core/units';
 import { Point } from './objectModel';
 import { objectCaptureMargin, placeObjectWithLinkage } from './placeObject';
 
-/** Default height of a drawn object — a table/sofa back, adjustable after. */
-export const DRAWN_OBJECT_HEIGHT_MM = 750;
+/**
+ * Default height of a drawn object: an 18 mm board lying flat, the most common
+ * plywood/chipboard thickness ("Skiva, rita formen", diy-object-is-a-board).
+ * Picking a material or a mount changes it; nothing already drawn is touched.
+ */
+export const DRAWN_OBJECT_HEIGHT_MM = 18;
 /** Smallest side worth keeping; anything less is an accidental click. */
 const MIN_SIDE_MM = 50;
 

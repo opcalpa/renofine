@@ -167,7 +167,7 @@ test('Rita eget objekt: six clicks make an L-shaped object with a 6-point footpr
   const f = (await fields(page, added[0]))!;
   expect(f.unifiedObjectId).toBe('custom_box');
   expect(f.name).toBe('Skiva');
-  expect(f.h).toBe(750);
+  expect(f.h).toBe(18);
   expect(f.bottom).toBe(0);
   expect(f.footprint).toHaveLength(6);
 
@@ -186,7 +186,7 @@ test('Rita eget objekt: six clicks make an L-shaped object with a 6-point footpr
   expect(await page.evaluate(() => (window.__rfEditorDebug as unknown as { getTool: () => string }).getTool())).toBe(
     'select'
   );
-  await expect(page.getByTestId('object-height')).toHaveValue('750');
+  await expect(page.getByTestId('object-height')).toHaveValue('18');
 
   // The whole drawing is ONE undo step.
   await page.keyboard.press('ControlOrMeta+z');
