@@ -8,11 +8,11 @@
 
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Copy, X } from 'lucide-react';
+import { Copy, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
-import { transaction } from '../editor/core/executor';
+import { transaction, undo } from '../editor/core/executor';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
@@ -20,6 +20,7 @@ import { paletteChip } from '../utils/paintPalettes';
 import { useWorktopGroup } from '../editor/render/WorktopsPlan';
 import { worktopCutList } from '../3d/utils/sceneWorktops';
 import {
+  OVERHANG_WARN_MM,
   SPLASHBACK_CHOICES,
   WORKTOP_MATERIALS,
   WORKTOP_OVERHANG_FRONT_MM,
@@ -114,6 +115,20 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
       toast.error(t('worktopDetails.cut.copyFailed', 'Kunde inte kopiera'));
     }
   };
+  // "Ingen bänkskiva här": each cabinet under this worktop carries none; the cabinets stay.
+  const removeHere = () => {
+    transaction(t('worktopDetails.removeUndo', 'Ta bort bänkskivan'), () => {
+      for (const id of groupIds) {
+        const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
+        if (shape) execute('shape.update', { id, updates: { metadata: { ...shape.metadata, worktop: { none: true } } } });
+      }
+    });
+    close();
+    toast.success(t('worktopDetails.removed', 'Ingen bänkskiva på de här skåpen längre'), {
+      action: { label: t('common.undo', 'Ångra'), onClick: () => undo() },
+    });
+  };
+  const runMM = found.reduce((n, p) => n + p.length, 0) - left - right;
   const cutoutsValue = cutouts.length
     ? cutouts.map((c) => `${t(`worktopDetails.cutouts.${c.kind}`, c.kind)} ${mm(c.widthMM)}`).join(' · ')
     : t('worktopDetails.noCutouts', 'inga');
@@ -150,6 +165,10 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
         </button>
       </header>
 
+      {/* Why it does not move when dragged: it is not a thing of its own. */}
+      <p className="border-b bg-gray-50 px-4 py-2.5 text-xs text-gray-600" data-testid="worktop-follows">
+        {t('worktopDetails.follows', 'Följer skåpen under den: flytta skåpen så följer skivan.')}
+      </p>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
           <Row
@@ -189,7 +208,7 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             value={[
               t('worktopDetails.thicknessValue', '{{mm}} tjock', { mm: mm(worktopThickness(spec)) }),
               front !== WORKTOP_OVERHANG_FRONT_MM ? t('worktopDetails.frontValue', 'fram {{mm}}', { mm: mm(front) }) : null,
-              left || right ? t('worktopDetails.endsValue', 'ändar {{left}}/{{right}}', { left: mm(left), right: mm(right) }) : null,
+              left || right ? t('worktopDetails.outValue', 'sticker ut {{left}}/{{right}}', { left: mm(left), right: mm(right) }) : null,
               spec.overhangBackMM ? t('worktopDetails.barValue', 'barhäng {{mm}}', { mm: mm(spec.overhangBackMM) }) : null,
               splash ? t('worktopDetails.splashValue', 'stänkskiva {{mm}}', { mm: mm(splash) }) : null,
             ]
@@ -201,8 +220,19 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
               <MmField label={t('worktopDetails.thickness', 'Tjocklek')} value={worktopThickness(spec)} min={6} disabled={disabled} testId="worktop-thickness" onCommit={(v) => set({ thicknessMM: v })} />
               <MmField label={t('worktopDetails.overhangFront', 'Överhäng fram')} value={front} min={0} disabled={disabled} testId="worktop-overhang-front" onCommit={(v) => set({ overhangFrontMM: v })} />
-              <MmField label={t('worktopDetails.overhangLeft', 'Vänster ände')} value={left} min={0} disabled={disabled} testId="worktop-overhang-left" onCommit={(v) => set({ overhangLeftMM: v })} />
-              <MmField label={t('worktopDetails.overhangRight', 'Höger ände')} value={right} min={0} disabled={disabled} testId="worktop-overhang-right" onCommit={(v) => set({ overhangRightMM: v })} />
+              <MmField label={t('worktopDetails.outLeft', 'Sticker ut åt vänster')} value={left} min={0} disabled={disabled} testId="worktop-overhang-left" onCommit={(v) => set({ overhangLeftMM: v })} />
+              <MmField label={t('worktopDetails.outRight', 'Sticker ut åt höger')} value={right} min={0} disabled={disabled} testId="worktop-overhang-right" onCommit={(v) => set({ overhangRightMM: v })} />
+              {/* What the two numbers mean, as a sum: they are outside the cabinet row, not positions. */}
+              <p className="col-span-2 -mt-1 text-[11px] text-gray-500" data-testid="worktop-length-sum">
+                {(left || right) && found.length === 1
+                  ? t('worktopDetails.lengthSum', 'Längd {{total}} = skåpraden {{run}} + utstick {{left}} + {{right}}', { total: mm(runMM + left + right), run: mm(runMM), left: mm(left), right: mm(right) })
+                  : t('worktopDetails.outHint', 'Utstick räknas utanför skåpraden, i varje ände.')}
+              </p>
+              {(left > OVERHANG_WARN_MM || right > OVERHANG_WARN_MM) && (
+                <p className="col-span-2 -mt-1 rounded-md bg-amber-50 px-2 py-1.5 text-[11px] text-amber-900" data-testid="worktop-overhang-warning">
+                  {t('worktopDetails.overhangWarn', 'Mer än {{mm}} mm utstick behöver ett ben eller en konsol under skivan.', { mm: mm(OVERHANG_WARN_MM) })}
+                </p>
+              )}
               {found.some((p) => p.againstWall) && (
                 <div className="col-span-2">
                   <Choice
@@ -268,6 +298,19 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           </Row>
         </div>
       </div>
+      {!disabled && (
+        <footer className="border-t px-4 py-3">
+          <button
+            type="button"
+            onClick={removeHere}
+            data-testid="worktop-remove-here"
+            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-red-200 text-sm text-red-600 hover:bg-red-50"
+          >
+            <Trash2 className="h-4 w-4" />
+            {t('worktopDetails.removeHere', 'Ta bort bänkskivan här')}
+          </button>
+        </footer>
+      )}
     </aside>
   );
 }

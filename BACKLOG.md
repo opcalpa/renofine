@@ -14232,7 +14232,7 @@ Ej gjort: 3D ej skärmbildsgranskad (räcket får 1 100 höjd via heightMM, samm
 
 ---
 id: worktop-exceptions-not-free-object
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, kitchen, pelare-basal, fable-beslut]
 created: 2026-10-15
@@ -14256,6 +14256,16 @@ skivflytt, och skarvar/urtag görs om för hand. Det Carl saknade är inte en fr
 
 Inte nu: skiva över en vitvara utan front (kräver att `isBaseUnit` lär sig fristående spis/diskmaskin). Vakt:
 unit-test på `worktopRuns` med none-skåp; e2e "ta bort bänkskivan här" + ångra.
+
+**Klart 15 okt (arbetshästen), modell A.** `WorktopSpec.none` på ett skåp: `worktopRuns` hoppar över det och raden
+bryts där (plan, väggvy, 3D och kaplista går alla genom `worktopRuns`). Bänkskivedetaljer: raden "Följer skåpen
+under den: flytta skåpen så följer skivan." överst, "Sticker ut åt vänster/höger" + summan "Längd 3 200 =
+skåpraden 1 200 + utstick 2 000 + 0" (en bit; flera bitar får hinten), varning > 600 mm ("behöver ett ben eller en
+konsol"), "Ta bort bänkskivan här" (none på bitens skåp, ett ångrasteg, toast med Ångra). Objektdetaljer: den
+befintliga Bänkskiva-raden (öppnade bara panelen) ersatt av `WorktopRow`: material/längd + "Öppna bänkskivan" ·
+"Ingen bänkskiva här", eller "ingen" + "Lägg tillbaka". Vakt: unit i `worktops.test.ts`; e2e
+`planner-worktop-exceptions.spec.ts`; `planner-kitchen-row` följer nya raden.
+Ej gjort: klick på skivan i PLANEN (den ligger över skåpen och tar inte klick; vägen dit går via skåpets rad).
 
 ---
 id: diy-object-is-a-board

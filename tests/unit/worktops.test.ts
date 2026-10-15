@@ -40,3 +40,10 @@ test('thickness follows the material until one is typed: stone 20, laminate 30',
   assert.equal(worktopThickness({ material: 'laminate' }), 30);
   assert.equal(worktopThickness({ material: 'stone', thicknessMM: 30 }), 30);
 });
+
+test('"ingen bänkskiva här" on one cabinet: it carries none, and the run breaks there', () => {
+  const runs = worktopRuns([cab('a', 0), cab('b', 600, { worktop: { none: true } }), cab('c', 1200)]);
+  assert.deepEqual(runs.map((r) => r.ids), [['a'], ['c']]);
+  // A lone 600 told so leaves no worktop at all (Carl's undeletable bit, 15 okt).
+  assert.deepEqual(worktopRuns([cab('x', 0, { worktop: { none: true } })]), []);
+});

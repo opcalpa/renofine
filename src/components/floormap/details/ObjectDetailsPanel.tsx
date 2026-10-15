@@ -39,13 +39,13 @@ import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
 import { paletteChip } from '../utils/paintPalettes';
 import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
-import { useWorktopGroup } from '../editor/render/WorktopsPlan';
 import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
 import { moveForGap, objectGaps, type GapSide } from '../editor/objects/objectGaps';
 import { SwitchLinksRow } from './SwitchLinksRow';
 import { HostRow, hostLabel } from './HostRow';
 import { hostGaps, moveInHost, type HostGapSide } from '../editor/objects/objectHost';
+import { WorktopRow } from './WorktopRow';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -336,9 +336,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   // Capture phase, so the panel closes before the wall view's own Escape
   // (which would close the whole wall view) sees the key.
   useSidePanel(!!shape && !!size);
-  const worktopIds = useMemo(() => (shape ? [shape.id] : null), [shape?.id]);
-  const worktopPieces = useWorktopGroup(worktopIds);
-  const worktop = worktopPieces[0] ?? null;
 
   useEffect(() => {
     if (!id) return;
@@ -482,6 +479,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <div className="divide-y divide-gray-100 border-b">
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
         <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
+        <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />
         <Row
           id="object-size"
           label={t('objectDetails.size', 'Mått')}
@@ -612,23 +610,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           )}
         </Row>
 
-        {worktop && (
-          <Row
-            id="object-worktop"
-            label={t('worktopDetails.worktop', 'Bänkskiva')}
-            value={[
-              worktop.spec?.material ? t(`worktopDetails.materials.${worktop.spec.material}`, worktop.spec.material) : null,
-              `${Math.round(worktopPieces.reduce((n, p) => n + p.length, 0)).toLocaleString('sv-SE')} mm`,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-            swatch={worktop.color ? `url("${slabSwatchUrl(worktop.spec?.material, worktop.color, 36)}") center / cover, ${worktop.color}` : undefined}
-            open={false}
-            onToggle={() => useEditorUiStore.getState().setWorktopDetailsIds(worktop.groupIds)}
-          >
-            {null}
-          </Row>
-        )}
 
         {isElectrical && (
           <Row

@@ -53,6 +53,11 @@ export interface WorktopSpec {
   overhangBackMM?: number;
   /** Stänkskiva: a strip of the same material up the wall behind it, mm high; 0 or missing = none. */
   splashbackMM?: number;
+  /**
+   * "Ingen bänkskiva här": set on ONE cabinet, it carries no worktop and breaks
+   * the run there (a cabinet under a window sill, a 600 left over by itself).
+   */
+  none?: boolean;
 }
 
 export const SPLASHBACK_CHOICES = [0, 100, 150] as const;
@@ -105,6 +110,9 @@ export interface Worktop {
   spec?: WorktopSpec;
 }
 
+/** Past the run's ends beyond this, a worktop needs a leg or a bracket under it. */
+export const OVERHANG_WARN_MM = 600;
+
 /** Length as the snickare orders it: the run plus both end overhangs. */
 export const worktopLength = (w: Worktop) =>
   w.widthMM + (w.spec?.overhangLeftMM ?? 0) + (w.spec?.overhangRightMM ?? 0);
@@ -144,7 +152,8 @@ export function plinthPrims(units: WallUnit[], wallHeightMM: number): Prim[] {
 }
 
 export function worktopRuns(units: WallUnit[]): Worktop[] {
-  const base = units.filter(isBaseUnit).sort((a, b) => a.leftMM - b.leftMM);
+  // A cabinet told "no worktop here" carries none, and the gap it leaves breaks the run.
+  const base = units.filter((u) => isBaseUnit(u) && !u.worktop?.none).sort((a, b) => a.leftMM - b.leftMM);
   const runs: Worktop[] = [];
   let cur: Worktop | null = null;
   for (const u of base) {

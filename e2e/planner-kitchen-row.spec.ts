@@ -125,6 +125,7 @@ test('köksraden: byt typ till diskmaskin, lådor i skåpet, en sockel under hel
   await page.mouse.dblclick(firstOnPage.x, firstOnPage.y);
   await expect(page.getByTestId('object-details-panel')).toBeVisible();
   await page.getByTestId('row-object-worktop-toggle').click();
+  await page.getByTestId('object-worktop-open').click();
   await expect(page.getByTestId('worktop-details-panel')).toBeVisible();
   await expect(page.getByTestId('worktop-details-size')).toContainText('1 800 ×');
   await page.getByTestId('worktop-details-close').click();
