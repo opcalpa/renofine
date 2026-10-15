@@ -14379,3 +14379,56 @@ mappsläpp som ger AI-grovskiss, inget dubblettskydd någonstans, `importId` anv
 Fas 2 = dubblettregeln + importId överallt + "Ta bort allt från ritningen". Fas 3 = mappen. Fas 1–2 är värdet.
 Vakt: golden `planner-import-one-door`: Jossis Layout → Flooring → Ceiling → Kitchen i följd ger EN plan, inga
 dubblerade skåp/symboler, kylen i planen är högskåp efteråt, "Ta bort" på Kitchen tar bara väggvyns delar.
+
+---
+id: room-type-field-and-rules
+status: todo
+priority: P1
+tags: [floorplanner, import, domain, pelare-smart, pelare-basal, fable-beslut]
+created: 2026-10-15
+---
+## Rumstyp: ett fält, en regelfunktion, välgrundade förval, aldrig tvång
+
+**Beslut (Fable + Carl 15 okt).** Rummet har i dag inget typ-fält; fyra ställen gissar på namnet var för sig
+(`utils/outdoorRoom.ts`, `lib/vectorPlan/labels.ts`, `lib/renovationPlan.ts`, våtrum ur kakelandel i
+`elevationImport.ts`). Ett fält ersätter gissningarna, och en funktion `roomRules(type)` är det enda stället som
+vet vad en typ innebär (samma mönster som modulregistret, `feedback_agent_readable_architecture`).
+
+**Fältet:** `rooms.room_type` + `metadata.roomType` på formen. Värden (DB-nycklar på engelska):
+`bedroom · living · kitchen · bathroom · wc · laundry · hall · storage · balcony · other`. Våtrum = bathroom,
+wc (om dusch finns), laundry. Uteyta = balcony (balkong, altan, uteplats, terrass, loggia).
+
+**Hård regel: typen ger förval och regler som förklarar, aldrig tvång.** Det någon ritat eller valt vinner. En
+typ ändrar aldrig ett ifyllt värde; den fyller tomma och säger varifrån förslaget kommer.
+
+**Vad typen styr (och bara det):**
+1. **Ytan:** boyta / biyta / uteyta i legenden och rumsposten (SS 21054: balkong räknas inte; förråd utanför
+   lägenheten = biyta). Ersätter `isOutdoorRoom`.
+2. **Ytterkanten:** balcony ⇒ kanter som inte delas med inomhusrum FÖRESLÅS bli räcke (`balcony-railing…`),
+   ett klick, Ångra.
+3. **Våtrum:** tätskikt m² i Mängder, kakelband som tomläges-förval i väggvyn, golvbrunn och fall i checklistan,
+   IP-zoner för el (Elsäkerhetsverket/SS 436 40 00 zon 0–2), golv: klinker som förslag. Grund: BBR 6:5, Säker
+   Vatten 2021, GVK/BKR branschregler. Källorna skrivs i `roomRules` som kommentar per regel, så en regel
+   utan källa inte får finnas.
+4. **Kök:** köksförval på (diskbänksskåp behåller dörrar, ventilation i checklistan, uttag över bänk 1 140 enligt
+   Jossis blad = branschpraxis). Förslag golv: tåligt (klinker/vinyl/laminat), inte parkett.
+5. **Snabbgenerera:** knappen "Fyll i vanliga val för rumstypen" i Rumsdetaljer fyller BARA tomma fält
+   (golv, vägg, el-nivå) med typens förval och märker dem "förslag från rumstyp" tills någon rör dem. Det är
+   Carls "badrum får kakel, inte parkett" utan att skriva över någons val.
+
+**Hur typen sätts (gissningsordning, vinnaren visas som förvald chip):**
+1. **Namnet**, i alla våra språk + engelska synonymer (Kitchen/Kök/Küche/Cuisine/Cocina, Bath/Badrum/WC/Toalett,
+   Bedroom/Sovrum/Rum N ⇒ bedroom, Hall/Entré, Living/Vardagsrum, Balcony/Balkong/Altan…). Importen tar med
+   namnet som riktigt namn OCH sätter typen (`labels.ts` ger redan namnet).
+2. **Inredningen** när namnet saknas eller är "Rum 3": WC/dusch/badkar ⇒ bathroom (WC utan dusch ⇒ wc), säng ⇒
+   bedroom, spis/kyl/ugn/fläkt/diskbänk ⇒ kitchen, tvättmaskin ⇒ laundry. `lib/vectorPlan/fixtures.ts`
+   klassar redan dessa; samma regel körs på handplacerade objekt.
+3. **Storlek/läge** som sista tips: minsta rummet med vattenanslutning ⇒ wc; rummet med ytterdörren ⇒ hall.
+4. Annars `other`, och chipsen frågar i namndialogen ("Sovrum · Kök · Badrum · Hall · Balkong · Annat"), ett
+   tryck. Typen kan alltid bytas i Rumsdetaljer; byte föreslår på nytt bara tomma fält.
+
+**Fas 1:** fältet (migration, idempotent) + `roomRules` + chips i namndialogen + import sätter typ + ytan i tre
+rader + räcke-förslaget. **Fas 2:** våtrumsreglerna + snabbgenerera. **Fas 3:** kök. Vakt: unit på
+gissningsordningen (namn > inredning > storlek) med Jossis rev E (9 rum: 3 bedroom, kitchen, bathroom, wc,
+2 hall, laundry-nisch) + Fall A; e2e: döp ett rum "Badrum" ⇒ legenden visar boyta oförändrad och Mängder får
+tätskikt; byt till Balkong ⇒ uteyta + räckeförslag.
