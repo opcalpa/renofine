@@ -1315,8 +1315,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       return;
     }
 
-    // Empty = anything but an object: the wall face and its paint count too.
-    // (Openings, grips and handles stop the event before it gets here.)
+    // Empty = anything but an object: the wall face and its paint count too,
+    // and an opening that is not selected. (A selected opening, grips and
+    // handles stop the event before it gets here.)
     const clickedOnEmpty = !e.target.findAncestor(
       (n: Konva.Node) => n.name().startsWith('elev-obj-'),
       true
@@ -2905,14 +2906,19 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     ? shapes.find((st) => st.id === opening.shape.id && st.type === 'opening')
                     : undefined;
                   const isOpeningSelected = selectedElevOpeningId === opening.shape.id;
+                  // A window or door is a big face, often half behind the
+                  // cabinets: a drag across it draws the selection box, and
+                  // only a selected opening slides (as rooms on the plan,
+                  // Carl 2026-10-12; box over a kitchen, 2026-10-15).
+                  const slides = !!storeOpening && isOpeningSelected;
 
                   return (
                     <Group
                       key={`opening-${index}`}
-                      draggable={!!storeOpening}
+                      draggable={slides}
                       dragBoundFunc={(pos) => ({ x: pos.x, y: 0 })}
                       onMouseDown={(e) => {
-                        if (!storeOpening) return;
+                        if (!slides) return;
                         isDraggingObjectRef.current = true;
                         e.cancelBubble = true;
                       }}
@@ -2958,7 +2964,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         });
                       }}
                       onMouseEnter={(e) => {
-                        if (!storeOpening) return;
+                        if (!slides) return;
                         const container = e.target.getStage()?.container();
                         if (container) container.style.cursor = 'ew-resize';
                       }}

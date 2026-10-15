@@ -149,3 +149,60 @@ test('väggvyn: rutmarkering och Shift-klick, en panel för hela raden, Space pa
   await expect.poll(() => selection(page)).toEqual([]);
   expect((await boxOf(page, l.id))!.x).not.toBeCloseTo(before.x, 0);
 });
+
+test('väggvyn: en ruta som börjar på fönstret bakom köket markerar, fönstret glider först när det är markerat', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDemoPlanner(page, { blank: true });
+  await page.getByTestId('tool-underlay').click();
+  await page.getByTestId('underlay-vector-import').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
+  await expect(page.getByTestId('vector-import-suggestion')).toContainText('1:50', { timeout: 30000 });
+  await page.getByTestId('vector-import-confirm').click();
+  await expect(page.getByTestId('vector-import-dialog')).toBeHidden({ timeout: 15000 });
+  // SOVRUM's north wall (window 1 800 mm), with the kitchen elevation's eight cabinets on it.
+  const wallId = await page.evaluate(() => {
+    type W = { id: string; type: string; coordinates: { x1: number; y1: number; x2: number; y2: number } };
+    const walls = (window.__rfEditorDebug!.getShapes() as unknown as W[]).filter((s) => s.type === 'wall');
+    const flat = walls.filter((w) => Math.abs(w.coordinates.y1 - w.coordinates.y2) < 1);
+    const top = Math.min(...flat.map((w) => w.coordinates.y1));
+    return flat.filter((w) => Math.abs(w.coordinates.y1 - top) < 1).sort((a, b) => Math.min(a.coordinates.x1, a.coordinates.x2) - Math.min(b.coordinates.x1, b.coordinates.x2))[0].id;
+  });
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), wallId);
+  await dbg(page);
+  await page.getByTestId('show-wall-view').click();
+  await page.getByTestId('elevation-import-open').click();
+  await page.getByTestId('elevation-import-file').setInputFiles('e2e/fixtures/vaggvy-kok.pdf');
+  await page.getByTestId('elevation-import-apply').click({ timeout: 30000 });
+  await expect(page.locator('[data-elevation-objects]')).toHaveAttribute('data-elevation-objects', '8');
+  await expect(page.getByTestId('elevation-import-dialog')).toBeHidden();
+
+  // A point on the window, clear of every cabinet.
+  const at = await page.evaluate(() => {
+    type N = { name: () => string; getClientRect: () => { x: number; y: number; width: number; height: number } };
+    type St = { find: (f: (n: N) => boolean) => N[]; container: () => HTMLElement; getIntersection: (p: { x: number; y: number }) => N | null };
+    const st = (window as unknown as { Konva: { stages: St[] } }).Konva.stages.at(-1)!;
+    const c = st.container().getBoundingClientRect();
+    const win = st.find((n) => n.name() === 'elevation-window')[0].getClientRect();
+    for (let x = win.x + win.width - 4; x > win.x; x -= 4) {
+      for (let y = win.y + 4; y < win.y + win.height; y += 4) {
+        if (st.getIntersection({ x, y })?.name() === 'elevation-window') return { x: c.left + x, y: c.top + y, left: c.left + win.x };
+      }
+    }
+    return null;
+  });
+  expect(at).not.toBeNull();
+  const opening = () =>
+    page.evaluate(() => ((window as unknown as { __keepDbg: Dbg }).__keepDbg.getShapes() as unknown as { type: string; positionOnWall?: number }[]).find((s) => s.type === 'opening')!.positionOnWall);
+  const before = await opening();
+
+  // Right→left from the window down over the base cabinets: they are selected, the window stays put.
+  await drag(page, { x: at!.x, y: at!.y }, { x: at!.left + 20, y: 600 });
+  await expect.poll(async () => (await selection(page)).length).toBeGreaterThan(0);
+  expect(await opening()).toBe(before);
+
+  // Clicked first, the window slides along the wall.
+  await page.mouse.click(at!.x, at!.y);
+  await drag(page, { x: at!.x, y: at!.y }, { x: at!.x + 60, y: at!.y });
+  await expect.poll(opening).not.toBe(before);
+});
