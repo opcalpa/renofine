@@ -15143,6 +15143,12 @@ bläck (ska bli 0), namnlösa rum, inredning per plan. e2e: arkitektplan-utan-do
   (`readPdfPage` text-runs via viewport.transform; textens mittpunkt räknas längs x även för roterad text, men det
   förklarar bara ~200 mm). Kvar från försöket: "Plats för TM" klassas som vitvara ordvis (unit). Nästa: rätta
   textkoordinater för roterade blad (mät mot linjerna först), sedan fixture-finder igen.
+  **Mätt 16 okt em (Opus, `evals/lab/rot-text.mjs`):** Lazuli-bladet har /Rotate 90 och viewport-transformen
+  [0,1,1,0,0,0]; efter transformen löper texterna VÅGRÄTT (m = 4,0,0,−4), och linjerna går genom samma viewport.
+  Textkoordinaterna är alltså inte felet. Trolig orsak till ~1 m: enhetsblandning i det backade försöket (fixtures i
+  pt·mmPerUnit mot bildvägens px·k). Nästa: kör fixture-finder på `page.lines` och skala med bildvägens k/pxPerPt,
+  mät mot Carls lista: garderober (S), K/F, DM, spis, WC, TM, TT, handfat, fönster mot syd/nord/altan, "plats för
+  öppen spis" (objekt i biblioteket, inte specialvägg).
 **Blind granskning 16 okt (efter steg 1–2):** Lazuli: 8 rum, HALL/KÖK öppna ✅; kvar vägg KÖK|VARDAGSRUM (text
 "VARDAGSRUM" + inredning vid gränsen räknas som bläck), streckad förrådslinje blir hel vägg, etiketter EV. FRD/ALTAN
 krockar. **Viktigare:** Peab 07 och 02 gick via LINJELÄSAREN (4 rum 37 m² av 89; 2 rum 20 m² av 50, 1:75 mot bladets
