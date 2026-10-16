@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 export const DEMO_PROJECT_PATH = "/projects/demo";
 
 export const changelog: ChangelogEntry[] = [
+  // ── 2026-10-16 ──
+  {
+    date: "2026-10-16",
+    title: "Släpp en ritning direkt på ritytan",
+    description: "Dra en PDF eller en bild från datorn och släpp den på planen: Renofine säger vad den är, planritning, väggvy eller bild, och lägger in den där du släppte den efter att du sagt ja. Flera filer tas en i taget. Släpper du en handfull ritningar på projektsidan kan du välja att öppna dem i ritverktyget. När en ritning bara går att läsa som bild visas förslaget med rummen först, och en bild under planen ritas av med AI steg för steg på planen du står i, i stället för i en egen dialog. Breda fönster i appen, som inköp, budget och rumsdetaljer, är breda igen på datorn.",
+    tags: ["Canvas", "Import", "Nyhet"],
+  },
   // ── 2026-10-15 ──
   {
     date: "2026-10-15",

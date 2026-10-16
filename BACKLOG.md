@@ -14983,3 +14983,72 @@ toPlanWalls → samma commit som vektor; eval `run-picture-import.mjs` över kor
 kedjan; bekräftelsen med ärlighetsraden. (3) Skalstegen a–e. (4) Automatiskt steg 2 när grinden är grön. (5) Foton när
 Carls bilder finns. Vakt: unit på fröfiltret (ordlista + kluster) och skalstegen; e2e: 05 som PDF ⇒ rum med namn,
 "Ta bort allt" ⇒ tomt.
+
+---
+id: planner-one-import-door
+status: done
+priority: P1
+tags: [floorplanner, import, pelare-basal, carl-request]
+created: 2026-10-16
+---
+## En dörr in för ritningar: "Låt AI läsa av den" och den gamla AI-dialogen borta i v2
+
+Carl 16 okt (Fable-beslut 1, "kör dina rekommendationer"): ritverktyget hade tre läsmotorer. Vektorläsaren och
+bildvägen landar som förslag på planen du står i; den gamla `AIFloorPlanImport` (feb, GPT-4o, egen kalibrering,
+egen NY plan) var den tredje, och Carl hamnade i den med Simon Crest-PDF:en.
+
+**Gjort:** underlagets nästa steg är nu två: "Rita av den, rum för rum" (som REDAN är AI-läsningen, steg för steg,
+på samma plan, skala ur underlaget; hinten säger nu att bilden skickas till AI) och "Sätt skalan". Filer-flikens
+"Importera till planritning" lämnar filen till planerarens dörr i v2 (`drawingHandoff`) i stället för att öppna den
+gamla dialogen. Kvar i v1 (mobil): AI-tolka-knappen och Filer-vägen öppnar fortfarande den gamla dialogen; den går
+när v1 går. e2e `planner-underlay` hävdar att AI-steget är borta.
+
+---
+id: planner-drop-on-canvas
+status: done
+priority: P1
+tags: [floorplanner, import, ingest, pelare-smart, carl-request]
+created: 2026-10-16
+---
+## Släpp en ritning på ritytan: samma väg som knappen, där du släpper den
+
+Carl 16 okt: "droppa en fil var som helst och Renofine frågar vad som ska ske". Projektsidan hade det sedan 23 aug
+(mapp-släpp → Renaida/Filer), men ritytan tog bara interna objekt, och projektsidans overlay stal släppet (planritning
+blev ny skiss-plan eller hamnade i Filer). Gäst och demo fick ingenting.
+
+**Gjort:** `state/drawingHandoff.ts` är EN kö som alla vägar in lämnar ritningar till; `DrawingImport` tar dem en i
+taget när inget annat frågas. Ritytan (v2) tar filsläpp (även mappar via `readDroppedItems`), PDF/bild läggs i kön med
+släppunkten som centrum, annat sägs ifrån i en toast. Projektsidans `FolderDropZone` är avstängd i v2-planeraren.
+Mapp-släpp på projektsidan med 1–5 ritningar/bilder erbjuder "Öppna i ritverktyget" först (rek 4). e2e:
+`planner-import-one-door` "en ritning släppt på ritytan…".
+**Kvar:** Carls test i sitt inloggade projekt (mapp-släpp-valet kräver ägare, gick inte att köra i demot).
+
+---
+id: floorplan-ai-through-suggestion-path
+status: todo
+priority: P2
+tags: [floorplanner, import, ai, sil, pelare-smart]
+created: 2026-10-16
+---
+## Planerarens AI-läsning: instrumentera, egen modellfamilj, facit som grind
+
+Fable 16 okt, regel 3 för kontrollerad LLM-assistans. `process-floorplan` (bakom "Rita av den, rum för rum" och v1:s
+AI-tolka) kör GPT-4o och är inte instrumenterad mot aidev-admin (SIL regel 1 bryts). Ordning:
+1. Instrumentera anropet (`lab:renofine:floorplan-trace`), kostnad + utfall per steg (godkänt/ångrat).
+2. Mät mot facit: de 10 planerna i `Renomate Random/Floor plans/` + Carls handskiss-foton (väntar på dem).
+3. Byt modell bara om facit säger att det är minst lika bra; fråga modellen bara det läsaren inte kan avgöra
+   (rumsnamn ur foto, plan eller väggvy), geometrin ur det deterministiska.
+4. Bildvägen för FOTON (inte bara PDF-text) som steg 2 i stegen: hör ihop med `raster-import-hand-drawn-seeded-growth`.
+
+---
+id: product-sheet-to-object
+status: parked
+priority: P3
+tags: [floorplanner, import, objekt, pelare-smart]
+created: 2026-10-16
+---
+## Produktblad (PDF/produktsida) blir objekt i biblioteket: vänta tills någon ber om det
+
+Fable 16 okt, beslut 3 (Carl: ja). "Import bygger bara det man kan rita själv": ett skåp eller en blandare kommer in
+via objektbiblioteket, inte via ritningsimporten. Byggs när en användare frågar efter det; då som "lägg till i
+biblioteket ur produktblad" (mått + namn + länk), aldrig som en specialform på ritytan.
