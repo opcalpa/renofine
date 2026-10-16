@@ -15107,7 +15107,7 @@ Mät med `npx tsx evals/run-picture-import.mjs` + linjeläsaren på alla 10 säl
 
 ---
 id: picture-import-walls-only-where-drawn
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, import, bildvag, pelare-basal, carl-request]
 created: 2026-10-16
@@ -15129,3 +15129,45 @@ Carl 16 okt (skärmbild, Simon Crest/Lazuli LGHT 1601 importerad via "Lägg in 7
    `floorplan-ai-through-suggestion-path`.
 Mät före/efter med `npx tsx evals/run-picture-import.mjs` på alla 10 säljplaner + Lazuli: antal väggar som saknar
 bläck (ska bli 0), namnlösa rum, inredning per plan. e2e: arkitektplan-utan-dorrar ⇒ ingen vägg mellan HALL/KÖK/VARDAGSRUM.
+**Gjort 16 okt (arbetshästen):**
+- 1 ✅ `drawnAt` (`lib/rasterPlan/drawn.ts`) → `outlineWalls(…, drawn)` via `toPlanWalls`/`result.drawn`: rumskant utan
+  bläck inom 120 mm blir ingen vägg. 10 säljplaner + Lazuli: rum och m² oförändrade, väggar 100→60 (Riksbyggen),
+  87→53, 43→34 (Lazuli); kvar korta stumpar där text/inredning ligger vid kanten. Unit `pictureWalls.test.ts`.
+- 2 ✅ för Lazuli: förrådet stod som "EV. FRD" — `frd`/`förr` i förrådsorden ⇒ 8 rum, 68 m². Generellt namnlösa
+  slutna regioner: inte gjort (readPicturePlan har `unnamed` men bara inom de namngivna rummens box).
+- 3 ⏸ backat: linjeläsarens fixture-finder på bildvägen gav 4 objekt i Lazuli, varav TT/TM-platserna som "Tvättställ"
+  och ingen WC/köksrad. Orsak: sidans texter hamnar ~1 170 × 590 mm fel mot linjerna på ett 90°-roterat blad
+  (`readPdfPage` text-runs via viewport.transform; textens mittpunkt räknas längs x även för roterad text, men det
+  förklarar bara ~200 mm). Kvar från försöket: "Plats för TM" klassas som vitvara ordvis (unit). Nästa: rätta
+  textkoordinater för roterade blad (mät mot linjerna först), sedan fixture-finder igen.
+**Blind granskning 16 okt (efter steg 1–2):** Lazuli: 8 rum, HALL/KÖK öppna ✅; kvar vägg KÖK|VARDAGSRUM (text
+"VARDAGSRUM" + inredning vid gränsen räknas som bläck), streckad förrådslinje blir hel vägg, etiketter EV. FRD/ALTAN
+krockar. **Viktigare:** Peab 07 och 02 gick via LINJELÄSAREN (4 rum 37 m² av 89; 2 rum 20 m² av 50, 1:75 mot bladets
+1:100, kakel → svarta väggklumpar) fast bildvägen ger 9 rum 54 m² / 4 rum 39 m². Stegens regel "linjeläsaren < hälften
+av skriven yta ⇒ bildvägen" (Fable 15 okt) är inte byggd: se `import-misreads-sales-plan-riksbyggen`.
+
+---
+id: cowork-ritning-in-2026-10-16
+status: todo
+priority: P2
+tags: [floorplanner, import, cowork, blind-granskning]
+created: 2026-10-16
+---
+## Coworks förstagångstest av "ritning in" (16 okt): fynd som inte redan har kort
+
+Rapport: `~/PA/Documents/Projekt/Renofine/Ritning-in-2026-10-16/rapport.md` (bryggans uppgift a55691a2, 14 fynd).
+Redan i kort: säljplanen fel (`import-misreads-sales-plan-riksbyggen`), väggvyn fel rum (`elevation-import-choose-wall`).
+Nya:
+1. **Nytt underlag läggs ovanpå ett befintligt** (samma Lazuli-ritning i två skalor) utan fråga. `besideDrawn` räknar
+   bara väggar/rum, inte bildlager. Fråga eller ersätt när en ritning med samma namn redan ligger som underlag.
+2. **"Lägg i en ny plan" ej förvald** när ritningen inte passar planen (bredvid-regeln skyddar nu rummen, men en annan
+   lägenhet hör hemma i en egen plan). Förvälj när `overlay === null` och planen har rum.
+3. **Släppta filer sparas tyst i Filer som PNG** (även "Öppna i ritverktyget") och ligger kvar efter "Ta bort allt".
+4. **"Ta bort allt" gömt** under Visning → Importerade ritningar; finns inte i ⋮, högerklick eller lager.
+5. **Ångra-historiken töms vid planbyte**; väggvyn saknar synlig Ångra-knapp.
+6. **Översiktens mapp-släpp:** "Öppna i ritverktyget" och "Läs in med Renaida" lovar samma sak för ritningar och
+   kallar verktyget två saker (ritverktyget/planritaren).
+7. **Texter:** "Radera planritning?" har engelsk brödtext ("Are you sure you want to delete …"); fil-radering visar
+   internt namn med tidsstämpel; planritningsdialogen säger "2 rum" men listar "Rum · 1".
+8. Att verifiera: Floor Plan 1 visar 3 objekt efter städning mot 1 före (två små streck).
+
