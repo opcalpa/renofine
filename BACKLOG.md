@@ -15092,7 +15092,7 @@ hör inte till appens ritspråk.
 ---
 id: import-misreads-sales-plan-riksbyggen
 status: todo
-priority: P2
+priority: P1
 tags: [floorplanner, import, vector, pelare-basal, blind-granskning]
 created: 2026-10-16
 ---
@@ -15171,3 +15171,77 @@ Nya:
    internt namn med tidsstämpel; planritningsdialogen säger "2 rum" men listar "Rum · 1".
 8. Att verifiera: Floor Plan 1 visar 3 objekt efter städning mot 1 före (två små streck).
 
+
+---
+id: import-ladder-gate-written-area
+status: todo
+priority: P1
+tags: [floorplanner, import, pelare-basal, fable-beslut]
+created: 2026-10-16
+---
+## Stegens grind: linjeläsaren lämnar över när den hittar under halva ytan som står på bladet
+
+Fable 16 okt, steg 1 av det verifierande importflödet. Blind granskning 16 okt: Peab 07 (4 rum, 37 av 89 m²) och
+Peab 02 (2 rum, 20 av 50 m², 1:75 mot bladets 1:100) gick via LINJELÄSAREN och gav svarta väggklumpar, fast
+bildvägen ger 9 rum/54 m² resp. 4 rum/39 m². Regeln beslutades 15 okt (stegen) men byggdes aldrig.
+Regel (deterministisk, ingen fråga): skriven yta = `totalM2FromTexts(labels + filnamn)`. (a) Skala: en skala som ger
+< 50 % eller > 200 % av skriven yta förkastas; står "1:100" på bladet vinner den. (b) Pinne: ger linjeläsaren < 50 %
+av skriven yta ⇒ dialogen går direkt till bildvägen (`kind: 'none'`-läget med PictureSuggestion) och säger varför:
+"Linjerna ger bara 37 av 89 m², så jag läser den som bild i stället." (c) Finns ingen skriven yta: oförändrat.
+Mät: `evals/run-picture-import.mjs` + linjeläsaren på alla 11 planer före/efter; ingen plan får tappa rum.
+e2e: Peab 02-fixtur (kopiera till e2e/fixtures) ⇒ bildvägens förslag, inte 1:75. Samma kort täcker
+`import-misreads-sales-plan-riksbyggen` (P1 nu).
+
+---
+id: import-one-confirm-panel
+status: todo
+priority: P1
+tags: [floorplanner, import, ux, pelare-basal, fable-beslut]
+created: 2026-10-16
+---
+## En bekräftelsepanel för alla läsare: etapper på ritytan, inte ett svep
+
+Fable 16 okt, steg 2. `TraceLayerPanel` har redan rätt form (en sorts sak i taget: rum → väggar → dörrar/inredning,
+visad på planen, "ser det rätt ut?", ett ångrasteg per etapp, flytande panel i underkant så planen syns). Bildvägen
+och vektorläsaren går förbi den och lägger allt i ett svep. Gör panelen till det enda bekräftelseflödet:
+- Hög säkerhet (alla rum namngivna, yta inom ±15 % av skriven, väggar med bläck) ⇒ ett svep som i dag (Lazuli).
+- Låg säkerhet ⇒ etapperna i panelen, oavsett läsare. Säkerheten MÄTS: funnen/skriven yta, namngivna/funna rum,
+  väggar med bläck/alla, klassade/alla objekt. Trösklarna sätts mot korpusen (11 planer + Jossi + Carls foton).
+- Importens löfte vänds (Carl-beslut, rek ja): underlag + rum med namn och yta ALLTID (kan inte bli fel som väggar),
+  väggar bara där bläcket bekräftar, resten frågas (nästa kort) eller ritas över underlaget.
+Beslut 1 och 4 (vänt löfte; Lazuli förblir svep): Carl 16 okt "vi kör bye och sen bygger opus" = tolkat som ja till
+rekommendationerna. Bekräfta vid hello innan bygge.
+
+---
+id: import-questions-on-canvas
+status: todo
+priority: P1
+tags: [floorplanner, import, ux, pelare-smart, fable-beslut]
+created: 2026-10-16
+---
+## Frågor som markeringar på planen, ransonerade av läsarens egen osäkerhet
+
+Fable 16 okt, steg 3 (Carls önskan: "frågor en i taget, 'Är det här en säng?', flerval, smidigt"). Regler:
+1. Fråga bara där läsaren själv är osäker OCH svaret går att ge genom att titta: rumskant med 30–60 % bläck
+   ("Vägg här?" [Ja] [Nej, öppet]), ruta som passar två klasser ("Vad står här?" [Tvättmaskin] [Tvättställ]
+   [Något annat] [Hoppa över]), rum utan namn, dörr utan rum på andra sidan, streckad linje (förråd/vägg).
+2. Markering på ritytan (sträckan/rutan pulserar svagt) + chip-rad under, i bekräftelsepanelen. Första chippen =
+   läsarens bästa gissning, Enter = ja. Räknare "2 av 5". Aldrig modal.
+3. Tak ~8 frågor per import; efter tre ja i rad: "Resten ser rätt ut". Det som blir över läggs in som förslag.
+4. Flerval före ja/nej: "Vad är det här?" ger ett facit, "Är det här en säng?" ger ett svar.
+Beslut 2 (tak + "Resten ser rätt ut"): rek ja, bekräfta vid hello. Byggs efter `import-one-confirm-panel`.
+
+---
+id: import-answers-as-facit
+status: todo
+priority: P2
+tags: [floorplanner, import, sil, analytics, fable-beslut]
+created: 2026-10-16
+---
+## Varje svar är ett märkt exempel: logga, räkna, rätta läsaren
+
+Fable 16 okt, steg 4 och det egentliga skälet till frågorna. Ny händelse `drawing_import_answered` {item_kind,
+reader_guess, answer, confidence}. Månadsrutin (eller SIL-sveppet): den klass som rättas oftast = nästa läsarfix,
+utan AI och utan labbgissning. Svaren på korpusens planer skrivs in som facit (`evals/corpus/picture-facit.json`)
+och blir grind (SIL regel 3). Senare: "förfina" med ett andra blad på befintlig plan genom samma panel, etapperna
+som skillnader ("3 nya väggar, 1 rum ändrat").
