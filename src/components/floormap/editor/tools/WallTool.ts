@@ -15,6 +15,7 @@ import { snap } from '../snapping/SnapEngine';
 import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { checkLengthMm } from '../core/lengthGuard';
 import { Point, useEditorUiStore } from '../state/uiStore';
+import { useFloorMapStore } from '../../store';
 
 export class WallTool extends BaseTool {
   readonly id = 'wall';
@@ -23,9 +24,21 @@ export class WallTool extends BaseTool {
   private lastSnapped: Point | null = null;
   private lastDownScreen: Point | null = null;
   private prevDownScreen: Point | null = null;
+  /** Started from a wall's free end: its thickness and kind, and back to select after. */
+  private continued: { thicknessMM?: number; wallKind?: 'boundary' } | null = null;
+
+  activate(): void {
+    const start = this.ui().wallStartAt;
+    if (!start) return;
+    this.ui().setWallStartAt(null);
+    this.continued = { thicknessMM: start.thicknessMM, wallKind: start.wallKind };
+    this.points = [{ x: start.x, y: start.y }];
+    this.updatePreview(null);
+  }
 
   deactivate(): void {
-    this.finish();
+    // Leaving for another tool: keep the walls, but don't send the user to select over their choice.
+    this.finish(false);
   }
 
   private ui() {
@@ -152,11 +165,13 @@ export class WallTool extends BaseTool {
     return false;
   }
 
-  private finish(): void {
+  private finish(handBack = this.continued !== null): void {
     if (this.points.length >= 2) {
-      execute('wall.draw', { points: this.points });
+      execute('wall.draw', { points: this.points, ...this.continued });
     }
+    this.continued = null;
     this.cancel();
+    if (handBack) useFloorMapStore.getState().setActiveTool('select');
   }
 
   private cancel(): void {

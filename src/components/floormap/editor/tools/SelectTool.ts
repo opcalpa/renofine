@@ -178,7 +178,20 @@ export class SelectTool extends BaseTool {
       return;
     }
 
-    // End grip: only this wall's end moves; the other walls at the corner stay.
+    // Plus beyond a free wall end: draw on from there (a click; dragging it does nothing).
+    if (e.hitName?.startsWith('wallplus:')) {
+      const [, wallId, end] = e.hitName.split(':');
+      const wall = store.shapes.find((s) => s.id === wallId);
+      const c = wall?.coordinates as LineCoordinates | undefined;
+      if (!wall || !c) return;
+      const at = end === 'start' ? { x: c.x1, y: c.y1 } : { x: c.x2, y: c.y2 };
+      const kind = wall.metadata?.wallKind === 'boundary' ? ('boundary' as const) : undefined;
+      useEditorUiStore.getState().setWallStartAt({ ...at, thicknessMM: wall.thicknessMM, wallKind: kind });
+      store.setActiveTool('wall');
+      return;
+    }
+
+        // End grip: only this wall's end moves; the other walls at the corner stay.
     if (e.hitName?.startsWith('wallend:')) {
       const [, wallId, end] = e.hitName.split(':');
       this.drag = { kind: 'wall-end', wallId, end: end === 'start' ? 'start' : 'end' };

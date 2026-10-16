@@ -15471,7 +15471,7 @@ värd att få). Vakt: unit `wallTee.test.ts` (6), e2e `planner-wall-tee.spec.ts`
 
 ---
 id: wall-continue-from-free-end
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, walls, pelare-basal, fable-beslut]
 created: 2026-10-16
@@ -15499,6 +15499,14 @@ saknas är vägen från en MARKERAD vägg, och att WallTool inte kan starta med 
 
 Vakt: e2e rita en vägg, markera, klicka plusset, två klick, Enter ⇒ 3 väggar i kedja, första nya väggens start =
 gamla änden exakt (svetsad, inget glapp), ett Ångra tar bort hela kedjan, väggen har inget plus vid hörnänden.
+
+**Klart 16 okt (arbetshästen).** `WallsLayer`: på EN markerad vägg ritas en vit cirkel med + 16 px utanför varje
+fri ände (`looseEnds` ur roomGaps: ingen annan vägg i änden, inte ett T), `wallplus:<id>:<end>`, hover = korsmarkör
++ "Rita vidare härifrån". `SelectTool`: klick ⇒ `uiStore.wallStartAt` (punkt, tjocklek, rumsgräns-sort) +
+`setActiveTool('wall')`; drag gör inget. `WallTool.activate()` lägger första hörnet och ritar med den gamla väggens
+tjocklek/sort; när kedjan avslutas (Enter, Esc, slutet hörn) går verktyget tillbaka till markera, utom när man själv
+byter verktyg. Vakt: e2e `planner-wall-continue.spec.ts` (plus vid båda fria ändar, två klick + Enter ⇒ 3 väggar,
+start exakt i gamla änden, 150 mm ärvd, verktyget = select, hörnänden utan plus, ett Ångra ⇒ 1 vägg).
 
 ---
 id: planner-layer-list-hide-show

@@ -1900,6 +1900,9 @@
     "threeDUnavailableTitle": "3D cannot be shown in this browser",
     "threeDUnavailableBody": "Your drawing is just as it was. 3D needs graphics acceleration, which is off or missing here.",
     "threeDBackToPlan": "Back to the drawing",
+    "wallPlus": {
+      "hint": "Draw on from here"
+    },
     "roomGap": {
       "label": "no sigue las paredes",
       "wide": "Hueco de {{mm}} mm en las paredes",

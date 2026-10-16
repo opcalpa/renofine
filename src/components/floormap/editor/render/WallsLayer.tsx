@@ -7,9 +7,11 @@
  */
 
 import React from 'react';
-import { Line, Circle, Rect, Text } from 'react-konva';
+import { useTranslation } from 'react-i18next';
+import { Line, Circle, Rect, Text, Group } from 'react-konva';
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { getWallGraph } from '../geometry/wallGraph';
+import { looseEnds } from '../geometry/roomGaps';
 import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { GLASS_TINT, isGlassWall } from '../../utils/wallGlass';
 import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isBoundary, isRailing } from '../../utils/wallKind';
@@ -34,6 +36,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   showDimensions,
   showFinishLabels,
 }) => {
+  const { t } = useTranslation();
   const graph = getWallGraph(shapes, planId);
   const selected = new Set(selectedIds);
   const wallById = new Map(
@@ -216,6 +219,50 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             );
           });
         })()}
+
+      {/* A plus beyond each FREE end of a single selected wall: click to draw on
+          from there. Outside the end, so it never sits on the end grip (inside)
+          or the corner circle (on the end); a corner has no plus. */}
+      {selectedIds.length === 1 &&
+        wallById.has(selectedIds[0]) &&
+        looseEnds(shapes, planId)
+          .filter((e) => e.wall.id === selectedIds[0])
+          .map(({ end, at }) => {
+            const c = wallById.get(selectedIds[0])!.coordinates as LineCoordinates;
+            const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) || 1;
+            const out = end === 'end' ? 1 : -1;
+            const gap = 16 / zoom;
+            const x = at.x + ((c.x2 - c.x1) / L) * out * gap;
+            const y = at.y + ((c.y2 - c.y1) / L) * out * gap;
+            const arm = 3.5 / zoom;
+            return (
+              <Group key={`plus-${end}`} x={x} y={y}>
+                <Circle
+                  name={`wallplus:${selectedIds[0]}:${end}`}
+                  radius={7 / zoom}
+                  fill="#ffffff"
+                  stroke="#2563eb"
+                  strokeWidth={1.5 / zoom}
+                  hitStrokeWidth={6 / zoom}
+                  perfectDrawEnabled={false}
+                  onMouseEnter={(ev) => {
+                    const container = ev.target.getStage()?.container();
+                    if (!container) return;
+                    container.style.cursor = 'crosshair';
+                    container.title = t('floormap.wallPlus.hint', 'Rita vidare härifrån');
+                  }}
+                  onMouseLeave={(ev) => {
+                    const container = ev.target.getStage()?.container();
+                    if (!container) return;
+                    container.style.cursor = '';
+                    container.title = '';
+                  }}
+                />
+                <Line points={[-arm, 0, arm, 0]} stroke="#2563eb" strokeWidth={1.5 / zoom} listening={false} perfectDrawEnabled={false} />
+                <Line points={[0, -arm, 0, arm]} stroke="#2563eb" strokeWidth={1.5 / zoom} listening={false} perfectDrawEnabled={false} />
+              </Group>
+            );
+          })}
 
       {/* Junction handles for selected walls */}
       {graph.junctions

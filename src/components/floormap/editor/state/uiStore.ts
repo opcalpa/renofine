@@ -114,6 +114,12 @@ interface EditorUiState {
    */
   traceLayerId: string | null;
   /**
+   * The wall tool starts here, from a selected wall's free end ("Rita vidare
+   * härifrån"): the first corner is placed, the new walls take the old one's
+   * thickness and kind, and the tool hands back to select when the chain ends.
+   */
+  wallStartAt: { x: number; y: number; thicknessMM?: number; wallKind?: 'boundary' } | null;
+  /**
    * An import landing stage by stage (vectorImport's stageVectorImport): its
    * rooms are placed, the walls and furnishings wait in the panel over the plan.
    */
@@ -165,6 +171,7 @@ interface EditorUiState {
   setMeasurements: (m: Measurement[]) => void;
   setCalibration: (c: Calibration | null) => void;
   setTraceLayerId: (id: string | null) => void;
+  setWallStartAt: (at: EditorUiState['wallStartAt']) => void;
   setImportStages: (run: EditorUiState['importStages']) => void;
   setWallLengthEditId: (id: string | null) => void;
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
@@ -203,6 +210,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   measurements: [],
   calibration: null,
   traceLayerId: null,
+  wallStartAt: null,
   importStages: null,
   wallLengthEditId: null,
   textEditId: null,
@@ -255,6 +263,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setMeasurements: (m) => set({ measurements: m }),
   setCalibration: (c) => set({ calibration: c }),
   setTraceLayerId: (id) => set({ traceLayerId: id }),
+  setWallStartAt: (at) => set({ wallStartAt: at }),
   setImportStages: (run) => set({ importStages: run }),
   setWallLengthEditId: (id) => set({ wallLengthEditId: id }),
   setObjectGhost: (g) => set({ objectGhost: g }),
