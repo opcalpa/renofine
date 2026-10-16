@@ -134,7 +134,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                   innerRadius={widthWorld}
                   outerRadius={widthWorld}
                   angle={90}
-                  rotation={flip === 1 ? hingeAngleDeg : hingeAngleDeg - 90}
+                  rotation={hingeAngleDeg}
                   stroke={stroke}
                   strokeWidth={SWING_PX / zoom}
                   listening={false}
