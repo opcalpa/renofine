@@ -15052,3 +15052,55 @@ created: 2026-10-16
 Fable 16 okt, beslut 3 (Carl: ja). "Import bygger bara det man kan rita själv": ett skåp eller en blandare kommer in
 via objektbiblioteket, inte via ritningsimporten. Byggs när en användare frågar efter det; då som "lägg till i
 biblioteket ur produktblad" (mått + namn + länk), aldrig som en specialform på ritytan.
+
+---
+id: blind-review-drawing-drop-2026-10-16
+status: doing
+priority: P1
+tags: [floorplanner, import, blind-granskning, pelare-basal]
+created: 2026-10-16
+---
+## Blind granskning av "släpp en ritning på ritytan" (16 okt): fynd och vad som gjordes
+
+Första körningen av regeln "Blind granskning före klart" (CLAUDE.md). Granskaren fick bara Carls önskan och appen.
+**Rättat samma dag:**
+- Bild släppt av gäst i demot → "Kunde inte ladda upp", återvändsgränd. Nu: `storeDrawing` behåller bilden i
+  webbläsaren (nedskalad data-URL) när lagringen säger nej, och säger det. e2e "en bild släppt av en gäst…".
+- Planritning som inte passar en plan med rum lades OVANPÅ: rummen delades/slogs ihop (demots Kök 8,0 → 4,4 m²).
+  Nu läggs den bredvid (`besideDrawn` i `commitVectorImport`, underlaget räknas in), med toast. e2e "…läggs bredvid".
+- Släpptexten doldes av gästtoasten (centrerad nu); två filer samtidigt säger "Jag tar 2 ritningar, en i taget".
+**Kvar (egna kort nedan):** `elevation-import-choose-wall`, `import-misreads-sales-plan-riksbyggen`, väggvy-dialogens texter.
+
+---
+id: elevation-import-choose-wall
+status: todo
+priority: P1
+tags: [floorplanner, import, vaggvy, pelare-basal, blind-granskning]
+created: 2026-10-16
+---
+## Väggvyn hamnar på fel vägg och man kan inte välja en annan
+
+Blind granskning 16 okt: `vaggvy-kok.pdf` släppt på demoplanen föreslogs "Närmast: väggen åt väster i Vardagsrum,
+4 000 mm (skiljer 13 %)" och på Riksbyggen-planen "väggen åt öster i WC/TVÄTT2 (skiljer 24 %)". Filen heter kök och
+demot har ett Kök, men "Öppna väggen" erbjuder bara ett val: 8 köksskåp hamnade i vardagsrummet. Åtgärd: visa
+2–3 närmaste väggar att välja mellan, låt filnamnet/rumsnamnet på bladet väga in (kök ⇒ rum av typen kök), och
+"Välj en annan vägg" som leder till planen med väggarna klickbara. Över ~15 % skillnad: fråga i stället för att föreslå.
+Texter samma kort: "Välj arkitektens PDF med väggvyer" när filen redan är vald läses som "välj igen"; "Kakel på en
+del av väggen (34 %) läggs inte in: väggens kakelband går hela väggen" begrips inte; marinblå bandet i väggvyn
+hör inte till appens ritspråk.
+
+---
+id: import-misreads-sales-plan-riksbyggen
+status: todo
+priority: P2
+tags: [floorplanner, import, vector, pelare-basal, blind-granskning]
+created: 2026-10-16
+---
+## Riksbyggens säljplan 73 m² läses som 2 rum, 14 m² i 1:75
+
+Blind granskning 16 okt: `04 Lägenhet 3 rok 73 kvm (Riksbyggen).pdf` → "planritning i 1:75 med 2 rum, 14 m²" medan
+listan säger "Rum · 1", efter import "Rum 2" 4,3 m² + "WC/TVÄTT2", golvyta 15,8 m², lösryckt objekt långt nedanför.
+Rubriken motsäger filnamnets 73 kvm: skalstegen (summa m² i rubrik/filnamn) borde ha fällt 1:75. Åtgärd enligt
+importstegen: skala ur m² vinner över en skala som ger < hälften av angiven yta; ger linjeläsaren < 50 % av angiven
+yta, gå till bildvägen. "Fel skala? Välj en annan" som liten länk hittas inte; "1 rum och 0 golvzoner" är jargong.
+Mät med `npx tsx evals/run-picture-import.mjs` + linjeläsaren på alla 10 säljplaner före/efter.

@@ -329,6 +329,27 @@ src/i18n/locales/
 - [ ] New i18n keys added to `en.json` and `sv.json`
 - [ ] `npm run test:e2e` passes after major changes
 
+## Blind granskning före "klart" (Carl 2026-10-16)
+
+Every user-facing planner/import feature gets a **blind review** before it is
+reported as done. A subagent gets ONLY Carl's wish in his words and the running
+app (local :5002 via Playwright, or screenshots of each step) — **never the
+diff, never what the builder thinks was built, never testids to click**. Its
+one question: "Du är en förstagångsanvändare som vill <önskan>. Vad klickar du
+på, i vilken ordning, och vad händer?" It reports the path it took, where it
+hesitated and where it ended up.
+
+Why: the picture import (15 okt) passed eval, e2e and a screenshot, yet the
+dialog opened with "kan inte läsa" and its green button led to a February
+dialog. The builder clicked the button he knew existed; Carl clicked the green
+one. Detection comes from not knowing the answer, not from being human.
+
+- e2e for such a flow asserts **which button is primary** (the only
+  `bg-primary`) and clicks that one, not a testid only the builder knows.
+- Paths only an owner in a real project can take (folder drop, existing
+  underlay) go to the Cowork loop as a brief that names the goal, never the
+  buttons ("importera den här PDF:en och berätta vad du fick").
+
 ## Before Pushing (Carl 2026-10-14)
 
 - **`npm run test:golden` must be green before every push** — the planner's
