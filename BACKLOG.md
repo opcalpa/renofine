@@ -15091,7 +15091,7 @@ hör inte till appens ritspråk.
 
 ---
 id: import-misreads-sales-plan-riksbyggen
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, import, vector, pelare-basal, blind-granskning]
 created: 2026-10-16
@@ -15104,6 +15104,9 @@ Rubriken motsäger filnamnets 73 kvm: skalstegen (summa m² i rubrik/filnamn) bo
 importstegen: skala ur m² vinner över en skala som ger < hälften av angiven yta; ger linjeläsaren < 50 % av angiven
 yta, gå till bildvägen. "Fel skala? Välj en annan" som liten länk hittas inte; "1 rum och 0 golvzoner" är jargong.
 Mät med `npx tsx evals/run-picture-import.mjs` + linjeläsaren på alla 10 säljplaner före/efter.
+**16 okt:** skalan och grinden klara via `import-ladder-gate-written-area`; 04 ger nu underlag med förklaring i stället
+för 2 rum i 1:75. Kvar: "Fel skala? Välj en annan" som liten länk, jargongen "1 rum och 0 golvzoner", och att
+bildvägen hittar riktiga rum på 04 (63 frön ur 535 texter: frön ur fel texter, se fyndkortet).
 
 ---
 id: picture-import-walls-only-where-drawn
@@ -15174,10 +15177,11 @@ Nya:
 
 ---
 id: import-ladder-gate-written-area
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, pelare-basal, fable-beslut]
 created: 2026-10-16
+done: 2026-10-16
 ---
 ## Stegens grind: linjeläsaren lämnar över när den hittar under halva ytan som står på bladet
 
@@ -15191,6 +15195,49 @@ av skriven yta ⇒ dialogen går direkt till bildvägen (`kind: 'none'`-läget m
 Mät: `evals/run-picture-import.mjs` + linjeläsaren på alla 11 planer före/efter; ingen plan får tappa rum.
 e2e: Peab 02-fixtur (kopiera till e2e/fixtures) ⇒ bildvägens förslag, inte 1:75. Samma kort täcker
 `import-misreads-sales-plan-riksbyggen` (P1 nu).
+
+**Byggt 16 okt (Opus).** `suggestScale(…, writtenM2)`: skala på bladet vinner som förut, övriga måste ge 50–200 % av
+skriven yta. `shortOfWrittenArea` ⇒ dialogen läser sidan som bild och byter bara om bilden hittar MER yta (två
+tillägg mot kortet, båda mätta): utan det skyddet tappade radhuset 09 rum (bild 6 rum/29 m² mot linjernas 11/49), och
+bildvägen fick ett rimlighetsgolv (mittenrummet ≥ 3 m², `pictureImport.ts`) eftersom Riksbyggen 04 som bild gav 18
+rum med median 2,5 m² ur fel texter. Duger inget: underlag med meningen "Linjerna ger bara 14 av 73 m², och som bild
+hittar jag inga rum jag litar på." Mätt i appen (lab-spec) och med `evals/lab/gate-measure.mjs`:
+
+| Plan | Förut | Nu |
+|---|---|---|
+| 01 Peab 35 | 1:100, 4 rum/28 | oförändrat |
+| 02 Peab 50 | 1:75, 2 rum/20 | bild, 4 rum/39 |
+| 03 Peab 54 | 1:100, 4 rum/39 | oförändrat |
+| 04 Riksbyggen 73 | 1:75, 2 rum/14 | underlag (bilden skräp) |
+| 05 Lazuli | bild 8 rum | oförändrat (ingen skriven yta) |
+| 06 Riksbyggen 89 | 1:200, 7 rum/41 | 1:100, 7 rum/105 |
+| 07 Peab 89 | 1:100, 4 rum/37 | bild, 9 rum/54 |
+| 08 Peab 118 | 1:100, 9 rum/103 | oförändrat |
+| 09 Radhus 106 | 1:100, 11 rum/49 | oförändrat (bilden sämre) |
+| 10 Villa bygglov | 1:75, 5 rum/50 | underlag: bladet säger 1:100, "1:13" är fastigheten Kv. Snöflingan 1:13 |
+
+Villan tappar 5 rum, men de låg i fel skala (ytor ×0,56). Unit +5 (`scaleSuggest`), e2e Peab 02 klickar den enda
+gröna knappen, golden 49/49, importspecarna gröna. Fynd under bygget ⇒ `import-gate-findings-2026-10-16`.
+
+---
+id: import-gate-findings-2026-10-16
+status: todo
+priority: P2
+tags: [floorplanner, import, pelare-basal]
+created: 2026-10-16
+---
+## Fynd när grinden byggdes: frön ur fel texter, rum i nästa rad, en fråga som inte behövs
+
+Sett 16 okt under `import-ladder-gate-written-area`, inget åtgärdat:
+1. **Riksbyggen 04 som bild: 63 frön ur 535 texter**, rum som SOVRUM ×5 på 1–3 m². Bladet har fler texter än planen
+   (troligen nyckelplan/legend). Klusterfiltret i `seedsFromTexts` räcker inte. Rimlighetsgolvet fäller det nu.
+2. **Villan 10: 1 frö ur 40 texter,** fast nio rum har namn och yta ("SOVRUM 7,8 m²"). Troligen står ytan på egen
+   rad eller som egen textbit; parning namn+yta behöver mätas på bladet.
+3. **Peab 01 frågar "planritning eller väggvyer?"** (4 rum, 1 vy). Fanns före grinden. En säljplan med skriven yta
+   och rum med namn är en plan; frågan är en extra hake för en hemägare.
+4. **Medan dialogen läser syns en grön "Lägg in"** (avstängd). Den enda gröna knappen under läsningen leder ingenstans.
+5. **Rutan med bildförslaget klipps i nederkant** av dialogens sidfot (syns både på Lazuli och Peab 02). Delad
+   `DialogFooter`, rör alla dialoger: mät före ändring.
 
 ---
 id: import-one-confirm-panel
