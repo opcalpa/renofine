@@ -2608,6 +2608,7 @@
       "fits": "Den passar planen du redan har till {{fit}} %.",
       "otherScale": "Fel skala? Välj en annan",
       "asLayer": "Lägg den som underlag",
+      "asLayerOnly": "Bara som underlag, jag ritar själv",
       "noRooms": "Planen har inga rum med väggar än. Lägg in planritningen först, så hittar jag väggarna vyerna hör till.",
       "viewWidth": "Vy {{n}}, {{mm}} mm bred",
       "fitsWall": "Passar väggen åt {{direction}} i {{room}} ({{mm}} mm)",

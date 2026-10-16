@@ -1929,6 +1929,7 @@
       "fits": "Encaja con tu plano en un {{fit}} %.",
       "otherScale": "¿Escala incorrecta? Elige otra",
       "asLayer": "Añadir como capa",
+      "asLayerOnly": "Solo como capa, la dibujo yo",
       "noRooms": "El plano aún no tiene estancias con paredes. Añade primero el plano.",
       "viewWidth": "Vista {{n}}, {{mm}} mm de ancho",
       "fitsWall": "Encaja con la pared hacia el {{direction}} en {{room}} ({{mm}} mm)",

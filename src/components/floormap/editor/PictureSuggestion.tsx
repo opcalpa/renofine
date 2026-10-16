@@ -24,9 +24,11 @@ interface Props {
   viewCenter: () => { x: number; y: number };
   roomFallbackName: (n: number, kind?: 'balcony') => string;
   onDone: () => void;
+  /** Said once the reading settles, so the dialog leads with a found plan instead of its "cannot read" line. */
+  onRead: (found: boolean) => void;
 }
 
-export function PictureSuggestion({ source, page, projectId, viewCenter, roomFallbackName, onDone }: Props) {
+export function PictureSuggestion({ source, page, projectId, viewCenter, roomFallbackName, onDone, onRead }: Props) {
   const { t } = useTranslation();
   const [state, setState] = useState<'reading' | 'none' | PictureCandidate>('reading');
   const [placing, setPlacing] = useState(false);
@@ -35,14 +37,22 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
     let cancelled = false;
     setState('reading');
     readPageAsPicture(source.bytes, source.pageNumber, page, source.name)
-      .then((found) => !cancelled && setState(found ?? 'none'))
+      .then((found) => {
+        if (cancelled) return;
+        setState(found ?? 'none');
+        onRead(!!found);
+      })
       .catch((error) => {
         console.error('Reading the page as a picture failed:', error);
-        if (!cancelled) setState('none');
+        if (cancelled) return;
+        setState('none');
+        onRead(false);
       });
     return () => {
       cancelled = true;
     };
+    // onRead is the dialog's setter; reading again on every render would cost seconds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source, page]);
 
   if (state === 'none') return null;

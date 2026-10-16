@@ -119,6 +119,8 @@ export const VectorImportDialog = ({
   // The person's answer when the sheet reads as both a plan and wall views.
   const [kindAnswer, setKindAnswer] = useState<'plan' | 'elevation' | null>(null);
   const [otherScale, setOtherScale] = useState(false);
+  /** The picture rung's answer where the line reader found nothing: null while it reads. */
+  const [pictureFound, setPictureFound] = useState<boolean | null>(null);
   // A home dropped on top of another drawing is two homes on one plan: start a
   // new plan by default whenever the current one already holds something.
   const [inNewPlan, setInNewPlan] = useState(false);
@@ -141,6 +143,7 @@ export const VectorImportDialog = ({
     setViews(null);
     setKindAnswer(null);
     setOtherScale(false);
+    setPictureFound(null);
     if (!source) return;
     let cancelled = false;
     let run: ScaleRun | null = null;
@@ -362,12 +365,14 @@ export const VectorImportDialog = ({
           </div>
         ) : kind === 'none' ? (
           <div className="space-y-3">
-            <p className="text-sm" data-testid="drawing-kind-none">
-              {t(
-                'floormap.drawingImport.none',
-                'Jag hittar varken rum eller väggvyer i ritningen. Det händer när väggarna är fyllda ytor eller när dörrarna bara är glipor i väggen, och sådana ritningar kan jag inte läsa än. Lägg den som underlag, så kan du rita av den.'
-              )}
-            </p>
+            {(pictureFound === false || !page) && (
+              <p className="text-sm" data-testid="drawing-kind-none">
+                {t(
+                  'floormap.drawingImport.none',
+                  'Jag hittar varken rum eller väggvyer i ritningen. Det händer när väggarna är fyllda ytor eller när dörrarna bara är glipor i väggen, och sådana ritningar kan jag inte läsa än. Lägg den som underlag, så kan du rita av den.'
+                )}
+              </p>
+            )}
             {source && page && (
               <PictureSuggestion
                 source={source}
@@ -376,6 +381,7 @@ export const VectorImportDialog = ({
                 viewCenter={viewCenter}
                 roomFallbackName={roomFallbackName}
                 onDone={onClose}
+                onRead={setPictureFound}
               />
             )}
           </div>
@@ -517,13 +523,16 @@ export const VectorImportDialog = ({
           {kind === 'none' && source && (
             <Button
               data-testid="drawing-as-layer"
+              variant={pictureFound === false || !page ? 'default' : 'outline'}
               onClick={() => {
                 const src = source;
                 onClose();
                 void src.asLayer();
               }}
             >
-              {t('floormap.drawingImport.asLayer', 'Lägg den som underlag')}
+              {pictureFound === false || !page
+                ? t('floormap.drawingImport.asLayer', 'Lägg den som underlag')
+                : t('floormap.drawingImport.asLayerOnly', 'Bara som underlag, jag ritar själv')}
             </Button>
           )}
           {(kind === 'plan' || kind === null) && <Button data-testid="vector-import-confirm" onClick={() => void place()} disabled={!candidate || placing}>

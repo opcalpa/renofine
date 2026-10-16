@@ -1929,6 +1929,7 @@
       "fits": "Er passt zu {{fit}} % auf deinen Plan.",
       "otherScale": "Falscher Maßstab? Anderen wählen",
       "asLayer": "Als Ebene einfügen",
+      "asLayerOnly": "Nur als Ebene, ich zeichne selbst",
       "noRooms": "Der Plan hat noch keine Räume mit Wänden. Füge zuerst den Grundriss ein.",
       "viewWidth": "Ansicht {{n}}, {{mm}} mm breit",
       "fitsWall": "Passt zur Wand nach {{direction}} in {{room}} ({{mm}} mm)",

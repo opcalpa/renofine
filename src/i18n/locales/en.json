@@ -3249,6 +3249,7 @@
       "fits": "It fits the plan you already have to {{fit}} %.",
       "otherScale": "Wrong scale? Pick another",
       "asLayer": "Add it as a layer",
+      "asLayerOnly": "Only as a layer, I'll draw it myself",
       "noRooms": "The plan has no rooms with walls yet. Add the floor plan first, and I will find the walls the elevations belong to.",
       "viewWidth": "View {{n}}, {{mm}} mm wide",
       "fitsWall": "Fits the wall facing {{direction}} in {{room}} ({{mm}} mm)",

@@ -1929,6 +1929,7 @@
       "fits": "Il correspond à votre plan à {{fit}} %.",
       "otherScale": "Mauvaise échelle ? En choisir une autre",
       "asLayer": "Ajouter comme calque",
+      "asLayerOnly": "Seulement comme calque, je dessine moi-même",
       "noRooms": "Le plan n'a pas encore de pièces avec murs. Ajoutez d'abord le plan.",
       "viewWidth": "Vue {{n}}, {{mm}} mm de large",
       "fitsWall": "Correspond au mur côté {{direction}} de {{room}} ({{mm}} mm)",
