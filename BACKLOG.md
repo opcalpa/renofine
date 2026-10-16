@@ -15360,3 +15360,164 @@ reader_guess, answer, confidence}. Månadsrutin (eller SIL-sveppet): den klass s
 utan AI och utan labbgissning. Svaren på korpusens planer skrivs in som facit (`evals/corpus/picture-facit.json`)
 och blir grind (SIL regel 3). Senare: "förfina" med ett andra blad på befintlig plan genom samma panel, etapperna
 som skillnader ("3 nya väggar, 1 rum ändrat").
+
+---
+id: room-follows-walls-over-gaps-and-manual-release
+status: todo
+priority: P1
+tags: [floorplanner, rooms, data-integrity, pelare-basal, fable-beslut]
+created: 2026-10-16
+---
+## Rummet följer väggarna även över ett glapp; "Lossa från väggarna" är det medvetna undantaget
+
+**Fråga (Carl 16 okt):** kökets yta skär snett genom rummet efter att han flyttat väggar, raden säger "Glapp 315 mm i
+väggarna" och "Dela rum". Låsa upp rumsytor med hörn att dra i, eller ska rummet följa väggarna bättre?
+
+**Dom (Fable 16 okt): följa bättre. Hörngrepp på bundna rum införs inte** (15 okt-beslutet står: formen ÄR
+väggarna, och ett rum med egna hörn glider ifrån väggarna för alltid och lurar Mängder). Men Carls bild visar två
+riktiga fel i hur rummet tappar väggarna, och han ska få ett medvetet sätt att lossa ett rum när han vill det.
+
+Rot (kodläst): `roomReconciler.ts:255-260` flaggar bara `autoDetected`-rum vars slinga försvann; `boundToWalls`
+nollas aldrig. Ett bundet rum vars slinga öppnas står kvar med gammal polygon och gammal m², följer inte
+(`freeRoomFollow` hoppar bundna), får ingen glapp-rad (`roomGap` kör bara för obundna) och inga grepp. Den gamla
+ytan går rakt in i offerten via `roomTakeoff.ts:243`. Och glappfallet "en ände slutar före en vägg" (Carls 315 mm)
+har ingen åtgärd alls, bara text (`RoomGapAction.tsx:60-68`).
+
+1. **Slingan sluts mjukt över ett glapp.** `getWallGraph` får ett andra pass: lösa ändar som ligger ≤ 500 mm från
+   varandra, eller ≤ 500 mm från en annan väggs mittlinje, bryggas med en virtuell kant (ingen vägg skapas, inget
+   ändras bakom ryggen). Ytor ur bryggade slingor märks `gapBridged` och rummet FÖRBLIR bundet: polygonen följer
+   väggarna, ytan räknas som förut, den röda punkten + streckade linjen visas vid glappet när rummet är markerat
+   (finns, `LegacyShapesLayer.tsx:194-209`) och glapp-raden erbjuds. Bryggkanten räknas som öppen sida i Mängder
+   (ingen väggyta), som rumsgränsen redan gör.
+2. **Glapp-raden får en åtgärd i alla fall.** Två ändar ≤ 150: "Stäng glappet (N mm)" (finns). Två ändar > 150:
+   "Lägg en rumsgräns över glappet" (finns). En ände före en vägg ≤ 500: NYTT "Förläng väggen till väggen
+   (315 mm)" = väggen förlängs rakt till mittlinjen och sätts som T. Ingen glapp-text utan knapp.
+3. **Ett rum tappar aldrig väggarna i tysthet.** Går slingan inte att brygga (väggarna borta eller > 500 mm) sätts
+   rummet uttryckligen fritt (`boundToWalls:false`, polygonen behålls) ⇒ det får etiketten "följer inte väggarna",
+   glapp-raden och den fria följ-heuristiken, i stället för att stå kvar som ett bundet rum som ingen kod rör.
+4. **Medvetet undantag: "Lossa från väggarna" / "Följ väggarna".** I ett markerat rums rad. Lossa ⇒
+   `boundToWalls:false, manualShape:true`: rummet får hörngrepp (utvidga `isWallFreeRoom` med `manualShape`),
+   följer INTE väggar alls (ingen heuristik, det är den som ger diagonalerna), liten etikett "egen yta", och
+   Mängder visar ytan med hint "ritad för hand". "Följ väggarna" ⇒ reconcilern binder till ytan under etiketten,
+   eller säger varför inte ("Glapp 315 mm, stäng det först"). Fallet: en yta som avsiktligt skiljer sig från
+   väggarna (snedtak, nisch som ska räknas för sig). Hörngreppen snäpper mot väggars liv och ändar (`wallLineSnap`).
+
+Ordning: 1 → 3 → 2 → 4. Vakt: unit på bryggpasset (rektangel med 300 mm-glapp ⇒ en yta, m² = sluten rektangel; 600
+mm ⇒ ingen); e2e `planner-room-gap`: flytta en vägg så ett glapp uppstår ⇒ rummet följer, "Förläng väggen" ⇒
+glappet borta, Ångra; "Lossa" ⇒ grepp, dra hörn ⇒ yta ändras, "Följ väggarna" ⇒ tillbaka. Rev E-korpusen oförändrad.
+Risk att mäta före bygge: bryggpasset får inte slå ihop två rum som möts i en dörröppning utan karm (öppningar
+är inte lösa ändar, så det bör inte ske, men testa på rev E och Lazuli).
+
+---
+id: wall-tool-t-snap-and-stems-follow
+status: todo
+priority: P1
+tags: [floorplanner, walls, snapping, pelare-basal, fable-beslut]
+created: 2026-10-16
+---
+## En vägg som ritas mot sidan av en annan fäster där (T), och T:et följer med när värdväggen flyttas
+
+**Fråga (Carl 16 okt):** skärmbild med ett T-möte utan sammanfogning. Avsiktligt? Nej, ett glapp.
+
+**Vad som gäller i dag (kodläst):** rumsgrafen klarar T utan att dela väggen: en ände som ligger på en annan väggs
+MITTLINJE (inom 1 world-enhet ≈ 10 mm, `T_JOIN_EPS`, `wallGraph.ts:63`) blir en nod via `nodesAlong`, och
+WallsLayers union-trick ritar fogen utan linje. Felet är att WallTool aldrig hamnar där: `snap()` fäster bara mot
+ändar (12 px), mittpunkter (10 px), guider och rutnät (`SnapEngine.ts`), aldrig mot väggkroppen. Ändgreppet och
+"Dela rum" har redan mittlinjesnäppet (`geometry/wallLineSnap.ts`), WallTool fick det aldrig. Och `stretchMove`
+drar bara svetsade ändar med: flyttas värdväggen står T-stammen kvar och T:et bryts.
+
+**Dom (Fable 16 okt): snäpp, följ, dela inte.**
+1. **WallTool snäpper mot mittlinjen.** Prioritet: väggände > mittlinje (`snapToWallLine`, 8 px + halva tjockleken)
+   > guider > rutnät; mittpunktsnäppet uppgår i mittlinjen (det ÄR en punkt på den). Gäller första klicket (en
+   vägg som börjar ur en annans sida) och varje hörn i kedjan. Snäppglyfen visar ett litet ⊥ så man ser att det
+   blir ett T innan man klickar. Cmd stänger av som förut.
+2. **Lagras alltid på mittlinjen.** `wall.draw` seatar varje ände som hamnar inom halva tjockleken + 30 mm från en
+   mittlinje (rutnätssnäpp vid väggens liv, importrester) på mittlinjen, så datan är den grafen redan förstår.
+   Ingen tolerans höjs i grafen (det riskerar rumsdetektionen).
+3. **Värdväggen tar sina T-stammar med sig.** `stretchMove`/`wallEndsAt` följer också ändar som ligger på den
+   flyttade väggens mittlinje: parallell flytt ⇒ stammens ände flyttas lika; vrids/förlängs värdväggen ⇒ änden
+   projiceras på den nya mittlinjen. Flyttas värdväggen längs sin egen axel står stammen kvar. Samma i
+   `junction.move` när ett hörn på värdväggen dras.
+4. **Väggen DELAS INTE vid ett T.** Två väggar blir fler att markera, flytta och mäta, och `stretchMove` skulle
+   tappa sambandet. Grafen gör den virtuella delningen (`nodesAlong`), det räcker. Undantag finns inte.
+
+Vakt: e2e rita en rektangel, W, klicka från rutnätet in i långsidan ⇒ ⊥-glyf, släpp ⇒ 2 rum; flytta långsidan
+200 mm ⇒ stammen följer, fortfarande 2 rum, ingen lös ände; Ångra ×2 ⇒ 1 rum. Unit på `stretchMove` (T-fot följer,
+axiell flytt lämnar den). Importens rev E-m² oförändrade (seatTees finns redan där).
+
+---
+id: wall-continue-from-free-end
+status: todo
+priority: P2
+tags: [floorplanner, walls, pelare-basal, fable-beslut]
+created: 2026-10-16
+---
+## Ett plus utanför en fri väggände ritar vidare därifrån, utan att krocka med ändgreppet
+
+**Fråga (Carl 16 okt):** fortsätta rita från en vald väggs ände "utan att konkurrera med nuvarande funktioner där"
+(ändgreppet drar änden, hörngreppet flyttar hörnet).
+
+**Vad som finns:** W + klick nära en ände snäpper dit (12 px) och ritar vidare, så i sak går det redan. Det som
+saknas är vägen från en MARKERAD vägg, och att WallTool inte kan starta med en förvald första punkt.
+
+**Dom (Fable 16 okt):**
+1. **Ett plus-grepp bara vid FRIA ändar.** På en markerad vägg, vid varje ände som inte delar knutpunkt med en annan
+   vägg, ritas en liten cirkel med + ~14 px UTANFÖR änden i väggens riktning (ändgreppet sitter innanför, hörngreppet
+   på knutpunkten: tre lägen, tre betydelser). Vid hörn visas inget plus: där är W + klick på hörnet vägen, och ett
+   plus skulle ligga ovanpå grannväggen. Lösa ändar är också precis där man vill rita vidare.
+2. **Klick, inte drag.** Klick på plusset: `uiStore.wallStartAt = änden` (samma mönster som `pendingObjectId`),
+   `setActiveTool('wall')`; WallTool får `activate()` som läser punkten, lägger den som första hörn och visar
+   gummibandet direkt. Kedjan fortsätter som vanligt (klick per hörn, siffror + Enter för längd, Enter/Esc avslutar
+   ⇒ tillbaka till markera). Nya väggen ärver tjocklek och väggsort från den valda. Drag i plusset gör ingenting, så
+   det kan aldrig förväxlas med ändgreppet.
+3. **Säg vad som händer.** Hover: kors-markör + tooltip "Rita vidare härifrån". Första gången: ingen onboarding,
+   plusset är hela förklaringen.
+
+Vakt: e2e rita en vägg, markera, klicka plusset, två klick, Enter ⇒ 3 väggar i kedja, första nya väggens start =
+gamla änden exakt (svetsad, inget glapp), ett Ångra tar bort hela kedjan, väggen har inget plus vid hörnänden.
+
+---
+id: planner-layer-list-hide-show
+status: todo
+priority: P2
+tags: [floorplanner, ui, pelare-basal, fable-beslut]
+created: 2026-10-16
+---
+## Lagerlistan: dölj och visa delar av planen, per grupp eller per objekt, i en ruta som fälls ihop
+
+**Fråga (Carl 16 okt), hans ord:** "en layer/objekts ruta där man i väldigt kondenserat vy kan se trådar och
+grupperade objekt som kan döljas eller slås på, man kan markera flera själv och dölja dessa valfritt. Rutan får inte
+ta för mycket plats på ritytan och ska själv kunna döljas smidigt."
+
+**Vad som finns (kodläst):** synlighet styrs per KATEGORI och per plan (`hiddenObjectCategories`, växlarna "Visa
+objekt" i Visning), fyra förinställda blad ("Alla lager" = `SheetPicker`), importer listade i Visning med bara "Ta
+bort allt". Ingen `hidden` per form, inget "dölj markerade". `locked` finns på alla former och respekteras överallt
+(hit-test, markering, flytt, kopiera) men visas bara för bilder. Gruppnycklar finns redan: `metadata.importId`,
+`traceId`, `groupId`. Enda ihopfällbara rutan är `LegendDock` (chevron, öppen på desktop).
+
+**Dom (Fable 16 okt):** en lagerlista, inte en Photoshop-panel. Hemägaren och firman har 30–300 objekt på en plan;
+en rad per objekt som förval är brus. Raderna är GRUPPER, och en grupp fälls ut till sina objekt när man vill.
+1. **`hidden` på formen,** generiskt som `locked` (`types.ts:275`). Respekteras i: render (plan, 3D, PDF/utskrift,
+   som i Figma/Photoshop: det man dolt syns inte där heller), hit-test, marquee, Cmd+A, snäpp. Respekteras INTE i
+   Mängder, budget, offert: att dölja ett kök ändrar inte priset. Sparas med planen. "Dölj" i markeringsraden när
+   ≥ 1 objekt är markerat (Cmd+Shift+H) ⇒ toast "3 objekt dolda · Visa igen". Det som inte kan döljas: väggar, rum,
+   öppningar, de ÄR planen (deras växlar, mått och areor, bor kvar i Visning).
+2. **Rutan.** Chip "Lager" uppe till höger på ritytan under versionsmärket (under 768 px kör v1, ingen mobilvariant).
+   Klick fäller ut en smal lista (w-64, max halva höjden, egen scroll) med rader: Dörrar & fönster · varje
+   objektkategori som finns på planen (Kök, Bad, El, Belysning, Möbler…) · Mått & text · Rumsgränser · Ritningar
+   (en rad per underlag) · Importer (en rad per `importId`/`traceId`, med "Ta bort allt" som radåtgärd, flyttat hit
+   från Visning). Varje rad: öga + antal + chevron. Ögat på en grupp = kategoriväxeln (befintlig mekanism), på en
+   import/ritning = `hidden` på alla dess former. Blandat läge (några dolda) visas som halvt öga. "Visa allt" i
+   rubriken när något är dolt, med antal. Visning behåller rutnät, mått, areor, ytor, färgkoder, enhet; "Visa
+   objekt" och importlistan FÖRSVINNER därifrån (en mekanism per betydelse). Bladen ("Alla lager") står kvar i
+   topbaren som förinställningar och speglas i listan. Chevronen minns läget (öppen/stängd) i localStorage.
+3. **Utfälld grupp = objekten.** Namn ("Diskmaskin 600", "Dörr 900 vä") + öga + låsikon vid hover (`locked` finns,
+   bara UI saknas). Klick på raden markerar på ritytan (Shift = flera), så Carls "markera flera själv" går både från
+   listan och ritytan. Ingen omordning, inga egna mappar, ingen namnbyte i listan: det är en lista över planen, inte
+   en egen värld.
+
+Ordning: 1 → 2 → 3. Gör inget fult: hårfina rader, inga fyllda ikoner, samma typografi som LegendDock. Vakt: e2e
+markera två objekt, Cmd+Shift+H ⇒ oklickbara, Mängder oförändrat, ladda om ⇒ fortfarande dolda, "Visa allt";
+importrad öga ⇒ hela importen borta och tillbaka; Visning saknar "Visa objekt". Blind granskning: "jag vill gömma
+köket medan jag ritar väggarna".
+Senare (egna kort om de behövs): egna grupper (Cmd+G) för väggar/rum, omordning, hidden i delad kundvy.
