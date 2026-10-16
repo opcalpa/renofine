@@ -635,7 +635,7 @@ export const VectorImportDialog = ({
                 ? t('floormap.vectorImport.confirmSheet', 'Lägg in {{symbols}} el-objekt och golv i {{rooms}} rum', { symbols: overlay.elSymbols, rooms: overlay.rooms.length })
                 : t('floormap.vectorImport.confirmFloor', 'Lägg golvet i {{rooms}} rum', { rooms: overlay.rooms.length })
               : !sure
-              ? t('floormap.vectorImport.confirmStaged', 'Lägg in {{rooms}} rum, sedan väggarna steg för steg', { rooms: placedCount('rooms') })
+              ? t('floormap.vectorImport.confirmStaged', 'Lägg in {{rooms}} rum, väggarna får du se först', { rooms: placedCount('rooms') })
               : findings.length
               ? t('floormap.vectorImport.confirmCounts', 'Lägg in {{rooms}} rum, {{walls}} väggar och {{objects}} objekt', {
                   rooms: placedCount('rooms'),

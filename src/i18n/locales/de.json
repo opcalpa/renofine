@@ -1891,7 +1891,7 @@
         "balconyNoDoor": "Keine Balkontür in der Zeichnung",
         "balconyNoDoorOutcome": "füge sie dort ein, wo sie ist: Tür in den Werkzeugen, oder ein Fenster zur Balkontür machen"
       },
-      "confirmStaged": "{{rooms}} Räume einfügen, dann die Wände Schritt für Schritt",
+      "confirmStaged": "{{rooms}} Räume einfügen, die Wände siehst du zuerst",
       "underlaySkippedStaged": "Die Zeichnung konnte nicht als Ebene unter dem Plan gespeichert werden. Die Räume sind trotzdem eingefügt."
     },
     "layerUploading": "\"{{name}}\" wird als Hintergrund eingefügt…",

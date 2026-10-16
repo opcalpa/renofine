@@ -166,7 +166,7 @@ test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och för
   await expect(primary).toHaveCount(1);
   await expect(primary).toHaveAttribute('data-testid', 'picture-import-confirm');
   // Not sure of itself (39 of 50 m²): the rooms land now, the walls wait on the plan.
-  await expect(primary).toContainText('sedan väggarna steg för steg');
+  await expect(primary).toContainText('väggarna får du se först');
   const found = Number((await primary.innerText()).match(/(\d+) rum/)?.[1]);
   expect(found).toBeGreaterThanOrEqual(3);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-handover.png` });

@@ -3170,7 +3170,7 @@
         "balconyNoDoorOutcome": "add it where it is: Door in the tools, or switch a window to a balcony door"
       },
       "beside": "The drawing does not match the plan you already have, so it lies beside it instead of on top.",
-      "confirmStaged": "Add {{rooms}} rooms, then the walls step by step",
+      "confirmStaged": "Add {{rooms}} rooms, see the walls first",
       "underlaySkippedStaged": "The drawing could not be saved as a layer under the plan. The rooms are added anyway."
     },
     "finish": {

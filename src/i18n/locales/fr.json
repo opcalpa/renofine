@@ -1891,7 +1891,7 @@
         "balconyNoDoor": "Pas de porte-fenêtre sur le plan",
         "balconyNoDoorOutcome": "ajoutez-la à sa place : Porte dans les outils, ou changez une fenêtre en porte-fenêtre"
       },
-      "confirmStaged": "Ajouter {{rooms}} pièces, puis les murs étape par étape",
+      "confirmStaged": "Ajouter {{rooms}} pièces, tu vois d'abord les murs",
       "underlaySkippedStaged": "Le dessin n'a pas pu être enregistré comme calque sous le plan. Les pièces sont ajoutées quand même."
     },
     "layerUploading": "Ajout de \"{{name}}\" en fond…",

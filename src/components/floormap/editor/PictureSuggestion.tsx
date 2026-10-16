@@ -109,7 +109,7 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
         {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {sure
           ? t('floormap.pictureImport.confirm', 'Lägg in {{count}} rum som förslag', { count: found.candidate.result.rooms.length })
-          : t('floormap.vectorImport.confirmStaged', 'Lägg in {{rooms}} rum, sedan väggarna steg för steg', { rooms: found.candidate.result.rooms.length })}
+          : t('floormap.vectorImport.confirmStaged', 'Lägg in {{rooms}} rum, väggarna får du se först', { rooms: found.candidate.result.rooms.length })}
       </Button>
     </div>
   );

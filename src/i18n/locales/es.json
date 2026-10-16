@@ -1891,7 +1891,7 @@
         "balconyNoDoor": "No hay puerta de balcón en el plano",
         "balconyNoDoorOutcome": "añádela donde está: Puerta en las herramientas, o cambia una ventana a puerta de balcón"
       },
-      "confirmStaged": "Añadir {{rooms}} habitaciones y luego las paredes paso a paso",
+      "confirmStaged": "Añadir {{rooms}} habitaciones, verás primero las paredes",
       "underlaySkippedStaged": "El dibujo no se pudo guardar como capa bajo el plano. Las habitaciones se añadieron igualmente."
     },
     "layerUploading": "Añadiendo \"{{name}}\" como fondo…",

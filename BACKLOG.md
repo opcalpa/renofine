@@ -15253,6 +15253,30 @@ visade filnamnet som .png. Kvar, i ordning:
    eller ovanpå en tidigare import i stället för bredvid.
 
 ---
+id: blind-review-stages-2026-10-16
+status: todo
+priority: P1
+tags: [floorplanner, import, blind-granskning, pelare-basal]
+created: 2026-10-16
+---
+## Blind granskning av etappflödet (16 okt em): namn som tappas, panelen över planen
+
+Granskaren fick önskan "få in mäklarens PDF, se och rätta det som blir fel" + appen; Peab 89 och Lazuli. Etapperna
+fungerade: rummen kom direkt, "Nej, ångra steget" tog väggarna och lämnade rummen. Rättat direkt: knappen lovade
+"steg för steg" när bildvägen bara har ett steg (väggarna); nu "Lägg in 9 rum, väggarna får du se först". Kvar:
+1. **Namn tappas mellan dialog och plan:** dialogen sa WC och SOVRUM, planen fick "Rum 6" och "Rum 9" (Peab 89 som
+   bild). Troligen ligger fröpunkten utanför rummets polygon när `nameRooms` matchar etiketter; bildvägen vet redan
+   namnet per rum och borde skicka det, inte matcha om. "Rum 6" fick också rumstyp "Sovrum · gissat ur namnet".
+2. **Rummen för små i Peab 89 som bild** (kök 12 mot 16, vardagsrum 11 mot 19, KLK 0,9 mot 3); badrum och ett sovrum
+   saknas. Grinden gjorde rätt (bilden bättre än linjerna), men bildvägens tillväxt stannar tidigt.
+3. **Panelen täcker planens nedre halva:** `fitViewTo` bör lämna plats för panelen när etapper följer.
+4. **Lazuli (svep):** en dörr på ytterväggen vid badrummet fast bladet saknar dörrar; etiketter krockar (EV. FRD/ALTAN);
+   ett Cmd+Z efter importen lämnar en tom yta (demoplanen utanför bild).
+5. **AI-kalkeringen (Bara som underlag → Rita av):** 3 rum på 0,5–0,8 m² ovanpå demons rum; "Klart. Kontrollera
+   måtten" fast inget lades in; ett försök slutade i en helsidessnurra och tomt underlag (400 i konsolen).
+6. Teckenförklaringen summerar demoplan + import (103,5 m²); "Dela rum" radbryts; Ny ritmotor-märket glider över ritytan.
+
+---
 id: import-gate-findings-2026-10-16
 status: todo
 priority: P2
