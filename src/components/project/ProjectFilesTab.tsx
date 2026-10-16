@@ -74,6 +74,8 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CommentsSection } from "@/components/comments/CommentsSection";
 import { AIFloorPlanImport } from "./AIFloorPlanImport";
+import { isEditorV2Enabled } from "@/components/floormap/editor/flag";
+import { useDrawingHandoff } from "@/components/floormap/editor/state/drawingHandoff";
 import { AIDocumentImportModal } from "./AIDocumentImportModal";
 import { LinkFileToTaskDialog } from "./LinkFileToTaskDialog";
 import { SmartUploadDialog, type SmartUploadAction } from "./SmartUploadDialog";
@@ -180,7 +182,17 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   const [documentImportFile, setDocumentImportFile] = useState<ProjectFile | null>(null);
   const [showDocumentUploadSuggestion, setShowDocumentUploadSuggestion] = useState<ProjectFile | null>(null);
   const [showImageUploadSuggestion, setShowImageUploadSuggestion] = useState<ProjectFile | null>(null);
-  const [floorPlanImportFile, setFloorPlanImportFile] = useState<ProjectFile | null>(null);
+  const [floorPlanImportFile, setFloorPlanImportFileState] = useState<ProjectFile | null>(null);
+  /** A drawing to read: the v2 planner reads it where it is drawn; v1 (mobile) keeps its AI dialog. */
+  const setFloorPlanImportFile = (file: ProjectFile | null) => {
+    if (file && isEditorV2Enabled() && onNavigateToFloorPlan) {
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      useDrawingHandoff.getState().hand([{ kind: 'stored', path: file.path, name: file.name, isPdf }]);
+      onNavigateToFloorPlan();
+      return;
+    }
+    setFloorPlanImportFileState(file);
+  };
   const floorPlanImportUrl = useFileUrl(floorPlanImportFile?.path);
   const [linkFile, setLinkFile] = useState<ProjectFile | null>(null);
   const [showSmartUpload, setShowSmartUpload] = useState(false);

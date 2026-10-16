@@ -48,6 +48,8 @@ import { migrateShapes } from './migration/migrateShapes';
 import { computeObjectPlacement, placeObjectWithLinkage } from './objects/placeObject';
 import { placeRoomOnPlan } from './placeRoomFromList';
 import { useEditorUiStore } from './state/uiStore';
+import { isDrawingFile, useDrawingHandoff } from './state/drawingHandoff';
+import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
 import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from './sync/demoDraft';
 import { mmToWorld } from './core/units';
@@ -81,6 +83,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   useArrangeShortcuts(!isReadOnly);
   const { t, i18n } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [fileDragOver, setFileDragOver] = useState(false);
   const stageRef = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
@@ -538,15 +541,47 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     };
   };
 
+  // Files from the desktop: the same road as "Ladda upp en ritning", landing where let go.
+  const dropFiles = async (e: React.DragEvent) => {
+    const at = dropWorld(e) ?? undefined;
+    const dropped = await readDroppedItems(e.dataTransfer);
+    const drawings = dropped.map((d) => d.file).filter(isDrawingFile);
+    const others = dropped.length - drawings.length;
+    if (others > 0) {
+      toast.info(
+        t('floormap.fileDrop.notDrawings', '{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.', { count: others })
+      );
+    }
+    useDrawingHandoff.getState().hand(drawings.map((file) => ({ kind: 'file' as const, file, at })));
+  };
+
+  const isFileDrag = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
+
   const dndHandlers = isReadOnly
     ? {}
     : {
         onDragOver: (e: React.DragEvent) => {
+          if (isFileDrag(e)) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            setFileDragOver(true);
+            return;
+          }
           if (!e.dataTransfer.types.includes('application/x-renofine-object')) return;
           e.preventDefault();
           e.dataTransfer.dropEffect = 'copy';
         },
+        onDragLeave: (e: React.DragEvent) => {
+          if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+          setFileDragOver(false);
+        },
         onDrop: (e: React.DragEvent) => {
+          if (isFileDrag(e)) {
+            e.preventDefault();
+            setFileDragOver(false);
+            void dropFiles(e);
+            return;
+          }
           const defId = e.dataTransfer.getData('application/x-renofine-object');
           if (!defId) return;
           e.preventDefault();
@@ -574,6 +609,16 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
           y={contextMenu.y}
           onClose={() => setContextMenu(null)}
         />
+      )}
+      {fileDragOver && (
+        <div
+          className="pointer-events-none absolute inset-3 z-20 flex items-start justify-center rounded-md border border-dashed border-gray-500"
+          data-testid="canvas-file-drop"
+        >
+          <p className="mt-4 rounded-sm bg-background/90 px-3 py-1.5 text-sm text-gray-700">
+            {t('floormap.fileDrop.hint', 'Släpp ritningen här. Jag säger vad den är innan något läggs in.')}
+          </p>
+        </div>
       )}
       <EditorHud />
       <ZoomCluster containerSize={size} />

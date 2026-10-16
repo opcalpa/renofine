@@ -74,7 +74,8 @@ test.describe('Underlag på canvasen', () => {
     await expect(page.getByTestId('layer-next-steps')).toBeVisible();
     await expect(page.getByTestId('layer-step-trace')).toBeVisible();
     await expect(page.getByTestId('layer-step-calibrate')).toBeVisible();
-    await expect(page.getByTestId('layer-step-ai')).toBeVisible();
+    // One AI road, not two: tracing IS the AI read (the old four-step dialog is gone).
+    await expect(page.getByTestId('layer-step-ai')).toHaveCount(0);
   });
 
   test('en flersidig PDF frågar vilken sida innan något läggs in', async ({ page }) => {

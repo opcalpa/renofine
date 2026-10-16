@@ -2592,6 +2592,7 @@
       "layerDescription": "Jag hittar inga linjer att läsa väggar ur, så \"{{name}}\" ligger som ett lager du kan rita på. Vad vill du göra nu?",
       "trace": "Rita av den, rum för rum",
       "traceHint": "Jag föreslår väggar och rum ur bilden, du godkänner dem ett i taget.",
+      "traceHintAi": "Bilden skickas till AI, som föreslår rum, väggar och dörrar. Du godkänner dem ett steg i taget, på planen du står i.",
       "calibrate": "Sätt skalan",
       "calibrateHint": "Klicka på något vars längd du vet, så mäter allt du ritar rätt.",
       "ai": "Låt AI läsa av den",
@@ -2652,6 +2653,10 @@
       "found": "Som bild hittar jag {{count}} rum: {{names}}.",
       "rough": "Väggarna blir ungefärliga, ett förslag att justera.",
       "confirm": "Lägg in {{count}} rum som förslag"
+    },
+    "fileDrop": {
+      "notDrawings": "{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.",
+      "hint": "Släpp ritningen här. Jag säger vad den är innan något läggs in."
     }
   },
   "canvas": {
@@ -8397,7 +8402,9 @@
       "renaida": "Läs in med Renaida",
       "renaidaHint": "Kvitton blir inköp, offerter blir arbeten, ritningar hamnar i planritaren. Filerna sparas också.",
       "files": "Bara spara i Filer",
-      "filesHint": "Sorteras i rätt mapp — inget läggs till i projektets data."
+      "filesHint": "Sorteras i rätt mapp — inget läggs till i projektets data.",
+      "planner": "Öppna i ritverktyget",
+      "plannerHint": "En fil i taget: ritverktyget säger om det är en planritning, en väggvy eller en bild, och du väljer vad som läggs in."
     },
     "nothingFound": "Jag hittade inget att lägga till — filerna är sparade i Filer.",
     "proposal": {

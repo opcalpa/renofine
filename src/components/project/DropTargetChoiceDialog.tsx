@@ -18,7 +18,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { FolderArchive, Sparkles } from 'lucide-react';
+import { FolderArchive, PencilRuler, Sparkles } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -28,16 +28,18 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
-export type DropTargetChoice = 'renaida' | 'files';
+export type DropTargetChoice = 'renaida' | 'files' | 'planner';
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   fileCount: number;
   onChoose: (choice: DropTargetChoice) => void;
+  /** A few drawings or pictures: offer to open them in the planner first. */
+  offerPlanner?: boolean;
 }
 
-export function DropTargetChoiceDialog({ open, onOpenChange, fileCount, onChoose }: Props) {
+export function DropTargetChoiceDialog({ open, onOpenChange, fileCount, onChoose, offerPlanner = false }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -53,6 +55,22 @@ export function DropTargetChoiceDialog({ open, onOpenChange, fileCount, onChoose
         </DialogHeader>
 
         <div className="grid gap-3">
+          {offerPlanner && (
+            <Button
+              variant="outline"
+              className="h-auto justify-start gap-3 py-4 text-left"
+              onClick={() => { onChoose('planner'); onOpenChange(false); }}
+              data-testid="drop-choice-planner"
+            >
+              <PencilRuler className="h-5 w-5 shrink-0 text-primary" />
+              <span className="flex min-w-0 flex-col gap-0.5 whitespace-normal">
+                <span className="font-medium">{t('folderDrop.target.planner', 'Öppna i ritverktyget')}</span>
+                <span className="text-xs font-normal text-muted-foreground">
+                  {t('folderDrop.target.plannerHint', 'En fil i taget: ritverktyget säger om det är en planritning, en väggvy eller en bild, och du väljer vad som läggs in.')}
+                </span>
+              </span>
+            </Button>
+          )}
           <Button
             variant="outline"
             className="h-auto justify-start gap-3 py-4 text-left"

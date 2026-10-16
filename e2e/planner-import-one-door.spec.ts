@@ -94,3 +94,40 @@ test('en bild i en PDF blir underlag och nästa steg erbjuds på bilden', async 
   await page.getByTestId('layer-step-trace').click();
   await expect(page.getByTestId('trace-layer-panel')).toBeVisible({ timeout: 20000 });
 });
+
+/** Drop files on the canvas the way the desktop does: a DataTransfer with File objects. */
+async function dropOnCanvas(page: import('@playwright/test').Page, files: { path: string; name: string; type: string }[]) {
+  const fs = await import('node:fs');
+  const payload = files.map((f) => ({ name: f.name, type: f.type, b64: fs.readFileSync(f.path).toString('base64') }));
+  const transfer = await page.evaluateHandle((items) => {
+    const dt = new DataTransfer();
+    for (const it of items) {
+      const bytes = Uint8Array.from(atob(it.b64), (c) => c.charCodeAt(0));
+      dt.items.add(new File([bytes], it.name, { type: it.type }));
+    }
+    return dt;
+  }, payload);
+  const canvas = page.getByTestId('editor-v2-canvas');
+  await canvas.dispatchEvent('dragenter', { dataTransfer: transfer });
+  await canvas.dispatchEvent('dragover', { dataTransfer: transfer });
+  await expect(page.getByTestId('canvas-file-drop')).toBeVisible();
+  await canvas.dispatchEvent('drop', { dataTransfer: transfer });
+}
+
+test('en ritning släppt på ritytan tar samma väg som knappen, och annat än ritningar sägs ifrån', async ({ page }) => {
+  test.setTimeout(120000);
+  await openDemoPlanner(page, { blank: true });
+  await dropOnCanvas(page, [
+    { path: 'e2e/fixtures/vektorplan-tre-rum.pdf', name: 'vektorplan-tre-rum.pdf', type: 'application/pdf' },
+    { path: 'package.json', name: 'anteckningar.txt', type: 'text/plain' },
+  ]);
+  await expect(page.getByText('1 filer är inte ritningar eller bilder')).toBeVisible({ timeout: 10000 });
+  const reader = page.getByTestId('vector-import-dialog');
+  await expect(reader).toContainText('Planritning', { timeout: 30000 });
+  await expect(page.getByTestId('vector-import-suggestion')).toContainText('4 rum');
+  await expect(page.getByTestId('canvas-file-drop')).toBeHidden();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-canvas-drop.png` });
+  await page.getByTestId('vector-import-confirm').click();
+  await expect(reader).toBeHidden({ timeout: 15000 });
+  expect(await countShapes(page, 'room')).toBeGreaterThan(0);
+});

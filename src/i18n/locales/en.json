@@ -3233,6 +3233,7 @@
       "layerDescription": "I find no lines to read walls from, so \"{{name}}\" lies as a layer you can draw on. What do you want to do now?",
       "trace": "Trace it, room by room",
       "traceHint": "I suggest walls and rooms from the picture, you approve them one at a time.",
+      "traceHintAi": "The picture is sent to AI, which suggests rooms, walls and doors. You approve them one step at a time, on the plan you are in.",
       "calibrate": "Set the scale",
       "calibrateHint": "Click something whose length you know, and everything you draw measures right.",
       "ai": "Let AI read it",
@@ -3293,6 +3294,10 @@
       "found": "As a picture I find {{count}} rooms: {{names}}.",
       "rough": "The walls are approximate, a suggestion to adjust.",
       "confirm": "Add {{count}} rooms as a suggestion"
+    },
+    "fileDrop": {
+      "notDrawings": "{{count}} files are not drawings or pictures and were not added. Drop them on another tab in the project to keep them in Files.",
+      "hint": "Drop the drawing here. I'll say what it is before anything is added."
     }
   },
   "canvas": {
@@ -8397,7 +8402,9 @@
       "renaida": "Read them with Renaida",
       "renaidaHint": "Receipts become purchases, quotes become work, drawings go to the planner. The files are saved too.",
       "files": "Just save them to Files",
-      "filesHint": "Sorted into the right folder — nothing is added to the project's data."
+      "filesHint": "Sorted into the right folder — nothing is added to the project's data.",
+      "planner": "Open in the drawing tool",
+      "plannerHint": "One file at a time: the drawing tool says whether it is a floor plan, a wall view or a picture, and you choose what is added."
     },
     "nothingFound": "I didn't find anything to add — the files are saved in Files.",
     "proposal": {

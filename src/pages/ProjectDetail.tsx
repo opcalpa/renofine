@@ -75,6 +75,8 @@ import { RoomsListV2 } from "@/components/floormap/rooms-list-v2/RoomsListV2";
 const USE_ROOMS_LIST_V2 = true;
 import { RoomDetailDialog } from "@/components/floormap/RoomDetailDialog";
 import { useFloorMapStore } from "@/components/floormap/store";
+import { isEditorV2Enabled } from "@/components/floormap/editor/flag";
+import { isDrawingFile, useDrawingHandoff } from "@/components/floormap/editor/state/drawingHandoff";
 import { useEnabledModules } from "@/hooks/useEnabledModules";
 import { useMarket } from "@/hooks/useMarket";
 import { FloorMapShape } from "@/components/floormap/types";
@@ -140,6 +142,9 @@ interface Project {
   cover_image_position?: number | null;
   cover_image_zoom?: number | null;
 }
+
+/** More drawings than this at once is a project folder, not a few sheets to open in the planner. */
+const MAX_PLANNER_DROP = 5;
 
 const NoAccessPlaceholder = () => {
   const { t } = useTranslation();
@@ -1488,7 +1493,12 @@ const ProjectDetail = () => {
       surface: 'project_detail',
       choice,
     });
-    if (choice === 'renaida') {
+    if (choice === 'planner') {
+      useDrawingHandoff.getState().hand(droppedFiles.map((d) => ({ kind: 'file' as const, file: d.file })));
+      setPreviousTab({ tab: activeTab, subTab: activeSubTab, label: getTabLabelKey(activeTab) });
+      setActiveTab('spaceplanner');
+      setActiveSubTab('floorplan');
+    } else if (choice === 'renaida') {
       void runIngestIntoProject(droppedFiles.map((d) => d.file));
     } else {
       setBatchFiles(droppedFiles);
@@ -1908,7 +1918,8 @@ const ProjectDetail = () => {
   return (
     <FolderDropZone
       onDropped={handleFolderDropped}
-      disabled={activeTab === "files" || !canIngestFolder}
+      // The v2 planner takes dropped drawings itself, where they are let go.
+      disabled={activeTab === "files" || !canIngestFolder || (activeTab === "spaceplanner" && activeSubTab === "floorplan" && isEditorV2Enabled())}
       title={t('folderDrop.projectTitle', 'Släpp filerna här')}
       subtitle={t('folderDrop.projectSubtitle', 'Renaida läser dem — eller så sparar vi dem bara i Filer.')}
     >
@@ -2727,6 +2738,10 @@ const ProjectDetail = () => {
         onOpenChange={(o) => { setDropChoiceOpen(o); if (!o) setDroppedFiles([]); }}
         fileCount={droppedFiles.length}
         onChoose={handleDropChoice}
+        offerPlanner={
+          droppedFiles.length > 0 && droppedFiles.length <= MAX_PLANNER_DROP &&
+          droppedFiles.every((d) => isDrawingFile(d.file)) && isEditorV2Enabled()
+        }
       />
       {project?.id && batchFiles.length > 0 && (
         <BatchSmartUploadDialog
