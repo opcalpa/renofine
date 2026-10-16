@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-10-16 ──
   {
     date: "2026-10-16",
+    title: "Osäkra ritningar läggs in steg för steg",
+    description: "När Renofine inte är säker på en importerad ritning, till exempel när ytan inte stämmer med den som står på bladet eller ett rum saknar namn, läggs rummen och ritningen under dem in direkt. Väggarna och sedan inredningen visas på planen ett slag i taget med frågan \"Ser det rätt ut?\", så du kan behålla eller ångra varje steg. Säkra ritningar läggs in på en gång som förut. Den gamla ytrutan som stack ut under teckenförklaringen nere till vänster är borta i nya ritmotorn; ytan står i teckenförklaringen och rutnätet under Visning.",
+    tags: ["Canvas", "Import", "Förbättring"],
+  },
+  {
+    date: "2026-10-16",
     title: "Ytan som står på ritningen avgör hur den läses",
     description: "Står lägenhetens yta på ritningen eller i filnamnet, till exempel 50 kvm, jämför Renofine med den. En skala som ger under halva eller över dubbla ytan väljs inte längre. Hittar linjerna under halva ytan läses ritningen som bild i stället, om bilden hittar mer, och Renofine säger varför: \"Linjerna ger bara 20 av 50 m², så jag läser den som bild i stället.\" Ger inget av sätten en rimlig plan föreslås ritningen som underlag att rita av, i stället för några få rum i fel storlek.",
     tags: ["Canvas", "Import", "Förbättring"],

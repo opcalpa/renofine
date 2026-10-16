@@ -15268,10 +15268,11 @@ Sett 16 okt under `import-ladder-gate-written-area`, inget åtgärdat:
 
 ---
 id: import-one-confirm-panel
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, ux, pelare-basal, fable-beslut]
 created: 2026-10-16
+done: 2026-10-16
 ---
 ## En bekräftelsepanel för alla läsare: etapper på ritytan, inte ett svep
 
@@ -15285,6 +15286,16 @@ och vektorläsaren går förbi den och lägger allt i ett svep. Gör panelen til
   väggar bara där bläcket bekräftar, resten frågas (nästa kort) eller ritas över underlaget.
 Beslut 1 och 4 (vänt löfte; Lazuli förblir svep): Carl 16 okt "vi kör bye och sen bygger opus" = tolkat som ja till
 rekommendationerna. Bekräfta vid hello innan bygge.
+
+**Byggt 16 okt (Opus, Carl "kör").** `importIsSure` (`lib/vectorPlan/importConfidence.ts`): alla inomhusrum
+namngivna, ytan inom ±15 % av skriven, och inget rum > 25 % från ytan som står i det (`roomAreaMisses` — lagt till
+efter mätning: Peab 50 m² som bild gav 43,5/50 totalt men WC 2,3 av 5). Säker ⇒ svep som förut. Annars
+`stageVectorImport`: underlag + rum läggs in direkt, väggarna (med öppningar) och sedan inredning/el frågas i
+`ImportStagesPanel`, som delar `StageStep` med `TraceLayerPanel` (samma form, "Visa på planen" i stället för
+"Visa på canvasen"). Inredning hängs bara på väggar som behölls. Knappen säger det: "Lägg in 4 rum, sedan väggarna
+steg för steg". Mätt i appen: Lazuli svep, Peab 50/89 etapper, vektorplanen (4/4 namn) svep; Jossi rev A (0/9 namn)
+och alla säljplaner via linjer får etapper. Väggslingor binder befintliga rum oavsett commit (`roomReconciler`),
+så etapper ger samma rum som svepet. Säkerheten loggas inte än (kommer med `import-answers-as-facit`).
 
 ---
 id: import-questions-on-canvas
