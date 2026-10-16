@@ -2621,7 +2621,7 @@
       "closedMore": "Glappet är stängt. Rummet har fler glapp: markera det igen för att se nästa.",
       "closeHint": "Väggänden vid den röda punkten flyttas till nästa vägg, så sluter väggarna rummet.",
       "close": "Stäng glappet ({{mm}} mm)",
-      "boundary": "Lägg en rumsgräns över glappet ({{mm}} mm)",
+      "boundary": "Stäng glappet med en linje, ingen vägg ({{mm}} mm)",
       "boundaryHint": "En rumsgräns, ingen vägg, läggs över glappet så att rummet sluts och följer väggarna.",
       "extend": "Förläng väggen till väggen ({{mm}} mm)",
       "extendHint": "Väggen vid den röda punkten växer rakt fram tills den möter nästa vägg, så sluter väggarna rummet.",

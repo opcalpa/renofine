@@ -15566,3 +15566,38 @@ grupp = objekt med lås (vid hover) och öga, klick markerar (Shift lägger till
 borta ur Visning; "Ta bort allt" sitter på importraden (ImportedDrawings.tsx raderad). Avvikelse: ingen rad
 "Dörrar & fönster" (öppningar kan inte döljas enligt steg 1). Vakt: e2e `planner-layers.spec.ts`; uppdaterade
 `planner-import-one-door` och `floorplanner` "Lager filters…".
+
+---
+id: blind-review-drawing-basics-2026-10-16
+status: todo
+priority: P2
+tags: [floorplanner, ux, blind-granskning, pelare-basal]
+created: 2026-10-16
+---
+## Blind granskning av T-möte, rita vidare, glapp och Lager: fynd att ta
+
+Blind granskning 16 okt (subagent, bara Carls önskan + appen på :5002, engelsk UI). Alla fyra önskemål nåddes:
+T-möte ja, rita vidare ja (efter markering), glapp/egen form delvis, dölja lampor ja.
+**Fixat direkt:**
+- Ett auto-rum vars glapp är > 500 mm flaggades frånkopplat: det ritades men föll ur totalytan (64,2 → 58,9 m²). Nu
+  blir det fritt och räknas.
+- "Visa allt (1 dolda)" räknade grupper; nu räknas objekten.
+- "Lay a room boundary over the gap" heter nu "Stäng glappet med en linje, ingen vägg".
+
+**Kvar, i ordning:**
+1. Plusset och ändgreppen syns först när väggen är markerad. Inget visar att man kan rita vidare från en vägg som
+   inte är markerad. Pröva ett plus vid hover över en fri ände.
+2. Ett glapp går bara att skapa och stänga via ändgreppet (den lilla rektangeln). Klick på den streckade
+   glapp-linjen gör inget. Gör linjen klickbar och låt den göra samma sak som knappen.
+3. Markeringsraden för en vägg kan gå utanför högerkanten, täcka beta-märket och ligga över själva glappet.
+   Klampningen finns (`FloatingSelectionToolbar` left), men raden är bredare än ytan när den inte radbryts.
+   Lägg raden under markeringen när den skulle täcka den.
+4. Väggradens fält "150" och "2400" saknar etikett och enhet, och verktygstipset är "—".
+5. Toasten "Rummet har nu en egen form" täcker vänstra delen av rummets rad.
+6. Hörngreppen för "egen form" ligger under vägglinjen och syns knappt.
+7. "Alla lager" (bladväljaren i topbaren) och rutan "Lager" är två lager-begrepp. Döp om bladväljaren, till
+   exempel "Visa: Allt / Planritning / Golv / El".
+8. Svenska namn i engelsk UI: "Rum 6", "Taklampa" i Lager (biblioteket säger "Ceiling Lamp"), "Planritning".
+   Fältet "från golv" visar "240(" (för smalt).
+9. Instegstipset "Switch to 'Floor Plan' in the sub-tabs" pekar på flikar som inte finns. Floor Plan ligger
+   bakom chevronen vid Space.

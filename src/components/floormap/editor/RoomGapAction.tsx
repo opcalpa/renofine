@@ -99,7 +99,7 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
             data-testid="room-gap-boundary"
           >
             <Link2 className="h-3.5 w-3.5" />
-            {t('floormap.roomGap.boundary', 'Lägg en rumsgräns över glappet ({{mm}} mm)', { mm })}
+            {t('floormap.roomGap.boundary', 'Stäng glappet med en linje, ingen vägg ({{mm}} mm)', { mm })}
           </button>
         ) : (
           <span

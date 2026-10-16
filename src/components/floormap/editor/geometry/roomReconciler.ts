@@ -208,7 +208,7 @@ export function buildRoomReconcilePatches(
             metadata: { ...room.metadata, detached: undefined, boundToWalls: true, gapBridged: true },
           });
         }
-      } else if (!reshapeOnly && (room.roomId || !room.metadata?.autoDetected)) {
+      } else if (!reshapeOnly) {
         // Too far apart to bridge: the room says so (free, with its gap shown)
         // instead of standing as a bound room nothing moves any more.
         update(room, {

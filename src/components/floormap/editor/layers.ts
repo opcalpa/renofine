@@ -157,6 +157,11 @@ export function showEverything(): void {
 
 /** How many things are hidden on the plan right now (shapes + whole categories). */
 export function hiddenCount(shapes: FloorMapShape[], planId: string | null, hiddenCategories: string[]): number {
-  const shapesHidden = shapes.filter((s) => s.hidden && (!planId || !s.planId || s.planId === planId)).length;
-  return shapesHidden + hiddenCategories.filter((c) => c !== 'surface').length;
+  const cats = new Set(hiddenCategories.filter((c) => c !== 'surface'));
+  return shapes.filter((s) => {
+    if (planId && s.planId && s.planId !== planId) return false;
+    if (s.hidden) return true;
+    const cat = cats.size ? getShapeObjectCategory(s) : null;
+    return !!cat && cats.has(cat);
+  }).length;
 }

@@ -3262,7 +3262,7 @@
       "closedMore": "The gap is closed. The room has more gaps: select it again to see the next.",
       "closeHint": "The wall end at the red dot moves to the next wall, so the walls close the room.",
       "close": "Close the gap ({{mm}} mm)",
-      "boundary": "Lay a room boundary over the gap ({{mm}} mm)",
+      "boundary": "Close the gap with a line, no wall ({{mm}} mm)",
       "boundaryHint": "A room boundary, not a wall, is laid over the gap so the room closes and follows the walls.",
       "extend": "Extend the wall to the wall ({{mm}} mm)",
       "extendHint": "The wall at the red dot grows straight on until it meets the next wall, so the walls close the room.",
