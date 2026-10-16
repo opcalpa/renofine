@@ -401,8 +401,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
         {/* Main Canvas Area - Switch based on viewMode */}
         {viewMode === 'floor' && isEditorV2Enabled() && (
           <main className="flex-1 overflow-hidden relative">
+            {/* No PropertyInsightsPanel here: v2's LegendDock holds the area and Visning the grid, in the same corner. */}
             <EditorCanvas isReadOnly={isReadOnly && !isDemo} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
-            {!isReadOnly && <PropertyInsightsPanel />}
           </main>
         )}
 
