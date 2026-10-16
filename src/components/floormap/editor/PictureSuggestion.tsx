@@ -1,11 +1,11 @@
 /**
  * "Som bild hittar jag 7 rum": the picture rung offered where the line reader
- * gave up (VectorImportDialog's "none" state). It reads the page in the
- * background, says what it found and how sure the measures are, and lands the
+ * gave up (VectorImportDialog's "none" state). The dialog reads the page;
+ * this says what it found and how sure the measures are, and lands the
  * rooms as a suggestion to adjust — one undo step, under Visning like any
  * import. Nothing is guessed silently: the scale's source is said out loud.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -15,7 +15,7 @@ import type { VectorPage } from '@/lib/vectorPlan/readPdfPage';
 import { storeDrawing } from '../utils/uploadPlanImage';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { commitVectorImport } from './vectorImport';
-import { readPageAsPicture, type PictureCandidate } from './pictureImport';
+import type { PictureCandidate } from './pictureImport';
 import type { DrawingSource } from './VectorImportDialog';
 
 interface Props {
@@ -25,48 +25,14 @@ interface Props {
   viewCenter: () => { x: number; y: number };
   roomFallbackName: (n: number, kind?: 'balcony') => string;
   onDone: () => void;
-  /** Said once the reading settles, so the dialog leads with a found plan instead of its "cannot read" line. */
-  onRead: (found: boolean) => void;
+  /** The page read as a picture, by the dialog (it decides the ladder's rung on it). */
+  found: PictureCandidate;
 }
 
-export function PictureSuggestion({ source, page, projectId, viewCenter, roomFallbackName, onDone, onRead }: Props) {
+export function PictureSuggestion({ source, page, projectId, viewCenter, roomFallbackName, onDone, found }: Props) {
   const { t } = useTranslation();
-  const [state, setState] = useState<'reading' | 'none' | PictureCandidate>('reading');
   const [placing, setPlacing] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    setState('reading');
-    readPageAsPicture(source.bytes, source.pageNumber, page, source.name)
-      .then((found) => {
-        if (cancelled) return;
-        setState(found ?? 'none');
-        onRead(!!found);
-      })
-      .catch((error) => {
-        console.error('Reading the page as a picture failed:', error);
-        if (cancelled) return;
-        setState('none');
-        onRead(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-    // onRead is the dialog's setter; reading again on every render would cost seconds.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, page]);
-
-  if (state === 'none') return null;
-  if (state === 'reading') {
-    return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="picture-reading">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        {t('floormap.pictureImport.reading', 'Jag läser den som bild i stället, med rumsnamnen som står på den …')}
-      </p>
-    );
-  }
-
-  const found = state;
   const measures =
     found.scaleSource === 'written'
       ? t('floormap.pictureImport.scaleWritten', 'Måtten följer skalan som står på ritningen.')

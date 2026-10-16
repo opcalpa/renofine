@@ -18,6 +18,20 @@ import { drawnAt } from '@/lib/rasterPlan/drawn';
 /** Render resolution: enough for a 1:100 sale plan's walls, light enough to grow rooms on in the tab. */
 const PICTURE_DPI = 100;
 
+/**
+ * A home's middle room is a bedroom or a hall, never a cupboard. Read as a
+ * picture, a sheet whose median indoor room is under this grew its rooms out
+ * of the wrong texts (a key plan, a legend): Riksbyggen 73 m² gave 18 rooms
+ * with a 2.5 m² median, the weakest real reading (Riksbyggen 89 m²) 3.7 m².
+ * Measured 16 Oct 2026 on the ten sale plans and Lazuli's plan.
+ */
+const MIN_MEDIAN_ROOM_M2 = 3;
+
+const median = (v: number[]) => {
+  const s = [...v].sort((a, b) => a - b);
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+};
+
 export interface PictureCandidate {
   candidate: ScaleCandidate;
   /** The room names as labels, in the candidate's (pixel) units. */
@@ -41,7 +55,7 @@ async function decode(file: File): Promise<{ width: number; height: number; data
   return { width: bitmap.width, height: bitmap.height, data };
 }
 
-/** Null when the page has fewer than two room names to grow from. */
+/** Null when the page has fewer than two room names to grow from, or the rooms grown are no home's. */
 export async function readPageAsPicture(
   bytes: Uint8Array,
   pageNumber: number,
@@ -71,6 +85,7 @@ export async function readPageAsPicture(
     ...(roomTypeFromName(r.name) === 'balcony' ? { kind: 'balcony' as const } : {}),
   }));
   const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');
+  if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
   return {
     candidate: {

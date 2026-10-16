@@ -1944,7 +1944,9 @@
       },
       "elevation_one": "Es un alzado, la pared vista de frente, con azulejos y muebles a tamaño dibujado.",
       "elevation_other": "Son alzados: {{count}} paredes vistas de frente, con azulejos y muebles a tamaño dibujado.",
-      "samePlan": "Este plano ya está aquí ({{fit}} %). Todo el dibujo otra vez duplica paredes y estancias: elige un plano nuevo o pon solo el suelo y la electricidad en el que tienes."
+      "samePlan": "Este plano ya está aquí ({{fit}} %). Todo el dibujo otra vez duplica paredes y estancias: elige un plano nuevo o pon solo el suelo y la electricidad en el que tienes.",
+      "handover": "Las líneas solo dan {{found}} de {{written}} m², así que la leo como imagen.",
+      "shortNoPicture": "Las líneas solo dan {{found}} de {{written}} m², y como imagen no encuentro habitaciones fiables. Ponla como base y podrás calcarla."
     },
     "underlayPicker": {
       "uploadLocal": "Subir desde el ordenador"

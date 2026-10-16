@@ -1944,7 +1944,9 @@
       },
       "elevation_one": "C'est une élévation, le mur vu de face, avec carrelage et meubles à la taille dessinée.",
       "elevation_other": "Ce sont des élévations : {{count}} murs vus de face, avec carrelage et meubles à la taille dessinée.",
-      "samePlan": "Ce plan est déjà là ({{fit}} %). Tout le dessin à nouveau double murs et pièces : choisissez un nouveau plan, ou posez seulement sol et électricité sur l'existant."
+      "samePlan": "Ce plan est déjà là ({{fit}} %). Tout le dessin à nouveau double murs et pièces : choisissez un nouveau plan, ou posez seulement sol et électricité sur l'existant.",
+      "handover": "Les lignes ne donnent que {{found}} sur {{written}} m², je la lis donc plutôt comme une image.",
+      "shortNoPicture": "Les lignes ne donnent que {{found}} sur {{written}} m², et en image je ne trouve aucune pièce fiable. Pose-la comme calque, tu pourras la redessiner."
     },
     "underlayPicker": {
       "uploadLocal": "Importer depuis l'ordinateur"

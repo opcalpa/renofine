@@ -1944,7 +1944,9 @@
       },
       "elevation_one": "Das ist eine Wandansicht, die Wand von vorn, mit Fliesen und Schränken in gezeichneter Größe.",
       "elevation_other": "Das sind Wandansichten: {{count}} Wände von vorn, mit Fliesen und Schränken in gezeichneter Größe.",
-      "samePlan": "Dieser Plan ist schon hier ({{fit}} % Passung). Die ganze Zeichnung noch einmal ergibt doppelte Wände und Räume: wähle einen neuen Plan oder lege nur Boden und Elektrik auf den vorhandenen."
+      "samePlan": "Dieser Plan ist schon hier ({{fit}} % Passung). Die ganze Zeichnung noch einmal ergibt doppelte Wände und Räume: wähle einen neuen Plan oder lege nur Boden und Elektrik auf den vorhandenen.",
+      "handover": "Die Linien ergeben nur {{found}} von {{written}} m², deshalb lese ich sie stattdessen als Bild.",
+      "shortNoPicture": "Die Linien ergeben nur {{found}} von {{written}} m², und als Bild finde ich keine Räume, denen ich traue. Lege sie als Unterlage hin, dann kannst du sie nachzeichnen."
     },
     "underlayPicker": {
       "uploadLocal": "Vom Computer hochladen"

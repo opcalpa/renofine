@@ -55,6 +55,26 @@ const MODULE_LEAD = 2.5;
  */
 const MIN_PLAN_ROOMS = 2;
 
+/**
+ * The flat's area written on the sheet ("89 kvm") bounds the scale: one that
+ * reads the plan at under half or over twice that area is the wrong scale.
+ * Peab 02 (16 Oct 2026): 1:75 read 20 of 50 m² and won because nothing said
+ * otherwise. A scale printed on the sheet is exempt — the sheet said it.
+ */
+const WRITTEN_AREA_MIN = 0.5;
+const WRITTEN_AREA_MAX = 2;
+
+const fitsWrittenArea = (c: ScaleCandidate, writtenM2: number | null) =>
+  !writtenM2 || (c.totalM2 >= WRITTEN_AREA_MIN * writtenM2 && c.totalM2 <= WRITTEN_AREA_MAX * writtenM2);
+
+/**
+ * The line reader found under half the area written on the sheet (or no plan
+ * at all): the import's ladder should try the page as a picture. False when
+ * the sheet states no area — then there is nothing to measure against.
+ */
+export const shortOfWrittenArea = (best: ScaleCandidate | null, writtenM2: number | null): boolean =>
+  !!writtenM2 && (!best || best.totalM2 < WRITTEN_AREA_MIN * writtenM2);
+
 /** Keep the room raster under ~2 M cells whatever the sheet and scale. */
 const MAX_CELLS = 2_000_000;
 
@@ -107,13 +127,19 @@ const moduleShare = (c: ScaleCandidate) => (c.moduleSides >= MODULE_MIN_SIDES ? 
  * Fixtures that measure as cabinet modules settle it: the furniture is drawn
  * to size, the rooms only seem plausible at two neighbouring scales. Without
  * that evidence: most plausible rooms with a plausible total, a tie to the
- * scale whose doors are door-sized, then to the finer scale.
+ * scale whose doors are door-sized, then to the finer scale. With the flat's
+ * area written on the sheet, only scales that read near it are considered.
  */
-export function suggestScale(candidates: ScaleCandidate[], written: readonly number[] = []): ScaleCandidate | null {
-  const usable = candidates.filter((c) => c.plausibleTotal && c.plausibleRooms >= MIN_PLAN_ROOMS);
+export function suggestScale(
+  candidates: ScaleCandidate[],
+  written: readonly number[] = [],
+  writtenM2: number | null = null,
+): ScaleCandidate | null {
+  const plans = candidates.filter((c) => c.plausibleTotal && c.plausibleRooms >= MIN_PLAN_ROOMS);
   // The scale printed on the sheet wins when it reads as a plan (scaleText.ts).
-  const said = usable.filter((c) => written.includes(c.scale)).sort((a, b) => b.plausibleRooms - a.plausibleRooms);
+  const said = plans.filter((c) => written.includes(c.scale)).sort((a, b) => b.plausibleRooms - a.plausibleRooms);
   if (said.length) return said[0];
+  const usable = plans.filter((c) => fitsWrittenArea(c, writtenM2));
   const byModules = [...usable].sort((a, b) => moduleShare(b) - moduleShare(a));
   const [first, second] = byModules;
   if (first && moduleShare(first) >= MODULE_SHARE && (!second || moduleShare(first) >= MODULE_LEAD * moduleShare(second))) return first;

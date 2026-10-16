@@ -3266,7 +3266,9 @@
       },
       "elevation_one": "This is a wall elevation, the wall seen straight on, with tiles and cabinets at drawn size.",
       "elevation_other": "These are wall elevations: {{count}} walls seen straight on, with tiles and cabinets at drawn size.",
-      "samePlan": "This plan is already here ({{fit}} % fit). The whole drawing again gives double walls and rooms: choose a new plan, or lay only the floor and electrics on the one you have."
+      "samePlan": "This plan is already here ({{fit}} % fit). The whole drawing again gives double walls and rooms: choose a new plan, or lay only the floor and electrics on the one you have.",
+      "handover": "The lines only give {{found}} of {{written}} m², so I am reading it as a picture instead.",
+      "shortNoPicture": "The lines only give {{found}} of {{written}} m², and as a picture I find no rooms I trust. Lay it down as a layer, then you can trace it."
     },
     "imports": {
       "title": "Imported drawings",

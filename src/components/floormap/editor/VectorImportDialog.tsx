@@ -40,10 +40,12 @@ import { readVectorPage, type VectorPage } from '@/lib/vectorPlan/readPdfPage';
 import { classifySheet, type SheetKind } from '@/lib/vectorPlan/sheetKind';
 import {
   CANDIDATE_SCALES,
+  shortOfWrittenArea,
   suggestScale,
   scalesToTry,
   type ScaleCandidate,
 } from '@/lib/vectorPlan/scale';
+import { totalM2FromTexts } from '@/lib/rasterPlan/picturePlan';
 import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { mainPlanOnly } from '@/lib/vectorPlan/mainPlan';
@@ -55,6 +57,7 @@ import { commitVectorImport, previewVectorImport } from './vectorImport';
 import { floorsSkipped, hasFloorPatterns, importFindings, skippedElKinds, skippedKinds } from './importFindings';
 import { ImportFindingsList } from './ImportFindingsList';
 import { PictureSuggestion } from './PictureSuggestion';
+import { readPageAsPicture, type PictureCandidate } from './pictureImport';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { commitFloorOverlay, previewFloorOverlay } from './sheetOverlay';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -120,8 +123,11 @@ export const VectorImportDialog = ({
   // The person's answer when the sheet reads as both a plan and wall views.
   const [kindAnswer, setKindAnswer] = useState<'plan' | 'elevation' | null>(null);
   const [otherScale, setOtherScale] = useState(false);
-  /** The picture rung's answer where the line reader found nothing: null while it reads. */
-  const [pictureFound, setPictureFound] = useState<boolean | null>(null);
+  /** The page read as a picture, where the line reader fell short; null when not read or nothing found. */
+  const [picture, setPicture] = useState<PictureCandidate | null>(null);
+  const [readingPicture, setReadingPicture] = useState(false);
+  /** The lines fell short of the area written on the sheet, and no line reading is offered: found vs written m². */
+  const [handover, setHandover] = useState<{ found: number; written: number } | null>(null);
   // A home dropped on top of another drawing is two homes on one plan: start a
   // new plan by default whenever the current one already holds something.
   const [inNewPlan, setInNewPlan] = useState(false);
@@ -144,7 +150,9 @@ export const VectorImportDialog = ({
     setViews(null);
     setKindAnswer(null);
     setOtherScale(false);
-    setPictureFound(null);
+    setPicture(null);
+    setReadingPicture(false);
+    setHandover(null);
     if (!source) return;
     let cancelled = false;
     let run: ScaleRun | null = null;
@@ -182,12 +190,34 @@ export const VectorImportDialog = ({
         return;
       }
       if (cancelled) return;
-      const best = suggestScale(found, written);
-      setViews(sheetViews(read.lines, read.floor));
+      // The ladder's gate: the area written on the sheet ("89 kvm") is the yardstick. Lines that find
+      // under half of it hand over to the picture rung — but only when the picture finds more.
+      const writtenM2 = totalM2FromTexts([...read.labels.map((l) => l.text), source.name]);
+      // A scale far from that area is the wrong scale (Bygglovalliansen's villa read 5 rooms at 1:75; it says 1:100).
+      const nearWritten = suggestScale(found, written, writtenM2);
+      const lineM2 = Math.round((nearWritten ?? suggestScale(found, written))?.totalM2 ?? 0);
+      const sheet = sheetViews(read.lines, read.floor);
+      const short = shortOfWrittenArea(nearWritten, writtenM2);
+      let pictureRead: PictureCandidate | null = null;
+      if (short || (!nearWritten && !sheet?.views.length)) {
+        setProgress(null);
+        setReadingPicture(true);
+        pictureRead = await readPageAsPicture(source.bytes, source.pageNumber, read, source.name).catch((error) => {
+          console.error('Reading the page as a picture failed:', error);
+          return null;
+        });
+        if (cancelled) return;
+      }
+      const handOver = !!pictureRead && (!nearWritten || pictureRead.totalM2 > nearWritten.totalM2);
+      const best = handOver ? null : nearWritten;
+      setViews(handOver ? null : sheet);
       setPage(read);
       setCandidates(found);
+      setPicture(pictureRead);
+      setHandover(short && !best && writtenM2 ? { found: lineM2, written: Math.round(writtenM2) } : null);
       setSuggested(best?.scale ?? null);
       setChosen(best?.scale ?? found.find((c) => c.result.rooms.length > 0)?.scale ?? CANDIDATE_SCALES[2]);
+      setReadingPicture(false);
       setReading(false);
     })();
     return () => {
@@ -226,18 +256,17 @@ export const VectorImportDialog = ({
   const kind: SheetKind | null = page
     ? kindAnswer ?? classifySheet({ rooms: suggestion?.plausibleRooms ?? 0, views: views?.views.length ?? 0, fitsPlan: overlay !== null })
     : null;
-  // What the reader said, once per drawing: for "nothing found", only after the picture rung answered too.
+  // What the reader said, once per drawing (the picture rung has answered by then).
   const readSentFor = useRef<DrawingSource | null>(null);
   useEffect(() => {
     if (!source || !page || reading || !kind || readSentFor.current === source) return;
-    if (kind === 'none' && pictureFound === null) return;
     readSentFor.current = source;
     analytics.capture(AnalyticsEvents.DRAWING_IMPORT_READ, {
       kind,
       rooms: suggestion?.plausibleRooms ?? 0,
-      ...(kind === 'none' ? { picture_rooms_found: pictureFound } : {}),
+      ...(kind === 'none' ? { picture_rooms_found: picture !== null, handed_over: handover !== null } : {}),
     });
-  }, [source, page, reading, kind, pictureFound, suggestion]);
+  }, [source, page, reading, kind, picture, handover, suggestion]);
   const choseEvent = (choice: string) => analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice });
 
   const placedCount = (id: string) => findings.find((f) => f.id === id)?.count ?? 0;
@@ -363,7 +392,9 @@ export const VectorImportDialog = ({
         {reading || !page ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            {progress
+            {readingPicture
+              ? t('floormap.pictureImport.reading', 'Jag läser den som bild i stället, med rumsnamnen som står på den …')
+              : progress
               ? t('floormap.vectorImport.tryingScales', 'Prövar skalor och letar rum… {{done}} av {{total}}', progress)
               : t('floormap.vectorImport.reading', 'Läser ritningen…')}
           </div>
@@ -383,7 +414,17 @@ export const VectorImportDialog = ({
           </div>
         ) : kind === 'none' ? (
           <div className="space-y-3">
-            {(pictureFound === false || !page) && (
+            {handover && picture && (
+              <p className="text-sm" data-testid="drawing-handover">
+                {t('floormap.drawingImport.handover', 'Linjerna ger bara {{found}} av {{written}} m², så jag läser den som bild i stället.', handover)}
+              </p>
+            )}
+            {handover && !picture && (
+              <p className="text-sm" data-testid="drawing-handover">
+                {t('floormap.drawingImport.shortNoPicture', 'Linjerna ger bara {{found}} av {{written}} m², och som bild hittar jag inga rum jag litar på. Lägg den som underlag, så kan du rita av den.', handover)}
+              </p>
+            )}
+            {!picture && !handover && (
               <p className="text-sm" data-testid="drawing-kind-none">
                 {t(
                   'floormap.drawingImport.none',
@@ -391,7 +432,7 @@ export const VectorImportDialog = ({
                 )}
               </p>
             )}
-            {source && page && (
+            {source && page && picture && (
               <PictureSuggestion
                 source={source}
                 page={page}
@@ -399,7 +440,7 @@ export const VectorImportDialog = ({
                 viewCenter={viewCenter}
                 roomFallbackName={roomFallbackName}
                 onDone={onClose}
-                onRead={setPictureFound}
+                found={picture}
               />
             )}
           </div>
@@ -541,7 +582,7 @@ export const VectorImportDialog = ({
           {kind === 'none' && source && (
             <Button
               data-testid="drawing-as-layer"
-              variant={pictureFound === false || !page ? 'default' : 'outline'}
+              variant={!picture ? 'default' : 'outline'}
               onClick={() => {
                 choseEvent('as_layer');
                 const src = source;
@@ -549,7 +590,7 @@ export const VectorImportDialog = ({
                 void src.asLayer();
               }}
             >
-              {pictureFound === false || !page
+              {!picture
                 ? t('floormap.drawingImport.asLayer', 'Lägg den som underlag')
                 : t('floormap.drawingImport.asLayerOnly', 'Bara som underlag, jag ritar själv')}
             </Button>

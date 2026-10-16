@@ -2625,7 +2625,9 @@
       },
       "elevation_one": "Det här är en väggvy, väggen sedd rakt framifrån, med kakel och skåp i ritad storlek.",
       "elevation_other": "Det här är väggvyer: {{count}} väggar sedda rakt framifrån, med kakel och skåp i ritad storlek.",
-      "samePlan": "Den här planen finns redan här (passar {{fit}} %). Hela ritningen igen ger dubbla väggar och rum: välj en ny plan, eller lägg bara golvet och elen på den du har."
+      "samePlan": "Den här planen finns redan här (passar {{fit}} %). Hela ritningen igen ger dubbla väggar och rum: välj en ny plan, eller lägg bara golvet och elen på den du har.",
+      "handover": "Linjerna ger bara {{found}} av {{written}} m², så jag läser den som bild i stället.",
+      "shortNoPicture": "Linjerna ger bara {{found}} av {{written}} m², och som bild hittar jag inga rum jag litar på. Lägg den som underlag, så kan du rita av den."
     },
     "imports": {
       "title": "Importerade ritningar",

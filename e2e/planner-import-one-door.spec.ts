@@ -152,6 +152,28 @@ test('en arkitektplan utan dörrsymboler: förslaget med rummen (förrådet "EV.
   await expect.poll(() => countShapes(page, 'room')).toBe(rooms + 8);
 });
 
+test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och förslaget är den enda gröna knappen', async ({ page }) => {
+  // Blind review 16 okt: Peab 02 went through the line reader at 1:75 (2 rooms, 20 of the 50 m² on the sheet)
+  // and gave black wall lumps; the picture reading gives 4 rooms. The written area is the yardstick.
+  test.setTimeout(120000);
+  await openDemoPlanner(page, { blank: true });
+  await dropOnCanvas(page, [{ path: 'e2e/fixtures/saljplan-peab-50-kvm.pdf', name: 'Lägenhet 2 rok 50 kvm.pdf', type: 'application/pdf' }]);
+  const reader = page.getByTestId('vector-import-dialog');
+  await expect(reader.getByTestId('drawing-handover')).toContainText('av 50 m²', { timeout: 45000 });
+  await expect(reader.getByTestId('vector-import-suggestion')).toHaveCount(0);
+  await expect(reader.getByTestId('drawing-kind-none')).toHaveCount(0);
+  const primary = reader.locator('button.bg-primary');
+  await expect(primary).toHaveCount(1);
+  await expect(primary).toHaveAttribute('data-testid', 'picture-import-confirm');
+  const found = Number((await primary.innerText()).match(/(\d+) rum/)?.[1]);
+  expect(found).toBeGreaterThanOrEqual(3);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-handover.png` });
+  const rooms = await countShapes(page, 'room');
+  await primary.click();
+  await expect(reader).toBeHidden({ timeout: 15000 });
+  await expect.poll(() => countShapes(page, 'room')).toBe(rooms + found);
+});
+
 test('en bild släppt av en gäst i demot blir underlag i webbläsaren, inte "Kunde inte ladda upp"', async ({ page }) => {
   // Blind review 16 okt: a guest may not store files, and every photo ended in a dead end.
   test.setTimeout(90000);
