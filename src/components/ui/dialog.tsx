@@ -28,8 +28,8 @@ const DialogOverlay = React.forwardRef<
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 /**
- * Desktop width of a dialog. ALWAYS set width via this prop, never via a
- * `max-w-*` class in `className`.
+ * Desktop width of a dialog. Prefer this prop over a `max-w-*` class in
+ * `className` (a plain one is carried to desktop by `desktopCaps` below).
  *
  * Why: the mobile layout is a full-width bottom sheet, so the desktop cap is a
  * *responsive* `md:max-w-lg` in the base. A plain `max-w-2xl` in `className` is
@@ -54,6 +54,24 @@ const DIALOG_SIZE: Record<DialogSize, string> = {
   "7xl": "md:max-w-7xl",
 };
 
+/**
+ * A caller's plain `max-w-4xl` (or `sm:max-w-md`, `max-h-[90vh]`) means "this
+ * wide": carry it to `md:` too, so it replaces the base's `md:max-w-lg` /
+ * `md:max-h-[85vh]` instead of losing to them on desktop. Dozens of dialogs
+ * were written that way and all rendered 512 px wide.
+ */
+const desktopCaps = (className?: string) => {
+  if (!className) return className;
+  const classes = className.split(/\s+/);
+  const extra: string[] = [];
+  for (const prop of ["max-w-", "max-h-"]) {
+    if (classes.some((c) => c.replace(/^!/, "").startsWith(`md:${prop}`))) continue;
+    const plain = [...classes].reverse().find((c) => c.startsWith(prop) || c.startsWith(`sm:${prop}`));
+    if (plain) extra.push(`md:${plain.replace(/^sm:/, "")}`);
+  }
+  return extra.length ? `${className} ${extra.join(" ")}` : className;
+};
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { size?: DialogSize; overlayClassName?: string }
@@ -68,7 +86,7 @@ const DialogContent = React.forwardRef<
         // `size` wins over the base md:max-w-lg (twMerge dedupes same modifier);
         // placed before className so a caller can still override if truly needed.
         size && DIALOG_SIZE[size],
-        className,
+        desktopCaps(className),
       )}
       {...props}
     >

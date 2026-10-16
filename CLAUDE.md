@@ -190,7 +190,10 @@ A plain `max-w-2xl` in `className` is unprefixed → at `md+` the base's
 // BAD — unprefixed max-w is overridden by the base md:max-w-lg on desktop
 <DialogContent className="max-w-4xl ...">   // renders at lg (512px), not 4xl
 ```
-Sizes: `sm | md | lg | xl | 2xl | 3xl | 4xl | 5xl | 6xl | 7xl`. Same trap for
+Since 2026-10-16 `DialogContent` also carries a plain/`sm:` `max-w-*` and
+`max-h-*` in `className` to `md:` (`desktopCaps` in `ui/dialog.tsx`), so the ~30
+old dialogs written that way are no longer clipped — but new code still uses
+`size`. Sizes: `sm | md | lg | xl | 2xl | 3xl | 4xl | 5xl | 6xl | 7xl`. Same trap for
 padding: to change the base `md:p-6`, use a `md:`-prefixed class (`md:p-0`).
 Same trap for height: the base has `md:max-h-[85vh]`, so a tall dialog needs
 `md:max-h-[…]` (the import dialog: `md:max-h-[calc(100vh-14rem)]` keeps its top

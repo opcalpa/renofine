@@ -490,7 +490,7 @@ export const AIFloorPlanImport = ({
       )}
 
       <Dialog open={isOpen} onOpenChange={handleClose}>
-        <DialogContent className="max-w-[95vw] max-h-[95vh] flex flex-col">
+        <DialogContent size="6xl" className="max-h-[95vh] md:max-h-[calc(100vh-14rem)] flex flex-col">
           <DialogHeader className="flex-shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
