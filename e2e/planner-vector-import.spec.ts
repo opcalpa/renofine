@@ -160,25 +160,38 @@ test.describe('Läs väggar ur PDF', () => {
             ?.wallRelative as unknown as { width: number },
         tub.id
       ).then((r) => Math.round(r.width));
-    const tubNow = await page.evaluate((id) => {
-      const stage = (window as unknown as { Konva: { stages: { findOne: (f: (n: { attrs: { name?: string } }) => boolean) => { getClientRect: () => { x: number; y: number; width: number; height: number } } | undefined; container: () => HTMLElement }[] } }).Konva.stages[0];
-      const r = stage.findOne((n) => n.attrs.name === `elev-obj-${id}`)!.getClientRect();
-      const c = stage.container().getBoundingClientRect();
-      return { x: c.left + r.x + r.width / 2, y: c.top + r.y + r.height / 2 };
-    }, tub.id);
-    // The stage is resized when the panel closes; its hit area follows a frame later.
+    // The stage is resized when the panel closes, and its layout can settle a frame or two later:
+    // measure the tub until it stands still and the point hits it, then click there.
+    const tubCenter = () =>
+      page.evaluate((id) => {
+        const stage = (window as unknown as { Konva: { stages: { findOne: (f: (n: { attrs: { name?: string } }) => boolean) => { getClientRect: () => { x: number; y: number; width: number; height: number } } | undefined; container: () => HTMLElement; getIntersection: (p: { x: number; y: number }) => { name: () => string } | null }[] } }).Konva.stages[0];
+        const r = stage.findOne((n) => n.attrs.name === `elev-obj-${id}`)!.getClientRect();
+        const c = stage.container().getBoundingClientRect();
+        const at = { x: c.left + r.x + r.width / 2, y: c.top + r.y + r.height / 2 };
+        return { ...at, hit: stage.getIntersection({ x: at.x - c.left, y: at.y - c.top })?.name() ?? null };
+      }, tub.id);
+    let tubNow = await tubCenter();
     await expect
-      .poll(() =>
-        page.evaluate((at) => {
-          const st = (window as unknown as { Konva: { stages: { container: () => HTMLElement; getIntersection: (p: { x: number; y: number }) => { name: () => string } | null }[] } }).Konva.stages[0];
-          const c = st.container().getBoundingClientRect();
-          return st.getIntersection({ x: at.x - c.left, y: at.y - c.top })?.name();
-        }, tubNow)
-      )
-      .not.toBe('background');
+      .poll(async () => {
+        const prev = tubNow;
+        tubNow = await tubCenter();
+        return tubNow.hit !== 'background' && tubNow.hit !== null && tubNow.x === prev.x && tubNow.y === prev.y;
+      })
+      .toBe(true);
     // Past Konva's double-click window, so this click selects instead of reopening the panel.
     await page.waitForTimeout(450);
-    await page.mouse.click(tubNow.x, tubNow.y);
+    // One click selects it; the grips are the proof. (A click that lands while the stage settles is retried.)
+    const anyGrip = () =>
+      page.evaluate(() =>
+        Boolean((window as unknown as { Konva: { stages: { findOne: (f: (n: { attrs: { name?: string } }) => boolean) => unknown }[] } }).Konva.stages[0].findOne((n) => n.attrs.name === 'elev-resize-right'))
+      );
+    await expect(async () => {
+      if (!(await anyGrip())) {
+        tubNow = await tubCenter();
+        await page.mouse.click(tubNow.x, tubNow.y);
+      }
+      expect(await anyGrip()).toBe(true);
+    }).toPass({ intervals: [600, 600, 600], timeout: 10000 });
     const width0 = await tubWidth();
     let resized = false;
     for (const side of ['right', 'left'] as const) {
