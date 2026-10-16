@@ -14,7 +14,7 @@ import { Patch, makeUpdatePatch } from './patches';
 import { mmToWorld, worldToMm } from './units';
 import { checkLengthMm } from './lengthGuard';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
-import { constrainWallDrag, setWallLength, stretchMove } from '../geometry/wallStretch';
+import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn } from '../geometry/wallStretch';
 import {
   wallFrame,
   openingPlacement,
@@ -244,9 +244,13 @@ export const commands = {
     const defaults = getAdminDefaults();
     const created: FloorMapShape[] = [];
     const patches: Patch[] = [];
-    for (let i = 0; i < params.points.length - 1; i++) {
-      const a = params.points[i];
-      const b = params.points[i + 1];
+    // An end that stops at another wall's face is stored on its centre line: that is the T the room graph reads.
+    const plan = planId();
+    const existing = getShapes().filter((s) => !plan || !s.planId || s.planId === plan);
+    const points = params.wallKind === 'boundary' ? params.points : params.points.map((p) => seatOnWallLine(p, existing));
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i];
+      const b = points[i + 1];
       if (Math.hypot(b.x - a.x, b.y - a.y) < JUNCTION_EPSILON) continue;
       const wall: FloorMapShape = {
         id: uuidv4(),
@@ -497,6 +501,8 @@ export const commands = {
   'junction.move'(params: JunctionMoveParams): void {
     const shapes = getShapes();
     const patches: Patch[] = [];
+    const moved = new Set<string>();
+    const stems: { id: string; end: 'start' | 'end'; a: { x: number; y: number }; b: { x: number; y: number } }[] = [];
     for (const shape of shapes) {
       if (!isWall(shape)) continue;
       const c = shape.coordinates as LineCoordinates;
@@ -505,6 +511,12 @@ export const commands = {
       const touchesStart = Math.hypot(c.x1 - params.at.x, c.y1 - params.at.y) < weld;
       const touchesEnd = Math.hypot(c.x2 - params.at.x, c.y2 - params.at.y) < weld;
       if (!touchesStart && !touchesEnd) continue;
+      moved.add(shape.id);
+      const a = touchesStart ? params.to : { x: c.x1, y: c.y1 };
+      const b = touchesEnd ? params.to : { x: c.x2, y: c.y2 };
+      for (const stem of teeStemsOn(shapes, { x: c.x1, y: c.y1 }, { x: c.x2, y: c.y2 }, new Set([shape.id]))) {
+        stems.push({ ...stem, a, b });
+      }
       patches.push(
         makeUpdatePatch(shape, {
           coordinates: {
@@ -513,6 +525,19 @@ export const commands = {
             x2: touchesEnd ? params.to.x : c.x2,
             y2: touchesEnd ? params.to.y : c.y2,
           },
+        })
+      );
+    }
+    // Walls standing on a turned or stretched wall as a T stay on it.
+    for (const stem of stems) {
+      if (moved.has(stem.id)) continue;
+      moved.add(stem.id);
+      const shape = shapes.find((s) => s.id === stem.id)!;
+      const c = shape.coordinates as LineCoordinates;
+      const q = projectOnLine(stem.end === 'start' ? { x: c.x1, y: c.y1 } : { x: c.x2, y: c.y2 }, stem.a, stem.b);
+      patches.push(
+        makeUpdatePatch(shape, {
+          coordinates: stem.end === 'start' ? { ...c, x1: q.x, y1: q.y } : { ...c, x2: q.x, y2: q.y },
         })
       );
     }

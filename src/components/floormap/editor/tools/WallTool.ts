@@ -48,6 +48,7 @@ export class WallTool extends BaseTool {
       anchor,
       disabled: e.metaOrCtrl,
       forceOrtho: e.shiftKey,
+      wallBody: true,
     });
     this.lastSnapped = result.point;
     this.ui().setSnapFeedback(result.glyphs, result.guides);

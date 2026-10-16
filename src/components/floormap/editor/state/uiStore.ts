@@ -22,8 +22,10 @@ export interface Calibration {
 }
 
 export interface SnapGlyph {
-  kind: 'endpoint' | 'midpoint' | 'grid' | 'ortho' | 'alignment';
+  kind: 'endpoint' | 'midpoint' | 'grid' | 'ortho' | 'alignment' | 'tee';
   at: Point; // world coords
+  /** Direction of the wall a 'tee' lands on (radians). */
+  angle?: number;
 }
 
 export interface SnapGuideLine {

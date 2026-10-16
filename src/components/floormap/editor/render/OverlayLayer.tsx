@@ -125,7 +125,16 @@ interface OverlayLayerProps {
   zoom: number;
 }
 
+/** ⊥ on the wall a new wall will meet as a T: the bar along the wall, the stem across it. */
+const TeeGlyph: React.FC<{ at: { x: number; y: number }; angle: number; px: (n: number) => number }> = ({ at, angle, px }) => (
+  <Group x={at.x} y={at.y} rotation={(angle * 180) / Math.PI} listening={false}>
+    <Line points={[-px(7), 0, px(7), 0]} stroke={GLYPH_COLORS.tee} strokeWidth={px(2)} perfectDrawEnabled={false} />
+    <Line points={[0, 0, 0, -px(9)]} stroke={GLYPH_COLORS.tee} strokeWidth={px(2)} perfectDrawEnabled={false} />
+  </Group>
+);
+
 const GLYPH_COLORS: Record<string, string> = {
+  tee: '#dc2626',
   endpoint: '#dc2626',
   midpoint: '#ea580c',
   alignment: '#db2777',
@@ -246,7 +255,10 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
       )}
 
       {/* Snap glyphs */}
-      {snapGlyphs.map((glyph, i) => (
+      {snapGlyphs.map((glyph, i) =>
+        glyph.kind === 'tee' ? (
+          <TeeGlyph key={i} at={glyph.at} angle={glyph.angle ?? 0} px={px} />
+        ) : (
         <Circle
           key={i}
           x={glyph.at.x}
@@ -256,7 +268,8 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
           strokeWidth={px(2)}
           perfectDrawEnabled={false}
         />
-      ))}
+        )
+      )}
 
       {/* Opening placement ghost */}
       {openingGhost && (

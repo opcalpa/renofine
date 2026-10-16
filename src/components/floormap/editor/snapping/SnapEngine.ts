@@ -9,7 +9,7 @@
 
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { useFloorMapStore } from '../../store';
-import { formatWorldAsMm } from '../core/units';
+import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { Point, SnapGlyph, SnapGuideLine } from '../state/uiStore';
 
 export interface SnapInput {
@@ -29,6 +29,12 @@ export interface SnapInput {
   forceOrtho?: boolean;
   /** Shape ids to ignore (e.g. the shape being dragged). */
   ignoreIds?: string[];
+  /**
+   * Also snap onto a wall's centre line (a wall drawn against the side of
+   * another one meets it as a T). Only the wall tool asks: the wall graph
+   * sees a T where an end sits on another wall's centre line.
+   */
+  wallBody?: boolean;
 }
 
 export interface SnapResult {
@@ -41,6 +47,7 @@ export interface SnapResult {
 const ENDPOINT_PX = 12;
 const MIDPOINT_PX = 10;
 const ALIGN_PX = 8;
+const WALL_BODY_PX = 8;
 const ORTHO_SNAP_DEG = 7; // auto-snap to 0/45/90 within this many degrees
 
 const wallLines = (shapes: FloorMapShape[], planId: string | null, ignore: Set<string>) =>
@@ -71,6 +78,44 @@ function intersectRays(r1: { a: Point; angle: number }, r2: { a: Point; angle: n
   if (Math.abs(det) < 1e-6) return null;
   const t = ((r2.a.x - r1.a.x) * d2.y - (r2.a.y - r1.a.y) * d2.x) / det;
   return { x: r1.a.x + d1.x * t, y: r1.a.y + d1.y * t };
+}
+
+type WallLine = FloorMapShape & { coordinates: LineCoordinates };
+
+function wallBodySnap(
+  at: Point,
+  lines: WallLine[],
+  reach: number,
+  lock: { anchor: Point; angle: number } | null
+): { p: Point; angle: number } | null {
+  let best: { p: Point; d: number; angle: number } | null = null;
+  for (const line of lines) {
+    if (line.type !== 'wall') continue;
+    const c = line.coordinates;
+    const dx = c.x2 - c.x1, dy = c.y2 - c.y1;
+    const L = Math.hypot(dx, dy);
+    if (L === 0) continue;
+    const ux = dx / L, uy = dy / L;
+    const half = mmToWorld((line.thicknessMM ?? 100) / 2);
+    let p: Point;
+    if (lock) {
+      // Where the locked ray crosses this centre line.
+      const rx = Math.cos(lock.angle), ry = Math.sin(lock.angle);
+      const det = rx * uy - ry * ux;
+      if (Math.abs(det) < 1e-6) continue;
+      const s = ((c.x1 - lock.anchor.x) * uy - (c.y1 - lock.anchor.y) * ux) / det;
+      if (s <= 0) continue;
+      p = { x: lock.anchor.x + rx * s, y: lock.anchor.y + ry * s };
+    } else {
+      const t = (at.x - c.x1) * ux + (at.y - c.y1) * uy;
+      p = { x: c.x1 + ux * t, y: c.y1 + uy * t };
+    }
+    const t = (p.x - c.x1) * ux + (p.y - c.y1) * uy;
+    if (t <= 0 || t >= L) continue;
+    const d = Math.hypot(at.x - p.x, at.y - p.y);
+    if (d <= reach + half && (!best || d < best.d)) best = { p, d, angle: Math.atan2(dy, dx) };
+  }
+  return best ? { p: best.p, angle: best.angle } : null;
 }
 
 export function snap(input: SnapInput): SnapResult {
@@ -174,6 +219,20 @@ export function snap(input: SnapInput): SnapResult {
   if (best) {
     glyphs.push({ kind: best.kind, at: best.p });
     return { point: best.p, glyphs, guides };
+  }
+
+  // 3b. Wall body: onto the nearest wall's centre line, within its half
+  //     thickness + a few px. With an angle lock the point is where the
+  //     locked ray crosses that centre line, so the new wall stays square.
+  if (input.wallBody) {
+    const body = wallBodySnap(point, lines, WALL_BODY_PX / zoom, constrainedAngle !== null ? { anchor: input.anchor!, angle: constrainedAngle } : null);
+    if (body) {
+      // The ⊥'s stem points the way the new wall comes from.
+      const from = input.anchor ?? input.point;
+      const flip = Math.sin(body.angle) * (from.x - body.p.x) - Math.cos(body.angle) * (from.y - body.p.y) < 0;
+      glyphs.push({ kind: 'tee', at: body.p, angle: body.angle + (flip ? Math.PI : 0) });
+      return { point: body.p, glyphs, guides };
+    }
   }
 
   // 4. Alignment guides: align x/y with existing endpoints (extension lines).

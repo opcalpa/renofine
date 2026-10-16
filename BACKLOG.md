@@ -15410,7 +15410,7 @@ Risk att mäta före bygge: bryggpasset får inte slå ihop två rum som möts i
 
 ---
 id: wall-tool-t-snap-and-stems-follow
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, walls, snapping, pelare-basal, fable-beslut]
 created: 2026-10-16
@@ -15444,6 +15444,15 @@ drar bara svetsade ändar med: flyttas värdväggen står T-stammen kvar och T:e
 Vakt: e2e rita en rektangel, W, klicka från rutnätet in i långsidan ⇒ ⊥-glyf, släpp ⇒ 2 rum; flytta långsidan
 200 mm ⇒ stammen följer, fortfarande 2 rum, ingen lös ände; Ångra ×2 ⇒ 1 rum. Unit på `stretchMove` (T-fot följer,
 axiell flytt lämnar den). Importens rev E-m² oförändrade (seatTees finns redan där).
+
+**Klart 16 okt (arbetshästen).** `SnapEngine` får `wallBody` (bara WallTool ber om det): efter ände/mittpunkt fäster
+punkten på närmaste väggs mittlinje inom 8 px + halva tjockleken; med vinkellås där låst stråle korsar mittlinjen.
+Glyfen `tee` = röd ⊥ vars stam pekar mot nya väggen (`OverlayLayer`). `wall.draw` seatar varje hörn som landar inom
+halva tjockleken + 30 mm från en mittlinje (`seatOnWallLine`, ej rumsgränser). `stretchMove` tar T-stammar med
+(`teeStemsOn`, 15 mm) med förskjutningen TVÄRS värdväggen; axiell flytt lämnar dem. `junction.move` projicerar
+stammar på den vridna/sträckta väggen. Mittpunktsnäppet står kvar före mittlinjen (exakt mitt är fortfarande
+värd att få). Vakt: unit `wallTee.test.ts` (6), e2e `planner-wall-tee.spec.ts` (W, klick vid väggarnas insidor ⇒
+ändar på mittlinjen, 2 rum; flytta toppväggen 200 mm ⇒ stammen följer, 2 rum; Ångra ×2 ⇒ 1).
 
 ---
 id: wall-continue-from-free-end

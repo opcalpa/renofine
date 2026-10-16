@@ -39,6 +39,49 @@ export function wallEndsAt(shapes: FloorMapShape[], p: Point, skip: Set<string>)
   return ends;
 }
 
+/** Within this of a wall's centre line, another wall's end stands on it as a T. */
+const TEE_MM = 15;
+
+/**
+ * Ends of other walls standing on the line a→b between its ends (T stems),
+ * with where along it they stand. Ends at a→b's own ends are corners, not
+ * stems — `wallEndsAt` has those.
+ */
+export function teeStemsOn(
+  shapes: FloorMapShape[],
+  a: Point,
+  b: Point,
+  skip: Set<string>
+): { id: string; end: End; t: number }[] {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const L = Math.hypot(dx, dy);
+  if (L === 0) return [];
+  const ux = dx / L, uy = dy / L;
+  const tol = Math.max(1, mmToWorld(TEE_MM));
+  const weld = mmToWorld(WALL_WELD_MM);
+  const out: { id: string; end: End; t: number }[] = [];
+  for (const s of shapes) {
+    const c = lineOf(s);
+    if (!c || skip.has(s.id)) continue;
+    for (const end of ['start', 'end'] as const) {
+      const q = endPoint(c, end);
+      const t = (q.x - a.x) * ux + (q.y - a.y) * uy;
+      if (t <= weld || t >= L - weld) continue;
+      if (Math.abs((q.x - a.x) * uy - (q.y - a.y) * ux) <= tol) out.push({ id: s.id, end, t: t / L });
+    }
+  }
+  return out;
+}
+
+/** `q` dropped square onto the line a→b. */
+export function projectOnLine(q: Point, a: Point, b: Point): Point {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const L2 = dx * dx + dy * dy;
+  if (L2 === 0) return { ...a };
+  const t = ((q.x - a.x) * dx + (q.y - a.y) * dy) / L2;
+  return { x: a.x + dx * t, y: a.y + dy * t };
+}
+
 /**
  * Move the walls in `ids` by (dx, dy); every other wall's end that meets a
  * moved end goes along, so that wall stretches instead of letting go.
@@ -72,7 +115,52 @@ export function stretchMove(
       }
     }
   }
+  // Walls standing on a moved wall as a T go along across it; a move along
+  // the wall's own line leaves them where they stand.
+  for (const id of ids) {
+    const s = byId.get(id);
+    const c = s && lineOf(s);
+    if (!c) continue;
+    const len = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+    if (len === 0) continue;
+    const nx = -(c.y2 - c.y1) / len, ny = (c.x2 - c.x1) / len;
+    const across = dx * nx + dy * ny;
+    if (Math.abs(across) < 1e-9) continue;
+    for (const stem of teeStemsOn(shapes, endPoint(c, 'start'), endPoint(c, 'end'), ids)) {
+      const key = `${stem.id}:${stem.end}`;
+      if (moved.has(key)) continue;
+      moved.add(key);
+      const cur = out.get(stem.id) ?? { ...lineOf(byId.get(stem.id)!)! };
+      if (stem.end === 'start') out.set(stem.id, { ...cur, x1: cur.x1 + nx * across, y1: cur.y1 + ny * across });
+      else out.set(stem.id, { ...cur, x2: cur.x2 + nx * across, y2: cur.y2 + ny * across });
+    }
+  }
   return out;
+}
+
+/**
+ * A wall end dropped this near another wall's centre line lands on it, so the
+ * wall graph sees the T (a grid snap at the wall's face would miss by half
+ * its thickness). Ends at the other wall's own ends are left for the weld.
+ */
+export function seatOnWallLine(p: Point, shapes: FloorMapShape[], skip: Set<string> = new Set()): Point {
+  const weld = mmToWorld(WALL_WELD_MM);
+  let best: { q: Point; d: number } | null = null;
+  for (const s of shapes) {
+    const c = lineOf(s);
+    if (!c || skip.has(s.id)) continue;
+    const a = endPoint(c, 'start'), b = endPoint(c, 'end');
+    if (Math.hypot(p.x - a.x, p.y - a.y) < weld || Math.hypot(p.x - b.x, p.y - b.y) < weld) return p;
+    const L = Math.hypot(b.x - a.x, b.y - a.y);
+    if (L === 0) continue;
+    const t = ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / L;
+    if (t <= weld || t >= L - weld) continue;
+    const q = projectOnLine(p, a, b);
+    const d = Math.hypot(p.x - q.x, p.y - q.y);
+    const reach = mmToWorld((s.thicknessMM ?? 100) / 2 + WALL_WELD_MM);
+    if (d > 0 && d <= reach && (!best || d < best.d)) best = { q, d };
+  }
+  return best ? best.q : p;
 }
 
 /**
