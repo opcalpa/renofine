@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-10-16 ──
   {
     date: "2026-10-16",
+    title: "Ritningen under planen går att justera med ett klick",
+    description: "Klicka på en låst ritning där inget rum ligger, så kommer dess rad fram direkt: genomskinlighet, Rita av, Sätt skalan och Lås upp. Ett drag över den markerar fortfarande det du ritat, och ritningen flyttas inte förrän du låser upp den. Dessutom följer dörrens båge med när du vänder dörren.",
+    tags: ["Canvas", "Förbättring"],
+  },
+  {
+    date: "2026-10-16",
     title: "Osäkra ritningar läggs in steg för steg",
     description: "När Renofine inte är säker på en importerad ritning, till exempel när ytan inte stämmer med den som står på bladet eller ett rum saknar namn, läggs rummen och ritningen under dem in direkt. Väggarna och sedan inredningen visas på planen ett slag i taget med frågan \"Ser det rätt ut?\", så du kan behålla eller ångra varje steg. Säkra ritningar läggs in på en gång som förut. Den gamla ytrutan som stack ut under teckenförklaringen nere till vänster är borta i nya ritmotorn; ytan står i teckenförklaringen och rutnätet under Visning.",
     tags: ["Canvas", "Import", "Förbättring"],
