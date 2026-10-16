@@ -192,8 +192,9 @@ const LayerNextSteps = ({ layer, onClose }: { layer: FloorMapShape | null; onClo
           <DialogDescription>
             {t(
               'floormap.drawingImport.layerDescription',
-              'Jag hittar inga linjer att läsa väggar ur, så "{{name}}" ligger som ett lager du kan rita på. Vad vill du göra nu?',
-              { name: layer?.name ?? '' }
+              '"{{name}}" ligger som ett lager under planen, så du kan rita på den. Vad vill du göra nu?',
+              // The layer is a rendered picture of the PDF; the person knows it by the file they picked.
+              { name: (layer?.name ?? '').replace(/\.(png|jpe?g|webp)$/i, '') }
             )}
           </DialogDescription>
         </DialogHeader>

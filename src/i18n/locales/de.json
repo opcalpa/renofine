@@ -1910,7 +1910,7 @@
       "title": "Zeichnung hochladen",
       "description": "Ein Grundriss, eine Wandansicht oder ein Bild. Ich lese es auf deinem Computer und sage, was ich finde, bevor etwas eingefügt wird.",
       "layerTitle": "Das Bild liegt unter dem Plan",
-      "layerDescription": "Ich finde keine Linien, aus denen ich Wände lesen kann, also liegt \"{{name}}\" als Ebene zum Nachzeichnen. Was möchtest du jetzt tun?",
+      "layerDescription": "\"{{name}}\" liegt als Ebene unter dem Plan, sodass du darauf zeichnen kannst. Was möchtest du jetzt tun?",
       "trace": "Nachzeichnen, Raum für Raum",
       "traceHint": "Ich schlage Wände und Räume aus dem Bild vor, du bestätigst sie einzeln.",
       "calibrate": "Maßstab setzen",

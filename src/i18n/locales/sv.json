@@ -2590,7 +2590,7 @@
       "title": "Ladda upp en ritning",
       "description": "En planritning, en väggvy eller en bild. Jag läser den på din dator och säger vad jag hittar innan något läggs in.",
       "layerTitle": "Bilden ligger under planen",
-      "layerDescription": "Jag hittar inga linjer att läsa väggar ur, så \"{{name}}\" ligger som ett lager du kan rita på. Vad vill du göra nu?",
+      "layerDescription": "\"{{name}}\" ligger som ett lager under planen, så du kan rita på den. Vad vill du göra nu?",
       "trace": "Rita av den, rum för rum",
       "traceHint": "Jag föreslår väggar och rum ur bilden, du godkänner dem ett i taget.",
       "traceHintAi": "Bilden skickas till AI, som föreslår rum, väggar och dörrar. Du godkänner dem ett steg i taget, på planen du står i.",

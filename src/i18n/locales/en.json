@@ -3231,7 +3231,7 @@
       "title": "Upload a drawing",
       "description": "A floor plan, a wall elevation or a picture. I read it on your computer and tell you what I find before anything is added.",
       "layerTitle": "The picture lies under the plan",
-      "layerDescription": "I find no lines to read walls from, so \"{{name}}\" lies as a layer you can draw on. What do you want to do now?",
+      "layerDescription": "\"{{name}}\" lies as a layer under the plan, so you can draw on it. What would you like to do now?",
       "trace": "Trace it, room by room",
       "traceHint": "I suggest walls and rooms from the picture, you approve them one at a time.",
       "traceHintAi": "The picture is sent to AI, which suggests rooms, walls and doors. You approve them one step at a time, on the plan you are in.",

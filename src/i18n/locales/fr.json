@@ -1910,7 +1910,7 @@
       "title": "Importer un plan",
       "description": "Un plan, une élévation ou une image. Je le lis sur votre ordinateur et je dis ce que je trouve avant d'ajouter quoi que ce soit.",
       "layerTitle": "L'image est sous le plan",
-      "layerDescription": "Je ne trouve pas de lignes pour lire des murs, donc \"{{name}}\" est un calque sur lequel dessiner. Que voulez-vous faire ?",
+      "layerDescription": "« {{name}} » est posé comme calque sous le plan, tu peux dessiner dessus. Que veux-tu faire maintenant ?",
       "trace": "La décalquer, pièce par pièce",
       "traceHint": "Je propose murs et pièces à partir de l'image, vous les validez un à un.",
       "calibrate": "Régler l'échelle",

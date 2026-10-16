@@ -1910,7 +1910,7 @@
       "title": "Subir un plano",
       "description": "Un plano, un alzado o una imagen. Lo leo en tu ordenador y te digo lo que encuentro antes de añadir nada.",
       "layerTitle": "La imagen está bajo el plano",
-      "layerDescription": "No encuentro líneas de las que leer paredes, así que \"{{name}}\" queda como capa para dibujar encima. ¿Qué quieres hacer?",
+      "layerDescription": "\"{{name}}\" está como capa bajo el plano, así que puedes dibujar encima. ¿Qué quieres hacer ahora?",
       "trace": "Calcarla, estancia por estancia",
       "traceHint": "Propongo paredes y estancias de la imagen, tú las apruebas una a una.",
       "calibrate": "Fijar la escala",
