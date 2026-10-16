@@ -552,7 +552,10 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         t('floormap.fileDrop.notDrawings', '{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.', { count: others })
       );
     }
-    useDrawingHandoff.getState().hand(drawings.map((file) => ({ kind: 'file' as const, file, at })));
+    if (drawings.length > 1) {
+      toast.info(t('floormap.fileDrop.oneAtATime', 'Jag tar {{count}} ritningar, en i taget.', { count: drawings.length }));
+    }
+    useDrawingHandoff.getState().hand(drawings.map((file) => ({ kind: 'file' as const, file, at, via: 'canvas_drop' as const })));
   };
 
   const isFileDrag = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
@@ -612,10 +615,10 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       )}
       {fileDragOver && (
         <div
-          className="pointer-events-none absolute inset-3 z-20 flex items-start justify-center rounded-md border border-dashed border-gray-500"
+          className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-md border border-dashed border-gray-500"
           data-testid="canvas-file-drop"
         >
-          <p className="mt-4 rounded-sm bg-background/90 px-3 py-1.5 text-sm text-gray-700">
+          <p className="rounded-sm bg-background/90 px-3 py-1.5 text-sm text-gray-700">
             {t('floormap.fileDrop.hint', 'Släpp ritningen här. Jag säger vad den är innan något läggs in.')}
           </p>
         </div>

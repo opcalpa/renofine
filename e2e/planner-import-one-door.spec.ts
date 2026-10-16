@@ -131,3 +131,70 @@ test('en ritning släppt på ritytan tar samma väg som knappen, och annat än r
   await expect(reader).toBeHidden({ timeout: 15000 });
   expect(await countShapes(page, 'room')).toBeGreaterThan(0);
 });
+
+test('en arkitektplan utan dörrsymboler: förslaget med rummen är den enda gröna knappen, och den lägger in rummen', async ({ page }) => {
+  // Carl 16 okt: the suggestion was there, but "kan inte läsa" and a green "Lägg den som underlag"
+  // led him to the old AI dialog. The first click a stranger makes is what is tested here.
+  test.setTimeout(120000);
+  await openDemoPlanner(page, { blank: true });
+  await dropOnCanvas(page, [{ path: 'e2e/fixtures/arkitektplan-utan-dorrar.pdf', name: 'arkitektplan-utan-dorrar.pdf', type: 'application/pdf' }]);
+  const reader = page.getByTestId('vector-import-dialog');
+  await expect(page.getByTestId('picture-suggestion')).toContainText('7 rum', { timeout: 30000 });
+  await expect(reader.getByTestId('drawing-kind-none')).toHaveCount(0);
+  const primary = reader.locator('button.bg-primary');
+  await expect(primary).toHaveCount(1);
+  await expect(primary).toHaveAttribute('data-testid', 'picture-import-confirm');
+  await expect(reader.getByTestId('drawing-as-layer')).toHaveText('Bara som underlag, jag ritar själv');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-picture-rooms.png` });
+  const rooms = await countShapes(page, 'room');
+  await primary.click();
+  await expect(reader).toBeHidden({ timeout: 15000 });
+  await expect.poll(() => countShapes(page, 'room')).toBe(rooms + 7);
+});
+
+test('en bild släppt av en gäst i demot blir underlag i webbläsaren, inte "Kunde inte ladda upp"', async ({ page }) => {
+  // Blind review 16 okt: a guest may not store files, and every photo ended in a dead end.
+  test.setTimeout(90000);
+  await openDemoPlanner(page, { blank: true });
+  const before = await countShapes(page, 'image');
+  const transfer = await page.evaluateHandle(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 600;
+    const g = canvas.getContext('2d')!;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, 900, 600);
+    g.lineWidth = 8;
+    g.strokeRect(100, 100, 700, 400);
+    const blob: Blob = await new Promise((r) => canvas.toBlob((b) => r(b!), 'image/jpeg', 0.85));
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], 'skiss-foto.jpg', { type: 'image/jpeg' }));
+    return dt;
+  });
+  const target = page.getByTestId('editor-v2-canvas');
+  await target.dispatchEvent('dragover', { dataTransfer: transfer });
+  await target.dispatchEvent('drop', { dataTransfer: transfer });
+  await expect(page.getByTestId('layer-next-steps')).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText('Kunde inte ladda upp')).toHaveCount(0);
+  await expect(page.getByText('Bilden ligger bara i den här webbläsaren')).toBeVisible();
+  await expect.poll(() => countShapes(page, 'image')).toBe(before + 1);
+});
+
+test('en ritning som inte passar planen läggs bredvid, och rummen som redan finns är orörda', async ({ page }) => {
+  // Blind review 16 okt: laid on top, the demo's Kök shrank from 8.0 to 4.4 m² and rooms doubled.
+  test.setTimeout(120000);
+  await openDemoPlanner(page);
+  const rooms = () =>
+    page.evaluate(() =>
+      window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room').map((s) => ({ id: s.id, name: s.name, area: (s as { area?: number }).area }))
+    );
+  const drawn = await rooms();
+  expect(drawn.length).toBeGreaterThan(0);
+  await dropOnCanvas(page, [{ path: 'e2e/fixtures/arkitektplan-utan-dorrar.pdf', name: 'arkitektplan-utan-dorrar.pdf', type: 'application/pdf' }]);
+  await page.getByTestId('picture-import-confirm').click({ timeout: 30000 });
+  await expect(page.getByText('så den ligger bredvid')).toBeVisible({ timeout: 15000 });
+  await expect.poll(async () => (await rooms()).length).toBe(drawn.length + 7);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-beside.png` });
+  const after = await rooms();
+  for (const room of drawn) expect(after.find((r) => r.id === room.id)).toEqual(room);
+});

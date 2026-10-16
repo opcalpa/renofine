@@ -12,7 +12,8 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { rasterizePdfPage } from '@/lib/pdfRaster';
 import type { VectorPage } from '@/lib/vectorPlan/readPdfPage';
-import { uploadDerived } from '../utils/uploadPlanImage';
+import { storeDrawing } from '../utils/uploadPlanImage';
+import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { commitVectorImport } from './vectorImport';
 import { readPageAsPicture, type PictureCandidate } from './pictureImport';
 import type { DrawingSource } from './VectorImportDialog';
@@ -76,6 +77,7 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
           : t('floormap.pictureImport.scaleGuess', 'Måtten är gissade: sätt skalan efteråt genom att klicka på något du vet längden på.');
 
   const place = async () => {
+    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'picture_rooms' });
     setPlacing(true);
     let underlay: { storagePath: string; name: string; pageWidthPt: number; pageHeightPt: number } | undefined;
     try {
@@ -83,7 +85,7 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
       if (raster) {
         // The candidate is in pixels of the read page, so the layer's size is too.
         underlay = {
-          storagePath: await uploadDerived(projectId, raster.file),
+          storagePath: await storeDrawing(projectId, raster.file),
           name: raster.file.name,
           pageWidthPt: page.lines.width * found.pxPerPt,
           pageHeightPt: page.lines.height * found.pxPerPt,
@@ -96,12 +98,14 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
       candidate: found.candidate,
       labels: found.labels,
       viewCenter: viewCenter(),
+      besideDrawn: true,
       underlay,
       undoLabel: t('floormap.pictureImport.undo', 'Rum ur ritningen som bild'),
       importName: source.name,
       roomFallbackName,
     });
     setPlacing(false);
+    if (counts.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
     toast.success(
       t('floormap.pictureImport.added', 'Lade in {{rooms}} rum och {{walls}} väggar som förslag. Dra i väggarna där de inte stämmer.', {
         rooms: counts.rooms,

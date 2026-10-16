@@ -93,6 +93,36 @@ export async function uploadDerived(projectId: string, file: File): Promise<stri
   return filePath;
 }
 
+/** Long side of a drawing kept in the browser: sharp enough to trace, small enough for the demo draft. */
+const LOCAL_LONG_SIDE = 1600;
+
+/** A picture as a data URL, scaled down: the layer of someone who may not store files (a guest in the demo). */
+async function localDrawingUrl(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, LOCAL_LONG_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/jpeg', 0.8);
+}
+
+/**
+ * Store a drawing's picture for the layer under the plan. When storage says no
+ * (a guest in the demo may not upload), the picture stays in this browser
+ * instead, said once, so dropping a photo never ends in "Kunde inte ladda upp".
+ */
+export async function storeDrawing(projectId: string, file: File): Promise<string> {
+  try {
+    return await uploadDerived(projectId, file);
+  } catch {
+    const url = await localDrawingUrl(file);
+    toast.info('Bilden ligger bara i den här webbläsaren. Spara din ritning för att ha den kvar.', { id: 'drawing-kept-local' });
+    return url;
+  }
+}
+
 /**
  * Upload a file the person just picked and return the layer shape.
  *
@@ -127,7 +157,7 @@ export async function uploadPlanImage(
       toStore = raster.file;
     }
 
-    const storagePath = await uploadDerived(projectId, toStore);
+    const storagePath = await storeDrawing(projectId, toStore);
     const size = await decodeCappedSize(toStore);
     return makeShape(storagePath, toStore.name, planId, viewCenter, size);
   } catch (error) {

@@ -14,7 +14,7 @@
  * storage, and its absence is said out loud rather than blocking the import.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -47,7 +47,7 @@ import {
 import { evaluateScales, type ScaleRun } from '@/lib/vectorPlan/evaluateScales';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { mainPlanOnly } from '@/lib/vectorPlan/mainPlan';
-import { uploadDerived } from '../utils/uploadPlanImage';
+import { storeDrawing } from '../utils/uploadPlanImage';
 import type { FloorMapShape } from '../types';
 import { sheetViews } from '../elevation/elevationImport';
 import { ElevationSheetChoice } from './ElevationSheetChoice';
@@ -55,6 +55,7 @@ import { commitVectorImport, previewVectorImport } from './vectorImport';
 import { floorsSkipped, hasFloorPatterns, importFindings, skippedElKinds, skippedKinds } from './importFindings';
 import { ImportFindingsList } from './ImportFindingsList';
 import { PictureSuggestion } from './PictureSuggestion';
+import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { commitFloorOverlay, previewFloorOverlay } from './sheetOverlay';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -160,6 +161,7 @@ export const VectorImportDialog = ({
       }
       // A scan or a photo saved as PDF: a picture to draw on, not lines to read.
       if (read.lines.segments.length < MIN_LINES) {
+        analytics.capture(AnalyticsEvents.DRAWING_IMPORT_READ, { kind: 'scan' });
         setReading(false);
         onClose();
         await source.asLayer();
@@ -224,6 +226,20 @@ export const VectorImportDialog = ({
   const kind: SheetKind | null = page
     ? kindAnswer ?? classifySheet({ rooms: suggestion?.plausibleRooms ?? 0, views: views?.views.length ?? 0, fitsPlan: overlay !== null })
     : null;
+  // What the reader said, once per drawing: for "nothing found", only after the picture rung answered too.
+  const readSentFor = useRef<DrawingSource | null>(null);
+  useEffect(() => {
+    if (!source || !page || reading || !kind || readSentFor.current === source) return;
+    if (kind === 'none' && pictureFound === null) return;
+    readSentFor.current = source;
+    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_READ, {
+      kind,
+      rooms: suggestion?.plausibleRooms ?? 0,
+      ...(kind === 'none' ? { picture_rooms_found: pictureFound } : {}),
+    });
+  }, [source, page, reading, kind, pictureFound, suggestion]);
+  const choseEvent = (choice: string) => analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice });
+
   const placedCount = (id: string) => findings.find((f) => f.id === id)?.count ?? 0;
   const objectCount = findings
     .filter((f) => (f.fixtureKind || f.elKind) && !unticked.has(f.id))
@@ -245,7 +261,7 @@ export const VectorImportDialog = ({
         2400
       );
       if (!raster) return null;
-      const storagePath = await uploadDerived(projectId, raster.file);
+      const storagePath = await storeDrawing(projectId, raster.file);
       return { storagePath, name: raster.file.name, pageWidthPt: vp.lines.width, pageHeightPt: vp.lines.height };
     } catch {
       return null;
@@ -297,6 +313,7 @@ export const VectorImportDialog = ({
       candidate,
       labels: page.labels,
       viewCenter: viewCenter(),
+      besideDrawn: overlay === null && !inNewPlan,
       underlay: underlay ?? undefined,
       undoLabel: t('floormap.readWallsFromPdf', 'Läs väggar ur PDF'),
       importName: source.name,
@@ -317,6 +334,7 @@ export const VectorImportDialog = ({
         doors: counts.doors + counts.passages,
       })
     );
+    if (counts.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
     if (!underlay) {
       toast.info(
         t(
@@ -517,7 +535,7 @@ export const VectorImportDialog = ({
         )}
 
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={placing}>
+          <Button variant="ghost" onClick={() => { choseEvent('cancel'); onClose(); }} disabled={placing}>
             {t('common.cancel', 'Avbryt')}
           </Button>
           {kind === 'none' && source && (
@@ -525,6 +543,7 @@ export const VectorImportDialog = ({
               data-testid="drawing-as-layer"
               variant={pictureFound === false || !page ? 'default' : 'outline'}
               onClick={() => {
+                choseEvent('as_layer');
                 const src = source;
                 onClose();
                 void src.asLayer();
@@ -535,7 +554,7 @@ export const VectorImportDialog = ({
                 : t('floormap.drawingImport.asLayerOnly', 'Bara som underlag, jag ritar själv')}
             </Button>
           )}
-          {(kind === 'plan' || kind === null) && <Button data-testid="vector-import-confirm" onClick={() => void place()} disabled={!candidate || placing}>
+          {(kind === 'plan' || kind === null) && <Button data-testid="vector-import-confirm" onClick={() => { choseEvent(floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing}>
             {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {floorOnly
               ? overlay.elSymbols && !overlay.rooms.length

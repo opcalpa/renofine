@@ -56,6 +56,28 @@ export interface VectorImportCounts {
   passages: number;
   windows: number;
   objects: number;
+  /** It was laid beside the drawn plan, not on it. */
+  movedBeside?: boolean;
+}
+
+/** Room between the drawn plan and a drawing laid beside it. */
+const BESIDE_GAP_MM = 2000;
+
+/** World bounds of the walls and rooms already drawn on the plan, or null when there are none. */
+function drawnBounds(shapes: FloorMapShape[]): { minX: number; maxX: number; minY: number; maxY: number } | null {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const s of shapes) {
+    if (s.type !== 'wall' && s.type !== 'room') continue;
+    const c = s.coordinates as { points?: { x: number; y: number }[]; x1?: number; y1?: number; x2?: number; y2?: number };
+    if (c.points) for (const p of c.points) { xs.push(p.x); ys.push(p.y); }
+    if (c.x1 !== undefined && c.x2 !== undefined && c.y1 !== undefined && c.y2 !== undefined) {
+      xs.push(c.x1, c.x2);
+      ys.push(c.y1, c.y2);
+    }
+  }
+  if (!xs.length) return null;
+  return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
 }
 
 /**
@@ -80,6 +102,12 @@ export interface VectorImportOptions {
   labels: RoomLabel[];
   /** World point the plan is centred on. */
   viewCenter: { x: number; y: number };
+  /**
+   * The drawing did not match the plan already drawn: lay it beside that plan,
+   * never on it. On top, its rooms split and merge with the drawn ones (the demo's
+   * Kök shrank from 8 to 4.4 m² in a blind review, 16 okt).
+   */
+  besideDrawn?: boolean;
   /** Rasterized page already in storage; becomes a locked layer under the plan. */
   underlay?: { storagePath: string; name: string; pageWidthPt: number; pageHeightPt: number };
   undoLabel: string;
@@ -170,8 +198,24 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   const ys = [...plan.walls.flatMap((w) => [w.y1, w.y2]), ...result.rooms.flatMap((r) => r.points.map((p) => p.y))];
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
   const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const dx = viewCenter.x - mmToWorld(cx);
-  const dy = viewCenter.y - mmToWorld(cy);
+  let dx = viewCenter.x - mmToWorld(cx);
+  let dy = viewCenter.y - mmToWorld(cy);
+  const drawn = opts.besideDrawn ? drawnBounds(store.shapes.filter((s) => s.planId === planId)) : null;
+  let movedBeside = false;
+  if (drawn) {
+    // The sheet under it counts too: a whole architect's page laid over the drawn plan hides it.
+    const fx = underlay ? [...xs, 0, underlay.pageWidthPt * mmPerUnit] : xs;
+    const fy = underlay ? [...ys, 0, underlay.pageHeightPt * mmPerUnit] : ys;
+    const left = mmToWorld(Math.min(...fx)) + dx;
+    const right = mmToWorld(Math.max(...fx)) + dx;
+    const top = mmToWorld(Math.min(...fy)) + dy;
+    const bottom = mmToWorld(Math.max(...fy)) + dy;
+    if (left < drawn.maxX && right > drawn.minX && top < drawn.maxY && bottom > drawn.minY) {
+      dx += drawn.maxX + mmToWorld(BESIDE_GAP_MM) - left;
+      dy += drawn.minY - top;
+      movedBeside = true;
+    }
+  }
   const X = (mm: number) => mmToWorld(mm) + dx;
   const Y = (mm: number) => mmToWorld(mm) + dy;
 
@@ -276,7 +320,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   });
 
   fitViewTo([...layer, ...rooms, ...walls]);
-  return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length + el.length };
+  return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length + el.length, movedBeside };
 }
 
 /**

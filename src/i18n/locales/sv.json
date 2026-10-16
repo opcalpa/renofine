@@ -2523,7 +2523,8 @@
         "elTvOutletOutcome": "på väggen, syns i väggvyn",
         "balconyNoDoor": "Ingen balkongdörr på ritningen",
         "balconyNoDoorOutcome": "lägg till den där den sitter: Dörr i verktygen, eller byt ett fönster till balkongdörr"
-      }
+      },
+      "beside": "Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå."
     },
     "finish": {
       "floor": "Golv",
@@ -2656,7 +2657,8 @@
     },
     "fileDrop": {
       "notDrawings": "{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.",
-      "hint": "Släpp ritningen här. Jag säger vad den är innan något läggs in."
+      "hint": "Släpp ritningen här. Jag säger vad den är innan något läggs in.",
+      "oneAtATime": "Jag tar {{count}} ritningar, en i taget."
     }
   },
   "canvas": {

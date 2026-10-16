@@ -3164,7 +3164,8 @@
         "elTvOutletOutcome": "on the wall, shown in the wall view",
         "balconyNoDoor": "No balcony door on the drawing",
         "balconyNoDoorOutcome": "add it where it is: Door in the tools, or switch a window to a balcony door"
-      }
+      },
+      "beside": "The drawing does not match the plan you already have, so it lies beside it instead of on top."
     },
     "finish": {
       "floor": "Floor",
@@ -3297,7 +3298,8 @@
     },
     "fileDrop": {
       "notDrawings": "{{count}} files are not drawings or pictures and were not added. Drop them on another tab in the project to keep them in Files.",
-      "hint": "Drop the drawing here. I'll say what it is before anything is added."
+      "hint": "Drop the drawing here. I'll say what it is before anything is added.",
+      "oneAtATime": "I'll take the {{count}} drawings one at a time."
     }
   },
   "canvas": {
