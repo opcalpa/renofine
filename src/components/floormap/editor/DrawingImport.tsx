@@ -26,7 +26,8 @@ import { isPdf, planLayerFromStoredFile, uploadPlanImage } from '../utils/upload
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { useEditorUiStore } from './state/uiStore';
-import { useDrawingHandoff, type HandedDrawing } from './state/drawingHandoff';
+import { useDrawingHandoff, type DrawingVia, type HandedDrawing } from './state/drawingHandoff';
+import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { VectorImportDialog, type DrawingSource } from './VectorImportDialog';
 
 interface Props {
@@ -44,6 +45,8 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
   /** Where a dropped file was let go: it lands there, not in the middle of the view. */
   const dropAt = useRef<{ x: number; y: number } | null>(null);
   const center = () => dropAt.current ?? viewCenter();
+  const started = (via: DrawingVia, isPdfFile: boolean) =>
+    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_STARTED, { via, file_kind: isPdfFile ? 'pdf' : 'image' });
 
   const readFailed = () => toast.error(t('floormap.vectorImport.readFailed', 'Kunde inte läsa PDF:en'));
 
@@ -74,7 +77,8 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
 
   const planId = () => useFloorMapStore.getState().currentPlanId || undefined;
 
-  const handleLocal = async (file: File) => {
+  const handleLocal = async (file: File, via: DrawingVia = 'button') => {
+    started(via, isPdf(file));
     const fromDisk = (page: number) => uploadPlanImage(projectId, file, planId(), center(), page);
     if (!isPdf(file)) {
       onOpenChange(false);
@@ -84,7 +88,8 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     await startPdf(new Uint8Array(await file.arrayBuffer()), file.name, undefined, fromDisk);
   };
 
-  const handleStored = async (file: Pick<UnderlayCandidate, 'path' | 'name' | 'isPdf'>, pageNumber: number | undefined) => {
+  const handleStored = async (file: Pick<UnderlayCandidate, 'path' | 'name' | 'isPdf'>, pageNumber: number | undefined, via: DrawingVia = 'button') => {
+    started(via, file.isPdf);
     const fromProject = (page: number) => planLayerFromStoredFile(projectId, file.path, file.name, planId(), center(), page);
     if (!file.isPdf) {
       onOpenChange(false);
@@ -121,10 +126,10 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
   const runHanded = async (drawing: HandedDrawing) => {
     if (drawing.kind === 'file') {
       dropAt.current = drawing.at ?? null;
-      await handleLocal(drawing.file);
+      await handleLocal(drawing.file, drawing.via);
     } else {
       dropAt.current = null;
-      await handleStored(drawing, undefined);
+      await handleStored(drawing, undefined, drawing.via);
     }
   };
 
@@ -165,13 +170,16 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
 /** A picture lies under the plan: what can be done with it, said where it happened. */
 const LayerNextSteps = ({ layer, onClose }: { layer: FloorMapShape | null; onClose: () => void }) => {
   const { t } = useTranslation();
+  const chosen = (choice: string) => analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice });
   const trace = () => {
     if (!layer) return;
+    chosen('trace');
     useEditorUiStore.getState().setTraceLayerId(layer.id);
     onClose();
   };
   const calibrate = () => {
     if (!layer) return;
+    chosen('calibrate');
     useFloorMapStore.getState().setSelectedShapeIds([layer.id]);
     useFloorMapStore.getState().setActiveTool('calibrate');
     onClose();
@@ -198,7 +206,7 @@ const LayerNextSteps = ({ layer, onClose }: { layer: FloorMapShape | null; onClo
             hint={t('floormap.drawingImport.calibrateHint', 'Klicka på något vars längd du vet, så mäter allt du ritar rätt.')} />
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} data-testid="layer-step-done">
+          <Button variant="ghost" onClick={() => { chosen('later'); onClose(); }} data-testid="layer-step-done">
             {t('floormap.drawingImport.later', 'Inget nu, jag ritar själv')}
           </Button>
         </DialogFooter>

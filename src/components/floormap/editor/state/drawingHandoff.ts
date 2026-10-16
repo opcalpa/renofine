@@ -6,9 +6,12 @@
  */
 import { create } from 'zustand';
 
+/** Which door the drawing came through, for the import events. */
+export type DrawingVia = 'button' | 'canvas_drop' | 'files_tab' | 'folder_drop';
+
 export type HandedDrawing =
-  | { kind: 'file'; file: File; at?: { x: number; y: number } }
-  | { kind: 'stored'; path: string; name: string; isPdf: boolean };
+  | { kind: 'file'; file: File; at?: { x: number; y: number }; via: DrawingVia }
+  | { kind: 'stored'; path: string; name: string; isPdf: boolean; via: DrawingVia };
 
 interface DrawingHandoff {
   queue: HandedDrawing[];

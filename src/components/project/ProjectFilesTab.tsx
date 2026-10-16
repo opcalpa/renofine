@@ -187,7 +187,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   const setFloorPlanImportFile = (file: ProjectFile | null) => {
     if (file && isEditorV2Enabled() && onNavigateToFloorPlan) {
       const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-      useDrawingHandoff.getState().hand([{ kind: 'stored', path: file.path, name: file.name, isPdf }]);
+      useDrawingHandoff.getState().hand([{ kind: 'stored', path: file.path, name: file.name, isPdf, via: 'files_tab' }]);
       onNavigateToFloorPlan();
       return;
     }

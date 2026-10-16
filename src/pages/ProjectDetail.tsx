@@ -1494,7 +1494,7 @@ const ProjectDetail = () => {
       choice,
     });
     if (choice === 'planner') {
-      useDrawingHandoff.getState().hand(droppedFiles.map((d) => ({ kind: 'file' as const, file: d.file })));
+      useDrawingHandoff.getState().hand(droppedFiles.map((d) => ({ kind: 'file' as const, file: d.file, via: 'folder_drop' as const })));
       setPreviousTab({ tab: activeTab, subTab: activeSubTab, label: getTabLabelKey(activeTab) });
       setActiveTab('spaceplanner');
       setActiveSubTab('floorplan');

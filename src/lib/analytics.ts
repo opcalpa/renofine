@@ -132,6 +132,12 @@ export const AnalyticsEvents = {
   FOLDER_DROP_ROUTED: "folder_drop_routed",
   FOLDER_INGEST_PROPOSED: "folder_ingest_proposed",
 
+  // Drawings into the planner: which door, what the reader said, what was clicked.
+  // The three together answer "did the suggestion lead, or did people take the other button?"
+  DRAWING_IMPORT_STARTED: "drawing_import_started",
+  DRAWING_IMPORT_READ: "drawing_import_read",
+  DRAWING_IMPORT_CHOSEN: "drawing_import_chosen",
+
   // Errors (supplement to Sentry)
   ERROR_BOUNDARY_TRIGGERED: "error_boundary_triggered",
 
