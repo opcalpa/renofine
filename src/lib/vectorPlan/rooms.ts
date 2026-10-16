@@ -687,6 +687,8 @@ export interface DetectResult {
    * is a curve), as outlines, mm. The wall along a room side reaches across it.
    */
   bodies: Point[][];
+  /** Set by the picture rung: whether the drawing has a line at a point (mm). Walls go only where it does. */
+  drawn?: (p: Point) => boolean;
   debug?: { w: number; h: number; cellMm: number; cells: Uint8Array; labels: Int32Array; rawLabels: Int32Array; root: Int32Array; reachable: number[] };
 }
 

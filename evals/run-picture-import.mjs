@@ -25,6 +25,7 @@ import { joinRuns } from '../src/lib/vectorPlan/labels.ts';
 import { scalesFromText } from '../src/lib/vectorPlan/scaleText.ts';
 import { toPlanWalls } from '../src/lib/vectorPlan/planWalls.ts';
 import { readPicturePlan, seedsFromTexts, splitLabel, totalM2FromTexts } from '../src/lib/rasterPlan/picturePlan.ts';
+import { drawnAt } from '../src/lib/rasterPlan/drawn.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -102,7 +103,7 @@ for (const file of files) {
   const picture = readPicturePlan(img, seeds, { writtenMmPerPx: written ? (25.4 * written) / DPI : null, totalM2, sheetRules });
   const k = picture.scale.mmPerPx;
   const line = (l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
-  const { walls, openings } = toPlanWalls([], picture.plan.doors.map(line), picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300);
+  const { walls, openings } = toPlanWalls([], picture.plan.doors.map(line), picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300, [], drawnAt(img, picture.scale.mmPerPx));
   const ms = Math.round(performance.now() - t0);
   const total = picture.rooms.filter((r) => !/balkong|altan|terrass|uteplats|balcony/iu.test(r.name)).reduce((s, r) => s + r.m2, 0);
 

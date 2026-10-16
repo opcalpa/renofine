@@ -121,7 +121,13 @@ function nearFixture(p: Point, fixtures: Fixture[]): boolean {
   return fixtures.some((f) => Math.abs(p.x - f.x) <= f.w / 2 + COVER_SLOP_MM && Math.abs(p.y - f.y) <= f.h / 2 + COVER_SLOP_MM);
 }
 
-export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[], bodies: Point[][] = []): Seg[] {
+/**
+ * `drawn`, when given, says whether the drawing has a line at a point just
+ * outside a room's floor. A read picture grows rooms that meet in open floor
+ * (a kitchen open to the hall): only a stretch the drawing actually draws
+ * becomes a wall; the rest stays a room boundary without one.
+ */
+export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[], bodies: Point[][] = [], drawn?: (p: Point) => boolean): Seg[] {
   const added: Seg[] = [];
   for (const raw of rooms) {
     const poly = simplifyRing(raw, SIMPLIFY_MM);
@@ -148,7 +154,8 @@ export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[]
         const p = { x: a.x + u.x * t + n.x * 30, y: a.y + u.y * t + n.y * 30 };
         return walls.some((w) => bandDistance(p, w) <= COVER_SLOP_MM) ||
           added.some((w) => bandDistance(p, w) <= COVER_SLOP_MM) ||
-          nearFixture(p, fixtures);
+          nearFixture(p, fixtures) ||
+          (drawn !== undefined && !drawn(p));
       };
       let runStart: number | null = null;
       const flush = (end: number) => {

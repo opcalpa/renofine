@@ -646,6 +646,8 @@ export function toPlanWalls(
   hostReachMm = 150,
   /** The rooms (same objects as in `rooms`) that are balconies: outdoors for glass, rooms for walls. */
   balconies: Point[][] = [],
+  /** A read picture: is there a line here? Room sides without one get no wall (see outlineWalls). */
+  drawn?: (p: Point) => boolean,
 ): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number } {
   // Glass toward a balcony looks out like glass toward the street.
   const indoor = rooms.filter((r) => !balconies.includes(r));
@@ -659,7 +661,7 @@ export function toPlanWalls(
   banded.windows.push(...again.windows);
   const joined = joinCollinear(again.walls, [...doors, ...passages, ...banded.windows]);
   // Room sides no wall covers were drawn with a single line: give them a wall.
-  joined.push(...outlineWalls(joined, rooms, fixtures, bodies));
+  joined.push(...outlineWalls(joined, rooms, fixtures, bodies, drawn));
   extendThroughOpenings(joined, [...doors, ...passages]);
   snapEnds(joined);
   weldEnds(joined);

@@ -132,14 +132,14 @@ test('en ritning släppt på ritytan tar samma väg som knappen, och annat än r
   expect(await countShapes(page, 'room')).toBeGreaterThan(0);
 });
 
-test('en arkitektplan utan dörrsymboler: förslaget med rummen är den enda gröna knappen, och den lägger in rummen', async ({ page }) => {
+test('en arkitektplan utan dörrsymboler: förslaget med rummen (förrådet "EV. FRD" med) är den enda gröna knappen, och den lägger in rummen', async ({ page }) => {
   // Carl 16 okt: the suggestion was there, but "kan inte läsa" and a green "Lägg den som underlag"
   // led him to the old AI dialog. The first click a stranger makes is what is tested here.
   test.setTimeout(120000);
   await openDemoPlanner(page, { blank: true });
   await dropOnCanvas(page, [{ path: 'e2e/fixtures/arkitektplan-utan-dorrar.pdf', name: 'arkitektplan-utan-dorrar.pdf', type: 'application/pdf' }]);
   const reader = page.getByTestId('vector-import-dialog');
-  await expect(page.getByTestId('picture-suggestion')).toContainText('7 rum', { timeout: 30000 });
+  await expect(page.getByTestId('picture-suggestion')).toContainText('8 rum', { timeout: 30000 });
   await expect(reader.getByTestId('drawing-kind-none')).toHaveCount(0);
   const primary = reader.locator('button.bg-primary');
   await expect(primary).toHaveCount(1);
@@ -149,7 +149,7 @@ test('en arkitektplan utan dörrsymboler: förslaget med rummen är den enda gr�
   const rooms = await countShapes(page, 'room');
   await primary.click();
   await expect(reader).toBeHidden({ timeout: 15000 });
-  await expect.poll(() => countShapes(page, 'room')).toBe(rooms + 7);
+  await expect.poll(() => countShapes(page, 'room')).toBe(rooms + 8);
 });
 
 test('en bild släppt av en gäst i demot blir underlag i webbläsaren, inte "Kunde inte ladda upp"', async ({ page }) => {
@@ -193,7 +193,7 @@ test('en ritning som inte passar planen läggs bredvid, och rummen som redan fin
   await dropOnCanvas(page, [{ path: 'e2e/fixtures/arkitektplan-utan-dorrar.pdf', name: 'arkitektplan-utan-dorrar.pdf', type: 'application/pdf' }]);
   await page.getByTestId('picture-import-confirm').click({ timeout: 30000 });
   await expect(page.getByText('så den ligger bredvid')).toBeVisible({ timeout: 15000 });
-  await expect.poll(async () => (await rooms()).length).toBe(drawn.length + 7);
+  await expect.poll(async () => (await rooms()).length).toBe(drawn.length + 8);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-beside.png` });
   const after = await rooms();
   for (const room of drawn) expect(after.find((r) => r.id === room.id)).toEqual(room);

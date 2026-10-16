@@ -13,6 +13,7 @@ import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
 import { roomTypeFromName } from '../utils/roomType';
+import { drawnAt } from '@/lib/rasterPlan/drawn';
 
 /** Render resolution: enough for a 1:100 sale plan's walls, light enough to grow rooms on in the tab. */
 const PICTURE_DPI = 100;
@@ -82,6 +83,7 @@ export async function readPageAsPicture(
         rooms,
         fixtures: [],
         bodies: [],
+        drawn: drawnAt(img, k),
       },
       plausibleRooms: rooms.length,
       plausibleDoors: picture.plan.doors.length,

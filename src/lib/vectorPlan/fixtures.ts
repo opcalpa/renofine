@@ -88,7 +88,9 @@ export function classifyFixture(
   const named = roomKind(roomName);
   const room = named !== 'unknown' ? named : context.wetRoom ? 'wet' : context.kitchenRoom ? 'kitchen' : 'unknown';
   const says = (context.text ?? []).map((t) => t.trim()).filter(Boolean);
-  if (says.some((t) => APPLIANCE_ABBR.test(t) || APPLIANCE_WORD.test(t)) && between(s, 400, 750) && l <= 900) {
+  // "Plats för TM" names its appliance in its last word: test each word, not only the whole label.
+  const saysAppliance = says.some((t) => APPLIANCE_WORD.test(t) || t.split(/[\s.,:/]+/u).some((w) => APPLIANCE_ABBR.test(w)));
+  if (saysAppliance && between(s, 400, 750) && l <= 900) {
     return as('appliance');
   }
   if (room !== 'kitchen' && room !== 'hall' && room !== 'other' && between(s, 650, 800) && between(l, 1400, 1800)) {
