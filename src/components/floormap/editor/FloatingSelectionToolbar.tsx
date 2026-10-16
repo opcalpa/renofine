@@ -28,6 +28,8 @@ import {
   FlipVertical2,
   Group,
   Italic,
+  Lock,
+  LockOpen,
   MoveHorizontal,
   PaintBucket,
   PanelRight,
@@ -375,7 +377,7 @@ const ImagePropsInput = ({ shape }: { shape: FloorMapShape }) => {
 
   return (
     <div className="flex items-center gap-2 pl-1.5 pr-1 text-xs text-gray-500">
-      {materialized && (
+      {materialized && !shape.locked && (
         <label
           className="flex items-center gap-1"
           title={t('floormap.selection.imageWidth', 'Bildens verkliga bredd (mm) — skalar bilden till rätt mått')}
@@ -441,6 +443,21 @@ const ImagePropsInput = ({ shape }: { shape: FloorMapShape }) => {
       >
         <Ruler className="h-3.5 w-3.5" />
         {t('floormap.drawingImport.calibrate', 'Sätt skalan')}
+      </button>
+      {/* Locked: drawn on top of, never dragged by accident. Unlocked: it moves and resizes. */}
+      <button
+        type="button"
+        className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+        onClick={() => execute('shape.update', { id: shape.id, updates: { locked: !shape.locked } })}
+        title={
+          shape.locked
+            ? t('floormap.selection.imageUnlockHint', 'Lås upp så kan du flytta bilden och ändra storleken')
+            : t('floormap.selection.imageLockHint', 'Lås fast bilden så du kan rita ovanpå utan att flytta den')
+        }
+        data-testid="image-lock-toggle"
+      >
+        {shape.locked ? <LockOpen className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
+        {shape.locked ? t('floormap.selection.imageUnlock', 'Lås upp') : t('floormap.selection.imageLock', 'Lås fast')}
       </button>
     </div>
   );
@@ -591,7 +608,8 @@ export const FloatingSelectionToolbar = () => {
   const wallDetailsId = useEditorUiStore((s) => s.wallDetailsId);
 
   const selected = useMemo(
-    () => shapes.filter((s) => selectedShapeIds.includes(s.id) && !s.locked),
+    // A locked drawing is selectable for its own row (opacity, Rita av, Lås upp), never for moving.
+    () => shapes.filter((s) => selectedShapeIds.includes(s.id) && (!s.locked || s.type === 'image')),
     [shapes, selectedShapeIds]
   );
   const transformables = useMemo(

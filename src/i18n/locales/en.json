@@ -2966,7 +2966,11 @@
       "italic": "Italic",
       "openingKind": "Opening type",
       "openingNoRoom": "There's no room on the wall for another one.",
-      "imageTrace": "Trace"
+      "imageTrace": "Trace",
+      "imageUnlock": "Unlock",
+      "imageLock": "Lock",
+      "imageUnlockHint": "Unlock to move the picture and change its size",
+      "imageLockHint": "Lock the picture so you can draw on top without moving it"
     },
     "view2d": "2D",
     "viewSettings": "View",

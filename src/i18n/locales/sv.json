@@ -2325,7 +2325,11 @@
       "italic": "Kursiv",
       "openingKind": "Typ av öppning",
       "openingNoRoom": "Det finns ingen plats på väggen för en till.",
-      "imageTrace": "Rita av"
+      "imageTrace": "Rita av",
+      "imageUnlock": "Lås upp",
+      "imageLock": "Lås fast",
+      "imageUnlockHint": "Lås upp så kan du flytta bilden och ändra storleken",
+      "imageLockHint": "Lås fast bilden så du kan rita ovanpå utan att flytta den"
     },
     "view2d": "2D",
     "viewSettings": "Visning",

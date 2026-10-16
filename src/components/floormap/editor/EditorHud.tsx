@@ -9,7 +9,7 @@
  */
 
 import { useMemo } from 'react';
-import { Lock, LockOpen, Sparkles } from 'lucide-react';
+import { LockOpen, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,6 @@ export const EditorHud = () => {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const currentPlanId = useFloorMapStore((s) => s.currentPlanId);
-  const selectedShapeIds = useFloorMapStore((s) => s.selectedShapeIds);
 
   const planImages = useMemo(
     () =>
@@ -32,20 +31,7 @@ export const EditorHud = () => {
     [shapes, currentPlanId]
   );
 
-  const selectedImage = useMemo(
-    () => planImages.find((s) => selectedShapeIds.includes(s.id) && !s.locked) ?? null,
-    [planImages, selectedShapeIds]
-  );
-
   const lockedImages = useMemo(() => planImages.filter((s) => s.locked), [planImages]);
-
-  const lockImage = (id: string) => {
-    execute('shape.update', { id, updates: { locked: true } });
-    useFloorMapStore.getState().clearSelection();
-    toast.success(
-      t('floormap.imageLocked', 'Bilden är låst — rita ovanpå. Lås upp via knappen nere till höger.')
-    );
-  };
 
   const unlockImages = () => {
     for (const image of lockedImages) {
@@ -83,16 +69,6 @@ export const EditorHud = () => {
           {t('floormap.editorV2SwitchShort', 'Byt till v1')}
         </button>
       </div>
-
-      {/* Lock action for the selected image */}
-      {selectedImage && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
-          <Button size="sm" className="shadow-lg" onClick={() => lockImage(selectedImage.id)}>
-            <Lock className="h-4 w-4 mr-1.5" />
-            {t('floormap.lockImagePosition', 'Lås bildposition')}
-          </Button>
-        </div>
-      )}
 
       {/* Unlock chip while any image on the plan is locked (above the zoom cluster) */}
       {lockedImages.length > 0 && (

@@ -1763,7 +1763,11 @@
       "bold": "Gras",
       "italic": "Italique",
       "openingNoRoom": "Il n'y a pas de place sur le mur pour une autre.",
-      "imageTrace": "Décalquer"
+      "imageTrace": "Décalquer",
+      "imageUnlock": "Déverrouiller",
+      "imageLock": "Verrouiller",
+      "imageUnlockHint": "Déverrouille pour déplacer l'image et changer sa taille",
+      "imageLockHint": "Verrouille l'image pour dessiner dessus sans la déplacer"
     },
     "view2d": "2D",
     "viewSettings": "Affichage",

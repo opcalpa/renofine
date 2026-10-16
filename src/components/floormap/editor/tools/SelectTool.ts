@@ -569,6 +569,19 @@ export class SelectTool extends BaseTool {
       store.setSelectedShapeIds(shift ? (selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]) : [id]);
     }
 
+    // A click on a locked drawing (where no room lies) picks the drawing itself, so its
+    // opacity and "Rita av" are one click away; a drag over it still draws a marquee (Carl 16 okt).
+    if (this.drag.kind === 'maybe-marquee' && !this.drag.room && !e.shiftKey) {
+      const layer = store.shapes
+        .filter((s) => s.type === 'image' && s.locked && (s.planId === store.currentPlanId || !s.planId))
+        .sort((a, b) => (b.zIndex ?? 0) - (a.zIndex ?? 0))
+        .find((s) => {
+          const c = s.coordinates as { x: number; y: number; width: number; height: number };
+          return e.world.x >= c.x && e.world.x <= c.x + c.width && e.world.y >= c.y && e.world.y <= c.y + c.height;
+        });
+      if (layer) store.setSelectedShapeIds([layer.id]);
+    }
+
     if (this.drag.kind === 'marquee') {
       const { start } = this.drag;
       const minX = Math.min(start.x, e.world.x);

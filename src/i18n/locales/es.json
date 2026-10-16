@@ -1763,7 +1763,11 @@
       "bold": "Negrita",
       "italic": "Cursiva",
       "openingNoRoom": "No hay sitio en la pared para otra.",
-      "imageTrace": "Calcar"
+      "imageTrace": "Calcar",
+      "imageUnlock": "Desbloquear",
+      "imageLock": "Fijar",
+      "imageUnlockHint": "Desbloquea para mover la imagen y cambiar su tamaño",
+      "imageLockHint": "Fija la imagen para dibujar encima sin moverla"
     },
     "view2d": "2D",
     "viewSettings": "Vista",
