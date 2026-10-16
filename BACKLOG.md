@@ -15104,3 +15104,28 @@ Rubriken motsäger filnamnets 73 kvm: skalstegen (summa m² i rubrik/filnamn) bo
 importstegen: skala ur m² vinner över en skala som ger < hälften av angiven yta; ger linjeläsaren < 50 % av angiven
 yta, gå till bildvägen. "Fel skala? Välj en annan" som liten länk hittas inte; "1 rum och 0 golvzoner" är jargong.
 Mät med `npx tsx evals/run-picture-import.mjs` + linjeläsaren på alla 10 säljplaner före/efter.
+
+---
+id: picture-import-walls-only-where-drawn
+status: todo
+priority: P1
+tags: [floorplanner, import, bildvag, pelare-basal, carl-request]
+created: 2026-10-16
+---
+## Bildvägen: väggar bara där ritningen har streck, namnlösa rum med, och inredningen ur PDF:ens linjer
+
+Carl 16 okt (skärmbild, Simon Crest/Lazuli LGHT 1601 importerad via "Lägg in 7 rum som förslag"):
+1. **Köket fick väggar runt sig** mot hall och vardagsrum, som i originalet är ett öppet rum. Orsak (verifierat i koden):
+   `pictureImport.ts` skickar `walls: []`, och `toPlanWalls` → `outlineWalls` ritar en vägg längs VARJE rumskant.
+   Åtgärd: i bildvägen bara vägg där rastret har bläck längs kanten (mät andel mörka pixlar längs segmentet i den
+   renderade sidan; under ~60 % ⇒ rumsgräns utan vägg, samma "fria rum"-gräns som `room-boundaries-and-free-rooms`).
+2. **Förrådet till vänster om altanen saknas helt.** Bildvägen växer rum bara ur rumsnamn (`seedsFromTexts`), så ett
+   slutet utrymme utan text blir aldrig ett rum. Åtgärd: slutna regioner över ~1 m² innanför planens skal som ingen
+   frö-region täcker blir namnlösa rum ("Rum", `unnamed`), föreslagna som alla andra.
+3. **Inredningen (Carls fråga: "kan vi tolka in inredning?"):** ja, billigt. Linjeläsarens fixture-klassare
+   (garderob, badkar, WC, spis, skåp; `result.fixtures`) körs på PDF:ens vektorlinjer även när väggläsningen gav 0 rum:
+   symbolerna ligger kvar som linjer i bladet. Fyll `fixtures` i bildvägen ur `page.lines`, inom rummen, med samma
+   "som objekt du kan flytta, i uppmätt storlek". Ingen AI. Foton/skärmbilder (inga linjer) väntar på
+   `floorplan-ai-through-suggestion-path`.
+Mät före/efter med `npx tsx evals/run-picture-import.mjs` på alla 10 säljplaner + Lazuli: antal väggar som saknar
+bläck (ska bli 0), namnlösa rum, inredning per plan. e2e: arkitektplan-utan-dorrar ⇒ ingen vägg mellan HALL/KÖK/VARDAGSRUM.
