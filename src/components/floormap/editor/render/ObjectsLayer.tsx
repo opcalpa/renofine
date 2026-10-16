@@ -452,7 +452,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const objects = shapes
     .filter((s) => s.metadata?.isUnifiedObject && typeof s.metadata?.unifiedObjectId === 'string')
     .filter((s) => !planId || s.planId === planId || !s.planId)
-    .filter((s) => !isObjectCategoryHidden(s, hiddenCategories ?? []))
+    .filter((s) => !s.hidden && !isObjectCategoryHidden(s, hiddenCategories ?? []))
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 
   const ghostDef = ghost ? getUnifiedObjectById(ghost.definitionId) : null;

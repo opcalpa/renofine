@@ -606,7 +606,7 @@ export class SelectTool extends BaseTool {
       const crossing = e.world.x < start.x;
       const hitIds = store.shapes
         .filter((s) => s.planId === store.currentPlanId || !s.planId)
-        .filter((s) => !s.locked && s.type !== 'image')
+        .filter((s) => !s.locked && !s.hidden && s.type !== 'image')
         .filter((s) => {
           const b = shapeBounds(s);
           if (!b) return false;

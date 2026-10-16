@@ -6,6 +6,7 @@
  * the pan tool, mirroring Figma.
  */
 
+import { hideSelection } from '../layers';
 import Konva from 'konva';
 import { KonvaEventObject } from 'konva/lib/Node';
 import { FloorMapShape, Tool } from '../../types';
@@ -246,9 +247,12 @@ export class ToolController {
       execute('selection.duplicate', { ids: store.selectedShapeIds });
       return true;
     }
+    if (mod && e.shiftKey && e.key.toLowerCase() === 'h') {
+      return hideSelection();
+    }
     if (mod && e.key.toLowerCase() === 'a') {
       const ids = store.shapes
-        .filter((s) => (s.planId === store.currentPlanId || !s.planId) && !s.locked && s.type !== 'image')
+        .filter((s) => (s.planId === store.currentPlanId || !s.planId) && !s.locked && !s.hidden && s.type !== 'image')
         .map((s) => s.id);
       store.setSelectedShapeIds(ids);
       return true;

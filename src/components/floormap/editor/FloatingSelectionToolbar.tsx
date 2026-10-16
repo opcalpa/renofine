@@ -41,6 +41,7 @@ import {
   Trash2,
   Type,
   Ungroup,
+  EyeOff,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -58,6 +59,7 @@ import { beginGesture, endGesture } from './core/executor';
 import { worldToMm } from './core/units';
 import { unionBounds } from './geometry/bounds';
 import { straightRun } from './geometry/wallRun';
+import { hideSelection, isHideable } from './layers';
 import type { AlignMode } from './core/selectionOps';
 import { isGroupable, STYLABLE_TYPES } from './core/selectionOps';
 import { pointInPolygon } from '../utils/roomItemLink';
@@ -875,6 +877,16 @@ export const FloatingSelectionToolbar = () => {
       )}
 
       <div className="mx-0.5 h-5 w-px bg-gray-200" />
+      {selected.some(isHideable) && (
+        <button
+          className={BUTTON_CLASS}
+          title={t('floormap.selection.hide', 'Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.')}
+          data-testid="selection-hide"
+          onClick={() => hideSelection()}
+        >
+          <EyeOff className="h-4 w-4" />
+        </button>
+      )}
       <button
         className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`}
         title={t('floormap.selection.delete', 'Radera (Delete)')}

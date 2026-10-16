@@ -273,6 +273,7 @@ export interface FloorMapShape {
   imageUrl?: string; // Public URL from Supabase storage
   imageOpacity?: number; // 0-1, default 0.5
   locked?: boolean; // Prevent accidental movement
+  hidden?: boolean; // Hidden on the plan, in 3D and print (Lager); still counted in quantities and quotes
 
   // Material properties (for walls, elevation shapes, etc.)
   material?: string; // Material type (e.g., 'gips', 'betong', 'tra')

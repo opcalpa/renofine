@@ -91,7 +91,7 @@ export function useSceneShapes(planId: string | null) {
 
     const pixelsPerMm = scaleSettings.pixelsPerMm || 0.1;
 
-    const onPlan = shapes.filter((s) => s.planId === planId && s.shapeViewMode !== 'elevation');
+    const onPlan = shapes.filter((s) => s.planId === planId && s.shapeViewMode !== 'elevation' && !s.hidden);
 
     // Library objects are stored as freehand/symbol shapes, so they are picked
     // out before the non-structural types are excluded.

@@ -2270,6 +2270,7 @@
     "placeOnPlan": "Placera på planritningen",
     "roomPlacedAdjust": "\"{{name}}\" är utplacerat — dra i hörnen för att justera måtten",
     "selection": {
+      "hide": "Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.",
       "rotate90": "Rotera 90°",
       "mirrorH": "Spegla horisontellt",
       "mirrorV": "Spegla vertikalt",
@@ -2582,6 +2583,34 @@
     "threeDBackToPlan": "Tillbaka till ritningen",
     "wallPlus": {
       "hint": "Rita vidare härifrån"
+    },
+    "layers": {
+      "title": "Lager",
+      "drawing": "Ritning",
+      "text": "Text",
+      "boundary": "Rumsgräns",
+      "mark": "Markering",
+      "marks": "Text och egna linjer",
+      "boundaries": "Rumsgränser",
+      "drawings": "Ritningar under planen",
+      "hideStep": "Dölj",
+      "showStep": "Visa",
+      "hidden_one": "{{count}} dold. Den finns kvar och räknas i mängder och offert.",
+      "hidden_other": "{{count}} dolda. De finns kvar och räknas i mängder och offert.",
+      "showAgain": "Visa igen",
+      "showAll": "Visa allt ({{count}} dolda)",
+      "showAllHint": "Allt du har dolt syns på planen igen.",
+      "expandHint": "Visa vad som ligger i gruppen",
+      "showGroup": "Visa allt i gruppen",
+      "hideImport": "Dölj importens inredning, text och ritning. Väggar och rum är planen och syns alltid.",
+      "hideGroup": "Dölj gruppen. Den räknas fortfarande i mängder och offert.",
+      "selectHint": "Klicka = markera på planen (Shift = lägg till)",
+      "lockStep": "Lås fast",
+      "unlockStep": "Lås upp",
+      "unlockHint": "Lås upp så att den går att flytta igen",
+      "lockHint": "Lås fast så att den inte flyttas av misstag",
+      "showOne": "Visa på planen",
+      "hideOne": "Dölj på planen"
     },
     "roomGap": {
       "label": "följer inte väggarna",

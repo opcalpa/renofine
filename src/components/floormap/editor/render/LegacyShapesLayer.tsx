@@ -563,6 +563,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
     .filter((s) => s.type !== 'wall')
     // Library objects render properly in ObjectsLayer
     .filter((s) => !s.metadata?.isUnifiedObject)
+    .filter((s) => !s.hidden)
     .filter((s) => !planId || s.planId === planId || !s.planId)
     .filter((s) => s.shapeViewMode !== 'elevation')
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));

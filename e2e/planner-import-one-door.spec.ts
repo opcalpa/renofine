@@ -59,11 +59,11 @@ test('en ritning in: planen först, sedan väggvyn från planen landar på rätt
   await expect(dialog).toBeHidden();
   expect(await cabinets()).toBe(8);
 
-  // Back on the plan: Visning lists the imports, and one takes out only what it added.
+  // Back on the plan: Lager lists the imports, and one takes out only what it added.
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-elevation-objects]')).toBeHidden({ timeout: 10000 });
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('layers-toggle').click();
   const listed = page.getByTestId('imported-drawing');
   await expect(listed).toHaveCount(2);
   await expect(listed.first()).toContainText('vaggvy-kok.pdf');
@@ -73,7 +73,6 @@ test('en ritning in: planen först, sedan väggvyn från planen landar på rätt
   await listed.first().getByTestId('imported-drawing-remove').click();
   await expect.poll(cabinets).toBe(0);
   expect(await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').length)).toBe(walls);
-  await page.keyboard.press('Escape');
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(cabinets).toBe(8);
 });

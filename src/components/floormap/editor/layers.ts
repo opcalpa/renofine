@@ -1,0 +1,162 @@
+/**
+ * Lager: what can be hidden on the plan, in which groups, and the one step that
+ * hides or shows it (BACKLOG planner-layer-list-hide-show).
+ *
+ * Walls, rooms and openings ARE the plan and are never hidden. Everything else
+ * (library objects, drawings under the plan, text and hand-drawn marks, room
+ * boundaries) can be, one by one or a group at a time. Hidden means not drawn,
+ * not clickable, not in 3D or print; it still counts in quantities and quotes.
+ *
+ * Object categories keep their own switch (projectSettings.hiddenObjectCategories,
+ * which the sheets in "Alla lager" set); the list shows it as the category's eye.
+ */
+
+import i18n from '@/i18n/config';
+import { toast } from 'sonner';
+import type { FloorMapShape } from '../types';
+import { useFloorMapStore } from '../store';
+import { getShapeObjectCategory, getUnifiedObjectById } from '../objectLibrary';
+import { isBoundary } from '../utils/wallKind';
+import { WORK_CATEGORY_LABELS } from '@/lib/workCategories';
+import { execute } from './core/commands';
+import { undo } from './core/executor';
+import { importsOnPlan } from './importMerge';
+
+export const isHideable = (s: FloorMapShape): boolean =>
+  s.type === 'wall' ? isBoundary(s) : s.type !== 'room' && s.type !== 'opening';
+
+export type LayerKind = 'category' | 'marks' | 'boundaries' | 'drawings' | 'import';
+
+export interface LayerItem {
+  id: string;
+  label: string;
+  hidden: boolean;
+  locked: boolean;
+}
+
+export interface LayerGroup {
+  key: string;
+  kind: LayerKind;
+  label: string;
+  /** The object category this row's eye switches (kind 'category'). */
+  category?: string;
+  /** Import id (kind 'import'), for "Ta bort allt". */
+  importId?: string;
+  items: LayerItem[];
+  /** Whole group off (its category switch, or every item hidden). */
+  off: boolean;
+  /** Some items hidden, not all. */
+  mixed: boolean;
+}
+
+const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18n.t(key, fallback, opts) as string;
+
+function itemLabel(s: FloorMapShape): string {
+  const defId = s.metadata?.unifiedObjectId;
+  const def = typeof defId === 'string' ? getUnifiedObjectById(defId) : undefined;
+  if (s.name?.trim()) return s.name.trim();
+  if (def) return t(def.nameKey, def.name);
+  if (s.type === 'image') return t('floormap.layers.drawing', 'Ritning');
+  if (s.type === 'text') return (s.text ?? '').trim() || t('floormap.layers.text', 'Text');
+  if (s.type === 'wall') return t('floormap.layers.boundary', 'Rumsgräns');
+  return t('floormap.layers.mark', 'Markering');
+}
+
+const item = (s: FloorMapShape): LayerItem => ({ id: s.id, label: itemLabel(s), hidden: !!s.hidden, locked: !!s.locked });
+
+function group(key: string, kind: LayerKind, label: string, shapes: FloorMapShape[], extra: Partial<LayerGroup> = {}): LayerGroup {
+  const items = shapes.map(item).sort((a, b) => a.label.localeCompare(b.label, 'sv'));
+  const hiddenCount = items.filter((i) => i.hidden).length;
+  return {
+    key,
+    kind,
+    label,
+    items,
+    off: items.length > 0 && hiddenCount === items.length,
+    mixed: hiddenCount > 0 && hiddenCount < items.length,
+    ...extra,
+  };
+}
+
+/** The rows of the layer list for the current plan, in a fixed order. */
+export function layerGroups(shapes: FloorMapShape[], planId: string | null, hiddenCategories: string[]): LayerGroup[] {
+  const onPlan = shapes.filter((s) => (!planId || !s.planId || s.planId === planId) && s.shapeViewMode !== 'elevation' && isHideable(s));
+  const byCategory = new Map<string, FloorMapShape[]>();
+  const marks: FloorMapShape[] = [];
+  const boundaries: FloorMapShape[] = [];
+  const drawings: FloorMapShape[] = [];
+  for (const s of onPlan) {
+    if (s.type === 'image') drawings.push(s);
+    else if (s.type === 'wall') boundaries.push(s);
+    else {
+      const cat = getShapeObjectCategory(s);
+      if (cat) byCategory.set(cat, [...(byCategory.get(cat) ?? []), s]);
+      else marks.push(s);
+    }
+  }
+  const rows: LayerGroup[] = [...byCategory.entries()]
+    .map(([cat, list]) => {
+      const [labelKey, fallback] = WORK_CATEGORY_LABELS[cat] ?? [`objectLibrary.categories.${cat}`, cat];
+      const off = hiddenCategories.includes(cat);
+      const g = group(`cat:${cat}`, 'category', t(labelKey, fallback), list, { category: cat });
+      return { ...g, off: off || g.off, mixed: !off && g.mixed };
+    })
+    .sort((a, b) => a.label.localeCompare(b.label, 'sv'));
+  if (marks.length) rows.push(group('marks', 'marks', t('floormap.layers.marks', 'Text och egna linjer'), marks));
+  if (boundaries.length) rows.push(group('boundaries', 'boundaries', t('floormap.layers.boundaries', 'Rumsgränser'), boundaries));
+  if (drawings.length) rows.push(group('drawings', 'drawings', t('floormap.layers.drawings', 'Ritningar under planen'), drawings));
+  for (const imp of importsOnPlan(shapes, planId)) {
+    const ids = new Set(imp.shapeIds);
+    const parts = onPlan.filter((s) => ids.has(s.id));
+    rows.push(group(`import:${imp.importId}`, 'import', imp.name ?? t('floormap.imports.unnamed', 'ritningen'), parts, { importId: imp.importId }));
+  }
+  return rows;
+}
+
+/** Hide or show these shapes as one Ångra step. Returns how many changed. */
+export function setHidden(ids: string[], hidden: boolean): number {
+  const all = useFloorMapStore.getState().shapes;
+  const want = new Set(ids);
+  const changes = all
+    .filter((s) => want.has(s.id) && isHideable(s) && !!s.hidden !== hidden)
+    .map((s) => ({ id: s.id, updates: { hidden: hidden || undefined } }));
+  if (changes.length === 0) return 0;
+  execute('shapes.update', {
+    label: hidden ? t('floormap.layers.hideStep', 'Dölj') : t('floormap.layers.showStep', 'Visa'),
+    changes,
+  });
+  if (hidden) {
+    const store = useFloorMapStore.getState();
+    store.setSelectedShapeIds(store.selectedShapeIds.filter((id) => !want.has(id)));
+  }
+  return changes.length;
+}
+
+/** "Dölj" on the selection (bar button and Cmd+Shift+H), with a way back in the toast. */
+export function hideSelection(): boolean {
+  const store = useFloorMapStore.getState();
+  const ids = store.shapes.filter((s) => store.selectedShapeIds.includes(s.id) && isHideable(s)).map((s) => s.id);
+  const n = setHidden(ids, true);
+  if (n === 0) return false;
+  toast.success(t('floormap.layers.hidden', '{{count}} dolda. De finns kvar och räknas i mängder och offert.', { count: n }), {
+    action: { label: t('floormap.layers.showAgain', 'Visa igen'), onClick: () => undo() },
+  });
+  return true;
+}
+
+/** Every hidden shape on the plan, shown again; every category switch on. */
+export function showEverything(): void {
+  const store = useFloorMapStore.getState();
+  const planId = store.currentPlanId;
+  const ids = store.shapes.filter((s) => s.hidden && (!planId || !s.planId || s.planId === planId)).map((s) => s.id);
+  setHidden(ids, false);
+  for (const cat of store.projectSettings.hiddenObjectCategories) {
+    if (cat !== 'surface') store.toggleObjectCategory(cat);
+  }
+}
+
+/** How many things are hidden on the plan right now (shapes + whole categories). */
+export function hiddenCount(shapes: FloorMapShape[], planId: string | null, hiddenCategories: string[]): number {
+  const shapesHidden = shapes.filter((s) => s.hidden && (!planId || !s.planId || s.planId === planId)).length;
+  return shapesHidden + hiddenCategories.filter((c) => c !== 'surface').length;
+}

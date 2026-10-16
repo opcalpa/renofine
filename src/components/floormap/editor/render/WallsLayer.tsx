@@ -45,7 +45,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   const drawn = new Set(graph.outlines.map((o) => o.wallId));
   const railings = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isRailing(s));
   const railingIds = new Set(railings.map((r) => r.id));
-  const boundaries = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isBoundary(s));
+  const boundaries = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isBoundary(s) && !s.hidden);
   // Only drawn by their own line: no body, no edge.
   const lineOnly = new Set([...railingIds, ...boundaries.map((b) => b.id)]);
   // Drawn first, so a wall or glass it meets covers the joint.
@@ -86,6 +86,8 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
         .map((outline) => {
           const wall = wallById.get(outline.wallId);
           if (!wall) return null;
+          // A room boundary hidden in Lager: still closes the room, neither drawn nor clickable.
+          if (wall.hidden && isBoundary(wall)) return null;
           if (lineOnly.has(outline.wallId)) {
             // No fill of its own: only there to be clicked. The lines come below.
             const c = wall.coordinates as LineCoordinates;

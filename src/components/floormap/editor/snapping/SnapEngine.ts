@@ -57,6 +57,7 @@ const wallLines = (shapes: FloorMapShape[], planId: string | null, ignore: Set<s
       !!s.coordinates &&
       'x1' in (s.coordinates as object) &&
       (!planId || s.planId === planId) &&
+      !s.hidden &&
       !ignore.has(s.id)
   );
 

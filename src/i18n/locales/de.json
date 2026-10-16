@@ -1711,6 +1711,7 @@
     "placeOnPlan": "Im Grundriss platzieren",
     "roomPlacedAdjust": "\"{{name}}\" ist platziert — ziehen Sie die Ecken, um die Abmessungen anzupassen",
     "selection": {
+      "hide": "Hide on the plan (⌘⇧H). Still counts in quantities and the quote.",
       "rotate90": "90° drehen",
       "mirrorH": "Horizontal spiegeln",
       "mirrorV": "Vertikal spiegeln",
@@ -1902,6 +1903,34 @@
     "threeDBackToPlan": "Back to the drawing",
     "wallPlus": {
       "hint": "Draw on from here"
+    },
+    "layers": {
+      "title": "Layers",
+      "drawing": "Drawing",
+      "text": "Text",
+      "boundary": "Room boundary",
+      "mark": "Mark",
+      "marks": "Text and your own lines",
+      "boundaries": "Room boundaries",
+      "drawings": "Drawings under the plan",
+      "hideStep": "Hide",
+      "showStep": "Show",
+      "hidden_one": "{{count}} hidden. It is still there and counts in quantities and the quote.",
+      "hidden_other": "{{count}} hidden. They are still there and count in quantities and the quote.",
+      "showAgain": "Show again",
+      "showAll": "Show all ({{count}} hidden)",
+      "showAllHint": "Everything you hid shows on the plan again.",
+      "expandHint": "Show what is in the group",
+      "showGroup": "Show everything in the group",
+      "hideImport": "Hide the import's furnishings, text and drawing. Walls and rooms are the plan and always show.",
+      "hideGroup": "Hide the group. It still counts in quantities and the quote.",
+      "selectHint": "Click = select on the plan (Shift = add)",
+      "lockStep": "Lock",
+      "unlockStep": "Unlock",
+      "unlockHint": "Unlock so it can be moved again",
+      "lockHint": "Lock so it isn't moved by mistake",
+      "showOne": "Show on the plan",
+      "hideOne": "Hide on the plan"
     },
     "roomGap": {
       "label": "folgt den Wänden nicht",

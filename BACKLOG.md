@@ -15510,7 +15510,7 @@ start exakt i gamla änden, 150 mm ärvd, verktyget = select, hörnänden utan p
 
 ---
 id: planner-layer-list-hide-show
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, ui, pelare-basal, fable-beslut]
 created: 2026-10-16
@@ -15553,3 +15553,16 @@ markera två objekt, Cmd+Shift+H ⇒ oklickbara, Mängder oförändrat, ladda om
 importrad öga ⇒ hela importen borta och tillbaka; Visning saknar "Visa objekt". Blind granskning: "jag vill gömma
 köket medan jag ritar väggarna".
 Senare (egna kort om de behövs): egna grupper (Cmd+G) för väggar/rum, omordning, hidden i delad kundvy.
+
+**Klart 16 okt (arbetshästen).** `hidden` på formen (`types.ts`), respekteras i ObjectsLayer, LegacyShapesLayer,
+WallsLayer (rumsgränser: sluter rummet men ritas inte och går inte att klicka), 3D (`useSceneShapes`), Cmd+A,
+marquee och snäpp; inte i Mängder/offert. Dolt = inte ritat ⇒ inte klickbart; utskrift går via ritytan. `layers.ts`:
+`isHideable` (allt utom väggar, rum, öppningar; rumsgränser får döljas), `layerGroups` (kategorier, "Text och egna
+linjer", Rumsgränser, "Ritningar under planen", en rad per import), `setHidden` (ett ångrasteg, avmarkerar),
+`hideSelection` (⌘⇧H + knapp med överstruket öga i markeringsraden, toast "2 dolda … Visa igen"), `showEverything`.
+`LayersPanel.tsx`: chip "Lager" uppe till höger under versionsmärket, öppen/stängd i localStorage (stängd som
+förval), rad = chevron + namn + antal + öga (halvt vid blandat), kategoriögat = befintlig kategoriväxel, utfälld
+grupp = objekt med lås (vid hover) och öga, klick markerar (Shift lägger till). "Visa objekt" och importlistan är
+borta ur Visning; "Ta bort allt" sitter på importraden (ImportedDrawings.tsx raderad). Avvikelse: ingen rad
+"Dörrar & fönster" (öppningar kan inte döljas enligt steg 1). Vakt: e2e `planner-layers.spec.ts`; uppdaterade
+`planner-import-one-door` och `floorplanner` "Lager filters…".
