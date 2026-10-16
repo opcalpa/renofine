@@ -111,6 +111,11 @@ interface EditorUiState {
    * this look right?", which a modal covering the drawing cannot.
    */
   traceLayerId: string | null;
+  /**
+   * An import landing stage by stage (vectorImport's stageVectorImport): its
+   * rooms are placed, the walls and furnishings wait in the panel over the plan.
+   */
+  importStages: { name: string; rooms: number; stages: { id: 'rooms' | 'walls' | 'details'; count: number; apply: () => void }[] } | null;
   /** Text shape being edited inline (placement or double-click). */
   textEditId: string | null;
   /** Request from the canvas to open the wall elevation view ("Visa väggvy"). */
@@ -158,6 +163,7 @@ interface EditorUiState {
   setMeasurements: (m: Measurement[]) => void;
   setCalibration: (c: Calibration | null) => void;
   setTraceLayerId: (id: string | null) => void;
+  setImportStages: (run: EditorUiState['importStages']) => void;
   setWallLengthEditId: (id: string | null) => void;
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
   setTextEditId: (id: string | null) => void;
@@ -195,6 +201,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   measurements: [],
   calibration: null,
   traceLayerId: null,
+  importStages: null,
   wallLengthEditId: null,
   textEditId: null,
   objectGhost: null,
@@ -246,6 +253,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setMeasurements: (m) => set({ measurements: m }),
   setCalibration: (c) => set({ calibration: c }),
   setTraceLayerId: (id) => set({ traceLayerId: id }),
+  setImportStages: (run) => set({ importStages: run }),
   setWallLengthEditId: (id) => set({ wallLengthEditId: id }),
   setObjectGhost: (g) => set({ objectGhost: g }),
   setTextEditId: (id) => set({ textEditId: id }),

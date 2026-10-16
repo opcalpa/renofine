@@ -2417,7 +2417,7 @@
       "found": "Jag hittade {{count}} {{what}}. Lägg in dem?",
       "applied": "{{count}} {{what}} inlagda. Ser det rätt ut?",
       "stepOf": "Steg {{step}} av {{total}}",
-      "apply": "Visa på canvasen",
+      "apply": "Visa på planen",
       "skip": "Hoppa över",
       "keep": "Ja, behåll",
       "discard": "Nej, ångra steget",
@@ -2524,7 +2524,9 @@
         "balconyNoDoor": "Ingen balkongdörr på ritningen",
         "balconyNoDoorOutcome": "lägg till den där den sitter: Dörr i verktygen, eller byt ett fönster till balkongdörr"
       },
-      "beside": "Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå."
+      "beside": "Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.",
+      "confirmStaged": "Lägg in {{rooms}} rum, sedan väggarna steg för steg",
+      "underlaySkippedStaged": "Ritningen kunde inte sparas som lager under planen. Rummen är inlagda ändå."
     },
     "finish": {
       "floor": "Golv",
@@ -2661,6 +2663,12 @@
       "notDrawings": "{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.",
       "hint": "Släpp ritningen här. Jag säger vad den är innan något läggs in.",
       "oneAtATime": "Jag tar {{count}} ritningar, en i taget."
+    },
+    "importStages": {
+      "title": "{{rooms}} rum från {{name}} ligger på planen",
+      "walls": "väggar där ritningen har streck, med dörrar och fönster",
+      "details": "inredning och el",
+      "done": "Klart. Det du hoppade över kan du rita själv ovanpå ritningen."
     }
   },
   "canvas": {

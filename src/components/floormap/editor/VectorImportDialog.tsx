@@ -53,7 +53,9 @@ import { storeDrawing } from '../utils/uploadPlanImage';
 import type { FloorMapShape } from '../types';
 import { sheetViews } from '../elevation/elevationImport';
 import { ElevationSheetChoice } from './ElevationSheetChoice';
-import { commitVectorImport, previewVectorImport } from './vectorImport';
+import { commitVectorImport, previewVectorImport, stageVectorImport } from './vectorImport';
+import { importIsSure } from '@/lib/vectorPlan/importConfidence';
+import { useEditorUiStore } from './state/uiStore';
 import { floorsSkipped, hasFloorPatterns, importFindings, skippedElKinds, skippedKinds } from './importFindings';
 import { ImportFindingsList } from './ImportFindingsList';
 import { PictureSuggestion } from './PictureSuggestion';
@@ -128,6 +130,8 @@ export const VectorImportDialog = ({
   const [readingPicture, setReadingPicture] = useState(false);
   /** The lines fell short of the area written on the sheet, and no line reading is offered: found vs written m². */
   const [handover, setHandover] = useState<{ found: number; written: number } | null>(null);
+  /** The flat's area as the sheet or file name states it: the yardstick for the gate and for confidence. */
+  const [writtenM2, setWrittenM2] = useState<number | null>(null);
   // A home dropped on top of another drawing is two homes on one plan: start a
   // new plan by default whenever the current one already holds something.
   const [inNewPlan, setInNewPlan] = useState(false);
@@ -153,6 +157,7 @@ export const VectorImportDialog = ({
     setPicture(null);
     setReadingPicture(false);
     setHandover(null);
+    setWrittenM2(null);
     if (!source) return;
     let cancelled = false;
     let run: ScaleRun | null = null;
@@ -214,6 +219,7 @@ export const VectorImportDialog = ({
       setPage(read);
       setCandidates(found);
       setPicture(pictureRead);
+      setWrittenM2(writtenM2);
       setHandover(short && !best && writtenM2 ? { found: lineM2, written: Math.round(writtenM2) } : null);
       setSuggested(best?.scale ?? null);
       setChosen(best?.scale ?? found.find((c) => c.result.rooms.length > 0)?.scale ?? CANDIDATE_SCALES[2]);
@@ -238,14 +244,28 @@ export const VectorImportDialog = ({
   );
   const suggestion = candidates.find((c) => c.scale === suggested) ?? null;
   // What the chosen scale would place, counted the way the commit places it.
+  const preview = useMemo(
+    () => (candidate && page ? previewVectorImport(candidate, page.labels, roomFallbackName, page.floor, page.lines) : null),
+    [candidate, page, roomFallbackName],
+  );
   const findings = useMemo(() => {
-    if (!candidate || !page) return [];
-    const preview = previewVectorImport(candidate, page.labels, roomFallbackName, page.floor, page.lines);
+    if (!candidate || !page || !preview) return [];
     return importFindings({
       ...preview.found,
       floorPatterns: hasFloorPatterns(page.hatch, candidate.result.rooms, candidate.mmPerUnit),
     });
-  }, [candidate, page, roomFallbackName]);
+  }, [candidate, page, preview]);
+  // Sure of itself (every room named off the sheet, area near the written one): one sweep. Otherwise stage by stage.
+  const sure = useMemo(() => {
+    if (!candidate || !preview) return true;
+    const indoor = candidate.result.rooms.map((room, i) => ({ room, i })).filter(({ room }) => room.kind !== 'balcony');
+    return importIsSure({
+      rooms: indoor.length,
+      named: indoor.filter(({ room, i }) => preview.names[i] !== roomFallbackName(i + 1, room.kind)).length,
+      foundM2: indoor.reduce((sum, { room }) => sum + room.areaMm2 / 1e6, 0),
+      writtenM2,
+    });
+  }, [candidate, preview, roomFallbackName, writtenM2]);
   const overlay = useMemo(() => {
     if (!candidate || !page) return null;
     const { shapes, currentPlanId } = useFloorMapStore.getState();
@@ -338,7 +358,7 @@ export const VectorImportDialog = ({
       }
     }
     const underlay = await storeUnderlay(source, page);
-    const counts = commitVectorImport({
+    const importOptions = {
       candidate,
       labels: page.labels,
       viewCenter: viewCenter(),
@@ -352,7 +372,17 @@ export const VectorImportDialog = ({
       skipFloors: floorsSkipped(unticked),
       lines: page.lines,
       skipElKinds: skippedElKinds(findings, unticked),
-    });
+    };
+    if (!sure) {
+      const staged = stageVectorImport(importOptions);
+      setPlacing(false);
+      useEditorUiStore.getState().setImportStages({ name: source.name, rooms: placedCount('rooms'), stages: staged.stages });
+      if (staged.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
+      if (!underlay) toast.info(t('floormap.vectorImport.underlaySkippedStaged', 'Ritningen kunde inte sparas som lager under planen. Rummen är inlagda ändå.'));
+      onClose();
+      return;
+    }
+    const counts = commitVectorImport(importOptions);
     setPlacing(false);
     toast.success(
       t('floormap.vectorImport.added', 'Lade in {{rooms}} rum, {{walls}} väggar, {{doors}} dörrar, {{windows}} fönster och {{objects}} objekt ur PDF:en', {
@@ -441,6 +471,7 @@ export const VectorImportDialog = ({
                 roomFallbackName={roomFallbackName}
                 onDone={onClose}
                 found={picture}
+                writtenM2={writtenM2}
               />
             )}
           </div>
@@ -603,6 +634,8 @@ export const VectorImportDialog = ({
                 : overlay.elSymbols
                 ? t('floormap.vectorImport.confirmSheet', 'Lägg in {{symbols}} el-objekt och golv i {{rooms}} rum', { symbols: overlay.elSymbols, rooms: overlay.rooms.length })
                 : t('floormap.vectorImport.confirmFloor', 'Lägg golvet i {{rooms}} rum', { rooms: overlay.rooms.length })
+              : !sure
+              ? t('floormap.vectorImport.confirmStaged', 'Lägg in {{rooms}} rum, sedan väggarna steg för steg', { rooms: placedCount('rooms') })
               : findings.length
               ? t('floormap.vectorImport.confirmCounts', 'Lägg in {{rooms}} rum, {{walls}} väggar och {{objects}} objekt', {
                   rooms: placedCount('rooms'),

@@ -32,6 +32,7 @@ import { LegendDock } from './LegendDock';
 import { WallLengthEditor } from './WallLengthEditor';
 import { CalibrationEditor } from './CalibrationEditor';
 import { TraceLayerPanel } from './TraceLayerPanel';
+import { ImportStagesPanel } from './ImportStagesPanel';
 import { TextEditor } from './TextEditor';
 import { RoomNamingController } from './RoomNamingController';
 import { WallsLayer } from './render/WallsLayer';
@@ -630,6 +631,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       {!isReadOnly && <WallLengthEditor />}
       {!isReadOnly && <CalibrationEditor />}
       {!isReadOnly && <TraceLayerPanel />}
+      {!isReadOnly && <ImportStagesPanel />}
       {!isReadOnly && <TextEditor />}
       <RoomNamingController isReadOnly={isReadOnly} isDemo={isDemo} />
       <Stage

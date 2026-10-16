@@ -1886,7 +1886,9 @@
         "elTvOutletOutcome": "au mur, visibles dans la vue murale",
         "balconyNoDoor": "Pas de porte-fenêtre sur le plan",
         "balconyNoDoorOutcome": "ajoutez-la à sa place : Porte dans les outils, ou changez une fenêtre en porte-fenêtre"
-      }
+      },
+      "confirmStaged": "Ajouter {{rooms}} pièces, puis les murs étape par étape",
+      "underlaySkippedStaged": "Le dessin n'a pas pu être enregistré comme calque sous le plan. Les pièces sont ajoutées quand même."
     },
     "layerUploading": "Ajout de \"{{name}}\" en fond…",
     "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",
@@ -1966,6 +1968,12 @@
       "hint": "Cliquez où la ligne commence et où elle finit, de mur à mur. La pièce devient deux, sans construire de mur.",
       "done": "La pièce est divisée en deux",
       "notClosed": "La ligne reste, mais elle ne va pas de mur à mur : tracez-la d'un mur à un autre."
+    },
+    "importStages": {
+      "title": "{{rooms}} pièces de {{name}} sont sur le plan",
+      "walls": "murs là où le dessin a des traits, avec portes et fenêtres",
+      "details": "aménagement et électricité",
+      "done": "Terminé. Ce que tu as sauté, tu peux le dessiner toi-même sur le plan."
     }
   },
   "heating": {

@@ -1886,7 +1886,9 @@
         "elTvOutletOutcome": "an der Wand, sichtbar in der Wandansicht",
         "balconyNoDoor": "Keine Balkontür in der Zeichnung",
         "balconyNoDoorOutcome": "füge sie dort ein, wo sie ist: Tür in den Werkzeugen, oder ein Fenster zur Balkontür machen"
-      }
+      },
+      "confirmStaged": "{{rooms}} Räume einfügen, dann die Wände Schritt für Schritt",
+      "underlaySkippedStaged": "Die Zeichnung konnte nicht als Ebene unter dem Plan gespeichert werden. Die Räume sind trotzdem eingefügt."
     },
     "layerUploading": "\"{{name}}\" wird als Hintergrund eingefügt…",
     "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",
@@ -1966,6 +1968,12 @@
       "hint": "Klicke, wo die Linie beginnt und endet, von Wand zu Wand. Der Raum wird zu zwei, ohne eine Wand.",
       "done": "Der Raum ist geteilt",
       "notClosed": "Die Linie bleibt, erreicht aber nicht Wand zu Wand: zieh sie von einer Wand zur anderen."
+    },
+    "importStages": {
+      "title": "{{rooms}} Räume aus {{name}} liegen auf dem Plan",
+      "walls": "Wände, wo die Zeichnung Linien hat, mit Türen und Fenstern",
+      "details": "Einrichtung und Elektrik",
+      "done": "Fertig. Was du übersprungen hast, kannst du selbst auf der Zeichnung zeichnen."
     }
   },
   "heating": {

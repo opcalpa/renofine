@@ -1886,7 +1886,9 @@
         "elTvOutletOutcome": "en la pared, visibles en la vista de pared",
         "balconyNoDoor": "No hay puerta de balcón en el plano",
         "balconyNoDoorOutcome": "añádela donde está: Puerta en las herramientas, o cambia una ventana a puerta de balcón"
-      }
+      },
+      "confirmStaged": "Añadir {{rooms}} habitaciones y luego las paredes paso a paso",
+      "underlaySkippedStaged": "El dibujo no se pudo guardar como capa bajo el plano. Las habitaciones se añadieron igualmente."
     },
     "layerUploading": "Añadiendo \"{{name}}\" como fondo…",
     "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",
@@ -1966,6 +1968,12 @@
       "hint": "Haz clic donde empieza y donde acaba la línea, de pared a pared. La estancia pasa a ser dos, sin construir una pared.",
       "done": "La estancia está dividida en dos",
       "notClosed": "La línea se queda, pero no va de pared a pared: trázala de una pared a otra."
+    },
+    "importStages": {
+      "title": "{{rooms}} habitaciones de {{name}} están en el plano",
+      "walls": "paredes donde el dibujo tiene trazos, con puertas y ventanas",
+      "details": "mobiliario y electricidad",
+      "done": "Listo. Lo que saltaste puedes dibujarlo tú encima del plano."
     }
   },
   "heating": {

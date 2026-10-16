@@ -26,6 +26,7 @@ import { useEditorUiStore } from './state/uiStore';
 import { execute, transaction } from './core/commands';
 import { getShapes, undo } from './core/executor';
 import { analyzeLayer, type TraceResult, type TraceStageId } from '@/services/traceLayer';
+import { StageStep } from './StageStep';
 
 const STAGE_LABELS: Record<TraceStageId, { key: string; fallback: string }> = {
   rooms: { key: 'floormap.trace.stageRooms', fallback: 'rum' },
@@ -257,48 +258,18 @@ export const TraceLayerPanel = () => {
           </div>
         ) : stage ? (
           <div className="space-y-2" data-testid={`trace-stage-${stage.id}`}>
-            <p className="text-sm">
-              {applied
-                ? t('floormap.trace.applied', '{{count}} {{what}} inlagda. Ser det rätt ut?', {
-                    count: stage.shapes.length,
-                    what: label(stage.id),
-                  })
-                : t('floormap.trace.found', 'Jag hittade {{count}} {{what}}. Lägg in dem?', {
-                    count: stage.shapes.length,
-                    what: label(stage.id),
-                  })}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {t('floormap.trace.stepOf', 'Steg {{step}} av {{total}}', {
-                step: index + 1,
-                total: stages.length,
-              })}
-            </p>
-
-            {applied ? (
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" data-testid="trace-keep" onClick={keep}>
-                  {t('floormap.trace.keep', 'Ja, behåll')}
-                </Button>
-                <Button size="sm" variant="outline" data-testid="trace-discard" onClick={discard}>
-                  {t('floormap.trace.discard', 'Nej, ångra steget')}
-                </Button>
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" data-testid="trace-apply" onClick={applyStage}>
-                  {t('floormap.trace.apply', 'Visa på canvasen')}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  data-testid="trace-skip"
-                  onClick={() => setIndex((i) => i + 1)}
-                >
-                  {t('floormap.trace.skip', 'Hoppa över')}
-                </Button>
-              </div>
-            )}
+            <StageStep
+              what={label(stage.id)}
+              count={stage.shapes.length}
+              step={index + 1}
+              total={stages.length}
+              applied={applied}
+              onApply={applyStage}
+              onSkip={() => setIndex((i) => i + 1)}
+              onKeep={keep}
+              onDiscard={discard}
+              testPrefix="trace"
+            />
           </div>
         ) : null}
       </div>

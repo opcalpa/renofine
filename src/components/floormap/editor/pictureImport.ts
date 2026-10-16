@@ -14,6 +14,7 @@ import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
 import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt } from '@/lib/rasterPlan/drawn';
+import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
 
 /** Render resolution: enough for a 1:100 sale plan's walls, light enough to grow rooms on in the tab. */
 const PICTURE_DPI = 100;
@@ -41,6 +42,11 @@ export interface PictureCandidate {
   scaleSource: ScaleSource;
   names: string[];
   totalM2: number;
+  /** Indoor rooms, and how many of them grew from a name on the sheet: the import's confidence. */
+  indoorRooms: number;
+  namedIndoor: number;
+  /** Named rooms far from the area written in them on the sheet. */
+  roomMisses: number;
 }
 
 async function decode(file: File): Promise<{ width: number; height: number; data: Uint8ClampedArray } | null> {
@@ -112,5 +118,10 @@ export async function readPageAsPicture(
     scaleSource: picture.scale.source,
     names: picture.rooms.filter((r) => !r.unnamed).map((r) => r.name),
     totalM2,
+    indoorRooms: indoor.length,
+    namedIndoor: indoor.filter((r) => !r.unnamed).length,
+    roomMisses: roomAreaMisses(
+      indoor.filter((r) => !r.unnamed).map((r) => ({ foundM2: r.m2, writtenM2: picture.seeds.find((s) => s.name === r.name)?.writtenM2 })),
+    ),
   };
 }

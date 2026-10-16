@@ -180,7 +180,37 @@ export function previewVectorImport(
   };
 }
 
+/** One kind of thing the import places, landed on its own so the person can judge it on the plan. */
+export interface ImportStage {
+  id: 'rooms' | 'walls' | 'details';
+  count: number;
+  /** One transaction: the editor's own undo takes it back. */
+  apply: () => void;
+}
+
+export interface StagedVectorImport {
+  /** Underlay + rooms, walls with their openings, then furnishings and electrical. Empty stages are left out. */
+  stages: ImportStage[];
+  movedBeside: boolean;
+}
+
+/** Everything in one undo step: the import is sure of itself. */
 export function commitVectorImport(opts: VectorImportOptions): VectorImportCounts {
+  return planVectorImport(opts).sweep();
+}
+
+/**
+ * The same import, stage by stage (BACKLOG import-one-confirm-panel): the
+ * rooms and the drawing under them are placed now — names and areas cannot go
+ * wrong the way walls can — and the walls and furnishings wait for the person.
+ */
+export function stageVectorImport(opts: VectorImportOptions): StagedVectorImport {
+  const plan = planVectorImport(opts);
+  plan.placeRooms();
+  return { stages: plan.stages.filter((stage) => stage.id !== 'rooms' && stage.count > 0), movedBeside: plan.movedBeside };
+}
+
+function planVectorImport(opts: VectorImportOptions) {
   const { candidate, labels, viewCenter, underlay } = opts;
   const { result, mmPerUnit } = candidate;
   const store = useFloorMapStore.getState();
@@ -273,28 +303,32 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
   const roomNames = names.map((n, i) => (n === opts.roomFallbackName(i + 1) ? undefined : n));
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
   const skip = new Set(opts.skipFixtureKinds ?? []);
-  const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: plan.walls, walls, skip });
-  const el = electricalShapes(electrical, {
-    toPlan: (p) => ({ x: p.x * mmPerUnit, y: p.y * mmPerUnit }),
-    mmPerPt: mmPerUnit,
-    X,
-    Y,
-    planId,
-    importId,
-    zIndex: Math.max(99, ...objects.map((o) => o.zIndex ?? 0)),
-    planWalls: plan.walls,
-    wallShapes: walls,
-    skip: new Set(opts.skipElKinds ?? []),
-  });
+  /** Furnishings hang on the walls they stand against — only when those walls were kept. */
+  const details = (onWalls: boolean) => {
+    const hosts = onWalls ? { planWalls: plan.walls, walls } : { planWalls: [] as PlanWall[], walls: [] as FloorMapShape[] };
+    const objects = fixtureShapes(result.fixtures, roomNames, texts, { X, Y, planId, importId, store, planWalls: hosts.planWalls, walls: hosts.walls, skip });
+    const el = electricalShapes(electrical, {
+      toPlan: (p) => ({ x: p.x * mmPerUnit, y: p.y * mmPerUnit }),
+      mmPerPt: mmPerUnit,
+      X,
+      Y,
+      planId,
+      importId,
+      zIndex: Math.max(99, ...objects.map((o) => o.zIndex ?? 0)),
+      planWalls: hosts.planWalls,
+      wallShapes: hosts.walls,
+      skip: new Set(opts.skipElKinds ?? []),
+    });
+    const all = [...objects, ...el];
+    for (const s of all) s.metadata = { ...s.metadata, importName };
+    return all;
+  };
+  const adds = (shapes: FloorMapShape[]) => shapes.map((shape) => ({ op: 'add' as const, shape }));
+  const wallsKept = () => useFloorMapStore.getState().shapes.some((s) => s.id === walls[0]?.id);
 
-  for (const s of [...objects, ...el]) s.metadata = { ...s.metadata, importName };
   let doors = 0, passages = 0, windows = 0;
   const before = new Set(useFloorMapStore.getState().shapes.map((s) => s.id));
-  transaction(opts.undoLabel, () => {
-    commit(
-      opts.undoLabel,
-      [...layer, ...rooms, ...walls, ...objects, ...el].map((shape) => ({ op: 'add' as const, shape })),
-    );
+  const finishWalls = () => {
     for (const o of plan.openings) {
       const opening = execute('opening.add', {
         wallId: walls[o.wallIndex].id,
@@ -317,10 +351,39 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
       execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, needsNaming: undefined } } });
     }
     closeImportGaps(rooms.map((r) => r.id), planId ?? null);
-  });
+  };
 
-  fitViewTo([...layer, ...rooms, ...walls]);
-  return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length + el.length, movedBeside };
+  const placeRooms = () => {
+    transaction(opts.undoLabel, () => commit(opts.undoLabel, adds([...layer, ...rooms])));
+    fitViewTo([...layer, ...rooms, ...walls]);
+  };
+  const detailCount = details(true).length;
+  const stages: ImportStage[] = [
+    { id: 'rooms', count: rooms.length, apply: placeRooms },
+    {
+      id: 'walls',
+      count: walls.length,
+      apply: () =>
+        transaction(opts.undoLabel, () => {
+          commit(opts.undoLabel, adds(walls));
+          finishWalls();
+        }),
+    },
+    { id: 'details', count: detailCount, apply: () => transaction(opts.undoLabel, () => commit(opts.undoLabel, adds(details(wallsKept())))) },
+  ];
+
+  const sweep = (): VectorImportCounts => {
+    const objects = details(true);
+    // Rooms first in ONE commit: reconciliation then runs once, on the finished wall graph.
+    transaction(opts.undoLabel, () => {
+      commit(opts.undoLabel, adds([...layer, ...rooms, ...walls, ...objects]));
+      finishWalls();
+    });
+    fitViewTo([...layer, ...rooms, ...walls]);
+    return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length, movedBeside };
+  };
+
+  return { stages, placeRooms, sweep, movedBeside };
 }
 
 /**

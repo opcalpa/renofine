@@ -165,13 +165,30 @@ test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och för
   const primary = reader.locator('button.bg-primary');
   await expect(primary).toHaveCount(1);
   await expect(primary).toHaveAttribute('data-testid', 'picture-import-confirm');
+  // Not sure of itself (39 of 50 m²): the rooms land now, the walls wait on the plan.
+  await expect(primary).toContainText('sedan väggarna steg för steg');
   const found = Number((await primary.innerText()).match(/(\d+) rum/)?.[1]);
   expect(found).toBeGreaterThanOrEqual(3);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-handover.png` });
   const rooms = await countShapes(page, 'room');
+  const walls = await countShapes(page, 'wall');
   await primary.click();
   await expect(reader).toBeHidden({ timeout: 15000 });
   await expect.poll(() => countShapes(page, 'room')).toBe(rooms + found);
+  expect(await countShapes(page, 'wall')).toBe(walls);
+
+  const panel = page.getByTestId('import-stages-panel');
+  await expect(panel.getByTestId('import-stage-walls')).toBeVisible();
+  await expect(panel.locator('button.bg-primary')).toHaveAttribute('data-testid', 'import-stage-apply');
+  await panel.locator('button.bg-primary').click();
+  await expect.poll(() => countShapes(page, 'wall')).toBeGreaterThan(walls);
+  await expect(panel).toContainText('Ser det rätt ut?');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-stage-walls.png` });
+  // Taking the walls back leaves the rooms.
+  await panel.getByTestId('import-stage-discard').click();
+  await expect.poll(() => countShapes(page, 'wall')).toBe(walls);
+  expect(await countShapes(page, 'room')).toBe(rooms + found);
+  await expect(panel.getByTestId('import-stages-done')).toBeVisible();
 });
 
 test('en bild släppt av en gäst i demot blir underlag i webbläsaren, inte "Kunde inte ladda upp"', async ({ page }) => {

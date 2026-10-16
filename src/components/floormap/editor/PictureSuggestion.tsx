@@ -14,7 +14,9 @@ import { rasterizePdfPage } from '@/lib/pdfRaster';
 import type { VectorPage } from '@/lib/vectorPlan/readPdfPage';
 import { storeDrawing } from '../utils/uploadPlanImage';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
-import { commitVectorImport } from './vectorImport';
+import { commitVectorImport, stageVectorImport } from './vectorImport';
+import { importIsSure } from '@/lib/vectorPlan/importConfidence';
+import { useEditorUiStore } from './state/uiStore';
 import type { PictureCandidate } from './pictureImport';
 import type { DrawingSource } from './VectorImportDialog';
 
@@ -27,11 +29,15 @@ interface Props {
   onDone: () => void;
   /** The page read as a picture, by the dialog (it decides the ladder's rung on it). */
   found: PictureCandidate;
+  /** The flat's area stated on the sheet; null when none. */
+  writtenM2: number | null;
 }
 
-export function PictureSuggestion({ source, page, projectId, viewCenter, roomFallbackName, onDone, found }: Props) {
+export function PictureSuggestion({ source, page, projectId, viewCenter, roomFallbackName, onDone, found, writtenM2 }: Props) {
   const { t } = useTranslation();
   const [placing, setPlacing] = useState(false);
+  // Every room named and the area near the written one (Lazuli): one sweep. Otherwise rooms first, then stage by stage.
+  const sure = importIsSure({ rooms: found.indoorRooms, named: found.namedIndoor, foundM2: found.totalM2, writtenM2, roomMisses: found.roomMisses });
 
   const measures =
     found.scaleSource === 'written'
@@ -60,7 +66,7 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
     } catch (error) {
       console.error('Storing the picture underlay failed:', error);
     }
-    const counts = commitVectorImport({
+    const importOptions = {
       candidate: found.candidate,
       labels: found.labels,
       viewCenter: viewCenter(),
@@ -69,7 +75,16 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
       undoLabel: t('floormap.pictureImport.undo', 'Rum ur ritningen som bild'),
       importName: source.name,
       roomFallbackName,
-    });
+    };
+    if (!sure) {
+      const staged = stageVectorImport(importOptions);
+      setPlacing(false);
+      useEditorUiStore.getState().setImportStages({ name: source.name, rooms: found.candidate.result.rooms.length, stages: staged.stages });
+      if (staged.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
+      onDone();
+      return;
+    }
+    const counts = commitVectorImport(importOptions);
     setPlacing(false);
     if (counts.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
     toast.success(
@@ -92,7 +107,9 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
       </p>
       <Button onClick={() => void place()} disabled={placing} data-testid="picture-import-confirm">
         {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {t('floormap.pictureImport.confirm', 'Lägg in {{count}} rum som förslag', { count: found.candidate.result.rooms.length })}
+        {sure
+          ? t('floormap.pictureImport.confirm', 'Lägg in {{count}} rum som förslag', { count: found.candidate.result.rooms.length })
+          : t('floormap.vectorImport.confirmStaged', 'Lägg in {{rooms}} rum, sedan väggarna steg för steg', { rooms: found.candidate.result.rooms.length })}
       </Button>
     </div>
   );
