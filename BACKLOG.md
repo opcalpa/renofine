@@ -15363,7 +15363,7 @@ som skillnader ("3 nya väggar, 1 rum ändrat").
 
 ---
 id: room-follows-walls-over-gaps-and-manual-release
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, rooms, data-integrity, pelare-basal, fable-beslut]
 created: 2026-10-16
@@ -15407,6 +15407,21 @@ mm ⇒ ingen); e2e `planner-room-gap`: flytta en vägg så ett glapp uppstår �
 glappet borta, Ångra; "Lossa" ⇒ grepp, dra hörn ⇒ yta ändras, "Följ väggarna" ⇒ tillbaka. Rev E-korpusen oförändrad.
 Risk att mäta före bygge: bryggpasset får inte slå ihop två rum som möts i en dörröppning utan karm (öppningar
 är inte lösa ändar, så det bör inte ske, men testa på rev E och Lazuli).
+
+**Klart 16 okt (arbetshästen).** Avvikelse från steg 1, medvetet: bryggan skapar ALDRIG rum, den håller bara kvar
+ett rum som redan var bundet (en väggstump 400 mm från en annan vägg är en nisch, inte en rumsgräns). `wallGraph.ts`
+`getBridgedFaces` (egen cache, `BRIDGE_GAP_MM = 500`): lösa ändar paras närmast först, annars till närmaste punkt på
+en annan väggs mittlinje (kanten delas virtuellt), bryggkanten har 0 tjocklek ⇒ öppen sida. `roomReconciler`: ett
+bundet rum utan slinga tar den bryggade ytan som innehåller dess etikett och är ≥ 60 % av dess yta ⇒ bundet,
+`gapBridged`; annars blir rummet fritt öppet (rum med post eller handritat), omärkta auto-rum blir detached som förut.
+Slingan sluten igen ⇒ märket bort. Steg 2: `roomGap` även för bryggade rum; par ≤ 500 ⇒ "Stäng glappet", ände före
+vägg ⇒ rakt fram längs egen riktning ("Förläng väggen till väggen (315 mm)", `kind: 'extend'`), > 500 ⇒ alltid två
+punkter så rumsgränsen kan läggas. Steg 4: "Forma golvytan för hand" / "Låt golvytan följa väggarna" i rummets rad
+(`manualShape`): hörngrepp (`isWallFreeRoom`), ingen följ-heuristik, reconcilern lämnar rummet och gör inget
+dubbelrum av slingan det ligger i, etikett "egen form" (grå); executor räknar om när `manualShape` växlar.
+Markeringsraden bryts inte längre (`w-max whitespace-nowrap`). Ej gjort: hint "ritad för hand" i Mängder; hörnen
+snäpper mot rutnät/ändar, inte mot väggarnas insida. Vakt: unit `roomBridge.test.ts` (5), `roomGaps` (+1); e2e
+`planner-room-follows-gap.spec.ts`; room-gap, room-split, wall-end-grips gröna.
 
 ---
 id: wall-tool-t-snap-and-stems-follow

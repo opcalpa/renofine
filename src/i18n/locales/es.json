@@ -1910,7 +1910,17 @@
       "closeHint": "El extremo de la pared en el punto rojo se lleva a la siguiente pared, y las paredes cierran la estancia.",
       "close": "Cerrar el hueco ({{mm}} mm)",
       "boundary": "Poner un límite sobre el hueco ({{mm}} mm)",
-      "boundaryHint": "Un límite de estancia, no una pared, cierra el hueco para que la estancia siga las paredes."
+      "boundaryHint": "Un límite de estancia, no una pared, cierra el hueco para que la estancia siga las paredes.",
+      "extend": "Extend the wall to the wall ({{mm}} mm)",
+      "extendHint": "The wall at the red dot grows straight on until it meets the next wall, so the walls close the room.",
+      "bridgedLabel": "gap in the walls",
+      "release": "Shape the floor by hand",
+      "releaseHint": "The room stops following the walls and gets corners you can drag. The area is what you draw.",
+      "released": "The room has its own shape now. Drag the corners.",
+      "follow": "Let the floor follow the walls",
+      "followHint": "The room takes the shape of the walls around it again.",
+      "followFailed": "No closed walls around the room. Close the gap first.",
+      "manualLabel": "own shape"
     },
     "drawingImport": {
       "title": "Subir un plano",

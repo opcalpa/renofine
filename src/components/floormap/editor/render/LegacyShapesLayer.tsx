@@ -162,15 +162,19 @@ const RoomMark: React.FC<{
         />
       )}
       {/* Says why the room stands still while walls move, and, selected, where the gap is. */}
-      {gap && shape.name && shape.roomId && (
+      {((gap && shape.name && shape.roomId) || shape.metadata?.manualShape) && (
         <Text
           x={cx}
           y={cy + ((area && !outdoor ? 34 : 19) / zoom)}
           width={200 / zoom}
           offsetX={100 / zoom}
-          text={t('floormap.roomGap.label', 'följer inte väggarna')}
+          text={shape.metadata?.manualShape
+            ? t('floormap.roomGap.manualLabel', 'egen form')
+            : gap?.bridged
+              ? t('floormap.roomGap.bridgedLabel', 'glapp i väggarna')
+              : t('floormap.roomGap.label', 'följer inte väggarna')}
           fontSize={10 / zoom}
-          fill="#b91c1c"
+          fill={shape.metadata?.manualShape ? '#6b7280' : '#b91c1c'}
           align="center"
           listening={false}
           perfectDrawEnabled={false}

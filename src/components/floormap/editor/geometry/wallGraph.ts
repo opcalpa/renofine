@@ -41,6 +41,8 @@ export interface Face {
    */
   inner: Point[];
   innerArea: number;
+  /** The loop is closed over a gap in the walls (`bridgedFaces` only). */
+  bridged?: boolean;
 }
 
 export interface WallGraph {
@@ -318,7 +320,70 @@ function insetPerEdge(points: Point[], dist: number[]): Point[] {
  * one face. The outer (unbounded) face is discarded by orientation sign, tiny
  * slivers by a minimum area.
  */
-function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
+/**
+ * Virtual edges over the gaps a loop has: a loose end to the nearest other
+ * loose end, else to the nearest point on another wall's centre line, both
+ * within `reach`. No wall is made; the edge has no thickness, so the room's
+ * side there is open. Mutates `junctions` and `edges` (a wall the gap ends on
+ * is split at that point).
+ */
+function bridgeGaps(
+  junctions: Junction[],
+  edges: { a: number; b: number; halfWidth: number; bridge?: boolean }[],
+  tNodes: Set<number>,
+  reach: number
+): void {
+  const degree = new Map<number, number>();
+  for (const e of edges) {
+    degree.set(e.a, (degree.get(e.a) ?? 0) + 1);
+    degree.set(e.b, (degree.get(e.b) ?? 0) + 1);
+  }
+  const loose = [...degree].filter(([, d]) => d === 1).map(([n]) => n);
+  const used = new Set<number>();
+  const pairs: { a: number; b: number; d: number }[] = [];
+  for (let i = 0; i < loose.length; i++) {
+    for (let k = i + 1; k < loose.length; k++) {
+      const p = junctions[loose[i]].at, q = junctions[loose[k]].at;
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d <= reach) pairs.push({ a: loose[i], b: loose[k], d });
+    }
+  }
+  for (const pair of pairs.sort((l, r) => l.d - r.d)) {
+    if (used.has(pair.a) || used.has(pair.b)) continue;
+    used.add(pair.a);
+    used.add(pair.b);
+    edges.push({ a: pair.a, b: pair.b, halfWidth: 0, bridge: true });
+  }
+  for (const n of loose) {
+    if (used.has(n)) continue;
+    const p = junctions[n].at;
+    let best: { edge: number; at: Point; d: number } | null = null;
+    edges.forEach((e, idx) => {
+      if (e.bridge || e.a === n || e.b === n) return;
+      const a = junctions[e.a].at, b = junctions[e.b].at;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const L2 = dx * dx + dy * dy;
+      if (L2 === 0) return;
+      const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2;
+      const L = Math.sqrt(L2);
+      if (t * L < JUNCTION_MERGE_EPS || (1 - t) * L < JUNCTION_MERGE_EPS) return;
+      const at = { x: a.x + dx * t, y: a.y + dy * t };
+      const d = Math.hypot(p.x - at.x, p.y - at.y);
+      if (d <= reach && (!best || d < best.d)) best = { edge: idx, at, d };
+    });
+    if (!best) continue;
+    const hit = best as { edge: number; at: Point; d: number };
+    used.add(n);
+    const node = junctions.push({ id: `g${junctions.length}`, at: hit.at, ends: [] }) - 1;
+    tNodes.add(node);
+    const host = edges[hit.edge];
+    edges.push({ a: node, b: host.b, halfWidth: host.halfWidth });
+    host.b = node;
+    edges.push({ a: n, b: node, halfWidth: 0, bridge: true });
+  }
+}
+
+function detectFaces(wallJunctions: Junction[], walls: WallSeg[], bridgeReach = 0): Face[] {
   // Graph nodes = junctions plus X crossings; edges = walls between node indices.
   const crossings = crossingPoints(walls, wallJunctions).map(
     (at, i): Junction => ({ id: `x${i}`, at, ends: [] }),
@@ -333,6 +398,7 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
     a: number;
     b: number;
     halfWidth: number;
+    bridge?: boolean;
   }
   const edges: Edge[] = [];
   const tNodes = new Set<number>(crossings.map((_, i) => wallJunctions.length + i));
@@ -347,6 +413,7 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
     const chain = [a, ...along, b];
     for (let i = 0; i < chain.length - 1; i++) edges.push({ a: chain[i], b: chain[i + 1], halfWidth: wall.halfWidth });
   }
+  if (bridgeReach > 0) bridgeGaps(junctions, edges, tNodes, bridgeReach);
   pruneDangling(edges);
 
   // Per-node outgoing half-edges sorted by angle.
@@ -442,15 +509,16 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[]): Face[] {
         y: points.reduce((s, p) => s + p.y, 0) / points.length,
       };
       const inner = insetPerEdge(points, keptHalfWidths);
-      faces.push({ points, area, centroid, inner, innerArea: Math.abs(signedArea(inner)) });
+      const bridged = polygonEdges.some((i) => edges[i].bridge);
+      faces.push({ points, area, centroid, inner, innerArea: Math.abs(signedArea(inner)), ...(bridged ? { bridged } : {}) });
     }
   });
 
   return faces;
 }
 
-function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph {
-  const walls: WallSeg[] = shapes
+function wallSegs(shapes: FloorMapShape[], planId: string | null): WallSeg[] {
+  return shapes
     .filter((s) => isWallShape(s) && (!planId || s.planId === planId))
     .map((s) => {
       const c = s.coordinates as LineCoordinates;
@@ -462,7 +530,10 @@ function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph
       };
     })
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) > JUNCTION_MERGE_EPS);
+}
 
+function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph {
+  const walls = wallSegs(shapes, planId);
   const wallsById = new Map(walls.map((w) => [w.id, w]));
   const junctions = buildJunctions(walls, mmToWorld(WALL_WELD_MM));
   const junctionByWallEnd = new Map<string, Junction>();
@@ -487,6 +558,25 @@ function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph
   });
 
   return { junctions, junctionByWallEnd, outlines, faces: detectFaces(buildJunctions(walls), walls) };
+}
+
+/** How wide a gap a loop may be closed over to keep a room following its walls. */
+export const BRIDGE_GAP_MM = 500;
+
+let bridgedCache: { shapes: FloorMapShape[]; planId: string | null; faces: Face[] } | null = null;
+
+/**
+ * The faces again, with loops closed over gaps up to BRIDGE_GAP_MM. Only for
+ * keeping a room that already followed its walls when one of them is moved
+ * off the corner: never a source of new rooms (a stub wall near another wall
+ * is a niche, not a room boundary).
+ */
+export function getBridgedFaces(shapes: FloorMapShape[], planId: string | null): Face[] {
+  if (bridgedCache && bridgedCache.shapes === shapes && bridgedCache.planId === planId) return bridgedCache.faces;
+  const walls = wallSegs(shapes, planId);
+  const faces = detectFaces(buildJunctions(walls), walls, mmToWorld(BRIDGE_GAP_MM));
+  bridgedCache = { shapes, planId, faces };
+  return faces;
 }
 
 let cache: { shapes: FloorMapShape[]; planId: string | null; graph: WallGraph } | null = null;

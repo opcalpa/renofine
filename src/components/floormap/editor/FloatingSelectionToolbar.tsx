@@ -675,7 +675,7 @@ export const FloatingSelectionToolbar = () => {
 
   return (
     <div
-      className="absolute z-30 flex items-center gap-0.5 rounded-lg border bg-white p-1 shadow-lg"
+      className="absolute z-30 flex w-max items-center gap-0.5 whitespace-nowrap rounded-lg border bg-white p-1 shadow-lg"
       ref={barRef}
       data-testid="selection-toolbar"
       style={{

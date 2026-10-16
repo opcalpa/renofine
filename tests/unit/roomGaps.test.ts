@@ -50,3 +50,18 @@ test('a room bound to its walls, or a closed loop, has no gap', () => {
   const closed = [...loop(0), room()];
   assert.equal(roomGap(closed[4], closed, 'p'), null);
 });
+
+test('an end stopping 315 mm short of a wall grows straight on to it', () => {
+  const shapes = [
+    wall('top', -1000, 0, 3000, 0),
+    wall('right', 3000, 0, 3000, 2000),
+    wall('bottom', 3000, 2000, 0, 2000),
+    wall('left', 0, 2000, 0, 315),
+    room(),
+  ];
+  const gap = roomGap(shapes[4], shapes, 'p');
+  assert.ok(gap);
+  assert.equal(gap.mm, 315);
+  assert.equal(gap.kind, 'extend');
+  assert.deepEqual(gap.close![0].updates.coordinates, { x1: 0, y1: 2000 * K, x2: 0, y2: 0 });
+});

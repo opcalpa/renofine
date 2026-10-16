@@ -13,7 +13,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { FloorMapShape, FloorZone, PolygonCoordinates } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { Patch, makeUpdatePatch } from '../core/patches';
-import { getWallGraph, Face } from './wallGraph';
+import { getBridgedFaces, getWallGraph, Face } from './wallGraph';
 import { worldToMm } from '../core/units';
 
 interface Point {
@@ -106,11 +106,16 @@ export function buildRoomReconcilePatches(
 ): Patch[] {
   const planId = useFloorMapStore.getState().currentPlanId;
   const graph = getWallGraph(shapes, planId);
-  const faces = graph.faces.filter((f) => faceAreaM2(f) >= MIN_ROOM_M2);
 
-  const rooms = shapes.filter(
+  const onPlan = shapes.filter(
     (s) => s.type === 'room' && (s.planId === planId || !s.planId) && pointsOf(s).length >= 3
   );
+  // A room shaped by hand on purpose is left as drawn, and the loop it lies in makes no second room.
+  const manual = onPlan.filter((r) => r.metadata?.manualShape);
+  const rooms = onPlan.filter((r) => !r.metadata?.manualShape);
+  const faces = graph.faces
+    .filter((f) => faceAreaM2(f) >= MIN_ROOM_M2)
+    .filter((f) => !manual.some((r) => pointInPolygon(centroidOf(pointsOf(r)), f.points)));
   const isBound = (r: FloorMapShape) => !!(r.metadata?.boundToWalls || r.metadata?.autoDetected);
 
   const roomOfFace = new Map<Face, FloorMapShape>();
@@ -165,12 +170,52 @@ export function buildRoomReconcilePatches(
   for (const [face, room] of roomOfFace) {
     const areaM2 = faceAreaM2(face);
     const areaChanged = Math.abs((room.area ?? 0) - areaM2) > 0.01;
-    if (!polygonsEqual(pointsOf(room), face.inner) || areaChanged || room.metadata?.detached || !room.metadata?.boundToWalls) {
+    if (!polygonsEqual(pointsOf(room), face.inner) || areaChanged || room.metadata?.detached || !room.metadata?.boundToWalls || room.metadata?.gapBridged) {
       update(room, {
         coordinates: { points: face.inner },
         area: parseFloat(areaM2.toFixed(2)),
-        metadata: { ...room.metadata, detached: undefined, boundToWalls: true },
+        metadata: { ...room.metadata, detached: undefined, boundToWalls: true, gapBridged: undefined },
       });
+    }
+  }
+
+  // A room that followed its walls and lost its loop (a wall pulled off the
+  // corner) keeps following over the gap, as long as the bridged loop is
+  // still that room: its label inside, about its size. Never a new room.
+  const freed = new Set<string>();
+  const lost = rooms.filter((r) => isBound(r) && !faceOfRoom.has(r.id) && !losers.some((l) => l.room.id === r.id));
+  if (lost.length) {
+    const taken = new Set(faceOfRoom.values());
+    const bridged = getBridgedFaces(shapes, planId).filter(
+      (f) => f.bridged && faceAreaM2(f) >= MIN_ROOM_M2 && ![...taken].some((t) => pointInPolygon(f.centroid, t.points))
+    );
+    for (const room of lost) {
+      const points = pointsOf(room);
+      const c = centroidOf(points);
+      const before = polygonArea(points);
+      const face = bridged.find((f) => {
+        if (!pointInPolygon(c, f.points)) return false;
+        const ratio = before > 0 ? Math.min(before, Math.abs(f.innerArea)) / Math.max(before, Math.abs(f.innerArea)) : 0;
+        return ratio >= 0.6;
+      });
+      if (face) {
+        bridged.splice(bridged.indexOf(face), 1);
+        faceOfRoom.set(room.id, face);
+        if (!polygonsEqual(points, face.inner) || !room.metadata?.gapBridged || room.metadata?.detached) {
+          update(room, {
+            coordinates: { points: face.inner },
+            area: parseFloat(faceAreaM2(face).toFixed(2)),
+            metadata: { ...room.metadata, detached: undefined, boundToWalls: true, gapBridged: true },
+          });
+        }
+      } else if (!reshapeOnly && (room.roomId || !room.metadata?.autoDetected)) {
+        // Too far apart to bridge: the room says so (free, with its gap shown)
+        // instead of standing as a bound room nothing moves any more.
+        update(room, {
+          metadata: { ...room.metadata, boundToWalls: false, autoDetected: undefined, gapBridged: undefined, detached: undefined },
+        });
+        freed.add(room.id);
+      }
     }
   }
 
@@ -247,7 +292,7 @@ export function buildRoomReconcilePatches(
 
   // Auto-rooms whose loop vanished without merging → flag detached (keep the shape).
   for (const room of rooms) {
-    if (faceOfRoom.has(room.id) || losers.some((l) => l.room.id === room.id)) continue;
+    if (faceOfRoom.has(room.id) || freed.has(room.id) || losers.some((l) => l.room.id === room.id)) continue;
     if (room.metadata?.autoDetected && !room.metadata?.detached) {
       update(room, { metadata: { ...room.metadata, detached: true } });
     }

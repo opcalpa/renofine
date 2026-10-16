@@ -55,7 +55,7 @@ export function buildFreeRoomFollowPatches(patches: Patch[], shapes: FloorMapSha
 
   const out: Patch[] = [];
   for (const room of shapes) {
-    if (room.type !== 'room' || isBound(room)) continue;
+    if (room.type !== 'room' || isBound(room) || room.metadata?.manualShape) continue;
     const points = pointsOf(room);
     if (points.length < 3) continue;
     let changed = false;

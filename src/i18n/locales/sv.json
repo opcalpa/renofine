@@ -2590,7 +2590,17 @@
       "closeHint": "Väggänden vid den röda punkten flyttas till nästa vägg, så sluter väggarna rummet.",
       "close": "Stäng glappet ({{mm}} mm)",
       "boundary": "Lägg en rumsgräns över glappet ({{mm}} mm)",
-      "boundaryHint": "En rumsgräns, ingen vägg, läggs över glappet så att rummet sluts och följer väggarna."
+      "boundaryHint": "En rumsgräns, ingen vägg, läggs över glappet så att rummet sluts och följer väggarna.",
+      "extend": "Förläng väggen till väggen ({{mm}} mm)",
+      "extendHint": "Väggen vid den röda punkten växer rakt fram tills den möter nästa vägg, så sluter väggarna rummet.",
+      "bridgedLabel": "glapp i väggarna",
+      "release": "Forma golvytan för hand",
+      "releaseHint": "Rummet slutar följa väggarna och får hörn att dra i. Ytan blir det du ritar.",
+      "released": "Rummet har nu en egen form. Dra i hörnen.",
+      "follow": "Låt golvytan följa väggarna",
+      "followHint": "Rummet tar formen av väggarna runt det igen.",
+      "followFailed": "Inga slutna väggar runt rummet. Stäng glappet först.",
+      "manualLabel": "egen form"
     },
     "drawingImport": {
       "title": "Ladda upp en ritning",

@@ -19,6 +19,8 @@ import { mmToWorld, worldToMm } from '../core/units';
 
 /** Gaps up to this are a drawing slip: closed by moving the ends together. */
 export const CLOSE_GAP_MM = 150;
+/** A wall end stopping this short of another wall is grown straight on to it (Carl's 315 mm). */
+export const EXTEND_GAP_MM = 500;
 /** How far outside a room's outline a loose end may lie and still be its gap. */
 const NEAR_ROOM_MM = 300;
 
@@ -29,12 +31,18 @@ export interface RoomGap {
   mm: number;
   /** The wall changes that close it, or null when it is too wide to be a slip. */
   close: ShapeUpdateParams[] | null;
+  /** 'extend': one wall grows on to the next; 'close': two ends meet. */
+  kind?: 'extend' | 'close';
+  /** The room still follows its walls, over this gap. */
+  bridged?: boolean;
 }
 
 type WallEnd = { wall: FloorMapShape; end: 'start' | 'end'; at: Point };
 
 const pointsOf = (s: FloorMapShape): Point[] => (s.coordinates as { points?: Point[] })?.points ?? [];
 const isBound = (r: FloorMapShape) => !!(r.metadata?.boundToWalls || r.metadata?.autoDetected);
+/** Shaped by hand on purpose ("Lossa från väggarna"): no gap to show, its corners are its own. */
+export const isManualRoom = (r: FloorMapShape) => !!r.metadata?.manualShape;
 
 function distToSegment(p: Point, a: Point, b: Point): { d: number; at: Point; t: number } {
   const dx = b.x - a.x, dy = b.y - a.y;
@@ -48,6 +56,17 @@ function distToOutline(p: Point, poly: Point[]): number {
   let best = Infinity;
   for (let i = 0; i < poly.length; i++) best = Math.min(best, distToSegment(p, poly[i], poly[(i + 1) % poly.length]).d);
   return best;
+}
+
+/** Where the ray from `p` along `dir` crosses the segment a→b, ahead of `p`. */
+function rayHit(p: Point, dir: Point, a: Point, b: Point): { at: Point; d: number } | null {
+  const ex = b.x - a.x, ey = b.y - a.y;
+  const det = dir.x * ey - dir.y * ex;
+  if (Math.abs(det) < 1e-9) return null;
+  const d = ((a.x - p.x) * ey - (a.y - p.y) * ex) / det;
+  const u = ((a.x - p.x) * dir.y - (a.y - p.y) * dir.x) / det;
+  if (d <= 0 || u <= 0 || u >= 1) return null;
+  return { at: { x: p.x + dir.x * d, y: p.y + dir.y * d }, d };
 }
 
 const lineOf = (w: FloorMapShape) => w.coordinates as LineCoordinates;
@@ -84,7 +103,8 @@ export function looseEnds(shapes: FloorMapShape[], planId: string | null): WallE
 
 /** The gap that keeps a free room from following its walls, if there is one near it. */
 export function roomGap(room: FloorMapShape, shapes: FloorMapShape[], planId: string | null): RoomGap | null {
-  if (room.type !== 'room' || isBound(room)) return null;
+  if (room.type !== 'room' || isManualRoom(room) || (isBound(room) && !room.metadata?.gapBridged)) return null;
+  const bridged = !!room.metadata?.gapBridged;
   const outline = pointsOf(room);
   if (outline.length < 3) return null;
   const near = looseEnds(shapes, planId).filter(
@@ -100,14 +120,21 @@ export function roomGap(room: FloorMapShape, shapes: FloorMapShape[], planId: st
       if (!pair || d < pair.d) pair = { a: near[i], b: near[k], d };
     }
   }
-  // One end stopping short of a wall: the nearest point on another wall's centreline.
-  let short: { e: WallEnd; at: Point; d: number } | null = null;
+  // One end stopping short of a wall: straight on along its own wall to the
+  // other's centre line when that is near, else the nearest point on it.
+  let short: { e: WallEnd; at: Point; d: number; straight: boolean } | null = null;
   for (const e of near) {
+    const own = lineOf(e.wall);
+    const far = e.end === 'start' ? { x: own.x2, y: own.y2 } : { x: own.x1, y: own.y1 };
+    const L = Math.hypot(e.at.x - far.x, e.at.y - far.y) || 1;
+    const dir = { x: (e.at.x - far.x) / L, y: (e.at.y - far.y) / L };
     for (const o of shapes) {
       if (o.type !== 'wall' || o.id === e.wall.id || (planId && o.planId && o.planId !== planId)) continue;
       const c = lineOf(o);
       const hit = distToSegment(e.at, { x: c.x1, y: c.y1 }, { x: c.x2, y: c.y2 });
-      if (!short || hit.d < short.d) short = { e, at: hit.at, d: hit.d };
+      const ray = rayHit(e.at, dir, { x: c.x1, y: c.y1 }, { x: c.x2, y: c.y2 });
+      const pick = ray && ray.d <= hit.d * 1.5 ? { at: ray.at, d: ray.d, straight: true } : { at: hit.at, d: hit.d, straight: false };
+      if (!short || pick.d < short.d) short = { e, ...pick };
     }
   }
 
@@ -124,13 +151,23 @@ export function roomGap(room: FloorMapShape, shapes: FloorMapShape[], planId: st
     return {
       ends: [pair.a.at, pair.b.at],
       mm: Math.round(worldToMm(pair.d)),
-      close: pair.d <= limit ? [moveEnd(grow.wall, grow.end, stay.at)] : null,
+      close: pair.d <= mmToWorld(EXTEND_GAP_MM) ? [moveEnd(grow.wall, grow.end, stay.at)] : null,
+      kind: 'close',
+      bridged,
     };
   }
   if (short) {
-    return { ends: [short.e.at], mm: Math.round(worldToMm(short.d)), close: short.d <= limit ? [moveEnd(short.e.wall, short.e.end, short.at)] : null };
+    const mm = Math.round(worldToMm(short.d));
+    // Two points either way: a gap too far to grow over still gets a room boundary across it.
+    return {
+      ends: [short.e.at, short.at],
+      mm,
+      close: short.d <= mmToWorld(EXTEND_GAP_MM) ? [moveEnd(short.e.wall, short.e.end, short.at)] : null,
+      kind: short.d <= limit ? 'close' : 'extend',
+      bridged,
+    };
   }
-  return { ends: [near[0].at], mm: 0, close: null };
+  return { ends: [near[0].at], mm: 0, close: null, bridged };
 }
 
 /**
@@ -138,6 +175,7 @@ export function roomGap(room: FloorMapShape, shapes: FloorMapShape[], planId: st
  * follow, so its own corners are what shape it, and they get grips.
  */
 export function isWallFreeRoom(room: FloorMapShape, shapes: FloorMapShape[], planId: string | null): boolean {
+  if (room.type === 'room' && isManualRoom(room)) return true;
   if (room.type !== 'room' || isBound(room)) return false;
   const outline = pointsOf(room);
   if (outline.length < 3) return false;
