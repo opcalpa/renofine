@@ -15220,6 +15220,33 @@ Villan tappar 5 rum, men de låg i fel skala (ytor ×0,56). Unit +5 (`scaleSugge
 gröna knappen, golden 49/49, importspecarna gröna. Fynd under bygget ⇒ `import-gate-findings-2026-10-16`.
 
 ---
+id: blind-review-gate-2026-10-16
+status: todo
+priority: P1
+tags: [floorplanner, import, blind-granskning, pelare-basal]
+created: 2026-10-16
+---
+## Blind granskning av grinden (16 okt): vägen dit, AI-kalkeringen som skär rum, och en demo som visar privata filer
+
+Granskaren fick bara önskan "få in mäklarens PDF så rummen blir rätt" + appen på :5002, Peab 02 och Riksbyggen 04.
+Grinden höll: 02 sa "Linjerna ger bara 20 av 50 m²…" och den gröna knappen gav 4 namngivna rum; 04 sa ärligt att
+den blir underlag. Rättat direkt: underlagspanelen sa "Jag hittar inga linjer" efter att dialogen läst linjer, och
+visade filnamnet som .png. Kvar, i ordning:
+1. **AI-kalkeringen (Rita av den, rum för rum) skär sönder befintliga rum** — P0-känsla. Steg 2 "9 väggar" la ett
+   3×2-rutnät som delade en tidigare imports KÖK/VARD.RUM från 30 till 3,9 m². Ångra räddade. Väggar från en
+   kalkering får aldrig dela rum som inte hör till den.
+2. **AI-kalkeringen på 04 utan skala:** 7 rum med rätt namn men 1/8 av ytan, rutnät som inte följer väggarna; "Ja,
+   behåll" är grön även då. Skalan finns på bladet (1:100) men följer inte med när PDF:en blir lager.
+3. **Demoprojektets filer syns i underlagsväljaren:** bland annat "…Furusundsgatan 14-Layout.pdf", kvitton och en
+   handskiss, i ett publikt demo. Carls beslut om de ska bort ur demot (se `feedback_demo_visibility_rule`).
+4. **Vägen till ritverktyget:** tipsrutor nämner "Planering-fliken", "underflikarna" och "Planritning" som inte finns
+   (menyn säger Yta → Ritning); "Ladda upp en ritning" hittas bara genom hovring.
+5. **Peab 02 som bild:** WC 2,3 m² mot 5, kök 30 mot 25 (hall/KPR slukad), lösa väggstumpar, inga dörrar; underlagets
+   rumstexter krockar med de nya etiketterna; legenden summerar demoplanen och importen (93,8 m²).
+6. **Fyra toasts samtidigt** efter "Lägg in 4 rum som förslag". Underlaget i demot hamnar under demoplanens färgade rum
+   eller ovanpå en tidigare import i stället för bredvid.
+
+---
 id: import-gate-findings-2026-10-16
 status: todo
 priority: P2
