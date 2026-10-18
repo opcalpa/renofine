@@ -88,6 +88,7 @@ export async function readPageAsPicture(
   const rooms = picture.rooms.map((r) => ({
     points: r.points,
     areaMm2: r.m2 * 1e6,
+    ...(r.unnamed ? {} : { name: r.name }),
     ...(roomTypeFromName(r.name) === 'balcony' ? { kind: 'balcony' as const } : {}),
   }));
   const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');

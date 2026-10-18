@@ -3057,6 +3057,9 @@
     "underlayFromProject": "From the project's files",
     "imageAddedTrace": "\"{{name}}\" added — set the scale with Calibrate scale before you draw",
     "trace": {
+      "allCutRooms": "These walls would run straight through rooms you already have, so they were not added.",
+      "someCutRooms_one": "{{count}} wall would run straight through a room you already have and was not added.",
+      "someCutRooms_other": "{{count}} walls would run straight through rooms you already have and were not added.",
       "title": "Trace the drawing",
       "description": "One step at a time. You see the result on the canvas before saying yes to the next.",
       "analyzing": "Reading the drawing…",

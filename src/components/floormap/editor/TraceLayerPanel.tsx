@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute, transaction } from './core/commands';
+import { cutsRoom, foreignRooms } from './geometry/foreignRooms';
 import { getShapes, undo } from './core/executor';
 import { analyzeLayer, type TraceResult, type TraceStageId } from '@/services/traceLayer';
 import { StageStep } from './StageStep';
@@ -146,8 +147,19 @@ export const TraceLayerPanel = () => {
     if (!stage || stage.shapes.length === 0) return;
     const before = new Set(getShapes().map((s) => s.id));
     const tag = stage.shapes[0]?.metadata ?? {};
+    // Walls the trace brings never cut through rooms that were on the plan before it.
+    const planId = useFloorMapStore.getState().currentPlanId;
+    const theirs = foreignRooms(getShapes(), planId, (s) => s.metadata?.traceId === tag.traceId);
+    const placed = stage.shapes.filter((s) => s.type !== 'wall' || !cutsRoom(s, theirs));
+    const skipped = stage.shapes.length - placed.length;
+    if (placed.length === 0) {
+      toast.info(t('floormap.trace.allCutRooms', 'Väggarna här skulle gå tvärs genom rum du redan har, så de lades inte in.'));
+      setApplied(false);
+      setIndex((i) => i + 1);
+      return;
+    }
     transaction(label(stage.id), () => {
-      for (const shape of stage.shapes) {
+      for (const shape of placed) {
         execute('shape.add', { shape });
       }
       // Walls that close a loop make auto-rooms. They belong to this trace
@@ -170,6 +182,9 @@ export const TraceLayerPanel = () => {
         });
       }
     });
+    if (skipped > 0) {
+      toast.info(t('floormap.trace.someCutRooms', '{{count}} väggar skulle gå tvärs genom rum du redan har och lades inte in.', { count: skipped }));
+    }
     setApplied(true);
   };
 

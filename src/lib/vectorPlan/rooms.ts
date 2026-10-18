@@ -41,6 +41,8 @@ export interface DetectedRoom {
   /** Interior outline, mm, clockwise in canvas space. */
   points: Point[];
   areaMm2: number;
+  /** The room's name when the reader already knows it (the picture path grows each room from its name). */
+  name?: string;
   /** Outside the facade, open to the outside on most of its edge. */
   kind?: 'balcony';
 }

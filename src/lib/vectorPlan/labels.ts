@@ -79,7 +79,7 @@ function insidePolygon(p: Point, poly: Point[]): boolean {
  * label is the open plan the architect drew as one space: "Kök/vardagsrum".
  */
 export function nameRooms(
-  rooms: { points: Point[]; kind?: 'balcony' }[],
+  rooms: { points: Point[]; kind?: 'balcony'; name?: string }[],
   labels: RoomLabel[],
   mmPerUnit: number,
   fallback: (n: number, kind?: 'balcony') => string,
@@ -92,7 +92,10 @@ export function nameRooms(
     const hasKitchen = inside.some((l) => /^kök$/iu.test(l.text));
     const hasLiving = inside.some((l) => /vardagsrum/iu.test(l.text));
     let name: string;
-    if (hasKitchen && hasLiving) {
+    if (room.name) {
+      // Grown from this name: matching the labels again can miss (the seed lies outside what grew).
+      name = room.name;
+    } else if (hasKitchen && hasLiving) {
       name = 'Kök/vardagsrum';
     } else if (inside.length) {
       const best = [...inside].sort(

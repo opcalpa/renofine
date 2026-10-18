@@ -15252,6 +15252,10 @@ visade filnamnet som .png. Kvar, i ordning:
 6. **Fyra toasts samtidigt** efter "Lägg in 4 rum som förslag". Underlaget i demot hamnar under demoplanens färgade rum
    eller ovanpå en tidigare import i stället för bredvid.
 
+**18 okt (arbetshästen):** punkt 1 KLAR: avritningens väggar som skulle gå tvärs genom ett rum som inte hör till
+avritningen läggs inte in (`geometry/foreignRooms.ts` `cutsRoom`: punkter på 25/50/75 % längs väggen mer än halva
+tjockleken + 150 mm in i ett främmande rum), toast säger hur många. Unit `foreignRooms.test.ts`. Kvar: 2–6 (3 = Carls
+beslut om demofilerna).
 ---
 id: blind-review-stages-2026-10-16
 status: todo
@@ -15275,6 +15279,10 @@ fungerade: rummen kom direkt, "Nej, ångra steget" tog väggarna och lämnade ru
 5. **AI-kalkeringen (Bara som underlag → Rita av):** 3 rum på 0,5–0,8 m² ovanpå demons rum; "Klart. Kontrollera
    måtten" fast inget lades in; ett försök slutade i en helsidessnurra och tomt underlag (400 i konsolen).
 6. Teckenförklaringen summerar demoplan + import (103,5 m²); "Dela rum" radbryts; Ny ritmotor-märket glider över ritytan.
+**18 okt (arbetshästen):** punkt 1 KLAR: bildvägen skickar rummets namn med (`DetectedRoom.name`), `nameRooms` tar det
+före etikettmatchningen (unit `nameRoomsKnown.test.ts`); Peab 89 som bild ger nu SOVRUM, KÖK, WC… i planen. Punkt 3
+KLAR: rummen passas ovanför etapp-panelen (`fitViewTo(…, STAGES_PANEL_PX)`). "Dela rum" radbryts inte längre
+(markeringsraden `w-max`, 16 okt). Kvar: 2, 4, 5 (AI-kalkeringens tomma "Klart"), legenden som summerar demo + import.
 
 ---
 id: import-gate-findings-2026-10-16

@@ -2416,6 +2416,12 @@
     "underlayFromProject": "Ur projektets filer",
     "imageAddedTrace": "\"{{name}}\" tillagd — sätt skalan med Kalibrera skala innan du ritar",
     "trace": {
+      "allCutRooms": "Väggarna här skulle gå tvärs genom rum du redan har, så de lades inte in.",
+      "someCutRooms_one": "{{count}} vägg skulle gå tvärs genom ett rum du redan har och lades inte in.",
+      "someCutRooms_other": "{{count}} väggar skulle gå tvärs genom rum du redan har och lades inte in.",
+      "allCutRooms": "Väggarna här skulle gå tvärs genom rum du redan har, så de lades inte in.",
+      "someCutRooms_one": "{{count}} vägg skulle gå tvärs genom ett rum du redan har och lades inte in.",
+      "someCutRooms_other": "{{count}} väggar skulle gå tvärs genom rum du redan har och lades inte in.",
       "title": "Rita av ritningen",
       "description": "Ett steg i taget. Du ser resultatet på canvasen innan du säger ja till nästa.",
       "analyzing": "Läser ritningen…",

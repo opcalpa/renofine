@@ -45,7 +45,7 @@ import type { ElKind, ElReading } from '@/lib/vectorPlan/symbols';
 import { countElectrical, electricalShapes, readSheetElectrical } from './electricalImport';
 import i18n from '@/i18n/config';
 import { RAILING_HEIGHT_MM } from '../utils/wallKind';
-import { roomGap } from './geometry/roomGaps';
+import { CLOSE_GAP_MM, roomGap } from './geometry/roomGaps';
 
 const WALL_HEIGHT_MM = 2700;
 
@@ -355,7 +355,8 @@ function planVectorImport(opts: VectorImportOptions) {
 
   const placeRooms = () => {
     transaction(opts.undoLabel, () => commit(opts.undoLabel, adds([...layer, ...rooms])));
-    fitViewTo([...layer, ...rooms, ...walls]);
+    // The stages panel lies over the bottom of the canvas: frame the plan above it.
+    fitViewTo([...layer, ...rooms, ...walls], STAGES_PANEL_PX);
   };
   const detailCount = details(true).length;
   const stages: ImportStage[] = [
@@ -467,13 +468,16 @@ function fixtureShapes(
 }
 
 /** Frame the new plan, the same fit the zoom cluster's "Anpassa till ritningen" uses. */
-function fitViewTo(shapes: FloorMapShape[]) {
+function fitViewTo(shapes: FloorMapShape[], reserveBottom = 0) {
   const canvas = document.querySelector<HTMLElement>('[data-testid="editor-v2-canvas"]');
   const width = canvas?.clientWidth || window.innerWidth;
   const height = canvas?.clientHeight || window.innerHeight;
-  const fitted = calculateFitToContent(shapes, width, height);
+  const fitted = calculateFitToContent(shapes, width, Math.max(200, height - reserveBottom));
   if (fitted) useFloorMapStore.getState().setViewState(fitted);
 }
+
+/** Height the stages panel takes at the bottom of the canvas (its card + margin). */
+const STAGES_PANEL_PX = 230;
 
 /** A gap wider than this is open floor, not a passage: left for the person to judge. */
 const MAX_BOUNDARY_MM = 2500;
@@ -494,7 +498,8 @@ function closeImportGaps(roomIds: string[], planId: string | null) {
       if (!room || room.metadata?.boundToWalls) break;
       const gap = roomGap(room, shapes, planId);
       if (!gap) break;
-      if (gap.close) execute('shapes.update', { label: 'Stäng glappet', changes: gap.close });
+      // Only a drawing slip is closed with the walls; anything wider may be a passage, so it gets a boundary.
+      if (gap.close && gap.mm <= CLOSE_GAP_MM) execute('shapes.update', { label: 'Stäng glappet', changes: gap.close });
       else if (gap.ends.length === 2 && gap.mm <= MAX_BOUNDARY_MM) execute('wall.draw', { points: gap.ends, wallKind: 'boundary' });
       else break;
     }
