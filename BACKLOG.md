@@ -15690,3 +15690,20 @@ rummet där det står KORRIDOR på ritningen.
 8. **Vad är frågornas syfte? (Fable, hör ihop med 3.)** Carl: "skapa rum enbart, döpa ytan på ritningen, välja
    rumstyp, eller alltihop?!" Frågesteget saknar ett uttalat syfte. Beslutet ska stå på kortet innan 2–5 byggs.
 Ordning (Carl 18 okt): anteckna detta, avsluta tidigare arbetshästjobb först, ta designfrågorna efter det.
+
+**Gjort 18 okt sen kväll (arbetshästen, ea8ae73c + f0d5e5c8), punkt 1, 6 (delvis) och 7:**
+- Punkt 1/7: markeringen är rummets egen polygon (`geometry/outline.ts`, objekt = sin roterade låda). Resten av planen
+  är dovt grå (Carls idé). Varje fråga zoomar så att rummet fyller ~70 % ovanför panelen (objekt ~25 %, så rummet
+  syns runt). Verifierat på Furusundsgatan: korridoren visas som sitt L.
+- Punkt 6: orsaken är att Furusundsgatan-PDF:en saknar textlager (pdffonts tomt). Orden är ritade som linjer, så
+  läsaren kan inte se KORRIDOR. Texten säger nu "Jag kunde inte läsa något namn här". Kvar att bygga: läsa
+  konturtext med synmodellen (~2 öre per import), se nytt steg nedan.
+- Hittat på vägen: gissningen gav "WC" för badrummet med badkar. Nu styr inredningen i rummet först (badkar ⇒
+  badrum, WC-stol ⇒ WC, köksinredning ⇒ kök), ytan sedan.
+- Hittat på vägen, värre: golvytan visade 120,7 m² mot 90,3. Kök/vardagsrum tog en vägglinga som också omsluter
+  korridor och hallar (väggar som inte möts) och växte från 40 till 70 m², ovanpå grannrummen. roomReconciler steg A:
+  ett rum som inte redan följer väggar tar inte en linga med flera rums mittpunkter, och en sådan linga blir inget
+  nytt rum. Unit 317, golden 49/49, rums- och importsviterna 21/21.
+- **Nästa steg för punkt 6:** en PDF utan textlager ⇒ rendera sidan och låt synmodellen läsa rumsnamnen med läge
+  (samma väg som `run-picture-import --ask`). Ett beslut om kostnad (Carl/Fable): alltid, eller bara när
+  frågorna annars blir fler än X?
