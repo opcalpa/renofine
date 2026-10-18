@@ -15723,3 +15723,43 @@ Ordning (Carl 18 okt): anteckna detta, avsluta tidigare arbetshästjobb först, 
 - **Nästa steg för punkt 6:** en PDF utan textlager ⇒ rendera sidan och låt synmodellen läsa rumsnamnen med läge
   (samma väg som `run-picture-import --ask`). Ett beslut om kostnad (Carl/Fable): alltid, eller bara när
   frågorna annars blir fler än X?
+
+**BESLUT 18 okt sen kväll (omdömesmodellen), punkt 8, 3, 2, 4, 5, 6 — i den ordningen, för 8 styr resten:**
+- **8. Vad frågorna är till för.** De fyller i det läsaren inte kunde läsa, så att planen säger samma sak som
+  ritningen. De skapar aldrig rum (rummen finns redan när frågorna kommer) och frågar aldrig om något som redan är
+  känt. Ett rum kan sakna tre saker: *namn* (vad ritningen kallar det), *sort* (vilka regler som gäller: våtrum,
+  kök) och *form* (vilken yta det täcker). En fråga per rum täcker namn + sort; formen rättas via en länk i samma
+  rad (punkt 4). Inredning: bara sorten. Texten "Vad är det här för rum?" står kvar; raden under säger vad svaret
+  gör: "Namnet och sorten hamnar på rummet."
+- **3. Namn mot sort.** Chippen betyder SORT. Namnet blir chippets ord om man inte skriver ett eget. Ett namnfält
+  ligger i samma rad som chippen, tomt med platshållaren "Eget namn, t.ex. Korridor". Chip = svar och nästa fråga
+  (den snabba vägen, Enter som i dag). Skrivet namn + Enter = svar med det namnet; sorten tas ur namnet med samma
+  regel som rumsposten redan använder (`roomTypeOf`: "Korridor" ⇒ hall), annars gissningen. Skrivet namn och sedan
+  ett chip ⇒ chippet sätter sorten, namnet står kvar. Båda vägarna ger `{name, roomType}`; dubblettnamn får suffix
+  som i dag.
+- **2. Bläddra.** Fortfarande EN fråga i taget, aldrig en lista eller punkter för varje fråga (det är gränsen mot
+  ett formulär). En liten länk "‹ Föregående" till vänster om räknaren. Tillbaka ångrar ingenting: frågan visas
+  med svaret ifyllt (valt chip mörkt, namnfältet ifyllt, eller "hoppade över" i grått), och ett nytt val ersätter
+  svaret med en ny `shape.update` (ett Ångra-steg till). Inga piltangenter (de knuffar markeringen på ritytan).
+  Frågelistan räknas ut när panelen öppnas och hålls intakt under körningen, så index bakåt alltid finns.
+- **4. Rätta formen.** INGEN pensel: en ny mekanism som ger former inget verktyg kan rita för hand (bryter "import
+  bygger bara det man kan rita själv") och inte hör till arkitektens ritspråk. Rättningen ÄR det medvetna undantaget
+  från 16 okt: länken "Formen är fel" i frågeraden gör samma sak som "Forma golvytan för hand" (`manualShape`),
+  rummet får hörngrepp och etiketten "egen form", panelen står kvar med knappen "Klar med formen ›" som går
+  vidare. Tillägg som gör det användbart: hörngreppen snäpper mot väggarnas insida och ändar (`wallLineSnap`), det
+  som 16 okt lämnade ogjort. Den riktiga rättningen av ett bundet rum är fortfarande en vägg (15 okt: formen ÄR
+  väggarna), och "Låt golvytan följa väggarna" binder om när väggarna är fixade. Obs: det värsta fallet Carl såg
+  (köket svalde hallarna) var en reconciler-bugg, rättad 18 okt (ea8ae73c), så behovet är mindre än det såg ut.
+- **5. Uppladdningsdialogen.** Dialogen bekräftar ingen lista alls. Gränsen: dialogen = *filen, skalan och var*
+  (ny plan / bredvid / bara golv); ritytan = *vad som hittades*, sort för sort, över ritningen, sedan frågorna.
+  Skalraden stannar som dialogens enda bedömning ("1:100 — 9 rum, 90 m²", plus "ritningen säger 92 m²" när en yta
+  står skriven), för den går att bedöma utan ritningen i huvudet. Knappen säger vad som händer: "Visa på planen"
+  i stället för "Lägg in 9 rum, 56 väggar och 27 objekt". Etapp-panelen får rummen som första steg med en
+  uttalad fråga ("9 rum ligger över ritningen. Stämmer de?" [Ja, visa väggarna] [Nej: fel skala] [Ta bort allt])
+  innan väggsteget; säker import sveper som förut. Ingen miniatyr i dialogen: ritytan gör samma sak bättre, och
+  en mekanism per betydelse.
+- **6. Synmodellen.** Ja, alltid när PDF:en saknar textlager OCH rum blev namnlösa: ett anrop per import, bara den
+  sida som importeras (~2 öre; åtta frågor färre är värt hundra gånger det). Kräver en edge-funktion ⇒ deploy ⇒
+  dagjobb med Carl, inte natt. Tills dess står texten "Jag kunde inte läsa något namn här".
+Byggordning: 2+3 (en vända i `ImportQuestionsPanel`/`importQuestions.ts`) → 5 (`VectorImportDialog` +
+`ImportStagesPanel`) → 4 (rör rumsredigeringen; sist, Carl kan stoppa den på morgonen) → 6 (dag).
