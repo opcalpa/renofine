@@ -7,11 +7,11 @@
  */
 
 import React from 'react';
-import { Line, Circle, Rect, Text, Group } from 'react-konva';
+import { Line, Circle, Rect, Text, Group, Shape } from 'react-konva';
 import { useEditorUiStore, Measurement, SnapGuideLine } from '../state/uiStore';
 import { formatWorldAsMm } from '../core/units';
 import { useFloorMapStore } from '../../store';
-import { shapeBounds } from '../geometry/bounds';
+import { shapeOutline } from '../geometry/outline';
 
 /** A finished measure-tool distance: line, end ticks, centered mm badge. */
 const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> = ({ m, px }) => {
@@ -144,6 +144,9 @@ const GLYPH_COLORS: Record<string, string> = {
   ortho: '#2563eb',
 };
 
+/** The plan around what the import asks about: muted, still readable. */
+const ASKED_VEIL = 'rgba(75, 85, 99, 0.28)';
+
 export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
   const draftPoints = useEditorUiStore((s) => s.draftPoints);
   const draftCursor = useEditorUiStore((s) => s.draftCursor);
@@ -156,7 +159,7 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
   const measurements = useEditorUiStore((s) => s.measurements);
   const questionTarget = useEditorUiStore((s) => s.questionTarget);
   const asked = useFloorMapStore((s) => (questionTarget ? s.shapes.find((sh) => sh.id === questionTarget) : undefined));
-  const askedBounds = asked ? shapeBounds(asked) : null;
+  const askedOutline = asked ? shapeOutline(asked) : null;
 
   const px = (n: number) => n / zoom;
 
@@ -276,20 +279,34 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
         )
       )}
 
-      {/* What the import is asking about: a dashed frame around it. */}
-      {askedBounds && (
-        <Rect
-          x={askedBounds.minX - px(6)}
-          y={askedBounds.minY - px(6)}
-          width={askedBounds.maxX - askedBounds.minX + px(12)}
-          height={askedBounds.maxY - askedBounds.minY + px(12)}
-          stroke="#dc2626"
-          strokeWidth={px(2)}
-          dash={[px(6), px(4)]}
-          cornerRadius={px(4)}
-          listening={false}
-          perfectDrawEnabled={false}
-        />
+      {/* What the import is asking about: the rest of the plan greyed, the thing itself outlined. */}
+      {askedOutline && (
+        <>
+          <Shape
+            sceneFunc={(ctx) => {
+              const far = px(1e5);
+              const [first] = askedOutline;
+              ctx.beginPath();
+              ctx.rect(first.x - far, first.y - far, far * 2, far * 2);
+              ctx.moveTo(first.x, first.y);
+              for (const p of askedOutline.slice(1)) ctx.lineTo(p.x, p.y);
+              ctx.closePath();
+              ctx._context.fillStyle = ASKED_VEIL;
+              ctx._context.fill('evenodd');
+            }}
+            listening={false}
+            perfectDrawEnabled={false}
+            name="import-question-veil"
+          />
+          <Line
+            points={askedOutline.flatMap((p) => [p.x, p.y])}
+            closed
+            stroke="#dc2626"
+            strokeWidth={px(1.5)}
+            listening={false}
+            perfectDrawEnabled={false}
+          />
+        </>
       )}
 
       {/* Opening placement ghost */}

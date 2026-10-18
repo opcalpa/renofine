@@ -2619,7 +2619,7 @@
       "hideOne": "Dölj på planen"
     },
     "importQuestions": {
-      "room": "Vad är det här för rum? Ritningen säger inte.",
+      "room": "Vad är det här för rum? Jag kunde inte läsa något namn här.",
       "fixture": "Vad står här?",
       "washer": "Tvättmaskin",
       "shower": "Dusch",

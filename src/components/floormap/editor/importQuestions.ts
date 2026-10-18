@@ -51,6 +51,29 @@ function roomGuess(areaM2: number, narrowMm: number): RoomType {
   return 'living';
 }
 
+/** What stands in a room says more than its size: a bathtub makes a bathroom of 3.9 m². */
+const ROOM_BY_FURNISHING: { room: RoomType; kinds: string[]; objects: string[] }[] = [
+  { room: 'bathroom', kinds: ['bathtub'], objects: ['plumbing_bathtub', 'plumbing_shower'] },
+  { room: 'wc', kinds: ['toilet'], objects: ['plumbing_toilet'] },
+  { room: 'kitchen', kinds: ['kitchen_unit'], objects: ['base_cabinet', 'dishwasher', 'stove_4burner'] },
+];
+
+function furnishingGuess(room: FloorMapShape, shapes: FloorMapShape[]): RoomType | null {
+  const pts = pointsOf(room);
+  const inside = shapes.filter((s) => {
+    if (s.type === 'room' || s.type === 'wall') return false;
+    const at = centreOf(s);
+    return !!at && pointInPolygon(at, pts);
+  });
+  for (const rule of ROOM_BY_FURNISHING) {
+    const hit = inside.some(
+      (s) => rule.kinds.includes(s.metadata?.fixtureKind as string) || rule.objects.includes(s.metadata?.unifiedObjectId as string),
+    );
+    if (hit) return rule.room;
+  }
+  return null;
+}
+
 /** What a fixture can be, by the kind of room it stands in. Library object ids. */
 const FIXTURE_CHOICES: Record<'wet' | 'kitchen' | 'other', { id: string; key: string; fallback: string }[]> = {
   wet: [
@@ -100,12 +123,12 @@ export function questionsFor(importId: string, shapes: FloorMapShape[]): ImportQ
     const pts = pointsOf(room);
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
     const narrow = worldToMm(Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)));
-    const guess = roomGuess(room.area ?? 0, narrow);
+    const guess = furnishingGuess(room, shapes) ?? roomGuess(room.area ?? 0, narrow);
     const order = [guess, ...ROOM_CHOICES.filter((c) => c !== guess)];
     out.push({
       shapeId: room.id,
       kind: 'room_name',
-      text: t('floormap.importQuestions.room', 'Vad är det här för rum? Ritningen säger inte.'),
+      text: t('floormap.importQuestions.room', 'Vad är det här för rum? Jag kunde inte läsa något namn här.'),
       choices: order.map((id) => ({ id, label: t(`roomTypes.${id}`, id) })),
     });
   }

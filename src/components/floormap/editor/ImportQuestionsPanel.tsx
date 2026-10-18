@@ -15,6 +15,8 @@ import { answer, pendingQuestions, skip, type ImportQuestion } from './importQue
 
 /** After this many of the reader's own guesses in a row, the rest are offered as they are. */
 const AGREED_IN_A_ROW = 3;
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 8;
 
 /** Open the newest import's questions, if it left any. */
 export function openImportQuestions(): void {
@@ -22,18 +24,26 @@ export function openImportQuestions(): void {
   useEditorUiStore.getState().setImportQuestions(pending);
 }
 
-/** Bring the asked-about shape into view, above the panel, when it is off screen. */
+/** Above the panel, the asked-about thing fills this much of the view; a cupboard still shows its room. */
+const FILL = { room: 0.7, object: 0.25 };
+const PANEL_PX = 170;
+
+/** Zoom and pan so the asked-about shape fills the plan above the panel. */
 function bringIntoView(shapeId: string) {
   const store = useFloorMapStore.getState();
   const shape = store.shapes.find((s) => s.id === shapeId);
   const b = shape && shapeBounds(shape);
   const canvas = document.querySelector<HTMLElement>('[data-testid="editor-v2-canvas"]');
   if (!b || !canvas) return;
-  const { zoom, panX, panY } = store.viewState;
-  const w = canvas.clientWidth, h = canvas.clientHeight - 200;
-  const sx = ((b.minX + b.maxX) / 2) * zoom + panX, sy = ((b.minY + b.maxY) / 2) * zoom + panY;
-  if (sx > 40 && sx < w - 40 && sy > 40 && sy < h - 20) return;
-  store.setViewState({ panX: w / 2 - ((b.minX + b.maxX) / 2) * zoom, panY: h / 2 - ((b.minY + b.maxY) / 2) * zoom });
+  const w = canvas.clientWidth, h = canvas.clientHeight - PANEL_PX;
+  const fill = shape.type === 'room' ? FILL.room : FILL.object;
+  const bw = Math.max(b.maxX - b.minX, 1), bh = Math.max(b.maxY - b.minY, 1);
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((w * fill) / bw, (h * fill) / bh)));
+  store.setViewState({
+    zoom,
+    panX: w / 2 - ((b.minX + b.maxX) / 2) * zoom,
+    panY: h / 2 - ((b.minY + b.maxY) / 2) * zoom,
+  });
 }
 
 export function ImportQuestionsPanel() {

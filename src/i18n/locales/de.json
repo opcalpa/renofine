@@ -1935,7 +1935,7 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
-      "room": "What kind of room is this? The drawing doesn't say.",
+      "room": "Was für ein Raum ist das? Hier konnte ich keinen Namen lesen.",
       "fixture": "What stands here?",
       "washer": "Washing machine",
       "shower": "Shower",
