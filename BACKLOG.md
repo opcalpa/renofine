@@ -13983,6 +13983,8 @@ Visning? Det ger detaljnivån men inte gruppbocken ("bort med all inredning" är
 **Ordning:** efter `import-confirmation-checklist` steg 1 (registret finns då). e2e: `planner-sheets`
 utökas med "bocka av Inredning → inga objekt i furniture/kitchen/… syns, bladet säger Eget urval".
 
+**Carls beslut 18 okt 23:** döp om bladväljaren i toppraden till "Visa: Allt / Planritning / Golv / El"; rutan "Lager" behåller sitt namn. Ingen sammanslagning av Blad + Visning + Lager nu. S-jobb, går i nattkön 18→19 okt. Stänger också punkt 7 i `blind-review-drawing-basics-2026-10-16`.
+
 ---
 id: import-electrical-sheet
 status: done
@@ -15280,6 +15282,15 @@ visade filnamnet som .png. Kvar, i ordning:
 avritningen läggs inte in (`geometry/foreignRooms.ts` `cutsRoom`: punkter på 25/50/75 % längs väggen mer än halva
 tjockleken + 150 mm in i ett främmande rum), toast säger hur många. Unit `foreignRooms.test.ts`. Kvar: 2–6 (3 = Carls
 beslut om demofilerna).
+
+**Carls beslut 18 okt 23, punkt 3:** de privata filerna tas bort ur demoprojektet (finns kvar i hans eget projekt). Görs av Fable-sessionen direkt, SELECT först, revert-SQL sparad.
+**KLART 18 okt 23:25:** sex objekt låg i `projects/00000000-…0001/` i bucket `project-files` (Furusundsgatan 14-Layout.pdf,
+IMG_8101 ×2, IMG_0881 ×2 i comment-images, en skärmbild i "Uppladdade filer"). Ingen rad i task_file_links,
+external_quotes, property_documents, comments.images, direct_messages, inspections, photos eller projects.cover pekade på
+dem, och seed_demo_content nämner dem inte. Alla sex laddades ner till `~/PA/Documents/Projekt/Renofine/Drift/demo-filer-2026-10-18/`
+(storlekar verifierade) innan de togs bort via Storage-API:t; raderna i storage.objects finns som INSERT-skript bredvid
+(`2026-10-18 revert demo-filer storage.objects.sql`, men blobben måste laddas upp igen från kopian). Mappen är tom (0 kvar).
+
 ---
 id: blind-review-stages-2026-10-16
 status: todo
