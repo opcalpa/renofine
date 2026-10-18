@@ -865,3 +865,55 @@ export function detectPlan(
     debug: o.debug ? { w: grid.w, h: grid.h, cellMm: o.cellMm, cells: grid.cells, labels, rawLabels, root: merged, reachable: [...reachable] } : undefined,
   };
 }
+
+/**
+ * The furnishings drawn in a sheet's line work, placed in rooms found some
+ * other way (the picture path grows its rooms out of the rendered page, so the
+ * line reader's own rooms are not there to hold them). Same line preparation
+ * and the same finder as detectPlan; `rooms` and `doors` in mm.
+ *
+ * @param mmPerUnit millimetres per page unit, in the SAME mm the rooms are in
+ */
+export function fixturesInRooms(
+  segments: Segment[],
+  arcs: ArcEnds[],
+  mmPerUnit: number,
+  page: { width: number; height: number },
+  rooms: DetectedRoom[],
+  doors: { x1: number; y1: number; x2: number; y2: number }[] = [],
+  options: DetectOptions = {},
+): Fixture[] {
+  const o = { ...DEFAULTS, ...options };
+  const isFrame = (s: Segment) =>
+    (s.loop !== undefined && s.loop.w > 0.7 * page.width && s.loop.h > 0.7 * page.height) ||
+    Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > 0.9 * Math.min(page.width, page.height);
+  const drawn = segments
+    .filter((s) => !isFrame(s))
+    .map((s) => toLine(s, mmPerUnit))
+    .filter((l): l is Line => l !== null);
+  const lines = dropDimensionLines(drawn, 6 * mmPerUnit);
+  markObjectCopies(lines);
+  const { chains, dashes } = dashChains(lines, o);
+  const found = keepWallLayers(wallStrips(lines, o));
+  const loopBoxes = new Map<NonNullable<Segment['loop']>, { x0: number; y0: number; x1: number; y1: number; layer: string }>();
+  for (const s of segments) {
+    if (!s.loop || isFrame(s)) continue;
+    const b = loopBoxes.get(s.loop) ?? { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity, layer: s.layer };
+    b.x0 = Math.min(b.x0, s.x1, s.x2);
+    b.y0 = Math.min(b.y0, s.y1, s.y2);
+    b.x1 = Math.max(b.x1, s.x1, s.x2);
+    b.y1 = Math.max(b.y1, s.y1, s.y2);
+    loopBoxes.set(s.loop, b);
+  }
+  return findFixtures({
+    lines: [...lines.filter((l) => !dashes.has(l)), ...chains],
+    wallLines: new Set(found.flatMap((f) => [f.line, f.partner])),
+    walls: found.map((f) => f.strip),
+    arcs: arcs.map((a) => ({ x1: a.x1 * mmPerUnit, y1: a.y1 * mmPerUnit, x2: a.x2 * mmPerUnit, y2: a.y2 * mmPerUnit })),
+    loops: [...loopBoxes.values()].map((b) => ({
+      x: b.x0 * mmPerUnit, y: b.y0 * mmPerUnit, w: (b.x1 - b.x0) * mmPerUnit, h: (b.y1 - b.y0) * mmPerUnit, layer: b.layer,
+    })),
+    rooms,
+    doors,
+  });
+}

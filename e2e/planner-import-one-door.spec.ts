@@ -187,6 +187,15 @@ test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och för
   await panel.getByTestId('import-stage-discard').click();
   await expect.poll(() => countShapes(page, 'wall')).toBe(walls);
   expect(await countShapes(page, 'room')).toBe(rooms + found);
+  // The furnishings drawn in the PDF's lines come as their own stage (wardrobes, a basin, appliances), even
+  // though the rooms were read from the picture; only what is recognised, nothing as unknown boxes.
+  await expect(panel.getByTestId('import-stage-details')).toBeVisible();
+  const objects = () => page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.metadata?.isUnifiedObject && s.metadata?.source === 'vector-pdf').map((s) => s.metadata?.fixtureKind as string));
+  await panel.locator('button.bg-primary').click();
+  await expect.poll(async () => (await objects()).length).toBeGreaterThanOrEqual(3);
+  expect(await objects()).not.toContain('object');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-stage-details.png` });
+  await panel.locator('button.bg-primary').click();
   await expect(panel.getByTestId('import-stages-done')).toBeVisible();
 });
 

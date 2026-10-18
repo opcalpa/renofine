@@ -26,6 +26,10 @@ import { scalesFromText } from '../src/lib/vectorPlan/scaleText.ts';
 import { toPlanWalls } from '../src/lib/vectorPlan/planWalls.ts';
 import { readPicturePlan, seedsFromTexts, splitLabel, totalM2FromTexts } from '../src/lib/rasterPlan/picturePlan.ts';
 import { drawnAt } from '../src/lib/rasterPlan/drawn.ts';
+import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
+import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
+import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
+import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -67,6 +71,20 @@ async function askModel(file, W, H) {
   const text = data.content.map((c) => c.text || '').join('');
   const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
   return JSON.parse(json).rooms.map((r) => ({ text: r.name, x: (r.x / 100) * W, y: (r.y / 100) * H }));
+}
+
+/** The sheet's furnishings out of its line work, in the picture's rooms (--fixtures). */
+async function pdfFixtures(file, picture, k, texts) {
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(file)), verbosity: 0 }).promise;
+  const page = await doc.getPage(1);
+  const vp = page.getViewport({ scale: 1 });
+  const lines = removeHatching(extractPageLines(pdfjs.OPS, await page.getOperatorList(), vp, {})).lines;
+  const mmPerPt = k * (DPI / 72);
+  const rooms = picture.rooms.map((r) => ({ points: r.points, areaMm2: r.m2 * 1e6 }));
+  const doors = picture.plan.doors.map((l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k }));
+  const fixtures = fixturesInRooms(lines.segments, lines.arcs, mmPerPt, vp, rooms, doors);
+  const names = picture.rooms.map((r) => (r.unnamed ? undefined : r.name));
+  return { fixtures, classes: classifyFixtures(fixtures, names, texts.map((t) => ({ text: t.text, x: t.x * k, y: t.y * k }))) };
 }
 
 async function pdfTexts(file) {
@@ -112,6 +130,18 @@ for (const file of files) {
     const seed = seeds.find((s) => s.name === r.name);
     const want = seed?.writtenM2 ? ` (skrivet ${seed.writtenM2})` : '';
     console.log(`  ${(r.unnamed ? '? namnlöst' : r.name).padEnd(24)} ${r.m2.toFixed(1).padStart(5)} m²${want}`);
+  }
+
+  if (isPdf && args.includes('--fixtures')) {
+    const { fixtures, classes } = await pdfFixtures(file, picture, k, texts);
+    const byRoom = new Map();
+    fixtures.forEach((fx, i) => {
+      const room = picture.rooms[fx.room];
+      const key = room ? (room.unnamed ? '? namnlöst' : room.name) : '?';
+      byRoom.set(key, [...(byRoom.get(key) ?? []), `${classes[i].label} ${Math.round(Math.max(fx.w, fx.h))}×${Math.round(Math.min(fx.w, fx.h))}`]);
+    });
+    console.log(`  inredning: ${fixtures.length}`);
+    for (const [room, list] of byRoom) console.log(`    ${room.padEnd(22)} ${list.join(', ')}`);
   }
 
   const f = facit[base];

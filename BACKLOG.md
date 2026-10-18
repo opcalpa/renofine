@@ -15154,6 +15154,14 @@ bläck (ska bli 0), namnlösa rum, inredning per plan. e2e: arkitektplan-utan-do
 krockar. **Viktigare:** Peab 07 och 02 gick via LINJELÄSAREN (4 rum 37 m² av 89; 2 rum 20 m² av 50, 1:75 mot bladets
 1:100, kakel → svarta väggklumpar) fast bildvägen ger 9 rum 54 m² / 4 rum 39 m². Stegens regel "linjeläsaren < hälften
 av skriven yta ⇒ bildvägen" (Fable 15 okt) är inte byggd: se `import-misreads-sales-plan-riksbyggen`.
+**Steg 3 KLART 18 okt (arbetshästen).** Felet var enheterna, som mätningen antydde: bildvägens rum ligger i mm via
+px·k, och PDF:ens linjer måste skalas med k·pxPerPt (det backade försöket använde pt·k, 100/72 ≈ 1,39 fel ⇒ ~1 m).
+`fixturesInRooms` (`lib/vectorPlan/rooms.ts`, bredvid `detectPlan`, samma linjeförberedelse och samma `findFixtures`)
+hittar inredningen i bildvägens egna rum; `pictureImport.ts` tar bara med det klassaren känner igen (inte `object`:
+på Riksbyggen 06 var 34 av 42 möbler och balkongmöbler). Mätt med `run-picture-import.mjs --fixtures` på 10 säljplaner
++ Lazuli: köksrader (01), garderober (02, 03, 05, 08), TM/TT som vitvaror i BADRUM (08), WC (04), tvättställ (02, 07);
+måtten är moduler (601×597, 2103×901). Lazulis TM/TT blir "Tvättställ": texterna står bredvid rutorna, inte i dem.
+Vakt: e2e `planner-import-one-door` säljplanen: inredningssteget kommer, ≥ 3 objekt, inga `object`.
 
 ---
 id: cowork-ritning-in-2026-10-16

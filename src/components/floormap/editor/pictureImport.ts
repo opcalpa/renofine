@@ -15,6 +15,8 @@ import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type ScaleSource } f
 import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
+import { fixturesInRooms } from '@/lib/vectorPlan/rooms';
+import { classifyFixtures } from '@/lib/vectorPlan/fixtures';
 
 /** Render resolution: enough for a 1:100 sale plan's walls, light enough to grow rooms on in the tab. */
 const PICTURE_DPI = 100;
@@ -91,6 +93,15 @@ export async function readPageAsPicture(
     ...(r.unnamed ? {} : { name: r.name }),
     ...(roomTypeFromName(r.name) === 'balcony' ? { kind: 'balcony' as const } : {}),
   }));
+  // The furnishings are still lines in the PDF (the rooms just did not close in them). In the picture's
+  // mm: a point is pxPerPt pixels, a pixel k mm. Only what is recognised comes in; an unknown box on a
+  // reading this unsure is a sofa or a table as often as anything to build.
+  const doorsMm = picture.plan.doors.map(line);
+  const found = fixturesInRooms(page.lines.segments, page.lines.arcs, k * pxPerPt, page.lines, rooms, doorsMm);
+  const roomNames = picture.rooms.map((r) => (r.unnamed ? undefined : r.name));
+  const seedTexts = seeds.map((s) => ({ text: s.name, x: s.x * k, y: s.y * k }));
+  const kinds = classifyFixtures(found, roomNames, seedTexts);
+  const fixtures = found.filter((_, i) => kinds[i].kind !== 'object');
   const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
@@ -103,7 +114,7 @@ export async function readPageAsPicture(
         doors: picture.plan.doors.map(line),
         passages: picture.plan.passages.map(line),
         rooms,
-        fixtures: [],
+        fixtures,
         bodies: [],
         drawn: drawnAt(img, k),
       },
