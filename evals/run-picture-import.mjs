@@ -61,6 +61,25 @@ function readPng(file) {
 async function askModel(file, W, H) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error('ANTHROPIC_API_KEY saknas (kör med --env-file=.env.local)');
+  // --pixels: the image's size is stated and the answer is in pixels, and each label's box is asked
+  // for, not only its centre. Percent answers put s4's labels at 70 % of their height (19 Oct).
+  if (args.includes('--pixels')) {
+    const prompt = `This is a floor plan, ${W} × ${H} pixels: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, the title block and the company name. Keep a size written with the room ("Sovrum 1 ca 11 m²", "Bed room 10'x12'") in the label. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${W},${H}) the bottom-right. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}]}`;
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: flag('--model', 'claude-sonnet-5-5'),
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: fs.readFileSync(file).toString('base64') } }, { type: 'text', text: prompt }] }],
+      }),
+    });
+    if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    const text = data.content.map((c) => c.text || '').join('');
+    const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    return JSON.parse(json).rooms.map((r) => ({ text: r.name, x: (r.box[0] + r.box[2]) / 2, y: (r.box[1] + r.box[3]) / 2 }));
+  }
   const prompt = `This is a floor plan: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, the title block and the company name. If an area is written with the room ("Sovrum 1 ca 11 m²"), keep it in the label. For each, give the label text and where the CENTRE of that written label sits, as percent of the image width (x) and height (y), 0–100. Answer with JSON only, nothing else: {"rooms":[{"name":"…","x":12.5,"y":40.0}]}`;
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',

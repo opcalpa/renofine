@@ -7,7 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readPicturePlan, seedsFromTexts, sizeM2, splitLabel, totalM2FromTexts, typicalMmPerPx } from '@/lib/rasterPlan/picturePlan';
-import { mergeSameNamed, seedRooms } from '@/lib/rasterPlan/seeds';
+import { seedRooms } from '@/lib/rasterPlan/seeds';
+import { mergeSameNamed } from '@/lib/rasterPlan/regions';
 import type { RasterImage } from '@/lib/rasterPlan/lines';
 
 /** White paper with a grey ramp along the bottom row, so the ink threshold falls between ink and paper as on a scan. */
