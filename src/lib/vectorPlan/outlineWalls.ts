@@ -125,9 +125,10 @@ function nearFixture(p: Point, fixtures: Fixture[]): boolean {
  * `drawn`, when given, says whether the drawing has a line at a point just
  * outside a room's floor. A read picture grows rooms that meet in open floor
  * (a kitchen open to the hall): only a stretch the drawing actually draws
- * becomes a wall; the rest stays a room boundary without one.
+ * becomes a wall; the rest stays a room boundary without one. It is asked with
+ * the side's direction, so it can tell a line along the side from text beside it.
  */
-export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[], bodies: Point[][] = [], drawn?: (p: Point) => boolean): Seg[] {
+export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[], bodies: Point[][] = [], drawn?: (p: Point, along?: Point) => boolean): Seg[] {
   const added: Seg[] = [];
   for (const raw of rooms) {
     const poly = simplifyRing(raw, SIMPLIFY_MM);
@@ -155,7 +156,7 @@ export function outlineWalls(walls: Seg[], rooms: Point[][], fixtures: Fixture[]
         return walls.some((w) => bandDistance(p, w) <= COVER_SLOP_MM) ||
           added.some((w) => bandDistance(p, w) <= COVER_SLOP_MM) ||
           nearFixture(p, fixtures) ||
-          (drawn !== undefined && !drawn(p));
+          (drawn !== undefined && !drawn(p, u));
       };
       let runStart: number | null = null;
       const flush = (end: number) => {

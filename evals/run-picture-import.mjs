@@ -26,6 +26,7 @@ import { scalesFromText } from '../src/lib/vectorPlan/scaleText.ts';
 import { toPlanWalls } from '../src/lib/vectorPlan/planWalls.ts';
 import { readPicturePlan, seedsFromTexts, splitLabel, totalM2FromTexts } from '../src/lib/rasterPlan/picturePlan.ts';
 import { drawnAt } from '../src/lib/rasterPlan/drawn.ts';
+import { otsu, toGray } from '../src/lib/rasterPlan/lines.ts';
 import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
@@ -105,18 +106,20 @@ async function pdfTexts(file) {
 }
 
 /** Share of a wall's length with ink on the picture across it: a wall the drawing never draws scores low. */
-function inkShare(img, w, k) {
+function inkShare(img, w, k, holes = [], level = 128) {
   const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1, ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
   const half = (w.thicknessMm / 2 + 60) / k;
   let hit = 0, n = 0;
   for (let t = 25; t < L; t += 50) {
+    // A door or a passage in the wall is a gap in the drawing by design.
+    if (holes.some((o) => Math.abs(t - o.t * L) <= o.widthMm / 2 + 50)) continue;
     n++;
     const cx = (w.x1 + ux * t) / k, cy = (w.y1 + uy * t) / k;
     for (let s = -half; s <= half; s += 0.5) {
       const x = Math.round(cx - uy * s), y = Math.round(cy + ux * s);
       if (x < 0 || y < 0 || x >= img.width || y >= img.height) continue;
       const i = (y * img.width + x) * 4;
-      if (0.299 * img.data[i] + 0.587 * img.data[i + 1] + 0.114 * img.data[i + 2] < 128) { hit++; break; }
+      if (0.299 * img.data[i] + 0.587 * img.data[i + 1] + 0.114 * img.data[i + 2] < level) { hit++; break; }
     }
   }
   return n ? hit / n : 1;
@@ -155,9 +158,10 @@ for (const file of files) {
   const ms = Math.round(performance.now() - t0);
   const total = picture.rooms.filter((r) => !/balkong|altan|terrass|uteplats|balcony/iu.test(r.name)).reduce((s, r) => s + r.m2, 0);
 
-  const inkless = walls.filter((w) => inkShare(img, w, k) < 0.6);
+  const level = Math.max(128, otsu(toGray(img)));
+  const inkless = walls.filter((w, i) => inkShare(img, w, k, openings.filter((o) => o.wallIndex === i), level) < 0.6);
   console.log(`SUMMARY|${base}|${picture.rooms.length}|${picture.rooms.filter((r) => !r.unnamed).length}|${Math.round(total)}|${walls.length}|${inkless.length}|${openings.length}|${picture.scale.source}`);
-  console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar · ${Math.round(total)} m² inne (${ms} ms)`);
+  console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar (${picture.plan.doors.length} dörrlinjer, ${picture.plan.passages.length} passager) · ${Math.round(total)} m² inne (${ms} ms)`);
   for (const r of picture.rooms) {
     const seed = seeds.find((s) => s.name === r.name);
     const want = seed?.writtenM2 ? ` (skrivet ${seed.writtenM2})` : '';
@@ -204,6 +208,15 @@ for (const file of files) {
     svg += `<text x="${c.x}" y="${c.y}" font-size="${W / 70}" font-family="sans-serif" text-anchor="middle">${r.unnamed ? '?' : r.name} ${((r.areaPx * k * k) / 1e6).toFixed(1)}</text>`;
   });
   for (const w of walls) svg += `<line x1="${w.x1 / k}" y1="${w.y1 / k}" x2="${w.x2 / k}" y2="${w.y2 / k}" stroke="${inkless.includes(w) ? '#dc2626' : '#111'}" stroke-opacity="0.7" stroke-width="${Math.max(2, w.thicknessMm / k)}"/>`;
+  for (const d of picture.plan.doors) svg += `<line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#2563eb" stroke-width="${W / 400}" stroke-dasharray="${W / 200}"/>`;
+  for (const o of openings) {
+    const w = walls[o.wallIndex];
+    if (!w) continue;
+    const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1, ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+    const cx = w.x1 + (w.x2 - w.x1) * o.t, cy = w.y1 + (w.y2 - w.y1) * o.t, h = o.widthMm / 2;
+    const col = o.kind === 'window' ? '#0891b2' : o.kind === 'passage' ? '#f59e0b' : '#16a34a';
+    svg += `<line x1="${(cx - ux * h) / k}" y1="${(cy - uy * h) / k}" x2="${(cx + ux * h) / k}" y2="${(cy + uy * h) / k}" stroke="${col}" stroke-width="${W / 180}"/>`;
+  }
   for (const s of seeds) svg += `<circle cx="${s.x}" cy="${s.y}" r="${W / 300}" fill="#dc2626"/>`;
   const out = path.join(outDir, base.replace(/\.(pdf|png|jpe?g)$/i, '') + '.picture.svg');
   fs.writeFileSync(out, svg + '</svg>');
