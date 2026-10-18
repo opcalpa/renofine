@@ -16,6 +16,7 @@ import { getAdminDefaults } from '../../canvas/constants';
 import { roomDrawnMetrics, roomPolygonMetrics } from './roomDrawnMetrics';
 import { roomTakeoff } from '../takeoff/roomTakeoff';
 import { roomTypeOf, type RoomType } from '../../utils/roomType';
+import { drawnRecord, withoutDrawnMeasures } from './drawnMeasures';
 
 interface RoomRowMetrics {
   areaSqM: number;
@@ -93,6 +94,7 @@ export async function insertRoomRow(
       dimensions: {
         area_sqm: metrics.areaSqM,
         perimeter_mm: metrics.perimeterMm,
+        ...drawnRecord(metrics.areaSqM, metrics.perimeterMm),
         drawn_openings_sqm: metrics.openingsAreaSqm,
         takeoff: { ...metrics.takeoff },
         ...(metrics.ceilingHeightMm !== null ? { drawn_ceiling_mm: metrics.ceilingHeightMm } : {}),
@@ -136,6 +138,7 @@ export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[
         ...existing,
         area_sqm: metrics.areaSqM,
         perimeter_mm: metrics.perimeterMm,
+        ...drawnRecord(metrics.areaSqM, metrics.perimeterMm),
         drawn_openings_sqm: metrics.openingsAreaSqm,
         takeoff: { ...metrics.takeoff },
         ...(ceiling !== null ? { drawn_ceiling_mm: ceiling } : {}),
@@ -147,6 +150,27 @@ export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[
     .eq('id', shape.roomId);
   if (error) {
     console.error('updateRoomRow failed:', error);
+    return false;
+  }
+  return true;
+}
+
+/**
+ * The drawn room is gone from the plan: take off the measures the drawing
+ * wrote, keep what was typed by hand. Ceiling height is a typed fact as often
+ * as a drawn one, so it stays.
+ */
+export async function clearDrawnRoomRow(roomId: string): Promise<boolean> {
+  const { data: row, error: readError } = await supabase.from('rooms').select('dimensions').eq('id', roomId).single();
+  if (readError) {
+    console.error('clearDrawnRoomRow read failed:', readError);
+    return false;
+  }
+  const next = withoutDrawnMeasures(row?.dimensions as Record<string, unknown> | null);
+  if (!next) return true;
+  const { error } = await supabase.from('rooms').update({ dimensions: next }).eq('id', roomId);
+  if (error) {
+    console.error('clearDrawnRoomRow failed:', error);
     return false;
   }
   return true;

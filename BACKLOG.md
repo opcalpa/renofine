@@ -3197,7 +3197,7 @@ Fix: unlink-kontroll (hover-X eller meny) på båda sidor + bekräftelse.
 
 ---
 id: room-area-stale-efter-geometri-radering
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, rooms, data-integrity, cowork-fynd, pelare-basal]
 created: 2026-07-23
@@ -3211,6 +3211,15 @@ mått ingen längre kan peka på ska inte stå kvar och se mätt ut. Undantag: m
 från planen) rörs inte; synken måste alltså veta vad den själv skrev (källmärkning på posten, t.ex. `area_source:
 'drawing'|'manual'`, i befintlig JSON/kolumn, ingen migration om det ryms). S-jobb i `roomTableSync`, nattkön 18→19 okt
 kort 16. Vakt: unit: rita → koppla → radera ⇒ tomt; manuellt mått → radera ⇒ kvar.
+
+**Natt 19 okt:** synken skriver nu vad den själv skrev bredvid måtten (`dimensions.drawn_area_sqm`,
+`drawn_perimeter_mm`, ingen migration). När ett kopplat rum försvinner från den inlästa planen (inte vid planbyte:
+bara när `loadedPlanId === currentPlanId`) tar `clearDrawnRoomRow` bort yta, omkrets, mängder och dörr-/fönsterarea om
+de fortfarande är de ritade värdena; ett handskrivet mått skiljer sig och står kvar. Takhöjden rörs inte (lika ofta
+inskriven). Ångra lägger tillbaka rummet och nästa synk skriver måtten igen. Volym lagras inte, den räknas ur ytan.
+Gamla rader utan markering rörs inte förrän de synkats en gång (konservativt, Halls testvärden i demot står kvar).
+Unit 328 (3 nya i `drawnMeasures.test.ts`), golden 49/49. Ej verifierat mot Supabase med ett riktigt rum (kräver
+inloggat testkonto; unit täcker regeln).
 
 ---
 id: url-subtab-tappas-vid-reload

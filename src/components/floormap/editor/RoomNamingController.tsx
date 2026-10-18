@@ -17,6 +17,7 @@ import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute } from './core/commands';
 import {
+  clearDrawnRoomRow,
   insertRoomRow,
   roomSyncKey,
   updateRoomRow,
@@ -72,6 +73,8 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
 
   const [projectRooms, setProjectRooms] = useState<ProjectRoomOption[]>([]);
   const lastSyncedKeys = useRef(new Map<string, string>());
+  /** Linked rooms seen on a plan: one that vanishes from its loaded plan was deleted, and its drawn measures go. */
+  const seenOnPlan = useRef(new Map<string, string>());
   // Each room is asked once. Undo brings back a room still marked as needing
   // a name, and asking again made the dialog loop (Cowork F210).
   const asked = useRef(new Set<string>());
@@ -123,6 +126,17 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
           (s): s is FloorMapShape =>
             s.type === 'room' && !!s.roomId && !s.metadata?.detached
         );
+      const { currentPlanId: planId, loadedPlanId } = useFloorMapStore.getState();
+      if (planId && loadedPlanId === planId) {
+        const present = new Set(shapes.filter((s) => s.type === 'room' && s.roomId).map((s) => s.roomId!));
+        for (const [roomId, seenPlan] of seenOnPlan.current) {
+          if (seenPlan !== planId || present.has(roomId)) continue;
+          seenOnPlan.current.delete(roomId);
+          lastSyncedKeys.current.delete(roomId);
+          void clearDrawnRoomRow(roomId);
+        }
+        for (const room of linked) seenOnPlan.current.set(room.roomId!, room.planId ?? planId);
+      }
       for (const room of linked) {
         const syncKey = roomSyncKey(room, shapes);
         if (lastSyncedKeys.current.get(room.roomId!) === syncKey) continue;
