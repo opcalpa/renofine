@@ -2014,6 +2014,11 @@
       "manualLabel": "own shape"
     },
     "drawingImport": {
+      "wallIn": "La pared hacia el {{direction}} en {{room}}, {{mm}} mm",
+      "wallOff": "(difiere {{off}} %)",
+      "openThisWall": "Abrirla",
+      "whichWall": "Ninguna pared es tan ancha como la vista. ¿Qué pared es?",
+      "otherWall": "¿Pared equivocada? Elige otra",
       "written": "El plano dice {{written}} m².",
       "title": "Subir un plano",
       "description": "Un plano, un alzado o una imagen. Lo leo en tu ordenador y te digo lo que encuentro antes de añadir nada.",

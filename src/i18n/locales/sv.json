@@ -2698,6 +2698,11 @@
       "manualLabel": "egen form"
     },
     "drawingImport": {
+      "wallIn": "Väggen åt {{direction}} i {{room}}, {{mm}} mm",
+      "wallOff": "(skiljer {{off}} %)",
+      "openThisWall": "Öppna den",
+      "whichWall": "Ingen vägg är lika bred som vyn. Vilken vägg är det?",
+      "otherWall": "Fel vägg? Välj en annan",
       "written": "Ritningen säger {{written}} m².",
       "title": "Ladda upp en ritning",
       "description": "En planritning, en väggvy eller en bild. Jag läser den på din dator och säger vad jag hittar innan något läggs in.",
@@ -9785,7 +9790,7 @@
   "elevationImport": {
     "open": "Hämta kakel och skåp från en ritning",
     "title": "Läs väggen ur en ritning",
-    "intro": "Välj arkitektens PDF med väggvyer. Vyn som är lika bred som väggen ({{mm}} mm) läggs på väggen: kakel och skåp i ritad storlek.",
+    "intro": "Ur arkitektens väggvyer läggs vyn som är lika bred som väggen ({{mm}} mm) på väggen, med kakel och skåp i ritad storlek.",
     "pick": "Välj PDF",
     "reading": "Letar väggvyer i {{name}}…",
     "none": "Hittade ingen väggvy i {{name}}. En väggvy är ritad med golv, tak och väggarna i ändarna.",
@@ -9807,7 +9812,7 @@
     "mirror": "{{n}} spegel i ritad storlek och höjd",
     "vanityRow": "{{n}} kommod i ritad storlek",
     "doneObjects": "{{n}} objekt",
-    "partialTiles": "Kakel på en del av väggen ({{share}} %) läggs inte in: väggens kakelband går hela väggen."
+    "partialTiles": "Kaklet som bara täcker en del av väggen ({{share}} %) läggs inte in, eftersom kakel här alltid går längs hela väggen. Lägg det för hand om det behövs."
   },
   "roomTypes": {
     "row": "Rumstyp",

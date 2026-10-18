@@ -2014,6 +2014,11 @@
       "manualLabel": "own shape"
     },
     "drawingImport": {
+      "wallIn": "Le mur côté {{direction}} dans {{room}}, {{mm}} mm",
+      "wallOff": "(écart {{off}} %)",
+      "openThisWall": "L’ouvrir",
+      "whichWall": "Aucun mur n’a la largeur de la vue. De quel mur s’agit-il ?",
+      "otherWall": "Mauvais mur ? En choisir un autre",
       "written": "Le plan indique {{written}} m².",
       "title": "Importer un plan",
       "description": "Un plan, une élévation ou une image. Je le lis sur votre ordinateur et je dis ce que je trouve avant d'ajouter quoi que ce soit.",

@@ -269,3 +269,24 @@ test('en ritning som inte passar planen läggs bredvid, och rummen som redan fin
   const after = await rooms();
   for (const room of drawn) expect(after.find((r) => r.id === room.id)).toEqual(room);
 });
+
+test('en köksvy på demoplanen föreslås i köket, inte i vardagsrummet, och Fel vägg visar andra väggar att välja', async ({ page }) => {
+  // elevation-import-choose-wall (blind review 16 okt): two walls near 4 m, the file says kök.
+  test.setTimeout(120000);
+  await openDemoPlanner(page);
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vaggvy-kok.pdf');
+  const reader = page.getByTestId('vector-import-dialog');
+  await expect(reader).toContainText('Väggvyer', { timeout: 30000 });
+  const view = page.getByTestId('elevation-sheet-view');
+  await expect(view).toHaveCount(1);
+  await expect(view).toContainText(/i Kök/);
+  await expect(view).not.toContainText('Vardagsrum');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/elevation-kitchen-first.png` });
+  await page.getByTestId('elevation-sheet-other-wall').click();
+  const others = page.getByTestId('elevation-sheet-candidate');
+  await expect(others.first()).toBeVisible();
+  expect(await others.count()).toBeGreaterThanOrEqual(1);
+  expect(await others.count()).toBeLessThanOrEqual(2);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/elevation-other-walls.png` });
+});

@@ -2014,6 +2014,11 @@
       "manualLabel": "own shape"
     },
     "drawingImport": {
+      "wallIn": "Die Wand nach {{direction}} in {{room}}, {{mm}} mm",
+      "wallOff": "({{off}} % Abweichung)",
+      "openThisWall": "Öffnen",
+      "whichWall": "Keine Wand ist so breit wie die Ansicht. Welche Wand ist es?",
+      "otherWall": "Falsche Wand? Andere wählen",
       "written": "Die Zeichnung sagt {{written}} m².",
       "title": "Zeichnung hochladen",
       "description": "Ein Grundriss, eine Wandansicht oder ein Bild. Ich lese es auf deinem Computer und sage, was ich finde, bevor etwas eingefügt wird.",

@@ -15146,7 +15146,7 @@ Första körningen av regeln "Blind granskning före klart" (CLAUDE.md). Granska
 
 ---
 id: elevation-import-choose-wall
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, vaggvy, pelare-basal, blind-granskning]
 created: 2026-10-16
@@ -15161,6 +15161,16 @@ demot har ett Kök, men "Öppna väggen" erbjuder bara ett val: 8 köksskåp ham
 Texter samma kort: "Välj arkitektens PDF med väggvyer" när filen redan är vald läses som "välj igen"; "Kakel på en
 del av väggen (34 %) läggs inte in: väggens kakelband går hela väggen" begrips inte; marinblå bandet i väggvyn
 hör inte till appens ritspråk.
+
+**Natt 19 okt:** varje vy får upp till tre väggar (`wallsForViews` → `{candidates, suggest}`), och bladets eget rumsord
+väger in: filnamnet läses med rumspostens regel, också utan å/ä/ö ("vaggvy-kok.pdf" ⇒ kök, `sheetRoomType`), och en
+vägg i ett sådant rum räknas 10 procentenheter närmare. Över 15 % från alla väggar föreslås ingen: "Ingen vägg är lika
+bred som vyn. Vilken vägg är det?" med väggarna som lista. Annars "Fel vägg? Välj en annan" under förslaget (lista,
+inte klickbara väggar på planen). Granskarens fall: köksvyn på demoplanen föreslås nu i Kök, inte Vardagsrum. Texterna:
+introt säger vad som händer ("Ur arkitektens väggvyer läggs vyn som är lika bred som väggen … på väggen") i stället
+för "Välj …"; kakeltexten förklarar varför ("eftersom kakel här alltid går längs hela väggen. Lägg det för hand").
+Det marinblå bandet lämnat (smakfråga). Unit 334 (5 nya i `sheetWalls.test.ts`, bl.a. två lika långa väggar),
+e2e `planner-import-one-door` (nytt fall + planen-först-fallet grönt), golden 49/49.
 
 ---
 id: import-misreads-sales-plan-riksbyggen

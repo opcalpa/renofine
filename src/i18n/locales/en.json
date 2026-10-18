@@ -3339,6 +3339,11 @@
       "manualLabel": "own shape"
     },
     "drawingImport": {
+      "wallIn": "The {{direction}} wall in {{room}}, {{mm}} mm",
+      "wallOff": "({{off}} % off)",
+      "openThisWall": "Open it",
+      "whichWall": "No wall is as wide as the view. Which wall is it?",
+      "otherWall": "Wrong wall? Pick another",
       "written": "The drawing says {{written}} m².",
       "title": "Upload a drawing",
       "description": "A floor plan, a wall elevation or a picture. I read it on your computer and tell you what I find before anything is added.",
@@ -9785,7 +9790,7 @@
   "elevationImport": {
     "open": "Get tiles and cabinets from a drawing",
     "title": "Read the wall from a drawing",
-    "intro": "Pick the architect's PDF with wall views. The view as wide as this wall ({{mm}} mm) goes onto the wall: tiles and cabinets at their drawn size.",
+    "intro": "From the architect’s wall views, the view as wide as this wall ({{mm}} mm) goes onto the wall, with tiles and cabinets at their drawn size.",
     "pick": "Choose PDF",
     "reading": "Looking for wall views in {{name}}…",
     "none": "No wall view found in {{name}}. A wall view is drawn with floor, ceiling and the walls at its ends.",
@@ -9807,7 +9812,7 @@
     "mirror": "{{n}} mirror at its drawn size and height",
     "vanityRow": "{{n}} vanity unit at its drawn size",
     "doneObjects": "{{n}} objects",
-    "partialTiles": "Tiles on part of the wall ({{share}} %) are not added: the wall's tiled band runs its whole length."
+    "partialTiles": "Tiles covering only part of the wall ({{share}} %) are not added, because tiles here always run the whole wall. Add them by hand if needed."
   },
   "roomTypes": {
     "row": "Room type",

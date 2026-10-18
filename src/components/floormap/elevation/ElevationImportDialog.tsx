@@ -142,7 +142,7 @@ export function ElevationImportDialog({
         <DialogHeader>
           <DialogTitle>{t('elevationImport.title', 'Läs väggen ur en ritning')}</DialogTitle>
           <DialogDescription>
-            {t('elevationImport.intro', 'Välj arkitektens PDF med väggvyer. Vyn som är lika bred som väggen ({{mm}} mm) läggs på väggen: kakel och skåp i ritad storlek.', { mm: mmText(wallLengthMm) })}
+            {t('elevationImport.intro', 'Ur arkitektens väggvyer läggs vyn som är lika bred som väggen ({{mm}} mm) på väggen, med kakel och skåp i ritad storlek.', { mm: mmText(wallLengthMm) })}
           </DialogDescription>
         </DialogHeader>
 
@@ -202,7 +202,7 @@ export function ElevationImportDialog({
                 ) : null}
                 {partialTiles !== null && (
                   <p className="text-xs text-muted-foreground">
-                    {t('elevationImport.partialTiles', 'Kakel på en del av väggen ({{share}} %) läggs inte in: väggens kakelband går hela väggen.', { share: partialTiles })}
+                    {t('elevationImport.partialTiles', 'Kaklet som bara täcker en del av väggen ({{share}} %) läggs inte in, eftersom kakel här alltid går längs hela väggen. Lägg det för hand om det behövs.', { share: partialTiles })}
                   </p>
                 )}
                 {n.wall > 0 && (
