@@ -15857,3 +15857,20 @@ direkt) [Nej: fel skala] (rummen och underlaget ångras, dialogen öppnas igen m
 Bildvägen har ingen skala att välja och visar bara Ja/Ta bort allt. Säker import sveper som förut. e2e: importsviterna
 14/14 seriellt (nytt: dialogens enda gröna knapp är "Visa på planen", fel skala ⇒ tillbaka med skalorna, Ta bort allt ⇒
 inget kvar; bildvägens test börjar med rumsfrågan). Golden 49/49. Blind granskning: se nästa rad.
+**Blind granskning 19 okt (punkt 5, två ritningar):** önskan "bekräfta mot ritningen, inte en lista" nåddes till
+största delen, ingen sifferlista syns. S1 "Nej, ångra steget laddar om appen" var med största sannolikhet Vites
+omladdning: jag ändrade källfiler medan granskaren körde (samma steg är grönt i e2e `planner-import-one-door`).
+Lärdom: rör ingen källkod medan en blind granskning kör. Öppna fynd, i ordning:
+- **S2 dörrarna slår åt fel håll** i `vektorplan-fragor` mot ritningens bågar (BAD-dörren in i köket, entrédörren
+  utåt), och väggsteget frågar aldrig om det. Verifiera mot fixturen före kort (`import-door-swing-vs-arc`).
+- **S3 väggsteget är allt eller inget**: Peab-väggarna stämmer synbart inte (garderobsraden utanför väggen, en lutande
+  vägg, nästan inga dörrar trots texten "med dörrar och fönster") och det går inte att säga nej till en vägg. Design.
+- **M väggar och rum täcker ritningen** man ska jämföra med (vektorplanen): tona ned det som läggs in medan etappen
+  frågar, eller visa ritningen ovanpå. Design, hör till "jämför mot ritningen".
+- M inredningssteget säger inte vilka delar ("3 delar av inredning och el") och knappen heter "Visa på planen" fast
+  frågan är "Lägg in dem?"; objekten är tomma rutor som döljer ritningens ST, K/F, DM.
+- M avslutet skiljer sig: vektorplanen slutar tyst efter sista frågan, Peab får "Klart".
+- M i demot läggs varje import i samma plan (demot kan inte göra planer), golvytan summeras ihop (182,7 m²).
+- M bildvägens primärknapp klipps i den rullande rutan (import-gate-findings 5, kvar).
+- L måttet "6 740" över köksbänken och ytan; "Hall 2" när demot redan har en Hall; teckenförklaringen från förra
+  importen ligger kvar.
