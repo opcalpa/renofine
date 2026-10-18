@@ -391,10 +391,12 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   const label = new Int32Array(N);
   const cost = new Float64Array(N).fill(Infinity);
   const heap = new Heap();
+  const starts: [number, number][] = [];
   const start = (i: number, l: number) => {
     cost[i] = 0;
     label[i] = l;
     heap.push(0, i);
+    starts.push([i, l]);
   };
   // The sheet's corners belong to the outside, so a room open to the edge (a
   // porch, a deck) does not take the whole page.
@@ -407,18 +409,36 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   snapped.forEach((j, k) => {
     if (j != null) start(climb(j), k + 1);
   });
-  while (heap.size) {
-    const [i, c0] = heap.pop();
-    if (c0 > cost[i]) continue;
-    for (const j of neighbours(i, W, H)) {
-      if (j < 0 || wall[j]) continue;
-      const c = c0 + 1 + (K * cap) / Math.max(dist[j], 1);
-      if (c < cost[j]) {
-        cost[j] = c;
-        label[j] = label[i];
-        heap.push(c, j);
+  const flood = () => {
+    while (heap.size) {
+      const [i, c0] = heap.pop();
+      if (c0 > cost[i]) continue;
+      for (const j of neighbours(i, W, H)) {
+        if (j < 0 || wall[j]) continue;
+        const c = c0 + 1 + (K * cap) / Math.max(dist[j], 1);
+        if (c < cost[j]) {
+          cost[j] = c;
+          label[j] = label[i];
+          heap.push(c, j);
+        }
       }
     }
+  };
+  flood();
+  // A name printed on a piece of furniture inside a room another name grew into (KITCHEN on
+  // the island of the family room): the name starts again just outside the piece, and the
+  // two names share the open floor as they grow.
+  const moved = seedsOutOfPockets(label, wall, W, H, seeds.length);
+  if (moved.size) {
+    label.fill(0);
+    cost.fill(Infinity);
+    for (const [i, l] of starts) {
+      const at = l > 0 && moved.has(l) ? moved.get(l)! : i;
+      cost[at] = 0;
+      label[at] = l;
+      heap.push(0, at);
+    }
+    flood();
   }
 
   // 6 % of the sheet: two bedrooms side by side on a sale plan touched over 4.4 % where both
@@ -637,19 +657,57 @@ function sidesAcrossInk(px: number[], label: Int32Array, wall: Uint8Array, W: nu
       const x = i % W, y = (i / W) | 0;
       const xx0 = x + dx, yy0 = y + dy;
       if (xx0 < 0 || yy0 < 0 || xx0 >= W || yy0 >= H || !wall[yy0 * W + xx0]) continue;
-      let hit = OUTSIDE;
+      // A ray still in ink at `reach` saw nothing and does not vote; one leaving the sheet saw the outside.
+      let hit: number | null = null;
       for (let k = 2; k <= reach; k++) {
         const xx = x + dx * k, yy = y + dy * k;
-        if (xx < 0 || yy < 0 || xx >= W || yy >= H) break;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) {
+          hit = OUTSIDE;
+          break;
+        }
         const j = yy * W + xx;
         if (wall[j]) continue;
         hit = label[j];
         break;
       }
-      votes.set(hit, (votes.get(hit) ?? 0) + 1);
+      // Its own floor again (across a pillow line) or unclaimed white (inside other furniture) says nothing.
+      if (hit !== null && hit !== 0 && hit !== label[i]) votes.set(hit, (votes.get(hit) ?? 0) + 1);
     }
     return [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
   });
+}
+
+/**
+ * Named regions that are a pocket inside ONE other named region (all they see across their ink
+ * is that region, on three sides at least, and it is at least four times their size): for each, the pixel of the
+ * surrounding region nearest the pocket's middle, where its seed starts again. Keyed by region id.
+ */
+function seedsOutOfPockets(label: Int32Array, wall: Uint8Array, W: number, H: number, named: number): Map<number, number> {
+  const N = W * H, S = Math.max(W, H);
+  const pixels: number[][] = Array.from({ length: named }, () => []);
+  for (let i = 0; i < N; i++) if (label[i] > 0 && label[i] <= named) pixels[label[i] - 1].push(i);
+  const reach = Math.max(4, Math.round(0.025 * S));
+  const moved = new Map<number, number>();
+  pixels.forEach((px, k) => {
+    if (!px.length) return;
+    const touch = [...touchesAcrossInk(px, label, wall, W, H, reach)].filter((l) => l !== 0);
+    if (touch.length !== 1 || touch[0] <= 0 || touch[0] > named || pixels[touch[0] - 1].length < 4 * px.length) return;
+    const host = touch[0];
+    // Furniture stands in the room: the room on three sides at least (a WC bowl whose room
+    // nobody reached sees unclaimed floor around it, and its name must not jump the wall).
+    if (sidesAcrossInk(px, label, wall, W, H, reach).filter((l) => l === host).length < 3) return;
+    const cx = px.reduce((a, i) => a + (i % W), 0) / px.length, cy = px.reduce((a, i) => a + ((i / W) | 0), 0) / px.length;
+    let best = -1, bd = Infinity;
+    for (const i of pixels[host - 1]) {
+      const d = (i % W - cx) ** 2 + (((i / W) | 0) - cy) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    if (best >= 0) moved.set(k + 1, best);
+  });
+  return moved;
 }
 
 /**

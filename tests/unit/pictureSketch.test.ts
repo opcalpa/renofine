@@ -98,6 +98,16 @@ test("a name printed on a piece of furniture names the room around it", () => {
   assert.equal(plan.rooms.filter((r) => r.unnamed).length, 0);
 });
 
+test('a name on furniture in a room another name took starts again beside the piece and shares the floor', () => {
+  const img = blank(400, 300);
+  strokeRect(img, 40, 40, 360, 260); // one open room: kitchen and family room
+  strokeRect(img, 90, 120, 150, 170); // the island, KITCHEN written on it
+  const plan = seedRooms(img, [{ name: 'Kitchen', x: 120, y: 145 }, { name: 'Family', x: 300, y: 150 }], { straighten: false });
+  const kitchen = plan.rooms.find((r) => r.name === 'Kitchen');
+  assert.ok(kitchen && kitchen.areaPx > 4 * 60 * 50, `the kitchen is the floor around the island (${kitchen?.areaPx} px)`);
+  assert.ok(plan.rooms.some((r) => r.name === 'Family' && r.areaPx > 4 * 60 * 50));
+});
+
 test('a closed room nobody named, in the corner of the plan, is a room; a bed against the facade is not', () => {
   const img = blank(400, 300);
   strokeRect(img, 20, 20, 380, 280); // the flat
