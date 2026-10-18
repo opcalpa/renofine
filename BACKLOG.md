@@ -13534,6 +13534,19 @@ created: 2026-10-14
 ---
 ## Användartest 14 okt: 108 fynd (Code 37 + Cowork 27 + varv 2 26 + varv 3 18), fixa i ordning
 
+**Bokföring natt 19 okt (inga kodändringar, varje hash kontrollerad med `git log`):**
+Fixat och committat: C-F27/CW-F11 c3b775bb · C-F01/F02 9502bc93, C-F02 Tab/Enter 1cf2edbf · CW-F14 dea277cc ·
+CW-F21 + C-F28 64702a89 · CW-F12 095d1a39 · CW-F23 möbler b1ca5cc6, dörrar C-F29/F123 85269f61 · CW-F18/C-F17 9a7c1d7c ·
+C-F06/C-F07/CW-F20 (formatteraren) b3d07637 · C-F18/F20/F21 91a0004a · C-F10 e6b5f50f · C-F15/F206 4a78720f ·
+C-F33 8cc0fe02 · CW-F13 38971cf6 · CW-F10/C-F05/F210/F211 1e03c84c · F115 107f9333 · F106 9f10185f · F103 e8d4caa7 ·
+F122 c2bccd8b · F113 d898fec9 · F105 e6cc2eec · F201–F203 7c87116c · F208 41fe3b4b · F212 084f3686 · golvet som
+nollades vid koppling 2266de25.
+**Öppet, arbetshästen:** C-F03 mått = insida (designval först), C-F19 bänkskiva/stänkskydd/sockel i Mängder, F109
+el-symboler ~5 px + brytaren snäpper mot vägg, F213 Ctrl+scroll zoomar mot pekaren, F204/C-F34–36 mobilen (pass 6),
+CW-F07 3D-laddningsindikator, F102 projektnamnets första tecken (reproducera först), F119, F209, F215, F217 (upptäckbarhet),
+F107 vinkelväggar, F111/F112/F117/F110/F121 (saknas), F104/F118/F120. **Öppet, Carl:** CW-F02/F03 gästens väg,
+CW-F08 rumsfärgerna (smakfråga), F116 hemägarens offertförfrågan, CW-F01/F15 priset följer inte ritningen (eget kort).
+
 Två körningar av samma personauppdrag (`~/PA/Documents/Projekt/Renofine/Planerartest-2026-10-14/uppdrag.md`):
 Claude Code + Playwright mot lokala demot (`rapport.md`, 37 fynd: 5 blockerar, 19 irriterar, 11 fula, 2 saknas) och
 Cowork på renofine.com (`rapport-cowork.md`, 27 fynd: 2 blockerar, 20 irriterar, 3 fula, 2 saknas; Sara som gäst och
