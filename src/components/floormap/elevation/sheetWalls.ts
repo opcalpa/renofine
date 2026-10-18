@@ -10,6 +10,7 @@
 import type { FloorMapShape, LineCoordinates } from '../types';
 import { wallPages, type WallLine } from './edgeRuns';
 import { FIT_SHARE } from './elevationImport';
+import { assignViews } from '@/lib/vectorPlan/viewWalls';
 
 export type Compass = 'north' | 'south' | 'east' | 'west';
 
@@ -59,15 +60,17 @@ export function planWallPages(shapes: FloorMapShape[], planId: string | null, px
     });
 }
 
-/** The wall each view fits best (null when the plan has no walled rooms). */
+/**
+ * The wall each view shows (null when the plan has no walled rooms). The
+ * sheet's views are read together: they are one room's walls, each its own
+ * (lib/vectorPlan/viewWalls.ts), so a WC wall is not handed to the kitchen
+ * because the kitchen happens to have a wall that long.
+ */
 export function wallsForViews(viewWidthsMm: number[], shapes: FloorMapShape[], planId: string | null, pxPerMm: number): (WallFit | null)[] {
-  const pages = planWallPages(shapes, planId, pxPerMm);
-  return viewWidthsMm.map((width) => {
-    let best: WallFit | null = null;
-    for (const p of pages) {
-      const off = Math.abs(width - p.lengthMm) / p.lengthMm;
-      if (!best || off < best.off) best = { ...p, off, fits: off <= FIT_SHARE };
-    }
-    return best;
+  const pages = planWallPages(shapes, planId, pxPerMm).map((p) => ({ ...p, roomKey: p.roomShapeId }));
+  return assignViews(viewWidthsMm, pages).map((fit) => {
+    if (!fit) return null;
+    const { roomKey: _roomKey, ...page } = fit.page;
+    return { ...page, off: fit.off, fits: fit.off <= FIT_SHARE };
   });
 }

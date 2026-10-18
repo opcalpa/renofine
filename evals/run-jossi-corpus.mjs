@@ -35,6 +35,8 @@ const RUNS = [
     cmd: ['evals/run-sheet-register.mjs', sheet('Layout (2)'), `${sheet('Flooring')}=ja`, `${sheet('Ceiling')}=ja`, `${sheet('Kitchen')}=nej`, `${sheet('Bathroom')}=nej`],
     score: /(\d+) av (\d+) lager/,
   },
+  // The twin: the sheets laid on the layout's OWN rooms and walls, the way the app lays them.
+  { name: 'Tvilling — bladen på planens rum', cmd: ['evals/run-twin.mjs'], score: /totalt\s+(\d+) av (\d+)/ },
 ];
 
 let allGreen = true;
