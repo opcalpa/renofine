@@ -5,6 +5,10 @@
  * a time with "Ser det rätt ut?" — the same floating panel and rhythm as
  * tracing a layer, at the bottom edge so the plan stays in view.
  *
+ * The rooms come first, as a question of their own: they lie over the drawing,
+ * so wrong ones are seen at once. Wrong scale goes back to the dialog with the
+ * scale choice open; "Ta bort allt" takes the rooms and the drawing back.
+ *
  * Each stage is one transaction, so taking it back is the editor's own undo.
  */
 import { useEffect, useState } from 'react';
@@ -30,15 +34,17 @@ export function ImportStagesPanel() {
   const [index, setIndex] = useState(0);
   const [applied, setApplied] = useState(false);
   const [skipped, setSkipped] = useState(false);
+  const [roomsOk, setRoomsOk] = useState(false);
 
   useEffect(() => {
     setIndex(0);
     setApplied(false);
     setSkipped(false);
+    setRoomsOk(false);
   }, [run]);
 
   // Every stage answered: if the import has questions, they follow at once instead of a "Klart" to close first.
-  const finished = !!run && index >= run.stages.length;
+  const finished = !!run && roomsOk && index >= run.stages.length;
   useEffect(() => {
     if (!finished || !pendingQuestions()) return;
     useEditorUiStore.getState().setImportStages(null);
@@ -55,6 +61,21 @@ export function ImportStagesPanel() {
   const next = () => {
     setApplied(false);
     setIndex((i) => i + 1);
+  };
+  const roomsRight = () => {
+    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'stage_rooms_keep' });
+    setRoomsOk(true);
+    // "Ja, visa väggarna": the next stage is shown on the plan straight away.
+    if (stage) {
+      stage.apply();
+      setApplied(true);
+    }
+  };
+  const takeBack = (choice: 'wrong_scale' | 'remove_all') => {
+    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: `stage_rooms_${choice}` });
+    undo();
+    useEditorUiStore.getState().setImportStages(null);
+    if (choice === 'wrong_scale') run.rescale?.();
   };
 
   return (
@@ -73,7 +94,30 @@ export function ImportStagesPanel() {
             <X className="h-4 w-4" />
           </button>
         </div>
-        {stage ? (
+        {!roomsOk ? (
+          <div className="space-y-2" data-testid="import-stage-rooms">
+            <p className="text-sm">
+              {t('floormap.importStages.roomsAsk', 'De ligger över ritningen. Stämmer rummen?')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" onClick={roomsRight} data-testid="import-stage-rooms-keep">
+                {stage
+                  ? stage.id === 'walls'
+                    ? t('floormap.importStages.roomsKeepWalls', 'Ja, visa väggarna')
+                    : t('floormap.importStages.roomsKeepRest', 'Ja, visa resten')
+                  : t('floormap.importStages.roomsDone', 'Ja')}
+              </Button>
+              {run.rescale && (
+                <Button size="sm" variant="outline" onClick={() => takeBack('wrong_scale')} data-testid="import-stage-rooms-rescale">
+                  {t('floormap.importStages.roomsRescale', 'Nej: fel skala')}
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" onClick={() => takeBack('remove_all')} data-testid="import-stage-rooms-remove">
+                {t('floormap.importStages.roomsRemove', 'Ta bort allt')}
+              </Button>
+            </div>
+          </div>
+        ) : stage ? (
           <div className="space-y-2" data-testid={`import-stage-${stage.id}`}>
             <StageStep
               what={t(STAGE_LABELS[stage.id].key, STAGE_LABELS[stage.id].fallback)}

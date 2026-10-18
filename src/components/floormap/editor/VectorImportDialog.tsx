@@ -57,8 +57,7 @@ import { openImportQuestions } from './ImportQuestionsPanel';
 import { commitVectorImport, previewVectorImport, stageVectorImport } from './vectorImport';
 import { importIsSure } from '@/lib/vectorPlan/importConfidence';
 import { useEditorUiStore } from './state/uiStore';
-import { floorsSkipped, hasFloorPatterns, importFindings, skippedElKinds, skippedKinds } from './importFindings';
-import { ImportFindingsList } from './ImportFindingsList';
+import { hasFloorPatterns, importFindings } from './importFindings';
 import { PictureSuggestion } from './PictureSuggestion';
 import { readPageAsPicture, type PictureCandidate } from './pictureImport';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
@@ -90,6 +89,8 @@ export interface DrawingSource {
   name: string;
   pageNumber: number;
   asLayer: () => Promise<FloorMapShape | null>;
+  /** Back from the plan with "fel skala": open with the scale choice showing. */
+  chooseScale?: boolean;
 }
 
 /** Fewer lines than this is a picture inside a PDF (a scan, a photo): nothing to read. */
@@ -107,11 +108,14 @@ export const VectorImportDialog = ({
   source,
   viewCenter,
   onClose,
+  onReopen,
 }: {
   projectId: string;
   source: DrawingSource | null;
   viewCenter: () => { x: number; y: number };
   onClose: () => void;
+  /** Open the same drawing again: "Nej: fel skala" on the plan comes back here. */
+  onReopen?: (source: DrawingSource) => void;
 }) => {
   const { t } = useTranslation();
   const [page, setPage] = useState<VectorPage | null>(null);
@@ -121,7 +125,6 @@ export const VectorImportDialog = ({
   const [reading, setReading] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [placing, setPlacing] = useState(false);
-  const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [views, setViews] = useState<ReturnType<typeof sheetViews>>(null);
   // The person's answer when the sheet reads as both a plan and wall views.
   const [kindAnswer, setKindAnswer] = useState<'plan' | 'elevation' | null>(null);
@@ -148,13 +151,12 @@ export const VectorImportDialog = ({
 
   useEffect(() => {
     setPage(null);
-    setUnticked(new Set());
     setCandidates([]);
     setSuggested(null);
     setChosen(null);
     setViews(null);
     setKindAnswer(null);
-    setOtherScale(false);
+    setOtherScale(Boolean(source?.chooseScale));
     setPicture(null);
     setReadingPicture(false);
     setHandover(null);
@@ -291,16 +293,6 @@ export const VectorImportDialog = ({
   const choseEvent = (choice: string) => analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice });
 
   const placedCount = (id: string) => findings.find((f) => f.id === id)?.count ?? 0;
-  const objectCount = findings
-    .filter((f) => (f.fixtureKind || f.elKind) && !unticked.has(f.id))
-    .reduce((sum, f) => sum + f.count, 0);
-  const toggleFinding = (id: string, included: boolean) =>
-    setUnticked((prev) => {
-      const next = new Set(prev);
-      if (included) next.delete(id);
-      else next.add(id);
-      return next;
-    });
 
   /** The drawing itself as a calibrated layer: best effort, never blocking. */
   const storeUnderlay = async (src: DrawingSource, vp: VectorPage) => {
@@ -370,16 +362,19 @@ export const VectorImportDialog = ({
       undoLabel: t('floormap.readWallsFromPdf', 'Läs väggar ur PDF'),
       importName: source.name,
       roomFallbackName,
-      skipFixtureKinds: skippedKinds(findings, unticked),
       floor: page.floor,
-      skipFloors: floorsSkipped(unticked),
       lines: page.lines,
-      skipElKinds: skippedElKinds(findings, unticked),
     };
     if (!sure) {
       const staged = stageVectorImport(importOptions);
       setPlacing(false);
-      useEditorUiStore.getState().setImportStages({ name: source.name, rooms: placedCount('rooms'), stages: staged.stages });
+      const again = source;
+      useEditorUiStore.getState().setImportStages({
+        name: source.name,
+        rooms: placedCount('rooms'),
+        stages: staged.stages,
+        rescale: onReopen ? () => onReopen({ ...again, chooseScale: true }) : undefined,
+      });
       if (staged.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
       if (!underlay) toast.info(t('floormap.vectorImport.underlaySkippedStaged', 'Ritningen kunde inte sparas som lager under planen. Rummen är inlagda ändå.'));
       onClose();
@@ -491,6 +486,8 @@ export const VectorImportDialog = ({
                     area: m2(suggestion.totalM2),
                   })
                 : t('floormap.drawingImport.planNoScale', 'Jag hittar inga rum vid de vanliga skalorna. Välj skala själv om det är en arkitektritning.')}
+              {suggestion && writtenM2 &&
+                ` ${t('floormap.drawingImport.written', 'Ritningen säger {{written}} m².', { written: Math.round(writtenM2) })}`}
               {overlay &&
                 ` ${t('floormap.drawingImport.fits', 'Den passar planen du redan har till {{fit}} %.', { fit: Math.round(overlay.fit * 100) })}`}
             </p>
@@ -606,7 +603,6 @@ export const VectorImportDialog = ({
               </tbody>
             </table>
             )}
-            {!floorOnly && <ImportFindingsList findings={findings} unticked={unticked} onToggle={toggleFinding} disabled={placing} />}
           </div>
         )}
 
@@ -639,15 +635,7 @@ export const VectorImportDialog = ({
                 : overlay.elSymbols
                 ? t('floormap.vectorImport.confirmSheet', 'Lägg in {{symbols}} el-objekt och golv i {{rooms}} rum', { symbols: overlay.elSymbols, rooms: overlay.rooms.length })
                 : t('floormap.vectorImport.confirmFloor', 'Lägg golvet i {{rooms}} rum', { rooms: overlay.rooms.length })
-              : !sure
-              ? t('floormap.vectorImport.confirmStaged', 'Lägg in {{rooms}} rum, väggarna får du se först', { rooms: placedCount('rooms') })
-              : findings.length
-              ? t('floormap.vectorImport.confirmCounts', 'Lägg in {{rooms}} rum, {{walls}} väggar och {{objects}} objekt', {
-                  rooms: placedCount('rooms'),
-                  walls: placedCount('walls'),
-                  objects: objectCount,
-                })
-              : t('floormap.vectorImport.confirm', 'Lägg in')}
+              : t('floormap.vectorImport.showOnPlan', 'Visa på planen')}
           </Button>}
         </DialogFooter>
       </DialogContent>

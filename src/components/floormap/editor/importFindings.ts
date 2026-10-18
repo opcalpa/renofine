@@ -160,19 +160,6 @@ export function importFindings(found: FoundInImport): ImportFinding[] {
   return rows.filter((r) => r.count > 0);
 }
 
-/** The electrical kinds left out by the ticks. */
-export function skippedElKinds(findings: ImportFinding[], unticked: ReadonlySet<string>): ElKind[] {
-  return findings.filter((f) => f.elKind && unticked.has(f.id)).map((f) => f.elKind!);
-}
-
-/** Did the person leave the floor out? */
-export const floorsSkipped = (unticked: ReadonlySet<string>) => unticked.has('floors');
-
-/** The furnishing kinds left out by the ticks. */
-export function skippedKinds(findings: ImportFinding[], unticked: ReadonlySet<string>): FixtureKind[] {
-  return findings.filter((f) => f.optional && f.fixtureKind && unticked.has(f.id)).map((f) => f.fixtureKind!);
-}
-
 /**
  * Is there floor hatching on the plan? An area overlapping a room counts; the
  * title block's vectorized lettering is just as dense but lies off the plan.

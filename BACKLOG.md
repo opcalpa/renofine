@@ -15840,3 +15840,11 @@ och den valda sorten har tipset "Den sort rummet fick". Platshållaren klipptes,
 vid dubbelklick; underlagsväljaren säger "Ladda upp en ritning under Filer först" under knappen "Ladda upp från
 datorn"; "Lägg i en ny plan" ikryssat i demot men ritningen lades bredvid (demot kan inte göra planer; beskedet sa
 bara "bredvid"); "0 golvzoner"-raden (kort 6); dubbla "BAD" när underlagets text syns under rummets etikett.
+**Natt 19 okt, punkt 5 gjord:** dialogen bekräftar ingen lista (`ImportFindingsList` och kryssen borta, liksom de
+döda `skipped*`-hjälparna). Skalraden är kvar och säger "Ritningen säger N m²" när en yta står skriven. Knappen för en
+planritning heter "Visa på planen" (golv/el på befintlig plan behåller sina texter). En import som inte är säker får
+rummen som första etapp på ritytan: "De ligger över ritningen. Stämmer rummen?" [Ja, visa väggarna] (visar väggsteget
+direkt) [Nej: fel skala] (rummen och underlaget ångras, dialogen öppnas igen med skalvalet framme) [Ta bort allt].
+Bildvägen har ingen skala att välja och visar bara Ja/Ta bort allt. Säker import sveper som förut. e2e: importsviterna
+14/14 seriellt (nytt: dialogens enda gröna knapp är "Visa på planen", fel skala ⇒ tillbaka med skalorna, Ta bort allt ⇒
+inget kvar; bildvägens test börjar med rumsfrågan). Golden 49/49. Blind granskning: se nästa rad.

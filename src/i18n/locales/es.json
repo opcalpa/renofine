@@ -1860,6 +1860,7 @@
     "draftRestored": "Tu plano del {{when}} sigue aquí.",
     "draftStartOver": "Empezar de nuevo",
     "vectorImport": {
+      "showOnPlan": "Mostrar en el plano",
       "tryingScales": "Probando escalas y buscando habitaciones… {{done}} de {{total}}",
       "confirmEl": "Añadir {{symbols}} elementos eléctricos",
       "elAdded": "Añadidos {{electrical}} elementos eléctricos del plano",
@@ -2011,6 +2012,7 @@
       "manualLabel": "own shape"
     },
     "drawingImport": {
+      "written": "El plano dice {{written}} m².",
       "title": "Subir un plano",
       "description": "Un plano, un alzado o una imagen. Lo leo en tu ordenador y te digo lo que encuentro antes de añadir nada.",
       "layerTitle": "La imagen está bajo el plano",
@@ -2072,6 +2074,12 @@
       "notClosed": "La línea se queda, pero no va de pared a pared: trázala de una pared a otra."
     },
     "importStages": {
+      "roomsAsk": "Están sobre el plano. ¿Son correctas las habitaciones?",
+      "roomsKeepWalls": "Sí, mostrar las paredes",
+      "roomsKeepRest": "Sí, mostrar el resto",
+      "roomsDone": "Sí",
+      "roomsRescale": "No: escala incorrecta",
+      "roomsRemove": "Quitar todo",
       "title": "{{rooms}} habitaciones de {{name}} están en el plano",
       "walls": "paredes donde el dibujo tiene trazos, con puertas y ventanas",
       "details": "mobiliario y electricidad",

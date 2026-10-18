@@ -161,7 +161,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
         }}
         onCancel={() => setPendingPages(null)}
       />
-      <VectorImportDialog projectId={projectId} source={source} viewCenter={center} onClose={() => setSource(null)} />
+      <VectorImportDialog projectId={projectId} source={source} viewCenter={center} onClose={() => setSource(null)} onReopen={setSource} />
       <LayerNextSteps layer={layer} onClose={() => setLayer(null)} />
     </>
   );

@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hasFloorPatterns, importFindings, skippedKinds } from '@/components/floormap/editor/importFindings';
+import { hasFloorPatterns, importFindings } from '@/components/floormap/editor/importFindings';
 
 const found = {
   rooms: 6,
@@ -35,11 +35,6 @@ test('the floor row says the pattern is there, not how many areas', () => {
   const floor = importFindings({ ...found, fixtures: [] }).find((r) => r.id === 'floorPatterns');
   assert.ok(floor?.presence);
   assert.equal(importFindings({ ...found, fixtures: [], floorPatterns: false }).find((r) => r.id === 'floorPatterns'), undefined);
-});
-
-test('an unticked kind is skipped; an unticked frame row cannot be', () => {
-  const rows = importFindings({ ...found, fixtures: [...found.fixtures] });
-  assert.deepEqual(skippedKinds(rows, new Set(['fixture:wardrobe', 'walls'])), ['wardrobe']);
 });
 
 test('hatching off the plan (the title block) is not floor', () => {

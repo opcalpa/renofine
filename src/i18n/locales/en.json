@@ -3122,6 +3122,7 @@
     "readWallsFromPdf": "Read walls from PDF",
     "readWallsFromPdfHint": "Architect's drawing as PDF (vector), no AI",
     "vectorImport": {
+      "showOnPlan": "Show on the plan",
       "newPlanFallback": "A new plan could not be made here, so the drawing goes beside the plan you have.",
       "inNewPlan": "Put it in a new plan \"{{name}}\"",
       "floorUndo": "Floors from the drawing",
@@ -3336,6 +3337,7 @@
       "manualLabel": "own shape"
     },
     "drawingImport": {
+      "written": "The drawing says {{written}} m².",
       "title": "Upload a drawing",
       "description": "A floor plan, a wall elevation or a picture. I read it on your computer and tell you what I find before anything is added.",
       "layerTitle": "The picture lies under the plan",
@@ -3412,6 +3414,12 @@
       "oneAtATime": "I'll take the {{count}} drawings one at a time."
     },
     "importStages": {
+      "roomsAsk": "They lie over the drawing. Are the rooms right?",
+      "roomsKeepWalls": "Yes, show the walls",
+      "roomsKeepRest": "Yes, show the rest",
+      "roomsDone": "Yes",
+      "roomsRescale": "No: wrong scale",
+      "roomsRemove": "Remove everything",
       "doneAll": "Done. Everything from the drawing is on the plan.",
       "title": "{{rooms}} rooms from {{name}} are on the plan",
       "walls": "walls where the drawing has lines, with doors and windows",

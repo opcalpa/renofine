@@ -2481,6 +2481,7 @@
     "readWallsFromPdf": "Läs väggar ur PDF",
     "readWallsFromPdfHint": "Arkitektritning som PDF (vektor), ingen AI",
     "vectorImport": {
+      "showOnPlan": "Visa på planen",
       "newPlanFallback": "En ny plan gick inte att göra här, så ritningen läggs bredvid planen du har.",
       "inNewPlan": "Lägg i en ny plan \"{{name}}\"",
       "floorUndo": "Golv ur ritningen",
@@ -2695,6 +2696,7 @@
       "manualLabel": "egen form"
     },
     "drawingImport": {
+      "written": "Ritningen säger {{written}} m².",
       "title": "Ladda upp en ritning",
       "description": "En planritning, en väggvy eller en bild. Jag läser den på din dator och säger vad jag hittar innan något läggs in.",
       "layerTitle": "Bilden ligger under planen",
@@ -2771,6 +2773,12 @@
       "oneAtATime": "Jag tar {{count}} ritningar, en i taget."
     },
     "importStages": {
+      "roomsAsk": "De ligger över ritningen. Stämmer rummen?",
+      "roomsKeepWalls": "Ja, visa väggarna",
+      "roomsKeepRest": "Ja, visa resten",
+      "roomsDone": "Ja",
+      "roomsRescale": "Nej: fel skala",
+      "roomsRemove": "Ta bort allt",
       "doneAll": "Klart. Allt från ritningen ligger på planen.",
       "title": "{{rooms}} rum från {{name}} ligger på planen",
       "walls": "väggar där ritningen har streck, med dörrar och fönster",

@@ -1860,6 +1860,7 @@
     "draftRestored": "Votre plan du {{when}} est toujours là.",
     "draftStartOver": "Recommencer",
     "vectorImport": {
+      "showOnPlan": "Afficher sur le plan",
       "tryingScales": "Essai des échelles et recherche des pièces… {{done}} sur {{total}}",
       "confirmEl": "Ajouter {{symbols}} éléments électriques",
       "elAdded": "{{electrical}} éléments électriques ajoutés depuis le plan",
@@ -2011,6 +2012,7 @@
       "manualLabel": "own shape"
     },
     "drawingImport": {
+      "written": "Le plan indique {{written}} m².",
       "title": "Importer un plan",
       "description": "Un plan, une élévation ou une image. Je le lis sur votre ordinateur et je dis ce que je trouve avant d'ajouter quoi que ce soit.",
       "layerTitle": "L'image est sous le plan",
@@ -2072,6 +2074,12 @@
       "notClosed": "La ligne reste, mais elle ne va pas de mur à mur : tracez-la d'un mur à un autre."
     },
     "importStages": {
+      "roomsAsk": "Elles sont posées sur le plan. Les pièces sont-elles justes ?",
+      "roomsKeepWalls": "Oui, afficher les murs",
+      "roomsKeepRest": "Oui, afficher le reste",
+      "roomsDone": "Oui",
+      "roomsRescale": "Non : mauvaise échelle",
+      "roomsRemove": "Tout supprimer",
       "title": "{{rooms}} pièces de {{name}} sont sur le plan",
       "walls": "murs là où le dessin a des traits, avec portes et fenêtres",
       "details": "aménagement et électricité",

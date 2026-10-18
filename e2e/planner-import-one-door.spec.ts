@@ -177,9 +177,13 @@ test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och för
   expect(await countShapes(page, 'wall')).toBe(walls);
 
   const panel = page.getByTestId('import-stages-panel');
-  await expect(panel.getByTestId('import-stage-walls')).toBeVisible();
-  await expect(panel.locator('button.bg-primary')).toHaveAttribute('data-testid', 'import-stage-apply');
+  // The rooms first, as their own question (Fable 18 okt punkt 5); yes shows the walls at once.
+  await expect(panel.getByTestId('import-stage-rooms')).toContainText('ligger över ritningen. Stämmer rummen?');
+  await expect(panel.locator('button.bg-primary')).toHaveCount(1);
+  await expect(panel.locator('button.bg-primary')).toHaveAttribute('data-testid', 'import-stage-rooms-keep');
+  await expect(panel.getByTestId('import-stage-rooms-keep')).toHaveText('Ja, visa väggarna');
   await panel.locator('button.bg-primary').click();
+  await expect(panel.getByTestId('import-stage-walls')).toBeVisible();
   await expect.poll(() => countShapes(page, 'wall')).toBeGreaterThan(walls);
   await expect(panel).toContainText('Ser det rätt ut?');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-stage-walls.png` });

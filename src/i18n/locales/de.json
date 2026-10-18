@@ -1860,6 +1860,7 @@
     "draftRestored": "Deine Zeichnung vom {{when}} ist noch da.",
     "draftStartOver": "Neu beginnen",
     "vectorImport": {
+      "showOnPlan": "Auf dem Plan zeigen",
       "tryingScales": "Maßstäbe werden geprüft, Räume gesucht… {{done}} von {{total}}",
       "confirmEl": "{{symbols}} Elektro-Objekte einfügen",
       "elAdded": "{{electrical}} Elektro-Objekte aus der Zeichnung eingefügt",
@@ -2011,6 +2012,7 @@
       "manualLabel": "own shape"
     },
     "drawingImport": {
+      "written": "Die Zeichnung sagt {{written}} m².",
       "title": "Zeichnung hochladen",
       "description": "Ein Grundriss, eine Wandansicht oder ein Bild. Ich lese es auf deinem Computer und sage, was ich finde, bevor etwas eingefügt wird.",
       "layerTitle": "Das Bild liegt unter dem Plan",
@@ -2072,6 +2074,12 @@
       "notClosed": "Die Linie bleibt, erreicht aber nicht Wand zu Wand: zieh sie von einer Wand zur anderen."
     },
     "importStages": {
+      "roomsAsk": "Sie liegen über der Zeichnung. Stimmen die Räume?",
+      "roomsKeepWalls": "Ja, Wände zeigen",
+      "roomsKeepRest": "Ja, den Rest zeigen",
+      "roomsDone": "Ja",
+      "roomsRescale": "Nein: falscher Maßstab",
+      "roomsRemove": "Alles entfernen",
       "title": "{{rooms}} Räume aus {{name}} liegen auf dem Plan",
       "walls": "Wände, wo die Zeichnung Linien hat, mit Türen und Fenstern",
       "details": "Einrichtung und Elektrik",

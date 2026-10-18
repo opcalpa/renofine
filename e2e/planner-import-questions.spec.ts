@@ -126,3 +126,38 @@ test('rummets eget namn skrivs i fältet, och Föregående visar svaret och låt
   await expect(page.getByTestId('import-question-skipped')).toHaveCount(0);
   await expect(page.getByTestId('import-question-choice-bedroom')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('dialogen visar skalan och knappen Visa på planen, och rummen på planen frågas först: fel skala går tillbaka, Ta bort allt tar bort', async ({ page }) => {
+  // import-questions-v2 punkt 5 (Fable 18 okt): the dialog confirms no list; the plan shows what was found.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  const before = (await shapes(page)).length;
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-fragor.pdf');
+  const dialog = page.getByTestId('vector-import-dialog');
+  await expect(dialog.getByTestId('vector-import-suggestion')).toContainText('rum', { timeout: 30000 });
+  await expect(dialog.getByTestId('vector-import-findings')).toHaveCount(0);
+  const primary = dialog.locator('button.bg-primary');
+  await expect(primary).toHaveCount(1);
+  await expect(primary).toHaveAttribute('data-testid', 'vector-import-confirm');
+  await expect(primary).toHaveText('Visa på planen');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-dialog-show-on-plan.png` });
+  await primary.click();
+  await expect(dialog).toBeHidden({ timeout: 15000 });
+
+  const panel = page.getByTestId('import-stages-panel');
+  await expect(panel.getByTestId('import-stage-rooms')).toContainText('Stämmer rummen?');
+  await expect(panel.locator('button.bg-primary')).toHaveAttribute('data-testid', 'import-stage-rooms-keep');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-stage-rooms.png` });
+  await panel.getByTestId('import-stage-rooms-rescale').click();
+  await expect(panel).toBeHidden();
+  await expect.poll(async () => (await shapes(page)).length).toBe(before);
+  // Back in the dialog with the scales to choose from.
+  await expect(dialog.getByTestId('vector-import-scale')).toBeVisible({ timeout: 30000 });
+  await dialog.getByTestId('vector-import-confirm').click();
+  await expect(panel.getByTestId('import-stage-rooms')).toBeVisible({ timeout: 15000 });
+  await panel.getByTestId('import-stage-rooms-remove').click();
+  await expect(panel).toBeHidden();
+  await expect.poll(async () => (await shapes(page)).length).toBe(before);
+  await expect(page.getByTestId('import-questions-panel')).toBeHidden();
+});
