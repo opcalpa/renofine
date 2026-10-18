@@ -103,6 +103,11 @@ export function landFloorLayer(
   };
 
   const legend = readLegend(areas, rooms, areaAt, mmPerPt, labels, cellMm, grid);
+  // A hatch's cells run on under the tones drawn on top of it (a grey frame
+  // round a herringbone floor): as a zone, the hatch is only what shows.
+  const tones = areas.flatMap((a, i): MultiPolygon[] => (rings[i] ? [shapeOf(a, rings[i], holes[i], grid, cellMm)] : []));
+  const onTop = (shape: MultiPolygon, i: number): MultiPolygon =>
+    rings[i] || !tones.length || !shape.length ? shape : polygonClipping.difference(shape, ...tones);
   const hasWood = areas.some((a) => a.kind === 'herringbone');
   const factsOf = (i: number): FloorFacts => {
     const kind = areas[i].kind;
@@ -142,7 +147,7 @@ export function landFloorLayer(
       if (floor && key === top[0]) continue;
       if (n * SAMPLE_MM * SAMPLE_MM < ZONE_MIN_MM2) continue;
       const facts = JSON.parse(key) as FloorFacts;
-      for (const piece of clipToRoom(ids.map((i) => shapeOf(areas[i], rings[i], holes[i], grid, cellMm)), room.points)) {
+      for (const piece of clipToRoom(ids.map((i) => onTop(shapeOf(areas[i], rings[i], holes[i], grid, cellMm), i)), room.points)) {
         if (piece.areaMm2 < ZONE_MIN_MM2) continue;
         const reason = facts.state !== 'newMatching' ? 'differs' : piece.widthMm <= PATCH_MAX_WIDTH_MM ? 'patch' : 'matching';
         zones.push({ ...piece, facts, why: { reason, place: placeIn(piece.points, labels, mmPerPt) } });

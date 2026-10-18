@@ -84,6 +84,19 @@ test('a tone framing a hatch is one zone with the hatch as its hole', () => {
   }
 });
 
+test('a hatch drawn on under a grey frame is, as a zone, only the part that shows', () => {
+  // The herringbone runs on under the frame (CAD draws the tone on top); the
+  // room is mostly grey (the frame plus a grey end), so the wood is the zone.
+  const frame: FillRing = { points: box(110, 110, 600, 490), holes: [box(200, 200, 500, 400)], color: '#808080' };
+  const end: FillRing = { points: box(600, 110, 990, 490), color: '#808080' };
+  const [r] = land(page(herringbone(110, 110, 600, 490), [frame, end]), [room(100, 100, 1000, 500)]);
+  assert.equal(r.floor?.kind, 'solid');
+  const wood = r.zones.find((z) => z.facts.kind === 'herringbone');
+  assert.ok(wood, 'the wood in the middle is a zone');
+  const m2 = wood.areaMm2 / 1e6, shows = (300 * 200 * MM * MM) / 1e6;
+  assert.ok(Math.abs(m2 - shows) / shows < 0.15, `wood zone ${m2.toFixed(2)} m², ${shows.toFixed(2)} shows`);
+});
+
 test('a hatch under 0.3 m² is noise, not a zone', () => {
   const [r] = land(page([...herringbone(110, 110, 990, 490), ...dots(950, 450, 985, 485)]), [room(100, 100, 1000, 500)]);
   assert.equal(r.zones.length, 0);

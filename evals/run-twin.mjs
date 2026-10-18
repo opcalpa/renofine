@@ -78,6 +78,7 @@ console.log(`\nGolv: passar ${regF ? Math.round(regF.fit * 100) : 0} % (förskju
 if (regF && regF.fit >= REGISTER_MIN_FIT) {
   const inSheet = rooms.map((r) => ({ points: r.points.map((p) => ({ x: p.x - regF.dx, y: p.y - regF.dy })) }));
   const floors = landFloorLayer(floorSheet.areas, floorSheet.grid, inSheet, mmPerPt, []);
+  if (process.argv.includes('--floor')) floors.forEach((f, i) => console.log(`    ${names[i] ?? i}: ${f.floor ? `${f.floor.kind}/${f.floor.state}` : '—'}${f.zones.map((z) => ` + ${z.facts.kind}/${z.facts.state} ${(z.areaMm2 / 1e6).toFixed(2)} m² ${z.why.reason}`).join('')}`));
   const want = JSON.parse(fs.readFileSync(new URL('./corpus/jossi-flooring.floor.json', import.meta.url), 'utf8'));
   for (const w of want.rooms) {
     const at = { x: w.at[0] * mmPerPt, y: w.at[1] * mmPerPt };
@@ -100,6 +101,7 @@ if (regE && regE.fit >= REGISTER_MIN_FIT) {
   const toPlan = (p) => ({ x: p.x * mmPerPt + regE.dx, y: p.y * mmPerPt + regE.dy });
   const onWall = el.symbols.filter((s) => ['light_switch', 'double_outlet', 'single_outlet', 'tv_outlet'].includes(s.kind));
   const hosted = onWall.filter((s) => elHost(toPlan(s), s.facing, 80, 40, walls));
+  if (process.argv.includes('--el')) for (const s of onWall.filter((x) => !hosted.includes(x))) console.log(`    utan vägg: ${s.kind} @${Math.round(s.x)},${Math.round(s.y)} pt i ${roomAt(toPlan(s)) ?? 'inget rum'}`);
   verdict('el', 'uttag och brytare på vägg', hosted.length === onWall.length, `${hosted.length} av ${onWall.length}`);
   const lamps = el.symbols.filter((s) => ['ceiling_lamp', 'downlight', 'spot_track'].includes(s.kind));
   const roomed = lamps.filter((s) => roomAt(toPlan(s)));
