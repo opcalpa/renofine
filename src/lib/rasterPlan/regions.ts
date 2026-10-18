@@ -203,6 +203,63 @@ export function seedsOutOfPockets(label: Int32Array, wall: Uint8Array, W: number
 }
 
 /**
+ * A name printed on a fixture in a room nobody reached (WC written in the bowl of a WC whose
+ * floor no growth entered, the room being too small to count on its own): the name grows into
+ * that unclaimed floor. Only for a pocket (at most `pocketPx`, a fixture's size: a room that
+ * grew to a room's size and sees white beyond a window band is not one), when most of what it
+ * sees across its ink is unclaimed, and the unclaimed floor is closed (it does not reach the
+ * sheet's edge) and no larger than `maxPx`.
+ */
+export function growPocketsIntoUnclaimed(label: Int32Array, wall: Uint8Array, W: number, H: number, named: number, pocketPx: number, maxPx: number) {
+  const N = W * H, S = Math.max(W, H);
+  const reach = Math.max(4, Math.round(0.025 * S));
+  const pixels: number[][] = Array.from({ length: named }, () => []);
+  for (let i = 0; i < N; i++) if (label[i] > 0 && label[i] <= named) pixels[label[i] - 1].push(i);
+  pixels.forEach((px, k) => {
+    if (!px.length || px.length > pocketPx) return;
+    const id = k + 1;
+    const free: number[] = [];
+    let seen = 0;
+    for (const i of px) {
+      const x = i % W, y = (i / W) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const x0 = x + dx, y0 = y + dy;
+        if (x0 < 0 || y0 < 0 || x0 >= W || y0 >= H || !wall[y0 * W + x0]) continue;
+        for (let s = 2; s <= reach; s++) {
+          const xx = x + dx * s, yy = y + dy * s;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) break;
+          const j = yy * W + xx;
+          if (wall[j]) continue;
+          if (label[j] !== id) {
+            seen++;
+            if (label[j] === 0) free.push(j);
+          }
+          break;
+        }
+      }
+    }
+    if (!seen || free.length * 2 < seen) return;
+    // The unclaimed floor those rays reach, as one closed piece.
+    const take: number[] = [];
+    const mark = new Uint8Array(N);
+    const stack = free.filter((j) => !mark[j] && (mark[j] = 1));
+    let open = false;
+    while (stack.length && take.length <= maxPx) {
+      const i = stack.pop()!;
+      take.push(i);
+      const x = i % W, y = (i / W) | 0;
+      if (x === 0 || y === 0 || x === W - 1 || y === H - 1) open = true;
+      for (const j of neighbours(i, W, H)) if (j >= 0 && !mark[j] && !wall[j] && label[j] === 0) {
+        mark[j] = 1;
+        stack.push(j);
+      }
+    }
+    if (open || take.length > maxPx) return;
+    for (const i of take) label[i] = id;
+  });
+}
+
+/**
  * A name printed on furniture ("Informal living" across the island, "Sovrum" on the bed) grows
  * only the pocket inside the drawn piece, and the room around it ends up unnamed. A named region
  * that sees nothing but one larger unnamed region across its ink lies inside it: the name moves

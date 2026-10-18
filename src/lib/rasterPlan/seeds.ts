@@ -23,7 +23,7 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { traceOutline, type Point } from '../vectorPlan/rooms.ts';
-import { OUTSIDE, clusters, findUnnamedRooms, liftNamesOffFurniture, neighbours, seedsOutOfPockets, type RegionName } from './regions.ts';
+import { OUTSIDE, clusters, findUnnamedRooms, growPocketsIntoUnclaimed, liftNamesOffFurniture, neighbours, seedsOutOfPockets, type RegionName } from './regions.ts';
 
 export interface RoomSeed {
   name: string;
@@ -410,6 +410,9 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     flood();
   }
 
+  // A fixture's pocket is at most 0.3 % of the sheet (a WC bowl, ~2 m² of a sale plan in
+  // 1:100 on A4); a small room (a WC) about a fortieth of the sheet.
+  growPocketsIntoUnclaimed(label, wall, W, H, seeds.length, Math.round(0.003 * N), Math.round(0.025 * N));
   const names: RegionName[] = seeds.map((s, k) => ({ name: s.name, unnamed: false, seed: k }));
   findUnnamedRooms(label, wall, dist, W, H, (options.minRoomShare ?? 0.005) * N, names);
   liftNamesOffFurniture(label, wall, W, H, names);

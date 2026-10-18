@@ -99,6 +99,17 @@ test('a name on furniture in a room another name took starts again beside the pi
   assert.ok(plan.rooms.some((r) => r.name === 'Family' && r.areaPx > 4 * 60 * 50));
 });
 
+test('a WC written in the bowl names the small room around it', () => {
+  const img = blank(400, 300);
+  strokeRect(img, 40, 40, 360, 260); // the flat
+  ink(img, 310, 40, 311, 90); // a WC in the corner, closed: 2 % of the sheet
+  ink(img, 310, 90, 360, 91);
+  strokeRect(img, 325, 52, 343, 72); // the bowl, "WC" written in it
+  const plan = seedRooms(img, [{ name: 'Hall', x: 150, y: 150 }, { name: 'WC', x: 334, y: 62 }], { straighten: false, minRoomShare: 0.05 }); // too small to be a room on its own
+  const wc = plan.rooms.find((r) => r.name === 'WC' && !r.unnamed);
+  assert.ok(wc && wc.areaPx > 1500, `the WC is its room, not the bowl (${wc?.areaPx} px)`);
+});
+
 test('a closed room nobody named, in the corner of the plan, is a room; a bed against the facade is not', () => {
   const img = blank(400, 300);
   strokeRect(img, 20, 20, 380, 280); // the flat
