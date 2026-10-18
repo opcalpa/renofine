@@ -134,10 +134,19 @@ export function buildRoomReconcilePatches(
       Number(!!b.roomId) - Number(!!a.roomId) ||
       polygonArea(pointsOf(b)) - polygonArea(pointsOf(a))
   );
+  // A loop around several rooms' label points (an import's walls that do not
+  // meet) is none of theirs: a room not yet following walls keeps its own
+  // shape instead of swallowing its neighbours, and the loop makes no new room.
+  const contested = new Set<Face>();
+  const labelsIn = (face: Face) => rooms.filter((r) => pointInPolygon(centroidOf(pointsOf(r)), face.points)).length;
   for (const room of ordered) {
     const c = centroidOf(pointsOf(room));
     const face = faces.find((f) => pointInPolygon(c, f.points));
     if (!face) continue;
+    if (!isBound(room) && labelsIn(face) > 1) {
+      contested.add(face);
+      continue;
+    }
     const owner = roomOfFace.get(face);
     if (!owner) claim(room, face);
     // Only a room that was bound to walls can be merged away; a free room
@@ -148,7 +157,7 @@ export function buildRoomReconcilePatches(
   // B. A room whose label point lies outside every loop (an L whose centre
   //    falls outside it) still matches the face it overlaps best.
   for (const face of faces) {
-    if (roomOfFace.has(face)) continue;
+    if (roomOfFace.has(face) || contested.has(face)) continue;
     let best: { room: FloorMapShape; score: number } | null = null;
     for (const room of rooms) {
       if (faceOfRoom.has(room.id) || losers.some((l) => l.room.id === room.id)) continue;
@@ -229,7 +238,7 @@ export function buildRoomReconcilePatches(
   // Split: a new loop inside a room's old outline is the other half of it.
   let roomCounter = rooms.length;
   for (const face of faces) {
-    if (roomOfFace.has(face)) continue;
+    if (roomOfFace.has(face) || contested.has(face)) continue;
     const innerCentroid = centroidOf(face.inner);
     const parent = rooms.find((r) => faceOfRoom.has(r.id) && pointInPolygon(innerCentroid, pointsOf(r)));
     const id = uuidv4();
