@@ -117,8 +117,13 @@ function growToEdge(walls: Seg[], a: Point, u: Point, n: Point, L: number, rooms
   }
 }
 
+/**
+ * A cabinet run stands where the floor's outline stops: its front is no wall.
+ * Sanitary ware (rounded corners: a wall-hung toilet) hangs ON a wall — the
+ * outline behind it is that wall, so it covers nothing.
+ */
 function nearFixture(p: Point, fixtures: Fixture[]): boolean {
-  return fixtures.some((f) => Math.abs(p.x - f.x) <= f.w / 2 + COVER_SLOP_MM && Math.abs(p.y - f.y) <= f.h / 2 + COVER_SLOP_MM);
+  return fixtures.some((f) => !f.rounded && Math.abs(p.x - f.x) <= f.w / 2 + COVER_SLOP_MM && Math.abs(p.y - f.y) <= f.h / 2 + COVER_SLOP_MM);
 }
 
 /**

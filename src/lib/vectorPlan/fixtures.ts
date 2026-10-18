@@ -80,13 +80,14 @@ export interface FixtureContext {
 }
 
 export function classifyFixture(
-  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner'>>,
+  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner' | 'drains' | 'rounded'>>,
   roomName?: string,
   context: FixtureContext = {},
 ): FixtureClass {
   const s = Math.min(f.w, f.h), l = Math.max(f.w, f.h);
   const named = roomKind(roomName);
-  const room = named !== 'unknown' ? named : context.wetRoom ? 'wet' : context.kitchenRoom ? 'kitchen' : 'unknown';
+  // A kitchen run outweighs a drain: the sink in it would otherwise make the kitchen a wet room.
+  const room = named !== 'unknown' ? named : context.kitchenRoom ? 'kitchen' : context.wetRoom ? 'wet' : 'unknown';
   const says = (context.text ?? []).map((t) => t.trim()).filter(Boolean);
   // "Plats för TM" names its appliance in its last word: test each word, not only the whole label.
   const saysAppliance = says.some((t) => APPLIANCE_WORD.test(t) || t.split(/[\s.,:/]+/u).some((w) => APPLIANCE_ABBR.test(w)));
@@ -96,6 +97,12 @@ export function classifyFixture(
   if (room !== 'kitchen' && room !== 'hall' && room !== 'other' && between(s, 650, 800) && between(l, 1400, 1800)) {
     return as('bathtub');
   }
+  // Sanitary ware's own signature, for rooms the drawing does not name: a box
+  // with a drain is a basin, a small box with rounded corners and no drain a
+  // wall-hung toilet (drawn about 300 × 450; its cistern is in the wall).
+  const sanitaryRoom = room === 'wet' || room === 'unknown';
+  if (sanitaryRoom && (f.drains ?? 0) > 0 && between(s, 150, 700) && l <= 1800) return as('basin');
+  if (sanitaryRoom && f.rounded && !f.drains && between(s, 250, 450) && between(l, 380, 750)) return as('toilet');
   if (room === 'wet') {
     if (between(s, 350, 450) && between(l, 600, 750)) return as('toilet');
     if (between(s, 350, 650) && between(l, 400, 700)) return as('basin');
@@ -144,8 +151,8 @@ function kitchenRooms(fixtures: Fixture[]): Set<number> {
 
 /**
  * Classify every fixture of a plan. What a room is comes from its name when
- * the drawing has one; otherwise from what stands in it — a bathtub makes a
- * wet room, a kitchen run a kitchen (bathrooms and kitchens are often drawn
+ * the drawing has one; otherwise from what stands in it — a bathtub, a toilet
+ * or a basin makes a wet room, a kitchen run a kitchen (bathrooms and kitchens are often drawn
  * without a name, and some PDFs have no text at all). `texts` are the
  * drawing's labels, in mm.
  */
@@ -154,11 +161,12 @@ export function classifyFixtures(
   roomNames: (string | undefined)[],
   texts: { text: string; x: number; y: number }[] = [],
 ): FixtureClass[] {
+  const kitchens = kitchenRooms(fixtures);
   const wet = new Set<number>();
   for (const f of fixtures) {
-    if (classifyFixture(f, roomNames[f.room]).kind === 'bathtub') wet.add(f.room);
+    const kind = classifyFixture(f, roomNames[f.room], { kitchenRoom: kitchens.has(f.room) }).kind;
+    if (kind === 'bathtub' || kind === 'toilet' || kind === 'basin') wet.add(f.room);
   }
-  const kitchens = kitchenRooms(fixtures);
   return fixtures.map((f) =>
     classifyFixture(f, roomNames[f.room], {
       wetRoom: wet.has(f.room),

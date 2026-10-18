@@ -461,10 +461,15 @@ function fixtureShapes(
     if (at.skip.has(classes[i].kind)) return [];
     const def = getUnifiedObjectById(OBJECT_FOR[classes[i].kind]);
     if (!def) return [];
-    // The library's width runs along the object's own x axis: lay it along the long side.
-    const width = Math.max(f.w, f.h), depth = Math.min(f.w, f.h);
-    const built = buildObjectShape(def, { x: at.X(f.x), y: at.Y(f.y) }, f.rotationDeg, at.planId, null, ++z);
-    const shape = onWall(built, hostWall(f, at.planWalls), at.walls);
+    // The library's width runs along the object's own x axis: lay it along the
+    // long side — except a wall-hung toilet's, which runs out from the wall.
+    const host = hostWall(f, at.planWalls);
+    const across = !host && f.rounded;
+    const width = host?.width ?? (across ? Math.min(f.w, f.h) : Math.max(f.w, f.h));
+    const depth = host?.depth ?? (across ? Math.max(f.w, f.h) : Math.min(f.w, f.h));
+    const rotation = across ? (f.rotationDeg + 90) % 180 : f.rotationDeg;
+    const built = buildObjectShape(def, { x: at.X(f.x), y: at.Y(f.y) }, rotation, at.planId, null, ++z);
+    const shape = onWall(built, host, at.walls);
     return [{
       ...shape,
       name: i18n.t(classes[i].labelKey, classes[i].label),

@@ -18,6 +18,7 @@
  */
 
 import type { DetectedRoom, Point } from './rooms.ts';
+import { findArches } from './fixtureArches.ts';
 
 export interface Fixture {
   /** Centre, mm (same page space as the rooms). */
@@ -38,6 +39,13 @@ export interface Fixture {
    * bathtub's rim. Wardrobes are drawn without one (their doors are lines).
    */
   inner: boolean;
+  /**
+   * Small circles drawn inside: a basin's or a bathtub's drain. A kitchen sink
+   * has one too; the room decides (fixtures.ts).
+   */
+  drains: number;
+  /** Two or more corners are curves: sanitary ware (a toilet bowl, a basin). Cabinets have square corners. */
+  rounded: boolean;
 }
 
 export interface FixtureLine {
@@ -65,7 +73,23 @@ export interface FixtureInput {
 }
 
 const MIN_SIDE = 300;
+/**
+ * Sanitary ware is smaller than a cabinet: a wall-hung toilet is drawn about
+ * 300 × 450, a WC's hand basin 200 × 400. A rectangle that small is kept only
+ * when it carries sanitary ware's signature (rounded corners or a drain), so
+ * door handles and dimension ticks stay out.
+ */
+const SMALL_SIDE = 180;
 const MAX_SIDE = 2500;
+/** A drain is a small circle: 20–120 mm across at full size. */
+const DRAIN_MIN = 20;
+const DRAIN_MAX = 120;
+/** Longest single basin whose bowl may look like a divider. */
+const BASIN_MAX = 900;
+/** A divider meets the sides it runs between; a bowl's rim stops 10 mm or more short. */
+const EXACT = 5;
+/** Shortest piece of a door swing, as a share of the leaf. */
+const SWING_PIECE = 0.1;
 /**
  * Corners in a CAD export meet within a few mm. A dashed divider stops up to
  * one dash gap short of the side it runs to.
@@ -82,6 +106,8 @@ interface Rect {
   y1: number;
   layer: string;
   sides: FixtureLine[];
+  /** Corners closed through a curve. */
+  rounded?: number;
 }
 
 interface H { y: number; x0: number; x1: number; line: FixtureLine }
@@ -100,15 +126,18 @@ function splitAxes(lines: FixtureLine[]): { hs: H[]; vs: V[] } {
   return { hs, vs };
 }
 
+type Meet = false | 'line' | 'curve';
+
 /** Does a vertical's end at (x, y) meet the horizontal h — directly, or through a short curve? */
-function meets(x: number, y: number, h: H, arcs: FixtureInput['arcs']): boolean {
-  if (Math.abs(y - h.y) <= TOL && x >= h.x0 - TOL && x <= h.x1 + TOL) return true;
+function meets(x: number, y: number, h: H, arcs: FixtureInput['arcs']): Meet {
+  if (Math.abs(y - h.y) <= TOL && x >= h.x0 - TOL && x <= h.x1 + TOL) return 'line';
   if (Math.abs(y - h.y) > ROUND) return false;
   const onH = (px: number, py: number) => Math.abs(py - h.y) <= TOL && px >= h.x0 - TOL && px <= h.x1 + TOL;
   const atEnd = (px: number, py: number) => Math.abs(px - x) <= TOL && Math.abs(py - y) <= TOL;
-  return arcs.some(
+  const curved = arcs.some(
     (a) => (atEnd(a.x1, a.y1) && onH(a.x2, a.y2)) || (atEnd(a.x2, a.y2) && onH(a.x1, a.y1)),
   );
+  return curved ? 'curve' : false;
 }
 
 /**
@@ -116,10 +145,11 @@ function meets(x: number, y: number, h: H, arcs: FixtureInput['arcs']): boolean 
  * a divider stops at the front. Two lines merely crossing make no corner —
  * that keeps a grid of long wall faces from boxing out phantom cabinets.
  */
-function corner(v: V, end: number, h: H, arcs: FixtureInput['arcs']): boolean {
-  if (meets(v.x, end, h, arcs)) return true;
+function corner(v: V, end: number, h: H, arcs: FixtureInput['arcs']): Meet {
+  const m = meets(v.x, end, h, arcs);
+  if (m) return m;
   const hEndsOnV = Math.abs(h.x0 - v.x) <= TOL || Math.abs(h.x1 - v.x) <= TOL;
-  return hEndsOnV && v.y0 <= h.y + TOL && v.y1 >= h.y - TOL;
+  return hEndsOnV && v.y0 <= h.y + TOL && v.y1 >= h.y - TOL ? 'line' : false;
 }
 
 /** Rectangles closed by loose strokes, as minimal cells along x (one per wardrobe door). */
@@ -140,23 +170,25 @@ function cellsAlongX(lines: FixtureLine[], arcs: FixtureInput['arcs']): Rect[] {
     for (let j = i + 1; j < hs.length; j++) {
       const bottom = hs[j];
       const dy = bottom.y - top.y;
-      if (dy < MIN_SIDE - TOL) continue;
+      if (dy < SMALL_SIDE - TOL) continue;
       if (dy > MAX_SIDE + TOL) break;
       const lo = Math.max(top.x0, bottom.x0) - ROUND, hi = Math.min(top.x1, bottom.x1) + ROUND;
-      if (hi - lo < MIN_SIDE) continue;
-      const sides: V[] = [];
+      if (hi - lo < SMALL_SIDE) continue;
+      const sides: { v: V; curves: number }[] = [];
       for (let k = firstV(lo); k < vs.length && vs[k].x <= hi; k++) {
         const v = vs[k];
         if (v.y0 > top.y + ROUND || v.y1 < bottom.y - ROUND) continue;
-        if (corner(v, v.y0, top, arcs) && corner(v, v.y1, bottom, arcs)) sides.push(v);
+        const a = corner(v, v.y0, top, arcs), b = a && corner(v, v.y1, bottom, arcs);
+        if (a && b) sides.push({ v, curves: (a === 'curve' ? 1 : 0) + (b === 'curve' ? 1 : 0) });
       }
       for (let k = 0; k + 1 < sides.length; k++) {
         const a = sides[k], b = sides[k + 1];
-        if (b.x - a.x < MIN_SIDE - TOL) continue;
+        if (b.v.x - a.v.x < SMALL_SIDE - TOL) continue;
         out.push({
-          x0: a.x, y0: top.y, x1: b.x, y1: bottom.y,
-          layer: a.line.layer,
-          sides: [top.line, bottom.line, a.line, b.line],
+          x0: a.v.x, y0: top.y, x1: b.v.x, y1: bottom.y,
+          layer: a.v.line.layer,
+          sides: [top.line, bottom.line, a.v.line, b.v.line],
+          rounded: a.curves + b.curves,
         });
       }
     }
@@ -179,7 +211,7 @@ function strokeRects(lines: FixtureLine[], arcs: FixtureInput['arcs']): Rect[] {
   const flippedArcs = arcs.map((a) => ({ x1: a.y1, y1: a.x1, x2: a.y2, y2: a.x2 }));
   const back = cellsAlongX(flipped, flippedArcs).map((r) => {
     const [top, bottom, left, right] = r.sides.map((l) => original.get(l) ?? l);
-    return { x0: r.y0, y0: r.x0, x1: r.y1, y1: r.x1, layer: r.layer, sides: [left, right, top, bottom] };
+    return { x0: r.y0, y0: r.x0, x1: r.y1, y1: r.x1, layer: r.layer, sides: [left, right, top, bottom], rounded: r.rounded };
   });
   return [...cellsAlongX(lines, arcs), ...back];
 }
@@ -190,11 +222,11 @@ function strokeRects(lines: FixtureLine[], arcs: FixtureInput['arcs']): Rect[] {
  * are found too. A divider hugging a side (a filler strip) counts as well —
  * it is what keeps a unit from swallowing its neighbour's filler.
  */
-function isRowOfCells(r: Rect, hs: H[], vs: V[]): boolean {
+function isRowOfCells(r: Rect, hs: H[], vs: V[], reach = TOL): boolean {
   const gap = TOL + 10;
   return (
-    hs.some((h) => h.y > r.y0 + gap && h.y < r.y1 - gap && h.x0 <= r.x0 + TOL && h.x1 >= r.x1 - TOL) ||
-    vs.some((v) => v.x > r.x0 + gap && v.x < r.x1 - gap && v.y0 <= r.y0 + TOL && v.y1 >= r.y1 - TOL)
+    hs.some((h) => h.y > r.y0 + gap && h.y < r.y1 - gap && h.x0 <= r.x0 + reach && h.x1 >= r.x1 - reach) ||
+    vs.some((v) => v.x > r.x0 + gap && v.x < r.x1 - gap && v.y0 <= r.y0 + reach && v.y1 >= r.y1 - reach)
   );
 }
 
@@ -210,8 +242,47 @@ function dedupe(rects: Rect[]): { rect: Rect; inner: boolean }[] {
     const outer = kept.find(({ rect: k }) => r.x0 >= k.x0 - NEST && r.x1 <= k.x1 + NEST && r.y0 >= k.y0 - NEST && r.y1 <= k.y1 + NEST);
     if (!outer) kept.push({ rect: r, inner: false });
     else if (area(r) < area(outer.rect) * 0.95) outer.inner = true;
+    // The same outline found twice (from strokes and as a loop) keeps its rounded corners.
+    else outer.rect = { ...outer.rect, rounded: Math.max(outer.rect.rounded ?? 0, r.rounded ?? 0) };
   }
   return kept;
+}
+
+/**
+ * Small circles in the line work: drains. A circle comes out of a CAD export
+ * as three to eight curves end to end; chain them until the chain closes.
+ */
+export function smallCircles(arcs: FixtureInput['arcs'], tol = 3): (Point & { arcs: FixtureInput['arcs'] })[] {
+  const short = arcs.filter((a) => Math.hypot(a.x2 - a.x1, a.y2 - a.y1) <= DRAIN_MAX);
+  const used = new Set<number>();
+  const out: (Point & { arcs: FixtureInput['arcs'] })[] = [];
+  const same = (ax: number, ay: number, bx: number, by: number) => Math.abs(ax - bx) <= tol && Math.abs(ay - by) <= tol;
+  for (let i = 0; i < short.length; i++) {
+    if (used.has(i)) continue;
+    const chain = [i];
+    let end = { x: short[i].x2, y: short[i].y2 };
+    const start = { x: short[i].x1, y: short[i].y1 };
+    let closed = false;
+    while (chain.length < 8 && !closed) {
+      const j = short.findIndex((a, k) => !chain.includes(k) && !used.has(k) && (same(a.x1, a.y1, end.x, end.y) || same(a.x2, a.y2, end.x, end.y)));
+      if (j < 0) break;
+      const a = short[j];
+      end = same(a.x1, a.y1, end.x, end.y) ? { x: a.x2, y: a.y2 } : { x: a.x1, y: a.y1 };
+      chain.push(j);
+      closed = same(end.x, end.y, start.x, start.y);
+    }
+    // Three ends at least, spread both ways: a scallop drawn twice also "closes", but on one chord.
+    if (!closed || chain.length < 3) continue;
+    const pts = chain.flatMap((k) => [{ x: short[k].x1, y: short[k].y1 }, { x: short[k].x2, y: short[k].y2 }]);
+    const c = { x: pts.reduce((t, p) => t + p.x, 0) / pts.length, y: pts.reduce((t, p) => t + p.y, 0) / pts.length };
+    const d = 2 * Math.max(...pts.map((p) => Math.hypot(p.x - c.x, p.y - c.y)));
+    const spanX = Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
+    const spanY = Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y));
+    if (d < DRAIN_MIN || d > DRAIN_MAX || Math.min(spanX, spanY) < 0.6 * d) continue;
+    chain.forEach((k) => used.add(k));
+    out.push({ ...c, arcs: chain.map((k) => short[k]) });
+  }
+  return out;
 }
 
 function distToSegment(p: Point, a: Point, b: Point): number {
@@ -262,7 +333,6 @@ function crossesWall(r: Rect, walls: FixtureInput['walls']): boolean {
  * within a leaf's reach of the hinge, on the side the swing is drawn.
  */
 function inSwing(c: Point, doors: FixtureInput['doors'], arcs: FixtureInput['arcs']): boolean {
-  const arcEnds = arcs.flatMap((a) => [{ x: a.x1, y: a.y1 }, { x: a.x2, y: a.y2 }]);
   return doors.some((d) => {
     const w = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
     if (!w) return false;
@@ -274,10 +344,19 @@ function inSwing(c: Point, doors: FixtureInput['doors'], arcs: FixtureInput['arc
       if ((c.x - hinge.x) * ux + (c.y - hinge.y) * uy < 0) return false;
       if (Math.hypot(c.x - hinge.x, c.y - hinge.y) > 1.05 * w) return false;
       const side = Math.sign((c.x - hinge.x) * nx + (c.y - hinge.y) * ny);
-      return arcEnds.some((e) => {
-        const de = Math.hypot(e.x - hinge.x, e.y - hinge.y);
-        return de > 0.7 * w && de < 1.12 * w && Math.sign((e.x - hinge.x) * nx + (e.y - hinge.y) * ny) === side;
-      });
+      const radius = (x: number, y: number) => Math.hypot(x - hinge.x, y - hinge.y);
+      const onLeafCircle = (x: number, y: number) => radius(x, y) > 0.7 * w && radius(x, y) < 1.12 * w;
+      const roundHinge = (a: FixtureInput['arcs'][number]) => Math.abs(radius(a.x1, a.y1) - radius(a.x2, a.y2)) <= 0.02 * w + 5;
+      const onSide = (x: number, y: number) => Math.sign((x - hinge.x) * nx + (y - hinge.y) * ny) === side;
+      // The swing (or a dash of it) runs round the hinge: BOTH its ends lie
+      // the same leaf's length away, a tenth of the leaf or more apart. A
+      // revision cloud's scallop, a drain or a toilet's rounded corner only
+      // touches that circle.
+      return arcs.some(
+        (a) =>
+          Math.hypot(a.x2 - a.x1, a.y2 - a.y1) >= SWING_PIECE * w && roundHinge(a) &&
+          onLeafCircle(a.x1, a.y1) && onLeafCircle(a.x2, a.y2) && (onSide(a.x1, a.y1) || onSide(a.x2, a.y2)),
+      );
     });
   });
 }
@@ -311,17 +390,33 @@ function roomOf(r: Rect, rooms: DetectedRoom[]): number {
 
 export function findFixtures(input: FixtureInput): Fixture[] {
   const { hs, vs } = splitAxes(input.lines);
+  const drains = smallCircles(input.arcs);
+  // A drain's quarter circles end a leaf's reach from a hinge as easily as a swing does: they confirm no swing.
+  const drainArcs = new Set(drains.flatMap((d) => d.arcs));
+  const swingArcs = input.arcs.filter((a) => !drainArcs.has(a));
+  const drainsIn = (r: Rect) => drains.filter((d) => d.x > r.x0 && d.x < r.x1 && d.y > r.y0 && d.y < r.y1).length;
   const rects: Rect[] = [
     ...strokeRects(input.lines, input.arcs),
-    ...input.loops.map((l) => ({ x0: l.x, y0: l.y, x1: l.x + l.w, y1: l.y + l.h, layer: l.layer, sides: [] })),
+    ...input.loops.map((l): Rect => ({ x0: l.x, y0: l.y, x1: l.x + l.w, y1: l.y + l.h, layer: l.layer, sides: [] })),
+    // A toilet whose round end is only curves: no fourth line for the rectangle finder.
+    // Two paired wall faces ending in a round wall end are no toilet.
+    ...findArches(input.lines, input.arcs)
+      .filter((a) => !(input.wallLines.has(a.sides[0]) && input.wallLines.has(a.sides[1])))
+      .map((a): Rect => ({ x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1, layer: a.sides[0].layer, sides: [], rounded: 2 })),
   ].filter((r) => {
     const w = r.x1 - r.x0, h = r.y1 - r.y0;
-    if (Math.min(w, h) < MIN_SIDE || Math.max(w, h) > MAX_SIDE) return false;
+    const drained = drainsIn(r) > 0;
+    const sanitary = (r.rounded ?? 0) >= 2 || drained;
+    if (Math.min(w, h) < (sanitary ? SMALL_SIDE : MIN_SIDE) || Math.max(w, h) > MAX_SIDE) return false;
     // Long sides that are paired wall faces: a wall piece or a window, not a cabinet.
     const [top, bottom, left, right] = r.sides;
     const [a, b] = w >= h ? [top, bottom] : [left, right];
     if (a && input.wallLines.has(a) && input.wallLines.has(b)) return false;
-    return !crossesWall(r, input.walls) && !isRowOfCells(r, hs, vs);
+    // A basin's bowl drawn inside its rim runs nearly edge to edge, like a
+    // divider. In a box with a drain, only a line that reaches both sides
+    // exactly divides it; a bowl stops short.
+    const basinSized = drained && Math.max(w, h) <= BASIN_MAX;
+    return !crossesWall(r, input.walls) && !isRowOfCells(r, hs, vs, basinSized ? EXACT : TOL);
   });
 
   const out: Fixture[] = [];
@@ -335,7 +430,7 @@ export function findFixtures(input: FixtureInput): Fixture[] {
     // Bigger than half the room is the room's own outline, not a fixture in it.
     if (w * h > 0.5 * input.rooms[room].areaMm2) continue;
     const c = { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 };
-    if (inSwing(c, input.doors, input.arcs)) continue;
+    if (inSwing(c, input.doors, swingArcs)) continue;
     const poly = input.rooms[room].points;
     const mids = [{ x: c.x, y: r.y0 }, { x: c.x, y: r.y1 }, { x: r.x0, y: c.y }, { x: r.x1, y: c.y }];
     out.push({
@@ -345,6 +440,8 @@ export function findFixtures(input: FixtureInput): Fixture[] {
       room,
       againstWall: mids.some((m) => distToPolygon(m, poly) <= HAND || nearWall(m)),
       inner,
+      drains: drainsIn(r),
+      rounded: (r.rounded ?? 0) >= 2,
     });
   }
   return out;
