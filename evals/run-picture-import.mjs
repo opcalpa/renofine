@@ -182,8 +182,7 @@ for (const file of files) {
   console.log(`SUMMARY|${base}|${picture.rooms.length}|${picture.rooms.filter((r) => !r.unnamed).length}|${Math.round(total)}|${walls.length}|${inkless.length}|${openings.length}|${picture.scale.source}`);
   console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar (${picture.plan.doors.length} dörrlinjer, ${picture.plan.passages.length} passager) · ${Math.round(total)} m² inne (${ms} ms)`);
   for (const r of picture.rooms) {
-    const seed = seeds.find((s) => s.name === r.name);
-    const want = seed?.writtenM2 ? ` (skrivet ${seed.writtenM2})` : '';
+    const want = r.writtenM2 ? ` (skrivet ${r.writtenM2})` : '';
     console.log(`  ${(r.unnamed ? '? namnlöst' : r.name).padEnd(24)} ${r.m2.toFixed(1).padStart(5)} m²${want}`);
   }
 

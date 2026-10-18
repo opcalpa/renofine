@@ -1,44 +1,31 @@
 /**
- * What the seeded growth (seeds.ts) does with its regions before they become rooms: one room
- * named twice is merged, a name printed on furniture moves to the room around it, a closed
- * area nobody named becomes a room unless it is a room's furniture.
+ * What the seeded growth (seeds.ts) does with its regions before they become rooms: a name
+ * printed on furniture moves to the room around it, a closed area nobody named becomes a room
+ * unless it is a room's furniture.
+ *
+ * Not done: merging two regions that share a name. Tried 19 Oct (one KITCHEN written twice in a
+ * sketch's open kitchen): on a printed villa (B2) a bedroom that grew into the entrance met the
+ * next "Sovrum" over a longer open stretch than the sketch's two kitchens did, and one bedroom
+ * was lost. Two rooms with one name are common on Swedish plans; one room named twice is rare.
  *
  * Regions are a label per pixel: 0 unclaimed, OUTSIDE, else region id (seed index + 1, then
  * unnamed rooms after). Pure: no DOM, no Node APIs.
  */
 
+import type { Point } from '../vectorPlan/rooms.ts';
+
 export const OUTSIDE = -1;
+
+/** A region's name: the seed it grew from (index into the seeds), or none for a room nobody named. */
+export interface RegionName {
+  name: string;
+  unnamed: boolean;
+  seed?: number;
+}
 
 export function neighbours(i: number, W: number, H: number): number[] {
   const x = i % W, y = (i / W) | 0;
   return [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1];
-}
-
-/**
- * One name written twice in one room ("KITCHEN" over the counter and again by the island) grows
- * two regions that meet in open floor: they are one room. Two rooms that share a name ("Sovrum",
- * "Master bed") have a wall between them and touch, if at all, only across a door: the contact
- * must be longer than `minContact` pixels. Region ids are seed index + 1, as in the growth.
- */
-export function mergeSameNamed(label: Int32Array, seeds: { name: string }[], W: number, H: number, minContact: number): void {
-  const key = seeds.map((s) => s.name.trim().toLowerCase());
-  if (new Set(key).size === key.length) return;
-  const contact = new Map<number, number>();
-  const R = seeds.length + 1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const a = label[y * W + x];
-    if (a <= 0) continue;
-    for (const j of [x + 1 < W ? y * W + x + 1 : -1, y + 1 < H ? (y + 1) * W + x : -1]) {
-      const b = j >= 0 ? label[j] : 0;
-      if (b <= 0 || b === a || key[a - 1] !== key[b - 1]) continue;
-      const pair = Math.min(a, b) * R + Math.max(a, b);
-      contact.set(pair, (contact.get(pair) ?? 0) + 1);
-    }
-  }
-  const into = Array.from({ length: R }, (_, i) => i);
-  const root = (i: number): number => (into[i] === i ? i : (into[i] = root(into[i])));
-  for (const [pair, n] of contact) if (n >= minContact) into[root(pair % R)] = root(Math.floor(pair / R));
-  for (let i = 0; i < W * H; i++) if (label[i] > 0) label[i] = root(label[i]);
 }
 
 /**
@@ -55,7 +42,7 @@ export function findUnnamedRooms(
   W: number,
   H: number,
   minPx: number,
-  names: { name: string; unnamed: boolean }[]
+  names: RegionName[]
 ) {
   const N = W * H, S = Math.max(W, H);
   // Each grown room's box: a closed area lying inside one is the room's furniture when the room
@@ -221,7 +208,7 @@ export function seedsOutOfPockets(label: Int32Array, wall: Uint8Array, W: number
  * that sees nothing but one larger unnamed region across its ink lies inside it: the name moves
  * to the room, and the pocket becomes its floor (furniture stands on the floor).
  */
-export function liftNamesOffFurniture(label: Int32Array, wall: Uint8Array, W: number, H: number, names: { name: string; unnamed: boolean }[]) {
+export function liftNamesOffFurniture(label: Int32Array, wall: Uint8Array, W: number, H: number, names: RegionName[]) {
   const N = W * H, S = Math.max(W, H);
   const pixels: number[][] = names.map(() => []);
   for (let i = 0; i < N; i++) if (label[i] > 0) pixels[label[i] - 1].push(i);
@@ -233,10 +220,44 @@ export function liftNamesOffFurniture(label: Int32Array, wall: Uint8Array, W: nu
     if (touch.length !== 1) return;
     const u = touch[0];
     if (u <= 0 || !names[u - 1].unnamed || pixels[u - 1].length < 2 * pixels[k].length) return;
-    names[u - 1] = { name: n.name, unnamed: false };
+    names[u - 1] = { name: n.name, unnamed: false, seed: n.seed };
     names[k] = { name: n.name, unnamed: true };
     for (const i of pixels[k]) label[i] = u;
     pixels[u - 1].push(...pixels[k]);
     pixels[k] = [];
   });
+}
+
+/** Points grouped into runs: points further apart than `gap` are another run. */
+export function clusters(pts: Point[], gap: number): Point[][] {
+  const out: Point[][] = [];
+  const left = new Set(pts.map((_, i) => i));
+  const cell = (p: Point) => `${Math.floor(p.x / gap)},${Math.floor(p.y / gap)}`;
+  const grid = new Map<string, number[]>();
+  pts.forEach((p, i) => {
+    const k = cell(p);
+    const g = grid.get(k);
+    if (g) g.push(i);
+    else grid.set(k, [i]);
+  });
+  for (const s of pts.keys()) {
+    if (!left.has(s)) continue;
+    left.delete(s);
+    const run = [pts[s]];
+    const queue = [s];
+    while (queue.length) {
+      const i = queue.pop()!;
+      const cx = Math.floor(pts[i].x / gap), cy = Math.floor(pts[i].y / gap);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        for (const j of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
+          if (!left.has(j) || Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y) > gap) continue;
+          left.delete(j);
+          run.push(pts[j]);
+          queue.push(j);
+        }
+      }
+    }
+    out.push(run);
+  }
+  return out;
 }

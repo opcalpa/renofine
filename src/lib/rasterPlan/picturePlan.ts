@@ -71,12 +71,23 @@ export function sizeM2(text: string): { m2: number; index: number } | undefined 
   return m2 >= 0.5 && m2 <= 400 && a <= 40 && b <= 40 ? { m2: Math.round(m2 * 10) / 10, index: m.index } : undefined;
 }
 
-/** Split "Sovrum 1 ca 11 m²" (or "Bed Room 10'x12'") into the name and the written area. */
+/**
+ * "Sovrum 13,1": a decimal number after the name is its area with the unit left off (the m² is
+ * often its own text run, or a reader drops it). A whole number is not ("Rum 3", "Sovrum 2").
+ */
+const BARE_AREA = /\s(\d{1,3}[.,]\d{1,2})\s*$/u;
+
+/** Split "Sovrum 1 ca 11 m²" (or "Bed Room 10'x12'", "Sovrum 13,1") into the name and the written area. */
 export function splitLabel(text: string): { name: string; m2?: number } {
   const m = text.match(AREA);
   const size = sizeM2(text);
   const at = m && m.index !== undefined ? m.index : size?.index;
-  if (at === undefined) return { name: text.trim() };
+  if (at === undefined) {
+    const bare = text.match(BARE_AREA);
+    const v = bare ? toNumber(bare[1]) : 0;
+    if (bare && bare.index !== undefined && bare.index > 0 && v >= 1 && v <= 200) return { name: text.slice(0, bare.index).trim(), m2: v };
+    return { name: text.trim() };
+  }
   const name = text.slice(0, at).replace(/[\s,–-]+$/u, '').trim();
   return { name, m2: m && m.index !== undefined ? toNumber(m[1]) : size!.m2 };
 }
@@ -91,8 +102,8 @@ const medianOf = (v: number[]) => {
   return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
 };
 
-/** A label the vision model listed as a room: anything short with a letter in it. */
-const isListedName = (name: string) => !!name && isShort(name) && /\p{L}/u.test(name);
+/** A label the vision model listed as a room: anything with a letter in it, up to a long one ("Kök & vardagsrum + Entré"). */
+const isListedName = (name: string) => !!name && name.length <= 40 && name.split(/\s+/).length <= 6 && /\p{L}/u.test(name);
 
 /** "Bad/" over "Tvätt", "SOVRUM/" over "ARB.RUM": a name broken after its slash is one name. */
 function joinBrokenNames(texts: PictureText[], diag: number): PictureText[] {
@@ -197,7 +208,7 @@ export function pictureScale(
   const perRoom: number[] = [];
   for (const room of plan.rooms) {
     if (room.unnamed) continue;
-    const seed = seeds.find((s) => s.name === room.name && s.writtenM2);
+    const seed = room.seed !== undefined ? seeds[room.seed] : undefined;
     if (!seed?.writtenM2 || room.areaPx <= 0) continue;
     perRoom.push(Math.sqrt((seed.writtenM2 * 1e6) / room.areaPx));
   }
@@ -248,7 +259,7 @@ export interface PicturePlan {
   seeds: PictureSeed[];
   scale: PictureScale;
   /** Rooms in mm, with the name the seed gave; unnamed ones far from every seed are dropped. */
-  rooms: { name: string; unnamed: boolean; points: Point[]; m2: number }[];
+  rooms: { name: string; unnamed: boolean; points: Point[]; m2: number; writtenM2?: number }[];
 }
 
 /**
@@ -291,7 +302,8 @@ export function readPicturePlan(
     .filter((r) => scale.source === 'guess' || r.areaPx <= leakPx)
     .map((r) => {
       const points = r.points.map((p) => ({ x: p.x * k, y: p.y * k }));
-      return { name: r.name, unnamed: r.unnamed, points, m2: polygonArea(points) / 1e6 };
+      const writtenM2 = r.seed !== undefined ? seeds[r.seed]?.writtenM2 : undefined;
+      return { name: r.name, unnamed: r.unnamed, points, m2: polygonArea(points) / 1e6, ...(writtenM2 !== undefined ? { writtenM2 } : {}) };
     });
   return { plan, seeds, scale, rooms };
 }

@@ -2,13 +2,12 @@
  * Photos and sketches through the picture rung (BACKLOG picture-import-walls-only-where-drawn,
  * night of 18–19 Oct 2026, seven hand-drawn plans): the vision model's room labels are taken as
  * rooms in any words, sizes written as two sides scale the plan, a name printed on furniture
- * moves to the room around it, and one room named twice is one room.
+ * moves to the room around it.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readPicturePlan, seedsFromTexts, sizeM2, splitLabel, totalM2FromTexts, typicalMmPerPx } from '@/lib/rasterPlan/picturePlan';
 import { seedRooms } from '@/lib/rasterPlan/seeds';
-import { mergeSameNamed } from '@/lib/rasterPlan/regions';
 import type { RasterImage } from '@/lib/rasterPlan/lines';
 
 /** White paper with a grey ramp along the bottom row, so the ink threshold falls between ink and paper as on a scan. */
@@ -43,6 +42,8 @@ test('a size written as two sides is an area: feet, metres, millimetres', () => 
   assert.equal(sizeM2('18m x 25m'), undefined, 'a whole house is no room');
   assert.deepEqual(splitLabel("Bed Room 10'x12'"), { name: 'Bed Room', m2: 11.1 });
   assert.deepEqual(splitLabel('Sovrum 1 ca 11 m²'), { name: 'Sovrum 1', m2: 11 });
+  assert.deepEqual(splitLabel('Sovrum 13,1'), { name: 'Sovrum', m2: 13.1 });
+  assert.deepEqual(splitLabel('Sovrum 2'), { name: 'Sovrum 2' });
 });
 
 test("a room's two sides never pass for the flat's total", () => {
@@ -74,17 +75,6 @@ test('the typical-room guess scales the named rooms together, and needs two of t
   assert.equal(Math.round(typicalMmPerPx({ rooms: [room('Bedroom', 1100), room('Living room', 2200)] })!), 100);
   assert.equal(typicalMmPerPx({ rooms: [room('Bedroom', 1100)] }), null);
   assert.equal(typicalMmPerPx({ rooms: [room('Den', 1100), room('Porch', 900)] }), null);
-});
-
-test('two regions with one name meeting in open floor become one; across a door they stay two', () => {
-  const W = 10, H = 4;
-  const label = new Int32Array(W * H);
-  // Seeds 1 and 2 ("Kitchen") meet over a full column; 3 and 4 ("Bed") over one pixel.
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) label[y * W + x] = x < 3 ? 1 : x < 5 ? 2 : x < 7 ? 3 : 4;
-  for (let y = 1; y < H; y++) { label[y * W + 6] = 0; }
-  mergeSameNamed(label, [{ name: 'Kitchen' }, { name: 'KITCHEN ' }, { name: 'Bed' }, { name: 'Bed' }], W, H, 3);
-  assert.equal(label[4], label[0], 'one kitchen');
-  assert.notEqual(label[7], label[5], 'two beds');
 });
 
 test("a name printed on a piece of furniture names the room around it", () => {

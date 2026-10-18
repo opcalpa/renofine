@@ -23,7 +23,7 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { traceOutline, type Point } from '../vectorPlan/rooms.ts';
-import { OUTSIDE, findUnnamedRooms, liftNamesOffFurniture, mergeSameNamed, neighbours, seedsOutOfPockets } from './regions.ts';
+import { OUTSIDE, clusters, findUnnamedRooms, liftNamesOffFurniture, neighbours, seedsOutOfPockets, type RegionName } from './regions.ts';
 
 export interface RoomSeed {
   name: string;
@@ -39,6 +39,8 @@ export interface SeededRoom {
   /** Floor outline, pixels, clockwise in image space. */
   points: Point[];
   areaPx: number;
+  /** The seed whose name the room carries (index into the seeds): two rooms may share a name. */
+  seed?: number;
 }
 
 export interface MeetLine {
@@ -408,10 +410,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     flood();
   }
 
-  // 6 % of the sheet: two bedrooms side by side on a sale plan touched over 4.4 % where both
-  // leaked under the facade (Almas 09); the sketch's two KITCHEN labels meet over 8.4 %.
-  mergeSameNamed(label, seeds, W, H, Math.round(0.06 * S));
-  const names = seeds.map((s) => ({ name: s.name, unnamed: false }));
+  const names: RegionName[] = seeds.map((s, k) => ({ name: s.name, unnamed: false, seed: k }));
   findUnnamedRooms(label, wall, dist, W, H, (options.minRoomShare ?? 0.005) * N, names);
   liftNamesOffFurniture(label, wall, W, H, names);
 
@@ -433,7 +432,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     if (outline.length < 3) return;
     roomOf[id] = rooms.length;
     for (let i = 0; i < N; i++) if (mask[i] && !kept[i]) kept[i] = rooms.length + 1;
-    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area });
+    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area, ...(n.seed !== undefined && !n.unnamed ? { seed: n.seed } : {}) });
   });
 
   // Final labels in room numbering; arms trimmed off count as no room.
@@ -663,39 +662,6 @@ function squareUp(l: { x1: number; y1: number; x2: number; y2: number }) {
   if (Math.abs(dy) <= L * sin10) return { x1: mx - L / 2, y1: my, x2: mx + L / 2, y2: my };
   if (Math.abs(dx) <= L * sin10) return { x1: mx, y1: my - L / 2, x2: mx, y2: my + L / 2 };
   return l;
-}
-
-function clusters(pts: Point[], gap: number): Point[][] {
-  const out: Point[][] = [];
-  const left = new Set(pts.map((_, i) => i));
-  const cell = (p: Point) => `${Math.floor(p.x / gap)},${Math.floor(p.y / gap)}`;
-  const grid = new Map<string, number[]>();
-  pts.forEach((p, i) => {
-    const k = cell(p);
-    const g = grid.get(k);
-    if (g) g.push(i);
-    else grid.set(k, [i]);
-  });
-  for (const s of pts.keys()) {
-    if (!left.has(s)) continue;
-    left.delete(s);
-    const run = [pts[s]];
-    const queue = [s];
-    while (queue.length) {
-      const i = queue.pop()!;
-      const cx = Math.floor(pts[i].x / gap), cy = Math.floor(pts[i].y / gap);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        for (const j of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
-          if (!left.has(j) || Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y) > gap) continue;
-          left.delete(j);
-          run.push(pts[j]);
-          queue.push(j);
-        }
-      }
-    }
-    out.push(run);
-  }
-  return out;
 }
 
 /** The segment a cloud of points lies along (principal axis, end to end). */
