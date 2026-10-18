@@ -227,6 +227,26 @@ test('en bild släppt av en gäst i demot blir underlag i webbläsaren, inte "Ku
   await expect.poll(() => countShapes(page, 'image')).toBe(before + 1);
 });
 
+test('en PDF-plan importerad av en gäst i demot: ingen felruta, och ritningen ligger som underlag under rummen', async ({ page }) => {
+  // demo-guest-underlay-not-saved: a guest may not store files, so the page stays in the browser like a dropped photo.
+  test.setTimeout(120000);
+  await openDemoPlanner(page, { blank: true });
+  const images = await countShapes(page, 'image');
+  const rooms = await countShapes(page, 'room');
+  await dropOnCanvas(page, [{ path: 'e2e/fixtures/vektorplan-tre-rum.pdf', name: 'vektorplan-tre-rum.pdf', type: 'application/pdf' }]);
+  const reader = page.getByTestId('vector-import-dialog');
+  await expect(reader.getByTestId('vector-import-suggestion')).toContainText('4 rum', { timeout: 30000 });
+  await reader.getByTestId('vector-import-confirm').click();
+  await expect(reader).toBeHidden({ timeout: 20000 });
+  await expect.poll(() => countShapes(page, 'room')).toBeGreaterThan(rooms);
+  await expect.poll(() => countShapes(page, 'image')).toBe(images + 1);
+  await expect(page.getByText('kunde inte sparas som lager')).toHaveCount(0);
+  const kept = await page.evaluate(() =>
+    (window.__rfEditorDebug?.getShapes() ?? []).filter((s) => s.type === 'image').map((s) => String((s as { imageUrl?: string }).imageUrl ?? ''))
+  );
+  expect(kept.some((u) => u.startsWith('data:image/'))).toBe(true);
+});
+
 test('en ritning som inte passar planen läggs bredvid, och rummen som redan finns är orörda', async ({ page }) => {
   // Blind review 16 okt: laid on top, the demo's Kök shrank from 8.0 to 4.4 m² and rooms doubled.
   test.setTimeout(120000);

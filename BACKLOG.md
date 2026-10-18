@@ -14183,7 +14183,7 @@ oftast bara "så här ser golvet ut", inte renoveringsbeslut. (2) Bitar av nycke
 
 ---
 id: demo-guest-underlay-not-saved
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, import, demo, ux]
 created: 2026-10-15
@@ -14195,6 +14195,11 @@ demoprojektets lagring, vilket gästen inte får. Väggar och rum läggs in änd
 provar importen ser ett fel varje gång, och ritningen saknas som underlag. Förslag: i demot behålla sidan lokalt
 (objekt-URL) i stället för att ladda upp, och spara den först när gästen sparar sin ritning. Ej påverkat: riktiga
 projekt.
+
+**Natt 19 okt:** premissen höll inte längre. `storeUnderlay` går sedan 9a290502 via `storeDrawing`, som faller
+tillbaka på en data-URL i webbläsaren när lagringen säger nej, precis som bilden. Nytt e2e i
+`planner-import-one-door`: gäst släpper vektorplanen i demot ⇒ rummen läggs in, ingen "kunde inte sparas"-ruta,
+underlaget är en `data:image/`-bild. Bara test, ingen kod; golden ej körd för den här commiten (ingen src-ändring).
 
 
 ---
