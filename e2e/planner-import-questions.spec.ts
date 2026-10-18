@@ -114,4 +114,15 @@ test('rummets eget namn skrivs i fältet, och Föregående visar svaret och låt
   expect(room!.name).toBe('Sovrum');
   expect(room!.metadata?.roomType).toBe('bedroom');
   await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
+
+  // Blind review 19 okt: forward from an answered question keeps the answer (it used to be "Hoppa över").
+  await page.getByTestId('import-questions-back').click();
+  await expect(page.getByTestId('import-question-skip')).toHaveCount(0);
+  await page.getByTestId('import-question-forward').click();
+  await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
+  room = (await shapes(page)).find((s) => s.id === room!.id);
+  expect(room!.name).toBe('Sovrum');
+  await page.getByTestId('import-questions-back').click();
+  await expect(page.getByTestId('import-question-skipped')).toHaveCount(0);
+  await expect(page.getByTestId('import-question-choice-bedroom')).toHaveAttribute('aria-pressed', 'true');
 });

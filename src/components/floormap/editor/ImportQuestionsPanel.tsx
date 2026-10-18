@@ -117,6 +117,8 @@ export function ImportQuestionsPanel() {
   const back = () => {
     if (index > 0) setIndex(index - 1);
   };
+  // Back at an answered question: forward keeps the answer; "Hoppa över" would throw it away.
+  const forward = () => next();
 
   useEffect(() => {
     if (!q) return;
@@ -187,6 +189,13 @@ export function ImportQuestionsPanel() {
               type="button"
               onClick={() => pick(c.id)}
               aria-pressed={earlier?.choiceId === c.id}
+              title={
+                earlier?.choiceId === c.id
+                  ? t('floormap.importQuestions.chosenHint', 'Den sort rummet fick. Välj en annan för att byta.')
+                  : i === 0
+                  ? t('floormap.importQuestions.guessHint', 'Min gissning. Enter väljer den.')
+                  : undefined
+              }
               className={`h-8 rounded-full border px-3 text-xs ${
                 earlier?.choiceId === c.id
                   ? 'border-gray-900 bg-gray-900 text-white'
@@ -195,7 +204,6 @@ export function ImportQuestionsPanel() {
                   : 'border-gray-200 text-gray-700 hover:border-gray-400'
               }`}
               data-testid={`import-question-choice-${c.id}`}
-              title={i === 0 ? t('floormap.importQuestions.guessHint', 'Min gissning. Enter väljer den.') : undefined}
             >
               {c.label}
               {i === 0 && <span className="ml-1.5 text-[10px] text-gray-400">⏎</span>}
@@ -214,19 +222,31 @@ export function ImportQuestionsPanel() {
                 if (e.key === 'Escape') (e.target as HTMLInputElement).blur();
               }}
               placeholder={t('floormap.importQuestions.ownName', 'Eget namn, t.ex. Korridor')}
-              className="h-8 w-40 rounded-full border border-gray-200 px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none"
+              className="h-8 w-48 rounded-full border border-gray-200 px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none"
               data-testid="import-question-name"
               aria-label={t('floormap.importQuestions.ownNameHint', 'Skriv det namn rummet ska ha. Enter sparar det.')}
             />
           )}
-          <button
-            type="button"
-            onClick={pass}
-            className="h-8 px-2 text-xs text-gray-500 hover:text-gray-900"
-            data-testid="import-question-skip"
-          >
-            {t('floormap.importQuestions.skip', 'Hoppa över')}
-          </button>
+          {earlier ? (
+            <button
+              type="button"
+              onClick={forward}
+              className="h-8 px-2 text-xs text-gray-500 hover:text-gray-900"
+              data-testid="import-question-forward"
+              title={t('floormap.importQuestions.forwardHint', 'Gå vidare. Svaret står kvar som det är.')}
+            >
+              {t('floormap.importQuestions.forward', 'Nästa ›')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={pass}
+              className="h-8 px-2 text-xs text-gray-500 hover:text-gray-900"
+              data-testid="import-question-skip"
+            >
+              {t('floormap.importQuestions.skip', 'Hoppa över')}
+            </button>
+          )}
         </div>
         {streak >= AGREED_IN_A_ROW && rest > 1 && (
           <button

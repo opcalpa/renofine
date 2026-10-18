@@ -1967,6 +1967,9 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "forward": "Suivant ›",
+      "forwardHint": "Continuer. La réponse reste telle quelle.",
+      "chosenHint": "Le type attribué à la pièce. Choisis-en un autre pour le changer.",
       "back": "‹ Précédent",
       "backHint": "Affiche la question précédente et ta réponse. Rien n’est annulé ; un nouveau choix remplace la réponse.",
       "roomEffect": "Le nom et le type sont appliqués à la pièce.",

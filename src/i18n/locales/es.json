@@ -1967,6 +1967,9 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "forward": "Siguiente ›",
+      "forwardHint": "Seguir. La respuesta se queda como está.",
+      "chosenHint": "El tipo que recibió la habitación. Elige otro para cambiarlo.",
       "back": "‹ Anterior",
       "backHint": "Muestra la pregunta anterior y tu respuesta. No se deshace nada; una nueva elección reemplaza la respuesta.",
       "roomEffect": "El nombre y el tipo se aplican a la habitación.",

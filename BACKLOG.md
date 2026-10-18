@@ -15833,3 +15833,10 @@ gissningen (`sortOfName`). Skrivet namn + chip ⇒ chippet sätter sorten, namne
 en ny `shape.update`. Inga piltangenter. Analytics: `own_name`. e2e `planner-import-questions` 3/3 (nytt fall:
 Korridor + Enter ⇒ hall, tillbaka ⇒ svaret syns, chip byter sort men behåller namnet, tomt namn + chip ⇒ chippets
 ord), golden 49/49. Blind granskning: se nästa rad.
+**Blind granskning 19 okt (punkt 2+3):** målet nåddes (Korridor, sort Hall, tillbaka fungerar). S rättat direkt:
+"Hoppa över" på en redan besvarad fråga tömde panelen men inte planen; nu står "Nästa ›" där (svaret står kvar),
+och den valda sorten har tipset "Den sort rummet fick". Platshållaren klipptes, fältet bredare. e2e 3/3, golden 49/49.
+Öppet (M/L): ingen kvittens när sista frågan är besvarad och ingen väg tillbaka till frågorna; rummets sort syns först
+vid dubbelklick; underlagsväljaren säger "Ladda upp en ritning under Filer först" under knappen "Ladda upp från
+datorn"; "Lägg i en ny plan" ikryssat i demot men ritningen lades bredvid (demot kan inte göra planer; beskedet sa
+bara "bredvid"); "0 golvzoner"-raden (kort 6); dubbla "BAD" när underlagets text syns under rummets etikett.

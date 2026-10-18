@@ -3292,6 +3292,9 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "forward": "Next ›",
+      "forwardHint": "Go on. The answer stays as it is.",
+      "chosenHint": "The kind the room got. Pick another to change it.",
       "back": "‹ Previous",
       "backHint": "Show the previous question and your answer. Nothing is undone; a new choice replaces the answer.",
       "roomEffect": "The name and the kind go onto the room.",

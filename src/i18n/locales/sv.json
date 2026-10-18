@@ -2651,6 +2651,9 @@
       "hideOne": "Dölj på planen"
     },
     "importQuestions": {
+      "forward": "Nästa ›",
+      "forwardHint": "Gå vidare. Svaret står kvar som det är.",
+      "chosenHint": "Den sort rummet fick. Välj en annan för att byta.",
       "back": "‹ Föregående",
       "backHint": "Visa förra frågan och ditt svar. Inget ångras; ett nytt val ersätter svaret.",
       "roomEffect": "Namnet och sorten hamnar på rummet.",

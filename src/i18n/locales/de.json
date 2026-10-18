@@ -1967,6 +1967,9 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "forward": "Weiter ›",
+      "forwardHint": "Weiter. Die Antwort bleibt, wie sie ist.",
+      "chosenHint": "Die Art, die der Raum bekommen hat. Wähle eine andere, um sie zu ändern.",
       "back": "‹ Zurück",
       "backHint": "Zeigt die vorige Frage und deine Antwort. Nichts wird rückgängig gemacht; eine neue Wahl ersetzt die Antwort.",
       "roomEffect": "Name und Art werden dem Raum zugewiesen.",
