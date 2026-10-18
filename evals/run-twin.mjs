@@ -25,7 +25,7 @@ import { landFloorLayer } from '../src/lib/vectorPlan/floorLayer.ts';
 import { readElectrical } from '../src/lib/vectorPlan/symbols.ts';
 import { elHost } from '../src/lib/vectorPlan/fixtureWall.ts';
 import { findElevations } from '../src/lib/vectorPlan/elevations.ts';
-import { assignViews } from '../src/lib/vectorPlan/viewWalls.ts';
+import { assignViews, wallFacing } from '../src/lib/vectorPlan/viewWalls.ts';
 import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
 
 const DIR = process.env.JOSSI_DIR ?? path.join(os.homedir(), 'PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar');
@@ -33,6 +33,8 @@ const facit = JSON.parse(fs.readFileSync(new URL('./corpus/jossi-twin.json', imp
 const mmPerPt = (25.4 / 72) * facit.scale;
 /** The elevation import's own tolerance (elevationImport.ts FIT_SHARE). */
 const FIT_SHARE = 0.08;
+/** A door's centre lies in the wall, this far at most from the room's edge (sheetWalls.ts). */
+const DOOR_REACH_MM = 450;
 
 async function read(file) {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(path.join(DIR, file))), verbosity: 0 }).promise;
@@ -59,7 +61,8 @@ const verdict = (group, name, ok, detail) => {
 // ── Grunden ────────────────────────────────────────────────────────────────
 const base = await read(facit.base);
 const rooms = base.plan.rooms;
-const walls = toPlanWalls(base.plan.walls, base.plan.doors, base.plan.passages, rooms.map((r) => r.points), base.plan.fixtures, base.plan.bodies, undefined, rooms.filter((r) => r.kind === 'balcony').map((r) => r.points)).walls;
+const planned = toPlanWalls(base.plan.walls, base.plan.doors, base.plan.passages, rooms.map((r) => r.points), base.plan.fixtures, base.plan.bodies, undefined, rooms.filter((r) => r.kind === 'balcony').map((r) => r.points));
+const walls = planned.walls;
 const names = rooms.map((r) => Object.entries(facit.rooms).find(([, [x, y]]) => inside({ x: x * mmPerPt, y: y * mmPerPt }, r.points))?.[0] ?? null);
 const roomAt = (mm) => {
   const i = rooms.findIndex((r) => inside(mm, r.points));
@@ -110,25 +113,35 @@ if (regE && regE.fit >= REGISTER_MIN_FIT) {
 
 // ── Väggvyerna på planens väggar ──────────────────────────────────────────
 const wallLines = walls.map((w, i) => ({ id: String(i), ...w, thicknessMM: w.thicknessMm }));
+// Doors and openings, where they sit (sheetWalls.ts reads the same off the planner's opening shapes).
+const doorAt = planned.openings
+  .filter((o) => o.kind !== 'window')
+  .map((o) => {
+    const w = walls[o.wallIndex];
+    return { at: { x: w.x1 + (w.x2 - w.x1) * o.t, y: w.y1 + (w.y2 - w.y1) * o.t } };
+  });
 const pages = rooms.flatMap((r, i) => {
   if (r.kind === 'balcony') return [];
-  const c = { x: r.points.reduce((s, p) => s + p.x, 0) / r.points.length, y: r.points.reduce((s, p) => s + p.y, 0) / r.points.length };
   return wallPages(r.points, wallLines, 1).filter((p) => p.wallIds.length).map((p) => {
-    const mid = { x: (p.start.x + p.end.x) / 2, y: (p.start.y + p.end.y) / 2 };
-    const dx = mid.x - c.x, dy = mid.y - c.y;
-    const direction = Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 'north' : 'south') : dx > 0 ? 'east' : 'west';
-    return { roomKey: String(i), room: names[i] ?? `rum ${i}`, lengthMm: Math.hypot(p.end.x - p.start.x, p.end.y - p.start.y), direction };
+    const L = Math.hypot(p.end.x - p.start.x, p.end.y - p.start.y);
+    const ux = (p.end.x - p.start.x) / L, uy = (p.end.y - p.start.y) / L;
+    const door = doorAt.some((d) => {
+      const along = (d.at.x - p.start.x) * ux + (d.at.y - p.start.y) * uy;
+      const across = Math.abs((d.at.x - p.start.x) * -uy + (d.at.y - p.start.y) * ux);
+      return along > 0 && along < L && across <= DOOR_REACH_MM;
+    });
+    return { roomKey: String(i), room: names[i] ?? `rum ${i}`, lengthMm: L, direction: wallFacing(r.points[p.edgeIndex], r.points[(p.edgeIndex + 1) % r.points.length], r.points), door, start: p.start, end: p.end };
   });
 });
 console.log('\nVäggvyer (vyn → planens vägg)');
-if (process.argv.includes('--pages')) for (const r of [...new Set(pages.map((p) => p.room))]) console.log(`  ${r.padEnd(16)} ${pages.filter((p) => p.room === r).map((p) => `${p.direction[0]}${Math.round(p.lengthMm)}`).join(' ')}`);
+if (process.argv.includes('--pages')) for (const r of [...new Set(pages.map((p) => p.room))]) console.log(`  ${r.padEnd(16)} ${pages.filter((p) => p.room === r).map((p) => `${p.direction[0]}${Math.round(p.lengthMm)}${p.door ? 'D' : ''}`).join(' ')}`);
 for (const sheet of [...new Set(facit.views.map((v) => v.sheet))]) {
   const s = await read(sheet);
   const views = findElevations(s.lines.segments, s.areas, s.grid, mmPerPt, s.lines.arcs);
   const wanted = facit.views.filter((v) => v.sheet === sheet);
   const found = wanted.map((w) => views.find((v) => Math.abs(v.x0 - w.at[0]) < 40 && Math.abs(v.floorY - w.at[1]) < 20));
   // The app offers every view of the sheet at once (ElevationSheetChoice → wallsForViews).
-  const fits = assignViews(views.map((v) => v.widthMm), pages);
+  const fits = assignViews(views.map((v) => ({ widthMm: v.widthMm, door: v.doors.length > 0 })), pages);
   wanted.forEach((w, k) => {
     const v = found[k];
     if (!v) return verdict('väggvy', w.name, false, 'vyn hittas inte på bladet');
@@ -136,7 +149,7 @@ for (const sheet of [...new Set(facit.views.map((v) => v.sheet))]) {
     // Right wall is the verdict; the length difference is said (the import offers the closest wall with it).
     const ok = !!fit && fit.page.room === w.room && w.wall.split('|').includes(fit.page.direction);
     const off = fit ? `${Math.round(fit.off * 100)} %${fit.off <= FIT_SHARE ? '' : ' > 8 %'}` : '';
-    verdict('väggvy', w.name, ok, `${v.widthMm} mm → ${fit ? `${fit.page.room} ${fit.page.direction} ${Math.round(fit.page.lengthMm)} mm (${off})` : '—'} · vill ${w.room} ${w.wall}`);
+    verdict('väggvy', w.name, ok, `${v.widthMm} mm → ${fit ? `${fit.page.room} ${fit.page.direction} ${Math.round(fit.spanMm)} mm (${off})` : '—'} · vill ${w.room} ${w.wall}`);
   });
 }
 

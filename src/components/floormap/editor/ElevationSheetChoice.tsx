@@ -21,7 +21,7 @@ export function ElevationSheetChoice({ views, bytes, name, onDone }: { views: El
   const ordered = useMemo(() => [...views].sort((a, b) => a.floorY - b.floorY || a.x0 - b.x0), [views]);
   const fits = useMemo(() => {
     const { shapes, currentPlanId } = useFloorMapStore.getState();
-    return wallsForViews(ordered.map((v) => v.widthMm), shapes, currentPlanId, mmToWorld(1));
+    return wallsForViews(ordered.map((v) => ({ widthMm: v.widthMm, door: v.doors.length > 0 })), shapes, currentPlanId, mmToWorld(1));
   }, [ordered]);
 
   const open = (i: number) => {

@@ -19,8 +19,9 @@
  *
  * All positions in mm from the view's inner left end and from the floor,
  * as seen from inside the room — the way the wall view draws a wall.
- * Pure, no imports at runtime: runs in the browser and in the evals.
+ * Pure (its helpers too): runs in the browser and in the evals.
  */
+import { elevationDoors, type ElevationDoor } from './elevationDoors.ts';
 import type { HatchArea, HatchGrid } from './hatch.ts';
 import type { Segment } from './segments.ts';
 
@@ -49,6 +50,8 @@ export interface ElevationView {
   /** Share of the view's width the tiles cover (a wet room's wall ~1, a kitchen's splash end less). */
   tileShare: number;
   boxes: ElevationBox[];
+  /** Doors standing on the floor line: tells a door wall from the equally long wall opposite. */
+  doors: ElevationDoor[];
 }
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
@@ -205,6 +208,10 @@ export function findElevations(
       tileTopMm,
       tileShare: tileTopMm === null ? 0 : tileCover({ x0, x1, y0: f.y - tileTopMm / mmPerPt, y1: f.y }, areas, grid, loose),
       boxes,
+      // A tall cabinet is door-sized too: a door is never one of the view's cabinets.
+      doors: elevationDoors(segments, { x0, x1, floorY: f.y }, mmPerPt).filter(
+        (d) => !boxes.some((b) => b.kind === 'tall' && b.leftMm < d.rightMm - 50 && d.leftMm < b.rightMm - 50),
+      ),
     });
   }
   // A view inside another (a niche's sill read as a floor) gives way to the one standing on the real floor.
