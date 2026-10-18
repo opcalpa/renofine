@@ -2092,6 +2092,8 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "roomNumbered": "Rum {{n}}",
+    "deleteConfirmation": "Vill du radera \"{{name}}\"?",
     "emptyState": {
       "headingSimple": "Kom igång med din planritning",
       "headingNamed": "Kom igång med \"{{name}}\"",

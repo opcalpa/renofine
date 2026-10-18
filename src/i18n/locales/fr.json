@@ -1534,6 +1534,8 @@
     "show": "Afficher"
   },
   "floormap": {
+    "roomNumbered": "Pièce {{n}}",
+    "deleteConfirmation": "Veux-tu vraiment supprimer « {{name}} » ?",
     "emptyState": {
       "headingSimple": "Commence ton plan",
       "headingNamed": "Commence « {{name}} »",

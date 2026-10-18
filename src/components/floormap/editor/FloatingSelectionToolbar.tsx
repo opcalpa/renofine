@@ -597,6 +597,22 @@ const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
   );
 };
 
+/**
+ * Above the selection, high enough that the rotation grip (26 px above the
+ * box) stays visible under the row; below it when above would cover it (a wall
+ * near the top edge), so the row never lies on what is being worked on.
+ */
+const ABOVE_PX = 84;
+const BELOW_PX = 40;
+function rowTop(anchor: { y: number; bottom: number }, rowHeight: number, canvasHeight: number): number {
+  // A row that wrapped to two lines is taller: keep the same clearance above the grip.
+  const above = anchor.y - Math.max(ABOVE_PX, rowHeight + BELOW_PX);
+  if (above >= 8) return above;
+  const below = anchor.bottom + BELOW_PX;
+  if (below + rowHeight <= canvasHeight - 8) return below;
+  return 8;
+}
+
 export const FloatingSelectionToolbar = () => {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -628,6 +644,7 @@ export const FloatingSelectionToolbar = () => {
     return {
       x: ((bounds.minX + bounds.maxX) / 2) * viewState.zoom + viewState.panX,
       y: bounds.minY * viewState.zoom + viewState.panY,
+      bottom: bounds.maxY * viewState.zoom + viewState.panY,
     };
   }, [selected, viewState]);
 
@@ -635,12 +652,14 @@ export const FloatingSelectionToolbar = () => {
   // (or beside the details panel) it would otherwise be cut off.
   const barRef = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState<number | null>(null);
+  const [top, setTop] = useState<number | null>(null);
   useLayoutEffect(() => {
     const el = barRef.current;
     const parent = el?.offsetParent as HTMLElement | null;
     if (!el || !parent || !anchor) return;
     const half = el.offsetWidth / 2;
     setLeft(Math.max(half + 8, Math.min(anchor.x, parent.clientWidth - half - 8)));
+    setTop(rowTop(anchor, el.offsetHeight, parent.clientHeight));
     // The row's width follows the selection; the canvas narrows when the details panel opens.
   }, [anchor, selected, detailsId]);
 
@@ -680,14 +699,12 @@ export const FloatingSelectionToolbar = () => {
 
   return (
     <div
-      className="absolute z-30 flex w-max items-center gap-0.5 whitespace-nowrap rounded-lg border bg-white p-1 shadow-lg"
+      className="absolute z-30 flex w-max max-w-[calc(100%-1rem)] flex-wrap items-center gap-0.5 whitespace-nowrap rounded-lg border bg-white p-1 shadow-lg"
       ref={barRef}
       data-testid="selection-toolbar"
       style={{
         left: left ?? anchor.x,
-        // High enough that the rotation grip (26 px above the selection box)
-        // stays visible below the toolbar.
-        top: Math.max(anchor.y - 84, 8),
+        top: top ?? Math.max(anchor.y - ABOVE_PX, 8),
         transform: 'translateX(-50%)',
       }}
     >

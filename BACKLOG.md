@@ -15691,7 +15691,7 @@ borta ur Visning; "Ta bort allt" sitter på importraden (ImportedDrawings.tsx ra
 
 ---
 id: blind-review-drawing-basics-2026-10-16
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, ux, blind-granskning, pelare-basal]
 created: 2026-10-16
@@ -15731,6 +15731,15 @@ väggraden säger "Tjocklek [150] mm · Höjd [2400] mm". 8 delvis: Lager visar 
 objektet inte döpts om; "från golv"-fältet är bredare. 9 KLAR: tipset säger "pilen bredvid Yta, och sedan Ritning".
 Kvar: 3 (raden över markeringen), 5 (toasten över raden), 6 (hörngreppen under vägglinjen), 7 (namnbytet, väntar
 på Carl), 8 resten ("Rum 6" och "Planritning" i engelsk UI).
+
+**Natt 19 okt, 3, 5, 6 och 8 gjorda:** (3) markeringsraden läggs under markeringen när den ovanför skulle täcka den
+(vägg vid överkanten), radbryts i stället för att gå utanför ritytan, och håller samma avstånd när den blivit två
+rader (`rowTop` i `FloatingSelectionToolbar`); e2e `planner-selection-row` mäter att radens ruta aldrig skär väggens,
+motprov: röd mot gamla koden. (5) toasten "Rummet har nu en egen form" ligger nere i mitten, inte över rummets rad.
+(6) hörngreppen ritas efter väggarna (`render/RoomVertexGrips.tsx`, efter ObjectsLayer), så ett hörn på en vägglinje
+syns och går att ta. (8) "Rum N" som editorn själv numrerat visas på läsarens språk (`utils/roomName.ts`, på ritytan
+och i Lager; sparade namn ändras inte). "Planritning" i engelskt UI kom från demots sparade plannamn (data), inte
+från koden. Rummens svit + raden 7/7, golden 49/49. 7 (namnbytet) är kort 15.
 
 ---
 id: import-questions-v2-carl-2026-10-18

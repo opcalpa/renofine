@@ -2733,6 +2733,8 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "roomNumbered": "Room {{n}}",
+    "deleteConfirmation": "Are you sure you want to delete \"{{name}}\"?",
     "emptyState": {
       "headingSimple": "Get started with your floor plan",
       "headingNamed": "Get started with \"{{name}}\"",

@@ -40,6 +40,7 @@ import { RoomNamingController } from './RoomNamingController';
 import { WallsLayer } from './render/WallsLayer';
 import { DimensionChainLayer } from './render/DimensionChainLayer';
 import { LegacyShapesLayer } from './render/LegacyShapesLayer';
+import { RoomVertexGrips } from './render/RoomVertexGrips';
 import { ObjectsLayer } from './render/ObjectsLayer';
 import { OpeningsLayer } from './render/OpeningsLayer';
 import { OverlayLayer } from './render/OverlayLayer';
@@ -686,6 +687,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             selectedIds={selectedShapeIds}
             zoom={viewState.zoom}
           />
+          <RoomVertexGrips shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />
           {!isReadOnly && <ResizeTransformer zoom={viewState.zoom} />}
         </Layer>
         <Layer listening={false}>

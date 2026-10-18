@@ -12,6 +12,7 @@
  */
 
 import i18n from '@/i18n/config';
+import { displayRoomName } from '../utils/roomName';
 import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
@@ -56,7 +57,7 @@ function itemLabel(s: FloorMapShape): string {
   const def = typeof defId === 'string' ? getUnifiedObjectById(defId) : undefined;
   // A library object keeps the catalogue's name in the viewer's language unless someone renamed it.
   if (def && (!s.name?.trim() || s.name.trim() === def.name)) return t(def.nameKey, def.name);
-  if (s.name?.trim()) return s.name.trim();
+  if (s.name?.trim()) return s.type === 'room' ? displayRoomName(s.name.trim(), t) : s.name.trim();
   if (s.type === 'image') return t('floormap.layers.drawing', 'Ritning');
   if (s.type === 'text') return (s.text ?? '').trim() || t('floormap.layers.text', 'Text');
   if (s.type === 'wall') return t('floormap.layers.boundary', 'Rumsgräns');

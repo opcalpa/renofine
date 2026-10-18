@@ -35,7 +35,8 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
       }],
     });
     const now = useFloorMapStore.getState().shapes.find((s) => s.id === room.id);
-    if (manual) toast.success(t('floormap.roomGap.released', 'Rummet har nu en egen form. Dra i hörnen.'), { action });
+    // Down at the bottom: at the top it lay over the room's own row, the thing it talks about.
+    if (manual) toast.success(t('floormap.roomGap.released', 'Rummet har nu en egen form. Dra i hörnen.'), { action, position: 'bottom-center' });
     else if (now?.metadata?.boundToWalls) toast.success(t('floormap.roomGap.closed', 'Rummet följer nu väggarna'), { action });
     else toast.info(t('floormap.roomGap.followFailed', 'Inga slutna väggar runt rummet. Stäng glappet först.'), { action });
   };
