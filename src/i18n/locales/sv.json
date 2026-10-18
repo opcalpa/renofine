@@ -2134,6 +2134,7 @@
       "toilet": "WC",
       "appliance": "Vitvara",
       "kitchenUnit": "Köksinredning",
+      "kitchenSink": "Diskho",
       "object": "Objekt"
     },
     "roomDescription": "Rumsbeskrivning",
@@ -2542,6 +2543,8 @@
         "fixture_wardrobeOutcome": "som objekt du kan flytta, i uppmätt storlek",
         "fixture_kitchenUnit": "Köksinredning",
         "fixture_kitchenUnitOutcome": "som objekt du kan flytta, i uppmätt storlek",
+        "fixture_kitchenSink": "Diskhoar",
+        "fixture_kitchenSinkOutcome": "som objekt du kan flytta, i uppmätt storlek",
         "fixture_appliance": "Vitvaror",
         "fixture_applianceOutcome": "som objekt du kan flytta, i uppmätt storlek",
         "fixture_bathtub": "Badkar",

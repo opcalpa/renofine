@@ -628,6 +628,13 @@ function seatTees(walls: PlanWall[]): void {
   }
 }
 
+const fixtureBox = (f: Fixture): Point[] => [
+  { x: f.x - f.w / 2, y: f.y - f.h / 2 },
+  { x: f.x + f.w / 2, y: f.y - f.h / 2 },
+  { x: f.x + f.w / 2, y: f.y + f.h / 2 },
+  { x: f.x - f.w / 2, y: f.y + f.h / 2 },
+];
+
 export function toPlanWalls(
   strips: WallStrip[],
   doors: LineMm[],
@@ -651,13 +658,16 @@ export function toPlanWalls(
 ): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number } {
   // Glass toward a balcony looks out like glass toward the street.
   const indoor = rooms.filter((r) => !balconies.includes(r));
+  // A wall stub between two built-in cabinets has no room on either side, yet
+  // it looks into the home: the cabinets stand indoors.
+  const lookIn = indoor.length ? [...indoor, ...fixtures.map(fixtureBox)] : indoor;
   // Glass drawn across a wall with unbroken faces: a window where the wall faces out.
-  const glazed = strips.filter((s) => s.glazed && (!indoor.length || facesOutside(s, s, 0, len(s), indoor)));
-  const banded = mergeWindowBands(joinCollinear(strips, [...doors, ...passages]), indoor);
+  const glazed = strips.filter((s) => s.glazed && (!indoor.length || facesOutside(s, s, 0, len(s), lookIn)));
+  const banded = mergeWindowBands(joinCollinear(strips, [...doors, ...passages]), lookIn);
   banded.windows.push(...glazed.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 })));
   // Merged window walls now line up with the solid wall beside them: join
   // again, and merge again — a join can bring two halves of one band together.
-  const again = mergeWindowBands(joinCollinear(banded.walls, [...doors, ...passages, ...banded.windows]), indoor);
+  const again = mergeWindowBands(joinCollinear(banded.walls, [...doors, ...passages, ...banded.windows]), lookIn);
   banded.windows.push(...again.windows);
   const joined = joinCollinear(again.walls, [...doors, ...passages, ...banded.windows]);
   // Room sides no wall covers were drawn with a single line: give them a wall.

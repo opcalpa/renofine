@@ -1576,6 +1576,7 @@
       "toilet": "Inodoro",
       "appliance": "Electrodoméstico",
       "kitchenUnit": "Mueble de cocina",
+      "kitchenSink": "Fregadero",
       "object": "Objeto"
     },
     "addText": "Agregar texto",
@@ -1901,6 +1902,8 @@
         "fixture_wardrobeOutcome": "como objetos que puedes mover, a su tamaño medido",
         "fixture_kitchenUnit": "Muebles de cocina",
         "fixture_kitchenUnitOutcome": "como objetos que puedes mover, a su tamaño medido",
+        "fixture_kitchenSink": "Fregaderos",
+        "fixture_kitchenSinkOutcome": "como objetos que puedes mover, a su tamaño medido",
         "fixture_appliance": "Electrodomésticos",
         "fixture_applianceOutcome": "como objetos que puedes mover, a su tamaño medido",
         "fixture_bathtub": "Bañeras",

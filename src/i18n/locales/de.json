@@ -1576,6 +1576,7 @@
       "toilet": "WC",
       "appliance": "Haushaltsgerät",
       "kitchenUnit": "Küchenmöbel",
+      "kitchenSink": "Spüle",
       "object": "Objekt"
     },
     "addText": "Text hinzufügen",
@@ -1901,6 +1902,8 @@
         "fixture_wardrobeOutcome": "als verschiebbare Objekte in gemessener Größe",
         "fixture_kitchenUnit": "Küchenmöbel",
         "fixture_kitchenUnitOutcome": "als verschiebbare Objekte in gemessener Größe",
+        "fixture_kitchenSink": "Spülen",
+        "fixture_kitchenSinkOutcome": "als verschiebbare Objekte in gemessener Größe",
         "fixture_appliance": "Haushaltsgeräte",
         "fixture_applianceOutcome": "als verschiebbare Objekte in gemessener Größe",
         "fixture_bathtub": "Badewannen",

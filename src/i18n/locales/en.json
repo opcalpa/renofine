@@ -2775,6 +2775,7 @@
       "toilet": "Toilet",
       "appliance": "Appliance",
       "kitchenUnit": "Kitchen unit",
+      "kitchenSink": "Kitchen sink",
       "object": "Object"
     },
     "roomDescription": "Room Description",
@@ -3183,6 +3184,8 @@
         "fixture_wardrobeOutcome": "as objects you can move, at their measured size",
         "fixture_kitchenUnit": "Kitchen units",
         "fixture_kitchenUnitOutcome": "as objects you can move, at their measured size",
+        "fixture_kitchenSink": "Kitchen sinks",
+        "fixture_kitchenSinkOutcome": "as objects you can move, at their measured size",
         "fixture_appliance": "Appliances",
         "fixture_applianceOutcome": "as objects you can move, at their measured size",
         "fixture_bathtub": "Bathtubs",

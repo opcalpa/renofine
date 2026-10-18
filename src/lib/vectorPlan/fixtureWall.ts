@@ -30,9 +30,21 @@ const MAX_OVERLAP_MM = 60;
 const PARALLEL = Math.sin((5 * Math.PI) / 180);
 
 export function hostWall(f: Fixture, walls: PlanWall[]): FixtureOnWall | null {
-  const width = Math.max(f.w, f.h);
-  const depth = Math.min(f.w, f.h);
-  const axis = f.rotationDeg === 0 ? { x: 1, y: 0 } : { x: 0, y: 1 };
+  const long = f.rotationDeg === 0 ? { x: 1, y: 0 } : { x: 0, y: 1 };
+  const along = hostAlong(f, walls, long, Math.max(f.w, f.h), Math.min(f.w, f.h));
+  // A wall-hung toilet (rounded) is deeper than it is wide: its back may be the short side.
+  if (!f.rounded) return along.host;
+  const across = hostAlong(f, walls, { x: long.y, y: long.x }, Math.min(f.w, f.h), Math.max(f.w, f.h));
+  return across.gap < along.gap ? across.host : along.host;
+}
+
+function hostAlong(
+  f: Fixture,
+  walls: PlanWall[],
+  axis: { x: number; y: number },
+  width: number,
+  depth: number,
+): { host: FixtureOnWall | null; gap: number } {
   let best: FixtureOnWall | null = null;
   let bestGap = Infinity;
   walls.forEach((w, wallIndex) => {
@@ -57,7 +69,7 @@ export function hostWall(f: Fixture, walls: PlanWall[]): FixtureOnWall | null {
       rotationDeg: (Math.atan2(uy, ux) * 180) / Math.PI,
     };
   });
-  return best;
+  return { host: best, gap: bestGap };
 }
 
 /**

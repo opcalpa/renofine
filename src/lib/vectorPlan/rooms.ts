@@ -436,6 +436,30 @@ function alongAny(quad: Point[], chains: Line[]): boolean {
   });
 }
 
+/**
+ * A gap in a wall with a drawn threshold a short way in front of it: the door
+ * is the threshold, and the gap is the mouth of the alcove the door stands in
+ * (a bathroom door set back in the corridor wall). Its swing lands near the
+ * mouth too, but closing the mouth as a second door seals the alcove off from
+ * the room and walls the room in.
+ */
+function behindThreshold(quad: Point[], doorways: Line[]): boolean {
+  const a = { x: (quad[0].x + quad[3].x) / 2, y: (quad[0].y + quad[3].y) / 2 };
+  const b = { x: (quad[1].x + quad[2].x) / 2, y: (quad[1].y + quad[2].y) / 2 };
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len;
+  return doorways.some((c) => {
+    if (Math.abs(c.ux * ux + c.uy * uy) < PARALLEL_COS) return false;
+    const off = Math.abs((c.ax - a.x) * -uy + (c.ay - a.y) * ux);
+    if (off < ALCOVE_MM[0] || off > ALCOVE_MM[1]) return false;
+    const t0 = (c.ax - a.x) * ux + (c.ay - a.y) * uy, t1 = (c.bx - a.x) * ux + (c.by - a.y) * uy;
+    const shared = Math.min(len, Math.max(t0, t1)) - Math.max(0, Math.min(t0, t1));
+    return shared > 0.5 * Math.min(len, c.len);
+  });
+}
+/** How far a door may stand back from the wall line it opens through, mm: deeper is a corridor, not an alcove. */
+const ALCOVE_MM: [number, number] = [100, 700];
+
 /** Does a solid line carry on from the point at t along `c`, in line with it? */
 function continuesAt(c: Line, t: number, solid: Line[], TOUCH = 20): boolean {
   return solid.some((l) => {
@@ -751,7 +775,9 @@ export function detectPlan(
   // What is left of the jamb-to-jamb dashes is a wall being torn down. A swing
   // that happens to land near one (the next room's door) must not shut it.
   const demolished = jambToJamb.filter((c) => !doorways.includes(c) && !openings.includes(c));
-  const bridges = doorBridges(strips, o, swingInk).map((b) => (b.isDoor && alongAny(b.quad, demolished) ? { ...b, isDoor: false } : b));
+  const bridges = doorBridges(strips, o, swingInk).map((b) =>
+    b.isDoor && (alongAny(b.quad, demolished) || behindThreshold(b.quad, doorways)) ? { ...b, isDoor: false } : b,
+  );
   // A swingless opening is left open: between two rooms it is a passage and
   // the rooms become one; to the outside it is an entrance, and outsideMask
   // keeps the outside from flooding in through it.

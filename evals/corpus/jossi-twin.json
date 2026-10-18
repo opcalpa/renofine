@@ -1,0 +1,72 @@
+{
+  "base": "Furusundsgatan 14-Layout (2).pdf",
+  "scale": 20,
+  "source": "Handavläst 2026-10-19 ur Jossis ritningar. Tvillingen = planbladet som grund, sedan golv-, el- och väggvybladen ovanpå, så som appen lägger dem. Rumspunkter i planbladets pt (rumsnamnets plats). Väggvyernas vägg: väggen vyn visar, sett från rummets mitt (norr = uppåt på planbladet). Badrumsbladets lilla plan är ritad 180° vriden mot planbladet (badkaret till höger, dörren nedåt): AA (spegel, två tvättställ, WC, dusch) är väggen med tvättställen = söder på planbladet, BB (dörren, handdukstorken) norr, CC och DD kortväggarna. WC-bladets plan har samma vridning som planbladet: AA (WC-stolen, spolknappen) norr, BB söder, CC (spegeln, kommoden) väster, DD (dörren) öster. Kök AA är bänkraden med F, RF, DW och ugn = söder i Kök/vardagsrum.",
+  "rooms": {
+    "Rum 1": [320, 418],
+    "Rum 2": [606, 418],
+    "Rum 3": [1133, 418],
+    "Kök/vardagsrum": [1682, 409],
+    "Korridor": [652, 785],
+    "Hall 2": [346, 1135],
+    "Hall 1": [1077, 1135],
+    "WC": [886, 1066],
+    "Badrum": [691, 1008]
+  },
+  "otherBases": {
+    "Furusundsgatan 14-Layout.pdf": {
+      "Rum 1": [320, 446],
+      "Rum 2": [606, 446],
+      "Rum 3": [1133, 446],
+      "Kök/vardagsrum": [1682, 410],
+      "Korridor": [703, 768],
+      "Hall 2": [331, 1218],
+      "Hall 1": [1077, 1142],
+      "WC": [878, 1066],
+      "Badrum": [677, 1037]
+    }
+  },
+  "floor": {
+    "Rum 1": "Rum 1",
+    "Rum 2": "Rum 2",
+    "Rum 3": "Rum 3",
+    "Vardagsrum": "Kök/vardagsrum",
+    "Kök (grått)": "Kök/vardagsrum",
+    "Kök, vid skåpen": "Kök/vardagsrum",
+    "Korridor, mitten": "Korridor",
+    "Korridor, grå ram": "Korridor",
+    "Korridor öst (grått)": "Korridor",
+    "Hall 2": "Hall 2",
+    "Badrum": "Badrum",
+    "WC": "WC",
+    "Hall 1": "Hall 1",
+    "Tvättnisch": "Korridor"
+  },
+  "lamps": {
+    "Rum 1": "Rum 1",
+    "Rum 2": "Rum 2",
+    "Rum 3": "Rum 3",
+    "Vardagsrum, vid fönstret": "Kök/vardagsrum",
+    "Vardagsrum, från hallen": "Kök/vardagsrum",
+    "Kök, två lampor": "Kök/vardagsrum",
+    "Köksöns skena": "Kök/vardagsrum",
+    "WC": "WC",
+    "Badrum, spegeln": "Badrum",
+    "Badrum, taket": "Badrum",
+    "Hall 2": "Hall 2",
+    "Hall 2, trappkoppling": "Hall 2",
+    "Hall 1": "Hall 1",
+    "Under köksskåpen": "Kök/vardagsrum"
+  },
+  "views": [
+    { "sheet": "Furusundsgatan 14-Kitchen.pdf", "at": [227, 666], "name": "Kök AA", "room": "Kök/vardagsrum", "wall": "south" },
+    { "sheet": "Furusundsgatan 14-Bathroom.pdf", "at": [222, 646], "name": "Badrum AA", "room": "Badrum", "wall": "south" },
+    { "sheet": "Furusundsgatan 14-Bathroom.pdf", "at": [745, 646], "name": "Badrum BB", "room": "Badrum", "wall": "north" },
+    { "sheet": "Furusundsgatan 14-Bathroom.pdf", "at": [1260, 646], "name": "Badrum CC", "room": "Badrum", "wall": "east|west" },
+    { "sheet": "Furusundsgatan 14-Bathroom.pdf", "at": [1618, 646], "name": "Badrum DD", "room": "Badrum", "wall": "east|west" },
+    { "sheet": "Furusundsgatan 14-WC.pdf", "at": [296, 646], "name": "WC AA", "room": "WC", "wall": "north" },
+    { "sheet": "Furusundsgatan 14-WC.pdf", "at": [594, 646], "name": "WC BB", "room": "WC", "wall": "south" },
+    { "sheet": "Furusundsgatan 14-WC.pdf", "at": [887, 646], "name": "WC CC", "room": "WC", "wall": "west" },
+    { "sheet": "Furusundsgatan 14-WC.pdf", "at": [1224, 646], "name": "WC DD", "room": "WC", "wall": "east" }
+  ]
+}

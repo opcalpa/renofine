@@ -243,7 +243,7 @@ const targets = [
   ['Badrum: tvättställ', count('Badrum', ['basin']) >= 1, `${count('Badrum', ['basin'])}`],
   ['WC: WC-stol', count('WC', ['toilet']) >= 1, `${count('WC', ['toilet'])}`],
   ['WC: tvättställ', count('WC', ['basin']) >= 1, `${count('WC', ['basin'])}`],
-  ['Kök: ≥ 3 vitvaror/köksinredning', count('Kök/vardagsrum', ['appliance', 'kitchen_unit']) >= 3, `${count('Kök/vardagsrum', ['appliance', 'kitchen_unit'])}`],
+  ['Kök: ≥ 3 vitvaror/köksinredning', count('Kök/vardagsrum', ['appliance', 'kitchen_unit', 'kitchen_sink']) >= 3, `${count('Kök/vardagsrum', ['appliance', 'kitchen_unit', 'kitchen_sink'])}`],
   ...['Rum 1', 'Rum 2', 'Rum 3'].map((r) => [`${r}: inga objekt`, furn.filter((x) => x.facit === r).length === 0, `${furn.filter((x) => x.facit === r).length}`]),
 ];
 if (facitRooms.some((r) => r.name === 'Korridor')) {

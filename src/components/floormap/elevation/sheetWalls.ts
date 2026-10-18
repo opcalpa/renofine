@@ -4,21 +4,23 @@
  * import says "Den passar väggen åt norr i Kök" and opens that wall, so a wall
  * view no longer has to be imported from inside the wall it belongs to.
  *
- * Several walls can be as wide as a view (two 4 m walls), so each view gets
- * up to three candidates, and the sheet's own word for the room ("kök" in the
- * file name) weighs in: the kitchen's wall before the living room's
- * (BACKLOG elevation-import-choose-wall). Off by more than ASK_OFF, the import
- * asks instead of suggesting.
+ * Each view gets up to three candidates. The sheet's views are read together
+ * (lib/vectorPlan/viewWalls.ts) for the suggestion; the sheet's own word for
+ * the room ("kök" in the file name) wins when that room has a wall close
+ * enough (BACKLOG elevation-import-choose-wall), and the rest of the list is
+ * the nearest walls by length. Off by more than ASK_OFF, the import asks
+ * instead of suggesting.
  *
- * Pure: shapes and view widths in, the candidate walls per view out.
+ * Pure: shapes and views in, the candidate walls per view out.
  */
 
 import type { FloorMapShape, LineCoordinates } from '../types';
 import { wallPages, type WallLine } from './edgeRuns';
 import { FIT_SHARE } from './elevationImport';
+import { assignViews, wallFacing, type Compass, type ViewIn } from '@/lib/vectorPlan/viewWalls';
 import { roomTypeFromName, roomTypeOf, type RoomType } from '../utils/roomType';
 
-export type Compass = 'north' | 'south' | 'east' | 'west';
+export type { Compass };
 
 export interface WallFit {
   roomShapeId: string;
@@ -53,33 +55,56 @@ type Pt = { x: number; y: number };
 
 const pointsOf = (s: FloorMapShape): Pt[] => (s.coordinates as { points?: Pt[] })?.points ?? [];
 
-function compassOf(mid: Pt, centre: Pt): Compass {
-  const dx = mid.x - centre.x, dy = mid.y - centre.y;
-  if (Math.abs(dy) >= Math.abs(dx)) return dy < 0 ? 'north' : 'south';
-  return dx > 0 ? 'east' : 'west';
+const DOORISH: ReadonlySet<string> = new Set(['door', 'sliding', 'balcony_door', 'passage']);
+/** How far from a room's edge a door's centre may lie and still be its wall, mm: a door often sits in a short alcove off the room. */
+const DOOR_REACH_MM = 450;
+
+/** Where each door or opening sits, in world units, with its wall. */
+function doorPoints(shapes: FloorMapShape[], walls: WallLine[]): { at: Pt }[] {
+  const byId = new Map(walls.map((w) => [w.id, w]));
+  return shapes.flatMap((s) => {
+    const w = s.type === 'opening' && s.parentWallId && DOORISH.has(s.openingKind ?? '') ? byId.get(s.parentWallId) : undefined;
+    if (!w) return [];
+    const t = s.positionOnWall ?? 0.5;
+    return [{ at: { x: w.x1 + (w.x2 - w.x1) * t, y: w.y1 + (w.y2 - w.y1) * t } }];
+  });
 }
 
-/** Every walled page of every room on the plan, with its length in mm. */
+/** Every walled page of every room on the plan, with its length in mm and whether a door is in it. */
 export function planWallPages(shapes: FloorMapShape[], planId: string | null, pxPerMm: number) {
   const onPlan = (s: FloorMapShape) => !planId || !s.planId || s.planId === planId;
   const walls: WallLine[] = shapes
     .filter((s) => s.type === 'wall' && onPlan(s))
     .map((s) => ({ id: s.id, ...(s.coordinates as LineCoordinates), thicknessMM: s.thicknessMM }));
+  const doors = doorPoints(shapes.filter(onPlan), walls);
   return shapes
     .filter((s) => s.type === 'room' && onPlan(s) && !s.metadata?.detached && pointsOf(s).length >= 3)
     .flatMap((room) => {
       const pts = pointsOf(room);
-      const centre = { x: pts.reduce((n, p) => n + p.x, 0) / pts.length, y: pts.reduce((n, p) => n + p.y, 0) / pts.length };
       return wallPages(pts, walls, pxPerMm)
         .filter((page) => page.wallIds.length > 0)
-        .map((page) => ({
-          roomShapeId: room.id,
-          roomName: room.name?.trim() || null,
-          roomType: roomTypeOf(room, shapes).type,
-          wallId: page.wallIds[0],
-          lengthMm: Math.hypot(page.end.x - page.start.x, page.end.y - page.start.y) / pxPerMm,
-          direction: compassOf({ x: (page.start.x + page.end.x) / 2, y: (page.start.y + page.end.y) / 2 }, centre),
-        }));
+        .map((page) => {
+          const L = Math.hypot(page.end.x - page.start.x, page.end.y - page.start.y);
+          const ux = (page.end.x - page.start.x) / (L || 1), uy = (page.end.y - page.start.y) / (L || 1);
+          // The opening's centre lies in the wall, just outside the room's edge; the wall piece over a door is often its own wall.
+          const door = doors.some((d) => {
+            const along = (d.at.x - page.start.x) * ux + (d.at.y - page.start.y) * uy;
+            const across = Math.abs((d.at.x - page.start.x) * -uy + (d.at.y - page.start.y) * ux);
+            return along > 0 && along < L && across <= DOOR_REACH_MM * pxPerMm;
+          });
+          return {
+            roomShapeId: room.id,
+            roomName: room.name?.trim() || null,
+            roomType: roomTypeOf(room, shapes).type,
+            wallId: page.wallIds[0],
+            lengthMm: L / pxPerMm,
+            // Faced by the run's first real edge: a run's span can lie a step off the outline.
+            direction: wallFacing(pts[page.edgeIndex], pts[(page.edgeIndex + 1) % pts.length], pts),
+            door,
+            start: page.start,
+            end: page.end,
+          };
+        });
     });
 }
 
@@ -90,27 +115,53 @@ export function sheetRoomType(fileName: string): RoomType | null {
 }
 
 /** File names are often typed without å/ä/ö ("vaggvy-kok.pdf"). */
-const ASCII_ROOM_WORDS: Record<string, string> = { kok: 'kök', tvatt: 'tvätt', forrad: 'förråd', hallen: 'hallen', entre: 'entré', klk: 'klk' };
+const ASCII_ROOM_WORDS: Record<string, string> = { kok: 'kök', tvatt: 'tvätt', forrad: 'förråd', entre: 'entré' };
 
-/** Up to three walls per view, best first, with the sheet's room weighing in. */
+const widthOf = (v: ViewIn) => (typeof v === 'number' ? v : v.widthMm);
+
+/**
+ * Up to three walls per view, best first. The suggestion is the joint reading
+ * of the sheet (its views are one room's walls; a view with a door goes to the
+ * wall with the door), unless the sheet names a room and that room has a wall
+ * within ASK_OFF. The rest are the nearest walls by length.
+ */
 export function wallsForViews(
-  viewWidthsMm: number[],
+  views: ViewIn[],
   shapes: FloorMapShape[],
   planId: string | null,
   pxPerMm: number,
   sheetRoom: RoomType | null = null,
 ): ViewWalls[] {
   const pages = planWallPages(shapes, planId, pxPerMm);
-  return viewWidthsMm.map((width) => {
+  const assigned = assignViews(views, pages.map((p) => ({ ...p, roomKey: p.roomShapeId })));
+  const fitOf = (p: (typeof pages)[number], lengthMm: number, off: number): WallFit => ({
+    roomShapeId: p.roomShapeId,
+    roomName: p.roomName,
+    wallId: p.wallId,
+    direction: p.direction,
+    lengthMm,
+    off,
+    fits: off <= FIT_SHARE,
+    named: sheetRoom !== null && p.roomType === sheetRoom,
+  });
+  return views.map((view, i) => {
+    const width = widthOf(view);
     const ranked = pages
-      .map(({ roomType, ...p }) => {
+      .map((p) => {
         const off = Math.abs(width - p.lengthMm) / p.lengthMm;
-        const named = sheetRoom !== null && roomType === sheetRoom;
-        return { fit: { ...p, off, fits: off <= FIT_SHARE, named }, score: off - (named ? NAMED_BONUS : 0) };
+        const fit = fitOf(p, p.lengthMm, off);
+        return { fit, score: off - (fit.named ? NAMED_BONUS : 0) };
       })
       .sort((a, b) => a.score - b.score)
       .map((r) => r.fit);
-    const candidates = ranked.slice(0, CANDIDATES);
-    return { candidates, suggest: !!candidates[0] && candidates[0].off <= ASK_OFF };
+    const joint = assigned[i];
+    // A stepped side (a door alcove, a niche) is matched as a whole: say its length, open its longest wall.
+    let best: WallFit | null = joint ? fitOf(joint.page, joint.spanMm, joint.off) : ranked[0] ?? null;
+    const byName = ranked.find((f) => f.named && f.off <= ASK_OFF);
+    // The name weighs NAMED_BONUS, no more: an exact fit elsewhere still beats a 12 % miss in the named room.
+    if (byName && best && !best.named && byName.off - NAMED_BONUS < best.off) best = byName;
+    if (!best) return { candidates: [], suggest: false };
+    const candidates = [best, ...ranked.filter((f) => f.wallId !== best!.wallId)].slice(0, CANDIDATES);
+    return { candidates, suggest: best.off <= ASK_OFF };
   });
 }

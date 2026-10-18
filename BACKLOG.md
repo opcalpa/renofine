@@ -13,6 +13,41 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: home-twin-from-drawings-2026-10-19
+status: doing
+priority: P1
+tags: [floorplanner, import, tvilling, carl-request, pelare-smart]
+created: 2026-10-19
+---
+## Hemmets tvilling ur ritningarna: Furusundsgatans blad tillsammans (natt 19 okt)
+
+Carl 19 okt: "jag vill börja känna att jag kan ha min digitala tvilling för vårt hem i Renofine … ett hem som
+förbättras med fler och fler ritningar som var för sig tillför något". Nattens spår (arbetshästen, egen worktree,
+sammanslagen i main):
+- **Nytt eval `evals/run-twin.mjs`:** planbladet som grund, sedan golv-, el- och väggvybladen ovanpå med appens kod,
+  varje bidrag dömt mot planens rum och väggar. **38 → 46 av 48.** Facit i `evals/corpus/jossi-twin.json`.
+- Planimporten: WC-stol, tvättställ och diskho kommer in (rev A inredning 6/9 → 9/9), vägghängd WC, vitvaror efter
+  arkitektens ord (DW, RF, UGN) när texten går att läsa; badrummet får dörren när den sitter i en nisch (3,9 → 4,2 m²).
+- Golvbladet: korridorens fiskben slutar vid den grå ramen (13/14 → 14/14).
+- Väggvyerna: bladets vyer läses tillsammans, som ETT rums väggar, och en vy med dörr går till väggen med dörren
+  (`lib/vectorPlan/viewWalls.ts`, `elevationDoors.ts`): 1/9 → 8/9 väggar rätt. Förenat med kort 14:s kandidatlista och
+  filnamnets rumsord (rumsordet väger 10 procentenheter, inte mer).
+**Kvar, rotorsak först:**
+1. A1-bladens text är linjer (AutoCAD-export): rumsnamn, legend, F/RF/DW läses inte ⇒ synmodellen (edge-funktion, dag).
+2. Rev E-badrummet 3,4 m²: kommodens hylla och handdukstorkens rad läses som väggpar.
+3. WC:ns väggvyer är 5–21 % längre än planens sidor (vyn räknar med installationslådan).
+4. Väggvyerna ger bara kakel, skåp och spegel; WC, badkar, dusch, nischer och uttag i vyerna läses inte. Väggvyn borde
+   koppla före den skapar: ge planens WC/kommod sina höjder i stället för nya skåp.
+5. Rev E-korridoren fick en fejkdörr i den streckade rivningsväggen.
+6. Blad som inte bidrar alls: Bänkskiva.pdf (kaplista), Köks soffa rev A (PowerPoint), PNG-bilderna, Detail C 1:10.
+**UI-förslag (ej byggt):** en panel "vad varje ritning har bidragit med" (golv i 9 av 9 rum, el i alla rum, väggvyer på
+8 väggar, blad som inte bidrar och varför); detaljritningar fästa på ett objekt; väggvyn slår ihop en sida med hack.
+**Saknas i biblioteket:** dubbel vägghängd kommod, kaklad installationsvägg/hylla, platsbyggd öppen hylla, platsbyggd
+kökssoffa, torktumlare/tvättpelare, mikrovågsugn, sänkt tak för downlights, golvvärme som golvegenskap.
+**Blind granskning:** ej körd (kräver Carls riktiga projekt) ⇒ Cowork-brief: "importera Furusundsgatan-planen, lägg på
+golv-, el- och väggvybladen och berätta vad du fick".
+
+---
 id: share-rfq-dialog-mobile-size
 status: done
 priority: P3
