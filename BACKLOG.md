@@ -15701,7 +15701,7 @@ borta ur Visning; "Ta bort allt" sitter på importraden (ImportedDrawings.tsx ra
 
 ---
 id: blind-review-drawing-basics-2026-10-16
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, ux, blind-granskning, pelare-basal]
 created: 2026-10-16
@@ -15750,6 +15750,15 @@ motprov: röd mot gamla koden. (5) toasten "Rummet har nu en egen form" ligger n
 syns och går att ta. (8) "Rum N" som editorn själv numrerat visas på läsarens språk (`utils/roomName.ts`, på ritytan
 och i Lager; sparade namn ändras inte). "Planritning" i engelskt UI kom från demots sparade plannamn (data), inte
 från koden. Rummens svit + raden 7/7, golden 49/49. 7 (namnbytet) är kort 15.
+**Blind granskning 19 okt (engelskt UI):** alla tre delarna av önskan gick. S rättat direkt: ett golvhörn som släpptes
+där raden låg blev dolt under "Let the floor follow the walls", eftersom raden inte mätte om sig efter ett drag (den
+var gömd under gesten och inget ändrades efteråt); nu mäter den om när gesten slutar (e2e, motprov rött). L rättat:
+namndialogen sa Keep "Rum 6" medan ritytan sa Room 6. Öppet: M1 en vägg inne i ett rum avslutas bara med Esc och
+inget säger det; M2 "Split room" startar ett läge utan instruktion och utan markerat verktyg; M3 toast, Lager-panel
+och rad dyker upp samtidigt efter delningen och täcker grannrummet; M4 tipset säger "Drawing" men menyn "Floor Plan";
+M5 vyn hoppar när namndialogen stängs efter delning; M6 golvet kan dras genom väggen in i grannrummet utan varning;
+M7 verktygsikoner utan text, långsam tooltip; L markerat rum saknar synlig markering; "own shape" krockar med måttet;
+radens sista ikoner kapades en gång vid högerkanten (före radbrytningen).
 
 ---
 id: import-questions-v2-carl-2026-10-18

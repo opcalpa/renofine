@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { ROOM_PRESETS, presetIconForName, type ProjectRoomOption } from './roomPresets';
 import { cn } from '@/lib/utils';
 import type { RoomType } from './utils/roomType';
+import { displayRoomName } from './utils/roomName';
 
 interface NameRoomDialogProps {
   open: boolean;
@@ -232,7 +233,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
         <DialogFooter>
           <Button type="button" variant="outline" onClick={handleCancel}>
             {defaultName
-              ? t('nameRoomDialog.keepName', 'Behåll "{{name}}"', { name: defaultName })
+              ? t('nameRoomDialog.keepName', 'Behåll "{{name}}"', { name: displayRoomName(defaultName, t) })
               : t('nameRoomDialog.skip', 'Hoppa över')}
           </Button>
           <Button

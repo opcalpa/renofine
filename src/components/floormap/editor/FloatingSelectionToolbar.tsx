@@ -661,7 +661,8 @@ export const FloatingSelectionToolbar = () => {
     setLeft(Math.max(half + 8, Math.min(anchor.x, parent.clientWidth - half - 8)));
     setTop(rowTop(anchor, el.offsetHeight, parent.clientHeight));
     // The row's width follows the selection; the canvas narrows when the details panel opens.
-  }, [anchor, selected, detailsId]);
+    // Hidden during a drag it cannot measure, so it measures again when the gesture ends.
+  }, [anchor, selected, detailsId, gestureActive, marquee, linking]);
 
   if (activeTool !== 'select' || marquee || gestureActive || linking || selected.length === 0 || !anchor) return null;
 

@@ -45,3 +45,28 @@ test('markeringsraden ligger ovanför en vägg mitt på ritytan och under en vä
   box = (await row.boundingBox())!;
   expect(box.y).toBeGreaterThanOrEqual(top.y + top.height);
 });
+
+test('efter ett drag mäter raden om sig, så den inte ligger kvar över det som just flyttades', async ({ page }) => {
+  // Blind review 19 okt S1: a floor corner dropped where the row was ended up under it until reselected.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  const row = page.getByTestId('selection-toolbar');
+  const wall = await wallAt(page, 400);
+  await expect(row).toBeVisible();
+  // A gesture hides the row; meanwhile the wall moves up to where the row stood.
+  const moved = await page.evaluate(() => {
+    const d = window.__rfEditorDebug!;
+    const ui = d.getUi() as unknown as { setGestureActive: (a: boolean) => void };
+    ui.setGestureActive(true);
+    const v = d.getView();
+    const id = d.getSelection()[0];
+    const w = d.getShapes().find((s) => s.id === id)! as unknown as { coordinates: { x1: number; x2: number; y1: number } };
+    const dy = (400 - 330) / v.zoom;
+    d.execute('shape.update', { id, updates: { coordinates: { ...w.coordinates, y1: w.coordinates.y1 - dy, y2: w.coordinates.y1 - dy } } });
+    return 70;
+  });
+  await page.evaluate(() => (window.__rfEditorDebug!.getUi() as unknown as { setGestureActive: (a: boolean) => void }).setGestureActive(false));
+  await expect(row).toBeVisible();
+  const now = { ...wall, y: wall.y - moved };
+  await expect.poll(async () => overlaps((await row.boundingBox())!, now), { message: 'the row still lies where it was before the drag' }).toBe(false);
+});
