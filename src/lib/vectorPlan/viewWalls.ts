@@ -140,7 +140,7 @@ function candidates<P extends ViewPage>(pages: P[]): Candidate<P>[] {
  * next free wall; only when the room has no free wall left does a view share
  * one (a revised view drawn beside the original).
  */
-function assignInRoom<P extends ViewPage>(views: View[], pages: P[]): { fits: (ViewFit<P> | null)[]; shown: Set<number> } {
+function assignInRoom<P extends ViewPage>(views: View[], pages: P[], fillRest = false): { fits: (ViewFit<P> | null)[]; shown: Set<number> } {
   const cands = candidates(pages);
   const pairs = views.flatMap((view, v) => cands.map((c, k) => ({ v, k, off: offOf(view.widthMm, c.lengthMm), cost: costOf(view, c) })));
   pairs.sort((a, b) => a.cost - b.cost);
@@ -153,6 +153,16 @@ function assignInRoom<P extends ViewPage>(views: View[], pages: P[]): { fits: (V
   for (const { v, k, off } of pairs) {
     if (fits[v] || off > CAP || cands[k].members.some((m) => holder.has(m))) continue;
     take(v, k, off);
+  }
+  // In the room the sheet draws, a view no wall fits well still gets a free
+  // wall of THAT room: the one whose door agrees first, then the closest.
+  if (fillRest) {
+    const doorOff = (v: number, k: number) => (costOf(views[v], cands[k]) - offOf(views[v].widthMm, cands[k].lengthMm) > 0 ? 1 : 0);
+    const byDoor = [...pairs].sort((a, b) => doorOff(a.v, a.k) - doorOff(b.v, b.k) || a.off - b.off);
+    for (const { v, k, off } of byDoor) {
+      if (fits[v] || cands[k].members.some((m) => holder.has(m))) continue;
+      take(v, k, off);
+    }
   }
   for (const { v, k, off } of pairs) {
     if (fits[v] || off > CAP) continue;
@@ -186,14 +196,15 @@ export function assignViews<P extends ViewPage>(input: ViewIn[], pages: P[]): (V
   );
   const rooms = new Map<string, P[]>();
   for (const p of pages) rooms.set(p.roomKey, [...(rooms.get(p.roomKey) ?? []), p]);
-  let best: { fits: (ViewFit<P> | null)[]; score: number } | null = null;
+  let best: { pages: P[]; score: number } | null = null;
   for (const roomPages of rooms.values()) {
     const { fits, shown } = assignInRoom(views, roomPages);
     const score = roomScore(fits, shown, roomPages);
-    if (!best || score < best.score) best = { fits, score };
+    if (!best || score < best.score) best = { pages: roomPages, score };
   }
-  // A view no wall of the chosen room explains (a sheet that also shows the hall) keeps its closest wall anywhere.
-  return views.map((_, v) => best?.fits[v] ?? global[v]);
+  // Every view stays in the chosen room: a WC view is never offered a corridor wall that happens to be as long.
+  const chosen = best ? assignInRoom(views, best.pages, true).fits : [];
+  return views.map((_, v) => chosen[v] ?? global[v]);
 }
 
 function insidePoly(p: Pt, poly: Pt[]): boolean {

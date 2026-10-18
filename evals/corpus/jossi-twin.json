@@ -13,6 +13,19 @@
     "WC": [886, 1066],
     "Badrum": [691, 1008]
   },
+  "otherBases": {
+    "Furusundsgatan 14-Layout.pdf": {
+      "Rum 1": [320, 446],
+      "Rum 2": [606, 446],
+      "Rum 3": [1133, 446],
+      "Kök/vardagsrum": [1682, 410],
+      "Korridor": [703, 768],
+      "Hall 2": [331, 1218],
+      "Hall 1": [1077, 1142],
+      "WC": [878, 1066],
+      "Badrum": [677, 1037]
+    }
+  },
   "floor": {
     "Rum 1": "Rum 1",
     "Rum 2": "Rum 2",

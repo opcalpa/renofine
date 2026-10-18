@@ -59,17 +59,22 @@ const verdict = (group, name, ok, detail) => {
 };
 
 // ── Grunden ────────────────────────────────────────────────────────────────
-const base = await read(facit.base);
+// --base "<fil>": another revision of the layout as the ground (its room points in facit.otherBases).
+const baseArg = process.argv.indexOf('--base');
+const baseFile = baseArg >= 0 ? process.argv[baseArg + 1] : facit.base;
+const roomPoints = baseFile === facit.base ? facit.rooms : facit.otherBases?.[baseFile];
+if (!roomPoints) throw new Error(`Inga rumspunkter för ${baseFile} i jossi-twin.json`);
+const base = await read(baseFile);
 const rooms = base.plan.rooms;
 const planned = toPlanWalls(base.plan.walls, base.plan.doors, base.plan.passages, rooms.map((r) => r.points), base.plan.fixtures, base.plan.bodies, undefined, rooms.filter((r) => r.kind === 'balcony').map((r) => r.points));
 const walls = planned.walls;
-const names = rooms.map((r) => Object.entries(facit.rooms).find(([, [x, y]]) => inside({ x: x * mmPerPt, y: y * mmPerPt }, r.points))?.[0] ?? null);
+const names = rooms.map((r) => Object.entries(roomPoints).find(([, [x, y]]) => inside({ x: x * mmPerPt, y: y * mmPerPt }, r.points))?.[0] ?? null);
 const roomAt = (mm) => {
   const i = rooms.findIndex((r) => inside(mm, r.points));
   return i < 0 ? null : (names[i] ?? `rum ${i}`);
 };
-console.log(`\nGrund: ${facit.base} — ${rooms.length} rum, ${walls.length} väggar`);
-for (const name of Object.keys(facit.rooms)) verdict('rum', name, names.includes(name), names.includes(name) ? `${(rooms[names.indexOf(name)].areaMm2 / 1e6).toFixed(1)} m²` : 'inget rum där');
+console.log(`\nGrund: ${baseFile} — ${rooms.length} rum, ${walls.length} väggar`);
+for (const name of Object.keys(roomPoints)) verdict('rum', name, names.includes(name), names.includes(name) ? `${(rooms[names.indexOf(name)].areaMm2 / 1e6).toFixed(1)} m²` : 'inget rum där');
 
 // ── Golvbladet på planens rum ─────────────────────────────────────────────
 const floorSheet = await read('Furusundsgatan 14-Flooring.pdf');
