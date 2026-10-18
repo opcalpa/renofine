@@ -81,6 +81,7 @@ import {
 } from '@/services/renaidaProjectFlow';
 import { IngestProgressPanel } from "@/components/project/IngestProgressPanel";
 import type { IngestProgress } from "@/services/ingestProjectFolder";
+import { bucketLimitMb } from '@/lib/bucketLimits';
 
 interface Props {
   open: boolean;
@@ -770,8 +771,9 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
       // Skiva 5: no silent caps — anything we chose not to read is said out loud.
       if (outcome.oversizedCount > 0) {
         lines.push(
-          t('renaidaFlow.folder.oversized', '{{count}} filer var för stora (över 20 MB) — de hoppade jag över.', {
+          t('renaidaFlow.folder.oversized', '{{count}} filer var för stora (över {{mb}} MB) — de hoppade jag över.', {
             count: outcome.oversizedCount,
+            mb: bucketLimitMb('project-files'),
           })
         );
       }

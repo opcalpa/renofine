@@ -10239,7 +10239,7 @@ Rapport: /Users/calpa/PA/Documents/Projekt/Renofine/Nattsvep-2026-09-04/RAPPORT.
 
 ---
 id: file-size-limits-disagree-with-the-buckets-they-write-to
-status: todo
+status: done
 priority: P3
 tags: [nattsvep-2026-09-04, import, storage]
 created: 2026-09-04
@@ -10296,6 +10296,13 @@ inte kan sparas är den dyraste ordningen som finns.
 
 **För användaren:** en stor fil kan läsas, kosta pengar, och ändå inte hamna i
 Filer. Och ett stort kontrakt som hade fått plats avvisas ändå.
+
+**Natt 19 okt:** `src/lib/bucketLimits.ts` är enda källan (project-files 10 MB, property-documents 25 MB).
+Mappimporten sållar mot 10 MB före HEIC-läsning och modellanrop (var 20), adressens papper läser upp till 25 MB
+(var 20) och dialogen försöker inte spara det som inte ryms utan säger "N filer är större än 25 MB och kunde inte
+sparas" (förut "sparade ändå", vilket inte var sant över 25). Inköpsvägen och underlagsväljaren läser samma
+konstant; beskeden säger gränsen via `{{mb}}`. `aiDocumentService` (modellens gräns) orörd. Unit 321/321,
+golden 49/49.
 
 ---
 id: throttled-receipt-reads-are-invisible-unlike-throttled-classifies

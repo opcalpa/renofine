@@ -5148,7 +5148,7 @@
       "progress": "Leyendo archivo {{done}} de {{total}} …",
       "confirmLarge": "La carpeta tiene {{count}} archivos — leerlos todos tarda un minuto. ¿Empiezo?",
       "confirmLargeYes": "Sí, lee la carpeta",
-      "oversized": "{{count}} archivos eran demasiado grandes (más de 20 MB) — los omití.",
+      "oversized": "{{count}} archivos eran demasiado grandes (más de {{mb}} MB) — los omití.",
       "truncated": "La carpeta tenía más archivos de los que leo de una vez — tomé los primeros {{count}}.",
       "extraPlanPages": "Un plano tenía varias páginas — leí la primera ({{count}} páginas sin leer).",
       "phase": {

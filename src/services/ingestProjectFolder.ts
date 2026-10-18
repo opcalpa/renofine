@@ -74,6 +74,7 @@ import {
   noteModelCall,
   type ModelCallLog,
 } from '@/lib/modelCalls';
+import { BUCKET_MAX_BYTES } from '@/lib/bucketLimits';
 
 /**
  * A renovation folder, not a photo-library dump — bound the LLM cost. A whole
@@ -91,8 +92,8 @@ const MAX_FILES = 100;
 const MAX_FILES_GUEST = 20;
 /** Above this many files the caller asks before starting (cost guard). */
 export const CONFIRM_ABOVE = 40;
-/** Files larger than this are skipped outright (and said out loud). */
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
+/** Files the archive bucket cannot hold are skipped before any read (and said out loud). */
+const MAX_FILE_BYTES = BUCKET_MAX_BYTES['project-files'];
 /** How many files extract/classify/parse in parallel (rate-limit friendly). */
 const CONCURRENCY = 5;
 const isImage = (f: File) =>

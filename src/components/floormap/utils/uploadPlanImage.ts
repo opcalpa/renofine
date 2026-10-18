@@ -21,11 +21,12 @@ import { getFileUrl } from '@/lib/fileUrl';
 import { rasterizePdfPage, PLAN_RASTER_LONG_SIDE } from '@/lib/pdfRaster';
 import { FloorMapShape } from '../types';
 import { storageSafeName } from '@/lib/storageName';
+import { BUCKET_MAX_BYTES, bucketLimitMb } from '@/lib/bucketLimits';
 
 /** What the layer pickers will take: drawings arrive as either. */
 export const UNDERLAY_ACCEPT = 'image/*,application/pdf';
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = BUCKET_MAX_BYTES['project-files'];
 
 /** Rasterized pages land beside the originals, not loose in the project root. */
 const DERIVED_FOLDER = 'Uppladdade filer';
@@ -141,7 +142,7 @@ export async function uploadPlanImage(
     return null;
   }
   if (file.size > MAX_BYTES) {
-    toast.error('Max 10MB');
+    toast.error(`Max ${bucketLimitMb('project-files')} MB`);
     return null;
   }
   try {

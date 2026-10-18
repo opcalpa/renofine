@@ -5148,7 +5148,7 @@
       "progress": "Lecture du fichier {{done}} sur {{total}} …",
       "confirmLarge": "Le dossier contient {{count}} fichiers — tout lire prend une minute. Je lance ?",
       "confirmLargeYes": "Oui, lire le dossier",
-      "oversized": "{{count}} fichiers étaient trop volumineux (plus de 20 Mo) — je les ai ignorés.",
+      "oversized": "{{count}} fichiers étaient trop volumineux (plus de {{mb}} Mo) — je les ai ignorés.",
       "truncated": "Le dossier contenait plus de fichiers que je n'en lis d'un coup — j'ai pris les {{count}} premiers.",
       "extraPlanPages": "Un plan avait plusieurs pages — j'ai lu la première ({{count}} pages non lues).",
       "phase": {

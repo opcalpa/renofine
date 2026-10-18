@@ -8291,7 +8291,7 @@
       "progress": "Reading file {{done}} of {{total}} …",
       "confirmLarge": "The folder has {{count}} files — reading them all takes a minute. Shall I go ahead?",
       "confirmLargeYes": "Yes, read the folder",
-      "oversized": "{{count}} files were too large (over 20 MB) — I skipped those.",
+      "oversized": "{{count}} files were too large (over {{mb}} MB) — I skipped those.",
       "truncated": "The folder had more files than I read at once — I took the first {{count}}.",
       "extraPlanPages": "A drawing had several pages — I read the first one ({{count}} pages unread).",
       "homePapers": "{{count}} files look like they belong to the home rather than the renovation — they are saved in Files without affecting the project, and can be moved to the address from there.",
@@ -8502,8 +8502,8 @@
       "failed_other": "{{count}} could not be saved — try again.",
       "notRead_one": "{{count}} document I did not get to read through — it is filed under Other.",
       "notRead_other": "{{count}} documents I did not get to read through — they are filed under Other.",
-      "oversized_one": "{{count}} file was too large to read — it is saved anyway.",
-      "oversized_other": "{{count}} files were too large to read — they are saved anyway."
+      "tooLarge_one": "{{count}} file is larger than {{mb}} MB and could not be saved.",
+      "tooLarge_other": "{{count}} files are larger than {{mb}} MB and could not be saved."
     },
     "homePapers": {
       "title_one": "{{count}} file looks like it belongs to the home",

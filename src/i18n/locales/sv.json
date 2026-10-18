@@ -8291,7 +8291,7 @@
       "progress": "Läser fil {{done}} av {{total}} …",
       "confirmLarge": "Mappen innehåller {{count}} filer — att läsa alla tar någon minut. Kör jag igång?",
       "confirmLargeYes": "Ja, läs mappen",
-      "oversized": "{{count}} filer var för stora (över 20 MB) — de hoppade jag över.",
+      "oversized": "{{count}} filer var för stora (över {{mb}} MB) — de hoppade jag över.",
       "truncated": "Mappen innehöll fler filer än jag läser åt gången — jag tog de första {{count}}.",
       "extraPlanPages": "En ritning hade flera sidor — jag läste första sidan ({{count}} sidor olästa).",
       "homePapers": "{{count}} filer ser ut att höra till bostaden, inte till renoveringen — de sparas i Filer utan att påverka projektet, och kan flyttas till adressen därifrån.",
@@ -8502,8 +8502,8 @@
       "failed_other": "{{count}} kunde inte sparas — försök igen.",
       "notRead_one": "{{count}} dokument hann jag inte läsa igenom — det ligger under Övrigt.",
       "notRead_other": "{{count}} dokument hann jag inte läsa igenom — de ligger under Övrigt.",
-      "oversized_one": "{{count}} fil var för stor för att läsas — den är sparad ändå.",
-      "oversized_other": "{{count}} filer var för stora för att läsas — de är sparade ändå."
+      "tooLarge_one": "{{count}} fil är större än {{mb}} MB och kunde inte sparas.",
+      "tooLarge_other": "{{count}} filer är större än {{mb}} MB och kunde inte sparas."
     },
     "homePapers": {
       "title_one": "{{count}} fil ser ut att höra till bostaden",

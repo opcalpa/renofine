@@ -27,6 +27,7 @@ import {
   type PropertyDocumentCategory,
 } from '@/services/propertyDocumentService';
 import { ReviewDocumentsDialog, type ReviewedDocument } from './ReviewDocumentsDialog';
+import { bucketLimitMb, fitsBucket } from '@/lib/bucketLimits';
 
 interface Props {
   propertyId: string | null;
@@ -94,7 +95,9 @@ export function PropertyFolderDropDialog({
     if (!propertyId) return;
     setSaving(true);
     let saved = 0;
-    for (const row of reviewed) {
+    const fitting = reviewed.filter((row) => fitsBucket('property-documents', row.file.size));
+    const tooLarge = reviewed.length - fitting.length;
+    for (const row of fitting) {
       const result = await uploadPropertyDocument({
         propertyId,
         file: row.file,
@@ -107,7 +110,7 @@ export function PropertyFolderDropDialog({
     onOpenChange(false);
     onSaved?.();
 
-    const failed = reviewed.length - saved;
+    const failed = fitting.length - saved;
     const notes: string[] = [];
     if (failed > 0) {
       notes.push(
@@ -127,11 +130,12 @@ export function PropertyFolderDropDialog({
         })
       );
     }
-    if (plan && plan.oversized > 0) {
+    if (tooLarge > 0) {
       notes.push(
-        t('folderDrop.property.oversized', {
-          count: plan.oversized,
-          defaultValue: '{{count}} filer var för stora för att läsas — de är sparade ändå.',
+        t('folderDrop.property.tooLarge', {
+          count: tooLarge,
+          mb: bucketLimitMb('property-documents'),
+          defaultValue: '{{count}} filer är större än {{mb}} MB och kunde inte sparas.',
         })
       );
     }

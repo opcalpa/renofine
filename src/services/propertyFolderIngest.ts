@@ -19,9 +19,10 @@
 
 import { extractFileText } from './ingestProjectFolder';
 import { guessCategory, wasRecognised, type PropertyDocumentCategory } from './propertyDocumentService';
+import { BUCKET_MAX_BYTES } from '@/lib/bucketLimits';
 
-/** Files above this are stored without a text pass — see MAX_TEXT_READS. */
-const MAX_FILE_BYTES = 20 * 1024 * 1024;
+/** Files the bucket cannot hold: never read, and the dialog does not try to save them. */
+const MAX_FILE_BYTES = BUCKET_MAX_BYTES['property-documents'];
 /**
  * How many unnamed documents get their text read.
  *
@@ -58,7 +59,7 @@ export interface PropertyIngestPlan {
   fromText: number;
   /** Read, and still nothing recognisable — they will be saved as `other`. */
   unrecognised: number;
-  /** Over the size limit: still saved, just never opened to look inside. */
+  /** Larger than the bucket takes: never read, and not saved (the dialog skips them). */
   oversized: number;
   /** Documents left unread because the text-read cap was reached. */
   notRead: number;
@@ -100,7 +101,7 @@ export async function planPropertyFolderIngest(
     .map((g, index) => ({ g, index }))
     .filter(({ g }) => !g.recognised && readableAsText(g.file));
 
-  const oversized = candidates.filter(({ g }) => g.file.size > MAX_FILE_BYTES).length;
+  const oversized = guesses.filter((g) => g.file.size > MAX_FILE_BYTES).length;
   const readable = candidates.filter(({ g }) => g.file.size <= MAX_FILE_BYTES);
   const toRead = readable.slice(0, MAX_TEXT_READS);
   const notRead = readable.length - toRead.length;

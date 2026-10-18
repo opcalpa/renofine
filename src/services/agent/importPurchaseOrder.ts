@@ -14,6 +14,7 @@ import { registerAttachment, takeAttachment } from "./documentCapture";
 import { resolvedMimeType } from "@/services/smartUploadService";
 import { purchaseVatFields, lineVat } from "@/lib/vat";
 import type { ProposalAction } from "./types";
+import { BUCKET_MAX_BYTES } from "@/lib/bucketLimits";
 
 export type ImportPurchaseAction = Extract<ProposalAction, { type: "import_purchase" }>;
 
@@ -34,12 +35,10 @@ export interface ImportPurchaseResult {
 }
 
 /**
- * The `project-files` bucket's hard ceiling, verified against prod.
- *
- * Storage rejects anything above it, and this path never checked — so a
+ * The `project-files` bucket's hard ceiling: this path never checked, so a
  * >10 MB invoice PDF was the named, ordinary way to hit the silent branch.
  */
-const PROJECT_FILES_MAX_BYTES = 10 * 1024 * 1024;
+const PROJECT_FILES_MAX_BYTES = BUCKET_MAX_BYTES['project-files'];
 
 export async function importPurchaseOrder(
   projectId: string,
