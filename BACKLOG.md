@@ -10752,7 +10752,7 @@ Fix: välj sidan som vetter mot rummet klicket föll i.
 
 ---
 id: planner-line-shapes-become-3d-walls
-status: todo
+status: done
 priority: P3
 tags: [spaceplanner, 3d, bugfix, pelare-basal]
 created: 2026-10-09
@@ -10761,6 +10761,12 @@ created: 2026-10-09
 `WALL_TYPES` i 3D-synken innehåller fortfarande `'line'`, så varje streck ritat med formverktyget
 reser sig som en 2,7 m vägg i 3D. **Motbevisförsök:** inte provat med riktig data (testplanen har
 inga linjer) — läst ur `3d/hooks/useSceneSync.ts`. Verifiera med ett streck, ta sedan bort `'line'`.
+
+**Natt 19 okt:** `'line'` togs INTE bort: v1 sparar väggar med tjocklek som `line` (`PropertyPanel.tsx:83`), och de
+ska fortfarande stå i 3D. I stället `standsAsWall3D` (`3d/utils/sceneWalls.ts`): vägg och v1-linje står,
+rumsgräns och skisslinje gör det inte. Skisslinjen känns igen på `metadata.sketch` (ShapeDrawTool sätter den nu)
+eller, för streck ritade före markören, på formverktygets färg `SKETCH_STROKE` (`utils/sketchLine.ts`). Unit 326/326
+(5 nya), golden 49/49. 3D ej skärmbildsverifierad (WebGL), logiken är ren och testad.
 
 ---
 id: planner-t-wall-does-not-split-room

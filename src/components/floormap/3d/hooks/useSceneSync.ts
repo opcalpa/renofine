@@ -6,13 +6,12 @@ import { useMemo, useCallback } from 'react';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
-import { isBoundary } from '../../utils/wallKind';
+import { standsAsWall3D } from '../utils/sceneWalls';
 
 /**
  * Valid shape types for 3D rendering
  * We only render structural elements - no images, text, symbols etc.
  */
-const WALL_TYPES = ['wall', 'line'] as const;
 const OPENING_TYPES = ['door_line', 'window_line', 'sliding_door_line', 'door', 'opening'] as const;
 const ROOM_TYPES = ['room'] as const;
 
@@ -114,9 +113,8 @@ export function useSceneShapes(planId: string | null) {
     for (const shape of planShapes) {
       const convertedShape = convertShapeToMm(shape, pixelsPerMm);
 
-      if (WALL_TYPES.includes(shape.type as typeof WALL_TYPES[number])) {
-        // A room boundary is a line on the plan, nothing standing in 3D.
-        if (!isBoundary(shape)) walls.push(convertedShape);
+      if (shape.type === 'wall' || shape.type === 'line') {
+        if (standsAsWall3D(shape)) walls.push(convertedShape);
       } else if (ROOM_TYPES.includes(shape.type as typeof ROOM_TYPES[number])) {
         rooms.push(convertedShape);
       } else if (OPENING_TYPES.includes(shape.type as typeof OPENING_TYPES[number])) {

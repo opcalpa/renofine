@@ -14,12 +14,12 @@ import { snap } from '../snapping/SnapEngine';
 import { formatWorldAsMm } from '../core/units';
 import { Point, useEditorUiStore } from '../state/uiStore';
 import { FloorMapShape } from '../../types';
+import { SKETCH_STROKE } from '../../utils/sketchLine';
 
 export type BasicShapeKind = 'line' | 'rectangle' | 'circle';
 
 /** Below this drag size (world units ≈ 150 mm) we treat it as a stray click. */
 const MIN_SIZE = 15;
-const SKETCH_STROKE = '#475569'; // slate-600
 const SKETCH_FILL = 'rgba(100,116,139,0.10)'; // faint slate so the area is hittable
 
 /** Polyline approximation of a circle for the live draft preview. */
@@ -96,7 +96,7 @@ export class ShapeDrawTool extends BaseTool {
 
     if (this.kind === 'line') {
       if (Math.hypot(b.x - a.x, b.y - a.y) < MIN_SIZE) return;
-      this.add({ type: 'line', coordinates: { x1: a.x, y1: a.y, x2: b.x, y2: b.y }, strokeColor: SKETCH_STROKE });
+      this.add({ type: 'line', coordinates: { x1: a.x, y1: a.y, x2: b.x, y2: b.y }, strokeColor: SKETCH_STROKE, metadata: { sketch: true } });
       return;
     }
     if (this.kind === 'rectangle') {
