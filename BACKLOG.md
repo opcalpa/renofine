@@ -15649,3 +15649,31 @@ väggraden säger "Tjocklek [150] mm · Höjd [2400] mm". 8 delvis: Lager visar 
 objektet inte döpts om; "från golv"-fältet är bredare. 9 KLAR: tipset säger "pilen bredvid Yta, och sedan Ritning".
 Kvar: 3 (raden över markeringen), 5 (toasten över raden), 6 (hörngreppen under vägglinjen), 7 (namnbytet, väntar
 på Carl), 8 resten ("Rum 6" och "Planritning" i engelsk UI).
+
+---
+id: import-questions-v2-carl-2026-10-18
+status: todo
+priority: P1
+tags: [floorplanner, import, ux, carl-request, fable-fråga, pelare-smart, pelare-basal]
+created: 2026-10-18
+---
+## Importfrågorna v2: se vad som frågas, bläddra, skriv själv, rätta formen, bekräfta mot ritningen
+
+Carl 18 okt, efter första riktiga körningen på sin egen plan (Furusundsgatan, 8 frågor). Hans ord och skärmbilder:
+1. **"Hur vet jag vad den frågar om? Är det den rödstreckade linjen? Här är den ju över hela objektet!"** Ramen är
+   rummets omskrivna rektangel (`shapeBounds` i `OverlayLayer`). För ett L-format eller stort rum täcker den hela
+   planen, och för KORRIDOR omfattar den garderober och grannrum. Rätt: rita rummets EGEN kontur (polygonen, tunn
+   röd linje + svag ton) och zooma/panorera så att rummet fyller ytan ovanför panelen. Objekt: deras egen kontur.
+2. **Bläddra fram och tillbaka** mellan frågorna (tillbaka ångrar inte, den visar svaret och låter det ändras).
+3. **Skriva in rummets namn själv.** I dag sätter chippet BÅDE namnet ("Hall") och rumstypen. Carls fråga: styr de
+   bara typen eller också namnet? Förslag att pröva: chippet sätter typen och föreslår namnet; ett namnfält i samma
+   rad går att skriva i (Enter = klart), som namngivningsdialogen redan gör.
+4. **Rätta rummets form i frågesteget.** Läsaren tar ibland med för mycket ("läser av lite fel i sin markering").
+   Carls idéer: dra i hörnen, eller en pensel som lägger till/tar bort yta. OBS beslutet 15 okt (bundna rum har
+   ingen egen form, formen ÄR väggarna) och 16 okt ("Forma golvytan för hand" = medvetet undantag). Designfråga:
+   ska rättningen flytta väggar, sätta en rumsgräns, eller ge rummet egen form? Omdömesmodellen.
+5. **Första steget, uppladdningsdialogen:** bekräftelsen av väggar och objekt är en LISTA ("14 väggar, 3 inredning"),
+   och den går inte att bedöma utan att ha ritningen i huvudet. Carl: bekräfta i samband med att man SER ritningen
+   med det som hittats ritat ovanpå. Hänger ihop med `import-one-confirm-panel` (etapperna på ritytan) och vad
+   dialogen ska visa innan något läggs in. Omdömesmodellen.
+Ta 1 direkt (bugg, arbetshästen). 2–5: designbeslut först (Fable), sedan bygge.
