@@ -3,6 +3,10 @@
  * plan stays in view (BACKLOG import-questions-on-canvas). The thing asked
  * about is framed on the plan; the first chip is the reader's own guess and
  * Enter takes it. Never a modal: the plan stays usable underneath.
+ *
+ * A room's chips are its SORT; a name field beside them takes the drawing's
+ * own word ("Korridor"). "‹ Föregående" goes back without undoing anything:
+ * the answer shows, and a new choice replaces it as one more Ångra step.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -11,12 +15,19 @@ import { X } from 'lucide-react';
 import { useEditorUiStore } from './state/uiStore';
 import { useFloorMapStore } from '../store';
 import { shapeBounds } from './geometry/bounds';
-import { answer, pendingQuestions, skip, type ImportQuestion } from './importQuestions';
+import { answer, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
 
 /** After this many of the reader's own guesses in a row, the rest are offered as they are. */
 const AGREED_IN_A_ROW = 3;
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
+
+/** What was answered at a step, so going back shows it. */
+interface Given {
+  choiceId?: string;
+  name?: string;
+  skipped?: boolean;
+}
 
 /** Open the newest import's questions, if it left any. */
 export function openImportQuestions(): void {
@@ -52,14 +63,24 @@ export function ImportQuestionsPanel() {
   const staging = useEditorUiStore((s) => s.importStages !== null);
   const [index, setIndex] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [given, setGiven] = useState<Record<number, Given>>({});
+  const [ownName, setOwnName] = useState('');
 
   useEffect(() => {
     setIndex(0);
     setStreak(0);
+    setGiven({});
   }, [run]);
 
   const questions: ImportQuestion[] = useMemo(() => run?.questions ?? [], [run]);
   const q = questions[index];
+  const earlier = given[index];
+
+  useEffect(() => {
+    setOwnName(earlier?.name ?? '');
+    // Only when the question changes: typing must not be overwritten by the stored answer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, run]);
 
   useEffect(() => {
     const ui = useEditorUiStore.getState();
@@ -74,16 +95,27 @@ export function ImportQuestionsPanel() {
   };
   const pick = (choiceId: string) => {
     if (!q) return;
-    const guessed = choiceId === q.choices[0]?.id;
-    answer(q, choiceId, guessed);
+    const guessed = choiceId === q.choices[0]?.id && !ownName.trim();
+    const name = q.kind === 'room_name' ? ownName.trim() || undefined : undefined;
+    answer(q, choiceId, guessed, name);
+    setGiven((g) => ({ ...g, [index]: { choiceId, name } }));
     setStreak(guessed ? streak + 1 : 0);
     next();
+  };
+  const pickName = () => {
+    if (!q) return;
+    if (!ownName.trim()) return pick(q.choices[0].id);
+    pick(sortOfName(q, ownName));
   };
   const pass = () => {
     if (!q) return;
     skip(q);
+    setGiven((g) => ({ ...g, [index]: { skipped: true } }));
     setStreak(0);
     next();
+  };
+  const back = () => {
+    if (index > 0) setIndex(index - 1);
   };
 
   useEffect(() => {
@@ -113,6 +145,17 @@ export function ImportQuestionsPanel() {
       <div className="rounded-xl border bg-white p-3 shadow-lg">
         <div className="mb-2 flex items-start justify-between gap-2">
           <p className="text-sm text-gray-900">
+            {index > 0 && (
+              <button
+                type="button"
+                onClick={back}
+                className="mr-2 text-xs text-gray-500 hover:text-gray-900 hover:underline"
+                data-testid="import-questions-back"
+                title={t('floormap.importQuestions.backHint', 'Visa förra frågan och ditt svar. Inget ångras; ett nytt val ersätter svaret.')}
+              >
+                {t('floormap.importQuestions.back', '‹ Föregående')}
+              </button>
+            )}
             <span className="mr-2 text-xs text-gray-500" data-testid="import-questions-count">
               {t('floormap.importQuestions.count', '{{n}} av {{total}}', { n: index + 1, total: questions.length })}
             </span>
@@ -127,13 +170,30 @@ export function ImportQuestionsPanel() {
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        {q.kind === 'room_name' && (
+          <p className="-mt-1 mb-2 text-xs text-gray-500">
+            {t('floormap.importQuestions.roomEffect', 'Namnet och sorten hamnar på rummet.')}
+          </p>
+        )}
+        {earlier?.skipped && (
+          <p className="mb-2 text-xs text-gray-400" data-testid="import-question-skipped">
+            {t('floormap.importQuestions.skipped', 'Du hoppade över den här.')}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-1.5">
           {q.choices.map((c, i) => (
             <button
               key={c.id}
               type="button"
               onClick={() => pick(c.id)}
-              className={`h-8 rounded-full border px-3 text-xs ${i === 0 ? 'border-gray-900 text-gray-900' : 'border-gray-200 text-gray-700 hover:border-gray-400'}`}
+              aria-pressed={earlier?.choiceId === c.id}
+              className={`h-8 rounded-full border px-3 text-xs ${
+                earlier?.choiceId === c.id
+                  ? 'border-gray-900 bg-gray-900 text-white'
+                  : i === 0
+                  ? 'border-gray-900 text-gray-900'
+                  : 'border-gray-200 text-gray-700 hover:border-gray-400'
+              }`}
               data-testid={`import-question-choice-${c.id}`}
               title={i === 0 ? t('floormap.importQuestions.guessHint', 'Min gissning. Enter väljer den.') : undefined}
             >
@@ -141,6 +201,24 @@ export function ImportQuestionsPanel() {
               {i === 0 && <span className="ml-1.5 text-[10px] text-gray-400">⏎</span>}
             </button>
           ))}
+          {q.kind === 'room_name' && (
+            <input
+              value={ownName}
+              onChange={(e) => setOwnName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  pickName();
+                }
+                if (e.key === 'Escape') (e.target as HTMLInputElement).blur();
+              }}
+              placeholder={t('floormap.importQuestions.ownName', 'Eget namn, t.ex. Korridor')}
+              className="h-8 w-40 rounded-full border border-gray-200 px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none"
+              data-testid="import-question-name"
+              aria-label={t('floormap.importQuestions.ownNameHint', 'Skriv det namn rummet ska ha. Enter sparar det.')}
+            />
+          )}
           <button
             type="button"
             onClick={pass}

@@ -1935,6 +1935,12 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "back": "‹ Zurück",
+      "backHint": "Zeigt die vorige Frage und deine Antwort. Nichts wird rückgängig gemacht; eine neue Wahl ersetzt die Antwort.",
+      "roomEffect": "Name und Art werden dem Raum zugewiesen.",
+      "skipped": "Diese hast du übersprungen.",
+      "ownName": "Eigener Name, z. B. Flur",
+      "ownNameHint": "Gib den Namen des Raums ein. Enter speichert ihn.",
       "room": "Was für ein Raum ist das? Hier konnte ich keinen Namen lesen.",
       "fixture": "What stands here?",
       "washer": "Washing machine",

@@ -73,3 +73,45 @@ test('en ritning importen är säker på frågar ingenting', async ({ page }) =>
   await page.waitForTimeout(500);
   await expect(page.getByTestId('import-questions-panel')).toBeHidden();
 });
+
+test('rummets eget namn skrivs i fältet, och Föregående visar svaret och låter det bytas', async ({ page }) => {
+  // import-questions-v2 punkt 2+3 (Fable 18 okt): chips are the SORT, the field takes the drawing's own word.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  await importPdf(page, 'e2e/fixtures/vektorplan-fragor.pdf');
+  await acceptStages(page);
+
+  const panel = page.getByTestId('import-questions-panel');
+  await expect(panel).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId('import-questions-back')).toHaveCount(0);
+  await expect(panel).toContainText('Namnet och sorten hamnar på rummet');
+  const field = page.getByTestId('import-question-name');
+  await field.fill('Korridor');
+  await field.press('Enter');
+  let room = (await shapes(page)).find((s) => s.type === 'room' && s.name === 'Korridor');
+  expect(room, 'the typed name is the room’s').toBeTruthy();
+  expect(room!.metadata?.roomType, '"Korridor" is a hall by the room record’s own rule').toBe('hall');
+
+  await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-back-available.png` });
+  await page.getByTestId('import-questions-back').click();
+  await expect(page.getByTestId('import-questions-count')).toContainText('1 av 2');
+  await expect(field).toHaveValue('Korridor');
+  await expect(page.getByTestId('import-question-choice-hall')).toHaveAttribute('aria-pressed', 'true');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-back.png` });
+
+  // A chip with the name still typed: the chip sets the sort, the name stays.
+  await page.getByTestId('import-question-choice-storage').click();
+  room = (await shapes(page)).find((s) => s.id === room!.id);
+  expect(room!.name).toBe('Korridor');
+  expect(room!.metadata?.roomType).toBe('storage');
+
+  // Back again, clear the name, pick a chip: its word becomes the name.
+  await page.getByTestId('import-questions-back').click();
+  await field.fill('');
+  await page.getByTestId('import-question-choice-bedroom').click();
+  room = (await shapes(page)).find((s) => s.id === room!.id);
+  expect(room!.name).toBe('Sovrum');
+  expect(room!.metadata?.roomType).toBe('bedroom');
+  await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
+});

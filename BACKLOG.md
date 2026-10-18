@@ -15816,3 +15816,12 @@ inte att läsa. Vill du att en AI läser dem ur en bild av sidan? Sidan skickas 
 läser rumsnamn + läge ur sidbilden, namnen landar på rummen; Nej ⇒ frågorna som i dag. Dagjobb (edge-funktion = deploy).
 Byggordning: 2+3 (en vända i `ImportQuestionsPanel`/`importQuestions.ts`) → 5 (`VectorImportDialog` +
 `ImportStagesPanel`) → 4 (rör rumsredigeringen; sist, Carl kan stoppa den på morgonen) → 6 (dag).
+
+**Natt 19 okt, punkt 2+3 gjorda:** chippen är rummets SORT; ett namnfält i samma rad ("Eget namn, t.ex. Korridor"),
+Enter sparar namnet och sorten tas ur namnet med rumspostens regel (`roomTypeFromName`, "Korridor" ⇒ hall), annars
+gissningen (`sortOfName`). Skrivet namn + chip ⇒ chippet sätter sorten, namnet står kvar. Raden under frågan:
+"Namnet och sorten hamnar på rummet." "‹ Föregående" till vänster om räknaren (syns från fråga 2): visar svaret
+(valt chip mörkt med `aria-pressed`, namnfältet ifyllt, eller "Du hoppade över den här"), ett nytt val ersätter med
+en ny `shape.update`. Inga piltangenter. Analytics: `own_name`. e2e `planner-import-questions` 3/3 (nytt fall:
+Korridor + Enter ⇒ hall, tillbaka ⇒ svaret syns, chip byter sort men behåller namnet, tomt namn + chip ⇒ chippets
+ord), golden 49/49. Blind granskning: se nästa rad.

@@ -3260,6 +3260,12 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "back": "‹ Previous",
+      "backHint": "Show the previous question and your answer. Nothing is undone; a new choice replaces the answer.",
+      "roomEffect": "The name and the kind go onto the room.",
+      "skipped": "You skipped this one.",
+      "ownName": "Own name, e.g. Corridor",
+      "ownNameHint": "Type the name the room should have. Enter saves it.",
       "room": "What kind of room is this? I couldn't read a name here.",
       "fixture": "What stands here?",
       "washer": "Washing machine",

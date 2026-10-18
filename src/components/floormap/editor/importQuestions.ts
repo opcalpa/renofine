@@ -13,7 +13,7 @@ import i18n from '@/i18n/config';
 import type { FloorMapShape, PolygonCoordinates } from '../types';
 import { useFloorMapStore } from '../store';
 import { getUnifiedObjectById } from '../objectLibrary';
-import { roomTypeOf, type RoomType } from '../utils/roomType';
+import { roomTypeFromName, roomTypeOf, type RoomType } from '../utils/roomType';
 import { pointInPolygon } from './geometry/pointInPolygon';
 import { importsOnPlan } from './importMerge';
 import { execute } from './core/commands';
@@ -158,18 +158,33 @@ export function pendingQuestions(): { importId: string; name: string | null; que
   return questions.length ? { importId: latest.importId, name: latest.name, questions } : null;
 }
 
-/** Apply an answer as one Ångra step and log it. `guessed` = it was the first (the reader's) choice. */
-export function answer(q: ImportQuestion, choiceId: string, guessed: boolean): void {
+/**
+ * The sort a typed name gives, by the same rule the room record uses
+ * ("Korridor" ⇒ hall); a name that says nothing keeps the reader's guess.
+ */
+export function sortOfName(q: ImportQuestion, name: string): string {
+  const byName = roomTypeFromName(name);
+  return byName && q.choices.some((c) => c.id === byName) ? byName : q.choices[0].id;
+}
+
+/**
+ * Apply an answer as one Ångra step and log it. `guessed` = it was the first
+ * (the reader's) choice. A chip is the room's SORT; its word is the name unless
+ * `ownName` was typed, which then stays whatever chip sets the sort.
+ */
+export function answer(q: ImportQuestion, choiceId: string, guessed: boolean, ownName?: string): void {
   const shape = useFloorMapStore.getState().shapes.find((s) => s.id === q.shapeId);
+  const typed = ownName?.trim() || undefined;
   analytics.capture(AnalyticsEvents.DRAWING_IMPORT_ANSWERED, {
     item_kind: q.kind,
     reader_guess: q.choices[0]?.id,
     answer: choiceId,
     agreed: guessed,
+    own_name: Boolean(typed),
   });
   if (!shape) return;
   if (q.kind === 'room_name') {
-    const label = q.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
+    const label = typed ?? q.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
     const taken = new Set(useFloorMapStore.getState().shapes.filter((s) => s.type === 'room' && s.id !== shape.id).map((s) => s.name));
     let name = label;
     for (let k = 2; taken.has(name); k++) name = `${label} ${k}`;

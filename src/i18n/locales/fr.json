@@ -1935,6 +1935,12 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "back": "‹ Précédent",
+      "backHint": "Affiche la question précédente et ta réponse. Rien n’est annulé ; un nouveau choix remplace la réponse.",
+      "roomEffect": "Le nom et le type sont appliqués à la pièce.",
+      "skipped": "Tu as passé celle-ci.",
+      "ownName": "Nom personnalisé, p. ex. Couloir",
+      "ownNameHint": "Saisis le nom de la pièce. Entrée l’enregistre.",
       "room": "Quelle pièce est-ce ? Je n'ai pas pu lire de nom ici.",
       "fixture": "What stands here?",
       "washer": "Washing machine",

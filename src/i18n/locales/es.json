@@ -1935,6 +1935,12 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "back": "‹ Anterior",
+      "backHint": "Muestra la pregunta anterior y tu respuesta. No se deshace nada; una nueva elección reemplaza la respuesta.",
+      "roomEffect": "El nombre y el tipo se aplican a la habitación.",
+      "skipped": "Saltaste esta.",
+      "ownName": "Nombre propio, p. ej. Pasillo",
+      "ownNameHint": "Escribe el nombre de la habitación. Intro lo guarda.",
       "room": "¿Qué habitación es esta? No pude leer ningún nombre aquí.",
       "fixture": "What stands here?",
       "washer": "Washing machine",
