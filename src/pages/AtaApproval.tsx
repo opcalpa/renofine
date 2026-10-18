@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useTranslation } from "react-i18next";
 import { Check, X, AlertCircle, Loader2, Clock } from "lucide-react";
 
 interface AtaData {
@@ -19,6 +20,7 @@ interface AtaData {
 
 export default function AtaApproval() {
   const { token } = useParams<{ token: string }>();
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<AtaData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -109,14 +111,14 @@ export default function AtaApproval() {
           <CardContent className="pt-6 text-center">
             <AlertCircle className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
             <h2 className="text-lg font-semibold mb-2">
-              {error === "not_found" && "Länken är ogiltig"}
-              {error === "expired" && "Länken har gått ut"}
-              {error === "error" && "Något gick fel"}
+              {error === "not_found" && t("ataApprovalPage.invalidTitle", "Länken är ogiltig")}
+              {error === "expired" && t("ataApprovalPage.expiredTitle", "Länken har gått ut")}
+              {error === "error" && t("ataApprovalPage.errorTitle", "Något gick fel")}
             </h2>
             <p className="text-sm text-muted-foreground">
-              {error === "not_found" && "Den här godkännande-länken finns inte eller har redan använts."}
-              {error === "expired" && "Den här godkännande-länken har gått ut. Kontakta din entreprenör för en ny."}
-              {error === "error" && "Försök igen eller kontakta din entreprenör."}
+              {error === "not_found" && t("ataApprovalPage.invalidBody", "Den här godkännande-länken finns inte eller har redan använts.")}
+              {error === "expired" && t("ataApprovalPage.expiredBody", "Den här godkännande-länken har gått ut. Kontakta din entreprenör för en ny.")}
+              {error === "error" && t("ataApprovalPage.errorBody", "Försök igen eller kontakta din entreprenör.")}
             </p>
           </CardContent>
         </Card>
@@ -144,12 +146,12 @@ export default function AtaApproval() {
               </div>
             )}
             <h2 className="text-lg font-semibold mb-2">
-              {isApproved ? "Tilläggsarbete godkänt" : "Tilläggsarbete nekat"}
+              {isApproved ? t("ataApprovalPage.approvedTitle", "Tilläggsarbete godkänt") : t("ataApprovalPage.rejectedTitle", "Tilläggsarbete nekat")}
             </h2>
             <p className="text-sm text-muted-foreground">
               {isApproved
-                ? "Tack! Entreprenören har fått besked och kan påbörja arbetet."
-                : "Entreprenören har fått besked om att tilläggsarbetet inte godkänts."}
+                ? t("ataApprovalPage.approvedBody", "Tack! Entreprenören har fått besked och kan påbörja arbetet.")
+                : t("ataApprovalPage.rejectedBody", "Entreprenören har fått besked om att tilläggsarbetet inte godkänts.")}
             </p>
           </CardContent>
         </Card>
@@ -163,9 +165,9 @@ export default function AtaApproval() {
         {/* Header */}
         <div className="text-center mb-6">
           <div className="text-sm text-muted-foreground mb-1">{data.projectName}</div>
-          <h1 className="text-2xl font-bold">Godkänn tilläggsarbete</h1>
+          <h1 className="text-2xl font-bold">{t("ataApprovalPage.title", "Godkänn tilläggsarbete")}</h1>
           <p className="text-sm text-muted-foreground mt-2">
-            {data.createdByName} vill utföra följande tilläggsarbete och behöver ditt godkännande.
+            {t("ataApprovalPage.intro", "{{name}} vill utföra följande tilläggsarbete och behöver ditt godkännande.", { name: data.createdByName })}
           </p>
         </div>
 
@@ -180,15 +182,17 @@ export default function AtaApproval() {
             )}
             {data.budget && data.budget > 0 && (
               <div className="flex items-center justify-between py-2 border-t">
-                <span className="text-sm font-medium">Kostnad</span>
+                <span className="text-sm font-medium">{t("ataApprovalPage.cost", "Kostnad")}</span>
                 <span className="text-lg font-bold tabular-nums">
-                  {data.budget.toLocaleString("sv-SE")} kr
+                  {t("ataApprovalPage.amount", "{{amount}} kr", { amount: data.budget.toLocaleString(i18n.language) })}
                 </span>
               </div>
             )}
             <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
               <Clock className="h-3 w-3" />
-              Skickad {new Date(data.createdAt).toLocaleDateString("sv-SE", { day: "numeric", month: "long", year: "numeric" })}
+              {t("ataApprovalPage.sent", "Skickad {{date}}", {
+                date: new Date(data.createdAt).toLocaleDateString(i18n.language, { day: "numeric", month: "long", year: "numeric" }),
+              })}
             </div>
           </CardContent>
         </Card>
@@ -197,11 +201,11 @@ export default function AtaApproval() {
         {showRejectForm && (
           <Card>
             <CardContent className="pt-6 space-y-3">
-              <p className="text-sm font-medium">Varför nekar du? (valfritt)</p>
+              <p className="text-sm font-medium">{t("ataApprovalPage.rejectWhy", "Varför nekar du? (valfritt)")}</p>
               <Textarea
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="T.ex. för dyrt, vill ha annat alternativ..."
+                placeholder={t("ataApprovalPage.rejectPlaceholder", "T.ex. för dyrt, vill ha annat alternativ...")}
                 rows={3}
               />
               <div className="flex gap-2">
@@ -211,7 +215,7 @@ export default function AtaApproval() {
                   onClick={() => setShowRejectForm(false)}
                   disabled={submitting}
                 >
-                  Avbryt
+                  {t("common.cancel", "Avbryt")}
                 </Button>
                 <Button
                   variant="destructive"
@@ -220,7 +224,7 @@ export default function AtaApproval() {
                   disabled={submitting}
                 >
                   {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <X className="h-4 w-4 mr-1" />}
-                  Neka
+                  {t("ataApprovalPage.reject", "Neka")}
                 </Button>
               </div>
             </CardContent>
@@ -237,7 +241,7 @@ export default function AtaApproval() {
               disabled={submitting}
             >
               <X className="h-4 w-4 mr-2" />
-              Neka
+              {t("ataApprovalPage.reject", "Neka")}
             </Button>
             <Button
               className="flex-1 h-12"
@@ -245,13 +249,13 @@ export default function AtaApproval() {
               disabled={submitting}
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Check className="h-4 w-4 mr-2" />}
-              Godkänn
+              {t("ataApprovalPage.approve", "Godkänn")}
             </Button>
           </div>
         )}
 
         <p className="text-xs text-center text-muted-foreground">
-          Ditt svar sparas och entreprenören meddelas direkt.
+          {t("ataApprovalPage.footer", "Ditt svar sparas och entreprenören meddelas direkt.")}
         </p>
       </div>
     </div>

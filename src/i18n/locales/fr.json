@@ -1534,6 +1534,38 @@
     "show": "Afficher"
   },
   "floormap": {
+    "emptyState": {
+      "headingSimple": "Commence ton plan",
+      "headingNamed": "Commence « {{name}} »",
+      "heading": "Commence ton plan",
+      "subSimple": "Envoie une photo de ton logement ou laisse l’IA lire ton plan",
+      "sub": "Importe un document, laisse l’IA le lire ou commence à dessiner",
+      "pickImage": "Choisis un fichier image",
+      "tooLarge": "L’image ne doit pas dépasser 10 Mo",
+      "uploadSimple": "Envoyer une photo du logement",
+      "upload": "Importer un plan",
+      "uploadHintSimple": "JPG, PNG — on la place en arrière-plan",
+      "uploadHint": "JPG, PNG — redessiner un plan existant",
+      "aiSimple": "L’IA lit ton plan",
+      "ai": "Faire lire un plan scanné par l’IA",
+      "aiHintSimple": "Prends le plan en photo — l’IA dessine les pièces",
+      "aiHint": "Envoie un PDF ou une photo — l’IA dessine murs et pièces",
+      "drawSimple": "Dessiner une pièce",
+      "draw": "Dessiner un plan depuis zéro",
+      "drawHintSimple": "Clique et fais glisser pour dessiner une pièce",
+      "drawHint": "Commence par les murs et les pièces — à ton rythme",
+      "footSimple": "Tout ce que tu dessines est partagé automatiquement avec ton artisan",
+      "foot": "Tu peux toujours changer de méthode — les outils sont dans le panneau de gauche"
+    },
+    "underlayStore": {
+      "keptLocal": "L’image n’est gardée que dans ce navigateur. Enregistre ton dessin pour la conserver.",
+      "pickImageOrPdf": "Choisis une image ou un PDF",
+      "tooLarge": "Le fichier dépasse {{mb}} Mo",
+      "uploadFailed": "Échec de l’envoi",
+      "openFailed": "Impossible d’ouvrir le fichier",
+      "pdfUnreadable": "Impossible de lire le PDF",
+      "placeFailed": "Impossible d’ajouter le fichier"
+    },
     "dragNameToMove": "Faites glisser le nom pour déplacer la pièce",
     "fixtures": {
       "wardrobe": "Armoire",
@@ -8960,5 +8992,27 @@
     "auto": "Un tous les 400 mm",
     "setHint": "Le nombre reste quand le rail change de longueur ; l'espacement est recalculé.",
     "autoHint": "Suit la longueur : un spot tous les 400 mm. Changez le nombre et il reste."
+  },
+  "ataApprovalPage": {
+    "invalidTitle": "Le lien n’est pas valide",
+    "expiredTitle": "Le lien a expiré",
+    "errorTitle": "Une erreur s’est produite",
+    "invalidBody": "Ce lien d’approbation n’existe pas ou a déjà été utilisé.",
+    "expiredBody": "Ce lien d’approbation a expiré. Demande-en un nouveau à ton artisan.",
+    "errorBody": "Réessaie ou contacte ton artisan.",
+    "approvedTitle": "Travaux supplémentaires approuvés",
+    "rejectedTitle": "Travaux supplémentaires refusés",
+    "approvedBody": "Merci ! Ton artisan a été prévenu et peut commencer les travaux.",
+    "rejectedBody": "Ton artisan a été prévenu que les travaux supplémentaires ne sont pas approuvés.",
+    "title": "Approuver des travaux supplémentaires",
+    "intro": "{{name}} souhaite réaliser les travaux supplémentaires suivants et a besoin de ton accord.",
+    "cost": "Coût",
+    "amount": "{{amount}} SEK",
+    "sent": "Envoyé le {{date}}",
+    "rejectWhy": "Pourquoi refuses-tu ? (facultatif)",
+    "rejectPlaceholder": "P. ex. trop cher, autre solution souhaitée...",
+    "reject": "Refuser",
+    "approve": "Approuver",
+    "footer": "Ta réponse est enregistrée et ton artisan est prévenu immédiatement."
   }
 }

@@ -10,6 +10,7 @@
 import { useRef } from "react";
 import { Home, ImagePlus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { useFloorMapStore } from "./store";
 
 interface CanvasEmptyStateProps {
@@ -29,6 +30,7 @@ export function CanvasEmptyState({
   onDrawRoom,
   onImageFile,
 }: CanvasEmptyStateProps) {
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const plans = useFloorMapStore((s) => s.plans);
   const currentPlanId = useFloorMapStore((s) => s.currentPlanId);
@@ -36,20 +38,20 @@ export function CanvasEmptyState({
   const planName = plan?.name;
 
   const heading = simplified
-    ? "Kom igång med din planritning"
+    ? t("floormap.emptyState.headingSimple", "Kom igång med din planritning")
     : planName
-    ? `Kom igång med "${planName}"`
-    : "Kom igång med din planlösning";
+    ? t("floormap.emptyState.headingNamed", "Kom igång med \"{{name}}\"", { name: planName })
+    : t("floormap.emptyState.heading", "Kom igång med din planlösning");
 
   const subheading = simplified
-    ? "Ladda upp en bild på din bostad eller låt AI tolka din ritning"
-    : "Importera ett underlag, tolka med AI, eller börja rita direkt";
+    ? t("floormap.emptyState.subSimple", "Ladda upp en bild på din bostad eller låt AI tolka din ritning")
+    : t("floormap.emptyState.sub", "Importera ett underlag, tolka med AI, eller börja rita direkt");
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) { toast.error("Vänligen välj en bildfil"); return; }
-    if (file.size > 10 * 1024 * 1024) { toast.error("Max 10MB per bild"); return; }
+    if (!file.type.startsWith("image/")) { toast.error(t("floormap.emptyState.pickImage", "Välj en bildfil")); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error(t("floormap.emptyState.tooLarge", "Bilden får vara högst 10 MB")); return; }
     onImageFile(file);
     e.target.value = "";
   };
@@ -82,12 +84,12 @@ export function CanvasEmptyState({
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-800">
-                  {simplified ? "Ladda upp bild på bostaden" : "Importera planlösning"}
+                  {simplified ? t("floormap.emptyState.uploadSimple", "Ladda upp bild på bostaden") : t("floormap.emptyState.upload", "Importera planlösning")}
                 </p>
                 <p className="text-xs text-gray-400 mt-0.5">
                   {simplified
-                    ? "JPG, PNG — vi lägger den som bakgrund"
-                    : "JPG, PNG — tracka över befintlig ritning"}
+                    ? t("floormap.emptyState.uploadHintSimple", "JPG, PNG — vi lägger den som bakgrund")
+                    : t("floormap.emptyState.uploadHint", "JPG, PNG — rita av en befintlig ritning")}
                 </p>
               </div>
             </div>
@@ -103,12 +105,12 @@ export function CanvasEmptyState({
             </div>
             <div>
               <p className="text-sm font-medium text-gray-800">
-                {simplified ? "AI tolkar din ritning" : "AI-tolka skannad ritning"}
+                {simplified ? t("floormap.emptyState.aiSimple", "AI tolkar din ritning") : t("floormap.emptyState.ai", "AI-tolka skannad ritning")}
               </p>
               <p className="text-xs text-gray-400 mt-0.5">
                 {simplified
-                  ? "Ta ett foto av ritningen — AI ritar upp rummen"
-                  : "Ladda upp PDF eller foto — AI konverterar till vektorer"}
+                  ? t("floormap.emptyState.aiHintSimple", "Ta ett foto av ritningen — AI ritar upp rummen")
+                  : t("floormap.emptyState.aiHint", "Ladda upp PDF eller foto — AI ritar upp väggar och rum")}
               </p>
             </div>
           </button>
@@ -123,12 +125,12 @@ export function CanvasEmptyState({
             </div>
             <div>
               <p className="text-sm font-medium text-gray-800">
-                {simplified ? "Rita ett rum" : "Rita planlösning från grunden"}
+                {simplified ? t("floormap.emptyState.drawSimple", "Rita ett rum") : t("floormap.emptyState.draw", "Rita planlösning från grunden")}
               </p>
               <p className="text-xs text-gray-400 mt-0.5">
                 {simplified
-                  ? "Klicka och dra för att definiera ett rum"
-                  : "Börja med väggar och rum — bygg upp i din takt"}
+                  ? t("floormap.emptyState.drawHintSimple", "Klicka och dra för att rita ett rum")
+                  : t("floormap.emptyState.drawHint", "Börja med väggar och rum — bygg upp i din takt")}
               </p>
             </div>
           </button>
@@ -137,8 +139,8 @@ export function CanvasEmptyState({
         {/* Soft hint */}
         <p className="text-xs text-gray-300 text-center">
           {simplified
-            ? "Allt du ritar delas automatiskt med din hantverkare"
-            : "Du kan alltid byta metod — ritverktyg finns i vänster panel"}
+            ? t("floormap.emptyState.footSimple", "Allt du ritar delas automatiskt med din hantverkare")
+            : t("floormap.emptyState.foot", "Du kan alltid byta metod — ritverktyg finns i vänster panel")}
         </p>
       </div>
     </div>

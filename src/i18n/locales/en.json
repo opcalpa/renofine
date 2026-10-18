@@ -2733,6 +2733,38 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "emptyState": {
+      "headingSimple": "Get started with your floor plan",
+      "headingNamed": "Get started with \"{{name}}\"",
+      "heading": "Get started with your floor plan",
+      "subSimple": "Upload a picture of your home or let AI read your drawing",
+      "sub": "Import a drawing, let AI read it, or start drawing right away",
+      "pickImage": "Pick an image file",
+      "tooLarge": "The image can be at most 10 MB",
+      "uploadSimple": "Upload a picture of your home",
+      "upload": "Import a floor plan",
+      "uploadHintSimple": "JPG, PNG — we put it in the background",
+      "uploadHint": "JPG, PNG — trace over an existing drawing",
+      "aiSimple": "AI reads your drawing",
+      "ai": "Let AI read a scanned drawing",
+      "aiHintSimple": "Take a photo of the drawing — AI draws the rooms",
+      "aiHint": "Upload a PDF or photo — AI draws the walls and rooms",
+      "drawSimple": "Draw a room",
+      "draw": "Draw a floor plan from scratch",
+      "drawHintSimple": "Click and drag to draw a room",
+      "drawHint": "Start with walls and rooms — build at your own pace",
+      "footSimple": "Everything you draw is shared with your tradesperson automatically",
+      "foot": "You can always switch method — the drawing tools are in the left panel"
+    },
+    "underlayStore": {
+      "keptLocal": "The picture is only kept in this browser. Save your drawing to keep it.",
+      "pickImageOrPdf": "Pick an image or a PDF",
+      "tooLarge": "The file is larger than {{mb}} MB",
+      "uploadFailed": "Could not upload",
+      "openFailed": "Could not open the file",
+      "pdfUnreadable": "Could not read the PDF",
+      "placeFailed": "Could not place the file"
+    },
     "dragNameToMove": "Drag the name to move the room",
     "fixtures": {
       "wardrobe": "Wardrobe",
@@ -9841,5 +9873,27 @@
     "saveFailed": "Could not save the price",
     "pricePlaceholder": "price",
     "priceFor": "Price for {{name}}, SEK excl. VAT"
+  },
+  "ataApprovalPage": {
+    "invalidTitle": "The link is invalid",
+    "expiredTitle": "The link has expired",
+    "errorTitle": "Something went wrong",
+    "invalidBody": "This approval link does not exist or has already been used.",
+    "expiredBody": "This approval link has expired. Ask your contractor for a new one.",
+    "errorBody": "Try again or contact your contractor.",
+    "approvedTitle": "Extra work approved",
+    "rejectedTitle": "Extra work declined",
+    "approvedBody": "Thank you! Your contractor has been told and can start the work.",
+    "rejectedBody": "Your contractor has been told that the extra work was not approved.",
+    "title": "Approve extra work",
+    "intro": "{{name}} wants to do the following extra work and needs your approval.",
+    "cost": "Cost",
+    "amount": "SEK {{amount}}",
+    "sent": "Sent {{date}}",
+    "rejectWhy": "Why are you declining? (optional)",
+    "rejectPlaceholder": "E.g. too expensive, want another option...",
+    "reject": "Decline",
+    "approve": "Approve",
+    "footer": "Your answer is saved and your contractor is told right away."
   }
 }

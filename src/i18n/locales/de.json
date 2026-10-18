@@ -1534,6 +1534,38 @@
     "show": "Anzeigen"
   },
   "floormap": {
+    "emptyState": {
+      "headingSimple": "Leg los mit deinem Grundriss",
+      "headingNamed": "Leg los mit \"{{name}}\"",
+      "heading": "Leg los mit deinem Grundriss",
+      "subSimple": "Lade ein Bild deiner Wohnung hoch oder lass die KI deine Zeichnung lesen",
+      "sub": "Importiere eine Vorlage, lass die KI sie lesen oder fang direkt an zu zeichnen",
+      "pickImage": "Wähle eine Bilddatei",
+      "tooLarge": "Das Bild darf höchstens 10 MB groß sein",
+      "uploadSimple": "Bild der Wohnung hochladen",
+      "upload": "Grundriss importieren",
+      "uploadHintSimple": "JPG, PNG — wir legen es in den Hintergrund",
+      "uploadHint": "JPG, PNG — eine bestehende Zeichnung nachzeichnen",
+      "aiSimple": "Die KI liest deine Zeichnung",
+      "ai": "Gescannte Zeichnung mit KI lesen",
+      "aiHintSimple": "Fotografiere die Zeichnung — die KI zeichnet die Räume",
+      "aiHint": "PDF oder Foto hochladen — die KI zeichnet Wände und Räume",
+      "drawSimple": "Einen Raum zeichnen",
+      "draw": "Grundriss von Grund auf zeichnen",
+      "drawHintSimple": "Klicken und ziehen, um einen Raum zu zeichnen",
+      "drawHint": "Beginne mit Wänden und Räumen — in deinem Tempo",
+      "footSimple": "Alles, was du zeichnest, wird automatisch mit deinem Handwerker geteilt",
+      "foot": "Du kannst jederzeit die Methode wechseln — die Zeichenwerkzeuge sind links"
+    },
+    "underlayStore": {
+      "keptLocal": "Das Bild ist nur in diesem Browser gespeichert. Speichere deine Zeichnung, um es zu behalten.",
+      "pickImageOrPdf": "Wähle ein Bild oder ein PDF",
+      "tooLarge": "Die Datei ist größer als {{mb}} MB",
+      "uploadFailed": "Hochladen fehlgeschlagen",
+      "openFailed": "Die Datei konnte nicht geöffnet werden",
+      "pdfUnreadable": "Das PDF konnte nicht gelesen werden",
+      "placeFailed": "Die Datei konnte nicht eingefügt werden"
+    },
     "dragNameToMove": "Am Namen ziehen, um den Raum zu verschieben",
     "fixtures": {
       "wardrobe": "Kleiderschrank",
@@ -8960,5 +8992,27 @@
     "auto": "Einer pro 400 mm",
     "setHint": "Die Anzahl bleibt, wenn die Schiene länger oder kürzer wird; der Abstand wird neu berechnet.",
     "autoHint": "Folgt der Länge: ein Spot pro 400 mm. Ändere die Anzahl, dann bleibt sie."
+  },
+  "ataApprovalPage": {
+    "invalidTitle": "Der Link ist ungültig",
+    "expiredTitle": "Der Link ist abgelaufen",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "invalidBody": "Dieser Freigabelink existiert nicht oder wurde bereits verwendet.",
+    "expiredBody": "Dieser Freigabelink ist abgelaufen. Bitte deinen Handwerker um einen neuen.",
+    "errorBody": "Versuche es erneut oder kontaktiere deinen Handwerker.",
+    "approvedTitle": "Zusatzarbeit genehmigt",
+    "rejectedTitle": "Zusatzarbeit abgelehnt",
+    "approvedBody": "Danke! Dein Handwerker wurde informiert und kann mit der Arbeit beginnen.",
+    "rejectedBody": "Dein Handwerker wurde informiert, dass die Zusatzarbeit nicht genehmigt wurde.",
+    "title": "Zusatzarbeit genehmigen",
+    "intro": "{{name}} möchte folgende Zusatzarbeit ausführen und braucht deine Genehmigung.",
+    "cost": "Kosten",
+    "amount": "{{amount}} SEK",
+    "sent": "Gesendet am {{date}}",
+    "rejectWhy": "Warum lehnst du ab? (optional)",
+    "rejectPlaceholder": "Z. B. zu teuer, andere Lösung gewünscht...",
+    "reject": "Ablehnen",
+    "approve": "Genehmigen",
+    "footer": "Deine Antwort wird gespeichert und dein Handwerker sofort informiert."
   }
 }

@@ -1534,6 +1534,38 @@
     "show": "Mostrar"
   },
   "floormap": {
+    "emptyState": {
+      "headingSimple": "Empieza tu plano",
+      "headingNamed": "Empieza con \"{{name}}\"",
+      "heading": "Empieza tu plano",
+      "subSimple": "Sube una foto de tu vivienda o deja que la IA lea tu plano",
+      "sub": "Importa un documento, deja que la IA lo lea o empieza a dibujar",
+      "pickImage": "Elige un archivo de imagen",
+      "tooLarge": "La imagen puede tener como máximo 10 MB",
+      "uploadSimple": "Subir una foto de la vivienda",
+      "upload": "Importar un plano",
+      "uploadHintSimple": "JPG, PNG — la ponemos de fondo",
+      "uploadHint": "JPG, PNG — calcar un plano existente",
+      "aiSimple": "La IA lee tu plano",
+      "ai": "Leer un plano escaneado con IA",
+      "aiHintSimple": "Haz una foto del plano — la IA dibuja las habitaciones",
+      "aiHint": "Sube un PDF o una foto — la IA dibuja paredes y habitaciones",
+      "drawSimple": "Dibujar una habitación",
+      "draw": "Dibujar un plano desde cero",
+      "drawHintSimple": "Haz clic y arrastra para dibujar una habitación",
+      "drawHint": "Empieza con paredes y habitaciones — a tu ritmo",
+      "footSimple": "Todo lo que dibujas se comparte automáticamente con tu profesional",
+      "foot": "Siempre puedes cambiar de método — las herramientas están en el panel izquierdo"
+    },
+    "underlayStore": {
+      "keptLocal": "La imagen solo se guarda en este navegador. Guarda tu dibujo para conservarla.",
+      "pickImageOrPdf": "Elige una imagen o un PDF",
+      "tooLarge": "El archivo supera los {{mb}} MB",
+      "uploadFailed": "No se pudo subir",
+      "openFailed": "No se pudo abrir el archivo",
+      "pdfUnreadable": "No se pudo leer el PDF",
+      "placeFailed": "No se pudo añadir el archivo"
+    },
     "dragNameToMove": "Arrastra el nombre para mover la habitación",
     "fixtures": {
       "wardrobe": "Armario",
@@ -8960,5 +8992,27 @@
     "auto": "Uno cada 400 mm",
     "setHint": "El número se mantiene si el carril cambia de largo; la separación se recalcula.",
     "autoHint": "Sigue el largo: un foco cada 400 mm. Cambia el número y se mantiene."
+  },
+  "ataApprovalPage": {
+    "invalidTitle": "El enlace no es válido",
+    "expiredTitle": "El enlace ha caducado",
+    "errorTitle": "Algo salió mal",
+    "invalidBody": "Este enlace de aprobación no existe o ya se ha usado.",
+    "expiredBody": "Este enlace de aprobación ha caducado. Pide uno nuevo a tu contratista.",
+    "errorBody": "Inténtalo de nuevo o contacta a tu contratista.",
+    "approvedTitle": "Trabajo adicional aprobado",
+    "rejectedTitle": "Trabajo adicional rechazado",
+    "approvedBody": "¡Gracias! Tu contratista ha sido avisado y puede empezar el trabajo.",
+    "rejectedBody": "Tu contratista ha sido avisado de que el trabajo adicional no fue aprobado.",
+    "title": "Aprobar trabajo adicional",
+    "intro": "{{name}} quiere hacer el siguiente trabajo adicional y necesita tu aprobación.",
+    "cost": "Coste",
+    "amount": "{{amount}} SEK",
+    "sent": "Enviado el {{date}}",
+    "rejectWhy": "¿Por qué lo rechazas? (opcional)",
+    "rejectPlaceholder": "P. ej. demasiado caro, quiero otra opción...",
+    "reject": "Rechazar",
+    "approve": "Aprobar",
+    "footer": "Tu respuesta se guarda y tu contratista recibe el aviso al instante."
   }
 }

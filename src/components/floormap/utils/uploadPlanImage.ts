@@ -22,6 +22,9 @@ import { rasterizePdfPage, PLAN_RASTER_LONG_SIDE } from '@/lib/pdfRaster';
 import { FloorMapShape } from '../types';
 import { storageSafeName } from '@/lib/storageName';
 import { BUCKET_MAX_BYTES, bucketLimitMb } from '@/lib/bucketLimits';
+import i18n from '@/i18n/config';
+
+const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18n.t(key, fallback, opts) as string;
 
 /** What the layer pickers will take: drawings arrive as either. */
 export const UNDERLAY_ACCEPT = 'image/*,application/pdf';
@@ -119,7 +122,7 @@ export async function storeDrawing(projectId: string, file: File): Promise<strin
     return await uploadDerived(projectId, file);
   } catch {
     const url = await localDrawingUrl(file);
-    toast.info('Bilden ligger bara i den här webbläsaren. Spara din ritning för att ha den kvar.', { id: 'drawing-kept-local' });
+    toast.info(t('floormap.underlayStore.keptLocal', 'Bilden ligger bara i den här webbläsaren. Spara din ritning för att ha den kvar.'), { id: 'drawing-kept-local' });
     return url;
   }
 }
@@ -138,11 +141,11 @@ export async function uploadPlanImage(
   pageNumber = 1
 ): Promise<FloorMapShape | null> {
   if (!isSupportedUnderlay(file)) {
-    toast.error('Välj en bild eller en PDF');
+    toast.error(t('floormap.underlayStore.pickImageOrPdf', 'Välj en bild eller en PDF'));
     return null;
   }
   if (file.size > MAX_BYTES) {
-    toast.error(`Max ${bucketLimitMb('project-files')} MB`);
+    toast.error(t('floormap.underlayStore.tooLarge', 'Filen är större än {{mb}} MB', { mb: bucketLimitMb('project-files') }));
     return null;
   }
   try {
@@ -152,7 +155,7 @@ export async function uploadPlanImage(
       // rendered for reading, not for a thumbnail.
       const raster = await rasterizePdfPage(file, pageNumber, { longSide: PLAN_RASTER_LONG_SIDE });
       if (!raster) {
-        toast.error('Kunde inte läsa PDF:en');
+        toast.error(t('floormap.underlayStore.pdfUnreadable', 'Kunde inte läsa PDF:en'));
         return null;
       }
       toStore = raster.file;
@@ -163,7 +166,7 @@ export async function uploadPlanImage(
     return makeShape(storagePath, toStore.name, planId, viewCenter, size);
   } catch (error) {
     console.error('Error uploading image:', error);
-    toast.error('Kunde inte ladda upp');
+    toast.error(t('floormap.underlayStore.uploadFailed', 'Kunde inte ladda upp'));
     return null;
   }
 }
@@ -190,7 +193,7 @@ export async function planLayerFromStoredFile(
   try {
     const signed = await getFileUrl(storagePath);
     if (!signed) {
-      toast.error('Kunde inte öppna filen');
+      toast.error(t('floormap.underlayStore.openFailed', 'Kunde inte öppna filen'));
       return null;
     }
     const blob = await (await fetch(signed)).blob();
@@ -202,7 +205,7 @@ export async function planLayerFromStoredFile(
         { longSide: PLAN_RASTER_LONG_SIDE }
       );
       if (!raster) {
-        toast.error('Kunde inte läsa PDF:en');
+        toast.error(t('floormap.underlayStore.pdfUnreadable', 'Kunde inte läsa PDF:en'));
         return null;
       }
       const derivedPath = await uploadDerived(projectId, raster.file);
@@ -215,7 +218,7 @@ export async function planLayerFromStoredFile(
     return makeShape(storagePath, fileName, planId, viewCenter, size);
   } catch (error) {
     console.error('Error placing stored file as layer:', error);
-    toast.error('Kunde inte lägga in filen');
+    toast.error(t('floormap.underlayStore.placeFailed', 'Kunde inte lägga in filen'));
     return null;
   }
 }

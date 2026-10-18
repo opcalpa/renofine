@@ -2092,6 +2092,38 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "emptyState": {
+      "headingSimple": "Kom igång med din planritning",
+      "headingNamed": "Kom igång med \"{{name}}\"",
+      "heading": "Kom igång med din planlösning",
+      "subSimple": "Ladda upp en bild på din bostad eller låt AI tolka din ritning",
+      "sub": "Importera ett underlag, tolka med AI, eller börja rita direkt",
+      "pickImage": "Välj en bildfil",
+      "tooLarge": "Bilden får vara högst 10 MB",
+      "uploadSimple": "Ladda upp bild på bostaden",
+      "upload": "Importera planlösning",
+      "uploadHintSimple": "JPG, PNG — vi lägger den som bakgrund",
+      "uploadHint": "JPG, PNG — rita av en befintlig ritning",
+      "aiSimple": "AI tolkar din ritning",
+      "ai": "AI-tolka skannad ritning",
+      "aiHintSimple": "Ta ett foto av ritningen — AI ritar upp rummen",
+      "aiHint": "Ladda upp PDF eller foto — AI ritar upp väggar och rum",
+      "drawSimple": "Rita ett rum",
+      "draw": "Rita planlösning från grunden",
+      "drawHintSimple": "Klicka och dra för att rita ett rum",
+      "drawHint": "Börja med väggar och rum — bygg upp i din takt",
+      "footSimple": "Allt du ritar delas automatiskt med din hantverkare",
+      "foot": "Du kan alltid byta metod — ritverktyg finns i vänster panel"
+    },
+    "underlayStore": {
+      "keptLocal": "Bilden ligger bara i den här webbläsaren. Spara din ritning för att ha den kvar.",
+      "pickImageOrPdf": "Välj en bild eller en PDF",
+      "tooLarge": "Filen är större än {{mb}} MB",
+      "uploadFailed": "Kunde inte ladda upp",
+      "openFailed": "Kunde inte öppna filen",
+      "pdfUnreadable": "Kunde inte läsa PDF:en",
+      "placeFailed": "Kunde inte lägga in filen"
+    },
     "dragNameToMove": "Dra i namnet för att flytta rummet",
     "fixtures": {
       "wardrobe": "Garderob",
@@ -9841,5 +9873,27 @@
     "saveFailed": "Kunde inte spara priset",
     "pricePlaceholder": "pris",
     "priceFor": "Pris för {{name}}, kr ex moms"
+  },
+  "ataApprovalPage": {
+    "invalidTitle": "Länken är ogiltig",
+    "expiredTitle": "Länken har gått ut",
+    "errorTitle": "Något gick fel",
+    "invalidBody": "Den här godkännande-länken finns inte eller har redan använts.",
+    "expiredBody": "Den här godkännande-länken har gått ut. Kontakta din entreprenör för en ny.",
+    "errorBody": "Försök igen eller kontakta din entreprenör.",
+    "approvedTitle": "Tilläggsarbete godkänt",
+    "rejectedTitle": "Tilläggsarbete nekat",
+    "approvedBody": "Tack! Entreprenören har fått besked och kan påbörja arbetet.",
+    "rejectedBody": "Entreprenören har fått besked om att tilläggsarbetet inte godkänts.",
+    "title": "Godkänn tilläggsarbete",
+    "intro": "{{name}} vill utföra följande tilläggsarbete och behöver ditt godkännande.",
+    "cost": "Kostnad",
+    "amount": "{{amount}} kr",
+    "sent": "Skickad {{date}}",
+    "rejectWhy": "Varför nekar du? (valfritt)",
+    "rejectPlaceholder": "T.ex. för dyrt, vill ha annat alternativ...",
+    "reject": "Neka",
+    "approve": "Godkänn",
+    "footer": "Ditt svar sparas och entreprenören meddelas direkt."
   }
 }

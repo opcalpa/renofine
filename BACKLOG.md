@@ -6440,7 +6440,7 @@ ser den ut som tysk täckning som inte finns.
 
 ---
 id: floorplanner-ui-is-hardcoded-swedish
-status: todo
+status: doing
 priority: P2
 tags: [i18n, floorplanner, nattsvep, pelare-basal]
 created: 2026-09-03
@@ -6479,6 +6479,14 @@ Det är inte kommentarer — det är text användaren möter:
 Konsekvens: en engelsk, ukrainsk eller polsk användare får ett gränssnitt som
 byter till svenska så fort något händer. ÄTA-godkännandet är värst — det är en
 extern kund som klickar på en länk och möter "Länken är ogiltig".
+
+**Natt 19 okt, första filerna:** `pages/AtaApproval.tsx` helt via `t()` (namnrymd `ataApprovalPage`, 20 nycklar,
+datum och belopp i läsarens språk; verifierat: ogiltig länk på engelska = "Something went wrong"), planerarens
+underlagstoasts i `utils/uploadPlanImage.ts` (`floormap.underlayStore`, 7) och `CanvasEmptyState.tsx`
+(`floormap.emptyState`, 21; "tracka över" blev "rita av", "konverterar till vektorer" blev "ritar upp väggar och
+rum"). Alla fem språk. Grep efter svenska strängar utanför `t()` i de tre filerna = 0. v2-editorns egna toasts var
+redan rena; kvar är v1 (`UnifiedKonvaCanvas` 36, `SimpleToolbar`, `ToolContextMenu`, `LayerControls`), admin-texter i
+`objectTemplates.ts` och `InspectionsTab` (domäninnehåll, lämnat). Golden 49/49.
 
 **Var försiktig vid åtgärd:** alla 412 är inte UI-text. `roomTypeIcons.tsx` (9)
 matchar rumsnamn som nyckelord ("kök", "kokvrå", "tvättstuga") och ska INTE
