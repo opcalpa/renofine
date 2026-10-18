@@ -92,6 +92,7 @@ const OBJECT_FOR: Record<FixtureKind, string> = {
   toilet: 'plumbing_toilet',
   appliance: 'imported_fixture',
   kitchen_unit: 'base_cabinet',
+  kitchen_sink: 'kitchen_sink',
   object: 'imported_fixture',
 };
 
@@ -459,7 +460,7 @@ function fixtureShapes(
   let z = Math.max(0, ...at.store.shapes.filter((s) => s.type !== 'room').map((s) => s.zIndex ?? 0), 99);
   return fixtures.flatMap((f, i) => {
     if (at.skip.has(classes[i].kind)) return [];
-    const def = getUnifiedObjectById(OBJECT_FOR[classes[i].kind]);
+    const def = getUnifiedObjectById(classes[i].objectId ?? OBJECT_FOR[classes[i].kind]) ?? getUnifiedObjectById(OBJECT_FOR[classes[i].kind]);
     if (!def) return [];
     // The library's width runs along the object's own x axis: lay it along the
     // long side — except a wall-hung toilet's, which runs out from the wall.

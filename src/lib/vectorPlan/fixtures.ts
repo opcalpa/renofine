@@ -14,12 +14,17 @@
 
 import type { Fixture } from './fixtureShapes.ts';
 
-export type FixtureKind = 'wardrobe' | 'bathtub' | 'basin' | 'toilet' | 'appliance' | 'kitchen_unit' | 'object';
+export type FixtureKind = 'wardrobe' | 'bathtub' | 'basin' | 'toilet' | 'appliance' | 'kitchen_unit' | 'kitchen_sink' | 'object';
 
 export interface FixtureClass {
   kind: FixtureKind;
   labelKey: string;
   label: string;
+  /**
+   * The library object, when the drawing says more than the kind: a toilet
+   * drawn wall-hung, an appliance the architect named ("DW", "kyl").
+   */
+  objectId?: string;
 }
 
 const LABELS: Record<FixtureKind, string> = {
@@ -29,6 +34,7 @@ const LABELS: Record<FixtureKind, string> = {
   toilet: 'WC',
   appliance: 'Vitvara',
   kitchen_unit: 'Köksinredning',
+  kitchen_sink: 'Diskho',
   object: 'Objekt',
 };
 
@@ -39,10 +45,16 @@ const KEYS: Record<FixtureKind, string> = {
   toilet: 'toilet',
   appliance: 'appliance',
   kitchen_unit: 'kitchenUnit',
+  kitchen_sink: 'kitchenSink',
   object: 'object',
 };
 
-const as = (kind: FixtureKind): FixtureClass => ({ kind, labelKey: `floormap.fixtures.${KEYS[kind]}`, label: LABELS[kind] });
+const as = (kind: FixtureKind, objectId?: string): FixtureClass => ({
+  kind,
+  labelKey: `floormap.fixtures.${KEYS[kind]}`,
+  label: LABELS[kind],
+  ...(objectId ? { objectId } : {}),
+});
 
 type RoomKind = 'wet' | 'kitchen' | 'hall' | 'other' | 'unknown';
 
@@ -63,6 +75,20 @@ function roomKind(name: string | undefined): RoomKind {
 /** The architect's own word for an appliance: abbreviations as written on Swedish and English plans. */
 const APPLIANCE_ABBR = /^(F|RF|K|KF|KYL|FRYS|DM|DW|TM|TT|MW|UGN|OVEN|OWEN)$/iu;
 const APPLIANCE_WORD = word('washing machine|washing|tvättmaskin|torktumlare|diskmaskin|kylskåp|frysskåp|kyl|frys|dryer|fridge|freezer|dishwasher|oven|ugn|microwave|mikro');
+
+/** Which appliance the architect's word names, as the library object for it. */
+const APPLIANCE_OBJECT: [RegExp, string][] = [
+  [word('F|FRYS|frysskåp|frys|freezer'), 'freezer'],
+  [word('RF|K|KF|KYL|kylskåp|kyl|fridge|refrigerator'), 'refrigerator'],
+  [word('DM|DW|diskmaskin|dishwasher'), 'dishwasher'],
+  [word('UGN|OVEN|OWEN|ugn|oven'), 'oven'],
+  [word('TM|tvättmaskin|washing machine|washing'), 'plumbing_washing_machine'],
+];
+
+function applianceObject(says: string[]): string | undefined {
+  for (const t of says) for (const [re, id] of APPLIANCE_OBJECT) if (re.test(t)) return id;
+  return undefined;
+}
 
 /** Drawn sizes are nominal; 499.96 mm read off a PDF is a 500 mm module. */
 const between = (v: number, lo: number, hi: number) => {
@@ -92,7 +118,7 @@ export function classifyFixture(
   // "Plats för TM" names its appliance in its last word: test each word, not only the whole label.
   const saysAppliance = says.some((t) => APPLIANCE_WORD.test(t) || t.split(/[\s.,:/]+/u).some((w) => APPLIANCE_ABBR.test(w)));
   if (saysAppliance && between(s, 400, 750) && l <= 900) {
-    return as('appliance');
+    return as('appliance', applianceObject(says));
   }
   if (room !== 'kitchen' && room !== 'hall' && room !== 'other' && between(s, 650, 800) && between(l, 1400, 1800)) {
     return as('bathtub');
@@ -102,13 +128,15 @@ export function classifyFixture(
   // wall-hung toilet (drawn about 300 × 450; its cistern is in the wall).
   const sanitaryRoom = room === 'wet' || room === 'unknown';
   if (sanitaryRoom && (f.drains ?? 0) > 0 && between(s, 150, 700) && l <= 1800) return as('basin');
-  if (sanitaryRoom && f.rounded && !f.drains && between(s, 250, 450) && between(l, 380, 750)) return as('toilet');
+  if (sanitaryRoom && f.rounded && !f.drains && between(s, 250, 450) && between(l, 380, 750)) return as('toilet', 'plumbing_toilet_wall_hung');
   if (room === 'wet') {
     if (between(s, 350, 450) && between(l, 600, 750)) return as('toilet');
     if (between(s, 350, 650) && between(l, 400, 700)) return as('basin');
     return as('object');
   }
   if (room === 'kitchen') {
+    // The bowl and its drain in a counter-deep unit: the sink, not an appliance.
+    if ((f.drains ?? 0) > 0 && between(s, 400, 700) && l <= 1200) return as('kitchen_sink');
     // A 600 module is a cabinet as often as an appliance: only one with a door
     // or a hob drawn in it is called an appliance.
     if (between(s, 540, 660) && between(l, 540, 660) && f.inner) return as('appliance');

@@ -1542,6 +1542,7 @@
       "toilet": "WC",
       "appliance": "Électroménager",
       "kitchenUnit": "Meuble de cuisine",
+      "kitchenSink": "Évier",
       "object": "Objet"
     },
     "addText": "Ajouter du texte",
@@ -1862,6 +1863,8 @@
         "fixture_wardrobeOutcome": "en objets déplaçables, à leur taille mesurée",
         "fixture_kitchenUnit": "Meubles de cuisine",
         "fixture_kitchenUnitOutcome": "en objets déplaçables, à leur taille mesurée",
+        "fixture_kitchenSink": "Éviers",
+        "fixture_kitchenSinkOutcome": "en objets déplaçables, à leur taille mesurée",
         "fixture_appliance": "Électroménager",
         "fixture_applianceOutcome": "en objets déplaçables, à leur taille mesurée",
         "fixture_bathtub": "Baignoires",

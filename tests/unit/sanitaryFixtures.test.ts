@@ -69,10 +69,10 @@ test('a round wall end with long sides is no toilet', () => {
   assert.equal(findArches(lines, arcs).length, 0);
 });
 
-test('a kitchen run outweighs its sink: the units stay kitchen units', () => {
+test('a kitchen run outweighs its sink: the sink is a kitchen sink, not a washbasin', () => {
   const unit = { w: 600, h: 600, againstWall: true, inner: true, drains: 1, rounded: false };
-  assert.equal(classifyFixture(unit, undefined, { kitchenRoom: true, wetRoom: true }).kind, 'appliance');
-  assert.equal(classifyFixture(unit, 'Kök').kind, 'appliance');
+  assert.equal(classifyFixture(unit, undefined, { kitchenRoom: true, wetRoom: true }).kind, 'kitchen_sink');
+  assert.equal(classifyFixture(unit, 'Kök').kind, 'kitchen_sink');
 });
 
 test('a cloud scallop or a toilet corner a leaf away from a hinge does not hide a basin in a door swing', () => {
@@ -86,6 +86,20 @@ test('a cloud scallop or a toilet corner a leaf away from a hinge does not hide 
   assert.equal(findFixtures(input(lines, [...drain, scallop, toiletCorner, swingRight], { doors })).length, 1);
   const swingLeft = arc(900, 200, 264, 464);
   assert.equal(findFixtures(input(lines, [...drain, swingLeft], { doors })).length, 0, 'a real swing over it still hides it');
+});
+
+test('what the drawing says becomes the library object: a wall-hung toilet, a sink, a named appliance', () => {
+  const toilet = { w: 293, h: 459, againstWall: true, inner: false, drains: 0, rounded: true };
+  assert.equal(classifyFixture(toilet, undefined).objectId, 'plumbing_toilet_wall_hung');
+  const sink = { w: 600, h: 600, againstWall: true, inner: true, drains: 1, rounded: false };
+  assert.equal(classifyFixture(sink, 'Kök').kind, 'kitchen_sink');
+  const unit = { w: 600, h: 600, againstWall: true, inner: true };
+  assert.equal(classifyFixture(unit, 'Kök', { text: ['DW'] }).objectId, 'dishwasher');
+  assert.equal(classifyFixture(unit, 'Kök', { text: ['RF'] }).objectId, 'refrigerator');
+  assert.equal(classifyFixture(unit, 'Kök', { text: ['F'] }).objectId, 'freezer');
+  assert.equal(classifyFixture(unit, 'Kök', { text: ['OWEN'] }).objectId, 'oven');
+  assert.equal(classifyFixture(unit, 'Hall', { text: ['WASHING MACHINE'] }).objectId, 'plumbing_washing_machine');
+  assert.equal(classifyFixture(unit, 'Kök', { text: ['MW'] }).objectId, undefined, 'no microwave in the library: a neutral appliance');
 });
 
 test('a wall-hung toilet is hosted by the wall behind its short side', () => {
