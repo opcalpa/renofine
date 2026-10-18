@@ -15631,3 +15631,11 @@ T-möte ja, rita vidare ja (efter markering), glapp/egen form delvis, dölja lam
    Fältet "från golv" visar "240(" (för smalt).
 9. Instegstipset "Switch to 'Floor Plan' in the sub-tabs" pekar på flikar som inte finns. Floor Plan ligger
    bakom chevronen vid Space.
+
+**18 okt (arbetshästen):** 1 KLAR: plusset syns också när musen är över en vägg som inte är markerad
+(`uiStore.hoverWallId` från SelectTool, behålls inom 36 px så att man hinner fram till plusset; e2e). 2 KLAR: den
+streckade glapplinjen är klickbar och gör samma sak som knappen (`roomGapFix.ts` delas av båda; e2e). 4 KLAR:
+väggraden säger "Tjocklek [150] mm · Höjd [2400] mm". 8 delvis: Lager visar bibliotekets namn på läsarens språk när
+objektet inte döpts om; "från golv"-fältet är bredare. 9 KLAR: tipset säger "pilen bredvid Yta, och sedan Ritning".
+Kvar: 3 (raden över markeringen), 5 (toasten över raden), 6 (hörngreppen under vägglinjen), 7 (namnbytet, väntar
+på Carl), 8 resten ("Rum 6" och "Planritning" i engelsk UI).

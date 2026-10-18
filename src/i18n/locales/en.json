@@ -2911,6 +2911,8 @@
     "placeOnPlan": "Place on floor plan",
     "roomPlacedAdjust": "\"{{name}}\" is placed — drag the corners to adjust the dimensions",
     "selection": {
+      "thicknessShort": "Thickness",
+      "heightShort": "Height",
       "hide": "Hide on the plan (⌘⇧H). Still counts in quantities and the quote.",
       "rotate90": "Rotate 90°",
       "mirrorH": "Mirror horizontally",
@@ -6836,7 +6838,7 @@
       "spaceplanner": {
         "title": "Space Planner",
         "body": "Draw floor plans, define rooms, and link tasks and materials to specific spaces.\n\nUse the room checklist to track renovation scope per room.",
-        "tip": "Tip: Switch to 'Floor Plan' in the sub-tabs to use the full drawing canvas."
+        "tip": "Tip: Open the drawing tool with the arrow next to Space, then Drawing."
       },
       "files": {
         "title": "Project Files",

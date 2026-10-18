@@ -72,3 +72,25 @@ test('plus vid en fri väggände ritar vidare därifrån, tar väggens tjocklek,
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await walls(page)).length).toBe(1);
 });
+
+test('plusset syns redan när man håller musen över en vägg som inte är markerad', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  const wallId = await page.evaluate((c) => (window.__rfEditorDebug!.execute('wall.draw', { points: [{ x: c.x - 200, y: c.y }, { x: c.x + 100, y: c.y }], thicknessMM: 150 }) as { id: string }[])[0].id, c);
+  await page.evaluate(() => window.__rfEditorDebug!.select([]));
+  expect(await gripAt(page, `wallplus:${wallId}:end`)).toBeNull();
+  const onWall = await toScreen(page, c.x, c.y);
+  await page.mouse.move(onWall.x, onWall.y, { steps: 4 });
+  await expect.poll(() => gripAt(page, `wallplus:${wallId}:end`)).not.toBeNull();
+  // Moving on to the plus keeps it; a click on it draws on from the end.
+  const plus = (await gripAt(page, `wallplus:${wallId}:end`))!;
+  await page.mouse.move(plus.x, plus.y, { steps: 8 });
+  expect(await gripAt(page, `wallplus:${wallId}:end`)).not.toBeNull();
+  await page.mouse.click(plus.x, plus.y);
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getTool())).toBe('wall');
+  await page.keyboard.press('Escape');
+});

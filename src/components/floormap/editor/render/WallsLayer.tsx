@@ -12,6 +12,7 @@ import { Line, Circle, Rect, Text, Group } from 'react-konva';
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { getWallGraph } from '../geometry/wallGraph';
 import { looseEnds } from '../geometry/roomGaps';
+import { useEditorUiStore } from '../state/uiStore';
 import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { GLASS_TINT, isGlassWall } from '../../utils/wallGlass';
 import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isBoundary, isRailing } from '../../utils/wallKind';
@@ -37,11 +38,19 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   showFinishLabels,
 }) => {
   const { t } = useTranslation();
+  const hoverWallId = useEditorUiStore((s) => s.hoverWallId);
   const graph = getWallGraph(shapes, planId);
   const selected = new Set(selectedIds);
   const wallById = new Map(
     shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s])
   );
+  // The plus to draw on shows for the one selected wall, else for the wall under the pointer.
+  const plusWallId =
+    selectedIds.length === 1 && wallById.has(selectedIds[0])
+      ? selectedIds[0]
+      : selectedIds.length === 0 && hoverWallId && wallById.has(hoverWallId)
+        ? hoverWallId
+        : null;
   const drawn = new Set(graph.outlines.map((o) => o.wallId));
   const railings = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isRailing(s));
   const railingIds = new Set(railings.map((r) => r.id));
@@ -225,12 +234,11 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
       {/* A plus beyond each FREE end of a single selected wall: click to draw on
           from there. Outside the end, so it never sits on the end grip (inside)
           or the corner circle (on the end); a corner has no plus. */}
-      {selectedIds.length === 1 &&
-        wallById.has(selectedIds[0]) &&
+      {plusWallId &&
         looseEnds(shapes, planId)
-          .filter((e) => e.wall.id === selectedIds[0])
+          .filter((e) => e.wall.id === plusWallId)
           .map(({ end, at }) => {
-            const c = wallById.get(selectedIds[0])!.coordinates as LineCoordinates;
+            const c = wallById.get(plusWallId)!.coordinates as LineCoordinates;
             const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) || 1;
             const out = end === 'end' ? 1 : -1;
             const gap = 16 / zoom;
@@ -240,7 +248,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             return (
               <Group key={`plus-${end}`} x={x} y={y}>
                 <Circle
-                  name={`wallplus:${selectedIds[0]}:${end}`}
+                  name={`wallplus:${plusWallId}:${end}`}
                   radius={7 / zoom}
                   fill="#ffffff"
                   stroke="#2563eb"

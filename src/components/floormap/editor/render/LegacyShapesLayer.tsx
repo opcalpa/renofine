@@ -199,11 +199,26 @@ const RoomMark: React.FC<{
         <>
           {gap.ends.length === 2 && (
             <Line
+              name={`roomgap:${shape.id}`}
               points={[gap.ends[0].x, gap.ends[0].y, gap.ends[1].x, gap.ends[1].y]}
               stroke="#dc2626"
               strokeWidth={1.5 / zoom}
               dash={[4 / zoom, 3 / zoom]}
-              listening={false}
+              hitStrokeWidth={12 / zoom}
+              onMouseEnter={(e) => {
+                const container = e.target.getStage()?.container();
+                if (!container) return;
+                container.style.cursor = 'pointer';
+                container.title = gap.close
+                  ? t('floormap.roomGap.closeHint', 'Väggänden vid den röda punkten flyttas till nästa vägg, så sluter väggarna rummet.')
+                  : t('floormap.roomGap.boundaryHint', 'En rumsgräns, ingen vägg, läggs över glappet så att rummet sluts och följer väggarna.');
+              }}
+              onMouseLeave={(e) => {
+                const container = e.target.getStage()?.container();
+                if (!container) return;
+                container.style.cursor = '';
+                container.title = '';
+              }}
               perfectDrawEnabled={false}
             />
           )}

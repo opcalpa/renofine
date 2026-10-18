@@ -92,3 +92,38 @@ test('ett rum följer väggarna över ett glapp, glappet stängs, och ytan kan f
   expect(Math.abs(back.area! - closed.area!)).toBeLessThan(0.05);
   expect((await shapes(page)).filter((s) => s.type === 'room' && !s.metadata?.detached).length).toBe(1);
 });
+
+test('ett klick på den streckade glapplinjen stänger glappet, som knappen', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 250, y: c.y - 200 }, { x: c.x + 250, y: c.y - 200 }, { x: c.x + 250, y: c.y + 200 }, { x: c.x - 250, y: c.y + 200 }, { x: c.x - 250, y: c.y - 200 }],
+      thicknessMM: 120,
+    });
+  }, c);
+  const naming = page.getByRole('dialog');
+  for (let i = 0; i < 3 && (await naming.isVisible().catch(() => false)); i++) await naming.getByRole('button', { name: /Hoppa över|Behåll/ }).click();
+  await expect.poll(() => naming.isVisible()).toBe(false);
+  const room = (await shapes(page)).find((s) => s.type === 'room')!;
+  await page.evaluate((c) => {
+    const d = window.__rfEditorDebug!;
+    const walls = d.getShapes().filter((s) => s.type === 'wall') as unknown as { id: string; coordinates: { x1: number; y1: number; x2: number; y2: number } }[];
+    const left = walls.find((w) => Math.abs(w.coordinates.x1 - (c.x - 250)) < 0.5 && Math.abs(w.coordinates.x2 - (c.x - 250)) < 0.5)!;
+    const lc = left.coordinates;
+    d.execute('shapes.update', { label: 'test', changes: [{ id: left.id, updates: { coordinates: lc.y1 < lc.y2 ? { ...lc, y1: lc.y1 + 30 } : { ...lc, y2: lc.y2 + 30 } } }] });
+  }, c);
+  expect((await shapes(page)).find((s) => s.id === room.id)!.metadata?.gapBridged).toBe(true);
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), room.id);
+  const mid = await page.evaluate((c) => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+    return { x: r.left + (c.x - 250) * v.zoom + v.panX, y: r.top + (c.y - 185) * v.zoom + v.panY };
+  }, c);
+  await page.mouse.click(mid.x, mid.y);
+  await expect.poll(async () => (await shapes(page)).find((s) => s.id === room.id)!.metadata?.gapBridged).toBeUndefined();
+});

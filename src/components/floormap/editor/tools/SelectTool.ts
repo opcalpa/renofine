@@ -25,6 +25,7 @@ import {
   worldFromWallRelative,
 } from '../objects/objectModel';
 import { Point, useEditorUiStore } from '../state/uiStore';
+import { fixRoomGap } from '../roomGapFix';
 import { isLight, isSwitch, toggleControl } from '../objects/switchLinks';
 import { objectHostOf } from '../objects/objectHost';
 import { planRooms, planZoneAt, polygonAreaM2, zoneAt } from '../../utils/floorZones';
@@ -91,6 +92,7 @@ export class SelectTool extends BaseTool {
   deactivate(): void {
     this.drag = { kind: 'none' };
     useEditorUiStore.getState().setMarquee(null);
+    useEditorUiStore.getState().setHoverWallId(null);
   }
 
   onPointerDown(e: ToolPointerEvent): void {
@@ -175,6 +177,12 @@ export class SelectTool extends BaseTool {
       const [, roomId, index] = e.hitName.split(':');
       this.drag = { kind: 'room-vertex', roomId, index: Number(index) };
       beginGesture('Flytta rummets hörn');
+      return;
+    }
+
+    // The dashed gap line of a selected room: a click does what the bar's gap button does.
+    if (e.hitName?.startsWith('roomgap:')) {
+      fixRoomGap(e.hitName.slice('roomgap:'.length));
       return;
     }
 
@@ -277,6 +285,7 @@ export class SelectTool extends BaseTool {
   onPointerMove(e: ToolPointerEvent): void {
     const ui = useEditorUiStore.getState();
     this.copyOnFirstMove();
+    if (this.drag.kind === 'none') this.trackHoverWall(e);
 
     if (this.drag.kind === 'maybe-marquee') {
       if (Math.hypot(e.world.x - this.drag.start.x, e.world.y - this.drag.start.y) > 2) {
@@ -382,6 +391,22 @@ export class SelectTool extends BaseTool {
    * face; free, its edges snap to other objects and walls. Either way the
    * blue guides show the gaps. Cmd/Ctrl drags freely.
    */
+  /** The wall under the pointer, kept while the pointer stays near it (the plus lies just past its end). */
+  private trackHoverWall(e: ToolPointerEvent): void {
+    const ui = useEditorUiStore.getState();
+    if (e.hitShape?.type === 'wall') return ui.setHoverWallId(e.hitShape.id);
+    if (e.hitName?.startsWith('wallplus:')) return;
+    const id = ui.hoverWallId;
+    const wall = id ? useFloorMapStore.getState().shapes.find((s) => s.id === id) : null;
+    const c = wall?.coordinates as LineCoordinates | undefined;
+    if (!c) return ui.setHoverWallId(null);
+    const dx = c.x2 - c.x1, dy = c.y2 - c.y1;
+    const L2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((e.world.x - c.x1) * dx + (e.world.y - c.y1) * dy) / L2));
+    const d = Math.hypot(e.world.x - (c.x1 + dx * t), e.world.y - (c.y1 + dy * t));
+    if (d * useFloorMapStore.getState().viewState.zoom > 36) ui.setHoverWallId(null);
+  }
+
   private dragObject(e: ToolPointerEvent): void {
     if (this.drag.kind !== 'object-move') return;
     const store = useFloorMapStore.getState();

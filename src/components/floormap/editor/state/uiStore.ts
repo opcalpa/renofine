@@ -122,6 +122,8 @@ interface EditorUiState {
   /** After an import: the questions where the reader was unsure, and the shape asked about now. */
   importQuestions: { importId: string; name: string | null; questions: import('../importQuestions').ImportQuestion[] } | null;
   questionTarget: string | null;
+  /** The wall under the pointer in select: its free ends show the "draw on" plus before it is selected. */
+  hoverWallId: string | null;
   /**
    * An import landing stage by stage (vectorImport's stageVectorImport): its
    * rooms are placed, the walls and furnishings wait in the panel over the plan.
@@ -177,6 +179,7 @@ interface EditorUiState {
   setWallStartAt: (at: EditorUiState['wallStartAt']) => void;
   setImportQuestions: (q: EditorUiState['importQuestions']) => void;
   setQuestionTarget: (id: string | null) => void;
+  setHoverWallId: (id: string | null) => void;
   setImportStages: (run: EditorUiState['importStages']) => void;
   setWallLengthEditId: (id: string | null) => void;
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
@@ -218,6 +221,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   wallStartAt: null,
   importQuestions: null,
   questionTarget: null,
+  hoverWallId: null,
   importStages: null,
   wallLengthEditId: null,
   textEditId: null,
@@ -273,6 +277,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setWallStartAt: (at) => set({ wallStartAt: at }),
   setImportQuestions: (q) => set({ importQuestions: q, questionTarget: null }),
   setQuestionTarget: (id) => set({ questionTarget: id }),
+  setHoverWallId: (id) => set((st) => (st.hoverWallId === id ? st : { hoverWallId: id })),
   setImportStages: (run) => set({ importStages: run }),
   setWallLengthEditId: (id) => set({ wallLengthEditId: id }),
   setObjectGhost: (g) => set({ objectGhost: g }),

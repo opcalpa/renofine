@@ -13,6 +13,7 @@ import type { FloorMapShape } from '../types';
 import { execute } from './core/commands';
 import { undo } from './core/executor';
 import { isManualRoom, roomGap } from './geometry/roomGaps';
+import { fixRoomGap } from './roomGapFix';
 
 export function RoomGapAction({ room }: { room: FloorMapShape }) {
   const { t } = useTranslation();
@@ -81,13 +82,7 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
   if (!gap.close) {
     // Too wide to be a slip: a passage or an open side. A boundary across it closes the room.
     const [a, b] = gap.ends;
-    const closeWithBoundary = () => {
-      if (!b) return;
-      execute('wall.draw', { points: [a, b], wallKind: 'boundary' });
-      const meta = useFloorMapStore.getState().shapes.find((s) => s.id === room.id)?.metadata;
-      if (meta?.boundToWalls && !meta.gapBridged) toast.success(t('floormap.roomGap.closed', 'Rummet följer nu väggarna'), { action });
-      else toast.info(t('floormap.roomGap.closedMore', 'Glappet är stängt. Rummet har fler glapp: markera det igen för att se nästa.'), { action });
-    };
+    const closeWithBoundary = () => fixRoomGap(room.id);
     return (
       <>
         {b ? (
@@ -116,12 +111,7 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
     );
   }
   const extend = gap.kind === 'extend';
-  const close = () => {
-    execute('shapes.update', { label: t('floormap.roomGap.step', 'Stäng glappet'), changes: gap.close! });
-    const meta = useFloorMapStore.getState().shapes.find((s) => s.id === room.id)?.metadata;
-    if (meta?.boundToWalls && !meta.gapBridged) toast.success(t('floormap.roomGap.closed', 'Rummet följer nu väggarna'), { action });
-    else toast.info(t('floormap.roomGap.closedMore', 'Glappet är stängt. Rummet har fler glapp: markera det igen för att se nästa.'), { action });
-  };
+  const close = () => fixRoomGap(room.id);
   return (
     <>
     <button

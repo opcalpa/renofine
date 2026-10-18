@@ -54,8 +54,9 @@ const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18
 function itemLabel(s: FloorMapShape): string {
   const defId = s.metadata?.unifiedObjectId;
   const def = typeof defId === 'string' ? getUnifiedObjectById(defId) : undefined;
+  // A library object keeps the catalogue's name in the viewer's language unless someone renamed it.
+  if (def && (!s.name?.trim() || s.name.trim() === def.name)) return t(def.nameKey, def.name);
   if (s.name?.trim()) return s.name.trim();
-  if (def) return t(def.nameKey, def.name);
   if (s.type === 'image') return t('floormap.layers.drawing', 'Ritning');
   if (s.type === 'text') return (s.text ?? '').trim() || t('floormap.layers.text', 'Text');
   if (s.type === 'wall') return t('floormap.layers.boundary', 'Rumsgräns');

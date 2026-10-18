@@ -2270,6 +2270,8 @@
     "placeOnPlan": "Placera på planritningen",
     "roomPlacedAdjust": "\"{{name}}\" är utplacerat — dra i hörnen för att justera måtten",
     "selection": {
+      "thicknessShort": "Tjocklek",
+      "heightShort": "Höjd",
       "hide": "Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.",
       "rotate90": "Rotera 90°",
       "mirrorH": "Spegla horisontellt",
@@ -6836,7 +6838,7 @@
       "spaceplanner": {
         "title": "Ytplanering",
         "body": "Rita planlösningar, definiera rum och koppla arbeten och material till specifika utrymmen.\n\nAnvänd rumschecklistan för att spåra renoveringsomfattning per rum.",
-        "tip": "Tips: Byt till 'Planritning' i underflikarna för att använda ritverktyget."
+        "tip": "Tips: Ritverktyget öppnar du med pilen bredvid Yta, och sedan Ritning."
       },
       "files": {
         "title": "Projektfiler",

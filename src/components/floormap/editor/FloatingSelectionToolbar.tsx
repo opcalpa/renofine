@@ -560,6 +560,7 @@ const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
         className="flex items-center gap-1"
         title={t('floormap.selection.wallThickness', 'Väggtjocklek (mm)')}
       >
+        <span className="text-gray-500">{t('floormap.selection.thicknessShort', 'Tjocklek')}</span>
         <input
           type="number"
           className="h-7 w-14 rounded-md border px-1.5 text-right text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
@@ -571,12 +572,14 @@ const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
           onChange={(e) => setThickness(e.target.value)}
           {...keys(commitThickness)}
         />
+        <span className="text-gray-400">mm</span>
       </label>
       <span className="text-gray-300">·</span>
       <label
         className="flex items-center gap-1"
         title={t('floormap.selection.wallHeight', 'Vägghöjd (mm)')}
       >
+        <span className="text-gray-500">{t('floormap.selection.heightShort', 'Höjd')}</span>
         <input
           type="number"
           className="h-7 w-16 rounded-md border px-1.5 text-right text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
@@ -588,7 +591,7 @@ const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
           onChange={(e) => setHeight(e.target.value)}
           {...keys(commitHeight)}
         />
-        <span className="text-gray-400">↑</span>
+        <span className="text-gray-400">mm</span>
       </label>
     </div>
   );

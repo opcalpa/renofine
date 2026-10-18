@@ -161,7 +161,7 @@ const HeightAndElevation = ({ shape, labelled }: { shape: FloorMapShape; labelle
       <span className="ml-1 whitespace-nowrap">{t('floormap.selection.fromFloor', 'från golv')}</span>
       <input
         type="number"
-        className={`${INPUT_CLASS} w-14`}
+        className={`${INPUT_CLASS} w-16`}
         value={elevation.value}
         min={0}
         step={10}
