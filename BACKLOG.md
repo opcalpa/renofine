@@ -3217,7 +3217,7 @@ Cowork-fynd: `?tab=spaceplanner&subtab=floorplan&editor=v2` överlever inte relo
 
 ---
 id: demo-seed-ritade-rum
-status: todo
+status: done
 priority: P3
 tags: [demo, floorplanner, testbarhet, pelare-basal]
 created: 2026-07-23
@@ -3225,15 +3225,19 @@ created: 2026-07-23
 ## Seeda demon med ritade rum på planritningen
 Cowork-fynd: demons Floor Plan 1 är tom — rummen finns bara som entiteter i Rumshantering, inte ritade på planen. Alla flöden som utgår från ritade rum (objektplacering, väggvy, spegling) kräver att testaren först ritar+binder ett rum. Utöka seed_demo_content() med en enkel ritad lägenhetsplan kopplad till rumsentiteterna — hjälper både testloopen och nya användares första intryck av ritvyn.
 
+**Stängt 2026-10-18 (nattriagen, verifierat mot koden):** cf5a6a6a (migration 20260821090000).
+
 ---
 id: elevation-oppningar-text
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, elevation, paritet, pelare-basal]
 created: 2026-07-23
 ---
 ## Väggvyn: öppningar + text ritbara direkt i elevation
 Kvarvarande paritetsblock: öppningar (dörr/fönster) och textanteckningar kan idag bara läggas från planritningen. Väggvyns v2-rail (Välj/Objekt/Mät) ska växa med Öppning + Text när elevation-stödet byggs; även ytor/färg-kvalitet och auto-måttkedjor i väggvyn hör hit.
+
+**Stängt 2026-10-18 (nattriagen, verifierat mot koden):** öppningar och text går att lägga i väggvyn (RoomElevationView.tsx:788, :1791).
 
 ---
 id: objekt-kantsnap-avstandsguider
@@ -3492,13 +3496,15 @@ Cowork-fynd (varv 2): X-knappen återkallar åtkomsten men den inaktiva posten l
 
 ---
 id: vaggvy-enhet-imperial-i-gast
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, elevation, i18n, enheter, pelare-basal]
 created: 2026-07-24
 ---
 ## Enhetsformat skiljer mellan plan (mm) och väggvy (m/ft)
 OMVÄRDERAD efter rotorsakning: väggvyn följer measurement-systemet (browser-locale: en-US → ft/tum, svenska → metriskt "2.50 m") — det jag såg som "imperial-bugg" var Playwrights en-US-locale, svenska användare får metriskt. Äkta kvarvarande skav: v2-PLANEN hårdkodar mm (formatWorldAsMm) och ignorerar både measurement-system och projectSettings.unit, så samma vägg visar "2 500 mm" på planen och "2.50 m" i väggvyn. Lågprio: branschen ritar i mm på plan; beslut behövs om väggvyn också ska visa mm (konsekvens) eller planen följa enhetsinställningen.
+
+**Stängt 2026-10-18 (nattriagen, verifierat mot koden):** b3d07637.
 
 ---
 id: unify-category-vocabulary
@@ -4715,7 +4721,7 @@ Kort: `floorplan-eval-harness`, `floorplan-regularize`, `floorplan-scale-calibra
 
 ---
 id: floorplan-eval-harness
-status: todo
+status: done
 priority: P1
 tags: [evals, spaceplanner, renaida, mätning, pelare-smart]
 created: 2026-08-23
@@ -4731,6 +4737,8 @@ created: 2026-08-23
 - andel dörrar som faktiskt sitter i en vägg
 Förutsättning för allt annat i [[floorplan-quality-epic]] — utan den vet vi inte
 om en ändring hjälpte eller stjälpte.
+
+**Stängt 2026-10-18 (nattriagen, verifierat mot koden):** ersatt av run-floorplan-vector.mjs + Jossi-korpusen (94d5b714).
 
 ---
 id: floorplan-regularize
@@ -10764,7 +10772,7 @@ med 5 ritade rum gav 1 yta före och 5 efter; ingen plan tappade en yta. Kvar: e
 KORSAR en annan (kors, inte T) delar fortfarande inte.
 ---
 id: planner-room-area-centerline-vs-floor
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, geometri, budget, pelare-basal]
 created: 2026-10-09
@@ -10778,6 +10786,8 @@ siffra, så det är mittlinjen, inte ett avrundningsfel. Vektorimportens egna po
 (89,7 mot facit 94,2) men skrivs över när slingan sluts (`roomReconciler`). Fix: låt rekoncileringen
 dra in polygonen med halva väggtjockleken per kant (offset-polygon), eller spara både "invändig" och
 "mittlinje" och visa invändig.
+
+**Stängt 2026-10-18 (nattriagen, verifierat mot koden):** fce35af5.
 
 ---
 id: planner-openings-outlive-their-walls
@@ -10843,7 +10853,7 @@ den gamla planens antal före importen (60, uppmätt samma morgon).
 
 ---
 id: planner-3d-no-webgl-fallback
-status: todo
+status: done
 priority: P3
 tags: [spaceplanner, 3d, pelare-basal]
 created: 2026-10-09
@@ -10854,6 +10864,8 @@ kraschar 3D-vyn: `Error creating WebGL context` från `<Canvas>`, felgränsen vi
 Fix: testa `WebGLRenderingContext` innan Canvas monteras och visa "3D kräver hårdvaruacceleration"
 med en länk tillbaka till 2D. Motbevisförsök: samma import i debug-Chromen (WebGL på) renderar 3D
 utan fel, så det är miljön, inte geometrin.
+
+**Stängt 2026-10-18 (nattriagen, verifierat mot koden):** e6b5f50f (ThreeDBoundary med "Tillbaka till ritningen").
 
 ---
 id: projects-table-last-changed
@@ -11546,7 +11558,7 @@ ett skåp). **Motbevisförsök:** behövs nya mått-fält? Nej, de finns; felet 
 
 ---
 id: room-drag-guard-and-boundary
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, ux, pelare-smart, carl-request]
 created: 2026-10-11
@@ -11561,6 +11573,8 @@ vanligt drag (flytt via uttrycklig åtgärd / handtag), (2) hörn som dras snäp
 passager). **Motbevisförsök:** räcker en drag-tröskel (t.ex. 6 px innan rummet rör sig)? Delvis: den
 tar bort darrningarna men inte det större problemet att rummet och väggarna kan glida isär.
 **Carl väljer:** låsa helt eller tröskel + snäpp.
+
+**Stängt 2026-10-18 (nattriagen, verifierat mot koden):** täckt av planner-floor-drag, planner-room-bound-to-walls, bb5eff46.
 
 ---
 id: elevation-dimension-chain-opening-spans
@@ -15055,7 +15069,7 @@ biblioteket ur produktblad" (mått + namn + länk), aldrig som en specialform p�
 
 ---
 id: blind-review-drawing-drop-2026-10-16
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, import, blind-granskning, pelare-basal]
 created: 2026-10-16
@@ -15070,6 +15084,8 @@ Första körningen av regeln "Blind granskning före klart" (CLAUDE.md). Granska
   Nu läggs den bredvid (`besideDrawn` i `commitVectorImport`, underlaget räknas in), med toast. e2e "…läggs bredvid".
 - Släpptexten doldes av gästtoasten (centrerad nu); två filer samtidigt säger "Jag tar 2 ritningar, en i taget".
 **Kvar (egna kort nedan):** `elevation-import-choose-wall`, `import-misreads-sales-plan-riksbyggen`, väggvy-dialogens texter.
+
+**Stängt 2026-10-18 (nattriagen, verifierat mot koden):** alla tre fixarna i 9a290502; resterna bor i egna kort.
 
 ---
 id: elevation-import-choose-wall
