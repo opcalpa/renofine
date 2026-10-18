@@ -15677,3 +15677,16 @@ Carl 18 okt, efter första riktiga körningen på sin egen plan (Furusundsgatan,
    med det som hittats ritat ovanpå. Hänger ihop med `import-one-confirm-panel` (etapperna på ritytan) och vad
    dialogen ska visa innan något läggs in. Omdömesmodellen.
 Ta 1 direkt (bugg, arbetshästen). 2–5: designbeslut först (Fable), sedan bygge.
+
+**Carl 18 okt 22:23, fråga 5 av 8 (skärmbild):** frågan "Vad är det här för rum? Ritningen säger inte." gäller
+rummet där det står KORRIDOR på ritningen.
+6. **Planen frågar efter ett namn som står på ritningen (bugg, arbetshästen).** Texten KORRIDOR ligger inom rummets
+   yta, men den kom aldrig fram till rummet. Ta reda på varför: matchas texten mot rummets mittpunkt, mot polygonen
+   eller mot en krympt yta? Kom texten från textlagret eller från bilden? Ett rum med ett namn på ritningen ska inte
+   frågas om. Om det är osäkert: fråga "Korridor?" med ritningens ord först, aldrig "säger inte".
+7. **Konturen själv (utvidgar punkt 1).** Den röda ramen sträcker sig en bit nedanför korridoren. Korridoren är ett
+   litet L som svänger ned mot Hall 1. Både markeringen och rummets polygon måste kunna vara L-formade och ta andra
+   former. Kolla om polygonen är fel eller bara ramen (bbox).
+8. **Vad är frågornas syfte? (Fable, hör ihop med 3.)** Carl: "skapa rum enbart, döpa ytan på ritningen, välja
+   rumstyp, eller alltihop?!" Frågesteget saknar ett uttalat syfte. Beslutet ska stå på kortet innan 2–5 byggs.
+Ordning (Carl 18 okt): anteckna detta, avsluta tidigare arbetshästjobb först, ta designfrågorna efter det.
