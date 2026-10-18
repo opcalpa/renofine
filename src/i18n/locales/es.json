@@ -1862,6 +1862,10 @@
     "draftRestored": "Tu plano del {{when}} sigue aquí.",
     "draftStartOver": "Empezar de nuevo",
     "vectorImport": {
+      "replaceEarlier": "Reemplazar «{{name}}», que ya está en el plano",
+      "replaceStep": "Reemplazar el dibujo",
+      "modeFloorHintZones": "{{rooms}} habitaciones reciben el suelo dibujado, y el suelo cambia en {{zones}} sitios. Paredes y habitaciones se quedan como están.",
+      "modeFloorHintPlain": "{{rooms}} habitaciones reciben el suelo dibujado. Paredes y habitaciones se quedan como están.",
       "showOnPlan": "Mostrar en el plano",
       "tryingScales": "Probando escalas y buscando habitaciones… {{done}} de {{total}}",
       "confirmEl": "Añadir {{symbols}} elementos eléctricos",

@@ -23,15 +23,20 @@ export interface SheetEvidence {
   views: number;
   /** The sheet lies on the plan already drawn (floor/el overlay). */
   fitsPlan: boolean;
+  /**
+   * The flat's area is written on the sheet ("2 rok 50 kvm"). A sale plan says
+   * it; a wall elevation does not, so with one stray view it is a plan.
+   */
+  writtenArea?: boolean;
 }
 
 /** A plan this rich is a plan, whatever else a shape on it resembles. */
 const SURE_PLAN_ROOMS = 7;
 
-export function classifySheet({ rooms, views, fitsPlan }: SheetEvidence): SheetKind {
+export function classifySheet({ rooms, views, fitsPlan, writtenArea = false }: SheetEvidence): SheetKind {
   if (rooms === 0) return views > 0 ? 'elevation' : 'none';
   if (views === 0) return 'plan';
-  if (views <= 1 && (rooms >= SURE_PLAN_ROOMS || fitsPlan)) return 'plan';
+  if (views <= 1 && (rooms >= SURE_PLAN_ROOMS || fitsPlan || writtenArea)) return 'plan';
   if (views >= 2 && rooms < SURE_PLAN_ROOMS && !fitsPlan) return 'elevation';
   return 'ask';
 }

@@ -161,3 +161,31 @@ test('dialogen visar skalan och knappen Visa på planen, och rummen på planen f
   await expect.poll(async () => (await shapes(page)).length).toBe(before);
   await expect(page.getByTestId('import-questions-panel')).toBeHidden();
 });
+
+test('samma ritning en gång till ersätter den första i stället för att lägga en till, och ingen grön knapp syns medan den läses', async ({ page }) => {
+  // cowork-ritning-in-2026-10-16 punkt 1 + import-gate-findings punkt 4.
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  const rooms = async () => (await shapes(page)).filter((s) => s.type === 'room').length;
+  await importPdf(page, 'e2e/fixtures/vektorplan-tre-rum.pdf');
+  await page.waitForTimeout(500);
+  const once = await rooms();
+  expect(once).toBeGreaterThan(0);
+
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
+  const dialog = page.getByTestId('vector-import-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('button.bg-primary')).toHaveCount(0);
+  await expect(dialog.getByTestId('vector-import-suggestion')).toContainText('rum', { timeout: 30000 });
+  await expect(dialog.getByRole('button', { name: 'Fel skala? Välj en annan' })).toBeVisible();
+  if (await dialog.getByTestId('vector-import-mode-whole').isVisible()) await dialog.getByTestId('vector-import-mode-whole').click();
+  const newPlan = dialog.getByTestId('vector-import-new-plan');
+  if ((await newPlan.getAttribute('data-state')) === 'checked') await newPlan.click();
+  await expect(dialog.getByTestId('vector-import-replace')).toHaveAttribute('data-state', 'checked');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-replace-earlier.png` });
+  await dialog.getByTestId('vector-import-confirm').click();
+  await expect(dialog).toBeHidden({ timeout: 15000 });
+  await expect.poll(rooms).toBe(once);
+});

@@ -15178,6 +15178,10 @@ status: doing
 priority: P1
 tags: [floorplanner, import, vector, pelare-basal, blind-granskning]
 created: 2026-10-16
+**Natt 19 okt, texterna:** "Fel skala? Välj en annan" är en synlig knapp i stället för en liten understruken länk, och
+golvraden säger "N rum får golvet som är ritat" (+ "och golvet byter på N ställen" bara när det gör det) i stället för
+"0 golvzoner". Fröna ur nyckelplanen (bildvägen) ligger hos nattens bildspår.
+
 ---
 ## Riksbyggens säljplan 73 m² läses som 2 rum, 14 m² i 1:75
 
@@ -15270,6 +15274,14 @@ Nya:
 7. **Texter:** "Radera planritning?" har engelsk brödtext ("Are you sure you want to delete …"); fil-radering visar
    internt namn med tidsstämpel; planritningsdialogen säger "2 rum" men listar "Rum · 1".
 8. Att verifiera: Floor Plan 1 visar 3 objekt efter städning mot 1 före (två små streck).
+
+**Natt 19 okt, 2, 7, 4, 1:** (2) var redan gjort: "Lägg i en ny plan" förväljs när planen har något annat än underlag.
+(7) "Radera planritning?" får brödtexten på alla fem språk (`floormap.deleteConfirmation` saknades, engelsk reserv
+syntes); "2 rum" mot "Rum · 1" försvann med listan (importfrågorna v2 punkt 5); filraderingens interna namn ej gjort.
+(4) "Ta bort allt" finns i Lager sedan 16 okt; inte i ⋮ (lämnat). (1) samma ritning (filnamnet) igen: "Ersätt "X" som
+redan ligger på planen" förvalt, den gamla tas bort som ett eget Ångra-steg innan den nya läggs in
+(`editor/removeImport.ts`, delas med Lager), och varningen om dubbla väggar visas inte då. 3 (tyst sparning i Filer)
+är ett beslut. e2e: samma ritning två gånger ⇒ lika många rum. Golden 49/49.
 
 
 ---
@@ -15403,6 +15415,11 @@ Sett 16 okt under `import-ladder-gate-written-area`, inget åtgärdat:
 4. **Medan dialogen läser syns en grön "Lägg in"** (avstängd). Den enda gröna knappen under läsningen leder ingenstans.
 5. **Rutan med bildförslaget klipps i nederkant** av dialogens sidfot (syns både på Lazuli och Peab 02). Delad
    `DialogFooter`, rör alla dialoger: mät före ändring.
+
+**Natt 19 okt, 3 och 4 gjorda (+ en del av 5):** (4) ingen grön knapp medan dialogen läser (knappen finns bara när
+bladet är en plan). (3) `classifySheet` får `writtenArea`: en skriven lägenhetsyta och högst en vy ⇒ planritning, ingen
+fråga (unit). (5) mätt i planritningsvyn: sidfotens negativa marginal åt upp de sista 24 px, så sista raden (ny plan)
+låg under knapparna och gick inte att klicka; kroppen har nu `pb-6`. Bildförslagets ruta (PictureSuggestion) ej mätt.
 
 ---
 id: import-one-confirm-panel

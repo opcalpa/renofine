@@ -32,3 +32,10 @@ test('a flooring sheet with no plan drawn yet is asked about, not guessed', () =
 test('an elevation sheet of one wall only, with no rooms read, is an elevation', () => {
   assert.equal(classifySheet({ rooms: 0, views: 1, fitsPlan: false }), 'elevation');
 });
+
+test('a sale plan with its area written and one stray view is a plan, not a question (Peab 01)', () => {
+  assert.equal(classifySheet({ rooms: 4, views: 1, fitsPlan: false }), 'ask');
+  assert.equal(classifySheet({ rooms: 4, views: 1, fitsPlan: false, writtenArea: true }), 'plan');
+  // Two views or more is still an elevation sheet's sign, written area or not.
+  assert.equal(classifySheet({ rooms: 4, views: 3, fitsPlan: false, writtenArea: true }), 'elevation');
+});

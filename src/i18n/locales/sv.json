@@ -2483,6 +2483,10 @@
     "readWallsFromPdf": "Läs väggar ur PDF",
     "readWallsFromPdfHint": "Arkitektritning som PDF (vektor), ingen AI",
     "vectorImport": {
+      "replaceEarlier": "Ersätt \"{{name}}\" som redan ligger på planen",
+      "replaceStep": "Ersätt ritningen",
+      "modeFloorHintZones": "{{rooms}} rum får golvet som är ritat, och golvet byter på {{zones}} ställen. Väggar och rum ändras inte.",
+      "modeFloorHintPlain": "{{rooms}} rum får golvet som är ritat. Väggar och rum ändras inte.",
       "showOnPlan": "Visa på planen",
       "newPlanFallback": "En ny plan gick inte att göra här, så ritningen läggs bredvid planen du har.",
       "inNewPlan": "Lägg i en ny plan \"{{name}}\"",

@@ -622,7 +622,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
           <AlertDialogHeader>
             <AlertDialogTitle>{t('floormap.deleteFloorPlan', 'Delete Floor Plan?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t('floormap.deleteConfirmation', { name: plans.find(p => p.id === planToDelete)?.name, defaultValue: `Are you sure you want to delete "${plans.find(p => p.id === planToDelete)?.name}"?` })}
+              {t('floormap.deleteConfirmation', { name: plans.find((p) => p.id === planToDelete)?.name ?? '' })}
               <br />
               <br />
               <strong>{t('floormap.cannotBeUndone', 'This cannot be undone.')}</strong> {t('floormap.allObjectsDeleted', 'All walls, rooms, and objects in this plan will be permanently deleted.')}

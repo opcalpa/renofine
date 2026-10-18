@@ -1862,6 +1862,10 @@
     "draftRestored": "Deine Zeichnung vom {{when}} ist noch da.",
     "draftStartOver": "Neu beginnen",
     "vectorImport": {
+      "replaceEarlier": "„{{name}}“ ersetzen, das schon auf dem Plan liegt",
+      "replaceStep": "Zeichnung ersetzen",
+      "modeFloorHintZones": "{{rooms}} Räume bekommen den gezeichneten Boden, und der Boden wechselt an {{zones}} Stellen. Wände und Räume bleiben, wie sie sind.",
+      "modeFloorHintPlain": "{{rooms}} Räume bekommen den gezeichneten Boden. Wände und Räume bleiben, wie sie sind.",
       "showOnPlan": "Auf dem Plan zeigen",
       "tryingScales": "Maßstäbe werden geprüft, Räume gesucht… {{done}} von {{total}}",
       "confirmEl": "{{symbols}} Elektro-Objekte einfügen",

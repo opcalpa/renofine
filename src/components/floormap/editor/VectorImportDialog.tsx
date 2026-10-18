@@ -55,6 +55,8 @@ import { sheetViews } from '../elevation/elevationImport';
 import { ElevationSheetChoice } from './ElevationSheetChoice';
 import { openImportQuestions } from './ImportQuestionsPanel';
 import { commitVectorImport, previewVectorImport, stageVectorImport } from './vectorImport';
+import { importsOnPlan } from './importMerge';
+import { removeImportFromPlan } from './removeImport';
 import { importIsSure } from '@/lib/vectorPlan/importConfidence';
 import { useEditorUiStore } from './state/uiStore';
 import { hasFloorPatterns, importFindings } from './importFindings';
@@ -142,8 +144,17 @@ export const VectorImportDialog = ({
   // A flooring sheet of the home already on the plan: lay its floors on that
   // plan's rooms instead of drawing the home a second time (null = that, when possible).
   const [wholeSheet, setWholeSheet] = useState<boolean | null>(null);
+  // The same drawing already on the plan (by file name): replaced by default, so a
+  // second read in another scale does not lie beside or over the first.
+  const earlier = useMemo(() => {
+    if (!source) return undefined;
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    return importsOnPlan(shapes, currentPlanId).find((i) => i.name === source.name);
+  }, [source]);
+  const [replaceEarlier, setReplaceEarlier] = useState(true);
   useEffect(() => {
     if (!source) return;
+    setReplaceEarlier(true);
     setWholeSheet(null);
     const { shapes, currentPlanId } = useFloorMapStore.getState();
     setInNewPlan(shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
@@ -277,7 +288,7 @@ export const VectorImportDialog = ({
   // On the plan already drawn: lay its floor and electrical there when it fits well; a looser fit is offered, not chosen.
   const floorOnly = overlay !== null && (wholeSheet === null ? overlay.fit >= SURE_FIT : !wholeSheet);
   const kind: SheetKind | null = page
-    ? kindAnswer ?? classifySheet({ rooms: suggestion?.plausibleRooms ?? 0, views: views?.views.length ?? 0, fitsPlan: overlay !== null })
+    ? kindAnswer ?? classifySheet({ rooms: suggestion?.plausibleRooms ?? 0, views: views?.views.length ?? 0, fitsPlan: overlay !== null, writtenArea: writtenM2 !== null })
     : null;
   // What the reader said, once per drawing (the picture rung has answered by then).
   const readSentFor = useRef<DrawingSource | null>(null);
@@ -335,6 +346,7 @@ export const VectorImportDialog = ({
       return;
     }
     setPlacing(true);
+    if (earlier && replaceEarlier && !inNewPlan) removeImportFromPlan(earlier, t('floormap.vectorImport.replaceStep', 'Ersätt ritningen'));
     // The demo (and an offline tab) cannot make a plan: the drawing then goes beside the one you have.
     const plan = inNewPlan
       ? await createPlanInDB(projectId, source.name.replace(/\.pdf$/i, ''), { silentFailure: true })
@@ -477,7 +489,8 @@ export const VectorImportDialog = ({
         ) : kind === 'elevation' && source ? (
           <ElevationSheetChoice views={views?.views ?? []} bytes={source.bytes} name={source.name} onDone={onClose} />
         ) : (
-          <div className="space-y-4">
+          // pb-6: the sticky footer's negative margin would otherwise hide the last row under the buttons.
+          <div className="space-y-4 pb-6">
             <p className="text-sm" data-testid="vector-import-suggestion">
               {suggestion
                 ? t('floormap.drawingImport.plan', 'Det här är en planritning i 1:{{scale}} med {{rooms}} rum, {{area}} m².', {
@@ -493,9 +506,9 @@ export const VectorImportDialog = ({
             </p>
 
             {suggestion && !otherScale ? (
-              <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setOtherScale(true)} data-testid="vector-import-other-scale">
+              <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setOtherScale(true)} data-testid="vector-import-other-scale">
                 {t('floormap.drawingImport.otherScale', 'Fel skala? Välj en annan')}
-              </button>
+              </Button>
             ) : (
             <>
             <div className="flex items-center gap-3">
@@ -536,10 +549,12 @@ export const VectorImportDialog = ({
                     </span>
                     {overlay.rooms.length > 0 && (
                       <span className="text-xs text-muted-foreground">
-                        {t('floormap.vectorImport.modeFloorHint', '{{rooms}} rum får golv, med {{zones}} golvzoner där golvet byter. Väggar och rum ändras inte.', {
-                          rooms: overlay.rooms.length,
-                          zones: overlay.floorZones,
-                        })}
+                        {overlay.floorZones > 0
+                          ? t('floormap.vectorImport.modeFloorHintZones', '{{rooms}} rum får golvet som är ritat, och golvet byter på {{zones}} ställen. Väggar och rum ändras inte.', {
+                              rooms: overlay.rooms.length,
+                              zones: overlay.floorZones,
+                            })
+                          : t('floormap.vectorImport.modeFloorHintPlain', '{{rooms}} rum får golvet som är ritat. Väggar och rum ändras inte.', { rooms: overlay.rooms.length })}
                       </span>
                     )}
                     {overlay.elSymbols > 0 && (
@@ -564,10 +579,21 @@ export const VectorImportDialog = ({
               </RadioGroup>
             )}
 
-            {!floorOnly && overlay && overlay.fit >= SAME_PLAN_FIT && (
+            {!floorOnly && overlay && overlay.fit >= SAME_PLAN_FIT && !(earlier && replaceEarlier && !inNewPlan) && (
               <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="vector-import-same-plan">
                 {t('floormap.drawingImport.samePlan', 'Den här planen finns redan här (passar {{fit}} %). Hela ritningen igen ger dubbla väggar och rum: välj en ny plan, eller lägg bara golvet och elen på den du har.', { fit: Math.round(overlay.fit * 100) })}
               </p>
+            )}
+            {!floorOnly && earlier && !inNewPlan && (
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={replaceEarlier}
+                  onCheckedChange={(v) => setReplaceEarlier(v === true)}
+                  disabled={placing}
+                  data-testid="vector-import-replace"
+                />
+                {t('floormap.vectorImport.replaceEarlier', 'Ersätt "{{name}}" som redan ligger på planen', { name: earlier.name ?? source?.name ?? '' })}
+              </label>
             )}
             {!floorOnly && (
               <label className="flex items-center gap-2 text-sm">
@@ -627,7 +653,7 @@ export const VectorImportDialog = ({
                 : t('floormap.drawingImport.asLayerOnly', 'Bara som underlag, jag ritar själv')}
             </Button>
           )}
-          {(kind === 'plan' || kind === null) && <Button data-testid="vector-import-confirm" onClick={() => { choseEvent(floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing}>
+          {kind === 'plan' && <Button data-testid="vector-import-confirm" onClick={() => { choseEvent(floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing}>
             {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {floorOnly
               ? overlay.elSymbols && !overlay.rooms.length

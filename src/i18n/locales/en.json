@@ -3124,6 +3124,10 @@
     "readWallsFromPdf": "Read walls from PDF",
     "readWallsFromPdfHint": "Architect's drawing as PDF (vector), no AI",
     "vectorImport": {
+      "replaceEarlier": "Replace \"{{name}}\" that is already on the plan",
+      "replaceStep": "Replace the drawing",
+      "modeFloorHintZones": "{{rooms}} rooms get the floor that is drawn, and the floor changes in {{zones}} places. Walls and rooms stay as they are.",
+      "modeFloorHintPlain": "{{rooms}} rooms get the floor that is drawn. Walls and rooms stay as they are.",
       "showOnPlan": "Show on the plan",
       "newPlanFallback": "A new plan could not be made here, so the drawing goes beside the plan you have.",
       "inNewPlan": "Put it in a new plan \"{{name}}\"",

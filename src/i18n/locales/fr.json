@@ -1862,6 +1862,10 @@
     "draftRestored": "Votre plan du {{when}} est toujours là.",
     "draftStartOver": "Recommencer",
     "vectorImport": {
+      "replaceEarlier": "Remplacer « {{name}} » déjà sur le plan",
+      "replaceStep": "Remplacer le dessin",
+      "modeFloorHintZones": "{{rooms}} pièces reçoivent le sol dessiné, et le sol change à {{zones}} endroits. Murs et pièces restent tels quels.",
+      "modeFloorHintPlain": "{{rooms}} pièces reçoivent le sol dessiné. Murs et pièces restent tels quels.",
       "showOnPlan": "Afficher sur le plan",
       "tryingScales": "Essai des échelles et recherche des pièces… {{done}} sur {{total}}",
       "confirmEl": "Ajouter {{symbols}} éléments électriques",

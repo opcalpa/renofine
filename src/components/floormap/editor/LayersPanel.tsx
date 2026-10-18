@@ -12,9 +12,9 @@ import { toast } from 'sonner';
 import { ChevronDown, ChevronRight, Eye, EyeOff, Layers, Lock, LockOpen, Trash2 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { execute } from './core/commands';
-import { commit, transaction, undo } from './core/executor';
-import { makeUpdatePatch, type Patch } from './core/patches';
+import { undo } from './core/executor';
 import { importsOnPlan } from './importMerge';
+import { removeImportFromPlan } from './removeImport';
 import { hiddenCount, layerGroups, setHidden, showEverything, type LayerGroup } from './layers';
 
 const OPEN_KEY = 'rf.layersOpen';
@@ -69,16 +69,7 @@ export function LayersPanel() {
   const removeImport = (importId: string, name: string) => {
     const imp = importsOnPlan(useFloorMapStore.getState().shapes, planId).find((i) => i.importId === importId);
     if (!imp) return;
-    const label = t('floormap.imports.removeStep', 'Ta bort ritningen');
-    const all = useFloorMapStore.getState().shapes;
-    const going = new Set(imp.shapeIds);
-    const patches: Patch[] = all.filter((s) => going.has(s.id)).map((shape) => ({ op: 'remove' as const, shape }));
-    for (const room of all) {
-      if (going.has(room.id) || !imp.zoneRooms.includes(room.id)) continue;
-      patches.push(makeUpdatePatch(room, { floorZones: (room.floorZones ?? []).filter((z) => z.importId !== imp.importId) }));
-    }
-    transaction(label, () => commit(label, patches));
-    useFloorMapStore.getState().clearSelection();
+    removeImportFromPlan(imp, t('floormap.imports.removeStep', 'Ta bort ritningen'));
     toast.success(t('floormap.imports.removed', 'Allt från "{{name}}" är borttaget', { name }), {
       action: { label: t('common.undo', 'Ångra'), onClick: () => undo() },
     });
