@@ -15337,7 +15337,7 @@ så etapper ger samma rum som svepet. Säkerheten loggas inte än (kommer med `i
 
 ---
 id: import-questions-on-canvas
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, ux, pelare-smart, fable-beslut]
 created: 2026-10-16
@@ -15353,6 +15353,20 @@ Fable 16 okt, steg 3 (Carls önskan: "frågor en i taget, 'Är det här en säng
 3. Tak ~8 frågor per import; efter tre ja i rad: "Resten ser rätt ut". Det som blir över läggs in som förslag.
 4. Flerval före ja/nej: "Vad är det här?" ger ett facit, "Är det här en säng?" ger ett svar.
 Beslut 2 (tak + "Resten ser rätt ut"): rek ja, bekräfta vid hello. Byggs efter `import-one-confirm-panel`.
+
+**Version 1 klar 18 okt (arbetshästen).** Frågar om två saker som läsarna själva redan markerar som osäkra:
+(a) rum utan namn på ritningen (`metadata.importUnnamed`, sätts i `planVectorImport`): "Vad är det här för rum?",
+rumstyperna som flerval med gissning efter ytan först; svaret blir namn + `roomType`. (b) inredning som inte gick att
+klassa (`fixtureKind: 'object'`): "Vad står här?" med val efter rummet den står i (våtrum: tvättställ, WC,
+tvättmaskin, dusch, badkar; kök: köksinredning, diskmaskin; annars garderob, tvättmaskin) + "Något annat"; svaret
+byter objektets definition. `importQuestions.ts` + `ImportQuestionsPanel.tsx` (underkant, "1 av 2", streckad röd
+ram runt det som frågas om i `OverlayLayer`, panorering om det ligger utanför bild, Enter = gissningen, Hoppa över,
+tak 8, "Resten ser rätt ut" efter tre gissningar i rad). Öppnas efter svep och direkt när etapperna är klara (ingen
+"Klart" att stänga först). Varje svar loggas `drawing_import_answered` {item_kind, reader_guess, answer, agreed}
+(underlag för `import-answers-as-facit`). Vakt: e2e `planner-import-questions.spec.ts` (ny fixtur
+`vektorplan-fragor.pdf` via `make-vector-plan-pdf.mjs --questions`; säker plan frågar inget).
+**Inte i v1:** rumskant med 30–60 % bläck ("Vägg här?"), dörr utan rum bakom, streckad linje. De kräver att
+väggläsaren lämnar ut sin bläckandel per vägg, vilket den inte gör i dag.
 
 ---
 id: import-answers-as-facit

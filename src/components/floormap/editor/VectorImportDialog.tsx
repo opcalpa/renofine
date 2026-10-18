@@ -53,6 +53,7 @@ import { storeDrawing } from '../utils/uploadPlanImage';
 import type { FloorMapShape } from '../types';
 import { sheetViews } from '../elevation/elevationImport';
 import { ElevationSheetChoice } from './ElevationSheetChoice';
+import { openImportQuestions } from './ImportQuestionsPanel';
 import { commitVectorImport, previewVectorImport, stageVectorImport } from './vectorImport';
 import { importIsSure } from '@/lib/vectorPlan/importConfidence';
 import { useEditorUiStore } from './state/uiStore';
@@ -383,6 +384,7 @@ export const VectorImportDialog = ({
       return;
     }
     const counts = commitVectorImport(importOptions);
+    openImportQuestions();
     setPlacing(false);
     toast.success(
       t('floormap.vectorImport.added', 'Lade in {{rooms}} rum, {{walls}} väggar, {{doors}} dörrar, {{windows}} fönster och {{objects}} objekt ur PDF:en', {

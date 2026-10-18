@@ -18,13 +18,17 @@
  * against these numbers. Floor hatching: herringbone over SOVRUM, a grey tone
  * over KÖK — they land as the rooms' floors, never as walls.
  *
- * Usage: node evals/fixtures/make-vector-plan-pdf.mjs [out.pdf]
+ * Usage: node evals/fixtures/make-vector-plan-pdf.mjs [out.pdf] [--questions]
+ *
+ * --questions: HALL has no name and BAD holds an 800×800 box nothing classifies
+ * (a shower tray), so the import has two things to ask (import-questions-on-canvas).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { jsPDF } from 'jspdf';
 
-const out = process.argv[2] ?? path.join('e2e', 'fixtures', 'vektorplan-tre-rum.pdf');
+const questions = process.argv.includes('--questions');
+const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? path.join('e2e', 'fixtures', 'vektorplan-tre-rum.pdf');
 
 const SCALE = 50;
 const PT_PER_MM = 1 / ((25.4 / 72) * SCALE);
@@ -165,6 +169,7 @@ swing(6800, DOOR_BAD[0], 900, 1, 1);
 const box = (x, y, w, h) => doc.rect(pt(x, 'x'), pt(y, 'y'), w * PT_PER_MM, h * PT_PER_MM);
 box(4200, 5380, 2000, 600);
 box(8500, 900, 700, 1600);
+if (questions) box(7400, 2250, 800, 800);
 
 // Floor hatching, the way a flooring sheet draws it, at paper size: herringbone
 // staves over SOVRUM (existing parquet) and a grey tone over KÖK (new floor laid
@@ -186,7 +191,7 @@ doc.setFontSize(9);
 const label = (text, xMm, yMm) => doc.text(text, pt(xMm, 'x'), pt(yMm, 'y'), { align: 'center' });
 label('SOVRUM', 1810, 2060);
 label('KÖK', 5180, 2060);
-label('HALL', 2000, 5200);
+if (!questions) label('HALL', 2000, 5200);
 label('BAD', 7300, 700);
 doc.setFontSize(6);
 label('14,0 m²', 1810, 2400);

@@ -119,6 +119,9 @@ interface EditorUiState {
    * thickness and kind, and the tool hands back to select when the chain ends.
    */
   wallStartAt: { x: number; y: number; thicknessMM?: number; wallKind?: 'boundary' } | null;
+  /** After an import: the questions where the reader was unsure, and the shape asked about now. */
+  importQuestions: { importId: string; name: string | null; questions: import('../importQuestions').ImportQuestion[] } | null;
+  questionTarget: string | null;
   /**
    * An import landing stage by stage (vectorImport's stageVectorImport): its
    * rooms are placed, the walls and furnishings wait in the panel over the plan.
@@ -172,6 +175,8 @@ interface EditorUiState {
   setCalibration: (c: Calibration | null) => void;
   setTraceLayerId: (id: string | null) => void;
   setWallStartAt: (at: EditorUiState['wallStartAt']) => void;
+  setImportQuestions: (q: EditorUiState['importQuestions']) => void;
+  setQuestionTarget: (id: string | null) => void;
   setImportStages: (run: EditorUiState['importStages']) => void;
   setWallLengthEditId: (id: string | null) => void;
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
@@ -211,6 +216,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   calibration: null,
   traceLayerId: null,
   wallStartAt: null,
+  importQuestions: null,
+  questionTarget: null,
   importStages: null,
   wallLengthEditId: null,
   textEditId: null,
@@ -264,6 +271,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setCalibration: (c) => set({ calibration: c }),
   setTraceLayerId: (id) => set({ traceLayerId: id }),
   setWallStartAt: (at) => set({ wallStartAt: at }),
+  setImportQuestions: (q) => set({ importQuestions: q, questionTarget: null }),
+  setQuestionTarget: (id) => set({ questionTarget: id }),
   setImportStages: (run) => set({ importStages: run }),
   setWallLengthEditId: (id) => set({ wallLengthEditId: id }),
   setObjectGhost: (g) => set({ objectGhost: g }),

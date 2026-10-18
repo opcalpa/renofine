@@ -2419,9 +2419,6 @@
       "allCutRooms": "Väggarna här skulle gå tvärs genom rum du redan har, så de lades inte in.",
       "someCutRooms_one": "{{count}} vägg skulle gå tvärs genom ett rum du redan har och lades inte in.",
       "someCutRooms_other": "{{count}} väggar skulle gå tvärs genom rum du redan har och lades inte in.",
-      "allCutRooms": "Väggarna här skulle gå tvärs genom rum du redan har, så de lades inte in.",
-      "someCutRooms_one": "{{count}} vägg skulle gå tvärs genom ett rum du redan har och lades inte in.",
-      "someCutRooms_other": "{{count}} väggar skulle gå tvärs genom rum du redan har och lades inte in.",
       "title": "Rita av ritningen",
       "description": "Ett steg i taget. Du ser resultatet på canvasen innan du säger ja till nästa.",
       "analyzing": "Läser ritningen…",
@@ -2617,6 +2614,19 @@
       "lockHint": "Lås fast så att den inte flyttas av misstag",
       "showOne": "Visa på planen",
       "hideOne": "Dölj på planen"
+    },
+    "importQuestions": {
+      "room": "Vad är det här för rum? Ritningen säger inte.",
+      "fixture": "Vad står här?",
+      "washer": "Tvättmaskin",
+      "shower": "Dusch",
+      "dishwasher": "Diskmaskin",
+      "keep": "Något annat",
+      "count": "{{n}} av {{total}}",
+      "closeHint": "Sluta fråga. Det som inte är besvarat står kvar som det är.",
+      "guessHint": "Min gissning. Enter väljer den.",
+      "skip": "Hoppa över",
+      "restOk": "Resten ser rätt ut ({{count}} kvar som de är)"
     },
     "roomGap": {
       "label": "följer inte väggarna",

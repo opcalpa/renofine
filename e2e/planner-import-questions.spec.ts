@@ -1,0 +1,70 @@
+/**
+ * import-questions-on-canvas: after an import, the plan asks only where the
+ * reader was unsure — here a room the drawing gave no name and a box in the
+ * bathroom it could not classify. One at a time, the thing framed on the plan,
+ * the reader's guess first (Enter takes it). A plan it is sure of asks nothing.
+ */
+import { test, expect, type Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+const SHOTS = process.env.RF_SHOTS;
+
+type Shape = { id: string; type: string; name?: string; metadata?: Record<string, unknown> };
+const shapes = (page: Page) => page.evaluate(() => (window.__rfEditorDebug?.getShapes() ?? []) as unknown as Shape[]);
+
+async function importPdf(page: Page, file: string) {
+  await page.getByTestId('tool-import-drawing').click();
+  await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
+  await page.getByTestId('underlay-picker-file').setInputFiles(file);
+  await expect(page.getByTestId('vector-import-dialog')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('vector-import-suggestion')).toContainText('rum', { timeout: 30000 });
+  await page.getByTestId('vector-import-confirm').click();
+  await expect(page.getByTestId('vector-import-dialog')).toBeHidden({ timeout: 15000 });
+}
+
+/** Walls and furnishings stages, if the import landed in stages: say yes to each. */
+async function acceptStages(page: Page) {
+  const panel = page.getByTestId('import-stages-panel');
+  for (let i = 0; i < 6 && (await panel.isVisible()); i++) {
+    const buttons = panel.getByRole('button');
+    const primary = panel.locator('button.bg-primary').first();
+    if (await primary.isVisible()) await primary.click();
+    else await buttons.last().click();
+    await page.waitForTimeout(200);
+  }
+}
+
+test('importen frågar om rummet utan namn och rutan den inte känner igen, en i taget, gissningen först', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  await importPdf(page, 'e2e/fixtures/vektorplan-fragor.pdf');
+  await acceptStages(page);
+
+  const panel = page.getByTestId('import-questions-panel');
+  await expect(panel).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId('import-questions-count')).toContainText('1 av 2');
+  await expect(panel).toContainText('Vad är det här för rum');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-room.png` });
+  // The hall is 11.9 m²: the guess by size is a bedroom; the person says Hall.
+  await page.getByTestId('import-question-choice-hall').click();
+  const hall = (await shapes(page)).find((s) => s.type === 'room' && s.name === 'Hall');
+  expect(hall, 'the room is named by the answer').toBeTruthy();
+  expect(hall!.metadata?.roomType).toBe('hall');
+
+  await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
+  await expect(panel).toContainText('Vad står här');
+  // In a bathroom the choices are a bathroom's.
+  await expect(page.getByTestId('import-question-choice-plumbing_shower')).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-fixture.png` });
+  await page.getByTestId('import-question-choice-plumbing_shower').click();
+  await expect(panel).toBeHidden();
+  const shower = (await shapes(page)).find((s) => s.metadata?.unifiedObjectId === 'plumbing_shower');
+  expect(shower, 'the box became a shower').toBeTruthy();
+});
+
+test('en ritning importen är säker på frågar ingenting', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  await importPdf(page, 'e2e/fixtures/vektorplan-tre-rum.pdf');
+  await acceptStages(page);
+  await page.waitForTimeout(500);
+  await expect(page.getByTestId('import-questions-panel')).toBeHidden();
+});

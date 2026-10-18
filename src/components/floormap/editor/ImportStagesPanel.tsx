@@ -15,6 +15,8 @@ import { useEditorUiStore } from './state/uiStore';
 import { undo } from './core/executor';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { StageStep } from './StageStep';
+import { openImportQuestions } from './ImportQuestionsPanel';
+import { pendingQuestions } from './importQuestions';
 
 const STAGE_LABELS = {
   rooms: { key: 'floormap.trace.stageRooms', fallback: 'rum' },
@@ -33,8 +35,19 @@ export function ImportStagesPanel() {
     setApplied(false);
   }, [run]);
 
+  // Every stage answered: if the import has questions, they follow at once instead of a "Klart" to close first.
+  const finished = !!run && index >= run.stages.length;
+  useEffect(() => {
+    if (!finished || !pendingQuestions()) return;
+    useEditorUiStore.getState().setImportStages(null);
+    openImportQuestions();
+  }, [finished]);
+
   if (!run) return null;
-  const close = () => useEditorUiStore.getState().setImportStages(null);
+  const close = () => {
+    useEditorUiStore.getState().setImportStages(null);
+    openImportQuestions();
+  };
   const stage = run.stages[index];
   const verdict = (choice: string) => analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: `stage_${stage?.id}_${choice}` });
   const next = () => {

@@ -258,7 +258,14 @@ function planVectorImport(opts: VectorImportOptions) {
     area: parseFloat((room.areaMm2 / 1e6).toFixed(2)),
     zIndex: -10,
     // The drawing tells a balcony by its shape, not its name: chosen, so a renamed one stays outdoors (roomRules).
-    metadata: { source: 'vector-pdf', importId, importName, ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}) },
+    metadata: {
+      source: 'vector-pdf',
+      importId,
+      importName,
+      ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}),
+      // The drawing gave no name: the import asks afterwards (import-questions-on-canvas).
+      ...(names[i] === opts.roomFallbackName(i + 1, room.kind) ? { importUnnamed: true } : {}),
+    },
     ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }), importId)),
   }));
 

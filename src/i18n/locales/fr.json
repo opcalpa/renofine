@@ -1932,6 +1932,19 @@
       "showOne": "Show on the plan",
       "hideOne": "Hide on the plan"
     },
+    "importQuestions": {
+      "room": "What kind of room is this? The drawing doesn't say.",
+      "fixture": "What stands here?",
+      "washer": "Washing machine",
+      "shower": "Shower",
+      "dishwasher": "Dishwasher",
+      "keep": "Something else",
+      "count": "{{n}} of {{total}}",
+      "closeHint": "Stop asking. Anything unanswered stays as it is.",
+      "guessHint": "My guess. Enter picks it.",
+      "skip": "Skip",
+      "restOk": "The rest looks right ({{count}} left as they are)"
+    },
     "roomGap": {
       "label": "ne suit pas les murs",
       "wide": "Écart de {{mm}} mm dans les murs",

@@ -10,6 +10,8 @@ import React from 'react';
 import { Line, Circle, Rect, Text, Group } from 'react-konva';
 import { useEditorUiStore, Measurement, SnapGuideLine } from '../state/uiStore';
 import { formatWorldAsMm } from '../core/units';
+import { useFloorMapStore } from '../../store';
+import { shapeBounds } from '../geometry/bounds';
 
 /** A finished measure-tool distance: line, end ticks, centered mm badge. */
 const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> = ({ m, px }) => {
@@ -152,6 +154,9 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
   const marquee = useEditorUiStore((s) => s.marquee);
   const openingGhost = useEditorUiStore((s) => s.openingGhost);
   const measurements = useEditorUiStore((s) => s.measurements);
+  const questionTarget = useEditorUiStore((s) => s.questionTarget);
+  const asked = useFloorMapStore((s) => (questionTarget ? s.shapes.find((sh) => sh.id === questionTarget) : undefined));
+  const askedBounds = asked ? shapeBounds(asked) : null;
 
   const px = (n: number) => n / zoom;
 
@@ -269,6 +274,22 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
           perfectDrawEnabled={false}
         />
         )
+      )}
+
+      {/* What the import is asking about: a dashed frame around it. */}
+      {askedBounds && (
+        <Rect
+          x={askedBounds.minX - px(6)}
+          y={askedBounds.minY - px(6)}
+          width={askedBounds.maxX - askedBounds.minX + px(12)}
+          height={askedBounds.maxY - askedBounds.minY + px(12)}
+          stroke="#dc2626"
+          strokeWidth={px(2)}
+          dash={[px(6), px(4)]}
+          cornerRadius={px(4)}
+          listening={false}
+          perfectDrawEnabled={false}
+        />
       )}
 
       {/* Opening placement ghost */}

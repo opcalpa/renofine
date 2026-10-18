@@ -1,0 +1,156 @@
+/**
+ * After an import: its questions one at a time, at the bottom edge so the
+ * plan stays in view (BACKLOG import-questions-on-canvas). The thing asked
+ * about is framed on the plan; the first chip is the reader's own guess and
+ * Enter takes it. Never a modal: the plan stays usable underneath.
+ */
+
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { X } from 'lucide-react';
+import { useEditorUiStore } from './state/uiStore';
+import { useFloorMapStore } from '../store';
+import { shapeBounds } from './geometry/bounds';
+import { answer, pendingQuestions, skip, type ImportQuestion } from './importQuestions';
+
+/** After this many of the reader's own guesses in a row, the rest are offered as they are. */
+const AGREED_IN_A_ROW = 3;
+
+/** Open the newest import's questions, if it left any. */
+export function openImportQuestions(): void {
+  const pending = pendingQuestions();
+  useEditorUiStore.getState().setImportQuestions(pending);
+}
+
+/** Bring the asked-about shape into view, above the panel, when it is off screen. */
+function bringIntoView(shapeId: string) {
+  const store = useFloorMapStore.getState();
+  const shape = store.shapes.find((s) => s.id === shapeId);
+  const b = shape && shapeBounds(shape);
+  const canvas = document.querySelector<HTMLElement>('[data-testid="editor-v2-canvas"]');
+  if (!b || !canvas) return;
+  const { zoom, panX, panY } = store.viewState;
+  const w = canvas.clientWidth, h = canvas.clientHeight - 200;
+  const sx = ((b.minX + b.maxX) / 2) * zoom + panX, sy = ((b.minY + b.maxY) / 2) * zoom + panY;
+  if (sx > 40 && sx < w - 40 && sy > 40 && sy < h - 20) return;
+  store.setViewState({ panX: w / 2 - ((b.minX + b.maxX) / 2) * zoom, panY: h / 2 - ((b.minY + b.maxY) / 2) * zoom });
+}
+
+export function ImportQuestionsPanel() {
+  const { t } = useTranslation();
+  const run = useEditorUiStore((s) => s.importQuestions);
+  const staging = useEditorUiStore((s) => s.importStages !== null);
+  const [index, setIndex] = useState(0);
+  const [streak, setStreak] = useState(0);
+
+  useEffect(() => {
+    setIndex(0);
+    setStreak(0);
+  }, [run]);
+
+  const questions: ImportQuestion[] = useMemo(() => run?.questions ?? [], [run]);
+  const q = questions[index];
+
+  useEffect(() => {
+    const ui = useEditorUiStore.getState();
+    ui.setQuestionTarget(q?.shapeId ?? null);
+    if (q) bringIntoView(q.shapeId);
+  }, [q]);
+
+  const close = () => useEditorUiStore.getState().setImportQuestions(null);
+  const next = () => {
+    if (index + 1 >= questions.length) close();
+    else setIndex(index + 1);
+  };
+  const pick = (choiceId: string) => {
+    if (!q) return;
+    const guessed = choiceId === q.choices[0]?.id;
+    answer(q, choiceId, guessed);
+    setStreak(guessed ? streak + 1 : 0);
+    next();
+  };
+  const pass = () => {
+    if (!q) return;
+    skip(q);
+    setStreak(0);
+    next();
+  };
+
+  useEffect(() => {
+    if (!q) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+      if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        pick(q.choices[0].id);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  });
+
+  if (!run || !q || staging) return null;
+  const rest = questions.length - index;
+
+  return (
+    <div
+      className="absolute bottom-6 left-1/2 z-30 w-[min(32rem,calc(100%-2rem))] -translate-x-1/2"
+      data-testid="import-questions-panel"
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      <div className="rounded-xl border bg-white p-3 shadow-lg">
+        <div className="mb-2 flex items-start justify-between gap-2">
+          <p className="text-sm text-gray-900">
+            <span className="mr-2 text-xs text-gray-500" data-testid="import-questions-count">
+              {t('floormap.importQuestions.count', '{{n}} av {{total}}', { n: index + 1, total: questions.length })}
+            </span>
+            {q.text}
+          </p>
+          <button
+            type="button"
+            onClick={close}
+            className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+            title={t('floormap.importQuestions.closeHint', 'Sluta fråga. Det som inte är besvarat står kvar som det är.')}
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {q.choices.map((c, i) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => pick(c.id)}
+              className={`h-8 rounded-full border px-3 text-xs ${i === 0 ? 'border-gray-900 text-gray-900' : 'border-gray-200 text-gray-700 hover:border-gray-400'}`}
+              data-testid={`import-question-choice-${c.id}`}
+              title={i === 0 ? t('floormap.importQuestions.guessHint', 'Min gissning. Enter väljer den.') : undefined}
+            >
+              {c.label}
+              {i === 0 && <span className="ml-1.5 text-[10px] text-gray-400">⏎</span>}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={pass}
+            className="h-8 px-2 text-xs text-gray-500 hover:text-gray-900"
+            data-testid="import-question-skip"
+          >
+            {t('floormap.importQuestions.skip', 'Hoppa över')}
+          </button>
+        </div>
+        {streak >= AGREED_IN_A_ROW && rest > 1 && (
+          <button
+            type="button"
+            onClick={close}
+            className="mt-2 text-xs text-blue-700 hover:underline"
+            data-testid="import-questions-rest-ok"
+          >
+            {t('floormap.importQuestions.restOk', 'Resten ser rätt ut ({{count}} kvar som de är)', { count: rest })}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

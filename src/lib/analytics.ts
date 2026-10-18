@@ -137,6 +137,7 @@ export const AnalyticsEvents = {
   DRAWING_IMPORT_STARTED: "drawing_import_started",
   DRAWING_IMPORT_READ: "drawing_import_read",
   DRAWING_IMPORT_CHOSEN: "drawing_import_chosen",
+  DRAWING_IMPORT_ANSWERED: "drawing_import_answered",
 
   // Errors (supplement to Sentry)
   ERROR_BOUNDARY_TRIGGERED: "error_boundary_triggered",

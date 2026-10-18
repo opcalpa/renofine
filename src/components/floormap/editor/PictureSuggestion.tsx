@@ -14,6 +14,7 @@ import { rasterizePdfPage } from '@/lib/pdfRaster';
 import type { VectorPage } from '@/lib/vectorPlan/readPdfPage';
 import { storeDrawing } from '../utils/uploadPlanImage';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
+import { openImportQuestions } from './ImportQuestionsPanel';
 import { commitVectorImport, stageVectorImport } from './vectorImport';
 import { importIsSure } from '@/lib/vectorPlan/importConfidence';
 import { useEditorUiStore } from './state/uiStore';
@@ -85,6 +86,7 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
       return;
     }
     const counts = commitVectorImport(importOptions);
+    openImportQuestions();
     setPlacing(false);
     if (counts.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
     toast.success(
