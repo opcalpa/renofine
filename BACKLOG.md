@@ -3205,6 +3205,13 @@ created: 2026-07-23
 ## Rumsmått ligger kvar när ritgeometrin raderas (stale area)
 Cowork-fynd: rita rum → binds till rumsentitet → area/omkrets/volym synkas till rooms-raden. Raderas geometrin från planen ligger måtten KVAR på entiteten (Hall visar nu 14,9 m² från en tillfällig testrektangel). Beslut behövs: nollställa mått vid geometri-radering, markera som "senast uppmätt", eller behåll medvetet. Residual: Halls mått i Carls demo speglar nu VARV 2-testgeometrin (YTA 18,7 / OMKRETS 17,60 / VOLYM 48,7 per 2026-07-24; varv 1 lämnade 14,9) — Carl får återställa om originalvärden fanns.
 
+**Carls beslut 18 okt 23:40 (Fables rekommendation): nollställ.** När den ritade ytan som synkat måtten till rumsposten
+raderas från planen töms yta, omkrets och volym på posten, tills ett rum ritas igen eller ett mått skrivs in för hand. Ett
+mått ingen längre kan peka på ska inte stå kvar och se mätt ut. Undantag: mått som skrivits in för hand (aldrig synkade
+från planen) rörs inte; synken måste alltså veta vad den själv skrev (källmärkning på posten, t.ex. `area_source:
+'drawing'|'manual'`, i befintlig JSON/kolumn, ingen migration om det ryms). S-jobb i `roomTableSync`, nattkön 18→19 okt
+kort 16. Vakt: unit: rita → koppla → radera ⇒ tomt; manuellt mått → radera ⇒ kvar.
+
 ---
 id: url-subtab-tappas-vid-reload
 status: done
@@ -15772,5 +15779,9 @@ Ordning (Carl 18 okt): anteckna detta, avsluta tidigare arbetshästjobb först, 
 - **6. Synmodellen.** Ja, alltid när PDF:en saknar textlager OCH rum blev namnlösa: ett anrop per import, bara den
   sida som importeras (~2 öre; åtta frågor färre är värt hundra gånger det). Kräver en edge-funktion ⇒ deploy ⇒
   dagjobb med Carl, inte natt. Tills dess står texten "Jag kunde inte läsa något namn här".
+**Carls beslut 18 okt 23:40 om punkt 6:** ja, men bara när den måste och med en uttalad fråga. Dialogen lovar i dag
+"Ingen AI, inget skickas iväg"; för en PDF utan textlager bryts det löftet, så dialogen säger det rakt ut: "Namnen gick
+inte att läsa. Vill du att en AI läser dem ur en bild av sidan? Sidan skickas då iväg (≈ 2 öre)." Ja ⇒ edge-funktion
+läser rumsnamn + läge ur sidbilden, namnen landar på rummen; Nej ⇒ frågorna som i dag. Dagjobb (edge-funktion = deploy).
 Byggordning: 2+3 (en vända i `ImportQuestionsPanel`/`importQuestions.ts`) → 5 (`VectorImportDialog` +
 `ImportStagesPanel`) → 4 (rör rumsredigeringen; sist, Carl kan stoppa den på morgonen) → 6 (dag).
