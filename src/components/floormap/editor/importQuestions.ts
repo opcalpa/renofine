@@ -17,6 +17,7 @@ import { roomTypeOf, type RoomType } from '../utils/roomType';
 import { pointInPolygon } from './geometry/pointInPolygon';
 import { importsOnPlan } from './importMerge';
 import { execute } from './core/commands';
+import { worldToMm } from './core/units';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 
 export const MAX_QUESTIONS = 8;
@@ -39,8 +40,10 @@ const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18
 
 const ROOM_CHOICES: RoomType[] = ['bedroom', 'living', 'kitchen', 'bathroom', 'wc', 'hall', 'storage', 'laundry'];
 
-/** A room's likeliest type from its size alone, when nothing else says. */
-function roomGuess(areaM2: number): RoomType {
+/** A room's likeliest type from its size and shape, when nothing else says. */
+function roomGuess(areaM2: number, narrowMm: number): RoomType {
+  // Long and narrow, bigger than a cupboard: a hall or a passage, whatever its area.
+  if (areaM2 >= 4 && narrowMm < 2200) return 'hall';
   if (areaM2 < 2.5) return 'storage';
   if (areaM2 < 4) return 'wc';
   if (areaM2 < 6) return 'bathroom';
@@ -94,7 +97,10 @@ export function questionsFor(importId: string, shapes: FloorMapShape[]): ImportQ
   const rooms = shapes.filter((s) => s.type === 'room' && !s.metadata?.detached);
   const out: ImportQuestion[] = [];
   for (const room of mine.filter((s) => s.type === 'room' && s.metadata?.importUnnamed)) {
-    const guess = roomGuess(room.area ?? 0);
+    const pts = pointsOf(room);
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    const narrow = worldToMm(Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)));
+    const guess = roomGuess(room.area ?? 0, narrow);
     const order = [guess, ...ROOM_CHOICES.filter((c) => c !== guess)];
     out.push({
       shapeId: room.id,

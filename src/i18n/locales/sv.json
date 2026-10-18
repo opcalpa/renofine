@@ -2449,6 +2449,7 @@
     "readWallsFromPdf": "Läs väggar ur PDF",
     "readWallsFromPdfHint": "Arkitektritning som PDF (vektor), ingen AI",
     "vectorImport": {
+      "newPlanFallback": "En ny plan gick inte att göra här, så ritningen läggs bredvid planen du har.",
       "inNewPlan": "Lägg i en ny plan \"{{name}}\"",
       "floorUndo": "Golv ur ritningen",
       "floorAdded": "Golvet ur ritningen ligger nu i {{rooms}} rum",
@@ -2729,9 +2730,10 @@
       "oneAtATime": "Jag tar {{count}} ritningar, en i taget."
     },
     "importStages": {
+      "doneAll": "Klart. Allt från ritningen ligger på planen.",
       "title": "{{rooms}} rum från {{name}} ligger på planen",
       "walls": "väggar där ritningen har streck, med dörrar och fönster",
-      "details": "inredning och el",
+      "details": "delar av inredning och el",
       "done": "Klart. Det du hoppade över kan du rita själv ovanpå ritningen."
     }
   },

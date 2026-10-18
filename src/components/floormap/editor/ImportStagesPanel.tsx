@@ -21,7 +21,7 @@ import { pendingQuestions } from './importQuestions';
 const STAGE_LABELS = {
   rooms: { key: 'floormap.trace.stageRooms', fallback: 'rum' },
   walls: { key: 'floormap.importStages.walls', fallback: 'väggar där ritningen har streck, med dörrar och fönster' },
-  details: { key: 'floormap.importStages.details', fallback: 'inredning och el' },
+  details: { key: 'floormap.importStages.details', fallback: 'delar av inredning och el' },
 } as const;
 
 export function ImportStagesPanel() {
@@ -29,10 +29,12 @@ export function ImportStagesPanel() {
   const run = useEditorUiStore((s) => s.importStages);
   const [index, setIndex] = useState(0);
   const [applied, setApplied] = useState(false);
+  const [skipped, setSkipped] = useState(false);
 
   useEffect(() => {
     setIndex(0);
     setApplied(false);
+    setSkipped(false);
   }, [run]);
 
   // Every stage answered: if the import has questions, they follow at once instead of a "Klart" to close first.
@@ -85,6 +87,7 @@ export function ImportStagesPanel() {
               }}
               onSkip={() => {
                 verdict('skip');
+                setSkipped(true);
                 next();
               }}
               onKeep={() => {
@@ -94,6 +97,7 @@ export function ImportStagesPanel() {
               onDiscard={() => {
                 verdict('discard');
                 undo();
+                setSkipped(true);
                 next();
               }}
               testPrefix="import-stage"
@@ -102,7 +106,9 @@ export function ImportStagesPanel() {
         ) : (
           <div className="space-y-2" data-testid="import-stages-done">
             <p className="text-sm text-muted-foreground">
-              {t('floormap.importStages.done', 'Klart. Det du hoppade över kan du rita själv ovanpå ritningen.')}
+              {skipped
+                ? t('floormap.importStages.done', 'Klart. Det du hoppade över kan du rita själv ovanpå ritningen.')
+                : t('floormap.importStages.doneAll', 'Klart. Allt från ritningen ligger på planen.')}
             </p>
             <Button size="sm" onClick={close}>
               {t('common.close', 'Stäng')}

@@ -343,12 +343,14 @@ export const VectorImportDialog = ({
       return;
     }
     setPlacing(true);
-    if (inNewPlan) {
-      const plan = await createPlanInDB(projectId, source.name.replace(/\.pdf$/i, ''));
-      if (!plan) {
-        setPlacing(false);
-        return;
-      }
+    // The demo (and an offline tab) cannot make a plan: the drawing then goes beside the one you have.
+    const plan = inNewPlan
+      ? await createPlanInDB(projectId, source.name.replace(/\.pdf$/i, ''), { silentFailure: true })
+      : null;
+    if (inNewPlan && !plan) {
+      toast.info(t('floormap.vectorImport.newPlanFallback', 'En ny plan gick inte att göra här, så ritningen läggs bredvid planen du har.'));
+    }
+    if (plan) {
       const store = useFloorMapStore.getState();
       store.addPlan(plan);
       store.setCurrentPlanId(plan.id);
@@ -363,7 +365,7 @@ export const VectorImportDialog = ({
       candidate,
       labels: page.labels,
       viewCenter: viewCenter(),
-      besideDrawn: overlay === null && !inNewPlan,
+      besideDrawn: overlay === null && !plan,
       underlay: underlay ?? undefined,
       undoLabel: t('floormap.readWallsFromPdf', 'Läs väggar ur PDF'),
       importName: source.name,
@@ -608,7 +610,8 @@ export const VectorImportDialog = ({
           </div>
         )}
 
-        <DialogFooter>
+        {/* Always in view: on a short screen the body scrolls under it, the buttons never do. */}
+        <DialogFooter className="sticky bottom-0 z-10 -mx-4 -mb-4 border-t bg-card px-4 pb-4 pt-3 md:-mx-6 md:-mb-6 md:px-6 md:pb-6">
           <Button variant="ghost" onClick={() => { choseEvent('cancel'); onClose(); }} disabled={placing}>
             {t('common.cancel', 'Avbryt')}
           </Button>

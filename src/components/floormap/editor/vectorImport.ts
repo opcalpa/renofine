@@ -353,11 +353,18 @@ function planVectorImport(opts: VectorImportOptions) {
     // one in the planner. It is named like the import's own ("Rum 10")
     // instead of asking: the question arrived after the import, on top of
     // whatever came next (the US set, 2026-10-15).
+    // Closing the gaps can close new loops too, so this runs after it. Such a room
+    // joins the import (so its questions ask for its name), unless it is a sliver
+    // between doubled walls, which is no room to ask about.
+    closeImportGaps(rooms.map((r) => r.id), planId ?? null);
     for (const shape of useFloorMapStore.getState().shapes) {
       if (shape.type !== 'room' || before.has(shape.id) || !shape.metadata?.needsNaming) continue;
-      execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, needsNaming: undefined } } });
+      const asks = (shape.area ?? 0) >= ASK_ROOM_M2;
+      execute('shape.update', {
+        id: shape.id,
+        updates: { metadata: { ...shape.metadata, needsNaming: undefined, importId, importName, ...(asks ? { importUnnamed: true } : {}) } },
+      });
     }
-    closeImportGaps(rooms.map((r) => r.id), planId ?? null);
   };
 
   const placeRooms = () => {
@@ -482,6 +489,9 @@ function fitViewTo(shapes: FloorMapShape[], reserveBottom = 0) {
   const fitted = calculateFitToContent(shapes, width, Math.max(200, height - reserveBottom));
   if (fitted) useFloorMapStore.getState().setViewState(fitted);
 }
+
+/** A loop the walls close that the drawing did not name is asked about from this size; smaller is a sliver. */
+const ASK_ROOM_M2 = 2;
 
 /** Height the stages panel takes at the bottom of the canvas (its card + margin). */
 const STAGES_PANEL_PX = 230;

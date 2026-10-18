@@ -79,7 +79,7 @@ export const createPlanInDB = async (
   projectId: string,
   name: string,
   /** Quiet when the plan is made for the user, not by them (first open). */
-  opts: { quiet?: boolean } = {}
+  opts: { quiet?: boolean; silentFailure?: boolean } = {}
 ): Promise<FloorMapPlan | null> => {
   try {
     const { data, error } = await (supabase as any)
@@ -106,7 +106,8 @@ export const createPlanInDB = async (
     };
   } catch (error) {
     console.error('Error creating plan:', error);
-    toast.error(i18n.t('floorPlans.createFailed', 'Kunde inte skapa planritningen'));
+    // The caller that falls back to something else says so itself.
+    if (!opts.silentFailure) toast.error(i18n.t('floorPlans.createFailed', 'Kunde inte skapa planritningen'));
     return null;
   }
 };

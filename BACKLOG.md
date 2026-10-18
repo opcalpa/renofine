@@ -15375,6 +15375,16 @@ tak 8, "Resten ser rätt ut" efter tre gissningar i rad). Öppnas efter svep och
 `vektorplan-fragor.pdf` via `make-vector-plan-pdf.mjs --questions`; säker plan frågar inget).
 **Inte i v1:** rumskant med 30–60 % bläck ("Vägg här?"), dörr utan rum bakom, streckad linje. De kräver att
 väggläsaren lämnar ut sin bläckandel per vägg, vilket den inte gör i dag.
+**Blind granskning 18 okt** (vektorplan-fragor + Peab 50, 1280×800): frågorna förstods och besvarades ("1 av 2",
+röd ram, Hall/Dusch blev rätt). Rättat direkt: dialogens knappar låg under kanten vid 1280×800 (nu fast knapprad,
+e2e mäter att den syns); "Lägg i en ny plan" var förbockad och gav "Kunde inte skapa planritningen" i demot (nu läggs
+ritningen bredvid med besked när en ny plan inte går att göra); namngivningsdialogen dök upp mitt i väggsteget för
+en remsa på 0,9 m² (rensningen kom före glappstängningen; slingor från importen ≥ 2 m² frågas nu i panelen i stället);
+"3 inredning och el" heter "3 delar av inredning och el"; "Det du hoppade över…" bara när något hoppades över;
+gissningen för ett långt smalt rum är Hall. **Kvar:** ett badkar lades in i BAD utan fråga (fixturen klassas säkert
+som badkar: rimligt, men kolla fixturen); Peab 50 som bild: KÖK/VARD 28,9 mot 25 m² (hallen sväljs), WC halvt
+täckt, fem "G" där underlaget har G G ST G, legenden summerar demo + importer, underlagets text som spöktext under
+rumsnamnen, väggsteget saknar "delvis fel".
 
 ---
 id: import-answers-as-facit

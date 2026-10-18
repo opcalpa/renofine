@@ -18,6 +18,9 @@ async function importPdf(page: Page, file: string) {
   await page.getByTestId('underlay-picker-file').setInputFiles(file);
   await expect(page.getByTestId('vector-import-dialog')).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId('vector-import-suggestion')).toContainText('rum', { timeout: 30000 });
+  // Blind review 18 Oct: at 1280×800 the buttons lay below the dialog's edge with nothing saying it scrolls.
+  const box = await page.getByTestId('vector-import-confirm').boundingBox();
+  expect(box && box.y + box.height <= (page.viewportSize()?.height ?? 0)).toBe(true);
   await page.getByTestId('vector-import-confirm').click();
   await expect(page.getByTestId('vector-import-dialog')).toBeHidden({ timeout: 15000 });
 }
@@ -35,6 +38,7 @@ async function acceptStages(page: Page) {
 }
 
 test('importen frågar om rummet utan namn och rutan den inte känner igen, en i taget, gissningen först', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await openDemoPlanner(page, { blank: true });
   await importPdf(page, 'e2e/fixtures/vektorplan-fragor.pdf');
   await acceptStages(page);
@@ -44,8 +48,9 @@ test('importen frågar om rummet utan namn och rutan den inte känner igen, en i
   await expect(page.getByTestId('import-questions-count')).toContainText('1 av 2');
   await expect(panel).toContainText('Vad är det här för rum');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-room.png` });
-  // The hall is 11.9 m²: the guess by size is a bedroom; the person says Hall.
-  await page.getByTestId('import-question-choice-hall').click();
+  // The hall is 11.9 m² but 1.8 m wide: the guess is a hall, and Enter takes it.
+  await expect(page.getByTestId('import-questions-panel').locator('button').nth(1)).toHaveAttribute('data-testid', 'import-question-choice-hall');
+  await page.keyboard.press('Enter');
   const hall = (await shapes(page)).find((s) => s.type === 'room' && s.name === 'Hall');
   expect(hall, 'the room is named by the answer').toBeTruthy();
   expect(hall!.metadata?.roomType).toBe('hall');
