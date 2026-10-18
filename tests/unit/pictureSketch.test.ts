@@ -6,12 +6,18 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seedsFromTexts, sizeM2, splitLabel, totalM2FromTexts, typicalMmPerPx } from '@/lib/rasterPlan/picturePlan';
+import { readPicturePlan, seedsFromTexts, sizeM2, splitLabel, totalM2FromTexts, typicalMmPerPx } from '@/lib/rasterPlan/picturePlan';
 import { mergeSameNamed, seedRooms } from '@/lib/rasterPlan/seeds';
 import type { RasterImage } from '@/lib/rasterPlan/lines';
 
+/** White paper with a grey ramp along the bottom row, so the ink threshold falls between ink and paper as on a scan. */
 function blank(width: number, height: number): RasterImage {
-  return { width, height, data: new Uint8ClampedArray(width * height * 4).fill(255) };
+  const data = new Uint8ClampedArray(width * height * 4).fill(255);
+  for (let x = 0; x < width; x++) {
+    const i = ((height - 1) * width + x) * 4;
+    data[i] = data[i + 1] = data[i + 2] = Math.round((x / width) * 255);
+  }
+  return { width, height, data };
 }
 function ink(img: RasterImage, x0: number, y0: number, x1: number, y1: number) {
   for (let y = y0; y <= y1; y++)
@@ -20,7 +26,7 @@ function ink(img: RasterImage, x0: number, y0: number, x1: number, y1: number) {
       img.data[i] = img.data[i + 1] = img.data[i + 2] = 20;
     }
 }
-function strokeRect(img: RasterImage, x0: number, y0: number, x1: number, y1: number, t = 3) {
+function strokeRect(img: RasterImage, x0: number, y0: number, x1: number, y1: number, t = 2) {
   ink(img, x0, y0, x1, y0 + t - 1);
   ink(img, x0, y1 - t + 1, x1, y1);
   ink(img, x0, y0, x0 + t - 1, y1);
@@ -81,13 +87,26 @@ test('two regions with one name meeting in open floor become one; across a door 
 });
 
 test("a name printed on a piece of furniture names the room around it", () => {
-  const img = blank(200, 200);
-  strokeRect(img, 10, 10, 190, 190); // the room
-  strokeRect(img, 80, 80, 120, 120); // a table, the name written on it
-  strokeRect(img, 140, 30, 180, 60); // a second piece, so the room is not just the frame
-  const plan = seedRooms(img, [{ name: 'Living', x: 100, y: 100 }], { straighten: false });
+  const img = blank(300, 300);
+  strokeRect(img, 60, 60, 240, 240); // the room, on a sheet with paper around it
+  strokeRect(img, 130, 130, 170, 170); // a table, the name written on it
+  strokeRect(img, 190, 80, 230, 110); // a second piece, so the room is not just the frame
+  const plan = seedRooms(img, [{ name: 'Living', x: 150, y: 150 }], { straighten: false });
   const living = plan.rooms.find((r) => r.name === 'Living' && !r.unnamed);
   assert.ok(living, 'the room keeps the name');
   assert.ok(living.areaPx > 10 * 1600, `living is the room, not the table (${living.areaPx} px)`);
   assert.equal(plan.rooms.filter((r) => r.unnamed).length, 0);
+});
+
+test('a closed room nobody named, in the corner of the plan, is a room; a bed against the facade is not', () => {
+  const img = blank(400, 300);
+  strokeRect(img, 20, 20, 380, 280); // the flat
+  ink(img, 200, 20, 202, 280); // wall between the two named rooms
+  ink(img, 300, 20, 302, 120); // a closet-sized room in the far corner, closed
+  ink(img, 300, 118, 380, 120);
+  strokeRect(img, 22, 120, 80, 200); // a bed against the facade in the left room
+  const picture = readPicturePlan(img, [{ name: 'Sovrum', x: 110, y: 100 }, { name: 'Kök', x: 240, y: 220 }], { writtenMmPerPx: 25 });
+  const unnamed = picture.rooms.filter((r) => r.unnamed);
+  assert.equal(unnamed.length, 1, `one unnamed room (${unnamed.map((r) => r.m2.toFixed(1)).join(', ')})`);
+  assert.ok(unnamed[0].m2 > 1 && unnamed[0].m2 < 8, `the corner room, not the bed (${unnamed[0].m2.toFixed(1)} m²)`);
 });

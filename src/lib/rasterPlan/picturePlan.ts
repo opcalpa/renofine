@@ -176,6 +176,8 @@ export interface PictureScale {
 
 /** A sketch has no scale; this is the width the sheet is assumed to show when nothing says otherwise. */
 export const GUESSED_SHEET_WIDTH_MM = 15000;
+/** The smallest closed area that is a room of its own, m² (BACKLOG picture-import-walls-only-where-drawn a). */
+const MIN_UNNAMED_M2 = 1;
 /** No single room in a home is larger than this, unless the flat's written total says so. */
 const MAX_ROOM_M2 = 120;
 
@@ -259,19 +261,26 @@ export function readPicturePlan(
   seeds: PictureSeed[],
   opts: { writtenMmPerPx?: number | null; totalM2?: number | null; sheetRules?: { confine?: boolean; escape?: boolean } } = {},
 ): PicturePlan {
-  const plan = seedRooms(img, seeds, { sheet: true, sheetRules: opts.sheetRules });
+  // A closed area of a square metre is a room (a store room, a WC): with the scale written on the
+  // sheet that is known before anything grows; otherwise the growth's own share of the sheet.
+  const minRoomShare = opts.writtenMmPerPx ? MIN_UNNAMED_M2 * 1e6 / (opts.writtenMmPerPx ** 2) / (img.width * img.height) : undefined;
+  const plan = seedRooms(img, seeds, { sheet: true, sheetRules: opts.sheetRules, minRoomShare });
   const scale = pictureScale(plan, seeds, opts);
-  // An unnamed closed area belongs to the plan only if it lies among the named rooms (a
-  // cupboard, an unlabelled hall); a box in the title block or the logo does not.
-  const xs = seeds.map((s) => s.x), ys = seeds.map((s) => s.y);
-  const pad = Math.max(plan.width, plan.height) * 0.08;
-  const box = seeds.length
+  // An unnamed closed area belongs to the plan only if it lies within the named rooms' outline
+  // (a cupboard, an unlabelled hall, the entrance's kapprum beside the WC); a box in the title
+  // block or the logo does not. The outline is the box around the grown named rooms, not
+  // around their names: a hall in the plan's corner lies beyond every name.
+  const namedPts = plan.rooms.filter((r) => !r.unnamed).flatMap((r) => r.points);
+  const fromRooms = namedPts.length > 0;
+  const xs = fromRooms ? namedPts.map((p) => p.x) : seeds.map((s) => s.x);
+  const ys = fromRooms ? namedPts.map((p) => p.y) : seeds.map((s) => s.y);
+  const pad = Math.max(plan.width, plan.height) * (fromRooms ? 0.02 : 0.08);
+  const box = xs.length
     ? { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad }
     : null;
   const within = (pts: Point[]) => {
     if (!box) return false;
-    const c = pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 });
-    return c.x >= box.x0 && c.x <= box.x1 && c.y >= box.y0 && c.y <= box.y1;
+    return pts.every((p) => p.x >= box.x0 && p.x <= box.x1 && p.y >= box.y0 && p.y <= box.y1);
   };
   const k = scale.mmPerPx;
   // A room bigger than the whole flat ran out through an open side (a balcony
