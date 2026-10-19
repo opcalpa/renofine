@@ -20,6 +20,7 @@ import { useFloorMapStore } from '../store';
 import { importsOnPlan } from './importMerge';
 import { removeImportFromPlan } from './removeImport';
 import { Checkbox } from '@/components/ui/checkbox';
+import i18n from '@/i18n/config';
 
 interface Props {
   /** The drawing's file name: the import's name, and how an earlier copy is found. */
@@ -33,6 +34,22 @@ interface Props {
   found: PictureCandidate;
   /** The flat's area stated on the sheet; null when none. */
   writtenM2: number | null;
+}
+
+/** After a guessed scale: one click from the toast to measuring something on the picture under the rooms. */
+function askForScale(storagePath: string) {
+  const layer = [...useFloorMapStore.getState().shapes].reverse().find((sh) => sh.type === 'image' && sh.imageUrl === storagePath);
+  if (!layer) return;
+  toast(i18n.t('floormap.pictureImport.scaleNow', 'Måtten är gissade. Klicka på något du vet längden på, så stämmer allt.'), {
+    duration: 12000,
+    action: {
+      label: i18n.t('floormap.pictureImport.scaleAction', 'Sätt skalan'),
+      onClick: () => {
+        useFloorMapStore.getState().setSelectedShapeIds([layer.id]);
+        useFloorMapStore.getState().setActiveTool('calibrate');
+      },
+    },
+  });
 }
 
 /** The same drawing (by file name) already on the plan: replaced by default, never a second copy beside it. */
@@ -99,6 +116,8 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
         walls: counts.walls,
       })
     );
+    // Guessed measures are said again where they can be fixed (blind review 19 okt: the dialog said it once, then nothing).
+    if (found.scaleSource === 'guess' && underlay) askForScale(underlay.storagePath);
     onDone();
   };
 

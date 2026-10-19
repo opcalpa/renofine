@@ -16513,3 +16513,22 @@ att något säljplans- eller skissvärde faller. Öppet: Vind 0/2 (två namn i e
 slutpoäng 21/23 för båda. Kostnad per bild ≈ 3 öre (Sonnet) mot ≈ 6 öre (Opus), i båda fallen försumbar; kvaliteten är
 densamma. **Beslut:** `read-plan-names` stannar på Sonnet 5.5; prövas om vid nästa modellsläpp eller när skisskorpusen får
 positionsfacit. gpt-4o (`process-floorplan`) försvinner med routingen ovan, inte genom modellbyte.
+**Byggt 19 okt eftermiddag (arbetshästen), a–c:** (a+b) `rasterPlan/windowGaps.ts`: en lucka i en tjock vägg stängs bara
+när en tunn linje (ljusare på båda sidor, alltså inte golvtonen) går i väggens riktning från väggände till väggände och
+slutar där (linjerat block, bänkskiva mellan två tvärväggar och öppen dörr lämnas); planens kontur = alla öar två namn
+når ≥ 0,2 × den röstade (`PLAN_UNION`); ett namn som bara når sina egna bokstäver söker planen längre ut (`FAR_REACH`,
+Vind 0 → 2). Killinge **9 → 22 av 23**, säljplanerna och skisserna oförändrade, radhus 09 7 → 9 rum. Labbrytaren
+`faintInk` borttagen. (c) "Rita av den" på en bild under planen läser rummen med bildvägen (`readImageAsPicture`,
+`read-plan-names` i bildläge, DEPLOYAD) och visar `PictureSuggestion` i samma dialog; gpt-4o bara när bilden ger < 2 rum;
+läsfel (429, offline) sägs och skickas inte vidare. Originalfilen läses, inte lagrets kopia (demots gäst får en JPEG 0,8
+som suddar glaslinjerna: vardagsrummet rann ut). Fönstren bildläsaren stängde sätts som fönster i raka väggar
+(`drawnOrGlass` + `toPlanWalls(…, glass)`), annars blev glipan en entrédörr. Killinge Entreplan i appen: 7 rum, 9
+fönster, 91 m², inga falska dörrar. e2e `planner-picture-import.spec.ts` (syntetisk mäklarbild, `evals/make-broker-picture.mjs`).
+**Kvar:** balkongdörren blir fönster (tröskellinjer ser ut som glas); bildvägen hittar inga innerdörrar (skisskortets
+punkt 3); gästtaket 5 läsningar/timme märks vid flera bilder; `ingestProjectFolder` (mappimporten) skickar fortfarande
+planbilder till `process-floorplan`; `planner-underlay.spec.ts` rad 33 och 78 faller även på orörd main (demots fillista).
+**Blind granskning 19 okt (Killinge Entreplan, förstagångsanvändare i demot):** målet nått, 7 rum med rätt namn på rätt
+ställen. Rättat direkt: knappen heter "Hämta rummen ur bilden" (var "Rita av den, rum för rum"), och en gissad skala
+påminns i en toast med "Sätt skalan" efter inlägget. Kvar: ritverktyget är gömt bakom pilen vid Space (klick på Space
+ger rumslistan); uppladdningsikonen saknar text tills hovring; "Inget nu, jag ritar själv" ligger närmast; demots egna
+rum ligger kvar bredvid importen; mått- och rumsetiketter staplas (eget kort).

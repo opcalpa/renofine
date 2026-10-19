@@ -268,7 +268,7 @@ const LayerNextSteps = ({ layer, original, onClose, viewCenter }: { layer: Floor
         ) : (
           <div className="grid gap-2">
             <StepButton icon={PenLine} onClick={() => void trace()} testId="layer-step-trace"
-              label={t('floormap.drawingImport.trace', 'Rita av den, rum för rum')}
+              label={t('floormap.drawingImport.trace', 'Hämta rummen ur bilden')}
               hint={t('floormap.drawingImport.traceHintPicture', 'Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in.')} />
             <StepButton icon={Ruler} onClick={calibrate} testId="layer-step-calibrate"
               label={t('floormap.drawingImport.calibrate', 'Sätt skalan')}
