@@ -267,8 +267,9 @@ function planVectorImport(opts: VectorImportOptions) {
       importId,
       importName,
       ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}),
-      // The drawing gave no name: the import asks afterwards (import-questions-on-canvas).
-      ...(names[i] === opts.roomFallbackName(i + 1, room.kind) ? { importUnnamed: true } : {}),
+      // The drawing gave no name: the import asks afterwards (import-questions-on-canvas). Not a balcony: its
+      // shape already said what it is, and the question offered "WC" for it (blind review 19 okt).
+      ...(room.kind !== 'balcony' && names[i] === opts.roomFallbackName(i + 1, room.kind) ? { importUnnamed: true } : {}),
     },
     ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }), importId)),
   }));
