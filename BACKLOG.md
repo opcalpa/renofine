@@ -16249,6 +16249,24 @@ wallview-upplevelsen mer korrekt samt 3D/walkview". Beslut (omdömesmodellen 19 
 Universellt: varje regel prövas mot säljplanerna (`run-sale-plans`), fixturerna och Jossis mapp (`run-twin`), aldrig
 bara mot Furusundsgatan. Fotoreal och katalog byggs inte. Blind granskning: "släpp den här mappen och berätta vad du fick".
 
+**Granskning 19 okt eftermiddag (omdömesmodellen): byggordning och form.**
+- **Ordningen 1 → 2 → 3 → 4 står, med en ändring i 3.** "Ett ja per rad" blir fem beslut innan något syns, och det är
+  wizarden som beslutet 16 okt sa nej till. Listan är DIALOGENS steg (vad varje blad är och vad det tillför, de som inte
+  hör till planen gråa med skäl) och har EN knapp: "Lägg in grunden först". Sedan går bladen ett i taget genom samma
+  etapper på ritytan som i dag (grunden: rum → väggar → inredning; ett lagerblad: en etapp "Golv i 9 rum ur Flooring.
+  Stämmer det?"), i den ordning listan visar. Samma rytm, aldrig allt på en gång, aldrig fem kryssrutor.
+- **Panelen "Ritningarna" är rätt innehåll men ingen ny panel.** Lager-rutan har redan importlistan (flyttad dit 16 okt):
+  varje importrad växer med vad bladet gav ("golv i 9 av 9 rum", "79 el-objekt", "väggvyer på 8 väggar") och vad det inte
+  kunde, grunden markerad, och "Lägg till blad" sist. Koppla före skapa: en rad per blad i listan som finns, inte en
+  andra lista.
+- **Tvillingen är inte en ny modell.** Den är samma plan med fler lager; väggvyerna ger väggarna sina höjder och fronter
+  (`viewWalls`) som i dag. Inget nytt i datamodellen utöver `sheetRole`. Reflektionen om objektbiblioteket: bygg inte en
+  katalog; en saknad del (listan på `home-twin-from-drawings-2026-10-19`) blir ett kort först när två riktiga blad behöver
+  den, så biblioteket växer ur ritningarna, inte ur gissningar.
+- **Universellt före mappen:** mäklarnas planbilder (skärmbild, PNG) är det vanligaste bladet en hemägare har, och det
+  går bildvägen. Mappen är proffsets fall. Se kortet om Killinge (19 okt) innan 3 byggs: en mapp får inte byggas på en
+  bildväg som inte håller för ett enkelt blad.
+
 **Blind granskning 19 okt (A–D, planritningen + el-planen i demot):** målet nått. El-planen lades på planen utan
 dubbletter, 79 el-objekt på rätt plats (7 taklampor som på ritningen), 9 rum rätt, rumssteg + väggsteg + 3 frågor.
 "Inget golv" är rätt: varken planritningen eller el-planen har golvmönster (golvbladet gör det, se C). Öppet:
@@ -16280,3 +16298,71 @@ dubbletter, 79 el-objekt på rätt plats (7 taklampor som på ritningen), 9 rum 
   så Rum 4 (sovrum + balkong) går inte att skära av. Carl: Dela rum ska snäppa till rummets mörkblå konturlinjer och
   skära rummet från kanten där man först klickar till kanten där linjen slutar. Hör ihop med L: i rumssteget finns inga
   väggar att dela längs. Processen är INTE omgjord till väggar först (rum → väggar → inredning gäller fortfarande).
+
+**BESLUT 19 okt eftermiddag (omdömesmodellen), punkt J–M mätta före beslut. Byggordning för arbetshästen: J → K → M → L.**
+
+Mätt (skript `evals/lab/plan-dump/dump-plan.mjs` och `probe-layers.mjs`, samma laddare som run-twin; 1 pt = 7,056 mm):
+- **J:s rotorsak är inte skjutdörren och inte en passage.** Layout (1) och Layout.pdf ritar EXAKT samma fönster mellan
+  Rum 3 och högra balkongen (x 1022–1229 pt): fyra parallella linjer över 1 457 mm (ytterliv y 280,9, glasparet 289,4
+  och 302,7, sillen 324,3) mellan två karmlinjer som går hela väggdjupet (358 mm). Alla streck 0,72 pt, inga fyllningar.
+  Skillnaden är att (1) har AutoCAD-lager: fönsterlinjerna ligger på lagret "I-------I4N" som bara har **9,4 %** av de
+  parade väggytorna, och `keepWallLayers` (gräns 15 %, `rooms.ts:314`) kastar hela lagret (fem fönsterväggar, 94–306 mm
+  tjocka). Då finns ett hål på 1 457 mm i fasaden utan dörr, passage eller fönster; fönsterlinjerna blir bara tunna
+  barriärer, `mergeFurniture` viker slivrarna mellan dem som möbler, balkongen delar 140 celler tunn kant med Rum 3,
+  klarar inte utomhus-testet (268 < 1,5 × 236) och viks in som "möbel" (2,67 m² < 3 m², 95 % tunn kant) ⇒ Rum 4 8,7 m².
+  I (2) finns samma lager med 18 % och fönstret överlever. I grundrevisionen (inga lager) är fönsterväggarna solida och
+  balkongen står kvar (2,83 m²). Layout (2) har inga balkonger alls: räckena är inte ritade, inget är inneslutet där.
+- **K i (1)** är samma rotorsak (Rum 3:s kontur går rakt genom fasaden ut på balkongen). **K i grundrevisionen och (2)**
+  är en egen sak: fönstrets innersta linje (sillen) slutar 51 mm innanför väggens insida (y 324,3 mot livet 331,6), och
+  läsaren tar den som vägglivet, så nischen räknas som golv. `simplifyRing` (50 mm, `rooms.ts:917`) gör sedan steget vid
+  karmen till EN lutande kant över 275 pt: 40 mm ut i nischen vid x 1023, 20 mm innanför livet vid x 1298.
+- **M:** Dela rum (`tools/RoomSplitTool.ts`) ritar en osynlig rumsgräns i vägggrafen (`wall.draw`, `wallKind: 'boundary'`)
+  och lyckas bara när rummet är bundet till en sluten väggslinga; snäppet går mot väggars mittlinje och ändpunkter,
+  aldrig mot rummets kontur. I rumssteget finns inga väggar, så verktyget kan inte lyckas där oavsett var linjen slutar.
+  De 87 mm är ett symptom (rutnätssnäpp), inte orsaken.
+- **L, faktum som styr:** rummen i rumssteget är läsarens egna fickor ur ritningens bläck (`detectPlan`, `rooms.ts:790`):
+  väggremsor, dörrar, trösklar och glasade stycken fylls som vägg, och varje innesluten ficka blir ett rum. Rummet ÄR
+  alltså redan "innanför sina väggar"; väggarna till planeraren byggs efteråt ur samma remsor (`toPlanWalls`). I
+  väggsteget binder reconcilern rummet till väggslingan och byter polygonen mot slingans insida (`Face.inner`, som går
+  rakt förbi fönster utan nisch). Så ordningen rum → väggar ändrar inte rummens korrekthet; den ändrar bara vad
+  användaren SER och kan rätta i vilket steg.
+
+**J. Fönstret känns igen på geometrin, aldrig på lagret.** Ett lager får inte kasta väggar som sitter i en kept väggs
+linje: en sträcka mellan två kept väggändar (karmar som går hela väggdjupet) som överbryggas av ≥ 2 parallella linjer
+över ≥ 90 % av sträckan, på vilket lager som helst, är ett glasat väggstycke (`glazed`) och fylls som vägg. Lagernamnet
+("I-------I4N") används INTE som regel: det är AutoCAD-specifikt och finns inte i mäklar-PDF:er eller andra CAD.
+Sänk inte 15 %-gränsen (mät gärna, men en tröskel som råkar passa (1) och (2) är ingen regel). Facit: Layout (1) ger
+11 rum med båda balkongerna (≈ 3,1 + 2,8 m²) och Rum 3 ≈ 5,4; Layout.pdf, Layout (2), Ceiling 9/9, Flooring ≥ 8/9,
+`run-sale-plans` och fixturerna oförändrade. Nytt steg i `run-twin.mjs`: varje planrevision ger samma rum (±0,3 m²).
+**K. Rummets kant vid ett fönster är väggens insida, rakt från karm till karm.** Fönstret sitter I väggen (princip F:
+rummet lever innanför väggarnas insidor); sillen och glaslinjerna är inte golv. När ett glasat stycke sitter mellan två
+karmar vars väggliv ligger på djup d, är rummets gräns över stycket den raka fortsättningen av det livet, inte den
+innersta fönsterlinjen. Och `simplifyRing` får aldrig luta en kant: ett hörn tas bara bort om kanten som blir kvar
+förblir parallell med originalet (axelbevarande förenkling); ett 51 mm-steg blir då ett rakt liv, inte en sned fasad.
+Facit: Rum 3:s överkant i Layout.pdf och (2) blir en rak linje på livet (5,38 → ≈ 5,3 m²); alla rum i run-twin och
+run-sale-plans inom ±0,1 m² utom just fönsternischer. Gäller rumssteget (det m² användaren kollar mot ritningen) och
+fria rum; bundna rum går redan rakt förbi fönster.
+**M. Dela rum fungerar på alla rum, bundna som fria.** Bundet rum: som i dag (rumsgräns i vägggrafen, reconcilern delar).
+Fritt rum (rumssteget, handformat `manualShape`, rum utan väggar): linjens ändar snäpper till rummets KONTUR (kanter och
+hörn, före rutnätet, med synlig snäppmarkering), polygonen skärs från kant till kant i två rum, och snittet läggs som
+samma osynliga rumsgräns (`wallKind: 'boundary'`) så delningen syns, går att ta bort, och matchar reconcilerns delning
+när väggar senare läggs på (två rum i samma slinga ⇒ `contested`, båda behåller sin polygon tills väggen som delar dem
+ritas). Slutar linjen innanför konturen förlängs den i sin riktning till närmaste kant (Carl: "från kanten där man
+börjar till kanten där man slutar"). Halvan med etiketten behåller namn, post och golv; den andra blir "Rum N" och
+frågar om namn i importens egna frågor när den hör till en import. Facit: i rumssteget på Layout (1) kan Rum 4 skäras
+till sovrum + balkong med två klick; golden + `room-split` unit för fri polygon (konkav, med hål, linje som slutar
+innanför). För användaren: Dela rum gör alltid det man ser, en linje över rummet delar det.
+**L. Rum först står kvar, men rumssteget visar väggarna läsaren hittade.** Skäl, i ordning: (1) rummens korrekthet
+kommer ur väggarna redan i läsaren (se faktum ovan), så "nagla väggarna först" är vad läsaren GÖR; att låta användaren
+göra det före rummen gör inget rum mer rätt, det flyttar bara arbetet. (2) Beslutet 16 okt ("löftet vänt"): namn, ytor
+och skala levereras alltid och kan kollas mot ritningen på fem sekunder; väggarna är det felbenägna och lätta att rita.
+Väggar först sätter det felbenägna som grind för det säkra, och väggsteget är i dag allt eller inget (fynd S3: Peab).
+(3) Det som saknades i Carls skärmbilder var inte ordningen utan BEVISET: rumssteget visar rummen utan väggarna och
+öppningarna de växte ur, så ett ihopslaget rum går varken att förklara eller rätta. Därför: rumssteget ritar läsarens
+väggar, dörrar och fönster som ett tunt grått förhandslager (samma `walls`/`openings` som väggsteget lägger in,
+`listening={false}`, ingen form i butiken), så hålet i fasaden syns där rummet rinner ut. Texten säger det: "Rummen
+ligger innanför väggarna jag hittade (grått). Stämmer rummen?". Rättning av ett fel rum sker på ORSAKEN när väggarna
+ligger inne (rita väggen eller fönstret som saknas, rummen följer med), eller direkt i rumssteget med Dela rum (M).
+Panelen får en rad när ett rum är fel: "Fel rum? Dela det med Dela rum, eller säg ja och rita väggen som saknas, så
+följer rummen med." Ingen ny knapp, ingen omgjord ordning, inget fjärde steg. Blind granskning efter J–L: "importera
+Layout (1) och berätta vad sovrummet mot balkongen blev".
