@@ -14105,6 +14105,11 @@ status: todo
 priority: P2
 tags: [floorplanner, ux, blad, visning, pelare-basal, carl-request]
 created: 2026-10-14
+
+**Natt 19 okt, första steget:** bladväljaren heter nu "Visa: …" (Allt / Planritning / Golv / El & tak) med ett öga,
+rutan "Lager" behåller sitt namn (Carl 18 okt 23), och "Visa kortkommandon ?" ligger längst ned i Visning. Själva
+sammanslagningen till EN knapp med grupper och detaljer är inte gjord.
+
 ---
 ## Visa-menyn: blad som ett tryck, grupper med en bock, detaljer under varje grupp
 
