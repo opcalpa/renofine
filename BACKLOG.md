@@ -16275,3 +16275,8 @@ dubbletter, 79 el-objekt på rätt plats (7 taklampor som på ritningen), 9 rum 
   såhär? eller att man faktiskt nailar väggarna, fönster och dörrar, för att därefter låta rummen skapas inom dessa
   ytor?" Hör ihop med F (rummet lever innanför väggarna) och med att rumssteget visas utan väggar, där en delning
   mellan rum och balkong inte går att se eller göra.
+- **M. Dela rum i rumssteget (Carl 19 okt ~10:25, tre skärmbilder):** "jättesvårt att dela rummet i det här stadiet".
+  Delningslinjen fäster inte på rummets kontur: den slutar en bit innanför (röda punkter, "87 mm" kvar till kanten),
+  så Rum 4 (sovrum + balkong) går inte att skära av. Carl: Dela rum ska snäppa till rummets mörkblå konturlinjer och
+  skära rummet från kanten där man först klickar till kanten där linjen slutar. Hör ihop med L: i rumssteget finns inga
+  väggar att dela längs. Processen är INTE omgjord till väggar först (rum → väggar → inredning gäller fortfarande).
