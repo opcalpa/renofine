@@ -13,6 +13,32 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: picture-import-held-out-scoreboard-2026-10-19
+status: todo
+priority: P0
+tags: [floorplanner, import, bildvägen, eval, pelare-smart, fable-beslut, carl-request]
+created: 2026-10-19
+---
+## Bildvägen mäts mot hus vi inte byggt för: held-out, facit för öppningar, resultattavla
+
+Carl 19 okt: "känns som att vi kanske optimerar för just 1 sorts råkälla bild … vi måste ha en reell process som leder
+oss närmre och närmre dom 100 %". **Beslut (omdömesmodellen 19 okt):** att borra i en råkälla tills den sitter är rätt
+start; felet är att ingen mätning säger hur mycket som följer med till nästa hus. Alla tre mäklarbilder är samma hus
+(Killinge), och facit finns bara för rumsnamn och m², så dörrar/fönster/trappor/murstockar har ingen grind alls
+("dörrar 1 → 5" var kryss i ett överlägg, inte rätt mot facit). Trösklarna (RIDGE 15, PLAN_UNION 0,2, dörräckvidd
+300 mm, 2,5 väggtjocklekar) sattes mot en bild: där gömmer sig överanpassningen.
+**Process, i ordning (före trappor i bildvägen och inredning ur mäklarbild):**
+1. **Held-out först, kod sedan:** 10 mäklarplaner från olika mäklare/ritstilar (Diakrit-renderade, platta svartvita,
+   möbler i färg, en handritad). Kör dagens kod en gång, rör ingen kod förrän siffrorna finns.
+2. **Tunt facit** per bild: rum, total yta, antal dörrar, antal fönster, trappa ja/nej, murstock ja/nej (~10 min/bild).
+3. **Resultattavla i repot:** datum, commit, siffror per korpus (dev / held-out / säljplaner / skisser).
+4. **Rotation:** en held-out-bild som faller flyttas in i utvecklingsmängden, en ny held-out läggs till.
+5. **Trösklar:** en konstant satt mot en bild får bildens namn i kommentaren och bekräftas av en andra innan den shippas.
+**Beslut efter held-out-körningen:** överföring > hälften av rum och dörrar rätt utan justering ⇒ fortsätt med regler.
+Sämre ⇒ ändra arbetsdelningen: synmodellen ger även dörrar/fönster som pixelrutor (som namnen i dag), vår geometri
+snäpper dem till väggarna; modellen tar stilvariationen, koden precisionen.
+**Väntar på Carl:** de tio held-out-bilderna (Hemnet-skärmbilder i en mapp räcker).
+---
 id: library-stairs-and-recurring-objects-2026-10-19
 status: doing
 priority: P1
