@@ -293,34 +293,23 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
 
       {/* Dimension labels on wall centerlines */}
       {showDimensions &&
-        graph.outlines.map((outline) => {
-          const wall = wallById.get(outline.wallId);
-          // A room boundary is no wall to measure.
-          if (!wall || isBoundary(wall)) return null;
-          const c = wall.coordinates as LineCoordinates;
-          const length = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
-          if (length * zoom < 40) return null; // too small to label
-          const midX = (c.x1 + c.x2) / 2;
-          const midY = (c.y1 + c.y2) / 2;
-          let angle = (Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI;
-          if (angle > 90 || angle < -90) angle += 180; // keep text upright
+        dimensionLabels(graph.outlines.map((o) => wallById.get(o.wallId)).filter((w): w is FloorMapShape => !!w && !isBoundary(w)), zoom).map((d) => (
           // Clickable (name="dim:<wallId>") — the select tool opens an inline
           // length editor; typing a new value moves the wall's freer endpoint.
-          return (
-            <Text
-              key={`dim-${outline.wallId}`}
-              name={`dim:${outline.wallId}`}
-              x={midX}
-              y={midY}
-              offsetY={14 / zoom}
-              text={formatWorldAsMm(length)}
-              fontSize={11 / zoom}
-              fill="#374151"
-              rotation={angle}
-              perfectDrawEnabled={false}
-            />
-          );
-        })}
+          <Text
+            key={`dim-${d.wallId}`}
+            name={`dim:${d.wallId}`}
+            x={d.x}
+            y={d.y}
+            offsetX={d.width / 2}
+            offsetY={14 / zoom}
+            text={d.text}
+            fontSize={DIM_FONT_PX / zoom}
+            fill="#374151"
+            rotation={d.angle}
+            perfectDrawEnabled={false}
+          />
+        ))}
 
       {/* Per-wall finish labels (P2): the surface instruction from the wall
           view — material · colour code — readable on the plan itself. */}
@@ -357,3 +346,40 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
     </>
   );
 };
+
+/** Dimension text size on screen, px; a character is about this share of it wide. */
+const DIM_FONT_PX = 11;
+const DIM_CHAR = 0.6;
+
+/**
+ * Which walls get their length written, and where: centred on the wall, never longer than the wall
+ * itself and never over another wall's figure (short pieces in a row stacked "2 386 02 mm", blind
+ * review 19 okt). The longer wall wins a clash; the shorter one is read off its neighbours.
+ */
+function dimensionLabels(walls: FloorMapShape[], zoom: number) {
+  const items = walls.map((wall) => {
+    const c = wall.coordinates as LineCoordinates;
+    const length = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+    const text = formatWorldAsMm(length);
+    let angle = (Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI;
+    if (angle > 90 || angle < -90) angle += 180; // keep text upright
+    const width = (text.length * DIM_CHAR * DIM_FONT_PX) / zoom;
+    return { wallId: wall.id, x: (c.x1 + c.x2) / 2, y: (c.y1 + c.y2) / 2, length, text, angle, width };
+  });
+  const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  const out: typeof items = [];
+  for (const d of [...items].sort((a, b) => b.length - a.length)) {
+    if (d.length * zoom < 40 || d.width > 0.9 * d.length) continue; // too small to label
+    // The text's box, rotated about the wall's middle, as the box around it.
+    const r = (d.angle * Math.PI) / 180, h = (DIM_FONT_PX + 4) / zoom, off = 14 / zoom;
+    const corners = [[-d.width / 2, -off], [d.width / 2, -off], [-d.width / 2, -off + h], [d.width / 2, -off + h]].map(([u, v]) => ({
+      x: d.x + u * Math.cos(r) - v * Math.sin(r),
+      y: d.y + u * Math.sin(r) + v * Math.cos(r),
+    }));
+    const box = { x0: Math.min(...corners.map((p) => p.x)), y0: Math.min(...corners.map((p) => p.y)), x1: Math.max(...corners.map((p) => p.x)), y1: Math.max(...corners.map((p) => p.y)) };
+    if (placed.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) continue;
+    placed.push(box);
+    out.push(d);
+  }
+  return out;
+}
