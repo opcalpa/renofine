@@ -2026,6 +2026,7 @@
       "manualLabel": "suelo formado a mano"
     },
     "drawingImport": {
+      "writtenOff": "La superficie no coincide: prueba otra escala abajo, o colócalo y corrige las habitaciones en el plano.",
       "wallIn": "La pared hacia el {{direction}} en {{room}}, {{mm}} mm",
       "wallOff": "(difiere {{off}} %)",
       "openThisWall": "Abrirla",

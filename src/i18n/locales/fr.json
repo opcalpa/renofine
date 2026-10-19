@@ -2026,6 +2026,7 @@
       "manualLabel": "sol formé à la main"
     },
     "drawingImport": {
+      "writtenOff": "La surface ne correspond pas : essaie une autre échelle ci-dessous, ou place le plan et corrige les pièces.",
       "wallIn": "Le mur côté {{direction}} dans {{room}}, {{mm}} mm",
       "wallOff": "(écart {{off}} %)",
       "openThisWall": "L’ouvrir",

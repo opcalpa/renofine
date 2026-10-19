@@ -3120,7 +3120,7 @@
       "title": "Choose a drawing from the project's files",
       "description": "Placed under the canvas to trace on. Set the scale afterwards with Calibrate scale.",
       "root": "Project root",
-      "empty": "No images or PDFs in the project yet. Upload a drawing under Files first.",
+      "empty": "The project has no drawings yet. Upload one from your computer with the button above.",
       "pagePrompt": "\"{{name}}\" has {{count}} pages. Which one do you want?",
       "pageTitle": "Which page?",
       "page": "Page {{page}}",
@@ -3388,6 +3388,7 @@
       "manualLabel": "floor shaped by hand"
     },
     "drawingImport": {
+      "writtenOff": "The area does not match: try another scale below, or place it and correct the rooms on the plan.",
       "wallIn": "The {{direction}} wall in {{room}}, {{mm}} mm",
       "wallOff": "({{off}} % off)",
       "openThisWall": "Open it",

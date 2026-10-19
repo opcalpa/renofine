@@ -284,7 +284,7 @@ export const UnderlayPicker = ({
               ? t('floormap.underlayPicker.emptyPdf', 'Inga PDF:er i projektet ännu.')
               : t(
                   'floormap.underlayPicker.empty',
-                  'Inga bilder eller PDF:er i projektet ännu. Ladda upp en ritning under Filer först.'
+                  'Projektet har inga ritningar ännu. Ladda upp en från datorn med knappen ovanför.'
                 )}
           </p>
         ) : (

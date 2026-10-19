@@ -2479,7 +2479,7 @@
       "title": "Välj ritning ur projektets filer",
       "description": "Läggs under canvasen att kalkera på. Sätt skalan efteråt med Kalibrera skala.",
       "root": "Projektets rot",
-      "empty": "Inga bilder eller PDF:er i projektet ännu. Ladda upp en ritning under Filer först.",
+      "empty": "Projektet har inga ritningar ännu. Ladda upp en från datorn med knappen ovanför.",
       "pagePrompt": "\"{{name}}\" har {{count}} sidor. Vilken vill du lägga in?",
       "pageTitle": "Vilken sida?",
       "page": "Sida {{page}}",
@@ -2747,6 +2747,7 @@
       "manualLabel": "golvet format för hand"
     },
     "drawingImport": {
+      "writtenOff": "Ytan stämmer inte: pröva en annan skala nedan, eller lägg in och rätta rummen på planen.",
       "wallIn": "Väggen åt {{direction}} i {{room}}, {{mm}} mm",
       "wallOff": "(skiljer {{off}} %)",
       "openThisWall": "Öppna den",

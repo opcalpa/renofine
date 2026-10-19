@@ -101,6 +101,8 @@ const MIN_LINES = 20;
 const SURE_FIT = 0.8;
 /** This well, it is the same plan read again. */
 const SAME_PLAN_FIT = 0.95;
+/** Found and written area this far apart: the dialog says so and points at the scale. */
+const AREA_MISMATCH = 0.15;
 
 const m2 = (mm2: number) => Math.round(mm2);
 
@@ -504,6 +506,8 @@ export const VectorImportDialog = ({
                 : t('floormap.drawingImport.planNoScale', 'Jag hittar inga rum vid de vanliga skalorna. Välj skala själv om det är en arkitektritning.')}
               {suggestion && writtenM2 &&
                 ` ${t('floormap.drawingImport.written', 'Ritningen säger {{written}} m².', { written: Math.round(writtenM2) })}`}
+              {suggestion && writtenM2 && Math.abs(suggestion.totalM2 - writtenM2) / writtenM2 > AREA_MISMATCH &&
+                ` ${t('floormap.drawingImport.writtenOff', 'Ytan stämmer inte: pröva en annan skala nedan, eller lägg in och rätta rummen på planen.')}`}
               {overlay &&
                 ` ${t('floormap.drawingImport.fits', 'Den passar planen du redan har till {{fit}} %.', { fit: Math.round(overlay.fit * 100) })}`}
             </p>

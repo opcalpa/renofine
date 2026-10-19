@@ -2026,6 +2026,7 @@
       "manualLabel": "Boden von Hand geformt"
     },
     "drawingImport": {
+      "writtenOff": "Die Fläche stimmt nicht: probiere unten einen anderen Maßstab oder füge ein und korrigiere die Räume im Plan.",
       "wallIn": "Die Wand nach {{direction}} in {{room}}, {{mm}} mm",
       "wallOff": "({{off}} % Abweichung)",
       "openThisWall": "Öffnen",
