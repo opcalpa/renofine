@@ -41,6 +41,7 @@ import { WallsLayer } from './render/WallsLayer';
 import { DimensionChainLayer } from './render/DimensionChainLayer';
 import { LegacyShapesLayer } from './render/LegacyShapesLayer';
 import { RoomVertexGrips } from './render/RoomVertexGrips';
+import { KeyboardShortcutsDialog } from './KeyboardShortcutsDialog';
 import { ObjectsLayer } from './render/ObjectsLayer';
 import { OpeningsLayer } from './render/OpeningsLayer';
 import { OverlayLayer } from './render/OverlayLayer';
@@ -631,6 +632,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       <ZoomCluster containerSize={size} />
       <LegendDock />
       {!isReadOnly && <LayersPanel />}
+      <KeyboardShortcutsDialog />
       {!isReadOnly && <FloatingSelectionToolbar />}
       {!isReadOnly && <WallLengthEditor />}
       {!isReadOnly && <CalibrationEditor />}

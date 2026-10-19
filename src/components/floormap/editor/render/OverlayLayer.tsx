@@ -332,6 +332,8 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
           fill="rgba(37, 99, 235, 0.08)"
           stroke="#2563eb"
           strokeWidth={px(1)}
+          // Right to left selects what the box touches (crossing): dashed, as in every CAD program.
+          dash={marquee.end.x < marquee.start.x ? [px(5), px(3)] : undefined}
           perfectDrawEnabled={false}
         />
       )}

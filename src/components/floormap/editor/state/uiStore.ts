@@ -92,6 +92,8 @@ interface EditorUiState {
   roomPanelZoneId: string | null;
   /** A pointer gesture (move, resize, rotate) is in progress: overlays that would cover it hide. */
   gestureActive: boolean;
+  /** The "?" dialog with the keys the editor listens to. */
+  shortcutsOpen: boolean;
   /** Ghost preview while placing an opening on a wall. */
   openingGhost: { rect: Point[]; valid: boolean } | null;
   /** Laid-down measure-tool distances (cleared when the tool deactivates). */
@@ -172,6 +174,7 @@ interface EditorUiState {
   setMultiDetailsOpen: (open: boolean) => void;
   setWorktopDetailsIds: (ids: string[] | null) => void;
   setGestureActive: (active: boolean) => void;
+  setShortcutsOpen: (open: boolean) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
   setCalibration: (c: Calibration | null) => void;
@@ -214,6 +217,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   worktopDetailsIds: null,
   roomPanelZoneId: null,
   gestureActive: false,
+  shortcutsOpen: false,
   openingGhost: null,
   measurements: [],
   calibration: null,
@@ -270,6 +274,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setOpeningDetailsId: (id) =>
     set(id ? { openingDetailsId: id, objectDetailsId: null, wallDetailsId: null, roomPanelId: null, roomPanelZoneId: null, worktopDetailsIds: null } : { openingDetailsId: null }),
   setGestureActive: (active) => set({ gestureActive: active }),
+  setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
   setOpeningGhost: (g) => set({ openingGhost: g }),
   setMeasurements: (m) => set({ measurements: m }),
   setCalibration: (c) => set({ calibration: c }),

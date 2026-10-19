@@ -13588,7 +13588,7 @@ rivningsposten räknas ur ritningen i stället för att gissas.
 
 ---
 id: planner-cad-basics-polish
-status: todo
+status: doing
 priority: P2
 tags: [floorplanner, snäpp, markering, kortkommandon, pelare-basal, carl-request]
 created: 2026-10-13
@@ -13622,6 +13622,17 @@ rad, väggvy per rum, fördela jämnt). Det som saknas är små saker som var f�
 CAD-verktyg men för en köks-/badrumsfirma täcker "Överskåp över raden" och "fördela jämnt" samma behov.
 
 **End user:** den som kommer från AutoCAD eller SketchUp känner igen sig direkt och slipper leta.
+
+**Natt 19 okt, fem gjorda:** (1) en ruta dragen höger→vänster (crossing) är streckad, vänster→höger heldragen, samma
+blå. (2) mittknappen panorerar i alla verktyg (ToolController, ingen autoscroll, inget ritas). (3) + och − zoomar
+runt mitten, 0 visar hela planen (samma gränser som hjulet). (4) el byter typ inom sin familj: uttag ⇄ dubbel/USB/
+data/TV, strömbrytare ⇄ dimmer, taklampa ⇄ vägglampa/downlight/spot/skena, och tar den nya typens storlek
+(`objectRetype.ts`; ventilation finns inte i biblioteket, radiatorn har ingen familj). (5) `?` öppnar Kortkommandon
+(ny `editor/KeyboardShortcutsDialog.tsx` med de tangenter editorn faktiskt lyssnar på; gamla döda filen borttagen).
+Hittat på vägen: Esc inne i en dialog fångades av planeraren och stängde inte dialogen; nu går Esc till dialogen.
+e2e `planner-cad-basics` 2/2 (mittknappen med väggverktyget aktivt, zoomtangenterna, ?-dialogen), unit 370 (4 nya),
+golden 49/49 (ett första försök som lät dialoger äga alla tangenter tog Cmd+D från detaljpanelen: två röda, backat
+till bara Esc). Ej: hover-markering, snäppmarkörer med form, M-ombindning, markera likadana, täcksidor.
 
 ---
 id: planner-user-test-2026-10-14

@@ -29,6 +29,7 @@ import { execute } from '../core/commands';
 import { mmToWorld } from '../core/units';
 import { copySelection, cutSelection, pasteClipboard } from '../core/clipboard';
 import { RoomSplitTool } from './RoomSplitTool';
+import { calculateFitToContent } from '../../canvas/utils/fitToContent';
 
 /** True if the Konva node (or an ancestor) is a resize Transformer / its anchor. */
 function isTransformerNode(node: Konva.Node | null | undefined): boolean {
@@ -59,6 +60,29 @@ function wallBodyAt(p: { x: number; y: number }, shapes: FloorMapShape[], zoom: 
   return null;
 }
 
+/** One + or − press zooms this much, about the middle of the canvas. */
+const KEY_ZOOM_STEP = 1.25;
+/** The wheel's limits (EditorCanvas). */
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 8;
+
+function zoomByKey(key: string): void {
+  const store = useFloorMapStore.getState();
+  const canvas = document.querySelector<HTMLElement>('[data-testid="editor-v2-canvas"]');
+  if (!canvas) return;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const { zoom, panX, panY } = store.viewState;
+  if (key === '0') {
+    const onPlan = store.shapes.filter((s) => !s.hidden && (s.planId === store.currentPlanId || !s.planId));
+    const fitted = calculateFitToContent(onPlan, w, h);
+    if (fitted) store.setViewState(fitted);
+    return;
+  }
+  const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, key === '-' ? zoom / KEY_ZOOM_STEP : zoom * KEY_ZOOM_STEP));
+  const cx = w / 2, cy = h / 2;
+  store.setViewState({ zoom: next, panX: cx - ((cx - panX) / zoom) * next, panY: cy - ((cy - panY) / zoom) * next });
+}
+
 /** The browser's double-click window. */
 const DOUBLE_CLICK_WINDOW_MS = 400;
 
@@ -66,6 +90,8 @@ export class ToolController {
   private tools: Map<string, BaseTool> = new Map();
   private active: BaseTool;
   private spacePan: { previous: BaseTool } | null = null;
+  /** The middle button held: pans in any tool, as in every CAD program. */
+  private middlePan: { last: { x: number; y: number } } | null = null;
   /** While a resize-handle drag is in flight, the tool layer stays out of it. */
   private transformerGesture = false;
   private pressed = false;
@@ -167,6 +193,11 @@ export class ToolController {
     // the pointerdown so the compat mousedown's default action (moving focus
     // to the page body) doesn't immediately blur-close that editor.
     if (event.hitName?.startsWith('dim:')) e.evt.preventDefault();
+    if (event.button === 1) {
+      e.evt.preventDefault(); // no autoscroll
+      this.middlePan = { last: event.screen };
+      return;
+    }
     this.pressed = true;
     this.active.onPointerDown(event);
   }
@@ -184,10 +215,24 @@ export class ToolController {
   onPointerMove(e: KonvaEventObject<MouseEvent | PointerEvent>, stage: Konva.Stage): void {
     if (this.transformerGesture) return;
     const event = this.toEvent(e, stage);
-    if (event) this.active.onPointerMove(event);
+    if (!event) return;
+    if (this.middlePan) {
+      const store = useFloorMapStore.getState();
+      store.setViewState({
+        panX: store.viewState.panX + (event.screen.x - this.middlePan.last.x),
+        panY: store.viewState.panY + (event.screen.y - this.middlePan.last.y),
+      });
+      this.middlePan.last = event.screen;
+      return;
+    }
+    this.active.onPointerMove(event);
   }
 
   onPointerUp(e: KonvaEventObject<MouseEvent | PointerEvent>, stage: Konva.Stage): void {
+    if (this.middlePan) {
+      this.middlePan = null;
+      return;
+    }
     this.pressed = false;
     if (this.transformerGesture) {
       this.transformerGesture = false;
@@ -217,6 +262,8 @@ export class ToolController {
     const target = e.target as HTMLElement | null;
     if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return false;
     if (target?.isContentEditable) return false;
+    // Esc inside a dialog closes the dialog (panels with focus keep Cmd+D and the rest).
+    if (e.key === 'Escape' && target?.closest?.('[role="dialog"], [role="alertdialog"]')) return false;
 
     const store = useFloorMapStore.getState();
     const mod = e.metaKey || e.ctrlKey;
@@ -270,6 +317,18 @@ export class ToolController {
     // Active tool gets first go at everything else.
     if (this.active.onKeyDown(e)) return true;
     if ((e.key === 'Tab' || e.key === 'Enter') && this.busy()) return true;
+
+    // The keys, and the view: + − zoom about the middle, 0 shows the whole plan.
+    if (!mod && !e.altKey) {
+      if (e.key === '?') {
+        useEditorUiStore.getState().setShortcutsOpen(true);
+        return true;
+      }
+      if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '0') {
+        zoomByKey(e.key);
+        return true;
+      }
+    }
 
     // One-key tool shortcuts
     if (!mod && !e.altKey) {
