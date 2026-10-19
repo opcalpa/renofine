@@ -405,7 +405,13 @@ const ProjectDetail = () => {
   }, [searchParams, project?.id, setSearchParams]);
 
   // Sync ?tab=, ?subtab=, ?section=, and ?entityId= search params (handles navigation from notifications, etc.)
+  // Only a CHANGED URL is followed: re-running on a tab change read the old ?tab= before the new one landed
+  // and bounced the change back (blind review 19 okt: the floor planner's Tillbaka needed two clicks).
+  const followedSearch = useRef<string | null>(null);
   useEffect(() => {
+    const search = searchParams.toString();
+    if (search === followedSearch.current) return;
+    followedSearch.current = search;
     const tabParam = searchParams.get("tab");
     const subtabParam = searchParams.get("subtab");
     const sectionParam = searchParams.get("section");
