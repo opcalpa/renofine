@@ -22,6 +22,10 @@
 
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
+import { removeFloorGrid } from './floorGrid.ts';
+
+/** The widest floor tile looked for is at least this many pixels apart. */
+const MIN_TILE_PX = 6;
 import { traceOutline, type Point } from '../vectorPlan/rooms.ts';
 import { OUTSIDE, clusters, findUnnamedRooms, growPocketsIntoUnclaimed, liftNamesOffFurniture, neighbours, seedsOutOfPockets, splitAtNecks, type RegionName } from './regions.ts';
 
@@ -224,6 +228,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // Ink, with a 1-px bridge over hairline breaks in a pen stroke.
   const ink = new Uint8Array(N);
   for (let i = 0; i < N; i++) ink[i] = gray[i] < thr ? 1 : 0;
+  removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
