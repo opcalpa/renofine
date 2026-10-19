@@ -1,0 +1,53 @@
+/**
+ * The room names of a drawing whose text is line work, read by a vision model.
+ *
+ * Only on the user's yes in the import dialog: this is the one step of the
+ * vector import that sends anything away. The page is rendered, sent to the
+ * `read-plan-names` edge function, and each name comes back as a label in the
+ * same page units as the text layer would have given, so the import names its
+ * rooms exactly as it does for a drawing with text.
+ */
+
+import { supabase } from '@/integrations/supabase/client';
+import { rasterizePdfPage } from '@/lib/pdfRaster';
+import type { RoomLabel } from './labels.ts';
+
+/** Sonnet placed every label of an A1 sheet on its words at this size (19 Oct). */
+const LONG_SIDE = 2400;
+
+interface PlanName {
+  name: string;
+  x: number;
+  y: number;
+}
+
+const toBase64 = (bytes: Uint8Array) => {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+
+/** Pixel centres → the page's units (the lines' width and height), y down in both. */
+export function namesToLabels(names: PlanName[], image: { width: number; height: number }, page: { width: number; height: number }): RoomLabel[] {
+  const kx = page.width / image.width;
+  const ky = page.height / image.height;
+  return names.map((n) => ({ text: n.name, x: n.x * kx, y: n.y * ky }));
+}
+
+export async function readNamesWithAI(
+  bytes: Uint8Array,
+  name: string,
+  pageNumber: number,
+  page: { width: number; height: number },
+): Promise<RoomLabel[]> {
+  const raster = await rasterizePdfPage(new File([bytes.slice()], name, { type: 'application/pdf' }), pageNumber, { longSide: LONG_SIDE });
+  if (!raster) throw new Error('The page could not be rendered');
+  const bitmap = await createImageBitmap(raster.file);
+  const image = { width: bitmap.width, height: bitmap.height };
+  bitmap.close();
+  const { data, error } = await supabase.functions.invoke('read-plan-names', {
+    body: { image: toBase64(new Uint8Array(await raster.file.arrayBuffer())), ...image },
+  });
+  if (error) throw error;
+  return namesToLabels((data?.names ?? []) as PlanName[], image, page);
+}

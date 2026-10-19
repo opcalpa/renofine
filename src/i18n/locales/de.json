@@ -1938,7 +1938,13 @@
         "balconyNoDoorOutcome": "füge sie dort ein, wo sie ist: Tür in den Werkzeugen, oder ein Fenster zur Balkontür machen"
       },
       "confirmStaged": "{{rooms}} Räume einfügen, die Wände siehst du zuerst",
-      "underlaySkippedStaged": "Die Zeichnung konnte nicht als Ebene unter dem Plan gespeichert werden. Die Räume sind trotzdem eingefügt."
+      "underlaySkippedStaged": "Die Zeichnung konnte nicht als Ebene unter dem Plan gespeichert werden. Die Räume sind trotzdem eingefügt.",
+      "aiNamesAsk": "Die Namen auf der Zeichnung ließen sich nicht lesen, daher haben {{unnamed}} Räume keinen Namen. Soll eine KI sie aus einem Bild der Seite lesen? Die Seite wird dann verschickt (≈ 0,2 Cent).",
+      "aiNamesYes": "Ja, eine KI soll die Namen lesen",
+      "aiNamesReading": "Die KI liest die Namen …",
+      "aiNamesRead": "Die KI hat {{count}} Namen gelesen: {{names}}.",
+      "aiNamesNone": "Die KI hat keine Raumnamen gefunden. Du bekommst stattdessen die Fragen.",
+      "aiNamesFailed": "Die Namen ließen sich gerade nicht lesen. Du bekommst stattdessen die Fragen."
     },
     "layerUploading": "\"{{name}}\" wird als Hintergrund eingefügt…",
     "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",

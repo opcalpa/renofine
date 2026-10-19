@@ -1938,7 +1938,13 @@
         "balconyNoDoorOutcome": "añádela donde está: Puerta en las herramientas, o cambia una ventana a puerta de balcón"
       },
       "confirmStaged": "Añadir {{rooms}} habitaciones, verás primero las paredes",
-      "underlaySkippedStaged": "El dibujo no se pudo guardar como capa bajo el plano. Las habitaciones se añadieron igualmente."
+      "underlaySkippedStaged": "El dibujo no se pudo guardar como capa bajo el plano. Las habitaciones se añadieron igualmente.",
+      "aiNamesAsk": "No se pudieron leer los nombres del plano, así que {{unnamed}} habitaciones no tienen nombre. ¿Quieres que una IA los lea de una imagen de la página? La página se envía entonces (≈ 0,2 céntimos).",
+      "aiNamesYes": "Sí, que una IA lea los nombres",
+      "aiNamesReading": "La IA está leyendo los nombres …",
+      "aiNamesRead": "La IA leyó {{count}} nombres: {{names}}.",
+      "aiNamesNone": "La IA no encontró nombres de habitaciones. Recibirás las preguntas en su lugar.",
+      "aiNamesFailed": "No se pudieron leer los nombres ahora. Recibirás las preguntas en su lugar."
     },
     "layerUploading": "Añadiendo \"{{name}}\" como fondo…",
     "lengthTooLong": "{{value}} mm is longer than anything in a home. The largest length is 200 m.",

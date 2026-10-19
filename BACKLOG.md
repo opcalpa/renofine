@@ -16114,3 +16114,13 @@ Lärdom: rör ingen källkod medan en blind granskning kör. Öppna fynd, i ordn
 - M bildvägens primärknapp klipps i den rullande rutan (import-gate-findings 5, kvar).
 - L måttet "6 740" över köksbänken och ytan; "Hall 2" när demot redan har en Hall; teckenförklaringen från förra
   importen ligger kvar.
+**Dag 19 okt, punkt 6 gjord (synmodellen, arbetshästen):** en PDF utan textlager där rum blev namnlösa får en ruta i
+importdialogen: "Namnen på ritningen gick inte att läsa, så N rum saknar namn. Vill du att en AI läser dem ur en bild av
+sidan? Sidan skickas då iväg (≈ 2 öre)." [Ja, låt en AI läsa namnen] (kontur, aldrig grön: "Visa på planen" är kvar som
+enda primär). Ja ⇒ sidan renderas (långsida 2400 px), edge-funktionen `read-plan-names` (Sonnet 5.5, pixelruta per
+etikett, `lab:renofine:plan-names`, 5/30 per timme) svarar med namn + läge, klienten räknar om till sidans enheter
+(`vectorPlan/readNamesWithAI.ts`) och lägger dem som etiketter, så rummen namnges som med ett textlager och importen kan
+bli säker (inga frågor). Utan ja skickas ingenting. Mätt på Furusundsgatan Layout (A1): 9 av 9 namn på rätt ord, 3 s,
+~5 000 tokens in. Haiku 4.5 prövad och förkastad (rutor i nedskalade pixlar, läste en ugn som rum). DEPLOYAD.
+e2e `planner-import-ai-names` 2/2 (mockad funktion; fixturen `vektorplan-tre-rum-utan-text.pdf` = tre-rum med textblocken
+borttagna). Kvar: bildvägen (överlämning till bild) använder inte AI-namnen än.

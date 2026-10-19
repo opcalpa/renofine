@@ -2617,7 +2617,13 @@
       },
       "beside": "Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.",
       "confirmStaged": "Lägg in {{rooms}} rum, väggarna får du se först",
-      "underlaySkippedStaged": "Ritningen kunde inte sparas som lager under planen. Rummen är inlagda ändå."
+      "underlaySkippedStaged": "Ritningen kunde inte sparas som lager under planen. Rummen är inlagda ändå.",
+      "aiNamesAsk": "Namnen på ritningen gick inte att läsa, så {{unnamed}} rum saknar namn. Vill du att en AI läser dem ur en bild av sidan? Sidan skickas då iväg (≈ 2 öre).",
+      "aiNamesYes": "Ja, låt en AI läsa namnen",
+      "aiNamesReading": "AI:n läser namnen …",
+      "aiNamesRead": "AI:n läste {{count}} namn: {{names}}.",
+      "aiNamesNone": "AI:n hittade inga rumsnamn på sidan. Du får frågorna i stället.",
+      "aiNamesFailed": "Namnen gick inte att läsa just nu. Du får frågorna i stället."
     },
     "finish": {
       "floor": "Golv",

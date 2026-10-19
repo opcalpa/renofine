@@ -37,6 +37,7 @@ import {
 import { cn } from '@/lib/utils';
 import { rasterizePdfPage } from '@/lib/pdfRaster';
 import { readVectorPage, type VectorPage } from '@/lib/vectorPlan/readPdfPage';
+import { readNamesWithAI } from '@/lib/vectorPlan/readNamesWithAI';
 import { classifySheet, type SheetKind } from '@/lib/vectorPlan/sheetKind';
 import {
   CANDIDATE_SCALES,
@@ -141,6 +142,8 @@ export const VectorImportDialog = ({
   const [handover, setHandover] = useState<{ found: number; written: number } | null>(null);
   /** The flat's area as the sheet or file name states it: the yardstick for the gate and for confidence. */
   const [writtenM2, setWrittenM2] = useState<number | null>(null);
+  // The names drawn as lines, read by a vision model on the user's yes: what it found, or that it is reading.
+  const [aiNames, setAiNames] = useState<{ reading: boolean; found: string[] | null }>({ reading: false, found: null });
   // A home dropped on top of another drawing is two homes on one plan: start a
   // new plan by default whenever the current one already holds something.
   const [inNewPlan, setInNewPlan] = useState(false);
@@ -178,6 +181,7 @@ export const VectorImportDialog = ({
     setReadingPicture(false);
     setHandover(null);
     setWrittenM2(null);
+    setAiNames({ reading: false, found: null });
     if (!source) return;
     let cancelled = false;
     let run: ScaleRun | null = null;
@@ -276,16 +280,37 @@ export const VectorImportDialog = ({
     });
   }, [candidate, page, preview]);
   // Sure of itself (every room named off the sheet, area near the written one): one sweep. Otherwise stage by stage.
+  const indoor = useMemo(() => {
+    if (!candidate || !preview) return null;
+    const rooms = candidate.result.rooms.map((room, i) => ({ room, i })).filter(({ room }) => room.kind !== 'balcony');
+    return { rooms, named: rooms.filter(({ room, i }) => preview.names[i] !== roomFallbackName(i + 1, room.kind)).length };
+  }, [candidate, preview, roomFallbackName]);
   const sure = useMemo(() => {
-    if (!candidate || !preview) return true;
-    const indoor = candidate.result.rooms.map((room, i) => ({ room, i })).filter(({ room }) => room.kind !== 'balcony');
+    if (!indoor) return true;
     return importIsSure({
-      rooms: indoor.length,
-      named: indoor.filter(({ room, i }) => preview.names[i] !== roomFallbackName(i + 1, room.kind)).length,
-      foundM2: indoor.reduce((sum, { room }) => sum + room.areaMm2 / 1e6, 0),
+      rooms: indoor.rooms.length,
+      named: indoor.named,
+      foundM2: indoor.rooms.reduce((sum, { room }) => sum + room.areaMm2 / 1e6, 0),
       writtenM2,
     });
-  }, [candidate, preview, roomFallbackName, writtenM2]);
+  }, [indoor, writtenM2]);
+  // No text on the page at all (an AutoCAD export draws its words as lines) and rooms without a name:
+  // a vision model can read them, but only on a yes, since the page then leaves the computer.
+  const namesUnread = !!page && page.labels.length === 0 && !!indoor && indoor.named < indoor.rooms.length;
+  const readNames = async () => {
+    if (!source || !page) return;
+    setAiNames({ reading: true, found: null });
+    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'ai_names' });
+    try {
+      const labels = await readNamesWithAI(source.bytes, source.name, source.pageNumber, page.lines);
+      setAiNames({ reading: false, found: labels.map((l) => l.text) });
+      if (labels.length) setPage((p) => (p ? { ...p, labels } : p));
+    } catch (error) {
+      console.error('Reading the names with AI failed:', error);
+      setAiNames({ reading: false, found: null });
+      toast.error(t('floormap.vectorImport.aiNamesFailed', 'Namnen gick inte att läsa just nu. Du får frågorna i stället.'));
+    }
+  };
   const overlay = useMemo(() => {
     if (!candidate || !page) return null;
     const { shapes, currentPlanId } = useFloorMapStore.getState();
@@ -513,6 +538,32 @@ export const VectorImportDialog = ({
                 ` ${t('floormap.drawingImport.fits', 'Den passar planen du redan har till {{fit}} %.', { fit: Math.round(overlay.fit * 100) })}`}
             </p>
 
+            {!floorOnly && (namesUnread || aiNames.found) && (
+              <div className="space-y-2 rounded-md border px-3 py-2 text-sm" data-testid="vector-import-ai-names">
+                {aiNames.found ? (
+                  <p>
+                    {aiNames.found.length
+                      ? t('floormap.vectorImport.aiNamesRead', 'AI:n läste {{count}} namn: {{names}}.', { count: aiNames.found.length, names: aiNames.found.join(', ') })
+                      : t('floormap.vectorImport.aiNamesNone', 'AI:n hittade inga rumsnamn på sidan. Du får frågorna i stället.')}
+                  </p>
+                ) : (
+                  <>
+                    <p>
+                      {t('floormap.vectorImport.aiNamesAsk', 'Namnen på ritningen gick inte att läsa, så {{unnamed}} rum saknar namn. Vill du att en AI läser dem ur en bild av sidan? Sidan skickas då iväg (≈ 2 öre).', {
+                        unnamed: indoor ? indoor.rooms.length - indoor.named : 0,
+                      })}
+                    </p>
+                    <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => void readNames()} disabled={aiNames.reading || placing} data-testid="vector-import-ai-names-yes">
+                      {aiNames.reading && <Loader2 className="mr-2 h-3 w-3 animate-spin" />}
+                      {aiNames.reading
+                        ? t('floormap.vectorImport.aiNamesReading', 'AI:n läser namnen …')
+                        : t('floormap.vectorImport.aiNamesYes', 'Ja, låt en AI läsa namnen')}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+
             {suggestion && !otherScale ? (
               <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => setOtherScale(true)} data-testid="vector-import-other-scale">
                 {t('floormap.drawingImport.otherScale', 'Fel skala? Välj en annan')}
@@ -668,7 +719,7 @@ export const VectorImportDialog = ({
                 : t('floormap.drawingImport.asLayerOnly', 'Bara som underlag, jag ritar själv')}
             </Button>
           )}
-          {kind === 'plan' && <Button data-testid="vector-import-confirm" onClick={() => { choseEvent(floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing}>
+          {kind === 'plan' && <Button data-testid="vector-import-confirm" onClick={() => { choseEvent(floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing || aiNames.reading}>
             {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {floorOnly
               ? overlay.elSymbols && !overlay.rooms.length

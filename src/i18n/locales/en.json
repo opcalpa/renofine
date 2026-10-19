@@ -3258,7 +3258,13 @@
       },
       "beside": "The drawing does not match the plan you already have, so it lies beside it instead of on top.",
       "confirmStaged": "Add {{rooms}} rooms, see the walls first",
-      "underlaySkippedStaged": "The drawing could not be saved as a layer under the plan. The rooms are added anyway."
+      "underlaySkippedStaged": "The drawing could not be saved as a layer under the plan. The rooms are added anyway.",
+      "aiNamesAsk": "The names on the drawing could not be read, so {{unnamed}} rooms have no name. Do you want an AI to read them from a picture of the page? The page is then sent away (≈ 0.2 cents).",
+      "aiNamesYes": "Yes, let an AI read the names",
+      "aiNamesReading": "The AI is reading the names …",
+      "aiNamesRead": "The AI read {{count}} names: {{names}}.",
+      "aiNamesNone": "The AI found no room names on the page. You get the questions instead.",
+      "aiNamesFailed": "The names could not be read right now. You get the questions instead."
     },
     "finish": {
       "floor": "Floor",
