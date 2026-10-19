@@ -85,6 +85,10 @@ supabase/
   Inga specialväggar eller specialrum som bara importen kan göra: en öppen spis eller halvrund pelare
   blir ett objekt i biblioteket. En zon är en golvyta som skiljer sig från rummets; rummet har alltid
   sitt eget golv och en zon skapas bara när vi vet varför den finns.
+- **Ett rum lever innanför sina väggar (Carl 2026-10-19).** Rummet går till väggarnas insidor och delas bara där
+  något ritat delar det: en dörr eller öppning med tröskellinje, en osynlig rumsgräns, eller en linje användaren
+  klipper med (Dela rum). Ett glapp i väggen utan tröskellinje är EN yta, så som arkitekten ritade den. Det markerade
+  rummets kontur ritas ovanpå väggarna och fångar aldrig klick.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
