@@ -73,6 +73,15 @@ D: varmvattenberedare (VVB, rund i 3D), bastuaggregat, bastulave; köksö = unde
 **Kvar:** E del 2, trappa och murstock ur importen (pil + steglinjer, svart kvadrat): kräver symboligenkänning i
 vektor- och bildvägen; öppningen i bjälklaget på planet ovan; räcke i 3D; blind granskning "lägg in en trappa upp
 till övervåningen i Killinge Entreplan".
+**E del 2 byggt 19 okt kväll 2 (arbetshästen):** PDF-trappor: `vectorPlan/stairs.ts` (jämnt fördelade lika långa
+parallella steglinjer 200–340 mm isär, 600–1 600 mm långa, ≥ 5, inte korsade av kakelrad; gånglinjens pil ger
+riktningen) ⇒ rak trappa i uppmätt storlek; hatch-borttagningen sparar sina axelräta linjer (`PageLines.stairLines`).
+Trappa och murstock är egna slag i importens bekräftelse. Säljplanerna oförändrade (inga falska), tvillingen 52/53,
+USA-källaren 2 trappor; testplan med trappa i hallen landar rätt i appen. Murstock ur mäklarbild:
+`rasterPlan/solidBlocks.ts`. **Kvar:** trappor i BILDVÄGEN (Killinges steg är svaga grå linjer; rasterlinjer + samma
+detektor gav bara garderobsrader och hatch); L/U ur importen (två lopp blir två raka); radhus 09:s svängda trappa;
+USA A-101:s steglinjer läses inte ut av segmentläsaren alls (annat ritsätt); USA A-102 (källare + tak + grund) läses
+av appen som väggvyer och stannar där.
 
 ---
 id: picture-import-hand-sketches-2026-10-19
@@ -16464,12 +16473,12 @@ golvyta (139,3 m² före och efter). Rättat direkt (0f98bb99): Dela rum syntes 
   riktiga väggar ligger utanför dem. Nästa försök: känn igen TABELLEN (rutnät av axelräta linjer tätt med text, i bladets
   hörn/kant, `annotations.ts`) och ta bort dess linjer före läsningen, inte väggarna efteråt.
 - ✅ (rättat 19 okt) M "Formen är fel" i importfrågan sätter `manualShape` även när man klickar Klar utan att ändra något.
-- M Rumsnumren hoppar ("11 rum" men Rum 17/18); korridoren blev Rum 7 (2,3 m², tvättnischen) + Rum 17 (10,3 m²) i
+- ✅ (rättat 19 okt kväll, fb91a539: lägsta lediga numret på planen, i importen och väggsteget) M Rumsnumren hoppar ("11 rum" men Rum 17/18); korridoren blev Rum 7 (2,3 m², tvättnischen) + Rum 17 (10,3 m²) i
   väggsteget; Hall 1 och korridoren frågades aldrig om namn.
 - M Namnförslag: "Hall" för två sovrum, "Kök" för vardagsrummet.
 - M Rum 1 har en tunn spik ned i korridoren; badrummets kontur under väggen ovanför badkaret, sned underkant.
-- M Måttetiketter staplas på varandra ("2 386 02 mm"); "Balkong 2"-etiketten ligger på en väggstump och en dörrbåge.
-- M Språkblandning: "Rum 18" i panelen, "Room 18" på ritytan (engelsk webbläsare).
+- ✅ delvis (2c8d5fb1: måtten centrerade, aldrig över varandra; krock mått/rumsetikett kvar) M Måttetiketter staplas på varandra ("2 386 02 mm"); "Balkong 2"-etiketten ligger på en väggstump och en dörrbåge.
+- ✅ (rättat 19 okt kväll, fb91a539: panelen visar Rum N på läsarens språk) M Språkblandning: "Rum 18" i panelen, "Room 18" på ritytan (engelsk webbläsare).
 - L Vägen in: "Planning"-fliken finns inte, tipset säger "Drawing" men menyn "Floor Plan"; "Ladda upp en ritning" är bara
   en ikon; AI-rutan säger att namnen inte gick att läsa fast ritningen har VARDAGSRUM/KÖK (det är linjer, inte text).
 - L Importen i demot hamnar bredvid demots lägenhet och golvytan blir 139 m² mot dialogens 88.
@@ -16543,3 +16552,22 @@ ställen. Rättat direkt: knappen heter "Hämta rummen ur bilden" (var "Rita av 
 påminns i en toast med "Sätt skalan" efter inlägget. Kvar: ritverktyget är gömt bakom pilen vid Space (klick på Space
 ger rumslistan); uppladdningsikonen saknar text tills hovring; "Inget nu, jag ritar själv" ligger närmast; demots egna
 rum ligger kvar bredvid importen; mått- och rumsetiketter staplas (eget kort).
+**Byggt 19 okt kväll 2 (arbetshästen, 7 commits 58726a41..2c8d5fb1, lokalt):**
+- **Mappimporten** (`ingestProjectFolder`): planbilden/plan-PDF:en går inte längre till gpt-4o. Vid inläsningen läses bara
+  rumsnamnen (`read-plan-names`, ett anrop) till utkastet; ritningen får en egen plan (`services/planFromDrawing.ts`,
+  `viewSettings.pendingDrawing`) som planeraren lämnar till "Ladda upp en ritning" första gången den öppnas (bild ⇒
+  bildläsaren, PDF ⇒ linjeläsaren). Importgranskningens "Hämta rummen ur ritningen" använder filen där den ligger i Filer.
+  Prövat i appen (Pro-testkontot): Killinge-planen öppnas, dialogen kommer själv, 7 rum, markeringen rensas.
+  Cowork-brief (bara en ägare med riktig mapp kan gå vägen): "släpp din husmapp med mäklarbilden på ett nytt projekt och
+  berätta vad du fick i planritaren".
+- **Altandörren blir dörr** (`windowGaps.ts` `swingBeside`): en lucka med dörrblad + slagbåge är dörr, inte glas.
+- **Innerdörrar** (`rasterPlan/doorGaps.ts`): dörröppning i tjock vägg mellan två rum = dörr rakt i väggen; fönster med
+  rum på båda sidor = dörr; öppen dörr med båge stängs före växningen (entrén: dörr och fönster i samma öppning delas
+  vid bågens bredd). Killinge Entreplan dörrar 1 → 5, Syplats 8,8 → 13,1 m²; säljplaner 0 → 1–5 dörrar; s2 0 → 13.
+- **Murstocken** (`rasterPlan/solidBlocks.ts`): massiv svart ruta i väggarna ⇒ bibliotekets murstock (Killinge Entre +
+  Bottenplan), skisserna inga.
+**Kvar (nytt):** i appen saknas väggen mellan Syplats och högra Sovrum och en väggbit vid Sovrum 2:s dörr står snett
+(fanns före dagens ändringar; rumsavstämningen delar Syplats); mått- och rumsetiketter kan krocka (måtten sinsemellan
+rättat); e2e `planner-import-one-door` "en bild i en PDF" faller sedan bildvägen (lagret läses med "Failed to fetch"
+under testets låtsade lagring, föll redan före 19 okt kväll); trappor i bildvägen (se trappkortet).
+
