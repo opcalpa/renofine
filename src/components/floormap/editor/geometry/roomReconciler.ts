@@ -15,6 +15,7 @@ import { useFloorMapStore } from '../../store';
 import { Patch, makeUpdatePatch } from '../core/patches';
 import { getBridgedFaces, getWallGraph, Face } from './wallGraph';
 import { worldToMm } from '../core/units';
+import { freeRoomNumbers } from '../../utils/roomName';
 
 interface Point {
   x: number;
@@ -238,7 +239,7 @@ export function buildRoomReconcilePatches(
   }
 
   // Split: a new loop inside a room's old outline is the other half of it.
-  let roomCounter = rooms.length;
+  const nextNumber = freeRoomNumbers(rooms.map((r) => r.name));
   for (const face of faces) {
     if (roomOfFace.has(face) || contested.has(face)) continue;
     const innerCentroid = centroidOf(face.inner);
@@ -254,14 +255,13 @@ export function buildRoomReconcilePatches(
         floorZones = moved;
       }
     }
-    roomCounter += 1;
     patches.push({
       op: 'add',
       shape: {
         id,
         type: 'room',
         coordinates: { points: face.inner },
-        name: `Rum ${roomCounter}`,
+        name: `Rum ${nextNumber()}`,
         area: parseFloat(faceAreaM2(face).toFixed(2)),
         planId: planId || undefined,
         ...(parent ? inheritedFloor(parent) : {}),

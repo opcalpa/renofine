@@ -46,6 +46,7 @@ import type { ElKind, ElReading } from '@/lib/vectorPlan/symbols';
 import { countElectrical, electricalShapes, readSheetElectrical } from './electricalImport';
 import i18n from '@/i18n/config';
 import { RAILING_HEIGHT_MM } from '../utils/wallKind';
+import { freeRoomNumbers } from '../utils/roomName';
 import { CLOSE_GAP_MM, roomGap } from './geometry/roomGaps';
 
 const WALL_HEIGHT_MM = 2700;
@@ -131,6 +132,8 @@ export interface VectorImportOptions {
 export interface VectorImportPreview {
   plan: ReturnType<typeof toPlanWalls>;
   names: string[];
+  /** The drawing gave the room no name: it got the next free "Rum N" and the import asks for one. */
+  unnamed: boolean[];
   fixtureKinds: FixtureKind[];
   /** Per room, the floor and zones the hatch gives (empty without a hatch). */
   floors: RoomFloor[];
@@ -155,8 +158,15 @@ export function previewVectorImport(
   const floors = floor ? landFloorLayer(floor.areas, floor.grid, result.rooms, mmPerUnit, labels) : [];
   const roomOutlines = result.rooms.map((r) => r.points);
   const plan = toPlanWalls(result.walls, result.doors, result.passages, roomOutlines, result.fixtures, result.bodies, undefined, roomOutlines.filter((_, i) => result.rooms[i].kind === 'balcony'), result.drawn, result.windows);
-  const names = nameRooms(result.rooms, labels, mmPerUnit, roomFallbackName);
-  const roomNames = names.map((n, i) => (n === roomFallbackName(i + 1) ? undefined : n));
+  const read = nameRooms(result.rooms, labels, mmPerUnit, roomFallbackName);
+  // The reader numbers a nameless room by its own count (Rum 7, Rum 17 among 11 rooms): numbered
+  // again from the lowest free number on the plan, after the rooms already drawn there.
+  const unnamed = read.map((n, i) => result.rooms[i].kind !== 'balcony' && n === roomFallbackName(i + 1));
+  const store = useFloorMapStore.getState();
+  const drawnNames = store.shapes.filter((s) => s.type === 'room' && s.planId === (store.currentPlanId || undefined)).map((s) => s.name);
+  const nextNumber = freeRoomNumbers([...drawnNames, ...read.filter((_, i) => !unnamed[i])]);
+  const names = read.map((n, i) => (unnamed[i] ? roomFallbackName(nextNumber()) : n));
+  const roomNames = names.map((n, i) => (unnamed[i] ? undefined : n));
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
   const fixtureKinds = classifyFixtures(result.fixtures, roomNames, texts).map((c) => c.kind);
   const count = (kind: string) => plan.openings.filter((o) => o.kind === kind).length;
@@ -165,6 +175,7 @@ export function previewVectorImport(
   return {
     plan,
     names,
+    unnamed,
     fixtureKinds,
     floors,
     electrical,
@@ -236,7 +247,7 @@ function planVectorImport(opts: VectorImportOptions) {
   const importId = `vector-import-${Date.now()}`;
   const importName = opts.importName;
 
-  const { plan, names, floors, electrical } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor, opts.lines);
+  const { plan, names, unnamed, floors, electrical } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor, opts.lines);
 
   // Centre the plan (walls + rooms) on the view.
   const xs = [...plan.walls.flatMap((w) => [w.x1, w.x2]), ...result.rooms.flatMap((r) => r.points.map((p) => p.x))];
@@ -280,7 +291,7 @@ function planVectorImport(opts: VectorImportOptions) {
       ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}),
       // The drawing gave no name: the import asks afterwards (import-questions-on-canvas). Not a balcony: its
       // shape already said what it is, and the question offered "WC" for it (blind review 19 okt).
-      ...(room.kind !== 'balcony' && names[i] === opts.roomFallbackName(i + 1, room.kind) ? { importUnnamed: true } : {}),
+      ...(unnamed[i] ? { importUnnamed: true } : {}),
     },
     ...(opts.skipFloors ? {} : floorFields(floors[i], (p) => ({ x: X(p.x), y: Y(p.y) }), importId)),
   }));
@@ -323,7 +334,7 @@ function planVectorImport(opts: VectorImportOptions) {
       ]
     : [];
 
-  const roomNames = names.map((n, i) => (n === opts.roomFallbackName(i + 1) ? undefined : n));
+  const roomNames = names.map((n, i) => (unnamed[i] ? undefined : n));
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));
   const skip = new Set(opts.skipFixtureKinds ?? []);
   /** Furnishings hang on the walls they stand against — only when those walls were kept. */

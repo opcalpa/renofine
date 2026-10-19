@@ -37,6 +37,7 @@ import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSections';
 import type { FloorLayout } from '../canvas/utils/floorPattern';
 import { formatSqm } from '@/components/floormap/utils/units';
+import { displayRoomName } from '../utils/roomName';
 
 const m2 = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} m²`;
 
@@ -122,10 +123,12 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
   };
 
   const roomName = room.name?.trim() || null;
+  // A room the editor numbered ("Rum 6") reads in the reader's language, as on the plan.
+  const shownName = roomName ? displayRoomName(roomName, t) : null;
   const saveName = (typed: string) => {
     setEditingName(false);
     const name = typed.trim();
-    if (!name || name === roomName) return;
+    if (!name || name === roomName || name === shownName) return;
     // A name that tells a type ("Badrum") decides the type again; one that does not keeps it (as the naming dialog does).
     update({ name, metadata: { ...room.metadata, roomType: roomTypeFromName(name) ? undefined : room.metadata?.roomType } });
     if (!room.roomId) return;
@@ -277,11 +280,11 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
   const headerSwatch = zone
     ? { tint: zone.tint ?? null, pattern: (zone.pattern as FloorPatternId) ?? null, material: zone.material ?? null, layout: zone.layout, fill: zone.state === 'newMatching' ? MATCHING_FILL : undefined }
     : { tint: room.surfaceTint ?? null, pattern: (room.surfacePattern as FloorPatternId) ?? null, material: room.surfaceLabel ?? null, layout: room.floorLayout, fill: room.floorState === 'newMatching' ? MATCHING_FILL : undefined };
-  const title = zone ? zoneTitle(zone) : roomName ?? t('floorDetails.unnamed', 'Rum utan namn');
+  const title = zone ? zoneTitle(zone) : shownName ?? t('floorDetails.unnamed', 'Rum utan namn');
   const subtitle = zone
     ? zoneRooms(zone).length > 1
       ? zoneArea(zone)
-      : t('floorDetails.zone.inRoom', 'Zon i {{room}}', { room: roomName ?? t('floorDetails.unnamed', 'Rum utan namn') }) + ` · ${zoneArea(zone)}`
+      : t('floorDetails.zone.inRoom', 'Zon i {{room}}', { room: shownName ?? t('floorDetails.unnamed', 'Rum utan namn') }) + ` · ${zoneArea(zone)}`
     : [room.area ? `${room.metadata?.scaleGuessed ? '≈ ' : ''}${formatSqm(room.area)}` : null, room.floorHeating ? t('floorDetails.heating', 'Golvvärme') : null]
         .filter(Boolean)
         .join(' · ');
@@ -305,7 +308,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
           className="flex items-center gap-1.5 border-b px-4 py-2 text-left text-xs text-gray-600 hover:bg-gray-50"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          {roomName ?? t('floorDetails.unnamed', 'Rum utan namn')}
+          {shownName ?? t('floorDetails.unnamed', 'Rum utan namn')}
         </button>
       )}
       <header className="flex items-start gap-3 border-b px-4 py-3.5">
@@ -316,7 +319,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
           {editingName ? (
             <input
               autoFocus
-              defaultValue={roomName ?? ''}
+              defaultValue={shownName ?? ''}
               placeholder={t('floorDetails.namePlaceholder', 'Rummets namn')}
               aria-label={t('floorDetails.rename', 'Byt namn')}
               onFocus={(e) => e.currentTarget.select()}
@@ -324,7 +327,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
               onKeyDown={(e) => {
                 if (e.key === 'Enter') e.currentTarget.blur();
                 if (e.key === 'Escape') {
-                  e.currentTarget.value = roomName ?? '';
+                  e.currentTarget.value = shownName ?? '';
                   setEditingName(false);
                 }
               }}

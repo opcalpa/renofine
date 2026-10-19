@@ -281,7 +281,7 @@ export const VectorImportDialog = ({
   const indoor = useMemo(() => {
     if (!candidate || !preview) return null;
     const rooms = candidate.result.rooms.map((room, i) => ({ room, i })).filter(({ room }) => room.kind !== 'balcony');
-    return { rooms, named: rooms.filter(({ room, i }) => preview.names[i] !== roomFallbackName(i + 1, room.kind)).length };
+    return { rooms, named: rooms.filter(({ room, i }) => !preview.unnamed[i] && preview.names[i] !== roomFallbackName(i + 1, room.kind)).length };
   }, [candidate, preview, roomFallbackName]);
   const sure = useMemo(() => {
     if (!indoor) return true;
