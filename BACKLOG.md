@@ -16146,3 +16146,14 @@ Carl 19 okt förmiddag, Furusundsgatan (planritning med el-plan), tre skärmbild
    ritas OVANPÅ väggarna. Får inte krocka med att flytta väggar.
 3. **Rumslinjer mot väggar (princip, omdömesmodellen).** Carl gillar att ett rum lever enbart innanför väggarna, utom
    där det kapas av dörrar, osynliga öppningar eller en klippt linje (delade rum).
+4. **Byt namn direkt i infopanelen (arbetshästen).** Klick på rumstiteln överst i infopanelen ("Balkong 2 / 15,5 m²")
+   ska göra den redigerbar, så ett rum döps om utan att leta.
+5. **Klinkergolv i korridoren och det mindre sovrummet (bugg).** Fel golv kom in, och det bekräftades aldrig: golvet har
+   inget eget steg, det följer med rumssteget (`vectorImport.ts:274`, `floorFields` om inte `skipFloors`); stegen är bara
+   rum → väggar → inredning, och "golvzoner"-raden togs bort ur dialogen 19 okt natt. Troligen förvärrat av punkt 1 (det
+   sammanslagna rummet tar ett golv över allt). Beslut: ska golvet bli ett eget steg "Stämmer golvet?" på ritytan?
+6. **Mappen som helhet, den digitala tvillingen (omdömesmodellen, hör ihop med kort `home-twin-from-drawings-2026-10-19`).**
+   Carl: "vi bygger ett verktyg som ska funka universellt, inte bara för Furusundsgatan 14." Hur importeras en mapp med
+   olika sorters ritningar (planritningar för olika lager: golv, el osv., och väggvyer för detaljarbete) i grupp, så att
+   verktyget analyserar hur de hänger ihop, var de kompletterar varandra, och tillsammans bygger tvillingen, så att både
+   väggvyerna och 3D/walkview blir mer korrekta. Testmapp: ~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/.
