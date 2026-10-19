@@ -185,6 +185,9 @@ for (const file of files) {
   const inkless = walls.filter((w, i) => inkShare(img, w, k, openings.filter((o) => o.wallIndex === i), level) < 0.6);
   console.log(`SUMMARY|${base}|${picture.rooms.length}|${picture.rooms.filter((r) => !r.unnamed).length}|${Math.round(total)}|${walls.length}|${inkless.length}|${openings.length}|${picture.scale.source}`);
   console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar (${picture.plan.doors.length} dörrlinjer, ${picture.plan.passages.length} passager) · ${Math.round(total)} m² inne (${ms} ms)`);
+  const kinds = {};
+  for (const o of openings) kinds[o.kind] = (kinds[o.kind] ?? 0) + 1;
+  console.log(`  öppningar per slag: ${Object.entries(kinds).map(([kind, n]) => `${kind} ${n}`).join(', ')}`);
   for (const r of picture.rooms) {
     const want = r.writtenM2 ? ` (skrivet ${r.writtenM2})` : '';
     console.log(`  ${(r.unnamed ? '? namnlöst' : r.name).padEnd(24)} ${r.m2.toFixed(1).padStart(5)} m²${want}`);

@@ -10,7 +10,8 @@
  * (a ruled notebook's lines run on across the whole page). The
  * whole band of the wall is filled across the gap. A faint furniture line that
  * meets a wall at a right angle, a dimension line, a door left open (no line
- * across it) are not windows and stay as they are.
+ * across it) are not windows and stay as they are. A door drawn shut (its threshold
+ * across the gap, its swing beside it) is closed for the rooms but is no window.
  *
  * Pure: no DOM, no Node APIs.
  */
@@ -175,5 +176,58 @@ export function closeWindowGaps(ink: Uint8Array, gray: Uint8Array, W: number, H:
       : { x1: (x0 + x1) / 2, y1: y0, x2: (x0 + x1) / 2, y2: y1 + 1, thickness: x1 - x0 + 1 };
     if (!gaps.some((o) => Math.abs(o.x1 - g.x1) < 2 && Math.abs(o.y1 - g.y1) < 2 && Math.abs(o.x2 - g.x2) < 2 && Math.abs(o.y2 - g.y2) < 2)) gaps.push(g);
   }
-  return gaps;
+  // A door's threshold is a thin line across the gap too, but a door has its leaf's swing drawn
+  // beside it. Its gap stays closed for the rooms (they must not run out through it), and it is
+  // no window: the opening is left undrawn, so the wall builder puts a door there (Killinge's
+  // door out to the terrace came in as glass).
+  const lineX = ridges(gray, W, H, thr, true), lineY = ridges(gray, W, H, thr, false);
+  const marked = (x: number, y: number) => {
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const xx = Math.round(x) + dx, yy = Math.round(y) + dy;
+      if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+      const i = yy * W + xx;
+      if (gray[i] < thr || lineX[i] || lineY[i]) return true;
+    }
+    return false;
+  };
+  return gaps.filter((g) => !hasSwing(g, marked));
+}
+
+/** Share of a quarter circle's samples that must lie on a line for it to be a door's swing. */
+const SWING_SHARE = 0.6;
+/**
+ * A door is at least this many wall thicknesses wide (and DOOR_MIN_PX): on a narrower gap the
+ * quarter circle is a few pixels across and any speck of a sketch lies on it (s6, s7). Killinge's
+ * terrace door is 3.1 thicknesses.
+ */
+const DOOR_MIN_THICKNESSES = 2.5;
+const DOOR_MIN_PX = 12;
+
+/**
+ * A door leaf's swing beside the gap: the leaf standing open from the wall's face at one end of the
+ * gap, as long as the gap is wide, and the quarter circle from its tip to the other end, on either
+ * side of the wall. The arc is sampled away from its ends, where it meets the wall and the leaf.
+ */
+export function hasSwing(g: WindowGap, marked: (x: number, y: number) => boolean): boolean {
+  const len = Math.hypot(g.x2 - g.x1, g.y2 - g.y1);
+  if (len < DOOR_MIN_PX || len < DOOR_MIN_THICKNESSES * g.thickness) return false;
+  const ux = (g.x2 - g.x1) / len, uy = (g.y2 - g.y1) / len;
+  const SAMPLES = 16;
+  for (const side of [1, -1]) {
+    const nx = -uy * side, ny = ux * side;
+    // The wall's face on this side.
+    const fx = (g.thickness / 2) * nx, fy = (g.thickness / 2) * ny;
+    for (const [hx, hy, dx, dy] of [[g.x1, g.y1, ux, uy], [g.x2, g.y2, -ux, -uy]]) {
+      let arc = 0, leaf = 0;
+      for (let k = 1; k <= SAMPLES; k++) {
+        const t = ((10 + (70 * (k - 1)) / (SAMPLES - 1)) * Math.PI) / 180;
+        if (marked(hx + fx + len * (Math.cos(t) * dx + Math.sin(t) * nx), hy + fy + len * (Math.cos(t) * dy + Math.sin(t) * ny))) arc++;
+        // The leaf, standing open from the hinge: without it a speck pattern can pass for an arc.
+        const r = len * (0.15 + (0.8 * (k - 1)) / (SAMPLES - 1));
+        if (marked(hx + fx + r * nx, hy + fy + r * ny)) leaf++;
+      }
+      if (arc >= SWING_SHARE * SAMPLES && leaf >= SWING_SHARE * SAMPLES) return true;
+    }
+  }
+  return false;
 }
