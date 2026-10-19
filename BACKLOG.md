@@ -57,6 +57,18 @@ för användaren att putsa till importen och korrigera den själv i efterhand". 
    linjeras mot rumssidan, så tre tjocklekar sällan uppstår (grind: run-twin 52/53 och säljplanernas räkningar
    oförändrade, skärmbild mot Furusundsgatan-ritningarna).
 **Ordning (arbetshästen):** 5 (felet som syns mest) → 1+2 → 4 → 3 → 6 → 8 (användarsidan, sedan importen); 7 med repro.
+**Byggt natten 19→20 okt (arbetshästen):** 5 öppningar står kvar i mm från den stilla änden (`geometry/openingRebase.ts`,
+i executorn för alla väggändringar) · 1+2 ändgrepp på dörr/fönster, Shift = mitten står still (även objektens storleksgrepp),
+måttet säger "Shift: mitten står still" · 4 högerklick på vägg "Sätt in en dörr/ett fönster här" · 3 "Byt mot…" i
+högerklicksmenyn (öppning → annan sort eller spegel, objekt → annan typ i gruppen) och Spegel i typlistan · 6 diskreta
+hörngrepp på väggbundna rum, ett drag släpper rummet (ett ångra-steg, meddelande om hur det följer väggarna igen) · 8
+användarsidan: tjockleksändring på vägg med rum på en sida växer utåt (`geometry/wallThickness.ts`); importen: raka lopp
+med tjocklekar under 2× isär får loppets längdvägda median (`evenRuns`), slår till på 2 lopp i säljplanerna (09, 10),
+tvillingen 52/53 och säljplanernas fingeravtryck oförändrade. Carls fall med tre tjocklekar är troligen bitar linjerade
+mot ytan med förskjutna mittlinjer, som regeln inte fångar: kräver hans plan. **Blind granskning (1–5):** mål nått på alla
+fem delar; rättat: Shift syntes inte, spegeln fanns bara i högerklick. Kvar ur granskningen: dörrens breddfält syns först
+efter ett drag, spegelns verktygsrad säger inte "Spegel", hjälptexten säger "Ritning" men menyn "Planritning".
+**Kvar:** 7 (rum som följer fel väggar) väntar på Carls repro.
 ---
 id: picture-import-held-out-scoreboard-2026-10-19
 status: todo
@@ -192,8 +204,9 @@ regeln: ho05 inget mål (3D utan namn); ho06 modellen ser 7 av 9; ho07 9 rutor m
 växer ihop, rumsväxningen); ho11/ho12 utan dörrblad ser modellen 4 av 6 resp. 4 av 10. Prövat och slängt: en ruta utan vägg
 tar geometrins dörrlinje i rutan (+0). **Till omdömesmodellen:** shippa 7/12 (räknat utan ho05 7/11) eller vänta?
 **Nattkön 20 okt, B och C (arbetshästen):** **C byggt:** typstorlekar för bastu 4, dusch 3, klk/kpr 3, förråd 4,
-pannrum/tork 6 (bara läckkapningen, aldrig skalgissningen): ho04 Bastu 29,3 → 13,2 m², ho01 Kpr 13,1 → 4,8 (+2 hallar),
-ho12 Förråd 16,1 → 11,6; dev och Killinge oförändrade, Dusch kvar på ho02/ho12; kostnad ho01 fönster 10 → 9. **Kvar på ho04:**
+pannrum/tork 6 (bara läckkapningen, aldrig skalgissningen): ho04 Bastu 29,3 → 13,2 m², ho12 Förråd 16,1 → 11,6; ho01, dev
+och Killinge oförändrade, Dusch kvar på ho02/ho12. Kpr togs bort ur listan: kapprummet är entrén, öppen mot hallen, och
+e2e-säljplanen Peab 50 kvm tappade KPR-namnet till ett namnlöst "Rum 1" när den kapades. **Kvar på ho04:**
 den kapade biten blir ett namnlöst rum på 15,4 m² utanför huset och en remsa av bastun följer med, eftersom bladets tunna
 ram stänger in den vita ytan (den rör aldrig utsidan; prövat "bit som gränsar mot utsidan blir utsida": 0 av 975 kantpixlar,
 slängt). Nästa försök: känn igen bladramen (tunn linje längs hela bladet) och ta bort den ur bläcket före växningen.

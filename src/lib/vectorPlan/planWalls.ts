@@ -711,7 +711,7 @@ export function toPlanWalls(
   weldEnds(joined);
   const bridged = closeLineGaps(joined);
   seatTees(bridged.walls);
-  const walls = splitAtJunctions(bridged.walls.filter((w) => len(w) >= MIN_WALL_MM));
+  const walls = evenRuns(splitAtJunctions(bridged.walls.filter((w) => len(w) >= MIN_WALL_MM)));
   const openings = dedupeOpenings(walls, [
     ...hostOpenings(walls, doors.filter((d) => !d.sliding), 'door', hostReachMm),
     ...hostOpenings(walls, doors.filter((d) => d.sliding), 'sliding', hostReachMm),
@@ -721,6 +721,45 @@ export function toPlanWalls(
   ]);
   const marked = markBalconyDoors(openings, walls, indoor, balconies);
   return { walls, openings: marked.openings, railings: railingWalls(walls, marked.openings, indoor, balconies), balconiesWithoutDoor: marked.withoutDoor };
+}
+
+/** Pieces of one straight run thinner than this many times the thickest are the same wall read unevenly. */
+const EVEN_RUN_RATIO = 2;
+
+/**
+ * One straight wall read as pieces of three thicknesses (a wall, a window band, a wall) is one wall: pieces
+ * end to end on the same line whose thicknesses differ by less than 2× take the run's length-weighted median
+ * (BACKLOG planner-polish-after-import-2026-10-19 punkt 8). A facade beside a glass line (more than 2×) stays.
+ */
+function evenRuns(walls: PlanWall[]): PlanWall[] {
+  const parent = walls.map((_, i) => i);
+  const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i])));
+  const ends = (w: PlanWall) => [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }];
+  for (let i = 0; i < walls.length; i++) for (let j = i + 1; j < walls.length; j++) {
+    const a = walls[i], b = walls[j];
+    if (angleCos(a, b) < PARALLEL_COS) continue;
+    if (Math.max(a.thicknessMm, b.thicknessMm) >= EVEN_RUN_RATIO * Math.min(a.thicknessMm, b.thicknessMm)) continue;
+    if (!ends(a).some((p) => ends(b).some((q) => Math.hypot(p.x - q.x, p.y - q.y) <= 1))) continue;
+    // End to end on one line, not a corner: the far ends lie on the same line too.
+    const d = dir(a), n = { x: -d.y, y: d.x };
+    if (ends(b).some((q) => Math.abs((q.x - a.x1) * n.x + (q.y - a.y1) * n.y) > 1)) continue;
+    parent[root(j)] = root(i);
+  }
+  const runs = new Map<number, number[]>();
+  walls.forEach((_, i) => runs.set(root(i), [...(runs.get(root(i)) ?? []), i]));
+  const out = walls.slice();
+  for (const run of runs.values()) {
+    if (run.length < 2 || new Set(run.map((i) => walls[i].thicknessMm)).size < 2) continue;
+    const byThickness = [...run].sort((x, y) => walls[x].thicknessMm - walls[y].thicknessMm);
+    const total = run.reduce((sum, i) => sum + len(walls[i]), 0);
+    let acc = 0, median = walls[byThickness[0]].thicknessMm;
+    for (const i of byThickness) {
+      acc += len(walls[i]);
+      if (acc >= total / 2) { median = walls[i].thicknessMm; break; }
+    }
+    for (const i of run) out[i] = { ...walls[i], thicknessMm: median };
+  }
+  return out;
 }
 
 const BALCONY_DOOR_MIN_MM = 600;
