@@ -16392,7 +16392,7 @@ Layout (1) och berätta vad sovrummet mot balkongen blev".
 balkongen 2,9 m² som två utrymmen, rummet slutar vid fönsterväggens insida; Dela rum delade vardagsrum/kök med rätt
 golvyta (139,3 m² före och efter). Rättat direkt (0f98bb99): Dela rum syntes inte på ett handformat rum (fanns först efter
 "Inga slutna väggar…"), verktyget gav ingen instruktion, namnet hamnade på fel halva. Öppet, i fyndordning:
-- S **En vägg ritad tvärs över ett fritt rum skapar ett nytt rum OVANPÅ det gamla** (Rum 17, 18,1 m², limegrön fyllning)
+- ✅ (rättat 19 okt, reconcilern: ingen slinga under ett handformat rum blir ett andra rum) S **En vägg ritad tvärs över ett fritt rum skapar ett nytt rum OVANPÅ det gamla** (Rum 17, 18,1 m², limegrön fyllning)
   och golvytan räknas dubbelt (139,3 → 157,5 m²). Reconcilern ska dela det fria rummet som Dela rum gör, eller låta bli.
 - S Stora svarta väggmassor under köksbänken och i ritningens legend/trappa nere till höger efter väggsteget.
 - M "Formen är fel" i importfrågan sätter `manualShape` även när man klickar Klar utan att ändra något.

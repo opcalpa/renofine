@@ -110,12 +110,14 @@ export function buildRoomReconcilePatches(
   const onPlan = shapes.filter(
     (s) => s.type === 'room' && (s.planId === planId || !s.planId) && pointsOf(s).length >= 3
   );
-  // A room shaped by hand on purpose is left as drawn, and the loop it lies in makes no second room.
+  // A room shaped by hand on purpose is left as drawn, and no loop under it makes a second room:
+  // not the one holding its middle, nor one a wall drawn across it cut off (blind review 19 Oct,
+  // the floor area counted twice). Two rooms out of it come from Dela rum.
   const manual = onPlan.filter((r) => r.metadata?.manualShape);
   const rooms = onPlan.filter((r) => !r.metadata?.manualShape);
   const faces = graph.faces
     .filter((f) => faceAreaM2(f) >= MIN_ROOM_M2)
-    .filter((f) => !manual.some((r) => pointInPolygon(centroidOf(pointsOf(r)), f.points)));
+    .filter((f) => !manual.some((r) => pointInPolygon(centroidOf(pointsOf(r)), f.points) || pointInPolygon(f.centroid, pointsOf(r))));
   const isBound = (r: FloorMapShape) => !!(r.metadata?.boundToWalls || r.metadata?.autoDetected);
 
   const roomOfFace = new Map<Face, FloorMapShape>();
