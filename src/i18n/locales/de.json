@@ -2084,7 +2084,11 @@
       "shortNoPicture": "Die Linien ergeben nur {{found}} von {{written}} m², und als Bild finde ich keine Räume, denen ich traue. Lege sie als Unterlage hin, dann kannst du sie nachzeichnen."
     },
     "underlayPicker": {
-      "uploadLocal": "Vom Computer hochladen"
+      "uploadLocal": "Vom Computer hochladen",
+      "previewHint": "Zeichnung groß zeigen, bevor du wählst",
+      "previewBack": "Zurück",
+      "previewChoose": "Diese wählen",
+      "previewFailed": "Die Zeichnung ließ sich nicht groß zeigen. Du kannst sie trotzdem wählen."
     },
     "imports": {
       "atTime": "{{name}} um {{time}}",

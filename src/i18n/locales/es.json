@@ -2084,7 +2084,11 @@
       "shortNoPicture": "Las líneas solo dan {{found}} de {{written}} m², y como imagen no encuentro habitaciones fiables. Ponla como base y podrás calcarla."
     },
     "underlayPicker": {
-      "uploadLocal": "Subir desde el ordenador"
+      "uploadLocal": "Subir desde el ordenador",
+      "previewHint": "Ver el plano en grande antes de elegir",
+      "previewBack": "Volver",
+      "previewChoose": "Elegir este",
+      "previewFailed": "No se pudo mostrar el plano en grande. Puedes elegirlo igualmente."
     },
     "imports": {
       "atTime": "{{name}} a las {{time}}",

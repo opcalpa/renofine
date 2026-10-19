@@ -16210,3 +16210,13 @@ väggvyer på 8 väggar) och vad det inte kunde, grunden markerad, och en släpp
 rum när en grund finns. Universellt = varje regeländring passerar säljplanerna, fixturerna och Jossis mapp; mappen är
 bara det första riktiga testet. Fotoreal och katalog byggs fortfarande inte (`reference_floorplanner_strategy`).
 Blind granskning efter A–D: "lägg el-planen på planen som redan finns och berätta vad du fick".
+**H. Förstora en ritning innan den väljs (Carl 19 okt, arbetshästen).** I "Ladda upp en ritning" är miniatyrerna för
+små för att se vilket blad det är. Varje miniatyr får en förstoring (klick på ett förstoringsglas i hörnet, eller
+mellanslag på en fokuserad miniatyr) som visar bladet stort i samma dialog med "Välj den här" och "Tillbaka"; klick på
+själva miniatyren väljer som i dag. Samtidigt: namnet under miniatyren visar lagringens tidsstämpel
+("1792141848344-05_Lage…"); visa filens eget namn utan prefixet.
+**Pass 19 okt (arbetshästen), A–F och H gjorda:** A pelaren 2d0a281c · E namn i rubriken b1fc3b62 · C golvandel +
+golvraden i rumssteget 04be6852 · B egen plan 8f408e6b · D konturen ed42d9a8 · F CLAUDE.md cac56ffc · H förstoring och
+filens eget namn i väljaren (e2e med mockad lagring). Hittat på vägen: två gamla tester i `e2e/planner-underlay.spec.ts`
+("väljaren listar ritningar…", "en bild ur projektets filer…") är röda sedan demots filer togs bort 18 okt; de antar att
+demot har filer. Antingen får demot en ofarlig ritning igen (Carls val), eller så mockar testerna lagringen som det nya.

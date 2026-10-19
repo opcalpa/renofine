@@ -2487,7 +2487,11 @@
       "page": "Sida {{page}}",
       "uploadPdf": "Ladda upp PDF",
       "emptyPdf": "Inga PDF:er i projektet ännu.",
-      "uploadLocal": "Ladda upp från datorn"
+      "uploadLocal": "Ladda upp från datorn",
+      "previewHint": "Visa ritningen stor innan du väljer",
+      "previewBack": "Tillbaka",
+      "previewChoose": "Välj den här",
+      "previewFailed": "Ritningen gick inte att visa stor. Du kan välja den ändå."
     },
     "underlayFromProject": "Ur projektets filer",
     "imageAddedTrace": "\"{{name}}\" tillagd — sätt skalan med Kalibrera skala innan du ritar",

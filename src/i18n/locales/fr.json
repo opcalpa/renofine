@@ -2084,7 +2084,11 @@
       "shortNoPicture": "Les lignes ne donnent que {{found}} sur {{written}} m², et en image je ne trouve aucune pièce fiable. Pose-la comme calque, tu pourras la redessiner."
     },
     "underlayPicker": {
-      "uploadLocal": "Importer depuis l'ordinateur"
+      "uploadLocal": "Importer depuis l'ordinateur",
+      "previewHint": "Afficher le plan en grand avant de choisir",
+      "previewBack": "Retour",
+      "previewChoose": "Choisir celui-ci",
+      "previewFailed": "Le plan n'a pas pu être affiché en grand. Vous pouvez le choisir quand même."
     },
     "imports": {
       "atTime": "{{name}} à {{time}}",

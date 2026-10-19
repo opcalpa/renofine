@@ -10,6 +10,7 @@
  * The demo project is readable by guests (its own storage policy), so the
  * picker has real files to list here — including a PDF.
  */
+import fs from 'node:fs';
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner, countShapes } from './lib/demoPlanner';
 
@@ -38,6 +39,40 @@ test.describe('Underlag på canvasen', () => {
     await expect
       .poll(async () => page.getByTestId('underlay-candidate').count(), { timeout: 15000 })
       .toBeGreaterThan(0);
+  });
+
+  test('en ritning kan visas stor innan den väljs, och Tillbaka går tillbaka till listan (Carl 19 okt)', async ({ page }) => {
+    // The demo holds no files since 18 Oct, so the project's storage answers with one stored PDF,
+    // named the way an upload names it (a time stamp in front).
+    const pdf = fs.readFileSync('e2e/fixtures/vektorplan-tre-rum.pdf');
+    await page.route('**/storage/v1/object/list/project-files', async (route) => {
+      const { prefix } = route.request().postDataJSON() as { prefix: string };
+      const top = prefix.split('/').filter(Boolean).length === 2;
+      await route.fulfill({ json: top ? [{ name: '1792354338047-Furusundsgatan-Layout.pdf', id: 'f1', metadata: { mimetype: 'application/pdf' } }] : [] });
+    });
+    await page.route('**/storage/v1/object/sign/project-files/**', async (route) => {
+      if (route.request().method() === 'POST') {
+        const path = new URL(route.request().url()).pathname.split('/object/sign/')[1];
+        await route.fulfill({ json: { signedURL: `/object/sign/${path}?token=e2e` } });
+      } else await route.fulfill({ body: pdf, contentType: 'application/pdf' });
+    });
+    await openDemoPlanner(page, { blank: true });
+    const before = await countShapes(page, 'image');
+    await openUnderlayMenu(page);
+    const candidates = page.getByTestId('underlay-candidate');
+    await expect(candidates).toHaveCount(1, { timeout: 15000 });
+    // No upload's time stamp in front of the name.
+    await expect(candidates.first()).toContainText('Furusundsgatan-Layout.pdf');
+    await expect(candidates.first()).not.toContainText('1792354338047');
+
+    await page.getByTestId('underlay-candidate-preview').first().click();
+    const preview = page.getByTestId('underlay-preview');
+    await expect(preview.locator('img')).toBeVisible({ timeout: 20000 });
+    if (process.env.RF_SHOTS) await page.getByTestId('underlay-picker').screenshot({ path: `${process.env.RF_SHOTS}/underlay-preview.png` });
+    await page.getByTestId('underlay-preview-back').click();
+    await expect(preview).toHaveCount(0);
+    await expect(candidates.first()).toBeVisible();
+    expect(await countShapes(page, 'image')).toBe(before);
   });
 
   test('en bild ur projektets filer hamnar som lager utan ny uppladdning', async ({ page }) => {

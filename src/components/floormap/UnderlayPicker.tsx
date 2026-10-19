@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FileText, ImageIcon, Loader2, Upload } from 'lucide-react';
+import { FileText, ImageIcon, Loader2, Maximize2, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { getFileUrl } from '@/lib/fileUrl';
 import {
@@ -26,6 +26,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { UNDERLAY_ACCEPT, isPdf, storedPdfPageCount } from './utils/uploadPlanImage';
+import { rasterizePdfPage } from '@/lib/pdfRaster';
 
 export interface UnderlayCandidate {
   path: string;
@@ -52,6 +53,9 @@ interface Props {
    */
   onUploadLocal?: (file: File) => void;
 }
+
+/** A stored file's name without the upload's time stamp ("1792141848344-05_Layout.png" → "05_Layout.png"). */
+const shownName = (name: string) => name.replace(/^\d{10,}[-_]/, '');
 
 /** Storage holds no "is this a drawing" flag — the extension is what we have. */
 function isCandidate(name: string, mime: string): boolean {
@@ -147,6 +151,12 @@ export const UnderlayPicker = ({
   /** A PDF awaiting its page choice; null while browsing. */
   const [pending, setPending] = useState<{ file: UnderlayCandidate; pageCount: number } | null>(null);
   const [checkingPages, setCheckingPages] = useState<string | null>(null);
+  /** A drawing shown large before it is chosen (Carl 2026-10-19): its picture, or null while a PDF page renders. */
+  const [preview, setPreview] = useState<{ file: UnderlayCandidate; url: string | null } | null>(null);
+  const previewUrl = preview?.url;
+  useEffect(() => () => {
+    if (previewUrl?.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -202,10 +212,28 @@ export const UnderlayPicker = ({
     if (!open) {
       setPending(null);
       setCheckingPages(null);
+      setPreview(null);
       return;
     }
     void load();
   }, [open, load]);
+
+  const showLarge = async (file: UnderlayCandidate) => {
+    if (!file.isPdf) {
+      setPreview({ file, url: file.thumbnailUrl ?? (await getFileUrl(file.path)) ?? null });
+      return;
+    }
+    setPreview({ file, url: null });
+    try {
+      const url = await getFileUrl(file.path);
+      const blob = url ? await (await fetch(url)).blob() : null;
+      const page = blob ? await rasterizePdfPage(new File([blob], file.name, { type: 'application/pdf' }), 1, { longSide: 1800 }) : null;
+      setPreview((p) => (p?.file.path === file.path ? { file, url: page ? URL.createObjectURL(page.file) : '' } : p));
+    } catch (error) {
+      console.error('Showing the drawing large failed:', error);
+      setPreview((p) => (p?.file.path === file.path ? { file, url: '' } : p));
+    }
+  };
 
   const choose = async (file: UnderlayCandidate) => {
     if (!file.isPdf) {
@@ -238,7 +266,7 @@ export const UnderlayPicker = ({
           </DialogDescription>
         </DialogHeader>
 
-        {onUploadLocal && !pending && (
+        {onUploadLocal && !pending && !preview && (
           <div>
             <Button
               variant="outline"
@@ -266,7 +294,37 @@ export const UnderlayPicker = ({
           </div>
         )}
 
-        {pending ? (
+        {preview ? (
+          <div className="space-y-3" data-testid="underlay-preview">
+            <div className="flex h-[60vh] items-center justify-center rounded-lg border bg-white">
+              {preview.url ? (
+                <img src={preview.url} alt={shownName(preview.file.name)} className="max-h-full max-w-full object-contain" />
+              ) : preview.url === '' ? (
+                <p className="text-sm text-muted-foreground">{t('floormap.underlayPicker.previewFailed', 'Ritningen gick inte att visa stor. Du kan välja den ändå.')}</p>
+              ) : (
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              )}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="min-w-0 truncate text-sm font-medium">{shownName(preview.file.name)}</p>
+              <div className="flex shrink-0 gap-2">
+                <Button variant="ghost" onClick={() => setPreview(null)} data-testid="underlay-preview-back">
+                  {t('floormap.underlayPicker.previewBack', 'Tillbaka')}
+                </Button>
+                <Button
+                  onClick={() => {
+                    const file = preview.file;
+                    setPreview(null);
+                    void choose(file);
+                  }}
+                  data-testid="underlay-preview-choose"
+                >
+                  {t('floormap.underlayPicker.previewChoose', 'Välj den här')}
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : pending ? (
           <PageChoice
             name={pending.file.name}
             pageCount={pending.pageCount}
@@ -290,12 +348,12 @@ export const UnderlayPicker = ({
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
             {files.map((file) => (
+              <div key={file.path} className="relative">
               <button
-                key={file.path}
                 type="button"
                 data-testid="underlay-candidate"
                 className={cn(
-                  'flex flex-col overflow-hidden rounded-lg border text-left transition-colors hover:border-primary',
+                  'flex w-full flex-col overflow-hidden rounded-lg border text-left transition-colors hover:border-primary',
                   checkingPages === file.path && 'opacity-60'
                 )}
                 onClick={() => void choose(file)}
@@ -317,10 +375,21 @@ export const UnderlayPicker = ({
                   )}
                 </div>
                 <div className="px-2 py-1.5">
-                  <p className="truncate text-xs font-medium">{file.name}</p>
+                  <p className="truncate text-xs font-medium">{shownName(file.name)}</p>
                   <p className="truncate text-[11px] text-muted-foreground">{file.folder}</p>
                 </div>
               </button>
+              <button
+                type="button"
+                onClick={() => void showLarge(file)}
+                title={t('floormap.underlayPicker.previewHint', 'Visa ritningen stor innan du väljer')}
+                aria-label={t('floormap.underlayPicker.previewHint', 'Visa ritningen stor innan du väljer')}
+                className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-md border bg-white/90 text-gray-600 hover:text-gray-900"
+                data-testid="underlay-candidate-preview"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+              </button>
+              </div>
             ))}
           </div>
         )}

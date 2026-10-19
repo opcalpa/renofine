@@ -3128,7 +3128,11 @@
       "page": "Page {{page}}",
       "uploadPdf": "Upload PDF",
       "emptyPdf": "No PDFs in the project yet.",
-      "uploadLocal": "Upload from computer"
+      "uploadLocal": "Upload from computer",
+      "previewHint": "Show the drawing large before you choose",
+      "previewBack": "Back",
+      "previewChoose": "Choose this one",
+      "previewFailed": "The drawing could not be shown large. You can choose it anyway."
     },
     "underlayFromProject": "From the project's files",
     "imageAddedTrace": "\"{{name}}\" added — set the scale with Calibrate scale before you draw",
