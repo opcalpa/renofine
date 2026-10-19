@@ -102,6 +102,20 @@ const CUPBOARD_OBJECT: [RegExp, string][] = [
   [/^S$/u, 'cupboard_tall'],
 ];
 
+/** Shelves and wardrobes written out, and the water heater: furnishing words a picture labels like a room. */
+const FURNISHING_WORD = /^(VVB|HYLLOR|HYLLA|GARDEROB|GARDEROBER|GARD)$/iu;
+
+/**
+ * A label that names a cupboard or an appliance, not a room: "G", "L", "K/F", "TM/TT", "Hyllor".
+ * The vision model lists them with the rooms on a broker's picture (held-out 19 Oct: 10 such
+ * "rooms", 6 on one plan), so they never seed one.
+ */
+export function isFixtureCode(label: string): boolean {
+  const parts = label.trim().replace(/\.$/u, '').split(/\s*[/+&]\s*|\s+/u).filter(Boolean);
+  if (!parts.length) return false;
+  return parts.every((p) => APPLIANCE_ABBR.test(p) || FURNISHING_WORD.test(p) || CUPBOARD_OBJECT.some(([re]) => re.test(p.toUpperCase())));
+}
+
 function cupboardObject(says: string[]): string | undefined {
   for (const t of says) for (const [re, id] of CUPBOARD_OBJECT) if (re.test(t.toUpperCase())) return id;
   return undefined;

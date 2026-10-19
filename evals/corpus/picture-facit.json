@@ -74,8 +74,9 @@
     "windows": 8,
     "stairs": true,
     "chimney": false,
-    "heldOut": true,
-    "style": "svartvit, tjocka väggar, grått våtrum"
+    "heldOut": false,
+    "style": "svartvit, tjocka väggar, grått våtrum",
+    "corpus": "dev"
   },
   "ho03.png": {
     "rooms": [
@@ -92,8 +93,9 @@
     "windows": 6,
     "stairs": true,
     "chimney": false,
-    "heldOut": true,
-    "style": "tunna dubbellinjer, kursiv text"
+    "heldOut": false,
+    "style": "tunna dubbellinjer, kursiv text",
+    "corpus": "dev"
   },
   "ho04.png": {
     "rooms": [
@@ -140,8 +142,9 @@
     "windows": 5,
     "stairs": true,
     "chimney": false,
-    "heldOut": true,
-    "style": "grå golv, svarta väggar, versaler"
+    "heldOut": false,
+    "style": "grå golv, svarta väggar, versaler",
+    "corpus": "dev"
   },
   "ho07.png": {
     "rooms": [
@@ -210,9 +213,10 @@
     "windows": 11,
     "stairs": true,
     "chimney": true,
-    "heldOut": true,
+    "heldOut": false,
     "doorways": 7,
-    "style": "grå väggar, handstil, öppningar utan dörrblad"
+    "style": "grå väggar, handstil, öppningar utan dörrblad",
+    "corpus": "dev"
   },
   "ho11.png": {
     "rooms": [

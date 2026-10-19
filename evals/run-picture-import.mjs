@@ -66,7 +66,7 @@ async function askModel(file, W, H) {
   // --pixels: the image's size is stated and the answer is in pixels, and each label's box is asked
   // for, not only its centre. Percent answers put s4's labels at 70 % of their height (19 Oct).
   if (args.includes('--pixels')) {
-    const prompt = `This is a floor plan, ${W} × ${H} pixels: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, the title block and the company name. Keep a size written with the room ("Sovrum 1 ca 11 m²", "Bed room 10'x12'") in the label. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${W},${H}) the bottom-right. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}]}`;
+    const prompt = `This is a floor plan, ${W} × ${H} pixels: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, wardrobe and appliance codes (G, L, S, K/F, TM/TT, VVB, shelves), the title block and the company name. Keep a size written with the room ("Sovrum 1 ca 11 m²", "Bed room 10'x12'") in the label. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${W},${H}) the bottom-right. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}]}`;
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -247,7 +247,7 @@ for (const file of files) {
       const add = (key, have, want) => { openingScore[key][0] += got(have, want); openingScore[key][1] += want; };
       add('rooms', haveRooms, wantRooms); add('doors', haveDoors, wantDoors); add('windows', kinds.window ?? 0, f.windows);
       if (f.chimney) add('chimney', Math.min(blocks, 1), 1);
-      console.log(`  held-out: rum ${haveRooms}/${wantRooms} · dörrar ${haveDoors}/${wantDoors}${f.doors ? '' : ' (öppningar)'} · fönster ${kinds.window ?? 0}/${f.windows} · murstock ${blocks}${f.chimney ? '/1' : ' (ingen i facit)'} · trappa ${f.stairs ? 'finns, läses ej i bildvägen' : 'nej'}`);
+      console.log(`  tunt facit: rum ${haveRooms}/${wantRooms} · dörrar ${haveDoors}/${wantDoors}${f.doors ? '' : ' (öppningar)'} · fönster ${kinds.window ?? 0}/${f.windows} · murstock ${blocks}${f.chimney ? '/1' : ' (ingen i facit)'} · trappa ${f.stairs ? 'finns, läses ej i bildvägen' : 'nej'}`);
       console.log(`HELDOUT|${base}|${haveRooms}|${wantRooms}|${haveDoors}|${wantDoors}|${kinds.window ?? 0}|${f.windows}|${blocks}|${f.chimney ? 1 : 0}|${picture.scale.source}`);
     }
   }
@@ -283,5 +283,5 @@ if (scoreNamesOf) {
 }
 if (openingScore.rooms[1]) {
   const pct = ([a, b]) => `${a}/${b} (${b ? Math.round((100 * a) / b) : 0} %)`;
-  console.log(`Held-out: rum ${pct(openingScore.rooms)} · dörrar ${pct(openingScore.doors)} · fönster ${pct(openingScore.windows)} · murstock ${pct(openingScore.chimney)}`);
+  console.log(`Mot tunt facit: rum ${pct(openingScore.rooms)} · dörrar ${pct(openingScore.doors)} · fönster ${pct(openingScore.windows)} · murstock ${pct(openingScore.chimney)}`);
 }

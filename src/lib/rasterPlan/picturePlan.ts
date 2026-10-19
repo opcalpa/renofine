@@ -23,6 +23,7 @@
 import { seedRooms, type RoomSeed, type SeededPlan } from './seeds.ts';
 import type { RasterImage } from './lines.ts';
 import { polygonArea, type Point } from '../vectorPlan/rooms.ts';
+import { isFixtureCode } from '../vectorPlan/fixtures.ts';
 import { roomTypeFromName } from '../../components/floormap/utils/roomType.ts';
 
 /** A piece of text on the picture, centre in pixels. */
@@ -103,7 +104,7 @@ const medianOf = (v: number[]) => {
 };
 
 /** A label the vision model listed as a room: anything with a letter in it, up to a long one ("Kök & vardagsrum + Entré"). */
-const isListedName = (name: string) => !!name && name.length <= 40 && name.split(/\s+/).length <= 6 && /\p{L}/u.test(name);
+const isListedName = (name: string) => !!name && name.length <= 40 && name.split(/\s+/).length <= 6 && /\p{L}/u.test(name) && !isFixtureCode(name);
 
 /** "Bad/" over "Tvätt", "SOVRUM/" over "ARB.RUM": a name broken after its slash is one name. */
 function joinBrokenNames(texts: PictureText[], diag: number): PictureText[] {

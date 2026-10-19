@@ -55,3 +55,9 @@ test("the flat's total comes from the heading or the file name, never from one r
   assert.equal(totalM2FromTexts(['06 Lägenhet 4 rok 89 kvm (Riksbyggen).pdf']), 89);
   assert.equal(totalM2FromTexts(['Sovrum ca 11 m²', 'WC ca 1,5 m²']), null);
 });
+
+test('cupboard and appliance codes the vision model lists are never rooms (held-out ho06, ho10)', () => {
+  const texts = ['Sovrum', 'G', 'L', 'K/F', 'TM/TT', 'Hyllor', 'VVB', 'Klk', 'WC', 'Mat', 'Kök'].map((text, i) => ({ text, x: 100 + (i % 4) * 120, y: 100 + Math.floor(i / 4) * 120 }));
+  const names = seedsFromTexts(texts, 600, 500, { listed: true }).map((s) => s.name);
+  assert.deepEqual(names.sort(), ['Klk', 'Kök', 'Mat', 'Sovrum', 'WC']);
+});
