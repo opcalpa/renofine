@@ -15426,6 +15426,9 @@ har fått samma ruta, där det förut inte fanns någon dubblettkontroll alls. e
 två gånger ⇒ lika många rum; importsviterna 16/16, golden 49/49. Öppet: två importer med samma namn i Lager går inte
 att skilja (visa tid), gruppen visar inte att rum och väggar ingår; Ångra försvann efter flikbyte Rum → Ritning;
 "Ritningen säger 35 m²" mot 28 utan förslag; underlagsväljarens "Ladda upp en ritning under Filer först".
+**Natt 19 okt ~04:20:** i demot visas inte längre "Lägg i en ny plan" (demot kan inte göra planer; valet ledde bara
+till en kopia bredvid). `isPlannerHome()` i `sync/plannerHomeEvents.ts`. Ett fladdrande test i en lång seriell körning
+(grönt ensamt och i omkörningen av hela filen), golden 49/49.
 **Natt 19 okt ~04, två av dem rättade:** underlagsväljaren säger "Projektet har inga ritningar ännu. Ladda upp en från
 datorn med knappen ovanför." (tre granskningar snubblade på "under Filer först"), och när den hittade ytan skiljer mer
 än 15 % från den skrivna säger dialogen "Ytan stämmer inte: pröva en annan skala nedan, eller lägg in och rätta rummen

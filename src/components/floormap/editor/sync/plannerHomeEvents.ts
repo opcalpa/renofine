@@ -22,6 +22,9 @@ export function setPlannerHome(demo: boolean): void {
   inDemo = demo;
 }
 
+/** The demo cannot make plans or store files: what it offers says so. */
+export const isPlannerHome = (): boolean => inDemo;
+
 /** Sends the event the first time in a demo visit; says whether it did. */
 export function homeEvent(name: HomeEvent, props?: Record<string, unknown>): boolean {
   if (!inDemo || sent.has(name)) return false;

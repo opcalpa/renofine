@@ -57,6 +57,7 @@ import { openImportQuestions } from './ImportQuestionsPanel';
 import { commitVectorImport, previewVectorImport, stageVectorImport } from './vectorImport';
 import { importsOnPlan } from './importMerge';
 import { removeImportFromPlan } from './removeImport';
+import { isPlannerHome } from './sync/plannerHomeEvents';
 import { importIsSure } from '@/lib/vectorPlan/importConfidence';
 import { useEditorUiStore } from './state/uiStore';
 import { hasFloorPatterns, importFindings } from './importFindings';
@@ -162,7 +163,7 @@ export const VectorImportDialog = ({
     // The same drawing already here: replacing it is the default, not a second copy in a new plan
     // (blind review 19 okt: the demo cannot make plans, so "ny plan" quietly gave doubles).
     const again = importsOnPlan(shapes, currentPlanId).some((i) => i.name === source.name);
-    setInNewPlan(!again && shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
+    setInNewPlan(!again && !isPlannerHome() && shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
   }, [source]);
 
   useEffect(() => {
@@ -605,7 +606,8 @@ export const VectorImportDialog = ({
                 {t('floormap.vectorImport.replaceEarlier', 'Ersätt "{{name}}" som redan ligger på planen', { name: earlier.name ?? source?.name ?? '' })}
               </label>
             )}
-            {!floorOnly && (
+            {/* The demo cannot make a plan: offering one there only led to doubles laid beside (blind review 19 okt). */}
+            {!floorOnly && !isPlannerHome() && (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
                   checked={inNewPlan}

@@ -183,7 +183,8 @@ test('samma ritning en gång till ersätter den första i stället för att läg
   await expect(dialog.getByRole('button', { name: 'Fel skala? Välj en annan' })).toBeVisible();
   if (await dialog.getByTestId('vector-import-mode-whole').isVisible()) await dialog.getByTestId('vector-import-mode-whole').click();
   // Blind review 19 okt: replacing is the default when the drawing is already here, not a new plan.
-  await expect(dialog.getByTestId('vector-import-new-plan')).toHaveAttribute('data-state', 'unchecked');
+  // The demo cannot make plans, so it does not offer one.
+  await expect(dialog.getByTestId('vector-import-new-plan')).toHaveCount(0);
   await expect(dialog.getByTestId('vector-import-replace')).toHaveAttribute('data-state', 'checked');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-replace-earlier.png` });
   await dialog.getByTestId('vector-import-confirm').click();
