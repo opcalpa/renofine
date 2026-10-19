@@ -1980,7 +1980,7 @@
       "reshape": "Die Form stimmt nicht",
       "reshapeHint": "Der Raum bekommt Ecken zum Ziehen, falls die Zeichnung zu viel oder zu wenig erfasst hat.",
       "shaping": "Zieh an den Ecken. Sie rasten an der Innenseite der Wände ein.",
-      "shapeDone": "Form fertig ›",
+      "shapeDone": "Form fertig",
       "shapeStep": "Form des Raums korrigieren",
       "forward": "Weiter ›",
       "forwardHint": "Weiter. Die Antwort bleibt, wie sie ist.",
@@ -2023,7 +2023,7 @@
       "follow": "Let the floor follow the walls",
       "followHint": "The room takes the shape of the walls around it again.",
       "followFailed": "No closed walls around the room. Close the gap first.",
-      "manualLabel": "own shape"
+      "manualLabel": "Boden von Hand geformt"
     },
     "drawingImport": {
       "wallIn": "Die Wand nach {{direction}} in {{room}}, {{mm}} mm",

@@ -1980,7 +1980,7 @@
       "reshape": "La forme est fausse",
       "reshapeHint": "La pièce reçoit des coins à faire glisser, si le plan en a pris trop ou trop peu.",
       "shaping": "Fais glisser les coins. Ils s’accrochent à l’intérieur des murs.",
-      "shapeDone": "Forme terminée ›",
+      "shapeDone": "Forme terminée",
       "shapeStep": "Corriger la forme de la pièce",
       "forward": "Suivant ›",
       "forwardHint": "Continuer. La réponse reste telle quelle.",
@@ -2023,7 +2023,7 @@
       "follow": "Let the floor follow the walls",
       "followHint": "The room takes the shape of the walls around it again.",
       "followFailed": "No closed walls around the room. Close the gap first.",
-      "manualLabel": "own shape"
+      "manualLabel": "sol formé à la main"
     },
     "drawingImport": {
       "wallIn": "Le mur côté {{direction}} dans {{room}}, {{mm}} mm",

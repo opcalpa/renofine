@@ -16031,6 +16031,11 @@ går till nästa fråga. Ett hörn som dras nära en vägg landar på väggens i
 innerhörn (`geometry/wallFaceSnap.ts`, 250 mm räckvidd, ⌘/Ctrl stänger av). e2e: länk ⇒ grepp, dra hörnet inåt ⇒
 ytan minskar, dra tillbaka nära hörnet ⇒ fäster exakt i innerhörnet (motprov utan fästningen: rött), Klar ⇒ 2 av 2.
 Unit 4 nya (insida, andra sidan, innerhörn, för långt bort). Rummens svit + import 14/14, golden 49/49.
+**Blind granskning 19 okt (punkt 4):** länken hittades direkt, draget var smidigt och hörnet hoppade exakt till
+innerhörnet (11,9 → 8,1 → 11,9 m²). Rättat direkt: "Klar med formen ›" hoppade över namnfrågan, så rummet blev kvar som
+"Rum 4"; nu går "Klar med formen" tillbaka till samma fråga (e2e: Klar ⇒ 1 av 2, Enter ⇒ Hall). Panelen lämnar
+formläget om "Låt golvytan följa väggarna" trycks under tiden. Etiketten "egen form" heter "golvet format för hand".
+Öppet: etiketten står kvar när formen är exakt tillbaka; dialogens tomma yta under knapparna.
 **Natt 19 okt, punkt 5 gjord:** dialogen bekräftar ingen lista (`ImportFindingsList` och kryssen borta, liksom de
 döda `skipped*`-hjälparna). Skalraden är kvar och säger "Ritningen säger N m²" när en yta står skriven. Knappen för en
 planritning heter "Visa på planen" (golv/el på befintlig plan behåller sina texter). En import som inte är säker får

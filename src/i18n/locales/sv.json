@@ -2701,7 +2701,7 @@
       "reshape": "Formen är fel",
       "reshapeHint": "Rummet får hörn du kan dra, om ritningen tog med för mycket eller för lite.",
       "shaping": "Dra i hörnen. De fäster mot väggarnas insida.",
-      "shapeDone": "Klar med formen ›",
+      "shapeDone": "Klar med formen",
       "shapeStep": "Rätta rummets form",
       "forward": "Nästa ›",
       "forwardHint": "Gå vidare. Svaret står kvar som det är.",
@@ -2744,7 +2744,7 @@
       "follow": "Låt golvytan följa väggarna",
       "followHint": "Rummet tar formen av väggarna runt det igen.",
       "followFailed": "Inga slutna väggar runt rummet. Stäng glappet först.",
-      "manualLabel": "egen form"
+      "manualLabel": "golvet format för hand"
     },
     "drawingImport": {
       "wallIn": "Väggen åt {{direction}} i {{room}}, {{mm}} mm",

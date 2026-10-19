@@ -3342,7 +3342,7 @@
       "reshape": "The shape is wrong",
       "reshapeHint": "The room gets corners you can drag, if the drawing took in too much or too little.",
       "shaping": "Drag the corners. They snap to the inside of the walls.",
-      "shapeDone": "Done with the shape ›",
+      "shapeDone": "Done with the shape",
       "shapeStep": "Correct the room’s shape",
       "forward": "Next ›",
       "forwardHint": "Go on. The answer stays as it is.",
@@ -3385,7 +3385,7 @@
       "follow": "Let the floor follow the walls",
       "followHint": "The room takes the shape of the walls around it again.",
       "followFailed": "No closed walls around the room. Close the gap first.",
-      "manualLabel": "own shape"
+      "manualLabel": "floor shaped by hand"
     },
     "drawingImport": {
       "wallIn": "The {{direction}} wall in {{room}}, {{mm}} mm",

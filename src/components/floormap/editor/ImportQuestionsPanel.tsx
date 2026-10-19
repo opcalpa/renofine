@@ -130,11 +130,16 @@ export function ImportQuestionsPanel() {
     store.setSelectedShapeIds([room.id]);
     setShaping(true);
   };
+  // Back to the same question: the shape was part of it, the name still is (blind review 19 okt).
   const shapeDone = () => {
     useFloorMapStore.getState().clearSelection();
     setShaping(false);
-    next();
   };
+  // "Låt golvytan följa väggarna" from the room's bar ends the shaping too.
+  const stillManual = useFloorMapStore((s) => !!s.shapes.find((x) => x.id === q?.shapeId)?.metadata?.manualShape);
+  useEffect(() => {
+    if (shaping && !stillManual) setShaping(false);
+  }, [shaping, stillManual]);
   // Back at an answered question: forward keeps the answer; "Hoppa över" would throw it away.
   const forward = () => next();
 
@@ -202,7 +207,7 @@ export function ImportQuestionsPanel() {
               {t('floormap.importQuestions.shaping', 'Dra i hörnen. De fäster mot väggarnas insida.')}
             </p>
             <Button size="sm" onClick={shapeDone} data-testid="import-question-shape-done">
-              {t('floormap.importQuestions.shapeDone', 'Klar med formen ›')}
+              {t('floormap.importQuestions.shapeDone', 'Klar med formen')}
             </Button>
           </div>
         )}

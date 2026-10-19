@@ -237,6 +237,11 @@ test('Formen är fel: rummet får hörn, ett hörn som dras mot en vägg fäster
   const q = snapped.coordinates.points[0];
   expect(Math.hypot(q.x - p0.x, q.y - p0.y)).toBeLessThan(1);
 
+  // Back to the same question: the room still needs its name (blind review 19 okt).
   await page.getByTestId('import-question-shape-done').click();
+  await expect(page.getByTestId('import-questions-count')).toContainText('1 av 2');
+  await expect(page.getByTestId('import-question-choice-hall')).toBeVisible();
+  await page.keyboard.press('Enter');
   await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
+  expect((await shapes(page)).find((s) => s.id === roomId)?.name).toBe('Hall');
 });
