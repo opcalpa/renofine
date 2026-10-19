@@ -247,3 +247,25 @@ test('Formen är fel: rummet får hörn, ett hörn som dras mot en vägg fäster
   await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
   expect((await shapes(page)).find((s) => s.id === roomId)?.name).toBe('Hall');
 });
+
+test('två importer av samma ritning syns i Lager med klockslag, så det går att se vilken som är vilken', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  await importPdf(page, 'e2e/fixtures/vektorplan-tre-rum.pdf');
+  await page.waitForTimeout(1100);
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
+  const dialog = page.getByTestId('vector-import-dialog');
+  await expect(dialog.getByTestId('vector-import-suggestion')).toContainText('rum', { timeout: 30000 });
+  if (await dialog.getByTestId('vector-import-mode-whole').isVisible()) await dialog.getByTestId('vector-import-mode-whole').click();
+  await dialog.getByTestId('vector-import-replace').click();
+  await dialog.getByTestId('vector-import-confirm').click();
+  await expect(dialog).toBeHidden({ timeout: 15000 });
+  await acceptStages(page);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('layers-toggle').click();
+  const listed = page.getByTestId('imported-drawing');
+  await expect(listed).toHaveCount(2);
+  await expect(listed.first()).toContainText(/kl\. \d\d[:.]\d\d/);
+});

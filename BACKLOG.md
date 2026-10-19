@@ -15429,6 +15429,7 @@ att skilja (visa tid), gruppen visar inte att rum och väggar ingår; Ångra fö
 **Natt 19 okt ~04:20:** i demot visas inte längre "Lägg i en ny plan" (demot kan inte göra planer; valet ledde bara
 till en kopia bredvid). `isPlannerHome()` i `sync/plannerHomeEvents.ts`. Ett fladdrande test i en lång seriell körning
 (grönt ensamt och i omkörningen av hela filen), golden 49/49.
+**Natt 19 okt ~04:25:** två importer med samma namn visas i Lager med klockslag ("vektorplan-tre-rum.pdf kl. 04:20"). e2e.
 **Natt 19 okt ~04, två av dem rättade:** underlagsväljaren säger "Projektet har inga ritningar ännu. Ladda upp en från
 datorn med knappen ovanför." (tre granskningar snubblade på "under Filer först"), och när den hittade ytan skiljer mer
 än 15 % från den skrivna säger dialogen "Ytan stämmer inte: pröva en annan skala nedan, eller lägg in och rätta rummen

@@ -2080,6 +2080,7 @@
       "uploadLocal": "Importer depuis l'ordinateur"
     },
     "imports": {
+      "atTime": "{{name}} à {{time}}",
       "title": "Plans importés",
       "unnamed": "le plan",
       "parts_one": "{{count}} élément",

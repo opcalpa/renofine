@@ -2080,6 +2080,7 @@
       "uploadLocal": "Vom Computer hochladen"
     },
     "imports": {
+      "atTime": "{{name}} um {{time}}",
       "title": "Importierte Zeichnungen",
       "unnamed": "die Zeichnung",
       "parts_one": "{{count}} Teil",

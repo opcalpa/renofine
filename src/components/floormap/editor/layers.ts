@@ -107,10 +107,16 @@ export function layerGroups(shapes: FloorMapShape[], planId: string | null, hidd
   if (marks.length) rows.push(group('marks', 'marks', t('floormap.layers.marks', 'Text och egna linjer'), marks));
   if (boundaries.length) rows.push(group('boundaries', 'boundaries', t('floormap.layers.boundaries', 'Rumsgränser'), boundaries));
   if (drawings.length) rows.push(group('drawings', 'drawings', t('floormap.layers.drawings', 'Ritningar under planen'), drawings));
-  for (const imp of importsOnPlan(shapes, planId)) {
+  const imports = importsOnPlan(shapes, planId);
+  const nameOf = (imp: (typeof imports)[number]) => imp.name ?? t('floormap.imports.unnamed', 'ritningen');
+  for (const imp of imports) {
     const ids = new Set(imp.shapeIds);
     const parts = onPlan.filter((s) => ids.has(s.id));
-    rows.push(group(`import:${imp.importId}`, 'import', imp.name ?? t('floormap.imports.unnamed', 'ritningen'), parts, { importId: imp.importId }));
+    // The same drawing imported twice: the time tells which is which (blind review 19 okt).
+    const twin = imports.filter((o) => nameOf(o) === nameOf(imp)).length > 1;
+    const at = twin && imp.at ? imp.at.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) : null;
+    const label = at ? t('floormap.imports.atTime', '{{name}} kl. {{time}}', { name: nameOf(imp), time: at }) : nameOf(imp);
+    rows.push(group(`import:${imp.importId}`, 'import', label, parts, { importId: imp.importId }));
   }
   return rows;
 }

@@ -3440,6 +3440,7 @@
       "shortNoPicture": "The lines only give {{found}} of {{written}} m², and as a picture I find no rooms I trust. Lay it down as a layer, then you can trace it."
     },
     "imports": {
+      "atTime": "{{name}} at {{time}}",
       "title": "Imported drawings",
       "unnamed": "the drawing",
       "parts_one": "{{count}} part",
