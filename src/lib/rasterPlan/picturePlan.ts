@@ -311,12 +311,12 @@ export interface PicturePlan {
 export function readPicturePlan(
   img: RasterImage,
   seeds: PictureSeed[],
-  opts: { writtenMmPerPx?: number | null; totalM2?: number | null; sheetRules?: { confine?: boolean; escape?: boolean }; noSplit?: boolean } = {},
+  opts: { writtenMmPerPx?: number | null; totalM2?: number | null; sheetRules?: { confine?: boolean; escape?: boolean }; noSplit?: boolean; faint?: boolean } = {},
 ): PicturePlan {
   // A closed area of a square metre is a room (a store room, a WC): with the scale written on the
   // sheet that is known before anything grows; otherwise the growth's own share of the sheet.
   const minRoomShare = opts.writtenMmPerPx ? MIN_UNNAMED_M2 * 1e6 / (opts.writtenMmPerPx ** 2) / (img.width * img.height) : undefined;
-  let plan = seedRooms(img, seeds, { sheet: true, sheetRules: opts.sheetRules, minRoomShare });
+  let plan = seedRooms(img, seeds, { sheet: true, sheetRules: opts.sheetRules, minRoomShare, faint: opts.faint });
   let scale = pictureScale(plan, seeds, opts);
   // A room grown far past its kind's size ran out through its door into a hall nobody named:
   // grown again, cut at the first door-wide neck from its name.
@@ -327,6 +327,7 @@ export function readPicturePlan(
       sheet: true,
       sheetRules: opts.sheetRules,
       minRoomShare,
+      faint: opts.faint,
       split: { seeds: oversize, neckPx: HALF_DOOR_MM / k0, minPiecePx: (MIN_HALL_M2 * 1e6) / (k0 * k0) },
     });
     scale = pictureScale(plan, seeds, opts);

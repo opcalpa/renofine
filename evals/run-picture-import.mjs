@@ -35,6 +35,7 @@ import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const files = args.filter((a, i) => !a.startsWith('--') && !['--dpi', '--out', '--model', '--rules', '--seeds'].includes(args[i - 1]));
+// --faint: the faintInk.ts lab switch (faint thin lines that touch the ink count as ink).
 // --seeds file.json: { "<file name>": [["Kök", x, y], …] } in pixels, the free stand-in for --ask.
 // With --ask, the model's answers are written back into the same file (so a picture is paid for once).
 const seedsPath = flag('--seeds', null);
@@ -170,7 +171,7 @@ for (const file of files) {
   const totalM2 = totalM2FromTexts([...texts.map((t) => t.text), base]);
   const rulesFlag = flag('--rules', 'confine');
   const sheetRules = { confine: ['both', 'confine'].includes(rulesFlag), escape: ['both', 'escape'].includes(rulesFlag) };
-  const picture = readPicturePlan(img, seeds, { writtenMmPerPx: written ? (25.4 * written) / DPI : null, totalM2, sheetRules });
+  const picture = readPicturePlan(img, seeds, { writtenMmPerPx: written ? (25.4 * written) / DPI : null, totalM2, sheetRules, faint: args.includes('--faint') });
   const k = picture.scale.mmPerPx;
   const line = (l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
   const { walls, openings } = toPlanWalls([], picture.plan.doors.map(line), picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300, [], drawnAt(img, picture.scale.mmPerPx));

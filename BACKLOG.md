@@ -16440,3 +16440,20 @@ skript i sessionens scratchpad `killinge/`, inget i repot):
 **Fråga till omdömesmodellen:** ska en planbild (PNG/JPG) gå bildvägen (vår läsare + synmodellens namn) i stället för
 gpt-4o-spårningen, och ska spårningen bort eller bli fallback? Hör ihop med `drawings-folder-builds-the-twin`
 (mäklarbilden är hemägarens vanligaste blad).
+**Beslut (omdömesmodellen 19 okt ~13:30):** EN familj, EN väg. Allt som inte är en PDF med riktiga linjer (mäklarbild,
+skärmbild, foto av handskiss, gulnat foto) går bildvägen: `readPicturePlan` med namn från `read-plan-names`, samma kod
+som handskisserna redan går genom. gpt-4o-spårningen (`process-floorplan`) blir fallback bara när bildvägen ger < 2 rum,
+och tas bort när bildvägen mäter bättre på hela korpusen. Skäl: bildvägen följer väggarna (inga rektanglar), är vår egen
+kod (mätbar, gratis, ingen 10×-skala ur lagrets bredd), och skalan gissas öppet (typiska rum) med en begäran om ett känt
+mått. **Killinge-felet är fönstren, inte skalan:** fönstren är vita luckor i väggbläcket, rummen rinner ut (utan
+confine 22/23 namn men Matrum över balkongen till bladkanten). Uppmätt: `rasterPlan/faintInk.ts` (svaga tunna linjer
+som rör bläcket räknas som bläck, labbrytare `--faint`, av som standard) ger Killinge 9 → 21/23 men säljplan 08
+117 → 93 m² (möbellinjer blir väggar) och 06 tappar ett rum; bara linjer som överbryggar två tjocka väggändar var sämre
+överallt (Killinge 16, skiss s6 263 → 971 m²) eftersom `confineToPlan`:s ö-röstning flyttar sig vid varje bläckändring.
+**Byggordning (arbetshästen):** (a) stabil plankontur först: planen = alla bläcköar som någon seed når, inte den mest
+röstade, eller golvtonens sammanhängande yta när bilden har en (grå 198–214); (b) sedan fönsterluckorna (faintInk eller
+luckan mellan tjocka väggändar); (c) sedan routing i appen (`DrawingImport` → bildvägen för bild, spårning som fallback)
+med blind granskning på Killinge Entreplan. Mät varje steg på tre korpus med `evals/run-picture-import.mjs`: Killinge 3
+(`--seeds evals/corpus/maklarbilder-seeds.json`), säljplanerna 10 (PDF, namn ur textlagret), skisserna 7 (PNG-kopior,
+`--seeds evals/corpus/skisser-seeds.json`, byggd 19 okt med `--ask --pixels`, gratis nu). Tröskel: Killinge ≥ 21/23 utan
+att något säljplans- eller skissvärde faller. Öppet: Vind 0/2 (två namn i ett rum med streckad delning, även utan fönster).

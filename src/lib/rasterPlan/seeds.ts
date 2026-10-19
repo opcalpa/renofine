@@ -23,6 +23,7 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { removeFloorGrid } from './floorGrid.ts';
+import { addFaintLines } from './faintInk.ts';
 
 /** The widest floor tile looked for is at least this many pixels apart. */
 const MIN_TILE_PX = 6;
@@ -94,6 +95,8 @@ export interface SeedOptions {
   split?: { seeds: { seed: number; minKeepPx: number }[]; neckPx: number; minPiecePx: number };
   /** Lab switches for the two sheet rules (evals only). */
   sheetRules?: { confine?: boolean; escape?: boolean };
+  /** Lab switch: faint thin lines that touch the ink count as ink (default off; faintInk.ts). */
+  faint?: boolean;
 }
 
 /** 8-connected components of the ink: a building's walls hang together; a legend, a logo, a title block are islands. */
@@ -228,6 +231,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // Ink, with a 1-px bridge over hairline breaks in a pen stroke.
   const ink = new Uint8Array(N);
   for (let i = 0; i < N; i++) ink[i] = gray[i] < thr ? 1 : 0;
+  if (options.faint) addFaintLines(ink, gray, W, H, thr);
   removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);

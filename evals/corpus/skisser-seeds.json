@@ -1,0 +1,366 @@
+{
+ "s1.png": [
+  [
+   "LIVING RM",
+   338,
+   107
+  ],
+  [
+   "LIVING RM",
+   94,
+   424
+  ],
+  [
+   "KITCHEN",
+   636,
+   235
+  ],
+  [
+   "KITCHEN",
+   638,
+   365
+  ],
+  [
+   "MASTER BED",
+   854,
+   214
+  ],
+  [
+   "BEDRM 1",
+   955,
+   306
+  ],
+  [
+   "BATH 1",
+   975,
+   369
+  ],
+  [
+   "HALL",
+   1110,
+   310
+  ],
+  [
+   "BEDRG RM",
+   318,
+   545
+  ],
+  [
+   "BEDRM 2",
+   645,
+   521
+  ],
+  [
+   "MASTER BED",
+   911,
+   595
+  ],
+  [
+   "HALL",
+   494,
+   771
+  ]
+ ],
+ "s2.png": [
+  [
+   "service yard: AC/trash",
+   100,
+   124
+  ],
+  [
+   "pantry storage",
+   111,
+   218
+  ],
+  [
+   "mech",
+   89,
+   298
+  ],
+  [
+   "1st landing",
+   142,
+   316
+  ],
+  [
+   "stack W/D",
+   83,
+   389
+  ],
+  [
+   "informal living/dining",
+   234,
+   398
+  ],
+  [
+   "wood deck",
+   388,
+   278
+  ],
+  [
+   "formal living",
+   396,
+   414
+  ],
+  [
+   "powder room",
+   294,
+   491
+  ],
+  [
+   "formal dining",
+   223,
+   522
+  ],
+  [
+   "foyer",
+   308,
+   576
+  ],
+  [
+   "portico",
+   285,
+   667
+  ]
+ ],
+ "s3.png": [
+  [
+   "Main Bed Room 10'x10'",
+   106,
+   99
+  ],
+  [
+   "Dining com Kitchen 4x8'6\"",
+   284,
+   111
+  ],
+  [
+   "Toilet",
+   256,
+   184
+  ],
+  [
+   "Bed Room 10'x12'",
+   113,
+   289
+  ],
+  [
+   "Living Room 10'7\"x12'",
+   294,
+   261
+  ],
+  [
+   "Sr out",
+   74,
+   340
+  ],
+  [
+   "6'x12'6\"",
+   71,
+   318
+  ]
+ ],
+ "s4.png": [
+  [
+   "BACK PORCH",
+   264,
+   167
+  ],
+  [
+   "KITCHEN",
+   137,
+   273
+  ],
+  [
+   "FAMILY ROOM",
+   260,
+   264
+  ],
+  [
+   "WINE BAR",
+   168,
+   355
+  ],
+  [
+   "PANTRY",
+   97,
+   399
+  ],
+  [
+   "CLOSET",
+   296,
+   413
+  ],
+  [
+   "DINING ROOM",
+   103,
+   504
+  ],
+  [
+   "DEN",
+   283,
+   502
+  ],
+  [
+   "FRONT PORCH",
+   197,
+   615
+  ]
+ ],
+ "s5.png": [
+  [
+   "wet bar",
+   216,
+   300
+  ],
+  [
+   "pool room",
+   154,
+   815
+  ],
+  [
+   "office",
+   644,
+   856
+  ],
+  [
+   "Kitchen",
+   945,
+   679
+  ],
+  [
+   "breakfast nook",
+   1291,
+   463
+  ],
+  [
+   "family room",
+   1634,
+   466
+  ],
+  [
+   "guest bedroom",
+   2196,
+   427
+  ],
+  [
+   "boys bedroom",
+   2622,
+   417
+  ],
+  [
+   "pantry",
+   1110,
+   926
+  ],
+  [
+   "closet",
+   2616,
+   1044
+  ],
+  [
+   "master bedroom",
+   2415,
+   1312
+  ],
+  [
+   "Entry",
+   1726,
+   1445
+  ],
+  [
+   "dining room",
+   945,
+   1380
+  ],
+  [
+   "living room",
+   1343,
+   1349
+  ],
+  [
+   "deck",
+   428,
+   1340
+  ]
+ ],
+ "s6.png": [
+  [
+   "MASTER BEDROOM",
+   308,
+   228
+  ],
+  [
+   "DINING",
+   211,
+   283
+  ],
+  [
+   "ATTACHED BATH",
+   356,
+   294
+  ],
+  [
+   "BEDROOM 1",
+   348,
+   340
+  ],
+  [
+   "LARGE LIVING HALL",
+   145,
+   359
+  ],
+  [
+   "KITCHEN",
+   235,
+   349
+  ],
+  [
+   "COMMON BATHROOM",
+   348,
+   431
+  ],
+  [
+   "ATTACHED BATH",
+   372,
+   471
+  ],
+  [
+   "LAUNDRY ROOM",
+   250,
+   462
+  ],
+  [
+   "DOUBLE GARAGE 8m × 6m",
+   114,
+   457
+  ],
+  [
+   "BEDROOM 2",
+   272,
+   540
+  ],
+  [
+   "BEDROOM 3",
+   351,
+   540
+  ],
+  [
+   "FRONT LAWN",
+   112,
+   620
+  ]
+ ],
+ "s7.png": [
+  [
+   "BATH",
+   334,
+   185
+  ],
+  [
+   "BEDROOM",
+   458,
+   200
+  ]
+ ]
+}
