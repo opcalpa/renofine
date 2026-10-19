@@ -43,9 +43,31 @@ till `Eval/Mäklarbilder held-out/`), tunt facit i `evals/corpus/picture-facit.j
 namn 92/94 men rum med rätt form ≈ 62 % (för ögat), 10 skräprum, dörrar 55 % i ANTAL (ej plats; fyra bilder har för många),
 fönster 40 %, murstock 1/5, skala gissad på 12/12 (inga m² på bilderna). Mönster: tunn dubbellinje-stil ⇒ dörrar 2/14 och
 fönster 1/13; synmodellen tar vitvaror/garderober (K/F, TM/TT, G, L, Hyllor) som rum; 3D-rendering utan namn ⇒ inget alls.
-**Väntar på omdömesmodellen:** beslutet efter körningen (rum ≈ 62 % och dörrar ≈ 55 % ligger precis över gränsen i antal,
-men dörrarna saknar platskontroll och faller helt i en av tre stilar) och hur skalan ska fås när bilden saknar m²
-(fråga om boarean? Hemnet anger den alltid).
+**Beslut (omdömesmodellen 19 okt sent, efter held-out-körningen):**
+1. **Dörrsiffran 55 % är inte "över hälften".** Räknat per bild ligger dörrantalet inom ±1 av facit på 2 av 12 (ho01,
+   ho09); fyra bilder har för många (varje skräprum får en dörr), tunn-linje-stilen får 2 av 14. Reglerna
+   (windowGaps, doorGaps, swingBeside) förutsätter tjocka svarta väggar med tydliga väggändar: de är Killinges stil, inte
+   mäklarbildens. **Inga fler dörr-/fönsterregler mot pixlar.** Arbetsdelningen byts, men mätt först:
+2. **Experiment före bygge (arbetshästen, ~40 öre):** utöka `--ask --pixels`-prompten i `run-picture-import.mjs` (INTE
+   edge-funktionen än) så modellen även ger dörrar och fönster som pixelrutor. Snäpp varje ruta till närmaste vägg i
+   vår läsning, poängsätt antal mot facit per bild, och döm läget för ögat på överläggen (rutorna i annan färg).
+   **Tröskel:** dörrar inom ±1 på ≥ 8 av 12 bilder och fönster inom ±2 på ≥ 8 av 12, med rutorna på väggar ⇒ bygg
+   hybriden i appen (modellen tar stilen, geometrin snäpper till väggen, dagens regler bara som reserv när modellen
+   ger inget). Under tröskeln ⇒ nästa försök är omvänt: geometrin föreslår kandidatluckor, modellen svarar dörr/fönster/
+   inget per urklipp (`feedback_ask_the_model_only_what_it_can_answer`). Inte båda samtidigt.
+3. **Skräprummen är ett filterfel, byggs nu:** `seedsFromTexts` (listed) tar allt med en bokstav. Återanvänd
+   `APPLIANCE_ABBR`/`CUPBOARD_OBJECT` ur `vectorPlan/fixtures.ts` (G, L, S, ST, SK, HS, K/F, KS, TM, TT, DM, VVB) plus
+   ord som Hyllor/Garderob: de blir aldrig frön. Prompten får samma mening ("skip wardrobe and appliance codes such as
+   G, L, K/F, TM/TT"). Mäts på dev, inte held-out.
+4. **Rotation nu:** fyra bilder, en per stil, flyttas till dev-mängden och får användas för regler och prompt: ho02
+   (tjock svartvit), ho03 (tunn dubbellinje), ho06 (grå golv, versaler), ho10 (grå väggar, handstil). ho01, ho04,
+   ho07–ho09, ho11, ho12 förblir held-out och rörs inte. ho05 (3D utan namn) är inget mål: förslaget ska säga att bilden
+   saknar rumsnamn och att man kan rita själv eller ladda upp planen med namn. Carls nya bilder fyller på held-out.
+5. **Skalan utan m²: fråga, gissa inte.** När bilden saknar yta och skalan är gissad får förslaget ett fält "Hur stor
+   är bostaden? ___ m² (står i annonsen)" före Lägg in; hoppas över ⇒ dagens gissning + "Sätt skalan". Boarean är
+   användarens egen siffra, alltså rätt per konstruktion, och Hemnet anger den alltid. Dörrbredd (7–9M) som automatisk
+   skalankare är en idé som väntar på facit med ytor; inte nu.
+**Byggordning (arbetshästen):** 4 → 3 → 2 (mät, rapportera siffrorna på tavlan) → beslut om hybriden → 5.
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
 status: doing
