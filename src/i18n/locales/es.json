@@ -5554,7 +5554,11 @@
     "tools": "Herramientas",
     "paste": "Pegar",
     "bringToFront": "Traer al frente",
-    "sendToBack": "Enviar al fondo"
+    "sendToBack": "Enviar al fondo",
+    "swapWith": "Cambiar por…",
+    "onWall": "En esta pared",
+    "insertDoor": "Poner una puerta aquí",
+    "insertWindow": "Poner una ventana aquí"
   },
   "templates": {
     "tabLabel": "Plantillas",

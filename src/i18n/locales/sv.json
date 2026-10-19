@@ -10,7 +10,11 @@
     "tools": "Verktyg",
     "paste": "Klistra in",
     "bringToFront": "Flytta främst",
-    "sendToBack": "Flytta bakerst"
+    "sendToBack": "Flytta bakerst",
+    "swapWith": "Byt mot…",
+    "onWall": "På väggen här",
+    "insertDoor": "Sätt in en dörr här",
+    "insertWindow": "Sätt in ett fönster här"
   },
   "templates": {
     "tabLabel": "Mallar",

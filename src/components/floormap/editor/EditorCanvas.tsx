@@ -60,6 +60,7 @@ import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
 import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from './sync/demoDraft';
 import { mmToWorld } from './core/units';
+import { findNearestWall } from './geometry/openingGeometry';
 import { homeEvent } from './sync/plannerHomeEvents';
 
 // Once per visit, not once per mount: back from the wall view or 3D the
@@ -98,7 +99,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   const [fileDragOver, setFileDragOver] = useState(false);
   const stageRef = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; wallAt: { wallId: string; t: number } | null } | null>(null);
 
   // Right-click: select the shape under the pointer (if any) and open the
   // context menu at the cursor. Suppressed in read-only mode.
@@ -106,6 +107,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     e.preventDefault();
     if (isReadOnly) return;
     const stage = stageRef.current;
+    let wallAt: { wallId: string; t: number } | null = null;
     if (stage) {
       stage.setPointersPositions(e.nativeEvent);
       const pos = stage.getPointerPosition();
@@ -115,8 +117,13 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       if (name && store.shapes.some((s) => s.id === name) && !store.selectedShapeIds.includes(name)) {
         store.setSelectedShapeIds([name]);
       }
+      // A right-click on a wall can set a door or window in at that spot.
+      const { panX, panY, zoom } = store.viewState;
+      const world = pos ? { x: (pos.x - panX) / zoom, y: (pos.y - panY) / zoom } : null;
+      const near = world ? findNearestWall(world, store.shapes, store.currentPlanId, 8 / zoom + mmToWorld(150)) : null;
+      wallAt = near ? { wallId: near.wall.id, t: near.t } : null;
     }
-    setContextMenu({ x: e.clientX, y: e.clientY });
+    setContextMenu({ x: e.clientX, y: e.clientY, wallAt });
   };
 
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -626,6 +633,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         <EditorContextMenu
           x={contextMenu.x}
           y={contextMenu.y}
+          wallAt={contextMenu.wallAt}
           onClose={() => setContextMenu(null)}
         />
       )}

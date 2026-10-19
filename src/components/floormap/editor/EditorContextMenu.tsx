@@ -11,10 +11,14 @@
  * Plain positioned div (no Radix) so it opens exactly at the pointer and
  * closes on outside click/Escape without stealing canvas focus.
  */
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  AppWindow,
+  ArrowLeftRight,
   BringToFront,
+  ChevronDown,
+  DoorOpen,
   ClipboardPaste,
   Copy,
   CopyPlus,
@@ -39,10 +43,16 @@ import { getUnifiedObjectById } from '../objectLibrary';
 import { getObjectDef } from './objects/objectModel';
 import { findRoomForWall } from './FloatingSelectionToolbar';
 import { ArrangeMenuItems } from './ArrangeMenu';
+import { transaction } from './core/executor';
+import { OPENING_KINDS } from './geometry/openingGeometry';
+import { retypeChoices, retypeUpdates } from './objects/objectRetype';
+import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
 
 interface EditorContextMenuProps {
   x: number;
   y: number;
+  /** The wall right under the right-click, and where on it (0–1). */
+  wallAt?: { wallId: string; t: number } | null;
   onClose: () => void;
 }
 
@@ -53,7 +63,7 @@ const Shortcut = ({ children }: { children: React.ReactNode }) => (
   <span className="ml-auto text-[10px] uppercase text-gray-400">{children}</span>
 );
 
-export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, onClose }) => {
+export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wallAt, onClose }) => {
   const { t } = useTranslation();
   const menuRef = useRef<HTMLDivElement>(null);
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -70,6 +80,50 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, onCl
   const canTransform = selected.some((s) => s.type !== 'opening' && s.type !== 'image');
   const canReorder = selected.some((s) => s.type !== 'room');
   const singleObject = selected.length === 1 && !!getObjectDef(selected[0]);
+  const singleOpening = selected.length === 1 && selected[0].type === 'opening' && !!selected[0].parentWallId ? selected[0] : null;
+  const [swapOpen, setSwapOpen] = useState(false);
+
+  /** What the single selection may become, each with what picking it does. */
+  const swapChoices = useMemo(() => {
+    if (singleOpening) {
+      const kind = singleOpening.openingKind ?? 'door';
+      return [
+        ...OPENING_KINDS.filter((k) => k.kind !== kind).map((k) => ({
+          id: k.kind,
+          label: t(k.labelKey, k.fallback),
+          pick: () => execute('opening.setKind', { id: singleOpening.id, kind: k.kind }),
+        })),
+        ...OPENING_SWAP_OBJECTS.map((id) => getUnifiedObjectById(id))
+          .filter((def): def is NonNullable<typeof def> => !!def)
+          .map((def) => ({ id: def.id, label: t(def.nameKey, def.name), pick: () => swapOpeningForObject(singleOpening.id, def.id) })),
+      ];
+    }
+    if (!singleObject) return [];
+    const shape = selected[0];
+    const current = getObjectDef(shape);
+    const groups = retypeChoices(shape);
+    const group = groups.find((g) => g.defs.some((d) => d.id === current?.id)) ?? groups[0];
+    if (!group) return [];
+    // A name nobody chose follows the new type; one the user wrote stays.
+    const named = !!shape.name?.trim() && shape.name !== current?.name && shape.name !== (current ? t(current.nameKey, current.name) : '');
+    return group.defs
+      .filter((d) => d.id !== current?.id)
+      .map((def) => ({
+        id: def.id,
+        label: t(def.nameKey, def.name),
+        pick: () =>
+          transaction(t('objectDetails.undoType', 'Byt typ'), () => {
+            const updates = retypeUpdates(shape, def, named ? undefined : t(def.nameKey, def.name));
+            if (updates) execute('shape.update', { id: shape.id, updates });
+          }),
+      }));
+  }, [singleOpening, singleObject, selected, t]);
+
+  const insertAt = (kind: 'door' | 'window') => {
+    if (!wallAt) return;
+    const placed = execute('opening.add', { wallId: wallAt.wallId, t: wallAt.t, kind });
+    if (placed) useFloorMapStore.getState().setSelectedShapeIds([placed.id]);
+  };
 
   const recentDefs = useMemo(
     () =>
@@ -160,6 +214,24 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, onCl
               <Shortcut>R</Shortcut>
             </button>
           )}
+          {swapChoices.length > 0 && (
+            <>
+              <button className={ITEM_CLASS} data-testid="context-swap" onClick={() => setSwapOpen((o) => !o)}>
+                <ArrowLeftRight className="h-4 w-4" />
+                {t('contextMenu.swapWith', 'Byt mot…')}
+                <ChevronDown className={`ml-auto h-3.5 w-3.5 text-gray-400 transition-transform ${swapOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {swapOpen && (
+                <div className="mb-1 ml-6 max-h-48 overflow-y-auto border-l pl-1" data-testid="context-swap-list">
+                  {swapChoices.map((c) => (
+                    <button key={c.id} className={ITEM_CLASS} data-testid={`context-swap-${c.id}`} onClick={run(c.pick)}>
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
           {singleWall && wallRoom && (
             <button
               className={ITEM_CLASS}
@@ -204,6 +276,23 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, onCl
             <Trash2 className="h-4 w-4" />
             {t('contextMenu.delete', 'Radera')}
             <Shortcut>⌫</Shortcut>
+          </button>
+          <div className="my-1 h-px bg-gray-100" />
+        </>
+      )}
+
+      {wallAt && (
+        <>
+          <p className="px-2 pb-0.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-gray-400">
+            {t('contextMenu.onWall', 'På väggen här')}
+          </p>
+          <button className={ITEM_CLASS} data-testid="context-insert-door" onClick={run(() => insertAt('door'))}>
+            <DoorOpen className="h-4 w-4" />
+            {t('contextMenu.insertDoor', 'Sätt in en dörr här')}
+          </button>
+          <button className={ITEM_CLASS} data-testid="context-insert-window" onClick={run(() => insertAt('window'))}>
+            <AppWindow className="h-4 w-4" />
+            {t('contextMenu.insertWindow', 'Sätt in ett fönster här')}
           </button>
           <div className="my-1 h-px bg-gray-100" />
         </>

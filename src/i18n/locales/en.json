@@ -10,7 +10,11 @@
     "tools": "Tools",
     "paste": "Paste",
     "bringToFront": "Bring to front",
-    "sendToBack": "Send to back"
+    "sendToBack": "Send to back",
+    "swapWith": "Swap for…",
+    "onWall": "On the wall here",
+    "insertDoor": "Put a door here",
+    "insertWindow": "Put a window here"
   },
   "templates": {
     "tabLabel": "Templates",

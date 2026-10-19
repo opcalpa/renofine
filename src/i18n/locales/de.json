@@ -5554,7 +5554,11 @@
     "tools": "Werkzeuge",
     "paste": "Einfügen",
     "bringToFront": "In den Vordergrund",
-    "sendToBack": "In den Hintergrund"
+    "sendToBack": "In den Hintergrund",
+    "swapWith": "Ersetzen durch…",
+    "onWall": "An dieser Wand",
+    "insertDoor": "Hier eine Tür einsetzen",
+    "insertWindow": "Hier ein Fenster einsetzen"
   },
   "templates": {
     "tabLabel": "Vorlagen",
