@@ -16366,3 +16366,54 @@ ligger inne (rita väggen eller fönstret som saknas, rummen följer med), eller
 Panelen får en rad när ett rum är fel: "Fel rum? Dela det med Dela rum, eller säg ja och rita väggen som saknas, så
 följer rummen med." Ingen ny knapp, ingen omgjord ordning, inget fjärde steg. Blind granskning efter J–L: "importera
 Layout (1) och berätta vad sovrummet mot balkongen blev".
+**Pass 19 okt eftermiddag (arbetshästen), J, K del 1, M och L gjorda:**
+- **J** 423f9db6: ett par på ett och samma icke-vägglager som möter kvarlämnade väggar i båda ändar och ligger inom en
+  parallell väggs band (±5 mm) räddas som glasat väggstycke (`inWallGap`, `rooms.ts`). Första försöket (blandade lager,
+  30 mm tolerans) delade badrummet i (1) och lät badkaret bli ett rum; därför samma lager + 5 mm. Layout (1): Rum 3
+  5,40 + balkong 2,85 (var 8,73). Nytt steg i `run-twin.mjs` "revisionerna" (facit `revisions` i `jossi-twin.json`,
+  båda balkongerna i Layout och (1)): 3 av 3, motprov rött utan fixen. Totalt 52 av 53.
+- **K del 1** ba4b9388: ett glasat stycke vars båda liv fortsätter som ritad linje förbi båda karmarna och som täcker
+  ≥ 60 % av en tjockare parallell väggs djup fylls över hela bandet (`windowBand`). Layout (1): Rum 3:s överkant rak på
+  livet 331,7. Garderobshandtagen i badrumsväggen (glasade remsor på 80–120 mm i en 285 mm-stump) rörs inte.
+- **K del 2 (axelbevarande `simplifyRing`) BACKAD efter tre försök:** varje variant (DP-avstånd, kordans avvikelse > 30 mm,
+  > 1,5 cell; bara för rum) rubbade säljplan 09 (20 → 21–22 rum, en passage borta), fixturens WC-sida (1,1 → 0,7 m) och
+  gav en rumskant på 20 mm. Kvar: Rum 3 i Layout.pdf och (2) har en sned överkant på upp till 40 mm (5,38 / 5,75 m²).
+  I Layout.pdf hittas dessutom inte fasadväggen till höger om fönstret (100 mm-vägg i stället för 358), så `windowBand`
+  har inget band där. Nästa försök: räta bara en kant vars båda ändar ligger på ett glasat stycke, inte förenklingen.
+- **M** 35f1dfc5: Dela rum på fria rum (`geometry/splitFreeRoom.ts`): snäpp mot konturen (hörn först), linjen förs ut
+  till kanten i sin riktning, polygonen skärs, halvan med rummets mitt behåller namn/post/golv, den andra blir Rum N med
+  samma golv, rumsgränsen läggs, ett Ångra. Importens rum frågas i importens frågor (`importUnnamed`), annars namndialog.
+  Unit 5, e2e "Dela rum på ett rum utan väggar" (87 mm kort i båda ändar ⇒ 9,0 + 3,0 m²). Ej gjort: rum med hål.
+- **L** 65964228: `render/ImportPreviewLayer.tsx` ritar läsarens väggar som två hårfina grå liv, brutna vid öppningar,
+  en linje över glas; `uiStore.importPreview`, satt av `stageVectorImport` (vektor och bild), släckt när rummen besvaras.
+  Texterna `importStages.roomsAskWalls` + `roomsWrong` i fem språk. Prövat i appen med Layout (1): balkongen eget utrymme,
+  väggarna syns i rumssteget. Golden 49/49, importens e2e 18/18.
+
+---
+id: picture-trace-gpt-boxes-killinge-2026-10-19
+status: todo
+priority: P1
+tags: [floorplanner, import, bildvägen, carl-request, fable-fråga, pelare-basal]
+created: 2026-10-19
+---
+## Mäklarens planbild (PNG) blir ett rutnät av rektanglar i fel skala (Killinge)
+
+Carl 19 okt ~10:45, skärmbild: `~/Desktop/Killinge/Killinge Entreplan.png` (mäklarens skärmbild, enkel villa, tjocka
+svarta väggar, rumsnamn tryckta). Resultat: hela planen ett blått rutnät med streckade gränser, Vardagsrum ≈ 6,7 m²,
+Kök 3,1, Matrum 2,6, rektanglar som går utanför ytterväggarna. "Bra usecase många vill köra med." Mätt (agent,
+skript i sessionens scratchpad `killinge/`, inget i repot):
+- **Bilden gick aldrig genom vår bildläsare** (`lib/rasterPlan`). En PNG läggs bara som underlag (`DrawingImport.tsx:85`)
+  och "spåra" kör `services/traceLayer.ts:145` → edge-funktionen `process-floorplan` med **gpt-4o** (`index.ts:153`),
+  vars prompt har en rektangel som enda exempel (`:129`). PostHog prod 08:43:33Z `drawing_import_started file_kind=image`,
+  08:43:50Z `choice=trace`. Rektanglarna är gpt-4o:s svar; `checkPlanPlausibility` släppte dem.
+- **Skalan ~10× fel:** lagret är okalibrerat, så spårningen tar skalan ur lagrets bredd på ritytan (800 px tak ⇒ ≈ 8 mm/px);
+  rätt är ≈ 27 mm/px (badkar ~60 px ≈ 1,7 m). Därav 6,7 m² vardagsrum.
+- **Om den gått bildvägen (`readPicturePlan`) med handsatta namn:** 0 rum med appens inställningar. Ön-omröstningen i
+  `confineToPlan` (`seeds.ts:297`) väljer badrumsklustret (fönstren är vita luckor, dörrarna öppna, väggbläcket 40 öar),
+  allt utanför blir vägg. Utan confine: 7 rum som läcker ut genom fönstren till bladkanten.
+- **Det som fungerar:** fyllning på golvtonen (grå 198–214, 1 px snedstreck räknas som golv) ger 4 regioner utan läckor
+  som följer väggarna exakt (allrum 70 m², sovrumsflygel 33, bad 4,1, entré 0,8); fröväxt över golvmasken i stället för
+  Otsu-bläcket skulle troligen dela rätt. Bottenplan 8 av 14 rum, Vind 0 (samma orsaker).
+**Fråga till omdömesmodellen:** ska en planbild (PNG/JPG) gå bildvägen (vår läsare + synmodellens namn) i stället för
+gpt-4o-spårningen, och ska spårningen bort eller bli fallback? Hör ihop med `drawings-folder-builds-the-twin`
+(mäklarbilden är hemägarens vanligaste blad).
