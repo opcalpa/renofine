@@ -58,6 +58,7 @@ import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
 import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from './sync/demoDraft';
 import { mmToWorld } from './core/units';
+import { homeEvent } from './sync/plannerHomeEvents';
 
 // Once per visit, not once per mount: back from the wall view or 3D the
 // canvas remounts, and the notice came back every time (C-F15).
@@ -401,6 +402,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   useEffect(() => {
     if (!isDemo || dirtyCounter <= loadDirtyRef.current || demoNoticeShownThisVisit) return;
     demoNoticeShownThisVisit = true;
+    homeEvent('started');
     toast.info(
       t(
         'floormap.demoNotSaved',

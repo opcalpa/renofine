@@ -33,6 +33,7 @@ import { useToastsAtTop } from "@/lib/sidePanel";
 // Lazy load the 3D view for code splitting (reduces initial bundle size)
 const ThreeDFloorPlan = lazy(() => import("./3d/ThreeDFloorPlan"));
 import { ThreeDBoundary } from "./3d/ThreeDBoundary";
+import { homeEvent, setPlannerHome } from './editor/sync/plannerHomeEvents';
 
 interface FloorMapEditorProps {
   projectId: string;
@@ -126,6 +127,15 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
       setElevationFacing(null);
       elevationRequestInFlightRef.current = false;
     }
+  }, [viewMode]);
+
+  // guest-can-draw: what a visitor does in the demo planner, once per visit.
+  useEffect(() => {
+    setPlannerHome(!!isDemo);
+    return () => setPlannerHome(false);
+  }, [isDemo]);
+  useEffect(() => {
+    if (viewMode === '3d') homeEvent('opened_3d');
   }, [viewMode]);
 
   // Update undo/redo state from canvas via event (replaces polling)

@@ -29,6 +29,7 @@ import { useEditorUiStore } from './state/uiStore';
 import { useDrawingHandoff, type DrawingVia, type HandedDrawing } from './state/drawingHandoff';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { VectorImportDialog, type DrawingSource } from './VectorImportDialog';
+import { homeEvent } from './sync/plannerHomeEvents';
 
 interface Props {
   projectId: string;
@@ -78,6 +79,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
   const planId = () => useFloorMapStore.getState().currentPlanId || undefined;
 
   const handleLocal = async (file: File, via: DrawingVia = 'button') => {
+    homeEvent('imported_own', { via });
     started(via, isPdf(file));
     const fromDisk = (page: number) => uploadPlanImage(projectId, file, planId(), center(), page);
     if (!isPdf(file)) {

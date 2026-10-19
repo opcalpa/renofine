@@ -13845,6 +13845,10 @@ Nyhetsbrev = egen kryssruta, inte nu. **Mät, jaga inte:** PostHog `planner_home
 4. ✅ VERIFIERAT 14 okt mot prod (265a30fd): formerna i databasen, kontot permanent direkt (mailer_autoconfirm=true), EXAKT ett mejl (magisk länk). Svensk mall i `supabase/templates/magic_link.html`, Carl klistrar in i dashboarden (Auth → Email Templates → Magic Link, ämne "Din ritning i Renofine"). Känd flake: 1 av 5 testkörningar skapade användaren men inget projekt, orsak ej hittad (loggarnas API bytt); nytt tryck sparar då direkt. Testkonton carl.palmquist+spararitning1–5 i prod, raderas på Carls ok. "Mejla mig länken": anonym användare → projekt → e-post → magisk länk. Gräns ett projekt per anonym användare.
 5. ✅ delvis 14 okt (0b9cec17): Yta syns i gästens meny, `GuestPlannerGate` förklarar + konto/demo; kvar: startsidans funktionslista. Återvändsgränden i gästprojektet (CW-F02/F03) byts mot väg + förklaring; startsidans funktionslista nämner ritning och 3D.
 6. Mejlen (länk + 7-dagarspåminnelse) och de fem händelserna.
+   **Natt 19 okt, tre av händelserna:** `planner_home_started` (första gången besökaren ändrar något i demot),
+   `planner_home_imported_own` (egen fil från datorn, med `via`), `planner_home_opened_3d`; en gång per besök och bara i
+   demot (`editor/sync/plannerHomeEvents.ts`, unit). `planner_home_asked_price` är INTE byggd: gästplaneraren har ingen
+   yta där man frågar om pris (hör till CW-F01/F15, priset följer inte ritningen). Mejlen kvar (edge/cron = dag).
 7. Fas 2: det guidade gästflödet ("Fortsätt utan konto") flyttas till samma mekanism; `guestStorageService` + `guestMigrationService` tas bort.
 
 **Publika sidan "släpp din planritning" (kort `planner-on-the-home-page`):** samma mekanism. Går live när de basala felen
