@@ -6274,7 +6274,12 @@
       "pillar": "Columna redonda",
       "pillarHalf": "Media columna",
       "fireplace": "Chimenea abierta",
-      "fireplaceCorner": "Chimenea de esquina"
+      "fireplaceCorner": "Chimenea de esquina",
+      "stairStraight": "Escalera recta",
+      "stairLLanding": "Escalera en L con descansillo",
+      "stairLWinders": "Escalera en L compensada",
+      "stairU": "Escalera en U con descansillo",
+      "stairSpiral": "Escalera de caracol"
     }
   },
   "intake": {

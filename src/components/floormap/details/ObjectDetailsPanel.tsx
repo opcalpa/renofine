@@ -11,6 +11,8 @@
  */
 
 import { CornerRadiiRow } from './CornerRadiiRow';
+import { StairRow } from './StairRow';
+import { isStairSpec } from '../objectLibrary/grammar/stairRules';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Circle, Copy, Trash2, X } from 'lucide-react';
@@ -566,6 +568,9 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             </div>
           )}
         </Row>
+        )}
+        {def?.grammar && isStairSpec(def.grammar) && size && (
+          <StairRow shape={shape} spec={def.grammar} size={size} disabled={disabled} open={openId === 'object-stair'} onToggle={toggle} />
         )}
         <ObjectGapsRow shape={shape} disabled={disabled} open={openId === 'object-gaps'} onToggle={toggle} />
         {def?.category === 'custom' && <CornerRadiiRow key={shape.id} shape={shape} disabled={disabled} open={openId === 'object-corners'} onToggle={toggle} />}

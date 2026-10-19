@@ -41,7 +41,7 @@ export function grammarObject(entry: GrammarEntry): UnifiedObjectDefinition {
   const { mount, canFlip, ...rest } = entry;
   const wallBehavior = mount ? wallBehaviorOf(mount, canFlip ?? false) : entry.wallBehavior ?? wallBehaviorOf('loose', false);
   const { width, depth, height } = entry.dimensions;
-  const ctx = { bottomMM: wallBehavior.defaultElevationMM };
+  const ctx = { bottomMM: wallBehavior.defaultElevationMM, heightMM: height };
   return {
     ...rest,
     wallBehavior,

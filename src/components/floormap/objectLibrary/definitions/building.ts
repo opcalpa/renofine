@@ -1,5 +1,5 @@
 /**
- * Building parts — a column and an open fireplace. What an import cannot draw
+ * Building parts — a column, an open fireplace and stairs. What an import cannot draw
  * as a wall (a half-round column at the end of a room, a chimney breast with
  * its hearth) is an object here, so it can be drawn by hand the same way
  * (CLAUDE.md: import builds only what you can draw yourself). Drawn by the
@@ -55,4 +55,72 @@ export const FIREPLACE_CORNER: UnifiedObjectDefinition = grammarObject({
   tags: ['öppen spis', 'hörnspis', 'eldstad', 'hörn', 'kamin', 'skorsten', 'fireplace', 'byggdel'],
 });
 
-export const BUILDING_OBJECTS: UnifiedObjectDefinition[] = [PILLAR, PILLAR_HALF, FIREPLACE, FIREPLACE_CORNER];
+// Stairs (beslut A, 19 okt): the height is the storey, floor to floor; the steps and their rise follow from it.
+const STAIR_TAGS = ['trappa', 'trappor', 'trapphus', 'stair', 'stairs', 'staircase', 'byggdel'];
+
+export const STAIR_STRAIGHT: UnifiedObjectDefinition = grammarObject({
+  id: 'structure_stair_straight',
+  name: 'Trappa, rak',
+  nameKey: 'objects.structure.stairStraight',
+  category: 'structure',
+  dimensions: { width: 1000, height: 2700, depth: 4050 },
+  grammar: { kind: 'stair', form: 'straight' },
+  mount: 'loose',
+  tags: [...STAIR_TAGS, 'rak'],
+});
+
+export const STAIR_L_LANDING: UnifiedObjectDefinition = grammarObject({
+  id: 'structure_stair_l_landing',
+  name: 'Trappa, L med vilplan',
+  nameKey: 'objects.structure.stairLLanding',
+  category: 'structure',
+  dimensions: { width: 2350, height: 2700, depth: 2350 },
+  grammar: { kind: 'stair', form: 'l', landing: true },
+  mount: 'loose',
+  tags: [...STAIR_TAGS, 'l-trappa', 'vinkeltrappa', 'vilplan', 'kvartsvarv'],
+});
+
+export const STAIR_L_WINDERS: UnifiedObjectDefinition = grammarObject({
+  id: 'structure_stair_l_winders',
+  name: 'Trappa, L med svängda steg',
+  nameKey: 'objects.structure.stairLWinders',
+  category: 'structure',
+  dimensions: { width: 2350, height: 2700, depth: 2350 },
+  grammar: { kind: 'stair', form: 'l' },
+  mount: 'loose',
+  tags: [...STAIR_TAGS, 'l-trappa', 'vinkeltrappa', 'kilsteg', 'svängd', 'kvartsvarv'],
+});
+
+export const STAIR_U: UnifiedObjectDefinition = grammarObject({
+  id: 'structure_stair_u',
+  name: 'Trappa, U med vilplan',
+  nameKey: 'objects.structure.stairU',
+  category: 'structure',
+  dimensions: { width: 2050, height: 2700, depth: 2900 },
+  grammar: { kind: 'stair', form: 'u' },
+  mount: 'loose',
+  tags: [...STAIR_TAGS, 'u-trappa', 'halvsvängd', 'vilplan', 'halvvarv'],
+});
+
+export const STAIR_SPIRAL: UnifiedObjectDefinition = grammarObject({
+  id: 'structure_stair_spiral',
+  name: 'Spiraltrappa',
+  nameKey: 'objects.structure.stairSpiral',
+  category: 'structure',
+  dimensions: { width: 1400, height: 2700, depth: 1400 },
+  grammar: { kind: 'stair', form: 'spiral' },
+  mount: 'loose',
+  tags: [...STAIR_TAGS, 'spiral', 'spiraltrappa', 'vindeltrappa', 'svängd'],
+});
+
+export const BUILDING_OBJECTS: UnifiedObjectDefinition[] = [
+  PILLAR,
+  PILLAR_HALF,
+  FIREPLACE,
+  FIREPLACE_CORNER,
+  STAIR_STRAIGHT,
+  STAIR_L_LANDING,
+  STAIR_L_WINDERS,
+  STAIR_U,
+  STAIR_SPIRAL,
+];

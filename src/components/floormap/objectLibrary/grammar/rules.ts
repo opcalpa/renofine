@@ -11,6 +11,7 @@
 import { bathElevation, bathOverheadPlan, bathPlan, isBathSpec } from './bathRules';
 import { heatElevation, heatPlan, isHeatSpec } from './heatRules';
 import { buildingElevation, buildingPlan, isBuildingSpec } from './buildingRules';
+import { isStairSpec, stairElevation, stairPlan } from './stairRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
@@ -40,6 +41,10 @@ export interface GrammarContext {
   plinthMM?: number;
   /** A base unit that keeps doors by default: under the sink, in a corner (see cabinetDefaults). */
   keepsDoors?: boolean;
+  /** A stair's turn, the instance's own choice (Objektdetaljer); default the catalog's. */
+  turn?: 'left' | 'right';
+  /** The instance's height, mm: a stair's storey. */
+  heightMM?: number;
   /**
    * Objects sitting in this one (an oven in its housing), in the elevation's
    * frame: mm from the left and from the top. The front is drawn around them.
@@ -136,6 +141,7 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
       if (isBathSpec(spec)) return bathPlan(spec, { w, d });
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
       if (isBuildingSpec(spec)) return buildingPlan(spec, { w, d });
+      if (isStairSpec(spec)) return stairPlan(spec, { w, d }, ctx);
       return furniturePlan(spec, { w, d });
   }
 }
@@ -367,6 +373,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       if (isBathSpec(spec)) return bathElevation(spec, { w, d: h });
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });
       if (isBuildingSpec(spec)) return buildingElevation(spec, { w, d: h });
+      if (isStairSpec(spec)) return stairElevation({ w, d: h });
       return furnitureElevation(spec, { w, d: h }, ctx.handle);
   }
 }

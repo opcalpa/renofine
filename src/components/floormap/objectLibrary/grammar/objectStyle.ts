@@ -35,6 +35,6 @@ export const CODE_FALLBACK: Record<ObjectCode, string> = {
 
 export const codeKey = (code: ObjectCode) => `objects.codes.${code}`;
 
-/** Loose furniture is drawn on paper; everything built in carries the tone. */
-const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair']);
+/** Loose furniture is drawn on paper; everything built in carries the tone. A stair too is paper: it is walked on. */
+const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair', 'stair']);
 export const surfaceOf = (spec?: GrammarSpec): Fill => (spec && LOOSE.has(spec.kind) ? 'paper' : 'tone');

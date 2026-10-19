@@ -1,6 +1,7 @@
 /**
- * ObjectMesh - Renders a placed library object as a box, or a drawn custom
- * object (L-shaped sofa, corner desk) as its outline extruded to its height.
+ * ObjectMesh - Renders a placed library object as a box, a drawn custom
+ * object (L-shaped sofa, corner desk) as its outline extruded to its height,
+ * or a stair as its steps.
  *
  * Footprint (width × depth) and rotation come from the plan, height and
  * elevation from the object (wall-mounted cabinets float at their elevation),
@@ -20,6 +21,7 @@ import { frontTexture, hasFront } from './frontTexture';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { slabFinish } from '../../canvas/utils/slabMaterials';
 import { useSlabTextures } from './slabTexture';
+import { isStairSpec, stairSolids } from '../../objectLibrary/grammar/stairRules';
 
 const SELECTED_INK = '#2563eb';
 
@@ -50,6 +52,29 @@ function useFootprintGeometry(
   }, [key, height]);
   useEffect(() => () => geometry?.dispose(), [geometry]);
   return geometry;
+}
+
+/**
+ * A stair as its steps (stairRules.ts): each tread and landing extruded from the floor to its
+ * level, a spiral's treads thin round the post. Centred like the box, so rotation works the same.
+ */
+function useStairGeometries(object: SceneObject): THREE.ExtrudeGeometry[] | null {
+  const { spec, width, depth, height, grammarCtx } = object;
+  const turn = grammarCtx?.turn;
+  const key = spec && isStairSpec(spec) ? JSON.stringify([spec, Math.round(width), Math.round(depth), Math.round(height), turn]) : '';
+  const geometries = useMemo(() => {
+    if (!spec || !isStairSpec(spec)) return null;
+    return stairSolids(spec, { w: width, d: depth }, height, turn).map((solid) => {
+      const outline = new THREE.Shape(solid.pts.map((p) => new THREE.Vector2(p.x - width / 2, -(p.y - depth / 2))));
+      const geo = new THREE.ExtrudeGeometry(outline, { depth: Math.max(1, solid.top - solid.bottom), bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      geo.translate(0, solid.bottom, 0);
+      return geo;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => () => geometries?.forEach((g) => g.dispose()), [geometries]);
+  return geometries;
 }
 
 /** The wall view's front on the box's +z face (the face toward the room), keyed by what it draws. */
@@ -93,6 +118,7 @@ function useSlabFaces(object: SceneObject, tint: string): { box: (THREE.Texture 
 export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: ObjectMeshProps) {
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
+  const stair = useStairGeometries(object);
   const front = useFront(object);
   const tint = color ?? OBJECT_STYLE[surface];
   const slab = useSlabFaces(object, tint);
@@ -141,6 +167,18 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: Objec
     receiveShadow: true,
   };
 
+  if (stair) {
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        {stair.map((geometry, i) => (
+          <mesh key={i} geometry={geometry} castShadow receiveShadow>
+            {face()}
+            <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
   if (extruded) {
     return (
       <mesh {...common} position={[centerX, bottom, centerY]} geometry={extruded}>

@@ -6274,7 +6274,12 @@
       "pillar": "Colonne ronde",
       "pillarHalf": "Demi-colonne",
       "fireplace": "Cheminée ouverte",
-      "fireplaceCorner": "Cheminée d'angle"
+      "fireplaceCorner": "Cheminée d'angle",
+      "stairStraight": "Escalier droit",
+      "stairLLanding": "Escalier en L avec palier",
+      "stairLWinders": "Escalier en L balancé",
+      "stairU": "Escalier en U avec palier",
+      "stairSpiral": "Escalier en colimaçon"
     }
   },
   "intake": {

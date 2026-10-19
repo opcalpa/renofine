@@ -6066,7 +6066,12 @@
       "pillar": "Pelare, rund",
       "pillarHalf": "Pelare, halvrund",
       "fireplace": "Öppen spis",
-      "fireplaceCorner": "Öppen spis i hörn"
+      "fireplaceCorner": "Öppen spis i hörn",
+      "stairStraight": "Trappa, rak",
+      "stairLLanding": "Trappa, L med vilplan",
+      "stairLWinders": "Trappa, L med svängda steg",
+      "stairU": "Trappa, U med vilplan",
+      "stairSpiral": "Spiraltrappa"
     }
   },
   "intake": {
@@ -9994,5 +9999,17 @@
     "reject": "Neka",
     "approve": "Godkänn",
     "footer": "Ditt svar sparas och entreprenören meddelas direkt."
+  },
+  "stair": {
+    "title": "Trappa",
+    "value": "{{risers}} steg à {{rise}} mm",
+    "going": "Stegdjup {{going}} mm.",
+    "comfortable": "Bekväm att gå i. Höjden under Mått är våningshöjden, från golv till golv.",
+    "steep": "Brant eller trång: ett bekvämt steg är 150–200 mm högt och minst 250 mm djupt. Gör trappan längre eller ändra våningshöjden under Mått.",
+    "turn": "Svänger åt",
+    "turns": {
+      "left": "Vänster",
+      "right": "Höger"
+    }
   }
 }

@@ -6274,7 +6274,12 @@
       "pillar": "Säule, rund",
       "pillarHalf": "Säule, halbrund",
       "fireplace": "Offener Kamin",
-      "fireplaceCorner": "Eckkamin"
+      "fireplaceCorner": "Eckkamin",
+      "stairStraight": "Treppe, gerade",
+      "stairLLanding": "Treppe, L mit Podest",
+      "stairLWinders": "Treppe, L gewendelt",
+      "stairU": "Treppe, U mit Podest",
+      "stairSpiral": "Wendeltreppe"
     }
   },
   "intake": {

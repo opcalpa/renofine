@@ -6066,7 +6066,12 @@
       "pillar": "Column, round",
       "pillarHalf": "Column, half round",
       "fireplace": "Open fireplace",
-      "fireplaceCorner": "Corner fireplace"
+      "fireplaceCorner": "Corner fireplace",
+      "stairStraight": "Stair, straight",
+      "stairLLanding": "Stair, L with landing",
+      "stairLWinders": "Stair, L with winders",
+      "stairU": "Stair, U with landing",
+      "stairSpiral": "Spiral stair"
     }
   },
   "intake": {
@@ -9994,5 +9999,17 @@
     "reject": "Decline",
     "approve": "Approve",
     "footer": "Your answer is saved and your contractor is told right away."
+  },
+  "stair": {
+    "title": "Stair",
+    "value": "{{risers}} steps of {{rise}} mm",
+    "going": "Going {{going}} mm.",
+    "comfortable": "Comfortable to walk. The height under Size is the storey, floor to floor.",
+    "steep": "Steep or tight: a comfortable step is 150–200 mm high and at least 250 mm deep. Make the stair longer or change the storey height under Size.",
+    "turn": "Turns to the",
+    "turns": {
+      "left": "Left",
+      "right": "Right"
+    }
   }
 }

@@ -71,7 +71,13 @@ export type GrammarSpec =
   /** A column, round (Ø = the smaller side) or `half`: a half round with its flat side on the wall. */
   | { kind: 'pillar'; half?: boolean }
   /** Open fireplace: the hearth's opening at the front; `corner` stands in a corner, front cut at 45°. */
-  | { kind: 'fireplace'; corner?: boolean };
+  | { kind: 'fireplace'; corner?: boolean }
+  /**
+   * A stair, drawn from its size (stairRules.ts): the height is the storey, the run gives the going.
+   * `turn`: where an L or U turns, a spiral's sense ('right' = clockwise from above). `landing`: an L's
+   * quarter landing; without it the corner is three winders.
+   */
+  | { kind: 'stair'; form: 'straight' | 'l' | 'u' | 'spiral'; turn?: 'left' | 'right'; landing?: boolean };
 
 export type GrammarKind = GrammarSpec['kind'];
 
