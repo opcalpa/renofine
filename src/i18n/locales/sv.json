@@ -2534,7 +2534,7 @@
       "floorAdded": "Golvet ur ritningen ligger nu i {{rooms}} rum",
       "modeFloor": "Lägg golvet på planen du har",
       "modeFloorHint": "{{rooms}} rum får golv, med {{zones}} golvzoner där golvet byter. Väggar och rum ändras inte.",
-      "modeWhole": "Lägg in hela ritningen",
+      "modeWhole": "Lägg in hela ritningen som en egen plan",
       "modeWholeHint": "Väggar, rum, dörrar och inredning en gång till, som en egen plan",
       "confirmFloor": "Lägg golvet i {{rooms}} rum",
       "newPlanFailed": "Den nya planen laddades inte. Försök igen.",

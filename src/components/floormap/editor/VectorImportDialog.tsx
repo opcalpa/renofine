@@ -101,8 +101,6 @@ export interface DrawingSource {
 const MIN_LINES = 20;
 /** A sheet lying on the drawn plan this well is that plan's floor or electrical: laid there by default. */
 const SURE_FIT = 0.8;
-/** This well, it is the same plan read again. */
-const SAME_PLAN_FIT = 0.95;
 /** Found and written area this far apart: the dialog says so and points at the scale. */
 const AREA_MISMATCH = 0.15;
 
@@ -377,12 +375,16 @@ export const VectorImportDialog = ({
       return;
     }
     setPlacing(true);
-    if (earlier && replaceEarlier && !inNewPlan) removeImportFromPlan(earlier, t('floormap.vectorImport.replaceStep', 'Ersätt ritningen'));
+    const replacing = !!earlier && replaceEarlier && !inNewPlan;
+    if (replacing) removeImportFromPlan(earlier, t('floormap.vectorImport.replaceStep', 'Ersätt ritningen'));
+    // A sheet that fits the plan you have, laid in whole, is never laid on top of it: its walls doubled the
+    // plan's loops and the rooms were reconciled into nonsense (Carl's el-plan, 19 Oct). It gets a plan of its own.
+    const ownPlan = inNewPlan || (overlay !== null && !replacing);
     // The demo (and an offline tab) cannot make a plan: the drawing then goes beside the one you have.
-    const plan = inNewPlan
+    const plan = ownPlan && !isPlannerHome()
       ? await createPlanInDB(projectId, source.name.replace(/\.pdf$/i, ''), { silentFailure: true })
       : null;
-    if (inNewPlan && !plan) {
+    if (ownPlan && !plan) {
       toast.info(t('floormap.vectorImport.newPlanFallback', 'En ny plan gick inte att göra här, så ritningen läggs bredvid planen du har.'));
     }
     if (plan) {
@@ -400,7 +402,7 @@ export const VectorImportDialog = ({
       candidate,
       labels: page.labels,
       viewCenter: viewCenter(),
-      besideDrawn: overlay === null && !plan,
+      besideDrawn: replacing ? overlay === null : !plan,
       underlay: underlay ?? undefined,
       undoLabel: t('floormap.readWallsFromPdf', 'Läs väggar ur PDF'),
       importName: source.name,
@@ -630,7 +632,7 @@ export const VectorImportDialog = ({
                 <label className="flex items-start gap-2 text-sm">
                   <RadioGroupItem value="whole" className="mt-0.5" data-testid="vector-import-mode-whole" />
                   <span className="flex min-w-0 flex-col">
-                    <span>{t('floormap.vectorImport.modeWhole', 'Lägg in hela ritningen')}</span>
+                    <span>{t('floormap.vectorImport.modeWhole', 'Lägg in hela ritningen som en egen plan')}</span>
                     <span className="text-xs text-muted-foreground">
                       {t('floormap.vectorImport.modeWholeHint', 'Väggar, rum, dörrar och inredning en gång till, som en egen plan')}
                     </span>
@@ -639,11 +641,6 @@ export const VectorImportDialog = ({
               </RadioGroup>
             )}
 
-            {!floorOnly && overlay && overlay.fit >= SAME_PLAN_FIT && !(earlier && replaceEarlier && !inNewPlan) && (
-              <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="vector-import-same-plan">
-                {t('floormap.drawingImport.samePlan', 'Den här planen finns redan här (passar {{fit}} %). Hela ritningen igen ger dubbla väggar och rum: välj en ny plan, eller lägg bara golvet och elen på den du har.', { fit: Math.round(overlay.fit * 100) })}
-              </p>
-            )}
             {!floorOnly && earlier && (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
@@ -659,7 +656,7 @@ export const VectorImportDialog = ({
               </label>
             )}
             {/* The demo cannot make a plan: offering one there only led to doubles laid beside (blind review 19 okt). */}
-            {!floorOnly && !isPlannerHome() && (
+            {!floorOnly && !isPlannerHome() && overlay === null && (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
                   checked={inNewPlan}

@@ -3175,7 +3175,7 @@
       "floorAdded": "The drawing's floors are now in {{rooms}} rooms",
       "modeFloor": "Put the floors on the plan you have",
       "modeFloorHint": "{{rooms}} rooms get floors, with {{zones}} floor zones where the floor changes. Walls and rooms stay as they are.",
-      "modeWhole": "Add the whole drawing",
+      "modeWhole": "Add the whole drawing as a plan of its own",
       "modeWholeHint": "Walls, rooms, doors and furnishings once more, as a plan of its own",
       "confirmFloor": "Put the floors in {{rooms}} rooms",
       "newPlanFailed": "The new plan did not load. Try again.",
