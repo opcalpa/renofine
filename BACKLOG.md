@@ -91,6 +91,23 @@ exakt, dörrarna på bågen). Dörrarna faller av två skäl som inte är modell
 - **Anropet:** samma edge-funktion `read-plan-names` med `kind: 'openings'` (egen prompt, samma modell), körs
   PARALLELLT med namnläsningen (Promise.all) så väntetiden inte dubblas; gästtaket räknas per bild, inte per anrop.
   Slå INTE ihop till en fråga nu: namnläsningen är mätt 23/23 och får inte ändras omätt.
+**Blind granskning 19 okt natt (ho01, "boarean är 128 m²", förstagångsanvändare i demot): mål nått.** Vägen: Se
+demoprojekt → Yta → tipset → pilen → Ritning → Ladda upp en ritning → Hämta rummen ur bilden → 128 i fältet ("texten
+ändrades direkt, bra och tydligt") → Lägg in 11 rum. Rummen 119 m² utan garage/uteplats, proportioner rätt. **Fynd, dömda:**
+1. **Siffran ekas aldrig tillbaka: legenden visar "Boarea ≈ 197,8"** (demots gamla plan 49,8 + garaget 22,7 + rummen).
+   Användaren skrev 128 och tror att det blev fel. Beslut: (a) garage, förråd, pannrum och liknande är inte boarea:
+   `roomType` 'garage'/'storage' räknas som biyta i legenden OCH i skalans `indoor`-summa (så 128 = boarean, inte
+   boarea + garage); (b) förslagets kvitto säger "Bostaden blev 128 m²" så siffran syns där den skrevs. Legenden som
+   summerar två planer bredvid varandra är ett eget, större fel (lämnas).
+2. **Startsidan pekar inte mot "jag har en planritning"**; granskaren gissade sig till demot och hittade ritverktyget
+   bara via tipsrutan. Stärker Carls öppna beslut "vägen in till ritningen" (startsida + pilen bredvid Yta).
+3. **Steg 6 ("Hämta rummen" / "Sätt skalan") säger inte att ytan frågas i nästa steg**; granskaren tvekade om skalan
+   skulle sättas först. Beslut: raden under "Hämta rummen ur bilden" får "Saknar bilden mått frågar jag om boarean."
+4. **"Tillbaka" i ritverktyget kräver två klick** (första bytte adress men ritytan låg kvar nedflyttad 40 px). Ny bugg.
+5. **"Lås upp bild" täcks av Renaida-bubblan**; **rummets verktygsrad döljer rummet ovanför**. Små, byggs.
+6. Känt: etiketter krockar med mått (kort finns), uteplatsen 2,5 m² (ho01-notering på tavlan), köksskåpsraden blev
+   vägg (möbellinjer), bilden läggs under demots plan tills rummen läggs in.
+Skärmbilder: scratchpad/blind/ (a1–c5). **Byggs av arbetshästen före hybriden:** 1a, 1b, 3, 4, 5.
 **Byggordning (arbetshästen):** (1) `read-plan-names` kind openings, deploy · (2) `pictureImport.ts`: modellens rutor
 snäpps (`rasterPlan/snapOpenings.ts`, delad med evalet så appen och evalet läser lika) och ersätter fönster/dörrar
 enligt regeln · (3) evalet: `--openings` blir appens väg, Killinge ×3 får modellsvar (~9 öre) · (4) grind: held-out
