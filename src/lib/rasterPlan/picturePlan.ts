@@ -244,7 +244,8 @@ const TYPICAL_M2: Partial<Record<NonNullable<ReturnType<typeof roomTypeFromName>
 const SMALL_ROOM_M2: [RegExp, number][] = [
   [/^(bastu|sauna)$/iu, 4],
   [/^(dusch|duschrum|shower)$/iu, 3],
-  [/^(klk|kpr|klädkammare|garderob|walk-in)$/iu, 3],
+  // Not kpr: a kapprum is the entrance, open to the hall (Peab 50 kvm lost its name to the cut, 20 okt).
+  [/^(klk|klädkammare|garderob|walk-in)$/iu, 3],
   [/^(förråd|frd|förr|städ|städskåp)$/iu, 4],
   [/^(pannrum|panna|tork|torkrum)$/iu, 6],
 ];
