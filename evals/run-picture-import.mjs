@@ -177,7 +177,7 @@ for (const file of files) {
   const k = picture.scale.mmPerPx;
   const line = (l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
   const glass = picture.plan.windows.map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
-  const { walls, openings } = toPlanWalls([], picture.plan.doors.map(line), picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300, [], drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), glass), glass);
+  const { walls, openings } = toPlanWalls([], picture.plan.doors.map(line), picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300, [], drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...(picture.plan.shut ?? []).map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }))]), glass);
   const ms = Math.round(performance.now() - t0);
   const total = picture.rooms.filter((r) => !/balkong|altan|terrass|uteplats|balcony/iu.test(r.name)).reduce((s, r) => s + r.m2, 0);
 
@@ -185,6 +185,15 @@ for (const file of files) {
   const inkless = walls.filter((w, i) => inkShare(img, w, k, openings.filter((o) => o.wallIndex === i), level) < 0.6);
   console.log(`SUMMARY|${base}|${picture.rooms.length}|${picture.rooms.filter((r) => !r.unnamed).length}|${Math.round(total)}|${walls.length}|${inkless.length}|${openings.length}|${picture.scale.source}`);
   console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar (${picture.plan.doors.length} dörrlinjer, ${picture.plan.passages.length} passager) · ${Math.round(total)} m² inne (${ms} ms)`);
+  if (args.includes('--dump')) {
+    // --dump: the door lines the rooms met on and the openings they became, in the picture's px.
+    const px = (v) => Math.round(v / k);
+    for (const d of picture.plan.doors) console.log(`  dörrlinje ${Math.round(d.x1)},${Math.round(d.y1)} → ${Math.round(d.x2)},${Math.round(d.y2)} (${d.a}|${d.b})`);
+    for (const o of openings) {
+      const w = walls[o.wallIndex];
+      console.log(`  ${o.kind.padEnd(8)} vid ${px(w.x1 + (w.x2 - w.x1) * o.t)},${px(w.y1 + (w.y2 - w.y1) * o.t)} bredd ${Math.round(o.widthMm)} mm`);
+    }
+  }
   const kinds = {};
   for (const o of openings) kinds[o.kind] = (kinds[o.kind] ?? 0) + 1;
   console.log(`  öppningar per slag: ${Object.entries(kinds).map(([kind, n]) => `${kind} ${n}`).join(', ')}`);

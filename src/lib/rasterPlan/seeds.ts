@@ -23,7 +23,8 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { removeFloorGrid } from './floorGrid.ts';
-import { closeWindowGaps, type WindowGap } from './windowGaps.ts';
+import { closeWindowGaps, lineMarks, type WindowGap } from './windowGaps.ts';
+import { closeSwingDoors, doorsInWalls } from './doorGaps.ts';
 
 /** The widest floor tile looked for is at least this many pixels apart. */
 const MIN_TILE_PX = 6;
@@ -81,6 +82,8 @@ export interface SeededPlan {
   labels: Int32Array;
   /** Window gaps closed in the walls before the rooms grew (windowGaps.ts), px. */
   windows: WindowGap[];
+  /** Doors closed in the walls before the rooms grew (their swing drawn): wall, with a door in it, px. */
+  shut: WindowGap[];
 }
 
 export interface SeedOptions {
@@ -244,7 +247,9 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // Ink, with a 1-px bridge over hairline breaks in a pen stroke.
   const ink = new Uint8Array(N);
   for (let i = 0; i < N; i++) ink[i] = gray[i] < thr ? 1 : 0;
-  const windows = options.windows !== false ? closeWindowGaps(ink, gray, W, H, thr) : [];
+  const gaps = options.windows !== false ? closeWindowGaps(ink, gray, W, H, thr) : { windows: [], doors: [] };
+  // A door standing open with its swing drawn (doorGaps.ts): closed, so no room runs out through it.
+  const swung = options.windows !== false ? closeSwingDoors(ink, W, H, lineMarks(gray, W, H, thr)) : { doors: [], windows: [] };
   removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);
@@ -510,7 +515,13 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     const l = label[i];
     labels[i] = l === OUTSIDE ? OUTSIDE : l > 0 && roomOf[l] >= 0 && kept[i] === roomOf[l] + 1 ? roomOf[l] + 1 : 0;
   }
-  const { doors, passages } = meetLines(labels, W, H, Math.round(0.07 * S));
+  const met = meetLines(labels, W, H, Math.round(0.07 * S));
+  const passages = met.passages;
+  // Doors straight across the walls, and a window with a room on both sides is a door between them.
+  const glass = [...gaps.windows, ...swung.windows];
+  const shut = [...gaps.doors, ...swung.doors];
+  const { doors, between } = doorsInWalls(glass, shut, ink, labels, W, H, met.doors);
+  const windows = glass.filter((g) => !between.has(g));
   if (options.straighten ?? true) {
     // The squaring votes on each room's FLOOR (furniture filled in), not on
     // where the growth flowed: a bed is floor of the bedroom.
@@ -518,7 +529,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     for (let i = 0; i < N; i++) floor[i] = kept[i] ? kept[i] : label[i] === OUTSIDE ? OUTSIDE : 0;
     straighten(img, rooms, floor, ink, W, H, thr);
   }
-  return { width: W, height: H, rooms, doors, passages, labels, windows };
+  return { width: W, height: H, rooms, doors, passages, labels, windows, shut };
 }
 
 /**

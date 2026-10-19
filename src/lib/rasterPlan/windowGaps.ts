@@ -17,11 +17,11 @@
  */
 
 /** A wall is at least this share of the sheet thick. */
-const WALL_SHARE = 0.006;
+export const WALL_SHARE = 0.006;
 /** A wall is at most this share of the sheet thick: a run across longer than that is a wall seen end-on. */
-const MAX_WALL_SHARE = 0.04;
+export const MAX_WALL_SHARE = 0.04;
 /** A window is at most this share of the sheet wide. */
-const MAX_GAP_SHARE = 0.12;
+export const MAX_GAP_SHARE = 0.12;
 /** The wall carries on past the gap at least this many wall thicknesses. */
 const CARRIES_ON = 2;
 
@@ -36,7 +36,7 @@ const RIDGE = 15;
  * where its grey is the same as a window's frame lines (Killinge: both ~206).
  * `acrossY` = a ridge across y, i.e. a line running along x.
  */
-function ridges(gray: Uint8Array, W: number, H: number, thr: number, acrossY: boolean): Uint8Array {
+export function ridges(gray: Uint8Array, W: number, H: number, thr: number, acrossY: boolean): Uint8Array {
   const out = new Uint8Array(W * H);
   const step = acrossY ? W : 1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -52,7 +52,7 @@ function ridges(gray: Uint8Array, W: number, H: number, thr: number, acrossY: bo
 }
 
 /** Length of the run of `on` through each pixel, along x (`alongX`) or y. */
-function runs(on: Uint8Array, W: number, H: number, alongX: boolean): Uint16Array {
+export function runs(on: Uint8Array, W: number, H: number, alongX: boolean): Uint16Array {
   const out = new Uint16Array(W * H);
   const A = alongX ? W : H, B = alongX ? H : W;
   const at = (a: number, b: number) => (alongX ? b * W + a : a * W + b);
@@ -81,9 +81,10 @@ export interface WindowGap {
 
 /**
  * Close window gaps in `ink` (1 = ink) in place. `thr` is the threshold the ink
- * was cut at. Returns the gaps closed, so the wall builder can put a window there.
+ * was cut at. Returns the gaps closed, so the wall builder can put a window there,
+ * and apart from them the doors drawn shut (a threshold line and a swing).
  */
-export function closeWindowGaps(ink: Uint8Array, gray: Uint8Array, W: number, H: number, thr: number): WindowGap[] {
+export function closeWindowGaps(ink: Uint8Array, gray: Uint8Array, W: number, H: number, thr: number): { windows: WindowGap[]; doors: WindowGap[] } {
   const S = Math.max(W, H);
   const thick = Math.max(3, Math.round(WALL_SHARE * S));
   const maxGap = Math.round(MAX_GAP_SHARE * S);
@@ -180,8 +181,15 @@ export function closeWindowGaps(ink: Uint8Array, gray: Uint8Array, W: number, H:
   // beside it. Its gap stays closed for the rooms (they must not run out through it), and it is
   // no window: the opening is left undrawn, so the wall builder puts a door there (Killinge's
   // door out to the terrace came in as glass).
+  const marked = lineMarks(gray, W, H, thr);
+  const doors = gaps.filter((g) => hasSwing(g, marked));
+  return { windows: gaps.filter((g) => !doors.includes(g)), doors };
+}
+
+/** Whether a point lies on a drawn line (ink or a faint line), within a pixel. */
+export function lineMarks(gray: Uint8Array, W: number, H: number, thr: number): (x: number, y: number) => boolean {
   const lineX = ridges(gray, W, H, thr, true), lineY = ridges(gray, W, H, thr, false);
-  const marked = (x: number, y: number) => {
+  return (x, y) => {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const xx = Math.round(x) + dx, yy = Math.round(y) + dy;
       if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
@@ -190,7 +198,6 @@ export function closeWindowGaps(ink: Uint8Array, gray: Uint8Array, W: number, H:
     }
     return false;
   };
-  return gaps.filter((g) => !hasSwing(g, marked));
 }
 
 /** Share of a quarter circle's samples that must lie on a line for it to be a door's swing. */
@@ -200,34 +207,58 @@ const SWING_SHARE = 0.6;
  * quarter circle is a few pixels across and any speck of a sketch lies on it (s6, s7). Killinge's
  * terrace door is 3.1 thicknesses.
  */
-const DOOR_MIN_THICKNESSES = 2.5;
-const DOOR_MIN_PX = 12;
+export const DOOR_MIN_THICKNESSES = 2.5;
+export const DOOR_MIN_PX = 12;
+
+/** A door's swing found beside a gap: hinged at the gap's start (0) or end (1), this wide, px. */
+export interface Swing {
+  hinge: 0 | 1;
+  width: number;
+}
+
+/** A door beside a window in one opening (Killinge's front door) is at least this share of it. */
+const DOOR_MIN_SHARE = 0.3;
 
 /**
  * A door leaf's swing beside the gap: the leaf standing open from the wall's face at one end of the
- * gap, as long as the gap is wide, and the quarter circle from its tip to the other end, on either
- * side of the wall. The arc is sampled away from its ends, where it meets the wall and the leaf.
+ * gap and the quarter circle from its tip back to the wall, on either side of the wall. The door
+ * is as wide as the gap, or narrower when a window shares the opening. The arc is sampled away
+ * from its ends, where it meets the wall and the leaf.
  */
-export function hasSwing(g: WindowGap, marked: (x: number, y: number) => boolean): boolean {
+export function swingBeside(g: WindowGap, marked: (x: number, y: number) => boolean): Swing | null {
   const len = Math.hypot(g.x2 - g.x1, g.y2 - g.y1);
-  if (len < DOOR_MIN_PX || len < DOOR_MIN_THICKNESSES * g.thickness) return false;
+  const least = Math.max(DOOR_MIN_PX, DOOR_MIN_THICKNESSES * g.thickness, DOOR_MIN_SHARE * len);
+  if (len < least) return null;
   const ux = (g.x2 - g.x1) / len, uy = (g.y2 - g.y1) / len;
   const SAMPLES = 16;
-  for (const side of [1, -1]) {
-    const nx = -uy * side, ny = ux * side;
-    // The wall's face on this side.
-    const fx = (g.thickness / 2) * nx, fy = (g.thickness / 2) * ny;
-    for (const [hx, hy, dx, dy] of [[g.x1, g.y1, ux, uy], [g.x2, g.y2, -ux, -uy]]) {
-      let arc = 0, leaf = 0;
-      for (let k = 1; k <= SAMPLES; k++) {
-        const t = ((10 + (70 * (k - 1)) / (SAMPLES - 1)) * Math.PI) / 180;
-        if (marked(hx + fx + len * (Math.cos(t) * dx + Math.sin(t) * nx), hy + fy + len * (Math.cos(t) * dy + Math.sin(t) * ny))) arc++;
-        // The leaf, standing open from the hinge: without it a speck pattern can pass for an arc.
-        const r = len * (0.15 + (0.8 * (k - 1)) / (SAMPLES - 1));
-        if (marked(hx + fx + r * nx, hy + fy + r * ny)) leaf++;
+  // The width the swing is drawn at scores best; the first one past the bar can be a hatched
+  // floor's lines falling on a wider circle (Killinge's front door read as the whole opening).
+  let best: Swing | null = null, bestHits = 2 * SWING_SHARE * SAMPLES - 1;
+  for (let w = len; w >= least; w -= 2) {
+    for (const side of [1, -1]) {
+      const nx = -uy * side, ny = ux * side;
+      // The wall's face on this side.
+      const fx = (g.thickness / 2) * nx, fy = (g.thickness / 2) * ny;
+      for (const [hinge, hx, hy, dx, dy] of [[0, g.x1, g.y1, ux, uy], [1, g.x2, g.y2, -ux, -uy]] as const) {
+        let arc = 0, leaf = 0;
+        for (let k = 1; k <= SAMPLES; k++) {
+          const t = ((10 + (70 * (k - 1)) / (SAMPLES - 1)) * Math.PI) / 180;
+          if (marked(hx + fx + w * (Math.cos(t) * dx + Math.sin(t) * nx), hy + fy + w * (Math.cos(t) * dy + Math.sin(t) * ny))) arc++;
+          // The leaf, standing open from the hinge: without it a speck pattern can pass for an arc.
+          const r = w * (0.15 + (0.8 * (k - 1)) / (SAMPLES - 1));
+          if (marked(hx + fx + r * nx, hy + fy + r * ny)) leaf++;
+        }
+        if (arc >= SWING_SHARE * SAMPLES && leaf >= SWING_SHARE * SAMPLES && arc + leaf > bestHits) {
+          best = { hinge, width: w };
+          bestHits = arc + leaf;
+        }
       }
-      if (arc >= SWING_SHARE * SAMPLES && leaf >= SWING_SHARE * SAMPLES) return true;
     }
   }
-  return false;
+  return best;
+}
+
+/** Whether a door's swing is drawn beside the gap. */
+export function hasSwing(g: WindowGap, marked: (x: number, y: number) => boolean): boolean {
+  return swingBeside(g, marked) !== null;
 }

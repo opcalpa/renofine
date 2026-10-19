@@ -24,7 +24,7 @@ function close(gray: Uint8Array, W: number, H: number) {
   const thr = 123;
   const ink = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) ink[i] = gray[i] < thr ? 1 : 0;
-  const n = closeWindowGaps(ink, gray, W, H, thr).length;
+  const n = closeWindowGaps(ink, gray, W, H, thr).windows.length;
   return { ink, n };
 }
 

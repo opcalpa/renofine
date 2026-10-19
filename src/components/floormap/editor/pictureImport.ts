@@ -165,6 +165,8 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   }));
   const fixtures = furnish(rooms, picture.plan.doors.map(line), k);
   const windows = picture.plan.windows.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
+  // A door the reader closed (its swing drawn) stands in wall the picture may leave white too.
+  const shut = picture.plan.shut.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
   const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
@@ -181,7 +183,7 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
         bodies: [],
         // The windows the reader closed are wall the picture draws in white: the wall runs on straight
         // across them and the window is set in it, never read as an undrawn gap (an entrance).
-        drawn: drawnOrGlass(drawnAt(img, k), windows),
+        drawn: drawnOrGlass(drawnAt(img, k), [...windows, ...shut]),
         windows,
       },
       plausibleRooms: rooms.length,
