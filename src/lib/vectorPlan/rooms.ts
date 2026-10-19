@@ -354,6 +354,51 @@ function inWallGap(f: FoundStrip, kept: FoundStrip[]): boolean {
   });
 }
 
+/**
+ * A window sits IN the wall: the room ends at the wall's face, straight from
+ * jamb to jamb, never at the window's innermost line (Furusundsgatan Rum 3's
+ * 51 mm sill recess counted as floor, 19 Oct). A glazed strip whose ends meet
+ * walls and whose lines lie inside a thicker parallel wall beside it is filled
+ * across that wall's whole band.
+ */
+function windowBand(f: FoundStrip, found: FoundStrip[], lines: Line[]): Point[] | null {
+  if (!f.strip.glazed) return null;
+  const TOL = 30;
+  const { x1, y1, x2, y2 } = f.strip;
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+  const mid = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 };
+  const beside = found.filter((k) => k !== f && distToQuad(mid, k.quad) > TOL);
+  const meets = (x: number, y: number) => beside.some((k) => distToQuad({ x, y }, k.quad) <= TOL);
+  if (!meets(x1, y1) || !meets(x2, y2)) return null;
+  for (const k of beside) {
+    // The glass spans most of the wall's depth; a shelf or a handle in a thicker wall does not.
+    if (k.strip.thicknessMm < f.strip.thicknessMm + 20 || f.strip.thicknessMm < 0.6 * k.strip.thicknessMm) continue;
+    const kl = Math.hypot(k.strip.x2 - k.strip.x1, k.strip.y2 - k.strip.y1) || 1;
+    const kx = (k.strip.x2 - k.strip.x1) / kl, ky = (k.strip.y2 - k.strip.y1) / kl;
+    if (Math.abs(ux * kx + uy * ky) < PARALLEL_COS) continue;
+    const off = (x: number, y: number) => (x - k.strip.x1) * -ky + (y - k.strip.y1) * kx;
+    const half = k.strip.thicknessMm / 2;
+    const inBand = [f.line, f.partner].every((l) => Math.abs(off(l.ax, l.ay)) <= half + 5 && Math.abs(off(l.bx, l.by)) <= half + 5);
+    if (!inBand) continue;
+    // The band's two faces, carried across the window's span.
+    const c = off(x1, y1);
+    const at = (x: number, y: number, o: number) => ({ x: x + -ky * (o - c), y: y + kx * (o - c) });
+    // A hole in a wall that is whole on both sides: each face runs on as drawn ink past both jambs.
+    const runsOn = (o: number, t: number, outward: number) =>
+      lines.some((l) => {
+        if (l === f.line || l === f.partner || Math.abs(l.ux * ux + l.uy * uy) < PARALLEL_COS) return false;
+        if (Math.abs(off(l.ax, l.ay) - o) > 5 || Math.abs(off(l.bx, l.by) - o) > 5) return false;
+        const ta = (l.ax - x1) * ux + (l.ay - y1) * uy, tb = (l.bx - x1) * ux + (l.by - y1) * uy;
+        const near = Math.min(ta, tb) <= t + TOL && Math.max(ta, tb) >= t - TOL;
+        return near && (outward < 0 ? Math.min(ta, tb) < t - 20 : Math.max(ta, tb) > t + 20);
+      });
+    if (![-half, half].every((o) => runsOn(o, 0, -1) && runsOn(o, len, 1))) continue;
+    return [at(x1, y1, -half), at(x2, y2, -half), at(x2, y2, half), at(x1, y1, half)];
+  }
+  return null;
+}
+
 function distToQuad(p: Point, quad: Point[]): number {
   let inside = false;
   let best = Infinity;
@@ -888,7 +933,7 @@ export function detectPlan(
   // the rooms become one; to the outside it is an entrance, and outsideMask
   // keeps the outside from flooding in through it.
   const grid = new Grid(page.width * mmPerUnit, page.height * mmPerUnit, o.cellMm);
-  for (const f of found) grid.fillConvex(f.quad);
+  for (const f of found) grid.fillConvex(windowBand(f, found, lines) ?? f.quad);
   for (const b of bridges) if (b.isDoor) grid.fillConvex(b.quad);
   const sliding = slidingDoorOpenings(lines.filter((l) => !dashes.has(l)), o);
   for (const q of sliding) grid.fillConvex(q);
