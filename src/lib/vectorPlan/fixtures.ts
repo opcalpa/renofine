@@ -73,17 +73,35 @@ function roomKind(name: string | undefined): RoomKind {
 }
 
 /** The architect's own word for an appliance: abbreviations as written on Swedish and English plans. */
-const APPLIANCE_ABBR = /^(F|RF|K|KF|KYL|FRYS|DM|DW|TM|TT|MW|UGN|OVEN|OWEN)$/iu;
+const APPLIANCE_ABBR = /^(F|RF|K|KS|KF|KYL|FRYS|DM|DW|TM|TT|MW|UGN|OVEN|OWEN)$/iu;
 const APPLIANCE_WORD = word('washing machine|washing|tvättmaskin|torktumlare|diskmaskin|kylskåp|frysskåp|kyl|frys|dryer|fridge|freezer|dishwasher|oven|ugn|microwave|mikro');
 
 /** Which appliance the architect's word names, as the library object for it. */
 const APPLIANCE_OBJECT: [RegExp, string][] = [
   [word('F|FRYS|frysskåp|frys|freezer'), 'freezer'],
-  [word('RF|K|KF|KYL|kylskåp|kyl|fridge|refrigerator'), 'refrigerator'],
+  [word('RF|K|KS|KF|KYL|kylskåp|kyl|fridge|refrigerator'), 'refrigerator'],
   [word('DM|DW|diskmaskin|dishwasher'), 'dishwasher'],
   [word('UGN|OVEN|OWEN|ugn|oven'), 'oven'],
   [word('TM|tvättmaskin|washing machine|washing'), 'plumbing_washing_machine'],
 ];
+
+/**
+ * A cupboard marked with its code on a Swedish plan (G, L, S, ST, SK, HS; Ekonomifokus' list of
+ * plan symbols). KS is a fridge (kylskåp), read with the appliances.
+ */
+const CUPBOARD_OBJECT: [RegExp, string][] = [
+  [/^G$/u, 'furniture_wardrobe'],
+  [/^L$/u, 'linen_cupboard'],
+  [/^ST$/u, 'cleaning_cupboard'],
+  [/^SK$/u, 'pantry_cabinet'],
+  [/^HS$/u, 'tall_cabinet'],
+  [/^S$/u, 'cupboard_tall'],
+];
+
+function cupboardObject(says: string[]): string | undefined {
+  for (const t of says) for (const [re, id] of CUPBOARD_OBJECT) if (re.test(t.toUpperCase())) return id;
+  return undefined;
+}
 
 function applianceObject(says: string[]): string | undefined {
   for (const t of says) for (const [re, id] of APPLIANCE_OBJECT) if (re.test(t)) return id;
@@ -120,6 +138,9 @@ export function classifyFixture(
   if (saysAppliance && between(s, 400, 750) && l <= 900) {
     return as('appliance', applianceObject(says));
   }
+  // A box with a cupboard's code in it is that cupboard, wherever it stands (SK and ST in a kitchen, L in a hall).
+  const cupboard = cupboardObject(says);
+  if (cupboard && between(s, 300, 800) && between(l, 300, 2400)) return as('wardrobe', cupboard);
   if (room !== 'kitchen' && room !== 'hall' && room !== 'other' && between(s, 650, 800) && between(l, 1400, 1800)) {
     return as('bathtub');
   }
