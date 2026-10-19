@@ -16124,3 +16124,25 @@ bli säker (inga frågor). Utan ja skickas ingenting. Mätt på Furusundsgatan L
 ~5 000 tokens in. Haiku 4.5 prövad och förkastad (rutor i nedskalade pixlar, läste en ugn som rum). DEPLOYAD.
 e2e `planner-import-ai-names` 2/2 (mockad funktion; fixturen `vektorplan-tre-rum-utan-text.pdf` = tre-rum med textblocken
 borttagna). Kvar: bildvägen (överlämning till bild) använder inte AI-namnen än.
+
+---
+id: elplan-import-rooms-merged-2026-10-19
+status: todo
+priority: P1
+tags: [floorplanner, import, carl-request, fable-fråga, pelare-basal, pelare-visuell]
+created: 2026-10-19
+---
+## Planritning med el-plan: korridor + sovrum blir ETT rum (och kallas balkong); markerat rum syns inte
+
+Carl 19 okt förmiddag, Furusundsgatan (planritning med el-plan), tre skärmbilder:
+1. **Ett rum över flera (bugg).** Korridoren (litet L mot Hall 1), det stora sovrummet (RUM 2) ovanför och det mindre
+   uppe till vänster blir ett rum, "Rum 4 27,0 m²" resp. "Balkong 67,7 m²" (röd kontur runt RUM 2 + hela korridoren +
+   garderobsnischen). RUM 2 heter "Balkong 2 · 15,5 m²" i rumspanelen (rumstyp Balkong, "Balkongens 2 ytterkanter är
+   ritade s…", "Gör dem till räcke"). Carls fråga: "är det skjutdörrarna den inte hittar?" Med de väggformerna är det
+   logiskt att det inte är ett rum. Undersök: glappet RUM 2 ⇄ korridor (skjutdörr/öppning ritad som glipa?), varför
+   balkong-klassningen slår till på ett innerrum, och om `getBridgedFaces`/`contested` (roomReconciler) är inblandade.
+2. **Vilket rum är markerat? (design, omdömesmodellen).** Dubbelklick markerar ett rum, men alla rum är ljusblå och
+   väggarna täcker en ev. skarpare kantlinje. Förslag från Carl: tona ned de andra, eller en ytterkantsstreckning som
+   ritas OVANPÅ väggarna. Får inte krocka med att flytta väggar.
+3. **Rumslinjer mot väggar (princip, omdömesmodellen).** Carl gillar att ett rum lever enbart innanför väggarna, utom
+   där det kapas av dörrar, osynliga öppningar eller en klippt linje (delade rum).
