@@ -23,7 +23,8 @@ import { answer, pendingQuestions, skip, sortOfName, type ImportQuestion } from 
 /** After this many of the reader's own guesses in a row, the rest are offered as they are. */
 const AGREED_IN_A_ROW = 3;
 const MIN_ZOOM = 0.1;
-const MAX_ZOOM = 8;
+/** Closer than this the room fills the screen and nothing round it says which room it is (blind review 19 okt: 404 %). */
+const MAX_ZOOM = 3;
 
 /** What was answered at a step, so going back shows it. */
 interface Given {

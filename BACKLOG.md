@@ -16098,8 +16098,10 @@ Lärdom: rör ingen källkod medan en blind granskning kör. Öppna fynd, i ordn
   `opening.add` sparar slagsidan i `metadata.swingSide`, och `doorLeaf()` (`editor/geometry/openingGeometry.ts`) ritar
   alla fyra. Dörrar utan `swingSide` ritas som förut. Dörrar som slår åt ritningens håll: fixturerna 0 → 4 av 4, Jossi
   rev A 0 → 6 av 8, rev E 1 → 2 av 7 (bara 3 bågar läses där). Unit hela kedjan för alla fyra lägen, motprov rött.
-  Skärmbild mot ritningen i appen: sovrum, bad och hallens dörrar stämmer. Kvar: öppningen kök|hall har bara en
-  streckad tröskel på ritningen men blir en dörr med båge (fanns före); Öppningsdetaljer kan inte byta slagsida för sig.
+  Skärmbild mot ritningen i appen: alla dörrar stämmer. Blind granskning (facit renderat ur PDF:erna): 8 av 8 dörrar
+  slår åt ritningens håll, inga extra eller saknade (köksdörrens båge döljs av köksgolvets grå fyllning i PDF:en; jag
+  trodde först att det var en passage, det var fel). Kvar: Öppningsdetaljer kan inte byta slagsida för sig; hallens
+  rektangel blir fyra köksskåp med "G" (gäller båda fixturerna); första frågan zoomade till 404 % (rättat, tak 300 %).
 - **S3 väggsteget är allt eller inget**: Peab-väggarna stämmer synbart inte (garderobsraden utanför väggen, en lutande
   vägg, nästan inga dörrar trots texten "med dörrar och fönster") och det går inte att säga nej till en vägg. Design.
 - **M väggar och rum täcker ritningen** man ska jämföra med (vektorplanen): tona ned det som läggs in medan etappen
