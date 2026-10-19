@@ -17,6 +17,7 @@ import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { shapeBounds } from '../geometry/bounds';
 import { openingCornerGuides } from '../geometry/openingGeometry';
 import { resizeOpeningFromEnd } from '../geometry/openingResize';
+import i18n from '@/i18n/config';
 import {
   getObjectDef,
   isUnifiedObjectShape,
@@ -742,7 +743,9 @@ export class SelectTool extends BaseTool {
       execute('shape.update', { id, updates: { positionOnWall: next.positionOnWall, metadata: { ...opening.metadata, widthMM: next.widthMM } } });
     }
     this.updateOpeningGuides([id]);
-    useEditorUiStore.getState().setDraft([], e.world, `${next.widthMM} mm`);
+    // Shift is found by nobody unless the readout says it (blind review 20 okt).
+    const hint = e.shiftKey ? i18n.t('floormap.opening.centredHint', 'mitten står still') : i18n.t('floormap.opening.shiftHint', 'Shift: mitten står still');
+    useEditorUiStore.getState().setDraft([], e.world, `${next.widthMM} mm · ${hint}`);
   }
 
   /** The other end of each wall meeting at a dragged corner. */

@@ -2673,7 +2673,9 @@
       "balconyDoor": "Balkongdörr",
       "sliding": "Skjutdörr",
       "passage": "Öppning",
-      "niche": "Nisch"
+      "niche": "Nisch",
+      "shiftHint": "Shift: mitten står still",
+      "centredHint": "mitten står still"
     },
     "3dWalk": "Gå runt",
     "3dOrbit": "Översikt",

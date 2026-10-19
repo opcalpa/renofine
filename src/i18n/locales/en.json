@@ -3314,7 +3314,9 @@
       "balconyDoor": "Balcony door",
       "sliding": "Sliding door",
       "passage": "Opening",
-      "niche": "Niche"
+      "niche": "Niche",
+      "shiftHint": "Shift: keep the middle",
+      "centredHint": "the middle stays"
     },
     "3dWalk": "Walk around",
     "3dOrbit": "Overview",

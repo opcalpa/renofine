@@ -1861,7 +1861,9 @@
     "deletedNamed": "{{name}} supprimé",
     "deletedCount": "{{count}} supprimés",
     "opening": {
-      "niche": "Niche"
+      "niche": "Niche",
+      "shiftHint": "Maj : le milieu reste",
+      "centredHint": "le milieu reste"
     },
     "demoNotSaved": "Votre plan est enregistré dans ce navigateur. Créez un compte pour y accéder partout.",
     "draftRestored": "Votre plan du {{when}} est toujours là.",

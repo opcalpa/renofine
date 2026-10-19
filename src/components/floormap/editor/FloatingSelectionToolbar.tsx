@@ -8,6 +8,8 @@
  */
 
 import { OPENING_KINDS } from './geometry/openingGeometry';
+import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
+import { getUnifiedObjectById } from '../objectLibrary';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FloorMapShape } from '../types';
 import {
@@ -116,12 +118,17 @@ const OpeningKindSelect = ({ opening }: { opening: FloorMapShape }) => {
       value={opening.openingKind ?? 'door'}
       title={t('floormap.selection.openingKind', 'Typ av öppning')}
       data-testid="opening-kind"
-      onChange={(e) =>
+      onChange={(e) => {
+        // A mirror is no opening: the opening gives way to the library's mirror in its place.
+        if (OPENING_SWAP_OBJECTS.includes(e.target.value)) {
+          swapOpeningForObject(opening.id, e.target.value);
+          return;
+        }
         execute('opening.setKind', {
           id: opening.id,
           kind: e.target.value as NonNullable<FloorMapShape['openingKind']>,
-        })
-      }
+        });
+      }}
       onKeyDown={(e) => e.stopPropagation()}
     >
       {OPENING_KINDS.map((o) => (
@@ -129,6 +136,13 @@ const OpeningKindSelect = ({ opening }: { opening: FloorMapShape }) => {
           {t(o.labelKey, o.fallback)}
         </option>
       ))}
+      {OPENING_SWAP_OBJECTS.map((id) => getUnifiedObjectById(id))
+        .filter((def): def is NonNullable<typeof def> => !!def)
+        .map((def) => (
+          <option key={def.id} value={def.id}>
+            {t(def.nameKey, def.name)}
+          </option>
+        ))}
     </select>
   );
 };
