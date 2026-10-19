@@ -13,6 +13,7 @@ import { Patch, applyPatches, invertPatches } from './patches';
 import { useEditorUiStore } from '../state/uiStore';
 import { buildRoomReconcilePatches, takeMergedRoomsWithRecord } from '../geometry/roomReconciler';
 import { buildOpeningSyncPatches } from '../geometry/openingSync';
+import { buildOpeningRebasePatches } from '../geometry/openingRebase';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
 import { buildHostSyncPatches } from '../objects/objectHost';
 import { isUnifiedObjectShape } from '../objects/objectModel';
@@ -114,6 +115,12 @@ export function commit(label: string, patches: Patch[]): Patch[] {
     reconciling = true;
     try {
       if (wallsTouched) {
+        // Doors and windows stay where they stand when their wall changes length.
+        const rebasePatches = buildOpeningRebasePatches(patches, getShapes());
+        if (rebasePatches.length > 0) {
+          setShapes(applyPatches(getShapes(), rebasePatches));
+          all = [...all, ...rebasePatches];
+        }
         const roomPatches = buildRoomReconcilePatches(getShapes());
         if (roomPatches.length > 0) {
           setShapes(applyPatches(getShapes(), roomPatches));
