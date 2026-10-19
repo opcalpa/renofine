@@ -290,3 +290,30 @@ test('en köksvy på demoplanen föreslås i köket, inte i vardagsrummet, och F
   expect(await others.count()).toBeLessThanOrEqual(2);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/elevation-other-walls.png` });
 });
+
+test('samma säljplan en gång till som bild ersätter den första i stället för att lägga en kopia bredvid', async ({ page }) => {
+  // Blind review 19 okt: the picture path had no duplicate check at all.
+  test.setTimeout(150000);
+  await openDemoPlanner(page, { blank: true });
+  const file = [{ path: 'e2e/fixtures/saljplan-peab-50-kvm.pdf', name: 'Lägenhet 2 rok 50 kvm.pdf', type: 'application/pdf' }];
+  const reader = page.getByTestId('vector-import-dialog');
+  const placeOnce = async () => {
+    await dropOnCanvas(page, file);
+    await expect(page.getByTestId('picture-import-confirm')).toBeVisible({ timeout: 45000 });
+  };
+  await placeOnce();
+  await expect(page.getByTestId('picture-import-replace')).toHaveCount(0);
+  await page.getByTestId('picture-import-confirm').click();
+  await expect(reader).toBeHidden({ timeout: 15000 });
+  await page.getByTestId('import-stage-rooms-keep').click();
+  await page.keyboard.press('Escape');
+  const rooms = await countShapes(page, 'room');
+
+  await placeOnce();
+  await expect(page.getByTestId('picture-import-replace')).toHaveAttribute('data-state', 'checked');
+  await page.getByTestId('picture-import-confirm').click();
+  await expect(reader).toBeHidden({ timeout: 15000 });
+  await page.getByTestId('import-stage-rooms-keep').click();
+  await page.keyboard.press('Escape');
+  await expect.poll(() => countShapes(page, 'room')).toBe(rooms);
+});

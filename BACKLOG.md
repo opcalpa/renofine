@@ -15409,6 +15409,14 @@ syntes); "2 rum" mot "Rum · 1" försvann med listan (importfrågorna v2 punkt 5
 redan ligger på planen" förvalt, den gamla tas bort som ett eget Ångra-steg innan den nya läggs in
 (`editor/removeImport.ts`, delas med Lager), och varningen om dubbla väggar visas inte då. 3 (tyst sparning i Filer)
 är ett beslut. e2e: samma ritning två gånger ⇒ lika många rum. Golden 49/49.
+**Blind granskning 19 okt (göra om en fel import):** ingen grön knapp under läsningen och ingen väggvy-fråga på
+säljplanen (punkterna håller). Men "Ersätt" visades aldrig: i demot var "Lägg i en ny plan" förvalt (planen har rum),
+ersätt-rutan gömdes då, och demot kan inte göra planer, så båda vägarna gav dubbla rum. Rättat direkt: finns samma
+ritning redan på planen förväljs "Ersätt" och "ny plan" bockas ur (de utesluter varandra), och bildvägen (säljplanen)
+har fått samma ruta, där det förut inte fanns någon dubblettkontroll alls. e2e: vektorplanen två gånger och säljplanen
+två gånger ⇒ lika många rum; importsviterna 16/16, golden 49/49. Öppet: två importer med samma namn i Lager går inte
+att skilja (visa tid), gruppen visar inte att rum och väggar ingår; Ångra försvann efter flikbyte Rum → Ritning;
+"Ritningen säger 35 m²" mot 28 utan förslag; underlagsväljarens "Ladda upp en ritning under Filer först".
 
 
 ---

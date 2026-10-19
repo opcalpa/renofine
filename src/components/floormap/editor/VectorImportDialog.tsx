@@ -157,7 +157,10 @@ export const VectorImportDialog = ({
     setReplaceEarlier(true);
     setWholeSheet(null);
     const { shapes, currentPlanId } = useFloorMapStore.getState();
-    setInNewPlan(shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
+    // The same drawing already here: replacing it is the default, not a second copy in a new plan
+    // (blind review 19 okt: the demo cannot make plans, so "ny plan" quietly gave doubles).
+    const again = importsOnPlan(shapes, currentPlanId).some((i) => i.name === source.name);
+    setInNewPlan(!again && shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
   }, [source]);
 
   useEffect(() => {
@@ -584,11 +587,14 @@ export const VectorImportDialog = ({
                 {t('floormap.drawingImport.samePlan', 'Den här planen finns redan här (passar {{fit}} %). Hela ritningen igen ger dubbla väggar och rum: välj en ny plan, eller lägg bara golvet och elen på den du har.', { fit: Math.round(overlay.fit * 100) })}
               </p>
             )}
-            {!floorOnly && earlier && !inNewPlan && (
+            {!floorOnly && earlier && (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
                   checked={replaceEarlier}
-                  onCheckedChange={(v) => setReplaceEarlier(v === true)}
+                  onCheckedChange={(v) => {
+                    setReplaceEarlier(v === true);
+                    if (v === true) setInNewPlan(false);
+                  }}
                   disabled={placing}
                   data-testid="vector-import-replace"
                 />
@@ -599,7 +605,10 @@ export const VectorImportDialog = ({
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
                   checked={inNewPlan}
-                  onCheckedChange={(v) => setInNewPlan(v === true)}
+                  onCheckedChange={(v) => {
+                    setInNewPlan(v === true);
+                    if (v === true) setReplaceEarlier(false);
+                  }}
                   disabled={placing}
                   data-testid="vector-import-new-plan"
                 />

@@ -20,6 +20,10 @@ import { importIsSure } from '@/lib/vectorPlan/importConfidence';
 import { useEditorUiStore } from './state/uiStore';
 import type { PictureCandidate } from './pictureImport';
 import type { DrawingSource } from './VectorImportDialog';
+import { useFloorMapStore } from '../store';
+import { importsOnPlan } from './importMerge';
+import { removeImportFromPlan } from './removeImport';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface Props {
   source: DrawingSource;
@@ -34,9 +38,17 @@ interface Props {
   writtenM2: number | null;
 }
 
+/** The same drawing (by file name) already on the plan: replaced by default, never a second copy beside it. */
+function earlierImport(name: string) {
+  const { shapes, currentPlanId } = useFloorMapStore.getState();
+  return importsOnPlan(shapes, currentPlanId).find((i) => i.name === name);
+}
+
 export function PictureSuggestion({ source, page, projectId, viewCenter, roomFallbackName, onDone, found, writtenM2 }: Props) {
   const { t } = useTranslation();
   const [placing, setPlacing] = useState(false);
+  const [earlier] = useState(() => earlierImport(source.name));
+  const [replace, setReplace] = useState(true);
   // Every room named and the area near the written one (Lazuli): one sweep. Otherwise rooms first, then stage by stage.
   const sure = importIsSure({ rooms: found.indoorRooms, named: found.namedIndoor, foundM2: found.totalM2, writtenM2, roomMisses: found.roomMisses });
 
@@ -52,6 +64,7 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
   const place = async () => {
     analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'picture_rooms' });
     setPlacing(true);
+    if (earlier && replace) removeImportFromPlan(earlier, t('floormap.vectorImport.replaceStep', 'Ersätt ritningen'));
     let underlay: { storagePath: string; name: string; pageWidthPt: number; pageHeightPt: number } | undefined;
     try {
       const raster = await rasterizePdfPage(new File([source.bytes.slice()], source.name, { type: 'application/pdf' }), source.pageNumber, 2400);
@@ -107,6 +120,12 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
         })}{' '}
         {t('floormap.pictureImport.rough', 'Väggarna blir ungefärliga, ett förslag att justera.')} {measures}
       </p>
+      {earlier && (
+        <label className="flex items-center gap-2 text-sm">
+          <Checkbox checked={replace} onCheckedChange={(v) => setReplace(v === true)} disabled={placing} data-testid="picture-import-replace" />
+          {t('floormap.vectorImport.replaceEarlier', 'Ersätt "{{name}}" som redan ligger på planen', { name: earlier.name ?? source.name })}
+        </label>
+      )}
       <Button onClick={() => void place()} disabled={placing} data-testid="picture-import-confirm">
         {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {sure
