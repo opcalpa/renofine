@@ -26,6 +26,12 @@ export interface ViewPage {
   lengthMm: number;
   /** A door (or an opening) in this wall, when known. */
   door?: boolean;
+  /**
+   * How much LONGER than the page a view may be and still fit, mm. A WC's
+   * elevations run wall to wall behind the toilet's installation box, the
+   * plan's room stops at the box (Jossi's WC: views 5–21 % longer).
+   */
+  slackMm?: number;
   /** Where the page runs (any units; `lengthMm` gives the scale) and which way it faces: lets a stepped side be read as one. */
   start?: Pt;
   end?: Pt;
@@ -40,7 +46,7 @@ export interface ViewFit<P extends ViewPage> {
   page: P;
   /** The length the view was matched against: the page's, or the whole stepped side's. */
   spanMm: number;
-  /** |view width − span| / span. */
+  /** |view width − span| / span, a WC's installation box forgiven (`slackMm`). */
   off: number;
 }
 
@@ -54,6 +60,8 @@ const SAME_VIEW = 0.015;
  * not enough to drag a view onto a wall of the wrong length.
  */
 const DOOR_MISMATCH = 0.12;
+/** Deepest installation box (the wall-hung toilet's cistern wall) an elevation may run behind, mm. */
+export const INSTALLATION_BOX_MM = 250;
 /** Pages of one side step at most this far in or out, mm (a niche, a door alcove). */
 const STEP_MM = 700;
 
@@ -68,11 +76,13 @@ interface Candidate<P> {
   rep: P;
   lengthMm: number;
   door?: boolean;
+  slackMm: number;
 }
 
-const offOf = (width: number, lengthMm: number) => Math.abs(width - lengthMm) / lengthMm;
+const offOf = (width: number, lengthMm: number, slackMm = 0) =>
+  (width > lengthMm ? Math.max(0, width - lengthMm - slackMm) : lengthMm - width) / lengthMm;
 const costOf = <P extends ViewPage>(view: View, c: Candidate<P>) =>
-  offOf(view.widthMm, c.lengthMm) + (view.door !== undefined && c.door !== undefined && view.door !== c.door ? DOOR_MISMATCH : 0);
+  offOf(view.widthMm, c.lengthMm, c.slackMm) + (view.door !== undefined && c.door !== undefined && view.door !== c.door ? DOOR_MISMATCH : 0);
 
 interface Span {
   i: number;
@@ -99,7 +109,7 @@ function spansOf<P extends ViewPage>(pages: P[], idx: number[]): Span[] {
 
 /** The room's pages, plus each stepped side as one candidate spanning its pages. */
 function candidates<P extends ViewPage>(pages: P[]): Candidate<P>[] {
-  const out = pages.map((p, i): Candidate<P> => ({ members: [i], rep: p, lengthMm: p.lengthMm, door: p.door }));
+  const out = pages.map((p, i): Candidate<P> => ({ members: [i], rep: p, lengthMm: p.lengthMm, door: p.door, slackMm: p.slackMm ?? 0 }));
   const byFacing = new Map<Compass, number[]>();
   pages.forEach((p, i) => {
     if (p.start && p.end && p.direction) byFacing.set(p.direction, [...(byFacing.get(p.direction) ?? []), i]);
@@ -114,6 +124,7 @@ function candidates<P extends ViewPage>(pages: P[]): Candidate<P>[] {
       rep: pages[rep],
       lengthMm: group[group.length - 1].hi - group[0].lo,
       door: known.length ? known.some((i) => pages[i].door) : undefined,
+      slackMm: Math.max(...members.map((i) => pages[i].slackMm ?? 0)),
     });
   };
   for (const idx of byFacing.values()) {
@@ -142,7 +153,7 @@ function candidates<P extends ViewPage>(pages: P[]): Candidate<P>[] {
  */
 function assignInRoom<P extends ViewPage>(views: View[], pages: P[], fillRest = false): { fits: (ViewFit<P> | null)[]; shown: Set<number> } {
   const cands = candidates(pages);
-  const pairs = views.flatMap((view, v) => cands.map((c, k) => ({ v, k, off: offOf(view.widthMm, c.lengthMm), cost: costOf(view, c) })));
+  const pairs = views.flatMap((view, v) => cands.map((c, k) => ({ v, k, off: offOf(view.widthMm, c.lengthMm, c.slackMm), cost: costOf(view, c) })));
   pairs.sort((a, b) => a.cost - b.cost);
   const fits: (ViewFit<P> | null)[] = views.map(() => null);
   const holder = new Map<number, number[]>();
@@ -157,7 +168,7 @@ function assignInRoom<P extends ViewPage>(views: View[], pages: P[], fillRest = 
   // In the room the sheet draws, a view no wall fits well still gets a free
   // wall of THAT room: the one whose door agrees first, then the closest.
   if (fillRest) {
-    const doorOff = (v: number, k: number) => (costOf(views[v], cands[k]) - offOf(views[v].widthMm, cands[k].lengthMm) > 0 ? 1 : 0);
+    const doorOff = (v: number, k: number) => (costOf(views[v], cands[k]) - offOf(views[v].widthMm, cands[k].lengthMm, cands[k].slackMm) > 0 ? 1 : 0);
     const byDoor = [...pairs].sort((a, b) => doorOff(a.v, a.k) - doorOff(b.v, b.k) || a.off - b.off);
     for (const { v, k, off } of byDoor) {
       if (fits[v] || cands[k].members.some((m) => holder.has(m))) continue;
@@ -190,7 +201,7 @@ export function assignViews<P extends ViewPage>(input: ViewIn[], pages: P[]): (V
   if (!pages.length) return views.map(() => null);
   const global = views.map((view) =>
     pages.reduce<ViewFit<P> | null>((best, page) => {
-      const off = offOf(view.widthMm, page.lengthMm);
+      const off = offOf(view.widthMm, page.lengthMm, page.slackMm);
       return !best || off < best.off ? { page, spanMm: page.lengthMm, off } : best;
     }, null),
   );
@@ -198,7 +209,8 @@ export function assignViews<P extends ViewPage>(input: ViewIn[], pages: P[]): (V
   for (const p of pages) rooms.set(p.roomKey, [...(rooms.get(p.roomKey) ?? []), p]);
   let best: { pages: P[]; score: number } | null = null;
   for (const roomPages of rooms.values()) {
-    const { fits, shown } = assignInRoom(views, roomPages);
+    // The room is chosen on plain lengths; the installation box is forgiven only inside it (slack makes every view fit somewhere).
+    const { fits, shown } = assignInRoom(views, roomPages.map((p) => (p.slackMm ? { ...p, slackMm: 0 } : p)));
     const score = roomScore(fits, shown, roomPages);
     if (!best || score < best.score) best = { pages: roomPages, score };
   }

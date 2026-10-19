@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assignViews, wallFacing } from '@/lib/vectorPlan/viewWalls';
+import { assignViews, wallFacing, INSTALLATION_BOX_MM } from '@/lib/vectorPlan/viewWalls';
 
 const page = (roomKey: string, name: string, lengthMm: number) => ({ roomKey, name, lengthMm });
 const kitchen = [920, 1460, 1580, 2740, 3200, 3440, 5360, 5360, 530, 500, 2260, 3226].map((l, i) => page('kök', `k${i}`, l));
@@ -64,4 +64,22 @@ test("a wall's facing is its outward normal, also in an L-shaped room", () => {
   assert.equal(wallFacing(L[2], L[3], L), 'south', 'the inner south wall of the L, though the centre lies below it');
   assert.equal(wallFacing(L[3], L[4], L), 'east');
   assert.equal(wallFacing(L[5], L[0], L), 'west');
+});
+
+test("a WC's elevation may run an installation box's depth past the plan's side, never shorter", () => {
+  const room = (slackMm: number) => [
+    { roomKey: 'wc', name: 'e', lengthMm: 1101, slackMm },
+    { roomKey: 'wc', name: 'n', lengthMm: 840, slackMm },
+  ];
+  assert.ok((assignViews([1330], room(0))[0]?.off ?? 1) > 0.2, 'without the box: 21 % off');
+  assert.equal(assignViews([1330], room(INSTALLATION_BOX_MM))[0]?.off, 0);
+  assert.ok((assignViews([700], room(INSTALLATION_BOX_MM))[0]?.off ?? 0) > 0.1, 'a shorter view is not forgiven');
+});
+
+test('the box does not choose the room: a room is picked on plain lengths', () => {
+  const pages = [
+    { roomKey: 'wc', name: 'e', lengthMm: 900, slackMm: INSTALLATION_BOX_MM },
+    { roomKey: 'hall', name: 'h', lengthMm: 1100 },
+  ];
+  assert.equal(assignViews([1100], pages)[0]?.page.roomKey, 'hall');
 });

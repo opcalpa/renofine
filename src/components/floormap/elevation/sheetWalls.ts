@@ -17,7 +17,7 @@
 import type { FloorMapShape, LineCoordinates } from '../types';
 import { wallPages, type WallLine } from './edgeRuns';
 import { FIT_SHARE } from './elevationImport';
-import { assignViews, wallFacing, type Compass, type ViewIn } from '@/lib/vectorPlan/viewWalls';
+import { assignViews, wallFacing, INSTALLATION_BOX_MM, type Compass, type ViewIn } from '@/lib/vectorPlan/viewWalls';
 import { roomTypeFromName, roomTypeOf, type RoomType } from '../utils/roomType';
 
 export type { Compass };
@@ -70,6 +70,27 @@ function doorPoints(shapes: FloorMapShape[], walls: WallLine[]): { at: Pt }[] {
   });
 }
 
+const TOILET_IDS = /^(plumbing_toilet|toilet_)/;
+
+/** Where the plan's toilets stand, world units. */
+function toiletPoints(shapes: FloorMapShape[]): Pt[] {
+  return shapes.flatMap((s) => {
+    const id = s.metadata?.unifiedObjectId;
+    if (typeof id !== 'string' || !TOILET_IDS.test(id)) return [];
+    const x = Number(s.metadata?.placementX), y = Number(s.metadata?.placementY);
+    return Number.isFinite(x) && Number.isFinite(y) ? [{ x, y }] : [];
+  });
+}
+
+function insideRoom(p: Pt, poly: Pt[]): boolean {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+
 /** Every walled page of every room on the plan, with its length in mm and whether a door is in it. */
 export function planWallPages(shapes: FloorMapShape[], planId: string | null, pxPerMm: number) {
   const onPlan = (s: FloorMapShape) => !planId || !s.planId || s.planId === planId;
@@ -77,10 +98,13 @@ export function planWallPages(shapes: FloorMapShape[], planId: string | null, px
     .filter((s) => s.type === 'wall' && onPlan(s))
     .map((s) => ({ id: s.id, ...(s.coordinates as LineCoordinates), thicknessMM: s.thicknessMM }));
   const doors = doorPoints(shapes.filter(onPlan), walls);
+  const toilets = toiletPoints(shapes.filter(onPlan));
   return shapes
     .filter((s) => s.type === 'room' && onPlan(s) && !s.metadata?.detached && pointsOf(s).length >= 3)
     .flatMap((room) => {
       const pts = pointsOf(room);
+      // A room with a toilet has its installation box: its elevations may run that much past the plan's sides.
+      const slackMm = toilets.some((t) => insideRoom(t, pts)) ? INSTALLATION_BOX_MM : 0;
       return wallPages(pts, walls, pxPerMm)
         .filter((page) => page.wallIds.length > 0)
         .map((page) => {
@@ -101,6 +125,7 @@ export function planWallPages(shapes: FloorMapShape[], planId: string | null, px
             // Faced by the run's first real edge: a run's span can lie a step off the outline.
             direction: wallFacing(pts[page.edgeIndex], pts[(page.edgeIndex + 1) % pts.length], pts),
             door,
+            slackMm,
             start: page.start,
             end: page.end,
           };
