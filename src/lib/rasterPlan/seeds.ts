@@ -23,7 +23,7 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { traceOutline, type Point } from '../vectorPlan/rooms.ts';
-import { OUTSIDE, clusters, findUnnamedRooms, growPocketsIntoUnclaimed, liftNamesOffFurniture, neighbours, seedsOutOfPockets, type RegionName } from './regions.ts';
+import { OUTSIDE, clusters, findUnnamedRooms, growPocketsIntoUnclaimed, liftNamesOffFurniture, neighbours, seedsOutOfPockets, splitAtNecks, type RegionName } from './regions.ts';
 
 export interface RoomSeed {
   name: string;
@@ -81,6 +81,13 @@ export interface SeedOptions {
    * furniture its name is printed on). Off for sketches, which read right without it.
    */
   sheet?: boolean;
+  /**
+   * Rooms grown far past their kind's size (a laundry that ran out into the hall): seed indexes
+   * whose region is cut at the first door-wide neck from the seed; the rest becomes unnamed
+   * halls. Necks narrower than 2·neckPx; pieces under minPiecePx stay with the room; a cut that
+   * would leave the name less than minKeepPx (its seed sat in a pocket) is not made.
+   */
+  split?: { seeds: { seed: number; minKeepPx: number }[]; neckPx: number; minPiecePx: number };
   /** Lab switches for the two sheet rules (evals only). */
   sheetRules?: { confine?: boolean; escape?: boolean };
 }
@@ -414,6 +421,14 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // 1:100 on A4); a small room (a WC) about a fortieth of the sheet.
   growPocketsIntoUnclaimed(label, wall, W, H, seeds.length, Math.round(0.003 * N), Math.round(0.025 * N));
   const names: RegionName[] = seeds.map((s, k) => ({ name: s.name, unnamed: false, seed: k }));
+  if (options.split?.seeds.length) {
+    const seedAt = new Map<number, number>();
+    for (const [i, l] of starts) if (l > 0) seedAt.set(l, moved.get(l) ?? i);
+    for (const { seed: k, minKeepPx } of options.split.seeds) {
+      const at = seedAt.get(k + 1);
+      if (at !== undefined) splitAtNecks(label, dist, W, H, k + 1, at, Math.min(options.split.neckPx, 0.8 * cap), options.split.minPiecePx, minKeepPx, names);
+    }
+  }
   findUnnamedRooms(label, wall, dist, W, H, (options.minRoomShare ?? 0.005) * N, names);
   liftNamesOffFurniture(label, wall, W, H, names);
 
