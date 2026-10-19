@@ -15927,6 +15927,10 @@ och rad dyker upp samtidigt efter delningen och täcker grannrummet; M4 tipset s
 M5 vyn hoppar när namndialogen stängs efter delning; M6 golvet kan dras genom väggen in i grannrummet utan varning;
 M7 verktygsikoner utan text, långsam tooltip; L markerat rum saknar synlig markering; "own shape" krockar med måttet;
 radens sista ikoner kapades en gång vid högerkanten (före radbrytningen).
+**Natt 19 okt ~04:15, M4 delvis:** pilen bredvid en flik (Yta m.fl.) var en del av flikens klickyta, så första
+klicket bytte sida (fyra granskningar snubblade). Nu är pilen en egen knapp som öppnar menyn och aldrig byter sida
+(`ui/HoverTabMenu.tsx`, gäller alla flikar med undermeny); e2e `planner-tab-arrow`, golden 49/49. Tipsets ord
+"Ritning" stämmer med menyn på svenska; den engelska menyn heter "Floor Plan" (kvar).
 
 ---
 id: import-questions-v2-carl-2026-10-18

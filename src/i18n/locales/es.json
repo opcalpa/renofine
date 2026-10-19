@@ -852,6 +852,7 @@
     "chooseFiles": "Elegir archivos"
   },
   "common": {
+    "showMenu": "Mostrar el menú",
     "addImage": "Agregar imagen",
     "assignedTo": "Asignado a",
     "budget": "Presupuesto",

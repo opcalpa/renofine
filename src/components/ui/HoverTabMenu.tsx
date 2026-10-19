@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 interface MenuItem {
   label: string;
@@ -25,6 +26,7 @@ export const HoverTabMenu: React.FC<HoverTabMenuProps> = ({
   activeValue,
   className
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout>();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -74,10 +76,26 @@ export const HoverTabMenu: React.FC<HoverTabMenuProps> = ({
       >
         {trigger}
         {hasSubmenu && (
-          <ChevronDown className={cn(
-            "h-3 w-3 ml-1 text-muted-foreground transition-transform duration-200",
-            isOpen && "rotate-180"
-          )} />
+          // Its own button: the arrow opens the menu, the word goes to the page (blind reviews 19 okt:
+          // the first click on the arrow changed page instead).
+          <button
+            type="button"
+            aria-label={t('common.showMenu', 'Visa undermenyn')}
+            aria-expanded={isOpen}
+            className="ml-0.5 rounded p-1 hover:bg-accent"
+            onClick={(e) => {
+              e.stopPropagation();
+              // Hover has usually opened it already; a click must not close it again.
+              if (timeoutRef.current) clearTimeout(timeoutRef.current);
+              setIsOpen(true);
+            }}
+            data-testid="tab-menu-arrow"
+          >
+            <ChevronDown className={cn(
+              "h-3 w-3 text-muted-foreground transition-transform duration-200",
+              isOpen && "rotate-180"
+            )} />
+          </button>
         )}
       </div>
 

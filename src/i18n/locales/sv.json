@@ -232,6 +232,7 @@
     }
   },
   "common": {
+    "showMenu": "Visa undermenyn",
     "total": "Totalt",
     "all": "Alla",
     "actions": "Åtgärder",

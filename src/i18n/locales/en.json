@@ -232,6 +232,7 @@
     }
   },
   "common": {
+    "showMenu": "Show the menu",
     "total": "Total",
     "all": "All",
     "actions": "Actions",
