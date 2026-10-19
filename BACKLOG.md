@@ -75,8 +75,28 @@ fönster 1/13; synmodellen tar vitvaror/garderober (K/F, TM/TT, G, L, Hyllor) so
 exakt, dörrarna på bågen). Dörrarna faller av två skäl som inte är modellens precision: (a) planer utan dörrblad
 (ho10 0/7, ho11 2/6, ho12 4/10): modellen ser inte en tom öppning som dörr; (b) vår läsning saknar väggen dörren sitter i
 (ho07 Klk/Bad, ho06): rutan har inget att snäppa till och tappas. På de sju planerna MED dörrblad och rum: ±1 på 5 av 7.
-**Väntar på omdömesmodellen:** hybriden för fönster nu och dörrar på dörrbladsplaner, eller strikt enligt tröskeln (vänd
-försöket för dörrar)? Och: ska (b) lösas genom att modellens dörr ger väggen (en dörr mitt i ett rum = en vägg saknas)?
+**Beslut (omdömesmodellen 19 okt natt):**
+- **Hybriden byggs, för både fönster och dörrar, med reserv per bild.** Tröskeln för dörrar missas, men av skäl som
+  det vända försöket (geometrin föreslår, modellen dömer) inte botar: modellens rutor är precisa; det som saknas är
+  (a) dörrar utan dörrblad och (b) väggar i vår läsning. Att vända försöket hjälper bara mot precisionsfel. Reglen:
+  **modellens fönster alltid först; modellens dörrar när den hittar minst en (då har planen dörrblad), annars dagens
+  geometri (dörrlinjer + passager), som är bäst på luckor utan blad (ho09 7/6).** Modellen ger inget (offline, tak)
+  ⇒ dagens regler rakt av, inget tyst bortfall. Vid krock på samma ställe vinner modellens slag.
+- **Nej, en dörr skapar ingen vägg.** Väggar och rum kommer ur namnen och bläcket, öppningar ur modellen; blandas
+  det rinner felen åt båda håll. En modelldörr utan vägg inom räckhåll tappas (räknas i evalet som "utan vägg") och
+  är en signal om ett sammanväxt rum, vilket löses i rumsväxningen mot dev-bilderna ho06/ho07, inte här.
+- **Snäppningen i appen = evalets:** rutans mitt till närmaste vägg inom halva diagonalen + 150 mm; bredd = rutans
+  utsträckning längs väggen, dörr klämd till 600–1200 mm; dubbletter inom 300 mm slås ihop. Konstanterna bär
+  "held-out 19 okt" i kommentaren.
+- **Anropet:** samma edge-funktion `read-plan-names` med `kind: 'openings'` (egen prompt, samma modell), körs
+  PARALLELLT med namnläsningen (Promise.all) så väntetiden inte dubblas; gästtaket räknas per bild, inte per anrop.
+  Slå INTE ihop till en fråga nu: namnläsningen är mätt 23/23 och får inte ändras omätt.
+**Byggordning (arbetshästen):** (1) `read-plan-names` kind openings, deploy · (2) `pictureImport.ts`: modellens rutor
+snäpps (`rasterPlan/snapOpenings.ts`, delad med evalet så appen och evalet läser lika) och ersätter fönster/dörrar
+enligt regeln · (3) evalet: `--openings` blir appens väg, Killinge ×3 får modellsvar (~9 öre) · (4) grind: held-out
+fönster ±2 ≥ 10/12, dörrar ±1 ≥ 6/12, Killinge utan tapp mot i dag (dörrar 6/5/1, fönster 6/8/1) · (5) e2e
+`planner-picture-import` mockar öppningssvaret och ser fönstren i förslagstexten · (6) blind granskning på ho04 (tunn
+linje, i dag 1/8 dörrar, 0/7 fönster), utan att något justeras mot den.
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
 status: doing
