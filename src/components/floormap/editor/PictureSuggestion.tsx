@@ -150,7 +150,8 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
     });
     // The given area is the boarea: measured on a trial import and read once more at the area that lands on it.
     if (givenM2 && read !== found) {
-      const landed = trialBoarea(optionsFor(read));
+      // Without the underlay: a layer landing opens its next steps, and the trial's would be left behind empty.
+      const landed = trialBoarea({ ...optionsFor(read), underlay: undefined });
       if (landed > 0 && Math.abs(landed - givenM2) / givenM2 > 0.02) read = found.withTotalM2?.((givenM2 * givenM2) / landed) ?? read;
     }
     const importOptions = optionsFor(read);

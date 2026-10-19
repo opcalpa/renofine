@@ -97,5 +97,8 @@ test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', as
   await expect.poll(m2, { timeout: 15000 }).toBeGreaterThan(50);
   // The area given is said back as the legend measures it.
   await expect(page.locator('[data-sonner-toast]', { hasText: 'Bostaden blev' })).toBeVisible();
+  // The trial import that measures the area leaves nothing behind: no second "Bilden ligger under planen".
+  await expect(page.getByTestId('layer-next-steps')).toBeHidden();
+  if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/picture-landed.png` });
   expect(await m2()).toBeLessThan(70);
 });
