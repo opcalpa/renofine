@@ -16157,3 +16157,56 @@ Carl 19 okt förmiddag, Furusundsgatan (planritning med el-plan), tre skärmbild
    olika sorters ritningar (planritningar för olika lager: golv, el osv., och väggvyer för detaljarbete) i grupp, så att
    verktyget analyserar hur de hänger ihop, var de kompletterar varandra, och tillsammans bygger tvillingen, så att både
    väggvyerna och 3D/walkview blir mer korrekta. Testmapp: ~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/.
+
+**BESLUT 19 okt förmiddag (omdömesmodellen), mätt före varje beslut. Byggordning för arbetshästen: A → C → B → D → E → F → G.**
+
+Vad som hände, steg för steg (reproducerat i demot med Playwright, blad ur `Ritningar/Ritningar/`):
+- El-planen (`Furusundsgatan 14-Ceiling.pdf`) läst ensam ger 9 rum där ETT rum på 27,9 m² täcker Rum 1 + Rum 2 + Korridor.
+  Layout (2) ger alla 9 rätt. Orsaken är inte skjutdörrarna: det är de två vanliga dörrarna sida vid sida in till
+  korridoren. Mellan dem står en pelare på 200 mm som bladet ritar som en egen liten bit (424,6–453,0 pt), och den är
+  kortare än läsarens minsta väggsida (`minFaceMm` 250), så den blir aldrig vägg. Då är glappet 1 700 mm, mer än
+  dörrgränsen (`maxDoorMm` 1 300), och det bryggas aldrig. Mätt: `minFaceMm` 180 ⇒ Ceiling 9/9, Flooring 6/9 → 8/9,
+  Layout ×3 oförändrade (Layout (2) får dock ett extra rum, 9 → 10). `maxDoorMm` 1 800 ⇒ samma vinst utan extra rum.
+- Golvet: `landFloorLayer` tar det mönster som har flest stickprov i rummet UTAN minsta andel. En klinkerplätt på
+  0,3 m² vid badrumsdörren (504–576 × 936–1008 pt) hamnade i det ihopslagna rummet och blev golvet i 28 m². Golvet har
+  aldrig haft en egen rad i bekräftelsen: det följer med rumssteget (`floorFields`), och golvraden togs bort 19 okt natt.
+- Balkongen 58/67 m²: dialogen föreslog "Lägg golvet och elen på planen du har" (passning 81 %), Carl valde "Lägg in
+  hela ritningen", och den lades OVANPÅ planen som redan hade Layout-rummen. Efter väggsteget stämde avstämningen om
+  alla rum mot de dubbla väggslingorna: Kök/vardagsrum 40 → 2 m², 22 rum på planen. På en tom plan växer ingen balkong.
+
+**A. Pelaren är vägg (rotorsaken till ihopslagna rum).** En kort solid bit vars båda ändar sitter vid väggändar eller
+karmar är vägg, ned till 100 mm, också när den är kortare än `minFaceMm`. Sänk INTE `minFaceMm` globalt (extra rum på
+Layout (2)) och höj INTE `maxDoorMm` (en 1,8 m-öppning är ingen dörr). Facit: Ceiling 9/9 och Flooring ≥ 8/9 i ett nytt
+steg i `evals/run-twin.mjs` (varje blad som är en plan ska ge grundens rum), Layout ×3, `run-sale-plans` och fixturerna
+oförändrade. Uppdatera evalens standardmapp: Carl flyttade bladen till `Ritningar/Ritningar/` 19 okt 08:41.
+**B. Ett blad som passar planen läggs aldrig ovanpå den.** När passningen är ≥ `SURE_FIT` betyder "Lägg in hela
+ritningen" alltid EGEN plan (ny plan; i demot och offline: bredvid, med besked), och radioknappen säger det: "Lägg in
+hela ritningen som en egen plan". Avstämningen ska aldrig se två importers rum i samma väggslinga. Dialogens första
+rad säger vad bladet är när det passar: "Det här ser ut som planen du redan har, med el och golv ritat."
+**C. Golvet kräver andel, och bekräftas i rumssteget.** Ett mönster blir rummets golv först när det täcker ≥ 40 % av
+rummets stickprov (`landFloorLayer`); därunder blir det en zon om det når `ZONE_MIN_MM2`, annars inget. Facit: golvbladets
+14/14 i run-twin ska hålla, och el-planen ger klinker bara i Badrum. Inget fjärde steg: rumssteget på ritytan ritar
+golvmönstret på rummen som får ett, och texten säger det ("9 rum ligger på planen, 2 får golv ur ritningen: klinker i
+Badrum och WC. Stämmer rummen?"). Fel golv rättas som i dag i Golvdetaljer, per rum.
+**D. Det markerade rummet syns ovanpå väggarna.** Markeringens kontur ritas i ett lager ÖVER väggar och öppningar
+(efter `OpeningsLayer`, före `RoomVertexGrips`): rummets egen polygon, `SELECT_COLOR`, hårfin heldragen linje
+(1,5 px/zoom, inte streckad: streckad betyder redan "öppen sida"), `listening={false}` så den aldrig fångar klick och
+väggarna flyttas som förut. Ingen nedtoning av de andra rummen (nedtoningen är importfrågornas språk) och ingen ny
+fyllfärg. Dömts i skärmbild: ett markerat rum ska synas på en plan med 60 väggar.
+**E. Byt namn direkt i rubriken.** Rubriken i `details/RoomFloorPanel.tsx` (h3 `room-floor-title`) blir ett textfält vid
+klick: Enter sparar via `shape.update` (samma som "Byt namn"-knappen rad ~493), Esc ångrar, tomt namn ändrar inget.
+Knappen "Byt namn" står kvar.
+**F. Principen, skrivs in i CLAUDE.md (User Experience, en rad):** ett rum lever innanför sina väggars insidor. Det
+delas bara där något ritat delar det: en dörr eller öppning med tröskellinje, en osynlig rumsgräns, eller en linje
+användaren klipper med (Dela rum). Ett glapp i väggen utan tröskellinje är EN yta, så som arkitekten ritade den.
+Läsaren följer redan detta (`doorways`, `openings`, rivna väggar stänger inget); det som saknades var pelaren (A).
+**G. Mappen som bygger tvillingen (punkt 6, hör ihop med `home-twin-from-drawings-2026-10-19`).** Samma verifierande
+flöde, blad för blad, aldrig allt på en gång. Första planbladet är GRUNDEN: bara den ger väggar och rum. Varje blad
+därefter sorteras efter vad det tillför grunden: passar ≥ `SURE_FIT` ⇒ lagerblad (golv, el, tak) som bara lägger på;
+väggvyer ⇒ fästs på grundens väggar (`viewWalls`) och ger väggvyn och 3D deras höjder; detaljblad ⇒ fästs på ett
+objekt; passar inte ⇒ "hör inte till den här planen" med skäl. Registret finns redan (`register.ts`, `run-twin.mjs`).
+Det nya är en panel "Ritningarna" (eget kort efter A–F): varje blad med vad det gav (golv i 9 av 9 rum, el i alla rum,
+väggvyer på 8 väggar) och vad det inte kunde, grunden markerad, och en släppyta "lägg till blad" som aldrig skapar
+rum när en grund finns. Universellt = varje regeländring passerar säljplanerna, fixturerna och Jossis mapp; mappen är
+bara det första riktiga testet. Fotoreal och katalog byggs fortfarande inte (`reference_floorplanner_strategy`).
+Blind granskning efter A–D: "lägg el-planen på planen som redan finns och berätta vad du fick".
