@@ -82,6 +82,13 @@ USA-källaren 2 trappor; testplan med trappa i hallen landar rätt i appen. Murs
 detektor gav bara garderobsrader och hatch); L/U ur importen (två lopp blir två raka); radhus 09:s svängda trappa;
 USA A-101:s steglinjer läses inte ut av segmentläsaren alls (annat ritsätt); USA A-102 (källare + tak + grund) läses
 av appen som väggvyer och stannar där.
+**Blind granskning 19 okt kväll 2 ("lägg in en trappa upp till övervåningen i hallen"):** nått, med snubbelsteg.
+Planen ser ut som arkitektens (steg, gångpil, brytlinje, streckat ovanför), panelen "15 steg à 180 mm" och Mått fungerar,
+3D visar trappan. Rättat direkt (6963316e): "Vänd trappan" i panelen (spegla gjorde inget på en rak trappa), korta namn
+(L-trapporna klipptes till samma). **Kvar:** trappan läggs på högkant tvärs genom väggarna (borde följa rummets långa
+sida, varna vid vägg); verktygsraden flyttar sig efter rotera så nästa klick träffar köket; byta trappsort efter
+placering; dra-från-biblioteket gjorde inget med syntetiska mushändelser (kolla med riktig mus); 3D-trappan går upp i
+tomma luften (räcke, bjälklagsöppning = eget kort).
 
 ---
 id: picture-import-hand-sketches-2026-10-19
@@ -16570,4 +16577,19 @@ rum ligger kvar bredvid importen; mått- och rumsetiketter staplas (eget kort).
 (fanns före dagens ändringar; rumsavstämningen delar Syplats); mått- och rumsetiketter kan krocka (måtten sinsemellan
 rättat); e2e `planner-import-one-door` "en bild i en PDF" faller sedan bildvägen (lagret läses med "Failed to fetch"
 under testets låtsade lagring, föll redan före 19 okt kväll); trappor i bildvägen (se trappkortet).
+**Blind granskning 19 okt kväll 2 (Killinge Entreplan i demot, förstagångsanvändare):** delvis nått: 7 rum med rätt
+namn, ytterdörrarna, fönstren och murstocken. Rättat direkt (f908409c): sovrumsdörrarna saknades i appen (appen läste
+bildens dörrar med 150 mm räckvidd, evalet 300; högra sovrummet växte ut genom sin öppna dörr och tog trapphallen ⇒
+andra växningen med dörren stängd), förslaget säger nu "I väggarna: N dörrar och M fönster". Med modellens namn 3 → 6
+dörrar. **Kvar, i fyndordning:**
+- M Gränsen matrum/vardagsrum ligger fel (L-formad, långt åt höger): matrum 27,8 mot vardagsrum 18,2, bilden tvärtom.
+- M Trapphallen blir inget rum (tom yta mellan kök och syplats); trappan saknas (bildvägens trappor, se trappkortet).
+- M Ingen inredning ur en mäklarbild: spis, diskbänk, badkar, WC, handfat, garderober G/S, ST/KS (bildvägen har inga
+  linjer att läsa fixtures ur; skåpkoderna står som text i bilden och kunde läsas av synmodellen).
+- M Etiketter staplas vid Syplats (rumsnamn, yta, mått, dörrbåge); "1 334 mm" över väggen. Mått/rumsetikett-krock kvar.
+- L Övre ytterväggen ritas som tunna fönsterlinjer nästan hela vägen; en väggstump sticker ut vid badet i 3D.
+- L Vägen in (Carls beslut): startsidan saknar "Har du en planritning?"; ritverktyget nås bara via "pilen bredvid Yta"
+  (tipset); importen i demot hamnar bredvid demolägenheten och golvytan i teckenförklaringen räknar båda (141,8 m²);
+  skalan efterfrågas först efter inlägget.
+
 
