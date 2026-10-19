@@ -79,10 +79,23 @@ test('en ritning in: planen först, sedan väggvyn från planen landar på rätt
 
 test('en bild i en PDF blir underlag och nästa steg erbjuds på bilden', async ({ page }) => {
   await openDemoPlanner(page, { blank: true });
-  // A guest cannot store files; here storage says yes, so the flow itself is what is tested.
-  await page.route('**/storage/v1/object/**', (route) =>
-    route.request().method() === 'POST' ? route.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"project-files/x.png"}' }) : route.continue()
-  );
+  // A guest cannot store files; here storage says yes and keeps the file, so the flow itself is
+  // what is tested, including the step that reads the stored layer back.
+  let stored: Buffer | null = null;
+  await page.route('**/storage/v1/object/**', (route) => {
+    const req = route.request();
+    if (req.method() === 'POST' && req.url().includes('/object/sign/')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"signedURL":"/object/sign/project-files/x.png?token=e2e"}' });
+    }
+    if (req.method() === 'POST' && !req.url().includes('/object/list/')) {
+      stored = filePart(req.postDataBuffer(), req.headers()['content-type'] ?? '');
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"project-files/x.png"}' });
+    }
+    if (req.method() === 'GET' && stored && req.url().includes('/object/sign/project-files/x.png')) {
+      return route.fulfill({ status: 200, contentType: 'image/png', body: stored });
+    }
+    return route.continue();
+  });
   const before = await countShapes(page, 'image');
   await page.getByTestId('tool-import-drawing').click();
   await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/tvasidig-ritning.pdf');
@@ -95,6 +108,18 @@ test('en bild i en PDF blir underlag och nästa steg erbjuds på bilden', async 
   await page.getByTestId('layer-step-trace').click();
   await expect(page.getByTestId('trace-layer-panel')).toBeVisible({ timeout: 20000 });
 });
+
+/** The file inside a multipart upload (storage-js sends a Blob as form data), or the body as it is. */
+function filePart(body: Buffer | null, contentType: string): Buffer | null {
+  const boundary = /boundary=(.+)$/.exec(contentType)?.[1];
+  if (!body || !boundary) return body;
+  for (const part of body.toString('latin1').split(`--${boundary}`)) {
+    const head = part.indexOf('\r\n\r\n');
+    if (head < 0 || !/content-type:\s*image\//i.test(part.slice(0, head))) continue;
+    return Buffer.from(part.slice(head + 4, part.lastIndexOf('\r\n')), 'latin1');
+  }
+  return body;
+}
 
 /** Drop files on the canvas the way the desktop does: a DataTransfer with File objects. */
 async function dropOnCanvas(page: import('@playwright/test').Page, files: { path: string; name: string; type: string }[]) {

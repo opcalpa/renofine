@@ -16609,8 +16609,8 @@ rum ligger kvar bredvid importen; mått- och rumsetiketter staplas (eget kort).
   Bottenplan), skisserna inga.
 **Kvar (nytt):** i appen saknas väggen mellan Syplats och högra Sovrum och en väggbit vid Sovrum 2:s dörr står snett
 (fanns före dagens ändringar; rumsavstämningen delar Syplats); mått- och rumsetiketter kan krocka (måtten sinsemellan
-rättat); e2e `planner-import-one-door` "en bild i en PDF" faller sedan bildvägen (lagret läses med "Failed to fetch"
-under testets låtsade lagring, föll redan före 19 okt kväll); trappor i bildvägen (se trappkortet).
+rättat); e2e `planner-import-one-door` "en bild i en PDF" ~~faller sedan bildvägen~~ RÄTTAT 19 okt sent: testets låtsade
+lagring svarade på signeringen med fel svar och spelade upp multipart-formuläret i stället för bilden, appen var rätt; trappor i bildvägen (se trappkortet).
 **Blind granskning 19 okt kväll 2 (Killinge Entreplan i demot, förstagångsanvändare):** delvis nått: 7 rum med rätt
 namn, ytterdörrarna, fönstren och murstocken. Rättat direkt (f908409c): sovrumsdörrarna saknades i appen (appen läste
 bildens dörrar med 150 mm räckvidd, evalet 300; högra sovrummet växte ut genom sin öppna dörr och tog trapphallen ⇒
