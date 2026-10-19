@@ -3487,6 +3487,8 @@
     },
     "importStages": {
       "roomsAsk": "They lie over the drawing. Are the rooms right?",
+      "roomsAskWalls": "The rooms lie inside the walls I found (grey). Are the rooms right?",
+      "roomsWrong": "Wrong room? Split it with Split room, or say yes and draw the missing wall, and the rooms follow.",
       "roomsKeepWalls": "Yes, show the walls",
       "roomsKeepRest": "Yes, show the rest",
       "roomsDone": "Yes",

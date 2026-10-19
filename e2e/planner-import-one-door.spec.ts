@@ -178,7 +178,7 @@ test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och för
 
   const panel = page.getByTestId('import-stages-panel');
   // The rooms first, as their own question (Fable 18 okt punkt 5); yes shows the walls at once.
-  await expect(panel.getByTestId('import-stage-rooms')).toContainText('ligger över ritningen. Stämmer rummen?');
+  await expect(panel.getByTestId('import-stage-rooms')).toContainText('Stämmer rummen?');
   await expect(panel.locator('button.bg-primary')).toHaveCount(1);
   await expect(panel.locator('button.bg-primary')).toHaveAttribute('data-testid', 'import-stage-rooms-keep');
   await expect(panel.getByTestId('import-stage-rooms-keep')).toHaveText('Ja, visa väggarna');

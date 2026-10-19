@@ -414,6 +414,7 @@ export const VectorImportDialog = ({
       const staged = stageVectorImport(importOptions);
       setPlacing(false);
       const again = source;
+      useEditorUiStore.getState().setImportPreview(staged.preview.walls.length ? staged.preview : null);
       useEditorUiStore.getState().setImportStages({
         name: source.name,
         rooms: placedCount('rooms'),

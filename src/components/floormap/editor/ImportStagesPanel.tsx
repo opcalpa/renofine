@@ -6,7 +6,8 @@
  * tracing a layer, at the bottom edge so the plan stays in view.
  *
  * The rooms come first, as a question of their own: they lie over the drawing,
- * so wrong ones are seen at once. Wrong scale goes back to the dialog with the
+ * so wrong ones are seen at once, inside the walls the reader found (grey,
+ * beslut L) so a room that runs out through a gap shows the gap. Wrong scale goes back to the dialog with the
  * scale choice open; "Ta bort allt" takes the rooms and the drawing back.
  *
  * Each stage is one transaction, so taking it back is the editor's own undo.
@@ -46,6 +47,7 @@ function objectList(ids: string[], t: (k: string, d: string) => string): string 
 export function ImportStagesPanel() {
   const { t } = useTranslation();
   const run = useEditorUiStore((s) => s.importStages);
+  const hasPreview = useEditorUiStore((s) => !!s.importPreview);
   const [index, setIndex] = useState(0);
   const [applied, setApplied] = useState(false);
   const [skipped, setSkipped] = useState(false);
@@ -57,6 +59,11 @@ export function ImportStagesPanel() {
     setSkipped(false);
     setRoomsOk(false);
   }, [run]);
+
+  // The reader's walls are shown while the rooms are asked about; the walls stage lays the real ones in.
+  useEffect(() => {
+    if (!run || roomsOk) useEditorUiStore.getState().setImportPreview(null);
+  }, [run, roomsOk]);
 
   // Every stage answered: if the import has questions, they follow at once instead of a "Klart" to close first.
   const finished = !!run && roomsOk && index >= run.stages.length;
@@ -112,7 +119,9 @@ export function ImportStagesPanel() {
         {!roomsOk ? (
           <div className="space-y-2" data-testid="import-stage-rooms">
             <p className="text-sm">
-              {t('floormap.importStages.roomsAsk', 'De ligger över ritningen. Stämmer rummen?')}
+              {hasPreview
+                ? t('floormap.importStages.roomsAskWalls', 'Rummen ligger innanför väggarna jag hittade (grått). Stämmer rummen?')
+                : t('floormap.importStages.roomsAsk', 'De ligger över ritningen. Stämmer rummen?')}
             </p>
             {!!run.roomFloors?.length && (
               <p className="text-xs text-gray-600" data-testid="import-stage-room-floors">
@@ -131,6 +140,9 @@ export function ImportStagesPanel() {
                 })}
               </p>
             )}
+            <p className="text-xs text-muted-foreground" data-testid="import-stage-rooms-wrong">
+              {t('floormap.importStages.roomsWrong', 'Fel rum? Dela det med Dela rum, eller säg ja och rita väggen som saknas, så följer rummen med.')}
+            </p>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={roomsRight} data-testid="import-stage-rooms-keep">
                 {stage

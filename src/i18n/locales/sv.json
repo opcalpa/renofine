@@ -2846,6 +2846,8 @@
     },
     "importStages": {
       "roomsAsk": "De ligger över ritningen. Stämmer rummen?",
+      "roomsAskWalls": "Rummen ligger innanför väggarna jag hittade (grått). Stämmer rummen?",
+      "roomsWrong": "Fel rum? Dela det med Dela rum, eller säg ja och rita väggen som saknas, så följer rummen med.",
       "roomsKeepWalls": "Ja, visa väggarna",
       "roomsKeepRest": "Ja, visa resten",
       "roomsDone": "Ja",

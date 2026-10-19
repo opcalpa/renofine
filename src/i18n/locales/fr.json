@@ -2110,6 +2110,8 @@
     },
     "importStages": {
       "roomsAsk": "Elles sont posées sur le plan. Les pièces sont-elles justes ?",
+      "roomsAskWalls": "Les pièces sont à l'intérieur des murs que j'ai trouvés (en gris). Les pièces sont-elles justes ?",
+      "roomsWrong": "Pièce fausse ? Divisez-la avec « Diviser la pièce », ou dites oui et dessinez le mur manquant : les pièces suivent.",
       "roomsKeepWalls": "Oui, afficher les murs",
       "roomsKeepRest": "Oui, afficher le reste",
       "roomsDone": "Oui",

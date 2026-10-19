@@ -192,9 +192,16 @@ export interface ImportStage {
   apply: () => void;
 }
 
+/** The walls and openings the reader found, drawn grey under the rooms stage (beslut L): world units. */
+export interface ImportPreview {
+  /** Each wall with the stretches (0–1 along it) its openings cut out, and which of them are glazed. */
+  walls: { x1: number; y1: number; x2: number; y2: number; thickness: number; gaps: { t0: number; t1: number; glazed: boolean }[] }[];
+}
+
 export interface StagedVectorImport {
   /** Underlay + rooms, walls with their openings, then furnishings and electrical. Empty stages are left out. */
   stages: ImportStage[];
+  preview: ImportPreview;
   movedBeside: boolean;
   /** Which rooms got a floor out of the sheet, and which. */
   roomFloors: { room: string; material: string }[];
@@ -213,7 +220,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
 export function stageVectorImport(opts: VectorImportOptions): StagedVectorImport {
   const plan = planVectorImport(opts);
   plan.placeRooms();
-  return { stages: plan.stages.filter((stage) => stage.id !== 'rooms' && stage.count > 0), movedBeside: plan.movedBeside, roomFloors: plan.roomFloors };
+  return { stages: plan.stages.filter((stage) => stage.id !== 'rooms' && stage.count > 0), movedBeside: plan.movedBeside, roomFloors: plan.roomFloors, preview: plan.preview };
 }
 
 function planVectorImport(opts: VectorImportOptions) {
@@ -411,7 +418,23 @@ function planVectorImport(opts: VectorImportOptions) {
 
   // The rooms that get a floor out of the sheet, said in the rooms stage so the floor is confirmed with them.
   const roomFloors = rooms.filter((r) => r.surfaceLabel).map((r) => ({ room: r.name ?? '', material: r.surfaceLabel! }));
-  return { stages, placeRooms, sweep, movedBeside, roomFloors };
+  // What the rooms grew out of, shown under the rooms stage so a room that runs out through a gap can be seen.
+  const line = (w: FloorMapShape) => w.coordinates as { x1: number; y1: number; x2: number; y2: number };
+  const preview: ImportPreview = {
+    walls: walls.map((w, i) => {
+      const { x1, y1, x2, y2 } = line(w);
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const gaps = plan.openings
+        .filter((o) => o.wallIndex === i)
+        .map((o) => {
+          const half = mmToWorld(o.widthMm) / 2 / len;
+          return { t0: Math.max(0, o.t - half), t1: Math.min(1, o.t + half), glazed: o.kind === 'window' || o.kind === 'balcony_door' };
+        })
+        .sort((g, h) => g.t0 - h.t0);
+      return { x1, y1, x2, y2, thickness: mmToWorld(w.thicknessMM ?? 100), gaps };
+    }),
+  };
+  return { stages, placeRooms, sweep, movedBeside, roomFloors, preview };
 }
 
 /**

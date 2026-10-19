@@ -45,6 +45,7 @@ import { RoomSelectionOutline } from './render/RoomSelectionOutline';
 import { KeyboardShortcutsDialog } from './KeyboardShortcutsDialog';
 import { ObjectsLayer } from './render/ObjectsLayer';
 import { OpeningsLayer } from './render/OpeningsLayer';
+import { ImportPreviewLayer } from './render/ImportPreviewLayer';
 import { OverlayLayer } from './render/OverlayLayer';
 import { ResizeTransformer } from './render/ResizeTransformer';
 import { ToolController } from './tools/ToolController';
@@ -704,6 +705,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
           {!isReadOnly && <ResizeTransformer zoom={viewState.zoom} />}
         </Layer>
         <Layer listening={false}>
+          <ImportPreviewLayer zoom={viewState.zoom} />
           <DimensionChainLayer
             shapes={shapes}
             planId={currentPlanId}

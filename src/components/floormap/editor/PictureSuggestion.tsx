@@ -93,6 +93,7 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
     if (!sure) {
       const staged = stageVectorImport(importOptions);
       setPlacing(false);
+      useEditorUiStore.getState().setImportPreview(staged.preview.walls.length ? staged.preview : null);
       useEditorUiStore.getState().setImportStages({ name: source.name, rooms: found.candidate.result.rooms.length, stages: staged.stages });
       if (staged.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
       onDone();

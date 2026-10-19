@@ -2110,6 +2110,8 @@
     },
     "importStages": {
       "roomsAsk": "Sie liegen über der Zeichnung. Stimmen die Räume?",
+      "roomsAskWalls": "Die Räume liegen innerhalb der Wände, die ich gefunden habe (grau). Stimmen die Räume?",
+      "roomsWrong": "Falscher Raum? Teile ihn mit „Raum teilen“, oder sag ja und zeichne die fehlende Wand, dann folgen die Räume.",
       "roomsKeepWalls": "Ja, Wände zeigen",
       "roomsKeepRest": "Ja, den Rest zeigen",
       "roomsDone": "Ja",

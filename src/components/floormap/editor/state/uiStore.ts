@@ -7,6 +7,7 @@
  */
 
 import { create } from 'zustand';
+import type { ImportPreview } from '../vectorImport';
 
 export interface Point {
   x: number;
@@ -184,6 +185,9 @@ interface EditorUiState {
   setQuestionTarget: (id: string | null) => void;
   setHoverWallId: (id: string | null) => void;
   setImportStages: (run: EditorUiState['importStages']) => void;
+  /** The reader's walls and openings, grey under the rooms stage until the rooms are answered. */
+  importPreview: ImportPreview | null;
+  setImportPreview: (preview: ImportPreview | null) => void;
   setWallLengthEditId: (id: string | null) => void;
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
   setTextEditId: (id: string | null) => void;
@@ -227,6 +231,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   questionTarget: null,
   hoverWallId: null,
   importStages: null,
+  importPreview: null,
   wallLengthEditId: null,
   textEditId: null,
   objectGhost: null,
@@ -284,6 +289,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setQuestionTarget: (id) => set({ questionTarget: id }),
   setHoverWallId: (id) => set((st) => (st.hoverWallId === id ? st : { hoverWallId: id })),
   setImportStages: (run) => set({ importStages: run }),
+  setImportPreview: (preview) => set({ importPreview: preview }),
   setWallLengthEditId: (id) => set({ wallLengthEditId: id }),
   setObjectGhost: (g) => set({ objectGhost: g }),
   setTextEditId: (id) => set({ textEditId: id }),

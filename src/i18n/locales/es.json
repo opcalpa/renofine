@@ -2110,6 +2110,8 @@
     },
     "importStages": {
       "roomsAsk": "Están sobre el plano. ¿Son correctas las habitaciones?",
+      "roomsAskWalls": "Las estancias están dentro de las paredes que encontré (en gris). ¿Son correctas?",
+      "roomsWrong": "¿Estancia equivocada? Divídela con «Dividir estancia», o di que sí y dibuja la pared que falta, y las estancias se ajustan.",
       "roomsKeepWalls": "Sí, mostrar las paredes",
       "roomsKeepRest": "Sí, mostrar el resto",
       "roomsDone": "Sí",
