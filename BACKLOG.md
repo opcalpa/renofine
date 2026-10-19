@@ -16220,3 +16220,45 @@ golvraden i rumssteget 04be6852 · B egen plan 8f408e6b · D konturen ed42d9a8 �
 filens eget namn i väljaren (e2e med mockad lagring). Hittat på vägen: två gamla tester i `e2e/planner-underlay.spec.ts`
 ("väljaren listar ritningar…", "en bild ur projektets filer…") är röda sedan demots filer togs bort 18 okt; de antar att
 demot har filer. Antingen får demot en ofarlig ritning igen (Carls val), eller så mockar testerna lagringen som det nya.
+
+---
+id: drawings-folder-builds-the-twin
+status: todo
+priority: P1
+tags: [floorplanner, import, tvilling, carl-request, pelare-smart]
+created: 2026-10-19
+---
+## Ritningarna: en mapp med blad bygger hemmets tvilling, blad för blad
+
+Carl 19 okt: "hur en mapp med alla dessa olika sorters ritningar kan importeras i grupp, analyseras hur de fungerar
+ihop, var de kompletterar varandra, och tillsammans bygger upp den digitala tvillingen … som även ska göra både
+wallview-upplevelsen mer korrekt samt 3D/walkview". Beslut (omdömesmodellen 19 okt, kort
+`elplan-import-rooms-merged-2026-10-19` punkt G), byggs efter A–F:
+1. **Grunden.** Första planbladet som läses in i en tom plan är grunden: bara den ger väggar och rum. Lagret
+   `importName` + en ny `metadata.sheetRole: 'base' | 'layer' | 'views' | 'detail'` på underlaget.
+2. **Varje blad därefter sorteras efter vad det tillför** (registret `lib/vectorPlan/register.ts` finns; `run-twin.mjs`
+   gör redan detta i Node): passar ≥ SURE_FIT ⇒ lagerblad (golv, el, tak) som bara lägger på; väggvyer ⇒ fästs på
+   grundens väggar (`viewWalls`) och ger väggvyn och 3D höjder och fronter; detaljblad ⇒ fästs på ett objekt; passar
+   inte ⇒ "hör inte till den här planen" med skäl (annan lägenhet, annan skala, kaplista, PowerPoint).
+3. **Mappen.** Släpp en mapp (eller välj flera filer) i "Ladda upp en ritning": bladen sorteras som ovan och visas som
+   EN lista innan något läggs in ("Layout (2): grunden · Flooring: golv i 9 rum · Ceiling: 79 el-objekt · Bathroom:
+   4 väggvyer i Badrum · Bänkskiva: kaplista, hör inte till planen"). Ett ja per rad; grunden först. Aldrig ett blad
+   som skapar rum när en grund finns (B gäller redan).
+4. **Panelen "Ritningarna"** i Lager: varje blad med vad det gav och vad det inte kunde, grunden markerad, och
+   "Lägg till blad". Detta är också Renaidas svar på "varför har köket inget golv?".
+Universellt: varje regel prövas mot säljplanerna (`run-sale-plans`), fixturerna och Jossis mapp (`run-twin`), aldrig
+bara mot Furusundsgatan. Fotoreal och katalog byggs inte. Blind granskning: "släpp den här mappen och berätta vad du fick".
+
+**Blind granskning 19 okt (A–D, planritningen + el-planen i demot):** målet nått. El-planen lades på planen utan
+dubbletter, 79 el-objekt på rätt plats (7 taklampor som på ritningen), 9 rum rätt, rumssteg + väggsteg + 3 frågor.
+"Inget golv" är rätt: varken planritningen eller el-planen har golvmönster (golvbladet gör det, se C). Öppet:
+- M: el-planen beskrivs som "planritning i 1:20 med 11 rum" när den passar planen; när den passar borde första raden
+  säga vad den tillför ("Den passar planen du har till 81 %: 79 lampor, uttag och brytare").
+- M: el-planens FLOOR HEATING/TOWEL HEATER är text som linjer; kommer med synmodellen (AI-läsningen) om vi ber den
+  läsa mer än rumsnamn.
+- M: i demot säger väljaren "Projektet har inga ritningar ännu" fast en ritning precis lagts in (demots underlag är
+  data-URL, inte lagring).
+- L: "Maximum update depth exceeded" i konsolen när väggsteget godkänns: `closeImportGaps` (vectorImport.ts) gör upp
+  till 6 `shapes.update` per rum, var och en synkront i butiken, och react-konvas prenumeration renderar om varje
+  gång. Ingen loop, sidan lever; samla glappstängningen i EN `shapes.update` per rum eller per import. Fanns före 19 okt.
+- L: Golv-menyn stängs inte med Escape; "Rumsgränser 10" mot 9 rum.
