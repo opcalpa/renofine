@@ -9098,5 +9098,8 @@
     "reject": "Refuser",
     "approve": "Approuver",
     "footer": "Ta réponse est enregistrée et ton artisan est prévenu immédiatement."
+  },
+  "stair": {
+    "reverse": "Retourner l'escalier : monter dans l'autre sens"
   }
 }

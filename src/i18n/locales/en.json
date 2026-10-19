@@ -6087,10 +6087,10 @@
       "pillarHalf": "Column, half round",
       "fireplace": "Open fireplace",
       "fireplaceCorner": "Corner fireplace",
-      "stairStraight": "Stair, straight",
-      "stairLLanding": "Stair, L with landing",
-      "stairLWinders": "Stair, L with winders",
-      "stairU": "Stair, U with landing",
+      "stairStraight": "Straight stair",
+      "stairLLanding": "L stair, landing",
+      "stairLWinders": "L stair, winders",
+      "stairU": "U stair",
       "stairSpiral": "Spiral stair",
       "chimney": "Chimney breast"
     }
@@ -10031,6 +10031,7 @@
     "turns": {
       "left": "Left",
       "right": "Right"
-    }
+    },
+    "reverse": "Turn the stair round: up the other way"
   }
 }

@@ -9098,5 +9098,8 @@
     "reject": "Ablehnen",
     "approve": "Genehmigen",
     "footer": "Deine Antwort wird gespeichert und dein Handwerker sofort informiert."
+  },
+  "stair": {
+    "reverse": "Treppe umdrehen: aufwärts in die andere Richtung"
   }
 }

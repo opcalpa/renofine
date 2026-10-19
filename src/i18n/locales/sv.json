@@ -6087,10 +6087,10 @@
       "pillarHalf": "Pelare, halvrund",
       "fireplace": "Öppen spis",
       "fireplaceCorner": "Öppen spis i hörn",
-      "stairStraight": "Trappa, rak",
-      "stairLLanding": "Trappa, L med vilplan",
-      "stairLWinders": "Trappa, L med svängda steg",
-      "stairU": "Trappa, U med vilplan",
+      "stairStraight": "Rak trappa",
+      "stairLLanding": "L-trappa, vilplan",
+      "stairLWinders": "L-trappa, svängd",
+      "stairU": "U-trappa",
       "stairSpiral": "Spiraltrappa",
       "chimney": "Murstock"
     }
@@ -10031,6 +10031,7 @@
     "turns": {
       "left": "Vänster",
       "right": "Höger"
-    }
+    },
+    "reverse": "Vänd trappan: uppåt åt andra hållet"
   }
 }

@@ -72,7 +72,7 @@ const STAIR_TAGS = ['trappa', 'trappor', 'trapphus', 'stair', 'stairs', 'stairca
 
 export const STAIR_STRAIGHT: UnifiedObjectDefinition = grammarObject({
   id: 'structure_stair_straight',
-  name: 'Trappa, rak',
+  name: 'Rak trappa',
   nameKey: 'objects.structure.stairStraight',
   category: 'structure',
   dimensions: { width: 1000, height: 2700, depth: 4050 },
@@ -83,7 +83,7 @@ export const STAIR_STRAIGHT: UnifiedObjectDefinition = grammarObject({
 
 export const STAIR_L_LANDING: UnifiedObjectDefinition = grammarObject({
   id: 'structure_stair_l_landing',
-  name: 'Trappa, L med vilplan',
+  name: 'L-trappa, vilplan',
   nameKey: 'objects.structure.stairLLanding',
   category: 'structure',
   dimensions: { width: 2350, height: 2700, depth: 2350 },
@@ -94,7 +94,7 @@ export const STAIR_L_LANDING: UnifiedObjectDefinition = grammarObject({
 
 export const STAIR_L_WINDERS: UnifiedObjectDefinition = grammarObject({
   id: 'structure_stair_l_winders',
-  name: 'Trappa, L med svängda steg',
+  name: 'L-trappa, svängd',
   nameKey: 'objects.structure.stairLWinders',
   category: 'structure',
   dimensions: { width: 2350, height: 2700, depth: 2350 },
@@ -105,7 +105,7 @@ export const STAIR_L_WINDERS: UnifiedObjectDefinition = grammarObject({
 
 export const STAIR_U: UnifiedObjectDefinition = grammarObject({
   id: 'structure_stair_u',
-  name: 'Trappa, U med vilplan',
+  name: 'U-trappa',
   nameKey: 'objects.structure.stairU',
   category: 'structure',
   dimensions: { width: 2050, height: 2700, depth: 2900 },

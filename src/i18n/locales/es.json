@@ -9098,5 +9098,8 @@
     "reject": "Rechazar",
     "approve": "Aprobar",
     "footer": "Tu respuesta se guarda y tu contratista recibe el aviso al instante."
+  },
+  "stair": {
+    "reverse": "Girar la escalera: subir en sentido contrario"
   }
 }

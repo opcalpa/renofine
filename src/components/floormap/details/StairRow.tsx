@@ -28,6 +28,16 @@ export function StairRow({ shape, spec, size, disabled, open, onToggle }: { shap
           ? t('stair.comfortable', 'Bekväm att gå i. Höjden under Mått är våningshöjden, från golv till golv.')
           : t('stair.steep', 'Brant eller trång: ett bekvämt steg är 150–200 mm högt och minst 250 mm djupt. Gör trappan längre eller ändra våningshöjden under Mått.')}
       </p>
+      {/* Up and down are the same stair turned round (blind review: "spegla" did nothing on a straight stair). */}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => execute('object.rotate', { id: shape.id, degrees: 180 })}
+        className="mt-2 text-xs font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:text-gray-900 disabled:opacity-40"
+        data-testid="object-stair-reverse"
+      >
+        {t('stair.reverse', 'Vänd trappan: uppåt åt andra hållet')}
+      </button>
       {spec.form !== 'straight' && (
         <div className="mt-2.5">
           <Choice
