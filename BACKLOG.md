@@ -102,6 +102,15 @@ använder därför bara modellens FÖNSTER (held-out ±2 på 10/12, i dag 3/12; 
 geometri, modellens mäts bakom `--model-doors`. Prövat och backat: fönster placerade bortom väggens ände (10 → 7/12) och
 bara när rutan överlappar väggen (8/12). Kvar: e2e-bildens övre högra fönster har ingen vägg i läsningen (Sovrummets
 översida blir ingen vägg när fönstret är en ren vit lucka). Steg 6 (blind granskning ho04) körs nu.
+**Blind granskning 2, 19 okt natt (ho04, tunn linje, "rummen med fönstren och dörrarna där de sitter"): mål EJ nått.**
+Fönster 5–6 av 7 rätt (dagens regler 0/7). Dörrar 0 av 8, en påhittad (Dusch–Bad). Evalet med `--model-doors` gav 8/8
+på ho04: dörrbeslutet (fönster-only för att Killinge tappar) kostar just tunn-linje-stilen. Övriga fynd:
+"Bastu 28,6 m²" utanför huset (synmodellens Bastu-etikett växer ut i den streckade ytan till höger), "Dusch" delar
+badrummet (en etikett för en fixtur blir rum), "Klk 0,9 m²" påhittad i hallen, snedskurna rumsgränser hall/Sovrum 3/Tvätt,
+etiketter klipps ("vätt"), "1 dörrar" (plural), importen bredvid demots plan och legenden summerar båda, i 3D grått.
+Boarea-fältet för en våning: "bostaden" lockar att skriva hela husets yta. Skärmbilder: /Users/calpa/PA/l/blind2-ho04/
+**Väntar på omdömesmodellen:** dörrarna (modellens när de är fler än geometrins? per stil?), Dusch/Bastu som rum,
+och vad fältet ska fråga när ritningen är en våning.
 **Blind granskning 19 okt natt (ho01, "boarean är 128 m²", förstagångsanvändare i demot): mål nått.** Vägen: Se
 demoprojekt → Yta → tipset → pilen → Ritning → Ladda upp en ritning → Hämta rummen ur bilden → 128 i fältet ("texten
 ändrades direkt, bra och tydligt") → Lägg in 11 rum. Rummen 119 m² utan garage/uteplats, proportioner rätt. **Fynd, dömda:**
