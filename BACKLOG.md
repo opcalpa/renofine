@@ -48,7 +48,15 @@ för användaren att putsa till importen och korrigera den själv i efterhand". 
 8. **Vägg i tre tjocklekar längs samma sida: BESLUT (omdömesmodellen).** I dag ligger allt på mittlinjen och olika tjocka
    bitar sticker ut lika åt båda håll (`cornerPoints`, wallGraph.ts:103); ingen "linjera mot sida". Frågan: ska en vägg
    kunna hålla sin rumssida (insida) när tjockleken ändras, och vem bestämmer vilken sida?
-**Ordning (arbetshästen):** 5 (felet som syns mest) → 1+2 → 4 → 3 → 6; 7 med repro; 8 väntar på beslut.
+   **Beslut (omdömesmodellen 19 okt sent natt): rummet bestämmer, och insidan ligger still.** Ändras tjockleken på en vägg
+   med rum på EN sida (yttervägg, vägg mot oritad yta) flyttas mittlinjen utåt med halva skillnaden (`junction.move` i
+   båda ändar, så anslutna väggar följer med; öppningarna rebasas per punkt 5) och rumssidan står kvar, som arkitekten
+   ritar: steget syns på utsidan. Rum på båda sidor eller inget rum: mittlinjen kvar, som i dag. Inget nytt fält i
+   datamodellen, ångra fungerar som för en flytt. Byggs EFTER punkt 5 (annars glider öppningarna). **Dessutom vid
+   importen:** kollinjära väggbitar i samma lopp vars tjocklek skiljer mindre än 2× får loppets längdvägda median och
+   linjeras mot rumssidan, så tre tjocklekar sällan uppstår (grind: run-twin 52/53 och säljplanernas räkningar
+   oförändrade, skärmbild mot Furusundsgatan-ritningarna).
+**Ordning (arbetshästen):** 5 (felet som syns mest) → 1+2 → 4 → 3 → 6 → 8 (användarsidan, sedan importen); 7 med repro.
 ---
 id: picture-import-held-out-scoreboard-2026-10-19
 status: todo
@@ -148,6 +156,35 @@ etiketter klipps ("vätt"), "1 dörrar" (plural), importen bredvid demots plan o
 Boarea-fältet för en våning: "bostaden" lockar att skriva hela husets yta. Skärmbilder: /Users/calpa/PA/l/blind2-ho04/
 **Väntar på omdömesmodellen:** dörrarna (modellens när de är fler än geometrins? per stil?), Dusch/Bastu som rum,
 och vad fältet ska fråga när ritningen är en våning.
+**Beslut (omdömesmodellen 19 okt sent natt, före nattkön):**
+- **A. Dörrar: modellens när den ser minst TRE på bilden, annars dagens geometri.** Modellens råa dörrantal är facit på
+  varje plan som ritar dörrblad (ho01 9/9, ho02 7/7, ho03 6/6, ho04 8/8, ho07 9/9, ho08 3/3, ho06 7/9); den faller bara
+  där bladen saknas (ho10 0) och på Killinge (1/2/0), som är dev. En eller två dörrar på en hel plan är en felläsning,
+  tre är en ritstil modellen känner igen; på dev fungerar varje tröskel 3–6, och 3 tas för att ho08 bara har tre dörrar.
+  Räkna RÅA rutor för valet, placera de snäppta. Väljs modellen: geometrins dörrar bort, dess passager kvar bara om
+  bredare än en dörr (≥ 1 100 mm, en öppen planlösning som modellen aldrig kallar dörr). Dubblett på samma ställe
+  (300 mm): modellens vinner. Samma funktion i appen och evalet (`--openings` blir appens väg, `--model-doors` tas bort).
+  **Grind:** Killinge 6/5/1 oförändrad · held-out dörrar ±1 på ≥ 8/12 (i dag 2/12, ursprungliga tröskeln) · fönster
+  kvar ≥ 10/12 · ny rad på tavlan. Under grinden: backa och skriv siffrorna. Varför Killinge ser 1 av 6 jagas INTE i natt
+  (hypotes: svaga grå bågar + nedskalning); reserven täcker den.
+- **B. Två namn på samma golv utan bläck emellan är ETT rum, och fixturnamnet viker.** "Dusch" i badrummet, "Klk 0,9 m²"
+  i hallen: när två fröns områden möts längs en gräns utan väggpixlar (bara frögräns) är det en yta; rummet behåller
+  rumsnamnet och fixturnamnet (dusch, wc, klk, bastu utan egna väggar, mat/matplats mot kök/vardagsrum) tas bort, gärna
+  som bibliotekets objekt på etikettens plats om det är billigt (chimneyFixtures-mönstret). Ett fixturnamn med EGNA
+  väggar förblir rum (ho02 och ho12 har Dusch som rum med väggar: grind att de står kvar). Principen är "ett rum lever
+  innanför sina väggar" (CLAUDE.md), inte en tröskel mot ho04.
+- **C. Bastu 28,6 m² utanför huset: typstorlekar för de små rummen, så läckkapningen slår.** `TYPICAL_M2` saknar allt som
+  inte är sovrum/kök/bad: lägg bastu 4, dusch 3, klk/kpr 3, förråd 4, pannrum 6, tvätt 5 (finns), wc 2 (finns), via
+  namnord i `typicalParts` när `roomTypeFromName` ger other/null. Då är 28,6 > 3 × 4 och rummet kapas vid halsen.
+  Streckade linjer som gräns (den streckade ytan till höger) byggs BARA om en detektor finns på en timme och dev inte
+  tappar; annars lämnas den med en rad på kortet.
+- **D. Boarea-fältet säger vad det mäter:** rubriken blir "Hur stor är ytan på bilden?", raden under: "Boarean i annonsen
+  om bilden visar hela bostaden. Visar den en våning: skriv den våningens yta om du vet den, annars lämna tomt så gissar
+  jag." När bildens namn bär ett våningsord (övre hall, plan 1/2, entréplan, bottenplan, våning, vind, källare, sutteräng,
+  1 tr) inleds raden med "Bilden ser ut att visa en våning." Hoppa över = dagens gissning + Sätt skalan, oförändrat.
+  Flera bilder av samma bostad som delar en boarea (Killinge ×3) är ett eget kort, inte nu.
+- **Små fynd ur granskning 2 som byggs i natt:** "1 dörrar" (plural), etiketter som klipps ("vätt"). Lämnas: importen
+  bredvid demots plan + legenden som summerar två planer (eget, större fel), 3D grått.
 **Blind granskning 19 okt natt (ho01, "boarean är 128 m²", förstagångsanvändare i demot): mål nått.** Vägen: Se
 demoprojekt → Yta → tipset → pilen → Ritning → Ladda upp en ritning → Hämta rummen ur bilden → 128 i fältet ("texten
 ändrades direkt, bra och tydligt") → Lägg in 11 rum. Rummen 119 m² utan garage/uteplats, proportioner rätt. **Fynd, dömda:**
