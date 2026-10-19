@@ -18,6 +18,9 @@ import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
 import { fixturesInRooms } from '@/lib/vectorPlan/rooms';
 import { classifyFixtures } from '@/lib/vectorPlan/fixtures';
+import { chimneyFixtures } from '@/lib/vectorPlan/fixtureShapes';
+import { solidBlocks } from '@/lib/rasterPlan/solidBlocks';
+import { otsu, toGray } from '@/lib/rasterPlan/lines';
 
 /** Render resolution: enough for a 1:100 sale plan's walls, light enough to grow rooms on in the tab. */
 const PICTURE_DPI = 100;
@@ -130,7 +133,15 @@ export async function readImageAsPicture(file: Blob, fileName: string): Promise<
   const seeds = seedsFromTexts(labels, img.width, img.height, { listed: true });
   if (seeds.length < 2) return null;
   const picture = readPicturePlan(img, seeds, { totalM2: totalM2FromTexts([...labels.map((l) => l.text), fileName]) });
-  return candidateOf(img, picture, seeds, 1, () => []);
+  // A broker's picture draws its chimney as a black block in the walls: the library's chimney there.
+  const gray = toGray(img);
+  const thr = otsu(gray);
+  const ink = new Uint8Array(gray.length);
+  for (let i = 0; i < gray.length; i++) ink[i] = gray[i] < thr ? 1 : 0;
+  const blocks = solidBlocks(ink, gray, img.width, img.height);
+  return candidateOf(img, picture, seeds, 1, (rooms, _doors, k) =>
+    chimneyFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k })), rooms),
+  );
 }
 
 /** The room names the vision model reads on the picture, where they sit in the decoded picture's pixels. */

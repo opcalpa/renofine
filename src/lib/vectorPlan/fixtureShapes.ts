@@ -396,6 +396,39 @@ function roomOf(r: Rect, rooms: DetectedRoom[], reach = 50): number {
   return best;
 }
 
+/** A chimney is this big on each side, mm, and at most this much longer than it is wide. */
+const CHIMNEY_MIN = 300;
+const CHIMNEY_MAX = 1500;
+const CHIMNEY_ASPECT = 2.2;
+/** A chimney stands in a room or against its wall: this close to one. */
+const CHIMNEY_REACH = 600;
+
+/**
+ * Chimneys read as solid black blocks in a picture's walls (rasterPlan/solidBlocks.ts), as the
+ * library's chimney at the block's size. Boxes in mm; only a chimney's size, in or beside a room.
+ */
+export function chimneyFixtures(blocks: { x0: number; y0: number; x1: number; y1: number }[], rooms: DetectedRoom[]): Fixture[] {
+  const out: Fixture[] = [];
+  for (const b of blocks) {
+    const w = b.x1 - b.x0, h = b.y1 - b.y0;
+    if (Math.min(w, h) < CHIMNEY_MIN || Math.max(w, h) > CHIMNEY_MAX || Math.max(w, h) > CHIMNEY_ASPECT * Math.min(w, h)) continue;
+    const room = roomOf({ ...b, layer: '', sides: [] }, rooms, CHIMNEY_REACH);
+    if (room < 0) continue;
+    out.push({
+      x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, w, h,
+      rotationDeg: 0,
+      layer: '',
+      room,
+      againstWall: true,
+      inner: false,
+      drains: 0,
+      rounded: false,
+      part: { kind: 'chimney', across: w, along: h, rotationDeg: 0 },
+    });
+  }
+  return out;
+}
+
 /** A stair flight this close to a room is in the plan (a wall and a stairwell's landing away). */
 const STAIR_REACH = 1000;
 
