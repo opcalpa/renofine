@@ -962,7 +962,8 @@
     "notFound": "Rechnung nicht gefunden",
     "inclVat": "inkl. MwSt.",
     "exclVat": "exkl. MwSt.",
-    "showLess": "Weniger anzeigen"
+    "showLess": "Weniger anzeigen",
+    "and": "und"
   },
   "controls": {
     "redo": "Wiederherstellen",
@@ -2112,7 +2113,9 @@
       "title": "{{rooms}} Räume aus {{name}} liegen auf dem Plan",
       "walls": "Wände, wo die Zeichnung Linien hat, mit Türen und Fenstern",
       "details": "Einrichtung und Elektrik",
-      "done": "Fertig. Was du übersprungen hast, kannst du selbst auf der Zeichnung zeichnen."
+      "done": "Fertig. Was du übersprungen hast, kannst du selbst auf der Zeichnung zeichnen.",
+      "roomsFloors": "{{count}} Räume bekommen einen Boden aus der Zeichnung: {{list}}.",
+      "floorIn": "{{material}} in {{room}}"
     }
   },
   "heating": {

@@ -962,7 +962,8 @@
     "notFound": "Facture introuvable",
     "inclVat": "TTC",
     "exclVat": "HT",
-    "showLess": "Afficher moins"
+    "showLess": "Afficher moins",
+    "and": "et"
   },
   "controls": {
     "redo": "Rétablir",
@@ -2112,7 +2113,9 @@
       "title": "{{rooms}} pièces de {{name}} sont sur le plan",
       "walls": "murs là où le dessin a des traits, avec portes et fenêtres",
       "details": "aménagement et électricité",
-      "done": "Terminé. Ce que tu as sauté, tu peux le dessiner toi-même sur le plan."
+      "done": "Terminé. Ce que tu as sauté, tu peux le dessiner toi-même sur le plan.",
+      "roomsFloors": "{{count}} pièces reçoivent un sol du plan : {{list}}.",
+      "floorIn": "{{material}} dans {{room}}"
     }
   },
   "heating": {

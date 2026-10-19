@@ -22,6 +22,7 @@ import { StageStep } from './StageStep';
 import { openImportQuestions } from './ImportQuestionsPanel';
 import { pendingQuestions } from './importQuestions';
 import { getUnifiedObjectById } from '../objectLibrary';
+import { floorMaterialLabel } from '../utils/roomFinish';
 
 const STAGE_LABELS = {
   rooms: { key: 'floormap.trace.stageRooms', fallback: 'rum' },
@@ -113,6 +114,23 @@ export function ImportStagesPanel() {
             <p className="text-sm">
               {t('floormap.importStages.roomsAsk', 'De ligger över ritningen. Stämmer rummen?')}
             </p>
+            {!!run.roomFloors?.length && (
+              <p className="text-xs text-gray-600" data-testid="import-stage-room-floors">
+                {t('floormap.importStages.roomsFloors', '{{count}} rum får golv ur ritningen: {{list}}.', {
+                  count: run.roomFloors.length,
+                  list: [...new Set(run.roomFloors.map((f) => f.material))]
+                    .map((material) => {
+                      const label = floorMaterialLabel(material);
+                      const rooms = run.roomFloors!.filter((f) => f.material === material).map((f) => f.room);
+                      return t('floormap.importStages.floorIn', '{{material}} i {{room}}', {
+                        material: label ? t(label.key, label.fallback).toLowerCase() : material,
+                        room: rooms.length > 1 ? `${rooms.slice(0, -1).join(', ')} ${t('common.and', 'och')} ${rooms[rooms.length - 1]}` : rooms[0],
+                      });
+                    })
+                    .join('; '),
+                })}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               <Button size="sm" onClick={roomsRight} data-testid="import-stage-rooms-keep">
                 {stage

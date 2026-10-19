@@ -343,7 +343,8 @@
     "inclVat": "inkl. moms",
     "exclVat": "exkl. moms",
     "noResults": "Inga träffar",
-    "showLess": "Visa färre"
+    "showLess": "Visa färre",
+    "and": "och"
   },
   "beta": {
     "title": "Publik beta",
@@ -2849,7 +2850,9 @@
       "title": "{{rooms}} rum från {{name}} ligger på planen",
       "walls": "väggar där ritningen har streck, med dörrar och fönster",
       "details": "delar av inredning och el",
-      "done": "Klart. Det du hoppade över kan du rita själv ovanpå ritningen."
+      "done": "Klart. Det du hoppade över kan du rita själv ovanpå ritningen.",
+      "roomsFloors": "{{count}} rum får golv ur ritningen: {{list}}.",
+      "floorIn": "{{material}} i {{room}}"
     }
   },
   "canvas": {

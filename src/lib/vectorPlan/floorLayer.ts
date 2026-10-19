@@ -62,6 +62,8 @@ const KIND_FACTS: Record<HatchKind, Omit<FloorFacts, 'kind'>> = {
 
 /** A smaller hatch inside a room is a zone when it is at least this big (a laundry niche is 0.7 m²). */
 const ZONE_MIN_MM2 = 0.3e6;
+/** Share of a room a hatch must cover to be the room's own floor; less is a zone. */
+const FLOOR_MIN_SHARE = 0.4;
 /** A matching zone no wider than this is a patch strip (a removed wall is 70–250 mm, a wardrobe 600). */
 const PATCH_MAX_WIDTH_MM = 700;
 /** Room interiors are sampled on this grid, mm. */
@@ -141,7 +143,8 @@ export function landFloorLayer(
     // zone is only ever a difference on top. With no floor of its own, a room
     // split between two hatches looked like it had no floor at all (Carl
     // 2026-10-14: "zoner ... som inte visar samma golv som resten av rummet").
-    const floor = top ? (JSON.parse(top[0]) as FloorFacts) : null;
+    // …but only when it does cover most of it: a 0.3 m² tile patch at a door made 28 m² klinker (el-plan, 19 Oct).
+    const floor = top && top[1].n >= FLOOR_MIN_SHARE * samples ? (JSON.parse(top[0]) as FloorFacts) : null;
     const zones: RoomFloor['zones'] = [];
     for (const [key, { n, areas: ids }] of ranked) {
       if (floor && key === top[0]) continue;

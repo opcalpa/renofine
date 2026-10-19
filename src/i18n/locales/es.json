@@ -962,7 +962,8 @@
     "notFound": "Factura no encontrada",
     "inclVat": "IVA incl.",
     "exclVat": "IVA excl.",
-    "showLess": "Ver menos"
+    "showLess": "Ver menos",
+    "and": "y"
   },
   "controls": {
     "redo": "Rehacer",
@@ -2112,7 +2113,9 @@
       "title": "{{rooms}} habitaciones de {{name}} están en el plano",
       "walls": "paredes donde el dibujo tiene trazos, con puertas y ventanas",
       "details": "mobiliario y electricidad",
-      "done": "Listo. Lo que saltaste puedes dibujarlo tú encima del plano."
+      "done": "Listo. Lo que saltaste puedes dibujarlo tú encima del plano.",
+      "roomsFloors": "{{count}} habitaciones reciben un suelo del plano: {{list}}.",
+      "floorIn": "{{material}} en {{room}}"
     }
   },
   "heating": {

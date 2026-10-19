@@ -130,7 +130,7 @@ interface EditorUiState {
    * An import landing stage by stage (vectorImport's stageVectorImport): its
    * rooms are placed, the walls and furnishings wait in the panel over the plan.
    */
-  importStages: { name: string; rooms: number; stages: { id: 'rooms' | 'walls' | 'details'; count: number; objectIds?: string[]; apply: () => void }[]; rescale?: () => void } | null;
+  importStages: { name: string; rooms: number; stages: { id: 'rooms' | 'walls' | 'details'; count: number; objectIds?: string[]; apply: () => void }[]; rescale?: () => void; roomFloors?: { room: string; material: string }[] } | null;
   /** Text shape being edited inline (placement or double-click). */
   textEditId: string | null;
   /** Request from the canvas to open the wall elevation view ("Visa väggvy"). */

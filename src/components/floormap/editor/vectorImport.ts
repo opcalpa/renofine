@@ -196,6 +196,8 @@ export interface StagedVectorImport {
   /** Underlay + rooms, walls with their openings, then furnishings and electrical. Empty stages are left out. */
   stages: ImportStage[];
   movedBeside: boolean;
+  /** Which rooms got a floor out of the sheet, and which. */
+  roomFloors: { room: string; material: string }[];
 }
 
 /** Everything in one undo step: the import is sure of itself. */
@@ -211,7 +213,7 @@ export function commitVectorImport(opts: VectorImportOptions): VectorImportCount
 export function stageVectorImport(opts: VectorImportOptions): StagedVectorImport {
   const plan = planVectorImport(opts);
   plan.placeRooms();
-  return { stages: plan.stages.filter((stage) => stage.id !== 'rooms' && stage.count > 0), movedBeside: plan.movedBeside };
+  return { stages: plan.stages.filter((stage) => stage.id !== 'rooms' && stage.count > 0), movedBeside: plan.movedBeside, roomFloors: plan.roomFloors };
 }
 
 function planVectorImport(opts: VectorImportOptions) {
@@ -407,7 +409,9 @@ function planVectorImport(opts: VectorImportOptions) {
     return { rooms: rooms.length, walls: walls.length, doors, passages, windows, objects: objects.length, movedBeside };
   };
 
-  return { stages, placeRooms, sweep, movedBeside };
+  // The rooms that get a floor out of the sheet, said in the rooms stage so the floor is confirmed with them.
+  const roomFloors = rooms.filter((r) => r.surfaceLabel).map((r) => ({ room: r.name ?? '', material: r.surfaceLabel! }));
+  return { stages, placeRooms, sweep, movedBeside, roomFloors };
 }
 
 /**

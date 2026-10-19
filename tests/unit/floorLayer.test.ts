@@ -168,3 +168,10 @@ test('a name written inside a zone is its place; a legend line is not', () => {
   ] as never[]);
   assert.equal(r.zones[0].why.place, 'KÖK');
 });
+
+test('a hatch over a small part of a room is not its floor (a tile patch at a door, el-plan 19 Oct)', () => {
+  // Carpet dots over 30 × 30 pt: the floor of the small room it fills, not of the large one whose corner it is (9 %).
+  const [large, small] = land(page(dots(10, 10, 40, 40)), [room(0, 0, 100, 100), room(10, 10, 40, 40)]);
+  assert.equal(small.floor?.kind, 'dots');
+  assert.equal(large.floor, null);
+});
