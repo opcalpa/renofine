@@ -37,7 +37,15 @@ start; felet är att ingen mätning säger hur mycket som följer med till näst
 **Beslut efter held-out-körningen:** överföring > hälften av rum och dörrar rätt utan justering ⇒ fortsätt med regler.
 Sämre ⇒ ändra arbetsdelningen: synmodellen ger även dörrar/fönster som pixelrutor (som namnen i dag), vår geometri
 snäpper dem till väggarna; modellen tar stilvariationen, koden precisionen.
-**Väntar på Carl:** de tio held-out-bilderna (Hemnet-skärmbilder i en mapp räcker).
+**Steg 1–3 KLARA 19 okt (arbetshästen):** 12 held-out-bilder (Carls mapp "Planritningar Mäklare", kopierade som ho01–ho12
+till `Eval/Mäklarbilder held-out/`), tunt facit i `evals/corpus/picture-facit.json`, poäng för dörrar/fönster/murstock i
+`run-picture-import.mjs`, tavla i `evals/SCOREBOARD.md`. Ingen produktkod rörd. **Utfall (dagens kod, commit 23f2fa81):**
+namn 92/94 men rum med rätt form ≈ 62 % (för ögat), 10 skräprum, dörrar 55 % i ANTAL (ej plats; fyra bilder har för många),
+fönster 40 %, murstock 1/5, skala gissad på 12/12 (inga m² på bilderna). Mönster: tunn dubbellinje-stil ⇒ dörrar 2/14 och
+fönster 1/13; synmodellen tar vitvaror/garderober (K/F, TM/TT, G, L, Hyllor) som rum; 3D-rendering utan namn ⇒ inget alls.
+**Väntar på omdömesmodellen:** beslutet efter körningen (rum ≈ 62 % och dörrar ≈ 55 % ligger precis över gränsen i antal,
+men dörrarna saknar platskontroll och faller helt i en av tre stilar) och hur skalan ska fås när bilden saknar m²
+(fråga om boarean? Hemnet anger den alltid).
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
 status: doing

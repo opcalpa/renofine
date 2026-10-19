@@ -1,0 +1,46 @@
+# Resultattavla: bildvägen (mäklarbild → rum, dörrar, fönster)
+
+En rad per körning och korpus. Kör om efter varje regeländring i `src/lib/rasterPlan/` och lägg en ny rad
+överst; skriv aldrig över en gammal. Kortet `picture-import-held-out-scoreboard-2026-10-19` i BACKLOG.md
+beskriver processen (held-out först, rotation, trösklar med bildnamn).
+
+Korpus:
+- **dev**: Killinge ×3 (`Mäklarbilder/Killinge *.png`, frön `evals/corpus/maklarbilder-seeds.json`). Reglerna är byggda mot den.
+- **held-out**: ho01–ho12 (`~/PA/Documents/Projekt/Renofine/Eval/Mäklarbilder held-out/`, källor i `KALLOR.txt`,
+  frön `evals/corpus/heldout-seeds.json`). Tre mäklarstilar plus en 3D-rendering. Ingen av dem har m² utskrivet.
+- facit: `evals/corpus/picture-facit.json` (rum, dörrar, fönster, trappa, murstock; held-out-poster bär `heldOut: true`).
+
+Kommando (gratis med sparade frön; `--ask --pixels` läser namnen på nytt för ca 3 öre per bild):
+
+    npx tsx evals/run-picture-import.mjs <bilder…> --seeds evals/corpus/heldout-seeds.json
+
+Mått:
+- **namn**: facitnamn som finns bland de lästa rummen (gammalt mått, räknar inte dubbletter).
+- **rum, form**: rum vars polygon fyller sina väggar utan att rinna in i grannen, bedömt för ögat på överlägget.
+  Skriptets räknade "rum" säger bara att namnet kom med.
+- **dörrar / fönster**: antal öppningar av slaget, högst facit per bild. Antal, inte plats: en dörr på fel ställe
+  räknas som rätt. På planer som ritar dörrar utan dörrblad (ho09–ho12) räknas dörr + passage mot facits dörröppningar.
+- **murstock**: svart block (`solidBlocks`) på bilder vars facit har en.
+- **skala**: hur många bilder som fick sin skala ur något annat än en gissning.
+
+| datum | commit | korpus | bilder | namn | rum, form | skräprum | dörrar | fönster | murstock | skala ej gissad |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-10-19 | 23f2fa81 | held-out | 12 | 92/94 | ≈64/103 (62 %) | 10 | 48/88 (55 %) | 38/94 (40 %) | 1/5 | 0/12 |
+| 2026-10-19 | 23f2fa81 | dev | 3 | 22/23 | (21/23 enligt kortet) | 0 | ej facit | ej facit | ej facit | 0/3 |
+
+## Held-out 2026-10-19 per bild
+
+| bild | stil | rum, form | dörrar | fönster | anmärkning |
+|---|---|---|---|---|---|
+| ho01 | svartvit, tjocka väggar | ≈9/12 | 8/9 | 9/10 | Uteplats blir en liten ruta, Trädäck saknas; murstocken hittad |
+| ho02 | svartvit, tjocka väggar | ≈9/11 | 12/7 | 4/8 | 5 dörrar för många; Tvätt halv |
+| ho03 | tunna dubbellinjer | ≈7/8 | 1/6 | 1/6 | dörrblad och fönster i tunn linje läses inte |
+| ho04 | tunna dubbellinjer | ≈6/9 | 1/8 | 0/7 | Dusch blir eget rum, uteytan blir ett namnlöst rum på 16 m² |
+| ho05 | 3D-rendering, inga namn | 0/9 | 0/8 | 0/7 | inga namn ⇒ inga frön ⇒ inget alls |
+| ho06 | grå golv, versaler | ≈5/9 | 3/9 | 1/5 | K/F och TM/TT (vitvaror) blir rum |
+| ho07 | grå golv, versaler | ≈4/8 | 5/9 | 3/3 | Klk och Kattvind tar fel yta |
+| ho08 | grå golv, versaler | ≈4/4 | 7/3 | 4/4 | 4 dörrar för många; namnlös hall är rätt |
+| ho09 | grå väggar, handstil, inga dörrblad | ≈6/9 | 7/6 | 3/14 | WC och Serveringsrum krymper till 0,4/1,0 m² |
+| ho10 | grå väggar, handstil, inga dörrblad | ≈4/8 | 12/7 | 3/11 | G, L, Hyllor (garderober) blir rum: 6 skräprum |
+| ho11 | grå väggar, handstil, inga dörrblad | ≈4/5 | 2/6 | 2/8 | trappan blir ett namnlöst rum |
+| ho12 | grå väggar, handstil, inga dörrblad | ≈6/11 | 5/10 | 8/11 | Förråd rinner till 15 m², Dusch/Badrum byter plats |

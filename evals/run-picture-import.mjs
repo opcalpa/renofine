@@ -31,6 +31,7 @@ import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
+import { solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -146,6 +147,9 @@ function inkShare(img, w, k, holes = [], level = 128) {
 }
 
 let scoreNames = 0, scoreNamesOf = 0, scoreJunk = 0, scoreTotal = 0, scoreTotalOf = 0;
+// Openings and chimneys against a thin facit (counts, not places: the overlay shows where).
+const openingScore = { rooms: [0, 0], doors: [0, 0], windows: [0, 0], chimney: [0, 0] };
+const got = (have, want) => Math.min(have, want);
 for (const file of files) {
   const base = path.basename(file);
   const isPdf = /\.pdf$/i.test(file);
@@ -228,6 +232,24 @@ for (const file of files) {
       totalOk = ` · total ${Math.round(total)} mot ${f.totalM2} ${ok ? '✅' : '❌'}`;
     }
     console.log(`  facit: ${hit.length} av ${f.rooms.length} namn, ${junk} skräprum${totalOk}`);
+    if (f.doors !== undefined) {
+      // Per room, not per name: three Sovrum on the facit want three Sovrum read.
+      const left = [...names];
+      const each = f.rooms.filter((n) => { const i = left.findIndex((x) => x.includes(n.toLowerCase())); if (i < 0) return false; left.splice(i, 1); return true; }).length;
+      const wantRooms = f.roomCount ?? f.rooms.length;
+      const haveRooms = f.rooms.length ? each : Math.min(picture.rooms.length, wantRooms);
+      // A plan that draws no door leaves wants its doorways as openings of either kind.
+      const wantDoors = f.doors || f.doorways || 0;
+      const haveDoors = (kinds.door ?? 0) + (f.doors ? 0 : kinds.passage ?? 0);
+      const gray = toGray(img), thr = otsu(gray), ink = new Uint8Array(gray.length);
+      for (let i = 0; i < gray.length; i++) ink[i] = gray[i] < thr ? 1 : 0;
+      const blocks = solidBlocks(ink, gray, img.width, img.height).length;
+      const add = (key, have, want) => { openingScore[key][0] += got(have, want); openingScore[key][1] += want; };
+      add('rooms', haveRooms, wantRooms); add('doors', haveDoors, wantDoors); add('windows', kinds.window ?? 0, f.windows);
+      if (f.chimney) add('chimney', Math.min(blocks, 1), 1);
+      console.log(`  held-out: rum ${haveRooms}/${wantRooms} · dörrar ${haveDoors}/${wantDoors}${f.doors ? '' : ' (öppningar)'} · fönster ${kinds.window ?? 0}/${f.windows} · murstock ${blocks}${f.chimney ? '/1' : ' (ingen i facit)'} · trappa ${f.stairs ? 'finns, läses ej i bildvägen' : 'nej'}`);
+      console.log(`HELDOUT|${base}|${haveRooms}|${wantRooms}|${haveDoors}|${wantDoors}|${kinds.window ?? 0}|${f.windows}|${blocks}|${f.chimney ? 1 : 0}|${picture.scale.source}`);
+    }
   }
 
   // Overlay for the eye.
@@ -258,4 +280,8 @@ for (const file of files) {
 }
 if (scoreNamesOf) {
   console.log(`\nPoäng: ${scoreNames} av ${scoreNamesOf} rumsnamn · ${scoreJunk} skräprum · total ±25 % ${scoreTotal} av ${scoreTotalOf}`);
+}
+if (openingScore.rooms[1]) {
+  const pct = ([a, b]) => `${a}/${b} (${b ? Math.round((100 * a) / b) : 0} %)`;
+  console.log(`Held-out: rum ${pct(openingScore.rooms)} · dörrar ${pct(openingScore.doors)} · fönster ${pct(openingScore.windows)} · murstock ${pct(openingScore.chimney)}`);
 }

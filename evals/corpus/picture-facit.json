@@ -33,5 +33,223 @@
       "Tages",
       "Studio"
     ]
+  },
+  "ho01.png": {
+    "rooms": [
+      "Garage",
+      "Uteplats",
+      "Vardagsrum",
+      "Matplats",
+      "Kök",
+      "Kpr",
+      "Klk",
+      "Bad",
+      "Sovrum",
+      "Sovrum",
+      "Sovrum",
+      "Trädäck"
+    ],
+    "doors": 9,
+    "windows": 10,
+    "stairs": true,
+    "chimney": true,
+    "heldOut": true,
+    "style": "svartvit, tjocka väggar, dörrblad"
+  },
+  "ho02.png": {
+    "rooms": [
+      "Förråd",
+      "Mat",
+      "Dusch",
+      "Hobbyrum",
+      "Bastu",
+      "Tvätt",
+      "WC",
+      "Klk",
+      "Stryk/Mangelrum",
+      "Sällskapsrum",
+      "TV-rum"
+    ],
+    "doors": 7,
+    "windows": 8,
+    "stairs": true,
+    "chimney": false,
+    "heldOut": true,
+    "style": "svartvit, tjocka väggar, grått våtrum"
+  },
+  "ho03.png": {
+    "rooms": [
+      "Vardagsrum",
+      "Matrum",
+      "Kök",
+      "Hall",
+      "Klk",
+      "Toalett",
+      "Förråd/Rum",
+      "Garage"
+    ],
+    "doors": 6,
+    "windows": 6,
+    "stairs": true,
+    "chimney": false,
+    "heldOut": true,
+    "style": "tunna dubbellinjer, kursiv text"
+  },
+  "ho04.png": {
+    "rooms": [
+      "Sovrum",
+      "Sovrum",
+      "Sovrum",
+      "Klk",
+      "Övre hall",
+      "Bad",
+      "Bastu",
+      "Tvätt",
+      "Balkong"
+    ],
+    "doors": 8,
+    "windows": 7,
+    "stairs": true,
+    "chimney": false,
+    "heldOut": true,
+    "style": "tunna dubbellinjer, kursiv text"
+  },
+  "ho05.png": {
+    "rooms": [],
+    "doors": 8,
+    "windows": 7,
+    "stairs": true,
+    "chimney": false,
+    "heldOut": true,
+    "roomCount": 9,
+    "style": "3D-rendering utan rumsnamn (samma hus som ho04)"
+  },
+  "ho06.png": {
+    "rooms": [
+      "Vardagsrum",
+      "Kök",
+      "Tvätt",
+      "Kpr",
+      "WC",
+      "V.F.",
+      "Panna",
+      "Garage",
+      "Sop"
+    ],
+    "doors": 9,
+    "windows": 5,
+    "stairs": true,
+    "chimney": false,
+    "heldOut": true,
+    "style": "grå golv, svarta väggar, versaler"
+  },
+  "ho07.png": {
+    "rooms": [
+      "Sovrum",
+      "Sovrum",
+      "Sovrum",
+      "Sovrum",
+      "Klk",
+      "Hall",
+      "Bad",
+      "Kattvind"
+    ],
+    "doors": 9,
+    "windows": 3,
+    "stairs": true,
+    "chimney": false,
+    "heldOut": true,
+    "style": "grå golv, svarta väggar, versaler"
+  },
+  "ho08.png": {
+    "rooms": [
+      "Allrum",
+      "Sovrum",
+      "WC/D.",
+      "Förråd"
+    ],
+    "doors": 3,
+    "windows": 4,
+    "stairs": true,
+    "chimney": false,
+    "heldOut": true,
+    "style": "grå golv, svarta väggar, versaler"
+  },
+  "ho09.png": {
+    "rooms": [
+      "Vardagsrum",
+      "Matsal",
+      "Serveringsrum",
+      "Veranda",
+      "V.F.",
+      "Hall",
+      "Hall",
+      "WC",
+      "Kök"
+    ],
+    "doors": 0,
+    "windows": 14,
+    "stairs": true,
+    "chimney": true,
+    "heldOut": true,
+    "doorways": 6,
+    "style": "grå väggar, handstil, öppningar utan dörrblad"
+  },
+  "ho10.png": {
+    "rooms": [
+      "Sovrum",
+      "Sovrum",
+      "Sovrum",
+      "Balkong",
+      "Kontor",
+      "Förråd",
+      "Badrum",
+      "Lönngång"
+    ],
+    "doors": 0,
+    "windows": 11,
+    "stairs": true,
+    "chimney": true,
+    "heldOut": true,
+    "doorways": 7,
+    "style": "grå väggar, handstil, öppningar utan dörrblad"
+  },
+  "ho11.png": {
+    "rooms": [
+      "Vind",
+      "Ateljé",
+      "Förråd",
+      "Förråd",
+      "Gästrum"
+    ],
+    "doors": 0,
+    "windows": 8,
+    "stairs": true,
+    "chimney": true,
+    "heldOut": true,
+    "doorways": 6,
+    "style": "grå väggar, handstil, öppningar utan dörrblad"
+  },
+  "ho12.png": {
+    "rooms": [
+      "Gästrum/Gym",
+      "Klädvård",
+      "Förråd",
+      "Förråd",
+      "Kallförråd",
+      "Dusch",
+      "Badrum",
+      "Tvättstuga",
+      "Förråd/Förrådrum",
+      "Pannrum",
+      "Vinkällare"
+    ],
+    "doors": 0,
+    "windows": 11,
+    "stairs": true,
+    "chimney": true,
+    "heldOut": true,
+    "doorways": 10,
+    "style": "grå väggar, handstil, öppningar utan dörrblad"
   }
 }
