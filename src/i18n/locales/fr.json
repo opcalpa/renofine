@@ -2137,10 +2137,16 @@
       "openings": "Dans les murs : {{doors}} portes et {{windows}} fenêtres.",
       "scaleGiven": "Les mesures suivent la surface que vous avez saisie.",
       "scaleAsk": "L'image n'indique pas la surface du logement : sans surface ci-dessous, les mesures sont estimées.",
-      "areaLabel": "Quelle est la surface du logement ?",
+      "areaLabel": "Quelle est la surface sur l'image ?",
       "areaPlaceholder": "ex. 112",
-      "areaHint": "Dans l'annonce. Les mesures seront alors justes.",
-      "areaKept": "Le logement fait ≈ {{boa}} m² habitables (vous avez saisi {{given}} m²)."
+      "areaHint": "La surface habitable de l'annonce si l'image montre tout le logement. Si elle montre un étage : indiquez sa surface si vous la connaissez, sinon laissez vide et j'estimerai.",
+      "areaKept": "Le logement fait ≈ {{boa}} m² habitables (vous avez saisi {{given}} m²).",
+      "oneFloor": "L'image semble montrer un seul étage.",
+      "openingsIn": "Dans les murs : {{doors}} et {{windows}}.",
+      "doorCount_one": "{{count}} porte",
+      "doorCount_other": "{{count}} portes",
+      "windowCount_one": "{{count}} fenêtre",
+      "windowCount_other": "{{count}} fenêtres"
     }
   },
   "heating": {

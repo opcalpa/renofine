@@ -2137,10 +2137,16 @@
       "openings": "In den Wänden: {{doors}} Türen und {{windows}} Fenster.",
       "scaleGiven": "Die Maße folgen der Wohnfläche, die du eingegeben hast.",
       "scaleAsk": "Das Bild sagt nicht, wie groß die Wohnung ist; ohne Fläche unten sind die Maße geschätzt.",
-      "areaLabel": "Wie groß ist die Wohnung?",
+      "areaLabel": "Wie groß ist die Fläche auf dem Bild?",
       "areaPlaceholder": "z. B. 112",
-      "areaHint": "Steht in der Anzeige. Dann stimmen die Maße.",
-      "areaKept": "Die Wohnung hat jetzt ≈ {{boa}} m² Wohnfläche (du hast {{given}} m² eingegeben)."
+      "areaHint": "Die Wohnfläche aus der Anzeige, wenn das Bild die ganze Wohnung zeigt. Zeigt es ein Geschoss: dessen Fläche eintragen, wenn bekannt, sonst leer lassen, dann schätze ich.",
+      "areaKept": "Die Wohnung hat jetzt ≈ {{boa}} m² Wohnfläche (du hast {{given}} m² eingegeben).",
+      "oneFloor": "Das Bild scheint ein Geschoss zu zeigen.",
+      "openingsIn": "In den Wänden: {{doors}} und {{windows}}.",
+      "doorCount_one": "{{count}} Tür",
+      "doorCount_other": "{{count}} Türen",
+      "windowCount_one": "{{count}} Fenster",
+      "windowCount_other": "{{count}} Fenster"
     }
   },
   "heating": {

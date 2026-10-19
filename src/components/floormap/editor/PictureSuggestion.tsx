@@ -39,6 +39,13 @@ interface Props {
   writtenM2: number | null;
 }
 
+/** Words that say a picture shows one storey, not the whole home (beslut D, nattkö 20 okt). */
+const ONE_FLOOR = /(övre hall|övervåning|nedervåning|entréplan|entreplan|bottenplan|sutteräng|källare|vind|våning|plan\s*\d|\d\s*tr(appa|\.)?\b)/iu;
+
+function showsOneFloor(fileName: string, names: string[]): boolean {
+  return [fileName, ...names].some((text) => ONE_FLOOR.test(text));
+}
+
 /** After a guessed scale: one click from the toast to measuring something on the picture under the rooms. */
 function askForScale(storagePath: string) {
   const layer = [...useFloorMapStore.getState().shapes].reverse().find((sh) => sh.type === 'image' && sh.imageUrl === storagePath);
@@ -194,13 +201,16 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
           names: found.names.join(', '),
         })}{' '}
         {openings.doors + openings.windows > 0 &&
-          t('floormap.pictureImport.openings', 'I väggarna: {{doors}} dörrar och {{windows}} fönster.', { doors: openings.doors, windows: openings.windows }) + ' '}
+          t('floormap.pictureImport.openingsIn', 'I väggarna: {{doors}} och {{windows}}.', {
+            doors: t('floormap.pictureImport.doorCount', { count: openings.doors }),
+            windows: t('floormap.pictureImport.windowCount', { count: openings.windows }),
+          }) + ' '}
         {t('floormap.pictureImport.rough', 'Väggarna blir ungefärliga, ett förslag att justera.')} {measures}
       </p>
       {asksArea && (
         <div className="space-y-1">
           <label className="flex items-center gap-2 text-sm">
-            <span>{t('floormap.pictureImport.areaLabel', 'Hur stor är bostaden?')}</span>
+            <span>{t('floormap.pictureImport.areaLabel', 'Hur stor är ytan på bilden?')}</span>
             <Input
               value={area}
               onChange={(e) => setArea(e.target.value)}
@@ -212,7 +222,10 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
             />
             <span>m²</span>
           </label>
-          <p className="text-xs text-muted-foreground">{t('floormap.pictureImport.areaHint', 'Står i annonsen. Då stämmer måtten.')}</p>
+          <p className="text-xs text-muted-foreground">
+            {showsOneFloor(name, found.names) && `${t('floormap.pictureImport.oneFloor', 'Bilden ser ut att visa en våning.')} `}
+            {t('floormap.pictureImport.areaHint', 'Boarean i annonsen om bilden visar hela bostaden. Visar den en våning: skriv den våningens yta om du vet den, annars lämna tomt så gissar jag.')}
+          </p>
         </div>
       )}
       {earlier && (

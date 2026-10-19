@@ -132,5 +132,5 @@ test('modellens fönster snäpps till väggarna och förslaget säger hur många
   expect(askedOpenings).toBe(true);
   // The pixel rules find none of the five; the model's land in their walls. The top right one has no wall in
   // the reading yet (Sovrum's top side is read as no wall: this picture's windows are bare white gaps), hence 4 or 5.
-  await expect(suggestion).toContainText(/I väggarna: \d+ dörrar och [45] fönster/);
+  await expect(suggestion).toContainText(/I väggarna: \d+ dörr(ar)? och [45] fönster/);
 });

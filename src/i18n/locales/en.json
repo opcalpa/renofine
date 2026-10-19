@@ -3501,10 +3501,16 @@
       "openings": "In the walls: {{doors}} doors and {{windows}} windows.",
       "scaleGiven": "The measurements follow the home size you entered.",
       "scaleAsk": "The picture doesn't say how big the home is, so the measurements are a guess unless you enter its area below.",
-      "areaLabel": "How big is the home?",
+      "areaLabel": "How big is the area in the picture?",
       "areaPlaceholder": "e.g. 112",
-      "areaHint": "In the listing. Then the measurements are right.",
-      "areaKept": "The home came out at ≈ {{boa}} m² living area (you entered {{given}} m²)."
+      "areaHint": "The living area in the listing if the picture shows the whole home. If it shows one floor: write that floor's area if you know it, otherwise leave it empty and I will guess.",
+      "areaKept": "The home came out at ≈ {{boa}} m² living area (you entered {{given}} m²).",
+      "oneFloor": "The picture seems to show one floor.",
+      "openingsIn": "In the walls: {{doors}} and {{windows}}.",
+      "doorCount_one": "{{count}} door",
+      "doorCount_other": "{{count}} doors",
+      "windowCount_one": "{{count}} window",
+      "windowCount_other": "{{count}} windows"
     },
     "fileDrop": {
       "notDrawings": "{{count}} files are not drawings or pictures and were not added. Drop them on another tab in the project to keep them in Files.",

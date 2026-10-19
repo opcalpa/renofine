@@ -2137,10 +2137,16 @@
       "openings": "En las paredes: {{doors}} puertas y {{windows}} ventanas.",
       "scaleGiven": "Las medidas siguen la superficie que escribiste.",
       "scaleAsk": "La imagen no dice cuánto mide la vivienda; sin la superficie abajo, las medidas son estimadas.",
-      "areaLabel": "¿Cuánto mide la vivienda?",
+      "areaLabel": "¿Qué superficie muestra la imagen?",
       "areaPlaceholder": "p. ej. 112",
-      "areaHint": "Está en el anuncio. Así las medidas son correctas.",
-      "areaKept": "La vivienda quedó en ≈ {{boa}} m² útiles (escribiste {{given}} m²)."
+      "areaHint": "La superficie del anuncio si la imagen muestra toda la vivienda. Si muestra una planta: escribe la superficie de esa planta si la sabes, si no déjalo vacío y la estimaré.",
+      "areaKept": "La vivienda quedó en ≈ {{boa}} m² útiles (escribiste {{given}} m²).",
+      "oneFloor": "La imagen parece mostrar una sola planta.",
+      "openingsIn": "En las paredes: {{doors}} y {{windows}}.",
+      "doorCount_one": "{{count}} puerta",
+      "doorCount_other": "{{count}} puertas",
+      "windowCount_one": "{{count}} ventana",
+      "windowCount_other": "{{count}} ventanas"
     }
   },
   "heating": {
