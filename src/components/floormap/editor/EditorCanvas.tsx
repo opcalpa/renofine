@@ -41,6 +41,7 @@ import { WallsLayer } from './render/WallsLayer';
 import { DimensionChainLayer } from './render/DimensionChainLayer';
 import { LegacyShapesLayer } from './render/LegacyShapesLayer';
 import { RoomVertexGrips } from './render/RoomVertexGrips';
+import { RoomSelectionOutline } from './render/RoomSelectionOutline';
 import { KeyboardShortcutsDialog } from './KeyboardShortcutsDialog';
 import { ObjectsLayer } from './render/ObjectsLayer';
 import { OpeningsLayer } from './render/OpeningsLayer';
@@ -698,6 +699,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             selectedIds={selectedShapeIds}
             zoom={viewState.zoom}
           />
+          <RoomSelectionOutline shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />
           <RoomVertexGrips shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />
           {!isReadOnly && <ResizeTransformer zoom={viewState.zoom} />}
         </Layer>
