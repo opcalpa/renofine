@@ -13094,6 +13094,11 @@ inte ritas med 400-lampor; (3) fackfärgsdynan bara på Alla lager, aldrig på e
 utan fyllning). (1)–(2) byggs tillsammans med [[electrical-symbols-standard-and-switch-links]], som är
 nästa jobb; (3) är en rad.
 
+**Natt 19 okt, punkt 3 gjord:** fackfärgsdynan är bara en hårfin kontur (ingen fyllning) och bara på "Visa: Allt",
+aldrig på ett blad (`tradePad` i `ObjectsLayer`). Skärmbild efter med Lazuli-importen: inga färgfyllda rutor över
+inredningen. De flesta objekt har grammatik och fick redan ingen dyna; kvar är de utan (importerad "Vitvara" m.fl.).
+Golden 49/49. (1)–(2) lampan som designobjekt kvar.
+
 ---
 id: ventilation-sheet-and-objects
 status: todo

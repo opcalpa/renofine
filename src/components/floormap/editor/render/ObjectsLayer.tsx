@@ -173,7 +173,9 @@ const ObjectShape: React.FC<{
   lone: boolean;
   /** Outside the sheet's focus: drawn faint, not clickable. */
   faded: boolean;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded }) => {
+  /** Allt: work items get a thin trade-colour outline; on a sheet, none. */
+  tradePad: boolean;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad }) => {
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
   if (!def || !footprint) return null;
@@ -189,7 +191,8 @@ const ObjectShape: React.FC<{
   // glance. Layout objects (furniture/custom) stay neutral, and so do objects
   // drawn by the grammar or the electrician's symbol: their code and line
   // already say what they are (a light's pad covered the WC it hung over).
-  const accent = def.grammar || def.electrical ? null : tradeAccent(def.category);
+  // Only on Allt, and as an outline: on a sheet, or filled, it painted over what lay under it.
+  const accent = tradePad && !def.grammar && !def.electrical ? tradeAccent(def.category) : null;
   const color = objectTint(shape);
   const ctx = objectGrammarContext(shape);
   const look = slabLookOf(ctx.material);
@@ -228,7 +231,7 @@ const ObjectShape: React.FC<{
             y={box.y - pad}
             width={box.w + pad * 2}
             height={box.h + pad * 2}
-            fill={accent ? `${accent}1f` : 'rgba(0,0,0,0.001)'}
+            fill="rgba(0,0,0,0.001)"
             stroke={accent && !isSelected ? accent : undefined}
             strokeWidth={accent && !isSelected ? 1 / zoom : undefined}
             cornerRadius={2 / zoom}
@@ -473,6 +476,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       zoom={zoom}
       showPatterns={!!showPatterns}
       symbolOnly={onElectricalSheet}
+      tradePad={sheet?.id === 'all'}
       lone={lone.has(shape.id)}
       faded={outOfFocus(shape) && !selected.has(shape.id)}
     />
