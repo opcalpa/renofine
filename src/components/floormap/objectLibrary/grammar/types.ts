@@ -78,6 +78,8 @@ export type GrammarSpec =
   | { kind: 'pillar'; half?: boolean }
   /** Open fireplace: the hearth's opening at the front; `corner` stands in a corner, front cut at 45°. */
   | { kind: 'fireplace'; corner?: boolean }
+  /** A chimney breast without a hearth: masonry floor to ceiling, cut and hatched, the flue in it. */
+  | { kind: 'chimney' }
   /**
    * A stair, drawn from its size (stairRules.ts): the height is the storey, the run gives the going.
    * `turn`: where an L or U turns, a spiral's sense ('right' = clockwise from above). `landing`: an L's

@@ -55,6 +55,18 @@ export const FIREPLACE_CORNER: UnifiedObjectDefinition = grammarObject({
   tags: ['öppen spis', 'hörnspis', 'eldstad', 'hörn', 'kamin', 'skorsten', 'fireplace', 'byggdel'],
 });
 
+export const CHIMNEY: UnifiedObjectDefinition = grammarObject({
+  id: 'structure_chimney',
+  name: 'Murstock',
+  nameKey: 'objects.structure.chimney',
+  category: 'structure',
+  // A breast without a hearth on this floor (Killinge's living room): floor to a standard ceiling.
+  dimensions: { width: 600, height: 2500, depth: 600 },
+  grammar: { kind: 'chimney' },
+  mount: 'floor',
+  tags: ['murstock', 'skorsten', 'skorstensstock', 'rökkanal', 'chimney', 'chimney breast', 'byggdel'],
+});
+
 // Stairs (beslut A, 19 okt): the height is the storey, floor to floor; the steps and their rise follow from it.
 const STAIR_TAGS = ['trappa', 'trappor', 'trapphus', 'stair', 'stairs', 'staircase', 'byggdel'];
 
@@ -118,6 +130,7 @@ export const BUILDING_OBJECTS: UnifiedObjectDefinition[] = [
   PILLAR_HALF,
   FIREPLACE,
   FIREPLACE_CORNER,
+  CHIMNEY,
   STAIR_STRAIGHT,
   STAIR_L_LANDING,
   STAIR_L_WINDERS,

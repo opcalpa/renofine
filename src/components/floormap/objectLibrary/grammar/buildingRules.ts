@@ -11,8 +11,29 @@
 import { seg } from './prims';
 import type { GrammarDims, GrammarSpec, Prim } from './types';
 
-export type BuildingSpec = Extract<GrammarSpec, { kind: 'pillar' | 'fireplace' }>;
-export const isBuildingSpec = (spec: GrammarSpec): spec is BuildingSpec => spec.kind === 'pillar' || spec.kind === 'fireplace';
+export type BuildingSpec = Extract<GrammarSpec, { kind: 'pillar' | 'fireplace' | 'chimney' }>;
+export const isBuildingSpec = (spec: GrammarSpec): spec is BuildingSpec => spec.kind === 'pillar' || spec.kind === 'fireplace' || spec.kind === 'chimney';
+
+/** Masonry hatch spacing, mm: 45° hair lines, the cut wall's convention. */
+const HATCH_MM = 90;
+
+/** 45° hatch over w × d, left out over the flue (a box in the middle). */
+function hatch(w: number, d: number, flue: { x0: number; y0: number; x1: number; y1: number }): Prim[] {
+  const out: Prim[] = [];
+  // Lines x − y = c, from the top-left corner to the bottom-right.
+  for (let c = -d + HATCH_MM / 2; c < w; c += HATCH_MM) {
+    const a = { x: Math.max(0, c), y: Math.max(0, -c) };
+    const b = { x: Math.min(w, d + c), y: Math.min(d, w - c) };
+    if (b.x - a.x <= 1) continue;
+    // Where the line crosses the flue, leave a gap.
+    const t0 = Math.max(flue.x0, flue.y0 + c), t1 = Math.min(flue.x1, flue.y1 + c);
+    if (t1 > t0 && t0 < b.x && t1 > a.x) {
+      if (t0 > a.x) out.push(seg(a.x, a.y, t0, t0 - c));
+      if (t1 < b.x) out.push(seg(t1, t1 - c, b.x, b.y));
+    } else out.push(seg(a.x, a.y, b.x, b.y));
+  }
+  return out;
+}
 
 type Pt = { x: number; y: number };
 const ARC_STEPS = 24;
@@ -51,6 +72,16 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims): Prim[] {
   if (spec.kind === 'pillar') {
     return [{ t: 'poly', pts: flat(buildingOutline(spec, dims)!), closed: true, line: 'outline', fill: 'tone' }];
   }
+  if (spec.kind === 'chimney') {
+    // Cut masonry, hatched; the flue a clear box in the middle, about a fifth of the breast.
+    const f = Math.min(w, d) * 0.4;
+    const flue = { x0: (w - f) / 2, y0: (d - f) / 2, x1: (w + f) / 2, y1: (d + f) / 2 };
+    return [
+      { t: 'rect', x: 0, y: 0, w, h: d, line: 'outline', fill: 'tone' },
+      ...hatch(w, d, flue),
+      { t: 'rect', x: flue.x0, y: flue.y0, w: f, h: f, line: 'hair', fill: 'paper' },
+    ];
+  }
   if (spec.corner) {
     // The firebox opens on the cut face and narrows toward the corner behind it.
     const outline = buildingOutline(spec, dims)!;
@@ -74,6 +105,7 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims): Prim[] {
 
 export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims): Prim[] {
   const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: 'tone' }];
+  if (spec.kind === 'chimney') return out;
   if (spec.kind === 'pillar') {
     // The round read the architect's way: hairlines closing in toward the edges.
     for (const a of [0.25, 0.5, 0.75].map((f) => f * Math.PI)) {

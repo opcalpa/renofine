@@ -6080,7 +6080,8 @@
       "stairLLanding": "Stair, L with landing",
       "stairLWinders": "Stair, L with winders",
       "stairU": "Stair, U with landing",
-      "stairSpiral": "Spiral stair"
+      "stairSpiral": "Spiral stair",
+      "chimney": "Chimney breast"
     }
   },
   "intake": {

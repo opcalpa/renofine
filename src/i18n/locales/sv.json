@@ -6080,7 +6080,8 @@
       "stairLLanding": "Trappa, L med vilplan",
       "stairLWinders": "Trappa, L med svängda steg",
       "stairU": "Trappa, U med vilplan",
-      "stairSpiral": "Spiraltrappa"
+      "stairSpiral": "Spiraltrappa",
+      "chimney": "Murstock"
     }
   },
   "intake": {

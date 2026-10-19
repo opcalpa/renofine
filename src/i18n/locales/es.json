@@ -6288,7 +6288,8 @@
       "stairLLanding": "Escalera en L con descansillo",
       "stairLWinders": "Escalera en L compensada",
       "stairU": "Escalera en U con descansillo",
-      "stairSpiral": "Escalera de caracol"
+      "stairSpiral": "Escalera de caracol",
+      "chimney": "Chimenea de obra"
     }
   },
   "intake": {

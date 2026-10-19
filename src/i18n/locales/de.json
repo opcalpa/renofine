@@ -6288,7 +6288,8 @@
       "stairLLanding": "Treppe, L mit Podest",
       "stairLWinders": "Treppe, L gewendelt",
       "stairU": "Treppe, U mit Podest",
-      "stairSpiral": "Wendeltreppe"
+      "stairSpiral": "Wendeltreppe",
+      "chimney": "Schornstein"
     }
   },
   "intake": {

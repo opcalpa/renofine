@@ -6288,7 +6288,8 @@
       "stairLLanding": "Escalier en L avec palier",
       "stairLWinders": "Escalier en L balancé",
       "stairU": "Escalier en U avec palier",
-      "stairSpiral": "Escalier en colimaçon"
+      "stairSpiral": "Escalier en colimaçon",
+      "chimney": "Conduit de cheminée"
     }
   },
   "intake": {
