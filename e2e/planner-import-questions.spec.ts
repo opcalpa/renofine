@@ -299,3 +299,18 @@ test('dubbelklick på kanten lägger till ett hörn, dubbelklick på ett hörn t
   await page.mouse.dblclick(at.x, at.y);
   await expect.poll(async () => (await room()).coordinates.points.length).toBe(before.coordinates.points.length);
 });
+
+test('"Formen är fel" och Klar utan att flytta ett hörn lämnar rummet som det var (blind granskning 19 okt)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  await importPdf(page, 'e2e/fixtures/vektorplan-fragor.pdf');
+  await acceptStages(page);
+  await expect(page.getByTestId('import-questions-panel')).toBeVisible({ timeout: 10000 });
+  const roomId = await page.evaluate(() => window.__rfEditorDebug!.getUi().questionTarget as string);
+  const meta = async () => ((await shapes(page)).find((s) => s.id === roomId) as unknown as { metadata?: { manualShape?: boolean } }).metadata ?? {};
+  const before = await meta();
+  await page.getByTestId('import-question-reshape').click();
+  await expect.poll(async () => (await meta()).manualShape).toBe(true);
+  await page.getByTestId('import-question-shape-done').click();
+  await expect.poll(async () => !!(await meta()).manualShape).toBe(!!before.manualShape);
+});

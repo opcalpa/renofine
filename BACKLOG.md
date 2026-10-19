@@ -16394,8 +16394,14 @@ golvyta (139,3 m² före och efter). Rättat direkt (0f98bb99): Dela rum syntes 
 "Inga slutna väggar…"), verktyget gav ingen instruktion, namnet hamnade på fel halva. Öppet, i fyndordning:
 - ✅ (rättat 19 okt, reconcilern: ingen slinga under ett handformat rum blir ett andra rum) S **En vägg ritad tvärs över ett fritt rum skapar ett nytt rum OVANPÅ det gamla** (Rum 17, 18,1 m², limegrön fyllning)
   och golvytan räknas dubbelt (139,3 → 157,5 m²). Reconcilern ska dela det fria rummet som Dela rum gör, eller låta bli.
-- S Stora svarta väggmassor under köksbänken och i ritningens legend/trappa nere till höger efter väggsteget.
-- M "Formen är fel" i importfrågan sätter `manualShape` även när man klickar Klar utan att ändra något.
+- S Stora svarta väggmassor under köksbänken och i ritningens legend/trappa nere till höger efter väggsteget. Mätt 19 okt:
+  revisionstabellen blir en "vägg" 4,9 m lång och 1 040 mm tjock (y 1326 pt), titelblocket fem väggar à 2 m utan rum på
+  någon sida (x 2015–2299), och en fristående 399 mm-vägg står i köket mellan soffkanten och överskåpens streckade linje.
+  Tre regler prövade och BACKADE (ingen vägg utan rum på någon sida; väggrupper utan rum helt utanför rummens ram; tjockare
+  än 800 mm): alla rev säljplanerna (01: 66 → 27 väggar), eftersom läsaren där hittar en bråkdel av rummen och husets
+  riktiga väggar ligger utanför dem. Nästa försök: känn igen TABELLEN (rutnät av axelräta linjer tätt med text, i bladets
+  hörn/kant, `annotations.ts`) och ta bort dess linjer före läsningen, inte väggarna efteråt.
+- ✅ (rättat 19 okt) M "Formen är fel" i importfrågan sätter `manualShape` även när man klickar Klar utan att ändra något.
 - M Rumsnumren hoppar ("11 rum" men Rum 17/18); korridoren blev Rum 7 (2,3 m², tvättnischen) + Rum 17 (10,3 m²) i
   väggsteget; Hall 1 och korridoren frågades aldrig om namn.
 - M Namnförslag: "Hall" för två sovrum, "Kök" för vardagsrummet.

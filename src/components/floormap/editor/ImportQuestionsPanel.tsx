@@ -9,7 +9,7 @@
  * the answer shows, and a new choice replaces it as one more Ångra step.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
@@ -17,6 +17,8 @@ import { useEditorUiStore } from './state/uiStore';
 import { Button } from '@/components/ui/button';
 import { releaseRoomShape } from './roomShapeRelease';
 import { useFloorMapStore } from '../store';
+import type { FloorMapShape } from '../types';
+import { execute } from './core/commands';
 import { shapeBounds } from './geometry/bounds';
 import { answer, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
 
@@ -71,6 +73,8 @@ export function ImportQuestionsPanel() {
   const [ownName, setOwnName] = useState('');
   /** "Formen är fel": the room has corner grips; the panel waits for "Klar med formen". */
   const [shaping, setShaping] = useState(false);
+  /** The room as it was before "Formen är fel" freed it: put back when no corner was moved. */
+  const beforeShaping = useRef<FloorMapShape | null>(null);
 
   useEffect(() => {
     setIndex(0);
@@ -130,12 +134,20 @@ export function ImportQuestionsPanel() {
     const store = useFloorMapStore.getState();
     const room = store.shapes.find((s) => s.id === q?.shapeId);
     if (!room) return;
+    beforeShaping.current = room.metadata?.manualShape ? null : room;
     if (!room.metadata?.manualShape) releaseRoomShape(room, t('floormap.importQuestions.shapeStep', 'Rätta rummets form'));
     store.setSelectedShapeIds([room.id]);
     setShaping(true);
   };
   // Back to the same question: the shape was part of it, the name still is (blind review 19 okt).
+  // "Klar" without a corner moved changes nothing: the room follows its walls as before (blind review 19 okt).
   const shapeDone = () => {
+    const was = beforeShaping.current;
+    beforeShaping.current = null;
+    const now = was && useFloorMapStore.getState().shapes.find((s) => s.id === was.id);
+    if (was && now && JSON.stringify(now.coordinates) === JSON.stringify(was.coordinates)) {
+      execute('shape.update', { id: was.id, updates: { metadata: was.metadata } });
+    }
     useFloorMapStore.getState().clearSelection();
     setShaping(false);
   };
