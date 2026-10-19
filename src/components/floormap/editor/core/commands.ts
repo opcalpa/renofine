@@ -15,6 +15,7 @@ import { mmToWorld, worldToMm } from './units';
 import { checkLengthMm } from './lengthGuard';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn } from '../geometry/wallStretch';
+import { thicknessShift } from '../geometry/wallThickness';
 import {
   wallFrame,
   openingPlacement,
@@ -736,9 +737,25 @@ export const commands = {
   'wall.setThickness'(params: { ids: string[]; thicknessMM: number }): void {
     const ids = new Set(params.ids);
     const thicknessMM = Math.round(Math.max(20, Math.min(params.thicknessMM, 1000)));
-    const patches: Patch[] = getShapes()
-      .filter((s) => ids.has(s.id) && isWall(s) && s.thicknessMM !== thicknessMM)
-      .map((s) => makeUpdatePatch(s, { thicknessMM }));
+    // A wall with a room on one side keeps that side still: it moves out by half the change, and the
+    // walls it meets stretch along. Applied wall by wall on a working copy so moves add up.
+    let work = getShapes();
+    const original = new Map(work.map((s) => [s.id, s]));
+    for (const wall of work.filter((s) => ids.has(s.id) && isWall(s) && s.thicknessMM !== thicknessMM)) {
+      const current = work.find((s) => s.id === wall.id)!;
+      const shift = thicknessShift(current, work, thicknessMM);
+      const moved = shift ? stretchMove(work, new Set([wall.id]), shift.dx, shift.dy) : new Map<string, LineCoordinates>();
+      work = work.map((s) => (s.id === wall.id ? { ...s, thicknessMM, ...(moved.has(s.id) ? { coordinates: moved.get(s.id)! } : {}) } : moved.has(s.id) ? { ...s, coordinates: moved.get(s.id)! } : s));
+    }
+    const patches: Patch[] = work
+      .filter((s) => original.get(s.id) !== s)
+      .map((s) => {
+        const was = original.get(s.id)!;
+        return makeUpdatePatch(was, {
+          ...(s.thicknessMM !== was.thicknessMM ? { thicknessMM: s.thicknessMM } : {}),
+          ...(s.coordinates !== was.coordinates ? { coordinates: s.coordinates } : {}),
+        });
+      });
     if (patches.length) commit('Ändra väggtjocklek', patches);
   },
 
