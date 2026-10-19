@@ -27,6 +27,7 @@ import { elHost } from '../src/lib/vectorPlan/fixtureWall.ts';
 import { findElevations } from '../src/lib/vectorPlan/elevations.ts';
 import { assignViews, wallFacing, INSTALLATION_BOX_MM } from '../src/lib/vectorPlan/viewWalls.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
+import { doorsAsDrawn } from './lib/doorCheck.mjs';
 import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
 
 const DIR = process.env.JOSSI_DIR ?? path.join(os.homedir(), 'PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar');
@@ -74,7 +75,8 @@ const roomAt = (mm) => {
   const i = rooms.findIndex((r) => inside(mm, r.points));
   return i < 0 ? null : (names[i] ?? `rum ${i}`);
 };
-console.log(`\nGrund: ${baseFile} — ${rooms.length} rum, ${walls.length} väggar`);
+const asDrawn = doorsAsDrawn(planned, base.plan.doors);
+console.log(`\nGrund: ${baseFile} — ${rooms.length} rum, ${walls.length} väggar, dörrar som slår åt ritningens håll ${asDrawn.ok} av ${asDrawn.of}`);
 for (const name of Object.keys(roomPoints)) verdict('rum', name, names.includes(name), names.includes(name) ? `${(rooms[names.indexOf(name)].areaMm2 / 1e6).toFixed(1)} m²` : 'inget rum där');
 
 // ── Golvbladet på planens rum ─────────────────────────────────────────────

@@ -10,7 +10,7 @@
 import React from 'react';
 import { Line, Arc, Group } from 'react-konva';
 import { FloorMapShape } from '../../types';
-import { nicheOf, openingHeights, openingPlacement } from '../geometry/openingGeometry';
+import { doorLeaf, nicheOf, openingHeights, openingPlacement } from '../geometry/openingGeometry';
 import { mmToWorld, worldToMm } from '../core/units';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 
@@ -56,18 +56,13 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
         // Screen pixels, not world units: a floor wall in world units vanishes
         // to a fraction of a pixel when the whole home is in view.
         const strokeWidth = SYMBOL_PX / zoom;
-        const flip = opening.openingDirection === 'right' ? -1 : 1;
         const kind = opening.openingKind ?? 'door';
 
-        // Hinge at edgeStart (or edgeEnd when flipped); leaf swings across the wall.
-        const hinge = flip === 1 ? edgeStart : edgeEnd;
-        const leafDir = flip === 1 ? frame.u : { x: -frame.u.x, y: -frame.u.y };
-        const swingNormal = frame.n;
-        const leafEnd = {
-          x: hinge.x + swingNormal.x * widthWorld * flip,
-          y: hinge.y + swingNormal.y * widthWorld * flip,
-        };
-        const hingeAngleDeg = (Math.atan2(leafDir.y, leafDir.x) * 180) / Math.PI;
+        const { hinge, leafEnd, arcRotationDeg: hingeAngleDeg } = doorLeaf(
+          { edgeStart, edgeEnd, widthWorld, frame },
+          opening.openingDirection,
+          opening.metadata?.swingSide as 'left' | 'right' | undefined,
+        );
 
         const niche = nicheOf(opening, worldToMm(frame.halfThickness * 2));
         if (niche) {

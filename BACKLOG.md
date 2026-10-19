@@ -16092,6 +16092,14 @@ omladdning: jag ändrade källfiler medan granskaren körde (samma steg är grö
 Lärdom: rör ingen källkod medan en blind granskning kör. Öppna fynd, i ordning:
 - **S2 dörrarna slår åt fel håll** i `vektorplan-fragor` mot ritningens bågar (BAD-dörren in i köket, entrédörren
   utåt), och väggsteget frågar aldrig om det. Verifiera mot fixturen före kort (`import-door-swing-vs-arc`).
+  ✅ **Verifierat och rättat natt 19 okt ~04:40 (ritningsspåret):** importen läste aldrig bågen, `opening.add` satte
+  alltid `openingDirection: 'left'`, och planerarens dörrmodell kunde bara uttrycka två av fyra lägen. Nu läser
+  `vectorPlan/doorSwing.ts` gångjärn och bladets spets ur bågen, `toPlanWalls` skriver `hingeAtStart`/`swingsLeft`,
+  `opening.add` sparar slagsidan i `metadata.swingSide`, och `doorLeaf()` (`editor/geometry/openingGeometry.ts`) ritar
+  alla fyra. Dörrar utan `swingSide` ritas som förut. Dörrar som slår åt ritningens håll: fixturerna 0 → 4 av 4, Jossi
+  rev A 0 → 6 av 8, rev E 1 → 2 av 7 (bara 3 bågar läses där). Unit hela kedjan för alla fyra lägen, motprov rött.
+  Skärmbild mot ritningen i appen: sovrum, bad och hallens dörrar stämmer. Kvar: öppningen kök|hall har bara en
+  streckad tröskel på ritningen men blir en dörr med båge (fanns före); Öppningsdetaljer kan inte byta slagsida för sig.
 - **S3 väggsteget är allt eller inget**: Peab-väggarna stämmer synbart inte (garderobsraden utanför väggen, en lutande
   vägg, nästan inga dörrar trots texten "med dörrar och fönster") och det går inte att säga nej till en vägg. Design.
 - **M väggar och rum täcker ritningen** man ska jämföra med (vektorplanen): tona ned det som läggs in medan etappen

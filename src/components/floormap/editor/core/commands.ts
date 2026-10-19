@@ -224,6 +224,8 @@ export interface OpeningAddParams {
   importId?: string;
   /** A niche's side: the face the user clicked on. */
   nicheSide?: 'front' | 'back';
+  /** A door read off a drawing: where it is hinged, and which side of the wall it opens to. */
+  swing?: { openingDirection: 'left' | 'right'; swingSide: 'left' | 'right' };
 }
 
 export const commands = {
@@ -340,7 +342,7 @@ export const commands = {
       openingKind: params.kind,
       parentWallId: params.wallId,
       positionOnWall: t,
-      openingDirection: 'left',
+      openingDirection: params.swing?.openingDirection ?? 'left',
       coordinates: { x1: 0, y1: 0, x2: 0, y2: 0 }, // derived at render time from the wall
       planId: planId(),
       ...(params.groupId ? { groupId: params.groupId } : {}),
@@ -348,6 +350,7 @@ export const commands = {
         widthMM,
         ...(params.importId ? { importId: params.importId } : {}),
         ...(params.kind === 'niche' ? { nicheSide: params.nicheSide ?? 'front' } : {}),
+        ...(params.swing ? { swingSide: params.swing.swingSide } : {}),
       },
     };
     commit(params.kind === 'niche' ? 'Placera nisch' : 'Placera öppning', [{ op: 'add', shape }]);
@@ -494,6 +497,10 @@ export const commands = {
     commit('Vänd öppning', [
       makeUpdatePatch(shape, {
         openingDirection: shape.openingDirection === 'right' ? 'left' : 'right',
+        // A door swinging as drawn mirrors whole, hinge and side together, as a planner door always has.
+        ...(shape.metadata?.swingSide
+          ? { metadata: { ...shape.metadata, swingSide: shape.metadata.swingSide === 'left' ? 'right' : 'left' } }
+          : {}),
       }),
     ]);
   },

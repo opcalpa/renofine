@@ -169,6 +169,32 @@ export function openingPlacement(
 }
 
 /**
+ * A door's leaf as the plan draws it: the hinge (the opening's start for
+ * 'left', its end for 'right'), the open leaf's tip, and the rotation of the
+ * 90° swing arc. The leaf opens to the wall's left (+n) for 'left' and to its
+ * right for 'right' — unless `swingSide` (a door read off a drawing) says
+ * which side, apart from the hinge.
+ */
+export function doorLeaf(
+  placement: Pick<OpeningPlacement, 'edgeStart' | 'edgeEnd' | 'widthWorld' | 'frame'>,
+  openingDirection: 'left' | 'right' | undefined,
+  swingSide?: 'left' | 'right',
+): { hinge: Point; leafEnd: Point; arcRotationDeg: number } {
+  const { edgeStart, edgeEnd, widthWorld, frame } = placement;
+  const flip = openingDirection === 'right' ? -1 : 1;
+  const hinge = flip === 1 ? edgeStart : edgeEnd;
+  const leafDir = flip === 1 ? frame.u : { x: -frame.u.x, y: -frame.u.y };
+  const side = swingSide === 'left' ? 1 : swingSide === 'right' ? -1 : flip;
+  const open = { x: frame.n.x * side, y: frame.n.y * side };
+  const leafEnd = { x: hinge.x + open.x * widthWorld, y: hinge.y + open.y * widthWorld };
+  // The arc runs clockwise from its rotation: from the closed leaf when a
+  // quarter turn clockwise reaches the open side, else from the open leaf.
+  const clockwiseReachesOpen = -leafDir.y * open.x + leafDir.x * open.y > 0;
+  const arcRotationDeg = (Math.atan2(leafDir.y, leafDir.x) * 180) / Math.PI - (clockwiseReachesOpen ? 0 : 90);
+  return { hinge, leafEnd, arcRotationDeg };
+}
+
+/**
  * Corner-distance readout while sliding/placing an opening: one guide from
  * each wall end to the nearest opening edge, labelled in mm. Rendered by the
  * OverlayLayer's snap-guide pass.
