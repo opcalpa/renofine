@@ -1,0 +1,37 @@
+{
+  "Killinge Entreplan.png": {
+    "rooms": [
+      "Matrum",
+      "Vardagsrum",
+      "Kök",
+      "Sovrum",
+      "Sovrum",
+      "Syplats",
+      "Bad"
+    ]
+  },
+  "Killinge Bottenplan.png": {
+    "rooms": [
+      "Tvätt",
+      "Tork",
+      "Pannrum",
+      "Hobbyrum",
+      "Svale",
+      "Disponibelt",
+      "Mat.",
+      "Sopor",
+      "GR",
+      "Kpr.",
+      "Rum",
+      "Hall",
+      "Rum",
+      "Garage"
+    ]
+  },
+  "Killinge Vind.png": {
+    "rooms": [
+      "Tages",
+      "Studio"
+    ]
+  }
+}
