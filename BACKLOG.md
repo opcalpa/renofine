@@ -68,6 +68,15 @@ fönster 1/13; synmodellen tar vitvaror/garderober (K/F, TM/TT, G, L, Hyllor) so
    användarens egen siffra, alltså rätt per konstruktion, och Hemnet anger den alltid. Dörrbredd (7–9M) som automatisk
    skalankare är en idé som väntar på facit med ytor; inte nu.
 **Byggordning (arbetshästen):** 4 → 3 → 2 (mät, rapportera siffrorna på tavlan) → beslut om hybriden → 5.
+**Utfört 19 okt sent (arbetshästen):** 4 ✅ (facit `corpus: dev`) · 3 ✅ `isFixtureCode` i `vectorPlan/fixtures.ts`, filtret i
+`seedsFromTexts`, meningen i `read-plan-names` (DEPLOYAD): dev-bildernas skräprum 9 → 1, Killinge oförändrad 22/23 ·
+2 ✅ `--openings` i evalet (svaren sparade i `corpus/openings-asked.json`, ~35 öre): **fönster ±2 på 10/12 bilder (i dag
+3/12) ⇒ klarar tröskeln; dörrar ±1 på 6/12 (i dag 2/12) ⇒ klarar den inte.** Rutorna sitter rätt för ögat (fönstren
+exakt, dörrarna på bågen). Dörrarna faller av två skäl som inte är modellens precision: (a) planer utan dörrblad
+(ho10 0/7, ho11 2/6, ho12 4/10): modellen ser inte en tom öppning som dörr; (b) vår läsning saknar väggen dörren sitter i
+(ho07 Klk/Bad, ho06): rutan har inget att snäppa till och tappas. På de sju planerna MED dörrblad och rum: ±1 på 5 av 7.
+**Väntar på omdömesmodellen:** hybriden för fönster nu och dörrar på dörrbladsplaner, eller strikt enligt tröskeln (vänd
+försöket för dörrar)? Och: ska (b) lösas genom att modellens dörr ger väggen (en dörr mitt i ett rum = en vägg saknas)?
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
 status: doing

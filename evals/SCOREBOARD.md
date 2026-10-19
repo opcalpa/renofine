@@ -6,8 +6,9 @@ beskriver processen (held-out först, rotation, trösklar med bildnamn).
 
 Korpus:
 - **dev**: Killinge ×3 (`Mäklarbilder/Killinge *.png`, frön `evals/corpus/maklarbilder-seeds.json`). Reglerna är byggda mot den.
-- **held-out**: ho01–ho12 (`~/PA/Documents/Projekt/Renofine/Eval/Mäklarbilder held-out/`, källor i `KALLOR.txt`,
-  frön `evals/corpus/heldout-seeds.json`). Tre mäklarstilar plus en 3D-rendering. Ingen av dem har m² utskrivet.
+- **dev** sedan 19 okt sent även ho02, ho03, ho06, ho10 (en per stil, roterade; frön `evals/corpus/dev-seeds.json`).
+- **held-out**: ho01, ho04, ho05, ho07, ho08, ho09, ho11, ho12 (ursprungligen ho01–ho12) (`~/PA/Documents/Projekt/Renofine/Eval/Mäklarbilder held-out/`, källor i `KALLOR.txt`,
+  frön `evals/corpus/heldout-seeds.json`, modellens dörr-/fönsterrutor `evals/corpus/openings-asked.json`). Tre mäklarstilar plus en 3D-rendering. Ingen av dem har m² utskrivet.
 - facit: `evals/corpus/picture-facit.json` (rum, dörrar, fönster, trappa, murstock; held-out-poster bär `heldOut: true`).
 
 Kommando (gratis med sparade frön; `--ask --pixels` läser namnen på nytt för ca 3 öre per bild):
@@ -25,6 +26,9 @@ Mått:
 
 | datum | commit | korpus | bilder | namn | rum, form | skräprum | dörrar | fönster | murstock | skala ej gissad |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-10-19 | evalet --openings | alla 12, modellens rutor (`--openings`) | 12 | 92/94 | (oförändrat) | – | 56/88 (64 %), ±1 på 6/12 bilder | 76/94 (81 %), ±2 på 10/12 bilder | 1/5 | 0/12 |
+| 2026-10-19 | evalet --openings | alla 12, dagens regler (samma frön) | 12 | 92/94 | (oförändrat) | – | 48/88 (55 %), ±1 på 2/12 bilder | 40/94 (43 %), ±2 på 3/12 bilder | 1/5 | 0/12 |
+| 2026-10-19 | skåpkodsfiltret | dev ho02/03/06/10, nya frön | 4 | 36/36 | – | 1 (var 9) | – | – | – | 0/4 |
 | 2026-10-19 | 23f2fa81 | held-out | 12 | 92/94 | ≈64/103 (62 %) | 10 | 48/88 (55 %) | 38/94 (40 %) | 1/5 | 0/12 |
 | 2026-10-19 | 23f2fa81 | dev | 3 | 22/23 | (21/23 enligt kortet) | 0 | ej facit | ej facit | ej facit | 0/3 |
 

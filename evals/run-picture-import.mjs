@@ -99,6 +99,54 @@ async function askModel(file, W, H) {
   return JSON.parse(json).rooms.map((r) => ({ text: r.name, x: (r.x / 100) * W, y: (r.y / 100) * H }));
 }
 
+/**
+ * --openings: the vision model's doors and windows as pixel boxes (experiment on the held-out card,
+ * 19 Oct): the model takes the drawing style, our walls take the precision. Asked once per picture,
+ * the answer kept in evals/corpus/openings-asked.json.
+ */
+const openingsPath = new URL('./corpus/openings-asked.json', import.meta.url);
+const openingsBook = fs.existsSync(openingsPath) ? JSON.parse(fs.readFileSync(openingsPath, 'utf8')) : {};
+async function askOpenings(file, base, W, H) {
+  if (openingsBook[base]) return openingsBook[base];
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw new Error('ANTHROPIC_API_KEY saknas (kör med --env-file=.env.local)');
+  const prompt = `This is a floor plan, ${W} × ${H} pixels. List every DOOR and every WINDOW drawn on it. A door is a door leaf (usually drawn with its swing arc) or a sliding or folding door; on a plan that draws no door leaves at all, every doorway in a wall between two rooms or to the outside is a door. A window is glazing drawn in a wall (thin parallel lines or a lighter break in a thick wall). Skip furniture, wardrobes, stairs and the outline of balconies and terraces. For each, give the pixel box around it: left, top, right, bottom, with (0,0) the top-left corner and (${W},${H}) the bottom-right. Answer with JSON only, nothing else: {"doors":[[120,340,160,380]],"windows":[[400,10,460,22]]}`;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: flag('--model', 'claude-sonnet-5-5'),
+      max_tokens: 3000,
+      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: fs.readFileSync(file).toString('base64') } }, { type: 'text', text: prompt }] }],
+    }),
+  });
+  if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  const text = data.content.map((c) => c.text || '').join('');
+  const json = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  const answer = { doors: json.doors ?? [], windows: json.windows ?? [] };
+  openingsBook[base] = answer;
+  fs.writeFileSync(openingsPath, JSON.stringify(openingsBook, null, 1));
+  return answer;
+}
+
+/** Each box to the nearest wall of our reading, in mm; boxes no wall is near, or on the same spot as another, drop. */
+function snapBoxes(boxes, walls, k) {
+  const out = [];
+  for (const [l, t, r, b] of boxes) {
+    const cx = ((l + r) / 2) * k, cy = ((t + b) / 2) * k, reach = (Math.hypot(r - l, b - t) / 2) * k + 150;
+    let best = null;
+    for (const w of walls) {
+      const dx = w.x2 - w.x1, dy = w.y2 - w.y1, L2 = dx * dx + dy * dy || 1;
+      const u = Math.max(0, Math.min(1, ((cx - w.x1) * dx + (cy - w.y1) * dy) / L2));
+      const px = w.x1 + dx * u, py = w.y1 + dy * u, d = Math.hypot(cx - px, cy - py);
+      if (d <= reach + w.thicknessMm / 2 && (!best || d < best.d)) best = { d, x: px, y: py, box: [l, t, r, b] };
+    }
+    if (best && !out.some((o) => Math.hypot(o.x - best.x, o.y - best.y) < 300)) out.push(best);
+  }
+  return out;
+}
+
 /** The sheet's furnishings out of its line work, in the picture's rooms (--fixtures). */
 async function pdfFixtures(file, picture, k, texts) {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(file)), verbosity: 0 }).promise;
@@ -150,6 +198,8 @@ let scoreNames = 0, scoreNamesOf = 0, scoreJunk = 0, scoreTotal = 0, scoreTotalO
 // Openings and chimneys against a thin facit (counts, not places: the overlay shows where).
 const openingScore = { rooms: [0, 0], doors: [0, 0], windows: [0, 0], chimney: [0, 0] };
 const got = (have, want) => Math.min(have, want);
+// Pictures whose count lands near the facit: doors within ±1, windows within ±2 (the card's threshold).
+const perPicture = { doors: [0, 0], windows: [0, 0] };
 for (const file of files) {
   const base = path.basename(file);
   const isPdf = /\.pdf$/i.test(file);
@@ -200,6 +250,12 @@ for (const file of files) {
   }
   const kinds = {};
   for (const o of openings) kinds[o.kind] = (kinds[o.kind] ?? 0) + 1;
+  let asked = null;
+  if (args.includes('--openings') && !isPdf) {
+    const a = await askOpenings(png, base, img.width, img.height);
+    asked = { doors: snapBoxes(a.doors, walls, k), windows: snapBoxes(a.windows, walls, k), raw: a };
+    console.log(`  modellens öppningar: ${a.doors.length} dörrar → ${asked.doors.length} på vägg, ${a.windows.length} fönster → ${asked.windows.length} på vägg`);
+  }
   console.log(`  öppningar per slag: ${Object.entries(kinds).map(([kind, n]) => `${kind} ${n}`).join(', ')}`);
   for (const r of picture.rooms) {
     const want = r.writtenM2 ? ` (skrivet ${r.writtenM2})` : '';
@@ -240,15 +296,20 @@ for (const file of files) {
       const haveRooms = f.rooms.length ? each : Math.min(picture.rooms.length, wantRooms);
       // A plan that draws no door leaves wants its doorways as openings of either kind.
       const wantDoors = f.doors || f.doorways || 0;
-      const haveDoors = (kinds.door ?? 0) + (f.doors ? 0 : kinds.passage ?? 0);
+      const haveDoors = asked ? asked.doors.length : (kinds.door ?? 0) + (f.doors ? 0 : kinds.passage ?? 0);
+      const haveWindows = asked ? asked.windows.length : kinds.window ?? 0;
+      const near = (have, want, tol) => Math.abs(have - want) <= tol;
+      perPicture.doors[1]++; perPicture.windows[1]++;
+      if (near(haveDoors, wantDoors, 1)) perPicture.doors[0]++;
+      if (near(haveWindows, f.windows, 2)) perPicture.windows[0]++;
       const gray = toGray(img), thr = otsu(gray), ink = new Uint8Array(gray.length);
       for (let i = 0; i < gray.length; i++) ink[i] = gray[i] < thr ? 1 : 0;
       const blocks = solidBlocks(ink, gray, img.width, img.height).length;
       const add = (key, have, want) => { openingScore[key][0] += got(have, want); openingScore[key][1] += want; };
-      add('rooms', haveRooms, wantRooms); add('doors', haveDoors, wantDoors); add('windows', kinds.window ?? 0, f.windows);
+      add('rooms', haveRooms, wantRooms); add('doors', haveDoors, wantDoors); add('windows', haveWindows, f.windows);
       if (f.chimney) add('chimney', Math.min(blocks, 1), 1);
-      console.log(`  tunt facit: rum ${haveRooms}/${wantRooms} · dörrar ${haveDoors}/${wantDoors}${f.doors ? '' : ' (öppningar)'} · fönster ${kinds.window ?? 0}/${f.windows} · murstock ${blocks}${f.chimney ? '/1' : ' (ingen i facit)'} · trappa ${f.stairs ? 'finns, läses ej i bildvägen' : 'nej'}`);
-      console.log(`HELDOUT|${base}|${haveRooms}|${wantRooms}|${haveDoors}|${wantDoors}|${kinds.window ?? 0}|${f.windows}|${blocks}|${f.chimney ? 1 : 0}|${picture.scale.source}`);
+      console.log(`  tunt facit: rum ${haveRooms}/${wantRooms} · dörrar ${haveDoors}/${wantDoors}${f.doors ? '' : ' (öppningar)'} · fönster ${haveWindows}/${f.windows} · murstock ${blocks}${f.chimney ? '/1' : ' (ingen i facit)'} · trappa ${f.stairs ? 'finns, läses ej i bildvägen' : 'nej'}`);
+      console.log(`HELDOUT|${base}|${haveRooms}|${wantRooms}|${haveDoors}|${wantDoors}|${haveWindows}|${f.windows}|${blocks}|${f.chimney ? 1 : 0}|${picture.scale.source}`);
     }
   }
 
@@ -273,6 +334,11 @@ for (const file of files) {
     const col = o.kind === 'window' ? '#0891b2' : o.kind === 'passage' ? '#f59e0b' : '#16a34a';
     svg += `<line x1="${(cx - ux * h) / k}" y1="${(cy - uy * h) / k}" x2="${(cx + ux * h) / k}" y2="${(cy + uy * h) / k}" stroke="${col}" stroke-width="${W / 180}"/>`;
   }
+  if (asked) {
+    for (const [l, t, r, b] of asked.raw.doors) svg += `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" fill="none" stroke="#9333ea" stroke-width="${W / 400}"/>`;
+    for (const [l, t, r, b] of asked.raw.windows) svg += `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" fill="none" stroke="#ea580c" stroke-width="${W / 400}"/>`;
+    for (const o of [...asked.doors, ...asked.windows]) svg += `<circle cx="${o.x / k}" cy="${o.y / k}" r="${W / 200}" fill="${asked.doors.includes(o) ? '#9333ea' : '#ea580c'}"/>`;
+  }
   for (const s of seeds) svg += `<circle cx="${s.x}" cy="${s.y}" r="${W / 300}" fill="#dc2626"/>`;
   const out = path.join(outDir, base.replace(/\.(pdf|png|jpe?g)$/i, '') + '.picture.svg');
   fs.writeFileSync(out, svg + '</svg>');
@@ -283,5 +349,6 @@ if (scoreNamesOf) {
 }
 if (openingScore.rooms[1]) {
   const pct = ([a, b]) => `${a}/${b} (${b ? Math.round((100 * a) / b) : 0} %)`;
+  console.log(`Bilder nära facit: dörrar ±1 ${perPicture.doors[0]} av ${perPicture.doors[1]} · fönster ±2 ${perPicture.windows[0]} av ${perPicture.windows[1]}`);
   console.log(`Mot tunt facit: rum ${pct(openingScore.rooms)} · dörrar ${pct(openingScore.doors)} · fönster ${pct(openingScore.windows)} · murstock ${pct(openingScore.chimney)}`);
 }
