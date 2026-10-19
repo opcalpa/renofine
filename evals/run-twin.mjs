@@ -30,7 +30,7 @@ import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { doorsAsDrawn } from './lib/doorCheck.mjs';
 import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
 
-const DIR = process.env.JOSSI_DIR ?? path.join(os.homedir(), 'PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar');
+const DIR = process.env.JOSSI_DIR ?? path.join(os.homedir(), 'PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/Ritningar');
 const facit = JSON.parse(fs.readFileSync(new URL('./corpus/jossi-twin.json', import.meta.url), 'utf8'));
 const mmPerPt = (25.4 / 72) * facit.scale;
 /** The elevation import's own tolerance (elevationImport.ts FIT_SHARE). */
@@ -172,6 +172,22 @@ for (const sheet of [...new Set(facit.views.map((v) => v.sheet))]) {
 
 console.log(`\nRätt vägg och inom importens 8 %: ${withinFit} av ${viewsJudged} vyer`);
 console.log('\nTvillingen');
+// ── Varje blad som är en plan ger grundens rum ────────────────────────────
+// A sheet laid on the plan must read the same rooms, or importing it whole merges them (el-plan 19 Oct:
+// a pier between two doors read as open ran Rum 1, Rum 2 and Korridor into one room).
+console.log('\nBladens egna rum:');
+for (const [label, sheet, reg] of [['golvbladet', floorSheet, regF], ['el-bladet', elSheet, regE]]) {
+  if (!reg) {
+    verdict('bladrum', label, false, 'passar inte på planen');
+    continue;
+  }
+  const inPlan = sheet.plan.rooms.map((r) => r.points.map((p) => ({ x: p.x + reg.dx, y: p.y + reg.dy })));
+  const own = Object.entries(roomPoints).map(([name, [x, y]]) => ({ name, i: inPlan.findIndex((r) => inside({ x: x * mmPerPt, y: y * mmPerPt }, r)) }));
+  const merged = own.filter((a) => a.i >= 0 && own.some((b) => b !== a && b.i === a.i)).map((a) => a.name);
+  const found = own.filter((a) => a.i >= 0).length;
+  verdict('bladrum', label, merged.length === 0, `${found} av ${own.length} rum${merged.length ? `, ihop: ${merged.join(' + ')}` : ''}`);
+}
+
 const groups = [...new Set(results.map((r) => r.group))];
 for (const g of groups) {
   const rs = results.filter((r) => r.group === g);

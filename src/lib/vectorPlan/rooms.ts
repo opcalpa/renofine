@@ -479,6 +479,69 @@ function continuesAt(c: Line, t: number, solid: Line[], TOUCH = 20): boolean {
 }
 
 /**
+ * Does a jamb return end at the point at t along `c`: a short solid line across
+ * it, as long as a wall is thick? That is a door's jamb even when nothing solid
+ * runs on in line, as with a 200 mm pier between two doors whose face the
+ * dash-dot thresholds swallow (Furusundsgatan's el-plan, 19 Oct). A wall being
+ * torn down ends against a cross wall's face instead, which is long.
+ */
+function jambAt(c: Line, t: number, solid: Line[], o: Required<DetectOptions>): boolean {
+  const px = c.ax + c.ux * t, py = c.ay + c.uy * t;
+  return jambLine({ x: px, y: py }, c, solid, o) !== null;
+}
+
+/** Another threshold on c's line, at most a pier's width beyond c's end at t. */
+function pierAcross(c: Line, t: number, chains: Line[], maxPierMm: number): boolean {
+  return chains.some((d) => {
+    if (d === c || Math.abs(d.ux * c.ux + d.uy * c.uy) < PARALLEL_COS) return false;
+    if (Math.abs((d.ax - c.ax) * -c.uy + (d.ay - c.ay) * c.ux) > 30) return false;
+    const ends = [(d.ax - c.ax) * c.ux + (d.ay - c.ay) * c.uy, (d.bx - c.ax) * c.ux + (d.by - c.ay) * c.uy];
+    const gap = t === 0 ? -Math.max(...ends) : Math.min(...ends) - c.len;
+    return gap > 0 && gap <= maxPierMm;
+  });
+}
+
+/**
+ * The pier between two openings side by side on one wall line, no wider than a
+ * wall is thick. Its faces are too short to pair into a wall strip, and its
+ * front is swallowed by the thresholds' dash-dot (Furusundsgatan's el-plan: a
+ * 200 mm pier between the two doors into the corridor, 19 Oct): without it the
+ * rooms behind both doors flow into each other through the pier. Filled
+ * between its two jambs, so it is wall through the wall's whole thickness.
+ */
+export function piersBetween(openings: Line[], solid: Line[], o: Required<DetectOptions>): Point[][] {
+  const piers: Point[][] = [];
+  for (let i = 0; i < openings.length; i++) {
+    const a = openings[i];
+    for (let j = 0; j < openings.length; j++) {
+      const b = openings[j];
+      if (i === j || Math.abs(a.ux * b.ux + a.uy * b.uy) < PARALLEL_COS) continue;
+      if (Math.abs((b.ax - a.ax) * -a.uy + (b.ay - a.ay) * a.ux) > 30) continue;
+      const tb = Math.min((b.ax - a.ax) * a.ux + (b.ay - a.ay) * a.uy, (b.bx - a.ax) * a.ux + (b.by - a.ay) * a.uy);
+      // Forward from a's far end to b's near end only, so each pier is found once.
+      const gap = tb - a.len;
+      if (gap <= 0 || gap > o.maxWallMm) continue;
+      const p0 = { x: a.ax + a.ux * a.len, y: a.ay + a.uy * a.len };
+      const p1 = { x: a.ax + a.ux * tb, y: a.ay + a.uy * tb };
+      const j0 = jambLine(p0, a, solid, o), j1 = jambLine(p1, a, solid, o);
+      piers.push(j0 && j1 ? [p0, j0, j1, p1] : lineQuad(p0.x, p0.y, p1.x, p1.y, o.cellMm * 2));
+    }
+  }
+  return piers;
+}
+
+/** The far end of a jamb return that ends at p across `c`, if there is one. */
+function jambLine(p: Point, c: Line, solid: Line[], o: Required<DetectOptions>): Point | null {
+  for (const l of solid) {
+    if (l.len < o.minWallMm || l.len > o.maxWallMm) continue;
+    if (Math.abs(l.ux * c.ux + l.uy * c.uy) > 1 - PARALLEL_COS + 0.02) continue;
+    if (Math.hypot(l.ax - p.x, l.ay - p.y) < o.touchMm) return { x: l.bx, y: l.by };
+    if (Math.hypot(l.bx - p.x, l.by - p.y) < o.touchMm) return { x: l.ax, y: l.ay };
+  }
+  return null;
+}
+
+/**
  * Close the gap a door leaves between two collinear wall strips, so the rooms
  * on either side come out as separate pockets. Whether it IS a door (a swing)
  * is decided here; what happens to a gap without one is decided by the caller.
@@ -770,9 +833,10 @@ export function detectPlan(
   // told from a wall being demolished — dashed whole, from cross wall to
   // cross wall — by the solid wall line running on from both its ends.
   const solid = lines.filter((l) => l.len >= 30 && !dashes.has(l) && !l.object);
-  const openings = jambToJamb.filter(
-    (c) => c.len <= o.maxDoorMm && !doorways.includes(c) && continuesAt(c, 0, solid, o.touchMm) && continuesAt(c, c.len, solid, o.touchMm),
-  );
+  // A jamb alone does not end a threshold: only one with the next threshold across a pier from it.
+  const endsInWall = (c: Line, t: number) =>
+    continuesAt(c, t, solid, o.touchMm) || (jambAt(c, t, solid, o) && pierAcross(c, t, jambToJamb, o.maxWallMm));
+  const openings = jambToJamb.filter((c) => c.len <= o.maxDoorMm && !doorways.includes(c) && endsInWall(c, 0) && endsInWall(c, c.len));
   // What is left of the jamb-to-jamb dashes is a wall being torn down. A swing
   // that happens to land near one (the next room's door) must not shut it.
   const demolished = jambToJamb.filter((c) => !doorways.includes(c) && !openings.includes(c));
@@ -792,6 +856,7 @@ export function detectPlan(
   // so it cannot connect whatever lies at its ends.
   const passages = [...doorways, ...openings];
   for (const d of passages) grid.fillConvex(lineQuad(d.ax, d.ay, d.bx, d.by, o.cellMm * 2));
+  for (const q of piersBetween(passages, solid, o)) grid.fillConvex(q);
   for (const f of findWallStrips(passages, { ...o, minFaceMm: o.minOpeningMm })) grid.fillConvex(f.quad);
   // Every other long line is a THIN barrier: it seals an outer wall drawn with
   // a single line, and it also boxes in furniture — which mergeFurniture undoes.
