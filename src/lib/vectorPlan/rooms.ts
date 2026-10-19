@@ -865,6 +865,8 @@ export interface DetectResult {
   bodies: Point[][];
   /** Set by the picture rung: whether the drawing has a line at a point (mm). Walls go only where it does. */
   drawn?: (p: Point, along?: Point) => boolean;
+  /** Set by the picture rung: the windows it closed in the walls, as the wall's centre line across each, mm. */
+  windows?: { x1: number; y1: number; x2: number; y2: number }[];
   debug?: { w: number; h: number; cellMm: number; cells: Uint8Array; labels: Int32Array; rawLabels: Int32Array; root: Int32Array; reachable: number[] };
 }
 

@@ -10,25 +10,22 @@ import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { rasterizePdfPage } from '@/lib/pdfRaster';
-import type { VectorPage } from '@/lib/vectorPlan/readPdfPage';
-import { storeDrawing } from '../utils/uploadPlanImage';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { openImportQuestions } from './ImportQuestionsPanel';
 import { commitVectorImport, stageVectorImport } from './vectorImport';
 import { importIsSure } from '@/lib/vectorPlan/importConfidence';
 import { useEditorUiStore } from './state/uiStore';
 import type { PictureCandidate } from './pictureImport';
-import type { DrawingSource } from './VectorImportDialog';
 import { useFloorMapStore } from '../store';
 import { importsOnPlan } from './importMerge';
 import { removeImportFromPlan } from './removeImport';
 import { Checkbox } from '@/components/ui/checkbox';
 
 interface Props {
-  source: DrawingSource;
-  page: VectorPage;
-  projectId: string;
+  /** The drawing's file name: the import's name, and how an earlier copy is found. */
+  name: string;
+  /** Store the read picture and give its storage path, for the underlay; null = no underlay. */
+  storeUnderlay: () => Promise<string | null>;
   viewCenter: () => { x: number; y: number };
   roomFallbackName: (n: number, kind?: 'balcony') => string;
   onDone: () => void;
@@ -44,10 +41,10 @@ function earlierImport(name: string) {
   return importsOnPlan(shapes, currentPlanId).find((i) => i.name === name);
 }
 
-export function PictureSuggestion({ source, page, projectId, viewCenter, roomFallbackName, onDone, found, writtenM2 }: Props) {
+export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbackName, onDone, found, writtenM2 }: Props) {
   const { t } = useTranslation();
   const [placing, setPlacing] = useState(false);
-  const [earlier] = useState(() => earlierImport(source.name));
+  const [earlier] = useState(() => earlierImport(name));
   const [replace, setReplace] = useState(true);
   // Every room named and the area near the written one (Lazuli): one sweep. Otherwise rooms first, then stage by stage.
   const sure = importIsSure({ rooms: found.indoorRooms, named: found.namedIndoor, foundM2: found.totalM2, writtenM2, roomMisses: found.roomMisses });
@@ -67,16 +64,9 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
     if (earlier && replace) removeImportFromPlan(earlier, t('floormap.vectorImport.replaceStep', 'Ersätt ritningen'));
     let underlay: { storagePath: string; name: string; pageWidthPt: number; pageHeightPt: number } | undefined;
     try {
-      const raster = await rasterizePdfPage(new File([source.bytes.slice()], source.name, { type: 'application/pdf' }), source.pageNumber, 2400);
-      if (raster) {
-        // The candidate is in pixels of the read page, so the layer's size is too.
-        underlay = {
-          storagePath: await storeDrawing(projectId, raster.file),
-          name: raster.file.name,
-          pageWidthPt: page.lines.width * found.pxPerPt,
-          pageHeightPt: page.lines.height * found.pxPerPt,
-        };
-      }
+      const storagePath = await storeUnderlay();
+      // The candidate is in pixels of the read picture, so the layer's size is too.
+      if (storagePath) underlay = { storagePath, name, pageWidthPt: found.sheet.width, pageHeightPt: found.sheet.height };
     } catch (error) {
       console.error('Storing the picture underlay failed:', error);
     }
@@ -87,14 +77,14 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
       besideDrawn: true,
       underlay,
       undoLabel: t('floormap.pictureImport.undo', 'Rum ur ritningen som bild'),
-      importName: source.name,
+      importName: name,
       roomFallbackName,
     };
     if (!sure) {
       const staged = stageVectorImport(importOptions);
       setPlacing(false);
       useEditorUiStore.getState().setImportPreview(staged.preview.walls.length ? staged.preview : null);
-      useEditorUiStore.getState().setImportStages({ name: source.name, rooms: found.candidate.result.rooms.length, stages: staged.stages });
+      useEditorUiStore.getState().setImportStages({ name, rooms: found.candidate.result.rooms.length, stages: staged.stages });
       if (staged.movedBeside) toast.info(t('floormap.vectorImport.beside', 'Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.'));
       onDone();
       return;
@@ -124,7 +114,7 @@ export function PictureSuggestion({ source, page, projectId, viewCenter, roomFal
       {earlier && (
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={replace} onCheckedChange={(v) => setReplace(v === true)} disabled={placing} data-testid="picture-import-replace" />
-          {t('floormap.vectorImport.replaceEarlier', 'Ersätt "{{name}}" som redan ligger på planen', { name: earlier.name ?? source.name })}
+          {t('floormap.vectorImport.replaceEarlier', 'Ersätt "{{name}}" som redan ligger på planen', { name: earlier.name ?? name })}
         </label>
       )}
       <Button onClick={() => void place()} disabled={placing} data-testid="picture-import-confirm">

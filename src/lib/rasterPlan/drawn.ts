@@ -81,3 +81,21 @@ export function drawnAt(img: RasterImage, mmPerPx: number): Probe {
     return false;
   };
 }
+
+/**
+ * `drawn`, plus the windows the reader closed (windowGaps.ts): a window is white in the picture
+ * but it is wall, so a room side across it gets its wall and the window is set in that wall.
+ */
+export function drawnOrGlass(drawn: Probe, windows: { x1: number; y1: number; x2: number; y2: number; thicknessMm: number }[]): Probe {
+  if (!windows.length) return drawn;
+  return (p, along) => {
+    for (const w of windows) {
+      const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1;
+      const ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+      const t = (p.x - w.x1) * ux + (p.y - w.y1) * uy;
+      const d = Math.abs((p.x - w.x1) * -uy + (p.y - w.y1) * ux);
+      if (t >= 0 && t <= L && d <= w.thicknessMm / 2 + REACH_MM) return true;
+    }
+    return drawn(p, along);
+  };
+}

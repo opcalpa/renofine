@@ -1,0 +1,59 @@
+/**
+ * A broker's plan as a picture (BACKLOG picture-trace-gpt-boxes-killinge-2026-10-19): "Rita av
+ * den" reads the rooms the way a PDF read as a picture is read, with the vision model giving only
+ * the names, and offers them before anything is added. It used to go to the AI tracer, which
+ * drew a grid of boxes ten times too small.
+ *
+ * Nothing is stored: the upload to storage is refused (the drawing stays in the browser, the
+ * app's own fallback) and the name reader answers here, so the demo and the model are untouched.
+ */
+import { test, expect } from '@playwright/test';
+import { openDemoPlanner, clearPlan } from './lib/demoPlanner';
+
+const PICTURE = 'e2e/fixtures/maklarbild-tre-rum.png';
+const NAMES = [
+  { name: 'Vardagsrum', x: 175, y: 250 },
+  { name: 'Sovrum', x: 425, y: 150 },
+  { name: 'Kök', x: 425, y: 350 },
+];
+
+test('en mäklarbild läses som rum av Renofine, och förslaget läggs in med den enda primärknappen', async ({ page }) => {
+  let askedAs: string | undefined;
+  await page.route('**/storage/v1/object/project-files/**', (route) =>
+    route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 403, body: '{"error":"e2e: not stored"}' })
+  );
+  await page.route('**/functions/v1/read-plan-names', async (route) => {
+    askedAs = (route.request().postDataJSON() as { kind?: string }).kind;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ names: NAMES }) });
+  });
+  await page.route('**/functions/v1/process-floorplan', (route) => route.abort());
+
+  await openDemoPlanner(page, { blank: true });
+  await clearPlan(page);
+  await page.getByTestId('tool-import-drawing').click();
+  await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
+  await page.getByTestId('underlay-picker-file').setInputFiles(PICTURE);
+
+  const steps = page.getByTestId('layer-next-steps');
+  await expect(steps).toBeVisible({ timeout: 20000 });
+  await steps.getByTestId('layer-step-trace').click();
+
+  const suggestion = steps.getByTestId('picture-suggestion');
+  await expect(suggestion).toBeVisible({ timeout: 20000 });
+  expect(askedAs).toBe('picture');
+  await expect(suggestion).toContainText('3 rum');
+  await expect(suggestion).toContainText('Måtten är gissade');
+
+  // The first-time user clicks the one primary button.
+  const primary = steps.locator('button.bg-primary');
+  await expect(primary).toHaveCount(1);
+  await expect(primary).toHaveAttribute('data-testid', 'picture-import-confirm');
+  await primary.click();
+
+  await expect
+    .poll(() => page.evaluate(() => window.__rfEditorDebug?.getShapes().filter((s) => s.type === 'room').length ?? 0), { timeout: 15000 })
+    .toBe(3);
+  // The picture lies under its rooms once: the layer placed on upload gave way to the import's own.
+  const layers = await page.evaluate(() => window.__rfEditorDebug?.getShapes().filter((s) => s.type === 'image').length ?? 0);
+  expect(layers).toBe(1);
+});

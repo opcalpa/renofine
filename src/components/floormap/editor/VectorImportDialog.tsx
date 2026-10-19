@@ -510,9 +510,11 @@ export const VectorImportDialog = ({
             )}
             {source && page && picture && (
               <PictureSuggestion
-                source={source}
-                page={page}
-                projectId={projectId}
+                name={source.name}
+                storeUnderlay={async () => {
+                  const raster = await rasterizePdfPage(new File([source.bytes.slice()], source.name, { type: 'application/pdf' }), source.pageNumber, 2400);
+                  return raster ? storeDrawing(projectId, raster.file) : null;
+                }}
                 viewCenter={viewCenter}
                 roomFallbackName={roomFallbackName}
                 onDone={onClose}

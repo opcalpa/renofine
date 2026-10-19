@@ -61,6 +61,16 @@ interface PlanName {
   y: number;
 }
 
+/**
+ * A picture (a broker's plan, a screenshot, a photo of a sketch) has no scale on it, so a size
+ * written with a room ("Sovrum 11 m²", "Bed room 10'x12'") is kept: the client takes the scale
+ * from it. Measured 19 Oct on Killinge (3 broker plans) and seven sketches: 23/23 names, labels
+ * within 2–9 px of hand-placed ones.
+ */
+function buildPicturePrompt(width: number, height: number) {
+  return `This is a floor plan, ${width} × ${height} pixels: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, the title block and the company name. Keep a size written with the room ("Sovrum 1 ca 11 m²", "Bed room 10'x12'") in the label. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${width},${height}) the bottom-right. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}]}`;
+}
+
 /** A pixel box per label, not a centre: centres in percent landed at 70 % of a label's height (19 Oct). */
 function buildPrompt(width: number, height: number) {
   return `This is a floor plan, ${width} × ${height} pixels: a sale plan or an architect's drawing. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, corridor, balcony, storage …). Skip furniture, appliance and legend labels, dimensions, the title block and the company name. Give the room's name only, without any area written with it. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${width},${height}) the bottom-right. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}]}`;
@@ -82,7 +92,7 @@ function narrow(raw: unknown, width: number, height: number): PlanName[] {
   return names;
 }
 
-async function readNames(image: string, width: number, height: number): Promise<PlanName[]> {
+async function readNames(image: string, width: number, height: number, picture: boolean): Promise<PlanName[]> {
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not configured');
   const t0 = Date.now();
@@ -97,7 +107,7 @@ async function readNames(image: string, width: number, height: number): Promise<
           role: 'user',
           content: [
             { type: 'image', source: { type: 'base64', media_type: 'image/png', data: image } },
-            { type: 'text', text: buildPrompt(width, height) },
+            { type: 'text', text: picture ? buildPicturePrompt(width, height) : buildPrompt(width, height) },
           ],
         },
       ],
@@ -121,7 +131,7 @@ async function readNames(image: string, width: number, height: number): Promise<
     label: 'lab:renofine:plan-names',
     tokens: { in: data.usage?.input_tokens || 0, out: data.usage?.output_tokens || 0 },
     latencyMs: Date.now() - t0,
-    meta: { width, height, names: names.length },
+    meta: { width, height, names: names.length, kind: picture ? 'picture' : 'drawing' },
   });
   return names;
 }
@@ -135,7 +145,7 @@ serve(async (req) => {
     const rl = await checkRateLimit(req, RATE_LIMIT_SCOPE, RATE_LIMIT_TIERS, true);
     if (!rl.allowed) return new Response(JSON.stringify(rateLimitedBody({ names: [] })), { headers, status: 429 });
 
-    const { image, width, height } = await req.json();
+    const { image, width, height, kind } = await req.json();
     if (typeof image !== 'string' || !image || image.length > MAX_IMAGE_CHARS) {
       return new Response(JSON.stringify({ error: 'image is missing or too large', names: [] }), { headers, status: 400 });
     }
@@ -143,7 +153,7 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'width and height are required', names: [] }), { headers, status: 400 });
     }
 
-    const names = await readNames(image, width, height);
+    const names = await readNames(image, width, height, kind === 'picture');
     return new Response(JSON.stringify({ names, model: ANTHROPIC_MODEL }), { headers, status: 200 });
   } catch (error) {
     console.error('read-plan-names failed:', error);

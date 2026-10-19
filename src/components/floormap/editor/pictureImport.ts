@@ -11,9 +11,10 @@ import type { VectorPage } from '@/lib/vectorPlan/readPdfPage';
 import type { RoomLabel } from '@/lib/vectorPlan/labels';
 import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
-import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
+import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, type PictureSeed, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
+import { readNamesOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
 import { roomTypeFromName } from '../utils/roomType';
-import { drawnAt } from '@/lib/rasterPlan/drawn';
+import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
 import { fixturesInRooms } from '@/lib/vectorPlan/rooms';
 import { classifyFixtures } from '@/lib/vectorPlan/fixtures';
@@ -39,8 +40,10 @@ export interface PictureCandidate {
   candidate: ScaleCandidate;
   /** The room names as labels, in the candidate's (pixel) units. */
   labels: RoomLabel[];
-  /** Pixels per PDF point: the underlay's size in the candidate's units. */
+  /** Pixels per PDF point (1 for a picture). */
   pxPerPt: number;
+  /** The read picture's size in the candidate's units: the underlay's size. */
+  sheet: { width: number; height: number };
   scaleSource: ScaleSource;
   names: string[];
   totalM2: number;
@@ -51,16 +54,30 @@ export interface PictureCandidate {
   roomMisses: number;
 }
 
-async function decode(file: File): Promise<{ width: number; height: number; data: Uint8ClampedArray } | null> {
+interface Decoded {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+  canvas: HTMLCanvasElement;
+}
+
+/** The picture's pixels, shrunk to `maxSide` when it is bigger (a phone photo), on white. */
+async function decode(file: Blob, maxSide = Infinity): Promise<Decoded | null> {
   const bitmap = await createImageBitmap(file);
+  const s = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * s));
+  const height = Math.max(1, Math.round(bitmap.height * s));
   const canvas = document.createElement('canvas');
-  canvas.width = bitmap.width;
-  canvas.height = bitmap.height;
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.drawImage(bitmap, 0, 0);
-  const { data } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
-  return { width: bitmap.width, height: bitmap.height, data };
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close?.();
+  const { data } = ctx.getImageData(0, 0, width, height);
+  return { width, height, data, canvas };
 }
 
 /** Null when the page has fewer than two room names to grow from, or the rooms grown are no home's. */
@@ -84,6 +101,43 @@ export async function readPageAsPicture(
     writtenMmPerPx: written ? ((25.4 / 72) * written) / pxPerPt : null,
     totalM2: totalM2FromTexts([...page.labels.map((l) => l.text), fileName]),
   });
+  // The furnishings are still lines in the PDF (the rooms just did not close in them). In the picture's
+  // mm: a point is pxPerPt pixels, a pixel k mm. Only what is recognised comes in; an unknown box on a
+  // reading this unsure is a sofa or a table as often as anything to build.
+  return candidateOf(img, picture, seeds, pxPerPt, (rooms, doorsMm, k) => {
+    const found = fixturesInRooms(page.lines.segments, page.lines.arcs, k * pxPerPt, page.lines, rooms, doorsMm);
+    const roomNames = picture.rooms.map((r) => (r.unnamed ? undefined : r.name));
+    const seedTexts = seeds.map((s) => ({ text: s.name, x: s.x * k, y: s.y * k }));
+    const kinds = classifyFixtures(found, roomNames, seedTexts);
+    return found.filter((_, i) => kinds[i].kind !== 'object');
+  });
+}
+
+/** Longest side a picture is read at: a broker's plan reads at ~1 000 px, a phone photo is shrunk to this. */
+const PICTURE_MAX_SIDE = 1400;
+
+/**
+ * A picture (a broker's plan, a screenshot, a photo of a sketch) read the same way as a PDF page
+ * read as a picture: the vision model gives the room names and where they sit, the rooms grow out
+ * of the picture here. In the picture's pixels (`sheet`), so the picture itself is the underlay.
+ * Null when it names fewer than two rooms or the rooms grown are no home's.
+ */
+export async function readImageAsPicture(file: Blob, fileName: string): Promise<PictureCandidate | null> {
+  const img = await decode(file, PICTURE_MAX_SIDE);
+  if (!img) return null;
+  const png = await new Promise<Blob | null>((resolve) => img.canvas.toBlob(resolve, 'image/png'));
+  if (!png) return null;
+  const labels = await readNamesOnPicture(png, { width: img.width, height: img.height });
+  const seeds = seedsFromTexts(labels, img.width, img.height, { listed: true });
+  if (seeds.length < 2) return null;
+  const picture = readPicturePlan(img, seeds, { totalM2: totalM2FromTexts([...labels.map((l) => l.text), fileName]) });
+  return candidateOf(img, picture, seeds, 1, () => []);
+}
+
+type Furnish = (rooms: { points: { x: number; y: number }[]; areaMm2: number }[], doorsMm: { x1: number; y1: number; x2: number; y2: number }[], k: number) => ScaleCandidate['result']['fixtures'];
+
+/** A picture's reading as an import candidate in its pixel units; null when it is no home's. */
+function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], pxPerPt: number, furnish: Furnish): PictureCandidate | null {
   if (!picture.rooms.length) return null;
   const k = picture.scale.mmPerPx;
   const line = (l: { x1: number; y1: number; x2: number; y2: number }) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
@@ -93,15 +147,8 @@ export async function readPageAsPicture(
     ...(r.unnamed ? {} : { name: r.name }),
     ...(roomTypeFromName(r.name) === 'balcony' ? { kind: 'balcony' as const } : {}),
   }));
-  // The furnishings are still lines in the PDF (the rooms just did not close in them). In the picture's
-  // mm: a point is pxPerPt pixels, a pixel k mm. Only what is recognised comes in; an unknown box on a
-  // reading this unsure is a sofa or a table as often as anything to build.
-  const doorsMm = picture.plan.doors.map(line);
-  const found = fixturesInRooms(page.lines.segments, page.lines.arcs, k * pxPerPt, page.lines, rooms, doorsMm);
-  const roomNames = picture.rooms.map((r) => (r.unnamed ? undefined : r.name));
-  const seedTexts = seeds.map((s) => ({ text: s.name, x: s.x * k, y: s.y * k }));
-  const kinds = classifyFixtures(found, roomNames, seedTexts);
-  const fixtures = found.filter((_, i) => kinds[i].kind !== 'object');
+  const fixtures = furnish(rooms, picture.plan.doors.map(line), k);
+  const windows = picture.plan.windows.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
   const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
@@ -116,7 +163,10 @@ export async function readPageAsPicture(
         rooms,
         fixtures,
         bodies: [],
-        drawn: drawnAt(img, k),
+        // The windows the reader closed are wall the picture draws in white: the wall runs on straight
+        // across them and the window is set in it, never read as an undrawn gap (an entrance).
+        drawn: drawnOrGlass(drawnAt(img, k), windows),
+        windows,
       },
       plausibleRooms: rooms.length,
       plausibleDoors: picture.plan.doors.length,
@@ -127,13 +177,15 @@ export async function readPageAsPicture(
     },
     labels: seeds.map((s) => ({ text: s.name, x: s.x, y: s.y })),
     pxPerPt,
+    sheet: { width: img.width, height: img.height },
     scaleSource: picture.scale.source,
     names: picture.rooms.filter((r) => !r.unnamed).map((r) => r.name),
     totalM2,
     indoorRooms: indoor.length,
     namedIndoor: indoor.filter((r) => !r.unnamed).length,
     roomMisses: roomAreaMisses(
-      indoor.filter((r) => !r.unnamed).map((r) => ({ foundM2: r.m2, writtenM2: picture.seeds.find((s) => s.name === r.name)?.writtenM2 })),
+      // Each room's own written area: three "Sovrum" with three sizes are three rooms, not one name.
+      indoor.filter((r) => !r.unnamed).map((r) => ({ foundM2: r.m2, writtenM2: r.writtenM2 })),
     ),
   };
 }

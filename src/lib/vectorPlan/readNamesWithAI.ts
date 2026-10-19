@@ -51,3 +51,16 @@ export async function readNamesWithAI(
   if (error) throw error;
   return namesToLabels((data?.names ?? []) as PlanName[], image, page);
 }
+
+/**
+ * The room names on a picture (a broker's plan, a screenshot, a photo of a sketch), in the
+ * picture's own pixels. Asked in the picture mode, which keeps a size written with a room
+ * ("Sovrum 11 m²", "10'x12'"): a picture has no scale of its own, so that is where it comes from.
+ */
+export async function readNamesOnPicture(png: Blob, image: { width: number; height: number }): Promise<RoomLabel[]> {
+  const { data, error } = await supabase.functions.invoke('read-plan-names', {
+    body: { image: toBase64(new Uint8Array(await png.arrayBuffer())), ...image, kind: 'picture' },
+  });
+  if (error) throw error;
+  return ((data?.names ?? []) as PlanName[]).map((n) => ({ text: n.name, x: n.x, y: n.y }));
+}

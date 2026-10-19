@@ -687,6 +687,8 @@ export function toPlanWalls(
   balconies: Point[][] = [],
   /** A read picture: is there a line here? Room sides without one get no wall (see outlineWalls). */
   drawn?: (p: Point, along?: Point) => boolean,
+  /** A read picture's windows (the gaps it closed): the wall runs on straight and the window is set in it. */
+  glass: LineMm[] = [],
 ): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number } {
   // Glass toward a balcony looks out like glass toward the street.
   const indoor = rooms.filter((r) => !balconies.includes(r));
@@ -715,6 +717,7 @@ export function toPlanWalls(
     ...hostOpenings(walls, doors.filter((d) => d.sliding), 'sliding', hostReachMm),
     ...hostOpenings(walls, [...passages, ...bridged.passages], 'passage', hostReachMm).map((o) => (isEntrance(o, walls, rooms) ? { ...o, kind: 'door' as const } : o)),
     ...hostOpenings(walls, banded.windows, 'window'),
+    ...hostOpenings(walls, glass, 'window', hostReachMm),
   ]);
   const marked = markBalconyDoors(openings, walls, indoor, balconies);
   return { walls, openings: marked.openings, railings: railingWalls(walls, marked.openings, indoor, balconies), balconiesWithoutDoor: marked.withoutDoor };

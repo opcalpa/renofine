@@ -69,11 +69,20 @@ function runs(on: Uint8Array, W: number, H: number, alongX: boolean): Uint16Arra
   return out;
 }
 
+/** A closed window: the wall's centre line across the gap and its thickness, px. */
+export interface WindowGap {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  thickness: number;
+}
+
 /**
  * Close window gaps in `ink` (1 = ink) in place. `thr` is the threshold the ink
- * was cut at. Returns how many gaps were closed.
+ * was cut at. Returns the gaps closed, so the wall builder can put a window there.
  */
-export function closeWindowGaps(ink: Uint8Array, gray: Uint8Array, W: number, H: number, thr: number): number {
+export function closeWindowGaps(ink: Uint8Array, gray: Uint8Array, W: number, H: number, thr: number): WindowGap[] {
   const S = Math.max(W, H);
   const thick = Math.max(3, Math.round(WALL_SHARE * S));
   const maxGap = Math.round(MAX_GAP_SHARE * S);
@@ -157,5 +166,14 @@ export function closeWindowGaps(ink: Uint8Array, gray: Uint8Array, W: number, H:
     }
   }
   for (const [x0, y0, x1, y1] of fill) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ink[y * W + x] = 1;
-  return seen.size;
+  // A window's two or three glass lines each closed the same gap: one window per wall band.
+  const gaps: WindowGap[] = [];
+  for (const [x0, y0, x1, y1] of fill) {
+    const alongX = x1 - x0 >= y1 - y0;
+    const g: WindowGap = alongX
+      ? { x1: x0, y1: (y0 + y1) / 2, x2: x1 + 1, y2: (y0 + y1) / 2, thickness: y1 - y0 + 1 }
+      : { x1: (x0 + x1) / 2, y1: y0, x2: (x0 + x1) / 2, y2: y1 + 1, thickness: x1 - x0 + 1 };
+    if (!gaps.some((o) => Math.abs(o.x1 - g.x1) < 2 && Math.abs(o.y1 - g.y1) < 2 && Math.abs(o.x2 - g.x2) < 2 && Math.abs(o.y2 - g.y2) < 2)) gaps.push(g);
+  }
+  return gaps;
 }

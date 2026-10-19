@@ -6,8 +6,10 @@
  * - a PDF with line work goes to the reader (VectorImportDialog), which tells
  *   a plan from wall views and asks only when it cannot;
  * - a picture, or a PDF that is a picture inside, lies down as a layer under
- *   the plan, and the next steps are offered on it: trace it (AI, one step at
- *   a time) or set its scale. Those used to be menu choices you had to know to pick.
+ *   the plan, and the next steps are offered on it: trace it or set its scale.
+ *   Tracing reads the rooms the way a PDF read as a picture is read (the vision
+ *   model gives only the names); the AI tracer is the fallback when that finds
+ *   no rooms. Those used to be menu choices you had to know to pick.
  *
  * Files dropped on the canvas, sent from Filer or dropped as a folder arrive
  * through the handoff queue and take this same road, one at a time.
@@ -16,7 +18,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { PenLine, Ruler } from 'lucide-react';
+import { Loader2, PenLine, Ruler } from 'lucide-react';
 import { getFileUrl } from '@/lib/fileUrl';
 import { countPdfPages } from '@/lib/vectorPlan/readPdfPage';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -30,6 +32,8 @@ import { useDrawingHandoff, type DrawingVia, type HandedDrawing } from './state/
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { VectorImportDialog, type DrawingSource } from './VectorImportDialog';
 import { homeEvent } from './sync/plannerHomeEvents';
+import { PictureSuggestion } from './PictureSuggestion';
+import { readImageAsPicture, type PictureCandidate } from './pictureImport';
 
 interface Props {
   projectId: string;
@@ -43,6 +47,8 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
   const [pendingPages, setPendingPages] = useState<{ bytes: Uint8Array; name: string; pageCount: number; asLayer: (page: number) => Promise<FloorMapShape | null> } | null>(null);
   const [source, setSource] = useState<DrawingSource | null>(null);
   const [layer, setLayer] = useState<FloorMapShape | null>(null);
+  /** The picture as the person gave it: read from this, not from the layer's copy (kept as JPEG when not stored). */
+  const original = useRef<Blob | null>(null);
   /** Where a dropped file was let go: it lands there, not in the middle of the view. */
   const dropAt = useRef<{ x: number; y: number } | null>(null);
   const center = () => dropAt.current ?? viewCenter();
@@ -52,12 +58,13 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
   const readFailed = () => toast.error(t('floormap.vectorImport.readFailed', 'Kunde inte läsa PDF:en'));
 
   /** Lay a picture down as a layer, said at once (reading and uploading takes seconds, Cowork F103). */
-  const placeLayer = async (name: string, make: () => Promise<FloorMapShape | null>) => {
+  const placeLayer = async (name: string, make: () => Promise<FloorMapShape | null>, picture: Blob | null = null) => {
     const toastId = toast.loading(t('floormap.layerUploading', 'Lägger in "{{name}}" som underlag…', { name }));
     const shape = await make();
     toast.dismiss(toastId);
     if (!shape) return null;
     useFloorMapStore.getState().addShape(shape);
+    original.current = picture;
     setLayer(shape);
     return shape;
   };
@@ -84,7 +91,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     const fromDisk = (page: number) => uploadPlanImage(projectId, file, planId(), center(), page);
     if (!isPdf(file)) {
       onOpenChange(false);
-      await placeLayer(file.name, () => fromDisk(1));
+      await placeLayer(file.name, () => fromDisk(1), file);
       return;
     }
     await startPdf(new Uint8Array(await file.arrayBuffer()), file.name, undefined, fromDisk);
@@ -164,30 +171,69 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
         onCancel={() => setPendingPages(null)}
       />
       <VectorImportDialog projectId={projectId} source={source} viewCenter={center} onClose={() => setSource(null)} onReopen={setSource} />
-      <LayerNextSteps layer={layer} onClose={() => setLayer(null)} />
+      <LayerNextSteps layer={layer} original={original} onClose={() => setLayer(null)} viewCenter={center} />
     </>
   );
 };
 
 /** A picture lies under the plan: what can be done with it, said where it happened. */
-const LayerNextSteps = ({ layer, onClose }: { layer: FloorMapShape | null; onClose: () => void }) => {
+const LayerNextSteps = ({ layer, original, onClose, viewCenter }: { layer: FloorMapShape | null; original: { current: Blob | null }; onClose: () => void; viewCenter: () => { x: number; y: number } }) => {
   const { t } = useTranslation();
+  const [reading, setReading] = useState(false);
+  const [found, setFound] = useState<PictureCandidate | null>(null);
   const chosen = (choice: string) => analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice });
-  const trace = () => {
+  const close = () => {
+    setReading(false);
+    setFound(null);
+    onClose();
+  };
+  /** The old road: the picture to the AI tracer, approved stage by stage. */
+  const traceWithAi = (shape: FloorMapShape) => {
+    useEditorUiStore.getState().setTraceLayerId(shape.id);
+    close();
+  };
+  // Renofine reads the rooms itself (the vision model only gives the names); the AI tracer only
+  // when that finds fewer than two rooms (BACKLOG picture-trace-gpt-boxes-killinge-2026-10-19).
+  const trace = async () => {
     if (!layer) return;
     chosen('trace');
-    useEditorUiStore.getState().setTraceLayerId(layer.id);
-    onClose();
+    setReading(true);
+    const picture = await (async () => {
+      // The file as given when there is one: a layer kept only in the browser is a JPEG copy, and its
+      // blur takes the window's glass lines with it (Killinge in the demo: the living room ran out).
+      if (original.current) return readImageAsPicture(original.current, layer.name ?? '');
+      if (!layer.imageUrl) return null;
+      const signed = await getFileUrl(layer.imageUrl);
+      if (!signed) return null;
+      return readImageAsPicture(await (await fetch(signed)).blob(), layer.name ?? '');
+    })().catch((error) => {
+      console.error('Reading the picture failed:', error);
+      return 'failed' as const;
+    });
+    setReading(false);
+    // Not read (offline, too many reads this hour): said, and nothing is sent anywhere else.
+    if (picture === 'failed') {
+      toast.error(t('floormap.drawingImport.pictureFailed', 'Kunde inte läsa bilden just nu. Försök igen om en stund.'));
+      return;
+    }
+    if (picture) {
+      setFound(picture);
+      return;
+    }
+    toast.info(t('floormap.drawingImport.pictureFallback', 'Jag hittar inga rum jag litar på i bilden, så AI ritar av den i stället, ett steg i taget.'));
+    traceWithAi(layer);
   };
   const calibrate = () => {
     if (!layer) return;
     chosen('calibrate');
     useFloorMapStore.getState().setSelectedShapeIds([layer.id]);
     useFloorMapStore.getState().setActiveTool('calibrate');
-    onClose();
+    close();
   };
+  const roomFallbackName = (n: number, kind?: 'balcony') =>
+    kind === 'balcony' ? t('floormap.vectorImport.balconyFallback', 'Balcony') : t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n });
   return (
-    <Dialog open={layer !== null} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={layer !== null} onOpenChange={(o) => !o && !reading && close()}>
       <DialogContent size="md" data-testid="layer-next-steps">
         <DialogHeader>
           <DialogTitle>{t('floormap.drawingImport.layerTitle', 'Bilden ligger under planen')}</DialogTitle>
@@ -200,19 +246,42 @@ const LayerNextSteps = ({ layer, onClose }: { layer: FloorMapShape | null; onClo
             )}
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-2">
-          <StepButton icon={PenLine} onClick={trace} testId="layer-step-trace"
-            label={t('floormap.drawingImport.trace', 'Rita av den, rum för rum')}
-            hint={t('floormap.drawingImport.traceHintAi', 'Bilden skickas till AI, som föreslår rum, väggar och dörrar. Du godkänner dem ett steg i taget, på planen du står i.')} />
-          <StepButton icon={Ruler} onClick={calibrate} testId="layer-step-calibrate"
-            label={t('floormap.drawingImport.calibrate', 'Sätt skalan')}
-            hint={t('floormap.drawingImport.calibrateHint', 'Klicka på något vars längd du vet, så mäter allt du ritar rätt.')} />
-        </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => { chosen('later'); onClose(); }} data-testid="layer-step-done">
-            {t('floormap.drawingImport.later', 'Inget nu, jag ritar själv')}
-          </Button>
-        </DialogFooter>
+        {found && layer ? (
+          <PictureSuggestion
+            name={layer.name ?? ''}
+            storeUnderlay={async () => {
+              // The import lays the picture down again at the size it was read in, under its rooms.
+              useFloorMapStore.getState().deleteShape(layer.id);
+              return layer.imageUrl ?? null;
+            }}
+            viewCenter={viewCenter}
+            roomFallbackName={roomFallbackName}
+            onDone={close}
+            found={found}
+            writtenM2={null}
+          />
+        ) : reading ? (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="layer-step-reading">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {t('floormap.drawingImport.readingPicture', 'Läser rummen ur bilden …')}
+          </p>
+        ) : (
+          <div className="grid gap-2">
+            <StepButton icon={PenLine} onClick={() => void trace()} testId="layer-step-trace"
+              label={t('floormap.drawingImport.trace', 'Rita av den, rum för rum')}
+              hint={t('floormap.drawingImport.traceHintPicture', 'Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in.')} />
+            <StepButton icon={Ruler} onClick={calibrate} testId="layer-step-calibrate"
+              label={t('floormap.drawingImport.calibrate', 'Sätt skalan')}
+              hint={t('floormap.drawingImport.calibrateHint', 'Klicka på något vars längd du vet, så mäter allt du ritar rätt.')} />
+          </div>
+        )}
+        {!found && (
+          <DialogFooter>
+            <Button variant="ghost" disabled={reading} onClick={() => { chosen('later'); close(); }} data-testid="layer-step-done">
+              {t('floormap.drawingImport.later', 'Inget nu, jag ritar själv')}
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );

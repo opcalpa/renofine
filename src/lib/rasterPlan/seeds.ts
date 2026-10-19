@@ -23,7 +23,7 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { removeFloorGrid } from './floorGrid.ts';
-import { closeWindowGaps } from './windowGaps.ts';
+import { closeWindowGaps, type WindowGap } from './windowGaps.ts';
 
 /** The widest floor tile looked for is at least this many pixels apart. */
 const MIN_TILE_PX = 6;
@@ -79,6 +79,8 @@ export interface SeededPlan {
   passages: MeetLine[];
   /** Per pixel: 0 ink/unclaimed, -1 outside, else room index + 1. */
   labels: Int32Array;
+  /** Window gaps closed in the walls before the rooms grew (windowGaps.ts), px. */
+  windows: WindowGap[];
 }
 
 export interface SeedOptions {
@@ -242,7 +244,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // Ink, with a 1-px bridge over hairline breaks in a pen stroke.
   const ink = new Uint8Array(N);
   for (let i = 0; i < N; i++) ink[i] = gray[i] < thr ? 1 : 0;
-  if (options.windows !== false) closeWindowGaps(ink, gray, W, H, thr);
+  const windows = options.windows !== false ? closeWindowGaps(ink, gray, W, H, thr) : [];
   removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);
@@ -516,7 +518,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     for (let i = 0; i < N; i++) floor[i] = kept[i] ? kept[i] : label[i] === OUTSIDE ? OUTSIDE : 0;
     straighten(img, rooms, floor, ink, W, H, thr);
   }
-  return { width: W, height: H, rooms, doors, passages, labels };
+  return { width: W, height: H, rooms, doors, passages, labels, windows };
 }
 
 /**

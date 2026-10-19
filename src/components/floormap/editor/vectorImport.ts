@@ -152,7 +152,7 @@ export function previewVectorImport(
   const { result, mmPerUnit } = candidate;
   const floors = floor ? landFloorLayer(floor.areas, floor.grid, result.rooms, mmPerUnit, labels) : [];
   const roomOutlines = result.rooms.map((r) => r.points);
-  const plan = toPlanWalls(result.walls, result.doors, result.passages, roomOutlines, result.fixtures, result.bodies, undefined, roomOutlines.filter((_, i) => result.rooms[i].kind === 'balcony'), result.drawn);
+  const plan = toPlanWalls(result.walls, result.doors, result.passages, roomOutlines, result.fixtures, result.bodies, undefined, roomOutlines.filter((_, i) => result.rooms[i].kind === 'balcony'), result.drawn, result.windows);
   const names = nameRooms(result.rooms, labels, mmPerUnit, roomFallbackName);
   const roomNames = names.map((n, i) => (n === roomFallbackName(i + 1) ? undefined : n));
   const texts = labels.map((l) => ({ text: l.text, x: l.x * mmPerUnit, y: l.y * mmPerUnit }));

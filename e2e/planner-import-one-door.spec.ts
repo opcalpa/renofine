@@ -90,6 +90,8 @@ test('en bild i en PDF blir underlag och nästa steg erbjuds på bilden', async 
   await expect(page.getByTestId('layer-next-steps')).toBeVisible({ timeout: 30000 });
   await expect.poll(async () => countShapes(page, 'image'), { timeout: 15000 }).toBe(before + 1);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-picture.png` });
+  // A picture with no room names Renofine can grow rooms from goes on to the AI tracer.
+  await page.route('**/functions/v1/read-plan-names', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"names":[]}' }));
   await page.getByTestId('layer-step-trace').click();
   await expect(page.getByTestId('trace-layer-panel')).toBeVisible({ timeout: 20000 });
 });
