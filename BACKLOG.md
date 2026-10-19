@@ -185,6 +185,12 @@ och vad fältet ska fråga när ritningen är en våning.
   Flera bilder av samma bostad som delar en boarea (Killinge ×3) är ett eget kort, inte nu.
 - **Små fynd ur granskning 2 som byggs i natt:** "1 dörrar" (plural), etiketter som klipps ("vätt"). Lämnas: importen
   bredvid demots plan + legenden som summerar två planer (eget, större fel), 3D grått.
+**Nattkön 20 okt, A mätt (arbetshästen): grinden MISSAD, inte i appen.** `--door-rule` i evalet (modellens dörrar när ≥ 3
+råa rutor, geometrins passager kvar bara ≥ 1 100 mm): dörrar ±1 på **7/12** (i dag 2/12; ho01, 02, 03, 04, 08, 09, 10), 65/88
+dörrar (55 → 74 %), fönster oförändrat 10/12, Killinge oförändrad (modellen ser 1/2/0 ⇒ geometrin). Det som fattas är inte
+regeln: ho05 inget mål (3D utan namn); ho06 modellen ser 7 av 9; ho07 9 rutor men 2 utan vägg i vår läsning (Klk/Bad
+växer ihop, rumsväxningen); ho11/ho12 utan dörrblad ser modellen 4 av 6 resp. 4 av 10. Prövat och slängt: en ruta utan vägg
+tar geometrins dörrlinje i rutan (+0). **Till omdömesmodellen:** shippa 7/12 (räknat utan ho05 7/11) eller vänta?
 **Blind granskning 19 okt natt (ho01, "boarean är 128 m²", förstagångsanvändare i demot): mål nått.** Vägen: Se
 demoprojekt → Yta → tipset → pilen → Ritning → Ladda upp en ritning → Hämta rummen ur bilden → 128 i fältet ("texten
 ändrades direkt, bra och tydligt") → Lägg in 11 rum. Rummen 119 m² utan garage/uteplats, proportioner rätt. **Fynd, dömda:**

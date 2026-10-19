@@ -229,6 +229,14 @@ for (const file of files) {
     if (snapped.windows.length) glass = snapped.windows;
     // --model-doors: the doors too (not in the app: on Killinge the model sees 1 of 6).
     if (args.includes('--model-doors') && snapped.doors.length) doorLines = snapped.doors.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 }));
+    // --door-rule (prototype, nattkö 20 okt beslut A): the model's doors when it sees at least three, else the geometry's.
+    let keptPassages = false;
+    if (args.includes('--door-rule') && a.doors.length >= 3) {
+      doorLines = snapped.doors.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 }));
+      keptPassages = true;
+    }
+    // Then the geometry's passages stay only when wider than a door (an open plan the model never calls a door).
+    if (keptPassages) picture.plan.passages = picture.plan.passages.filter((p) => Math.hypot(p.x2 - p.x1, p.y2 - p.y1) * k >= 1100);
     ({ walls, openings } = planOf());
     console.log(`  modellens öppningar: ${a.doors.length} dörrar → ${snapped.doors.length} på vägg, ${a.windows.length} fönster → ${snapped.windows.length} på vägg`);
   }
