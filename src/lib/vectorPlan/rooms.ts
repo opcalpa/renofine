@@ -323,7 +323,48 @@ function keepWallLayers(found: FoundStrip[]): FoundStrip[] {
   if (byLayer.size < 2) return found;
   const WALL_LAYER_SHARE = 0.15;
   const wallLayers = new Set([...byLayer].filter(([, len]) => len >= total * WALL_LAYER_SHARE).map(([k]) => k));
-  return found.filter((f) => wallLayers.has(f.line.layer) && wallLayers.has(f.partner.layer));
+  const kept = found.filter((f) => wallLayers.has(f.line.layer) && wallLayers.has(f.partner.layer));
+  // A window is one object on one layer; a pair across layers is a wall face meeting a door frame or a fixture.
+  const windows = found.filter((f) => f.line.layer === f.partner.layer && !wallLayers.has(f.line.layer) && inWallGap(f, kept));
+  return [...kept, ...windows];
+}
+
+/**
+ * A window is drawn in the wall it sits in, often on a layer of its own that
+ * holds too little face length to count as a wall layer. Recognised by its
+ * shape, never by the layer's name (Layout (1), 2026-10-19): both ends meet a
+ * kept wall (the jambs), and both of its lines lie inside the band of a kept
+ * wall running the same way. A bathtub between two walls meets them too, but
+ * it stands in the room, not in a wall's band.
+ */
+function inWallGap(f: FoundStrip, kept: FoundStrip[]): boolean {
+  const TOL = 30;
+  const { x1, y1, x2, y2 } = f.strip;
+  const meets = (x: number, y: number) => kept.some((k) => distToQuad({ x, y }, k.quad) <= TOL);
+  if (!meets(x1, y1) || !meets(x2, y2)) return false;
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+  return kept.some((k) => {
+    const kl = Math.hypot(k.strip.x2 - k.strip.x1, k.strip.y2 - k.strip.y1) || 1;
+    const kx = (k.strip.x2 - k.strip.x1) / kl, ky = (k.strip.y2 - k.strip.y1) / kl;
+    if (Math.abs(ux * kx + uy * ky) < PARALLEL_COS) return false;
+    const half = k.strip.thicknessMm / 2 + 5;
+    const off = (l: Line, x: number, y: number) => Math.abs((x - k.strip.x1) * -ky + (y - k.strip.y1) * kx) <= half;
+    return [f.line, f.partner].every((l) => off(l, l.ax, l.ay) && off(l, l.bx, l.by));
+  });
+}
+
+function distToQuad(p: Point, quad: Point[]): number {
+  let inside = false;
+  let best = Infinity;
+  for (let i = 0, j = quad.length - 1; i < quad.length; j = i++) {
+    const a = quad[i], b = quad[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy));
+  }
+  return inside ? 0 : best;
 }
 
 /**

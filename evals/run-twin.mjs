@@ -188,6 +188,19 @@ for (const [label, sheet, reg] of [['golvbladet', floorSheet, regF], ['el-bladet
   verdict('bladrum', label, merged.length === 0, `${found} av ${own.length} rum${merged.length ? `, ihop: ${merged.join(' + ')}` : ''}`);
 }
 
+// ── Varje revision av planen ger samma rum ────────────────────────────────
+// Layout (1) carries its windows on a layer of their own; dropping that layer ran Rum 3 out onto the
+// balcony (19 Oct). Every revision must give every room, balconies included, each on its own.
+console.log('\nRevisionerna:');
+for (const [file, points] of Object.entries(facit.revisions ?? {})) {
+  const rev = await read(file);
+  const own = Object.entries(points).map(([name, [x, y]]) => ({ name, i: rev.plan.rooms.findIndex((r) => inside({ x: x * mmPerPt, y: y * mmPerPt }, r.points)) }));
+  const merged = own.filter((a) => a.i >= 0 && own.some((b) => b !== a && b.i === a.i)).map((a) => a.name);
+  const missing = own.filter((a) => a.i < 0).map((a) => a.name);
+  const label = file.replace('Furusundsgatan 14-', '');
+  verdict('revision', label, !merged.length && !missing.length, `${own.length - missing.length} av ${own.length} rum${merged.length ? `, ihop: ${merged.join(' + ')}` : ''}${missing.length ? `, saknas: ${missing.join(', ')}` : ''}`);
+}
+
 const groups = [...new Set(results.map((r) => r.group))];
 for (const g of groups) {
   const rs = results.filter((r) => r.group === g);
