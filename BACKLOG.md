@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
-status: todo
+status: doing
 priority: P1
 tags: [floorplanner, bibliotek, objekt, byggdel, pelare-basal, pelare-visuell, carl-request, fable-beslut]
 created: 2026-10-19
@@ -62,6 +62,17 @@ trappobjekt med riktning ur pilen; kod i ruta ⇒ skåp med koden; svart kvadrat
 `~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar` innan "klart" (CLAUDE.md "Gör inget fult"), golden grön,
 blind granskning på "lägg in en trappa upp till övervåningen i Killinge Entreplan".
 **Pelare:** basal (varje planerare har trappor) och visuell (ritkonventionen är det man känner igen arkitekten på).
+**Byggt 19 okt kväll (arbetshästen):** A `grammar/stairRules.ts` + fem katalograder (rak, L vilplan, L svängda steg, U,
+spiral). Ändrat mot beslutet: **våningshöjden ger stegen** (nära 180 mm), längden ger stegdjupet, annars visar väggvyn
+(som bara vet bredd × höjd) ett annat antal steg än planen. Panelen (`details/StairRow.tsx`): "15 steg à 180 mm",
+stegdjup i förklaringen, varning utanför 150–200 / < 250 mm, "Svänger åt" (metadata.stairTurn; v2 spegelvänder inte
+objekt). 3D: ett block per steg, spiralen tunna steg runt spindeln. B skåpkoder S/L/ST/SK + HS på högskåpet. **Rättat
+mot källa (Ekonomifokus planritningssymboler):** KS = kylskåp (läses som K), TS = tvättställ, inte torkskåp. C murstock
+(skraffering, fri rökkanal). E del 1: en ruta med skåpkod blir det skåpet, KS kylskåp (tvillingen 52/53 oförändrad).
+D: varmvattenberedare (VVB, rund i 3D), bastuaggregat, bastulave; köksö = underskåp ställt fritt (prövat).
+**Kvar:** E del 2, trappa och murstock ur importen (pil + steglinjer, svart kvadrat): kräver symboligenkänning i
+vektor- och bildvägen; öppningen i bjälklaget på planet ovan; räcke i 3D; blind granskning "lägg in en trappa upp
+till övervåningen i Killinge Entreplan".
 
 ---
 id: picture-import-hand-sketches-2026-10-19
