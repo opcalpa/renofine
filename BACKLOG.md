@@ -11197,8 +11197,9 @@ kontrollera mot A-layout-importen innan fixen, höj offset eller sampla fler pun
 **Natt 19 okt:** en sida utan rum säger "Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får
 ingen färg av något rum." och färg/kakelband visas först efter "Måla den ändå (balkong, förråd)"; en sida som redan
 har egen färg eller kakelband visar raderna som förut. Alla fem språk. e2e `planner-wall-details` (texten, inga
-färgrader, knappen visar dem), `planner-paint` grön, golden 49/49. Fällan (importerad plans insida som läser
-"Utsida") ej kontrollerad i natt.
+färgrader, knappen visar dem), `planner-paint` grön, golden 49/49. Fällan kontrollerad efteråt med en sond:
+`vektorplan-tre-rum` importerad, 14 väggar, sidor jämförda mot rummens polygoner 300 mm utanför väggen: ingen insida
+läses som "Utsida".
 
 ---
 id: skirting-as-room-surface
