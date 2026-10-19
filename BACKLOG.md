@@ -13,6 +13,43 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+
+id: planner-polish-after-import-2026-10-19
+status: todo
+priority: P1
+tags: [floorplanner, pelare-basal, import, carl-request]
+created: 2026-10-19
+---
+## Putsa importen själv: handtag, Shift, byt objekt, högerklick, rum som följer väggarna
+
+Carl 19 okt sent (med skärmbilder): "det kan vara ok att en import gör lite fel, det viktigaste är att det är smidigt
+för användaren att putsa till importen och korrigera den själv i efterhand". Nuläget VERIFIERAT mot koden samma kväll:
+1. **Dra i öppningens ändar för bredd: saknas för dörrar OCH fönster.** Öppningar har bara `move` (glid längs väggen,
+   `slideOpening` commands.ts:100); bredd bara via fält (`opening.setWidth` commands.ts:434, behåller mitten). Bygg
+   ändgrepp i `render/OpeningsLayer.tsx` + drag-slag `opening-end` i `tools/SelectTool.ts` (andra änden stilla).
+2. **Shift = symmetriskt kring mitten: saknas.** Shift i dag: markering, 15°, 100 mm-pil, räta vinklar. `resizeObject`
+   (SelectTool.ts:486) håller alltid motsatt kant; `dragWallEnd` ignorerar Shift. Bygg Shift = centrerad ändring för
+   öppningens ändgrepp och objektens resize-grepp (Cmd = utan snäpp finns redan, behåll).
+3. **Byt objekt mot annat ur biblioteket: finns delvis.** Öppningar byter slag (Dörr/Fönster/Balkongdörr/Skjutdörr/
+   Öppning/Nisch, `opening.setKind`); objekt byter typ i detaljpanelens typrad (`objects/objectRetype.ts`), men ett
+   FÖNSTER kan inte bli en SPEGEL (öppning → objekt) och högerklick saknar "Byt mot…". Bygg: "Byt mot…" i markeringens
+   meny/verktygsrad som öppnar biblioteket och behåller plats/bredd; öppning → väggobjekt (spegel) tar väggen + läget.
+4. **Högerklick på vägg → Sätt in dörr / fönster här: saknas** (`EditorContextMenu.tsx` 146–207). Lägg vid klickpunkten.
+5. **Dra en vägg med öppningar: bredden hålls (mm), men läget är `positionOnWall` 0–1**, så när en ansluten vägg
+   sträcks eller längden ändras glider öppningen. Bygg: rebasa `positionOnWall` vid längdändring så öppningen står kvar
+   i mm från den stilla änden (`stretchMove`, `wall.setLength`, wall-end-drag, `junction.move`).
+6. **Markera och dra rumsnoder: finns bara på fria/handformade rum** (`RoomVertexGrips.tsx`, `isWallFreeRoom`). Ett rum
+   bundet till väggar har inga grepp (dess form ÄR väggarnas). Carls fall: att släppa rummet ("Forma golvytan för hand")
+   ska gå direkt från greppet. Marquee finns (vänster→höger helt inne, höger→vänster nuddat) men tar inga rumshörn.
+7. **Rum som följer fel väggar / konstiga rumsformer (Carls bild 4, 5, 7): felsök innan bygge.** Reconcilern
+   (`geometry/roomReconciler.ts:104`) väljer den slinga som har rummets tyngdpunkt, annars bästa överlapp; förlängd T-vägg
+   blir en stump som rensas (`pruneDangling`). Snedskurna diagonaler mellan hall/WC/korridor = troligen rum som tog fel
+   slinga eller frigjordes (`gapBridged` < 60 %). Kräver Carls plan + repro; pausa inte på gissning.
+8. **Vägg i tre tjocklekar längs samma sida: BESLUT (omdömesmodellen).** I dag ligger allt på mittlinjen och olika tjocka
+   bitar sticker ut lika åt båda håll (`cornerPoints`, wallGraph.ts:103); ingen "linjera mot sida". Frågan: ska en vägg
+   kunna hålla sin rumssida (insida) när tjockleken ändras, och vem bestämmer vilken sida?
+**Ordning (arbetshästen):** 5 (felet som syns mest) → 1+2 → 4 → 3 → 6; 7 med repro; 8 väntar på beslut.
+---
 id: picture-import-held-out-scoreboard-2026-10-19
 status: todo
 priority: P0
