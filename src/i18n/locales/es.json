@@ -8672,6 +8672,8 @@
     "frontCustom": "Personalizar las filas"
   },
   "wallDetails": {
+    "outsideHint": "No pertenece a ninguna habitación: una pared exterior, una escalera o el vecino. Ninguna habitación da color a este lado.",
+    "paintAnyway": "Pintarla de todos modos (balcón, trastero)",
     "noPaint": "ninguno elegido",
     "bandValue": "{{material}} hasta {{height}}",
     "theWall": "La pared",

@@ -9403,6 +9403,8 @@
     "frontCustom": "Anpassa raderna"
   },
   "wallDetails": {
+    "outsideHint": "Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får ingen färg av något rum.",
+    "paintAnyway": "Måla den ändå (balkong, förråd)",
     "noPaint": "ingen vald",
     "bandValue": "{{material}} till {{height}}",
     "theWall": "Väggen",

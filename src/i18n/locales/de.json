@@ -8672,6 +8672,8 @@
     "frontCustom": "Reihen anpassen"
   },
   "wallDetails": {
+    "outsideHint": "Gehört zu keinem Raum: eine Außenwand, ein Treppenhaus oder der Nachbar. Kein Raum gibt dieser Seite eine Farbe.",
+    "paintAnyway": "Trotzdem streichen (Balkon, Abstellraum)",
     "noPaint": "keine gewählt",
     "bandValue": "{{material}} bis {{height}}",
     "theWall": "Die Wand",

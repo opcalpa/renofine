@@ -45,7 +45,11 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const panelRef = useRef<HTMLElement>(null);
   // "Samma i resten av rummet?" after a paint or band change; another wall drops it.
   const [offer, setOffer] = useState<SiblingOffer | null>(null);
-  useEffect(() => setOffer(null), [id]);
+  const [paintOutside, setPaintOutside] = useState<ReadonlySet<WallSideKey>>(new Set());
+  useEffect(() => {
+    setOffer(null);
+    setPaintOutside(new Set());
+  }, [id]);
 
   useEffect(() => {
     if (id && !wall) close();
@@ -227,6 +231,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
           const bandHex = lower ? lower.color ?? preset?.color ?? null : null;
           const bandChip = wallPaintChip(bandHex);
           const ownPaint = finish?.color || finish?.paint;
+          // A side no room lies beside says so, and offers paint only when asked (Carl 11 okt: "vad är utsida?").
+          const outsideClosed = !rooms[side] && !ownPaint && !lower && !paintOutside.has(side);
           const paintValue = ownPaint
             ? colourName(finish?.color, finish?.paint)
             : inheritedName
@@ -259,6 +265,24 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 </>
               }
             >
+              {outsideClosed ? (
+                <div className="px-4 py-2.5" data-testid={`wall-side-${side}-outside`}>
+                  <p className="text-xs text-gray-500">
+                    {t('wallDetails.outsideHint', 'Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får ingen färg av något rum.')}
+                  </p>
+                  {!disabled && (
+                    <button
+                      type="button"
+                      className="mt-1.5 text-xs text-gray-600 underline hover:text-gray-900"
+                      onClick={() => setPaintOutside((prev) => new Set(prev).add(side))}
+                      data-testid={`wall-side-${side}-paint-anyway`}
+                    >
+                      {t('wallDetails.paintAnyway', 'Måla den ändå (balkong, förråd)')}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
               <Row
                 id={`wall-${side}-paint`}
                 label={lower ? t('wallDetails.paintAbove', 'Färg ovanför') : t('wallDetails.paint', 'Färg')}
@@ -332,6 +356,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 )}
                 {offer?.anchor === `band:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
               </Row>
+                </>
+              )}
             </RowGroup>
           );
         })}

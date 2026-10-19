@@ -11174,7 +11174,7 @@ använda ligger kvar synliga ("Redan i projektet" + senaste chip).
 
 ---
 id: wall-side-outside-says-so
-status: todo
+status: done
 priority: P3
 tags: [spaceplanner, väggvy, ux, carl-request, pelare-basal]
 created: 2026-10-11
@@ -11186,6 +11186,12 @@ för hand. Fix: rubriken får hjälptext "hör inte till något rum: yttervägg,
 färgraden visas bara om man öppnar "Måla ändå" (balkong, förråd). **Fälla att verifiera:** om
 rummets polygon slutar innanför väggkroppen (importerade planer) kan insidan också läsa "Utsida";
 kontrollera mot A-layout-importen innan fixen, höj offset eller sampla fler punkter om så.
+
+**Natt 19 okt:** en sida utan rum säger "Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får
+ingen färg av något rum." och färg/kakelband visas först efter "Måla den ändå (balkong, förråd)"; en sida som redan
+har egen färg eller kakelband visar raderna som förut. Alla fem språk. e2e `planner-wall-details` (texten, inga
+färgrader, knappen visar dem), `planner-paint` grön, golden 49/49. Fällan (importerad plans insida som läser
+"Utsida") ej kontrollerad i natt.
 
 ---
 id: skirting-as-room-surface

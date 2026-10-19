@@ -9403,6 +9403,8 @@
     "frontCustom": "Customise the rows"
   },
   "wallDetails": {
+    "outsideHint": "Belongs to no room: an outside wall, a stairwell or the neighbour. No room gives this side a colour.",
+    "paintAnyway": "Paint it anyway (balcony, storage)",
     "noPaint": "none chosen",
     "bandValue": "{{material}} to {{height}}",
     "theWall": "The wall",

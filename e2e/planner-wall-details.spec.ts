@@ -47,6 +47,11 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
   await expect(panel.locator('header')).toContainText('5 000 mm');
   await expect(page.getByTestId('wall-side-front').locator('h4')).toHaveText(/Mot Rum/i);
   await expect(page.getByTestId('wall-side-back').locator('h4')).toHaveText(/Utsida/i);
+  // wall-side-outside-says-so: the outside says what it is, and offers paint only when asked.
+  await expect(page.getByTestId('wall-side-back-outside')).toContainText('Hör inte till något rum');
+  await expect(page.getByTestId('row-wall-back-paint-toggle')).toHaveCount(0);
+  await page.getByTestId('wall-side-back-paint-anyway').click();
+  await expect(page.getByTestId('row-wall-back-paint-toggle')).toBeVisible();
   // The toolbar's own thickness/height inputs give way to the panel's.
   await expect(page.getByTestId('selection-toolbar').locator('input')).toHaveCount(0);
 
