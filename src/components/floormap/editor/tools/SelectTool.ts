@@ -31,6 +31,10 @@ import { objectHostOf } from '../objects/objectHost';
 import { planRooms, planZoneAt, polygonAreaM2, zoneAt } from '../../utils/floorZones';
 import type { FloorMapShape } from '../../types';
 import { snapToWallLine } from '../geometry/wallLineSnap';
+import { snapToWallFace } from '../geometry/wallFaceSnap';
+
+/** How close a hand-shaped room corner must come to a wall's inside to land on it. */
+const FACE_SNAP_MM = 250;
 
 type DragMode =
   | { kind: 'none' }
@@ -311,7 +315,10 @@ export class SelectTool extends BaseTool {
       if (!room || !points?.[index]) return;
       const result = snap({ point: e.world, disabled: e.metaOrCtrl });
       ui.setSnapFeedback(result.glyphs, result.guides);
-      const next = points.map((p, i) => (i === index ? result.point : p));
+      // A floor shaped by hand ends at the walls' inside, and drops into a room corner where two meet.
+      const face = e.metaOrCtrl ? null : snapToWallFace(e.world, useFloorMapStore.getState().shapes, useFloorMapStore.getState().currentPlanId, mmToWorld(FACE_SNAP_MM));
+      const to = face?.point ?? result.point;
+      const next = points.map((p, i) => (i === index ? to : p));
       execute('shape.update', {
         id: roomId,
         updates: { coordinates: { ...(room.coordinates as object), points: next } as FloorMapShape['coordinates'], area: parseFloat(polygonAreaM2(next).toFixed(2)) },

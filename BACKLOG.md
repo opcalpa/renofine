@@ -16018,6 +16018,13 @@ och den valda sorten har tipset "Den sort rummet fick". Platshållaren klipptes,
 vid dubbelklick; underlagsväljaren säger "Ladda upp en ritning under Filer först" under knappen "Ladda upp från
 datorn"; "Lägg i en ny plan" ikryssat i demot men ritningen lades bredvid (demot kan inte göra planer; beskedet sa
 bara "bredvid"); "0 golvzoner"-raden (kort 6); dubbla "BAD" när underlagets text syns under rummets etikett.
+**Natt 19 okt, punkt 4 gjord (Carl kan backa den på morgonen):** länken "Formen är fel" under en rumsfråga gör samma
+sak som "Forma golvytan för hand" (`manualShape`, delad `roomShapeRelease.ts`), markerar rummet så hörngreppen syns,
+och panelen säger "Dra i hörnen. De fäster mot väggarnas insida." med knappen "Klar med formen ›" (eller Enter) som
+går till nästa fråga. Ett hörn som dras nära en vägg landar på väggens insida, och där två insidor möts i rummets
+innerhörn (`geometry/wallFaceSnap.ts`, 250 mm räckvidd, ⌘/Ctrl stänger av). e2e: länk ⇒ grepp, dra hörnet inåt ⇒
+ytan minskar, dra tillbaka nära hörnet ⇒ fäster exakt i innerhörnet (motprov utan fästningen: rött), Klar ⇒ 2 av 2.
+Unit 4 nya (insida, andra sidan, innerhörn, för långt bort). Rummens svit + import 14/14, golden 49/49.
 **Natt 19 okt, punkt 5 gjord:** dialogen bekräftar ingen lista (`ImportFindingsList` och kryssen borta, liksom de
 döda `skipped*`-hjälparna). Skalraden är kvar och säger "Ritningen säger N m²" när en yta står skriven. Knappen för en
 planritning heter "Visa på planen" (golv/el på befintlig plan behåller sina texter). En import som inte är säker får

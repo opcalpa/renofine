@@ -189,3 +189,54 @@ test('samma ritning en gång till ersätter den första i stället för att läg
   await expect(dialog).toBeHidden({ timeout: 15000 });
   await expect.poll(rooms).toBe(once);
 });
+
+test('Formen är fel: rummet får hörn, ett hörn som dras mot en vägg fäster på dess insida, ytan ändras, Klar går vidare', async ({ page }) => {
+  // import-questions-v2 punkt 4 (Fable + Carl 18 okt: hörngrepp, ingen pensel).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  await importPdf(page, 'e2e/fixtures/vektorplan-fragor.pdf');
+  await acceptStages(page);
+  const panel = page.getByTestId('import-questions-panel');
+  await expect(panel).toBeVisible({ timeout: 10000 });
+  const roomId = await page.evaluate(() => window.__rfEditorDebug!.getUi().questionTarget as string);
+  const before = (await shapes(page)).find((s) => s.id === roomId) as unknown as { area: number; coordinates: { points: { x: number; y: number }[] } };
+
+  await page.getByTestId('import-question-reshape').click();
+  await expect(page.getByTestId('import-question-shaping')).toContainText('Dra i hörnen');
+  const room = (await shapes(page)).find((s) => s.id === roomId)!;
+  expect(room.metadata?.manualShape).toBe(true);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-reshape.png` });
+
+  // Drag the first corner 400 mm inwards, then back out towards the wall it came from: it lands on the wall's inside.
+  const pts = before.coordinates.points;
+  const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  const p0 = pts[0];
+  const toScreen = (x: number, y: number) =>
+    page.evaluate(({ x, y }) => {
+      const v = window.__rfEditorDebug!.getView();
+      const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+      return { x: r.left + x * v.zoom + v.panX, y: r.top + y * v.zoom + v.panY };
+    }, { x, y });
+  const from = await toScreen(p0.x, p0.y);
+  const inward = await toScreen(p0.x + (cx - p0.x) * 0.3, p0.y + (cy - p0.y) * 0.3);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(inward.x, inward.y, { steps: 8 });
+  await page.mouse.up();
+  const moved = (await shapes(page)).find((s) => s.id === roomId) as unknown as { area: number; coordinates: { points: { x: number; y: number }[] } };
+  expect(moved.area).toBeLessThan(before.area);
+
+  // Back to near where it was: it snaps to the inner corner (the room's original corner, at the walls' inside).
+  const near = await toScreen(p0.x + (cx - p0.x) * 0.03, p0.y + (cy - p0.y) * 0.03);
+  const at = await toScreen(moved.coordinates.points[0].x, moved.coordinates.points[0].y);
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.mouse.move(near.x, near.y, { steps: 8 });
+  await page.mouse.up();
+  const snapped = (await shapes(page)).find((s) => s.id === roomId) as unknown as { area: number; coordinates: { points: { x: number; y: number }[] } };
+  const q = snapped.coordinates.points[0];
+  expect(Math.hypot(q.x - p0.x, q.y - p0.y)).toBeLessThan(1);
+
+  await page.getByTestId('import-question-shape-done').click();
+  await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
+});

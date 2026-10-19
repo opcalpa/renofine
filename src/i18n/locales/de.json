@@ -1977,6 +1977,11 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "reshape": "Die Form stimmt nicht",
+      "reshapeHint": "Der Raum bekommt Ecken zum Ziehen, falls die Zeichnung zu viel oder zu wenig erfasst hat.",
+      "shaping": "Zieh an den Ecken. Sie rasten an der Innenseite der Wände ein.",
+      "shapeDone": "Form fertig ›",
+      "shapeStep": "Form des Raums korrigieren",
       "forward": "Weiter ›",
       "forwardHint": "Weiter. Die Antwort bleibt, wie sie ist.",
       "chosenHint": "Die Art, die der Raum bekommen hat. Wähle eine andere, um sie zu ändern.",

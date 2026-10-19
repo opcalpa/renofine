@@ -13,6 +13,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { useEditorUiStore } from './state/uiStore';
+import { Button } from '@/components/ui/button';
+import { releaseRoomShape } from './roomShapeRelease';
 import { useFloorMapStore } from '../store';
 import { shapeBounds } from './geometry/bounds';
 import { answer, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
@@ -65,6 +67,8 @@ export function ImportQuestionsPanel() {
   const [streak, setStreak] = useState(0);
   const [given, setGiven] = useState<Record<number, Given>>({});
   const [ownName, setOwnName] = useState('');
+  /** "Formen är fel": the room has corner grips; the panel waits for "Klar med formen". */
+  const [shaping, setShaping] = useState(false);
 
   useEffect(() => {
     setIndex(0);
@@ -77,6 +81,7 @@ export function ImportQuestionsPanel() {
   const earlier = given[index];
 
   useEffect(() => {
+    setShaping(false);
     setOwnName(earlier?.name ?? '');
     // Only when the question changes: typing must not be overwritten by the stored answer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,6 +122,19 @@ export function ImportQuestionsPanel() {
   const back = () => {
     if (index > 0) setIndex(index - 1);
   };
+  const reshape = () => {
+    const store = useFloorMapStore.getState();
+    const room = store.shapes.find((s) => s.id === q?.shapeId);
+    if (!room) return;
+    if (!room.metadata?.manualShape) releaseRoomShape(room, t('floormap.importQuestions.shapeStep', 'Rätta rummets form'));
+    store.setSelectedShapeIds([room.id]);
+    setShaping(true);
+  };
+  const shapeDone = () => {
+    useFloorMapStore.getState().clearSelection();
+    setShaping(false);
+    next();
+  };
   // Back at an answered question: forward keeps the answer; "Hoppa över" would throw it away.
   const forward = () => next();
 
@@ -128,7 +146,8 @@ export function ImportQuestionsPanel() {
       if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         e.stopPropagation();
-        pick(q.choices[0].id);
+        if (shaping) shapeDone();
+        else pick(q.choices[0].id);
       }
     };
     window.addEventListener('keydown', onKey, true);
@@ -172,16 +191,27 @@ export function ImportQuestionsPanel() {
             <X className="h-4 w-4" />
           </button>
         </div>
-        {q.kind === 'room_name' && (
+        {q.kind === 'room_name' && !shaping && (
           <p className="-mt-1 mb-2 text-xs text-gray-500">
             {t('floormap.importQuestions.roomEffect', 'Namnet och sorten hamnar på rummet.')}
           </p>
+        )}
+        {shaping && (
+          <div className="flex items-center justify-between gap-3" data-testid="import-question-shaping">
+            <p className="text-xs text-gray-600">
+              {t('floormap.importQuestions.shaping', 'Dra i hörnen. De fäster mot väggarnas insida.')}
+            </p>
+            <Button size="sm" onClick={shapeDone} data-testid="import-question-shape-done">
+              {t('floormap.importQuestions.shapeDone', 'Klar med formen ›')}
+            </Button>
+          </div>
         )}
         {earlier?.skipped && (
           <p className="mb-2 text-xs text-gray-400" data-testid="import-question-skipped">
             {t('floormap.importQuestions.skipped', 'Du hoppade över den här.')}
           </p>
         )}
+        {!shaping && (
         <div className="flex flex-wrap items-center gap-1.5">
           {q.choices.map((c, i) => (
             <button
@@ -248,6 +278,18 @@ export function ImportQuestionsPanel() {
             </button>
           )}
         </div>
+        )}
+        {q.kind === 'room_name' && !shaping && (
+          <button
+            type="button"
+            onClick={reshape}
+            className="mt-2 text-xs text-gray-500 underline hover:text-gray-900"
+            data-testid="import-question-reshape"
+            title={t('floormap.importQuestions.reshapeHint', 'Rummet får hörn du kan dra, om ritningen tog med för mycket eller för lite.')}
+          >
+            {t('floormap.importQuestions.reshape', 'Formen är fel')}
+          </button>
+        )}
         {streak >= AGREED_IN_A_ROW && rest > 1 && (
           <button
             type="button"

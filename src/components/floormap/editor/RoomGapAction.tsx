@@ -14,6 +14,7 @@ import { execute } from './core/commands';
 import { undo } from './core/executor';
 import { isManualRoom, roomGap } from './geometry/roomGaps';
 import { fixRoomGap } from './roomGapFix';
+import { releaseRoomShape } from './roomShapeRelease';
 
 export function RoomGapAction({ room }: { room: FloorMapShape }) {
   const { t } = useTranslation();
@@ -23,17 +24,12 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
   const action = { label: t('common.undo', 'Ångra'), onClick: () => undo() };
   const setShape = (manual: boolean) => {
     const label = manual ? t('floormap.roomGap.release', 'Forma golvytan för hand') : t('floormap.roomGap.follow', 'Låt golvytan följa väggarna');
-    execute('shapes.update', {
-      label,
-      changes: [{
-        id: room.id,
-        updates: {
-          metadata: manual
-            ? { ...room.metadata, manualShape: true, boundToWalls: false, autoDetected: undefined, gapBridged: undefined }
-            : { ...room.metadata, manualShape: undefined, boundToWalls: true },
-        },
-      }],
-    });
+    if (manual) releaseRoomShape(room, label);
+    else
+      execute('shapes.update', {
+        label,
+        changes: [{ id: room.id, updates: { metadata: { ...room.metadata, manualShape: undefined, boundToWalls: true } } }],
+      });
     const now = useFloorMapStore.getState().shapes.find((s) => s.id === room.id);
     // Down at the bottom: at the top it lay over the room's own row, the thing it talks about.
     if (manual) toast.success(t('floormap.roomGap.released', 'Rummet har nu en egen form. Dra i hörnen.'), { action, position: 'bottom-center' });

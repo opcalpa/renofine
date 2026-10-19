@@ -1977,6 +1977,11 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "reshape": "La forma está mal",
+      "reshapeHint": "La habitación recibe esquinas que puedes arrastrar, si el plano tomó de más o de menos.",
+      "shaping": "Arrastra las esquinas. Se ajustan al interior de las paredes.",
+      "shapeDone": "Forma lista ›",
+      "shapeStep": "Corregir la forma de la habitación",
       "forward": "Siguiente ›",
       "forwardHint": "Seguir. La respuesta se queda como está.",
       "chosenHint": "El tipo que recibió la habitación. Elige otro para cambiarlo.",

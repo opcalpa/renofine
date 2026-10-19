@@ -3339,6 +3339,11 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "reshape": "The shape is wrong",
+      "reshapeHint": "The room gets corners you can drag, if the drawing took in too much or too little.",
+      "shaping": "Drag the corners. They snap to the inside of the walls.",
+      "shapeDone": "Done with the shape ›",
+      "shapeStep": "Correct the room’s shape",
       "forward": "Next ›",
       "forwardHint": "Go on. The answer stays as it is.",
       "chosenHint": "The kind the room got. Pick another to change it.",
