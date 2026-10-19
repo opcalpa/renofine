@@ -53,6 +53,11 @@ fröet som är smalare än en dörr (1 000 mm); fröets del behåller namnet, va
 hallar (18,6 och 34,1), Common Bathroom 0,7 → 8,9; s4 en hall på 2 m² vid badrumsdörren; säljplanerna oförändrade
 utom 07 (+1 hall 1,2 m²). Kvar: hallar som nås genom öppningar bredare än en dörr (s5:s korridor genom den öppna
 planen, s6:s vardagsdel) kräver ett "Hall"-frö från bildmodellen.
+**Natt 19 okt ~03:50, punkt 4 gjord:** kakel- och klinkerrutnätet tas bort ur bläcket innan rummen växer
+(`rasterPlan/floorGrid.ts`: tunt ≤ 2 px, rakt i axeln ≥ 5 px, minst fyra parallella på samma delning). 01 BADRUM 0,6 →
+4,5 m² (19 → 23 av 35), 03 BADRUM 0,4 → 5,3 och UTEPLATS 0,3 → 6,5 (42 → 62 av 54; övershoten är vardagsrummet som tar
+balkongen genom fönsterbandet, fanns förut), 07 får BADRUM 4,9 och KÖK 9,6 → 12,2 (55 → 64 av 89), Lazuli KÖK 7,8 →
+10,9. Övriga planer och skisserna ±4 m². Kvar: snedställt kakel (07:s vinklade WC), vinklade väggar i 07 läses dåligt.
 
 ---
 id: home-twin-from-drawings-2026-10-19
