@@ -141,3 +141,35 @@ test('Dela rum på ett rum utan väggar: linjen som slutar innanför kanten för
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await rooms()).length).toBe(before.length);
 });
+
+test('ett handformat rum visar Dela rum direkt, verktyget säger hur, och namnet stannar under etiketten (blind granskning 19 okt)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await center(page);
+  // An L: the long arm holds the area centroid, where the name is drawn.
+  const id = await page.evaluate((c) => {
+    const room = window.__rfEditorDebug!.execute('shape.add', {
+      shape: {
+        type: 'room',
+        name: 'Vardagsrum',
+        area: 20,
+        metadata: { manualShape: true },
+        coordinates: { points: [{ x: c.x - 300, y: c.y - 150 }, { x: c.x + 300, y: c.y - 150 }, { x: c.x + 300, y: c.y + 150 }, { x: c.x + 100, y: c.y + 150 }, { x: c.x + 100, y: c.y }, { x: c.x - 300, y: c.y }] },
+      },
+    }) as { id: string };
+    return room.id;
+  }, c);
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), id);
+  await page.getByTestId('room-split-start').click();
+  await expect(page.getByText('Klicka där linjen börjar och där den slutar')).toBeVisible();
+  // Cut off the left end of the long arm: the name stays on the bigger part around the centroid.
+  const a = await toScreen(page, c.x - 150, c.y - 140);
+  const b = await toScreen(page, c.x - 150, c.y - 10);
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.click(b.x, b.y);
+  await expect(page.getByText('Rummet är delat i två')).toBeVisible();
+  const named = await page.evaluate(() => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'room' && s.name === 'Vardagsrum')!.area ?? 0);
+  const others = await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room' && s.name !== 'Vardagsrum').map((s) => s.area ?? 0));
+  expect(others).toHaveLength(1);
+  expect(named).toBeGreaterThan(others[0]);
+});

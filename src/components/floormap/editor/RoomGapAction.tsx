@@ -1,5 +1,6 @@
 /**
- * In a selected room's bar: "Dela rum" (a room boundary from wall to wall),
+ * In a selected room's bar: "Dela rum" (a room boundary across the room, also
+ * one shaped by hand: it is cut on its own outline),
  * and for a room that does not follow its walls, the way to close its gap —
  * a slip is closed by growing the wall, a wider gap gets a room boundary
  * across it (room-boundaries-and-free-rooms, steps 1 and 3).
@@ -36,18 +37,33 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
     else if (now?.metadata?.boundToWalls) toast.success(t('floormap.roomGap.closed', 'Rummet följer nu väggarna'), { action });
     else toast.info(t('floormap.roomGap.followFailed', 'Inga slutna väggar runt rummet. Stäng glappet först.'), { action });
   };
+  const split = (
+    <button
+      type="button"
+      onClick={() => useFloorMapStore.getState().setActiveTool('room_split')}
+      className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+      title={t('floormap.roomSplit.hint', 'Klicka där linjen börjar och där den slutar, över rummet från kant till kant. Rummet blir två, utan att en vägg byggs.')}
+      data-testid="room-split-start"
+    >
+      <Scissors className="h-3.5 w-3.5" />
+      {t('floormap.roomSplit.button', 'Dela rum')}
+    </button>
+  );
   if (isManualRoom(room)) {
     return (
-      <button
-        type="button"
-        onClick={() => setShape(false)}
-        className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-        title={t('floormap.roomGap.followHint', 'Rummet tar formen av väggarna runt det igen.')}
-        data-testid="room-follow-walls"
-      >
-        <Waypoints className="h-3.5 w-3.5" />
-        {t('floormap.roomGap.follow', 'Låt golvytan följa väggarna')}
-      </button>
+      <>
+        {split}
+        <button
+          type="button"
+          onClick={() => setShape(false)}
+          className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+          title={t('floormap.roomGap.followHint', 'Rummet tar formen av väggarna runt det igen.')}
+          data-testid="room-follow-walls"
+        >
+          <Waypoints className="h-3.5 w-3.5" />
+          {t('floormap.roomGap.follow', 'Låt golvytan följa väggarna')}
+        </button>
+      </>
     );
   }
   const release = (
@@ -60,18 +76,6 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
     >
       <Spline className="h-3.5 w-3.5" />
       {t('floormap.roomGap.release', 'Forma golvytan för hand')}
-    </button>
-  );
-  const split = (
-    <button
-      type="button"
-      onClick={() => useFloorMapStore.getState().setActiveTool('room_split')}
-      className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-      title={t('floormap.roomSplit.hint', 'Klicka där linjen börjar och där den slutar, över rummet från kant till kant. Rummet blir två, utan att en vägg byggs.')}
-      data-testid="room-split-start"
-    >
-      <Scissors className="h-3.5 w-3.5" />
-      {t('floormap.roomSplit.button', 'Dela rum')}
     </button>
   );
   if (!gap) return <>{split}{release}</>;

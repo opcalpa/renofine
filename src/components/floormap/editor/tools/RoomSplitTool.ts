@@ -25,6 +25,7 @@ import { inheritedFloor } from '../geometry/roomReconciler';
 import { transaction } from '../core/executor';
 import { worldToMm } from '../core/units';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
+import { polygonCentroid } from '../../utils/floorZones';
 
 const REACH_PX = 10;
 
@@ -47,8 +48,8 @@ function splitFreeRoom(a: Point, b: Point): boolean {
     const chord = chordThrough(points, a, b);
     const halves = chord && splitAlong(points, chord);
     if (!chord || !halves) continue;
-    // The half holding the room's middle keeps the name, record and floor; the other is new.
-    const centre = { x: points.reduce((s, p) => s + p.x, 0) / points.length, y: points.reduce((s, p) => s + p.y, 0) / points.length };
+    // The half under the room's name keeps the name, record and floor; the other is new. The name sits at the area centroid.
+    const centre = polygonCentroid(points);
     const [h0, h1] = halves;
     const keepFirst = inside(centre, h0) || (!inside(centre, h1) && ringArea(h0) >= ringArea(h1));
     const [keep, other] = keepFirst ? [h0, h1] : [h1, h0];
@@ -92,7 +93,16 @@ export class RoomSplitTool extends BaseTool {
   private start: Point | null = null;
   private last: Point | null = null;
 
+  /** The page says how the tool works the moment it is picked (blind review 19 Oct: a cursor alone told nothing). */
+  activate(): void {
+    // At the top with the app's other notes: at the bottom it lay where the line is clicked to its end.
+    toast.info(i18n.t('floormap.roomSplit.hint', 'Klicka där linjen börjar och där den slutar, över rummet från kant till kant. Rummet blir två, utan att en vägg byggs.'), {
+      id: 'room-split-hint',
+    });
+  }
+
   deactivate(): void {
+    toast.dismiss('room-split-hint');
     this.start = null;
     this.last = null;
     useEditorUiStore.getState().setDraft([], null, null);
