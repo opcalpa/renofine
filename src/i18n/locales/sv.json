@@ -9690,9 +9690,10 @@
     "fillAboveNoneHint": "Raden har redan något ovanför, eller markeringen är inga köksskåp mot en vägg."
   },
   "sheets": {
-    "title": "Blad",
+    "trigger": "Visa: {{name}}",
+    "title": "Visa: välj vad ritningen ska visa",
     "custom": "Eget urval",
-    "all": "Alla lager",
+    "all": "Allt",
     "allHint": "Allt på en gång, för att rita",
     "plan": "Planritning",
     "planHint": "Väggar, öppningar, rum, inredning och möbler",

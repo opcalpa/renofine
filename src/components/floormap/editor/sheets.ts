@@ -43,7 +43,7 @@ export const SHEETS: Sheet[] = [
   {
     id: 'all',
     labelKey: 'sheets.all',
-    fallback: 'Alla lager',
+    fallback: 'Allt',
     hintKey: 'sheets.allHint',
     hintFallback: 'Allt på en gång, för att rita',
     hidden: [],

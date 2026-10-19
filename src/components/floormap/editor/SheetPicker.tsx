@@ -4,7 +4,7 @@
  * button names the sheet the switches match, or "Eget urval".
  */
 
-import { Check, Layers } from 'lucide-react';
+import { Check, Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -25,11 +25,11 @@ export const SheetPicker = () => {
           variant="ghost"
           size="sm"
           className="h-8 gap-1.5 px-2 text-xs text-muted-foreground"
-          title={t('sheets.title', 'Blad')}
+          title={t('sheets.title', 'Visa: välj vad ritningen ska visa')}
           data-testid="sheet-picker"
         >
-          <Layers className="h-4 w-4" />
-          <span className="max-md:hidden">{name}</span>
+          <Eye className="h-4 w-4" />
+          <span className="max-md:hidden">{t('sheets.trigger', 'Visa: {{name}}', { name })}</span>
         </Button>
       </DropdownMenuTrigger>
       {/* z above the demo banner (z-[59]), like the view settings */}

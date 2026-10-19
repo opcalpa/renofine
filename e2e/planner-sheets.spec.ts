@@ -17,7 +17,9 @@ async function pick(page: Page, id: string) {
 test('blad: Golv, Planritning och Eget urval över demots plan', async ({ page }) => {
   await openDemoPlanner(page);
   const picker = page.getByTestId('sheet-picker');
-  await expect(picker).toContainText('Alla lager');
+  // The sheet picker is "Visa", the Lager panel keeps its name: one word per idea (Carl 18 okt).
+  await expect(picker).toContainText('Visa: Allt');
+  await expect(page.getByText('Alla lager')).toHaveCount(0);
 
   await pick(page, 'floor');
   await expect(picker).toContainText('Golv');

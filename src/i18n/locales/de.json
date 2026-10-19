@@ -8818,9 +8818,10 @@
     "openUrl": "Link öffnen"
   },
   "sheets": {
-    "title": "Blatt",
+    "trigger": "Zeigen: {{name}}",
+    "title": "Zeigen: wähle, was die Zeichnung zeigt",
     "custom": "Eigene Auswahl",
-    "all": "Alle Ebenen",
+    "all": "Alles",
     "allHint": "Alles auf einmal, zum Zeichnen",
     "plan": "Grundriss",
     "planHint": "Wände, Öffnungen, Räume, Einbauten und Möbel",

@@ -8818,9 +8818,10 @@
     "openUrl": "Abrir el enlace"
   },
   "sheets": {
-    "title": "Plano",
+    "trigger": "Mostrar: {{name}}",
+    "title": "Mostrar: elige qué muestra el dibujo",
     "custom": "Selección propia",
-    "all": "Todas las capas",
+    "all": "Todo",
     "allHint": "Todo a la vez, para dibujar",
     "plan": "Planta",
     "planHint": "Paredes, aberturas, estancias, mobiliario fijo y muebles",

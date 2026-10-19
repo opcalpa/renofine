@@ -15839,6 +15839,9 @@ väggraden säger "Tjocklek [150] mm · Höjd [2400] mm". 8 delvis: Lager visar 
 objektet inte döpts om; "från golv"-fältet är bredare. 9 KLAR: tipset säger "pilen bredvid Yta, och sedan Ritning".
 Kvar: 3 (raden över markeringen), 5 (toasten över raden), 6 (hörngreppen under vägglinjen), 7 (namnbytet, väntar
 på Carl), 8 resten ("Rum 6" och "Planritning" i engelsk UI).
+**Natt 19 okt, 7 gjord (Carls beslut 18 okt 23):** bladväljaren i toppraden heter "Visa: Allt / Planritning / Golv /
+El & tak" med ett öga i stället för lagerikonen; rutan "Lager" behåller sitt namn. Alla fem språk ("Show:",
+"Zeigen:", "Afficher :", "Mostrar:"). e2e `planner-sheets`: "Visa: Allt" och ingen text "Alla lager". Golden 49/49.
 
 **Natt 19 okt, 3, 5, 6 och 8 gjorda:** (3) markeringsraden läggs under markeringen när den ovanför skulle täcka den
 (vägg vid överkanten), radbryts i stället för att gå utanför ritytan, och håller samma avstånd när den blivit två

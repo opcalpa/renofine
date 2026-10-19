@@ -8818,9 +8818,10 @@
     "openUrl": "Ouvrir le lien"
   },
   "sheets": {
-    "title": "Planche",
+    "trigger": "Afficher : {{name}}",
+    "title": "Afficher : choisis ce que montre le dessin",
     "custom": "Sélection libre",
-    "all": "Tous les calques",
+    "all": "Tout",
     "allHint": "Tout à la fois, pour dessiner",
     "plan": "Plan",
     "planHint": "Murs, ouvertures, pièces, aménagements et meubles",

@@ -9690,9 +9690,10 @@
     "fillAboveNoneHint": "The row already has something above it, or the selection is not kitchen units against a wall."
   },
   "sheets": {
-    "title": "Sheet",
+    "trigger": "Show: {{name}}",
+    "title": "Show: choose what the drawing shows",
     "custom": "Custom mix",
-    "all": "All layers",
+    "all": "Everything",
     "allHint": "Everything at once, for drawing",
     "plan": "Floor plan",
     "planHint": "Walls, openings, rooms, fittings and furniture",
