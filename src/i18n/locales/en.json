@@ -6011,7 +6011,8 @@
       "oven": "Oven",
       "cooktop": "Cooktop",
       "rangeHood": "Range Hood",
-      "sink": "Sink"
+      "sink": "Sink",
+      "pantry": "Pantry"
     },
     "plumbing": {
       "toilet": "Toilet",
@@ -6044,7 +6045,10 @@
       "wardrobe": "Wardrobe",
       "desk": "Desk",
       "tvBench": "TV bench",
-      "bookshelf": "Bookshelf"
+      "bookshelf": "Bookshelf",
+      "cupboard": "Cupboard",
+      "linen": "Linen cupboard",
+      "cleaning": "Broom cupboard"
     },
     "custom": {
       "box": "Board",
@@ -6060,7 +6064,12 @@
       "microwave": "MW",
       "wardrobe": "WR",
       "washer": "WM",
-      "dryer": "TD"
+      "dryer": "TD",
+      "cupboard": "C",
+      "linen": "L",
+      "cleaning": "BC",
+      "pantry": "P",
+      "tall": "TC"
     },
     "structure": {
       "pillar": "Column, round",

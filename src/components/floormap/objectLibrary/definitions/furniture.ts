@@ -97,6 +97,23 @@ export const WARDROBE: UnifiedObjectDefinition = grammarObject({
   tags: ['garderob', 'wardrobe', 'förvaring', 'sovrum', 'möbel'],
 });
 
+/** A full-height cupboard marked the way Swedish plans mark it, against a wall like a wardrobe. */
+const cupboard = (id: string, name: string, nameKey: string, code: 'cupboard' | 'linen' | 'cleaning', tags: string[]) =>
+  grammarObject({
+    id,
+    name,
+    nameKey,
+    category: 'furniture',
+    dimensions: { width: 600, height: 2100, depth: 600 },
+    grammar: { kind: 'cabinet', code },
+    wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+    tags: [...tags, 'skåp', 'förvaring'],
+  });
+
+export const CUPBOARD = cupboard('cupboard_tall', 'Skåp', 'objects.furniture.cupboard', 'cupboard', ['s', 'skåp', 'cupboard']);
+export const LINEN_CUPBOARD = cupboard('linen_cupboard', 'Linneskåp', 'objects.furniture.linen', 'linen', ['l', 'linneskåp', 'linen']);
+export const CLEANING_CUPBOARD = cupboard('cleaning_cupboard', 'Städskåp', 'objects.furniture.cleaning', 'cleaning', ['st', 'städskåp', 'städ', 'broom cupboard']);
+
 export const DESK: UnifiedObjectDefinition = grammarObject({
   id: 'furniture_desk',
   name: 'Skrivbord',
@@ -131,6 +148,9 @@ export const BOOKSHELF: UnifiedObjectDefinition = grammarObject({
 });
 
 export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
+  CUPBOARD,
+  LINEN_CUPBOARD,
+  CLEANING_CUPBOARD,
   BED_DOUBLE,
   BED_SINGLE,
   SOFA_3SEAT,

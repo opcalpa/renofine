@@ -6220,7 +6220,8 @@
       "oven": "Horno",
       "cooktop": "Placa de cocina",
       "rangeHood": "Campana extractora",
-      "sink": "Fregadero"
+      "sink": "Fregadero",
+      "pantry": "Despensa"
     },
     "plumbing": {
       "toilet": "Inodoro",
@@ -6253,7 +6254,10 @@
       "wardrobe": "Armario ropero",
       "desk": "Escritorio",
       "tvBench": "Mueble de TV",
-      "bookshelf": "Estantería"
+      "bookshelf": "Estantería",
+      "cupboard": "Armario",
+      "linen": "Armario de ropa blanca",
+      "cleaning": "Armario de limpieza"
     },
     "custom": {
       "box": "Tablero",
@@ -6268,7 +6272,12 @@
       "microwave": "MO",
       "wardrobe": "AR",
       "washer": "LA",
-      "dryer": "SE"
+      "dryer": "SE",
+      "cupboard": "A",
+      "linen": "R",
+      "cleaning": "L",
+      "pantry": "D",
+      "tall": "AC"
     },
     "structure": {
       "pillar": "Columna redonda",

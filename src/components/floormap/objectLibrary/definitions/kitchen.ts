@@ -55,9 +55,20 @@ export const TALL_CABINET: UnifiedObjectDefinition = grammarObject({
   nameKey: 'objects.kitchen.tallCabinet',
   category: 'kitchen',
   dimensions: { width: 600, height: 2200, depth: 600 },
-  grammar: { kind: 'cabinet' },
+  grammar: { kind: 'cabinet', code: 'tall' },
   wallBehavior: onWall(0),
-  tags: ['kök', 'skåp', 'högskåp', 'skafferi', 'tall cabinet', 'pantry', 'ikea'],
+  tags: ['kök', 'skåp', 'högskåp', 'hs', 'tall cabinet', 'ikea'],
+});
+
+export const PANTRY: UnifiedObjectDefinition = grammarObject({
+  id: 'pantry_cabinet',
+  name: 'Skafferi',
+  nameKey: 'objects.kitchen.pantry',
+  category: 'kitchen',
+  dimensions: { width: 600, height: 2200, depth: 600 },
+  grammar: { kind: 'cabinet', code: 'pantry' },
+  wallBehavior: onWall(0),
+  tags: ['kök', 'skafferi', 'sk', 'skåp', 'pantry', 'larder'],
 });
 
 export const REFRIGERATOR: UnifiedObjectDefinition = grammarObject({
@@ -141,6 +152,7 @@ export const KITCHEN_OBJECTS: UnifiedObjectDefinition[] = [
   BASE_CABINET,
   WALL_CABINET,
   TALL_CABINET,
+  PANTRY,
   REFRIGERATOR,
   FREEZER,
   DISHWASHER,

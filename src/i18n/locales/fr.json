@@ -6220,7 +6220,8 @@
       "oven": "Four",
       "cooktop": "Plaque de cuisson",
       "rangeHood": "Hotte",
-      "sink": "Évier"
+      "sink": "Évier",
+      "pantry": "Garde-manger"
     },
     "plumbing": {
       "toilet": "Toilettes",
@@ -6253,7 +6254,10 @@
       "wardrobe": "Armoire",
       "desk": "Bureau",
       "tvBench": "Meuble TV",
-      "bookshelf": "Bibliothèque"
+      "bookshelf": "Bibliothèque",
+      "cupboard": "Placard",
+      "linen": "Armoire à linge",
+      "cleaning": "Placard à balais"
     },
     "custom": {
       "box": "Panneau",
@@ -6268,7 +6272,12 @@
       "microwave": "MO",
       "wardrobe": "PL",
       "washer": "LL",
-      "dryer": "SL"
+      "dryer": "SL",
+      "cupboard": "P",
+      "linen": "L",
+      "cleaning": "M",
+      "pantry": "G",
+      "tall": "C"
     },
     "structure": {
       "pillar": "Colonne ronde",

@@ -6011,7 +6011,8 @@
       "oven": "Ugn",
       "cooktop": "Häll",
       "rangeHood": "Köksfläkt",
-      "sink": "Diskho"
+      "sink": "Diskho",
+      "pantry": "Skafferi"
     },
     "plumbing": {
       "toilet": "Toalett",
@@ -6044,7 +6045,10 @@
       "wardrobe": "Garderob",
       "desk": "Skrivbord",
       "tvBench": "TV-bänk",
-      "bookshelf": "Bokhylla"
+      "bookshelf": "Bokhylla",
+      "cupboard": "Skåp",
+      "linen": "Linneskåp",
+      "cleaning": "Städskåp"
     },
     "custom": {
       "box": "Skiva",
@@ -6060,7 +6064,12 @@
       "microwave": "MV",
       "wardrobe": "G",
       "washer": "TM",
-      "dryer": "TT"
+      "dryer": "TT",
+      "cupboard": "S",
+      "linen": "L",
+      "cleaning": "ST",
+      "pantry": "SK",
+      "tall": "HS"
     },
     "structure": {
       "pillar": "Pelare, rund",

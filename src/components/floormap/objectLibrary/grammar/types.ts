@@ -20,7 +20,13 @@ export type ObjectCode =
   | 'microwave'
   | 'wardrobe'
   | 'washer'
-  | 'dryer';
+  | 'dryer'
+  // Cupboards as Swedish plans mark them (S, L, ST, SK, HS; Ekonomifokus' list of plan symbols, 19 okt).
+  | 'cupboard'
+  | 'linen'
+  | 'cleaning'
+  | 'pantry'
+  | 'tall';
 
 export type GrammarSpec =
   /** Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. */

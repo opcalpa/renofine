@@ -6220,7 +6220,8 @@
       "oven": "Backofen",
       "cooktop": "Kochfeld",
       "rangeHood": "Dunstabzugshaube",
-      "sink": "Spüle"
+      "sink": "Spüle",
+      "pantry": "Vorratsschrank"
     },
     "plumbing": {
       "toilet": "Toilette",
@@ -6253,7 +6254,10 @@
       "wardrobe": "Kleiderschrank",
       "desk": "Schreibtisch",
       "tvBench": "TV-Bank",
-      "bookshelf": "Bücherregal"
+      "bookshelf": "Bücherregal",
+      "cupboard": "Schrank",
+      "linen": "Wäscheschrank",
+      "cleaning": "Putzschrank"
     },
     "custom": {
       "box": "Platte",
@@ -6268,7 +6272,12 @@
       "microwave": "MW",
       "wardrobe": "KL",
       "washer": "WM",
-      "dryer": "TR"
+      "dryer": "TR",
+      "cupboard": "S",
+      "linen": "W",
+      "cleaning": "P",
+      "pantry": "V",
+      "tall": "HS"
     },
     "structure": {
       "pillar": "Säule, rund",
