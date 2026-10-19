@@ -93,6 +93,14 @@ sammanslagen i main):
 kökssoffa, torktumlare/tvättpelare, mikrovågsugn, sänkt tak för downlights, golvvärme som golvegenskap.
 **Blind granskning:** ej körd (kräver Carls riktiga projekt) ⇒ Cowork-brief: "importera Furusundsgatan-planen, lägg på
 golv-, el- och väggvybladen och berätta vad du fick".
+**Natt 19 okt ~04:12, runda 2:** tvillingen 46 → **47 av 48**; väggvyerna 9/9 på rätt vägg (7/9 inom importens 8 %).
+(5) rev E-korridorens fejkdörr borta: en väggände som står i en tvärväggs tjocklek är ett T, aldrig en karm.
+(3) i ett rum med WC får en väggvy vara upp till 250 mm längre än planens sida (installationslådan), bara inne i det
+valda rummet. (2) rev E-badrummet BACKAT efter två försök: båda tog riktiga fönster på säljplanerna (09: 59 → 29).
+Rotorsaken: linjen 160 mm framför badrumsväggen är installationsväggen; felet är det falska fönstret på den, och en
+lösning måste skilja trapphus/schakt från terrasser. Säljplanerna i övrigt identiska (01 tappar en falsk öppning).
+Agentens mätskript för säljplanerna (rum, m², väggar, öppningar per plan) är inte committat; kandidat till
+`evals/run-sale-plans.mjs`.
 
 ---
 id: share-rfq-dialog-mobile-size

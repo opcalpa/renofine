@@ -547,6 +547,20 @@ function isLoose(walls: PlanWall[], self: PlanWall, p: Point): boolean {
   });
 }
 
+/** Does the end p of wall `self` lie inside another wall's band, that wall running across it? */
+export function inCrossingWall(walls: PlanWall[], self: PlanWall, p: Point): boolean {
+  const COS_60 = 0.5;
+  return walls.some((o) => {
+    if (o === self || angleCos(self, o) > COS_60) return false;
+    const L = len(o);
+    if (L < 1) return false;
+    const t = ((p.x - o.x1) * (o.x2 - o.x1) + (p.y - o.y1) * (o.y2 - o.y1)) / (L * L);
+    if (t <= 0 || t >= 1) return false;
+    const off = Math.abs((p.x - o.x1) * (o.y2 - o.y1) - (p.y - o.y1) * (o.x2 - o.x1)) / L;
+    return off <= o.thicknessMm / 2 + 30;
+  });
+}
+
 /** Widest gap in a wall line that is still an opening in that wall, not open floor. */
 const BRIDGE_GAP_MM = 1200;
 /** Narrower than this nobody walks through: the gap is filled with wall. */
@@ -585,6 +599,10 @@ function closeLineGaps(walls: PlanWall[]): { walls: PlanWall[]; passages: LineMm
         const side = Math.abs((b0.x - a0.x) * d.y - (b0.y - a0.y) * d.x);
         if (side > 30) continue;
         if (!isLoose(out, a, a1) || !isLoose(out, b, b0)) continue;
+        // An end standing in a crossing wall is a T, not a jamb: bridging from
+        // it runs the wall on across the next room (a partition carried over
+        // a corridor, along the dashes of a wall being torn down).
+        if (inCrossingWall(out, a, a1) || inCrossingWall(out, b, b0)) continue;
         if (gap >= PASSAGE_MIN_MM) passages.push({ x1: a1.x, y1: a1.y, x2: b0.x, y2: b0.y });
         out[i] = { x1: a0.x, y1: a0.y, x2: b1.x, y2: b1.y, thicknessMm: Math.max(a.thicknessMm, b.thicknessMm) };
         out.splice(j, 1);

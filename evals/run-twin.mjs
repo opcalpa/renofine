@@ -25,7 +25,8 @@ import { landFloorLayer } from '../src/lib/vectorPlan/floorLayer.ts';
 import { readElectrical } from '../src/lib/vectorPlan/symbols.ts';
 import { elHost } from '../src/lib/vectorPlan/fixtureWall.ts';
 import { findElevations } from '../src/lib/vectorPlan/elevations.ts';
-import { assignViews, wallFacing } from '../src/lib/vectorPlan/viewWalls.ts';
+import { assignViews, wallFacing, INSTALLATION_BOX_MM } from '../src/lib/vectorPlan/viewWalls.ts';
+import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
 
 const DIR = process.env.JOSSI_DIR ?? path.join(os.homedir(), 'PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar');
@@ -127,6 +128,11 @@ const doorAt = planned.openings
     const w = walls[o.wallIndex];
     return { at: { x: w.x1 + (w.x2 - w.x1) * o.t, y: w.y1 + (w.y2 - w.y1) * o.t } };
   });
+// Rooms with a toilet (as the importer places it): sheetWalls.ts forgives the installation box there.
+const kinds = classifyFixtures(base.plan.fixtures, rooms.map(() => undefined));
+const toiletRooms = new Set(base.plan.fixtures.filter((_, k) => kinds[k].kind === 'toilet').map((f) => f.room));
+let withinFit = 0, viewsJudged = 0;
+if (process.argv.includes("--pages")) console.log("  rum med WC:", [...toiletRooms].map((i) => names[i] ?? i).join(", "));
 const pages = rooms.flatMap((r, i) => {
   if (r.kind === 'balcony') return [];
   return wallPages(r.points, wallLines, 1).filter((p) => p.wallIds.length).map((p) => {
@@ -137,7 +143,7 @@ const pages = rooms.flatMap((r, i) => {
       const across = Math.abs((d.at.x - p.start.x) * -uy + (d.at.y - p.start.y) * ux);
       return along > 0 && along < L && across <= DOOR_REACH_MM;
     });
-    return { roomKey: String(i), room: names[i] ?? `rum ${i}`, lengthMm: L, direction: wallFacing(r.points[p.edgeIndex], r.points[(p.edgeIndex + 1) % r.points.length], r.points), door, start: p.start, end: p.end };
+    return { roomKey: String(i), room: names[i] ?? `rum ${i}`, lengthMm: L, direction: wallFacing(r.points[p.edgeIndex], r.points[(p.edgeIndex + 1) % r.points.length], r.points), door, slackMm: toiletRooms.has(i) ? INSTALLATION_BOX_MM : 0, start: p.start, end: p.end };
   });
 });
 console.log('\nVäggvyer (vyn → planens vägg)');
@@ -155,11 +161,14 @@ for (const sheet of [...new Set(facit.views.map((v) => v.sheet))]) {
     const fit = fits[views.indexOf(v)];
     // Right wall is the verdict; the length difference is said (the import offers the closest wall with it).
     const ok = !!fit && fit.page.room === w.room && w.wall.split('|').includes(fit.page.direction);
+    viewsJudged++;
+    if (ok && fit.off <= FIT_SHARE) withinFit++;
     const off = fit ? `${Math.round(fit.off * 100)} %${fit.off <= FIT_SHARE ? '' : ' > 8 %'}` : '';
     verdict('väggvy', w.name, ok, `${v.widthMm} mm → ${fit ? `${fit.page.room} ${fit.page.direction} ${Math.round(fit.spanMm)} mm (${off})` : '—'} · vill ${w.room} ${w.wall}`);
   });
 }
 
+console.log(`\nRätt vägg och inom importens 8 %: ${withinFit} av ${viewsJudged} vyer`);
 console.log('\nTvillingen');
 const groups = [...new Set(results.map((r) => r.group))];
 for (const g of groups) {
