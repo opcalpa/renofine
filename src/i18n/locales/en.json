@@ -2815,7 +2815,9 @@
       "appliance": "Appliance",
       "kitchenUnit": "Kitchen unit",
       "kitchenSink": "Kitchen sink",
-      "object": "Object"
+      "object": "Object",
+      "stair": "Stair",
+      "chimney": "Chimney"
     },
     "roomDescription": "Room Description",
     "loading3DView": "Loading 3D view...",
@@ -3259,7 +3261,11 @@
         "elTvOutlet": "TV sockets",
         "elTvOutletOutcome": "on the wall, shown in the wall view",
         "balconyNoDoor": "No balcony door on the drawing",
-        "balconyNoDoorOutcome": "add it where it is: Door in the tools, or switch a window to a balcony door"
+        "balconyNoDoorOutcome": "add it where it is: Door in the tools, or switch a window to a balcony door",
+        "fixture_stair": "Stairs",
+        "fixture_stairOutcome": "from the library, at the measured size, climbing the way the drawing shows",
+        "fixture_chimney": "Chimneys",
+        "fixture_chimneyOutcome": "from the library, at the measured size"
       },
       "beside": "The drawing does not match the plan you already have, so it lies beside it instead of on top.",
       "confirmStaged": "Add {{rooms}} rooms, see the walls first",

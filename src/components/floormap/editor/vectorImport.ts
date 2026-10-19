@@ -94,6 +94,8 @@ const OBJECT_FOR: Record<FixtureKind, string> = {
   appliance: 'imported_fixture',
   kitchen_unit: 'base_cabinet',
   kitchen_sink: 'kitchen_sink',
+  stair: 'structure_stair_straight',
+  chimney: 'structure_chimney',
   object: 'imported_fixture',
 };
 
@@ -499,11 +501,12 @@ function fixtureShapes(
     if (!def) return [];
     // The library's width runs along the object's own x axis: lay it along the
     // long side — except a wall-hung toilet's, which runs out from the wall.
-    const host = hostWall(f, at.planWalls);
+    // A building part read from its own drawing (a stair) comes at its own size and turn, on no wall.
+    const host = f.part ? null : hostWall(f, at.planWalls);
     const across = !host && f.rounded;
-    const width = host?.width ?? (across ? Math.min(f.w, f.h) : Math.max(f.w, f.h));
-    const depth = host?.depth ?? (across ? Math.max(f.w, f.h) : Math.min(f.w, f.h));
-    const rotation = across ? (f.rotationDeg + 90) % 180 : f.rotationDeg;
+    const width = f.part?.across ?? host?.width ?? (across ? Math.min(f.w, f.h) : Math.max(f.w, f.h));
+    const depth = f.part?.along ?? host?.depth ?? (across ? Math.max(f.w, f.h) : Math.min(f.w, f.h));
+    const rotation = f.part?.rotationDeg ?? (across ? (f.rotationDeg + 90) % 180 : f.rotationDeg);
     const built = buildObjectShape(def, { x: at.X(f.x), y: at.Y(f.y) }, rotation, at.planId, null, ++z);
     const shape = onWall(built, host, at.walls);
     return [{

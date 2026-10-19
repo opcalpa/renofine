@@ -19,6 +19,7 @@
 
 import type { DetectedRoom, Point } from './rooms.ts';
 import { findArches } from './fixtureArches.ts';
+import { findStairs } from './stairs.ts';
 
 export interface Fixture {
   /** Centre, mm (same page space as the rooms). */
@@ -46,6 +47,11 @@ export interface Fixture {
   drains: number;
   /** Two or more corners are curves: sanitary ware (a toilet bowl, a basin). Cabinets have square corners. */
   rounded: boolean;
+  /**
+   * A building part read from its own drawing, not a box: a stair flight (its width across, its run
+   * along, rotated to climb the way its arrow points) or a chimney. Placed at this size and turn.
+   */
+  part?: { kind: 'stair' | 'chimney'; across: number; along: number; rotationDeg: number };
 }
 
 export interface FixtureLine {
@@ -62,6 +68,8 @@ export interface FixtureInput {
   lines: FixtureLine[];
   /** Lines that are paired faces of a kept wall strip. */
   wallLines: Set<FixtureLine>;
+  /** Lines the hatch removal took out, for the stair finder only (PageLines.stairLines), mm. */
+  stairLines?: FixtureLine[];
   walls: { x1: number; y1: number; x2: number; y2: number; thicknessMm: number }[];
   /** Curves' end points, mm. */
   arcs: { x1: number; y1: number; x2: number; y2: number }[];
@@ -366,11 +374,11 @@ function inSwing(c: Point, doors: FixtureInput['doors'], arcs: FixtureInput['arc
  * touches — a kitchen run or a wardrobe often sits outside the traced floor,
  * whose outline stops at the cabinet fronts.
  */
-function roomOf(r: Rect, rooms: DetectedRoom[]): number {
+function roomOf(r: Rect, rooms: DetectedRoom[], reach = 50): number {
   const c = { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 };
   const inside = rooms.findIndex((rm) => insidePolygon(c, rm.points));
   if (inside >= 0) return inside;
-  const TOUCH = 50;
+  const TOUCH = reach;
   const samples = [
     { x: r.x0, y: r.y0 }, { x: r.x1, y: r.y0 }, { x: r.x0, y: r.y1 }, { x: r.x1, y: r.y1 },
     { x: c.x, y: r.y0 }, { x: c.x, y: r.y1 }, { x: r.x0, y: c.y }, { x: r.x1, y: c.y },
@@ -387,6 +395,9 @@ function roomOf(r: Rect, rooms: DetectedRoom[]): number {
   });
   return best;
 }
+
+/** A stair flight this close to a room is in the plan (a wall and a stairwell's landing away). */
+const STAIR_REACH = 1000;
 
 export function findFixtures(input: FixtureInput): Fixture[] {
   const { hs, vs } = splitAxes(input.lines);
@@ -420,6 +431,29 @@ export function findFixtures(input: FixtureInput): Fixture[] {
   });
 
   const out: Fixture[] = [];
+  // Stair flights first: their nosings close boxes the rectangle finder would take for cabinets.
+  const stairs = findStairs([...input.lines, ...(input.stairLines ?? [])]);
+  const inStair = (c: Point) => stairs.some((s) => {
+    const [hw, hh] = s.rotationDeg % 180 === 0 ? [s.across / 2, s.along / 2] : [s.along / 2, s.across / 2];
+    return Math.abs(c.x - s.x) <= hw && Math.abs(c.y - s.y) <= hh;
+  });
+  for (const s of stairs) {
+    const [hw, hh] = s.rotationDeg % 180 === 0 ? [s.across / 2, s.along / 2] : [s.along / 2, s.across / 2];
+    // A stairwell is seldom named: the flight belongs to the plan when it stands beside a room.
+    const room = roomOf({ x0: s.x - hw, y0: s.y - hh, x1: s.x + hw, y1: s.y + hh, layer: '', sides: [] }, input.rooms, STAIR_REACH);
+    if (room < 0) continue;
+    out.push({
+      x: s.x, y: s.y, w: 2 * hw, h: 2 * hh,
+      rotationDeg: hw >= hh ? 0 : 90,
+      layer: '',
+      room,
+      againstWall: false,
+      inner: false,
+      drains: 0,
+      rounded: false,
+      part: { kind: 'stair', across: s.across, along: s.along, rotationDeg: s.rotationDeg },
+    });
+  }
   const HAND = 150;
   const nearWall = (m: Point) =>
     input.walls.some((w) => distToSegment(m, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }) <= w.thicknessMm / 2 + HAND);
@@ -430,7 +464,7 @@ export function findFixtures(input: FixtureInput): Fixture[] {
     // Bigger than half the room is the room's own outline, not a fixture in it.
     if (w * h > 0.5 * input.rooms[room].areaMm2) continue;
     const c = { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 };
-    if (inSwing(c, input.doors, swingArcs)) continue;
+    if (inSwing(c, input.doors, swingArcs) || inStair(c)) continue;
     const poly = input.rooms[room].points;
     const mids = [{ x: c.x, y: r.y0 }, { x: c.x, y: r.y1 }, { x: r.x0, y: c.y }, { x: r.x1, y: c.y }];
     out.push({

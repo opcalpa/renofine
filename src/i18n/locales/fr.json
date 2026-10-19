@@ -1579,7 +1579,9 @@
       "appliance": "Électroménager",
       "kitchenUnit": "Meuble de cuisine",
       "kitchenSink": "Évier",
-      "object": "Objet"
+      "object": "Objet",
+      "stair": "Escalier",
+      "chimney": "Conduit de cheminée"
     },
     "addText": "Ajouter du texte",
     "circle": "Cercle",
@@ -1936,7 +1938,11 @@
         "elTvOutlet": "Prises TV",
         "elTvOutletOutcome": "au mur, visibles dans la vue murale",
         "balconyNoDoor": "Pas de porte-fenêtre sur le plan",
-        "balconyNoDoorOutcome": "ajoutez-la à sa place : Porte dans les outils, ou changez une fenêtre en porte-fenêtre"
+        "balconyNoDoorOutcome": "ajoutez-la à sa place : Porte dans les outils, ou changez une fenêtre en porte-fenêtre",
+        "fixture_stair": "Escaliers",
+        "fixture_stairOutcome": "depuis la bibliothèque, à la taille mesurée, montant comme sur le plan",
+        "fixture_chimney": "Conduits de cheminée",
+        "fixture_chimneyOutcome": "depuis la bibliothèque, à la taille mesurée"
       },
       "confirmStaged": "Ajouter {{rooms}} pièces, tu vois d'abord les murs",
       "underlaySkippedStaged": "Le dessin n'a pas pu être enregistré comme calque sous le plan. Les pièces sont ajoutées quand même.",

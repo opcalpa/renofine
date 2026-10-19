@@ -1579,7 +1579,9 @@
       "appliance": "Electrodoméstico",
       "kitchenUnit": "Mueble de cocina",
       "kitchenSink": "Fregadero",
-      "object": "Objeto"
+      "object": "Objeto",
+      "stair": "Escalera",
+      "chimney": "Chimenea"
     },
     "addText": "Agregar texto",
     "circle": "Círculo",
@@ -1936,7 +1938,11 @@
         "elTvOutlet": "Tomas de TV",
         "elTvOutletOutcome": "en la pared, visibles en la vista de pared",
         "balconyNoDoor": "No hay puerta de balcón en el plano",
-        "balconyNoDoorOutcome": "añádela donde está: Puerta en las herramientas, o cambia una ventana a puerta de balcón"
+        "balconyNoDoorOutcome": "añádela donde está: Puerta en las herramientas, o cambia una ventana a puerta de balcón",
+        "fixture_stair": "Escaleras",
+        "fixture_stairOutcome": "de la biblioteca, al tamaño medido, subiendo como indica el plano",
+        "fixture_chimney": "Chimeneas",
+        "fixture_chimneyOutcome": "de la biblioteca, al tamaño medido"
       },
       "confirmStaged": "Añadir {{rooms}} habitaciones, verás primero las paredes",
       "underlaySkippedStaged": "El dibujo no se pudo guardar como capa bajo el plano. Las habitaciones se añadieron igualmente.",

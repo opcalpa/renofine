@@ -71,6 +71,11 @@ export interface PageLines {
   curves?: CurvePiece[];
   /** Grey (or coloured) filled areas bigger than a dot. Absent on older callers. */
   fills?: FillRing[];
+  /**
+   * Straight lines the hatch removal took out (hatch.ts): a stair's nosings are short and close,
+   * like hatch, so they go with it. Kept here for the stair finder only (stairs.ts).
+   */
+  stairLines?: Segment[];
   /** Page size in points (1/72 inch), y pointing down like the canvas. */
   width: number;
   height: number;

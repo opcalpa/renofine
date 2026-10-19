@@ -107,7 +107,7 @@ async function pdfFixtures(file, picture, k, texts) {
   const mmPerPt = k * (DPI / 72);
   const rooms = picture.rooms.map((r) => ({ points: r.points, areaMm2: r.m2 * 1e6 }));
   const doors = picture.plan.doors.map((l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k }));
-  const fixtures = fixturesInRooms(lines.segments, lines.arcs, mmPerPt, vp, rooms, doors);
+  const fixtures = fixturesInRooms(lines.segments, lines.arcs, mmPerPt, lines, rooms, doors);
   const names = picture.rooms.map((r) => (r.unnamed ? undefined : r.name));
   return { fixtures, classes: classifyFixtures(fixtures, names, texts.map((t) => ({ text: t.text, x: t.x * k, y: t.y * k }))) };
 }

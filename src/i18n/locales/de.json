@@ -1579,7 +1579,9 @@
       "appliance": "Haushaltsgerät",
       "kitchenUnit": "Küchenmöbel",
       "kitchenSink": "Spüle",
-      "object": "Objekt"
+      "object": "Objekt",
+      "stair": "Treppe",
+      "chimney": "Schornstein"
     },
     "addText": "Text hinzufügen",
     "circle": "Kreis",
@@ -1936,7 +1938,11 @@
         "elTvOutlet": "Antennendosen",
         "elTvOutletOutcome": "an der Wand, sichtbar in der Wandansicht",
         "balconyNoDoor": "Keine Balkontür in der Zeichnung",
-        "balconyNoDoorOutcome": "füge sie dort ein, wo sie ist: Tür in den Werkzeugen, oder ein Fenster zur Balkontür machen"
+        "balconyNoDoorOutcome": "füge sie dort ein, wo sie ist: Tür in den Werkzeugen, oder ein Fenster zur Balkontür machen",
+        "fixture_stair": "Treppen",
+        "fixture_stairOutcome": "aus der Bibliothek, in gemessener Größe, aufwärts wie in der Zeichnung",
+        "fixture_chimney": "Schornsteine",
+        "fixture_chimneyOutcome": "aus der Bibliothek, in gemessener Größe"
       },
       "confirmStaged": "{{rooms}} Räume einfügen, die Wände siehst du zuerst",
       "underlaySkippedStaged": "Die Zeichnung konnte nicht als Ebene unter dem Plan gespeichert werden. Die Räume sind trotzdem eingefügt.",

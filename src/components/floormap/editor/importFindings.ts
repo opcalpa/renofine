@@ -80,7 +80,7 @@ const EL_ROWS: { kind: ElKind; key: string; label: string; outcome: string }[] =
 ];
 
 /** Fixed order of furnishing kinds: the ones the drawing named first, the unnamed last. */
-const FURNISHING_ORDER: FixtureKind[] = ['wardrobe', 'kitchen_unit', 'kitchen_sink', 'appliance', 'bathtub', 'toilet', 'basin', 'object'];
+const FURNISHING_ORDER: FixtureKind[] = ['wardrobe', 'kitchen_unit', 'kitchen_sink', 'appliance', 'bathtub', 'toilet', 'basin', 'stair', 'chimney', 'object'];
 
 const FIXTURE_KEY: Record<FixtureKind, string> = {
   wardrobe: 'wardrobe',
@@ -90,6 +90,8 @@ const FIXTURE_KEY: Record<FixtureKind, string> = {
   appliance: 'appliance',
   kitchen_unit: 'kitchenUnit',
   kitchen_sink: 'kitchenSink',
+  stair: 'stair',
+  chimney: 'chimney',
   object: 'object',
 };
 
@@ -101,6 +103,8 @@ const FIXTURE_LABEL: Record<FixtureKind, string> = {
   appliance: 'Vitvaror',
   kitchen_unit: 'Köksinredning',
   kitchen_sink: 'Diskhoar',
+  stair: 'Trappor',
+  chimney: 'Murstockar',
   object: 'Objekt utan namn',
 };
 

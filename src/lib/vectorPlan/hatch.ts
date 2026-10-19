@@ -103,6 +103,12 @@ export interface Unhatched {
 
 const isDot = (s: Segment) => !!s.loop && s.loop.w < DOT_PT && s.loop.h < DOT_PT;
 
+/** Within 3° of an axis: a stair's nosing can be one, a 45° hatch stroke never. */
+const axisAligned = (s: Segment) => {
+  const dx = Math.abs(s.x2 - s.x1), dy = Math.abs(s.y2 - s.y1);
+  return Math.min(dx, dy) <= 0.05 * Math.max(dx, dy);
+};
+
 const strokeKind = (s: Segment, len: number) =>
   `${Math.round(((Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI + 180) % 180)}|${Math.round(len)}`;
 
@@ -202,11 +208,13 @@ export function removeHatching(lines: PageLines): Unhatched {
 
   const boxes = new Map<number, HatchRegion & { x2: number; y2: number }>();
   const kept: Segment[] = [];
+  const stairLines: Segment[] = [];
   lines.segments.forEach((s, i) => {
     if (!isHatch[i] && !hatchLayers.has(s.layer)) {
       kept.push(s);
       return;
     }
+    if (!isDot(s) && !s.fillOnly && axisAligned(s)) stairLines.push(s);
     const c = cellOf(s);
     const id = c >= 0 ? label[c] : 0;
     if (!id) return;
@@ -239,7 +247,7 @@ export function removeHatching(lines: PageLines): Unhatched {
   });
   const areas = [...kindAreas(lines.segments, classes, lengths, W, H), ...fillAreas(lines)];
   return {
-    lines: { ...lines, segments: kept },
+    lines: { ...lines, segments: kept, stairLines },
     regions,
     areas,
     grid: { cell: CELL, cols: W, rows: H },

@@ -879,7 +879,7 @@ export function detectPlan(
   segments: Segment[],
   arcs: ArcEnds[],
   mmPerUnit: number,
-  page: { width: number; height: number },
+  page: { width: number; height: number; stairLines?: Segment[] },
   options: DetectOptions = {},
 ): DetectResult {
   const o = { ...DEFAULTS, ...options };
@@ -1021,6 +1021,7 @@ export function detectPlan(
   const fixtures = findFixtures({
     // A cabinet's dividers are often dashed: the joined dash runs are its sides.
     lines: [...lines.filter((l) => !dashes.has(l)), ...chains],
+    stairLines: (page.stairLines ?? []).map((s) => toLine(s, mmPerUnit)).filter((l): l is Line => l !== null),
     wallLines: new Set(found.flatMap((f) => [f.line, f.partner])),
     walls: strips,
     arcs: arcs.map((a) => ({ x1: a.x1 * mmPerUnit, y1: a.y1 * mmPerUnit, x2: a.x2 * mmPerUnit, y2: a.y2 * mmPerUnit })),
@@ -1062,7 +1063,7 @@ export function fixturesInRooms(
   segments: Segment[],
   arcs: ArcEnds[],
   mmPerUnit: number,
-  page: { width: number; height: number },
+  page: { width: number; height: number; stairLines?: Segment[] },
   rooms: DetectedRoom[],
   doors: { x1: number; y1: number; x2: number; y2: number }[] = [],
   options: DetectOptions = {},
@@ -1091,6 +1092,7 @@ export function fixturesInRooms(
   }
   return findFixtures({
     lines: [...lines.filter((l) => !dashes.has(l)), ...chains],
+    stairLines: (page.stairLines ?? []).map((s) => toLine(s, mmPerUnit)).filter((l): l is Line => l !== null),
     wallLines: new Set(found.flatMap((f) => [f.line, f.partner])),
     walls: found.map((f) => f.strip),
     arcs: arcs.map((a) => ({ x1: a.x1 * mmPerUnit, y1: a.y1 * mmPerUnit, x2: a.x2 * mmPerUnit, y2: a.y2 * mmPerUnit })),

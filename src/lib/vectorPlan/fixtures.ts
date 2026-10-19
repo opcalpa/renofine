@@ -14,7 +14,7 @@
 
 import type { Fixture } from './fixtureShapes.ts';
 
-export type FixtureKind = 'wardrobe' | 'bathtub' | 'basin' | 'toilet' | 'appliance' | 'kitchen_unit' | 'kitchen_sink' | 'object';
+export type FixtureKind = 'wardrobe' | 'bathtub' | 'basin' | 'toilet' | 'appliance' | 'kitchen_unit' | 'kitchen_sink' | 'stair' | 'chimney' | 'object';
 
 export interface FixtureClass {
   kind: FixtureKind;
@@ -35,6 +35,8 @@ const LABELS: Record<FixtureKind, string> = {
   appliance: 'Vitvara',
   kitchen_unit: 'Köksinredning',
   kitchen_sink: 'Diskho',
+  stair: 'Trappa',
+  chimney: 'Murstock',
   object: 'Objekt',
 };
 
@@ -46,6 +48,8 @@ const KEYS: Record<FixtureKind, string> = {
   appliance: 'appliance',
   kitchen_unit: 'kitchenUnit',
   kitchen_sink: 'kitchenSink',
+  stair: 'stair',
+  chimney: 'chimney',
   object: 'object',
 };
 
@@ -124,10 +128,12 @@ export interface FixtureContext {
 }
 
 export function classifyFixture(
-  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner' | 'drains' | 'rounded'>>,
+  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner' | 'drains' | 'rounded' | 'part'>>,
   roomName?: string,
   context: FixtureContext = {},
 ): FixtureClass {
+  // A building part was read from its own drawing (stairs.ts): what it is, is already known.
+  if (f.part) return as(f.part.kind, f.part.kind === 'stair' ? 'structure_stair_straight' : 'structure_chimney');
   const s = Math.min(f.w, f.h), l = Math.max(f.w, f.h);
   const named = roomKind(roomName);
   // A kitchen run outweighs a drain: the sink in it would otherwise make the kitchen a wet room.
