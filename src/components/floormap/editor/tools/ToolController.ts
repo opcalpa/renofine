@@ -263,7 +263,7 @@ export class ToolController {
     if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return false;
     if (target?.isContentEditable) return false;
     // Esc inside a dialog closes the dialog (panels with focus keep Cmd+D and the rest).
-    if (e.key === 'Escape' && target?.closest?.('[role="dialog"], [role="alertdialog"]')) return false;
+    if (e.key === 'Escape' && (useEditorUiStore.getState().shortcutsOpen || target?.closest?.('[role="dialog"], [role="alertdialog"]'))) return false;
 
     const store = useFloorMapStore.getState();
     const mod = e.metaKey || e.ctrlKey;

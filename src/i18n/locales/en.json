@@ -2734,6 +2734,8 @@
   },
   "floormap": {
     "shortcuts": {
+      "open": "Show keyboard shortcuts",
+      "wheelPan": "Move the plan",
       "tools": "Tools",
       "select": "Select and move",
       "wall": "Draw walls",

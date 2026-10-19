@@ -3,6 +3,7 @@
  * the tools), in the reader's language. Opened from the keyboard only, so it
  * never takes room on the toolbar.
  */
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useEditorUiStore } from './state/uiStore';
@@ -13,6 +14,16 @@ export function KeyboardShortcutsDialog() {
   const { t } = useTranslation();
   const open = useEditorUiStore((s) => s.shortcutsOpen);
   const setOpen = useEditorUiStore((s) => s.setShortcutsOpen);
+
+  // The planner listens to Esc on the window too; the dialog closes on it whichever handler runs first.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open, setOpen]);
 
   const groups: { title: string; rows: [string, string][] }[] = [
     {
@@ -33,7 +44,8 @@ export function KeyboardShortcutsDialog() {
       rows: [
         [t('floormap.shortcuts.spaceKey', 'Mellanslag + dra'), t('floormap.shortcuts.pan', 'Flytta planen')],
         [t('floormap.shortcuts.middleKey', 'Mittknappen + dra'), t('floormap.shortcuts.pan', 'Flytta planen')],
-        [t('floormap.shortcuts.wheelKey', 'Scrollhjulet'), t('floormap.shortcuts.wheel', 'Zooma där pekaren är')],
+        [t('floormap.shortcuts.wheelKey', 'Scrollhjulet'), t('floormap.shortcuts.wheelPan', 'Flytta planen')],
+        [`${MOD} + ${t('floormap.shortcuts.wheelKey', 'Scrollhjulet')}`, t('floormap.shortcuts.wheel', 'Zooma där pekaren är')],
         ['+  −', t('floormap.shortcuts.zoom', 'Zooma in och ut')],
         ['0', t('floormap.shortcuts.fit', 'Visa hela planen')],
       ],

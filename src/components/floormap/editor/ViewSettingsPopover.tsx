@@ -25,6 +25,7 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useMeasurement } from '@/contexts/MeasurementContext';
 import { useFloorMapStore } from '../store';
+import { useEditorUiStore } from './state/uiStore';
 
 const GRID_INTERVAL_OPTIONS = [
   { value: 50, labelKey: 'canvas.gridFine' },
@@ -183,6 +184,16 @@ export const ViewSettingsPopover = () => {
             </div>
           </div>
         </div>
+        <Separator className="my-3" />
+        <button
+          type="button"
+          className="flex w-full items-center justify-between text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => useEditorUiStore.getState().setShortcutsOpen(true)}
+          data-testid="view-settings-shortcuts"
+        >
+          {t('floormap.shortcuts.open', 'Visa kortkommandon')}
+          <kbd className="rounded border bg-gray-50 px-1.5 font-mono text-[11px]">?</kbd>
+        </button>
       </PopoverContent>
     </Popover>
   );

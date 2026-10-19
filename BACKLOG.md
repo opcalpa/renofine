@@ -11407,10 +11407,14 @@ resultatet på en vägg, vilket är när man bestämmer sig.
 
 ---
 id: vector-import-test-wall-view-grip-flake
-status: todo
+status: done
 priority: P3
 tags: [test, spaceplanner, bugfix, pelare-basal]
 created: 2026-10-11
+
+**Natt 19 okt:** 10 seriella körningar av hela `planner-vector-import` (20 tester) på main efter nattens ändringar:
+20/20 gröna, ingen omkörning. Stängt; öppnas igen om det faller.
+
 ---
 ## e2e `planner-vector-import` faller 2 av 3 på main: storleksgreppet i väggvyn hittas inte
 `e2e/planner-vector-import.spec.ts:186` (`findGrip('elev-resize-…')`). Mätt 2026-10-11: 2/3 fel på ren
@@ -13640,6 +13644,13 @@ Hittat på vägen: Esc inne i en dialog fångades av planeraren och stängde int
 e2e `planner-cad-basics` 2/2 (mittknappen med väggverktyget aktivt, zoomtangenterna, ?-dialogen), unit 370 (4 nya),
 golden 49/49 (ett första försök som lät dialoger äga alla tangenter tog Cmd+D från detaljpanelen: två röda, backat
 till bara Esc). Ej: hover-markering, snäppmarkörer med form, M-ombindning, markera likadana, täcksidor.
+**Blind granskning 19 okt (CAD-van):** rutor åt höger/vänster, mittknapp, mellanslag, + − 0 och ?-dialogen fungerade
+"precis som i AutoCAD". Rättat direkt: dialogen sa att scrollhjulet zoomar, men hjulet flyttar planen och Ctrl/⌘ +
+hjul zoomar; nu står båda raderna rätt. Kortkommandona gick bara att hitta via ?: nu finns "Visa kortkommandon ?"
+längst ned i Visning. Esc i dialogen fladdrade (planeraren tog tangenten före fokus hunnit in), dialogen lyssnar nu
+själv; e2e 10/10 i följd, golden 49/49. Öppet: Ctrl+hjul hoppade 64 → 800 % på ett syntetiskt steg (mät med riktig
+mus), ingen räknare "4 väggar markerade", pilen bredvid Yta bytte sida i stället för att öppna menyn första gången,
+rubriken under demofältet, tooltip "Markera (V)" hänger kvar efter W, rummen följer inte med i ⌘A/rutan.
 
 ---
 id: planner-user-test-2026-10-14

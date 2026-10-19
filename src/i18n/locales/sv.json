@@ -2093,6 +2093,8 @@
   },
   "floormap": {
     "shortcuts": {
+      "open": "Visa kortkommandon",
+      "wheelPan": "Flytta planen",
       "tools": "Verktyg",
       "select": "Markera och flytta",
       "wall": "Rita väggar",

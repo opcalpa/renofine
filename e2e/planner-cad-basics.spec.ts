@@ -48,4 +48,9 @@ test('+ och − zoomar, 0 visar hela planen, ? visar kortkommandona', async ({ p
   await expect(dialog).toContainText('Visa hela planen');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
+  // Blind review 19 okt: findable without knowing the key, and the wheel row tells the truth.
+  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-settings-shortcuts').click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Flytta planen');
 });
