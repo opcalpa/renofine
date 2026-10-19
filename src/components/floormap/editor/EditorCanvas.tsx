@@ -66,6 +66,10 @@ let demoNoticeShownThisVisit = false;
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
+/** A wheel delta this large is a mouse notch, not a pinch. */
+const WHEEL_NOTCH = 50;
+/** One mouse wheel notch zooms this much. */
+const WHEEL_STEP = 1.2;
 
 // v2 defaults wall dimensions ON (click-a-label editing depends on seeing
 // them) while the shared store default is off for v1's hover-tooltip model.
@@ -505,7 +509,10 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     if (!pointer) return;
 
     if (e.evt.ctrlKey || e.evt.metaKey) {
-      const scaleBy = Math.exp(-e.evt.deltaY * 0.01);
+      // A trackpad pinch sends small deltas and zooms smoothly; a mouse wheel notch (deltaY ≈ 100, or lines)
+      // is one step of ×1.2, not ×2.7 (blind review 19 okt: one notch went 64 → 800 %).
+      const notch = e.evt.deltaMode !== 0 || Math.abs(e.evt.deltaY) >= WHEEL_NOTCH;
+      const scaleBy = notch ? (e.evt.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP) : Math.exp(-e.evt.deltaY * 0.01);
       const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * scaleBy));
       const worldX = (pointer.x - panX) / zoom;
       const worldY = (pointer.y - panY) / zoom;

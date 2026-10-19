@@ -54,3 +54,17 @@ test('+ och − zoomar, 0 visar hela planen, ? visar kortkommandona', async ({ p
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Flytta planen');
 });
+
+test('ett hack på mushjulet med Ctrl zoomar ett lagom steg, inte till max', async ({ page }) => {
+  await openDemoPlanner(page);
+  const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const start = (await view(page)).zoom;
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await expect.poll(async () => (await view(page)).zoom).not.toBe(start);
+  const ratio = (await view(page)).zoom / start;
+  expect(ratio).toBeGreaterThan(1.1);
+  expect(ratio).toBeLessThan(1.3);
+});

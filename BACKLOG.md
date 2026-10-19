@@ -13665,6 +13665,9 @@ längst ned i Visning. Esc i dialogen fladdrade (planeraren tog tangenten före 
 själv; e2e 10/10 i följd, golden 49/49. Öppet: Ctrl+hjul hoppade 64 → 800 % på ett syntetiskt steg (mät med riktig
 mus), ingen räknare "4 väggar markerade", pilen bredvid Yta bytte sida i stället för att öppna menyn första gången,
 rubriken under demofältet, tooltip "Markera (V)" hänger kvar efter W, rummen följer inte med i ⌘A/rutan.
+**Natt 19 okt ~04:35:** Ctrl/⌘ + mushjul: ett hack (deltaY ≥ 50 eller rader) är ett steg ×1,2, styrplattans nyp zoomar
+mjukt som förut; förut gav ett hack ×2,7 (64 → 800 % på två). e2e mäter kvoten 1,1–1,3. Pilen bredvid Yta: rättad
+(a44c25a6). Golden 49/49.
 
 ---
 id: planner-user-test-2026-10-14
