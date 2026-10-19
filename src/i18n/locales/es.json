@@ -8814,7 +8814,10 @@
         "patch": "Reparación donde se quita una pared o un armario",
         "matching": "Suelo nuevo a juego con el resto"
       }
-    }
+    },
+    "renameHint": "Haz clic para cambiar el nombre",
+    "namePlaceholder": "Nombre de la habitación",
+    "renameSaveError": "El nombre cambió en el plano pero no en la lista de habitaciones"
   },
   "arrange": {
     "alignLeft": "Mismo borde izquierdo",

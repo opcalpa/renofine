@@ -9624,7 +9624,10 @@
     "alongWall": "Along the longest wall",
     "acrossWall": "Across",
     "border": "Frieze along the walls",
-    "colour": "Floor colour"
+    "colour": "Floor colour",
+    "renameHint": "Click to rename",
+    "namePlaceholder": "Room name",
+    "renameSaveError": "The name changed on the drawing but not in the room list"
   },
   "multiDetails": {
     "mixed": "mixed",

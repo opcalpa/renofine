@@ -8814,7 +8814,10 @@
         "patch": "Ausbesserung, wo Wand oder Schrank entfernt wird",
         "matching": "Neuer Boden passend zum Rest"
       }
-    }
+    },
+    "renameHint": "Klicken zum Umbenennen",
+    "namePlaceholder": "Name des Raums",
+    "renameSaveError": "Der Name wurde in der Zeichnung geändert, aber nicht in der Raumliste"
   },
   "arrange": {
     "alignLeft": "Gleiche linke Kante",

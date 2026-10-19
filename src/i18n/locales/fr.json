@@ -8814,7 +8814,10 @@
         "patch": "Raccord là où un mur ou un placard est retiré",
         "matching": "Nouveau sol assorti au reste"
       }
-    }
+    },
+    "renameHint": "Cliquer pour renommer",
+    "namePlaceholder": "Nom de la pièce",
+    "renameSaveError": "Le nom a changé sur le plan mais pas dans la liste des pièces"
   },
   "arrange": {
     "alignLeft": "Même bord gauche",

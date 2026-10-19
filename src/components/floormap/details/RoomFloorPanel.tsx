@@ -10,12 +10,13 @@
  * floor_spec / wall_spec. Zones live on the drawing only.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ListChecks, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Json } from '@/integrations/supabase/types';
+import { supabase } from '@/integrations/supabase/client';
 import { useSidePanel } from '@/lib/sidePanel';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape, FloorState, FloorZone } from '../types';
@@ -27,7 +28,7 @@ import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
-import { ROOM_TYPES, roomTypeOf, type RoomType } from '../utils/roomType';
+import { ROOM_TYPES, roomTypeFromName, roomTypeOf, type RoomType } from '../utils/roomType';
 import { roomRules } from '../utils/roomRules';
 import { BalconyRailingOffer } from './BalconyRailingOffer';
 import { PaintPicker } from './PaintPicker';
@@ -72,6 +73,9 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
   }, [id, selectedIds]);
 
   useSidePanel(!!room);
+  // The title is the name: a click on it renames the room right there.
+  const [editingName, setEditingName] = useState(false);
+  useEffect(() => setEditingName(false), [id, zoneId]);
   // A zone just drawn has no floor yet: its material is what you came for.
   const { openId, toggle } = useOpenRow(`${id}:${zoneId}`, zone && !zone.material ? 'floor-material' : null);
 
@@ -118,6 +122,20 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
   };
 
   const roomName = room.name?.trim() || null;
+  const saveName = (typed: string) => {
+    setEditingName(false);
+    const name = typed.trim();
+    if (!name || name === roomName) return;
+    // A name that tells a type ("Badrum") decides the type again; one that does not keeps it (as the naming dialog does).
+    update({ name, metadata: { ...room.metadata, roomType: roomTypeFromName(name) ? undefined : room.metadata?.roomType } });
+    if (!room.roomId) return;
+    void supabase.from('rooms').update({ name }).eq('id', room.roomId).then(({ error }) => {
+      if (error) {
+        console.error('Renaming the room row failed:', error);
+        toast.error(t('floorDetails.renameSaveError', 'Namnet ändrades på ritningen men inte i rumslistan'));
+      }
+    });
+  };
   const wallChipName = (hex: string | null | undefined) => {
     const chip = wallPaintChip(hex ?? null);
     return chip ? t(chip.labelKey, chip.fallback) : hex ?? null;
@@ -295,9 +313,41 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
           <Swatch {...headerSwatch} />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className={cn('truncate text-base font-semibold', zone || roomName ? 'text-gray-900' : 'text-gray-400')} data-testid="room-floor-title">
-            {title}
-          </h3>
+          {editingName ? (
+            <input
+              autoFocus
+              defaultValue={roomName ?? ''}
+              placeholder={t('floorDetails.namePlaceholder', 'Rummets namn')}
+              aria-label={t('floorDetails.rename', 'Byt namn')}
+              onFocus={(e) => e.currentTarget.select()}
+              onBlur={(e) => saveName(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur();
+                if (e.key === 'Escape') {
+                  e.currentTarget.value = roomName ?? '';
+                  setEditingName(false);
+                }
+              }}
+              className="-mx-1 w-full rounded border px-1 text-base font-semibold text-gray-900 outline-none focus:border-gray-400"
+              data-testid="room-floor-title-input"
+            />
+          ) : (
+            <h3 className={cn('truncate text-base font-semibold', zone || roomName ? 'text-gray-900' : 'text-gray-400')} data-testid="room-floor-title">
+              {!zone && !disabled ? (
+                <button
+                  type="button"
+                  onClick={() => setEditingName(true)}
+                  title={t('floorDetails.renameHint', 'Klicka för att byta namn')}
+                  className="max-w-full truncate rounded text-left hover:underline hover:decoration-gray-300 hover:underline-offset-4"
+                  data-testid="room-floor-title-edit"
+                >
+                  {title}
+                </button>
+              ) : (
+                title
+              )}
+            </h3>
+          )}
           {subtitle && <p className="text-xs text-gray-500">{subtitle}</p>}
         </div>
         <button

@@ -9624,7 +9624,10 @@
     "alongWall": "Längs längsta väggen",
     "acrossWall": "Tvärs",
     "border": "Fris längs väggarna",
-    "colour": "Golvets färg"
+    "colour": "Golvets färg",
+    "renameHint": "Klicka för att byta namn",
+    "namePlaceholder": "Rummets namn",
+    "renameSaveError": "Namnet ändrades på ritningen men inte i rumslistan"
   },
   "multiDetails": {
     "mixed": "blandat",
