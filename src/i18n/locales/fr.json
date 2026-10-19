@@ -2131,7 +2131,12 @@
       "floorIn": "{{material}} dans {{room}}"
     },
     "pictureImport": {
-      "openings": "Dans les murs : {{doors}} portes et {{windows}} fenêtres."
+      "openings": "Dans les murs : {{doors}} portes et {{windows}} fenêtres.",
+      "scaleGiven": "Les mesures suivent la surface que vous avez saisie.",
+      "scaleAsk": "L'image n'indique pas la surface du logement : sans surface ci-dessous, les mesures sont estimées.",
+      "areaLabel": "Quelle est la surface du logement ?",
+      "areaPlaceholder": "ex. 112",
+      "areaHint": "Dans l'annonce. Les mesures seront alors justes."
     }
   },
   "heating": {

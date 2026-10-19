@@ -2850,7 +2850,12 @@
       "found": "Som bild hittar jag {{count}} rum: {{names}}.",
       "rough": "Väggarna blir ungefärliga, ett förslag att justera.",
       "confirm": "Lägg in {{count}} rum som förslag",
-      "openings": "I väggarna: {{doors}} dörrar och {{windows}} fönster."
+      "openings": "I väggarna: {{doors}} dörrar och {{windows}} fönster.",
+      "scaleGiven": "Måtten följer bostadens yta som du skrev.",
+      "scaleAsk": "Bilden säger inte hur stor bostaden är, så måtten blir gissade om du inte skriver ytan nedan.",
+      "areaLabel": "Hur stor är bostaden?",
+      "areaPlaceholder": "t.ex. 112",
+      "areaHint": "Står i annonsen. Då stämmer måtten."
     },
     "fileDrop": {
       "notDrawings": "{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.",

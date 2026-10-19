@@ -42,7 +42,8 @@ test('en mäklarbild läses som rum av Renofine, och förslaget läggs in med de
   await expect(suggestion).toBeVisible({ timeout: 20000 });
   expect(askedAs).toBe('picture');
   await expect(suggestion).toContainText('3 rum');
-  await expect(suggestion).toContainText('Måtten är gissade');
+  await expect(suggestion).toContainText('måtten blir gissade');
+  await expect(suggestion.getByTestId('picture-import-area')).toBeVisible();
 
   // The first-time user clicks the one primary button.
   const primary = steps.locator('button.bg-primary');
@@ -56,4 +57,43 @@ test('en mäklarbild läses som rum av Renofine, och förslaget läggs in med de
   // The picture lies under its rooms once: the layer placed on upload gave way to the import's own.
   const layers = await page.evaluate(() => window.__rfEditorDebug?.getShapes().filter((s) => s.type === 'image').length ?? 0);
   expect(layers).toBe(1);
+});
+
+test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', async ({ page }) => {
+  await page.route('**/storage/v1/object/project-files/**', (route) =>
+    route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 403, body: '{"error":"e2e: not stored"}' })
+  );
+  await page.route('**/functions/v1/read-plan-names', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ names: NAMES }) }));
+  await page.route('**/functions/v1/process-floorplan', (route) => route.abort());
+
+  await openDemoPlanner(page, { blank: true });
+  await clearPlan(page);
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles(PICTURE);
+  const steps = page.getByTestId('layer-next-steps');
+  await expect(steps).toBeVisible({ timeout: 20000 });
+  await steps.getByTestId('layer-step-trace').click();
+  const suggestion = steps.getByTestId('picture-suggestion');
+  await expect(suggestion).toBeVisible({ timeout: 20000 });
+
+  await suggestion.getByTestId('picture-import-area').fill('60');
+  await expect(suggestion).toContainText('bostadens yta som du skrev');
+  if (process.env.RF_SHOTS) await steps.screenshot({ path: `${process.env.RF_SHOTS}/picture-area.png` });
+  await steps.locator('button.bg-primary').click();
+
+  const m2 = async () =>
+    page.evaluate(() => {
+      // World units are pixels at the plan's scale: area in m² = units² / pixelsPerMm² / 1e6.
+      const ppm = (window.__rfEditorDebug?.getScale() as { pixelsPerMm?: number } | undefined)?.pixelsPerMm ?? 1;
+      return (window.__rfEditorDebug?.getShapes() ?? [])
+        .filter((s) => s.type === 'room')
+        .reduce((sum, s) => {
+          const p = (s.coordinates as { points?: { x: number; y: number }[] }).points ?? [];
+          let a = 0;
+          for (let i = 0; i < p.length; i++) a += p[i].x * p[(i + 1) % p.length].y - p[(i + 1) % p.length].x * p[i].y;
+          return sum + Math.abs(a) / 2 / (ppm * ppm) / 1e6;
+        }, 0);
+    });
+  await expect.poll(m2, { timeout: 15000 }).toBeGreaterThan(50);
+  expect(await m2()).toBeLessThan(70);
 });

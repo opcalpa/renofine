@@ -55,6 +55,11 @@ export interface PictureCandidate {
   namedIndoor: number;
   /** Named rooms far from the area written in them on the sheet. */
   roomMisses: number;
+  /**
+   * The same picture read again with the home's area the person gives (a broker's picture states
+   * none, so its scale is guessed). Same names, no new model call; null when no home is read then.
+   */
+  withTotalM2?: (m2: number) => PictureCandidate | null;
 }
 
 interface Decoded {
@@ -132,16 +137,20 @@ export async function readImageAsPicture(file: Blob, fileName: string): Promise<
   if (!labels) return null;
   const seeds = seedsFromTexts(labels, img.width, img.height, { listed: true });
   if (seeds.length < 2) return null;
-  const picture = readPicturePlan(img, seeds, { totalM2: totalM2FromTexts([...labels.map((l) => l.text), fileName]) });
   // A broker's picture draws its chimney as a black block in the walls: the library's chimney there.
   const gray = toGray(img);
   const thr = otsu(gray);
   const ink = new Uint8Array(gray.length);
   for (let i = 0; i < gray.length; i++) ink[i] = gray[i] < thr ? 1 : 0;
   const blocks = solidBlocks(ink, gray, img.width, img.height);
-  return candidateOf(img, picture, seeds, 1, (rooms, _doors, k) =>
-    chimneyFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k })), rooms),
-  );
+  const read = (totalM2: number | null): PictureCandidate | null => {
+    const picture = readPicturePlan(img, seeds, { totalM2 });
+    const found = candidateOf(img, picture, seeds, 1, (rooms, _doors, k) =>
+      chimneyFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k })), rooms),
+    );
+    return found && { ...found, withTotalM2: (m2: number) => read(m2) };
+  };
+  return read(totalM2FromTexts([...labels.map((l) => l.text), fileName]));
 }
 
 /** The room names the vision model reads on the picture, where they sit in the decoded picture's pixels. */

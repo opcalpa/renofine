@@ -2131,7 +2131,12 @@
       "floorIn": "{{material}} in {{room}}"
     },
     "pictureImport": {
-      "openings": "In den Wänden: {{doors}} Türen und {{windows}} Fenster."
+      "openings": "In den Wänden: {{doors}} Türen und {{windows}} Fenster.",
+      "scaleGiven": "Die Maße folgen der Wohnfläche, die du eingegeben hast.",
+      "scaleAsk": "Das Bild sagt nicht, wie groß die Wohnung ist; ohne Fläche unten sind die Maße geschätzt.",
+      "areaLabel": "Wie groß ist die Wohnung?",
+      "areaPlaceholder": "z. B. 112",
+      "areaHint": "Steht in der Anzeige. Dann stimmen die Maße."
     }
   },
   "heating": {

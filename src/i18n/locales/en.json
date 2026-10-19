@@ -3491,7 +3491,12 @@
       "found": "As a picture I find {{count}} rooms: {{names}}.",
       "rough": "The walls are approximate, a suggestion to adjust.",
       "confirm": "Add {{count}} rooms as a suggestion",
-      "openings": "In the walls: {{doors}} doors and {{windows}} windows."
+      "openings": "In the walls: {{doors}} doors and {{windows}} windows.",
+      "scaleGiven": "The measurements follow the home size you entered.",
+      "scaleAsk": "The picture doesn't say how big the home is, so the measurements are a guess unless you enter its area below.",
+      "areaLabel": "How big is the home?",
+      "areaPlaceholder": "e.g. 112",
+      "areaHint": "In the listing. Then the measurements are right."
     },
     "fileDrop": {
       "notDrawings": "{{count}} files are not drawings or pictures and were not added. Drop them on another tab in the project to keep them in Files.",
