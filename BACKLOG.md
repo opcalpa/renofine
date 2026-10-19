@@ -16388,6 +16388,23 @@ Layout (1) och berätta vad sovrummet mot balkongen blev".
   en linje över glas; `uiStore.importPreview`, satt av `stageVectorImport` (vektor och bild), släckt när rummen besvaras.
   Texterna `importStages.roomsAskWalls` + `roomsWrong` i fem språk. Prövat i appen med Layout (1): balkongen eget utrymme,
   väggarna syns i rumssteget. Golden 49/49, importens e2e 18/18.
+**Blind granskning 19 okt eftermiddag (Layout (1), förstagångsanvändare, ingen kod):** målet nått: Rum 3 5,5 m² och
+balkongen 2,9 m² som två utrymmen, rummet slutar vid fönsterväggens insida; Dela rum delade vardagsrum/kök med rätt
+golvyta (139,3 m² före och efter). Rättat direkt (0f98bb99): Dela rum syntes inte på ett handformat rum (fanns först efter
+"Inga slutna väggar…"), verktyget gav ingen instruktion, namnet hamnade på fel halva. Öppet, i fyndordning:
+- S **En vägg ritad tvärs över ett fritt rum skapar ett nytt rum OVANPÅ det gamla** (Rum 17, 18,1 m², limegrön fyllning)
+  och golvytan räknas dubbelt (139,3 → 157,5 m²). Reconcilern ska dela det fria rummet som Dela rum gör, eller låta bli.
+- S Stora svarta väggmassor under köksbänken och i ritningens legend/trappa nere till höger efter väggsteget.
+- M "Formen är fel" i importfrågan sätter `manualShape` även när man klickar Klar utan att ändra något.
+- M Rumsnumren hoppar ("11 rum" men Rum 17/18); korridoren blev Rum 7 (2,3 m², tvättnischen) + Rum 17 (10,3 m²) i
+  väggsteget; Hall 1 och korridoren frågades aldrig om namn.
+- M Namnförslag: "Hall" för två sovrum, "Kök" för vardagsrummet.
+- M Rum 1 har en tunn spik ned i korridoren; badrummets kontur under väggen ovanför badkaret, sned underkant.
+- M Måttetiketter staplas på varandra ("2 386 02 mm"); "Balkong 2"-etiketten ligger på en väggstump och en dörrbåge.
+- M Språkblandning: "Rum 18" i panelen, "Room 18" på ritytan (engelsk webbläsare).
+- L Vägen in: "Planning"-fliken finns inte, tipset säger "Drawing" men menyn "Floor Plan"; "Ladda upp en ritning" är bara
+  en ikon; AI-rutan säger att namnen inte gick att läsa fast ritningen har VARDAGSRUM/KÖK (det är linjer, inte text).
+- L Importen i demot hamnar bredvid demots lägenhet och golvytan blir 139 m² mot dialogens 88.
 
 ---
 id: picture-trace-gpt-boxes-killinge-2026-10-19
