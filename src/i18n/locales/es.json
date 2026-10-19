@@ -2136,7 +2136,8 @@
       "scaleAsk": "La imagen no dice cuánto mide la vivienda; sin la superficie abajo, las medidas son estimadas.",
       "areaLabel": "¿Cuánto mide la vivienda?",
       "areaPlaceholder": "p. ej. 112",
-      "areaHint": "Está en el anuncio. Así las medidas son correctas."
+      "areaHint": "Está en el anuncio. Así las medidas son correctas.",
+      "areaKept": "La vivienda quedó en ≈ {{boa}} m² útiles (escribiste {{given}} m²)."
     }
   },
   "heating": {

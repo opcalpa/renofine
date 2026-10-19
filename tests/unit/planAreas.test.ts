@@ -49,3 +49,9 @@ test('a chosen type wins over the name', () => {
   assert.equal(areas.outdoorRooms, 0);
   assert.equal(areas.floorM2, 24);
 });
+
+test('a garage, a boiler room and an attic are biarea by their name; a vindsrum is lived in (blind review 19 okt)', () => {
+  const a = planAreas([room('Sovrum', 12), room('Garage', 22), room('Pannrum', 6), room('Kattvind', 4), room('Vindsrum', 10)], null);
+  assert.equal(a.biaM2, 32);
+  assert.equal(a.boaM2, 22);
+});

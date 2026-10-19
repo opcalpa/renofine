@@ -13,14 +13,15 @@
  * ceiling heights per spot, hence "estimated".
  *
  * Which room counts where is the room type's rule (`roomRules`): a balcony is
- * outdoor area, a storeroom sharing no wall with the home's rooms is biarea.
+ * outdoor area, a storeroom sharing no wall with the home's rooms is biarea, and a garage,
+ * boiler room or attic is biarea by its name (`isSecondaryAreaName`).
  */
 
 import type { FloorMapShape, LineCoordinates } from '../types';
 import { getWallGraph } from '../editor/geometry/wallGraph';
 import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { worldToMm } from '../editor/core/units';
-import { roomTypeOf } from './roomType';
+import { isSecondaryAreaName, roomTypeOf } from './roomType';
 import { roomRules, type AreaKind } from './roomRules';
 
 export interface PlanAreas {
@@ -92,7 +93,8 @@ function areaKinds(
 ): Map<string, AreaKind> {
   const rules = new Map(drawn.map((r) => [r.id, roomRules(roomTypeOf(r, shapes).type)]));
   const kinds = new Map(drawn.map((r) => [r.id, rules.get(r.id)!.area]));
-  const maybeBia = drawn.filter((r) => rules.get(r.id)!.biaWhenDetached);
+  for (const r of drawn) if (kinds.get(r.id) === 'boa' && isSecondaryAreaName(r.name)) kinds.set(r.id, 'bia');
+  const maybeBia = drawn.filter((r) => rules.get(r.id)!.biaWhenDetached && kinds.get(r.id) !== 'bia');
   if (maybeBia.length === 0) return kinds;
   const indoor = drawn.filter((r) => kinds.get(r.id) !== 'outdoor');
   const attached = new Set<string>();

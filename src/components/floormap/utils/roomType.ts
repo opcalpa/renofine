@@ -49,6 +49,15 @@ const NAME_RULES: [RoomType, RegExp][] = [
   ['bedroom', words(['sovrum', 'barnrum', 'gästrum', 'bedroom', 'schlafzimmer', 'kinderzimmer', 'chambre', 'dormitorio', 'habitación'])],
 ];
 
+/**
+ * Spaces a listing never counts in the home's boarea (SS 21054 biarea): the garage, the boiler room,
+ * the refuse room, a cold store or attic. Read from the name, whatever type the room has, so a broker's
+ * "Garage" does not take the area the person gave for the home (blind review 19 okt: 128 → 197,8).
+ */
+const SECONDARY_AREA = words(['garage', 'carport', 'pannrum', 'panna', 'panncentral', 'soprum', 'sop', 'sopor', 'kallförråd', 'kallvind', 'kattvind', 'vind', 'boiler room', 'heizungsraum', 'chaufferie']);
+
+export const isSecondaryAreaName = (name: string | null | undefined): boolean => !!name && SECONDARY_AREA.test(name);
+
 /** "Rum 3", "Room 3": the drawing's number, not a name. A bedroom unless its fixtures say otherwise. */
 const NUMBERED_ROOM = /^\s*(rum|room|zimmer|pièce|habitación)\s*\d+\s*$/iu;
 

@@ -19,6 +19,8 @@ import type { PictureCandidate } from './pictureImport';
 import { useFloorMapStore } from '../store';
 import { importsOnPlan } from './importMerge';
 import { removeImportFromPlan } from './removeImport';
+import { planAreas } from '../utils/planAreas';
+import { transaction } from './core/executor';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import i18n from '@/i18n/config';
@@ -59,6 +61,36 @@ function earlierImport(name: string) {
   return importsOnPlan(shapes, currentPlanId).find((i) => i.name === name);
 }
 
+type ImportOptions = Parameters<typeof commitVectorImport>[0];
+
+/** The boarea of the shapes an import added, as the legend measures it. */
+function addedBoarea(before: Set<string>): number {
+  const { shapes, currentPlanId } = useFloorMapStore.getState();
+  return planAreas(shapes.filter((sh) => !before.has(sh.id)), currentPlanId).boaM2;
+}
+
+const TRIAL = Symbol('trial import');
+
+/**
+ * The boarea an import lands at, from a trial import rolled back at once: the rooms grow to their walls'
+ * inner faces only when they land, and the boarea counts the interior walls, so neither is known before
+ * (ho01 at 128 m² landed at 145 when the picture's rooms alone were made 128).
+ */
+function trialBoarea(options: ImportOptions): number {
+  const before = new Set(useFloorMapStore.getState().shapes.map((sh) => sh.id));
+  let boa = 0;
+  try {
+    transaction('trial import', () => {
+      commitVectorImport(options);
+      boa = addedBoarea(before);
+      throw TRIAL;
+    });
+  } catch (error) {
+    if (error !== TRIAL) throw error;
+  }
+  return boa;
+}
+
 /** The home's area as typed ("112", "112,5 m²"); null when it is no home's. */
 function typedM2(value: string): number | null {
   const n = Number(value.replace(/m²|m2/giu, '').replace(',', '.').trim());
@@ -96,7 +128,7 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
     setPlacing(true);
     // Read again at the given area (seconds on a large picture), after the spinner has shown.
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const read = (givenM2 && found.withTotalM2?.(givenM2)) || found;
+    let read = (givenM2 && found.withTotalM2?.(givenM2)) || found;
     if (earlier && replace) removeImportFromPlan(earlier, t('floormap.vectorImport.replaceStep', 'Ersätt ritningen'));
     let underlay: { storagePath: string; name: string; pageWidthPt: number; pageHeightPt: number } | undefined;
     try {
@@ -106,16 +138,22 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
     } catch (error) {
       console.error('Storing the picture underlay failed:', error);
     }
-    const importOptions = {
-      candidate: read.candidate,
-      labels: read.labels,
+    const optionsFor = (r: PictureCandidate): ImportOptions => ({
+      candidate: r.candidate,
+      labels: r.labels,
       viewCenter: viewCenter(),
       besideDrawn: true,
       underlay,
       undoLabel: t('floormap.pictureImport.undo', 'Rum ur ritningen som bild'),
       importName: name,
       roomFallbackName,
-    };
+    });
+    // The given area is the boarea: measured on a trial import and read once more at the area that lands on it.
+    if (givenM2 && read !== found) {
+      const landed = trialBoarea(optionsFor(read));
+      if (landed > 0 && Math.abs(landed - givenM2) / givenM2 > 0.02) read = found.withTotalM2?.((givenM2 * givenM2) / landed) ?? read;
+    }
+    const importOptions = optionsFor(read);
     if (!sure) {
       const staged = stageVectorImport(importOptions);
       setPlacing(false);
@@ -125,6 +163,7 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
       onDone();
       return;
     }
+    const before = new Set(useFloorMapStore.getState().shapes.map((sh) => sh.id));
     const counts = commitVectorImport(importOptions);
     openImportQuestions();
     setPlacing(false);
@@ -135,6 +174,12 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
         walls: counts.walls,
       })
     );
+    // The area the person gave, said back as the legend measures it, on the import's own shapes (blind review 19 okt:
+    // the legend summed the demo's plan and the garage too, and 128 read as 197,8).
+    if (givenM2) {
+      const boa = addedBoarea(before);
+      toast.info(t('floormap.pictureImport.areaKept', 'Bostaden blev ≈ {{boa}} m² boarea (du skrev {{given}} m²).', { boa: Math.round(boa), given: givenM2 }));
+    }
     // Guessed measures are said again where they can be fixed (blind review 19 okt: the dialog said it once, then nothing).
     if (read.scaleSource === 'guess' && underlay) askForScale(underlay.storagePath);
     onDone();

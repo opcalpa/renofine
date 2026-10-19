@@ -24,7 +24,7 @@ import { seedRooms, type RoomSeed, type SeededPlan } from './seeds.ts';
 import type { RasterImage } from './lines.ts';
 import { polygonArea, type Point } from '../vectorPlan/rooms.ts';
 import { isFixtureCode } from '../vectorPlan/fixtures.ts';
-import { roomTypeFromName } from '../../components/floormap/utils/roomType.ts';
+import { isSecondaryAreaName, roomTypeFromName } from '../../components/floormap/utils/roomType.ts';
 
 /** A piece of text on the picture, centre in pixels. */
 export interface PictureText {
@@ -214,7 +214,8 @@ export function pictureScale(
     perRoom.push(Math.sqrt((seed.writtenM2 * 1e6) / room.areaPx));
   }
   if (perRoom.length >= 2) return { mmPerPx: medianOf(perRoom), source: 'roomAreas' };
-  const indoorPx = plan.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony').reduce((s, r) => s + r.areaPx, 0);
+  // The written or given total is the home's boarea: the balcony and the garage are not in it.
+  const indoorPx = plan.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony' && !isSecondaryAreaName(r.name)).reduce((s, r) => s + r.areaPx, 0);
   if (opts.totalM2 && indoorPx > 0) return { mmPerPx: Math.sqrt((opts.totalM2 * 1e6) / indoorPx), source: 'totalArea' };
   // One room with its size written (a sketch's "Garage 8m × 6m") still beats any guess.
   if (perRoom.length === 1) return { mmPerPx: perRoom[0], source: 'roomAreas' };

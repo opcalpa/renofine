@@ -95,5 +95,7 @@ test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', as
         }, 0);
     });
   await expect.poll(m2, { timeout: 15000 }).toBeGreaterThan(50);
+  // The area given is said back as the legend measures it.
+  await expect(page.locator('[data-sonner-toast]', { hasText: 'Bostaden blev' })).toBeVisible();
   expect(await m2()).toBeLessThan(70);
 });

@@ -2780,7 +2780,7 @@
       "trace": "Hämta rummen ur bilden",
       "traceHint": "Jag föreslår väggar och rum ur bilden, du godkänner dem ett i taget.",
       "traceHintAi": "Bilden skickas till AI, som föreslår rum, väggar och dörrar. Du godkänner dem ett steg i taget, på planen du står i.",
-      "traceHintPicture": "Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in.",
+      "traceHintPicture": "Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in. Saknar bilden mått frågar jag om bostadens yta.",
       "readingPicture": "Läser rummen ur bilden …",
       "pictureFallback": "Jag hittar inga rum jag litar på i bilden, så AI ritar av den i stället, ett steg i taget.",
       "pictureFailed": "Kunde inte läsa bilden just nu. Försök igen om en stund.",
@@ -2855,7 +2855,8 @@
       "scaleAsk": "Bilden säger inte hur stor bostaden är, så måtten blir gissade om du inte skriver ytan nedan.",
       "areaLabel": "Hur stor är bostaden?",
       "areaPlaceholder": "t.ex. 112",
-      "areaHint": "Står i annonsen. Då stämmer måtten."
+      "areaHint": "Står i annonsen. Då stämmer måtten.",
+      "areaKept": "Bostaden blev ≈ {{boa}} m² boarea (du skrev {{given}} m²)."
     },
     "fileDrop": {
       "notDrawings": "{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.",

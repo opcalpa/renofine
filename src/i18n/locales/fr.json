@@ -2136,7 +2136,8 @@
       "scaleAsk": "L'image n'indique pas la surface du logement : sans surface ci-dessous, les mesures sont estimées.",
       "areaLabel": "Quelle est la surface du logement ?",
       "areaPlaceholder": "ex. 112",
-      "areaHint": "Dans l'annonce. Les mesures seront alors justes."
+      "areaHint": "Dans l'annonce. Les mesures seront alors justes.",
+      "areaKept": "Le logement fait ≈ {{boa}} m² habitables (vous avez saisi {{given}} m²)."
     }
   },
   "heating": {

@@ -3421,7 +3421,7 @@
       "trace": "Get the rooms from the picture",
       "traceHint": "I suggest walls and rooms from the picture, you approve them one at a time.",
       "traceHintAi": "The picture is sent to AI, which suggests rooms, walls and doors. You approve them one step at a time, on the plan you are in.",
-      "traceHintPicture": "The room names are read by AI (only the picture is sent, ≈ 3 öre). Renofine draws the rooms and walls itself, and you see them before anything is added.",
+      "traceHintPicture": "The room names are read by AI (only the picture is sent, ≈ 3 öre). Renofine draws the rooms and walls itself, and you see them before anything is added. If the picture has no measurements, I'll ask for the home's area.",
       "readingPicture": "Reading the rooms in the picture …",
       "pictureFallback": "I find no rooms I trust in the picture, so AI traces it instead, one step at a time.",
       "pictureFailed": "Could not read the picture right now. Try again in a while.",
@@ -3496,7 +3496,8 @@
       "scaleAsk": "The picture doesn't say how big the home is, so the measurements are a guess unless you enter its area below.",
       "areaLabel": "How big is the home?",
       "areaPlaceholder": "e.g. 112",
-      "areaHint": "In the listing. Then the measurements are right."
+      "areaHint": "In the listing. Then the measurements are right.",
+      "areaKept": "The home came out at ≈ {{boa}} m² living area (you entered {{given}} m²)."
     },
     "fileDrop": {
       "notDrawings": "{{count}} files are not drawings or pictures and were not added. Drop them on another tab in the project to keep them in Files.",

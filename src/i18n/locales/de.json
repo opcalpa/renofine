@@ -2136,7 +2136,8 @@
       "scaleAsk": "Das Bild sagt nicht, wie groß die Wohnung ist; ohne Fläche unten sind die Maße geschätzt.",
       "areaLabel": "Wie groß ist die Wohnung?",
       "areaPlaceholder": "z. B. 112",
-      "areaHint": "Steht in der Anzeige. Dann stimmen die Maße."
+      "areaHint": "Steht in der Anzeige. Dann stimmen die Maße.",
+      "areaKept": "Die Wohnung hat jetzt ≈ {{boa}} m² Wohnfläche (du hast {{given}} m² eingegeben)."
     }
   },
   "heating": {
