@@ -1977,6 +1977,7 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "done": "Fertig. Die Antworten stehen an den Räumen und Dingen im Plan.",
       "reshape": "Die Form stimmt nicht",
       "reshapeHint": "Der Raum bekommt Ecken zum Ziehen, falls die Zeichnung zu viel oder zu wenig erfasst hat.",
       "shaping": "Zieh an den Ecken. Sie rasten an der Innenseite der Wände ein.",

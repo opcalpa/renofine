@@ -16052,6 +16052,8 @@ innerhörnet (11,9 → 8,1 → 11,9 m²). Rättat direkt: "Klar med formen ›" 
 "Rum 4"; nu går "Klar med formen" tillbaka till samma fråga (e2e: Klar ⇒ 1 av 2, Enter ⇒ Hall). Panelen lämnar
 formläget om "Låt golvytan följa väggarna" trycks under tiden. Etiketten "egen form" heter "golvet format för hand".
 Öppet: etiketten står kvar när formen är exakt tillbaka; dialogens tomma yta under knapparna.
+**Natt 19 okt ~04:** efter sista frågan säger en kvittens "Klart. Svaren ligger på rummen och sakerna på planen." i
+stället för att panelen bara försvinner (två granskningar). e2e 6/6.
 **Natt 19 okt, punkt 5 gjord:** dialogen bekräftar ingen lista (`ImportFindingsList` och kryssen borta, liksom de
 döda `skipped*`-hjälparna). Skalraden är kvar och säger "Ritningen säger N m²" när en yta står skriven. Knappen för en
 planritning heter "Visa på planen" (golv/el på befintlig plan behåller sina texter). En import som inte är säker får

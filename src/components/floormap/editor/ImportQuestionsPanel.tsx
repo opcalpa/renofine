@@ -11,6 +11,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import { useEditorUiStore } from './state/uiStore';
 import { Button } from '@/components/ui/button';
@@ -95,8 +96,10 @@ export function ImportQuestionsPanel() {
 
   const close = () => useEditorUiStore.getState().setImportQuestions(null);
   const next = () => {
-    if (index + 1 >= questions.length) close();
-    else setIndex(index + 1);
+    if (index + 1 < questions.length) return setIndex(index + 1);
+    close();
+    // The last one answered: say it ended, rather than the panel just vanishing (blind reviews 19 okt).
+    toast.success(t('floormap.importQuestions.done', 'Klart. Svaren ligger på rummen och sakerna på planen.'));
   };
   const pick = (choiceId: string) => {
     if (!q) return;

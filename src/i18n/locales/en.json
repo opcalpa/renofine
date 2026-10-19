@@ -3339,6 +3339,7 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "done": "Done. The answers are on the rooms and things on the plan.",
       "reshape": "The shape is wrong",
       "reshapeHint": "The room gets corners you can drag, if the drawing took in too much or too little.",
       "shaping": "Drag the corners. They snap to the inside of the walls.",

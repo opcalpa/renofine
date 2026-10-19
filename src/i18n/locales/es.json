@@ -1977,6 +1977,7 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "done": "Listo. Las respuestas están en las habitaciones y objetos del plano.",
       "reshape": "La forma está mal",
       "reshapeHint": "La habitación recibe esquinas que puedes arrastrar, si el plano tomó de más o de menos.",
       "shaping": "Arrastra las esquinas. Se ajustan al interior de las paredes.",

@@ -2698,6 +2698,7 @@
       "hideOne": "Dölj på planen"
     },
     "importQuestions": {
+      "done": "Klart. Svaren ligger på rummen och sakerna på planen.",
       "reshape": "Formen är fel",
       "reshapeHint": "Rummet får hörn du kan dra, om ritningen tog med för mycket eller för lite.",
       "shaping": "Dra i hörnen. De fäster mot väggarnas insida.",

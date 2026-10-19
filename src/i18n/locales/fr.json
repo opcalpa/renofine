@@ -1977,6 +1977,7 @@
       "hideOne": "Hide on the plan"
     },
     "importQuestions": {
+      "done": "Terminé. Les réponses sont sur les pièces et les objets du plan.",
       "reshape": "La forme est fausse",
       "reshapeHint": "La pièce reçoit des coins à faire glisser, si le plan en a pris trop ou trop peu.",
       "shaping": "Fais glisser les coins. Ils s’accrochent à l’intérieur des murs.",
