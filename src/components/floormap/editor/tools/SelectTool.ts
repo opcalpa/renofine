@@ -32,6 +32,7 @@ import { planRooms, planZoneAt, polygonAreaM2, zoneAt } from '../../utils/floorZ
 import type { FloorMapShape } from '../../types';
 import { snapToWallLine } from '../geometry/wallLineSnap';
 import { snapToWallFace } from '../geometry/wallFaceSnap';
+import { isWallFreeRoom } from '../geometry/roomGaps';
 
 /** How close a hand-shaped room corner must come to a wall's inside to land on it. */
 const FACE_SNAP_MM = 250;
@@ -726,6 +727,7 @@ export class SelectTool extends BaseTool {
       useEditorUiStore.getState().setMultiDetailsOpen(true);
       return;
     }
+    if (this.editRoomCorners(e)) return;
     if (e.hitName?.startsWith('roomlabel:')) {
       const roomId = e.hitName.slice(10);
       const room = useFloorMapStore.getState().shapes.find((s) => s.id === roomId);
@@ -762,6 +764,42 @@ export class SelectTool extends BaseTool {
       }
       else useEditorUiStore.getState().setRoomPanelId(e.hitShape.id, null);
     }
+  }
+
+  /**
+   * A room shaped by its corners (one with grips): a double-click on a corner
+   * takes it away, a double-click on an edge between corners adds one there
+   * (Carl 2026-10-19). Never fewer than three corners.
+   */
+  private editRoomCorners(e: ToolPointerEvent): boolean {
+    const store = useFloorMapStore.getState();
+    const area = (points: Point[]) => parseFloat(polygonAreaM2(points).toFixed(2));
+    const save = (room: FloorMapShape, points: Point[]) =>
+      execute('shape.update', { id: room.id, updates: { coordinates: { ...(room.coordinates as object), points } as FloorMapShape['coordinates'], area: area(points) } });
+    if (e.hitName?.startsWith('roomvertex:')) {
+      const [, roomId, index] = e.hitName.split(':');
+      const room = store.shapes.find((s) => s.id === roomId);
+      const points = (room?.coordinates as { points?: Point[] } | undefined)?.points;
+      if (!room || !points || points.length <= 3) return true;
+      save(room, points.filter((_, i) => i !== Number(index)));
+      return true;
+    }
+    const reach = 8 / store.viewState.zoom;
+    for (const room of store.shapes.filter((s) => s.type === 'room' && store.selectedShapeIds.includes(s.id))) {
+      const points = (room.coordinates as { points?: Point[] }).points ?? [];
+      if (points.length < 3 || !isWallFreeRoom(room, store.shapes, store.currentPlanId)) continue;
+      for (let i = 0; i < points.length; i++) {
+        const a = points[i], b = points[(i + 1) % points.length];
+        const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+        if (!len2) continue;
+        const t = Math.max(0, Math.min(1, ((e.world.x - a.x) * (b.x - a.x) + (e.world.y - a.y) * (b.y - a.y)) / len2));
+        const at = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) };
+        if (t <= 0.02 || t >= 0.98 || Math.hypot(at.x - e.world.x, at.y - e.world.y) > reach) continue;
+        save(room, [...points.slice(0, i + 1), at, ...points.slice(i + 1)]);
+        return true;
+      }
+    }
+    return false;
   }
 
   onKeyDown(e: KeyboardEvent): boolean {

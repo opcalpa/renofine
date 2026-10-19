@@ -16262,3 +16262,16 @@ dubbletter, 79 el-objekt på rätt plats (7 taklampor som på ritningen), 9 rum 
   till 6 `shapes.update` per rum, var och en synkront i butiken, och react-konvas prenumeration renderar om varje
   gång. Ingen loop, sidan lever; samla glappstängningen i EN `shapes.update` per rum eller per import. Fanns före 19 okt.
 - L: Golv-menyn stängs inte med Escape; "Rumsgränser 10" mot 9 rum.
+
+**Carl 19 okt ~10:15 (Layout (1), tre skärmbilder), punkt I–L:**
+- **I. Dubbelklick på rummets hörn (arbetshästen):** dubbelklick på ett hörn tar bort det; dubbelklick på kanten där
+  inget hörn finns lägger till ett. För att justera ett rum för hand.
+- **J. Sovrum + balkong blev ett rum (bugg, mätt):** Layout (1) ger "Rum 4 8,7 m²" = Rum 3 (5,4) + högra balkongen
+  (x 952–1327 pt, y 96–309); grundrevisionen (Layout.pdf) ger båda balkongerna för sig (2,9 + 2,8 m²), Layout (2)
+  ingen balkong alls (därför saknas den vänstra, x 170–490). Fönstret/balkongdörren mellan rum och balkong läses som
+  öppen passage i (1). Carl: "ett fönster ska ligga emellan".
+- **K. Rummet täcker fönstret (bugg):** rummets yta går ut genom fönsternischen mot fasaden (Rum 3 överkant).
+- **L. Ordningen (omdömesmodellen):** "vad är mest korrekt för rumsangivelser storlek? att rummen ritas ut först
+  såhär? eller att man faktiskt nailar väggarna, fönster och dörrar, för att därefter låta rummen skapas inom dessa
+  ytor?" Hör ihop med F (rummet lever innanför väggarna) och med att rumssteget visas utan väggar, där en delning
+  mellan rum och balkong inte går att se eller göra.

@@ -269,3 +269,33 @@ test('två importer av samma ritning syns i Lager med klockslag, så det går at
   await expect(listed).toHaveCount(2);
   await expect(listed.first()).toContainText(/kl\. \d\d[:.]\d\d/);
 });
+
+test('dubbelklick på kanten lägger till ett hörn, dubbelklick på ett hörn tar bort det (Carl 19 okt)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  await importPdf(page, 'e2e/fixtures/vektorplan-fragor.pdf');
+  await acceptStages(page);
+  await expect(page.getByTestId('import-questions-panel')).toBeVisible({ timeout: 10000 });
+  const roomId = await page.evaluate(() => window.__rfEditorDebug!.getUi().questionTarget as string);
+  await page.getByTestId('import-question-reshape').click();
+  type Room = { area: number; coordinates: { points: { x: number; y: number }[] } };
+  const room = async () => (await shapes(page)).find((s) => s.id === roomId) as unknown as Room;
+  const toScreen = (x: number, y: number) =>
+    page.evaluate(({ x, y }) => {
+      const v = window.__rfEditorDebug!.getView();
+      const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+      return { x: r.left + x * v.zoom + v.panX, y: r.top + y * v.zoom + v.panY };
+    }, { x, y });
+  const before = await room();
+  const [a, b] = before.coordinates.points;
+  const mid = await toScreen((a.x + b.x) / 2, (a.y + b.y) / 2);
+  await page.mouse.dblclick(mid.x, mid.y);
+  await expect.poll(async () => (await room()).coordinates.points.length).toBe(before.coordinates.points.length + 1);
+  // A corner on a straight edge leaves the area as it was.
+  expect(Math.abs((await room()).area - before.area)).toBeLessThan(0.05);
+
+  const added = (await room()).coordinates.points[1];
+  const at = await toScreen(added.x, added.y);
+  await page.mouse.dblclick(at.x, at.y);
+  await expect.poll(async () => (await room()).coordinates.points.length).toBe(before.coordinates.points.length);
+});
