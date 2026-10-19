@@ -64,3 +64,22 @@ export async function readNamesOnPicture(png: Blob, image: { width: number; heig
   if (error) throw error;
   return ((data?.names ?? []) as PlanName[]).map((n) => ({ text: n.name, x: n.x, y: n.y }));
 }
+
+/**
+ * A picture's doors and windows as pixel boxes, asked beside its names (the hybrid on the held-out card):
+ * our walls snap them in place. Null when the reading fails, so the picture keeps the pixel rules' openings.
+ */
+export async function readOpeningsOnPicture(
+  png: Blob,
+  image: { width: number; height: number },
+): Promise<{ doors: [number, number, number, number][]; windows: [number, number, number, number][] } | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke('read-plan-names', {
+      body: { image: toBase64(new Uint8Array(await png.arrayBuffer())), ...image, kind: 'openings' },
+    });
+    if (error || !data?.openings) return null;
+    return { doors: data.openings.doors ?? [], windows: data.openings.windows ?? [] };
+  } catch {
+    return null;
+  }
+}

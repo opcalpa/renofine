@@ -76,6 +76,76 @@ function buildPrompt(width: number, height: number) {
   return `This is a floor plan, ${width} × ${height} pixels: a sale plan or an architect's drawing. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, corridor, balcony, storage …). Skip furniture, appliance and legend labels, dimensions, the title block and the company name. Give the room's name only, without any area written with it. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${width},${height}) the bottom-right. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}]}`;
 }
 
+/**
+ * kind 'openings': a broker's picture's doors and windows as pixel boxes, the client snaps each to its
+ * walls (held-out 19 Oct, 12 pictures in three styles: windows near the facit on 10 of 12 against 3 for
+ * the pixel rules, doors 6 of 12 against 2). Asked beside the names, never in their prompt: the names
+ * are measured 23/23 and stay as they are.
+ */
+function buildOpeningsPrompt(width: number, height: number) {
+  return `This is a floor plan, ${width} × ${height} pixels. List every DOOR and every WINDOW drawn on it. A door is a door leaf (usually drawn with its swing arc) or a sliding or folding door; on a plan that draws no door leaves at all, every doorway in a wall between two rooms or to the outside is a door. A window is glazing drawn in a wall (thin parallel lines or a lighter break in a thick wall). Skip furniture, wardrobes, stairs and the outline of balconies and terraces. For each, give the pixel box around it: left, top, right, bottom, with (0,0) the top-left corner and (${width},${height}) the bottom-right. Answer with JSON only, nothing else: {"doors":[[120,340,160,380]],"windows":[[400,10,460,22]]}`;
+}
+
+type Box = [number, number, number, number];
+
+function narrowBoxes(list: unknown, width: number, height: number): Box[] {
+  if (!Array.isArray(list)) return [];
+  const out: Box[] = [];
+  for (const b of list) {
+    const box = Array.isArray(b) ? b.map(Number) : [];
+    if (box.length !== 4 || box.some((n) => !Number.isFinite(n))) continue;
+    const [l, t, r, bt] = box;
+    if (r <= l || bt <= t || r < 0 || bt < 0 || l > width || t > height) continue;
+    out.push([l, t, r, bt]);
+  }
+  return out.slice(0, 200);
+}
+
+async function readOpenings(image: string, width: number, height: number): Promise<{ doors: Box[]; windows: Box[] }> {
+  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not configured');
+  const t0 = Date.now();
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_VERSION, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: ANTHROPIC_MODEL,
+      max_tokens: 3000,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: 'image/png', data: image } },
+            { type: 'text', text: buildOpeningsPrompt(width, height) },
+          ],
+        },
+      ],
+    }),
+  });
+  if (!response.ok) {
+    console.error('Anthropic API error:', await response.text());
+    throw new Error(`Anthropic API error: ${response.status}`);
+  }
+  const data = await response.json();
+  const text: string = (data.content ?? []).map((c: { text?: string }) => c.text ?? '').join('');
+  const openings = (() => {
+    try {
+      const raw = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+      return { doors: narrowBoxes(raw?.doors, width, height), windows: narrowBoxes(raw?.windows, width, height) };
+    } catch {
+      return { doors: [], windows: [] };
+    }
+  })();
+  traceLLM({
+    model: ANTHROPIC_MODEL,
+    label: 'lab:renofine:plan-openings',
+    tokens: { in: data.usage?.input_tokens || 0, out: data.usage?.output_tokens || 0 },
+    latencyMs: Date.now() - t0,
+    meta: { width, height, doors: openings.doors.length, windows: openings.windows.length },
+  });
+  return openings;
+}
+
 function narrow(raw: unknown, width: number, height: number): PlanName[] {
   const rooms = (raw as { rooms?: unknown })?.rooms;
   if (!Array.isArray(rooms)) return [];
@@ -141,11 +211,12 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: getCorsHeaders(req) });
 
   try {
+    const { image, width, height, kind } = await req.json();
     // verify_jwt = true (the default), so the JWT's sub is trusted; a guest is an anonymous user.
-    const rl = await checkRateLimit(req, RATE_LIMIT_SCOPE, RATE_LIMIT_TIERS, true);
+    // The openings have their own count, so the guest's cap is per picture, not per call.
+    const rl = await checkRateLimit(req, kind === 'openings' ? `${RATE_LIMIT_SCOPE}:openings` : RATE_LIMIT_SCOPE, RATE_LIMIT_TIERS, true);
     if (!rl.allowed) return new Response(JSON.stringify(rateLimitedBody({ names: [] })), { headers, status: 429 });
 
-    const { image, width, height, kind } = await req.json();
     if (typeof image !== 'string' || !image || image.length > MAX_IMAGE_CHARS) {
       return new Response(JSON.stringify({ error: 'image is missing or too large', names: [] }), { headers, status: 400 });
     }
@@ -153,6 +224,10 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'width and height are required', names: [] }), { headers, status: 400 });
     }
 
+    if (kind === 'openings') {
+      const openings = await readOpenings(image, width, height);
+      return new Response(JSON.stringify({ openings, names: [], model: ANTHROPIC_MODEL }), { headers, status: 200 });
+    }
     const names = await readNames(image, width, height, kind === 'picture');
     return new Response(JSON.stringify({ names, model: ANTHROPIC_MODEL }), { headers, status: 200 });
   } catch (error) {

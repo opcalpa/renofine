@@ -91,6 +91,17 @@ exakt, dörrarna på bågen). Dörrarna faller av två skäl som inte är modell
 - **Anropet:** samma edge-funktion `read-plan-names` med `kind: 'openings'` (egen prompt, samma modell), körs
   PARALLELLT med namnläsningen (Promise.all) så väntetiden inte dubblas; gästtaket räknas per bild, inte per anrop.
   Slå INTE ihop till en fråga nu: namnläsningen är mätt 23/23 och får inte ändras omätt.
+**Byggt 19 okt natt (arbetshästen):** fynden 1a/1b/3/4/5 (biyta på namn `isSecondaryAreaName`, provimport i
+`transaction` som rullas tillbaka mäter boarean så 128 landar ≈131 i stället för 145, kvittot, steg 6-raden, Tillbaka
+med ett klick `followedSearch`, Lås upp bild left of bubblan; verktygsraden över rummet ovanför lämnad, den måste sitta
+någonstans) · hybriden steg 1–5: `read-plan-names` kind `openings` (DEPLOYAD, egen gästräkning), `rasterPlan/
+snapOpenings.ts` delad av appen och evalet, parallellt anrop i `readImageAsPicture`, e2e med mockade fönster.
+**Avvikelse från beslutet, för omdömesmodellen:** grinden "Killinge utan tapp" föll för DÖRRARNA: modellen ser 1 av 6
+dörrar på Killinge Bottenplan och 2 av 5 på Entré, så "modellens dörrar när den ser någon" byter ut 6 mot 1. Appen
+använder därför bara modellens FÖNSTER (held-out ±2 på 10/12, i dag 3/12; Killinge 6/9/1 mot 6/8/1); dörrarna är dagens
+geometri, modellens mäts bakom `--model-doors`. Prövat och backat: fönster placerade bortom väggens ände (10 → 7/12) och
+bara när rutan överlappar väggen (8/12). Kvar: e2e-bildens övre högra fönster har ingen vägg i läsningen (Sovrummets
+översida blir ingen vägg när fönstret är en ren vit lucka). Steg 6 (blind granskning ho04) körs nu.
 **Blind granskning 19 okt natt (ho01, "boarean är 128 m²", förstagångsanvändare i demot): mål nått.** Vägen: Se
 demoprojekt → Yta → tipset → pilen → Ritning → Ladda upp en ritning → Hämta rummen ur bilden → 128 i fältet ("texten
 ändrades direkt, bra och tydligt") → Lägg in 11 rum. Rummen 119 m² utan garage/uteplats, proportioner rätt. **Fynd, dömda:**

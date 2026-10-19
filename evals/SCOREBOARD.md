@@ -26,6 +26,8 @@ Mått:
 
 | datum | commit | korpus | bilder | namn | rum, form | skräprum | dörrar | fönster | murstock | skala ej gissad |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-10-19 | hybriden i appen (fönster) | alla 12, appens väg (`--openings`) | 12 | 92/94 | (oförändrat) | – | 47/88, ±1 på 2/12 (geometrin, oförändrat) | 76/94 (81 %), ±2 på 10/12 bilder | 1/5 | 0/12 |
+| 2026-10-19 | hybriden i appen (fönster) | dev Killinge ×3, appens väg | 3 | 22/23 | – | 0 | 6/5/1 (oförändrat) | 6/9/1 (var 6/8/1) | – | 0/3 |
 | 2026-10-19 | evalet --openings | alla 12, modellens rutor (`--openings`) | 12 | 92/94 | (oförändrat) | – | 56/88 (64 %), ±1 på 6/12 bilder | 76/94 (81 %), ±2 på 10/12 bilder | 1/5 | 0/12 |
 | 2026-10-19 | evalet --openings | alla 12, dagens regler (samma frön) | 12 | 92/94 | (oförändrat) | – | 48/88 (55 %), ±1 på 2/12 bilder | 40/94 (43 %), ±2 på 3/12 bilder | 1/5 | 0/12 |
 | 2026-10-19 | skåpkodsfiltret | dev ho02/03/06/10, nya frön | 4 | 36/36 | – | 1 (var 9) | – | – | – | 0/4 |

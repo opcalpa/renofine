@@ -23,7 +23,8 @@ test('en mäklarbild läses som rum av Renofine, och förslaget läggs in med de
     route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 403, body: '{"error":"e2e: not stored"}' })
   );
   await page.route('**/functions/v1/read-plan-names', async (route) => {
-    askedAs = (route.request().postDataJSON() as { kind?: string }).kind;
+    const kind = (route.request().postDataJSON() as { kind?: string }).kind;
+    if (kind !== 'openings') askedAs = kind;
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ names: NAMES }) });
   });
   await page.route('**/functions/v1/process-floorplan', (route) => route.abort());
@@ -101,4 +102,35 @@ test('en mäklarbild utan yta: boarean ur annonsen ger rummen rätt storlek', as
   await expect(page.getByTestId('layer-next-steps')).toBeHidden();
   if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/picture-landed.png` });
   expect(await m2()).toBeLessThan(70);
+});
+
+test('modellens fönster snäpps till väggarna och förslaget säger hur många som kommer med', async ({ page }) => {
+  const WINDOWS = [[120, 48, 230, 60], [380, 48, 480, 60], [48, 140, 60, 240], [540, 300, 552, 400], [140, 440, 240, 452]];
+  let askedOpenings = false;
+  await page.route('**/storage/v1/object/project-files/**', (route) =>
+    route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 403, body: '{"error":"e2e: not stored"}' })
+  );
+  await page.route('**/functions/v1/read-plan-names', async (route) => {
+    const kind = (route.request().postDataJSON() as { kind?: string }).kind;
+    if (kind === 'openings') {
+      askedOpenings = true;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ openings: { doors: [], windows: WINDOWS }, names: [] }) });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ names: NAMES }) });
+  });
+  await page.route('**/functions/v1/process-floorplan', (route) => route.abort());
+
+  await openDemoPlanner(page, { blank: true });
+  await clearPlan(page);
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles(PICTURE);
+  const steps = page.getByTestId('layer-next-steps');
+  await expect(steps).toBeVisible({ timeout: 20000 });
+  await steps.getByTestId('layer-step-trace').click();
+  const suggestion = steps.getByTestId('picture-suggestion');
+  await expect(suggestion).toBeVisible({ timeout: 20000 });
+  expect(askedOpenings).toBe(true);
+  // The pixel rules find none of the five; the model's land in their walls. The top right one has no wall in
+  // the reading yet (Sovrum's top side is read as no wall: this picture's windows are bare white gaps), hence 4 or 5.
+  await expect(suggestion).toContainText(/I väggarna: \d+ dörrar och [45] fönster/);
 });

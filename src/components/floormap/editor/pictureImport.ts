@@ -12,7 +12,9 @@ import type { RoomLabel } from '@/lib/vectorPlan/labels';
 import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, type PictureSeed, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
-import { readNamesOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
+import { readNamesOnPicture, readOpeningsOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
+import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
+import { snapOpenings, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
 import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
@@ -133,7 +135,8 @@ const PICTURE_MAX_SIDE = 1400;
 export async function readImageAsPicture(file: Blob, fileName: string): Promise<PictureCandidate | null> {
   const img = await decode(file, PICTURE_MAX_SIDE);
   if (!img) return null;
-  const labels = await namesOf(img);
+  // Names and openings asked side by side, so the wait is one reading, not two.
+  const [labels, asked] = await Promise.all([namesOf(img), openingsOf(img)]);
   if (!labels) return null;
   const seeds = seedsFromTexts(labels, img.width, img.height, { listed: true });
   if (seeds.length < 2) return null;
@@ -147,10 +150,16 @@ export async function readImageAsPicture(file: Blob, fileName: string): Promise<
     const picture = readPicturePlan(img, seeds, { totalM2 });
     const found = candidateOf(img, picture, seeds, 1, (rooms, _doors, k) =>
       chimneyFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k })), rooms),
-    );
+    asked);
     return found && { ...found, withTotalM2: (m2: number) => read(m2) };
   };
   return read(totalM2FromTexts([...labels.map((l) => l.text), fileName]));
+}
+
+/** The doors and windows the vision model sees on the picture, in its pixels; null when not read. */
+async function openingsOf(img: Decoded): Promise<AskedOpenings | null> {
+  const png = await new Promise<Blob | null>((resolve) => img.canvas.toBlob(resolve, 'image/png'));
+  return png ? readOpeningsOnPicture(png, { width: img.width, height: img.height }) : null;
 }
 
 /** The room names the vision model reads on the picture, where they sit in the decoded picture's pixels. */
@@ -173,7 +182,10 @@ export async function readNamesOfPicture(file: Blob): Promise<string[]> {
 type Furnish = (rooms: { points: { x: number; y: number }[]; areaMm2: number }[], doorsMm: { x1: number; y1: number; x2: number; y2: number }[], k: number) => ScaleCandidate['result']['fixtures'];
 
 /** A picture's reading as an import candidate in its pixel units; null when it is no home's. */
-function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], pxPerPt: number, furnish: Furnish): PictureCandidate | null {
+/** The vision model's doors and windows on a picture, as pixel boxes (the windows are used). */
+type AskedOpenings = { doors: OpeningBox[]; windows: OpeningBox[] };
+
+function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], pxPerPt: number, furnish: Furnish, asked: AskedOpenings | null = null): PictureCandidate | null {
   if (!picture.rooms.length) return null;
   const k = picture.scale.mmPerPx;
   const line = (l: { x1: number; y1: number; x2: number; y2: number }) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
@@ -184,9 +196,19 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     ...(roomTypeFromName(r.name) === 'balcony' ? { kind: 'balcony' as const } : {}),
   }));
   const fixtures = furnish(rooms, picture.plan.doors.map(line), k);
-  const windows = picture.plan.windows.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
+  let windows = picture.plan.windows.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
+  const doors = picture.plan.doors.map(line);
+  const passages = picture.plan.passages.map(line);
   // A door the reader closed (its swing drawn) stands in wall the picture may leave white too.
   const shut = picture.plan.shut.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
+  if (asked) {
+    // The model's windows snapped to the walls these rooms give (held-out 19 okt: near the facit on 10 of 12
+    // pictures against 3, Killinge unchanged). Its doors are not used yet: on Killinge it sees 1 of 6.
+    const outlines = rooms.map((r) => r.points);
+    const { walls } = toPlanWalls([], doors, passages, outlines, fixtures, [], 300, outlines.filter((_, i) => rooms[i].kind === 'balcony'), drawnOrGlass(drawnAt(img, k), [...windows, ...shut]), windows);
+    const glass = snapOpenings(asked.windows, walls, k, 'window');
+    if (glass.length) windows = glass;
+  }
   const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
@@ -196,8 +218,8 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
       mmPerUnit: k,
       result: {
         walls: [],
-        doors: picture.plan.doors.map(line),
-        passages: picture.plan.passages.map(line),
+        doors,
+        passages,
         rooms,
         fixtures,
         bodies: [],
@@ -209,7 +231,7 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
         doorReachMm: 300,
       },
       plausibleRooms: rooms.length,
-      plausibleDoors: picture.plan.doors.length,
+      plausibleDoors: doors.length,
       totalM2,
       plausibleTotal: true,
       moduleHits: 0,

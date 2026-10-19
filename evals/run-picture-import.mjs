@@ -32,6 +32,7 @@ import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
+import { snapOpenings } from '../src/lib/rasterPlan/snapOpenings.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -130,23 +131,6 @@ async function askOpenings(file, base, W, H) {
   return answer;
 }
 
-/** Each box to the nearest wall of our reading, in mm; boxes no wall is near, or on the same spot as another, drop. */
-function snapBoxes(boxes, walls, k) {
-  const out = [];
-  for (const [l, t, r, b] of boxes) {
-    const cx = ((l + r) / 2) * k, cy = ((t + b) / 2) * k, reach = (Math.hypot(r - l, b - t) / 2) * k + 150;
-    let best = null;
-    for (const w of walls) {
-      const dx = w.x2 - w.x1, dy = w.y2 - w.y1, L2 = dx * dx + dy * dy || 1;
-      const u = Math.max(0, Math.min(1, ((cx - w.x1) * dx + (cy - w.y1) * dy) / L2));
-      const px = w.x1 + dx * u, py = w.y1 + dy * u, d = Math.hypot(cx - px, cy - py);
-      if (d <= reach + w.thicknessMm / 2 && (!best || d < best.d)) best = { d, x: px, y: py, box: [l, t, r, b] };
-    }
-    if (best && !out.some((o) => Math.hypot(o.x - best.x, o.y - best.y) < 300)) out.push(best);
-  }
-  return out;
-}
-
 /** The sheet's furnishings out of its line work, in the picture's rooms (--fixtures). */
 async function pdfFixtures(file, picture, k, texts) {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(file)), verbosity: 0 }).promise;
@@ -230,8 +214,24 @@ for (const file of files) {
   const picture = readPicturePlan(img, seeds, { writtenMmPerPx: written ? (25.4 * written) / DPI : null, totalM2, sheetRules, windows: !args.includes('--no-windows') });
   const k = picture.scale.mmPerPx;
   const line = (l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
-  const glass = picture.plan.windows.map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
-  const { walls, openings } = toPlanWalls([], picture.plan.doors.map(line), picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300, [], drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...(picture.plan.shut ?? []).map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }))]), glass);
+  let glass = picture.plan.windows.map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
+  let doorLines = picture.plan.doors.map(line);
+  const shutGlass = (picture.plan.shut ?? []).map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
+  const planOf = () => toPlanWalls([], doorLines, picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300, [], drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...shutGlass]), glass);
+  let { walls, openings } = planOf();
+  // --openings: the app's hybrid (pictureImport.ts): the model's windows snapped to these walls with the app's
+  // own snapOpenings, then the walls read again with them.
+  let asked = null;
+  if (args.includes('--openings') && !isPdf) {
+    const a = await askOpenings(png, base, img.width, img.height);
+    const snapped = { doors: snapOpenings(a.doors, walls, k, 'door'), windows: snapOpenings(a.windows, walls, k, 'window') };
+    asked = { ...snapped, raw: a };
+    if (snapped.windows.length) glass = snapped.windows;
+    // --model-doors: the doors too (not in the app: on Killinge the model sees 1 of 6).
+    if (args.includes('--model-doors') && snapped.doors.length) doorLines = snapped.doors.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 }));
+    ({ walls, openings } = planOf());
+    console.log(`  modellens öppningar: ${a.doors.length} dörrar → ${snapped.doors.length} på vägg, ${a.windows.length} fönster → ${snapped.windows.length} på vägg`);
+  }
   const ms = Math.round(performance.now() - t0);
   const total = picture.rooms.filter((r) => !/balkong|altan|terrass|uteplats|balcony/iu.test(r.name)).reduce((s, r) => s + r.m2, 0);
 
@@ -250,12 +250,6 @@ for (const file of files) {
   }
   const kinds = {};
   for (const o of openings) kinds[o.kind] = (kinds[o.kind] ?? 0) + 1;
-  let asked = null;
-  if (args.includes('--openings') && !isPdf) {
-    const a = await askOpenings(png, base, img.width, img.height);
-    asked = { doors: snapBoxes(a.doors, walls, k), windows: snapBoxes(a.windows, walls, k), raw: a };
-    console.log(`  modellens öppningar: ${a.doors.length} dörrar → ${asked.doors.length} på vägg, ${a.windows.length} fönster → ${asked.windows.length} på vägg`);
-  }
   console.log(`  öppningar per slag: ${Object.entries(kinds).map(([kind, n]) => `${kind} ${n}`).join(', ')}`);
   for (const r of picture.rooms) {
     const want = r.writtenM2 ? ` (skrivet ${r.writtenM2})` : '';
@@ -296,8 +290,9 @@ for (const file of files) {
       const haveRooms = f.rooms.length ? each : Math.min(picture.rooms.length, wantRooms);
       // A plan that draws no door leaves wants its doorways as openings of either kind.
       const wantDoors = f.doors || f.doorways || 0;
-      const haveDoors = asked ? asked.doors.length : (kinds.door ?? 0) + (f.doors ? 0 : kinds.passage ?? 0);
-      const haveWindows = asked ? asked.windows.length : kinds.window ?? 0;
+      // What lands, by kind: a door is a door or a sliding door; on a plan without leaves a passage too.
+      const haveDoors = (kinds.door ?? 0) + (kinds.sliding ?? 0) + (f.doors ? 0 : kinds.passage ?? 0);
+      const haveWindows = kinds.window ?? 0;
       const near = (have, want, tol) => Math.abs(have - want) <= tol;
       perPicture.doors[1]++; perPicture.windows[1]++;
       if (near(haveDoors, wantDoors, 1)) perPicture.doors[0]++;
@@ -337,7 +332,7 @@ for (const file of files) {
   if (asked) {
     for (const [l, t, r, b] of asked.raw.doors) svg += `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" fill="none" stroke="#9333ea" stroke-width="${W / 400}"/>`;
     for (const [l, t, r, b] of asked.raw.windows) svg += `<rect x="${l}" y="${t}" width="${r - l}" height="${b - t}" fill="none" stroke="#ea580c" stroke-width="${W / 400}"/>`;
-    for (const o of [...asked.doors, ...asked.windows]) svg += `<circle cx="${o.x / k}" cy="${o.y / k}" r="${W / 200}" fill="${asked.doors.includes(o) ? '#9333ea' : '#ea580c'}"/>`;
+    for (const o of [...asked.doors, ...asked.windows]) svg += `<circle cx="${(o.x1 + o.x2) / 2 / k}" cy="${(o.y1 + o.y2) / 2 / k}" r="${W / 200}" fill="${asked.doors.includes(o) ? '#9333ea' : '#ea580c'}"/>`;
   }
   for (const s of seeds) svg += `<circle cx="${s.x}" cy="${s.y}" r="${W / 300}" fill="#dc2626"/>`;
   const out = path.join(outDir, base.replace(/\.(pdf|png|jpe?g)$/i, '') + '.picture.svg');

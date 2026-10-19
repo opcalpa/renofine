@@ -1,0 +1,56 @@
+/**
+ * The vision model's doors and windows (pixel boxes) snapped to the walls of our own reading
+ * (BACKLOG picture-import-held-out-scoreboard-2026-10-19, hybrid): the model takes the drawing's
+ * style, the geometry takes the precision. One function for the app and the eval, so both read alike.
+ */
+import type { PlanWall } from '../vectorPlan/planWalls.ts';
+
+/** left, top, right, bottom in the picture's pixels. */
+export type OpeningBox = [number, number, number, number];
+
+export interface SnappedOpening {
+  /** Along the wall's centre line, in mm. */
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  thicknessMm: number;
+}
+
+/** A box reaches a wall within half its diagonal plus this (held-out 19 okt: a door's box sits on its swing). */
+const REACH_MM = 150;
+/** Two boxes on the same spot of a wall are one opening. */
+const SAME_SPOT_MM = 300;
+const DOOR_WIDTH_MM: [number, number] = [600, 1200];
+const MIN_WINDOW_MM = 400;
+
+export function snapOpenings(boxes: OpeningBox[], walls: PlanWall[], mmPerPx: number, kind: 'door' | 'window'): SnappedOpening[] {
+  const out: SnappedOpening[] = [];
+  for (const [l, t, r, b] of boxes) {
+    const cx = ((l + r) / 2) * mmPerPx, cy = ((t + b) / 2) * mmPerPx;
+    const reach = (Math.hypot(r - l, b - t) / 2) * mmPerPx + REACH_MM;
+    let best: { w: PlanWall; d: number; u: number } | null = null;
+    for (const w of walls) {
+      const dx = w.x2 - w.x1, dy = w.y2 - w.y1, L2 = dx * dx + dy * dy;
+      if (L2 <= 0) continue;
+      const u = Math.max(0, Math.min(1, ((cx - w.x1) * dx + (cy - w.y1) * dy) / L2));
+      const d = Math.hypot(cx - (w.x1 + dx * u), cy - (w.y1 + dy * u));
+      if (d <= reach + w.thicknessMm / 2 && (!best || d < best.d)) best = { w, d, u };
+    }
+    if (!best) continue;
+    const { w } = best;
+    const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1), ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+    // The box's extent along the wall is the opening's width.
+    const along = [[l, t], [r, t], [l, b], [r, b]].map(([x, y]) => (x * mmPerPx - w.x1) * ux + (y * mmPerPx - w.y1) * uy);
+    const mid = best.u * L;
+    let width = Math.max(...along) - Math.min(...along);
+    width = kind === 'door' ? Math.min(DOOR_WIDTH_MM[1], Math.max(DOOR_WIDTH_MM[0], width)) : Math.max(MIN_WINDOW_MM, width);
+    // On the wall: a box past a wall's end sits at that end (placing it past the end lost 2 of 10 pictures, 19 okt).
+    const s0 = Math.max(0, mid - width / 2), s1 = Math.min(L, mid + width / 2);
+    const x = w.x1 + ux * mid, y = w.y1 + uy * mid;
+    if (out.some((o) => Math.hypot((o.x1 + o.x2) / 2 - x, (o.y1 + o.y2) / 2 - y) < SAME_SPOT_MM)) continue;
+    out.push({ x1: w.x1 + ux * s0, y1: w.y1 + uy * s0, x2: w.x1 + ux * s1, y2: w.y1 + uy * s1, thicknessMm: w.thicknessMm });
+  }
+  return out;
+}
+
