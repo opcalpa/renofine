@@ -23,10 +23,21 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { removeFloorGrid } from './floorGrid.ts';
-import { addFaintLines } from './faintInk.ts';
+import { closeWindowGaps } from './windowGaps.ts';
 
 /** The widest floor tile looked for is at least this many pixels apart. */
 const MIN_TILE_PX = 6;
+/** An ink island at least this share of the sheet across can be the plan; a smaller one is a word. */
+const PLAN_MIN_SPAN = 0.08;
+/** How far a name reaches for its plan when only its own letters are near. */
+const FAR_REACH = 0.25;
+/**
+ * A plan whose walls break into islands at every window (a broker's plan) is every island two
+ * names reach and at least this share of the voted one's size, not the voted one alone.
+ * Measured 19 Oct 2026: Killinge Bottenplan 8 → 11 rooms, row house 09 7 → 9, the other
+ * sale plans and the seven sketches unchanged.
+ */
+const PLAN_UNION = 0.2;
 import { traceOutline, type Point } from '../vectorPlan/rooms.ts';
 import { OUTSIDE, clusters, findUnnamedRooms, growPocketsIntoUnclaimed, liftNamesOffFurniture, neighbours, seedsOutOfPockets, splitAtNecks, type RegionName } from './regions.ts';
 
@@ -94,9 +105,9 @@ export interface SeedOptions {
    */
   split?: { seeds: { seed: number; minKeepPx: number }[]; neckPx: number; minPiecePx: number };
   /** Lab switches for the two sheet rules (evals only). */
-  sheetRules?: { confine?: boolean; escape?: boolean };
-  /** Lab switch: faint thin lines that touch the ink count as ink (default off; faintInk.ts). */
-  faint?: boolean;
+  sheetRules?: { confine?: boolean; escape?: boolean; union?: number };
+  /** Close window gaps in thick walls (default true; windowGaps.ts). */
+  windows?: boolean;
 }
 
 /** 8-connected components of the ink: a building's walls hang together; a legend, a logo, a title block are islands. */
@@ -231,7 +242,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // Ink, with a 1-px bridge over hairline breaks in a pen stroke.
   const ink = new Uint8Array(N);
   for (let i = 0; i < N; i++) ink[i] = gray[i] < thr ? 1 : 0;
-  if (options.faint) addFaintLines(ink, gray, W, H, thr);
+  if (options.windows !== false) closeWindowGaps(ink, gray, W, H, thr);
   removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);
@@ -304,27 +315,56 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     // are within reach of every seed. Ties go to the bigger island.
     const compSize = new Map<number, number>();
     for (let i = 0; i < N; i++) if (comp[i]) compSize.set(comp[i], (compSize.get(comp[i]) ?? 0) + 1);
-    for (const i of at) {
-      if (i == null) continue;
-      const x0 = i % W, y0 = (i / W) | 0;
-      const near = new Set<number>();
-      for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
-        const xx = x0 + dx, yy = y0 + dy;
-        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
-        const c = comp[yy * W + xx];
-        if (c) near.add(c);
+    const span = new Map<number, [number, number, number, number]>();
+    for (let i = 0; i < N; i++) {
+      const c = comp[i];
+      if (!c) continue;
+      const x = i % W, y = (i / W) | 0, b = span.get(c);
+      if (!b) span.set(c, [x, y, x, y]);
+      else { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; }
+    }
+    const isPlanSized = (c: number) => {
+      const b = span.get(c)!;
+      return Math.max(b[2] - b[0], b[3] - b[1]) >= PLAN_MIN_SPAN * S;
+    };
+    const vote = (reach: number, only?: (c: number) => boolean) => {
+      for (const i of at) {
+        if (i == null) continue;
+        const x0 = i % W, y0 = (i / W) | 0;
+        const near = new Set<number>();
+        const step = Math.max(2, Math.round(reach / 40));
+        for (let dy = -reach; dy <= reach; dy += step) for (let dx = -reach; dx <= reach; dx += step) {
+          const xx = x0 + dx, yy = y0 + dy;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+          const c = comp[yy * W + xx];
+          if (c && (!only || only(c))) near.add(c);
+        }
+        for (const c of near) votes.set(c, (votes.get(c) ?? 0) + 1);
       }
-      for (const c of near) votes.set(c, (votes.get(c) ?? 0) + 1);
+    };
+    vote(R);
+    // Names in the middle of big rooms (an attic's two names, Killinge Vind) reach only their own
+    // letters: an island that small is a word, not a plan, so the vote goes out further and only
+    // islands the size of a plan count.
+    const top = [...votes.entries()].sort((a, b) => b[1] - a[1] || (compSize.get(b[0]) ?? 0) - (compSize.get(a[0]) ?? 0))[0]?.[0];
+    if (top !== undefined && !isPlanSized(top)) {
+      votes.clear();
+      vote(FAR_REACH * S | 0, isPlanSized);
     }
     // Measured 2026-10-15 over the ten sale plans (total inside ±25 % of the written flat area):
     // confine 4/6 and it stops the 170 m² leak in 07; escape 1/6 — lifting a seed off the bed
     // let neighbours take the room. Escape stays off until a per-room facit says otherwise.
-    const rules = { confine: true, escape: false, ...options.sheetRules };
+    const rules: { confine?: boolean; escape?: boolean; union?: number } = { confine: true, escape: false, union: PLAN_UNION, ...options.sheetRules };
     const plan = [...votes.entries()].sort((a, b) => b[1] - a[1] || (compSize.get(b[0]) ?? 0) - (compSize.get(a[0]) ?? 0))[0]?.[0];
     if (!plan) return at;
+    const inPlan = new Set<number>([plan]);
+    if (rules.union) {
+      const big = (compSize.get(plan) ?? 0) * rules.union;
+      for (const [c, v] of votes) if (v >= 2 && (compSize.get(c) ?? 0) >= big) inPlan.add(c);
+    }
     let x0 = W, y0 = H, x1 = 0, y1 = 0;
     for (let i = 0; i < N; i++) {
-      if (comp[i] !== plan) continue;
+      if (!inPlan.has(comp[i])) continue;
       const x = i % W, y = (i / W) | 0;
       if (x < x0) x0 = x;
       if (x > x1) x1 = x;
