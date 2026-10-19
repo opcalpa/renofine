@@ -23,6 +23,7 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { traceOutline, type Point } from '../vectorPlan/rooms.ts';
+import { OUTSIDE, clusters, findUnnamedRooms, growPocketsIntoUnclaimed, liftNamesOffFurniture, neighbours, seedsOutOfPockets, type RegionName } from './regions.ts';
 
 export interface RoomSeed {
   name: string;
@@ -38,6 +39,8 @@ export interface SeededRoom {
   /** Floor outline, pixels, clockwise in image space. */
   points: Point[];
   areaPx: number;
+  /** The seed whose name the room carries (index into the seeds): two rooms may share a name. */
+  seed?: number;
 }
 
 export interface MeetLine {
@@ -132,13 +135,6 @@ function floorComponents(wall: Uint8Array, inside: (i: number) => boolean, W: nu
     }
   }
   return { comp, size };
-}
-
-const OUTSIDE = -1;
-
-function neighbours(i: number, W: number, H: number): number[] {
-  const x = i % W, y = (i / W) | 0;
-  return [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1];
 }
 
 /** Chamfer distance to the nearest ink pixel, capped. */
@@ -287,27 +283,28 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     const comp = inkComponents(wall, W, H);
     const votes = new Map<number, number>();
     const R = Math.round(0.04 * S);
+    // Every island within reach of a seed gets its vote: the nearest ink to a name is often its
+    // own letters (a sketch's handwriting is islands of its own), but the walls around the room
+    // are within reach of every seed. Ties go to the bigger island.
+    const compSize = new Map<number, number>();
+    for (let i = 0; i < N; i++) if (comp[i]) compSize.set(comp[i], (compSize.get(comp[i]) ?? 0) + 1);
     for (const i of at) {
       if (i == null) continue;
       const x0 = i % W, y0 = (i / W) | 0;
-      let best = 0, bd = Infinity;
+      const near = new Set<number>();
       for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) {
         const xx = x0 + dx, yy = y0 + dy;
         if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
         const c = comp[yy * W + xx];
-        const d = dx * dx + dy * dy;
-        if (c && d < bd) {
-          bd = d;
-          best = c;
-        }
+        if (c) near.add(c);
       }
-      if (best) votes.set(best, (votes.get(best) ?? 0) + 1);
+      for (const c of near) votes.set(c, (votes.get(c) ?? 0) + 1);
     }
     // Measured 2026-10-15 over the ten sale plans (total inside ±25 % of the written flat area):
     // confine 4/6 and it stops the 170 m² leak in 07; escape 1/6 — lifting a seed off the bed
     // let neighbours take the room. Escape stays off until a per-room facit says otherwise.
     const rules = { confine: true, escape: false, ...options.sheetRules };
-    const plan = [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const plan = [...votes.entries()].sort((a, b) => b[1] - a[1] || (compSize.get(b[0]) ?? 0) - (compSize.get(a[0]) ?? 0))[0]?.[0];
     if (!plan) return at;
     let x0 = W, y0 = H, x1 = 0, y1 = 0;
     for (let i = 0; i < N; i++) {
@@ -363,10 +360,12 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   const label = new Int32Array(N);
   const cost = new Float64Array(N).fill(Infinity);
   const heap = new Heap();
+  const starts: [number, number][] = [];
   const start = (i: number, l: number) => {
     cost[i] = 0;
     label[i] = l;
     heap.push(0, i);
+    starts.push([i, l]);
   };
   // The sheet's corners belong to the outside, so a room open to the edge (a
   // porch, a deck) does not take the whole page.
@@ -379,22 +378,44 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   snapped.forEach((j, k) => {
     if (j != null) start(climb(j), k + 1);
   });
-  while (heap.size) {
-    const [i, c0] = heap.pop();
-    if (c0 > cost[i]) continue;
-    for (const j of neighbours(i, W, H)) {
-      if (j < 0 || wall[j]) continue;
-      const c = c0 + 1 + (K * cap) / Math.max(dist[j], 1);
-      if (c < cost[j]) {
-        cost[j] = c;
-        label[j] = label[i];
-        heap.push(c, j);
+  const flood = () => {
+    while (heap.size) {
+      const [i, c0] = heap.pop();
+      if (c0 > cost[i]) continue;
+      for (const j of neighbours(i, W, H)) {
+        if (j < 0 || wall[j]) continue;
+        const c = c0 + 1 + (K * cap) / Math.max(dist[j], 1);
+        if (c < cost[j]) {
+          cost[j] = c;
+          label[j] = label[i];
+          heap.push(c, j);
+        }
       }
     }
+  };
+  flood();
+  // A name printed on a piece of furniture inside a room another name grew into (KITCHEN on
+  // the island of the family room): the name starts again just outside the piece, and the
+  // two names share the open floor as they grow.
+  const moved = seedsOutOfPockets(label, wall, W, H, seeds.length);
+  if (moved.size) {
+    label.fill(0);
+    cost.fill(Infinity);
+    for (const [i, l] of starts) {
+      const at = l > 0 && moved.has(l) ? moved.get(l)! : i;
+      cost[at] = 0;
+      label[at] = l;
+      heap.push(0, at);
+    }
+    flood();
   }
 
-  const names = seeds.map((s) => ({ name: s.name, unnamed: false }));
+  // A fixture's pocket is at most 0.3 % of the sheet (a WC bowl, ~2 m² of a sale plan in
+  // 1:100 on A4); a small room (a WC) about a fortieth of the sheet.
+  growPocketsIntoUnclaimed(label, wall, W, H, seeds.length, Math.round(0.003 * N), Math.round(0.025 * N));
+  const names: RegionName[] = seeds.map((s, k) => ({ name: s.name, unnamed: false, seed: k }));
   findUnnamedRooms(label, wall, dist, W, H, (options.minRoomShare ?? 0.005) * N, names);
+  liftNamesOffFurniture(label, wall, W, H, names);
 
   // Rooms: the floor includes the furniture standing on it, so first close
   // over furniture strokes and fill what they enclose; then drop the narrow
@@ -414,7 +435,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     if (outline.length < 3) return;
     roomOf[id] = rooms.length;
     for (let i = 0; i < N; i++) if (mask[i] && !kept[i]) kept[i] = rooms.length + 1;
-    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area });
+    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area, ...(n.seed !== undefined && !n.unnamed ? { seed: n.seed } : {}) });
   });
 
   // Final labels in room numbering; arms trimmed off count as no room.
@@ -482,76 +503,6 @@ function polygonAreaPx(pts: Point[]): number {
     a += p.x * q.y - q.x * p.y;
   }
   return Math.abs(a) / 2;
-}
-
-/**
- * A closed white area no seed reached is a room nobody named — a hall behind a
- * drawn door, the main room of a sketch where only the garage is written. Not:
- * the paper inside a drawn frame (spans most of the sheet), a wall's hollow
- * (narrow everywhere), furniture or a closet drawn inside one room (meets only
- * that room across the ink).
- */
-function findUnnamedRooms(
-  label: Int32Array,
-  wall: Uint8Array,
-  dist: Float32Array,
-  W: number,
-  H: number,
-  minPx: number,
-  names: { name: string; unnamed: boolean }[]
-) {
-  const N = W * H, S = Math.max(W, H);
-  const seen = new Uint8Array(N);
-  const stack = new Int32Array(N);
-  for (let s0 = 0; s0 < N; s0++) {
-    if (seen[s0] || wall[s0] || label[s0]) continue;
-    let sp = 0, border = false;
-    const px: number[] = [];
-    stack[sp++] = s0;
-    seen[s0] = 1;
-    while (sp) {
-      const i = stack[--sp];
-      px.push(i);
-      const x = i % W, y = (i / W) | 0;
-      if (x === 0 || y === 0 || x === W - 1 || y === H - 1) border = true;
-      for (const j of neighbours(i, W, H)) if (j >= 0 && !seen[j] && !wall[j] && !label[j]) {
-        seen[j] = 1;
-        stack[sp++] = j;
-      }
-    }
-    if (border || px.length < minPx) continue;
-    let x0 = W, y0 = H, x1 = 0, y1 = 0, open = 0;
-    for (const i of px) {
-      const x = i % W, y = (i / W) | 0;
-      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-      open = Math.max(open, dist[i]);
-    }
-    if (x1 - x0 > 0.75 * W && y1 - y0 > 0.75 * H) continue;
-    if (open < 0.015 * S) continue;
-    const reach = Math.max(4, Math.round(0.025 * S));
-    const touch = new Set<number>();
-    for (const i of px) {
-      const x = i % W, y = (i / W) | 0;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const n0 = (y + dy) * W + x + dx;
-        if (n0 < 0 || n0 >= N || !wall[n0]) continue;
-        for (let k = 2; k <= reach; k++) {
-          const xx = x + dx * k, yy = y + dy * k;
-          if (xx < 0 || yy < 0 || xx >= W || yy >= H) {
-            touch.add(OUTSIDE);
-            break;
-          }
-          const j = yy * W + xx;
-          if (wall[j]) continue;
-          if (label[j]) touch.add(label[j]);
-          break;
-        }
-      }
-    }
-    if (touch.size <= 1 && !touch.has(OUTSIDE)) continue;
-    names.push({ name: '', unnamed: true });
-    for (const i of px) label[i] = names.length;
-  }
 }
 
 function orthoHull(m: Uint8Array, label: Int32Array, id: number, W: number, H: number) {
@@ -714,39 +665,6 @@ function squareUp(l: { x1: number; y1: number; x2: number; y2: number }) {
   if (Math.abs(dy) <= L * sin10) return { x1: mx - L / 2, y1: my, x2: mx + L / 2, y2: my };
   if (Math.abs(dx) <= L * sin10) return { x1: mx, y1: my - L / 2, x2: mx, y2: my + L / 2 };
   return l;
-}
-
-function clusters(pts: Point[], gap: number): Point[][] {
-  const out: Point[][] = [];
-  const left = new Set(pts.map((_, i) => i));
-  const cell = (p: Point) => `${Math.floor(p.x / gap)},${Math.floor(p.y / gap)}`;
-  const grid = new Map<string, number[]>();
-  pts.forEach((p, i) => {
-    const k = cell(p);
-    const g = grid.get(k);
-    if (g) g.push(i);
-    else grid.set(k, [i]);
-  });
-  for (const s of pts.keys()) {
-    if (!left.has(s)) continue;
-    left.delete(s);
-    const run = [pts[s]];
-    const queue = [s];
-    while (queue.length) {
-      const i = queue.pop()!;
-      const cx = Math.floor(pts[i].x / gap), cy = Math.floor(pts[i].y / gap);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        for (const j of grid.get(`${cx + dx},${cy + dy}`) ?? []) {
-          if (!left.has(j) || Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y) > gap) continue;
-          left.delete(j);
-          run.push(pts[j]);
-          queue.push(j);
-        }
-      }
-    }
-    out.push(run);
-  }
-  return out;
 }
 
 /** The segment a cloud of points lies along (principal axis, end to end). */

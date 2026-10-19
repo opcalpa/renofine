@@ -44,18 +44,66 @@ const AREA = /(?:ca\.?\s*)?(\d+(?:[.,]\d+)?)\s*(?:m²|m2|kvm)(?![\p{L}\d])/iu;
 
 const toNumber = (s: string) => Number(s.replace(',', '.'));
 
-/** Split "Sovrum 1 ca 11 m²" into the name and the written area. */
+/** One side of a written room size: 3,2 · 3.2m · 3200 · 10' · 10'6" · 10'7½". */
+const SIDE = String.raw`(\d+(?:[.,]\d+)?)\s*(mm|m|'|’|ft)?\s*(?:(\d+)\s*(½)?\s*(?:"|”|''|in))?`;
+/** "10'x12'", "3,2 x 4,1 m", "8m × 6m", "3200x4100": a room's two sides as written with its name. */
+const SIZE = new RegExp(`${SIDE}\\s*[x×*]\\s*${SIDE}(?:\\s*(mm|m)(?![\\p{L}\\d]))?`, 'iu');
+
+/** A written side in metres: feet when it says so, millimetres when it is a big number, else metres. */
+function sideMetres(value: string, unit: string | undefined, inches: string | undefined, half: string | undefined, after: string | undefined): number {
+  const v = toNumber(value);
+  const u = (unit ?? after ?? '').toLowerCase();
+  if (u === "'" || u === '’' || u === 'ft' || inches) return (v * 12 + (inches ? Number(inches) : 0) + (half ? 0.5 : 0)) * 0.0254;
+  if (u === 'mm' || (!u && v >= 100)) return v / 1000;
+  return v;
+}
+
+/** The area of a size written as two sides, m², or undefined when there is none or it is no room's. */
+export function sizeM2(text: string): { m2: number; index: number } | undefined {
+  const m = text.match(SIZE);
+  if (!m || m.index === undefined) return undefined;
+  const after = m[9];
+  // Feet on one side are feet on both ("10'x12" written without the second mark).
+  const feet = [m[2], m[6]].some((u) => u === "'" || u === '’' || u === 'ft');
+  const a = sideMetres(m[1], m[2] ?? (feet ? "'" : undefined), m[3], m[4], after);
+  const b = sideMetres(m[5], m[6] ?? (feet ? "'" : undefined), m[7], m[8], after);
+  const m2 = a * b;
+  return m2 >= 0.5 && m2 <= 400 && a <= 40 && b <= 40 ? { m2: Math.round(m2 * 10) / 10, index: m.index } : undefined;
+}
+
+/**
+ * "Sovrum 13,1": a decimal number after the name is its area with the unit left off (the m² is
+ * often its own text run, or a reader drops it). A whole number is not ("Rum 3", "Sovrum 2").
+ */
+const BARE_AREA = /\s(\d{1,3}[.,]\d{1,2})\s*$/u;
+
+/** Split "Sovrum 1 ca 11 m²" (or "Bed Room 10'x12'", "Sovrum 13,1") into the name and the written area. */
 export function splitLabel(text: string): { name: string; m2?: number } {
   const m = text.match(AREA);
-  if (!m || m.index === undefined) return { name: text.trim() };
-  const name = text.slice(0, m.index).replace(/[\s,–-]+$/u, '').trim();
-  return { name, m2: toNumber(m[1]) };
+  const size = sizeM2(text);
+  const at = m && m.index !== undefined ? m.index : size?.index;
+  if (at === undefined) {
+    const bare = text.match(BARE_AREA);
+    const v = bare ? toNumber(bare[1]) : 0;
+    if (bare && bare.index !== undefined && bare.index > 0 && v >= 1 && v <= 200) return { name: text.slice(0, bare.index).trim(), m2: v };
+    return { name: text.trim() };
+  }
+  const name = text.slice(0, at).replace(/[\s,–-]+$/u, '').trim();
+  return { name, m2: m && m.index !== undefined ? toNumber(m[1]) : size!.m2 };
 }
 
 /** A room name is short: a sentence that happens to say "kök" ("plats för kök, wc/dusch …") or a heading is not one. */
 const isShort = (name: string) => name.length <= 28 && name.split(/\s+/).length <= 4;
 
 export const isRoomName = (name: string) => !!name && isShort(name) && (NUMBERED_ROOM.test(name) || roomTypeFromName(name) !== null);
+
+const medianOf = (v: number[]) => {
+  const s = [...v].sort((a, b) => a - b);
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+};
+
+/** A label the vision model listed as a room: anything with a letter in it, up to a long one ("Kök & vardagsrum + Entré"). */
+const isListedName = (name: string) => !!name && name.length <= 40 && name.split(/\s+/).length <= 6 && /\p{L}/u.test(name);
 
 /** "Bad/" over "Tvätt", "SOVRUM/" over "ARB.RUM": a name broken after its slash is one name. */
 function joinBrokenNames(texts: PictureText[], diag: number): PictureText[] {
@@ -84,10 +132,18 @@ function joinBrokenNames(texts: PictureText[], diag: number): PictureText[] {
  * legend entry that happens to say "Kök") are dropped. A text written as a
  * bare area right under a name ("Bad" over "ca 5 m²") lends its m² to it.
  */
-export function seedsFromTexts(texts: PictureText[], imageWidth: number, imageHeight: number): PictureSeed[] {
+export function seedsFromTexts(
+  texts: PictureText[],
+  imageWidth: number,
+  imageHeight: number,
+  opts: { listed?: boolean } = {},
+): PictureSeed[] {
   const diag = Math.hypot(imageWidth, imageHeight);
   const parts = joinBrokenNames(texts, diag).map((t) => ({ ...t, ...splitLabel(t.text) }));
-  const named = parts.filter((p) => isRoomName(p.name));
+  // `listed`: the vision model was asked for the rooms only, so every label it gives is one,
+  // in whatever words the sketch uses ("Den", "Bedrm 2", "Formal dining", "Sit out"). The
+  // word list is for a PDF's text layer, where the room names hide among every other text.
+  const named = parts.filter((p) => (opts.listed ? isListedName(p.name) : isRoomName(p.name)));
   const seeds: PictureSeed[] = named.map((p) => {
     let m2 = p.m2;
     if (m2 === undefined) {
@@ -97,8 +153,10 @@ export function seedsFromTexts(texts: PictureText[], imageWidth: number, imageHe
     return { name: p.name, x: p.x, y: p.y, ...(m2 !== undefined ? { writtenM2: m2 } : {}) };
   });
   if (seeds.length < 3) return seeds;
-  // Single-linkage clusters at a fifth of the sheet: a plan's names sit together.
-  const reach = diag * 0.2;
+  // Single-linkage clusters at a fifth of the sheet, or further when the names themselves sit
+  // far apart (a small house drawn large: six names, each its room's width from the next).
+  const nearest = seeds.map((a) => Math.min(...seeds.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
+  const reach = Math.max(diag * 0.2, 2.5 * medianOf(nearest));
   const cluster = seeds.map((_, i) => i);
   const root = (i: number): number => (cluster[i] === i ? i : (cluster[i] = root(cluster[i])));
   for (let i = 0; i < seeds.length; i++)
@@ -112,8 +170,9 @@ export function seedsFromTexts(texts: PictureText[], imageWidth: number, imageHe
 
 /** The flat's total written on the sheet or in the file name: the largest area not tied to one room. */
 export function totalM2FromTexts(texts: string[]): number | null {
+  // Only an area written as one ("89 m²"): two sides ("Garage 8m × 6m") are always one room's.
   const totals = texts
-    .filter((t) => !isRoomName(splitLabel(t).name))
+    .filter((t) => AREA.test(t) && !isRoomName(splitLabel(t).name))
     .map((t) => splitLabel(t).m2)
     .filter((v): v is number => v !== undefined && v >= 15 && v <= 400);
   return totals.length ? Math.max(...totals) : null;
@@ -128,13 +187,12 @@ export interface PictureScale {
 
 /** A sketch has no scale; this is the width the sheet is assumed to show when nothing says otherwise. */
 export const GUESSED_SHEET_WIDTH_MM = 15000;
+/** The smallest closed area that is a room of its own, m² (BACKLOG picture-import-walls-only-where-drawn a). */
+const MIN_UNNAMED_M2 = 1;
 /** No single room in a home is larger than this, unless the flat's written total says so. */
 const MAX_ROOM_M2 = 120;
 
-const median = (v: number[]) => {
-  const s = [...v].sort((a, b) => a - b);
-  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-};
+
 
 /**
  * mm per pixel, best source first. `writtenMmPerPx` comes from a PDF page's
@@ -150,14 +208,50 @@ export function pictureScale(
   const perRoom: number[] = [];
   for (const room of plan.rooms) {
     if (room.unnamed) continue;
-    const seed = seeds.find((s) => s.name === room.name && s.writtenM2);
+    const seed = room.seed !== undefined ? seeds[room.seed] : undefined;
     if (!seed?.writtenM2 || room.areaPx <= 0) continue;
     perRoom.push(Math.sqrt((seed.writtenM2 * 1e6) / room.areaPx));
   }
-  if (perRoom.length >= 2) return { mmPerPx: median(perRoom), source: 'roomAreas' };
+  if (perRoom.length >= 2) return { mmPerPx: medianOf(perRoom), source: 'roomAreas' };
   const indoorPx = plan.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony').reduce((s, r) => s + r.areaPx, 0);
   if (opts.totalM2 && indoorPx > 0) return { mmPerPx: Math.sqrt((opts.totalM2 * 1e6) / indoorPx), source: 'totalArea' };
-  return { mmPerPx: GUESSED_SHEET_WIDTH_MM / plan.width, source: 'guess' };
+  // One room with its size written (a sketch's "Garage 8m × 6m") still beats any guess.
+  if (perRoom.length === 1) return { mmPerPx: perRoom[0], source: 'roomAreas' };
+  return { mmPerPx: typicalMmPerPx(plan) ?? GUESSED_SHEET_WIDTH_MM / plan.width, source: 'guess' };
+}
+
+/**
+ * What a room of each kind usually measures in a home, m². A sketch with no size on it is
+ * scaled so its named rooms come out typical: a bedroom about 11 m², not 4 or 40. Still a
+ * guess (the caller says so), but one the eye accepts until the user sets the scale.
+ */
+const TYPICAL_M2: Partial<Record<NonNullable<ReturnType<typeof roomTypeFromName>>, number>> = {
+  bedroom: 11,
+  living: 22,
+  kitchen: 11,
+  bathroom: 5,
+  wc: 2,
+  laundry: 5,
+  hall: 6,
+};
+
+/**
+ * mm per pixel that makes the named rooms typical for their kinds TOGETHER (sum against sum: a
+ * seed caught in a pocket grows a 1 m² "living room" that a per-room median would follow);
+ * null under two such rooms.
+ */
+export function typicalMmPerPx(plan: Pick<SeededPlan, 'rooms'>): number | null {
+  let m2 = 0, px = 0, n = 0;
+  for (const r of plan.rooms) {
+    if (r.unnamed || r.areaPx <= 0) continue;
+    const type = roomTypeFromName(r.name);
+    const typical = type ? TYPICAL_M2[type] : undefined;
+    if (!typical) continue;
+    m2 += typical;
+    px += r.areaPx;
+    n++;
+  }
+  return n >= 2 ? Math.sqrt((m2 * 1e6) / px) : null;
 }
 
 export interface PicturePlan {
@@ -165,7 +259,7 @@ export interface PicturePlan {
   seeds: PictureSeed[];
   scale: PictureScale;
   /** Rooms in mm, with the name the seed gave; unnamed ones far from every seed are dropped. */
-  rooms: { name: string; unnamed: boolean; points: Point[]; m2: number }[];
+  rooms: { name: string; unnamed: boolean; points: Point[]; m2: number; writtenM2?: number }[];
 }
 
 /**
@@ -178,19 +272,26 @@ export function readPicturePlan(
   seeds: PictureSeed[],
   opts: { writtenMmPerPx?: number | null; totalM2?: number | null; sheetRules?: { confine?: boolean; escape?: boolean } } = {},
 ): PicturePlan {
-  const plan = seedRooms(img, seeds, { sheet: true, sheetRules: opts.sheetRules });
+  // A closed area of a square metre is a room (a store room, a WC): with the scale written on the
+  // sheet that is known before anything grows; otherwise the growth's own share of the sheet.
+  const minRoomShare = opts.writtenMmPerPx ? MIN_UNNAMED_M2 * 1e6 / (opts.writtenMmPerPx ** 2) / (img.width * img.height) : undefined;
+  const plan = seedRooms(img, seeds, { sheet: true, sheetRules: opts.sheetRules, minRoomShare });
   const scale = pictureScale(plan, seeds, opts);
-  // An unnamed closed area belongs to the plan only if it lies among the named rooms (a
-  // cupboard, an unlabelled hall); a box in the title block or the logo does not.
-  const xs = seeds.map((s) => s.x), ys = seeds.map((s) => s.y);
-  const pad = Math.max(plan.width, plan.height) * 0.08;
-  const box = seeds.length
+  // An unnamed closed area belongs to the plan only if it lies within the named rooms' outline
+  // (a cupboard, an unlabelled hall, the entrance's kapprum beside the WC); a box in the title
+  // block or the logo does not. The outline is the box around the grown named rooms, not
+  // around their names: a hall in the plan's corner lies beyond every name.
+  const namedPts = plan.rooms.filter((r) => !r.unnamed).flatMap((r) => r.points);
+  const fromRooms = namedPts.length > 0;
+  const xs = fromRooms ? namedPts.map((p) => p.x) : seeds.map((s) => s.x);
+  const ys = fromRooms ? namedPts.map((p) => p.y) : seeds.map((s) => s.y);
+  const pad = Math.max(plan.width, plan.height) * (fromRooms ? 0.02 : 0.08);
+  const box = xs.length
     ? { x0: Math.min(...xs) - pad, y0: Math.min(...ys) - pad, x1: Math.max(...xs) + pad, y1: Math.max(...ys) + pad }
     : null;
   const within = (pts: Point[]) => {
     if (!box) return false;
-    const c = pts.reduce((a, p) => ({ x: a.x + p.x / pts.length, y: a.y + p.y / pts.length }), { x: 0, y: 0 });
-    return c.x >= box.x0 && c.x <= box.x1 && c.y >= box.y0 && c.y <= box.y1;
+    return pts.every((p) => p.x >= box.x0 && p.x <= box.x1 && p.y >= box.y0 && p.y <= box.y1);
   };
   const k = scale.mmPerPx;
   // A room bigger than the whole flat ran out through an open side (a balcony
@@ -201,7 +302,8 @@ export function readPicturePlan(
     .filter((r) => scale.source === 'guess' || r.areaPx <= leakPx)
     .map((r) => {
       const points = r.points.map((p) => ({ x: p.x * k, y: p.y * k }));
-      return { name: r.name, unnamed: r.unnamed, points, m2: polygonArea(points) / 1e6 };
+      const writtenM2 = r.seed !== undefined ? seeds[r.seed]?.writtenM2 : undefined;
+      return { name: r.name, unnamed: r.unnamed, points, m2: polygonArea(points) / 1e6, ...(writtenM2 !== undefined ? { writtenM2 } : {}) };
     });
   return { plan, seeds, scale, rooms };
 }

@@ -654,7 +654,7 @@ export function toPlanWalls(
   /** The rooms (same objects as in `rooms`) that are balconies: outdoors for glass, rooms for walls. */
   balconies: Point[][] = [],
   /** A read picture: is there a line here? Room sides without one get no wall (see outlineWalls). */
-  drawn?: (p: Point) => boolean,
+  drawn?: (p: Point, along?: Point) => boolean,
 ): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number } {
   // Glass toward a balcony looks out like glass toward the street.
   const indoor = rooms.filter((r) => !balconies.includes(r));

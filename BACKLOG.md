@@ -13,6 +13,41 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: picture-import-hand-sketches-2026-10-19
+status: doing
+priority: P1
+tags: [floorplanner, import, bildvägen, handskiss, carl-request, pelare-smart]
+created: 2026-10-19
+---
+## Foton och skisser av handritade planer genom bildvägen (natt 19 okt)
+
+Carl 19 okt: "använd dessa handritade bilder och testa fram och tillbaka tills du själv är nöjd … vi bygger ett
+universellt verktyg som ska funka på olika underlag." Sju bilder i `~/PA/Documents/Projekt/Renofine/Renomate
+Random/Floor plans/Skisser och bilder/` (pennskiss, akvarell, skärmbild med mått, tusch ×2, foto av block, gulnat
+foto). Byggt i `lib/rasterPlan` (`regions.ts` ny, `seeds.ts`, `picturePlan.ts`, `drawn.ts`), 14 `--ask`-anrop totalt.
+Före → efter (rum, varav namngivna / m² inne): s1 pennskiss 0 → 11 (8)/108 · s2 akvarell 4/68 → 12 (12)/102, alla
+namn rätt · s3 skärmbild 0 → 6 (6)/74 (facit ~70) · s4 tusch 1 → 9 (9)/179 · s5 7/68 → 15 (14)/196 · s6 foto av
+block 12/116 → 11 (11)/254, skala ur "Garage 8m × 6m" · s7 gulnat foto 2/13 → 2/15.
+**Det som gjorde skillnaden:** skissens egna ord ("Den", "Bedrm 2", "Sit out") godtas som rumsnamn (föll förut på
+PDF-ordlistan); planens bläck väljs som det alla namn ser, inte namnets egna bokstäver; skala ur skrivna mått
+("10'x12'", "8m × 6m", "3,2 x 4,1 m", "Sovrum 13,1") och annars en gissning där de namngivna rummen blir typiska
+tillsammans (märkt gissad); ett namn på en säng eller köksö ger rummet runt möbeln; WC skrivet i stolen ger WC-rummet;
+tre "Sovrum" blir tre rum med var sin skrivna yta.
+**Kvar, i ordning:**
+1. **Hallar och korridorer utan namn slukas** av första rummet som växer in (s6 "Laundry" 72 m², s5, s4). Namnlösa
+   extrafrön gav skräprum och backades. Nästa försök: ett rum långt över sin sorts typiska yta delas vid närmaste
+   halsen (dörrbredd) och resten blir en namnlös hall.
+2. **Bildmodellens positioner är svagaste länken:** procentfrågan satte s4:s alla etiketter på 70 % av rätt höjd;
+   pixelrutor (`--pixels`) rätt inom 6 px. Appens fotoväg (`floorplan-ai-through-suggestion-path`) bör fråga i pixlar
+   och be modellen lista namnlösa hallar som "Hall".
+3. Dörrar: bildvägens dörrlinjer är där två rum råkar mötas, inte ritningens dörrar (0 av ritningens dörrar hittas).
+4. Kaklade badrum/kök i säljplaner (01, 03): rutnätet delar golvet i fickor (0,4–0,6 m²).
+5. Etiketter utanför väggarna med pil (s1 LIVING RM, HALL) blir inga rum.
+6. `pictureImport.ts` `roomAreaMisses` slår upp skriven yta via namn (fel med flera "Sovrum"): använd
+   `picture.rooms[i].writtenM2`. Gissad skala ⇒ be användaren klicka på ett känt mått direkt (4 av 7 skisser saknar skala).
+Överlägg: kör `npx tsx evals/run-picture-import.mjs <bild.png> --seeds '[…]'` (gratis) eller `--ask --pixels`.
+
+---
 id: home-twin-from-drawings-2026-10-19
 status: doing
 priority: P1
@@ -15232,10 +15267,21 @@ bildvägen hittar riktiga rum på 04 (63 frön ur 535 texter: frön ur fel texte
 
 ---
 id: picture-import-walls-only-where-drawn
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, import, bildvag, pelare-basal, carl-request]
 created: 2026-10-16
+
+**Natt 19 okt (bildspåret, worktree, sammanslagen):** a, b och c gjorda och mätta, gratis (utan `--ask`). (a) slutna
+ytor över 1 m² inom de namngivna rummens ruta blir namnlösa rum; möbler (rummet på tre sidor, eller fullritade) blir
+golv. (b, c) vägg bara längs ett heldraget streck på minst 450 mm: text, möbelkanter och streckade linjer räcker inte;
+grått tryckta väggar räknas med bladets egen gräns mellan papper och bläck. Före → efter (rum / m² inne / väggar /
+väggar utan streck): 01 2/18/11/2 → 3/19/14/1 · 02 4/39/26/6 → 5/47/21/0 · 03 3/42/18/1 → 5/42/24/1 · 04 21/47/60/19 →
+21/48/45/3 · Lazuli 8/68/36/8 → 8/70/34/6 · 06 11/94/53/6 → 11/94/49/7 (Sovrum 2 2,7 → 14 m²) · 07 9/54/44/15 →
+9/54/35/2 · 08 12/113/55/11 → 12/116/47/10 · 09 6/29/23/6 → 7/30/24/1 · 10 1/0 → 1/0. Ingen rad tappar, väggar utan
+streck ~75 → 30; Lazuli har ingen vägg HALL|KÖK, ingen vid "HALL"-texten och ingen längs den streckade EV. FRD-linjen.
+Kontrollkört i main efter sammanslagningen: samma siffror.
+
 ---
 ## Bildvägen: väggar bara där ritningen har streck, namnlösa rum med, och inredningen ur PDF:ens linjer
 

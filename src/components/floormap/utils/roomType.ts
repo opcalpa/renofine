@@ -43,7 +43,7 @@ const NAME_RULES: [RoomType, RegExp][] = [
   ['wc', words(['wc', 'toalett', 'toa', 'gäst-wc', 'toilet', 'toilette', 'gäste-wc', 'aseo'])],
   ['kitchen', words(['kök', 'kokvrå', 'pentry', 'kitchen', 'kitchenette', 'küche', 'kuche', 'cuisine', 'cocina'])],
   ['laundry', words(['tvätt', 'tvättstuga', 'tvättrum', 'laundry', 'utility', 'waschküche', 'hauswirtschaftsraum', 'buanderie', 'lavadero'])],
-  ['hall', words(['hall', 'hallen', 'entré', 'entre', 'korridor', 'vestibul', 'passage', 'hallway', 'corridor', 'entrance', 'entry', 'flur', 'diele', 'entrée', 'couloir', 'pasillo', 'recibidor'])],
+  ['hall', words(['hall', 'hallen', 'entré', 'entre', 'korridor', 'vestibul', 'passage', 'hallway', 'corridor', 'entrance', 'entry', 'kpr', 'kapprum', 'foyer', 'flur', 'diele', 'entrée', 'couloir', 'pasillo', 'recibidor'])],
   ['storage', words(['förråd', 'frd', 'förr', 'klädkammare', 'klk', 'walk-in', 'storage', 'closet', 'abstellraum', 'cellier', 'placard', 'trastero'])],
   ['living', words(['vardagsrum', 'allrum', 'familjerum', 'tv-rum', 'salong', 'living', 'living room', 'lounge', 'wohnzimmer', 'salon', 'séjour', 'sala', 'salón'])],
   ['bedroom', words(['sovrum', 'barnrum', 'gästrum', 'bedroom', 'schlafzimmer', 'kinderzimmer', 'chambre', 'dormitorio', 'habitación'])],

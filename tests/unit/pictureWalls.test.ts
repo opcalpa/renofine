@@ -38,6 +38,23 @@ test('ink is found near a probe and not in open paper', () => {
   assert.ok(!at({ x: 20 * 25.4, y: 500 }));
 });
 
+test('along a room side, only a solid line is a wall: not a dashed line, not the letters of a name', () => {
+  const width = 200, height = 120;
+  const data = new Uint8ClampedArray(width * height * 4).fill(255);
+  const dot = (x: number, y: number) => data.fill(0, (y * width + x) * 4, (y * width + x) * 4 + 3);
+  for (let x = 10; x < 190; x++) dot(x, 20); // a solid wall line, 4.5 m at 25 mm/px
+  for (let x = 10; x < 190; x++) if (x % 10 < 6) dot(x, 60); // a dashed line: 150 mm dashes
+  for (let k = 0; k < 8; k++) for (let y = 95; y < 105; y++) dot(30 + k * 7, y); // a word's upright strokes
+  for (let x = 30; x < 35; x++) dot(x, 100); // and a short bar
+  const at = drawnAt({ width, height, data }, 25);
+  const along = { x: 1, y: 0 };
+  assert.ok(at({ x: 100 * 25, y: 21 * 25 }, along), 'the solid line');
+  assert.ok(!at({ x: 100 * 25, y: 61 * 25 }, along), 'the dashed line');
+  assert.ok(!at({ x: 45 * 25, y: 101 * 25 }, along), 'the word');
+  // Asked without a direction, any ink is a line (the old question).
+  assert.ok(at({ x: 45 * 25, y: 101 * 25 }));
+});
+
 test('"EV. FRD" and "FÖRR." are store rooms', () => {
   for (const n of ['EV. FRD', 'FRD', 'Förr.']) assert.ok(isRoomName(n), n);
 });

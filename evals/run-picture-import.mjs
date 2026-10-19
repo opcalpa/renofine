@@ -26,6 +26,7 @@ import { scalesFromText } from '../src/lib/vectorPlan/scaleText.ts';
 import { toPlanWalls } from '../src/lib/vectorPlan/planWalls.ts';
 import { readPicturePlan, seedsFromTexts, splitLabel, totalM2FromTexts } from '../src/lib/rasterPlan/picturePlan.ts';
 import { drawnAt } from '../src/lib/rasterPlan/drawn.ts';
+import { otsu, toGray } from '../src/lib/rasterPlan/lines.ts';
 import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
@@ -33,7 +34,11 @@ import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const files = args.filter((a, i) => !a.startsWith('--') && !['--dpi', '--out', '--model', '--rules'].includes(args[i - 1]));
+const files = args.filter((a, i) => !a.startsWith('--') && !['--dpi', '--out', '--model', '--rules', '--seeds'].includes(args[i - 1]));
+// --seeds file.json: { "<file name>": [["Kök", x, y], …] } in pixels, the free stand-in for --ask.
+// With --ask, the model's answers are written back into the same file (so a picture is paid for once).
+const seedsPath = flag('--seeds', null);
+const seedBook = seedsPath && fs.existsSync(seedsPath) ? JSON.parse(fs.readFileSync(seedsPath, 'utf8')) : {};
 const DPI = Number(flag('--dpi', '100'));
 const outDir = flag('--out', fs.mkdtempSync(path.join(os.tmpdir(), 'picture-')));
 const facitPath = new URL('./corpus/picture-facit.json', import.meta.url);
@@ -56,6 +61,25 @@ function readPng(file) {
 async function askModel(file, W, H) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error('ANTHROPIC_API_KEY saknas (kör med --env-file=.env.local)');
+  // --pixels: the image's size is stated and the answer is in pixels, and each label's box is asked
+  // for, not only its centre. Percent answers put s4's labels at 70 % of their height (19 Oct).
+  if (args.includes('--pixels')) {
+    const prompt = `This is a floor plan, ${W} × ${H} pixels: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, the title block and the company name. Keep a size written with the room ("Sovrum 1 ca 11 m²", "Bed room 10'x12'") in the label. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${W},${H}) the bottom-right. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}]}`;
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: flag('--model', 'claude-sonnet-5-5'),
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: fs.readFileSync(file).toString('base64') } }, { type: 'text', text: prompt }] }],
+      }),
+    });
+    if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    const text = data.content.map((c) => c.text || '').join('');
+    const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
+    return JSON.parse(json).rooms.map((r) => ({ text: r.name, x: (r.box[0] + r.box[2]) / 2, y: (r.box[1] + r.box[3]) / 2 }));
+  }
   const prompt = `This is a floor plan: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, the title block and the company name. If an area is written with the room ("Sovrum 1 ca 11 m²"), keep it in the label. For each, give the label text and where the CENTRE of that written label sits, as percent of the image width (x) and height (y), 0–100. Answer with JSON only, nothing else: {"rooms":[{"name":"…","x":12.5,"y":40.0}]}`;
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -100,6 +124,26 @@ async function pdfTexts(file) {
   return joinRuns(runs).map((l) => ({ text: l.text, x: l.x * k, y: l.y * k }));
 }
 
+/** Share of a wall's length with ink on the picture across it: a wall the drawing never draws scores low. */
+function inkShare(img, w, k, holes = [], level = 128) {
+  const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1, ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+  const half = (w.thicknessMm / 2 + 60) / k;
+  let hit = 0, n = 0;
+  for (let t = 25; t < L; t += 50) {
+    // A door or a passage in the wall is a gap in the drawing by design.
+    if (holes.some((o) => Math.abs(t - o.t * L) <= o.widthMm / 2 + 50)) continue;
+    n++;
+    const cx = (w.x1 + ux * t) / k, cy = (w.y1 + uy * t) / k;
+    for (let s = -half; s <= half; s += 0.5) {
+      const x = Math.round(cx - uy * s), y = Math.round(cy + ux * s);
+      if (x < 0 || y < 0 || x >= img.width || y >= img.height) continue;
+      const i = (y * img.width + x) * 4;
+      if (0.299 * img.data[i] + 0.587 * img.data[i + 1] + 0.114 * img.data[i + 2] < level) { hit++; break; }
+    }
+  }
+  return n ? hit / n : 1;
+}
+
 let scoreNames = 0, scoreNamesOf = 0, scoreJunk = 0, scoreTotal = 0, scoreTotalOf = 0;
 for (const file of files) {
   const base = path.basename(file);
@@ -112,8 +156,16 @@ for (const file of files) {
   }
   const img = readPng(png);
   const t0 = performance.now();
-  const texts = isPdf ? await pdfTexts(file) : args.includes('--ask') ? await askModel(png, img.width, img.height) : [];
-  const seeds = seedsFromTexts(texts, img.width, img.height);
+  let texts = [];
+  if (isPdf) texts = await pdfTexts(file);
+  else if (args.includes('--ask')) {
+    texts = await askModel(png, img.width, img.height);
+    if (seedsPath) {
+      seedBook[base] = texts.map((t) => [t.text, Math.round(t.x), Math.round(t.y)]);
+      fs.writeFileSync(seedsPath, JSON.stringify(seedBook, null, 1));
+    }
+  } else if (seedBook[base]) texts = seedBook[base].map(([text, x, y]) => ({ text, x, y }));
+  const seeds = seedsFromTexts(texts, img.width, img.height, { listed: !isPdf });
   const written = isPdf ? scalesFromText(texts.map((t) => t.text))[0] : null;
   const totalM2 = totalM2FromTexts([...texts.map((t) => t.text), base]);
   const rulesFlag = flag('--rules', 'confine');
@@ -125,10 +177,12 @@ for (const file of files) {
   const ms = Math.round(performance.now() - t0);
   const total = picture.rooms.filter((r) => !/balkong|altan|terrass|uteplats|balcony/iu.test(r.name)).reduce((s, r) => s + r.m2, 0);
 
-  console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar · ${Math.round(total)} m² inne (${ms} ms)`);
+  const level = Math.max(128, otsu(toGray(img)));
+  const inkless = walls.filter((w, i) => inkShare(img, w, k, openings.filter((o) => o.wallIndex === i), level) < 0.6);
+  console.log(`SUMMARY|${base}|${picture.rooms.length}|${picture.rooms.filter((r) => !r.unnamed).length}|${Math.round(total)}|${walls.length}|${inkless.length}|${openings.length}|${picture.scale.source}`);
+  console.log(`\n${base} ${img.width}×${img.height} · ${texts.length} texter → ${seeds.length} frön · skala ${picture.scale.source} (${k.toFixed(1)} mm/px${written ? `, 1:${written}` : ''}${totalM2 ? `, ${totalM2} m² skrivet` : ''}) · ${picture.rooms.length} rum, ${walls.length} väggar, ${openings.length} öppningar (${picture.plan.doors.length} dörrlinjer, ${picture.plan.passages.length} passager) · ${Math.round(total)} m² inne (${ms} ms)`);
   for (const r of picture.rooms) {
-    const seed = seeds.find((s) => s.name === r.name);
-    const want = seed?.writtenM2 ? ` (skrivet ${seed.writtenM2})` : '';
+    const want = r.writtenM2 ? ` (skrivet ${r.writtenM2})` : '';
     console.log(`  ${(r.unnamed ? '? namnlöst' : r.name).padEnd(24)} ${r.m2.toFixed(1).padStart(5)} m²${want}`);
   }
 
@@ -169,9 +223,18 @@ for (const file of files) {
     if (!picture.rooms.some((x) => x.name === r.name && x.unnamed === r.unnamed)) return;
     svg += `<polygon points="${r.points.map((p) => `${p.x},${p.y}`).join(' ')}" fill="${hue(i)}" fill-opacity="0.3" stroke="${hue(i)}" stroke-width="${W / 700}"/>`;
     const c = r.points.reduce((a, p) => ({ x: a.x + p.x / r.points.length, y: a.y + p.y / r.points.length }), { x: 0, y: 0 });
-    svg += `<text x="${c.x}" y="${c.y}" font-size="${W / 70}" font-family="sans-serif" text-anchor="middle">${r.unnamed ? '?' : r.name}</text>`;
+    svg += `<text x="${c.x}" y="${c.y}" font-size="${W / 70}" font-family="sans-serif" text-anchor="middle">${r.unnamed ? '?' : r.name} ${((r.areaPx * k * k) / 1e6).toFixed(1)}</text>`;
   });
-  for (const w of walls) svg += `<line x1="${w.x1 / k}" y1="${w.y1 / k}" x2="${w.x2 / k}" y2="${w.y2 / k}" stroke="#111" stroke-opacity="0.7" stroke-width="${Math.max(2, w.thicknessMm / k)}"/>`;
+  for (const w of walls) svg += `<line x1="${w.x1 / k}" y1="${w.y1 / k}" x2="${w.x2 / k}" y2="${w.y2 / k}" stroke="${inkless.includes(w) ? '#dc2626' : '#111'}" stroke-opacity="0.7" stroke-width="${Math.max(2, w.thicknessMm / k)}"/>`;
+  for (const d of picture.plan.doors) svg += `<line x1="${d.x1}" y1="${d.y1}" x2="${d.x2}" y2="${d.y2}" stroke="#2563eb" stroke-width="${W / 400}" stroke-dasharray="${W / 200}"/>`;
+  for (const o of openings) {
+    const w = walls[o.wallIndex];
+    if (!w) continue;
+    const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1, ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+    const cx = w.x1 + (w.x2 - w.x1) * o.t, cy = w.y1 + (w.y2 - w.y1) * o.t, h = o.widthMm / 2;
+    const col = o.kind === 'window' ? '#0891b2' : o.kind === 'passage' ? '#f59e0b' : '#16a34a';
+    svg += `<line x1="${(cx - ux * h) / k}" y1="${(cy - uy * h) / k}" x2="${(cx + ux * h) / k}" y2="${(cy + uy * h) / k}" stroke="${col}" stroke-width="${W / 180}"/>`;
+  }
   for (const s of seeds) svg += `<circle cx="${s.x}" cy="${s.y}" r="${W / 300}" fill="#dc2626"/>`;
   const out = path.join(outDir, base.replace(/\.(pdf|png|jpe?g)$/i, '') + '.picture.svg');
   fs.writeFileSync(out, svg + '</svg>');
