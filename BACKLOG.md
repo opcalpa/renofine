@@ -46,6 +46,13 @@ tre "Sovrum" blir tre rum med var sin skrivna yta.
 6. `pictureImport.ts` `roomAreaMisses` slår upp skriven yta via namn (fel med flera "Sovrum"): använd
    `picture.rooms[i].writtenM2`. Gissad skala ⇒ be användaren klicka på ett känt mått direkt (4 av 7 skisser saknar skala).
 Överlägg: kör `npx tsx evals/run-picture-import.mjs <bild.png> --seeds '[…]'` (gratis) eller `--ask --pixels`.
+**Natt 19 okt ~02:45, punkt 1 delvis:** ett namngivet rum som efter första växningen är > 3 × sin sorts typiska yta
+(sammansatta namn räknas som delarna, okänd sort > 35 m², balkong aldrig) växer om och kapas vid första halsen från
+fröet som är smalare än en dörr (1 000 mm); fröets del behåller namnet, varje annan del ≥ 2 m² blir en namnlös hall
+(importfrågorna frågar om den). Spärr: inget snitt som lämnar namnet < 0,3 × typiskt. s6 Laundry 71 → 2,5 m² plus två
+hallar (18,6 och 34,1), Common Bathroom 0,7 → 8,9; s4 en hall på 2 m² vid badrumsdörren; säljplanerna oförändrade
+utom 07 (+1 hall 1,2 m²). Kvar: hallar som nås genom öppningar bredare än en dörr (s5:s korridor genom den öppna
+planen, s6:s vardagsdel) kräver ett "Hall"-frö från bildmodellen.
 
 ---
 id: home-twin-from-drawings-2026-10-19

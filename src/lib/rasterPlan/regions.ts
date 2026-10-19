@@ -318,3 +318,90 @@ export function clusters(pts: Point[], gap: number): Point[][] {
   }
   return out;
 }
+
+/**
+ * Cut region `id` at the necks around its seed: the floor reachable from the seed without
+ * passing anywhere narrower than 2·neckPx (a door), widened back by the neck's half, keeps the
+ * name; each other piece of the region of at least minPiecePx becomes an unnamed room (a hall
+ * the room ran out into through its door). Smaller pieces (behind a bed, beside a wardrobe)
+ * stay with the room, and no cut is made that leaves the name under minKeepPx.
+ */
+export function splitAtNecks(
+  label: Int32Array,
+  dist: Float32Array,
+  W: number,
+  H: number,
+  id: number,
+  seedAt: number,
+  neckPx: number,
+  minPiecePx: number,
+  minKeepPx: number,
+  names: RegionName[],
+) {
+  const N = W * H;
+  // Start from the seed, or the most open floor of the region near it.
+  let start = seedAt;
+  if (label[start] !== id || dist[start] <= neckPx) {
+    let best = -1, bd = Infinity;
+    const sx = seedAt % W, sy = (seedAt / W) | 0;
+    for (let i = 0; i < N; i++) {
+      if (label[i] !== id || dist[i] <= neckPx) continue;
+      const d = (i % W - sx) ** 2 + (((i / W) | 0) - sy) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    if (best < 0) return;
+    start = best;
+  }
+  // The core: open floor reachable from the seed.
+  const keep = new Int32Array(N).fill(-1);
+  const queue: number[] = [start];
+  keep[start] = 0;
+  for (let q = 0; q < queue.length; q++) {
+    for (const j of neighbours(queue[q], W, H)) {
+      if (j >= 0 && keep[j] < 0 && label[j] === id && dist[j] > neckPx) {
+        keep[j] = 0;
+        queue.push(j);
+      }
+    }
+  }
+  // Widened back over the region by the neck's half, step by step.
+  let front = queue;
+  for (let step = 1; step <= Math.ceil(neckPx); step++) {
+    const next: number[] = [];
+    for (const i of front) for (const j of neighbours(i, W, H)) {
+      if (j >= 0 && keep[j] < 0 && label[j] === id) {
+        keep[j] = step;
+        next.push(j);
+      }
+    }
+    front = next;
+  }
+  // What is left: pieces.
+  const seen = new Uint8Array(N);
+  const pieces: number[][] = [];
+  let total = 0;
+  for (let i = 0; i < N; i++) if (label[i] === id) total++;
+  for (let s0 = 0; s0 < N; s0++) {
+    if (label[s0] !== id || keep[s0] >= 0 || seen[s0]) continue;
+    const piece: number[] = [s0];
+    seen[s0] = 1;
+    for (let q = 0; q < piece.length; q++) {
+      for (const j of neighbours(piece[q], W, H)) {
+        if (j >= 0 && !seen[j] && label[j] === id && keep[j] < 0) {
+          seen[j] = 1;
+          piece.push(j);
+        }
+      }
+    }
+    if (piece.length >= minPiecePx) pieces.push(piece);
+  }
+  // A seed in a pocket (between furniture) keeps almost nothing: then the cut is wrong, not the room.
+  if (total - pieces.reduce((a, p) => a + p.length, 0) < minKeepPx) return;
+  for (const piece of pieces) {
+    names.push({ name: '', unnamed: true });
+    for (const i of piece) label[i] = names.length;
+  }
+}

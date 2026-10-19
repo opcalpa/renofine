@@ -235,6 +235,47 @@ const TYPICAL_M2: Partial<Record<NonNullable<ReturnType<typeof roomTypeFromName>
   hall: 6,
 };
 
+/** Half the widest door, mm: a neck narrower than a door is where a room ends and a hall begins. */
+const HALF_DOOR_MM = 500;
+/** A piece cut off a grown room is a hall from this size, m²; smaller stays with the room. */
+const MIN_HALL_M2 = 2;
+/** A room with no known kind is oversize past this, m² (a home's largest rooms are ~35 m²). */
+const MAX_UNTYPED_M2 = 35;
+
+/**
+ * Seeds whose rooms grew far past their kind: over three times the typical size (a laundry of
+ * 60 m²), or past MAX_UNTYPED_M2 for a name with no kind. Balconies are left alone (outdoors
+ * has no doors to stop at).
+ */
+export function oversizeSeeds(plan: Pick<SeededPlan, 'rooms'>, mmPerPx: number): { seed: number; minKeepPx: number }[] {
+  const out: { seed: number; minKeepPx: number }[] = [];
+  for (const r of plan.rooms) {
+    if (r.unnamed || r.seed === undefined) continue;
+    const parts = typicalParts(r.name);
+    if (parts === 'outdoor') continue;
+    const m2 = (r.areaPx * mmPerPx * mmPerPx) / 1e6;
+    const limit = parts ? 3 * parts : MAX_UNTYPED_M2;
+    // What the name keeps after the cut is at least a third of a typical room of its kind.
+    if (m2 > limit) out.push({ seed: r.seed, minKeepPx: ((parts ?? MAX_UNTYPED_M2 / 3) * 0.3 * 1e6) / (mmPerPx * mmPerPx) });
+  }
+  return out;
+}
+
+/**
+ * The typical size of a named room, m²: a combined name is its parts together ("Vardagsrum/Kök"
+ * 22 + 11, "Kök & vardagsrum"), 'outdoor' for a balcony, null when no part has a kind.
+ */
+function typicalParts(name: string): number | 'outdoor' | null {
+  if (roomTypeFromName(name) === 'balcony') return 'outdoor';
+  let sum = 0;
+  for (const part of name.split(/\s*(?:\/|&|\+|,|\soch\s|\sand\s)\s*/iu)) {
+    const type = roomTypeFromName(part);
+    const typical = type ? TYPICAL_M2[type] : undefined;
+    if (typical) sum += typical;
+  }
+  return sum || null;
+}
+
 /**
  * mm per pixel that makes the named rooms typical for their kinds TOGETHER (sum against sum: a
  * seed caught in a pocket grows a 1 m² "living room" that a per-room median would follow);
@@ -270,13 +311,26 @@ export interface PicturePlan {
 export function readPicturePlan(
   img: RasterImage,
   seeds: PictureSeed[],
-  opts: { writtenMmPerPx?: number | null; totalM2?: number | null; sheetRules?: { confine?: boolean; escape?: boolean } } = {},
+  opts: { writtenMmPerPx?: number | null; totalM2?: number | null; sheetRules?: { confine?: boolean; escape?: boolean }; noSplit?: boolean } = {},
 ): PicturePlan {
   // A closed area of a square metre is a room (a store room, a WC): with the scale written on the
   // sheet that is known before anything grows; otherwise the growth's own share of the sheet.
   const minRoomShare = opts.writtenMmPerPx ? MIN_UNNAMED_M2 * 1e6 / (opts.writtenMmPerPx ** 2) / (img.width * img.height) : undefined;
-  const plan = seedRooms(img, seeds, { sheet: true, sheetRules: opts.sheetRules, minRoomShare });
-  const scale = pictureScale(plan, seeds, opts);
+  let plan = seedRooms(img, seeds, { sheet: true, sheetRules: opts.sheetRules, minRoomShare });
+  let scale = pictureScale(plan, seeds, opts);
+  // A room grown far past its kind's size ran out through its door into a hall nobody named:
+  // grown again, cut at the first door-wide neck from its name.
+  const oversize = oversizeSeeds(plan, scale.mmPerPx);
+  if (oversize.length && !opts.noSplit) {
+    const k0 = scale.mmPerPx;
+    plan = seedRooms(img, seeds, {
+      sheet: true,
+      sheetRules: opts.sheetRules,
+      minRoomShare,
+      split: { seeds: oversize, neckPx: HALF_DOOR_MM / k0, minPiecePx: (MIN_HALL_M2 * 1e6) / (k0 * k0) },
+    });
+    scale = pictureScale(plan, seeds, opts);
+  }
   // An unnamed closed area belongs to the plan only if it lies within the named rooms' outline
   // (a cupboard, an unlabelled hall, the entrance's kapprum beside the WC); a box in the title
   // block or the logo does not. The outline is the box around the grown named rooms, not

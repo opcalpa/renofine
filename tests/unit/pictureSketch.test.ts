@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readPicturePlan, seedsFromTexts, sizeM2, splitLabel, totalM2FromTexts, typicalMmPerPx } from '@/lib/rasterPlan/picturePlan';
+import { oversizeSeeds, readPicturePlan, seedsFromTexts, sizeM2, splitLabel, totalM2FromTexts, typicalMmPerPx } from '@/lib/rasterPlan/picturePlan';
 import { seedRooms } from '@/lib/rasterPlan/seeds';
 import type { RasterImage } from '@/lib/rasterPlan/lines';
 
@@ -108,6 +108,30 @@ test('a WC written in the bowl names the small room around it', () => {
   const plan = seedRooms(img, [{ name: 'Hall', x: 150, y: 150 }, { name: 'WC', x: 334, y: 62 }], { straighten: false, minRoomShare: 0.05 }); // too small to be a room on its own
   const wc = plan.rooms.find((r) => r.name === 'WC' && !r.unnamed);
   assert.ok(wc && wc.areaPx > 1500, `the WC is its room, not the bowl (${wc?.areaPx} px)`);
+});
+
+test('a WC that grew out through its door into the hall is cut at the door; the hall is its own room', () => {
+  const img = blank(800, 600); // big enough that a door is narrower than the growth's widest clearance
+  strokeRect(img, 40, 40, 360, 260); // the flat, 25 mm per px
+  ink(img, 100, 40, 101, 100); // the WC, 1.5 × 1.5 m, door 750 mm into the hall below
+  ink(img, 40, 100, 60, 101);
+  ink(img, 90, 100, 101, 101);
+  ink(img, 180, 40, 181, 260); // the bedroom beyond a closed wall
+  const seeds = [{ name: 'WC', x: 70, y: 70 }, { name: 'Sovrum', x: 270, y: 150 }];
+  const before = readPicturePlan(img, seeds, { writtenMmPerPx: 25, noSplit: true });
+  assert.ok(before.rooms.find((r) => r.name === 'WC')!.m2 > 10, 'without the cut the WC takes the hall');
+  const picture = readPicturePlan(img, seeds, { writtenMmPerPx: 25 });
+  const wc = picture.rooms.find((r) => r.name === 'WC' && !r.unnamed)!;
+  assert.ok(wc.m2 > 1 && wc.m2 < 4, `the WC is the WC (${wc.m2.toFixed(1)} m²)`);
+  const hall = picture.rooms.filter((r) => r.unnamed);
+  assert.equal(hall.length, 1);
+  assert.ok(hall[0].m2 > 8, `the hall is a room of its own (${hall[0].m2.toFixed(1)} m²)`);
+});
+
+test('a combined name is as large as its parts: "Vardagsrum/Kök" of 43 m² is not oversize', () => {
+  const room = (name: string, m2: number, seed: number) => ({ name, unnamed: false, points: [], areaPx: m2 * 1e6 / 625, seed });
+  const out = oversizeSeeds({ rooms: [room('Vardagsrum/Kök', 43, 0), room('Tvätt', 20, 1), room('Balkong', 60, 2)] }, 25);
+  assert.deepEqual(out.map((o) => o.seed), [1]);
 });
 
 test('a closed room nobody named, in the corner of the plan, is a room; a bed against the facade is not', () => {
