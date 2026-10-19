@@ -1,7 +1,9 @@
 /**
- * The corner grips of a selected room with a shape of its own ("egen form").
- * Drawn after the walls, so a corner that sits on a wall line is a grip you can
- * see and take, not a dot hidden under the wall (blind review 16 okt, punkt 6).
+ * The corner grips of a selected room. A room with a shape of its own ("egen
+ * form") has full grips; a room that follows its walls has quieter ones, and a
+ * drag on one lets the room go to a shape of its own (BACKLOG
+ * planner-polish-after-import punkt 6). Drawn after the walls, so a corner that
+ * sits on a wall line is a grip you can see and take (blind review 16 okt).
  */
 import React from 'react';
 import { Circle } from 'react-konva';
@@ -20,26 +22,31 @@ interface Props {
 export const RoomVertexGrips: React.FC<Props> = ({ shapes, planId, selectedIds, zoom }) => {
   const selected = new Set(selectedIds);
   const rooms = shapes.filter(
-    (s) => s.type === 'room' && selected.has(s.id) && !s.hidden && (!planId || !s.planId || s.planId === planId) && isWallFreeRoom(s, shapes, planId)
+    (s) => s.type === 'room' && selected.has(s.id) && !s.hidden && !s.locked && (!planId || !s.planId || s.planId === planId)
   );
+  // A room among several selected keeps its grips only when it is its own shape (a marquee over a plan is no dot field).
+  const one = rooms.length === 1;
   return (
     <>
-      {rooms.flatMap((room) =>
-        ((room.coordinates as PolygonCoordinates)?.points ?? []).map((p, i) => (
+      {rooms.flatMap((room) => {
+        const free = isWallFreeRoom(room, shapes, planId);
+        if (!free && !one) return [];
+        return ((room.coordinates as PolygonCoordinates)?.points ?? []).map((p, i) => (
           <Circle
             key={`${room.id}:v${i}`}
             name={`roomvertex:${room.id}:${i}`}
             x={p.x}
             y={p.y}
-            radius={5 / zoom}
+            radius={(free ? 5 : 3.5) / zoom}
             fill="#ffffff"
             stroke={SELECT_COLOR}
-            strokeWidth={1.5 / zoom}
+            strokeWidth={(free ? 1.5 : 1) / zoom}
+            opacity={free ? 1 : 0.8}
             hitStrokeWidth={8 / zoom}
             perfectDrawEnabled={false}
           />
-        ))
-      )}
+        ));
+      })}
     </>
   );
 };

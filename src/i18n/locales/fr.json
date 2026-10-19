@@ -2040,7 +2040,8 @@
       "follow": "Let the floor follow the walls",
       "followHint": "The room takes the shape of the walls around it again.",
       "followFailed": "No closed walls around the room. Close the gap first.",
-      "manualLabel": "sol formé à la main"
+      "manualLabel": "sol formé à la main",
+      "releasedByCorner": "La pièce ne suit plus ses murs. « Laisser le sol suivre les murs » dans la barre de la pièce le rétablit."
     },
     "drawingImport": {
       "writtenOff": "La surface ne correspond pas : essaie une autre échelle ci-dessous, ou place le plan et corrige les pièces.",

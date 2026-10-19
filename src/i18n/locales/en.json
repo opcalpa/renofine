@@ -3410,7 +3410,8 @@
       "follow": "Let the floor follow the walls",
       "followHint": "The room takes the shape of the walls around it again.",
       "followFailed": "No closed walls around the room. Close the gap first.",
-      "manualLabel": "floor shaped by hand"
+      "manualLabel": "floor shaped by hand",
+      "releasedByCorner": "The room no longer follows its walls. \"Let the floor follow the walls\" in the room's bar brings it back."
     },
     "drawingImport": {
       "writtenOff": "The area does not match: try another scale below, or place it and correct the rooms on the plan.",

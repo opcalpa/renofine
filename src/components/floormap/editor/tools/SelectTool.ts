@@ -18,6 +18,8 @@ import { shapeBounds } from '../geometry/bounds';
 import { openingCornerGuides } from '../geometry/openingGeometry';
 import { resizeOpeningFromEnd } from '../geometry/openingResize';
 import i18n from '@/i18n/config';
+import { toast } from 'sonner';
+import { releaseRoomShape } from '../roomShapeRelease';
 import {
   getObjectDef,
   isUnifiedObjectShape,
@@ -52,7 +54,8 @@ type DragMode =
   /** One end of a door or window: its width, the other end (Shift: the middle) still. */
   | { kind: 'opening-end'; id: string; end: 'start' | 'end' }
   /** A corner of a room drawn without walls (room-boundaries-and-free-rooms step 4). */
-  | { kind: 'room-vertex'; roomId: string; index: number }
+  /** `release`: the room still follows its walls; the first move gives it a shape of its own. */
+  | { kind: 'room-vertex'; roomId: string; index: number; release?: true }
   | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; copy?: true }
   | { kind: 'object-rotate'; id: string; center: Point; startPointerAngle: number; startRotation: number }
   | {
@@ -184,7 +187,9 @@ export class SelectTool extends BaseTool {
     // Corner grip of a room with no walls: its corner is its shape.
     if (e.hitName?.startsWith('roomvertex:')) {
       const [, roomId, index] = e.hitName.split(':');
-      this.drag = { kind: 'room-vertex', roomId, index: Number(index) };
+      const room = store.shapes.find((s) => s.id === roomId);
+      const bound = !!room && !isWallFreeRoom(room, store.shapes, store.currentPlanId);
+      this.drag = { kind: 'room-vertex', roomId, index: Number(index), ...(bound ? { release: true as const } : {}) };
       beginGesture('Flytta rummets hörn');
       return;
     }
@@ -327,6 +332,15 @@ export class SelectTool extends BaseTool {
 
     if (this.drag.kind === 'room-vertex') {
       const { roomId, index } = this.drag;
+      if (this.drag.release) {
+        // A click is no drag: a room that follows its walls lets go only when a corner really moves.
+        const zoom = useFloorMapStore.getState().viewState.zoom || 1;
+        if (!this.pressAt || Math.hypot(e.world.x - this.pressAt.x, e.world.y - this.pressAt.y) * zoom < 3) return;
+        const bound = useFloorMapStore.getState().shapes.find((s) => s.id === roomId);
+        if (bound) releaseRoomShape(bound, i18n.t('floormap.roomGap.release', 'Forma golvytan för hand'));
+        toast(i18n.t('floormap.roomGap.releasedByCorner', 'Rummet följer inte väggarna längre. "Låt golvytan följa väggarna" i rummets rad tar tillbaka det.'));
+        this.drag = { kind: 'room-vertex', roomId, index };
+      }
       const room = useFloorMapStore.getState().shapes.find((s) => s.id === roomId);
       const points = (room?.coordinates as { points?: Point[] } | undefined)?.points;
       if (!room || !points?.[index]) return;

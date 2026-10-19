@@ -2769,7 +2769,8 @@
       "follow": "Låt golvytan följa väggarna",
       "followHint": "Rummet tar formen av väggarna runt det igen.",
       "followFailed": "Inga slutna väggar runt rummet. Stäng glappet först.",
-      "manualLabel": "golvet format för hand"
+      "manualLabel": "golvet format för hand",
+      "releasedByCorner": "Rummet följer inte väggarna längre. \"Låt golvytan följa väggarna\" i rummets rad tar tillbaka det."
     },
     "drawingImport": {
       "writtenOff": "Ytan stämmer inte: pröva en annan skala nedan, eller lägg in och rätta rummen på planen.",
