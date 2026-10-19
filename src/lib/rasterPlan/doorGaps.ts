@@ -181,3 +181,18 @@ export function doorsInWalls(
   const kept = meets.filter((m) => !found.some((d) => pair(d) === pair(m) && near(m, d)));
   return { doors: [...kept, ...found], between };
 }
+
+/** A doorway a room leaks through is at most this many wall thicknesses wide (a door, not an opening). */
+const LEAK_MAX_THICKNESSES = 5;
+
+/**
+ * Doorways with the same room on both sides: the room grew out through its own open door. Only a
+ * door's width; a wider opening with one room around it is an open plan.
+ */
+export function leakedDoors(ink: Uint8Array, labels: Int32Array, W: number, H: number): WallGap[] {
+  return wallGaps(ink, W, H).filter((g) => {
+    if (Math.hypot(g.x2 - g.x1, g.y2 - g.y1) > LEAK_MAX_THICKNESSES * g.thickness) return false;
+    const [a, b] = besides(g, labels, W, H);
+    return a > 0 && a === b;
+  });
+}

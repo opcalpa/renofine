@@ -5,14 +5,14 @@
  * rooms as a suggestion to adjust — one undo step, under Visning like any
  * import. Nothing is guessed silently: the scale's source is said out loud.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { openImportQuestions } from './ImportQuestionsPanel';
-import { commitVectorImport, stageVectorImport } from './vectorImport';
+import { commitVectorImport, previewVectorImport, stageVectorImport } from './vectorImport';
 import { importIsSure } from '@/lib/vectorPlan/importConfidence';
 import { useEditorUiStore } from './state/uiStore';
 import type { PictureCandidate } from './pictureImport';
@@ -66,6 +66,8 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
   // Every room named and the area near the written one (Lazuli): one sweep. Otherwise rooms first, then stage by stage.
   const sure = importIsSure({ rooms: found.indoorRooms, named: found.namedIndoor, foundM2: found.totalM2, writtenM2, roomMisses: found.roomMisses });
 
+  // What else comes with the rooms, said before anything lands (blind review 19 okt: only rooms were named).
+  const openings = useMemo(() => previewVectorImport(found.candidate, found.labels, roomFallbackName).found, [found, roomFallbackName]);
   const measures =
     found.scaleSource === 'written'
       ? t('floormap.pictureImport.scaleWritten', 'Måtten följer skalan som står på ritningen.')
@@ -128,6 +130,8 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
           count: found.candidate.result.rooms.length,
           names: found.names.join(', '),
         })}{' '}
+        {openings.doors + openings.windows > 0 &&
+          t('floormap.pictureImport.openings', 'I väggarna: {{doors}} dörrar och {{windows}} fönster.', { doors: openings.doors, windows: openings.windows }) + ' '}
         {t('floormap.pictureImport.rough', 'Väggarna blir ungefärliga, ett förslag att justera.')} {measures}
       </p>
       {earlier && (

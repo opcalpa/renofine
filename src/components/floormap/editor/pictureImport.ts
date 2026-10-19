@@ -196,6 +196,8 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
         // across them and the window is set in it, never read as an undrawn gap (an entrance).
         drawn: drawnOrGlass(drawnAt(img, k), [...windows, ...shut]),
         windows,
+        // A picture's doors are where two grown rooms met, a hand's width off the wall (as the eval reads them).
+        doorReachMm: 300,
       },
       plausibleRooms: rooms.length,
       plausibleDoors: picture.plan.doors.length,

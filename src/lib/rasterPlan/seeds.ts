@@ -24,7 +24,7 @@ import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { removeFloorGrid } from './floorGrid.ts';
 import { closeWindowGaps, lineMarks, type WindowGap } from './windowGaps.ts';
-import { closeSwingDoors, doorsInWalls } from './doorGaps.ts';
+import { closeSwingDoors, doorsInWalls, leakedDoors, roomsBeside, type WallGap } from './doorGaps.ts';
 
 /** The widest floor tile looked for is at least this many pixels apart. */
 const MIN_TILE_PX = 6;
@@ -109,6 +109,10 @@ export interface SeedOptions {
    * would leave the name less than minKeepPx (its seed sat in a pocket) is not made.
    */
   split?: { seeds: { seed: number; minKeepPx: number }[]; neckPx: number; minPiecePx: number };
+  /** Doorways a room ran out through, closed before growing again (doorGaps.ts `leakedDoors`); set by the second pass. */
+  shut?: WallGap[];
+  /** The shut doorways were checked: each has a room on both sides after growing again. */
+  shutChecked?: boolean;
   /** Lab switches for the two sheet rules (evals only). */
   sheetRules?: { confine?: boolean; escape?: boolean; union?: number };
   /** Close window gaps in thick walls (default true; windowGaps.ts). */
@@ -250,6 +254,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   const gaps = options.windows !== false ? closeWindowGaps(ink, gray, W, H, thr) : { windows: [], doors: [] };
   // A door standing open with its swing drawn (doorGaps.ts): closed, so no room runs out through it.
   const swung = options.windows !== false ? closeSwingDoors(ink, W, H, lineMarks(gray, W, H, thr)) : { doors: [], windows: [] };
+  for (const { box: [x0, y0, x1, y1] } of options.shut ?? []) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ink[y * W + x] = 1;
   removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);
@@ -515,11 +520,24 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     const l = label[i];
     labels[i] = l === OUTSIDE ? OUTSIDE : l > 0 && roomOf[l] >= 0 && kept[i] === roomOf[l] + 1 ? roomOf[l] + 1 : 0;
   }
+  // A room on both sides of a doorway ran out through its own open door into a hall nobody named
+  // (Killinge's bedroom took the stair hall): grown again with the doorway shut, the hall is its own.
+  if (!options.shut && options.windows !== false) {
+    const leaked = leakedDoors(ink, labels, W, H);
+    if (leaked.length) return seedRooms(img, seeds, { ...options, shut: leaked });
+  }
+  // A doorway is kept shut only where it now parts two rooms; one that cut a room's floor off into
+  // nothing (an open plan's pier, sale plan 01) is opened again.
+  if (options.shut?.length && !options.shutChecked) {
+    const parts = options.shut.filter((g) => roomsBeside(g, labels, W, H) !== null);
+    if (parts.length < options.shut.length) return seedRooms(img, seeds, { ...options, shut: parts, shutChecked: true });
+  }
   const met = meetLines(labels, W, H, Math.round(0.07 * S));
   const passages = met.passages;
   // Doors straight across the walls, and a window with a room on both sides is a door between them.
   const glass = [...gaps.windows, ...swung.windows];
-  const shut = [...gaps.doors, ...swung.doors];
+  // A doorway shut for the second growth is a door between what grew on its two sides.
+  const shut = [...gaps.doors, ...swung.doors, ...(options.shut ?? []).map(({ box: _box, ...g }) => g)];
   const { doors, between } = doorsInWalls(glass, shut, ink, labels, W, H, met.doors);
   const windows = glass.filter((g) => !between.has(g));
   if (options.straighten ?? true) {

@@ -2129,6 +2129,9 @@
       "done": "Terminé. Ce que tu as sauté, tu peux le dessiner toi-même sur le plan.",
       "roomsFloors": "{{count}} pièces reçoivent un sol du plan : {{list}}.",
       "floorIn": "{{material}} dans {{room}}"
+    },
+    "pictureImport": {
+      "openings": "Dans les murs : {{doors}} portes et {{windows}} fenêtres."
     }
   },
   "heating": {

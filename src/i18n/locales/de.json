@@ -2129,6 +2129,9 @@
       "done": "Fertig. Was du übersprungen hast, kannst du selbst auf der Zeichnung zeichnen.",
       "roomsFloors": "{{count}} Räume bekommen einen Boden aus der Zeichnung: {{list}}.",
       "floorIn": "{{material}} in {{room}}"
+    },
+    "pictureImport": {
+      "openings": "In den Wänden: {{doors}} Türen und {{windows}} Fenster."
     }
   },
   "heating": {

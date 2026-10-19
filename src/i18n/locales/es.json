@@ -2129,6 +2129,9 @@
       "done": "Listo. Lo que saltaste puedes dibujarlo tú encima del plano.",
       "roomsFloors": "{{count}} habitaciones reciben un suelo del plano: {{list}}.",
       "floorIn": "{{material}} en {{room}}"
+    },
+    "pictureImport": {
+      "openings": "En las paredes: {{doors}} puertas y {{windows}} ventanas."
     }
   },
   "heating": {
