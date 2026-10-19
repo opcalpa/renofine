@@ -8,7 +8,7 @@
  */
 
 import React from 'react';
-import { Line, Arc, Group } from 'react-konva';
+import { Line, Arc, Group, Rect } from 'react-konva';
 import { FloorMapShape } from '../../types';
 import { doorLeaf, nicheOf, openingHeights, openingPlacement } from '../geometry/openingGeometry';
 import { mmToWorld, worldToMm } from '../core/units';
@@ -205,6 +205,38 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
           </Group>
         );
       })}
+      {/* End grips on a single selected opening: drag one for the width, the other end stays
+          (Shift: the middle stays). On the centre line, across the wall like its jambs. */}
+      {selectedIds.length === 1 &&
+        (() => {
+          const opening = openings.find((o) => o.id === selectedIds[0]);
+          const wall = opening && wallsById.get(opening.parentWallId!);
+          const placement = opening && wall ? openingPlacement(opening, wall) : null;
+          if (!opening || !placement || placement.widthWorld * zoom < 24) return null;
+          const angle = (Math.atan2(placement.frame.u.y, placement.frame.u.x) * 180) / Math.PI;
+          return (['start', 'end'] as const).map((end) => {
+            const at = end === 'start' ? placement.edgeStart : placement.edgeEnd;
+            return (
+              <Rect
+                key={`openingend-${end}`}
+                name={`openingend:${opening.id}:${end}`}
+                x={at.x}
+                y={at.y}
+                width={6 / zoom}
+                height={10 / zoom}
+                offsetX={3 / zoom}
+                offsetY={5 / zoom}
+                rotation={angle}
+                cornerRadius={2 / zoom}
+                fill="#ffffff"
+                stroke={SELECT_COLOR}
+                strokeWidth={1.5 / zoom}
+                hitStrokeWidth={8 / zoom}
+                perfectDrawEnabled={false}
+              />
+            );
+          });
+        })()}
     </>
   );
 };

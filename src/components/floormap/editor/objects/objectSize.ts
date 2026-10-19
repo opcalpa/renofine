@@ -86,7 +86,8 @@ function anchoredStart(
  * free object the new centre is passed in.
  */
 export interface SizeAnchor {
-  along?: 'auto' | 'start' | 'end';
+  /** Which part along the wall stays: an end, the middle (Shift on a grip), or the row's choice. */
+  along?: 'auto' | 'start' | 'end' | 'middle';
   center?: { x: number; y: number };
 }
 
@@ -107,7 +108,9 @@ function resizedWallRelative(
       ? rel.distanceFromWallStart
       : along === 'end'
         ? rel.distanceFromWallStart + rel.width - width
-        : anchoredStart(rel, width, shapes);
+        : along === 'middle'
+          ? rel.distanceFromWallStart + (rel.width - width) / 2
+          : anchoredStart(rel, width, shapes);
   const onMinusSide = rel.perpendicularOffset + rel.depth / 2 < 0;
   return {
     ...rel,

@@ -16,6 +16,7 @@ import { mmToWorld, worldPerMm } from '../core/units';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { shapeBounds } from '../geometry/bounds';
 import { openingCornerGuides } from '../geometry/openingGeometry';
+import { resizeOpeningFromEnd } from '../geometry/openingResize';
 import {
   getObjectDef,
   isUnifiedObjectShape,
@@ -47,6 +48,8 @@ type DragMode =
   | { kind: 'junction'; at: Point; wallIds: string[] }
   /** One wall's end on its own, out of its corner (wall-end-grips-detach-to-t). */
   | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
+  /** One end of a door or window: its width, the other end (Shift: the middle) still. */
+  | { kind: 'opening-end'; id: string; end: 'start' | 'end' }
   /** A corner of a room drawn without walls (room-boundaries-and-free-rooms step 4). */
   | { kind: 'room-vertex'; roomId: string; index: number }
   | { kind: 'object-move'; id: string; grabOffset: Point; attached: boolean; copy?: true }
@@ -212,6 +215,13 @@ export class SelectTool extends BaseTool {
       return;
     }
 
+    if (e.hitName?.startsWith('openingend:')) {
+      const [, id, end] = e.hitName.split(':');
+      this.drag = { kind: 'opening-end', id, end: end === 'start' ? 'start' : 'end' };
+      beginGesture('Ändra bredd');
+      return;
+    }
+
     // Junction handle: drag moves every wall endpoint meeting at that point.
     if (e.hitName?.startsWith('junction:')) {
       const [, xs, ys] = e.hitName.split(':');
@@ -306,6 +316,11 @@ export class SelectTool extends BaseTool {
 
     if (this.drag.kind === 'wall-end') {
       this.dragWallEnd(this.drag.wallId, this.drag.end, e);
+      return;
+    }
+
+    if (this.drag.kind === 'opening-end') {
+      this.dragOpeningEnd(this.drag.id, this.drag.end, e);
       return;
     }
 
@@ -501,7 +516,14 @@ export class SelectTool extends BaseTool {
 
     let next: Partial<ObjectSize>;
     let updates: ReturnType<typeof objectSizeUpdates>;
-    if (rel && wall && at && wallEnd) {
+    if (rel && wall && at && wallEnd && e.shiftKey) {
+      // Shift: the middle stays and both ends move alike, never past the corner or the next unit.
+      const mid = rel.distanceFromWallStart + rel.width / 2;
+      const range = wallGapAround(id, rel, store.shapes);
+      const room = range ? 2 * Math.min(mid - range.lo, range.hi - mid) : Infinity;
+      next = { width: Math.min(room, step(2 * Math.abs(at.along - mid))) };
+      updates = objectSizeUpdates(shape, next, store.shapes, { along: 'middle' });
+    } else if (rel && wall && at && wallEnd) {
       // Width along the wall: the fixed end is where the gesture started.
       const fixed = wallEnd === 'end' ? rel.distanceFromWallStart : rel.distanceFromWallStart + rel.width;
       const edgeAt = objFree ? { edge: at.along, snapped: false } : snapWallEdge(id, rel, store.shapes, at.along, thresholdMm);
@@ -529,6 +551,15 @@ export class SelectTool extends BaseTool {
       const extent = edge === 'left' || edge === 'right' ? start.width : start.depth ?? start.width;
       const fixed = center[axis] - (sign * extent * ppm) / 2;
       const raw = e.world[axis];
+      if (e.shiftKey) {
+        // Shift: the centre stays, the opposite edge mirrors the one dragged.
+        const size = step((2 * (raw - center[axis]) * sign) / ppm);
+        next = edge === 'left' || edge === 'right' ? { width: size } : { depth: size };
+        updates = objectSizeUpdates(shape, next, store.shapes, { center });
+        if (updates) execute('shape.update', { id, updates });
+        ui.setDraft([], e.world, `${Math.round(size).toLocaleString('sv-SE')} mm`);
+        return;
+      }
       const snappedEdge = objFree
         ? { edge: raw, snapped: false }
         : snapFreeEdge(shape, axis, fixed, raw, store.shapes, store.currentPlanId, EDGE_SNAP_PX / zoom);
@@ -550,7 +581,10 @@ export class SelectTool extends BaseTool {
       const d0 = start.depth ?? start.width;
       let cx = 0;
       let cy = 0;
-      if (edge === 'right' || edge === 'left') {
+      if (e.shiftKey) {
+        // Shift: the centre stays.
+        next = edge === 'right' || edge === 'left' ? { width: step(2 * Math.abs(lx)) } : { depth: step(2 * Math.abs(ly)) };
+      } else if (edge === 'right' || edge === 'left') {
         const width = step(edge === 'right' ? lx + w0 / 2 : w0 / 2 - lx);
         cx = edge === 'right' ? -w0 / 2 + width / 2 : w0 / 2 - width / 2;
         next = { width };
@@ -659,6 +693,7 @@ export class SelectTool extends BaseTool {
       this.drag.kind === 'move' ||
       this.drag.kind === 'junction' ||
       this.drag.kind === 'wall-end' ||
+      this.drag.kind === 'opening-end' ||
       this.drag.kind === 'room-vertex' ||
       this.drag.kind === 'object-move' ||
       this.drag.kind === 'object-rotate' ||
@@ -693,6 +728,21 @@ export class SelectTool extends BaseTool {
     const next = end === 'start' ? { ...c, x1: point.x, y1: point.y } : { ...c, x2: point.x, y2: point.y };
     if (next.x1 === c.x1 && next.y1 === c.y1 && next.x2 === c.x2 && next.y2 === c.y2) return;
     execute('shape.update', { id: wallId, updates: { coordinates: next } });
+  }
+
+  /** Width of a door or window from one end; the readout shows the width and the corners. */
+  private dragOpeningEnd(id: string, end: 'start' | 'end', e: ToolPointerEvent): void {
+    const shapes = useFloorMapStore.getState().shapes;
+    const opening = shapes.find((s) => s.id === id);
+    const wall = opening?.parentWallId ? shapes.find((s) => s.id === opening.parentWallId) : undefined;
+    if (!opening || !wall) return;
+    const next = resizeOpeningFromEnd(opening, wall, end, e.world, { centred: e.shiftKey, free: e.metaOrCtrl });
+    if (!next) return;
+    if (next.widthMM !== opening.metadata?.widthMM || Math.abs(next.positionOnWall - (opening.positionOnWall ?? 0.5)) > 1e-6) {
+      execute('shape.update', { id, updates: { positionOnWall: next.positionOnWall, metadata: { ...opening.metadata, widthMM: next.widthMM } } });
+    }
+    this.updateOpeningGuides([id]);
+    useEditorUiStore.getState().setDraft([], e.world, `${next.widthMM} mm`);
   }
 
   /** The other end of each wall meeting at a dragged corner. */
