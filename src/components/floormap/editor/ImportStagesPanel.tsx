@@ -21,12 +21,26 @@ import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { StageStep } from './StageStep';
 import { openImportQuestions } from './ImportQuestionsPanel';
 import { pendingQuestions } from './importQuestions';
+import { getUnifiedObjectById } from '../objectLibrary';
 
 const STAGE_LABELS = {
   rooms: { key: 'floormap.trace.stageRooms', fallback: 'rum' },
   walls: { key: 'floormap.importStages.walls', fallback: 'väggar där ritningen har streck, med dörrar och fönster' },
   details: { key: 'floormap.importStages.details', fallback: 'delar av inredning och el' },
 } as const;
+
+/** "badkar, 2 garderober, tvättställ": what the stage lays in, in the reader's language (blind review 19 okt). */
+function objectList(ids: string[], t: (k: string, d: string) => string): string {
+  const counts = new Map<string, number>();
+  for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return [...counts]
+    .map(([id, n]) => {
+      const def = getUnifiedObjectById(id);
+      const name = def ? t(def.nameKey, def.name) : id;
+      return n > 1 ? `${n} × ${name}` : name;
+    })
+    .join(', ');
+}
 
 export function ImportStagesPanel() {
   const { t } = useTranslation();
@@ -146,6 +160,11 @@ export function ImportStagesPanel() {
               }}
               testPrefix="import-stage"
             />
+            {stage.objectIds && stage.objectIds.length > 0 && (
+              <p className="text-xs text-muted-foreground" data-testid="import-stage-objects">
+                {objectList(stage.objectIds, t)}
+              </p>
+            )}
           </div>
         ) : (
           <div className="space-y-2" data-testid="import-stages-done">

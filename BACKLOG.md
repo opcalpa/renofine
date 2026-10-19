@@ -16096,6 +16096,7 @@ Lärdom: rör ingen källkod medan en blind granskning kör. Öppna fynd, i ordn
   vägg, nästan inga dörrar trots texten "med dörrar och fönster") och det går inte att säga nej till en vägg. Design.
 - **M väggar och rum täcker ritningen** man ska jämföra med (vektorplanen): tona ned det som läggs in medan etappen
   frågar, eller visa ritningen ovanpå. Design, hör till "jämför mot ritningen".
+- ✅ (natt 19 okt ~04:45) inredningssteget räknar upp delarna under raden ("3 × Handfat, 5 × Garderob").
 - M inredningssteget säger inte vilka delar ("3 delar av inredning och el") och knappen heter "Visa på planen" fast
   frågan är "Lägg in dem?"; objekten är tomma rutor som döljer ritningens ST, K/F, DM.
 - M avslutet skiljer sig: vektorplanen slutar tyst efter sista frågan, Peab får "Klart".

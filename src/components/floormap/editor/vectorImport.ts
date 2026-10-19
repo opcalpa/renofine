@@ -185,6 +185,8 @@ export function previewVectorImport(
 export interface ImportStage {
   id: 'rooms' | 'walls' | 'details';
   count: number;
+  /** The library objects the stage lays in, so it can say which (details only). */
+  objectIds?: string[];
   /** One transaction: the editor's own undo takes it back. */
   apply: () => void;
 }
@@ -373,7 +375,9 @@ function planVectorImport(opts: VectorImportOptions) {
     // The stages panel lies over the bottom of the canvas: frame the plan above it.
     fitViewTo([...layer, ...rooms, ...walls], STAGES_PANEL_PX);
   };
-  const detailCount = details(true).length;
+  const detailShapes = details(true);
+  const detailCount = detailShapes.length;
+  const detailIds = detailShapes.map((s) => s.metadata?.unifiedObjectId).filter((id): id is string => typeof id === 'string');
   const stages: ImportStage[] = [
     { id: 'rooms', count: rooms.length, apply: placeRooms },
     {
@@ -385,7 +389,7 @@ function planVectorImport(opts: VectorImportOptions) {
           finishWalls();
         }),
     },
-    { id: 'details', count: detailCount, apply: () => transaction(opts.undoLabel, () => commit(opts.undoLabel, adds(details(wallsKept())))) },
+    { id: 'details', count: detailCount, objectIds: detailIds, apply: () => transaction(opts.undoLabel, () => commit(opts.undoLabel, adds(details(wallsKept())))) },
   ];
 
   const sweep = (): VectorImportCounts => {

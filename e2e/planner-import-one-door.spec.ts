@@ -194,6 +194,8 @@ test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och för
   // The furnishings drawn in the PDF's lines come as their own stage (wardrobes, a basin, appliances), even
   // though the rooms were read from the picture; only what is recognised, nothing as unknown boxes.
   await expect(panel.getByTestId('import-stage-details')).toBeVisible();
+  // Blind review 19 okt: the stage says which pieces, not only how many.
+  await expect(panel.getByTestId('import-stage-objects')).not.toBeEmpty();
   const objects = () => page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.metadata?.isUnifiedObject && s.metadata?.source === 'vector-pdf').map((s) => s.metadata?.fixtureKind as string));
   await panel.locator('button.bg-primary').click();
   await expect.poll(async () => (await objects()).length).toBeGreaterThanOrEqual(3);
