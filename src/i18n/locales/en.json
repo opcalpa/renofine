@@ -3463,7 +3463,8 @@
     },
     "roomSplit": {
       "button": "Split room",
-      "hint": "Click where the line starts and where it ends, wall to wall. The room becomes two, without building a wall.",
+      "hint": "Click where the line starts and where it ends, across the room from edge to edge. The room becomes two, without building a wall.",
+      "undo": "Split room",
       "done": "The room is split in two",
       "notClosed": "The line stays, but it does not reach wall to wall: draw it from one wall to another to split the room."
     },

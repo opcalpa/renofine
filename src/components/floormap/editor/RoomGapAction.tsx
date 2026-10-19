@@ -67,7 +67,7 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
       type="button"
       onClick={() => useFloorMapStore.getState().setActiveTool('room_split')}
       className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-      title={t('floormap.roomSplit.hint', 'Klicka där linjen börjar och där den slutar, från vägg till vägg. Rummet blir två, utan att en vägg byggs.')}
+      title={t('floormap.roomSplit.hint', 'Klicka där linjen börjar och där den slutar, över rummet från kant till kant. Rummet blir två, utan att en vägg byggs.')}
       data-testid="room-split-start"
     >
       <Scissors className="h-3.5 w-3.5" />

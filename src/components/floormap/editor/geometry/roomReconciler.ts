@@ -63,7 +63,7 @@ const polygonArea = (points: Point[]): number => {
 const pointsOf = (room: FloorMapShape): Point[] => (room.coordinates as PolygonCoordinates)?.points ?? [];
 
 /** The floor a room's two halves share after a wall splits it: the same boards on both sides. */
-const inheritedFloor = (room: FloorMapShape): Partial<FloorMapShape> => ({
+export const inheritedFloor = (room: FloorMapShape): Partial<FloorMapShape> => ({
   surfaceLabel: room.surfaceLabel,
   surfacePattern: room.surfacePattern,
   surfaceTint: room.surfaceTint,

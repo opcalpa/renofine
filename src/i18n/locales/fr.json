@@ -2103,7 +2103,8 @@
     },
     "roomSplit": {
       "button": "Diviser la pièce",
-      "hint": "Cliquez où la ligne commence et où elle finit, de mur à mur. La pièce devient deux, sans construire de mur.",
+      "hint": "Cliquez où la ligne commence et où elle finit, d'un bord à l'autre de la pièce. La pièce devient deux, sans construire de mur.",
+      "undo": "Diviser la pièce",
       "done": "La pièce est divisée en deux",
       "notClosed": "La ligne reste, mais elle ne va pas de mur à mur : tracez-la d'un mur à un autre."
     },

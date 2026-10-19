@@ -2822,7 +2822,8 @@
     },
     "roomSplit": {
       "button": "Dela rum",
-      "hint": "Klicka där linjen börjar och där den slutar, från vägg till vägg. Rummet blir två, utan att en vägg byggs.",
+      "hint": "Klicka där linjen börjar och där den slutar, över rummet från kant till kant. Rummet blir två, utan att en vägg byggs.",
+      "undo": "Dela rum",
       "done": "Rummet är delat i två",
       "notClosed": "Linjen ligger kvar, men den når inte vägg till vägg: dra den från en vägg till en annan för att dela rummet."
     },

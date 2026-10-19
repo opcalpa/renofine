@@ -2103,7 +2103,8 @@
     },
     "roomSplit": {
       "button": "Raum teilen",
-      "hint": "Klicke, wo die Linie beginnt und endet, von Wand zu Wand. Der Raum wird zu zwei, ohne eine Wand.",
+      "hint": "Klicke, wo die Linie beginnt und endet, quer durch den Raum von Kante zu Kante. Der Raum wird zu zwei, ohne eine Wand.",
+      "undo": "Raum teilen",
       "done": "Der Raum ist geteilt",
       "notClosed": "Die Linie bleibt, erreicht aber nicht Wand zu Wand: zieh sie von einer Wand zur anderen."
     },

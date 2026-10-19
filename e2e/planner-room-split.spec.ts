@@ -94,3 +94,50 @@ test('ett rum utan väggar får hörngrepp, och ett drag ändrar formen och ytan
   await page.mouse.up();
   await expect.poll(area).toBeGreaterThan(before);
 });
+
+test('Dela rum på ett rum utan väggar: linjen som slutar innanför kanten förs ut till den, rummet blir två, ångra', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await center(page);
+  const id = await page.evaluate((c) => {
+    const room = window.__rfEditorDebug!.execute('shape.add', {
+      shape: { type: 'room', name: 'Sovrum', area: 12, coordinates: { points: [{ x: c.x - 200, y: c.y - 150 }, { x: c.x + 200, y: c.y - 150 }, { x: c.x + 200, y: c.y + 150 }, { x: c.x - 200, y: c.y + 150 }] } },
+    }) as { id: string };
+    return room.id;
+  }, c);
+  const rooms = () =>
+    page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room' && !s.metadata?.detached).map((s) => ({ name: s.name ?? '', area: s.area ?? 0 })));
+  const before = await rooms();
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), id);
+  await page.getByTestId('room-split-start').click();
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getTool())).toBe('room_split');
+  // 87 mm short of the outline at both ends (Carl's screenshot, 19 Oct): the cut still runs edge to edge.
+  const a = await toScreen(page, c.x + 100, c.y - 141.3);
+  const b = await toScreen(page, c.x + 100, c.y + 141.3);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.move(b.x, b.y, { steps: 4 });
+  await page.mouse.click(b.x, b.y);
+  await expect(page.getByText('Rummet är delat i två')).toBeVisible();
+  const naming = page.getByRole('dialog');
+  for (let i = 0; i < 3 && (await naming.isVisible()); i++) await naming.getByRole('button', { name: /Hoppa över|Behåll/ }).click();
+  await expect.poll(async () => (await rooms()).length).toBe(before.length + 1);
+  const after = await rooms();
+  const sovrum = after.find((r) => r.name === 'Sovrum')!;
+  const other = after.find((r) => r.name !== 'Sovrum' && !before.some((b) => b.name === r.name))!;
+  expect(sovrum.area).toBeGreaterThan(other.area);
+  // The two halves are the whole room: 400 × 300 world units at the plan's scale.
+  const wholeM2 = await page.evaluate(() => {
+    const ppm = window.__rfEditorDebug!.getScale().pixelsPerMm || 0.1;
+    return (400 * 300) / (ppm * ppm) / 1_000_000;
+  });
+  expect(Math.abs(sovrum.area + other.area - wholeM2)).toBeLessThan(0.02);
+  const boundary = await page.evaluate(() => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'wall' && s.metadata?.wallKind === 'boundary'));
+  expect(boundary).toBeTruthy();
+  if (SHOTS) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${SHOTS}/room-split-free.png` });
+  }
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await rooms()).length).toBe(before.length);
+});

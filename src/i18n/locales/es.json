@@ -2103,7 +2103,8 @@
     },
     "roomSplit": {
       "button": "Dividir estancia",
-      "hint": "Haz clic donde empieza y donde acaba la línea, de pared a pared. La estancia pasa a ser dos, sin construir una pared.",
+      "hint": "Haz clic donde empieza y donde acaba la línea, de borde a borde de la estancia. La estancia pasa a ser dos, sin construir una pared.",
+      "undo": "Dividir estancia",
       "done": "La estancia está dividida en dos",
       "notClosed": "La línea se queda, pero no va de pared a pared: trázala de una pared a otra."
     },
