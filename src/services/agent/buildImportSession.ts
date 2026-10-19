@@ -71,10 +71,7 @@ export function buildImportSession({
       return {
         proposalId: p.id,
         fileName,
-        roomNames: (sketch?.result.rooms ?? [])
-          .map((r) => (r.name ?? '').trim())
-          .filter((n) => n && !/^room$/i.test(n)),
-        wallCount: action.wallCount,
+        roomNames: sketch?.names ?? [],
         storagePath: archivedPaths.get(fileName),
         choice: defaultDrawingChoice(existingPlans),
         targetPlanId: defaultTargetPlan(existingPlans),

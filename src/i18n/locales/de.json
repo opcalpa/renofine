@@ -5226,9 +5226,6 @@
       "receiptsImport": "{{count}} Quittungen/Rechnungen — ich erstelle diese als Einkäufe, wenn Sie das Projekt anlegen.",
       "purchasesCreated": "{{count}} Einkauf/Einkäufe aus Ihren Quittungen erstellt.",
       "floorplans": "{{count}} Zeichnung(en) — öffnen Sie diese im Planer, nachdem das Projekt erstellt wurde.",
-      "sketches": "{{count}} Zeichnung(en) — ich zeichne eine grobe Skizze im Planer, wenn Sie das Projekt erstellen.",
-      "sketchesCreated": "{{count}} grobe Skizze(n) im Planer gezeichnet.",
-      "sketchPlanName": "Grobskizze – {{file}}",
       "unreadable": "{{count}} Datei(en) konnten nicht gelesen werden.",
       "nothing": "Ich konnte nichts zum Hinzufügen finden — tippen, sprechen oder stattdessen ein Foto aufnehmen.",
       "failed": "Der Ordner konnte nicht gelesen werden",
@@ -5244,7 +5241,10 @@
         "read": "Datei {{done}} von {{total}} wird gelesen…",
         "archive": "Datei {{done}} von {{total}} wird in Dateien gespeichert…"
       },
-      "slowHint": "Bei {{total}} Dateien dauert das eine Minute — die Seite kann offen bleiben."
+      "slowHint": "Bei {{total}} Dateien dauert das eine Minute — die Seite kann offen bleiben.",
+      "drawingsToRead": "{{count}} Zeichnung(en) bekommen einen eigenen Plan im Planer. Wenn Sie ihn öffnen, hole ich die Räume und zeige sie, bevor etwas eingefügt wird.",
+      "drawingsPlaced": "{{count}} Zeichnung(en) warten im Planer. Öffnen Sie den Plan, dann hole ich die Räume.",
+      "drawingPlanName": "Zeichnung – {{file}}"
     },
     "source": {
       "answer": "Ihre Antwort",
@@ -8519,12 +8519,12 @@
       "sawNothing": "I found no room names in it.",
       "layer": "Place as a layer",
       "layerHint": "The image goes under the canvas — you draw the rooms on top.",
-      "trace": "Trace it for me",
-      "traceHint": "Walls and rooms are drawn automatically. Rarely exact — good on clean drawings.",
       "fileOnly": "Only save to Files",
       "fileOnlyHint": "Doesn't touch the planner at all.",
       "ontoPlan": "Onto {{name}}",
-      "newPlan": "Onto a new plan"
+      "newPlan": "Onto a new plan",
+      "traceRead": "Räume aus der Zeichnung holen",
+      "traceReadHint": "Die Zeichnung bekommt einen eigenen Plan. Beim Öffnen holt Renofine die Räume und zeigt sie, bevor etwas eingefügt wird."
     },
     "leadSkipped": "{{count}} Dateien kannte ich bereits und habe sie übersprungen.",
     "duplicate": "Bereits im Projekt",

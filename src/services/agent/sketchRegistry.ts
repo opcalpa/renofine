@@ -7,16 +7,16 @@
  * proposal is built, taken when it is applied.
  */
 
-import type { AIConversionResult } from '@/services/aiVisionService';
+import type { PendingSketch } from '@/services/ingestProjectFolder';
 
-const sketchRegistry = new Map<string, AIConversionResult>();
+const sketchRegistry = new Map<string, PendingSketch>();
 
-export function registerSketch(key: string, result: AIConversionResult): void {
-  sketchRegistry.set(key, result);
+export function registerSketch(key: string, sketch: PendingSketch): void {
+  sketchRegistry.set(key, sketch);
 }
 
 /** Single-shot: taking a sketch removes it. */
-export function takeSketch(key: string | undefined): AIConversionResult | undefined {
+export function takeSketch(key: string | undefined): PendingSketch | undefined {
   if (!key) return undefined;
   const result = sketchRegistry.get(key);
   sketchRegistry.delete(key);

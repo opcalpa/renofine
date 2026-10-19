@@ -5226,9 +5226,6 @@
       "receiptsImport": "{{count}} recibos/facturas — los crearé como compras al crear el proyecto.",
       "purchasesCreated": "Se crearon {{count}} compra(s) a partir de sus recibos.",
       "floorplans": "{{count}} plano(s) — ábralos en el planificador después de crear el proyecto.",
-      "sketches": "{{count}} plano(s) — dibujaré un boceto en el planificador al crear el proyecto.",
-      "sketchesCreated": "{{count}} boceto(s) dibujado(s) en el planificador.",
-      "sketchPlanName": "Boceto – {{file}}",
       "unreadable": "No pude leer {{count}} archivo(s).",
       "nothing": "No encontré nada que añadir — escriba, hable o tome una foto en su lugar.",
       "failed": "No se pudo leer la carpeta",
@@ -5244,7 +5241,10 @@
         "read": "Leyendo el archivo {{done}} de {{total}}…",
         "archive": "Guardando el archivo {{done}} de {{total}} en Archivos…"
       },
-      "slowHint": "Con {{total}} archivos esto tarda un minuto — puedes dejar la página abierta."
+      "slowHint": "Con {{total}} archivos esto tarda un minuto — puedes dejar la página abierta.",
+      "drawingsToRead": "{{count}} plano(s) tendrán su propio plan en el planificador. Al abrirlo, saco las habitaciones y te las muestro antes de añadir nada.",
+      "drawingsPlaced": "{{count}} plano(s) esperan en el planificador. Abre el plan y saco las habitaciones.",
+      "drawingPlanName": "Plano – {{file}}"
     },
     "source": {
       "answer": "Su respuesta",
@@ -8519,12 +8519,12 @@
       "sawNothing": "I found no room names in it.",
       "layer": "Place as a layer",
       "layerHint": "The image goes under the canvas — you draw the rooms on top.",
-      "trace": "Trace it for me",
-      "traceHint": "Walls and rooms are drawn automatically. Rarely exact — good on clean drawings.",
       "fileOnly": "Only save to Files",
       "fileOnlyHint": "Doesn't touch the planner at all.",
       "ontoPlan": "Onto {{name}}",
-      "newPlan": "Onto a new plan"
+      "newPlan": "Onto a new plan",
+      "traceRead": "Sacar las habitaciones del plano",
+      "traceReadHint": "El plano tendrá su propio plan. Al abrirlo, Renofine saca las habitaciones y te las muestra antes de añadir nada."
     },
     "leadSkipped": "Reconocí {{count}} archivos de antes y los omití por completo.",
     "duplicate": "Ya está en el proyecto",

@@ -158,15 +158,13 @@ export function ingestOutcomeToProposals(
   // ── Floor plans ────────────────────────────────────────────────────────
   outcome.pendingSketches.forEach((sketch, i) => {
     const key = `ingest-sketch-${sketchSeq++}`;
-    registerSketch(key, sketch.result);
-    const roomCount = sketch.result.rooms?.length ?? 0;
-    const wallCount = sketch.result.walls?.length ?? 0;
+    registerSketch(key, sketch);
+    const roomCount = sketch.names.length;
     const action: ProposalAction = {
       type: 'create_plan_sketch',
       planName: copy.planName(sketch.fileName),
       sketchKey: key,
       roomCount,
-      wallCount,
     };
     proposals.push({
       id: proposalId('sketch', i),

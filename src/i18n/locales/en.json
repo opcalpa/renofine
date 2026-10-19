@@ -8431,9 +8431,6 @@
       "receiptsImport": "{{count}} receipts/invoices — I'll create them as purchases when you create the project.",
       "purchasesCreated": "{{count}} purchase(s) created from your receipts.",
       "floorplans": "{{count}} drawing(s) — open them in the planner after the project is created.",
-      "sketches": "{{count}} drawing(s) — I'll draw a rough sketch in the planner when you create the project.",
-      "sketchesCreated": "{{count}} rough sketch(es) drawn in the planner.",
-      "sketchPlanName": "Rough sketch – {{file}}",
       "unreadable": "I couldn't read {{count}} file(s).",
       "nothing": "I couldn't find anything to add — type, speak, or take a photo instead.",
       "failed": "Couldn't read the folder",
@@ -8458,7 +8455,10 @@
       },
       "slowHint": "With {{total}} files this takes a minute — you can leave the page open.",
       "resuming": "Picking up where the reading stopped",
-      "resumingBody": "{{count}} files were already read and will not be read again."
+      "resumingBody": "{{count}} files were already read and will not be read again.",
+      "drawingsToRead": "{{count}} drawing(s) get a plan of their own in the planner. When you open it, I fetch the rooms and show them before anything is added.",
+      "drawingsPlaced": "{{count}} drawing(s) waiting in the planner. Open the plan and I'll fetch the rooms.",
+      "drawingPlanName": "Drawing – {{file}}"
     },
     "source": {
       "answer": "Your answer",
@@ -9031,12 +9031,12 @@
       "sawNothing": "I found no room names in it.",
       "layer": "Place as a layer",
       "layerHint": "The image goes under the canvas — you draw the rooms on top.",
-      "trace": "Trace it for me",
-      "traceHint": "Walls and rooms are drawn automatically. Rarely exact — good on clean drawings.",
       "fileOnly": "Only save to Files",
       "fileOnlyHint": "Doesn't touch the planner at all.",
       "ontoPlan": "Onto {{name}}",
-      "newPlan": "Onto a new plan"
+      "newPlan": "Onto a new plan",
+      "traceRead": "Fetch the rooms from the drawing",
+      "traceReadHint": "The drawing gets a plan of its own. When you open it, Renofine fetches the rooms and shows them before anything is added."
     },
     "leadSkipped": "I recognised {{count}} files from before and skipped them entirely.",
     "duplicate": "Already in the project",

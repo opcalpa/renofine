@@ -1579,7 +1579,7 @@ const ProjectDetail = () => {
                 count: roomCount,
               }),
             planName: (fileName) =>
-              t('renaidaFlow.folder.sketchPlanName', 'Grovskiss – {{file}}', { file: fileName }),
+              t('renaidaFlow.folder.drawingPlanName', 'Ritning – {{file}}', { file: fileName }),
           },
         },
       );

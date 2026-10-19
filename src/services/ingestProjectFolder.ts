@@ -60,7 +60,7 @@ import {
 } from './propertyDocumentService';
 import { extractPdfTextLocally, rasterizePdfFirstPage, PLAN_RASTER_LONG_SIDE } from '@/lib/pdfRaster';
 import { DocumentReadError } from './documentRead';
-import { analyzeFloorPlanFile, type AIConversionResult } from './aiVisionService';
+import { readNamesOfPicture } from '@/components/floormap/editor/pictureImport';
 import {
   mergeParseIntoDraft,
   mergeQuoteLinesIntoDraft,
@@ -235,9 +235,13 @@ const usable = (p: AIParsedResult | null): p is AIParsedResult =>
   !!p && (p.rooms.length > 0 || p.globalWorkTypes.length > 0);
 
 /** A floor-plan image analyzed at drop time; shapes materialize at birth. */
+/** A drawing the planner reads when its plan is opened; the names read now go into the draft. */
 export interface PendingSketch {
   fileName: string;
-  result: AIConversionResult;
+  /** Room names the vision model read on the drawing. */
+  names: string[];
+  /** The original (a picture or the PDF itself), filed with the plan. */
+  file: File;
 }
 
 /**
@@ -278,7 +282,7 @@ type ContributionKind =
   | { kind: 'quoteLines'; lines: QuoteLine[]; fileName?: string }
   | { kind: 'receipt'; amount: number | null }
   | { kind: 'purchase'; action: ImportPurchaseAction }
-  | { kind: 'sketch'; sketch: PendingSketch; parsed: AIParsedResult | null }
+  | { kind: 'sketch'; sketch: Omit<PendingSketch, 'file'>; parsed: AIParsedResult | null }
   | { kind: 'floorplan' }
   | { kind: 'propertyDoc'; candidate: PropertyDocCandidate }
   /** Read fine, recognised as nothing. Stored, never acted on. */
@@ -386,44 +390,38 @@ export function chooseSuggestedAddress(
 }
 
 /**
- * Fas D: a floor-plan IMAGE → process-floorplan (walls/doors/rooms in mm with
- * an assumed rough scale). Room names fold into the draft right away; the
- * geometry becomes a sketch in the planner at project birth.
+ * Fas D: a floor-plan drawing. Only its room names are read now (one vision call), and they fold
+ * into the draft; the rooms and walls are read in the planner when the plan is opened, by the same
+ * reader as "Ladda upp en ritning" (see planFromDrawing). `picture` is what the names are read on:
+ * the drawing itself, or a PDF's first page rendered. A failed name reading still files the plan.
  */
-async function processFloorPlanImage(file: File, calls?: ModelCallLog): Promise<Contribution> {
+async function processFloorPlanImage(file: File, calls?: ModelCallLog, picture: Blob = file): Promise<Contribution> {
+  let names: string[] = [];
   try {
-    // Shared dims/ratio/analysis helper — single source with the live-panel
-    // floor-plan capture (SP1) in aiVisionService.
-    const result = await analyzeFloorPlanFile(file);
-    noteModelCall(calls, 'process-floorplan');
-    const roomNames = (result.rooms ?? [])
-      .map((r) => (r.name ?? '').trim())
-      .filter((n) => n && !/^room$/i.test(n));
-    const hasGeometry =
-      (result.walls?.length ?? 0) > 0 || (result.rooms?.length ?? 0) > 0;
-    if (!hasGeometry) return { kind: 'unreadable' };
-    // Synthetic parse: the sketch's room names become draft rooms (floorplan
-    // provenance). No work types — the gap/scope steps cover those.
-    const parsed: AIParsedResult | null = roomNames.length
-      ? {
-          propertyType: null,
-          floors: null,
-          totalAreaSqm: null,
-          rooms: roomNames.map((name) => ({ nameKey: name, name, suggestedWorkTypes: [] })),
-          otherSpaces: [],
-          globalWorkTypes: [],
-          summary: '',
-        }
-      : null;
-    return {
-      kind: 'sketch',
-      sketch: { fileName: file.name, result },
-      parsed,
-      archive: { file, category: 'floor_plan' },
-    };
-  } catch {
-    return { kind: 'unreadable' };
+    names = (await readNamesOfPicture(picture)).filter((n) => !/^room$/i.test(n));
+    noteModelCall(calls, 'read-plan-names');
+  } catch (e) {
+    console.error('ingestProjectFolder: reading the plan names failed', e);
   }
+  // Synthetic parse: the drawing's room names become draft rooms (floorplan
+  // provenance). No work types — the gap/scope steps cover those.
+  const parsed: AIParsedResult | null = names.length
+    ? {
+        propertyType: null,
+        floors: null,
+        totalAreaSqm: null,
+        rooms: names.map((name) => ({ nameKey: name, name, suggestedWorkTypes: [] })),
+        otherSpaces: [],
+        globalWorkTypes: [],
+        summary: '',
+      }
+    : null;
+  return {
+    kind: 'sketch',
+    sketch: { fileName: file.name, names },
+    parsed,
+    archive: { file, category: 'floor_plan' },
+  };
 }
 
 /** A document (PDF/DOCX): extract → classify → route by type. */
@@ -501,16 +499,14 @@ async function processDocument(
     if (isPdf(file)) {
       const raster = await rasterizePdfFirstPage(file, { longSide: PLAN_RASTER_LONG_SIDE });
       if (raster) {
-        const analyzed = await processFloorPlanImage(raster.file, calls);
-        if (analyzed.kind === 'sketch') {
-          return {
-            ...analyzed,
-            // Keep the ORIGINAL pdf in the archive, not the rendered png.
-            archive,
-            extraPages: raster.pageCount > 1 ? raster.pageCount - 1 : 0,
-            address,
-          };
-        }
+        // The names are read on the rendered page; the plan keeps the PDF, whose lines the planner reads.
+        const analyzed = await processFloorPlanImage(file, calls, raster.file);
+        return {
+          ...analyzed,
+          archive,
+          extraPages: raster.pageCount > 1 ? raster.pageCount - 1 : 0,
+          address,
+        };
       }
     }
     return { kind: 'floorplan', archive, address };
@@ -1070,7 +1066,8 @@ export async function ingestProjectFolder(
         pendingPurchases.push(c.action);
         break;
       case 'sketch':
-        pendingSketches.push(c.sketch);
+        // `names` is missing on a sketch journalled before the planner read the drawings itself.
+        if (c.archive) pendingSketches.push({ fileName: c.sketch.fileName, names: c.sketch.names ?? [], file: c.archive.file });
         if (c.parsed) {
           draft = mergeParseIntoDraft(c.parsed, draft, {
             sourceKind: 'floorplan',

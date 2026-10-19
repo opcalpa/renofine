@@ -125,13 +125,29 @@ const PICTURE_MAX_SIDE = 1400;
 export async function readImageAsPicture(file: Blob, fileName: string): Promise<PictureCandidate | null> {
   const img = await decode(file, PICTURE_MAX_SIDE);
   if (!img) return null;
-  const png = await new Promise<Blob | null>((resolve) => img.canvas.toBlob(resolve, 'image/png'));
-  if (!png) return null;
-  const labels = await readNamesOnPicture(png, { width: img.width, height: img.height });
+  const labels = await namesOf(img);
+  if (!labels) return null;
   const seeds = seedsFromTexts(labels, img.width, img.height, { listed: true });
   if (seeds.length < 2) return null;
   const picture = readPicturePlan(img, seeds, { totalM2: totalM2FromTexts([...labels.map((l) => l.text), fileName]) });
   return candidateOf(img, picture, seeds, 1, () => []);
+}
+
+/** The room names the vision model reads on the picture, where they sit in the decoded picture's pixels. */
+async function namesOf(img: Decoded): Promise<RoomLabel[] | null> {
+  const png = await new Promise<Blob | null>((resolve) => img.canvas.toBlob(resolve, 'image/png'));
+  if (!png) return null;
+  return readNamesOnPicture(png, { width: img.width, height: img.height });
+}
+
+/**
+ * Only the names on a picture, for a folder import that files the plan now and reads its rooms when the
+ * planner opens it. Throws when the reading fails (offline, too many reads this hour).
+ */
+export async function readNamesOfPicture(file: Blob): Promise<string[]> {
+  const img = await decode(file, PICTURE_MAX_SIDE);
+  const labels = img ? await namesOf(img) : null;
+  return seedsFromTexts(labels ?? [], img?.width ?? 0, img?.height ?? 0, { listed: true }).map((s) => s.name);
 }
 
 type Furnish = (rooms: { points: { x: number; y: number }[]; areaMm2: number }[], doorsMm: { x1: number; y1: number; x2: number; y2: number }[], k: number) => ScaleCandidate['result']['fixtures'];

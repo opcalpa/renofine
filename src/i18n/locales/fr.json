@@ -5226,9 +5226,6 @@
       "receiptsImport": "{{count}} reçus/factures — je les créerai comme achats lors de la création du projet.",
       "purchasesCreated": "{{count}} achat(s) créé(s) à partir de vos reçus.",
       "floorplans": "{{count}} plan(s) — ouvrez-les dans l'éditeur une fois le projet créé.",
-      "sketches": "{{count}} plan(s) — je dessinerai une esquisse dans l'éditeur lors de la création du projet.",
-      "sketchesCreated": "{{count}} esquisse(s) dessinée(s) dans l'éditeur.",
-      "sketchPlanName": "Esquisse – {{file}}",
       "unreadable": "Je n'ai pas pu lire {{count}} fichier(s).",
       "nothing": "Je n'ai rien trouvé à ajouter — écrivez, parlez ou prenez une photo à la place.",
       "failed": "Impossible de lire le dossier",
@@ -5244,7 +5241,10 @@
         "read": "Lecture du fichier {{done}} sur {{total}}…",
         "archive": "Enregistrement du fichier {{done}} sur {{total}} dans Fichiers…"
       },
-      "slowHint": "Avec {{total}} fichiers, cela prend une minute — vous pouvez laisser la page ouverte."
+      "slowHint": "Avec {{total}} fichiers, cela prend une minute — vous pouvez laisser la page ouverte.",
+      "drawingsToRead": "{{count}} plan(s) reçoivent leur propre plan dans l'éditeur. À l'ouverture, je récupère les pièces et vous les montre avant d'ajouter quoi que ce soit.",
+      "drawingsPlaced": "{{count}} plan(s) en attente dans l'éditeur. Ouvrez le plan et je récupère les pièces.",
+      "drawingPlanName": "Plan – {{file}}"
     },
     "source": {
       "answer": "Votre réponse",
@@ -8519,12 +8519,12 @@
       "sawNothing": "I found no room names in it.",
       "layer": "Place as a layer",
       "layerHint": "The image goes under the canvas — you draw the rooms on top.",
-      "trace": "Trace it for me",
-      "traceHint": "Walls and rooms are drawn automatically. Rarely exact — good on clean drawings.",
       "fileOnly": "Only save to Files",
       "fileOnlyHint": "Doesn't touch the planner at all.",
       "ontoPlan": "Onto {{name}}",
-      "newPlan": "Onto a new plan"
+      "newPlan": "Onto a new plan",
+      "traceRead": "Récupérer les pièces du plan",
+      "traceReadHint": "Le dessin reçoit son propre plan. À l'ouverture, Renofine récupère les pièces et vous les montre avant d'ajouter quoi que ce soit."
     },
     "leadSkipped": "J'ai reconnu {{count}} fichiers et je les ai ignorés.",
     "duplicate": "Déjà dans le projet",

@@ -324,6 +324,11 @@ export interface ViewSettings {
     panY: number;
     zoom: number;
   } | null;
+  /**
+   * A drawing that came with a folder import and has not been read yet: the planner hands it to
+   * "Ladda upp en ritning" the first time the plan is opened, and clears this.
+   */
+  pendingDrawing?: { path: string; name: string; isPdf: boolean } | null;
 }
 
 export interface LineCoordinates {

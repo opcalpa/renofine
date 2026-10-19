@@ -79,7 +79,7 @@ export const createPlanInDB = async (
   projectId: string,
   name: string,
   /** Quiet when the plan is made for the user, not by them (first open). */
-  opts: { quiet?: boolean; silentFailure?: boolean } = {}
+  opts: { quiet?: boolean; silentFailure?: boolean; viewSettings?: Partial<FloorMapPlan['viewSettings']> } = {}
 ): Promise<FloorMapPlan | null> => {
   try {
     const { data, error } = await (supabase as any)
@@ -88,6 +88,7 @@ export const createPlanInDB = async (
         project_id: projectId,
         name,
         is_default: false,
+        ...(opts.viewSettings ? { view_settings: opts.viewSettings } : {}),
       })
       .select()
       .single();
@@ -149,7 +150,8 @@ export const ensurePlansForProject = async (
  */
 export const updatePlanInDB = async (
   planId: string,
-  updates: Partial<FloorMapPlan>
+  updates: Partial<FloorMapPlan>,
+  opts: { quiet?: boolean } = {}
 ): Promise<boolean> => {
   try {
     const dbUpdates: any = {};
@@ -165,7 +167,7 @@ export const updatePlanInDB = async (
 
     if (error) throw error;
 
-    toast.success(i18n.t('floorPlans.updated', 'Planritningen uppdaterad'));
+    if (!opts.quiet) toast.success(i18n.t('floorPlans.updated', 'Planritningen uppdaterad'));
     return true;
   } catch (error) {
     console.error('Error updating plan:', error);

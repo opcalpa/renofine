@@ -7694,9 +7694,6 @@
       "receiptsImport": "{{count}} paragonów/faktur — utworzę je jako zakupy przy tworzeniu projektu.",
       "purchasesCreated": "Utworzono {{count}} zakup(y) na podstawie Twoich paragonów.",
       "floorplans": "{{count}} rysunek/rysunki — otwórz je w planerze po utworzeniu projektu.",
-      "sketches": "{{count}} rysunek/rysunki — narysuję szkic w planerze przy tworzeniu projektu.",
-      "sketchesCreated": "Narysowano {{count}} szkic(e) w planerze.",
-      "sketchPlanName": "Szkic – {{file}}",
       "unreadable": "Nie udało mi się odczytać {{count}} plików.",
       "nothing": "Nie znalazłam nic do dodania — wpisz tekst, powiedz lub zrób zdjęcie.",
       "failed": "Nie udało się odczytać folderu"

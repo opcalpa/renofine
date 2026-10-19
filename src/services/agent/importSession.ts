@@ -112,7 +112,6 @@ export interface ImportDrawing {
   fileName: string;
   /** Room names the vision pass thinks it saw. */
   roomNames: string[];
-  wallCount: number;
   /** Where the original image is in Files — needed to place it as a layer. */
   storagePath?: string;
   choice: DrawingChoice;

@@ -46,9 +46,8 @@ import { SimilarAddressHint } from '@/components/property/SimilarAddressHint';
 import { propertyLabel, type PropertyWithProjectCount } from '@/services/propertyService';
 import { uploadToCategoryFolder, ensureCategoryFolder } from '@/services/smartUploadService';
 import { importPurchaseOrder, type ImportPurchaseAction } from '@/services/agent/importPurchaseOrder';
-import { floorPlanResultToShapes } from '@/services/aiVisionService';
+import { createPlanToRead } from '@/services/planFromDrawing';
 import { findOrCreateClientByName } from '@/services/intakeService';
-import { createPlanInDB, saveShapesForPlan } from '@/components/floormap/utils/plans';
 import { readDroppedItems } from '@/lib/dropTree';
 import { parseEstimationSettings } from '@/lib/materialRecipes';
 import type { WorkType } from '@/services/workTypeUtils';
@@ -156,7 +155,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
   const [gapAddingRoom, setGapAddingRoom] = useState(false);
   // Fully-extracted receipts from a dropped folder → real POs at creation (inc 3).
   const pendingPurchasesRef = useRef<ImportPurchaseAction[]>([]);
-  // Analyzed floor-plan images → sketches in the planner at creation (Fas D).
+  // Floor-plan drawings → plans the planner reads when opened (Fas D).
   const pendingSketchesRef = useRef<PendingSketch[]>([]);
   // Skiva 2: the dropped originals, filed into the project's archive at creation.
   const archiveFilesRef = useRef<ArchiveEntry[]>([]);
@@ -714,13 +713,13 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
               })
         );
       }
-      // Sketches materialize at birth for logged-in users; guests (no DB) get
-      // their analyzed plans folded into the plain counted line instead.
+      // Drawings get their plans at birth for logged-in users; guests (no DB) get
+      // them folded into the plain counted line instead.
       const sketchCount = isGuest ? 0 : outcome.pendingSketches.length;
       const countedPlans = outcome.floorplanCount + (isGuest ? outcome.pendingSketches.length : 0);
       if (sketchCount > 0) {
         lines.push(
-          t('renaidaFlow.folder.sketches', '{{count}} ritning(ar) — jag ritar en grovskiss i planritaren när projektet skapas.', {
+          t('renaidaFlow.folder.drawingsToRead', '{{count}} ritning(ar) får en egen plan i planritaren. När du öppnar den hämtar jag rummen och visar dem innan något läggs in.', {
             count: sketchCount,
           })
         );
@@ -1035,28 +1034,27 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
         }
       }
 
-      // Fas D: materialize analyzed floor plans as rough sketches in the
-      // planner. Best-effort — a failed sketch must not sink the project.
+      // Fas D: each drawing gets a plan that reads it when opened, through
+      // "Ladda upp en ritning". Best-effort — a failed plan must not sink the project.
       const sketches = pendingSketchesRef.current;
       if (sketches.length > 0) {
-        let drawn = 0;
+        let made = 0;
         for (const sketch of sketches) {
           try {
-            const plan = await createPlanInDB(
+            const plan = await createPlanToRead(
               result.projectId,
-              t('renaidaFlow.folder.sketchPlanName', 'Grovskiss – {{file}}', { file: sketch.fileName })
+              t('renaidaFlow.folder.drawingPlanName', 'Ritning – {{file}}', { file: sketch.fileName }),
+              { name: sketch.fileName, file: sketch.file }
             );
-            if (!plan) continue;
-            const shapes = floorPlanResultToShapes(sketch.result, plan.id);
-            if (shapes.length > 0 && (await saveShapesForPlan(plan.id, shapes))) drawn++;
+            if (plan) made++;
           } catch (e) {
-            console.error('RenaidaProjectDialog: sketch materialization failed', e);
+            console.error('RenaidaProjectDialog: plan for a drawing failed', e);
           }
         }
-        if (drawn > 0) {
+        if (made > 0) {
           toast.success(
-            t('renaidaFlow.folder.sketchesCreated', '{{count}} grovskiss(er) ritade i planritaren.', {
-              count: drawn,
+            t('renaidaFlow.folder.drawingsPlaced', '{{count}} ritning(ar) väntar i planritaren. Öppna planen så hämtar jag rummen.', {
+              count: made,
             })
           );
         }

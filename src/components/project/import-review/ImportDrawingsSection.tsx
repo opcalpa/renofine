@@ -44,10 +44,10 @@ const CHOICES: Array<{
   {
     value: 'trace',
     icon: PenLine,
-    labelKey: 'importReview.drawings.trace',
-    fallback: 'Rita ut åt mig',
-    hintKey: 'importReview.drawings.traceHint',
-    hintFallback: 'Väggar och rum ritas automatiskt. Blir sällan exakt — bra på rena ritningar.',
+    labelKey: 'importReview.drawings.traceRead',
+    fallback: 'Hämta rummen ur ritningen',
+    hintKey: 'importReview.drawings.traceReadHint',
+    hintFallback: 'Ritningen får en egen plan. När du öppnar den hämtar Renofine rummen och visar dem innan något läggs in.',
   },
   {
     value: 'fileOnly',
@@ -126,18 +126,14 @@ function DrawingRow({
         {CHOICES.map((choice) => {
           const active = drawing.choice === choice.value;
           const Icon = choice.icon;
-          // Nothing to trace when the vision pass found no geometry.
-          const disabled = choice.value === 'trace' && drawing.wallCount === 0 && drawing.roomNames.length === 0;
           return (
             <button
               key={choice.value}
               type="button"
-              disabled={disabled}
               onClick={() => onChoice(drawing.proposalId, choice.value)}
               className={cn(
                 'rounded-lg border p-2 text-left transition-colors',
-                active ? 'border-primary bg-primary/5' : 'hover:bg-muted',
-                disabled && 'cursor-not-allowed opacity-40'
+                active ? 'border-primary bg-primary/5' : 'hover:bg-muted'
               )}
             >
               <span className="flex items-center gap-1.5 text-xs font-medium">

@@ -7,6 +7,7 @@ import {
 } from '@/components/floormap/utils/plans';
 import { worldPerMm } from '@/components/floormap/editor/core/units';
 import type { FloorMapShape } from '@/components/floormap/types';
+import { createPlanToRead } from '@/services/planFromDrawing';
 import { applyProposals } from './applyProposals';
 import type { ApplyResult } from './applyProposals';
 import type { AgentProposal, ProposalAction } from './types';
@@ -267,7 +268,9 @@ export async function applyImportSession(reviewed: ImportSession): Promise<Impor
     if (alreadyApplied.has(p.id)) return false;
     if (session.rejected.has(p.id)) return false;
     const drawing = drawingsByProposal.get(p.id);
-    if (drawing) return drawing.choice === 'trace';
+    // A drawing already in Files gets its plan below, from where it lies; only one
+    // without a path goes through the proposal, which uploads it again.
+    if (drawing) return drawing.choice === 'trace' && !atCurrentPath(drawing).storagePath;
     return true;
   });
 
@@ -281,8 +284,20 @@ export async function applyImportSession(reviewed: ImportSession): Promise<Impor
   // plan twice.
   const layeredProposalIds: string[] = [];
   for (const drawing of session.drawings) {
+    if (alreadyApplied.has(drawing.proposalId) || session.rejected.has(drawing.proposalId)) continue;
+    const at = atCurrentPath(drawing);
+    if (drawing.choice === 'trace' && at.storagePath) {
+      const proposal = session.proposals.find((p) => p.id === drawing.proposalId);
+      const planName = proposal?.action.type === 'create_plan_sketch' ? proposal.action.planName : drawing.fileName;
+      const plan = await createPlanToRead(session.projectId, planName, { name: drawing.fileName, path: at.storagePath });
+      if (plan) {
+        targetPlanId = plan.id;
+        layeredProposalIds.push(drawing.proposalId);
+      }
+      continue;
+    }
     if (drawing.choice !== 'layer') continue;
-    const planId = await addDrawingAsLayer(atCurrentPath(drawing), session.projectId);
+    const planId = await addDrawingAsLayer(at, session.projectId);
     if (planId) {
       targetPlanId = planId;
       layeredProposalIds.push(drawing.proposalId);

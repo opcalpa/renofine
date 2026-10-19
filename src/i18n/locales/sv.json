@@ -8431,9 +8431,6 @@
       "receiptsImport": "{{count}} kvitton/fakturor — jag skapar dem som inköp när du skapar projektet.",
       "purchasesCreated": "{{count}} inköp skapade från dina kvitton.",
       "floorplans": "{{count}} ritning(ar) — öppna dem i planritaren efter att projektet skapats.",
-      "sketches": "{{count}} ritning(ar) — jag ritar en grovskiss i planritaren när projektet skapas.",
-      "sketchesCreated": "{{count}} grovskiss(er) ritade i planritaren.",
-      "sketchPlanName": "Grovskiss – {{file}}",
       "unreadable": "{{count}} filer kunde jag inte läsa.",
       "nothing": "Hittade inget att lägga in — skriv, prata eller fota istället.",
       "failed": "Kunde inte läsa mappen",
@@ -8458,7 +8455,10 @@
       },
       "slowHint": "Med {{total}} filer tar det någon minut — du kan lämna sidan öppen.",
       "resuming": "Fortsätter där läsningen avbröts",
-      "resumingBody": "{{count}} filer var redan lästa och läses inte om."
+      "resumingBody": "{{count}} filer var redan lästa och läses inte om.",
+      "drawingsToRead": "{{count}} ritning(ar) får en egen plan i planritaren. När du öppnar den hämtar jag rummen och visar dem innan något läggs in.",
+      "drawingsPlaced": "{{count}} ritning(ar) väntar i planritaren. Öppna planen så hämtar jag rummen.",
+      "drawingPlanName": "Ritning – {{file}}"
     },
     "source": {
       "answer": "Ditt svar",
@@ -9031,12 +9031,12 @@
       "sawNothing": "Jag hittade inga rumsnamn i den.",
       "layer": "Lägg som lager",
       "layerHint": "Bilden hamnar under canvasen — du ritar rummen ovanpå själv.",
-      "trace": "Rita ut åt mig",
-      "traceHint": "Väggar och rum ritas automatiskt. Blir sällan exakt — bra på rena ritningar.",
       "fileOnly": "Bara spara i Filer",
       "fileOnlyHint": "Rör inte planritaren alls.",
       "ontoPlan": "På {{name}}",
-      "newPlan": "På en ny planritning"
+      "newPlan": "På en ny planritning",
+      "traceRead": "Hämta rummen ur ritningen",
+      "traceReadHint": "Ritningen får en egen plan. När du öppnar den hämtar Renofine rummen och visar dem innan något läggs in."
     },
     "leadSkipped": "{{count}} filer kände jag igen sedan tidigare och hoppade över helt.",
     "duplicate": "Finns redan i projektet",

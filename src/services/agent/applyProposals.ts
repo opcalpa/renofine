@@ -12,8 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { createRequestPurchase } from "@/lib/createRequestPurchase";
 import { importPurchaseOrder } from "./importPurchaseOrder";
 import { takeSketch } from "./sketchRegistry";
-import { floorPlanResultToShapes } from "@/services/aiVisionService";
-import { createPlanInDB, deletePlanFromDB, saveShapesForPlan } from "@/components/floormap/utils/plans";
+import { createPlanToRead } from "@/services/planFromDrawing";
+import { deletePlanFromDB } from "@/components/floormap/utils/plans";
 import type { ActionableProposal, AgentProposal, UndoOp } from "./types";
 import { isActionable } from "./types";
 import { fullRoomKey } from "@/lib/roomMatch";
@@ -422,23 +422,16 @@ async function applyOne(
     case "create_plan_sketch": {
       // Skiva 4: an ingested drawing becomes a real, editable plan — the same
       // three helpers project birth uses (one engine, two doors).
-      const result = takeSketch(action.sketchKey);
-      if (!result) throw new Error("Ritningen finns inte kvar — släpp mappen igen");
+      const sketch = takeSketch(action.sketchKey);
+      if (!sketch) throw new Error("Ritningen finns inte kvar — släpp mappen igen");
 
-      const plan = await createPlanInDB(projectId, action.planName);
+      // The plan reads the drawing when it is opened, through "Ladda upp en ritning".
+      const plan = await createPlanToRead(projectId, action.planName, { name: sketch.fileName, file: sketch.file });
       if (!plan) throw new Error("Kunde inte skapa planritningen");
-
-      const shapes = floorPlanResultToShapes(result, plan.id);
-      if (shapes.length === 0 || !(await saveShapesForPlan(plan.id, shapes))) {
-        // Don't leave an empty plan behind when the geometry didn't land.
-        await deletePlanFromDB(plan.id);
-        throw new Error("Kunde inte rita in ritningen");
-      }
 
       logActivity(projectId, profileId, "renaida_plan_sketch", "project", projectId, action.planName, {
         plan_id: plan.id,
         rooms: action.roomCount,
-        walls: action.wallCount,
       });
       return { kind: "delete_plan", planId: plan.id };
     }

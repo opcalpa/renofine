@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../UnderlayPicker';
 import { isPdf, planLayerFromStoredFile, uploadPlanImage } from '../utils/uploadPlanImage';
 import { useFloorMapStore } from '../store';
+import { updatePlanInDB } from '../utils/plans';
 import type { FloorMapShape } from '../types';
 import { useEditorUiStore } from './state/uiStore';
 import { useDrawingHandoff, type DrawingVia, type HandedDrawing } from './state/drawingHandoff';
@@ -115,6 +116,21 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
       readFailed();
     }
   };
+
+  // A drawing a folder import filed with this plan is read the first time the plan is open,
+  // once its shapes are loaded (a layer added before that is wiped by the load).
+  const currentPlanId = useFloorMapStore((s) => s.currentPlanId);
+  const loadedPlanId = useFloorMapStore((s) => s.loadedPlanId);
+  const pending = useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.viewSettings?.pendingDrawing ?? null);
+  useEffect(() => {
+    if (!pending || !currentPlanId || loadedPlanId !== currentPlanId) return;
+    const plan = useFloorMapStore.getState().plans.find((p) => p.id === currentPlanId);
+    if (!plan) return;
+    const viewSettings = { ...plan.viewSettings, pendingDrawing: null };
+    useFloorMapStore.getState().updatePlan(currentPlanId, { viewSettings });
+    void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true });
+    useDrawingHandoff.getState().hand([{ kind: 'stored', path: pending.path, name: pending.name, isPdf: pending.isPdf, via: 'folder_drop' }]);
+  }, [pending, currentPlanId, loadedPlanId]);
 
   // Handed drawings are taken one at a time, when nothing else is being asked.
   const queued = useDrawingHandoff((s) => s.queue.length);

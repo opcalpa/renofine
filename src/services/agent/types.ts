@@ -167,13 +167,13 @@ export type ProposalAction =
       bookAsAta?: boolean;
     }
   /**
-   * Skiva 4: an analyzed floor plan → a new plan in the Space Planner with the
-   * detected walls/rooms/doors drawn in. Built CLIENT-SIDE from the folder
-   * ingest (the router never emits it). The analysis result travels via the
-   * in-memory sketch registry keyed by sketchKey — like import_purchase's
-   * attachment, geometry blobs don't belong in a serializable action.
+   * Skiva 4: a floor-plan drawing → a new plan in the Space Planner that reads
+   * the drawing when it is opened. Built CLIENT-SIDE from the folder ingest
+   * (the router never emits it). The drawing travels via the in-memory sketch
+   * registry keyed by sketchKey — like import_purchase's attachment, a file
+   * does not belong in a serializable action.
    */
-  | { type: "create_plan_sketch"; planName: string; sketchKey: string; roomCount: number; wallCount: number }
+  | { type: "create_plan_sketch"; planName: string; sketchKey: string; roomCount: number }
   /** Router could not confidently route the input — surface as a question, never apply. */
   | { type: "unknown"; rawText: string; reason: string };
 

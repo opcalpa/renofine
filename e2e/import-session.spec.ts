@@ -132,7 +132,7 @@ test.describe('drawings — the choice the engine cannot make', () => {
     id: 'p-sketch',
     summary: 'Rita in planritning.png',
     confidence: 0.7,
-    action: { type: 'create_plan_sketch', planName: 'Grovskiss', sketchKey: 'k1', roomCount: 2, wallCount: 8 },
+    action: { type: 'create_plan_sketch', planName: 'Grovskiss', sketchKey: 'k1', roomCount: 2 },
     sourceFile: 'planritning.png',
   };
 
