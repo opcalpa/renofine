@@ -13,6 +13,57 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: library-stairs-and-recurring-objects-2026-10-19
+status: todo
+priority: P1
+tags: [floorplanner, bibliotek, objekt, byggdel, pelare-basal, pelare-visuell, carl-request, fable-beslut]
+created: 2026-10-19
+---
+## Trappor som objekt i biblioteket, och det Killinge och skisserna visar att vi saknar
+
+Carl 19 okt: "kan vi hantera trappor nu? ha det som objekt? olika typer av trappor finns såklart, enligt vår snygga
+design standard. Och övriga nya objekt som dessa exempel för med sig som vi tror kan komma bli vanligt återkommande."
+**Nuläge (verifierat i kod):** v2-biblioteket (`objectLibrary/definitions/*`, grammatiken i `objectLibrary/grammar/`)
+har ingen trappa; bara gamla `SymbolLibrary.tsx` har `stair_straight_up`/`stair_spiral`, och den används inte av
+v2-editorn. Byggnadsdelar finns redan med rätt kontrakt (`definitions/building.ts`: pelare rund/halvrund, öppen spis,
+`buildingRules.ts`), så trappan är en till rad i samma vokabulär, inte en ny mekanism. Killinge har: två raka trappor
+(upp/ner sida vid sida med pil), murstock (svart kvadrat i vardagsrummets hörn), skåpkoder SK/ST/KS/G/S, tvättstuga,
+pannrum, sopor, garage. Skisserna (s1–s7): trappa med "1st landing", öppen spis, köksö, W/D-torn, skrivbord, däck.
+
+**Beslut (omdömesmodellen 19 okt):**
+**A. Trappa = byggnadsdel i grammatiken**, `{ kind: 'stair'; form: 'straight' | 'l' | 'u' | 'spiral'; turn?: 'left' |
+'right'; landing?: boolean }`, kategori `structure`, `mount: 'loose'`, roterbar, får ligga mot vägg.
+- **Ritas ur måtten, aldrig ur en bild** (grammatikens princip): steg = bredd × stegdjup 270 mm (göringsmått), antal
+  steg ur längden; våningshöjd (default 2 700) ger steghöjden, visas i panelen ("15 steg à 180 mm"); utanför 150–200 mm
+  varnar raden. Spiral: Ø (default 1 400), spindel Ø 150, steg som kilar runt den.
+- **Svensk ritkonvention:** gånglinje hårfin mitt i loppet med PUNKT på nedersta steget och öppen pilspets på det
+  översta (pilen pekar alltid upp; "ner" är samma objekt med nedre änden vänd); snittlinje (diagonal, bruten) där
+  trappan passerar snittplanet 1 100 mm över golvet (≈ steg 6 vid 180), delen ovanför ritas `hidden` (streckad).
+  Stegen hårfina (`hair`), konturen `outline`, **papper, inte ton** (trappan är inget man ställer in utan något man
+  går på; arkitekten ritar den vit). Inga pilar i färg, ingen text i objektet; "UPP/NER" är etikett i panelen.
+- **Standardmått:** rak 1 000 × 4 050 (15 × 270); L 1 000 bred, 2 350 × 2 350 med vilplan (`landing`) eller kilsteg;
+  U 2 050 × 2 900 med vilplan; spiral Ø 1 400 × Ø 1 400.
+- **Väggvy:** sågtandsprofil ur samma steg (elevation-prims). **3D:** en box per steg (`StairMesh` i `sceneObjects`),
+  spiral = steg kring spindeln; i v1 utan räcke.
+- **Två plan:** v1 ritar objektet på det plan det läggs; på planet ovan läggs samma trappa med nedre änden vänd (pil
+  ner). Öppningen i bjälklaget (golvet saknas över trappan) = eget kort senare, kräver att plan vet om varandra.
+- **Rumsyta:** trappan drar inte av rummets yta i v1 (BOA mäter trappan på varje plan ändå).
+**B. Skåpkoder som svenska planer skriver** (importen läser dem, panelen visar dem, ritas som kod i rutan): S skåp,
+L linneskåp, ST städskåp, SK skafferi, KS kyl/sval, TS torkskåp. `ObjectCode` + `CODE_FALLBACK` + i18n `objects.codes.*`
++ ett högskåp per kod i `definitions/kitchen.ts`/`furniture.ts`. Killinge använder SK, ST, KS, G, S.
+**C. Murstock** = byggnadsdel `{ kind: 'chimney' }`: rektangulärt murverk från golv till tak, ritas som en skuren vägg
+(samma fyllning som väggarna, inte objekttonen), standard 600 × 600 × 2 500. Skiljer sig från öppen spis (som har
+härd och front): Killinges svarta kvadrat är en murstock utan eldstad på det planet.
+**D. P2, när efterfrågan syns:** bastulave (`saunaBench`, två nivåer) + bastuaggregat, varmvattenberedare/panna
+(`boiler`, cylinder Ø 600) för pannrummet, köksö = befintligt skåp med `mount: 'loose'` (kolla att det redan går).
+**E. Importkoppling** (på `import-objects-and-surfaces-translated-to-our-library`): pil + parallella steglinjer ⇒
+trappobjekt med riktning ur pilen; kod i ruta ⇒ skåp med koden; svart kvadrat inne i rum ⇒ murstock.
+**Ordning:** A rak + spiral (en dag), B (timmar), C (timmar), E, sedan A:s L/U, sist D. Varje steg: skärmbild mot
+`~/PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar` innan "klart" (CLAUDE.md "Gör inget fult"), golden grön,
+blind granskning på "lägg in en trappa upp till övervåningen i Killinge Entreplan".
+**Pelare:** basal (varje planerare har trappor) och visuell (ritkonventionen är det man känner igen arkitekten på).
+
+---
 id: picture-import-hand-sketches-2026-10-19
 status: doing
 priority: P1
@@ -16457,3 +16508,8 @@ med blind granskning på Killinge Entreplan. Mät varje steg på tre korpus med 
 (`--seeds evals/corpus/maklarbilder-seeds.json`), säljplanerna 10 (PDF, namn ur textlagret), skisserna 7 (PNG-kopior,
 `--seeds evals/corpus/skisser-seeds.json`, byggd 19 okt med `--ask --pixels`, gratis nu). Tröskel: Killinge ≥ 21/23 utan
 att något säljplans- eller skissvärde faller. Öppet: Vind 0/2 (två namn i ett rum med streckad delning, även utan fönster).
+**Modellval för namnläsningen, mätt 19 okt ~14 (Carls FYI: välj alltid dagens mest strategiska modell):** Killinge ×3 med
+`--ask --pixels`, Sonnet 5.5 mot Opus 5.5: båda 23/23 namn, 0 extra, etikettlägen medel 2–9 px / max 27 px mot handsatta,
+slutpoäng 21/23 för båda. Kostnad per bild ≈ 3 öre (Sonnet) mot ≈ 6 öre (Opus), i båda fallen försumbar; kvaliteten är
+densamma. **Beslut:** `read-plan-names` stannar på Sonnet 5.5; prövas om vid nästa modellsläpp eller när skisskorpusen får
+positionsfacit. gpt-4o (`process-floorplan`) försvinner med routingen ovan, inte genom modellbyte.
