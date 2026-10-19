@@ -237,6 +237,18 @@ const TYPICAL_M2: Partial<Record<NonNullable<ReturnType<typeof roomTypeFromName>
   hall: 6,
 };
 
+/**
+ * Small rooms the kinds above do not size (beslut C, nattkö 20 okt): a sauna that grows to 28 m² ran out
+ * of the house (ho04). Only for the oversize test, never for the scale guess.
+ */
+const SMALL_ROOM_M2: [RegExp, number][] = [
+  [/^(bastu|sauna)$/iu, 4],
+  [/^(dusch|duschrum|shower)$/iu, 3],
+  [/^(klk|kpr|klädkammare|garderob|walk-in)$/iu, 3],
+  [/^(förråd|frd|förr|städ|städskåp)$/iu, 4],
+  [/^(pannrum|panna|tork|torkrum)$/iu, 6],
+];
+
 /** Half the widest door, mm: a neck narrower than a door is where a room ends and a hall begins. */
 const HALF_DOOR_MM = 500;
 /** A piece cut off a grown room is a hall from this size, m²; smaller stays with the room. */
@@ -272,7 +284,8 @@ function typicalParts(name: string): number | 'outdoor' | null {
   let sum = 0;
   for (const part of name.split(/\s*(?:\/|&|\+|,|\soch\s|\sand\s)\s*/iu)) {
     const type = roomTypeFromName(part);
-    const typical = type ? TYPICAL_M2[type] : undefined;
+    const word = part.trim().replace(/\.$/u, '');
+    const typical = SMALL_ROOM_M2.find(([re]) => re.test(word))?.[1] ?? (type ? TYPICAL_M2[type] : undefined);
     if (typical) sum += typical;
   }
   return sum || null;

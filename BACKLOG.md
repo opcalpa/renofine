@@ -191,6 +191,17 @@ dörrar (55 → 74 %), fönster oförändrat 10/12, Killinge oförändrad (model
 regeln: ho05 inget mål (3D utan namn); ho06 modellen ser 7 av 9; ho07 9 rutor men 2 utan vägg i vår läsning (Klk/Bad
 växer ihop, rumsväxningen); ho11/ho12 utan dörrblad ser modellen 4 av 6 resp. 4 av 10. Prövat och slängt: en ruta utan vägg
 tar geometrins dörrlinje i rutan (+0). **Till omdömesmodellen:** shippa 7/12 (räknat utan ho05 7/11) eller vänta?
+**Nattkön 20 okt, B och C (arbetshästen):** **C byggt:** typstorlekar för bastu 4, dusch 3, klk/kpr 3, förråd 4,
+pannrum/tork 6 (bara läckkapningen, aldrig skalgissningen): ho04 Bastu 29,3 → 13,2 m², ho01 Kpr 13,1 → 4,8 (+2 hallar),
+ho12 Förråd 16,1 → 11,6; dev och Killinge oförändrade, Dusch kvar på ho02/ho12; kostnad ho01 fönster 10 → 9. **Kvar på ho04:**
+den kapade biten blir ett namnlöst rum på 15,4 m² utanför huset och en remsa av bastun följer med, eftersom bladets tunna
+ram stänger in den vita ytan (den rör aldrig utsidan; prövat "bit som gränsar mot utsidan blir utsida": 0 av 975 kantpixlar,
+slängt). Nästa försök: känn igen bladramen (tunn linje längs hela bladet) och ta bort den ur bläcket före växningen.
+**B INTE byggt, ingen effekt i korpusen:** öppen gräns pixel mot pixel mellan fixturnamn och rum: Matplats/Vardagsrum ho01
+18 %, Dusch/Tvätt ho02 22 % (båda ska stå kvar, gör det), men ho04:s Dusch skiljs från Bad av en ritad duschvägg (bläck,
+3 %), så regeln "utan bläck emellan" når aldrig fallet den var till för. Klk i hallen ho04 likaså (0,56 m öppet). Till
+omdömesmodellen: Dusch + Bad i samma våtrum med duschvägg emellan är ett rum med en duschvägg (objekt), men hur skiljs det
+från ho02/ho12 där Dusch är ett eget rum? Kanske på storleken (summan ≈ ett typiskt badrum).
 **Blind granskning 19 okt natt (ho01, "boarean är 128 m²", förstagångsanvändare i demot): mål nått.** Vägen: Se
 demoprojekt → Yta → tipset → pilen → Ritning → Ladda upp en ritning → Hämta rummen ur bilden → 128 i fältet ("texten
 ändrades direkt, bra och tydligt") → Lägg in 11 rum. Rummen 119 m² utan garage/uteplats, proportioner rätt. **Fynd, dömda:**
