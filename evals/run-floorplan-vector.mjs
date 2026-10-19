@@ -28,6 +28,7 @@ import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { toPlanWalls, unjoinedEnds } from '../src/lib/vectorPlan/planWalls.ts';
 import { hostWall } from '../src/lib/vectorPlan/fixtureWall.ts';
 import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
+import { doorsAsDrawn } from './lib/doorCheck.mjs';
 
 const FALL_A = path.join(os.homedir(), 'PA/Documents/Projekt/Renofine/Floorplan-vektor-2026-10-08');
 const args = process.argv.slice(2);
@@ -161,6 +162,8 @@ const plan = toPlanWalls(result.walls, result.doors, result.passages, result.roo
 const loose = unjoinedEnds(plan.walls);
 const kinds = plan.openings.reduce((m, o) => ((m[o.kind] = (m[o.kind] ?? 0) + 1), m), {});
 console.log(`Väggar för planeraren: ${plan.walls.length} väggar, ${plan.walls.length * 2} ändar, ${loose.length} osvetsade · öppningar ${JSON.stringify(kinds)}`);
+const asDrawn = doorsAsDrawn(plan, result.doors);
+console.log(`Dörrar som slår åt ritningens håll: ${asDrawn.ok} av ${asDrawn.of}`);
 // Hosted fixtures show in the wall view; a free-standing one does not.
 const hosted = result.fixtures.filter((f) => hostWall(f, plan.walls)).length;
 console.log(`Inredning mot vägg (syns i väggvyn): ${hosted} av ${result.fixtures.length}`);

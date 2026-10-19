@@ -12,6 +12,7 @@
 
 import type { ArcEnds, Segment } from './segments.ts';
 import { findFixtures, type Fixture } from './fixtureShapes.ts';
+import { doorSwing, type DoorSwing } from './doorSwing.ts';
 import { simplifyRing } from './simplifyRing.ts';
 import { dropDimensionLines, slidingDoorOpenings, splitChainsAtJambs } from './annotations.ts';
 import { Grid, THIN, WALL, OUTSIDE_SEAL_MM, lineQuad, labelRegions, openRegion, outsideMask, traceOutline } from './roomRaster.ts';
@@ -702,7 +703,7 @@ export function polygonArea(pts: Point[]): number {
 export interface DetectResult {
   walls: WallStrip[];
   /** Door openings, as the threshold line (one edge of the opening), mm. A sliding door has no swing. */
-  doors: { x1: number; y1: number; x2: number; y2: number; sliding?: true }[];
+  doors: { x1: number; y1: number; x2: number; y2: number; sliding?: true; swing?: DoorSwing }[];
   /** Swingless openings from jamb to jamb in a wall that stays (passages), mm. */
   passages: { x1: number; y1: number; x2: number; y2: number }[];
   rooms: DetectedRoom[];
@@ -880,7 +881,11 @@ export function detectPlan(
     walls: strips,
     fixtures,
     doors: [
-      ...doorways.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),
+      ...doorways.map((d) => {
+        // Which way the drawn leaf opens, so the planner's door swings the same way.
+        const swing = doorSwing({ x: d.ax, y: d.ay }, { x: d.bx, y: d.by }, swingInk, o.maxSwingRatio);
+        return { x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by, ...(swing ? { swing } : {}) };
+      }),
       ...sliding.map((q) => ({ x1: (q[0].x + q[3].x) / 2, y1: (q[0].y + q[3].y) / 2, x2: (q[1].x + q[2].x) / 2, y2: (q[1].y + q[2].y) / 2, sliding: true as const })),
     ],
     passages: openings.map((d) => ({ x1: d.ax, y1: d.ay, x2: d.bx, y2: d.by })),

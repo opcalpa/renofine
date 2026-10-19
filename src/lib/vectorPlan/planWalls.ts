@@ -35,9 +35,13 @@ export interface PlanOpening {
   t: number;
   widthMm: number;
   kind: 'door' | 'sliding' | 'passage' | 'window' | 'balcony_door';
+  /** Where the drawing's leaf is hinged: at the opening's end nearer the wall's start (x1, y1). */
+  hingeAtStart?: boolean;
+  /** The drawn leaf opens to the wall's left, (−uy, ux) for u from (x1, y1) to (x2, y2). */
+  swingsLeft?: boolean;
 }
 
-type LineMm = { x1: number; y1: number; x2: number; y2: number; sliding?: true };
+type LineMm = { x1: number; y1: number; x2: number; y2: number; sliding?: true; swing?: { hinge: Point; leaf: Point } };
 
 const PARALLEL_COS = Math.cos((2 * Math.PI) / 180);
 /** Collinear pieces closer than this join: the gap is a crossing wall. */
@@ -487,7 +491,17 @@ function hostOpenings(walls: PlanWall[], lines: LineMm[], kind: PlanOpening['kin
       if (dist > w.thicknessMm / 2 + reach) continue;
       if (!best || dist < best.dist) best = { wallIndex, t: along / L, dist };
     }
-    if (best) out.push({ wallIndex: best.wallIndex, t: best.t, widthMm: Math.round(width), kind });
+    if (!best) continue;
+    const opening: PlanOpening = { wallIndex: best.wallIndex, t: best.t, widthMm: Math.round(width), kind };
+    if (d.swing) {
+      const w = walls[best.wallIndex];
+      const L = len(w);
+      const ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+      const hingeAlong = (d.swing.hinge.x - w.x1) * ux + (d.swing.hinge.y - w.y1) * uy;
+      opening.hingeAtStart = hingeAlong < best.t * L;
+      opening.swingsLeft = (d.swing.leaf.x - d.swing.hinge.x) * -uy + (d.swing.leaf.y - d.swing.hinge.y) * ux > 0;
+    }
+    out.push(opening);
   }
   return out;
 }

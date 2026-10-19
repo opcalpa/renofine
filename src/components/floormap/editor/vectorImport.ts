@@ -30,6 +30,7 @@ import { nameRooms } from '@/lib/vectorPlan/labels';
 import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
 import type { Fixture } from '@/lib/vectorPlan/fixtureShapes';
 import { classifyFixtures, type FixtureKind } from '@/lib/vectorPlan/fixtures';
+import { plannerSwing } from '@/lib/vectorPlan/doorSwing';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { buildObjectShape } from './objects/objectModel';
 import { onWall } from './importOnWall';
@@ -344,6 +345,8 @@ function planVectorImport(opts: VectorImportOptions) {
         kind: o.kind,
         widthMM: o.widthMm,
         importId,
+        // The door swings the way the drawing's arc does (hinge and side read off the sheet).
+        ...(o.kind === 'door' || o.kind === 'balcony_door' ? { swing: plannerSwing(o) ?? undefined } : {}),
       });
       if (!opening) continue;
       if (o.kind === 'door' || o.kind === 'sliding' || o.kind === 'balcony_door') doors++;
