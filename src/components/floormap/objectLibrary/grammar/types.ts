@@ -26,7 +26,8 @@ export type ObjectCode =
   | 'linen'
   | 'cleaning'
   | 'pantry'
-  | 'tall';
+  | 'tall'
+  | 'waterHeater';
 
 export type GrammarSpec =
   /** Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. */
@@ -62,6 +63,12 @@ export type GrammarSpec =
   | { kind: 'radiator' }
   /** Slatted front, closed top: a slat per ~40 mm of width. */
   | { kind: 'radiatorCover' }
+  /** A hot-water heater (VVB): a round tank standing on the floor. */
+  | { kind: 'waterHeater' }
+  /** A sauna stove: the stone basket in a rail. */
+  | { kind: 'saunaHeater' }
+  /** A sauna's benches, two levels: the upper at the back (y = 0), the lower step in front. */
+  | { kind: 'saunaBench' }
   // Furniture — loose, so drawn on paper (no tone): the plan reads what is built in.
   /** `pillows` omitted = two from 1 200 mm of width. */
   | { kind: 'bed'; pillows?: number }

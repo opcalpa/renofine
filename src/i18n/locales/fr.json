@@ -6237,11 +6237,14 @@
       "showerSet": "Barre de douche",
       "rainShower": "Douche de tête",
       "mirror": "Miroir",
-      "mirrorLit": "Miroir éclairé"
+      "mirrorLit": "Miroir éclairé",
+      "saunaBench": "Banc de sauna"
     },
     "hvac": {
       "radiator": "Radiateur",
-      "radiatorCover": "Cache-radiateur"
+      "radiatorCover": "Cache-radiateur",
+      "waterHeater": "Chauffe-eau",
+      "saunaHeater": "Poêle de sauna"
     },
     "furniture": {
       "bedDouble": "Lit double",
@@ -6277,7 +6280,8 @@
       "linen": "L",
       "cleaning": "M",
       "pantry": "G",
-      "tall": "C"
+      "tall": "C",
+      "waterHeater": "CE"
     },
     "structure": {
       "pillar": "Colonne ronde",

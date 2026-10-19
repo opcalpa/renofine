@@ -40,7 +40,9 @@ const ARC_STEPS = 24;
 
 /** The plan outline in mm, origin top-left, y = 0 on the wall. Null = the plain box. */
 export function buildingOutline(spec: GrammarSpec, { w, d }: GrammarDims): Pt[] | null {
-  if (spec.kind === 'pillar') {
+  // A hot-water heater's tank is round in 3D too, like a column.
+  if (spec.kind === 'pillar' || spec.kind === 'waterHeater') {
+    if (spec.kind === 'waterHeater') return buildingOutline({ kind: 'pillar' }, { w, d });
     if (spec.half) {
       // Flat side on the wall, the round toward the room: rx = w/2, ry = d.
       const pts: Pt[] = [];

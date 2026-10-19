@@ -6028,11 +6028,14 @@
       "showerSet": "Shower set",
       "rainShower": "Rain shower",
       "mirror": "Mirror",
-      "mirrorLit": "Mirror with lighting"
+      "mirrorLit": "Mirror with lighting",
+      "saunaBench": "Sauna bench"
     },
     "hvac": {
       "radiator": "Radiator",
-      "radiatorCover": "Radiator cover"
+      "radiatorCover": "Radiator cover",
+      "waterHeater": "Water heater",
+      "saunaHeater": "Sauna stove"
     },
     "furniture": {
       "bedDouble": "Double bed",
@@ -6069,7 +6072,8 @@
       "linen": "L",
       "cleaning": "BC",
       "pantry": "P",
-      "tall": "TC"
+      "tall": "TC",
+      "waterHeater": "WH"
     },
     "structure": {
       "pillar": "Column, round",

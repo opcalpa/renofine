@@ -6237,11 +6237,14 @@
       "showerSet": "Brausegarnitur",
       "rainShower": "Regendusche",
       "mirror": "Spiegel",
-      "mirrorLit": "Spiegel mit Beleuchtung"
+      "mirrorLit": "Spiegel mit Beleuchtung",
+      "saunaBench": "Saunabank"
     },
     "hvac": {
       "radiator": "Heizkörper",
-      "radiatorCover": "Heizkörperverkleidung"
+      "radiatorCover": "Heizkörperverkleidung",
+      "waterHeater": "Warmwasserspeicher",
+      "saunaHeater": "Saunaofen"
     },
     "furniture": {
       "bedDouble": "Doppelbett",
@@ -6277,7 +6280,8 @@
       "linen": "W",
       "cleaning": "P",
       "pantry": "V",
-      "tall": "HS"
+      "tall": "HS",
+      "waterHeater": "WW"
     },
     "structure": {
       "pillar": "Säule, rund",

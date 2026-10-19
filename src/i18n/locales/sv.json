@@ -6028,11 +6028,14 @@
       "showerSet": "Duschset",
       "rainShower": "Takdusch",
       "mirror": "Spegel",
-      "mirrorLit": "Spegel med belysning"
+      "mirrorLit": "Spegel med belysning",
+      "saunaBench": "Bastulave"
     },
     "hvac": {
       "radiator": "Element",
-      "radiatorCover": "Elementskydd"
+      "radiatorCover": "Elementskydd",
+      "waterHeater": "Varmvattenberedare",
+      "saunaHeater": "Bastuaggregat"
     },
     "furniture": {
       "bedDouble": "Dubbelsäng",
@@ -6069,7 +6072,8 @@
       "linen": "L",
       "cleaning": "ST",
       "pantry": "SK",
-      "tall": "HS"
+      "tall": "HS",
+      "waterHeater": "VVB"
     },
     "structure": {
       "pillar": "Pelare, rund",
