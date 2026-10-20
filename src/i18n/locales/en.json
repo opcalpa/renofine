@@ -3545,6 +3545,11 @@
       "hint": "The rooms become one. The larger keeps its name, the other's floor stays where it lay. Undo brings it back.",
       "button": "Merge the rooms",
       "buttonWall": "Merge the rooms (the wall between is removed)"
+    },
+    "doorway": {
+      "step": "Opening parts the room",
+      "done": "The {{width}} mm opening parts the room in two.",
+      "oneRoom": "Make it one room"
     }
   },
   "canvas": {

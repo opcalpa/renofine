@@ -2904,6 +2904,11 @@
       "hint": "Rummen blir ett. Det större behåller namnet, det andras golv står kvar där det låg. Ångra tar tillbaka det.",
       "button": "Slå ihop rummen",
       "buttonWall": "Slå ihop rummen (väggen emellan tas bort)"
+    },
+    "doorway": {
+      "step": "Öppning delar rummet",
+      "done": "Öppningen på {{width}} mm delar rummet i två.",
+      "oneRoom": "Gör det till ett rum"
     }
   },
   "canvas": {

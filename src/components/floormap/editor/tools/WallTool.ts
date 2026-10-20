@@ -16,6 +16,8 @@ import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { checkLengthMm } from '../core/lengthGuard';
 import { Point, useEditorUiStore } from '../state/uiStore';
 import { useFloorMapStore } from '../../store';
+import type { FloorMapShape } from '../../types';
+import { closeDoorways } from '../doorwayClose';
 
 export class WallTool extends BaseTool {
   readonly id = 'wall';
@@ -167,7 +169,9 @@ export class WallTool extends BaseTool {
 
   private finish(handBack = this.continued !== null): void {
     if (this.points.length >= 2) {
-      execute('wall.draw', { points: this.points, ...this.continued });
+      const drawn = execute('wall.draw', { points: this.points, ...this.continued }) as FloorMapShape[];
+      // Only when the chain ends: a doorway-wide gap left at its ends parts the room (never mid-chain).
+      closeDoorways(drawn);
     }
     this.continued = null;
     this.cancel();

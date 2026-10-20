@@ -15289,6 +15289,16 @@ created: 2026-10-15
   sluter INGA slingor. Det är svaret på "halvvägg eller dylikt" och på Dusch/Bad. Hörngreppen på bundna rum (byggda
   19→20 okt) förblir nödutgång, aldrig huvudväg: formen ändras genom att flytta en vägg.
 - **Inte bygga:** procentregler för öppningar (dörrbredden är måttet man ser), separat rumsmodell med egna noder.
+**Beslut 2 (a) BYGGT 20 okt (arbetshästen): dörrbreda glapp vid handritning.** `geometry/doorwayGaps.ts` (lösa ändar på
+kedjan som just ritats: samma vägglinje bruten, eller rakt fram mot en väggs sida; 400–1 200 mm alltid, ≤ 2 000 mm om
+glappet är kortare än halva vägglinjen; < 400 = handslarv, "Stäng glappet" gäller) + `doorwayClose.ts` från
+`WallTool.finish` (aldrig mitt i en kedja): gränsen läggs bara om den sluter ett nytt rum, annars tas den bort i samma
+steg. Raden "Öppningen på 860 mm delar rummet i två." med knappen "Gör det till ett rum" (tar bort exakt de gränserna,
+även efter att det nya rummet namngetts; Cmd+Z ångrar namngivningen först). Vakt: e2e `planner-doorway-gap.spec.ts`
+(900 mm delar, 2 400 mm ett rum), unit `doorwayGaps.test.ts`; golden-testet "commits every chain" räknar nu bara ritade
+väggar (en kedja nära en demovägg delar ett rum, avsett). **Kvar:** (b) borttagen vägg mellan två rum = Slå ihop rum
+(finns nu som knapp; reconcilern slår redan ihop vid radering), (c) `partition`-vägg.
+
 ---
 ## Rumsytor: alltid ur väggarna, osynlig rumsgräns för delade rum, och visa glappet när de inte följer
 

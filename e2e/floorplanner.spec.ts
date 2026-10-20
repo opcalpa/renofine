@@ -565,8 +565,12 @@ test.describe('Floor planner v2', () => {
     await page.keyboard.press('Enter');
 
     // Three chains of one segment each — counted as a delta over the demo's
-    // own walls, so this pins the editor and not the seed data.
-    expect((await countShapes(page, 'wall')) - wallsBefore).toBe(3);
+    // own walls, so this pins the editor and not the seed data. A chain that
+    // ends a doorway from a demo wall may part a room with a boundary (a wall
+    // of its own kind, 20 okt): that is no chain, so it is not counted.
+    const drawnWalls = () =>
+      page.evaluate(() => (window.__rfEditorDebug?.getShapes() ?? []).filter((s) => s.type === 'wall' && s.metadata?.wallKind !== 'boundary').length);
+    expect((await drawnWalls()) - wallsBefore).toBe(3);
   });
 
   test('library object: place with wall snap + auto-rotate, slide, release, R-rotate', async ({ page }) => {
