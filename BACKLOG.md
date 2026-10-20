@@ -333,7 +333,9 @@ raderas (e2e) · "Hämta rummen ur bilden" är primärknappen (e2e klickar den e
 sparade svar (mock, deterministiskt): balkongdörrarna slår ut mot balkongen, hallens nedre dörrar in i sovrum/tvätt som på
 bilden, 11 rum, ingen uteyta. **Live:** en körning lade ändå in "Rum 1 15,4 m²" (förslaget i två andra körningar: 11 rum);
 modellens svar varierar, och gästtaket tog slut innan det gick att se vilket svar som ger den. Nästa live-mätning:
-3 körningar med svaren sparade, jämför den som ger Rum 1.
+3 körningar med svaren sparade, jämför den som ger Rum 1. **Gjort 20 okt em:** 3 av 3 live: 11 rum, ingen uteyta, 7 dörrar,
+6–7 fönster (svaren i sessionens scratchpad `live-ho04-answers-{1,2,3}.json`). Rum 1 kom alltså i 1 av 6 live-körningar
+och gick inte att återskapa; vakt: kör om när Carl eller en granskare ser den igen, och spara då svaren.
 **Till omdömesmodellen:** Bastu 13,2 m² sträcker sig 5 m ut i annexet (bastuns högra sida är öppen mot den streckade
 ytan, ingen hals att kapa vid). Att lösa det kräver en regel för var huset slutar (rummets del utanför de andra rummens
 ram?), och en ramregel avvisades 20 okt morgon. Vänta eller pröva?
