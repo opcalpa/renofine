@@ -15,7 +15,7 @@ import {
  * keepalive flush that runs while the page unloads, so both write the same row.
  */
 import { planDiff, setPlanBaseline } from './planBaseline';
-import { shapeToRow } from './shapeRow';
+import { rowToShape, shapeToRow, type ShapeRow } from './shapeRow';
 
 export { shapeToRow } from './shapeRow';
 
@@ -229,6 +229,23 @@ export const setDefaultPlan = async (
 };
 
 /**
+ * Rows ready to upsert, with every room_id that no longer has a rooms row
+ * cleared. A room deleted with "Ta bort ritningen + rummet" and then brought
+ * back with Cmd+Z (or an object that sat in it) still carries the dead id in
+ * the editor; written as is, the foreign key rejects the save, and every
+ * autosave after it fails ("Kunde inte spara") until the page is reloaded.
+ */
+const rowsWithLiveRoomIds = async (shapes: FloorMapShape[], planId: string, projectId: string) => {
+  const rows = shapes.map((shape) => shapeToRow(shape, planId, projectId));
+  const roomIds = [...new Set(rows.map((r) => r.room_id).filter((id): id is string => !!id))];
+  if (roomIds.length === 0) return rows;
+  const { data, error } = await supabase.from('rooms').select('id').in('id', roomIds);
+  if (error) throw error;
+  const live = new Set((data ?? []).map((r) => r.id));
+  return rows.map((r) => (r.room_id && !live.has(r.room_id) ? { ...r, room_id: null } : r));
+};
+
+/**
  * Load shapes for a specific plan
  */
 export const loadShapesForPlan = async (planId: string): Promise<FloorMapShape[]> => {
@@ -248,61 +265,7 @@ export const loadShapesForPlan = async (planId: string): Promise<FloorMapShape[]
         throw error;
       }
 
-      const shapes = (data || []).map((dbShape: any) => ({
-        id: dbShape.id,
-        type: dbShape.shape_type,
-        planId: dbShape.plan_id,
-        coordinates: dbShape.shape_data?.points || dbShape.shape_data?.coordinates || {},
-        color: dbShape.color || dbShape.shape_data?.fillColor,
-        strokeColor: dbShape.stroke_color || dbShape.shape_data?.strokeColor,
-        fillColor: dbShape.shape_data?.fillColor,
-        text: dbShape.shape_data?.text,
-        thicknessMM: dbShape.shape_data?.thicknessMM,
-        heightMM: dbShape.shape_data?.heightMM,
-        name: dbShape.shape_data?.name,
-        roomId: dbShape.room_id,
-        symbolType: dbShape.shape_data?.symbolType,
-        metadata: dbShape.shape_data?.metadata,
-        // Image-specific properties
-        imageUrl: dbShape.shape_data?.imageUrl,
-        imageOpacity: dbShape.shape_data?.imageOpacity,
-        locked: dbShape.shape_data?.locked,
-        zIndex: dbShape.shape_data?.zIndex,
-        // View mode property
-        shapeViewMode: dbShape.shape_data?.shapeViewMode,
-        // Parent wall reference for elevation shapes
-        parentWallId: dbShape.shape_data?.parentWallId,
-        // Notes
-        notes: dbShape.shape_data?.notes,
-        // Material properties
-        material: dbShape.shape_data?.material,
-        materialSpec: dbShape.shape_data?.materialSpec,
-        treatment: dbShape.shape_data?.treatment,
-        treatmentColor: dbShape.shape_data?.treatmentColor,
-        manufacturer: dbShape.shape_data?.manufacturer,
-        productCode: dbShape.shape_data?.productCode,
-        // Wall-relative positioning (for elevation objects like outlets, switches)
-        wallRelative: dbShape.shape_data?.wallRelative,
-        // Rotation + object/opening fields; rotation falls back to the copy
-        // in metadata for rows saved while the top-level field was dropped
-        rotation: dbShape.shape_data?.rotation ?? dbShape.shape_data?.metadata?.rotation,
-        objectCategory: dbShape.shape_data?.objectCategory,
-        openingKind: dbShape.shape_data?.openingKind,
-        positionOnWall: dbShape.shape_data?.positionOnWall,
-        openingDirection: dbShape.shape_data?.openingDirection,
-        area: dbShape.shape_data?.area,
-        surfaceTint: dbShape.shape_data?.surfaceTint,
-        surfaceLabel: dbShape.shape_data?.surfaceLabel,
-        surfacePattern: dbShape.shape_data?.surfacePattern,
-        wallSurfaceColor: dbShape.shape_data?.wallSurfaceColor,
-        wallPaint: dbShape.shape_data?.wallPaint,
-        floorState: dbShape.shape_data?.floorState,
-        floorHeating: dbShape.shape_data?.floorHeating,
-        floorZones: dbShape.shape_data?.floorZones,
-        floorLayout: dbShape.shape_data?.floorLayout,
-        floorPaint: dbShape.shape_data?.floorPaint,
-        sides: dbShape.shape_data?.sides,
-      }));
+      const shapes = (data || []).map((dbShape: ShapeRow) => rowToShape(dbShape));
 
       // Mapped shapes successfully
 
@@ -385,7 +348,7 @@ export const saveShapesForPlan = async (
       if (diff.upsert.length > 0) {
         const { error: upsertError } = await (supabase as any)
           .from('floor_map_shapes')
-          .upsert(diff.upsert.map((shape) => shapeToRow(shape, planId, planData.project_id)), { onConflict: 'id', ignoreDuplicates: false });
+          .upsert(await rowsWithLiveRoomIds(diff.upsert, planId, planData.project_id), { onConflict: 'id', ignoreDuplicates: false });
         if (upsertError) throw upsertError;
       }
       if (diff.deleteIds.length > 0) {
@@ -407,87 +370,15 @@ export const saveShapesForPlan = async (
       return true;
     }
 
-    // Upsert shapes (UPDATE existing or INSERT new) - much safer than DELETE + INSERT
+    // No baseline: this session never saw what the database holds (a new
+    // plan, or a load that fell back to the offline cache). Write what we
+    // have and delete nothing: a row we have not seen may be someone else's
+    // new shape, and an empty state may be a failed load, not an empty plan.
     if (shapes.length > 0) {
-      const shapesToUpsert = shapes.map((shape) => shapeToRow(shape, planId, planData.project_id));
-
       const { error: upsertError } = await (supabase as any)
         .from('floor_map_shapes')
-        .upsert(shapesToUpsert, { 
-          onConflict: 'id',  // Use ID as unique key
-          ignoreDuplicates: false  // Update existing rows
-        });
-
-      if (upsertError) {
-        console.error('❌ Error upserting shapes:', upsertError);
-        throw upsertError;
-      }
-      // Upserted shapes successfully
-      
-      // Clean up: Delete shapes that are in DB but not in our current state
-      // This handles shapes that were deleted in the UI
-      const currentShapeIds = shapes.map(s => s.id);
-      // Cleaning up deleted shapes
-
-      // First, get all shapes in DB for this plan (including room_id so we can clear floor_plan_position)
-      const { data: dbShapes } = await (supabase as any)
-        .from('floor_map_shapes')
-        .select('id, room_id')
-        .eq('plan_id', planId);
-
-      if (dbShapes && dbShapes.length > 0) {
-        const shapesToDelete = dbShapes.filter((s: any) => !currentShapeIds.includes(s.id));
-
-        if (shapesToDelete.length > 0) {
-          const idsToDelete = shapesToDelete.map((s: any) => s.id);
-          const { error: cleanupError } = await (supabase as any)
-            .from('floor_map_shapes')
-            .delete()
-            .in('id', idsToDelete);
-
-          if (cleanupError) {
-            // Non-critical cleanup error - don't throw
-          }
-
-          // Clear floor_plan_position on rooms whose shapes were deleted
-          const roomIdsToClear = shapesToDelete
-            .filter((s: any) => s.room_id)
-            .map((s: any) => s.room_id);
-          if (roomIdsToClear.length > 0) {
-            await (supabase as any)
-              .from('rooms')
-              .update({ floor_plan_position: null })
-              .in('id', roomIdsToClear);
-          }
-        }
-      }
-    } else {
-      // No shapes = delete all shapes for this plan
-      // First get room_ids to clear before deleting
-      const { data: remainingShapes } = await (supabase as any)
-        .from('floor_map_shapes')
-        .select('room_id')
-        .eq('plan_id', planId);
-
-      const { error: deleteError } = await (supabase as any)
-        .from('floor_map_shapes')
-        .delete()
-        .eq('plan_id', planId);
-
-      if (deleteError) {
-        throw deleteError;
-      }
-
-      // Clear floor_plan_position on all affected rooms
-      const roomIdsToClear = (remainingShapes || [])
-        .filter((s: any) => s.room_id)
-        .map((s: any) => s.room_id);
-      if (roomIdsToClear.length > 0) {
-        await (supabase as any)
-          .from('rooms')
-          .update({ floor_plan_position: null })
-          .in('id', roomIdsToClear);
-      }
+        .upsert(await rowsWithLiveRoomIds(shapes, planId, planData.project_id), { onConflict: 'id', ignoreDuplicates: false });
+      if (upsertError) throw upsertError;
     }
 
     setPlanBaseline(planId, shapes);

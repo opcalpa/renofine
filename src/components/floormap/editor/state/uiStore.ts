@@ -44,6 +44,9 @@ export interface Measurement {
   to: Point;
 }
 
+/** saved: the database has it · pending: a change waits for the debounce · saving: on its way · failed: refused, retrying. */
+export type SaveState = 'saved' | 'pending' | 'saving' | 'failed';
+
 interface EditorUiState {
   /** Wall polyline being drawn (committed vertices, world coords). */
   draftPoints: Point[];
@@ -67,6 +70,8 @@ interface EditorUiState {
   dirtyCounter: number;
   /** The latest change was destructive (a delete) — autosave skips its debounce. */
   dirtyUrgent: boolean;
+  /** Where the drawing stands against the database, shown beside the zoom (owner, not the demo). */
+  saveState: SaveState;
   /** Room shape awaiting the naming dialog (dblclick or new auto-room). */
   namingShapeId: string | null;
   /** rooms-table id whose details panel should open (dblclick on a linked room). */
@@ -166,6 +171,7 @@ interface EditorUiState {
   setPaletteDragging: (on: boolean) => void;
   setHistoryFlags: (canUndo: boolean, canRedo: boolean) => void;
   markDirty: (urgent?: boolean) => void;
+  setSaveState: (state: SaveState) => void;
   setNamingShapeId: (id: string | null) => void;
   setRoomDetailsRoomId: (id: string | null) => void;
   setObjectDetailsId: (id: string | null) => void;
@@ -210,6 +216,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   canRedo: false,
   dirtyCounter: 0,
   dirtyUrgent: false,
+  saveState: 'saved',
   namingShapeId: null,
   roomDetailsRoomId: null,
   objectDetailsId: null,
@@ -252,6 +259,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setHistoryFlags: (canUndo, canRedo) => set({ canUndo, canRedo }),
   markDirty: (urgent = false) =>
     set((s) => ({ dirtyCounter: s.dirtyCounter + 1, dirtyUrgent: urgent })),
+  setSaveState: (saveState) => set({ saveState }),
   setNamingShapeId: (id) => set({ namingShapeId: id }),
   setRoomDetailsRoomId: (id) => set({ roomDetailsRoomId: id }),
   // One details panel at a time: opening one closes the others.

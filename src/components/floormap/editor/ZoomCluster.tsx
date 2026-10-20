@@ -17,6 +17,7 @@ import {
 import { useFloorMapStore } from '../store';
 import { calculateFitToContent } from '../canvas/utils/fitToContent';
 import { SnapToggle } from './SnapToggle';
+import { SaveStatus } from './SaveStatus';
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
@@ -24,9 +25,11 @@ const ZOOM_STEP = 1.2;
 
 interface ZoomClusterProps {
   containerSize: { width: number; height: number };
+  /** The owner's drawing autosaves: say where it stands (not in the demo or read-only). */
+  showSaveStatus?: boolean;
 }
 
-export const ZoomCluster = ({ containerSize }: ZoomClusterProps) => {
+export const ZoomCluster = ({ containerSize, showSaveStatus = false }: ZoomClusterProps) => {
   const { t } = useTranslation();
   const zoom = useFloorMapStore((s) => s.viewState.zoom);
 
@@ -58,6 +61,7 @@ export const ZoomCluster = ({ containerSize }: ZoomClusterProps) => {
 
   return (
     <div className="absolute bottom-4 right-20 z-30 flex items-center gap-2">
+      {showSaveStatus && <SaveStatus />}
       <SnapToggle />
       <div
         className="flex items-center rounded-lg border bg-white shadow-lg"

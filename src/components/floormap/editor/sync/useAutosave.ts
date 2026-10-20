@@ -28,6 +28,8 @@ import { flushShapesWithKeepalive } from './keepaliveFlush';
 const ofPlan = (shapes: FloorMapShape[], planId: string) => shapes.filter((s) => !s.planId || s.planId === planId);
 
 const AUTOSAVE_DEBOUNCE_MS = 2500;
+/** A refused save is tried again on its own, not only at the next edit. */
+const RETRY_AFTER_FAILURE_MS = 10000;
 
 interface Snapshot {
   planId: string;
@@ -50,16 +52,27 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
   const queuedRef = useRef<Promise<boolean> | null>(null);
   const onFailureRef = useRef(onFailure);
   onFailureRef.current = onFailure;
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveRef = useRef<() => Promise<boolean>>(() => Promise.resolve(true));
 
   const runSave = useCallback(async (snapshot?: Snapshot): Promise<boolean> => {
     const { currentPlanId, shapes } = useFloorMapStore.getState();
     const planId = snapshot?.planId ?? currentPlanId;
     if (!planId) return false;
     pendingRef.current = false;
+    if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    const ui = useEditorUiStore.getState();
+    const wasFailing = ui.saveState === 'failed';
+    ui.setSaveState('saving');
     const ok = await saveShapesForPlan(planId, ofPlan(snapshot?.shapes ?? shapes, planId));
     if (!ok) {
       pendingRef.current = true;
-      onFailureRef.current();
+      useEditorUiStore.getState().setSaveState('failed');
+      // Once per failing streak: the status line keeps saying it after that.
+      if (!wasFailing) onFailureRef.current();
+      retryTimerRef.current = setTimeout(() => void saveRef.current(), RETRY_AFTER_FAILURE_MS);
+    } else {
+      useEditorUiStore.getState().setSaveState(pendingRef.current ? 'pending' : 'saved');
     }
     return ok;
   }, []);
@@ -89,11 +102,13 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
     },
     [runSave]
   );
+  saveRef.current = () => save();
 
   // Debounced save on committed changes; destructive ones skip the wait.
   useEffect(() => {
     if (!enabled || dirtyCounter === 0) return;
     pendingRef.current = true;
+    if (useEditorUiStore.getState().saveState !== 'failed') useEditorUiStore.getState().setSaveState('pending');
     const generation = planGenerationRef.current;
     const timer = setTimeout(() => {
       if (generation === planGenerationRef.current) void save();
@@ -164,6 +179,23 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', flush);
       window.removeEventListener('beforeunload', flush);
+    };
+  }, [enabled]);
+
+  // Leaving while the database keeps refusing the drawing: the keepalive
+  // flush would be refused the same way, so ask before the work is lost.
+  useEffect(() => {
+    if (!enabled) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      if (useEditorUiStore.getState().saveState !== 'failed') return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      useEditorUiStore.getState().setSaveState('saved');
     };
   }, [enabled]);
 

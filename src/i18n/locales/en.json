@@ -3577,6 +3577,14 @@
       "removeMany": "Remove all {{count}}",
       "keepOutsideMany": "Leave them",
       "rightName": "Right name, e.g. Bedroom"
+    },
+    "saveStatus": {
+      "saved": "Saved",
+      "pending": "Saving soon",
+      "saving": "Saving…",
+      "failed": "Not saved, retrying",
+      "hint": "Everything you draw saves by itself.",
+      "failedHint": "The drawing could not be saved. We try again every ten seconds; keep the tab open until it says Saved."
     }
   },
   "canvas": {

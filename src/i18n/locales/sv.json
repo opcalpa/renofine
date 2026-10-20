@@ -2936,6 +2936,14 @@
       "removeMany": "Ta bort alla {{count}}",
       "keepOutsideMany": "Låt dem ligga",
       "rightName": "Rätt namn, t.ex. Sovrum"
+    },
+    "saveStatus": {
+      "saved": "Sparat",
+      "pending": "Sparas strax",
+      "saving": "Sparar…",
+      "failed": "Inte sparat, försöker igen",
+      "hint": "Allt du ritar sparas av sig självt.",
+      "failedHint": "Ritningen kunde inte sparas. Vi försöker igen var tionde sekund; stäng inte fliken förrän det står Sparat."
     }
   },
   "canvas": {

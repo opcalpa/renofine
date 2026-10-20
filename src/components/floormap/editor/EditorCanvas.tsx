@@ -642,7 +642,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         </div>
       )}
       <EditorHud />
-      <ZoomCluster containerSize={size} />
+      <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} />
       <LegendDock />
       {!isReadOnly && <LayersPanel />}
       <KeyboardShortcutsDialog />
