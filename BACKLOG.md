@@ -13,6 +13,27 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: granskning-beslut-2026-10-20
+status: todo
+priority: P1
+tags: [arkitektur, granskning-2026-10-20, floorplanner, pelare-basal]
+created: 2026-10-20
+---
+## Granskningens fem beslut: ordningen efter läckan (omdömesmodellen 20 okt kväll)
+
+Beslutsunderlag med belägg: `docs/beslut-granskning-2026-10-20.md`. Kort version och ordning:
+
+1. Resten av P0-säkerheten (`security-p0-rest-2026-10-20`).
+2. "Ingen tyst dataförlust": `shapeToRow` sparar hela figuren med blocklista i stället för 44 handskrivna fält av 68; rundturstest över alla `FloorMapShape`-nycklar; `schema_version` på raden; `room_id`-kaskad → SET NULL för allt utom rummets polygon; aldrig full skrivning utan baseline; rumsrad raderas som effekt i historiksteget; sparstatus + lämna-varning i v2. Acceptans: granskningens test 8 och 12 i golden mot testkontot.
+3. Typkontroll som spärrhake: baseline per toppkatalog får aldrig växa; `editor/` (6 fel), `lib/vectorPlan`, `lib/rasterPlan` på noll.
+4. Platsen i tvillingen: `roomId` härleds ur geometrin vid commit och speglas till `room_items.room_id`; en installerad-status (`room_items.install_status`); `ObjectRoomItemSection` i v2-panelen. Ingen produkttabell förrän någon har produktdata.
+5. v2 på telefon i tittläge (panorera, zooma, läsa; "Rita på en dator"), ta bort v1 (~13 000 rader, 112 typfel), mm som `schema_version 2` vid läsning i stället för stor migrering. Blind granskning på 390 px.
+
+Belägg som avgjorde: alla figurer rörda 90 dagar är Carls/test; PostHog planerarsidor 345 visningar desktop mot 14 mobil (10 av dem demot); `room_items.detail` har en nyckel på en rad.
+
+Carl avgör: planeraren officiellt desktop (telefon = titta och fält), och demots teammedlem.
+
+---
 id: security-p0-rest-2026-10-20
 status: todo
 priority: P0
