@@ -239,6 +239,37 @@ enligt regeln · (3) evalet: `--openings` blir appens väg, Killinge ×3 får mo
 fönster ±2 ≥ 10/12, dörrar ±1 ≥ 6/12, Killinge utan tapp mot i dag (dörrar 6/5/1, fönster 6/8/1) · (5) e2e
 `planner-picture-import` mockar öppningssvaret och ser fönstren i förslagstexten · (6) blind granskning på ho04 (tunn
 linje, i dag 1/8 dörrar, 0/7 fönster), utan att något justeras mot den.
+
+**Beslut (omdömesmodellen 20 okt morgon), tre frågor:**
+- **A. Dörrregeln SHIPPAS vid 7/12, på omdöme, inte på siffran.** Grinden var ≥ 8/12 och står kvar som den skrevs; det här
+  är ett undantag med skäl, inte en flyttad grind. Skälen: (1) ho05 förklarades "inget mål" i samma beslut, så den ärliga
+  nämnaren var 11 (7/11); (2) de fyra andra missarna är inte det regeln gör: ho06 två ifrån (7/9), ho07 väntar på
+  rumsväxningen Klk/Bad (rutorna finns, väggen saknas), ho11/ho12 saknar dörrblad (där är ingen av vägarna inom ±1, modellen
+  ger 4/6 mot geometrins 2/6 och 4/10 mot 5/10); (3) på varje bild där regeln slår till med dörrblad är modellens antal facit,
+  och kostnaden för att vänta är att en hel ritstil (tunn dubbellinje, 2 av 12 held-out) får 0–1 dörrar i appen i dag
+  (blind granskning ho04: 0/8). Det tavlan INTE mäter är plats: modellens dörrutor sitter på bågen, och snäppet tar närmaste
+  vägg inom halva diagonalen + 150 mm, så en ruta vid ett gångjärn kan ta tvärväggen. **Därför är grinden EFTER shipp en
+  blind granskning på ho04 med Carls formulering "dörrarna där de sitter", räknad i plats, inte antal.** Bygg (arbetshästen):
+  `--door-rule` blir appens väg i `pictureImport.ts` (valet på RÅA rutor ≥ 3, de snäppta placeras; geometrins dörrar bort,
+  dess passager kvar bara ≥ 1 100 mm; modelldörr och passage på samma ställe inom 300 mm: passagen bort); `furnish` får de
+  dörrar som används, inte geometrins; `--model-doors` tas bort; e2e med mockade öppningar får dörrar; grind Killinge 6/5/1
+  oförändrad, fönster 10/12 oförändrat, ny rad på tavlan märkt "shippad vid 7/12 (undantag, skäl på kortet)".
+- **B. Dusch med egen (glas)vägg: ingen importregel. Planeraren får "Slå ihop rum" i stället.** ho04:s Dusch har en ritad
+  skiljevägg; ho02 och ho12 har Dusch som riktiga rum med väggar. En regel som skiljer glasvägg från vägg i pixlar är en
+  pixelregel mot en bild, precis det 19 okt förbjöd. Rätt plats för felet är planeraren: "Dela rum" finns, motsatsen saknas.
+  "Slå ihop rum" (markera två rum som delar en vägg eller en gräns → ett rum, väggen emellan bort eller kvar som val, namnet
+  från det större, ett ångra-steg) rättar varje översplittring en import kan göra (Dusch/Bad, Klk/hall, ho12:s Dusch/Badrum)
+  och hjälper den som ritar själv. Eget kort, pelare-basal. B:s ursprungliga regel (två namn utan bläck emellan = ett rum)
+  byggs först när en bild i korpusen visar fallet; i dag slår den på inget.
+- **C. Uteytan på ho04 (namnlöst 15,4 m² inom bladets ram): ingen ramdetektor. En namnlös yta som ingen dörr eller passage
+  leder in i är inget rum.** En ram längs bladkanten ser ut exakt som ytterväggen på en tätt beskuren plan; en regel som tar
+  "tunn linje längs hela bladet" tar en vägg någonstans. Nåbarhet är en egenskap hos planen, inte hos ritstilen. Regeln:
+  efter att öppningarna är satta (modellens eller geometrins) tas varje `unnamed`-rum bort som ingen öppning gränsar till
+  (öppningens mitt inom väggtjocklek + 300 mm från rummets kant). Namngivna rum rörs aldrig. **Grind:** ho08:s namnlösa hall
+  (två bitar 5,6/5,5 i dag) står kvar om dörrar leder in; ho04 15,4 + 2,0, ho11 2,0 (trappan), ho12 3,9/4,4/3,1 mäts och
+  skrivs per bild; dev + Killinge oförändrade. Bastu-remsan följer med biten. Ramdetektorn står kvar som idé med sin risk.
+**Ordning för arbetshästen:** A → C (mät båda på tavlan) → blind granskning ho04 "dörrarna där de sitter" → kort för "Slå ihop
+rum". Rumsväxningen ho06/ho07 (Klk/Bad, K/F) är nästa kort efter det, och tar troligen ho07 över ±1.
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
 status: doing
