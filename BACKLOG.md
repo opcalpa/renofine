@@ -31,7 +31,7 @@ Beslutsunderlag med belägg: `docs/beslut-granskning-2026-10-20.md`. Kort versio
 
 Belägg som avgjorde: alla figurer rörda 90 dagar är Carls/test; PostHog planerarsidor 345 visningar desktop mot 14 mobil (10 av dem demot); `room_items.detail` har en nyckel på en rad.
 
-Carl avgör: planeraren officiellt desktop (telefon = titta och fält), och demots teammedlem.
+Carl beslutade 20 okt: mobilen = granska, se detaljer, instruktioner visuellt, aldrig bygga ritningar (CLAUDE.md). Demots teammedlem bytt mot seedad "Sara Holm".
 
 ---
 id: security-p0-rest-2026-10-20
@@ -51,7 +51,7 @@ Profilläckan är stängd (kortet nedan). Kvar ur `docs/granskning-vision-gap-20
 - `VITE_PINTEREST_CLIENT_SECRET` ligger i den publika bundlen: rotera hos Pinterest och flytta till en edge-funktion.
 - Sentry Replay `maskAllText:false`: skärminspelningar kan bära personnummer och belopp.
 
-Beslut hos Carl (rör inte kontot själv): demots enda teammedlem är Carls eget konto (carl…@gmail.com, med telefon), så varje besökare kan läsa den raden. Byt mot en seedad profil på @renomate.demo, som demots ägare redan är.
+Klart 20 okt: demots teammedlem var Carls eget konto; teamraden, tre händelser och en tidrad flyttade till seedade "Sara Holm" <projektledare@renomate.demo> (`20261020150000`). Besökare ser bara @renomate.demo-profiler.
 
 Medvetet kvar: projektmedlemmar ser varandras hela profilrad, inklusive personnummer och bankkonto (ROT-dialogen läser medägarens personnummer). Behövs en snävare gräns blir det kolumnnivå via en funktion, inte en radpolicy.
 

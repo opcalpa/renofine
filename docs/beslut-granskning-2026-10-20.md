@@ -47,8 +47,8 @@ minnesnoten `feedback_profiles_policy_set_once`.
 utan gräns, `proxy-image` hämtar valfri URL och skriver med servicenyckel, `send-project-invitation`
 bygger länk ur `Origin`, Pinterest-hemligheten ligger i bundlen (rotera den först, sedan flytta),
 Sentry Replay visar text omaskerad. En gemensam `requireUser()` plus en limiter i `_shared/` löser de
-fyra första på en gång. Ett beslut som bara Carl kan ta: demots enda teammedlem är Carls eget
-gmail-konto med telefonnummer; byt mot en seedad profil på @renomate.demo.
+fyra första på en gång. Demots enda teammedlem var Carls eget gmail-konto med telefonnummer; bytt 20 okt mot en seedad
+projektledare på @renomate.demo.
 
 För användaren: ingen främling kan längre läsa ditt telefonnummer, och snart kan ingen köra vår AI gratis
 på vår nota.
@@ -170,4 +170,6 @@ För användaren: inget synligt, men färre "det bara slutade fungera" efter en 
 4. Platsen (beslut 4).
 5. Tittläge på telefon, bort med v1, mm via version (beslut 3). Blind granskning på 390 px före "klart".
 
-Carl avgör två saker: att planeraren officiellt är desktop (3), och demots teammedlem (1).
+**Carl beslutade samma kväll:** mobilen är bara för att granska, se detaljer och få instruktioner visuellt,
+inte för att bygga ritningar (regel i CLAUDE.md). Demots teammedlem är bytt mot den seedade projektledaren
+"Sara Holm" på @renomate.demo (migration `20261020150000`).

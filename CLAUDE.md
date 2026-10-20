@@ -89,6 +89,9 @@ supabase/
   något ritat delar det: en dörr eller öppning med tröskellinje, en osynlig rumsgräns, eller en linje användaren
   klipper med (Dela rum). Ett glapp i väggen utan tröskellinje är EN yta, så som arkitekten ritade den. Det markerade
   rummets kontur ritas ovanpå väggarna och fångar aldrig klick.
+- **Mobilen granskar, datorn ritar (Carl 2026-10-20).** På telefon är planeraren till för att granska ritningen,
+  se detaljer och få instruktioner visuellt (mått, vad som ska sitta var, status), aldrig för att bygga ritningar.
+  Inga ritverktyg på mobil; bygg inte touch-ritande. Underlag: `docs/beslut-granskning-2026-10-20.md` § 3.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
