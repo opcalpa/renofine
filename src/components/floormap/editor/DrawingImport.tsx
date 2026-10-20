@@ -283,7 +283,7 @@ const LayerNextSteps = ({ layer, original, onClose, viewCenter }: { layer: Floor
           </p>
         ) : (
           <div className="grid gap-2">
-            <StepButton icon={PenLine} onClick={() => void trace()} testId="layer-step-trace"
+            <StepButton icon={PenLine} onClick={() => void trace()} testId="layer-step-trace" primary
               label={t('floormap.drawingImport.trace', 'Hämta rummen ur bilden')}
               hint={t('floormap.drawingImport.traceHintPicture', 'Rumsnamnen läses av AI (bara bilden skickas, ≈ 3 öre). Rummen och väggarna ritar Renofine själv, och du ser dem innan något läggs in. Saknar bilden mått frågar jag om bostadens yta.')} />
             <StepButton icon={Ruler} onClick={calibrate} testId="layer-step-calibrate"
@@ -303,12 +303,13 @@ const LayerNextSteps = ({ layer, original, onClose, viewCenter }: { layer: Floor
   );
 };
 
-const StepButton = ({ icon: Icon, label, hint, onClick, testId }: { icon: typeof PenLine; label: string; hint: string; onClick: () => void; testId: string }) => (
-  <Button variant="outline" className="h-auto justify-start gap-3 py-3 text-left" onClick={onClick} data-testid={testId}>
-    <Icon className="h-4 w-4 shrink-0 text-gray-500" />
+/** One way on from the picture; `primary` is the one most people want (blind review 3: three alike buttons, no lead). */
+const StepButton = ({ icon: Icon, label, hint, onClick, testId, primary }: { icon: typeof PenLine; label: string; hint: string; onClick: () => void; testId: string; primary?: boolean }) => (
+  <Button variant={primary ? 'default' : 'outline'} className="h-auto justify-start gap-3 py-3 text-left" onClick={onClick} data-testid={testId}>
+    <Icon className={`h-4 w-4 shrink-0 ${primary ? 'text-primary-foreground/80' : 'text-gray-500'}`} />
     <span className="flex min-w-0 flex-col whitespace-normal">
       <span className="text-sm font-medium">{label}</span>
-      <span className="text-xs font-normal text-muted-foreground">{hint}</span>
+      <span className={`text-xs font-normal ${primary ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{hint}</span>
     </span>
   </Button>
 );

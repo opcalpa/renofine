@@ -37,7 +37,12 @@ test('en mäklarbild läses som rum av Renofine, och förslaget läggs in med de
 
   const steps = page.getByTestId('layer-next-steps');
   await expect(steps).toBeVisible({ timeout: 20000 });
-  await steps.getByTestId('layer-step-trace').click();
+  // The one green button is reading the rooms (blind review 3: three alike buttons, no lead); a first-timer clicks it.
+  const firstStep = steps.locator('button.bg-primary');
+  await expect(firstStep).toHaveCount(1);
+  await expect(firstStep).toHaveAttribute('data-testid', 'layer-step-trace');
+  if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/picture-steps.png` });
+  await firstStep.click();
 
   const suggestion = steps.getByTestId('picture-suggestion');
   await expect(suggestion).toBeVisible({ timeout: 20000 });
