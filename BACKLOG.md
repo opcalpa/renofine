@@ -40,6 +40,20 @@ Carl beslutade 20 okt: mobilen = granska, se detaljer, instruktioner visuellt, a
 
 **Natt 20→21 okt (arbetshästen):** 4 helt klar: väggvyns bock läser posten (`utils/installStatus.ts`, `useRoomItemsByShape` på react-query, panelen ogiltigförklarar) (c166a211). 3 steg 1 klar (e603ba68): telefonen får v2 i tittläge (`editor/viewerGestures.ts`: ett finger panorerar, två zoomar, tryck markerar och öppnar panelen i läsläge; gäller även läsbehörighet på datorn), raden "Rita gör du på en dator", inga verktyg/hörngrepp/magnet, ingen "Spara min ritning" i demot på telefon, beta-pillret "Byt till v1" borta. 3 steg 2 klar: v1 borttagen, 52 filer och 22 205 rader (`UnifiedKonvaCanvas`, `PropertyPanel`, `shapes/`, tre verktygsrader, `AIFloorPlanImport`, flaggan), typfel 297 → 244 (baslinjen sänkt). Filer på telefon skickar inte längre en ritning till planeraren, raden säger att den läggs in på en dator. Försvann med v1 och fanns inte i v2: hantverkarens rum markerade på planen, Pinterest-knappen i hemägarens verktygsrad, foton per figur (0 rader i prod), väggens "smarta data". `store.ts` ligger kvar (v2 läser den); dess v1-handlingar är inte rensade. Föräldralösa i18n-nycklar inte rensade.
 ---
+id: planner-mm-schema-v2-2026-10-21
+status: todo
+priority: P2
+tags: [arkitektur, granskning-2026-10-20, floorplanner, pelare-basal]
+created: 2026-10-21
+---
+## Ritningar i millimeter via schema_version 2 (beslut 3, steg 3), uppskjutet med skäl
+
+Inte gjort i nattkörningen 21 okt: figuren blandar världsenheter och mm, och tre läsare utanför editorn räknar
+med världsenheter (bl.a. `get-worker-data/wallRoomResolution.ts` hårdkodat, rumstriggern som kopierar punkter till
+`rooms`). Ett fält fel = tyst fel mått i riktiga ritningar, ingen synlig vinst för användaren. Fältinventering,
+läsarlista och föreslagen ordning (läsare först, skrivare ett dygn senare): `docs/enheter-mm-inventering-2026-10-21.md`.
+Sidofynd: `useRoomInstructionsData.ts` väljer kolumnen `points` som inte finns, troligen redan trasig.
+---
 id: security-p0-rest-2026-10-20
 status: done
 priority: P0
