@@ -2725,6 +2725,8 @@
     "importQuestions": {
       "done": "Klart. Svaren ligger på rummen och sakerna på planen.",
       "reshape": "Formen är fel",
+      "notARoom": "Det här är inget rum",
+      "notARoomHint": "Ytan tas bort från planen, t.ex. en uteplats eller ett trapphål. Ångra tar tillbaka den.",
       "reshapeHint": "Rummet får hörn du kan dra, om ritningen tog med för mycket eller för lite.",
       "shaping": "Dra i hörnen. De fäster mot väggarnas insida.",
       "shapeDone": "Klar med formen",

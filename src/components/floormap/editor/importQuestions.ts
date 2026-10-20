@@ -216,3 +216,11 @@ export function skip(q: ImportQuestion): void {
   const metadata = q.kind === 'room_name' ? { ...shape.metadata, importUnnamed: undefined } : { ...shape.metadata, fixtureKind: 'answered' };
   execute('shape.update', { id: shape.id, updates: { metadata } });
 }
+
+/** "Det här är inget rum": the area goes (a yard, a stair well read as a room), logged as the reader's mistake. */
+export function notARoom(q: ImportQuestion): void {
+  analytics.capture(AnalyticsEvents.DRAWING_IMPORT_ANSWERED, { item_kind: q.kind, reader_guess: q.choices[0]?.id, answer: 'not_a_room', agreed: false });
+  if (!useFloorMapStore.getState().shapes.some((s) => s.id === q.shapeId)) return;
+  execute('shape.delete', { ids: [q.shapeId], confirmed: true });
+}
+

@@ -20,7 +20,7 @@ import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { execute } from './core/commands';
 import { shapeBounds } from './geometry/bounds';
-import { answer, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
+import { answer, notARoom, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
 
 /** After this many of the reader's own guesses in a row, the rest are offered as they are. */
 const AGREED_IN_A_ROW = 3;
@@ -127,6 +127,21 @@ export function ImportQuestionsPanel() {
     setStreak(0);
     next();
   };
+  const noRoom = () => {
+    if (!q) return;
+    // The room goes, and the effect below moves on as for any room deleted on the plan.
+    notARoom(q);
+    setGiven((g) => ({ ...g, [index]: { skipped: true } }));
+    setStreak(0);
+  };
+  // The thing asked about was deleted on the plan: its question goes too (blind review 3, 20 okt).
+  const gone = useFloorMapStore((s) => !!q && !s.shapes.some((x) => x.id === q.shapeId));
+  useEffect(() => {
+    if (!gone) return;
+    if (index + 1 < questions.length) setIndex(index + 1);
+    else close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gone]);
   const back = () => {
     if (index > 0) setIndex(index - 1);
   };
@@ -309,6 +324,17 @@ export function ImportQuestionsPanel() {
             title={t('floormap.importQuestions.reshapeHint', 'Rummet får hörn du kan dra, om ritningen tog med för mycket eller för lite.')}
           >
             {t('floormap.importQuestions.reshape', 'Formen är fel')}
+          </button>
+        )}
+        {q.kind === 'room_name' && !shaping && (
+          <button
+            type="button"
+            onClick={noRoom}
+            className="ml-4 mt-2 text-xs text-gray-500 underline hover:text-gray-900"
+            data-testid="import-question-not-a-room"
+            title={t('floormap.importQuestions.notARoomHint', 'Ytan tas bort från planen, t.ex. en uteplats eller ett trapphål. Ångra tar tillbaka den.')}
+          >
+            {t('floormap.importQuestions.notARoom', 'Det här är inget rum')}
           </button>
         )}
         {streak >= AGREED_IN_A_ROW && rest > 1 && (

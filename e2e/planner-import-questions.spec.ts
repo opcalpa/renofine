@@ -314,3 +314,28 @@ test('"Formen är fel" och Klar utan att flytta ett hörn lämnar rummet som det
   await page.getByTestId('import-question-shape-done').click();
   await expect.poll(async () => !!(await meta()).manualShape).toBe(!!before.manualShape);
 });
+
+test('"Det här är inget rum" tar bort ytan och går vidare; ett rum som raderas på planen tar sin fråga med sig (blind granskning 3)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openDemoPlanner(page, { blank: true });
+  await importPdf(page, 'e2e/fixtures/vektorplan-fragor.pdf');
+  await acceptStages(page);
+
+  const panel = page.getByTestId('import-questions-panel');
+  await expect(page.getByTestId('import-questions-count')).toContainText('1 av 2', { timeout: 10000 });
+  const asked = (await shapes(page)).filter((s) => s.type === 'room' && s.metadata?.importUnnamed).map((s) => s.id);
+  expect(asked.length).toBe(1);
+  await page.getByTestId('import-question-not-a-room').click();
+  await expect(page.getByTestId('import-questions-count')).toContainText('2 av 2');
+  expect((await shapes(page)).some((s) => s.id === asked[0]), 'the area is gone').toBe(false);
+  // Undo brings it back.
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
+  await expect.poll(async () => (await shapes(page)).some((s) => s.id === asked[0])).toBe(true);
+
+  // The box asked about now is deleted on the plan: the panel does not stay asking about nothing.
+  const box = (await shapes(page)).find((s) => s.metadata?.fixtureKind === 'object');
+  expect(box).toBeTruthy();
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), box!.id);
+  await page.keyboard.press('Delete');
+  await expect(panel).toBeHidden();
+});

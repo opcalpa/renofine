@@ -3366,6 +3366,8 @@
     "importQuestions": {
       "done": "Done. The answers are on the rooms and things on the plan.",
       "reshape": "The shape is wrong",
+      "notARoom": "This is not a room",
+      "notARoomHint": "The area is removed from the plan, e.g. a patio or a stair opening. Undo brings it back.",
       "reshapeHint": "The room gets corners you can drag, if the drawing took in too much or too little.",
       "shaping": "Drag the corners. They snap to the inside of the walls.",
       "shapeDone": "Done with the shape",
