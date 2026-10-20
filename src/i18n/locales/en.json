@@ -9566,7 +9566,8 @@
     "frontRemoveRow": "Remove the row",
     "frontAddRow": "Add a row",
     "frontRowsHint": "Change a row's height in the wall view: drag the line between two rows.",
-    "frontCustom": "Customise the rows"
+    "frontCustom": "Customise the rows",
+    "linkedItemHint": "Same item as in the room's list and for the tradesperson: {{title}}"
   },
   "wallDetails": {
     "outsideHint": "Belongs to no room: an outside wall, a stairwell or the neighbour. No room gives this side a colour.",

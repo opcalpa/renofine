@@ -322,6 +322,20 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     },
   });
 
+  const linkedItem = useQuery({
+    queryKey: ['linked-room-item', id],
+    enabled: !!id && !isDemo,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('room_items')
+        .select('id, title, install_status, detail')
+        .eq('floor_map_shape_id', id!)
+        .maybeSingle();
+      if (error) throw error;
+      return data as { id: string; title: string; install_status: string; detail: { product_link?: string; quantity?: number } | null } | null;
+    },
+  });
+
   // The object went away (deleted, undone, plan switched): close.
   useEffect(() => {
     if (id && !shape) close();
@@ -458,7 +472,27 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       .join(' · ') || t('wallDetails.noPaint', 'ingen vald');
 
   const isElectrical = isElectricalShape(shape);
-  const installed = shape.metadata?.installStatus === 'installed';
+  // One truth (granskning beslut 4): an object with a post in the room's list
+  // is installed when that post is; the worker view and Rumsdetaljer read it.
+  // Only objects with no post keep the status on the drawing.
+  const item = linkedItem.data;
+  const installed = item ? item.install_status === 'installed' : shape.metadata?.installStatus === 'installed';
+  const toggleInstalled = async () => {
+    if (!item) {
+      execute('shape.update', {
+        id: shape.id,
+        updates: { metadata: { ...shape.metadata, installStatus: installed ? 'planned' : 'installed' } },
+      });
+      return;
+    }
+    const next = installed ? 'planned' : 'installed';
+    const { error } = await supabase.from('room_items').update({ install_status: next }).eq('id', item.id);
+    if (error) {
+      console.error('Failed to update install status:', error);
+      toast.error(t('roomItems.saveError', 'Kunde inte spara objektet'));
+    }
+    linkedItem.refetch();
+  };
 
   return (
     <aside
@@ -653,7 +687,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         </Row>
 
 
-        {isElectrical && (
+        {(isElectrical || item) && (
           <Row
             id="object-status"
             label={t('objectDetails.status', 'Status')}
@@ -665,12 +699,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             <button
               type="button"
               disabled={disabled}
-              onClick={() =>
-                execute('shape.update', {
-                  id: shape.id,
-                  updates: { metadata: { ...shape.metadata, installStatus: installed ? 'planned' : 'installed' } },
-                })
-              }
+              onClick={toggleInstalled}
+              data-testid="object-status-toggle"
               className={cn(
                 'flex w-full items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors',
                 installed ? 'border-green-200 bg-green-50 text-green-700' : 'text-gray-600 hover:bg-gray-50',
@@ -679,6 +709,19 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               {installed ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
               {installed ? t('elevation.installed', 'Installerad') : t('elevation.markInstalled', 'Markera som installerad')}
             </button>
+            {item && (
+              <div className="mt-2 space-y-1 text-xs text-gray-500" data-testid="object-linked-item">
+                <p>
+                  {t('objectDetails.linkedItemHint', 'Samma post som i rummets lista och hos hantverkaren: {{title}}', { title: item.title })}
+                  {item.detail?.quantity != null ? ` · ×${item.detail.quantity}` : ''}
+                </p>
+                {item.detail?.product_link && (
+                  <a href={item.detail.product_link} target="_blank" rel="noopener noreferrer" className="text-gray-700 underline underline-offset-2 hover:text-gray-900">
+                    {t('roomItems.productLink', 'Produktlänk')}
+                  </a>
+                )}
+              </div>
+            )}
           </Row>
         )}
 

@@ -15,6 +15,7 @@ import { buildRoomReconcilePatches, takeMergedRoomsWithRecord } from '../geometr
 import { buildOpeningSyncPatches } from '../geometry/openingSync';
 import { buildOpeningRebasePatches } from '../geometry/openingRebase';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
+import { buildObjectRoomPatches } from '../geometry/objectRooms';
 import { buildHostSyncPatches } from '../objects/objectHost';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { buildFreeRoomFollowPatches } from '../geometry/freeRoomFollow';
@@ -97,6 +98,14 @@ function touchedObjectIds(patches: Patch[], shapes: FloorMapShape[]): Set<string
   return ids;
 }
 
+/** Whether any patch adds, removes or changes a room shape. */
+function touchesRooms(patches: Patch[], shapes: FloorMapShape[]): boolean {
+  const roomIds = new Set(shapes.filter((s) => s.type === 'room').map((s) => s.id));
+  return patches.some((p) =>
+    p.op === 'add' ? p.shape.type === 'room' : p.op === 'remove' ? p.shape?.type === 'room' : roomIds.has(p.id)
+  );
+}
+
 let reconciling = false;
 
 /**
@@ -162,6 +171,16 @@ export function commit(label: string, patches: Patch[]): Patch[] {
       if (hostPatches.length > 0) {
         setShapes(applyPatches(getShapes(), hostPatches));
         all = [...all, ...hostPatches];
+      }
+    }
+    // An object is in the room it stands in: a move re-derives its own room,
+    // a changed room re-derives every object's (geometry/objectRooms.ts).
+    const roomsChanged = touchesRooms(all, getShapes());
+    if (roomsChanged || touched.size > 0) {
+      const roomIdPatches = buildObjectRoomPatches(getShapes(), roomsChanged ? undefined : touched);
+      if (roomIdPatches.length > 0) {
+        setShapes(applyPatches(getShapes(), roomIdPatches));
+        all = [...all, ...roomIdPatches];
       }
     }
   }

@@ -35,6 +35,8 @@ Belägg som avgjorde: alla figurer rörda 90 dagar är Carls/test; PostHog plane
 
 Carl beslutade 20 okt: mobilen = granska, se detaljer, instruktioner visuellt, aldrig bygga ritningar (CLAUDE.md). Demots teammedlem bytt mot seedad "Sara Holm".
 
+
+**Läge 20 okt natt:** 1 klar (`security-p0-rest-2026-10-20`). 2 klar (07417f7d, annan session). 5 klar (f72975ba): `scripts/typecheck-ratchet.mjs` + baslinje 297 i 33 kataloger, `editor/`, `lib/vectorPlan`, `lib/rasterPlan` på noll, bygget stoppar om något växer; sänk med `npm run typecheck:baseline`. 4 klar för platsen: `geometry/objectRooms.ts` härleder objektets rum i samma commit som flytten (inom 300 mm från väggens insida räknas, ett rum kopplat från listan utan ritat rum lämnas orört), `sync/objectRoomMirror.ts` skriver `room_items.room_id` när det ändras (ut ur alla rum lämnar posten där den var), objektpanelens status läser och skriver postens `install_status` när posten finns. Acceptanstest 11 i `e2e/planner-persistence.spec.ts`. Kvar i 4: väggvyns bock (`RoomElevationView` läser `metadata.installStatus`) visar inte en status som satts på posten; den försvinner med v1 (beslut 3) eller läser posten. Nästa: 3.
 ---
 id: security-p0-rest-2026-10-20
 status: done

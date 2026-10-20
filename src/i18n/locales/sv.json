@@ -9566,7 +9566,8 @@
     "frontRemoveRow": "Ta bort raden",
     "frontAddRow": "Lägg till en rad",
     "frontRowsHint": "Höjden på en rad ändrar du i väggvyn: dra linjen mellan två rader.",
-    "frontCustom": "Anpassa raderna"
+    "frontCustom": "Anpassa raderna",
+    "linkedItemHint": "Samma post som i rummets lista och hos hantverkaren: {{title}}"
   },
   "wallDetails": {
     "outsideHint": "Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får ingen färg av något rum.",

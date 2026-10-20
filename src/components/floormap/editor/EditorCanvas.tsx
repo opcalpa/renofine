@@ -58,6 +58,7 @@ import { useEditorUiStore } from './state/uiStore';
 import { isDrawingFile, useDrawingHandoff } from './state/drawingHandoff';
 import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
+import { startObjectRoomMirror } from './sync/objectRoomMirror';
 import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from './sync/demoDraft';
 import { mmToWorld } from './core/units';
 import { findNearestWall } from './geometry/openingGeometry';
@@ -399,6 +400,12 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   // guest deserves to hear that their drawing is temporary ONCE, not a failure
   // notice every few seconds.
   const save = useAutosave({ enabled: !isReadOnly && !isDemo, onFailure: notifySaveFailed });
+
+  // An object moved to another room moves its post in the room's list too.
+  useEffect(() => {
+    if (isReadOnly || isDemo) return;
+    return startObjectRoomMirror();
+  }, [isReadOnly, isDemo]);
 
   // Keep the visitor's drawing in this browser, a moment after each change.
   useEffect(() => {

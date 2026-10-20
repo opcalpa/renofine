@@ -146,3 +146,88 @@ test('8 + 12: a room with a hidden sofa, a group and styled text saves whole; de
   expect(kept, 'the outlet that stood in the room is still on the plan').toBeTruthy();
   expect(kept?.roomId ?? null).toBeNull();
 });
+
+/** room_items rows for a shape, read as the signed-in user (RLS applies). */
+const postsFor = (page: Page, shapeId: string) =>
+  page.evaluate(
+    async ({ shapeId, base, anon }) => {
+      const key = Object.keys(localStorage).find((k) => /^sb-.*-auth-token$/.test(k))!;
+      const token = JSON.parse(localStorage.getItem(key)!).access_token as string;
+      const r = await fetch(`${base}/rest/v1/room_items?select=room_id&floor_map_shape_id=eq.${shapeId}`, {
+        headers: { apikey: anon, Authorization: `Bearer ${token}` },
+      });
+      return (await r.json()) as { room_id: string | null }[];
+    },
+    { shapeId, base: process.env.VITE_SUPABASE_URL ?? '', anon: process.env.VITE_SUPABASE_ANON_KEY ?? '' }
+  );
+
+test('11: an outlet moved to another room is in that room on the plan and in the room list, and Cmd+Z moves it back', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.addInitScript(() => {
+    localStorage.setItem('renofine.editorV2', '1');
+    localStorage.setItem('i18nextLng', 'sv');
+  });
+  await login(page, EMAIL, PASSWORD);
+  await openPlanner(page);
+  const existing = (await shapes(page)).map((s) => s.id);
+  if (existing.length) {
+    await page.evaluate((ids) => window.__rfEditorDebug!.execute('shape.delete', { ids, confirmed: true }), existing);
+    await waitSaved(page);
+  }
+
+  await page.evaluate(() => window.__rfEditorDebug!.setView({ zoom: 1, panX: 0, panY: 0 }));
+  const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  const drawRoom = async (x: number, name: string) => {
+    const Y = c.y + 140, W = 300, H = 260;
+    await page.getByTestId('tool-select').click();
+    await page.keyboard.press('w');
+    for (const [px, py] of [[x, Y], [x + W, Y], [x + W, Y + H], [x, Y + H], [x, Y]]) await tap(page, px, py);
+    const input = page.locator('#room-name');
+    await expect(input).toBeVisible();
+    await input.fill(name);
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await shapes(page)).find((s) => s.type === 'room' && s.name === name)?.roomId ?? null, { timeout: 10000 }).not.toBeNull();
+    return (await shapes(page)).find((s) => s.type === 'room' && s.name === name)!;
+  };
+  const kok = await drawRoom(c.x + 120, 'E2E Kök');
+  const bad = await drawRoom(c.x + 520, 'E2E Bad');
+
+  const at = { x: c.x + 220, y: c.y + 260 };
+  await page.evaluate(({ at }) => {
+    const target = document.elementFromPoint(at.x, at.y)!;
+    const dt = new DataTransfer();
+    dt.setData('application/x-renofine-object', 'single_outlet');
+    const opts = { bubbles: true, cancelable: true, dataTransfer: dt, clientX: at.x, clientY: at.y };
+    target.dispatchEvent(new DragEvent('dragover', opts));
+    target.dispatchEvent(new DragEvent('drop', opts));
+  }, { at });
+  await expect.poll(async () => (await shapes(page)).find((s) => s.metadata?.unifiedObjectId === 'single_outlet')?.roomId ?? null).toBe(kok.roomId);
+  const outlet = (await shapes(page)).find((s) => s.metadata?.unifiedObjectId === 'single_outlet')!;
+  // Placing it in a named room puts it in that room's list.
+  await expect.poll(async () => (await postsFor(page, outlet.id))[0]?.room_id ?? null, { timeout: 15000 }).toBe(kok.roomId);
+
+  // The object panel shows the post: the status there is the list's status.
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), outlet.id);
+  await page.getByRole('button', { name: 'Detaljer' }).click();
+  await page.getByTestId('row-object-status-toggle').click();
+  await expect(page.getByTestId('object-linked-item')).toContainText('Samma post som i rummets lista');
+  if (process.env.E2E_SHOT11) await page.getByTestId('object-details-panel').screenshot({ path: process.env.E2E_SHOT11 });
+
+  // Moved 400 px right: into Bad, on the plan at once and in the list once it settles.
+  await page.evaluate((id) => window.__rfEditorDebug!.execute('shape.move', { ids: [id], dx: 400, dy: 0 }), outlet.id);
+  expect((await shapes(page)).find((s) => s.id === outlet.id)?.roomId).toBe(bad.roomId);
+  await waitSaved(page);
+  await expect.poll(async () => (await postsFor(page, outlet.id))[0]?.room_id ?? null, { timeout: 15000 }).toBe(bad.roomId);
+
+  await openPlanner(page);
+  expect((await shapes(page)).find((s) => s.id === outlet.id)?.roomId).toBe(bad.roomId);
+
+  // Cmd+Z after a reload has nothing to undo; move it back by hand and the list follows.
+  await page.evaluate((id) => window.__rfEditorDebug!.execute('shape.move', { ids: [id], dx: -400, dy: 0 }), outlet.id);
+  await page.keyboard.press('Meta+z');
+  expect((await shapes(page)).find((s) => s.id === outlet.id)?.roomId).toBe(bad.roomId);
+  await page.keyboard.press('Meta+Shift+z');
+  expect((await shapes(page)).find((s) => s.id === outlet.id)?.roomId).toBe(kok.roomId);
+  await waitSaved(page);
+  await expect.poll(async () => (await postsFor(page, outlet.id))[0]?.room_id ?? null, { timeout: 15000 }).toBe(kok.roomId);
+});
