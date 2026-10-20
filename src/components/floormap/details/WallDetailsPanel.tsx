@@ -378,6 +378,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 { value: 'glass', label: t('wallDetails.kindGlass', 'Glasvägg') },
                 { value: 'railing', label: t('wallDetails.kindRailing', 'Räcke') },
                 { value: 'boundary', label: t('wallDetails.kindBoundary', 'Rumsgräns') },
+                { value: 'partition', label: t('wallDetails.kindPartition', 'Skiljevägg') },
               ]}
               value={wallKindOf(wall)}
               onPick={(v) => update(wallKindUpdates(wall, v))}
@@ -387,6 +388,11 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             {wallKindOf(wall) === 'boundary' && (
               <p className="mt-2 text-[11px] text-gray-500" data-testid="wall-kind-boundary-hint">
                 {t('wallDetails.boundaryHint', 'Ingen vägg, bara var två rum möts: den skiljer ytorna åt men har ingen tjocklek, höjd eller yta.')}
+              </p>
+            )}
+            {wallKindOf(wall) === 'partition' && (
+              <p className="mt-2 text-[11px] text-gray-500" data-testid="wall-kind-partition-hint">
+                {t('wallDetails.partitionHint', 'En duschvägg eller halvvägg: den står i rummet men delar det inte, så rummet förblir ett.')}
               </p>
             )}
             {wallKindOf(wall) === 'railing' && (

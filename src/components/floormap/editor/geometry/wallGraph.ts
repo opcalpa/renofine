@@ -72,7 +72,12 @@ interface WallSeg {
   a: Point;
   b: Point;
   halfWidth: number; // world units
+  /** A shower wall or a half wall: drawn and joined like any wall, but it closes no room (wallKind 'partition'). */
+  partition?: boolean;
 }
+
+/** The walls a room's loop may run along: all but partitions. */
+const loopWalls = (walls: WallSeg[]) => walls.filter((w) => !w.partition);
 
 function buildJunctions(walls: WallSeg[], eps = JUNCTION_MERGE_EPS): Junction[] {
   const junctions: Junction[] = [];
@@ -527,6 +532,7 @@ function wallSegs(shapes: FloorMapShape[], planId: string | null): WallSeg[] {
         a: { x: c.x1, y: c.y1 },
         b: { x: c.x2, y: c.y2 },
         halfWidth: mmToWorld(s.thicknessMM ?? 100) / 2,
+        ...(s.metadata?.wallKind === 'partition' ? { partition: true } : {}),
       };
     })
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) > JUNCTION_MERGE_EPS);
@@ -557,7 +563,7 @@ function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph
     };
   });
 
-  return { junctions, junctionByWallEnd, outlines, faces: detectFaces(buildJunctions(walls), walls) };
+  return { junctions, junctionByWallEnd, outlines, faces: detectFaces(buildJunctions(loopWalls(walls)), loopWalls(walls)) };
 }
 
 /** How wide a gap a loop may be closed over to keep a room following its walls. */
@@ -574,7 +580,7 @@ let bridgedCache: { shapes: FloorMapShape[]; planId: string | null; faces: Face[
 export function getBridgedFaces(shapes: FloorMapShape[], planId: string | null): Face[] {
   if (bridgedCache && bridgedCache.shapes === shapes && bridgedCache.planId === planId) return bridgedCache.faces;
   const walls = wallSegs(shapes, planId);
-  const faces = detectFaces(buildJunctions(walls), walls, mmToWorld(BRIDGE_GAP_MM));
+  const faces = detectFaces(buildJunctions(loopWalls(walls)), loopWalls(walls), mmToWorld(BRIDGE_GAP_MM));
   bridgedCache = { shapes, planId, faces };
   return faces;
 }

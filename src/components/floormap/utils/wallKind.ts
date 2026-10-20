@@ -14,7 +14,7 @@
 import type { FloorMapShape } from '../types';
 import { GLASS_MATERIAL, isGlassWall } from './wallGlass';
 
-export type WallKind = 'wall' | 'glass' | 'railing' | 'boundary';
+export type WallKind = 'wall' | 'glass' | 'railing' | 'boundary' | 'partition';
 
 export const RAILING_THICKNESS_MM = 40;
 export const RAILING_HEIGHT_MM = 1100;
@@ -33,12 +33,17 @@ type WallLike = Pick<FloorMapShape, 'material' | 'metadata'> | null | undefined;
 
 export function wallKindOf(wall: WallLike): WallKind {
   const kind = wall?.metadata?.wallKind;
-  if (kind === 'wall' || kind === 'glass' || kind === 'railing' || kind === 'boundary') return kind;
+  if (kind === 'wall' || kind === 'glass' || kind === 'railing' || kind === 'boundary' || kind === 'partition') return kind;
   return isGlassWall(wall) ? 'glass' : 'wall';
 }
 
 export const isRailing = (wall: WallLike): boolean => wallKindOf(wall) === 'railing';
 export const isBoundary = (wall: WallLike): boolean => wallKindOf(wall) === 'boundary';
+/**
+ * A shower wall or a half wall (room-boundaries-and-free-rooms beslut 2c): a wall in every way, height, 3D,
+ * surfaces, but it closes no room. The room it stands in stays one.
+ */
+export const isPartition = (wall: WallLike): boolean => wallKindOf(wall) === 'partition';
 /** Railings and boundaries: no wall to take a door or a window. */
 export const takesNoOpenings = (wall: WallLike): boolean => isRailing(wall) || isBoundary(wall);
 
@@ -74,6 +79,6 @@ export function wallKindUpdates(wall: FloorMapShape, kind: WallKind): Partial<Fl
   return {
     ...restore,
     material: kind === 'glass' ? GLASS_MATERIAL : material,
-    metadata: { ...wall.metadata, wallKind: kind === 'glass' ? 'glass' : undefined, railingFrom: undefined },
+    metadata: { ...wall.metadata, wallKind: kind === 'glass' || kind === 'partition' ? kind : undefined, railingFrom: undefined },
   };
 }

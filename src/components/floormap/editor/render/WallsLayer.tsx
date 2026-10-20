@@ -15,7 +15,7 @@ import { looseEnds } from '../geometry/roomGaps';
 import { useEditorUiStore } from '../state/uiStore';
 import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { GLASS_TINT, isGlassWall } from '../../utils/wallGlass';
-import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isBoundary, isRailing } from '../../utils/wallKind';
+import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isBoundary, isPartition, isRailing } from '../../utils/wallKind';
 import { railingLines } from '../geometry/railingLines';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 
@@ -58,7 +58,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   // Only drawn by their own line: no body, no edge.
   const lineOnly = new Set([...railingIds, ...boundaries.map((b) => b.id)]);
   // Drawn first, so a wall or glass it meets covers the joint.
-  const order = (id: string) => (lineOnly.has(id) ? 2 : isGlassWall(wallById.get(id)) ? 1 : 0);
+  const order = (id: string) => (lineOnly.has(id) ? 2 : isGlassWall(wallById.get(id)) || isPartition(wallById.get(id)) ? 1 : 0);
   const railingStrokes = railingLines(
     railings.map((r) => {
       const c = r.coordinates as LineCoordinates;
@@ -87,7 +87,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           />
         ) : null
       )}
-      {/* Glass first, so a solid wall it meets still covers the joint. A glass
+      {/* Glass and partitions first, so a solid wall they meet still covers the joint. A glass
           wall is paper between its two hairlines, with a hairline down the
           middle: the architect's glazed partition. */}
       {[...graph.outlines]
@@ -122,16 +122,18 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             );
           }
           const glass = isGlassWall(wall);
+          // A shower wall or half wall: drawn light inside a hairline, as an architect draws what does not reach the ceiling.
+          const partition = isPartition(wall);
           return (
             <Line
               key={outline.wallId}
               name={outline.wallId}
               points={outline.points.flatMap((p) => [p.x, p.y])}
               closed
-              fill={glass ? GLASS_TINT : '#4b5563'}
+              fill={glass ? GLASS_TINT : partition ? '#d1d5db' : '#4b5563'}
               // Seals the anti-aliased hairline where two mitred fills meet.
               stroke={glass ? GLASS_TINT : '#4b5563'}
-              strokeWidth={0.6 / zoom}
+              strokeWidth={(partition ? 1 : 0.6) / zoom}
               perfectDrawEnabled={false}
             />
           );

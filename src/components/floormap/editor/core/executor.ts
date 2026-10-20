@@ -71,6 +71,8 @@ function touchesWalls(patches: Patch[], shapes: FloorMapShape[]): boolean {
     p.op === 'update'
       ? // Thickness too: rooms run to the walls' inner faces, so a thinner wall makes the room bigger.
         (wallIds.has(p.id) && (p.after.coordinates !== undefined || p.after.thicknessMM !== undefined)) ||
+        // A wall made a partition (or a wall again) opens or closes the loops either side of it.
+        (wallIds.has(p.id) && p.after.metadata !== undefined && (p.before.metadata?.wallKind === 'partition') !== (p.after.metadata?.wallKind === 'partition')) ||
         // A room told to follow its walls again (or to stop) is fitted to them now.
         (p.after.metadata !== undefined && !!p.before.metadata?.manualShape !== !!p.after.metadata?.manualShape)
       : p.shape.type === 'wall'

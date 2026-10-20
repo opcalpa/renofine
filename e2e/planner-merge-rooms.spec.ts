@@ -64,3 +64,28 @@ test('med en riktig vägg emellan säger knappen att väggen tas bort, och rumme
   expect((await rooms(page))[0].area).toBeGreaterThan(before);
   expect(await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').length)).toBe(4);
 });
+
+test('högerklick på två markerade rum har Slå ihop rummen, samma som knappen', async ({ page }) => {
+  await twoRooms(page, 'boundary');
+  const box = await page.getByTestId('editor-v2-canvas').boundingBox();
+  await page.mouse.click(box!.x + box!.width / 2 - 40, box!.y + box!.height / 2, { button: 'right' });
+  await page.getByTestId('context-merge-rooms').click();
+  await expect.poll(async () => (await rooms(page)).length).toBe(1);
+});
+
+test('en vägg som görs till skiljevägg (duschvägg) delar inte rummet: två rum blir ett, väggen står kvar', async ({ page }) => {
+  await twoRooms(page);
+  const mid = await page.evaluate(() => {
+    const walls = window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall');
+    return walls[walls.length - 1].id;
+  });
+  // The same update Väggdetaljer → Sort → Skiljevägg makes (wallKindUpdates; unit partitionWall.test.ts).
+  await page.evaluate((id) => {
+    const d = window.__rfEditorDebug!;
+    const w = d.getShapes().find((s) => s.id === id)!;
+    d.execute('shape.update', { id, updates: { metadata: { ...w.metadata, wallKind: 'partition' } } });
+  }, mid);
+  await expect.poll(async () => (await rooms(page)).length).toBe(1);
+  expect(await page.evaluate((id) => window.__rfEditorDebug!.getShapes().some((s) => s.id === id), mid)).toBe(true);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/partition.png` });
+});

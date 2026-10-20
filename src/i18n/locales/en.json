@@ -3113,7 +3113,6 @@
     },
     "roomsPlacedFromImport": "{{count}} rooms placed beside the drawing — drag them into place",
     "savedOffline": "Saved locally. Your changes will sync once you are back online.",
-    "demoNotSaved": "Your drawing is saved in this browser. Create an account to reach it anywhere.",
     "calibrate": {
       "prompt": "How long is that in reality?",
       "hint": "Click along something you know the measurement of — a wall, a door — then type it",
@@ -6972,7 +6971,8 @@
       "homeowner": "Demo - Homeowner",
       "changeRole": "Change role",
       "signUp": "Create account",
-      "saveDrawing": "Save my drawing"
+      "saveDrawing": "Save my drawing",
+      "browserOnly": "Only in this browser until you save"
     },
     "roles": {
       "builder": "Builder",
@@ -9591,7 +9591,9 @@
     "kindRailing": "Railing",
     "railingHint": "A 1.1 m railing. Counted in metres, not as wall area, and takes no windows or doors.",
     "kindBoundary": "Room boundary",
-    "boundaryHint": "No wall, only where two rooms meet: it separates the areas but has no thickness, height or surface."
+    "boundaryHint": "No wall, only where two rooms meet: it separates the areas but has no thickness, height or surface.",
+    "kindPartition": "Partition",
+    "partitionHint": "A shower wall or a half wall: it stands in the room but does not divide it, so the room stays one."
   },
   "worktopDetails": {
     "title": "Worktop details",

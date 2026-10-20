@@ -84,6 +84,12 @@ export function DemoBanner({ role, phase, onPhaseChange, onRoleChange, infoText,
             ? t("demo.banner.saveDrawing", "Spara min ritning")
             : t("demo.banner.signUp", "Create account")}
         </Button>
+        {/* Said where the save button is, not in a toast over the planner's tools (blind reviews 20 okt: four toasts at once). */}
+        {onSaveDrawing && (
+          <span className="hidden text-[11px] text-primary-foreground/80 md:inline" data-testid="demo-banner-browser-only">
+            {t("demo.banner.browserOnly", "Finns bara i den här webbläsaren tills du sparar")}
+          </span>
+        )}
 
         {/* Info popover — replaces the blue info bar */}
         {infoText && (

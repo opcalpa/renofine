@@ -127,6 +127,8 @@ emellan? Behåll" ännu: Behåll kräver `kind: 'partition'` (beslut 2 på `room
 säger i knappen att väggen tas bort. **Kvar:** högerklick-ingång, partition-valet, fria rum (ej väggbundna, t.ex. importens
 rumsetapp) syns inte som sammanslagningsbara. Sett: toasten hamnar bakom demots "Din ritning sparas…"-ruta.
 
+**Högerklick BYGGT 20 okt em:** två markerade rum → högerklick → "Slå ihop rummen" (samma `mergeRooms` som knappen,
+`MergeRoomsAction.tsx`). e2e `planner-merge-rooms` "högerklick".
 ---
 ## Slå ihop rum: motsatsen till Dela rum
 
@@ -15338,6 +15340,12 @@ steg. Raden "Öppningen på 860 mm delar rummet i två." med knappen "Gör det t
 (900 mm delar, 2 400 mm ett rum), unit `doorwayGaps.test.ts`; golden-testet "commits every chain" räknar nu bara ritade
 väggar (en kedja nära en demovägg delar ett rum, avsett). **Kvar:** (b) borttagen vägg mellan två rum = Slå ihop rum
 (finns nu som knapp; reconcilern slår redan ihop vid radering), (c) `partition`-vägg.
+**(c) BYGGT 20 okt em (arbetshästen):** Väggdetaljer → Sort → **Skiljevägg** ("En duschvägg eller halvvägg: den står i
+rummet men delar det inte, så rummet förblir ett."). `metadata.wallKind: 'partition'`; väggrafen sluter inga slingor
+längs den (`loopWalls` i `wallGraph.ts`), men den fogas, har höjd, ytor och 3D som en vägg. Byte till/från skiljevägg kör
+rumsomräkningen (`touchesWalls` i executorn): två rum på var sin sida blir ett (det större behåller namnet). Ritas ljus
+(#d1d5db) inom en hårlinje, under de fulla väggarna i fogen. Vakter: unit `partitionWall.test.ts`, e2e
+`planner-merge-rooms` "skiljevägg". Kvar: importen gör ingen duschvägg till skiljevägg (ho04 Dusch/Bad) ännu.
 
 ---
 ## Rumsytor: alltid ur väggarna, osynlig rumsgräns för delade rum, och visa glappet när de inte följer

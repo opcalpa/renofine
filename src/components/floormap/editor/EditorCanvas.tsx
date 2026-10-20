@@ -410,19 +410,13 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     return () => window.clearTimeout(timer);
   }, [isDemo, currentPlanId, dirtyCounter]);
 
-  // Say it once, the first time a guest actually changes something. Silence
-  // would be its own small lie: the drawing looks as permanent as any other.
+  // The first time a guest actually changes something. Where the drawing lives is said in the demo banner beside
+  // "Spara min ritning", not in a toast: it lay over the tools and stacked with the import's own (blind review 20 okt).
   useEffect(() => {
     if (!isDemo || dirtyCounter <= loadDirtyRef.current || demoNoticeShownThisVisit) return;
     demoNoticeShownThisVisit = true;
     homeEvent('started');
-    toast.info(
-      t(
-        'floormap.demoNotSaved',
-        'Din ritning sparas i den här webbläsaren. Skapa ett konto för att nå den överallt.'
-      )
-    );
-  }, [isDemo, dirtyCounter, t]);
+  }, [isDemo, dirtyCounter]);
 
   // Compatibility bridge for the legacy toolbar (removed in phase 5 when the
   // new EditorToolbar replaces SimpleToolbar/HomeownerToolbar).

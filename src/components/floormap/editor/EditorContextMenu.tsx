@@ -13,6 +13,8 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { mergeLabel, mergeRooms } from './MergeRoomsAction';
+import { mergeableRooms } from './geometry/mergeRooms';
 import {
   AppWindow,
   ArrowLeftRight,
@@ -32,6 +34,7 @@ import {
   Square,
   Trash2,
   Type,
+  Combine,
 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
@@ -74,6 +77,8 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
     [shapes, selectedShapeIds]
   );
   const singleWall = selected.length === 1 && selected[0].type === 'wall';
+  // Two rooms side by side: the same merge as the bar's button.
+  const merge = useMemo(() => (selected.length === 2 && selected.every((s) => s.type === 'room') ? mergeableRooms(selected, shapes) : null), [selected, shapes]);
   const wallRoom = singleWall
     ? findRoomForWall(selected[0], shapes, useFloorMapStore.getState().currentPlanId)
     : null;
@@ -196,6 +201,12 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                 : t('contextMenu.selection', 'Markering')
               : t('contextMenu.selectionCount', '{{count}} markerade', { count: selected.length })}
           </p>
+          {merge && (
+            <button className={ITEM_CLASS} data-testid="context-merge-rooms" onClick={run(() => mergeRooms(selected, merge, t))}>
+              <Combine className="h-4 w-4" />
+              {mergeLabel(merge, t)}
+            </button>
+          )}
           {selected.length > 1 && <ArrangeMenuItems itemClass={ITEM_CLASS} onDone={onClose} />}
           <button className={ITEM_CLASS} onClick={run(() => execute('selection.duplicate', { ids }))}>
             <CopyPlus className="h-4 w-4" />
