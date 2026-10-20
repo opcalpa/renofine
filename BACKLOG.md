@@ -79,6 +79,16 @@ created: 2026-10-20
 **Skärpning (omdömesmodellen 20 okt, beslut 2 på `room-boundaries-and-free-rooms`):** Slå ihop rum = ta bort det som
 skiljer dem + flytta posten. Samma kod körs när en vägg mellan två rum tas bort för hand (rummen räknas om ur den nya
 slingan). "Behåll väggen" gör väggen till `kind: 'partition'` (syns, delar inte rum). Alltså en mekanik, två ingångar.
+**v1 BYGGD 20 okt (arbetshästen):** `geometry/mergeRooms.ts` (`wallsBetween`: väggar/rumsgränser mot båda rummen och mot
+inget tredje, `mergeableRooms`: två väggbundna rum) + `MergeRoomsAction.tsx` i verktygsraden när två sådana rum är
+markerade: "Slå ihop rummen", eller "Slå ihop rummen (väggen emellan tas bort)" när det är en riktig vägg. Ett ångra-steg;
+resten gör den befintliga reconcilern (rum med post överlever, annars det större; det andras golv blir zon; rum med
+post frågas som vid radering). Toast "Ett rum nu: Rum 1, 14,1 m²". Vakt: e2e `planner-merge-rooms.spec.ts` (gräns + vägg,
+ångra), unit `mergeRooms.test.ts` (tredje rummets vägg rörs inte). **Avvikelse från kortet:** ingen fråga "Ta bort väggen
+emellan? Behåll" ännu: Behåll kräver `kind: 'partition'` (beslut 2 på `room-boundaries-and-free-rooms`, ej byggt), så v1
+säger i knappen att väggen tas bort. **Kvar:** högerklick-ingång, partition-valet, fria rum (ej väggbundna, t.ex. importens
+rumsetapp) syns inte som sammanslagningsbara. Sett: toasten hamnar bakom demots "Din ritning sparas…"-ruta.
+
 ---
 ## Slå ihop rum: motsatsen till Dela rum
 

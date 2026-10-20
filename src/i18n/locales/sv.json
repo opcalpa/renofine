@@ -2896,6 +2896,14 @@
       "done": "Klart. Det du hoppade över kan du rita själv ovanpå ritningen.",
       "roomsFloors": "{{count}} rum får golv ur ritningen: {{list}}.",
       "floorIn": "{{material}} i {{room}}"
+    },
+    "mergeRooms": {
+      "step": "Slå ihop rum",
+      "done": "Ett rum nu: {{name}}, {{area}} m²",
+      "doneNoRoom": "Det som skilde rummen är borttaget",
+      "hint": "Rummen blir ett. Det större behåller namnet, det andras golv står kvar där det låg. Ångra tar tillbaka det.",
+      "button": "Slå ihop rummen",
+      "buttonWall": "Slå ihop rummen (väggen emellan tas bort)"
     }
   },
   "canvas": {

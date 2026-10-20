@@ -1,0 +1,66 @@
+/**
+ * Slå ihop rum (planner-merge-rooms-2026-10-20): two rooms side by side, selected together, become one with a
+ * click; the button says whether a wall goes; one Ångra makes them two again.
+ */
+import { test, expect, type Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+const SHOTS = process.env.RF_SHOTS;
+
+const center = (page: Page) =>
+  page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+const rooms = (page: Page) =>
+  page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room' && !s.metadata?.detached).map((s) => ({ id: s.id, name: s.name ?? '', area: s.area ?? 0 })));
+
+async function twoRooms(page: Page, wallKind?: 'boundary') {
+  await openDemoPlanner(page, { blank: true });
+  const c = await center(page);
+  await page.evaluate(({ c, wallKind }) => {
+    const d = window.__rfEditorDebug!;
+    d.execute('wall.draw', {
+      points: [{ x: c.x - 250, y: c.y - 150 }, { x: c.x + 250, y: c.y - 150 }, { x: c.x + 250, y: c.y + 150 }, { x: c.x - 250, y: c.y + 150 }, { x: c.x - 250, y: c.y - 150 }],
+      thicknessMM: 120,
+    });
+    d.execute('wall.draw', { points: [{ x: c.x + 50, y: c.y - 150 }, { x: c.x + 50, y: c.y + 150 }], thicknessMM: 100, ...(wallKind ? { wallKind } : {}) });
+  }, { c, wallKind });
+  const naming = page.getByRole('dialog');
+  for (let i = 0; i < 4; i++) {
+    await page.waitForTimeout(300);
+    if (!(await naming.isVisible())) break;
+    await naming.getByRole('button', { name: /Hoppa över|Behåll|Spara/ }).first().click();
+  }
+  await expect.poll(async () => (await rooms(page)).length).toBe(2);
+  const ids = (await rooms(page)).map((r) => r.id);
+  await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids);
+}
+
+test('två rum med en rumsgräns emellan blir ett med ett klick, och ångra gör dem två', async ({ page }) => {
+  await twoRooms(page, 'boundary');
+  const before = (await rooms(page)).reduce((s, r) => s + r.area, 0);
+  const button = page.getByTestId('merge-rooms');
+  await expect(button).toHaveText(/^Slå ihop rummen$/);
+  await button.click();
+  await expect.poll(async () => (await rooms(page)).length).toBe(1);
+  // The floor is the whole: the boundary had no thickness, so nothing is gained or lost.
+  expect(Math.abs((await rooms(page))[0].area - before)).toBeLessThan(0.1);
+  await expect(page.getByText(/Ett rum nu: /)).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/merge-rooms.png` });
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await rooms(page)).length).toBe(2);
+});
+
+test('med en riktig vägg emellan säger knappen att väggen tas bort, och rummet växer med väggens yta', async ({ page }) => {
+  await twoRooms(page);
+  const before = (await rooms(page)).reduce((s, r) => s + r.area, 0);
+  const button = page.getByTestId('merge-rooms');
+  await expect(button).toContainText('väggen emellan tas bort');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/merge-rooms-wall.png` });
+  await button.click();
+  await expect.poll(async () => (await rooms(page)).length).toBe(1);
+  expect((await rooms(page))[0].area).toBeGreaterThan(before);
+  expect(await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').length)).toBe(4);
+});

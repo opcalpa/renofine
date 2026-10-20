@@ -3537,6 +3537,14 @@
       "done": "Done. Whatever you skipped you can draw yourself on top of the drawing.",
       "roomsFloors": "{{count}} rooms get a floor from the drawing: {{list}}.",
       "floorIn": "{{material}} in {{room}}"
+    },
+    "mergeRooms": {
+      "step": "Merge rooms",
+      "done": "One room now: {{name}}, {{area}} m²",
+      "doneNoRoom": "What parted the rooms is removed",
+      "hint": "The rooms become one. The larger keeps its name, the other's floor stays where it lay. Undo brings it back.",
+      "button": "Merge the rooms",
+      "buttonWall": "Merge the rooms (the wall between is removed)"
     }
   },
   "canvas": {
