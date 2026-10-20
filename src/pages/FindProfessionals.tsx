@@ -68,8 +68,9 @@ const FindProfessionals = () => {
 
   const fetchProfessionals = async () => {
     setLoading(true);
+    // Business fields only: profiles itself is visible just to people you work with.
     let query = supabase
-      .from("profiles")
+      .rpc("professional_cards")
       .select("id, name, avatar_url, company_name, contractor_category, company_city, company_description, latitude, longitude")
       .eq("is_professional", true);
 

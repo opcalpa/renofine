@@ -43,10 +43,10 @@ export function PublicProfileSheet({ profileId, open, onOpenChange, showContact 
     setLoading(true);
 
     supabase
-      .from("profiles")
+      .rpc("professional_cards")
       .select("*")
       .eq("id", profileId)
-      .single()
+      .maybeSingle()
       .then(({ data, error }) => {
         if (error) {
           setProfile(null);
