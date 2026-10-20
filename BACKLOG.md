@@ -16142,6 +16142,17 @@ kulör som poster, Jossis blad som lager). Det som saknas är inte en ny modell 
    (`feedback_agent_readable_architecture`).
 3. **Första fallet som bevisar det:** en köksväggvy ovanpå en befintlig plan (Jossis blad, `run-elevations.mjs`,
    `import-elevation-pass-2`). Inte WC-detaljer eller elplaner förrän det fallet är blint granskat.
+**Första fallet byggt 20 okt em (arbetshästen): väggvy ovanpå plan, med ursprung.** Varje skåp en väggvy lägger minns
+hur vyn ritade det (`metadata.drawnAs` {from, width, bottom, height} mm, `importMerge.drawnAsOf`). En senare vy på samma
+vägg (`landOnWall`): stämmer → räknas som "stämde redan"; nytt → läggs till; ritat av en tidigare vy men inte av den här, i
+samma nivå (golv/hängt) → tas bort ("finns inte i den här vyn"; avbockade överskåp tar inget); **handändrat** (läget eller
+måttet skiljer > 5 mm från `drawnAs`) → står kvar som användaren gjorde det, både vid krock och vid "saknas". Dialogen säger
+i förväg "Du har själv flyttat eller ändrat N skåp … De står kvar", toasten efteråt utfallet i siffror. Planens egna
+moduler (utan `drawnAs`) tas aldrig bort som saknade. Vakter: unit `importMerge.test.ts` (plan + rev A + rev B = rev B
+direkt; handändrat överlever rev B; ingen överskåpsvy tar underskåp), e2e `planner-elevation-import` rev B (fixtur
+`vaggvy-kok-rev-b.pdf`, `make-elevation-pdf.mjs --rev-b`). **Ej byggt:** krockfrågan med förval (vyn 3 200 / planen 2 800 /
+skriv in) för väggens LÄNGD: i dag landar vyn bara på en vägg som är lika lång; skalfel-regeln före fråga; ursprung på
+väggar/rum/öppningar (plan rev A → rev B); tvillingen på adressen (dataflytt, eget kort).
 **Inte bygga:** en allmän "slå ihop vilken ritning som helst"-AI, modell som gissar vad som ändrats utan ursprung.
 **Ordning:** efter `import-questions-on-canvas` v2 (A före B). Vakt: en plan + väggvy rev A + rev B ger samma modell
 som att importera rev B direkt; handändrat skåp överlever rev B.

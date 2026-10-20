@@ -9977,7 +9977,13 @@
     "mirror": "{{n}} mirror at its drawn size and height",
     "vanityRow": "{{n}} vanity unit at its drawn size",
     "doneObjects": "{{n}} objects",
-    "partialTiles": "Tiles covering only part of the wall ({{share}} %) are not added, because tiles here always run the whole wall. Add them by hand if needed."
+    "partialTiles": "Tiles covering only part of the wall ({{share}} %) are not added, because tiles here always run the whole wall. Add them by hand if needed.",
+    "outcomeNew": "{{n}} new",
+    "outcomeChanged": "{{n}} got the drawing's size",
+    "outcomeSame": "{{n}} already matched",
+    "outcomeRemoved": "{{n}} removed, not in this view",
+    "outcomeKept": "{{n}} you changed yourself stay",
+    "ownChanges": "You have moved or changed {{n}} cabinets an earlier view put here yourself. They stay as you made them."
   },
   "roomTypes": {
     "row": "Room type",

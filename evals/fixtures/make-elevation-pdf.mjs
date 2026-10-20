@@ -12,13 +12,18 @@
  *   - a tile grid from the floor to 1 200 mm at the right end, rows 100 mm apart.
  * The e2e asserts against these numbers.
  *
- * Usage: node evals/fixtures/make-elevation-pdf.mjs [out.pdf]
+ * Usage: node evals/fixtures/make-elevation-pdf.mjs [out.pdf] [--rev-b]
+ *
+ * --rev-b: the same wall's next revision, with three base cabinets and three wall cabinets
+ * (the right-hand pair taken out): a later view of a wall the plan already has.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { jsPDF } from 'jspdf';
 
-const out = process.argv[2] ?? path.join('e2e', 'fixtures', 'vaggvy-kok.pdf');
+const revB = process.argv.includes('--rev-b');
+const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? path.join('e2e', 'fixtures', 'vaggvy-kok.pdf');
+const N = revB ? 3 : 4;
 const PT_PER_MM = 1 / ((25.4 / 72) * 20);
 const X0 = 200, FLOOR = 650;
 const x = (mm) => X0 + mm * PT_PER_MM;
@@ -39,13 +44,13 @@ for (const w of [0, 3500]) line(w, 0, w, 2700);
 line(-150, 0, -150, 2700);
 line(3650, 0, 3650, 2700);
 // Base cabinets: two fronts each, and the worktop.
-for (let i = 0; i < 4; i++) {
+for (let i = 0; i < N; i++) {
   box(i * 600, 80, (i + 1) * 600, 480);
   box(i * 600, 480, (i + 1) * 600, 880);
 }
-box(0, 880, 2400, 900);
+box(0, 880, N * 600, 900);
 // Wall cabinets.
-for (let i = 0; i < 4; i++) box(i * 600, 1500, (i + 1) * 600, 2300);
+for (let i = 0; i < N; i++) box(i * 600, 1500, (i + 1) * 600, 2300);
 // Tiles behind the free end, floor to 1 200 mm.
 doc.setLineWidth(0.15);
 for (let mm = 100; mm <= 1200; mm += 100) line(2450, mm, 3500, mm);

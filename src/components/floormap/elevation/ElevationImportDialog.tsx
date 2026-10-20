@@ -17,7 +17,7 @@ import type { WallSideKey } from '../editor/geometry/wallSides';
 import { execute } from '../editor/core/commands';
 import { commit, transaction } from '../editor/core/executor';
 import { cabinetShapes, countBoxes, FIT_SHARE, isWet, matchViews, type HostAt, type ViewMatch } from './elevationImport';
-import { landOnWall } from '../editor/importMerge';
+import { handEdited, landOnWall } from '../editor/importMerge';
 import { useFloorMapStore } from '../store';
 
 const mmText = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
@@ -98,6 +98,7 @@ export function ElevationImportDialog({
   };
 
   const match = matches?.[chosen] ?? null;
+  const ownChanges = useFloorMapStore((st) => st.shapes.filter((x) => x.wallRelative?.wallId === wall.id && handEdited(x)).length);
   const n = match ? countBoxes(match.view) : null;
   // The wall's lower band runs its whole length: only tiles over most of it make one.
   const tileMm = match && match.view.tileShare >= BAND_SHARE ? match.view.tileTopMm : null;
@@ -122,13 +123,24 @@ export function ElevationImportDialog({
       }
       if (landing.add.length) commit(label, landing.add.map((shape) => ({ op: 'add' as const, shape })));
       for (const u of landing.update) execute('shape.update', u);
+      if (landing.remove?.length) execute('shape.delete', { ids: landing.remove, confirmed: true });
     });
+    // What the view did to what stood there, said in counts (the living twin's four outcomes).
+    const changed = landing.update.length - (landing.same ?? 0);
+    const outcome = [
+      landing.add.length ? t('elevationImport.outcomeNew', '{{n}} nya', { n: landing.add.length }) : null,
+      changed ? t('elevationImport.outcomeChanged', '{{n}} fick ritningens mått', { n: changed }) : null,
+      landing.same ? t('elevationImport.outcomeSame', '{{n}} stämde redan', { n: landing.same }) : null,
+      landing.remove?.length ? t('elevationImport.outcomeRemoved', '{{n}} borttagna, finns inte i den här vyn', { n: landing.remove.length }) : null,
+      landing.kept?.length ? t('elevationImport.outcomeKept', '{{n}} du ändrat själv står kvar', { n: landing.kept.length }) : null,
+    ].filter(Boolean);
     toast.success(
       t('elevationImport.done', 'Väggen har fått {{what}} ur ritningen', {
         what: [tiles && tileMm ? t('elevationImport.doneTiles', 'kakel till {{mm}} mm', { mm: mmText(tileMm) }) : null, cabinets.length ? t('elevationImport.doneObjects', '{{n}} objekt', { n: cabinets.length }) : null]
           .filter(Boolean)
           .join(t('elevationImport.and', ' och ')),
       }),
+      outcome.length && (landing.update.length || landing.remove?.length || landing.kept?.length) ? { description: outcome.join(', ') } : undefined,
     );
     onClose();
   };
@@ -229,6 +241,11 @@ export function ElevationImportDialog({
                       )}
                     </span>
                   </label>
+                )}
+                {ownChanges > 0 && (
+                  <p className="text-xs text-muted-foreground" data-testid="elevation-import-own-changes">
+                    {t('elevationImport.ownChanges', 'Du har själv flyttat eller ändrat {{n}} skåp som en tidigare vy lade här. De står kvar som du gjorde dem.', { n: ownChanges })}
+                  </p>
                 )}
                 {!tileMm && n.wall + n.base + n.tall === 0 && (
                   <p className="text-muted-foreground">{t('elevationImport.empty', 'Vyn har inget kakel och inga skåp som går att läsa.')}</p>

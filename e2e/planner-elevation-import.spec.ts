@@ -94,3 +94,35 @@ test('a kitchen elevation puts its cabinets on the open wall at their drawn size
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await all()).length).toBe(before);
 });
+
+test('the next revision of the same wall view: what it no longer draws goes, what it draws again stays one, and the toast says so', async ({ page }) => {
+  test.setTimeout(150000);
+  await openDemoPlanner(page, { blank: true });
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
+  await expect(page.getByTestId('vector-import-suggestion')).toContainText('1:50', { timeout: 30000 });
+  await page.getByTestId('vector-import-confirm').click();
+  await expect(page.getByTestId('vector-import-dialog')).toBeHidden({ timeout: 15000 });
+  const wallId = await page.evaluate(() => {
+    const walls = (window.__rfEditorDebug?.getShapes() ?? []).filter((s) => s.type === 'wall') as unknown as Shape[];
+    const flat = walls.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - (w.coordinates.y2 ?? 0)) < 1);
+    const top = Math.min(...flat.map((w) => w.coordinates.y1 ?? 0));
+    return flat.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - top) < 1).sort((a, b) => Math.min(a.coordinates.x1!, a.coordinates.x2!) - Math.min(b.coordinates.x1!, b.coordinates.x2!))[0].id;
+  });
+  await page.evaluate((id) => window.__rfEditorDebug?.select?.([id]), wallId);
+  await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
+  await page.getByTestId('show-wall-view').click();
+  const all = () => page.evaluate(() => (window as unknown as { __keepDbg: { getShapes: () => unknown[] } }).__keepDbg.getShapes() as Shape[]);
+  const cabinets = async (kind: string) => (await all()).filter((s) => s.metadata?.unifiedObjectId === kind).length;
+  const dialog = page.getByTestId('elevation-import-dialog');
+  for (const file of ['e2e/fixtures/vaggvy-kok.pdf', 'e2e/fixtures/vaggvy-kok-rev-b.pdf']) {
+    await page.getByTestId('elevation-import-open').click();
+    await page.getByTestId('elevation-import-file').setInputFiles(file);
+    await expect(dialog.getByTestId('elevation-import-views')).toBeVisible({ timeout: 30000 });
+    await page.getByTestId('elevation-import-apply').click();
+    await expect(dialog).toBeHidden();
+  }
+  expect(await cabinets('base_cabinet')).toBe(3);
+  expect(await cabinets('wall_cabinet')).toBe(3);
+  await expect(page.getByText('2 borttagna, finns inte i den här vyn')).toBeVisible();
+});

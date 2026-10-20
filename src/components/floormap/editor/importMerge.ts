@@ -24,6 +24,37 @@ const FURNISHING: ReadonlySet<string> = new Set(['kitchen', 'appliances', 'plumb
 export interface Landing {
   add: FloorMapShape[];
   update: { id: string; updates: Partial<FloorMapShape> }[];
+  /** What an earlier view of the same wall put there that this view no longer draws (rev B took it out). */
+  remove?: string[];
+  /** Changed by hand since a view drew it: stays as the user made it (handändrat vinner). */
+  kept?: string[];
+  /** Of the updates, those the view draws exactly as they already stand. */
+  same?: number;
+}
+
+/** What a wall view drew an object as, mm along and up the wall: a later view tells the user's edit from its own. */
+export interface DrawnAs {
+  from: number;
+  width: number;
+  bottom: number;
+  height: number;
+}
+/** Closer than this, mm, the object stands as drawn. */
+const SAME_MM = 5;
+
+export const drawnAsOf = (s: FloorMapShape): DrawnAs => ({
+  from: s.wallRelative!.distanceFromWallStart,
+  width: s.wallRelative!.width,
+  bottom: s.wallRelative!.elevationBottom ?? 0,
+  height: s.wallRelative!.height,
+});
+
+const sameAs = (a: DrawnAs, b: DrawnAs) => (Object.keys(a) as (keyof DrawnAs)[]).every((k) => Math.abs(a[k] - b[k]) <= SAME_MM);
+
+/** Moved or resized on the wall since a view drew it. Never drawn by a view: not a hand edit of one. */
+export function handEdited(s: FloorMapShape): boolean {
+  const was = s.metadata?.drawnAs as DrawnAs | undefined;
+  return !!was && !!s.wallRelative && !sameAs(was, drawnAsOf(s));
 }
 
 const along = (s: FloorMapShape) => {
@@ -41,7 +72,9 @@ function takeOver(existing: FloorMapShape, incoming: FloorMapShape): Partial<Flo
 /** Wall-hosted objects (a wall view's cabinets): same wall, same tier, overlapping ≥ half along the wall. */
 export function landOnWall(incoming: FloorMapShape[], existing: FloorMapShape[]): Landing {
   const taken = new Set<string>();
-  const out: Landing = { add: [], update: [] };
+  const out: Required<Landing> = { add: [], update: [], remove: [], kept: [], same: 0 };
+  // Each piece remembers how the view drew it.
+  incoming = incoming.map((c) => (c.wallRelative ? { ...c, metadata: { ...c.metadata, drawnAs: drawnAsOf(c) } } : c));
   for (const c of incoming) {
     if (!c.wallRelative) {
       out.add.push(c);
@@ -59,7 +92,21 @@ export function landOnWall(incoming: FloorMapShape[], existing: FloorMapShape[])
       continue;
     }
     taken.add(match.id);
+    if (handEdited(match)) {
+      out.kept.push(match.id);
+      continue;
+    }
+    if (match.metadata?.unifiedObjectId === c.metadata?.unifiedObjectId && sameAs(drawnAsOf(match), drawnAsOf(c))) out.same++;
     out.update.push({ id: match.id, updates: takeOver(match, c) });
+  }
+  // A later view of the same wall: what the earlier one drew and this one does not is gone, in the tiers this view
+  // brings (unticked upper cabinets take nothing away). Changed by hand, it stays.
+  const walls = new Set(incoming.filter((c) => c.wallRelative).map((c) => c.wallRelative!.wallId));
+  const tiers = new Set(incoming.filter((c) => c.wallRelative).map(hung));
+  for (const e of existing) {
+    if (taken.has(e.id) || !e.metadata?.drawnAs || !e.wallRelative || !walls.has(e.wallRelative.wallId) || !tiers.has(hung(e))) continue;
+    if (handEdited(e)) out.kept.push(e.id);
+    else out.remove.push(e.id);
   }
   return out;
 }

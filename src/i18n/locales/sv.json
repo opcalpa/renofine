@@ -9977,7 +9977,13 @@
     "mirror": "{{n}} spegel i ritad storlek och höjd",
     "vanityRow": "{{n}} kommod i ritad storlek",
     "doneObjects": "{{n}} objekt",
-    "partialTiles": "Kaklet som bara täcker en del av väggen ({{share}} %) läggs inte in, eftersom kakel här alltid går längs hela väggen. Lägg det för hand om det behövs."
+    "partialTiles": "Kaklet som bara täcker en del av väggen ({{share}} %) läggs inte in, eftersom kakel här alltid går längs hela väggen. Lägg det för hand om det behövs.",
+    "outcomeNew": "{{n}} nya",
+    "outcomeChanged": "{{n}} fick ritningens mått",
+    "outcomeSame": "{{n}} stämde redan",
+    "outcomeRemoved": "{{n}} borttagna, finns inte i den här vyn",
+    "outcomeKept": "{{n}} du ändrat själv står kvar",
+    "ownChanges": "Du har själv flyttat eller ändrat {{n}} skåp som en tidigare vy lade här. De står kvar som du gjorde dem."
   },
   "roomTypes": {
     "row": "Rumstyp",

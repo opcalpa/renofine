@@ -40,6 +40,48 @@ test('the same sheet read twice lands on what the first read put there', () => {
   assert.deepEqual(update.map((u) => u.id), ['a', 'b']);
 });
 
+/** Apply a landing to a shape list, as the dialog does. */
+const apply = (shapes: FloorMapShape[], landing: ReturnType<typeof landOnWall>) => {
+  const gone = new Set(landing.remove ?? []);
+  const updated = shapes.filter((s) => !gone.has(s.id)).map((s) => {
+    const u = landing.update.find((x) => x.id === s.id);
+    return u ? ({ ...s, ...u.updates } as FloorMapShape) : s;
+  });
+  return [...updated, ...landing.add];
+};
+const layout = (shapes: FloorMapShape[]) =>
+  shapes.map((s) => `${s.metadata?.unifiedObjectId}@${s.wallRelative!.distanceFromWallStart}+${s.wallRelative!.width}`).sort();
+
+test('the living twin: plan + view rev A + rev B gives what rev B alone gives; a cabinet rev B drops goes', () => {
+  const plan = [onWall('m1', 0, 600, 0), onWall('m2', 600, 600, 0)];
+  const revA = [onWall('a1', 0, 600, 0), onWall('a2', 600, 600, 0), onWall('a3', 1200, 600, 0)];
+  const revB = [onWall('b1', 0, 600, 0), onWall('b2', 600, 600, 0, 'tall_cabinet')];
+  const afterA = apply(plan, landOnWall(revA, plan));
+  const landing = landOnWall(revB, afterA);
+  const afterB = apply(afterA, landing);
+  assert.deepEqual(layout(afterB), layout(apply(plan, landOnWall(revB, plan))));
+  assert.equal(landing.remove?.length, 1);
+  assert.equal(landing.same, 1);
+});
+
+test('a cabinet changed by hand after a view drew it stays as the user made it when the next view comes', () => {
+  const plan = [onWall('m1', 0, 600, 0)];
+  const afterA = apply(plan, landOnWall([onWall('a1', 0, 600, 0)], plan));
+  // The user widens it to 800.
+  const edited = afterA.map((s) => ({ ...s, wallRelative: { ...s.wallRelative!, width: 800 } }) as FloorMapShape);
+  const landing = landOnWall([onWall('b1', 0, 600, 0)], edited);
+  assert.deepEqual(landing.kept, ['m1']);
+  assert.equal(landing.update.length, 0);
+  assert.equal(apply(edited, landing)[0].wallRelative!.width, 800);
+});
+
+test('a view without upper cabinets takes none away, and the plan\'s own modules are never "missing"', () => {
+  const plan = [onWall('m1', 0, 600, 0), onWall('m2', 600, 600, 0)];
+  const afterA = apply(plan, landOnWall([onWall('u1', 0, 600, 1500, 'wall_cabinet')], plan));
+  const landing = landOnWall([onWall('b1', 0, 600, 0)], afterA);
+  assert.deepEqual(landing.remove, []);
+});
+
 const lamp = (id: string, x: number, y: number) =>
   ({ id, type: 'freehand', coordinates: { points: [] }, metadata: { isUnifiedObject: true, unifiedObjectId: 'ceiling_lamp', placementX: x, placementY: y } }) as unknown as FloorMapShape;
 
