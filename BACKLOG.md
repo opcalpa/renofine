@@ -16008,6 +16008,23 @@ status: todo
 priority: P2
 tags: [floorplanner, import, pelare-smart, fable-beslut, carl-vision]
 created: 2026-10-20
+**Krockar mellan ritningar (Fable 20 okt, Carls exempel: väggvyn säger att väggen är bredare än planen).**
+- Hierarkin är inte sanning utan synfält: en tabell per ritningstyp över vad den kan visa (plan: lägen och längder i
+  plan; väggvy: höjder, skåprader, ytskikt OCH längder längs väggen; elplan: uttag, armaturer; aldrig rum). Bara fakta
+  som syns i två ritningar kan krocka. Ritningar ändras aldrig; modellen ändras och bär ursprunget ("Köksvy rev A, vald
+  av Carl 20 okt framför planen 2 800").
+- **Regel före fråga:** en krock prövas först som skalfel i hela den äldre ritningen (stämmer väggvyns övriga mått med
+  samma faktor? ⇒ "Planen verkar 12 % för liten, skala om hela?" via `importGroup`/"Ange ett mått"). Först sedan en
+  lokal fråga.
+- **Förval i frågan**, i ordning: utskrivet mått slår uppmätt · mer detaljerad ritning (väggvy 1:50) slår översikt (plan
+  1:100) · senare slår tidigare. Alternativ: [Väggvyn: 3 200] [Planen: 2 800] [Skriv in] [Hoppa över].
+- **Att välja ett värde = samma kommando som att dra i väggänden själv** (`wallStretch`, `openingRebase`, reconcilern).
+  Raden säger vad som ändrades ("Väggen blev 3 200. Köket 12,4 → 13,1 m². Fönstret står kvar 900 från hörnet."), ångra.
+- **Fyra utfall per påstående:** stämmer (tyst, ursprung bekräftat) · nytt (läggs till, "6 nya skåp ur köksvyn") · krock
+  (ovan) · saknas (bara om ritningstypen förväntas visa saken: ett skåp som saknas i köksvyn rev B är borttaget, en
+  lampa som saknas i planen säger inget). Handändrat är ett eget vittne med högst rang; frågan nämner det ("du
+  flyttade den själv 18 okt").
+
 ---
 ## Den levande tvillingen: varje ny ritning förfinar EN modell i stället för att ersätta den
 
