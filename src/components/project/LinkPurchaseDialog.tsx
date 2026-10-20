@@ -2,7 +2,7 @@
  * LinkPurchaseDialog — Link an invoice/receipt to an existing task/purchase or create new.
  *
  * Flow:
- * 1. AI extracts vendor, amount, date from document (process-receipt)
+ * 1. AI extracts vendor, amount, date from document
  * 2. User sees extracted data + choice: "Link to existing" or "Create new"
  * 3a. Link: SearchableEntityPicker to find task/material
  * 3b. Create: Auto-creates material record with extracted data

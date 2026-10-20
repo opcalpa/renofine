@@ -3,6 +3,8 @@
 // a short parallel-run window; safe to delete this function once
 // confirmed unused in logs.
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
+import { verifiedCaller } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
 // @ts-ignore - pdf-parse types
 import pdf from 'npm:pdf-parse@1.1.1';
 // @ts-ignore - mammoth types
@@ -546,6 +548,17 @@ serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: getCorsHeaders(req) });
+  }
+
+  // Spends a model call: a cap per hour, per user when the auth server vouches
+  // for one, per IP otherwise (granskning 2026-10-20, SEC-02).
+  const caller = await verifiedCaller(req);
+  const verdict = await checkRateLimit(req, "process-document", { anon: 10, authenticated: 60 }, !!caller && !caller.isAnonymous);
+  if (!verdict.allowed) {
+    return new Response(JSON.stringify(rateLimitedBody()), {
+      status: 429,
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    });
   }
 
   try {

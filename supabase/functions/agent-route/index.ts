@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { verifiedCaller } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
 
 /**
  * agent-route — the agentic router.
@@ -633,6 +635,17 @@ function normalizeProposals(
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
+  }
+
+  // Spends a model call: a cap per hour, per user when the auth server vouches
+  // for one, per IP otherwise (granskning 2026-10-20, SEC-02).
+  const caller = await verifiedCaller(req);
+  const verdict = await checkRateLimit(req, "agent-route", { anon: 30, authenticated: 200 }, !!caller && !caller.isAnonymous);
+  if (!verdict.allowed) {
+    return new Response(JSON.stringify(rateLimitedBody()), {
+      status: 429,
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    });
   }
 
   const authHeader = req.headers.get("authorization");

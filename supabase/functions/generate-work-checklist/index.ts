@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { verifiedCaller } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
 
 const ALLOWED_ORIGINS = [
   "http://localhost:5173",
@@ -28,6 +30,17 @@ function jsonResponse(data: unknown, status: number, req: Request) {
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
+  }
+
+  // Spends a model call: a cap per hour, per user when the auth server vouches
+  // for one, per IP otherwise (granskning 2026-10-20, SEC-02).
+  const caller = await verifiedCaller(req);
+  const verdict = await checkRateLimit(req, "generate-work-checklist", { anon: 10, authenticated: 60 }, !!caller && !caller.isAnonymous);
+  if (!verdict.allowed) {
+    return new Response(JSON.stringify(rateLimitedBody()), {
+      status: 429,
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    });
   }
 
   try {

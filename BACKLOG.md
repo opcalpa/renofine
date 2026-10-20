@@ -53,7 +53,9 @@ Alla funktioner frågar nu auth-servern vem som anropar (`_shared/auth.ts`: `ver
 
 Inte provat skarpt (skulle skicka riktiga mejl): att ägaren själv kan skicka sin inbjudan. Logiken är densamma som RLS:ens `user_owns_project`; första riktiga inbjudan efter deployen är provet.
 
-Kvar, inte P0: `catch`-blocken i fyra av funktionerna skickar `error.message` till klienten (deno check klagar på `unknown`); de övriga ~15 modellfunktionerna som granskningen nämner (`process-document` v1, `agent-route`, `generate-work-checklist`) har inte fått samma kontroll, och döda funktioner (`ai-design`, `generate-quote-items`, `process-receipt`) står kvar deployade.
+Samma kväll även: `process-document`, `agent-route` och `generate-work-checklist` har tak per timme (per verifierad användare, annars per IP; gäster släpps fortfarande in). De döda `ai-design`, `generate-quote-items` och `process-receipt` (inga anropare i koden) är borttagna ur prod och repot; koden finns i git-historiken.
+
+Kvar, inte P0: `catch`-blocken i flera funktioner skickar `error.message` till klienten (deno check klagar på `unknown`).
 
 ---
 id: profiles-leak-closed-2026-10-20

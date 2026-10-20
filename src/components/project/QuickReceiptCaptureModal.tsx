@@ -59,7 +59,7 @@ interface QuickReceiptCaptureModalProps {
   onSuccess?: () => void;
   currency?: string | null;
   /** Called when user uploads a PDF in the scan flow — PDFs go through process-document
-   * (quote import), not process-receipt. Parent should open QuoteReviewDialog with the file. */
+   * (quote import), not the receipt reader. Parent should open QuoteReviewDialog with the file. */
   onSwitchToQuoteImport?: (file: File) => void;
 }
 
@@ -912,7 +912,7 @@ export function QuickReceiptCaptureModal({
                 </button>
               </div>
 
-              {/* PDF → route to quote import (process-receipt doesn't accept PDFs) */}
+              {/* PDF → route to quote import (the receipt reader doesn't accept PDFs) */}
               {!analysisResult && !analysisError && selectedFile && isPdfFile(selectedFile) && onSwitchToQuoteImport && (
                 <div className="space-y-2 p-3 rounded-lg border bg-amber-50 border-amber-200">
                   <p className="text-sm text-amber-800">
