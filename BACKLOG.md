@@ -71,6 +71,30 @@ säger "Bredd", ett biblioteksobjekts verktygsrad börjar med objektets namn ("S
 fliken och tipset säger båda "Ritning", planerarens egen rubrik "Planritning"; oklart vilken text granskaren menade.
 **Kvar:** 7 (rum som följer fel väggar) väntar på Carls repro.
 ---
+id: planner-merge-rooms-2026-10-20
+status: todo
+priority: P1
+tags: [floorplanner, pelare-basal, import, fable-beslut]
+created: 2026-10-20
+---
+## Slå ihop rum: motsatsen till Dela rum
+
+**Varför (omdömesmodellen 20 okt, beslut B på `picture-import-held-out-scoreboard`):** en import som delar ett rum i två
+(ho04 Dusch/Bad med ritad duschvägg, ho12 Dusch/Badrum, "Klk" som eget rum i hallen) ska inte rättas med en pixelregel
+mot en bild utan av användaren på ett klick. "Dela rum" finns (`tools/RoomSplitTool.ts`, gränslinje `wallKind:
+'boundary'`); motsatsen saknas. Hjälper också den som ritar själv och delade fel.
+**Vad:** markera två rum som delar en vägg eller en rumsgräns → "Slå ihop rum" (verktygsraden när exakt två angränsande
+rum är markerade, och högerklick). Resultat: ETT rum med det större rummets namn och post (golv, rumstyp, kopplade
+arbeten/inköp flyttas till det, inget tappas tyst); en rumsgräns emellan tas bort; en riktig vägg emellan: frågan
+"Ta bort väggen emellan?" med Behåll som förval (en duschvägg är byggd och ska synas). Ett ångra-steg. Rum som inte
+angränsar: knappen syns inte. Följer "Ett rum lever innanför sina väggar" i CLAUDE.md: rummet går till väggarnas insidor.
+**Före bygge:** läs rumsreconcilern (`geometry/roomReconciler`) och hur Dela rum flyttar posten; en hopslagning är samma
+reconciler baklänges, inte en egen väg.
+**Klart när:** e2e importerar en plan med Dusch + Bad (eller ritar två rum med gräns), markerar båda, slår ihop: ett rum,
+rätt yta, golvet och arbetena kvar, Cmd+Z ger två igen; blind granskning med "badrummet blev två rum, gör det till ett".
+
+---
+
 id: picture-import-held-out-scoreboard-2026-10-19
 status: todo
 priority: P0
@@ -278,7 +302,7 @@ furnish (murstockar) läser inga dörrar. Snäpptapp per bild (rå → på vägg
 (fönster 10 → 9/12); geometrins alla linjer räddade dem men nådde också uteytan via halsen; utan halsen + med fönster:
 **bara ho04:s 15,4 m² bort**, allt annat oförändrat (Killinge, ho08, ho12, fönster 10/12). Unit `pictureOpenings.test.ts`.
 **Ordning för arbetshästen:** A → C (mät båda på tavlan) → blind granskning ho04 "dörrarna där de sitter" → kort för "Slå ihop
-rum". Rumsväxningen ho06/ho07 (Klk/Bad, K/F) är nästa kort efter det, och tar troligen ho07 över ±1.
+rum" (skrivet: `planner-merge-rooms-2026-10-20`). Rumsväxningen ho06/ho07 (Klk/Bad, K/F) är nästa kort efter det, och tar troligen ho07 över ±1.
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
 status: doing
