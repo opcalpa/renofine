@@ -13,6 +13,45 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: security-p0-rest-2026-10-20
+status: todo
+priority: P0
+tags: [säkerhet, granskning-2026-10-20, edge-functions]
+created: 2026-10-20
+---
+## Resten av granskningens P0-säkerhet: öppna edge-funktioner, hemlighet i bundlen, Replay
+
+Profilläckan är stängd (kortet nedan). Kvar ur `docs/granskning-vision-gap-2026-10-20.md` §1 och kort 15, inget av det rört:
+
+- `translate-comments` svarar 200 utan auth (bekräftat live): vem som helst kan köra vår modellnyckel.
+- `help-bot` saknar gräns och tar klientens `system`-meddelanden.
+- `proxy-image` hämtar valfri URL och skriver med service role till valfritt projekts mapp (SSRF + skrivning).
+- `send-project-invitation` utan auth, med länk som styrs av `Origin`.
+- `VITE_PINTEREST_CLIENT_SECRET` ligger i den publika bundlen: rotera hos Pinterest och flytta till en edge-funktion.
+- Sentry Replay `maskAllText:false`: skärminspelningar kan bära personnummer och belopp.
+
+Beslut hos Carl (rör inte kontot själv): demots enda teammedlem är Carls eget konto (carl…@gmail.com, med telefon), så varje besökare kan läsa den raden. Byt mot en seedad profil på @renomate.demo, som demots ägare redan är.
+
+Medvetet kvar: projektmedlemmar ser varandras hela profilrad, inklusive personnummer och bankkonto (ROT-dialogen läser medägarens personnummer). Behövs en snävare gräns blir det kolumnnivå via en funktion, inte en radpolicy.
+
+---
+id: profiles-leak-closed-2026-10-20
+status: done
+priority: P0
+tags: [säkerhet, rls, granskning-2026-10-20]
+created: 2026-10-20
+---
+## Profiler syns bara för dem du jobbar med (läckan stängd 20 okt)
+
+Före: `profiles` hade `SELECT TO authenticated USING (true)`, och varje demobesökare blir anonym användare. En gäst läste 29 e-postadresser (bekräftat live med probe).
+
+Nu: `user_id = auth.uid() OR id IN (SELECT visible_profile_ids())`. Mängden är du själv, ägare och delade på projekt du kan öppna (även via adress), ägare och medlemmar på dina adresser, de du skrivit direktmeddelanden med, demots ägare och team, och allt för systemadmin. Hitta proffs och proffskortet läser `professional_cards()` (bara företagsfält). Efter: gäst 3 rader (sig själv + demots två seedade/teamprofiler), hemägare och proff 4.
+
+Mätt: ingen av 36 användare tappar någon som appen visade (jämfört regel mot regel), alla projektägare namnges som förut, projektläsning 0,21–0,26 s som före. Golden 49/49, inloggade e2e gröna (utom kända `language-switching`), nytt `e2e/find-pros-cards.spec.ts`.
+
+Lärdom: en per-rad-funktion i profiles-policyn gjorde varje projektanrop 3 s, för ~35 policyer slår upp "min profil" inline och utvärderar profilpolicyn per rad. Räkna mängden en gång (okorrelerad subquery = InitPlan). Migrationer `20261020120000`–`20261020130100`.
+
+---
 
 id: blind-review-twin-partition-2026-10-20
 status: todo
