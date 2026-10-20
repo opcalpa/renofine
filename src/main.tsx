@@ -22,9 +22,11 @@ if (sentryEnabled) {
     environment: import.meta.env.MODE,
     integrations: [
       Sentry.browserTracingIntegration(),
+      // Recordings may carry personnummer, amounts, addresses and photos of
+      // people's homes: mask all text and block all media (granskning 2026-10-20).
       Sentry.replayIntegration({
-        maskAllText: false,
-        blockAllMedia: false,
+        maskAllText: true,
+        blockAllMedia: true,
       }),
     ],
     // Performance monitoring sample rate

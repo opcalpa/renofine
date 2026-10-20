@@ -150,7 +150,7 @@ export default function WorkerView() {
       // this shared helper, so the preview matches what the worker sees.
       const lang = effectiveLang;
       if (needsRuntimeTranslation(lang)) {
-        void fetchWorkerRuntimeTranslations(viewData, lang).then((trMap) => {
+        void fetchWorkerRuntimeTranslations(viewData, lang, token).then((trMap) => {
           if (trMap.size === 0) return;
           const welcomeT = trMap.get(WELCOME_ID);
           if (welcomeT) setWelcomeTranslated(welcomeT);

@@ -10,7 +10,6 @@ import { supabase } from "@/integrations/supabase/client";
 // Pinterest API Configuration
 // These should be set in environment variables
 const PINTEREST_CLIENT_ID = import.meta.env.VITE_PINTEREST_CLIENT_ID || '';
-const PINTEREST_CLIENT_SECRET = import.meta.env.VITE_PINTEREST_CLIENT_SECRET || '';
 const PINTEREST_REDIRECT_URI = import.meta.env.VITE_PINTEREST_REDIRECT_URI || `${window.location.origin}/pinterest/callback`;
 
 const PINTEREST_API_BASE = 'https://api.pinterest.com/v5';
@@ -93,62 +92,21 @@ function generateState(): string {
 /**
  * Exchange authorization code for access tokens
  */
-export async function exchangeCodeForTokens(code: string): Promise<PinterestTokens | null> {
-  try {
-    const response = await fetch(`${PINTEREST_API_BASE}/oauth/token`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': `Basic ${btoa(`${PINTEREST_CLIENT_ID}:${PINTEREST_CLIENT_SECRET}`)}`
-      },
-      body: new URLSearchParams({
-        grant_type: 'authorization_code',
-        code,
-        redirect_uri: PINTEREST_REDIRECT_URI,
-      }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      console.error('Pinterest token exchange error:', error);
-      return null;
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Pinterest token exchange failed:', error);
-    return null;
-  }
+export async function exchangeCodeForTokens(_code: string): Promise<PinterestTokens | null> {
+  // The OAuth client secret must never ship in the browser bundle (granskning
+  // 2026-10-20). The code exchange needs a server-side edge function before Pinterest
+  // sign-in can be turned on; until then the connection reports "not configured".
+  return null;
 }
 
 /**
  * Refresh an expired access token
  */
-export async function refreshAccessToken(refreshToken: string): Promise<PinterestTokens | null> {
-  try {
-    const response = await fetch(`${PINTEREST_API_BASE}/oauth/token`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': `Basic ${btoa(`${PINTEREST_CLIENT_ID}:${PINTEREST_CLIENT_SECRET}`)}`
-      },
-      body: new URLSearchParams({
-        grant_type: 'refresh_token',
-        refresh_token: refreshToken,
-      }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      console.error('Pinterest token refresh error:', error);
-      return null;
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Pinterest token refresh failed:', error);
-    return null;
-  }
+export async function refreshAccessToken(_refreshToken: string): Promise<PinterestTokens | null> {
+  // The OAuth client secret must never ship in the browser bundle (granskning
+  // 2026-10-20). Refreshing a token needs a server-side edge function before Pinterest
+  // sign-in can be turned on; until then the connection reports "not configured".
+  return null;
 }
 
 /**
@@ -409,5 +367,6 @@ export function getPinImageUrl(pin: PinterestPin, preferredSize: 'small' | 'medi
  * Check if Pinterest credentials are configured
  */
 export function isPinterestConfigured(): boolean {
-  return !!(PINTEREST_CLIENT_ID && PINTEREST_CLIENT_SECRET);
+  // Off until the token exchange lives in an edge function (see exchangeCodeForTokens).
+  return false;
 }

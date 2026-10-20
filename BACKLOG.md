@@ -35,25 +35,25 @@ Carl beslutade 20 okt: mobilen = granska, se detaljer, instruktioner visuellt, a
 
 ---
 id: security-p0-rest-2026-10-20
-status: todo
+status: done
 priority: P0
 tags: [säkerhet, granskning-2026-10-20, edge-functions]
 created: 2026-10-20
 ---
-## Resten av granskningens P0-säkerhet: öppna edge-funktioner, hemlighet i bundlen, Replay
+## Resten av granskningens P0-säkerhet (stängd 20 okt kväll)
 
-Profilläckan är stängd (kortet nedan). Kvar ur `docs/granskning-vision-gap-2026-10-20.md` §1 och kort 15, inget av det rört:
+Alla funktioner frågar nu auth-servern vem som anropar (`_shared/auth.ts`: `verifiedCaller`, `validWorkerToken`, `callerHasProjectAccess`, `callerOwnsProject`) i stället för att lita på token-innehållet. Provat live med `edge-probe`: utan inloggning, med anon-nyckel, med förfalskad token, som gäst och som inloggad.
 
-- `translate-comments` svarar 200 utan auth (bekräftat live): vem som helst kan köra vår modellnyckel.
-- `help-bot` saknar gräns och tar klientens `system`-meddelanden.
-- `proxy-image` hämtar valfri URL och skriver med service role till valfritt projekts mapp (SSRF + skrivning).
-- `send-project-invitation` utan auth, med länk som styrs av `Origin`.
-- `VITE_PINTEREST_CLIENT_SECRET` ligger i den publika bundlen: rotera hos Pinterest och flytta till en edge-funktion.
-- Sentry Replay `maskAllText:false`: skärminspelningar kan bära personnummer och belopp.
+- `translate-comments`: inloggad användare eller giltig arbetarlänk (`workerToken`, WorkerView skickar den); 60/120 per timme; högst 200 rader och 20 000 tecken; bara kända språk. Förr 200 för alla, nu 401, och arbetarlänken översätter fortfarande.
+- `help-bot`: bara user/assistant-turer (en smugglad `system` tas bort), högst 20 turer och 4 000 tecken per tur; 20 per timme per IP för gäster, 120 för verifierade. Gäster får fortfarande svar.
+- `proxy-image`: verifierad användare med tillgång till projektet (läsrätt räcker inte, för då hade demot varit skrivbart för alla); bara https från `*.pinimg.com`, även efter omdirigering; bara bilder upp till 10 MB; filnamn tvättat. Andras projekt 403, intern adress 400.
+- `send-project-invitation` och `send-quote-email`: bara den som skrev inbjudan eller projektets ägare; offerten måste höra till samma projekt; länkens adress tas bara från listan över våra egna; 30 per timme. Andras inbjudan 403.
+- Pinterest: hemligheten var aldrig i prod (bundlen har tomma strängar), men koden hade lagt den i bundlen så fort någon satte variabeln. Den läses inte längre i frontenden; Pinterest-inloggningen är av tills token-utbytet ligger i en edge-funktion. Inget att rotera.
+- Sentry Replay maskerar all text och blockerar all media.
 
-Klart 20 okt: demots teammedlem var Carls eget konto; teamraden, tre händelser och en tidrad flyttade till seedade "Sara Holm" <projektledare@renomate.demo> (`20261020150000`). Besökare ser bara @renomate.demo-profiler.
+Inte provat skarpt (skulle skicka riktiga mejl): att ägaren själv kan skicka sin inbjudan. Logiken är densamma som RLS:ens `user_owns_project`; första riktiga inbjudan efter deployen är provet.
 
-Medvetet kvar: projektmedlemmar ser varandras hela profilrad, inklusive personnummer och bankkonto (ROT-dialogen läser medägarens personnummer). Behövs en snävare gräns blir det kolumnnivå via en funktion, inte en radpolicy.
+Kvar, inte P0: `catch`-blocken i fyra av funktionerna skickar `error.message` till klienten (deno check klagar på `unknown`); de övriga ~15 modellfunktionerna som granskningen nämner (`process-document` v1, `agent-route`, `generate-work-checklist`) har inte fått samma kontroll, och döda funktioner (`ai-design`, `generate-quote-items`, `process-receipt`) står kvar deployade.
 
 ---
 id: profiles-leak-closed-2026-10-20

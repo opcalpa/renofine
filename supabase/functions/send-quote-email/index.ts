@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { callerOwnsProject, verifiedCaller } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -51,6 +53,15 @@ serve(async (req) => {
   }
 
   try {
+    const json = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+    // Same hole as send-project-invitation (granskning 2026-10-20, SEC-04): only
+    // the invitation's author or the project owner, the quote must belong to the
+    // same project, and the link goes to one of our own addresses.
+    const caller = await verifiedCaller(req);
+    if (!caller || caller.isAnonymous) {
+      return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: json });
+    }
+
     const { invitationId, quoteId }: RequestData = await req.json();
 
     if (!invitationId || !quoteId) {
@@ -83,7 +94,7 @@ serve(async (req) => {
     // Fetch quote title
     const { data: quote, error: quoteError } = await supabase
       .from("quotes")
-      .select("title")
+      .select("title, project_id")
       .eq("id", quoteId)
       .single();
 
@@ -91,8 +102,21 @@ serve(async (req) => {
       throw new Error(`Failed to fetch quote: ${quoteError?.message}`);
     }
 
-    const origin =
-      req.headers.get("origin") || "https://app.renofine.com";
+    if (quote.project_id !== invitation.project_id) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: json });
+    }
+    const { data: me } = await supabase.from("profiles").select("id").eq("user_id", caller.userId).maybeSingle();
+    const wroteIt = !!me && invitation.invited_by_user_id === me.id;
+    if (!wroteIt && !(await callerOwnsProject(caller, invitation.project_id))) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: json });
+    }
+    const verdict = await checkRateLimit(req, "send-quote-email", { anon: 0, authenticated: 30 }, true);
+    if (!verdict.allowed) {
+      return new Response(JSON.stringify(rateLimitedBody()), { status: 429, headers: json });
+    }
+
+    const requested = req.headers.get("origin") || "";
+    const origin = ALLOWED_ORIGINS.includes(requested) ? requested : "https://app.renofine.com";
     const invitationUrl = `${origin}/invitation?token=${invitation.token}`;
     const companyName =
       invitation.inviter?.company_name ||

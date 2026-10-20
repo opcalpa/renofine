@@ -1,4 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { verifiedCaller } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
+
+// The client sends the conversation, so it could send its own "system" turns
+// and steer the model, and nothing capped how often (granskning 2026-10-20,
+// SEC-02). Only user/assistant turns pass, bounded in count and length.
+const MAX_TURNS = 20;
+const MAX_TURN_CHARS = 4000;
+type Turn = { role: "user" | "assistant"; content: string };
+const cleanTurns = (raw: unknown[]): Turn[] =>
+  raw
+    .filter((m): m is { role: string; content: string } =>
+      !!m && typeof m === "object" && typeof (m as { content?: unknown }).content === "string" &&
+      ((m as { role?: unknown }).role === "user" || (m as { role?: unknown }).role === "assistant"))
+    .slice(-MAX_TURNS)
+    .map((m) => ({ role: m.role as Turn["role"], content: m.content.slice(0, MAX_TURN_CHARS) }));
 
 const ALLOWED_ORIGINS = [
   'http://localhost:5173',
@@ -285,12 +301,24 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, language: rawLanguage = "en", userType, projectCountry, userName, projectId } = await req.json();
+    const { messages: rawMessages, language: rawLanguage = "en", userType, projectCountry, userName, projectId } = await req.json();
+    const messages = Array.isArray(rawMessages) ? cleanTurns(rawMessages) : [];
+
+    // A verified, non-anonymous user gets a per-user bucket; everyone else (demo
+    // visitors, the anon key, a forged token) shares an IP bucket.
+    const caller = await verifiedCaller(req);
+    const verdict = await checkRateLimit(req, "help-bot", { anon: 20, authenticated: 120 }, !!caller && !caller.isAnonymous);
+    if (!verdict.allowed) {
+      return new Response(JSON.stringify(rateLimitedBody()), {
+        status: 429,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
     // Browser-detected codes arrive as region variants ("sv-SE") — normalize so
     // the LANGUAGE_NAMES lookup doesn't silently fall back to English.
     const language = String(rawLanguage).slice(0, 2);
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
       return new Response(
         JSON.stringify({ error: "messages array is required" }),
         { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }

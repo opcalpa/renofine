@@ -43,6 +43,8 @@ export function needsRuntimeTranslation(lang: string | null | undefined): boolea
 export async function fetchWorkerRuntimeTranslations(
   data: TranslatableData,
   targetLanguage: string,
+  /** The worker's link, when there is no signed-in user (the worker view). */
+  workerToken?: string,
 ): Promise<Map<string, string>> {
   const items: Array<{ id: string; content: string }> = [];
 
@@ -68,7 +70,7 @@ export async function fetchWorkerRuntimeTranslations(
 
   try {
     const { data: trData } = await supabase.functions.invoke("translate-comments", {
-      body: { comments: items, targetLanguage },
+      body: { comments: items, targetLanguage, workerToken },
     });
     if (!trData?.translations) return new Map();
     return new Map<string, string>(

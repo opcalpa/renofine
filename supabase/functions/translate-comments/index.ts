@@ -1,4 +1,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { verifiedCaller, validWorkerToken } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
+
+// Spends our model key, so: a signed-in user or a live worker link, a cap per
+// hour, and a bounded body (granskning 2026-10-20, SEC-02: it answered 200 to anyone).
+const MAX_ITEMS = 200;
+const MAX_CHARS = 20000;
+const LANGUAGES = ["en", "sv", "de", "fr", "es", "pl", "uk", "ro", "lt", "et"];
 
 const ALLOWED_ORIGINS = [
   'http://localhost:5173',
@@ -24,7 +32,19 @@ serve(async (req) => {
   }
 
   try {
-    const { comments, targetLanguage } = await req.json();
+    const { comments, targetLanguage, workerToken } = await req.json();
+    const json = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+
+    const caller = await verifiedCaller(req);
+    const worker = caller && !caller.isAnonymous ? null : await validWorkerToken(workerToken);
+    if ((!caller || caller.isAnonymous) && !worker) {
+      return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: json });
+    }
+    // Keyed on IP: the worker link has no user, and the verified user is checked above.
+    const verdict = await checkRateLimit(req, "translate-comments", { anon: 60, authenticated: 120 }, false);
+    if (!verdict.allowed) {
+      return new Response(JSON.stringify(rateLimitedBody()), { status: 429, headers: json });
+    }
 
     if (!comments || !Array.isArray(comments) || comments.length === 0) {
       return new Response(
@@ -33,7 +53,12 @@ serve(async (req) => {
       );
     }
 
-    if (!targetLanguage) {
+    const chars = comments.reduce((n: number, c: { content?: unknown }) => n + (typeof c?.content === "string" ? c.content.length : 0), 0);
+    if (comments.length > MAX_ITEMS || chars > MAX_CHARS) {
+      return new Response(JSON.stringify({ error: "Too much text in one call" }), { status: 413, headers: json });
+    }
+
+    if (!targetLanguage || !LANGUAGES.includes(targetLanguage)) {
       return new Response(
         JSON.stringify({ error: "targetLanguage is required" }),
         { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
@@ -54,7 +79,7 @@ serve(async (req) => {
       lt: "Lithuanian", et: "Estonian",
     };
 
-    const targetName = languageNames[targetLanguage] || targetLanguage;
+    const targetName = languageNames[targetLanguage];
 
     const numberedComments = comments
       .map((c: { id: string; content: string }, i: number) => `[${i}] ${c.content}`)

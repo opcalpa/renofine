@@ -1,5 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { callerOwnsProject, verifiedCaller } from "../_shared/auth.ts";
+import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -226,6 +228,16 @@ serve(async (req) => {
   }
 
   try {
+    const json = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+    // Anyone could make us mail any invitation, with a link pointing wherever
+    // their Origin header said (granskning 2026-10-20, SEC-04). Now only the
+    // person who wrote the invitation, or the project's owner, and the link
+    // goes to one of our own addresses.
+    const caller = await verifiedCaller(req);
+    if (!caller || caller.isAnonymous) {
+      return new Response(JSON.stringify({ error: "Not signed in" }), { status: 401, headers: json });
+    }
+
     const { invitationId }: InvitationData = await req.json();
     if (!invitationId) throw new Error("Missing invitationId");
 
@@ -247,8 +259,18 @@ serve(async (req) => {
       );
     }
 
-    const origin =
-      req.headers.get("origin") || "https://app.renofine.com";
+    const { data: me } = await supabase.from("profiles").select("id").eq("user_id", caller.userId).maybeSingle();
+    const wroteIt = !!me && invitation.invited_by_user_id === me.id;
+    if (!wroteIt && !(await callerOwnsProject(caller, invitation.project_id))) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: json });
+    }
+    const verdict = await checkRateLimit(req, "send-project-invitation", { anon: 0, authenticated: 30 }, true);
+    if (!verdict.allowed) {
+      return new Response(JSON.stringify(rateLimitedBody()), { status: 429, headers: json });
+    }
+
+    const requested = req.headers.get("origin") || "";
+    const origin = ALLOWED_ORIGINS.includes(requested) ? requested : "https://app.renofine.com";
     const invitationUrl = `${origin}/invitation?token=${invitation.token || invitation.invitation_token}`;
 
     // Detect invitation type

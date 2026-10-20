@@ -266,7 +266,7 @@ export function PropertyDocumentsSection({ property, canManage, onPropertyUpdate
   })).filter((group) => group.docs.length > 0);
 
   return (
-    // Session replay runs with maskAllText off; these papers never reach it.
+    // Session replay masks all text; these papers are blocked from it entirely.
     <section className="rounded-xl border bg-card print:hidden" data-sentry-block>
       <header className="flex flex-wrap items-center gap-2 border-b px-4 py-3">
         <FolderLock className="h-4 w-4 shrink-0 text-primary" />
