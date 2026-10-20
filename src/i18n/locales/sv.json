@@ -2750,7 +2750,10 @@
       "closeHint": "Sluta fråga. Det som inte är besvarat står kvar som det är.",
       "guessHint": "Min gissning. Enter väljer den.",
       "skip": "Hoppa över",
-      "restOk": "Resten ser rätt ut ({{count}} kvar som de är)"
+      "restOk": "Resten ser rätt ut ({{count}} kvar som de är)",
+      "wall": "Vägg här? Ritningen har linjer längs {{share}} % av den, så den kan vara gissad.",
+      "wallRemove": "Nej, ta bort den",
+      "wallKeep": "Ja, väggen finns"
     },
     "roomGap": {
       "label": "följer inte väggarna",

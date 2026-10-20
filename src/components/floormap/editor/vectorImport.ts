@@ -307,7 +307,15 @@ function planVectorImport(opts: VectorImportOptions) {
     thicknessMM: w.thicknessMm,
     heightMM: railings.has(i) ? RAILING_HEIGHT_MM : WALL_HEIGHT_MM,
     strokeColor: '#374151',
-    metadata: { lengthMM: Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1)), importId, importName, ...(railings.has(i) ? { wallKind: 'railing' } : {}) },
+    metadata: {
+      lengthMM: Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1)),
+      importId,
+      importName,
+      ...(railings.has(i) ? { wallKind: 'railing' } : {}),
+      // How much of it the drawing draws: a low share is asked about after the import (inkShare.ts). Lines
+      // only: a picture's grey print reads as no ink (09 Almas: 7 of 43 walls, the store's drawn wall among them).
+      ...(!result.drawn && plan.inkShare[i] < 1 ? { inkShare: Math.round(plan.inkShare[i] * 100) / 100 } : {}),
+    },
   }));
 
   const layer: FloorMapShape[] = underlay

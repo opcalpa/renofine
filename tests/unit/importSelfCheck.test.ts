@@ -61,3 +61,15 @@ test('furnishing far from every room is ONE row offering to remove all of it; in
   const rows = checksFor('i', [room('r', 'Sovrum', 12, {}), obj('in', 1000), obj('against', 4200), obj('out1', 9000), obj('out2', 9600)], 'p');
   assert.deepEqual(rows.map((r) => [r.shapeId, r.also, r.kind, r.choices[0].id]), [['out1', ['out2'], 'object_outside', 'remove']]);
 });
+
+test('a wall the drawing hardly draws is asked about before the rooms, removal first; a drawn one is not', async () => {
+  const { questionsFor, WALL } = await import('@/components/floormap/editor/importQuestions');
+  const shapes = [
+    wall('guessed', 0, 0, 1000, 0, { importId: 'i', inkShare: 0.2 }),
+    wall('drawn', 0, 0, 0, 1000, { importId: 'i', inkShare: 0.9 }),
+    room('r', 'Rum 3', 12, { importId: 'i', importUnnamed: true }),
+  ];
+  const rows = questionsFor('i', shapes);
+  assert.deepEqual(rows.map((r) => [r.shapeId, r.kind]), [['guessed', 'wall_ink'], ['r', 'room_name']]);
+  assert.equal(rows[0].choices[0].id, WALL.remove);
+});

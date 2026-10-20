@@ -14,6 +14,21 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 
+id: sheet-misread-08-as-elevations-2026-10-20
+status: todo
+priority: P1
+tags: [floorplanner, import, bug, pelare-basal]
+created: 2026-10-20
+---
+## Säljplan 08 (Peab Borås 4 rok 118 kvm) öppnas som "Väggvyer", inte som planritning
+
+Sett live 20 okt (import i demot, 1280×800): dialogen säger "Det här är väggvyer: 2 väggar sedda rakt framifrån"
+(Vy 1, 1 052 mm; Vy 2, 881 mm) och "Planen har inga rum med väggar än". Planen har 4 rum och 118 m²; evalet
+`run-sale-plans.mjs` läser den som plan (75 väggar). Felet sitter alltså i appens bladklassning före läsaren
+(`sheets.ts`/`ElevationSheetChoice`, kolla `run-sheet-register.mjs`). En hemägare med just den planen kommer inte vidare.
+Vakt: lägg 08 i `run-sheet-register` och en e2e som säger "planritning" för den.
+
+---
 id: import-first-visit-friction-2026-10-20
 status: todo
 priority: P2
@@ -16158,6 +16173,18 @@ i `planner-import-one-door` visade att det då är rummet som är fel (garderobe
 `importSelfCheck.test.ts`, e2e `planner-import-self-check.spec.ts` (fixtur `vektorplan-kontroll.pdf`, `--checks`).
 Ej byggt i A: lösa ändar (importen stänger redan ≤ 150 mm och drar rumsgräns upp till 2,5 m), "rum som inte följer
 väggarna" (ingen knapp ger ett givet svar), objekt utanför rum i vektorvägen (läsaren lämnar redan bort dem).
+**B, första delen byggd 20 okt em (arbetshästen):** väggläsaren lämnar ut sin bläckandel per vägg
+(`lib/vectorPlan/inkShare.ts`, `toPlanWalls(...).inkShare`): andel av längden med parallellt bläck inom tjockleken + 60 mm
+(strippar, enkellinjer, dörr-/passage-/fönsterlinjer, de passager `closeLineGaps` brobyggde) eller under en vägg som möter
+den. Mätt (`evals/run-ink-share.mjs`): 9 väggar under 0,6 på 9 säljplaner, 0 på 01/04/06/10; plan 02:s 0,00-vägg svävar mitt
+i ett rum. Vägg under 0,6 frågas FÖRST bland läsarens frågor: "Vägg här? Ritningen har linjer längs 53 % av den"
+[Nej, ta bort den] [Ja, väggen finns]; svaret loggas som facit (`drawing_import_answered`, item_kind `wall_ink`).
+**Bara linjevägen:** bildens `drawn` läser grå tryck som tomt (09 Almas live: 7 av 43 väggar under 0,6, förrådets ritade
+vägg bland dem). Bildvägen frågar inte förrän precisionen mätts mot facit (`picture-facit.json` saknar väggar: lägg till).
+Ej byggt i B: "bläck utan vägg" (linjer läsaren inte gjorde vägg av), "dörr där bilden visar fönster", objektets slag.
+Live-fynd samma pass: säljplan 03 (Peab 54) via linjerna gav BADRUM 34,5 m² över grannrummen; självkontroll A sa till
+("brukar vara runt 5 m²", [Rätta formen]). Säljplan 08 (Peab Borås 118) öppnas som **"Väggvyer"** (2 vyer), inte som
+planritning: eget fel, se kort `sheet-misread-08-as-elevations-2026-10-20`.
 - **Samma motor som den levande tvillingen** (`twin-drawings-accumulate-2026-10-20`): läsning → diff mot modellen →
   markeringar med en åtgärd var. Vid en första import är modellen tom och diffen är läsarens osäkerheter; vid en senare
   ritning är diffen riktiga skillnader. Bygg B som diff från början, inte som lista.

@@ -3391,7 +3391,10 @@
       "closeHint": "Stop asking. Anything unanswered stays as it is.",
       "guessHint": "My guess. Enter picks it.",
       "skip": "Skip",
-      "restOk": "The rest looks right ({{count}} left as they are)"
+      "restOk": "The rest looks right ({{count}} left as they are)",
+      "wall": "A wall here? The drawing has lines along {{share}} % of it, so it may be a guess.",
+      "wallRemove": "No, remove it",
+      "wallKeep": "Yes, the wall is there"
     },
     "roomGap": {
       "label": "doesn't follow the walls",

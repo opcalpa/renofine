@@ -2,7 +2,8 @@
  * After an import lands: a few questions where the reader itself was unsure
  * and the answer can be given by looking (BACKLOG import-questions-on-canvas).
  *
- * Two kinds, both from what the reader already says about itself:
+ * Three kinds, all from what the reader already says about itself:
+ *   - a wall the drawing hardly draws (`inkShare` under WALL_INK): is there a wall here?
  *   - a room the drawing gave no name ("Rum 6"): what kind of room is it?
  *   - a fixture it could not classify (`fixtureKind: 'object'`): what stands here?
  * Multiple choice, the reader's best guess first, at most MAX_QUESTIONS per
@@ -22,6 +23,10 @@ import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { answerCheck, checksFor } from './importSelfCheck';
 
 export const MAX_QUESTIONS = 8;
+/** A wall with less of its length drawn than this is asked about (0–3 per sale plan, 20 okt). */
+export const WALL_INK = 0.6;
+/** Answers to "Vägg här?". */
+export const WALL = { remove: 'remove_wall', keep: 'keep_wall' } as const;
 
 export interface QuestionChoice {
   id: string;
@@ -34,7 +39,7 @@ export interface ImportQuestion {
   /** More shapes the same row is about, marked and answered with it. */
   also?: string[];
   /** room_size and object_outside are the plan's own checks (importSelfCheck), the rest the reader's doubts. */
-  kind: 'room_name' | 'fixture_kind' | 'room_size' | 'object_outside';
+  kind: 'room_name' | 'fixture_kind' | 'room_size' | 'object_outside' | 'wall_ink';
   text: string;
   /** Best guess first. */
   choices: QuestionChoice[];
@@ -128,6 +133,20 @@ export function questionsFor(importId: string, shapes: FloorMapShape[]): ImportQ
   const mine = shapes.filter((s) => s.metadata?.importId === importId);
   const rooms = shapes.filter((s) => s.type === 'room' && !s.metadata?.detached);
   const out: ImportQuestion[] = [];
+  // Walls first: a wall that goes can join two rooms, and then there is one name less to ask.
+  for (const wall of mine.filter((s) => s.type === 'wall' && typeof s.metadata?.inkShare === 'number' && (s.metadata.inkShare as number) < WALL_INK)) {
+    out.push({
+      shapeId: wall.id,
+      kind: 'wall_ink',
+      text: t('floormap.importQuestions.wall', 'Vägg här? Ritningen har linjer längs {{share}} % av den, så den kan vara gissad.', {
+        share: Math.round((wall.metadata!.inkShare as number) * 100),
+      }),
+      choices: [
+        { id: WALL.remove, label: t('floormap.importQuestions.wallRemove', 'Nej, ta bort den') },
+        { id: WALL.keep, label: t('floormap.importQuestions.wallKeep', 'Ja, väggen finns') },
+      ],
+    });
+  }
   for (const room of mine.filter((s) => s.type === 'room' && s.metadata?.importUnnamed)) {
     const pts = pointsOf(room);
     const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
@@ -194,6 +213,12 @@ export function answer(q: ImportQuestion, choiceId: string, guessed: boolean, ow
   });
   if (!shape) return;
   if (isCheck(q)) return answerCheck(q, choiceId);
+  if (q.kind === 'wall_ink') {
+    // Gone, the rooms either side become one (the reconciler); kept, it is asked no more.
+    if (choiceId === WALL.remove) execute('shape.delete', { ids: [shape.id], confirmed: true });
+    else execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, inkShare: undefined } } });
+    return;
+  }
   if (q.kind === 'room_name') {
     const label = typed ?? q.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
     const taken = new Set(useFloorMapStore.getState().shapes.filter((s) => s.type === 'room' && s.id !== shape.id).map((s) => s.name));
@@ -225,6 +250,7 @@ export function skip(q: ImportQuestion): void {
   analytics.capture(AnalyticsEvents.DRAWING_IMPORT_ANSWERED, { item_kind: q.kind, reader_guess: q.choices[0]?.id, answer: 'skip', agreed: false });
   if (!shape) return;
   if (isCheck(q)) return answerCheck(q, 'fine');
+  if (q.kind === 'wall_ink') return void execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, inkShare: undefined } } });
   const metadata = q.kind === 'room_name' ? { ...shape.metadata, importUnnamed: undefined } : { ...shape.metadata, fixtureKind: 'answered' };
   execute('shape.update', { id: shape.id, updates: { metadata } });
 }

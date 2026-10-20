@@ -20,6 +20,7 @@
 import type { Point, WallStrip } from './rooms.ts';
 import type { Fixture } from './fixtureShapes.ts';
 import { outlineWalls } from './outlineWalls.ts';
+import { inkShares } from './inkShare.ts';
 
 export interface PlanWall {
   x1: number;
@@ -689,7 +690,7 @@ export function toPlanWalls(
   drawn?: (p: Point, along?: Point) => boolean,
   /** A read picture's windows (the gaps it closed): the wall runs on straight and the window is set in it. */
   glass: LineMm[] = [],
-): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number } {
+): { walls: PlanWall[]; openings: PlanOpening[]; railings: number[]; balconiesWithoutDoor: number; inkShare: number[] } {
   // Glass toward a balcony looks out like glass toward the street.
   const indoor = rooms.filter((r) => !balconies.includes(r));
   // A wall stub between two built-in cabinets has no room on either side, yet
@@ -705,7 +706,8 @@ export function toPlanWalls(
   banded.windows.push(...again.windows);
   const joined = joinCollinear(again.walls, [...doors, ...passages, ...banded.windows]);
   // Room sides no wall covers were drawn with a single line: give them a wall.
-  joined.push(...outlineWalls(joined, rooms, fixtures, bodies, drawn));
+  const outlined = outlineWalls(joined, rooms, fixtures, bodies, drawn);
+  joined.push(...outlined);
   extendThroughOpenings(joined, [...doors, ...passages]);
   snapEnds(joined);
   weldEnds(joined);
@@ -720,7 +722,15 @@ export function toPlanWalls(
     ...hostOpenings(walls, glass, 'window', hostReachMm),
   ]);
   const marked = markBalconyDoors(openings, walls, indoor, balconies);
-  return { walls, openings: marked.openings, railings: railingWalls(walls, marked.openings, indoor, balconies), balconiesWithoutDoor: marked.withoutDoor };
+  // Room sides a picture gives no line are boundaries already (outlineWalls asks `drawn`); a vector side is its own line.
+  const ink = [...strips, ...(drawn ? [] : outlined), ...doors, ...passages, ...bridged.passages, ...banded.windows, ...glass];
+  return {
+    walls,
+    openings: marked.openings,
+    railings: railingWalls(walls, marked.openings, indoor, balconies),
+    balconiesWithoutDoor: marked.withoutDoor,
+    inkShare: inkShares(walls, ink, drawn),
+  };
 }
 
 /** Pieces of one straight run thinner than this many times the thickest are the same wall read unevenly. */
