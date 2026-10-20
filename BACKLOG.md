@@ -268,6 +268,10 @@ linje, i dag 1/8 dörrar, 0/7 fönster), utan att något justeras mot den.
   (öppningens mitt inom väggtjocklek + 300 mm från rummets kant). Namngivna rum rörs aldrig. **Grind:** ho08:s namnlösa hall
   (två bitar 5,6/5,5 i dag) står kvar om dörrar leder in; ho04 15,4 + 2,0, ho11 2,0 (trappan), ho12 3,9/4,4/3,1 mäts och
   skrivs per bild; dev + Killinge oförändrade. Bastu-remsan följer med biten. Ramdetektorn står kvar som idé med sin risk.
+**A BYGGT 20 okt (arbetshästen):** `chooseDoors` i `rasterPlan/snapOpenings.ts`, delad av `pictureImport.ts` och evalet
+(`--door-rule`/`--model-doors` borta, `--openings` = appens väg). Held-out ±1 på 7/12, 66/88 dörrar, fönster 10/12, Killinge
+6/5/1 oförändrad; e2e "när modellen ser minst tre dörrar" + import-one-door 10/10 + unit 450. `furnish` rörs inte: bildvägens
+furnish (murstockar) läser inga dörrar. Snäpptapp per bild (rå → på vägg) är litet: ho03 6→5, ho06 7→6, ho07 9→7, ho12 4→2.
 **Ordning för arbetshästen:** A → C (mät båda på tavlan) → blind granskning ho04 "dörrarna där de sitter" → kort för "Slå ihop
 rum". Rumsväxningen ho06/ho07 (Klk/Bad, K/F) är nästa kort efter det, och tar troligen ho07 över ±1.
 ---

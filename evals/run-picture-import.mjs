@@ -32,7 +32,7 @@ import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
-import { snapOpenings } from '../src/lib/rasterPlan/snapOpenings.ts';
+import { chooseDoors, snapOpenings } from '../src/lib/rasterPlan/snapOpenings.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -227,16 +227,13 @@ for (const file of files) {
     const snapped = { doors: snapOpenings(a.doors, walls, k, 'door'), windows: snapOpenings(a.windows, walls, k, 'window') };
     asked = { ...snapped, raw: a };
     if (snapped.windows.length) glass = snapped.windows;
-    // --model-doors: the doors too (not in the app: on Killinge the model sees 1 of 6).
-    if (args.includes('--model-doors') && snapped.doors.length) doorLines = snapped.doors.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 }));
-    // --door-rule (prototype, nattkö 20 okt beslut A): the model's doors when it sees at least three, else the geometry's.
-    let keptPassages = false;
-    if (args.includes('--door-rule') && a.doors.length >= 3) {
-      doorLines = snapped.doors.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 }));
-      keptPassages = true;
+    // The app's door rule (beslut A 20 okt): the model's doors when it sees at least three, else the geometry's.
+    const inMm = picture.plan.passages.map(line);
+    const chosen = chooseDoors(a.doors.length, snapped.doors, doorLines, inMm);
+    if (chosen.fromModel) {
+      doorLines = chosen.doors;
+      picture.plan.passages = picture.plan.passages.filter((_, i) => chosen.passages.includes(inMm[i]));
     }
-    // Then the geometry's passages stay only when wider than a door (an open plan the model never calls a door).
-    if (keptPassages) picture.plan.passages = picture.plan.passages.filter((p) => Math.hypot(p.x2 - p.x1, p.y2 - p.y1) * k >= 1100);
     ({ walls, openings } = planOf());
     console.log(`  modellens öppningar: ${a.doors.length} dörrar → ${snapped.doors.length} på vägg, ${a.windows.length} fönster → ${snapped.windows.length} på vägg`);
   }

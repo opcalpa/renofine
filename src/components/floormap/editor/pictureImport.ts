@@ -14,7 +14,7 @@ import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, type PictureSeed, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
 import { readNamesOnPicture, readOpeningsOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
 import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
-import { snapOpenings, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
+import { chooseDoors, snapOpenings, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
 import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
@@ -182,7 +182,7 @@ export async function readNamesOfPicture(file: Blob): Promise<string[]> {
 type Furnish = (rooms: { points: { x: number; y: number }[]; areaMm2: number }[], doorsMm: { x1: number; y1: number; x2: number; y2: number }[], k: number) => ScaleCandidate['result']['fixtures'];
 
 /** A picture's reading as an import candidate in its pixel units; null when it is no home's. */
-/** The vision model's doors and windows on a picture, as pixel boxes (the windows are used). */
+/** The vision model's doors and windows on a picture, as pixel boxes. */
 type AskedOpenings = { doors: OpeningBox[]; windows: OpeningBox[] };
 
 function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], pxPerPt: number, furnish: Furnish, asked: AskedOpenings | null = null): PictureCandidate | null {
@@ -197,17 +197,19 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   }));
   const fixtures = furnish(rooms, picture.plan.doors.map(line), k);
   let windows = picture.plan.windows.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
-  const doors = picture.plan.doors.map(line);
-  const passages = picture.plan.passages.map(line);
+  let doors = picture.plan.doors.map(line);
+  let passages = picture.plan.passages.map(line);
   // A door the reader closed (its swing drawn) stands in wall the picture may leave white too.
   const shut = picture.plan.shut.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
   if (asked) {
     // The model's windows snapped to the walls these rooms give (held-out 19 okt: near the facit on 10 of 12
-    // pictures against 3, Killinge unchanged). Its doors are not used yet: on Killinge it sees 1 of 6.
+    // pictures against 3, Killinge unchanged).
     const outlines = rooms.map((r) => r.points);
     const { walls } = toPlanWalls([], doors, passages, outlines, fixtures, [], 300, outlines.filter((_, i) => rooms[i].kind === 'balcony'), drawnOrGlass(drawnAt(img, k), [...windows, ...shut]), windows);
     const glass = snapOpenings(asked.windows, walls, k, 'window');
     if (glass.length) windows = glass;
+    // Its doors when it sees at least three (held-out 20 okt: ±1 on 7 of 12 against 2; Killinge, where it sees 1/2/0, keeps the geometry's).
+    ({ doors, passages } = chooseDoors(asked.doors.length, snapOpenings(asked.doors, walls, k, 'door'), doors, passages));
   }
   const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;

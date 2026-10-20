@@ -134,3 +134,33 @@ test('modellens fönster snäpps till väggarna och förslaget säger hur många
   // the reading yet (Sovrum's top side is read as no wall: this picture's windows are bare white gaps), hence 4 or 5.
   await expect(suggestion).toContainText(/I väggarna: \d+ dörr(ar)? och [45] fönster/);
 });
+
+test('när modellen ser minst tre dörrar är det dess dörrar som läggs in', async ({ page }) => {
+  // The picture's two door gaps give the geometry two doors; the model sees those two and a third in the inner
+  // wall below them, so three doors in the suggestion means its doors replaced the geometry's.
+  const DOORS = [[285, 218, 315, 270], [400, 235, 450, 265], [288, 340, 312, 400]];
+  await page.route('**/storage/v1/object/project-files/**', (route) =>
+    route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 403, body: '{"error":"e2e: not stored"}' })
+  );
+  await page.route('**/functions/v1/read-plan-names', async (route) => {
+    const kind = (route.request().postDataJSON() as { kind?: string }).kind;
+    if (kind === 'openings') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ openings: { doors: DOORS, windows: [] }, names: [] }) });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ names: NAMES }) });
+  });
+  await page.route('**/functions/v1/process-floorplan', (route) => route.abort());
+
+  await openDemoPlanner(page, { blank: true });
+  await clearPlan(page);
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles(PICTURE);
+  const steps = page.getByTestId('layer-next-steps');
+  await expect(steps).toBeVisible({ timeout: 20000 });
+  await steps.getByTestId('layer-step-trace').click();
+  const suggestion = steps.getByTestId('picture-suggestion');
+  await expect(suggestion).toBeVisible({ timeout: 20000 });
+  if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/picture-model-doors.png` });
+  await expect(suggestion).toContainText(/I väggarna: 3 dörrar/);
+});
+

@@ -54,3 +54,27 @@ export function snapOpenings(boxes: OpeningBox[], walls: PlanWall[], mmPerPx: nu
   return out;
 }
 
+
+/** The model's doors are used when it sees at least this many on the picture (beslut 20 okt: one or two is a misreading). */
+const MIN_MODEL_DOORS = 3;
+/** A geometry passage wider than a door stays beside the model's doors: an open plan it never calls a door. */
+const OPEN_PLAN_MM = 1100;
+
+type Line = { x1: number; y1: number; x2: number; y2: number };
+
+/**
+ * Which doors a picture gets (BACKLOG picture-import-held-out-scoreboard, beslut A 20 okt): the model's when it saw at
+ * least three raw boxes (the plan draws door leaves in a style it knows), else the geometry's door lines and passages.
+ * With the model's doors only passages wider than a door stay, and none on a model door's spot. All lines in mm.
+ */
+export function chooseDoors(rawModelDoors: number, modelDoors: SnappedOpening[], doors: Line[], passages: Line[]): { doors: Line[]; passages: Line[]; fromModel: boolean } {
+  if (rawModelDoors < MIN_MODEL_DOORS || !modelDoors.length) return { doors, passages, fromModel: false };
+  const mid = (l: Line) => ({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2 });
+  const used = modelDoors.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 }));
+  const open = passages.filter((p) => {
+    if (Math.hypot(p.x2 - p.x1, p.y2 - p.y1) < OPEN_PLAN_MM) return false;
+    const m = mid(p);
+    return !used.some((d) => { const n = mid(d); return Math.hypot(n.x - m.x, n.y - m.y) < SAME_SPOT_MM; });
+  });
+  return { doors: used, passages: open, fromModel: true };
+}
