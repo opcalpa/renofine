@@ -76,6 +76,7 @@ const USE_ROOMS_LIST_V2 = true;
 import { RoomDetailDialog } from "@/components/floormap/RoomDetailDialog";
 import { useFloorMapStore } from "@/components/floormap/store";
 import { isEditorV2Enabled } from "@/components/floormap/editor/flag";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { isDrawingFile, useDrawingHandoff } from "@/components/floormap/editor/state/drawingHandoff";
 import { useEnabledModules } from "@/hooks/useEnabledModules";
 import { useMarket } from "@/hooks/useMarket";
@@ -166,6 +167,8 @@ const ProjectDetail = () => {
   const isPublicDemoProject = projectId === PUBLIC_DEMO_PROJECT_ID;
   const isGuest = isPublicDemoProject ? false : isGuestFromContext;
   const [saveDrawingOpen, setSaveDrawingOpen] = useState(false);
+  // The phone only looks at the drawing (Carl 2026-10-20), so there is nothing of the visitor's to save there.
+  const isPhone = useIsMobile();
   const demoPrefs = useDemoPreferences();
   const [showDemoRoleModal, setShowDemoRoleModal] = useState(false);
   // Planning tab — contractor-side "Create quote" dialog
@@ -2171,7 +2174,7 @@ const ProjectDetail = () => {
             phase={demoPrefs.preferences.phase}
             onPhaseChange={demoPrefs.setPhase}
             onRoleChange={demoPrefs.setRole}
-            onSaveDrawing={activeTab === "spaceplanner" ? () => setSaveDrawingOpen(true) : undefined}
+            onSaveDrawing={activeTab === "spaceplanner" && !isPhone ? () => setSaveDrawingOpen(true) : undefined}
           />
           <SaveDrawingDialog open={saveDrawingOpen} onOpenChange={setSaveDrawingOpen} />
         </div>

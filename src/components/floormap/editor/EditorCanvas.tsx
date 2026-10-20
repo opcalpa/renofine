@@ -63,6 +63,7 @@ import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from '
 import { mmToWorld } from './core/units';
 import { findNearestWall } from './geometry/openingGeometry';
 import { homeEvent } from './sync/plannerHomeEvents';
+import { useViewerGestures } from './viewerGestures';
 
 // Once per visit, not once per mount: back from the wall view or 3D the
 // canvas remounts, and the notice came back every time (C-F15).
@@ -536,8 +537,14 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     }
   }, []);
 
+  const viewerHandlers = useViewerGestures(stageRef, MIN_ZOOM, MAX_ZOOM);
   const pointerHandlers = isReadOnly
-    ? {}
+    ? {
+        onPointerDown: viewerHandlers.onPointerDown,
+        onPointerMove: viewerHandlers.onPointerMove,
+        onPointerUp: viewerHandlers.onPointerUp,
+        onPointerCancel: viewerHandlers.onPointerUp,
+      }
     : {
         onPointerDown: (e: KonvaEventObject<PointerEvent>) =>
           stageRef.current && controller.onPointerDown(e, stageRef.current),
@@ -625,8 +632,9 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full bg-muted/30"
+      className="relative w-full h-full touch-none bg-muted/30"
       data-testid="editor-v2-canvas"
+      data-view-only={isReadOnly ? 'true' : undefined}
       onContextMenu={handleContextMenu}
       {...dndHandlers}
     >
@@ -648,8 +656,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
           </p>
         </div>
       )}
-      <EditorHud />
-      <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} />
+      <EditorHud isReadOnly={isReadOnly} />
+      <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} showSnap={!isReadOnly} />
       <LegendDock />
       {!isReadOnly && <LayersPanel />}
       <KeyboardShortcutsDialog />
@@ -710,7 +718,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             zoom={viewState.zoom}
           />
           <RoomSelectionOutline shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />
-          <RoomVertexGrips shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />
+          {!isReadOnly && <RoomVertexGrips shapes={shapes} planId={currentPlanId} selectedIds={selectedShapeIds} zoom={viewState.zoom} />}
           {!isReadOnly && <ResizeTransformer zoom={viewState.zoom} />}
         </Layer>
         <Layer listening={false}>

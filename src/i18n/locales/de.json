@@ -2147,7 +2147,8 @@
       "doorCount_other": "{{count}} Türen",
       "windowCount_one": "{{count}} Fenster",
       "windowCount_other": "{{count}} Fenster"
-    }
+    },
+    "phoneView": "Ziehen zum Verschieben, mit zwei Fingern zoomen, tippen für Details. Gezeichnet wird am Computer."
   },
   "heating": {
     "convector": "Konvektor",

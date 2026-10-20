@@ -29,6 +29,8 @@ import { Box, Loader2 } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { CanvasHint } from "@/components/onboarding/CanvasHint";
 import { useToastsAtTop } from "@/lib/sidePanel";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { PhoneViewNotice } from "./editor/PhoneViewNotice";
 
 // Lazy load the 3D view for code splitting (reduces initial bundle size)
 const ThreeDFloorPlan = lazy(() => import("./3d/ThreeDFloorPlan"));
@@ -51,6 +53,10 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   const { t } = useTranslation();
   // The canvas fills the screen to its corner controls: toasts go to the top here.
   useToastsAtTop();
+  // The phone is for looking at the drawing, never for building it (Carl 2026-10-20):
+  // no tools, every panel in read mode, the demo included.
+  const isPhone = useIsMobile();
+  const viewOnly = (!!isReadOnly && !isDemo) || isPhone;
   const {
     plans,
     currentPlanId,
@@ -322,7 +328,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
       {/* Top Bar with Plan Selector */}
       {/* The demo IS drawable, so it must not wear a "view only" badge next to a
             canvas that accepts a wall. One answer, not two. */}
-        <SpacePlannerTopBar projectId={projectId} projectName={projectName} onBack={onBack} backLabel={backLabel} isReadOnly={isReadOnly && !isDemo} />
+        <SpacePlannerTopBar projectId={projectId} projectName={projectName} onBack={onBack} backLabel={backLabel} isReadOnly={viewOnly} />
       
       <style dangerouslySetInnerHTML={{
         __html: `
@@ -366,7 +372,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
       <div className={`flex min-h-0 flex-1 relative ${isDemo ? 'pt-[96px]' : 'pt-14'}`}> {/* Padding for fixed TopBar + optional demo banner */}
         {/* Left Toolbar - Show in floor plan mode when editable, or always in demo.
             v2: ONE consolidated rail (industry-consensus 8 slots) for both roles. */}
-        {viewMode === 'floor' && (!isReadOnly || isDemo) && isEditorV2Enabled() && (
+        {viewMode === 'floor' && !viewOnly && isEditorV2Enabled() && (
           <EditorToolbar projectId={projectId} />
         )}
         {viewMode === 'floor' && (!isReadOnly || isDemo) && !isEditorV2Enabled() && (
@@ -412,7 +418,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
         {viewMode === 'floor' && isEditorV2Enabled() && (
           <main className="flex-1 overflow-hidden relative">
             {/* No PropertyInsightsPanel here: v2's LegendDock holds the area and Visning the grid, in the same corner. */}
-            <EditorCanvas isReadOnly={isReadOnly && !isDemo} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
+            {isPhone && <PhoneViewNotice />}
+            <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
           </main>
         )}
 
@@ -426,7 +433,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
                   onboarding.markStepComplete("drawRoom");
                 }
               }}
-              isReadOnly={isReadOnly && !isDemo}
+              isReadOnly={viewOnly}
               isDemo={isDemo}
               highlightedRoomIds={highlightedRoomIds}
               showPinterest={showPinterest}
@@ -488,12 +495,12 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
         {/* Objektdetaljer: one panel beside the canvas for plan, wall view and 3D. */}
         {viewMode !== 'elevation' && (
           <>
-            <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={isReadOnly && !isDemo} />
-            <WallDetailsPanel isReadOnly={isReadOnly && !isDemo} />
-            <RoomFloorPanel isReadOnly={isReadOnly && !isDemo} projectId={isDemo ? null : projectId} />
-            <OpeningDetailsPanel isReadOnly={isReadOnly && !isDemo} />
-            <MultiDetailsPanel isReadOnly={isReadOnly && !isDemo} />
-            <WorktopDetailsPanel isReadOnly={isReadOnly && !isDemo} />
+            <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={viewOnly} />
+            <WallDetailsPanel isReadOnly={viewOnly} />
+            <RoomFloorPanel isReadOnly={viewOnly} projectId={isDemo ? null : projectId} />
+            <OpeningDetailsPanel isReadOnly={viewOnly} />
+            <MultiDetailsPanel isReadOnly={viewOnly} />
+            <WorktopDetailsPanel isReadOnly={viewOnly} />
           </>
         )}
 

@@ -1,0 +1,62 @@
+import { test, expect, type Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+/**
+ * The phone looks at the drawing, never builds it (Carl 2026-10-20, granskning beslut 3):
+ * no drawing tools, a line saying what the phone can do, one finger pans, two
+ * fingers zoom, and a tap on a room opens its panel. Nothing on the plan changes.
+ */
+test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+
+type View = { zoom: number; panX: number; panY: number };
+const view = (page: Page) => page.evaluate(() => (window.__rfEditorDebug as unknown as { getView: () => View }).getView());
+
+test('a phone gets the drawing to look at, not to draw on', async ({ page }) => {
+  await openDemoPlanner(page);
+  const canvas = page.getByTestId('editor-v2-canvas');
+  await expect(canvas).toHaveAttribute('data-view-only', 'true');
+  await expect(page.getByTestId('phone-view-notice')).toContainText('Rita gör du på en dator');
+  await expect(page.getByTestId('editor-v2-toolbar')).toHaveCount(0);
+
+  const shapesBefore = await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()));
+  const box = (await canvas.boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: string, pts: [number, number][]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+
+  // One finger pans.
+  const start = await view(page);
+  await touch('touchStart', [[cx, cy]]);
+  for (let i = 1; i <= 6; i++) await touch('touchMove', [[cx + i * 10, cy + i * 5]]);
+  await touch('touchEnd', []);
+  const panned = await view(page);
+  expect(panned.panX - start.panX).toBeCloseTo(60, 0);
+  expect(panned.zoom).toBe(start.zoom);
+
+  // Two fingers zoom in.
+  await touch('touchStart', [[cx - 20, cy], [cx + 20, cy]]);
+  for (let i = 1; i <= 6; i++) await touch('touchMove', [[cx - 20 - i * 10, cy], [cx + 20 + i * 10, cy]]);
+  await touch('touchEnd', []);
+  expect((await view(page)).zoom).toBeGreaterThan(start.zoom * 2);
+
+  // A tap on a room selects it and opens its panel.
+  await page.evaluate((v) => (window.__rfEditorDebug as unknown as { setView: (v: View) => void }).setView(v), start);
+  const target = await page.evaluate(() => {
+    const d = window.__rfEditorDebug as unknown as { getView: () => View; getShapes: () => Array<{ id: string; type: string; coordinates?: { points?: { x: number; y: number }[] } }> };
+    const v = d.getView();
+    const room = d.getShapes().find((s) => s.type === 'room' && s.coordinates?.points?.length)!;
+    const pts = room.coordinates!.points!;
+    const x = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+    const y = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+    return { id: room.id, x: x * v.zoom + v.panX, y: y * v.zoom + v.panY };
+  });
+  await touch('touchStart', [[box.x + target.x, box.y + target.y]]);
+  await touch('touchEnd', []);
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug?.getSelection?.())).toEqual([target.id]);
+  await expect(page.getByTestId('room-floor-panel')).toBeVisible();
+
+  // Looking changed nothing on the plan.
+  expect(await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()))).toBe(shapesBefore);
+});

@@ -17,6 +17,7 @@ interface EditorDebug {
   getShapes: () => Array<{ id: string; type: string; area?: number }>;
   execute: (name: string, params: Record<string, unknown>) => unknown;
   setView: (v: { zoom?: number; panX?: number; panY?: number }) => void;
+  getSelection?: () => string[];
 }
 
 declare global {
@@ -92,7 +93,7 @@ export async function openDemoPlanner(
     localStorage.setItem('i18nextLng', 'sv');
   }, flag);
   await page.goto('/');
-  await page.getByText('Se demoprojekt').first().click();
+  await page.getByText('Se demoprojekt').locator('visible=true').first().click();
   await page.waitForURL(/\/projects\//);
   await dismissDemoGuide(page);
   // The URL is the stable contract — these tests are about the editor, not

@@ -27,9 +27,11 @@ interface ZoomClusterProps {
   containerSize: { width: number; height: number };
   /** The owner's drawing autosaves: say where it stands (not in the demo or read-only). */
   showSaveStatus?: boolean;
+  /** Snapping only matters to someone drawing. */
+  showSnap?: boolean;
 }
 
-export const ZoomCluster = ({ containerSize, showSaveStatus = false }: ZoomClusterProps) => {
+export const ZoomCluster = ({ containerSize, showSaveStatus = false, showSnap = true }: ZoomClusterProps) => {
   const { t } = useTranslation();
   const zoom = useFloorMapStore((s) => s.viewState.zoom);
 
@@ -62,7 +64,7 @@ export const ZoomCluster = ({ containerSize, showSaveStatus = false }: ZoomClust
   return (
     <div className="absolute bottom-4 right-20 z-30 flex items-center gap-2">
       {showSaveStatus && <SaveStatus />}
-      <SnapToggle />
+      {showSnap && <SnapToggle />}
       <div
         className="flex items-center rounded-lg border bg-white shadow-lg"
         data-testid="zoom-cluster"
