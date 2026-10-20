@@ -21,6 +21,8 @@ export interface RegionName {
   name: string;
   unnamed: boolean;
   seed?: number;
+  /** A piece cut off at a neck: the region id of the room it ran out from. */
+  cutFrom?: number;
 }
 
 export function neighbours(i: number, W: number, H: number): number[] {
@@ -401,7 +403,7 @@ export function splitAtNecks(
   // A seed in a pocket (between furniture) keeps almost nothing: then the cut is wrong, not the room.
   if (total - pieces.reduce((a, p) => a + p.length, 0) < minKeepPx) return;
   for (const piece of pieces) {
-    names.push({ name: '', unnamed: true });
+    names.push({ name: '', unnamed: true, cutFrom: id });
     for (const i of piece) label[i] = names.length;
   }
 }

@@ -26,6 +26,7 @@ Mått:
 
 | datum | commit | korpus | bilder | namn | rum, form | skräprum | dörrar | fönster | murstock | skala ej gissad |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-10-20 | namnlös yta utan väg in är inget rum (beslut C; halsen ett rum kapades vid räknas inte, fönster räknas) | alla 12 + Killinge ×3, appens väg | 15 | 115/117 | ho04: namnlöst 15,4 m² utanför huset borta (2,0 kvar); allt annat oförändrat, ho08:s hall och ho12:s trapphus kvar | 2 | 66/88, ±1 på 7/12 (oförändrat) | 74/94, ±2 på 10/12 (oförändrat) | 1/5 | 0/12 |
 | 2026-10-20 | dörrregeln i appen (beslut A, **shippad vid 7/12: undantag, skäl på kortet**) | alla 12 + Killinge ×3, appens väg (`--openings`) | 15 | 115/117 | (oförändrat) | 2 | 66/88 (75 %), ±1 på 7/12; Killinge 6/5/1 oförändrad | 74/94, ±2 på 10/12 | 1/5 | 0/12 |
 | 2026-10-20 | typstorlekar för små rum (beslut C), utan kpr | alla 12 + Killinge ×3, appens väg | 15 | 93/103 rum | ho04 Bastu 29,3 → 13,2 (+ namnlöst 15,4 utanför, bladets ram stänger in den), ho12 Förråd 16,1 → 11,6; ho01, dev och Killinge oförändrade (kpr borttagen: kapprummet är entrén, Peab 50 kvm tappade namnet) | – | 49/88, ±1 på 2/12 | 76/94, ±2 på 10/12 | 1/5 | 0/12 |
 | 2026-10-20 | `--door-rule` (beslut A, EJ i appen: grinden 8/12 missad) | alla 12 + Killinge ×3, modellens dörrar när ≥ 3 rutor | 15 | 93/103 rum | (oförändrat) | – | 65/88 (74 %), ±1 på **7/12** (ho01–04, 08–10); Killinge oförändrad (modellen ser 1/2/0 ⇒ geometrin) | 74/94, ±2 på 10/12 | 1/5 | 0/12 |

@@ -58,6 +58,8 @@ export interface SeededRoom {
   areaPx: number;
   /** The seed whose name the room carries (index into the seeds): two rooms may share a name. */
   seed?: number;
+  /** A piece cut off at a neck: the room it ran out from (index into rooms). */
+  cutFrom?: number;
 }
 
 export interface MeetLine {
@@ -68,6 +70,8 @@ export interface MeetLine {
   /** Rooms on each side: indexes into rooms, or -1 for outside. */
   a: number;
   b: number;
+  /** The neck a room was cut at, between the cut-off piece and its room: no way in of its own. */
+  neck?: boolean;
 }
 
 export interface SeededPlan {
@@ -511,7 +515,8 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     if (outline.length < 3) return;
     roomOf[id] = rooms.length;
     for (let i = 0; i < N; i++) if (mask[i] && !kept[i]) kept[i] = rooms.length + 1;
-    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area, ...(n.seed !== undefined && !n.unnamed ? { seed: n.seed } : {}) });
+    const from = n.cutFrom !== undefined ? roomOf[n.cutFrom] : -1;
+    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area, ...(n.seed !== undefined && !n.unnamed ? { seed: n.seed } : {}), ...(from >= 0 ? { cutFrom: from } : {}) });
   });
 
   // Final labels in room numbering; arms trimmed off count as no room.
@@ -540,6 +545,8 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   const shut = [...gaps.doors, ...swung.doors, ...(options.shut ?? []).map(({ box: _box, ...g }) => g)];
   const { doors, between } = doorsInWalls(glass, shut, ink, labels, W, H, met.doors);
   const windows = glass.filter((g) => !between.has(g));
+  const isNeck = (l: MeetLine) => (l.a >= 0 && rooms[l.a]?.cutFrom === l.b) || (l.b >= 0 && rooms[l.b]?.cutFrom === l.a);
+  for (const l of [...doors, ...passages]) if (isNeck(l)) l.neck = true;
   if (options.straighten ?? true) {
     // The squaring votes on each room's FLOOR (furniture filled in), not on
     // where the growth flowed: a bed is floor of the bedroom.

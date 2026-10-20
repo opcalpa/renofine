@@ -272,6 +272,11 @@ linje, i dag 1/8 dörrar, 0/7 fönster), utan att något justeras mot den.
 (`--door-rule`/`--model-doors` borta, `--openings` = appens väg). Held-out ±1 på 7/12, 66/88 dörrar, fönster 10/12, Killinge
 6/5/1 oförändrad; e2e "när modellen ser minst tre dörrar" + import-one-door 10/10 + unit 450. `furnish` rörs inte: bildvägens
 furnish (murstockar) läser inga dörrar. Snäpptapp per bild (rå → på vägg) är litet: ho03 6→5, ho06 7→6, ho07 9→7, ho12 4→2.
+**C BYGGT 20 okt (arbetshästen):** `reachedRooms` i `snapOpenings.ts` (appen + evalet). Väg in = valda dörrar + passager
++ geometrins dörrlinjer/passager UTOM halsen ett rum kapades vid (`MeetLine.neck`, ny: `splitAtNecks` märker biten
+`cutFrom`) + fönster. Mätt i steg: bara valda öppningar tog ho08:s halva hall (5,5) och ho12:s trapphus med 3 fönster
+(fönster 10 → 9/12); geometrins alla linjer räddade dem men nådde också uteytan via halsen; utan halsen + med fönster:
+**bara ho04:s 15,4 m² bort**, allt annat oförändrat (Killinge, ho08, ho12, fönster 10/12). Unit `pictureOpenings.test.ts`.
 **Ordning för arbetshästen:** A → C (mät båda på tavlan) → blind granskning ho04 "dörrarna där de sitter" → kort för "Slå ihop
 rum". Rumsväxningen ho06/ho07 (Klk/Bad, K/F) är nästa kort efter det, och tar troligen ho07 över ±1.
 ---

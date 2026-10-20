@@ -32,6 +32,8 @@ export interface DoorLine {
   y2: number;
   a: number;
   b: number;
+  /** See MeetLine.neck. */
+  neck?: boolean;
 }
 
 /**

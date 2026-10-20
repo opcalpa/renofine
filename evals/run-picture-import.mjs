@@ -32,7 +32,7 @@ import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
-import { chooseDoors, snapOpenings } from '../src/lib/rasterPlan/snapOpenings.ts';
+import { chooseDoors, reachedRooms, snapOpenings } from '../src/lib/rasterPlan/snapOpenings.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -216,6 +216,8 @@ for (const file of files) {
   const line = (l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
   let glass = picture.plan.windows.map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
   let doorLines = picture.plan.doors.map(line);
+  // Every way in the geometry saw, but the necks rooms were cut at (as the app, pictureImport.ts).
+  const geometryWays = [...picture.plan.doors, ...picture.plan.passages].filter((l) => !l.neck).map(line);
   const shutGlass = (picture.plan.shut ?? []).map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
   const planOf = () => toPlanWalls([], doorLines, picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300, [], drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...shutGlass]), glass);
   let { walls, openings } = planOf();
@@ -236,6 +238,13 @@ for (const file of files) {
     }
     ({ walls, openings } = planOf());
     console.log(`  modellens öppningar: ${a.doors.length} dörrar → ${snapped.doors.length} på vägg, ${a.windows.length} fönster → ${snapped.windows.length} på vägg`);
+  }
+  // The app's rule (beslut C 20 okt): a nameless area no door, passage or window leads into is no room.
+  const kept = reachedRooms(picture.rooms, [...doorLines, ...picture.plan.passages.map(line), ...geometryWays, ...glass]);
+  if (kept.some((x) => !x)) {
+    console.log(`  utan dörr in, borttagna: ${picture.rooms.filter((_, i) => !kept[i]).map((r) => r.m2.toFixed(1) + ' m²').join(', ')}`);
+    picture.rooms = picture.rooms.filter((_, i) => kept[i]);
+    ({ walls, openings } = planOf());
   }
   const ms = Math.round(performance.now() - t0);
   const total = picture.rooms.filter((r) => !/balkong|altan|terrass|uteplats|balcony/iu.test(r.name)).reduce((s, r) => s + r.m2, 0);

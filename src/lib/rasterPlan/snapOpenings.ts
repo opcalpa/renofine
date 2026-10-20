@@ -78,3 +78,26 @@ export function chooseDoors(rawModelDoors: number, modelDoors: SnappedOpening[],
   });
   return { doors: used, passages: open, fromModel: true };
 }
+
+/**
+ * An opening leads into a room when its middle lies this close to the room's outline: half a thick wall
+ * plus the hand's width a picture's door line sits off the wall (doorReachMm 300).
+ */
+const LEADS_IN_MM = 550;
+
+/**
+ * Whether each room is kept (beslut C 20 okt): a nameless area no opening leads into is no room (the sheet's
+ * frame closing off the yard on ho04). Pass every way in: doors, passages, and windows (a stair well with only
+ * windows is a space; ho12). Named rooms are always kept. Points and lines in mm.
+ */
+export function reachedRooms(rooms: { unnamed: boolean; points: { x: number; y: number }[] }[], openings: Line[]): boolean[] {
+  const mids = openings.map((l) => ({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2 }));
+  const near = (pts: { x: number; y: number }[], p: { x: number; y: number }) =>
+    pts.some((a, i) => {
+      const b = pts[(i + 1) % pts.length];
+      const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+      const u = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2)) : 0;
+      return Math.hypot(p.x - (a.x + dx * u), p.y - (a.y + dy * u)) <= LEADS_IN_MM;
+    });
+  return rooms.map((r) => !r.unnamed || mids.some((m) => near(r.points, m)));
+}

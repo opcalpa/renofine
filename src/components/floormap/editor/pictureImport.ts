@@ -14,7 +14,7 @@ import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, type PictureSeed, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
 import { readNamesOnPicture, readOpeningsOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
 import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
-import { chooseDoors, snapOpenings, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
+import { chooseDoors, reachedRooms, snapOpenings, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
 import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
@@ -189,7 +189,7 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   if (!picture.rooms.length) return null;
   const k = picture.scale.mmPerPx;
   const line = (l: { x1: number; y1: number; x2: number; y2: number }) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
-  const rooms = picture.rooms.map((r) => ({
+  let rooms = picture.rooms.map((r) => ({
     points: r.points,
     areaMm2: r.m2 * 1e6,
     ...(r.unnamed ? {} : { name: r.name }),
@@ -199,6 +199,8 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   let windows = picture.plan.windows.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
   let doors = picture.plan.doors.map(line);
   let passages = picture.plan.passages.map(line);
+  // Every way in the geometry saw, but the necks rooms were cut at (a leak's cut is no door into the piece).
+  const geometryWays = [...picture.plan.doors, ...picture.plan.passages].filter((l) => !l.neck).map(line);
   // A door the reader closed (its swing drawn) stands in wall the picture may leave white too.
   const shut = picture.plan.shut.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
   if (asked) {
@@ -211,7 +213,11 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     // Its doors when it sees at least three (held-out 20 okt: ±1 on 7 of 12 against 2; Killinge, where it sees 1/2/0, keeps the geometry's).
     ({ doors, passages } = chooseDoors(asked.doors.length, snapOpenings(asked.doors, walls, k, 'door'), doors, passages));
   }
-  const indoor = picture.rooms.filter((r) => roomTypeFromName(r.name) !== 'balcony');
+  // A nameless area no door, passage or window leads into is no room (beslut C 20 okt: ho04's yard inside the
+  // sheet's frame; ho12's stair well has only its windows).
+  const kept = reachedRooms(picture.rooms, [...doors, ...passages, ...geometryWays, ...windows]);
+  rooms = rooms.filter((_, i) => kept[i]);
+  const indoor = picture.rooms.filter((r, i) => kept[i] && roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
   return {
