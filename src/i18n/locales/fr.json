@@ -7175,6 +7175,13 @@
         "body": "Invitez des sous-traitants, des clients et des membres d'équipe à votre projet.\n\nContrôlez précisément ce que chaque personne peut voir et faire grâce à des permissions détaillées.",
         "tip": "Astuce : utilisez les préréglages de rôle pour définir rapidement les niveaux d'accès appropriés pour les clients et les membres de l'équipe."
       }
+    },
+    "phone": {
+      "spaceplanner": {
+        "title": "Le plan",
+        "body": "Le plan complet avec les pièces, les cotes et les portes.\n\nTouchez une pièce ou une porte pour voir ses détails : surface, sol et quantités.",
+        "tip": "Sur le téléphone, vous consultez le plan. Vous le modifiez sur un ordinateur."
+      }
     }
   },
   "materialRecipes": {

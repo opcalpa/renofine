@@ -35,7 +35,10 @@ export function LegendDock() {
       onPointerDown={(e) => e.stopPropagation()}
     >
       <div className="flex items-center gap-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-        <span className="mr-2">{t('floorLegend.title', 'Teckenförklaring')}</span>
+        {/* The title opens it too: on a phone the word is what people tap (blind review 21 okt). */}
+        <button type="button" onClick={() => setOpen((o) => !o)} className="mr-2 uppercase hover:text-gray-900" data-testid="legend-dock-title">
+          {t('floorLegend.title', 'Teckenförklaring')}
+        </button>
         {tabs.length > 1 &&
           tabs.map((tab) => (
             <button

@@ -7175,6 +7175,13 @@
         "body": "Laden Sie Unterauftragnehmer, Kunden und Teammitglieder zu Ihrem Projekt ein.\n\nSteuern Sie mit granularen Berechtigungen genau, was jede Person sehen und tun kann.",
         "tip": "Tipp: Verwenden Sie die Rollenvorlagen, um schnell passende Zugriffsebenen für Kunden gegenüber Teammitgliedern festzulegen."
       }
+    },
+    "phone": {
+      "spaceplanner": {
+        "title": "Die Zeichnung",
+        "body": "Der ganze Plan mit Räumen, Maßen und Türen.\n\nTippe auf einen Raum oder eine Tür, um Details zu sehen: Fläche, Boden und Mengen.",
+        "tip": "Auf dem Handy siehst du die Zeichnung an. Ändern kannst du sie am Computer."
+      }
     }
   },
   "materialRecipes": {

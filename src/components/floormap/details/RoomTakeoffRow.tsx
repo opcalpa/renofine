@@ -101,7 +101,7 @@ export function RoomTakeoffRow({
   };
 
   return (
-    <Row id="room-takeoff" label={t('takeoff.row', 'Mängder')} value={summary} open={open} onToggle={onToggle}>
+    <Row info id="room-takeoff" label={t('takeoff.row', 'Mängder')} value={summary} open={open} onToggle={onToggle}>
       <dl className="space-y-1 text-[12px]" data-testid="room-takeoff-lines">
         {lines.map((l, i) => (
           <div key={i} className="flex items-baseline justify-between gap-3">

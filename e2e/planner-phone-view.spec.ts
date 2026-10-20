@@ -56,6 +56,11 @@ test('a phone gets the drawing to look at, not to draw on', async ({ page }) => 
   await touch('touchEnd', []);
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug?.getSelection?.())).toEqual([target.id]);
   await expect(page.getByTestId('room-floor-panel')).toBeVisible();
+  // Read mode: a row that changes the drawing shows its value and opens nothing; quantities still open.
+  const panel = page.getByTestId('room-floor-panel');
+  await expect(panel.locator('[data-testid$="-toggle"]:disabled').first()).toBeVisible();
+  await panel.getByTestId('row-room-takeoff-toggle').tap();
+  await expect(panel.getByTestId('room-takeoff-lines')).toBeVisible();
 
   // Looking changed nothing on the plan.
   expect(await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()))).toBe(shapesBefore);

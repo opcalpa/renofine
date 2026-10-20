@@ -555,7 +555,11 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
               <button
                 type="button"
                 data-testid="room-floor-all-details"
-                onClick={() => useEditorUiStore.getState().setRoomDetailsRoomId(room.roomId!)}
+                onClick={() => {
+                  // On a phone this panel covers the screen, so it steps aside for the room's details.
+                  if (window.innerWidth < 768) useEditorUiStore.getState().setRoomPanelId(null);
+                  useEditorUiStore.getState().setRoomDetailsRoomId(room.roomId!);
+                }}
                 className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border text-sm text-gray-700 hover:bg-gray-50"
               >
                 <ListChecks className="h-4 w-4" />

@@ -4,11 +4,20 @@
  * wherever they appear.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { WALL_PAINT_CHIPS } from '../utils/roomFinish';
+
+/**
+ * A panel opened to look, not to change (a phone, a read-only share): rows show
+ * their value and open nothing, controls are greyed. Rows that only state facts
+ * (`info`: quantities, a cut list) still open.
+ */
+const PanelReadOnly = createContext(false);
+export const PanelReadOnlyProvider = PanelReadOnly.Provider;
+export const usePanelReadOnly = () => useContext(PanelReadOnly);
 
 export const Section = ({ title, children, testId }: { title: React.ReactNode; children: React.ReactNode; testId?: string }) => (
   <section className="border-b px-4 py-3.5" data-testid={testId}>
@@ -52,6 +61,7 @@ export const Row = ({
   unset,
   open,
   onToggle,
+  info,
   children,
 }: {
   id: string;
@@ -61,15 +71,20 @@ export const Row = ({
   unset?: boolean;
   open: boolean;
   onToggle: (id: string) => void;
+  /** Only states facts, so it opens in read mode too. */
+  info?: boolean;
   children: React.ReactNode;
-}) => (
-  <div data-testid={`row-${id}`} data-open={open || undefined}>
+}) => {
+  const fixed = usePanelReadOnly() && !info;
+  return (
+  <div data-testid={`row-${id}`} data-open={(open && !fixed) || undefined}>
     <button
       type="button"
-      aria-expanded={open}
+      aria-expanded={fixed ? undefined : open}
+      disabled={fixed}
       onClick={() => onToggle(id)}
       data-testid={`row-${id}-toggle`}
-      className="flex h-[42px] w-full items-center gap-3 px-4 text-left hover:bg-gray-50"
+      className="flex h-[42px] w-full items-center gap-3 px-4 text-left hover:bg-gray-50 disabled:hover:bg-transparent"
     >
       <span
         className={cn(
@@ -86,11 +101,12 @@ export const Row = ({
       >
         {value}
       </span>
-      <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform', open && 'rotate-90')} />
+      {!fixed && <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform', open && 'rotate-90')} />}
     </button>
-    {open && <div className="pb-4 pl-[46px] pr-4">{children}</div>}
+    {open && !fixed && <div className="pb-4 pl-[46px] pr-4">{children}</div>}
   </div>
-);
+  );
+};
 
 export const Chips = ({
   value,
@@ -104,6 +120,8 @@ export const Chips = ({
   testPrefix: string;
 }) => {
   const { t } = useTranslation();
+  const readOnly = usePanelReadOnly();
+  const off = disabled || readOnly;
   return (
     <div className="flex flex-wrap gap-1.5">
       {WALL_PAINT_CHIPS.map((c) => {
@@ -112,7 +130,7 @@ export const Chips = ({
           <button
             key={c.hex}
             type="button"
-            disabled={disabled}
+            disabled={off}
             onClick={() => onPick(active ? null : c.hex)}
             title={t(c.labelKey, c.fallback)}
             aria-label={t(c.labelKey, c.fallback)}
@@ -142,7 +160,10 @@ export const TextField = ({
   placeholder: string;
   onCommit: (v: string) => void;
   disabled?: boolean;
-}) => (
+}) => {
+  const readOnly = usePanelReadOnly();
+  const off = disabled || readOnly;
+  return (
   <label className="block text-[11px] font-medium text-gray-500">
     {label}
     <input
@@ -150,7 +171,7 @@ export const TextField = ({
       key={value}
       defaultValue={value}
       placeholder={placeholder}
-      disabled={disabled}
+      disabled={off}
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === 'Escape') {
@@ -166,7 +187,8 @@ export const TextField = ({
       className="mt-0.5 h-9 w-full rounded-md border bg-white px-2.5 text-sm font-normal text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:bg-gray-50"
     />
   </label>
-);
+  );
+};
 
 /** A row of mutually exclusive chips — handle style, material. */
 export const Choice = <T extends string>({
@@ -184,7 +206,10 @@ export const Choice = <T extends string>({
   onPick: (v: T) => void;
   disabled?: boolean;
   testPrefix: string;
-}) => (
+}) => {
+  const readOnly = usePanelReadOnly();
+  const off = disabled || readOnly;
+  return (
   <div className="mt-3">
     <p className="mb-1.5 text-[11px] text-gray-500">{label}</p>
     <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
@@ -194,7 +219,7 @@ export const Choice = <T extends string>({
           type="button"
           role="radio"
           aria-checked={value === o.value}
-          disabled={disabled}
+          disabled={off}
           onClick={() => value !== o.value && onPick(o.value)}
           data-testid={`${testPrefix}-${o.value}`}
           className={cn(
@@ -209,4 +234,5 @@ export const Choice = <T extends string>({
       ))}
     </div>
   </div>
-);
+  );
+};

@@ -39,7 +39,9 @@ const HEIGHTS: Record<string, number[]> = {
 const SILLS = [600, 900, 1100];
 const NICHE_DEPTHS = [60, 100, 150];
 
-const Chips = ({ values, current, onPick, disabled, testPrefix }: { values: number[]; current: number; onPick: (v: number) => void; disabled: boolean; testPrefix: string }) => (
+/** Quick sizes to pick; someone only looking has nothing to pick, so they are left out. */
+const Chips = ({ values, current, onPick, disabled, testPrefix }: { values: number[]; current: number; onPick: (v: number) => void; disabled: boolean; testPrefix: string }) =>
+  disabled ? null : (
   <div className="mt-1.5 flex flex-wrap gap-1">
     {values.map((v) => (
       <button

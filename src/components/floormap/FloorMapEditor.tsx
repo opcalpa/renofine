@@ -7,6 +7,7 @@ import { RoomFloorPanel } from "./details/RoomFloorPanel";
 import { OpeningDetailsPanel } from "./details/OpeningDetailsPanel";
 import { MultiDetailsPanel } from "./details/MultiDetailsPanel";
 import { WorktopDetailsPanel } from "./details/WorktopDetailsPanel";
+import { PanelReadOnlyProvider } from "./details/panelParts";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { supabase } from "@/integrations/supabase/client";
 import { RoomElevationView } from "./RoomElevationView";
@@ -367,14 +368,14 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
 
         {/* Objektdetaljer: one panel beside the canvas for plan, wall view and 3D. */}
         {viewMode !== 'elevation' && (
-          <>
+          <PanelReadOnlyProvider value={viewOnly}>
             <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={viewOnly} />
             <WallDetailsPanel isReadOnly={viewOnly} />
             <RoomFloorPanel isReadOnly={viewOnly} projectId={isDemo ? null : projectId} />
             <OpeningDetailsPanel isReadOnly={viewOnly} />
             <MultiDetailsPanel isReadOnly={viewOnly} />
             <WorktopDetailsPanel isReadOnly={viewOnly} />
-          </>
+          </PanelReadOnlyProvider>
         )}
 
       </div>

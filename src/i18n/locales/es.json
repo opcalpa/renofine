@@ -7175,6 +7175,13 @@
         "body": "Invite a subcontratistas, clientes y miembros del equipo a su proyecto.\n\nControle exactamente qué puede ver y hacer cada persona con permisos detallados.",
         "tip": "Consejo: use los perfiles de rol predefinidos para establecer rápidamente los niveles de acceso adecuados para clientes frente a miembros del equipo."
       }
+    },
+    "phone": {
+      "spaceplanner": {
+        "title": "El plano",
+        "body": "El plano completo con estancias, medidas y puertas.\n\nToca una estancia o una puerta para ver sus detalles: superficie, suelo y cantidades.",
+        "tip": "En el móvil miras el plano. Se cambia en un ordenador."
+      }
     }
   },
   "materialRecipes": {

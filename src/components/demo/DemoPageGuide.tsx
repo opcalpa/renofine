@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { DemoViewRole } from "@/hooks/useDemoPreferences";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const SESSION_KEY = "demo-page-guide-seen";
 
@@ -37,6 +38,7 @@ export function DemoPageGuide({ pageKey, role }: DemoPageGuideProps) {
   const { t } = useTranslation();
   const compositeKey = `${role}-${pageKey}`;
   const [open, setOpen] = useState(false);
+  const isPhone = useIsMobile();
 
   useEffect(() => {
     if (!role) return;
@@ -48,9 +50,11 @@ export function DemoPageGuide({ pageKey, role }: DemoPageGuideProps) {
 
   if (!role || !open) return null;
 
-  const titleKey = `demoGuide.${role}.${pageKey}.title`;
-  const bodyKey = `demoGuide.${role}.${pageKey}.body`;
-  const tipKey = `demoGuide.${role}.${pageKey}.tip`;
+  // A page that works differently on a phone (the drawing: look, don't draw) has its own words there.
+  const base = isPhone && t(`demoGuide.phone.${pageKey}.body`, "") ? `demoGuide.phone.${pageKey}` : `demoGuide.${role}.${pageKey}`;
+  const titleKey = `${base}.title`;
+  const bodyKey = `${base}.body`;
+  const tipKey = `${base}.tip`;
 
   const title = t(titleKey, "");
   const body = t(bodyKey, "");

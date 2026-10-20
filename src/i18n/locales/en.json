@@ -7083,6 +7083,13 @@
         "body": "Invite subcontractors, clients, and team members to your project.\n\nControl exactly what each person can see and do with granular permissions.",
         "tip": "Tip: Use the role presets to quickly set appropriate access levels for clients vs. team members."
       }
+    },
+    "phone": {
+      "spaceplanner": {
+        "title": "The drawing",
+        "body": "The whole plan with rooms, measurements and doors.\n\nTap a room or a door to see its details: area, floor and quantities.",
+        "tip": "On a phone you look at the drawing. You change it on a computer."
+      }
     }
   },
   "materialRecipes": {

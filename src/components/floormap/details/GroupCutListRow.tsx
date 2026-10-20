@@ -49,12 +49,13 @@ export function GroupCutListRows({
 
   return (
     <>
-      <Row id="group-outer" label={t('groupCutList.outer', 'Yttermått')} value={outer} open={openId === 'group-outer'} onToggle={toggle}>
+      <Row info id="group-outer" label={t('groupCutList.outer', 'Yttermått')} value={outer} open={openId === 'group-outer'} onToggle={toggle}>
         <p className="text-[12px] text-gray-600">
           {t('groupCutList.outerHelp', 'Bredd × djup × höjd över alla delar. Underkant {{mm}} mm från golvet.', { mm: mm(list.bottomMM) })}
         </p>
       </Row>
       <Row
+        info
         id="group-cut-list"
         label={t('groupCutList.row', 'Kaplista')}
         value={t('groupCutList.count', '{{count}} skivor', { count: list.boardCount })}
