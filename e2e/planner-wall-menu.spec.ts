@@ -35,6 +35,8 @@ test('högerklick på en vägg sätter in ett fönster, och Byt mot gör det til
   await page.getByTestId('context-insert-window').click();
   const window_ = await page.evaluate((wall) => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'opening' && s.parentWallId === wall)?.id ?? null, wall);
   expect(window_).toBeTruthy();
+  // The width field says what it is (blind review: an unlabelled number was missed until a drag).
+  await expect(page.getByTestId('selection-toolbar')).toContainText('Bredd');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/wall-menu-window.png` });
   const width = await page.evaluate((id) => window.__rfEditorDebug!.getShapes().find((s) => s.id === id)!.metadata!.widthMM as number, window_!);
 
@@ -50,4 +52,6 @@ test('högerklick på en vägg sätter in ett fönster, och Byt mot gör det til
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/wall-menu-mirror.png` });
   expect(mirror.gone).toBe(true);
   expect(mirror.width).toBe(width);
+  // The row names what took the window's place.
+  await expect(page.getByTestId('object-name')).toHaveText('Spegel');
 });

@@ -1751,6 +1751,7 @@
     "roomPlacedAdjust": "\"{{name}}\" ist platziert — ziehen Sie die Ecken, um die Abmessungen anzupassen",
     "selection": {
       "thicknessShort": "Thickness",
+      "widthShort": "Breite",
       "heightShort": "Height",
       "hide": "Hide on the plan (⌘⇧H). Still counts in quantities and the quote.",
       "rotate90": "90° drehen",

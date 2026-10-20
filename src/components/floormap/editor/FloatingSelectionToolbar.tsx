@@ -171,6 +171,7 @@ const OpeningWidthInput = ({ opening }: { opening: FloorMapShape }) => {
       className="flex items-center gap-1 pl-1.5 pr-2 text-xs text-gray-500"
       title={t('floormap.selection.openingWidth', 'Öppningens bredd (mm)')}
     >
+      <span className="text-gray-500">{t('floormap.selection.widthShort', 'Bredd')}</span>
       <input
         type="number"
         className="h-7 w-16 rounded-md border px-1.5 text-right text-xs text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"

@@ -324,9 +324,18 @@ export const ObjectFinishInput = ({ shape, className = 'w-28' }: { shape: FloorM
 
 /** Everything the selection row offers for ONE selected library object. */
 export const ObjectInputs = ({ shape }: { shape: FloorMapShape }) => {
-  const isCustom = getObjectDef(shape)?.category === 'custom';
+  const { t } = useTranslation();
+  const def = getObjectDef(shape);
+  const isCustom = def?.category === 'custom';
+  // The row says what is selected: a mirror swapped in for a window otherwise shows only numbers.
+  const label = !isCustom && def ? (shape.name?.trim() && shape.name.trim() !== def.name ? shape.name.trim() : t(def.nameKey, def.name)) : null;
   return (
     <>
+      {label && (
+        <span className="max-w-[10rem] truncate pl-2 pr-1 text-xs font-medium text-gray-700" data-testid="object-name">
+          {label}
+        </span>
+      )}
       <div className="flex items-center gap-1 pl-1.5 pr-1 text-xs text-gray-500">
         {isCustom && <CustomNameAndSize shape={shape} />}
         <HeightAndElevation shape={shape} labelled={!isCustom} />

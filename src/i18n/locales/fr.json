@@ -1751,6 +1751,7 @@
     "roomPlacedAdjust": "« {{name}} » est placée — faites glisser les coins pour ajuster les dimensions",
     "selection": {
       "thicknessShort": "Thickness",
+      "widthShort": "Largeur",
       "heightShort": "Height",
       "hide": "Hide on the plan (⌘⇧H). Still counts in quantities and the quote.",
       "rotate90": "Pivoter de 90°",

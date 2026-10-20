@@ -66,8 +66,9 @@ användarsidan: tjockleksändring på vägg med rum på en sida växer utåt (`g
 med tjocklekar under 2× isär får loppets längdvägda median (`evenRuns`), slår till på 2 lopp i säljplanerna (09, 10),
 tvillingen 52/53 och säljplanernas fingeravtryck oförändrade. Carls fall med tre tjocklekar är troligen bitar linjerade
 mot ytan med förskjutna mittlinjer, som regeln inte fångar: kräver hans plan. **Blind granskning (1–5):** mål nått på alla
-fem delar; rättat: Shift syntes inte, spegeln fanns bara i högerklick. Kvar ur granskningen: dörrens breddfält syns först
-efter ett drag, spegelns verktygsrad säger inte "Spegel", hjälptexten säger "Ritning" men menyn "Planritning".
+fem delar; rättat: Shift syntes inte, spegeln fanns bara i högerklick. Kvar ur granskningen, rättat 20 okt: breddfältet
+säger "Bredd", ett biblioteksobjekts verktygsrad börjar med objektets namn ("Spegel"). "Ritning"/"Planritning" ej ändrat:
+fliken och tipset säger båda "Ritning", planerarens egen rubrik "Planritning"; oklart vilken text granskaren menade.
 **Kvar:** 7 (rum som följer fel väggar) väntar på Carls repro.
 ---
 id: picture-import-held-out-scoreboard-2026-10-19

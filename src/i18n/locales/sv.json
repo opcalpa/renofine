@@ -2351,6 +2351,7 @@
     "roomPlacedAdjust": "\"{{name}}\" är utplacerat — dra i hörnen för att justera måtten",
     "selection": {
       "thicknessShort": "Tjocklek",
+      "widthShort": "Bredd",
       "heightShort": "Höjd",
       "hide": "Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.",
       "rotate90": "Rotera 90°",
