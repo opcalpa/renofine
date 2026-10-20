@@ -418,7 +418,9 @@ export function buildObjectShape(
     color: 'transparent',
     strokeWidth: 2,
     name: def.name,
-    objectCategory: def.category,
+    // v2 stores the library category here; the field is typed for v1's wall-view
+    // categories until v1 goes (granskning beslut 3).
+    objectCategory: def.category as unknown as FloorMapShape['objectCategory'],
     rotation,
     zIndex,
     ...(wallRelative ? { wallRelative } : {}),

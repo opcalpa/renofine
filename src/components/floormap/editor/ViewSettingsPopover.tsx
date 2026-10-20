@@ -25,6 +25,7 @@ import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useMeasurement } from '@/contexts/MeasurementContext';
 import { useFloorMapStore } from '../store';
+import type { Unit as DisplayUnit } from '../utils/formatting';
 import { useEditorUiStore } from './state/uiStore';
 
 const GRID_INTERVAL_OPTIONS = [
@@ -39,6 +40,9 @@ const GRID_INTERVAL_OPTIONS = [
 export const ViewSettingsPopover = () => {
   const { t } = useTranslation();
   const { units: systemUnits } = useMeasurement();
+  // The display-unit setting knows mm/cm/m only; imperial lengths follow the
+  // measurement system instead, so inch/ft/yd buttons here would do nothing.
+  const displayUnits = systemUnits.filter((u): u is DisplayUnit => u === 'mm' || u === 'cm' || u === 'm');
   const {
     projectSettings,
     toggleGrid,
@@ -163,26 +167,30 @@ export const ViewSettingsPopover = () => {
             />
           </div>
 
-          <Separator />
+          {displayUnits.length > 0 && (
+            <>
+              <Separator />
 
-          <div className="flex items-center justify-between gap-3">
-            <Label className="text-sm font-normal">
-              {t('canvas.displayUnit', 'Enhet')}
-            </Label>
-            <div className="flex gap-1">
-              {systemUnits.map((unit) => (
-                <Button
-                  key={unit}
-                  variant={projectSettings.unit === unit ? 'default' : 'outline'}
-                  size="sm"
-                  className="h-7 px-2.5 text-xs"
-                  onClick={() => setUnit(unit)}
-                >
-                  {unit}
-                </Button>
-              ))}
-            </div>
-          </div>
+              <div className="flex items-center justify-between gap-3">
+                <Label className="text-sm font-normal">
+                  {t('canvas.displayUnit', 'Enhet')}
+                </Label>
+                <div className="flex gap-1">
+                  {displayUnits.map((unit) => (
+                    <Button
+                      key={unit}
+                      variant={projectSettings.unit === unit ? 'default' : 'outline'}
+                      size="sm"
+                      className="h-7 px-2.5 text-xs"
+                      onClick={() => setUnit(unit)}
+                    >
+                      {unit}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
         </div>
         <Separator className="my-3" />
         <button

@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "typecheck:strict": "bash scripts/typecheck-strict.sh",
+    "typecheck:baseline": "tsc --noEmit -p tsconfig.app.json | node scripts/typecheck-ratchet.mjs --update",
     "test:e2e": "npx playwright test",
     "test:golden": "npx playwright test e2e/planner-first-click.spec.ts e2e/planner-duplicate-beside.spec.ts e2e/planner-palette-drop.spec.ts e2e/planner-save-drawing.spec.ts e2e/planner-demo-draft.spec.ts e2e/floorplanner.spec.ts --project=chromium --workers=1",
     "test:e2e:ui": "npx playwright test --ui",

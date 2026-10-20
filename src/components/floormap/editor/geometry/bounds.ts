@@ -24,7 +24,7 @@ export function shapeBounds(shape: FloorMapShape): Bounds | null {
     const b = objectBounds(shape);
     if (b) return b;
   }
-  const c = shape.coordinates as Record<string, unknown>;
+  const c = shape.coordinates as unknown as Record<string, unknown>;
   if (!c) return null;
   if ('x1' in c) {
     const lc = shape.coordinates as LineCoordinates;
@@ -95,7 +95,7 @@ export function mapShapePoints(
   shape: FloorMapShape,
   fn: (p: Point) => Point
 ): Partial<FloorMapShape> {
-  const c = shape.coordinates as Record<string, unknown>;
+  const c = shape.coordinates as unknown as Record<string, unknown>;
   if (!c) return {};
   if ('x1' in c) {
     const lc = shape.coordinates as LineCoordinates;

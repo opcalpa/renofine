@@ -7,6 +7,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useMeasurement } from "@/contexts/MeasurementContext";
+import type { Unit as DisplayUnit } from "./utils/formatting";
 import { Settings, Grid3x3, Ruler, Magnet, Maximize2, Layers } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,7 +39,9 @@ const WALL_HEIGHT_KEY = "admin_wallHeight";
 
 export const CanvasSettingsPopover = () => {
   const { t } = useTranslation();
-  const { system, units: systemUnits } = useMeasurement();
+  const { system, units: allUnits } = useMeasurement();
+  // The display-unit setting knows mm/cm/m only (utils/formatting Unit).
+  const systemUnits = allUnits.filter((u): u is DisplayUnit => u === 'mm' || u === 'cm' || u === 'm');
   const {
     projectSettings,
     setScale,

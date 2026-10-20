@@ -1,9 +1,11 @@
 import { createContext, useContext, ReactNode } from "react";
 import { useMeasurementSystem } from "@/hooks/useMeasurementSystem";
-import type { MeasurementSystem } from "@/components/floormap/types";
+import type { MeasurementSystem, Unit } from "@/components/floormap/types";
 
 interface MeasurementContextValue {
   system: MeasurementSystem;
+  /** The length units this system offers (mm/cm/m or inch/ft/yd). */
+  units: Unit[];
   isImperial: boolean;
   updateSystem: (s: MeasurementSystem) => Promise<void>;
   fmtLength: (mm: number) => string;
@@ -36,6 +38,7 @@ export function useMeasurement(): MeasurementContextValue {
   // Fallback for components outside provider
   return {
     system: "metric",
+    units: ["mm", "cm", "m"],
     isImperial: false,
     updateSystem: async () => {},
     fmtLength: (mm) => {

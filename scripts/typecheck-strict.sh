@@ -28,5 +28,7 @@ if [ -n "$FATAL" ]; then
   exit 1
 fi
 
-echo "✅ No fatal TypeScript errors. (Non-fatal type errors may exist — not blocking.)"
+# Ratchet: the other errors may not grow per directory, and editor/,
+# lib/vectorPlan, lib/rasterPlan stay at zero (scripts/typecheck-ratchet.mjs).
+echo "$OUT" | node scripts/typecheck-ratchet.mjs || exit 1
 exit 0

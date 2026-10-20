@@ -64,7 +64,7 @@ export async function createRoomItemForPlacedShape(
   shapes: FloorMapShape[],
   projectId: string,
   roomId: string,
-  shape: { id: string; name?: string; metadata?: { unifiedObjectId?: unknown } },
+  shape: { id: string; name?: string; metadata?: Record<string, unknown> },
   category: string = 'electrical'
 ): Promise<void> {
   await saveShapesForPlan(planId, shapes);

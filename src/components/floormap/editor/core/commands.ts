@@ -111,7 +111,7 @@ function slideOpening(shape: FloorMapShape, dx: number, dy: number, shapes: Floo
 }
 
 function translateCoordinates(shape: FloorMapShape, dx: number, dy: number): Partial<FloorMapShape> {
-  const c = shape.coordinates as Record<string, unknown>;
+  const c = shape.coordinates as unknown as Record<string, unknown>;
   if ('x1' in c) {
     const lc = shape.coordinates as LineCoordinates;
     return { coordinates: { x1: lc.x1 + dx, y1: lc.y1 + dy, x2: lc.x2 + dx, y2: lc.y2 + dy } };
