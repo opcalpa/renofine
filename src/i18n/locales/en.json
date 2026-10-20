@@ -3054,7 +3054,12 @@
       "imageUnlock": "Unlock",
       "imageLock": "Lock",
       "imageUnlockHint": "Unlock to move the picture and change its size",
-      "imageLockHint": "Lock the picture so you can draw on top without moving it"
+      "imageLockHint": "Lock the picture so you can draw on top without moving it",
+      "partitionStep": "Partition",
+      "wallNotPartition": "Ordinary wall",
+      "wallNotPartitionHint": "Divides the room in two where it runs wall to wall",
+      "wallPartition": "Partition, e.g. a shower wall",
+      "wallPartitionHint": "Stands in the room but does not divide it"
     },
     "view2d": "2D",
     "viewSettings": "View",
@@ -3550,8 +3555,9 @@
     },
     "doorway": {
       "step": "Opening parts the room",
-      "done": "The {{width}} mm opening parts the room in two.",
-      "oneRoom": "Make it one room"
+      "done": "The wall leaves an opening of {{width}} mm, so the room is divided in two there.",
+      "oneRoom": "Make it one room",
+      "doneHint": "A shower wall or a half wall should not divide the room: make it one room."
     },
     "importChecks": {
       "step": "Fix the import",
@@ -9968,7 +9974,7 @@
     "tiles": "Tiles from the floor up to {{mm}} mm, on this side of the wall",
     "upper": "{{n}} wall cabinets at their drawn size and height",
     "lower": "{{base}} base cabinets and {{tall}} tall cabinets at their drawn size",
-    "lowerHint": "The wall already has {{n}} things on the floor. Where the drawing has a cabinet, what stands there takes the drawing's size and kind; nothing is doubled.",
+    "lowerHint": "{{n}} things already stand along the wall. Where the drawing has a cabinet, what stands there gets the drawing's size and kind; nothing is added twice.",
     "empty": "The view has no tiles or cabinets that can be read.",
     "apply": "Put on the wall",
     "undo": "Wall from drawing",
@@ -9980,12 +9986,18 @@
     "vanityRow": "{{n}} vanity unit at its drawn size",
     "doneObjects": "{{n}} objects",
     "partialTiles": "Tiles covering only part of the wall ({{share}} %) are not added, because tiles here always run the whole wall. Add them by hand if needed.",
-    "outcomeNew": "{{n}} new",
-    "outcomeChanged": "{{n}} got the drawing's size",
-    "outcomeSame": "{{n}} already matched",
-    "outcomeRemoved": "{{n}} removed, not in this view",
-    "outcomeKept": "{{n}} you changed yourself stay",
-    "ownChanges": "You have moved or changed {{n}} cabinets an earlier view put here yourself. They stay as you made them."
+    "ownChanges": "You have moved or changed {{n}} cabinets an earlier view put here yourself. They stay as you made them.",
+    "outcomeNew_one": "{{count}} new",
+    "outcomeNew_other": "{{count}} new",
+    "outcomeChanged_one": "{{count}} got the drawing's size",
+    "outcomeChanged_other": "{{count}} got the drawing's size",
+    "outcomeSame_one": "{{count}} already matched",
+    "outcomeSame_other": "{{count}} already matched",
+    "outcomeRemoved_one": "{{count}} removed, not in this view",
+    "outcomeRemoved_other": "{{count}} removed, not in this view",
+    "outcomeKept_one": "{{count}} you changed yourself stays",
+    "outcomeKept_other": "{{count}} you changed yourself stay",
+    "doneNothing": "The wall already matches the drawing"
   },
   "roomTypes": {
     "row": "Room type",

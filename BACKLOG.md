@@ -14,6 +14,32 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 
+id: blind-review-twin-partition-2026-10-20
+status: todo
+priority: P2
+tags: [floorplanner, ux, blind-granskning, pelare-basal]
+created: 2026-10-20
+---
+## Kvar efter blind granskning av tvillingen, skiljeväggen och Slå ihop (20 okt em)
+
+Mål nått på alla tre önskningarna. Rättat direkt: Skiljevägg i väggtypsmenyn ("Skiljevägg, t.ex. duschvägg · Står i
+rummet men delar det inte"), toasten för dörrbreda glapp säger "Väggen lämnar en öppning på 1 425 mm, så rummet delas i
+två där" + "En duschvägg eller halvvägg ska inte dela rummet" och står 20 s (missades tre gånger på 8 s), väggvyns
+toast räknar bara det som lades in eller ändrades ("Väggen stämmer redan med ritningen" när inget ändrades) med rätt
+böjning ("1 borttaget"), "Längs väggen står redan N saker". Kvar:
+1. **Väggvyn föreslår fel vägg**: KÖK väster 4 000 mm ("skiljer 12 %") före SOVRUM norr 3 500 som vyn är ritad för
+   (lika bred). Kolla rangordningen i väggvalet: exakt bredd före rumsnamn? Hör till `import-elevation-pass-2`.
+2. **"Skapa ny plan" i demot ger "Fel vid skapande av plan"** för en gäst. Antingen tillåt en lokal plan i demot eller
+   säg varför det inte går (konto).
+3. **Slå ihop kräver Shift-klick**: en dragmarkering runt två rum tar med väggarna (9 markerade) och ger inget val.
+   Låt dragmarkeringen erbjuda "Slå ihop rummen" när den innehåller precis två rum (väggarna emellan räknas inte).
+4. **Måtten längs den borttagna väggen ligger kvar** efter Slå ihop (2 600 och 2 681 mm under det sammanslagna rummet).
+5. **Rumsnamnet hamnar över en skiljevägg** (etiketten i rummets mittpunkt): flytta etiketten till största fria ytan.
+6. Efter radering av en vägg som delade ett rum låg en blek streckad linje kvar tills rummen slogs ihop; objekträknaren
+   visade 31 i stället för 30. Kan vara en kvarlämnad rumsgräns från dörrglapps-regeln: repro behövs.
+7. Gästen fick engelska vid första laddningen (svenska vid andra): samma som punkt 4 i `import-first-visit-friction`.
+
+---
 id: sheet-misread-08-as-elevations-2026-10-20
 status: todo
 priority: P1

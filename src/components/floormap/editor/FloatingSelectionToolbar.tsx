@@ -70,6 +70,7 @@ import { ObjectInputs } from './objects/ObjectInputs';
 import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { MergeRoomsAction } from './MergeRoomsAction';
+import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
 
 /**
  * The room a wall belongs to: probe just inside the wall on both sides of
@@ -496,6 +497,7 @@ const WALL_THICKNESS_PRESETS = [
 const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
   const { t } = useTranslation();
   const ids = walls.map((w) => w.id);
+  const allPartitions = walls.every((w) => wallKindOf(w) === 'partition');
 
   const commonThickness = walls.every((w) => (w.thicknessMM ?? 150) === (walls[0].thicknessMM ?? 150))
     ? (walls[0].thicknessMM ?? 150)
@@ -556,7 +558,7 @@ const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
             <Columns3 className="h-4 w-4" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-44">
+        <DropdownMenuContent align="start" className="w-64">
           <DropdownMenuLabel>{t('floormap.selection.wallType', 'Väggtyp')}</DropdownMenuLabel>
           {WALL_THICKNESS_PRESETS.map((p) => (
             <DropdownMenuItem
@@ -570,6 +572,30 @@ const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
               <span className="ml-auto text-muted-foreground">{p.mm} mm</span>
             </DropdownMenuItem>
           ))}
+          <DropdownMenuSeparator />
+          {/* Blind review 20 okt: a shower wall was looked for here, not in Väggdetaljer. */}
+          <DropdownMenuItem
+            data-testid="wall-type-partition"
+            onClick={() =>
+              execute('shapes.update', {
+                label: t('floormap.selection.partitionStep', 'Skiljevägg'),
+                changes: walls.map((w) => ({ id: w.id, updates: wallKindUpdates(w, allPartitions ? 'wall' : 'partition') })),
+              })
+            }
+          >
+            <span className="flex min-w-0 flex-col whitespace-normal">
+              <span>
+                {allPartitions
+                  ? t('floormap.selection.wallNotPartition', 'Vanlig vägg')
+                  : t('floormap.selection.wallPartition', 'Skiljevägg, t.ex. duschvägg')}
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                {allPartitions
+                  ? t('floormap.selection.wallNotPartitionHint', 'Delar rummet i två där den går från vägg till vägg')
+                  : t('floormap.selection.wallPartitionHint', 'Står i rummet men delar det inte')}
+              </span>
+            </span>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <label

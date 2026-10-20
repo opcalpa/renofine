@@ -128,18 +128,22 @@ export function ElevationImportDialog({
     // What the view did to what stood there, said in counts (the living twin's four outcomes).
     const changed = landing.update.length - (landing.same ?? 0);
     const outcome = [
-      landing.add.length ? t('elevationImport.outcomeNew', '{{n}} nya', { n: landing.add.length }) : null,
-      changed ? t('elevationImport.outcomeChanged', '{{n}} fick ritningens mått', { n: changed }) : null,
-      landing.same ? t('elevationImport.outcomeSame', '{{n}} stämde redan', { n: landing.same }) : null,
-      landing.remove?.length ? t('elevationImport.outcomeRemoved', '{{n}} borttagna, finns inte i den här vyn', { n: landing.remove.length }) : null,
-      landing.kept?.length ? t('elevationImport.outcomeKept', '{{n}} du ändrat själv står kvar', { n: landing.kept.length }) : null,
+      landing.add.length ? t('elevationImport.outcomeNew', '{{count}} nya', { count: landing.add.length }) : null,
+      changed ? t('elevationImport.outcomeChanged', '{{count}} fick ritningens mått', { count: changed }) : null,
+      landing.same ? t('elevationImport.outcomeSame', '{{count}} stämde redan', { count: landing.same }) : null,
+      landing.remove?.length ? t('elevationImport.outcomeRemoved', '{{count}} borttagna, finns inte i den här vyn', { count: landing.remove.length }) : null,
+      landing.kept?.length ? t('elevationImport.outcomeKept', '{{count}} som du ändrat själv står kvar', { count: landing.kept.length }) : null,
+    ].filter(Boolean);
+    // The headline counts what the view put in or changed, not what already stood as drawn (blind review 20 okt).
+    const placed = landing.add.length + changed;
+    const what = [
+      tiles && tileMm ? t('elevationImport.doneTiles', 'kakel till {{mm}} mm', { mm: mmText(tileMm) }) : null,
+      placed ? t('elevationImport.doneObjects', '{{n}} objekt', { n: placed }) : null,
     ].filter(Boolean);
     toast.success(
-      t('elevationImport.done', 'Väggen har fått {{what}} ur ritningen', {
-        what: [tiles && tileMm ? t('elevationImport.doneTiles', 'kakel till {{mm}} mm', { mm: mmText(tileMm) }) : null, cabinets.length ? t('elevationImport.doneObjects', '{{n}} objekt', { n: cabinets.length }) : null]
-          .filter(Boolean)
-          .join(t('elevationImport.and', ' och ')),
-      }),
+      what.length
+        ? t('elevationImport.done', 'Väggen har fått {{what}} ur ritningen', { what: what.join(t('elevationImport.and', ' och ')) })
+        : t('elevationImport.doneNothing', 'Väggen stämmer redan med ritningen'),
       outcome.length && (landing.update.length || landing.remove?.length || landing.kept?.length) ? { description: outcome.join(', ') } : undefined,
     );
     onClose();
@@ -236,7 +240,7 @@ export function ElevationImportDialog({
                       </span>
                       {standingOnWall > 0 && (
                         <span className="text-xs text-muted-foreground">
-                          {t('elevationImport.lowerHint', 'Väggen har redan {{n}} saker på golvet. Där ritningen har ett skåp byts det som står där mot ritningens mått och sort, inget läggs dubbelt.', { n: standingOnWall })}
+                          {t('elevationImport.lowerHint', 'Längs väggen står redan {{n}} saker. Där ritningen har ett skåp får det som står där ritningens mått och sort, inget läggs dubbelt.', { n: standingOnWall })}
                         </span>
                       )}
                     </span>

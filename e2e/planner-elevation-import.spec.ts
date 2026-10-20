@@ -124,5 +124,5 @@ test('the next revision of the same wall view: what it no longer draws goes, wha
   }
   expect(await cabinets('base_cabinet')).toBe(3);
   expect(await cabinets('wall_cabinet')).toBe(3);
-  await expect(page.getByText('2 borttagna, finns inte i den här vyn')).toBeVisible();
+  await expect(page.getByText('2 borttagna, finns inte i den här vyn', { exact: false })).toBeVisible();
 });

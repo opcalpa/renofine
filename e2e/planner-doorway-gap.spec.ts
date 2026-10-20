@@ -59,7 +59,7 @@ test('en vägg som slutar en dörrbredd från motstående vägg delar rummet, oc
   await drawRoomAndPartWall(page, 900);
   await expect.poll(() => rooms(page)).toBe(2);
   expect(await boundaries(page)).toBe(1);
-  await expect(page.getByText(/delar rummet i två/)).toBeVisible();
+  await expect(page.getByText(/rummet delas i två/)).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/doorway-gap.png` });
   const walls = await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall' && !s.metadata?.wallKind).length);
   // Also after the new room was named (a step of its own), the button takes exactly the boundary away.

@@ -2413,7 +2413,12 @@
       "imageUnlock": "Lås upp",
       "imageLock": "Lås fast",
       "imageUnlockHint": "Lås upp så kan du flytta bilden och ändra storleken",
-      "imageLockHint": "Lås fast bilden så du kan rita ovanpå utan att flytta den"
+      "imageLockHint": "Lås fast bilden så du kan rita ovanpå utan att flytta den",
+      "partitionStep": "Skiljevägg",
+      "wallNotPartition": "Vanlig vägg",
+      "wallNotPartitionHint": "Delar rummet i två där den går från vägg till vägg",
+      "wallPartition": "Skiljevägg, t.ex. duschvägg",
+      "wallPartitionHint": "Står i rummet men delar det inte"
     },
     "view2d": "2D",
     "viewSettings": "Visning",
@@ -2909,8 +2914,9 @@
     },
     "doorway": {
       "step": "Öppning delar rummet",
-      "done": "Öppningen på {{width}} mm delar rummet i två.",
-      "oneRoom": "Gör det till ett rum"
+      "done": "Väggen lämnar en öppning på {{width}} mm, så rummet delas i två där.",
+      "oneRoom": "Gör det till ett rum",
+      "doneHint": "En duschvägg eller halvvägg ska inte dela rummet: gör det till ett rum."
     },
     "importChecks": {
       "step": "Rätta importen",
@@ -9968,7 +9974,7 @@
     "tiles": "Kakel från golvet till {{mm}} mm, på den här sidan av väggen",
     "upper": "{{n}} överskåp i ritad storlek och höjd",
     "lower": "{{base}} underskåp och {{tall}} högskåp i ritad storlek",
-    "lowerHint": "Väggen har redan {{n}} saker på golvet. Där ritningen har ett skåp byts det som står där mot ritningens mått och sort, inget läggs dubbelt.",
+    "lowerHint": "Längs väggen står redan {{n}} saker. Där ritningen har ett skåp får det som står där ritningens mått och sort, inget läggs dubbelt.",
     "empty": "Vyn har inget kakel och inga skåp som går att läsa.",
     "apply": "Lägg på väggen",
     "undo": "Vägg ur ritning",
@@ -9980,12 +9986,18 @@
     "vanityRow": "{{n}} kommod i ritad storlek",
     "doneObjects": "{{n}} objekt",
     "partialTiles": "Kaklet som bara täcker en del av väggen ({{share}} %) läggs inte in, eftersom kakel här alltid går längs hela väggen. Lägg det för hand om det behövs.",
-    "outcomeNew": "{{n}} nya",
-    "outcomeChanged": "{{n}} fick ritningens mått",
-    "outcomeSame": "{{n}} stämde redan",
-    "outcomeRemoved": "{{n}} borttagna, finns inte i den här vyn",
-    "outcomeKept": "{{n}} du ändrat själv står kvar",
-    "ownChanges": "Du har själv flyttat eller ändrat {{n}} skåp som en tidigare vy lade här. De står kvar som du gjorde dem."
+    "ownChanges": "Du har själv flyttat eller ändrat {{n}} skåp som en tidigare vy lade här. De står kvar som du gjorde dem.",
+    "outcomeNew_one": "{{count}} nytt",
+    "outcomeNew_other": "{{count}} nya",
+    "outcomeChanged_one": "{{count}} fick ritningens mått",
+    "outcomeChanged_other": "{{count}} fick ritningens mått",
+    "outcomeSame_one": "{{count}} stämde redan",
+    "outcomeSame_other": "{{count}} stämde redan",
+    "outcomeRemoved_one": "{{count}} borttaget, finns inte i den här vyn",
+    "outcomeRemoved_other": "{{count}} borttagna, finns inte i den här vyn",
+    "outcomeKept_one": "{{count}} som du ändrat själv står kvar",
+    "outcomeKept_other": "{{count}} som du ändrat själv står kvar",
+    "doneNothing": "Väggen stämmer redan med ritningen"
   },
   "roomTypes": {
     "row": "Rumstyp",

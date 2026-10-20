@@ -79,12 +79,11 @@ test('en vägg som görs till skiljevägg (duschvägg) delar inte rummet: två r
     const walls = window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall');
     return walls[walls.length - 1].id;
   });
-  // The same update Väggdetaljer → Sort → Skiljevägg makes (wallKindUpdates; unit partitionWall.test.ts).
-  await page.evaluate((id) => {
-    const d = window.__rfEditorDebug!;
-    const w = d.getShapes().find((s) => s.id === id)!;
-    d.execute('shape.update', { id, updates: { metadata: { ...w.metadata, wallKind: 'partition' } } });
-  }, mid);
+  // Where the blind review looked for it: the wall's type menu in the bar over a selected wall.
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), mid);
+  await page.getByTestId('wall-preset').click();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/wall-type-menu.png` });
+  await page.getByTestId('wall-type-partition').click();
   await expect.poll(async () => (await rooms(page)).length).toBe(1);
   expect(await page.evaluate((id) => window.__rfEditorDebug!.getShapes().some((s) => s.id === id), mid)).toBe(true);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/partition.png` });

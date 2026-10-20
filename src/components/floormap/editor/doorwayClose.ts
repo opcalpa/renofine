@@ -44,7 +44,12 @@ export function closeDoorways(drawn: FloorMapShape[]): void {
     if (left.length) execute('shape.delete', { ids: left, confirmed: true });
   };
   toast.success(
-    t('floormap.doorway.done', 'Öppningen på {{width}} mm delar rummet i två.', { width: kept[0].toLocaleString('sv-SE') }),
-    { action: { label: t('floormap.doorway.oneRoom', 'Gör det till ett rum'), onClick: oneRoom }, duration: 8000 }
+    t('floormap.doorway.done', 'Väggen lämnar en öppning på {{width}} mm, så rummet delas i två där.', { width: kept[0].toLocaleString('sv-SE') }),
+    {
+      description: t('floormap.doorway.doneHint', 'En duschvägg eller halvvägg ska inte dela rummet: gör det till ett rum.'),
+      action: { label: t('floormap.doorway.oneRoom', 'Gör det till ett rum'), onClick: oneRoom },
+      // Blind review 20 okt: missed three times at 8 s.
+      duration: 20000,
+    }
   );
 }
