@@ -298,12 +298,28 @@ linje, i dag 1/8 dörrar, 0/7 fönster), utan att något justeras mot den.
 **A BYGGT 20 okt (arbetshästen):** `chooseDoors` i `rasterPlan/snapOpenings.ts`, delad av `pictureImport.ts` och evalet
 (`--door-rule`/`--model-doors` borta, `--openings` = appens väg). Held-out ±1 på 7/12, 66/88 dörrar, fönster 10/12, Killinge
 6/5/1 oförändrad; e2e "när modellen ser minst tre dörrar" + import-one-door 10/10 + unit 450. `furnish` rörs inte: bildvägens
-furnish (murstockar) läser inga dörrar. Snäpptapp per bild (rå → på vägg) är litet: ho03 6→5, ho06 7→6, ho07 9→7, ho12 4→2.
+furnish (murstockar) läser inga dörrar. Snäpptapp per bild (rå → på vägg) är litet: ho03 6→5, ho06 7→6, ho07 9→7, ho11 4→2 (rättat 20 okt: stod ho12).
 **C BYGGT 20 okt (arbetshästen):** `reachedRooms` i `snapOpenings.ts` (appen + evalet). Väg in = valda dörrar + passager
 + geometrins dörrlinjer/passager UTOM halsen ett rum kapades vid (`MeetLine.neck`, ny: `splitAtNecks` märker biten
 `cutFrom`) + fönster. Mätt i steg: bara valda öppningar tog ho08:s halva hall (5,5) och ho12:s trapphus med 3 fönster
 (fönster 10 → 9/12); geometrins alla linjer räddade dem men nådde också uteytan via halsen; utan halsen + med fönster:
 **bara ho04:s 15,4 m² bort**, allt annat oförändrat (Killinge, ho08, ho12, fönster 10/12). Unit `pictureOpenings.test.ts`.
+**Blind granskning 3, 20 okt (ho04, gäst, live-modell, "dörrarna där de sitter"):** dörrar 4 av 8 på rätt vägg (appen
+lade 6; i granskning 2 var det 0 av 8), alla fyra slår åt FEL håll; två i fel vägg vid en påhittad nisch "Klk 0,9 m²"; saknas
+hall→Bad och hall→Tvätt. Fönster 6 av 7 rätt, det sjunde (Tvätt) 100 mm brett. Rum: "Rum 1, 15,4 m²" utanför huset KVAR
+trots C (evalets sparade svar tog bort det, live inte), Bastu 13,2 m² sträcker sig 5 m ut över annexet, Dusch/Bad två rum.
+Vägen: startsidan nämner inte ritning; "Prova ritverktyget" för gästen till demot och importen läggs bredvid demots rum
+(legenden summerar båda); Hemägare i demot ⇒ "Ingen behörighet"; importvalets tre knappar utan primär; "12 rum" med 10
+namn; frågekortet saknar "Det här är inget rum" och ligger kvar när rummet raderats. Skärmbilder: scratchpad blind3/.
+**Två lärdomar:** (1) modellen svarar olika per körning (live 6, 7, 8 dörrar på ho04; evalet 8): tavlans 7/12 vilar på ETT
+svar per bild; nästa mätning körs live 3× och redovisar spridningen. (2) C:s fönsterregel var för generös: ett fönster i
+bastuns yttervägg "ledde in" i annexet. **Rättat 20 okt:** ett fönster leder bara in i en namnlös yta om inget namngivet
+rum ligger vid det (ho12:s trapphus kvar, evalet oförändrat, unit); live ho04 2 körningar: 11 rum (10 + 2,0 m² namnlös),
+annexet borta. Raden säger nu "…Balkong och 1 utan namn".
+**Kvar ur granskning 3 (arbetshästen om inget annat sägs):** dörrarnas slagriktning (modellens rutor ger bågens sida:
+slå mot den, kräver facit för riktning) · Bastu-remsan ut över annexet (läckkapningen tar halsen men bastun får 13 m²) ·
+frågekortet: "Det här är inget rum" + stängs när rummet raderas · importvalet: "Hämta rummen ur bilden" som primärknapp
+· gästvägen (eget kort, väntar på Carl: vägen in till ritningen).
 **Ordning för arbetshästen:** A → C (mät båda på tavlan) → blind granskning ho04 "dörrarna där de sitter" → kort för "Slå ihop
 rum" (skrivet: `planner-merge-rooms-2026-10-20`). Rumsväxningen ho06/ho07 (Klk/Bad, K/F) är nästa kort efter det, och tar troligen ho07 över ±1.
 ---

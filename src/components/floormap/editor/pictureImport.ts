@@ -213,9 +213,9 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     // Its doors when it sees at least three (held-out 20 okt: ±1 on 7 of 12 against 2; Killinge, where it sees 1/2/0, keeps the geometry's).
     ({ doors, passages } = chooseDoors(asked.doors.length, snapOpenings(asked.doors, walls, k, 'door'), doors, passages));
   }
-  // A nameless area no door, passage or window leads into is no room (beslut C 20 okt: ho04's yard inside the
-  // sheet's frame; ho12's stair well has only its windows).
-  const kept = reachedRooms(picture.rooms, [...doors, ...passages, ...geometryWays, ...windows]);
+  // A nameless area no door, passage or window of its own leads into is no room (beslut C 20 okt: ho04's yard
+  // inside the sheet's frame; ho12's stair well has only its windows).
+  const kept = reachedRooms(picture.rooms, [...doors, ...passages, ...geometryWays], windows);
   rooms = rooms.filter((_, i) => kept[i]);
   const indoor = picture.rooms.filter((r, i) => kept[i] && roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;

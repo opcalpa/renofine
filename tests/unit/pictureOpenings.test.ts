@@ -37,3 +37,12 @@ test('a nameless area no opening leads into is no room; a named room always stay
   // A door in the wall between the room and the hall at x = 4000.
   assert.deepEqual(reachedRooms(rooms, [{ x1: 4000, y1: 1500, x2: 4000, y2: 2400 }]), [true, true, false]);
 });
+
+test('a window leads into a nameless area only when no named room lies at it', () => {
+  const sauna = { unnamed: false, points: box(0, 0, 2000, 2000) };
+  const yard = { unnamed: true, points: box(2000, 0, 6000, 2000) };
+  const stairs = { unnamed: true, points: box(20000, 0, 23000, 3000) };
+  // The sauna's window in the wall it shares with the yard; the stair well's window in its own outer wall.
+  const windows = [{ x1: 2000, y1: 600, x2: 2000, y2: 1400 }, { x1: 21000, y1: 3000, x2: 22000, y2: 3000 }];
+  assert.deepEqual(reachedRooms([sauna, yard, stairs], [], windows), [true, false, true]);
+});

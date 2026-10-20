@@ -2856,6 +2856,7 @@
       "undo": "Rum ur ritningen som bild",
       "added": "Lade in {{rooms}} rum och {{walls}} väggar som förslag. Dra i väggarna där de inte stämmer.",
       "found": "Som bild hittar jag {{count}} rum: {{names}}.",
+      "andUnnamed": " och {{count}} utan namn",
       "rough": "Väggarna blir ungefärliga, ett förslag att justera.",
       "confirm": "Lägg in {{count}} rum som förslag",
       "openings": "I väggarna: {{doors}} dörrar och {{windows}} fönster.",

@@ -198,7 +198,11 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
       <p className="text-sm">
         {t('floormap.pictureImport.found', 'Som bild hittar jag {{count}} rum: {{names}}.', {
           count: found.candidate.result.rooms.length,
-          names: found.names.join(', '),
+          names:
+            found.names.join(', ') +
+            (found.candidate.result.rooms.length > found.names.length
+              ? t('floormap.pictureImport.andUnnamed', ' och {{count}} utan namn', { count: found.candidate.result.rooms.length - found.names.length })
+              : ''),
         })}{' '}
         {openings.doors + openings.windows > 0 &&
           t('floormap.pictureImport.openingsIn', 'I väggarna: {{doors}} och {{windows}}.', {

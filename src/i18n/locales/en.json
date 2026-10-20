@@ -3497,6 +3497,7 @@
       "undo": "Rooms from the drawing as a picture",
       "added": "Added {{rooms}} rooms and {{walls}} walls as a suggestion. Drag the walls where they are off.",
       "found": "As a picture I find {{count}} rooms: {{names}}.",
+      "andUnnamed": " and {{count}} without a name",
       "rough": "The walls are approximate, a suggestion to adjust.",
       "confirm": "Add {{count}} rooms as a suggestion",
       "openings": "In the walls: {{doors}} doors and {{windows}} windows.",

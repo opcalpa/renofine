@@ -87,11 +87,12 @@ const LEADS_IN_MM = 550;
 
 /**
  * Whether each room is kept (beslut C 20 okt): a nameless area no opening leads into is no room (the sheet's
- * frame closing off the yard on ho04). Pass every way in: doors, passages, and windows (a stair well with only
- * windows is a space; ho12). Named rooms are always kept. Points and lines in mm.
+ * frame closing off the yard on ho04). Doors and passages lead in from both sides. A window leads into a nameless
+ * area only when no named room lies at it too: a stair well with only its windows is a space (ho12), but the yard
+ * beside the sauna's window is outside (blind granskning 3, ho04). Named rooms are always kept. Points and lines in mm.
  */
-export function reachedRooms(rooms: { unnamed: boolean; points: { x: number; y: number }[] }[], openings: Line[]): boolean[] {
-  const mids = openings.map((l) => ({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2 }));
+export function reachedRooms(rooms: { unnamed: boolean; points: { x: number; y: number }[] }[], ways: Line[], windows: Line[] = []): boolean[] {
+  const mid = (l: Line) => ({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2 });
   const near = (pts: { x: number; y: number }[], p: { x: number; y: number }) =>
     pts.some((a, i) => {
       const b = pts[(i + 1) % pts.length];
@@ -99,5 +100,10 @@ export function reachedRooms(rooms: { unnamed: boolean; points: { x: number; y: 
       const u = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2)) : 0;
       return Math.hypot(p.x - (a.x + dx * u), p.y - (a.y + dy * u)) <= LEADS_IN_MM;
     });
-  return rooms.map((r) => !r.unnamed || mids.some((m) => near(r.points, m)));
+  const named = rooms.filter((r) => !r.unnamed);
+  const inward = [
+    ...ways.map(mid),
+    ...windows.map(mid).filter((m) => !named.some((r) => near(r.points, m))),
+  ];
+  return rooms.map((r) => !r.unnamed || inward.some((m) => near(r.points, m)));
 }

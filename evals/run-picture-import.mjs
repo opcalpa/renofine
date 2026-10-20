@@ -240,7 +240,7 @@ for (const file of files) {
     console.log(`  modellens öppningar: ${a.doors.length} dörrar → ${snapped.doors.length} på vägg, ${a.windows.length} fönster → ${snapped.windows.length} på vägg`);
   }
   // The app's rule (beslut C 20 okt): a nameless area no door, passage or window leads into is no room.
-  const kept = reachedRooms(picture.rooms, [...doorLines, ...picture.plan.passages.map(line), ...geometryWays, ...glass]);
+  const kept = reachedRooms(picture.rooms, [...doorLines, ...picture.plan.passages.map(line), ...geometryWays], glass);
   if (kept.some((x) => !x)) {
     console.log(`  utan dörr in, borttagna: ${picture.rooms.filter((_, i) => !kept[i]).map((r) => r.m2.toFixed(1) + ' m²').join(', ')}`);
     picture.rooms = picture.rooms.filter((_, i) => kept[i]);
