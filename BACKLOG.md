@@ -316,6 +316,17 @@ svar per bild; nästa mätning körs live 3× och redovisar spridningen. (2) C:s
 bastuns yttervägg "ledde in" i annexet. **Rättat 20 okt:** ett fönster leder bara in i en namnlös yta om inget namngivet
 rum ligger vid det (ho12:s trapphus kvar, evalet oförändrat, unit); live ho04 2 körningar: 11 rum (10 + 2,0 m² namnlös),
 annexet borta. Raden säger nu "…Balkong och 1 utan namn".
+**Byggt efter granskning 3 (arbetshästen 20 okt):** frågekortet "Det här är inget rum" + frågan försvinner när rummet
+raderas (e2e) · "Hämta rummen ur bilden" är primärknappen (e2e klickar den enda gröna) · **slagriktning:** modellens dörr
+öppnar åt den sida rutan ligger på (rutan täcker bågen; < 15 % av bredden från väggen ⇒ ingen uppgift), via
+`SnappedOpening.swing` → `plannerSwing`; gångjärnssidan går inte att läsa ur en ruta och står kvar som förut. ho04 med
+sparade svar (mock, deterministiskt): balkongdörrarna slår ut mot balkongen, hallens nedre dörrar in i sovrum/tvätt som på
+bilden, 11 rum, ingen uteyta. **Live:** en körning lade ändå in "Rum 1 15,4 m²" (förslaget i två andra körningar: 11 rum);
+modellens svar varierar, och gästtaket tog slut innan det gick att se vilket svar som ger den. Nästa live-mätning:
+3 körningar med svaren sparade, jämför den som ger Rum 1.
+**Till omdömesmodellen:** Bastu 13,2 m² sträcker sig 5 m ut i annexet (bastuns högra sida är öppen mot den streckade
+ytan, ingen hals att kapa vid). Att lösa det kräver en regel för var huset slutar (rummets del utanför de andra rummens
+ram?), och en ramregel avvisades 20 okt morgon. Vänta eller pröva?
 **Kvar ur granskning 3 (arbetshästen om inget annat sägs):** dörrarnas slagriktning (modellens rutor ger bågens sida:
 slå mot den, kräver facit för riktning) · Bastu-remsan ut över annexet (läckkapningen tar halsen men bastun får 13 m²) ·
 frågekortet: "Det här är inget rum" + stängs när rummet raderas · importvalet: "Hämta rummen ur bilden" som primärknapp

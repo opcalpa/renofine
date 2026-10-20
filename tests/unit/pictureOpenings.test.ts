@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseDoors, reachedRooms } from '@/lib/rasterPlan/snapOpenings';
+import { chooseDoors, reachedRooms, snapOpenings } from '@/lib/rasterPlan/snapOpenings';
 
 const box = (x0: number, y0: number, x1: number, y1: number) => [
   { x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 },
@@ -45,4 +45,17 @@ test('a window leads into a nameless area only when no named room lies at it', (
   // The sauna's window in the wall it shares with the yard; the stair well's window in its own outer wall.
   const windows = [{ x1: 2000, y1: 600, x2: 2000, y2: 1400 }, { x1: 21000, y1: 3000, x2: 22000, y2: 3000 }];
   assert.deepEqual(reachedRooms([sauna, yard, stairs], [], windows), [true, false, true]);
+});
+
+test('a door opens to the side its box lies on; a box across the wall says nothing', () => {
+  // A wall along y = 1000 mm (1 mm per px), 100 mm thick.
+  const walls = [{ x1: 0, y1: 1000, x2: 5000, y2: 1000, thicknessMm: 100 }] as Parameters<typeof snapOpenings>[1];
+  const below = snapOpenings([[2000, 1000, 2900, 1900]], walls, 1, 'door')[0];
+  const above = snapOpenings([[2000, 100, 2900, 1000]], walls, 1, 'door')[0];
+  const across = snapOpenings([[2000, 950, 2900, 1050]], walls, 1, 'door')[0];
+  assert.ok(below.swing && below.swing.leaf.y > 1000, 'leaf below the wall');
+  assert.ok(above.swing && above.swing.leaf.y < 1000, 'leaf above the wall');
+  assert.equal(across.swing, undefined);
+  // Windows never get a swing.
+  assert.equal(snapOpenings([[2000, 1000, 2900, 1900]], walls, 1, 'window')[0].swing, undefined);
 });

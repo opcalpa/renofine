@@ -15,7 +15,15 @@ export interface SnappedOpening {
   x2: number;
   y2: number;
   thicknessMm: number;
+  /**
+   * A door's leaf opens to the side its box lies on (the model's box covers the swing). The hinge end is not in a box,
+   * so it is the opening's start; only the side is read.
+   */
+  swing?: { hinge: { x: number; y: number }; leaf: { x: number; y: number } };
 }
+
+/** A box this far off the wall's centre line, as a share of the door's width, says which side the leaf opens to. */
+const SWING_SIDE_SHARE = 0.15;
 
 /** A box reaches a wall within half its diagonal plus this (held-out 19 okt: a door's box sits on its swing). */
 const REACH_MM = 150;
@@ -49,7 +57,13 @@ export function snapOpenings(boxes: OpeningBox[], walls: PlanWall[], mmPerPx: nu
     const s0 = Math.max(0, mid - width / 2), s1 = Math.min(L, mid + width / 2);
     const x = w.x1 + ux * mid, y = w.y1 + uy * mid;
     if (out.some((o) => Math.hypot((o.x1 + o.x2) / 2 - x, (o.y1 + o.y2) / 2 - y) < SAME_SPOT_MM)) continue;
-    out.push({ x1: w.x1 + ux * s0, y1: w.y1 + uy * s0, x2: w.x1 + ux * s1, y2: w.y1 + uy * s1, thicknessMm: w.thicknessMm });
+    const opening: SnappedOpening = { x1: w.x1 + ux * s0, y1: w.y1 + uy * s0, x2: w.x1 + ux * s1, y2: w.y1 + uy * s1, thicknessMm: w.thicknessMm };
+    const side = (cx - x) * -uy + (cy - y) * ux;
+    if (kind === 'door' && Math.abs(side) >= SWING_SIDE_SHARE * width) {
+      const n = Math.sign(side);
+      opening.swing = { hinge: { x: opening.x1, y: opening.y1 }, leaf: { x: opening.x1 - uy * n * width, y: opening.y1 + ux * n * width } };
+    }
+    out.push(opening);
   }
   return out;
 }
@@ -60,7 +74,7 @@ const MIN_MODEL_DOORS = 3;
 /** A geometry passage wider than a door stays beside the model's doors: an open plan it never calls a door. */
 const OPEN_PLAN_MM = 1100;
 
-type Line = { x1: number; y1: number; x2: number; y2: number };
+type Line = { x1: number; y1: number; x2: number; y2: number; swing?: SnappedOpening['swing'] };
 
 /**
  * Which doors a picture gets (BACKLOG picture-import-held-out-scoreboard, beslut A 20 okt): the model's when it saw at
@@ -70,7 +84,7 @@ type Line = { x1: number; y1: number; x2: number; y2: number };
 export function chooseDoors(rawModelDoors: number, modelDoors: SnappedOpening[], doors: Line[], passages: Line[]): { doors: Line[]; passages: Line[]; fromModel: boolean } {
   if (rawModelDoors < MIN_MODEL_DOORS || !modelDoors.length) return { doors, passages, fromModel: false };
   const mid = (l: Line) => ({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2 });
-  const used = modelDoors.map(({ x1, y1, x2, y2 }) => ({ x1, y1, x2, y2 }));
+  const used = modelDoors.map(({ x1, y1, x2, y2, swing }) => ({ x1, y1, x2, y2, ...(swing ? { swing } : {}) }));
   const open = passages.filter((p) => {
     if (Math.hypot(p.x2 - p.x1, p.y2 - p.y1) < OPEN_PLAN_MM) return false;
     const m = mid(p);
