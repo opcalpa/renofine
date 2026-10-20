@@ -16025,6 +16025,18 @@ created: 2026-10-20
   lampa som saknas i planen säger inget). Handändrat är ett eget vittne med högst rang; frågan nämner det ("du
   flyttade den själv 18 okt").
 
+**Befintligt och nytt (Fable 20 okt, Carls fråga om ny renovering av samma bostad).**
+- Tvillingen = bostaden som den ÄR, bor på ADRESSEN (Adresser, Bostadens papper). Ett projekt = ett FÖRSLAG som grenar
+  av tvillingen när projektet startas ("Börja från bostadens ritning", inget kopiera-steg). Går renoveringen igenom byts
+  de: förslaget blir det nya befintliga, det gamla sparas som historia med datum. Aldrig "kopiera över".
+- Grenen har släktskap, inte en död kopia: varje del vet "oförändrad sedan tvillingen" eller "ändrad i förslaget" (samma
+  ursprungsfält). Tvillingens senare förfiningar (badrummets väggvy) rinner in i orörda delar av förslaget; ändrade står.
+- **Diffen förslag mot befintligt ÄR mängdlistan** (`takeoff-from-the-drawing`): bara det som ändras kostar; det är
+  rivnings-/nybyggnadsplanen. Efter bygget: diffen förslag mot byggt = ÄTA-listan. Samma motor som verifieringen.
+- **Inte bygga:** versionsträd, parallella alternativ (= två projekt), manuellt kopiera-steg.
+- **Förutsättning (eget kort när det blir aktuellt):** planer hör i dag till projekt; tvillingen kräver plan på adressen
+  och projektets plan som gren. Dataflytt, inte i denna kö.
+
 ---
 ## Den levande tvillingen: varje ny ritning förfinar EN modell i stället för att ersätta den
 
