@@ -22,6 +22,8 @@
  */
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
+import { useRoomItemsByShape } from './hooks/useRoomItemsByShape';
+import { isShapeInstalled } from './utils/installStatus';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { Stage, Layer, Rect, Line, Text as KonvaText, Group, Path, Circle as KonvaCircle } from 'react-konva';
@@ -928,6 +930,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         return [{ ...s, wallRelative: { ...s.wallRelative!, distanceFromWallStart: along - s.wallRelative!.width / 2 } }];
       });
   }, [currentSegment, shapes, room, pixelsPerMm]);
+  const itemsByShape = useRoomItemsByShape(segmentObjects, !isDemo);
 
   // Free objects in the room (no wall of their own), seen toward this wall.
   const freeObjects = useMemo(() => {
@@ -3651,7 +3654,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       )}
 
                       {/* Install indicator - green check when an electrical fixture is marked installed */}
-                      {isElectricalShape(obj) && obj.metadata?.installStatus === 'installed' && !isDragging && (
+                      {isElectricalShape(obj) && isShapeInstalled(obj, itemsByShape[obj.id]) && !isDragging && (
                         <Group x={-8} y={-8} listening={false}>
                           <Rect x={0} y={0} width={16} height={16} fill="#22c55e" cornerRadius={8} shadowColor="#000" shadowBlur={3} shadowOpacity={0.2} />
                           <KonvaText x={3} y={2} text="✓" fontSize={11} fontStyle="bold" fill="white" />

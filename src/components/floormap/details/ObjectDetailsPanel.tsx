@@ -36,7 +36,9 @@ import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
+import { isShapeInstalled } from '../utils/installStatus';
 import { supabase } from '@/integrations/supabase/client';
 import { SiblingOfferBar } from './SiblingOfferBar';
 import { objectPaintOffer, type SiblingOffer } from '../utils/siblings';
@@ -322,6 +324,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     },
   });
 
+  const queryClient = useQueryClient();
   const linkedItem = useQuery({
     queryKey: ['linked-room-item', id],
     enabled: !!id && !isDemo,
@@ -472,11 +475,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       .join(' · ') || t('wallDetails.noPaint', 'ingen vald');
 
   const isElectrical = isElectricalShape(shape);
-  // One truth (granskning beslut 4): an object with a post in the room's list
-  // is installed when that post is; the worker view and Rumsdetaljer read it.
-  // Only objects with no post keep the status on the drawing.
   const item = linkedItem.data;
-  const installed = item ? item.install_status === 'installed' : shape.metadata?.installStatus === 'installed';
+  const installed = isShapeInstalled(shape, item);
   const toggleInstalled = async () => {
     if (!item) {
       execute('shape.update', {
@@ -492,6 +492,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       toast.error(t('roomItems.saveError', 'Kunde inte spara objektet'));
     }
     linkedItem.refetch();
+    queryClient.invalidateQueries({ queryKey: [ROOM_ITEMS_BY_SHAPE_KEY] });
   };
 
   return (
