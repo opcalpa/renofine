@@ -16124,6 +16124,17 @@ Två felslag, två behandlingar, i den ordningen:
 - **B. Fel bara ritningen avgör** (`inkShare` ur evalet in i appen: vägg utan bläck under sig, bläck utan vägg, dörr
   där bilden visar fönster, objektets slag). Frågor i etappformen som i v1, tak 8, "Resten ser rätt ut". Säker plan:
   en rad "Planen stämmer med ritningen".
+**A byggt 20 okt em (arbetshästen, `editor/importSelfCheck.ts`):** tyst vid importens slut (före glappstängningen, i
+importens Ångra-steg): en vägg som ligger på en annan (parallell, inom tjockleken, ≥ 80 % längs den) försvinner, en
+rumsgräns före en riktig vägg, annars den kortare; dess dörrar flyttar till väggen som står kvar (samma dörr på båda tas
+en gång). Öppning utan vägg tas bort. En rad säger vad som rättades. Rader i frågepanelen FÖRE läsarens frågor: rum över
+3× sin sorts typstorlek (`typicalParts`, nu exporterad) "BASTU blev 14 m² … brukar vara runt 4" [Rätta formen]
+[Storleken stämmer] + "Det här är inget rum"; inredning mer än 0,6 m från varje rum är EN rad för alla ("6 saker ligger
+utanför alla rum") [Ta bort alla 6] [Låt dem ligga], alla markerade (`questionAlso`). Nära ett rum frågas inte: säljplanen
+i `planner-import-one-door` visade att det då är rummet som är fel (garderober mot en vägg bilden missade). Vakter: unit
+`importSelfCheck.test.ts`, e2e `planner-import-self-check.spec.ts` (fixtur `vektorplan-kontroll.pdf`, `--checks`).
+Ej byggt i A: lösa ändar (importen stänger redan ≤ 150 mm och drar rumsgräns upp till 2,5 m), "rum som inte följer
+väggarna" (ingen knapp ger ett givet svar), objekt utanför rum i vektorvägen (läsaren lämnar redan bort dem).
 - **Samma motor som den levande tvillingen** (`twin-drawings-accumulate-2026-10-20`): läsning → diff mot modellen →
   markeringar med en åtgärd var. Vid en första import är modellen tom och diffen är läsarens osäkerheter; vid en senare
   ritning är diffen riktiga skillnader. Bygg B som diff från början, inte som lista.

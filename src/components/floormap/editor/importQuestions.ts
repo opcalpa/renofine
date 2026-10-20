@@ -19,6 +19,7 @@ import { importsOnPlan } from './importMerge';
 import { execute } from './core/commands';
 import { worldToMm } from './core/units';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
+import { answerCheck, checksFor } from './importSelfCheck';
 
 export const MAX_QUESTIONS = 8;
 
@@ -30,7 +31,10 @@ export interface QuestionChoice {
 export interface ImportQuestion {
   /** The shape asked about: marked on the plan. */
   shapeId: string;
-  kind: 'room_name' | 'fixture_kind';
+  /** More shapes the same row is about, marked and answered with it. */
+  also?: string[];
+  /** room_size and object_outside are the plan's own checks (importSelfCheck), the rest the reader's doubts. */
+  kind: 'room_name' | 'fixture_kind' | 'room_size' | 'object_outside';
   text: string;
   /** Best guess first. */
   choices: QuestionChoice[];
@@ -96,6 +100,11 @@ const FIXTURE_CHOICES: Record<'wet' | 'kitchen' | 'other', { id: string; key: st
 /** Keep the object as a plain box: "Något annat". */
 export const KEEP = 'keep';
 
+/** A row from the plan's own check rather than a question the reader asks. */
+export const isCheck = (q: ImportQuestion) => q.kind === 'room_size' || q.kind === 'object_outside';
+/** Rows about a room: they get "Det här är inget rum". */
+export const isRoomRow = (q: ImportQuestion) => q.kind === 'room_name' || q.kind === 'room_size';
+
 const pointsOf = (s: FloorMapShape) => (s.coordinates as PolygonCoordinates)?.points ?? [];
 
 function roomKindAt(p: { x: number; y: number }, rooms: FloorMapShape[], shapes: FloorMapShape[]): 'wet' | 'kitchen' | 'other' {
@@ -154,7 +163,8 @@ export function pendingQuestions(): { importId: string; name: string | null; que
   const { shapes, currentPlanId } = useFloorMapStore.getState();
   const latest = importsOnPlan(shapes, currentPlanId)[0];
   if (!latest) return null;
-  const questions = questionsFor(latest.importId, shapes);
+  // The plan's own mistakes before the reader's doubts.
+  const questions = [...checksFor(latest.importId, shapes, currentPlanId), ...questionsFor(latest.importId, shapes)].slice(0, MAX_QUESTIONS);
   return questions.length ? { importId: latest.importId, name: latest.name, questions } : null;
 }
 
@@ -183,6 +193,7 @@ export function answer(q: ImportQuestion, choiceId: string, guessed: boolean, ow
     own_name: Boolean(typed),
   });
   if (!shape) return;
+  if (isCheck(q)) return answerCheck(q, choiceId);
   if (q.kind === 'room_name') {
     const label = typed ?? q.choices.find((c) => c.id === choiceId)?.label ?? choiceId;
     const taken = new Set(useFloorMapStore.getState().shapes.filter((s) => s.type === 'room' && s.id !== shape.id).map((s) => s.name));
@@ -213,6 +224,7 @@ export function skip(q: ImportQuestion): void {
   const shape = useFloorMapStore.getState().shapes.find((s) => s.id === q.shapeId);
   analytics.capture(AnalyticsEvents.DRAWING_IMPORT_ANSWERED, { item_kind: q.kind, reader_guess: q.choices[0]?.id, answer: 'skip', agreed: false });
   if (!shape) return;
+  if (isCheck(q)) return answerCheck(q, 'fine');
   const metadata = q.kind === 'room_name' ? { ...shape.metadata, importUnnamed: undefined } : { ...shape.metadata, fixtureKind: 'answered' };
   execute('shape.update', { id: shape.id, updates: { metadata } });
 }

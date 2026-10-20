@@ -280,7 +280,7 @@ export function oversizeSeeds(plan: Pick<SeededPlan, 'rooms'>, mmPerPx: number):
  * The typical size of a named room, m²: a combined name is its parts together ("Vardagsrum/Kök"
  * 22 + 11, "Kök & vardagsrum"), 'outdoor' for a balcony, null when no part has a kind.
  */
-function typicalParts(name: string): number | 'outdoor' | null {
+export function typicalParts(name: string): number | 'outdoor' | null {
   if (roomTypeFromName(name) === 'balcony') return 'outdoor';
   let sum = 0;
   for (const part of name.split(/\s*(?:\/|&|\+|,|\soch\s|\sand\s)\s*/iu)) {

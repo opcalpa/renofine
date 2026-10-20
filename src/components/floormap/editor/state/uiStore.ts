@@ -125,6 +125,8 @@ interface EditorUiState {
   /** After an import: the questions where the reader was unsure, and the shape asked about now. */
   importQuestions: { importId: string; name: string | null; questions: import('../importQuestions').ImportQuestion[] } | null;
   questionTarget: string | null;
+  /** More shapes the same row is about ("5 saker ligger utanför alla rum"), outlined with the target. */
+  questionAlso: string[];
   /** The wall under the pointer in select: its free ends show the "draw on" plus before it is selected. */
   hoverWallId: string | null;
   /**
@@ -182,7 +184,7 @@ interface EditorUiState {
   setTraceLayerId: (id: string | null) => void;
   setWallStartAt: (at: EditorUiState['wallStartAt']) => void;
   setImportQuestions: (q: EditorUiState['importQuestions']) => void;
-  setQuestionTarget: (id: string | null) => void;
+  setQuestionTarget: (id: string | null, also?: string[]) => void;
   setHoverWallId: (id: string | null) => void;
   setImportStages: (run: EditorUiState['importStages']) => void;
   /** The reader's walls and openings, grey under the rooms stage until the rooms are answered. */
@@ -229,6 +231,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   wallStartAt: null,
   importQuestions: null,
   questionTarget: null,
+  questionAlso: [],
   hoverWallId: null,
   importStages: null,
   importPreview: null,
@@ -285,8 +288,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setCalibration: (c) => set({ calibration: c }),
   setTraceLayerId: (id) => set({ traceLayerId: id }),
   setWallStartAt: (at) => set({ wallStartAt: at }),
-  setImportQuestions: (q) => set({ importQuestions: q, questionTarget: null }),
-  setQuestionTarget: (id) => set({ questionTarget: id }),
+  setImportQuestions: (q) => set({ importQuestions: q, questionTarget: null, questionAlso: [] }),
+  setQuestionTarget: (id, also = []) => set({ questionTarget: id, questionAlso: also }),
   setHoverWallId: (id) => set((st) => (st.hoverWallId === id ? st : { hoverWallId: id })),
   setImportStages: (run) => set({ importStages: run }),
   setImportPreview: (preview) => set({ importPreview: preview }),

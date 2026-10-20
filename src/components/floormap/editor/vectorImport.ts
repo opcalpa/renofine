@@ -48,6 +48,7 @@ import i18n from '@/i18n/config';
 import { RAILING_HEIGHT_MM } from '../utils/wallKind';
 import { freeRoomNumbers } from '../utils/roomName';
 import { CLOSE_GAP_MM, roomGap } from './geometry/roomGaps';
+import { tidyImport } from './importSelfCheck';
 
 const WALL_HEIGHT_MM = 2700;
 
@@ -385,6 +386,8 @@ function planVectorImport(opts: VectorImportOptions) {
     // Closing the gaps can close new loops too, so this runs after it. Such a room
     // joins the import (so its questions ask for its name), unless it is a sliver
     // between doubled walls, which is no room to ask about.
+    // A wall read twice would leave a sliver room between the two: one goes first.
+    tidyImport(importId);
     closeImportGaps(rooms.map((r) => r.id), planId ?? null);
     for (const shape of useFloorMapStore.getState().shapes) {
       if (shape.type !== 'room' || before.has(shape.id) || !shape.metadata?.needsNaming) continue;

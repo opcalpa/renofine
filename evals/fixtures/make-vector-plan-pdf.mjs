@@ -22,12 +22,16 @@
  *
  * --questions: HALL has no name and BAD holds an 800×800 box nothing classifies
  * (a shower tray), so the import has two things to ask (import-questions-on-canvas).
+ *
+ * --checks: SOVRUM is labelled BASTU (14 m² for a sauna of ~4), so the plan's own check
+ * has a row (importSelfCheck).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { jsPDF } from 'jspdf';
 
 const questions = process.argv.includes('--questions');
+const checks = process.argv.includes('--checks');
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? path.join('e2e', 'fixtures', 'vektorplan-tre-rum.pdf');
 
 const SCALE = 50;
@@ -189,7 +193,7 @@ doc.setLineWidth(0.5);
 doc.setFont('helvetica', 'normal');
 doc.setFontSize(9);
 const label = (text, xMm, yMm) => doc.text(text, pt(xMm, 'x'), pt(yMm, 'y'), { align: 'center' });
-label('SOVRUM', 1810, 2060);
+label(checks ? 'BASTU' : 'SOVRUM', 1810, 2060);
 label('KÖK', 5180, 2060);
 if (!questions) label('HALL', 2000, 5200);
 label('BAD', 7300, 700);

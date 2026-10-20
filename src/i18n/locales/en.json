@@ -3550,6 +3550,24 @@
       "step": "Opening parts the room",
       "done": "The {{width}} mm opening parts the room in two.",
       "oneRoom": "Make it one room"
+    },
+    "importChecks": {
+      "step": "Fix the import",
+      "doubled_one": "{{count}} wall drawn twice is now one",
+      "doubled_other": "{{count}} walls drawn twice are now one each",
+      "orphans_one": "{{count}} opening without a wall was removed",
+      "orphans_other": "{{count}} openings without a wall were removed",
+      "tidied": "Fixed in the import: {{what}}.",
+      "roomSize": "{{name}} came out at {{area}} m². A room like that is usually about {{typical}} m², so it has probably taken in an area that does not belong to it.",
+      "reshape": "Fix the shape",
+      "sizeFine": "The size is right",
+      "outside": "{{name}} lies outside every room. It is often something from the drawing's margin, not from the home.",
+      "thing": "This",
+      "remove": "Remove it",
+      "keepOutside": "Leave it",
+      "outsideMany": "{{count}} things lie outside every room, among them {{name}}. It is often something from the drawing's margin, not from the home.",
+      "removeMany": "Remove all {{count}}",
+      "keepOutsideMany": "Leave them"
     }
   },
   "canvas": {

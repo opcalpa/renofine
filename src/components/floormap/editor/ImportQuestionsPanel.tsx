@@ -20,7 +20,8 @@ import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { execute } from './core/commands';
 import { shapeBounds } from './geometry/bounds';
-import { answer, notARoom, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
+import { answer, isRoomRow, notARoom, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
+import { answerCheck, CHECK } from './importSelfCheck';
 
 /** After this many of the reader's own guesses in a row, the rest are offered as they are. */
 const AGREED_IN_A_ROW = 3;
@@ -46,14 +47,22 @@ const FILL = { room: 0.7, object: 0.25 };
 const PANEL_PX = 170;
 
 /** Zoom and pan so the asked-about shape fills the plan above the panel. */
-function bringIntoView(shapeId: string) {
+function bringIntoView(shapeId: string, also: string[] = []) {
   const store = useFloorMapStore.getState();
   const shape = store.shapes.find((s) => s.id === shapeId);
-  const b = shape && shapeBounds(shape);
+  const boxes = [shapeId, ...also].map((id) => store.shapes.find((s) => s.id === id)).filter(Boolean).map((s) => shapeBounds(s!)).filter(Boolean);
+  const b = boxes.length
+    ? {
+        minX: Math.min(...boxes.map((x) => x!.minX)),
+        minY: Math.min(...boxes.map((x) => x!.minY)),
+        maxX: Math.max(...boxes.map((x) => x!.maxX)),
+        maxY: Math.max(...boxes.map((x) => x!.maxY)),
+      }
+    : null;
   const canvas = document.querySelector<HTMLElement>('[data-testid="editor-v2-canvas"]');
-  if (!b || !canvas) return;
+  if (!shape || !b || !canvas) return;
   const w = canvas.clientWidth, h = canvas.clientHeight - PANEL_PX;
-  const fill = shape.type === 'room' ? FILL.room : FILL.object;
+  const fill = shape.type === 'room' || also.length ? FILL.room : FILL.object;
   const bw = Math.max(b.maxX - b.minX, 1), bh = Math.max(b.maxY - b.minY, 1);
   const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((w * fill) / bw, (h * fill) / bh)));
   store.setViewState({
@@ -95,8 +104,8 @@ export function ImportQuestionsPanel() {
 
   useEffect(() => {
     const ui = useEditorUiStore.getState();
-    ui.setQuestionTarget(q?.shapeId ?? null);
-    if (q) bringIntoView(q.shapeId);
+    ui.setQuestionTarget(q?.shapeId ?? null, q?.also);
+    if (q) bringIntoView(q.shapeId, q.also);
   }, [q]);
 
   const close = () => useEditorUiStore.getState().setImportQuestions(null);
@@ -108,6 +117,7 @@ export function ImportQuestionsPanel() {
   };
   const pick = (choiceId: string) => {
     if (!q) return;
+    if (q.kind === 'room_size' && choiceId === CHECK.reshape) return reshape();
     const guessed = choiceId === q.choices[0]?.id && !ownName.trim();
     const name = q.kind === 'room_name' ? ownName.trim() || undefined : undefined;
     answer(q, choiceId, guessed, name);
@@ -160,11 +170,16 @@ export function ImportQuestionsPanel() {
     const was = beforeShaping.current;
     beforeShaping.current = null;
     const now = was && useFloorMapStore.getState().shapes.find((s) => s.id === was.id);
-    if (was && now && JSON.stringify(now.coordinates) === JSON.stringify(was.coordinates)) {
-      execute('shape.update', { id: was.id, updates: { metadata: was.metadata } });
-    }
+    const moved = !(was && now && JSON.stringify(now.coordinates) === JSON.stringify(was.coordinates));
+    if (!moved) execute('shape.update', { id: was!.id, updates: { metadata: was!.metadata } });
     useFloorMapStore.getState().clearSelection();
     setShaping(false);
+    // An oversized room given its right shape is settled: on to the next.
+    if (moved && q?.kind === 'room_size') {
+      answerCheck(q, CHECK.fine);
+      setGiven((g) => ({ ...g, [index]: { choiceId: CHECK.reshape } }));
+      next();
+    }
   };
   // "Låt golvytan följa väggarna" from the room's bar ends the shaping too.
   const stillManual = useFloorMapStore((s) => !!s.shapes.find((x) => x.id === q?.shapeId)?.metadata?.manualShape);
@@ -326,11 +341,11 @@ export function ImportQuestionsPanel() {
             {t('floormap.importQuestions.reshape', 'Formen är fel')}
           </button>
         )}
-        {q.kind === 'room_name' && !shaping && (
+        {isRoomRow(q) && !shaping && (
           <button
             type="button"
             onClick={noRoom}
-            className="ml-4 mt-2 text-xs text-gray-500 underline hover:text-gray-900"
+            className={`${q.kind === 'room_name' ? 'ml-4 ' : ''}mt-2 text-xs text-gray-500 underline hover:text-gray-900`}
             data-testid="import-question-not-a-room"
             title={t('floormap.importQuestions.notARoomHint', 'Ytan tas bort från planen, t.ex. en uteplats eller ett trapphål. Ångra tar tillbaka den.')}
           >

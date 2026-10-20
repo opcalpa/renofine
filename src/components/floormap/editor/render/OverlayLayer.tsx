@@ -6,7 +6,8 @@
  * Everything here is non-interactive (listening=false on the parent layer).
  */
 
-import React from 'react';
+import React, { useMemo } from 'react';
+import type { FloorMapShape } from '../../types';
 import { Line, Circle, Rect, Text, Group, Shape } from 'react-konva';
 import { useEditorUiStore, Measurement, SnapGuideLine } from '../state/uiStore';
 import { formatWorldAsMm } from '../core/units';
@@ -147,6 +148,8 @@ const GLYPH_COLORS: Record<string, string> = {
 /** The plan around what the import asks about: muted, still readable. */
 const ASKED_VEIL = 'rgba(75, 85, 99, 0.28)';
 
+const NO_SHAPES: FloorMapShape[] = [];
+
 export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
   const draftPoints = useEditorUiStore((s) => s.draftPoints);
   const draftCursor = useEditorUiStore((s) => s.draftCursor);
@@ -158,8 +161,13 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
   const openingGhost = useEditorUiStore((s) => s.openingGhost);
   const measurements = useEditorUiStore((s) => s.measurements);
   const questionTarget = useEditorUiStore((s) => s.questionTarget);
-  const asked = useFloorMapStore((s) => (questionTarget ? s.shapes.find((sh) => sh.id === questionTarget) : undefined));
-  const askedOutline = asked ? shapeOutline(asked) : null;
+  const questionAlso = useEditorUiStore((s) => s.questionAlso);
+  // Only while a question is open: the overlay must not redraw on every edit otherwise.
+  const shapes = useFloorMapStore((s) => (questionTarget ? s.shapes : NO_SHAPES));
+  const askedOutlines = useMemo(() => {
+    const ids = questionTarget ? [questionTarget, ...questionAlso] : [];
+    return ids.map((id) => shapes.find((sh) => sh.id === id)).filter(Boolean).map((sh) => shapeOutline(sh!)).filter((o) => o && o.length >= 2) as { x: number; y: number }[][];
+  }, [questionTarget, questionAlso, shapes]);
 
   const px = (n: number) => n / zoom;
 
@@ -280,17 +288,19 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
       )}
 
       {/* What the import is asking about: the rest of the plan greyed, the thing itself outlined. */}
-      {askedOutline && (
+      {askedOutlines.length > 0 && (
         <>
           <Shape
             sceneFunc={(ctx) => {
               const far = px(1e5);
-              const [first] = askedOutline;
+              const [first] = askedOutlines[0];
               ctx.beginPath();
               ctx.rect(first.x - far, first.y - far, far * 2, far * 2);
-              ctx.moveTo(first.x, first.y);
-              for (const p of askedOutline.slice(1)) ctx.lineTo(p.x, p.y);
-              ctx.closePath();
+              for (const outline of askedOutlines) {
+                ctx.moveTo(outline[0].x, outline[0].y);
+                for (const p of outline.slice(1)) ctx.lineTo(p.x, p.y);
+                ctx.closePath();
+              }
               ctx._context.fillStyle = ASKED_VEIL;
               ctx._context.fill('evenodd');
             }}
@@ -298,14 +308,17 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
             perfectDrawEnabled={false}
             name="import-question-veil"
           />
-          <Line
-            points={askedOutline.flatMap((p) => [p.x, p.y])}
-            closed
-            stroke="#dc2626"
-            strokeWidth={px(1.5)}
-            listening={false}
-            perfectDrawEnabled={false}
-          />
+          {askedOutlines.map((outline, i) => (
+            <Line
+              key={i}
+              points={outline.flatMap((p) => [p.x, p.y])}
+              closed
+              stroke="#dc2626"
+              strokeWidth={px(1.5)}
+              listening={false}
+              perfectDrawEnabled={false}
+            />
+          ))}
         </>
       )}
 

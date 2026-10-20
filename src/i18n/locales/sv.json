@@ -2909,6 +2909,24 @@
       "step": "Öppning delar rummet",
       "done": "Öppningen på {{width}} mm delar rummet i två.",
       "oneRoom": "Gör det till ett rum"
+    },
+    "importChecks": {
+      "step": "Rätta importen",
+      "doubled_one": "{{count}} dubbelritad vägg blev en",
+      "doubled_other": "{{count}} dubbelritade väggar blev en var",
+      "orphans_one": "{{count}} öppning utan vägg togs bort",
+      "orphans_other": "{{count}} öppningar utan vägg togs bort",
+      "tidied": "Rättat i importen: {{what}}.",
+      "roomSize": "{{name}} blev {{area}} m². Ett sådant rum brukar vara runt {{typical}} m², så det har nog fått med en yta som inte hör dit.",
+      "reshape": "Rätta formen",
+      "sizeFine": "Storleken stämmer",
+      "outside": "{{name}} ligger utanför alla rum. Ofta är det något från ritningens kant, inte från bostaden.",
+      "thing": "Det här",
+      "remove": "Ta bort det",
+      "keepOutside": "Låt det ligga",
+      "outsideMany": "{{count}} saker ligger utanför alla rum, bland annat {{name}}. Ofta är det något från ritningens kant, inte från bostaden.",
+      "removeMany": "Ta bort alla {{count}}",
+      "keepOutsideMany": "Låt dem ligga"
     }
   },
   "canvas": {
