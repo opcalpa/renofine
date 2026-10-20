@@ -42,3 +42,6 @@ supabase/.temp/
 .posthog-proxy-secret
 .pq.sh
 evals/lab/
+
+# Claude Code: statusradens progress-fil, runtime-artefakt (Calle 2026-10-20)
+.claude/progress.json
