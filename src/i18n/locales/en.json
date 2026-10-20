@@ -3413,7 +3413,7 @@
       "follow": "Let the floor follow the walls",
       "followHint": "The room takes the shape of the walls around it again.",
       "followFailed": "No closed walls around the room. Close the gap first.",
-      "manualLabel": "floor shaped by hand",
+      "manualLabel": "own shape, not following the walls",
       "releasedByCorner": "The room no longer follows its walls. \"Let the floor follow the walls\" in the room's bar brings it back."
     },
     "drawingImport": {
@@ -3558,7 +3558,7 @@
       "orphans_one": "{{count}} opening without a wall was removed",
       "orphans_other": "{{count}} openings without a wall were removed",
       "tidied": "Fixed in the import: {{what}}.",
-      "roomSize": "{{name}} came out at {{area}} m². A room like that is usually about {{typical}} m², so it has probably taken in an area that does not belong to it.",
+      "roomSize": "{{name}} came out at {{area}} m², but a room like that is usually about {{typical}} m². If it took in an area that does not belong to it, fix the shape. If it looks right, perhaps the name is wrong.",
       "reshape": "Fix the shape",
       "sizeFine": "The size is right",
       "outside": "{{name}} lies outside every room. It is often something from the drawing's margin, not from the home.",
@@ -3567,7 +3567,8 @@
       "keepOutside": "Leave it",
       "outsideMany": "{{count}} things lie outside every room, among them {{name}}. It is often something from the drawing's margin, not from the home.",
       "removeMany": "Remove all {{count}}",
-      "keepOutsideMany": "Leave them"
+      "keepOutsideMany": "Leave them",
+      "rightName": "Right name, e.g. Bedroom"
     }
   },
   "canvas": {

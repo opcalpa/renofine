@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import type { FloorMapShape, PolygonCoordinates } from '../types';
 import { useFloorMapStore } from '../store';
 import { typicalParts } from '@/lib/rasterPlan/picturePlan';
+import { roomTypeFromName } from '../utils/roomType';
 import { execute } from './core/commands';
 import { mmToWorld } from './core/units';
 import { shapeBounds } from './geometry/bounds';
@@ -139,7 +140,7 @@ export function checksFor(importId: string, shapes: FloorMapShape[], planId: str
     out.push({
       shapeId: room.id,
       kind: 'room_size',
-      text: t('floormap.importChecks.roomSize', '{{name}} blev {{area}} m². Ett sådant rum brukar vara runt {{typical}} m², så det har nog fått med en yta som inte hör dit.', {
+      text: t('floormap.importChecks.roomSize', '{{name}} blev {{area}} m², men ett sådant rum brukar vara runt {{typical}} m². Har det fått med en yta som inte hör dit, rätta formen. Ser det rätt ut, är det kanske namnet som är fel.', {
         name: room.name,
         area: fmt(area),
         typical: fmt(typical),
@@ -196,5 +197,16 @@ export function answerCheck(q: ImportQuestion, choiceId: string): void {
   execute('shapes.update', {
     label: t('floormap.importChecks.step', 'Rätta importen'),
     changes: shapes.map((s) => ({ id: s.id, updates: { metadata: { ...s.metadata, checked: true } } })),
+  });
+}
+
+/** "Rätt namn": an oversized room drawn right was misnamed. The name and its sort change, and the row is settled. */
+export function renameChecked(q: ImportQuestion, name: string): void {
+  const shape = useFloorMapStore.getState().shapes.find((s) => s.id === q.shapeId);
+  if (!shape) return;
+  const sort = roomTypeFromName(name);
+  execute('shape.update', {
+    id: shape.id,
+    updates: { name, metadata: { ...shape.metadata, checked: true, ...(sort ? { roomType: sort } : {}) } },
   });
 }

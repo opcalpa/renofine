@@ -2772,7 +2772,7 @@
       "follow": "Låt golvytan följa väggarna",
       "followHint": "Rummet tar formen av väggarna runt det igen.",
       "followFailed": "Inga slutna väggar runt rummet. Stäng glappet först.",
-      "manualLabel": "golvet format för hand",
+      "manualLabel": "egen form, följer inte väggarna",
       "releasedByCorner": "Rummet följer inte väggarna längre. \"Låt golvytan följa väggarna\" i rummets rad tar tillbaka det."
     },
     "drawingImport": {
@@ -2917,7 +2917,7 @@
       "orphans_one": "{{count}} öppning utan vägg togs bort",
       "orphans_other": "{{count}} öppningar utan vägg togs bort",
       "tidied": "Rättat i importen: {{what}}.",
-      "roomSize": "{{name}} blev {{area}} m². Ett sådant rum brukar vara runt {{typical}} m², så det har nog fått med en yta som inte hör dit.",
+      "roomSize": "{{name}} blev {{area}} m², men ett sådant rum brukar vara runt {{typical}} m². Har det fått med en yta som inte hör dit, rätta formen. Ser det rätt ut, är det kanske namnet som är fel.",
       "reshape": "Rätta formen",
       "sizeFine": "Storleken stämmer",
       "outside": "{{name}} ligger utanför alla rum. Ofta är det något från ritningens kant, inte från bostaden.",
@@ -2926,7 +2926,8 @@
       "keepOutside": "Låt det ligga",
       "outsideMany": "{{count}} saker ligger utanför alla rum, bland annat {{name}}. Ofta är det något från ritningens kant, inte från bostaden.",
       "removeMany": "Ta bort alla {{count}}",
-      "keepOutsideMany": "Låt dem ligga"
+      "keepOutsideMany": "Låt dem ligga",
+      "rightName": "Rätt namn, t.ex. Sovrum"
     }
   },
   "canvas": {

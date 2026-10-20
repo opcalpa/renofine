@@ -169,7 +169,7 @@ const RoomMark: React.FC<{
           width={200 / zoom}
           offsetX={100 / zoom}
           text={shape.metadata?.manualShape
-            ? t('floormap.roomGap.manualLabel', 'golvet format för hand')
+            ? t('floormap.roomGap.manualLabel', 'egen form, följer inte väggarna')
             : gap?.bridged
               ? t('floormap.roomGap.bridgedLabel', 'glapp i väggarna')
               : t('floormap.roomGap.label', 'följer inte väggarna')}

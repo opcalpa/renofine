@@ -21,7 +21,7 @@ import type { FloorMapShape } from '../types';
 import { execute } from './core/commands';
 import { shapeBounds } from './geometry/bounds';
 import { answer, isRoomRow, notARoom, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
-import { answerCheck, CHECK } from './importSelfCheck';
+import { answerCheck, CHECK, renameChecked } from './importSelfCheck';
 
 /** After this many of the reader's own guesses in a row, the rest are offered as they are. */
 const AGREED_IN_A_ROW = 3;
@@ -127,6 +127,14 @@ export function ImportQuestionsPanel() {
   };
   const pickName = () => {
     if (!q) return;
+    // An oversized room drawn right is often misnamed: the typed name settles it.
+    if (q.kind === 'room_size') {
+      if (!ownName.trim()) return;
+      renameChecked(q, ownName.trim());
+      setGiven((g) => ({ ...g, [index]: { name: ownName.trim() } }));
+      setStreak(0);
+      return next();
+    }
     if (!ownName.trim()) return pick(q.choices[0].id);
     pick(sortOfName(q, ownName));
   };
@@ -174,8 +182,8 @@ export function ImportQuestionsPanel() {
     if (!moved) execute('shape.update', { id: was!.id, updates: { metadata: was!.metadata } });
     useFloorMapStore.getState().clearSelection();
     setShaping(false);
-    // An oversized room given its right shape is settled: on to the next.
-    if (moved && q?.kind === 'room_size') {
+    // An oversized room looked at with its corners in hand is settled, moved or not (blind review 20 okt: the row came back).
+    if (q?.kind === 'room_size') {
       answerCheck(q, CHECK.fine);
       setGiven((g) => ({ ...g, [index]: { choiceId: CHECK.reshape } }));
       next();
@@ -290,7 +298,7 @@ export function ImportQuestionsPanel() {
               {i === 0 && <span className="ml-1.5 text-[10px] text-gray-400">⏎</span>}
             </button>
           ))}
-          {q.kind === 'room_name' && (
+          {(q.kind === 'room_name' || q.kind === 'room_size') && (
             <input
               value={ownName}
               onChange={(e) => setOwnName(e.target.value)}
@@ -302,7 +310,11 @@ export function ImportQuestionsPanel() {
                 }
                 if (e.key === 'Escape') (e.target as HTMLInputElement).blur();
               }}
-              placeholder={t('floormap.importQuestions.ownName', 'Eget namn, t.ex. Korridor')}
+              placeholder={
+                q.kind === 'room_size'
+                  ? t('floormap.importChecks.rightName', 'Rätt namn, t.ex. Sovrum')
+                  : t('floormap.importQuestions.ownName', 'Eget namn, t.ex. Korridor')
+              }
               className="h-8 w-48 rounded-full border border-gray-200 px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none"
               data-testid="import-question-name"
               aria-label={t('floormap.importQuestions.ownNameHint', 'Skriv det namn rummet ska ha. Enter sparar det.')}

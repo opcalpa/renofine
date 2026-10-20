@@ -14,6 +14,29 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 
+id: import-first-visit-friction-2026-10-20
+status: todo
+priority: P2
+tags: [floorplanner, import, ux, pelare-basal, blind-granskning]
+created: 2026-10-20
+---
+## Vägen till importen och det som staplas efter den (blind granskning av självkontroll A, 20 okt)
+
+En förstagångsanvändare (1280×800, gäst, ingen kod läst) hittade fram men tvekade på sex ställen som inte hör till A:
+1. **Importknappen saknar text**: sista ikonen i verktygsraden (bild med plus), hittad på gissning. Samma fynd som
+   "vägen in till ritningen" (väntar på Carl), men här inne i planeraren.
+2. **Tipsrutan säger "Drawing"** ("öppna ritverktyget med pilen bredvid Space, sedan Drawing"); menyn har "Rooms" och
+   "Floor Plan". Den kom dessutom sent och tog första klicket på verktygsraden.
+3. **Fyra toaster samtidigt** efter importen ("ligger bredvid", "Lade in 4 rum…", "bilden bara i webbläsaren", "din
+   ritning sparas…"); det viktiga försvinner innan det hunnit läsas. Slå ihop till en rad, eller visa en i taget.
+4. **Gästen får engelska** på startsidan och i demot (målgruppen svensk). Kolla språkvalet för gäster.
+5. **Legendens golvyta räknar demots rum + importen** (94,9 m² mot dialogens 45 m²): användaren kan inte se om den egna
+   planen blev rätt. Visa importens egen summa, eller per plan/lager.
+6. **"Lås upp bild"** ligger över zoomrutan utan att säga vad som är låst (den importerade PDF:en).
+Rättat direkt i samma pass (commit efter fc11df70): Bastu-raden fick namnfält ("ser det rätt ut är det kanske namnet"),
+"Klar med formen" avgör raden, "golvet format för hand" heter "egen form, följer inte väggarna".
+
+---
 id: planner-polish-after-import-2026-10-19
 status: todo
 priority: P1
