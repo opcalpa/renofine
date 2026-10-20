@@ -1506,7 +1506,8 @@
       "notEmptyHint": "Déplacez ou supprimez d'abord les fichiers. Un dossier n'est supprimé que s'il est vide.",
       "savedAs": "Enregistré sous « {{name}} » — å, ä, ö et les caractères spéciaux ne sont pas autorisés dans les noms de dossier.",
       "invalidName": "Le nom doit contenir au moins une lettre ou un chiffre."
-    }
+    },
+    "drawingOnComputer": "Le plan reste ici dans Fichiers. Ouvrez le planificateur sur un ordinateur pour l'ajouter."
   },
   "multiDetails": {
     "mixed": "mixte",

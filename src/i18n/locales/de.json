@@ -1506,7 +1506,8 @@
       "notEmptyHint": "Verschieben oder löschen Sie zuerst die Dateien. Ein Ordner wird nur gelöscht, wenn er leer ist.",
       "savedAs": "Gespeichert als „{{name}}“ — å, ä, ö und Sonderzeichen sind in Ordnernamen nicht erlaubt.",
       "invalidName": "Der Name braucht mindestens einen Buchstaben oder eine Ziffer."
-    }
+    },
+    "drawingOnComputer": "Die Zeichnung bleibt hier in Dateien. Öffne den Planer am Computer, um sie einzufügen."
   },
   "multiDetails": {
     "mixed": "gemischt",

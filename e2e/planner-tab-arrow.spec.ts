@@ -7,7 +7,6 @@ import { dismissDemoGuide } from './lib/demoPlanner';
 
 test('pilen bredvid Yta öppnar menyn redan första gången, och Ritning tar dig till ritverktyget', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('renofine.editorV2', '1');
     localStorage.setItem('i18nextLng', 'sv');
   });
   await page.goto('/');

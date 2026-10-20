@@ -21,11 +21,6 @@ import {
  */
 
 test.describe('Floor planner v2', () => {
-  test('shows the beta badge so the active editor is unambiguous', async ({ page }) => {
-    await openDemoPlanner(page);
-    await expect(page.getByText('Ny ritmotor')).toBeVisible();
-  });
-
   test('draws a mitered wall polyline with wall shapes in the store', async ({ page }) => {
     await openDemoPlanner(page);
     const canvas = page.getByTestId('editor-v2-canvas');
@@ -1280,14 +1275,6 @@ test.describe('Floor planner v2', () => {
     await expect(menu.getByText('Rotera 90°')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
-  });
-
-  test('desktop default renders v2 with no editor flag set (desktop-first flip)', async ({ page }) => {
-    // No editor flag in localStorage → the Desktop Chrome viewport must get v2.
-    // (openDemoPlanner's tail asserts the v2 canvas + dev handle are present.)
-    await openDemoPlanner(page, { flag: 'none' });
-    await expect(page.getByTestId('editor-v2-canvas')).toBeVisible();
-    await expect(page.getByText('Ny ritmotor')).toBeVisible();
   });
 
   test('resize handles: dragging a corner grows the rectangle (B2)', async ({ page }) => {

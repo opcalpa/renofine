@@ -81,17 +81,8 @@ export async function pinView(page: Page): Promise<void> {
   await page.waitForTimeout(100);
 }
 
-export async function openDemoPlanner(
-  page: Page,
-  opts: { flag?: 'v2' | 'v1' | 'none'; blank?: boolean } = {}
-): Promise<void> {
-  const flag = opts.flag ?? 'v2';
-  await page.addInitScript((f) => {
-    if (f === 'v2') localStorage.setItem('renofine.editorV2', '1');
-    if (f === 'v1') localStorage.setItem('renofine.editorV2', '0');
-    // f === 'none' leaves it unset → exercises the desktop-first default
-    localStorage.setItem('i18nextLng', 'sv');
-  }, flag);
+export async function openDemoPlanner(page: Page, opts: { blank?: boolean } = {}): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
   await page.goto('/');
   await page.getByText('Se demoprojekt').locator('visible=true').first().click();
   await page.waitForURL(/\/projects\//);
@@ -100,7 +91,6 @@ export async function openDemoPlanner(
   // about how the navigation happens to be worded this month.
   await page.goto(`${new URL(page.url()).pathname}?tab=spaceplanner&subtab=floorplan`);
   await dismissDemoGuide(page);
-  if (flag === 'v1') return;
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
   await page.waitForFunction(() => !!window.__rfEditorDebug);
   await waitForDemoPlan(page);

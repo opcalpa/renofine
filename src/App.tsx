@@ -1,6 +1,5 @@
 import * as Sentry from "@sentry/react";
 import { Toaster } from "@/components/ui/toaster";
-import { isEditorV2Enabled } from "@/components/floormap/editor/flag";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -128,11 +127,6 @@ const queryClient = new QueryClient({
     },
   },
 });
-
-// Consume ?editor=v2|v1 at app startup — ProjectDetail's tab-sync rewrites
-// the query string before the floor planner mounts, so the flag must be
-// persisted to localStorage before any param stripping happens.
-isEditorV2Enabled();
 
 /** Visas medan en lazy route hämtas. Router-flaggan v7_startTransition gör att
  *  den gamla vyn ligger kvar vid navigering — den här syns i praktiken bara vid

@@ -13,7 +13,6 @@ import { test, expect, Page } from '@playwright/test';
 
 async function openDemoPlanner(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('renofine.editorV2', '1');
     localStorage.setItem('i18nextLng', 'sv');
   });
   await page.goto('/');
@@ -73,7 +72,8 @@ test('a guest can draw in the demo, and is told the truth about it', async ({ pa
   expect(await wallCount(page)).toBe(before + 1);
 
   // Said once, honestly: the drawing lives in this browser, not on our servers.
-  await expect(page.getByText(/sparas i den här webbläsaren/i)).toBeVisible({ timeout: 5000 });
+  // It stands in the demo bar, not in a toast over the tools (a191c2a2).
+  await expect(page.getByTestId('demo-banner-browser-only')).toContainText('Finns bara i den här webbläsaren');
 
   // Past the 2.5s autosave debounce: nothing may be attempted or claimed.
   await page.waitForTimeout(4000);

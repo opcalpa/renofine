@@ -1,11 +1,6 @@
-import { useState, useEffect, useCallback, useRef, Suspense, lazy } from "react";
-import { SimpleToolbar } from "./SimpleToolbar";
-import { HomeownerToolbar } from "./HomeownerToolbar";
-import { MobileCanvasToolbar } from "./MobileCanvasToolbar";
-import { UnifiedKonvaCanvas } from "./UnifiedKonvaCanvas";
+import { useState, useEffect, useRef, Suspense, lazy } from "react";
 import { EditorCanvas } from "./editor/EditorCanvas";
 import { EditorToolbar } from "./editor/EditorToolbar";
-import { isEditorV2Enabled } from "./editor/flag";
 import { ObjectDetailsPanel } from "./details/ObjectDetailsPanel";
 import { WallDetailsPanel } from "./details/WallDetailsPanel";
 import { RoomFloorPanel } from "./details/RoomFloorPanel";
@@ -19,15 +14,13 @@ import { RoomDetailDialog } from "./RoomDetailDialog";
 import { RoomShapeDeletionDialog } from "./RoomShapeDeletionDialog";
 import { RoomPickerDialog } from "./RoomPickerDialog";
 import { SpacePlannerTopBar } from "./SpacePlannerTopBar";
-import { PropertyInsightsPanel } from "./PropertyInsightsPanel";
 import { useFloorMapStore } from "./store";
 import { FloorMapShape } from "./types";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { ensurePlansForProject } from "./utils/plans";
-import { Box, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
-import { CanvasHint } from "@/components/onboarding/CanvasHint";
 import { useToastsAtTop } from "@/lib/sidePanel";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PhoneViewNotice } from "./editor/PhoneViewNotice";
@@ -44,12 +37,9 @@ interface FloorMapEditorProps {
   backLabel?: string;
   isReadOnly?: boolean;
   isDemo?: boolean;
-  highlightedRoomIds?: string[];
-  showPinterest?: boolean;
-  simplified?: boolean;
 }
 
-export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isReadOnly, isDemo, highlightedRoomIds, showPinterest, simplified }: FloorMapEditorProps) => {
+export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isReadOnly, isDemo }: FloorMapEditorProps) => {
   const { t } = useTranslation();
   // The canvas fills the screen to its corner controls: toasts go to the top here.
   useToastsAtTop();
@@ -58,7 +48,6 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   const isPhone = useIsMobile();
   const viewOnly = (!!isReadOnly && !isDemo) || isPhone;
   const {
-    plans,
     currentPlanId,
     shapes,
     viewMode,
@@ -69,12 +58,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   } = useFloorMapStore();
 
   const onboarding = useOnboarding();
-  const [canvasHintDismissed, setCanvasHintDismissed] = useState(false);
 
   const [isSaving, setIsSaving] = useState(false);
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const [canUndoState, setCanUndoState] = useState(false);
-  const [canRedoState, setCanRedoState] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<any>(null);
   const [roomDialogOpen, setRoomDialogOpen] = useState(false);
 
@@ -144,25 +129,14 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
     if (viewMode === '3d') homeEvent('opened_3d');
   }, [viewMode]);
 
-  // Update undo/redo state from canvas via event (replaces polling)
-  useEffect(() => {
-    const handleUndoRedoChange = (e: CustomEvent<{ canUndo: boolean; canRedo: boolean }>) => {
-      setCanUndoState(e.detail.canUndo);
-      setCanRedoState(e.detail.canRedo);
-    };
-
-    window.addEventListener('canvasUndoRedoStateChange', handleUndoRedoChange as EventListener);
-    return () => window.removeEventListener('canvasUndoRedoStateChange', handleUndoRedoChange as EventListener);
-  }, []);
-
-  // Keyboard shortcuts - MINIMAL (most handled in UnifiedKonvaCanvas)
+  // Keyboard shortcuts - MINIMAL (most handled in the editor canvas)
   useEffect(() => {
     // Detect OS for proper modifier key
     const isMac = typeof navigator !== 'undefined' && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
     
     const handleKeyDown = (e: KeyboardEvent) => {
       // Only handle shortcuts that are specific to FloorMapEditor
-      // All canvas shortcuts (Ctrl+Z/Y/C/V/D/A, Delete, etc.) are in UnifiedKonvaCanvas
+      // All canvas shortcuts (Ctrl+Z/Y/C/V/D/A, Delete, etc.) are in the editor canvas
       
       // Use Cmd on Mac, Ctrl on Windows - simplified
       const modKey = isMac ? e.metaKey : e.ctrlKey;
@@ -247,45 +221,11 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
     setIsSaving(true);
     // Use canvas save function instead of plan save
     if ((window as any).__canvasSave) {
-      const success = await (window as any).__canvasSave();
-      if (success) {
-        setHasUnsavedChanges(false);
-        // toast.success is already shown in canvas save function
-      }
+      await (window as any).__canvasSave();
     } else {
       toast.error('Canvas save function not available');
     }
     setIsSaving(false);
-  };
-
-  const handleManualSave = () => {
-    saveShapes();
-  };
-
-  const handleDelete = () => {
-    // Delete is handled in the canvas with Delete key
-    toast.info(t("Press Delete or Backspace to remove the selected object"));
-  };
-
-  const handleUndo = () => {
-    // Call canvas undo directly
-    if ((window as any).__canvasUndo) {
-      (window as any).__canvasUndo();
-      toast.success(t("Undone"));
-    }
-  };
-
-  const handleRedo = () => {
-    // Call canvas redo directly
-    if ((window as any).__canvasRedo) {
-      (window as any).__canvasRedo();
-      toast.success(t("Redone"));
-    }
-  };
-
-  const handleRoomClick = (room: any) => {
-    setSelectedRoom(room);
-    setRoomDialogOpen(true);
   };
 
   // v2 editor: double-clicking a linked room on the canvas requests the
@@ -372,83 +312,16 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
       <div className={`flex min-h-0 flex-1 relative ${isDemo ? 'pt-[96px]' : 'pt-14'}`}> {/* Padding for fixed TopBar + optional demo banner */}
         {/* Left Toolbar - Show in floor plan mode when editable, or always in demo.
             v2: ONE consolidated rail (industry-consensus 8 slots) for both roles. */}
-        {viewMode === 'floor' && !viewOnly && isEditorV2Enabled() && (
+        {viewMode === 'floor' && !viewOnly && (
           <EditorToolbar projectId={projectId} />
-        )}
-        {viewMode === 'floor' && (!isReadOnly || isDemo) && !isEditorV2Enabled() && (
-          simplified ? (
-            <>
-              {/* Desktop: full vertical toolbar */}
-              <HomeownerToolbar
-                projectId={projectId}
-                onSave={handleManualSave}
-                onDelete={handleDelete}
-                onUndo={handleUndo}
-                onRedo={handleRedo}
-                canUndo={canUndoState}
-                canRedo={canRedoState}
-              />
-              {/* Mobile: compact bottom toolbar */}
-              <MobileCanvasToolbar
-                projectId={projectId}
-                onSave={handleManualSave}
-                onDelete={handleDelete}
-                onUndo={handleUndo}
-                onRedo={handleRedo}
-                canUndo={canUndoState}
-                canRedo={canRedoState}
-              />
-            </>
-          ) : (
-            <SimpleToolbar
-              projectId={projectId}
-              onSave={handleManualSave}
-              onDelete={handleDelete}
-              onUndo={handleUndo}
-              onRedo={handleRedo}
-              canUndo={canUndoState}
-              canRedo={canRedoState}
-              isDemo={isDemo}
-              showPinterest={showPinterest}
-            />
-          )
         )}
 
         {/* Main Canvas Area - Switch based on viewMode */}
-        {viewMode === 'floor' && isEditorV2Enabled() && (
+        {viewMode === 'floor' && (
           <main className="flex-1 overflow-hidden relative">
             {/* No PropertyInsightsPanel here: v2's LegendDock holds the area and Visning the grid, in the same corner. */}
             {isPhone && <PhoneViewNotice />}
             <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
-          </main>
-        )}
-
-        {viewMode === 'floor' && !isEditorV2Enabled() && (
-          <main className="flex-1 overflow-hidden canvas-scroll-area relative">
-            <UnifiedKonvaCanvas
-              onRoomCreated={() => {
-                setRoomUpdateTrigger(prev => prev + 1);
-                // Mark drawRoom step as complete when user draws a room
-                if (onboarding.isStepActive("drawRoom")) {
-                  onboarding.markStepComplete("drawRoom");
-                }
-              }}
-              isReadOnly={viewOnly}
-              isDemo={isDemo}
-              highlightedRoomIds={highlightedRoomIds}
-              showPinterest={showPinterest}
-              simplified={simplified}
-            />
-            {/* Property insights panel — always visible (includes grid toggle) */}
-            {!isReadOnly && <PropertyInsightsPanel />}
-            {/* Onboarding canvas hint */}
-            {!isReadOnly && !canvasHintDismissed && !onboarding.isDismissed && onboarding.currentStep?.canvasHintKey && (
-              <CanvasHint
-                currentStepKey={onboarding.currentStepKey}
-                canvasHintKey={onboarding.currentStep.canvasHintKey}
-                onDismiss={() => setCanvasHintDismissed(true)}
-              />
-            )}
           </main>
         )}
 

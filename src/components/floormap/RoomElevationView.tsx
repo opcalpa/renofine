@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { Stage, Layer, Rect, Line, Text as KonvaText, Group, Path, Circle as KonvaCircle } from 'react-konva';
 import Konva from 'konva';
-import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, Compass, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, Plug, ToggleRight, Circle as CircleIcon, MousePointer2, ChevronDown, MessageCircle, Save, Ruler } from 'lucide-react';
+import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, MessageCircle, Save, Ruler } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,7 +64,6 @@ import { ElevationOpeningHandles } from './elevation/ElevationOpeningHandles';
 import { ElevationBandHandle } from './elevation/ElevationBandHandle';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
-import { isEditorV2Enabled } from './editor/flag';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { execute } from './editor/core/commands';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
@@ -709,19 +708,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
 
-  const {
-    shapes,
-    scaleSettings,
-    updateShapeWallRelative: legacyUpdateWallRelative,
-    updateShape: legacyUpdateShape,
-    addShape: legacyAddShape,
-    deleteShape: legacyDeleteShape,
-    currentPlanId,
-    undo: legacyUndo,
-    redo: legacyRedo,
-    canUndo: legacyCanUndo,
-    canRedo: legacyCanRedo,
-  } = useFloorMapStore();
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const scaleSettings = useFloorMapStore((s) => s.scaleSettings);
+  const currentPlanId = useFloorMapStore((s) => s.currentPlanId);
   const showSurfacePatterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
   const { pixelsPerMm } = scaleSettings;
   const adminDefaults = getAdminDefaults();
@@ -739,53 +728,36 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
 
-  // Object placement state (legacy)
-  type PlacementObject = 'outlet_single' | 'outlet_double' | 'light_switch' | 'dimmer_switch' | null;
-  const [selectedPlacement, setSelectedPlacement] = useState<PlacementObject>(null);
 
   // Unified object placement (new SVG-based library)
   const [selectedUnifiedObject, setSelectedUnifiedObject] = useState<UnifiedObjectDefinition | null>(null);
   const [objectLibraryOpen, setObjectLibraryOpen] = useState(false);
   // v2 shell: compact left tool rail (same look as the floor-plan rail)
   // replaces the amber placement strip.
-  const editorV2 = isEditorV2Enabled();
-  useArrangeShortcuts(editorV2);
-  // v2: the wall view writes through the executor, so its edits, the details
-  // panel's and the plan's share ONE history. The legacy snapshot history
-  // would undo the wrong step and overwrite newer edits made through it.
+  useArrangeShortcuts(true);
+  // The wall view writes through the executor, so its edits, the details
+  // panel's and the plan's share ONE history.
   const { updateShape, updateShapeWallRelative, addShape, deleteShape, undo, redo, canUndo, canRedo } = useMemo(
-    () =>
-      editorV2
-        ? {
-            updateShape: (id: string, updates: Partial<FloorMapShape>) => execute('shape.update', { id, updates }),
-            updateShapeWallRelative: (id: string, wallRelative: Partial<WallRelativePosition>) => {
-              const current = useFloorMapStore.getState().shapes.find((s) => s.id === id)?.wallRelative;
-              execute('shape.update', { id, updates: { wallRelative: { ...current, ...wallRelative } as WallRelativePosition } });
-            },
-            addShape: (shape: FloorMapShape) => {
-              execute('shape.add', { shape });
-            },
-            deleteShape: (id: string) => execute('shape.delete', { ids: [id], confirmed: true }),
-            undo: () => {
-              historyUndo();
-            },
-            redo: () => {
-              historyRedo();
-            },
-            canUndo: historyCanUndo,
-            canRedo: historyCanRedo,
-          }
-        : {
-            updateShape: legacyUpdateShape,
-            updateShapeWallRelative: legacyUpdateWallRelative,
-            addShape: legacyAddShape,
-            deleteShape: legacyDeleteShape,
-            undo: legacyUndo,
-            redo: legacyRedo,
-            canUndo: legacyCanUndo,
-            canRedo: legacyCanRedo,
-          },
-    [editorV2, legacyUpdateShape, legacyUpdateWallRelative, legacyAddShape, legacyDeleteShape, legacyUndo, legacyRedo, legacyCanUndo, legacyCanRedo]
+    () => ({
+      updateShape: (id: string, updates: Partial<FloorMapShape>) => execute('shape.update', { id, updates }),
+      updateShapeWallRelative: (id: string, wallRelative: Partial<WallRelativePosition>) => {
+        const current = useFloorMapStore.getState().shapes.find((s) => s.id === id)?.wallRelative;
+        execute('shape.update', { id, updates: { wallRelative: { ...current, ...wallRelative } as WallRelativePosition } });
+      },
+      addShape: (shape: FloorMapShape) => {
+        execute('shape.add', { shape });
+      },
+      deleteShape: (id: string) => execute('shape.delete', { ids: [id], confirmed: true }),
+      undo: () => {
+        historyUndo();
+      },
+      redo: () => {
+        historyRedo();
+      },
+      canUndo: historyCanUndo,
+      canRedo: historyCanRedo,
+    }),
+    []
   );
   // v2: opening placement directly in the wall view (door/window/sliding/passage)
   type OpeningKind = 'door' | 'window' | 'sliding' | 'passage';
@@ -798,48 +770,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   // v2: selected opening in the wall view (slide/width/flip/delete editing)
   const [selectedElevOpeningId, setSelectedElevOpeningId] = useState<string | null>(null);
 
-  // Placement object definitions (matching objectLibraryDefinitions.ts)
-  const placementObjects: Record<Exclude<PlacementObject, null>, {
-    name: string;
-    width: number;
-    height: number;
-    elevationBottom: number;
-    category: WallObjectCategory;
-    icon: React.ReactNode;
-  }> = {
-    outlet_single: {
-      name: t('elevation.outletSingle', 'Eluttag'),
-      width: 80,
-      height: 80,
-      elevationBottom: 200, // Swedish standard
-      category: 'electrical_outlet',
-      icon: <Plug className="h-4 w-4" />,
-    },
-    outlet_double: {
-      name: t('elevation.outletDouble', 'Dubbelt uttag'),
-      width: 150,
-      height: 80,
-      elevationBottom: 200,
-      category: 'electrical_outlet',
-      icon: <><Plug className="h-4 w-4" /><Plug className="h-4 w-4" /></>,
-    },
-    light_switch: {
-      name: t('elevation.lightSwitch', 'Strömbrytare'),
-      width: 80,
-      height: 80,
-      elevationBottom: 1000, // Swedish standard
-      category: 'electrical_switch',
-      icon: <ToggleRight className="h-4 w-4" />,
-    },
-    dimmer_switch: {
-      name: t('elevation.dimmer', 'Dimmer'),
-      width: 80,
-      height: 80,
-      elevationBottom: 1000,
-      category: 'electrical_switch',
-      icon: <CircleIcon className="h-4 w-4" />,
-    },
-  };
 
   // State
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
@@ -1177,8 +1107,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && elevSel.multiIds.length) {
         e.preventDefault();
         const ids = elevSel.multiIds;
-        if (editorV2) execute('shape.delete', { ids, confirmed: true });
-        else ids.forEach(deleteShape);
+        execute('shape.delete', { ids, confirmed: true });
         elevSel.clear();
         toast.success(t('elevation.objectsDeleted', '{{count}} objekt borttagna', { count: ids.length }));
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && selectedObjectId) {
@@ -1258,7 +1187,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedObjectId, elevSel, editorV2, clipboard, currentSegment, segmentObjects, currentPlanId, deleteShape, undo, redo, canUndo, canRedo, addShape, handleSave, t]);
+  }, [selectedObjectId, elevSel, clipboard, currentSegment, segmentObjects, currentPlanId, deleteShape, undo, redo, canUndo, canRedo, addShape, handleSave, t]);
 
   // Navigation (segment-based)
   const goToPreviousSegment = useCallback(() => {
@@ -1339,7 +1268,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     );
 
     if (clickedOnEmpty) useEditorUiStore.getState().setWorktopDetailsIds(null);
-    if (clickedOnEmpty && !selectedPlacement && !isDraggingObjectRef.current) {
+    if (clickedOnEmpty && !isDraggingObjectRef.current) {
       panStartRef.current = { x: pointer.x, y: pointer.y, panX, panY };
       // Like the plan: a drag on empty wall draws a selection box; Space held
       // or the middle button pans. An armed placement keeps the old pan.
@@ -1351,7 +1280,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       }
       setIsPanning(true);
     }
-  }, [selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, elevSel, panX, panY, isMeasureActive, zoom]);
+  }, [selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, elevSel, panX, panY, isMeasureActive, zoom]);
 
   const handleStageMouseMove = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
     // Handle measure tool movement
@@ -1500,8 +1429,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         // placement tool, and only then the wall view itself.
         if (e.defaultPrevented || useEditorUiStore.getState().objectDetailsId) return;
         // An armed placement goes first: Escape puts the cursor back to normal.
-        if (selectedPlacement || selectedUnifiedObject || selectedOpeningKind || textPlacementArmed || selectedElevOpeningId) {
-          setSelectedPlacement(null);
+        if (selectedUnifiedObject || selectedOpeningKind || textPlacementArmed || selectedElevOpeningId) {
           setSelectedUnifiedObject(null);
           setSelectedOpeningKind(null);
           setTextPlacementArmed(false);
@@ -1517,7 +1445,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [goToPreviousSegment, goToNextSegment, onClose, selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, selectedElevOpeningId, selectedObjectId, elevSel.multiIds.length]);
+  }, [goToPreviousSegment, goToNextSegment, onClose, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, selectedElevOpeningId, selectedObjectId, elevSel.multiIds.length]);
 
   // Selection is per-wall — clear it when navigating to another segment.
   useEffect(() => {
@@ -1766,7 +1694,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
    */
   const handleSelectUnifiedObject = useCallback((definition: UnifiedObjectDefinition) => {
     setSelectedUnifiedObject(definition);
-    setSelectedPlacement(null); // Clear legacy placement
     setObjectLibraryOpen(false);
     toast.success(t('objectLibrary.objectSelectedWall', { name: definition.name, defaultValue: `${definition.name} vald - klicka på väggen för att placera` }));
   }, [t]);
@@ -1777,7 +1704,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const handleCanvasClick = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
     // Only handle placement if an object is selected (legacy or unified)
     const hasPlacement =
-      selectedPlacement || selectedUnifiedObject || selectedOpeningKind || textPlacementArmed;
+      selectedUnifiedObject || selectedOpeningKind || textPlacementArmed;
     if (!hasPlacement || !visualization?.wall || !currentSegment?.hasWall) return;
 
     // Get the click position relative to stage
@@ -1792,7 +1719,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     const y = (pointer.y - panY) / zoom;
 
     // v2: place a wall-anchored text annotation (sticky-note style).
-    if (editorV2 && textPlacementArmed) {
+    if (textPlacementArmed) {
       const wall = visualization.wall;
       const scale = visualization.effectiveScale;
       const notrWpx = 700 * scale;
@@ -1844,7 +1771,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     // opening.positionOnWall runs along the WALL's own direction — these can
     // be anti-parallel, so go via a world point: click fraction along the
     // edge → world → project onto the wall frame.
-    if (editorV2 && selectedOpeningKind) {
+    if (selectedOpeningKind) {
       const wall = visualization.wall;
       const edge = currentSegment.edge;
       const frame = wallFrame(wall);
@@ -1960,71 +1887,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       }
       return;
     }
-
-    // Legacy placement (original code)
-    if (!selectedPlacement) return;
-
-    // Get placement object config
-    const objConfig = placementObjects[selectedPlacement];
-    if (!objConfig) return;
-
-    // Convert screen position to wall-relative coordinates
-    const wallRelative = elevationToWallRelative(
-      x - objConfig.width / 2, // Center object on click
-      y - objConfig.height / 2,
-      objConfig.width,
-      objConfig.height,
-      visualization.wall,
-      visualization.wallHeightMM,
-      visualization.effectiveScale,
-      visualization.wallX,
-      visualization.wallY
-    );
-
-    if (!wallRelative) return;
-    const symbolHost = hostAt(wallRelative.distanceFromWallStart ?? 0, objConfig.width, 50);
-    if (!symbolHost) return;
-
-    // Create the new shape
-    const newId = crypto.randomUUID();
-    const newShape: FloorMapShape = {
-      id: newId,
-      type: 'symbol',
-      planId: currentPlanId || room?.planId,
-      coordinates: {
-        x: (symbolHost.wall.coordinates as LineCoordinates).x1,
-        y: (symbolHost.wall.coordinates as LineCoordinates).y1,
-        symbolType: selectedPlacement,
-        size: objConfig.width,
-      },
-      name: objConfig.name,
-      objectCategory: objConfig.category,
-      dimensions3D: {
-        width: objConfig.width,
-        height: objConfig.height,
-        depth: 50, // Electrical objects are shallow
-      },
-      wallRelative: {
-        wallId: symbolHost.wall.id,
-        distanceFromWallStart: Math.max(0, symbolHost.distanceFromWallStart),
-        perpendicularOffset: symbolHost.perpendicularOffset, // flush with the room's face
-        elevationBottom: Math.max(0, wallRelative.elevationBottom ?? objConfig.elevationBottom),
-        width: objConfig.width,
-        height: objConfig.height,
-        depth: 50,
-      },
-      metadata: {
-        objectId: selectedPlacement,
-        placedInElevation: true,
-      },
-    };
-
-    // Add to store
-    addShape(newShape);
-
-    // Clear selection after placement (or keep selected for multiple placements)
-    // setSelectedPlacement(null); // Uncomment to require re-selection after each placement
-  }, [selectedPlacement, selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, editorV2, visualization, currentSegment, zoom, panX, panY, placementObjects, addShape, currentPlanId, room, projectId, t, hostAt]);
+  }, [selectedUnifiedObject, selectedOpeningKind, textPlacementArmed, visualization, currentSegment, zoom, panX, panY, addShape, currentPlanId, room, projectId, t, hostAt]);
 
   // Quick comment handlers (PROTOTYPE)
   const handleObjectRightClick = useCallback((
@@ -2172,21 +2035,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Zoom controls (v2: measure lives in the left rail instead) */}
         <div className="flex items-center gap-1">
-          {!editorV2 && (
-            <>
-              <Button
-                variant={isMeasureActive ? "default" : "ghost"}
-                size="icon"
-                onClick={toggleMeasureTool}
-                className={isMeasureActive ? "bg-red-500 hover:bg-red-600 text-white" : ""}
-                title={t('floormap.measureDistance', 'Mät avstånd')}
-              >
-                <Ruler className="h-4 w-4" />
-              </Button>
-              <div className="w-px h-6 bg-gray-200 mx-1" />
-            </>
-          )}
-          {editorV2 && <SnapToggle className="mr-1 shadow-none" side="bottom" />}
+          <SnapToggle className="mr-1 shadow-none" side="bottom" />
           <Button variant="ghost" size="icon" onClick={handleZoomOut}>
             <ZoomOut className="h-4 w-4" />
           </Button>
@@ -2210,94 +2059,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         </div>
       </div>
 
-      {/* Object placement toolbar (Electrical) - merged with navigation.
-          v1 only — the v2 shell replaces it with the compact left rail. */}
-      {!editorV2 && (
-      <div className="bg-amber-50 border-b border-amber-200 px-4 py-2">
-        <div className="flex items-center gap-2 justify-center flex-wrap">
-          {/* Select/Pointer tool (deselect placement) */}
-          <Button
-            variant={!selectedPlacement && !selectedUnifiedObject ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => {
-              setSelectedPlacement(null);
-              setSelectedUnifiedObject(null);
-            }}
-            className={cn(
-              'gap-1.5',
-              !selectedPlacement && !selectedUnifiedObject && 'bg-gray-700 hover:bg-gray-800 border-gray-700'
-            )}
-            title={t('elevation.selectTool', 'Markera (Esc)')}
-          >
-            <MousePointer2 className="h-4 w-4" />
-          </Button>
-
-          <span className="text-amber-400 mx-1">|</span>
-
-          {/* Professional Object Library (New) */}
-          <DropdownMenu open={objectLibraryOpen} onOpenChange={setObjectLibraryOpen}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant={selectedUnifiedObject ? 'default' : 'outline'}
-                size="sm"
-                className={cn(
-                  'gap-1.5',
-                  selectedUnifiedObject && 'bg-blue-600 hover:bg-blue-700 border-blue-600'
-                )}
-                title={t('objectLibrary.title', 'Objektbibliotek')}
-              >
-                <Plug className="h-4 w-4" />
-                <span className="hidden sm:inline">
-                  {selectedUnifiedObject ? selectedUnifiedObject.name : t('objectLibrary.title', 'Objektbibliotek')}
-                </span>
-                <ChevronDown className="h-3 w-3 opacity-50" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="w-64 p-0 z-[250]" sideOffset={5}>
-              <div className="h-80">
-                <ObjectLibraryPanel
-                  onSelectObject={handleSelectUnifiedObject}
-                  selectedObjectId={selectedUnifiedObject?.id}
-                  viewMode="elevation"
-                />
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <span className="text-amber-200 mx-1">|</span>
-
-          {/* Legacy electrical objects (for backwards compatibility) */}
-          {(Object.keys(placementObjects) as Exclude<PlacementObject, null>[]).map((key) => {
-            const obj = placementObjects[key];
-            const isSelected = selectedPlacement === key;
-            return (
-              <Button
-                key={key}
-                variant={isSelected ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => {
-                  setSelectedPlacement(isSelected ? null : key);
-                  setSelectedUnifiedObject(null);
-                }}
-                className={cn(
-                  'gap-1.5 opacity-50 hover:opacity-100',
-                  isSelected && 'bg-amber-600 hover:bg-amber-700 border-amber-600 opacity-100'
-                )}
-                title={`${obj.name} (legacy)`}
-              >
-                {obj.icon}
-              </Button>
-            );
-          })}
-
-          {(selectedPlacement || selectedUnifiedObject) && (
-            <span className="text-xs text-amber-700 ml-2 hidden sm:inline">
-              {t('elevation.clickToPlace', 'Klicka på väggen för att placera')} · <kbd className="px-1 py-0.5 bg-amber-100 rounded text-[10px]">Esc</kbd> {t('elevation.toDeselect', 'avbryt')}
-            </span>
-          )}
-        </div>
-      </div>
-      )}
 
       {/* Main content area with canvas and optional details panel */}
       <div className="flex-1 flex overflow-hidden">
@@ -2329,7 +2090,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* v2 shell: compact left tool rail — Välj / Objekt / Mät, same look
             as the floor-plan rail. (Öppning/Text kräver elevation-stöd som
             inte finns än — läggs till med elevation-pariteten.) */}
-        {editorV2 && (
+        {(
           <div
             className="absolute left-3 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-xl border bg-white p-1.5 shadow-lg"
             data-testid="elevation-v2-rail"
@@ -2337,13 +2098,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             <button
               className={cn(
                 'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
-                !selectedPlacement && !selectedUnifiedObject && !selectedOpeningKind && !isMeasureActive
+                !selectedUnifiedObject && !selectedOpeningKind && !isMeasureActive
                   ? 'bg-primary text-primary-foreground'
                   : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
               )}
               title={t('floormap.tools.select', 'Välj')}
               onClick={() => {
-                setSelectedPlacement(null);
                 setSelectedUnifiedObject(null);
                 setSelectedOpeningKind(null);
                 setTextPlacementArmed(false);
@@ -2382,7 +2142,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     )}
                     onClick={() => {
                       setSelectedOpeningKind(kind);
-                      setSelectedPlacement(null);
                       setSelectedUnifiedObject(null);
                       setOpeningMenuOpen(false);
                     }}
@@ -2440,7 +2199,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
               data-testid="elevation-tool-text"
               onClick={() => {
                 setTextPlacementArmed((v) => !v);
-                setSelectedPlacement(null);
                 setSelectedUnifiedObject(null);
                 setSelectedOpeningKind(null);
               }}
@@ -2451,7 +2209,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         )}
 
         {/* v2: floating hint while a placement is armed */}
-        {editorV2 && (selectedPlacement || selectedUnifiedObject || selectedOpeningKind || textPlacementArmed) && (
+        {(selectedUnifiedObject || selectedOpeningKind || textPlacementArmed) && (
           <div className="absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md">
             {selectedUnifiedObject?.name
               ? `${selectedUnifiedObject.name} · `
@@ -2467,7 +2225,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         )}
 
         {/* v2: inline editor for a wall-anchored text note */}
-        {editorV2 && textEditShapeId && (
+        {textEditShapeId && (
           <div className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-white p-2 shadow-lg">
             <input
               autoFocus
@@ -2503,7 +2261,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         )}
 
         {/* v2: editing chip for the selected opening — width, flip, delete */}
-        {editorV2 && selectedElevOpeningId && (() => {
+        {selectedElevOpeningId && (() => {
           const op = shapes.find((s) => s.id === selectedElevOpeningId && s.type === 'opening');
           if (!op) return null;
           const widthMM = (op.metadata?.widthMM as number) ?? 900;
@@ -2554,7 +2312,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* v2: the wall's surfaces — one chip that opens Väggdetaljer (paint and
             band per face, construction notes). The summary reads what is set. */}
-        {editorV2 && currentSegment?.wall && (
+        {currentSegment?.wall && (
           <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
             <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
@@ -2585,7 +2343,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           </div>
         )}
 
-        {editorV2 && currentSegment?.wall && (
+        {currentSegment?.wall && (
           <ElevationImportDialog
             open={elevationImportOpen}
             onClose={() => {
@@ -2609,7 +2367,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           size="icon"
           className={cn(
             'absolute top-1/2 -translate-y-1/2 z-10 h-12 w-12 bg-white/80 hover:bg-white shadow-lg',
-            editorV2 ? 'left-20' : 'left-4'
+            'left-20'
           )}
           onClick={goToPreviousSegment}
         >
@@ -2661,7 +2419,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           scaleY={zoom}
           x={panX}
           y={panY}
-          style={{ cursor: isPanning ? 'grabbing' : (selectedPlacement || selectedUnifiedObject) ? 'crosshair' : 'default' }}
+          style={{ cursor: isPanning ? 'grabbing' : selectedUnifiedObject ? 'crosshair' : 'default' }}
         >
           <Layer>
             {/* Background - named for pan detection */}
@@ -2714,8 +2472,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   strokeWidth={(visualization.hasWall ? 1.5 : 1) / zoom}
                   dash={visualization.hasWall ? undefined : [10, 5]}
                   // Double-click the wall itself: Väggdetaljer, on the face you see.
-                  onDblClick={editorV2 && currentSegment.wall ? openWallDetails : undefined}
-                  onDblTap={editorV2 && currentSegment.wall ? openWallDetails : undefined}
+                  onDblClick={currentSegment.wall ? openWallDetails : undefined}
+                  onDblTap={currentSegment.wall ? openWallDetails : undefined}
                   name="elevation-wall-face"
                 />
                 {visualization.hasWall && isGlassWall(currentSegment?.wall) && (
@@ -2789,7 +2547,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   );
                 })()}
                 {/* Drag the band's top edge to change its height (v2). */}
-                {editorV2 && visualization.hasWall && viewedBand && currentSegment?.wall && (
+                {visualization.hasWall && viewedBand && currentSegment?.wall && (
                   <ElevationBandHandle
                     wallId={currentSegment.wall.id}
                     side={viewedSide}
@@ -2934,9 +2692,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
                   // v2 openings (store shape type 'opening') are editable here:
                   // slide along the wall, and select for width/flip/delete.
-                  const storeOpening = editorV2
-                    ? shapes.find((st) => st.id === opening.shape.id && st.type === 'opening')
-                    : undefined;
+                  const storeOpening = shapes.find((st) => st.id === opening.shape.id && st.type === 'opening');
                   const isOpeningSelected = selectedElevOpeningId === opening.shape.id;
                   // A window or door is a big face, often half behind the
                   // cabinets: a drag across it draws the selection box, and
@@ -3696,7 +3452,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 )}
 
                 {/* Resize grips on the selected object (v2) */}
-                {editorV2 && selectedObjectId && !draggingObjectId && visualization.wall && (() => {
+                {selectedObjectId && !draggingObjectId && visualization.wall && (() => {
                   const obj = segmentObjects.find((o) => o.id === selectedObjectId && o.type !== 'text' && o.wallRelative);
                   if (!obj?.wallRelative) return null;
                   const pos = wallRelativeToElevation(obj.wallRelative, visualization.wall, visualization.wallHeightMM, 0, visualization.effectiveScale, visualization.wallX, visualization.wallY);
@@ -4074,7 +3830,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             style={{ left: showContextMenu.x, top: showContextMenu.y }}
             onClick={(e) => e.stopPropagation()}
           >
-            {editorV2 && elevSel.multiIds.includes(showContextMenu.objectId) && (
+            {elevSel.multiIds.includes(showContextMenu.objectId) && (
               <div className="px-1">
                 <ArrangeMenuItems
                   itemClass="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100"

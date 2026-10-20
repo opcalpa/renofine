@@ -73,8 +73,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CommentsSection } from "@/components/comments/CommentsSection";
-import { AIFloorPlanImport } from "./AIFloorPlanImport";
-import { isEditorV2Enabled } from "@/components/floormap/editor/flag";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useDrawingHandoff } from "@/components/floormap/editor/state/drawingHandoff";
 import { AIDocumentImportModal } from "./AIDocumentImportModal";
 import { LinkFileToTaskDialog } from "./LinkFileToTaskDialog";
@@ -98,7 +97,7 @@ import { getManageablePropertyForProject } from "@/services/propertyService";
 import { FilesTiles } from "./files/FilesTiles";
 import { FilePreviewDialog } from "./files/FilePreviewDialog";
 import { ColumnToggle } from "@/components/shared/ColumnToggle";
-import { getFileUrl, getFileUrls, useFileUrl } from '@/lib/fileUrl';
+import { getFileUrl, getFileUrls } from '@/lib/fileUrl';
 
 interface ProjectFilesTabProps {
   projectId: string;
@@ -182,18 +181,20 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   const [documentImportFile, setDocumentImportFile] = useState<ProjectFile | null>(null);
   const [showDocumentUploadSuggestion, setShowDocumentUploadSuggestion] = useState<ProjectFile | null>(null);
   const [showImageUploadSuggestion, setShowImageUploadSuggestion] = useState<ProjectFile | null>(null);
-  const [floorPlanImportFile, setFloorPlanImportFileState] = useState<ProjectFile | null>(null);
-  /** A drawing to read: the v2 planner reads it where it is drawn; v1 (mobile) keeps its AI dialog. */
-  const setFloorPlanImportFile = (file: ProjectFile | null) => {
-    if (file && isEditorV2Enabled() && onNavigateToFloorPlan) {
-      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-      useDrawingHandoff.getState().hand([{ kind: 'stored', path: file.path, name: file.name, isPdf, via: 'files_tab' }]);
-      onNavigateToFloorPlan();
+  const isPhone = useIsMobile();
+  /**
+   * A drawing to read goes to the planner, which reads it where it is drawn. A phone only
+   * looks at drawings (Carl 2026-10-20), so there the file stays in Filer and the line says where.
+   */
+  const readDrawingInPlanner = (file: ProjectFile) => {
+    if (isPhone) {
+      toast({ description: t('files.drawingOnComputer', 'Ritningen ligger kvar här i Filer. Öppna planeraren på en dator för att lägga in den.') });
       return;
     }
-    setFloorPlanImportFileState(file);
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    useDrawingHandoff.getState().hand([{ kind: 'stored', path: file.path, name: file.name, isPdf, via: 'files_tab' }]);
+    onNavigateToFloorPlan?.();
   };
-  const floorPlanImportUrl = useFileUrl(floorPlanImportFile?.path);
   const [linkFile, setLinkFile] = useState<ProjectFile | null>(null);
   const [showSmartUpload, setShowSmartUpload] = useState(false);
   const [quoteReviewFile, setQuoteReviewFile] = useState<File | null>(null);
@@ -465,7 +466,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
 
     // For floor plans: offer canvas import
     if (result.type === 'floor_plan' && result.suggested_action === 'import_to_canvas') {
-      setFloorPlanImportFile(file);
+      readDrawingInPlanner(file);
     } else {
       // For all other file types: open linking modal (task/purchase/room)
       setDocumentImportFile(file);
@@ -1532,7 +1533,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
             <AlertDialogAction
               onClick={() => {
                 if (showImageUploadSuggestion) {
-                  setFloorPlanImportFile(showImageUploadSuggestion);
+                  readDrawingInPlanner(showImageUploadSuggestion);
                 }
                 setShowImageUploadSuggestion(null);
               }}
@@ -1553,28 +1554,6 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         onOpenChange={(open) => { if (!open) setLinkFile(null); }}
         onLinked={() => setLinkFile(null)}
       />
-
-      {floorPlanImportFile && (
-        <AIFloorPlanImport
-          projectId={projectId}
-          open={!!floorPlanImportFile}
-          onOpenChange={(open) => {
-            if (!open) setFloorPlanImportFile(null);
-          }}
-          initialImageUrl={floorPlanImportUrl ?? ''}
-          initialFileName={floorPlanImportFile.name}
-          onImportComplete={() => {
-            toast({
-              title: t('files.importDone'),
-              description: t('files.importDoneShort'),
-            });
-            setFloorPlanImportFile(null);
-            if (onNavigateToFloorPlan) {
-              setTimeout(() => onNavigateToFloorPlan(), 500);
-            }
-          }}
-        />
-      )}
 
       {/* Link Purchase Dialog (invoice/receipt) */}
       <LinkPurchaseDialog

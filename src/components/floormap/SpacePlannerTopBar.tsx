@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Map, PanelTop, Box, Eye, Grid3X3 } from "lucide-react";
+import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Map, Box, Eye } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useFloorMapStore } from "./store";
@@ -42,7 +41,6 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
-import { isEditorV2Enabled } from "./editor/flag";
 import { ViewSettingsPopover } from "./editor/ViewSettingsPopover";
 import { SheetPicker } from "./editor/SheetPicker";
 import { InheritPlanSection } from "./InheritPlanSection";
@@ -81,10 +79,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
     updatePlan,
     deletePlan,
     shapes,
-    toggleGrid,
   } = useFloorMapStore();
-  const gridVisible = useFloorMapStore(s => s.projectSettings.gridVisible);
-  const editorV2 = isEditorV2Enabled();
   const [showNewPlanDialog, setShowNewPlanDialog] = useState(false);
   const [newPlanName, setNewPlanName] = useState("");
   const [newPlanDescription, setNewPlanDescription] = useState("");
@@ -462,23 +457,9 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        {/* View settings (v2: full popover — display-only, safe in read-only; v1: plain grid toggle) */}
-        {editorV2 && viewMode === 'floor' && <SheetPicker />}
-        {editorV2 && viewMode === 'floor' && <ViewSettingsPopover />}
-        {!editorV2 && !isReadOnly && viewMode === 'floor' && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={toggleGrid}
-              className={cn(
-                "h-8 px-2 gap-1.5 text-xs",
-                gridVisible ? "text-blue-600 bg-blue-50 hover:bg-blue-100" : "text-muted-foreground"
-              )}
-              title={gridVisible ? "Dölj rutnät" : "Visa rutnät"}
-            >
-              <Grid3X3 className="h-4 w-4" />
-            </Button>
-        )}
+        {/* View settings: display-only, safe in read-only */}
+        {viewMode === 'floor' && <SheetPicker />}
+        {viewMode === 'floor' && <ViewSettingsPopover />}
 
         <div className="flex items-center bg-muted/50 rounded-lg p-1">
           <Button
@@ -488,20 +469,9 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
             className="h-8 px-2 md:px-3 text-xs"
           >
             <Map className="h-4 w-4 md:mr-1" />
-            <span className="hidden md:inline">{editorV2 ? t("floormap.view2d", "2D") : t("Floor Plan")}</span>
+            <span className="hidden md:inline">{t("floormap.view2d", "2D")}</span>
           </Button>
-          {/* v2: elevation is reached from a selected wall (contextual), never a global tab */}
-          {!editorV2 && (
-            <Button
-              variant={viewMode === "elevation" ? "secondary" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("elevation")}
-              className="h-8 px-2 md:px-3 text-xs"
-            >
-              <PanelTop className="h-4 w-4 md:mr-1" />
-              <span className="hidden md:inline">{t("floormap.elevationView")}</span>
-            </Button>
-          )}
+          {/* Elevation is reached from a selected wall (contextual), never a global tab */}
           <Button
             variant={viewMode === "3d" ? "secondary" : "ghost"}
             size="sm"
@@ -510,7 +480,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
             data-testid="view-3d"
           >
             <Box className="h-4 w-4 md:mr-1" />
-            <span className="hidden md:inline">{editorV2 ? "3D" : t("3D View")}</span>
+            <span className="hidden md:inline">3D</span>
           </Button>
         </div>
       </div>

@@ -3253,7 +3253,8 @@
       "notEmptyHint": "Flytta eller ta bort filerna först. En mapp tas bara bort när den är tom.",
       "savedAs": "Sparas som ”{{name}}” — å, ä, ö och specialtecken går inte i mappnamn.",
       "invalidName": "Namnet behöver minst en bokstav eller siffra."
-    }
+    },
+    "drawingOnComputer": "Ritningen ligger kvar här i Filer. Öppna planeraren på en dator för att lägga in den."
   },
   "fileStats": {
     "quote": "Offerter",

@@ -1506,7 +1506,8 @@
       "notEmptyHint": "Mueve o elimina primero los archivos. Una carpeta solo se elimina cuando está vacía.",
       "savedAs": "Se guarda como «{{name}}»: å, ä, ö y los caracteres especiales no se permiten en nombres de carpeta.",
       "invalidName": "El nombre necesita al menos una letra o un dígito."
-    }
+    },
+    "drawingOnComputer": "El plano se queda aquí en Archivos. Abre el planificador en un ordenador para añadirlo."
   },
   "multiDetails": {
     "mixed": "mixto",

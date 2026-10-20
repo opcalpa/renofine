@@ -3894,7 +3894,8 @@
       "notEmptyHint": "Move or delete the files first. A folder is only deleted when it is empty.",
       "savedAs": "Saved as “{{name}}” — å, ä, ö and special characters are not allowed in folder names.",
       "invalidName": "The name needs at least one letter or digit."
-    }
+    },
+    "drawingOnComputer": "The drawing stays here in Files. Open the planner on a computer to add it."
   },
   "fileStats": {
     "quote": "Quotes",

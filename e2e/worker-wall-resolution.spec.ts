@@ -28,7 +28,6 @@ declare global {
 
 async function openDemoPlanner(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('renofine.editorV2', '1');
     localStorage.setItem('i18nextLng', 'sv');
   });
   await page.goto('/');

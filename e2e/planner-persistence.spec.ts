@@ -63,7 +63,6 @@ test.skip(!EMAIL || !PASSWORD, 'E2E_S2_EMAIL / E2E_S2_PASSWORD not set');
 test('8 + 12: a room with a hidden sofa, a group and styled text saves whole; deleting the room keeps its objects', async ({ page }) => {
   test.setTimeout(120000);
   await page.addInitScript(() => {
-    localStorage.setItem('renofine.editorV2', '1');
     localStorage.setItem('i18nextLng', 'sv');
   });
   await login(page, EMAIL, PASSWORD);
@@ -164,7 +163,6 @@ const postsFor = (page: Page, shapeId: string) =>
 test('11: an outlet moved to another room is in that room on the plan and in the room list, and Cmd+Z moves it back', async ({ page }) => {
   test.setTimeout(120000);
   await page.addInitScript(() => {
-    localStorage.setItem('renofine.editorV2', '1');
     localStorage.setItem('i18nextLng', 'sv');
   });
   await login(page, EMAIL, PASSWORD);

@@ -75,7 +75,6 @@ import { RoomsListV2 } from "@/components/floormap/rooms-list-v2/RoomsListV2";
 const USE_ROOMS_LIST_V2 = true;
 import { RoomDetailDialog } from "@/components/floormap/RoomDetailDialog";
 import { useFloorMapStore } from "@/components/floormap/store";
-import { isEditorV2Enabled } from "@/components/floormap/editor/flag";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isDrawingFile, useDrawingHandoff } from "@/components/floormap/editor/state/drawingHandoff";
 import { useEnabledModules } from "@/hooks/useEnabledModules";
@@ -544,7 +543,6 @@ const ProjectDetail = () => {
   });
   const [roomsData, setRoomsData] = useState<any[]>([]);
   const [roomsLoading, setRoomsLoading] = useState(true);
-  const [contractorRoomIds, setContractorRoomIds] = useState<string[]>([]);
 
   // Welcome banner for invited users
   const isInvitedWelcome = searchParams.get("welcome") === "invited";
@@ -842,26 +840,6 @@ const ProjectDetail = () => {
       });
     }
   }, [projectId]);
-
-  // Fetch room IDs for tasks assigned to the current user (for highlighting on floor plan)
-  useEffect(() => {
-    const fetchContractorRoomIds = async () => {
-      if (!profile?.id || !projectId || permissions.isOwner) return;
-
-      const { data } = await supabase
-        .from("tasks")
-        .select("room_id")
-        .eq("project_id", projectId)
-        .eq("assigned_to_stakeholder_id" as never, profile.id)
-        .not("room_id", "is", null);
-
-      if (data) {
-        const uniqueRoomIds = [...new Set(data.map(t => t.room_id).filter(Boolean))] as string[];
-        setContractorRoomIds(uniqueRoomIds);
-      }
-    };
-    fetchContractorRoomIds();
-  }, [profile?.id, projectId, permissions.isOwner]);
 
   const handleDeleteRoom = async (roomId: string) => {
     // Hitta rummet för att visa namnet i bekräftelsen
@@ -1928,7 +1906,7 @@ const ProjectDetail = () => {
     <FolderDropZone
       onDropped={handleFolderDropped}
       // The v2 planner takes dropped drawings itself, where they are let go.
-      disabled={activeTab === "files" || !canIngestFolder || (activeTab === "spaceplanner" && activeSubTab === "floorplan" && isEditorV2Enabled())}
+      disabled={activeTab === "files" || !canIngestFolder || (activeTab === "spaceplanner" && activeSubTab === "floorplan")}
       title={t('folderDrop.projectTitle', 'Släpp filerna här')}
       subtitle={t('folderDrop.projectSubtitle', 'Renaida läser dem — eller så sparar vi dem bara i Filer.')}
     >
@@ -2278,9 +2256,6 @@ const ProjectDetail = () => {
                   backLabel={previousTab.label}
                   isReadOnly={permissions.spacePlanner === 'view'}
                   isDemo={isDemo}
-                  highlightedRoomIds={contractorRoomIds}
-                  showPinterest={effectiveUserType === "homeowner"}
-                  simplified={effectiveUserType === "homeowner"}
                 />
               )}
               {(!activeSubTab || activeSubTab === 'rooms') && (
@@ -2749,7 +2724,7 @@ const ProjectDetail = () => {
         onChoose={handleDropChoice}
         offerPlanner={
           droppedFiles.length > 0 && droppedFiles.length <= MAX_PLANNER_DROP &&
-          droppedFiles.every((d) => isDrawingFile(d.file)) && isEditorV2Enabled()
+          droppedFiles.every((d) => isDrawingFile(d.file)) && !isPhone
         }
       />
       {project?.id && batchFiles.length > 0 && (
