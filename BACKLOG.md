@@ -76,6 +76,9 @@ status: todo
 priority: P1
 tags: [floorplanner, pelare-basal, import, fable-beslut]
 created: 2026-10-20
+**Skärpning (omdömesmodellen 20 okt, beslut 2 på `room-boundaries-and-free-rooms`):** Slå ihop rum = ta bort det som
+skiljer dem + flytta posten. Samma kod körs när en vägg mellan två rum tas bort för hand (rummen räknas om ur den nya
+slingan). "Behåll väggen" gör väggen till `kind: 'partition'` (syns, delar inte rum). Alltså en mekanik, två ingångar.
 ---
 ## Slå ihop rum: motsatsen till Dela rum
 
@@ -15234,6 +15237,21 @@ status: done
 priority: P1
 tags: [floorplanner, rooms, import, pelare-basal, pelare-smart, fable-beslut]
 created: 2026-10-15
+**Beslut 2 (omdömesmodellen 20 okt, Carls två reflektioner om rum):**
+- **Rummet är alltid det som omsluter det i detta ögonblick.** Det ÄR dagens modell (bundna rum ur `roomReconciler`,
+  yta till väggarnas insida, objekt påverkar aldrig ytan). Tre skärpningar: (a) **Dörrbreda glapp blir osynliga
+  öppningar av sig själva**, också när man ritar för hand (i dag bara i importen): ett glapp mellan två väggändar
+  ≤ 1 200 mm är en rumsgräns (hårfin streckad), 1 200–2 000 mm bara om glappet är kortare än halva väggloppet det sitter
+  i (ett hål i en vägg, inte slutet på en), > 2 000 mm är EN yta (öppet kök). Slår till först när ritgesten är slut,
+  aldrig mitt i en väggkedja, ett ångra-steg. Carls korridor → Hall 1 → kök/vardagsrum är facit: två gränser, en yta.
+  (b) **Flyttad eller borttagen vägg: rummet räknas om, aldrig kvar "kopplat" till den gamla väggen.** Sluts slingan
+  om på nytt sätt: rummet följer. Går två slingor ihop (väggen emellan borttagen, glappet > 2 m): rummen SLÅS IHOP med
+  mekaniken i `planner-merge-rooms-2026-10-20` (större rummets namn och post, det andras arbeten/inköp flyttas, toast
+  som säger vad som flyttades, ångra). "Frikopplat"-läget finns kvar bara för rum utan någon slinga (handskiss).
+  (c) **Vägg som inte delar rum** (`kind: 'partition'`: duschvägg, halvvägg, bröstning): ritas, har höjd, syns i 3D,
+  sluter INGA slingor. Det är svaret på "halvvägg eller dylikt" och på Dusch/Bad. Hörngreppen på bundna rum (byggda
+  19→20 okt) förblir nödutgång, aldrig huvudväg: formen ändras genom att flytta en vägg.
+- **Inte bygga:** procentregler för öppningar (dörrbredden är måttet man ser), separat rumsmodell med egna noder.
 ---
 ## Rumsytor: alltid ur väggarna, osynlig rumsgräns för delade rum, och visa glappet när de inte följer
 
@@ -15985,11 +16003,55 @@ och alla säljplaner via linjer får etapper. Väggslingor binder befintliga rum
 så etapper ger samma rum som svepet. Säkerheten loggas inte än (kommer med `import-answers-as-facit`).
 
 ---
+id: twin-drawings-accumulate-2026-10-20
+status: todo
+priority: P2
+tags: [floorplanner, import, pelare-smart, fable-beslut, carl-vision]
+created: 2026-10-20
+---
+## Den levande tvillingen: varje ny ritning förfinar EN modell i stället för att ersätta den
+
+**Carls vision (20 okt):** planen först, sedan en väggvy, sedan en ny WC-ritning, elplan, materialval, kulörer: alla
+inkommande ritningar bearbetas mot samma ackumulerande digitala tvilling av bostaden. **Omdöme (Fable 20 okt):** rätt
+riktning, och datan finns redan till hälften (rum med post, väggar, öppningar, objekt som poster, el-objekt, golv och
+kulör som poster, Jossis blad som lager). Det som saknas är inte en ny modell utan tre saker:
+1. **Ursprung på varje del.** Varje vägg, öppning, objekt och yta bär `metadata.source = { drawingId, kind: plan |
+   elevation | detail | electrical, rev }` (i dag bara `importId`/`traceId` för skalning). Utan det går det inte att
+   veta vilken ritning som vinner. Regler: en senare rev av SAMMA ritning ersätter sina egna delar; en annan ritningstyp
+   rör bara det den kan visa (en väggvy flyttar aldrig en vägg i plan, men sätter skåprader, höjder, ytskikt; en
+   elplan sätter uttag och armaturer, aldrig rum). Handändrat vinner över ritat tills användaren säger annat.
+2. **Diff-motorn** från `import-questions-on-canvas` v2: läsning → skillnader mot modellen → markeringar på ritytan,
+   en åtgärd var ("Lägg till det sjätte överskåpet", "Bänkskivan 3 000 enligt väggvyn, planen säger 2 800: vilken
+   gäller?"). Första ritningen = allt nytt; senare = riktiga skillnader. En motor, läsbar vokabulär, `decisions[]`
+   (`feedback_agent_readable_architecture`).
+3. **Första fallet som bevisar det:** en köksväggvy ovanpå en befintlig plan (Jossis blad, `run-elevations.mjs`,
+   `import-elevation-pass-2`). Inte WC-detaljer eller elplaner förrän det fallet är blint granskat.
+**Inte bygga:** en allmän "slå ihop vilken ritning som helst"-AI, modell som gissar vad som ändrats utan ursprung.
+**Ordning:** efter `import-questions-on-canvas` v2 (A före B). Vakt: en plan + väggvy rev A + rev B ger samma modell
+som att importera rev B direkt; handändrat skåp överlever rev B.
+
+---
+
 id: import-questions-on-canvas
 status: done
 priority: P1
 tags: [floorplanner, import, ux, pelare-smart, fable-beslut]
 created: 2026-10-16
+**Beslut (omdömesmodellen 20 okt, Carls fråga "Verifiera mot ritning"): v2 = självkontroll först, sedan ritningen.**
+Två felslag, två behandlingar, i den ordningen:
+- **A. Fel planen ser själv** (invarianter, ingen ritning behövs): två väggar på varandra inom tjockleken, lösa ändar
+  ≤ 150 mm (`unjoinedEnds`, "Stäng glappet" finns), rum som inte följer väggarna, öppning utan vägg, rum med orimlig
+  yta för sitt namn (typstorlekarna), objekt utanför rum. Rättas tyst där svaret är givet (dubbelvägg → en) och annars
+  med EN knapp som säger vad som händer ("Slå ihop väggarna", "Stäng glappet 80 mm"). Aldrig en fråga.
+- **B. Fel bara ritningen avgör** (`inkShare` ur evalet in i appen: vägg utan bläck under sig, bläck utan vägg, dörr
+  där bilden visar fönster, objektets slag). Frågor i etappformen som i v1, tak 8, "Resten ser rätt ut". Säker plan:
+  en rad "Planen stämmer med ritningen".
+- **Samma motor som den levande tvillingen** (`twin-drawings-accumulate-2026-10-20`): läsning → diff mot modellen →
+  markeringar med en åtgärd var. Vid en första import är modellen tom och diffen är läsarens osäkerheter; vid en senare
+  ritning är diffen riktiga skillnader. Bygg B som diff från början, inte som lista.
+- Granskning 3 (ho04, 20 okt) visade varför A kommer först: fyra av sex importdörrar slog åt fel håll, två satt i en
+  påhittad nisch, "Rum 1" utanför huset frågades om som rum. Frågekortet behöver "Det här är inget rum" och ska stängas
+  när rummet raderas.
 ---
 ## Frågor som markeringar på planen, ransonerade av läsarens egen osäkerhet
 
