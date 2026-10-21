@@ -63,10 +63,11 @@ test('the plinth lifts the unit: 100 → 820, 150 → 870, 200 → 920, the body
   assert.equal(objectSize(after(after(old, 200), 100))!.height, 820);
 });
 
-test('legs: no plinth under the body, the unit is its body', () => {
+test('legs (Ben, beslut 21 okt): no plinth, the body stands on legs as high as the plinth was; the worktop stays', () => {
   const legs = after(unit('a', 'base_cabinet', 0, 870), 0);
-  assert.equal(objectSize(legs)!.height, 720);
-  assert.equal(plinthUnderMM(base, 720, objectGrammarContext(legs)), 0);
+  assert.equal(objectSize(legs)!.height, 870);
+  assert.equal(legs.metadata?.legsMM, 150);
+  assert.equal(plinthUnderMM(base, 870, objectGrammarContext(legs)), 0);
   assert.equal(body(legs), 720);
 });
 

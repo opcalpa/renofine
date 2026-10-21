@@ -48,6 +48,10 @@ const PLINTH_SETBACK_MM = 50;
 /** The plinth in shade: the body's tone, darker, so it reads as the recess under the fronts. */
 const plinthTone = (tint: string) => `#${new THREE.Color(tint).multiplyScalar(0.62).getHexString()}`;
 
+/** A leg under a unit on legs ("Ben"): this thick, set in this far from the body's edges, mm. */
+const LEG_MM = 40;
+const LEG_INSET_MM = 50;
+
 /** How far the selection's outline stands off the box, mm: just outside the front's own ink. */
 const OUTLINE_PAD_MM = 8;
 const noRaycast = () => null;
@@ -119,7 +123,7 @@ function useStairGeometries(object: SceneObject): THREE.ExtrudeGeometry[] | null
  */
 function useFront(object: SceneObject): THREE.CanvasTexture | null {
   const { spec, grammarCtx, width, height, color, footprint } = object;
-  const plinth = object.plinthMM ?? 0;
+  const plinth = (object.plinthMM ?? 0) || (object.legsMM ?? 0);
   const key = spec && !footprint && hasFront(spec) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color, plinth]) : '';
   const texture = useMemo(
     () => {
@@ -247,6 +251,33 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
       <mesh {...common} position={[centerX, bottom, centerY]} geometry={extruded}>
         {material}
       </mesh>
+    );
+  }
+  const legs = object.legsMM ?? 0;
+  if (legs > 0 && legs < height) {
+    // "Ben": the body stands on four small legs, the floor seen under it.
+    const body = height - legs;
+    const leg = Math.min(LEG_MM, width / 6, depth / 6);
+    const inX = width / 2 - Math.min(LEG_INSET_MM, width / 8) - leg / 2;
+    const inZ = depth / 2 - Math.min(LEG_INSET_MM, depth / 8) - leg / 2;
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        <mesh position={[0, legs + body / 2, 0]} castShadow={look !== 'demolish'} receiveShadow>
+          <boxGeometry args={[width, body, depth]} />
+          {material}
+        </mesh>
+        {[[-inX, -inZ], [inX, -inZ], [-inX, inZ], [inX, inZ]].map(([x, z]) => (
+          <mesh key={`${x}:${z}`} position={[x, legs / 2, z]} receiveShadow>
+            <boxGeometry args={[leg, legs, leg]} />
+            <meshStandardMaterial color={plinthTone(tint)} roughness={0.6} metalness={0.2} {...ghost} />
+          </mesh>
+        ))}
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
     );
   }
   const plinth = object.plinthMM ?? 0;

@@ -9621,6 +9621,8 @@
     "plinthLegs": "Legs",
     "plinthOnPlinth": "The cabinet stands on the plinth and is {{unit}} cm tall including it.",
     "plinthOnLegs": "The cabinet stands on legs and is {{unit}} cm tall.",
+    "plinthOnLegsHeight": "The cabinet stands on {{legs}} cm legs and is {{unit}} cm tall with the legs.",
+    "plinthOnFloor": "The cabinet stands right on the floor and is {{unit}} cm tall. Legs puts it on legs as high as a plinth.",
     "plinthWorktopTop": "The top of the worktop ends up {{top}} cm above the floor.",
     "plinthRow": "Changes all {{n}} cabinets along the wall.",
     "plinthRiders": "A sink and hob on the worktop move with it.",

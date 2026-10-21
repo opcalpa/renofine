@@ -196,6 +196,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     // The user's own rows (`{ rows }`); an older string value is its chip's macro.
     frontRows: isFrontRows(front) ? front.rows : undefined,
     plinthMM: typeof shape.metadata?.plinthMM === 'number' && shape.metadata.plinthMM >= 0 ? shape.metadata.plinthMM : undefined,
+    legsMM: typeof shape.metadata?.legsMM === 'number' && shape.metadata.legsMM > 0 ? shape.metadata.legsMM : undefined,
     turn: shape.metadata?.stairTurn === 'left' || shape.metadata?.stairTurn === 'right' ? shape.metadata.stairTurn : undefined,
     heightMM: objectHeightMM(shape) ?? undefined,
     hinge: shape.metadata?.hinge === 'left' || shape.metadata?.hinge === 'right' ? shape.metadata.hinge : undefined,
