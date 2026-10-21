@@ -15,7 +15,8 @@ import type { FloorMapShape } from '../../types';
 import { getUnifiedObjectById, type UnifiedObjectDefinition } from '../../objectLibrary';
 import { PLINTH_MM } from '../../objectLibrary/grammar/rules';
 import type { Patch } from '../core/patches';
-import { buildObjectShape, getObjectDef, isUnifiedObjectShape, objectHeightMM, worldFromWallRelative } from './objectModel';
+import { worldPerMm } from '../core/units';
+import { buildObjectShape, getObjectDef, isUnifiedObjectShape, objectHeightMM, objectPlacement, worldFromWallRelative } from './objectModel';
 
 /** Within this of the unit's underside or top, the appliance goes flush with it (a microwave under its wall cabinet). */
 export const HOUSING_SNAP_MM = 150;
@@ -102,6 +103,67 @@ export function fitIntoHousing(
   };
 }
 
+/** Where `def` sits in `unit`: centred across it, its front flush with the unit's, its underside at `bottomMM`. */
+function relInUnit(unit: FloorMapShape, def: UnifiedObjectDefinition, bottomMM: number): Rel {
+  const r = unit.wallRelative!;
+  const { width, height, depth } = def.dimensions;
+  const unitDepth = r.depth ?? depth;
+  // On the room's side of the wall the offset is the back (at the wall face); on the other, the front.
+  const perpendicularOffset = (r.perpendicularOffset ?? 0) >= 0 ? r.perpendicularOffset + unitDepth - depth : r.perpendicularOffset;
+  return {
+    wallId: r.wallId,
+    distanceFromWallStart: r.distanceFromWallStart + (r.width - width) / 2,
+    perpendicularOffset,
+    elevationBottom: bottomMM,
+    width,
+    height,
+    depth,
+  };
+}
+
+/** An oven goes this high in a tall unit on the floor when nothing says where (the standard; Högskåp för inbyggd ugn). */
+export const OVEN_IN_TALL_MM = 800;
+
+/**
+ * The plan's half of the rule: a built-in dropped or clicked onto a unit that
+ * can take it, seen from above, goes into that unit on its wall. In a tall
+ * unit on the floor it goes at the standard oven height, else at its own
+ * height kept inside. Null when there is no such unit under the point.
+ */
+export function placeInHousingAt(
+  definitionId: string,
+  world: { x: number; y: number },
+  shapes: FloorMapShape[],
+  planId: string | null,
+): { center: { x: number; y: number }; rotation: number; wallRelative: Rel } | null {
+  const def = getUnifiedObjectById(definitionId);
+  if (!def || !isBuiltInDef(def)) return null;
+  const ppm = worldPerMm();
+  const { width, height } = def.dimensions;
+  for (const unit of shapes) {
+    const r = unit.wallRelative;
+    if (!r || (planId && unit.planId && unit.planId !== planId) || !houses(unit, width, height)) continue;
+    const { center, rotation } = objectPlacement(unit);
+    const rad = (rotation * Math.PI) / 180;
+    const dx = (world.x - center.x) / ppm;
+    const dy = (world.y - center.y) / ppm;
+    const along = dx * Math.cos(rad) + dy * Math.sin(rad);
+    const across = -dx * Math.sin(rad) + dy * Math.cos(rad);
+    if (Math.abs(along) > r.width / 2 || Math.abs(across) > (r.depth ?? 600) / 2) continue;
+    const wall = shapes.find((s) => s.id === r.wallId);
+    if (!wall) continue;
+    const uh = objectHeightMM(unit) ?? r.height;
+    const tallOnFloor = (r.elevationBottom ?? 0) < TOL_MM && uh >= OVEN_IN_TALL_MM + height + PLINTH_MM;
+    const wanted = tallOnFloor ? OVEN_IN_TALL_MM : def.wallBehavior.defaultElevationMM;
+    const rel = relInUnit(unit, def, wanted);
+    const fit = fitIntoHousing(definitionId, rel, shapes);
+    const placed = fit ? { ...rel, distanceFromWallStart: fit.distanceFromWallStart, elevationBottom: fit.elevationBottom } : rel;
+    const at = worldFromWallRelative(placed, wall);
+    if (at) return { center: at.center, rotation: at.rotation, wallRelative: placed };
+  }
+  return null;
+}
+
 /** The unit `patch` brings into being as a type with a built-in appliance (placed, or turned into it), or null. */
 function newHousingOf(patch: Patch, shapes: FloorMapShape[]): FloorMapShape | null {
   let id: string | null = null;
@@ -127,23 +189,11 @@ export function buildBuiltInPatches(patches: Patch[], shapes: FloorMapShape[]): 
     if (!unit) continue;
     const want = getObjectDef(unit)!.builtIn!;
     const def = getUnifiedObjectById(want.definitionId);
-    const r = unit.wallRelative!;
-    const wall = shapes.find((s) => s.id === r.wallId);
+    const wall = shapes.find((s) => s.id === unit.wallRelative!.wallId);
     if (!def || !wall) continue;
     const holds = shapes.some((s) => s.metadata?.unifiedObjectId === want.definitionId && (s.metadata?.host as { id?: string } | undefined)?.id === unit.id);
     if (holds) continue;
-    const { width, height, depth } = def.dimensions;
-    // Flush with the unit's front: on the room's side of the wall the offset counts from the wall face.
-    const front = (r.perpendicularOffset ?? 0) >= 0 ? r.perpendicularOffset : r.perpendicularOffset + (r.depth ?? depth) - depth;
-    const rel = {
-      wallId: r.wallId,
-      distanceFromWallStart: r.distanceFromWallStart + (r.width - width) / 2,
-      perpendicularOffset: front,
-      elevationBottom: (r.elevationBottom ?? 0) + want.bottomMM,
-      width,
-      height,
-      depth,
-    };
+    const rel = relInUnit(unit, def, (unit.wallRelative!.elevationBottom ?? 0) + want.bottomMM);
     const at = worldFromWallRelative(rel, wall);
     if (!at) continue;
     const child = buildObjectShape(def, at.center, at.rotation, unit.planId, rel, (unit.zIndex ?? 0) + 1);

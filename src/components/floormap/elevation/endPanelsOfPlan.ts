@@ -6,7 +6,7 @@ import type { FloorMapShape } from '../types';
 import { getObjectDef, isUnifiedObjectShape, objectElevationMM, objectHeightMM, objectPlacement } from '../editor/objects/objectModel';
 import { worldPerMm } from '../editor/core/units';
 import { isColdSpec } from '../objectLibrary/grammar/applianceRules';
-import { endPanels, freeEnds, type EndPanel, type PanelSide, type PanelUnit, type PanelWall } from './endPanels';
+import { choiceEnds, endPanels, freeEnds, panelSides, type EndPanel, type PanelSide, type PanelUnit, type PanelWall } from './endPanels';
 
 const DEFAULT_WALL_MM = 120;
 
@@ -24,6 +24,13 @@ function offOf(shape: FloorMapShape): PanelUnit['off'] {
   if (!v || typeof v !== 'object') return undefined;
   const o = v as Record<string, unknown>;
   return { left: o.left === false, right: o.right === false };
+}
+
+function onOf(shape: FloorMapShape): PanelUnit['on'] {
+  const v = shape.metadata?.endPanels;
+  if (!v || typeof v !== 'object') return undefined;
+  const o = v as Record<string, unknown>;
+  return { left: o.left === true, right: o.right === true };
 }
 
 export function panelUnitsOf(shapes: FloorMapShape[]): PanelUnit[] {
@@ -46,6 +53,7 @@ export function panelUnitsOf(shapes: FloorMapShape[]): PanelUnit[] {
       h: objectHeightMM(s) ?? def.dimensions.height,
       carcass: isCarcass(s),
       off: offOf(s),
+      on: onOf(s),
     });
   }
   return out;
@@ -67,11 +75,14 @@ export function planEndPanels(shapes: FloorMapShape[]): EndPanel[] {
   return endPanels(panelUnitsOf(shapes), panelWallsOf(shapes));
 }
 
-/** One unit's free ends (what Objektdetaljer offers) and which of them carry a panel now. */
-export function unitEndPanels(shape: FloorMapShape, shapes: FloorMapShape[]): { free: PanelSide[]; on: PanelSide[] } {
+/**
+ * One unit's ends as Objektdetaljer offers them: free ones (suggested), ones
+ * where the panel is a choice, and which of all of them carry a panel now.
+ */
+export function unitEndPanels(shape: FloorMapShape, shapes: FloorMapShape[]): { free: PanelSide[]; choice: PanelSide[]; on: PanelSide[] } {
   const units = panelUnitsOf(shapes);
   const unit = units.find((u) => u.id === shape.id);
-  if (!unit) return { free: [], on: [] };
-  const free = freeEnds(unit, units, panelWallsOf(shapes));
-  return { free, on: free.filter((side) => !unit.off?.[side]) };
+  if (!unit) return { free: [], choice: [], on: [] };
+  const walls = panelWallsOf(shapes);
+  return { free: freeEnds(unit, units, walls), choice: choiceEnds(unit, units, walls), on: panelSides(unit, units, walls) };
 }

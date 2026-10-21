@@ -5,11 +5,14 @@
  * the units, never drawn by hand.
  *
  * - Every end of a kitchen unit that stands free (no wall, no other object
- *   beside it at its height) is SUGGESTED a panel. A unit against the wall, or
- *   with the next cabinet, the fridge or the tall unit beside it, gets none.
- * - The suggestion is switched off per end in Objektdetaljer, stored on the
- *   unit as `metadata.endPanels = { left: false }` (only "off" is stored, so a
- *   unit moved to a new free end gets its panel again).
+ *   beside it at its height) is SUGGESTED a panel, switched off per end in
+ *   Objektdetaljer (`metadata.endPanels = { left: false }`; only "off" is
+ *   stored, so a unit moved to a new free end gets its panel again).
+ * - An end whose side still shows is a CHOICE, off until switched on
+ *   (`{ right: true }`): a tall unit above the base units beside it, or one
+ *   beside a free-standing fridge, which is where a run really ends.
+ * - An end against a wall, or with a carcass beside it as tall as it, has
+ *   nothing to cover.
  * - Left and right are as you face the unit's front, which is how the wall
  *   view and 3D draw it.
  *
@@ -39,6 +42,8 @@ export interface PanelUnit {
   carcass: boolean;
   /** Ends switched off by the user. */
   off?: Partial<Record<PanelSide, boolean>>;
+  /** Ends switched on by the user where the panel is a choice. */
+  on?: Partial<Record<PanelSide, boolean>>;
 }
 
 export interface PanelWall {
@@ -77,19 +82,44 @@ function inside(p: { x: number; y: number }, o: PanelUnit): boolean {
 
 const overlapsInHeight = (a: PanelUnit, b: PanelUnit) => b.bottom < a.bottom + a.h - 1 && b.bottom + b.h > a.bottom + 1;
 
-/** The ends that stand free, before the user's choice: what Objektdetaljer offers. */
+type EndKind = 'wall' | 'free' | 'shows' | 'covered';
+
+/** What stands at one end of the unit: a wall, nothing, something its side still shows past, or a unit that covers it. */
+function endKind(unit: PanelUnit, side: PanelSide, units: PanelUnit[], walls: PanelWall[]): EndKind {
+  const { u } = unitAxes(unit.rot);
+  const s = side === 'right' ? 1 : -1;
+  const p = { x: unit.cx + u.x * s * (unit.w / 2 + PROBE_MM), y: unit.cy + u.y * s * (unit.w / 2 + PROBE_MM) };
+  if (walls.some((w) => distToSegment(p, w) <= w.thickness / 2 + 5)) return 'wall';
+  const beside = units.filter((o) => o.id !== unit.id && overlapsInHeight(unit, o) && inside(p, o));
+  if (!beside.length) return 'free';
+  const covers = (o: PanelUnit) => o.carcass && o.bottom <= unit.bottom + 1 && o.bottom + o.h >= unit.bottom + unit.h - 1;
+  return beside.some(covers) ? 'covered' : 'shows';
+}
+
+const SIDES: PanelSide[] = ['left', 'right'];
+
+/** The ends that stand free, before the user's choice: suggested a panel. */
 export function freeEnds(unit: PanelUnit, units: PanelUnit[], walls: PanelWall[]): PanelSide[] {
   if (!unit.carcass) return [];
-  const { u } = unitAxes(unit.rot);
-  return (['left', 'right'] as PanelSide[]).filter((side) => {
-    const s = side === 'right' ? 1 : -1;
-    const p = { x: unit.cx + u.x * s * (unit.w / 2 + PROBE_MM), y: unit.cy + u.y * s * (unit.w / 2 + PROBE_MM) };
-    if (walls.some((w) => distToSegment(p, w) <= w.thickness / 2 + 5)) return false;
-    return !units.some((o) => o.id !== unit.id && overlapsInHeight(unit, o) && inside(p, o));
+  return SIDES.filter((side) => endKind(unit, side, units, walls) === 'free');
+}
+
+/** The ends where a panel is a choice, off until chosen: the side shows past what stands beside it. */
+export function choiceEnds(unit: PanelUnit, units: PanelUnit[], walls: PanelWall[]): PanelSide[] {
+  if (!unit.carcass) return [];
+  return SIDES.filter((side) => endKind(unit, side, units, walls) === 'shows');
+}
+
+/** The ends that carry a panel now: free ones not switched off, chosen ones switched on. */
+export function panelSides(unit: PanelUnit, units: PanelUnit[], walls: PanelWall[]): PanelSide[] {
+  if (!unit.carcass) return [];
+  return SIDES.filter((side) => {
+    const kind = endKind(unit, side, units, walls);
+    return (kind === 'free' && !unit.off?.[side]) || (kind === 'shows' && !!unit.on?.[side]);
   });
 }
 
-/** The panels to draw: every free end the user has not switched off. */
+/** The panels to draw. */
 export function endPanels(units: PanelUnit[], walls: PanelWall[]): EndPanel[] {
-  return units.flatMap((unit) => freeEnds(unit, units, walls).filter((side) => !unit.off?.[side]).map((side) => ({ id: unit.id, side })));
+  return units.flatMap((unit) => panelSides(unit, units, walls).map((side) => ({ id: unit.id, side })));
 }

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
 import { worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
-import { buildBuiltInPatches, fitIntoHousing } from '@/components/floormap/editor/objects/housing';
+import { buildBuiltInPatches, fitIntoHousing, placeInHousingAt } from '@/components/floormap/editor/objects/housing';
 import { snapAlongWall } from '@/components/floormap/editor/objects/objectSnap';
 
 const U = 0.1;
@@ -84,4 +84,14 @@ test('a "Högskåp för inbyggd ugn" comes with its oven, centred, 800 up; one i
   const held = { ...oven!, metadata: { ...oven!.metadata, host: { id: 'unit' } } } as FloorMapShape;
   assert.equal(buildBuiltInPatches([{ op: 'add', shape: unit }], [wall, unit, held]).length, 0);
   assert.equal(buildBuiltInPatches([{ op: 'add', shape: tall }], [wall, tall]).length, 0, 'a plain tall unit brings nothing');
+});
+
+test('in the plan, an oven dropped onto a tall unit goes into it at 800; a microwave onto a wall cabinet under it', () => {
+  const center = (s: FloorMapShape) => ({ x: s.metadata!.placementX as number, y: s.metadata!.placementY as number });
+  const oven = placeInHousingAt('oven', center(tall), shapes, null);
+  assert.equal(oven?.wallRelative.distanceFromWallStart, 1000);
+  assert.equal(oven?.wallRelative.elevationBottom, 800);
+  assert.equal(oven?.wallRelative.perpendicularOffset, 50 + 600 - 550, 'its front flush with the unit');
+  assert.equal(placeInHousingAt('microwave', center(over), shapes, null)?.wallRelative.elevationBottom, 1400);
+  assert.equal(placeInHousingAt('oven', { x: 300, y: 30 }, shapes, null), null, 'off any unit: the ordinary placement');
 });

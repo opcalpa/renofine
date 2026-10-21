@@ -12,6 +12,7 @@ import { execute } from '../core/commands';
 import { mmToWorld, worldToMm } from '../core/units';
 import { trySnapObjectToWall, worldFromWallRelative } from './objectModel';
 import { snapAlongWall } from './objectSnap';
+import { placeInHousingAt } from './housing';
 import { findLinkedRoomAt, resolveRoomItemLinkage } from '../sync/roomItemSync';
 import { pushRecentObject } from '../state/recentObjects';
 
@@ -56,6 +57,9 @@ export function computeObjectPlacement(
   if (!def) return null;
   const store = useFloorMapStore.getState();
   if (!suppressSnap) {
+    // An oven dropped onto a tall unit (a microwave onto a wall cabinet) goes into it, as in the wall view.
+    const housed = placeInHousingAt(definitionId, world, store.shapes, store.currentPlanId);
+    if (housed) return housed;
     const snapped = trySnapObjectToWall(
       def,
       world,

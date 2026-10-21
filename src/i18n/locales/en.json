@@ -10180,6 +10180,6 @@
     "left": "Left end",
     "right": "Right end",
     "none": "none",
-    "hint": "The board on the side of the last cabinet in the run, 19 mm, as tall as the cabinet. Suggested where the run ends free; click to remove it or put it back."
+    "hint": "The board on the side of the last cabinet in the run, 19 mm, as tall as the cabinet. Suggested where the run ends free; where the cabinet's side shows past a lower cabinet or a free-standing fridge, click to add it. Click again to remove it."
   }
 }

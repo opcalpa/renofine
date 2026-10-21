@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { endPanels, freeEnds, type PanelUnit, type PanelWall } from '@/components/floormap/elevation/endPanels';
+import { choiceEnds, endPanels, freeEnds, type PanelUnit, type PanelWall } from '@/components/floormap/elevation/endPanels';
 
 // A north wall along y = 0 (interior face at y = 60) and a west wall at x = 0.
 const walls: PanelWall[] = [
@@ -40,6 +40,20 @@ test('a fridge beside the run closes that end; one above the worktop does not', 
 test('switched off per end, and a non-carcass never gets one', () => {
   assert.deepEqual(endPanels([unit('b', 600, { off: { right: true } })], walls), [{ id: 'b', side: 'left' }]);
   assert.deepEqual(endPanels([unit('k', 600, { carcass: false })], walls), []);
+});
+
+test('a tall unit at the end of the run: its side above the base units and beside a free fridge is a choice, off until chosen', () => {
+  const base = unit('b', 0);
+  const tall = unit('t', 600, { h: 2200 });
+  const fridge = unit('k', 1200, { carcass: false, h: 1850 });
+  const run = [base, tall, fridge];
+  assert.deepEqual(choiceEnds(tall, run, walls).sort(), ['left', 'right']);
+  assert.deepEqual(choiceEnds(base, run, walls), [], 'the base unit is covered by the tall one beside it');
+  assert.deepEqual(endPanels(run, walls), [], 'nothing drawn before it is chosen');
+  const chosen = [base, { ...tall, on: { right: true } }, fridge];
+  assert.deepEqual(endPanels(chosen, walls), [{ id: 't', side: 'right' }]);
+  // Two tall units side by side cover each other.
+  assert.deepEqual(choiceEnds(tall, [tall, unit('t2', 1200, { h: 2200 })], walls), []);
 });
 
 test('left and right are as you face the front, whichever way the unit is turned', () => {
