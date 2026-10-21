@@ -49,3 +49,37 @@ export function straightRun(wall: FloorMapShape, shapes: FloorMapShape[], touch 
   }
   return [...run];
 }
+
+/** A straight stretch written as one length on the plan, and the pieces it is made of. */
+export type DimensionRun = { ids: string[]; a: { x: number; y: number }; b: { x: number; y: number } };
+
+/**
+ * The lengths an architect writes: pieces of one straight wall are one length where nothing else
+ * meets the joint (after "Slå ihop rum" the outer wall kept two figures, 2 600 and 2 681, at the
+ * spot where the removed wall used to meet it). A joint where a third wall or a room boundary
+ * meets keeps a figure per piece, as a chain.
+ */
+export function dimensionRuns(walls: FloorMapShape[], allWalls: FloorMapShape[], touch = 1): DimensionRun[] {
+  const near = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y) <= touch;
+  const meeting = (p: { x: number; y: number }) => allWalls.filter((w) => ends(w).some((e) => near(e, p))).length;
+  const parent = walls.map((_, i) => i);
+  const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i])));
+  for (let i = 0; i < walls.length; i++) {
+    for (let j = i + 1; j < walls.length; j++) {
+      const di = direction(walls[i]), dj = direction(walls[j]);
+      if (Math.abs(di.x * dj.x + di.y * dj.y) < PARALLEL) continue;
+      const shared = ends(walls[i]).find((p) => ends(walls[j]).some((q) => near(p, q)));
+      if (shared && meeting(shared) === 2) parent[root(i)] = root(j);
+    }
+  }
+  const groups = new Map<number, number[]>();
+  walls.forEach((_, i) => groups.set(root(i), [...(groups.get(root(i)) ?? []), i]));
+  return [...groups.values()].map((idx) => {
+    const u = direction(walls[idx[0]]);
+    const pts = idx.flatMap((i) => ends(walls[i]));
+    const along = (p: { x: number; y: number }) => p.x * u.x + p.y * u.y;
+    const a = pts.reduce((m, p) => (along(p) < along(m) ? p : m));
+    const b = pts.reduce((m, p) => (along(p) > along(m) ? p : m));
+    return { ids: idx.map((i) => walls[i].id), a, b };
+  });
+}

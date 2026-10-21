@@ -36,7 +36,8 @@ import {
 import { useFileUrl } from '@/lib/fileUrl';
 import { effectiveImageSize } from './imageSize';
 import { formatSqm } from '@/components/floormap/utils/units';
-import { displayRoomName } from '../../utils/roomName';
+import { roomLabelText, type RoomLabelPlacement } from './roomLabels';
+import { ROOM_LABEL_FONT_PX } from '../geometry/roomLabel';
 
 interface LegacyShapesLayerProps {
   shapes: FloorMapShape[];
@@ -49,6 +50,8 @@ interface LegacyShapesLayerProps {
   showSurfaces?: boolean;
   /** Whether floor-finish patterns (herringbone etc.) render on rooms. */
   showPatterns?: boolean;
+  /** Each room's name and where it sits, shared with the wall layer's dimensions. */
+  roomLabels?: Map<string, RoomLabelPlacement>;
 }
 
 /**
@@ -67,15 +70,16 @@ const RoomMark: React.FC<{
   showPatterns: boolean;
   /** The gap that keeps this room from following its walls. */
   gap: RoomGap | null;
-}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns, gap }) => {
+  placement?: RoomLabelPlacement;
+}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns, gap, placement }) => {
   const { t } = useTranslation();
   const c = shape.coordinates as PolygonCoordinates;
   const look = floorLook(shape);
   const pattern = showSurfaces && showPatterns ? floorPieces(look.pattern, shape.surfaceLabel, shape.floorLayout) : null;
   if (!c?.points?.length) return null;
   const flat = c.points.flatMap((p) => [p.x, p.y]);
-  const cx = c.points.reduce((sum, p) => sum + p.x, 0) / c.points.length;
-  const cy = c.points.reduce((sum, p) => sum + p.y, 0) / c.points.length;
+  const cx = placement?.anchor.x ?? c.points.reduce((sum, p) => sum + p.x, 0) / c.points.length;
+  const cy = placement?.anchor.y ?? c.points.reduce((sum, p) => sum + p.y, 0) / c.points.length;
   const strokeWidth = Math.max(0.75, (shape.strokeWidth ?? 1.5) / zoom);
   // A balcony is no living space and must not look like one: no floor colour
   // unless one is chosen, a grey dashed hairline, a grey label on one line.
@@ -83,8 +87,9 @@ const RoomMark: React.FC<{
   const chosenFloor = showSurfaces ? look.fill ?? shape.surfaceTint : null;
   // A guessed scale gives a guessed area: say so with "≈".
   const area = shape.area && showAreaLabels ? `${shape.metadata?.scaleGuessed ? '≈ ' : ''}${formatSqm(shape.area)}` : null;
-  const name = shape.name ? displayRoomName(shape.name, t) : '';
-  const label = name ? (area ? `${name}${outdoor ? ' · ' : '\n'}${area}` : name) : '';
+  const label = placement?.label ?? roomLabelText(shape, showAreaLabels, t);
+  // The name is centred on its spot, both ways; the lines under it hang from its top.
+  const top = cy - (label ? label.split('\n').length * ROOM_LABEL_FONT_PX : 0) / 2 / zoom;
   if (part === 'floor') {
     return (
       <Group>
@@ -122,7 +127,7 @@ const RoomMark: React.FC<{
           />
           <Text
             x={cx}
-            y={cy + (shape.name ? (shape.area && showAreaLabels ? 34 : 19) : 0) / zoom}
+            y={top + (shape.name ? (shape.area && showAreaLabels ? 34 : 19) : 0) / zoom}
             width={160 / zoom}
             offsetX={80 / zoom}
             text={t('floorDetails.heating', 'Golvvärme').toUpperCase()}
@@ -138,9 +143,9 @@ const RoomMark: React.FC<{
       {shape.name && (
         <Text
           x={cx}
-          y={cy}
+          y={top}
           text={label}
-          fontSize={13 / zoom}
+          fontSize={ROOM_LABEL_FONT_PX / zoom}
           fill={shape.metadata?.scaleGuessed || outdoor ? '#6b7280' : '#1f2937'}
           align="center"
           offsetX={(Math.max(...label.split('\n').map((l) => l.length)) * 3.5) / zoom}
@@ -165,7 +170,7 @@ const RoomMark: React.FC<{
       {((gap && shape.name && shape.roomId) || shape.metadata?.manualShape) && (
         <Text
           x={cx}
-          y={cy + ((area && !outdoor ? 34 : 19) / zoom)}
+          y={top + ((area && !outdoor ? 34 : 19) / zoom)}
           width={200 / zoom}
           offsetX={100 / zoom}
           text={shape.metadata?.manualShape
@@ -557,6 +562,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
   showAreaLabels = true,
   showSurfaces = true,
   showPatterns = true,
+  roomLabels,
 }) => {
   const selected = new Set(selectedIds);
   const visible = shapes
@@ -581,6 +587,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
       showSurfaces={showSurfaces}
       showPatterns={showPatterns}
       gap={gaps.get(shape.id) ?? null}
+      placement={roomLabels?.get(shape.id)}
     />
   );
 

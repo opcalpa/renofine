@@ -82,3 +82,19 @@ test('on a phone the drawing is one tap from the project, without swiping the ta
   await expect(page.getByTestId('phone-view-notice')).toBeVisible({ timeout: 15000 });
   await expect(page).toHaveURL(/subtab=floorplan/);
 });
+
+test('zoomed out on a phone, no wall length is written across a room name', async ({ page }) => {
+  await openDemoPlanner(page);
+  await page.waitForTimeout(800);
+  const clashes = await page.evaluate(() => {
+    type Rect = { x: number; y: number; width: number; height: number };
+    type Node = { name: () => string; text: () => string; getClientRect: () => Rect; isVisible: () => boolean };
+    const stage = (window as unknown as { Konva: { stages: Array<{ find: (s: string) => Node[] }> } }).Konva.stages[0];
+    const texts = stage.find('Text').filter((n) => n.isVisible());
+    const names = texts.filter((n) => n.name().startsWith('roomlabel:'));
+    const dims = texts.filter((n) => n.name().startsWith('dim:'));
+    const hit = (a: Rect, b: Rect) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    return dims.flatMap((d) => names.filter((n) => hit(d.getClientRect(), n.getClientRect())).map((n) => `${d.text()} over ${n.text()}`));
+  });
+  expect(clashes).toEqual([]);
+});

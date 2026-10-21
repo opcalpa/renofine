@@ -85,7 +85,7 @@ Vakt: demotestet räknar objekten i köket, blind granskning på 390 px "vad ska
 
 ---
 id: planner-dimension-labels-overview-2026-10-21
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, pelare-visuell, pelare-basal, blind-granskning, fable-beslut]
 created: 2026-10-21
@@ -100,6 +100,14 @@ väggen är markerad. I samma pass: måtten räknas om efter Slå ihop (de hör 
 läggs i största fria yta i rummet, inte i polygonens mittpunkt. Vakt: e2e som zoomar demot till 33 % och ser att inga två
 måttetiketter överlappar.
 👤 Utzoomad är ritningen läsbar; inzoomad får du alla mått.
+**Byggt 21 okt (arbetshästen), inte som zoomtröskel utan som krockregel:** rumsnamnet vinner över varje längd
+(namnets ruta läggs först i måttens krocklista, `geometry/roomLabel.ts` + `render/roomLabels.ts`, räknas en gång i
+EditorCanvas och läses av båda lagren), så utzoomat syns namn, m² och de längsta väggarna och inzoomat kommer resten.
+Namnet står i rummets bredaste fria punkt (mitten i ett vanligt rum, aldrig på en skiljevägg, inne i ett L) och är
+centrerat även på höjden (hängde förut nedåt, "5,5 m²" klipptes av väggen i Hall). Bitar av samma raka vägg där inget
+annat möter skarven skrivs som EN längd (`dimensionRuns` i `wallRun.ts`; 2 600 + 2 681 efter Slå ihop), en sådan längd
+går inte att klicka för att skriva in (ingen bit är så lång). Vakt: e2e `planner-phone-view` "no wall length is written
+across a room name" (föll med "5 200 mm over Hall" när hindren togs bort), unit `roomLabel` + `dimensionRuns`. Golden 47/47.
 
 ---
 id: granskning-beslut-2026-10-20
