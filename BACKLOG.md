@@ -239,6 +239,9 @@ unit 678, e2e 13/13, golden 47/47. Kort klara: `rounded-corners-on-polygons`, `s
 krockfrågan ej inkopplad), `phasing-existing-demolish-new` (rest c + blad kvar). **Våg 3b (nästa):** koppla in
 krockfrågan i väggvyns dialog · ritningsmappen bygger tvillingen · skivans hål · gästmejlen + händelserna · Visa-menyn med
 grupper · trappa L/U, bastulave, panna · Runda hörnet från rummets högerklick · sockeln som linje i planen (om Carl vill).
+**Våg 3b startad 21 okt natt (tre agenter, A krockfrågan + mappen · B skivans hål + trappa L/U · C Visa-grupper + Runda
+hörnet från rummet + påminnelsemejlet):** C mergad först (unit 695, e2e 12/12). Gemensamma briefen fick regler om
+webbläsare och processer efter minnestrycket i 3a (3,5 GB swap, Chrome kraschade fem gånger, Carls iTerm-flikar försvann).
 
 ---
 id: e2e-red-before-2026-10-21
@@ -14556,6 +14559,14 @@ direkt via högerklick och såg böjen i 3D; "hacket" granskaren såg är genoms
 nerfälld (Vägg → 3D), **öppet:** fäll båda halvorna ihop. **Kvar:** "Runda hörnet" från rummets högerklick, ändcirkeln
 utanför böjen.
 👤 Ett rundat hörn i planen står som en mjuk böj i 3D, inte som ett kantigt hörn.
+**Runda hörnet från rummet KLART 21 okt natt (våg 3b, agent C, mergad):** högerklick på ett rum ger "Runda hörnet" för det
+rundbara hörn som ligger närmast klicket (`roomCornerTargets`/`nearestRoomCorner` i `geometry/wallCornerTargets.ts`, samma
+kommando och grepp som väggens, väggen med böjen markeras); ett redan rundat hörn räknas som rummets och menyn säger
+"Ändra det rundade hörnet (400 mm)". Ändcirkeln sitter nu på böjens mittlinje och håller sitt läge när man drar. Unit
+`roomCornerTargets` 3, e2e `planner-wall-corner-radius` +1. **Öppet (granskaren):** valet hoppar till en vägg som kan ligga
+utanför vyn och hörnet syns bara i miniatyren (panorera dit, eller markera hörnet på ritningen?); 1000 som blir 900 av
+väggens längd förklaras inte; bågen hamnade delvis bakom teckenförklaringen.
+👤 Högerklicka på rummet och välj Runda hörnet, så rundas hörnet närmast klicket.
 
 ---
 id: sketch-to-site-built-object
@@ -15001,7 +15012,7 @@ mellan "ett AI-verktyg som nästan funkar" och något hon vågar rita sitt badru
 träffarna står under objekten. C-F16, CW-F16, F217 (planen) klara; F217 i väggvyn återstår. Tooltips på hela listen.
 ---
 id: guest-can-draw
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, gäst, tratt, plg, pelare-basal, fran-test]
 created: 2026-10-14
@@ -15047,6 +15058,23 @@ Nyhetsbrev = egen kryssruta, inte nu. **Mät, jaga inte:** PostHog `planner_home
 först; "skärmbild/URL" när rasterimporten klarar en vanlig mäklarbild.
 **End user:** Sara ritar sitt badrum på startsidan utan att bestämma sig för något, webbläsaren minns det, och e-posten ber vi om
 först när hon vill ha länken, dela eller se ett pris.
+**Steg 6 påminnelsen BYGGD SOM FILER 21 okt natt (våg 3b, agent C, mergad; inget kört, inget deployat):** edge-funktionen
+`supabase/functions/planner-reminder/` (`select.ts` ren funktion: 7–30 dagar utan återbesök efter e-posten, aldrig två
+gånger, högst 50 per körning; raden tas i anspråk i tabellen före sändning och släpps vid fel; Resend som
+`send-project-invitation`, magisk länk rakt till ritningen; ämne "Din ritning finns kvar hos oss"). Migrationen
+`supabase/migrations/20261022013700_planner_reminder.sql`: tabellen `planner_reminders` (RLS på, inga policies), trigger på
+auth.users när en anonym användare får e-post, `planner_reminder_candidates()` (service_role), pg_cron `planner-reminder`
+dagligen 10:23 UTC via pg_net med hemlighet ur Vault. **Carl kör:** `openssl rand -hex 32` → `supabase secrets set
+PLANNER_REMINDER_SECRET=<secret>` → SQL `select vault.create_secret('<secret>', 'planner_reminder_secret');` →
+`supabase db push` → `supabase functions deploy planner-reminder` (config.toml `verify_jwt = false`, hemligheten är
+grinden) → testa `curl -X POST …/functions/v1/planner-reminder -H "x-reminder-secret: <secret>"`. Bara gäster som ger
+e-post EFTER migrationen får en rad; "tillbaka" = senaste inloggning/refresh i auth; inget mejl efter 30 dagar. Unit
+`plannerReminder` 7. **Öppet:** den magiska länken går ut efter en timme men mejlet läses dagar senare: höj OTP-tiden
+till 24 h eller låt knappen gå till en sida som skickar ny länk. **Fynd:** `supabase/templates/magic_link.html` hade
+svepts in med ett inklistrat ansökningsbrev (cbfd584d); återställd till b5783568 (565de8f6). Carl kollar dashboardens
+mall (Auth → Email Templates → Magic Link) så gästerna inte får den texten.
+👤 Den som sparade en ritning med sin e-post och inte varit tillbaka på en vecka får exakt ett mejl med länken, när Carl
+kört migrationen och deployat funktionen.
 
 ---
 id: import-hatch-as-floor-layer
@@ -15296,7 +15324,7 @@ har tvättpelaren i korridoren) — inte ett läsfel; justera inga regler mot de
 
 ---
 id: show-menu-groups-and-detail
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, ux, blad, visning, pelare-basal, carl-request]
 created: 2026-10-14
@@ -15345,6 +15373,22 @@ Visning? Det ger detaljnivån men inte gruppbocken ("bort med all inredning" är
 utökas med "bocka av Inredning → inga objekt i furniture/kitchen/… syns, bladet säger Eget urval".
 
 **Carls beslut 18 okt 23:** döp om bladväljaren i toppraden till "Visa: Allt / Planritning / Golv / El"; rutan "Lager" behåller sitt namn. Ingen sammanslagning av Blad + Visning + Lager nu. S-jobb, går i nattkön 18→19 okt. Stänger också punkt 7 i `blind-review-drawing-basics-2026-10-16`.
+**Grupperna KLARA 21 okt natt (våg 3b, agent C, mergad):** Visning har fem grupper med en bock var (Inredning: fast ·
+lösa möbler; Golv: golvets färg · golvmönster · golvzoner · golvvärme · teckenförklaring; El & tak: uttag & brytare ·
+belysning; Mått: väggmått · rumsareor · måttkedjor · måtten visar; Rityta: rutnät · täthet · enhet), pil fäller ut
+detaljerna med egen bock och en rad som säger vad som döljs, delvis på = "1 av 5", bockarna hårfina rutor. Registret
+`editor/planLayers.ts` (grupp → detalj → nycklar/reglage) re-exporterar `importFindings.ts` orört; `sheets.ts` är presets
+över registret (unit: samma kategorier som förut). Lagringen är `hiddenObjectCategories` + befintliga reglage, nya nycklar
+`floorZones`, `floorHeating`, `floorLegend`, `dimensionChains`; lampor räknas som `lighting`. Mått och Rityta hör aldrig
+till ett blad (gör inte "Eget urval"). **Avvikelser:** en halvt på grupp går AV först (granskaren klickade för att dölja);
+golvmönster ritas utan golvfärg så "bara mönstren" går, därför slår Planritning och El & tak av Golvmönster (också i
+väggvyn, raden säger det); lampor och uttag släcks var för sig (Lager får raden Belysning); teckenförklaringen följer
+bara sin egen bock; "Visa allt" i Lager slår bara på objektkategorier. Blind granskning: tog först bladet Golv (behåller
+kök/bad), hittade sedan Inredning "1 av 2"; "bara golvmönstren" gick inte (demot har inga mönster) ⇒ raden säger nu
+"Inget rum har ett golvmönster än …". Unit `planLayers` 7, e2e `planner-sheets` +1. **Öppet:** `RoomFloorPanel` slår bara på
+"Golvets färg" vid golvval, inte hela Golv-gruppen (texten säger "Ytor & färg"); demot saknar golvmönster.
+👤 I Visning döljer en bock all inredning, och pilen låter dig lämna bara till exempel golvmönstren kvar; varje rad säger
+med vanliga ord vad den döljer.
 
 ---
 id: import-electrical-sheet
