@@ -9,14 +9,17 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LineCoordinates } from '../types';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute } from './core/commands';
 import { worldToMm } from './core/units';
 import { wallFaceLengthMm } from './geometry/faceLength';
+import { roomsBesideWall } from './geometry/wallSides';
 
 export const WallLengthEditor = () => {
+  const { t } = useTranslation();
   const wallLengthEditId = useEditorUiStore((s) => s.wallLengthEditId);
   const clickedFace = useEditorUiStore((s) => s.wallLengthEditFace);
   const dimensionReference = useFloorMapStore((s) => s.projectSettings.dimensionReference);
@@ -51,6 +54,16 @@ export const WallLengthEditor = () => {
       requestAnimationFrame(() => inputRef.current?.select());
     }
   }, [wallLengthEditId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Say which measure the box holds when a room tells inside from outside.
+  const where = useMemo(() => {
+    if (!wall || !face) return null;
+    const beside = roomsBesideWall(wall, shapes, wall.planId ?? null);
+    const other = face === 'front' ? 'back' : 'front';
+    if (beside[face]) return t('floormap.wallLength.inside', 'invändigt');
+    if (beside[other]) return t('floormap.wallLength.outside', 'utvändigt');
+    return null;
+  }, [wall, face, shapes, t]);
 
   if (!wall || !current) return null;
 
@@ -89,7 +102,9 @@ export const WallLengthEditor = () => {
             if (e.key === 'Escape') close();
           }}
         />
-        <span className="text-xs text-gray-500">mm</span>
+        <span className="text-xs text-gray-500" data-testid="wall-length-where">
+          {where ? `mm ${where}` : 'mm'}
+        </span>
       </div>
     </div>
   );

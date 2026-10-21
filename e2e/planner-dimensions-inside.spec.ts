@@ -75,6 +75,8 @@ test('a room drawn 2 400 × 3 100 inside reads its inside, and a typed 2 600 mak
   const input = page.getByTestId('wall-length-input');
   await expect(input).toBeVisible();
   await expect(input).toHaveValue('2400');
+  // The box says which measure it holds (blind review 21 okt: only the tooltip said "inside").
+  await expect(page.getByTestId('wall-length-where')).toHaveText('mm invändigt');
   await input.fill('2600');
   await input.press('Enter');
 

@@ -2983,6 +2983,10 @@
     "wallDrag": {
       "normalHint": "Väggen flyttas rakt ut · {{mm}}"
     },
+    "wallLength": {
+      "inside": "invändigt",
+      "outside": "utvändigt"
+    },
     "roomTool": {
       "insideLabel": "{{w}} × {{d}} invändigt",
       "insideTyped": "{{w}} × {{d}} mm invändigt"

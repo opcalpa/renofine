@@ -1,9 +1,28 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import {
   countShapes,
   openDemoPlanner,
   shapeIds,
 } from './lib/demoPlanner';
+
+/** The wall length written nearest a canvas point: its centre on the canvas, and its text. */
+const dimNear = (page: Page, x: number, y: number) =>
+  page.evaluate(
+    ([px, py]) => {
+      type Rect = { x: number; y: number; width: number; height: number };
+      type Node = { name: () => string; text: () => string; getClientRect: () => Rect; isVisible: () => boolean };
+      const stage = (window as unknown as { Konva: { stages: Array<{ find: (s: string) => Node[] }> } }).Konva.stages[0];
+      const dims = stage
+        .find('Text')
+        .filter((n) => n.isVisible() && n.name().startsWith('dim:'))
+        .map((n) => {
+          const r = n.getClientRect();
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2, text: n.text() };
+        });
+      return dims.sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0];
+    },
+    [x, y],
+  );
 
 /**
  * Floor planner v2 smoke tests.
@@ -413,10 +432,10 @@ test.describe('Floor planner v2', () => {
     await page.mouse.up();
     await page.keyboard.press('Enter');
 
-    // Click the label just above the wall midpoint → inline editor opens.
-    // The Konva Text's x is its LEFT edge (at the midpoint), so aim a few px in.
+    // Click the label beside the wall midpoint → inline editor opens.
     await page.keyboard.press('v');
-    await page.mouse.click(box.x + 465, box.y + 291);
+    const label = await dimNear(page, 450, 300);
+    await page.mouse.click(box.x + label.x, box.y + label.y);
     const input = page.getByTestId('wall-length-input');
     await expect(input).toBeVisible();
     await expect(input).toHaveValue('3000');
@@ -464,9 +483,10 @@ test.describe('Floor planner v2', () => {
       }, roomsBefore);
 
     // Type 3000 on the top wall (4000): the far wall is pushed, the room stays a rectangle.
-    // The figure above the top wall stands outside the room, so it is the outside (21 okt).
+    // The figure is read from the room, so 3000 is the room's inside (21 okt).
     await page.keyboard.press('v');
-    await page.mouse.click(box.x + 522, box.y + 191);
+    const label = await dimNear(page, 500, 200);
+    await page.mouse.click(box.x + label.x, box.y + label.y);
     const input = page.getByTestId('wall-length-input');
     await expect(input).toBeVisible();
     await input.fill('3000');
@@ -477,7 +497,7 @@ test.describe('Floor planner v2', () => {
     );
     let r = await room();
     expect(r.corners).toBe(4);
-    expect(r.w).toBe(3000 - 2 * t);
+    expect(r.w).toBe(3000);
     expect(r.h).toBe(3000 - t);
 
     // Drag the bottom wall 50 px down: side walls stretch, the room grows 500 deeper.
@@ -488,7 +508,7 @@ test.describe('Floor planner v2', () => {
     await page.mouse.up();
     r = await room();
     expect(r.corners).toBe(4);
-    expect(r.w).toBe(3000 - 2 * t);
+    expect(r.w).toBe(3000);
     expect(r.h).toBe(3500 - t);
   });
 

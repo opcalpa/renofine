@@ -3624,6 +3624,10 @@
     "wallDrag": {
       "normalHint": "The wall moves straight out · {{mm}}"
     },
+    "wallLength": {
+      "inside": "inside",
+      "outside": "outside"
+    },
     "roomTool": {
       "insideLabel": "{{w}} × {{d}} inside",
       "insideTyped": "{{w}} × {{d}} mm inside"
