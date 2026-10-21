@@ -25,6 +25,8 @@ export interface FreeObjectInView {
   faceOn: boolean;
   /** Its back lies to the right in the view: where a stair climbs to. */
   backRight: boolean;
+  /** Its own x and y (toward its front) in the view: rightward, and toward the viewer (an L stair is projected with them). */
+  axes: { along: { x: number; y: number }; toward: { x: number; y: number } };
   /** Hangs from the ceiling line (a lamp, a downlight, a spot track), this far down on a rod. */
   ceiling?: { pendantMM: number };
 }
@@ -102,6 +104,7 @@ export function freeObjectsInView(
       distanceMM: Math.max(0, distanceMM),
       faceOn: Math.abs(ax.x * u.x + ax.y * u.y) >= Math.SQRT1_2,
       backRight: -(ay.x * u.x + ay.y * u.y) > 0,
+      axes: { along: { x: ax.x * u.x + ax.y * u.y, y: ay.x * u.x + ay.y * u.y }, toward: { x: ax.x * n.x + ax.y * n.y, y: ay.x * n.x + ay.y * n.y } },
       ...(pendantMM !== null ? { ceiling: { pendantMM } } : {}),
     });
   }

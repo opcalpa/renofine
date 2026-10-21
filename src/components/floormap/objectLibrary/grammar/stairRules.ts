@@ -57,6 +57,14 @@ export interface StairLayout {
   post: { x: number; y: number; r: number } | null;
   /** The walking line, from the first tread to the last. */
   walk: Pt[];
+  /** An L's three winders start at this tread (-1: none); the plan's cut never falls on them. */
+  windersAt: number;
+  /**
+   * The handrail on the open side (the stairwell's side of an L or U), bottom to top: plan
+   * point and the level it rises to, in steps (the tread top it runs over). Null: no open
+   * side the stair knows of (a straight stair against an unknown wall, a spiral).
+   */
+  rail: (Pt & { level: number })[] | null;
 }
 
 const rect = (x0: number, y0: number, x1: number, y1: number): Pt[] => [
@@ -103,16 +111,28 @@ function rightHanded(spec: StairSpec, { w, d }: GrammarDims, risers: number): St
     const first = flightY(0, b, d, b, n1);
     const second = flightX(0, b, b, w, n2);
     const outline = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: b }, { x: b, y: b }, { x: b, y: d }, { x: 0, y: d }];
+    const g1 = (d - b) / n1, g2 = (w - b) / n2;
+    const walk = [{ x: b / 2, y: d - g1 / 2 }, { x: b / 2, y: b / 2 }, { x: w - g2 / 2, y: b / 2 }];
+    // The open side is the inner corner's: up the first flight's right edge, round the corner, along the second's front edge.
+    // The turn (a landing, or three winders) lifts it `up` steps between the flights' last and first treads.
+    const up = spec.landing ? 1 : 3;
+    const rail = [
+      { x: b, y: d - g1 / 2, level: 1 },
+      { x: b, y: b + g1 / 2, level: n1 },
+      { x: b, y: b, level: n1 + (up + 1) / 2 },
+      { x: b + g2 / 2, y: b, level: n1 + up + 1 },
+      { x: w - g2 / 2, y: b, level: n1 + up + n2 },
+    ];
     if (spec.landing) {
       const landing = rect(0, 0, b, b);
-      return { outline, treads: [...first, ...second], landing, landingAfter: first.length, post: null, walk: [{ x: b / 2, y: d - (d - b) / first.length / 2 }, { x: b / 2, y: b / 2 }, { x: w - (w - b) / second.length / 2, y: b / 2 }] };
+      return { outline, treads: [...first, ...second], landing, landingAfter: first.length, post: null, walk, windersAt: -1, rail };
     }
     // Winders: the corner square as three wedges round its inner corner.
     const c = { x: b, y: b };
     const p = [{ x: 0, y: b }, { x: 0, y: b / 3 }, { x: b / 3, y: 0 }, { x: b, y: 0 }];
     const winders = [[c, p[0], p[1]], [c, p[1], { x: 0, y: 0 }, p[2]], [c, p[2], p[3]]];
     const treads = [...first, ...winders, ...second];
-    return { outline, treads, landing: null, landingAfter: -1, post: null, walk: [{ x: b / 2, y: d - (d - b) / first.length / 2 }, { x: b / 2, y: b / 2 }, { x: w - (w - b) / second.length / 2, y: b / 2 }] };
+    return { outline, treads, landing: null, landingAfter: -1, post: null, walk, windersAt: first.length, rail };
   }
   if (spec.form === 'u') {
     // Up the left flight, a half landing across the back, up the right flight toward the front.
@@ -121,13 +141,24 @@ function rightHanded(spec: StairSpec, { w, d }: GrammarDims, risers: number): St
     const first = flightY(0, b, d, b, n1);
     const second = flightY(w - b, w, b, d, n2);
     const landing = rect(0, 0, w, b);
+    const g1 = (d - b) / n1, g2 = (d - b) / n2;
     return {
       outline: rect(0, 0, w, d),
       treads: [...first, ...second],
       landing,
       landingAfter: first.length,
       post: null,
-      walk: [{ x: b / 2, y: d - (d - b) / first.length / 2 }, { x: b / 2, y: b / 2 }, { x: w - b / 2, y: b / 2 }, { x: w - b / 2, y: d - (d - b) / second.length / 2 }],
+      walk: [{ x: b / 2, y: d - g1 / 2 }, { x: b / 2, y: b / 2 }, { x: w - b / 2, y: b / 2 }, { x: w - b / 2, y: d - g2 / 2 }],
+      windersAt: -1,
+      // The open side is the well between the flights: up the first flight's inner edge, across the landing's, down the second's.
+      rail: [
+        { x: b, y: d - g1 / 2, level: 1 },
+        { x: b, y: b + g1 / 2, level: n1 },
+        { x: b, y: b, level: n1 + 1 },
+        { x: w - b, y: b, level: n1 + 1 },
+        { x: w - b, y: b + g2 / 2, level: n1 + 2 },
+        { x: w - b, y: d - g2 / 2, level: n1 + 1 + n2 },
+      ],
     };
   }
   if (spec.form === 'spiral') {
@@ -143,12 +174,12 @@ function rightHanded(spec: StairSpec, { w, d }: GrammarDims, risers: number): St
     });
     const outline = Array.from({ length: 48 }, (_, k) => at(R, (2 * Math.PI * k) / 48));
     const walk = Array.from({ length: n * 2 + 1 }, (_, k) => at(R * 0.6, -(step / 2) - ((n - 1) * step * k) / (n * 2)));
-    return { outline, treads, landing: null, landingAfter: -1, post: { x: cx, y: cy, r }, walk };
+    return { outline, treads, landing: null, landingAfter: -1, post: { x: cx, y: cy, r }, walk, windersAt: -1, rail: null };
   }
   // One tread per riser, the last level with the floor above: 4 050 = 15 × 270 (beslut A's göringsmått).
   const treads = flightY(0, w, d, 0, risers);
   const g = d / treads.length;
-  return { outline: rect(0, 0, w, d), treads, landing: null, landingAfter: -1, post: null, walk: [{ x: w / 2, y: d - g / 2 }, { x: w / 2, y: g / 2 }] };
+  return { outline: rect(0, 0, w, d), treads, landing: null, landingAfter: -1, post: null, walk: [{ x: w / 2, y: d - g / 2 }, { x: w / 2, y: g / 2 }], windersAt: -1, rail: null };
 }
 
 /** The stair's parts in its box for a storey, turned the way it turns. */
@@ -163,7 +194,18 @@ export function stairLayout(spec: StairSpec, dims: GrammarDims, storeyMM = STORE
     landing: right.landing ? m(right.landing) : null,
     post: right.post ? { ...right.post, x: dims.w - right.post.x } : null,
     walk: m(right.walk),
+    rail: right.rail ? right.rail.map((p) => ({ ...p, x: dims.w - p.x })) : null,
   };
+}
+
+/** Handrail height over the treads' nosing line, mm. */
+export const RAIL_MM = 900;
+
+/** The handrail as 3D points (object-local mm, z up from the floor), bottom to top; null when the stair has no open side it knows. */
+export function stairRail(spec: StairSpec, dims: GrammarDims, storeyMM: number, turn?: 'left' | 'right'): { x: number; y: number; z: number }[] | null {
+  const layout = stairLayout(spec, dims, storeyMM, turn ?? spec.turn ?? 'right');
+  const rise = storeyMM / stairRisers(storeyMM);
+  return layout.rail ? layout.rail.map((p) => ({ x: p.x, y: p.y, z: p.level * rise + RAIL_MM })) : null;
 }
 
 /** What the panel says: steps, their rise, and the going along the walking line. */
@@ -194,7 +236,9 @@ export function stairPlan(spec: StairSpec, dims: GrammarDims, ctx: { turn?: 'lef
   const layout = stairLayout(spec, dims, storey, ctx.turn ?? spec.turn ?? 'right');
   const riseMM = storey / stairRisers(storey);
   // The tread that passes the cut plane: everything above it lies over the plan's cut and is dashed.
-  const cutAt = Math.min(layout.treads.length - 1, Math.max(0, Math.ceil(CUT_MM / riseMM) - 1));
+  const at = Math.min(layout.treads.length - 1, Math.max(0, Math.ceil(CUT_MM / riseMM) - 1));
+  // On a winder the break would cut a wedge corner to corner: it falls on the last straight tread before them.
+  const cutAt = layout.windersAt >= 0 && at >= layout.windersAt && at < layout.windersAt + 3 ? Math.max(0, layout.windersAt - 1) : at;
   const level = (i: number) => i + (layout.landing && i >= layout.landingAfter ? 1 : 0);
   const out: Prim[] = [{ t: 'poly', pts: flat(layout.outline), closed: true, line: 'outline', fill: 'paper' }];
   layout.treads.forEach((tread, i) => {

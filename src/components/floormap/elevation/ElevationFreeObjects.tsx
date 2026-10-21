@@ -73,7 +73,13 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
               <CeilingDrawing kind={def.id} w={w} h={h} scale={scale} zoom={zoom} spots={o.shape.metadata?.spots} />
             ) : def?.grammar && isStairSpec(def.grammar) ? (
               <GrammarShape
-                prims={stairViewPrims(def.grammar, { w: o.widthMM, h: o.heightMM }, { faceOn: o.faceOn, climbsRight: o.backRight })}
+                prims={stairViewPrims(def.grammar, { w: o.widthMM, h: o.heightMM }, {
+                  faceOn: o.faceOn,
+                  climbsRight: o.backRight,
+                  axes: o.axes,
+                  plan: { w: def.dimensions.width, d: def.dimensions.depth },
+                  turn: objectGrammarContext(o.shape).turn,
+                })}
                 unitsPerMm={scale}
                 screenPxPerMm={scale * zoom}
                 w={o.widthMM}
