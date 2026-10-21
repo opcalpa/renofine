@@ -28,7 +28,7 @@ väggvyns huvud, högerkanten bredvid zoomen; behåll rummets markering när man
 
 ---
 id: dimensions-inside-not-centreline-2026-10-21
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, mått, pelare-basal, blind-granskning, fable-beslut]
 created: 2026-10-21
@@ -45,6 +45,18 @@ som yttermått i den yttre måttkedjan. Dubbelklick på ett mått ändrar det m�
 stämmer. Ett val "Mått: insida / mittlinje" under Visning för den som vill ha c/c. Vakt: unit på måttfunktionen (rum 2 400
 med 150-väggar ⇒ etiketten 2 400, yttre kedjan 2 700), e2e: skriv 2 400 × 3 100, läs etiketterna. Våg 2, först.
 👤 Det du skrev in är det som står på ritningen, och det snickaren mäter på plats.
+**KLART 21 okt kväll (våg 2, agent A, mergad 26e0654b):** `editor/geometry/faceLength.ts` räknar längden på väggYTAN på den
+sida siffran står: innanför ett hörn halva grannväggens tjocklek kortare, utanför lika mycket längre, T-korsning likadant, fri
+ände eller rak fortsättning = mittlinjen; väggändar som inte möts inom 30 mm (importer) får mittlinjen vid den änden.
+`dimensionLabels` får `facesOf`, etiketten vet sin sida (`dim:<id>:<sida>`), `wall.typeLength` tar sidan och räknar om till
+mittlinje internt. Visning: "Måtten visar: Insidan / Mittlinjen" (standard insidan, `projectSettings.dimensionReference`,
+sparas i localStorage som magneten). Sifferrutan säger "mm invändigt / utvändigt". Måttkedjan vid markerad vägg
+(`DimensionChainLayer`) mäter sin sida. **Två avvikelser från beslut 5, godkända av omdömesmodellen:** en vägg med rum på
+bara en sida skriver siffran mot rummet först (annars stämde 1 av 4 mått), och siffran står utanför väggytan med 3 px luft
+(förut ovanpå väggkroppen). Enhetstest `faceLength` (10), e2e `planner-dimensions-inside`, golden-testerna klickar måttet
+där det står. Blind granskning: ritade 2 400 × 3 100, läste 2 400/3 100 inne i rummet, skrev 2 600 och fick 2 600 invändigt
+med 8,1 m². **Kvar (eget kort när det behövs):** den yttre måttkedjan som eget lager (i dag syns yttermåttet bara när
+något stoppar siffran inne i rummet); valet per projekt i stället för per webbläsare.
 
 ---
 id: demo-kitchen-fixture-gaps-2026-10-21
@@ -14444,7 +14456,7 @@ när priset saknas, skrivet pris sparas som artikel) och offertens "Hämta mäng
 
 ---
 id: phasing-existing-demolish-new
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, fasning, rivning, väggvy, pelare-basal, carl-request]
 created: 2026-10-13
@@ -14474,6 +14486,26 @@ ordet "beskrivning".
 rivningsposten räknas ur ritningen i stället för att gissas.
 
 **Motbevisförsök:** räcker rumsstatusen? Nej: ett rum renoveras men bara en av dess väggar rivs.
+**Steg 1–4 och 6 KLARA 21 okt kväll (våg 2, agent B, mergad 4aaee48a):** `metadata.phase` på vägg, öppning och objekt
+(saknat = befintligt; med fasning PÅ får allt handritat, duplicerat och inklistrat `new`, importer aldrig).
+Ritspråk (`editor/phase.ts`): rivs = streckad kontur utan fyllning med gles grå skraffering i väggen, dörr i riven vägg
+följer med, skåp på riven vägg följer med; nytt = vägg nästan svart (#1f2328) mot befintligt #4b5563, objekt och dörrar
+1,6× tjockare linje; el-symboler likadant. Brytare under Visning "Visa befintligt, rivs och nytt", sparad på planen
+(`viewSettings.phasing`, ingen migration) så kunden ser samma. Rad "Fas" (Befintligt · Rivs · Nytt, "Rivs: ritas
+streckad, räknas som rivning") i Vägg-/Objekt-/Öppningsdetaljer och flerpanelen; Rivs/Nytt slår på fasningen med toast.
+Blandad markering (vägg + dörr) får nu flerpanel med bara Fas-raden. Teckenförklaringen får fliken "Rivs/nytt". Mängder:
+`roomTakeoff.demolition` (m² vägg, öppningar, objekt) under "Rivs"; riven vägg räknas inte som målad yta/list, rivna
+objekt köps inte (ändrar `wall_net_sqm`/`skirting_m`/`cornice_m` i rumsposten). Enhetstest `phase` (8), e2e
+`planner-phasing`. Blind granskning hittade vägen själv (Väggdetaljer → Fas → Rivs) men letade först efter "riv" i
+verktygsraden/högerklick, och den rivna väggen lästes som dörröppning (rättat med skraffering + legend).
+**Kvar, beslut (omdömesmodellen 21 okt):** (a) "Rivs" och "Nytt" även i väggens/objektets högerklick och flytande
+verktygsrad, och radnamnet "Fas" är jargong: skriv raden som "Befintligt, rivs eller nytt" (UI-regeln: säg vad som
+händer); (b) befintligt ritas LJUSARE när fasningen är på (grått mot svart, branschpraxis), skillnaden är för liten nu;
+(c) riva EN DEL av en lång vägg = dela väggen i en punkt först (Dela vägg om den finns, annars eget kort); (d) rummet
+stannar som ritat när väggen rivs (befintligt rum); det färdiga rummet hör till planversionerna (våg 3/4), inte hit;
+(e) steg 5 bladen (fas som ny dimension i `sheets.ts`) och väggvyns ritspråk (kräver att `RoomElevationView.tsx`,
+3 000 rader, delas först) väntar; (f) glas-/mellanväggar saknar mörkare nytt, räcken och bänkskivor saknar rivs-ritning.
+Fynd utanför kortet: starka golvfärger dränker linjespråket (hör ihop med `floor-colours`-frågan).
 
 ---
 id: planner-cad-basics-polish
