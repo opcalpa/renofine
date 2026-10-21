@@ -23,6 +23,7 @@ import { slabFinish } from '../../canvas/utils/slabMaterials';
 import { useSlabTextures } from './slabTexture';
 import { RAIL_MM, isStairSpec, stairRail, stairSolids } from '../../objectLibrary/grammar/stairRules';
 import { LightMesh } from './LightMesh';
+import { benchSolids } from '../../objectLibrary/grammar/heatRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
 
@@ -324,6 +325,25 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
             <meshStandardMaterial color={ink} roughness={0.5} metalness={0.3} {...ghost} />
           </mesh>
         ))}
+      </group>
+    );
+  }
+  if (object.spec?.kind === 'saunaBench' && !footprint) {
+    // Two levels, as the plan and the wall view draw it: the upper bench at the back, the step in front.
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        {benchSolids({ w: width, d: depth, h: height }).map((b, i) => (
+          <mesh key={i} position={[b.x + b.w / 2 - width / 2, b.h / 2, b.y + b.d / 2 - depth / 2]} castShadow receiveShadow>
+            <boxGeometry args={[b.w, b.h, b.d]} />
+            {face()}
+            <Edges threshold={20} color={ink} {...dash} />
+          </mesh>
+        ))}
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
       </group>
     );
   }
