@@ -99,6 +99,14 @@ Blind granskning två rundor: hittade raden direkt, såg att inget ändrades fö
 glapp utan tröskellinje är en yta"); parallella ändar visas senare som "dubbla väggar?" utan Rätta; i demot ska Låt
 vara inte lova "visas inte igen" (gästen sparar inte inställningar). Fynd utanför: demots gröna "Börja om" i toasten
 slänger arbetet (eget kort när demot ses över).
+**Sort 4 och småsakerna KLARA 21 okt natt (våg 3a, agent A, mergad):** ett L-hörn (linjerna korsas) får vara 250 mm öppet,
+en ände mot en annan väggs sida stannar på 150 (kan vara en avsiktlig öppning); parallella lösa ändar inom 150 mm visas
+som "Dubbla väggar?" utan Rätta; sort 4 listar golvskåp som saknar både `plinthMM` och `legsMM` en gång per vägg, utan
+Rätta (valet görs i Utseende), och nya skåp får `plinthMM` vid placering så nya kök aldrig listas. Demots skåp kommer ur
+databasens seed utan `plinthMM` och listas därför; **öppet:** ge seeden `plinthMM` (databasändring, Carls beslut).
+Enhetstest `planReview` +3, `planReviewPlinth` (3).
+👤 Se över ritningen hittar också ett hörn som slutar ett rutsteg kort, frågar "Dubbla väggar?" och påminner om skåp där
+ingen valt sockel.
 
 ---
 id: elevation-view-shows-view-switch-2026-10-21
@@ -224,6 +232,7 @@ rumsfärger) och sort 4 i Se över ritningen.
 **Våg 3a startad 21 okt natt (tre agenter, A 3D-passet med resterna · B golvsockel + golv/tak i tre vyer · C ursprung
 rev A → rev B):** C mergad först (fast-forward, unit 649, e2e plan-revision/import gröna). Lärdom: en agent körde
 `pkill -f "vite --force"` och släckte alla agenters servrar; briefen säger hädanefter "stäng bara din egen pid".
+A mergad (utan konflikt, unit 669, e2e 14/15 där `planner-plinth-under-cabinet` är flakig, grön i tredje körningen).
 
 ---
 id: e2e-red-before-2026-10-21
@@ -12538,6 +12547,14 @@ samma höjd, kant i kant inom 60 mm), panelerna ligger absolut ÖVER 3D-vyn (`Fl
 Fynd kvar: små grepp syns genom väggar, hjulzoom kan hamna inne i en vägg, Renaida-bubblan över "Ta bort" i panelen.
 **Nästa 3D-pass (beslut):** rundade väggar i 3D (väggmesh ur konturen, se `rounded-corners-on-polygons` steg 2) och
 kameran från väggvyn riktas mot väggen, inte bara rummet.
+**Kameran från väggvyn KLAR 21 okt natt (våg 3a, agent A, mergad):** `3d/utils/wallView.ts` (`wallFacingView`) räknar bara
+den del av väggen som hör till rummet, ställer kameran rakt ut från väggens mitt i ögonhöjd 1 700 mot 1 050, så långt bak
+att hela väggen ryms (högst 6,5 m); är rummet grunt (demoköket 2 m) står kameran bakom bortre väggen och väggarna emellan
+ritas nerfällda (`wallsBetween`), nerfällningen ligger kvar tills Återställ vy eller 3D öppnas på nytt. `CameraControls`
+har propen `view`. **Avvikelse (godkänd):** Vägg → 3D avmarkerar väggen (en blå vägg täckte det man kom för att se) och
+håller den som `focusWallId`. Blind granskning fastnade först på en kamera nära och snett ovanifrån utan kyl; rättat
+(A-2-vagg-till-3d-efter.png). **Öppet:** diskret markering i stället för avmarkering? släppa nerfällningen när kameran vrids?
+👤 Från köksväggen i väggvyn trycker du 3D och ser hela samma vägg framför dig, med kyl och bänk.
 
 ---
 id: planner-3d-wall-junction-flicker
@@ -13315,6 +13332,16 @@ annars trappa i bänkskivan, ho och häll kvar på 900). 3D-sockeln eget block, 
 ska stå på ben av sockelhöjd (kräver markör som skiljer gamla 0 = ben; eget steg); Sockel flyttas från Utseende till Mått
 (granskaren hittade den svårt); väggvyn visar bänkskivans höjd i siffror; Vägg-knappen använder det markerade skåpets vägg.
 Sort 4 i `plan-review-after-tool-updates` (skåp utan sockelval) kan nu byggas: nya skåp får `plinthMM` vid placering.
+**Ben KLART 21 okt natt (våg 3a, agent A, mergad):** nya ben = `plinthMM: 0` OCH `metadata.legsMM > 0`; `plinthMM: 0` utan
+`legsMM` är en rad sparad före beslutet och lämnas orörd (kropp 720 direkt på golvet, ingen chip vald, texten säger att
+skåpet står på golvet). Ben får samma höjd som det skåpet stod på (sockel 150 → ben 150, totalhöjden 870 och bänkskivan
+står kvar); byte tillbaka till sockel tar bort `legsMM`. Väggvyn ritar två ben och en öppen spalt, 3D fyra små ben;
+inbyggd ugn i skåp på ben börjar ovanför benen (`housing.ts`); gäller skåp och panelvitvaror, integrerade kyl/frys följer
+bara sockel. Nya skåp får `plinthMM: 150` i `buildObjectShape` (gäller även importer). Enhetstest `legsUnderCabinet` (5),
+`plinthUnderCabinet` uppdaterad, e2e `planner-cabinet-legs`. Spec `planner-plinth-under-cabinet` flakig på main 21 okt
+(röd 2 av 3, grön utan kodändring: "element(s) not found" på detaljpanelen, tidsberoende). **Öppet:** ben på integrerade
+kyl/frys?
+👤 Väljer du Ben står skåpet på ben i stället för sockel och bänkskivan stannar på samma höjd. Gamla kök ser ut som förut.
 
 ---
 id: cabinet-worktop-selectable
@@ -14432,7 +14459,7 @@ att se instruktionen och detaljen samtidigt.
 
 ---
 id: rounded-corners-on-polygons
-status: partial
+status: done
 priority: P2
 tags: [floorplanner, plan, geometri, import, objekt, architecture, pelare-basal, pelare-visuell, carl-request]
 created: 2026-10-13
@@ -14476,6 +14503,15 @@ e2e `planner-wall-corner-radius`. Blind granskning: hittade "Runda hörnet" i h�
 **Kvar:** 3D (väggarna är lådor ur mittlinjen; nästa 3D-pass), "Runda hörnet" från RUMMETS högerklick (hörnet närmast
 klicket; granskarna letade där först), väggens ändcirkel ligger utanför böjen, svag blå kontur kvar i det gamla skarpa
 hörnet (ej reproducerat). Radie när rummet ligger på böjens utsida: alltid insidan av böjen tills någon visar motsatsen.
+**3D KLART 21 okt natt (våg 3a, agent A, mergad):** `3d/utils/wallBends.ts` tar bågarna ur väggrafen (`fillets`, samma
+`faceArc` som planen) och ger varje vägg sin halva av böjen från sömmen till tangenten, som en böjd kropp med fram-, baksida
+och lock; de raka bitarna med öppningar slutar vid tangenten (`bentShift` i `sceneModel.ts`); sidornas färg, kakelband
+(kluvet vid bandets topp), glas, genomskärning och val följer med in i böjen. Enhetstest `wallBends3d` (5: kontur → mesh
+mot planens kontur, ytor utåt även vid 1 500 mm), e2e `planner-3d-rounded-wall` (2). Blind granskning: rundade hörnet
+direkt via högerklick och såg böjen i 3D; "hacket" granskaren såg är genomskärningen när bara den ena väggens halva är
+nerfälld (Vägg → 3D), **öppet:** fäll båda halvorna ihop. **Kvar:** "Runda hörnet" från rummets högerklick, ändcirkeln
+utanför böjen.
+👤 Ett rundat hörn i planen står som en mjuk böj i 3D, inte som ett kantigt hörn.
 
 ---
 id: sketch-to-site-built-object
@@ -14676,6 +14712,17 @@ glas tjockare mittlinje, ny mellanvägg mörkare, rivet räcke streckat. e2e `pl
 för objekt och rivs-ritning för bänkskivor (grammatik/worktops, nästa köks-/3D-pass); **beslut:** när fasning är PÅ dämpas
 rumsfärgerna (fyllning till ca 30 %) så linjespråket vinner, granskarna i båda rundorna sa att färgerna dränker det; bladen
 (steg 5) och väggvyns ritspråk väntar.
+**3D, objekt, bänkskivor och dämpade rumsfärger KLARA 21 okt natt (våg 3a, agent A, mergad):** plan: befintligt objekt
+grå kontur (`muted` i GrammarShape, SymbolPaths, el-symboler), skåprad som rivs får egen streckad bänkskiva (`worktopPhase`
+i `elevation/worktops.ts`: rivs om alla enheter rivs, raden som står kvar grå kontur); 3D: befintligt grått
+(`3d/utils/phase3d.ts`), rivna väggar/öppningar/objekt/bänkskivor 30 % genomskinliga utan djupskrivning med streckade
+kanter; fasning PÅ ritar golv, mönster och zoner med `PHASE_STYLE.roomFillStrength` 0,3 på vitt papper i planen och
+blekt `surfaceTint` i 3D; AV = som förut. Enhetstest `phase3d` (4), e2e `planner-phasing-3d`. Blind granskning: planen
+tydlig, 3D var först otydlig (tunna glaskonturer, mättade golv), rättat; granskaren letade Rivs i skåpets flytande
+verktygsrad (bara väggen har den) och rev badrummets bit av misstag eftersom Rivs gäller hela långa väggen (rest c, Dela
+vägg först). **Öppet:** Rivs/Nytt i objektets flytande verktygsrad? **Kvar:** rest c, steg 5 bladen, väggvyns ritspråk.
+👤 Med fasning på syns det som rivs streckat i planen och som en streckad skugga i 3D; det som står kvar är grått och
+rummens färger bleknar så rivs och nytt är det du ser.
 
 ---
 id: planner-cad-basics-polish
