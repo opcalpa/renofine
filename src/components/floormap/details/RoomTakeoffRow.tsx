@@ -6,12 +6,13 @@
  * plain lines for the quote or a supplier mail.
  */
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
 import { roomTakeoff, type RoomTakeoff } from '../editor/takeoff/roomTakeoff';
+import { worktopTakeoff } from '../editor/takeoff/worktopTakeoff';
 import { getAdminDefaults } from '../canvas/constants';
 import { floorMaterialLabel } from '../utils/roomFinish';
 import { Row } from './panelParts';
@@ -54,6 +55,14 @@ export function RoomTakeoffRow({
 }) {
   const { t } = useTranslation();
   const takeoff: RoomTakeoff = useMemo(() => roomTakeoff(room, shapes, getAdminDefaults().wallHeightMM), [room, shapes]);
+  const kitchen = useMemo(() => worktopTakeoff(room, shapes), [room, shapes]);
+  // The last row of the panel opens downwards: once open, bring its lines into view (CW-F19).
+  const linesRef = useRef<HTMLDListElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => linesRef.current?.scrollIntoView({ block: 'nearest' }), 250);
+    return () => window.clearTimeout(timer);
+  }, [open]);
   const skirtingWords = useSkirtingWords();
   const skirting = skirtingOf(room);
 
@@ -85,6 +94,23 @@ export function RoomTakeoffRow({
     lines.push({ label: t('takeoff.cornice', 'Taklist'), value: m(takeoff.corniceMm) });
   }
   if (takeoff.railingMm > 0) lines.push({ label: t('takeoff.railing', 'Räcke'), value: m(takeoff.railingMm) });
+  // The kitchen: what is ordered from the stone or joinery supplier (C-F19).
+  if (kitchen && kitchen.worktopMm > 0) {
+    lines.push({
+      label: t('takeoffKitchen.worktop', 'Bänkskiva'),
+      value: `${m(kitchen.worktopMm)} · ${t('takeoffKitchen.pieces', { count: kitchen.pieces, defaultValue: kitchen.pieces === 1 ? '{{count}} bit' : '{{count}} bitar' })}`,
+    });
+    if (kitchen.splashbackMm > 0) {
+      lines.push({
+        label: t('takeoffKitchen.splashback', 'Stänkskiva {{h}} mm hög', { h: Math.round(kitchen.splashbackHeightMm).toLocaleString('sv-SE') }),
+        value: m(kitchen.splashbackMm),
+        sub: true,
+      });
+    } else {
+      lines.push({ label: t('takeoffKitchen.noSplashback', 'Stänkskiva'), value: t('takeoffKitchen.noneChosen', 'ingen vald'), sub: true });
+    }
+  }
+  if (kitchen && kitchen.plinthMm > 0) lines.push({ label: t('takeoffKitchen.plinth', 'Sockel under skåpen'), value: m(kitchen.plinthMm) });
   for (const [kind, n] of Object.entries(takeoff.openings)) {
     const [key, fallback] = OPENING_KEYS[kind as keyof typeof OPENING_KEYS];
     lines.push({ label: t(key, fallback), value: `${n} ${t('takeoff.pcs', 'st')}` });
@@ -120,7 +146,7 @@ export function RoomTakeoffRow({
 
   return (
     <Row info id="room-takeoff" label={t('takeoff.row', 'Mängder')} value={summary} open={open} onToggle={onToggle}>
-      <dl className="space-y-1 text-[12px]" data-testid="room-takeoff-lines">
+      <dl ref={linesRef} className="space-y-1 text-[12px]" data-testid="room-takeoff-lines">
         {lines.map((l, i) => (
           <div key={i} className="flex items-baseline justify-between gap-3">
             <dt className={l.sub ? 'pl-3 text-gray-500' : 'text-gray-700'}>{l.label}</dt>

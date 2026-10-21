@@ -10561,5 +10561,19 @@
     "titleOn": "Dimension chain over the cabinets: each cabinet's width and the gaps to the corners. Click = hide it",
     "titleOff": "The dimension chain over the cabinets is hidden. Click = show it",
     "noUnits": "The dimension chain shows once cabinets stand on the wall. Pick a cabinet in the list and click on the wall."
+  },
+  "takeoffKitchen": {
+    "worktop": "Worktop",
+    "pieces_one": "{{count}} piece",
+    "pieces_other": "{{count}} pieces",
+    "splashback": "Splashback {{h}} mm high",
+    "noSplashback": "Splashback",
+    "noneChosen": "none chosen",
+    "plinth": "Plinth under the cabinets"
+  },
+  "roomTakeoffOpen": {
+    "button": "Quantities",
+    "title": "What the room needs: floor, wall to paint, skirting, worktop and splashback. Counted from the drawing.",
+    "menu": "Quantities: floor, wall, skirting, worktop to buy"
   }
 }

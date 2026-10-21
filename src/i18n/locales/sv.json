@@ -10561,5 +10561,19 @@
     "titleOn": "Måttkedja över skåpen: varje skåps bredd och glappen till hörnen. Klicka = dölj den",
     "titleOff": "Måttkedja över skåpen är dold. Klicka = visa den",
     "noUnits": "Måttkedjan visas när det står skåp på väggen. Välj ett skåp i listan och klicka på väggen."
+  },
+  "takeoffKitchen": {
+    "worktop": "Bänkskiva",
+    "pieces_one": "{{count}} bit",
+    "pieces_other": "{{count}} bitar",
+    "splashback": "Stänkskiva {{h}} mm hög",
+    "noSplashback": "Stänkskiva",
+    "noneChosen": "ingen vald",
+    "plinth": "Sockel under skåpen"
+  },
+  "roomTakeoffOpen": {
+    "button": "Mängder",
+    "title": "Vad rummet behöver: golv, vägg att måla, list, bänkskiva och stänkskiva. Räknat ur ritningen.",
+    "menu": "Mängder: golv, vägg, list, bänkskiva att köpa"
   }
 }
