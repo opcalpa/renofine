@@ -13,6 +13,55 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: plan-review-after-tool-updates-2026-10-21
+status: todo
+priority: P1
+tags: [floorplanner, tvilling, kvalitet, pelare-smart, carl-request, fable-beslut]
+created: 2026-10-21
+---
+## Se över ritningen: planen säger vad verktyget nu kan göra bättre, användaren väljer, inget ändras tyst
+
+Carl 2026-10-21 kväll: "jag vill ju försöka bygga upp min stabila tvilling till Furusundsgatan 14, men vågar aldrig
+börja då vi förbättrar verktyget så mycket … ifall användare kommer igång nu i dag, ska vi ha något stöd för att se
+över och förfina ritningar givet de produktförbättringar som levereras löpande?"
+
+**Principen (omdömesmodellen 21 okt, följs redan vid varje förbättring):** det som sparas är modellen (väggar som två
+punkter med tjocklek, öppningar på väggen, objekt med definition och mått), inte bilden. Varje förbättring ändrar hur
+modellen TOLKAS (mått insida 21 okt, rum till väggarnas insida 12 okt, mm per rad 21 okt) eller lägger till ett fält med
+en standard som gör att gamla ritningar ser ut som förut (fas = befintligt, sockel 150 i totalhöjden, kvar i 870).
+Gamla ritningar behåller sina tal. Det enda som kan tvinga omritning är väggar som inte möts i hörnen, eftersom rum,
+mått, väggvy, 3D och mängder härleds ur skarvarna.
+
+**Bygg:** en ren funktion `editor/review/planReview.ts` som läser planens figurer och ger en lista `findings[]`
+(sort, figur-id, text i vardagsord, `fix?`: ett kommando genom executorn). Sorter, i ordning efter vad som bär mest:
+1. Väggändar som inte möts inom 30 mm men ligger inom 150 mm ("Två väggar möts nästan i hörnet; vill du sluta det?")
+   → fix = förläng/flytta änden till skärningen (en vägg, ett ångra-steg).
+2. Rum som inte följer sina väggar (inte `boundToWalls` trots sluten slinga) → fix = räkna om ur slingan.
+3. Importerade väggar med gissad tjocklek ("uppskattad", hör till [[floorplan-regularize]]) → visa, bekräfta i
+   Väggdetaljer.
+4. Skåprad utan sockelval efter [[cabinet-plinth-height-and-run]] → visa, välj i Utseende.
+5. Måttetikett som visar mittlinje för att väggändarna inte möts (faceLength faller tillbaka) → samma fix som 1.
+6. Eget objekt med raka hörn där ett rumshörn har radie ([[rounded-corners-on-polygons]] steg 2) → visa.
+Varje ny leverans som rör sparade ritningar lägger till EN sort här, i samma commit; det är hur "nytt sedan sist" hålls.
+
+**Visa:** raden "Se över ritningen" i planens teckenförklaring/översikt (samma dock som Mängder), stängd "3 saker att
+se över", öppen en rad per fynd med **Visa** (zoomar och markerar figuren) och **Rätta** (ett ångra-steg, toast
+"Hörnet slutet · Ångra"). Ingen punkt rättas automatiskt, ingen toast vid laddning; raden syns bara när listan inte är
+tom. "Rätta alla" bara för sort 1 och 2, i ett ångra-steg. Per plan minns vi avfärdade fynd (`viewSettings.reviewDismissed`)
+så samma rad inte tjatar.
+
+**Verifiera först:** `settleLoadedRooms` (räknar om rum tyst vid laddning sedan 12 okt), `needsNaming`/`detached`
+på rum, `faceLength` fallback vid öppen ände: tre fynd finns redan som flaggor utan ett ställe att visa dem.
+**Mät:** kör funktionen på Furusundsgatan (55 väggar, 1 sluten slinga) och testprojektet (36 väggar, 0 slingor) före
+bygget och räkna fynd per sort; är sort 1 noll på båda är den inte först.
+**Motbevisförsök:** räcker det att rätta tyst vid laddning, som rummen 12 okt? Nej: det var en ren omtolkning utan val.
+Här flyttas väggar och bekräftas gissningar, vilket användaren måste se och kunna ångra.
+
+Nivå 0 "håller" i `docs/plan-tvillingen-2026-10-21.md`; efter våg 2, före kalibrera om ([[kalibrera-om-hela-planen]]).
+👤 Ritningen talar om vad som kan göras bättre sedan verktyget växte, du väljer vad som rättas, och inget ändras bakom
+ryggen på dig. Så kan du börja på Furusundsgatan i dag: väggar och hörn först, resten följer med.
+
+---
 id: elevation-view-shows-view-switch-2026-10-21
 status: todo
 priority: P2

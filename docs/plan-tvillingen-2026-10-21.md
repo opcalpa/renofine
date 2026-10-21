@@ -21,7 +21,7 @@ Två läsare dömer, på olika sätt:
 
 | Nivå | Vad | Varför först | Kort |
 |---|---|---|---|
-| 0 | **Håller** | Ett verktyg som tappar ett klick eller ett ångra-steg tappar designern | `planner-stability-sprint` (pass 3 rest, pass 7), öppna fynd i `planner-user-test-2026-10-14` |
+| 0 | **Håller** | Ett verktyg som tappar ett klick eller ett ångra-steg tappar designern | `planner-stability-sprint` (pass 3 rest, pass 7), öppna fynd i `planner-user-test-2026-10-14`, `plan-review-after-tool-updates-2026-10-21` (ritningen överlever verktygets förbättringar: fynd med Visa/Rätta, efter våg 2) |
 | 1 | **Grunderna** | Det branschens verktyg har och som man tar för givet | `planner-cad-basics-polish` (rest), `planner-multiselect-bulk-actions-all-views` A–B, `phasing-existing-demolish-new`, `kalibrera-om-hela-planen`, `planner-view-switch-three-names`, `planner-room-view-menu` |
 | 2 | **Tvillingen känns verklig** | Det nybörjaren och kunden ser; "gör inget fult" | `planner-3d-wall-junction-flicker` steg 2, `plan-ceiling-lamps-cover-fixtures` (1)–(2), `kitchen-integrated-appliances-facit`, `cabinet-plinth-height-and-run` (rest), `skirting-as-room-surface`, `object-host-ceiling-and-bath`, `rounded-corners-on-polygons` steg 2, `surfaces-and-objects-in-all-three-views` (golv/tak), `planner-3d-edit-objects` |
 | 3 | **Tvillingen är hela hemmet** | Allt som finns i ett hem ska gå att rita, och varje ny ritning förfinar samma modell | `library-stairs-and-recurring-objects-2026-10-19` (A–C), `diy-object-is-a-board` (hålen), `twin-drawings-accumulate-2026-10-20` (ursprung på väggar/rum), `home-twin-from-drawings-2026-10-19`, `drawings-folder-builds-the-twin` |
