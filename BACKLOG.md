@@ -98,6 +98,11 @@ byggagenter i egna arbetsträd på egna portar) och besluten som väntar på Car
 👤 Designern känner igen sig på fem minuter och nybörjaren ser sitt eget hem; det som kommer ut (export) byggs när
 det som ritas håller.
 
+**Våg 1 klar 21 okt em:** alla fem grenar mergade och ute (E vyväljaren, D trappor/murstock/skåpkoder, B 3D, A grunderna,
+C köket och ljuset). Golden 47/47 efter varje merge. Lärdomar för våg 2: högst tre agenter åt gången på 16 GB (fem gav swap
+18 GB och last 30); egen Vite-cache per port (a0c49b7d) och egen unit-test-cache behövs (`scripts/unit-test.mjs` skriver
+till delad `node_modules/.cache/unit-tests`); agenter tappar briefen vid lång körning, så briefen ska finnas som fil i
+arbetsträdet. Våg 2 börjar med `dimensions-inside-not-centreline-2026-10-21`.
 ---
 id: e2e-red-before-2026-10-21
 status: done
@@ -13814,7 +13819,7 @@ panelen för flera, Väggdetaljer, Golvdetaljer. Skripten och skärmbilder sida 
 
 ---
 id: kitchen-integrated-appliances-facit
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, väggvy, kök, vitvaror, facit, pelare-basal, carl-request]
 created: 2026-10-13
@@ -13845,6 +13850,19 @@ Objektdetaljer, inte en inskriven höjd. (c) **Dörrsvängen spåras** som egens
 gångjärn höger"). Ventilation är större än en markering på fronten och lyfts ut till
 [[ventilation-sheet-and-objects]]; galler och fläkt i skåp blir objekt där, med en markering här.
 
+**Byggt 21 okt (våg 1, agent C, tre rundor, mergad):** ugnen och mikron TAR ÖVER sin del av fronten i väggvy och 3D (aldrig
+ovanpå); "Högskåp för inbyggd ugn" och "Överskåp för mikro" i biblioteket och under Typ (ugnen 800 från golv, mikron dikt
+mot skåpets underkant, ett ångra-steg); en ugn/mikro som släpps över ett skåp som kan ta den hamnar i det, i planen och i
+väggvyn (`editor/objects/housing.ts`, en regel för alla vägar), och ett skåp som läggs över en lös vitvara drar in den, så
+ordningen spelar ingen roll. Kyl/frys som TYP: hel 1 850–2 000 (med/utan toppskåp), halv 850, kombi; integrerade 600 djupa,
+fristående 650. Dörrsvängen (gångjärn vänster/höger) som egenskap, streckad i planen som dörrarnas sväng, raden "Gångjärn"
+i Objektdetaljer. Väggvyn: placering landar där man klickar (mm drogs från px förut). "HS" på högskåpet, det inbyggda ritas
+inte ovanpå i planen. Täcksidor som val där skåpets sida syns (`endPanels`). Väggvyn visar bara det som står på rummets egen
+del av en delad vägg (badets handfat läckte in i köket). Belysning som designobjekt: Planritning/3D verklig storlek med
+hårfin kontur, El & tak symbolen. e2e 18/18 (ny `planner-elevation-housing`), unit 572, golden 47/47, blind granskning ×3.
+**Kvar (eget kort senare):** upprepa senaste placeringen (sex downlights = sex biblioteksresor); täcksidornas tjocklek vid
+100 %; väggvyn glider i sidled vid zoom; valt objekts rad täcker vänsterlisten; "Vägg" i vyväljaren läser inte valt objekts
+vägg; sparat objektnamn på svenska i engelskt UI.
 ---
 id: site-built-shelf-as-one-object
 status: todo
@@ -13927,7 +13945,7 @@ parkerad 3D-känsla.
 
 ---
 id: plan-ceiling-lamps-cover-fixtures
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, plan, el, tak, facit, pelare-visuell]
 created: 2026-10-13
@@ -13967,6 +13985,9 @@ aldrig på ett blad (`tradePad` i `ObjectsLayer`). Skärmbild efter med Lazuli-i
 inredningen. De flesta objekt har grammatik och fick redan ingen dyna; kvar är de utan (importerad "Vitvara" m.fl.).
 Golden 49/49. (1)–(2) lampan som designobjekt kvar.
 
+**(1)–(2) klara 21 okt (agent C, mergad):** belysning är grammatikobjekt (`kind: 'light'`, ingen dyna): Planritning och 3D
+visar armaturen i verklig storlek med hårfin kontur (downlight Ø 70–90, spot, skena, pendel, vägglampa), El & tak visar
+SS-EN-symbolen; i 3D hänger armaturen från taket. Blind granskning: sex downlights läses som en riktig belysningsplan.
 ---
 id: ventilation-sheet-and-objects
 status: todo
@@ -14456,7 +14477,7 @@ rivningsposten räknas ur ritningen i stället för att gissas.
 
 ---
 id: planner-cad-basics-polish
-status: doing
+status: done
 priority: P2
 tags: [floorplanner, snäpp, markering, kortkommandon, pelare-basal, carl-request]
 created: 2026-10-13
@@ -14519,6 +14540,8 @@ med form (kvadrat ände, triangel mitt, vinkelhake vinkelrätt, kryss förlängn
 (Carls beslut; M-frågan stängd) · Ctrl/Cmd+hjul mot pekaren med ett tydligt steg per hack (`core/wheelZoom.ts`) · Detaljer-
 knapp i raden (Väggdetaljer, Golvdetaljer, "Detaljer för alla N", `SelectionDetailsButton.tsx`) · tooltips med namn, tangent
 och vad som händer. e2e `planner-basics-wave1` 10/10, unit 526, golden 47/47, blind granskning ×2. **Kvar:** täcksidor (agent C).
+**Täcksidor klara 21 okt (agent C):** val där skåpets sida syns (radens ände, bredvid fristående kyl), av tills valt.
+Kortet kan stängas när hover/snäpp/markera likadana/kortkommandon/täcksidor alla är inne: ja, alla inne → done.
 ---
 id: planner-user-test-2026-10-14
 status: todo
