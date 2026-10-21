@@ -109,3 +109,15 @@ test('the demo kitchen and bath show what goes where', async ({ page }) => {
     expect(ids, id).toContain(id);
   }
 });
+
+test('the top bar fits a 390 px phone: Rumsbeskrivning reads in full and 3D is on screen', async ({ page }) => {
+  await openDemoPlanner(page);
+  const link = page.getByTestId('room-description-link');
+  await expect(link).toBeVisible();
+  // Not truncated: the word fits its box.
+  expect(await link.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  for (const el of [link, page.getByTestId('view-3d')]) {
+    const box = (await el.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+  }
+});

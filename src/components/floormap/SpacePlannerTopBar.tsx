@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Map, Box, Eye } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useFloorMapStore } from "./store";
@@ -300,9 +301,10 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
           size="sm"
           onClick={() => setViewMode('floor')}
           className="gap-2 shrink-0"
+          aria-label={t("common.back", "Tillbaka")}
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>{t("common.back", "Tillbaka")}</span>
+          <span className="hidden sm:inline">{t("common.back", "Tillbaka")}</span>
         </Button>
       ) : onBack ? (
         // In floor plan with onBack callback: use it to go to previous page
@@ -311,18 +313,20 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
           size="sm"
           onClick={onBack}
           className="gap-2 shrink-0"
+          aria-label={t("common.back", "Tillbaka")}
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>{t("common.back", "Tillbaka")}</span>
+          <span className="hidden sm:inline">{t("common.back", "Tillbaka")}</span>
         </Button>
       ) : (
         // Fallback: link to project overview
         <Link
           to={`/projects/${projectId}`}
+          aria-label={t("common.back", "Tillbaka")}
           className="inline-flex items-center justify-center gap-2 shrink-0 h-9 px-3 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>{t("common.back", "Tillbaka")}</span>
+          <span className="hidden sm:inline">{t("common.back", "Tillbaka")}</span>
         </Link>
       )}
       
@@ -344,16 +348,20 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
       </div>
 
       {/* Plan Selector */}
-      <div className="ml-1 md:ml-4 flex items-center gap-2">
+      <div className="ml-1 md:ml-4 flex min-w-0 items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-1 md:gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn("gap-1 md:gap-2", plans.length <= 1 && "hidden sm:inline-flex")}
+            >
               <Layers className="h-4 w-4" />
               <span className="hidden md:inline max-w-[200px] truncate">
                 {currentPlan?.name || t('floormap.selectPlan', 'Select plan')}
               </span>
               {currentPlanShapes.length > 0 && (
-                <Badge variant="secondary" className="ml-1">
+                <Badge variant="secondary" className="ml-1 hidden sm:inline-flex">
                   {currentPlanShapes.length}
                 </Badge>
               )}
@@ -442,7 +450,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         </DropdownMenu>
 
         {/* Separator */}
-        <div className="h-5 w-px bg-border mx-2" />
+        <div className="h-5 w-px bg-border mx-2 hidden sm:block" />
 
         {/* Room Description Link */}
         <button
@@ -450,13 +458,14 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
           onClick={() => {
             window.location.href = `/projects/${projectId}?tab=spaceplanner&subtab=rooms`;
           }}
-          className="text-sm font-medium text-primary hover:text-primary/80 hover:underline transition-colors whitespace-nowrap cursor-pointer"
+          className="min-w-0 truncate text-sm font-medium text-primary hover:text-primary/80 hover:underline transition-colors whitespace-nowrap cursor-pointer"
+          data-testid="room-description-link"
         >
           {t('floormap.roomDescription', 'Rumsbeskrivning')}
         </button>
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         {/* View settings: display-only, safe in read-only */}
         {viewMode === 'floor' && <SheetPicker />}
         {viewMode === 'floor' && <ViewSettingsPopover />}

@@ -81,6 +81,10 @@ Vakt: e2e `planner-phone-view` börjar på projektsidan, trycker på "Ritning" o
 Arbeten, ingen mellanmeny. e2e `planner-phone-view` "one tap from the project" (fliken inom 390 px, öppnar tittläget).
 Sett i skärmbilden: "Rumsbeskrivning" i ritningens toppfält klipps i högerkanten på 390 px (går att trycka, ordet syns till
 "Rumsbeskrivnin"). Desktopfliken heter fortfarande "Yta" och tillbaka-etiketten på telefon säger "Yta".
+**Klippet rättat 21 okt (arbetshästen):** det var hela toppfältet som var för brett; 2D/3D, bladväljaren och
+visningsinställningarna låg helt utanför skärmen på 390 px. På telefon: Tillbaka är bara pilen (aria-label kvar),
+planväljaren visas bara med fler än en plan och utan figurantal, avdelaren borta; högra gruppen krymper aldrig och
+Rumsbeskrivning kortas först i nödfall. Datorn oförändrad. Vakt: e2e `planner-phone-view` "the top bar fits a 390 px phone".
 
 ---
 id: demo-kitchen-bath-objects-2026-10-21
