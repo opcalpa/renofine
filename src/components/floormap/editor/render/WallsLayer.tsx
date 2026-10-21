@@ -80,14 +80,23 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   const phaseOfWall = (id: string) => (lineOnly.has(id) ? 'existing' : shownPhase(wallById.get(id)!, phasing));
   // Drawn first, so a wall or glass it meets covers the joint.
   const order = (id: string) => (lineOnly.has(id) ? 2 : isGlassWall(wallById.get(id)) || isPartition(wallById.get(id)) ? 1 : 0);
-  const railingStrokes = railingLines(
-    railings.map((r) => {
-      const c = r.coordinates as LineCoordinates;
-      return { id: r.id, a: { x: c.x1, y: c.y1 }, b: { x: c.x2, y: c.y2 }, thickness: mmToWorld(r.thicknessMM ?? RAILING_THICKNESS_MM) };
-    }),
-    (id, end) => graph.junctionByWallEnd.get(`${id}:${end}`),
-    mmToWorld(RAILING_CORNER_RADIUS_MM)
-  );
+  // A railing torn out is its own run, drawn dashed.
+  const railingDemolished = (r: FloorMapShape) => shownPhase(r, phasing) === 'demolish';
+  const railingStrokesOf = (set: FloorMapShape[]) =>
+    railingLines(
+      set.map((r) => {
+        const c = r.coordinates as LineCoordinates;
+        return { id: r.id, a: { x: c.x1, y: c.y1 }, b: { x: c.x2, y: c.y2 }, thickness: mmToWorld(r.thicknessMM ?? RAILING_THICKNESS_MM) };
+      }),
+      (id, end) => graph.junctionByWallEnd.get(`${id}:${end}`),
+      mmToWorld(RAILING_CORNER_RADIUS_MM)
+    );
+  const railingStrokes = [
+    ...railingStrokesOf(railings.filter((r) => !railingDemolished(r))).map((line) => ({ ...line, demolish: false })),
+    ...railingStrokesOf(railings.filter(railingDemolished)).map((line) => ({ ...line, demolish: true })),
+  ];
+  // Befintligt is drawn light while fasning is shown, so new (black) and rivs (dashed) read at once.
+  const lightExisting = (id: string) => phasing && !lineOnly.has(id) && phaseOfWall(id) === 'existing';
 
   return (
     <>
@@ -101,7 +110,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             key={`edge-${outline.wallId}`}
             points={outline.points.flatMap((p) => [p.x, p.y])}
             closed
-            stroke="#1f2937"
+            stroke={lightExisting(outline.wallId) ? PHASE_STYLE.existingWallEdge : '#1f2937'}
             strokeWidth={2 / zoom}
             listening={false}
             perfectDrawEnabled={false}
@@ -159,16 +168,18 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
               />
             );
           }
-          const body = phase === 'new' && !glass && !partition ? PHASE_STYLE.newWallFill : '#4b5563';
+          const light = lightExisting(outline.wallId);
+          const body = phase === 'new' ? PHASE_STYLE.newWallFill : light ? PHASE_STYLE.existingWallFill : '#4b5563';
+          const partitionFill = phase === 'new' ? PHASE_STYLE.newPartitionFill : light ? '#e5e7eb' : '#d1d5db';
           return (
             <Line
               key={outline.wallId}
               name={outline.wallId}
               points={outline.points.flatMap((p) => [p.x, p.y])}
               closed
-              fill={glass ? GLASS_TINT : partition ? '#d1d5db' : body}
+              fill={glass ? GLASS_TINT : partition ? partitionFill : body}
               // Seals the anti-aliased hairline where two mitred fills meet.
-              stroke={glass ? GLASS_TINT : body}
+              stroke={glass ? GLASS_TINT : partition ? partitionFill : body}
               strokeWidth={(partition ? 1 : 0.6) / zoom}
               perfectDrawEnabled={false}
             />
@@ -182,8 +193,8 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             <Line
               key={`glass-${wall.id}`}
               points={[c.x1, c.y1, c.x2, c.y2]}
-              stroke="#1f2937"
-              strokeWidth={0.6 / zoom}
+              stroke={lightExisting(wall.id) ? PHASE_STYLE.existingWallEdge : '#1f2937'}
+              strokeWidth={(phaseOfWall(wall.id) === 'new' ? PHASE_STYLE.newHairlinePx : 0.6) / zoom}
               listening={false}
               perfectDrawEnabled={false}
             />
@@ -251,10 +262,12 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
       {railingStrokes.map((line, i) => (
         <Line
           key={`railing-${i}`}
+          name={line.demolish ? 'railing-demolish' : undefined}
           points={line.points.flatMap((p) => [p.x, p.y])}
           closed={line.closed}
-          stroke={OBJECT_STYLE.hiddenInk}
-          strokeWidth={OBJECT_STYLE.linePx.hair / zoom}
+          stroke={line.demolish ? PHASE_STYLE.demolishInk : OBJECT_STYLE.hiddenInk}
+          strokeWidth={(line.demolish ? PHASE_STYLE.demolishLinePx : OBJECT_STYLE.linePx.hair) / zoom}
+          dash={line.demolish ? PHASE_STYLE.demolishDashPx.map((v) => v / zoom) : undefined}
           listening={false}
           perfectDrawEnabled={false}
         />

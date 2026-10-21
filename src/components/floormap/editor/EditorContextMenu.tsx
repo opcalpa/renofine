@@ -56,6 +56,7 @@ import { retypeChoices, retypeUpdates } from './objects/objectRetype';
 import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
 import { similarShapeIds } from './core/selectSimilar';
 import { wallCornerTargets } from './geometry/wallCornerTargets';
+import { PhaseMenuItems } from './PhaseQuickActions';
 
 interface EditorContextMenuProps {
   x: number;
@@ -315,6 +316,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
               )}
             </>
           )}
+          <PhaseMenuItems shapes={selected} itemClass={ITEM_CLASS} onDone={onClose} />
           {singleWall && wallRoom && (
             <button
               className={ITEM_CLASS}

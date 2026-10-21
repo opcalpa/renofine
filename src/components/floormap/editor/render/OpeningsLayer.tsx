@@ -58,11 +58,13 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
         if (!placement) return null;
         const { rect, edgeStart, edgeEnd, widthWorld, frame } = placement;
         const isSelected = selected.has(opening.id);
-        const stroke = isSelected ? SELECT_COLOR : SYMBOL_COLOR;
+        const phase = shownPhase(opening, phasing, wall);
+        // Befintligt is drawn grey while fasning is shown, as the walls are.
+        const symbol = phasing && phase === 'existing' ? PHASE_STYLE.existingInk : SYMBOL_COLOR;
+        const stroke = isSelected ? SELECT_COLOR : symbol;
         // Screen pixels, not world units: a floor wall in world units vanishes
         // to a fraction of a pixel when the whole home is in view.
         // Fasning: a door torn out is drawn dashed, one made new with a heavier line.
-        const phase = shownPhase(opening, phasing, wall);
         const weight = phase === 'new' ? PHASE_STYLE.newLineScale : 1;
         const phaseDash = phase === 'demolish' ? PHASE_STYLE.demolishDashPx.map((v) => v / zoom) : undefined;
         const strokeWidth = (SYMBOL_PX * weight) / zoom;
@@ -81,7 +83,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
           const off = (p: { x: number; y: number }, d: number) => [p.x + frame.n.x * d, p.y + frame.n.y * d];
           const overhead = openingHeights(opening).sillMM >= OBJECT_STYLE.overheadFromMM;
           const dash = overhead ? OBJECT_STYLE.hiddenDashPx.map((d) => d / zoom) : phaseDash;
-          const ink = isSelected ? SELECT_COLOR : SYMBOL_COLOR;
+          const ink = isSelected ? SELECT_COLOR : symbol;
           const a = off(edgeStart, face), b = off(edgeStart, back), c = off(edgeEnd, back), d = off(edgeEnd, face);
           return (
             <Group key={opening.id}>
@@ -163,7 +165,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                       edgeEnd.x + frame.n.x * frame.halfThickness * offset,
                       edgeEnd.y + frame.n.y * frame.halfThickness * offset,
                     ]}
-                    stroke={offset === 0 ? stroke : SYMBOL_COLOR}
+                    stroke={offset === 0 ? stroke : symbol}
                     strokeWidth={offset === 0 ? strokeWidth : strokeWidth * 0.75}
                     dash={phaseDash}
                     hitStrokeWidth={10 / zoom}

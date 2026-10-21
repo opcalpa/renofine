@@ -125,3 +125,46 @@ test('fasning i flerpanelen: en vägg och dess dörr får Nytt på en gång, ett
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(() => phases(page, [wall, door])).toEqual(['existing', 'existing']);
 });
+
+test('fasning utan panel: Rivs i väggens högerklick och i dess verktygsrad, befintligt ritas grått', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await center(page);
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 300, y: c.y - 150 }, { x: c.x, y: c.y - 150 }, { x: c.x + 300, y: c.y - 150 }, { x: c.x + 300, y: c.y + 150 }],
+    });
+  }, c);
+  const walls = await wallIds(page);
+  const fillOf = (id: string) =>
+    page.evaluate((id) => {
+      type N = { attrs: { name?: string; fill?: string }; getClassName: () => string };
+      const stage = (window as unknown as { Konva: { stages: { find: (f: (n: N) => boolean) => N[] }[] } }).Konva.stages[0];
+      return stage.find((n) => n.attrs.name === id && n.getClassName() === 'Line')[0]?.attrs.fill ?? null;
+    }, id);
+  expect(await fillOf(walls[2])).toBe('#4b5563');
+  await canvasShot(page, 'C-5-fasning-fore.png');
+
+  // Right-click the first wall: Rivs is a row in the menu, and picking it switches fasning on.
+  const first = await toPage(page, c.x - 150, c.y - 150);
+  await page.mouse.click(first.x, first.y, { button: 'right' });
+  await expect(page.getByTestId('context-phase-demolish')).toContainText('Rivs');
+  await page.getByTestId('context-phase-demolish').click();
+  await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'existing', 'existing']);
+  // What stays is drawn grey now, so black and dashed read at once.
+  await expect.poll(() => fillOf(walls[2])).toBe('#d1d5db');
+
+  // The second wall's bar: Nytt, then Rivs, and Rivs again lets it stay.
+  await page.keyboard.press('Escape');
+  const second = await toPage(page, c.x + 150, c.y - 150);
+  await page.mouse.click(second.x, second.y);
+  await page.getByTestId('toolbar-phase-new').click();
+  await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'new', 'existing']);
+  await expect(page.getByTestId('toolbar-phase-new')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('toolbar-phase-demolish').click();
+  await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'demolish', 'existing']);
+  await page.getByTestId('toolbar-phase-demolish').click();
+  await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'existing', 'existing']);
+  await page.getByTestId('toolbar-phase-new').click();
+  await page.keyboard.press('Escape');
+  await canvasShot(page, 'C-5-fasning-efter.png');
+});
