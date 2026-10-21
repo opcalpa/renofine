@@ -133,6 +133,10 @@ test('sockel: 70 mm slät runt rummet, bortvald på en vägg, ritad i väggvyn; 
     const el = (window as unknown as { Konva: { stages: { container: () => HTMLElement; find: (f: (n: N) => boolean) => N[] }[] } }).Konva.stages.find((s) => s.find((n) => n.attrs.name === 'elevation-wall-face').length)!.container().getBoundingClientRect();
     return { x: el.left, y: el.top };
   });
+  // As a person does: the pointer comes to the floor first, then clicks.
+  await page.mouse.move(toPage.x + below.x, toPage.y + below.y - 40);
+  await page.mouse.move(toPage.x + below.x, toPage.y + below.y, { steps: 4 });
+  await page.waitForTimeout(300);
   await page.mouse.click(toPage.x + below.x, toPage.y + below.y);
   await expect(page.getByTestId('room-floor-panel')).toBeVisible();
   await page.mouse.click(toPage.x + seen.face.x + 20, toPage.y + seen.face.y + 2);

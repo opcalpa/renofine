@@ -72,8 +72,9 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
   useEffect(() => {
     const changed = prevSelection.current !== selectedIds;
     prevSelection.current = selectedIds;
-    // Opened in the same moment the selection changed (a click in the wall view clears it): the opening wins.
-    const opened = prevOpenedAt.current !== openedAt;
+    // Opened in the same moment the selection changed (a click in the wall view clears it, on the
+    // same press or the render after): the opening wins.
+    const opened = prevOpenedAt.current !== openedAt || (openedAt !== null && Date.now() - openedAt < 500);
     prevOpenedAt.current = openedAt;
     if (!id || !changed || opened || (selectedIds.length === 1 && selectedIds[0] === id)) return;
     const next = selectedIds.length === 1 ? useFloorMapStore.getState().shapes.find((s) => s.id === selectedIds[0]) : null;

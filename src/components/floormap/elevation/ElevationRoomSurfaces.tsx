@@ -34,8 +34,13 @@ const pointer = (e: Konva.KonvaEventObject<MouseEvent>, cursor: string) => {
   if (stage) stage.container().style.cursor = cursor;
 };
 
-/** Opens the room panel on a row; never while something is being placed on the wall. */
-const openRoomRow = (roomId: string, row: string | null) => useEditorUiStore.getState().setRoomPanelId(roomId, null, row);
+/**
+ * Opens the room panel on a row. After the click has run its course: the wall
+ * view clears its selection on the same press, and the panel closes on a
+ * change of selection.
+ */
+const openRoomRow = (roomId: string, row: string | null) =>
+  window.setTimeout(() => useEditorUiStore.getState().setRoomPanelId(roomId, null, row), 0);
 
 /** The skirting strip along the floor: one model with the takeoff and 3D. */
 export function ElevationSkirting({
@@ -139,7 +144,8 @@ export function ElevationFloorAndCeiling({
         y={floorY}
         width={frame.wallWidth + 100}
         height={band}
-        fill="transparent"
+        // Invisible but hit: a "transparent" fill is left out of Konva's hit canvas.
+        fill="rgba(0,0,0,0.001)"
         onClick={openFloor}
         onTap={openFloor}
         onDblClick={openFloor}

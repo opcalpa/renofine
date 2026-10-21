@@ -10374,7 +10374,7 @@
     "length": "To buy",
     "behind": "taken off: in front of cabinets with their own plinth",
     "except": "taken off: where you left it out",
-    "exceptHint": "No skirting along one wall (behind cabinets, at a sliding door)? Double-click the wall and choose \"No skirting here\"."
+    "exceptHint": "No skirting along one wall (behind cabinets, at a sliding door)? Double-click the wall on the plan (or Set the wall's finish in the wall view) and choose \"No skirting here\"."
   },
   "ceilingDetails": {
     "group": "The ceiling",

@@ -206,7 +206,7 @@ export function SkirtingRow({
             )}
           </dl>
           <p className="mt-2 text-[11px] text-gray-500">
-            {t('skirtingDetails.exceptHint', 'Ingen sockel på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen och välj "Ingen sockel här".')}
+            {t('skirtingDetails.exceptHint', 'Ingen sockel på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen på planen (eller Ange ytskikt för väggen i väggvyn) och välj "Ingen sockel här".')}
           </p>
         </>
       )}
