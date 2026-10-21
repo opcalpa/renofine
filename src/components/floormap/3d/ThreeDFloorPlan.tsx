@@ -37,6 +37,9 @@ import { useArrangeShortcuts } from '../editor/ArrangeMenu';
 import { ObjectGrips3D } from './scene/ObjectGrips3D';
 import { gripPoints } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
+import { getWallGraph } from '../editor/geometry/wallGraph';
+import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
+import { wallFacingView } from './utils/wallView';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
 
 interface ThreeDFloorPlanProps {
@@ -68,6 +71,8 @@ interface SceneContentProps {
   focusRoomId: string | null;
   /** Walk mode starts in the middle of this room (the room's menu: "Gå runt"). */
   walkRoomId: string | null;
+  /** Vägg → 3D: the wall you were looking at; the camera stands in front of it, in `focusRoomId`. */
+  focusWallId: string | null;
   /** The DOM layer over the canvas the selection's name and grips are drawn in. */
   overlay: React.MutableRefObject<HTMLElement>;
   /** A right-click on an object: open the menu here. */
@@ -77,7 +82,7 @@ interface SceneContentProps {
 /** A click on one of several selected waits this long for a second click before it selects only that one. */
 const COLLAPSE_DELAY_MS = 300;
 
-function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, overlay, onMenu }: SceneContentProps) {
+function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const { selectedShapeId, selectShape } = useSelectionSync();
@@ -144,9 +149,25 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls), [openings, walls]);
   const worktops = useMemo(() => sceneWorktops(objects), [objects]);
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
+  // Rounded corners come from the plan's wall graph (the same bend the plan draws), in mm.
+  const pixelsPerMm = useFloorMapStore((s) => s.scaleSettings.pixelsPerMm);
+  // Keyed by value: dragging an object hands a new shapes array, but leaves the bends (and the walls) alone.
+  const cornersKey = useMemo(
+    () => JSON.stringify(bendCornersInMm(getWallGraph(shapes, planId), pixelsPerMm || 0.1)),
+    [shapes, planId, pixelsPerMm]
+  );
+  const bends = useMemo(() => {
+    const corners = JSON.parse(cornersKey) as ReturnType<typeof bendCornersInMm>;
+    if (!corners.length) return new Map<string, WallBend[]>();
+    const lines = walls.flatMap((w) => {
+      const c = w.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
+      return typeof c?.x1 === 'number' ? [{ id: w.id, x1: c.x1, y1: c.y1!, x2: c.x2!, y2: c.y2!, thickness: w.thicknessMM || 150 }] : [];
+    });
+    return wallBends(lines, corners);
+  }, [cornersKey, walls]);
   const wallRenderData = useMemo(
-    () => buildWallRenderData(walls, rooms, resolvedOpenings),
-    [walls, rooms, resolvedOpenings]
+    () => buildWallRenderData(walls, rooms, resolvedOpenings, bends),
+    [walls, rooms, resolvedOpenings, bends]
   );
 
   const bounds = useMemo(
@@ -157,6 +178,21 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   // Framed on a room: its own box on the floor, the plan's wall height.
   const framed = focusRoom && bounds ? { ...bounds, ...roomBox(focusRoom) } : bounds;
   const walkRoom = walkRoomId ? rooms.find((r) => r.id === walkRoomId) : undefined;
+  // Vägg → 3D: stand in the room in front of that wall. Read once per request (the key below), not per resize.
+  const focusWall = focusWallId ? walls.find((w) => w.id === focusWallId) : undefined;
+  const cameraAspect = useThree((st) => st.size.width / Math.max(1, st.size.height));
+  const wallView = useMemo(() => {
+    const c = focusWall?.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number } | undefined;
+    const pts = (focusRoom?.coordinates as PolygonCoordinates | undefined)?.points;
+    if (!focusWall || !pts || typeof c?.x1 !== 'number') return null;
+    return wallFacingView(
+      { x1: c.x1, y1: c.y1!, x2: c.x2!, y2: c.y2!, thickness: focusWall.thicknessMM || 150, height: focusWall.heightMM || DEFAULT_WALL_HEIGHT_MM },
+      pts,
+      50,
+      cameraAspect
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per wall asked for
+  }, [focusWall?.id, focusRoom?.id]);
   // Where the orbit camera looks; walk mode stands you there (or in the room asked for).
   const targetRef = useRef(new THREE.Vector3());
   // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per switch into walk mode
@@ -177,10 +213,14 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       counts: () => ({ walls: walls.length, rooms: rooms.length, openings: resolvedOpenings.length, objects: objects.length, worktops: worktops.length }),
       worktops: () => worktops.map((w) => ({ ids: w.ids, length: Math.round(w.length), depth: Math.round(w.depth), thickness: w.thickness, bottom: w.bottom, color: w.color })),
       cut: () => [...cut],
+      /** Rounded corners as drawn: each wall's half of a bend and how many points its face arc has. */
+      bends: () => [...wallRenderData].flatMap(([id, d]) => (d.bends ?? []).map((b) => ({ wallId: id, end: b.end, points: b.front.length, along: Math.round(b.along) }))),
       camera: () => camera.position.toArray(),
       /** Where the orbit camera looks (mm). */
       target: () => targetRef.current.toArray(),
       selected: () => useFloorMapStore.getState().selectedShapeId,
+      /** Vägg → 3D: the wall the camera was stood in front of. */
+      focusWall: () => focusWallId,
       selectedIds: () => useFloorMapStore.getState().selectedShapeIds,
       /** Where an object's grips are in the scene (mm), whether or not they are shown. */
       gripsOf: (id: string) => {
@@ -217,7 +257,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       },
     };
     return () => { delete w.__rf3dScene; };
-  }, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size]);
+  }, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId]);
 
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
   // (1 + fadeDistance) — kilometres of triangle in mm units — and the depth it
@@ -244,7 +284,12 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       {mode === 'walk' ? (
         <WalkControls key={walkRoom?.id ?? 'walk'} start={walkStart} />
       ) : (
-        <CameraControls bounds={framed} fitKey={`${planId}:${fitRequest}:${focusRoom?.id ?? ''}`} targetRef={targetRef} />
+        <CameraControls
+          bounds={framed}
+          fitKey={`${planId}:${fitRequest}:${focusRoom?.id ?? ''}:${wallView ? focusWall?.id : ''}`}
+          targetRef={targetRef}
+          view={wallView}
+        />
       )}
 
       {/* Daylight through the windows, ceilings that close the rooms */}
@@ -401,11 +446,18 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
   const walkRequest = useEditorUiStore((s) => s.walkRoomId);
   const [focusRoomId, setFocusRoomId] = useState<string | null>(null);
   const [walkRoomId, setWalkRoomId] = useState<string | null>(null);
+  const [focusWallId, setFocusWallId] = useState<string | null>(null);
   useEffect(() => {
     if (!focusRequest) return;
     setMode('orbit');
     setWalkRoomId(null);
     setFocusRoomId(focusRequest);
+    // From the wall view, the wall you looked at is the one marked: the camera faces it.
+    const { shapes, selectedShapeIds } = useFloorMapStore.getState();
+    const marked = selectedShapeIds.length === 1 ? shapes.find((s) => s.id === selectedShapeIds[0]) : undefined;
+    setFocusWallId(marked?.type === 'wall' ? marked.id : null);
+    // ...and is not painted selection blue: you came to see its paint, tiles and cabinets.
+    if (marked?.type === 'wall') useFloorMapStore.getState().setSelectedShapeIds([]);
     useEditorUiStore.getState().setFocusRoomId(null);
   }, [focusRequest]);
   useEffect(() => {
@@ -498,6 +550,7 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
             pickRef={pickRef}
             focusRoomId={focusRoomId}
             walkRoomId={walkRoomId}
+            focusWallId={focusWallId}
             overlay={overlayRef as React.MutableRefObject<HTMLElement>}
             onMenu={onMenu}
           />
@@ -528,6 +581,7 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
         }}
         onResetView={() => {
           setFocusRoomId(null);
+          setFocusWallId(null);
           setWalkRoomId(null);
           setMode('orbit');
           setFitRequest((n) => n + 1);
