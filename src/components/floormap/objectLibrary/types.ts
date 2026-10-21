@@ -129,8 +129,9 @@ export interface UnifiedObjectDefinition {
   /** Electrical objects: the standard symbol drawn in plan instead of `floorPlanSymbol`. */
   electrical?: ElectricalSpec;
   /**
-   * A unit made for an appliance (a tall unit for a built-in oven): placing it,
-   * or turning a unit into it, puts that appliance in at `bottomMM` above the floor.
+   * A unit made for an appliance (a tall unit for a built-in oven, a wall
+   * cabinet for a microwave): placing it, or turning a unit into it, puts that
+   * appliance in, `bottomMM` above the unit's underside.
    */
   builtIn?: { definitionId: string; bottomMM: number };
 

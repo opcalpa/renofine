@@ -7,7 +7,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
 import { worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
-import { buildBuiltInPatches, fitIntoHousing, placeInHousingAt } from '@/components/floormap/editor/objects/housing';
+import { buildBuiltInPatches, buildPullInPatches, fitIntoHousing, placeInHousingAt } from '@/components/floormap/editor/objects/housing';
+import { KITCHEN_OBJECTS } from '@/components/floormap/objectLibrary/definitions/kitchen';
+import { searchCategories } from '@/components/floormap/objectLibrary/librarySearch';
 import { snapAlongWall } from '@/components/floormap/editor/objects/objectSnap';
 
 const U = 0.1;
@@ -94,4 +96,42 @@ test('in the plan, an oven dropped onto a tall unit goes into it at 800; a micro
   assert.equal(oven?.wallRelative.perpendicularOffset, 50 + 600 - 550, 'its front flush with the unit');
   assert.equal(placeInHousingAt('microwave', center(over), shapes, null)?.wallRelative.elevationBottom, 1400);
   assert.equal(placeInHousingAt('oven', { x: 300, y: 30 }, shapes, null), null, 'off any unit: the ordinary placement');
+});
+
+test('a wall cabinet hung where the microwave already is pulls it in; a cabinet that holds one takes no second', () => {
+  const micro = onWall('micro', 'microwave', 2100, 600, 380, 1500, 350);
+  const cab = onWall('cab', 'wall_cabinet', 2000, 600, 700, 1400, 370);
+  const pulled = buildPullInPatches([{ op: 'add', shape: cab }], [wall, micro, cab]);
+  assert.equal(pulled.length, 1);
+  const after = pulled[0].op === 'update' ? pulled[0].after.wallRelative : undefined;
+  assert.equal(after?.distanceFromWallStart, 2000);
+  assert.equal(after?.elevationBottom, 1400, 'flush under the cabinet');
+  const held = { ...micro, metadata: { ...micro.metadata, host: { id: 'other' } } } as FloorMapShape;
+  assert.equal(buildPullInPatches([{ op: 'add', shape: cab }], [wall, held, cab]).length, 0, 'one already in a unit stays');
+  const own = onWall('own', 'wall_cabinet_microwave', 2000, 600, 700, 1400, 370);
+  assert.equal(buildPullInPatches([{ op: 'add', shape: own }], [wall, micro, own]).length, 0, 'a cabinet with its own microwave');
+  const far = onWall('far', 'microwave', 3300, 600, 380, 1500, 350);
+  assert.equal(buildPullInPatches([{ op: 'add', shape: cab }], [wall, far, cab]).length, 0);
+});
+
+test('"Överskåp för mikro" comes with its microwave, flush under it', () => {
+  const unit = onWall('unit', 'wall_cabinet_microwave', 2000, 600, 700, 1400, 370);
+  const added = buildBuiltInPatches([{ op: 'add', shape: unit }], [wall, unit]);
+  const m = added[0]?.op === 'add' ? added[0].shape : null;
+  assert.equal(m?.metadata?.unifiedObjectId, 'microwave');
+  assert.equal(m?.wallRelative?.elevationBottom, 1400);
+});
+
+const EN: Record<string, string> = { tall_cabinet_oven: 'Tall cabinet for built-in oven', wall_cabinet_microwave: 'Wall cabinet for microwave' };
+
+test('both units are found on "ugn" and "mikro", in Swedish and in English', () => {
+  const cats = [{ objects: KITCHEN_OBJECTS }];
+  const ids = (q: string, en: boolean) =>
+    searchCategories(cats, q, (o) => ({ name: en ? (EN[o.id] ?? o.name) : o.name }))[0]?.objects.map((o) => o.id) ?? [];
+  for (const en of [false, true]) {
+    assert.ok(ids('ugn', en).includes('tall_cabinet_oven'), `ugn (${en ? 'en' : 'sv'})`);
+    assert.ok(ids('mikro', en).includes('wall_cabinet_microwave'), `mikro (${en ? 'en' : 'sv'})`);
+  }
+  assert.ok(ids('oven', true).includes('tall_cabinet_oven'));
+  assert.ok(ids('microwave', true).includes('wall_cabinet_microwave'));
 });

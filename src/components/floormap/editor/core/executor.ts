@@ -17,7 +17,7 @@ import { buildOpeningRebasePatches } from '../geometry/openingRebase';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
 import { buildObjectRoomPatches } from '../geometry/objectRooms';
 import { buildHostSyncPatches } from '../objects/objectHost';
-import { buildBuiltInPatches } from '../objects/housing';
+import { buildBuiltInPatches, buildPullInPatches } from '../objects/housing';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { buildFreeRoomFollowPatches } from '../geometry/freeRoomFollow';
 
@@ -170,6 +170,12 @@ export function commit(label: string, patches: Patch[]): Patch[] {
     if (builtIns.length > 0) {
       setShapes(applyPatches(getShapes(), builtIns));
       all = [...all, ...builtIns];
+    }
+    // A cabinet hung where a microwave already is pulls it in: the order of placing does not matter.
+    const pulled = buildPullInPatches(all, getShapes());
+    if (pulled.length > 0) {
+      setShapes(applyPatches(getShapes(), pulled));
+      all = [...all, ...pulled];
     }
   }
   // Objects in or on other objects follow their host, and find one when they land in it.

@@ -60,6 +60,19 @@ export const TALL_CABINET: UnifiedObjectDefinition = grammarObject({
   tags: ['kök', 'skåp', 'högskåp', 'hs', 'tall cabinet', 'ikea'],
 });
 
+/** The wall cabinet with the microwave already in it, flush under it (F111): no second trip for the microwave. */
+export const WALL_MICROWAVE_CABINET: UnifiedObjectDefinition = grammarObject({
+  id: 'wall_cabinet_microwave',
+  name: 'Överskåp för mikro',
+  nameKey: 'objects.kitchen.wallCabinetMicrowave',
+  category: 'kitchen',
+  dimensions: { width: 600, height: 700, depth: 370 },
+  grammar: { kind: 'cabinet' },
+  wallBehavior: onWall(1400),
+  builtIn: { definitionId: 'microwave', bottomMM: 0 },
+  tags: ['kök', 'skåp', 'överskåp', 'väggskåp', 'mikro', 'mikrovågsugn', 'inbyggd mikro', 'micro', 'microwave', 'built-in microwave', 'wall cabinet microwave'],
+});
+
 /** The tall unit with the oven already in it, at the height kitchens put it: the oven needs no second trip. */
 export const TALL_OVEN_CABINET: UnifiedObjectDefinition = grammarObject({
   id: 'tall_cabinet_oven',
@@ -70,7 +83,7 @@ export const TALL_OVEN_CABINET: UnifiedObjectDefinition = grammarObject({
   grammar: { kind: 'cabinet', code: 'tall' },
   wallBehavior: onWall(0),
   builtIn: { definitionId: 'oven', bottomMM: 800 },
-  tags: ['kök', 'skåp', 'högskåp', 'ugn', 'ugnsskåp', 'inbyggnadsugn', 'högskåp ugn', 'oven cabinet', 'oven housing', 'tall cabinet oven'],
+  tags: ['kök', 'skåp', 'högskåp', 'ugn', 'ugnsskåp', 'inbyggnadsugn', 'inbyggd ugn', 'högskåp ugn', 'oven', 'built-in oven', 'oven cabinet', 'oven housing', 'tall cabinet oven'],
 });
 
 export const PANTRY: UnifiedObjectDefinition = grammarObject({
@@ -188,6 +201,7 @@ export const SINK: UnifiedObjectDefinition = grammarObject({
 export const KITCHEN_OBJECTS: UnifiedObjectDefinition[] = [
   BASE_CABINET,
   WALL_CABINET,
+  WALL_MICROWAVE_CABINET,
   TALL_CABINET,
   TALL_OVEN_CABINET,
   PANTRY,

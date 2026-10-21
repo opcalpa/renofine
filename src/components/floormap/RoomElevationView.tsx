@@ -1708,7 +1708,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const handleSelectUnifiedObject = useCallback((definition: UnifiedObjectDefinition) => {
     setSelectedUnifiedObject(definition);
     setObjectLibraryOpen(false);
-    toast.success(t('objectLibrary.objectSelectedWall', { name: definition.name, defaultValue: `${definition.name} vald - klicka på väggen för att placera` }));
+    const name = t(definition.nameKey, definition.name);
+    toast.success(t('objectLibrary.objectSelectedWall', { name, defaultValue: `${name} vald - klicka på väggen för att placera` }));
   }, [t]);
 
   /**
@@ -2231,7 +2232,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {(selectedUnifiedObject || selectedOpeningKind || textPlacementArmed) && (
           <div className="absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md">
             {selectedUnifiedObject?.name
-              ? `${selectedUnifiedObject.name} · `
+              ? `${t(selectedUnifiedObject.nameKey, selectedUnifiedObject.name)} · `
               : selectedOpeningKind
                 ? `${t(`floormap.openingKind.${selectedOpeningKind}`, selectedOpeningKind === 'door' ? 'Dörr' : selectedOpeningKind === 'window' ? 'Fönster' : selectedOpeningKind === 'sliding' ? 'Skjutdörr' : 'Passage')} · `
                 : textPlacementArmed

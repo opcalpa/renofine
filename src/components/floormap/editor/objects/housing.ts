@@ -14,7 +14,7 @@
 import type { FloorMapShape } from '../../types';
 import { getUnifiedObjectById, type UnifiedObjectDefinition } from '../../objectLibrary';
 import { PLINTH_MM } from '../../objectLibrary/grammar/rules';
-import type { Patch } from '../core/patches';
+import { type Patch, makeUpdatePatch } from '../core/patches';
 import { worldPerMm } from '../core/units';
 import { buildObjectShape, getObjectDef, isUnifiedObjectShape, objectHeightMM, objectPlacement, worldFromWallRelative } from './objectModel';
 
@@ -199,6 +199,53 @@ export function buildBuiltInPatches(patches: Patch[], shapes: FloorMapShape[]): 
     const child = buildObjectShape(def, at.center, at.rotation, unit.planId, rel, (unit.zIndex ?? 0) + 1);
     if (unit.roomId) child.roomId = unit.roomId;
     out.push({ op: 'add', shape: child });
+  }
+  return out;
+}
+
+/** The cabinet `patch` puts down or moves on a wall, or null. */
+function placedUnitOf(patch: Patch, shapes: FloorMapShape[]): FloorMapShape | null {
+  const id = patch.op === 'add' ? patch.shape.id : patch.op === 'update' && patch.after.wallRelative ? patch.id : null;
+  const unit = id ? shapes.find((s) => s.id === id) : undefined;
+  return unit && isUnifiedObjectShape(unit) && unit.wallRelative && getObjectDef(unit)?.grammar?.kind === 'cabinet' ? unit : null;
+}
+
+/**
+ * The other order of the same rule: a cabinet put down (or moved) over a
+ * built-in appliance that stands loose on the wall pulls it in. Hang a wall
+ * cabinet where the microwave already is and the microwave goes into it,
+ * instead of the two overlapping. Only appliances with no host yet, whose
+ * centre the cabinet covers; one already in another unit stays there.
+ */
+export function buildPullInPatches(patches: Patch[], shapes: FloorMapShape[]): Patch[] {
+  const out: Patch[] = [];
+  const moved = new Set<string>();
+  for (const p of patches) {
+    const unit = placedUnitOf(p, shapes);
+    // A unit that comes with its own appliance, or already holds one, takes no second.
+    if (!unit || getObjectDef(unit)?.builtIn || shapes.some((s) => (s.metadata?.host as { id?: string } | undefined)?.id === unit.id)) continue;
+    const wall = shapes.find((s) => s.id === unit.wallRelative!.wallId);
+    if (!wall) continue;
+    for (const child of shapes) {
+      const r = child.wallRelative;
+      if (child.id === unit.id || moved.has(child.id) || !r || r.wallId !== unit.wallRelative!.wallId || child.metadata?.host) continue;
+      const defId = child.metadata?.unifiedObjectId as string | undefined;
+      if (!isBuiltInDef(getObjectDef(child))) continue;
+      const fit = fitIntoHousing(defId, r, [unit], child.id);
+      if (!fit) continue;
+      const rel = { ...r, distanceFromWallStart: fit.distanceFromWallStart, elevationBottom: fit.elevationBottom };
+      const at = worldFromWallRelative(rel, wall);
+      if (!at) continue;
+      moved.add(child.id);
+      out.push(
+        makeUpdatePatch(child, {
+          wallRelative: rel,
+          rotation: at.rotation,
+          coordinates: { points: [at.center, { x: at.center.x + 1, y: at.center.y + 1 }] },
+          metadata: { ...child.metadata, placementX: at.center.x, placementY: at.center.y, rotation: at.rotation, elevationBottom: fit.elevationBottom },
+        }),
+      );
+    }
   }
   return out;
 }

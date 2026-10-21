@@ -175,3 +175,46 @@ test('biblioteket: "Högskåp för inbyggd ugn" kommer med sin ugn, 800 från go
   await page.keyboard.press('Meta+z');
   await expect.poll(async () => (await shapes(page)).filter((s) => added.includes(s.id)).length).toBe(0);
 });
+
+test('väggvyn: mikron först och överskåpet sedan, eller Överskåp för mikro: mikron hamnar i skåpet', async ({ page }) => {
+  test.setTimeout(150000);
+  await blankKitchen(page);
+  const before = (await shapes(page)).map((s) => s.id);
+
+  // The microwave on the wall first, then a wall cabinet hung over it.
+  await openNorthElevation(page);
+  await pickInWallView(page, 'Mikrovågsugn');
+  const wallBox = await page.evaluate(() => {
+    const el = document.querySelector('[data-elevation-objects] canvas')!.getBoundingClientRect();
+    return { x: el.left, y: el.top, w: el.width, h: el.height };
+  });
+  const at = { x: wallBox.x + wallBox.w * 0.4, y: wallBox.y + wallBox.h * 0.4 };
+  await page.mouse.click(at.x, at.y);
+  await backToPlan(page);
+  await expect.poll(async () => (await shapes(page)).length).toBe(before.length + 1);
+  const micro = (await shapes(page)).find((s) => !before.includes(s.id))!.id;
+
+  await openNorthElevation(page);
+  await pickInWallView(page, 'Överskåp');
+  const m = await inView(page, micro);
+  await page.mouse.click(m.x, m.box.y + m.box.height / 2);
+  await backToPlan(page);
+  const all = await shapes(page);
+  const cab = all.find((s) => !before.includes(s.id) && s.id !== micro)!.id;
+  await expect.poll(async () => (await get(page, micro))!.metadata?.host?.id).toBe(cab);
+  const [mi, cb] = [(await get(page, micro))!, (await get(page, cab))!];
+  expect(Math.round(mi.wallRelative!.distanceFromWallStart)).toBe(Math.round(cb.wallRelative!.distanceFromWallStart));
+
+  // "Överskåp för mikro" from the wall view's library: one click, the microwave comes with it.
+  const before2 = (await shapes(page)).map((s) => s.id);
+  await openNorthElevation(page);
+  await pickInWallView(page, 'Överskåp för mikro');
+  await page.mouse.click(wallBox.x + wallBox.w * 0.75, wallBox.y + wallBox.h * 0.35);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/elevation-micro-cabinet.png` });
+  await backToPlan(page);
+  await expect.poll(async () => (await shapes(page)).length).toBe(before2.length + 2);
+  const added = (await shapes(page)).filter((s) => !before2.includes(s.id));
+  const unit = added.find((s) => s.metadata?.unifiedObjectId === 'wall_cabinet_microwave')!;
+  const own = added.find((s) => s.metadata?.unifiedObjectId === 'microwave')!;
+  await expect.poll(async () => (await get(page, own.id))!.metadata?.host?.id).toBe(unit.id);
+});
