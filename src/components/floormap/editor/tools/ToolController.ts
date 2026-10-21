@@ -332,16 +332,21 @@ export class ToolController {
 
     // One-key tool shortcuts
     if (!mod && !e.altKey) {
+      // As in SketchUp and AutoCAD (Carl 21 okt): M moves (the select tool, which drags), T is the tape measure.
       const toolByKey: Record<string, Tool> = {
         v: 'select',
+        m: 'select',
         w: 'wall',
         h: 'pan',
         d: 'door_line',
-        m: 'measure',
+        t: 'measure',
         k: 'calibrate',
         r: 'room',
-        t: 'text',
       };
+      if (e.key.toLowerCase() === 'o') {
+        useEditorUiStore.getState().requestPalette();
+        return true;
+      }
       const tool = toolByKey[e.key.toLowerCase()];
       if (tool) {
         store.setActiveTool(tool);

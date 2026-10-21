@@ -7,14 +7,31 @@
  * square bathroom (2 100 × 2 400) came out square. Now only Shift makes a
  * square. And the measure can be typed mid-drag like a wall's: width, Tab,
  * depth, Enter — the rectangle opens towards the pointer.
+ *
+ * C-F03: the measure is the room's INSIDE, what Sara measured with her
+ * folding rule. The pointer still places the walls' centre lines (so a corner
+ * snaps onto another room's corner), but the readout says the inside, a
+ * thin line marks the inside face, and a typed 2 400 × 3 100 gives a room
+ * 2 400 × 3 100 inside: the centre lines lie one wall thickness further out.
+ *
+ * Blind review 21 Oct: a single click did nothing, and the grid gave insides
+ * of 2 350 / 2 450 (centre lines on the grid, 150 mm walls). Now a click
+ * fixes the first corner — then type the measure, or click the far corner —
+ * and the grid rounds the INSIDE, so a dragged room lands on 2 400.
  */
 
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import { snap } from '../snapping/SnapEngine';
-import { formatWorldAsMm, mmToWorld } from '../core/units';
+import { formatWorldAsMm, mmToWorld, worldToMm } from '../core/units';
+import { useFloorMapStore } from '../../store';
 import { checkLengthMm } from '../core/lengthGuard';
+import { getAdminDefaults } from '../../canvas/constants';
+import i18n from '@/i18n/config';
 import { Point, useEditorUiStore } from '../state/uiStore';
+
+/** The thickness the new walls get: the inside lies half of it in from each centre line. */
+const wallWorld = () => mmToWorld(getAdminDefaults().wallThicknessMM);
 
 export class RoomRectTool extends BaseTool {
   readonly id = 'room';
@@ -23,6 +40,8 @@ export class RoomRectTool extends BaseTool {
   private last: Point | null = null;
   /** Typed measure in mm: width, then depth after Tab. */
   private typed: { w: string; d: string; field: 'w' | 'd' } | null = null;
+  /** The first corner came from a click, not a press-and-drag: the next click is the far corner. */
+  private clicked = false;
 
   deactivate(): void {
     this.cancel();
@@ -34,18 +53,43 @@ export class RoomRectTool extends BaseTool {
 
   onPointerDown(e: ToolPointerEvent): void {
     if (e.button !== 0) return;
+    if (this.start && this.clicked) {
+      // The second click: the far corner (a typed measure waits for Enter).
+      if (this.typed) return;
+      const a = this.start;
+      const b = this.corner(e).point;
+      this.cancel();
+      this.commit(a, b);
+      return;
+    }
     const result = snap({ point: e.world, disabled: e.metaOrCtrl });
     this.start = { ...result.point };
   }
 
   /** Shift draws a square; otherwise the corner snaps on its own, never to 45°. */
   private corner(e: ToolPointerEvent) {
-    return snap({
+    const result = snap({
       point: e.world,
       anchor: e.shiftKey && this.start ? this.start : undefined,
       forceOrtho: e.shiftKey,
       disabled: e.metaOrCtrl,
     });
+    if (!this.start || e.shiftKey || e.metaOrCtrl || result.glyphs.length) return result;
+    return { ...result, point: this.insideOnGrid(this.start, result.point) };
+  }
+
+  /** The grid rounds the room's inside, not its centre lines: a dragged room lands on 2 400, not 2 350. */
+  private insideOnGrid(a: Point, p: Point): Point {
+    const { projectSettings } = useFloorMapStore.getState();
+    const grid = projectSettings.gridInterval;
+    if (!projectSettings.snapEnabled || !grid) return p;
+    const t = wallWorld();
+    const axis = (from: number, to: number) => {
+      const size = Math.abs(to - from);
+      const inside = Math.max(grid, Math.round(worldToMm(size - t) / grid) * grid);
+      return from + Math.sign(to - from || 1) * (mmToWorld(inside) + t);
+    };
+    return { x: axis(a.x, p.x), y: axis(a.y, p.y) };
   }
 
   /** The far corner from what was typed, opening towards the pointer. */
@@ -57,13 +101,23 @@ export class RoomRectTool extends BaseTool {
     const sx = towards.x >= this.start.x ? 1 : -1;
     const sy = towards.y >= this.start.y ? 1 : -1;
     const typedD = parseInt(this.typed.d, 10);
-    const d = Number.isFinite(typedD) && typedD > 0 ? mmToWorld(typedD) : Math.abs(towards.y - this.start.y);
-    return { x: this.start.x + sx * mmToWorld(w), y: this.start.y + sy * d };
+    // Typed = inside: the centre lines are one wall thickness further apart.
+    const t = wallWorld();
+    const d = Number.isFinite(typedD) && typedD > 0 ? mmToWorld(typedD) + t : Math.abs(towards.y - this.start.y);
+    return { x: this.start.x + sx * (mmToWorld(w) + t), y: this.start.y + sy * d };
   }
 
   private preview(p: Point): void {
     if (!this.start) return;
-    const label = `${formatWorldAsMm(Math.abs(p.x - this.start.x))} × ${formatWorldAsMm(Math.abs(p.y - this.start.y))}`;
+    const t = wallWorld();
+    const insideW = Math.max(0, Math.abs(p.x - this.start.x) - t);
+    const insideD = Math.max(0, Math.abs(p.y - this.start.y) - t);
+    const label = i18n.t('floormap.roomTool.insideLabel', '{{w}} × {{d}} invändigt', { w: formatWorldAsMm(insideW), d: formatWorldAsMm(insideD) });
+    // The inside face, half a wall in from the dashed centre lines: what the measure is about.
+    const h = t / 2;
+    const x0 = Math.min(p.x, this.start.x) + h, x1 = Math.max(p.x, this.start.x) - h;
+    const y0 = Math.min(p.y, this.start.y) + h, y1 = Math.max(p.y, this.start.y) - h;
+    this.ui().setDraftFace(x1 > x0 && y1 > y0 ? [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }] : null);
     // Preview the rectangle outline via the draft polyline
     this.ui().setDraft(
       [
@@ -76,7 +130,7 @@ export class RoomRectTool extends BaseTool {
       p,
       label
     );
-    if (this.typed) this.ui().setDimensionInput(`${this.typed.w || '…'} × ${this.typed.d || '…'}`);
+    if (this.typed) this.ui().setDimensionInput(i18n.t('floormap.roomTool.insideTyped', '{{w}} × {{d}} mm invändigt', { w: this.typed.w || '…', d: this.typed.d || '…' }));
   }
 
   onPointerMove(e: ToolPointerEvent): void {
@@ -88,9 +142,15 @@ export class RoomRectTool extends BaseTool {
   }
 
   onPointerUp(e: ToolPointerEvent): void {
-    if (!this.start) return;
+    if (!this.start || this.clicked) return;
     // A typed measure waits for Enter: letting go of the mouse is not "done".
     if (this.typed) return;
+    const zoom = useFloorMapStore.getState().viewState.zoom || 1;
+    if (Math.hypot(e.world.x - this.start.x, e.world.y - this.start.y) * zoom < 6) {
+      // A click, not a drag: the first corner stays, the next click (or a typed measure) finishes it.
+      this.clicked = true;
+      return;
+    }
     const a = this.start;
     const b = this.corner(e).point;
     this.cancel();
@@ -155,7 +215,9 @@ export class RoomRectTool extends BaseTool {
     this.start = null;
     this.last = null;
     this.typed = null;
+    this.clicked = false;
     this.ui().clearDraft();
+    this.ui().setDraftFace(null);
     this.ui().setSnapFeedback([], []);
   }
 }

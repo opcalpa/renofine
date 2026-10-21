@@ -18,6 +18,18 @@ import { trackSpots } from '../objects/trackSpots';
 
 /** The symbol's size on the drawing, in mm: 3.6 mm on a 1:50 sheet. */
 export const SYMBOL_MM = 180;
+/**
+ * Never smaller than this on screen (F109: ~5 px at 61 %, nobody could read
+ * them). An architect's symbol is a sheet size, not a product size: zoomed
+ * out it keeps a readable size the way a printed symbol does.
+ */
+export const SYMBOL_MIN_PX = 22;
+
+/** The symbol's size in world units at this zoom: the sheet size, or the screen floor. */
+export function symbolSize(zoom?: number): number {
+  const sheet = mmToWorld(SYMBOL_MM);
+  return zoom && zoom > 0 ? Math.max(sheet, SYMBOL_MIN_PX / zoom) : sheet;
+}
 /** A light with no switch, or a switch with no light (El & tak). */
 export const LONE_COLOR = '#d97706';
 
@@ -37,8 +49,8 @@ export { trackSpots };
  * edge of a wall-hosted object at -d/2). Doubles as the click area, so a
  * socket is grabbed by its symbol, not by its 45 mm plate.
  */
-export function electricalBox(spec: ElectricalSpec, w: number, d: number, onWall: boolean): Box {
-  const S = mmToWorld(SYMBOL_MM);
+export function electricalBox(spec: ElectricalSpec, w: number, d: number, onWall: boolean, zoom?: number): Box {
+  const S = symbolSize(zoom);
   if (spec.symbol === 'track') {
     const h = Math.max(d, S * 0.5);
     return { x: -w / 2, y: -h / 2, w, h };
@@ -77,7 +89,7 @@ const outlet = (n: number): Draw => (c, S, y0) => {
 
 /** Small ring in front of the wall, the arm from its middle out at an angle; a dimmer adds an arrow over the arm. */
 const switchSymbol = (dimmer: boolean): Draw => (c, S, y0) => {
-  const r = S * 0.1;
+  const r = S * 0.13;
   const cy = y0 + r * 1.2;
   c.moveTo(r, cy);
   c.arc(0, cy, r, 0, Math.PI * 2);
@@ -160,11 +172,11 @@ export const ElectricalSymbol: React.FC<{
   /** A track's spots as set; missing = one per 400 mm. */
   spots?: number;
 }> = ({ spec, w, d, widthMM, onWall, zoom, rotation, symbolOnly, lone, ink = OBJECT_STYLE.ink, spots }) => {
-  const S = mmToWorld(SYMBOL_MM);
+  const S = symbolSize(zoom);
   const y0 = onWall ? -d / 2 : 0;
   const line = OBJECT_STYLE.linePx.outline / zoom;
   const turn = ((rotation % 360) + 360) % 360;
-  const box = electricalBox(spec, w, d, onWall);
+  const box = electricalBox(spec, w, d, onWall, zoom);
 
   const sceneFunc = (context: Context) => {
     const c = context._context as CanvasRenderingContext2D;

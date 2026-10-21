@@ -47,8 +47,8 @@ export class ObjectPlaceTool extends BaseTool {
     useEditorUiStore.getState().setSnapFeedback([], []);
   }
 
-  private captureMargin(): number {
-    return objectCaptureMargin();
+  private captureMargin(def: Parameters<typeof objectCaptureMargin>[0]): number {
+    return objectCaptureMargin(def);
   }
 
   onPointerMove(e: ToolPointerEvent): void {
@@ -72,7 +72,7 @@ export class ObjectPlaceTool extends BaseTool {
         e.world,
         store.shapes,
         store.currentPlanId,
-        this.captureMargin()
+        this.captureMargin(def)
       );
       if (snapped) {
         center = snapped.center;
