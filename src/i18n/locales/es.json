@@ -9159,5 +9159,12 @@
     "hingeUnset": "sin elegir (se dibuja {{side}})",
     "hingeHint": "El lado donde cuelga la puerta, visto de frente. El giro se dibuja discontinuo en el plano y el lado figura en la lista de la estancia, para montarla bien.",
     "hingeSide": "La puerta cuelga a la"
+  },
+  "endPanels": {
+    "row": "Panel lateral",
+    "left": "Extremo izquierdo",
+    "right": "Extremo derecho",
+    "none": "ninguno",
+    "hint": "El tablero en el lateral del último mueble, 19 mm, tan alto como el mueble. Se propone donde la fila termina libre; pulsa para quitarlo o volver a ponerlo."
   }
 }

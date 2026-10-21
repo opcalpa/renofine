@@ -10159,5 +10159,12 @@
     "hingeUnset": "inte valt ({{side}} ritas)",
     "hingeHint": "Sidan dörren hänger på, sett framifrån. Svängen ritas streckad i planen och sidan står i rummets lista, så dörren monteras rätt.",
     "hingeSide": "Dörren hänger på"
+  },
+  "endPanels": {
+    "row": "Täcksida",
+    "left": "Vänster ände",
+    "right": "Höger ände",
+    "none": "ingen",
+    "hint": "Skivan på sidan av sista skåpet i raden, 19 mm, lika hög som skåpet. Föreslås där raden slutar fritt; klicka för att ta bort eller sätta tillbaka."
   }
 }

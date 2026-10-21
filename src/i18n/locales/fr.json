@@ -9159,5 +9159,12 @@
     "hingeUnset": "non choisi ({{side}} dessiné)",
     "hingeHint": "Le côté où la porte est fixée, vu de face. Le débattement est en pointillés sur le plan et le côté figure dans la liste de la pièce, pour un montage correct.",
     "hingeSide": "La porte est fixée à"
+  },
+  "endPanels": {
+    "row": "Joue de finition",
+    "left": "Extrémité gauche",
+    "right": "Extrémité droite",
+    "none": "aucune",
+    "hint": "Le panneau sur le côté du dernier meuble, 19 mm, de la hauteur du meuble. Proposé là où la rangée finit librement ; cliquez pour l'enlever ou le remettre."
   }
 }

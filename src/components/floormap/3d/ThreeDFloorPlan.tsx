@@ -16,6 +16,7 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { Daylight } from './scene/Daylight';
 import { CeilingMesh } from './scene/CeilingMesh';
+import { EndPanelMeshes } from './scene/EndPanelMesh';
 import { WorktopMesh } from './scene/WorktopMesh';
 import { sceneWorktops } from './utils/sceneWorktops';
 import { CameraControls, GRID_NAME } from './controls/CameraControls';
@@ -215,6 +216,9 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
           }}
         />
       ))}
+
+      {/* Täcksidor on the free ends of the kitchen runs, as the wall view draws them */}
+      <EndPanelMeshes objects={objects} planId={planId} />
 
       {/* One worktop over each run of base units; a click opens Bänkskivedetaljer */}
       {worktops.map((w) => (

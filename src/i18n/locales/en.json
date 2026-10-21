@@ -10159,5 +10159,12 @@
     "hingeUnset": "not chosen ({{side}} drawn)",
     "hingeHint": "The side the door hangs on, seen from the front. The swing is drawn dashed in the plan and the side is listed for the room, so the door is mounted the right way.",
     "hingeSide": "The door hangs on the"
+  },
+  "endPanels": {
+    "row": "Cover panel",
+    "left": "Left end",
+    "right": "Right end",
+    "none": "none",
+    "hint": "The board on the side of the last cabinet in the run, 19 mm, as tall as the cabinet. Suggested where the run ends free; click to remove it or put it back."
   }
 }

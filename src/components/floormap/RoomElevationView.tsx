@@ -71,6 +71,7 @@ import { wallFrame, projectOntoWall, openingHeights, nicheOf } from './editor/ge
 import { useEditorUiStore } from './editor/state/uiStore';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
+import { ElevationEndPanels } from './elevation/ElevationEndPanels';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
 import { bandMaterial, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
@@ -3441,6 +3442,19 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 {visualization.wall && (
                   <ElevationPlinths
                     objects={segmentObjects}
+                    wall={visualization.wall}
+                    wallX={visualization.wallX}
+                    wallY={visualization.wallY}
+                    wallLengthMM={visualization.wallLengthMM}
+                    wallHeightMM={visualization.wallHeightMM}
+                    scale={visualization.effectiveScale}
+                    zoom={zoom}
+                  />
+                )}
+                {visualization.wall && (
+                  <ElevationEndPanels
+                    objects={segmentObjects}
+                    shapes={shapes}
                     wall={visualization.wall}
                     wallX={visualization.wallX}
                     wallY={visualization.wallY}

@@ -37,6 +37,7 @@ import { PaintPicker } from './PaintPicker';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
 import { ColdMakeRow, HingeRow } from './ApplianceRows';
+import { EndPanelRow } from './EndPanelRow';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
 import { isShapeInstalled } from '../utils/installStatus';
@@ -540,6 +541,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         <HingeRow shape={shape} disabled={disabled} open={openId === 'object-hinge'} onToggle={toggle} />
         <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
         <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />
+        <EndPanelRow shape={shape} disabled={disabled} open={openId === 'object-end-panels'} onToggle={toggle} />
         {def?.id === 'spot_track' && <SpotsRow shape={shape} lengthMM={size.width} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
         {isBoard ? (
           <BoardRows shape={shape} size={size} disabled={disabled} openId={openId} toggle={toggle} autoFocus={!disabled && focusWidthFor === shape.id} />

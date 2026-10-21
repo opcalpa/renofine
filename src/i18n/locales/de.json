@@ -9159,5 +9159,12 @@
     "hingeUnset": "nicht gewählt ({{side}} gezeichnet)",
     "hingeHint": "Die Seite, an der die Tür hängt, von vorn gesehen. Der Schwenk wird gestrichelt im Grundriss gezeichnet und steht in der Raumliste, damit die Tür richtig montiert wird.",
     "hingeSide": "Die Tür hängt"
+  },
+  "endPanels": {
+    "row": "Abdeckseite",
+    "left": "Linkes Ende",
+    "right": "Rechtes Ende",
+    "none": "keine",
+    "hint": "Die Platte an der Seite des letzten Schranks, 19 mm, so hoch wie der Schrank. Vorgeschlagen, wo die Reihe frei endet; klicken zum Entfernen oder Zurücksetzen."
   }
 }
