@@ -6,13 +6,15 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Layers, Paintbrush } from 'lucide-react';
+import { Check, Layers, Paintbrush, PanelTop } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
 import { execute } from './core/commands';
+import { useEditorUiStore } from './state/uiStore';
+import { ceilingOf } from './geometry/roomSurfaces';
 import {
   FLOOR_FINISH_CHOICES,
   WALL_PAINT_CHIPS,
@@ -212,6 +214,18 @@ export const RoomFinishInput = ({ room }: { room: FloorMapShape }) => {
           </div>
         </PopoverContent>
       </Popover>
+
+      {/* The ceiling has its own rows in the room panel: colour, finish, height. */}
+      <button
+        className={TRIGGER_CLASS}
+        data-testid="room-ceiling-finish"
+        title={t('floormap.finish.ceilingTitle', 'Välj takfärg och ytskikt för rummet')}
+        onClick={() => useEditorUiStore.getState().setRoomPanelId(room.id, null, 'ceiling-paint')}
+      >
+        <PanelTop className="h-4 w-4" />
+        {t('floormap.finish.ceiling', 'Tak')}
+        {ceilingOf(room).color && <Swatch color={ceilingOf(room).color!} testId="room-ceiling-finish-chip" />}
+      </button>
     </div>
   );
 };

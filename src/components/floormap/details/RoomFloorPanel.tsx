@@ -33,6 +33,8 @@ import { roomRules } from '../utils/roomRules';
 import { BalconyRailingOffer } from './BalconyRailingOffer';
 import { PaintPicker } from './PaintPicker';
 import { RoomTakeoffRow } from './RoomTakeoffRow';
+import { SkirtingRow } from './SkirtingRow';
+import { CeilingDetails } from './CeilingDetails';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSections';
 import type { FloorLayout } from '../canvas/utils/floorPattern';
@@ -65,20 +67,38 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
   // Follows the selection: another room retargets, anything else closes.
   const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
   const prevSelection = useRef(selectedIds);
+  const openedAt = useEditorUiStore((s) => s.roomPanelRow?.at ?? null);
+  const prevOpenedAt = useRef(openedAt);
   useEffect(() => {
     const changed = prevSelection.current !== selectedIds;
     prevSelection.current = selectedIds;
-    if (!id || !changed || (selectedIds.length === 1 && selectedIds[0] === id)) return;
+    // Opened in the same moment the selection changed (a click in the wall view clears it, on the
+    // same press or the render after): the opening wins.
+    const opened = prevOpenedAt.current !== openedAt || (openedAt !== null && Date.now() - openedAt < 500);
+    prevOpenedAt.current = openedAt;
+    if (!id || !changed || opened || (selectedIds.length === 1 && selectedIds[0] === id)) return;
     const next = selectedIds.length === 1 ? useFloorMapStore.getState().shapes.find((s) => s.id === selectedIds[0]) : null;
     useEditorUiStore.getState().setRoomPanelId(next?.type === 'room' ? next.id : null);
-  }, [id, selectedIds]);
+  }, [id, selectedIds, openedAt]);
 
   useSidePanel(!!room);
   // The title is the name: a click on it renames the room right there.
   const [editingName, setEditingName] = useState(false);
   useEffect(() => setEditingName(false), [id, zoneId]);
-  // A zone just drawn has no floor yet: its material is what you came for.
-  const { openId, toggle } = useOpenRow(`${id}:${zoneId}`, zone && !zone.material ? 'floor-material' : null);
+  // A zone just drawn has no floor yet: its material is what you came for. Asked from
+  // elsewhere (the ceiling in 3D, the floor strip in the wall view), that row opens.
+  const rowRequest = useEditorUiStore((s) => s.roomPanelRow);
+  const { openId, toggle } = useOpenRow(
+    `${id}:${zoneId}:${rowRequest?.at ?? ''}`,
+    zone && !zone.material ? 'floor-material' : (rowRequest?.row ?? null)
+  );
+  useEffect(() => {
+    if (!rowRequest?.row) return;
+    const frame = requestAnimationFrame(() =>
+      panelRef.current?.querySelector(`[data-testid="row-${rowRequest.row}"]`)?.scrollIntoView({ block: 'nearest' })
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [rowRequest]);
 
   useEffect(() => {
     if (!id) return;
@@ -411,6 +431,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
                 onToggle={toggle}
                 {...roomHandlers}
               />
+              <SkirtingRow room={room} shapes={shapes} disabled={disabled} open={openId === 'room-skirting'} onToggle={toggle} />
               <div data-testid="room-floor-zones">
                 <Row
                   id="floor-zones"
@@ -469,6 +490,8 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
                 </Row>
               </div>
             </RowGroup>
+
+            <CeilingDetails room={room} shapes={shapes} disabled={disabled} openId={openId} onToggle={toggle} />
 
             <RowGroup title={t('floorDetails.roomGroup', 'Rummet')}>
               <div data-testid="room-type-row">

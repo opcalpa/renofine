@@ -16,6 +16,8 @@ import { getAdminDefaults } from '../canvas/constants';
 import { floorMaterialLabel } from '../utils/roomFinish';
 import { Row } from './panelParts';
 import { RoomArticles } from './RoomArticles';
+import { skirtingOf } from '../editor/geometry/roomSurfaces';
+import { useSkirtingWords } from './SkirtingRow';
 
 // One decimal on every row, so the lines add up when read side by side (user test F20).
 const num = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -52,6 +54,8 @@ export function RoomTakeoffRow({
 }) {
   const { t } = useTranslation();
   const takeoff: RoomTakeoff = useMemo(() => roomTakeoff(room, shapes, getAdminDefaults().wallHeightMM), [room, shapes]);
+  const skirtingWords = useSkirtingWords();
+  const skirting = skirtingOf(room);
 
   const lines: Line[] = [];
   lines.push({ label: t('takeoff.floor', 'Golv'), value: sqm(takeoff.floorSqm) });
@@ -68,9 +72,15 @@ export function RoomTakeoffRow({
     if (takeoff.wallGrossSqm !== takeoff.wallNetSqm) lines.push({ label: t('takeoff.wallGross', 'brutto'), value: sqm(takeoff.wallGrossSqm), sub: true });
     if (takeoff.wallOpeningsSqm > 0) lines.push({ label: t('takeoff.wallOpenings', 'minus dörrar och fönster'), value: sqm(takeoff.wallOpeningsSqm), sub: true });
     if (takeoff.wallBehindObjectsSqm > 0) lines.push({ label: t('takeoff.wallBehind', 'minus bakom skåp och vitvaror'), value: sqm(takeoff.wallBehindObjectsSqm), sub: true });
-    lines.push({ label: t('takeoff.skirting', 'Golvlist'), value: m(takeoff.skirtingMm) });
-    if (takeoff.skirtingBehindObjectsMm > 0) {
+    // Chosen in Golvdetaljer: what is bought ("Golvsockel 12,6 m · 70 mm slät"); never chosen: an estimate.
+    if (takeoff.skirtingOff) lines.push({ label: t('skirtingDetails.row', 'Golvsockel'), value: t('skirtingDetails.none', 'ingen') });
+    else if (skirting) lines.push({ label: `${t('skirtingDetails.row', 'Golvsockel')} · ${skirtingWords(skirting)}`, value: m(takeoff.skirtingMm) });
+    else lines.push({ label: t('takeoff.skirting', 'Golvlist'), value: m(takeoff.skirtingMm) });
+    if (takeoff.skirtingBehindObjectsMm > 0 && !takeoff.skirtingOff) {
       lines.push({ label: t('takeoff.skirtingBehind', 'ingen bakom skåp och vitvaror'), value: m(takeoff.skirtingBehindObjectsMm), sub: true });
+    }
+    if (takeoff.skirtingExceptMm > 0 && !takeoff.skirtingOff) {
+      lines.push({ label: t('skirtingDetails.except', 'avdraget: där du valt bort den'), value: m(takeoff.skirtingExceptMm), sub: true });
     }
     lines.push({ label: t('takeoff.cornice', 'Taklist'), value: m(takeoff.corniceMm) });
   }

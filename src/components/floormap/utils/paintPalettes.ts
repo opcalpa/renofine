@@ -14,7 +14,7 @@ export interface PaintPalette {
 }
 
 export const PAINT_PALETTES: PaintPalette[] = [
-  { id: 'common', labelKey: 'paint.palette.common', fallback: 'Vanliga väggfärger', chips: WALL_PAINT_CHIPS },
+  { id: 'common', labelKey: 'paint.palette.common', fallback: 'Vanliga kulörer', chips: WALL_PAINT_CHIPS },
 ];
 
 /** The swatch with this hex in any palette, for naming a picked colour. */

@@ -83,6 +83,8 @@ import { HoverInfoTooltip } from './HoverInfoTooltip';
 import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
 import { OBJECT_STYLE } from './objectLibrary/grammar/objectStyle';
+import { ElevationFloorAndCeiling, ElevationSkirting } from './elevation/ElevationRoomSurfaces';
+import { RoomFloorPanel } from './details/RoomFloorPanel';
 import { isGlassWall } from './utils/wallGlass';
 import { GlassFace } from './elevation/GlassFace';
 import { ElevationFreeObjects } from './elevation/ElevationFreeObjects';
@@ -868,6 +870,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         return [{ ...s, wallRelative: { ...s.wallRelative!, distanceFromWallStart: along - s.wallRelative!.width / 2 } }];
       });
   }, [currentSegment, shapes, room, pixelsPerMm]);
+  const segmentWallIds = useMemo(
+    () => (currentSegment?.walls?.length ? currentSegment.walls : currentSegment?.wall ? [currentSegment.wall] : []).map((w) => w.id),
+    [currentSegment]
+  );
   const itemsByShape = useRoomItemsByShape(segmentObjects, !isDemo);
 
   // Free objects in the room (no wall of their own), seen toward this wall.
@@ -2503,16 +2509,14 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   <GlassFace x={visualization.wallX} y={visualization.wallY} width={visualization.wallWidth} height={visualization.wallHeight} zoom={zoom} />
                 )}
 
-                {/* The ceiling line says how high the room is: lamps and tracks hang from it. */}
-                {visualization.hasWall && (
-                  <KonvaText
-                    x={visualization.wallX + 6 / zoom}
-                    y={visualization.wallY + 4 / zoom}
-                    text={t('roomElevation.ceilingAt', 'Tak {{mm}}', { mm: Math.round(visualization.wallHeightMM).toLocaleString('sv-SE') })}
-                    fontSize={10 / zoom}
-                    fill={OBJECT_STYLE.hiddenInk}
-                    listening={false}
-                    name="elevation-ceiling-label"
+                {/* The ceiling line says how high the room is (lamps hang from it); it and the floor open the room's panel. */}
+                {room && (
+                  <ElevationFloorAndCeiling
+                    room={shapes.find((x) => x.id === room.id) ?? room}
+                    frame={visualization}
+                    zoom={zoom}
+                    hasWall={visualization.hasWall}
+                    interactive={!selectedUnifiedObject && !selectedOpeningKind && !textPlacementArmed}
                   />
                 )}
 
@@ -2581,6 +2585,20 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     scale={visualization.effectiveScale}
                     wallHeightMM={visualization.wallHeightMM}
                     onDblClick={openWallDetails}
+                  />
+                )}
+
+                {/* The room's skirting along the floor: the same runs the takeoff counts and 3D builds. */}
+                {visualization.hasWall && room && currentSegment.wall && (
+                  <ElevationSkirting
+                    room={shapes.find((x) => x.id === room.id) ?? room}
+                    shapes={shapes}
+                    wallIds={segmentWallIds}
+                    edge={currentSegment.edge}
+                    pixelsPerMm={pixelsPerMm}
+                    frame={visualization}
+                    zoom={zoom}
+                    interactive={!selectedUnifiedObject && !selectedOpeningKind && !textPlacementArmed}
                   />
                 )}
 
@@ -3903,6 +3921,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* Objektdetaljer: the same panel as the plan and 3D (double-click an object) */}
         <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} />
         <WallDetailsPanel inElevation />
+        <RoomFloorPanel />
         <OpeningDetailsPanel />
         <MultiDetailsPanel />
         <WorktopDetailsPanel />

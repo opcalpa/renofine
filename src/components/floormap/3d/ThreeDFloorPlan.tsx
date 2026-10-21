@@ -16,7 +16,8 @@ import type { FloorMapShape, PolygonCoordinates } from '../types';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { WallMesh, FloorMesh, ObjectMesh, OpeningMesh } from './scene';
 import { Daylight } from './scene/Daylight';
-import { CeilingMesh } from './scene/CeilingMesh';
+import { Ceiling3D } from './scene/Ceiling3D';
+import { Skirting3D } from './scene/Skirting3D';
 import { EndPanelMeshes } from './scene/EndPanelMesh';
 import { WorktopMesh } from './scene/WorktopMesh';
 import { sceneWorktops } from './utils/sceneWorktops';
@@ -81,12 +82,14 @@ interface SceneContentProps {
   overlay: React.MutableRefObject<HTMLElement>;
   /** A right-click on an object: open the menu here. */
   onMenu: (x: number, y: number) => void;
+  /** "Visa tak" in orbit; walking round the ceilings are always there. */
+  showCeiling: boolean;
 }
 
 /** A click on one of several selected waits this long for a second click before it selects only that one. */
 const COLLAPSE_DELAY_MS = 300;
 
-function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu }: SceneContentProps) {
+function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, showCeiling }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const { selectedShapeId, selectShape } = useSelectionSync();
@@ -325,9 +328,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
 
       {/* Daylight through the windows, ceilings that close the rooms */}
       <Daylight bounds={bounds} />
-      {rooms.map((room) => (
-        <CeilingMesh key={`ceiling-${room.id}`} room={room} heightMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM} />
-      ))}
+      <Ceiling3D rooms={rooms} look={mode === 'walk' ? 'shown' : showCeiling ? 'fromAbove' : 'hidden'} fallbackHeightMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM} />
+      <Skirting3D planId={planId} />
 
       {/* Environment for reflections */}
       <Environment preset="apartment" environmentIntensity={0.5} />
@@ -372,6 +374,11 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           room={phasing ? fadedFloor(room) : room}
           isSelected={room.id === selectedShapeId}
           onClick={() => selectShape(room.id)}
+          // Walking, a double-click walks there; in orbit it opens Golvdetaljer, as on the plan.
+          onDoubleClick={mode === 'walk' ? undefined : () => {
+            selectShape(room.id);
+            useEditorUiStore.getState().setRoomPanelId(room.id);
+          }}
         />
       ))}
 
@@ -476,6 +483,7 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
   const [mode, setMode] = useState<ViewMode>('orbit');
   const [ready, setReady] = useState(false);
   const [placingId, setPlacingId] = useState<string | null>(null);
+  const [showCeiling, setShowCeiling] = useState(false);
   // The room menu's requests, taken once: the store is cleared, so the next 3D opens as usual.
   const focusRequest = useEditorUiStore((s) => s.focusRoomId);
   const walkRequest = useEditorUiStore((s) => s.walkRoomId);
@@ -588,6 +596,7 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
             focusWallId={focusWallId}
             overlay={overlayRef as React.MutableRefObject<HTMLElement>}
             onMenu={onMenu}
+            showCeiling={showCeiling}
           />
           <SceneReady onReady={onReady} />
         </Suspense>
@@ -624,6 +633,8 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
         readOnly={isReadOnly}
         placingId={placingId}
         onPlace={setPlacingId}
+        showCeiling={showCeiling}
+        onToggleCeiling={() => setShowCeiling((v) => !v)}
       />
     </div>
   );

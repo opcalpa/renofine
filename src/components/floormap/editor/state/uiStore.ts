@@ -98,6 +98,8 @@ interface EditorUiState {
   worktopDetailsIds: string[] | null;
   /** Floor zone inside that room the panel is editing; null = the whole room. */
   roomPanelZoneId: string | null;
+  /** When the room panel was last opened, and the row it opens with when asked from elsewhere (3D ceiling → "ceiling-paint"). */
+  roomPanelRow: { row: string | null; at: number } | null;
   /** A pointer gesture (move, resize, rotate) is in progress: overlays that would cover it hide. */
   gestureActive: boolean;
   /** The "?" dialog with the keys the editor listens to. */
@@ -184,7 +186,7 @@ interface EditorUiState {
   setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null) => void;
   /** Väggdetaljer for `id` with "Rundat hörn" open on that end's corner. */
   openWallCorner: (id: string, end: 'start' | 'end') => void;
-  setRoomPanelId: (id: string | null, zoneId?: string | null) => void;
+  setRoomPanelId: (id: string | null, zoneId?: string | null, row?: string | null) => void;
   setOpeningDetailsId: (id: string | null) => void;
   setMultiDetailsOpen: (open: boolean) => void;
   setWorktopDetailsIds: (ids: string[] | null) => void;
@@ -251,6 +253,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   multiDetailsOpen: false,
   worktopDetailsIds: null,
   roomPanelZoneId: null,
+  roomPanelRow: null,
   gestureActive: false,
   shortcutsOpen: false,
   openingGhost: null,
@@ -303,8 +306,12 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     ),
   openWallCorner: (id, end) =>
     set({ wallDetailsId: id, wallDetailsSide: null, wallDetailsCorner: { end, at: Date.now() }, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }),
-  setRoomPanelId: (id, zoneId = null) =>
-    set(id ? { roomPanelId: id, roomPanelZoneId: zoneId, objectDetailsId: null, wallDetailsId: null, openingDetailsId: null, worktopDetailsIds: null } : { roomPanelId: null, roomPanelZoneId: null }),
+  setRoomPanelId: (id, zoneId = null, row = null) =>
+    set(
+      id
+        ? { roomPanelId: id, roomPanelZoneId: zoneId, roomPanelRow: { row, at: Date.now() }, objectDetailsId: null, wallDetailsId: null, openingDetailsId: null, worktopDetailsIds: null }
+        : { roomPanelId: null, roomPanelZoneId: null, roomPanelRow: null }
+    ),
   setMultiDetailsOpen: (open) =>
     set(
       open
