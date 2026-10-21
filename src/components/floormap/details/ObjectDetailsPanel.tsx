@@ -236,9 +236,20 @@ const HostGapsRow = ({
   const order: HostGapSide[] = ['left', 'right', 'below'];
   const label = (side: HostGapSide) => t(`objectDetails.gaps.${side}`, side);
   const { gaps } = hosted;
-  const summary = `${order.map((side) => `${label(side).toLowerCase()} ${mmText(gaps[side])}`).join(' · ')} mm`;
+  // F112 "ugnen 450 från golvet": the height above the floor is said and typed here too, not only under Mått.
+  const fromFloor = objectSize(shape)?.bottom ?? null;
+  const summary = [
+    `${order.map((side) => `${label(side).toLowerCase()} ${mmText(gaps[side])}`).join(' · ')} mm`,
+    fromFloor != null ? t('objectDetails.fromFloorShort', '{{mm}} från golv', { mm: mmText(fromFloor) }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const setGap = (side: HostGapSide, mm: number) => {
     const updates = moveInHost(shape, side, mm, useFloorMapStore.getState().shapes);
+    if (updates) execute('shape.update', { id: shape.id, updates });
+  };
+  const setFromFloor = (mm: number) => {
+    const updates = objectSizeUpdates(shape, { bottom: mm }, useFloorMapStore.getState().shapes);
     if (updates) execute('shape.update', { id: shape.id, updates });
   };
   return (
@@ -247,6 +258,7 @@ const HostGapsRow = ({
         {order.map((side) => (
           <MmField key={side} label={label(side)} value={gaps[side]} min={0} disabled={disabled} testId={`object-gap-${side}`} onCommit={(mm) => setGap(side, mm)} />
         ))}
+        <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={fromFloor} min={0} disabled={disabled} testId="object-gap-floor" onCommit={setFromFloor} />
       </div>
       <p className="mt-2 text-[11px] text-gray-400">
         {t('objectDetails.gapsInHostHint', 'Mätt mot {{host}}, sett framifrån. Skriv ett mått så flyttas objektet dit.', { host: hostLabel(hosted.host, t) })}
