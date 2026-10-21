@@ -69,7 +69,7 @@ test('a phone gets the drawing to look at, not to draw on', async ({ page }) => 
 test('on a phone the drawing is one tap from the project, without swiping the tab bar', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
   await page.goto('/');
-  await page.getByText('Se demoprojekt').locator('visible=true').first().click();
+  await page.getByText('Titta på ett exempel').locator('visible=true').first().click();
   await page.waitForURL(/\/projects\//);
   await dismissDemoGuide(page);
   const tab = page.getByRole('navigation').getByRole('button', { name: 'Ritning', exact: true });

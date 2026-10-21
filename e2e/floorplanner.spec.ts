@@ -28,7 +28,7 @@ const dimNear = (page: Page, x: number, y: number) =>
  * Floor planner v2 smoke tests.
  *
  * Runs against the public guest demo (no credentials needed): the landing
- * page's "Se demoprojekt" opens an editable demo project. The v2 editor is
+ * page's "Titta på ett exempel" opens an editable demo project. The v2 editor is
  * opted into via its localStorage flag and asserted through the dev-only
  * window.__rfEditorDebug handle (available in dev builds only, which is what
  * the Playwright webServer runs).

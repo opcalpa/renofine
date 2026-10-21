@@ -10,7 +10,7 @@ test('pilen bredvid Yta öppnar menyn redan första gången, och Ritning tar dig
     localStorage.setItem('i18nextLng', 'sv');
   });
   await page.goto('/');
-  await page.getByText('Se demoprojekt').first().click();
+  await page.getByText('Titta på ett exempel').first().click();
   await page.waitForURL(/\/projects\//);
   await dismissDemoGuide(page);
   const before = new URL(page.url()).search;

@@ -10,7 +10,7 @@ import { test, expect, Page } from '@playwright/test';
 async function openOverview(page: Page): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
   await page.goto('/');
-  await page.getByText('Se demoprojekt').first().click();
+  await page.getByText('Titta på ett exempel').first().click();
   await page.waitForURL(/\/projects\//);
   const guide = page.getByRole('alertdialog');
   const appeared = await guide

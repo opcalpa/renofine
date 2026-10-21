@@ -79,7 +79,7 @@ export function HeroSection({ onCta, onDemo, onStartPlan }: HeroSectionProps) {
               }}
             >
               <Eye size={14} />
-              {t("landingV2.hero.ctaSecondary", "Se demoprojekt")}
+              {t("landingV2.hero.ctaSecondary", "Titta på ett exempel")}
             </button>
           </div>
           <PlanStarter onStart={onStartPlan} variant="desktop" />
@@ -144,7 +144,7 @@ export function HeroSection({ onCta, onDemo, onStartPlan }: HeroSectionProps) {
             }}
           >
             <Eye size={14} />
-            {t("landingV2.hero.ctaSecondary", "Se demoprojekt")}
+            {t("landingV2.hero.ctaSecondary", "Titta på ett exempel")}
           </button>
         </div>
         <PlanStarter onStart={onStartPlan} variant="mobile" />

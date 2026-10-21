@@ -3,7 +3,7 @@ import { dismissDemoGuide, openDemoPlanner } from './lib/demoPlanner';
 
 /**
  * A visitor's drawing in the demo survives a reload (guest-can-draw, nivå 0):
- * the browser keeps it, says so, and "Börja om" brings the demo back.
+ * the browser keeps it, says so, and "Börja om" (secondary, asks first) brings the demo back.
  */
 test('the demo keeps the visitor’s drawing in this browser', async ({ page }) => {
   await openDemoPlanner(page, { blank: true });
@@ -27,6 +27,12 @@ test('the demo keeps the visitor’s drawing in this browser', async ({ page }) 
   const toast = page.getByText(/finns kvar/);
   await expect(toast).toBeVisible();
 
-  await page.getByRole('button', { name: 'Börja om' }).click();
+  // Throwing the drawing away is not the green button, and it asks first.
+  const startOver = page.getByRole('button', { name: 'Börja om', exact: true });
+  await expect(startOver).not.toHaveClass(/bg-primary/);
+  await startOver.click();
+  await expect(page.getByText(/Det du ritat försvinner/)).toBeVisible();
+  expect(await page.evaluate(() => window.__rfEditorDebug!.getShapes().length)).toBe(1);
+  await page.getByRole('button', { name: 'Ja, börja om' }).click();
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getShapes().length)).toBeGreaterThan(1);
 });

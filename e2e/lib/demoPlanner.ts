@@ -84,7 +84,7 @@ export async function pinView(page: Page): Promise<void> {
 export async function openDemoPlanner(page: Page, opts: { blank?: boolean } = {}): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
   await page.goto('/');
-  await page.getByText('Se demoprojekt').locator('visible=true').first().click();
+  await page.getByText('Titta på ett exempel').locator('visible=true').first().click();
   await page.waitForURL(/\/projects\//);
   await dismissDemoGuide(page);
   // The URL is the stable contract — these tests are about the editor, not

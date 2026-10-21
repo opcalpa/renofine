@@ -16,7 +16,7 @@ async function openDemoPlanner(page: Page) {
     localStorage.setItem('i18nextLng', 'sv');
   });
   await page.goto('/');
-  await page.getByText('Se demoprojekt').first().click();
+  await page.getByText('Titta på ett exempel').first().click();
   await page.waitForURL(/\/projects\//);
   await page.goto(`${new URL(page.url()).pathname}?tab=spaceplanner&subtab=floorplan`);
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });

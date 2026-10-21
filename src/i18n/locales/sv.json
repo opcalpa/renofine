@@ -2121,6 +2121,9 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "draftStartOverAsk": "Börja om? Det du ritat försvinner, och exemplet kommer tillbaka.",
+    "draftKeep": "Behåll ritningen",
+    "draftStartOverYes": "Ja, börja om",
     "guideRoomSize": "{{name}} ({{w}} × {{d}} invändigt)",
     "guideRoomsDrawn": "Här är {{rooms}}, med måtten du skrev. Dra i en vägg för att ändra dem.",
     "3dShowCeiling": "Visa tak",

@@ -182,12 +182,22 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       toast.info(t('floormap.draftRestored', 'Din ritning från {{when}} finns kvar.', { when }), {
         // Long enough to find "Börja om" after a reload, guide and all.
         duration: 15000,
-        action: {
+        // Throwing the drawing away is never the green button, and never one click (3a's blind review).
+        cancel: {
           label: t('floormap.draftStartOver', 'Börja om'),
           onClick: () => {
-            clearDemoDraft();
-            useFloorMapStore.getState().setShapes(original);
-            resetHistory();
+            toast.warning(t('floormap.draftStartOverAsk', 'Börja om? Det du ritat försvinner, och exemplet kommer tillbaka.'), {
+              duration: 15000,
+              action: { label: t('floormap.draftKeep', 'Behåll ritningen'), onClick: () => undefined },
+              cancel: {
+                label: t('floormap.draftStartOverYes', 'Ja, börja om'),
+                onClick: () => {
+                  clearDemoDraft();
+                  useFloorMapStore.getState().setShapes(original);
+                  resetHistory();
+                },
+              },
+            });
           },
         },
       });

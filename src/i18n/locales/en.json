@@ -2762,6 +2762,9 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "draftStartOverAsk": "Start over? What you drew goes away, and the example comes back.",
+    "draftKeep": "Keep the drawing",
+    "draftStartOverYes": "Yes, start over",
     "guideRoomSize": "{{name}} ({{w}} × {{d}} inside)",
     "guideRoomsDrawn": "Here is {{rooms}}, with the measurements you typed. Drag a wall to change them.",
     "3dShowCeiling": "Show ceiling",
