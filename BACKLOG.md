@@ -13,6 +13,20 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: elevation-view-shows-view-switch-2026-10-21
+status: todo
+priority: P2
+tags: [floorplanner, väggvy, ux, pelare-basal, blind-granskning]
+created: 2026-10-21
+---
+## Väggvyn visar Plan · Vägg · 3D i sitt huvud, så man kan gå vidare till 3D därifrån
+
+Blind granskning av vyväljaren (två granskare, 21 okt): från väggvyn går det bara "← Planritning"; `RoomElevationView` är
+`fixed inset-0 z-[200]` med eget huvud och täcker toppfältet. Lägg `<PlannerViewSwitch />` (fristående sedan bf92cd9c) i
+väggvyns huvud, högerkanten bredvid zoomen; behåll rummets markering när man går tillbaka. Våg 2.
+👤 Den som tittar på köksväggen kan byta till 3D med ett klick i stället för att gå via planen.
+
+---
 id: plan-tvillingen-vagor-2026-10-21
 status: doing
 priority: P1
@@ -12259,7 +12273,7 @@ materialets standard, inte vald läggning.
 
 ---
 id: planner-view-switch-three-names
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, ux, pelare-basal, carl-request]
 created: 2026-10-11
@@ -12274,6 +12288,14 @@ Nej: felet var att Carl, som byggt appen, läste knappen fel; en tooltip läses 
 **Carl väljer:** namnen och om "Vägg" ska finnas utan valt rum.
 
 **Carl 21 okt: ja.** Plan · Vägg · 3D; Vägg utan valt rum = senast visade vägg, annars "peka på ett rum". Byggs i våg 1 (agent E, `docs/plan-tvillingen-2026-10-21.md`).
+**Byggt 21 okt (våg 1, agent E, mergad bf92cd9c):** vyväljaren heter Plan · Vägg · 3D (`PlannerViewSwitch.tsx`), tre lägen
+som alltid syns, tre ikoner på telefon, hårfin ram på aktivt läge. Vägg öppnar det markerade rummets vägg med flest saker
+(annars första), den markerade väggen, eller den senast visade väggen; utan något att peka på: "Peka på ett rum eller en
+vägg i planen först…" och inget vybyte. e2e `planner-view-switch.spec.ts` (4), telefon 5/5, golden 47/47, blind granskning
+två varv. **Kvar (eget kort `elevation-view-shows-view-switch`):** väggvyn är `fixed inset-0` och täcker toppfältet, så
+man når inte 3D därifrån; lägg `<PlannerViewSwitch />` i väggvyns huvud. Följdfynd: markeringen tappas efter "← Planritning",
+handfatet från badet och kylen läcker utanför kökets väggvy (elevation/), kökets markeringskontur slutar före kylen.
+
 ---
 id: planner-3d-edit-objects
 status: todo
