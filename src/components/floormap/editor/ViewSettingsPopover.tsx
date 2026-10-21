@@ -53,6 +53,10 @@ export const ViewSettingsPopover = () => {
   const displayUnits = systemUnits.filter((u): u is DisplayUnit => u === 'mm' || u === 'cm' || u === 'm');
   const { projectSettings, setGridInterval, toggleFinishLabels, setDimensionReference, setUnit } = useFloorMapStore();
   const phasing = usePlanPhasing();
+  // Ticked patterns on a plan whose floors have none show nothing: say so, and where they are chosen (blind review 22 okt).
+  const anyPattern = useFloorMapStore((s) =>
+    s.shapes.some((r) => r.type === 'room' && (!s.currentPlanId || !r.planId || r.planId === s.currentPlanId) && (!!r.surfacePattern || !!r.floorZones?.some((z) => !!z.pattern))),
+  );
 
   const dimensionReference = (
     <div className="pb-1">
@@ -77,6 +81,12 @@ export const ViewSettingsPopover = () => {
         {t('canvas.dimensionReferenceHint', 'Insidan: det du mäter med tumstock längs väggen. Mittlinjen: från väggmitt till väggmitt.')}
       </p>
     </div>
+  );
+
+  const noPatterns = (
+    <p className="pb-1 pl-7 pr-1 text-[11px] leading-snug text-muted-foreground" data-testid="plan-layer-no-patterns">
+      {t('planLayers.noPatterns', 'Inget rum har ett golvmönster än. Klicka på ett rum och välj golv i Golvdetaljer, så ritas mönstret här.')}
+    </p>
   );
 
   const gridSpacing = (
@@ -134,7 +144,7 @@ export const ViewSettingsPopover = () => {
         <p className="mb-1.5 text-[11px] leading-snug text-muted-foreground">
           {t('planLayers.intro', 'Bocka ur det du inte vill se på ritningen. Pilen visar vad som ingår.')}
         </p>
-        <PlanLayerGroups extras={{ wallDimensions: dimensionReference, grid: projectSettings.gridVisible ? gridSpacing : null, canvas: unit }} />
+        <PlanLayerGroups extras={{ wallDimensions: dimensionReference, floorPatterns: anyPattern ? null : noPatterns, grid: projectSettings.gridVisible ? gridSpacing : null, canvas: unit }} />
 
         <Separator className="my-3" />
 

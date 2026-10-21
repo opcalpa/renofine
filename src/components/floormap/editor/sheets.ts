@@ -67,7 +67,7 @@ export const SHEETS: Sheet[] = [
     labelKey: 'sheets.floor',
     fallback: 'Golv',
     hintKey: 'sheets.floorHint',
-    hintFallback: 'Golv, zoner och golvvärme med teckenförklaring, utan möbler och el',
+    hintFallback: 'Golv, zoner och golvvärme med teckenförklaring, utan lösa möbler och el',
     hiddenDetails: ['looseFurniture', ...ELECTRICAL_GROUP],
   }),
   sheet({

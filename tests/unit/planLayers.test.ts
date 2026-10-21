@@ -54,7 +54,7 @@ test('unticking Inredning hides every furniture and fitting category, ticking it
   assert.equal(activeSheet(on)?.id, 'all');
 });
 
-test('a group partly on counts its details, and its tick turns all of them on', () => {
+test('a group partly on counts its details, and its tick hides the rest first, then brings all back', () => {
   let s = apply(base, toggleGroup(base, planGroup('floor')));
   assert.deepEqual(groupState(s, planGroup('floor')), { on: 0, total: 5 });
   assert.equal(s.showSurfacePatterns, false);
@@ -62,6 +62,8 @@ test('a group partly on counts its details, and its tick turns all of them on', 
   assert.deepEqual(groupState(s, planGroup('floor')), { on: 1, total: 5 });
   assert.ok(isDetailOn(s, planDetail('floorPatterns')));
   assert.ok(!isDetailOn(s, planDetail('floorColour')));
+  s = apply(s, toggleGroup(s, planGroup('floor')));
+  assert.deepEqual(groupState(s, planGroup('floor')), { on: 0, total: 5 });
   s = apply(s, toggleGroup(s, planGroup('floor')));
   assert.deepEqual(groupState(s, planGroup('floor')), { on: 5, total: 5 });
 });

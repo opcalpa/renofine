@@ -37,3 +37,23 @@ test('the corner nearest the right-click is the one offered, on a wall that carr
   assert.ok(['b', 'l'].includes(corner.wallId));
   assert.equal(corner.radiusMM, 0);
 });
+
+test('a corner already rounded is still the room\'s, so "Ändra det rundade hörnet" is offered again', () => {
+  const r = 1000;
+  const rounded = [
+    wall('t', 0, 0, 4000, 0),
+    wall('r', 4000, 0, 4000, 3000),
+    { ...wall('b', 4000, 3000, 0, 3000), metadata: { cornerRadiiMM: { end: r } } } as FloorMapShape,
+    { ...wall('l', 0, 3000, 0, 0), metadata: { cornerRadiiMM: { start: r } } } as FloorMapShape,
+  ];
+  // The floor follows the bend: its bottom-left corner is an arc, far from the sharp corner point.
+  const arc: [number, number][] = Array.from({ length: 9 }, (_, i) => {
+    const a = Math.PI / 2 + (i / 8) * (Math.PI / 2);
+    return [50 + r + Math.cos(a) * r, 2950 - r + Math.sin(a) * r] as [number, number];
+  });
+  const floor = room('living', [[50, 50], [3950, 50], [3950, 2950], ...arc]);
+  const corner = nearestRoomCorner([...rounded, floor], 'p', floor, { x: 400 * K, y: 2600 * K });
+  assert.ok(corner);
+  assert.equal(Math.round(corner.at.y / K), 3000);
+  assert.equal(corner.radiusMM, r);
+});

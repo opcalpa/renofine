@@ -191,10 +191,14 @@ export function groupState(settings: LayerSettings, group: PlanLayerGroup): Grou
   return { on: group.details.filter((x) => isDetailOn(settings, x)).length, total: group.details.length };
 }
 
-/** The group's tick: all on → all off; partly or all off → all on. */
+/**
+ * The group's tick: anything shown → all off; all off → all on. A group partly
+ * on goes OFF first: the menu is for taking things away ("filtrera bort
+ * Inredning"), and the blind review 22 okt clicked a half box to hide.
+ */
 export function toggleGroup(settings: LayerSettings, group: PlanLayerGroup): Partial<ProjectSettings> {
-  const { on, total } = groupState(settings, group);
-  return setDetails(settings, group.details, on < total);
+  const { on } = groupState(settings, group);
+  return setDetails(settings, group.details, on === 0);
 }
 
 /** What a preset hides: the keys of these details, and whether the patterns show. */

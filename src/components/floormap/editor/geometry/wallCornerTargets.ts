@@ -116,7 +116,9 @@ export function roomCornerTargets(shapes: FloorMapShape[], planId: string | null
       const key = `${Math.round(target.at.x)}:${Math.round(target.at.y)}`;
       if (seen.has(key)) continue;
       // The room's corner sits half a wall in along both walls: √2·half at a right angle, more when sharper.
-      const reach = target.half / Math.sin(target.halfAngle) + target.half + mmToWorld(50);
+      // A rounded corner's floor follows the bend, further from the corner point by the radius' bulge.
+      const bulge = mmToWorld(target.radiusMM) * (1 / Math.sin(target.halfAngle) - 1);
+      const reach = target.half / Math.sin(target.halfAngle) + target.half + bulge + mmToWorld(50);
       if (toOutline(target.at) > reach) continue;
       seen.add(key);
       out.push({ ...target, wallId: wall.id });

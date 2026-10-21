@@ -1046,7 +1046,9 @@ test.describe('Floor planner v2', () => {
     await expect(patterns).toHaveAttribute('aria-checked', 'false');
     await expect(page.getByTestId('plan-layer-group-floor')).toHaveAttribute('aria-checked', 'mixed');
 
-    // The group's tick brings the whole floor back
+    // A half group's tick hides the rest first; the next click brings the whole floor back
+    await page.getByTestId('plan-layer-group-floor').click();
+    await expect(page.getByTestId('plan-layer-group-floor')).toHaveAttribute('aria-checked', 'false');
     await page.getByTestId('plan-layer-group-floor').click();
     await expect(patterns).toHaveAttribute('aria-checked', 'true');
   });

@@ -10065,7 +10065,8 @@
     "dimensionChains": "Måttkedja",
     "dimensionChainsHint": "Avstånd till hörn, dörrar och fönster på väggen du klickat på",
     "grid": "Rutnät",
-    "gridHint": "Rutorna bakom ritningen"
+    "gridHint": "Rutorna bakom ritningen",
+    "noPatterns": "Inget rum har ett golvmönster än. Klicka på ett rum och välj golv i Golvdetaljer, så ritas mönstret här."
   },
   "sheets": {
     "trigger": "Visa: {{name}}",
@@ -10076,7 +10077,7 @@
     "plan": "Planritning",
     "planHint": "Väggar, öppningar, rum, inredning och möbler",
     "floor": "Golv",
-    "floorHint": "Golv, zoner och golvvärme med teckenförklaring, utan möbler och el",
+    "floorHint": "Golv, zoner och golvvärme med teckenförklaring, utan lösa möbler och el",
     "electrical": "El & tak",
     "electricalHint": "Uttag, brytare och belysning, med möblerna svagt i bakgrunden"
   },

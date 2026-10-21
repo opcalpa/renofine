@@ -10065,7 +10065,8 @@
     "dimensionChains": "Dimension chain",
     "dimensionChainsHint": "Distances to corners, doors and windows on the wall you clicked",
     "grid": "Grid",
-    "gridHint": "The squares behind the drawing"
+    "gridHint": "The squares behind the drawing",
+    "noPatterns": "No room has a floor pattern yet. Click a room and choose a floor in Floor details, and the pattern is drawn here."
   },
   "sheets": {
     "trigger": "Show: {{name}}",
@@ -10076,7 +10077,7 @@
     "plan": "Floor plan",
     "planHint": "Walls, openings, rooms, fittings and furniture",
     "floor": "Flooring",
-    "floorHint": "Floors, zones and underfloor heating with the legend, without furniture and electrics",
+    "floorHint": "Floors, zones and underfloor heating with the legend, without loose furniture and electrics",
     "electrical": "Electrical & ceiling",
     "electricalHint": "Sockets, switches and lighting, with the furniture faint behind"
   },

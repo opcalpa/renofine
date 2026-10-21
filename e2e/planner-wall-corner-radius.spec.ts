@@ -166,5 +166,12 @@ test('högerklick på RUMMET: "Runda hörnet" rundar hörnet närmast klicket, h
   expect(handle).not.toBeNull();
   const box = (await page.locator('[data-testid="editor-v2-canvas"] .konvajs-content').boundingBox())!;
   expect(Math.hypot(box.x + handle!.x - corner.x, box.y + handle!.y - corner.y)).toBeGreaterThan(5);
+  // Back on the room: the rounded corner is still its corner, offered to change (blind review 22 okt lost it).
+  await page.getByTestId('wall-details-close').click();
+  await page.keyboard.press('Escape');
+  const again = await toPage(page, c.x - 150, c.y + 50);
+  await page.mouse.click(again.x, again.y, { button: 'right' });
+  await expect(page.getByTestId('context-round-corner')).toContainText('400 mm');
+  await page.keyboard.press('Escape');
   if (SHOTS) await page.getByTestId('editor-v2-canvas').screenshot({ path: `${SHOTS}/C-2-runda-horn-fran-rummet-efter.png` });
 });
