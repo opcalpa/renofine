@@ -234,6 +234,27 @@ export function setWallLength(
     const cross = Math.abs((u.x * (oc.y2 - oc.y1) - u.y * (oc.x2 - oc.x1)) / olen);
     if (cross > COLLINEAR) pushed.add(other.id);
   }
+  // A pushed wall's straight continuation goes with it: the whole line of the façade moves, or the
+  // room beyond the corner is sheared into a trapezoid (blind review 21 okt: HALL under SOVRUM).
+  const queue = [...pushed];
+  while (queue.length) {
+    const id = queue.pop()!;
+    const pc = lineOf(shapes.find((s) => s.id === id)!)!;
+    const plen = Math.hypot(pc.x2 - pc.x1, pc.y2 - pc.y1);
+    if (plen === 0) continue;
+    for (const end of ['start', 'end'] as const) {
+      for (const next of wallEndsAt(shapes, endPoint(pc, end), new Set([wallId, ...pushed]))) {
+        const nc = lineOf(shapes.find((s) => s.id === next.id)!)!;
+        const nlen = Math.hypot(nc.x2 - nc.x1, nc.y2 - nc.y1);
+        if (nlen === 0) continue;
+        const cross = Math.abs(((pc.x2 - pc.x1) * (nc.y2 - nc.y1) - (pc.y2 - pc.y1) * (nc.x2 - nc.x1)) / (plen * nlen));
+        if (cross <= COLLINEAR) {
+          pushed.add(next.id);
+          queue.push(next.id);
+        }
+      }
+    }
+  }
   // The typed wall's own end is welded to the pushed walls, so it follows too.
   const out = stretchMove(shapes, pushed, dx, dy);
   const own = out.get(wallId) ?? { ...c };

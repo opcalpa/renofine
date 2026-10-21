@@ -10143,7 +10143,7 @@
   "elevationImport": {
     "open": "Get tiles and cabinets from a drawing",
     "title": "Read the wall from a drawing",
-    "intro": "From the architect’s wall views, the view as wide as this wall ({{mm}} mm) goes onto the wall, with tiles and cabinets at their drawn size.",
+    "intro": "From the architect’s wall views, the view that shows this wall ({{mm}} mm) goes onto the wall, with tiles and cabinets at their drawn size.",
     "pick": "Choose PDF",
     "reading": "Looking for wall views in {{name}}…",
     "none": "No wall view found in {{name}}. A wall view is drawn with floor, ceiling and the walls at its ends.",
@@ -10180,7 +10180,7 @@
     "doneNothing": "The wall already matches the drawing",
     "lengthPreferred": "(chosen for you)",
     "lengthTypeLabel": "The wall's length in mm",
-    "lengthWillChange": "The wall becomes {{mm}} mm long and the room follows. The cabinets go where the wall view draws them.",
+    "lengthWillChange": "The wall becomes {{mm}} mm long and the rooms beside it follow. The cabinets go where the wall view draws them.",
     "lengthKeep": "The wall stays at {{mm}} mm.",
     "lengthOverhang": "The cabinets go where the wall view draws them, so they may reach past the end of the wall.",
     "doneLength": "The wall now has the wall view's length"

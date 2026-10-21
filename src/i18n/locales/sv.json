@@ -10143,7 +10143,7 @@
   "elevationImport": {
     "open": "Hämta kakel och skåp från en ritning",
     "title": "Läs väggen ur en ritning",
-    "intro": "Ur arkitektens väggvyer läggs vyn som är lika bred som väggen ({{mm}} mm) på väggen, med kakel och skåp i ritad storlek.",
+    "intro": "Ur arkitektens väggvyer läggs vyn som visar den här väggen ({{mm}} mm) på väggen, med kakel och skåp i ritad storlek.",
     "pick": "Välj PDF",
     "reading": "Letar väggvyer i {{name}}…",
     "none": "Hittade ingen väggvy i {{name}}. En väggvy är ritad med golv, tak och väggarna i ändarna.",
@@ -10180,7 +10180,7 @@
     "doneNothing": "Väggen stämmer redan med ritningen",
     "lengthPreferred": "(förvald)",
     "lengthTypeLabel": "Väggens längd i mm",
-    "lengthWillChange": "Väggen blir {{mm}} mm lång och rummet följer med. Skåpen läggs där väggvyn ritar dem.",
+    "lengthWillChange": "Väggen blir {{mm}} mm lång och rummen intill följer med. Skåpen läggs där väggvyn ritar dem.",
     "lengthKeep": "Väggen står kvar på {{mm}} mm.",
     "lengthOverhang": "Skåpen läggs där väggvyn ritar dem, så de kan sticka ut förbi väggens ände.",
     "doneLength": "Väggen har fått väggvyns längd"

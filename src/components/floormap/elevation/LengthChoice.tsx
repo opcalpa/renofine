@@ -64,10 +64,10 @@ export function LengthChoice({
         )}
         {option('skip', words.skip)}
       </RadioGroup>
-      <p className="text-xs text-muted-foreground">{words.why}</p>
+      {answer === question.preferred && <p className="text-xs text-muted-foreground">{words.why}</p>}
       <p className="text-xs text-muted-foreground" data-testid="elevation-length-effect">
         {becomes !== null
-          ? t('elevationImport.lengthWillChange', 'Väggen blir {{mm}} mm lång och rummet följer med. Skåpen läggs där väggvyn ritar dem.', { mm: mmText(becomes) })
+          ? t('elevationImport.lengthWillChange', 'Väggen blir {{mm}} mm lång och rummen intill följer med. Skåpen läggs där väggvyn ritar dem.', { mm: mmText(becomes) })
           : `${t('elevationImport.lengthKeep', 'Väggen står kvar på {{mm}} mm.', { mm: mmText(question.plan) })}${
               question.view > question.plan ? ` ${t('elevationImport.lengthOverhang', 'Skåpen läggs där väggvyn ritar dem, så de kan sticka ut förbi väggens ände.')}` : ''
             }`}

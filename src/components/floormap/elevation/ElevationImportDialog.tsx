@@ -15,7 +15,7 @@ import { readVectorPage } from '@/lib/vectorPlan/readPdfPage';
 import type { FloorMapShape } from '../types';
 import type { WallSideKey } from '../editor/geometry/wallSides';
 import { execute } from '../editor/core/commands';
-import { beginGesture, commit, endGesture, transaction } from '../editor/core/executor';
+import { beginGesture, commit, endGesture, transaction, undo } from '../editor/core/executor';
 import { cabinetShapes, countBoxes, FIT_SHARE, isWet, matchViews, type HostAt, type ViewMatch } from './elevationImport';
 import { handEdited, landOnWall } from '../editor/importMerge';
 import { useFloorMapStore } from '../store';
@@ -207,7 +207,10 @@ export function ElevationImportDialog({
         : lengthLine
           ? t('elevationImport.doneLength', 'Väggen har fått väggvyns längd')
           : t('elevationImport.doneNothing', 'Väggen stämmer redan med ritningen'),
-      details.length ? { description: details.join(' ') } : undefined,
+      {
+        ...(details.length ? { description: details.join(' ') } : {}),
+        ...(lengthLine ? { duration: 8000, action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } } : {}),
+      },
     );
     onClose();
   };
@@ -221,7 +224,7 @@ export function ElevationImportDialog({
         <DialogHeader>
           <DialogTitle>{t('elevationImport.title', 'Läs väggen ur en ritning')}</DialogTitle>
           <DialogDescription>
-            {t('elevationImport.intro', 'Ur arkitektens väggvyer läggs vyn som är lika bred som väggen ({{mm}} mm) på väggen, med kakel och skåp i ritad storlek.', { mm: mmText(wallLengthMm) })}
+            {t('elevationImport.intro', 'Ur arkitektens väggvyer läggs vyn som visar den här väggen ({{mm}} mm) på väggen, med kakel och skåp i ritad storlek.', { mm: mmText(wallLengthMm) })}
           </DialogDescription>
         </DialogHeader>
 

@@ -73,3 +73,20 @@ test('a straight continuation gives way instead of being pushed', () => {
   assert.deepEqual(mm(moved, 'b'), [1500, 0, 5000, 0]);
   assert.deepEqual(mm(moved, 'l'), [0, 2000, 0, 0]);
 });
+
+test('the pushed wall takes its straight continuation along: the room below the corner stays a rectangle', () => {
+  // Two rooms stacked: the right side is two walls in one line (0–2400 and 2400–4200), joined at the middle wall.
+  const shapes = [
+    wall('top', 0, 0, 3000, 0),
+    wall('rightHigh', 3000, 0, 3000, 2400),
+    wall('rightLow', 3000, 2400, 3000, 4200),
+    wall('bottom', 3000, 4200, 0, 4200),
+    wall('left', 0, 4200, 0, 0),
+    wall('mid', 0, 2400, 3000, 2400),
+  ];
+  const moved = apply(shapes, setWallLength(shapes, 'top', 3300)!);
+  assert.deepEqual(mm(moved, 'rightHigh'), [3300, 0, 3300, 2400]);
+  assert.deepEqual(mm(moved, 'rightLow'), [3300, 2400, 3300, 4200], 'not sheared into a slant');
+  assert.deepEqual(mm(moved, 'bottom'), [3300, 4200, 0, 4200]);
+  assert.deepEqual(mm(moved, 'mid'), [0, 2400, 3300, 2400]);
+});
