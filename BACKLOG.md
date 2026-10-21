@@ -233,6 +233,12 @@ rumsfärger) och sort 4 i Se över ritningen.
 rev A → rev B):** C mergad först (fast-forward, unit 649, e2e plan-revision/import gröna). Lärdom: en agent körde
 `pkill -f "vite --force"` och släckte alla agenters servrar; briefen säger hädanefter "stäng bara din egen pid".
 A mergad (utan konflikt, unit 669, e2e 14/15 där `planner-plinth-under-cabinet` är flakig, grön i tredje körningen).
+**Våg 3a klar 21 okt natt:** B mergad med en konflikt (`ThreeDFloorPlan.tsx`, båda props behölls: `focusWallId` + `showCeiling`),
+unit 678, e2e 13/13, golden 47/47. Kort klara: `rounded-corners-on-polygons`, `skirting-as-room-surface`; delvis:
+`surfaces-and-objects-in-all-three-views` (golv/tak klara), `twin-drawings-accumulate-2026-10-20` (ursprung + rev B klara,
+krockfrågan ej inkopplad), `phasing-existing-demolish-new` (rest c + blad kvar). **Våg 3b (nästa):** koppla in
+krockfrågan i väggvyns dialog · ritningsmappen bygger tvillingen · skivans hål · gästmejlen + händelserna · Visa-menyn med
+grupper · trappa L/U, bastulave, panna · Runda hörnet från rummets högerklick · sockeln som linje i planen (om Carl vill).
 
 ---
 id: e2e-red-before-2026-10-21
@@ -11696,7 +11702,7 @@ tak i gå-läget (tak modelleras inte än, ingår i `surfaces-and-objects-in-all
 minikartan i 3D (`elevation-view-header-and-3d-miniplan`).
 ---
 id: surfaces-and-objects-in-all-three-views
-status: todo
+status: partial
 priority: P2
 tags: [spaceplanner, 3d, väggvy, material, budget, pelare-basal]
 created: 2026-10-09
@@ -11711,6 +11717,23 @@ biblioteket på vägg/golv i 3D med den väggrelativa modellen. Tak: modelleras,
 allt), visas i gå-läget, "Visa tak"-knapp. Flytt i 3D v1 bara längs vägg/golv. Plan §3.
 
 **Delvis klart 2026-10-10 (väggar):** dubbelklick på en vägg i plan, väggvy eller 3D öppnar Väggdetaljer: tjocklek/höjd, och per SIDA (döpt efter rummet den vetter mot) färg + nedre band (kakel/mosaik/natursten/panel/betong med höjd och kulör) + konstruktion/arbetsinstruktion. Lagras i `wall.sides.front/back` (`editor/geometry/wallSides.ts`). Väggvyn ritar bandet med mönster och höjdtext på den sida vyn visar; 3D delar väggbitarna vid bandets topp och målar varje sida. Kvar: golv och tak som samma panel, objektplacering i 3D, och att bandet når arbetarvyn som text ("kakel till 2 050 mot kök").
+**Golv och tak KLARA 21 okt natt (våg 3a, agent B, mergad):** rumspanelen får gruppen Taket (Takfärg via `PaintPicker`,
+Ytskikt Slät/Puts/Panel lagrade som gips/puts/tra_panel, Takhöjd läst ur väggarna via `roomDrawnMetrics`, bara visad;
+`details/CeilingDetails.tsx`, `metadata.ceiling`, speglas till `ceiling_spec` color/color_hex/color_paint/material).
+3D: `3d/scene/Ceiling3D.tsx` ersätter `CeilingMesh.tsx`, ett tak per rum i rummets vägghöjd och kulör, dolt i orbit men
+kastar skugga, knappen "Visa tak" visar det uppåtvänt så det tar solen, i Gå runt alltid synligt och klick öppnar Takfärg;
+dubbelklick på golvet i orbit öppnar Golvdetaljer (golv, list och tak reagerar bara när de är första träffen, så
+dubbelklick på ett skåp förblir skåpets); väggvyn: klick på golvremsan öppnar Golvdetaljer, klick på "Tak 2 400" öppnar
+Takfärg, `RoomFloorPanel` renderas även i väggvyn; planen: rummets verktygsrad får knappen Tak (efter granskningen, som
+fastnade utan den). Paletten heter "Vanliga kulörer" (tjänar nu tak och sockel också). `uiStore.setRoomPanelId(id, zone,
+row)` stämplar `roomPanelRow` så begärd rad öppnas och rullas fram; `RoomFloorPanel` står kvar om markeringen byts i
+samma ögonblick (≤ 500 ms). Blind granskning (tak): kom fram via rum → Golvdetaljer → Takfärg → Förval → 3D → Visa tak /
+Gå runt; ljusgrått lästes beige i 3D, delvis rättat (taket bär lite av sin egen kulör), inte omgranskat. **Öppet
+(omdömet):** ska panelen heta något annat än Golvdetaljer nu när Taket bor där? **Kvar:** objektplacering i 3D är klar
+sedan våg 1–2 (`planner-3d-edit-objects`); bandet som text i arbetarvyn.
+👤 Välj takfärg och ytskikt via "Tak" i rummets verktygsrad eller genom att klicka på taket i väggvyn eller 3D; det syns
+när du går runt i 3D och uppifrån med "Visa tak". Klick på golvet i väggvyn eller dubbelklick i 3D öppnar samma
+Golvdetaljer som i planen.
 
 ---
 id: vector-import-misses-white-wardrobes
@@ -12165,7 +12188,7 @@ läses som "Utsida".
 
 ---
 id: skirting-as-room-surface
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, väggvy, 3d, rumsinstruktioner, carl-request, pelare-basal]
 created: 2026-10-11
@@ -12181,6 +12204,27 @@ RUMS-egenskap (golv och sockel hör ihop) i Golvdetaljer: på/av, höjd (56/70/9
 skåpen, skjutdörrsparti). Ritas som remsa längst ner i väggvyn och som list i 3D; längd = rummets
 omkrets minus undantag och dörrar → mängd i arbetsinstruktion/offert. **Motbevisförsök:** per vägg
 i stället? Nej, 95 % av rum har samma sockel runt om; undantaget är det som är per vägg.
+**KLART 21 okt natt (våg 3a, agent B, mergad):** Golvdetaljer har raden Golvsockel (på/av, 56/70/95/120 eller egen
+höjd, slät/profilerad/kakelsockel, kulör via `PaintPicker`, länkfält, "Att köpa x m" med avdragen; texten säger att
+sockeln ritas runt hela rummet utom vid dörrar, framför skåp med egen sockel och där du valt bort den); Väggdetaljer per
+sida "Sockel · Som i rummet / Ingen sockel här" (`wall.sides[side].noSkirting`, raden hittar rummet via mängdernas
+sidor och säger "Sockel i Kök"); Mängder "Golvsockel · 70 mm slät 12,6 m" plus avdragsrader. EN modell: `roomTakeoff`
+ger varje sida `side` och `skirtingRuns` (minus dörrar, skåp på golvet, bortvalda sidor) plus `skirtingExceptMm` och
+`skirtingOff`; väggvyns remsa (`elevation/skirting.ts`, `ElevationRoomSurfaces.tsx`) och 3D-listen
+(`3d/utils/sceneSkirting.ts`, `Skirting3D.tsx`, inga tuschkanter på 70 mm, lite av sin egen kulör) byggs ur samma
+körningar, så ritning och meter stämmer alltid. Lagras i `metadata.skirting` och speglas till rumsradens `floor_spec`
+(`skirting_type` smooth/profiled/tile, `skirting_color`, `skirting_height_mm`, `skirting_paint`, `skirting_link`, json,
+ingen migration, ångra via `attachEffect`; `editor/sync/roomSurfaceMirror.ts`). Ingen vald sockel räknas fortfarande
+som "Golvlist" (uppskattning), avstängd ger 0 och "Golvsockel: ingen"; gamla Rumsdetaljer-valet (tra_10cm…) visar inget
+för de nya sorterna; ritningen är sanningen, en sockel skriven i gamla Rumsdetaljer läses inte tillbaka. Enhetstest
+`roomSkirting` (9), e2e `planner-skirting-ceiling`. Blind granskning (andra, rena körningen): vardagsrum 17,1 m, kök 8,3 m
+med 2,8 m avdraget automatiskt, 7,1 m efter "Ingen sockel här" på norrväggen; i väggvyn gör dubbelklick inget, vägen in är
+"Ange ytskikt för väggen" (tipset säger det nu). **Öppet (omdömet):** sockeln som tunn linje i planen (båda granskarna
+letade där först)? luckor under diskho/häll utan ritat underskåp får sockel: ska enheter i bänkhöjd räknas som "egen
+sockel"? **Utanför kortet, kvar:** väggvyns sidetikett fel på demokökets långvägg ("Mot Badrum" från köket), kylen sticker
+ut förbi väggänden i väggvyn, Konvas träffyta i väggvyn stel efter laddning tills pekaren rör sig.
+👤 En rad i Golvdetaljer slår på 70 mm vit sockel runt rummet; den syns som remsa i väggvyn och list i 3D, stannar vid
+dörrar och skåp, och panelen säger hur många meter du ska köpa. "Ingen sockel här" på en vägg räknar om metrarna direkt.
 
 ---
 id: surface-and-object-product-links

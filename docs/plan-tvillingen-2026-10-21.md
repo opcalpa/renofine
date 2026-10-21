@@ -65,12 +65,13 @@ touch-ritande på telefon, mm steg 5 (editorns interna enhet; parkerad med skäl
 
 **Våg 2 (klar 21 okt sent, tre agenter):** måtten är insidan · fasning befintligt/rivs/nytt (steg 1–4, 6) · 3D-grepp (skiva 3)
 + flermarkering i 3D (skiva D; A–C var redan klara). **Våg 2b (klar 21 okt natt):** Se över ritningen (sort 1) · sockeln under
-skåpet · rundade hörn steg 2 (utom 3D) · fasningens rest · väggvyns vyväljare · 3D-resterna. **Nästa: ett 3D-pass
-med resterna + våg 3.** Sedan: golvsockel per
-rum · värd steg 3 (tak, kommod, spegel) · kalibrera om hela planen · golv och tak som ytor i alla tre vyer · badkaret och
+skåpet · rundade hörn steg 2 (utom 3D) · fasningens rest · väggvyns vyväljare · 3D-resterna. **Våg 3a (klar 21 okt natt,
+tre agenter):** 3D-passet (rundade väggar i 3D, kameran från väggvyn, fasning i 3D och på objekt, Ben, Se över ritningen
+sort 4) · golvsockel per rum + golv och tak som ytor i tre vyer · ursprung på väggar/rum/öppningar med plan rev A → rev B
+och skalfel före fråga. Kvar från nivå 2: värd steg 3 (tak, kommod, spegel) · kalibrera om hela planen · badkaret och
 andra lådor får form.
 
-**Våg 3:** ursprung på väggar/rum/öppningar (plan rev A → rev B) · ritningsmappen bygger tvillingen · skivans hål ritas ·
+**Våg 3b (nästa):** krockfrågan inkopplad i väggvyn · ritningsmappen bygger tvillingen · skivans hål ritas ·
 gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, panna.
 
 **Våg 4:** rumsbladet · export med ritningshuvud · mängdning med firmans pris · planversioner. Först då "det som
