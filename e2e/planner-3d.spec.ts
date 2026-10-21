@@ -223,21 +223,23 @@ test('3D från rummets meny: inramat mot rummet, eller gå runt inne i det i ög
   // "Gå runt": walk mode, standing inside the room at eye height.
   await page.evaluate((id) => (window.__rfEditorDebug as unknown as { getUi: () => Ui }).getUi().setWalkRoomId(id), room.id);
   await page.getByTestId('view-3d').click();
+  // The 3D chunk loads first (no loading line yet), then the scene: wait for the bar, then the line to go.
+  await expect(page.getByTestId('3d-mode-toggle')).toBeVisible({ timeout: 60000 });
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await expect(page.getByTestId('3d-mode-toggle')).toContainText('Översikt');
-  await expect.poll(async () => Math.round((await scene<number[]>(page, 'camera'))?.[1] ?? 0)).toBe(1600);
+  await expect.poll(async () => Math.round((await scene<number[]>(page, 'camera'))?.[1] ?? 0), { timeout: 60000 }).toBe(1600);
   const eye = (await scene<number[]>(page, 'camera'))!;
   expect(inside(eye[0], eye[2])).toBe(true);
 
   // Back on the plan, "3D" on the room: the orbit view framed on that room, not the whole flat.
-  await page.getByRole('button', { name: '2D', exact: true }).click();
+  await page.getByTestId('view-plan').click();
   await page.evaluate((id) => (window.__rfEditorDebug as unknown as { getUi: () => Ui }).getUi().setFocusRoomId(id), room.id);
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await expect.poll(async () => {
     const t = await scene<number[]>(page, 'target');
     return t ? inside(t[0], t[2]) : false;
-  }).toBe(true);
+  }, { timeout: 60000 }).toBe(true);
   const focused = (await scene<number[]>(page, 'camera'))!;
   const focusedTarget = (await scene<number[]>(page, 'target'))!;
   const focusedDistance = Math.hypot(focused[0] - focusedTarget[0], focused[1] - focusedTarget[1], focused[2] - focusedTarget[2]);
