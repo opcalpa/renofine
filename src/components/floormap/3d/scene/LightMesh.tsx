@@ -1,0 +1,126 @@
+/**
+ * A light fitting in 3D (plan-ceiling-lamps-cover-fixtures (1)): one plain
+ * shape per kind, hung from the ceiling the way the wall view hangs it, in
+ * the paper of the plan with the architect's ink on its edges. No textures,
+ * no light sources: the fitting is a design object you place, not a render.
+ *
+ * Units are mm; the group stands at the fitting's centre on the ceiling line
+ * (a wall lamp at its own height on the wall), y up.
+ */
+
+import type { ReactNode } from 'react';
+import { Edges } from '@react-three/drei';
+import type { SceneObject } from '../utils/sceneObjects';
+import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
+import { spotsOnTrack } from '../../objectLibrary/grammar/lightRules';
+import type { LightForm } from '../../objectLibrary/grammar/types';
+
+const SELECTED_INK = '#2563eb';
+/** The lit face of a lens or shade: paper, glowing a little so it reads as a light. */
+const GLOW = '#fff6dc';
+
+interface Props {
+  object: SceneObject;
+  form: LightForm;
+  ceilingMM: number;
+  isSelected?: boolean;
+  /** Pointer handlers and shadows from ObjectMesh, shared with every object. */
+  common: Record<string, unknown>;
+}
+
+function Part({ children, position, glow, ink }: { children: ReactNode; position: [number, number, number]; glow?: boolean; ink: string }) {
+  return (
+    <mesh position={position} castShadow>
+      {children}
+      <meshStandardMaterial color={OBJECT_STYLE.paper} emissive={glow ? GLOW : '#000000'} emissiveIntensity={glow ? 0.6 : 0} roughness={0.6} />
+      <Edges threshold={20} color={ink} />
+    </mesh>
+  );
+}
+
+export function LightMesh({ object, form, ceilingMM, isSelected, common }: Props) {
+  const { centerX, centerY, width: w, depth: d, height: h, bottom, rotationDeg } = object;
+  const ink = isSelected ? SELECTED_INK : OBJECT_STYLE.ink;
+  const r = Math.min(w, d) / 2;
+  const drop = object.grammarCtx?.pendantMM ?? 0;
+  const rotation: [number, number, number] = [0, (-rotationDeg * Math.PI) / 180, 0];
+
+  if (form === 'wall') {
+    return (
+      <group {...common} position={[centerX, bottom + h / 2, centerY]} rotation={rotation}>
+        <Part position={[0, 0, -d / 2 + 6]} ink={ink}>
+          <boxGeometry args={[Math.min(w * 0.5, 80), h, 12]} />
+        </Part>
+        <Part position={[0, -h * 0.05, 0]} glow ink={ink}>
+          <cylinderGeometry args={[w * 0.3, w / 2, h * 0.6, 24]} />
+        </Part>
+      </group>
+    );
+  }
+
+  const parts: ReactNode[] = [];
+  if (form === 'downlight') {
+    // Recessed: only the trim and the lens show, flush under the ceiling.
+    parts.push(
+      <Part key="trim" position={[0, -4, 0]} ink={ink}>
+        <cylinderGeometry args={[r, r, 8, 32]} />
+      </Part>,
+      <Part key="lens" position={[0, -8.5, 0]} glow ink={ink}>
+        <cylinderGeometry args={[r * 0.6, r * 0.6, 1, 32]} />
+      </Part>,
+    );
+  } else if (form === 'spot') {
+    const head = h * 0.55;
+    parts.push(
+      <Part key="plate" position={[0, -6, 0]} ink={ink}>
+        <cylinderGeometry args={[r * 0.6, r * 0.6, 12, 24]} />
+      </Part>,
+      <Part key="stem" position={[0, -12 - (h - head - 12) / 2, 0]} ink={ink}>
+        <cylinderGeometry args={[4, 4, Math.max(1, h - head - 12), 8]} />
+      </Part>,
+      <Part key="head" position={[0, -h + head / 2, 0]} glow ink={ink}>
+        <cylinderGeometry args={[r, r, head, 24]} />
+      </Part>,
+    );
+  } else if (form === 'track') {
+    const rail = Math.min(30, h * 0.2);
+    const n = spotsOnTrack(w, object.grammarCtx?.spots);
+    const head = Math.min(35, d * 0.7, w / n / 2.5);
+    parts.push(
+      <Part key="rail" position={[0, -rail / 2, 0]} ink={ink}>
+        <boxGeometry args={[w, rail, d]} />
+      </Part>,
+    );
+    for (let i = 0; i < n; i++) {
+      const x = -w / 2 + (w * (i + 0.5)) / n;
+      const len = (h - rail) * 0.7;
+      parts.push(
+        <Part key={`spot-${i}`} position={[x, -rail - (h - rail) * 0.3 - len / 2, 0]} glow ink={ink}>
+          <cylinderGeometry args={[head, head, len, 20]} />
+        </Part>,
+      );
+    }
+  } else {
+    // A pendant on its cord, or a ceiling lamp close under the ceiling: canopy, cord, shade.
+    const canopy = 15;
+    const cord = drop + h * 0.3;
+    const shadeH = h * 0.7;
+    parts.push(
+      <Part key="canopy" position={[0, -canopy / 2, 0]} ink={ink}>
+        <cylinderGeometry args={[Math.min(60, r * 0.4), Math.min(60, r * 0.4), canopy, 24]} />
+      </Part>,
+      <mesh key="cord" position={[0, -canopy - (cord - canopy) / 2, 0]}>
+        <cylinderGeometry args={[2, 2, Math.max(1, cord - canopy), 6]} />
+        <meshStandardMaterial color={ink} />
+      </mesh>,
+      <Part key="shade" position={[0, -cord - shadeH / 2, 0]} glow ink={ink}>
+        <cylinderGeometry args={[r * 0.4, r, shadeH, 32]} />
+      </Part>,
+    );
+  }
+  return (
+    <group {...common} position={[centerX, ceilingMM, centerY]} rotation={rotation}>
+      {parts}
+    </group>
+  );
+}

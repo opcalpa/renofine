@@ -17,7 +17,7 @@ import { objectSize } from './objectSize';
 const ELECTRICAL_FAMILIES: string[][] = [
   ['single_outlet', 'double_outlet', 'usb_outlet', 'data_outlet', 'tv_outlet'],
   ['light_switch', 'dimmer_switch'],
-  ['ceiling_lamp', 'wall_lamp', 'downlight', 'spotlight', 'spot_track'],
+  ['ceiling_lamp', 'pendant_lamp', 'wall_lamp', 'downlight', 'spotlight', 'spot_track'],
 ];
 
 /** The types an object may become, grouped as the picker shows them. Empty = no type row. */

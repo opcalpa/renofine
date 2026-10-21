@@ -22,6 +22,7 @@ import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { slabFinish } from '../../canvas/utils/slabMaterials';
 import { useSlabTextures } from './slabTexture';
 import { isStairSpec, stairSolids } from '../../objectLibrary/grammar/stairRules';
+import { LightMesh } from './LightMesh';
 
 const SELECTED_INK = '#2563eb';
 
@@ -30,6 +31,8 @@ interface ObjectMeshProps {
   isSelected?: boolean;
   onClick?: () => void;
   onDoubleClick?: () => void;
+  /** The ceiling line a light hangs from, mm. */
+  ceilingMM?: number;
 }
 
 /**
@@ -115,7 +118,7 @@ function useSlabFaces(object: SceneObject, tint: string): { box: (THREE.Texture 
   return { box: bounds ? [] : [end, end, top, top, front, front], caps: bounds ? top : null };
 }
 
-export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: ObjectMeshProps) {
+export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceilingMM }: ObjectMeshProps) {
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
   const stair = useStairGeometries(object);
@@ -167,6 +170,9 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick }: Objec
     receiveShadow: true,
   };
 
+  if (object.spec?.kind === 'light') {
+    return <LightMesh object={object} form={object.spec.form} ceilingMM={ceilingMM ?? object.bottom} isSelected={isSelected} common={common} />;
+  }
   if (stair) {
     return (
       <group {...common} position={[centerX, bottom, centerY]}>

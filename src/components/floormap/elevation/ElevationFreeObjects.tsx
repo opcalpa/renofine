@@ -66,7 +66,8 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
                 )}
               </>
             )}
-            {o.ceiling && def && !def.grammar ? (
+            {/* A ceiling light keeps its hairline drawing here; its grammar is the plan's and 3D's. */}
+            {o.ceiling && def && (!def.grammar || def.grammar.kind === 'light') ? (
               <CeilingDrawing kind={def.id} w={w} h={h} scale={scale} zoom={zoom} spots={o.shape.metadata?.spots} />
             ) : def?.grammar && o.faceOn ? (
               <GrammarShape

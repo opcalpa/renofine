@@ -695,6 +695,7 @@ export const CEILING_LAMP: UnifiedObjectDefinition = {
   nameKey: 'objects.electrical.ceilingLamp',
   category: 'electrical',
   electrical: { symbol: 'lamp' },
+  grammar: { kind: 'light', form: 'ceiling' },
 
   dimensions: {
     width: 300,
@@ -798,6 +799,7 @@ export const WALL_LAMP: UnifiedObjectDefinition = {
   nameKey: 'objects.electrical.wallLamp',
   category: 'electrical',
   electrical: { symbol: 'wallLamp' },
+  grammar: { kind: 'light', form: 'wall' },
   dimensions: { width: 150, height: 200, depth: 120 },
   floorPlanSymbol: lampFace(crossCircle),
   elevationSymbol: lampFace('M20,8 h40 v64 h-40 z M28,20 h24 v40 h-24 z'),
@@ -811,7 +813,8 @@ export const DOWNLIGHT: UnifiedObjectDefinition = {
   nameKey: 'objects.electrical.downlight',
   category: 'electrical',
   electrical: { symbol: 'downlight' },
-  dimensions: { width: 90, height: 80, depth: 90 },
+  grammar: { kind: 'light', form: 'downlight' },
+  dimensions: { width: 80, height: 80, depth: 80 },
   floorPlanSymbol: lampFace(crossCircle),
   elevationSymbol: lampFace('M10,30 h60 M24,30 v12 h32 v-12'),
   wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: false },
@@ -824,6 +827,7 @@ export const SPOTLIGHT: UnifiedObjectDefinition = {
   nameKey: 'objects.electrical.spotlight',
   category: 'electrical',
   electrical: { symbol: 'spot' },
+  grammar: { kind: 'light', form: 'spot' },
   dimensions: { width: 100, height: 150, depth: 100 },
   floorPlanSymbol: lampFace(crossCircle),
   elevationSymbol: lampFace('M30,8 h20 v6 h-20 z M40,14 v10 M30,24 h20 l6,24 h-32 z'),
@@ -837,11 +841,27 @@ export const SPOT_TRACK: UnifiedObjectDefinition = {
   nameKey: 'objects.electrical.spotTrack',
   category: 'electrical',
   electrical: { symbol: 'track' },
+  grammar: { kind: 'light', form: 'track' },
   dimensions: { width: 1200, height: 150, depth: 60 },
   floorPlanSymbol: lampFace('M4,40 H76'),
   elevationSymbol: lampFace('M4,10 H76 M16,10 v8 l-6,20 h12 z M40,10 v8 l-6,20 h12 z M64,10 v8 l-6,20 h12 z'),
   wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: true },
   tags: ['el', 'belysning', 'spotskena', 'skena', 'track', 'spotlights', 'lampa', 'armatur'],
+};
+
+/** A pendant over the table or the island: its shade at real size, hung on its cord (Pendellängd). */
+export const PENDANT_LAMP: UnifiedObjectDefinition = {
+  id: 'pendant_lamp',
+  name: 'Pendel',
+  nameKey: 'objects.electrical.pendant',
+  category: 'electrical',
+  electrical: { symbol: 'lamp' },
+  grammar: { kind: 'light', form: 'pendant' },
+  dimensions: { width: 350, height: 250, depth: 350 },
+  floorPlanSymbol: lampFace(crossCircle),
+  elevationSymbol: lampFace('M36,4 h8 v4 h-8 z M40,8 v30 M28,38 h24 l12,30 h-48 z'),
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: false },
+  tags: ['el', 'belysning', 'pendel', 'pendellampa', 'taklampa', 'lampa', 'pendant', 'armatur'],
 };
 
 /**
@@ -856,6 +876,7 @@ export const ELECTRICAL_OBJECTS: UnifiedObjectDefinition[] = [
   DATA_OUTLET,
   TV_OUTLET,
   CEILING_LAMP,
+  PENDANT_LAMP,
   WALL_LAMP,
   DOWNLIGHT,
   SPOTLIGHT,

@@ -203,6 +203,7 @@ function SceneContent({ planId, fitRequest, mode }: { planId: string | null; fit
         <ObjectMesh
           key={obj.id}
           object={obj}
+          ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
           isSelected={obj.id === selectedShapeId}
           onClick={() => {
             selectShape(obj.id);

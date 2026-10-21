@@ -161,6 +161,13 @@ const OutlinePattern: React.FC<{ outline: number[]; look: SlabLook; unitsPerMm: 
 /** How strongly an object outside the sheet's focus shows. */
 const FADED_OPACITY = 0.3;
 
+/**
+ * How a light is drawn (plan-ceiling-lamps-cover-fixtures): the fitting at its
+ * real size on Planritning, the electrician's symbol on El & tak, both on Allt.
+ */
+type LightAs = 'fitting' | 'symbol' | 'both';
+const isLight = (shape: FloorMapShape) => getObjectDef(shape)?.grammar?.kind === 'light';
+
 const ObjectShape: React.FC<{
   shape: FloorMapShape;
   isSelected: boolean;
@@ -175,7 +182,8 @@ const ObjectShape: React.FC<{
   faded: boolean;
   /** Allt: work items get a thin trade-colour outline; on a sheet, none. */
   tradePad: boolean;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad }) => {
+  lightAs: LightAs;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs }) => {
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
   if (!def || !footprint) return null;
@@ -237,7 +245,10 @@ const ObjectShape: React.FC<{
             cornerRadius={2 / zoom}
             perfectDrawEnabled={false}
           />
-          {def.electrical ? (
+          {def.grammar?.kind === 'light' && lightAs !== 'symbol' && (
+            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} />
+          )}
+          {def.grammar?.kind === 'light' && lightAs === 'fitting' ? null : def.electrical ? (
             <ElectricalSymbol
               spec={def.electrical}
               w={w}
@@ -247,7 +258,8 @@ const ObjectShape: React.FC<{
               onWall={onWall}
               zoom={zoom}
               rotation={rotation}
-              symbolOnly={symbolOnly}
+              // A light's real size is its fitting, drawn above: the symbol stays the symbol.
+              symbolOnly={symbolOnly || def.grammar?.kind === 'light'}
               lone={lone}
             />
           ) : (
@@ -449,13 +461,16 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const linking = useEditorUiStore((s) => s.linkingSwitchId ?? s.linkingLightId);
   const sheet = activeSheet({ hiddenObjectCategories: hiddenCategories ?? [], showSurfacePatterns: !!showPatterns });
   const onElectricalSheet = sheet?.id === 'electrical';
+  const onPlanSheet = sheet?.id === 'plan';
+  const lightAs: LightAs = onPlanSheet ? 'fitting' : onElectricalSheet ? 'symbol' : 'both';
   const outOfFocus = (s: FloorMapShape) => !!sheet?.focus && !sheet.focus.includes(getShapeObjectCategory(s) ?? '');
   const selected = new Set(selectedIds);
 
   const objects = shapes
     .filter((s) => s.metadata?.isUnifiedObject && typeof s.metadata?.unifiedObjectId === 'string')
     .filter((s) => !planId || s.planId === planId || !s.planId)
-    .filter((s) => !s.hidden && !isObjectCategoryHidden(s, hiddenCategories ?? []))
+    // Planritning hides the electrician's points but shows the lights as the fittings they are.
+    .filter((s) => !s.hidden && (!isObjectCategoryHidden(s, hiddenCategories ?? []) || (onPlanSheet && isLight(s))))
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 
   const ghostDef = ghost ? getUnifiedObjectById(ghost.definitionId) : null;
@@ -477,6 +492,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       showPatterns={!!showPatterns}
       symbolOnly={onElectricalSheet}
       tradePad={sheet?.id === 'all'}
+      lightAs={lightAs}
       lone={lone.has(shape.id)}
       faded={outOfFocus(shape) && !selected.has(shape.id)}
     />
