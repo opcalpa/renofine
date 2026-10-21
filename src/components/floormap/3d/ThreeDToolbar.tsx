@@ -119,7 +119,11 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
       </div>
       {placing && (
         <div data-testid="3d-place-hint" className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg px-3 py-2 flex items-center gap-3 text-xs text-foreground">
-          <span>{t('floormap.3dPlaceHint', { name: t(placing.nameKey, placing.name) })}</span>
+          <span>
+            {(placing.wallBehavior.defaultElevationMM ?? 0) > 0
+              ? t('floormap.3dPlaceHintWall', 'Klicka på väggen där {{name}} ska sitta. Dra för att se dig om.', { name: t(placing.nameKey, placing.name) })
+              : t('floormap.3dPlaceHint', { name: t(placing.nameKey, placing.name) })}
+          </span>
           <button type="button" className={BUTTON} onClick={() => onPlace(null)}>
             {t('floormap.3dPlaceCancel')}
           </button>

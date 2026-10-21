@@ -126,6 +126,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
     <group
       position={[centerX, 0, centerZ]}
       rotation={[0, -angle, 0]}
+      userData={{ wallId: wall.id }}
       onClick={(e) => {
         e.stopPropagation();
         if (!wasDrag(e)) onClick?.();

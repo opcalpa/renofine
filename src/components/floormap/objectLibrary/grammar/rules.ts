@@ -313,14 +313,27 @@ const hasPlinth = (h: number, ctx: GrammarContext, wanted = true) => wanted && p
 /** The height the fronts share: the cabinet less its plinth. */
 export function frontHeightOf(spec: GrammarSpec | undefined, h: number, ctx: GrammarContext): number {
   if (spec?.kind !== 'cabinet') return h;
-  return h - (hasPlinth(h, ctx, spec.plinth ?? true) ? plinthOf(ctx) : 0);
+  return h - plinthUnderMM(spec, h, ctx);
+}
+
+/**
+ * The plinth the unit stands on, mm (0 = none): the body stands ON it (Carl
+ * 2026-10-21, "9,9 fall av 10"), so a unit's stored height is body + plinth
+ * and its top (the worktop's underside) moves with the plinth. A cabinet on
+ * the floor from 500 mm, an integrated fridge, an integrated dishwasher.
+ */
+export function plinthUnderMM(spec: GrammarSpec | undefined, h: number, ctx: GrammarContext): number {
+  if (spec?.kind === 'cabinet') return hasPlinth(h, ctx, spec.plinth ?? true) ? plinthOf(ctx) : 0;
+  if (spec?.kind !== 'appliance') return 0;
+  if (isColdSpec(spec)) return ctx.integrated && hasPlinth(h, ctx) ? plinthOf(ctx) : 0;
+  return spec.front === 'panel' && hasPlinth(h, ctx) ? plinthOf(ctx) : 0;
 }
 
 export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx: GrammarContext = FLOOR): Prim[] {
   switch (spec.kind) {
     case 'cabinet': {
-      const plinth = hasPlinth(h, ctx, spec.plinth ?? true);
-      const frontH = h - (plinth ? plinthOf(ctx) : 0);
+      const plinth = plinthUnderMM(spec, h, ctx) > 0;
+      const frontH = h - plinthUnderMM(spec, h, ctx);
       const doors = doorsFor(w, spec.doors);
       const out: Prim[] = [box(w, h, { fill: undefined })];
       if (ctx.cutouts?.length) out.push(...frontsAround(w, frontH, doors, ctx, ctx.cutouts, h < TALL_FROM && !isOverhead(ctx)));
@@ -331,13 +344,12 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     }
     case 'appliance': {
       if (isColdSpec(spec)) {
-        const plinthMM = ctx.integrated && hasPlinth(h, ctx) ? plinthOf(ctx) : 0;
-        return coldElevation(spec, w, h, { hinge: ctx.hinge, integrated: ctx.integrated, handle: ctx.handle, plinthMM });
+        return coldElevation(spec, w, h, { hinge: ctx.hinge, integrated: ctx.integrated, handle: ctx.handle, plinthMM: plinthUnderMM(spec, h, ctx) });
       }
       if (spec.front === 'microwave') return microwaveElevation(w, h);
       if (spec.front === 'panel') {
-        const plinth = hasPlinth(h, ctx);
-        const frontH = h - (plinth ? plinthOf(ctx) : 0);
+        const plinth = plinthUnderMM(spec, h, ctx) > 0;
+        const frontH = h - plinthUnderMM(spec, h, ctx);
         const out: Prim[] = [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, 1, ctx)];
         if (plinth) out.push(...plinthPrims(w, h, ctx));
         out.push({ t: 'code', x: w / 2, y: frontH / 2, code: spec.code });

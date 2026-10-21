@@ -367,7 +367,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
         />
       ))}
 
-      {!readOnly && <PlaceObject3D definitionId={placingId} onPlaced={onPlaced} pickRef={pickRef} />}
+      {!readOnly && <PlaceObject3D definitionId={placingId} onPlaced={onPlaced} pickRef={pickRef} focusRoomId={focusRoomId} />}
     </>
   );
 }
@@ -470,7 +470,7 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
         if (isReadOnly || !id) return;
         e.preventDefault();
         useEditorUiStore.getState().setPaletteDragging(false);
-        const world = pickRef.current?.(e.clientX, e.clientY);
+        const world = pickRef.current?.(e.clientX, e.clientY, id);
         if (world) placeAt(id, world);
         setPlacingId(null);
       }}

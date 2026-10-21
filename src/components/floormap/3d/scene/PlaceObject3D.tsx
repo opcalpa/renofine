@@ -4,6 +4,9 @@
  * plan (its snap steps, then placeObjectWithLinkage): the wall snap that turns
  * a cabinet's back to the wall, the room link, one undo step.
  *
+ * A click on a wall puts the object on the face the click hit, inside the
+ * room (wallPick.ts) — not where the ray would meet the floor behind it.
+ *
  * The camera still turns while placing (a press that moves is a look around,
  * not a placement). A drop from the library dragged onto the view uses the
  * same pick, through `pickRef`.
@@ -20,11 +23,27 @@ import { placeObjectWithLinkage, type ObjectPlacement } from '../../editor/objec
 import { trySnapObjectToWall, worldFromWallRelative } from '../../editor/objects/objectModel';
 import { snapAlongWall } from '../../editor/objects/objectSnap';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from './clickSlop';
+import { wallCrossedTo, wallSidePoint } from '../utils/wallPick';
+import { GRID_NAME } from '../controls/CameraControls';
+import type { FloorMapShape } from '../../types';
 
 const GHOST_INK = '#2563eb';
 
-/** Where on the floor (y = 0) a screen point lies, in plan world units. */
-export type FloorPick = (clientX: number, clientY: number) => { x: number; y: number } | null;
+/**
+ * Where a screen point puts an object, in plan world units: on the floor
+ * (y = 0) under it, or — when the point is on a wall — just inside the room
+ * on the face the click hit (wallPick.ts), never behind the wall.
+ */
+export type FloorPick = (clientX: number, clientY: number, definitionId?: string) => { x: number; y: number } | null;
+
+/** The wall a scene hit belongs to (WallMesh tags its group), if any. */
+function wallIdOf(object: THREE.Object3D | null): string | null {
+  for (let o = object; o; o = o.parent) {
+    const id = o.userData?.wallId;
+    if (typeof id === 'string') return id;
+  }
+  return null;
+}
 
 /** A cabinet's back this close to a wall face goes onto the wall; further out it stands where clicked. */
 const CAPTURE_MM = 150;
@@ -67,24 +86,47 @@ interface PlaceObject3DProps {
   definitionId: string | null;
   onPlaced: (shapeId: string | null) => void;
   pickRef: { current: FloorPick | null };
+  /** The room the view is framed on: a click on its wall puts the object on its side. */
+  focusRoomId?: string | null;
 }
 
-export function PlaceObject3D({ definitionId, onPlaced, pickRef }: PlaceObject3DProps) {
+export function PlaceObject3D({ definitionId, onPlaced, pickRef, focusRoomId = null }: PlaceObject3DProps) {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
   const ghostRef = useRef<THREE.Group>(null);
   const def = useMemo(() => (definitionId ? getUnifiedObjectById(definitionId) : null), [definitionId]);
 
-  const pick = useCallback<FloorPick>((clientX, clientY) => {
+  const pick = useCallback<FloorPick>((clientX, clientY, pickedId) => {
     const rect = gl.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     const raycaster = new THREE.Raycaster();
     raycaster.setFromCamera(ndc, camera);
-    const hit = new THREE.Vector3();
-    if (!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return null;
     const ppm = worldPerMm();
-    return { x: hit.x * ppm, y: hit.z * ppm };
-  }, [camera, gl]);
+    const floor = new THREE.Vector3();
+    const onFloor = raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), floor);
+    // The first solid thing under the pointer: a wall in front of the floor point takes the click.
+    // The grid under the floors is drawn by a shader on a huge sheet; its raycast says nothing.
+    const first = raycaster
+      .intersectObjects(scene.children, true)
+      .find((h) => (h.object as THREE.Mesh).isMesh && h.object.visible && h.object.name !== GRID_NAME && h.object.parent?.name !== GRID_NAME);
+    const wallId = first ? wallIdOf(first.object) : null;
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    const onPlan = (s: FloorMapShape) => !currentPlanId || !s.planId || s.planId === currentPlanId;
+    const rooms = shapes.filter((s) => s.type === 'room' && onPlan(s));
+    const eye = { x: camera.position.x * ppm, y: camera.position.z * ppm };
+    const depth = getUnifiedObjectById(pickedId ?? definitionId ?? '')?.dimensions.depth ?? 0;
+    if (first && wallId && (!onFloor || first.distance < raycaster.ray.origin.distanceTo(floor))) {
+      const wall = shapes.find((s) => s.id === wallId);
+      const at = wall ? wallSidePoint(wall, { x: first.point.x * ppm, y: first.point.z * ppm }, eye, rooms, focusRoomId, depth, ppm) : null;
+      if (at) return at;
+    }
+    if (!onFloor) return null;
+    const point = { x: floor.x * ppm, y: floor.z * ppm };
+    // Over a wall cut down to a stub, out of the house: the click is on that wall.
+    const crossed = rooms.length ? wallCrossedTo(eye, point, shapes.filter((s) => s.type === 'wall' && onPlan(s)), rooms) : null;
+    return (crossed && wallSidePoint(crossed.wall, crossed.at, eye, rooms, focusRoomId, depth, ppm)) || point;
+  }, [camera, gl, scene, definitionId, focusRoomId]);
 
   useEffect(() => {
     pickRef.current = pick;
@@ -100,7 +142,7 @@ export function PlaceObject3D({ definitionId, onPlaced, pickRef }: PlaceObject3D
     const showGhost = (clientX: number, clientY: number) => {
       const ghost = ghostRef.current;
       if (!ghost) return;
-      const world = pick(clientX, clientY);
+      const world = pick(clientX, clientY, def.id);
       const placement = world ? placementIn3D(def.id, world) : null;
       ghost.visible = !!placement;
       if (!placement) return;
@@ -118,7 +160,7 @@ export function PlaceObject3D({ definitionId, onPlaced, pickRef }: PlaceObject3D
       const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
       press = null;
       if (moved > CLICK_SLOP_PX) return; // a look around, not a placement
-      const world = pick(e.clientX, e.clientY);
+      const world = pick(e.clientX, e.clientY, def.id);
       if (!world) return;
       swallowClick();
       onPlaced(placeAt(def.id, world));
