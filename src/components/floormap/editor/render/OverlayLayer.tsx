@@ -9,10 +9,11 @@
 import React, { useMemo } from 'react';
 import type { FloorMapShape } from '../../types';
 import { Line, Circle, Rect, Text, Group, Shape } from 'react-konva';
-import { useEditorUiStore, Measurement, SnapGuideLine } from '../state/uiStore';
+import { useEditorUiStore, Measurement, SnapGlyph, SnapGuideLine } from '../state/uiStore';
 import { formatWorldAsMm } from '../core/units';
 import { useFloorMapStore } from '../../store';
 import { shapeOutline } from '../geometry/outline';
+import { hoverOutline } from '../tools/hoverTarget';
 
 /** A finished measure-tool distance: line, end ticks, centered mm badge. */
 const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> = ({ m, px }) => {
@@ -123,6 +124,10 @@ const DistanceGuide: React.FC<{ guide: SnapGuideLine; px: (n: number) => number 
 };
 
 const DISTANCE_COLOR = '#2563eb';
+/** Every snap marker, one colour: the shape tells which snap it is. */
+const SNAP_COLOR = '#dc2626';
+/** The selection's blue: hover promises what a click will select. */
+const HOVER_COLOR = '#2563eb';
 
 interface OverlayLayerProps {
   zoom: number;
@@ -137,12 +142,53 @@ const TeeGlyph: React.FC<{ at: { x: number; y: number }; angle: number; px: (n: 
 );
 
 const GLYPH_COLORS: Record<string, string> = {
-  tee: '#dc2626',
-  endpoint: '#dc2626',
-  midpoint: '#ea580c',
+  tee: SNAP_COLOR,
+  endpoint: SNAP_COLOR,
+  midpoint: SNAP_COLOR,
+  perpendicular: SNAP_COLOR,
+  extension: SNAP_COLOR,
   alignment: '#db2777',
   grid: '#9ca3af',
   ortho: '#2563eb',
+};
+
+/**
+ * The CAD snap markers: the shape says what snapped, one colour for all of
+ * them (AutoCAD's convention). Square = end point, triangle = middle,
+ * right-angle mark = square to the wall, small cross = along a wall's own line.
+ */
+const SnapMarker: React.FC<{ glyph: SnapGlyph; px: (n: number) => number }> = ({ glyph, px }) => {
+  const { at, kind } = glyph;
+  const color = GLYPH_COLORS[kind] ?? '#6b7280';
+  const stroke = px(1.5);
+  const r = px(6);
+  if (kind === 'endpoint') {
+    return <Rect x={at.x - r} y={at.y - r} width={r * 2} height={r * 2} stroke={color} strokeWidth={stroke} listening={false} perfectDrawEnabled={false} name="snap-endpoint" />;
+  }
+  if (kind === 'midpoint') {
+    const h = r * 1.15;
+    return <Line points={[at.x, at.y - h, at.x + h, at.y + h * 0.75, at.x - h, at.y + h * 0.75]} closed stroke={color} strokeWidth={stroke} listening={false} perfectDrawEnabled={false} name="snap-midpoint" />;
+  }
+  if (kind === 'perpendicular') {
+    // ⊾: a short piece of the wall and the square corner standing on it.
+    return (
+      <Group x={at.x} y={at.y} rotation={((glyph.angle ?? 0) * 180) / Math.PI} listening={false} name="snap-perpendicular">
+        <Line points={[-r * 1.3, 0, r * 1.3, 0]} stroke={color} strokeWidth={stroke} perfectDrawEnabled={false} />
+        <Line points={[0, -r * 1.3, 0, 0]} stroke={color} strokeWidth={stroke} perfectDrawEnabled={false} />
+        <Line points={[0, -r * 0.6, r * 0.6, -r * 0.6, r * 0.6, 0]} stroke={color} strokeWidth={stroke} perfectDrawEnabled={false} />
+      </Group>
+    );
+  }
+  if (kind === 'extension') {
+    const k = r * 0.7;
+    return (
+      <Group x={at.x} y={at.y} listening={false} name="snap-extension">
+        <Line points={[-k, -k, k, k]} stroke={color} strokeWidth={stroke} perfectDrawEnabled={false} />
+        <Line points={[-k, k, k, -k]} stroke={color} strokeWidth={stroke} perfectDrawEnabled={false} />
+      </Group>
+    );
+  }
+  return <Circle x={at.x} y={at.y} radius={px(5)} stroke={color} strokeWidth={px(2)} perfectDrawEnabled={false} />;
 };
 
 /** The plan around what the import asks about: muted, still readable. */
@@ -169,6 +215,15 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
     return ids.map((id) => shapes.find((sh) => sh.id === id)).filter(Boolean).map((sh) => shapeOutline(sh!)).filter((o) => o && o.length >= 2) as { x: number; y: number }[][];
   }, [questionTarget, questionAlso, shapes]);
 
+  // Hover: the hovered wall/object, unless it is already selected (its own outline shows then).
+  const hoverId = useEditorUiStore((s) => s.hoverShapeId);
+  const hoverPool = useFloorMapStore((s) => (hoverId ? s.shapes : NO_SHAPES));
+  const hoverSelected = useFloorMapStore((s) => !!hoverId && s.selectedShapeIds.includes(hoverId));
+  const hoverPoints = useMemo(() => {
+    const shape = hoverId && !hoverSelected ? hoverPool.find((s) => s.id === hoverId) : null;
+    return shape ? hoverOutline(shape, hoverPool) : null;
+  }, [hoverId, hoverSelected, hoverPool]);
+
   const px = (n: number) => n / zoom;
 
   const committedFlat = draftPoints.flatMap((p) => [p.x, p.y]);
@@ -177,6 +232,19 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
 
   return (
     <>
+      {/* Hover: one hairline in the selection's blue, nothing filled. */}
+      {hoverPoints && !marquee && (
+        <Line
+          points={hoverPoints.flatMap((p) => [p.x, p.y])}
+          closed
+          stroke={HOVER_COLOR}
+          strokeWidth={px(1)}
+          listening={false}
+          perfectDrawEnabled={false}
+          name="hover-outline"
+        />
+      )}
+
       {/* Laid-down measurements */}
       {measurements.map((m, i) => (
         <MeasurementMark key={i} m={m} px={px} />
@@ -275,15 +343,7 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
         glyph.kind === 'tee' ? (
           <TeeGlyph key={i} at={glyph.at} angle={glyph.angle ?? 0} px={px} />
         ) : (
-        <Circle
-          key={i}
-          x={glyph.at.x}
-          y={glyph.at.y}
-          radius={px(5)}
-          stroke={GLYPH_COLORS[glyph.kind] ?? '#6b7280'}
-          strokeWidth={px(2)}
-          perfectDrawEnabled={false}
-        />
+          <SnapMarker key={i} glyph={glyph} px={px} />
         )
       )}
 

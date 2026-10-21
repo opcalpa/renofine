@@ -37,6 +37,7 @@ import type { FloorMapShape } from '../../types';
 import { snapToWallLine } from '../geometry/wallLineSnap';
 import { snapToWallFace } from '../geometry/wallFaceSnap';
 import { isWallFreeRoom } from '../geometry/roomGaps';
+import { trackHoverShape } from './hoverTarget';
 
 /** How close a hand-shaped room corner must come to a wall's inside to land on it. */
 const FACE_SNAP_MM = 250;
@@ -105,12 +106,14 @@ export class SelectTool extends BaseTool {
     this.drag = { kind: 'none' };
     useEditorUiStore.getState().setMarquee(null);
     useEditorUiStore.getState().setHoverWallId(null);
+    useEditorUiStore.getState().setHoverShapeId(null);
   }
 
   onPointerDown(e: ToolPointerEvent): void {
     if (e.button !== 0) return;
     const store = useFloorMapStore.getState();
     this.pressAt = e.world;
+    useEditorUiStore.getState().setHoverShapeId(null);
 
     // "Koppla lampor": a click on a light links it to the switch (again unlinks);
     // a click on empty floor ends it. Nothing is selected or moved meanwhile.
@@ -306,7 +309,10 @@ export class SelectTool extends BaseTool {
   onPointerMove(e: ToolPointerEvent): void {
     const ui = useEditorUiStore.getState();
     this.copyOnFirstMove();
-    if (this.drag.kind === 'none') this.trackHoverWall(e);
+    if (this.drag.kind === 'none') {
+      this.trackHoverWall(e);
+      trackHoverShape(e);
+    }
 
     if (this.drag.kind === 'maybe-marquee') {
       if (Math.hypot(e.world.x - this.drag.start.x, e.world.y - this.drag.start.y) > 2) {
