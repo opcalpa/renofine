@@ -14,7 +14,12 @@
     "swapWith": "Byt mot…",
     "onWall": "På väggen här",
     "insertDoor": "Sätt in en dörr här",
-    "insertWindow": "Sätt in ett fönster här"
+    "insertWindow": "Sätt in ett fönster här",
+    "selectSimilarRoom": "Markera alla likadana i rummet ({{count}})",
+    "selectSimilarPlan": "Markera alla likadana på planen ({{count}})",
+    "roomWallView": "Väggvy: rummets väggar rakt framifrån",
+    "room3d": "3D: se rummet i 3D",
+    "roomWalk": "Gå runt: stå i rummet och titta dig omkring"
   },
   "templates": {
     "tabLabel": "Mallar",

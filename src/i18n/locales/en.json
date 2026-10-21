@@ -14,7 +14,12 @@
     "swapWith": "Swap for…",
     "onWall": "On the wall here",
     "insertDoor": "Put a door here",
-    "insertWindow": "Put a window here"
+    "insertWindow": "Put a window here",
+    "selectSimilarRoom": "Select all alike in this room ({{count}})",
+    "selectSimilarPlan": "Select all alike on the plan ({{count}})",
+    "roomWallView": "Wall view: the room's walls seen straight on",
+    "room3d": "3D: see the room in 3D",
+    "roomWalk": "Walk around: stand in the room and look around"
   },
   "templates": {
     "tabLabel": "Templates",
