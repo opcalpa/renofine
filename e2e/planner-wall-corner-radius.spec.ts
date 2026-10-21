@@ -128,3 +128,50 @@ test('ett slutet rum: rundat ytterhörn, golvet följer bågen', async ({ page }
     await page.getByTestId('wall-details-panel').screenshot({ path: `${SHOTS}/C-2-rundat-horn-tva-horn-efter.png` });
   }
 });
+
+test('högerklick på RUMMET: "Runda hörnet" rundar hörnet närmast klicket, handtaget ligger på böjen', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await center(page);
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 300, y: c.y - 200 }, { x: c.x + 200, y: c.y - 200 }, { x: c.x + 200, y: c.y + 200 }, { x: c.x - 300, y: c.y + 200 }, { x: c.x - 300, y: c.y - 200 }],
+    });
+  }, c);
+  await page.keyboard.press('Escape');
+  await expect
+    .poll(() => page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room').length))
+    .toBe(1);
+  if (SHOTS) await page.getByTestId('editor-v2-canvas').screenshot({ path: `${SHOTS}/C-2-runda-horn-fran-rummet-fore.png` });
+  // Inside the room, near its bottom-left corner (where the bottom wall ends and the left one starts).
+  const inside = await toPage(page, c.x - 240, c.y + 140);
+  await page.mouse.click(inside.x, inside.y, { button: 'right' });
+  const item = page.getByTestId('context-round-corner');
+  await expect(item).toContainText('Runda hörnet');
+  await item.click();
+  await expect(page.getByTestId('wall-details-panel')).toBeVisible();
+  await page.getByTestId('wall-corner-radius').fill('400');
+  await page.getByTestId('wall-corner-radius').press('Enter');
+  // Walls in drawing order: top, right, bottom, left. Only the bottom-left corner is round.
+  await expect.poll(() => radii(page)).toEqual([null, null, { end: 400 }, { start: 400 }]);
+  // The corner's handle sits on the bend, not out on the sharp corner point beyond it.
+  const corner = await toPage(page, c.x - 300, c.y + 200);
+  const handle = await page.evaluate(() => {
+    type K = { attrs: { name?: string }; getAbsolutePosition: () => { x: number; y: number } };
+    for (const st of (window as unknown as { Konva: { stages: { find: (f: (n: K) => boolean) => K[] }[] } }).Konva.stages) {
+      const hit = st.find((n) => !!n.attrs.name?.startsWith('junction:') && n.attrs.name.endsWith(':bend'))[0];
+      if (hit) return hit.getAbsolutePosition();
+    }
+    return null;
+  });
+  expect(handle).not.toBeNull();
+  const box = (await page.locator('[data-testid="editor-v2-canvas"] .konvajs-content').boundingBox())!;
+  expect(Math.hypot(box.x + handle!.x - corner.x, box.y + handle!.y - corner.y)).toBeGreaterThan(5);
+  // Back on the room: the rounded corner is still its corner, offered to change (blind review 22 okt lost it).
+  await page.getByTestId('wall-details-close').click();
+  await page.keyboard.press('Escape');
+  const again = await toPage(page, c.x - 150, c.y + 50);
+  await page.mouse.click(again.x, again.y, { button: 'right' });
+  await expect(page.getByTestId('context-round-corner')).toContainText('400 mm');
+  await page.keyboard.press('Escape');
+  if (SHOTS) await page.getByTestId('editor-v2-canvas').screenshot({ path: `${SHOTS}/C-2-runda-horn-fran-rummet-efter.png` });
+});

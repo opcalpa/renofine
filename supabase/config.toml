@@ -100,3 +100,10 @@ entrypoint = "./functions/intake-upload/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/proxy-image/index.ts"
+
+# planner-reminder is called by pg_cron only, with a shared secret in
+# x-reminder-secret (PLANNER_REMINDER_SECRET); no user ever calls it.
+[functions.planner-reminder]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/planner-reminder/index.ts"

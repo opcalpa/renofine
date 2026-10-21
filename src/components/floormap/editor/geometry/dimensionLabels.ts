@@ -10,7 +10,7 @@
  * than a figure over a cabinet.
  */
 import type { FloorMapShape } from '../../types';
-import { isObjectCategoryHidden } from '../../objectLibrary';
+import { isHiddenOnPlan } from '../planLayers';
 import { objectBounds } from '../objects/objectModel';
 import { formatWorldAsMm } from '../core/units';
 import type { LabelBox } from './roomLabel';
@@ -144,7 +144,7 @@ export function planObjectBoxes(shapes: FloorMapShape[], planId: string | null, 
   for (const s of shapes) {
     if (!s.metadata?.isUnifiedObject || typeof s.metadata?.unifiedObjectId !== 'string') continue;
     if (planId && s.planId && s.planId !== planId) continue;
-    if (s.hidden || isObjectCategoryHidden(s, hiddenCategories)) continue;
+    if (s.hidden || isHiddenOnPlan(s, hiddenCategories)) continue;
     const b = objectBounds(s);
     if (b) out.push({ x0: b.minX, y0: b.minY, x1: b.maxX, y1: b.maxY });
   }

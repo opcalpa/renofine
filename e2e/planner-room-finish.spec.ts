@@ -63,16 +63,17 @@ test('room floor material and wall colour from the selection toolbar, undoable',
   await expect(page.getByTestId('room-wall-finish')).toBeVisible();
   await expect(page.getByTestId('room-floor-finish-chip')).toHaveCount(0);
 
-  // Hide "Ytor & färg" first: applying a finish must turn it back on and say so.
+  // Hide "Golvets färg" first: applying a finish must turn it back on and say so.
   await page.getByTestId('view-settings-trigger').click();
-  await page.locator('#v2-show-surfaces').click();
-  await expect(page.locator('#v2-show-surfaces')).toHaveAttribute('data-state', 'unchecked');
+  await page.getByTestId('plan-layer-expand-floor').click();
+  await page.getByTestId('plan-layer-detail-floorColour').click();
+  await expect(page.getByTestId('plan-layer-detail-floorColour')).toHaveAttribute('aria-checked', 'false');
   await page.getByTestId('view-settings-trigger').click();
-  await expect(page.locator('#v2-show-surfaces')).toHaveCount(0);
+  await expect(page.getByTestId('plan-layer-groups')).toHaveCount(0);
 
   await page.getByTestId('room-floor-finish').click();
   await page.getByTestId('floor-finish-parkett').click();
-  await expect(page.getByText(/Ytor & färg.*påslaget/)).toBeVisible();
+  await expect(page.getByText(/Golvets färg syns nu igen/)).toBeVisible();
   await page.getByTestId('room-wall-finish').click();
   await page.getByTestId('wall-paint-salvia').click();
 

@@ -42,6 +42,7 @@ import { WallsLayer } from './render/WallsLayer';
 import { roomLabelPlacements } from './render/roomLabels';
 import { planObjectBoxes } from './geometry/dimensionLabels';
 import { DimensionChainLayer } from './render/DimensionChainLayer';
+import { HIDE_KEYS } from './planLayers';
 import { LegacyShapesLayer } from './render/LegacyShapesLayer';
 import { RoomVertexGrips } from './render/RoomVertexGrips';
 import { RoomSelectionOutline } from './render/RoomSelectionOutline';
@@ -100,7 +101,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   const [fileDragOver, setFileDragOver] = useState(false);
   const stageRef = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; wallAt: { wallId: string; t: number } | null } | null>(null);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; wallAt: { wallId: string; t: number } | null; world: { x: number; y: number } | null } | null>(null);
 
   // Right-click: select the shape under the pointer (if any) and open the
   // context menu at the cursor. Suppressed in read-only mode.
@@ -109,6 +110,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     if (isReadOnly) return;
     const stage = stageRef.current;
     let wallAt: { wallId: string; t: number } | null = null;
+    let world: { x: number; y: number } | null = null;
     if (stage) {
       stage.setPointersPositions(e.nativeEvent);
       const pos = stage.getPointerPosition();
@@ -122,11 +124,11 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       }
       // A right-click on a wall can set a door or window in at that spot.
       const { panX, panY, zoom } = store.viewState;
-      const world = pos ? { x: (pos.x - panX) / zoom, y: (pos.y - panY) / zoom } : null;
+      world = pos ? { x: (pos.x - panX) / zoom, y: (pos.y - panY) / zoom } : null;
       const near = world ? findNearestWall(world, store.shapes, store.currentPlanId, 8 / zoom + mmToWorld(150)) : null;
       wallAt = near ? { wallId: near.wall.id, t: near.t } : null;
     }
-    setContextMenu({ x: e.clientX, y: e.clientY, wallAt });
+    setContextMenu({ x: e.clientX, y: e.clientY, wallAt, world });
   };
 
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -650,6 +652,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
           x={contextMenu.x}
           y={contextMenu.y}
           wallAt={contextMenu.wallAt}
+          worldAt={contextMenu.world}
           onClose={() => setContextMenu(null)}
         />
       )}
@@ -704,6 +707,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             showAreaLabels={projectSettings.showAreaLabels}
             showSurfaces={!projectSettings.hiddenObjectCategories.includes('surface')}
             showPatterns={projectSettings.showSurfacePatterns}
+            showZones={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.floorZones)}
+            showHeating={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.floorHeating)}
           />
           <WallsLayer
             shapes={shapes}
@@ -734,13 +739,13 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         </Layer>
         <Layer listening={false}>
           <ImportPreviewLayer zoom={viewState.zoom} />
-          <DimensionChainLayer
+          {!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.dimensionChains) && <DimensionChainLayer
             shapes={shapes}
             planId={currentPlanId}
             selectedIds={selectedShapeIds}
             zoom={viewState.zoom}
             dimensionReference={projectSettings.dimensionReference}
-          />
+          />}
           <OverlayLayer zoom={viewState.zoom} />
         </Layer>
       </Stage>

@@ -97,6 +97,7 @@ test('"Mittlinjen" under Visning writes centre lines again', async ({ page }) =>
   await page.keyboard.press('Enter');
   await page.keyboard.press('v');
   await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('plan-layer-expand-measures').click();
   await page.getByTestId('dimension-reference').getByRole('radio', { name: 'Mittlinjen' }).click();
   await page.keyboard.press('Escape');
   await expect.poll(async () => (await dims(page)).map((d) => d.text).sort()).toEqual(['2 550 mm', '2 550 mm', '3 250 mm', '3 250 mm']);

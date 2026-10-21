@@ -2,7 +2,7 @@
  * Teckenförklaring for the floor plan (golvlegenden, skiva E2): lists only
  * what this plan's rooms actually use — "Parkett, slipas och lackas",
  * "Nytt, matchar befintligt", "Golvvärme" — with the swatch the plan draws
- * and the rooms it covers. Hidden with "Ytor & färg". Shown in LegendDock.
+ * and the rooms it covers. Hidden with Teckenförklaring under Golv in Visning. Shown in LegendDock.
  */
 
 import { useMemo, type ReactNode } from 'react';
@@ -13,6 +13,7 @@ import { floorPatternFor, floorSwatchUrl } from '../canvas/utils/floorPattern';
 import { zoneAsFloor, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorMapShape, FloorZone } from '../types';
 import { planAreas } from '../utils/planAreas';
+import { HIDE_KEYS } from './planLayers';
 
 const RowSwatch = ({ row }: { row: FloorLegendRow }) => {
   const piece = floorPatternFor(row.look.pattern, row.material);
@@ -47,7 +48,7 @@ export function useFloorLegend(): ReactNode {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
-  const surfacesHidden = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories.includes('surface'));
+  const legendHidden = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.floorLegend));
 
   const rooms = useMemo(
     () => shapes.filter((s) => s.type === 'room' && (s.planId === planId || !s.planId)),
@@ -68,7 +69,7 @@ export function useFloorLegend(): ReactNode {
   const areas = useMemo(() => planAreas(shapes, planId), [shapes, planId]);
   const m2 = (v: number) => `${v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m²`;
 
-  if (surfacesHidden || (rows.length === 0 && heated.length === 0 && areas.rooms === 0 && areas.outdoorRooms === 0)) return null;
+  if (legendHidden || (rows.length === 0 && heated.length === 0 && areas.rooms === 0 && areas.outdoorRooms === 0)) return null;
 
   // "Parkett · befintligt, slipas och lackas" — the state reads as a qualifier.
   const label = (row: FloorLegendRow) => {

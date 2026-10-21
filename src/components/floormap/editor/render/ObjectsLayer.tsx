@@ -11,8 +11,6 @@ import { Group, Path, Rect, Circle, Text, Line, Shape } from 'react-konva';
 import { FloorMapShape } from '../../types';
 import {
   getUnifiedObjectById,
-  isObjectCategoryHidden,
-  getShapeObjectCategory,
   SVGSymbol,
   UnifiedObjectDefinition,
 } from '../../objectLibrary';
@@ -40,6 +38,7 @@ import { ElectricalSymbol, electricalBox } from './ElectricalSymbol';
 import { SwitchLinksLayer } from './SwitchLinksLayer';
 import { switchLinks } from '../objects/switchLinks';
 import { activeSheet } from '../sheets';
+import { isHiddenOnPlan, planCategory } from '../planLayers';
 import { PHASE_STYLE, hostWallId, shownPhase, type Phase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
 
@@ -491,7 +490,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const onElectricalSheet = sheet?.id === 'electrical';
   const onPlanSheet = sheet?.id === 'plan';
   const lightAs: LightAs = onPlanSheet ? 'fitting' : onElectricalSheet ? 'symbol' : 'both';
-  const outOfFocus = (s: FloorMapShape) => !!sheet?.focus && !sheet.focus.includes(getShapeObjectCategory(s) ?? '');
+  const outOfFocus = (s: FloorMapShape) => !!sheet?.focus && !sheet.focus.includes(planCategory(s) ?? '');
   const selected = new Set(selectedIds);
   const phasing = usePlanPhasing();
   const wallsById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
@@ -501,7 +500,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
     .filter((s) => s.metadata?.isUnifiedObject && typeof s.metadata?.unifiedObjectId === 'string')
     .filter((s) => !planId || s.planId === planId || !s.planId)
     // Planritning hides the electrician's points but shows the lights as the fittings they are.
-    .filter((s) => !s.hidden && (!isObjectCategoryHidden(s, hiddenCategories ?? []) || (onPlanSheet && isLight(s))))
+    .filter((s) => !s.hidden && (!isHiddenOnPlan(s, hiddenCategories ?? []) || (onPlanSheet && isLight(s))))
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 
   const ghostDef = ghost ? getUnifiedObjectById(ghost.definitionId) : null;

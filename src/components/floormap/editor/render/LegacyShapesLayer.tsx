@@ -48,10 +48,13 @@ interface LegacyShapesLayerProps {
   zoom: number;
   /** Whether room labels include the computed area (view setting). */
   showAreaLabels?: boolean;
-  /** Whether floor-finish tints render on rooms ("Ytor & färg"). */
+  /** Whether floor-finish tints render on rooms ("Golvets färg"). */
   showSurfaces?: boolean;
-  /** Whether floor-finish patterns (herringbone etc.) render on rooms. */
+  /** Whether floor-finish patterns (herringbone etc.) render on rooms, with or without the tint. */
   showPatterns?: boolean;
+  /** Floor zones ("Golvzoner") and the heated-floor marks ("Golvvärme"). */
+  showZones?: boolean;
+  showHeating?: boolean;
   /** Each room's name and where it sits, shared with the wall layer's dimensions. */
   roomLabels?: Map<string, RoomLabelPlacement>;
 }
@@ -70,14 +73,15 @@ const RoomMark: React.FC<{
   showAreaLabels: boolean;
   showSurfaces: boolean;
   showPatterns: boolean;
+  showHeating: boolean;
   /** The gap that keeps this room from following its walls. */
   gap: RoomGap | null;
   placement?: RoomLabelPlacement;
-}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns, gap, placement }) => {
+}> = ({ part, shape, isSelected, zoom, showAreaLabels, showSurfaces, showPatterns, showHeating, gap, placement }) => {
   const { t } = useTranslation();
   const c = shape.coordinates as PolygonCoordinates;
   const look = floorLook(shape);
-  const pattern = showSurfaces && showPatterns ? floorPieces(look.pattern, shape.surfaceLabel, shape.floorLayout) : null;
+  const pattern = showPatterns ? floorPieces(look.pattern, shape.surfaceLabel, shape.floorLayout) : null;
   if (!c?.points?.length) return null;
   const flat = c.points.flatMap((p) => [p.x, p.y]);
   const cx = placement?.anchor.x ?? c.points.reduce((sum, p) => sum + p.x, 0) / c.points.length;
@@ -115,7 +119,7 @@ const RoomMark: React.FC<{
     <Group>
       {/* A zone over the room would hide its selected edge: draw it again on top. */}
       {isSelected && <Line points={flat} closed stroke={SELECT_COLOR} strokeWidth={strokeWidth} listening={false} perfectDrawEnabled={false} />}
-      {showSurfaces && shape.floorHeating && (
+      {showHeating && shape.floorHeating && (
         <>
           <Line
             // Inside the room, clear of the walls drawn over its edge.
@@ -228,11 +232,12 @@ const RoomMark: React.FC<{
  * the room that holds it: a zone runs on into the next room, and where the
  * same floor continues no line is drawn.
  */
-const PlanZones: React.FC<{ rooms: FloorMapShape[]; zoom: number; showSurfaces: boolean; showPatterns: boolean }> = ({
+const PlanZones: React.FC<{ rooms: FloorMapShape[]; zoom: number; showSurfaces: boolean; showPatterns: boolean; showHeating: boolean }> = ({
   rooms,
   zoom,
   showSurfaces,
   showPatterns,
+  showHeating,
 }) => {
   // Two primitives, not one object: a fresh object per read makes React re-render forever while Golvdetaljer is open.
   const activeRoomId = useEditorUiStore((s) => s.roomPanelId);
@@ -260,6 +265,7 @@ const PlanZones: React.FC<{ rooms: FloorMapShape[]; zoom: number; showSurfaces: 
             active={activeRoomId === room.id && activeZoneId === zone.id}
             showSurfaces={showSurfaces}
             showPatterns={showPatterns}
+            showHeating={showHeating}
           />
         ))
       )}
@@ -275,10 +281,11 @@ const ZoneMark: React.FC<{
   active: boolean;
   showSurfaces: boolean;
   showPatterns: boolean;
-}> = ({ zone, labelAt, zoom, active, showSurfaces, showPatterns }) => {
+  showHeating: boolean;
+}> = ({ zone, labelAt, zoom, active, showSurfaces, showPatterns, showHeating }) => {
   const { t } = useTranslation();
   const look = zoneLook(zone);
-  const pattern = showSurfaces && showPatterns ? floorPieces(look.pattern, zone.material, zone.layout) : null;
+  const pattern = showPatterns ? floorPieces(look.pattern, zone.material, zone.layout) : null;
   if (zone.points.length < 3) return null;
   const flat = zone.points.flatMap((p) => [p.x, p.y]);
   const center = labelAt;
@@ -297,7 +304,7 @@ const ZoneMark: React.FC<{
       {/* An opaque base so the room's own floor does not show through. */}
       <Line points={flat} closed fill={fill ?? '#ffffff'} opacity={fill ? 1 : 0.55} listening={false} perfectDrawEnabled={false} />
       {pattern && <FloorPatternShape points={zone.points} pattern={pattern} zoom={zoom} opacity={look.patternOpacity} />}
-      {showSurfaces && zone.heating && (
+      {showHeating && zone.heating && (
         <Line
           points={insetPolygon(zone.points, mmToWorld(ZONE_HEATING_INSET_MM)).flatMap((p) => [p.x, p.y])}
           closed
@@ -564,6 +571,8 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
   showAreaLabels = true,
   showSurfaces = true,
   showPatterns = true,
+  showZones = true,
+  showHeating = true,
   roomLabels,
 }) => {
   const selected = new Set(selectedIds);
@@ -590,6 +599,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
       showAreaLabels={showAreaLabels}
       showSurfaces={showSurfaces}
       showPatterns={showPatterns}
+      showHeating={showHeating}
       gap={gaps.get(shape.id) ?? null}
       placement={roomLabels?.get(shape.id)}
     />
@@ -618,7 +628,7 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
           ))}
       <Group name="plan-floors" opacity={phasing ? PHASE_STYLE.roomFillStrength : 1}>
         {rooms.map((shape) => roomMark(shape, 'floor'))}
-        <PlanZones rooms={rooms} zoom={zoom} showSurfaces={showSurfaces} showPatterns={showPatterns} />
+        {showZones && <PlanZones rooms={rooms} zoom={zoom} showSurfaces={showSurfaces} showPatterns={showPatterns} showHeating={showHeating} />}
       </Group>
       {rooms.map((shape) => roomMark(shape, 'marks'))}
       {visible

@@ -29,10 +29,59 @@ test('blad: Golv, Planritning och Eget urval över demots plan', async ({ page }
   await expect(picker).toContainText('Planritning');
   await expect(page.getByTestId('floor-legend')).toBeHidden();
 
-  // Back to Golv, then Ytmönster off by hand: no sheet claims that view.
+  // Back to Golv, then Golvmönster off by hand: no sheet claims that view.
   await pick(page, 'floor');
   await page.getByTestId('view-settings-trigger').click();
-  await page.locator('#v2-show-patterns').click();
+  await page.getByTestId('plan-layer-expand-floor').click();
+  await page.getByTestId('plan-layer-detail-floorPatterns').click();
   await page.keyboard.press('Escape');
   await expect(picker).toContainText('Eget urval');
+});
+
+/** How many furnishing objects (not El & tak) the plan draws right now (a Konva group named by the shape's id). */
+const drawnObjects = (page: Page) =>
+  page.evaluate(() => {
+    type KNode = { name: () => string };
+    const ids = new Set(
+      (window.__rfEditorDebug!.getShapes() as Array<{ id: string; metadata?: { isUnifiedObject?: boolean; unifiedObjectId?: string } }>)
+        // El & tak is its own group: sockets, switches and lamps are not furnishing.
+        .filter((s) => s.metadata?.isUnifiedObject && !/outlet|switch|lamp|light|spot|dimmer/.test(s.metadata.unifiedObjectId ?? ''))
+        .map((s) => s.id),
+    );
+    const stages = (window as unknown as { Konva: { stages: { find: (s: string) => KNode[] }[] } }).Konva.stages;
+    const drawn = new Set<string>();
+    for (const st of stages) for (const n of st.find('Group')) if (ids.has(n.name())) drawn.add(n.name());
+    return { total: ids.size, drawn: drawn.size };
+  });
+
+test('Visning: bocka ur Inredning döljer all inredning med ett klick, sedan bara golvmönstren', async ({ page }) => {
+  await openDemoPlanner(page);
+  const picker = page.getByTestId('sheet-picker');
+  const before = await drawnObjects(page);
+  expect(before.drawn).toBeGreaterThan(0);
+
+  await page.getByTestId('view-settings-trigger').click();
+  const furnishing = page.getByTestId('plan-layer-group-furnishing');
+  await expect(furnishing).toHaveAttribute('aria-checked', 'true');
+  await furnishing.click();
+  await expect(furnishing).toHaveAttribute('aria-checked', 'false');
+  // Kitchen, bathroom and furniture: none is drawn now (the lamps belong to El & tak).
+  await expect.poll(async () => (await drawnObjects(page)).drawn).toBe(0);
+  await expect(picker).toContainText('Eget urval');
+
+  // Golv down to its patterns only: the group says how much of it is on.
+  await page.getByTestId('plan-layer-group-floor').click();
+  await expect(page.getByTestId('plan-layer-group-floor')).toHaveAttribute('aria-checked', 'false');
+  await page.getByTestId('plan-layer-expand-floor').click();
+  await page.getByTestId('plan-layer-detail-floorPatterns').click();
+  await expect(page.getByTestId('plan-layer-detail-floorPatterns')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('plan-layer-detail-floorColour')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('plan-layer-count-floor')).toHaveText('1 av 5');
+  await expect(page.getByTestId('floor-legend')).toBeHidden();
+
+  // A sheet is still one tap, and it puts everything back the way it says.
+  await page.keyboard.press('Escape');
+  await pick(page, 'all');
+  await expect(picker).toContainText('Visa: Allt');
+  await expect.poll(async () => (await drawnObjects(page)).drawn).toBe(before.drawn);
 });

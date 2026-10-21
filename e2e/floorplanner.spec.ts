@@ -1038,14 +1038,19 @@ test.describe('Floor planner v2', () => {
     });
     expect(stamped).toBe('herringbone');
 
-    // View settings: patterns toggle exists and flips off
+    // View settings: Golvmönster is a detail under Golv and flips off on its own
     await page.getByTestId('view-settings-trigger').click();
-    await page.locator('#v2-show-patterns').click();
-    await expect(page.locator('#v2-show-patterns')).toHaveAttribute('data-state', 'unchecked');
+    await page.getByTestId('plan-layer-expand-floor').click();
+    const patterns = page.getByTestId('plan-layer-detail-floorPatterns');
+    await patterns.click();
+    await expect(patterns).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByTestId('plan-layer-group-floor')).toHaveAttribute('aria-checked', 'mixed');
 
-    // Surfaces master toggle hides the pattern toggle entirely
-    await page.locator('#v2-show-surfaces').click();
-    await expect(page.locator('#v2-show-patterns')).toHaveCount(0);
+    // A half group's tick hides the rest first; the next click brings the whole floor back
+    await page.getByTestId('plan-layer-group-floor').click();
+    await expect(page.getByTestId('plan-layer-group-floor')).toHaveAttribute('aria-checked', 'false');
+    await page.getByTestId('plan-layer-group-floor').click();
+    await expect(patterns).toHaveAttribute('aria-checked', 'true');
   });
 
   test('object colour code from Objektdetaljer lands in metadata as the finish line', async ({ page }) => {
