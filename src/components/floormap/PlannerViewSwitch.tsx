@@ -86,7 +86,7 @@ export const PlannerViewSwitch = () => {
     if (viewMode === "elevation") return;
     const target = wallTarget(lastWallRef.current);
     if (!target) {
-      toast(t("floormap.viewWallNeedsTarget"));
+      toast(t("floormap.viewWallNeedsTarget"), { duration: 6000 });
       return;
     }
     useEditorUiStore.getState().setElevationRequest(target);
