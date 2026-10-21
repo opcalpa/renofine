@@ -887,7 +887,7 @@ frågekortet: "Det här är inget rum" + stängs när rummet raderas · importva
 rum" (skrivet: `planner-merge-rooms-2026-10-20`). Rumsväxningen ho06/ho07 (Klk/Bad, K/F) är nästa kort efter det, och tar troligen ho07 över ±1.
 ---
 id: library-stairs-and-recurring-objects-2026-10-19
-status: doing
+status: partial
 priority: P1
 tags: [floorplanner, bibliotek, objekt, byggdel, pelare-basal, pelare-visuell, carl-request, fable-beslut]
 created: 2026-10-19
@@ -971,6 +971,24 @@ rökkanal (grammatikens fyllning `cut`). D köksö: fristående underskåp går 
 `planner-stairs` 2/2, unit 519/519, golden 47/47 på agentens port (main + grenen). Omdömesmodellen dömde skärmbilderna
 (`Design/Granskning/2026-10-21-vag-1/D-*`): håller. Blind granskning: agenten tappade kontexten och kunde inte bekräfta sin;
 görs i den samlade blinda granskningen efter våg 1. **Kvar:** L/U-form, importkopplingen (E), bastulave/panna (D).
+**L/U hel, snubbelstegen, bastulaven KLARA 21 okt natt (våg 3b, agent B, mergad):** planen hade två lopp med vilplan/kilsteg,
+gånglinje, snitt och streckad övre del (snittlinjen flyttad från tvärs över en kil till sista raka steget); väggvyn projicerar
+stegen (lopp längs väggen = sågtand, lopp mot betraktaren = sättsteg, klipps vid väggens ändar); 3D: luft under loppen (varje
+steg tre steghöjder djupt, inte pelare från golvet), vilplanet 200 mm platta, hårfin handledare 900 mm över stegen på öppna
+sidan runt svängen med stolpar (bara L/U; rak vet inte sin öppna sida, spiral inget). Panelen "15 steg à 180 mm" för alla
+sorter, vilplanet räknas inte, stegdjupet mäts på raka stegen (U sa 444 och "bekväm"). **L-standardmått ändrade** 2 350 →
+2 750 (vilplan) och 2 500 (svängd): 2 350 gav 193 mm stegdjup. Placering: trappan läggs längs rummets långa sida innanför
+väggarna (klick och släpp, `stairPlacement` unit 5), raden säger "· går genom en vägg" med varning; ny rad Sort (Rak / L
+vilplan / L svängd / U / Spiral) byter på plats med sortens mått, våningshöjden behålls; verktygsraden står kvar under musen
+efter Rotera (`FloatingSelectionToolbar`, e2e röd utan fixen). Bastulaven två nivåer i 3D (`saunaBench` unit 2), VVB var
+redan rätt. e2e `planner-stairs` 3/3 (härdat: klick efter Escape), golden 47/47. **Öppet (omdömet):** våningshöjd 2 700 mot
+tak 2 400 ⇒ trappan går genom taket i väggvy och 3D (följa rummets takhöjd + bjälklag, eller streckat ovanför?); ingen sort
+får plats i demots 1 100-hall (föreslå sort/plats, och "går genom en vägg" i Se över ritningen?); Bredd/Djup följer objektets
+axlar så Djup ändrar synlig bredd på roterad trappa ("Längd"/"Bredd" om loppet?); räcke på rak trappa behöver veta väggen;
+Vägg-knappen öppnar inget med trappan markerad; dra från biblioteket hängde granskarens webbläsare. **Kvar:** importkopplingen
+E del 2 bildvägen, bjälklagsöppningen på planet ovan.
+👤 En L- eller U-trappa ser ut som trappa i alla tre vyer, hamnar längs hallen innanför väggarna, säger till om den går genom
+en vägg, och under Sort byter du trappa på samma ställe.
 
 ---
 id: picture-import-hand-sketches-2026-10-19
@@ -15767,7 +15785,7 @@ Ej gjort: klick på skivan i PLANEN (den ligger över skåpen och tar inte klick
 
 ---
 id: diy-object-is-a-board
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, kitchen, pelare-smart, pelare-basal, fable-beslut]
 created: 2026-10-15
@@ -15806,6 +15824,18 @@ Vakt: unit `boards.test.ts`; e2e `planner-board.spec.ts` (plywood ⇒ 18, 7 mm s
 750 hög kropp (standardmåtten ändrades inte för att inte krympa befintliga ritningar; borde sätta 18 vid ritning).
 
 **Kö B 2026-10-15 (arbetshästen):** "Skiva, rita formen" ger nu en 18 mm skiva (1bfc2ae0; redan ritade ändras inte). Tillbaka till todo med en sak kvar: hålen ritas inte i plan/väggvy/3D (bara data + kaplista).
+**Hålen RITAS, kortet KLART 21 okt natt (våg 3b, agent B, mergad):** planen: på en liggande skiva hårfin cirkel/rektangel med
+centrumkryss och mått (ø80, 200 × 120), hylla över snittet streckad, stående skiva streckade linjer på kanten; väggvyn: skiva på
+kant visar hålet i fronten med mått, 18 mm hylla en centrumlinje genom kanten med "ø40" (kvar även när hyllan är för tunn för
+annan detalj); 3D: genomgående hål, runt eller rektangulärt; gäller även ritad kontur, hål utanför skivan skärs inte. Hålen
+följer med genom `GrammarContext.board` (satt i `objectGrammarContext`), ny prim `note` för måttext och flaggan `mark` för det
+som ska synas på tunna objekt. "Från kanten" mäts från framkanten på liggande skiva/hylla och från överkanten på en skiva på
+kant. Sökning: plywood/MDF/spånskiva hittar Skiva och Hylla. Blind granskning nådde målet (kaplista "1 × 800 × 250 × 18 mm
+plywood · hål ø40 vid 400/200"); rättat: hålet syntes knappt, "plywood" gav inget. **Öppet:** hyllan läggs vänd bort från
+väggen och blir "Befintligt" (ska platsbyggt vara "Nytt" och snäppa mot väggen?); panelens fält visade "80" för 800;
+scrollhjulet panorerar i st f zoomar (i väggvyn?). e2e `planner-board` 3/3.
+👤 Ett hål du lägger i en skiva syns där du tittar: kryss och mått i planen, på fronten eller genom hyllans kant i väggvyn, och
+som ett riktigt hål i 3D.
 
 ---
 id: cabinet-front-as-rows
