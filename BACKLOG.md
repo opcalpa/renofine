@@ -16282,7 +16282,7 @@ Unit `balconyDoor.test.ts` (+2). **Bladtyp:** ritningen visar inget blad, så d�
 
 ---
 id: object-host-ceiling-and-bath
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, objekt, väggvy, 3d, pelare-smart, pelare-basal]
 created: 2026-10-15
@@ -16294,6 +16294,28 @@ och fronten som lämnar plats (`GrammarContext.cutouts`) finns. Kvar: (1) `host.
 sänkt tak hänger i taket och följer det (`ceiling-objects-hang-from-ceiling` ritar dem redan från taklinjen, men utan
 relation); (2) tvättställ nedsänkt i kommodens skiva (urtag uppifrån, inte i fronten); (3) lampor på spegeln. Vakt:
 `objectHost`-unit + `planner-object-host` e2e utökad.
+**KLART 22 okt natt (våg 3c, agent B, mergad):** (1) taket som värd räknas fram ur var objektet står (rummets takhöjd, inte
+scenens högsta vägg; lagras inte så inget blir inaktuellt), följer med när rummet flyttas i samma ångra-steg (nytt pass i
+executorn före värdpasset, `editor/objects/ceilingHost.ts`); nytt objekt **Sänkt tak** (hänger sin höjd ned, takets kulör,
+downlights i det blir dess barn och följer det; lagras som värd av typen object); Objektdetaljer "Sitter i · Taket i Badrum ·
+2 700" (`HostRow`). (2) nya **Kommod med tvättställ** (600) och **Dubbel kommod med två tvättställ** (1 200), 400 över golvet,
+skivan 850, kommer med **Nedsänkt tvättställ** 40 mm in från fronten via `builtIn` (`count`, `frontSetbackMM`, `atWall`);
+planen visar skålen i skivan, väggvyn kanten och kranen, 3D hål i skivan och nedsänkt skål. (3) vägglampa eller ny
+**Spegellampa** (list, `strip` i `lightRules`) inom 300 mm över spegeln blir spegelns barn (`reachAboveMM`); vägghängd WC
+kommer med spolplattan 1 000 upp och plattan följer WC:n (den som redan satt en platta får två: öppet). (4) **Våtrummets
+objekt får form i 3D** (`3d/utils/wetRoomForms.ts` ren data, `3d/scene/WetRoomMesh.tsx`): badkar med rundat inre (inbyggt med
+kakelfront och lucka), tvättställ som skål med kran, WC skål på ram med sits (golvstående med cistern), dusch som bricka med
+golvbrunn bakom glas med stång och huvud, handdukstork stegar på konsoler, duschset, takdusch, spegel med glas, belyst spegel
+med ljuslist. Unit `ceilingHost` 3, `wetRoomHost` 6, e2e `planner-object-host` +2, ny `planner-bathroom-3d` (18 objekt, alla
+värdar, inga sidfel). Blind granskning: allt hittades via sökningen, badkar och kommod kändes igen, spegeln var "en whiteboard"
+(rättad). **Öppet:** downlights svävar när taket är dolt uppifrån (dölja, tona, takprick?); vanligt Handfat på kommod blir
+skål ovanpå, inte nedsänkt; duschens sidoglas; rumstypen Badrum kunde ge våtrumsgolv som standard (granskaren saknade kakel).
+**Utanför kortet (granskaren):** 3D-kameran vrider kring en punkt långt från modellen, dubbelklick markerar vägg i st f
+centrerar, drag genom vägg flyttade kommoden bakom, Gå runt startar i vardagsrummet; `/demo` ger 404; nyritade objekt får
+fasen Befintligt i st f Nytt; panelerna täcker rummet.
+👤 Badrummet ser ut som ett badrum i 3D: kar, skålar med kranar, WC med sits, dusch bakom glas, handdukstork och spegel med
+glas. Kommoden kommer med nedsänkt tvättställ, lamporna hör ihop med spegeln, WC:n med sin spolplatta, och downlights sitter
+i rätt tak.
 
 ---
 id: object-library-3d-and-el-template
