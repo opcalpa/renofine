@@ -12,6 +12,16 @@ import { isWallFreeRoom } from '../geometry/roomGaps';
 
 const SELECT_COLOR = '#2563eb';
 
+/** A point on a rounded corner's arc (it turns less than 20°): a room that follows its walls shows no grip there. */
+function onBend(points: { x: number; y: number }[], i: number): boolean {
+  const n = points.length;
+  const a = points[(i - 1 + n) % n], p = points[i], b = points[(i + 1) % n];
+  const t1 = Math.atan2(p.y - a.y, p.x - a.x), t2 = Math.atan2(b.y - p.y, b.x - p.x);
+  let turn = Math.abs(t2 - t1);
+  if (turn > Math.PI) turn = 2 * Math.PI - turn;
+  return turn < (20 * Math.PI) / 180;
+}
+
 interface Props {
   shapes: FloorMapShape[];
   planId: string | null;
@@ -31,7 +41,8 @@ export const RoomVertexGrips: React.FC<Props> = ({ shapes, planId, selectedIds, 
       {rooms.flatMap((room) => {
         const free = isWallFreeRoom(room, shapes, planId);
         if (!free && !one) return [];
-        return ((room.coordinates as PolygonCoordinates)?.points ?? []).map((p, i) => (
+        const points = (room.coordinates as PolygonCoordinates)?.points ?? [];
+        return points.map((p, i) => (!free && onBend(points, i) ? null : (
           <Circle
             key={`${room.id}:v${i}`}
             name={`roomvertex:${room.id}:${i}`}
@@ -45,7 +56,7 @@ export const RoomVertexGrips: React.FC<Props> = ({ shapes, planId, selectedIds, 
             hitStrokeWidth={8 / zoom}
             perfectDrawEnabled={false}
           />
-        ));
+        )));
       })}
     </>
   );

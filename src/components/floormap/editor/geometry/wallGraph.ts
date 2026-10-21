@@ -10,6 +10,8 @@
 
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { mmToWorld } from '../core/units';
+import { faceArc, filletAt, floorRadius, wallCornerRadiusMM, type Fillet } from './wallCorners';
+import { roundPolygon } from './roundedCorners';
 
 export interface Point {
   x: number;
@@ -25,7 +27,10 @@ export interface Junction {
 
 export interface WallOutline {
   wallId: string;
-  /** Quad polygon in world coords: [startLeft, endLeft, endRight, startRight]. */
+  /**
+   * Polygon in world coords: a quad [startLeft, endRight, endLeft, startRight],
+   * with an arc in place of a corner point where the corner is rounded.
+   */
   points: Point[];
 }
 
@@ -51,6 +56,8 @@ export interface WallGraph {
   outlines: WallOutline[];
   /** Interior faces (closed wall loops) — the auto-detected rooms. */
   faces: Face[];
+  /** Rounded corners: where two walls meet in a bend instead of a sharp corner. */
+  fillets: Map<Junction, Fillet>;
 }
 
 const JUNCTION_MERGE_EPS = 0.5; // world units
@@ -74,6 +81,8 @@ interface WallSeg {
   halfWidth: number; // world units
   /** A shower wall or a half wall: drawn and joined like any wall, but it closes no room (wallKind 'partition'). */
   partition?: boolean;
+  /** Radius set on each end (world units, the inside of the bend, 0 = sharp); railings and room boundaries have none. */
+  radius?: { start: number; end: number };
 }
 
 /** The walls a room's loop may run along: all but partitions. */
@@ -388,7 +397,29 @@ function bridgeGaps(
   }
 }
 
-function detectFaces(wallJunctions: Junction[], walls: WallSeg[], bridgeReach = 0): Face[] {
+/** A face point's rounded corner, if one stands there: the bend and the room's radius in it. */
+type CornerAt = (p: Point) => Fillet | null;
+
+/** The room's floor follows a rounded corner as a concentric arc (wallCorners.floorRadius). */
+function roundInner(points: Point[], inner: Point[], halfWidths: number[], cornerAt: CornerAt | undefined): Point[] {
+  if (!cornerAt) return inner;
+  const n = points.length;
+  let any = false;
+  const radii = points.map((p, i) => {
+    const f = cornerAt(p);
+    if (!f) return 0;
+    const prev = points[(i - 1 + n) % n];
+    const next = points[(i + 1) % n];
+    // Faces are traced with positive signed area: a convex corner turns the same way.
+    const convex = (p.x - prev.x) * (next.y - p.y) - (p.y - prev.y) * (next.x - p.x) > 0;
+    const r = floorRadius(f, convex, (halfWidths[(i - 1 + n) % n] + halfWidths[i]) / 2);
+    if (r > 0) any = true;
+    return r;
+  });
+  return any ? roundPolygon(inner, radii) : inner;
+}
+
+function detectFaces(wallJunctions: Junction[], walls: WallSeg[], bridgeReach = 0, cornerAt?: CornerAt): Face[] {
   // Graph nodes = junctions plus X crossings; edges = walls between node indices.
   const crossings = crossingPoints(walls, wallJunctions).map(
     (at, i): Junction => ({ id: `x${i}`, at, ends: [] }),
@@ -513,7 +544,7 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[], bridgeReach = 
         x: points.reduce((s, p) => s + p.x, 0) / points.length,
         y: points.reduce((s, p) => s + p.y, 0) / points.length,
       };
-      const inner = insetPerEdge(points, keptHalfWidths);
+      const inner = roundInner(points, insetPerEdge(points, keptHalfWidths), keptHalfWidths, cornerAt);
       const bridged = polygonEdges.some((i) => edges[i].bridge);
       faces.push({ points, area, centroid, inner, innerArea: Math.abs(signedArea(inner)), ...(bridged ? { bridged } : {}) });
     }
@@ -533,9 +564,77 @@ function wallSegs(shapes: FloorMapShape[], planId: string | null): WallSeg[] {
         b: { x: c.x2, y: c.y2 },
         halfWidth: mmToWorld(s.thicknessMM ?? 100) / 2,
         ...(s.metadata?.wallKind === 'partition' ? { partition: true } : {}),
+        ...(s.metadata?.wallKind !== 'railing' && s.metadata?.wallKind !== 'boundary'
+          ? { radius: { start: mmToWorld(wallCornerRadiusMM(s, 'start')), end: mmToWorld(wallCornerRadiusMM(s, 'end')) } }
+          : {}),
       };
     })
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) > JUNCTION_MERGE_EPS);
+}
+
+const unitAway = (wall: WallSeg, end: 'start' | 'end'): Point => {
+  const a = outwardAngle(wall, end);
+  return { x: Math.cos(a), y: Math.sin(a) };
+};
+
+/**
+ * The rounded corners: a junction of exactly two walls (not a T, not a
+ * cross) where either end has a radius. A bend may use a whole wall, or half
+ * of it when the wall's other end is rounded too.
+ */
+function cornerFillets(junctions: Junction[], wallsById: Map<string, WallSeg>): Map<Junction, Fillet> {
+  const wanted = new Map<Junction, number>();
+  for (const j of junctions) {
+    if (j.ends.length !== 2) continue;
+    const [e1, e2] = j.ends;
+    const w1 = wallsById.get(e1.wallId), w2 = wallsById.get(e2.wallId);
+    // Either wall's radius rounds the corner; a railing or a room boundary is never round.
+    if (!w1?.radius || !w2?.radius || w1.id === w2.id) continue;
+    const r = Math.max(w1.radius[e1.end], w2.radius[e2.end]);
+    if (r > 0) wanted.set(j, r);
+  }
+  const roundedEnds = new Set([...wanted.keys()].flatMap((j) => j.ends.map((e) => `${e.wallId}:${e.end}`)));
+  const fillets = new Map<Junction, Fillet>();
+  for (const [j, r] of wanted) {
+    const [e1, e2] = j.ends;
+    const w1 = wallsById.get(e1.wallId)!, w2 = wallsById.get(e2.wallId)!;
+    const reach = ([[w1, e1.end], [w2, e2.end]] as const).map(([w, end]) => {
+      const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+      return roundedEnds.has(`${w.id}:${end === 'start' ? 'end' : 'start'}`) ? L / 2 : L;
+    }) as [number, number];
+    const f = filletAt(j.at, unitAway(w1, e1.end), unitAway(w2, e2.end), r, [w1.halfWidth, w2.halfWidth], reach);
+    if (f) fillets.set(j, f);
+  }
+  return fillets;
+}
+
+/**
+ * One end's two corner chains, each from the seam to where the face runs
+ * straight: the arc at a rounded corner, else the single mitred point.
+ */
+function endChains(
+  wall: WallSeg,
+  end: 'start' | 'end',
+  junction: Junction,
+  wallsById: Map<string, WallSeg>,
+  fillets: Map<Junction, Fillet>,
+): { left: Point[]; right: Point[] } {
+  const sharp = cornerPoints(wall, end, junction, wallsById);
+  const f = fillets.get(junction);
+  if (!f) return { left: [sharp.left], right: [sharp.right] };
+  const u = unitAway(wall, end);
+  return {
+    left: faceArc(f, u, wall.halfWidth) ?? [sharp.left],
+    right: faceArc(f, u, -wall.halfWidth) ?? [sharp.right],
+  };
+}
+
+/** The rounded corner standing at a face's point, if any (the room-detection graph welds less). */
+function cornerLookup(fillets: Map<Junction, Fillet>): CornerAt | undefined {
+  if (!fillets.size) return undefined;
+  const list = [...fillets.values()];
+  const weld = mmToWorld(WALL_WELD_MM);
+  return (p) => list.find((f) => Math.hypot(f.at.x - p.x, f.at.y - p.y) < weld) ?? null;
 }
 
 function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph {
@@ -548,22 +647,29 @@ function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph
       junctionByWallEnd.set(`${end.wallId}:${end.end}`, junction);
     }
   }
+  const fillets = cornerFillets(junctions, wallsById);
 
   const outlines: WallOutline[] = walls.map((wall) => {
     const startJ = junctionByWallEnd.get(`${wall.id}:start`)!;
     const endJ = junctionByWallEnd.get(`${wall.id}:end`)!;
-    const start = cornerPoints(wall, 'start', startJ, wallsById);
-    const end = cornerPoints(wall, 'end', endJ, wallsById);
-    // Wind the quad consistently: start.left/right are relative to the
-    // outward-from-start direction; end corners are relative to the opposite
-    // direction, so end.left pairs with start.right.
+    const start = endChains(wall, 'start', startJ, wallsById, fillets);
+    const end = endChains(wall, 'end', endJ, wallsById, fillets);
+    // Wind consistently: start.left/right are relative to the outward-from-start
+    // direction; end corners to the opposite direction, so end.right continues
+    // start.left's face. Each chain runs seam → straight face.
     return {
       wallId: wall.id,
-      points: [start.left, end.right, end.left, start.right],
+      points: [...start.left, ...[...end.right].reverse(), ...end.left, ...[...start.right].reverse()],
     };
   });
 
-  return { junctions, junctionByWallEnd, outlines, faces: detectFaces(buildJunctions(loopWalls(walls)), loopWalls(walls)) };
+  return {
+    junctions,
+    junctionByWallEnd,
+    outlines,
+    faces: detectFaces(buildJunctions(loopWalls(walls)), loopWalls(walls), 0, cornerLookup(fillets)),
+    fillets,
+  };
 }
 
 /** How wide a gap a loop may be closed over to keep a room following its walls. */
@@ -580,7 +686,8 @@ let bridgedCache: { shapes: FloorMapShape[]; planId: string | null; faces: Face[
 export function getBridgedFaces(shapes: FloorMapShape[], planId: string | null): Face[] {
   if (bridgedCache && bridgedCache.shapes === shapes && bridgedCache.planId === planId) return bridgedCache.faces;
   const walls = wallSegs(shapes, planId);
-  const faces = detectFaces(buildJunctions(loopWalls(walls)), loopWalls(walls), mmToWorld(BRIDGE_GAP_MM));
+  const fillets = getWallGraph(shapes, planId).fillets;
+  const faces = detectFaces(buildJunctions(loopWalls(walls)), loopWalls(walls), mmToWorld(BRIDGE_GAP_MM), cornerLookup(fillets));
   bridgedCache = { shapes, planId, faces };
   return faces;
 }

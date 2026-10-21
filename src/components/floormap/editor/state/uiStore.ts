@@ -86,6 +86,8 @@ interface EditorUiState {
   wallDetailsId: string | null;
   /** The face the wall view was looking at when it opened Väggdetaljer: listed first, marked. */
   wallDetailsSide: 'front' | 'back' | null;
+  /** The corner whose grip was clicked on the plan: Väggdetaljer opens "Rundat hörn" with it picked (`at` = when). */
+  wallDetailsCorner: { end: 'start' | 'end'; at: number } | null;
   /** Room whose Golvdetaljer panel is open (dblclick on a room). */
   roomPanelId: string | null;
   /** Door or window whose Öppningsdetaljer panel is open (dblclick on an opening). */
@@ -180,6 +182,8 @@ interface EditorUiState {
   setLinkingSwitchId: (id: string | null) => void;
   setLinkingLightId: (id: string | null) => void;
   setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null) => void;
+  /** Väggdetaljer for `id` with "Rundat hörn" open on that end's corner. */
+  openWallCorner: (id: string, end: 'start' | 'end') => void;
   setRoomPanelId: (id: string | null, zoneId?: string | null) => void;
   setOpeningDetailsId: (id: string | null) => void;
   setMultiDetailsOpen: (open: boolean) => void;
@@ -241,6 +245,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   linkingLightId: null,
   wallDetailsId: null,
   wallDetailsSide: null,
+  wallDetailsCorner: null,
   roomPanelId: null,
   openingDetailsId: null,
   multiDetailsOpen: false,
@@ -293,9 +298,11 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setWallDetailsId: (id, side = null) =>
     set((s) =>
       id
-        ? { wallDetailsId: id, wallDetailsSide: side, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }
-        : { wallDetailsId: null, wallDetailsSide: null, objectDetailsId: s.objectDetailsId }
+        ? { wallDetailsId: id, wallDetailsSide: side, wallDetailsCorner: null, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }
+        : { wallDetailsId: null, wallDetailsSide: null, wallDetailsCorner: null, objectDetailsId: s.objectDetailsId }
     ),
+  openWallCorner: (id, end) =>
+    set({ wallDetailsId: id, wallDetailsSide: null, wallDetailsCorner: { end, at: Date.now() }, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }),
   setRoomPanelId: (id, zoneId = null) =>
     set(id ? { roomPanelId: id, roomPanelZoneId: zoneId, objectDetailsId: null, wallDetailsId: null, openingDetailsId: null, worktopDetailsIds: null } : { roomPanelId: null, roomPanelZoneId: null }),
   setMultiDetailsOpen: (open) =>

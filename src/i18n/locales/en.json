@@ -10289,5 +10289,21 @@
     "legendExisting": "stays",
     "legendDemolish": "dashed: torn out",
     "legendNew": "black: built new"
+  },
+  "wallCorner": {
+    "row": "Rounded corner",
+    "value": "{{mm}} mm",
+    "none": "sharp",
+    "corner": "The corner at the wall's {{which}}",
+    "start": "start",
+    "end": "end",
+    "helpTwo": "Click the corners to round. The radius is measured on the inside of the bend, and the floor follows.",
+    "help": "The radius is measured on the inside of the bend, and the floor follows. 0 makes the corner sharp again.",
+    "radius": "Radius",
+    "undo": "Round corner",
+    "readout": "Rounded corner {{mm}} mm",
+    "readoutSharp": "Sharp corner",
+    "gripHint": "Drag into the corner to round it, click to type the size",
+    "gripHintRound": "Rounded corner {{mm}} mm. Drag to change, click to type the size"
   }
 }

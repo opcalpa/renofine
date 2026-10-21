@@ -37,7 +37,7 @@ export function useOpenRow(resetKey: unknown, initial: string | null = null) {
   initialRef.current = initial;
   useEffect(() => setOpenId(initialRef.current), [resetKey]);
   const toggle = (id: string) => setOpenId((cur) => (cur === id ? null : id));
-  return { openId, toggle };
+  return { openId, toggle, setOpenId };
 }
 
 /** A heading over a few rows ("Mot Kök", "Golvet"); no frame of its own. */

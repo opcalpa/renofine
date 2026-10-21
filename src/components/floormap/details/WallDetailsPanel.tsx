@@ -26,6 +26,7 @@ import { PaintPicker } from './PaintPicker';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { SiblingOfferBar } from './SiblingOfferBar';
 import { PhaseRow } from './PhaseRow';
+import { WallCornerRow } from './WallCornerRow';
 import { wallBandOffer, wallHeightOffer, wallPaintOffer, type Compass, type SiblingOffer } from '../utils/siblings';
 
 
@@ -70,7 +71,12 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
 
   useSidePanel(!!wall);
   // From the wall view ("Ange ytskikt"), the paint of the face you look at opens at once.
-  const { openId, toggle } = useOpenRow(id, viewedSide ? `wall-${viewedSide}-paint` : null);
+  const { openId, toggle, setOpenId } = useOpenRow(id, viewedSide ? `wall-${viewedSide}-paint` : null);
+  // A click on a corner's grip on the plan opens "Rundat hörn" with that corner picked.
+  const cornerRequest = useEditorUiStore((s) => s.wallDetailsCorner);
+  useEffect(() => {
+    if (cornerRequest) setOpenId('wall-corner');
+  }, [cornerRequest, id]);
 
   useEffect(() => {
     if (!id) return;
@@ -217,6 +223,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             </div>
             {offer?.anchor === 'height' && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           </Row>
+          <WallCornerRow wall={wall} disabled={disabled} open={openId === 'wall-corner'} onToggle={toggle} />
           <PhaseRow shapes={[wall]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         </div>
 

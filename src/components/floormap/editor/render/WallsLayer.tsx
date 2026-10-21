@@ -25,6 +25,7 @@ import { runFaces, type DimensionReference } from '../geometry/faceLength';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { PHASE_STYLE, shownPhase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
+import { CORNER_GRIP_GAP_PX, wallCornerTargets } from '../geometry/wallCornerTargets';
 
 interface WallsLayerProps {
   shapes: FloorMapShape[];
@@ -310,6 +311,47 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             );
           });
         })()}
+
+      {/* Rundat hörn: a small grip just inside each corner of a single selected wall, where
+          exactly one other wall meets it. Drag it into the bend to round the corner; a click
+          opens the radius in Väggdetaljer. */}
+      {selectedIds.length === 1 &&
+        wallById.has(selectedIds[0]) &&
+        wallCornerTargets(shapes, planId, selectedIds[0]).map((c) => {
+          const d = c.insideReach + CORNER_GRIP_GAP_PX / zoom;
+          return (
+            <Rect
+              key={`cornergrip-${c.end}`}
+              name={`cornerradius:${selectedIds[0]}:${c.end}`}
+              x={c.at.x + c.bisector.x * d}
+              y={c.at.y + c.bisector.y * d}
+              width={8 / zoom}
+              height={8 / zoom}
+              offsetX={4 / zoom}
+              offsetY={4 / zoom}
+              rotation={45}
+              fill={c.radiusMM > 0 ? '#2563eb' : '#ffffff'}
+              stroke="#2563eb"
+              strokeWidth={1.5 / zoom}
+              hitStrokeWidth={8 / zoom}
+              perfectDrawEnabled={false}
+              onMouseEnter={(ev) => {
+                const container = ev.target.getStage()?.container();
+                if (!container) return;
+                container.style.cursor = 'move';
+                container.title = c.radiusMM > 0
+                  ? t('wallCorner.gripHintRound', 'Rundat hörn {{mm}} mm. Dra för att ändra, klicka för att skriva måttet', { mm: c.radiusMM.toLocaleString('sv-SE') })
+                  : t('wallCorner.gripHint', 'Dra in i hörnet för att runda det, klicka för att skriva måttet');
+              }}
+              onMouseLeave={(ev) => {
+                const container = ev.target.getStage()?.container();
+                if (!container) return;
+                container.style.cursor = '';
+                container.title = '';
+              }}
+            />
+          );
+        })}
 
       {/* A plus beyond each FREE end of a single selected wall: click to draw on
           from there. Outside the end, so it never sits on the end grip (inside)

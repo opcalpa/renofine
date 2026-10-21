@@ -10289,5 +10289,21 @@
     "legendExisting": "står kvar",
     "legendDemolish": "streckat: tas bort",
     "legendNew": "svart: byggs nytt"
+  },
+  "wallCorner": {
+    "row": "Rundat hörn",
+    "value": "{{mm}} mm",
+    "none": "skarpt",
+    "corner": "Hörnet vid väggens {{which}}",
+    "start": "början",
+    "end": "slut",
+    "helpTwo": "Klicka på hörnen som ska rundas. Radien mäts på insidan av böjen, och golvet följer med.",
+    "help": "Radien mäts på insidan av böjen, och golvet följer med. 0 gör hörnet skarpt igen.",
+    "radius": "Radie",
+    "undo": "Runda hörn",
+    "readout": "Rundat hörn {{mm}} mm",
+    "readoutSharp": "Skarpt hörn",
+    "gripHint": "Dra in i hörnet för att runda det, klicka för att skriva måttet",
+    "gripHintRound": "Rundat hörn {{mm}} mm. Dra för att ändra, klicka för att skriva måttet"
   }
 }
