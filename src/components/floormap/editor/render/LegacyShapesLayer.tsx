@@ -9,6 +9,8 @@
 
 import React from 'react';
 import { Line, Rect, Circle, Text, Image as KonvaImage, Group } from 'react-konva';
+import { usePlanPhasing } from '../phaseState';
+import { PHASE_STYLE } from '../phase';
 import useImage from 'use-image';
 import { useTranslation } from 'react-i18next';
 import { floorLook, HEATING_STROKE } from '../../utils/floorLegend';
@@ -565,6 +567,8 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
   roomLabels,
 }) => {
   const selected = new Set(selectedIds);
+  // Fasning shown: the floors at a third of their strength, so the walls' and objects' lines carry the drawing.
+  const phasing = usePlanPhasing();
   const visible = shapes
     .filter((s) => s.type !== 'wall')
     // Library objects render properly in ObjectsLayer
@@ -598,8 +602,24 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
       {visible
         .filter((s) => s.type === 'image')
         .map((shape) => <BackgroundImage key={shape.id} shape={shape} isSelected={selected.has(shape.id)} zoom={zoom} />)}
-      {rooms.map((shape) => roomMark(shape, 'floor'))}
-      <PlanZones rooms={rooms} zoom={zoom} showSurfaces={showSurfaces} showPatterns={showPatterns} />
+      {/* ...on white paper, so the grid does not show through the faded floors. */}
+      {phasing &&
+        rooms
+          .filter((r) => roomRules(roomTypeOf(r).type).area !== 'outdoor')
+          .map((r) => (
+            <Line
+              key={`paper:${r.id}`}
+              points={((r.coordinates as PolygonCoordinates).points ?? []).flatMap((p) => [p.x, p.y])}
+              closed
+              fill="#ffffff"
+              listening={false}
+              perfectDrawEnabled={false}
+            />
+          ))}
+      <Group name="plan-floors" opacity={phasing ? PHASE_STYLE.roomFillStrength : 1}>
+        {rooms.map((shape) => roomMark(shape, 'floor'))}
+        <PlanZones rooms={rooms} zoom={zoom} showSurfaces={showSurfaces} showPatterns={showPatterns} />
+      </Group>
       {rooms.map((shape) => roomMark(shape, 'marks'))}
       {visible
         .filter((s) => s.type !== 'image' && s.type !== 'room')

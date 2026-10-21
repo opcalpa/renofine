@@ -96,4 +96,6 @@ export const PHASE_STYLE = {
   newPartitionFill: '#6b7280',
   /** Nytt: an object's or an opening's lines this much heavier. */
   newLineScale: 1.6,
+  /** The rooms' floors (colour, pattern, zones) at this share of their strength while fasning is shown. */
+  roomFillStrength: 0.3,
 } as const;
