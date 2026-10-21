@@ -42,6 +42,7 @@ import { WallsLayer } from './render/WallsLayer';
 import { roomLabelPlacements } from './render/roomLabels';
 import { planObjectBoxes } from './geometry/dimensionLabels';
 import { DimensionChainLayer } from './render/DimensionChainLayer';
+import { HIDE_KEYS } from './planLayers';
 import { LegacyShapesLayer } from './render/LegacyShapesLayer';
 import { RoomVertexGrips } from './render/RoomVertexGrips';
 import { RoomSelectionOutline } from './render/RoomSelectionOutline';
@@ -704,6 +705,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             showAreaLabels={projectSettings.showAreaLabels}
             showSurfaces={!projectSettings.hiddenObjectCategories.includes('surface')}
             showPatterns={projectSettings.showSurfacePatterns}
+            showZones={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.floorZones)}
+            showHeating={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.floorHeating)}
           />
           <WallsLayer
             shapes={shapes}
@@ -734,13 +737,13 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         </Layer>
         <Layer listening={false}>
           <ImportPreviewLayer zoom={viewState.zoom} />
-          <DimensionChainLayer
+          {!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.dimensionChains) && <DimensionChainLayer
             shapes={shapes}
             planId={currentPlanId}
             selectedIds={selectedShapeIds}
             zoom={viewState.zoom}
             dimensionReference={projectSettings.dimensionReference}
-          />
+          />}
           <OverlayLayer zoom={viewState.zoom} />
         </Layer>
       </Stage>

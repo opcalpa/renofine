@@ -37,7 +37,10 @@ export const SheetPicker = () => {
         {SHEETS.map((sheet) => (
           <DropdownMenuItem
             key={sheet.id}
-            onClick={() => useFloorMapStore.getState().setProjectSettings(sheetSettings(sheet))}
+            onClick={() => {
+              const store = useFloorMapStore.getState();
+              store.setProjectSettings(sheetSettings(sheet, store.projectSettings.hiddenObjectCategories));
+            }}
             className="flex cursor-pointer items-start gap-2 py-2"
             data-testid={`sheet-${sheet.id}`}
           >

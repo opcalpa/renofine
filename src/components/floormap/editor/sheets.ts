@@ -1,24 +1,26 @@
 /**
  * Blad: one plan, read by different trades (Jossi's seven sheets are one
  * drawing with a layer per trade — docs/ritningar-som-lager-2026-10.md §2).
- * A sheet is NOT a new data model: it is a named preset over the view
- * switches that already exist, plus the legend that comes with them.
+ * A sheet is NOT a new data model: it is a named preset over the register in
+ * `planLayers.ts`. It names the details it turns off; the keys and switches
+ * follow from the register, plus the legend that comes with them.
  *
  * The sheet shown as active is the one the current switches match, never a
  * separate state: flip a switch by hand and the picker says "Eget urval", so
  * "why don't I see the floor heating?" always has an answer in this table.
- * Mått (wall dimensions) and Ytmönster stay switches of their own (Carl
- * 2026-10-13); the room sheet (plan + wall views for one room) comes later.
+ * Mått and Rityta are never on a sheet (Carl 2026-10-13); the room sheet
+ * (plan + wall views for one room) comes later.
  */
 
 import type { ProjectSettings } from '../store';
+import { OFF_SHEET_KEYS, planGroup, presetOf, type PlanDetailId } from './planLayers';
 
 export type SheetId = 'all' | 'plan' | 'floor' | 'electrical';
 
-/** Object-library categories, plus 'surface' — the floor finishes on rooms. */
-const ELECTRICAL = ['electrical', 'lighting'];
-const LOOSE_FURNITURE = ['furniture'];
-const SURFACES = 'surface';
+const FLOOR_GROUP: PlanDetailId[] = planGroup('floor').details.map((d) => d.id);
+const ELECTRICAL_GROUP: PlanDetailId[] = planGroup('electrical').details.map((d) => d.id);
+/** The categories the El & tak sheet is about (the El & tak group's keys). */
+const ELECTRICAL = presetOf(ELECTRICAL_GROUP).hidden;
 
 export interface Sheet {
   id: SheetId;
@@ -27,10 +29,12 @@ export interface Sheet {
   /** What the sheet is for, one line in the picker. */
   hintKey: string;
   hintFallback: string;
-  /** Exactly the categories hidden on this sheet ('surface' = floor finishes). */
+  /** The details of `planLayers.ts` the sheet turns off; every other sheet-scoped detail is on. */
+  hiddenDetails: PlanDetailId[];
+  /** Exactly the keys hidden on this sheet, read from the register. */
   hidden: string[];
-  /** Floor patterns; undefined = the sheet leaves the Ytmönster switch as it is. */
-  patterns?: boolean;
+  /** Floor patterns on this sheet. */
+  patterns: boolean;
   /**
    * The categories the sheet is about. Every other object is drawn faint and
    * can't be clicked: the way an electrical drawing keeps the furniture as a
@@ -39,58 +43,57 @@ export interface Sheet {
   focus?: string[];
 }
 
+const sheet = (s: Omit<Sheet, 'hidden' | 'patterns'>): Sheet => ({ ...s, ...presetOf(s.hiddenDetails) });
+
 export const SHEETS: Sheet[] = [
-  {
+  sheet({
     id: 'all',
     labelKey: 'sheets.all',
     fallback: 'Allt',
     hintKey: 'sheets.allHint',
     hintFallback: 'Allt på en gång, för att rita',
-    hidden: [],
-  },
-  {
+    hiddenDetails: [],
+  }),
+  sheet({
     id: 'plan',
     labelKey: 'sheets.plan',
     fallback: 'Planritning',
     hintKey: 'sheets.planHint',
     hintFallback: 'Väggar, öppningar, rum, inredning och möbler',
-    hidden: [SURFACES, ...ELECTRICAL],
-  },
-  {
+    hiddenDetails: [...FLOOR_GROUP, ...ELECTRICAL_GROUP],
+  }),
+  sheet({
     id: 'floor',
     labelKey: 'sheets.floor',
     fallback: 'Golv',
     hintKey: 'sheets.floorHint',
     hintFallback: 'Golv, zoner och golvvärme med teckenförklaring, utan möbler och el',
-    hidden: [...LOOSE_FURNITURE, ...ELECTRICAL],
-    patterns: true,
-  },
-  {
+    hiddenDetails: ['looseFurniture', ...ELECTRICAL_GROUP],
+  }),
+  sheet({
     id: 'electrical',
     labelKey: 'sheets.electrical',
     fallback: 'El & tak',
     hintKey: 'sheets.electricalHint',
     hintFallback: 'Uttag, brytare och belysning, med möblerna svagt i bakgrunden',
-    hidden: [SURFACES],
+    hiddenDetails: FLOOR_GROUP,
     focus: ELECTRICAL,
-  },
+  }),
 ];
 
+const onSheets = (keys: string[]) => keys.filter((k) => !OFF_SHEET_KEYS.includes(k));
 const sameSet = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
-/** The sheet the current switches are, or null for a hand-picked mix. */
+/** The sheet the current switches are, or null for a hand-picked mix. Mått and Rityta never count. */
 export function activeSheet(settings: Pick<ProjectSettings, 'hiddenObjectCategories' | 'showSurfacePatterns'>): Sheet | null {
-  return (
-    SHEETS.find(
-      (s) => sameSet(s.hidden, settings.hiddenObjectCategories) && (s.patterns === undefined || s.patterns === settings.showSurfacePatterns)
-    ) ?? null
-  );
+  const hidden = onSheets(settings.hiddenObjectCategories);
+  return SHEETS.find((s) => sameSet(s.hidden, hidden) && s.patterns === settings.showSurfacePatterns) ?? null;
 }
 
 /** The switches a sheet sets; everything else (grid, Mått, unit) stays as the user left it. */
-export function sheetSettings(sheet: Sheet): Partial<ProjectSettings> {
+export function sheetSettings(sheet: Sheet, currentHidden: string[] = []): Partial<ProjectSettings> {
   return {
-    hiddenObjectCategories: [...sheet.hidden],
-    ...(sheet.patterns === undefined ? {} : { showSurfacePatterns: sheet.patterns }),
+    hiddenObjectCategories: [...sheet.hidden, ...currentHidden.filter((k) => OFF_SHEET_KEYS.includes(k))],
+    showSurfacePatterns: sheet.patterns,
   };
 }

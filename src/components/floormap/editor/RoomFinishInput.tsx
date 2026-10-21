@@ -55,7 +55,7 @@ export const RoomFinishInput = ({ room }: { room: FloorMapShape }) => {
   const wallText = wallChip ? t(wallChip.labelKey, wallChip.fallback) : room.wallSurfaceColor;
   const surfacesShownMsg = t(
     'floormap.finish.surfacesShown',
-    '"Ytor & färg" är nu påslaget i Visa, så du ser golv och väggfärg på planen'
+    'Golvets färg syns nu igen på planen (Visning → Golv)'
   );
   const dbErrorMsg = t(
     'floormap.finish.roomSaveError',

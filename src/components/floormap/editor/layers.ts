@@ -16,7 +16,8 @@ import { displayRoomName } from '../utils/roomName';
 import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
-import { getShapeObjectCategory, getUnifiedObjectById } from '../objectLibrary';
+import { getUnifiedObjectById } from '../objectLibrary';
+import { MARK_KEYS, planCategory } from './planLayers';
 import { isBoundary } from '../utils/wallKind';
 import { WORK_CATEGORY_LABELS } from '@/lib/workCategories';
 import { execute } from './core/commands';
@@ -91,7 +92,7 @@ export function layerGroups(shapes: FloorMapShape[], planId: string | null, hidd
     if (s.type === 'image') drawings.push(s);
     else if (s.type === 'wall') boundaries.push(s);
     else {
-      const cat = getShapeObjectCategory(s);
+      const cat = planCategory(s);
       if (cat) byCategory.set(cat, [...(byCategory.get(cat) ?? []), s]);
       else marks.push(s);
     }
@@ -159,17 +160,17 @@ export function showEverything(): void {
   const ids = store.shapes.filter((s) => s.hidden && (!planId || !s.planId || s.planId === planId)).map((s) => s.id);
   setHidden(ids, false);
   for (const cat of store.projectSettings.hiddenObjectCategories) {
-    if (cat !== 'surface') store.toggleObjectCategory(cat);
+    if (cat !== 'surface' && !MARK_KEYS.includes(cat)) store.toggleObjectCategory(cat);
   }
 }
 
 /** How many things are hidden on the plan right now (shapes + whole categories). */
 export function hiddenCount(shapes: FloorMapShape[], planId: string | null, hiddenCategories: string[]): number {
-  const cats = new Set(hiddenCategories.filter((c) => c !== 'surface'));
+  const cats = new Set(hiddenCategories.filter((c) => c !== 'surface' && !MARK_KEYS.includes(c)));
   return shapes.filter((s) => {
     if (planId && s.planId && s.planId !== planId) return false;
     if (s.hidden) return true;
-    const cat = cats.size ? getShapeObjectCategory(s) : null;
+    const cat = cats.size ? planCategory(s) : null;
     return !!cat && cats.has(cat);
   }).length;
 }
