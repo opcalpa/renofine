@@ -21,7 +21,8 @@ import { getObjectDefinition } from '../../objectLibraryDefinitions';
 import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
 import { buildingOutline } from '../../objectLibrary/grammar/buildingRules';
 import { keepsDoors } from '../../editor/objects/cabinetDefaults';
-import { builtInto, hostCutouts } from '../../editor/objects/objectHost';
+import { basinsInTop, builtInto, hostCutouts, setIntoTop } from '../../editor/objects/objectHost';
+import { bowlOf } from './wetRoomForms';
 import { ceilingHostOf, ceilingLineMM, hangsBelowMM, isCeilingMounted, isLoweredCeiling } from '../../editor/objects/ceilingHost';
 import { ceilingColor } from '../../editor/geometry/roomSurfaces';
 import { roomDrawnMetrics } from '../../editor/sync/roomDrawnMetrics';
@@ -64,6 +65,33 @@ export interface SceneObject {
    * when it is in no room: the scene's top is used.
    */
   ceilingMM?: number;
+  /** Inset basins set into this unit's top (a vanity): each bowl's hole in its own frame, and how deep the top is cut, mm. */
+  basinsInTop?: { holes: { x: number; z: number; rx: number; rz: number }[]; cutMM: number };
+  /** An inset basin set into the top under it: its bowl goes this deep into the unit, mm. */
+  insetBowlMM?: number;
+}
+
+/** How deep a bowl goes into a vanity of this height, mm: a basin's depth, never through the unit. */
+const bowlDepthIn = (unitHeightMM: number) => Math.max(60, Math.min(150, unitHeightMM - 60));
+
+/** The holes a unit's top has for the inset basins in it, in the unit's frame. */
+function topHoles(shape: FloorMapShape, shapes: FloorMapShape[], heightMM: number): SceneObject['basinsInTop'] {
+  const basins = basinsInTop(shape, shapes);
+  if (!basins.length) return undefined;
+  const holes = basins.flatMap(({ child, at }) => {
+    const dims = objectDimensionsMM(child);
+    if (!dims) return [];
+    const bowl = bowlOf(dims.width, dims.depth);
+    return [{ x: at.alongMM + bowl.x, z: at.acrossMM + bowl.z, rx: bowl.rx, rz: bowl.rz }];
+  });
+  return holes.length ? { holes, cutMM: bowlDepthIn(heightMM) } : undefined;
+}
+
+/** An inset basin's bowl depth in the unit it is set into, or undefined. */
+function insetBowlOf(shape: FloorMapShape, shapes: FloorMapShape[]): number | undefined {
+  const set = setIntoTop(shape, shapes);
+  const h = set ? objectHeightMM(set.host) : null;
+  return h ? bowlDepthIn(h) : undefined;
 }
 
 /** The ceiling a ceiling fitting hangs from in the plan `shapes`, mm; undefined when it is in no room. */
@@ -151,9 +179,15 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
   const hostDepth = inside ? objectDimensionsMM(inside.host)?.depth : undefined;
   if (inside && hostDepth) {
     const rad = (objectPlacement(inside.host).rotation * Math.PI) / 180;
-    centerX -= inside.at.acrossMM * -Math.sin(rad);
-    centerY -= inside.at.acrossMM * Math.cos(rad);
-    depth = hostDepth + 2;
+    if (unified?.grammar?.kind === 'light') {
+      // A lamp on the mirror's glass stands on it, not inside it: out by the mirror's depth.
+      centerX += hostDepth * -Math.sin(rad);
+      centerY += hostDepth * Math.cos(rad);
+    } else {
+      centerX -= inside.at.acrossMM * -Math.sin(rad);
+      centerY -= inside.at.acrossMM * Math.cos(rad);
+      depth = hostDepth + 2;
+    }
   }
 
   const grammarCtx: GrammarContext = { ...objectGrammarContext(shape), bottomMM: bottom || 0, keepsDoors: keepsDoors(shape, shapes), cutouts: hostCutouts(shape, shapes) };
@@ -177,5 +211,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     plinthMM: footprint ? 0 : plinthUnderMM(unified?.grammar, height, grammarCtx),
     legsMM: footprint ? 0 : legsUnderMM(unified?.grammar, height, grammarCtx),
     ceilingMM,
+    basinsInTop: footprint ? undefined : topHoles(shape, shapes, height),
+    insetBowlMM: insetBowlOf(shape, shapes),
   };
 }
