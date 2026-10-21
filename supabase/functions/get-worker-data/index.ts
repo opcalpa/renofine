@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { signPayloadUrls } from "../_shared/fileUrl.ts";
+import { inWorldUnits } from "../_shared/shapeUnits.ts";
 import {
   extractWallInstructions,
   normalizeRoomPoints,
@@ -127,9 +128,10 @@ serve(async (req) => {
     // 5b. Fetch floor plan shapes for the project (rooms + images, for mini-map)
     const { data: floorShapes } = await sb
       .from("floor_map_shapes")
-      .select("id, shape_type, shape_data, room_id, color, stroke_color")
+      .select("id, shape_type, shape_data, room_id, color, stroke_color, schema_version")
       .eq("project_id", tokenRecord.project_id)
-      .in("shape_type", ["room", "image"]);
+      .in("shape_type", ["room", "image"])
+      .then(inWorldUnits);
 
     const floorPlanShapes = (floorShapes || [])
       .filter((s) => s.shape_type === "room")
@@ -250,8 +252,9 @@ serve(async (req) => {
       if (objShapeIds.length > 0) {
         const { data: objShapes } = await sb
           .from("floor_map_shapes")
-          .select("id, shape_data")
-          .in("id", objShapeIds);
+          .select("id, shape_data, schema_version")
+          .in("id", objShapeIds)
+          .then(inWorldUnits);
         for (const s of objShapes || []) {
           const sd = (s.shape_data as Record<string, unknown>) || {};
           const md = (sd.metadata || {}) as Record<string, unknown>;
@@ -308,9 +311,10 @@ serve(async (req) => {
     if (roomIds.length > 0) {
       const { data: extraShapes } = await sb
         .from("floor_map_shapes")
-        .select("id, shape_type, shape_data")
+        .select("id, shape_type, shape_data, schema_version")
         .eq("project_id", tokenRecord.project_id)
-        .in("shape_type", ["wall", "text"]);
+        .in("shape_type", ["wall", "text"])
+        .then(inWorldUnits);
 
       const wallRoom = resolveWallRooms(extraShapes || [], floorPlanShapes, roomIds as string[]);
       ({ wallSurfaces, wallNotes } = extractWallInstructions(extraShapes || [], wallRoom));

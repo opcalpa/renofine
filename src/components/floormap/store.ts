@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { FloorMapShape, FloorMapPlan, ViewMode, Tool, GridSettings, ViewState, SymbolType, ScaleSettings, ScalePreset, GridPreset, WallRelativePosition, WallObjectCategory, Position3D, Rotation3D, LineCoordinates } from './types';
+import { FloorMapShape, FloorMapPlan, ViewMode, Tool, GridSettings, ViewState, SymbolType, ScaleSettings, ScalePreset, GridPreset, WallRelativePosition, WallObjectCategory, LineCoordinates } from './types';
 import { Unit, Scale, getDefaultGridInterval } from './utils/formatting';
 import { snapObjectToWall, syncFromElevation, setObjectCategory as setObjectCategoryUtil } from './canvas/utils/viewSync';
 import { wallRelativeToWorld } from './canvas/utils/wallCoordinates';
@@ -284,10 +284,6 @@ interface FloorMapStore {
     }
   ) => void;
   setShapeObjectCategory: (shapeId: string, category: WallObjectCategory) => void;
-
-  // 3D View sync actions (for bidirectional 2D/3D editing)
-  updateObjectFrom3D: (shapeId: string, position3D: Position3D, rotation3D?: Rotation3D) => void;
-  updateObjectFrom2D: (shapeId: string, x: number, y: number, rotation?: number) => void;
 
   // Getters
   getSelectedShape: () => FloorMapShape | null;
@@ -905,136 +901,6 @@ export const useFloorMapStore = create<FloorMapStore>((set, get) => ({
     const newShapes = state.shapes.map(s => {
       if (s.id === shapeId) {
         return { ...s, ...updates };
-      }
-      return s;
-    });
-
-    const newHistory = state.history.slice(0, state.historyIndex + 1);
-    newHistory.push(JSON.parse(JSON.stringify(newShapes)));
-
-    return {
-      shapes: newShapes,
-      history: newHistory,
-      historyIndex: newHistory.length - 1,
-    };
-  }),
-
-  // ============================================================================
-  // 3D VIEW SYNC ACTIONS (Bidirectional 2D/3D Editing)
-  // ============================================================================
-
-  updateObjectFrom3D: (shapeId, position3D, rotation3D) => set((state) => {
-    const shape = state.shapes.find(s => s.id === shapeId);
-    if (!shape) return state;
-
-    // Update position3D
-    const newPosition3D = { ...position3D };
-
-    // If wall-attached, recalculate wallRelative
-    let newWallRelative = shape.wallRelative;
-    if (shape.wallRelative?.wallId) {
-      const wall = state.shapes.find(s => s.id === shape.wallRelative?.wallId);
-      if (wall) {
-        const wallCoords = wall.coordinates as LineCoordinates;
-        if (wallCoords && wallCoords.x1 !== undefined) {
-          // Calculate wall-relative position from world 3D position
-          const dx = wallCoords.x2 - wallCoords.x1;
-          const dy = wallCoords.y2 - wallCoords.y1;
-          const wallLength = Math.sqrt(dx * dx + dy * dy);
-          const wallAngle = Math.atan2(dy, dx);
-
-          // Project 3D position onto wall line
-          // Convert 3D Y (up) back to floor plan coordinates
-          const fpX = position3D.x;
-          const fpY = position3D.y; // In 3D, y is vertical, but we use position3D.y for floor plan Y
-
-          // Calculate distance from wall start along wall direction
-          const relX = fpX - wallCoords.x1;
-          const relY = fpY - wallCoords.y1;
-          const distanceFromWallStart = (relX * dx + relY * dy) / wallLength;
-
-          // Calculate perpendicular offset
-          const perpOffset = (-relX * dy + relY * dx) / wallLength;
-
-          newWallRelative = {
-            ...shape.wallRelative,
-            distanceFromWallStart,
-            perpendicularOffset: perpOffset,
-            elevationBottom: position3D.z,
-          };
-        }
-      }
-    }
-
-    // Update 2D placement metadata for sync
-    const newMetadata = {
-      ...shape.metadata,
-      placementX: position3D.x,
-      placementY: position3D.y,
-      rotation: rotation3D ? rotation3D.y * (180 / Math.PI) : shape.rotation,
-    };
-
-    const newShapes = state.shapes.map(s => {
-      if (s.id === shapeId) {
-        return {
-          ...s,
-          position3D: newPosition3D,
-          rotation3D,
-          wallRelative: newWallRelative,
-          metadata: newMetadata,
-          rotation: rotation3D ? rotation3D.y * (180 / Math.PI) : s.rotation,
-        };
-      }
-      return s;
-    });
-
-    const newHistory = state.history.slice(0, state.historyIndex + 1);
-    newHistory.push(JSON.parse(JSON.stringify(newShapes)));
-
-    return {
-      shapes: newShapes,
-      history: newHistory,
-      historyIndex: newHistory.length - 1,
-    };
-  }),
-
-  updateObjectFrom2D: (shapeId, x, y, rotation) => set((state) => {
-    const shape = state.shapes.find(s => s.id === shapeId);
-    if (!shape) return state;
-
-    // Calculate 3D position from 2D coordinates
-    const dims = shape.dimensions3D || { width: 500, height: 500, depth: 500 };
-    const elevation = shape.wallRelative?.elevationBottom || 0;
-
-    const newPosition3D: Position3D = {
-      x,
-      y,
-      z: elevation,
-    };
-
-    const newRotation3D: Rotation3D | undefined = rotation !== undefined ? {
-      x: 0,
-      y: rotation * (Math.PI / 180),
-      z: 0,
-    } : shape.rotation3D;
-
-    // Update metadata
-    const newMetadata = {
-      ...shape.metadata,
-      placementX: x,
-      placementY: y,
-      rotation,
-    };
-
-    const newShapes = state.shapes.map(s => {
-      if (s.id === shapeId) {
-        return {
-          ...s,
-          position3D: newPosition3D,
-          rotation3D: newRotation3D,
-          rotation: rotation ?? s.rotation,
-          metadata: newMetadata,
-        };
       }
       return s;
     });

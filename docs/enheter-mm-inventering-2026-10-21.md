@@ -54,3 +54,22 @@ cx/cy/radius, points[], bezier start/control/end, symbol/text/bild x/y/width/hei
 4. Först då: sparningen skriver 2. Kör mot testkontot, jämför mått före/efter på Carls testritning.
 5. In-memory-bytet (`mmToWorld` = identitet) är ett eget, senare steg: alla skärmkonstanter `n / zoom` måste
    ses över (faktor 10).
+
+## Läge 21 okt eftermiddag (arbetshästen): steg 1–3 klara, steg 4 väntar
+
+- **Rättelse av "Oklart" 2:** `metadata.lengthMM` på väggar är RIKTIGA millimeter (257 rader i prod; editorn skriver
+  dem i `wall.typeLength` och skalningen i `commands.ts`). Fältet hör till MM-listan. Det döda var bara funktionen
+  `calculateShapeMetadata`, som är borttagen.
+- **Steg 1:** `updateObjectFrom3D`/`updateObjectFrom2D` (inga anropare), `position3D`/`rotation3D` (0 rader i prod),
+  `calculateShapeMetadata` och hela `floormap/utils/supabase.ts` (gamla laddaren/sparningen utan plan, inga anropare) borta.
+- **Steg 2:** `src/lib/shapeUnits.ts` (`shapeDataInMm`, `shapeDataInWorld`, version 2 = mm) med tvilling
+  `supabase/functions/_shared/shapeUnits.ts` (+ `inWorldUnits` för en select). `shapeToRow(…, version)` kan skriva 2;
+  `rowToShape` läser båda. Test: `tests/unit/shapeUnits.test.ts` (fält för fält, tvillingen, rundtur v1 = v2) och
+  `shapeRow.test.ts` (varje nyckel genom version 2).
+- **Steg 3, läsarna:** planladdaren (`rowToShape`), `planInheritance` (kopian behåller sin version, miniatyrerna
+  normaliseras), `get-worker-data` (alla tre hämtningarna, deployad 21 okt; minikartan och väggupplösningen får världsenheter
+  därifrån), rumstriggern (`20261021140000`, pushad: version 2-punkter delas med 10 in i `rooms.floor_plan_position`,
+  provad på en riktig rad i rullad transaktion). Seed-funktionerna skriver version 1 (standardvärdet) och påverkas inte.
+- **Steg 4 (kvar):** sätt `SHAPE_SCHEMA_VERSION = MM_SCHEMA` i `shapeRow.ts`. Tidigast ett dygn efter att klienten med
+  läsarna är pushad och ute på Cloudflare (en öppen flik med gammal kod läser annars en mm-rad som världsenheter, ×10).
+  Planen sparar bara ändrade figurer, så en plan blir blandad 1/2 en tid; alla läsare tar det per rad.

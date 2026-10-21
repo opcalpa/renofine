@@ -109,20 +109,6 @@ export interface Dimensions3D {
   depth: number;      // mm - Y axis (perpendicular to wall)
 }
 
-// 3D position for freestanding objects
-export interface Position3D {
-  x: number;          // mm - world X
-  y: number;          // mm - world Y
-  z: number;          // mm - height from floor
-}
-
-// Rotation in 3D space
-export interface Rotation3D {
-  x: number;          // radians - pitch
-  y: number;          // radians - yaw
-  z: number;          // radians - roll
-}
-
 // Asset references for 2D sprites and 3D models
 export interface ShapeAssets {
   sprite2D?: string;     // URL to PNG sprite for 2D view
@@ -191,12 +177,6 @@ export interface FloorMapShape {
 
   // Unified 3D dimensions (mm) - drives both 2D and 3D rendering
   dimensions3D?: Dimensions3D;
-
-  // 3D position when not wall-relative (freestanding furniture)
-  position3D?: Position3D;
-
-  // 3D rotation when not wall-relative
-  rotation3D?: Rotation3D;
 
   // Asset references for image-based 2D rendering and 3D models
   assets?: ShapeAssets;

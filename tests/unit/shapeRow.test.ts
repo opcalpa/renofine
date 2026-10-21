@@ -24,8 +24,6 @@ const full = {
   thicknessMM: 150,
   sides: { front: { color: '#eee', lower: { material: 'tile', heightMM: 1200 } } },
   dimensions3D: { width: 600, height: 850, depth: 600 },
-  position3D: { x: 1, y: 2, z: 3 },
-  rotation3D: { x: 0, y: 1.5, z: 0 },
   assets: { sprite2D: 'https://x/s.png', model3D: 'https://x/m.glb' },
   roomId: 'room-1',
   planId: 'plan-1',
@@ -85,6 +83,12 @@ test('every FloorMapShape field survives save → load, except runtime selection
   const loaded = rowToShape(throughDb(full as unknown as FloorMapShape));
   const { selected: _runtime, ...expected } = full;
   assert.deepEqual(loaded, expected);
+});
+
+test('every field survives save → load when the row is written in millimetres (version 2)', () => {
+  const row = JSON.parse(JSON.stringify(shapeToRow(full as unknown as FloorMapShape, 'plan-1', 'project-1', 2))) as ShapeRow;
+  const { selected: _runtime, ...expected } = full;
+  assert.deepEqual(rowToShape(row), expected);
 });
 
 test('the row carries the schema version and keeps ids and links in their own columns', () => {

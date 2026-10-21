@@ -18,6 +18,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import type { FloorMapPlan } from '@/components/floormap/types';
+import { WORLD_SCHEMA, shapeDataInWorld } from '@/lib/shapeUnits';
 
 export interface InheritablePlan {
   planId: string;
@@ -45,6 +46,7 @@ interface PlanShapeRow {
   view_mode: string | null;
   color: string | null;
   stroke_color: string | null;
+  schema_version: number | null;
 }
 
 /** Keys inside shape_data that hold the id of ANOTHER shape in the same plan. */
@@ -144,7 +146,7 @@ export async function copyPlanToProject(
 
   const { data: sourceShapes, error: shapeError } = await supabase
     .from('floor_map_shapes')
-    .select('id, shape_type, shape_data, properties, view_mode, color, stroke_color')
+    .select('id, shape_type, shape_data, properties, view_mode, color, stroke_color, schema_version')
     .eq('plan_id', sourcePlanId);
 
   if (shapeError) {
@@ -203,6 +205,8 @@ export async function copyPlanToProject(
       view_mode: row.view_mode,
       color: row.color,
       stroke_color: row.stroke_color,
+      // The copy is in the units the original was written in.
+      schema_version: row.schema_version ?? WORLD_SCHEMA,
       // room_id / task_id stay null on purpose — see the file header.
     };
   });
@@ -231,6 +235,7 @@ interface PreviewShapeRow {
   shape_type: string;
   shape_data: Record<string, unknown> | null;
   color: string | null;
+  schema_version: number | null;
 }
 
 function readPoints(data: Record<string, unknown> | null): { x: number; y: number }[] {
@@ -278,7 +283,7 @@ export async function fetchPlanPreviews(
 
   const { data: shapes, error: shapeError } = await supabase
     .from('floor_map_shapes')
-    .select('plan_id, project_id, shape_type, shape_data, color')
+    .select('plan_id, project_id, shape_type, shape_data, color, schema_version')
     .in('plan_id', plans.map((p) => p.id))
     .in('shape_type', ['room', 'wall']);
 
@@ -286,8 +291,10 @@ export async function fetchPlanPreviews(
 
   // A project can hold several plans; show the one with the most drawn on it.
   const byPlan = new Map<string, PreviewShapeRow[]>();
-  for (const shape of shapes as PreviewShapeRow[]) {
-    if (!shape.plan_id) continue;
+  for (const raw of shapes as PreviewShapeRow[]) {
+    if (!raw.plan_id) continue;
+    // One plan can hold rows of both versions; the outline is drawn in one unit.
+    const shape = { ...raw, shape_data: raw.shape_data && shapeDataInWorld(raw.shape_data, raw.schema_version) };
     const bucket = byPlan.get(shape.plan_id);
     if (bucket) bucket.push(shape);
     else byPlan.set(shape.plan_id, [shape]);

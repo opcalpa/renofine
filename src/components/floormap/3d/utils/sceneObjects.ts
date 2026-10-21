@@ -105,10 +105,6 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
   if (typeof meta.placementX === 'number' && typeof meta.placementY === 'number') {
     centerX = meta.placementX / ppm;
     centerY = meta.placementY / ppm;
-  } else if (shape.position3D) {
-    centerX = shape.position3D.x;
-    centerY = shape.position3D.y;
-    bottom = shape.position3D.z || bottom;
   } else {
     const c = shape.coordinates as SymbolCoordinates | undefined;
     if (typeof c?.x !== 'number') return null;

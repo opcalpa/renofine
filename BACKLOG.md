@@ -192,6 +192,11 @@ läsarlista och föreslagen ordning (läsare först, skrivare ett dygn senare): 
 Sidofynd: `useRoomInstructionsData.ts` väljer kolumnen `points` som inte finns, troligen redan trasig.
 **21 okt (omdömesmodellen):** sidofyndet är verifierat trasigt sedan tabellen skapades och har eget kort
 `room-instructions-floorplan-query-2026-10-21`; filen förs in som läsare nr 4 i inventeringen när den rättas.
+**21 okt em (arbetshästen): steg 1–3 klara, alla läsare förstår version 2 (mm), inget skriver den än.** Döda bitar borta,
+`lib/shapeUnits.ts` + edge-tvilling, planladdaren, plankopian, `get-worker-data` (deployad) och rumstriggern (migration
+`20261021140000`, pushad). `metadata.lengthMM` visade sig vara riktiga mm. Detaljer i inventeringens sista avsnitt.
+**Kvar, steg 4:** `SHAPE_SCHEMA_VERSION = MM_SCHEMA`, tidigast ett dygn efter att klienten är pushad; mät då Carls
+testritning före och efter (samma mått i rumslistan, hantverkarvyn och väggvyn).
 ---
 id: security-p0-rest-2026-10-20
 status: done

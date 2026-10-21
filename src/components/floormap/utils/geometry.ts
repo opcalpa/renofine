@@ -172,33 +172,3 @@ export const getDimensionLabel = (shape: FloorMapShape): string => {
   }
   return '';
 };
-
-/**
- * Calculate metadata for shape
- */
-export const calculateShapeMetadata = (shape: FloorMapShape) => {
-  if (shape.type === 'line' || shape.type === 'wall' || shape.type === 'measurement') {
-    const coords = shape.coordinates as LineCoordinates;
-    return {
-      lengthMM: calculateLineLength(coords),
-    };
-  } else if (shape.type === 'rectangle') {
-    const coords = shape.coordinates as RectangleCoordinates;
-    return {
-      widthMM: coords.width,
-      heightMM: coords.height,
-      areaMM: calculateRectangleArea(coords),
-    };
-  } else if (shape.type === 'circle') {
-    const coords = shape.coordinates as CircleCoordinates;
-    const diameter = coords.radius * 2;
-    const area = Math.PI * coords.radius * coords.radius;
-    return {
-      radiusMM: coords.radius,
-      widthMM: diameter,
-      areaMM: area,
-      perimeterMM: 2 * Math.PI * coords.radius,
-    };
-  }
-  return {};
-};

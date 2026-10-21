@@ -10,20 +10,30 @@
  * by definition; shapeRow.test.ts walks every key to keep it that way.
  */
 import type { FloorMapShape } from '../types';
+import { MM_SCHEMA, WORLD_SCHEMA, shapeDataInMm, shapeDataInWorld } from '@/lib/shapeUnits';
 
-/** The shape contract a row is written with. 1 = world units (see editor/core/units.ts). */
-export const SHAPE_SCHEMA_VERSION = 1;
+/**
+ * The shape contract a row is written with. 1 = world units, 2 = millimetres (lib/shapeUnits.ts).
+ * Every reader understands 2 before the save writes it (docs/enheter-mm-inventering-2026-10-21.md).
+ */
+export const SHAPE_SCHEMA_VERSION: number = WORLD_SCHEMA;
 
 /** Never inside shape_data: own column (id, type, planId, roomId, color) or runtime-only (selected). */
 const NOT_IN_SHAPE_DATA = new Set(['id', 'type', 'planId', 'roomId', 'color', 'selected']);
 
-export const shapeToRow = (shape: FloorMapShape, planId: string, projectId: string) => {
-  const shapeData: Record<string, unknown> = {};
+export const shapeToRow = (
+  shape: FloorMapShape,
+  planId: string,
+  projectId: string,
+  version: number = SHAPE_SCHEMA_VERSION,
+) => {
+  let shapeData: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(shape)) {
     if (value === undefined || NOT_IN_SHAPE_DATA.has(key)) continue;
     shapeData[key] = value;
   }
-  shapeData.points = shape.coordinates; // Legacy compatibility (DB trigger and v1 read `points`)
+  shapeData.points = shape.coordinates; // Legacy compatibility (the room trigger reads `points`)
+  if (version >= MM_SCHEMA) shapeData = shapeDataInMm(shapeData);
   return {
     id: shape.id,
     project_id: projectId, // CRITICAL: Required for RLS
@@ -33,7 +43,7 @@ export const shapeToRow = (shape: FloorMapShape, planId: string, projectId: stri
     stroke_color: shape.strokeColor || null,
     shape_data: shapeData,
     room_id: shape.roomId || null,
-    schema_version: SHAPE_SCHEMA_VERSION,
+    schema_version: version,
   };
 };
 
@@ -45,11 +55,13 @@ export interface ShapeRow {
   color: string | null;
   stroke_color: string | null;
   shape_data: Record<string, unknown> | null;
+  /** Missing on rows selected without it, and on rows from before the column: world units. */
+  schema_version?: number | null;
 }
 
 /** A floor_map_shapes row as the shape it was saved from. */
 export const rowToShape = (row: ShapeRow): FloorMapShape => {
-  const { points, ...data } = (row.shape_data ?? {}) as Record<string, unknown> & {
+  const { points, ...data } = shapeDataInWorld(row.shape_data ?? {}, row.schema_version) as Record<string, unknown> & {
     points?: FloorMapShape['coordinates'];
     coordinates?: FloorMapShape['coordinates'];
     fillColor?: string;
