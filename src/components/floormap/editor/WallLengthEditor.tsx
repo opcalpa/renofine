@@ -17,6 +17,9 @@ import { execute } from './core/commands';
 import { worldToMm } from './core/units';
 import { wallFaceLengthMm } from './geometry/faceLength';
 import { roomsBesideWall } from './geometry/wallSides';
+import { drawnIds, factorForWallLength } from './core/planRescale';
+import { undo } from './core/executor';
+import { toast } from 'sonner';
 
 export const WallLengthEditor = () => {
   const { t } = useTranslation();
@@ -27,6 +30,8 @@ export const WallLengthEditor = () => {
   const shapes = useFloorMapStore((s) => s.shapes);
   const viewState = useFloorMapStore((s) => s.viewState);
   const inputRef = useRef<HTMLInputElement>(null);
+  // One answer per opening: the blur that follows a click must not apply a second.
+  const handled = useRef(false);
   const [value, setValue] = useState('');
 
   const wall = useMemo(
@@ -49,6 +54,7 @@ export const WallLengthEditor = () => {
   }, [wall, viewState, face, shapes]);
 
   useEffect(() => {
+    handled.current = false;
     if (current) {
       setValue(String(current.lengthMM));
       requestAnimationFrame(() => inputRef.current?.select());
@@ -68,16 +74,47 @@ export const WallLengthEditor = () => {
   if (!wall || !current) return null;
 
   const close = () => useEditorUiStore.getState().setWallLengthEditId(null);
+  const typed = parseInt(value, 10);
+  const changed = Number.isFinite(typed) && typed >= 10 && typed !== current.lengthMM;
 
   const commitLength = () => {
-    const lengthMM = parseInt(value, 10);
-    if (!Number.isFinite(lengthMM) || lengthMM < 10 || lengthMM === current.lengthMM) {
+    if (handled.current) return;
+    handled.current = true;
+    if (!changed) {
       close();
       return;
     }
-    execute('wall.typeLength', { id: wall.id, lengthMM, ...(face ? { face } : {}) });
+    execute('wall.typeLength', { id: wall.id, lengthMM: typed, ...(face ? { face } : {}) });
     close();
   };
+
+  // "Hela planen är ritad i fel skala" (kalibrera-om-hela-planen): the typed length is
+  // right and everything else is off by as much. One factor, this wall lands on the number.
+  const rescalePlan = () => {
+    if (handled.current) return;
+    handled.current = true;
+    const factor = changed ? factorForWallLength(shapes, wall.id, typed, face) : null;
+    const planId = useFloorMapStore.getState().currentPlanId;
+    const walls = shapes.filter((s) => s.type === 'wall' && (!planId || !s.planId || s.planId === planId));
+    const about = walls.reduce(
+      (m, w) => {
+        const c = w.coordinates as LineCoordinates;
+        return { x: Math.min(m.x, c.x1, c.x2), y: Math.min(m.y, c.y1, c.y2) };
+      },
+      { x: Infinity, y: Infinity }
+    );
+    const applied = factor && Number.isFinite(about.x) ? execute('plan.rescale', { ids: drawnIds(shapes, planId), about, factor }) : null;
+    close();
+    if (applied === null) {
+      toast.error(t('wallRescale.failed', 'Kunde inte skala om planen med det måttet.'));
+      return;
+    }
+    toast.success(
+      t('wallRescale.done', 'Hela planen är omskalad: väggen är {{mm}} mm och rummens ytor räknade om.', { mm: typed.toLocaleString('sv-SE') }),
+      { action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } }
+    );
+  };
+  const canRescalePlan = changed && shapes.filter((s) => s.type === 'wall').length > 1;
 
   return (
     <div
@@ -99,13 +136,31 @@ export const WallLengthEditor = () => {
           onKeyDown={(e) => {
             e.stopPropagation();
             if (e.key === 'Enter') commitLength();
-            if (e.key === 'Escape') close();
+            if (e.key === 'Escape') {
+              handled.current = true;
+              close();
+            }
           }}
         />
         <span className="text-xs text-gray-500" data-testid="wall-length-where">
           {where ? `mm ${where}` : 'mm'}
         </span>
       </div>
+      {canRescalePlan && (
+        <button
+          type="button"
+          data-testid="wall-length-rescale-plan"
+          // Keeps the input focused, so its blur does not set the one wall first.
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={rescalePlan}
+          title={t('wallRescale.title', 'För när hela planen blev ritad i fel skala: allt du ritat växer eller krymper lika mycket, väggarna lika tjocka. Ett Ångra tar tillbaka det.')}
+          className="mt-1 flex w-max max-w-[15rem] items-start rounded-md border bg-white px-2 py-1 text-left text-[11px] leading-tight text-gray-700 shadow-sm hover:bg-gray-50"
+        >
+          <span className="whitespace-normal">
+            {t('wallRescale.button', 'Hela planen i fel skala? Skala om allt så väggen blir {{mm}}', { mm: typed.toLocaleString('sv-SE') })}
+          </span>
+        </button>
+      )}
     </div>
   );
 };

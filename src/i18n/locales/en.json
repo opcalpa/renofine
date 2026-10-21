@@ -10462,7 +10462,7 @@
     "shortcuts": "Keyboard shortcuts (?)",
     "shortcutsHint": "Every key the planner listens to.",
     "calibrate": "Set the scale (K)",
-    "calibrateHint": "Click two points on a drawing and type the real measure.",
+    "calibrateHint": "Click two points (on a drawing, or two corners you drew) and type the real measure. Also when the whole plan was drawn in the wrong scale.",
     "floor": "Floor and skirting",
     "floorHint": "Per room. Click = Floor details for the selected room.",
     "title": "Functions",
@@ -10582,5 +10582,22 @@
     "fromFloor": "mm from the floor",
     "title": "The height from the floor to its underside. It only moves inside the cabinet.",
     "kept": "It fits between {{min}} and {{max}} mm in the cabinet, so it sits at {{mm}}."
+  },
+  "calibrateDrawn": {
+    "hint": "Click two corners whose distance you know and type the real measure. Everything you have drawn is rescaled to match.",
+    "done": "Everything you drew is rescaled and the rooms' areas recounted. The span is now {{mm}} mm.",
+    "what": "What should be rescaled?",
+    "drawing": "Rescale everything I drew so the measure is right",
+    "drawingHint": "Walls, rooms, doors and cabinets. The picture stays as it is.",
+    "picture": "Only the picture is rescaled",
+    "pictureHint": "What you drew does not follow and ends up out of line with the picture.",
+    "only": "Everything you drew is rescaled so the span becomes what you type. The rooms' areas are recounted.",
+    "enter": "Enter = do it"
+  },
+  "wallRescale": {
+    "button": "Whole plan in the wrong scale? Rescale everything so the wall becomes {{mm}}",
+    "title": "For when the whole plan was drawn in the wrong scale: everything you drew grows or shrinks by as much, the walls just as thick. One Undo takes it back.",
+    "done": "The whole plan is rescaled: the wall is {{mm}} mm and the rooms' areas recounted.",
+    "failed": "Could not rescale the plan with that measure."
   }
 }

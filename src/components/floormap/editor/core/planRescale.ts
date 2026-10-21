@@ -1,0 +1,157 @@
+/**
+ * "Planen är ritad i fel skala" (kalibrera-om-hela-planen): the patches that
+ * scale a drawn plan's geometry about one point by one factor, so it becomes
+ * ONE undo step. Shared by "Ange ett mått" on an imported drawing
+ * (`plan.scaleGroup`) and by "Skala om allt jag ritat" (`plan.rescale`).
+ *
+ * What scales is position: wall lines, room outlines and their floor zones,
+ * free objects' centres, text. What does not is size in millimetres: wall
+ * thickness and height, door and cabinet widths. Openings and units on a wall
+ * that scales ride it; a room bound to its walls is redrawn from them by the
+ * reconciler, and a stored area is scaled by the factor squared.
+ */
+
+import type { FloorMapShape, LineCoordinates } from '../../types';
+import { Patch, makeUpdatePatch } from './patches';
+import { isUnifiedObjectShape, objectPlacement } from '../objects/objectModel';
+import { faceToCentreMm } from '../geometry/faceLength';
+import { worldToMm } from './units';
+
+type Point = { x: number; y: number };
+
+/** The smallest and largest factor a rescale accepts: a plan drawn ten times off is not a scale mistake. */
+export const RESCALE_MIN = 0.1;
+export const RESCALE_MAX = 10;
+
+/** Scale a shape's world geometry about a point; null for shapes without any. */
+export function scaleCoordinates(
+  shape: FloorMapShape,
+  sx: (x: number) => number,
+  sy: (y: number) => number,
+  factor: number,
+): Partial<FloorMapShape> | null {
+  const c = shape.coordinates as unknown as Record<string, unknown> | undefined;
+  if (!c) return null;
+  if ('x1' in c) {
+    const lc = shape.coordinates as LineCoordinates;
+    return { coordinates: { x1: sx(lc.x1), y1: sy(lc.y1), x2: sx(lc.x2), y2: sy(lc.y2) } };
+  }
+  if ('points' in c) {
+    const points = (c.points as Point[]).map((p) => ({ x: sx(p.x), y: sy(p.y) }));
+    // A room's floor zones are drawn in the same world: they scale with it.
+    const floorZones = shape.floorZones?.map((z) => ({ ...z, points: z.points.map((p) => ({ x: sx(p.x), y: sy(p.y) })) }));
+    return { coordinates: { ...(c as object), points } as FloorMapShape['coordinates'], ...(floorZones ? { floorZones } : {}) };
+  }
+  const sized = (next: Record<string, unknown>) => {
+    if (typeof c.width === 'number') next.width = c.width * factor;
+    if (typeof c.height === 'number') next.height = c.height * factor;
+    if (typeof c.radius === 'number') next.radius = c.radius * factor;
+    return { coordinates: next as unknown as FloorMapShape['coordinates'] };
+  };
+  if ('left' in c) return sized({ ...c, left: sx(c.left as number), top: sy(c.top as number) });
+  if ('cx' in c) return sized({ ...c, cx: sx(c.cx as number), cy: sy(c.cy as number) });
+  if ('x' in c) return sized({ ...c, x: sx(c.x as number), y: sy(c.y as number) });
+  return null;
+}
+
+/** The patches that scale `ids` about `about` by `factor`. */
+export function rescalePatches(shapes: FloorMapShape[], ids: Set<string>, about: Point, factor: number): Patch[] {
+  const sx = (x: number) => about.x + (x - about.x) * factor;
+  const sy = (y: number) => about.y + (y - about.y) * factor;
+  const patches: Patch[] = [];
+  for (const shape of shapes) {
+    if (!ids.has(shape.id) || shape.locked) continue;
+    if (shape.type === 'opening') continue; // follows its wall
+    const metadata: NonNullable<FloorMapShape['metadata']> = { ...shape.metadata, scaleGuessed: undefined };
+
+    if (isUnifiedObjectShape(shape)) {
+      if (shape.wallRelative?.wallId && ids.has(shape.wallRelative.wallId)) continue; // rides its wall
+      const { center } = objectPlacement(shape);
+      const c = { x: sx(center.x), y: sy(center.y) };
+      patches.push(
+        makeUpdatePatch(shape, {
+          wallRelative: undefined,
+          coordinates: { points: [c, { x: c.x + 1, y: c.y + 1 }] },
+          metadata: { ...metadata, placementX: c.x, placementY: c.y },
+        })
+      );
+      continue;
+    }
+
+    const updates = scaleCoordinates(shape, sx, sy, factor);
+    if (!updates) continue;
+    if (typeof shape.metadata?.placementX === 'number' && typeof shape.metadata?.placementY === 'number') {
+      metadata.placementX = sx(shape.metadata.placementX);
+      metadata.placementY = sy(shape.metadata.placementY);
+    }
+    if (shape.type === 'wall' && typeof shape.metadata?.lengthMM === 'number') {
+      metadata.lengthMM = Math.round(shape.metadata.lengthMM * factor);
+    }
+    if (shape.type === 'image') metadata.scaleCalibrated = true;
+    if (shape.type === 'room' && typeof shape.area === 'number') {
+      updates.area = parseFloat((shape.area * factor * factor).toFixed(2));
+    }
+    patches.push(makeUpdatePatch(shape, { ...updates, metadata }));
+  }
+  return patches;
+}
+
+/** The room corner nearest `p` within `tolerance` (world units), on the plan. */
+export function nearestRoomCorner(shapes: FloorMapShape[], planId: string | null | undefined, p: Point, tolerance: number): Point | null {
+  let best: Point | null = null;
+  let bestD = tolerance;
+  for (const s of shapes) {
+    if (s.type !== 'room' || (planId && s.planId && s.planId !== planId)) continue;
+    for (const v of (s.coordinates as { points?: Point[] })?.points ?? []) {
+      const d = Math.hypot(v.x - p.x, v.y - p.y);
+      if (d <= bestD) {
+        bestD = d;
+        best = { x: v.x, y: v.y };
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * The factor that makes a span between two room corners exactly `typedMm`.
+ * A room's corners are its walls' inner faces, which do not scale with the
+ * plan (the walls keep their thickness): the span grows as a·f + b, not f.
+ * One trial at `trialFactor` that measured `afterMm` gives a and b.
+ */
+export function exactFactor(measuredMm: number, typedMm: number, trialFactor: number, afterMm: number): number {
+  const slope = (afterMm - measuredMm) / (trialFactor - 1);
+  if (!Number.isFinite(slope) || Math.abs(slope) < 1e-9) return trialFactor;
+  return 1 + (typedMm - measuredMm) / slope;
+}
+
+/** Everything drawn on the plan, the picture under it left out: what "Skala om allt jag ritat" scales. */
+export function drawnIds(shapes: FloorMapShape[], planId: string | null | undefined): string[] {
+  return shapes.filter((s) => s.type !== 'image' && (!planId || !s.planId || s.planId === planId)).map((s) => s.id);
+}
+
+/** The plan has walls or rooms drawn on it: something that can be in the wrong scale. */
+export function planHasDrawing(shapes: FloorMapShape[], planId: string | null | undefined): boolean {
+  return shapes.some((s) => (s.type === 'wall' || s.type === 'room') && (!planId || !s.planId || s.planId === planId));
+}
+
+/**
+ * The factor that makes one wall measure `lengthMM` where its label is read
+ * (a face, or the centre line), the walls' thickness staying what it is: a
+ * typed 4 000 on a 3 200 wall ends up 4 000, not 4 030.
+ */
+export function factorForWallLength(
+  shapes: FloorMapShape[],
+  wallId: string,
+  lengthMM: number,
+  face?: 'front' | 'back' | null
+): number | null {
+  const wall = shapes.find((s) => s.id === wallId && s.type === 'wall');
+  const c = wall?.coordinates as LineCoordinates | undefined;
+  if (!wall || typeof c?.x1 !== 'number') return null;
+  const centreNow = worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1));
+  const centreWanted = face ? faceToCentreMm(shapes, wallId, face, lengthMM) : lengthMM;
+  if (!centreWanted || centreNow <= 0) return null;
+  const factor = centreWanted / centreNow;
+  return Number.isFinite(factor) && factor >= RESCALE_MIN && factor <= RESCALE_MAX ? factor : null;
+}

@@ -7,10 +7,11 @@
  * manual upload uses the image's pixel size, so every wall traced on top
  * measures wrong while looking perfectly reasonable.
  *
- * Deliberately does NOT snap. Snapping pulls the click towards grid lines and
- * existing geometry, and here the person is pointing at pixels in a photo —
- * the drawn plan is precisely what is not yet trustworthy. Shift constrains to
- * horizontal/vertical instead, which is what a plan's walls usually are.
+ * Does not snap to the grid or to walls: the person is pointing at pixels in a
+ * photo, and the drawn plan is what is not yet trustworthy. Shift constrains
+ * to horizontal/vertical instead, which is what a plan's walls usually are.
+ * The one exception is a drawn room's corner: a click on it is caught, so
+ * "this room is 4 000 inside" is measured exactly (kalibrera-om-hela-planen).
  */
 
 import { toast } from 'sonner';
@@ -21,9 +22,12 @@ import { useFloorMapStore } from '../../store';
 import { CALIBRATE_MIN_SPAN } from '../core/commands';
 import type { FloorMapShape } from '../../types';
 import { collectGroup, groupAt, groupOf, planHasImportGroup } from '../geometry/importGroup';
+import { drawnIds, nearestRoomCorner, planHasDrawing } from '../core/planRescale';
 
 /** How far off a wall a click may land, in screen pixels. */
 const GROUP_HIT_PX = 12;
+/** How near a drawn room's corner a click is caught by it, in screen pixels. */
+const CORNER_HIT_PX = 10;
 
 const contains = (s: FloorMapShape, p: Point): boolean => {
   const c = s.coordinates as { x?: number; y?: number; width?: number; height?: number } | undefined;
@@ -70,6 +74,7 @@ export class CalibrateTool extends BaseTool {
 
   private start: Point | null = null;
   private startHit: FloorMapShape | null = null;
+  private startCorner = false;
 
   /**
    * Refuse up front rather than mid-gesture.
@@ -80,6 +85,17 @@ export class CalibrateTool extends BaseTool {
    */
   activate(): void {
     const target = resolveCalibrationTarget();
+    const store = useFloorMapStore.getState();
+    // A plan drawn by hand in the wrong scale is rescaled the same way: no picture needed.
+    if (!target && planHasDrawing(store.shapes, store.currentPlanId)) {
+      toast.info(
+        i18n.t(
+          'calibrateDrawn.hint',
+          'Klicka i två hörn du vet måttet mellan och skriv det riktiga måttet. Allt du ritat skalas om så det stämmer.'
+        )
+      );
+      return;
+    }
     // A traced or imported plan can be rescaled from one measurement even
     // when there is no picture under it (or several).
     // Several drawings: measuring on one of them says which (Cowork F105).
@@ -114,17 +130,32 @@ export class CalibrateTool extends BaseTool {
     return useEditorUiStore.getState();
   }
 
-  private resolvePoint(e: ToolPointerEvent): Point {
-    if (this.start && e.shiftKey) return orthogonal(this.start, e.world);
-    return e.world;
+  /**
+   * Where the click counts. On a picture: exactly where it is (see the file's
+   * header). On a drawn room's corner: the corner itself, so a span between
+   * two corners is the room's inside measure and the typed length can be hit.
+   */
+  private resolvePoint(e: ToolPointerEvent): { at: Point; corner: boolean } {
+    const store = useFloorMapStore.getState();
+    const tolerance = CORNER_HIT_PX / (store.viewState.zoom || 1);
+    const corner = nearestRoomCorner(store.shapes, store.currentPlanId, e.world, tolerance);
+    if (corner) return { at: corner, corner: true };
+    if (this.start && e.shiftKey) return { at: orthogonal(this.start, e.world), corner: false };
+    return { at: e.world, corner: false };
+  }
+
+  /** A ring on the corner the click would catch. */
+  private showCorner(r: { at: Point; corner: boolean }): void {
+    this.ui().setSnapFeedback(r.corner ? [{ kind: 'endpoint', at: r.at }] : [], []);
   }
 
   onPointerMove(e: ToolPointerEvent): void {
+    const r = this.resolvePoint(e);
+    this.showCorner(r);
     if (!this.start) return;
-    const to = this.resolvePoint(e);
     // No length label while dragging: the current scale is the very thing we
     // are about to replace, so showing "2 400 mm" here would be a lie.
-    this.ui().setDraft([this.start], to, null);
+    this.ui().setDraft([this.start], r.at, null);
   }
 
   onPointerDown(e: ToolPointerEvent): void {
@@ -133,27 +164,28 @@ export class CalibrateTool extends BaseTool {
     // An open prompt owns the gesture — let the person answer it first.
     if (this.ui().calibration) return;
 
-    const to = this.resolvePoint(e);
+    const r = this.resolvePoint(e);
 
     if (!this.start) {
-      this.start = { ...to };
+      this.start = { ...r.at };
       this.startHit = e.hitShape;
-      this.ui().setDraft([this.start], to, null);
+      this.startCorner = r.corner;
+      this.ui().setDraft([this.start], r.at, null);
       return;
     }
 
-    this.finish(to, e.hitShape);
+    this.finish(r.at, e.hitShape, r.corner);
   }
 
   /** Dragging along the measure works as well as two clicks. */
   onPointerUp(e: ToolPointerEvent): void {
     if (!this.start || this.ui().calibration) return;
-    const to = this.resolvePoint(e);
-    if (Math.hypot(to.x - this.start.x, to.y - this.start.y) < CALIBRATE_MIN_SPAN) return;
-    this.finish(to, e.hitShape);
+    const r = this.resolvePoint(e);
+    if (Math.hypot(r.at.x - this.start.x, r.at.y - this.start.y) < CALIBRATE_MIN_SPAN) return;
+    this.finish(r.at, e.hitShape, r.corner);
   }
 
-  private finish(to: Point, hit: FloorMapShape | null): void {
+  private finish(to: Point, hit: FloorMapShape | null, toCorner = false): void {
     if (!this.start) return;
     if (Math.hypot(to.x - this.start.x, to.y - this.start.y) < CALIBRATE_MIN_SPAN) {
       // Too short to derive a factor from — keep the first point and let them
@@ -171,23 +203,38 @@ export class CalibrateTool extends BaseTool {
     if (group) {
       const groupIds = collectGroup(group);
       if (groupIds.length > 0) {
-        this.ui().setCalibration({ shapeId: groupIds[0], from: this.start, to: { ...to }, groupIds });
+        this.ui().setCalibration({ shapeId: groupIds[0], from: this.start, to: { ...to }, groupIds, corners: this.startCorner && toCorner });
         this.start = null;
         this.startHit = null;
+        this.startCorner = false;
+        this.ui().setSnapFeedback([], []);
         return;
       }
     }
 
+    // What is drawn can be rescaled instead of the picture (or, with no picture, alone).
+    const store = useFloorMapStore.getState();
+    const drawn = planHasDrawing(store.shapes, store.currentPlanId) ? drawnIds(store.shapes, store.currentPlanId) : [];
+    const corners = this.startCorner && toCorner;
+    const onDrawing = this.startCorner || (!!this.startHit && this.startHit.type !== 'image');
     const target = resolveCalibrationTarget(this.start);
-    if (!target || target === 'ambiguous') {
+    const image = target && target !== 'ambiguous' ? target : null;
+    if (!image && !drawn.length) {
       toast.info(i18n.t('floormap.calibrate.pickLayer', 'Markera vilken ritning du vill kalibrera först'));
       this.cancel();
       return;
     }
 
-    this.ui().setCalibration({ shapeId: target.id, from: this.start, to: { ...to } });
+    this.ui().setCalibration({
+      shapeId: image?.id ?? drawn[0],
+      from: this.start,
+      to: { ...to },
+      ...(drawn.length ? { drawnIds: drawn, measuredOnDrawing: !image || onDrawing, corners } : {}),
+    });
     this.start = null;
     this.startHit = null;
+    this.startCorner = false;
+    this.ui().setSnapFeedback([], []);
   }
 
   onKeyDown(e: KeyboardEvent): boolean {
@@ -208,6 +255,7 @@ export class CalibrateTool extends BaseTool {
   private cancel(): void {
     this.start = null;
     this.startHit = null;
+    this.startCorner = false;
     this.ui().setDraft([], null, null);
     this.ui().setSnapFeedback([], []);
   }

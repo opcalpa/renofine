@@ -39,7 +39,7 @@ export const FEATURES: FeatureEntry[] = [
   { id: 'wallView', words: ['väggvy', 'vy', 'elevation', 'uppstickare', 'fasad'], labelKey: 'featureSearch.wallView', label: 'Väggvy', hintKey: 'featureSearch.wallViewHint', hint: 'En vägg rakt framifrån med skåp och mått. Klicka = öppna för markerad vägg eller rum.' },
   { id: 'view3d', words: ['3d', 'tre d', 'perspektiv'], labelKey: 'featureSearch.view3d', label: '3D', hintKey: 'featureSearch.view3dHint', hint: 'Se planen i 3D.' },
   { id: 'shortcuts', words: ['kortkommando', 'kortkommandon', 'tangent', 'snabbtangent', 'shortcut', 'keys'], labelKey: 'featureSearch.shortcuts', label: 'Kortkommandon (?)', hintKey: 'featureSearch.shortcutsHint', hint: 'Alla tangenter planeraren lyssnar på.' },
-  { id: 'calibrate', words: ['kalibrera', 'skala', 'scale', 'calibrate'], labelKey: 'featureSearch.calibrate', label: 'Sätt skalan (K)', hintKey: 'featureSearch.calibrateHint', hint: 'Klicka två punkter på en ritning och skriv det riktiga måttet.' },
+  { id: 'calibrate', words: ['kalibrera', 'skala', 'skala om', 'fel skala', 'för litet', 'för stort', 'scale', 'rescale', 'wrong scale', 'calibrate'], labelKey: 'featureSearch.calibrate', label: 'Sätt skalan (K)', hintKey: 'featureSearch.calibrateHint', hint: 'Klicka två punkter (på en ritning eller två hörn du ritat) och skriv det riktiga måttet. Även när hela planen blev ritad i fel skala.' },
   { id: 'floor', words: ['golv', 'golvlist', 'parkett', 'klinker', 'floor', 'skirting'], labelKey: 'featureSearch.floor', label: 'Golv och golvlist', hintKey: 'featureSearch.floorHint', hint: 'Per rum. Klicka = Golvdetaljer för markerat rum.' },
 ];
 

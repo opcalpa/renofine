@@ -20,6 +20,16 @@ export interface Calibration {
   to: Point;
   /** Every shape of the traced/imported drawing to rescale together. */
   groupIds?: string[];
+  /**
+   * "Skala om allt jag ritat" (kalibrera-om-hela-planen): what is drawn on the
+   * plan, the picture left out. Offered beside "Bara bilden" when there is a
+   * picture, alone when there is none.
+   */
+  drawnIds?: string[];
+  /** The clicks were on what is drawn (not on the picture): that is the choice the prompt starts on. */
+  measuredOnDrawing?: boolean;
+  /** Both clicks caught a room's corners, so the typed length can be hit exactly (the walls keep their thickness). */
+  corners?: boolean;
 }
 
 export interface SnapGlyph {

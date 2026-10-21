@@ -10462,7 +10462,7 @@
     "shortcuts": "Kortkommandon (?)",
     "shortcutsHint": "Alla tangenter planeraren lyssnar på.",
     "calibrate": "Sätt skalan (K)",
-    "calibrateHint": "Klicka två punkter på en ritning och skriv det riktiga måttet.",
+    "calibrateHint": "Klicka två punkter (på en ritning eller två hörn du ritat) och skriv det riktiga måttet. Även när hela planen blev ritad i fel skala.",
     "floor": "Golv och golvlist",
     "floorHint": "Per rum. Klicka = Golvdetaljer för markerat rum.",
     "title": "Funktioner",
@@ -10582,5 +10582,22 @@
     "fromFloor": "mm från golvet",
     "title": "Höjden från golvet till underkanten. Den flyttas bara inuti skåpet.",
     "kept": "Den får plats mellan {{min}} och {{max}} mm i skåpet, så den sitter på {{mm}}."
+  },
+  "calibrateDrawn": {
+    "hint": "Klicka i två hörn du vet måttet mellan och skriv det riktiga måttet. Allt du ritat skalas om så det stämmer.",
+    "done": "Allt du ritat är omskalat och rummens ytor räknade om. Sträckan är nu {{mm}} mm.",
+    "what": "Vad ska skalas om?",
+    "drawing": "Skala om allt jag ritat så måttet stämmer",
+    "drawingHint": "Väggar, rum, dörrar och skåp. Bilden ligger kvar som den är.",
+    "picture": "Bara bilden skalas om",
+    "pictureHint": "Det du ritat följer inte med och hamnar ur linje med bilden.",
+    "only": "Allt du ritat skalas om så sträckan blir det du skriver. Rummens ytor räknas om.",
+    "enter": "Enter = gör det"
+  },
+  "wallRescale": {
+    "button": "Hela planen i fel skala? Skala om allt så väggen blir {{mm}}",
+    "title": "För när hela planen blev ritad i fel skala: allt du ritat växer eller krymper lika mycket, väggarna lika tjocka. Ett Ångra tar tillbaka det.",
+    "done": "Hela planen är omskalad: väggen är {{mm}} mm och rummens ytor räknade om.",
+    "failed": "Kunde inte skala om planen med det måttet."
   }
 }
