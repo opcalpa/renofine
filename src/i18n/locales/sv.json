@@ -2106,6 +2106,8 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "3dShowCeiling": "Visa tak",
+    "3dShowCeilingHint": "Lägg taket på rummen. Uppifrån skymmer det allt; när du går runt syns taket alltid.",
     "shortcuts": {
       "open": "Visa kortkommandon",
       "wheelPan": "Flytta planen",
@@ -6049,6 +6051,7 @@
     "west": "Väst"
   },
   "roomElevation": {
+    "skirtingAt": "Golvsockel {{mm}}",
     "elevationView": "Elevationsvy",
     "room": "Rum",
     "swipeHint": "Svep eller använd pilarna för att navigera väggar",
@@ -9648,6 +9651,13 @@
     "linkedItemHint": "Samma post som i rummets lista och hos hantverkaren: {{title}}"
   },
   "wallDetails": {
+    "skirting": "Sockel",
+    "noSkirtingHere": "ingen här",
+    "skirtingLabel": "Sockel längs den här väggen",
+    "skirtingYes": "Som i rummet",
+    "skirtingNone": "Ingen sockel här",
+    "skirtingHint": "Till exempel bakom en skåprad eller vid en skjutdörr. Mängden räknas om direkt.",
+    "skirtingRoom": "Ändra höjd, sort och kulör för hela rummet",
     "outsideHint": "Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får ingen färg av något rum.",
     "paintAnyway": "Måla den ändå (balkong, förråd)",
     "noPaint": "ingen vald",
@@ -10343,5 +10353,36 @@
     "readoutSharp": "Skarpt hörn",
     "gripHint": "Dra in i hörnet för att runda det, klicka för att skriva måttet",
     "gripHintRound": "Rundat hörn {{mm}} mm. Dra för att ändra, klicka för att skriva måttet"
+  },
+  "skirtingDetails": {
+    "row": "Golvsockel",
+    "kind": {"smooth": "slät", "profiled": "profilerad", "tile": "kakelsockel"},
+    "white": "vit",
+    "none": "ingen",
+    "notChosen": "inte vald",
+    "onLabel": "Golvsockel i rummet",
+    "on": "Ja, runt rummet",
+    "off": "Ingen sockel",
+    "what": "Sockeln ritas runt hela rummet utom vid dörrar, framför skåp med egen sockel och där du valt bort den.",
+    "height": "Höjd",
+    "kindLabel": "Sort",
+    "colour": "Kulör",
+    "link": "Länk till sockeln (butik, produkt)",
+    "length": "Att köpa",
+    "behind": "inte framför skåp med egen sockel",
+    "except": "inte där du valt bort den",
+    "exceptHint": "Ingen sockel på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen och välj \"Ingen sockel här\"."
+  },
+  "ceilingDetails": {
+    "group": "Taket",
+    "paint": "Takfärg",
+    "white": "vit (inte vald)",
+    "paintHint": "Syns i 3D när du går runt i rummet, och i väggvyn.",
+    "finishRow": "Ytskikt",
+    "finishLabel": "Vad är taket gjort av?",
+    "finish": {"smooth": "Slät", "plaster": "Puts", "panel": "Panel"},
+    "height": "Takhöjd",
+    "noWalls": "inga väggar",
+    "heightHint": "Läses från väggarna runt rummet. Ändra den på väggen: dubbelklicka en vägg och ändra höjden."
   }
 }

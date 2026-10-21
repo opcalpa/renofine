@@ -2747,6 +2747,8 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "3dShowCeiling": "Show ceiling",
+    "3dShowCeilingHint": "Put the ceilings on the rooms. From above it covers everything; walking round, the ceiling is always there.",
     "shortcuts": {
       "open": "Show keyboard shortcuts",
       "wheelPan": "Move the plan",
@@ -6049,6 +6051,7 @@
     "west": "West"
   },
   "roomElevation": {
+    "skirtingAt": "Skirting {{mm}}",
     "elevationView": "Elevation View",
     "room": "Room",
     "swipeHint": "Swipe or use arrows to navigate walls",
@@ -9648,6 +9651,13 @@
     "linkedItemHint": "Same item as in the room's list and for the tradesperson: {{title}}"
   },
   "wallDetails": {
+    "skirting": "Skirting",
+    "noSkirtingHere": "none here",
+    "skirtingLabel": "Skirting along this wall",
+    "skirtingYes": "As in the room",
+    "skirtingNone": "No skirting here",
+    "skirtingHint": "For example behind a cabinet run or at a sliding door. The quantity is recounted at once.",
+    "skirtingRoom": "Change height, kind and colour for the whole room",
     "outsideHint": "Belongs to no room: an outside wall, a stairwell or the neighbour. No room gives this side a colour.",
     "paintAnyway": "Paint it anyway (balcony, storage)",
     "noPaint": "none chosen",
@@ -10343,5 +10353,36 @@
     "readoutSharp": "Sharp corner",
     "gripHint": "Drag into the corner to round it, click to type the size",
     "gripHintRound": "Rounded corner {{mm}} mm. Drag to change, click to type the size"
+  },
+  "skirtingDetails": {
+    "row": "Skirting",
+    "kind": {"smooth": "smooth", "profiled": "profiled", "tile": "tile skirting"},
+    "white": "white",
+    "none": "none",
+    "notChosen": "not chosen",
+    "onLabel": "Skirting in the room",
+    "on": "Yes, round the room",
+    "off": "No skirting",
+    "what": "The skirting is drawn round the whole room except at doors, in front of cabinets with their own plinth and where you left it out.",
+    "height": "Height",
+    "kindLabel": "Kind",
+    "colour": "Colour",
+    "link": "Link to the skirting (shop, product)",
+    "length": "To buy",
+    "behind": "not in front of cabinets with their own plinth",
+    "except": "not where you left it out",
+    "exceptHint": "No skirting along one wall (behind cabinets, at a sliding door)? Double-click the wall and choose \"No skirting here\"."
+  },
+  "ceilingDetails": {
+    "group": "The ceiling",
+    "paint": "Ceiling colour",
+    "white": "white (not chosen)",
+    "paintHint": "Shows in 3D when you walk round the room, and in the wall view.",
+    "finishRow": "Finish",
+    "finishLabel": "What is the ceiling made of?",
+    "finish": {"smooth": "Smooth", "plaster": "Plaster", "panel": "Panel"},
+    "height": "Ceiling height",
+    "noWalls": "no walls",
+    "heightHint": "Read from the walls round the room. Change it on the wall: double-click a wall and change its height."
   }
 }

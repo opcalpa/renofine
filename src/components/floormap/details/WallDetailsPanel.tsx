@@ -27,6 +27,7 @@ import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { SiblingOfferBar } from './SiblingOfferBar';
 import { PhaseRow } from './PhaseRow';
 import { WallCornerRow } from './WallCornerRow';
+import { WallSkirtingRow } from './WallSkirtingRow';
 import { wallBandOffer, wallHeightOffer, wallPaintOffer, type Compass, type SiblingOffer } from '../utils/siblings';
 
 
@@ -118,7 +119,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const setSide = (side: WallSideKey, patch: Partial<WallSideFinish>, offerKind?: 'paint' | 'band') => {
     const current = wall.sides?.[side] ?? {};
     const next = { ...current, ...patch };
-    const empty = !next.color && !next.lower && !next.paint;
+    const empty = !next.color && !next.lower && !next.paint && !next.noSkirting;
     const sides = { ...wall.sides, [side]: empty ? undefined : next };
     // The wall's one-line colour code (plan label, worker view, 3D) follows the
     // sides' codes; a code typed there before the sides had any is left alone.
@@ -365,6 +366,15 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 )}
                 {offer?.anchor === `band:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
               </Row>
+              <WallSkirtingRow
+                wall={wall}
+                side={side}
+                room={rooms[side]}
+                disabled={disabled}
+                open={openId === `wall-${side}-skirting`}
+                onToggle={toggle}
+                onNoSkirting={(none) => setSide(side, { noSkirting: none || undefined })}
+              />
                 </>
               )}
             </RowGroup>
