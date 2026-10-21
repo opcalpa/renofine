@@ -8,7 +8,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Line, Circle, Rect, Text, Group } from 'react-konva';
+import { Line, Circle, Rect, Text, Group, Shape } from 'react-konva';
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { getWallGraph } from '../geometry/wallGraph';
 import { looseEnds } from '../geometry/roomGaps';
@@ -187,7 +187,33 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
       {phasing &&
         graph.outlines
           .filter((o) => wallById.has(o.wallId) && phaseOfWall(o.wallId) === 'demolish')
-          .map((outline) => (
+          .flatMap((outline) => [
+            // A sparse grey hatch inside, so a wall that goes never reads as a doorway.
+            <Shape
+              key={`demolish-hatch-${outline.wallId}`}
+              listening={false}
+              perfectDrawEnabled={false}
+              sceneFunc={(context) => {
+                const c = context._context as CanvasRenderingContext2D;
+                const xs = outline.points.map((p) => p.x), ys = outline.points.map((p) => p.y);
+                const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+                const step = PHASE_STYLE.demolishHatchPx / zoom;
+                c.save();
+                c.beginPath();
+                outline.points.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
+                c.closePath();
+                c.clip();
+                c.beginPath();
+                for (let d = x0 - (y1 - y0); d < x1; d += step) {
+                  c.moveTo(d, y1);
+                  c.lineTo(d + (y1 - y0), y0);
+                }
+                c.strokeStyle = OBJECT_STYLE.hiddenInk;
+                c.lineWidth = OBJECT_STYLE.linePx.hair / zoom;
+                c.stroke();
+                c.restore();
+              }}
+            />,
             <Line
               key={`demolish-${outline.wallId}`}
               name="wall-demolish"
@@ -198,8 +224,8 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
               dash={PHASE_STYLE.demolishDashPx.map((v) => v / zoom)}
               listening={false}
               perfectDrawEnabled={false}
-            />
-          ))}
+            />,
+          ])}
       {/* A room boundary: where two rooms meet with no wall, a fine dashed line. */}
       {boundaries.map((b) => {
         const c = b.coordinates as LineCoordinates;

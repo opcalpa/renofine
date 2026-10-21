@@ -81,6 +81,8 @@ export const PHASE_STYLE = {
   demolishDashPx: [6, 3],
   demolishInk: '#1f2328',
   demolishLinePx: 1.1,
+  /** Rivs: the grey hatch inside a wall that goes, this far apart. */
+  demolishHatchPx: 5,
   /** Nytt: the wall body darker than the existing #4b5563. */
   newWallFill: '#1f2328',
   /** Nytt: an object's or an opening's lines this much heavier. */

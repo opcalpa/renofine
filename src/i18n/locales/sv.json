@@ -9830,7 +9830,8 @@
     "floor": "Golv",
     "el": "El",
     "hide": "Fäll ihop",
-    "show": "Visa"
+    "show": "Visa",
+    "phase": "Rivs/nytt"
   },
   "floorLegend": {
     "title": "Teckenförklaring"
@@ -10272,6 +10273,9 @@
     "switchedOnHint": "Stäng av under Visning för att se allt som vanligt.",
     "showSwitch": "Visa befintligt, rivs och nytt",
     "switchOnHint": "Rivs ritas streckad, nytt mörkare. Det du ritar nu blir nytt. Välj fas i en väggs eller ett objekts detaljer.",
-    "switchOffHint": "För en ombyggnad: visar på ritningen vad som rivs och vad som byggs nytt."
+    "switchOffHint": "För en ombyggnad: visar på ritningen vad som rivs och vad som byggs nytt.",
+    "legendExisting": "står kvar",
+    "legendDemolish": "streckat: tas bort",
+    "legendNew": "svart: byggs nytt"
   }
 }

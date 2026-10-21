@@ -80,6 +80,8 @@ test('fasning: Rivs i väggens detaljer slår på fasning, ritat sedan blir nytt
   const after = await wallIds(page);
   const drawn = after.filter((id) => !walls.includes(id));
   expect(await phases(page, drawn)).toEqual(['new']);
+  // The customer reads the legend, not Visning: dashed and black are explained there.
+  await expect(page.getByTestId('phase-legend')).toContainText('streckat: tas bort');
   await canvasShot(page, 'B-1-tre-faser-efter.png');
 
   // Visning shows the switch on; off draws everything as before, the data stays.

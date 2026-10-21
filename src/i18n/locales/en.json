@@ -9830,7 +9830,8 @@
     "floor": "Floor",
     "el": "El",
     "hide": "Collapse",
-    "show": "Show"
+    "show": "Show",
+    "phase": "Torn out/new"
   },
   "floorLegend": {
     "title": "Legend"
@@ -10272,6 +10273,9 @@
     "switchedOnHint": "Turn it off under View to see everything as usual.",
     "showSwitch": "Show existing, demolished and new",
     "switchOnHint": "Demolished is drawn dashed, new darker. What you draw now is new. Pick the phase in a wall's or an object's details.",
-    "switchOffHint": "For a renovation: shows on the drawing what is torn out and what is built new."
+    "switchOffHint": "For a renovation: shows on the drawing what is torn out and what is built new.",
+    "legendExisting": "stays",
+    "legendDemolish": "dashed: torn out",
+    "legendNew": "black: built new"
   }
 }
