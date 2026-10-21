@@ -7,12 +7,12 @@
  *   C — PDFs were rejected outright, even though the rasterizer already
  *       existed for the import path.
  *
- * The demo project is readable by guests (its own storage policy), so the
- * picker has real files to list here — including a PDF.
+ * The demo holds no files since 18 Oct, so the tests that need the project's
+ * own files let storage answer with fixtures (`serveProjectFiles`).
  */
-import fs from 'node:fs';
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner, countShapes } from './lib/demoPlanner';
+import { serveProjectFiles } from './lib/demoStorage';
 
 /** Playwright resolves relative paths from the project root. */
 const FIXTURE_PDF = 'e2e/fixtures/tvasidig-ritning.pdf';
@@ -31,31 +31,24 @@ test.describe('Underlag på canvasen', () => {
   });
 
   test('väljaren listar ritningar som redan finns i projektet', async ({ page }) => {
+    await serveProjectFiles(page, [
+      { name: '1792354338047-Furusundsgatan-Layout.pdf', fixture: 'e2e/fixtures/vektorplan-tre-rum.pdf', mimetype: 'application/pdf' },
+      { name: '1792354338048-maklarbild.png', fixture: 'e2e/fixtures/maklarbild-tre-rum.png', mimetype: 'image/png' },
+    ]);
     await openDemoPlanner(page, { blank: true });
     await openUnderlayMenu(page);
 
     await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
-    // The demo ships images and a PDF under its own storage prefix.
     await expect
       .poll(async () => page.getByTestId('underlay-candidate').count(), { timeout: 15000 })
       .toBeGreaterThan(0);
   });
 
   test('en ritning kan visas stor innan den väljs, och Tillbaka går tillbaka till listan (Carl 19 okt)', async ({ page }) => {
-    // The demo holds no files since 18 Oct, so the project's storage answers with one stored PDF,
-    // named the way an upload names it (a time stamp in front).
-    const pdf = fs.readFileSync('e2e/fixtures/vektorplan-tre-rum.pdf');
-    await page.route('**/storage/v1/object/list/project-files', async (route) => {
-      const { prefix } = route.request().postDataJSON() as { prefix: string };
-      const top = prefix.split('/').filter(Boolean).length === 2;
-      await route.fulfill({ json: top ? [{ name: '1792354338047-Furusundsgatan-Layout.pdf', id: 'f1', metadata: { mimetype: 'application/pdf' } }] : [] });
-    });
-    await page.route('**/storage/v1/object/sign/project-files/**', async (route) => {
-      if (route.request().method() === 'POST') {
-        const path = new URL(route.request().url()).pathname.split('/object/sign/')[1];
-        await route.fulfill({ json: { signedURL: `/object/sign/${path}?token=e2e` } });
-      } else await route.fulfill({ body: pdf, contentType: 'application/pdf' });
-    });
+    // One stored PDF, named the way an upload names it (a time stamp in front).
+    await serveProjectFiles(page, [
+      { name: '1792354338047-Furusundsgatan-Layout.pdf', fixture: 'e2e/fixtures/vektorplan-tre-rum.pdf', mimetype: 'application/pdf' },
+    ]);
     await openDemoPlanner(page, { blank: true });
     const before = await countShapes(page, 'image');
     await openUnderlayMenu(page);
@@ -76,6 +69,9 @@ test.describe('Underlag på canvasen', () => {
   });
 
   test('en bild ur projektets filer hamnar som lager utan ny uppladdning', async ({ page }) => {
+    await serveProjectFiles(page, [
+      { name: '1792354338048-maklarbild.png', fixture: 'e2e/fixtures/maklarbild-tre-rum.png', mimetype: 'image/png' },
+    ]);
     await openDemoPlanner(page, { blank: true });
     const before = await countShapes(page, 'image');
 

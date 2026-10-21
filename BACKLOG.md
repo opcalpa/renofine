@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: e2e-red-before-2026-10-21
-status: todo
+status: done
 priority: P2
 tags: [e2e, test, floorplanner]
 created: 2026-10-21
@@ -27,6 +27,10 @@ gröna utom 7. `planner-trace.spec.ts` (alla fem i "Rita av lagret stegvis": `tr
 sig filer i demots lagring, men testfilen säger själv att demot saknar filer sedan 18 okt (test 3 mockar listan; gör
 samma här). Flaky parallellt men gröna seriellt: import-own-plan, import-questions, 3d, wet-room-objects.
 Ingen av dem ingår i `test:golden`. Kolla först om "Rita av" fortfarande finns i bildens verktygsrad på v2.
+**Klart 21 okt (arbetshästen):** "Rita av" finns kvar; alla sju föll på samma sak, demots tomma lagring. Rita av-testerna
+lade en demobild som lager som inte längre går att hämta (panelen öppnades och stängdes med "Kunde inte läsa ritningen").
+`e2e/lib/demoStorage.ts` (`serveProjectFiles`) låter lagringen svara med fixturer (listning, signering, filen); trace 6/6
+och underlay 7/7 gröna seriellt. Inga fler specar pekar på demots filer.
 
 ---
 id: room-instructions-floorplan-query-2026-10-21

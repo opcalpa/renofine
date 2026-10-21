@@ -12,9 +12,11 @@
  */
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner, countShapes, pinView } from './lib/demoPlanner';
+import { serveProjectFiles } from './lib/demoStorage';
 
-/** A file the demo project really holds, so the layer can be fetched. */
-const DEMO_IMAGE = 'projects/00000000-0000-0000-0000-000000000001/1773321377834.jpeg';
+/** The demo holds no files since 18 Oct: storage answers with this picture. */
+const IMAGE_NAME = '1773321377834-maklarbild.png';
+const DEMO_IMAGE = `projects/00000000-0000-0000-0000-000000000001/${IMAGE_NAME}`;
 
 /** Canned analysis in millimetre space: 2 rooms, 3 walls, 1 door. */
 const CANNED = {
@@ -130,6 +132,12 @@ async function panelClearsCanvasCentre(page: Page): Promise<boolean> {
 }
 
 test.describe('Rita av lagret stegvis', () => {
+  test.beforeEach(async ({ page }) => {
+    await serveProjectFiles(page, [
+      { name: IMAGE_NAME, fixture: 'e2e/fixtures/maklarbild-tre-rum.png', mimetype: 'image/png' },
+    ]);
+  });
+
   test('lägger in ett slag i taget och frågar mellan varje', async ({ page }) => {
     await stubVision(page);
     await openDemoPlanner(page, { blank: true });
