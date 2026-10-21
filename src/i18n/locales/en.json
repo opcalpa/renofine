@@ -9873,6 +9873,8 @@
     "fixedAll_other": "{{count}} corners closed",
     "corner": "Two walls almost meet in a corner, a {{mm}} mm gap. Fix closes the corner. If that makes a room, you get to name it.",
     "cornerToWall": "A wall stops {{mm}} mm short of the wall beside it. Fix runs it on to that wall. If that makes a room, you get to name it.",
+    "double": "Two walls lie side by side, {{mm}} mm apart. Double walls? If it is the same wall drawn twice, you can delete one of them.",
+    "plinth": "{{count}} cabinets stand on a plinth nobody chose, 15 cm. If that is not right: choose a plinth or legs under Appearance.",
     "cornerHidden": "A corner looks closed but the walls do not quite reach each other ({{mm}} mm), so the room cannot follow them. Fix closes the corner. If that makes a room, you get to name it."
   },
   "floorLegend": {

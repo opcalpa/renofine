@@ -114,3 +114,35 @@ test('walls on another plan are not this plan’s business', () => {
   const other = box(120).map((s) => ({ ...s, planId: 'q' }) as FloorMapShape);
   assert.equal(planReview(other, 'p').length, 0);
 });
+
+// Våg 3a (agent A): 250 mm for an L, 150 for an end against a wall's side, side by side as "Dubbla väggar?", sort 4 sockel.
+test('an L corner 200 mm short (the grid step) is still a slip where the two lines cross; Rätta closes it', () => {
+  const a = wall(200, 0, 3000, 0);
+  const b = wall(0, 3000, 0, 0);
+  const [f, ...rest] = corners([a, b]);
+  assert.equal(rest.length, 0);
+  assert.equal(f.mm, 200);
+  const after = apply([a, b], f);
+  assert.deepEqual(mm(after[0]), [0, 0, 3000, 0]);
+  assert.equal(corners(after).length, 0);
+  // Past 250 it is a passage.
+  assert.equal(corners([wall(300, 0, 3000, 0), wall(0, 3000, 0, 0)]).length, 0);
+});
+
+test('an end 200 mm short of another wall’s side stays a possible opening: 150 there', () => {
+  const across = wall(0, 0, 3000, 0);
+  assert.equal(corners([across, wall(1500, 2000, 1500, 250)]).length, 0); // face at 50: 200 short
+  assert.equal(corners([across, wall(1500, 2000, 1500, 180)]).length, 1); // 130 short
+});
+
+test('two walls side by side are shown as "Dubbla väggar?", with no Rätta', () => {
+  const shapes = [wall(0, 0, 2000, 0), wall(2000, 120, 4000, 120)];
+  const doubles = planReview(shapes, 'p').filter((f) => f.kind === 'double');
+  assert.equal(doubles.length, 1);
+  assert.equal(doubles[0].text.key, 'planReview.double');
+  assert.equal(doubles[0].mm, 120);
+  assert.equal(doubles[0].fix, undefined);
+  assert.equal(corners(shapes).length, 0);
+  // A wall continuing another straight on is a corner, not a double.
+  assert.equal(planReview([wall(0, 0, 2000, 0), wall(2080, 0, 4000, 0)], 'p').filter((f) => f.kind === 'double').length, 0);
+});

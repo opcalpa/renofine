@@ -9,32 +9,42 @@
  * same commit: that is how "nytt sedan sist" is kept.
  *
  * Kinds, in the order of what carries most:
- * 1. corner  — two wall ends (or an end and a wall's side) that do not meet but lie
- *              within 150 mm. Rooms, lengths, the wall view, 3D and quantities are
+ * 1. corner  — two wall ends that do not meet but lie within 250 mm where the two
+ *              walls' lines cross (an L: the grid leaves 200 mm when one is drawn
+ *              a step short), or an end within 150 mm of another wall's side (that
+ *              may be a door-less opening on purpose: "a gap without a threshold
+ *              line is one floor"). Rooms, lengths, the wall view, 3D and quantities are
  *              all read from the joints, so this is the only thing that can force a
  *              redraw. Includes ends closer than the 30 mm the walls are drawn
  *              joined at: they look closed, but a room cannot follow them.
  *              Covers card kind 5 too: a length written on the centre line because
  *              the ends do not meet is the same open corner, with the same fix.
+ *    double  — two loose ends of walls running side by side within reach: two walls
+ *              drawn for one? Shown, never righted (which one is meant is the
+ *              person's call).
+ * 4. plinth  — floor cabinets nobody chose a plinth for (no `plinthMM`, no
+ *              `legsMM`): drawn on the standard 150, which may not be the kitchen.
+ *              Every cabinet placed since 21 okt is given `plinthMM` when placed,
+ *              so only rows drawn before are listed. Shown; the choice is in Utseende.
  * Not here, on purpose:
  * 2. a room inside a closed loop that does not follow it: opening a plan already
  *    binds it (executor settleLoadedRooms), and Rätta on a corner lets the
  *    reconciler bind the rooms the corner closes, so the list could never show one
  *    (measured 21 okt: 0 on every plan once opened).
  * 3. guessed wall thickness: the import does not flag a guess yet.
- * 4. cabinets on the plinth nobody chose: comes with the plinth delivery
- *    (cabinet-plinth-height-and-run), which decides what a new cabinet is given;
- *    today every cabinet placed a minute ago would be listed, the demo's too.
  * 6. square corners on own objects: comes with rounded-corners-on-polygons step 2.
  */
 
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import type { ShapeUpdateParams } from '../core/commands';
 import { mmToWorld, worldToMm } from '../core/units';
+import { getObjectDef } from '../objects/objectModel';
+import { objectSize } from '../objects/objectSize';
+import { plinthIsChoice } from '../../objectLibrary/grammar/rules';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner';
+export type FindingKind = 'corner' | 'double' | 'plinth';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -52,6 +62,8 @@ export interface Finding {
 
 /** Ends further apart than this are a passage or a niche, not a slip. */
 export const REVIEW_CORNER_MM = 150;
+/** Two ends whose walls' lines cross (an L) may lie this far apart and still be a slip. */
+export const REVIEW_L_CORNER_MM = 250;
 /** The weld the walls are drawn joined at (wallGraph WALL_WELD_MM): closer looks closed. */
 const LOOKS_CLOSED_MM = 30;
 /** Room detection joins ends this close only (wallGraph JUNCTION_MERGE_EPS / commands JUNCTION_EPSILON). */
@@ -133,7 +145,7 @@ function isJoined(e: End, walls: FloorMapShape[]): boolean {
  * parallel walls side by side are no corner, and null says so.
  */
 function meetEnds(e: End, f: End): ShapeUpdateParams[] | null {
-  const reach = mmToWorld(REVIEW_CORNER_MM);
+  const reach = mmToWorld(REVIEW_L_CORNER_MM);
   const corner = lineMeet(e.at, e.dir, f.at, f.dir);
   if (corner) {
     if (dist(corner, e.at) > 2 * reach || dist(corner, f.at) > 2 * reach) return null;
@@ -151,13 +163,16 @@ function meetEnds(e: End, f: End): ShapeUpdateParams[] | null {
 /** The change that makes a loose end meet the nearest thing within reach, and the gap's width. */
 function closeCorner(e: End, loose: End[], walls: FloorMapShape[]): { changes: ShapeUpdateParams[]; mm: number; others: string[]; toWall: boolean } | null {
   const reach = mmToWorld(REVIEW_CORNER_MM);
+  const lReach = mmToWorld(REVIEW_L_CORNER_MM);
   let best: { gap: number; changes: ShapeUpdateParams[]; others: string[]; toWall: boolean } | null = null;
 
   // Another loose end: the two walls meet where their lines cross, each end moved along its own wall.
+  // Where the lines cross (an L) the slip may be 250 mm; straight on, 150.
   for (const f of loose) {
     if (f.wall.id === e.wall.id) continue;
     const gap = dist(e.at, f.at);
-    if (gap > reach || (best && gap >= best.gap)) continue;
+    const crossing = !!lineMeet(e.at, e.dir, f.at, f.dir);
+    if (gap > (crossing ? lReach : reach) || (best && gap >= best.gap)) continue;
     const changes = meetEnds(e, f);
     if (!changes) continue;
     best = { gap, changes, others: [f.wall.id], toWall: false };
@@ -213,10 +228,68 @@ function cornerFindings(shapes: FloorMapShape[], planId: string | null): Finding
   return out.sort((a, b) => (b.mm ?? 0) - (a.mm ?? 0));
 }
 
+/** Two walls side by side: an end of each, parallel, overlapping or end to end, within reach. */
+function doubleFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const walls = shapes.filter((s) => isLineWall(s) && onPlan(s, planId));
+  const loose = walls.flatMap(endsOf).filter((e) => !isJoined(e, walls));
+  const reach = mmToWorld(REVIEW_CORNER_MM);
+  const out: Finding[] = [];
+  const seen = new Set<string>();
+  for (const e of loose) {
+    for (const f of loose) {
+      if (f.wall.id === e.wall.id || dist(e.at, f.at) > reach) continue;
+      // Parallel, and not one continuing the other straight on (that is a corner finding).
+      if (lineMeet(e.at, e.dir, f.at, f.dir) || meetEnds(e, f)) continue;
+      const aside = Math.abs((f.at.x - e.at.x) * e.dir.y - (f.at.y - e.at.y) * e.dir.x);
+      if (aside < mmToWorld(STRAIGHT_ON_MM)) continue;
+      const ids = [e.wall.id, f.wall.id].sort();
+      const id = `double:${ids.join('+')}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const gap = Math.round(worldToMm(aside));
+      out.push({
+        id,
+        kind: 'double',
+        shapeIds: ids,
+        mm: gap,
+        text: {
+          key: 'planReview.double',
+          fallback: 'Två väggar ligger sida vid sida, {{mm}} mm isär. Dubbla väggar? Är det samma vägg ritad två gånger kan du ta bort den ena.',
+          vars: { mm: gap.toLocaleString('sv-SE') },
+        },
+      });
+    }
+  }
+  return out;
+}
+
+/** Floor cabinets nobody chose a plinth for, one finding per wall they stand along (or per free unit). */
+function plinthFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const groups = new Map<string, string[]>();
+  for (const s of shapes) {
+    if (!s.metadata?.isUnifiedObject || !onPlan(s, planId) || s.hidden) continue;
+    if (typeof s.metadata.plinthMM === 'number' || typeof s.metadata.legsMM === 'number') continue;
+    const size = objectSize(s);
+    if (!plinthIsChoice(getObjectDef(s)?.grammar, size?.height ?? 0, size?.bottom ?? 0)) continue;
+    const key = s.wallRelative?.wallId ?? s.id;
+    groups.set(key, [...(groups.get(key) ?? []), s.id]);
+  }
+  return [...groups].map(([key, ids]) => ({
+    id: `plinth:${key}`,
+    kind: 'plinth' as const,
+    shapeIds: ids,
+    text: {
+      key: 'planReview.plinth',
+      fallback: '{{count}} skåp står på en sockel som ingen har valt, 15 cm. Stämmer det inte: välj sockel eller ben under Utseende.',
+      vars: { count: ids.length },
+    },
+  }));
+}
+
 /** What the plan can be made better at, in the order the row lists it. Dismissed ids are left out. */
 export function planReview(shapes: FloorMapShape[], planId: string | null, dismissed: readonly string[] = []): Finding[] {
   const gone = new Set(dismissed);
-  return cornerFindings(shapes, planId).filter(
+  return [...cornerFindings(shapes, planId), ...doubleFindings(shapes, planId), ...plinthFindings(shapes, planId)].filter(
     (f) => !gone.has(f.id)
   );
 }
