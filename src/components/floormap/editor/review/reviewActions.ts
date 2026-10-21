@@ -16,7 +16,23 @@ import { mmToWorld } from '../core/units';
 import { FIX_ALL_KINDS, planReview, type Finding } from './planReview';
 
 const t = (key: string, fallback: string, vars?: Record<string, unknown>) => i18n.t(key, fallback, vars) as string;
-const undoAction = () => ({ label: t('common.undo', 'Ångra'), onClick: () => undo() });
+/**
+ * Ångra in the toast takes back the review's own step, also after the room the corner
+ * closed was named (blind review 21 okt: the plain undo took back the naming instead).
+ */
+const undoStep = (label: string) => ({
+  label: t('common.undo', 'Ångra'),
+  onClick: () => {
+    for (let i = 0; i < MAX_UNDO_REACH; i++) {
+      const entry = undo();
+      if (!entry || entry.label === label) break;
+    }
+  },
+});
+/** Long enough to name the room a closed corner made and still reach Ångra. */
+const TOAST_MS = 10_000;
+/** Steps the toast's Ångra may reach back over (the naming of the room, at most a couple). */
+const MAX_UNDO_REACH = 4;
 
 /** How much of the plan round a corner Visa shows: enough to see which room it closes. */
 const CORNER_VIEW_MM = 1500;
@@ -65,7 +81,7 @@ const fixedText = (f: Finding) =>
 export function fixFinding(f: Finding): void {
   if (!f.fix) return;
   execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
-  toast.success(fixedText(f), { action: undoAction() });
+  toast.success(fixedText(f), { action: undoStep(f.fix.label), duration: TOAST_MS });
 }
 
 /**
@@ -74,7 +90,8 @@ export function fixFinding(f: Finding): void {
  */
 export function fixAll(planId: string | null): number {
   let count = 0;
-  transaction(t('planReview.fixAllStep', 'Slut alla hörn'), () => {
+  const label = t('planReview.fixAllStep', 'Slut alla hörn');
+  transaction(label, () => {
     for (let i = 0; i < MAX_FIX_STEPS; i++) {
       const next = planReview(useFloorMapStore.getState().shapes, planId, dismissedOf(planId)).find(
         (f) => f.fix && FIX_ALL_KINDS.includes(f.kind)
@@ -84,17 +101,25 @@ export function fixAll(planId: string | null): number {
       count++;
     }
   });
-  if (count) toast.success(t('planReview.fixedAll', '{{count}} hörn slutna', { count }), { action: undoAction() });
+  if (count) toast.success(t('planReview.fixedAll', '{{count}} hörn slutna', { count }), { action: undoStep(label), duration: TOAST_MS });
   return count;
 }
 
-/** Leave a finding as it is: it is not listed again on this plan. */
-export function dismissFinding(planId: string | null, id: string): void {
+function setDismissed(planId: string, ids: string[]): void {
   const { plans, updatePlan } = useFloorMapStore.getState();
   const plan = plans.find((p) => p.id === planId);
-  if (!plan || !planId) return;
-  const reviewDismissed = [...new Set([...(plan.viewSettings?.reviewDismissed ?? []), id])];
-  const viewSettings = { ...plan.viewSettings, reviewDismissed };
+  if (!plan) return;
+  const viewSettings = { ...plan.viewSettings, reviewDismissed: ids };
   updatePlan(planId, { viewSettings });
   void updatePlanInDB(planId, { viewSettings }, { quiet: true, silentFailure: true });
+}
+
+/** Leave a finding as it is: it is not listed again on this plan, unless Ångra in the toast says otherwise. */
+export function dismissFinding(planId: string | null, id: string): void {
+  if (!planId) return;
+  const before = dismissedOf(planId);
+  setDismissed(planId, [...new Set([...before, id])]);
+  toast(t('planReview.dismissed', 'Raden visas inte igen på den här ritningen'), {
+    action: { label: t('common.undo', 'Ångra'), onClick: () => setDismissed(planId, dismissedOf(planId).filter((d) => d !== id)) },
+  });
 }

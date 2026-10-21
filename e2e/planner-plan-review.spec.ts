@@ -56,12 +56,18 @@ test('ett hörn som inte riktigt sluter: raden säger 1 sak, Rätta sluter det, 
   await expect(page.getByText('Hörnet är slutet')).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/plan-review-fixed.png` });
 
-  await page.getByRole('button', { name: 'Ångra' }).last().click();
+  // The closed corner made a room: naming it is a step of its own, and the toast's Ångra still takes the corner back (blind review 21 okt).
+  const naming = page.getByRole('dialog');
+  await expect(naming).toBeVisible();
+  await naming.getByRole('button', { name: /Behåll/ }).first().click();
+  await expect(naming).toBeHidden();
+  await page.locator('[data-sonner-toast]').getByRole('button', { name: 'Ångra' }).first().click();
   await expect(page.getByTestId('plan-review-count')).toHaveText('1 sak att se över');
   expect(await firstWallStartMm(page)).toBe(2100);
+  await expect.poll(() => rooms(page)).toBe(0);
 });
 
-test('Låt vara tar bort raden för den här ritningen', async ({ page }) => {
+test('Låt vara tar bort raden för den här ritningen, och Ångra i toasten visar den igen', async ({ page }) => {
   await drawOpenBox(page, 100);
   const review = page.getByTestId('plan-review');
   await review.getByTestId('plan-review-toggle').click();
@@ -69,6 +75,9 @@ test('Låt vara tar bort raden för den här ritningen', async ({ page }) => {
   await expect(page.getByTestId('plan-review')).toHaveCount(0);
   expect(await firstWallStartMm(page)).toBe(2100);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/plan-review-dismissed.png` });
+  // Changed one's mind: Ångra in the toast lists it again.
+  await page.locator('[data-sonner-toast]').getByRole('button', { name: 'Ångra' }).first().click();
+  await expect(page.getByTestId('plan-review-count')).toHaveText('1 sak att se över');
 });
 
 test('ett hörn som redan sluter ger ingen rad', async ({ page }) => {

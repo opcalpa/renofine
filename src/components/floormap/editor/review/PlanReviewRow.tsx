@@ -50,7 +50,7 @@ export function PlanReviewRow({ findings }: { findings: Finding[] }) {
       {open && (
         <div className="border-t">
           <p className="px-3 pt-2 text-[11px] leading-snug text-gray-500">
-            {t('planReview.intro', 'Det här kan bli bättre på ritningen, ofta för att verktyget kan mer nu än när den ritades. Inget ändras förrän du trycker Rätta, och Ångra tar tillbaka det.')}
+            {t('planReview.intro', 'Det här kan bli bättre på ritningen. Inget ändras förrän du trycker Rätta, och Ångra tar tillbaka det.')}
           </p>
           <ul className="max-h-64 overflow-y-auto py-1">
             {findings.map((f) => (
@@ -69,8 +69,7 @@ export function PlanReviewRow({ findings }: { findings: Finding[] }) {
                     type="button"
                     className={ACTION}
                     onClick={() => dismissFinding(planId, f.id)}
-                    title={t('planReview.dismissHint', 'Raden visas inte igen på den här ritningen.')}
-                    data-testid="plan-review-dismiss"
+                                        data-testid="plan-review-dismiss"
                   >
                     {t('planReview.dismiss', 'Låt vara')}
                   </button>

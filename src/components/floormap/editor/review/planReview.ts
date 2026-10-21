@@ -16,26 +16,25 @@
  *              joined at: they look closed, but a room cannot follow them.
  *              Covers card kind 5 too: a length written on the centre line because
  *              the ends do not meet is the same open corner, with the same fix.
- * 4. plinth  — floor cabinets on the standard plinth nobody chose.
  * Not here, on purpose:
  * 2. a room inside a closed loop that does not follow it: opening a plan already
  *    binds it (executor settleLoadedRooms), and Rätta on a corner lets the
  *    reconciler bind the rooms the corner closes, so the list could never show one
  *    (measured 21 okt: 0 on every plan once opened).
  * 3. guessed wall thickness: the import does not flag a guess yet.
+ * 4. cabinets on the plinth nobody chose: comes with the plinth delivery
+ *    (cabinet-plinth-height-and-run), which decides what a new cabinet is given;
+ *    today every cabinet placed a minute ago would be listed, the demo's too.
  * 6. square corners on own objects: comes with rounded-corners-on-polygons step 2.
  */
 
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import type { ShapeUpdateParams } from '../core/commands';
 import { mmToWorld, worldToMm } from '../core/units';
-import { roomAt } from '../geometry/objectRooms';
-import { getObjectDef, isUnifiedObjectShape, objectElevationMM, objectHeightMM, objectPlacement } from '../objects/objectModel';
-import { plinthIsChoice, PLINTH_MM } from '../../objectLibrary/grammar/rules';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner' | 'plinth';
+export type FindingKind = 'corner';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -198,10 +197,10 @@ function cornerFindings(shapes: FloorMapShape[], planId: string | null): Finding
     seen.add(id);
     const looksClosed = near.mm <= LOOKS_CLOSED_MM;
     const text = looksClosed
-      ? { key: 'planReview.cornerHidden', fallback: 'Ett hörn ser slutet ut men väggarna når inte riktigt varandra ({{mm}} mm), så rummet kan inte följa dem. Rätta sluter hörnet.' }
+      ? { key: 'planReview.cornerHidden', fallback: 'Ett hörn ser slutet ut men väggarna når inte riktigt varandra ({{mm}} mm), så rummet kan inte följa dem. Rätta sluter hörnet. Blir det ett rum får du namnge det.' }
       : near.toWall
-        ? { key: 'planReview.cornerToWall', fallback: 'En vägg slutar {{mm}} mm före väggen bredvid. Rätta drar fram den till väggen.' }
-        : { key: 'planReview.corner', fallback: 'Två väggar möts nästan i ett hörn, {{mm}} mm glapp. Rätta sluter hörnet.' };
+        ? { key: 'planReview.cornerToWall', fallback: 'En vägg slutar {{mm}} mm före väggen bredvid. Rätta drar fram den till väggen. Blir det ett rum får du namnge det.' }
+        : { key: 'planReview.corner', fallback: 'Två väggar möts nästan i ett hörn, {{mm}} mm glapp. Rätta sluter hörnet. Blir det ett rum får du namnge det.' };
     out.push({
       id,
       kind: 'corner',
@@ -214,34 +213,10 @@ function cornerFindings(shapes: FloorMapShape[], planId: string | null): Finding
   return out.sort((a, b) => (b.mm ?? 0) - (a.mm ?? 0));
 }
 
-/** Floor cabinets standing on the standard plinth because none was chosen, per room. */
-function plinthFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
-  const rooms = shapes.filter((s) => s.type === 'room' && onPlan(s, planId) && !s.metadata?.detached);
-  const byRoom = new Map<string, { name: string; ids: string[] }>();
-  for (const s of shapes) {
-    if (!onPlan(s, planId) || !isUnifiedObjectShape(s) || typeof s.metadata?.plinthMM === 'number') continue;
-    const def = getObjectDef(s);
-    if (!def || !plinthIsChoice(def.grammar, objectHeightMM(s) ?? 0, objectElevationMM(s) ?? 0)) continue;
-    const room = roomAt(objectPlacement(s).center, rooms);
-    const key = room?.id ?? '';
-    const group = byRoom.get(key) ?? { name: room?.name?.trim() ?? '', ids: [] };
-    group.ids.push(s.id);
-    byRoom.set(key, group);
-  }
-  return [...byRoom.entries()].map(([roomId, g]) => ({
-    id: `plinth:${roomId || 'none'}`,
-    kind: 'plinth' as const,
-    shapeIds: g.ids,
-    text: g.name
-      ? { key: 'planReview.plinthNamed', fallback: 'Skåpen i {{name}} står på standardsockel, {{mm}} mm. Har ni en annan höjd, välj den under Utseende.', vars: { name: g.name, mm: PLINTH_MM } }
-      : { key: 'planReview.plinth', fallback: 'Skåpen står på standardsockel, {{mm}} mm. Har ni en annan höjd, välj den under Utseende.', vars: { mm: PLINTH_MM } },
-  }));
-}
-
 /** What the plan can be made better at, in the order the row lists it. Dismissed ids are left out. */
 export function planReview(shapes: FloorMapShape[], planId: string | null, dismissed: readonly string[] = []): Finding[] {
   const gone = new Set(dismissed);
-  return [...cornerFindings(shapes, planId), ...plinthFindings(shapes, planId)].filter(
+  return cornerFindings(shapes, planId).filter(
     (f) => !gone.has(f.id)
   );
 }

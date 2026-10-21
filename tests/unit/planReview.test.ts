@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { planReview, type Finding } from '@/components/floormap/editor/review/planReview';
 import { getWallGraph } from '@/components/floormap/editor/geometry/wallGraph';
-import { worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
 import type { FloorMapShape, LineCoordinates } from '@/components/floormap/types';
 
 const K = 0.1; // world units per mm
@@ -114,31 +113,4 @@ test('a dismissed finding is left out; its id survives a reload (same walls, sam
 test('walls on another plan are not this plan’s business', () => {
   const other = box(120).map((s) => ({ ...s, planId: 'q' }) as FloorMapShape);
   assert.equal(planReview(other, 'p').length, 0);
-});
-
-// Kind 4: floor cabinets nobody chose a plinth for.
-const host = wall(0, 0, 4000, 0);
-function cabinet(id: string, defId: string, plinthMM?: number): FloorMapShape {
-  const wallRelative = { wallId: host.id, distanceFromWallStart: 1000, perpendicularOffset: 50, width: 600, depth: 600, height: 870, elevationBottom: 0 };
-  const { center, rotation } = worldFromWallRelative(wallRelative, host)!;
-  return {
-    id,
-    type: 'freehand',
-    planId: 'p',
-    coordinates: { points: [center, { x: center.x + 1, y: center.y + 1 }] },
-    rotation,
-    wallRelative,
-    metadata: { isUnifiedObject: true, unifiedObjectId: defId, placementX: center.x, placementY: center.y, ...(plinthMM !== undefined ? { plinthMM } : {}) },
-  } as unknown as FloorMapShape;
-}
-
-test('base cabinets on the standard plinth nobody chose are shown, without a fix', () => {
-  const found = planReview([host, cabinet('c1', 'base_cabinet'), cabinet('c2', 'base_cabinet')], 'p').filter((f) => f.kind === 'plinth');
-  assert.equal(found.length, 1);
-  assert.deepEqual(found[0].shapeIds, ['c1', 'c2']);
-  assert.equal(found[0].fix, undefined);
-});
-
-test('a chosen plinth, also none (0), leaves nothing to say', () => {
-  assert.equal(planReview([host, cabinet('c1', 'base_cabinet', 100), cabinet('c2', 'base_cabinet', 0)], 'p').filter((f) => f.kind === 'plinth').length, 0);
 });
