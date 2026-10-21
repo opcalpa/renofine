@@ -59,7 +59,8 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
   const { t } = useTranslation();
   const px = 1 / screenPxPerMm; // one screen pixel, in mm
   const detailed = Math.min(w, h) * screenPxPerMm >= OBJECT_STYLE.detailMinPx;
-  const shown = detailed ? prims : prims.slice(0, 1);
+  // A marking (a hole's centre line on an 18 mm shelf) is kept on an object too thin for its other detail.
+  const shown = detailed ? prims : [...prims.slice(0, 1), ...prims.slice(1).filter((p) => (p.t === 'poly' || p.t === 'note') && p.mark)];
   const fontMm = OBJECT_STYLE.codeFontPx * px;
 
   return (
@@ -100,6 +101,22 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
               fontStyle="300"
               letterSpacing={fontMm * 0.12}
               fill={muted ? PHASE_STYLE.existingInk : OBJECT_STYLE.ink}
+              perfectDrawEnabled={false}
+            />
+          );
+        }
+        if (p.t === 'note') {
+          // A measure beside what it measures, small and grey like the plan's dimension text.
+          const noteMm = OBJECT_STYLE.noteFontPx * px;
+          return (
+            <Text
+              key={i}
+              x={p.x + noteMm * 0.5}
+              y={p.y}
+              offsetY={noteMm / 2}
+              text={p.text}
+              fontSize={noteMm}
+              fill={OBJECT_STYLE.noteInk}
               perfectDrawEnabled={false}
             />
           );

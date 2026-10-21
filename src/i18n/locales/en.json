@@ -10384,7 +10384,18 @@
       "right": "Right"
     },
     "reverse": "Turn the stair round: up the other way",
-    "steepSpiral": "A spiral stair is tighter than a straight one by nature: its steps are deepest at the outer edge. A larger diameter under Size gives deeper steps."
+    "steepSpiral": "A spiral stair is tighter than a straight one by nature: its steps are deepest at the outer edge. A larger diameter under Size gives deeper steps.",
+    "kind": "Kind",
+    "kinds": {
+      "straight": "Straight",
+      "lLanding": "L, landing",
+      "lWinders": "L, winders",
+      "u": "U",
+      "spiral": "Spiral"
+    },
+    "kindHint": "Becomes the other kind in the same place, with that kind's usual size.",
+    "throughWall": "The stair runs through a wall. Move it, turn it, or pick a kind that fits.",
+    "throughWallShort": "runs through a wall"
   },
   "appliance": {
     "make": "Make",

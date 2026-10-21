@@ -14,7 +14,8 @@ import {
   SVGSymbol,
   UnifiedObjectDefinition,
 } from '../../objectLibrary';
-import { GrammarShape, OBJECT_STYLE, planPrims, type GrammarContext } from '../../objectLibrary/grammar';
+import { GrammarShape, OBJECT_STYLE, isOverhead, planPrims, type GrammarContext } from '../../objectLibrary/grammar';
+import { boardHolePrims } from '../../objectLibrary/boards';
 import {
   getObjectDef,
   objectTint,
@@ -173,6 +174,23 @@ const OutlinePattern: React.FC<{ outline: number[]; look: SlabLook; unitsPerMm: 
   />
 );
 
+/** A drawn board's holes (boards.ts), measured on the outline's bounds like its look. */
+const OutlineHoles: React.FC<{ outline: number[]; board: NonNullable<GrammarContext['board']>; overhead: boolean; unitsPerMm: number; zoom: number }> = ({
+  outline,
+  board,
+  overhead,
+  unitsPerMm,
+  zoom,
+}) => {
+  const xs = outline.filter((_, i) => i % 2 === 0);
+  const ys = outline.filter((_, i) => i % 2 === 1);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const w = (Math.max(...xs) - minX) / unitsPerMm, h = (Math.max(...ys) - minY) / unitsPerMm;
+  // The first prim is what a tiny object keeps: the bounds, never drawn here.
+  const prims = [{ t: 'rect' as const, x: 0, y: 0, w: 0, h: 0, line: 'hair' as const }, ...boardHolePrims(board.holes, board.mount, 'plan', { w, h }, { hidden: overhead })];
+  return <GrammarShape prims={prims} unitsPerMm={unitsPerMm} screenPxPerMm={unitsPerMm * zoom} w={w} h={h} x={minX} y={minY} />;
+};
+
 /** How strongly an object outside the sheet's focus shows. */
 const FADED_OPACITY = 0.3;
 
@@ -253,6 +271,7 @@ const ObjectShape: React.FC<{
           {showPatterns && !demolish && look !== 'plain' && (
             <OutlinePattern outline={outline} look={look} unitsPerMm={mmToWorld(1) * scale} zoom={zoom} seed={shape.id} />
           )}
+          {ctx.board && <OutlineHoles outline={outline} board={ctx.board} overhead={isOverhead(ctx)} unitsPerMm={mmToWorld(1) * scale} zoom={zoom} />}
         </>
       ) : (
         <>

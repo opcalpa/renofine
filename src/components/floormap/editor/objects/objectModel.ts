@@ -22,6 +22,7 @@ import {
 import { CUSTOM_BOX, CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
 import { mmToWorld, worldPerMm } from '../core/units';
 import { isFrontRows } from '../../objectLibrary/grammar/frontRows';
+import { boardHolesOf, boardMountOf } from '../../objectLibrary/boards';
 
 export interface Point {
   x: number;
@@ -203,7 +204,17 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     integrated: typeof shape.metadata?.integrated === 'boolean' ? shape.metadata.integrated : undefined,
     spots: typeof shape.metadata?.spots === 'number' ? shape.metadata.spots : undefined,
     pendantMM: typeof shape.metadata?.pendantMM === 'number' && shape.metadata.pendantMM > 0 ? shape.metadata.pendantMM : undefined,
+    board: boardContext(shape),
   };
+}
+
+/** A board's holes and how it lies, when it has any (diy-object-is-a-board). */
+function boardContext(shape: FloorMapShape): GrammarContext['board'] {
+  const holes = boardHolesOf(shape);
+  const dims = holes.length ? objectDimensionsMM(shape) : null;
+  if (!dims) return undefined;
+  const mount = boardMountOf(shape, { ...dims, height: objectHeightMM(shape) ?? 0, bottom: objectElevationMM(shape) ?? 0 });
+  return { mount, holes };
 }
 
 /** A user-picked colour on the object (hex), or null for the symbol's own. */

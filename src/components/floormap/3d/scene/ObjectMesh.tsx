@@ -21,8 +21,10 @@ import { frontTexture, hasFront } from './frontTexture';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { slabFinish } from '../../canvas/utils/slabMaterials';
 import { useSlabTextures } from './slabTexture';
-import { isStairSpec, stairSolids } from '../../objectLibrary/grammar/stairRules';
+import { RAIL_MM, isStairSpec, stairRail, stairSolids } from '../../objectLibrary/grammar/stairRules';
 import { LightMesh } from './LightMesh';
+import { benchSolids } from '../../objectLibrary/grammar/heatRules';
+import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
 
 const SELECTED_INK = '#2563eb';
@@ -117,6 +119,77 @@ function useStairGeometries(object: SceneObject): THREE.ExtrudeGeometry[] | null
   return geometries;
 }
 
+/** The handrail's and its posts' thickness, mm: a hairline at room scale. */
+const RAIL_RADIUS_MM = 15;
+
+/**
+ * An L or U stair's handrail on its open side (stairRail): one rail following the flights round
+ * the turn, a post at each end and at each corner down to the step under it. Centred like the steps.
+ */
+function useStairRail(object: SceneObject): THREE.BufferGeometry[] | null {
+  const { spec, width, depth, height, grammarCtx } = object;
+  const turn = grammarCtx?.turn;
+  const key = spec && isStairSpec(spec) ? JSON.stringify([spec, Math.round(width), Math.round(depth), Math.round(height), turn]) : '';
+  const geometries = useMemo(() => {
+    if (!spec || !isStairSpec(spec)) return null;
+    const rail = stairRail(spec, { w: width, d: depth }, height, turn);
+    if (!rail || rail.length < 2) return null;
+    const at = (p: { x: number; y: number; z: number }) => new THREE.Vector3(p.x - width / 2, p.z, p.y - depth / 2);
+    const path = new THREE.CurvePath<THREE.Vector3>();
+    for (let i = 1; i < rail.length; i++) path.add(new THREE.LineCurve3(at(rail[i - 1]), at(rail[i])));
+    const out: THREE.BufferGeometry[] = [new THREE.TubeGeometry(path, rail.length * 24, RAIL_RADIUS_MM, 8, false)];
+    for (const p of rail) {
+      const post = new THREE.CylinderGeometry(RAIL_RADIUS_MM, RAIL_RADIUS_MM, RAIL_MM, 8);
+      const top = at(p);
+      post.translate(top.x, top.y - RAIL_MM / 2, top.z);
+      out.push(post);
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => () => geometries?.forEach((g) => g.dispose()), [geometries]);
+  return geometries;
+}
+
+/**
+ * A board with holes (boards.ts) as a solid with the holes cut through it: a board lying (or a
+ * shelf) is its top face extruded up through its thickness, a board on edge is its front face
+ * extruded back through its thickness. Centred like the box; null when it has no hole to cut.
+ */
+function useBoardGeometry(object: SceneObject): THREE.ExtrudeGeometry | null {
+  const { spec, grammarCtx, width, depth, height, footprint } = object;
+  const board = spec?.kind === 'box' ? grammarCtx?.board : undefined;
+  const key = board ? JSON.stringify([board, Math.round(width), Math.round(depth), Math.round(height), footprint]) : '';
+  const geometry = useMemo(() => {
+    if (!board) return null;
+    const face = boardFaceOf(board.mount);
+    if (face === 'plan') {
+      const outline = footprint ?? [{ x: -width / 2, y: -depth / 2 }, { x: width / 2, y: -depth / 2 }, { x: width / 2, y: depth / 2 }, { x: -width / 2, y: depth / 2 }];
+      const xs = outline.map((p) => p.x), ys = outline.map((p) => p.y);
+      const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+      const holes = holesInside(board.holes, face, box);
+      if (!holes.length) return null;
+      const shape = new THREE.Shape(outline.map((p) => new THREE.Vector2(p.x, -p.y)));
+      for (const hole of holes) shape.holes.push(new THREE.Path(holeOutline(hole, face, box).map((p) => new THREE.Vector2(p.x, -p.y))));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false, curveSegments: 1 });
+      geo.rotateX(-Math.PI / 2);
+      return geo;
+    }
+    const box = { x: -width / 2, y: 0, w: width, h: height };
+    const holes = holesInside(board.holes, face, box);
+    if (!holes.length) return null;
+    // The front seen from the room, y measured down from its top edge; the scene's y runs up from the floor.
+    const shape = new THREE.Shape([new THREE.Vector2(-width / 2, 0), new THREE.Vector2(width / 2, 0), new THREE.Vector2(width / 2, height), new THREE.Vector2(-width / 2, height)]);
+    for (const hole of holes) shape.holes.push(new THREE.Path(holeOutline(hole, face, box).map((p) => new THREE.Vector2(p.x, height - p.y))));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 });
+    geo.translate(0, 0, -depth / 2);
+    return geo;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by value
+  }, [key]);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
+  return geometry;
+}
+
 /**
  * The wall view's front on the box's +z face (the face toward the room), keyed by what it draws.
  * A unit on a plinth shows only the body's part of it: the plinth is its own set-back block.
@@ -177,6 +250,8 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
   const stair = useStairGeometries(object);
+  const rail = useStairRail(object);
+  const holed = useBoardGeometry(object);
   const front = useFront(object);
   const tint = color ?? OBJECT_STYLE[surface];
   const slab = useSlabFaces(object, tint);
@@ -245,7 +320,40 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
             <Edges threshold={20} color={ink} {...dash} />
           </mesh>
         ))}
+        {rail?.map((geometry, i) => (
+          <mesh key={`rail-${i}`} geometry={geometry} castShadow>
+            <meshStandardMaterial color={ink} roughness={0.5} metalness={0.3} {...ghost} />
+          </mesh>
+        ))}
       </group>
+    );
+  }
+  if (object.spec?.kind === 'saunaBench' && !footprint) {
+    // Two levels, as the plan and the wall view draw it: the upper bench at the back, the step in front.
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        {benchSolids({ w: width, d: depth, h: height }).map((b, i) => (
+          <mesh key={i} position={[b.x + b.w / 2 - width / 2, b.h / 2, b.y + b.d / 2 - depth / 2]} castShadow receiveShadow>
+            <boxGeometry args={[b.w, b.h, b.d]} />
+            {face()}
+            <Edges threshold={20} color={ink} {...dash} />
+          </mesh>
+        ))}
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
+    );
+  }
+  if (holed) {
+    // The holes go right through: the floor (or the wall) is seen in them.
+    return (
+      <mesh {...common} position={[centerX, bottom, centerY]} geometry={holed}>
+        {face()}
+        <Edges threshold={20} color={ink} {...dash} />
+      </mesh>
     );
   }
   if (extruded) {

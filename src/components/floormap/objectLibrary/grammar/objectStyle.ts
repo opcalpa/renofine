@@ -17,6 +17,9 @@ export const OBJECT_STYLE = {
   linePx: { outline: 1.15, hair: 0.6, hidden: 0.7, swing: 1 } satisfies Record<LineWeight, number>,
   hiddenDashPx: [4, 2.5],
   codeFontPx: 10,
+  /** A measure written beside what it measures (a hole's ø68): the plan's dimension text. */
+  noteFontPx: 9,
+  noteInk: '#6b7280',
   /** Below this on-screen size an object is drawn as its outline only. */
   detailMinPx: 22,
   /** In plan, anything hanging higher than this is above the cut plane: dashed. */

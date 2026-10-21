@@ -8,7 +8,7 @@
  * Pure: no DOM, no React. View-local mm, origin top-left, y down; `h` is the storey.
  */
 
-import { stairElevation, stairRisers, type StairSpec } from '../objectLibrary/grammar/stairRules';
+import { stairElevation, stairRisers, stairSolids, type StairSpec } from '../objectLibrary/grammar/stairRules';
 import type { Prim } from '../objectLibrary/grammar/types';
 
 /** As in stairRules.ts: the spiral's post, Ø, and how far round its treads sweep. */
@@ -54,9 +54,57 @@ export function spiralSide({ w, h }: { w: number; h: number }): Prim[] {
   return out;
 }
 
-/** What the wall view draws for a stair: the sawtooth from the side, the risers otherwise. */
-export function stairViewPrims(spec: StairSpec, size: { w: number; h: number }, view: { faceOn: boolean; climbsRight: boolean }): Prim[] {
+/**
+ * How the stair's own axes lie in the view: `along` is how far one mm along the stair's x (and
+ * y, toward its front) moves right in the view; `toward` how far it comes toward the viewer.
+ */
+export interface StairAxes {
+  along: { x: number; y: number };
+  toward: { x: number; y: number };
+}
+
+/**
+ * An L or a U seen in the wall view: its steps (stairSolids, the same blocks 3D builds) projected
+ * on the wall, far ones first so the near ones cover them. The flight that runs along the wall
+ * shows its sawtooth; the one that comes at you shows its risers, each step's top edge over the
+ * one behind it. The silhouette on top in the outline weight.
+ */
+export function stairProjected(spec: StairSpec, plan: { w: number; d: number }, storeyMM: number, turn: 'left' | 'right' | undefined, axes: StairAxes): Prim[] {
+  const solids = stairSolids(spec, plan, storeyMM, turn);
+  const along = (p: { x: number; y: number }) => (p.x - plan.w / 2) * axes.along.x + (p.y - plan.d / 2) * axes.along.y;
+  const near = (p: { x: number; y: number }) => (p.x - plan.w / 2) * axes.toward.x + (p.y - plan.d / 2) * axes.toward.y;
+  const boxes = solids.map((s) => {
+    const xs = s.pts.map(along), zs = s.pts.map(near);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), near: Math.max(...zs), bottom: s.bottom, top: s.top };
+  });
+  const left = Math.min(...boxes.map((b) => b.x0));
+  const out: Prim[] = [];
+  for (const b of [...boxes].sort((a, c) => a.near - c.near)) {
+    out.push({ t: 'rect', x: b.x0 - left, y: storeyMM - b.top, w: b.x1 - b.x0, h: b.top - b.bottom, line: 'hair', fill: 'paper' });
+  }
+  // The skyline: between each pair of edges, the highest step over it. Open below: under the
+  // flight there is room, not stair.
+  const xs = [...new Set(boxes.flatMap((b) => [b.x0, b.x1]))].sort((a, c) => a - c);
+  const pts: number[] = [];
+  for (let i = 0; i < xs.length - 1; i++) {
+    const mid = (xs[i] + xs[i + 1]) / 2;
+    const top = Math.max(0, ...boxes.filter((b) => b.x0 <= mid && b.x1 >= mid).map((b) => b.top));
+    pts.push(xs[i] - left, storeyMM - top, xs[i + 1] - left, storeyMM - top);
+  }
+  // First (what a tiny one keeps), and again on top so the steps' paper never covers it.
+  out.unshift({ t: 'poly', pts, line: 'outline' });
+  out.push({ t: 'poly', pts, line: 'outline' });
+  return out;
+}
+
+/** What the wall view draws for a stair: the sawtooth from the side, the risers otherwise; an L or U as its steps projected. */
+export function stairViewPrims(
+  spec: StairSpec,
+  size: { w: number; h: number },
+  view: { faceOn: boolean; climbsRight: boolean; axes?: StairAxes; plan?: { w: number; d: number }; turn?: 'left' | 'right' }
+): Prim[] {
   if (spec.form === 'straight' && !view.faceOn) return stairProfile(size, view.climbsRight);
   if (spec.form === 'spiral') return spiralSide(size);
+  if ((spec.form === 'l' || spec.form === 'u') && view.axes && view.plan) return stairProjected(spec, view.plan, size.h, view.turn, view.axes);
   return stairElevation({ w: size.w, d: size.h });
 }

@@ -4,8 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stairProfile, stairViewPrims } from '@/components/floormap/elevation/stairView';
-import { stairElevation, stairLayout, stairMeasures, stairPlan, stairRisers, stairSolids, type StairSpec } from '@/components/floormap/objectLibrary/grammar/stairRules';
+import { stairProfile, stairProjected, stairViewPrims } from '@/components/floormap/elevation/stairView';
+import { RAIL_MM, stairElevation, stairLayout, stairMeasures, stairPlan, stairRail, stairRisers, stairSolids, type StairSpec } from '@/components/floormap/objectLibrary/grammar/stairRules';
 
 const straight: StairSpec = { kind: 'stair', form: 'straight' };
 
@@ -95,4 +95,88 @@ test('the wall view: a spiral is its post and its treads winding up, not a stack
   assert.equal(post.w, 150);
   // Winding: the treads do not all sit at the same place across the view.
   assert.ok(new Set(treads.map((t) => Math.round(t.x))).size > 4);
+});
+
+const lLanding: StairSpec = { kind: 'stair', form: 'l', landing: true };
+const lWinders: StairSpec = { kind: 'stair', form: 'l' };
+const u: StairSpec = { kind: 'stair', form: 'u' };
+
+test('L and U count their steps from the storey; the landing is no step, the winders are', () => {
+  for (const [spec, dims] of [[lLanding, { w: 2350, d: 2350 }], [lWinders, { w: 2350, d: 2350 }], [u, { w: 2050, d: 2900 }]] as const) {
+    const m = stairMeasures(spec, dims, 2700);
+    assert.equal(m.risers, 15, `${spec.form}${spec.landing ? ' vilplan' : ''}: 15 steg`);
+    assert.equal(Math.round(m.riseMM), 180);
+    const layout = stairLayout(spec, dims, 2700);
+    // Every rise is a step up: the treads, the landing's one level, and the last onto the floor above.
+    assert.equal(layout.treads.length + (layout.landing ? 1 : 0) + 1, 15);
+    // 3D: the highest tread is one rise under the floor above; the landing sits among them.
+    const solids = stairSolids(spec, dims, 2700);
+    const tops = solids.map((s) => Math.round(s.top)).sort((a, b) => a - b);
+    assert.equal(tops[tops.length - 1], 2520);
+    assert.equal(new Set(tops).size, tops.length, 'each step and the landing at a level of its own');
+  }
+});
+
+test('the library L and U are comfortable: their straight treads are the going, not the walk over the landing', () => {
+  for (const [spec, dims] of [[lLanding, { w: 2750, d: 2750 }], [lWinders, { w: 2500, d: 2500 }], [u, { w: 2050, d: 2900 }]] as const) {
+    const m = stairMeasures(spec, dims, 2700);
+    assert.ok(m.goingMM >= 250 && m.goingMM <= 300, `${spec.form}: ${Math.round(m.goingMM)}`);
+    assert.equal(m.comfortable, true);
+  }
+  // Squeezed, an L says so.
+  assert.equal(stairMeasures(lLanding, { w: 2000, d: 2000 }, 2700).comfortable, false);
+});
+
+test('3D: an L or U is a flight with room under it, the landing a slab', () => {
+  const solids = stairSolids(lLanding, { w: 2750, d: 2750 }, 2700);
+  const top = solids.reduce((a, s) => (s.top > a.top ? s : a));
+  assert.ok(top.bottom > 1500, 'the top step is not a column from the floor');
+  const landing = solids[solids.length - 1];
+  assert.equal(Math.round(landing.top - landing.bottom), 200);
+});
+
+test('the plan breaks an L with winders on a straight tread, never across a wedge', () => {
+  const prims = stairPlan(lWinders, { w: 2350, d: 2350 }, { heightMM: 2700 });
+  const layout = stairLayout(lWinders, { w: 2350, d: 2350 }, 2700);
+  assert.ok(layout.windersAt > 0);
+  // The break is the open polyline of six points; it lies within the last straight tread before the winders.
+  const cut = prims.find((p) => p.t === 'poly' && !p.closed && p.pts.length === 12) as { pts: number[] };
+  const tread = layout.treads[layout.windersAt - 1];
+  const ys = tread.map((p) => p.y);
+  for (let i = 1; i < cut.pts.length; i += 2) assert.ok(cut.pts[i] >= Math.min(...ys) - 80 && cut.pts[i] <= Math.max(...ys) + 80);
+});
+
+test('turning the other way mirrors the L and U, and the rail goes with them', () => {
+  for (const spec of [lLanding, u]) {
+    const dims = spec.form === 'u' ? { w: 2050, d: 2900 } : { w: 2350, d: 2350 };
+    const r = stairRail(spec, dims, 2700, 'right')!;
+    const l = stairRail(spec, dims, 2700, 'left')!;
+    r.forEach((p, i) => assert.ok(Math.abs(p.x - (dims.w - l[i].x)) < 1e-6));
+  }
+});
+
+test('the rail runs on the open side, 900 over the treads, rising bottom to top', () => {
+  const rail = stairRail(lLanding, { w: 2350, d: 2350 }, 2700)!;
+  const layout = stairLayout(lLanding, { w: 2350, d: 2350 }, 2700);
+  assert.equal(rail[0].z, 180 + RAIL_MM);
+  for (let i = 1; i < rail.length; i++) assert.ok(rail[i].z >= rail[i - 1].z);
+  // The inner corner: the landing's corner toward the room, not the walls' corner.
+  assert.ok(rail.some((p) => p.x === 1000 && p.y === 1000));
+  assert.ok(layout.landing);
+  assert.equal(stairRail(straight, { w: 1000, d: 4050 }, 2700), null);
+});
+
+test('the wall view of an L: the flight along the wall a sawtooth, the one coming at you its risers', () => {
+  // Seen from the room toward the wall behind the stair (its back): +x runs right, its front comes at you.
+  const prims = stairProjected(lLanding, { w: 2350, d: 2350 }, 2700, 'right', { along: { x: 1, y: 0 }, toward: { x: 0, y: 1 } });
+  const skyline = prims[0] as { pts: number[] };
+  const xs = skyline.pts.filter((_, i) => i % 2 === 0);
+  assert.equal(Math.round(Math.max(...xs) - Math.min(...xs)), 2350);
+  // Over the first flight (the left metre) the landing's top, 8 rises up; at the far right the last tread, 14.
+  const ys = skyline.pts.filter((_, i) => i % 2 === 1);
+  assert.equal(Math.round(2700 - Math.max(...ys.filter((y) => y < 2700))), 8 * 180);
+  assert.equal(Math.round(2700 - Math.min(...ys)), 14 * 180);
+  // The view draws every step: 13 treads and the landing between the two silhouettes.
+  assert.equal(prims.length, 14 + 2);
+  assert.equal(stairViewPrims(u, { w: 2050, h: 2700 }, { faceOn: true, climbsRight: true, axes: { along: { x: 1, y: 0 }, toward: { x: 0, y: 1 } }, plan: { w: 2050, d: 2900 } })[0].t, 'poly');
 });

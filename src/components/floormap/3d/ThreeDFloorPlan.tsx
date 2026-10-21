@@ -46,6 +46,7 @@ import { usePlanPhasing } from '../editor/phaseState';
 import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
+import { isStairSpec, stairLayout, stairRail, stairSolids } from '../objectLibrary/grammar/stairRules';
 
 interface ThreeDFloorPlanProps {
   projectId: string;
@@ -265,6 +266,13 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       sizeOf: (id: string) => {
         const o = objects.find((x) => x.id === id);
         return o ? { width: Math.round(o.width), depth: Math.round(o.depth), height: Math.round(o.height), bottom: Math.round(o.bottom), x: Math.round(o.centerX), z: Math.round(o.centerY) } : null;
+      },
+      /** A stair as ObjectMesh builds it: its blocks, whether one is the landing, and its rail's points. */
+      stairOf: (id: string) => {
+        const o = objects.find((x) => x.id === id);
+        if (!o?.spec || !isStairSpec(o.spec)) return null;
+        const layout = stairLayout(o.spec, { w: o.width, d: o.depth }, o.height, o.grammarCtx?.turn);
+        return { form: o.spec.form, blocks: stairSolids(o.spec, { w: o.width, d: o.depth }, o.height, o.grammarCtx?.turn).length, landing: !!layout.landing, rail: stairRail(o.spec, { w: o.width, d: o.depth }, o.height, o.grammarCtx?.turn)?.length ?? 0 };
       },
       /** Where an object's top centre is on the canvas, px. */
       screenOf: (id: string) => {

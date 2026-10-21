@@ -37,7 +37,7 @@ export function heatPlan(spec: HeatSpec, { w, d }: GrammarDims): Prim[] {
   }
   if (spec.kind === 'saunaBench') {
     // Two levels: the upper at the back, the step in front of it, slats along both.
-    const step = d * 0.45;
+    const step = d * BENCH_STEP_DEPTH;
     const out: Prim[] = [box(w, d), seg(0, d - step, w, d - step, 'outline')];
     for (let y = BENCH_SLAT_MM; y < d - step - 10; y += BENCH_SLAT_MM) out.push(seg(0, y, w, y));
     for (let y = d - step + BENCH_SLAT_MM; y < d - 10; y += BENCH_SLAT_MM) out.push(seg(0, y, w, y));
@@ -55,6 +55,22 @@ export function heatPlan(spec: HeatSpec, { w, d }: GrammarDims): Prim[] {
   return [box(w, d), seg(t, 0, t, d - t), seg(w - t, 0, w - t, d - t), seg(t, d - t, w - t, d - t)];
 }
 
+/** A bench's step, as a share of its depth (plan) and of its height (seen from the front). */
+const BENCH_STEP_DEPTH = 0.45;
+const BENCH_STEP_HEIGHT = 0.45;
+
+/**
+ * A sauna bench in 3D as the plan and the wall view draw it: the upper bench at the back,
+ * full height, the step in front at under half of it. Object-local mm (y toward the front).
+ */
+export function benchSolids({ w, d, h }: { w: number; d: number; h: number }): { x: number; y: number; w: number; d: number; h: number }[] {
+  const step = d * BENCH_STEP_DEPTH;
+  return [
+    { x: 0, y: 0, w, d: d - step, h },
+    { x: 0, y: d - step, w, d: step, h: h * BENCH_STEP_HEIGHT },
+  ];
+}
+
 export function heatElevation(spec: HeatSpec, { w, d: h }: GrammarDims): Prim[] {
   if (spec.kind === 'waterHeater') {
     // A tall tank, rounded at the top, the pipes out of its crown.
@@ -67,7 +83,7 @@ export function heatElevation(spec: HeatSpec, { w, d: h }: GrammarDims): Prim[] 
   }
   if (spec.kind === 'saunaBench') {
     // Seen from the front: the lower step, the upper bench behind and above it.
-    const lower = h * 0.45;
+    const lower = h * BENCH_STEP_HEIGHT;
     return [
       { t: 'poly', pts: [0, 0, w, 0, w, h - lower, w, h, 0, h, 0, h - lower], closed: true, line: 'outline', fill: 'tone' },
       seg(0, h - lower, w, h - lower, 'outline'),

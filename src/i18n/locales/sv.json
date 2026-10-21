@@ -10384,7 +10384,18 @@
       "right": "Höger"
     },
     "reverse": "Vänd trappan: uppåt åt andra hållet",
-    "steepSpiral": "En spiraltrappa är trängre än en rak av naturen: stegen är djupast vid ytterkanten. En större diameter under Mått ger djupare steg."
+    "steepSpiral": "En spiraltrappa är trängre än en rak av naturen: stegen är djupast vid ytterkanten. En större diameter under Mått ger djupare steg.",
+    "kind": "Sort",
+    "kinds": {
+      "straight": "Rak",
+      "lLanding": "L, vilplan",
+      "lWinders": "L, svängd",
+      "u": "U",
+      "spiral": "Spiral"
+    },
+    "kindHint": "Blir den andra sorten på samma ställe, i den sortens vanliga mått.",
+    "throughWall": "Trappan går genom en vägg. Flytta den, vrid den eller välj en sort som får plats.",
+    "throughWallShort": "går genom en vägg"
   },
   "appliance": {
     "make": "Utförande",
