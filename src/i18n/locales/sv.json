@@ -10545,5 +10545,11 @@
     "height": "Takhöjd",
     "noWalls": "inga väggar",
     "heightHint": "Läses från väggarna runt rummet. Ändra den på väggen: dubbelklicka en vägg och ändra höjden."
+  },
+  "elevationRow": {
+    "width": "Bredd",
+    "moduleTitle": "Gör den {{cm}} cm bred. Den står kvar mot hörnet eller grannen den står närmast.",
+    "now": "nu {{cm}}",
+    "detailsTitle": "Alla mått, fronten, kulören och sockeln. Dubbelklick på skåpet öppnar samma."
   }
 }

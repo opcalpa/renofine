@@ -10545,5 +10545,11 @@
     "height": "Ceiling height",
     "noWalls": "no walls",
     "heightHint": "Read from the walls round the room. Change it on the wall: double-click a wall and change its height."
+  },
+  "elevationRow": {
+    "width": "Width",
+    "moduleTitle": "Make it {{cm}} cm wide. It stays against the corner or the neighbour it is nearest.",
+    "now": "now {{cm}}",
+    "detailsTitle": "All measurements, the front, the colour and the plinth. Double-clicking the cabinet opens the same."
   }
 }
