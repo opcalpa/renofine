@@ -9620,7 +9620,8 @@
     "plinthOnPlinth": "The cabinet stands on the plinth and is {{unit}} cm tall.",
     "plinthOnLegs": "The cabinet stands on legs and is {{unit}} cm tall.",
     "plinthWorktopTop": "The top of the worktop ends up {{top}} cm above the floor.",
-    "plinthRow": "Changes the whole row of cabinets ({{n}} cabinets).",
+    "plinthRow": "Changes all {{n}} cabinets along the wall.",
+    "plinthRiders": "A sink and hob on the worktop move with it.",
     "gapsTitle": "Distances",
     "gaps": {
       "back": "Back",

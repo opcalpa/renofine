@@ -72,7 +72,7 @@ test('sockeln under skåpet: 20 cm på ett skåp lyfter hela raden och bänkskiv
   const hint = page.getByTestId('object-plinth-hint');
   await expect(hint).toContainText('87 cm högt');
   await expect(hint).toContainText('90 cm över golvet');
-  await expect(hint).toContainText('hela skåpraden (3 skåp)');
+  await expect(hint).toContainText('alla 3 skåp längs väggen');
   await page.getByTestId('object-plinth-200').click();
   await expect.poll(() => heights(page, ids)).toEqual([920, 920, 920]);
   await expect(hint).toContainText('92 cm högt');
@@ -122,4 +122,51 @@ test('sockeln under skåpet: 20 cm på ett skåp lyfter hela raden och bänkskiv
     );
   await expect.poll(plinths).toBe(1);
   if (process.env.SHOT_ELEVATION) await page.screenshot({ path: process.env.SHOT_ELEVATION });
+});
+
+test('demoköket: 20 cm sockel på ett skåp lyfter alla underskåp längs väggen, diskhon och hällen följer med', async ({ page }) => {
+  await openDemoPlanner(page);
+  type Row = { id: string; def: string; wallId: string; from: number; height: number; bottom: number };
+  const kitchen = () =>
+    page.evaluate(() =>
+      (window.__rfEditorDebug!.getShapes() as unknown as { id: string; metadata?: Record<string, unknown>; wallRelative?: { wallId: string; distanceFromWallStart: number; height: number; elevationBottom?: number } }[])
+        .filter((s) => s.metadata?.isUnifiedObject && s.wallRelative)
+        .map((s) => ({ id: s.id, def: String(s.metadata!.unifiedObjectId), wallId: s.wallRelative!.wallId, from: s.wallRelative!.distanceFromWallStart, height: s.wallRelative!.height, bottom: s.wallRelative!.elevationBottom ?? 0 })),
+    ) as Promise<Row[]>;
+  const before = await kitchen();
+  const first = before.filter((r) => r.def === 'base_cabinet').sort((a, b) => a.from - b.from)[0];
+  const wallRows = before.filter((r) => r.wallId === first.wallId);
+  const units = wallRows.filter((r) => r.def === 'base_cabinet' || (r.def === 'dishwasher' && r.height >= 500));
+  const onTop = wallRows.filter((r) => r.def === 'kitchen_sink' || r.def === 'cooktop');
+  expect(units.length).toBeGreaterThanOrEqual(3);
+  expect(onTop.length).toBe(2);
+  // The cabinet between the sink and the hob (the first one has an outlet over its middle in plan).
+  const picked = units.filter((r) => r.def === 'base_cabinet')[1];
+
+  const at = await page.evaluate((id) => {
+    const v = window.__rfEditorDebug!.getView();
+    const s = window.__rfEditorDebug!.getShapes().find((x) => x.id === id) as unknown as { metadata: { placementX: number; placementY: number } };
+    const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+    return { x: r.left + s.metadata.placementX * v.zoom + v.panX, y: r.top + s.metadata.placementY * v.zoom + v.panY };
+  }, picked.id);
+  await page.mouse.dblclick(at.x, at.y);
+  await expect(page.getByTestId('object-details-panel')).toBeVisible();
+  await page.getByTestId('row-object-look-toggle').click();
+  await expect(page.getByTestId('object-plinth-hint')).toContainText('Diskho och häll');
+  await page.getByTestId('object-plinth-200').click();
+  const after = async () => {
+    const rows = await kitchen();
+    return [...units, ...onTop].map((r) => {
+      const now = rows.find((x) => x.id === r.id)!;
+      return units.includes(r) ? now.height - r.height : now.bottom - r.bottom;
+    });
+  };
+  await expect.poll(after).toEqual([...units, ...onTop].map(() => 50));
+  if (process.env.SHOT_DEMO_WALL) {
+    await page.getByTestId('object-details-close').click();
+    await page.evaluate((w) => window.__rfEditorDebug!.select([w]), first.wallId);
+    await page.getByTestId('view-wall').click();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: process.env.SHOT_DEMO_WALL });
+  }
 });

@@ -9620,7 +9620,8 @@
     "plinthOnPlinth": "Skåpet står på sockeln och är {{unit}} cm högt.",
     "plinthOnLegs": "Skåpet står på ben och är {{unit}} cm högt.",
     "plinthWorktopTop": "Bänkskivans ovansida hamnar {{top}} cm över golvet.",
-    "plinthRow": "Ändras för hela skåpraden ({{n}} skåp).",
+    "plinthRow": "Ändras för alla {{n}} skåp längs väggen.",
+    "plinthRiders": "Diskho och häll på bänkskivan följer med.",
     "gapsTitle": "Avstånd",
     "gaps": {
       "back": "Bak",

@@ -13,7 +13,7 @@ import { objectSize, plinthUpdates } from '@/components/floormap/editor/objects/
 import { frontHeightOf, plinthUnderMM, PLINTH_MM } from '@/components/floormap/objectLibrary/grammar/rules';
 import { worktopRuns } from '@/components/floormap/elevation/worktops';
 import { getUnifiedObjectById } from '@/components/floormap/objectLibrary';
-import { plinthRowIds } from '@/components/floormap/details/PlinthRow';
+import { plinthRowPatches, plinthTargets } from '@/components/floormap/elevation/plinthRow';
 
 const U = 0.1;
 const wall = { id: 'w', type: 'wall', coordinates: { x1: 0, y1: 0, x2: 4000 * U, y2: 0 }, thicknessMM: 100 } as FloorMapShape;
@@ -83,10 +83,25 @@ test('wall cabinets and tall units: no plinth to lift', () => {
   assert.equal(plinthUnderMM(base, 400, { bottomMM: 0 }), 0);
 });
 
-test('the pick goes to the whole row: the selection and the row units that stand on a plinth', () => {
+test('the pick goes to the whole kitchen wall: the units on a plinth, past a gap, not the wall cabinets', () => {
   const a = unit('a', 'base_cabinet', 0, 870);
-  const b = unit('b', 'base_cabinet', 600, 870);
+  const b = unit('b', 'base_cabinet', 1200, 870);
   const hung = unit('h', 'wall_cabinet', 0, 700, undefined, 1400);
-  assert.deepEqual(plinthRowIds(['a'], ['a', 'b', 'h'], [wall, a, b, hung]), ['a', 'b']);
-  assert.deepEqual(plinthRowIds(['a'], [], [wall, a, b]), ['a']);
+  assert.deepEqual(plinthTargets(['a'], [], [wall, a, b, hung]), ['a', 'b']);
+});
+
+test('the sink and the hob on the worktop are lifted with the units; a basin past the fridge and the outlets stay', () => {
+  const a = unit('a', 'base_cabinet', 0, 870);
+  const b = unit('b', 'base_cabinet', 1200, 870);
+  const sink = unit('sink', 'kitchen_sink', 400, 200, undefined, 900);
+  const hob = unit('hob', 'cooktop', 600, 50, undefined, 900); // over the gap, edge to edge with b
+  const basin = unit('basin', 'plumbing_sink', 2400, 200, undefined, 850); // 600 past b
+  const outlet = unit('outlet', 'double_outlet', 100, 80, undefined, 200);
+  const shapes = [wall, a, b, sink, hob, basin, outlet];
+  const patches = plinthRowPatches(plinthTargets(['a'], [], shapes), 200, shapes);
+  const bottomOf = (id: string) => patches.find((p) => p.id === id)?.updates.wallRelative?.elevationBottom;
+  assert.deepEqual(patches.map((p) => p.id).sort(), ['a', 'b', 'hob', 'sink']);
+  assert.equal(bottomOf('sink'), 950);
+  assert.equal(bottomOf('hob'), 950);
+  assert.equal(patches.find((p) => p.id === 'b')?.updates.wallRelative?.height, 920);
 });
