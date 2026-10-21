@@ -14984,6 +14984,11 @@ längs normalen + avstånd + "Väggen flyttas rakt ut"; fri flytt avböjd så ru
 mått är insidan, etiketten säger "invändigt", klick fäster första hörnet, rutnätet avrundar insidan), CW-F07 (3D-laddningsrad,
 agent B). **Nytt, största hindret (båda blinda granskarna):** måttetiketterna på ritningen och `WallLengthEditor` visar och tar
 mittlinjemått (2 550 för ett rum ritat 2 400 invändigt) utan att säga det; eget kort `dimensions-inside-not-centreline-2026-10-21`.
+**Våg 3c C, 22 okt natt:** CW-F02/F03 (länk utan behörighet förklarar + väg), F205 (guiden ritar besökarens rum), F206 (samma ord
+om var det sparas), demots "Börja om" frågar först och är sekundär (`planner-demo-draft` i golden kollar), guidens engelska
+tips säger Floor Plan, `floormap.showWallView` fanns inte i en/sv (lagt), rummets verktygsrad väljer kanten som inte täcker ett
+grannrums namn (`editor/toolbarPlacement.ts`, unit). Kvar (granskaren): rummets rad kan hamna över teckenförklaringen; "Rum 1"
+gissas som Sovrum; mättade rumsfärger (CW-F08, Carls smakfråga).
 ---
 id: planner-stability-sprint
 status: todo
@@ -15104,6 +15109,28 @@ pushad (bokförd 20261022013700, cron `planner-reminder` aktiv 10:23 UTC, trigge
 provkörd: rätt hemlighet ger `{"candidates":0,"due":0,"sent":0,"failed":0}`, fel hemlighet 403. Steg 6 KLART utom
 länkens livslängd (öppet ovan).
 👤 Den som sparar en ritning med sin e-post och inte varit tillbaka på en vecka får exakt ett mejl med länken.
+**Steg 5-resten + F205 KLARA, steg 7 DELVIS, 22 okt natt (våg 3c, agent C, mergad):** guidens rum ligger i planerarens enda
+draft-nyckel (`rf:planner-draft:v1`, `planId: null` = eget blad, `rooms[]` som väntar); `editor/sync/draftRooms.ts` ritar dem
+med rumsverktygets regel (inskrivet mått = insidan), namnet från guiden utan namnfråga, aldrig två gånger; "finns kvar" även
+den vägen. `GuestPlannerGate`: "Vi ritar upp Badrum med måtten du angav … utan konto", "Börja rita" (primär) öppnar eget blad
+med rummet 2 400 × 1 800 (4,32 m²), inte Vasastan; "Jag har redan ett konto" sekundär. Projektlänk utan inloggning ⇒
+`/auth?redirect=…&reason=link` med förklaring och "rita ett eget rum utan konto", tillbaka efteråt; projekt som inte finns här
+⇒ sidan `ProjectUnavailable` med väg vidare (inte felruta + /start). Startsidan: första raden "Ritning · väggvy · 3D" med ny
+skärmbild och "Börja rita, utan konto"; hjälten "Titta på ett exempel" (var "Se demoprojekt", sju specar + `e2e/lib/
+demoPlanner.ts` ändrade); "Lokalt" heter "i den här webbläsaren" överallt. Borttaget: `guestDemoService` och oanvända delar
+av `guestStorageService`. **Inte borttaget:** resten av `guestStorageService`/`guestMigrationService` (20-tal läsare: gästens
+projektlista, översikt, uppgifter, guiden, migrering vid inloggning); draften rymmer bara former. e2e `guest-guide-draws-room`
+(guiden 2,4 × 1,8 ⇒ rummet, omladdning, Spara säger konto + länk), unit `guideRoomsDraft`. Blind granskning nådde målet
+(ritade, 3D, Spara); fastnade på: vägen till att rita syns först efter scroll, huvudet säger "Demo: Renovering Vasastan" på
+eget blad, introdialogens tips passar inte tomt blad, "Spara min ritning" med namnpanelen öppen tappar namnet tyst
+(RoomNamingController), efter sparandet bara "Sparad i ditt konto" utan mejlet nämnt (andra OTP-anropet 422, kan vara
+granskarens påhittade adress: **verifiera länkmejlet mot en riktig inkorg**), Renaida-knappen täcker toasten. Granskaren
+skapade två anonyma konton i prod (projekt ab8297f3…, 20831c68…, utan e-post): städas av cron `cleanup-anonymous-users` 03:17,
+kontrollera i morgon. **Öppet (Carl):** ska gästprojektet (localStorage med uppgifter och plan) finnas kvar, eller tas
+`guestStorageService`/`guestMigrationService` bort helt och guiden landar i ritningen? eget "Min ritning"-skal i stället för
+demots? vägen till att rita upp i hjälten (`planner-on-the-home-page`)?
+👤 Den som beskriver sitt badrum på 2,4 × 1,8 i guiden och trycker Börja rita får exakt det rummet ritat med namn och mått,
+och det finns kvar i webbläsaren nästa dag. En länk man inte når förklarar varför och visar vägen.
 
 ---
 id: import-hatch-as-floor-layer
