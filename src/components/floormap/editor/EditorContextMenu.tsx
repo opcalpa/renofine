@@ -39,6 +39,7 @@ import {
   Footprints,
   ListChecks,
   CornerUpRight,
+  Calculator,
 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
@@ -314,6 +315,14 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                 <Footprints className="h-4 w-4" />
                 {t('contextMenu.roomWalk', 'Gå runt: stå i rummet och titta dig omkring')}
               </button>
+              <button
+                className={ITEM_CLASS}
+                data-testid="context-room-takeoff"
+                onClick={run(() => useEditorUiStore.getState().setRoomPanelId(singleRoom.id, null, 'room-takeoff'))}
+              >
+                <Calculator className="h-4 w-4" />
+                {t('roomTakeoffOpen.menu', 'Mängder: golv, vägg, list, bänkskiva att köpa')}
+              </button>
             </>
           )}
           {canTransform && (
@@ -354,6 +363,12 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
             >
               <PanelTop className="h-4 w-4" />
               {t('floormap.selection.wallView', 'Väggvy')}
+            </button>
+          )}
+          {(singleWall || singleRoom) && (
+            <button className={ITEM_CLASS} data-testid="context-rescale-plan" onClick={setTool('calibrate')}>
+              <Ruler className="h-4 w-4" />
+              {t('wallRescale.menu', 'Hela planen i fel skala? Skala om allt efter ett mått')}
             </button>
           )}
           {canReorder && (

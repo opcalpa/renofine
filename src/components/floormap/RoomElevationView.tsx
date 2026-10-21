@@ -52,13 +52,16 @@ import { useMeasurement } from "@/contexts/MeasurementContext";
 import { wallRelativeToElevation, elevationToWallRelative } from './canvas/utils/wallCoordinates';
 import { keepsDoors } from './editor/objects/cabinetDefaults';
 import { hostCutouts } from './editor/objects/objectHost';
-import { fitIntoHousing } from './editor/objects/housing';
-import { isUnifiedObjectShape, objectColor, objectGrammarContext, objectTint, worldFromWallRelative } from './editor/objects/objectModel';
+import { fitIntoHousing, isBuiltInDef } from './editor/objects/housing';
+import { getObjectDef, isUnifiedObjectShape, objectColor, objectGrammarContext, objectTint, worldFromWallRelative } from './editor/objects/objectModel';
 import { PlannerViewSwitch } from './PlannerViewSwitch';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { objectChains } from './elevation/objectChains';
-import { snapAlongWall } from './editor/objects/objectSnap';
+import { snapAlongWall, wallNeighbours } from './editor/objects/objectSnap';
+import { keepInView, settleBottom } from './elevation/placeInView';
+import { ElevationObjectRow } from './elevation/ElevationObjectRow';
+import { ChainToggle } from './elevation/ChainToggle';
 import { SnapToggle } from './editor/SnapToggle';
 import { OpeningDetailsPanel } from './details/OpeningDetailsPanel';
 import { MultiDetailsPanel } from './details/MultiDetailsPanel';
@@ -658,6 +661,8 @@ function analyzeRoomSegments(
 // Direction colors
 /** Screen px within which a dragged object catches an edge or a height. */
 const ELEVATION_SNAP_PX = 8;
+/** How far (screen px) a click in the wall view reaches to a corner, a neighbour or a height. */
+const ELEVATION_CLICK_REACH_PX = 20;
 
 
 /**
@@ -773,6 +778,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const [openingMenuOpen, setOpeningMenuOpen] = useState(false);
   // v2: text annotations on the wall (sticky-note style, wall-anchored)
   const [textPlacementArmed, setTextPlacementArmed] = useState(false);
+  // The chain over the units (F217): on unless switched off from the rail.
+  const [showChains, setShowChains] = useState(true);
   const [textEditShapeId, setTextEditShapeId] = useState<string | null>(null);
   const [textDraft, setTextDraft] = useState('');
   // v2: selected opening in the wall view (slide/width/flip/delete editing)
@@ -909,6 +916,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const viewedFinish = currentSegment?.wall?.sides?.[viewedSide];
   const [elevationImportOpen, setElevationImportOpen] = useState(false);
   const pendingWallImport = useEditorUiStore((s) => s.pendingWallImport);
+  const objectDetailsOpenId = useEditorUiStore((s) => s.objectDetailsId);
   const [preloadedSheet, setPreloadedSheet] = useState<{ bytes: Uint8Array; name: string } | null>(null);
   // A wall view sheet chosen on the plan opens here, on the wall it fits, already read.
   useEffect(() => {
@@ -1823,41 +1831,66 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       const objHeight = selectedUnifiedObject.dimensions.height;
       const defaultElevation = selectedUnifiedObject.wallBehavior.defaultElevationMM;
 
-      // The click is the object's centre: half its size, in px on the view, to its top-left.
+      // The click is the object's centre. It stands wholly on the wall the view
+      // shows (F215: a B600 hung past a 1,56 m wall), at a height the room offers.
       const scale = visualization.effectiveScale;
-      const wallRelative = elevationToWallRelative(
-        x - (objWidth * scale) / 2,
-        y - (objHeight * scale) / 2,
-        objWidth * scale,
-        objHeight * scale,
-        visualization.wall,
-        visualization.wallHeightMM,
-        visualization.effectiveScale,
-        visualization.wallX,
-        visualization.wallY
-      );
-
-      if (!wallRelative) return;
+      const viewLength = visualization.wallLengthMM;
+      const viewLeft = keepInView((x - visualization.wallX) / scale - objWidth / 2, objWidth, viewLength);
+      const floorY = visualization.wallY + visualization.wallHeight;
+      const reachMm = Math.max(150, ELEVATION_CLICK_REACH_PX / (scale * zoom));
+      const bottom = settleBottom((floorY - y) / scale - objHeight / 2, [0, 900, 1400, defaultElevation], reachMm);
       const objDepth = selectedUnifiedObject.dimensions.depth;
-      const target = hostAt(wallRelative.distanceFromWallStart ?? 0, objWidth, objDepth);
-      if (!target) return;
-      const clicked: WallRelativePosition = {
-        wallId: target.wall.id,
-        distanceFromWallStart: Math.max(0, target.distanceFromWallStart),
-        perpendicularOffset: target.perpendicularOffset,
-        elevationBottom: Math.max(0, wallRelative.elevationBottom ?? defaultElevation),
-        width: objWidth,
-        height: objHeight,
-        depth: objDepth,
+      const at = (left: number): WallRelativePosition | null => {
+        const target = hostAt(left, objWidth, objDepth);
+        if (!target) return null;
+        return {
+          wallId: target.wall.id,
+          distanceFromWallStart: Math.max(0, target.distanceFromWallStart),
+          perpendicularOffset: target.perpendicularOffset,
+          elevationBottom: bottom,
+          width: objWidth,
+          height: objHeight,
+          depth: objDepth,
+        };
       };
+      const clicked = at(viewLeft);
+      if (!clicked) return;
+      const shapesNow = useFloorMapStore.getState().shapes;
       // An oven clicked onto a tall unit (a microwave onto a wall cabinet) goes into it, as in the plan.
-      const into = fitIntoHousing(selectedUnifiedObject.id, clicked, useFloorMapStore.getState().shapes);
-      const placedRelative: WallRelativePosition = into
-        ? { ...clicked, distanceFromWallStart: into.distanceFromWallStart, elevationBottom: into.elevationBottom }
-        : clicked;
+      const into = fitIntoHousing(selectedUnifiedObject.id, clicked, shapesNow);
+      let placedRelative: WallRelativePosition = clicked;
+      // A cabinet hung over a loose oven or microwave takes it in (buildPullInPatches): no snap away from it.
+      const overLooseAppliance = shapesNow.some((s) => {
+        const r = s.wallRelative;
+        if (!r || r.wallId !== clicked.wallId || s.metadata?.host || !isBuiltInDef(getObjectDef(s))) return false;
+        return Math.abs(r.distanceFromWallStart + r.width / 2 - (clicked.distanceFromWallStart + clicked.width / 2)) < clicked.width / 2;
+      });
+      if (into) {
+        placedRelative = { ...clicked, distanceFromWallStart: into.distanceFromWallStart, elevationBottom: into.elevationBottom };
+      } else if (!overLooseAppliance) {
+        // Flush against the corner or the next unit, as a drop in the plan is, and still on this wall.
+        const delta = snapAlongWall('', clicked, shapesNow, reachMm) - clicked.distanceFromWallStart;
+        if (Math.abs(delta) > 0.5) {
+          const c = shapesNow.find((s) => s.id === clicked.wallId)?.coordinates as LineCoordinates | undefined;
+          const edge = currentSegment.edge;
+          const dir = c && (c.x2 - c.x1) * (edge.end.x - edge.start.x) + (c.y2 - c.y1) * (edge.end.y - edge.start.y) < 0 ? -1 : 1;
+          placedRelative = at(keepInView(viewLeft + delta * dir, objWidth, viewLength)) ?? clicked;
+        }
+        // A full wall has no room for it: say so instead of laying it over the dishwasher (blind review 22 okt).
+        const inTheWay = wallNeighbours('', placedRelative, shapesNow).some(
+          (n) =>
+            Math.min(n.distanceFromWallStart + n.width, placedRelative.distanceFromWallStart + objWidth) -
+              Math.max(n.distanceFromWallStart, placedRelative.distanceFromWallStart) > 1
+        );
+        if (inTheWay) {
+          toast.error(t('elevationRow.noRoom', 'Det finns ingen plats för {{w}} cm här: något står redan där. Välj en smalare bredd eller flytta det som står i vägen.', { w: objWidth / 10 }));
+          return;
+        }
+      }
+      const hostWall = shapesNow.find((s) => s.id === placedRelative.wallId) ?? visualization.wall;
       // Stand it where it hangs, so the plan and 3D show it there at once.
-      const placed = worldFromWallRelative(placedRelative, target.wall) ?? {
-        center: { x: (target.wall.coordinates as LineCoordinates).x1, y: (target.wall.coordinates as LineCoordinates).y1 },
+      const placed = worldFromWallRelative(placedRelative, hostWall) ?? {
+        center: { x: (hostWall.coordinates as LineCoordinates).x1, y: (hostWall.coordinates as LineCoordinates).y1 },
         rotation: 0,
       };
 
@@ -2220,6 +2253,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             >
               <Ruler className="h-5 w-5" />
             </button>
+            <ChainToggle
+              on={showChains}
+              hasUnits={chains.length > 0}
+              onToggle={() => setShowChains((v) => !v)}
+              onNoUnits={() => setObjectLibraryOpen(true)}
+            />
             <button
               className={cn(
                 'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
@@ -2291,6 +2330,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             </span>
           </div>
         )}
+
+        {/* The selected unit's row: module widths and its details (F215). */}
+        {selectedObjectId && !draggingObjectId && !selectedElevOpeningId && !textEditShapeId &&
+          !(selectedUnifiedObject || selectedOpeningKind || textPlacementArmed) &&
+          objectDetailsOpenId !== selectedObjectId && (() => {
+            const obj = segmentObjects.find((o) => o.id === selectedObjectId && o.type !== 'text' && o.wallRelative);
+            const stored = obj ? shapes.find((s) => s.id === obj.id) : undefined;
+            return stored ? <ElevationObjectRow shape={stored} /> : null;
+          })()}
 
         {/* v2: editing chip for the selected opening — width, flip, delete */}
         {selectedElevOpeningId && (() => {
@@ -2987,7 +3035,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
                 {/* Object chains: the floor row under the wall (below the openings' chain),
                     the hung row above it. */}
-                {chains.length > 0 && (() => {
+                {chains.length > 0 && showChains && (() => {
                   const scale = visualization.effectiveScale;
                   const below = visualization.wallY + visualization.wallHeight + (visualization.openings.length > 0 ? 52 : 26);
                   const above = visualization.wallY - 14;

@@ -17,6 +17,7 @@ import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn } from '../geometry/wallStretch';
 import { thicknessShift } from '../geometry/wallThickness';
 import { faceToCentreMm } from '../geometry/faceLength';
+import { RESCALE_MAX, RESCALE_MIN, rescalePatches } from './planRescale';
 import {
   wallFrame,
   openingPlacement,
@@ -181,39 +182,12 @@ export interface PlanScaleGroupParams {
   realMM: number;
 }
 
-/** Scale a shape's world geometry about a point; null for shapes without any. */
-function scaleCoordinates(
-  shape: FloorMapShape,
-  sx: (x: number) => number,
-  sy: (y: number) => number,
-  factor: number,
-): Partial<FloorMapShape> | null {
-  const c = shape.coordinates as unknown as Record<string, unknown> | undefined;
-  if (!c) return null;
-  if ('x1' in c) {
-    const lc = shape.coordinates as LineCoordinates;
-    return { coordinates: { x1: sx(lc.x1), y1: sy(lc.y1), x2: sx(lc.x2), y2: sy(lc.y2) } };
-  }
-  if ('points' in c) {
-    const points = (c.points as Point[]).map((p) => ({ x: sx(p.x), y: sy(p.y) }));
-    return { coordinates: { ...(c as object), points } as FloorMapShape['coordinates'] };
-  }
-  const sized = (next: Record<string, unknown>) => {
-    if (typeof c.width === 'number') next.width = c.width * factor;
-    if (typeof c.height === 'number') next.height = c.height * factor;
-    if (typeof c.radius === 'number') next.radius = c.radius * factor;
-    return { coordinates: next as unknown as FloorMapShape['coordinates'] };
-  };
-  if ('left' in c) {
-    return sized({ ...c, left: sx(c.left as number), top: sy(c.top as number) });
-  }
-  if ('cx' in c) {
-    return sized({ ...c, cx: sx(c.cx as number), cy: sy(c.cy as number) });
-  }
-  if ('x' in c) {
-    return sized({ ...c, x: sx(c.x as number), y: sy(c.y as number) });
-  }
-  return null;
+export interface PlanRescaleParams {
+  /** The shapes to scale: everything drawn, or an imported drawing's group. */
+  ids: string[];
+  /** The point that stays where it is, in world units. */
+  about: Point;
+  factor: number;
 }
 
 export interface OpeningAddParams {
@@ -690,50 +664,23 @@ export const commands = {
     const factor = mmToWorld(params.realMM) / measured;
     if (!Number.isFinite(factor) || factor <= 0) return null;
 
-    const shapes = getShapes();
-    const ids = new Set(params.ids);
-    const a = params.from;
-    const sx = (x: number) => a.x + (x - a.x) * factor;
-    const sy = (y: number) => a.y + (y - a.y) * factor;
-    const patches: Patch[] = [];
-
-    for (const shape of shapes) {
-      if (!ids.has(shape.id) || shape.locked) continue;
-      if (shape.type === 'opening') continue; // follows its wall
-      const metadata: NonNullable<FloorMapShape['metadata']> = { ...shape.metadata, scaleGuessed: undefined };
-
-      if (isUnifiedObjectShape(shape)) {
-        if (shape.wallRelative?.wallId && ids.has(shape.wallRelative.wallId)) continue;
-        const { center } = objectPlacement(shape);
-        const c = { x: sx(center.x), y: sy(center.y) };
-        patches.push(
-          makeUpdatePatch(shape, {
-            wallRelative: undefined,
-            coordinates: { points: [c, { x: c.x + 1, y: c.y + 1 }] },
-            metadata: { ...metadata, placementX: c.x, placementY: c.y },
-          })
-        );
-        continue;
-      }
-
-      const updates = scaleCoordinates(shape, sx, sy, factor);
-      if (!updates) continue;
-      if (typeof shape.metadata?.placementX === 'number' && typeof shape.metadata?.placementY === 'number') {
-        metadata.placementX = sx(shape.metadata.placementX);
-        metadata.placementY = sy(shape.metadata.placementY);
-      }
-      if (isWall(shape) && typeof shape.metadata?.lengthMM === 'number') {
-        metadata.lengthMM = Math.round(shape.metadata.lengthMM * factor);
-      }
-      if (shape.type === 'image') metadata.scaleCalibrated = true;
-      if (shape.type === 'room' && typeof shape.area === 'number') {
-        updates.area = parseFloat((shape.area * factor * factor).toFixed(2));
-      }
-      patches.push(makeUpdatePatch(shape, { ...updates, metadata }));
-    }
-
+    const patches = rescalePatches(getShapes(), new Set(params.ids), params.from, factor);
     if (patches.length === 0) return null;
     commit('Skala om ritningen', patches);
+    return factor;
+  },
+
+  /**
+   * "Planen är ritad i fel skala": scale what is drawn about one point by one
+   * factor, the picture under it left as it is, in one undo step
+   * (kalibrera-om-hela-planen). Returns the factor applied, or null.
+   */
+  'plan.rescale'(params: PlanRescaleParams): number | null {
+    const { factor } = params;
+    if (!Number.isFinite(factor) || factor < RESCALE_MIN || factor > RESCALE_MAX || Math.abs(factor - 1) < 1e-6) return null;
+    const patches = rescalePatches(getShapes(), new Set(params.ids), params.about, factor);
+    if (patches.length === 0) return null;
+    commit('Skala om allt ritat', patches);
     return factor;
   },
 

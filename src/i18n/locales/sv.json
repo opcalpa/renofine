@@ -10463,6 +10463,9 @@
     "hint": "Skivan på sidan av sista skåpet i raden, 19 mm, lika hög som skåpet. Föreslås där raden slutar fritt; där skåpets sida syns bredvid ett lägre skåp eller en fristående kyl, klicka för att lägga till den. Klicka igen för att ta bort."
   },
   "featureSearch": {
+    "cabinetChain": "Måttkedja över skåpen",
+    "cabinetChainHint": "I väggvyn: varje skåps bredd och glappen till hörnen. Klicka = öppna väggvyn där flest skåp står.",
+    "cabinetChainHow": "Lägg ut skåp mot en vägg först: väggvyn visar då måttkedjan över dem.",
     "worktop": "Bänkskiva",
     "worktopHint": "Läggs av sig själv över en rad underskåp. Klicka = öppna bänkskivans detaljer.",
     "plinth": "Sockel",
@@ -10492,7 +10495,7 @@
     "shortcuts": "Kortkommandon (?)",
     "shortcutsHint": "Alla tangenter planeraren lyssnar på.",
     "calibrate": "Sätt skalan (K)",
-    "calibrateHint": "Klicka två punkter på en ritning och skriv det riktiga måttet.",
+    "calibrateHint": "Klicka två punkter (på en ritning eller två hörn du ritat) och skriv det riktiga måttet. Även när hela planen blev ritad i fel skala.",
     "floor": "Golv och golvlist",
     "floorHint": "Per rum. Klicka = Golvdetaljer för markerat rum.",
     "title": "Funktioner",
@@ -10578,5 +10581,63 @@
     "height": "Takhöjd",
     "noWalls": "inga väggar",
     "heightHint": "Läses från väggarna runt rummet. Ändra den på väggen: dubbelklicka en vägg och ändra höjden."
+  },
+  "elevationRow": {
+    "noRoom": "Det finns ingen plats för {{w}} cm här: något står redan där. Välj en smalare bredd eller flytta det som står i vägen.",
+    "width": "Bredd",
+    "moduleTitle": "Gör den {{cm}} cm bred. Den står kvar mot hörnet eller grannen den står närmast.",
+    "now": "nu {{cm}}",
+    "detailsTitle": "Alla mått, fronten, kulören och sockeln. Dubbelklick på skåpet öppnar samma."
+  },
+  "elevationChain": {
+    "label": "Måttkedja över skåpen",
+    "titleEmpty": "Måttkedja över skåpen: visar varje skåps bredd och glappen till hörnen när det står skåp på väggen",
+    "titleOn": "Måttkedja över skåpen: varje skåps bredd och glappen till hörnen. Klicka = dölj den",
+    "titleOff": "Måttkedja över skåpen är dold. Klicka = visa den",
+    "noUnits": "Måttkedjan visas när det står skåp på väggen. Välj ett skåp i listan och klicka på väggen."
+  },
+  "takeoffKitchen": {
+    "worktop": "Bänkskiva",
+    "pieces_one": "{{count}} bit",
+    "pieces_other": "{{count}} bitar",
+    "splashback": "Stänkskiva {{h}} mm hög",
+    "noSplashback": "Stänkskiva",
+    "noneChosen": "ingen vald",
+    "plinth": "Sockel under skåpen"
+  },
+  "roomTakeoffOpen": {
+    "button": "Mängder",
+    "title": "Vad rummet behöver: golv, vägg att måla, list, bänkskiva och stänkskiva. Räknat ur ritningen.",
+    "menu": "Mängder: golv, vägg, list, bänkskiva att köpa"
+  },
+  "builtInHeight": {
+    "oven": "Ugnen sitter",
+    "microwave": "Mikron sitter",
+    "fromFloor": "mm från golvet",
+    "title": "Höjden från golvet till underkanten. Den flyttas bara inuti skåpet.",
+    "kept": "Den får plats mellan {{min}} och {{max}} mm i skåpet, så den sitter på {{mm}}."
+  },
+  "calibrateDrawn": {
+    "now": "På ritningen nu: {{mm}} mm",
+    "hint": "Klicka i två hörn du vet måttet mellan och skriv det riktiga måttet. Allt du ritat skalas om så det stämmer.",
+    "done": "Allt du ritat är omskalat och rummens ytor räknade om. Sträckan du mätte är nu {{mm}} mm.",
+    "what": "Vad ska skalas om?",
+    "drawing": "Skala om allt jag ritat så måttet stämmer",
+    "drawingHint": "Väggar, rum, dörrar och skåp. Bilden ligger kvar som den är.",
+    "picture": "Bara bilden skalas om",
+    "pictureHint": "Det du ritat följer inte med och hamnar ur linje med bilden.",
+    "only": "Allt du ritat skalas om så sträckan blir det du skriver. Rummens ytor räknas om.",
+    "enter": "Enter = gör det"
+  },
+  "wallRescale": {
+    "menu": "Hela planen i fel skala? Skala om allt efter ett mått",
+    "button": "Hela planen i fel skala? Skala om allt så väggen blir {{mm}}",
+    "title": "För när hela planen blev ritad i fel skala: allt du ritat växer eller krymper lika mycket, väggarna lika tjocka. Ett Ångra tar tillbaka det.",
+    "done": "Hela planen är omskalad: väggen är {{mm}} mm och rummens ytor räknade om.",
+    "failed": "Kunde inte skala om planen med det måttet."
+  },
+  "wallLengthButton": {
+    "label": "Längd",
+    "title": "Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala."
   }
 }

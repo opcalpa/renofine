@@ -19,6 +19,12 @@ test('a partial word finds it as it is typed', () => {
   assert.ok(ids('glas').includes('glassWall'));
 });
 
+test('F217: the chain over the cabinets is found beside the plan chain', () => {
+  assert.equal(ids('skåpmått')[0], 'cabinetChain');
+  assert.ok(ids('måttkedja').includes('cabinetChain'));
+  assert.ok(ids('mått över skåpen').includes('cabinetChain'));
+});
+
 test('an object word finds no feature, and nothing is found for nothing', () => {
   assert.deepEqual(ids('kylskåp'), []);
   assert.deepEqual(ids(''), []);
