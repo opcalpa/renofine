@@ -29,12 +29,35 @@ const SELECTED_INK = '#2563eb';
 interface ObjectMeshProps {
   object: SceneObject;
   isSelected?: boolean;
-  onClick?: () => void;
+  /** `adding`: Shift was held, the click adds to (or takes from) the selection. */
+  onClick?: (adding: boolean) => void;
   onDoubleClick?: () => void;
   /** The ceiling line a light hangs from, mm. */
   ceilingMM?: number;
   /** A press on the object: it may become a move (useObjectDrag). */
   onPointerDown?: (e: ThreeEvent<PointerEvent>) => void;
+  /** A right-click on the object, at this point on the screen. */
+  onContextMenu?: (clientX: number, clientY: number) => void;
+}
+
+/** How far the selection's outline stands off the box, mm: just outside the front's own ink. */
+const OUTLINE_PAD_MM = 8;
+const noRaycast = () => null;
+
+/** The selection as one hairline just outside the box, so it reads over the front's drawn lines. */
+function SelectionOutline({ width, height, depth }: { width: number; height: number; depth: number }) {
+  const geometry = useMemo(() => {
+    const box = new THREE.BoxGeometry(width + OUTLINE_PAD_MM, height + OUTLINE_PAD_MM, depth + OUTLINE_PAD_MM);
+    const edges = new THREE.EdgesGeometry(box);
+    box.dispose();
+    return edges;
+  }, [width, height, depth]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <lineSegments geometry={geometry} raycast={noRaycast}>
+      <lineBasicMaterial color={SELECTED_INK} />
+    </lineSegments>
+  );
 }
 
 /**
@@ -120,7 +143,7 @@ function useSlabFaces(object: SceneObject, tint: string): { box: (THREE.Texture 
   return { box: bounds ? [] : [end, end, top, top, front, front], caps: bounds ? top : null };
 }
 
-export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown }: ObjectMeshProps) {
+export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu }: ObjectMeshProps) {
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
   const stair = useStairGeometries(object);
@@ -161,7 +184,13 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
     onPointerDown,
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
-      if (!wasDrag(e)) onClick?.();
+      if (!wasDrag(e)) onClick?.(e.nativeEvent.shiftKey);
+    },
+    onContextMenu: (e: ThreeEvent<MouseEvent>) => {
+      if (!onContextMenu) return;
+      e.stopPropagation();
+      e.nativeEvent.preventDefault();
+      onContextMenu(e.nativeEvent.clientX, e.nativeEvent.clientY);
     },
     onDoubleClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
@@ -199,6 +228,7 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
     <mesh {...common} position={[centerX, bottom + height / 2, centerY]}>
       <boxGeometry args={[width, height, depth]} />
       {material}
+      {isSelected && <SelectionOutline width={width} height={height} depth={depth} />}
     </mesh>
   );
 }

@@ -3621,6 +3621,10 @@
     "3dPlaceHint": "Click the floor where {{name}} should go. Drag to look around.",
     "3dPlaceCancel": "Cancel (Esc)",
     "3dBuilding": "Building the 3D view…",
+    "3dGrip": { "aboveFloor": "above the floor", "width": "Width", "depth": "Depth", "height": "Height" },
+    "3dSelectedHelp": "Drag the small squares to change the size · Shift-click more objects to select them too · Right-click for more · Double-click for every measure",
+    "3dSeveralHelp": "{{count}} selected · Drag one to move them all · Drag the small square under one to raise or lower them all · Right-click to line them up or change them all at once",
+    "3dMenu": { "details": "Change size, colour and type", "detailsAll": "Change all {{count}} at once", "doubleClick": "double-click" },
     "wallDrag": {
       "normalHint": "The wall moves straight out · {{mm}}"
     },

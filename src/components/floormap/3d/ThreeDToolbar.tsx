@@ -14,6 +14,8 @@ import { getUnifiedObjectById } from '../objectLibrary';
 import { redo, undo } from '../editor/core/executor';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useInvertDrag } from './hooks/useInvertDrag';
+import { useFloorMapStore } from '../store';
+import { isUnifiedObjectShape } from '../editor/objects/objectModel';
 
 const BUTTON = 'inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-xs font-medium text-foreground hover:bg-muted';
 const ICON_BUTTON = 'inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-white text-foreground hover:bg-muted disabled:opacity-30 disabled:hover:bg-white';
@@ -36,6 +38,21 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
   const paletteDragging = useEditorUiStore((s) => s.paletteDragging);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const placing = placingId ? getUnifiedObjectById(placingId) : null;
+  // What the help line says follows what is selected: how to change one object, or several.
+  const selectedObjects = useFloorMapStore((s) =>
+    s.selectedShapeIds.reduce((n, id) => {
+      const shape = s.shapes.find((x) => x.id === id);
+      return shape && isUnifiedObjectShape(shape) ? n + 1 : n;
+    }, 0)
+  );
+  const help =
+    mode === 'walk'
+      ? t('floormap.3dWalkHelp')
+      : readOnly || !selectedObjects
+        ? t('floormap.3dViewHelp')
+        : selectedObjects === 1
+          ? t('floormap.3dSelectedHelp')
+          : t('floormap.3dSeveralHelp', { count: selectedObjects });
 
   return (
     <div className="absolute top-4 left-4 right-4 flex flex-col items-start gap-2 pointer-events-none">
@@ -96,8 +113,8 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
             </>
           )}
         </div>
-        <span className="hidden md:block px-0.5 text-xs opacity-70">
-          {mode === 'walk' ? t('floormap.3dWalkHelp') : t('floormap.3dViewHelp')}
+        <span data-testid="3d-help" className="hidden md:block px-0.5 text-xs opacity-70">
+          {help}
         </span>
       </div>
       {placing && (

@@ -30,6 +30,13 @@ import { PlaceObject3D, placeAt, type FloorPick } from './scene/PlaceObject3D';
 import { clickSwallowed } from './scene/clickSlop';
 import { ThreeDToolbar } from './ThreeDToolbar';
 import { redo, undo } from '../editor/core/executor';
+import { execute } from '../editor/core/commands';
+import { getObjectDef, isUnifiedObjectShape } from '../editor/objects/objectModel';
+import { isSizedObject } from '../editor/objects/objectSize';
+import { useArrangeShortcuts } from '../editor/ArrangeMenu';
+import { ObjectGrips3D } from './scene/ObjectGrips3D';
+import { gripPoints } from './utils/objectGrips';
+import { ObjectMenu3D } from './ObjectMenu3D';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
 
 interface ThreeDFloorPlanProps {
@@ -61,12 +68,78 @@ interface SceneContentProps {
   focusRoomId: string | null;
   /** Walk mode starts in the middle of this room (the room's menu: "Gå runt"). */
   walkRoomId: string | null;
+  /** The DOM layer over the canvas the selection's name and grips are drawn in. */
+  overlay: React.MutableRefObject<HTMLElement>;
+  /** A right-click on an object: open the menu here. */
+  onMenu: (x: number, y: number) => void;
 }
 
-function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId }: SceneContentProps) {
+/** A click on one of several selected waits this long for a second click before it selects only that one. */
+const COLLAPSE_DELAY_MS = 300;
+
+function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, overlay, onMenu }: SceneContentProps) {
+  const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const { selectedShapeId, selectShape } = useSelectionSync();
+  const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
   const startDrag = useObjectDrag(readOnly);
+  const collapse = useRef<number | null>(null);
+  const cancelCollapse = () => {
+    if (collapse.current !== null) window.clearTimeout(collapse.current);
+    collapse.current = null;
+  };
+  useEffect(() => cancelCollapse, []);
+
+  /** Shift adds or takes away; a plain click on one of several selects only it, unless a double-click follows. */
+  const clickObject = useCallback((id: string, adding: boolean) => {
+    useEditorUiStore.getState().setWorktopDetailsIds(null);
+    cancelCollapse();
+    const store = useFloorMapStore.getState();
+    const ids = store.selectedShapeIds;
+    if (adding) {
+      store.setSelectedShapeIds(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
+      return;
+    }
+    if (ids.length > 1 && ids.includes(id)) {
+      collapse.current = window.setTimeout(() => useFloorMapStore.getState().setSelectedShapeId(id), COLLAPSE_DELAY_MS);
+      return;
+    }
+    store.setSelectedShapeId(id);
+  }, []);
+  const openObject = useCallback((id: string) => {
+    cancelCollapse();
+    const store = useFloorMapStore.getState();
+    const ids = store.selectedShapeIds;
+    const several = ids.length > 1 && ids.includes(id);
+    if (several && store.shapes.filter((s) => ids.includes(s.id)).every(isSizedObject)) {
+      useEditorUiStore.getState().setMultiDetailsOpen(true);
+      return;
+    }
+    store.setSelectedShapeId(id);
+    useEditorUiStore.getState().setObjectDetailsId(id);
+  }, []);
+  const menuOnObject = useCallback((id: string, x: number, y: number) => {
+    cancelCollapse();
+    const store = useFloorMapStore.getState();
+    if (!store.selectedShapeIds.includes(id)) store.setSelectedShapeId(id);
+    onMenu(x, y);
+  }, [onMenu]);
+
+  // The one selected object gets its name and, when it may change, its grips.
+  const shapes = useFloorMapStore((s) => s.shapes);
+  const single = selectedIds.length === 1 ? objects.find((o) => o.id === selectedIds[0]) : undefined;
+  const singleShape = single ? shapes.find((s) => s.id === single.id) : undefined;
+  const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
+  const singleName = singleShape?.name?.trim() || (singleDef ? t(singleDef.nameKey, singleDef.name) : '');
+  const gripWords = useMemo(
+    () => ({
+      width: t('floormap.3dGrip.width', 'Bredd'),
+      depth: t('floormap.3dGrip.depth', 'Djup'),
+      height: t('floormap.3dGrip.height', 'Höjd'),
+      aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
+    }),
+    [t]
+  );
 
   const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls), [openings, walls]);
   const worktops = useMemo(() => sceneWorktops(objects), [objects]);
@@ -108,6 +181,17 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       /** Where the orbit camera looks (mm). */
       target: () => targetRef.current.toArray(),
       selected: () => useFloorMapStore.getState().selectedShapeId,
+      selectedIds: () => useFloorMapStore.getState().selectedShapeIds,
+      /** Where an object's grips are in the scene (mm), whether or not they are shown. */
+      gripsOf: (id: string) => {
+        const o = objects.find((x) => x.id === id);
+        return o ? gripPoints(o, !!o.wallId) : null;
+      },
+      /** An object's size as the scene drew it, mm. */
+      sizeOf: (id: string) => {
+        const o = objects.find((x) => x.id === id);
+        return o ? { width: Math.round(o.width), depth: Math.round(o.depth), height: Math.round(o.height), bottom: Math.round(o.bottom), x: Math.round(o.centerX), z: Math.round(o.centerY) } : null;
+      },
       /** Where an object's top centre is on the canvas, px. */
       screenOf: (id: string) => {
         const o = objects.find((x) => x.id === id);
@@ -230,18 +314,42 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           key={obj.id}
           object={obj}
           ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
-          isSelected={obj.id === selectedShapeId}
+          isSelected={selectedIds.includes(obj.id)}
           onPointerDown={(e) => startDrag(e, obj.id)}
-          onClick={() => {
-            selectShape(obj.id);
-            useEditorUiStore.getState().setWorktopDetailsIds(null);
-          }}
-          onDoubleClick={() => {
-            selectShape(obj.id);
-            useEditorUiStore.getState().setObjectDetailsId(obj.id);
-          }}
+          onClick={(adding) => clickObject(obj.id, adding)}
+          onDoubleClick={() => openObject(obj.id)}
+          onContextMenu={readOnly ? undefined : (x, y) => menuOnObject(obj.id, x, y)}
         />
       ))}
+
+      {single && singleShape && (
+        <ObjectGrips3D
+          key={single.id}
+          object={single}
+          onWall={!!singleShape.wallRelative?.wallId}
+          name={singleName}
+          grips={!readOnly && !placingId && isSizedObject(singleShape) && single.spec?.kind !== 'light' ? 'all' : 'none'}
+          ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
+          portal={overlay}
+          words={gripWords}
+        />
+      )}
+      {/* Several selected: the grip under each raised one lifts them all. */}
+      {!single && !readOnly && !placingId && selectedIds.length > 1 &&
+        objects
+          .filter((o) => selectedIds.includes(o.id) && o.bottom > 0 && o.spec?.kind !== 'light')
+          .map((o) => (
+            <ObjectGrips3D
+              key={o.id}
+              object={o}
+              onWall={!!o.wallId}
+              name=""
+              grips="lift"
+              ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
+              portal={overlay}
+              words={gripWords}
+            />
+          ))}
 
       {/* Täcksidor on the free ends of the kitchen runs, as the wall view draws them */}
       <EndPanelMeshes objects={objects} planId={planId} />
@@ -307,6 +415,11 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
     useEditorUiStore.getState().setWalkRoomId(null);
   }, [walkRequest]);
   const pickRef = useRef<FloorPick | null>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const onMenu = useCallback((x: number, y: number) => setMenu({ x, y }), []);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  useArrangeShortcuts(!isReadOnly);
   const onReady = useCallback(() => setReady(true), []);
   const onPlaced = useCallback(() => setPlacingId(null), []);
 
@@ -317,6 +430,16 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
       if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
       if (e.key === 'Escape') {
         setPlacingId(null);
+        return;
+      }
+      // Delete takes the selected objects (walls and rooms are changed on the plan).
+      if (!isReadOnly && (e.key === 'Delete' || e.key === 'Backspace') && !e.metaKey && !e.ctrlKey) {
+        const { shapes, selectedShapeIds, clearSelection } = useFloorMapStore.getState();
+        const ids = shapes.filter((s) => selectedShapeIds.includes(s.id) && isUnifiedObjectShape(s) && !s.locked).map((s) => s.id);
+        if (!ids.length) return;
+        e.preventDefault();
+        execute('shape.delete', { ids });
+        clearSelection();
         return;
       }
       if (isReadOnly || !(e.metaKey || e.ctrlKey)) return;
@@ -375,10 +498,16 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
             pickRef={pickRef}
             focusRoomId={focusRoomId}
             walkRoomId={walkRoomId}
+            overlay={overlayRef as React.MutableRefObject<HTMLElement>}
+            onMenu={onMenu}
           />
           <SceneReady onReady={onReady} />
         </Suspense>
       </Canvas>
+
+      {/* The selection's name and grips, over the canvas but outside its events. */}
+      <div ref={overlayRef} className="pointer-events-none absolute inset-0 overflow-hidden" />
+      {menu && !isReadOnly && <ObjectMenu3D x={menu.x} y={menu.y} onClose={closeMenu} />}
 
       {!ready && (
         <div data-testid="3d-loading" className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-sky-100 to-sky-50">

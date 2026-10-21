@@ -9,6 +9,8 @@
  * - An object hung on a wall above the floor (wall cabinet, socket) slides
  *   along its wall only, on the wall's own vertical plane.
  * - Cmd/Ctrl while dragging: no snapping, as in the plan.
+ * - One of several selected: the others follow by the same distance (a row of
+ *   wall cabinets slides along its wall as a row), in the same undo step.
  *
  * The camera's drag-to-turn reads `sceneGesture.objectDragging` and stands still.
  */
@@ -32,6 +34,7 @@ import {
 import { snapAlongWall, snapFreeObject } from '../../editor/objects/objectSnap';
 import { objectSize } from '../../editor/objects/objectSize';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from '../scene/clickSlop';
+import { groupMoveTargets, type MoveStart } from '../utils/groupMove';
 
 /** Wall capture as the plan at its usual zoom: 150 mm, released 100 mm further out. */
 const CAPTURE_MM = 150;
@@ -136,6 +139,16 @@ export function useObjectDrag(readOnly: boolean) {
         plane.set(new THREE.Vector3(0, 1, 0), -grab.y);
       }
       const { center } = objectPlacement(shape);
+      // The rest of a selection this object belongs to, where each stood at the press.
+      const selection = useFloorMapStore.getState().selectedShapeIds;
+      const group: MoveStart[] = selection.includes(id) && selection.length > 1
+        ? shapes
+            .filter((s) => s.id !== id && selection.includes(s.id) && isUnifiedObjectShape(s) && !s.locked)
+            .map((s) => {
+              const p = objectPlacement(s);
+              return { id: s.id, center: p.center, rotation: p.rotation, wallRelative: s.wallRelative?.wallId ? { ...s.wallRelative } : null };
+            })
+        : [];
       const offset = { x: center.x - grab.x * ppm, y: center.y - grab.z * ppm };
 
       const raycaster = new THREE.Raycaster();
@@ -161,7 +174,7 @@ export function useObjectDrag(readOnly: boolean) {
           if (Math.hypot(ev.clientX - startX, ev.clientY - startY) <= CLICK_SLOP_PX) return;
           started = true;
           beginGesture('Flytta objekt');
-          useFloorMapStore.getState().setSelectedShapeId(id);
+          if (!group.length) useFloorMapStore.getState().setSelectedShapeId(id);
         }
         const p = pointerAt(ev);
         const current = useFloorMapStore.getState().shapes.find((s) => s.id === id);
@@ -172,6 +185,15 @@ export function useObjectDrag(readOnly: boolean) {
           moveAlongWall(current, current.wallRelative ?? hung.rel, hung.wall, alongMm + alongOffset, free);
         } else {
           attached = moveStanding(current, { x: p.x * ppm + offset.x, y: p.z * ppm + offset.y }, attached, free);
+        }
+        if (group.length) {
+          const state = useFloorMapStore.getState();
+          const moved = state.shapes.find((s) => s.id === id);
+          if (!moved) return;
+          const now = objectPlacement(moved).center;
+          for (const target of groupMoveTargets(group, { x: now.x - center.x, y: now.y - center.y }, state.shapes)) {
+            execute('object.moveTo', target);
+          }
         }
       };
       const onUp = (ev: PointerEvent) => {
