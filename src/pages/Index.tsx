@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useGuestMode } from "@/hooks/useGuestMode";
 import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import { saveGuestIntent } from "@/lib/guestIntent";
+import { queueDraftRooms } from "@/components/floormap/editor/sync/demoDraft";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { GuestRoleModal } from "@/components/guest/GuestRoleModal";
 import { PublicNav } from "@/components/landing/PublicNav";
@@ -78,6 +79,17 @@ const Index = () => {
     [enterGuestMode, navigate]
   );
 
+  // Her own sheet in the planner, no account and no questions first (guest-can-draw nivå 0).
+  const handleDrawOwn = useCallback(() => {
+    queueDraftRooms([]);
+    try {
+      if (!localStorage.getItem("demo_view_role")) localStorage.setItem("demo_view_role", "homeowner");
+    } catch {
+      // Blocked storage: the demo asks who she is, as before.
+    }
+    navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`);
+  }, [navigate]);
+
   const handleScrollTo = useCallback((id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   }, []);
@@ -95,7 +107,7 @@ const Index = () => {
       <HeroSection onCta={handleCta} onDemo={handleDemo} onScreenshotClick={handleDemo} onStartPlan={handleStartPlan} />
       <LogoStrip />
       <StatsBand />
-      <BuilderFeatures onDemoTab={handleDemoTab} />
+      <BuilderFeatures onDemoTab={handleDemoTab} onDrawOwn={handleDrawOwn} />
       <HomeownerSection />
       <TestimonialSection />
       <PricingSection onCta={handleCta} />

@@ -1,4 +1,12 @@
 {
+  "projectUnavailable": {
+    "title": "This project can't be opened here",
+    "bodySignedIn": "It isn't shared with the account you're signed in to. Ask the person who sent the link to invite your email address, or sign in with the account the link was sent to.",
+    "bodyGuest": "It isn't in this browser. If the link was sent to your email, sign in with that address and the project opens.",
+    "toProjects": "To my projects",
+    "signIn": "Sign in",
+    "otherAccount": "Sign in with another account"
+  },
   "contextMenu": {
     "roundCorner": "Round the corner: a bend instead of a sharp corner",
     "roundCornerChange": "Change the rounded corner ({{mm}} mm)",
@@ -383,11 +391,11 @@
     "featureDisabled": "This feature requires an account",
     "guestUser": "Guest",
     "limitWarning": "You're approaching the storage limit. Sign in for more space.",
-    "localMode": "Local mode",
+    "localMode": "Kept in this browser",
     "migrateAll": "Migrate all",
     "migrateSelected": "Migrate selected ({{count}})",
     "migrating": "Migrating...",
-    "migrationDescription": "You have projects saved locally. Would you like to move them to your account?",
+    "migrationDescription": "You have projects kept in this browser. Would you like to move them to your account?",
     "migrationPartial": "Some projects migrated",
     "migrationPartialDescription": "{{count}} project(s) were migrated. Some errors occurred.",
     "migrationSuccess": "Projects migrated successfully",
@@ -458,7 +466,7 @@
     },
     "signUp": {
       "title": "Save your work",
-      "description": "Everything you add is saved locally. Create a free account to save permanently, get cost estimates, and invite collaborators."
+      "description": "Everything you add is kept in this browser. Create a free account to save permanently, get cost estimates, and invite collaborators."
     },
     "finish": "Get started!"
   },
@@ -559,7 +567,7 @@
       "body": "Describe the job in words or a photo — Renaida builds the project, reads your receipts and keeps the budget in check. Quotes, tax deductions, timeline and client view included, all in one place.",
       "bodyMobile": "Describe the job — Renaida builds the project, reads your receipts and keeps the budget in check. Quotes, tax deductions and timeline included.",
       "cta": "Get started — free",
-      "ctaSecondary": "See demo project",
+      "ctaSecondary": "See an example",
       "micro": "No account required · Describe your project in 2 minutes · Cancel anytime"
     },
     "renaidaLive": {
@@ -641,6 +649,11 @@
       "pill": "Features",
       "h2": "From \"describe the job\" to final inspection.",
       "sub": "Renaida does the grunt work — you stay in control. Not a tool that \"supports\" your work, but one that does it with you.",
+      "plannerKicker": "Drawing · wall view · 3D",
+      "plannerTitle": "Draw the room, see every wall, walk around it in 3D",
+      "plannerDesc": "Draw the floor plan with real measurements or drop in the architect's PDF. The wall view shows where cabinets, tiles and sockets go, and 3D shows the room as it will be. You start without an account: the drawing is kept in this browser until you want a link to it by email.",
+      "plannerAlt": "floor plan",
+      "plannerCta": "Start drawing, no account",
       "readMore": "Read more",
       "renaidaKicker": "Renaida · AI",
       "renaidaTitle": "Describe the job — get a finished project",
@@ -767,6 +780,8 @@
     "sendRfqDesc": "Share your renovation plan with builders and compare price estimates before starting."
   },
   "auth": {
+    "projectLinkPrompt": "The link goes to a project kept in an account. Sign in with the email address it was sent to and it opens right away.",
+    "projectLinkOwn": "Want to draw a room of your own without an account? Start on the home page.",
     "signInTitle": "Welcome Back",
     "signInDescription": "Sign in to your Renofine account",
     "signUpTitle": "Create Account",

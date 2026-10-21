@@ -311,11 +311,18 @@ const Auth = () => {
           </a>
         </div>
 
-        {redirect && (
+        {redirect && searchParams.get("reason") === "link" ? (
+          <div className="mb-4 rounded-lg border border-primary/20 bg-primary/10 p-3 text-center text-sm text-primary" data-testid="auth-link-reason">
+            {t('auth.projectLinkPrompt', 'Länken går till ett projekt som sparats i ett konto. Logga in med e-postadressen den skickades till, så öppnas det direkt.')}{' '}
+            <a href="/" className="underline">
+              {t('auth.projectLinkOwn', 'Vill du rita ett eget rum utan konto? Börja på startsidan.')}
+            </a>
+          </div>
+        ) : redirect ? (
           <div className="mb-4 bg-primary/10 text-primary border border-primary/20 rounded-lg p-3 text-sm text-center">
             {t('auth.invitationPrompt', 'Sign in or create an account to accept your invitation.')}
           </div>
-        )}
+        ) : null}
 
         <Card className="border-border">
           <CardHeader>

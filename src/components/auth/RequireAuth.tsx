@@ -36,6 +36,11 @@ export function RequireAuth({ children, allowGuest = true }: RequireAuthProps) {
   const isAuthenticated = !!user || (allowGuest && isGuest);
 
   if (!isAuthenticated) {
+    // A link to a project (a shared drawing): sign-in says why it is asked, and brings them back to it (CW-F02/F03).
+    if (location.pathname.startsWith("/projects/")) {
+      const back = encodeURIComponent(location.pathname + location.search);
+      return <Navigate to={`/auth?redirect=${back}&reason=link`} replace />;
+    }
     return <Navigate to="/auth" state={{ from: location.pathname }} replace />;
   }
 

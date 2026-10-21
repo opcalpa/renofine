@@ -5,12 +5,37 @@ import { Shot } from "../Shot";
 
 interface BuilderFeaturesProps {
   onDemoTab: (tab: string) => void;
+  /** Her own blank sheet in the planner, no account (guest-can-draw). */
+  onDrawOwn: () => void;
 }
 
-export function BuilderFeatures({ onDemoTab }: BuilderFeaturesProps) {
+interface FeatureItem {
+  kicker: string;
+  title: string;
+  desc: string;
+  src: string;
+  alt: string;
+  tab: string;
+  /** Replaces "Läs mer" (a look at the demo) with the item's own way in. */
+  cta?: { label: string; onClick: () => void };
+}
+
+export function BuilderFeatures({ onDemoTab, onDrawOwn }: BuilderFeaturesProps) {
   const { t } = useTranslation();
 
-  const items = [
+  const items: FeatureItem[] = [
+    {
+      kicker: t("landingV2.features.plannerKicker", "Ritning · väggvy · 3D"),
+      title: t("landingV2.features.plannerTitle", "Rita rummet, se varje vägg, gå runt i 3D"),
+      desc: t(
+        "landingV2.features.plannerDesc",
+        "Rita planlösningen med riktiga mått eller släpp in arkitektens PDF. Väggvyn visar var skåp, kakel och uttag sitter, och 3D visar rummet som det blir. Du börjar utan konto: ritningen sparas i den här webbläsaren tills du vill ha en länk till den på mejlen."
+      ),
+      src: "/screenshots/Planner.png",
+      alt: t("landingV2.features.plannerAlt", "planritning"),
+      tab: "spaceplanner&subtab=floorplan",
+      cta: { label: t("landingV2.features.plannerCta", "Börja rita, utan konto"), onClick: onDrawOwn },
+    },
     {
       kicker: t("landingV2.features.renaidaKicker", "Renaida \u00b7 AI"),
       title: t("landingV2.features.renaidaTitle", "Beskriv jobbet \u2014 f\u00e5 ett f\u00e4rdigt projekt"),
@@ -101,11 +126,11 @@ export function BuilderFeatures({ onDemoTab }: BuilderFeaturesProps) {
                 </h3>
                 <p style={{ fontSize: 15, color: "var(--lp-fg-muted)", lineHeight: 1.6, margin: "0 0 16px" }}>{f.desc}</p>
                 <button
-                  onClick={() => onDemoTab(f.tab)}
+                  onClick={f.cta?.onClick ?? (() => onDemoTab(f.tab))}
                   className="inline-flex items-center gap-1.5 bg-transparent border-none cursor-pointer"
                   style={{ fontSize: 13, color: "var(--lp-primary)", fontWeight: 500 }}
                 >
-                  {t("landingV2.features.readMore", "L\u00e4s mer")} <ArrowRight size={13} />
+                  {f.cta?.label ?? t("landingV2.features.readMore", "L\u00e4s mer")} <ArrowRight size={13} />
                 </button>
               </div>
               <div style={{ order: i % 2 === 0 ? 2 : 1 }}>

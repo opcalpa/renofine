@@ -32,6 +32,7 @@ import { isTeamV2MaskingEnabled } from "@/lib/featureFlags";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import { GuestPlannerGate } from "@/components/project/GuestPlannerGate";
+import { ProjectUnavailable } from "@/components/project/ProjectUnavailable";
 import { SaveDrawingDialog } from "@/components/demo/SaveDrawingDialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -589,15 +590,8 @@ const ProjectDetail = () => {
     if (!projectId) return;
     try {
       const guestProject = getGuestProject(projectId);
-      if (!guestProject) {
-        toast({
-          title: t('common.error'),
-          description: t('projects.notFound', 'Project not found'),
-          variant: "destructive",
-        });
-        navigate("/start");
-        return;
-      }
+      // Not in this browser: the page explains instead of bouncing to the start page (CW-F02/F03).
+      if (!guestProject) return;
 
       setProject({
         id: guestProject.id,
@@ -734,9 +728,11 @@ const ProjectDetail = () => {
       }
 
     } catch (error: unknown) {
+      // No row: not shared with this account. The page says so and gives the way on (CW-F02/F03).
+      if ((error as { code?: string })?.code === "PGRST116") return;
       toast({
         title: t('common.error'),
-        description: error.message,
+        description: error instanceof Error ? error.message : String(error),
         variant: "destructive",
       });
       navigate("/start");
@@ -1449,7 +1445,7 @@ const ProjectDetail = () => {
   }
 
   if (!project) {
-    return null;
+    return <ProjectUnavailable signedIn={!!user && !isGuest} />;
   }
 
   const handleSignOut = async () => {

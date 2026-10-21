@@ -1,4 +1,12 @@
 {
+  "projectUnavailable": {
+    "title": "Projektet går inte att öppna här",
+    "bodySignedIn": "Det är inte delat med kontot du är inloggad på. Be den som skickade länken att bjuda in din e-postadress, eller logga in med kontot länken skickades till.",
+    "bodyGuest": "Det finns inte i den här webbläsaren. Har länken skickats till din e-post, logga in med den adressen så öppnas projektet.",
+    "toProjects": "Till mina projekt",
+    "signIn": "Logga in",
+    "otherAccount": "Logga in med ett annat konto"
+  },
   "contextMenu": {
     "roundCorner": "Runda hörnet: en böj i stället för ett skarpt hörn",
     "roundCornerChange": "Ändra det rundade hörnet ({{mm}} mm)",
@@ -383,11 +391,11 @@
     "featureDisabled": "Den här funktionen kräver ett konto",
     "guestUser": "Gäst",
     "limitWarning": "Du närmar dig lagringsgränsen. Logga in för mer utrymme.",
-    "localMode": "Lokalt läge",
+    "localMode": "Sparas i den här webbläsaren",
     "migrateAll": "Flytta alla",
     "migrateSelected": "Flytta valda ({{count}})",
     "migrating": "Flyttar...",
-    "migrationDescription": "Du har projekt sparade lokalt. Vill du flytta dem till ditt konto?",
+    "migrationDescription": "Du har projekt sparade i den här webbläsaren. Vill du flytta dem till ditt konto?",
     "migrationPartial": "Vissa projekt flyttades",
     "migrationPartialDescription": "{{count}} projekt flyttades. Några fel uppstod.",
     "migrationSuccess": "Projekten har flyttats",
@@ -458,7 +466,7 @@
     },
     "signUp": {
       "title": "Spara ditt arbete",
-      "description": "Allt du lägger till sparas lokalt. Skapa ett gratis konto för att spara permanent, få kostnadsuppskattningar och bjuda in samarbetspartners."
+      "description": "Allt du lägger till sparas i den här webbläsaren. Skapa ett gratis konto för att spara permanent, få kostnadsuppskattningar och bjuda in samarbetspartners."
     },
     "finish": "Sätt igång!"
   },
@@ -559,7 +567,7 @@
       "body": "Beskriv jobbet med ord eller ett foto — Renaida bygger projektet, läser dina kvitton och håller koll på budgeten. Offert, ROT, tidsplan och kundvy ingår, allt på ett ställe.",
       "bodyMobile": "Beskriv jobbet — Renaida bygger projektet, läser dina kvitton och håller koll på budgeten. Offert, ROT och tidsplan ingår.",
       "cta": "Kom igång — gratis",
-      "ctaSecondary": "Se demoprojekt",
+      "ctaSecondary": "Titta på ett exempel",
       "micro": "Inga kontokrav · Beskriv ditt projekt på 2 minuter · Avsluta när du vill"
     },
     "renaidaLive": {
@@ -641,6 +649,11 @@
       "pill": "Funktioner",
       "h2": "Från ”beskriv jobbet” till slutbesiktning.",
       "sub": "Renaida gör grovjobbet — du behåller kontrollen. Inte ett verktyg som ”stödjer” ditt arbete, utan ett som gör det med dig.",
+      "plannerKicker": "Ritning · väggvy · 3D",
+      "plannerTitle": "Rita rummet, se varje vägg, gå runt i 3D",
+      "plannerDesc": "Rita planlösningen med riktiga mått eller släpp in arkitektens PDF. Väggvyn visar var skåp, kakel och uttag sitter, och 3D visar rummet som det blir. Du börjar utan konto: ritningen sparas i den här webbläsaren tills du vill ha en länk till den på mejlen.",
+      "plannerAlt": "planritning",
+      "plannerCta": "Börja rita, utan konto",
       "readMore": "Läs mer",
       "renaidaKicker": "Renaida · AI",
       "renaidaTitle": "Beskriv jobbet — få ett färdigt projekt",
@@ -767,6 +780,8 @@
     "sendRfqDesc": "Dela din renoveringsplan med byggare och jämför prisuppskattningar innan du startar."
   },
   "auth": {
+    "projectLinkPrompt": "Länken går till ett projekt som sparats i ett konto. Logga in med e-postadressen den skickades till, så öppnas det direkt.",
+    "projectLinkOwn": "Vill du rita ett eget rum utan konto? Börja på startsidan.",
     "signInTitle": "Välkommen tillbaka",
     "signInDescription": "Logga in på ditt Renofine-konto",
     "signUpTitle": "Skapa konto",
