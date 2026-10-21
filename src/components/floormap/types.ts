@@ -165,6 +165,8 @@ export interface DrawingOrigin {
   kind: 'plan' | 'elevation' | 'detail' | 'electrical';
   /** 1 = rev A. */
   rev: number;
+  /** The sheet's scale denominator (100 for 1:100), when the import knew it: a more detailed drawing outranks it. */
+  scale?: number;
 }
 
 export interface FloorMapShape {

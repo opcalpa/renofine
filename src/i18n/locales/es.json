@@ -9052,7 +9052,13 @@
     "mirror": "{{n}} espejo a su tamaño y altura dibujados",
     "vanityRow": "{{n}} mueble de lavabo a su tamaño dibujado",
     "doneObjects": "{{n}} objetos",
-    "partialTiles": "Los azulejos en parte de la pared ({{share}} %) no se añaden: la franja de azulejos recorre toda la pared."
+    "partialTiles": "Los azulejos en parte de la pared ({{share}} %) no se añaden: la franja de azulejos recorre toda la pared.",
+    "lengthPreferred": "(elegido para ti)",
+    "lengthTypeLabel": "Longitud de la pared en mm",
+    "lengthWillChange": "La pared pasa a medir {{mm}} mm y la habitación la sigue. Los muebles van donde los dibuja el alzado.",
+    "lengthKeep": "La pared se queda en {{mm}} mm.",
+    "lengthOverhang": "Los muebles van donde los dibuja el alzado, así que pueden sobresalir del final de la pared.",
+    "doneLength": "La pared tiene ahora la longitud del alzado"
   },
   "roomTypes": {
     "row": "Tipo de estancia",

@@ -10177,7 +10177,13 @@
     "outcomeRemoved_other": "{{count}} removed, not in this view",
     "outcomeKept_one": "{{count}} you changed yourself stays",
     "outcomeKept_other": "{{count}} you changed yourself stay",
-    "doneNothing": "The wall already matches the drawing"
+    "doneNothing": "The wall already matches the drawing",
+    "lengthPreferred": "(chosen for you)",
+    "lengthTypeLabel": "The wall's length in mm",
+    "lengthWillChange": "The wall becomes {{mm}} mm long and the room follows. The cabinets go where the wall view draws them.",
+    "lengthKeep": "The wall stays at {{mm}} mm.",
+    "lengthOverhang": "The cabinets go where the wall view draws them, so they may reach past the end of the wall.",
+    "doneLength": "The wall now has the wall view's length"
   },
   "roomTypes": {
     "row": "Room type",

@@ -126,3 +126,88 @@ test('the next revision of the same wall view: what it no longer draws goes, wha
   expect(await cabinets('wall_cabinet')).toBe(3);
   await expect(page.getByText('2 borttagna, finns inte i den här vyn', { exact: false })).toBeVisible();
 });
+
+/** The plan fixture imported, SOVRUM's north wall (3 500 mm inside) open in the wall view; the debug handle kept. */
+async function openSovrumWall(page: import('@playwright/test').Page) {
+  await openDemoPlanner(page, { blank: true });
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
+  await expect(page.getByTestId('vector-import-suggestion')).toContainText('1:50', { timeout: 30000 });
+  await page.getByTestId('vector-import-confirm').click();
+  await expect(page.getByTestId('vector-import-dialog')).toBeHidden({ timeout: 15000 });
+  const wallId = await page.evaluate(() => {
+    const walls = (window.__rfEditorDebug?.getShapes() ?? []).filter((s) => s.type === 'wall') as unknown as Shape[];
+    const flat = walls.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - (w.coordinates.y2 ?? 0)) < 1);
+    const top = Math.min(...flat.map((w) => w.coordinates.y1 ?? 0));
+    return flat.filter((w) => Math.abs((w.coordinates.y1 ?? 0) - top) < 1).sort((a, b) => Math.min(a.coordinates.x1!, a.coordinates.x2!) - Math.min(b.coordinates.x1!, b.coordinates.x2!))[0].id;
+  });
+  await page.evaluate((id) => window.__rfEditorDebug?.select?.([id]), wallId);
+  await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
+  await page.getByTestId('show-wall-view').click();
+  const all = () => page.evaluate(() => (window as unknown as { __keepDbg: { getShapes: () => unknown[] } }).__keepDbg.getShapes() as (Shape & { area?: number })[]);
+  return { wallId, all };
+}
+
+test('a wall view that draws the wall longer than the plan asks which length holds, the view chosen, and the wall, the room and the cabinets go in as one Ångra', async ({ page }) => {
+  test.setTimeout(150000);
+  const { wallId, all } = await openSovrumWall(page);
+  const lengthOf = async () => {
+    const w = (await all()).find((s) => s.id === wallId)!;
+    return Math.hypot(w.coordinates.x2! - w.coordinates.x1!, w.coordinates.y2! - w.coordinates.y1!);
+  };
+  const roomArea = async () => (await all()).filter((s) => s.type === 'room').reduce((sum, r) => sum + (r.area ?? 0), 0);
+  const before = { shapes: (await all()).length, length: await lengthOf(), area: await roomArea() };
+
+  await page.getByTestId('elevation-import-open').click();
+  await page.getByTestId('elevation-import-file').setInputFiles('e2e/fixtures/vaggvy-kok-langre.pdf');
+  const dialog = page.getByTestId('elevation-import-dialog');
+  const question = dialog.getByTestId('elevation-length-question');
+  await expect(question).toBeVisible({ timeout: 30000 });
+  await expect(question).toContainText('Väggvyn säger 3 800, planen 3 500');
+  // The view is 1:20, the plan 1:50: the more detailed drawing is chosen, and the dialog says why.
+  await expect(question.getByTestId('elevation-length-view')).toHaveAttribute('data-state', 'checked');
+  await expect(question).toContainText('mer i detalj');
+  await expect(question.getByTestId('elevation-length-effect')).toContainText('Väggen blir 3 800 mm');
+  await page.getByTestId('elevation-import-apply').click();
+  await expect(dialog).toBeHidden();
+
+  await expect.poll(async () => (await all()).filter((s) => s.metadata?.source === 'vector-pdf-elevation').length).toBe(8);
+  // The inside face goes 3 500 → 3 800; the centre line grows by the same 300 mm.
+  const k = (await lengthOf()) / before.length;
+  expect(k).toBeGreaterThan(1.07);
+  expect(k).toBeLessThan(1.1);
+  expect(await roomArea()).toBeGreaterThan(before.area + 0.5);
+  await expect(page.getByText(/Väggen blev 3\s800\./)).toBeVisible();
+
+  // One Ångra: the wall, the room and the cabinets all back.
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await all()).length).toBe(before.shapes);
+  expect(Math.abs((await lengthOf()) - before.length)).toBeLessThan(0.01);
+  expect(Math.abs((await roomArea()) - before.area)).toBeLessThan(0.05);
+});
+
+test('the same wall view with "Planen" chosen leaves the wall as the plan has it', async ({ page }) => {
+  test.setTimeout(150000);
+  const { wallId, all } = await openSovrumWall(page);
+  const wall = async () => (await all()).find((s) => s.id === wallId)!.coordinates;
+  const was = await wall();
+  await page.getByTestId('elevation-import-open').click();
+  await page.getByTestId('elevation-import-file').setInputFiles('e2e/fixtures/vaggvy-kok-langre.pdf');
+  const dialog = page.getByTestId('elevation-import-dialog');
+  await expect(dialog.getByTestId('elevation-length-question')).toBeVisible({ timeout: 30000 });
+  await dialog.getByTestId('elevation-length-plan').click();
+  await expect(dialog.getByTestId('elevation-length-effect')).toContainText('Väggen står kvar på 3 500 mm');
+  await page.getByTestId('elevation-import-apply').click();
+  await expect(dialog).toBeHidden();
+  expect(await wall()).toEqual(was);
+});
+
+test("a wall view as long as the plan's wall asks nothing about its length", async ({ page }) => {
+  test.setTimeout(120000);
+  await openSovrumWall(page);
+  await page.getByTestId('elevation-import-open').click();
+  await page.getByTestId('elevation-import-file').setInputFiles('e2e/fixtures/vaggvy-kok.pdf');
+  const dialog = page.getByTestId('elevation-import-dialog');
+  await expect(dialog.getByTestId('elevation-import-views')).toBeVisible({ timeout: 30000 });
+  await expect(dialog.getByTestId('elevation-length-question')).toHaveCount(0);
+});

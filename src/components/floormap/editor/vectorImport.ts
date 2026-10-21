@@ -250,7 +250,7 @@ function planVectorImport(opts: VectorImportOptions) {
   const importId = `vector-import-${Date.now()}`;
   const importName = opts.importName;
   // Rev A of a new drawing: a later revision of it refines these parts (twin-drawings-accumulate).
-  const origin: DrawingOrigin = { drawingId: importId, kind: 'plan', rev: 1 };
+  const origin: DrawingOrigin = { drawingId: importId, kind: 'plan', rev: 1, scale: candidate.scale };
 
   const { plan, names, unnamed, floors, electrical } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor, opts.lines);
 

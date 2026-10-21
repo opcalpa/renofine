@@ -10177,7 +10177,13 @@
     "outcomeRemoved_other": "{{count}} borttagna, finns inte i den här vyn",
     "outcomeKept_one": "{{count}} som du ändrat själv står kvar",
     "outcomeKept_other": "{{count}} som du ändrat själv står kvar",
-    "doneNothing": "Väggen stämmer redan med ritningen"
+    "doneNothing": "Väggen stämmer redan med ritningen",
+    "lengthPreferred": "(förvald)",
+    "lengthTypeLabel": "Väggens längd i mm",
+    "lengthWillChange": "Väggen blir {{mm}} mm lång och rummet följer med. Skåpen läggs där väggvyn ritar dem.",
+    "lengthKeep": "Väggen står kvar på {{mm}} mm.",
+    "lengthOverhang": "Skåpen läggs där väggvyn ritar dem, så de kan sticka ut förbi väggens ände.",
+    "doneLength": "Väggen har fått väggvyns längd"
   },
   "roomTypes": {
     "row": "Rumstyp",

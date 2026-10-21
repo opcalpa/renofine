@@ -65,6 +65,17 @@ export function commonFactor(pairs: readonly (readonly [number, number])[]): num
   return ratios.every((r) => Math.abs(r / k - 1) <= SAME_FACTOR) ? k : null;
 }
 
+/** The four answers: the view's length, the plan's, one typed in, or leave it. */
+export type LengthAnswer = 'view' | 'plan' | 'type' | 'skip';
+
+/** The length the answer gives the wall, mm, or null when the wall stays as the plan has it. */
+export function answeredLength(q: LengthQuestion, answer: LengthAnswer, typed: string): number | null {
+  if (answer === 'view') return q.view;
+  if (answer !== 'type') return null;
+  const mm = Math.round(Number(typed.replace(/\s/g, '').replace(',', '.')));
+  return Number.isFinite(mm) && mm >= 100 && Math.abs(mm - q.plan) > AGREE_MM ? mm : null;
+}
+
 export interface LengthChosen {
   lengthMM: number;
   /** Rooms whose floor area the new length changed. */

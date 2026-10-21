@@ -2387,6 +2387,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             planId={currentPlanId || room?.planId}
             roomId={room?.roomId}
             standingOnWall={segmentObjects.filter((o) => (o.wallRelative?.elevationBottom ?? 0) < 300 && o.type !== 'text').length}
+            singleWall={(currentSegment.walls?.length ?? 1) <= 1}
           />
         )}
 
