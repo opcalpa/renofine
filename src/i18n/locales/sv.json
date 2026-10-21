@@ -10585,8 +10585,9 @@
     "kept": "Den får plats mellan {{min}} och {{max}} mm i skåpet, så den sitter på {{mm}}."
   },
   "calibrateDrawn": {
+    "now": "På ritningen nu: {{mm}} mm",
     "hint": "Klicka i två hörn du vet måttet mellan och skriv det riktiga måttet. Allt du ritat skalas om så det stämmer.",
-    "done": "Allt du ritat är omskalat och rummens ytor räknade om. Sträckan är nu {{mm}} mm.",
+    "done": "Allt du ritat är omskalat och rummens ytor räknade om. Sträckan du mätte är nu {{mm}} mm.",
     "what": "Vad ska skalas om?",
     "drawing": "Skala om allt jag ritat så måttet stämmer",
     "drawingHint": "Väggar, rum, dörrar och skåp. Bilden ligger kvar som den är.",

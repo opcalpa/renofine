@@ -70,6 +70,47 @@ export function alongWallAfterScale(centreMm: number, junctionsMm: number[], fac
   return nearest * factor + (centreMm - nearest);
 }
 
+/**
+ * The same rule for units standing in a row: a row (units edge to edge, on
+ * one face) moves as one, by its nearest corner or T, so it stays a row
+ * (blind review 22 okt: a gap of 0,7 m opened after the sink). Returns each
+ * unit's shift along the wall, mm.
+ */
+export function rowShiftsAfterScale(
+  units: { id: string; start: number; end: number; side: number }[],
+  junctionsMm: number[],
+  factor: number
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const side of [1, -1]) {
+    const sorted = units.filter((u) => u.side === side).sort((a, b) => a.start - b.start);
+    let row: typeof sorted = [];
+    const flush = () => {
+      if (!row.length) return;
+      const s = row[0].start;
+      const e = Math.max(...row.map((u) => u.end));
+      let nearest = 0;
+      let best = Infinity;
+      for (const j of junctionsMm) {
+        const d = Math.min(Math.abs(j - s), Math.abs(j - e));
+        if (d < best) {
+          best = d;
+          nearest = j;
+        }
+      }
+      for (const u of row) out.set(u.id, nearest * (factor - 1));
+      row = [];
+    };
+    for (const u of sorted) {
+      const end = row.length ? Math.max(...row.map((r) => r.end)) : -Infinity;
+      if (row.length && u.start > end + 2) flush();
+      row.push(u);
+    }
+    flush();
+  }
+  return out;
+}
+
 /** The wall's corners and T junctions, mm from its start. */
 function junctionsOn(wall: FloorMapShape, shapes: FloorMapShape[]): number[] {
   const c = wall.coordinates as LineCoordinates;
@@ -87,6 +128,21 @@ export function rescalePatches(shapes: FloorMapShape[], ids: Set<string>, about:
   const junctionsOf = (wall: FloorMapShape) => {
     if (!junctions.has(wall.id)) junctions.set(wall.id, junctionsOn(wall, shapes));
     return junctions.get(wall.id)!;
+  };
+  const shifts = new Map<string, Map<string, number>>();
+  const shiftsOf = (wall: FloorMapShape) => {
+    if (!shifts.has(wall.id)) {
+      const units = shapes
+        .filter((s) => ids.has(s.id) && isUnifiedObjectShape(s) && s.wallRelative?.wallId === wall.id)
+        .map((s) => ({
+          id: s.id,
+          start: s.wallRelative!.distanceFromWallStart,
+          end: s.wallRelative!.distanceFromWallStart + s.wallRelative!.width,
+          side: (s.wallRelative!.perpendicularOffset ?? 0) >= 0 ? 1 : -1,
+        }));
+      shifts.set(wall.id, rowShiftsAfterScale(units, junctionsOf(wall), factor));
+    }
+    return shifts.get(wall.id)!;
   };
   const scaledWall = (wall: FloorMapShape): FloorMapShape => {
     const c = wall.coordinates as LineCoordinates;
@@ -113,9 +169,8 @@ export function rescalePatches(shapes: FloorMapShape[], ids: Set<string>, about:
       const rel = shape.wallRelative;
       const wall = rel?.wallId && ids.has(rel.wallId) ? shapes.find((s) => s.id === rel.wallId && s.type === 'wall') : undefined;
       if (rel && wall) {
-        // Rides its wall, at the same distance from its nearest corner.
-        const centre = alongWallAfterScale(rel.distanceFromWallStart + rel.width / 2, junctionsOf(wall), factor);
-        const wallRelative = { ...rel, distanceFromWallStart: centre - rel.width / 2 };
+        // Rides its wall with its row, at the same distance from the row's nearest corner.
+        const wallRelative = { ...rel, distanceFromWallStart: rel.distanceFromWallStart + (shiftsOf(wall).get(shape.id) ?? 0) };
         const at = worldFromWallRelative(wallRelative, scaledWall(wall));
         if (!at) continue;
         patches.push(

@@ -151,7 +151,7 @@ export const CalibrationEditor = () => {
         return;
       }
       toast.success(
-        t('calibrateDrawn.done', 'Allt du ritat är omskalat och rummens ytor räknade om. Sträckan är nu {{mm}} mm.', { mm: fmtMm(now) }),
+        t('calibrateDrawn.done', 'Allt du ritat är omskalat och rummens ytor räknade om. Sträckan du mätte är nu {{mm}} mm.', { mm: fmtMm(now) }),
         { action: undoAction },
       );
       done();
@@ -230,6 +230,13 @@ export const CalibrationEditor = () => {
     >
       <div className="flex w-[16rem] flex-col gap-1 rounded-md border bg-white px-2 py-1.5 shadow-lg">
         <span className="text-[11px] leading-tight text-muted-foreground">{prompt}</span>
+        {chosen === 'drawing' && !isGroup && (
+          <span className="text-[11px] leading-tight text-gray-700" data-testid="calibration-now">
+            {t('calibrateDrawn.now', 'På ritningen nu: {{mm}} mm', {
+              mm: fmtMm(worldToMm(Math.hypot(calibration.to.x - calibration.from.x, calibration.to.y - calibration.from.y))),
+            })}
+          </span>
+        )}
         {hasPicture && hasDrawing && (
           <div className="flex flex-col gap-0.5" role="radiogroup" aria-label={t('calibrateDrawn.what', 'Vad ska skalas om?')}>
             {choice(

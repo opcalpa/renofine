@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { execute } from '@/components/floormap/editor/core/commands';
 import { getShapes, resetHistory, undo } from '@/components/floormap/editor/core/executor';
-import { alongWallAfterScale, drawnIds, factorForWallLength } from '@/components/floormap/editor/core/planRescale';
+import { alongWallAfterScale, drawnIds, factorForWallLength, rowShiftsAfterScale } from '@/components/floormap/editor/core/planRescale';
 import { wallFaceLengthMm } from '@/components/floormap/editor/geometry/faceLength';
 import { roomsBesideWall } from '@/components/floormap/editor/geometry/wallSides';
 import type { FloorMapShape, LineCoordinates } from '@/components/floormap/types';
@@ -105,6 +105,20 @@ test('på väggen: avståndet till närmaste hörn eller T står kvar, hörnet f
   assert.equal(alongWallAfterScale(5700, [0, 6000, 2000], 1.25), 7500 - 300);
   // Near the start: unchanged.
   assert.equal(alongWallAfterScale(300, [0, 6000, 2000], 1.25), 300);
+});
+
+test('en rad skåp flyttar som en: inget glapp öppnas i raden', () => {
+  // Wall 0–4 000: a row 0–2 400 from the start corner, a lone unit flush in the far corner.
+  const units = [
+    { id: 'a', start: 0, end: 600, side: 1 },
+    { id: 'b', start: 600, end: 1200, side: 1 },
+    { id: 'c', start: 1200, end: 1800, side: 1 },
+    { id: 'd', start: 1800, end: 2400, side: 1 },
+    { id: 'e', start: 3400, end: 4000, side: 1 },
+  ];
+  const s = rowShiftsAfterScale(units, [0, 4000], 1.25);
+  for (const id of ['a', 'b', 'c', 'd']) assert.equal(s.get(id), 0);
+  assert.equal(s.get('e'), 1000);
 });
 
 test('rimlighet: faktor 1, 0 eller 50 gör ingenting', () => {

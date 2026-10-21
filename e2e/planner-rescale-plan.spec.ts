@@ -103,7 +103,7 @@ test('Sätt skalan (K) utan bild: två hörn, skriv 4 000, rummet blir 4 000 inv
   await page.getByTestId('calibration-input').fill('4000');
   await page.getByTestId('calibration-input').press('Enter');
   await expect.poll(async () => (await roomSize(page)).w).toBe(4000);
-  await expect(page.getByText(/Sträckan är nu 4\s000 mm/)).toBeVisible();
+  await expect(page.getByText(/Sträckan du mätte är nu 4\s000 mm/)).toBeVisible();
   await page.keyboard.press('Meta+z');
   await expect.poll(async () => await roomSize(page)).toEqual({ w: 3200, d: 2400 });
 });

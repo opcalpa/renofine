@@ -10585,8 +10585,9 @@
     "kept": "It fits between {{min}} and {{max}} mm in the cabinet, so it sits at {{mm}}."
   },
   "calibrateDrawn": {
+    "now": "On the drawing now: {{mm}} mm",
     "hint": "Click two corners whose distance you know and type the real measure. Everything you have drawn is rescaled to match.",
-    "done": "Everything you drew is rescaled and the rooms' areas recounted. The span is now {{mm}} mm.",
+    "done": "Everything you drew is rescaled and the rooms' areas recounted. The span you measured is now {{mm}} mm.",
     "what": "What should be rescaled?",
     "drawing": "Rescale everything I drew so the measure is right",
     "drawingHint": "Walls, rooms, doors and cabinets. The picture stays as it is.",

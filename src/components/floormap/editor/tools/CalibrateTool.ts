@@ -23,6 +23,7 @@ import { CALIBRATE_MIN_SPAN } from '../core/commands';
 import type { FloorMapShape } from '../../types';
 import { collectGroup, groupAt, groupOf, planHasImportGroup } from '../geometry/importGroup';
 import { drawnIds, nearestRoomCorner, planHasDrawing } from '../core/planRescale';
+import { worldToMm } from '../core/units';
 
 /** How far off a wall a click may land, in screen pixels. */
 const GROUP_HIT_PX = 12;
@@ -140,6 +141,21 @@ export class CalibrateTool extends BaseTool {
     const tolerance = CORNER_HIT_PX / (store.viewState.zoom || 1);
     const corner = nearestRoomCorner(store.shapes, store.currentPlanId, e.world, tolerance);
     if (corner) return { at: corner, corner: true };
+    // A wall's end (its round handle) catches the click too, as the measure tool's does.
+    let end: Point | null = null;
+    let best = tolerance;
+    for (const s of store.shapes) {
+      if (s.type !== 'wall' || (store.currentPlanId && s.planId && s.planId !== store.currentPlanId)) continue;
+      const c = s.coordinates as { x1: number; y1: number; x2: number; y2: number };
+      for (const q of [{ x: c.x1, y: c.y1 }, { x: c.x2, y: c.y2 }]) {
+        const d = Math.hypot(q.x - e.world.x, q.y - e.world.y);
+        if (d <= best) {
+          best = d;
+          end = q;
+        }
+      }
+    }
+    if (end) return { at: end, corner: false };
     if (this.start && e.shiftKey) return { at: orthogonal(this.start, e.world), corner: false };
     return { at: e.world, corner: false };
   }
@@ -153,9 +169,14 @@ export class CalibrateTool extends BaseTool {
     const r = this.resolvePoint(e);
     this.showCorner(r);
     if (!this.start) return;
-    // No length label while dragging: the current scale is the very thing we
-    // are about to replace, so showing "2 400 mm" here would be a lie.
-    this.ui().setDraft([this.start], r.at, null);
+    // On a picture no length while dragging: its scale is the very thing being replaced, so
+    // "2 400 mm" would be a lie. On what is drawn the length is true, and it says which corners
+    // were caught (blind review 22 okt: "I never knew which corners I had").
+    const store = useFloorMapStore.getState();
+    const onDrawing = this.startCorner || (!!this.startHit && this.startHit.type !== 'image') || !resolveCalibrationTarget();
+    const mm = Math.round(worldToMm(Math.hypot(r.at.x - this.start.x, r.at.y - this.start.y)));
+    const label = onDrawing && planHasDrawing(store.shapes, store.currentPlanId) ? `${mm.toLocaleString('sv-SE')} mm` : null;
+    this.ui().setDraft([this.start], r.at, label);
   }
 
   onPointerDown(e: ToolPointerEvent): void {
