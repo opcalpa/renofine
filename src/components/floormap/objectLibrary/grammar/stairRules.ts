@@ -145,7 +145,8 @@ function rightHanded(spec: StairSpec, { w, d }: GrammarDims, risers: number): St
     const walk = Array.from({ length: n * 2 + 1 }, (_, k) => at(R * 0.6, -(step / 2) - ((n - 1) * step * k) / (n * 2)));
     return { outline, treads, landing: null, landingAfter: -1, post: { x: cx, y: cy, r }, walk };
   }
-  const treads = flightY(0, w, d, 0, Math.max(1, risers - 1));
+  // One tread per riser, the last level with the floor above: 4 050 = 15 × 270 (beslut A's göringsmått).
+  const treads = flightY(0, w, d, 0, risers);
   const g = d / treads.length;
   return { outline: rect(0, 0, w, d), treads, landing: null, landingAfter: -1, post: null, walk: [{ x: w / 2, y: d - g / 2 }, { x: w / 2, y: g / 2 }] };
 }
