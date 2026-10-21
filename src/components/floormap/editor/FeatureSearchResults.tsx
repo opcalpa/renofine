@@ -122,7 +122,7 @@ export function FeatureSearchResults({ query, onDone }: { query: string; onDone?
   const hits = findFeatures(query);
   if (!hits.length) return null;
   return (
-    <div className="mb-2 border-b pb-2" data-testid="feature-search-results">
+    <div className="mt-2 border-t pt-2" data-testid="feature-search-results">
       <p className="px-2 pb-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
         {t('featureSearch.title', 'Funktioner')}
       </p>

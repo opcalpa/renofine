@@ -118,7 +118,7 @@ const RailButton = ({
 }) => (
   <RailTip label={label} shortcut={shortcut} hint={hint}>
     <TooltipTrigger asChild onFocus={noFocusTip}>
-      <RailIcon active={active} testId={testId} onClick={onClick} aria-label={label}>
+      <RailIcon active={active} testId={testId} onClick={onClick} aria-label={shortcut ? `${label} (${shortcut})` : label}>
         {children}
       </RailIcon>
     </TooltipTrigger>
@@ -207,7 +207,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
         <RailTip label={t('floormap.tools.opening', 'Öppning')} shortcut="D" hint={t('floormap.tools.openingHint', 'Dörr, fönster, skjutdörr, passage eller nisch. Välj sort, klicka sedan på en vägg.')}>
           <TooltipTrigger asChild onFocus={noFocusTip}>
             <PopoverTrigger asChild>
-              <RailIcon testId="tool-opening" active={isOpeningActive} aria-label={t('floormap.tools.opening', 'Öppning')}>
+              <RailIcon testId="tool-opening" active={isOpeningActive} aria-label={`${t('floormap.tools.opening', 'Öppning')} (D)`}>
                 <DoorOpen className="h-5 w-5" />
               </RailIcon>
             </PopoverTrigger>
@@ -237,7 +237,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
         <RailTip label={t('floormap.tools.objects', 'Objekt')} shortcut="O" hint={t('floormap.tools.objectsHint', 'Skåp, vitvaror, el, VVS och möbler. Sök, klicka och klicka sedan i planen, eller dra in.')}>
           <TooltipTrigger asChild onFocus={noFocusTip}>
             <PopoverTrigger asChild>
-              <RailIcon testId="tool-objects" active={activeTool === 'object'} aria-label={t('floormap.tools.objects', 'Objekt')}>
+              <RailIcon testId="tool-objects" active={activeTool === 'object'} aria-label={`${t('floormap.tools.objects', 'Objekt')} (O)`}>
                 <Blocks className="h-5 w-5" />
               </RailIcon>
             </PopoverTrigger>

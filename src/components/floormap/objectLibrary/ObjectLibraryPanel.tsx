@@ -231,7 +231,6 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
       {/* Categories and objects */}
       <ScrollArea className="flex-1">
         <div className="p-2">
-          {onFeature && isSearching && <FeatureSearchResults query={searchQuery} onDone={onFeature} />}
           {filteredCategories.map(category => (
             <div key={category.id} className="mb-2">
               {/* Category header */}
@@ -295,6 +294,9 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
               )}
             </div>
           ))}
+
+          {/* Functions after the objects: an object that matches stays where the hand expects it. */}
+          {onFeature && isSearching && <FeatureSearchResults query={searchQuery} onDone={onFeature} />}
 
           {filteredCategories.length === 0 && !(onFeature && findFeatures(searchQuery).length) && (
             <div className="text-center py-8 text-muted-foreground">
