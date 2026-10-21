@@ -38,7 +38,7 @@ vy (WorkerView, WorkerInstructionsView) hämtar ritningen via `get-worker-data`,
 
 ---
 id: phone-tab-ritning-2026-10-21
-status: todo
+status: done
 priority: P1
 tags: [mobil, nav, floorplanner, pelare-basal, blind-granskning, fable-beslut, carl-ok]
 created: 2026-10-21
@@ -57,6 +57,10 @@ elva flikar i en sidscrollande rad, planeraren är nummer åtta, heter "Yta" med
    rörs inte. Rangen är default tills intervjuerna säger annat (Modulregler i CLAUDE.md).
 Vakt: e2e `planner-phone-view` börjar på projektsidan, trycker på "Ritning" och ser `phone-view-notice` utan att svepa.
 👤 En hemägare som öppnar projektet på telefonen ser ordet Ritning utan att svepa och är framme med ett tryck.
+**Byggt 21 okt (arbetshästen):** `nav.mobileNav.drawing` (Ritning/Drawing/Plan/Plan/Plano), kartikon, plats efter
+Arbeten, ingen mellanmeny. e2e `planner-phone-view` "one tap from the project" (fliken inom 390 px, öppnar tittläget).
+Sett i skärmbilden: "Rumsbeskrivning" i ritningens toppfält klipps i högerkanten på 390 px (går att trycka, ordet syns till
+"Rumsbeskrivnin"). Desktopfliken heter fortfarande "Yta" och tillbaka-etiketten på telefon säger "Yta".
 
 ---
 id: demo-kitchen-bath-objects-2026-10-21

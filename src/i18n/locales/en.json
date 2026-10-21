@@ -473,6 +473,7 @@
     "declaration": "Tax summary",
     "language": "Language",
     "mobileNav": {
+      "drawing": "Drawing",
       "planning": "Planning",
       "overview": "Overview",
       "plans": "Space",

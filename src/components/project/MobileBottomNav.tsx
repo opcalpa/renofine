@@ -1,13 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { LayoutDashboard, PenTool, CheckSquare, ShoppingCart, FolderOpen, PiggyBank, Users, MessageSquare, ClipboardList, Share2, Home, Timer } from "lucide-react";
+import { LayoutDashboard, Map as MapIcon, CheckSquare, ShoppingCart, FolderOpen, PiggyBank, Users, MessageSquare, ClipboardList, Share2, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 interface TabConfig {
   tab: string;
@@ -31,13 +25,15 @@ const ALL_TABS: TabConfig[] = [
   { tab: "overview", icon: LayoutDashboard, labelKey: "nav.mobileNav.overview" },
   { tab: "chat", icon: MessageSquare, labelKey: "nav.mobileNav.chat" },
   { tab: "tasks", icon: CheckSquare, labelKey: "nav.mobileNav.tasks" },
+  // On a phone the planner is for looking at the drawing, so the tab says what it shows and
+  // opens it directly; room details step forward from inside the drawing.
+  { tab: "spaceplanner", icon: MapIcon, labelKey: "nav.mobileNav.drawing", subTab: "floorplan" },
   { tab: "purchases", icon: ShoppingCart, labelKey: "nav.mobileNav.purchases" },
   { tab: "budget", icon: PiggyBank, labelKey: "nav.mobileNav.budget" },
   // Tid saknades helt i mobilnavet: fliken gick bara att nå genom att skriva
   // ?tab=timetracking i adressfältet. I en 2–5-mannafirma står ägaren på bygget,
   // och timmarna rapporteras från telefonen eller inte alls.
   { tab: "timetracking", icon: Timer, labelKey: "nav.mobileNav.time" },
-  { tab: "spaceplanner", icon: PenTool, labelKey: "nav.mobileNav.plans", subTab: "floorplan" },
   { tab: "files", icon: FolderOpen, labelKey: "nav.mobileNav.files" },
   { tab: "team", icon: Users, labelKey: "nav.mobileNav.team" },
   { tab: "sharing", icon: Share2, labelKey: "nav.mobileNav.sharing" },
@@ -124,27 +120,6 @@ export function MobileBottomNav({ activeTab, onTabChange, isTabBlocked, userRole
                   {active && <div className="w-4 h-0.5 rounded-full bg-primary mt-0.5" />}
                 </>
               );
-              // Yta/Space has two destinations (drawing + room description) —
-              // mirror desktop's submenu instead of hard-linking to the planner
-              if (tab === "spaceplanner") {
-                return (
-                  <DropdownMenu key={tab}>
-                    <DropdownMenuTrigger asChild>
-                      <button data-active={active} className={btnClass}>{inner}</button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent side="top" align="center" className="z-[60] min-w-[180px]">
-                      <DropdownMenuItem className="gap-2 py-2.5" onClick={() => onTabChange("spaceplanner", "floorplan")}>
-                        <PenTool className="h-4 w-4" />
-                        {t("projectDetail.floorPlan", "Ritning")}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem className="gap-2 py-2.5" onClick={() => onTabChange("spaceplanner", "rooms")}>
-                        <Home className="h-4 w-4" />
-                        {t("floormap.roomDescription", "Rumsbeskrivning")}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                );
-              }
               return (
                 <button
                   key={tab}

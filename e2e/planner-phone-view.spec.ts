@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { dismissDemoGuide, openDemoPlanner } from './lib/demoPlanner';
 
 /**
  * The phone looks at the drawing, never builds it (Carl 2026-10-20, granskning beslut 3):
@@ -64,4 +64,21 @@ test('a phone gets the drawing to look at, not to draw on', async ({ page }) => 
 
   // Looking changed nothing on the plan.
   expect(await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()))).toBe(shapesBefore);
+});
+
+test('on a phone the drawing is one tap from the project, without swiping the tab bar', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
+  await page.goto('/');
+  await page.getByText('Se demoprojekt').locator('visible=true').first().click();
+  await page.waitForURL(/\/projects\//);
+  await dismissDemoGuide(page);
+  const tab = page.getByRole('navigation').getByRole('button', { name: 'Ritning', exact: true });
+  await expect(tab).toBeVisible();
+  // In view as the page opens: the tab bar scrolls sideways, and a tab past its edge is a tab nobody finds.
+  const box = (await tab.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await tab.click();
+  await dismissDemoGuide(page);
+  await expect(page.getByTestId('phone-view-notice')).toBeVisible({ timeout: 15000 });
+  await expect(page).toHaveURL(/subtab=floorplan/);
 });
