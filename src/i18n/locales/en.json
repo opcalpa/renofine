@@ -3612,6 +3612,10 @@
     "phoneView": "Drag to move, pinch to zoom, tap something for details. Drawing is done on a computer.",
     "wallDrag": {
       "normalHint": "The wall moves straight out · {{mm}}"
+    },
+    "roomTool": {
+      "insideLabel": "{{w}} × {{d}} inside",
+      "insideTyped": "{{w}} × {{d}} mm inside"
     }
   },
   "canvas": {

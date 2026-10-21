@@ -203,6 +203,7 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
   const dimensionInput = useEditorUiStore((s) => s.dimensionInput);
   const snapGlyphs = useEditorUiStore((s) => s.snapGlyphs);
   const snapGuides = useEditorUiStore((s) => s.snapGuides);
+  const draftFace = useEditorUiStore((s) => s.draftFace);
   const marquee = useEditorUiStore((s) => s.marquee);
   const openingGhost = useEditorUiStore((s) => s.openingGhost);
   const measurements = useEditorUiStore((s) => s.measurements);
@@ -228,7 +229,8 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
 
   const committedFlat = draftPoints.flatMap((p) => [p.x, p.y]);
   const anchor = draftPoints[draftPoints.length - 1];
-  const label = dimensionInput ? `${dimensionInput} mm ⏎` : draftLabel;
+  // A typed figure gets its unit; a tool that wrote its own unit (the room tool's "mm invändigt") keeps it.
+  const label = dimensionInput ? (/mm/.test(dimensionInput) ? `${dimensionInput} ⏎` : `${dimensionInput} mm ⏎`) : draftLabel;
 
   return (
     <>
@@ -269,6 +271,19 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
           strokeWidth={px(2)}
           dash={[px(6), px(4)]}
           perfectDrawEnabled={false}
+        />
+      )}
+
+      {/* The room tool's inside face: a hairline, solid, inside the dashed centre lines. */}
+      {draftFace && (
+        <Line
+          points={draftFace.flatMap((p) => [p.x, p.y])}
+          closed
+          stroke="#2563eb"
+          strokeWidth={px(1)}
+          listening={false}
+          perfectDrawEnabled={false}
+          name="draft-inside-face"
         />
       )}
 

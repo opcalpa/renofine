@@ -2971,6 +2971,10 @@
     "phoneView": "Dra för att flytta, nyp för att zooma, tryck på något för detaljer. Rita gör du på en dator.",
     "wallDrag": {
       "normalHint": "Väggen flyttas rakt ut · {{mm}}"
+    },
+    "roomTool": {
+      "insideLabel": "{{w}} × {{d}} invändigt",
+      "insideTyped": "{{w}} × {{d}} mm invändigt"
     }
   },
   "canvas": {
