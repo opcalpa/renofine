@@ -195,7 +195,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
         active={activeTool === 'room'}
         label={t('floormap.tools.room', 'Rum')}
         shortcut="R"
-        hint={t('floormap.tools.roomHint', 'Dra upp ett rum med fyra väggar. Skriv bredd, Tab, djup och Enter: måtten blir rummets insida.')}
+        hint={t('floormap.tools.roomHint', 'Klicka två hörn eller dra upp ett rum. Skriv bredd, Tab, djup och Enter: måtten blir rummets insida.')}
         onClick={() => setActiveTool('room')}
         testId="tool-room"
       >

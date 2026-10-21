@@ -13,12 +13,18 @@
  * snaps onto another room's corner), but the readout says the inside, a
  * thin line marks the inside face, and a typed 2 400 × 3 100 gives a room
  * 2 400 × 3 100 inside: the centre lines lie one wall thickness further out.
+ *
+ * Blind review 21 Oct: a single click did nothing, and the grid gave insides
+ * of 2 350 / 2 450 (centre lines on the grid, 150 mm walls). Now a click
+ * fixes the first corner — then type the measure, or click the far corner —
+ * and the grid rounds the INSIDE, so a dragged room lands on 2 400.
  */
 
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { execute } from '../core/commands';
 import { snap } from '../snapping/SnapEngine';
-import { formatWorldAsMm, mmToWorld } from '../core/units';
+import { formatWorldAsMm, mmToWorld, worldToMm } from '../core/units';
+import { useFloorMapStore } from '../../store';
 import { checkLengthMm } from '../core/lengthGuard';
 import { getAdminDefaults } from '../../canvas/constants';
 import i18n from '@/i18n/config';
@@ -34,6 +40,8 @@ export class RoomRectTool extends BaseTool {
   private last: Point | null = null;
   /** Typed measure in mm: width, then depth after Tab. */
   private typed: { w: string; d: string; field: 'w' | 'd' } | null = null;
+  /** The first corner came from a click, not a press-and-drag: the next click is the far corner. */
+  private clicked = false;
 
   deactivate(): void {
     this.cancel();
@@ -45,18 +53,43 @@ export class RoomRectTool extends BaseTool {
 
   onPointerDown(e: ToolPointerEvent): void {
     if (e.button !== 0) return;
+    if (this.start && this.clicked) {
+      // The second click: the far corner (a typed measure waits for Enter).
+      if (this.typed) return;
+      const a = this.start;
+      const b = this.corner(e).point;
+      this.cancel();
+      this.commit(a, b);
+      return;
+    }
     const result = snap({ point: e.world, disabled: e.metaOrCtrl });
     this.start = { ...result.point };
   }
 
   /** Shift draws a square; otherwise the corner snaps on its own, never to 45°. */
   private corner(e: ToolPointerEvent) {
-    return snap({
+    const result = snap({
       point: e.world,
       anchor: e.shiftKey && this.start ? this.start : undefined,
       forceOrtho: e.shiftKey,
       disabled: e.metaOrCtrl,
     });
+    if (!this.start || e.shiftKey || e.metaOrCtrl || result.glyphs.length) return result;
+    return { ...result, point: this.insideOnGrid(this.start, result.point) };
+  }
+
+  /** The grid rounds the room's inside, not its centre lines: a dragged room lands on 2 400, not 2 350. */
+  private insideOnGrid(a: Point, p: Point): Point {
+    const { projectSettings } = useFloorMapStore.getState();
+    const grid = projectSettings.gridInterval;
+    if (!projectSettings.snapEnabled || !grid) return p;
+    const t = wallWorld();
+    const axis = (from: number, to: number) => {
+      const size = Math.abs(to - from);
+      const inside = Math.max(grid, Math.round(worldToMm(size - t) / grid) * grid);
+      return from + Math.sign(to - from || 1) * (mmToWorld(inside) + t);
+    };
+    return { x: axis(a.x, p.x), y: axis(a.y, p.y) };
   }
 
   /** The far corner from what was typed, opening towards the pointer. */
@@ -109,9 +142,15 @@ export class RoomRectTool extends BaseTool {
   }
 
   onPointerUp(e: ToolPointerEvent): void {
-    if (!this.start) return;
+    if (!this.start || this.clicked) return;
     // A typed measure waits for Enter: letting go of the mouse is not "done".
     if (this.typed) return;
+    const zoom = useFloorMapStore.getState().viewState.zoom || 1;
+    if (Math.hypot(e.world.x - this.start.x, e.world.y - this.start.y) * zoom < 6) {
+      // A click, not a drag: the first corner stays, the next click (or a typed measure) finishes it.
+      this.clicked = true;
+      return;
+    }
     const a = this.start;
     const b = this.corner(e).point;
     this.cancel();
@@ -176,6 +215,7 @@ export class RoomRectTool extends BaseTool {
     this.start = null;
     this.last = null;
     this.typed = null;
+    this.clicked = false;
     this.ui().clearDraft();
     this.ui().setDraftFace(null);
     this.ui().setSnapFeedback([], []);

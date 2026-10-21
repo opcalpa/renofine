@@ -22,7 +22,7 @@ const lastRect = (page: Page) =>
     return { walls: walls.length, w, d, insideW: w - t, insideD: d - t };
   });
 
-test('a nearly square drag stays the size it was drawn', async ({ page }) => {
+test('a nearly square drag stays the size it was drawn, its inside on the grid', async ({ page }) => {
   await openDemoPlanner(page, { blank: true });
   const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
   await page.keyboard.press('r');
@@ -31,7 +31,40 @@ test('a nearly square drag stays the size it was drawn', async ({ page }) => {
   await page.mouse.move(box.x + 400, box.y + 270, { steps: 5 });
   await page.mouse.move(box.x + 510, box.y + 390, { steps: 5 });
   await page.mouse.up();
-  expect(await lastRect(page)).toMatchObject({ walls: 4, w: 2100, d: 2400 });
+  const r = await lastRect(page);
+  expect(r.walls).toBe(4);
+  // Blind review 21 Oct: the grid rounds the INSIDE (2 400, never 2 350 with 150 mm walls).
+  expect(r.insideW % 100).toBe(0);
+  expect(r.insideD % 100).toBe(0);
+  // Drawn 2 100 × 2 400 between centre lines: about that, and not made square.
+  expect(Math.abs(r.w - 2100)).toBeLessThanOrEqual(100);
+  expect(Math.abs(r.d - 2400)).toBeLessThanOrEqual(100);
+  expect(r.insideW).not.toBe(r.insideD);
+});
+
+test('a click fixes the first corner: then type 2400, Tab, 3100, Enter', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  await page.keyboard.press('r');
+  await page.mouse.click(box.x + 300, box.y + 150);
+  await page.mouse.move(box.x + 420, box.y + 300, { steps: 5 });
+  await page.keyboard.type('2400');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('3100');
+  await page.keyboard.press('Enter');
+  expect(await lastRect(page)).toMatchObject({ walls: 4, insideW: 2400, insideD: 3100 });
+});
+
+test('a click, then a second click, draws the room', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  await page.keyboard.press('r');
+  await page.mouse.click(box.x + 300, box.y + 150);
+  await page.mouse.move(box.x + 450, box.y + 330, { steps: 5 });
+  await page.mouse.click(box.x + 450, box.y + 330);
+  const r = await lastRect(page);
+  expect(r.walls).toBe(4);
+  expect(r.insideW % 100).toBe(0);
 });
 
 test('typed mid-drag: 2100, Tab, 2400, Enter gives a room 2100 × 2400 inside', async ({ page }) => {

@@ -210,7 +210,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
         <>
           <p className="px-2 pb-0.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-gray-400">
             {selected.length === 1
-              ? singleObject
+              ? singleObject || singleRoom
                 ? selected[0].name || t('contextMenu.selection', 'Markering')
                 : t('contextMenu.selection', 'Markering')
               : t('contextMenu.selectionCount', '{{count}} markerade', { count: selected.length })}

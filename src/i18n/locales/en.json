@@ -2941,7 +2941,7 @@
       "niche": "Niche",
       "selectHint": "Click something to select it, drag to move it.",
       "wallHint": "Click point by point. Type a length and press Enter for an exact measure. Esc ends.",
-      "roomHint": "Drag out a room with four walls. Type width, Tab, depth and Enter: the measures are the room's inside.",
+      "roomHint": "Click two corners or drag out a room. Type width, Tab, depth and Enter: the measures are the room's inside.",
       "openingHint": "Door, window, sliding door, passage or niche. Pick the kind, then click a wall.",
       "objectsHint": "Cabinets, appliances, electrics, plumbing and furniture. Search, click, then click in the plan, or drag it in.",
       "measureHint": "Click two points to see the distance. Draws nothing.",
