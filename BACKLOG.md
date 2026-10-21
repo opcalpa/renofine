@@ -762,6 +762,15 @@ sida, varna vid vägg); verktygsraden flyttar sig efter rotera så nästa klick 
 placering; dra-från-biblioteket gjorde inget med syntetiska mushändelser (kolla med riktig mus); 3D-trappan går upp i
 tomma luften (räcke, bjälklagsöppning = eget kort).
 
+**Byggt 21 okt (våg 1, agent D, mergad):** A rak + spiral: trappa ur måtten (15 steg à 180 vid 4 050/2 700, varning utanför
+150–200), planen enligt svensk konvention (hårfin gånglinje med punkt och pil, bruten snittlinje vid 1 100, delen ovanför
+streckad, papper inte ton), väggvy sågtand, 3D box per steg och spiral kring spindel. B skåpkoder S/L/ST/SK/KS/TS som högskåp
+med koden i rutan; en kod i sökrutan ger skåpet först (`objectLibrary/librarySearch.ts`, unit). C murstock som skuren mur med
+rökkanal (grammatikens fyllning `cut`). D köksö: fristående underskåp går (skärmbild `D-D-koksö-plan.png`). e2e
+`planner-stairs` 2/2, unit 519/519, golden 47/47 på agentens port (main + grenen). Omdömesmodellen dömde skärmbilderna
+(`Design/Granskning/2026-10-21-vag-1/D-*`): håller. Blind granskning: agenten tappade kontexten och kunde inte bekräfta sin;
+görs i den samlade blinda granskningen efter våg 1. **Kvar:** L/U-form, importkopplingen (E), bastulave/panna (D).
+
 ---
 id: picture-import-hand-sketches-2026-10-19
 status: doing

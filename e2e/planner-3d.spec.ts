@@ -26,6 +26,8 @@ const scene = <T,>(page: Page, method: 'counts' | 'cut' | 'camera' | 'selected' 
   ) as Promise<T | null>;
 
 test('3D: väggar, rum och skåp syns, drag vrider kameran, väggen framför fälls, klick markerar', async ({ page }) => {
+  // Opening the demo alone takes ~13 s when the machine is loaded; the scene needs ~40 s then.
+  test.setTimeout(90000);
   await openDemoPlanner(page, { blank: true });
   const c = await page.evaluate(() => {
     const v = window.__rfEditorDebug!.getView();

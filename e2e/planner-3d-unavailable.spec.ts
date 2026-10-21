@@ -11,8 +11,8 @@ test('3D that cannot start says so and leaves the drawing one click away', async
   const before = await page.evaluate(() => window.__rfEditorDebug!.getShapes().length);
   await page.getByRole('button', { name: '3D', exact: true }).click();
   await expect(page.getByTestId('three-d-unavailable')).toBeVisible({ timeout: 20000 });
-  // The planner around it is still there: the 2D button, the top bar.
-  await expect(page.getByRole('button', { name: '2D', exact: true })).toBeVisible();
+  // The planner around it is still there: the Plan button, the top bar.
+  await expect(page.getByTestId('view-plan')).toBeVisible();
   await page.getByRole('button', { name: 'Tillbaka till ritningen' }).click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible();
   await page.waitForFunction(() => !!window.__rfEditorDebug);
