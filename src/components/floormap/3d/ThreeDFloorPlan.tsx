@@ -131,6 +131,15 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   const singleShape = single ? shapes.find((s) => s.id === single.id) : undefined;
   const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
   const singleName = singleShape?.name?.trim() || (singleDef ? t(singleDef.nameKey, singleDef.name) : '');
+  const gripWords = useMemo(
+    () => ({
+      width: t('floormap.3dGrip.width', 'Bredd'),
+      depth: t('floormap.3dGrip.depth', 'Djup'),
+      height: t('floormap.3dGrip.height', 'Höjd'),
+      aboveFloor: t('floormap.3dGrip.aboveFloor', 'över golvet'),
+    }),
+    [t]
+  );
 
   const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls), [openings, walls]);
   const worktops = useMemo(() => sceneWorktops(objects), [objects]);
@@ -319,12 +328,28 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           object={single}
           onWall={!!singleShape.wallRelative?.wallId}
           name={singleName}
-          showGrips={!readOnly && !placingId && isSizedObject(singleShape) && single.spec?.kind !== 'light'}
+          grips={!readOnly && !placingId && isSizedObject(singleShape) && single.spec?.kind !== 'light' ? 'all' : 'none'}
           ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
           portal={overlay}
-          aboveFloor={t('floormap.3dGrip.aboveFloor', 'över golvet')}
+          words={gripWords}
         />
       )}
+      {/* Several selected: the grip under each raised one lifts them all. */}
+      {!single && !readOnly && !placingId && selectedIds.length > 1 &&
+        objects
+          .filter((o) => selectedIds.includes(o.id) && o.bottom > 0 && o.spec?.kind !== 'light')
+          .map((o) => (
+            <ObjectGrips3D
+              key={o.id}
+              object={o}
+              onWall={!!o.wallId}
+              name=""
+              grips="lift"
+              ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
+              portal={overlay}
+              words={gripWords}
+            />
+          ))}
 
       {/* Täcksidor on the free ends of the kitchen runs, as the wall view draws them */}
       <EndPanelMeshes objects={objects} planId={planId} />

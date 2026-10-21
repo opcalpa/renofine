@@ -118,7 +118,7 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   const left = grips.find((g) => g.edge === 'left')!.at, right = grips.find((g) => g.edge === 'right')!.at;
   const ux = (right[0] - left[0]) / before.width, uz = (right[2] - left[2]) / before.width;
   const readout = await pullGrip(page, 'right', [right[0] + ux * 300, right[1], right[2] + uz * 300]);
-  expect(readout).toBe(`${(before.width + 300).toLocaleString('sv-SE').replace(/\s/g, ' ')} mm`);
+  expect(readout).toBe(`Bredd ${(before.width + 300).toLocaleString('sv-SE').replace(/\s/g, ' ')} mm`);
   await expect.poll(async () => (await sizeOf(page, base1))!.width).toBe(before.width + 300);
   const wider = (await sizeOf(page, base1))!;
   // The left side stands still: the new centre is half the new width from it.
@@ -162,9 +162,32 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   await page.getByTestId('3d-select-similar-room').click();
   await expect(page.getByTestId('3d-object-menu')).toBeHidden();
   await expect.poll(async () => ((await call<string[]>(page, 'selectedIds')) ?? []).slice().sort()).toEqual([wall1, wall2].sort());
-  // Several selected: no grips, the help line says what works on all of them.
+  // Several selected: no grips but the one under each, the help line says what works on all of them.
   await expect(page.getByTestId('3d-grip-top')).toHaveCount(0);
+  await expect(page.getByTestId('3d-grip-bottom')).toHaveCount(2);
   await expect(page.getByTestId('3d-help')).toContainText('2 markerade');
+  // The grip under one lowers both 200 mm; one Ångra lifts both back.
+  const lift1 = (await sizeOf(page, wall1))!, lift2 = (await sizeOf(page, wall2))!;
+  const under1 = (await call<Grip[]>(page, 'gripsOf', wall1))!.find((g) => g.edge === 'bottom')!.at;
+  const grip1 = page.getByTestId('3d-grip-bottom').first();
+  const g1 = (await grip1.boundingBox())!;
+  const p1 = (await screenAt(page, under1))!;
+  const cb = (await canvas.boundingBox())!;
+  // .first() may be either cabinet's grip: pull the one sitting on wall1.
+  const onWall1 = Math.hypot(g1.x + g1.width / 2 - (cb.x + p1.x), g1.y + g1.height / 2 - (cb.y + p1.y)) < 12;
+  const pulled = onWall1 ? 'first' : 'last';
+  const grip = page.getByTestId('3d-grip-bottom')[pulled]();
+  const gb = (await grip.boundingBox())!;
+  const down = (await screenAt(page, [under1[0], under1[1] - 200, under1[2]]))!;
+  await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(cb.x + down.x, cb.y + down.y, { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(async () => (await sizeOf(page, wall1))!.bottom).toBe(lift1.bottom - 200);
+  expect((await sizeOf(page, wall2))!.bottom).toBe(lift2.bottom - 200);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await sizeOf(page, wall2))!.bottom).toBe(lift2.bottom);
+  expect((await sizeOf(page, wall1))!.bottom).toBe(lift1.bottom);
   if (process.env.SHOT_MULTI) await page.screenshot({ path: process.env.SHOT_MULTI });
 
   // Dragging one moves both along the wall, by the same distance.

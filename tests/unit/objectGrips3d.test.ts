@@ -90,9 +90,17 @@ test('on a wall: which end of the row the side grip moves', () => {
   assert.equal(gripMovesWallEnd(180, 'right', { x: 1, y: 0 }), false);
 });
 
-test('the readout says the measure, and how high a hung unit hangs', () => {
-  assert.equal(gripLabel('right', 600, 'över golvet'), '600 mm');
-  assert.equal(gripLabel('bottom', 1400, 'över golvet').replace(/\s/g, ' '), '1 400 mm över golvet');
+test('the readout says which measure and how much, and how high a hung unit hangs', () => {
+  const words = { width: 'Bredd', depth: 'Djup', height: 'Höjd', aboveFloor: 'över golvet' };
+  assert.equal(gripLabel('right', 600, words), 'Bredd 600 mm');
+  assert.equal(gripLabel('front', 350, words), 'Djup 350 mm');
+  assert.equal(gripLabel('top', 720, words), 'Höjd 720 mm');
+  assert.equal(gripLabel('bottom', 1400, words).replace(/\s/g, ' '), '1 400 mm över golvet');
+});
+
+test('a cabinet set down free above the floor still gets the grip under it, and no depth grip', () => {
+  const edges = gripPoints(box({ bottom: 1400, height: 700 }), false).map((g) => g.edge);
+  assert.deepEqual(edges, ['left', 'right', 'back', 'top', 'bottom']);
 });
 
 // Plan world units: 0.1 px per mm, the store's default.

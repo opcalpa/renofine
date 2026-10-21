@@ -10,6 +10,8 @@
  * - The top grip (height) and the underside grip (how high a wall cabinet
  *   hangs) follow it up and down a standing plane through the grip that faces
  *   the camera.
+ * - The underside grip of one of several selected lifts them all by as much,
+ *   each from where it hung, in the same undo step.
  */
 
 import { useCallback } from 'react';
@@ -135,6 +137,15 @@ export function useObjectResize() {
       const gripReach = vertical ? 0 : (edge === 'left' || edge === 'right' ? box.width : box.depth) / 2;
       const grabOffset = vertical ? at.y - first.y : gripReach - startReach;
 
+      // Several selected: the others raised above the floor lift with this one.
+      const { selectedShapeIds, shapes: all } = useFloorMapStore.getState();
+      const lifted = edge === 'bottom' && selectedShapeIds.length > 1 && selectedShapeIds.includes(box.id)
+        ? all
+            .filter((s) => s.id !== box.id && selectedShapeIds.includes(s.id) && !s.locked)
+            .map((s) => ({ id: s.id, size: objectSize(s) }))
+            .filter((x): x is { id: string; size: NonNullable<ReturnType<typeof objectSize>> } => !!x.size && (x.size.bottom ?? 0) > 0)
+        : [];
+
       const pointerId = e.pointerId;
       let started = false;
       sceneGesture.objectDragging = true;
@@ -159,6 +170,14 @@ export function useObjectResize() {
           const raw = p.y + grabOffset;
           const bottom = Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), stepMM(raw, free, 0)));
           result = { updates: objectSizeUpdates(current, { bottom }, shapes), mm: bottom };
+          for (const other of lifted) {
+            const was = other.size.bottom ?? 0;
+            const room = Math.max(0, ceilingMM - (other.size.height ?? 0));
+            const next = Math.max(0, Math.min(room, was + bottom - box.bottom));
+            const row = shapes.find((s) => s.id === other.id);
+            const updates = row ? objectSizeUpdates(row, { bottom: next }, shapes) : null;
+            if (updates) execute('shape.update', { id: other.id, updates });
+          }
         } else {
           const reach = reachOf(box, edge, { x: p.x, z: p.z }) + grabOffset;
           // The size is measured from the press-time box, the stored row is the current one.

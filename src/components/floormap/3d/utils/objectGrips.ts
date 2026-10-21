@@ -41,12 +41,16 @@ export function objectAxes(rotationDeg: number): { x: { x: number; z: number }; 
   return { x: { x: Math.cos(a), z: -Math.sin(a) }, z: { x: Math.sin(a), z: Math.cos(a) } };
 }
 
-/** Hung on a wall above the floor: it gets a grip under it that lifts and lowers it. */
-export const isHung = (box: GripBox, onWall: boolean) => onWall && box.bottom > 0;
+/**
+ * Above the floor (a wall cabinet, a shelf): it gets a grip under it that lifts
+ * and lowers it. On a wall or not: a cabinet set down free still hangs (blind
+ * review 21 okt: its lowest grip changed the depth when it was not on a wall).
+ */
+export const isHung = (box: GripBox) => box.bottom > 0;
 
 export function gripPoints(box: GripBox, onWall: boolean): Grip[] {
   const { x, z } = objectAxes(box.rotationDeg);
-  const hung = isHung(box, onWall);
+  const hung = isHung(box);
   const y = hung ? box.bottom + box.height / 2 : box.bottom;
   const at = (ax: { x: number; z: number }, d: number, yy = y): [number, number, number] => [
     box.centerX + ax.x * d,
@@ -110,8 +114,18 @@ export function gripMovesWallEnd(rotationDeg: number, edge: 'left' | 'right', wa
   return out * (x.x * wallDir.x + x.z * wallDir.y) > 0;
 }
 
-/** The text beside the grip while it is dragged. */
-export function gripLabel(edge: GripEdge, mm: number, aboveFloor: string): string {
+/** The words that name each grip's measure: "Bredd", "Djup", "Höjd", "över golvet". */
+export interface GripWords {
+  width: string;
+  depth: string;
+  height: string;
+  aboveFloor: string;
+}
+
+/** The text beside the grip while it is dragged: which measure, and how much ("Bredd 900 mm"). */
+export function gripLabel(edge: GripEdge, mm: number, words: GripWords): string {
   const text = `${Math.round(mm).toLocaleString('sv-SE')} mm`;
-  return edge === 'bottom' ? `${text} ${aboveFloor}` : text;
+  if (edge === 'bottom') return `${text} ${words.aboveFloor}`;
+  const name = edge === 'top' ? words.height : edge === 'left' || edge === 'right' ? words.width : words.depth;
+  return `${name} ${text}`;
 }

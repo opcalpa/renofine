@@ -17,8 +17,8 @@ import { getObjectDef } from '../editor/objects/objectModel';
 import { isSizedObject } from '../editor/objects/objectSize';
 
 const ITEM_CLASS =
-  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
-const WIDTH = 256;
+  'flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
+const WIDTH = 300;
 
 interface Props {
   x: number;
