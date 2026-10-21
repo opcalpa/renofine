@@ -8,6 +8,9 @@
 import { test, expect, Page } from '@playwright/test';
 import { openDemoPlanner } from './lib/demoPlanner';
 
+// 3D needs WebGL: SwiftShader gives Playwright's Chrome a software one (as planner-3d.spec.ts).
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
+
 const stairs = (page: Page) =>
   page.evaluate(() =>
     window.__rfEditorDebug!.getShapes()
@@ -37,11 +40,80 @@ test('en rak trappa från biblioteket: 15 steg à 180 mm, roteras och ångras so
   await expect(page.getByTestId('object-stair-hint')).toContainText('Stegdjup 270 mm');
 
   // The selection's own Rotera 90°, then undo puts it back.
+  const bar = page.getByTestId('selection-toolbar');
+  const barBefore = await bar.boundingBox();
   await page.getByTitle('Rotera 90°').first().click();
   await expect.poll(async () => (((await stairs(page))[0].rotation - placed.rotation) + 360) % 360).toBe(90);
+  // The row stays under the pointer (blind review: it jumped and the next click hit the kitchen).
+  expect(await bar.boundingBox()).toEqual(barBefore);
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await stairs(page))[0].rotation).toBe(placed.rotation);
   expect((await stairs(page)).length).toBe(before + 1);
+});
+
+test.describe('L-trappan i hallen', () => {
+  test.describe.configure({ timeout: 120_000 });
+
+  test('L-trappa i hallen: längs rummet, inne i väggarna, 15 steg à 180 mm; byt sort till U, 3D visar vilplanet', async ({ page }) => {
+    await openDemoPlanner(page, { blank: true });
+    // A hall 6 m × 3 m, long side across the screen.
+    const c = await page.evaluate(() => {
+      const v = window.__rfEditorDebug!.getView();
+      const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+      return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+    });
+    await page.evaluate((c) => {
+      window.__rfEditorDebug!.execute('wall.draw', {
+        points: [{ x: c.x - 300, y: c.y - 150 }, { x: c.x + 300, y: c.y - 150 }, { x: c.x + 300, y: c.y + 150 }, { x: c.x - 300, y: c.y + 150 }, { x: c.x - 300, y: c.y - 150 }],
+        thicknessMM: 120,
+      });
+    }, c);
+    const naming = page.getByRole('dialog');
+    await naming.getByPlaceholder(/Vardagsrum/).fill('Hall');
+    await naming.getByRole('button', { name: 'Spara' }).click();
+    await expect(naming).toBeHidden();
+
+    // From the library, clicked near the top wall: it lands inside the walls.
+    await page.getByTestId('tool-objects').click();
+    await page.getByPlaceholder(/Sök objekt/).fill('trappa');
+    await page.getByTitle('L-trappa, vilplan', { exact: true }).first().click();
+    const at = await page.evaluate((c) => {
+      const v = window.__rfEditorDebug!.getView();
+      const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+      return { x: r.left + (c.x - 200) * v.zoom + v.panX, y: r.top + (c.y - 140) * v.zoom + v.panY };
+    }, c);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.click(at.x, at.y);
+    const placed = () =>
+      page.evaluate(() => {
+        const s = window.__rfEditorDebug!.getShapes().find((x) => /structure_stair/.test(String((x as { metadata?: { unifiedObjectId?: string } }).metadata?.unifiedObjectId ?? '')));
+        const m = (s as { metadata?: Record<string, unknown> } | undefined)?.metadata;
+        return s ? { id: s.id, def: m?.unifiedObjectId as string, x: m?.placementX as number, y: m?.placementY as number } : null;
+      });
+    await expect.poll(async () => (await placed())?.def).toBe('structure_stair_l_landing');
+    const p = (await placed())!;
+    // 2 350 × 2 350 mm = 235 world units: its top edge is at or below the hall's (y − 150 + half the wall).
+    expect(p.y - 117.5).toBeGreaterThanOrEqual(c.y - 150);
+
+    await page.keyboard.press('Escape');
+    await page.evaluate((id) => window.__rfEditorDebug!.getUi().setObjectDetailsId(id), p.id);
+    await expect(page.getByRole('button', { name: /15 steg à 180 mm/ })).toBeVisible();
+    await page.getByRole('button', { name: /15 steg à 180 mm/ }).click();
+    await expect(page.getByTestId('object-stair-through-wall')).toHaveCount(0);
+
+    // It does not fit as an L: make it a U.
+    await page.getByTestId('object-stair-kind-structure_stair_u').click();
+    await expect.poll(async () => (await placed())?.def).toBe('structure_stair_u');
+    await expect(page.getByRole('button', { name: /15 steg à 180 mm/ })).toBeVisible();
+
+    await page.evaluate(() => window.__rfEditorDebug!.getUi().setObjectDetailsId(null));
+    await page.getByTestId('view-3d').click();
+    await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
+    const stairIn3d = () =>
+      page.evaluate((id) => (window as unknown as { __rf3dScene?: { stairOf: (id: string) => { form: string; landing: boolean; rail: number } | null } }).__rf3dScene?.stairOf(id) ?? null, p.id);
+    await expect.poll(stairIn3d, { timeout: 20000 }).toEqual(expect.objectContaining({ form: 'u', landing: true }));
+    expect((await stairIn3d())!.rail).toBeGreaterThan(2);
+  });
 });
 
 test('sök på koden SK: skafferiet först', async ({ page }) => {

@@ -16,7 +16,7 @@ import { getUnifiedObjectById } from '../../objectLibrary';
 import { BaseTool, ToolPointerEvent } from './BaseTool';
 import { mmToWorld } from '../core/units';
 import { trySnapObjectToWall } from '../objects/objectModel';
-import { objectCaptureMargin, placeObjectWithLinkage } from '../objects/placeObject';
+import { objectCaptureMargin, placeObjectWithLinkage, stairPlacementAt } from '../objects/placeObject';
 import { useEditorUiStore } from '../state/uiStore';
 import { CUSTOM_DRAW_ID } from '../../objectLibrary/definitions/custom';
 import { CustomObjectDrawTool } from './CustomObjectDrawTool';
@@ -78,6 +78,13 @@ export class ObjectPlaceTool extends BaseTool {
         center = snapped.center;
         rotation = snapped.rotation;
         wallRelative = snapped.wallRelative;
+      } else {
+        // A stair follows the room's long side, inside its walls (the ghost shows where it lands).
+        const stair = stairPlacementAt(def, e.world);
+        if (stair) {
+          center = stair.center;
+          rotation = stair.rotation;
+        }
       }
     }
 

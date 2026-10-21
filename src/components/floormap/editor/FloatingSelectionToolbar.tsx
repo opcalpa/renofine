@@ -696,16 +696,25 @@ export const FloatingSelectionToolbar = () => {
   const barRef = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [top, setTop] = useState<number | null>(null);
+  // Held where it is while the pointer is on it (blind review 19 okt): Rotera 90° turned the
+  // stair, the row jumped with its new bounds and the next click landed in the kitchen. It
+  // follows the selection again when the pointer leaves, or when the selection changes.
+  const selectionKey = selectedShapeIds.join(',');
+  const heldFor = useRef<string | null>(null);
+  const [released, setReleased] = useState(0);
   useLayoutEffect(() => {
     const el = barRef.current;
     const parent = el?.offsetParent as HTMLElement | null;
     if (!el || !parent || !anchor) return;
+    if (heldFor.current === selectionKey && left !== null) return;
+    heldFor.current = null;
     const half = el.offsetWidth / 2;
     setLeft(Math.max(half + 8, Math.min(anchor.x, parent.clientWidth - half - 8)));
     setTop(rowTop(anchor, el.offsetHeight, parent.clientHeight));
     // The row's width follows the selection; the canvas narrows when the details panel opens.
     // Hidden during a drag it cannot measure, so it measures again when the gesture ends.
-  }, [anchor, selected, detailsId, gestureActive, marquee, linking]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `left` is read to know a position exists, not to follow it
+  }, [anchor, selected, detailsId, gestureActive, marquee, linking, released, selectionKey]);
 
   if (activeTool !== 'select' || marquee || gestureActive || linking || selected.length === 0 || !anchor) return null;
 
@@ -746,6 +755,13 @@ export const FloatingSelectionToolbar = () => {
       className="absolute z-30 flex w-max max-w-[calc(100%-1rem)] flex-wrap items-center gap-0.5 whitespace-nowrap rounded-lg border bg-white p-1 shadow-lg"
       ref={barRef}
       data-testid="selection-toolbar"
+      onPointerEnter={() => {
+        heldFor.current = selectionKey;
+      }}
+      onPointerLeave={() => {
+        heldFor.current = null;
+        setReleased((n) => n + 1);
+      }}
       style={{
         left: left ?? anchor.x,
         top: top ?? Math.max(anchor.y - ABOVE_PX, 8),

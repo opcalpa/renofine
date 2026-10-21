@@ -16,6 +16,8 @@ import { snapAlongWall } from './objectSnap';
 import { placeInHousingAt } from './housing';
 import { findLinkedRoomAt, resolveRoomItemLinkage } from '../sync/roomItemSync';
 import { pushRecentObject } from '../state/recentObjects';
+import { roomAt } from '../geometry/objectRooms';
+import { stairPlacementIn } from './stairPlacement';
 
 export interface ObjectPlacement {
   center: { x: number; y: number };
@@ -79,7 +81,22 @@ export function computeObjectPlacement(
   // Out in the room (a kitchen island): where it is dropped, but turned like
   // the nearest wall, so it stands square to the room instead of 3° off.
   const square = trySnapObjectToWall(def, world, store.shapes, store.currentPlanId, mmToWorld(PARALLEL_REACH_MM));
-  return { center: world, rotation: square?.rotation ?? 0, wallRelative: null };
+  const stair = suppressSnap ? null : stairPlacementAt(def, world, square?.rotation ?? 0);
+  return stair ?? { center: world, rotation: square?.rotation ?? 0, wallRelative: null };
+}
+
+/**
+ * A stair in a room runs along its long side and is moved in off the walls
+ * (stairPlacement.ts); null for anything else, or outside a room.
+ */
+export function stairPlacementAt(def: UnifiedObjectDefinition, world: { x: number; y: number }, prefer = 0): ObjectPlacement | null {
+  if (def.grammar?.kind !== 'stair') return null;
+  const store = useFloorMapStore.getState();
+  const rooms = store.shapes.filter((s) => s.type === 'room' && (!store.currentPlanId || !s.planId || s.planId === store.currentPlanId));
+  const pts = (roomAt(world, rooms)?.coordinates as { points?: { x: number; y: number }[] } | undefined)?.points;
+  if (!pts || pts.length < 3) return null;
+  const size = { w: mmToWorld(def.dimensions.width), d: mmToWorld(def.dimensions.depth) };
+  return { ...stairPlacementIn(pts, world, size, prefer), wallRelative: null };
 }
 
 /**
