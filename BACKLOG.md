@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: place-object-3d-outside-outer-wall-2026-10-21
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, 3d, bugg, blind-granskning]
 created: 2026-10-21
@@ -27,6 +27,10 @@ väggens INSIDA mot det rum kameran står i (eller rummet som `focusRoomId` peka
 mot den sidan med sin rygg. Vakt: e2e som ställer in ett överskåp mot en yttervägg i demot och läser att objektets
 centrum ligger innanför rummets kontur. Bilder `C-blind-06`/`C-blind-07` i Granskning/2026-10-21-vag-2/.
 👤 Klickar du på köksväggen i 3D hamnar skåpet på väggen inne i köket, inte på utsidan av huset.
+**KLART 21 okt natt (våg 2b, agent B, mergad):** klick på en vägg lägger objektet på den sida klicket träffade, i ordningen
+rummet 3D-vyn är inramad på (`focusRoomId`) → kamerans sida → enda sidan med rum. En stråle över en nedfälld vägg ut ur
+huset räknas som klick på väggen; rutnätet under golven är inte träff. Tipset: "Klicka på väggen där Överskåp ska sitta".
+Enhetstest `wallPick3d` (5), e2e `planner-3d-place-inside`. Blind granskning: överskåpet hamnade inne i köket.
 
 ---
 id: plan-review-after-tool-updates-2026-10-21
@@ -98,7 +102,7 @@ slänger arbetet (eget kort när demot ses över).
 
 ---
 id: elevation-view-shows-view-switch-2026-10-21
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, väggvy, ux, pelare-basal, blind-granskning]
 created: 2026-10-21
@@ -109,6 +113,11 @@ Blind granskning av vyväljaren (två granskare, 21 okt): från väggvyn går de
 `fixed inset-0 z-[200]` med eget huvud och täcker toppfältet. Lägg `<PlannerViewSwitch />` (fristående sedan bf92cd9c) i
 väggvyns huvud, högerkanten bredvid zoomen; behåll rummets markering när man går tillbaka. Våg 2.
 👤 Den som tittar på köksväggen kan byta till 3D med ett klick i stället för att gå via planen.
+**KLART 21 okt natt (våg 2b, agent C, mergad):** `PlannerViewSwitch` i väggvyns huvud, högerkanten (egen grupp; props
+`roomShapeId`/`wallId`, `testIdPrefix` → `elevation-view-*`), huvudet får radbrytas så väljaren syns på telefon. Väggen man
+tittade på förblir markerad i 3D (inramad på rummet) och i planen. e2e `planner-view-switch` +1. Blind granskning: 3D-knappen
+hittades direkt. **Kvar:** kameran riktas mot väggen (3D-pass); på telefon blir huvudet fyra rader → göm zoomknapparna
+där; telefonfynd: tryck på kökets övervägg öppnade Badrums väggvy (bladet vände "Mot Badrum"), hör till mobilgranskningen.
 
 ---
 id: dimensions-inside-not-centreline-2026-10-21
@@ -206,6 +215,12 @@ greppen. **Våg 2b (nästa, tre agenter):** `plan-review-after-tool-updates-2026
 skåpet (Carls beslut 4) + rundade hörn steg 2 (samma område: grammatik/väggvy/reconciler, EN agent), fasningens rest
 (högerklick, ljusare befintligt, radnamn) + `elevation-view-shows-view-switch-2026-10-21` + 3D-resterna (fronthörn,
 granne stoppar, panel över scenen, `place-object-3d-outside-outer-wall-2026-10-21`).
+**Våg 2b klar 21 okt natt (tre agenter, A Se över ritningen · B sockel + 3D-rest · C hörn + fasning + väggvy):** alla
+mergade utan en enda konflikt, golden 47/47, enhetstester 631. **Våg 3 (nästa, per planen):** ursprung på väggar/rum/
+öppningar (plan rev A → rev B, `twin-drawings-accumulate-2026-10-20`) · ritningsmappen bygger tvillingen · skivans hål ·
+gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, panna. Dessutom ett 3D-pass med resterna
+(rundade väggar i 3D, kamera mot väggen, grått befintligt/rivs för objekt och bänkskivor, Ben-sockel, fasning dämpar
+rumsfärger) och sort 4 i Se över ritningen.
 
 ---
 id: e2e-red-before-2026-10-21
@@ -12514,6 +12529,12 @@ står kvar som enda flergrepp (det är Carls "höj alla överskåp"); ovansidans
 flyttas till fronthörnen vid golvet (syns i dag genom fronten snett uppifrån); fristående objekt stoppas av grannen vid
 breddning som på väggen (granskaren läste krocken som trasig); sidopanelen ska ligga ÖVER 3D-vyn i stället för att knuffa
 scenen 160 px (nästa klick träffar väggen bakom). Eget kort: `place-object-3d-outside-outer-wall-2026-10-21`.
+**Resterna KLARA 21 okt natt (våg 2b, agent B):** sidogreppen på fronthörnen (stående objekt; upphängda har kvar mitt på
+sidan), fristående objekt stannar mot grannen vid bredd och djup (`spanToNeighbour`: grannar i bandet objektet sveper,
+samma höjd, kant i kant inom 60 mm), panelerna ligger absolut ÖVER 3D-vyn (`FloorMapEditor.tsx`, plan oförändrad).
+Fynd kvar: små grepp syns genom väggar, hjulzoom kan hamna inne i en vägg, Renaida-bubblan över "Ta bort" i panelen.
+**Nästa 3D-pass (beslut):** rundade väggar i 3D (väggmesh ur konturen, se `rounded-corners-on-polygons` steg 2) och
+kameran från väggvyn riktas mot väggen, inte bara rummet.
 
 ---
 id: planner-3d-wall-junction-flicker
@@ -13244,7 +13265,7 @@ utom ev. polering efter Carls test.
 
 ---
 id: cabinet-plinth-height-and-run
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, väggvy, kök, sockel, fran-test, pelare-visuell]
 created: 2026-10-13
@@ -13278,6 +13299,20 @@ med sockeln" — i dag ligger sockeln INOM skåpets höjd (frontens höjd minska
 skåpet ändrar bänkskivans höjd, vilket är snickarens fråga; avgörs med Carl. Indrag/sockel i 3D ej gjort.
 
 **Carl 21 okt: sockeln ligger under skåpet (9,9 fall av 10).** Skåpkroppen står PÅ sockeln: sockelhöjden ändrar bänkskivans höjd. Befintliga ritningar behåller totalhöjden (870 = 720 + 150). Våg 2.
+**KLART 21 okt natt (våg 2b, agent B, mergad):** regeln `plinthUnderMM` i grammar/rules.ts (en regel för väggvy, 3D och
+fronthöjd): lagrad höjd = kropp + sockel, `plinthMM` saknas = 150, kroppen = höjd − sockel. **Gamla rader behöver inte
+skiljas ut:** 870 utan plinthMM läses som 720 + 150 och ritas exakt som förut (modellen fanns redan sedan f4b3234a 13 okt;
+kortets beskrivning "sockeln inom höjden" stämde inte med koden). `plinthUpdates` byter sockel och låter kroppen stå:
+100 → 820, 150 → 870, 200 → 920. Ny rad Sockel i Utseende (`details/PlinthRow.tsx`) som säger vad som händer ("Skåpet
+står på sockeln och är 92 cm högt med sockeln. Bänkskivans ovansida hamnar 95 cm över golvet. Ändras för alla 4 skåp
+längs väggen. Diskho och häll på bänkskivan följer med."). **Omfång (godkänt):** valet går till alla underskåp på sockel
+längs samma vägg + bänkskivans grupp (båda benen i ett L), och det som vilar på bänkskivan lyfts lika (blind granskning 1:
+annars trappa i bänkskivan, ho och häll kvar på 900). 3D-sockeln eget block, 50 mm indraget, mörkare ton. Enhetstest
+`plinthUnderCabinet` (7), e2e `planner-plinth-under-cabinet`. **Kvar, beslut:** "Ben" (0) sänker skåpet till 720 → kroppen
+ska stå på ben av sockelhöjd (kräver markör som skiljer gamla 0 = ben; eget steg); Sockel flyttas från Utseende till Mått
+(granskaren hittade den svårt); väggvyn visar bänkskivans höjd i siffror; Vägg-knappen använder det markerade skåpets vägg.
+Sort 4 i `plan-review-after-tool-updates` (skåp utan sockelval) kan nu byggas: nya skåp får `plinthMM` vid placering.
+
 ---
 id: cabinet-worktop-selectable
 status: done
@@ -14394,7 +14429,7 @@ att se instruktionen och detaljen samtidigt.
 
 ---
 id: rounded-corners-on-polygons
-status: todo
+status: partial
 priority: P2
 tags: [floorplanner, plan, geometri, import, objekt, architecture, pelare-basal, pelare-visuell, carl-request]
 created: 2026-10-13
@@ -14426,6 +14461,18 @@ rummets hörn räknas om ur väggarna vid varje väggändring (`roomReconciler.t
 måste sitta på **väggkroppens hörn** (knutpunkten) och rummet ärva den, annars stämmer golv och vägg inte. Det är
 steg 2: radie på en knutpunkt, väggens kontur ritas med båge, reconcilern rundar rummets motsvarande hörn.
 Utsticket vid balkongdörren går att rita i dag som eget objekt med två rundade hörn.
+**Steg 2 KLART utom 3D, 21 okt natt (våg 2b, agent C, mergad):** `metadata.cornerRadiiMM: { start?, end? }` på båda
+väggarnas ändar (T, kors, räcken, rumsgränser aldrig). `geometry/wallCorners.ts`; `wallGraph` ritar bågen i konturen
+(inner- och ytteryta koncentriska), `detectFaces` rundar rummets innerpolygon (radie − halva tjockleken vid konvext hörn),
+area ur plattad polygon, 16 segment per kvartsvarv. Executorn reconcilar rum vid radieändring. UI: markerad vägg visar en
+liten romb i varje hörn som går att runda, dra in i böjen (snäpp 50 mm, Cmd 1 mm, "Rundat hörn 300 mm"), klick öppnar
+raden "Rundat hörn" i Väggdetaljer (miniatyr, ett hörn i taget, radie per punkt); högerklick "Runda hörnet: en böj i
+stället för ett skarpt hörn". **Avvikelse (godkänd):** radien mäts på böjens INSIDA, inte mittlinjen, samma princip som
+måtten (det man mäter på plats). Rumsnamnet viktas med area när rummet har en båge. Enhetstest `wallCornerRadius` (5),
+e2e `planner-wall-corner-radius`. Blind granskning: hittade "Runda hörnet" i högerklick, 300 → 500 → 0 och ångra fungerade.
+**Kvar:** 3D (väggarna är lådor ur mittlinjen; nästa 3D-pass), "Runda hörnet" från RUMMETS högerklick (hörnet närmast
+klicket; granskarna letade där först), väggens ändcirkel ligger utanför böjen, svag blå kontur kvar i det gamla skarpa
+hörnet (ej reproducerat). Radie när rummet ligger på böjens utsida: alltid insidan av böjen tills någon visar motsatsen.
 
 ---
 id: sketch-to-site-built-object
@@ -14617,6 +14664,15 @@ stannar som ritat när väggen rivs (befintligt rum); det färdiga rummet hör t
 (e) steg 5 bladen (fas som ny dimension i `sheets.ts`) och väggvyns ritspråk (kräver att `RoomElevationView.tsx`,
 3 000 rader, delas först) väntar; (f) glas-/mellanväggar saknar mörkare nytt, räcken och bänkskivor saknar rivs-ritning.
 Fynd utanför kortet: starka golvfärger dränker linjespråket (hör ihop med `floor-colours`-frågan).
+**Rest a, b och f delvis KLARA 21 okt natt (våg 2b, agent C, mergad):** högerklick på vägg/objekt/öppning har Rivs · Nytt ·
+Befintligt med bock; väggens flytande verktygsrad har Rivs/Nytt som växlar (tryck igen = befintligt); raden heter
+"Befintligt, rivs eller nytt"; allt genom `editor/phaseAction.ts`. Med fasning PÅ ritas befintligt grått (kropp #b8bdc5,
+kant #6b7280; mörkare än briefen eftersom väggarna försvann mot rumsfärgerna), dörrar och fönster grå, legend "grått:
+står kvar". Passagens tröskellinje heldragen när fasning visas (streckat = rivs). Skrafferingen går inte över dörrar. Nytt
+glas tjockare mittlinje, ny mellanvägg mörkare, rivet räcke streckat. e2e `planner-phasing` 3. **Kvar:** grått befintligt
+för objekt och rivs-ritning för bänkskivor (grammatik/worktops, nästa köks-/3D-pass); **beslut:** när fasning är PÅ dämpas
+rumsfärgerna (fyllning till ca 30 %) så linjespråket vinner, granskarna i båda rundorna sa att färgerna dränker det; bladen
+(steg 5) och väggvyns ritspråk väntar.
 
 ---
 id: planner-cad-basics-polish

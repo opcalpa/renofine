@@ -64,8 +64,9 @@ touch-ritande på telefon, mm steg 5 (editorns interna enhet; parkerad med skäl
   svensk ritkonvention med steg ur måtten, murstock, skåpkoder S/L/ST/SK/KS/TS, köksö kontrollerad.
 
 **Våg 2 (klar 21 okt sent, tre agenter):** måtten är insidan · fasning befintligt/rivs/nytt (steg 1–4, 6) · 3D-grepp (skiva 3)
-+ flermarkering i 3D (skiva D; A–C var redan klara). **Våg 2b (nästa):** Se över ritningen (`plan-review-after-tool-updates`)
-· sockeln under skåpet + rundade hörn steg 2 · fasningens rest + väggvyns vyväljare + 3D-resterna. Sedan: golvsockel per
++ flermarkering i 3D (skiva D; A–C var redan klara). **Våg 2b (klar 21 okt natt):** Se över ritningen (sort 1) · sockeln under
+skåpet · rundade hörn steg 2 (utom 3D) · fasningens rest · väggvyns vyväljare · 3D-resterna. **Nästa: ett 3D-pass
+med resterna + våg 3.** Sedan: golvsockel per
 rum · värd steg 3 (tak, kommod, spegel) · kalibrera om hela planen · golv och tak som ytor i alla tre vyer · badkaret och
 andra lådor får form.
 
