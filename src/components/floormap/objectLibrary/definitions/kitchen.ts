@@ -79,7 +79,7 @@ export const REFRIGERATOR: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 600, height: 1850, depth: 650 },
   grammar: { kind: 'appliance', code: 'fridge', front: 'tall' },
   wallBehavior: onWall(0),
-  tags: ['kök', 'kyl', 'kylskåp', 'refrigerator', 'fridge', 'vitvaror', 'appliance'],
+  tags: ['kök', 'kyl', 'kylskåp', 'k', 'ks', 'k/s', 'refrigerator', 'fridge', 'vitvaror', 'appliance'],
 });
 
 export const FREEZER: UnifiedObjectDefinition = grammarObject({

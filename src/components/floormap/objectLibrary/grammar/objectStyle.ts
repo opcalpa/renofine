@@ -39,6 +39,7 @@ export const CODE_FALLBACK: Record<ObjectCode, string> = {
   pantry: 'SK',
   tall: 'HS',
   waterHeater: 'VVB',
+  dryingCabinet: 'TS',
 };
 
 export const codeKey = (code: ObjectCode) => `objects.codes.${code}`;

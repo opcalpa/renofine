@@ -27,7 +27,9 @@ export type ObjectCode =
   | 'cleaning'
   | 'pantry'
   | 'tall'
-  | 'waterHeater';
+  | 'waterHeater'
+  // Torkskåp (Carl 21 okt). Ekonomifokus reads TS as tvättställ; a basin is drawn as its symbol, never a code.
+  | 'dryingCabinet';
 
 export type GrammarSpec =
   /** Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. */

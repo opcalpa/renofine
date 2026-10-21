@@ -147,6 +147,18 @@ export const BOOKSHELF: UnifiedObjectDefinition = grammarObject({
   tags: ['bokhylla', 'hylla', 'bookshelf', 'förvaring', 'möbel'],
 });
 
+/** A drying cabinet in the laundry, marked TS on Swedish plans; a tall unit against the wall. */
+export const DRYING_CABINET: UnifiedObjectDefinition = grammarObject({
+  id: 'drying_cabinet',
+  name: 'Torkskåp',
+  nameKey: 'objects.furniture.dryingCabinet',
+  category: 'furniture',
+  dimensions: { width: 600, height: 1850, depth: 600 },
+  grammar: { kind: 'cabinet', code: 'dryingCabinet' },
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 0, side: 'interior', canFlip: false, canRotate: true },
+  tags: ['ts', 'torkskåp', 'tork', 'tvättstuga', 'drying cabinet', 'skåp'],
+});
+
 export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   CUPBOARD,
   LINEN_CUPBOARD,
@@ -162,6 +174,7 @@ export const FURNITURE_OBJECTS: UnifiedObjectDefinition[] = [
   DESK,
   TV_BENCH,
   BOOKSHELF,
+  DRYING_CABINET,
 ];
 
 export default FURNITURE_OBJECTS;
