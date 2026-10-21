@@ -67,3 +67,12 @@ test('Vägg on a selected wall opens that wall', async ({ page }) => {
   await expect(wallView(page)).toBeVisible({ timeout: 10000 });
   await pressed(page, 'view-wall');
 });
+
+test('Vägg on the kitchen opens the wall with the kitchen run, not an empty wall', async ({ page }) => {
+  await openDemoPlanner(page);
+  const kitchen = (await debug(page)).find((s) => s.type === 'room' && /kök/i.test(s.name ?? ''))!;
+  await select(page, [kitchen.id]);
+  await page.getByTestId('view-wall').click();
+  await expect(wallView(page)).toBeVisible({ timeout: 10000 });
+  expect(Number(await wallView(page).getAttribute('data-elevation-objects'))).toBeGreaterThan(0);
+});

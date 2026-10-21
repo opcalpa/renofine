@@ -1,24 +1,56 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Map, PanelTop, Box, type LucideIcon } from "lucide-react";
+import { Map as MapIcon, PanelTop, Box, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useFloorMapStore } from "./store";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { findRoomForWall } from "./editor/FloatingSelectionToolbar";
+import { worldFromWallRelative } from "./editor/objects/objectModel";
+import { pointInPolygon } from "./utils/roomItemLink";
+import type { FloorMapShape } from "./types";
 
 type ViewMode = "floor" | "elevation" | "3d";
 type WallTarget = { roomShapeId: string; wallId?: string };
 
 /**
- * What "Vägg" opens: the selected room (its first wall), the selected wall,
+ * The room's wall with the most things standing in the room (the kitchen run,
+ * not an empty wall), or undefined so the wall view starts on its first wall.
+ */
+const busiestWall = (room: FloorMapShape, shapes: FloorMapShape[]): string | undefined => {
+  const points = (room.coordinates as { points?: { x: number; y: number }[] }).points;
+  if (!points?.length) return undefined;
+  const walls: Map<string, FloorMapShape> = new Map(shapes.filter((s) => s.type === "wall").map((w) => [w.id, w]));
+  const counts: Map<string, number> = new Map();
+  for (const s of shapes) {
+    const wallId = s.wallRelative?.wallId;
+    const host = wallId ? walls.get(wallId) : undefined;
+    if (!wallId || !host || !s.wallRelative) continue;
+    if (room.planId && s.planId && s.planId !== room.planId) continue;
+    const placed = worldFromWallRelative(s.wallRelative, host);
+    if (placed && pointInPolygon(placed.center, points)) counts.set(wallId, (counts.get(wallId) ?? 0) + 1);
+  }
+  let best: string | undefined;
+  let most = 0;
+  for (const [id, n] of counts) {
+    if (n > most) {
+      most = n;
+      best = id;
+    }
+  }
+  return best;
+};
+
+/**
+ * What "Vägg" opens: the selected room (its busiest wall, else its first), the selected wall,
  * or the wall last shown. Null when there is nothing to point the view at.
  */
 const wallTarget = (remembered: WallTarget | null): WallTarget | null => {
   const { shapes, selectedShapeIds, currentPlanId } = useFloorMapStore.getState();
   const selected = shapes.filter((s) => selectedShapeIds.includes(s.id));
   const room = selected.find((s) => s.type === "room");
-  if (room) return { roomShapeId: room.id };
+  if (room) return { roomShapeId: room.id, wallId: busiestWall(room, shapes) };
   for (const wall of selected.filter((s) => s.type === "wall")) {
     const wallRoom = findRoomForWall(wall, shapes, currentPlanId);
     if (wallRoom) return { roomShapeId: wallRoom.id, wallId: wall.id };
@@ -61,7 +93,7 @@ export const PlannerViewSwitch = () => {
   };
 
   const views: { mode: ViewMode; icon: LucideIcon; label: string; hint: string; testId: string; onClick: () => void }[] = [
-    { mode: "floor", icon: Map, label: t("floormap.viewPlan"), hint: t("floormap.viewPlanHint"), testId: "view-plan", onClick: () => setViewMode("floor") },
+    { mode: "floor", icon: MapIcon, label: t("floormap.viewPlan"), hint: t("floormap.viewPlanHint"), testId: "view-plan", onClick: () => setViewMode("floor") },
     { mode: "elevation", icon: PanelTop, label: t("floormap.viewWall"), hint: t("floormap.viewWallHint"), testId: "view-wall", onClick: openWall },
     { mode: "3d", icon: Box, label: "3D", hint: t("floormap.view3dHint"), testId: "view-3d", onClick: () => setViewMode("3d") },
   ];
@@ -74,7 +106,12 @@ export const PlannerViewSwitch = () => {
           variant={viewMode === mode ? "secondary" : "ghost"}
           size="sm"
           onClick={onClick}
-          className="h-8 px-1.5 md:px-3 text-xs"
+          // The active view gets a hairline frame: secondary alone barely
+          // differs from the segment's ground, so 3D looked like no view at all.
+          className={cn(
+            "h-8 px-1.5 md:px-3 text-xs",
+            viewMode === mode ? "bg-background text-foreground ring-1 ring-border hover:bg-background" : "text-muted-foreground"
+          )}
           data-testid={testId}
           aria-pressed={viewMode === mode}
           aria-label={label}
