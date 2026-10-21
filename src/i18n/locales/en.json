@@ -10430,6 +10430,9 @@
     "hint": "The board on the side of the last cabinet in the run, 19 mm, as tall as the cabinet. Suggested where the run ends free; where the cabinet's side shows past a lower cabinet or a free-standing fridge, click to add it. Click again to remove it."
   },
   "featureSearch": {
+    "cabinetChain": "Dimension chain over the cabinets",
+    "cabinetChainHint": "In the wall view: each cabinet's width and the gaps to the corners. Click = open the wall view where most cabinets stand.",
+    "cabinetChainHow": "Put cabinets against a wall first: the wall view then shows the dimension chain over them.",
     "worktop": "Worktop",
     "worktopHint": "Laid by itself over a run of base units. Click = open the worktop details.",
     "plinth": "Plinth",
@@ -10551,5 +10554,12 @@
     "moduleTitle": "Make it {{cm}} cm wide. It stays against the corner or the neighbour it is nearest.",
     "now": "now {{cm}}",
     "detailsTitle": "All measurements, the front, the colour and the plinth. Double-clicking the cabinet opens the same."
+  },
+  "elevationChain": {
+    "label": "Dimension chain over the cabinets",
+    "titleEmpty": "Dimension chain over the cabinets: shows each cabinet's width and the gaps to the corners once cabinets stand on the wall",
+    "titleOn": "Dimension chain over the cabinets: each cabinet's width and the gaps to the corners. Click = hide it",
+    "titleOff": "The dimension chain over the cabinets is hidden. Click = show it",
+    "noUnits": "The dimension chain shows once cabinets stand on the wall. Pick a cabinet in the list and click on the wall."
   }
 }

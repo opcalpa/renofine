@@ -95,6 +95,28 @@ function runFeature(id: FeatureId): void {
       toast(t('featureSearch.dimensionChainHow', 'Måttkedjan visas för den vägg som är markerad.'));
       return;
     }
+    case 'cabinetChain': {
+      // The wall with the most units (in the selected room when one is), opened in the wall view where the chain is.
+      const room = selectedOne('room');
+      const shapes = onPlan();
+      const counts = new Map<string, number>();
+      for (const s of shapes) {
+        const rel = s.wallRelative;
+        if (!s.metadata?.isUnifiedObject || !rel?.wallId || rel.width < 150) continue;
+        if (room && s.roomId && room.roomId && s.roomId !== room.roomId) continue;
+        counts.set(rel.wallId, (counts.get(rel.wallId) ?? 0) + 1);
+      }
+      const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+      const wall = best ? shapes.find((s) => s.id === best[0]) : undefined;
+      const host = room ?? (wall ? findRoomForWall(wall, store.shapes, store.currentPlanId) : null);
+      if (wall && host) {
+        ui.setElevationRequest({ roomShapeId: host.id, wallId: wall.id });
+        return;
+      }
+      toast(t('featureSearch.cabinetChainHow', 'Lägg ut skåp mot en vägg först: väggvyn visar då måttkedjan över dem.'));
+      store.setPendingObjectId('base_cabinet');
+      return;
+    }
     case 'wallView': {
       const wall = selectedOne('wall');
       const room = selectedOne('room') ?? (wall ? findRoomForWall(wall, store.shapes, store.currentPlanId) : null);

@@ -7,7 +7,7 @@
  */
 
 export type FeatureId =
-  | 'worktop' | 'plinth' | 'glassWall' | 'dimensionChain' | 'measure'
+  | 'worktop' | 'plinth' | 'glassWall' | 'dimensionChain' | 'cabinetChain' | 'measure'
   | 'door' | 'window' | 'sliding' | 'passage' | 'niche'
   | 'wall' | 'room' | 'text' | 'wallView' | 'view3d' | 'shortcuts' | 'calibrate' | 'floor';
 
@@ -26,6 +26,7 @@ export const FEATURES: FeatureEntry[] = [
   { id: 'plinth', words: ['sockel', 'sockelhöjd', 'plinth', 'kickboard', 'toe kick'], labelKey: 'featureSearch.plinth', label: 'Sockel', hintKey: 'featureSearch.plinthHint', hint: 'Finns som rad på skåpen. Klicka = markera skåpen och öppna deras detaljer.' },
   { id: 'glassWall', words: ['glasvägg', 'glas', 'duschvägg', 'glass wall', 'glass'], labelKey: 'featureSearch.glassWall', label: 'Glasvägg', hintKey: 'featureSearch.glassWallHint', hint: 'En vägg vars sort är glas. Klicka = Väggdetaljer för markerad vägg, annars rita väggen först.' },
   { id: 'dimensionChain', words: ['måttkedja', 'måttlinje', 'mått', 'kedja', 'dimension', 'dimension chain'], labelKey: 'featureSearch.dimensionChain', label: 'Måttkedja', hintKey: 'featureSearch.dimensionChainHint', hint: 'Syns när en vägg är markerad: hörn, dörrar och fönster. Klicka = markera den längsta väggen.' },
+  { id: 'cabinetChain', words: ['måttkedja', 'skåpmått', 'mått över skåpen', 'skåpens mått', 'skåpbredder', 'cabinet dimensions', 'cabinet chain'], labelKey: 'featureSearch.cabinetChain', label: 'Måttkedja över skåpen', hintKey: 'featureSearch.cabinetChainHint', hint: 'I väggvyn: varje skåps bredd och glappen till hörnen. Klicka = öppna väggvyn där flest skåp står.' },
   { id: 'measure', words: ['mät', 'måttband', 'avstånd', 'measure', 'tape', 'distance'], labelKey: 'featureSearch.measure', label: 'Mät en sträcka (T)', hintKey: 'featureSearch.measureHint', hint: 'Klicka två punkter så visas avståndet.' },
   { id: 'door', words: ['dörr', 'door', 'innerdörr', 'ytterdörr'], labelKey: 'featureSearch.door', label: 'Dörr (D)', hintKey: 'featureSearch.openingHint', hint: 'Klicka sedan på en vägg.' },
   { id: 'window', words: ['fönster', 'window'], labelKey: 'featureSearch.window', label: 'Fönster', hintKey: 'featureSearch.openingHint', hint: 'Klicka sedan på en vägg.' },

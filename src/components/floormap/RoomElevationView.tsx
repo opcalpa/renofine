@@ -61,6 +61,7 @@ import { objectChains } from './elevation/objectChains';
 import { snapAlongWall } from './editor/objects/objectSnap';
 import { keepInView, settleBottom } from './elevation/placeInView';
 import { ElevationObjectRow } from './elevation/ElevationObjectRow';
+import { ChainToggle } from './elevation/ChainToggle';
 import { SnapToggle } from './editor/SnapToggle';
 import { OpeningDetailsPanel } from './details/OpeningDetailsPanel';
 import { MultiDetailsPanel } from './details/MultiDetailsPanel';
@@ -777,6 +778,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const [openingMenuOpen, setOpeningMenuOpen] = useState(false);
   // v2: text annotations on the wall (sticky-note style, wall-anchored)
   const [textPlacementArmed, setTextPlacementArmed] = useState(false);
+  // The chain over the units (F217): on unless switched off from the rail.
+  const [showChains, setShowChains] = useState(true);
   const [textEditShapeId, setTextEditShapeId] = useState<string | null>(null);
   const [textDraft, setTextDraft] = useState('');
   // v2: selected opening in the wall view (slide/width/flip/delete editing)
@@ -2240,6 +2243,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             >
               <Ruler className="h-5 w-5" />
             </button>
+            <ChainToggle
+              on={showChains}
+              hasUnits={chains.length > 0}
+              onToggle={() => setShowChains((v) => !v)}
+              onNoUnits={() => setObjectLibraryOpen(true)}
+            />
             <button
               className={cn(
                 'flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
@@ -3016,7 +3025,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
                 {/* Object chains: the floor row under the wall (below the openings' chain),
                     the hung row above it. */}
-                {chains.length > 0 && (() => {
+                {chains.length > 0 && showChains && (() => {
                   const scale = visualization.effectiveScale;
                   const below = visualization.wallY + visualization.wallHeight + (visualization.openings.length > 0 ? 52 : 26);
                   const above = visualization.wallY - 14;

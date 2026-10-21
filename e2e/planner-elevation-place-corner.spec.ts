@@ -131,3 +131,46 @@ test('väggvyn: ett underskåp klickat vid hörnet hamnar kant i kant i hörnet,
   expect(after.distanceFromWallStart + after.width).toBeLessThanOrEqual(insideEnd + 1);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/A-1-modulbredd.png` });
 });
+
+const chainShown = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as { Konva: { stages: { findOne: (sel: string) => unknown }[] } }).Konva.stages.some((st) => !!st.findOne('.object-chains'))
+  );
+
+test('F217: "skåpmått" i paletten öppnar väggvyn där skåpen står, och verktygsraden säger vad måttkedjan är', async ({ page }) => {
+  test.setTimeout(120000);
+  await blankKitchen(page);
+  // A cabinet against the north wall, dropped in the plan.
+  await page.evaluate(
+    ({ wx, wy }) => {
+      const v = window.__rfEditorDebug!.getView();
+      const c = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+      const r = c.getBoundingClientRect();
+      const dt = new DataTransfer();
+      dt.setData('application/x-renofine-object', 'base_cabinet');
+      const at = { clientX: r.left + wx * v.zoom + v.panX, clientY: r.top + wy * v.zoom + v.panY };
+      for (const t of ['dragover', 'drop']) c.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+    },
+    { wx: O + 700 * U, wy: O + 250 * U }
+  );
+  await expect.poll(async () => (await dbg(page)).filter((s) => s.wallRelative).length).toBe(1);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => {
+    (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug;
+  });
+
+  await page.getByTestId('tool-objects').click();
+  await page.getByPlaceholder(/Sök objekt/).fill('skåpmått');
+  await page.getByTestId('feature-cabinetChain').click();
+  await expect(page.locator('[data-elevation-objects]')).toHaveAttribute('data-elevation-objects', '1');
+  await expect.poll(() => chainShown(page)).toBe(true);
+
+  const toggle = page.getByTestId('elevation-chain-toggle');
+  await expect(toggle).toHaveAttribute('title', /Måttkedja över skåpen/);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect.poll(() => chainShown(page)).toBe(false);
+  await toggle.click();
+  await expect.poll(() => chainShown(page)).toBe(true);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/A-2-mattkedja.png` });
+});
