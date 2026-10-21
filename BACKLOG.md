@@ -30,7 +30,7 @@ centrum ligger innanför rummets kontur. Bilder `C-blind-06`/`C-blind-07` i Gran
 
 ---
 id: plan-review-after-tool-updates-2026-10-21
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, tvilling, kvalitet, pelare-smart, carl-request, fable-beslut]
 created: 2026-10-21
@@ -76,6 +76,25 @@ Här flyttas väggar och bekräftas gissningar, vilket användaren måste se och
 Nivå 0 "håller" i `docs/plan-tvillingen-2026-10-21.md`; efter våg 2, före kalibrera om ([[kalibrera-om-hela-planen]]).
 👤 Ritningen talar om vad som kan göras bättre sedan verktyget växte, du väljer vad som rättas, och inget ändras bakom
 ryggen på dig. Så kan du börja på Furusundsgatan i dag: väggar och hörn först, resten följer med.
+**Sort 1 KLAR 21 okt natt (våg 2b, agent A, mergad):** `editor/review/planReview.ts` (ren kärna), `PlanReviewRow.tsx`,
+`reviewActions.ts`. Raden "Se över ritningen · N saker att se över" överst i teckenförklaringens ruta, bara för den som
+får rita; per fynd Visa var (zoom ±1,5 m, väggarna markerade), Rätta (ett steg genom executorn, toast "Hörnet är slutet ·
+Ångra" i 10 s) och Låt vara (ångringsbar, minns per plan i `viewSettings.reviewDismissed`); "Slut alla N hörn" i ett
+ångra-steg. Ändar flyttas bara längs sina egna väggar (första versionen bröt väggar på snedden); sida-vid-sida-väggar
+räknas inte som hörn. Tar också ändar under 30 mm/inne i väggen men utanför mittlinjen ("ser slutet ut men bär inget
+rum"): just tvillingrisken. Enhetstest `planReview` (12), e2e `planner-plan-review` (3). **Mätt före bygget (läsning
+som e2e-kontot):** Furusundsgatan vektor 36 väggar, 0 slutna slingor → 32 hörn att se över, "Slut alla" ger 0 kvar och
+1 sluten slinga (största flytt 118 mm); A-layout-revA 1 hörn; demot och Kitchen 0. **Sorter som inte byggdes, med skäl:**
+2 rum följer inte väggarna = alltid 0 efter laddning (`settleLoadedRooms` binder redan); 3 gissad tjocklek = importen
+flaggar ingen gissning; 4 sockel = mätt (1 i demot, 1 i revA) men tas med SOCKELLEVERANSEN (agent B) och nya skåp ska få
+`plinthMM` vid placering, annars listas varje nytt kök; 5 = samma hörn som sort 1; 6 radie = efter rundade hörn steg 2.
+Blind granskning två rundor: hittade raden direkt, såg att inget ändrades före Rätta; rättat under vägen: toastens
+Ångra tog namngivningen i stället för hörnet, "Blir det ett rum får du namnge det", Låt vara ångringsbar.
+**Beslut (omdömesmodellen):** gränsen 150 mm höjs till 250 mm för L-hörn (två väggar vars linjer korsas; rutnätet ger
+200-glapp vid felritning) men stannar på 150 för en ände mot en annan vägg (kan vara en avsiktlig öppning, regeln "ett
+glapp utan tröskellinje är en yta"); parallella ändar visas senare som "dubbla väggar?" utan Rätta; i demot ska Låt
+vara inte lova "visas inte igen" (gästen sparar inte inställningar). Fynd utanför: demots gröna "Börja om" i toasten
+slänger arbetet (eget kort när demot ses över).
 
 ---
 id: elevation-view-shows-view-switch-2026-10-21
