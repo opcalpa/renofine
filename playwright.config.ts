@@ -35,6 +35,9 @@ function loadEnvLocal() {
 }
 loadEnvLocal();
 
+/** The app under test: 5002 by default, another port for a worktree running beside it. */
+const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:5002';
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -43,7 +46,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:5002',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -55,7 +58,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev',
-    url: 'http://localhost:5002',
+    url: BASE_URL,
     reuseExistingServer: true,
   },
 });

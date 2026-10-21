@@ -6,7 +6,9 @@ import path from "path";
 export default defineConfig({
   server: {
     host: "::",
-    port: 5002,
+    // 5002 is this project's port (CLAUDE.md port schema). An agent building in its own worktree
+    // runs beside it: `RF_PORT=5102 npm run dev` + `E2E_BASE_URL=http://localhost:5102`.
+    port: Number(process.env.RF_PORT) || 5002,
     strictPort: true,
   },
   plugins: [react()],
