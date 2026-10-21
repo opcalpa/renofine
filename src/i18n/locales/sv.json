@@ -2980,6 +2980,10 @@
     "3dPlaceHint": "Klicka på golvet där {{name}} ska stå. Dra för att se dig om.",
     "3dPlaceCancel": "Avbryt (Esc)",
     "3dBuilding": "Bygger 3D-vyn…",
+    "3dGrip": { "aboveFloor": "över golvet" },
+    "3dSelectedHelp": "Dra i de små rutorna för att ändra storleken · Shift-klicka på fler objekt för att markera dem också · Högerklicka för fler val · Dubbelklicka för alla mått",
+    "3dSeveralHelp": "{{count}} markerade · Dra i ett så flyttas alla · Högerklicka för att ställa dem i rad eller ändra alla på en gång",
+    "3dMenu": { "details": "Ändra mått, färg och typ", "detailsAll": "Ändra alla {{count}} på en gång", "doubleClick": "dubbelklick" },
     "wallDrag": {
       "normalHint": "Väggen flyttas rakt ut · {{mm}}"
     },

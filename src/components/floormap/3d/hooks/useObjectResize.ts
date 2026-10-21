@@ -1,0 +1,188 @@
+/**
+ * Resize an object in 3D by one of its grips, as the wall view's grips do:
+ * the side opposite the grip stands still, sizes step by 50 mm (Cmd/Ctrl:
+ * free), a side on a wall snaps to the next unit's edge or the corner face
+ * and stops at its neighbour, and one drag is ONE undo step through
+ * `objectSizeUpdates` — the same command the plan, the wall view and the
+ * details panel use.
+ *
+ * - Side and front grips follow the pointer over a level plane at the grip.
+ * - The top grip (height) and the underside grip (how high a wall cabinet
+ *   hangs) follow it up and down a standing plane through the grip that faces
+ *   the camera.
+ */
+
+import { useCallback } from 'react';
+import * as THREE from 'three';
+import { useThree } from '@react-three/fiber';
+import { useFloorMapStore } from '../../store';
+import type { FloorMapShape, LineCoordinates } from '../../types';
+import { beginGesture, endGesture } from '../../editor/core/executor';
+import { execute } from '../../editor/core/commands';
+import { worldPerMm } from '../../editor/core/units';
+import { MIN_OBJECT_MM, objectSize, objectSizeUpdates, type SizeAnchor } from '../../editor/objects/objectSize';
+import { snapWallEdge, wallGapAround } from '../../editor/objects/objectSnap';
+import type { SceneObject } from '../utils/sceneObjects';
+import {
+  centreForSpan,
+  gripMovesWallEnd,
+  gripPoints,
+  reachOf,
+  spanFromReach,
+  stepMM,
+  type GripEdge,
+} from '../utils/objectGrips';
+import { sceneGesture, swallowClick } from '../scene/clickSlop';
+
+/** A side this close to the next unit's edge or a corner face goes flush. */
+const EDGE_SNAP_MM = 60;
+
+/** What the grip reads while it is dragged: the measure it changes, mm. */
+export type ResizeReadout = (edge: GripEdge | null, mm: number) => void;
+
+function wallDir(rel: NonNullable<FloorMapShape['wallRelative']>, shapes: FloorMapShape[]): { x: number; y: number } | null {
+  const wall = shapes.find((s) => s.id === rel.wallId && s.type === 'wall');
+  const c = wall?.coordinates as LineCoordinates | undefined;
+  if (typeof c?.x1 !== 'number') return null;
+  const length = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  return length ? { x: (c.x2 - c.x1) / length, y: (c.y2 - c.y1) / length } : null;
+}
+
+/** The size updates for a side grip at `reach` mm out from the press-time centre. */
+function sideUpdates(
+  shape: FloorMapShape,
+  box: SceneObject,
+  edge: GripEdge,
+  reach: number,
+  free: boolean,
+  shapes: FloorMapShape[]
+): { updates: Partial<FloorMapShape> | null; mm: number } {
+  const raw = spanFromReach(box, edge, reach);
+  const rel = shape.wallRelative?.wallId ? shape.wallRelative : null;
+  const dir = rel ? wallDir(rel, shapes) : null;
+  if (edge === 'left' || edge === 'right') {
+    if (rel && dir) {
+      // Along the wall: the wall view's rule, the unit's edge snaps to its neighbour's and stops there.
+      const movesEnd = gripMovesWallEnd(box.rotationDeg, edge, dir);
+      const fixed = movesEnd ? rel.distanceFromWallStart : rel.distanceFromWallStart + rel.width;
+      const rawEdge = movesEnd ? fixed + raw : fixed - raw;
+      const snapped = free ? { edge: rawEdge, snapped: false } : snapWallEdge(shape.id, rel, shapes, rawEdge, EDGE_SNAP_MM);
+      const range = wallGapAround(shape.id, rel, shapes);
+      const room = range ? (movesEnd ? range.hi - fixed : fixed - range.lo) : Infinity;
+      const width = Math.min(
+        room,
+        snapped.snapped ? Math.max(MIN_OBJECT_MM, Math.round(Math.abs(snapped.edge - fixed))) : stepMM(raw, free)
+      );
+      return { updates: objectSizeUpdates(shape, { width }, shapes, { along: movesEnd ? 'start' : 'end' }), mm: width };
+    }
+    const width = stepMM(raw, free);
+    return { updates: objectSizeUpdates(shape, { width }, shapes, freeAnchor(box, edge, width)), mm: width };
+  }
+  // Depth: against a wall the back stays on it (objectSizeUpdates keeps it), free the opposite face stays.
+  const depth = stepMM(raw, free);
+  return { updates: objectSizeUpdates(shape, { depth }, shapes, rel ? {} : freeAnchor(box, edge, depth)), mm: depth };
+}
+
+function freeAnchor(box: SceneObject, edge: GripEdge, span: number): SizeAnchor {
+  const c = centreForSpan(box, edge, span);
+  const ppm = worldPerMm();
+  return { center: { x: c.x * ppm, y: c.y * ppm } };
+}
+
+/**
+ * `startResize(edge, event, object, ceilingMM, readout)` for a grip's
+ * pointerdown. The grips live in DOM over the canvas, so the camera never
+ * sees the press.
+ */
+export function useObjectResize() {
+  const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+
+  return useCallback(
+    (edge: GripEdge, e: PointerEvent, box: SceneObject, ceilingMM: number, readout: ResizeReadout): void => {
+      const stored = useFloorMapStore.getState().shapes.find((s) => s.id === box.id);
+      const size = stored ? objectSize(stored) : null;
+      if (!stored || !size) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const grip = gripPoints(box, !!stored.wallRelative?.wallId).find((g) => g.edge === edge);
+      if (!grip) return;
+      const at = new THREE.Vector3(...grip.at);
+      const vertical = edge === 'top' || edge === 'bottom';
+      const plane = new THREE.Plane();
+      if (vertical) {
+        // Upright through the grip, turned to the camera so the pointer's height reads straight.
+        const toCamera = new THREE.Vector3().subVectors(camera.position, at).setY(0);
+        if (toCamera.lengthSq() < 1) toCamera.set(0, 0, 1);
+        plane.setFromNormalAndCoplanarPoint(toCamera.normalize(), at);
+      } else {
+        plane.set(new THREE.Vector3(0, 1, 0), -at.y);
+      }
+      const raycaster = new THREE.Raycaster();
+      const ndc = new THREE.Vector2();
+      const hit = new THREE.Vector3();
+      const pointerAt = (ev: PointerEvent): THREE.Vector3 | null => {
+        const rect = gl.domElement.getBoundingClientRect();
+        ndc.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        return raycaster.ray.intersectPlane(plane, hit);
+      };
+      // Where the press landed against the grip, so the object does not jump to the pointer.
+      const first = pointerAt(e);
+      if (!first) return;
+      const startReach = vertical ? 0 : reachOf(box, edge, { x: first.x, z: first.z });
+      const gripReach = vertical ? 0 : (edge === 'left' || edge === 'right' ? box.width : box.depth) / 2;
+      const grabOffset = vertical ? at.y - first.y : gripReach - startReach;
+
+      const pointerId = e.pointerId;
+      let started = false;
+      sceneGesture.objectDragging = true;
+
+      const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
+        const p = pointerAt(ev);
+        const shapes = useFloorMapStore.getState().shapes;
+        const current = shapes.find((s) => s.id === box.id);
+        if (!p || !current) return;
+        if (!started) {
+          started = true;
+          beginGesture('Ändra storlek');
+        }
+        const free = ev.metaKey || ev.ctrlKey || !useFloorMapStore.getState().projectSettings.objectSnapEnabled;
+        let result: { updates: Partial<FloorMapShape> | null; mm: number };
+        if (edge === 'top') {
+          const top = p.y + grabOffset;
+          const height = Math.min(Math.max(MIN_OBJECT_MM, ceilingMM - box.bottom), stepMM(top - box.bottom, free));
+          result = { updates: objectSizeUpdates(current, { height }, shapes), mm: height };
+        } else if (edge === 'bottom') {
+          const raw = p.y + grabOffset;
+          const bottom = Math.max(0, Math.min(Math.max(0, ceilingMM - box.height), stepMM(raw, free, 0)));
+          result = { updates: objectSizeUpdates(current, { bottom }, shapes), mm: bottom };
+        } else {
+          const reach = reachOf(box, edge, { x: p.x, z: p.z }) + grabOffset;
+          // The size is measured from the press-time box, the stored row is the current one.
+          result = sideUpdates({ ...current, wallRelative: stored.wallRelative }, box, edge, reach, free, shapes);
+        }
+        if (result.updates) execute('shape.update', { id: box.id, updates: result.updates });
+        readout(edge, result.mm);
+      };
+      const onUp = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        sceneGesture.objectDragging = false;
+        readout(null, 0);
+        if (started) {
+          endGesture();
+          swallowClick();
+        }
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    },
+    [camera, gl]
+  );
+}
