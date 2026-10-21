@@ -244,6 +244,12 @@ hörnet från rummet + påminnelsemejlet):** C mergad först (unit 695, e2e 12/1
 webbläsare och processer efter minnestrycket i 3a (3,5 GB swap, Chrome kraschade fem gånger, Carls iTerm-flikar försvann).
 A mergad (utan konflikt, unit 700, e2e 24/24). Golden-flaket "floor finish pattern" rotorsak: testet ritade väggar och varje
 nytt rum gav en sen namndialog ovanpå Visning; nu stämplar det demots eget rum (3/3 ensam).
+**Våg 3b klar 22 okt natt:** B mergad utan konflikt (unit 718, e2e 16/16). Kort klara: `show-menu-groups-and-detail`,
+`diy-object-is-a-board`, `twin-drawings-accumulate-2026-10-20` (utom dataflytten); delvis: `drawings-folder-builds-the-twin`
+(1–4), `library-stairs-and-recurring-objects-2026-10-19` (kvar import bildvägen, bjälklagsöppning), `guest-can-draw` (steg 6
+kört). Carl sov; omdömesmodellen går vidare autonomt enligt planen: **våg 3c** (grunderna ur användartestet + fel skala ·
+taket som värd + våtrummets form i 3D · nybörjarens väg in) och sedan **våg 4** (rumsbladet + export i skala · planversioner
+med revisionsmoln · mängdningen per punkt). Prislistan (`company-price-list-articles`) väntar på Carls ja och byggs inte.
 
 ---
 id: e2e-red-before-2026-10-21

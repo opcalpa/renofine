@@ -71,11 +71,14 @@ sort 4) · golvsockel per rum + golv och tak som ytor i tre vyer · ursprung på
 och skalfel före fråga. Kvar från nivå 2: värd steg 3 (tak, kommod, spegel) · kalibrera om hela planen · badkaret och
 andra lådor får form.
 
-**Våg 3b (nästa):** krockfrågan inkopplad i väggvyn · ritningsmappen bygger tvillingen · skivans hål ritas ·
+**Våg 3b (klar 22 okt natt):** krockfrågan inkopplad i väggvyn · ritningsmappen bygger tvillingen · skivans hål ritas ·
 gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, panna.
 
-**Våg 4:** rumsbladet · export med ritningshuvud · mängdning med firmans pris · planversioner. Först då "det som
-kommer ut".
+**Våg 3c (natt 22 okt, autonomt):** grunderna ur användartestet + "planen är ritad i fel skala" · taket som värd,
+tvättställ i kommoden, våtrummets form i 3D · nybörjarens väg in (gästen ritar sitt rum, får länken).
+
+**Våg 4:** rumsbladet · export med ritningshuvud · mängdning per punkt (firmans pris väntar på Carls ja) · planversioner.
+Först då "det som kommer ut".
 
 ## Carls beslut 21 okt kväll (på de fem frågorna)
 
