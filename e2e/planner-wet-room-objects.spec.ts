@@ -28,7 +28,8 @@ async function drop(page: Page, defId: string, xMM: number, yMM: number): Promis
     },
     { defId, wx: O + xMM * U, wy: O + yMM * U },
   );
-  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getShapes().length)).toBe(before.length + 1);
+  // A unit may bring what it comes with (the wall-hung WC its flush plate): the dropped one is the first new id.
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getShapes().length)).toBeGreaterThan(before.length);
   const after = await page.evaluate(() => window.__rfEditorDebug!.getShapes().map((s) => s.id));
   return after.find((id) => !before.includes(id))!;
 }
@@ -59,8 +60,12 @@ test('våtrummet: vägghängd WC, spolplatta, handdukstork, spegel, duschset, ta
   await expect(naming).toBeHidden();
 
   // North wall: the WC with its flush plate above, the towel rail, the lit mirror.
+  // The wall-hung WC comes with its flush plate, hosted by it (object-host-ceiling-and-bath).
   const wc = await drop(page, 'plumbing_toilet_wall_hung', 500, 270);
-  const plate = await drop(page, 'plumbing_flush_plate', 500, 10);
+  const plate = await page.evaluate(
+    (wc) => window.__rfEditorDebug!.getShapes().find((s) => (s as { metadata?: { host?: { id: string } } }).metadata?.host?.id === wc)!.id,
+    wc,
+  );
   const rail = await drop(page, 'plumbing_towel_rail', 1300, 50);
   const mirror = await drop(page, 'plumbing_mirror_lit', 2200, 20);
   // The rest of the room.
@@ -96,7 +101,7 @@ test('våtrummet: vägghängd WC, spolplatta, handdukstork, spegel, duschset, ta
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${process.env.SHOTS}/wet-3d.png` });
   }
-  await page.getByRole('button', { name: '2D' }).click();
+  await page.getByTestId('view-plan').click();
 
   // The north wall's view draws the four.
   const onWall = await page.evaluate(({ x, y }) => {

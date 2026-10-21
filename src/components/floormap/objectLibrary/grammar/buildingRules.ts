@@ -11,8 +11,9 @@
 import { seg } from './prims';
 import type { GrammarDims, GrammarSpec, Prim } from './types';
 
-export type BuildingSpec = Extract<GrammarSpec, { kind: 'pillar' | 'fireplace' | 'chimney' }>;
-export const isBuildingSpec = (spec: GrammarSpec): spec is BuildingSpec => spec.kind === 'pillar' || spec.kind === 'fireplace' || spec.kind === 'chimney';
+export type BuildingSpec = Extract<GrammarSpec, { kind: 'pillar' | 'fireplace' | 'chimney' | 'loweredCeiling' }>;
+export const isBuildingSpec = (spec: GrammarSpec): spec is BuildingSpec =>
+  spec.kind === 'pillar' || spec.kind === 'fireplace' || spec.kind === 'chimney' || spec.kind === 'loweredCeiling';
 
 type Pt = { x: number; y: number };
 const ARC_STEPS = 24;
@@ -53,6 +54,8 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims): Prim[] {
   if (spec.kind === 'pillar') {
     return [{ t: 'poly', pts: flat(buildingOutline(spec, dims)!), closed: true, line: 'outline', fill: 'tone' }];
   }
+  // Above the cut plane, as on every plan: its edge dashed, nothing in it.
+  if (spec.kind === 'loweredCeiling') return [{ t: 'rect', x: 0, y: 0, w, h: d, line: 'hidden' }];
   if (spec.kind === 'chimney') {
     // Cut masonry, filled like the walls it belongs to (Killinge's black square); the flue a clear box in it.
     const f = Math.min(w, d) * 0.4;
@@ -84,7 +87,7 @@ export function buildingPlan(spec: BuildingSpec, dims: GrammarDims): Prim[] {
 
 export function buildingElevation(spec: BuildingSpec, { w, d: h }: GrammarDims): Prim[] {
   const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h, line: 'outline', fill: 'tone' }];
-  if (spec.kind === 'chimney') return out;
+  if (spec.kind === 'chimney' || spec.kind === 'loweredCeiling') return out;
   if (spec.kind === 'pillar') {
     // The round read the architect's way: hairlines closing in toward the edges.
     for (const a of [0.25, 0.5, 0.75].map((f) => f * Math.PI)) {

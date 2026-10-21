@@ -55,6 +55,22 @@ export const FIREPLACE_CORNER: UnifiedObjectDefinition = grammarObject({
   tags: ['öppen spis', 'hörnspis', 'eldstad', 'hörn', 'kamin', 'skorsten', 'fireplace', 'byggdel'],
 });
 
+/**
+ * A lowered ceiling (sänkt tak) over a bath or along a kitchen: it hangs from
+ * the room's ceiling its own height down, and the downlights placed in it hang
+ * from its underside (editor/objects/ceilingHost.ts).
+ */
+export const LOWERED_CEILING: UnifiedObjectDefinition = grammarObject({
+  id: 'structure_lowered_ceiling',
+  name: 'Sänkt tak',
+  nameKey: 'objects.structure.loweredCeiling',
+  category: 'structure',
+  dimensions: { width: 1200, height: 200, depth: 800 },
+  grammar: { kind: 'loweredCeiling' },
+  wallBehavior: { attachesToWall: false, penetratesWall: false, defaultElevationMM: 2400, mount: 'ceiling', side: 'none', canFlip: false, canRotate: true },
+  tags: ['sänkt tak', 'nedsänkt tak', 'undertak', 'inklädnad', 'innertak', 'lowered ceiling', 'drop ceiling', 'soffit', 'byggdel'],
+});
+
 export const CHIMNEY: UnifiedObjectDefinition = grammarObject({
   id: 'structure_chimney',
   name: 'Murstock',
@@ -133,6 +149,7 @@ export const BUILDING_OBJECTS: UnifiedObjectDefinition[] = [
   FIREPLACE,
   FIREPLACE_CORNER,
   CHIMNEY,
+  LOWERED_CEILING,
   STAIR_STRAIGHT,
   STAIR_L_LANDING,
   STAIR_L_WINDERS,

@@ -211,3 +211,110 @@ test('fronten lämnar plats: högskåpets luckor ritas runt ugnen i väggvyn och
   await page.waitForTimeout(600);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/host-front-3d.png` });
 });
+
+type Scene3d = { counts: () => { objects: number }; sizeOf: (id: string) => { bottom: number; height: number; ceiling: number | null } | null };
+const scene3d = (page: Page, id: string) =>
+  page.evaluate((id) => (window as unknown as { __rf3dScene?: Scene3d }).__rf3dScene?.sizeOf(id) ?? null, id);
+
+test('taket som värd: downlights hänger i rummets tak, i ett sänkt tak från dess undersida, och följer rummet', async ({ page }) => {
+  test.setTimeout(90000);
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(
+    (pts) => window.__rfEditorDebug!.execute('wall.draw', { points: pts, thicknessMM: 120, heightMM: 2700 }),
+    [[-h, -h], [W + h, -h], [W + h, D + h], [-h, D + h], [-h, -h]].map(([x, y]) => ({ x: O + x * U, y: O + y * U })),
+  );
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Badrum');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+
+  const put = (defId: string, x: number, y: number) =>
+    page.evaluate(
+      ({ defId, x, y }) => (window.__rfEditorDebug!.execute('object.place', { definitionId: defId, center: { x, y } }) as { id: string }).id,
+      { defId, x: O + x * U, y: O + y * U },
+    );
+  const open = await put('downlight', 2600, 1800);
+  const lowered = await put('structure_lowered_ceiling', 1000, 700);
+  const inLowered = await put('downlight', 1200, 800);
+  await expect.poll(async () => (await get(page, inLowered))!.metadata?.host?.id).toBe(lowered);
+  expect((await get(page, open))!.metadata?.host).toBeUndefined();
+
+  // 3D: the open one under the room's ceiling, the other under the lowered ceiling, which hangs 200 from the ceiling.
+  await page.keyboard.press('Escape');
+  await page.getByTestId('view-3d').click();
+  await expect.poll(() => scene3d(page, open).then((s) => s?.ceiling), { timeout: 20000 }).toBe(2700);
+  expect((await scene3d(page, inLowered))!.ceiling).toBe(2500);
+  expect(await scene3d(page, lowered)).toMatchObject({ bottom: 2500, height: 200 });
+
+  // A higher ceiling: everything in it follows.
+  await page.getByTestId('view-plan').click();
+  await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
+  await page.evaluate(() => {
+    const d = window.__rfEditorDebug!;
+    d.execute('wall.setHeight', { ids: d.getShapes().filter((s) => s.type === 'wall').map((s) => s.id), heightMM: 3000 });
+  });
+  await page.getByTestId('view-3d').click();
+  await expect.poll(() => scene3d(page, open).then((s) => s?.ceiling), { timeout: 20000 }).toBe(3000);
+  expect((await scene3d(page, inLowered))!.ceiling).toBe(2800);
+  await page.getByTestId('view-plan').click();
+  await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
+
+  // The room moved whole, walls and all: the open downlight and the lowered ceiling (with its downlight) come along.
+  const before = await get(page, open);
+  await page.evaluate(() => {
+    const d = window.__rfEditorDebug!;
+    const ids = d.getShapes().filter((s) => s.type === 'wall' || s.type === 'room').map((s) => s.id);
+    d.execute('shape.move', { ids, dx: 100, dy: 0 });
+  });
+  await expect.poll(async () => Math.round((await get(page, open))!.metadata!.placementX - before!.metadata!.placementX)).toBe(100);
+  expect((await get(page, inLowered))!.metadata?.host?.id).toBe(lowered);
+  expect(Math.round((await get(page, inLowered))!.metadata!.placementX)).toBe(Math.round(O + 1200 * U + 100));
+});
+
+test('kommoden tar med sitt nedsänkta tvättställ och spegeln sina lampor: båda följer sin värd längs väggen', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(
+    (pts) => window.__rfEditorDebug!.execute('wall.draw', { points: pts, thicknessMM: 120 }),
+    [[-h, -h], [W + h, -h], [W + h, D + h], [-h, D + h], [-h, -h]].map(([x, y]) => ({ x: O + x * U, y: O + y * U })),
+  );
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Badrum');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+
+  // A vanity comes with its basin: two new shapes from one drop.
+  const count = (await shapes(page)).length;
+  const before = (await shapes(page)).map((s) => s.id);
+  await page.evaluate(
+    ({ wx, wy }) => {
+      const v = window.__rfEditorDebug!.getView();
+      const c = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+      const r = c.getBoundingClientRect();
+      const dt = new DataTransfer();
+      dt.setData('application/x-renofine-object', 'plumbing_vanity');
+      const at = { clientX: r.left + wx * v.zoom + v.panX, clientY: r.top + wy * v.zoom + v.panY };
+      for (const t of ['dragover', 'drop']) c.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+    },
+    { wx: O + 800 * U, wy: O + 230 * U },
+  );
+  await expect.poll(async () => (await shapes(page)).length).toBe(count + 2);
+  const fresh = (await shapes(page)).filter((s) => !before.includes(s.id));
+  const vanity = fresh.find((s) => s.metadata?.unifiedObjectId === 'plumbing_vanity')!.id;
+  const basin = fresh.find((s) => s.metadata?.unifiedObjectId === 'plumbing_basin_inset')!.id;
+  await expect.poll(async () => (await get(page, basin))!.metadata?.host?.id).toBe(vanity);
+  expect(Math.round((await get(page, basin))!.wallRelative!.elevationBottom)).toBe(850);
+
+  const mirror = await drop(page, 'plumbing_mirror', 800, 20);
+  const lamp = await drop(page, 'mirror_light', 800, 20);
+  await expect.poll(async () => (await get(page, lamp))!.metadata?.host?.id).toBe(mirror);
+
+  // The vanity and the mirror slide 500 along the wall: the basin and the light bar come along.
+  const vStart = (await get(page, vanity))!.wallRelative!.distanceFromWallStart;
+  const bStart = (await get(page, basin))!.wallRelative!.distanceFromWallStart;
+  await place(page, vanity, vStart + 500, 400);
+  await expect.poll(async () => Math.round((await get(page, basin))!.wallRelative!.distanceFromWallStart)).toBe(Math.round(bStart + 500));
+  const mStart = (await get(page, mirror))!.wallRelative!.distanceFromWallStart;
+  const lStart = (await get(page, lamp))!.wallRelative!.distanceFromWallStart;
+  await place(page, mirror, mStart + 500, (await get(page, mirror))!.wallRelative!.elevationBottom);
+  await expect.poll(async () => Math.round((await get(page, lamp))!.wallRelative!.distanceFromWallStart)).toBe(Math.round(lStart + 500));
+});

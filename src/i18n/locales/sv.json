@@ -6259,6 +6259,7 @@
       "tvOutlet": "TV-uttag",
       "ceilingLamp": "Taklampa",
       "wallLamp": "Vägglampa",
+      "mirrorLight": "Spegellampa",
       "downlight": "Downlight",
       "spotlight": "Spot",
       "spotTrack": "Spotskena",
@@ -6296,6 +6297,9 @@
       "rainShower": "Takdusch",
       "mirror": "Spegel",
       "mirrorLit": "Spegel med belysning",
+      "basinInset": "Nedsänkt tvättställ",
+      "vanity": "Kommod med tvättställ",
+      "vanityDouble": "Dubbel kommod med två tvättställ",
       "saunaBench": "Bastulave"
     },
     "hvac": {
@@ -6355,7 +6359,8 @@
       "stairLWinders": "L-trappa, svängd",
       "stairU": "U-trappa",
       "stairSpiral": "Spiraltrappa",
-      "chimney": "Murstock"
+      "chimney": "Murstock",
+      "loweredCeiling": "Sänkt tak"
     }
   },
   "intake": {
@@ -9708,7 +9713,11 @@
     "host": {
       "in": "Sitter i",
       "holds": "Innehåller",
-      "hint": "Följer med när {{host}} flyttas, kopieras eller tas bort. Flytta ut det för att lossa det."
+      "hint": "Följer med när {{host}} flyttas, kopieras eller tas bort. Flytta ut det för att lossa det.",
+      "room": "rummet",
+      "ceilingOf": "Taket i {{room}} · {{mm}}",
+      "openRoom": "Visa {{room}} (där takhöjden ändras) →",
+      "ceilingHint": "Hänger i taket. Ändras takhöjden eller flyttas rummet följer den med. I ett sänkt tak hänger den från det sänkta taket."
     },
     "comments": "Kommentarer och bilder",
     "commentsNeedAccount": "Med ett konto kan du skriva kommentarer och spara bilder på varje objekt, till exempel hur spisen ska se ut.",

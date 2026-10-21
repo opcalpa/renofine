@@ -6259,6 +6259,7 @@
       "tvOutlet": "TV Outlet",
       "ceilingLamp": "Ceiling Lamp",
       "wallLamp": "Wall Lamp",
+      "mirrorLight": "Mirror light",
       "downlight": "Downlight",
       "spotlight": "Spotlight",
       "spotTrack": "Spot Track",
@@ -6296,6 +6297,9 @@
       "rainShower": "Rain shower",
       "mirror": "Mirror",
       "mirrorLit": "Mirror with lighting",
+      "basinInset": "Inset basin",
+      "vanity": "Vanity with basin",
+      "vanityDouble": "Double vanity with two basins",
       "saunaBench": "Sauna bench"
     },
     "hvac": {
@@ -6355,7 +6359,8 @@
       "stairLWinders": "L stair, winders",
       "stairU": "U stair",
       "stairSpiral": "Spiral stair",
-      "chimney": "Chimney breast"
+      "chimney": "Chimney breast",
+      "loweredCeiling": "Lowered ceiling"
     }
   },
   "intake": {
@@ -9708,7 +9713,11 @@
     "host": {
       "in": "Sits in",
       "holds": "Holds",
-      "hint": "Moves, copies and deletes with {{host}}. Move it out to free it."
+      "hint": "Moves, copies and deletes with {{host}}. Move it out to free it.",
+      "room": "the room",
+      "ceilingOf": "The ceiling in {{room}} · {{mm}}",
+      "openRoom": "Show {{room}} (where the ceiling height is set) →",
+      "ceilingHint": "Hangs in the ceiling. When the ceiling height changes or the room is moved, it follows. In a lowered ceiling it hangs from the lowered ceiling."
     },
     "comments": "Comments and photos",
     "commentsNeedAccount": "With an account you can write comments and save photos on every object, for example how the cooker should look.",

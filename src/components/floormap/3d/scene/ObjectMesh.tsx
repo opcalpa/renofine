@@ -26,6 +26,9 @@ import { LightMesh } from './LightMesh';
 import { benchSolids } from '../../objectLibrary/grammar/heatRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
 import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
+import { isBathSpec } from '../../objectLibrary/grammar/bathRules';
+import { topWithBasins, wetRoomParts, type WetPart } from '../utils/wetRoomForms';
+import { WetRoomParts } from './WetRoomMesh';
 
 const SELECTED_INK = '#2563eb';
 
@@ -308,8 +311,29 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
     receiveShadow: true,
   };
 
+  // The wet room's objects as their forms, not boxes (F121); a vanity with its top cut for the basins.
+  const wet: WetPart[] | null =
+    footprint || !object.spec
+      ? null
+      : isBathSpec(object.spec)
+        ? wetRoomParts(object.spec, width, depth, height, { insetBowlMM: object.insetBowlMM })
+        : object.basinsInTop && !(object.plinthMM ?? 0) && !(object.legsMM ?? 0)
+          ? [...topWithBasins(width, depth, height, object.basinsInTop.holes, object.basinsInTop.cutMM), { t: 'front', w: width, h: height, y0: 0, z: depth / 2 }]
+          : null;
+  if (wet) {
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        <WetRoomParts parts={wet} tint={tint} ink={ink} ghost={ghost} dash={dash} front={front} />
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
+    );
+  }
   if (object.spec?.kind === 'light') {
-    return <LightMesh object={object} form={object.spec.form} ceilingMM={ceilingMM ?? object.bottom} isSelected={isSelected} common={common} />;
+    return <LightMesh object={object} form={object.spec.form} ceilingMM={object.ceilingMM ?? ceilingMM ?? object.bottom} isSelected={isSelected} common={common} />;
   }
   if (stair) {
     return (

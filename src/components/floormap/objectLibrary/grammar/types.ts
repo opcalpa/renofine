@@ -34,7 +34,7 @@ export type ObjectCode =
 
 export type GrammarSpec =
   /** Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. */
-  | { kind: 'cabinet'; doors?: number; plinth?: boolean; code?: ObjectCode }
+  | { kind: 'cabinet'; doors?: number; plinth?: boolean; code?: ObjectCode; front?: CabinetFront }
   /** Appliance shown by its code; `front` decides how the face is drawn. */
   | { kind: 'appliance'; code: ObjectCode; front: 'panel' | 'oven' | 'tall' | 'drum' | 'microwave' }
   | { kind: 'hob' }
@@ -46,7 +46,8 @@ export type GrammarSpec =
   // Bathroom — porcelain carries the fixed-furnishing tone.
   /** `wallHung`: bowl on a frame, cistern hidden in the wall (the plan dashes it). */
   | { kind: 'toilet'; wallHung?: boolean }
-  | { kind: 'basin' }
+  /** `inset`: set down into the top of a vanity, only its rim above it (nedsänkt tvättställ). */
+  | { kind: 'basin'; inset?: boolean }
   /** `builtIn`: boxed in with a tiled front and an access hatch, not a free-standing tub. */
   | { kind: 'bathtub'; builtIn?: boolean }
   /** Shower area: the floor is not furniture, so no tone — glass screen at the front. */
@@ -90,6 +91,8 @@ export type GrammarSpec =
   | { kind: 'fireplace'; corner?: boolean }
   /** A chimney breast without a hearth: masonry floor to ceiling, cut and filled like the walls, the flue in it. */
   | { kind: 'chimney' }
+  /** A lowered ceiling (sänkt tak): hangs from the room's ceiling its height down; downlights in it hang from its underside. */
+  | { kind: 'loweredCeiling' }
   /**
    * A stair, drawn from its size (stairRules.ts): the height is the storey, the run gives the going.
    * `turn`: where an L or U turns, a spiral's sense ('right' = clockwise from above). `landing`: an L's
@@ -103,7 +106,8 @@ export type GrammarSpec =
   | { kind: 'light'; form: LightForm };
 
 /** The fittings the library draws: Jossi's ceiling sheet (downlights, spots on a track) plus pendant and wall lamp. */
-export type LightForm = 'ceiling' | 'pendant' | 'downlight' | 'spot' | 'track' | 'wall';
+/** `strip`: a light bar on the wall, over or on a mirror (spegellampa). */
+export type LightForm = 'ceiling' | 'pendant' | 'downlight' | 'spot' | 'track' | 'wall' | 'strip';
 
 /** Which side a door hangs on, seen from the front: the hinge (gångjärn) is on that side. */
 export type Hinge = 'left' | 'right';
