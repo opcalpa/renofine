@@ -3065,7 +3065,14 @@
       "wallNotPartition": "Ordinary wall",
       "wallNotPartitionHint": "Divides the room in two where it runs wall to wall",
       "wallPartition": "Partition, e.g. a shower wall",
-      "wallPartitionHint": "Stands in the room but does not divide it"
+      "wallPartitionHint": "Stands in the room but does not divide it",
+      "wallDetails": "Wall details",
+      "wallDetailsTitle": "Thickness, kind (e.g. glass wall) and the surface on each side. Double-clicking the wall opens the same.",
+      "roomDetails": "Floor details",
+      "roomDetailsTitle": "The floor, skirting and zones in the room. Double-clicking the floor opens the same.",
+      "openingDetailsTitle": "Width, height, frame and which way it opens. Double-clicking opens the same.",
+      "multiDetails": "Details for all {{count}}",
+      "multiDetailsTitle": "Change them all at once: what you set applies to every one."
     },
     "view2d": "2D",
     "viewSettings": "View",

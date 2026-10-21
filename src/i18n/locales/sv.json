@@ -2424,7 +2424,14 @@
       "wallNotPartition": "Vanlig vägg",
       "wallNotPartitionHint": "Delar rummet i två där den går från vägg till vägg",
       "wallPartition": "Skiljevägg, t.ex. duschvägg",
-      "wallPartitionHint": "Står i rummet men delar det inte"
+      "wallPartitionHint": "Står i rummet men delar det inte",
+      "wallDetails": "Väggdetaljer",
+      "wallDetailsTitle": "Tjocklek, sort (t.ex. glasvägg) och ytan på varje sida. Dubbelklick på väggen öppnar samma.",
+      "roomDetails": "Golvdetaljer",
+      "roomDetailsTitle": "Golvet, golvlist och zoner i rummet. Dubbelklick på golvet öppnar samma.",
+      "openingDetailsTitle": "Bredd, höjd, karm och åt vilket håll den öppnar. Dubbelklick öppnar samma.",
+      "multiDetails": "Detaljer för alla {{count}}",
+      "multiDetailsTitle": "Ändra alla på en gång: det du ställer in gäller varenda en."
     },
     "view2d": "2D",
     "viewSettings": "Visning",
