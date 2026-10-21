@@ -13,6 +13,22 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: e2e-red-before-2026-10-21
+status: todo
+priority: P2
+tags: [e2e, test, floorplanner]
+created: 2026-10-21
+---
+## Sju planerartester var röda redan före 21 okt: Rita av lagret (5) och Underlag (2)
+
+Hittat när hela planerar- och demosviten kördes efter demots kök och bad (21 okt): 157 gröna, 13 röda parallellt; seriellt
+gröna utom 7. `planner-trace.spec.ts` (alla fem i "Rita av lagret stegvis": `trace-layer-panel` syns aldrig efter
+`image-trace`) faller lika på koden från 0fa2551a, alltså före dagens ändringar. `planner-underlay.spec.ts` 33 och 78 väntar
+sig filer i demots lagring, men testfilen säger själv att demot saknar filer sedan 18 okt (test 3 mockar listan; gör
+samma här). Flaky parallellt men gröna seriellt: import-own-plan, import-questions, 3d, wet-room-objects.
+Ingen av dem ingår i `test:golden`. Kolla först om "Rita av" fortfarande finns i bildens verktygsrad på v2.
+
+---
 id: room-instructions-floorplan-query-2026-10-21
 status: done
 priority: P1
@@ -64,7 +80,7 @@ Sett i skärmbilden: "Rumsbeskrivning" i ritningens toppfält klipps i högerkan
 
 ---
 id: demo-kitchen-bath-objects-2026-10-21
-status: todo
+status: done
 priority: P1
 tags: [demo, floorplanner, mobil, pelare-basal, pelare-visuell, fable-beslut]
 created: 2026-10-21
@@ -82,6 +98,17 @@ mm-bytet tar demot med sig gratis (fixturen seedas i det schema som gäller då)
 - Ett uttag avbockat, så väggvyns gröna bock har något att visa (beslut 4, 21 okt).
 Vakt: demotestet räknar objekten i köket, blind granskning på 390 px "vad ska sitta var i köket?".
 👤 Den som provar Renofine på telefonen ser ett kök där det står var uttagen ska sitta, i stället för fem tomma rutor.
+**Byggt 21 okt (arbetshästen), utan att Carl behövde rita:** `e2e/demo-fixture-draw.spec.ts` ritar köket och badet i
+demot med paletten egen placering (`__rfEditorDebug.placeObject` = `computeObjectPlacement` + `placeObjectWithLinkage`,
+bara i dev) och skriver det editorn gjorde till `supabase/fixtures/demo-kitchen-bath.json` med platshållare för plan,
+rum (namn), väggar (koordinater) och egna id (uttaget är värdat på sitt skåp, duschen på skiljeväggen). `scripts/
+demo-fixture-sql.mjs` gör raderna med appens `shapeToRow` och `isWorkCategory` (engelska namn via definitionernas nameKey).
+Migration `20261021090000_demo_kitchen_bath_objects.sql`: `seed_demo_floor_objects` (idempotent via
+`metadata.demoFixture`), `seed_demo_floor_plan` = grunden (omdöpt `seed_demo_floor_plan_base`) + objekten, så nya kopior
+får dem; befintliga personliga kopior rörs inte. Torrkörd i prod i rullad transaktion (sv + en), pushad: publika demot
+16 figurer, 15 rader i rummens listor, 1 uttag installerat. Två golden-test antog ett tomt demo och rättades (blankt
+demo för gruppering, testets eget objekt för kulörkoden). Vakt: e2e `planner-phone-view` "the demo kitchen and bath".
+Sett: väggmåttet 2 200 mm ligger över tvättstället (objekt är inte hinder för måtten än), Badrums namn över dörrbågen.
 
 ---
 id: planner-dimension-labels-overview-2026-10-21

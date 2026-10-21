@@ -495,6 +495,11 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       select: (ids: string[]) => useFloorMapStore.getState().setSelectedShapeIds(ids),
       placeRoom: (req: { roomId: string; name: string; color?: string | null; areaSqm?: number | null }) =>
         useFloorMapStore.getState().setPendingPlaceRoom(req),
+      // The palette's own placement (wall snap, room, list mirroring), at a world point.
+      placeObject: (definitionId: string, at: { x: number; y: number }) => {
+        const placement = computeObjectPlacement(definitionId, at);
+        return placement ? placeObjectWithLinkage(definitionId, placement) : null;
+      },
       isReadOnly,
     };
     return () => {

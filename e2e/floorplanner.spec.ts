@@ -1052,9 +1052,11 @@ test.describe('Floor planner v2', () => {
 
     const finishOf = () =>
       page.evaluate(() => {
-        const o = window.__rfEditorDebug!.getShapes().find(
-          (s) => (s as { metadata?: { isUnifiedObject?: boolean } }).metadata?.isUnifiedObject
-        ) as unknown as { metadata?: { finishColor?: string } };
+        // The toilet this test placed, not one of the demo's own (its kitchen and bath have objects).
+        const o = window.__rfEditorDebug!.getShapes().find((s) => {
+          const m = (s as { metadata?: { isUnifiedObject?: boolean; demoFixture?: string } }).metadata;
+          return m?.isUnifiedObject && !m.demoFixture;
+        }) as unknown as { metadata?: { finishColor?: string } };
         return o?.metadata?.finishColor;
       });
     await expect.poll(finishOf).toBe('NCS S 3005-G80Y');
@@ -1146,7 +1148,8 @@ test.describe('Floor planner v2', () => {
   });
 
   test('free shapes: draw, group into one named object, then ungroup', async ({ page }) => {
-    await openDemoPlanner(page);
+    // Blank: select-all would take the demo's own furniture into the group.
+    await openDemoPlanner(page, { blank: true });
     const canvas = page.getByTestId('editor-v2-canvas');
     const box = (await canvas.boundingBox())!;
     const dragRect = async (x1: number, y1: number, x2: number, y2: number) => {

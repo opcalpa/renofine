@@ -98,3 +98,14 @@ test('zoomed out on a phone, no wall length is written across a room name', asyn
   });
   expect(clashes).toEqual([]);
 });
+
+test('the demo kitchen and bath show what goes where', async ({ page }) => {
+  await openDemoPlanner(page);
+  type Obj = { type: string; roomId?: string; metadata?: { unifiedObjectId?: string; demoFixture?: string } };
+  const fixture = () => page.evaluate(() => (window.__rfEditorDebug!.getShapes() as unknown as Obj[]).filter((s) => s.metadata?.demoFixture === 'kitchen-bath'));
+  await expect.poll(async () => (await fixture()).length).toBe(16);
+  const ids = (await fixture()).map((s) => s.metadata?.unifiedObjectId).filter(Boolean);
+  for (const id of ['base_cabinet', 'kitchen_sink', 'cooktop', 'refrigerator', 'double_outlet', 'plumbing_shower', 'plumbing_toilet', 'plumbing_floor_drain']) {
+    expect(ids, id).toContain(id);
+  }
+});
