@@ -6237,6 +6237,7 @@
       "tvOutlet": "TV Outlet",
       "ceilingLamp": "Ceiling Lamp",
       "wallLamp": "Wall Lamp",
+      "mirrorLight": "Mirror light",
       "downlight": "Downlight",
       "spotlight": "Spotlight",
       "spotTrack": "Spot Track",
@@ -6274,6 +6275,9 @@
       "rainShower": "Rain shower",
       "mirror": "Mirror",
       "mirrorLit": "Mirror with lighting",
+      "basinInset": "Inset basin",
+      "vanity": "Vanity with basin",
+      "vanityDouble": "Double vanity with two basins",
       "saunaBench": "Sauna bench"
     },
     "hvac": {

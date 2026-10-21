@@ -271,7 +271,9 @@ export function frontIsChoice(spec: GrammarSpec | undefined, { d: h }: GrammarDi
 /** The face a base cabinet gets: the user's pick, else drawers from 600 mm on the floor unless it keeps doors. */
 export function cabinetFront(spec: GrammarSpec | undefined, dims: GrammarDims, ctx: GrammarContext): CabinetFront {
   if (!frontIsChoice(spec, dims, ctx)) return 'doors';
-  return ctx.front ?? (ctx.bottomMM < 50 && dims.w >= DRAWERS_FROM && !ctx.keepsDoors ? 'drawers' : 'doors');
+  // A type can say its own face (a bathroom vanity is drawers, hung or not).
+  const own = spec?.kind === 'cabinet' ? spec.front : undefined;
+  return ctx.front ?? own ?? (ctx.bottomMM < 50 && dims.w >= DRAWERS_FROM && !ctx.keepsDoors ? 'drawers' : 'doors');
 }
 
 /** The rows a base cabinet's face has: the user's own, else its chip's. */

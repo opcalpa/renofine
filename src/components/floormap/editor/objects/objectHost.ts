@@ -97,6 +97,29 @@ export function builtInto(child: FloorMapShape, shapes: FloorMapShape[]): { host
   return { host, at };
 }
 
+const isInsetBasin = (s: FloorMapShape) => {
+  const g = getObjectDef(s)?.grammar;
+  return g?.kind === 'basin' && !!g.inset;
+};
+
+/** The host whose top an inset basin is set down into (resting on it, not in its body), with where it sits. */
+export function setIntoTop(child: FloorMapShape, shapes: FloorMapShape[]): { host: FloorMapShape; at: ObjectHost } | null {
+  const at = objectHostOf(child);
+  if (!at || !isInsetBasin(child)) return null;
+  const host = shapes.find((s) => s.id === at.id);
+  const hostH = host ? objectHeightMM(host) : null;
+  if (!host || !hostH || at.aboveMM < hostH - TOL_MM || at.aboveMM > hostH + RESTS_ON_MM) return null;
+  return { host, at };
+}
+
+/** The inset basins set into `host`'s top (the two in a double vanity). */
+export function basinsInTop(host: FloorMapShape, shapes: FloorMapShape[]): { child: FloorMapShape; at: ObjectHost }[] {
+  return objectChildren(host.id, shapes)
+    .map((child) => ({ child, set: setIntoTop(child, shapes) }))
+    .filter((c): c is { child: FloorMapShape; set: { host: FloorMapShape; at: ObjectHost } } => !!c.set)
+    .map(({ child, set }) => ({ child, at: set.at }));
+}
+
 /** `ids` plus everything hosted in them, at any depth (what a delete takes along). */
 export function withHostedDescendants(ids: Iterable<string>, shapes: FloorMapShape[]): Set<string> {
   const out = new Set(ids);
@@ -189,7 +212,7 @@ export function reachAboveMM(child: FloorMapShape, host: FloorMapShape): number 
   const c = getObjectDef(child)?.grammar;
   const h = getObjectDef(host)?.grammar;
   if (c?.kind === 'flushPlate' && h?.kind === 'toilet') return FLUSH_PLATE_REACH_MM;
-  if (c?.kind === 'light' && c.form === 'wall' && h?.kind === 'mirror') return LAMP_OVER_MIRROR_MM;
+  if (c?.kind === 'light' && (c.form === 'wall' || c.form === 'strip') && h?.kind === 'mirror') return LAMP_OVER_MIRROR_MM;
   return RESTS_ON_MM;
 }
 

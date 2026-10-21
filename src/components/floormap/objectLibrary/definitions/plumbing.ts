@@ -86,6 +86,8 @@ export const WALL_HUNG_TOILET: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 360, height: 320, depth: 540 },
   grammar: { kind: 'toilet', wallHung: true },
   mount: { wall: 100 },
+  // Its flush plate on the wall over it, 1 000 up, comes with it (and goes with it).
+  builtIn: { definitionId: 'plumbing_flush_plate', bottomMM: 900, atWall: true },
   tags: ['vägghängd', 'wc', 'toalett', 'toilet', 'wall hung', 'badrum', 'vvs'],
 });
 
@@ -169,7 +171,51 @@ export const LIT_MIRROR: UnifiedObjectDefinition = grammarObject({
   tags: ['spegel', 'belysning', 'led', 'mirror', 'lit mirror', 'badrum'],
 });
 
+// ─── The vanity and its basins (object-host-ceiling-and-bath step 2, Jossi's bathroom) ───
+
+/** Set down into a vanity's top: the bowl under the top, only the rim and the tap above it. */
+export const INSET_BASIN: UnifiedObjectDefinition = grammarObject({
+  id: 'plumbing_basin_inset',
+  name: 'Nedsänkt tvättställ',
+  nameKey: 'objects.plumbing.basinInset',
+  category: 'plumbing',
+  // The box is the room above the top the tap needs; the bowl goes down into the vanity.
+  dimensions: { width: 480, height: 200, depth: 380 },
+  grammar: { kind: 'basin', inset: true },
+  mount: { wall: 850 },
+  tags: ['tvättställ', 'nedsänkt', 'infällt', 'handfat', 'ts', 'kommod', 'inset basin', 'badrum', 'vvs'],
+});
+
+/** A wall-hung vanity with drawers, its basin already set into the top (top at 850). */
+export const VANITY: UnifiedObjectDefinition = grammarObject({
+  id: 'plumbing_vanity',
+  name: 'Kommod med tvättställ',
+  nameKey: 'objects.plumbing.vanity',
+  category: 'plumbing',
+  dimensions: { width: 600, height: 450, depth: 460 },
+  grammar: { kind: 'cabinet', front: 'drawers' },
+  mount: { wall: 400 },
+  builtIn: { definitionId: 'plumbing_basin_inset', bottomMM: 450, frontSetbackMM: 40 },
+  tags: ['kommod', 'badrumskommod', 'tvättställsskåp', 'tvättställ', 'handfat', 'vanity', 'badrum', 'vvs'],
+});
+
+/** The double vanity: two basins in one top, one over each half. */
+export const VANITY_DOUBLE: UnifiedObjectDefinition = grammarObject({
+  id: 'plumbing_vanity_double',
+  name: 'Dubbel kommod med två tvättställ',
+  nameKey: 'objects.plumbing.vanityDouble',
+  category: 'plumbing',
+  dimensions: { width: 1200, height: 450, depth: 460 },
+  grammar: { kind: 'cabinet', front: 'drawers' },
+  mount: { wall: 400 },
+  builtIn: { definitionId: 'plumbing_basin_inset', bottomMM: 450, count: 2, frontSetbackMM: 40 },
+  tags: ['kommod', 'dubbel', 'dubbelkommod', 'två tvättställ', 'badrumskommod', 'tvättställ', 'vanity', 'double vanity', 'badrum', 'vvs'],
+});
+
 export const PLUMBING_OBJECTS: UnifiedObjectDefinition[] = [
+  VANITY,
+  VANITY_DOUBLE,
+  INSET_BASIN,
   TOILET,
   WALL_HUNG_TOILET,
   FLUSH_PLATE,

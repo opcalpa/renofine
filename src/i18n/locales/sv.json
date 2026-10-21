@@ -6237,6 +6237,7 @@
       "tvOutlet": "TV-uttag",
       "ceilingLamp": "Taklampa",
       "wallLamp": "Vägglampa",
+      "mirrorLight": "Spegellampa",
       "downlight": "Downlight",
       "spotlight": "Spot",
       "spotTrack": "Spotskena",
@@ -6274,6 +6275,9 @@
       "rainShower": "Takdusch",
       "mirror": "Spegel",
       "mirrorLit": "Spegel med belysning",
+      "basinInset": "Nedsänkt tvättställ",
+      "vanity": "Kommod med tvättställ",
+      "vanityDouble": "Dubbel kommod med två tvättställ",
       "saunaBench": "Bastulave"
     },
     "hvac": {

@@ -106,16 +106,31 @@ export function fitIntoHousing(
   };
 }
 
-/** Where `def` sits in `unit`: centred across it, its front flush with the unit's, its underside at `bottomMM`. */
-function relInUnit(unit: FloorMapShape, def: UnifiedObjectDefinition, bottomMM: number): Rel {
+interface InUnit {
+  /** Centre along the unit, mm from its left end; default its middle. */
+  centreMM?: number;
+  /** From the unit's front, mm (0 = flush with it). */
+  setbackMM?: number;
+  /** At the wall behind the unit instead of at its front. */
+  atWall?: boolean;
+}
+
+/**
+ * Where `def` sits in `unit`: centred across it (or at `centreMM` along it),
+ * its front flush with the unit's (or set back, or at the wall), its underside
+ * at `bottomMM`.
+ */
+function relInUnit(unit: FloorMapShape, def: UnifiedObjectDefinition, bottomMM: number, at: InUnit = {}): Rel {
   const r = unit.wallRelative!;
   const { width, height, depth } = def.dimensions;
   const unitDepth = r.depth ?? depth;
   // On the room's side of the wall the offset is the back (at the wall face); on the other, the front.
-  const perpendicularOffset = (r.perpendicularOffset ?? 0) >= 0 ? r.perpendicularOffset + unitDepth - depth : r.perpendicularOffset;
+  const roomSide = (r.perpendicularOffset ?? 0) >= 0;
+  const fromBack = at.atWall ? 0 : Math.max(0, unitDepth - depth - (at.setbackMM ?? 0));
+  const perpendicularOffset = roomSide ? r.perpendicularOffset + fromBack : r.perpendicularOffset + unitDepth - depth - fromBack;
   return {
     wallId: r.wallId,
-    distanceFromWallStart: r.distanceFromWallStart + (r.width - width) / 2,
+    distanceFromWallStart: r.distanceFromWallStart + (at.centreMM ?? r.width / 2) - width / 2,
     perpendicularOffset,
     elevationBottom: bottomMM,
     width,
@@ -196,12 +211,21 @@ export function buildBuiltInPatches(patches: Patch[], shapes: FloorMapShape[]): 
     if (!def || !wall) continue;
     const holds = shapes.some((s) => s.metadata?.unifiedObjectId === want.definitionId && (s.metadata?.host as { id?: string } | undefined)?.id === unit.id);
     if (holds) continue;
-    const rel = relInUnit(unit, def, (unit.wallRelative!.elevationBottom ?? 0) + want.bottomMM);
-    const at = worldFromWallRelative(rel, wall);
-    if (!at) continue;
-    const child = buildObjectShape(def, at.center, at.rotation, unit.planId, rel, (unit.zIndex ?? 0) + 1);
-    if (unit.roomId) child.roomId = unit.roomId;
-    out.push({ op: 'add', shape: child });
+    // Two basins in a double vanity: one over the middle of each half.
+    const n = Math.max(1, Math.round(want.count ?? 1));
+    const unitW = unit.wallRelative!.width;
+    for (let i = 0; i < n; i++) {
+      const rel = relInUnit(unit, def, (unit.wallRelative!.elevationBottom ?? 0) + want.bottomMM, {
+        centreMM: (unitW * (i + 0.5)) / n,
+        setbackMM: want.frontSetbackMM,
+        atWall: want.atWall,
+      });
+      const at = worldFromWallRelative(rel, wall);
+      if (!at) continue;
+      const child = buildObjectShape(def, at.center, at.rotation, unit.planId, rel, (unit.zIndex ?? 0) + 1);
+      if (unit.roomId) child.roomId = unit.roomId;
+      out.push({ op: 'add', shape: child });
+    }
   }
   return out;
 }

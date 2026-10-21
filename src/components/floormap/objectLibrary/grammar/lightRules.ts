@@ -44,6 +44,12 @@ export function lightPlan(spec: LightSpec, { w, d }: GrammarDims, ctx: GrammarCo
       for (let i = 0; i < n; i++) out.push(ring((w * (i + 0.5)) / n, cy, head));
       return out;
     }
+    case 'strip':
+      // The bar along the wall, its diffuser toward the room.
+      return [
+        { t: 'rect', x: 0, y: 0, w, h: d, r: Math.min(10, d * 0.2), line: 'hair' },
+        seg(w * 0.04, d * 0.7, w * 0.96, d * 0.7),
+      ];
     case 'wall':
       // The back plate on the wall and the shade standing out from it.
       return [
@@ -94,6 +100,12 @@ export function lightElevation(spec: LightSpec, { w, d: h }: GrammarDims, ctx: G
       }
       return out;
     }
+    case 'strip':
+      // A light bar seen from the room: the bar and the lit line along it.
+      return [
+        { t: 'rect', x: 0, y: 0, w, h, r: Math.min(h / 2, 12), line: 'outline', fill: 'paper' },
+        seg(w * 0.05, h * 0.65, w * 0.95, h * 0.65),
+      ];
     case 'wall': {
       const plateW = Math.min(w * 0.5, 80);
       return [

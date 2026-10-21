@@ -16,6 +16,17 @@ export const isBathSpec = (spec: GrammarSpec): spec is BathSpec => (BATH_KINDS a
 /** Rungs on a towel rail: one per ~120 mm, never fewer than three. */
 export const rungsFor = (h: number) => Math.max(3, Math.round(h / 120));
 
+/**
+ * A basin's bowl seen from above, mm from its top-left (y = 0 the wall): the
+ * plan draws it, 3D sinks it, so the two cannot disagree. `back` is the deck
+ * behind the bowl where the tap stands.
+ */
+export function basinBowl({ w, d }: GrammarDims): { x: number; y: number; rx: number; ry: number; back: number } {
+  const back = Math.min(90, d * 0.2);
+  const ry = (d - back) * 0.4;
+  return { x: w / 2, y: back + ry + (d - back) * 0.06, rx: w * 0.36, ry, back };
+}
+
 /** A tap rising from y = 0 (the object's top) and turning out over it. */
 const tap = (x: number, rise: number, reach: number): Prim => ({
   t: 'poly', pts: [x, 0, x, -rise, x + reach, -rise, x + reach, -rise + Math.min(30, rise * 0.3)], line: 'outline',
@@ -48,13 +59,13 @@ export function bathPlan(spec: BathSpec, { w, d }: GrammarDims): Prim[] {
       ];
     }
     case 'basin': {
-      const back = Math.min(90, d * 0.2);
-      const ry = (d - back) * 0.4;
+      const bowl = basinBowl({ w, d });
       return [
-        box(w, d, { r: Math.min(60, w * 0.12, d * 0.15) }),
-        { t: 'ellipse', x: w / 2, y: back + ry + (d - back) * 0.06, rx: w * 0.36, ry, line: 'hair', fill: 'paper' },
-        { t: 'circle', x: w / 2, y: back + ry * 1.15, r: Math.min(18, w * 0.03), line: 'hair' },
-        { t: 'circle', x: w / 2, y: back / 2, r: Math.min(16, back * 0.3), line: 'hair' },
+        // Set into a top: its rim is a thin ring, square to the top it lies in.
+        box(w, d, { r: spec.inset ? Math.min(20, w * 0.05) : Math.min(60, w * 0.12, d * 0.15) }),
+        { t: 'ellipse', x: bowl.x, y: bowl.y, rx: bowl.rx, ry: bowl.ry, line: 'hair', fill: 'paper' },
+        { t: 'circle', x: w / 2, y: bowl.back + bowl.ry * 1.15, r: Math.min(18, w * 0.03), line: 'hair' },
+        { t: 'circle', x: w / 2, y: bowl.back / 2, r: Math.min(16, bowl.back * 0.3), line: 'hair' },
       ];
     }
     case 'bathtub': {
@@ -162,6 +173,14 @@ export function bathElevation(spec: BathSpec, { w, d: h }: GrammarDims): Prim[] 
       ];
     }
     case 'basin': {
+      if (spec.inset) {
+        // Down in the vanity's top: only its rim shows on the top, the tap rising behind it.
+        const rimH = Math.min(10, h * 0.1);
+        return [
+          box(w, rimH, { y: h - rimH, fill: 'paper' }),
+          tap(w / 2, Math.min(160, (h - rimH) * 0.85), Math.min(110, w * 0.2)),
+        ].map((p) => (p.t === 'poly' ? { ...p, pts: p.pts.map((v, i) => (i % 2 ? v + h - rimH : v)) } : p));
+      }
       const rim = Math.min(30, h * 0.2);
       return [
         {

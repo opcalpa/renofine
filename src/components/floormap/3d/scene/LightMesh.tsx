@@ -45,6 +45,19 @@ export function LightMesh({ object, form, ceilingMM, isSelected, common }: Props
   const drop = object.grammarCtx?.pendantMM ?? 0;
   const rotation: [number, number, number] = [0, (-rotationDeg * Math.PI) / 180, 0];
 
+  if (form === 'strip') {
+    // A light bar on the wall (over a mirror): the bar, its lit face toward the room, on a thin back plate.
+    return (
+      <group {...common} position={[centerX, bottom + h / 2, centerY]} rotation={rotation}>
+        <Part position={[0, 0, -d / 2 + 4]} ink={ink}>
+          <boxGeometry args={[w * 0.9, h * 0.6, 8]} />
+        </Part>
+        <Part position={[0, 0, 4]} glow ink={ink}>
+          <boxGeometry args={[w, h, d - 8]} />
+        </Part>
+      </group>
+    );
+  }
   if (form === 'wall') {
     return (
       <group {...common} position={[centerX, bottom + h / 2, centerY]} rotation={rotation}>

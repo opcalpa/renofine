@@ -133,7 +133,16 @@ export interface UnifiedObjectDefinition {
    * cabinet for a microwave): placing it, or turning a unit into it, puts that
    * appliance in, `bottomMM` above the unit's underside.
    */
-  builtIn?: { definitionId: string; bottomMM: number };
+  builtIn?: {
+    definitionId: string;
+    bottomMM: number;
+    /** How many, spread evenly along the unit (two basins in a double vanity). Default one, centred. */
+    count?: number;
+    /** Set back this far from the unit's front, mm (a basin in a top). Default flush with the front. */
+    frontSetbackMM?: number;
+    /** At the wall behind the unit instead of at its front (the flush plate over a WC). */
+    atWall?: boolean;
+  };
 
   // === BEHAVIOR ===
   /** Wall attachment behavior */

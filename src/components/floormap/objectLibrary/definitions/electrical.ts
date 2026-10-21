@@ -849,6 +849,21 @@ export const SPOT_TRACK: UnifiedObjectDefinition = {
   tags: ['el', 'belysning', 'spotskena', 'skena', 'track', 'spotlights', 'lampa', 'armatur'],
 };
 
+/** A light bar over the mirror (Jossi's bathroom): hung over or on a mirror it is the mirror's (objectHost.ts). */
+export const MIRROR_LIGHT: UnifiedObjectDefinition = {
+  id: 'mirror_light',
+  name: 'Spegellampa',
+  nameKey: 'objects.electrical.mirrorLight',
+  category: 'electrical',
+  electrical: { symbol: 'wallLamp' },
+  grammar: { kind: 'light', form: 'strip' },
+  dimensions: { width: 600, height: 50, depth: 80 },
+  floorPlanSymbol: lampFace('M4,34 H76 V46 H4 Z'),
+  elevationSymbol: lampFace('M4,30 H76 V50 H4 Z M8,43 H72'),
+  wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 1950, side: 'interior', canFlip: false, canRotate: false },
+  tags: ['el', 'belysning', 'spegellampa', 'spegelbelysning', 'led-list', 'ledlist', 'list', 'badrum', 'spegel', 'mirror light', 'armatur'],
+};
+
 /** A pendant over the table or the island: its shade at real size, hung on its cord (Pendellängd). */
 export const PENDANT_LAMP: UnifiedObjectDefinition = {
   id: 'pendant_lamp',
@@ -878,6 +893,7 @@ export const ELECTRICAL_OBJECTS: UnifiedObjectDefinition[] = [
   CEILING_LAMP,
   PENDANT_LAMP,
   WALL_LAMP,
+  MIRROR_LIGHT,
   DOWNLIGHT,
   SPOTLIGHT,
   SPOT_TRACK,
