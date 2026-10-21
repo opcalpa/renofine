@@ -27,7 +27,7 @@ export const GrammarSvg: React.FC<{ prims: Prim[]; w: number; h: number; classNa
     >
       {prims.map((p, i) => {
         // Thumbnails stay line drawings: a material's look needs the real size to read.
-        if (p.t === 'pattern') return null;
+        if (p.t === 'pattern' || p.t === 'note') return null;
         if (p.t === 'code') {
           return (
             <text

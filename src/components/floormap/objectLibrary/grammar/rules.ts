@@ -20,6 +20,7 @@ import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
 import type { BoxMaterial, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
 import { macroRows, resolveRows } from './frontRows';
+import { boardHolePrims, type BoardHole, type BoardMount } from '../boards';
 
 /** Standard plinth height; a cabinet's own `plinthMM` overrides it (0 = legs, no plinth). */
 export const PLINTH_MM = 150;
@@ -67,6 +68,8 @@ export interface GrammarContext {
    * frame: mm from the left and from the top. The front is drawn around them.
    */
   cutouts?: Cutout[];
+  /** A board's holes and how it lies (boards.ts): drawn through the face each view sees. */
+  board?: { mount: BoardMount; holes: BoardHole[] };
 }
 
 export interface Cutout {
@@ -88,9 +91,12 @@ export const hasDoors = (spec?: GrammarSpec) =>
   spec?.kind === 'cabinet' || spec?.kind === 'wardrobe' || (spec?.kind === 'appliance' && spec.front === 'panel');
 
 /** A box in its material: the outline first, then the material's look over it (plain materials have none). */
-function materialBox(w: number, h: number, ctx: GrammarContext): Prim[] {
+function materialBox(w: number, h: number, ctx: GrammarContext, view: 'plan' | 'elevation'): Prim[] {
   const look = slabLookOf(ctx.material);
-  return look === 'plain' ? [box(w, h)] : [box(w, h), { t: 'pattern', x: 0, y: 0, w, h, look }];
+  const out: Prim[] = look === 'plain' ? [box(w, h)] : [box(w, h), { t: 'pattern', x: 0, y: 0, w, h, look }];
+  // A board's holes and cut-outs (boards.ts), over its look so they read through it.
+  if (ctx.board) out.push(...boardHolePrims(ctx.board.holes, ctx.board.mount, view, { w, h }));
+  return out;
 }
 
 // ─── Plan ────────────────────────────────────────────────────────────────
@@ -117,6 +123,8 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
     const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h: d, line: 'hidden' }];
     if (spec.kind === 'hood') out.push(seg(0, 0, w, d, 'hidden'), seg(w, 0, 0, d, 'hidden'));
     if ('code' in spec && spec.code) out.push({ t: 'code', x: w / 2, y: d / 2, code: spec.code });
+    // A shelf's hole for a cable: dashed like the shelf it is in.
+    if (spec.kind === 'box' && ctx.board) out.push(...boardHolePrims(ctx.board.holes, ctx.board.mount, 'plan', { w, h: d }, { hidden: true }));
     return out;
   }
   switch (spec.kind) {
@@ -166,7 +174,7 @@ function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarCont
       return out;
     }
     case 'box':
-      return materialBox(w, d, ctx);
+      return materialBox(w, d, ctx, 'plan');
     case 'light':
       return lightPlan(spec, { w, d }, ctx);
     default:
@@ -452,7 +460,7 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       ];
     }
     case 'box':
-      return materialBox(w, h, ctx);
+      return materialBox(w, h, ctx, 'elevation');
     case 'light':
       return lightElevation(spec, { w, d: h }, ctx);
     default:

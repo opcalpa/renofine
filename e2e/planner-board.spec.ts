@@ -62,3 +62,55 @@ test('biblioteket: Platsbyggt med Skiva, Skiva rita formen och Hylla', async ({ 
   });
   expect(def.name).toBe('Hylla');
 });
+
+// Konva text on every stage: the wall view writes a hole's size beside it.
+const konvaTexts = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => {
+    type N = { getClassName: () => string; attrs: { text?: string } };
+    const out: string[] = [];
+    for (const st of (window as unknown as { Konva: { stages: { find: (f: (n: N) => boolean) => N[] }[] } }).Konva.stages) {
+      for (const n of st.find((n) => n.getClassName() === 'Text')) if (n.attrs.text) out.push(n.attrs.text);
+    }
+    return out;
+  });
+
+test('hålet ritas: en skiva på kant mot väggen visar sitt runda hål med mått i väggvyn', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await page.evaluate(() => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    return { x: (r.width / 2 - v.panX) / v.zoom, y: (r.height / 2 - v.panY) / v.zoom };
+  });
+  await page.evaluate((c) => {
+    window.__rfEditorDebug!.execute('wall.draw', {
+      points: [{ x: c.x - 250, y: c.y - 200 }, { x: c.x + 250, y: c.y - 200 }, { x: c.x + 250, y: c.y + 200 }, { x: c.x - 250, y: c.y + 200 }, { x: c.x - 250, y: c.y - 200 }],
+      thicknessMM: 120,
+    });
+  }, c);
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Förråd');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+
+  // A board against the north wall, stood on edge, with a round hole from the panel.
+  const id = await page.evaluate((c) => (window.__rfEditorDebug!.execute('object.place', { definitionId: 'custom_box', center: { x: c.x, y: c.y - 190 } }) as { id: string }).id, c);
+  await page.keyboard.press('Escape');
+  await page.evaluate((id) => window.__rfEditorDebug!.getUi().setObjectDetailsId(id), id);
+  await page.getByTestId('board-mount-edge').click();
+  await page.getByTestId('row-board-holes-toggle').click();
+  await page.getByTestId('board-hole-add-circle').click();
+  await expect.poll(() => page.evaluate((id) => (window.__rfEditorDebug!.getShapes().find((s) => s.id === id)!.metadata as { boardHoles?: unknown[] }).boardHoles?.length ?? 0, id)).toBe(1);
+  await page.evaluate(() => window.__rfEditorDebug!.getUi().setObjectDetailsId(null));
+
+  // The north wall's view: the hole is drawn on the board's front, its size beside it.
+  const onNorth = await page.evaluate((c) => {
+    const v = window.__rfEditorDebug!.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+    return { x: r.left + (c.x - 180) * v.zoom + v.panX, y: r.top + (c.y - 200) * v.zoom + v.panY };
+  }, c);
+  await page.mouse.dblclick(onNorth.x, onNorth.y);
+  await page.getByTestId('wall-details-show-elevation').click();
+  await expect(page.locator('[data-elevation-objects]')).toBeVisible();
+  await expect.poll(() => konvaTexts(page)).toContain('ø60');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/board-hole-elevation.png` });
+});

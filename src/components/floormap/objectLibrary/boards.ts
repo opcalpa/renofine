@@ -10,6 +10,7 @@
 
 import type { FloorMapShape } from '../types';
 import type { SlabMaterial } from '../canvas/utils/slabMaterials';
+import type { LineWeight, Prim } from './grammar/types';
 
 /** The library entries that are boards: placed, drawn, or a shelf on the wall. */
 export const BOARD_IDS: readonly string[] = ['custom_box', 'board_shelf'];
@@ -64,7 +65,11 @@ export function sizeForBoard(mount: BoardMount, b: Partial<BoardMeasures>): { wi
     : { width: b.lengthMM, depth: b.widthMM, height: b.thicknessMM };
 }
 
-/** A hole or cut-out in the board's face, mm from its left end and its top (or back) edge. */
+/**
+ * A hole or cut-out through the board, its middle measured on the board's face:
+ * from the left end, and from the edge nearest you (a board lying or a shelf:
+ * its front edge; a board on edge: its top edge).
+ */
 export interface BoardHole {
   shape: 'rect' | 'circle';
   xMM: number;
@@ -90,4 +95,101 @@ export function boardCutLine(
   const parts = [`1 × ${mm(b.lengthMM)} × ${mm(b.widthMM)} × ${mm(b.thicknessMM)} mm`];
   if (material) parts.push(words.material(material));
   return [parts.join(' '), ...holes.map(words.hole)].join(' · ');
+}
+
+type Pt = { x: number; y: number };
+
+/**
+ * The face the holes go through: a board lying (or a shelf) shows it to the
+ * plan, a board on edge to the wall view. The other view sees the board's
+ * thin edge, and a hole only as where it runs.
+ */
+export type BoardFace = 'plan' | 'front';
+export const boardFaceOf = (mount: BoardMount): BoardFace => (mount === 'edge' ? 'front' : 'plan');
+
+/** The face's box in the frame it is drawn in (y down): the plan's footprint, or the front seen from the room. */
+export interface FaceBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** A hole's middle in the face's frame: a lying board's nearest edge is its front, the bottom of the plan box. */
+export function holeCentre(hole: BoardHole, face: BoardFace, box: FaceBox): Pt {
+  return { x: box.x + hole.xMM, y: face === 'plan' ? box.y + box.h - hole.yMM : box.y + hole.yMM };
+}
+
+const holeSize = (h: BoardHole) => ({ w: h.wMM, h: h.shape === 'circle' ? h.wMM : (h.hMM ?? h.wMM) });
+
+/** The holes wholly inside the face, a hair to spare: one past the edge is a notch, not a hole. */
+export function holesInside(holes: BoardHole[], face: BoardFace, box: FaceBox): BoardHole[] {
+  const m = 1;
+  return holes.filter((h) => {
+    const c = holeCentre(h, face, box);
+    const s = holeSize(h);
+    return c.x - s.w / 2 >= box.x + m && c.x + s.w / 2 <= box.x + box.w - m && c.y - s.h / 2 >= box.y + m && c.y + s.h / 2 <= box.y + box.h - m;
+  });
+}
+
+/** The hole's outline in the face's frame (a circle as `segments` points), to cut through a solid. */
+export function holeOutline(hole: BoardHole, face: BoardFace, box: FaceBox, segments = 32): Pt[] {
+  const c = holeCentre(hole, face, box);
+  const s = holeSize(hole);
+  if (hole.shape === 'circle') {
+    return Array.from({ length: segments }, (_, k) => ({
+      x: c.x + (s.w / 2) * Math.cos((2 * Math.PI * k) / segments),
+      y: c.y + (s.h / 2) * Math.sin((2 * Math.PI * k) / segments),
+    }));
+  }
+  return [
+    { x: c.x - s.w / 2, y: c.y - s.h / 2 },
+    { x: c.x + s.w / 2, y: c.y - s.h / 2 },
+    { x: c.x + s.w / 2, y: c.y + s.h / 2 },
+    { x: c.x - s.w / 2, y: c.y + s.h / 2 },
+  ];
+}
+
+const mmText = (v: number) => Math.round(v).toLocaleString('sv-SE');
+/** What the wall view writes beside a hole: ø68, or 150 × 80. */
+export const holeNote = (h: BoardHole) => (h.shape === 'circle' ? `ø${mmText(h.wMM)}` : `${mmText(h.wMM)} × ${mmText(h.hMM ?? h.wMM)}`);
+
+/**
+ * The holes as the grammar draws them in one view of the board's box (`w` × `h` mm, y down).
+ * Through the face the view looks at: each hole's outline in a hairline (dashed when the
+ * board lies above the plan's cut) and, in the wall view, its size written beside it. Seen on
+ * the board's edge: two dashed lines where the hole runs. No fills: a hole is the board's absence.
+ */
+export function boardHolePrims(
+  holes: BoardHole[],
+  mount: BoardMount,
+  view: 'plan' | 'elevation',
+  box: { w: number; h: number },
+  opts: { hidden?: boolean } = {}
+): Prim[] {
+  if (!holes.length) return [];
+  const face = boardFaceOf(mount);
+  const faceBox = { x: 0, y: 0, w: box.w, h: box.h };
+  const line: LineWeight = opts.hidden ? 'hidden' : 'hair';
+  const out: Prim[] = [];
+  if ((face === 'plan') === (view === 'plan')) {
+    for (const hole of holesInside(holes, face, faceBox)) {
+      const c = holeCentre(hole, face, faceBox);
+      const s = holeSize(hole);
+      out.push(
+        hole.shape === 'circle'
+          ? { t: 'circle', x: c.x, y: c.y, r: s.w / 2, line }
+          : { t: 'rect', x: c.x - s.w / 2, y: c.y - s.h / 2, w: s.w, h: s.h, line }
+      );
+      if (view === 'elevation') out.push({ t: 'note', x: c.x + s.w / 2, y: c.y, text: holeNote(hole) });
+    }
+    return out;
+  }
+  for (const hole of holes) {
+    const s = holeSize(hole);
+    const x0 = hole.xMM - s.w / 2, x1 = hole.xMM + s.w / 2;
+    if (x0 < 1 || x1 > box.w - 1) continue;
+    out.push({ t: 'poly', pts: [x0, 0, x0, box.h], line: 'hidden' }, { t: 'poly', pts: [x1, 0, x1, box.h], line: 'hidden' });
+  }
+  return out;
 }

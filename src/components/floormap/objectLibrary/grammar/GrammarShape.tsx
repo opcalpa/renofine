@@ -104,6 +104,22 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
             />
           );
         }
+        if (p.t === 'note') {
+          // A measure beside what it measures, small and grey like the plan's dimension text.
+          const noteMm = OBJECT_STYLE.noteFontPx * px;
+          return (
+            <Text
+              key={i}
+              x={p.x + noteMm * 0.5}
+              y={p.y}
+              offsetY={noteMm / 2}
+              text={p.text}
+              fontSize={noteMm}
+              fill={OBJECT_STYLE.noteInk}
+              perfectDrawEnabled={false}
+            />
+          );
+        }
         const stroke = muted && p.line !== 'hidden' ? PHASE_STYLE.existingInk : lineInk(p.line);
         const demolish = phase === 'demolish';
         const common = {

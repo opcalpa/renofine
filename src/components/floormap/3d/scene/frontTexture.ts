@@ -55,6 +55,7 @@ export function frontTexture(
       g.restore();
       continue;
     }
+    if (p.t === 'note') continue;
     const d = primPath(p);
     if (!d) continue;
     const path = new Path2D(d);

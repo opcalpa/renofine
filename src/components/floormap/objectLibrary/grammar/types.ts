@@ -160,5 +160,7 @@ export type Prim =
   | { t: 'circle'; x: number; y: number; r: number; line: LineWeight; fill?: Fill }
   | { t: 'ellipse'; x: number; y: number; rx: number; ry: number; line: LineWeight; fill?: Fill }
   | { t: 'code'; x: number; y: number; code: ObjectCode }
+  /** A measure written beside what it measures (a board's hole: "ø68"), left-aligned at x, centred on y; wall view only. */
+  | { t: 'note'; x: number; y: number; text: string }
   /** A material's look (veins, speckles, grain) over a w × h area; `l` runs along w. */
   | { t: 'pattern'; x: number; y: number; w: number; h: number; look: SlabLook };

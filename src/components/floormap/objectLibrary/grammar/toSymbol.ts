@@ -34,6 +34,7 @@ export function primPath(p: Prim): string | null {
       return p.closed ? `${d} z` : d;
     }
     case 'code':
+    case 'note':
     case 'pattern':
       return null;
   }
@@ -52,7 +53,7 @@ export function primsToSymbol(prims: Prim[], w: number, h: number): SVGSymbol {
   const paths: SVGSymbol['paths'] = [];
   for (const p of prims) {
     const d = primPath(p);
-    if (!d || p.t === 'code' || p.t === 'pattern') continue;
+    if (!d || p.t === 'code' || p.t === 'note' || p.t === 'pattern') continue;
     paths.push({
       d,
       fill: fillColor(p.fill) ?? 'none',
