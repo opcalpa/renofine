@@ -18,6 +18,7 @@ interface FloorMeshProps {
   room: FloorMapShape;
   isSelected?: boolean;
   onClick?: () => void;
+  onDoubleClick?: () => void;
 }
 
 /** Texture pixels per mm, and the largest side a texture may have. */
@@ -60,7 +61,7 @@ function floorTexture(points: { x: number; y: number }[], pattern: FloorPattern,
   return texture;
 }
 
-export function FloorMesh({ room, isSelected, onClick }: FloorMeshProps) {
+export function FloorMesh({ room, isSelected, onClick, onDoubleClick }: FloorMeshProps) {
   // Get polygon coordinates (already converted to mm)
   const coords = room.coordinates as PolygonCoordinates;
 
@@ -116,6 +117,11 @@ export function FloorMesh({ room, isSelected, onClick }: FloorMeshProps) {
         onClick={(e) => {
           e.stopPropagation();
           if (!wasDrag(e)) onClick?.();
+        }}
+        onDoubleClick={(e) => {
+          if (!onDoubleClick) return;
+          e.stopPropagation();
+          if (!wasDrag(e)) onDoubleClick();
         }}
         receiveShadow
       >

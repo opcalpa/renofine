@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftRight, Blocks, Footprints, Maximize2, Orbit, Redo2, Undo2 } from 'lucide-react';
+import { ArrowLeftRight, Blocks, Footprints, Maximize2, Orbit, Redo2, PanelTop, Undo2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { ObjectLibraryPanel } from '../objectLibrary/ObjectLibraryPanel';
@@ -27,9 +27,12 @@ interface ThreeDToolbarProps {
   readOnly: boolean;
   placingId: string | null;
   onPlace: (definitionId: string | null) => void;
+  /** "Visa tak": orbiting, the ceilings are hidden unless this is on. */
+  showCeiling: boolean;
+  onToggleCeiling: () => void;
 }
 
-export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placingId, onPlace }: ThreeDToolbarProps) {
+export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placingId, onPlace, showCeiling, onToggleCeiling }: ThreeDToolbarProps) {
   const { t } = useTranslation();
   const invertDrag = useInvertDrag((s) => s.inverted);
   const toggleInvertDrag = useInvertDrag((s) => s.toggle);
@@ -78,6 +81,19 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
             <ArrowLeftRight className="h-3.5 w-3.5" />
             {t('floormap.3dInvertDrag')}
           </button>
+          {mode === 'orbit' && (
+            <button
+              type="button"
+              data-testid="3d-show-ceiling"
+              aria-pressed={showCeiling}
+              title={t('floormap.3dShowCeilingHint', 'Lägg taket på rummen. Uppifrån skymmer det allt; när du går runt syns taket alltid.')}
+              onClick={onToggleCeiling}
+              className={cn(BUTTON, 'ml-1', showCeiling && 'border-foreground/40 bg-muted')}
+            >
+              <PanelTop className="h-3.5 w-3.5" />
+              {t('floormap.3dShowCeiling', 'Visa tak')}
+            </button>
+          )}
           {!readOnly && (
             <>
               <span className="mx-1 h-5 w-px bg-border" aria-hidden />
