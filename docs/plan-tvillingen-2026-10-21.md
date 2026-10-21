@@ -73,12 +73,19 @@ gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, p
 **Våg 4:** rumsbladet · export med ritningshuvud · mängdning med firmans pris · planversioner. Först då "det som
 kommer ut".
 
-## Väntar på Carl (beslut som inte får gissas i kod)
+## Carls beslut 21 okt kväll (på de fem frågorna)
 
-1. **Vyväljarens namn:** Plan · Vägg · 3D (förslaget) och om "Vägg" ska finnas utan valt rum.
-2. **Rummets meny:** Väggvy · 3D · Gå runt i panelens huvud eller som egen rad.
-3. **3D-ljuset, taket och fronterna:** känns det som ett rum? (`carl-review-3d-light-and-fronts`, jämförelsen i
-   `Design/Granskning/2026-10-13-3d-dagsljus-tak/jamfor.html`).
-4. **Sockeln:** ska skåpen lyftas med sockeln (bänkskivans höjd ändras) eller ligga inom skåpets höjd som nu?
-5. **M-tangenten:** M = flytta och Shift+M = mät, eller som i dag (M = mät)?
-6. Efter varje våg: skärmbilderna i `Design/Granskning/2026-10-21-*/` ("gör inget fult" döms i bild).
+1. **Vyväljaren: Plan · Vägg · 3D**, alltid synliga. "Vägg" utan valt rum går till senast visade vägg, annars
+   säger den "peka på ett rum". "Gå runt" är ett kameraläge inne i 3D, inte en fjärde vy.
+2. **Rummets vyer samlas på ETT ställe:** högerklick på ett rum ger Väggvy · 3D · Gå runt för det rummet, och
+   vyväljaren följer markerat rum (Vägg = rummets första vägg, 3D = kameran mot rummet). Inga extra knappar i
+   panelens huvud.
+3. **3D-ljuset är parkerat i nuvarande form.** Carl: "ljus är en extrem nice to have som kanske endast behövs om
+   man renderar". Bygget och funktionerna först; inget mer ljusarbete, inget tas bort.
+4. **Sockeln ligger under skåpet** (9,9 fall av 10): skåpkroppen står PÅ sockeln, så sockelhöjden ändrar
+   bänkskivans höjd. Befintliga ritningar behåller sin totalhöjd (870 = 720 kropp + 150 sockel).
+5. **Kortkommandon = branschstandard** (SketchUp/Revit/AutoCAD, intuitivt för proffs och nybörjare): **M = flytta**
+   (markera och dra), **T = mät** (SketchUp:s måttband), kortkommandodialogen och tooltips visar dem.
+
+## Väntar på Carl
+- Efter varje våg: skärmbilderna i `Design/Granskning/2026-10-21-*/` ("gör inget fult" döms i bild).

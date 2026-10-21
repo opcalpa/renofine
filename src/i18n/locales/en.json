@@ -3587,7 +3587,13 @@
       "hint": "Everything you draw saves by itself.",
       "failedHint": "The drawing could not be saved. We try again every ten seconds; keep the tab open until it says Saved."
     },
-    "phoneView": "Drag to move, pinch to zoom, tap something for details. Drawing is done on a computer."
+    "phoneView": "Drag to move, pinch to zoom, tap something for details. Drawing is done on a computer.",
+    "viewPlan": "Plan",
+    "viewWall": "Wall",
+    "viewPlanHint": "See the plan from above",
+    "viewWallHint": "See a wall straight on, as in a wall drawing",
+    "view3dHint": "See the rooms in 3D",
+    "viewWallNeedsTarget": "Tap a room or a wall in the plan first, then Wall shows it straight on"
   },
   "canvas": {
     "settings": "Drawing Settings",

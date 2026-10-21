@@ -661,13 +661,14 @@ test.describe('Floor planner v2', () => {
     expect(await count()).toBe(drawn);
   });
 
-  test('v2 top bar has no elevation tab and the zoom cluster zooms', async ({ page }) => {
+  test('v2 top bar names the three views and the zoom cluster zooms', async ({ page }) => {
     await openDemoPlanner(page);
 
-    // Segment control: 2D + 3D only — elevation is contextual (per wall) in v2
-    await expect(page.getByRole('button', { name: '2D' })).toBeVisible();
-    await expect(page.getByRole('button', { name: '3D' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Väggvy', exact: true })).toHaveCount(0);
+    // Segment control: Plan · Vägg · 3D, the trade's words (Carl 2026-10-21).
+    await expect(page.getByRole('button', { name: 'Plan', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Vägg', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '3D', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '2D', exact: true })).toHaveCount(0);
 
     const cluster = page.getByTestId('zoom-cluster');
     await expect(cluster).toBeVisible();
