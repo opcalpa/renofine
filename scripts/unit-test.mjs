@@ -16,7 +16,8 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const testDir = path.join(root, 'tests/unit');
-const outDir = path.join(root, 'node_modules/.cache/unit-tests');
+// One bundle dir per process: worktrees share node_modules, so parallel runs must not clobber each other.
+const outDir = path.join(root, `node_modules/.cache/unit-tests-${process.pid}`);
 const filter = process.argv[2];
 
 const entries = fs
@@ -58,4 +59,5 @@ await build({
 
 const files = fs.readdirSync(outDir).filter((f) => f.endsWith('.mjs')).map((f) => path.join(outDir, f));
 const run = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...files], { stdio: 'inherit' });
+fs.rmSync(outDir, { recursive: true, force: true });
 process.exit(run.status ?? 1);
