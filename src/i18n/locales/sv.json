@@ -9845,6 +9845,28 @@
     "show": "Visa",
     "phase": "Rivs/nytt"
   },
+  "planReview": {
+    "title": "Se över ritningen",
+    "count_one": "1 sak att se över",
+    "count_other": "{{count}} saker att se över",
+    "intro": "Det här kan bli bättre på ritningen, ofta för att verktyget kan mer nu än när den ritades. Inget ändras förrän du trycker Rätta, och Ångra tar tillbaka det.",
+    "show": "Visa var",
+    "fix": "Rätta",
+    "dismiss": "Låt vara",
+    "dismissHint": "Raden visas inte igen på den här ritningen.",
+    "fixAll_one": "Slut hörnet, ett Ångra tar tillbaka det",
+    "fixAll_other": "Slut alla {{count}} hörn, ett Ångra tar tillbaka dem",
+    "fixAllStep": "Slut alla hörn",
+    "fixedCorner": "Hörnet är slutet",
+    "fixed": "Rättat",
+    "fixedAll_one": "1 hörn slutet",
+    "fixedAll_other": "{{count}} hörn slutna",
+    "corner": "Två väggar möts nästan i ett hörn, {{mm}} mm glapp. Rätta sluter hörnet.",
+    "cornerToWall": "En vägg slutar {{mm}} mm före väggen bredvid. Rätta drar fram den till väggen.",
+    "cornerHidden": "Ett hörn ser slutet ut men väggarna når inte riktigt varandra ({{mm}} mm), så rummet kan inte följa dem. Rätta sluter hörnet.",
+    "plinth": "Skåpen står på standardsockel, {{mm}} mm. Har ni en annan höjd, välj den under Utseende.",
+    "plinthNamed": "Skåpen i {{name}} står på standardsockel, {{mm}} mm. Har ni en annan höjd, välj den under Utseende."
+  },
   "floorLegend": {
     "title": "Teckenförklaring"
   },

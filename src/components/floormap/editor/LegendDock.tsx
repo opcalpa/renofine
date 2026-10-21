@@ -3,6 +3,8 @@
  * Floor and El & tak used to float as two panels in the same spot and cover
  * each other (and, on a narrow window, the tool rail). A tab shows only when
  * its legend has something to list; with one, the header is just its title.
+ * Above the legends, for whoever may edit, "Se över ritningen" while the plan has
+ * something the planner can now do better (review/).
  */
 
 import { useState } from 'react';
@@ -11,16 +13,19 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useFloorLegend } from './FloorLegend';
 import { useElectricalLegend } from './ElectricalLegend';
 import { usePhaseLegend } from './PhaseLegend';
+import { PlanReviewRow, usePlanReview } from './review/PlanReviewRow';
 
 const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
 
-export function LegendDock() {
+export function LegendDock({ canEdit = false }: { canEdit?: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(startsOpen);
   const [picked, setPicked] = useState<string | null>(null);
   const floor = useFloorLegend();
   const el = useElectricalLegend();
   const phase = usePhaseLegend();
+  const review = usePlanReview();
+  const findings = canEdit ? review : [];
 
   const tabs = [
     // An ombyggnadsritning is read for what goes and what comes first.
@@ -28,7 +33,7 @@ export function LegendDock() {
     { id: 'floor', label: t('legendDock.floor', 'Golv'), body: floor },
     { id: 'el', label: t('legendDock.el', 'El'), body: el },
   ].filter((tab) => tab.body);
-  if (tabs.length === 0) return null;
+  if (tabs.length === 0 && findings.length === 0) return null;
   const active = tabs.find((tab) => tab.id === picked) ?? tabs[0];
 
   const Chevron = open ? ChevronDown : ChevronUp;
@@ -38,6 +43,8 @@ export function LegendDock() {
       data-testid="legend-dock"
       onPointerDown={(e) => e.stopPropagation()}
     >
+      <PlanReviewRow findings={findings} />
+      {active && (
       <div className="flex items-center gap-1 px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
         {/* The title opens it too: on a phone the word is what people tap (blind review 21 okt). */}
         <button type="button" onClick={() => setOpen((o) => !o)} className="mr-2 uppercase hover:text-gray-900" data-testid="legend-dock-title">
@@ -70,7 +77,8 @@ export function LegendDock() {
           <Chevron className="h-3.5 w-3.5" />
         </button>
       </div>
-      {open && <div className="border-t">{active.body}</div>}
+      )}
+      {open && active && <div className="border-t">{active.body}</div>}
     </div>
   );
 }

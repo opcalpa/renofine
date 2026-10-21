@@ -313,6 +313,8 @@ export interface ViewSettings {
   pendingDrawing?: { path: string; name: string; isPdf: boolean } | null;
   /** Fasning on: the plan draws what stays, what is torn out and what is new (editor/phase.ts). */
   phasing?: boolean;
+  /** Se över ritningen: findings the person chose to leave as they are (editor/review). */
+  reviewDismissed?: string[];
 }
 
 export interface LineCoordinates {
