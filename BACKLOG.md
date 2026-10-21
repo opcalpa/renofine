@@ -12273,6 +12273,7 @@ kameraläge INNE i 3D (knappen finns), inte en fjärde vy. **Motbevisförsök:**
 Nej: felet var att Carl, som byggt appen, läste knappen fel; en tooltip läses inte före klicket.
 **Carl väljer:** namnen och om "Vägg" ska finnas utan valt rum.
 
+**Carl 21 okt: ja.** Plan · Vägg · 3D; Vägg utan valt rum = senast visade vägg, annars "peka på ett rum". Byggs i våg 1 (agent E, `docs/plan-tvillingen-2026-10-21.md`).
 ---
 id: planner-3d-edit-objects
 status: todo
@@ -12411,6 +12412,7 @@ kameran inne i rummet; startpunkt finns i `walkStartPoint`). **Motbevisförsök:
 Väggvy finns från Väggdetaljer och markeringsraden för en VÄGG, inte från ett rum; 3D/Gå runt öppnar
 alltid hela planen. **Carl väljer:** om panelens huvud eller en egen rad bär knapparna.
 
+**Carl 21 okt: samla på ett ställe.** Högerklick på rum: Väggvy · 3D · Gå runt; vyväljaren följer markerat rum. Inga extra knappar i panelhuvudet. Byggs i våg 1 (agent E).
 ---
 id: diy-object-boards-look
 status: done
@@ -13043,6 +13045,7 @@ skåpen och täcker deras skarvar); fristående vitvaror och skåp på ben bryte
 med sockeln" — i dag ligger sockeln INOM skåpets höjd (frontens höjd minskar), så bänkskivan står still. Att lyfta
 skåpet ändrar bänkskivans höjd, vilket är snickarens fråga; avgörs med Carl. Indrag/sockel i 3D ej gjort.
 
+**Carl 21 okt: sockeln ligger under skåpet (9,9 fall av 10).** Skåpkroppen står PÅ sockeln: sockelhöjden ändrar bänkskivans höjd. Befintliga ritningar behåller totalhöjden (870 = 720 + 150). Våg 2.
 ---
 id: cabinet-worktop-selectable
 status: done
@@ -14405,6 +14408,7 @@ rubriken under demofältet, tooltip "Markera (V)" hänger kvar efter W, rummen f
 mjukt som förut; förut gav ett hack ×2,7 (64 → 800 % på två). e2e mäter kvoten 1,1–1,3. Pilen bredvid Yta: rättad
 (a44c25a6). Golden 49/49.
 
+**Carl 21 okt, M-tangenten: branschstandard.** M = flytta (SketchUp/AutoCAD), T = mät (SketchUp:s måttband). Till agent A i våg 1.
 ---
 id: planner-user-test-2026-10-14
 status: todo
@@ -15687,7 +15691,7 @@ Ej mätt: hur många av rev E:s rum som nu binds i appen (evalerna kör inte rec
 
 ---
 id: carl-review-3d-light-and-fronts
-status: todo
+status: parked
 priority: P2
 tags: [carl, floorplanner, 3d, pelare-visuell]
 created: 2026-10-15
@@ -15701,6 +15705,7 @@ att det känns som ett rum". Titta på
 handtag som geometri (nu målade på fronten), väderstreck ur verkligheten (planens överkant antas vara norr), tid på dygnet.
 Om nej: vad stör först.
 
+**Carl 21 okt: parkerat i nuvarande form.** "Ljus är en extrem nice to have som kanske endast behövs om man renderar." Inget mer ljusarbete, inget tas bort; fronterna (geometri) hör till köksspåret.
 ---
 id: carl-reimport-rev-e-and-balcony-door
 status: todo
