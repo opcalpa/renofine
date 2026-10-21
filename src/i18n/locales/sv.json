@@ -9617,7 +9617,7 @@
     },
     "plinth": "Sockel",
     "plinthLegs": "Ben",
-    "plinthOnPlinth": "Skåpet står på sockeln och är {{unit}} cm högt.",
+    "plinthOnPlinth": "Skåpet står på sockeln och är {{unit}} cm högt med sockeln.",
     "plinthOnLegs": "Skåpet står på ben och är {{unit}} cm högt.",
     "plinthWorktopTop": "Bänkskivans ovansida hamnar {{top}} cm över golvet.",
     "plinthRow": "Ändras för alla {{n}} skåp längs väggen.",

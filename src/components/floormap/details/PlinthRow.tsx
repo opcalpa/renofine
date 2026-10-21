@@ -48,7 +48,7 @@ export function PlinthRow({ ids, disabled, testPrefix }: { ids: string[]; disabl
 
   const stands = value === '0'
     ? t('objectDetails.plinthOnLegs', 'Skåpet står på ben och är {{unit}} cm högt.', { unit: cm(unitH) })
-    : t('objectDetails.plinthOnPlinth', 'Skåpet står på sockeln och är {{unit}} cm högt.', { unit: cm(unitH) });
+    : t('objectDetails.plinthOnPlinth', 'Skåpet står på sockeln och är {{unit}} cm högt med sockeln.', { unit: cm(unitH) });
   const top = worktop?.none ? null : t('objectDetails.plinthWorktopTop', 'Bänkskivans ovansida hamnar {{top}} cm över golvet.', { top: cm(unitH + worktopThickness(worktop)) });
   const height = sameHeight && value !== null ? [stands, top].filter(Boolean).join(' ') : null;
   // What else a pick moves: the other units along the wall, and what rests on the worktop (sink, hob).
