@@ -70,6 +70,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useFloorMapStore } from '../store';
 import { createPlanInDB } from '../utils/plans';
+import { drawingsOnPlan, similarDrawingName } from './drawingOrigin';
+import { applyPlanRevision, incomingPlan, planRevision } from './planRevisionApply';
+import { PlanRevisionChoice, revisionWhat, type ScaleAnswer } from './PlanRevisionChoice';
 
 /** Resolves once the editor has loaded the given plan (switching is async). */
 const planLoaded = (planId: string) =>
@@ -156,8 +159,13 @@ export const VectorImportDialog = ({
     return importsOnPlan(shapes, currentPlanId).find((i) => i.name === source.name);
   }, [source]);
   const [replaceEarlier, setReplaceEarlier] = useState(true);
+  // "Är det en ny version av …?": the person's answer (null = the default, yes when the file name is alike).
+  const [asRevisionAnswer, setAsRevisionAnswer] = useState<boolean | null>(null);
+  const [scaleAnswer, setScaleAnswer] = useState<ScaleAnswer>(null);
   useEffect(() => {
     if (!source) return;
+    setAsRevisionAnswer(null);
+    setScaleAnswer(null);
     setReplaceEarlier(true);
     setWholeSheet(null);
     const { shapes, currentPlanId } = useFloorMapStore.getState();
@@ -314,8 +322,25 @@ export const VectorImportDialog = ({
     const { shapes, currentPlanId } = useFloorMapStore.getState();
     return previewFloorOverlay(candidate, page.floor, page.labels, shapes.filter((s) => s.planId === currentPlanId), page.lines);
   }, [candidate, page]);
+  // A plan drawing already here that this may be a new version of: one with a name alike, else one it lies right on.
+  const revisionTarget = useMemo(() => {
+    if (!source) return null;
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    const plans = drawingsOnPlan(shapes, currentPlanId).filter((d) => d.kind === 'plan' && d.walls >= 3);
+    const alike = plans.find((d) => similarDrawingName(d.name, source.name));
+    if (alike) return { drawing: alike, nameAlike: true };
+    return overlay && overlay.fit >= SURE_FIT && plans[0] ? { drawing: plans[0], nameAlike: false } : null;
+  }, [source, overlay]);
+  const revision = useMemo(() => {
+    if (!revisionTarget || !candidate || !page) return null;
+    const incoming = incomingPlan(candidate, page.labels, roomFallbackName);
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    return { incoming, plan: planRevision(revisionTarget.drawing.drawingId, incoming, shapes, currentPlanId) };
+  }, [revisionTarget, candidate, page, roomFallbackName]);
+  const revisionOn = !!revision?.plan.fits && (asRevisionAnswer ?? !!revisionTarget?.nameAlike);
+  const revisionName = revisionTarget?.drawing.name ?? '';
   // On the plan already drawn: lay its floor and electrical there when it fits well; a looser fit is offered, not chosen.
-  const floorOnly = overlay !== null && (wholeSheet === null ? overlay.fit >= SURE_FIT : !wholeSheet);
+  const floorOnly = !revisionOn && overlay !== null && (wholeSheet === null ? overlay.fit >= SURE_FIT : !wholeSheet);
   const kind: SheetKind | null = page
     ? kindAnswer ?? classifySheet({ rooms: suggestion?.plausibleRooms ?? 0, views: views?.views.length ?? 0, fitsPlan: overlay !== null, writtenArea: writtenM2 !== null })
     : null;
@@ -364,7 +389,36 @@ export const VectorImportDialog = ({
     onClose();
   };
 
+  /** A new version of a drawing already here: its own parts refined, in one undo step. */
+  const placeRevision = async () => {
+    if (!source || !page || !candidate || !revision || !revisionTarget) return;
+    setPlacing(true);
+    const underlay = await storeUnderlay(source, page);
+    const done = applyPlanRevision({
+      drawingId: revisionTarget.drawing.drawingId,
+      incoming: revision.incoming,
+      scale: scaleAnswer ?? undefined,
+      importName: source.name,
+      undoLabel: t('floormap.planRevision.undo', 'Ny version av ritningen'),
+      underlay: underlay ? { ...underlay, mmPerPt: candidate.mmPerUnit } : undefined,
+    });
+    setPlacing(false);
+    const what = revisionWhat(t, { ...done, openingsMoved: done.doorsMoved, openingsAdded: done.doorsAdded, openingsRemoved: done.doorsRemoved });
+    const kept = done.kept ? ` ${t('floormap.planRevision.kept', '{{count}} saker du själv har ändrat står kvar som du gjorde dem.', { count: done.kept })}` : '';
+    toast.success(
+      (what
+        ? t('floormap.planRevision.done', 'Planen följer nu {{name}}: {{what}}.', { name: source.name, what })
+        : t('floormap.planRevision.doneNothing', 'Planen följer nu {{name}}. Inget behövde ändras.', { name: source.name })) + kept,
+    );
+    openImportQuestions();
+    onClose();
+  };
+
   const place = async () => {
+    if (revisionOn) {
+      await placeRevision();
+      return;
+    }
     if (floorOnly) {
       placeFloor();
       return;
@@ -544,7 +598,19 @@ export const VectorImportDialog = ({
                 ` ${t('floormap.drawingImport.fits', 'Den passar planen du redan har till {{fit}} %.', { fit: Math.round(overlay.fit * 100) })}`}
             </p>
 
-            {!floorOnly && (namesUnread || aiNames.found) && (
+            {revision && revisionTarget && (
+              <PlanRevisionChoice
+                name={revisionName}
+                plan={revision.plan}
+                asRevision={revisionOn}
+                onAsRevision={setAsRevisionAnswer}
+                scale={scaleAnswer}
+                onScale={setScaleAnswer}
+                disabled={placing}
+              />
+            )}
+
+            {!floorOnly && !revisionOn && (namesUnread || aiNames.found) && (
               <div className="space-y-2 rounded-md border px-3 py-2 text-sm" data-testid="vector-import-ai-names">
                 {aiNames.found ? (
                   <p>
@@ -594,7 +660,7 @@ export const VectorImportDialog = ({
             </>
             )}
 
-            {overlay && (
+            {overlay && !revisionOn && (
               <RadioGroup
                 value={floorOnly ? 'floor' : 'whole'}
                 onValueChange={(v) => setWholeSheet(v === 'whole')}
@@ -644,7 +710,7 @@ export const VectorImportDialog = ({
               </RadioGroup>
             )}
 
-            {!floorOnly && earlier && (
+            {!floorOnly && !revisionOn && earlier && (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
                   checked={replaceEarlier}
@@ -659,7 +725,7 @@ export const VectorImportDialog = ({
               </label>
             )}
             {/* The demo cannot make a plan: offering one there only led to doubles laid beside (blind review 19 okt). */}
-            {!floorOnly && !isPlannerHome() && overlay === null && (
+            {!floorOnly && !revisionOn && !isPlannerHome() && overlay === null && (
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox
                   checked={inNewPlan}
@@ -720,9 +786,11 @@ export const VectorImportDialog = ({
                 : t('floormap.drawingImport.asLayerOnly', 'Bara som underlag, jag ritar själv')}
             </Button>
           )}
-          {kind === 'plan' && <Button data-testid="vector-import-confirm" onClick={() => { choseEvent(floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing || aiNames.reading}>
+          {kind === 'plan' && <Button data-testid="vector-import-confirm" onClick={() => { choseEvent(revisionOn ? 'plan_revision' : floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing || aiNames.reading || (revisionOn && !!revision?.plan.scaleFactor && !scaleAnswer)}>
             {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {floorOnly
+            {revisionOn
+              ? t('floormap.planRevision.confirm', 'Uppdatera planen')
+              : floorOnly
               ? overlay.elSymbols && !overlay.rooms.length
                 ? t('floormap.vectorImport.confirmEl', 'Lägg in {{symbols}} el-objekt', { symbols: overlay.elSymbols })
                 : overlay.elSymbols

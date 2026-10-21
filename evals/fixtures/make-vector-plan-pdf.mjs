@@ -25,6 +25,10 @@
  *
  * --checks: SOVRUM is labelled BASTU (14 m² for a sauna of ~4), so the plan's own check
  * has a row (importSelfCheck).
+ *
+ * --rev-b: the architect's next version of the same plan (twin-drawings-accumulate): BAD is
+ * 300 mm wider (its east wall moved), and a new wall with an 800 mm door splits FÖRRÅD off the
+ * south end of SOVRUM. Write it as vektorplan-rev-b.pdf beside vektorplan-rev-a.pdf (the plain plan).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,6 +36,10 @@ import { jsPDF } from 'jspdf';
 
 const questions = process.argv.includes('--questions');
 const checks = process.argv.includes('--checks');
+const revB = process.argv.includes('--rev-b');
+/** BAD's east wall, outer and inner face: 300 mm further east in rev B. */
+const EAST_OUT = revB ? 9620 : 9320;
+const EAST_IN = revB ? 9500 : 9200;
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? path.join('e2e', 'fixtures', 'vektorplan-tre-rum.pdf');
 
 const SCALE = 50;
@@ -78,17 +86,17 @@ const vFace = (x, y0, y1, gaps = []) => {
 };
 
 // Outer faces. BAD sticks out east of KÖK (x 6800–9320, y -60–3180).
-line(-60, -60, 9320, -60);
+line(-60, -60, EAST_OUT, -60);
 line(-60, -60, -60, 6100);
-line(9320, -60, 9320, 3180);
-line(6800, 3180, 9320, 3180);
+line(EAST_OUT, -60, EAST_OUT, 3180);
+line(6800, 3180, EAST_OUT, 3180);
 line(6800, 3180, 6800, 6100);
 hFace(6100, -60, 6800, [DOOR_ENTRE]);
 
 // BAD interior faces; its west face is the KÖK wall's east face, door in it.
-line(6800, 60, 9200, 60);
-line(9200, 60, 9200, 3060);
-line(6800, 3060, 9200, 3060);
+line(6800, 60, EAST_IN, 60);
+line(EAST_IN, 60, EAST_IN, 3060);
+line(6800, 3060, EAST_IN, 3060);
 vFace(6800, 60, 3060, [DOOR_BAD]);
 
 // SOVRUM interior faces.
@@ -116,6 +124,14 @@ for (const [a, b] of [DOOR_SOVRUM, DOOR_KOK]) {
 }
 for (const x of DOOR_ENTRE) line(x, 5980, x, 6100);
 for (const y of DOOR_BAD) line(6680, y, 6800, y);
+
+// Rev B: a new 120 mm wall across SOVRUM (faces y 2700 / 2820) with an 800 mm door, FÖRRÅD south of it.
+const DOOR_FORRAD = [2400, 3200];
+if (revB) {
+  hFace(2700, 60, 3560, [DOOR_FORRAD]);
+  hFace(2820, 60, 3560, [DOOR_FORRAD]);
+  for (const x of DOOR_FORRAD) line(x, 2700, x, 2820);
+}
 
 // SOVRUM window: x 900–2700 in the north wall (faces y -60 / 60).
 const WINDOW_SOVRUM = [900, 2700];
@@ -168,18 +184,22 @@ swing(DOOR_ENTRE[0], 5980, 900, 1, -1);
 // BAD: threshold on the bathroom-side face, leaf swings east into BAD.
 for (let y = DOOR_BAD[0]; y < DOOR_BAD[1]; y += 100) line(6800, y, 6800, Math.min(y + 60, DOOR_BAD[1]));
 swing(6800, DOOR_BAD[0], 900, 1, 1);
+if (revB) {
+  threshold(2820, ...DOOR_FORRAD);
+  swing(DOOR_FORRAD[0], 2820, 800, 1, 1);
+}
 
 /** A fixture as one closed rectangle, the way CAD exports a block outline. */
 const box = (x, y, w, h) => doc.rect(pt(x, 'x'), pt(y, 'y'), w * PT_PER_MM, h * PT_PER_MM);
 box(4200, 5380, 2000, 600);
-box(8500, 900, 700, 1600);
+box(EAST_IN - 700, 900, 700, 1600);
 if (questions) box(7400, 2250, 800, 800);
 
 // Floor hatching, the way a flooring sheet draws it, at paper size: herringbone
 // staves over SOVRUM (existing parquet) and a grey tone over KÖK (new floor laid
 // to match). The import must keep both out of the walls and land them as floors.
 doc.setLineWidth(0.2);
-const [hx0, hy0, hx1, hy1] = [pt(160, 'x'), pt(160, 'y'), pt(3460, 'x'), pt(3960, 'y')];
+const [hx0, hy0, hx1, hy1] = [pt(160, 'x'), pt(160, 'y'), pt(3460, 'x'), pt(revB ? 2600 : 3960, 'y')];
 for (let x = hx0; x + 10 < hx1; x += 7) {
   for (let y = hy0 + 7; y < hy1; y += 7) {
     doc.line(x, y, x + 6, y - 6);
@@ -197,8 +217,9 @@ label(checks ? 'BASTU' : 'SOVRUM', 1810, 2060);
 label('KÖK', 5180, 2060);
 if (!questions) label('HALL', 2000, 5200);
 label('BAD', 7300, 700);
+if (revB) label('FÖRRÅD', 1810, 3500);
 doc.setFontSize(6);
-label('14,0 m²', 1810, 2400);
+label(revB ? '9,2 m²' : '14,0 m²', 1810, 2400);
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, Buffer.from(doc.output('arraybuffer')));
