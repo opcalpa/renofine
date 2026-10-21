@@ -26,6 +26,7 @@ import { calculateFitToContent } from '../canvas/utils/fitToContent';
 import { EditorHud } from './EditorHud';
 import { FloatingSelectionToolbar } from './FloatingSelectionToolbar';
 import { EditorContextMenu } from './EditorContextMenu';
+import { wheelZoomFactor, zoomAbout } from './core/wheelZoom';
 import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { LegendDock } from './LegendDock';
@@ -73,10 +74,6 @@ let demoNoticeShownThisVisit = false;
 
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 8;
-/** A wheel delta this large is a mouse notch, not a pinch. */
-const WHEEL_NOTCH = 50;
-/** One mouse wheel notch zooms this much. */
-const WHEEL_STEP = 1.2;
 
 // v2 defaults wall dimensions ON (click-a-label editing depends on seeing
 // them) while the shared store default is off for v1's hover-tooltip model.
@@ -533,22 +530,13 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     e.evt.preventDefault();
     const store = useFloorMapStore.getState();
     const { zoom, panX, panY } = store.viewState;
+    // Where the pointer is NOW: Konva's last known position goes stale when the wheel turns without a move (F213).
+    stageRef.current?.setPointersPositions(e.evt);
     const pointer = stageRef.current?.getPointerPosition();
     if (!pointer) return;
 
     if (e.evt.ctrlKey || e.evt.metaKey) {
-      // A trackpad pinch sends small deltas and zooms smoothly; a mouse wheel notch (deltaY ≈ 100, or lines)
-      // is one step of ×1.2, not ×2.7 (blind review 19 okt: one notch went 64 → 800 %).
-      const notch = e.evt.deltaMode !== 0 || Math.abs(e.evt.deltaY) >= WHEEL_NOTCH;
-      const scaleBy = notch ? (e.evt.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP) : Math.exp(-e.evt.deltaY * 0.01);
-      const newZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom * scaleBy));
-      const worldX = (pointer.x - panX) / zoom;
-      const worldY = (pointer.y - panY) / zoom;
-      store.setViewState({
-        zoom: newZoom,
-        panX: pointer.x - worldX * newZoom,
-        panY: pointer.y - worldY * newZoom,
-      });
+      store.setViewState(zoomAbout({ zoom, panX, panY }, pointer, wheelZoomFactor(e.evt), { min: MIN_ZOOM, max: MAX_ZOOM }));
     } else {
       store.setViewState({ panX: panX - e.evt.deltaX, panY: panY - e.evt.deltaY });
     }
