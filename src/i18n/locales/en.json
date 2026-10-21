@@ -1,5 +1,7 @@
 {
   "contextMenu": {
+    "roundCorner": "Round the corner: a bend instead of a sharp corner",
+    "roundCornerChange": "Change the rounded corner ({{mm}} mm)",
     "selection": "Selection",
     "selectionCount": "{{count}} selected",
     "duplicate": "Duplicate",
@@ -10297,7 +10299,8 @@
     "corner": "The corner at the wall's {{which}}",
     "start": "start",
     "end": "end",
-    "helpTwo": "Click the corners to round. The radius is measured on the inside of the bend, and the floor follows.",
+    "helpPick": "Click the corner to round and type the radius. It is measured on the inside of the bend, and the floor follows. 0 makes the corner sharp again.",
+    "radiusOf": "Radius, the picked corner",
     "help": "The radius is measured on the inside of the bend, and the floor follows. 0 makes the corner sharp again.",
     "radius": "Radius",
     "undo": "Round corner",

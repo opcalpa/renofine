@@ -77,6 +77,21 @@ export function roundPolygon(points: Pt[], radii: ReadonlyArray<number | null | 
   return out;
 }
 
+/**
+ * Whether point i lies on a flattened arc rather than at a corner: the outline
+ * turns less than 20° there. A room that follows a rounded wall corner carries
+ * such points; they are no corners to grip or to weigh the middle by.
+ */
+export function isOnBend(points: Pt[], i: number): boolean {
+  const n = points.length;
+  if (n < 3) return false;
+  const a = points[(i - 1 + n) % n], p = points[i], b = points[(i + 1) % n];
+  const t1 = Math.atan2(p.y - a.y, p.x - a.x), t2 = Math.atan2(b.y - p.y, b.x - p.x);
+  let turn = Math.abs(t2 - t1);
+  if (turn > Math.PI) turn = 2 * Math.PI - turn;
+  return turn < (20 * Math.PI) / 180;
+}
+
 /** Whether any corner is rounded. */
 export function hasRoundedCorners(radii: ReadonlyArray<number | null | undefined> | null | undefined): boolean {
   return !!radii && radii.some((r) => (r ?? 0) > 0);

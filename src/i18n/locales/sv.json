@@ -1,5 +1,7 @@
 {
   "contextMenu": {
+    "roundCorner": "Runda hörnet: en böj i stället för ett skarpt hörn",
+    "roundCornerChange": "Ändra det rundade hörnet ({{mm}} mm)",
     "selection": "Markering",
     "selectionCount": "{{count}} markerade",
     "duplicate": "Duplicera",
@@ -10297,7 +10299,8 @@
     "corner": "Hörnet vid väggens {{which}}",
     "start": "början",
     "end": "slut",
-    "helpTwo": "Klicka på hörnen som ska rundas. Radien mäts på insidan av böjen, och golvet följer med.",
+    "helpPick": "Klicka på hörnet du vill runda och skriv radien. Den mäts på insidan av böjen, och golvet följer med. 0 gör hörnet skarpt igen.",
+    "radiusOf": "Radie, det markerade hörnet",
     "help": "Radien mäts på insidan av böjen, och golvet följer med. 0 gör hörnet skarpt igen.",
     "radius": "Radie",
     "undo": "Runda hörn",

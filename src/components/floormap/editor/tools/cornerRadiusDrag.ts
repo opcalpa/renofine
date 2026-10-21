@@ -1,6 +1,6 @@
 /**
  * The corner grip's drag (rounded-corners-on-polygons step 2): the further
- * into the bend, the rounder the corner. 10 mm steps, Cmd/Ctrl for 1 mm. The
+ * into the bend, the rounder the corner. 50 mm steps, Cmd/Ctrl for 1 mm. The
  * readout says the radius as Väggdetaljer writes it.
  */
 
@@ -17,7 +17,7 @@ export function dragCornerRadius(wallId: string, end: 'start' | 'end', world: Po
   if (!target) return;
   const reach = (world.x - target.at.x) * target.bisector.x + (world.y - target.at.y) * target.bisector.y - CORNER_GRIP_GAP_PX / zoom;
   const raw = radiusFromReach(target, reach);
-  const step = fine ? 1 : 10;
+  const step = fine ? 1 : 50;
   const mm = Math.round(raw / step) * step;
   if (mm !== target.radiusMM) {
     execute('shapes.update', { label: i18n.t('wallCorner.undo', 'Runda hörn'), changes: cornerRadiusChanges(store.shapes, wallId, target, mm) });

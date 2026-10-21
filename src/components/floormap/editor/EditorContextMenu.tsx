@@ -38,6 +38,7 @@ import {
   Box,
   Footprints,
   ListChecks,
+  CornerUpRight,
 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
@@ -54,6 +55,7 @@ import { OPENING_KINDS } from './geometry/openingGeometry';
 import { retypeChoices, retypeUpdates } from './objects/objectRetype';
 import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
 import { similarShapeIds } from './core/selectSimilar';
+import { wallCornerTargets } from './geometry/wallCornerTargets';
 
 interface EditorContextMenuProps {
   x: number;
@@ -92,6 +94,14 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
   const singleOpening = selected.length === 1 && selected[0].type === 'opening' && !!selected[0].parentWallId ? selected[0] : null;
   const [swapOpen, setSwapOpen] = useState(false);
   const singleRoom = selected.length === 1 && selected[0].type === 'room' ? selected[0] : null;
+  // A wall with a corner that can be round: the corner nearest the click (Väggdetaljer → Rundat hörn).
+  const roundCorner = useMemo(() => {
+    if (!singleWall) return null;
+    const targets = wallCornerTargets(shapes, useFloorMapStore.getState().currentPlanId, selected[0].id);
+    if (!targets.length) return null;
+    const near = wallAt && wallAt.wallId === selected[0].id ? (wallAt.t < 0.5 ? 'start' : 'end') : null;
+    return targets.find((c) => c.end === near) ?? targets[0];
+  }, [singleWall, shapes, selected, wallAt]);
 
   /** "Markera likadana": the same kind in this room, and on the whole plan (only offered when there is more than one). */
   const similar = useMemo(() => {
@@ -317,6 +327,18 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
             >
               <PanelTop className="h-4 w-4" />
               {t('floormap.selection.wallView', 'Väggvy')}
+            </button>
+          )}
+          {roundCorner && (
+            <button
+              className={ITEM_CLASS}
+              data-testid="context-round-corner"
+              onClick={run(() => useEditorUiStore.getState().openWallCorner(selected[0].id, roundCorner.end))}
+            >
+              <CornerUpRight className="h-4 w-4" />
+              {roundCorner.radiusMM > 0
+                ? t('contextMenu.roundCornerChange', 'Ändra det rundade hörnet ({{mm}} mm)', { mm: roundCorner.radiusMM.toLocaleString('sv-SE') })
+                : t('contextMenu.roundCorner', 'Runda hörnet: en böj i stället för ett skarpt hörn')}
             </button>
           )}
           {canReorder && (

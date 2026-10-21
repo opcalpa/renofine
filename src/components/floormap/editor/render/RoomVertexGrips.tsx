@@ -9,18 +9,10 @@ import React from 'react';
 import { Circle } from 'react-konva';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import { isWallFreeRoom } from '../geometry/roomGaps';
+import { isOnBend } from '../geometry/roundedCorners';
 
 const SELECT_COLOR = '#2563eb';
 
-/** A point on a rounded corner's arc (it turns less than 20°): a room that follows its walls shows no grip there. */
-function onBend(points: { x: number; y: number }[], i: number): boolean {
-  const n = points.length;
-  const a = points[(i - 1 + n) % n], p = points[i], b = points[(i + 1) % n];
-  const t1 = Math.atan2(p.y - a.y, p.x - a.x), t2 = Math.atan2(b.y - p.y, b.x - p.x);
-  let turn = Math.abs(t2 - t1);
-  if (turn > Math.PI) turn = 2 * Math.PI - turn;
-  return turn < (20 * Math.PI) / 180;
-}
 
 interface Props {
   shapes: FloorMapShape[];
@@ -42,7 +34,7 @@ export const RoomVertexGrips: React.FC<Props> = ({ shapes, planId, selectedIds, 
         const free = isWallFreeRoom(room, shapes, planId);
         if (!free && !one) return [];
         const points = (room.coordinates as PolygonCoordinates)?.points ?? [];
-        return points.map((p, i) => (!free && onBend(points, i) ? null : (
+        return points.map((p, i) => (!free && isOnBend(points, i) ? null : (
           <Circle
             key={`${room.id}:v${i}`}
             name={`roomvertex:${room.id}:${i}`}

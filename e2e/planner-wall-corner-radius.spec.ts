@@ -65,6 +65,8 @@ test('två väggar i L: klicka hörnets grepp, skriv 300 mm, hörnet ritas runda
   await page.getByTestId('wall-corner-radius').press('Enter');
   await expect.poll(() => radii(page)).toEqual([{ end: 300 }, { start: 300 }]);
   await expect(page.getByTestId('row-wall-corner-value')).toHaveText('300 mm');
+  // The miniature says which corner is round, and by how much.
+  await expect(page.getByTestId('wall-corner-end-radius')).toHaveText('300');
   // Both walls' outlines now carry the arc.
   await expect.poll(async () => (await konvaFind(page, ids[0]))?.points ?? 0).toBeGreaterThan(10);
   await expect.poll(async () => (await konvaFind(page, ids[1]))?.points ?? 0).toBeGreaterThan(10);
@@ -112,11 +114,17 @@ test('ett slutet rum: rundat ytterhörn, golvet följer bågen', async ({ page }
   const ids = await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').map((s) => s.id));
   const mid = await toPage(page, c.x - 50, c.y - 200);
   await page.mouse.click(mid.x, mid.y);
-  const grip = (await konvaFind(page, `cornerradius:${ids[0]}:end`))!;
-  const box = (await page.locator('[data-testid="editor-v2-canvas"] .konvajs-content').boundingBox())!;
-  await page.mouse.click(box.x + grip.at.x, box.y + grip.at.y);
+  // The right-click menu offers it too, for the corner nearest the click.
+  const nearEnd = await toPage(page, c.x + 150, c.y - 200);
+  await page.mouse.click(nearEnd.x, nearEnd.y, { button: 'right' });
+  await page.getByTestId('context-round-corner').click();
+  await expect(page.getByTestId('wall-details-panel')).toBeVisible();
+  await expect(page.getByTestId('wall-corner-end')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('wall-corner-radius').fill('600');
   await page.getByTestId('wall-corner-radius').press('Enter');
   await expect.poll(roomPoints).toBeGreaterThan(10);
-  if (SHOTS) await page.getByTestId('editor-v2-canvas').screenshot({ path: `${SHOTS}/C-3-rundat-rum-efter.png` });
+  if (SHOTS) {
+    await page.getByTestId('editor-v2-canvas').screenshot({ path: `${SHOTS}/C-3-rundat-rum-efter.png` });
+    await page.getByTestId('wall-details-panel').screenshot({ path: `${SHOTS}/C-2-rundat-horn-tva-horn-efter.png` });
+  }
 });

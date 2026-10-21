@@ -1,9 +1,10 @@
 /**
  * "Rundat hörn" in Väggdetaljer (BACKLOG rounded-corners-on-polygons step 2):
  * the wall and the walls at its corners drawn small, a dot on each corner that
- * can be rounded, and one radius in mm for the picked ones, measured on the
- * inside of the bend. Same gesture as Rundade hörn on an own object. The room
- * on the inside follows the bend.
+ * can be rounded with its radius beside it, and the radius of the one corner
+ * picked, measured on the inside of the bend. One corner at a time (blind
+ * review 21 okt: with both picked to start, a click unpicked the corner meant
+ * and 300 went to the other one). The room on the inside follows the bend.
  */
 
 import { useEffect, useState } from 'react';
@@ -28,11 +29,12 @@ export function WallCornerRow({ wall, disabled, open, onToggle }: { wall: FloorM
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const request = useEditorUiStore((s) => s.wallDetailsCorner);
   const targets = wallCornerTargets(shapes, planId, wall.id);
-  const [picked, setPicked] = useState<WallEnd[] | null>(request ? [request.end] : null);
-  useEffect(() => setPicked(request ? [request.end] : null), [wall.id, request]);
+  const [picked, setPicked] = useState<WallEnd | null>(request?.end ?? null);
+  useEffect(() => setPicked(request?.end ?? null), [wall.id, request]);
   if (!targets.length) return null;
 
-  const chosen = (picked ?? targets.map((c) => c.end)).filter((e) => targets.some((c) => c.end === e));
+  // The corner asked for, else the one already round, else the first.
+  const current = targets.find((c) => c.end === picked) ?? targets.find((c) => c.radiusMM > 0) ?? targets[0];
   const rounded = targets.filter((c) => c.radiusMM > 0);
   const value = rounded.length
     ? t('wallCorner.value', '{{mm}} mm', { mm: [...new Set(rounded.map((c) => c.radiusMM))].map((r) => r.toLocaleString('sv-SE')).join(' / ') })
@@ -56,16 +58,12 @@ export function WallCornerRow({ wall, disabled, open, onToggle }: { wall: FloorM
     // One step for all picked corners; each builds on the last (a wall may sit at both).
     let work = useFloorMapStore.getState().shapes;
     const touched = new Map<string, FloorMapShape['metadata']>();
-    for (const c of targets.filter((x) => chosen.includes(x.end))) {
-      for (const ch of cornerRadiusChanges(work, wall.id, c, mm)) {
-        touched.set(ch.id, ch.updates.metadata);
-        work = work.map((s) => (s.id === ch.id ? { ...s, metadata: ch.updates.metadata } : s));
-      }
+    for (const ch of cornerRadiusChanges(work, wall.id, current, mm)) {
+      touched.set(ch.id, ch.updates.metadata);
+      work = work.map((s) => (s.id === ch.id ? { ...s, metadata: ch.updates.metadata } : s));
     }
     execute('shapes.update', { label: t('wallCorner.undo', 'Runda hörn'), changes: [...touched].map(([id, metadata]) => ({ id, updates: { metadata } })) });
   };
-  const toggle = (end: WallEnd) => setPicked(chosen.includes(end) ? chosen.filter((e) => e !== end) : [...chosen, end]);
-  const pickedRadius = targets.find((c) => chosen.includes(c.end))?.radiusMM ?? 0;
 
   return (
     <Row id="wall-corner" label={t('wallCorner.row', 'Rundat hörn')} value={value} unset={!rounded.length} open={open} onToggle={onToggle}>
@@ -81,37 +79,45 @@ export function WallCornerRow({ wall, disabled, open, onToggle }: { wall: FloorM
         ))}
         {targets.map((c) => {
           const p = at({ x: c.at.x + c.bisector.x * c.insideReach, y: c.at.y + c.bisector.y * c.insideReach });
-          const on = chosen.includes(c.end);
+          const on = c.end === current.end;
+          // The radius stands beside its dot, on the far side from the bend.
+          const lx = p.x - c.bisector.x * 22, ly = p.y - c.bisector.y * 22;
           return (
+            <g key={c.end}>
+            {c.radiusMM > 0 && (
+              <text x={lx} y={ly + 3} textAnchor="middle" fontSize={10} fill="#2563eb" data-testid={`wall-corner-${c.end}-radius`}>
+                {c.radiusMM.toLocaleString('sv-SE')}
+              </text>
+            )}
             <circle
-              key={c.end}
               cx={p.x}
               cy={p.y}
               r={6}
-              role="checkbox"
+              role="radio"
               aria-checked={on}
               aria-label={t('wallCorner.corner', 'Hörnet vid väggens {{which}}', { which: c.end === 'start' ? t('wallCorner.start', 'början') : t('wallCorner.end', 'slut') })}
               data-testid={`wall-corner-${c.end}`}
-              onClick={() => !disabled && toggle(c.end)}
+              onClick={() => !disabled && setPicked(c.end)}
               className={disabled ? undefined : 'cursor-pointer'}
               fill={on ? '#2563eb' : '#ffffff'}
-              stroke={on ? '#2563eb' : OBJECT_STYLE.ink}
-              strokeWidth={1}
+              stroke={on || c.radiusMM > 0 ? '#2563eb' : OBJECT_STYLE.ink}
+              strokeWidth={c.radiusMM > 0 && !on ? 2 : 1}
             />
+            </g>
           );
         })}
       </svg>
       <p className="mb-2 text-[11px] text-gray-500">
         {targets.length > 1
-          ? t('wallCorner.helpTwo', 'Klicka på hörnen som ska rundas. Radien mäts på insidan av böjen, och golvet följer med.')
+          ? t('wallCorner.helpPick', 'Klicka på hörnet du vill runda och skriv radien. Den mäts på insidan av böjen, och golvet följer med. 0 gör hörnet skarpt igen.')
           : t('wallCorner.help', 'Radien mäts på insidan av böjen, och golvet följer med. 0 gör hörnet skarpt igen.')}
       </p>
       <MmField
-        label={t('wallCorner.radius', 'Radie')}
-        value={pickedRadius}
+        label={targets.length > 1 ? t('wallCorner.radiusOf', 'Radie, det markerade hörnet') : t('wallCorner.radius', 'Radie')}
+        value={current.radiusMM}
         min={0}
         onCommit={setRadius}
-        disabled={disabled || chosen.length === 0}
+        disabled={disabled}
         testId="wall-corner-radius"
       />
     </Row>

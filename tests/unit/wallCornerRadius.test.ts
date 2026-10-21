@@ -11,6 +11,8 @@ import { useFloorMapStore } from '@/components/floormap/store';
 import { getWallGraph } from '@/components/floormap/editor/geometry/wallGraph';
 import { buildRoomReconcilePatches } from '@/components/floormap/editor/geometry/roomReconciler';
 import { wallCornerRadiusMM, withCornerRadius } from '@/components/floormap/editor/geometry/wallCorners';
+import { roomLabelAnchor } from '@/components/floormap/editor/geometry/roomLabel';
+import { isOnBend, roundPolygon } from '@/components/floormap/editor/geometry/roundedCorners';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 const K = 0.1;
@@ -85,4 +87,13 @@ test('the room inside the loop gets the same arc on its floor', () => {
   const lost = (sharp.area ?? 0) - (round.area ?? 0);
   assert.ok(lost > 0.015 && lost < 0.025, `lost ${lost} m²`);
   assert.ok(Math.abs(area(pts) / 1e6 - (round.area ?? 0)) < 0.01);
+});
+
+test('a rounded corner does not pull the room name towards it (blind review: the name jumped 75 px)', () => {
+  const rect = [{ x: 0, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 3000 }, { x: 0, y: 3000 }];
+  const round = roundPolygon(rect, [0, 600, 0, 0]);
+  assert.ok(round.filter((_, i) => isOnBend(round, i)).length >= 7, 'the arc points read as bend');
+  assert.equal(rect.filter((_, i) => isOnBend(rect, i)).length, 0);
+  const a = roomLabelAnchor(round);
+  assert.ok(Math.abs(a.x - 2000) < 30 && Math.abs(a.y - 1500) < 30, `anchor ${a.x},${a.y}`);
 });
