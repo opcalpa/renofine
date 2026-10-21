@@ -27,6 +27,26 @@ väggvyns huvud, högerkanten bredvid zoomen; behåll rummets markering när man
 👤 Den som tittar på köksväggen kan byta till 3D med ett klick i stället för att gå via planen.
 
 ---
+id: dimensions-inside-not-centreline-2026-10-21
+status: todo
+priority: P1
+tags: [floorplanner, mått, pelare-basal, blind-granskning, fable-beslut]
+created: 2026-10-21
+---
+## Måtten på ritningen är insidan, som rumsverktyget lovar, inte väggens mittlinje
+
+Båda blinda granskarna i våg 1 (21 okt) fastnade här: rumsverktyget tar 2 400 × 3 100 som INSIDA och säger "invändigt",
+men längderna som sedan står på ritningen (`WallsLayer`/`geometry/dimensionLabels.ts`) och sifferrutan vid dubbelklick på ett
+mått (`WallLengthEditor.tsx`, `wall.typeLength`) gäller väggens mittlinje: 2 550 för ett rum på 2 400 med 150-väggar. Ingen
+säger vilket. För en designer är det det största hindret (CW-F20-familjen).
+**Beslut (omdömesmodellen 21 okt):** arkitektens blad skriver rummets innermått och ytterväggens yttermått; mittlinje
+skriver ingen. Längden på en vägg mellan två rum skrivs som den sida man ser den från (innerkant, per rum), ytterväggen
+som yttermått i den yttre måttkedjan. Dubbelklick på ett mått ändrar det måttet (insidan) och flyttar väggen så att insidan
+stämmer. Ett val "Mått: insida / mittlinje" under Visning för den som vill ha c/c. Vakt: unit på måttfunktionen (rum 2 400
+med 150-väggar ⇒ etiketten 2 400, yttre kedjan 2 700), e2e: skriv 2 400 × 3 100, läs etiketterna. Våg 2, först.
+👤 Det du skrev in är det som står på ritningen, och det snickaren mäter på plats.
+
+---
 id: plan-tvillingen-vagor-2026-10-21
 status: doing
 priority: P1
@@ -12443,7 +12463,7 @@ Från `import-confirmation-checklist` (Kö B 15 okt): skissvägen ska in i SAMMA
 
 ---
 id: planner-room-view-menu
-status: todo
+status: done
 priority: P2
 tags: [spaceplanner, ux, pelare-basal, carl-request]
 created: 2026-10-11
@@ -12460,6 +12480,9 @@ alltid hela planen. **Carl väljer:** om panelens huvud eller en egen rad bär k
 **Carl 21 okt: samla på ett ställe.** Högerklick på rum: Väggvy · 3D · Gå runt; vyväljaren följer markerat rum. Inga extra knappar i panelhuvudet. Byggs i våg 1 (agent E).
 **3D-delen klar 21 okt (agent B):** uiStore `focusRoomId`/`walkRoomId` (+ setters); 3D ramar in rummet tills "Återställ
 vy", gå-läge i rummets mitt i ögonhöjd 1 600; e2e via uiStore. Högerklicksmenyn kommer med agent A.
+**Klart 21 okt (A + B, mergade):** högerklick på rummet eller på dess namn ger Väggvy · 3D · Gå runt; 3D ramar in rummet,
+Gå runt startar i rummets mitt i ögonhöjd. Blind granskning: Väggvy öppnas. **Fynd:** väggvyn startar på rummets vägg 1 även när
+den är en stump; de stora väggarna borde komma först (vyväljaren gör redan "väggen med flest saker", gör likadant här).
 ---
 id: diy-object-boards-look
 status: done
@@ -14456,6 +14479,12 @@ mjukt som förut; förut gav ett hack ×2,7 (64 → 800 % på två). e2e mäter 
 (a44c25a6). Golden 49/49.
 
 **Carl 21 okt, M-tangenten: branschstandard.** M = flytta (SketchUp/AutoCAD), T = mät (SketchUp:s måttband). Till agent A i våg 1.
+**Våg 1 A, 21 okt (mergad a3c72582):** hover: hårfin blå kontur på vägg, öppning och objekt under pekaren · snäppmarkörer
+med form (kvadrat ände, triangel mitt, vinkelhake vinkelrätt, kryss förlängning) med tunn hjälplinje, `snapPerpExtension` ·
+"Markera likadana" i rummet / på planen från högerklick (`selectSimilar`) · kortkommandon M = flytta, T = mät, O = objekt
+(Carls beslut; M-frågan stängd) · Ctrl/Cmd+hjul mot pekaren med ett tydligt steg per hack (`core/wheelZoom.ts`) · Detaljer-
+knapp i raden (Väggdetaljer, Golvdetaljer, "Detaljer för alla N", `SelectionDetailsButton.tsx`) · tooltips med namn, tangent
+och vad som händer. e2e `planner-basics-wave1` 10/10, unit 526, golden 47/47, blind granskning ×2. **Kvar:** täcksidor (agent C).
 ---
 id: planner-user-test-2026-10-14
 status: todo
@@ -14562,6 +14591,12 @@ själv (diff mot demots sparade uppsättning). ✅ Mejlen kommer fram (Carl 14 o
 Radera testprojekten "Cowork-test – Sara badrum" och "Cowork-test – Ahmed kök" när testet är klart (Carls konto).
 **Infra:** claude-bridge tillagd i Claude-appens MCP-config 2026-10-14 (backup `.bak-2026-10-14`); kräver omstart av appen, okänt om Cowork får lokala MCP.
 
+**Våg 1 A, 21 okt, klara:** F213 (hjul mot pekaren), F109 (el-symboler ≥ 22 px, uttag/brytare fäster på vägg inom 60 cm),
+F120 (nischen som urtag med smygar och bakvägg i bläck), F119 (Detaljer-knapp i raden), F104/C-F26 (tooltips), F209 (linje
+längs normalen + avstånd + "Väggen flyttas rakt ut"; fri flytt avböjd så rummet håller), C-F03 (rumsverktygets inskrivna
+mått är insidan, etiketten säger "invändigt", klick fäster första hörnet, rutnätet avrundar insidan), CW-F07 (3D-laddningsrad,
+agent B). **Nytt, största hindret (båda blinda granskarna):** måttetiketterna på ritningen och `WallLengthEditor` visar och tar
+mittlinjemått (2 550 för ett rum ritat 2 400 invändigt) utan att säga det; eget kort `dimensions-inside-not-centreline-2026-10-21`.
 ---
 id: planner-stability-sprint
 status: todo
@@ -14611,6 +14646,9 @@ facitvärden) plus ett "försök ha sönder det"-avsnitt. Önskemål om funktion
 **End user:** den som provar Renofine första gången upplever att verktyget gör exakt vad hon gör, varje gång. Det är hela skillnaden
 mellan "ett AI-verktyg som nästan funkar" och något hon vågar rita sitt badrum i.
 
+**Pass 7, 21 okt (agent A):** palettsökningen hittar 18 funktioner som inte är objekt (bänkskiva, sockel, glasvägg, måttkedja,
+öppningar, väggvy, 3D, kortkommandon m.fl.) och klick tar användaren dit (`editor/featureSearch.ts`, `FeatureSearchResults.tsx`);
+träffarna står under objekten. C-F16, CW-F16, F217 (planen) klara; F217 i väggvyn återstår. Tooltips på hela listen.
 ---
 id: guest-can-draw
 status: todo
