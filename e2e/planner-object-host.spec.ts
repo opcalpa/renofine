@@ -270,3 +270,51 @@ test('taket som värd: downlights hänger i rummets tak, i ett sänkt tak från 
   expect((await get(page, inLowered))!.metadata?.host?.id).toBe(lowered);
   expect(Math.round((await get(page, inLowered))!.metadata!.placementX)).toBe(Math.round(O + 1200 * U + 100));
 });
+
+test('kommoden tar med sitt nedsänkta tvättställ och spegeln sina lampor: båda följer sin värd längs väggen', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(
+    (pts) => window.__rfEditorDebug!.execute('wall.draw', { points: pts, thicknessMM: 120 }),
+    [[-h, -h], [W + h, -h], [W + h, D + h], [-h, D + h], [-h, -h]].map(([x, y]) => ({ x: O + x * U, y: O + y * U })),
+  );
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Badrum');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+
+  // A vanity comes with its basin: two new shapes from one drop.
+  const count = (await shapes(page)).length;
+  const before = (await shapes(page)).map((s) => s.id);
+  await page.evaluate(
+    ({ wx, wy }) => {
+      const v = window.__rfEditorDebug!.getView();
+      const c = document.querySelector('[data-testid="editor-v2-canvas"]')!;
+      const r = c.getBoundingClientRect();
+      const dt = new DataTransfer();
+      dt.setData('application/x-renofine-object', 'plumbing_vanity');
+      const at = { clientX: r.left + wx * v.zoom + v.panX, clientY: r.top + wy * v.zoom + v.panY };
+      for (const t of ['dragover', 'drop']) c.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt, ...at }));
+    },
+    { wx: O + 800 * U, wy: O + 230 * U },
+  );
+  await expect.poll(async () => (await shapes(page)).length).toBe(count + 2);
+  const fresh = (await shapes(page)).filter((s) => !before.includes(s.id));
+  const vanity = fresh.find((s) => s.metadata?.unifiedObjectId === 'plumbing_vanity')!.id;
+  const basin = fresh.find((s) => s.metadata?.unifiedObjectId === 'plumbing_basin_inset')!.id;
+  await expect.poll(async () => (await get(page, basin))!.metadata?.host?.id).toBe(vanity);
+  expect(Math.round((await get(page, basin))!.wallRelative!.elevationBottom)).toBe(850);
+
+  const mirror = await drop(page, 'plumbing_mirror', 800, 20);
+  const lamp = await drop(page, 'mirror_light', 800, 20);
+  await expect.poll(async () => (await get(page, lamp))!.metadata?.host?.id).toBe(mirror);
+
+  // The vanity and the mirror slide 500 along the wall: the basin and the light bar come along.
+  const vStart = (await get(page, vanity))!.wallRelative!.distanceFromWallStart;
+  const bStart = (await get(page, basin))!.wallRelative!.distanceFromWallStart;
+  await place(page, vanity, vStart + 500, 400);
+  await expect.poll(async () => Math.round((await get(page, basin))!.wallRelative!.distanceFromWallStart)).toBe(Math.round(bStart + 500));
+  const mStart = (await get(page, mirror))!.wallRelative!.distanceFromWallStart;
+  const lStart = (await get(page, lamp))!.wallRelative!.distanceFromWallStart;
+  await place(page, mirror, mStart + 500, (await get(page, mirror))!.wallRelative!.elevationBottom);
+  await expect.poll(async () => Math.round((await get(page, lamp))!.wallRelative!.distanceFromWallStart)).toBe(Math.round(lStart + 500));
+});
