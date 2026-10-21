@@ -13,6 +13,86 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: room-instructions-floorplan-query-2026-10-21
+status: todo
+priority: P1
+tags: [bug, arbetarvy, room-instructions, floorplanner, pelare-basal, fable-beslut]
+created: 2026-10-21
+---
+## Hantverkarens instruktionskort har aldrig visat miniritningen: frågan läser kolumner som inte finns
+
+`useRoomInstructionsData.ts:48` frågar `floor_map_shapes` efter `points, fill_color, stroke_color, name`. Tabellen har bara
+`shape_data` och har aldrig haft annat (skapad 2025-11-10). PostgREST svarar med fel, felet fångas inte, `floorPlanRes.data`
+blir tomt och `RoomObjectViews` i `RoomInstructionCard` ritas aldrig från den här vägen. Det är den enda yta där "mobilen
+granskar" (CLAUDE.md 20 okt) redan är byggd för hantverkaren, och den har varit mörk hela tiden.
+**Beslut (omdömesmodellen 21 okt): rätta först i dag, före allt annat.** Läs `shape_data.coordinates.points` och färgerna ur
+`shape_data`, visa fel om frågan nekar (ingen tyst tom lista). Punkterna är världsenheter: för in filen som läsare i
+`docs/enheter-mm-inventering-2026-10-21.md` (kort `planner-mm-schema-v2-2026-10-21`). Vakt: unit på mappningen + e2e i
+arbetarvyn som ser miniritningen för demots rum.
+👤 Hantverkaren ser var i lägenheten rummet ligger i sitt instruktionskort, vilket ingen gjort hittills.
+
+---
+id: phone-tab-ritning-2026-10-21
+status: todo
+priority: P1
+tags: [mobil, nav, floorplanner, pelare-basal, blind-granskning, fable-beslut, carl-ok]
+created: 2026-10-21
+---
+## Telefonen: fliken heter "Ritning", ligger efter Arbeten och öppnar ritningen direkt
+
+Sett i blind granskning på 390 px (21 okt natt) och i tre granskningar av gästvägen: bottenmenyn (`MobileBottomNav.tsx`) har
+elva flikar i en sidscrollande rad, planeraren är nummer åtta, heter "Yta" med pennikon och öppnar en mellanmeny
+"Ritning / Rum". På 390 px syns fem flikar, så ingången ligger utanför skärmen, och ordet säger inte att ritningen finns där.
+**Beslut (omdömesmodellen 21 okt, Carl ok samma morgon):** felet är ordet, inte bara platsen.
+1. Fliken heter **"Ritning"** på telefon (egen i18n-nyckel i `nav.mobileNav`, desktop får heta "Yta" tills vidare; mobilnavet
+   har redan egna ord som "Mitt projekt" och "Flöde"), ritningsikon i stället för penna (telefonen ritar inte).
+2. Ett tryck öppnar ritningen direkt, ingen mellanmeny. Rumslistan behövs inte som egen ingång: "Alla rumsdetaljer" kliver
+   fram inne i ritningen sedan 21 okt.
+3. Plats fyra, direkt efter Arbeten (före Inköp), för ägare och hemägare. Hantverkarens flikar (`CLIENT_TABS`/arbetarvyn)
+   rörs inte. Rangen är default tills intervjuerna säger annat (Modulregler i CLAUDE.md).
+Vakt: e2e `planner-phone-view` börjar på projektsidan, trycker på "Ritning" och ser `phone-view-notice` utan att svepa.
+👤 En hemägare som öppnar projektet på telefonen ser ordet Ritning utan att svepa och är framme med ett tryck.
+
+---
+id: demo-kitchen-bath-objects-2026-10-21
+status: todo
+priority: P1
+tags: [demo, floorplanner, mobil, pelare-basal, pelare-visuell, fable-beslut]
+created: 2026-10-21
+---
+## Demots kök och bad får skåp, uttag och en skiljevägg, ritade i planeraren och seedade som fixtur
+
+Demot seedar fem rum, väggar och fyra dörrar (`20260821090000`, `20260821110000`), inga objekt alls. Telefonens huvudpoäng,
+"vad ska sitta var" (CLAUDE.md 20 okt), går därför inte att visa för de 10 av 14 mobilbesök som är demot (PostHog 90 d).
+**Beslut (omdömesmodellen 21 okt): ja, men aldrig som handskriven SQL.** Regeln "import bygger bara det man kan rita själv"
+gäller demot: rita köket och badet i planeraren på Carls testprojekt, exportera figurerna som fixtur (JSON som editorn
+skrev) och låt en idempotent migration lägga in exakt det. Då kan seedens schema inte glida isär från editorns, och
+mm-bytet tar demot med sig gratis (fixturen seedas i det schema som gäller då). Innehåll, medvetet litet:
+- Kök: bänkskiva längs en vägg, diskho, spis, kyl, tre uttag ovanför bänken.
+- Badrum: wc, tvättställ, dusch bakom en **skiljevägg** (så `partition` syns i demot), ett uttag, golvbrunn.
+- Ett uttag avbockat, så väggvyns gröna bock har något att visa (beslut 4, 21 okt).
+Vakt: demotestet räknar objekten i köket, blind granskning på 390 px "vad ska sitta var i köket?".
+👤 Den som provar Renofine på telefonen ser ett kök där det står var uttagen ska sitta, i stället för fem tomma rutor.
+
+---
+id: planner-dimension-labels-overview-2026-10-21
+status: todo
+priority: P2
+tags: [floorplanner, pelare-visuell, pelare-basal, blind-granskning, fable-beslut]
+created: 2026-10-21
+---
+## Måttetiketter som arkitekten: vid översikt bara rumsnamn, yta och yttre måttkedja
+
+Blind granskning 390 px (21 okt natt): måttetiketterna krockar vid 33 % zoom. Samma familj: mått ligger kvar längs den
+borttagna väggen efter Slå ihop, och rumsnamnet hamnar över en skiljevägg (`blind-review-twin-partition-2026-10-20` 4, 5).
+**Beslut (omdömesmodellen 21 okt):** gör som arkitekten. Under en zoomtröskel (två etiketter närmare än ~24 px) döljs
+väggmåtten och bara rumsnamn, m² och den yttre måttkedjan visas; väggmåtten kommer tillbaka vid inzoomning eller när
+väggen är markerad. I samma pass: måtten räknas om efter Slå ihop (de hör till väggar som inte finns), och rumsetiketten
+läggs i största fria yta i rummet, inte i polygonens mittpunkt. Vakt: e2e som zoomar demot till 33 % och ser att inga två
+måttetiketter överlappar.
+👤 Utzoomad är ritningen läsbar; inzoomad får du alla mått.
+
+---
 id: granskning-beslut-2026-10-20
 status: todo
 priority: P1
@@ -53,6 +133,8 @@ med världsenheter (bl.a. `get-worker-data/wallRoomResolution.ts` hårdkodat, ru
 `rooms`). Ett fält fel = tyst fel mått i riktiga ritningar, ingen synlig vinst för användaren. Fältinventering,
 läsarlista och föreslagen ordning (läsare först, skrivare ett dygn senare): `docs/enheter-mm-inventering-2026-10-21.md`.
 Sidofynd: `useRoomInstructionsData.ts` väljer kolumnen `points` som inte finns, troligen redan trasig.
+**21 okt (omdömesmodellen):** sidofyndet är verifierat trasigt sedan tabellen skapades och har eget kort
+`room-instructions-floorplan-query-2026-10-21`; filen förs in som läsare nr 4 i inventeringen när den rättas.
 ---
 id: security-p0-rest-2026-10-20
 status: done
@@ -120,6 +202,9 @@ böjning ("1 borttaget"), "Längs väggen står redan N saker". Kvar:
 6. Efter radering av en vägg som delade ett rum låg en blek streckad linje kvar tills rummen slogs ihop; objekträknaren
    visade 31 i stället för 30. Kan vara en kvarlämnad rumsgräns från dörrglapps-regeln: repro behövs.
 7. Gästen fick engelska vid första laddningen (svenska vid andra): samma som punkt 4 i `import-first-visit-friction`.
+**Beslut (omdömesmodellen 21 okt):** 2: säg varför ("Fler planer kräver ett konto"), bygg ingen lokal plan i demot. 3: ja,
+dragmarkering med precis två rum erbjuder "Slå ihop rummen", väggarna emellan räknas inte. 4 och 5: byggs i kortet
+`planner-dimension-labels-overview-2026-10-21`. 1, 6, 7 kvar som de står.
 
 ---
 id: sheet-misread-08-as-elevations-2026-10-20
@@ -237,6 +322,9 @@ rumsetapp) syns inte som sammanslagningsbara. Sett: toasten hamnar bakom demots 
 
 **Högerklick BYGGT 20 okt em:** två markerade rum → högerklick → "Slå ihop rummen" (samma `mergeRooms` som knappen,
 `MergeRoomsAction.tsx`). e2e `planner-merge-rooms` "högerklick".
+**Beslut (omdömesmodellen 21 okt):** "Behåll väggen" byggs nu när `partition` finns: Slå ihop frågar "Ta bort väggen emellan?
+Behåll" och Behåll gör den till skiljevägg. Dragmarkering med precis två rum erbjuder också Slå ihop (kort
+`blind-review-twin-partition-2026-10-20` 3).
 ---
 ## Slå ihop rum: motsatsen till Dela rum
 
@@ -487,6 +575,11 @@ och gick inte att återskapa; vakt: kör om när Carl eller en granskare ser den
 **Till omdömesmodellen:** Bastu 13,2 m² sträcker sig 5 m ut i annexet (bastuns högra sida är öppen mot den streckade
 ytan, ingen hals att kapa vid). Att lösa det kräver en regel för var huset slutar (rummets del utanför de andra rummens
 ram?), och en ramregel avvisades 20 okt morgon. Vänta eller pröva?
+**Beslut (omdömesmodellen 21 okt, efter titt på ho04): vänta, parkerad som känd miss med vakt.** Huset slutar vid den tjocka
+väggremsan; de två stora rutorna är vindsförråd bakom snedtaket med tunn grå ram, och bastuns högra sida är en tunn linje mot
+den ramen. Rätt regel vore "tjock vägg = husets gräns" (arkitektens konvention), men det är en ramdetektor i ny kostym, på en
+bild av tolv, och frågekortet "Bastu blev 13 m², brukar vara runt 4, Rätta formen" fångar redan fallet för användaren.
+Vakt: visar en andra held-out-bild samma mönster (vindsförråd med tunn ram) öppnas ett kort om tjock vägg som husets gräns.
 **Kvar ur granskning 3 (arbetshästen om inget annat sägs):** dörrarnas slagriktning (modellens rutor ger bågens sida:
 slå mot den, kräver facit för riktning) · Bastu-remsan ut över annexet (läckkapningen tar halsen men bastun får 13 m²) ·
 frågekortet: "Det här är inget rum" + stängs när rummet raderas · importvalet: "Hämta rummen ur bilden" som primärknapp
