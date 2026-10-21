@@ -14,6 +14,7 @@ import type { WallRenderData } from '../utils/sceneModel';
 import { wasDrag } from './clickSlop';
 import { CUT_HEIGHT_MM } from '../utils/cutaway';
 import { isGlassWall } from '../../utils/wallGlass';
+import { bendSurfaces, toLocal, type WallBend } from '../utils/wallBends';
 
 interface WallMeshProps {
   wall: FloorMapShape;
@@ -108,6 +109,11 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
     ? solid.filter((p) => p.bottom < CUT_HEIGHT_MM).map((p) => ({ ...p, top: Math.min(p.top, CUT_HEIGHT_MM) }))
     : solid;
   const splits = [frontBand?.top, backBand?.top].filter((v): v is number => typeof v === 'number');
+  // A rounded corner's bend stands full height (cut down like the rest), split at the band tops as the pieces are.
+  const bendTop = cut ? Math.min(height, CUT_HEIGHT_MM) : height;
+  const bendEdges = [0, ...[...new Set(splits.filter((v) => v > 0 && v < bendTop))].sort((a, b) => a - b), bendTop];
+  const bendSpans = bendEdges.slice(0, -1).map((bottom, i) => ({ bottom, top: bendEdges[i + 1] }));
+  const frame = { centre: { x: centerX, y: centerZ }, u: { x: Math.cos(angle), y: Math.sin(angle) } };
   const pieces = basePieces.flatMap((piece) => {
     const cuts = [...new Set(splits.filter((v) => v > piece.bottom && v < piece.top))].sort((a, b) => a - b);
     const edges = [piece.bottom, ...cuts, piece.top];
@@ -149,8 +155,53 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
           {glass && !isSelected && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} />}
         </mesh>
       ))}
+      {renderData?.bends?.map((bend) =>
+        bendSpans.map((span) => {
+          const m = materialFor(span);
+          return (
+            <BendMesh
+              key={`bend-${bend.end}-${span.bottom}`}
+              bend={bend}
+              frame={frame}
+              bottom={span.bottom}
+              top={span.top}
+              materials={[m[4], m[5], m[2]]}
+              shadows={!glass}
+            />
+          );
+        })
+      )}
     </group>
   );
+}
+
+/** One wall's half of a rounded corner, between two heights: its two face arcs stood up, with caps. */
+function BendMesh({
+  bend,
+  frame,
+  bottom,
+  top,
+  materials,
+  shadows,
+}: {
+  bend: WallBend;
+  frame: { centre: { x: number; y: number }; u: { x: number; y: number } };
+  bottom: number;
+  top: number;
+  materials: THREE.Material[];
+  shadows: boolean;
+}) {
+  const geometry = useMemo(() => {
+    const s = bendSurfaces(bend.front.map((p) => toLocal(p, frame)), bend.back.map((p) => toLocal(p, frame)), bottom, top);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(s.positions, 3));
+    g.setIndex(s.indices);
+    s.groups.forEach((gr) => g.addGroup(gr.start, gr.count, gr.materialIndex));
+    g.computeVertexNormals();
+    return g;
+  }, [bend, frame.centre.x, frame.centre.y, frame.u.x, frame.u.y, bottom, top]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <mesh geometry={geometry} material={materials} castShadow={shadows} receiveShadow={shadows} />;
 }
 
 /** The pane's frame as hairlines, so the glass reads as a pane and not as a missing wall. */
