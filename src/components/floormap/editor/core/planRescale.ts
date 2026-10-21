@@ -7,13 +7,15 @@
  * What scales is position: wall lines, room outlines and their floor zones,
  * free objects' centres, text. What does not is size in millimetres: wall
  * thickness and height, door and cabinet widths. Openings and units on a wall
- * that scales ride it; a room bound to its walls is redrawn from them by the
+ * that scales ride it, keeping their millimetres to the nearest corner or T
+ * (`alongWallAfterScale`); a room bound to its walls is redrawn from them by the
  * reconciler, and a stored area is scaled by the factor squared.
  */
 
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import { Patch, makeUpdatePatch } from './patches';
-import { isUnifiedObjectShape, objectPlacement } from '../objects/objectModel';
+import { isUnifiedObjectShape, objectPlacement, worldFromWallRelative } from '../objects/objectModel';
+import { teeStemsOn } from '../geometry/wallStretch';
 import { faceToCentreMm } from '../geometry/faceLength';
 import { worldToMm } from './units';
 
@@ -54,18 +56,79 @@ export function scaleCoordinates(
   return null;
 }
 
+/**
+ * Where a thing on a wall lands when the wall is scaled: it keeps its
+ * millimetres to the nearest corner or T on that wall, and that corner moves
+ * with the plan. A cabinet flush in a corner stays flush, a row stays a row,
+ * and a basin on a wall shared by the bathroom and the kitchen stays in the
+ * bathroom (blind review 22 okt: it landed beside the kitchen's fridge).
+ * `centreMm` is along the wall from its start; returns the new centre.
+ */
+export function alongWallAfterScale(centreMm: number, junctionsMm: number[], factor: number): number {
+  let nearest = 0;
+  for (const j of junctionsMm) if (Math.abs(j - centreMm) < Math.abs(nearest - centreMm)) nearest = j;
+  return nearest * factor + (centreMm - nearest);
+}
+
+/** The wall's corners and T junctions, mm from its start. */
+function junctionsOn(wall: FloorMapShape, shapes: FloorMapShape[]): number[] {
+  const c = wall.coordinates as LineCoordinates;
+  const L = worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1));
+  const stems = teeStemsOn(shapes.filter((s) => s.type === 'wall'), { x: c.x1, y: c.y1 }, { x: c.x2, y: c.y2 }, new Set([wall.id]));
+  return [0, L, ...stems.map((s) => s.t * L)];
+}
+
 /** The patches that scale `ids` about `about` by `factor`. */
 export function rescalePatches(shapes: FloorMapShape[], ids: Set<string>, about: Point, factor: number): Patch[] {
   const sx = (x: number) => about.x + (x - about.x) * factor;
   const sy = (y: number) => about.y + (y - about.y) * factor;
   const patches: Patch[] = [];
+  const junctions = new Map<string, number[]>();
+  const junctionsOf = (wall: FloorMapShape) => {
+    if (!junctions.has(wall.id)) junctions.set(wall.id, junctionsOn(wall, shapes));
+    return junctions.get(wall.id)!;
+  };
+  const scaledWall = (wall: FloorMapShape): FloorMapShape => {
+    const c = wall.coordinates as LineCoordinates;
+    return { ...wall, coordinates: { x1: sx(c.x1), y1: sy(c.y1), x2: sx(c.x2), y2: sy(c.y2) } };
+  };
   for (const shape of shapes) {
     if (!ids.has(shape.id) || shape.locked) continue;
-    if (shape.type === 'opening') continue; // follows its wall
     const metadata: NonNullable<FloorMapShape['metadata']> = { ...shape.metadata, scaleGuessed: undefined };
 
+    if (shape.type === 'opening') {
+      // A door keeps its millimetres to the nearest corner, as a cabinet does.
+      const wall = shapes.find((s) => s.id === shape.parentWallId && s.type === 'wall');
+      if (!wall || !ids.has(wall.id)) continue;
+      const c = wall.coordinates as LineCoordinates;
+      const L = worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1));
+      if (L <= 0) continue;
+      const centre = (shape.positionOnWall ?? 0.5) * L;
+      const next = alongWallAfterScale(centre, junctionsOf(wall), factor) / (L * factor);
+      if (Math.abs(next - (shape.positionOnWall ?? 0.5)) > 1e-9) patches.push(makeUpdatePatch(shape, { positionOnWall: Math.max(0, Math.min(1, next)) }));
+      continue;
+    }
+
     if (isUnifiedObjectShape(shape)) {
-      if (shape.wallRelative?.wallId && ids.has(shape.wallRelative.wallId)) continue; // rides its wall
+      const rel = shape.wallRelative;
+      const wall = rel?.wallId && ids.has(rel.wallId) ? shapes.find((s) => s.id === rel.wallId && s.type === 'wall') : undefined;
+      if (rel && wall) {
+        // Rides its wall, at the same distance from its nearest corner.
+        const centre = alongWallAfterScale(rel.distanceFromWallStart + rel.width / 2, junctionsOf(wall), factor);
+        const wallRelative = { ...rel, distanceFromWallStart: centre - rel.width / 2 };
+        const at = worldFromWallRelative(wallRelative, scaledWall(wall));
+        if (!at) continue;
+        patches.push(
+          makeUpdatePatch(shape, {
+            wallRelative,
+            rotation: at.rotation,
+            coordinates: { points: [at.center, { x: at.center.x + 1, y: at.center.y + 1 }] },
+            metadata: { ...metadata, placementX: at.center.x, placementY: at.center.y, rotation: at.rotation },
+          })
+        );
+        continue;
+      }
+      if (rel?.wallId && ids.has(rel.wallId)) continue;
       const { center } = objectPlacement(shape);
       const c = { x: sx(center.x), y: sy(center.y) };
       patches.push(

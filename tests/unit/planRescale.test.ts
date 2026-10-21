@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { execute } from '@/components/floormap/editor/core/commands';
 import { getShapes, resetHistory, undo } from '@/components/floormap/editor/core/executor';
-import { drawnIds, factorForWallLength } from '@/components/floormap/editor/core/planRescale';
+import { alongWallAfterScale, drawnIds, factorForWallLength } from '@/components/floormap/editor/core/planRescale';
 import { wallFaceLengthMm } from '@/components/floormap/editor/geometry/faceLength';
 import { roomsBesideWall } from '@/components/floormap/editor/geometry/wallSides';
 import type { FloorMapShape, LineCoordinates } from '@/components/floormap/types';
@@ -96,6 +96,15 @@ test('skriv 4 000 på en 3 200-vägg: faktorn ger exakt 4 000 invändigt, vägga
   assert.ok(factor > 1.24 && factor < 1.25, `factor ${factor}`);
   execute('plan.rescale', { ids: drawnIds(getShapes(), 'plan'), about: { x: 0, y: 0 }, factor });
   assert.equal(wallFaceLengthMm(getShapes(), north.id, face), 4000);
+});
+
+test('på väggen: avståndet till närmaste hörn eller T står kvar, hörnet flyttar med planen', () => {
+  // A wall 0–6 000 with a T at 2 000 (bathroom | kitchen). A basin centred at 1 500 stays 500 before the T.
+  assert.equal(alongWallAfterScale(1500, [0, 6000, 2000], 1.25), 2500 - 500);
+  // A cabinet flush in the far corner (centre 300 from the end) stays 300 from it.
+  assert.equal(alongWallAfterScale(5700, [0, 6000, 2000], 1.25), 7500 - 300);
+  // Near the start: unchanged.
+  assert.equal(alongWallAfterScale(300, [0, 6000, 2000], 1.25), 300);
 });
 
 test('rimlighet: faktor 1, 0 eller 50 gör ingenting', () => {

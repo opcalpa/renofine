@@ -10550,6 +10550,7 @@
     "heightHint": "Read from the walls round the room. Change it on the wall: double-click a wall and change its height."
   },
   "elevationRow": {
+    "noRoom": "There is no room for {{w}} cm here: something already stands there. Pick a narrower width or move what is in the way.",
     "width": "Width",
     "moduleTitle": "Make it {{cm}} cm wide. It stays against the corner or the neighbour it is nearest.",
     "now": "now {{cm}}",
@@ -10595,9 +10596,14 @@
     "enter": "Enter = do it"
   },
   "wallRescale": {
+    "menu": "Whole plan in the wrong scale? Rescale everything from one measure",
     "button": "Whole plan in the wrong scale? Rescale everything so the wall becomes {{mm}}",
     "title": "For when the whole plan was drawn in the wrong scale: everything you drew grows or shrinks by as much, the walls just as thick. One Undo takes it back.",
     "done": "The whole plan is rescaled: the wall is {{mm}} mm and the rooms' areas recounted.",
     "failed": "Could not rescale the plan with that measure."
+  },
+  "wallLengthButton": {
+    "label": "Length",
+    "title": "Type the wall's real length. There you can also rescale the whole plan if everything was drawn in the wrong scale."
   }
 }

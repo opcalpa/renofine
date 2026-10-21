@@ -58,7 +58,7 @@ import { PlannerViewSwitch } from './PlannerViewSwitch';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { objectChains } from './elevation/objectChains';
-import { snapAlongWall } from './editor/objects/objectSnap';
+import { snapAlongWall, wallNeighbours } from './editor/objects/objectSnap';
 import { keepInView, settleBottom } from './elevation/placeInView';
 import { ElevationObjectRow } from './elevation/ElevationObjectRow';
 import { ChainToggle } from './elevation/ChainToggle';
@@ -1875,6 +1875,16 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           const edge = currentSegment.edge;
           const dir = c && (c.x2 - c.x1) * (edge.end.x - edge.start.x) + (c.y2 - c.y1) * (edge.end.y - edge.start.y) < 0 ? -1 : 1;
           placedRelative = at(keepInView(viewLeft + delta * dir, objWidth, viewLength)) ?? clicked;
+        }
+        // A full wall has no room for it: say so instead of laying it over the dishwasher (blind review 22 okt).
+        const inTheWay = wallNeighbours('', placedRelative, shapesNow).some(
+          (n) =>
+            Math.min(n.distanceFromWallStart + n.width, placedRelative.distanceFromWallStart + objWidth) -
+              Math.max(n.distanceFromWallStart, placedRelative.distanceFromWallStart) > 1
+        );
+        if (inTheWay) {
+          toast.error(t('elevationRow.noRoom', 'Det finns ingen plats för {{w}} cm här: något står redan där. Välj en smalare bredd eller flytta det som står i vägen.', { w: objWidth / 10 }));
+          return;
         }
       }
       const hostWall = shapesNow.find((s) => s.id === placedRelative.wallId) ?? visualization.wall;

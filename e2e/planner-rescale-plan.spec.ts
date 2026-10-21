@@ -152,4 +152,51 @@ test('med en bild under: rutan frågar bild eller allt ritat; Bara bilden lämna
   await page.getByTestId('calibration-input').press('Enter');
   await expect.poll(async () => (await roomSize(page)).w).toBe(4000);
   expect(JSON.stringify(await image())).toBe(imageBefore);
+  // Esc on a new measure leaves no dashed line behind.
+  await page.keyboard.press('k');
+  a = await cornerOnScreen(page, 'nw');
+  b = await cornerOnScreen(page, 'ne');
+  await page.mouse.click(a.x, a.y);
+  await page.mouse.click(b.x, b.y);
+  await page.getByTestId('calibration-input').press('Escape');
+  await expect.poll(() => page.evaluate(() => (window.__rfEditorDebug as unknown as { getUi: () => { draftPoints?: unknown[] } }).getUi().draftPoints?.length ?? 0)).toBe(0);
+});
+
+test('vägens verktygsrad visar längden; därifrån skalas hela planen, och skåpet i hörnet står kvar i hörnet', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  await drawRoom(page);
+  const north = await page.evaluate(() => {
+    const ws = (window.__rfEditorDebug!.getShapes() as unknown as Shape[]).filter((s) => s.type === 'wall');
+    return ws.sort((p, q) => Math.min(p.coordinates.y1!, p.coordinates.y2!) - Math.min(q.coordinates.y1!, q.coordinates.y2!))[0].id;
+  });
+  // A base cabinet flush in the north-west corner.
+  const corner = await page.evaluate(() => {
+    const s = (window.__rfEditorDebug!.getShapes() as unknown as Shape[]).find((x) => x.type === 'room')!;
+    const pts = s.coordinates.points!;
+    return { x: Math.min(...pts.map((p) => p.x)), y: Math.min(...pts.map((p) => p.y)) };
+  });
+  await page.evaluate((c) => window.__rfEditorDebug!.placeObject!('base_cabinet', { x: c.x + 25, y: c.y + 25 }), corner);
+  type Rel = { distanceFromWallStart: number; width: number; wallId: string };
+  const cabinet = async () => (await shapes(page)).find((s) => (s as unknown as { wallRelative?: Rel }).wallRelative) as unknown as { wallRelative: Rel };
+  await expect.poll(async () => !!(await cabinet())).toBe(true);
+  const gapToCorner = async () => {
+    const roomPts = (await room(page)).coordinates.points!;
+    const left = Math.min(...roomPts.map((p) => p.x));
+    const placed = await page.evaluate(() => {
+      const o = (window.__rfEditorDebug!.getShapes() as unknown as Array<{ metadata?: { placementX?: number }; wallRelative?: { width: number } }>).find((s) => s.wallRelative)!;
+      return { x: o.metadata!.placementX!, w: o.wallRelative!.width };
+    });
+    return Math.round((placed.x - left) * 10 - placed.w / 2);
+  };
+  const gapBefore = await gapToCorner();
+
+  await page.keyboard.press('Escape');
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), north);
+  const lengthButton = page.getByTestId('selection-wall-length');
+  await expect(lengthButton).toContainText('3 200');
+  await lengthButton.click();
+  await page.getByTestId('wall-length-input').fill('4000');
+  await page.getByTestId('wall-length-rescale-plan').click();
+  await expect.poll(async () => (await roomSize(page)).w).toBe(4000);
+  await expect.poll(gapToCorner).toBe(gapBefore);
 });

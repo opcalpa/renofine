@@ -365,6 +365,12 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
               {t('floormap.selection.wallView', 'Väggvy')}
             </button>
           )}
+          {(singleWall || singleRoom) && (
+            <button className={ITEM_CLASS} data-testid="context-rescale-plan" onClick={setTool('calibrate')}>
+              <Ruler className="h-4 w-4" />
+              {t('wallRescale.menu', 'Hela planen i fel skala? Skala om allt efter ett mått')}
+            </button>
+          )}
           {canReorder && (
             <>
               <button

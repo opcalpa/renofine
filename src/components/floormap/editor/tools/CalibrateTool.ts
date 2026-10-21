@@ -243,6 +243,7 @@ export class CalibrateTool extends BaseTool {
     // nothing pending, upstream switches back to select.
     if (this.ui().calibration) {
       this.ui().setCalibration(null);
+      this.ui().setDraft([], null, null);
       return true;
     }
     if (this.start) {

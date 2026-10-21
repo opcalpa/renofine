@@ -107,7 +107,12 @@ export const CalibrationEditor = () => {
 
   if (!calibration || !shape || !mid) return null;
 
-  const close = () => useEditorUiStore.getState().setCalibration(null);
+  // The dashed measure goes with the prompt: left on the plan after Esc it looked like a line drawn (blind review 22 okt).
+  const close = () => {
+    const ui = useEditorUiStore.getState();
+    ui.setCalibration(null);
+    ui.setDraft([], null, null);
+  };
   const done = () => {
     // Done: the next click should select, not start another measurement (Cowork F105).
     useFloorMapStore.getState().setActiveTool('select');
@@ -253,7 +258,7 @@ export const CalibrationEditor = () => {
             value={value}
             min={CALIBRATE_MIN_MM}
             step={10}
-            placeholder="3400"
+            // An example in the box read as the measured length (blind review 22 okt): an empty box asks.
             data-testid="calibration-input"
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => {

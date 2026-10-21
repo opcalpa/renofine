@@ -69,6 +69,7 @@ import { ObjectInputs } from './objects/ObjectInputs';
 import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { RoomTakeoffAction } from './RoomTakeoffAction';
+import { WallLengthButton } from './WallLengthButton';
 import { BuiltInHeightField } from '../elevation/BuiltInHeightField';
 import { MergeRoomsAction } from './MergeRoomsAction';
 import { SelectionDetailsButton } from './SelectionDetailsButton';
@@ -774,6 +775,7 @@ export const FloatingSelectionToolbar = () => {
       {singleRoom && <RoomGapAction room={selected[0]} />}
       {singleRoom && <RoomTakeoffAction room={selected[0]} />}
       {selected.length === 2 && <MergeRoomsAction rooms={selected} />}
+      {singleWall && <WallLengthButton wall={selected[0]} />}
       {wallsOnly && !(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
       {singleImage && <ImagePropsInput shape={selected[0]} />}
       {stylableOnly && <ShapeStyleInput shapes={selected} />}

@@ -10550,6 +10550,7 @@
     "heightHint": "Läses från väggarna runt rummet. Ändra den på väggen: dubbelklicka en vägg och ändra höjden."
   },
   "elevationRow": {
+    "noRoom": "Det finns ingen plats för {{w}} cm här: något står redan där. Välj en smalare bredd eller flytta det som står i vägen.",
     "width": "Bredd",
     "moduleTitle": "Gör den {{cm}} cm bred. Den står kvar mot hörnet eller grannen den står närmast.",
     "now": "nu {{cm}}",
@@ -10595,9 +10596,14 @@
     "enter": "Enter = gör det"
   },
   "wallRescale": {
+    "menu": "Hela planen i fel skala? Skala om allt efter ett mått",
     "button": "Hela planen i fel skala? Skala om allt så väggen blir {{mm}}",
     "title": "För när hela planen blev ritad i fel skala: allt du ritat växer eller krymper lika mycket, väggarna lika tjocka. Ett Ångra tar tillbaka det.",
     "done": "Hela planen är omskalad: väggen är {{mm}} mm och rummens ytor räknade om.",
     "failed": "Kunde inte skala om planen med det måttet."
+  },
+  "wallLengthButton": {
+    "label": "Längd",
+    "title": "Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala."
   }
 }

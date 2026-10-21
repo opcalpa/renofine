@@ -132,6 +132,24 @@ test('väggvyn: ett underskåp klickat vid hörnet hamnar kant i kant i hörnet,
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/A-1-modulbredd.png` });
 });
 
+test('väggvyn: på en full vägg läggs inget skåp över ett annat, rutan säger att det inte får plats', async ({ page }) => {
+  test.setTimeout(120000);
+  await blankKitchen(page);
+  for (const xMM of [300, 900]) {
+    await page.evaluate(({ x, y }) => window.__rfEditorDebug!.placeObject!('base_cabinet', { x, y }), { x: O + xMM * U, y: O + 250 * U });
+  }
+  await expect.poll(async () => (await dbg(page)).filter((s) => s.wallRelative && s.name === 'Underskåp').length).toBe(2);
+  await openNorthElevation(page);
+  const face = await wallFace(page);
+  await page.getByTitle('Objekt', { exact: true }).click();
+  await page.getByPlaceholder(/Sök objekt/).fill('Underskåp');
+  await page.getByTitle('Underskåp', { exact: true }).first().click();
+  // 1 560 − 2 × 600 leaves 360: a 600 does not fit anywhere.
+  await page.mouse.click(face.x + face.w * 0.85, face.y + face.h - 300 * (face.w / W));
+  await expect(page.getByText(/Det finns ingen plats för 60 cm här/)).toBeVisible();
+  expect((await dbg(page)).filter((s) => s.wallRelative && s.name === 'Underskåp').length).toBe(2);
+});
+
 const chainShown = (page: Page) =>
   page.evaluate(() =>
     (window as unknown as { Konva: { stages: { findOne: (sel: string) => unknown }[] } }).Konva.stages.some((st) => !!st.findOne('.object-chains'))
