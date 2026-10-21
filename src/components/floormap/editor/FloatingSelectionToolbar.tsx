@@ -69,6 +69,7 @@ import { ObjectInputs } from './objects/ObjectInputs';
 import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { RoomTakeoffAction } from './RoomTakeoffAction';
+import { BuiltInHeightField } from '../elevation/BuiltInHeightField';
 import { MergeRoomsAction } from './MergeRoomsAction';
 import { SelectionDetailsButton } from './SelectionDetailsButton';
 import { PhaseToggles } from './PhaseQuickActions';
@@ -778,6 +779,7 @@ export const FloatingSelectionToolbar = () => {
       {stylableOnly && <ShapeStyleInput shapes={selected} />}
       {singleText && <TextStyleInput shape={selected[0]} />}
       {singleObject && detailsId !== selected[0].id && <ObjectInputs shape={selected[0]} />}
+      {singleObject && detailsId !== selected[0].id && <BuiltInHeightField shape={selected[0]} testId="selection-builtin-height" />}
       <SelectionDetailsButton selected={selected} />
       {groupLeader && <GroupNameInput leader={groupLeader} />}
 

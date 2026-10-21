@@ -14,6 +14,7 @@ import { execute } from '../editor/core/commands';
 import { getObjectDef } from '../editor/objects/objectModel';
 import { objectSize, objectSizeUpdates } from '../editor/objects/objectSize';
 import { useEditorUiStore } from '../editor/state/uiStore';
+import { BuiltInHeightField } from './BuiltInHeightField';
 
 /** The widths a kitchen run is drawn in, mm. */
 export const ROW_MODULE_WIDTHS = [400, 600, 800] as const;
@@ -40,7 +41,7 @@ export function ElevationObjectRow({ shape, disabled }: { shape: FloorMapShape; 
 
   return (
     <div
-      className="absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-1.5 rounded-lg border bg-white p-1.5 shadow-lg"
+      className="absolute left-1/2 top-3 z-30 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center gap-1.5 whitespace-nowrap rounded-lg border bg-white p-1.5 shadow-lg"
       data-testid="elevation-object-row"
     >
       <span className="pl-1 text-xs text-gray-700">{t(def.nameKey, def.name)}</span>
@@ -73,6 +74,7 @@ export function ElevationObjectRow({ shape, disabled }: { shape: FloorMapShape; 
           )}
         </>
       )}
+      {!disabled && <BuiltInHeightField shape={shape} testId="elevation-builtin-height" />}
       <button
         type="button"
         className="h-7 rounded-md px-2 text-xs text-gray-700 hover:bg-gray-100"

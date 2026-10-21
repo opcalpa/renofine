@@ -10575,5 +10575,12 @@
     "button": "Mängder",
     "title": "Vad rummet behöver: golv, vägg att måla, list, bänkskiva och stänkskiva. Räknat ur ritningen.",
     "menu": "Mängder: golv, vägg, list, bänkskiva att köpa"
+  },
+  "builtInHeight": {
+    "oven": "Ugnen sitter",
+    "microwave": "Mikron sitter",
+    "fromFloor": "mm från golvet",
+    "title": "Höjden från golvet till underkanten. Den flyttas bara inuti skåpet.",
+    "kept": "Den får plats mellan {{min}} och {{max}} mm i skåpet, så den sitter på {{mm}}."
   }
 }

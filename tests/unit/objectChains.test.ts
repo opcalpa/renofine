@@ -37,6 +37,12 @@ test('wall-hung units form their own row; an empty row is left out', () => {
   assert.deepEqual(objectChains([], 3000), []);
 });
 
+test('an oven built into a tall unit gives no hung row over it (F112)', () => {
+  const tall = unit(900, 600, { heightMM: 2200, bottomMM: 0 });
+  const oven = unit(900, 595, { heightMM: 595, bottomMM: 450 });
+  assert.deepEqual(objectChains([tall, oven], 3200).map((c) => c.row), ['floor']);
+});
+
 test('overlapping units are clipped, not counted twice', () => {
   const [floor] = objectChains([unit(0, 610), unit(600, 600)], 1200);
   assert.deepEqual(floor.spans.map((s) => s.toMM - s.fromMM), [610, 590]);

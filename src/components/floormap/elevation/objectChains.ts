@@ -68,7 +68,15 @@ export function objectChains(items: ChainItem[], wallLengthMM: number): ObjectCh
         u.leftMM + u.widthMM <= f.leftMM + f.widthMM + 1 &&
         Math.abs(u.bottomMM - (f.bottomMM + f.heightMM)) <= RESTS_ON_MM
     );
-  const hung = units.filter((u) => u.bottomMM >= FLOOR_ROW_MAX_BOTTOM_MM && !onFloorUnit(u));
+  // An oven built into a tall unit is inside the floor row's span: no hung row of its own over it.
+  const insideFloorUnit = (u: ChainItem) =>
+    floor.some(
+      (f) =>
+        u.leftMM >= f.leftMM - 1 &&
+        u.leftMM + u.widthMM <= f.leftMM + f.widthMM + 1 &&
+        u.bottomMM + u.heightMM <= f.bottomMM + f.heightMM + 1
+    );
+  const hung = units.filter((u) => u.bottomMM >= FLOOR_ROW_MAX_BOTTOM_MM && !onFloorUnit(u) && !insideFloorUnit(u));
   const rows: ObjectChain[] = [
     { row: 'floor', spans: rowSpans(floor, wallLengthMM) },
     { row: 'wall', spans: rowSpans(hung, wallLengthMM) },
