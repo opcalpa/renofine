@@ -10,6 +10,10 @@
  *   node evals/run-twin.mjs            (facit: evals/corpus/jossi-twin.json)
  *   JOSSI_DIR=/annan/mapp node evals/run-twin.mjs
  *
+ * "Mappen": hela mappen (båda nivåerna) sorteras som "Ladda upp en ritning" gör (sheetRole.ts):
+ * grunden, lagerbladen, väggvyerna, och resten med skäl; i den ordningen ska den ge samma modell
+ * som bladen ett och ett ovan (facit: `folder` i jossi-twin.json). --no-folder hoppar över den.
+ *
  * Exit 0 = allt på plats.
  */
 import fs from 'node:fs';
@@ -29,6 +33,22 @@ import { assignViews, wallFacing, INSTALLATION_BOX_MM } from '../src/lib/vectorP
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { doorsAsDrawn } from './lib/doorCheck.mjs';
 import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
+import { evaluateScale, scalesToTry, suggestScale, mmPerUnitForScale } from '../src/lib/vectorPlan/scale.ts';
+import { scalesFromText } from '../src/lib/vectorPlan/scaleText.ts';
+import { mainPlanOnly } from '../src/lib/vectorPlan/mainPlan.ts';
+import { agreement, MIN_LINES, pickBase, sortSheets } from '../src/lib/vectorPlan/sheetRole.ts';
+
+/** Wall views at the elevation scale where they stand a room high (elevationImport.ts sheetViews). */
+function sheetViewCount(lines, areas, grid) {
+  let best = null;
+  for (const s of [20, 25, 50, 10]) {
+    const v = findElevations(lines.segments, areas, grid, mmPerUnitForScale(s), lines.arcs);
+    if (!v.length) continue;
+    const off = v.map((x) => Math.abs(x.heightMm - 2600)).sort((a, b) => a - b)[Math.floor(v.length / 2)];
+    if (!best || off < best.off) best = { off, n: v.length };
+  }
+  return best?.n ?? 0;
+}
 
 const DIR = process.env.JOSSI_DIR ?? path.join(os.homedir(), 'PA/Documents/Boende/Furusundsgatan 14/Renovering/Ritningar/Ritningar');
 const facit = JSON.parse(fs.readFileSync(new URL('./corpus/jossi-twin.json', import.meta.url), 'utf8'));
@@ -199,6 +219,72 @@ for (const [file, points] of Object.entries(facit.revisions ?? {})) {
   const missing = own.filter((a) => a.i < 0).map((a) => a.name);
   const label = file.replace('Furusundsgatan 14-', '');
   verdict('revision', label, !merged.length && !missing.length, `${own.length - missing.length} av ${own.length} rum${merged.length ? `, ihop: ${merged.join(' + ')}` : ''}${missing.length ? `, saknas: ${missing.join(', ')}` : ''}`);
+}
+
+// ── Mappen: hela mappen sorterad som appen gör, i den ordningen ─────────────
+// The folder as "Ladda upp en ritning" reads it (editor/folderSheets.ts): every PDF of both folders, the
+// views at the elevation scale, plans at every scale until the first plan, then at its scale; the base
+// picked and every sheet sorted (lib/vectorPlan/sheetRole.ts). The folder in that order must give the same
+// model as the sheets one by one above: the same base, floors in the same rooms, the same lamps.
+console.log('\nMappen:');
+if (!process.argv.includes('--no-folder')) {
+  const top = path.dirname(DIR);
+  const all = [...fs.readdirSync(top).filter((f) => f.endsWith('.pdf')).map((f) => path.join(top, f)), ...fs.readdirSync(DIR).filter((f) => f.endsWith('.pdf')).map((f) => path.join(DIR, f))];
+  let setScale = null;
+  const readings = [], reads = [];
+  for (const file of all) {
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(file)), verbosity: 0 }).promise;
+    const page = await doc.getPage(1);
+    const vp = page.getViewport({ scale: 1 });
+    const { lines, areas, grid } = removeHatching(extractPageLines(pdfjs.OPS, await page.getOperatorList(), vp, {}));
+    const words = (await page.getTextContent()).items.map((i) => i.str ?? '').filter((s) => s.trim());
+    const views = lines.segments.length >= MIN_LINES ? (sheetViewCount(lines, areas, grid)) : 0;
+    let cand = null;
+    if (lines.segments.length >= MIN_LINES && views < 2) {
+      const written = scalesFromText(words);
+      const at = (scales) => suggestScale(scales.map((s) => evaluateScale(lines, s)), written);
+      cand = setScale ? at([setScale]) : null;
+      if (!cand || cand.plausibleRooms < 3) cand = at(scalesToTry(written));
+      if (cand && cand.plausibleRooms >= 3) setScale ??= cand.scale;
+    }
+    const result = cand ? mainPlanOnly(cand.result) : null;
+    const box = result?.walls.length ? (() => {
+      const xs = result.walls.flatMap((w) => [w.x1, w.x2]).map((v) => v / cand.mmPerUnit), ys = result.walls.flatMap((w) => [w.y1, w.y2]).map((v) => v / cand.mmPerUnit);
+      return { x0: Math.min(...xs) - 30, y0: Math.min(...ys) - 30, x1: Math.max(...xs) + 30, y1: Math.max(...ys) + 30 };
+    })() : null;
+    reads.push({ cand: cand && result ? { ...cand, result } : null, areas, grid });
+    readings.push({ name: path.basename(file).normalize('NFC'), lines: lines.segments.length, words: words.length, views, rooms: cand?.plausibleRooms ?? 0, walls: result?.walls ?? [], floorAreas: areas.length, elSymbols: box ? readElectrical(lines, box).symbols.length : 0 });
+  }
+  const b = pickBase(readings);
+  const against = b === null ? [] : readings[b].walls;
+  const baseRooms = b === null ? [] : reads[b].cand.result.rooms;
+  const fits = readings.map((r, i) => (i === b || !r.walls.length || !against.length ? null : agreement(r.walls, against)));
+  const adds = reads.map((r, i) => {
+    if (i === b || !r.cand || !against.length) return null;
+    const reg = registerSheet(readings[i].walls, against);
+    const inSheet = reg ? baseRooms.map((room) => ({ points: room.points.map((p) => ({ x: p.x - reg.dx, y: p.y - reg.dy })) })) : [];
+    const floors = reg && r.areas.length ? landFloorLayer(r.areas, r.grid, inSheet, r.cand.mmPerUnit, []) : [];
+    return { floorRooms: floors.filter((f) => f.floor).length, elSymbols: readings[i].elSymbols };
+  });
+  const sorted = sortSheets(readings, b, fits, adds, b !== null);
+  for (const s of sorted) console.log(`    ${s.goesIn ? '→' : ' '} ${s.name.replace('Furusundsgatan 14-', '').padEnd(48)} ${s.role ?? '—'} · ${s.why}${s.floorRooms ? ` · golv i ${s.floorRooms} rum` : ''}${s.elSymbols && s.goesIn ? ` · ${s.elSymbols} el` : ''}${s.views ? ` · ${s.views} vyer` : ''}`);
+  const want = facit.folder;
+  const roleOf = (name) => sorted.find((s) => s.name === name);
+  verdict('mappen', 'grunden', roleOf(want.base)?.role === 'base', `${sorted.find((s) => s.role === 'base')?.name ?? 'ingen'} (vill ${want.base})`);
+  for (const [name, why] of Object.entries(want.sheets)) {
+    const got = roleOf(name);
+    verdict('mappen', name.replace('Furusundsgatan 14-', '').slice(0, 26), got?.why === why, `${got?.why ?? 'saknas'} (vill ${why})`);
+  }
+  const goes = sorted.filter((s) => s.goesIn).map((s) => s.role);
+  const inOrder = goes.every((r, i) => i === 0 ? r === 'base' : r !== 'base') && goes.indexOf('views') > goes.lastIndexOf('layer');
+  verdict('mappen', 'ordningen', inOrder, goes.join(' → '));
+  // The same model as the sheets one by one: the folder's base is the twin's base, and its floor and el sheets give
+  // what the floor and el steps above gave (they land on that base with the same code).
+  const floorSheet = sorted.find((s) => s.why === 'floor' || s.why === 'floorAndEl');
+  const elSheet = sorted.find((s) => s.why === 'el' || s.why === 'floorAndEl');
+  const sameBase = readings[b]?.name === facit.base;
+  verdict('mappen', 'samma modell som ett och ett', sameBase && floorSheet?.name === 'Furusundsgatan 14-Flooring.pdf' && elSheet?.name === 'Furusundsgatan 14-Ceiling.pdf' && (floorSheet?.floorRooms ?? 0) >= want.floorRooms && (elSheet?.elSymbols ?? 0) >= want.elSymbols,
+    `grund ${sameBase ? 'samma' : 'annan'}, golv i ${floorSheet?.floorRooms ?? 0} rum (vill ≥ ${want.floorRooms}), ${elSheet?.elSymbols ?? 0} el (vill ≥ ${want.elSymbols})`);
 }
 
 const groups = [...new Set(results.map((r) => r.group))];
