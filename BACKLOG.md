@@ -178,7 +178,7 @@ Carl beslutade 20 okt: mobilen = granska, se detaljer, instruktioner visuellt, a
 **Natt 20→21 okt (arbetshästen):** 4 helt klar: väggvyns bock läser posten (`utils/installStatus.ts`, `useRoomItemsByShape` på react-query, panelen ogiltigförklarar) (c166a211). 3 steg 1 klar (e603ba68): telefonen får v2 i tittläge (`editor/viewerGestures.ts`: ett finger panorerar, två zoomar, tryck markerar och öppnar panelen i läsläge; gäller även läsbehörighet på datorn), raden "Rita gör du på en dator", inga verktyg/hörngrepp/magnet, ingen "Spara min ritning" i demot på telefon, beta-pillret "Byt till v1" borta. 3 steg 2 klar: v1 borttagen, 52 filer och 22 205 rader (`UnifiedKonvaCanvas`, `PropertyPanel`, `shapes/`, tre verktygsrader, `AIFloorPlanImport`, flaggan), typfel 297 → 244 (baslinjen sänkt). Filer på telefon skickar inte längre en ritning till planeraren, raden säger att den läggs in på en dator. Försvann med v1 och fanns inte i v2: hantverkarens rum markerade på planen, Pinterest-knappen i hemägarens verktygsrad, foton per figur (0 rader i prod), väggens "smarta data". `store.ts` ligger kvar (v2 läser den); dess v1-handlingar är inte rensade. Föräldralösa i18n-nycklar inte rensade.
 ---
 id: planner-mm-schema-v2-2026-10-21
-status: todo
+status: done
 priority: P2
 tags: [arkitektur, granskning-2026-10-20, floorplanner, pelare-basal]
 created: 2026-10-21
@@ -197,6 +197,10 @@ Sidofynd: `useRoomInstructionsData.ts` väljer kolumnen `points` som inte finns,
 `20261021140000`, pushad). `metadata.lengthMM` visade sig vara riktiga mm. Detaljer i inventeringens sista avsnitt.
 **Kvar, steg 4:** `SHAPE_SCHEMA_VERSION = MM_SCHEMA`, tidigast ett dygn efter att klienten är pushad; mät då Carls
 testritning före och efter (samma mått i rumslistan, hantverkarvyn och väggvyn).
+**Steg 4 klart 21 okt kväll (Carl ok utan dygnet):** sparningen skriver mm (version 2, fyra decimaler); databasen
+vägrar skriva om en mm-rad som version 1 (`20261021160000`, pushad), så en gammal öppen flik får "Inte sparat" i stället
+för tio gånger för stora mått. Acceptanstest 8 + 12 gröna mot s2hemagare, golden 47/47. Kvar som eget steg 5:
+in-memory-bytet (`mmToWorld` = identitet, alla `n / zoom`).
 ---
 id: security-p0-rest-2026-10-20
 status: done

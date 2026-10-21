@@ -32,9 +32,11 @@ type Shape = {
   metadata?: Record<string, unknown>;
 };
 const shapes = (page: Page) => page.evaluate(() => window.__rfEditorDebug!.getShapes() as unknown as Shape[]);
+/** Rows are stored in millimetres to a ten-thousandth (lib/shapeUnits.ts), so a world value comes back within 1e-5. */
+const settle = (_key: string, v: unknown) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v);
 const comparable = (list: Shape[]) =>
   list
-    .map(({ selected: _s, ...rest }) => JSON.parse(JSON.stringify(rest)) as Shape)
+    .map(({ selected: _s, ...rest }) => JSON.parse(JSON.stringify(rest), settle) as Shape)
     .sort((a, b) => a.id.localeCompare(b.id));
 
 async function openPlanner(page: Page) {

@@ -73,3 +73,14 @@ cx/cy/radius, points[], bezier start/control/end, symbol/text/bild x/y/width/hei
 - **Steg 4 (kvar):** sätt `SHAPE_SCHEMA_VERSION = MM_SCHEMA` i `shapeRow.ts`. Tidigast ett dygn efter att klienten med
   läsarna är pushad och ute på Cloudflare (en öppen flik med gammal kod läser annars en mm-rad som världsenheter, ×10).
   Planen sparar bara ändrade figurer, så en plan blir blandad 1/2 en tid; alla läsare tar det per rad.
+
+## Steg 4 klart 21 okt kväll (Carl: "push, fixa sedan steg 4")
+
+- Läsarna pushades först (9224def3, Cloudflare grön), sedan skriver `shapeToRow` version 2. Carl valde att inte vänta
+  ett dygn. Det som skyddar mot en gammal öppen flik: `20261021160000` vägrar skriva om en mm-rad som version 1, så den
+  gamla flikens sparning nekas ("Inte sparat") i stället för att göra en tio gånger för stor figur permanent.
+- Millimetrarna sparas med fyra decimaler, så en rad som sparas igen blir exakt samma tal (ingen drift i sista decimalen).
+- Provat mot s2hemagare (acceptanstest 8 + 12): 11 rader i version 2, rummens punkter i mm (5275) och
+  `rooms.floor_plan_position` i världsenheter (527,5), allt tillbaka efter omladdning. Golden 47/47.
+- Kvar (eget steg 5): in-memory-bytet (`mmToWorld` = identitet), som kräver att alla `n / zoom` ses över.
+  Befintliga version 1-rader blir version 2 först när figuren ändras; ingen massmigrering behövs.

@@ -55,7 +55,10 @@ export function shapeDataInWorld<T extends Data>(data: T, version: number | null
   return (version ?? WORLD_SCHEMA) >= MM_SCHEMA ? mapWorldFields(data, (n) => n / MM_PER_WORLD) : data;
 }
 
+/** Millimetres are stored to a ten-thousandth: a row saved again comes back the same number, not one ulp off. */
+const MM_DECIMALS = 1e4;
+
 /** World units to millimetres, for a row written as version 2. */
 export function shapeDataInMm<T extends Data>(data: T): T {
-  return mapWorldFields(data, (n) => n * MM_PER_WORLD);
+  return mapWorldFields(data, (n) => Math.round(n * MM_PER_WORLD * MM_DECIMALS) / MM_DECIMALS);
 }

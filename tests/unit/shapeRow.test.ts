@@ -97,7 +97,7 @@ test('the row carries the schema version and keeps ids and links in their own co
   assert.equal(row.room_id, 'room-1');
   assert.equal(row.color, '#ff0000');
   for (const key of ['id', 'type', 'planId', 'roomId', 'color', 'selected']) assert.ok(!(key in row.shape_data), key);
-  assert.deepEqual(row.shape_data.points, full.coordinates, 'legacy `points` still written for the DB trigger');
+  assert.deepEqual(row.shape_data.points, row.shape_data.coordinates, 'legacy `points` still written for the DB trigger');
 });
 
 test('rows written by the old hand-listed save still load (rotation kept only in metadata)', () => {

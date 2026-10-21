@@ -87,3 +87,10 @@ test('a shape saved as version 2 loads as the same shape as one saved as version
   assert.deepEqual((v2.shape_data!.coordinates as { points: unknown[] }).points[2], { x: 4000, y: 2005 });
   near(rowToShape(v2), rowToShape(db(1)));
 });
+
+test('a row saved, loaded and saved again is the same row (no drift in the last decimal)', () => {
+  const shape = { coordinates: { x1: 20.900000000000002, y1: 1 / 3, x2: 997.3432435162872, y2: -0.1 } };
+  const once = shapeDataInMm(shape);
+  const twice = shapeDataInMm(shapeDataInWorld(once, MM_SCHEMA));
+  assert.deepEqual(twice, once);
+});

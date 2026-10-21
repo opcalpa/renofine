@@ -10,13 +10,14 @@
  * by definition; shapeRow.test.ts walks every key to keep it that way.
  */
 import type { FloorMapShape } from '../types';
-import { MM_SCHEMA, WORLD_SCHEMA, shapeDataInMm, shapeDataInWorld } from '@/lib/shapeUnits';
+import { MM_SCHEMA, shapeDataInMm, shapeDataInWorld } from '@/lib/shapeUnits';
 
 /**
  * The shape contract a row is written with. 1 = world units, 2 = millimetres (lib/shapeUnits.ts).
- * Every reader understands 2 before the save writes it (docs/enheter-mm-inventering-2026-10-21.md).
+ * Rows are written in millimetres since 21 Oct 2026; version 1 rows still load, and the database
+ * refuses to rewrite a millimetre row as 1 (docs/enheter-mm-inventering-2026-10-21.md).
  */
-export const SHAPE_SCHEMA_VERSION: number = WORLD_SCHEMA;
+export const SHAPE_SCHEMA_VERSION: number = MM_SCHEMA;
 
 /** Never inside shape_data: own column (id, type, planId, roomId, color) or runtime-only (selected). */
 const NOT_IN_SHAPE_DATA = new Set(['id', 'type', 'planId', 'roomId', 'color', 'selected']);
