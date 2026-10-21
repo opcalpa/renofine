@@ -164,6 +164,20 @@ export function seatOnWallLine(p: Point, shapes: FloorMapShape[], skip: Set<stri
 }
 
 /**
+ * The one wall a drag moves only along its normal: a single wall joined to
+ * another at an end. The drag hint (F209) and the constraint ask the same.
+ */
+export function normalLockedWall(shapes: FloorMapShape[], ids: string[]): FloorMapShape | null {
+  const walls = shapes.filter((s) => ids.includes(s.id) && lineOf(s));
+  if (walls.length !== 1) return null;
+  const c = lineOf(walls[0])!;
+  const skip = new Set([walls[0].id]);
+  const joined =
+    wallEndsAt(shapes, endPoint(c, 'start'), skip).length > 0 || wallEndsAt(shapes, endPoint(c, 'end'), skip).length > 0;
+  return joined && Math.hypot(c.x2 - c.x1, c.y2 - c.y1) > 0 ? walls[0] : null;
+}
+
+/**
  * A single wall joined to others slides only across itself: moving it along
  * its own line would just shear its neighbours (Floorplanner, SketchUp).
  */
@@ -173,13 +187,9 @@ export function constrainWallDrag(
   dx: number,
   dy: number
 ): { dx: number; dy: number } {
-  const walls = shapes.filter((s) => ids.includes(s.id) && lineOf(s));
-  if (walls.length !== 1) return { dx, dy };
-  const c = lineOf(walls[0])!;
-  const skip = new Set([walls[0].id]);
-  const joined =
-    wallEndsAt(shapes, endPoint(c, 'start'), skip).length > 0 || wallEndsAt(shapes, endPoint(c, 'end'), skip).length > 0;
-  if (!joined) return { dx, dy };
+  const wall = normalLockedWall(shapes, ids);
+  if (!wall) return { dx, dy };
+  const c = lineOf(wall)!;
   const len = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
   if (len === 0) return { dx, dy };
   const nx = -(c.y2 - c.y1) / len;

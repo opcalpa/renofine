@@ -35,6 +35,9 @@ import {
   Trash2,
   Type,
   Combine,
+  Box,
+  Footprints,
+  ListChecks,
 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
@@ -50,6 +53,7 @@ import { transaction } from './core/executor';
 import { OPENING_KINDS } from './geometry/openingGeometry';
 import { retypeChoices, retypeUpdates } from './objects/objectRetype';
 import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
+import { similarShapeIds } from './core/selectSimilar';
 
 interface EditorContextMenuProps {
   x: number;
@@ -87,6 +91,16 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
   const singleObject = selected.length === 1 && !!getObjectDef(selected[0]);
   const singleOpening = selected.length === 1 && selected[0].type === 'opening' && !!selected[0].parentWallId ? selected[0] : null;
   const [swapOpen, setSwapOpen] = useState(false);
+  const singleRoom = selected.length === 1 && selected[0].type === 'room' ? selected[0] : null;
+
+  /** "Markera likadana": the same kind in this room, and on the whole plan (only offered when there is more than one). */
+  const similar = useMemo(() => {
+    if (selected.length !== 1 || selected[0].type === 'room') return null;
+    const planId = useFloorMapStore.getState().currentPlanId;
+    const inPlan = similarShapeIds(selected[0], shapes, planId, 'plan');
+    if (inPlan.length < 2) return null;
+    return { inRoom: similarShapeIds(selected[0], shapes, planId, 'room'), inPlan };
+  }, [selected, shapes]);
 
   /** What the single selection may become, each with what picking it does. */
   const swapChoices = useMemo(() => {
@@ -180,8 +194,8 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
     { tool: 'select', label: t('floormap.tools.select', 'Välj'), shortcut: 'V', Icon: MousePointer2 },
     { tool: 'wall', label: t('floormap.tools.wall', 'Vägg'), shortcut: 'W', Icon: Minus },
     { tool: 'room', label: t('floormap.tools.room', 'Rum'), shortcut: 'R', Icon: Square },
-    { tool: 'measure', label: t('floormap.tools.measure', 'Mät'), shortcut: 'M', Icon: Ruler },
-    { tool: 'text', label: t('floormap.tools.text', 'Text'), shortcut: 'T', Icon: Type },
+    { tool: 'measure', label: t('floormap.tools.measure', 'Mät'), shortcut: 'T', Icon: Ruler },
+    { tool: 'text', label: t('floormap.tools.text', 'Text'), shortcut: '', Icon: Type },
   ];
 
   return (
@@ -196,7 +210,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
         <>
           <p className="px-2 pb-0.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-gray-400">
             {selected.length === 1
-              ? singleObject
+              ? singleObject || singleRoom
                 ? selected[0].name || t('contextMenu.selection', 'Markering')
                 : t('contextMenu.selection', 'Markering')
               : t('contextMenu.selectionCount', '{{count}} markerade', { count: selected.length })}
@@ -218,6 +232,54 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
             {t('contextMenu.copy', 'Kopiera')}
             <Shortcut>⌘C</Shortcut>
           </button>
+          {similar && similar.inRoom.length > 1 && (
+            <button className={ITEM_CLASS} data-testid="context-select-similar-room" onClick={run(() => store().setSelectedShapeIds(similar.inRoom))}>
+              <ListChecks className="h-4 w-4" />
+              {t('contextMenu.selectSimilarRoom', 'Markera alla likadana i rummet ({{count}})', { count: similar.inRoom.length })}
+            </button>
+          )}
+          {similar && similar.inPlan.length > similar.inRoom.length && (
+            <button className={ITEM_CLASS} data-testid="context-select-similar-plan" onClick={run(() => store().setSelectedShapeIds(similar.inPlan))}>
+              <ListChecks className="h-4 w-4" />
+              {t('contextMenu.selectSimilarPlan', 'Markera alla likadana på planen ({{count}})', { count: similar.inPlan.length })}
+            </button>
+          )}
+          {singleRoom && (
+            <>
+              <button
+                className={ITEM_CLASS}
+                data-testid="context-room-wall-view"
+                onClick={run(() => useEditorUiStore.getState().setElevationRequest({ roomShapeId: singleRoom.id }))}
+              >
+                <PanelTop className="h-4 w-4" />
+                {t('contextMenu.roomWallView', 'Väggvy: rummets väggar rakt framifrån')}
+              </button>
+              <button
+                className={ITEM_CLASS}
+                data-testid="context-room-3d"
+                onClick={run(() => {
+                  useEditorUiStore.getState().setWalkRoomId(null);
+                  useEditorUiStore.getState().setFocusRoomId(singleRoom.id);
+                  store().setViewMode('3d');
+                })}
+              >
+                <Box className="h-4 w-4" />
+                {t('contextMenu.room3d', '3D: se rummet i 3D')}
+              </button>
+              <button
+                className={ITEM_CLASS}
+                data-testid="context-room-walk"
+                onClick={run(() => {
+                  useEditorUiStore.getState().setFocusRoomId(singleRoom.id);
+                  useEditorUiStore.getState().setWalkRoomId(singleRoom.id);
+                  store().setViewMode('3d');
+                })}
+              >
+                <Footprints className="h-4 w-4" />
+                {t('contextMenu.roomWalk', 'Gå runt: stå i rummet och titta dig omkring')}
+              </button>
+            </>
+          )}
           {canTransform && (
             <button className={ITEM_CLASS} onClick={run(() => execute('selection.rotate', { ids }))}>
               <RotateCw className="h-4 w-4" />

@@ -14,7 +14,12 @@
     "swapWith": "Byt mot…",
     "onWall": "På väggen här",
     "insertDoor": "Sätt in en dörr här",
-    "insertWindow": "Sätt in ett fönster här"
+    "insertWindow": "Sätt in ett fönster här",
+    "selectSimilarRoom": "Markera alla likadana i rummet ({{count}})",
+    "selectSimilarPlan": "Markera alla likadana på planen ({{count}})",
+    "roomWallView": "Väggvy: rummets väggar rakt framifrån",
+    "room3d": "3D: se rummet i 3D",
+    "roomWalk": "Gå runt: stå i rummet och titta dig omkring"
   },
   "templates": {
     "tabLabel": "Mallar",
@@ -2134,7 +2139,8 @@
       "crossing": "Markera allt rutan rör (streckad)",
       "shift": "Håll när du ritar: raka vinklar",
       "title": "Kortkommandon",
-      "hint": "Tryck ? på planen för att visa dem igen."
+      "hint": "Tryck ? på planen för att visa dem igen.",
+      "objects": "Öppna objekten: skåp, vitvaror, el, möbler"
     },
     "roomNumbered": "Rum {{n}}",
     "deleteConfirmation": "Vill du radera \"{{name}}\"?",
@@ -2291,7 +2297,16 @@
       "wall": "Vägg",
       "underlay": "Underlag & import",
       "calibrate": "Kalibrera skala",
-      "niche": "Nisch"
+      "niche": "Nisch",
+      "selectHint": "Klicka på något för att markera det, dra för att flytta det.",
+      "wallHint": "Klicka punkt för punkt. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.",
+      "roomHint": "Klicka två hörn eller dra upp ett rum. Skriv bredd, Tab, djup och Enter: måtten blir rummets insida.",
+      "openingHint": "Dörr, fönster, skjutdörr, passage eller nisch. Välj sort, klicka sedan på en vägg.",
+      "objectsHint": "Skåp, vitvaror, el, VVS och möbler. Sök, klicka och klicka sedan i planen, eller dra in.",
+      "measureHint": "Klicka två punkter så visas avståndet. Ritar inget.",
+      "textHint": "Klicka där texten ska stå och skriv.",
+      "shapesHint": "Egna skisser som inte är väggar: en linje, en rektangel eller en cirkel.",
+      "importHint": "En PDF eller bild av planen. Den läggs under, så du kan rita av den eller läsa in väggarna."
     },
     "hoverInfo": {
       "wall": "Vägg",
@@ -2419,7 +2434,14 @@
       "wallNotPartition": "Vanlig vägg",
       "wallNotPartitionHint": "Delar rummet i två där den går från vägg till vägg",
       "wallPartition": "Skiljevägg, t.ex. duschvägg",
-      "wallPartitionHint": "Står i rummet men delar det inte"
+      "wallPartitionHint": "Står i rummet men delar det inte",
+      "wallDetails": "Väggdetaljer",
+      "wallDetailsTitle": "Tjocklek, sort (t.ex. glasvägg) och ytan på varje sida. Dubbelklick på väggen öppnar samma.",
+      "roomDetails": "Golvdetaljer",
+      "roomDetailsTitle": "Golvet, golvlist och zoner i rummet. Dubbelklick på golvet öppnar samma.",
+      "openingDetailsTitle": "Bredd, höjd, karm och åt vilket håll den öppnar. Dubbelklick öppnar samma.",
+      "multiDetails": "Detaljer för alla {{count}}",
+      "multiDetailsTitle": "Ändra alla på en gång: det du ställer in gäller varenda en."
     },
     "view2d": "2D",
     "viewSettings": "Visning",
@@ -2957,7 +2979,14 @@
     "3dAddObjectHint": "Välj i biblioteket och klicka sedan på golvet där det ska stå",
     "3dPlaceHint": "Klicka på golvet där {{name}} ska stå. Dra för att se dig om.",
     "3dPlaceCancel": "Avbryt (Esc)",
-    "3dBuilding": "Bygger 3D-vyn…"
+    "3dBuilding": "Bygger 3D-vyn…",
+    "wallDrag": {
+      "normalHint": "Väggen flyttas rakt ut · {{mm}}"
+    },
+    "roomTool": {
+      "insideLabel": "{{w}} × {{d}} invändigt",
+      "insideTyped": "{{w}} × {{d}} mm invändigt"
+    }
   },
   "canvas": {
     "settings": "Ritinställningar",
@@ -10144,5 +10173,45 @@
     },
     "reverse": "Vänd trappan: uppåt åt andra hållet",
     "steepSpiral": "En spiraltrappa är trängre än en rak av naturen: stegen är djupast vid ytterkanten. En större diameter under Mått ger djupare steg."
+  },
+  "featureSearch": {
+    "worktop": "Bänkskiva",
+    "worktopHint": "Läggs av sig själv över en rad underskåp. Klicka = öppna bänkskivans detaljer.",
+    "plinth": "Sockel",
+    "plinthHint": "Finns som rad på skåpen. Klicka = markera skåpen och öppna deras detaljer.",
+    "glassWall": "Glasvägg",
+    "glassWallHint": "En vägg vars sort är glas. Klicka = Väggdetaljer för markerad vägg, annars rita väggen först.",
+    "dimensionChain": "Måttkedja",
+    "dimensionChainHint": "Syns när en vägg är markerad: hörn, dörrar och fönster. Klicka = markera den längsta väggen.",
+    "measure": "Mät en sträcka (T)",
+    "measureHint": "Klicka två punkter så visas avståndet.",
+    "door": "Dörr (D)",
+    "openingHint": "Klicka sedan på en vägg.",
+    "window": "Fönster",
+    "sliding": "Skjutdörr",
+    "passage": "Passage",
+    "niche": "Nisch",
+    "wall": "Rita väggar (W)",
+    "wallHint": "Klicka punkt för punkt.",
+    "room": "Rita ett rum (R)",
+    "roomHint": "Dra upp det, eller skriv måtten: de blir rummets insida.",
+    "text": "Text",
+    "textHint": "Klicka där texten ska stå.",
+    "wallView": "Väggvy",
+    "wallViewHint": "En vägg rakt framifrån med skåp och mått. Klicka = öppna för markerad vägg eller rum.",
+    "view3d": "3D",
+    "view3dHint": "Se planen i 3D.",
+    "shortcuts": "Kortkommandon (?)",
+    "shortcutsHint": "Alla tangenter planeraren lyssnar på.",
+    "calibrate": "Sätt skalan (K)",
+    "calibrateHint": "Klicka två punkter på en ritning och skriv det riktiga måttet.",
+    "floor": "Golv och golvlist",
+    "floorHint": "Per rum. Klicka = Golvdetaljer för markerat rum.",
+    "title": "Funktioner",
+    "noBaseUnits": "Lägg ut underskåp först: bänkskivan och sockeln kommer av sig själva över raden.",
+    "glassWallHow": "Rita väggen, markera den och välj Väggdetaljer → Sort: Glasvägg.",
+    "dimensionChainHow": "Måttkedjan visas för den vägg som är markerad.",
+    "wallViewHow": "Markera en vägg eller ett rum först, så öppnas väggvyn därifrån.",
+    "floorHow": "Markera ett rum, så öppnas dess Golvdetaljer med golv och golvlist."
   }
 }

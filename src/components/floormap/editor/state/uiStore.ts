@@ -23,9 +23,9 @@ export interface Calibration {
 }
 
 export interface SnapGlyph {
-  kind: 'endpoint' | 'midpoint' | 'grid' | 'ortho' | 'alignment' | 'tee';
+  kind: 'endpoint' | 'midpoint' | 'grid' | 'ortho' | 'alignment' | 'tee' | 'perpendicular' | 'extension';
   at: Point; // world coords
-  /** Direction of the wall a 'tee' lands on (radians). */
+  /** Direction of the wall a 'tee' or 'perpendicular' lands on (radians). */
   angle?: number;
 }
 
@@ -153,10 +153,6 @@ interface EditorUiState {
    * its wall view to open: the view then reads it at once.
    */
   pendingWallImport: { bytes: Uint8Array; name: string; wallId: string } | null;
-  /** 3D opens framed on this room (the room's menu); 3D clears it once the camera is there. */
-  focusRoomId: string | null;
-  /** 3D opens walking inside this room, at eye height; 3D clears it once the camera is there. */
-  walkRoomId: string | null;
   /** Live preview while placing a library object (true footprint, snapped state). */
   objectGhost: {
     definitionId: string;
@@ -205,7 +201,20 @@ interface EditorUiState {
   setTextEditId: (id: string | null) => void;
   setElevationRequest: (r: EditorUiState['elevationRequest']) => void;
   setPendingWallImport: (p: EditorUiState['pendingWallImport']) => void;
+  /** The object, wall or opening under the pointer in select: a hairline outline before the click. */
+  hoverShapeId: string | null;
+  setHoverShapeId: (id: string | null) => void;
+  /** The room tool's inside face while drawing: the outline the typed measure is about. */
+  draftFace: Point[] | null;
+  setDraftFace: (face: Point[] | null) => void;
+  /** Bumped by the O key: the toolbar opens the object palette. */
+  paletteRequest: number;
+  requestPalette: () => void;
+  /** "3D" on a room's menu: the 3D view turns the camera to this room (read by 3d/). */
+  focusRoomId: string | null;
   setFocusRoomId: (id: string | null) => void;
+  /** "Gå runt" on a room's menu: the 3D view starts walking inside this room (read by 3d/). */
+  walkRoomId: string | null;
   setWalkRoomId: (id: string | null) => void;
 }
 
@@ -253,6 +262,9 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   objectGhost: null,
   elevationRequest: null,
   pendingWallImport: null,
+  hoverShapeId: null,
+  draftFace: null,
+  paletteRequest: 0,
   focusRoomId: null,
   walkRoomId: null,
 
@@ -316,6 +328,9 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   // behind it, and an invisible panel still took the first Escape (Carl
   // 2026-10-11: Esc did nothing in the wall view).
   setPendingWallImport: (p) => set({ pendingWallImport: p }),
+  setHoverShapeId: (id) => set((st) => (st.hoverShapeId === id ? st : { hoverShapeId: id })),
+  setDraftFace: (face) => set({ draftFace: face }),
+  requestPalette: () => set((st) => ({ paletteRequest: st.paletteRequest + 1 })),
   setFocusRoomId: (id) => set({ focusRoomId: id }),
   setWalkRoomId: (id) => set({ walkRoomId: id }),
   setElevationRequest: (r) =>

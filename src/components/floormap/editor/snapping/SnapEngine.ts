@@ -1,8 +1,9 @@
 /**
  * SnapEngine — the single snapping entry point for all v2 editor tools.
  *
- * Providers in priority order: endpoint/junction → midpoint → alignment
- * guides → ortho/45° constraint → grid. Thresholds are zoom-aware (defined in
+ * Providers in priority order: endpoint/junction → midpoint → perpendicular
+ * (from the anchor onto a wall) → wall body → extension (along a wall's own
+ * direction past its end) → alignment guides → ortho/45° constraint → grid. Thresholds are zoom-aware (defined in
  * screen px, converted to world units per call). The result carries visual
  * feedback (glyphs + guides) so the overlay renders exactly what snapped.
  */
@@ -48,6 +49,8 @@ const ENDPOINT_PX = 12;
 const MIDPOINT_PX = 10;
 const ALIGN_PX = 8;
 const WALL_BODY_PX = 8;
+const PERP_PX = 10;
+const EXTENSION_PX = 8;
 const ORTHO_SNAP_DEG = 7; // auto-snap to 0/45/90 within this many degrees
 
 const wallLines = (shapes: FloorMapShape[], planId: string | null, ignore: Set<string>) =>
@@ -117,6 +120,70 @@ function wallBodySnap(
     if (d <= reach + half && (!best || d < best.d)) best = { p, d, angle: Math.atan2(dy, dx) };
   }
   return best ? { p: best.p, angle: best.angle } : null;
+}
+
+/**
+ * Perpendicular: the foot of the square from the anchor onto a wall, when the
+ * pointer is near it. The new wall then meets the old one at exactly 90°.
+ */
+export function perpendicularSnap(at: Point, anchor: Point, lines: WallLine[], reach: number): { p: Point; angle: number } | null {
+  let best: { p: Point; d: number; angle: number } | null = null;
+  for (const line of lines) {
+    const c = line.coordinates;
+    const dx = c.x2 - c.x1, dy = c.y2 - c.y1;
+    const L = Math.hypot(dx, dy);
+    if (L === 0) continue;
+    const ux = dx / L, uy = dy / L;
+    const t = (anchor.x - c.x1) * ux + (anchor.y - c.y1) * uy;
+    if (t <= 0 || t >= L) continue;
+    const foot = { x: c.x1 + ux * t, y: c.y1 + uy * t };
+    // The anchor on the line itself has no square to draw.
+    if (Math.hypot(anchor.x - foot.x, anchor.y - foot.y) < reach) continue;
+    const d = Math.hypot(at.x - foot.x, at.y - foot.y);
+    if (d < reach && (!best || d < best.d)) best = { p: foot, d, angle: Math.atan2(dy, dx) };
+  }
+  return best ? { p: best.p, angle: best.angle } : null;
+}
+
+/**
+ * Extension: along a wall's own direction past one of its ends, when the
+ * pointer is near that line. Returns the point on the line and the end the
+ * thin guide runs from. With an angle lock the point is where the locked ray
+ * crosses the extension.
+ */
+export function extensionSnap(
+  at: Point,
+  lines: WallLine[],
+  reach: number,
+  lock: { anchor: Point; angle: number } | null
+): { p: Point; from: Point } | null {
+  let best: { p: Point; from: Point; d: number } | null = null;
+  for (const line of lines) {
+    const c = line.coordinates;
+    const dx = c.x2 - c.x1, dy = c.y2 - c.y1;
+    const L = Math.hypot(dx, dy);
+    if (L === 0) continue;
+    const ux = dx / L, uy = dy / L;
+    let p: Point;
+    if (lock) {
+      const rx = Math.cos(lock.angle), ry = Math.sin(lock.angle);
+      const det = rx * uy - ry * ux;
+      if (Math.abs(det) < 1e-6) continue;
+      const s = ((c.x1 - lock.anchor.x) * uy - (c.y1 - lock.anchor.y) * ux) / det;
+      if (s <= 0) continue;
+      p = { x: lock.anchor.x + rx * s, y: lock.anchor.y + ry * s };
+    } else {
+      const t = (at.x - c.x1) * ux + (at.y - c.y1) * uy;
+      p = { x: c.x1 + ux * t, y: c.y1 + uy * t };
+    }
+    const t = (p.x - c.x1) * ux + (p.y - c.y1) * uy;
+    // Only past an end: on the wall itself the body and endpoint snaps answer.
+    if (t >= 0 && t <= L) continue;
+    const from = t < 0 ? { x: c.x1, y: c.y1 } : { x: c.x2, y: c.y2 };
+    const d = Math.hypot(at.x - p.x, at.y - p.y);
+    if (d < reach && (!best || d < best.d)) best = { p, from, d };
+  }
+  return best ? { p: best.p, from: best.from } : null;
 }
 
 export function snap(input: SnapInput): SnapResult {
@@ -222,6 +289,15 @@ export function snap(input: SnapInput): SnapResult {
     return { point: best.p, glyphs, guides };
   }
 
+  // 3a. Perpendicular from the anchor (a wall being drawn) onto another wall.
+  if (input.anchor) {
+    const perp = perpendicularSnap(point, input.anchor, lines, PERP_PX / zoom);
+    if (perp) {
+      glyphs.push({ kind: 'perpendicular', at: perp.p, angle: perp.angle });
+      return { point: perp.p, glyphs, guides };
+    }
+  }
+
   // 3b. Wall body: onto the nearest wall's centre line, within its half
   //     thickness + a few px. With an angle lock the point is where the
   //     locked ray crosses that centre line, so the new wall stays square.
@@ -234,6 +310,15 @@ export function snap(input: SnapInput): SnapResult {
       glyphs.push({ kind: 'tee', at: body.p, angle: body.angle + (flip ? Math.PI : 0) });
       return { point: body.p, glyphs, guides };
     }
+  }
+
+  // 3c. Extension: along a wall's own direction past its end, a thin guide back to that end.
+  const lock = constrainedAngle !== null && input.anchor ? { anchor: input.anchor, angle: constrainedAngle } : null;
+  const ext = extensionSnap(point, lines, EXTENSION_PX / zoom, lock);
+  if (ext) {
+    glyphs.push({ kind: 'extension', at: ext.p });
+    guides.push({ from: ext.from, to: ext.p, distanceLabel: formatWorldAsMm(Math.hypot(ext.p.x - ext.from.x, ext.p.y - ext.from.y)) });
+    return { point: ext.p, glyphs, guides };
   }
 
   // 4. Alignment guides: align x/y with existing endpoints (extension lines).

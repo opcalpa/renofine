@@ -34,7 +34,6 @@ import {
   LockOpen,
   MoveHorizontal,
   PaintBucket,
-  PanelRight,
   PanelTop,
   PenLine,
   Ruler,
@@ -70,6 +69,7 @@ import { ObjectInputs } from './objects/ObjectInputs';
 import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { MergeRoomsAction } from './MergeRoomsAction';
+import { SelectionDetailsButton } from './SelectionDetailsButton';
 import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
 
 /**
@@ -759,17 +759,7 @@ export const FloatingSelectionToolbar = () => {
       {stylableOnly && <ShapeStyleInput shapes={selected} />}
       {singleText && <TextStyleInput shape={selected[0]} />}
       {singleObject && detailsId !== selected[0].id && <ObjectInputs shape={selected[0]} />}
-      {singleObject && (
-        <button
-          className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-          onClick={() => useEditorUiStore.getState().setObjectDetailsId(selected[0].id)}
-          title={t('objectDetails.open', 'Visa detaljer (dubbelklick)')}
-          data-testid="open-object-details"
-        >
-          <PanelRight className="h-4 w-4" />
-          {t('objectDetails.openShort', 'Detaljer')}
-        </button>
-      )}
+      <SelectionDetailsButton selected={selected} />
       {groupLeader && <GroupNameInput leader={groupLeader} />}
 
       {singleOpening ? (

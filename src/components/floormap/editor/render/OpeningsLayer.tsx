@@ -2,8 +2,11 @@
  * Wall-hosted opening rendering: a filled quad "cuts" the wall graphic, then
  * the classic architectural symbol is drawn on top — door leaf + quarter-arc
  * swing, window double line, balcony door (glass lines + leaf), sliding door
- * offset leaves, passage dashes. A niche cuts only one face: a notch as deep
- * as the recess, dashed when it sits above the plan's cut height.
+ * offset leaves, passage dashes. A niche cuts only one face, drawn as the
+ * architect draws it (F120): the wall's fill taken out as deep as the recess,
+ * the two jambs in the symbol line and the back as a thin line. Above the
+ * plan's cut height the lines are dashed, still in ink — grey and dashed it
+ * could hardly be seen.
  * All geometry derives from the host wall, so openings follow wall edits.
  */
 
@@ -70,19 +73,18 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
           const back = (frame.halfThickness - mmToWorld(niche.depthMM)) * niche.side;
           const off = (p: { x: number; y: number }, d: number) => [p.x + frame.n.x * d, p.y + frame.n.y * d];
           const overhead = openingHeights(opening).sillMM >= OBJECT_STYLE.overheadFromMM;
+          const dash = overhead ? OBJECT_STYLE.hiddenDashPx.map((d) => d / zoom) : undefined;
+          const ink = isSelected ? SELECT_COLOR : SYMBOL_COLOR;
+          const a = off(edgeStart, face), b = off(edgeStart, back), c = off(edgeEnd, back), d = off(edgeEnd, face);
           return (
-            <Line
-              key={opening.id}
-              name={opening.id}
-              points={[...off(edgeStart, face), ...off(edgeStart, back), ...off(edgeEnd, back), ...off(edgeEnd, face)]}
-              closed
-              fill={overhead ? 'transparent' : '#ffffff'}
-              stroke={isSelected ? SELECT_COLOR : overhead ? OBJECT_STYLE.hiddenInk : SYMBOL_COLOR}
-              strokeWidth={(overhead ? OBJECT_STYLE.linePx.hidden : SYMBOL_PX) / zoom}
-              dash={overhead ? OBJECT_STYLE.hiddenDashPx.map((d) => d / zoom) : undefined}
-              hitStrokeWidth={10 / zoom}
-              perfectDrawEnabled={false}
-            />
+            <Group key={opening.id}>
+              {/* The recess: the wall's fill taken out, the click area of the niche. */}
+              <Line name={opening.id} points={[...a, ...b, ...c, ...d]} closed fill={OBJECT_STYLE.paper} hitStrokeWidth={10 / zoom} perfectDrawEnabled={false} />
+              {/* Jambs, then the back of the niche as a thin line. */}
+              <Line points={[...a, ...b]} stroke={ink} strokeWidth={SYMBOL_PX / zoom} dash={dash} listening={false} perfectDrawEnabled={false} />
+              <Line points={[...d, ...c]} stroke={ink} strokeWidth={SYMBOL_PX / zoom} dash={dash} listening={false} perfectDrawEnabled={false} />
+              <Line points={[...b, ...c]} stroke={ink} strokeWidth={OBJECT_STYLE.linePx.outline / zoom} dash={dash} listening={false} perfectDrawEnabled={false} name="niche-back" />
+            </Group>
           );
         }
 

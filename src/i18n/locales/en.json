@@ -14,7 +14,12 @@
     "swapWith": "Swap for…",
     "onWall": "On the wall here",
     "insertDoor": "Put a door here",
-    "insertWindow": "Put a window here"
+    "insertWindow": "Put a window here",
+    "selectSimilarRoom": "Select all alike in this room ({{count}})",
+    "selectSimilarPlan": "Select all alike on the plan ({{count}})",
+    "roomWallView": "Wall view: the room's walls seen straight on",
+    "room3d": "3D: see the room in 3D",
+    "roomWalk": "Walk around: stand in the room and look around"
   },
   "templates": {
     "tabLabel": "Templates",
@@ -2775,7 +2780,8 @@
       "crossing": "Select everything the box touches (dashed)",
       "shift": "Hold while drawing: straight angles",
       "title": "Keyboard shortcuts",
-      "hint": "Press ? on the plan to show them again."
+      "hint": "Press ? on the plan to show them again.",
+      "objects": "Open the objects: cabinets, appliances, electrics, furniture"
     },
     "roomNumbered": "Room {{n}}",
     "deleteConfirmation": "Are you sure you want to delete \"{{name}}\"?",
@@ -2932,7 +2938,16 @@
       "wall": "Wall",
       "underlay": "Base layer & import",
       "calibrate": "Calibrate scale",
-      "niche": "Niche"
+      "niche": "Niche",
+      "selectHint": "Click something to select it, drag to move it.",
+      "wallHint": "Click point by point. Type a length and press Enter for an exact measure. Esc ends.",
+      "roomHint": "Click two corners or drag out a room. Type width, Tab, depth and Enter: the measures are the room's inside.",
+      "openingHint": "Door, window, sliding door, passage or niche. Pick the kind, then click a wall.",
+      "objectsHint": "Cabinets, appliances, electrics, plumbing and furniture. Search, click, then click in the plan, or drag it in.",
+      "measureHint": "Click two points to see the distance. Draws nothing.",
+      "textHint": "Click where the text goes and type.",
+      "shapesHint": "Sketches of your own that are not walls: a line, a rectangle or a circle.",
+      "importHint": "A PDF or picture of the plan. It goes underneath, so you can trace it or read its walls in."
     },
     "hoverInfo": {
       "wall": "Wall",
@@ -3060,7 +3075,14 @@
       "wallNotPartition": "Ordinary wall",
       "wallNotPartitionHint": "Divides the room in two where it runs wall to wall",
       "wallPartition": "Partition, e.g. a shower wall",
-      "wallPartitionHint": "Stands in the room but does not divide it"
+      "wallPartitionHint": "Stands in the room but does not divide it",
+      "wallDetails": "Wall details",
+      "wallDetailsTitle": "Thickness, kind (e.g. glass wall) and the surface on each side. Double-clicking the wall opens the same.",
+      "roomDetails": "Floor details",
+      "roomDetailsTitle": "The floor, skirting and zones in the room. Double-clicking the floor opens the same.",
+      "openingDetailsTitle": "Width, height, frame and which way it opens. Double-clicking opens the same.",
+      "multiDetails": "Details for all {{count}}",
+      "multiDetailsTitle": "Change them all at once: what you set applies to every one."
     },
     "view2d": "2D",
     "viewSettings": "View",
@@ -3598,7 +3620,14 @@
     "3dAddObjectHint": "Pick one in the library, then click the floor where it should go",
     "3dPlaceHint": "Click the floor where {{name}} should go. Drag to look around.",
     "3dPlaceCancel": "Cancel (Esc)",
-    "3dBuilding": "Building the 3D view…"
+    "3dBuilding": "Building the 3D view…",
+    "wallDrag": {
+      "normalHint": "The wall moves straight out · {{mm}}"
+    },
+    "roomTool": {
+      "insideLabel": "{{w}} × {{d}} inside",
+      "insideTyped": "{{w}} × {{d}} mm inside"
+    }
   },
   "canvas": {
     "settings": "Drawing Settings",
@@ -10144,5 +10173,45 @@
     },
     "reverse": "Turn the stair round: up the other way",
     "steepSpiral": "A spiral stair is tighter than a straight one by nature: its steps are deepest at the outer edge. A larger diameter under Size gives deeper steps."
+  },
+  "featureSearch": {
+    "worktop": "Worktop",
+    "worktopHint": "Laid by itself over a run of base units. Click = open the worktop details.",
+    "plinth": "Plinth",
+    "plinthHint": "A row on the cabinets. Click = select the cabinets and open their details.",
+    "glassWall": "Glass wall",
+    "glassWallHint": "A wall whose kind is glass. Click = Wall details for the selected wall, otherwise draw the wall first.",
+    "dimensionChain": "Dimension chain",
+    "dimensionChainHint": "Shows when a wall is selected: corners, doors and windows. Click = select the longest wall.",
+    "measure": "Measure a distance (T)",
+    "measureHint": "Click two points to see the distance.",
+    "door": "Door (D)",
+    "openingHint": "Then click a wall.",
+    "window": "Window",
+    "sliding": "Sliding door",
+    "passage": "Passage",
+    "niche": "Niche",
+    "wall": "Draw walls (W)",
+    "wallHint": "Click point by point.",
+    "room": "Draw a room (R)",
+    "roomHint": "Drag it out, or type the measures: they become the room's inside.",
+    "text": "Text",
+    "textHint": "Click where the text goes.",
+    "wallView": "Wall view",
+    "wallViewHint": "A wall seen straight on with cabinets and measures. Click = open for the selected wall or room.",
+    "view3d": "3D",
+    "view3dHint": "See the plan in 3D.",
+    "shortcuts": "Keyboard shortcuts (?)",
+    "shortcutsHint": "Every key the planner listens to.",
+    "calibrate": "Set the scale (K)",
+    "calibrateHint": "Click two points on a drawing and type the real measure.",
+    "floor": "Floor and skirting",
+    "floorHint": "Per room. Click = Floor details for the selected room.",
+    "title": "Functions",
+    "noBaseUnits": "Place base units first: the worktop and plinth come by themselves over the run.",
+    "glassWallHow": "Draw the wall, select it and choose Wall details → Kind: Glass wall.",
+    "dimensionChainHow": "The dimension chain shows for the selected wall.",
+    "wallViewHow": "Select a wall or a room first, and the wall view opens from there.",
+    "floorHow": "Select a room, and its Floor details open with floor and skirting."
   }
 }

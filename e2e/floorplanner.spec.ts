@@ -202,7 +202,7 @@ test.describe('Floor planner v2', () => {
     const shapeCount = () => page.evaluate(() => window.__rfEditorDebug!.getShapes().length);
     const before = await shapeCount();
 
-    await page.keyboard.press('m');
+    await page.keyboard.press('t');
     await page.mouse.move(box.x + 300, box.y + 300);
     await page.mouse.down();
     await page.mouse.up();
