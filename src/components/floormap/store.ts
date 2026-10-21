@@ -5,6 +5,7 @@ import { snapObjectToWall, syncFromElevation, setObjectCategory as setObjectCate
 import { wallRelativeToWorld } from './canvas/utils/wallCoordinates';
 import { generateWallsFromRooms } from './utils/roomWalls';
 import { v4 as uuidv4 } from 'uuid';
+import type { DimensionReference } from './editor/geometry/faceLength';
 
 // Scale presets: 1px = X mm
 const SCALE_PRESETS: Record<ScalePreset, ScaleSettings> = {
@@ -47,6 +48,7 @@ export interface ProjectSettings {
   showAreaLabels: boolean; // Auto-show area labels for rooms
   showSurfacePatterns: boolean; // Draw floor-finish patterns (herringbone etc.) on rooms
   showFinishLabels: boolean; // Per-wall finish labels (material · colour code) on the plan
+  dimensionReference: DimensionReference; // Wall lengths to the faces (room inside, outside) or to the centre lines (c/c)
   hiddenObjectCategories: string[]; // Object-library categories hidden on the canvas (per-category filter; generalizes the old El-filter)
 
   // Canvas dimensions (in meters) - NEW
@@ -74,6 +76,24 @@ function writeSnapPrefs(walls: boolean, objects: boolean): void {
   }
 }
 
+/** Inside or c/c is a per-person habit too (an architect reading c/c keeps it). */
+const DIM_REF_KEY = 'renofine.dimensionReference';
+function readDimensionReference(): DimensionReference {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(DIM_REF_KEY) : null;
+    return raw === 'centre' ? 'centre' : 'inside';
+  } catch {
+    return 'inside';
+  }
+}
+function writeDimensionReference(ref: DimensionReference): void {
+  try {
+    localStorage.setItem(DIM_REF_KEY, ref);
+  } catch {
+    // Private mode / blocked storage: the choice still holds for this session.
+  }
+}
+
 // Default project settings
 const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
   scale: '1:100',
@@ -86,6 +106,7 @@ const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
   showAreaLabels: true,
   showSurfacePatterns: true,
   showFinishLabels: true,
+  dimensionReference: readDimensionReference(),
   hiddenObjectCategories: [], // All object categories visible by default
   canvasWidthMeters: 50, // 50m × 50m working area
   canvasHeightMeters: 50,
@@ -239,6 +260,7 @@ interface FloorMapStore {
   toggleAreaLabels: () => void;
   toggleSurfacePatterns: () => void;
   toggleFinishLabels: () => void;
+  setDimensionReference: (ref: DimensionReference) => void;
   toggleObjectCategory: (category: string) => void;
   setCanvasSize: (widthMeters: number, heightMeters: number) => void;
   setCanvasMargin: (marginMeters: number) => void;
@@ -1031,6 +1053,11 @@ export const useFloorMapStore = create<FloorMapStore>((set, get) => ({
       showFinishLabels: !state.projectSettings.showFinishLabels,
     },
   })),
+
+  setDimensionReference: (ref) => {
+    writeDimensionReference(ref);
+    set((state) => ({ projectSettings: { ...state.projectSettings, dimensionReference: ref } }));
+  },
 
   toggleObjectCategory: (category) => set((state) => {
     const hidden = state.projectSettings.hiddenObjectCategories;

@@ -1,9 +1,11 @@
 /**
  * Inline wall-length editor — opens when a wall's dimension label is clicked.
  *
- * Typing a new mm value moves the wall's freer end and pushes the walls
- * meeting it there (wall.typeLength), so a rectangle stays a rectangle and
- * rooms reconcile — click a measurement, type the real one, the plan adapts.
+ * It shows and changes the length the label wrote: the face on the label's side
+ * (the room's inside, or the outside), unless the plan reads centre lines. Typing
+ * a new mm value moves the wall's freer end and pushes the walls meeting it there
+ * (wall.typeLength), so a rectangle stays a rectangle and rooms reconcile — click
+ * a measurement, type the real one, the plan adapts.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -12,9 +14,13 @@ import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute } from './core/commands';
 import { worldToMm } from './core/units';
+import { wallFaceLengthMm } from './geometry/faceLength';
 
 export const WallLengthEditor = () => {
   const wallLengthEditId = useEditorUiStore((s) => s.wallLengthEditId);
+  const clickedFace = useEditorUiStore((s) => s.wallLengthEditFace);
+  const dimensionReference = useFloorMapStore((s) => s.projectSettings.dimensionReference);
+  const face = dimensionReference === 'inside' ? clickedFace : null;
   const shapes = useFloorMapStore((s) => s.shapes);
   const viewState = useFloorMapStore((s) => s.viewState);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,13 +37,13 @@ export const WallLengthEditor = () => {
     const length = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
     return {
       c,
-      lengthMM: Math.round(worldToMm(length)),
+      lengthMM: (face && wallFaceLengthMm(shapes, wall.id, face)) || Math.round(worldToMm(length)),
       mid: {
         x: ((c.x1 + c.x2) / 2) * viewState.zoom + viewState.panX,
         y: ((c.y1 + c.y2) / 2) * viewState.zoom + viewState.panY,
       },
     };
-  }, [wall, viewState]);
+  }, [wall, viewState, face, shapes]);
 
   useEffect(() => {
     if (current) {
@@ -56,7 +62,7 @@ export const WallLengthEditor = () => {
       close();
       return;
     }
-    execute('wall.typeLength', { id: wall.id, lengthMM });
+    execute('wall.typeLength', { id: wall.id, lengthMM, ...(face ? { face } : {}) });
     close();
   };
 

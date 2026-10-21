@@ -5,6 +5,8 @@
  * Two rows offset to the side of the wall facing AWAY from its room:
  *  - inner row: segment chain corner → opening edges → corner
  *  - outer row: total wall length
+ * Measured along that side's face (the outside), as the plan's lengths are, unless the plan
+ * reads centre lines.
  * Pure rendering (listening=false); updates live while walls/openings move.
  */
 
@@ -13,6 +15,7 @@ import { Group, Line, Text } from 'react-konva';
 import { FloorMapShape, PolygonCoordinates } from '../../types';
 import { wallFrame, openingPlacement, Point } from '../geometry/openingGeometry';
 import { formatWorldAsMm } from '../core/units';
+import { faceEnds, type DimensionReference } from '../geometry/faceLength';
 import { pointInPolygon } from '../../utils/roomItemLink';
 
 interface DimensionChainLayerProps {
@@ -20,6 +23,7 @@ interface DimensionChainLayerProps {
   planId: string | null;
   selectedIds: string[];
   zoom: number;
+  dimensionReference?: DimensionReference;
 }
 
 const CHAIN_COLOR = '#2563eb';
@@ -105,6 +109,7 @@ export const DimensionChainLayer: React.FC<DimensionChainLayerProps> = ({
   planId,
   selectedIds,
   zoom,
+  dimensionReference = 'inside',
 }) => {
   if (selectedIds.length !== 1) return null;
   const wall = shapes.find((s) => s.id === selectedIds[0] && s.type === 'wall');
@@ -133,10 +138,17 @@ export const DimensionChainLayer: React.FC<DimensionChainLayerProps> = ({
   const tickHalf: Point = { x: frame.n.x * px(4), y: frame.n.y * px(4) };
   const labelLift: Point = { x: frame.n.x * sign * px(10), y: frame.n.y * sign * px(10) };
 
+  // The face the chain stands beside starts and stops at the corners, not at the centre line's ends.
+  const inset =
+    dimensionReference === 'inside'
+      ? faceEnds({ ids: [wall.id], a: frame.a, b: frame.b }, shapes.filter((s) => s.type === 'wall' && (!planId || !s.planId || s.planId === planId)))[sign === 1 ? 'front' : 'back']
+      : { a: 0, b: 0 };
+  const start = { x: frame.a.x + frame.u.x * inset.a, y: frame.a.y + frame.u.y * inset.a };
+  const end = { x: frame.b.x - frame.u.x * inset.b, y: frame.b.y - frame.u.y * inset.b };
   const chainPoints: Point[] = [
-    frame.a,
+    start,
     ...openings.flatMap((p) => [p.edgeStart, p.edgeEnd]),
-    frame.b,
+    end,
   ];
 
   return (
@@ -153,7 +165,7 @@ export const DimensionChainLayer: React.FC<DimensionChainLayerProps> = ({
       )}
       {/* Total length row */}
       <DimensionRow
-        points={[frame.a, frame.b]}
+        points={[start, end]}
         offset={rowOffset(openings.length > 0 ? 38 : 16)}
         tickHalf={tickHalf}
         fontSize={px(10)}

@@ -2,7 +2,7 @@
  * Mitered wall rendering for the v2 editor.
  *
  * Each wall renders as its outline quad from the wall graph (clean corner and
- * T-junction joins) with a centerline dimension label. Selected walls get a
+ * T-junction joins) with its length on the face it is written beside. Selected walls get a
  * highlight plus endpoint handles (dragged via junction.move upstream).
  */
 
@@ -21,6 +21,7 @@ import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isBoundary, isPartition
 import { railingLines } from '../geometry/railingLines';
 import { dimensionRuns } from '../geometry/wallRun';
 import { DIM_FONT_PX, dimensionLabels } from '../geometry/dimensionLabels';
+import { runFaces, type DimensionReference } from '../geometry/faceLength';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 
 interface WallsLayerProps {
@@ -29,6 +30,8 @@ interface WallsLayerProps {
   selectedIds: string[];
   zoom: number;
   showDimensions: boolean;
+  /** Lengths to the walls' faces (the room's inside, the outside) or to their centre lines. */
+  dimensionReference?: DimensionReference;
   /** Per-wall finish labels (material · colour code) on the plan (P2). */
   showFinishLabels?: boolean;
   /** Room names on the plan: a length is never written across one. */
@@ -43,6 +46,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   selectedIds,
   zoom,
   showDimensions,
+  dimensionReference = 'inside',
   showFinishLabels,
   roomLabels,
   objectBoxes,
@@ -62,6 +66,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
         ? hoverWallId
         : null;
   const drawn = new Set(graph.outlines.map((o) => o.wallId));
+  const drawnWalls = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id));
   const railings = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isRailing(s));
   const railingIds = new Set(railings.map((r) => r.id));
   const boundaries = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isBoundary(s) && !s.hidden);
@@ -303,7 +308,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           />
         ))}
 
-      {/* Dimension labels on wall centerlines */}
+      {/* Wall lengths: the face on the side the figure stands, inside or outside */}
       {showDimensions &&
         dimensionLabels(
           dimensionRuns(
@@ -314,13 +319,14 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           zoom,
           [...(roomLabels?.values() ?? [])].map((l) => roomLabelBox(l.anchor, l.label, zoom)),
           objectBoxes,
+          (run) => runFaces(run, drawnWalls, shapes, planId, dimensionReference),
         ).map((d) => (
-          // Clickable (name="dim:<wallId>") — the select tool opens an inline
-          // length editor; typing a new value moves the wall's freer endpoint.
+          // Clickable (name="dim:<wallId>:<face>") — the select tool opens an inline
+          // length editor for that face; typing a new value moves the wall's freer endpoint.
           // A length over several pieces is read, not typed: no piece is that long.
           <Text
             key={`dim-${d.key}`}
-            name={d.wallId ? `dim:${d.wallId}` : undefined}
+            name={d.wallId ? `dim:${d.wallId}:${d.face}` : undefined}
             x={d.x}
             y={d.y}
             offsetX={d.width / 2}

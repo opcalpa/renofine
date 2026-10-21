@@ -27,6 +27,7 @@ import { useMeasurement } from '@/contexts/MeasurementContext';
 import { useFloorMapStore } from '../store';
 import type { Unit as DisplayUnit } from '../utils/formatting';
 import { useEditorUiStore } from './state/uiStore';
+import type { DimensionReference } from './geometry/faceLength';
 
 const GRID_INTERVAL_OPTIONS = [
   { value: 50, labelKey: 'canvas.gridFine' },
@@ -35,6 +36,11 @@ const GRID_INTERVAL_OPTIONS = [
   { value: 500, labelKey: 'canvas.gridStandard' },
   { value: 1000, labelKey: 'canvas.grid1m' },
   { value: 2000, labelKey: 'canvas.gridCoarse' },
+];
+
+const DIMENSION_REFERENCES: { value: DimensionReference; labelKey: string; fallback: string }[] = [
+  { value: 'inside', labelKey: 'canvas.dimensionInside', fallback: 'Insidan' },
+  { value: 'centre', labelKey: 'canvas.dimensionCentre', fallback: 'Mittlinjen' },
 ];
 
 export const ViewSettingsPopover = () => {
@@ -51,6 +57,7 @@ export const ViewSettingsPopover = () => {
     toggleAreaLabels,
     toggleSurfacePatterns,
     toggleFinishLabels,
+    setDimensionReference,
     toggleObjectCategory,
     setUnit,
   } = useFloorMapStore();
@@ -119,6 +126,32 @@ export const ViewSettingsPopover = () => {
               checked={projectSettings.showDimensions}
               onCheckedChange={toggleDimensions}
             />
+          </div>
+
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-3">
+              <Label className="text-sm font-normal">
+                {t('canvas.dimensionReference', 'Måtten visar')}
+              </Label>
+              <div className="flex gap-1" role="radiogroup" data-testid="dimension-reference">
+                {DIMENSION_REFERENCES.map((option) => (
+                  <Button
+                    key={option.value}
+                    role="radio"
+                    aria-checked={projectSettings.dimensionReference === option.value}
+                    variant={projectSettings.dimensionReference === option.value ? 'default' : 'outline'}
+                    size="sm"
+                    className="h-7 px-2.5 text-xs"
+                    onClick={() => setDimensionReference(option.value)}
+                  >
+                    {t(option.labelKey, option.fallback)}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <p className="text-[11px] leading-snug text-muted-foreground">
+              {t('canvas.dimensionReferenceHint', 'Insidan: det du mäter med tumstock längs väggen. Mittlinjen: från väggmitt till väggmitt.')}
+            </p>
           </div>
 
           <div className="flex items-center justify-between">

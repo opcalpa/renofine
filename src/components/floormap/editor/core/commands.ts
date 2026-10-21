@@ -16,6 +16,7 @@ import { checkLengthMm } from './lengthGuard';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn } from '../geometry/wallStretch';
 import { thicknessShift } from '../geometry/wallThickness';
+import { faceToCentreMm } from '../geometry/faceLength';
 import {
   wallFrame,
   openingPlacement,
@@ -822,11 +823,17 @@ export const commands = {
     ]);
   },
 
-  /** A typed length that keeps the room: the wall at the far end is pushed, not one corner. */
-  'wall.typeLength'(params: { id: string; lengthMM: number }): void {
+  /**
+   * A typed length that keeps the room: the wall at the far end is pushed, not one corner.
+   * With a face, the length is that face's (the room's inside on the room's side, the outside
+   * outside): the centre line becomes what makes that face the typed length.
+   */
+  'wall.typeLength'(params: { id: string; lengthMM: number; face?: 'front' | 'back' }): void {
     if (!checkLengthMm(params.lengthMM)) return;
     const shapes = getShapes();
-    const moves = setWallLength(shapes, params.id, params.lengthMM);
+    const centreMM = params.face ? faceToCentreMm(shapes, params.id, params.face, params.lengthMM) : params.lengthMM;
+    if (centreMM === null || !checkLengthMm(centreMM)) return;
+    const moves = setWallLength(shapes, params.id, centreMM);
     if (!moves) return;
     const patches: Patch[] = [];
     for (const shape of shapes) {
@@ -835,7 +842,7 @@ export const commands = {
       patches.push(
         makeUpdatePatch(shape, {
           coordinates: c,
-          ...(shape.id === params.id ? { metadata: { ...shape.metadata, lengthMM: Math.round(params.lengthMM) } } : {}),
+          ...(shape.id === params.id ? { metadata: { ...shape.metadata, lengthMM: Math.round(centreMM) } } : {}),
         })
       );
     }

@@ -15,11 +15,12 @@ import { objectBounds } from '../objects/objectModel';
 import { formatWorldAsMm } from '../core/units';
 import type { LabelBox } from './roomLabel';
 import type { DimensionRun } from './wallRun';
+import type { WallSideKey } from './wallSides';
 
 /** Dimension text size on screen, px; a character is about this share of it wide. */
 export const DIM_FONT_PX = 11;
 const DIM_CHAR = 0.6;
-/** Gap between the wall's centre line and the text's far edge, screen px. */
+/** Gap between the wall's face (its centre line, without a thickness) and the text's far edge, screen px. */
 const DIM_OFFSET_PX = 14;
 
 /** Along the wall (share of its length), then which side: the middle first, either side. */
@@ -43,7 +44,16 @@ export interface DimensionLabel {
   width: number;
   angle: number;
   text: string;
+  /** The wall face the text stands beside ("front" = the normal (-uy, ux) of run a → b): the length written and typed. */
+  face: WallSideKey;
 }
+
+/**
+ * A run's faces: each one's length (world units), how far they stand from the centre line, and
+ * the face a room lies beside when only one does. Without them, both faces read the centre line.
+ */
+export type RunFaces = Record<WallSideKey, number> & { halfThickness?: number; roomSide?: WallSideKey | null };
+export type FacesOf = (run: DimensionRun) => RunFaces;
 
 const overlaps = (a: LabelBox, b: LabelBox) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
@@ -52,17 +62,28 @@ export function dimensionLabels(
   zoom: number,
   keepClear: LabelBox[] = [],
   objects: LabelBox[] = [],
+  facesOf?: FacesOf,
 ): DimensionLabel[] {
   const items = runs.map((run) => {
     const length = Math.hypot(run.b.x - run.a.x, run.b.y - run.a.y);
+    const faces: RunFaces = facesOf?.(run) ?? { front: length, back: length };
+    const texts = { front: formatWorldAsMm(faces.front), back: formatWorldAsMm(faces.back) };
     let angle = (Math.atan2(run.b.y - run.a.y, run.b.x - run.a.x) * 180) / Math.PI;
     if (angle > 90 || angle < -90) angle += 180; // keep text upright
     // Measured from the end the upright text reads from, so t runs left to right on screen.
     const flip = Math.abs((Math.atan2(run.b.y - run.a.y, run.b.x - run.a.x) * 180) / Math.PI - angle) > 1;
     const [from, to] = flip ? [run.b, run.a] : [run.a, run.b];
-    const text = formatWorldAsMm(length);
-    const width = (text.length * DIM_CHAR * DIM_FONT_PX) / zoom;
-    return { run, from, to, length, angle, text, width };
+    const textWidth = (text: string) => (text.length * DIM_CHAR * DIM_FONT_PX) / zoom;
+    // Placed by the wider of the two, so the side it lands on never depends on which it reads.
+    const width = Math.max(textWidth(texts.front), textWidth(texts.back));
+    // The upright text's "above" in the run's frame: which face that is.
+    const r = (angle * Math.PI) / 180;
+    const aboveIsFront = Math.sin(r) * -(run.b.y - run.a.y) + -Math.cos(r) * (run.b.x - run.a.x) > 0;
+    // A wall with a room on one side is read from the room: what was typed, what is measured there.
+    const first: 1 | -1 = faces.roomSide ? ((faces.roomSide === 'front') === aboveIsFront ? 1 : -1) : 1;
+    // Out past the face, with a hair of air: the figure never touches the wall it measures.
+    const clear = faces.halfThickness ? faces.halfThickness + 3 / zoom : 0;
+    return { run, from, to, length, angle, texts, textWidth, width, aboveIsFront, first, clear };
   });
 
   const placed: LabelBox[] = [...keepClear];
@@ -74,11 +95,12 @@ export function dimensionLabels(
     if (d.length * zoom < 40 || d.width > 0.9 * d.length) continue; // too small to label
     const r = (d.angle * Math.PI) / 180;
     const candidates = PLACES.filter(({ t }) => Math.abs(t - 0.5) * d.length + d.width / 2 <= d.length / 2).map(
-      ({ t, side }) => {
+      ({ t, side: s }) => {
+        const side = (s * d.first) as 1 | -1;
         const x = d.from.x + (d.to.x - d.from.x) * t;
         const y = d.from.y + (d.to.y - d.from.y) * t;
-        // Text top in the wall's frame: above the line, or mirrored below it.
-        const top = side === 1 ? -off : off - h;
+        // Text top in the wall's frame: above the wall, or mirrored below it, clear of its face.
+        const top = side === 1 ? -(off + d.clear) : off + d.clear - h;
         const corners = [[-d.width / 2, top], [d.width / 2, top], [-d.width / 2, top + h], [d.width / 2, top + h]].map(
           ([u, v]) => ({ x: x + u * Math.cos(r) - v * Math.sin(r), y: y + u * Math.sin(r) + v * Math.cos(r) }),
         );
@@ -88,7 +110,7 @@ export function dimensionLabels(
           x1: Math.max(...corners.map((p) => p.x)),
           y1: Math.max(...corners.map((p) => p.y)),
         };
-        return { x, y, offsetY: -top, box };
+        return { x, y, offsetY: -top, box, side };
       },
     );
     const blocked = (c: (typeof candidates)[number], boxes: LabelBox[]) => boxes.some((b) => overlaps(c.box, b));
@@ -100,15 +122,17 @@ export function dimensionLabels(
       ? (candidates.find((c) => !blocked(c, placed) && !blocked(c, objects)) ?? middle)
       : middle;
     placed.push(pick.box);
+    const face: WallSideKey = (pick.side === 1) === d.aboveIsFront ? 'front' : 'back';
     out.push({
       key: d.run.ids.join('+'),
       wallId: d.run.ids.length === 1 ? d.run.ids[0] : null,
       x: pick.x,
       y: pick.y,
       offsetY: pick.offsetY,
-      width: d.width,
+      width: d.textWidth(d.texts[face]),
       angle: d.angle,
-      text: d.text,
+      text: d.texts[face],
+      face,
     });
   }
   return out;

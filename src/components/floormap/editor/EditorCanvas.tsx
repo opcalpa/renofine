@@ -711,6 +711,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             selectedIds={selectedShapeIds}
             zoom={viewState.zoom}
             showDimensions={projectSettings.showDimensions}
+            dimensionReference={projectSettings.dimensionReference}
             showFinishLabels={projectSettings.showFinishLabels}
             roomLabels={roomLabels}
             objectBoxes={objectBoxes}
@@ -738,6 +739,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             planId={currentPlanId}
             selectedIds={selectedShapeIds}
             zoom={viewState.zoom}
+            dimensionReference={projectSettings.dimensionReference}
           />
           <OverlayLayer zoom={viewState.zoom} />
         </Layer>

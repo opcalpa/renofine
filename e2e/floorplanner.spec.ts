@@ -464,6 +464,7 @@ test.describe('Floor planner v2', () => {
       }, roomsBefore);
 
     // Type 3000 on the top wall (4000): the far wall is pushed, the room stays a rectangle.
+    // The figure above the top wall stands outside the room, so it is the outside (21 okt).
     await page.keyboard.press('v');
     await page.mouse.click(box.x + 522, box.y + 191);
     const input = page.getByTestId('wall-length-input');
@@ -476,10 +477,10 @@ test.describe('Floor planner v2', () => {
     );
     let r = await room();
     expect(r.corners).toBe(4);
-    expect(r.w).toBe(3000 - t);
+    expect(r.w).toBe(3000 - 2 * t);
     expect(r.h).toBe(3000 - t);
 
-    // Drag the bottom wall 50 px down: side walls stretch, the room grows to 3000 × 3500.
+    // Drag the bottom wall 50 px down: side walls stretch, the room grows 500 deeper.
     await page.mouse.move(box.x + 450, box.y + 500);
     await page.mouse.down();
     await page.mouse.move(box.x + 470, box.y + 525, { steps: 5 });
@@ -487,7 +488,7 @@ test.describe('Floor planner v2', () => {
     await page.mouse.up();
     r = await room();
     expect(r.corners).toBe(4);
-    expect(r.w).toBe(3000 - t);
+    expect(r.w).toBe(3000 - 2 * t);
     expect(r.h).toBe(3500 - t);
   });
 

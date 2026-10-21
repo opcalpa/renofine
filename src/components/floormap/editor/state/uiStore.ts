@@ -106,6 +106,8 @@ interface EditorUiState {
   measurements: Measurement[];
   /** Wall whose dimension label is being edited inline (click on the label). */
   wallLengthEditId: string | null;
+  /** The face whose length was clicked (the figure stands beside it); null = the centre line. */
+  wallLengthEditFace: 'front' | 'back' | null;
   /**
    * Scale calibration awaiting its real-world length: the two points the person
    * clicked on a background image, and the layer they belong to. Set by the
@@ -196,7 +198,7 @@ interface EditorUiState {
   /** The reader's walls and openings, grey under the rooms stage until the rooms are answered. */
   importPreview: ImportPreview | null;
   setImportPreview: (preview: ImportPreview | null) => void;
-  setWallLengthEditId: (id: string | null) => void;
+  setWallLengthEditId: (id: string | null, face?: 'front' | 'back' | null) => void;
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
   setTextEditId: (id: string | null) => void;
   setElevationRequest: (r: EditorUiState['elevationRequest']) => void;
@@ -258,6 +260,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   importStages: null,
   importPreview: null,
   wallLengthEditId: null,
+  wallLengthEditFace: null,
   textEditId: null,
   objectGhost: null,
   elevationRequest: null,
@@ -321,7 +324,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setHoverWallId: (id) => set((st) => (st.hoverWallId === id ? st : { hoverWallId: id })),
   setImportStages: (run) => set({ importStages: run }),
   setImportPreview: (preview) => set({ importPreview: preview }),
-  setWallLengthEditId: (id) => set({ wallLengthEditId: id }),
+  setWallLengthEditId: (id, face = null) => set({ wallLengthEditId: id, wallLengthEditFace: id ? face : null }),
   setObjectGhost: (g) => set({ objectGhost: g }),
   setTextEditId: (id) => set({ textEditId: id }),
   // Opening a wall view closes the plan's side panels: they end up hidden

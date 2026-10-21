@@ -144,7 +144,8 @@ export class SelectTool extends BaseTool {
 
     // Dimension label: open the inline length editor instead of selecting.
     if (e.hitName?.startsWith('dim:')) {
-      useEditorUiStore.getState().setWallLengthEditId(e.hitName.slice(4));
+      const [id, face] = e.hitName.slice(4).split(':');
+      useEditorUiStore.getState().setWallLengthEditId(id, face === 'front' || face === 'back' ? face : null);
       return;
     }
 
