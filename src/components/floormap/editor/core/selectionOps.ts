@@ -21,6 +21,8 @@ import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { openingCopySlot } from '../geometry/openingGeometry';
 import { withRoomWalls } from '../geometry/roomWalls';
+import { asNew } from '../phase';
+import { isPhasingOn } from '../phaseState';
 
 /** Structural shapes are never folded into a free-form group. */
 const NON_GROUPABLE = new Set<FloorMapShape['type']>(['wall', 'room', 'opening', 'image']);
@@ -294,7 +296,7 @@ export const selectionOps = {
       patches.push({ op: 'add', shape: copy });
     }
     if (patches.length === 0) return [];
-    commit('Duplicera', patches);
+    commit('Duplicera', isPhasingOn() ? patches.map((p) => (p.op === 'add' ? { ...p, shape: asNew(p.shape) } : p)) : patches);
     const newIds = patches.map((p) => (p.op === 'add' ? p.shape.id : '')).filter(Boolean);
     useFloorMapStore.getState().setSelectedShapeIds(newIds);
     return newIds;

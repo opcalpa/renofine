@@ -9813,7 +9813,8 @@
     "undoSize": "Change size",
     "undoPaint": "Change colour",
     "undoLook": "Change look",
-    "undoWall": "Change walls"
+    "undoWall": "Change walls",
+    "parts": "{{count}} parts"
   },
   "planAreas": {
     "floor": "Floor area",
@@ -9974,7 +9975,11 @@
     "railing": "Railing",
     "railingShort": "railing",
     "drawers": "Drawers in the cabinets",
-    "spots": "Spots on tracks"
+    "spots": "Spots on tracks",
+    "demolition": "Demolished",
+    "demolitionWall": "wall",
+    "demolitionOpenings": "doors and windows",
+    "demolitionObjects": "cabinets, appliances and more"
   },
   "groupCutList": {
     "outer": "Outer size",
@@ -10251,5 +10256,22 @@
     "dimensionChainHow": "The dimension chain shows for the selected wall.",
     "wallViewHow": "Select a wall or a room first, and the wall view opens from there.",
     "floorHow": "Select a room, and its Floor details open with floor and skirting."
+  },
+  "phase": {
+    "row": "Phase",
+    "existing": "Existing",
+    "demolish": "Demolish",
+    "new": "New",
+    "existingHint": "Existing: stays, drawn as usual.",
+    "demolishHint": "Demolish: drawn dashed, counted as demolition.",
+    "newHint": "New: built now, drawn with a heavier line.",
+    "question": "What happens to it in the renovation?",
+    "withWall": "Goes with the wall",
+    "undo": "Change phase",
+    "switchedOn": "The drawing now shows what is demolished and what is new",
+    "switchedOnHint": "Turn it off under View to see everything as usual.",
+    "showSwitch": "Show existing, demolished and new",
+    "switchOnHint": "Demolished is drawn dashed, new darker. What you draw now is new. Pick the phase in a wall's or an object's details.",
+    "switchOffHint": "For a renovation: shows on the drawing what is torn out and what is built new."
   }
 }

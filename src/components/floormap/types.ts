@@ -274,6 +274,8 @@ export interface FloorMapShape {
     category?: string; // Symbol category
     typicalHeightFromFloor?: number; // Typical installation height in mm
     materialNotes?: string; // Material/finish notes
+    /** Fasning: torn out or built new on an ombyggnadsritning; missing = existing (editor/phase.ts). */
+    phase?: 'existing' | 'demolish' | 'new';
     // Allow additional properties
     [key: string]: unknown;
   };
@@ -309,6 +311,8 @@ export interface ViewSettings {
    * "Ladda upp en ritning" the first time the plan is opened, and clears this.
    */
   pendingDrawing?: { path: string; name: string; isPdf: boolean } | null;
+  /** Fasning on: the plan draws what stays, what is torn out and what is new (editor/phase.ts). */
+  phasing?: boolean;
 }
 
 export interface LineCoordinates {

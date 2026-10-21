@@ -36,6 +36,7 @@ import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
+import { PhaseRow } from './PhaseRow';
 import { ColdMakeRow, HingeRow } from './ApplianceRows';
 import { EndPanelRow } from './EndPanelRow';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -549,6 +550,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
+        <PhaseRow shapes={[shape]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         <ColdMakeRow shape={shape} disabled={disabled} open={openId === 'object-cold'} onToggle={toggle} />
         <HingeRow shape={shape} disabled={disabled} open={openId === 'object-hinge'} onToggle={toggle} />
         <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />

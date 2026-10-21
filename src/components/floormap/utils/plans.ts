@@ -151,7 +151,7 @@ export const ensurePlansForProject = async (
 export const updatePlanInDB = async (
   planId: string,
   updates: Partial<FloorMapPlan>,
-  opts: { quiet?: boolean } = {}
+  opts: { quiet?: boolean; silentFailure?: boolean } = {}
 ): Promise<boolean> => {
   try {
     const dbUpdates: any = {};
@@ -170,6 +170,7 @@ export const updatePlanInDB = async (
     if (!opts.quiet) toast.success(i18n.t('floorPlans.updated', 'Planritningen uppdaterad'));
     return true;
   } catch (error) {
+    if (opts.silentFailure) return false;
     console.error('Error updating plan:', error);
     toast.error(i18n.t('floorPlans.updateFailed', 'Kunde inte uppdatera planritningen'));
     return false;

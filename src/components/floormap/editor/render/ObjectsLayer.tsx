@@ -39,6 +39,8 @@ import { ElectricalSymbol, electricalBox } from './ElectricalSymbol';
 import { SwitchLinksLayer } from './SwitchLinksLayer';
 import { switchLinks } from '../objects/switchLinks';
 import { activeSheet } from '../sheets';
+import { PHASE_STYLE, hostWallId, shownPhase, type Phase } from '../phase';
+import { usePlanPhasing } from '../phaseState';
 
 const SELECT_COLOR = '#2563eb';
 
@@ -59,24 +61,31 @@ const isDark = (hex: string): boolean => {
   return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 };
 
-const SymbolPaths: React.FC<{ symbol: SVGSymbol; w: number; d: number; fill?: string | null }> = ({
+const SymbolPaths: React.FC<{ symbol: SVGSymbol; w: number; d: number; fill?: string | null; phase?: Phase; zoom?: number }> = ({
   symbol,
   w,
   d,
   fill,
+  phase = 'existing',
+  zoom = 1,
 }) => {
   const [, , vbWidth, vbHeight] = symbol.viewBox.split(' ').map(Number);
   const scaleX = w / vbWidth;
   const scaleY = d / vbHeight;
+  const demolish = phase === 'demolish';
+  const weight = phase === 'new' ? PHASE_STYLE.newLineScale : 1;
+  // Dashes in the path's own units, so they read as screen pixels after the scale.
+  const unit = 1 / (Math.min(scaleX, scaleY) * zoom);
   return (
     <>
       {symbol.paths.map((path, i) => (
         <Path
           key={i}
           data={path.d}
-          fill={path.fill && path.fill !== 'none' ? fill || path.fill : undefined}
-          stroke={path.stroke === 'none' ? undefined : path.stroke || symbol.defaultStroke || '#374151'}
-          strokeWidth={(path.strokeWidth ?? 2) * Math.min(scaleX, scaleY)}
+          fill={!demolish && path.fill && path.fill !== 'none' ? fill || path.fill : undefined}
+          stroke={path.stroke === 'none' && !demolish ? undefined : path.stroke && path.stroke !== 'none' ? path.stroke : symbol.defaultStroke || '#374151'}
+          strokeWidth={(path.strokeWidth ?? 2) * Math.min(scaleX, scaleY) * weight}
+          dash={demolish ? PHASE_STYLE.demolishDashPx.map((v) => v * unit) : undefined}
           scaleX={scaleX}
           scaleY={scaleY}
           listening={false}
@@ -101,11 +110,12 @@ const ObjectSymbol: React.FC<{
   color?: string | null;
   seed?: string;
   showPattern?: boolean;
-}> = ({ def, w, d, zoom, ctx, rotation, color, seed, showPattern }) => {
+  phase?: Phase;
+}> = ({ def, w, d, zoom, ctx, rotation, color, seed, showPattern, phase }) => {
   if (!def.grammar) {
     return (
       <Group x={-w / 2} y={-d / 2} listening={false}>
-        <SymbolPaths symbol={def.floorPlanSymbol} w={w} d={d} fill={color} />
+        <SymbolPaths symbol={def.floorPlanSymbol} w={w} d={d} fill={color} phase={phase} zoom={zoom} />
       </Group>
     );
   }
@@ -125,6 +135,7 @@ const ObjectSymbol: React.FC<{
       y={-d / 2}
       seed={seed}
       showPattern={showPattern}
+      phase={phase}
     />
   );
 };
@@ -184,7 +195,10 @@ const ObjectShape: React.FC<{
   /** Allt: work items get a thin trade-colour outline; on a sheet, none. */
   tradePad: boolean;
   lightAs: LightAs;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs }) => {
+  /** Fasning: torn out (dashed, unfilled) or new (heavier line). */
+  phase: Phase;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase }) => {
+  const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
   if (!def || !footprint) return null;
@@ -225,12 +239,13 @@ const ObjectShape: React.FC<{
             name={shape.id}
             points={outline}
             closed
-            fill={color ?? OBJECT_STYLE.tone}
+            fill={demolish ? 'transparent' : color ?? OBJECT_STYLE.tone}
             stroke={isSelected ? SELECT_COLOR : OBJECT_STYLE.ink}
-            strokeWidth={(isSelected ? 2 : OBJECT_STYLE.linePx.outline) / zoom}
+            strokeWidth={(isSelected ? 2 : OBJECT_STYLE.linePx.outline * (phase === 'new' ? PHASE_STYLE.newLineScale : 1)) / zoom}
+            dash={demolish ? PHASE_STYLE.demolishDashPx.map((v) => v / zoom) : undefined}
             perfectDrawEnabled={false}
           />
-          {showPatterns && look !== 'plain' && (
+          {showPatterns && !demolish && look !== 'plain' && (
             <OutlinePattern outline={outline} look={look} unitsPerMm={mmToWorld(1) * scale} zoom={zoom} seed={shape.id} />
           )}
         </>
@@ -251,7 +266,7 @@ const ObjectShape: React.FC<{
             perfectDrawEnabled={false}
           />
           {def.grammar?.kind === 'light' && lightAs !== 'symbol' && (
-            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} />
+            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} phase={phase} />
           )}
           {def.grammar?.kind === 'light' && lightAs === 'fitting' ? null : def.electrical ? (
             <ElectricalSymbol
@@ -266,9 +281,10 @@ const ObjectShape: React.FC<{
               // A light's real size is its fitting, drawn above: the symbol stays the symbol.
               symbolOnly={symbolOnly || def.grammar?.kind === 'light'}
               lone={lone}
+              phase={phase}
             />
           ) : inside ? null : (
-            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} />
+            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} phase={phase} />
           )}
         </>
       )}
@@ -470,6 +486,9 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const lightAs: LightAs = onPlanSheet ? 'fitting' : onElectricalSheet ? 'symbol' : 'both';
   const outOfFocus = (s: FloorMapShape) => !!sheet?.focus && !sheet.focus.includes(getShapeObjectCategory(s) ?? '');
   const selected = new Set(selectedIds);
+  const phasing = usePlanPhasing();
+  const wallsById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
+  const phaseOfObject = (s: FloorMapShape) => shownPhase(s, phasing, wallsById.get(hostWallId(s) ?? ''));
 
   const objects = shapes
     .filter((s) => s.metadata?.isUnifiedObject && typeof s.metadata?.unifiedObjectId === 'string')
@@ -483,7 +502,8 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   // The worktop lies over its base units and under everything else (sink,
   // hob, the dashed wall cabinets above it). A selected unit comes up over it,
   // so its selection and grips stay visible.
-  const worktops = usePlanWorktops(objects);
+  // A cabinet torn out takes its worktop with it: it is drawn dashed, not covered.
+  const worktops = usePlanWorktops(phasing ? objects.filter((s) => phaseOfObject(s) !== 'demolish') : objects);
   const links = switchLinks(objects);
   const lone = new Set(onElectricalSheet ? [...links.loneLights, ...links.loneSwitches] : []);
   const under = new Set(worktops.flatMap((w) => w.ids).filter((id) => !selected.has(id)));
@@ -500,6 +520,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       lightAs={lightAs}
       lone={lone.has(shape.id)}
       faded={outOfFocus(shape) && !selected.has(shape.id)}
+      phase={phaseOfObject(shape)}
     />
   );
 

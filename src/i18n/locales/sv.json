@@ -9813,7 +9813,8 @@
     "undoSize": "Ändra mått",
     "undoPaint": "Ändra kulör",
     "undoLook": "Ändra utseende",
-    "undoWall": "Ändra väggar"
+    "undoWall": "Ändra väggar",
+    "parts": "{{count}} delar"
   },
   "planAreas": {
     "floor": "Golvyta",
@@ -9974,7 +9975,11 @@
     "railing": "Räcke",
     "railingShort": "räcke",
     "drawers": "Lådor i skåpen",
-    "spots": "Spottar på skenor"
+    "spots": "Spottar på skenor",
+    "demolition": "Rivs",
+    "demolitionWall": "vägg",
+    "demolitionOpenings": "dörrar och fönster",
+    "demolitionObjects": "skåp, vitvaror och annat"
   },
   "groupCutList": {
     "outer": "Yttermått",
@@ -10251,5 +10256,22 @@
     "dimensionChainHow": "Måttkedjan visas för den vägg som är markerad.",
     "wallViewHow": "Markera en vägg eller ett rum först, så öppnas väggvyn därifrån.",
     "floorHow": "Markera ett rum, så öppnas dess Golvdetaljer med golv och golvlist."
+  },
+  "phase": {
+    "row": "Fas",
+    "existing": "Befintligt",
+    "demolish": "Rivs",
+    "new": "Nytt",
+    "existingHint": "Befintligt: står kvar, ritas som vanligt.",
+    "demolishHint": "Rivs: ritas streckad, räknas som rivning.",
+    "newHint": "Nytt: byggs nu, ritas med kraftigare linje.",
+    "question": "Vad händer med den i ombyggnaden?",
+    "withWall": "Rivs med väggen",
+    "undo": "Ändra fas",
+    "switchedOn": "Ritningen visar nu vad som rivs och vad som är nytt",
+    "switchedOnHint": "Stäng av under Visning för att se allt som vanligt.",
+    "showSwitch": "Visa befintligt, rivs och nytt",
+    "switchOnHint": "Rivs ritas streckad, nytt mörkare. Det du ritar nu blir nytt. Välj fas i en väggs eller ett objekts detaljer.",
+    "switchOffHint": "För en ombyggnad: visar på ritningen vad som rivs och vad som byggs nytt."
   }
 }

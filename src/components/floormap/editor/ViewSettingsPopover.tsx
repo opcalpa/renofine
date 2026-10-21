@@ -27,6 +27,7 @@ import { useMeasurement } from '@/contexts/MeasurementContext';
 import { useFloorMapStore } from '../store';
 import type { Unit as DisplayUnit } from '../utils/formatting';
 import { useEditorUiStore } from './state/uiStore';
+import { setPlanPhasing, usePlanPhasing } from './phaseState';
 
 const GRID_INTERVAL_OPTIONS = [
   { value: 50, labelKey: 'canvas.gridFine' },
@@ -55,6 +56,7 @@ export const ViewSettingsPopover = () => {
     setUnit,
   } = useFloorMapStore();
   const surfacesVisible = !projectSettings.hiddenObjectCategories.includes('surface');
+  const phasing = usePlanPhasing();
 
 
   return (
@@ -165,6 +167,22 @@ export const ViewSettingsPopover = () => {
               checked={projectSettings.showFinishLabels}
               onCheckedChange={toggleFinishLabels}
             />
+          </div>
+
+          <Separator />
+
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="v2-show-phasing" className="text-sm font-normal">
+                {t('phase.showSwitch', 'Visa befintligt, rivs och nytt')}
+              </Label>
+              <Switch id="v2-show-phasing" checked={phasing} onCheckedChange={setPlanPhasing} data-testid="view-phasing" />
+            </div>
+            <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+              {phasing
+                ? t('phase.switchOnHint', 'Rivs ritas streckad, nytt mörkare. Det du ritar nu blir nytt. Välj fas i en väggs eller ett objekts detaljer.')
+                : t('phase.switchOffHint', 'För en ombyggnad: visar på ritningen vad som rivs och vad som byggs nytt.')}
+            </p>
           </div>
 
           {displayUnits.length > 0 && (

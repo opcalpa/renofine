@@ -16,6 +16,8 @@ import { FloorMapShape } from '../../types';
 import { doorLeaf, nicheOf, openingHeights, openingPlacement } from '../geometry/openingGeometry';
 import { mmToWorld, worldToMm } from '../core/units';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
+import { PHASE_STYLE, shownPhase } from '../phase';
+import { usePlanPhasing } from '../phaseState';
 
 interface OpeningsLayerProps {
   shapes: FloorMapShape[];
@@ -38,6 +40,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
   zoom,
 }) => {
   const selected = new Set(selectedIds);
+  const phasing = usePlanPhasing();
   const wallsById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
   const openings = shapes.filter(
     (s) =>
@@ -58,7 +61,11 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
         const stroke = isSelected ? SELECT_COLOR : SYMBOL_COLOR;
         // Screen pixels, not world units: a floor wall in world units vanishes
         // to a fraction of a pixel when the whole home is in view.
-        const strokeWidth = SYMBOL_PX / zoom;
+        // Fasning: a door torn out is drawn dashed, one made new with a heavier line.
+        const phase = shownPhase(opening, phasing, wall);
+        const weight = phase === 'new' ? PHASE_STYLE.newLineScale : 1;
+        const phaseDash = phase === 'demolish' ? PHASE_STYLE.demolishDashPx.map((v) => v / zoom) : undefined;
+        const strokeWidth = (SYMBOL_PX * weight) / zoom;
         const kind = opening.openingKind ?? 'door';
 
         const { hinge, leafEnd, arcRotationDeg: hingeAngleDeg } = doorLeaf(
@@ -73,7 +80,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
           const back = (frame.halfThickness - mmToWorld(niche.depthMM)) * niche.side;
           const off = (p: { x: number; y: number }, d: number) => [p.x + frame.n.x * d, p.y + frame.n.y * d];
           const overhead = openingHeights(opening).sillMM >= OBJECT_STYLE.overheadFromMM;
-          const dash = overhead ? OBJECT_STYLE.hiddenDashPx.map((d) => d / zoom) : undefined;
+          const dash = overhead ? OBJECT_STYLE.hiddenDashPx.map((d) => d / zoom) : phaseDash;
           const ink = isSelected ? SELECT_COLOR : SYMBOL_COLOR;
           const a = off(edgeStart, face), b = off(edgeStart, back), c = off(edgeEnd, back), d = off(edgeEnd, face);
           return (
@@ -81,8 +88,8 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
               {/* The recess: the wall's fill taken out, the click area of the niche. */}
               <Line name={opening.id} points={[...a, ...b, ...c, ...d]} closed fill={OBJECT_STYLE.paper} hitStrokeWidth={10 / zoom} perfectDrawEnabled={false} />
               {/* Jambs, then the back of the niche as a thin line. */}
-              <Line points={[...a, ...b]} stroke={ink} strokeWidth={SYMBOL_PX / zoom} dash={dash} listening={false} perfectDrawEnabled={false} />
-              <Line points={[...d, ...c]} stroke={ink} strokeWidth={SYMBOL_PX / zoom} dash={dash} listening={false} perfectDrawEnabled={false} />
+              <Line points={[...a, ...b]} stroke={ink} strokeWidth={strokeWidth} dash={dash} listening={false} perfectDrawEnabled={false} />
+              <Line points={[...d, ...c]} stroke={ink} strokeWidth={strokeWidth} dash={dash} listening={false} perfectDrawEnabled={false} />
               <Line points={[...b, ...c]} stroke={ink} strokeWidth={OBJECT_STYLE.linePx.outline / zoom} dash={dash} listening={false} perfectDrawEnabled={false} name="niche-back" />
             </Group>
           );
@@ -95,7 +102,8 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
               name={opening.id}
               points={rect.flatMap((p) => [p.x, p.y])}
               closed
-              fill="#ffffff"
+              // A wall torn out has no body to cut: paper here would hide the room under it.
+              fill={shownPhase(wall, phasing) === 'demolish' ? 'transparent' : '#ffffff'}
               perfectDrawEnabled={false}
             />
             {/* Jamb lines at both edges */}
@@ -110,6 +118,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                 ]}
                 stroke={stroke}
                 strokeWidth={strokeWidth}
+                dash={phaseDash}
                 listening={false}
                 perfectDrawEnabled={false}
               />
@@ -121,7 +130,8 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                   name={opening.id}
                   points={[hinge.x, hinge.y, leafEnd.x, leafEnd.y]}
                   stroke={stroke}
-                  strokeWidth={LEAF_PX / zoom}
+                  strokeWidth={(LEAF_PX * weight) / zoom}
+                  dash={phaseDash}
                   hitStrokeWidth={10 / zoom}
                   perfectDrawEnabled={false}
                 />
@@ -133,7 +143,8 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                   angle={90}
                   rotation={hingeAngleDeg}
                   stroke={stroke}
-                  strokeWidth={SWING_PX / zoom}
+                  strokeWidth={(SWING_PX * weight) / zoom}
+                  dash={phaseDash}
                   listening={false}
                   perfectDrawEnabled={false}
                 />
@@ -154,6 +165,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                     ]}
                     stroke={offset === 0 ? stroke : SYMBOL_COLOR}
                     strokeWidth={offset === 0 ? strokeWidth : strokeWidth * 0.75}
+                    dash={phaseDash}
                     hitStrokeWidth={10 / zoom}
                     perfectDrawEnabled={false}
                   />
@@ -174,6 +186,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                   ]}
                   stroke={stroke}
                   strokeWidth={strokeWidth}
+                  dash={phaseDash}
                   hitStrokeWidth={10 / zoom}
                   perfectDrawEnabled={false}
                 />
@@ -187,6 +200,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                   ]}
                   stroke={stroke}
                   strokeWidth={strokeWidth}
+                  dash={phaseDash}
                   hitStrokeWidth={10 / zoom}
                   perfectDrawEnabled={false}
                 />

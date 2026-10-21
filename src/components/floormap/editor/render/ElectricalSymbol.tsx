@@ -15,6 +15,7 @@ import type { ElectricalSpec } from '../../objectLibrary/types';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { mmToWorld } from '../core/units';
 import { trackSpots } from '../objects/trackSpots';
+import { PHASE_STYLE, type Phase } from '../phase';
 
 /** The symbol's size on the drawing, in mm: 3.6 mm on a 1:50 sheet. */
 export const SYMBOL_MM = 180;
@@ -171,10 +172,14 @@ export const ElectricalSymbol: React.FC<{
   ink?: string;
   /** A track's spots as set; missing = one per 400 mm. */
   spots?: number;
-}> = ({ spec, w, d, widthMM, onWall, zoom, rotation, symbolOnly, lone, ink = OBJECT_STYLE.ink, spots }) => {
+  /** Fasning: a point torn out is drawn dashed, a new one heavier. */
+  phase?: Phase;
+}> = ({ spec, w, d, widthMM, onWall, zoom, rotation, symbolOnly, lone, ink = OBJECT_STYLE.ink, spots, phase = 'existing' }) => {
   const S = symbolSize(zoom);
   const y0 = onWall ? -d / 2 : 0;
-  const line = OBJECT_STYLE.linePx.outline / zoom;
+  const line = (OBJECT_STYLE.linePx.outline * (phase === 'new' ? PHASE_STYLE.newLineScale : 1)) / zoom;
+  // Shorter than a wall's dashes: the symbol is only a few millimetres on the sheet.
+  const demolishDash = phase === 'demolish' ? [3 / zoom, 2 / zoom] : null;
   const turn = ((rotation % 360) + 360) % 360;
   const box = electricalBox(spec, w, d, onWall, zoom);
 
@@ -198,7 +203,8 @@ export const ElectricalSymbol: React.FC<{
     c.beginPath();
     c.lineWidth = line;
     // A ceiling point hangs above the cut plane: dashed, as on Jossi's sheet.
-    if (spec.symbol === 'lamp') c.setLineDash([3 / zoom, 2 / zoom]);
+    if (demolishDash) c.setLineDash(demolishDash);
+    else if (spec.symbol === 'lamp') c.setLineDash([3 / zoom, 2 / zoom]);
     traceSymbol(c, spec, S, y0, w, widthMM, spots);
     c.stroke();
     c.setLineDash([]);

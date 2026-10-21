@@ -8,6 +8,7 @@
 import { PanelRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
+import { isPhaseable } from './phase';
 import { useEditorUiStore } from './state/uiStore';
 import { getObjectDef } from './objects/objectModel';
 import { isSizedObject } from './objects/objectSize';
@@ -59,7 +60,8 @@ export function SelectionDetailsButton({ selected }: { selected: FloorMapShape[]
   } else if (selected.length > 1 && !multiOpen) {
     const allWalls = selected.every((s) => s.type === 'wall');
     const allObjects = selected.every((s) => isSizedObject(s));
-    if (allWalls || allObjects) {
+    // A wall with its door, a cabinet with its wall: they share their phase (Fas).
+    if (allWalls || allObjects || selected.every(isPhaseable)) {
       target = {
         label: t('floormap.selection.multiDetails', 'Detaljer för alla {{count}}', { count: selected.length }),
         title: t('floormap.selection.multiDetailsTitle', 'Ändra alla på en gång: det du ställer in gäller varenda en.'),

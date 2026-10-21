@@ -22,6 +22,8 @@ import { railingLines } from '../geometry/railingLines';
 import { dimensionRuns } from '../geometry/wallRun';
 import { DIM_FONT_PX, dimensionLabels } from '../geometry/dimensionLabels';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
+import { PHASE_STYLE, shownPhase } from '../phase';
+import { usePlanPhasing } from '../phaseState';
 
 interface WallsLayerProps {
   shapes: FloorMapShape[];
@@ -67,6 +69,9 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   const boundaries = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isBoundary(s) && !s.hidden);
   // Only drawn by their own line: no body, no edge.
   const lineOnly = new Set([...railingIds, ...boundaries.map((b) => b.id)]);
+  // Fasning: a wall torn out is a dashed outline with no body; a new one is drawn darker.
+  const phasing = usePlanPhasing();
+  const phaseOfWall = (id: string) => (lineOnly.has(id) ? 'existing' : shownPhase(wallById.get(id)!, phasing));
   // Drawn first, so a wall or glass it meets covers the joint.
   const order = (id: string) => (lineOnly.has(id) ? 2 : isGlassWall(wallById.get(id)) || isPartition(wallById.get(id)) ? 1 : 0);
   const railingStrokes = railingLines(
@@ -85,7 +90,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           half. Only the edge of the union survives — no seam where two walls
           join, no line across a T, no wedge where an import's ends overlap. */}
       {graph.outlines.map((outline) =>
-        wallById.has(outline.wallId) && !lineOnly.has(outline.wallId) ? (
+        wallById.has(outline.wallId) && !lineOnly.has(outline.wallId) && phaseOfWall(outline.wallId) !== 'demolish' ? (
           <Line
             key={`edge-${outline.wallId}`}
             points={outline.points.flatMap((p) => [p.x, p.y])}
@@ -134,22 +139,37 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           const glass = isGlassWall(wall);
           // A shower wall or half wall: drawn light inside a hairline, as an architect draws what does not reach the ceiling.
           const partition = isPartition(wall);
+          const phase = phaseOfWall(outline.wallId);
+          if (phase === 'demolish') {
+            // No body: only there to be clicked. Its dashed outline comes below.
+            return (
+              <Line
+                key={outline.wallId}
+                name={outline.wallId}
+                points={outline.points.flatMap((p) => [p.x, p.y])}
+                closed
+                fill="transparent"
+                perfectDrawEnabled={false}
+              />
+            );
+          }
+          const body = phase === 'new' && !glass && !partition ? PHASE_STYLE.newWallFill : '#4b5563';
           return (
             <Line
               key={outline.wallId}
               name={outline.wallId}
               points={outline.points.flatMap((p) => [p.x, p.y])}
               closed
-              fill={glass ? GLASS_TINT : partition ? '#d1d5db' : '#4b5563'}
+              fill={glass ? GLASS_TINT : partition ? '#d1d5db' : body}
               // Seals the anti-aliased hairline where two mitred fills meet.
-              stroke={glass ? GLASS_TINT : '#4b5563'}
+              stroke={glass ? GLASS_TINT : body}
               strokeWidth={(partition ? 1 : 0.6) / zoom}
               perfectDrawEnabled={false}
             />
           );
         })}
       {shapes
-        .filter((s) => s.type === 'wall' && isGlassWall(s) && wallById.has(s.id) && graph.outlines.some((o) => o.wallId === s.id))
+        .filter((s) => s.type === 'wall' && isGlassWall(s) && wallById.has(s.id) && graph.outlines.some((o) => o.wallId === s.id) && phaseOfWall(s.id) !== 'demolish')
         .map((wall) => {
           const c = wall.coordinates as LineCoordinates;
           return (
@@ -163,6 +183,23 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             />
           );
         })}
+      {/* Rivs: the wall's outline dashed, nothing inside, as on a rivningsritning. */}
+      {phasing &&
+        graph.outlines
+          .filter((o) => wallById.has(o.wallId) && phaseOfWall(o.wallId) === 'demolish')
+          .map((outline) => (
+            <Line
+              key={`demolish-${outline.wallId}`}
+              name="wall-demolish"
+              points={outline.points.flatMap((p) => [p.x, p.y])}
+              closed
+              stroke={PHASE_STYLE.demolishInk}
+              strokeWidth={PHASE_STYLE.demolishLinePx / zoom}
+              dash={PHASE_STYLE.demolishDashPx.map((v) => v / zoom)}
+              listening={false}
+              perfectDrawEnabled={false}
+            />
+          ))}
       {/* A room boundary: where two rooms meet with no wall, a fine dashed line. */}
       {boundaries.map((b) => {
         const c = b.coordinates as LineCoordinates;
