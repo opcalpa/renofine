@@ -121,5 +121,6 @@ export function dismissFinding(planId: string | null, id: string): void {
   setDismissed(planId, [...new Set([...before, id])]);
   toast(t('planReview.dismissed', 'Raden visas inte igen på den här ritningen'), {
     action: { label: t('common.undo', 'Ångra'), onClick: () => setDismissed(planId, dismissedOf(planId).filter((d) => d !== id)) },
+    duration: TOAST_MS,
   });
 }
