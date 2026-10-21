@@ -74,7 +74,7 @@ andra lådor får form.
 **Våg 3b (klar 22 okt natt):** krockfrågan inkopplad i väggvyn · ritningsmappen bygger tvillingen · skivans hål ritas ·
 gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, panna.
 
-**Våg 3c (natt 22 okt, autonomt):** grunderna ur användartestet + "planen är ritad i fel skala" · taket som värd,
+**Våg 3c (klar 22 okt natt, autonomt):** grunderna ur användartestet + "planen är ritad i fel skala" · taket som värd,
 tvättställ i kommoden, våtrummets form i 3D · nybörjarens väg in (gästen ritar sitt rum, får länken).
 
 **Våg 4:** rumsbladet · export med ritningshuvud · mängdning per punkt (firmans pris väntar på Carls ja) · planversioner.

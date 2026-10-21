@@ -250,6 +250,9 @@ nytt rum gav en sen namndialog ovanpå Visning; nu stämplar det demots eget rum
 kört). Carl sov; omdömesmodellen går vidare autonomt enligt planen: **våg 3c** (grunderna ur användartestet + fel skala ·
 taket som värd + våtrummets form i 3D · nybörjarens väg in) och sedan **våg 4** (rumsbladet + export i skala · planversioner
 med revisionsmoln · mängdningen per punkt). Prislistan (`company-price-list-articles`) väntar på Carls ja och byggs inte.
+**Våg 3c klar 22 okt natt:** C, B, A mergade utan konflikt (unit 748, e2e 23/23 + 14/14 + 11/11, typspärrhaken 231). Kort
+klara: `kalibrera-om-hela-planen`, `object-host-ceiling-and-bath`; delvis: `guest-can-draw` (steg 7: draften, gästprojektet
+kvar som produktfråga), `planner-user-test-2026-10-14` (kvar F102, F107, mobilen, Carls frågor). **Våg 4 nästa.**
 
 ---
 id: e2e-red-before-2026-10-21
@@ -1351,7 +1354,7 @@ generösare än gränssnittet — skyddet satt bara i klienten.
 
 ---
 id: kalibrera-om-hela-planen
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, skala, idea, pelare-basal]
 created: 2026-08-25
@@ -1375,6 +1378,19 @@ byggt på samma patch-mekanik, så det blir ETT ångra-steg.
 
 Inte brådskande: rätt ordning (kalibrera först) är den vi lär ut, och
 varningen fångar fel ordning.
+**KLART 22 okt natt (våg 3c, agent A, mergad):** kommandot `plan.rescale` + delade `editor/core/planRescale.ts` (`scaleCoordinates`
+flyttad hit från commands.ts): ett Ångra skalar väggar, rum och golvzoner; väggtjocklek och objektstorlek står kvar, ytorna
+räknas om; dörrar och skåp behåller millimetrarna till närmaste hörn/T (en rad skåp flyttar som en; annars hamnade
+tvättstället i köket). Vägar in: väggens måttruta "Hela planen i fel skala? Skala om allt så väggen blir 4 000"
+(`factorForWallLength` träffar exakt), väggens verktygsrad "Längd 3 200 mm", högerklick på vägg/rum, Sätt skalan (K) utan
+bild fångar rumshörn och väggändar och visar längden medan man mäter ("På ritningen nu: 3 200 mm"), med bild två val
+("Skala om allt jag ritat så måttet stämmer" / "Bara bilden skalas om"). Esc i måttrutan sätter inte längden, ingen
+streckad linje kvar, exempelmåttet "3400" borta. Unit `planRescale` 5, e2e `planner-rescale-plan` 4. Två blinda varv:
+granskaren hittade via högerklick, planen växte, allt stod kvar i rätt rum, Ångra tog tillbaka. **Öppet:** en vägg mellan
+två rum visar "3 000 / 3 200" i verktygsraden (vilken sida är standard i rutan?); ingen knapp för Sätt skalan i vänsterlisten
+utan bild (nås via längd, högerklick, K, sökningen).
+👤 Har hela planen blivit ritad i fel skala skriver du det riktiga måttet på en vägg och väljer "Skala om allt": planen
+växer, dörrar och skåp står kvar där de hör hemma, och ett Ångra tar tillbaka allt.
 
 ---
 id: admin-vy-lackte-in-i-projektvaeljare
@@ -14989,6 +15005,18 @@ om var det sparas), demots "Börja om" frågar först och är sekundär (`planne
 tips säger Floor Plan, `floormap.showWallView` fanns inte i en/sv (lagt), rummets verktygsrad väljer kanten som inte täcker ett
 grannrums namn (`editor/toolbarPlacement.ts`, unit). Kvar (granskaren): rummets rad kan hamna över teckenförklaringen; "Rum 1"
 gissas som Sovrum; mättade rumsfärger (CW-F08, Carls smakfråga).
+**Våg 3c A, 22 okt natt:** F215 (väggvyns placering via `snapAlongWall` + `elevation/placeInView.ts`: kant i kant, aldrig
+utanför väggen, underskåp på golvet, raden `ElevationObjectRow` med Bredd 40/60/80 och Detaljer, full vägg ⇒ "Det finns ingen
+plats för 60 cm här"), F217 (sökningen hittar skåpmått/måttkedja, knapp i väggvyns vänsterlist med tooltip), C-F19/CW-F19
+(`editor/takeoff/worktopTakeoff.ts`: bänkskiva i meter och bitar, stänkskiva, sockel under skåpen i Mängder; Mängder från
+rummets verktygsrad och högerklick), F112 (`elevation/BuiltInHeightField.tsx`: "Ugnen sitter [800] mm från golvet" i planens
+och väggvyns rad, hålls inom stommen; standard 800 kvar, 450 går att skriva; måttkedjan ritar ingen överskåpsrad över ugnen).
+**F102 inte gjort:** kräver omdöp av ett riktigt projekt; hypotes `ProjectSettingsDialog` nollställer fältet när `project`
+byter identitet (`[open, project]`), kod orörd. e2e `planner-elevation-place-corner` 3, `planner-room-takeoff-kitchen` 2,
+`planner-oven-height` 1. **Öppet:** bänkskivan i demoköket säger 2,4 m · 4 bitar medan skåpen täcker ~3,6 m (diskmaskin och
+spis bryter troligen bänkskivan i `sceneWorktops`: ska den löpa över vitvaror under bänken?); Mängder-panelen skjuter ritytan;
+"Underskåp vald – klicka på väggen" dubbelt i väggvyn; "6 600 mm" ovanpå varandra när köksväggen är markerad; kylen sticker
+ut från väggen i demot.
 ---
 id: planner-stability-sprint
 status: todo
@@ -15041,6 +15069,9 @@ mellan "ett AI-verktyg som nästan funkar" och något hon vågar rita sitt badru
 **Pass 7, 21 okt (agent A):** palettsökningen hittar 18 funktioner som inte är objekt (bänkskiva, sockel, glasvägg, måttkedja,
 öppningar, väggvy, 3D, kortkommandon m.fl.) och klick tar användaren dit (`editor/featureSearch.ts`, `FeatureSearchResults.tsx`);
 träffarna står under objekten. C-F16, CW-F16, F217 (planen) klara; F217 i väggvyn återstår. Tooltips på hela listen.
+**Pass 3 rest + pass 7 F217 KLARA 22 okt natt (våg 3c, agent A):** F215 placering i väggvyn snäpper mot hörn/granne och
+stannar innanför väggen; F217 måttkedjan hittas i sökningen och i väggvyns list. Kvar i sprinten: pass 6 mobilen (gjord som
+tittläge 21 okt), CI för golden (Carls beslut).
 ---
 id: guest-can-draw
 status: partial
