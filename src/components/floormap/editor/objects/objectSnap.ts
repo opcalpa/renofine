@@ -15,6 +15,7 @@
 import { FloorMapShape } from '../../types';
 import { SnapGuideLine } from '../state/uiStore';
 import { worldPerMm } from '../core/units';
+import { housingUnits } from './housing';
 import {
   Point,
   isUnifiedObjectShape,
@@ -206,7 +207,11 @@ export function snapAlongWall(selfId: string, rel: WallRel, shapes: FloorMapShap
   // Never over a neighbour at the same height (a door, the next unit): the
   // object stops at the frame, and jumps past it once the pointer is beyond
   // the middle — like a slider with a dead zone.
+  // A unit that can house this one (the tall unit for an oven) is not in the way: it may go in.
+  const housing = housingUnits(selfId, rel, shapes);
+  const housingRels = new Set(shapes.filter((s) => housing.has(s.id)).map((s) => s.wallRelative));
   for (const n of neighbours) {
+    if (housingRels.has(n)) continue;
     const nEnd = n.distanceFromWallStart + n.width;
     if (best + w <= n.distanceFromWallStart + 1 || best >= nEnd - 1) continue;
     const before = n.distanceFromWallStart - w;

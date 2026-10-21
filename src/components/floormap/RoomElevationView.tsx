@@ -52,6 +52,7 @@ import { useMeasurement } from "@/contexts/MeasurementContext";
 import { wallRelativeToElevation, elevationToWallRelative } from './canvas/utils/wallCoordinates';
 import { keepsDoors } from './editor/objects/cabinetDefaults';
 import { hostCutouts } from './editor/objects/objectHost';
+import { fitIntoHousing } from './editor/objects/housing';
 import { isUnifiedObjectShape, objectColor, objectGrammarContext, objectTint, worldFromWallRelative } from './editor/objects/objectModel';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
@@ -1675,6 +1676,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           target.wall.id === stored.wallRelative.wallId ? stored.wallRelative.perpendicularOffset : target.perpendicularOffset,
         elevationBottom: Math.max(0, newWallRelative.elevationBottom ?? 0),
       };
+      // An oven let go over a tall unit (a microwave over a wall cabinet) goes into it.
+      const into = fitIntoHousing(stored.metadata?.unifiedObjectId as string | undefined, wallRelative, useFloorMapStore.getState().shapes, obj.id);
+      if (into) {
+        wallRelative.distanceFromWallStart = into.distanceFromWallStart;
+        wallRelative.elevationBottom = into.elevationBottom;
+      }
       const derived = isUnifiedObjectShape(stored) ? worldFromWallRelative(wallRelative, target.wall) : null;
       if (derived) {
         // Library objects render in the plan from their placement: move it too.
@@ -1805,12 +1812,13 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       const objHeight = selectedUnifiedObject.dimensions.height;
       const defaultElevation = selectedUnifiedObject.wallBehavior.defaultElevationMM;
 
-      // Convert screen position to wall-relative coordinates
+      // The click is the object's centre: half its size, in px on the view, to its top-left.
+      const scale = visualization.effectiveScale;
       const wallRelative = elevationToWallRelative(
-        x - objWidth / 2,
-        y - objHeight / 2,
-        objWidth,
-        objHeight,
+        x - (objWidth * scale) / 2,
+        y - (objHeight * scale) / 2,
+        objWidth * scale,
+        objHeight * scale,
         visualization.wall,
         visualization.wallHeightMM,
         visualization.effectiveScale,
@@ -1822,7 +1830,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       const objDepth = selectedUnifiedObject.dimensions.depth;
       const target = hostAt(wallRelative.distanceFromWallStart ?? 0, objWidth, objDepth);
       if (!target) return;
-      const placedRelative: WallRelativePosition = {
+      const clicked: WallRelativePosition = {
         wallId: target.wall.id,
         distanceFromWallStart: Math.max(0, target.distanceFromWallStart),
         perpendicularOffset: target.perpendicularOffset,
@@ -1831,6 +1839,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         height: objHeight,
         depth: objDepth,
       };
+      // An oven clicked onto a tall unit (a microwave onto a wall cabinet) goes into it, as in the plan.
+      const into = fitIntoHousing(selectedUnifiedObject.id, clicked, useFloorMapStore.getState().shapes);
+      const placedRelative: WallRelativePosition = into
+        ? { ...clicked, distanceFromWallStart: into.distanceFromWallStart, elevationBottom: into.elevationBottom }
+        : clicked;
       // Stand it where it hangs, so the plan and 3D show it there at once.
       const placed = worldFromWallRelative(placedRelative, target.wall) ?? {
         center: { x: (target.wall.coordinates as LineCoordinates).x1, y: (target.wall.coordinates as LineCoordinates).y1 },
@@ -1867,7 +1880,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           scale: 1,
           rotation: placed.rotation,
           elevationHeight: objHeight,
-          elevationBottom: defaultElevation,
+          elevationBottom: placedRelative.elevationBottom,
           depth: selectedUnifiedObject.dimensions.depth,
         },
       };
@@ -3116,6 +3129,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       onClick={(e) => {
                         // Reset ref if click without drag
                         isDraggingObjectRef.current = false;
+                        // A placement is armed: the click places it (an oven onto this tall unit goes in).
+                        if (selectedUnifiedObject) {
+                          e.cancelBubble = true;
+                          handleCanvasClick(e);
+                          return;
+                        }
                         // Select the object (Shift: add or remove it); an open
                         // details panel follows to it.
                         e.cancelBubble = true;

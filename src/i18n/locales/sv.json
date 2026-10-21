@@ -6098,6 +6098,7 @@
       "baseCabinet": "Underskåp",
       "wallCabinet": "Överskåp",
       "tallCabinet": "Högskåp",
+      "tallCabinetOven": "Högskåp för inbyggd ugn",
       "refrigerator": "Kylskåp",
       "freezer": "Frys",
       "dishwasher": "Diskmaskin",

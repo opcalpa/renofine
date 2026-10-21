@@ -60,6 +60,19 @@ export const TALL_CABINET: UnifiedObjectDefinition = grammarObject({
   tags: ['kök', 'skåp', 'högskåp', 'hs', 'tall cabinet', 'ikea'],
 });
 
+/** The tall unit with the oven already in it, at the height kitchens put it: the oven needs no second trip. */
+export const TALL_OVEN_CABINET: UnifiedObjectDefinition = grammarObject({
+  id: 'tall_cabinet_oven',
+  name: 'Högskåp för inbyggd ugn',
+  nameKey: 'objects.kitchen.tallCabinetOven',
+  category: 'kitchen',
+  dimensions: { width: 600, height: 2200, depth: 600 },
+  grammar: { kind: 'cabinet', code: 'tall' },
+  wallBehavior: onWall(0),
+  builtIn: { definitionId: 'oven', bottomMM: 800 },
+  tags: ['kök', 'skåp', 'högskåp', 'ugn', 'ugnsskåp', 'inbyggnadsugn', 'högskåp ugn', 'oven cabinet', 'oven housing', 'tall cabinet oven'],
+});
+
 export const PANTRY: UnifiedObjectDefinition = grammarObject({
   id: 'pantry_cabinet',
   name: 'Skafferi',
@@ -176,6 +189,7 @@ export const KITCHEN_OBJECTS: UnifiedObjectDefinition[] = [
   BASE_CABINET,
   WALL_CABINET,
   TALL_CABINET,
+  TALL_OVEN_CABINET,
   PANTRY,
   REFRIGERATOR,
   FREEZER,

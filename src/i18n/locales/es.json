@@ -6246,6 +6246,7 @@
       "baseCabinet": "Armario bajo",
       "wallCabinet": "Armario de pared",
       "tallCabinet": "Armario alto",
+      "tallCabinetOven": "Armario alto para horno integrado",
       "refrigerator": "Frigorífico",
       "freezer": "Congelador",
       "dishwasher": "Lavavajillas",

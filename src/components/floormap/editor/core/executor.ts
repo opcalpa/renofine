@@ -17,6 +17,7 @@ import { buildOpeningRebasePatches } from '../geometry/openingRebase';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
 import { buildObjectRoomPatches } from '../geometry/objectRooms';
 import { buildHostSyncPatches } from '../objects/objectHost';
+import { buildBuiltInPatches } from '../objects/housing';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { buildFreeRoomFollowPatches } from '../geometry/freeRoomFollow';
 
@@ -161,6 +162,14 @@ export function commit(label: string, patches: Patch[]): Patch[] {
       }
     } finally {
       reconciling = false;
+    }
+  }
+  // A unit made for an appliance brings it (Högskåp för inbyggd ugn → its oven), before the host pass hosts it.
+  if (!reconciling) {
+    const builtIns = buildBuiltInPatches(all, getShapes());
+    if (builtIns.length > 0) {
+      setShapes(applyPatches(getShapes(), builtIns));
+      all = [...all, ...builtIns];
     }
   }
   // Objects in or on other objects follow their host, and find one when they land in it.

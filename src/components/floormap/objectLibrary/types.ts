@@ -128,6 +128,11 @@ export interface UnifiedObjectDefinition {
   grammar?: GrammarSpec;
   /** Electrical objects: the standard symbol drawn in plan instead of `floorPlanSymbol`. */
   electrical?: ElectricalSpec;
+  /**
+   * A unit made for an appliance (a tall unit for a built-in oven): placing it,
+   * or turning a unit into it, puts that appliance in at `bottomMM` above the floor.
+   */
+  builtIn?: { definitionId: string; bottomMM: number };
 
   // === BEHAVIOR ===
   /** Wall attachment behavior */
