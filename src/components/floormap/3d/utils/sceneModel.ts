@@ -10,6 +10,7 @@ import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../t
 import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial } from '../../editor/geometry/wallSides';
 import { nicheOf, openingHeights } from '../../editor/geometry/openingGeometry';
+import { wallEndShifts, type WallEndShift } from './wallJunctions';
 
 export const DEFAULT_WALL_HEIGHT_MM = 2400;
 export const DEFAULT_WALL_THICKNESS_MM = 150;
@@ -71,6 +72,9 @@ export interface WallRenderData {
   /** Lower band on a face (tiles to 2 050 mm): its top and colour. */
   frontBand?: { top: number; color: string };
   backBand?: { top: number; color: string };
+  /** An end face that fills a corner, in the colour of the face it continues (else the edge tone). */
+  startCap?: string;
+  endCap?: string;
 }
 
 function isCssColor(value: string | null | undefined): value is string {
@@ -295,6 +299,27 @@ function roomAt(samples: Point[], rooms: Array<{ room: FloorMapShape; points: Po
 }
 
 /**
+ * The pieces cut to where the wall stops at the next wall's face, and run on
+ * where it fills a corner (wallJunctions.ts): no two walls overlap.
+ */
+function fitToJunctions(pieces: WallPiece[], f: WallFrame, shift: WallEndShift): WallPiece[] {
+  const lo = shift.start;
+  const hi = f.length - shift.end;
+  const fitted = pieces
+    .map((p) => ({ ...p, start: Math.max(p.start, lo), end: Math.min(p.end, hi) }))
+    .filter((p) => p.end > p.start);
+  const full = (p: WallPiece) => p.bottom === 0 && p.top === f.height && !p.offset;
+  const stretch = (at: number, to: number, start: boolean) => {
+    const i = fitted.findIndex((p) => full(p) && (start ? p.start === at : p.end === at));
+    if (i >= 0) fitted[i] = start ? { ...fitted[i], start: to } : { ...fitted[i], end: to };
+    else fitted.push(start ? { start: to, end: at, bottom: 0, top: f.height } : { start: at, end: to, bottom: 0, top: f.height });
+  };
+  if (lo < 0) stretch(0, lo, true);
+  if (hi > f.length) stretch(f.length, hi, false);
+  return fitted;
+}
+
+/**
  * Per wall: the solid pieces left after cutting its openings out, and the
  * colour of each long face — the wall colour of the room on that side.
  */
@@ -307,6 +332,12 @@ export function buildWallRenderData(
     .map((room) => ({ room, points: polygonPoints(room) }))
     .filter((e): e is { room: FloorMapShape; points: Point[] } => !!e.points)
     .map((e) => ({ ...e, area: polygonArea(e.points) }));
+  const shifts = wallEndShifts(
+    walls.flatMap((wall) => {
+      const c = lineCoords(wall);
+      return c ? [{ id: wall.id, ...c, thickness: wall.thicknessMM || DEFAULT_WALL_THICKNESS_MM }] : [];
+    })
+  );
 
   const result = new Map<string, WallRenderData>();
   for (const wall of walls) {
@@ -346,6 +377,8 @@ export function buildWallRenderData(
       cursor = Math.max(cursor, cut.end);
     }
     if (cursor < f.length) pieces.push({ start: cursor, end: f.length, bottom: 0, top: f.height });
+    const shift = shifts.get(wall.id);
+    const shaped = shift ? fitToJunctions(pieces, f, shift) : pieces;
 
     const offset = f.thickness / 2 + 100;
     const n = { x: -f.u.y, y: f.u.x };
@@ -369,12 +402,23 @@ export function buildWallRenderData(
       return { top: Math.min(lower.heightMM, f.height), color: (isCssColor(lower.color) && lower.color) || preset.color };
     };
     result.set(wall.id, {
-      pieces,
+      pieces: shaped,
       frontColor: faceColor('front', frontRoom),
       backColor: faceColor('back', backRoom),
       frontBand: band('front'),
       backBand: band('back'),
     });
+  }
+  // A wall run on to a corner's outside shows its end face beside the other wall's face: one colour, no seam.
+  for (const [id, shift] of shifts) {
+    const data = result.get(id);
+    if (!data) continue;
+    const colourOf = (face?: { wallId: string; side: 'front' | 'back' }) => {
+      const other = face ? result.get(face.wallId) : undefined;
+      return other ? (face!.side === 'front' ? other.frontColor : other.backColor) : undefined;
+    };
+    data.startCap = colourOf(shift.startFace);
+    data.endCap = colourOf(shift.endFace);
   }
   return result;
 }

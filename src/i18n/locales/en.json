@@ -2827,7 +2827,7 @@
     "roomDescription": "Room Description",
     "loading3DView": "Loading 3D view...",
     "3dView": "3D View",
-    "3dViewHelp": "Drag to rotate · Two fingers or Shift+drag to move · Pinch or wheel to zoom · Double-click to centre",
+    "3dViewHelp": "Drag to rotate · Drag an object to move it · Two fingers or Shift+drag to move the view · Pinch or wheel to zoom · Double-click to centre",
     "3dResetView": "Reset view",
     "3dInvertDrag": "Invert drag",
     "3dInvertDragHint": "Drag turns the view the other way, in 3D and when walking",
@@ -3593,7 +3593,12 @@
     "viewPlanHint": "See the plan from above",
     "viewWallHint": "See a wall straight on, as in a wall drawing",
     "view3dHint": "See the rooms in 3D",
-    "viewWallNeedsTarget": "Tap a room or a wall in the plan first, then Wall shows it straight on"
+    "viewWallNeedsTarget": "Tap a room or a wall in the plan first, then Wall shows it straight on",
+    "3dAddObject": "Add an object",
+    "3dAddObjectHint": "Pick one in the library, then click the floor where it should go",
+    "3dPlaceHint": "Click the floor where {{name}} should go. Drag to look around.",
+    "3dPlaceCancel": "Cancel (Esc)",
+    "3dBuilding": "Building the 3D view…"
   },
   "canvas": {
     "settings": "Drawing Settings",

@@ -360,7 +360,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
               </div>
             }>
               <ThreeDBoundary>
-                <ThreeDFloorPlan projectId={projectId} />
+                <ThreeDFloorPlan projectId={projectId} isReadOnly={viewOnly} />
               </ThreeDBoundary>
             </Suspense>
           </main>

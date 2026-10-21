@@ -2,7 +2,7 @@
  * Hook for syncing Three.js scene with Zustand store
  */
 
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useRef } from 'react';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
@@ -79,11 +79,26 @@ function convertShapeToMm(shape: FloorMapShape, pixelsPerMm: number): FloorMapSh
  * Hook to get shapes for the current plan, organized by type
  * Coordinates are converted from pixels to millimeters for 3D rendering
  */
+/**
+ * The same array as last time when every element is the same: dragging one
+ * object then leaves the walls, rooms and openings untouched, so their meshes
+ * (and the junctions between walls) are not rebuilt on every pointer move.
+ */
+function useStableList<T>(list: T[]): T[] {
+  const prev = useRef<T[]>(list);
+  if (prev.current !== list && (prev.current.length !== list.length || list.some((x, i) => x !== prev.current[i]))) {
+    prev.current = list;
+  }
+  return prev.current;
+}
+
 export function useSceneShapes(planId: string | null) {
   const shapes = useFloorMapStore((state) => state.shapes);
   const scaleSettings = useFloorMapStore((state) => state.scaleSettings);
+  // Converted shapes kept per source shape and scale, so an unchanged wall stays the same object.
+  const converted = useRef(new WeakMap<FloorMapShape, { ppm: number; shape: FloorMapShape }>());
 
-  return useMemo(() => {
+  const scene = useMemo(() => {
     if (!planId) {
       return { walls: [], rooms: [], openings: [], objects: [], all: [] };
     }
@@ -111,7 +126,9 @@ export function useSceneShapes(planId: string | null) {
     const openings: FloorMapShape[] = [];
 
     for (const shape of planShapes) {
-      const convertedShape = convertShapeToMm(shape, pixelsPerMm);
+      const cached = converted.current.get(shape);
+      const convertedShape = cached && cached.ppm === pixelsPerMm ? cached.shape : convertShapeToMm(shape, pixelsPerMm);
+      if (!cached || cached.shape !== convertedShape) converted.current.set(shape, { ppm: pixelsPerMm, shape: convertedShape });
 
       if (shape.type === 'wall' || shape.type === 'line') {
         if (standsAsWall3D(shape)) walls.push(convertedShape);
@@ -124,6 +141,11 @@ export function useSceneShapes(planId: string | null) {
 
     return { walls, rooms, openings, objects, all: planShapes };
   }, [shapes, planId, scaleSettings.pixelsPerMm]);
+
+  const walls = useStableList(scene.walls);
+  const rooms = useStableList(scene.rooms);
+  const openings = useStableList(scene.openings);
+  return useMemo(() => ({ ...scene, walls, rooms, openings }), [scene, walls, rooms, openings]);
 }
 
 /**
