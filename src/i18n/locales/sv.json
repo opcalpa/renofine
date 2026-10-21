@@ -2186,7 +2186,7 @@
     "roomDescription": "Rumsbeskrivning",
     "loading3DView": "Laddar 3D-vy...",
     "3dView": "3D-vy",
-    "3dViewHelp": "Dra för att rotera · Två fingrar eller Shift+dra för att flytta · Nyp eller scrollhjul för att zooma · Dubbelklicka för att centrera",
+    "3dViewHelp": "Dra för att rotera · Dra i ett objekt för att flytta det · Två fingrar eller Shift+dra för att flytta vyn · Nyp eller scrollhjul för att zooma · Dubbelklicka för att centrera",
     "3dResetView": "Återställ vy",
     "3dInvertDrag": "Omvänd mus",
     "3dInvertDragHint": "Dra vrider vyn åt andra hållet, i 3D och när du går runt",
@@ -2946,7 +2946,12 @@
       "hint": "Allt du ritar sparas av sig självt.",
       "failedHint": "Ritningen kunde inte sparas. Vi försöker igen var tionde sekund; stäng inte fliken förrän det står Sparat."
     },
-    "phoneView": "Dra för att flytta, nyp för att zooma, tryck på något för detaljer. Rita gör du på en dator."
+    "phoneView": "Dra för att flytta, nyp för att zooma, tryck på något för detaljer. Rita gör du på en dator.",
+    "3dAddObject": "Ställ in ett objekt",
+    "3dAddObjectHint": "Välj i biblioteket och klicka sedan på golvet där det ska stå",
+    "3dPlaceHint": "Klicka på golvet där {{name}} ska stå. Dra för att se dig om.",
+    "3dPlaceCancel": "Avbryt (Esc)",
+    "3dBuilding": "Bygger 3D-vyn…"
   },
   "canvas": {
     "settings": "Ritinställningar",
