@@ -183,7 +183,7 @@ const ObjectShape: React.FC<{
   const { w, d } = footprint;
   const onWall = !!shape.wallRelative?.wallId;
   // A socket is clicked and outlined by its symbol, not its 45 mm plate.
-  const box = def.electrical ? electricalBox(def.electrical, w, d, onWall) : { x: -w / 2, y: -d / 2, w, h: d };
+  const box = def.electrical ? electricalBox(def.electrical, w, d, onWall, zoom) : { x: -w / 2, y: -d / 2, w, h: d };
   const pad = 3 / zoom;
   const gripOffset = 26 / zoom;
   // Trade colour-coding: a faint tinted pad + thin border behind work-item

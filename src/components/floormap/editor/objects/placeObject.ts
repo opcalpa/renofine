@@ -8,6 +8,7 @@
 import { useFloorMapStore } from '../../store';
 import { FloorMapShape } from '../../types';
 import { getUnifiedObjectById } from '../../objectLibrary';
+import type { UnifiedObjectDefinition } from '../../objectLibrary/types';
 import { execute } from '../core/commands';
 import { mmToWorld, worldToMm } from '../core/units';
 import { trySnapObjectToWall, worldFromWallRelative } from './objectModel';
@@ -24,9 +25,15 @@ export interface ObjectPlacement {
 /** How far from a wall a free unit still turns to stand parallel to it, mm. */
 const PARALLEL_REACH_MM = 6000;
 
-/** Capture margin beyond the flush distance: max(20 screen px, 150 mm). */
-export function objectCaptureMargin(): number {
+/**
+ * Capture margin beyond the flush distance: max(20 screen px, 150 mm). A
+ * socket or switch only ever sits on a wall, and its symbol is drawn far
+ * larger than its 35 mm plate: the nearest wall within 600 mm (or 60 px)
+ * takes it, as the outlet seemed to and the switch did not (F109).
+ */
+export function objectCaptureMargin(def?: UnifiedObjectDefinition | null): number {
   const zoom = useFloorMapStore.getState().viewState.zoom || 1;
+  if (def?.electrical && def.wallBehavior.attachesToWall) return Math.max(60 / zoom, mmToWorld(600));
   return Math.max(20 / zoom, mmToWorld(150));
 }
 
@@ -61,7 +68,7 @@ export function computeObjectPlacement(
       world,
       store.shapes,
       store.currentPlanId,
-      objectCaptureMargin()
+      objectCaptureMargin(def)
     );
     if (snapped) return settleAlongWall(snapped, store.shapes);
   }

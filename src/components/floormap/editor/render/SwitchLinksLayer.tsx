@@ -13,12 +13,12 @@ import type { SwitchLink } from '../objects/switchLinks';
 import { electricalBox } from './ElectricalSymbol';
 
 /** The middle of an electrical object's symbol, in world coordinates. */
-export function symbolCenter(shape: FloorMapShape): { x: number; y: number } | null {
+export function symbolCenter(shape: FloorMapShape, zoom?: number): { x: number; y: number } | null {
   const def = getObjectDef(shape);
   const fp = objectFootprintWorld(shape);
   if (!def?.electrical || !fp) return null;
   const { center, rotation } = objectPlacement(shape);
-  const b = electricalBox(def.electrical, fp.w, fp.d, !!shape.wallRelative?.wallId);
+  const b = electricalBox(def.electrical, fp.w, fp.d, !!shape.wallRelative?.wallId, zoom);
   const lx = b.x + b.w / 2;
   const ly = b.y + b.h / 2;
   const a = (rotation * Math.PI) / 180;
@@ -31,8 +31,8 @@ export const SwitchLinksLayer: React.FC<{ links: SwitchLink[]; shapes: FloorMapS
   const arcs = links.flatMap((l) => {
     const sw = byId.get(l.switchId);
     const light = byId.get(l.lightId);
-    const a = sw && symbolCenter(sw);
-    const b = light && symbolCenter(light);
+    const a = sw && symbolCenter(sw, zoom);
+    const b = light && symbolCenter(light, zoom);
     return a && b ? [{ a, b, key: `${l.switchId}:${l.lightId}` }] : [];
   });
   return (
