@@ -32,7 +32,10 @@ export function PlinthRow({ ids, disabled, testPrefix }: { ids: string[]; disabl
   if (!selected.length || !selected.every(hasPlinthChoice)) return null;
 
   const heights = selected.map((s) => plinthHeight(objectGrammarContext(s)));
-  const value = heights.every((h) => h === heights[0]) ? String(heights[0]) : null;
+  // A row saved before "Ben" meant legs (plinthMM 0, no legsMM) stands right on the floor: no chip is its choice.
+  const onFloor = selected.map((s) => { const c = objectGrammarContext(s); return c.plinthMM === 0 && !c.legsMM; });
+  const value = onFloor.some(Boolean) ? null : heights.every((h) => h === heights[0]) ? String(heights[0]) : null;
+  const legsMM = objectGrammarContext(selected[0]).legsMM ?? 0;
   const targets = plinthTargets(ids, rowIds, shapes);
   const first = selected[0];
   const unitH = objectSize(first)?.height ?? 0;
@@ -46,11 +49,13 @@ export function PlinthRow({ ids, disabled, testPrefix }: { ids: string[]; disabl
       }
     });
 
-  const stands = value === '0'
-    ? t('objectDetails.plinthOnLegs', 'Skåpet står på ben och är {{unit}} cm högt.', { unit: cm(unitH) })
-    : t('objectDetails.plinthOnPlinth', 'Skåpet står på sockeln och är {{unit}} cm högt med sockeln.', { unit: cm(unitH) });
+  const stands = onFloor.every(Boolean)
+    ? t('objectDetails.plinthOnFloor', 'Skåpet står direkt på golvet och är {{unit}} cm högt. Ben ställer det på ben lika höga som en sockel.', { unit: cm(unitH) })
+    : value === '0'
+      ? t('objectDetails.plinthOnLegsHeight', 'Skåpet står på {{legs}} cm höga ben och är {{unit}} cm högt med benen.', { unit: cm(unitH), legs: cm(legsMM) })
+      : t('objectDetails.plinthOnPlinth', 'Skåpet står på sockeln och är {{unit}} cm högt med sockeln.', { unit: cm(unitH) });
   const top = worktop?.none ? null : t('objectDetails.plinthWorktopTop', 'Bänkskivans ovansida hamnar {{top}} cm över golvet.', { top: cm(unitH + worktopThickness(worktop)) });
-  const height = sameHeight && value !== null ? [stands, top].filter(Boolean).join(' ') : null;
+  const height = sameHeight && (value !== null || onFloor.every(Boolean)) ? [stands, top].filter(Boolean).join(' ') : null;
   // What else a pick moves: the other units along the wall, and what rests on the worktop (sink, hob).
   const riders = plinthRowPatches(targets, heights[0] === 200 ? 100 : 200, shapes).length - targets.length;
   const row = [

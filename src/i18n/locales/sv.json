@@ -9671,6 +9671,8 @@
     "plinthLegs": "Ben",
     "plinthOnPlinth": "Skåpet står på sockeln och är {{unit}} cm högt med sockeln.",
     "plinthOnLegs": "Skåpet står på ben och är {{unit}} cm högt.",
+    "plinthOnLegsHeight": "Skåpet står på {{legs}} cm höga ben och är {{unit}} cm högt med benen.",
+    "plinthOnFloor": "Skåpet står direkt på golvet och är {{unit}} cm högt. Ben ställer det på ben lika höga som en sockel.",
     "plinthWorktopTop": "Bänkskivans ovansida hamnar {{top}} cm över golvet.",
     "plinthRow": "Ändras för alla {{n}} skåp längs väggen.",
     "plinthRiders": "Diskho och häll på bänkskivan följer med.",
@@ -9921,6 +9923,8 @@
     "fixedAll_other": "{{count}} hörn slutna",
     "corner": "Två väggar möts nästan i ett hörn, {{mm}} mm glapp. Rätta sluter hörnet. Blir det ett rum får du namnge det.",
     "cornerToWall": "En vägg slutar {{mm}} mm före väggen bredvid. Rätta drar fram den till väggen. Blir det ett rum får du namnge det.",
+    "double": "Två väggar ligger sida vid sida, {{mm}} mm isär. Dubbla väggar? Är det samma vägg ritad två gånger kan du ta bort den ena.",
+    "plinth": "{{count}} skåp står på en sockel som ingen har valt, 15 cm. Stämmer det inte: välj sockel eller ben under Utseende.",
     "cornerHidden": "Ett hörn ser slutet ut men väggarna når inte riktigt varandra ({{mm}} mm), så rummet kan inte följa dem. Rätta sluter hörnet. Blir det ett rum får du namnge det."
   },
   "floorLegend": {

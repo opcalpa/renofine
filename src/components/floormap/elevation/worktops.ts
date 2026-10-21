@@ -180,3 +180,13 @@ export function worktopRect(r: Worktop, wallHeightMM: number) {
   const left = r.spec?.overhangLeftMM ?? 0;
   return { x: r.leftMM - left, y: wallHeightMM - r.bottomMM - h, w: worktopLength(r), h };
 }
+
+/**
+ * A worktop's fasning, read from the units under it: torn out when every one
+ * of them is (the kitchen comes out), new when every one is new, else it stays.
+ */
+export function worktopPhase(unitPhases: readonly ('existing' | 'demolish' | 'new')[]): 'existing' | 'demolish' | 'new' {
+  if (unitPhases.length && unitPhases.every((p) => p === 'demolish')) return 'demolish';
+  if (unitPhases.length && unitPhases.every((p) => p === 'new')) return 'new';
+  return 'existing';
+}

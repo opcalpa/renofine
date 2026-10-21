@@ -41,6 +41,13 @@ export interface GrammarContext {
   frontRows?: FrontRow[];
   /** Plinth height under a floor unit, mm. Default PLINTH_MM; 0 = none. */
   plinthMM?: number;
+  /**
+   * Legs under a floor unit, mm: "Ben" picked since 2026-10-21 (plinthMM 0 AND
+   * legsMM set). The body stands on legs as high as the plinth was, no plinth
+   * drawn. plinthMM 0 WITHOUT legsMM is a row saved before: no plinth, no legs,
+   * the body on the floor at its stored height (720), drawn as it always was.
+   */
+  legsMM?: number;
   /** A base unit that keeps doors by default: under the sink, in a corner (see cabinetDefaults). */
   keepsDoors?: boolean;
   /** A stair's turn, the instance's own choice (Objektdetaljer); default the catalog's. */
@@ -310,10 +317,35 @@ function shiftY(p: Prim, dy: number): Prim {
 
 const hasPlinth = (h: number, ctx: GrammarContext, wanted = true) => wanted && plinthOf(ctx) > 0 && ctx.bottomMM < 50 && h >= 500;
 
-/** The height the fronts share: the cabinet less its plinth. */
+/** The height the fronts share: the cabinet less its plinth or its legs. */
 export function frontHeightOf(spec: GrammarSpec | undefined, h: number, ctx: GrammarContext): number {
   if (spec?.kind !== 'cabinet') return h;
-  return h - plinthUnderMM(spec, h, ctx);
+  return h - standUnderMM(spec, h, ctx);
+}
+
+/** A unit that stands on a plinth or on legs: a cabinet (not one without a plinth) or a panelled appliance, on the floor. */
+const standsOnFloor = (spec: GrammarSpec | undefined, h: number, ctx: GrammarContext) =>
+  ctx.bottomMM < 50 && h >= 500 && ((spec?.kind === 'cabinet' && (spec.plinth ?? true)) || (spec?.kind === 'appliance' && spec.front === 'panel'));
+
+/**
+ * The legs the unit stands on, mm (0 = none): only where "Ben" was picked
+ * (plinthMM 0 and legsMM set). The stored height is body + legs, as with a plinth.
+ */
+export function legsUnderMM(spec: GrammarSpec | undefined, h: number, ctx: GrammarContext): number {
+  if (ctx.plinthMM !== 0 || !ctx.legsMM || ctx.legsMM <= 0) return 0;
+  return standsOnFloor(spec, h, ctx) && ctx.legsMM < h ? ctx.legsMM : 0;
+}
+
+/** What the body stands on, mm: its plinth or its legs. */
+export function standUnderMM(spec: GrammarSpec | undefined, h: number, ctx: GrammarContext): number {
+  return plinthUnderMM(spec, h, ctx) || legsUnderMM(spec, h, ctx);
+}
+
+/** Legs in the wall view: one at each end of the unit, set in a little, under the body. */
+function legPrims(w: number, h: number, legs: number): Prim[] {
+  const leg = Math.min(40, w / 6);
+  const inset = Math.min(50, w / 8);
+  return [inset, w - inset - leg].map((x) => ({ t: 'rect', x, y: h - legs, w: leg, h: legs, line: 'hair', fill: 'tone' }) as Prim);
 }
 
 /**
@@ -333,9 +365,12 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
   switch (spec.kind) {
     case 'cabinet': {
       const plinth = plinthUnderMM(spec, h, ctx) > 0;
-      const frontH = h - plinthUnderMM(spec, h, ctx);
+      const legs = legsUnderMM(spec, h, ctx);
+      const frontH = h - standUnderMM(spec, h, ctx);
       const doors = doorsFor(w, spec.doors);
-      const out: Prim[] = [box(w, h, { fill: undefined })];
+      // On legs the body ends above the floor: open space under it, the legs in it.
+      const out: Prim[] = [box(w, h - legs, { fill: undefined })];
+      if (legs) out.push(...legPrims(w, h, legs));
       if (ctx.cutouts?.length) out.push(...frontsAround(w, frontH, doors, ctx, ctx.cutouts, h < TALL_FROM && !isOverhead(ctx)));
       else out.push(...rowFronts(w, frontH, frontRowsOf(spec, { w, d: h }, ctx, frontH), ctx, doors));
       if (plinth) out.push(...plinthPrims(w, h, ctx));
@@ -349,8 +384,9 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       if (spec.front === 'microwave') return microwaveElevation(w, h);
       if (spec.front === 'panel') {
         const plinth = plinthUnderMM(spec, h, ctx) > 0;
-        const frontH = h - plinthUnderMM(spec, h, ctx);
-        const out: Prim[] = [box(w, h, { fill: undefined }), ...doorFronts(w, frontH, 1, ctx)];
+        const legs = legsUnderMM(spec, h, ctx);
+        const frontH = h - standUnderMM(spec, h, ctx);
+        const out: Prim[] = [box(w, h - legs, { fill: undefined }), ...doorFronts(w, frontH, 1, ctx), ...(legs ? legPrims(w, h, legs) : [])];
         if (plinth) out.push(...plinthPrims(w, h, ctx));
         out.push({ t: 'code', x: w / 2, y: frontH / 2, code: spec.code });
         return out;

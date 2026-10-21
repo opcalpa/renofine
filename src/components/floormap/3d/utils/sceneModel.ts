@@ -11,6 +11,7 @@ import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial } from '../../editor/geometry/wallSides';
 import { nicheOf, openingHeights } from '../../editor/geometry/openingGeometry';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
+import type { WallBend } from './wallBends';
 
 export const DEFAULT_WALL_HEIGHT_MM = 2400;
 export const DEFAULT_WALL_THICKNESS_MM = 150;
@@ -75,6 +76,8 @@ export interface WallRenderData {
   /** An end face that fills a corner, in the colour of the face it continues (else the edge tone). */
   startCap?: string;
   endCap?: string;
+  /** Rounded corners: the wall's half of each bend, drawn as a curved solid where the straight pieces stop. */
+  bends?: WallBend[];
 }
 
 function isCssColor(value: string | null | undefined): value is string {
@@ -319,6 +322,21 @@ function fitToJunctions(pieces: WallPiece[], f: WallFrame, shift: WallEndShift):
   return fitted;
 }
 
+/** The junction shift with each rounded end replaced by its bend's tangent. */
+function bentShift(shift: WallEndShift | undefined, bends: WallBend[], length: number): WallEndShift {
+  const out: WallEndShift = { ...(shift ?? { start: 0, end: 0 }) };
+  for (const b of bends) {
+    if (b.end === 'start') {
+      out.start = b.along;
+      delete out.startFace;
+    } else {
+      out.end = length - b.along;
+      delete out.endFace;
+    }
+  }
+  return out;
+}
+
 /**
  * Per wall: the solid pieces left after cutting its openings out, and the
  * colour of each long face — the wall colour of the room on that side.
@@ -326,7 +344,8 @@ function fitToJunctions(pieces: WallPiece[], f: WallFrame, shift: WallEndShift):
 export function buildWallRenderData(
   walls: FloorMapShape[],
   rooms: FloorMapShape[],
-  openings: ResolvedOpening[]
+  openings: ResolvedOpening[],
+  bends: Map<string, WallBend[]> = new Map()
 ): Map<string, WallRenderData> {
   const roomEntries = rooms
     .map((room) => ({ room, points: polygonPoints(room) }))
@@ -377,7 +396,9 @@ export function buildWallRenderData(
       cursor = Math.max(cursor, cut.end);
     }
     if (cursor < f.length) pieces.push({ start: cursor, end: f.length, bottom: 0, top: f.height });
-    const shift = shifts.get(wall.id);
+    const own = bends.get(wall.id);
+    // A rounded end: the straight wall stops where its faces start to bend, the bend fills the rest.
+    const shift = own?.length ? bentShift(shifts.get(wall.id), own, f.length) : shifts.get(wall.id);
     const shaped = shift ? fitToJunctions(pieces, f, shift) : pieces;
 
     const offset = f.thickness / 2 + 100;
@@ -407,6 +428,7 @@ export function buildWallRenderData(
       backColor: faceColor('back', backRoom),
       frontBand: band('front'),
       backBand: band('back'),
+      ...(own?.length ? { bends: own } : {}),
     });
   }
   // A wall run on to a corner's outside shows its end face beside the other wall's face: one colour, no seam.
@@ -417,8 +439,9 @@ export function buildWallRenderData(
       const other = face ? result.get(face.wallId) : undefined;
       return other ? (face!.side === 'front' ? other.frontColor : other.backColor) : undefined;
     };
-    data.startCap = colourOf(shift.startFace);
-    data.endCap = colourOf(shift.endFace);
+    const bent = (end: 'start' | 'end') => !!data.bends?.some((b) => b.end === end);
+    data.startCap = bent('start') ? undefined : colourOf(shift.startFace);
+    data.endCap = bent('end') ? undefined : colourOf(shift.endFace);
   }
   return result;
 }

@@ -90,7 +90,10 @@ export function fitIntoHousing(
   const uh = objectHeightMM(best.unit) ?? r.height;
   // A unit standing on the floor has its plinth below the carcass: nothing is built into that.
   const unitBottom = r.elevationBottom ?? 0;
-  const plinth = typeof best.unit.metadata?.plinthMM === 'number' ? best.unit.metadata.plinthMM : PLINTH_MM;
+  const ownPlinth = best.unit.metadata?.plinthMM;
+  const legs = best.unit.metadata?.legsMM;
+  // On legs ("Ben") the carcass starts as high as the legs, as on a plinth.
+  const plinth = typeof ownPlinth === 'number' ? (ownPlinth === 0 && typeof legs === 'number' ? legs : ownPlinth) : PLINTH_MM;
   const lo = unitBottom + (unitBottom < TOL_MM ? plinth : 0);
   const hi = unitBottom + uh - h;
   let bottom = Math.max(lo, Math.min(hi, rel.elevationBottom ?? lo));

@@ -12,6 +12,7 @@ import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
 import type { SceneBounds } from '../utils/sceneModel';
+import type { CameraView } from '../utils/wallView';
 import { dragSign } from '../hooks/useInvertDrag';
 import { sceneGesture } from '../scene/clickSlop';
 
@@ -42,6 +43,8 @@ interface CameraControlsProps {
   enableDamping?: boolean;
   /** Kept at the orbit target, so walk mode can start where you were looking. */
   targetRef?: { current: THREE.Vector3 };
+  /** Stand here instead of framing the bounds (Vägg → 3D: in front of the wall you were looking at). */
+  view?: CameraView | null;
 }
 
 export function CameraControls({
@@ -53,6 +56,7 @@ export function CameraControls({
   maxPolarAngle = Math.PI / 2.1, // Limit to prevent going below floor
   enableDamping = true,
   targetRef,
+  view,
 }: CameraControlsProps) {
   const controlsRef = useRef<OrbitControlsType>(null);
   const { camera, gl, raycaster, pointer, scene } = useThree();
@@ -89,6 +93,13 @@ export function CameraControls({
     maxDistanceRef.current = Math.max(maxDistance, distance * 2);
     camera.far = Math.max(100000, distance * 6);
     camera.updateProjectionMatrix();
+    if (view) {
+      camera.position.set(...view.from);
+      controls.target.set(...view.at);
+      controls.update();
+      targetRef?.current.set(...view.at);
+      return;
+    }
     camera.position.set(
       center.x + distance * Math.sin(FIT_POLAR) * Math.sin(FIT_AZIMUTH),
       center.y + distance * Math.cos(FIT_POLAR),
@@ -97,7 +108,7 @@ export function CameraControls({
     controls.target.copy(center);
     controls.update();
     targetRef?.current.copy(center);
-  }, [bounds, fitKey, camera, minDistance, maxDistance, targetRef]);
+  }, [bounds, fitKey, camera, minDistance, maxDistance, targetRef, view]);
 
   // Zoom by a factor toward the floor point under the cursor.
   const zoomAt = useCallback((factor: number) => {

@@ -14,6 +14,8 @@ import type { WallRenderData } from '../utils/sceneModel';
 import { wasDrag } from './clickSlop';
 import { CUT_HEIGHT_MM } from '../utils/cutaway';
 import { isGlassWall } from '../../utils/wallGlass';
+import { bendSurfaces, toLocal, type WallBend } from '../utils/wallBends';
+import { DEMOLISH_INK_3D, ghostMaterial } from '../utils/phase3d';
 
 interface WallMeshProps {
   wall: FloorMapShape;
@@ -21,6 +23,8 @@ interface WallMeshProps {
   isSelected?: boolean;
   /** Drawn as a low stub: it stands between the camera and what it looks at. */
   cut?: boolean;
+  /** Fasning shown and the wall is torn out: a see-through ghost with its edges inked. */
+  demolish?: boolean;
   onClick?: () => void;
   onDoubleClick?: () => void;
 }
@@ -29,7 +33,7 @@ const EDGE_COLOR = '#d9d5cf';
 const SELECTED_COLOR = '#64B5F6';
 const NICHE_SHADE = '#cfcac2';
 
-export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleClick }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick }: WallMeshProps) {
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
   const backColor = renderData?.backColor;
@@ -46,7 +50,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
   // top) or its paint colour. A piece that straddles a band top is split.
   const materials = useMemo(() => {
     const make = (color: string) =>
-      new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
+      new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...ghostMaterial(demolish) });
     if (isSelected) {
       // Welded walls overlap at corners: one wall's end face lies in the other's
       // long face, and coplanar faces flicker as the camera moves. Pulled toward
@@ -58,6 +62,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
         polygonOffset: true,
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -4,
+        ...ghostMaterial(demolish),
       });
       const all = [selected, selected, selected, selected, selected, selected];
       return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all };
@@ -94,7 +99,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
       nicheFront: [recess, recess, recess, recess, recess, back],
       nicheBack: [recess, recess, recess, recess, front, recess],
     };
-  }, [frontColor, backColor, frontBand, backBand, startCap, endCap, isSelected, glass]);
+  }, [frontColor, backColor, frontBand, backBand, startCap, endCap, isSelected, glass, demolish]);
 
   useEffect(
     () => () => new Set(Object.values(materials).flat()).forEach((m) => m.dispose()),
@@ -108,6 +113,11 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
     ? solid.filter((p) => p.bottom < CUT_HEIGHT_MM).map((p) => ({ ...p, top: Math.min(p.top, CUT_HEIGHT_MM) }))
     : solid;
   const splits = [frontBand?.top, backBand?.top].filter((v): v is number => typeof v === 'number');
+  // A rounded corner's bend stands full height (cut down like the rest), split at the band tops as the pieces are.
+  const bendTop = cut ? Math.min(height, CUT_HEIGHT_MM) : height;
+  const bendEdges = [0, ...[...new Set(splits.filter((v) => v > 0 && v < bendTop))].sort((a, b) => a - b), bendTop];
+  const bendSpans = bendEdges.slice(0, -1).map((bottom, i) => ({ bottom, top: bendEdges[i + 1] }));
+  const frame = { centre: { x: centerX, y: centerZ }, u: { x: Math.cos(angle), y: Math.sin(angle) } };
   const pieces = basePieces.flatMap((piece) => {
     const cuts = [...new Set(splits.filter((v) => v > piece.bottom && v < piece.top))].sort((a, b) => a - b);
     const edges = [piece.bottom, ...cuts, piece.top];
@@ -142,24 +152,75 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
           key={`${piece.start}-${piece.bottom}`}
           position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, piece.offset ?? 0]}
           material={materialFor(piece)}
-          castShadow={!glass}
+          castShadow={!glass && !demolish}
           receiveShadow={!glass}
         >
           <boxGeometry args={[piece.end - piece.start, piece.top - piece.bottom, piece.thickness ?? thickness]} />
           {glass && !isSelected && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} />}
+          {demolish && !glass && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} color={DEMOLISH_INK_3D} dashed />}
         </mesh>
       ))}
+      {renderData?.bends?.map((bend) =>
+        bendSpans.map((span) => {
+          const m = materialFor(span);
+          return (
+            <BendMesh
+              key={`bend-${bend.end}-${span.bottom}`}
+              bend={bend}
+              frame={frame}
+              bottom={span.bottom}
+              top={span.top}
+              materials={[m[4], m[5], m[2]]}
+              shadows={!glass && !demolish}
+            />
+          );
+        })
+      )}
     </group>
   );
 }
 
+/** One wall's half of a rounded corner, between two heights: its two face arcs stood up, with caps. */
+function BendMesh({
+  bend,
+  frame,
+  bottom,
+  top,
+  materials,
+  shadows,
+}: {
+  bend: WallBend;
+  frame: { centre: { x: number; y: number }; u: { x: number; y: number } };
+  bottom: number;
+  top: number;
+  materials: THREE.Material[];
+  shadows: boolean;
+}) {
+  const geometry = useMemo(() => {
+    const s = bendSurfaces(bend.front.map((p) => toLocal(p, frame)), bend.back.map((p) => toLocal(p, frame)), bottom, top);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(s.positions, 3));
+    g.setIndex(s.indices);
+    s.groups.forEach((gr) => g.addGroup(gr.start, gr.count, gr.materialIndex));
+    g.computeVertexNormals();
+    return g;
+  }, [bend, frame.centre.x, frame.centre.y, frame.u.x, frame.u.y, bottom, top]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <mesh geometry={geometry} material={materials} castShadow={shadows} receiveShadow={shadows} />;
+}
+
 /** The pane's frame as hairlines, so the glass reads as a pane and not as a missing wall. */
-function GlassEdges({ width, height, depth }: { width: number; height: number; depth: number }) {
+function GlassEdges({ width, height, depth, color = '#7f9396', dashed = false }: { width: number; height: number; depth: number; color?: string; dashed?: boolean }) {
   const geometry = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(width, height, depth)), [width, height, depth]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <lineSegments geometry={geometry} raycast={() => null}>
-      <lineBasicMaterial color="#7f9396" />
+    <lineSegments
+      geometry={geometry}
+      raycast={() => null}
+      // Torn out: dashed, as the plan draws what goes (long dash, short gap).
+      onUpdate={(l: THREE.LineSegments) => dashed && l.computeLineDistances()}
+    >
+      {dashed ? <lineDashedMaterial color={color} dashSize={120} gapSize={60} /> : <lineBasicMaterial color={color} />}
     </lineSegments>
   );
 }

@@ -10,7 +10,7 @@
  */
 
 import { roundPolygon } from '../geometry/roundedCorners';
-import type { GrammarContext } from '../../objectLibrary/grammar/rules';
+import { plinthIsChoice, PLINTH_MM, type GrammarContext } from '../../objectLibrary/grammar/rules';
 import { isSlabMaterial, slabMaterialColor } from '../../canvas/utils/slabMaterials';
 import { CABINET_FRONTS, HANDLE_STYLES, type CabinetFront, type HandleStyle } from '../../objectLibrary/grammar/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -196,6 +196,7 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     // The user's own rows (`{ rows }`); an older string value is its chip's macro.
     frontRows: isFrontRows(front) ? front.rows : undefined,
     plinthMM: typeof shape.metadata?.plinthMM === 'number' && shape.metadata.plinthMM >= 0 ? shape.metadata.plinthMM : undefined,
+    legsMM: typeof shape.metadata?.legsMM === 'number' && shape.metadata.legsMM > 0 ? shape.metadata.legsMM : undefined,
     turn: shape.metadata?.stairTurn === 'left' || shape.metadata?.stairTurn === 'right' ? shape.metadata.stairTurn : undefined,
     heightMM: objectHeightMM(shape) ?? undefined,
     hinge: shape.metadata?.hinge === 'left' || shape.metadata?.hinge === 'right' ? shape.metadata.hinge : undefined,
@@ -408,6 +409,9 @@ export function buildObjectShape(
 ): FloorMapShape {
   // Dropping "Rita eget objekt" without drawing still yields a plain box.
   const def = picked.id === CUSTOM_DRAW_ID ? CUSTOM_BOX : picked;
+  const bottom = wallRelative?.elevationBottom ?? def.wallBehavior.defaultElevationMM;
+  // A floor unit is placed on the standard plinth as a choice made, so Se över ritningen never lists it.
+  const plinth = plinthIsChoice(def.grammar, def.dimensions.height, bottom ?? 0) ? { plinthMM: PLINTH_MM } : {};
   return {
     id: uuidv4(),
     type: 'freehand',
@@ -436,8 +440,9 @@ export function buildObjectShape(
       scale: 1,
       rotation,
       elevationHeight: def.dimensions.height,
-      elevationBottom: wallRelative?.elevationBottom ?? def.wallBehavior.defaultElevationMM,
+      elevationBottom: bottom,
       depth: def.dimensions.depth,
+      ...plinth,
     },
   };
 }

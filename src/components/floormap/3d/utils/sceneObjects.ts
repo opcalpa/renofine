@@ -23,7 +23,7 @@ import { buildingOutline } from '../../objectLibrary/grammar/buildingRules';
 import { keepsDoors } from '../../editor/objects/cabinetDefaults';
 import { builtInto, hostCutouts } from '../../editor/objects/objectHost';
 import type { Fill, GrammarSpec } from '../../objectLibrary/grammar/types';
-import { plinthUnderMM, type GrammarContext } from '../../objectLibrary/grammar/rules';
+import { legsUnderMM, plinthUnderMM, type GrammarContext } from '../../objectLibrary/grammar/rules';
 import { worktopOf, type WorktopSpec } from '../../elevation/worktops';
 
 export interface SceneObject {
@@ -52,6 +52,8 @@ export interface SceneObject {
   worktop?: WorktopSpec;
   /** The plinth the body stands on, mm (0 = none): drawn set back under the front, darker. */
   plinthMM?: number;
+  /** Legs under a floor unit ("Ben"), mm: the body stands on them, no plinth. */
+  legsMM?: number;
 }
 
 export function isSceneObject(shape: FloorMapShape): boolean {
@@ -145,5 +147,6 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     wallId: rel?.wallId,
     worktop: worktopOf(meta),
     plinthMM: footprint ? 0 : plinthUnderMM(unified?.grammar, height, grammarCtx),
+    legsMM: footprint ? 0 : legsUnderMM(unified?.grammar, height, grammarCtx),
   };
 }

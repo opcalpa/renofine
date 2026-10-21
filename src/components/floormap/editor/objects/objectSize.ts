@@ -25,7 +25,7 @@ import {
 } from './objectModel';
 import { worldPerMm } from '../core/units';
 import { wallNeighbours } from './objectSnap';
-import { plinthHeight } from '../../objectLibrary/grammar/rules';
+import { plinthHeight, PLINTH_MM } from '../../objectLibrary/grammar/rules';
 
 export interface ObjectSize {
   width: number;
@@ -240,9 +240,16 @@ export function isSizedObject(shape: FloorMapShape): boolean {
  */
 export function plinthUpdates(shape: FloorMapShape, plinthMM: number, shapes: FloorMapShape[]): Partial<FloorMapShape> {
   const current = objectSize(shape);
-  const was = plinthHeight(objectGrammarContext(shape));
-  const sized = current?.height != null ? objectSizeUpdates(shape, { height: current.height - was + plinthMM }, shapes) : null;
-  return { ...sized, metadata: { ...shape.metadata, ...sized?.metadata, plinthMM } };
+  const ctx = objectGrammarContext(shape);
+  // What the body stands on now: its plinth, its legs, or (a row saved before legs) the floor.
+  const was = ctx.plinthMM === 0 ? ctx.legsMM ?? 0 : plinthHeight(ctx);
+  // "Ben": the body stands on legs as high as what it stood on, so the worktop stays where it was.
+  const lift = plinthMM > 0 ? plinthMM : was > 0 ? was : PLINTH_MM;
+  const sized = current?.height != null ? objectSizeUpdates(shape, { height: current.height - was + lift }, shapes) : null;
+  const metadata: Record<string, unknown> = { ...shape.metadata, ...sized?.metadata, plinthMM };
+  if (plinthMM === 0) metadata.legsMM = lift;
+  else delete metadata.legsMM;
+  return { ...sized, metadata };
 }
 
 /**
