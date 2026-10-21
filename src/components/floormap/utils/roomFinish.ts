@@ -90,9 +90,10 @@ export function wallPaintChip(color: string | null | undefined): WallPaintChip |
 type RoomFinish =
   | { floorMaterial: string | null }
   | { wallColor: string | null; wallPaint?: PaintSpec | null }
-  | { floor: Record<string, Json | undefined> };
+  | { floor: Record<string, Json | undefined> }
+  | { ceiling: Record<string, Json | undefined> };
 
-type SpecColumn = 'floor_spec' | 'wall_spec';
+type SpecColumn = 'floor_spec' | 'wall_spec' | 'ceiling_spec';
 
 interface FinishWrite {
   ok: boolean;
@@ -104,7 +105,7 @@ interface FinishWrite {
 async function writeRoomFinish(roomId: string, finish: RoomFinish): Promise<FinishWrite> {
   const { data: room, error: readError } = await supabase
     .from('rooms')
-    .select('floor_spec, wall_spec')
+    .select('floor_spec, wall_spec, ceiling_spec')
     .eq('id', roomId)
     .single();
   if (readError || !room) {
@@ -122,6 +123,10 @@ async function writeRoomFinish(roomId: string, finish: RoomFinish): Promise<Fini
     const floorSpec = (room.floor_spec ?? {}) as Record<string, Json | undefined>;
     column = 'floor_spec';
     after = { ...floorSpec, ...finish.floor } as Json;
+  } else if ('ceiling' in finish) {
+    const ceilingSpec = (room.ceiling_spec ?? {}) as Record<string, Json | undefined>;
+    column = 'ceiling_spec';
+    after = { ...ceilingSpec, ...finish.ceiling } as Json;
   } else {
     const wallSpec = (room.wall_spec ?? {}) as Record<string, Json | undefined>;
     column = 'wall_spec';

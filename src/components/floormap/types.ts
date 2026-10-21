@@ -130,6 +130,8 @@ export interface WallSideFinish {
     heightMM: number;
     color?: string | null;
   } | null;
+  /** No skirting along this face (behind a cabinet run, a sliding wardrobe): the room's skirting stops here. */
+  noSkirting?: boolean;
 }
 
 /** The floor's fate in the renovation, as an architect's flooring plan states it. */

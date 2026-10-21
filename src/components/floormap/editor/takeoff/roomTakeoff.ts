@@ -30,6 +30,8 @@ import { keepsDoors } from '../objects/cabinetDefaults';
 import { objectSize } from '../objects/objectSize';
 import { trackSpots } from '../objects/trackSpots';
 import { hostWallId, shownPhase } from '../phase';
+import { wallSideOf, type WallSideKey } from '../geometry/wallSides';
+import { intervalsLength, skirtingSwitchedOff, subtractIntervals } from '../geometry/roomSurfaces';
 
 type Pt = { x: number; y: number };
 type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
@@ -44,6 +46,10 @@ export interface FaceTakeoff {
   /** Wall hidden behind cabinets, wardrobes and appliances: not painted, tiled only if the user says so. */
   behindObjectsSqm: number;
   netSqm: number;
+  /** The face of the wall the room is on. */
+  side: WallSideKey;
+  /** Where skirting runs along this face, mm from the wall's start: past doors, units on the floor and a face set to "no skirting". */
+  skirtingRuns: Array<[number, number]>;
 }
 
 export interface ZoneTakeoff {
@@ -86,6 +92,10 @@ export interface RoomTakeoff {
   skirtingMm: number;
   /** Skirting left out behind cabinets, appliances and wardrobes on the floor (mm). */
   skirtingBehindObjectsMm: number;
+  /** Skirting left out on wall faces set to "no skirting here" (mm). */
+  skirtingExceptMm: number;
+  /** The room's skirting is switched off: none is counted (never chosen = counted as an estimate). */
+  skirtingOff: boolean;
   /** Ceiling cornice: the walled outline (mm). */
   corniceMm: number;
   /** Railing along the room's outline (mm): counted in running metres, never as wall, skirting or cornice. */
@@ -154,8 +164,8 @@ function faceOpenings(face: Face, openings: FloorMapShape[], room: Pt[]) {
   });
 }
 
-/** Wall hidden behind objects on this face (mm²), and the length of skirting they stand in front of (mm, overlaps merged). */
-function faceHidden(face: Face, objects: FloorMapShape[], room: Pt[], wallHeightMm: number): { mm2: number; skirtingMm: number } {
+/** Wall hidden behind objects on this face (mm²), the length of skirting they stand in front of (mm, overlaps merged) and where. */
+function faceHidden(face: Face, objects: FloorMapShape[], room: Pt[], wallHeightMm: number): { mm2: number; skirtingMm: number; onFloor: Array<[number, number]> } {
   let mm2 = 0;
   const onFloor: Array<[number, number]> = [];
   for (const o of objects) {
@@ -179,7 +189,17 @@ function faceHidden(face: Face, objects: FloorMapShape[], room: Pt[], wallHeight
     skirtingMm += r - Math.max(l, end);
     end = r;
   }
-  return { mm2, skirtingMm };
+  return { mm2, skirtingMm, onFloor };
+}
+
+/** Which face of its wall the room is on, read off a point just past the face's middle. */
+function faceSide(face: Face, room: Pt[]): WallSideKey {
+  const frame = wallFrame(face.wall)!;
+  const at = mmToWorld((face.fromMm + face.toMm) / 2);
+  const c = { x: frame.a.x + frame.u.x * at, y: frame.a.y + frame.u.y * at };
+  const reach = frame.halfThickness + mmToWorld(100);
+  const inside = [1, -1].map((s) => ({ x: c.x + frame.n.x * reach * s, y: c.y + frame.n.y * reach * s })).find((p) => pointInPolygon(p, room));
+  return wallSideOf(face.wall, inside ?? c);
 }
 
 export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaultWallHeightMm: number): RoomTakeoff {
@@ -198,7 +218,8 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   const openingCounts: Partial<Record<OpeningKind, number>> = {};
   const counted = new Set<string>();
   let walledMm = 0;
-  let floorGapsMm = 0;
+  let skirtingRunMm = 0;
+  let skirtingExceptMm = 0;
   let skirtingBehindMm = 0;
   let railingMm = 0;
   const demolishedOpenings = new Set<string>();
@@ -223,6 +244,8 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
       continue;
     }
     let openingsMm2 = 0;
+    const doorGaps: Array<[number, number]> = [];
+    const wallLengthMm = worldToMm(wallFrame(face.wall)!.length);
     for (const o of faceOpenings(face, openings, points)) {
       const widthMm = (o.metadata?.widthMM as number | undefined) ?? 900;
       const kind = o.openingKind ?? 'door';
@@ -233,7 +256,10 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
       }
       // A niche keeps its wall (its back is tiled or painted too): counted, never deducted.
       if (kind !== 'niche') openingsMm2 += widthMm * Math.min(openingHeights(o).heightMM, heightMm);
-      if (FLOOR_OPENINGS.has(kind)) floorGapsMm += widthMm;
+      if (FLOOR_OPENINGS.has(kind)) {
+        const atMm = (o.positionOnWall ?? 0.5) * wallLengthMm;
+        doorGaps.push([atMm - widthMm / 2, atMm + widthMm / 2]);
+      }
       if (!counted.has(o.id)) {
         counted.add(o.id);
         openingCounts[kind] = (openingCounts[kind] ?? 0) + 1;
@@ -244,6 +270,12 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     const hiddenMm2 = Math.min(hidden.mm2, grossMm2 - openingsMm2);
     skirtingBehindMm += Math.min(hidden.skirtingMm, lengthMm);
     walledMm += lengthMm;
+    const side = faceSide(face, points);
+    const possible = subtractIntervals(face.fromMm, face.toMm, [...doorGaps, ...hidden.onFloor]);
+    const excepted = !!face.wall.sides?.[side]?.noSkirting;
+    const skirtingRuns = excepted ? [] : possible;
+    if (excepted) skirtingExceptMm += intervalsLength(possible);
+    skirtingRunMm += intervalsLength(skirtingRuns);
     faces.push({
       wallId: face.wall.id,
       lengthMm: Math.round(lengthMm),
@@ -252,6 +284,8 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
       openingsSqm: sqm(openingsMm2),
       behindObjectsSqm: sqm(Math.max(0, hiddenMm2)),
       netSqm: sqm(Math.max(0, grossMm2 - openingsMm2 - hiddenMm2)),
+      side,
+      skirtingRuns: skirtingRuns.map(([a, b]) => [Math.round(a), Math.round(b)] as [number, number]),
     });
   }
 
@@ -294,8 +328,10 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     wallOpeningsSqm: sum('openingsSqm'),
     wallBehindObjectsSqm: sum('behindObjectsSqm'),
     wallNetSqm: sum('netSqm'),
-    skirtingMm: Math.round(Math.max(0, walledMm - floorGapsMm - skirtingBehindMm)),
+    skirtingMm: skirtingSwitchedOff(room) ? 0 : Math.round(skirtingRunMm),
     skirtingBehindObjectsMm: Math.round(skirtingBehindMm),
+    skirtingExceptMm: Math.round(skirtingExceptMm),
+    skirtingOff: skirtingSwitchedOff(room),
     corniceMm: Math.round(walledMm),
     railingMm: Math.round(railingMm),
     openings: openingCounts,
