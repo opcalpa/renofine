@@ -3619,6 +3619,7 @@
     "3dAddObject": "Add an object",
     "3dAddObjectHint": "Pick one in the library, then click the floor where it should go",
     "3dPlaceHint": "Click the floor where {{name}} should go. Drag to look around.",
+    "3dPlaceHintWall": "Click the wall where {{name}} should hang. Drag to look around.",
     "3dPlaceCancel": "Cancel (Esc)",
     "3dBuilding": "Building the 3D view…",
     "3dGrip": { "aboveFloor": "above the floor", "width": "Width", "depth": "Depth", "height": "Height" },
@@ -9616,6 +9617,10 @@
     },
     "plinth": "Plinth",
     "plinthLegs": "Legs",
+    "plinthOnPlinth": "The cabinet stands on the plinth and is {{unit}} cm tall.",
+    "plinthOnLegs": "The cabinet stands on legs and is {{unit}} cm tall.",
+    "plinthWorktopTop": "The top of the worktop ends up {{top}} cm above the floor.",
+    "plinthRow": "Changes the whole row of cabinets ({{n}} cabinets).",
     "gapsTitle": "Distances",
     "gaps": {
       "back": "Back",

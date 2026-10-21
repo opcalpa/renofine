@@ -26,11 +26,11 @@ import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
-import { cabinetFront, frontHeightOf, frontIsChoice, frontRowsOf, hasDoors, plinthHeight, plinthIsChoice, PLINTH_CHOICES } from '../objectLibrary/grammar/rules';
+import { cabinetFront, frontHeightOf, frontIsChoice, frontRowsOf, hasDoors, plinthIsChoice } from '../objectLibrary/grammar/rules';
 import { macroOf } from '../objectLibrary/grammar/frontRows';
 import { FrontRowsEditor } from './FrontRowsEditor';
 import { BOX_MATERIALS, CABINET_FRONTS, HANDLE_STYLES } from '../objectLibrary/grammar/types';
-import { MIN_TYPED_MM, isSizedObject, objectSize, objectSizeUpdates, plinthUpdates, type ObjectSize } from '../editor/objects/objectSize';
+import { MIN_TYPED_MM, isSizedObject, objectSize, objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { ObjectPreview } from '../objectLibrary/ObjectLibraryPanel';
 import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
@@ -55,6 +55,7 @@ import { SwitchLinksRow } from './SwitchLinksRow';
 import { HostRow, hostLabel } from './HostRow';
 import { hostGaps, moveInHost, type HostGapSide } from '../editor/objects/objectHost';
 import { WorktopRow } from './WorktopRow';
+import { PlinthRow } from './PlinthRow';
 import { BoardRows } from './BoardRows';
 import { BOARD_THICKNESSES, boardMountOf, isBoardId, sizeForBoard } from '../objectLibrary/boards';
 import { isSlabMaterial } from '../canvas/utils/slabMaterials';
@@ -466,7 +467,6 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const setMeta = (key: 'handle' | 'material' | 'front', value: string | number) =>
     execute('shape.update', { id: shape.id, updates: { metadata: { ...shape.metadata, [key]: value } } });
   const plinthChoice = plinthIsChoice(def?.grammar, size.height ?? 0, size.bottom ?? 0);
-  const plinth = plinthHeight(look);
 
   // A box in a patterned material shows its look in the row's swatch, like the worktop.
   const tint = objectTint(shape);
@@ -684,16 +684,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
               )}
             </>
           )}
-          {plinthChoice && (
-            <Choice
-              label={t('objectDetails.plinth', 'Sockel')}
-              options={PLINTH_CHOICES.map((mm) => ({ value: String(mm), label: mm ? `${mm / 10} cm` : t('objectDetails.plinthLegs', 'Ben') }))}
-              value={String(plinth)}
-              onPick={(mm) => execute('shape.update', { id: shape.id, updates: plinthUpdates(shape, Number(mm), useFloorMapStore.getState().shapes) })}
-              disabled={disabled}
-              testPrefix="object-plinth"
-            />
-          )}
+          {plinthChoice && <PlinthRow ids={[shape.id]} disabled={disabled} testPrefix="object-plinth" />}
           {hasDoors(def?.grammar) && (
             <Choice
               label={t('objectDetails.handle', 'Handtag')}

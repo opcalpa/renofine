@@ -122,6 +122,8 @@ export function ElevationWorktops(props: Props & { interactive?: boolean; onPick
             {interactive && (
               <Rect
                 name="elevation-worktop-hit"
+                // The worktop's underside above the floor, mm: what the plinth under the row decides.
+                worktopBottomMM={run.bottomMM}
                 x={r.x}
                 y={r.y}
                 width={r.w}

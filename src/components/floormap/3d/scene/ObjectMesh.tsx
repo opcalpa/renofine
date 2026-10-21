@@ -40,6 +40,11 @@ interface ObjectMeshProps {
   onContextMenu?: (clientX: number, clientY: number) => void;
 }
 
+/** How far a plinth stands back from the front, mm: the toe space under a kitchen's fronts. */
+const PLINTH_SETBACK_MM = 50;
+/** The plinth in shade: the body's tone, darker, so it reads as the recess under the fronts. */
+const plinthTone = (tint: string) => `#${new THREE.Color(tint).multiplyScalar(0.62).getHexString()}`;
+
 /** How far the selection's outline stands off the box, mm: just outside the front's own ink. */
 const OUTLINE_PAD_MM = 8;
 const noRaycast = () => null;
@@ -105,12 +110,24 @@ function useStairGeometries(object: SceneObject): THREE.ExtrudeGeometry[] | null
   return geometries;
 }
 
-/** The wall view's front on the box's +z face (the face toward the room), keyed by what it draws. */
+/**
+ * The wall view's front on the box's +z face (the face toward the room), keyed by what it draws.
+ * A unit on a plinth shows only the body's part of it: the plinth is its own set-back block.
+ */
 function useFront(object: SceneObject): THREE.CanvasTexture | null {
   const { spec, grammarCtx, width, height, color, footprint } = object;
-  const key = spec && !footprint && hasFront(spec) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color]) : '';
+  const plinth = object.plinthMM ?? 0;
+  const key = spec && !footprint && hasFront(spec) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color, plinth]) : '';
   const texture = useMemo(
-    () => (key && spec && grammarCtx ? frontTexture(spec, width, height, grammarCtx, color) : null),
+    () => {
+      const tex = key && spec && grammarCtx ? frontTexture(spec, width, height, grammarCtx, color) : null;
+      if (tex && plinth > 0 && plinth < height) {
+        // The canvas runs top to bottom, the texture's v from the floor up: skip the plinth's strip.
+        tex.repeat.set(1, (height - plinth) / height);
+        tex.offset.set(0, plinth / height);
+      }
+      return tex;
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key is the drawing's identity
     [key]
   );
@@ -222,6 +239,30 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
       <mesh {...common} position={[centerX, bottom, centerY]} geometry={extruded}>
         {material}
       </mesh>
+    );
+  }
+  const plinth = object.plinthMM ?? 0;
+  if (plinth > 0 && plinth < height) {
+    // The body stands on its plinth; the plinth is set back under the front, in a darker tone.
+    const body = height - plinth;
+    const back = Math.min(PLINTH_SETBACK_MM, depth / 4);
+    return (
+      <group {...common} position={[centerX, bottom, centerY]}>
+        <mesh position={[0, plinth + body / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[width, body, depth]} />
+          {material}
+        </mesh>
+        <mesh position={[0, plinth / 2, -back / 2]} receiveShadow>
+          <boxGeometry args={[width, plinth, depth - back]} />
+          <meshStandardMaterial color={plinthTone(tint)} roughness={0.9} metalness={0} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
+          <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
+        </mesh>
+        {isSelected && (
+          <group position={[0, height / 2, 0]}>
+            <SelectionOutline width={width} height={height} depth={depth} />
+          </group>
+        )}
+      </group>
     );
   }
   return (
