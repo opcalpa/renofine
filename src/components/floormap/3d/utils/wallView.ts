@@ -34,6 +34,8 @@ export const WALL_VIEW_LOOK_MM = 1050;
 const BACK_CLEARANCE_MM = 250;
 /** ...and stands at least this far from the wall it looks at. */
 const MIN_DISTANCE_MM = 1100;
+/** ...and never further than this, mm. */
+const MAX_DISTANCE_MM = 6500;
 /** Some floor and ceiling round the wall, so it reads as a wall in a room. */
 const MARGIN = 1.15;
 
@@ -89,10 +91,33 @@ export function wallFacingView(wall: ViewedWall, room: Pt[], fovDeg: number, asp
   const toSeeHeight = ((wall.height / 2) * MARGIN) / Math.tan(vFov / 2);
   const room_ = rayToEdge(face, inward, room);
   const roomDepth = Number.isFinite(room_) ? room_ - BACK_CLEARANCE_MM : toSeeWidth;
-  const distance = Math.max(Math.min(MIN_DISTANCE_MM, roomDepth), Math.min(Math.max(toSeeWidth, toSeeHeight), roomDepth));
+  // Far enough back to see the whole wall. A shallow room (a 2 m kitchen) puts that behind its far wall:
+  // the camera stands there and the walls in between are drawn cut down (wallsBetween), as when you orbit.
+  const distance = Math.max(Math.min(MIN_DISTANCE_MM, roomDepth), Math.min(Math.max(toSeeWidth, toSeeHeight), MAX_DISTANCE_MM));
   const eye = Math.min(WALL_VIEW_EYE_MM, wall.height - 200);
   return {
     from: [face.x + inward.x * distance, eye, face.y + inward.y * distance],
     at: [face.x, Math.min(WALL_VIEW_LOOK_MM, eye), face.y],
   };
+}
+
+interface Seg {
+  id: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+/** The walls a camera at `from` looks through to `to` (plan mm, scene x/z): drawn cut down while it stands there. */
+export function wallsBetween(from: [number, number, number], to: [number, number, number], walls: Seg[], except: string): string[] {
+  const a = { x: from[0], y: from[2] }, b = { x: to[0], y: to[2] };
+  const side = (p: Pt, q: Pt, r: Pt) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  return walls
+    .filter((w) => {
+      if (w.id === except) return false;
+      const c = { x: w.x1, y: w.y1 }, d = { x: w.x2, y: w.y2 };
+      return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+    })
+    .map((w) => w.id);
 }

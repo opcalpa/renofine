@@ -129,13 +129,19 @@ test('Vägg → 3D: kameran står i rummet framför väggen man tittade på', as
     const target = await scene<number[]>(page, 'target');
     if (!cam || !target) return null;
     return {
-      inRoom: inside(cam[0], cam[2]),
+      // Straight out from the wall through the room: the kitchen is 2 m deep, so far enough back to see the
+      // whole wall is behind its far wall, which is then drawn cut down.
+      facing: Math.abs(cam[0] - target[0]) < 1 || Math.abs(cam[2] - target[2]) < 1,
+      throughRoom: inside((cam[0] + target[0]) / 2, (cam[2] + target[2]) / 2),
       eye: cam[1] > 1200 && cam[1] < 2000,
       // On the wall's line, in front of the kitchen (a long outer wall runs on past the room).
       atWall: Math.abs(target[2] - mid.z) < 200 || Math.abs(target[0] - mid.x) < 200,
       inFront: inside(target[0], target[2] + 1) || inside(target[0], target[2] - 1) || inside(target[0] + 1, target[2]) || inside(target[0] - 1, target[2]),
     };
-  }, { timeout: 20000 }).toEqual({ inRoom: true, eye: true, atWall: true, inFront: true });
+  }, { timeout: 20000 }).toEqual({ facing: true, throughRoom: true, eye: true, atWall: true, inFront: true });
+  // Nothing stands between the camera and the wall: the far wall is cut down.
+  const cam = (await scene<number[]>(page, 'camera'))!;
+  if (!inside(cam[0], cam[2])) expect((await scene<string[]>(page, 'cut'))!.length).toBeGreaterThan(0);
   if (process.env.RF_DEBUG) console.log(JSON.stringify({ cam: await scene(page, 'camera'), target: await scene(page, 'target'), room: plan.room, mid }));
   if (SHOTS) {
     await page.waitForTimeout(1500);

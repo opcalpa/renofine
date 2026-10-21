@@ -31,6 +31,8 @@ export function WorktopMesh({ worktop, isSelected, onClick, onDoubleClick, look 
   const tint = look === 'muted' ? EXISTING_TONE_3D : color ?? OBJECT_STYLE.tone;
   const ghost = ghostMaterial(look === 'demolish');
   const ink = isSelected ? SELECTED_INK : look === 'demolish' ? DEMOLISH_INK_3D : OBJECT_STYLE.ink;
+  // Torn out: its edges dashed, as the plan draws what goes.
+  const dash = look === 'demolish' ? { dashed: true, dashSize: 60, gapSize: 30 } : {};
   const splash = worktop.againstWall ? spec?.splashbackMM ?? 0 : 0;
   const [top] = useSlabTextures(slabLookOf(spec?.material), [[length, depth]], tint, worktop.ids[0] ?? '');
   // Box faces: +x, −x, +y (top), −y, +z, −z.
@@ -67,13 +69,13 @@ export function WorktopMesh({ worktop, isSelected, onClick, onDoubleClick, look 
     >
       <boxGeometry args={[length, thickness, depth]} />
       {[0, 1, 2, 3, 4, 5].map(face)}
-      <Edges threshold={20} color={ink} />
+      <Edges threshold={20} color={ink} {...dash} />
       {splash > 0 && (
         // Stänkskiva: up the wall from the top's back edge, as thick as the top.
         <mesh position={[0, thickness / 2 + splash / 2, -depth / 2 + thickness / 2]} castShadow receiveShadow>
           <boxGeometry args={[length, splash, thickness]} />
           <meshStandardMaterial color={tint} roughness={finish.roughness} metalness={finish.metalness} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} {...ghost} />
-          <Edges threshold={20} color={ink} />
+          <Edges threshold={20} color={ink} {...dash} />
         </mesh>
       )}
     </mesh>

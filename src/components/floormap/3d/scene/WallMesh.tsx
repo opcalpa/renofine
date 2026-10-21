@@ -157,7 +157,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
         >
           <boxGeometry args={[piece.end - piece.start, piece.top - piece.bottom, piece.thickness ?? thickness]} />
           {glass && !isSelected && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} />}
-          {demolish && !glass && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} color={DEMOLISH_INK_3D} />}
+          {demolish && !glass && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} color={DEMOLISH_INK_3D} dashed />}
         </mesh>
       ))}
       {renderData?.bends?.map((bend) =>
@@ -210,12 +210,17 @@ function BendMesh({
 }
 
 /** The pane's frame as hairlines, so the glass reads as a pane and not as a missing wall. */
-function GlassEdges({ width, height, depth, color = '#7f9396' }: { width: number; height: number; depth: number; color?: string }) {
+function GlassEdges({ width, height, depth, color = '#7f9396', dashed = false }: { width: number; height: number; depth: number; color?: string; dashed?: boolean }) {
   const geometry = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(width, height, depth)), [width, height, depth]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <lineSegments geometry={geometry} raycast={() => null}>
-      <lineBasicMaterial color={color} />
+    <lineSegments
+      geometry={geometry}
+      raycast={() => null}
+      // Torn out: dashed, as the plan draws what goes (long dash, short gap).
+      onUpdate={(l: THREE.LineSegments) => dashed && l.computeLineDistances()}
+    >
+      {dashed ? <lineDashedMaterial color={color} dashSize={120} gapSize={60} /> : <lineBasicMaterial color={color} />}
     </lineSegments>
   );
 }

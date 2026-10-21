@@ -105,3 +105,30 @@ test('the curved solid faces out on every side', () => {
   }
   assert.ok(ups.every(Boolean), 'top faces up, bottom faces down');
 });
+
+test('a big bend (1 500 mm on 200 mm walls) faces out too: no face turned away, so it is never hollow', () => {
+  const big = [planWall('a', 0, 0, 5000, 0, { end: 1500 }), planWall('b', 5000, 0, 5000, 7500, { start: 1500 })].map(
+    (w) => ({ ...w, thicknessMM: 200 }) as FloorMapShape
+  );
+  const c = bendCornersInMm(getWallGraph(big, 'p'), K);
+  const b = wallBends(big.map(sceneWall).map(line), c);
+  const frame = { centre: { x: 0, y: 0 }, u: { x: 1, y: 0 } };
+  const centre = toLocal(c[0].fillet.centre, frame);
+  for (const id of ['a', 'b']) {
+    const bend = b.get(id)![0];
+    const s = bendSurfaces(bend.front.map((p) => toLocal(p, frame)), bend.back.map((p) => toLocal(p, frame)), 0, 2400);
+    const v = (i: number) => s.positions.slice(i * 3, i * 3 + 3);
+    for (const g of s.groups.filter((gr) => gr.materialIndex < 2)) {
+      for (let t = g.start; t < g.start + g.count; t += 3) {
+        const [p, q, r] = [v(s.indices[t]), v(s.indices[t + 1]), v(s.indices[t + 2])];
+        const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2];
+        const wx = r[0] - p[0], wy = r[1] - p[1], wz = r[2] - p[2];
+        const nx = uy * wz - uz * wy, nz = ux * wy - uy * wx;
+        const radial = [(p[0] + q[0] + r[0]) / 3 - centre.x, (p[2] + q[2] + r[2]) / 3 - centre.z];
+        const dot = nx * radial[0] + nz * radial[1];
+        if (g.materialIndex === 0) assert.ok(dot < 0, `${id}: the inside face looks at the centre`);
+        else assert.ok(dot > 0, `${id}: the outside face looks away`);
+      }
+    }
+  }
+});

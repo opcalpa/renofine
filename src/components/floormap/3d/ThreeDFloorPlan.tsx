@@ -39,8 +39,8 @@ import { gripPoints } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
 import { getWallGraph } from '../editor/geometry/wallGraph';
 import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
-import { wallFacingView } from './utils/wallView';
-import { look3d } from './utils/phase3d';
+import { wallFacingView, wallsBetween } from './utils/wallView';
+import { fadedFloor, look3d } from './utils/phase3d';
 import { usePlanPhasing } from '../editor/phaseState';
 import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
@@ -220,7 +220,17 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
     return p ? { x: p.x, z: p.y } : { x: targetRef.current.x, z: targetRef.current.z };
   }, [mode, walkRoom?.id]);
   // Walls between the orbit camera and its target are drawn cut down.
-  const cut = useCutaway(walls, rooms, targetRef, mode === 'orbit');
+  const sightCut = useCutaway(walls, rooms, targetRef, mode === 'orbit');
+  // Vägg → 3D from behind a shallow room's far wall: what stands between the camera and the wall is cut down.
+  const viewCut = useMemo(() => {
+    if (!wallView || !focusWall || mode !== 'orbit') return [];
+    const lines = walls.flatMap((w) => {
+      const c = w.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
+      return typeof c?.x1 === 'number' ? [{ id: w.id, x1: c.x1, y1: c.y1!, x2: c.x2!, y2: c.y2! }] : [];
+    });
+    return wallsBetween(wallView.from, wallView.at, lines, focusWall.id);
+  }, [wallView, focusWall, walls, mode]);
+  const cut = useMemo(() => (viewCut.length ? new Set([...sightCut, ...viewCut]) : sightCut), [sightCut, viewCut]);
 
   // Dev-only: what the scene drew, for e2e (a screenshot cannot say which wall is cut).
   const camera = useThree((st) => st.camera);
@@ -359,7 +369,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       {rooms.map((room) => (
         <FloorMesh
           key={room.id}
-          room={room}
+          room={phasing ? fadedFloor(room) : room}
           isSelected={room.id === selectedShapeId}
           onClick={() => selectShape(room.id)}
         />

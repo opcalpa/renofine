@@ -172,6 +172,8 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
   const object = look === 'muted' ? { ...drawn, color: EXISTING_TONE_3D } : drawn;
   const ghost = ghostMaterial(look === 'demolish');
   const ink = isSelected ? SELECTED_INK : look === 'demolish' ? DEMOLISH_INK_3D : OBJECT_STYLE.ink;
+  // Torn out: its edges dashed, as the plan draws what goes.
+  const dash = look === 'demolish' ? { dashed: true, dashSize: 60, gapSize: 30 } : {};
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
   const stair = useStairGeometries(object);
@@ -205,7 +207,7 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
           : slab.box.some(Boolean)
             ? slab.box.map((map, i) => face(`material-${i}`, map))
             : face()}
-      <Edges threshold={20} color={ink} />
+      <Edges threshold={20} color={ink} {...dash} />
     </>
   );
   const common = {
@@ -240,7 +242,7 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
         {stair.map((geometry, i) => (
           <mesh key={i} geometry={geometry} castShadow receiveShadow>
             {face()}
-            <Edges threshold={20} color={ink} />
+            <Edges threshold={20} color={ink} {...dash} />
           </mesh>
         ))}
       </group>
@@ -294,7 +296,7 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
         <mesh position={[0, plinth / 2, -back / 2]} receiveShadow>
           <boxGeometry args={[width, plinth, depth - back]} />
           <meshStandardMaterial color={plinthTone(tint)} roughness={0.9} metalness={0} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} {...ghost} />
-          <Edges threshold={20} color={ink} />
+          <Edges threshold={20} color={ink} {...dash} />
         </mesh>
         {isSelected && (
           <group position={[0, height / 2, 0]}>

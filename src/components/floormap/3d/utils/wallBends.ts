@@ -143,11 +143,18 @@ export function bendSurfaces(front: { x: number; z: number }[], back: { x: numbe
   // A face shares its vertices along the arc, so its normals are smoothed round the bend.
   const strip = (pts: { x: number; z: number }[], other: { x: number; z: number }[], materialIndex: number) => {
     const start = indices.length;
-    const away = centroid(other);
     const low = pts.map((p) => vertex([p.x, bottom, p.z]));
     const high = pts.map((p) => vertex([p.x, top, p.z]));
+    // Out = away from the facing stretch of the other face (its centroid can lie on the wrong side of a long arc).
+    const facing = (i: number) => {
+      if (other.length === 1) return other[0];
+      const t = pts.length > 1 ? (i + 0.5) / (pts.length - 1) : 0;
+      const k = Math.min(other.length - 2, Math.floor(t * (other.length - 1)));
+      return centroid([other[k], other[k + 1]]);
+    };
     for (let i = 0; i + 1 < pts.length; i++) {
       const p = pts[i], q = pts[i + 1];
+      const away = facing(i);
       const out: V3 = [(p.x + q.x) / 2 - away.x, 0, (p.z + q.z) / 2 - away.z];
       const n = cross([p.x, bottom, p.z], [q.x, bottom, q.z], [q.x, top, q.z]);
       const facesOut = n[0] * out[0] + n[2] * out[2] >= 0;
