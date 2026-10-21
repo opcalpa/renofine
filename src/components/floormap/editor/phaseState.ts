@@ -1,0 +1,31 @@
+/**
+ * Where the plan keeps its fasning switch: on the plan's own view settings,
+ * saved with the plan, so the customer who opens the drawing sees the same
+ * dashes as the firm that drew them.
+ */
+
+import { useFloorMapStore } from '../store';
+import type { FloorMapPlan } from '../types';
+import { updatePlanInDB } from '../utils/plans';
+
+export const planPhasing = (plans: FloorMapPlan[], planId: string | null): boolean =>
+  !!planId && !!plans.find((p) => p.id === planId)?.viewSettings?.phasing;
+
+/** Fasning on for the plan in view (render layers, the Visning switch). */
+export const usePlanPhasing = (): boolean => useFloorMapStore((s) => planPhasing(s.plans, s.currentPlanId));
+
+/** Fasning on for the plan in view, read at the moment (commands, callbacks). */
+export function isPhasingOn(): boolean {
+  const { plans, currentPlanId } = useFloorMapStore.getState();
+  return planPhasing(plans, currentPlanId);
+}
+
+/** Switch fasning for the plan in view. A guest or a read-only viewer keeps it for this visit only. */
+export function setPlanPhasing(on: boolean): void {
+  const { plans, currentPlanId, updatePlan } = useFloorMapStore.getState();
+  const plan = plans.find((p) => p.id === currentPlanId);
+  if (!plan || !currentPlanId) return;
+  const viewSettings = { ...plan.viewSettings, phasing: on };
+  updatePlan(currentPlanId, { viewSettings });
+  void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
+}

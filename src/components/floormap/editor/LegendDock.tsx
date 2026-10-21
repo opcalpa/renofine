@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useFloorLegend } from './FloorLegend';
 import { useElectricalLegend } from './ElectricalLegend';
+import { usePhaseLegend } from './PhaseLegend';
 
 const startsOpen = () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches;
 
@@ -19,8 +20,11 @@ export function LegendDock() {
   const [picked, setPicked] = useState<string | null>(null);
   const floor = useFloorLegend();
   const el = useElectricalLegend();
+  const phase = usePhaseLegend();
 
   const tabs = [
+    // An ombyggnadsritning is read for what goes and what comes first.
+    { id: 'phase', label: t('legendDock.phase', 'Rivs/nytt'), body: phase },
     { id: 'floor', label: t('legendDock.floor', 'Golv'), body: floor },
     { id: 'el', label: t('legendDock.el', 'El'), body: el },
   ].filter((tab) => tab.body);

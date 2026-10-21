@@ -25,6 +25,7 @@ import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
 import { PaintPicker } from './PaintPicker';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
 import { SiblingOfferBar } from './SiblingOfferBar';
+import { PhaseRow } from './PhaseRow';
 import { wallBandOffer, wallHeightOffer, wallPaintOffer, type Compass, type SiblingOffer } from '../utils/siblings';
 
 
@@ -216,6 +217,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             </div>
             {offer?.anchor === 'height' && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           </Row>
+          <PhaseRow shapes={[wall]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         </div>
 
         {/* A railing has no surfaces to paint or tile. */}

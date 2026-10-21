@@ -11,6 +11,7 @@ import { CODE_FALLBACK, OBJECT_STYLE, codeKey, lineDashed, lineInk } from './obj
 import { fillColor } from './toSymbol';
 import type { Prim } from './types';
 import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
+import { PHASE_STYLE, type Phase } from '../../editor/phase';
 
 interface GrammarShapeProps {
   prims: Prim[];
@@ -33,6 +34,8 @@ interface GrammarShapeProps {
   showPattern?: boolean;
   /** Keeps the look the same every time this object is drawn (its id). */
   seed?: string;
+  /** Fasning: torn out = every line dashed, nothing filled; new = heavier lines. */
+  phase?: Phase;
 }
 
 export const GrammarShape: React.FC<GrammarShapeProps> = ({
@@ -48,6 +51,7 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
   name,
   showPattern = true,
   seed = '',
+  phase = 'existing',
 }) => {
   const { t } = useTranslation();
   const px = 1 / screenPxPerMm; // one screen pixel, in mm
@@ -59,7 +63,7 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
     <Group name={name} x={x} y={y} scaleX={unitsPerMm} scaleY={unitsPerMm} listening={false}>
       {shown.map((p, i) => {
         if (p.t === 'pattern') {
-          if (!showPattern) return null;
+          if (!showPattern || phase === 'demolish') return null;
           return (
             <Shape
               key={i}
@@ -98,11 +102,16 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
           );
         }
         const stroke = lineInk(p.line);
+        const demolish = phase === 'demolish';
         const common = {
           stroke,
-          strokeWidth: OBJECT_STYLE.linePx[p.line] * px,
-          dash: lineDashed(p.line) ? OBJECT_STYLE.hiddenDashPx.map((v) => v * px) : undefined,
-          fill: fillColor(p.fill, color),
+          strokeWidth: OBJECT_STYLE.linePx[p.line] * px * (phase === 'new' ? PHASE_STYLE.newLineScale : 1),
+          dash: demolish
+            ? PHASE_STYLE.demolishDashPx.map((v) => v * px)
+            : lineDashed(p.line)
+              ? OBJECT_STYLE.hiddenDashPx.map((v) => v * px)
+              : undefined,
+          fill: demolish ? undefined : fillColor(p.fill, color),
           perfectDrawEnabled: false,
         };
         if (p.t === 'rect') {

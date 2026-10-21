@@ -20,6 +20,8 @@ import { mapShapePoints, unionBounds } from '../geometry/bounds';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { remapHost, withHostedDescendants } from '../objects/objectHost';
 import { withRoomWalls } from '../geometry/roomWalls';
+import { asNew } from '../phase';
+import { isPhasingOn } from '../phaseState';
 
 let clipboard: FloorMapShape[] = [];
 let pasteCount = 0;
@@ -108,7 +110,7 @@ export function pasteClipboard(): string[] {
     patches.push({ op: 'add', shape: copy });
   }
   if (patches.length === 0) return [];
-  commit('Klistra in', patches);
+  commit('Klistra in', isPhasingOn() ? patches.map((p) => (p.op === 'add' ? { ...p, shape: asNew(p.shape) } : p)) : patches);
   const newIds = patches.map((p) => (p.op === 'add' ? p.shape.id : '')).filter(Boolean);
   useFloorMapStore.getState().setSelectedShapeIds(newIds);
   return newIds;

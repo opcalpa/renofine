@@ -38,6 +38,8 @@ import { getUnifiedObjectById } from '../../objectLibrary';
 import { withHostedDescendants } from '../objects/objectHost';
 import { wallsOnlyBounding } from '../geometry/roomWalls';
 import { BOUNDARY_THICKNESS_MM } from '../../utils/wallKind';
+import { phaseForNew } from '../phase';
+import { isPhasingOn } from '../phaseState';
 
 export interface Point {
   x: number;
@@ -267,6 +269,8 @@ export const commands = {
         metadata: {
           lengthMM: Math.round(worldToMm(Math.hypot(b.x - a.x, b.y - a.y))),
           ...(params.wallKind ? { wallKind: params.wallKind } : {}),
+          // A room boundary is no wall: nothing to build or tear out.
+          ...(params.wallKind === 'boundary' ? {} : phaseForNew(isPhasingOn())),
         },
       };
       created.push(wall);
@@ -353,6 +357,8 @@ export const commands = {
         ...(params.importId ? { importId: params.importId } : {}),
         ...(params.kind === 'niche' ? { nicheSide: params.nicheSide ?? 'front' } : {}),
         ...(params.swing ? { swingSide: params.swing.swingSide } : {}),
+        // What a drawing's import reads is what is there; only a door drawn by hand is new.
+        ...(params.importId ? {} : phaseForNew(isPhasingOn())),
       },
     };
     commit(params.kind === 'niche' ? 'Placera nisch' : 'Placera öppning', [{ op: 'add', shape }]);
@@ -380,6 +386,7 @@ export const commands = {
       maxZ + 1
     );
     if (params.roomId) shape.roomId = params.roomId;
+    if (isPhasingOn()) shape.metadata = { ...shape.metadata, ...phaseForNew(true) };
     commit('Placera objekt', [{ op: 'add', shape }]);
     useFloorMapStore.getState().setSelectedShapeIds([shape.id]);
     return shape;

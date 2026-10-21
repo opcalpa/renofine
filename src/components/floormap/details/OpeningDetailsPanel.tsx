@@ -18,6 +18,8 @@ import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, hasSill, nicheOf, openingHeigh
 import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
 import { Row, useOpenRow } from './panelParts';
+import { PhaseRow } from './PhaseRow';
+import { phaseOf } from '../editor/phase';
 
 /** Common sizes as one-tap chips (mm). */
 const WIDTHS: Record<string, number[]> = {
@@ -181,6 +183,14 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             ))}
           </div>
         </Row>
+
+        <PhaseRow
+          shapes={[opening]}
+          disabled={disabled}
+          open={openId === 'phase'}
+          onToggle={toggle}
+          hostDemolished={phaseOf(shapes.find((s) => s.id === opening.parentWallId)) === 'demolish'}
+        />
 
         <Row
           id="opening-size"

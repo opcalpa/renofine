@@ -10,6 +10,10 @@
  * A face is a stretch of the room's own outline that runs along a wall, so a
  * wall through the whole flat counts only the part that bounds this room, and
  * an open side (kitchen into living room, no wall) has no wall area at all.
+ *
+ * Fasning: what is torn out (editor/phase.ts) is not in the finished room. A
+ * wall that goes has no face to paint and no skirting; a cabinet that goes is
+ * not counted to buy. Both are counted on their own, as rivning.
  */
 
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
@@ -25,6 +29,7 @@ import { drawerCount } from '../../objectLibrary/grammar/frontRows';
 import { keepsDoors } from '../objects/cabinetDefaults';
 import { objectSize } from '../objects/objectSize';
 import { trackSpots } from '../objects/trackSpots';
+import { hostWallId, shownPhase } from '../phase';
 
 type Pt = { x: number; y: number };
 type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
@@ -56,6 +61,16 @@ export interface ObjectCount {
   count: number;
 }
 
+/** What is torn out in the room, counted apart from the finished room. */
+export interface DemolitionTakeoff {
+  /** This room's side of the walls that go, minus their doors and windows. */
+  wallSqm: number;
+  /** Doors, windows and openings that go (their own, or in a wall that goes). */
+  openings: number;
+  /** Library objects that go: cabinets, appliances, porcelain. */
+  objects: number;
+}
+
 export interface RoomTakeoff {
   floorSqm: number;
   /** Zones lying in this room (also those drawn in a neighbour and running on into it), m² inside this room. */
@@ -81,6 +96,7 @@ export interface RoomTakeoff {
   drawers: number;
   /** Spots on the room's tracks: bought one by one. */
   spots: number;
+  demolition: DemolitionTakeoff;
 }
 
 /** Openings a skirting board stops at; a window leaves the floor alone. */
@@ -172,6 +188,11 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   const walls = shapes.filter((s) => s.type === 'wall' && onPlan(s));
   const openings = shapes.filter((s) => s.type === 'opening' && onPlan(s));
   const objects = shapes.filter((s) => onPlan(s) && !!getObjectDef(s));
+  const wallById = new Map(walls.map((w) => [w.id, w]));
+  // Counted from the data, whether or not the plan shows fasning right now.
+  const goes = (s: FloorMapShape) => shownPhase(s, true, wallById.get(hostWallId(s) ?? '')) === 'demolish';
+  let demolishedWallMm2 = 0;
+  let demolishedObjects = 0;
 
   const faces: FaceTakeoff[] = [];
   const openingCounts: Partial<Record<OpeningKind, number>> = {};
@@ -180,6 +201,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   let floorGapsMm = 0;
   let skirtingBehindMm = 0;
   let railingMm = 0;
+  const demolishedOpenings = new Set<string>();
 
   for (let i = 0; i < points.length && points.length >= 3; i++) {
     const face = wallAlong(points[i], points[(i + 1) % points.length], walls);
@@ -190,10 +212,25 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     }
     const heightMm = face.wall.heightMM ?? defaultWallHeightMm;
     const lengthMm = face.toMm - face.fromMm;
+    if (goes(face.wall)) {
+      // The wall goes, its doors with it: rivning, not a face of the finished room.
+      let goneMm2 = lengthMm * heightMm;
+      for (const o of faceOpenings(face, openings, points)) {
+        if ((o.openingKind ?? 'door') !== 'niche') goneMm2 -= ((o.metadata?.widthMM as number | undefined) ?? 900) * Math.min(openingHeights(o).heightMM, heightMm);
+        demolishedOpenings.add(o.id);
+      }
+      demolishedWallMm2 += Math.max(0, goneMm2);
+      continue;
+    }
     let openingsMm2 = 0;
     for (const o of faceOpenings(face, openings, points)) {
       const widthMm = (o.metadata?.widthMM as number | undefined) ?? 900;
       const kind = o.openingKind ?? 'door';
+      if (goes(o)) {
+        // A door taken out of a wall that stays is bricked up: the wall is whole there again.
+        demolishedOpenings.add(o.id);
+        continue;
+      }
       // A niche keeps its wall (its back is tiled or painted too): counted, never deducted.
       if (kind !== 'niche') openingsMm2 += widthMm * Math.min(openingHeights(o).heightMM, heightMm);
       if (FLOOR_OPENINGS.has(kind)) floorGapsMm += widthMm;
@@ -223,6 +260,10 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
   let spots = 0;
   for (const o of objects) {
     if (points.length < 3 || !pointInPolygon(objectPlacement(o).center, points)) continue;
+    if (goes(o)) {
+      demolishedObjects++;
+      continue;
+    }
     const def = getObjectDef(o)!;
     drawers += drawersIn(o, def, shapes);
     if (def.id === 'spot_track') spots += trackSpots(objectSize(o).width, o.metadata?.spots);
@@ -260,6 +301,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     openings: openingCounts,
     drawers,
     spots,
+    demolition: { wallSqm: sqm(demolishedWallMm2), openings: demolishedOpenings.size, objects: demolishedObjects },
     objects: [...byDef.values()].sort((a, b) => a.category.localeCompare(b.category) || b.count - a.count),
   };
 }
