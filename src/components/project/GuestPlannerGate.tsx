@@ -1,22 +1,41 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useMemo } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
+import { getGuestRooms } from "@/services/guestStorageService";
+import { queueDraftRooms } from "@/components/floormap/editor/sync/demoDraft";
+import { guestRoomsToDraft } from "@/lib/guestDraftRooms";
 
 /**
  * What a guest finds behind the planner tab of their own project.
  *
- * A guest project lives in the browser, and the planner saves to an account,
- * so the planner cannot open here yet (guest-can-draw). Before this the guest
- * met a padlock and "Ingen behörighet" — a dead end that read as a mistake.
- * Now they learn why and get the two ways on: an account (the project moves
- * with them) or the demo, where their drawing stays in this browser.
+ * A guest project lives in the browser, and so does a guest's drawing: the same one key the demo
+ * planner keeps (guest-can-draw steg 7). "Börja rita" hands the rooms she described in the guide
+ * to the planner, which draws them on her own sheet with her measures (F205), not the demo flat.
  */
 export const GuestPlannerGate = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { projectId } = useParams();
   const [, setSearchParams] = useSearchParams();
+  const rooms = useMemo(() => guestRoomsToDraft(projectId ? getGuestRooms(projectId) : []), [projectId]);
+
+  const startDrawing = () => {
+    queueDraftRooms(rooms);
+    // She told the guide who she is; the demo's "who are you" question would stand between her and her room.
+    try {
+      if (!localStorage.getItem("demo_view_role")) {
+        localStorage.setItem("demo_view_role", localStorage.getItem("guest_user_type") === "contractor" ? "contractor" : "homeowner");
+      }
+    } catch {
+      // Blocked storage: the demo asks, as before.
+    }
+    navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`);
+  };
+
+  const names = rooms.map((r) => r.name).join(", ");
   return (
     <div className="container py-4 md:py-8">
       {/* The planner tab hides the app header, so the way back lives here. */}
@@ -27,19 +46,21 @@ export const GuestPlannerGate = () => {
       <div className="mx-auto flex max-w-md flex-col items-center py-12 text-center">
         <PenLine className="mb-4 h-10 w-10 text-muted-foreground" strokeWidth={1.25} />
         <h2 className="mb-2 text-xl font-semibold">{t("guestPlanner.title", "Rita din planlösning")}</h2>
+        <p className="mb-2 text-muted-foreground">
+          {rooms.length > 0
+            ? t("guestPlanner.bodyRooms", "Vi ritar upp {{rooms}} med måtten du angav. Sedan drar du i väggarna och lägger till dörrar, fönster och skåp.", { rooms: names })
+            : t("guestPlanner.bodyEmpty", "Du ritar på ett tomt blad: rum, dörrar, fönster och skåp.")}
+        </p>
         <p className="mb-6 text-muted-foreground">
           {t(
-            "guestPlanner.body",
-            "Ritningen sparas i ditt konto. Skapa ett gratis konto, så följer projektet med och du ritar direkt. Vill du prova först? I demot ritar du fritt, och det du ritar finns kvar i den här webbläsaren."
+            "guestPlanner.whereSaved",
+            "Ritningen sparas i den här webbläsaren, utan konto. Vill du ha en länk till den på mejlen trycker du på Spara min ritning."
           )}
         </p>
         <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row">
-          <Button onClick={() => navigate("/auth")}>{t("guestPlanner.createAccount", "Skapa konto gratis")}</Button>
-          <Button
-            variant="outline"
-            onClick={() => navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`)}
-          >
-            {t("guestPlanner.tryDemo", "Prova ritverktyget")}
+          <Button onClick={startDrawing}>{t("guestPlanner.startDrawing", "Börja rita")}</Button>
+          <Button variant="outline" onClick={() => navigate("/auth")}>
+            {t("guestPlanner.signIn", "Jag har redan ett konto")}
           </Button>
         </div>
       </div>

@@ -2747,6 +2747,8 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "guideRoomSize": "{{name}} ({{w}} × {{d}} inside)",
+    "guideRoomsDrawn": "Here is {{rooms}}, with the measurements you typed. Drag a wall to change them.",
     "3dShowCeiling": "Show ceiling",
     "3dShowCeilingHint": "Put the ceilings on the rooms. From above it covers everything; walking round, the ceiling is always there.",
     "shortcuts": {
@@ -10198,10 +10200,12 @@
     "radius": "Radius"
   },
   "guestPlanner": {
-    "title": "Draw your floor plan",
-    "body": "The drawing is saved to your account. Create a free account, your project comes along and you can start drawing. Want to try first? In the demo you draw freely, and what you draw stays in this browser.",
-    "createAccount": "Create free account",
-    "tryDemo": "Try the drawing tool"
+    "bodyRooms": "We draw {{rooms}} with the measurements you gave. Then you drag the walls and add doors, windows and cabinets.",
+    "bodyEmpty": "You draw on a blank sheet: rooms, doors, windows and cabinets.",
+    "whereSaved": "The drawing is kept in this browser, no account needed. Want a link to it by email? Press Save my drawing.",
+    "startDrawing": "Start drawing",
+    "signIn": "I already have an account",
+    "title": "Draw your floor plan"
   },
   "floorPlans": {
     "defaultName": "Floor plan 1",

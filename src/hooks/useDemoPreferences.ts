@@ -23,10 +23,20 @@ function readPreferences(): DemoPreferences {
   };
 }
 
+function storedRole(): string | null {
+  try {
+    return localStorage.getItem(KEYS.role);
+  } catch {
+    return null;
+  }
+}
+
 export function useDemoPreferences() {
   const [preferences, setPreferences] = useState<DemoPreferences>(readPreferences);
 
-  const hasChosenRole = preferences.role !== null;
+  // Read again, not only at mount: the guide's "Börja rita" sets the role and then navigates within the
+  // same project page, which keeps this hook's first reading.
+  const hasChosenRole = preferences.role !== null || storedRole() !== null;
 
   const setRole = useCallback((role: DemoViewRole) => {
     localStorage.setItem(KEYS.role, role);
