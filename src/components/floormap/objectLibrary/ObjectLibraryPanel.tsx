@@ -10,6 +10,8 @@
 
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FeatureSearchResults } from '../editor/FeatureSearchResults';
+import { findFeatures } from '../editor/featureSearch';
 import { Search, Plug, Droplets, Sofa, ChevronDown, ChevronRight, ChefHat, PencilRuler, Heater, BrickWall } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -109,6 +111,8 @@ interface ObjectLibraryPanelProps {
   className?: string;
   /** Focus the search field on open (desktop popovers; avoid on touch sheets). */
   autoFocusSearch?: boolean;
+  /** The plan's palette: the search also finds functions (bänkskiva, glasvägg); called when one is picked. */
+  onFeature?: () => void;
 }
 
 /**
@@ -165,6 +169,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
   viewMode = 'floorplan',
   className,
   autoFocusSearch,
+  onFeature,
 }) => {
   const { t } = useTranslation();
   const { isProfessional } = useIsProfessional();
@@ -226,6 +231,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
       {/* Categories and objects */}
       <ScrollArea className="flex-1">
         <div className="p-2">
+          {onFeature && isSearching && <FeatureSearchResults query={searchQuery} onDone={onFeature} />}
           {filteredCategories.map(category => (
             <div key={category.id} className="mb-2">
               {/* Category header */}
@@ -290,7 +296,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
             </div>
           ))}
 
-          {filteredCategories.length === 0 && (
+          {filteredCategories.length === 0 && !(onFeature && findFeatures(searchQuery).length) && (
             <div className="text-center py-8 text-muted-foreground">
               <p>{t('objectLibrary.noResults', 'Inga objekt hittades')}</p>
             </div>
