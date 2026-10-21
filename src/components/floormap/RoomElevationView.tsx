@@ -2079,7 +2079,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           </Button>
         </div>
         {/* Plan · Vägg · 3D, as in the planner's top bar: on to 3D from here. */}
-        <PlannerViewSwitch roomShapeId={room?.id} testIdPrefix="elevation-" />
+        <PlannerViewSwitch roomShapeId={room?.id} wallId={currentSegment?.wall?.id} testIdPrefix="elevation-" />
       </div>
 
 

@@ -64,10 +64,11 @@ const wallTarget = (remembered: WallTarget | null): WallTarget | null => {
 
 /**
  * The planner's three views, always visible: Plan · Vägg · 3D. From the wall
- * view, `roomShapeId` is the room you were looking at: 3D opens framed on it,
- * and the plan comes back with it marked if nothing else is.
+ * view, `roomShapeId` and `wallId` are the room and the wall you were looking
+ * at: 3D opens framed on the room with that wall marked, and the plan comes
+ * back with the wall marked (the room when the page has no wall).
  */
-export const PlannerViewSwitch = ({ roomShapeId, testIdPrefix = "" }: { roomShapeId?: string; testIdPrefix?: string } = {}) => {
+export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { roomShapeId?: string; wallId?: string; testIdPrefix?: string } = {}) => {
   const { t } = useTranslation();
   const viewMode = useFloorMapStore((s) => s.viewMode);
   const setViewMode = useFloorMapStore((s) => s.setViewMode);
@@ -96,15 +97,21 @@ export const PlannerViewSwitch = ({ roomShapeId, testIdPrefix = "" }: { roomShap
     useEditorUiStore.getState().setElevationRequest(target);
   };
 
+  // Leaving the wall view: what you looked at stays marked where you go.
+  const markLookedAt = () => {
+    const target = wallId ?? roomShapeId;
+    if (target && useFloorMapStore.getState().shapes.some((s) => s.id === target)) useFloorMapStore.getState().setSelectedShapeIds([target]);
+  };
+
   const views: { mode: ViewMode; icon: LucideIcon; label: string; hint: string; testId: string; onClick: () => void }[] = [
     { mode: "floor", icon: MapIcon, label: t("floormap.viewPlan"), hint: t("floormap.viewPlanHint"), testId: "view-plan", onClick: () => {
-      const store = useFloorMapStore.getState();
-      if (roomShapeId && store.selectedShapeIds.length === 0) store.setSelectedShapeIds([roomShapeId]);
+      markLookedAt();
       setViewMode("floor");
     } },
     { mode: "elevation", icon: PanelTop, label: t("floormap.viewWall"), hint: t("floormap.viewWallHint"), testId: "view-wall", onClick: openWall },
     { mode: "3d", icon: Box, label: "3D", hint: t("floormap.view3dHint"), testId: "view-3d", onClick: () => {
       if (roomShapeId && viewMode !== "3d") useEditorUiStore.getState().setFocusRoomId(roomShapeId);
+      markLookedAt();
       setViewMode("3d");
     } },
   ];
