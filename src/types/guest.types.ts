@@ -46,14 +46,6 @@ export interface GuestTask {
   created_at: string;
 }
 
-export interface GuestFloorPlan {
-  id: string;
-  project_id: string;
-  name: string;
-  shapes: string; // JSON stringified FloorMapShape[]
-  created_at: string;
-}
-
 export interface GuestModeState {
   isGuest: boolean;
   guestId: string | null;

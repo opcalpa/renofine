@@ -8,7 +8,6 @@ import type {
   GuestProject,
   GuestRoom,
   GuestTask,
-  GuestFloorPlan,
   GuestModeState,
   GuestStorageUsage,
 } from '@/types/guest.types';
@@ -58,10 +57,6 @@ export function enterGuestMode(): string {
 
 export function exitGuestMode(): void {
   localStorage.removeItem(KEYS.mode);
-}
-
-export function isInGuestMode(): boolean {
-  return getGuestModeState().isGuest;
 }
 
 // ============ Projects ============
@@ -135,11 +130,6 @@ export function getGuestRooms(projectId: string): GuestRoom[] {
   return safeJsonParse<GuestRoom[]>(KEYS.rooms(projectId), []);
 }
 
-export function getGuestRoom(projectId: string, roomId: string): GuestRoom | null {
-  const rooms = getGuestRooms(projectId);
-  return rooms.find((r) => r.id === roomId) || null;
-}
-
 export function saveGuestRoom(projectId: string, room: Omit<GuestRoom, 'id' | 'project_id' | 'created_at'>): GuestRoom | null {
   const rooms = getGuestRooms(projectId);
 
@@ -192,11 +182,6 @@ export function getGuestTasks(projectId: string): GuestTask[] {
   return safeJsonParse<GuestTask[]>(KEYS.tasks(projectId), []);
 }
 
-export function getGuestTask(projectId: string, taskId: string): GuestTask | null {
-  const tasks = getGuestTasks(projectId);
-  return tasks.find((t) => t.id === taskId) || null;
-}
-
 export function saveGuestTask(projectId: string, task: Omit<GuestTask, 'id' | 'project_id' | 'created_at'>): GuestTask | null {
   const tasks = getGuestTasks(projectId);
 
@@ -238,45 +223,6 @@ export function deleteGuestTask(projectId: string, taskId: string): boolean {
   return safeJsonSave(KEYS.tasks(projectId), filtered);
 }
 
-// ============ Floor Plans ============
-
-export function getGuestFloorPlans(projectId: string): GuestFloorPlan[] {
-  return safeJsonParse<GuestFloorPlan[]>(KEYS.floorPlans(projectId), []);
-}
-
-export function saveGuestFloorPlan(projectId: string, name: string, shapes: string): GuestFloorPlan | null {
-  const plans = getGuestFloorPlans(projectId);
-
-  const newPlan: GuestFloorPlan = {
-    id: uuidv4(),
-    project_id: projectId,
-    name,
-    shapes,
-    created_at: new Date().toISOString(),
-  };
-
-  plans.push(newPlan);
-
-  if (safeJsonSave(KEYS.floorPlans(projectId), plans)) {
-    return newPlan;
-  }
-  return null;
-}
-
-export function updateGuestFloorPlan(projectId: string, planId: string, updates: Partial<GuestFloorPlan>): GuestFloorPlan | null {
-  const plans = getGuestFloorPlans(projectId);
-  const index = plans.findIndex((p) => p.id === planId);
-
-  if (index === -1) return null;
-
-  plans[index] = { ...plans[index], ...updates };
-
-  if (safeJsonSave(KEYS.floorPlans(projectId), plans)) {
-    return plans[index];
-  }
-  return null;
-}
-
 // ============ Storage Management ============
 
 export function getStorageUsage(): GuestStorageUsage {
@@ -301,11 +247,6 @@ export function getStorageUsage(): GuestStorageUsage {
     limit: GUEST_STORAGE_LIMIT,
     percentage: Math.round((used / GUEST_STORAGE_LIMIT) * 100),
   };
-}
-
-export function isNearStorageLimit(): boolean {
-  const { percentage } = getStorageUsage();
-  return percentage >= 80;
 }
 
 export function clearAllGuestData(): void {
@@ -333,19 +274,16 @@ export function getAllGuestData() {
   const projects = getGuestProjects();
   const allRooms: Record<string, GuestRoom[]> = {};
   const allTasks: Record<string, GuestTask[]> = {};
-  const allFloorPlans: Record<string, GuestFloorPlan[]> = {};
 
   projects.forEach((project) => {
     allRooms[project.id] = getGuestRooms(project.id);
     allTasks[project.id] = getGuestTasks(project.id);
-    allFloorPlans[project.id] = getGuestFloorPlans(project.id);
   });
 
   return {
     projects,
     rooms: allRooms,
     tasks: allTasks,
-    floorPlans: allFloorPlans,
   };
 }
 

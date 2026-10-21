@@ -64,7 +64,8 @@ import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
 import { startObjectRoomMirror } from './sync/objectRoomMirror';
 import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from './sync/demoDraft';
-import { mmToWorld } from './core/units';
+import { drawDraftRooms, type DraftRoomLoop } from './sync/draftRooms';
+import { formatWorldAsMm, mmToWorld } from './core/units';
 import { findNearestWall } from './geometry/openingGeometry';
 import { homeEvent } from './sync/plannerHomeEvents';
 import { useViewerGestures } from './viewerGestures';
@@ -195,6 +196,25 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   );
   const announceDraftRef = useRef(announceDraft);
   announceDraftRef.current = announceDraft;
+  const announceGuideRooms = useCallback(
+    (rooms: DraftRoomLoop[]) => {
+      const list = rooms
+        .map((r) =>
+          t('floormap.guideRoomSize', '{{name}} ({{w}} × {{d}} invändigt)', {
+            name: r.name,
+            w: formatWorldAsMm(mmToWorld(r.widthMm)),
+            d: formatWorldAsMm(mmToWorld(r.depthMm)),
+          })
+        )
+        .join(', ');
+      toast.info(t('floormap.guideRoomsDrawn', 'Här är {{rooms}}, med måtten du skrev. Dra i en vägg för att ändra dem.', { rooms: list }), {
+        duration: 12000,
+      });
+    },
+    [t]
+  );
+  const announceGuideRoomsRef = useRef(announceGuideRooms);
+  announceGuideRoomsRef.current = announceGuideRooms;
 
   // Load shapes for the current plan, then zoom to fit its content so
   // freshly imported plans (AI import lands on a new plan) are visible
@@ -241,10 +261,13 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         setDemoBaseline(draft?.baseline ?? (draft ? fromDatabase : settled));
       }
       store.setLoadedPlanId(currentPlanId);
-      if (draft) announceDraftRef.current(draft.savedAt, fromDatabase);
+      // The rooms she described in the guide, drawn for her on her own sheet (F205).
+      const fromGuide = draft?.rooms?.length ? drawDraftRooms(draft.rooms) : [];
+      if (fromGuide.length > 0) announceGuideRoomsRef.current(fromGuide);
+      else if (draft && draft.shapes.length > 0) announceDraftRef.current(draft.savedAt, fromDatabase);
 
       const el = containerRef.current;
-      const planShapes = loaded.filter((s) => s.planId === currentPlanId || !s.planId);
+      const planShapes = useFloorMapStore.getState().shapes.filter((s) => s.planId === currentPlanId || !s.planId);
       if (el && planShapes.length > 0 && localUnsaved.length === 0) {
         const fitted = calculateFitToContent(planShapes, el.clientWidth, el.clientHeight);
         if (fitted) useFloorMapStore.getState().setViewState(fitted);
