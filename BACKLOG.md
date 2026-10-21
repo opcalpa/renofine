@@ -242,6 +242,8 @@ grupper · trappa L/U, bastulave, panna · Runda hörnet från rummets högerkli
 **Våg 3b startad 21 okt natt (tre agenter, A krockfrågan + mappen · B skivans hål + trappa L/U · C Visa-grupper + Runda
 hörnet från rummet + påminnelsemejlet):** C mergad först (unit 695, e2e 12/12). Gemensamma briefen fick regler om
 webbläsare och processer efter minnestrycket i 3a (3,5 GB swap, Chrome kraschade fem gånger, Carls iTerm-flikar försvann).
+A mergad (utan konflikt, unit 700, e2e 24/24). Golden-flaket "floor finish pattern" rotorsak: testet ritade väggar och varje
+nytt rum gav en sen namndialog ovanpå Visning; nu stämplar det demots eget rum (3/3 ensam).
 
 ---
 id: e2e-red-before-2026-10-21
@@ -16871,7 +16873,7 @@ så etapper ger samma rum som svepet. Säkerheten loggas inte än (kommer med `i
 
 ---
 id: twin-drawings-accumulate-2026-10-20
-status: partial
+status: done
 priority: P2
 tags: [floorplanner, import, pelare-smart, fable-beslut, carl-vision]
 created: 2026-10-20
@@ -16965,6 +16967,19 @@ omdöp.
 👤 En ny version av en ritning du redan läst in uppdaterar planen i stället för att lägga en kopia bredvid; dina
 rumsnamn, golv, kulörer och det du själv flyttat står kvar. Är arkitektens nya version större i allt får du en enda
 fråga om att skala om.
+**Krockfrågan INKOPPLAD 21 okt natt (våg 3b, agent A, mergad):** väggvyns import frågar när vyn ritar väggen med annan längd
+("Väggvyn säger 3 800, planen 3 500. Vilken gäller?" [Väggvyn] [Planen] [Skriv in] [Hoppa över], förvalet markerat med skäl,
+en rad säger vad svaret ändrar; `elevation/LengthChoice.tsx`); förvalet ur `lengthQuestion`, planens skala i `origin.scale`,
+vägg utan origin = handritad; valet går via `chooseWallLength` + `wall.typeLength` på rummets sida, skåpen läggs när väggen
+ritats om, allt i ett Ångra-steg (beginGesture/endGesture), toast "Väggen blev 3 800. SOVRUM 14,0 → 15,2 m²" med Ångra. Bara
+när vyns sida är EN vägg. Skalfelsregeln körs inte här (en vägg, inga par). Fixtur `vaggvy-kok-langre.pdf`
+(`make-elevation-pdf.mjs --width`), e2e `planner-elevation-import` +3, unit `lengthConflict` +1. Blind granskning rättade:
+väggvyn ritade inte om (läser rummet levande ur butiken), HALL blev sned (`setWallLength` skjuter knuffad väggs raka
+fortsättning med; gäller även WallLengthEditor), varför-raden stod kvar, toasten saknade Ångra. **Öppet:** väljs Planen när
+vyn är längre läggs skåpen där vyn ritar dem och kan sticka ut förbi väggänden (skala om, eller räcker raden?); skåp över
+fönster varnas inte. Kortet: allt utom tvillingen på adressen (dataflytt) är klart.
+👤 Säger väggvyn att väggen är längre än planen får du frågan vilken som gäller, med den mest detaljerade ritningen föreslagen,
+och väggen, rummen intill och skåpen följer med i ett Ångra-steg.
 
 ---
 
@@ -17613,7 +17628,7 @@ demot har filer. Antingen får demot en ofarlig ritning igen (Carls val), eller 
 
 ---
 id: drawings-folder-builds-the-twin
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, import, tvilling, carl-request, pelare-smart]
 created: 2026-10-19
@@ -17801,6 +17816,31 @@ golvyta (139,3 m² före och efter). Rättat direkt (0f98bb99): Dela rum syntes 
 - L Vägen in: "Planning"-fliken finns inte, tipset säger "Drawing" men menyn "Floor Plan"; "Ladda upp en ritning" är bara
   en ikon; AI-rutan säger att namnen inte gick att läsa fast ritningen har VARDAGSRUM/KÖK (det är linjer, inte text).
 - L Importen i demot hamnar bredvid demots lägenhet och golvytan blir 139 m² mot dialogens 88.
+**1–4 KLARA 21 okt natt (våg 3b, agent A, mergad):** `lib/vectorPlan/sheetRole.ts` (`pickBase`, `sortSheets`, ren kod): blad
+som stämmer med varandra (≥ 0,8 åt något håll) bildar en familj, grunden = planbladet i största familjen med flest rum och
+minst annat; lagerblad (golv/el), väggvyer (≥ 2 vyer), detaljblad läggs inte in (inget kan fästa dem än); skäl för blad som
+inte läggs in: annan version, annan plan, samma plan igen, dokument, skannat, bild. `metadata.sheetRole` på allt en planimport
+lägger in (`base`/`layer`), rum med golv ur lagerblad får `metadata.floorFrom`. Mappen: "Ladda upp en ritning" tar flera
+filer och mappsläpp (`readDroppedItems`, även på ritytan och projektet); `FolderImportDialog` läser bladen (`folderSheets.ts`:
+alla skalor för första planen, sedan bara den), visar EN lista och EN knapp "Lägg in grunden först", bladen går sedan ett i
+taget genom dagens etapper ("Blad 2 av 5 ur mappen"), nästa väntar tills etapperna och väggvyn är klara; lagerblad har
+lägg-på som förval utan "ny version?"-fråga; knapp för att hoppa över ett blad. Lager: varje importrad säger vad bladet gav
+("grunden · 4 rum, 14 väggar", "golv i 2 av 4 rum", "79 el-objekt", "väggvyer på N väggar"), grunden markerad, ett
+väggvyblad på flera väggar = en rad, blad som inte gick in gråa med skäl (`viewSettings.sheetsLeftOut`), "Lägg till blad"
+sist, filnamn utan ändelse, ordning nyast först (`editor/importRows.ts`). Småfel: demots tomtext säger varför, "passar till
+76 %" blev "Den passar planen du har: golv i 2 rum". Vakter: unit `sheetRole` 3, e2e `planner-folder-import` (fixtur
+`vektorplan-grund.pdf`, `--no-floor`, en primärknapp), `run-twin.mjs` steget Mappen 17/17 på hela Jossis mapp (facit `folder`),
+run-twin 69/70 (det röda är äldre). Blind granskning med Jossis 19 filer: listan bra, grunden + golv 9 rum + 79 el-objekt
+rätt, skälen rätt; rättat: nästa blad försvann när en väggvy öppnades, kapade namn, köksvy kallad grunden, "9 av 14" räknade
+demots rum, listan spillde i sidled, ingen hoppa över, Layout/Layout (1) hette "annan plan" (är versioner), "4,4 → 4,4 m²".
+**Öppet (omdömet):** grunden blev Layout (2) för att Flooring/Ceiling är ritade på den (facit), men Layout/Layout (1) är
+nyare revisioner: nyaste som grund och lagerbladen passas mot den, eller den lagerbladen stämmer med? Kitchen + Kitchen (1)
+köas båda (andra landar som rev B via `landOnWall`): säg "ny version av Kitchen" och ta bara nyaste? Mäklarbild (PNG) i en
+mapp läggs inte in: kan en planbild vara grund utan PDF? Blad som avbröts mitt i mappen syns inte i Lager. Bathroom-bladets
+"Öppna den" öppnade fel vägg (840 i st f 2 700; `ElevationSheetChoice`/`sheetWalls`, orört). AI-namnläsningen tystnar med
+CORS på agentporten (bara testmiljön).
+👤 Släpp hela ritningsmappen och du får först en lista över vad varje blad är och tillför, och vilka som inte hör till planen
+och varför; grunden läggs in först och resten ett blad i taget. I Lager säger varje ritning vad den gav.
 
 ---
 id: picture-trace-gpt-boxes-killinge-2026-10-19
