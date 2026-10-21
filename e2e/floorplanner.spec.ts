@@ -1004,24 +1004,10 @@ test.describe('Floor planner v2', () => {
 
   test('floor finish pattern renders from shape data and toggles in view settings', async ({ page }) => {
     await openDemoPlanner(page);
-    const canvas = page.getByTestId('editor-v2-canvas');
-    const box = (await canvas.boundingBox())!;
-    const click = async (x: number, y: number) => {
-      await page.mouse.move(box.x + x, box.y + y);
-      await page.mouse.down();
-      await page.mouse.up();
-    };
-
-    await page.keyboard.press('w');
-    await click(300, 300);
-    await click(600, 300);
-    await click(600, 500);
-    await click(300, 500);
-    await click(300, 300);
-    const dialog = page.getByRole('dialog');
-    if (await dialog.isVisible({ timeout: 1500 }).catch(() => false)) {
-      await dialog.getByRole('button', { name: 'Avbryt' }).click();
-    }
+    // The demo has rooms of its own, so no walls are drawn here: a drawn loop
+    // used to raise one naming dialog per new room, late and on top of the
+    // view settings (flake 21 okt).
+    await expect(page.getByTestId('editor-v2-canvas')).toBeVisible();
 
     // Stamp a floor finish (what room enrichment resolves from floor_spec)
     const stamped = await page.evaluate(() => {
