@@ -12,6 +12,8 @@ export const OBJECT_STYLE = {
   /** Fixed furnishings (cabinets, appliances, porcelain). Never rooms or floors. */
   tone: '#f1f0eb',
   paper: '#ffffff',
+  /** Cut masonry: the walls' own fill (WallsLayer), so a chimney reads as part of the building. */
+  cut: '#4b5563',
   linePx: { outline: 1.15, hair: 0.6, hidden: 0.7 } satisfies Record<LineWeight, number>,
   hiddenDashPx: [4, 2.5],
   codeFontPx: 10,

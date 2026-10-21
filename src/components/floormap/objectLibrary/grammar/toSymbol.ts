@@ -44,7 +44,9 @@ export const fillColor = (fill: Fill | undefined, own?: string | null): string |
     ? own || OBJECT_STYLE.tone
     : fill === 'paper'
       ? OBJECT_STYLE.paper
-      : undefined;
+      : fill === 'cut'
+        ? OBJECT_STYLE.cut
+        : undefined;
 
 export function primsToSymbol(prims: Prim[], w: number, h: number): SVGSymbol {
   const paths: SVGSymbol['paths'] = [];
