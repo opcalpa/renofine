@@ -173,7 +173,7 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       // Pull the room's finishes (tint/pattern/wall colour) onto the shape
       // right away — linking should bring the whole room, not just the name.
       await enrichStoreShapesWithRoomData({ onlyIds: [shape.id], fillOnly: true });
-      toast.success(t('floormap.roomLinked', 'Rummet kopplades till "{{name}}"', { name: roomName }));
+      toast.success(t('floormap.roomLinked', 'Rummet heter nu {{name}} och har fått det rummets uppgifter', { name: roomName }));
       return;
     }
 
