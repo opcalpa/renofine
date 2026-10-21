@@ -366,17 +366,19 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                 )}
                 {offer?.anchor === `band:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
               </Row>
+                </>
+              )}
+              {/* Also on a face the plan reads as another room's: the skirting is found by the room's own outline. */}
               <WallSkirtingRow
                 wall={wall}
                 side={side}
                 room={rooms[side]}
+                shapes={shapes}
                 disabled={disabled}
                 open={openId === `wall-${side}-skirting`}
                 onToggle={toggle}
                 onNoSkirting={(none) => setSide(side, { noSkirting: none || undefined })}
               />
-                </>
-              )}
             </RowGroup>
           );
         })}

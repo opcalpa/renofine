@@ -9660,6 +9660,7 @@
     "skirtingNone": "No skirting here",
     "skirtingHint": "For example behind a cabinet run or at a sliding door. The quantity is recounted at once.",
     "skirtingRoom": "Change height, kind and colour for the whole room",
+    "skirtingIn": "Skirting in {{room}}",
     "outsideHint": "Belongs to no room: an outside wall, a stairwell or the neighbour. No room gives this side a colour.",
     "paintAnyway": "Paint it anyway (balcony, storage)",
     "noPaint": "none chosen",
@@ -10359,7 +10360,7 @@
   "skirtingDetails": {
     "row": "Skirting",
     "kind": {"smooth": "smooth", "profiled": "profiled", "tile": "tile skirting"},
-    "white": "white",
+    "white": "white (default)",
     "none": "none",
     "notChosen": "not chosen",
     "onLabel": "Skirting in the room",
@@ -10371,8 +10372,8 @@
     "colour": "Colour",
     "link": "Link to the skirting (shop, product)",
     "length": "To buy",
-    "behind": "not in front of cabinets with their own plinth",
-    "except": "not where you left it out",
+    "behind": "taken off: in front of cabinets with their own plinth",
+    "except": "taken off: where you left it out",
     "exceptHint": "No skirting along one wall (behind cabinets, at a sliding door)? Double-click the wall and choose \"No skirting here\"."
   },
   "ceilingDetails": {

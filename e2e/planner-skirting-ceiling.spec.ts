@@ -101,7 +101,7 @@ test('sockel: 70 mm slät runt rummet, bortvald på en vägg, ritad i väggvyn; 
   await openRoomPanel(page, c);
   await expect.poll(metres).toBeLessThan(all - 4);
   await page.getByTestId('row-room-takeoff-toggle').click();
-  await expect(page.getByTestId('room-takeoff-lines')).toContainText('inte där du valt bort den');
+  await expect(page.getByTestId('room-takeoff-lines')).toContainText('avdraget: där du valt bort den');
 
   // The wall view of the top wall: the strip runs along the floor and stops at the cabinets.
   const topWall = await page.evaluate((c) => window.__rfEditorDebug!.getShapes().find((s) => s.type === 'wall' && Math.abs((s as unknown as { coordinates: { y1: number; y2: number } }).coordinates.y1 - (c.y - 200)) < 0.5 && Math.abs((s as unknown as { coordinates: { y2: number } }).coordinates.y2 - (c.y - 200)) < 0.5)!.id, c);

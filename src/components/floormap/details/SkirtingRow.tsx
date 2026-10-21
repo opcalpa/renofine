@@ -74,7 +74,7 @@ export function SkirtingRow({
 
   const colourName = () => {
     const chip = wallPaintChip(skirting.color ?? null);
-    return paintLabel(skirting.paint) ?? (chip ? t(chip.labelKey, chip.fallback).toLowerCase() : skirting.color ?? t('skirtingDetails.white', 'vit'));
+    return paintLabel(skirting.paint) ?? (chip ? t(chip.labelKey, chip.fallback).toLowerCase() : skirting.color ?? t('skirtingDetails.white', 'vit (förval)'));
   };
   const value = skirting.on
     ? `${words(skirting)} · ${metres(takeoff.skirtingMm)}`
@@ -194,13 +194,13 @@ export function SkirtingRow({
             </div>
             {takeoff.skirtingBehindObjectsMm > 0 && (
               <div className="flex justify-between gap-3 pl-3 text-gray-500">
-                <dt>{t('skirtingDetails.behind', 'inte framför skåp med egen sockel')}</dt>
+                <dt>{t('skirtingDetails.behind', 'avdraget: framför skåp med egen sockel')}</dt>
                 <dd className="tabular-nums">{metres(takeoff.skirtingBehindObjectsMm)}</dd>
               </div>
             )}
             {takeoff.skirtingExceptMm > 0 && (
               <div className="flex justify-between gap-3 pl-3 text-gray-500">
-                <dt>{t('skirtingDetails.except', 'inte där du valt bort den')}</dt>
+                <dt>{t('skirtingDetails.except', 'avdraget: där du valt bort den')}</dt>
                 <dd className="tabular-nums">{metres(takeoff.skirtingExceptMm)}</dd>
               </div>
             )}

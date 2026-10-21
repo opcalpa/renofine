@@ -80,7 +80,7 @@ export function RoomTakeoffRow({
       lines.push({ label: t('takeoff.skirtingBehind', 'ingen bakom skåp och vitvaror'), value: m(takeoff.skirtingBehindObjectsMm), sub: true });
     }
     if (takeoff.skirtingExceptMm > 0 && !takeoff.skirtingOff) {
-      lines.push({ label: t('skirtingDetails.except', 'inte där du valt bort den'), value: m(takeoff.skirtingExceptMm), sub: true });
+      lines.push({ label: t('skirtingDetails.except', 'avdraget: där du valt bort den'), value: m(takeoff.skirtingExceptMm), sub: true });
     }
     lines.push({ label: t('takeoff.cornice', 'Taklist'), value: m(takeoff.corniceMm) });
   }

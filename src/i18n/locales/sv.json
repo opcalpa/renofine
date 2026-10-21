@@ -9660,6 +9660,7 @@
     "skirtingNone": "Ingen sockel här",
     "skirtingHint": "Till exempel bakom en skåprad eller vid en skjutdörr. Mängden räknas om direkt.",
     "skirtingRoom": "Ändra höjd, sort och kulör för hela rummet",
+    "skirtingIn": "Sockel i {{room}}",
     "outsideHint": "Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får ingen färg av något rum.",
     "paintAnyway": "Måla den ändå (balkong, förråd)",
     "noPaint": "ingen vald",
@@ -10359,7 +10360,7 @@
   "skirtingDetails": {
     "row": "Golvsockel",
     "kind": {"smooth": "slät", "profiled": "profilerad", "tile": "kakelsockel"},
-    "white": "vit",
+    "white": "vit (förval)",
     "none": "ingen",
     "notChosen": "inte vald",
     "onLabel": "Golvsockel i rummet",
@@ -10371,8 +10372,8 @@
     "colour": "Kulör",
     "link": "Länk till sockeln (butik, produkt)",
     "length": "Att köpa",
-    "behind": "inte framför skåp med egen sockel",
-    "except": "inte där du valt bort den",
+    "behind": "avdraget: framför skåp med egen sockel",
+    "except": "avdraget: där du valt bort den",
     "exceptHint": "Ingen sockel på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen och välj \"Ingen sockel här\"."
   },
   "ceilingDetails": {
