@@ -3609,7 +3609,10 @@
       "hint": "Everything you draw saves by itself.",
       "failedHint": "The drawing could not be saved. We try again every ten seconds; keep the tab open until it says Saved."
     },
-    "phoneView": "Drag to move, pinch to zoom, tap something for details. Drawing is done on a computer."
+    "phoneView": "Drag to move, pinch to zoom, tap something for details. Drawing is done on a computer.",
+    "wallDrag": {
+      "normalHint": "The wall moves straight out · {{mm}}"
+    }
   },
   "canvas": {
     "settings": "Drawing Settings",

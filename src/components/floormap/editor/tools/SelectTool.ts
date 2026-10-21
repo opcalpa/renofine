@@ -38,6 +38,7 @@ import { snapToWallLine } from '../geometry/wallLineSnap';
 import { snapToWallFace } from '../geometry/wallFaceSnap';
 import { isWallFreeRoom } from '../geometry/roomGaps';
 import { trackHoverShape } from './hoverTarget';
+import { showWallDragHint, wallDragStart } from './wallDragHint';
 
 /** How close a hand-shaped room corner must come to a wall's inside to land on it. */
 const FACE_SNAP_MM = 250;
@@ -48,7 +49,8 @@ type DragMode =
   | { kind: 'maybe-marquee'; start: Point; room?: { id: string; shift: boolean } }
   | { kind: 'marquee'; start: Point }
   /** `copy`: Option/Alt was held at the press; the first move duplicates and drags the copies. */
-  | { kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true }
+  /** `wallFrom`: a joined wall moves only across itself; where its middle stood, for the hint (F209). */
+  | { kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true; wallFrom?: Point }
   | { kind: 'junction'; at: Point; wallIds: string[] }
   /** One wall's end on its own, out of its corner (wall-end-grips-detach-to-t). */
   | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
@@ -296,7 +298,8 @@ export class SelectTool extends BaseTool {
         beginGesture('copy' in copy ? 'Kopiera' : 'Flytta objekt');
         return;
       }
-      this.drag = { kind: 'move', start: e.world, last: e.world, ids, ...copy };
+      const wallFrom = 'copy' in copy ? null : wallDragStart(useFloorMapStore.getState().shapes, ids);
+      this.drag = { kind: 'move', start: e.world, last: e.world, ids, ...copy, ...(wallFrom ? { wallFrom } : {}) };
       beginGesture('copy' in copy ? 'Kopiera' : 'Flytta');
       return;
     }
@@ -402,6 +405,7 @@ export class SelectTool extends BaseTool {
       this.moveSelection(this.drag.ids, dx, dy);
       this.drag = { ...this.drag, last: result.point };
       this.updateOpeningGuides(this.drag.ids);
+      if (this.drag.wallFrom) showWallDragHint(useFloorMapStore.getState().shapes, this.drag.ids, this.drag.wallFrom, e.world);
     }
   }
 
