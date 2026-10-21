@@ -32,9 +32,15 @@ test('en rak trappa från biblioteket: 15 steg à 180 mm, roteras och ångras so
   const placed = (await stairs(page))[0];
 
   // Select it and open its details: the stair says how it walks.
-  await page.keyboard.press('Escape');
+  // A click right after Escape is now and then taken before the select tool is back: click until the row shows.
+  await expect(async () => {
+    await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
+    await expect(page.getByTestId("selection-toolbar")).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15000 });
   await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.5);
-  await page.getByRole('button', { name: /Detaljer|Details/ }).first().click();
+  // Two quick clicks are a double-click and open the details themselves.
+  const details = page.getByRole('button', { name: /Detaljer|Details/ }).first();
+  if (await details.isVisible()) await details.click();
   await expect(page.getByRole('button', { name: /15 steg à 180 mm/ })).toBeVisible();
   await page.getByRole('button', { name: /15 steg à 180 mm/ }).click();
   await expect(page.getByTestId('object-stair-hint')).toContainText('Stegdjup 270 mm');
