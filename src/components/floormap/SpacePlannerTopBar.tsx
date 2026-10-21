@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Map, Box, Eye } from "lucide-react";
+import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -45,6 +45,7 @@ import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans"
 import { ViewSettingsPopover } from "./editor/ViewSettingsPopover";
 import { SheetPicker } from "./editor/SheetPicker";
 import { InheritPlanSection } from "./InheritPlanSection";
+import { PlannerViewSwitch } from "./PlannerViewSwitch";
 import type { FloorMapPlan } from "./types";
 
 interface SpacePlannerTopBarProps {
@@ -233,7 +234,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
   const currentPlanShapes = shapes.filter(s => s.planId === currentPlanId);
 
   return (
-    <header className="h-14 border-b border-border bg-card/95 backdrop-blur-md fixed top-0 left-0 right-0 z-[60] flex items-center px-2 md:px-4 gap-2 md:gap-4 shadow-sm">
+    <header className="h-14 border-b border-border bg-card/95 backdrop-blur-md fixed top-0 left-0 right-0 z-[60] flex items-center px-2 md:px-4 gap-1 md:gap-4 shadow-sm">
       {/* Main Menu (3 dots) */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -465,33 +466,12 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         </button>
       </div>
 
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
         {/* View settings: display-only, safe in read-only */}
         {viewMode === 'floor' && <SheetPicker />}
         {viewMode === 'floor' && <ViewSettingsPopover />}
 
-        <div className="flex items-center bg-muted/50 rounded-lg p-1">
-          <Button
-            variant={viewMode === "floor" ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => setViewMode("floor")}
-            className="h-8 px-2 md:px-3 text-xs"
-          >
-            <Map className="h-4 w-4 md:mr-1" />
-            <span className="hidden md:inline">{t("floormap.view2d", "2D")}</span>
-          </Button>
-          {/* Elevation is reached from a selected wall (contextual), never a global tab */}
-          <Button
-            variant={viewMode === "3d" ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => setViewMode("3d")}
-            className="h-8 px-2 md:px-3 text-xs"
-            data-testid="view-3d"
-          >
-            <Box className="h-4 w-4 md:mr-1" />
-            <span className="hidden md:inline">3D</span>
-          </Button>
-        </div>
+        <PlannerViewSwitch />
       </div>
 
       {/* New Plan Dialog */}
