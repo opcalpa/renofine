@@ -2121,7 +2121,8 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
-    "draftStartOverAsk": "Börja om? Det du ritat försvinner, och exemplet kommer tillbaka.",
+    "draftStartOverAsk": "Börja om?",
+    "draftStartOverLoses": "Det du ritat försvinner.",
     "draftKeep": "Behåll ritningen",
     "draftStartOverYes": "Ja, börja om",
     "guideRoomSize": "{{name}} ({{w}} × {{d}} invändigt)",

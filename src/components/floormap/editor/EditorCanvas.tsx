@@ -186,7 +186,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         cancel: {
           label: t('floormap.draftStartOver', 'Börja om'),
           onClick: () => {
-            toast.warning(t('floormap.draftStartOverAsk', 'Börja om? Det du ritat försvinner, och exemplet kommer tillbaka.'), {
+            toast.warning(t('floormap.draftStartOverAsk', 'Börja om?'), {
+              description: t('floormap.draftStartOverLoses', 'Det du ritat försvinner.'),
               duration: 15000,
               action: { label: t('floormap.draftKeep', 'Behåll ritningen'), onClick: () => undefined },
               cancel: {

@@ -2762,7 +2762,8 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
-    "draftStartOverAsk": "Start over? What you drew goes away, and the example comes back.",
+    "draftStartOverAsk": "Start over?",
+    "draftStartOverLoses": "What you drew goes away.",
     "draftKeep": "Keep the drawing",
     "draftStartOverYes": "Yes, start over",
     "guideRoomSize": "{{name}} ({{w}} × {{d}} inside)",
