@@ -45,6 +45,7 @@ import {
   EyeOff,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,6 +60,9 @@ import { execute } from './core/commands';
 import { beginGesture, endGesture } from './core/executor';
 import { worldToMm } from './core/units';
 import { unionBounds } from './geometry/bounds';
+import { roomLabelBox } from './geometry/roomLabel';
+import { roomLabelPlacements } from './render/roomLabels';
+import { ABOVE_PX, rowTop, type ScreenBox } from './toolbarPlacement';
 import { straightRun } from './geometry/wallRun';
 import { hideSelection, isHideable } from './layers';
 import type { AlignMode } from './core/selectionOps';
@@ -640,20 +644,18 @@ const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
   );
 };
 
-/**
- * Above the selection, high enough that the rotation grip (26 px above the
- * box) stays visible under the row; below it when above would cover it (a wall
- * near the top edge), so the row never lies on what is being worked on.
- */
-const ABOVE_PX = 84;
-const BELOW_PX = 40;
-function rowTop(anchor: { y: number; bottom: number }, rowHeight: number, canvasHeight: number): number {
-  // A row that wrapped to two lines is taller: keep the same clearance above the grip.
-  const above = anchor.y - Math.max(ABOVE_PX, rowHeight + BELOW_PX);
-  if (above >= 8) return above;
-  const below = anchor.bottom + BELOW_PX;
-  if (below + rowHeight <= canvasHeight - 8) return below;
-  return 8;
+/** The names of the rooms not selected, on screen: the row keeps off them. */
+function otherRoomNames(selectedIds: string[], t: TFunction): ScreenBox[] {
+  const { shapes, currentPlanId, viewState, projectSettings } = useFloorMapStore.getState();
+  const chosen = new Set(selectedIds);
+  const { zoom, panX, panY } = viewState;
+  const out: ScreenBox[] = [];
+  for (const [id, place] of roomLabelPlacements(shapes, currentPlanId, projectSettings.showAreaLabels ?? true, t)) {
+    if (chosen.has(id) || !place.label) continue;
+    const b = roomLabelBox(place.anchor, place.label, zoom);
+    out.push({ x0: b.x0 * zoom + panX, y0: b.y0 * zoom + panY, x1: b.x1 * zoom + panX, y1: b.y1 * zoom + panY });
+  }
+  return out;
 }
 
 export const FloatingSelectionToolbar = () => {
@@ -709,8 +711,9 @@ export const FloatingSelectionToolbar = () => {
     if (heldFor.current === selectionKey && left !== null) return;
     heldFor.current = null;
     const half = el.offsetWidth / 2;
-    setLeft(Math.max(half + 8, Math.min(anchor.x, parent.clientWidth - half - 8)));
-    setTop(rowTop(anchor, el.offsetHeight, parent.clientHeight));
+    const x = Math.max(half + 8, Math.min(anchor.x, parent.clientWidth - half - 8));
+    setLeft(x);
+    setTop(rowTop(anchor, { height: el.offsetHeight, x0: x - half, x1: x + half }, parent.clientHeight, otherRoomNames(selectedShapeIds, t)));
     // The row's width follows the selection; the canvas narrows when the details panel opens.
     // Hidden during a drag it cannot measure, so it measures again when the gesture ends.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `left` is read to know a position exists, not to follow it
