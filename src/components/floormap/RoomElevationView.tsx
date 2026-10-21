@@ -858,6 +858,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           return [];
         }
         const along = viewAlongMm(currentSegment.edge, derived.center, pixelsPerMm);
+        // A wall shared with the next room (kitchen and bathroom on one line): what stands wholly
+        // past this room's stretch of it belongs to the other room's view, not this one.
+        const lengthMM = Math.hypot(currentSegment.edge.end.x - currentSegment.edge.start.x, currentSegment.edge.end.y - currentSegment.edge.start.y) / pixelsPerMm;
+        const halfW = s.wallRelative!.width / 2;
+        if (along + halfW <= 0 || along - halfW >= lengthMM) return [];
         return [{ ...s, wallRelative: { ...s.wallRelative!, distanceFromWallStart: along - s.wallRelative!.width / 2 } }];
       });
   }, [currentSegment, shapes, room, pixelsPerMm]);
