@@ -81,12 +81,14 @@ export const STAIR_STRAIGHT: UnifiedObjectDefinition = grammarObject({
   tags: [...STAIR_TAGS, 'rak'],
 });
 
+// An L's box gives 270 mm treads at 15 rises: 1 000 for the turn plus half the straight treads per side
+// (2 350 gave 193 mm, which the panel hid behind the walk across the landing until 21 okt).
 export const STAIR_L_LANDING: UnifiedObjectDefinition = grammarObject({
   id: 'structure_stair_l_landing',
   name: 'L-trappa, vilplan',
   nameKey: 'objects.structure.stairLLanding',
   category: 'structure',
-  dimensions: { width: 2350, height: 2700, depth: 2350 },
+  dimensions: { width: 2750, height: 2700, depth: 2750 },
   grammar: { kind: 'stair', form: 'l', landing: true },
   mount: 'loose',
   tags: [...STAIR_TAGS, 'l-trappa', 'vinkeltrappa', 'vilplan', 'kvartsvarv'],
@@ -97,7 +99,7 @@ export const STAIR_L_WINDERS: UnifiedObjectDefinition = grammarObject({
   name: 'L-trappa, svängd',
   nameKey: 'objects.structure.stairLWinders',
   category: 'structure',
-  dimensions: { width: 2350, height: 2700, depth: 2350 },
+  dimensions: { width: 2500, height: 2700, depth: 2500 },
   grammar: { kind: 'stair', form: 'l' },
   mount: 'loose',
   tags: [...STAIR_TAGS, 'l-trappa', 'vinkeltrappa', 'kilsteg', 'svängd', 'kvartsvarv'],

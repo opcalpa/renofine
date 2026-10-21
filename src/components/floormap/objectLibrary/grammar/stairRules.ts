@@ -39,6 +39,9 @@ export const RISE_MAX_MM = 200;
 const CUT_MM = 1100;
 /** An L stair's and a U stair's flight width, at most (it is never wider than half its box). */
 const FLIGHT_MM = 1000;
+/** How deep an L's or U's flight is under its treads, in rises; and its landing's slab, mm. */
+const FLIGHT_DEPTH_RISES = 3;
+const LANDING_SLAB_MM = 200;
 /** A spiral's centre post, Ø. */
 const POST_MM = 150;
 /** A spiral's treads sweep this far round: the rest is the way off at the top. */
@@ -216,7 +219,11 @@ export function stairMeasures(spec: StairSpec, dims: GrammarDims, storeyMM = STO
   for (let i = 1; i < layout.walk.length; i++) walked += Math.hypot(layout.walk[i].x - layout.walk[i - 1].x, layout.walk[i].y - layout.walk[i - 1].y);
   const riseMM = storeyMM / risers;
   // Measured along the walking line, over the treads (a landing is not a step).
-  const goingMM = walked / Math.max(1, layout.treads.length - 1 + (layout.landing ? 0.5 : 0));
+  // An L's or U's straight treads are measured themselves: the walk across the landing is no step (blind review: U said 444 mm).
+  const square = spec.form === 'l' || spec.form === 'u' ? layout.treads.filter((t) => t.length === 4 && new Set(t.map((p) => p.x)).size === 2 && new Set(t.map((p) => p.y)).size === 2) : [];
+  const goingMM = square.length
+    ? square.reduce((s, t) => s + Math.min(Math.max(...t.map((p) => p.x)) - Math.min(...t.map((p) => p.x)), Math.max(...t.map((p) => p.y)) - Math.min(...t.map((p) => p.y))), 0) / square.length
+    : walked / Math.max(1, layout.treads.length - 1 + (layout.landing ? 0.5 : 0));
   return { risers, riseMM, goingMM, comfortable: riseMM >= RISE_MIN_MM && riseMM <= RISE_MAX_MM && goingMM >= GOING_MIN_MM };
 }
 
@@ -302,11 +309,17 @@ export function stairSolids(spec: StairSpec, dims: GrammarDims, storeyMM: number
   const riseMM = storeyMM / stairRisers(storeyMM);
   const level = (i: number) => i + (layout.landing && i >= layout.landingAfter ? 1 : 0);
   const thin = spec.form === 'spiral' ? Math.min(60, riseMM * 0.4) : null;
+  // An L or U is a flight, not a stack of columns (blind review 21 okt: the upper flight read as a
+  // cupboard): each step is a block a few rises deep under its tread, the landing a slab.
+  const deep = spec.form === 'l' || spec.form === 'u' ? FLIGHT_DEPTH_RISES * riseMM : null;
   const solids = layout.treads.map((pts, i) => {
     const top = (level(i) + 1) * riseMM;
-    return { pts, bottom: thin ? top - thin : 0, top };
+    return { pts, bottom: thin ? top - thin : deep ? Math.max(0, top - deep) : 0, top };
   });
-  if (layout.landing) solids.push({ pts: layout.landing, bottom: 0, top: (layout.landingAfter + 1) * riseMM });
+  if (layout.landing) {
+    const top = (layout.landingAfter + 1) * riseMM;
+    solids.push({ pts: layout.landing, bottom: Math.max(0, top - LANDING_SLAB_MM), top });
+  }
   if (layout.post) {
     const { x, y, r } = layout.post;
     solids.push({ pts: Array.from({ length: 16 }, (_, k) => ({ x: x + r * Math.cos((2 * Math.PI * k) / 16), y: y + r * Math.sin((2 * Math.PI * k) / 16) })), bottom: 0, top: storeyMM });

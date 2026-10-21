@@ -117,6 +117,24 @@ test('L and U count their steps from the storey; the landing is no step, the win
   }
 });
 
+test('the library L and U are comfortable: their straight treads are the going, not the walk over the landing', () => {
+  for (const [spec, dims] of [[lLanding, { w: 2750, d: 2750 }], [lWinders, { w: 2500, d: 2500 }], [u, { w: 2050, d: 2900 }]] as const) {
+    const m = stairMeasures(spec, dims, 2700);
+    assert.ok(m.goingMM >= 250 && m.goingMM <= 300, `${spec.form}: ${Math.round(m.goingMM)}`);
+    assert.equal(m.comfortable, true);
+  }
+  // Squeezed, an L says so.
+  assert.equal(stairMeasures(lLanding, { w: 2000, d: 2000 }, 2700).comfortable, false);
+});
+
+test('3D: an L or U is a flight with room under it, the landing a slab', () => {
+  const solids = stairSolids(lLanding, { w: 2750, d: 2750 }, 2700);
+  const top = solids.reduce((a, s) => (s.top > a.top ? s : a));
+  assert.ok(top.bottom > 1500, 'the top step is not a column from the floor');
+  const landing = solids[solids.length - 1];
+  assert.equal(Math.round(landing.top - landing.bottom), 200);
+});
+
 test('the plan breaks an L with winders on a straight tread, never across a wedge', () => {
   const prims = stairPlan(lWinders, { w: 2350, d: 2350 }, { heightMM: 2700 });
   const layout = stairLayout(lWinders, { w: 2350, d: 2350 }, 2700);

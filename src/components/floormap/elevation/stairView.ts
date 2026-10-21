@@ -82,18 +82,18 @@ export function stairProjected(spec: StairSpec, plan: { w: number; d: number }, 
   for (const b of [...boxes].sort((a, c) => a.near - c.near)) {
     out.push({ t: 'rect', x: b.x0 - left, y: storeyMM - b.top, w: b.x1 - b.x0, h: b.top - b.bottom, line: 'hair', fill: 'paper' });
   }
-  // The skyline: between each pair of edges, the highest step over it.
+  // The skyline: between each pair of edges, the highest step over it. Open below: under the
+  // flight there is room, not stair.
   const xs = [...new Set(boxes.flatMap((b) => [b.x0, b.x1]))].sort((a, c) => a - c);
-  const pts: number[] = [xs[0] - left, storeyMM];
+  const pts: number[] = [];
   for (let i = 0; i < xs.length - 1; i++) {
     const mid = (xs[i] + xs[i + 1]) / 2;
     const top = Math.max(0, ...boxes.filter((b) => b.x0 <= mid && b.x1 >= mid).map((b) => b.top));
     pts.push(xs[i] - left, storeyMM - top, xs[i + 1] - left, storeyMM - top);
   }
-  pts.push(xs[xs.length - 1] - left, storeyMM);
   // First (what a tiny one keeps), and again on top so the steps' paper never covers it.
-  out.unshift({ t: 'poly', pts, closed: true, line: 'outline', fill: 'paper' });
-  out.push({ t: 'poly', pts, closed: true, line: 'outline' });
+  out.unshift({ t: 'poly', pts, line: 'outline' });
+  out.push({ t: 'poly', pts, line: 'outline' });
   return out;
 }
 

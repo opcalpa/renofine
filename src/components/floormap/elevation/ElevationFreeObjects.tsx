@@ -72,21 +72,25 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
             {o.ceiling && def && (!def.grammar || def.grammar.kind === 'light') ? (
               <CeilingDrawing kind={def.id} w={w} h={h} scale={scale} zoom={zoom} spots={o.shape.metadata?.spots} />
             ) : def?.grammar && isStairSpec(def.grammar) ? (
-              <GrammarShape
-                prims={stairViewPrims(def.grammar, { w: o.widthMM, h: o.heightMM }, {
-                  faceOn: o.faceOn,
-                  climbsRight: o.backRight,
-                  axes: o.axes,
-                  plan: { w: def.dimensions.width, d: def.dimensions.depth },
-                  turn: objectGrammarContext(o.shape).turn,
-                })}
-                unitsPerMm={scale}
-                screenPxPerMm={scale * zoom}
-                w={o.widthMM}
-                h={o.heightMM}
-                color={objectTint(o.shape)}
-                seed={o.shape.id}
-              />
+              // Cut at the wall's ends: a stair reaching past them (through a wall) is not drawn beside the wall.
+              <Group clipX={0} clipY={-h} clipWidth={w} clipHeight={3 * h}>
+                <GrammarShape
+                  prims={stairViewPrims(def.grammar, { w: o.widthMM, h: o.heightMM }, {
+                    faceOn: o.faceOn,
+                    climbsRight: o.backRight,
+                    axes: o.axes,
+                    plan: { w: def.dimensions.width, d: def.dimensions.depth },
+                    turn: objectGrammarContext(o.shape).turn,
+                  })}
+                  unitsPerMm={scale}
+                  screenPxPerMm={scale * zoom}
+                  w={o.widthMM}
+                  h={o.heightMM}
+                  x={def.grammar.form === 'l' || def.grammar.form === 'u' ? o.startMM * scale : 0}
+                  color={objectTint(o.shape)}
+                  seed={o.shape.id}
+                />
+              </Group>
             ) : def?.grammar && o.faceOn ? (
               <GrammarShape
                 prims={elevationPrims(def.grammar, { w: o.widthMM, d: o.heightMM }, { ...objectGrammarContext(o.shape), bottomMM: o.bottomMM })}

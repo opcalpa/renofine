@@ -92,8 +92,8 @@ test.describe('L-trappan i hallen', () => {
       });
     await expect.poll(async () => (await placed())?.def).toBe('structure_stair_l_landing');
     const p = (await placed())!;
-    // 2 350 × 2 350 mm = 235 world units: its top edge is at or below the hall's (y − 150 + half the wall).
-    expect(p.y - 117.5).toBeGreaterThanOrEqual(c.y - 150);
+    // 2 750 × 2 750 mm = 275 world units: its top edge is at or below the hall's.
+    expect(p.y - 137.5).toBeGreaterThanOrEqual(c.y - 150);
 
     await page.keyboard.press('Escape');
     await page.evaluate((id) => window.__rfEditorDebug!.getUi().setObjectDetailsId(id), p.id);
