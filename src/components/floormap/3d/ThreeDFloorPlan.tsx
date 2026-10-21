@@ -265,7 +265,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       /** An object's size as the scene drew it, mm. */
       sizeOf: (id: string) => {
         const o = objects.find((x) => x.id === id);
-        return o ? { width: Math.round(o.width), depth: Math.round(o.depth), height: Math.round(o.height), bottom: Math.round(o.bottom), x: Math.round(o.centerX), z: Math.round(o.centerY) } : null;
+        return o ? { width: Math.round(o.width), depth: Math.round(o.depth), height: Math.round(o.height), bottom: Math.round(o.bottom), x: Math.round(o.centerX), z: Math.round(o.centerY), ceiling: o.ceilingMM === undefined ? null : Math.round(o.ceilingMM) } : null;
       },
       /** A stair as ObjectMesh builds it: its blocks, whether one is the landing, and its rail's points. */
       stairOf: (id: string) => {

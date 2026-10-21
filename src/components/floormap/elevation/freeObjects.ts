@@ -10,6 +10,7 @@
 import type { FloorMapShape } from '../types';
 import { getObjectDef, objectElevationMM, objectFootprintWorld, objectHeightMM, objectPlacement } from '../editor/objects/objectModel';
 import { viewAlongMm } from './edgeRuns';
+import { ceilingLineMM, isCeilingMounted, isLoweredCeiling } from '../editor/objects/ceilingHost';
 
 type Pt = { x: number; y: number };
 
@@ -67,7 +68,8 @@ export function freeObjectsInView(
 
   const out: FreeObjectInView[] = [];
   for (const s of shapes) {
-    if (s.wallRelative?.wallId || s.metadata?.host) continue;
+    // What sits in another object on a wall is drawn with it; a downlight in a lowered ceiling is free.
+    if (s.wallRelative?.wallId || (s.metadata?.host && !isCeilingMounted(s))) continue;
     if (planId && s.planId && s.planId !== planId) continue;
     const def = getObjectDef(s);
     const size = def ? objectFootprintWorld(s) : null;
@@ -94,6 +96,8 @@ export function freeObjectsInView(
     const heightMM = positive(s.metadata?.elevationHeight) ?? objectHeightMM(s) ?? def.dimensions.height;
     // A ceiling object hangs from the ceiling line; its own "height above the floor" would put it above the ceiling.
     const pendantMM = def.wallBehavior.mount === 'ceiling' ? positive(s.metadata?.pendantMM) ?? 0 : null;
+    // In a lowered ceiling it hangs from the lowered ceiling's underside, not the room's.
+    const ceiling = pendantMM !== null ? ceilingLineMM(s, shapes, () => ceilingMM, ceilingMM) : ceilingMM;
     out.push({
       shape: s,
       leftMM: left,
@@ -101,14 +105,15 @@ export function freeObjectsInView(
       heightMM,
       bottomMM:
         pendantMM !== null
-          ? Math.max(0, ceilingMM - pendantMM - heightMM)
+          ? Math.max(0, ceiling - pendantMM - heightMM)
           : (typeof s.metadata?.elevationBottom === 'number' ? (s.metadata.elevationBottom as number) : null) ?? objectElevationMM(s) ?? 0,
       distanceMM: Math.max(0, distanceMM),
       faceOn: Math.abs(ax.x * u.x + ax.y * u.y) >= Math.SQRT1_2,
       backRight: -(ay.x * u.x + ay.y * u.y) > 0,
       startMM: Math.min(...along) - left,
       axes: { along: { x: ax.x * u.x + ax.y * u.y, y: ay.x * u.x + ay.y * u.y }, toward: { x: ax.x * n.x + ax.y * n.y, y: ay.x * n.x + ay.y * n.y } },
-      ...(pendantMM !== null ? { ceiling: { pendantMM } } : {}),
+      // A lowered ceiling is part of the ceiling itself: no fitting's cover on it.
+      ...(pendantMM !== null && !isLoweredCeiling(s) ? { ceiling: { pendantMM } } : {}),
     });
   }
   return out.sort((a, b) => b.distanceMM - a.distanceMM);

@@ -309,7 +309,7 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
   };
 
   if (object.spec?.kind === 'light') {
-    return <LightMesh object={object} form={object.spec.form} ceilingMM={ceilingMM ?? object.bottom} isSelected={isSelected} common={common} />;
+    return <LightMesh object={object} form={object.spec.form} ceilingMM={object.ceilingMM ?? ceilingMM ?? object.bottom} isSelected={isSelected} common={common} />;
   }
   if (stair) {
     return (

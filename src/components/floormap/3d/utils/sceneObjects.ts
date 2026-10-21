@@ -22,6 +22,10 @@ import { surfaceOf } from '../../objectLibrary/grammar/objectStyle';
 import { buildingOutline } from '../../objectLibrary/grammar/buildingRules';
 import { keepsDoors } from '../../editor/objects/cabinetDefaults';
 import { builtInto, hostCutouts } from '../../editor/objects/objectHost';
+import { ceilingHostOf, ceilingLineMM, hangsBelowMM, isCeilingMounted, isLoweredCeiling } from '../../editor/objects/ceilingHost';
+import { ceilingColor } from '../../editor/geometry/roomSurfaces';
+import { roomDrawnMetrics } from '../../editor/sync/roomDrawnMetrics';
+import { getAdminDefaults } from '../../canvas/constants';
 import type { Fill, GrammarSpec } from '../../objectLibrary/grammar/types';
 import { legsUnderMM, plinthUnderMM, type GrammarContext } from '../../objectLibrary/grammar/rules';
 import { worktopOf, type WorktopSpec } from '../../elevation/worktops';
@@ -54,6 +58,19 @@ export interface SceneObject {
   plinthMM?: number;
   /** Legs under a floor unit ("Ben"), mm: the body stands on them, no plinth. */
   legsMM?: number;
+  /**
+   * The ceiling line a ceiling fitting hangs from, mm: its room's ceiling, or
+   * the underside of the lowered ceiling it sits in (ceilingHost.ts). Unset
+   * when it is in no room: the scene's top is used.
+   */
+  ceilingMM?: number;
+}
+
+/** The ceiling a ceiling fitting hangs from in the plan `shapes`, mm; undefined when it is in no room. */
+function ceilingOf(shape: FloorMapShape, shapes: FloorMapShape[]): number | undefined {
+  if (!isCeilingMounted(shape) || !ceilingHostOf(shape, shapes)) return undefined;
+  const fallback = getAdminDefaults().wallHeightMM;
+  return ceilingLineMM(shape, shapes, (room) => roomDrawnMetrics(room, shapes, fallback).ceilingHeightMm || fallback, fallback);
 }
 
 export function isSceneObject(shape: FloorMapShape): boolean {
@@ -63,6 +80,13 @@ export function isSceneObject(shape: FloorMapShape): boolean {
     !!meta?.isObjectLibrary ||
     (shape.type === 'symbol' && !!shape.dimensions3D)
   );
+}
+
+/** A lowered ceiling is the ceiling brought down: in the room's ceiling colour unless it has its own. */
+function loweredCeilingColor(shape: FloorMapShape, shapes: FloorMapShape[]): string | null {
+  if (!isLoweredCeiling(shape)) return null;
+  const at = ceilingHostOf(shape, shapes);
+  return at?.kind === 'ceiling' ? ceilingColor(at.room) : null;
 }
 
 /** `shapes` (the plan) lets a base unit read its neighbours: one under the sink keeps doors. */
@@ -105,6 +129,10 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
   }
   if (!width || !depth || !height) return null;
 
+  // A ceiling fitting hangs in its room's ceiling; a lowered ceiling hangs its height down from it.
+  const ceilingMM = unified ? ceilingOf(shape, shapes) : undefined;
+  if (ceilingMM !== undefined && unified?.grammar?.kind !== 'light') bottom = ceilingMM - hangsBelowMM(shape);
+
   let centerX: number, centerY: number;
   if (typeof meta.placementX === 'number' && typeof meta.placementY === 'number') {
     centerX = meta.placementX / ppm;
@@ -139,7 +167,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     bottom: bottom || 0,
     rotationDeg,
     category,
-    color: objectTint(shape),
+    color: objectTint(shape) ?? loweredCeilingColor(shape, shapes),
     surface: surfaceOf(unified?.grammar),
     footprint,
     spec: unified?.grammar,
@@ -148,5 +176,6 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     worktop: worktopOf(meta),
     plinthMM: footprint ? 0 : plinthUnderMM(unified?.grammar, height, grammarCtx),
     legsMM: footprint ? 0 : legsUnderMM(unified?.grammar, height, grammarCtx),
+    ceilingMM,
   };
 }

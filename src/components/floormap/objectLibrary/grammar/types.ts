@@ -90,6 +90,8 @@ export type GrammarSpec =
   | { kind: 'fireplace'; corner?: boolean }
   /** A chimney breast without a hearth: masonry floor to ceiling, cut and filled like the walls, the flue in it. */
   | { kind: 'chimney' }
+  /** A lowered ceiling (sänkt tak): hangs from the room's ceiling its height down; downlights in it hang from its underside. */
+  | { kind: 'loweredCeiling' }
   /**
    * A stair, drawn from its size (stairRules.ts): the height is the storey, the run gives the going.
    * `turn`: where an L or U turns, a spiral's sense ('right' = clockwise from above). `landing`: an L's

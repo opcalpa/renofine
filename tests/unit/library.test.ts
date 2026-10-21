@@ -60,7 +60,8 @@ test('every grammar object draws in plan and wall view, outline first, no NaN', 
 
 test('an object hung above the floor attaches to a wall', () => {
   for (const def of ALL) {
-    if (def.wallBehavior.defaultElevationMM > 0 && def.category !== 'electrical') {
+    // A ceiling fitting (a lowered ceiling) hangs from the ceiling, not from a wall.
+    if (def.wallBehavior.defaultElevationMM > 0 && def.category !== 'electrical' && def.wallBehavior.mount !== 'ceiling') {
       assert.ok(def.wallBehavior.attachesToWall, `${def.id} hangs at ${def.wallBehavior.defaultElevationMM} but is loose`);
     }
   }

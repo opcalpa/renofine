@@ -17,6 +17,7 @@ import { buildOpeningRebasePatches } from '../geometry/openingRebase';
 import { buildObjectSyncPatches } from '../geometry/objectSync';
 import { buildObjectRoomPatches } from '../geometry/objectRooms';
 import { buildHostSyncPatches } from '../objects/objectHost';
+import { buildCeilingFollowPatches } from '../objects/ceilingHost';
 import { buildBuiltInPatches, buildPullInPatches } from '../objects/housing';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { buildFreeRoomFollowPatches } from '../geometry/freeRoomFollow';
@@ -182,6 +183,12 @@ export function commit(label: string, patches: Patch[]): Patch[] {
   }
   // Objects in or on other objects follow their host, and find one when they land in it.
   if (!reconciling) {
+    // A room moved whole takes what hangs in its ceiling (ceilingHost.ts), before hosts settle.
+    const ceilingFollow = buildCeilingFollowPatches(all, getShapes());
+    if (ceilingFollow.length > 0) {
+      setShapes(applyPatches(getShapes(), ceilingFollow));
+      all = [...all, ...ceilingFollow];
+    }
     const touched = touchedObjectIds(all, getShapes());
     if (touched.size > 0) {
       const hostPatches = buildHostSyncPatches(getShapes(), touched);

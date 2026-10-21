@@ -211,3 +211,62 @@ test('fronten lämnar plats: högskåpets luckor ritas runt ugnen i väggvyn och
   await page.waitForTimeout(600);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/host-front-3d.png` });
 });
+
+type Scene3d = { counts: () => { objects: number }; sizeOf: (id: string) => { bottom: number; height: number; ceiling: number | null } | null };
+const scene3d = (page: Page, id: string) =>
+  page.evaluate((id) => (window as unknown as { __rf3dScene?: Scene3d }).__rf3dScene?.sizeOf(id) ?? null, id);
+
+test('taket som värd: downlights hänger i rummets tak, i ett sänkt tak från dess undersida, och följer rummet', async ({ page }) => {
+  test.setTimeout(90000);
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(
+    (pts) => window.__rfEditorDebug!.execute('wall.draw', { points: pts, thicknessMM: 120, heightMM: 2700 }),
+    [[-h, -h], [W + h, -h], [W + h, D + h], [-h, D + h], [-h, -h]].map(([x, y]) => ({ x: O + x * U, y: O + y * U })),
+  );
+  const naming = page.getByRole('dialog');
+  await naming.getByPlaceholder(/Vardagsrum/).fill('Badrum');
+  await naming.getByRole('button', { name: 'Spara' }).click();
+  await expect(naming).toBeHidden();
+
+  const put = (defId: string, x: number, y: number) =>
+    page.evaluate(
+      ({ defId, x, y }) => (window.__rfEditorDebug!.execute('object.place', { definitionId: defId, center: { x, y } }) as { id: string }).id,
+      { defId, x: O + x * U, y: O + y * U },
+    );
+  const open = await put('downlight', 2600, 1800);
+  const lowered = await put('structure_lowered_ceiling', 1000, 700);
+  const inLowered = await put('downlight', 1200, 800);
+  await expect.poll(async () => (await get(page, inLowered))!.metadata?.host?.id).toBe(lowered);
+  expect((await get(page, open))!.metadata?.host).toBeUndefined();
+
+  // 3D: the open one under the room's ceiling, the other under the lowered ceiling, which hangs 200 from the ceiling.
+  await page.keyboard.press('Escape');
+  await page.getByTestId('view-3d').click();
+  await expect.poll(() => scene3d(page, open).then((s) => s?.ceiling), { timeout: 20000 }).toBe(2700);
+  expect((await scene3d(page, inLowered))!.ceiling).toBe(2500);
+  expect(await scene3d(page, lowered)).toMatchObject({ bottom: 2500, height: 200 });
+
+  // A higher ceiling: everything in it follows.
+  await page.getByTestId('view-plan').click();
+  await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
+  await page.evaluate(() => {
+    const d = window.__rfEditorDebug!;
+    d.execute('wall.setHeight', { ids: d.getShapes().filter((s) => s.type === 'wall').map((s) => s.id), heightMM: 3000 });
+  });
+  await page.getByTestId('view-3d').click();
+  await expect.poll(() => scene3d(page, open).then((s) => s?.ceiling), { timeout: 20000 }).toBe(3000);
+  expect((await scene3d(page, inLowered))!.ceiling).toBe(2800);
+  await page.getByTestId('view-plan').click();
+  await expect.poll(() => page.evaluate(() => !!window.__rfEditorDebug)).toBe(true);
+
+  // The room moved whole, walls and all: the open downlight and the lowered ceiling (with its downlight) come along.
+  const before = await get(page, open);
+  await page.evaluate(() => {
+    const d = window.__rfEditorDebug!;
+    const ids = d.getShapes().filter((s) => s.type === 'wall' || s.type === 'room').map((s) => s.id);
+    d.execute('shape.move', { ids, dx: 100, dy: 0 });
+  });
+  await expect.poll(async () => Math.round((await get(page, open))!.metadata!.placementX - before!.metadata!.placementX)).toBe(100);
+  expect((await get(page, inLowered))!.metadata?.host?.id).toBe(lowered);
+  expect(Math.round((await get(page, inLowered))!.metadata!.placementX)).toBe(Math.round(O + 1200 * U + 100));
+});

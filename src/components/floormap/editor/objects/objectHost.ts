@@ -24,8 +24,10 @@ import type { FloorMapShape } from '../../types';
 import type { Cutout } from '../../objectLibrary/grammar/rules';
 import { Patch, makeUpdatePatch } from '../core/patches';
 import { worldPerMm } from '../core/units';
+import { hangsIn, isCeilingMounted } from './ceilingHost';
 import {
   type Point,
+  getObjectDef,
   isUnifiedObjectShape,
   objectDimensionsMM,
   objectElevationMM,
@@ -78,7 +80,7 @@ export function hostCutouts(host: FloorMapShape, shapes: FloorMapShape[]): Cutou
     const at = objectHostOf(child)!;
     const w = objectDimensionsMM(child)?.width;
     const h = objectHeightMM(child);
-    if (!w || !h || at.aboveMM >= hostH - TOL_MM) continue;
+    if (!w || !h || at.aboveMM >= hostH - TOL_MM || isCeilingMounted(child)) continue;
     out.push({ x: hostW / 2 + at.alongMM - w / 2, y: hostH - at.aboveMM - h, w, h });
   }
   return out;
@@ -90,7 +92,8 @@ export function builtInto(child: FloorMapShape, shapes: FloorMapShape[]): { host
   if (!at) return null;
   const host = shapes.find((s) => s.id === at.id);
   const hostH = host ? objectHeightMM(host) : null;
-  if (!host || !hostH || at.aboveMM >= hostH - TOL_MM) return null;
+  // A downlight hangs from a lowered ceiling; it is not built into its body.
+  if (!host || !hostH || at.aboveMM >= hostH - TOL_MM || isCeilingMounted(child)) return null;
   return { host, at };
 }
 
@@ -177,12 +180,33 @@ export function hostOffset(child: FloorMapShape, host: FloorMapShape, wallOf?: W
 const faceArea = (b: Box) => b.width * b.height;
 
 /**
+ * How far above `host`'s top `child` may sit and still belong to it, mm: a
+ * thing standing on it (a worktop between), a lamp over a mirror, the flush
+ * plate on the wall over its WC (Jossi's bathroom: the plate 1 000 up, the
+ * bowl 420).
+ */
+export function reachAboveMM(child: FloorMapShape, host: FloorMapShape): number {
+  const c = getObjectDef(child)?.grammar;
+  const h = getObjectDef(host)?.grammar;
+  if (c?.kind === 'flushPlate' && h?.kind === 'toilet') return FLUSH_PLATE_REACH_MM;
+  if (c?.kind === 'light' && c.form === 'wall' && h?.kind === 'mirror') return LAMP_OVER_MIRROR_MM;
+  return RESTS_ON_MM;
+}
+
+/** A flush plate this far over its WC's top still belongs to it, mm. */
+export const FLUSH_PLATE_REACH_MM = 1200;
+/** A lamp this far over a mirror's top edge is the mirror's lamp, mm. */
+export const LAMP_OVER_MIRROR_MM = 300;
+
+/**
  * Is `child` in or on `host`? Both on the same wall; the child's span along the
  * wall inside the host's, and its height inside the host's (the oven, the lamp
- * on the mirror) or its underside on the host's top (the top cabinet on the
- * fridge, the sink on its unit).
+ * on the mirror) or its underside on (or over, `reachAboveMM`) the host's top
+ * (the top cabinet on the fridge, the sink on its unit, the plate over the WC).
+ * A ceiling fitting is in a lowered ceiling that holds it, seen from above.
  */
 export function sitsInOrOn(child: FloorMapShape, host: FloorMapShape): boolean {
+  if (isCeilingMounted(child)) return hangsIn(child, host);
   const cr = child.wallRelative;
   const hr = host.wallRelative;
   if (!cr?.wallId || cr.wallId !== hr?.wallId) return false;
@@ -195,13 +219,13 @@ export function sitsInOrOn(child: FloorMapShape, host: FloorMapShape): boolean {
   const top = c.bottom + c.height;
   const hTop = h.bottom + h.height;
   const inside = c.bottom >= h.bottom - TOL_MM && top <= hTop + TOL_MM;
-  const on = c.bottom >= hTop - TOL_MM && c.bottom <= hTop + RESTS_ON_MM;
+  const on = c.bottom >= hTop - TOL_MM && c.bottom <= hTop + reachAboveMM(child, host);
   return inside || on;
 }
 
 /** The smallest object `child` sits in or on, or null. */
 export function findObjectHost(child: FloorMapShape, shapes: FloorMapShape[]): FloorMapShape | null {
-  if (!isUnifiedObjectShape(child) || !child.wallRelative?.wallId) return null;
+  if (!isUnifiedObjectShape(child) || (!child.wallRelative?.wallId && !isCeilingMounted(child))) return null;
   let best: { shape: FloorMapShape; area: number } | null = null;
   for (const s of shapes) {
     if (s.id === child.id || !isUnifiedObjectShape(s) || !sitsInOrOn(child, s)) continue;
@@ -291,7 +315,7 @@ export function hostGaps(child: FloorMapShape, shapes: FloorMapShape[]): { host:
   const hostW = host ? objectDimensionsMM(host)?.width : undefined;
   const hostH = host ? objectHeightMM(host) : null;
   const w = objectDimensionsMM(child)?.width;
-  if (!at || !host || !hostW || !hostH || !w || Math.abs(at.turn) > 0.5) return null;
+  if (!at || !host || !hostW || !hostH || !w || Math.abs(at.turn) > 0.5 || isCeilingMounted(child)) return null;
   const restsOn = at.aboveMM >= hostH - TOL_MM;
   return {
     host,
