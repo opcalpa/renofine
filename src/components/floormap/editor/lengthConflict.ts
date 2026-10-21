@@ -90,7 +90,8 @@ export function chooseWallLength(wallId: string, lengthMM: number, label: string
   const rooms: LengthChosen['rooms'] = [];
   for (const [id, now] of areas()) {
     const was = before.get(id);
-    if (was && Math.abs(was.area - now.area) >= 0.05) rooms.push({ name: now.name, before: was.area, after: now.area });
+    // Said only when the figure shown changes ("4,4 → 4,4 m²" says nothing).
+    if (was && Math.round(was.area * 10) !== Math.round(now.area * 10)) rooms.push({ name: now.name, before: was.area, after: now.area });
   }
   return { lengthMM, rooms };
 }

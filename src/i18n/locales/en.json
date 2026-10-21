@@ -3738,7 +3738,9 @@
       "otherPlan": "another plan: its walls do not match the base",
       "document": "a document with text, not a drawing",
       "scan": "a scanned page with no lines to read",
-      "picture": "a picture: read it in on its own if it is a plan"
+      "picture": "a picture: read it in on its own if it is a plan",
+      "otherVersion": "another version of the plan: its walls differ from the base, so it is not put in. Read it in on its own if it is the newest.",
+      "skip": "Skip this sheet"
     }
   },
   "canvas": {

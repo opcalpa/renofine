@@ -41,6 +41,8 @@ export function sheetWhat(t: TFunction, s: SortedSheet, baseRooms: number): stri
       return t('floormap.folderImport.detail', 'en detaljritning utan rum eller väggvyer, hör inte till planen');
     case 'samePlan':
       return t('floormap.folderImport.samePlan', 'samma plan igen, inget nytt att lägga till');
+    case 'otherVersion':
+      return t('floormap.folderImport.otherVersion', 'en annan version av planen: väggarna skiljer sig från grunden, så den läggs inte in. Läs in den för sig om den är den nyaste.');
     case 'otherPlan':
       return t('floormap.folderImport.otherPlan', 'en annan plan: väggarna stämmer inte med grunden');
     case 'document':
@@ -114,7 +116,7 @@ export function FolderImportDialog({
           </div>
         ) : (
           // mb-6: the sticky footer's negative margin would otherwise hide the last row under the buttons.
-          <ol className="mb-6 divide-y border-y text-sm" data-testid="folder-import-list">
+          <ol className="mb-6 max-h-[45vh] min-w-0 divide-y overflow-y-auto overflow-x-hidden border-y text-sm" data-testid="folder-import-list">
             {reading.sheets.map((s) => {
               const step = s.goesIn ? inGoing.indexOf(s) + 1 : null;
               return (
@@ -122,7 +124,7 @@ export function FolderImportDialog({
                   <span className="w-4 shrink-0 text-right text-xs tabular-nums text-muted-foreground">{step ?? ''}</span>
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate ${s.role === 'base' ? 'font-medium' : ''}`}>{shownName(s.name)}</span>
-                    <span className="block text-xs text-muted-foreground">{sheetWhat(t, s, reading.baseRooms)}</span>
+                    <span className="block break-words text-xs text-muted-foreground">{sheetWhat(t, s, reading.baseRooms)}</span>
                   </span>
                 </li>
               );

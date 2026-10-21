@@ -68,6 +68,9 @@ test('each sheet gets its role and reason, the base first, then layers, then vie
   assert.equal(row('Skannad.pdf').why, 'scan');
   assert.equal(row('Kökssoffa.png').why, 'picture');
   assert.equal(row('Layout.pdf').why, 'otherPlan');
+  // Half its walls on the base and as many rooms: another version of the plan, said so.
+  const fits2 = fits.map((f, i) => (folder[i].name === 'Layout.pdf' ? 0.6 : f));
+  assert.equal(sortSheets(folder, base, fits2, adds, true).find((s) => s.name === 'Layout.pdf')!.why, 'otherVersion');
   assert.ok(sorted.findIndex((s) => !s.goesIn) > sorted.findIndex((s) => s.role === 'views'), 'left out last');
 });
 

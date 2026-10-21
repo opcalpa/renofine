@@ -129,7 +129,9 @@ export function layerGroups(
       same.also.push(imp.importId);
     } else imports.push({ ...imp, shapeIds: [...imp.shapeIds], zoneRooms: [...imp.zoneRooms], also: [] });
   }
-  const nameOf = (imp: (typeof imports)[number]) => imp.name ?? t('floormap.imports.unnamed', 'ritningen');
+  // The file's name without its extension: the row is narrow, and ".pdf" tells nobody which sheet it is.
+  const bare = (name: string) => name.replace(/\.(pdf|png|jpe?g|webp|heic|heif|gif)$/i, '');
+  const nameOf = (imp: (typeof imports)[number]) => (imp.name ? bare(imp.name) : t('floormap.imports.unnamed', 'ritningen'));
   const planShapes = shapes.filter((s) => !planId || !s.planId || s.planId === planId);
   const gave = new Map(imports.map((imp) => [imp.importId, importGave(imp, planShapes)]));
   for (const imp of imports) {
@@ -145,7 +147,7 @@ export function layerGroups(
   // The folder's sheets that did not go in, with why: grey, after the ones that did.
   for (const row of leftOut) {
     if (imports.some((imp) => imp.name === row.name)) continue;
-    rows.push({ key: `leftOut:${row.name}`, kind: 'leftOut', label: row.name, items: [], off: false, mixed: false, what: row.what });
+    rows.push({ key: `leftOut:${row.name}`, kind: 'leftOut', label: bare(row.name), items: [], off: false, mixed: false, what: row.what });
   }
   return rows;
 }

@@ -135,7 +135,7 @@ export function LayersPanel() {
                 data-testid={g.kind === 'import' ? 'imported-drawing' : g.kind === 'leftOut' ? 'imported-drawing-left-out' : `layer-${g.key}`}
                 data-base={g.base ? 'true' : undefined}
               >
-                <div className="group flex h-7 items-center gap-1 px-2 hover:bg-gray-50">
+                <div className={`group flex items-center gap-1 px-2 hover:bg-gray-50 ${g.kind === 'import' || g.kind === 'leftOut' ? 'min-h-7 py-1' : 'h-7'}`}>
                   <button
                     type="button"
                     onClick={() =>
@@ -151,7 +151,8 @@ export function LayersPanel() {
                     title={canHide ? t('floormap.layers.expandHint', 'Visa vad som ligger i gruppen') : undefined}
                   >
                     {canHide ? (isOpen ? <ChevronDown className="h-3 w-3 shrink-0 text-gray-400" /> : <ChevronRight className="h-3 w-3 shrink-0 text-gray-400" />) : <span className="w-3" />}
-                    <span className={`truncate ${g.off || g.kind === 'leftOut' ? 'text-gray-400' : ''} ${g.base ? 'font-medium' : ''}`}>{g.label}</span>
+                    {/* A drawing's name wraps: a set's sheets share their start ("Furusundsgatan 14-…"), the end tells them apart. */}
+                    <span className={`${g.kind === 'import' || g.kind === 'leftOut' ? '[overflow-wrap:anywhere] leading-tight' : 'truncate'} ${g.off || g.kind === 'leftOut' ? 'text-gray-400' : ''} ${g.base ? 'font-medium' : ''}`}>{g.label}</span>
                     <span className="shrink-0 text-gray-400">{g.items.length || ''}</span>
                   </button>
                   {g.kind === 'import' && g.importId && (

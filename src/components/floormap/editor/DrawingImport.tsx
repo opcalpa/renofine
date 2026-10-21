@@ -141,7 +141,11 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
   // and the wall view is closed first (the next sheet's dialog would open behind it). A drawing dropped on
   // its own comes at once, as before.
   const staging = useEditorUiStore((s) => s.importStages !== null);
-  const onPlan = useFloorMapStore((s) => s.viewMode !== 'elevation');
+  // "Öppna den" on a wall view sheet asks for the wall view first; until that has opened, the plan is not idle
+  // (blind review 21 okt: the next sheet was taken in that moment and lost when the wall view replaced the plan).
+  const inPlanView = useFloorMapStore((s) => s.viewMode !== 'elevation');
+  const wallViewAsked = useEditorUiStore((s) => s.elevationRequest !== null);
+  const onPlan = inPlanView && !wallViewAsked;
   const nextOfFolder = useDrawingHandoff((s) => !!s.queue[0]?.folder);
   const busy = useRef(false);
   const idle = !open && !pendingPages && !source && !layer && !folder && (!nextOfFolder || (!staging && onPlan));

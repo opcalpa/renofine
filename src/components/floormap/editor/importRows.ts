@@ -30,7 +30,9 @@ export function importGave(imp: ImportOnPlan, shapes: FloorMapShape[]): ImportGa
   const walls = parts.filter((s) => s.type === 'wall').length;
   const el = parts.filter((s) => getShapeObjectCategory(s) === 'electrical').length;
   const objects = parts.filter((s) => s.type !== 'room' && s.type !== 'wall' && s.type !== 'opening' && s.type !== 'image').length - el;
-  const onPlan = shapes.filter((s) => s.type === 'room').length;
+  // "av M rum": the rooms of the drawing those floors landed in, not every room on the plan (the demo's too).
+  const floorDrawings = new Set(shapes.filter((s) => imp.floorRooms?.includes(s.id)).map((s) => s.metadata?.origin?.drawingId ?? s.metadata?.importId).filter(Boolean));
+  const onPlan = shapes.filter((s) => s.type === 'room' && floorDrawings.has(s.metadata?.origin?.drawingId ?? s.metadata?.importId)).length || shapes.filter((s) => s.type === 'room').length;
   const said: string[] = [];
   if (isElevationImport(imp.importId)) {
     const hung = new Set(parts.map((s) => s.wallRelative?.wallId).filter(Boolean)).size;
@@ -42,7 +44,8 @@ export function importGave(imp: ImportOnPlan, shapes: FloorMapShape[]): ImportGa
     if (el) said.push(t('floormap.imports.gaveEl', '{{count}} el-objekt', { count: el }));
     if (objects > 0) said.push(t('floormap.imports.gaveObjects', '{{count}} inredningsdelar', { count: objects }));
   }
-  const base = role === 'base';
+  // A wall view's cabinets can be the base's own modules, given the view's measures: never the base itself.
+  const base = role === 'base' && !isElevationImport(imp.importId);
   if (base) said.unshift(t('floormap.imports.base', 'grunden'));
   return { base, what: said.join(' · ') };
 }

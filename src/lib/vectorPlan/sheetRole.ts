@@ -18,9 +18,9 @@
  *   on the base's walls, one sheet at a time, after the base.
  * - **Detaljblad** (`detail`): line work with no rooms and no views (a worktop
  *   cut list, a sofa). Nothing in the planner hangs on it yet: said, not laid in.
- * - Everything else is said with its reason and not laid in: another plan
- *   (another family), the same plan again with nothing new, a text document,
- *   a scan, a picture.
+ * - Everything else is said with its reason and not laid in: another version
+ *   of the plan (half its walls on the base, as many rooms: a revision), another
+ *   plan, the same plan again with nothing new, a text document, a scan, a picture.
  *
  * With a plan already drawn there is no base in the folder: every plan sheet
  * is judged against the plan you have.
@@ -41,12 +41,16 @@ export type SheetWhy =
   | 'detail'
   | 'samePlan'
   | 'otherPlan'
+  | 'otherVersion'
   | 'document'
   | 'scan'
   | 'picture';
 
 /** Two sheets of one home agree this well, one onto the other (the import's SURE_FIT). */
 export const AGREE_FIT = 0.8;
+/** Half the walls land, and about as many rooms: another version of the same plan (register.ts REGISTER_MIN_FIT). */
+const VERSION_FIT = 0.5;
+const VERSION_ROOMS = 2;
 /** Fewer lines than this is no drawing to read (the import's MIN_LINES). */
 export const MIN_LINES = 20;
 /** A page with this many words and no plan or views is a document, not a drawing. */
@@ -157,7 +161,10 @@ export function sortSheets(
     if (index === base) return row('base', 'base', true);
     if (r.views >= VIEWS) return hasPlan ? row('views', 'views', true) : row('views', 'viewsNoPlan', false);
     if (isPlan(r)) {
-      if ((fits[index] ?? 0) < AGREE_FIT) return row(null, 'otherPlan', false);
+      const fit = fits[index] ?? 0;
+      // Half its walls on the base and about its rooms: a revision of the same home, said as one (blind review 21 okt).
+      const baseRooms = base === null ? null : readings[base].rooms;
+      if (fit < AGREE_FIT) return row(null, fit >= VERSION_FIT && baseRooms !== null && Math.abs(r.rooms - baseRooms) <= VERSION_ROOMS ? 'otherVersion' : 'otherPlan', false);
       const floor = (a?.floorRooms ?? 0) > 0, el = (a?.elSymbols ?? 0) > 0;
       if (!floor && !el) return row(null, 'samePlan', false);
       return row('layer', floor && el ? 'floorAndEl' : floor ? 'floor' : 'el', true);

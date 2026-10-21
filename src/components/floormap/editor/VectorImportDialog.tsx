@@ -786,8 +786,11 @@ export const VectorImportDialog = ({
 
         {/* Always in view: on a short screen the body scrolls under it, the buttons never do. */}
         <DialogFooter className="sticky bottom-0 z-10 -mx-4 -mb-4 border-t bg-card px-4 pb-4 pt-3 md:-mx-6 md:-mb-6 md:px-6 md:pb-6">
-          <Button variant="ghost" onClick={() => { choseEvent('cancel'); onClose(); }} disabled={placing}>
-            {t('common.cancel', 'Avbryt')}
+          <Button variant="ghost" onClick={() => { choseEvent('cancel'); onClose(); }} disabled={placing} data-testid="vector-import-cancel">
+            {/* One sheet of a folder: the rest of the folder comes after it either way. */}
+            {source?.folder && source.folder.n < source.folder.of
+              ? t('floormap.folderImport.skip', 'Hoppa över bladet')
+              : t('common.cancel', 'Avbryt')}
           </Button>
           {kind === 'none' && source && (
             <Button

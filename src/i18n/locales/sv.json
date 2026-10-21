@@ -3097,7 +3097,9 @@
       "otherPlan": "en annan plan: väggarna stämmer inte med grunden",
       "document": "ett dokument med text, ingen ritning",
       "scan": "en skannad sida utan linjer att läsa",
-      "picture": "en bild: läs in den för sig om den är en plan"
+      "picture": "en bild: läs in den för sig om den är en plan",
+      "otherVersion": "en annan version av planen: väggarna skiljer sig från grunden, så den läggs inte in. Läs in den för sig om den är den nyaste.",
+      "skip": "Hoppa över bladet"
     }
   },
   "canvas": {
