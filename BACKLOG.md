@@ -221,6 +221,9 @@ mergade utan en enda konflikt, golden 47/47, enhetstester 631. **Våg 3 (nästa,
 gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, panna. Dessutom ett 3D-pass med resterna
 (rundade väggar i 3D, kamera mot väggen, grått befintligt/rivs för objekt och bänkskivor, Ben-sockel, fasning dämpar
 rumsfärger) och sort 4 i Se över ritningen.
+**Våg 3a startad 21 okt natt (tre agenter, A 3D-passet med resterna · B golvsockel + golv/tak i tre vyer · C ursprung
+rev A → rev B):** C mergad först (fast-forward, unit 649, e2e plan-revision/import gröna). Lärdom: en agent körde
+`pkill -f "vite --force"` och släckte alla agenters servrar; briefen säger hädanefter "stäng bara din egen pid".
 
 ---
 id: e2e-red-before-2026-10-21
@@ -16730,7 +16733,7 @@ så etapper ger samma rum som svepet. Säkerheten loggas inte än (kommer med `i
 
 ---
 id: twin-drawings-accumulate-2026-10-20
-status: todo
+status: partial
 priority: P2
 tags: [floorplanner, import, pelare-smart, fable-beslut, carl-vision]
 created: 2026-10-20
@@ -16795,6 +16798,35 @@ väggar/rum/öppningar (plan rev A → rev B); tvillingen på adressen (dataflyt
 **Inte bygga:** en allmän "slå ihop vilken ritning som helst"-AI, modell som gissar vad som ändrats utan ursprung.
 **Ordning:** efter `import-questions-on-canvas` v2 (A före B). Vakt: en plan + väggvy rev A + rev B ger samma modell
 som att importera rev B direkt; handändrat skåp överlever rev B.
+**Ursprung + plan rev A → rev B KLART, krockfrågan delvis, 21 okt natt (våg 3a, agent C, mergad):** fältet heter
+`metadata.origin { drawingId, kind, rev }` (inte `source`, som redan är strängen `'vector-pdf'` i traceLayer) och sätts
+på väggar, öppningar, rum, objekt och underlag ur en planimport; väggar och öppningar minns `readAs` (hur ritningen
+läste dem, rev B jämförs mot det) och `drawnAs` (hur importen lämnade dem; > 5 mm ifrån = handändrat); äldre importer
+härleds ur `importId`/`traceId` utan migration (`editor/drawingOrigin.ts`, `importStamp.ts`). Rev B: dialogen frågar
+"Är det en ny version av …?" (ja förvalt vid liknande filnamn, nej förvalt när arket bara ligger på planen till ≥ 80 %),
+säger i siffror vad som händer, gör allt i ett Ångra-steg och sammanfattar i en toast; varje vägg/öppning blir stämmer ·
+flyttad · ny · borttagen · handändrad och kvar; rummen följer väggarna via reconcilern så namn, golv och kulör står kvar,
+ett rum bara rev B har får rev B:s namn (`editor/planRevision.ts` ren kärna, `planRevisionApply.ts`,
+`PlanRevisionChoice.tsx`). **Skalfel före fråga:** är ≥ 60 % av väggarna över 1 m av med samma faktor (inom 2 %) blir det
+EN fråga ("12 % större i allt", Ja skalar via `plan.scaleGroup`, Nej läser i planens storlek). Mätt: Furusundsgatan 14
+som rev B av sig själv = 0 ändringar (55/55 väggar, 17/17 öppningar, även förskjutet ark), läst i 1:22,4 = bara
+skalfrågan (`evals/run-plan-revision.mjs`). Samma fil igen är nu först "ny version" (inget ändras); Nej ger Ersätt som
+förut. Efter blind granskning: en ny vägg som rev B ritar fram till en flyttad vägg möter den där den står (förrådet
+lämnade en 690 mm golvremsa), och "N saker du själv ändrat" räknar bara det rev B hade ändrat. **Krockfrågan för
+väggens längd: kärnan finns** (`editor/lengthConflict.ts`: förval handändrat > utskrivet mått > mer detaljerad > senare,
+gemensam faktor = skalfel, valet = `wall.typeLength` med raden "Väggen blev 3 200. Kök 12,4 → 13,1 m²", sv/en-texter)
+**men är inte inkopplad** i väggvyns dialog (`elevation/` ägdes av en annan agent); några rader i `ElevationImportDialog`
+när vyn landar på en vägg med annan längd. Datumet i "du flyttade den själv 18 okt" saknas (ingen tidsstämpel lagras).
+Vakter: unit `drawingOrigin` 4, `planRevision` 9, `lengthConflict` 5; e2e `planner-plan-revision` (fixturer
+`vektorplan-rev-a/b.pdf`, `make-vector-plan-pdf.mjs --rev-b`). **Öppet (omdömesmodellen):** rev B rör inte golv, el
+eller objekt (de flyttar bara med väggarna); väggar från gamla importer utan `drawnAs` räknas inte som handändrade, så
+ritningen vinner där; efter ett "läs i planens skala"-svar på ett ark i annan skala blir det många små skillnader
+(lösare tolerans?). Granskaren noterade också: "passar till 76 %" säger inget för en vanlig användare, uppladdningsrutan
+säger "inga ritningar ännu" efter uppladdning, rumsetiketten hamnar över dörrbågen, rumstypen byts tyst till Annat vid
+omdöp.
+👤 En ny version av en ritning du redan läst in uppdaterar planen i stället för att lägga en kopia bredvid; dina
+rumsnamn, golv, kulörer och det du själv flyttat står kvar. Är arkitektens nya version större i allt får du en enda
+fråga om att skala om.
 
 ---
 
