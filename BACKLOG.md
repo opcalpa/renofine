@@ -47,6 +47,40 @@ med 150-väggar ⇒ etiketten 2 400, yttre kedjan 2 700), e2e: skriv 2 400 × 3 
 👤 Det du skrev in är det som står på ritningen, och det snickaren mäter på plats.
 
 ---
+id: demo-kitchen-fixture-gaps-2026-10-21
+status: todo
+priority: P2
+tags: [demo, floorplanner, kök, blind-granskning]
+created: 2026-10-21
+---
+## Demots kök: skåp under ho och häll, kylen ur väggen, kylens dörr inte in i badrummet
+
+Blind granskning av köket (agent C, 21 okt, två varv): demot saknar underskåp under diskhon och hällen, så glappen räknas som
+fria radändar och mittskåpet får täcksidor åt båda håll; kylen står ~200 mm förbi väggens ände och en tredjedel in i
+kök/bad-väggen (måttkedjan visar 1 097 / 403), och dess dörrsväng går genom väggen in i badrummet. Rätta i fixturen
+(`e2e/demo-fixture-draw.spec.ts` med DRAW_DEMO_FIXTURE=1 → `supabase/fixtures/demo-kitchen-bath.json` → `scripts/
+demo-fixture-sql.mjs` → ny idempotent migration som ersätter `seed_demo_floor_objects`, befintliga kopior rörs inte).
+Huvudsessionen pushar migrationen. Våg 2.
+👤 Den som provar demot ser ett kök som en köksdesigner skulle ritat, inte ett med hål i raden.
+
+---
+id: demo-saves-hit-rls-2026-10-21
+status: todo
+priority: P2
+tags: [demo, floorplanner, bug, verifiera-först]
+created: 2026-10-21
+---
+## Demot försöker spara till databasen vid varje ändring: RLS-fel och 401 i konsolen utan besked
+
+Sett av agent C (21 okt) på demot som gäst: varje ändring ger RLS-fel/401 i konsolen. Guest-can-draw verifierade 14 okt att
+demot kör i minnet med autosave av (`EditorCanvas.tsx`), så antingen går någon väg förbi (3D-placeringen från våg 1 B via
+`placeObjectWithLinkage` → `roomItemLink` som skriver figuren FÖRST, eller objektpanelens `room_items`-spegling), eller så
+fanns det redan. Verifiera först: öppna demot som gäst i Playwright, räkna nätverksanrop mot `/rest/v1/` vid placering i
+planen respektive 3D och vid statusbyte; stäng vägen som skriver, utan att röra inloggade projekt. Vakt: e2e som ser 0
+skrivande anrop i demot. Våg 2.
+👤 Gästen ska aldrig se fel som inte är hens; och vi ska inte skicka hundratals nekade anrop per besök.
+
+---
 id: plan-tvillingen-vagor-2026-10-21
 status: doing
 priority: P1
