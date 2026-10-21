@@ -69,7 +69,9 @@ test('en ny version av planen behåller namnen och väggen du flyttade, och läg
   const summary = page.getByTestId('plan-revision-summary');
   await expect(summary).toContainText('1 ny vägg');
   await expect(summary).toContainText('1 nytt rum');
-  await expect(summary).toContainText('står kvar som du gjorde');
+  // The wall you moved is one rev B leaves where rev A had it: yours stands, said up front, not counted as a clash.
+  await expect(choice).toContainText('Det du själv har ändrat står kvar som du gjorde det.');
+  await expect(summary).not.toContainText('står kvar');
   // The one primary button is the one that updates the plan.
   const confirm = page.getByTestId('vector-import-confirm');
   await expect(confirm).toHaveText('Uppdatera planen');

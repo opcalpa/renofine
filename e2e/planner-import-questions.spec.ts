@@ -181,10 +181,15 @@ test('samma ritning en gång till ersätter den första i stället för att läg
   await expect(dialog.locator('button.bg-primary')).toHaveCount(0);
   await expect(dialog.getByTestId('vector-import-suggestion')).toContainText('rum', { timeout: 30000 });
   await expect(dialog.getByRole('button', { name: 'Fel skala? Välj en annan' })).toBeVisible();
-  if (await dialog.getByTestId('vector-import-mode-whole').isVisible()) await dialog.getByTestId('vector-import-mode-whole').click();
   // Blind review 19 okt: replacing is the default when the drawing is already here, not a new plan.
   // The demo cannot make plans, so it does not offer one.
   await expect(dialog.getByTestId('vector-import-new-plan')).toHaveCount(0);
+  // Since twin-drawings-accumulate the same file is first a new version of itself: read again, nothing changes.
+  await expect(dialog.getByTestId('plan-revision-yes')).toBeChecked();
+  await expect(dialog.getByTestId('plan-revision-summary')).toContainText('inget ändras');
+  // Said no to that, replacing the one already here is the default.
+  await dialog.getByTestId('plan-revision-no').click();
+  if (await dialog.getByTestId('vector-import-mode-whole').isVisible()) await dialog.getByTestId('vector-import-mode-whole').click();
   await expect(dialog.getByTestId('vector-import-replace')).toHaveAttribute('data-state', 'checked');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-replace-earlier.png` });
   await dialog.getByTestId('vector-import-confirm').click();
@@ -258,6 +263,7 @@ test('två importer av samma ritning syns i Lager med klockslag, så det går at
   await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vektorplan-tre-rum.pdf');
   const dialog = page.getByTestId('vector-import-dialog');
   await expect(dialog.getByTestId('vector-import-suggestion')).toContainText('rum', { timeout: 30000 });
+  await dialog.getByTestId('plan-revision-no').click();
   if (await dialog.getByTestId('vector-import-mode-whole').isVisible()) await dialog.getByTestId('vector-import-mode-whole').click();
   await dialog.getByTestId('vector-import-replace').click();
   await dialog.getByTestId('vector-import-confirm').click();

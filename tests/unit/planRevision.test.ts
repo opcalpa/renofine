@@ -226,6 +226,33 @@ test('rev B 12 % larger in everything is one scale question; read in the plan\'s
   assert.deepEqual(model().walls, before.walls);
 });
 
+test('a new wall rev B draws up to a wall the user moved meets it where it stands now (blind review 21 okt)', () => {
+  reset();
+  importFirst(REV_A);
+  // The user moves the wall between SOVRUM and KÖK 500 mm east; rev B still draws it at 4000.
+  const mid = shapes().find((s) => s.id === 'wall-6')!;
+  const c = mid.coordinates as LineCoordinates;
+  execute('shape.update', { id: 'wall-6', updates: { coordinates: { ...c, x1: c.x1 + 50, x2: c.x2 + 50 } } });
+  const done = applyPlanRevision({ drawingId: 'vector-import-1', incoming: REV_B, importName: 'plan-rev-b.pdf', undoLabel: 'Ny version av ritningen' });
+  const added = shapes().find((s) => s.type === 'wall' && s.metadata?.origin?.rev === 2 && Math.abs((s.coordinates as LineCoordinates).y1 - 250) < 0.5)!;
+  const a = added.coordinates as LineCoordinates;
+  assert.deepEqual([r(Math.min(a.x1, a.x2)), r(Math.max(a.x1, a.x2))], [0, 4500]);
+  // Rev B draws that wall where rev A did: nothing of the user's is overruled, so nothing is told as standing.
+  assert.equal(done.kept, 0);
+});
+
+test('rev B cuts the moved wall where the new wall meets it: no stub of it comes back at its old place', () => {
+  reset();
+  importFirst(REV_A);
+  const c = shapes().find((s) => s.id === 'wall-6')!.coordinates as LineCoordinates;
+  execute('shape.update', { id: 'wall-6', updates: { coordinates: { ...c, x1: c.x1 + 50, x2: c.x2 + 50 } } });
+  const cut: IncomingPlan = { ...REV_B, walls: [...REV_B.walls.slice(0, 6), seg(4000, 0, 4000, 2500), seg(0, 2500, 4000, 2500), seg(4000, 2500, 4000, 4000)] };
+  const done = applyPlanRevision({ drawingId: 'vector-import-1', incoming: cut, importName: 'plan-rev-b.pdf', undoLabel: 'Ny version av ritningen' });
+  const atOld = shapes().filter((s) => s.type === 'wall' && r((s.coordinates as LineCoordinates).x1) === 4000 && r((s.coordinates as LineCoordinates).x2) === 4000);
+  assert.deepEqual(atOld, []);
+  assert.equal(done.added, 1);
+});
+
 test('"Skala om planen": rev A grows to rev B\'s size, and nothing reads as changed by hand', () => {
   reset();
   importFirst(REV_A);

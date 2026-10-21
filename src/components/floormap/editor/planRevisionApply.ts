@@ -214,6 +214,36 @@ const inside = (p: Pt, poly: Pt[]) => {
   return hit;
 };
 
+/** Where two lines cross, or null when they run (nearly) side by side. */
+function crossing(a: Pt, b: Pt, c: Pt, d: Pt): Pt | null {
+  const r = { x: b.x - a.x, y: b.y - a.y }, q = { x: d.x - c.x, y: d.y - c.y };
+  const den = r.x * q.y - r.y * q.x;
+  if (Math.abs(den) < 1e-9 * Math.hypot(r.x, r.y) * Math.hypot(q.x, q.y) + 1e-12) return null;
+  const t = ((c.x - a.x) * q.y - (c.y - a.y) * q.x) / den;
+  return { x: a.x + r.x * t, y: a.y + r.y * t };
+}
+
+/** Each end of `s` that stops on a wall as rev A drew it moves onto that wall where it stands now. */
+function seatOn(s: Seg, walls: { was: WallAs; now: LineCoordinates }[]): Seg {
+  const reachOf = (w: WallAs) => mmToWorld(w.thicknessMM / 2 + 20);
+  const end = (p: Pt, other: Pt): Pt => {
+    for (const { was, now } of walls) {
+      const dx = was.x2 - was.x1, dy = was.y2 - was.y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const along = ((p.x - was.x1) * dx + (p.y - was.y1) * dy) / len;
+      const across = Math.abs((p.x - was.x1) * dy - (p.y - was.y1) * dx) / len;
+      const reach = reachOf(was);
+      if (across > reach || along < -reach || along > len + reach) continue;
+      const at = crossing(other, p, { x: now.x1, y: now.y1 }, { x: now.x2, y: now.y2 });
+      if (at) return at;
+    }
+    return p;
+  };
+  const a = end({ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 });
+  const b = end({ x: s.x2, y: s.y2 }, { x: s.x1, y: s.y1 });
+  return { ...s, x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+}
+
 /** Carry out rev B on the plan, in one undo step. */
 export function applyPlanRevision(opts: ApplyRevisionOptions): RevisionResult {
   return transaction(opts.undoLabel, () => apply(opts));
@@ -266,6 +296,14 @@ function apply(opts: ApplyRevisionOptions): RevisionResult {
     });
   }
 
+  // A new wall rev B draws up to a wall the user moved meets that wall where it stands now, not where
+  // rev A drew it (blind review 21 okt: FÖRRÅD stopped at the old line, a 690 mm strip of floor beside it).
+  const kept = new Set(diff.walls.kept);
+  const handMoved = oldParts(shapes, opts.drawingId, planId).oldWalls.filter((w) => kept.has(w.id) && byId.has(w.id));
+  for (const n of [...diff.walls.added, ...diff.walls.moved.map((m) => m.n)]) {
+    diff.placed[n] = seatOn(diff.placed[n], handMoved.map((w) => ({ was: w.as, now: lineOf(byId.get(w.id)!) })));
+  }
+
   const touched = new Set<string>();
   const wallIdOf = new Map<number, string>(diff.hostOf);
   for (const { id, n } of diff.walls.moved) {
@@ -286,6 +324,12 @@ function apply(opts: ApplyRevisionOptions): RevisionResult {
     patches.push(makeUpdatePatch(wall, { metadata: { ...wall.metadata, ...tag, origin, readAs: diff.placed[n] } }));
   }
   for (const n of diff.walls.added) {
+    // The rest of a wall the user moved, cut where a new wall meets it: the user's wall already runs there.
+    const of = diff.split.pieceOf.get(n);
+    if (of && kept.has(of)) {
+      wallIdOf.set(n, of);
+      continue;
+    }
     const s = diff.placed[n];
     const railing = !!opts.incoming.walls[n].railing;
     const id = uuidv4();

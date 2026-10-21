@@ -255,7 +255,10 @@ export interface Outcomes {
   moved: Matched[];
   added: number[];
   removed: string[];
+  /** Changed by hand since rev A: stands as the user left it. */
   kept: string[];
+  /** Of those, the ones rev B would have moved or taken away: what the person is told stays. */
+  overruled: string[];
 }
 
 export interface RevisionDiff {
@@ -271,7 +274,7 @@ export interface RevisionDiff {
    * Rev A walls rev B only cut in two where a new wall meets them, and the rev B pieces that do
    * it: placed like any change, but said as nothing changed ("1 ny vägg", not "3 väggar ändras").
    */
-  split: { old: ReadonlySet<string>; pieces: ReadonlySet<number> };
+  split: { old: ReadonlySet<string>; pieces: ReadonlySet<number>; pieceOf: ReadonlyMap<number, string> };
 }
 
 const samePoint = (p: Pt, q: Pt, tol: number) => Math.hypot(p.x - q.x, p.y - q.y) <= tol;
@@ -291,7 +294,7 @@ export function diffPlanRevision(
   const takenO = new Set<number>(), takenN = new Set<number>();
   const tight = pairUp(O, N, wpm, false, takenO, takenN);
   const pairs = [...tight, ...pairUp(O, N, wpm, true, takenO, takenN)];
-  const walls: Outcomes = { same: [], moved: [], added: [], removed: [], kept: [] };
+  const walls: Outcomes = { same: [], moved: [], added: [], removed: [], kept: [], overruled: [] };
   const tol = SAME_MM * wpm;
   const flipped = new Set<number>();
   const hostOf = new Map<number, string>();
@@ -309,14 +312,16 @@ export function diffPlanRevision(
       Math.abs(was.as.thicknessMM - s.thicknessMM) <= SAME_MM &&
       samePoint({ x: was.as.x1, y: was.as.y1 }, { x: s.x1, y: s.y1 }, tol) &&
       samePoint({ x: was.as.x2, y: was.as.y2 }, { x: s.x2, y: s.y2 }, tol);
-    if (was.handEdited) walls.kept.push(was.id);
-    else (same ? walls.same : walls.moved).push({ id: was.id, n });
+    if (was.handEdited) {
+      walls.kept.push(was.id);
+      if (!same) walls.overruled.push(was.id);
+    } else (same ? walls.same : walls.moved).push({ id: was.id, n });
   }
   for (let n = 0; n < placed.length; n++) if (!takenN.has(n)) walls.added.push(n);
   const split = splitsOf(O, N, oldWalls, tight, walls.added, wpm);
 
   // Openings: each rev B opening to the rev A one nearest its middle, within half the wider.
-  const openings: Outcomes = { same: [], moved: [], added: [], removed: [], kept: [] };
+  const openings: Outcomes = { same: [], moved: [], added: [], removed: [], kept: [], overruled: [] };
   const middles = incomingOpenings.map((o) => {
     const s = placed[o.wall];
     // `t` runs along rev B's own wall, which may have been turned above.
@@ -337,8 +342,11 @@ export function diffPlanRevision(
     usedI.add(i);
     usedJ.add(j);
     const q = oldOpenings[j], o = incomingOpenings[i];
-    if (q.handEdited) openings.kept.push(q.id);
-    else if (d <= tol && Math.abs(q.widthMM - o.widthMM) <= SAME_MM && q.kind === o.kind) openings.same.push({ id: q.id, n: i });
+    const same = d <= tol && Math.abs(q.widthMM - o.widthMM) <= SAME_MM && q.kind === o.kind;
+    if (q.handEdited) {
+      openings.kept.push(q.id);
+      if (!same) openings.overruled.push(q.id);
+    } else if (d <= tol && Math.abs(q.widthMM - o.widthMM) <= SAME_MM && q.kind === o.kind) openings.same.push({ id: q.id, n: i });
     else openings.moved.push({ id: q.id, n: i });
   }
   incomingOpenings.forEach((_, i) => !usedI.has(i) && openings.added.push(i));
@@ -346,15 +354,21 @@ export function diffPlanRevision(
   const goingWalls = new Set<string>();
   oldWalls.forEach((w, o) => {
     if (takenO.has(o)) return;
-    if (w.handEdited) walls.kept.push(w.id);
-    else goingWalls.add(w.id);
+    if (w.handEdited) {
+      walls.kept.push(w.id);
+      walls.overruled.push(w.id);
+    } else goingWalls.add(w.id);
   });
   oldOpenings.forEach((q, j) => {
     if (usedJ.has(j)) return;
     if (q.handEdited) {
       openings.kept.push(q.id);
+      openings.overruled.push(q.id);
       // A door the user placed by hand keeps its wall: the wall goes only with what hangs on it.
-      if (goingWalls.delete(q.wallId)) walls.kept.push(q.wallId);
+      if (goingWalls.delete(q.wallId)) {
+        walls.kept.push(q.wallId);
+        walls.overruled.push(q.wallId);
+      }
     } else openings.removed.push(q.id);
   });
   walls.removed.push(...goingWalls);
@@ -364,6 +378,7 @@ export function diffPlanRevision(
 /** A rev A wall that rev B draws as two or more pieces end to end on its line, together as long as it. */
 function splitsOf(O: Info[], N: Info[], oldWalls: OldWall[], tight: Pair[], added: number[], wpm: number) {
   const old = new Set<string>(), pieces = new Set<number>();
+  const pieceOf = new Map<number, string>();
   const tol = 2 * SAME_MM * wpm;
   for (const { o, n } of tight) {
     const onLine = added.filter((m) => {
@@ -387,9 +402,12 @@ function splitsOf(O: Info[], N: Info[], oldWalls: OldWall[], tight: Pair[], adde
     });
     if (!covered || Math.abs(reach - O[o].len) > tol) continue;
     old.add(oldWalls[o].id);
-    for (const m of onLine) pieces.add(m);
+    for (const m of onLine) {
+      pieces.add(m);
+      pieceOf.set(m, oldWalls[o].id);
+    }
   }
-  return { old, pieces };
+  return { old, pieces, pieceOf };
 }
 
 /** Rev B's rooms that are no room of the plan's: neither holds the other's label point. Index into `incoming`. */
@@ -423,6 +441,6 @@ export function changeCounts(diff: RevisionDiff) {
     openingsMoved: openings.moved.length,
     openingsAdded: openings.added.length,
     openingsRemoved: openings.removed.length,
-    kept: walls.kept.length + openings.kept.length,
+    kept: walls.overruled.length + openings.overruled.length,
   };
 }
