@@ -1,0 +1,69 @@
+import { test, expect, type Page } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+/**
+ * The planner's three views, always visible: Plan · Vägg · 3D (Carl 2026-10-21).
+ * "Vägg" opens the selected room's first wall, the selected wall, or the wall
+ * last shown; with nothing to point at it says so and stays on the plan.
+ */
+test.use({ viewport: { width: 1400, height: 900 } });
+
+type Shape = { id: string; type: string; name?: string };
+const debug = (page: Page) => page.evaluate(() => (window.__rfEditorDebug as unknown as { getShapes: () => Shape[] }).getShapes());
+const select = (page: Page, ids: string[]) =>
+  page.evaluate((i) => (window.__rfEditorDebug as unknown as { select: (ids: string[]) => void }).select(i), ids);
+
+const wallView = (page: Page) => page.locator('[data-elevation-objects]');
+const pressed = (page: Page, id: string) => expect(page.getByTestId(id)).toHaveAttribute('aria-pressed', 'true');
+
+test('Vägg opens the selected room, the back arrow returns, and Vägg remembers the wall', async ({ page }) => {
+  await openDemoPlanner(page);
+  await expect(page.getByTestId('view-plan')).toContainText('Plan');
+  await expect(page.getByTestId('view-wall')).toContainText('Vägg');
+  await expect(page.getByTestId('view-3d')).toContainText('3D');
+  await pressed(page, 'view-plan');
+
+  const room = (await debug(page)).find((s) => s.type === 'room')!;
+  await select(page, [room.id]);
+  await page.getByTestId('view-wall').click();
+  await expect(wallView(page)).toBeVisible({ timeout: 10000 });
+  await pressed(page, 'view-wall');
+
+  // The wall view is its own full-screen sheet; its back arrow returns to the plan.
+  await wallView(page).getByRole('button', { name: 'Planritning', exact: true }).click();
+  await expect(wallView(page)).toHaveCount(0);
+  await pressed(page, 'view-plan');
+
+  // Nothing selected now: the wall last shown comes back.
+  await select(page, []);
+  await page.getByTestId('view-wall').click();
+  await expect(wallView(page)).toBeVisible({ timeout: 10000 });
+
+  await wallView(page).getByRole('button', { name: 'Planritning', exact: true }).click();
+  await expect(wallView(page)).toHaveCount(0);
+  await pressed(page, 'view-plan');
+
+  // 3D is one press away, and Plan returns from it.
+  await page.getByTestId('view-3d').click();
+  await pressed(page, 'view-3d');
+  await page.getByTestId('view-plan').click();
+  await pressed(page, 'view-plan');
+});
+
+test('Vägg with nothing selected and no wall shown yet stays on the plan and says what to do', async ({ page }) => {
+  await openDemoPlanner(page);
+  await select(page, []);
+  await page.getByTestId('view-wall').click();
+  await expect(page.getByText('Peka på ett rum eller en vägg i planen först')).toBeVisible();
+  await expect(wallView(page)).toHaveCount(0);
+  await pressed(page, 'view-plan');
+});
+
+test('Vägg on a selected wall opens that wall', async ({ page }) => {
+  await openDemoPlanner(page);
+  const wall = (await debug(page)).find((s) => s.type === 'wall')!;
+  await select(page, [wall.id]);
+  await page.getByTestId('view-wall').click();
+  await expect(wallView(page)).toBeVisible({ timeout: 10000 });
+  await pressed(page, 'view-wall');
+});
