@@ -63,9 +63,11 @@ touch-ritande på telefon, mm steg 5 (editorns interna enhet; parkerad med skäl
 - **D. Hemmet** (objectLibrary byggnadsdelar, ny grammatik, väggvy-prims, ny 3D-mesh): trappa rak + spiral enligt
   svensk ritkonvention med steg ur måtten, murstock, skåpkoder S/L/ST/SK/KS/TS, köksö kontrollerad.
 
-**Våg 2 (när våg 1 är mergad):** fasning befintligt/rivs/nytt · rundade hörn på knutpunkter (steg 2) · flermarkering
-skiva A–B (en panel för flera, bulkåtgärder) · golvsockel per rum · värd steg 3 (tak, kommod, spegel) · kalibrera om
-hela planen · golv och tak som ytor i alla tre vyer · 3D-grepp (skiva 3) · badkaret och andra lådor får form.
+**Våg 2 (klar 21 okt sent, tre agenter):** måtten är insidan · fasning befintligt/rivs/nytt (steg 1–4, 6) · 3D-grepp (skiva 3)
++ flermarkering i 3D (skiva D; A–C var redan klara). **Våg 2b (nästa):** Se över ritningen (`plan-review-after-tool-updates`)
+· sockeln under skåpet + rundade hörn steg 2 · fasningens rest + väggvyns vyväljare + 3D-resterna. Sedan: golvsockel per
+rum · värd steg 3 (tak, kommod, spegel) · kalibrera om hela planen · golv och tak som ytor i alla tre vyer · badkaret och
+andra lådor får form.
 
 **Våg 3:** ursprung på väggar/rum/öppningar (plan rev A → rev B) · ritningsmappen bygger tvillingen · skivans hål ritas ·
 gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, panna.

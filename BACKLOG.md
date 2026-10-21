@@ -13,6 +13,22 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: place-object-3d-outside-outer-wall-2026-10-21
+status: todo
+priority: P2
+tags: [spaceplanner, 3d, bugg, blind-granskning]
+created: 2026-10-21
+---
+## "Ställ in ett objekt" i 3D: ett klick på väggen lägger överskåpet utanför ytterväggen
+
+Blind granskning av 3D-greppen (21 okt): granskaren valde ett överskåp, klickade på väggen där det skulle hänga, och skåpet
+hamnade utanför ytterväggen (`3d/scene/PlaceObject3D.tsx`, våg 1). Strålen träffar väggens utsida; placeringen ska ta
+väggens INSIDA mot det rum kameran står i (eller rummet som `focusRoomId` pekar på), och ett väggmonterat objekt ska fästa
+mot den sidan med sin rygg. Vakt: e2e som ställer in ett överskåp mot en yttervägg i demot och läser att objektets
+centrum ligger innanför rummets kontur. Bilder `C-blind-06`/`C-blind-07` i Granskning/2026-10-21-vag-2/.
+👤 Klickar du på köksväggen i 3D hamnar skåpet på väggen inne i köket, inte på utsidan av huset.
+
+---
 id: plan-review-after-tool-updates-2026-10-21
 status: todo
 priority: P1
@@ -164,6 +180,14 @@ C köket och ljuset). Golden 47/47 efter varje merge. Lärdomar för våg 2: hö
 18 GB och last 30); egen Vite-cache per port (a0c49b7d) och egen unit-test-cache behövs (`scripts/unit-test.mjs` skriver
 till delad `node_modules/.cache/unit-tests`); agenter tappar briefen vid lång körning, så briefen ska finnas som fil i
 arbetsträdet. Våg 2 börjar med `dimensions-inside-not-centreline-2026-10-21`.
+**Våg 2 klar 21 okt sent (tre agenter, A måtten · B fasning · C 3D-grepp och flerval):** alla mergade, golden 47/47,
+enhetstester 601. Lärdomar som höll: tre agenter gav ingen minnestopp; briefen som fil i trädet, ingen tappade tråden;
+egen enhetstest-mapp per process. Nytt: flermarkering skiva A–C var redan klar sedan 12 okt (planen sa A–B), så C fick
+greppen. **Våg 2b (nästa, tre agenter):** `plan-review-after-tool-updates-2026-10-21` (Carls tvilling), sockeln under
+skåpet (Carls beslut 4) + rundade hörn steg 2 (samma område: grammatik/väggvy/reconciler, EN agent), fasningens rest
+(högerklick, ljusare befintligt, radnamn) + `elevation-view-shows-view-switch-2026-10-21` + 3D-resterna (fronthörn,
+granne stoppar, panel över scenen, `place-object-3d-outside-outer-wall-2026-10-21`).
+
 ---
 id: e2e-red-before-2026-10-21
 status: done
@@ -12427,7 +12451,7 @@ handfatet från badet och kylen läcker utanför kökets väggvy (elevation/), k
 
 ---
 id: planner-3d-edit-objects
-status: partial
+status: done
 priority: P2
 tags: [spaceplanner, 3d, pelare-basal, carl-request]
 created: 2026-10-12
@@ -12459,6 +12483,19 @@ inte. Laddningsrad "Bygger 3D-vyn…" (CW-F07). e2e `planner-3d` 3 test, unit 52
 namnet vid enkelklick?); krock vid flytt (kylen in i skåpraden tillåts, som i planen); ska en soffa söka närmaste vägg;
 golvzoner i två toner läses oklart i 3D. **Fynd:** `objectCaptureMargin` bör ta marginal som parameter; hjulzoomen mot
 pekaren bör verifieras (`CameraControls.zoomAt` läser R3F:s pointer); "Dubbelsän" kapas i biblioteket.
+**Skiva 3 KLAR 21 okt kväll (våg 2, agent C, mergad):** grepp bara på det markerade objektet, aldrig vid hover: platta vita
+rutor 8 px med 1 px gray-900-kant (drei Html i portal, så kameran aldrig får trycket), sidorna = bredd, framsidan vid golvet
+= djup (fristående även baksidan), ovansidans framkant = höjd, ruta under ett upphöjt objekt = höjd över golv. Måttet vid
+greppet under drag ("Bredd 900 mm", "1 700 mm över golvet"), steg om 50 mm (Cmd/Ctrl fritt), väggvyns kantsnäpp och stopp
+mot grannen, samma `objectSizeUpdates`/`shape.update` genom executorn, ett ångra-steg per drag. Klick visar namnet som
+liten etikett. Enhetstest `objectGrips3d` (11), e2e `planner-3d-edit`. **Godkända avvikelser:** höjdgreppet på ovansidans
+framkant (mitten är där man tar för att flytta); upphöjt objekt saknar djupgrepp (djupet i panelen); "upphöjt" = underkant
+över 0, inte bara väggmonterat. **Beslut på C:s frågor (omdömesmodellen):** rutan under flera markerade upphöjda objekt
+står kvar som enda flergrepp (det är Carls "höj alla överskåp"); ovansidans ruta höjer inte alla. Nästa omgång: sidogreppen
+flyttas till fronthörnen vid golvet (syns i dag genom fronten snett uppifrån); fristående objekt stoppas av grannen vid
+breddning som på väggen (granskaren läste krocken som trasig); sidopanelen ska ligga ÖVER 3D-vyn i stället för att knuffa
+scenen 160 px (nästa klick träffar väggen bakom). Eget kort: `place-object-3d-outside-outer-wall-2026-10-21`.
+
 ---
 id: planner-3d-wall-junction-flicker
 status: done
@@ -12882,7 +12919,7 @@ golv; L-rum med öppen sida) mot `wallGraph` + reconciler, före varje steg. e2e
 
 ---
 id: planner-multiselect-bulk-actions-all-views
-status: todo
+status: done
 priority: P2
 updated: 2026-10-12
 tags: [floorplanner, markering, väggvy, 3d, bulk, fran-test, pelare-basal, design-spikad]
@@ -12982,6 +13019,12 @@ steget bara ÄNDRADE markerade former (inget lagt till/raderat) — förut rensa
 fördela, ångra, prova kant i kant" krävde ny markering. Drag av flera i väggvyn och "matcha" utan att
 dra med bredd när väggen tar slut (ingen klämning mot väggens längd) är kvar. e2e `planner-arrange.spec.ts`.
 Kvar: D (3D, ihop med `planner-3d-edit-objects`).
+**Skiva D KLAR 21 okt kväll (våg 2, agent C, mergad):** Shift-klick i 3D skriver `selectedShapeIds` (delad markering med plan
+och väggvy), hårfin blå kontur 8 mm utanför lådan per markerat objekt. Högerklick i 3D (`3d/ObjectMenu3D.tsx`): Markera alla
+likadana i rummet/på planen (`similarShapeIds`), `ArrangeMenuItems` rakt av vid flera, Ändra mått/färg/typ eller "Ändra
+alla N på en gång" (flerpanelen), Radera; Delete och planens Alt-genvägar fungerar i 3D. Dubbelklick på ett av flera
+öppnar flerpanelen. Drag i ett av flera flyttar alla i samma gest (`utils/groupMove.ts`: objekt på vägg glider längs sin
+egen vägg lika långt). Hjälpraden i 3D säger vad som går: inget, ett, N markerade. Alla fyra skivor klara.
 
 ---
 id: vector-import-wall-junctions-messy
