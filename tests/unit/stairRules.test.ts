@@ -82,7 +82,17 @@ test('the wall view from the side: a sawtooth of the same 15 steps, climbing the
   assert.equal(Math.round(l[2]), 4050);
 });
 
-test('the wall view: a straight stair face on, and a spiral from any side, shows its risers', () => {
+test('the wall view: a straight stair face on shows its risers', () => {
   assert.equal(stairViewPrims(straight, { w: 1000, h: 2700 }, { faceOn: true, climbsRight: true }).length, 15);
-  assert.equal(stairViewPrims({ kind: 'stair', form: 'spiral' }, { w: 1400, h: 2700 }, { faceOn: false, climbsRight: true }).length, 15);
+});
+
+test('the wall view: a spiral is its post and its treads winding up, not a stack of equal boxes', () => {
+  const prims = stairViewPrims({ kind: 'stair', form: 'spiral' }, { w: 1400, h: 2700 }, { faceOn: false, climbsRight: true });
+  const treads = prims.slice(0, -1) as { x: number; w: number }[];
+  assert.equal(treads.length, 14, 'the same treads as the plan');
+  const post = prims[prims.length - 1] as { h: number; w: number };
+  assert.equal(post.h, 2700);
+  assert.equal(post.w, 150);
+  // Winding: the treads do not all sit at the same place across the view.
+  assert.ok(new Set(treads.map((t) => Math.round(t.x))).size > 4);
 });

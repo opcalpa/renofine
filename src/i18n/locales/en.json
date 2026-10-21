@@ -10131,6 +10131,7 @@
       "left": "Left",
       "right": "Right"
     },
-    "reverse": "Turn the stair round: up the other way"
+    "reverse": "Turn the stair round: up the other way",
+    "steepSpiral": "A spiral stair is tighter than a straight one by nature: its steps are deepest at the outer edge. A larger diameter under Size gives deeper steps."
   }
 }

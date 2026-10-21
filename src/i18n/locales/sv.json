@@ -10131,6 +10131,7 @@
       "left": "Vänster",
       "right": "Höger"
     },
-    "reverse": "Vänd trappan: uppåt åt andra hållet"
+    "reverse": "Vänd trappan: uppåt åt andra hållet",
+    "steepSpiral": "En spiraltrappa är trängre än en rak av naturen: stegen är djupast vid ytterkanten. En större diameter under Mått ger djupare steg."
   }
 }
