@@ -39,6 +39,7 @@ import { snapToWallFace } from '../geometry/wallFaceSnap';
 import { isWallFreeRoom } from '../geometry/roomGaps';
 import { trackHoverShape } from './hoverTarget';
 import { showWallDragHint, wallDragStart } from './wallDragHint';
+import { dragCornerRadius } from './cornerRadiusDrag';
 
 /** How close a hand-shaped room corner must come to a wall's inside to land on it. */
 const FACE_SNAP_MM = 250;
@@ -54,6 +55,8 @@ type DragMode =
   | { kind: 'junction'; at: Point; wallIds: string[] }
   /** One wall's end on its own, out of its corner (wall-end-grips-detach-to-t). */
   | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
+  /** The grip inside a corner: into the bend rounds it; a click opens the radius in Väggdetaljer. */
+  | { kind: 'corner-radius'; wallId: string; end: 'start' | 'end'; moved: boolean }
   /** One end of a door or window: its width, the other end (Shift: the middle) still. */
   | { kind: 'opening-end'; id: string; end: 'start' | 'end' }
   /** A corner of a room drawn without walls (room-boundaries-and-free-rooms step 4). */
@@ -227,6 +230,13 @@ export class SelectTool extends BaseTool {
       return;
     }
 
+    if (e.hitName?.startsWith('cornerradius:')) {
+      const [, wallId, end] = e.hitName.split(':');
+      this.drag = { kind: 'corner-radius', wallId, end: end === 'start' ? 'start' : 'end', moved: false };
+      beginGesture(i18n.t('wallCorner.undo', 'Runda hörn'));
+      return;
+    }
+
     if (e.hitName?.startsWith('openingend:')) {
       const [, id, end] = e.hitName.split(':');
       this.drag = { kind: 'opening-end', id, end: end === 'start' ? 'start' : 'end' };
@@ -337,6 +347,14 @@ export class SelectTool extends BaseTool {
 
     if (this.drag.kind === 'opening-end') {
       this.dragOpeningEnd(this.drag.id, this.drag.end, e);
+      return;
+    }
+
+    if (this.drag.kind === 'corner-radius') {
+      const zoom = useFloorMapStore.getState().viewState.zoom || 1;
+      if (!this.drag.moved && (!this.pressAt || Math.hypot(e.world.x - this.pressAt.x, e.world.y - this.pressAt.y) * zoom < 3)) return;
+      this.drag = { ...this.drag, moved: true };
+      dragCornerRadius(this.drag.wallId, this.drag.end, e.world, e.metaOrCtrl);
       return;
     }
 
@@ -715,8 +733,11 @@ export class SelectTool extends BaseTool {
       ui.setMarquee(null);
     }
 
+    if (this.drag.kind === 'corner-radius' && !this.drag.moved) ui.openWallCorner(this.drag.wallId, this.drag.end);
+
     if (
       this.drag.kind === 'move' ||
+      this.drag.kind === 'corner-radius' ||
       this.drag.kind === 'junction' ||
       this.drag.kind === 'wall-end' ||
       this.drag.kind === 'opening-end' ||

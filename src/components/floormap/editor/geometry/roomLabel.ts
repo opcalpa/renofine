@@ -6,6 +6,7 @@
  * in the corner of an L. The same box is what wall dimensions keep clear of, so a length is never
  * written across a room's name (blind review 390 px, 21 okt: "5 200 mm" over "Hall").
  */
+import { isOnBend } from './roundedCorners';
 import { pointInPolygon } from './pointInPolygon';
 
 type Point = { x: number; y: number };
@@ -43,9 +44,25 @@ export function partitionsIn(points: Point[], partitions: Segment[]): Segment[] 
   );
 }
 
+/** The polygon's centre of area (the mean of its points when it has none). */
+function areaCentroid(points: Point[]): Point {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i], q = points[(i + 1) % points.length];
+    const k = p.x * q.y - q.x * p.y;
+    a += k;
+    cx += (p.x + q.x) * k;
+    cy += (p.y + q.y) * k;
+  }
+  if (Math.abs(a) < 1e-9) return { x: points.reduce((s, p) => s + p.x, 0) / points.length, y: points.reduce((s, p) => s + p.y, 0) / points.length };
+  return { x: cx / (3 * a), y: cy / (3 * a) };
+}
+
 /** The point the name is centred on. */
 export function roomLabelAnchor(points: Point[], partitions: Segment[] = []): Point {
-  const middle = { x: points.reduce((s, p) => s + p.x, 0) / points.length, y: points.reduce((s, p) => s + p.y, 0) / points.length };
+  // A rounded corner's arc is many points: their mean would pull the name towards it, so such a
+  // room is weighed by its area instead (plain polygons keep the corners' mean they always had).
+  const middle = points.some((_, i) => isOnBend(points, i)) ? areaCentroid(points) : { x: points.reduce((s, p) => s + p.x, 0) / points.length, y: points.reduce((s, p) => s + p.y, 0) / points.length };
   if (points.length < 3) return middle;
   const inside = partitionsIn(points, partitions);
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y);

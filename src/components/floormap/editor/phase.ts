@@ -5,9 +5,10 @@
  * `existing`, so every plan drawn before this reads exactly as it did.
  *
  * The drawing language is the architect's, not colours: rivs is a dashed
- * outline with no fill, nytt is the wall body drawn darker (an object or an
- * opening a heavier line), befintligt is drawn as always. Only while the plan
- * has fasning switched on (Visning); off, nothing is dashed.
+ * outline with no fill, nytt is the wall body drawn black (an object or an
+ * opening a heavier line), befintligt is drawn light grey, as the trade draws
+ * what stays. Only while the plan has fasning switched on (Visning); off,
+ * everything is drawn as always.
  */
 
 import type { FloorMapShape } from '../types';
@@ -83,8 +84,16 @@ export const PHASE_STYLE = {
   demolishLinePx: 1.1,
   /** Rivs: the grey hatch inside a wall that goes, this far apart. */
   demolishHatchPx: 5,
-  /** Nytt: the wall body darker than the existing #4b5563. */
+  /** Nytt: the wall body nearly black. */
   newWallFill: '#1f2328',
+  /** Befintligt while fasning is shown: a grey body with a grey edge, so black reads as new at once. */
+  existingWallFill: '#b8bdc5',
+  existingWallEdge: '#6b7280',
+  /** Befintligt doors, windows and their swings while fasning is shown. */
+  existingInk: '#6b7280',
+  /** Nytt on a glass wall or a partition: its hairlines this dark and heavy; a partition's body this grey. */
+  newHairlinePx: 1.2,
+  newPartitionFill: '#6b7280',
   /** Nytt: an object's or an opening's lines this much heavier. */
   newLineScale: 1.6,
 } as const;

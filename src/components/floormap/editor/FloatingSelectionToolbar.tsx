@@ -70,6 +70,7 @@ import { RoomFinishInput } from './RoomFinishInput';
 import { RoomGapAction } from './RoomGapAction';
 import { MergeRoomsAction } from './MergeRoomsAction';
 import { SelectionDetailsButton } from './SelectionDetailsButton';
+import { PhaseToggles } from './PhaseQuickActions';
 import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
 
 /**
@@ -883,6 +884,8 @@ export const FloatingSelectionToolbar = () => {
           {t('floormap.selection.wallRun', 'Hela väggen')}
         </button>
       )}
+
+      {wallsOnly && <PhaseToggles shapes={selected} />}
 
       {singleWall && wallRoom && (
         <>

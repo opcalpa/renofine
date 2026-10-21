@@ -25,6 +25,8 @@ import { runFaces, type DimensionReference } from '../geometry/faceLength';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { PHASE_STYLE, shownPhase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
+import { openingPlacement } from '../geometry/openingGeometry';
+import { CORNER_GRIP_GAP_PX, wallCornerTargets } from '../geometry/wallCornerTargets';
 
 interface WallsLayerProps {
   shapes: FloorMapShape[];
@@ -79,14 +81,33 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   const phaseOfWall = (id: string) => (lineOnly.has(id) ? 'existing' : shownPhase(wallById.get(id)!, phasing));
   // Drawn first, so a wall or glass it meets covers the joint.
   const order = (id: string) => (lineOnly.has(id) ? 2 : isGlassWall(wallById.get(id)) || isPartition(wallById.get(id)) ? 1 : 0);
-  const railingStrokes = railingLines(
-    railings.map((r) => {
-      const c = r.coordinates as LineCoordinates;
-      return { id: r.id, a: { x: c.x1, y: c.y1 }, b: { x: c.x2, y: c.y2 }, thickness: mmToWorld(r.thicknessMM ?? RAILING_THICKNESS_MM) };
-    }),
-    (id, end) => graph.junctionByWallEnd.get(`${id}:${end}`),
-    mmToWorld(RAILING_CORNER_RADIUS_MM)
-  );
+  // A railing torn out is its own run, drawn dashed.
+  const railingDemolished = (r: FloorMapShape) => shownPhase(r, phasing) === 'demolish';
+  const railingStrokesOf = (set: FloorMapShape[]) =>
+    railingLines(
+      set.map((r) => {
+        const c = r.coordinates as LineCoordinates;
+        return { id: r.id, a: { x: c.x1, y: c.y1 }, b: { x: c.x2, y: c.y2 }, thickness: mmToWorld(r.thicknessMM ?? RAILING_THICKNESS_MM) };
+      }),
+      (id, end) => graph.junctionByWallEnd.get(`${id}:${end}`),
+      mmToWorld(RAILING_CORNER_RADIUS_MM)
+    );
+  const railingStrokes = [
+    ...railingStrokesOf(railings.filter((r) => !railingDemolished(r))).map((line) => ({ ...line, demolish: false })),
+    ...railingStrokesOf(railings.filter(railingDemolished)).map((line) => ({ ...line, demolish: true })),
+  ];
+  // The holes doors and passages make in a torn-out wall (its hatch leaves them open).
+  const openingGaps = new Map<string, { x: number; y: number }[][]>();
+  if (phasing) {
+    for (const o of shapes) {
+      const host = o.type === 'opening' && o.parentWallId ? wallById.get(o.parentWallId) : undefined;
+      if (!host || phaseOfWall(host.id) !== 'demolish') continue;
+      const rect = openingPlacement(o, host)?.rect;
+      if (rect) openingGaps.set(host.id, [...(openingGaps.get(host.id) ?? []), rect]);
+    }
+  }
+  // Befintligt is drawn light while fasning is shown, so new (black) and rivs (dashed) read at once.
+  const lightExisting = (id: string) => phasing && !lineOnly.has(id) && phaseOfWall(id) === 'existing';
 
   return (
     <>
@@ -100,7 +121,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             key={`edge-${outline.wallId}`}
             points={outline.points.flatMap((p) => [p.x, p.y])}
             closed
-            stroke="#1f2937"
+            stroke={lightExisting(outline.wallId) ? PHASE_STYLE.existingWallEdge : '#1f2937'}
             strokeWidth={2 / zoom}
             listening={false}
             perfectDrawEnabled={false}
@@ -158,16 +179,18 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
               />
             );
           }
-          const body = phase === 'new' && !glass && !partition ? PHASE_STYLE.newWallFill : '#4b5563';
+          const light = lightExisting(outline.wallId);
+          const body = phase === 'new' ? PHASE_STYLE.newWallFill : light ? PHASE_STYLE.existingWallFill : '#4b5563';
+          const partitionFill = phase === 'new' ? PHASE_STYLE.newPartitionFill : light ? '#e5e7eb' : '#d1d5db';
           return (
             <Line
               key={outline.wallId}
               name={outline.wallId}
               points={outline.points.flatMap((p) => [p.x, p.y])}
               closed
-              fill={glass ? GLASS_TINT : partition ? '#d1d5db' : body}
+              fill={glass ? GLASS_TINT : partition ? partitionFill : body}
               // Seals the anti-aliased hairline where two mitred fills meet.
-              stroke={glass ? GLASS_TINT : body}
+              stroke={glass ? GLASS_TINT : partition ? partitionFill : body}
               strokeWidth={(partition ? 1 : 0.6) / zoom}
               perfectDrawEnabled={false}
             />
@@ -181,8 +204,8 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             <Line
               key={`glass-${wall.id}`}
               points={[c.x1, c.y1, c.x2, c.y2]}
-              stroke="#1f2937"
-              strokeWidth={0.6 / zoom}
+              stroke={lightExisting(wall.id) ? PHASE_STYLE.existingWallEdge : '#1f2937'}
+              strokeWidth={(phaseOfWall(wall.id) === 'new' ? PHASE_STYLE.newHairlinePx : 0.6) / zoom}
               listening={false}
               perfectDrawEnabled={false}
             />
@@ -207,7 +230,12 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
                 c.beginPath();
                 outline.points.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
                 c.closePath();
-                c.clip();
+                // Not across its doors and passages: the gap stays a gap.
+                for (const gap of openingGaps.get(outline.wallId) ?? []) {
+                  gap.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
+                  c.closePath();
+                }
+                c.clip('evenodd');
                 c.beginPath();
                 for (let d = x0 - (y1 - y0); d < x1; d += step) {
                   c.moveTo(d, y1);
@@ -250,10 +278,12 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
       {railingStrokes.map((line, i) => (
         <Line
           key={`railing-${i}`}
+          name={line.demolish ? 'railing-demolish' : undefined}
           points={line.points.flatMap((p) => [p.x, p.y])}
           closed={line.closed}
-          stroke={OBJECT_STYLE.hiddenInk}
-          strokeWidth={OBJECT_STYLE.linePx.hair / zoom}
+          stroke={line.demolish ? PHASE_STYLE.demolishInk : OBJECT_STYLE.hiddenInk}
+          strokeWidth={(line.demolish ? PHASE_STYLE.demolishLinePx : OBJECT_STYLE.linePx.hair) / zoom}
+          dash={line.demolish ? PHASE_STYLE.demolishDashPx.map((v) => v / zoom) : undefined}
           listening={false}
           perfectDrawEnabled={false}
         />
@@ -310,6 +340,47 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             );
           });
         })()}
+
+      {/* Rundat hörn: a small grip just inside each corner of a single selected wall, where
+          exactly one other wall meets it. Drag it into the bend to round the corner; a click
+          opens the radius in Väggdetaljer. */}
+      {selectedIds.length === 1 &&
+        wallById.has(selectedIds[0]) &&
+        wallCornerTargets(shapes, planId, selectedIds[0]).map((c) => {
+          const d = c.insideReach + CORNER_GRIP_GAP_PX / zoom;
+          return (
+            <Rect
+              key={`cornergrip-${c.end}`}
+              name={`cornerradius:${selectedIds[0]}:${c.end}`}
+              x={c.at.x + c.bisector.x * d}
+              y={c.at.y + c.bisector.y * d}
+              width={8 / zoom}
+              height={8 / zoom}
+              offsetX={4 / zoom}
+              offsetY={4 / zoom}
+              rotation={45}
+              fill={c.radiusMM > 0 ? '#2563eb' : '#ffffff'}
+              stroke="#2563eb"
+              strokeWidth={1.5 / zoom}
+              hitStrokeWidth={8 / zoom}
+              perfectDrawEnabled={false}
+              onMouseEnter={(ev) => {
+                const container = ev.target.getStage()?.container();
+                if (!container) return;
+                container.style.cursor = 'move';
+                container.title = c.radiusMM > 0
+                  ? t('wallCorner.gripHintRound', 'Rundat hörn {{mm}} mm. Dra för att ändra, klicka för att skriva måttet', { mm: c.radiusMM.toLocaleString('sv-SE') })
+                  : t('wallCorner.gripHint', 'Dra in i hörnet för att runda det, klicka för att skriva måttet');
+              }}
+              onMouseLeave={(ev) => {
+                const container = ev.target.getStage()?.container();
+                if (!container) return;
+                container.style.cursor = '';
+                container.title = '';
+              }}
+            />
+          );
+        })}
 
       {/* A plus beyond each FREE end of a single selected wall: click to draw on
           from there. Outside the end, so it never sits on the end grip (inside)

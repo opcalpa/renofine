@@ -75,6 +75,8 @@ function touchesWalls(patches: Patch[], shapes: FloorMapShape[]): boolean {
         (wallIds.has(p.id) && (p.after.coordinates !== undefined || p.after.thicknessMM !== undefined)) ||
         // A wall made a partition (or a wall again) opens or closes the loops either side of it.
         (wallIds.has(p.id) && p.after.metadata !== undefined && (p.before.metadata?.wallKind === 'partition') !== (p.after.metadata?.wallKind === 'partition')) ||
+        // A rounded corner: the room's floor follows the bend.
+        (wallIds.has(p.id) && p.after.metadata !== undefined && JSON.stringify(p.before.metadata?.cornerRadiiMM ?? null) !== JSON.stringify(p.after.metadata?.cornerRadiiMM ?? null)) ||
         // A room told to follow its walls again (or to stop) is fitted to them now.
         (p.after.metadata !== undefined && !!p.before.metadata?.manualShape !== !!p.after.metadata?.manualShape)
       : p.shape.type === 'wall'

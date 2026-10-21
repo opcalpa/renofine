@@ -21,7 +21,15 @@ const Swatch = ({ phase }: { phase: Phase }) => (
         <rect x="0.75" y="2.75" width="30.5" height="6.5" fill="none" stroke={PHASE_STYLE.demolishInk} strokeWidth="1" strokeDasharray={PHASE_STYLE.demolishDashPx.join(' ')} />
       </>
     ) : (
-      <rect x="0" y="2" width="32" height="8" fill={phase === 'new' ? PHASE_STYLE.newWallFill : '#4b5563'} />
+      <rect
+        x="0.5"
+        y="2.5"
+        width="31"
+        height="7"
+        fill={phase === 'new' ? PHASE_STYLE.newWallFill : PHASE_STYLE.existingWallFill}
+        stroke={phase === 'new' ? PHASE_STYLE.newWallFill : PHASE_STYLE.existingWallEdge}
+        strokeWidth="1"
+      />
     )}
   </svg>
 );
@@ -36,7 +44,7 @@ export function usePhaseLegend(): ReactNode {
   if (!phasing || !used) return null;
 
   const rows: { phase: Phase; label: string; hint: string }[] = [
-    { phase: 'existing', label: t('phase.existing', 'Befintligt'), hint: t('phase.legendExisting', 'står kvar') },
+    { phase: 'existing', label: t('phase.existing', 'Befintligt'), hint: t('phase.legendExisting', 'grått: står kvar') },
     { phase: 'demolish', label: t('phase.demolish', 'Rivs'), hint: t('phase.legendDemolish', 'streckat: tas bort') },
     { phase: 'new', label: t('phase.new', 'Nytt'), hint: t('phase.legendNew', 'svart: byggs nytt') },
   ];

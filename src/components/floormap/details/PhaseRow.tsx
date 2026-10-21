@@ -6,12 +6,9 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import type { FloorMapShape } from '../types';
-import { execute } from '../editor/core/commands';
-import { commonPhase, isPhaseable, phaseUpdates, type Phase } from '../editor/phase';
-import { isPhasingOn, setPlanPhasing } from '../editor/phaseState';
-import { useFloorMapStore } from '../store';
+import { commonPhase, isPhaseable, PHASE_STYLE, type Phase } from '../editor/phase';
+import { applyPhase } from '../editor/phaseAction';
 import { Choice, Row } from './panelParts';
 
 const LABEL: Record<Phase, { key: string; fallback: string }> = {
@@ -28,7 +25,7 @@ const HINT: Record<Phase, { key: string; fallback: string }> = {
 
 /** A small picture of the line itself, in the row's swatch spot. */
 const SWATCH: Record<Phase, string> = {
-  existing: '#4b5563',
+  existing: PHASE_STYLE.existingWallFill,
   demolish: 'repeating-linear-gradient(90deg, #1f2328 0 4px, transparent 4px 7px) center / 100% 2px no-repeat, #ffffff',
   new: '#1f2328',
 };
@@ -52,25 +49,12 @@ export function PhaseRow({
   if (phaseable.length === 0) return null;
   const current = commonPhase(phaseable);
 
-  const pick = (phase: Phase) => {
-    const ids = new Set(phaseable.map((s) => s.id));
-    const fresh = useFloorMapStore.getState().shapes.filter((s) => ids.has(s.id));
-    execute('shapes.update', {
-      label: t('phase.undo', 'Ändra fas'),
-      changes: fresh.map((s) => ({ id: s.id, updates: phaseUpdates(s, phase) })),
-    });
-    if (phase !== 'existing' && !isPhasingOn()) {
-      setPlanPhasing(true);
-      toast.success(t('phase.switchedOn', 'Ritningen visar nu vad som rivs och vad som är nytt'), {
-        description: t('phase.switchedOnHint', 'Stäng av under Visning för att se allt som vanligt.'),
-      });
-    }
-  };
+  const pick = (phase: Phase) => applyPhase(phaseable, phase);
 
   return (
     <Row
       id="phase"
-      label={t('phase.row', 'Fas')}
+      label={t('phase.row', 'Befintligt, rivs eller nytt')}
       value={
         current === 'existing' && hostDemolished
           ? t('phase.withWall', 'Rivs med väggen')

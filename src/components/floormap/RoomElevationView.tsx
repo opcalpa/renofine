@@ -54,6 +54,7 @@ import { keepsDoors } from './editor/objects/cabinetDefaults';
 import { hostCutouts } from './editor/objects/objectHost';
 import { fitIntoHousing } from './editor/objects/housing';
 import { isUnifiedObjectShape, objectColor, objectGrammarContext, objectTint, worldFromWallRelative } from './editor/objects/objectModel';
+import { PlannerViewSwitch } from './PlannerViewSwitch';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { objectChains } from './elevation/objectChains';
@@ -1981,7 +1982,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       data-wall-direction={currentSegment?.direction}
     >
       {/* Header */}
-      <div className="bg-white border-b shadow-sm px-4 py-3 flex items-center justify-between">
+      <div className="bg-white border-b shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {/* Breadcrumb: ← Planritning · Rum · Vägg n/N */}
           <Button variant="ghost" size="sm" onClick={onClose} className="gap-1.5 text-gray-600">
@@ -2077,6 +2078,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             <Save className={cn("h-4 w-4", isSaving && "animate-pulse")} />
           </Button>
         </div>
+        {/* Plan · Vägg · 3D, as in the planner's top bar: on to 3D from here. */}
+        <PlannerViewSwitch roomShapeId={room?.id} wallId={currentSegment?.wall?.id} testIdPrefix="elevation-" />
       </div>
 
 

@@ -18,7 +18,11 @@ const SEGMENTS_PER_QUARTER = 8;
  * sharp). A radius larger than the corner's two edges allow is shrunk to fit,
  * sharing an edge fairly with the neighbour's own radius.
  */
-export function roundPolygon(points: Pt[], radii: ReadonlyArray<number | null | undefined> | null | undefined): Pt[] {
+export function roundPolygon(
+  points: Pt[],
+  radii: ReadonlyArray<number | null | undefined> | null | undefined,
+  segmentsPerQuarter = SEGMENTS_PER_QUARTER,
+): Pt[] {
   const n = points.length;
   if (!radii || n < 3 || !radii.some((r) => (r ?? 0) > 0)) return points;
   const out: Pt[] = [];
@@ -68,13 +72,28 @@ export function roundPolygon(points: Pt[], radii: ReadonlyArray<number | null | 
     let sweep = a1 - a0;
     while (sweep > Math.PI) sweep -= 2 * Math.PI;
     while (sweep < -Math.PI) sweep += 2 * Math.PI;
-    const steps = Math.max(2, Math.ceil((Math.abs(sweep) / (Math.PI / 2)) * SEGMENTS_PER_QUARTER));
+    const steps = Math.max(2, Math.ceil((Math.abs(sweep) / (Math.PI / 2)) * segmentsPerQuarter));
     for (let k = 0; k <= steps; k++) {
       const t = a0 + (sweep * k) / steps;
       out.push({ x: c.x + Math.cos(t) * radius, y: c.y + Math.sin(t) * radius });
     }
   }
   return out;
+}
+
+/**
+ * Whether point i lies on a flattened arc rather than at a corner: the outline
+ * turns less than 20° there. A room that follows a rounded wall corner carries
+ * such points; they are no corners to grip or to weigh the middle by.
+ */
+export function isOnBend(points: Pt[], i: number): boolean {
+  const n = points.length;
+  if (n < 3) return false;
+  const a = points[(i - 1 + n) % n], p = points[i], b = points[(i + 1) % n];
+  const t1 = Math.atan2(p.y - a.y, p.x - a.x), t2 = Math.atan2(b.y - p.y, b.x - p.x);
+  let turn = Math.abs(t2 - t1);
+  if (turn > Math.PI) turn = 2 * Math.PI - turn;
+  return turn < (20 * Math.PI) / 180;
 }
 
 /** Whether any corner is rounded. */

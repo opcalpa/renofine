@@ -9,8 +9,10 @@ import React from 'react';
 import { Circle } from 'react-konva';
 import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import { isWallFreeRoom } from '../geometry/roomGaps';
+import { isOnBend } from '../geometry/roundedCorners';
 
 const SELECT_COLOR = '#2563eb';
+
 
 interface Props {
   shapes: FloorMapShape[];
@@ -31,7 +33,8 @@ export const RoomVertexGrips: React.FC<Props> = ({ shapes, planId, selectedIds, 
       {rooms.flatMap((room) => {
         const free = isWallFreeRoom(room, shapes, planId);
         if (!free && !one) return [];
-        return ((room.coordinates as PolygonCoordinates)?.points ?? []).map((p, i) => (
+        const points = (room.coordinates as PolygonCoordinates)?.points ?? [];
+        return points.map((p, i) => (!free && isOnBend(points, i) ? null : (
           <Circle
             key={`${room.id}:v${i}`}
             name={`roomvertex:${room.id}:${i}`}
@@ -45,7 +48,7 @@ export const RoomVertexGrips: React.FC<Props> = ({ shapes, planId, selectedIds, 
             hitStrokeWidth={8 / zoom}
             perfectDrawEnabled={false}
           />
-        ));
+        )));
       })}
     </>
   );

@@ -62,8 +62,13 @@ const wallTarget = (remembered: WallTarget | null): WallTarget | null => {
   return null;
 };
 
-/** The planner's three views, always visible: Plan · Vägg · 3D. */
-export const PlannerViewSwitch = () => {
+/**
+ * The planner's three views, always visible: Plan · Vägg · 3D. From the wall
+ * view, `roomShapeId` and `wallId` are the room and the wall you were looking
+ * at: 3D opens framed on the room with that wall marked, and the plan comes
+ * back with the wall marked (the room when the page has no wall).
+ */
+export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { roomShapeId?: string; wallId?: string; testIdPrefix?: string } = {}) => {
   const { t } = useTranslation();
   const viewMode = useFloorMapStore((s) => s.viewMode);
   const setViewMode = useFloorMapStore((s) => s.setViewMode);
@@ -92,10 +97,23 @@ export const PlannerViewSwitch = () => {
     useEditorUiStore.getState().setElevationRequest(target);
   };
 
+  // Leaving the wall view: what you looked at stays marked where you go.
+  const markLookedAt = () => {
+    const target = wallId ?? roomShapeId;
+    if (target && useFloorMapStore.getState().shapes.some((s) => s.id === target)) useFloorMapStore.getState().setSelectedShapeIds([target]);
+  };
+
   const views: { mode: ViewMode; icon: LucideIcon; label: string; hint: string; testId: string; onClick: () => void }[] = [
-    { mode: "floor", icon: MapIcon, label: t("floormap.viewPlan"), hint: t("floormap.viewPlanHint"), testId: "view-plan", onClick: () => setViewMode("floor") },
+    { mode: "floor", icon: MapIcon, label: t("floormap.viewPlan"), hint: t("floormap.viewPlanHint"), testId: "view-plan", onClick: () => {
+      markLookedAt();
+      setViewMode("floor");
+    } },
     { mode: "elevation", icon: PanelTop, label: t("floormap.viewWall"), hint: t("floormap.viewWallHint"), testId: "view-wall", onClick: openWall },
-    { mode: "3d", icon: Box, label: "3D", hint: t("floormap.view3dHint"), testId: "view-3d", onClick: () => setViewMode("3d") },
+    { mode: "3d", icon: Box, label: "3D", hint: t("floormap.view3dHint"), testId: "view-3d", onClick: () => {
+      if (roomShapeId && viewMode !== "3d") useEditorUiStore.getState().setFocusRoomId(roomShapeId);
+      markLookedAt();
+      setViewMode("3d");
+    } },
   ];
 
   return (
@@ -112,7 +130,7 @@ export const PlannerViewSwitch = () => {
             "h-8 px-1.5 md:px-3 text-xs",
             viewMode === mode ? "bg-background text-foreground ring-1 ring-border hover:bg-background" : "text-muted-foreground"
           )}
-          data-testid={testId}
+          data-testid={testIdPrefix + testId}
           aria-pressed={viewMode === mode}
           aria-label={label}
           title={hint}
