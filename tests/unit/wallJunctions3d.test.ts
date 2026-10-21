@@ -40,6 +40,19 @@ test('L: the longer wall runs on to the corner’s outside, the shorter stops at
   near(shifts.get('short')!.start, 100); // half the long wall's thickness, inward
 });
 
+test('L: the end face filling the corner is painted like the outside face it continues, so no seam shows', () => {
+  const shape = (w: JunctionWall, sides?: FloorMapShape['sides']) =>
+    ({ id: w.id, type: 'wall', coordinates: { x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2 }, thicknessMM: w.thickness, heightMM: 2400, sides }) as FloorMapShape;
+  const long = wall('long', 0, 0, 5000, 0);
+  const short = wall('short', 0, 0, 0, 3000);
+  // short's normal side (front) points to −x: the outside of this corner.
+  assert.deepEqual(wallEndShifts([long, short]).get('long')!.startFace, { wallId: 'short', side: 'front' });
+  const data = buildWallRenderData([shape(long), shape(short, { front: { color: '#aabbcc' } } as FloorMapShape['sides'])], [], []);
+  assert.equal(data.get('long')!.startCap, '#aabbcc');
+  assert.equal(data.get('long')!.endCap, undefined);
+  assert.equal(data.get('short')!.startCap, undefined);
+});
+
 test('L: equal lengths are settled the same way from both walls', () => {
   const a = wall('a', 0, 0, 3000, 0);
   const b = wall('b', 0, 0, 0, 3000);

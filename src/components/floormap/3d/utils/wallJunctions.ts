@@ -32,10 +32,19 @@ export interface JunctionWall {
   thickness: number;
 }
 
+/** A run-on end lies in the plane of this face of the wall it fills the corner of. */
+export interface CornerFace {
+  wallId: string;
+  side: 'front' | 'back';
+}
+
 /** How far each end moves inward (positive = shorter, negative = longer). */
 export interface WallEndShift {
   start: number;
   end: number;
+  /** Where an end runs on to a corner's outside: the face its end face continues, so it is painted alike. */
+  startFace?: CornerFace;
+  endFace?: CornerFace;
 }
 
 /** Below this sine of the angle between two walls they run in a line. */
@@ -93,6 +102,11 @@ function trimTo(f: Frame, end: Point, inward: Point, o: Frame): number {
   return Math.max(0, Math.min(...corners.map((c) => (face - across(c, o)) / cos)));
 }
 
+/** Which face of `o` an end running outward along `inward` reaches: the side away from the wall. */
+function farSide(inward: Point, o: Frame): 'front' | 'back' {
+  return dot(inward, o.n) < 0 ? 'front' : 'back';
+}
+
 /** How far outward from `end` the centre line runs to `o`'s far face (the outside of the corner). */
 function extendTo(end: Point, inward: Point, o: Frame): number {
   const cos = dot(inward, o.n);
@@ -117,15 +131,22 @@ export function wallEndShifts(walls: JunctionWall[]): Map<string, WallEndShift> 
       if (continuesStraight(f, end, frames)) continue;
       let trim = 0;
       let extend = 0;
+      let face: CornerFace | undefined;
       for (const o of frames) {
         if (o === f || parallel(f, o) || !insideBody(end, o)) continue;
         // An L: one of o's ends lies in this junction too, and o does not run on past it.
         const oEnd = [o.a, o.b].find((p) => dist(p, end) < f.half + o.half + TOUCH && insideBody(p, f));
         const corner = !!oEnd && !continuesStraight(o, oEnd, frames);
-        if (corner && keeps(f, o)) extend = Math.max(extend, extendTo(end, inward, o));
-        else trim = Math.max(trim, trimTo(f, end, inward, o));
+        if (corner && keeps(f, o)) {
+          const d = extendTo(end, inward, o);
+          if (d > extend) {
+            extend = d;
+            face = { wallId: o.wall.id, side: farSide(inward, o) };
+          }
+        } else trim = Math.max(trim, trimTo(f, end, inward, o));
       }
       shift[which] = trim > 0 ? trim : -extend;
+      if (trim <= 0 && extend > 0 && face) shift[which === 'start' ? 'startFace' : 'endFace'] = face;
     }
     // Never trimmed away: a wall shorter than its junctions keeps its own length.
     if (shift.start + shift.end >= f.length - 1) continue;

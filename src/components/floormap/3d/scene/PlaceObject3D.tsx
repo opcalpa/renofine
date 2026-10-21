@@ -1,8 +1,8 @@
 /**
  * Placing an object from the library in 3D: the object's outline follows the
  * pointer over the floor, a click sets it down there. Same pipeline as the
- * plan (computeObjectPlacement → placeObjectWithLinkage): the wall snap that
- * turns a cabinet's back to the wall, the room link, one undo step.
+ * plan (its snap steps, then placeObjectWithLinkage): the wall snap that turns
+ * a cabinet's back to the wall, the room link, one undo step.
  *
  * The camera still turns while placing (a press that moves is a look around,
  * not a placement). A drop from the library dragged onto the view uses the
@@ -15,8 +15,10 @@ import { useThree } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import { useFloorMapStore } from '../../store';
 import { getUnifiedObjectById } from '../../objectLibrary';
-import { worldPerMm } from '../../editor/core/units';
-import { computeObjectPlacement, placeObjectWithLinkage } from '../../editor/objects/placeObject';
+import { mmToWorld, worldPerMm } from '../../editor/core/units';
+import { placeObjectWithLinkage, type ObjectPlacement } from '../../editor/objects/placeObject';
+import { trySnapObjectToWall, worldFromWallRelative } from '../../editor/objects/objectModel';
+import { snapAlongWall } from '../../editor/objects/objectSnap';
 import { CLICK_SLOP_PX, sceneGesture, swallowClick } from './clickSlop';
 
 const GHOST_INK = '#2563eb';
@@ -24,9 +26,37 @@ const GHOST_INK = '#2563eb';
 /** Where on the floor (y = 0) a screen point lies, in plan world units. */
 export type FloorPick = (clientX: number, clientY: number) => { x: number; y: number } | null;
 
+/** A cabinet's back this close to a wall face goes onto the wall; further out it stands where clicked. */
+const CAPTURE_MM = 150;
+/** Out in the room it still turns square to the nearest wall within this reach. */
+const PARALLEL_REACH_MM = 6000;
+const EDGE_SNAP_MM = 60;
+
+/**
+ * The plan's placement steps (wall snap, flush to the next unit, square to the
+ * room) with the capture in millimetres: the plan's own margin is in screen
+ * pixels at the plan's zoom, which says nothing about a click in 3D and pulled
+ * a sofa clicked mid-floor onto a wall metres away.
+ */
+export function placementIn3D(definitionId: string, world: { x: number; y: number }): ObjectPlacement | null {
+  const def = getUnifiedObjectById(definitionId);
+  if (!def) return null;
+  const { shapes, currentPlanId } = useFloorMapStore.getState();
+  const snapped = trySnapObjectToWall(def, world, shapes, currentPlanId, mmToWorld(CAPTURE_MM));
+  if (snapped) {
+    const start = snapAlongWall('', snapped.wallRelative, shapes, EDGE_SNAP_MM);
+    const wall = shapes.find((s) => s.id === snapped.wallRelative.wallId);
+    const rel = { ...snapped.wallRelative, distanceFromWallStart: start };
+    const at = wall && start !== snapped.wallRelative.distanceFromWallStart ? worldFromWallRelative(rel, wall) : null;
+    return at ? { center: at.center, rotation: at.rotation, wallRelative: rel } : snapped;
+  }
+  const square = trySnapObjectToWall(def, world, shapes, currentPlanId, mmToWorld(PARALLEL_REACH_MM));
+  return { center: world, rotation: square?.rotation ?? 0, wallRelative: null };
+}
+
 /** Place `definitionId` at a plan world point; returns the new shape's id. */
 export function placeAt(definitionId: string, world: { x: number; y: number }): string | null {
-  const placement = computeObjectPlacement(definitionId, world);
+  const placement = placementIn3D(definitionId, world);
   const shape = placement ? placeObjectWithLinkage(definitionId, placement) : null;
   if (shape) useFloorMapStore.getState().setSelectedShapeId(shape.id);
   return shape?.id ?? null;
@@ -71,7 +101,7 @@ export function PlaceObject3D({ definitionId, onPlaced, pickRef }: PlaceObject3D
       const ghost = ghostRef.current;
       if (!ghost) return;
       const world = pick(clientX, clientY);
-      const placement = world ? computeObjectPlacement(def.id, world) : null;
+      const placement = world ? placementIn3D(def.id, world) : null;
       ghost.visible = !!placement;
       if (!placement) return;
       const ppm = worldPerMm();

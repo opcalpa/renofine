@@ -242,6 +242,22 @@ test('3D från rummets meny: inramat mot rummet, eller gå runt inne i det i ög
   const focusedTarget = (await scene<number[]>(page, 'target'))!;
   const focusedDistance = Math.hypot(focused[0] - focusedTarget[0], focused[1] - focusedTarget[1], focused[2] - focusedTarget[2]);
 
+  // A sofa clicked mid-floor stands where it was clicked, not on a wall metres away (blind review 21 okt).
+  const mid: [number, number, number] = [(room.minX + room.maxX) / 2, 0, (room.minZ + room.maxZ) / 2];
+  const before = ((await objects3d(page)) ?? []).map((o) => o.id);
+  await page.getByTestId('3d-add-object').click();
+  await page.getByPlaceholder(/Sök objekt/).fill('3-sits soffa');
+  await page.getByTitle('3-sits soffa', { exact: true }).first().click();
+  await expect(page.getByPlaceholder(/Sök objekt/)).toBeHidden();
+  const canvasBox = (await page.locator('canvas').last().boundingBox())!;
+  const p = await screenAt(page, mid);
+  await page.mouse.move(canvasBox.x + p.x, canvasBox.y + p.y);
+  await page.mouse.click(canvasBox.x + p.x, canvasBox.y + p.y);
+  await expect.poll(async () => ((await objects3d(page)) ?? []).length).toBe(before.length + 1);
+  const sofa = (await objects3d(page))!.find((o) => !before.includes(o.id))!;
+  expect(sofa.wallId).toBeNull();
+  expect(Math.hypot(sofa.x - mid[0], sofa.z - mid[2])).toBeLessThan(50);
+
   // Återställ vy shows the whole plan again: further out than the room's framing.
   await page.getByRole('button', { name: 'Återställ vy' }).click();
   await expect.poll(async () => {

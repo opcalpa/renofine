@@ -72,6 +72,9 @@ export interface WallRenderData {
   /** Lower band on a face (tiles to 2 050 mm): its top and colour. */
   frontBand?: { top: number; color: string };
   backBand?: { top: number; color: string };
+  /** An end face that fills a corner, in the colour of the face it continues (else the edge tone). */
+  startCap?: string;
+  endCap?: string;
 }
 
 function isCssColor(value: string | null | undefined): value is string {
@@ -405,6 +408,17 @@ export function buildWallRenderData(
       frontBand: band('front'),
       backBand: band('back'),
     });
+  }
+  // A wall run on to a corner's outside shows its end face beside the other wall's face: one colour, no seam.
+  for (const [id, shift] of shifts) {
+    const data = result.get(id);
+    if (!data) continue;
+    const colourOf = (face?: { wallId: string; side: 'front' | 'back' }) => {
+      const other = face ? result.get(face.wallId) : undefined;
+      return other ? (face!.side === 'front' ? other.frontColor : other.backColor) : undefined;
+    };
+    data.startCap = colourOf(shift.startFace);
+    data.endCap = colourOf(shift.endFace);
   }
   return result;
 }
