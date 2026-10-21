@@ -3584,6 +3584,22 @@
       "oneRoom": "Make it one room",
       "doneHint": "A shower wall or a half wall should not divide the room: make it one room."
     },
+    "lengthConflict": {
+      "question": "The wall view says {{view}}, the plan {{plan}}. Which is right?",
+      "view": "Wall view: {{mm}}",
+      "plan": "Plan: {{mm}}",
+      "type": "Type it in",
+      "skip": "Skip",
+      "whyHand": "The plan is chosen: you changed the wall there yourself.",
+      "whyWrittenView": "The wall view is chosen: the measure is written on it.",
+      "whyWrittenPlan": "The plan is chosen: the measure is written on it.",
+      "whyDetailView": "The wall view is chosen: it shows the wall in more detail.",
+      "whyDetailPlan": "The plan is chosen: it shows the wall in more detail.",
+      "whyLaterView": "The wall view is chosen: it is newer.",
+      "whyLaterPlan": "The plan is chosen: it is newer.",
+      "became": "The wall is now {{mm}}.",
+      "room": "{{name}} {{before}} → {{after}} m²"
+    },
     "planRevision": {
       "question": "Is this a new version of \"{{name}}\"?",
       "yes": "Yes, update the plan with it",

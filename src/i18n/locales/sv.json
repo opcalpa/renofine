@@ -2943,6 +2943,22 @@
       "oneRoom": "Gör det till ett rum",
       "doneHint": "En duschvägg eller halvvägg ska inte dela rummet: gör det till ett rum."
     },
+    "lengthConflict": {
+      "question": "Väggvyn säger {{view}}, planen {{plan}}. Vilken gäller?",
+      "view": "Väggvyn: {{mm}}",
+      "plan": "Planen: {{mm}}",
+      "type": "Skriv in",
+      "skip": "Hoppa över",
+      "whyHand": "Planen är förvald: du har själv ändrat väggen där.",
+      "whyWrittenView": "Väggvyn är förvald: måttet står utskrivet på den.",
+      "whyWrittenPlan": "Planen är förvald: måttet står utskrivet på den.",
+      "whyDetailView": "Väggvyn är förvald: den visar väggen mer i detalj.",
+      "whyDetailPlan": "Planen är förvald: den visar väggen mer i detalj.",
+      "whyLaterView": "Väggvyn är förvald: den är nyare.",
+      "whyLaterPlan": "Planen är förvald: den är nyare.",
+      "became": "Väggen blev {{mm}}.",
+      "room": "{{name}} {{before}} → {{after}} m²"
+    },
     "planRevision": {
       "question": "Är det en ny version av \"{{name}}\"?",
       "yes": "Ja, uppdatera planen med den",
