@@ -62,8 +62,12 @@ const wallTarget = (remembered: WallTarget | null): WallTarget | null => {
   return null;
 };
 
-/** The planner's three views, always visible: Plan · Vägg · 3D. */
-export const PlannerViewSwitch = () => {
+/**
+ * The planner's three views, always visible: Plan · Vägg · 3D. From the wall
+ * view, `roomShapeId` is the room you were looking at: 3D opens framed on it,
+ * and the plan comes back with it marked if nothing else is.
+ */
+export const PlannerViewSwitch = ({ roomShapeId, testIdPrefix = "" }: { roomShapeId?: string; testIdPrefix?: string } = {}) => {
   const { t } = useTranslation();
   const viewMode = useFloorMapStore((s) => s.viewMode);
   const setViewMode = useFloorMapStore((s) => s.setViewMode);
@@ -93,9 +97,16 @@ export const PlannerViewSwitch = () => {
   };
 
   const views: { mode: ViewMode; icon: LucideIcon; label: string; hint: string; testId: string; onClick: () => void }[] = [
-    { mode: "floor", icon: MapIcon, label: t("floormap.viewPlan"), hint: t("floormap.viewPlanHint"), testId: "view-plan", onClick: () => setViewMode("floor") },
+    { mode: "floor", icon: MapIcon, label: t("floormap.viewPlan"), hint: t("floormap.viewPlanHint"), testId: "view-plan", onClick: () => {
+      const store = useFloorMapStore.getState();
+      if (roomShapeId && store.selectedShapeIds.length === 0) store.setSelectedShapeIds([roomShapeId]);
+      setViewMode("floor");
+    } },
     { mode: "elevation", icon: PanelTop, label: t("floormap.viewWall"), hint: t("floormap.viewWallHint"), testId: "view-wall", onClick: openWall },
-    { mode: "3d", icon: Box, label: "3D", hint: t("floormap.view3dHint"), testId: "view-3d", onClick: () => setViewMode("3d") },
+    { mode: "3d", icon: Box, label: "3D", hint: t("floormap.view3dHint"), testId: "view-3d", onClick: () => {
+      if (roomShapeId && viewMode !== "3d") useEditorUiStore.getState().setFocusRoomId(roomShapeId);
+      setViewMode("3d");
+    } },
   ];
 
   return (
@@ -112,7 +123,7 @@ export const PlannerViewSwitch = () => {
             "h-8 px-1.5 md:px-3 text-xs",
             viewMode === mode ? "bg-background text-foreground ring-1 ring-border hover:bg-background" : "text-muted-foreground"
           )}
-          data-testid={testId}
+          data-testid={testIdPrefix + testId}
           aria-pressed={viewMode === mode}
           aria-label={label}
           title={hint}
