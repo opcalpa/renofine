@@ -2529,7 +2529,9 @@
       "previewHint": "Visa ritningen stor innan du väljer",
       "previewBack": "Tillbaka",
       "previewChoose": "Välj den här",
-      "previewFailed": "Ritningen gick inte att visa stor. Du kan välja den ändå."
+      "previewFailed": "Ritningen gick inte att visa stor. Du kan välja den ändå.",
+      "dropHint": "Flera ritningar? Välj alla, eller släpp hela mappen här.",
+      "emptyDemo": "I demot sparas ritningarna bara på planen, inte i projektets filer, så här finns inget att välja. Ladda upp en från datorn med knappen ovanför."
     },
     "underlayFromProject": "Ur projektets filer",
     "imageAddedTrace": "\"{{name}}\" tillagd — sätt skalan med Kalibrera skala innan du ritar",
@@ -2863,7 +2865,9 @@
       "elevation_other": "Det här är väggvyer: {{count}} väggar sedda rakt framifrån, med kakel och skåp i ritad storlek.",
       "samePlan": "Den här planen finns redan här (passar {{fit}} %). Hela ritningen igen ger dubbla väggar och rum: välj en ny plan, eller lägg bara golvet och elen på den du har.",
       "handover": "Linjerna ger bara {{found}} av {{written}} m², så jag läser den som bild i stället.",
-      "shortNoPicture": "Linjerna ger bara {{found}} av {{written}} m², och som bild hittar jag inga rum jag litar på. Lägg den som underlag, så kan du rita av den."
+      "shortNoPicture": "Linjerna ger bara {{found}} av {{written}} m², och som bild hittar jag inga rum jag litar på. Lägg den som underlag, så kan du rita av den.",
+      "fitsAdds": "Den passar planen du har: {{what}}.",
+      "fitsLoosely": "Den liknar planen du redan har, men väggarna stämmer inte helt."
     },
     "imports": {
       "atTime": "{{name}} kl. {{time}}",
@@ -2874,7 +2878,19 @@
       "remove": "Ta bort allt",
       "removeHint": "Tar bort väggar, rum, objekt och zoner som ritningen lade in. Golv som sattes på rum du redan hade står kvar.",
       "removeStep": "Ta bort ritningen",
-      "removed": "Allt från \"{{name}}\" är borttaget"
+      "removed": "Allt från \"{{name}}\" är borttaget",
+      "base": "grunden",
+      "gavePlan": "{{rooms}} rum, {{walls}} väggar",
+      "gaveFloor_one": "golv i {{count}} av {{rooms}} rum",
+      "gaveFloor_other": "golv i {{count}} av {{rooms}} rum",
+      "gaveEl_one": "{{count}} el-objekt",
+      "gaveEl_other": "{{count}} el-objekt",
+      "gaveObjects_one": "{{count}} inredningsdel",
+      "gaveObjects_other": "{{count}} inredningsdelar",
+      "gaveViews_one": "väggvy på {{count}} vägg",
+      "gaveViews_other": "väggvyer på {{count}} väggar",
+      "addSheet": "Lägg till blad",
+      "addSheetHint": "Läs in en ritning till, eller en hel mapp. Den läggs på planen du har."
     },
     "roomSplit": {
       "button": "Dela rum",
@@ -3051,6 +3067,37 @@
     "roomTool": {
       "insideLabel": "{{w}} × {{d}} invändigt",
       "insideTyped": "{{w}} × {{d}} mm invändigt"
+    },
+    "folderImport": {
+      "title_one": "{{count}} ritning",
+      "title_other": "{{count}} ritningar",
+      "intro": "Så här bygger de planen tillsammans. Grunden läggs in först, sedan de andra bladen ett i taget, i den här ordningen.",
+      "introOnto": "Så här lägger de sig på planen du har, ett blad i taget, i den här ordningen.",
+      "introReading": "Jag läser varje blad på din dator för att se vad det är och vad det tillför.",
+      "reading": "Läser {{n}} av {{total}}: {{name}} …",
+      "readingStart": "Läser ritningarna …",
+      "startBase": "Lägg in grunden först",
+      "start_one": "Lägg in {{count}} blad",
+      "start_other": "Lägg in {{count}} blad, ett i taget",
+      "step": "Blad {{n}} av {{of}} ur mappen: {{name}}",
+      "base": "grunden: väggar, rum, dörrar och fönster",
+      "floor_one": "golv i {{count}} rum",
+      "floor_other": "golv i {{count}} rum",
+      "floorOf_one": "golv i {{count}} av {{rooms}} rum",
+      "floorOf_other": "golv i {{count}} av {{rooms}} rum",
+      "el_one": "{{count}} lampa, uttag eller brytare",
+      "el_other": "{{count}} lampor, uttag och brytare",
+      "floorAndEl": "{{floor}} och {{el}}",
+      "views_one": "{{count}} väggvy, hängs på väggen den visar",
+      "views_other": "{{count}} väggvyer, hängs på väggarna de visar",
+      "viewsNoPlan_one": "{{count}} väggvy, men ingen plan att hänga den på",
+      "viewsNoPlan_other": "{{count}} väggvyer, men ingen plan att hänga dem på",
+      "detail": "en detaljritning utan rum eller väggvyer, hör inte till planen",
+      "samePlan": "samma plan igen, inget nytt att lägga till",
+      "otherPlan": "en annan plan: väggarna stämmer inte med grunden",
+      "document": "ett dokument med text, ingen ritning",
+      "scan": "en skannad sida utan linjer att läsa",
+      "picture": "en bild: läs in den för sig om den är en plan"
     }
   },
   "canvas": {

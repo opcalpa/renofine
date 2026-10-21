@@ -113,7 +113,8 @@ export function commitFloorOverlay(
     planWalls: planWallsMm(planShapes),
     wallShapes: wallShapes(planShapes),
   });
-  for (const s of read) s.metadata = { ...s.metadata, importName };
+  // A sheet laid on the plan you have is a layer of it (drawings-folder-builds-the-twin): Lager says what it gave.
+  for (const s of read) s.metadata = { ...s.metadata, importName, sheetRole: 'layer' };
   // Koppla före skapa: the same sheet read again, or a lamp already drawn there, updates instead of doubling.
   const el = landByPosition(read, planShapes, mmToWorld(SAME_SPOT_MM));
   transaction(undoLabel, () => {
@@ -122,6 +123,8 @@ export function commitFloorOverlay(
     for (const { id, floor } of preview.rooms) {
       const room = planShapes.find((s) => s.id === id);
       const updates = floorFields(floor, toWorld, importId);
+      // Which sheet gave the room its floor: not the room's import (removing the sheet must not remove the room).
+      if (floor.floor) updates.metadata = { ...room?.metadata, floorFrom: { importId, name: importName ?? null } };
       if (updates.floorZones && room?.floorZones?.length) updates.floorZones = landZones(room.floorZones, updates.floorZones, mmToWorld(SAME_SPOT_MM));
       execute('shape.update', { id, updates });
       // A room linked to its record keeps its floor there too (Golvdetaljer does

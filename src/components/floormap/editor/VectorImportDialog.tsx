@@ -73,6 +73,7 @@ import { createPlanInDB } from '../utils/plans';
 import { drawingsOnPlan, similarDrawingName } from './drawingOrigin';
 import { applyPlanRevision, incomingPlan, planRevision } from './planRevisionApply';
 import { PlanRevisionChoice, revisionWhat, type ScaleAnswer } from './PlanRevisionChoice';
+import type { FolderStep } from './state/drawingHandoff';
 
 /** Resolves once the editor has loaded the given plan (switching is async). */
 const planLoaded = (planId: string) =>
@@ -98,6 +99,8 @@ export interface DrawingSource {
   asLayer: () => Promise<FloorMapShape | null>;
   /** Back from the plan with "fel skala": open with the scale choice showing. */
   chooseScale?: boolean;
+  /** One sheet of a folder: which of how many, and what the folder list said it is. */
+  folder?: FolderStep;
 }
 
 /** Fewer lines than this is a picture inside a PDF (a scan, a photo): nothing to read. */
@@ -108,6 +111,13 @@ const SURE_FIT = 0.8;
 const AREA_MISMATCH = 0.15;
 
 const m2 = (mm2: number) => Math.round(mm2);
+
+/** What a sheet lying on the plan adds, in words: "golv i 9 rum och 79 lampor, uttag och brytare". */
+function overlayWhat(t: (key: string, fallback: string, opts?: Record<string, unknown>) => string, overlay: { floorRooms: number; elSymbols: number }): string {
+  const floor = overlay.floorRooms ? t('floormap.folderImport.floor', 'golv i {{count}} rum', { count: overlay.floorRooms }) : null;
+  const el = overlay.elSymbols ? t('floormap.folderImport.el', '{{count}} lampor, uttag och brytare', { count: overlay.elSymbols }) : null;
+  return floor && el ? t('floormap.folderImport.floorAndEl', '{{floor}} och {{el}}', { floor, el }) : (floor ?? el ?? '');
+}
 
 /** Read the sheet, say what it is, then lay it in the way that fits it. */
 export const VectorImportDialog = ({
@@ -324,7 +334,8 @@ export const VectorImportDialog = ({
   }, [candidate, page]);
   // A plan drawing already here that this may be a new version of: one with a name alike, else one it lies right on.
   const revisionTarget = useMemo(() => {
-    if (!source) return null;
+    // A folder's layer sheet lies on the base it was sorted against: not a new version of it.
+    if (!source || source.folder?.role === 'layer') return null;
     const { shapes, currentPlanId } = useFloorMapStore.getState();
     const plans = drawingsOnPlan(shapes, currentPlanId).filter((d) => d.kind === 'plan' && d.walls >= 3);
     const alike = plans.find((d) => similarDrawingName(d.name, source.name));
@@ -340,7 +351,8 @@ export const VectorImportDialog = ({
   const revisionOn = !!revision?.plan.fits && (asRevisionAnswer ?? !!revisionTarget?.nameAlike);
   const revisionName = revisionTarget?.drawing.name ?? '';
   // On the plan already drawn: lay its floor and electrical there when it fits well; a looser fit is offered, not chosen.
-  const floorOnly = !revisionOn && overlay !== null && (wholeSheet === null ? overlay.fit >= SURE_FIT : !wholeSheet);
+  // A layer sheet of a folder: the folder list already said it lies on the base, so laying it on is the default.
+  const floorOnly = !revisionOn && overlay !== null && (wholeSheet === null ? overlay.fit >= SURE_FIT || source?.folder?.role === 'layer' : !wholeSheet);
   const kind: SheetKind | null = page
     ? kindAnswer ?? classifySheet({ rooms: suggestion?.plausibleRooms ?? 0, views: views?.views.length ?? 0, fitsPlan: overlay !== null, writtenArea: writtenM2 !== null })
     : null;
@@ -463,6 +475,7 @@ export const VectorImportDialog = ({
       roomFallbackName,
       floor: page.floor,
       lines: page.lines,
+      sheetRole: source.folder?.role === 'base' ? ('base' as const) : undefined,
     };
     if (!sure) {
       const staged = stageVectorImport(importOptions);
@@ -516,7 +529,11 @@ export const VectorImportDialog = ({
                 ? t('floormap.drawingImport.titlePlan', 'Planritning')
                 : t('floormap.drawingImport.title', 'Ladda upp en ritning')}
           </DialogTitle>
-          <DialogDescription className="truncate">{source?.name}</DialogDescription>
+          <DialogDescription className="truncate" data-testid="vector-import-name">
+            {source?.folder
+              ? t('floormap.folderImport.step', 'Blad {{n}} av {{of}} ur mappen: {{name}}', { n: source.folder.n, of: source.folder.of, name: source.name })
+              : source?.name}
+          </DialogDescription>
         </DialogHeader>
 
         {reading || !page ? (
@@ -583,19 +600,21 @@ export const VectorImportDialog = ({
           // pb-6: the sticky footer's negative margin would otherwise hide the last row under the buttons.
           <div className="space-y-4 pb-6">
             <p className="text-sm" data-testid="vector-import-suggestion">
-              {suggestion
+              {overlay && floorOnly
+                ? t('floormap.drawingImport.fitsAdds', 'Den passar planen du har: {{what}}.', { what: overlayWhat(t, overlay) })
+                : suggestion
                 ? t('floormap.drawingImport.plan', 'Det här är en planritning i 1:{{scale}} med {{rooms}} rum, {{area}} m².', {
                     scale: suggestion.scale,
                     rooms: suggestion.result.rooms.length,
                     area: m2(suggestion.totalM2),
                   })
                 : t('floormap.drawingImport.planNoScale', 'Jag hittar inga rum vid de vanliga skalorna. Välj skala själv om det är en arkitektritning.')}
-              {suggestion && writtenM2 &&
+              {!(overlay && floorOnly) && suggestion && writtenM2 &&
                 ` ${t('floormap.drawingImport.written', 'Ritningen säger {{written}} m².', { written: Math.round(writtenM2) })}`}
-              {suggestion && writtenM2 && Math.abs(suggestion.totalM2 - writtenM2) / writtenM2 > AREA_MISMATCH &&
+              {!(overlay && floorOnly) && suggestion && writtenM2 && Math.abs(suggestion.totalM2 - writtenM2) / writtenM2 > AREA_MISMATCH &&
                 ` ${t('floormap.drawingImport.writtenOff', 'Ytan stämmer inte: pröva en annan skala nedan, eller lägg in och rätta rummen på planen.')}`}
-              {overlay &&
-                ` ${t('floormap.drawingImport.fits', 'Den passar planen du redan har till {{fit}} %.', { fit: Math.round(overlay.fit * 100) })}`}
+              {overlay && !floorOnly &&
+                ` ${t('floormap.drawingImport.fitsLoosely', 'Den liknar planen du redan har, men väggarna stämmer inte helt.')}`}
             </p>
 
             {revision && revisionTarget && (
