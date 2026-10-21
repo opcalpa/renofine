@@ -2121,6 +2121,7 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "showWallView": "Visa väggvy",
     "draftStartOverAsk": "Börja om?",
     "draftStartOverLoses": "Det du ritat försvinner.",
     "draftKeep": "Behåll ritningen",

@@ -2762,6 +2762,7 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "showWallView": "Show wall view",
     "draftStartOverAsk": "Start over?",
     "draftStartOverLoses": "What you drew goes away.",
     "draftKeep": "Keep the drawing",
@@ -7260,7 +7261,7 @@
       "spaceplanner": {
         "title": "Space Planner",
         "body": "Draw floor plans, define rooms, and link tasks and materials to specific spaces.\n\nUse the room checklist to track renovation scope per room.",
-        "tip": "Tip: Open the drawing tool with the arrow next to Space, then Drawing."
+        "tip": "Tip: Open the drawing tool with the arrow next to Space, then Floor Plan."
       },
       "files": {
         "title": "Project Files",
