@@ -31,7 +31,7 @@ export const CUSTOM_BOX: UnifiedObjectDefinition = grammarObject({
     canFlip: false,
     canRotate: true,
   },
-  tags: ['eget', 'diy', 'platsbyggd', 'custom', 'bänk', 'garderob', 'möbel', 'skiss'],
+  tags: ['eget', 'diy', 'platsbyggd', 'custom', 'bänk', 'garderob', 'möbel', 'skiss', 'skiva', 'plywood', 'plywoodskiva', 'mdf', 'spånskiva'],
   description: 'Rita in en egen möbel eller installation med dina egna mått',
 });
 
@@ -97,7 +97,7 @@ export const BOARD_SHELF: UnifiedObjectDefinition = grammarObject({
     canFlip: false,
     canRotate: true,
   },
-  tags: ['hylla', 'skiva', 'vägghylla', 'platsbyggd', 'shelf', 'board', 'diy'],
+  tags: ['hylla', 'skiva', 'vägghylla', 'platsbyggd', 'shelf', 'board', 'diy', 'plywood', 'mdf'],
   description: 'En skiva på väggen, på den höjd du väljer',
 });
 

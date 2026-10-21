@@ -62,13 +62,18 @@ test('a hole past the board edge is not cut', () => {
 test('each view draws the hole through the face it sees, and on the edge where it runs', () => {
   // Lying: the plan sees the hole, the wall view its run on the front edge.
   const plan = boardHolePrims([round], 'lying', 'plan', { w: 800, h: 400 });
-  assert.deepEqual(plan, [{ t: 'circle', x: 300, y: 300, r: 30, line: 'hair' }]);
+  assert.deepEqual(plan[0], { t: 'circle', x: 300, y: 300, r: 30, line: 'hair' });
+  assert.equal(plan.filter((p) => p.t === 'poly').length, 2, 'a centre cross');
+  assert.ok(plan.some((p) => p.t === 'note' && p.text === 'ø60'));
   const edge = boardHolePrims([round], 'lying', 'elevation', { w: 800, h: 18 });
-  assert.deepEqual(edge.map((p) => (p.t === 'poly' ? p.pts : null)), [[270, 0, 270, 18], [330, 0, 330, 18]]);
+  assert.deepEqual(edge.filter((p) => p.t === 'poly' && p.line === 'hidden').map((p) => (p.t === 'poly' ? p.pts : null)), [[270, 0, 270, 18], [330, 0, 330, 18]]);
+  // Its centre line stands out past the 18 mm edge, so a shelf in the wall view still shows it, with its size.
+  assert.ok(edge.some((p) => p.t === 'poly' && p.line === 'hair' && p.pts[1] < 0 && p.pts[3] > 18));
+  assert.ok(edge.some((p) => p.t === 'note' && p.text === 'ø60'));
   // On edge: the wall view sees the hole with its size written beside it.
   const front = boardHolePrims([slot], 'edge', 'elevation', { w: 800, h: 720 });
   assert.equal(front[0].t, 'rect');
-  assert.deepEqual(front[1], { t: 'note', x: 700, y: 200, text: '200 × 80' });
+  assert.ok(front.some((p) => p.t === 'note' && p.x === 700 && p.y === 200 && p.text === '200 × 80'));
   // A shelf above the cut: dashed like the shelf.
   assert.equal(boardHolePrims([round], 'wall', 'plan', { w: 800, h: 400 }, { hidden: true })[0].line, 'hidden');
 });

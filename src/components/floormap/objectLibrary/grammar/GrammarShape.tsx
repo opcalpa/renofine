@@ -59,7 +59,8 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
   const { t } = useTranslation();
   const px = 1 / screenPxPerMm; // one screen pixel, in mm
   const detailed = Math.min(w, h) * screenPxPerMm >= OBJECT_STYLE.detailMinPx;
-  const shown = detailed ? prims : prims.slice(0, 1);
+  // A marking (a hole's centre line on an 18 mm shelf) is kept on an object too thin for its other detail.
+  const shown = detailed ? prims : [...prims.slice(0, 1), ...prims.slice(1).filter((p) => (p.t === 'poly' || p.t === 'note') && p.mark)];
   const fontMm = OBJECT_STYLE.codeFontPx * px;
 
   return (

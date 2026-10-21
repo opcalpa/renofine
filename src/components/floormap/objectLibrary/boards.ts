@@ -181,15 +181,26 @@ export function boardHolePrims(
           ? { t: 'circle', x: c.x, y: c.y, r: s.w / 2, line }
           : { t: 'rect', x: c.x - s.w / 2, y: c.y - s.h / 2, w: s.w, h: s.h, line }
       );
-      if (view === 'elevation') out.push({ t: 'note', x: c.x + s.w / 2, y: c.y, text: holeNote(hole) });
+      // A centre cross, as a carpenter marks a hole to bore (blind review: a dashed circle alone was lost).
+      const k = Math.min(s.w, s.h) * 0.3;
+      out.push({ t: 'poly', pts: [c.x - k, c.y, c.x + k, c.y], line: 'hair' }, { t: 'poly', pts: [c.x, c.y - k, c.x, c.y + k], line: 'hair' });
+      out.push({ t: 'note', x: c.x + s.w / 2, y: c.y, text: holeNote(hole) });
     }
     return out;
   }
+  // Seen on its edge (a shelf in the wall view): where the hole runs, dashed through the board,
+  // its centre line standing out past both faces so an 18 mm edge still shows it, and its size.
+  const over = 40;
   for (const hole of holes) {
     const s = holeSize(hole);
     const x0 = hole.xMM - s.w / 2, x1 = hole.xMM + s.w / 2;
     if (x0 < 1 || x1 > box.w - 1) continue;
-    out.push({ t: 'poly', pts: [x0, 0, x0, box.h], line: 'hidden' }, { t: 'poly', pts: [x1, 0, x1, box.h], line: 'hidden' });
+    out.push(
+      { t: 'poly', pts: [x0, 0, x0, box.h], line: 'hidden' },
+      { t: 'poly', pts: [x1, 0, x1, box.h], line: 'hidden' },
+      { t: 'poly', pts: [hole.xMM, -over, hole.xMM, box.h + over], line: 'hair', mark: true },
+      { t: 'note', x: x1, y: -over / 2, text: holeNote(hole), mark: true }
+    );
   }
   return out;
 }
