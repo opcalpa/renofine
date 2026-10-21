@@ -119,7 +119,9 @@ test('the wet room’s 3D forms: an inset bowl goes down into the vanity, a buil
   const rungs = rail.filter((p) => p.t === 'tube' && p.from[1] === p.to[1] && p.from[0] !== p.to[0]);
   assert.equal(rungs.length, rungsFor(800));
 
-  assert.equal(wetRoomParts({ kind: 'mirror' }, 600, 30, 800), null, 'a mirror keeps its box and front');
+  assert.equal(wetRoomParts({ kind: 'mirror' }, 600, 30, 800)!.filter((p) => p.t === 'block' && p.surface === 'mirror').length, 1, 'a mirror has its glass');
+  assert.ok(wetRoomParts({ kind: 'mirror', lit: true }, 800, 40, 700)!.some((p) => p.t === 'block' && p.surface === 'glow'), 'a lit mirror its light strip');
+  assert.equal(wetRoomParts({ kind: 'flushPlate' }, 250, 15, 165), null, 'a flush plate keeps its box and front');
   const top = topWithBasins(1200, 460, 450, [{ x: -300, z: 0, rx: 170, rz: 120 }, { x: 300, z: 0, rx: 170, rz: 120 }], 150);
   const slab = top.find((p) => p.t === 'slab');
   assert.equal(slab && slab.t === 'slab' ? slab.holes.length : 0, 2);

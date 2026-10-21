@@ -14,6 +14,10 @@ import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 /** The glass of a shower screen: barely tinted, see-through. */
 const GLASS = '#dfe9ea';
 const DARK = '#6b7280';
+/** A mirror's glass: a cool grey that reads as glass, not as a white board. */
+const MIRROR = '#b9c4c9';
+/** A light strip's lit face, as LightMesh lights a lens. */
+const GLOW = '#fff6dc';
 
 interface Props {
   parts: WetPart[];
@@ -97,7 +101,11 @@ function Part({ part, tint, ink, ghost, dash, front }: { part: WetPart } & Omit<
     );
   }
   const surface: Surface = part.t === 'bowl' ? 'inner' : part.surface;
-  const color = surface === 'inner' ? OBJECT_STYLE.paper : surface === 'dark' ? DARK : surface === 'glass' ? GLASS : tint;
+  const color =
+    surface === 'inner' || surface === 'glow' ? OBJECT_STYLE.paper : surface === 'dark' ? DARK : surface === 'glass' ? GLASS : surface === 'mirror' ? MIRROR : tint;
+  // The mirror's glass catches the room's light; the light strip glows a little, like the lamps.
+  const sheen = surface === 'mirror' ? { metalness: 0.7, roughness: 0.12 } : {};
+  const lit = surface === 'glow' ? { emissive: GLOW, emissiveIntensity: 0.6 } : {};
   const glass = surface === 'glass' ? { transparent: true, opacity: 0.28, depthWrite: false } : {};
   // A bowl is seen from inside: both sides, and its rim edge only (the slab around it draws it).
   const edges = part.t !== 'bowl' && surface !== 'dark';
@@ -111,6 +119,8 @@ function Part({ part, tint, ink, ghost, dash, front }: { part: WetPart } & Omit<
         polygonOffset
         polygonOffsetFactor={1}
         polygonOffsetUnits={1}
+        {...sheen}
+        {...lit}
         {...glass}
         {...ghost}
       />

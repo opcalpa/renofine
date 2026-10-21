@@ -18,7 +18,7 @@ export interface Pt {
 }
 
 /** What a part is made of: the body's own tint, the white of a bowl's inside, the dark of a drain, glass. */
-export type Surface = 'body' | 'inner' | 'dark' | 'glass';
+export type Surface = 'body' | 'inner' | 'dark' | 'glass' | 'mirror' | 'glow';
 
 export type WetPart =
   /** An outline (with holes) extruded up from y0, h tall. */
@@ -209,6 +209,21 @@ export function wetRoomParts(spec: BathSpec, w: number, d: number, h: number, op
         { t: 'tube', from: [0, armY, d / 2 - r], to: [0, headH, d / 2 - r], r: 8, surface: 'body' },
         { t: 'column', x: 0, z: d / 2 - r, rx: r, rz: r, y0: 0, h: headH, taper: 1, surface: 'body' },
       ];
+    }
+    case 'mirror': {
+      // A thin back on the wall, the glass in front of it inside a hairline edge; a lit one its light strip along the top.
+      const frame = Math.min(12, w * 0.03, h * 0.03);
+      const glass = Math.min(6, d * 0.3);
+      const parts: WetPart[] = [
+        { t: 'block', x: 0, y: h / 2, z: -glass / 2, w, h, d: d - glass, surface: 'body' },
+        { t: 'block', x: 0, y: h / 2, z: d / 2 - glass / 2, w: w - 2 * frame, h: h - 2 * frame, d: glass, surface: 'mirror' },
+      ];
+      if (spec.lit) {
+        const strip = Math.min(40, h * 0.06);
+        const top = Math.min(30, h * 0.04);
+        parts.push({ t: 'block', x: 0, y: h - top - strip / 2, z: d / 2 + 2, w: w * 0.8, h: strip, d: 4, surface: 'glow' });
+      }
+      return parts;
     }
     default:
       return null;

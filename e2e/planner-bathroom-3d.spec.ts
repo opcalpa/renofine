@@ -111,6 +111,7 @@ test('badrummet i 3D: kommoden med nedsänkta tvättställ, spegeln med lampor, 
       ['handdukstork', [c + 2050, 1300, c + 1200], [c + 1850, 700, c + 50]],
       ['tak', [c + 1500, 900, c + D - 200], [c + 1500, 2500, c + 1000]],
       ['dubbelkommod', [c + 1700, 1600, c + 1400], [c + 230, 800, c + 1100]],
+      ['spegel', [c + 650, 1550, c + 1700], [c + 600, 1450, c + 0]],
     ];
     let n = 1;
     for (const [name, from, at] of shots) {
@@ -133,7 +134,7 @@ test('badrummet i 3D: kommoden med nedsänkta tvättställ, spegeln med lampor, 
   await expect(page.locator('[data-elevation-objects]')).toBeVisible();
   if (process.env.SHOTS) {
     await page.waitForTimeout(800);
-    await page.screenshot({ path: `${process.env.SHOTS}/B-9-vagg-norr-${process.env.SFX ?? 'efter'}.png` });
+    await page.screenshot({ path: `${process.env.SHOTS}/B-10-vagg-norr-${process.env.SFX ?? 'efter'}.png` });
   }
   expect(errors).toEqual([]);
 });
