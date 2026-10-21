@@ -23,6 +23,8 @@ export interface FreeObjectInView {
   distanceMM: number;
   /** Its front (or back) faces the view; otherwise its side does, drawn as a plain box. */
   faceOn: boolean;
+  /** Its back lies to the right in the view: where a stair climbs to. */
+  backRight: boolean;
   /** Hangs from the ceiling line (a lamp, a downlight, a spot track), this far down on a rod. */
   ceiling?: { pendantMM: number };
 }
@@ -99,6 +101,7 @@ export function freeObjectsInView(
           : (typeof s.metadata?.elevationBottom === 'number' ? (s.metadata.elevationBottom as number) : null) ?? objectElevationMM(s) ?? 0,
       distanceMM: Math.max(0, distanceMM),
       faceOn: Math.abs(ax.x * u.x + ax.y * u.y) >= Math.SQRT1_2,
+      backRight: -(ay.x * u.x + ay.y * u.y) > 0,
       ...(pendantMM !== null ? { ceiling: { pendantMM } } : {}),
     });
   }

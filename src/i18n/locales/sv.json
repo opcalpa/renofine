@@ -2186,7 +2186,7 @@
     "roomDescription": "Rumsbeskrivning",
     "loading3DView": "Laddar 3D-vy...",
     "3dView": "3D-vy",
-    "3dViewHelp": "Dra för att rotera · Två fingrar eller Shift+dra för att flytta · Nyp eller scrollhjul för att zooma · Dubbelklicka för att centrera",
+    "3dViewHelp": "Dra för att rotera · Dra i ett objekt för att flytta det · Två fingrar eller Shift+dra för att flytta vyn · Nyp eller scrollhjul för att zooma · Dubbelklicka för att centrera",
     "3dResetView": "Återställ vy",
     "3dInvertDrag": "Omvänd mus",
     "3dInvertDragHint": "Dra vrider vyn åt andra hållet, i 3D och när du går runt",
@@ -2952,7 +2952,12 @@
     "viewPlanHint": "Se planen uppifrån",
     "viewWallHint": "Se en vägg rakt framifrån, som på en väggritning",
     "view3dHint": "Se rummen i 3D",
-    "viewWallNeedsTarget": "Peka på ett rum eller en vägg i planen först, så visar Vägg den rakt framifrån"
+    "viewWallNeedsTarget": "Peka på ett rum eller en vägg i planen först, så visar Vägg den rakt framifrån",
+    "3dAddObject": "Ställ in ett objekt",
+    "3dAddObjectHint": "Välj i biblioteket och klicka sedan på golvet där det ska stå",
+    "3dPlaceHint": "Klicka på golvet där {{name}} ska stå. Dra för att se dig om.",
+    "3dPlaceCancel": "Avbryt (Esc)",
+    "3dBuilding": "Bygger 3D-vyn…"
   },
   "canvas": {
     "settings": "Ritinställningar",
@@ -6141,7 +6146,8 @@
       "bookshelf": "Bokhylla",
       "cupboard": "Skåp",
       "linen": "Linneskåp",
-      "cleaning": "Städskåp"
+      "cleaning": "Städskåp",
+      "dryingCabinet": "Torkskåp"
     },
     "custom": {
       "box": "Skiva",
@@ -6164,7 +6170,8 @@
       "pantry": "SK",
       "tall": "HS",
       "waterHeater": "VVB",
-      "fridgeFreezer": "K/F"
+      "fridgeFreezer": "K/F",
+      "dryingCabinet": "TS"
     },
     "structure": {
       "pillar": "Pelare, rund",
@@ -10139,7 +10146,8 @@
       "left": "Vänster",
       "right": "Höger"
     },
-    "reverse": "Vänd trappan: uppåt åt andra hållet"
+    "reverse": "Vänd trappan: uppåt åt andra hållet",
+    "steepSpiral": "En spiraltrappa är trängre än en rak av naturen: stegen är djupast vid ytterkanten. En större diameter under Mått ger djupare steg."
   },
   "appliance": {
     "make": "Utförande",

@@ -153,6 +153,10 @@ interface EditorUiState {
    * its wall view to open: the view then reads it at once.
    */
   pendingWallImport: { bytes: Uint8Array; name: string; wallId: string } | null;
+  /** 3D opens framed on this room (the room's menu); 3D clears it once the camera is there. */
+  focusRoomId: string | null;
+  /** 3D opens walking inside this room, at eye height; 3D clears it once the camera is there. */
+  walkRoomId: string | null;
   /** Live preview while placing a library object (true footprint, snapped state). */
   objectGhost: {
     definitionId: string;
@@ -201,6 +205,8 @@ interface EditorUiState {
   setTextEditId: (id: string | null) => void;
   setElevationRequest: (r: EditorUiState['elevationRequest']) => void;
   setPendingWallImport: (p: EditorUiState['pendingWallImport']) => void;
+  setFocusRoomId: (id: string | null) => void;
+  setWalkRoomId: (id: string | null) => void;
 }
 
 export const useEditorUiStore = create<EditorUiState>((set) => ({
@@ -247,6 +253,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   objectGhost: null,
   elevationRequest: null,
   pendingWallImport: null,
+  focusRoomId: null,
+  walkRoomId: null,
 
   setDraft: (points, cursor, label) =>
     set({ draftPoints: points, draftCursor: cursor, draftLabel: label }),
@@ -308,6 +316,8 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   // behind it, and an invisible panel still took the first Escape (Carl
   // 2026-10-11: Esc did nothing in the wall view).
   setPendingWallImport: (p) => set({ pendingWallImport: p }),
+  setFocusRoomId: (id) => set({ focusRoomId: id }),
+  setWalkRoomId: (id) => set({ walkRoomId: id }),
   setElevationRequest: (r) =>
     set(
       r

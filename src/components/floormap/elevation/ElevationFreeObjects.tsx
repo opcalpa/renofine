@@ -16,6 +16,8 @@ import { GrammarShape, elevationPrims } from '../objectLibrary/grammar';
 import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
 import { trackSpots } from '../editor/objects/trackSpots';
 import type { FreeObjectInView } from './freeObjects';
+import { isStairSpec } from '../objectLibrary/grammar/stairRules';
+import { stairViewPrims } from './stairView';
 
 interface Props {
   objects: FreeObjectInView[];
@@ -69,6 +71,16 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
             {/* A ceiling light keeps its hairline drawing here; its grammar is the plan's and 3D's. */}
             {o.ceiling && def && (!def.grammar || def.grammar.kind === 'light') ? (
               <CeilingDrawing kind={def.id} w={w} h={h} scale={scale} zoom={zoom} spots={o.shape.metadata?.spots} />
+            ) : def?.grammar && isStairSpec(def.grammar) ? (
+              <GrammarShape
+                prims={stairViewPrims(def.grammar, { w: o.widthMM, h: o.heightMM }, { faceOn: o.faceOn, climbsRight: o.backRight })}
+                unitsPerMm={scale}
+                screenPxPerMm={scale * zoom}
+                w={o.widthMM}
+                h={o.heightMM}
+                color={objectTint(o.shape)}
+                seed={o.shape.id}
+              />
             ) : def?.grammar && o.faceOn ? (
               <GrammarShape
                 prims={elevationPrims(def.grammar, { w: o.widthMM, d: o.heightMM }, { ...objectGrammarContext(o.shape), bottomMM: o.bottomMM })}

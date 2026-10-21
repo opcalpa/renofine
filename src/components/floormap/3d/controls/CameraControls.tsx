@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three-stdlib';
 import type { SceneBounds } from '../utils/sceneModel';
 import { dragSign } from '../hooks/useInvertDrag';
+import { sceneGesture } from '../scene/clickSlop';
 
 // 3/4 view: 42° from vertical, seen from the plan's bottom edge and a
 // little from the left, so the plan keeps its 2D orientation (x right).
@@ -219,6 +220,8 @@ export function CameraControls({
     const onMove = (e: PointerEvent) => {
       const controls = controlsRef.current;
       if (!drag || e.pointerId !== drag.id || !controls) return;
+      // The press landed on an object: it moves, the camera stands still.
+      if (sceneGesture.objectDragging) { drag = null; return; }
       const sign = dragSign();
       const dx = (e.clientX - drag.x) * sign, dy = (e.clientY - drag.y) * sign;
       drag.x = e.clientX;

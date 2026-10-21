@@ -762,6 +762,15 @@ sida, varna vid vägg); verktygsraden flyttar sig efter rotera så nästa klick 
 placering; dra-från-biblioteket gjorde inget med syntetiska mushändelser (kolla med riktig mus); 3D-trappan går upp i
 tomma luften (räcke, bjälklagsöppning = eget kort).
 
+**Byggt 21 okt (våg 1, agent D, mergad):** A rak + spiral: trappa ur måtten (15 steg à 180 vid 4 050/2 700, varning utanför
+150–200), planen enligt svensk konvention (hårfin gånglinje med punkt och pil, bruten snittlinje vid 1 100, delen ovanför
+streckad, papper inte ton), väggvy sågtand, 3D box per steg och spiral kring spindel. B skåpkoder S/L/ST/SK/KS/TS som högskåp
+med koden i rutan; en kod i sökrutan ger skåpet först (`objectLibrary/librarySearch.ts`, unit). C murstock som skuren mur med
+rökkanal (grammatikens fyllning `cut`). D köksö: fristående underskåp går (skärmbild `D-D-koksö-plan.png`). e2e
+`planner-stairs` 2/2, unit 519/519, golden 47/47 på agentens port (main + grenen). Omdömesmodellen dömde skärmbilderna
+(`Design/Granskning/2026-10-21-vag-1/D-*`): håller. Blind granskning: agenten tappade kontexten och kunde inte bekräfta sin;
+görs i den samlade blinda granskningen efter våg 1. **Kvar:** L/U-form, importkopplingen (E), bastulave/panna (D).
+
 ---
 id: picture-import-hand-sketches-2026-10-19
 status: doing
@@ -12298,7 +12307,7 @@ handfatet från badet och kylen läcker utanför kökets väggvy (elevation/), k
 
 ---
 id: planner-3d-edit-objects
-status: todo
+status: partial
 priority: P2
 tags: [spaceplanner, 3d, pelare-basal, carl-request]
 created: 2026-10-12
@@ -12320,9 +12329,19 @@ väggvy — de två vyerna har grepp sedan 10 okt (`elevation/ElevationResizeHan
 **Designfrågor (omdömesmodellen):** hur greppen ser ut i 3D utan att bli fula (hårfina, bara på valt objekt), och om
 "lägg till" i 3D placerar på golvet under pekaren eller mot närmaste vägg.
 
+**Skiva 1 + 2 klara 21 okt (våg 1, agent B, mergad e535a316):** dra flyttar med planens snäpp (`3d/hooks/useObjectDrag.ts`,
+`object.moveTo` inom en gest = ett ångra-steg i den delade historiken; Cmd/Ctrl drar fritt; väggmonterat ovan golv glider längs
+sin vägg; kameran står still). "Ställ in ett objekt" i 3D (`3d/ThreeDToolbar.tsx`, `3d/scene/PlaceObject3D.tsx`): kontur
+följer pekaren, klick på golvet ställer in, fångst i mm (`placementIn3D`; planens `objectCaptureMargin` räknas i skärm-px
+och drog soffan till en vägg meter bort), Esc avbryter. Ångra/Gör om i 3D:s rad + Cmd+Z. Skrivskydd och telefon redigerar
+inte. Laddningsrad "Bygger 3D-vyn…" (CW-F07). e2e `planner-3d` 3 test, unit 522. Blind granskning: alla fyra mål nådda.
+**Kvar:** skiva 3 (grepp). **Designfrågor till omdömesmodellen:** greppens utseende; vad markeringen säger (etikett med
+namnet vid enkelklick?); krock vid flytt (kylen in i skåpraden tillåts, som i planen); ska en soffa söka närmaste vägg;
+golvzoner i två toner läses oklart i 3D. **Fynd:** `objectCaptureMargin` bör ta marginal som parameter; hjulzoomen mot
+pekaren bör verifieras (`CameraControls.zoomAt` läser R3F:s pointer); "Dubbelsän" kapas i biblioteket.
 ---
 id: planner-3d-wall-junction-flicker
-status: partial
+status: done
 priority: P2
 tags: [spaceplanner, 3d, bug, pelare-visuell, carl-request]
 created: 2026-10-12
@@ -12341,6 +12360,10 @@ gallret/djupet från i morse? Nej — den fixen (d67c970e) gällde golvet mot ga
 och syns i Carls bild EFTER fixen. Verifiera med skärmbild från låg vinkel på ett T-möte, före/efter.
 **Steg 1 KLART 2026-10-12 (a386b5b2):** markerad vägg med polygonOffset, skarven ren i skärmbild. Steg 2 kvar.
 
+**Steg 2 klart 21 okt (våg 1, agent B, mergad e535a316):** `3d/utils/wallJunctions.ts`: en stump slutar vid den genomgående
+väggens yta (två raka bitar räknas som genomgående); i ett L-hörn förlängs den längre väggen till den kortares yttersida och
+ändytan målas som ytan den fortsätter, så ingen fog syns; kors och nuddar orörda. 11 enhetstest. Skärmbilder
+`Design/Granskning/2026-10-21-vag-1/B-1-*`. Blind granskning: rent hörn efter rättelsen.
 ---
 id: planner-3d-cutaway-walls-between-you-and-the-room
 status: done
@@ -12435,6 +12458,8 @@ Väggvy finns från Väggdetaljer och markeringsraden för en VÄGG, inte från 
 alltid hela planen. **Carl väljer:** om panelens huvud eller en egen rad bär knapparna.
 
 **Carl 21 okt: samla på ett ställe.** Högerklick på rum: Väggvy · 3D · Gå runt; vyväljaren följer markerat rum. Inga extra knappar i panelhuvudet. Byggs i våg 1 (agent E).
+**3D-delen klar 21 okt (agent B):** uiStore `focusRoomId`/`walkRoomId` (+ setters); 3D ramar in rummet tills "Återställ
+vy", gå-läge i rummets mitt i ögonhöjd 1 600; e2e via uiStore. Högerklicksmenyn kommer med agent A.
 ---
 id: diy-object-boards-look
 status: done

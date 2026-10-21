@@ -26,7 +26,9 @@ export function StairRow({ shape, spec, size, disabled, open, onToggle }: { shap
         {going}{' '}
         {m.comfortable
           ? t('stair.comfortable', 'Bekväm att gå i. Höjden under Mått är våningshöjden, från golv till golv.')
-          : t('stair.steep', 'Brant eller trång: ett bekvämt steg är 150–200 mm högt och minst 250 mm djupt. Gör trappan längre eller ändra våningshöjden under Mått.')}
+          : spec.form === 'spiral'
+            ? t('stair.steepSpiral', 'En spiraltrappa är trängre än en rak av naturen: stegen är djupast vid ytterkanten. En större diameter under Mått ger djupare steg.')
+            : t('stair.steep', 'Brant eller trång: ett bekvämt steg är 150–200 mm högt och minst 250 mm djupt. Gör trappan längre eller ändra våningshöjden under Mått.')}
       </p>
       {/* Up and down are the same stair turned round (blind review: "spegla" did nothing on a straight stair). */}
       <button

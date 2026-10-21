@@ -28,7 +28,9 @@ export type ObjectCode =
   | 'cleaning'
   | 'pantry'
   | 'tall'
-  | 'waterHeater';
+  | 'waterHeater'
+  // Torkskåp (Carl 21 okt). Ekonomifokus reads TS as tvättställ; a basin is drawn as its symbol, never a code.
+  | 'dryingCabinet';
 
 export type GrammarSpec =
   /** Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. */
@@ -86,7 +88,7 @@ export type GrammarSpec =
   | { kind: 'pillar'; half?: boolean }
   /** Open fireplace: the hearth's opening at the front; `corner` stands in a corner, front cut at 45°. */
   | { kind: 'fireplace'; corner?: boolean }
-  /** A chimney breast without a hearth: masonry floor to ceiling, cut and hatched, the flue in it. */
+  /** A chimney breast without a hearth: masonry floor to ceiling, cut and filled like the walls, the flue in it. */
   | { kind: 'chimney' }
   /**
    * A stair, drawn from its size (stairRules.ts): the height is the storey, the run gives the going.
@@ -120,7 +122,8 @@ export interface GrammarDims {
 export type LineWeight = 'outline' | 'hair' | 'hidden';
 
 /** `tone` = fixed-furnishing tone (or the object's own colour); `paper` = white inset. */
-export type Fill = 'tone' | 'paper';
+/** `cut`: masonry cut by the plan, filled like the walls (a chimney breast). */
+export type Fill = 'tone' | 'paper' | 'cut';
 
 /** How a door is opened. Drawn only in the wall view — never in plan. */
 export type HandleStyle = 'bar' | 'knob' | 'none';

@@ -24,7 +24,8 @@ import { FURNITURE_OBJECTS } from './definitions/furniture';
 import { HEATING_OBJECTS } from './definitions/heating';
 import { BUILDING_OBJECTS } from './definitions/building';
 import { CUSTOM_OBJECTS } from './definitions/custom';
-import { GrammarSvg, elevationPrims, planPrims } from './grammar';
+import { CODE_FALLBACK, GrammarSvg, codeKey, elevationPrims, planPrims } from './grammar';
+import { searchCategories } from './librarySearch';
 import { MissingObjectRequest } from './MissingObjectRequest';
 import { useEditorUiStore } from '../editor/state/uiStore';
 
@@ -177,21 +178,15 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
   // A search shows every match, whichever shelves happen to be open.
   const isExpanded = (id: string) => isSearching || expandedCategories.has(id);
 
-  // Filter objects based on search
+  // Filter objects based on search; a plan code (SK, TS) puts its object first.
   const filteredCategories = useMemo(() => {
     if (!searchQuery.trim()) {
       return orderedCategories;
     }
-
-    const query = searchQuery.toLowerCase();
-    return orderedCategories.map(category => ({
-      ...category,
-      objects: category.objects.filter(obj =>
-        t(obj.nameKey, obj.name).toLowerCase().includes(query) ||
-        obj.name.toLowerCase().includes(query) ||
-        obj.tags.some(tag => tag.toLowerCase().includes(query))
-      ),
-    })).filter(category => category.objects.length > 0);
+    return searchCategories(orderedCategories, searchQuery, (obj) => {
+      const code = obj.grammar && 'code' in obj.grammar ? obj.grammar.code : undefined;
+      return { name: t(obj.nameKey, obj.name), code: code ? t(codeKey(code), CODE_FALLBACK[code]) : undefined };
+    });
   }, [searchQuery, orderedCategories, t]);
 
   // Toggle category expansion

@@ -1,0 +1,113 @@
+/**
+ * The 3D view's bar: walk/orbit, reset view, invert drag — and, where the
+ * drawing may be changed, the object library (pick, then click the floor),
+ * Ångra and Gör om in the history the plan and the wall view share.
+ */
+
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeftRight, Blocks, Footprints, Maximize2, Orbit, Redo2, Undo2 } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { ObjectLibraryPanel } from '../objectLibrary/ObjectLibraryPanel';
+import { getUnifiedObjectById } from '../objectLibrary';
+import { redo, undo } from '../editor/core/executor';
+import { useEditorUiStore } from '../editor/state/uiStore';
+import { useInvertDrag } from './hooks/useInvertDrag';
+
+const BUTTON = 'inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-xs font-medium text-foreground hover:bg-muted';
+const ICON_BUTTON = 'inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-white text-foreground hover:bg-muted disabled:opacity-30 disabled:hover:bg-white';
+
+interface ThreeDToolbarProps {
+  mode: 'orbit' | 'walk';
+  onToggleMode: () => void;
+  onResetView: () => void;
+  readOnly: boolean;
+  placingId: string | null;
+  onPlace: (definitionId: string | null) => void;
+}
+
+export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placingId, onPlace }: ThreeDToolbarProps) {
+  const { t } = useTranslation();
+  const invertDrag = useInvertDrag((s) => s.inverted);
+  const toggleInvertDrag = useInvertDrag((s) => s.toggle);
+  const canUndo = useEditorUiStore((s) => s.canUndo);
+  const canRedo = useEditorUiStore((s) => s.canRedo);
+  const paletteDragging = useEditorUiStore((s) => s.paletteDragging);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const placing = placingId ? getUnifiedObjectById(placingId) : null;
+
+  return (
+    <div className="absolute top-4 left-4 right-4 flex flex-col items-start gap-2 pointer-events-none">
+      <div className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-2 flex flex-col gap-1 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{t('floormap.3dView')}</span>
+          <button type="button" data-testid="3d-mode-toggle" onClick={onToggleMode} className={cn(BUTTON, 'ml-1')}>
+            {mode === 'walk' ? <Orbit className="h-3.5 w-3.5" /> : <Footprints className="h-3.5 w-3.5" />}
+            {mode === 'walk' ? t('floormap.3dOrbit') : t('floormap.3dWalk')}
+          </button>
+          <button type="button" onClick={onResetView} className={cn(BUTTON, 'ml-1')}>
+            <Maximize2 className="h-3.5 w-3.5" />
+            {t('floormap.3dResetView')}
+          </button>
+          <button
+            type="button"
+            data-testid="3d-invert-drag"
+            aria-pressed={invertDrag}
+            title={t('floormap.3dInvertDragHint')}
+            onClick={toggleInvertDrag}
+            className={cn(BUTTON, 'ml-1', invertDrag && 'border-foreground/40 bg-muted')}
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5" />
+            {t('floormap.3dInvertDrag')}
+          </button>
+          {!readOnly && (
+            <>
+              <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+              <Popover open={libraryOpen} onOpenChange={setLibraryOpen}>
+                <PopoverTrigger asChild>
+                  <button type="button" data-testid="3d-add-object" className={BUTTON} title={t('floormap.3dAddObjectHint')}>
+                    <Blocks className="h-3.5 w-3.5" />
+                    {t('floormap.3dAddObject')}
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  side="bottom"
+                  align="start"
+                  className={cn('flex h-96 w-72 flex-col p-0 transition-opacity', paletteDragging && 'pointer-events-none opacity-30')}
+                >
+                  <ObjectLibraryPanel
+                    onSelectObject={(def) => {
+                      onPlace(def.id);
+                      setLibraryOpen(false);
+                    }}
+                    selectedObjectId={placingId ?? undefined}
+                    viewMode="floorplan"
+                    autoFocusSearch
+                  />
+                </PopoverContent>
+              </Popover>
+              <button type="button" data-testid="3d-undo" className={ICON_BUTTON} disabled={!canUndo} onClick={() => undo()} title={`${t('floormap.undo')} (⌘Z)`} aria-label={t('floormap.undo')}>
+                <Undo2 className="h-3.5 w-3.5" />
+              </button>
+              <button type="button" data-testid="3d-redo" className={ICON_BUTTON} disabled={!canRedo} onClick={() => redo()} title={`${t('floormap.redo')} (⇧⌘Z)`} aria-label={t('floormap.redo')}>
+                <Redo2 className="h-3.5 w-3.5" />
+              </button>
+            </>
+          )}
+        </div>
+        <span className="hidden md:block px-0.5 text-xs opacity-70">
+          {mode === 'walk' ? t('floormap.3dWalkHelp') : t('floormap.3dViewHelp')}
+        </span>
+      </div>
+      {placing && (
+        <div data-testid="3d-place-hint" className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg px-3 py-2 flex items-center gap-3 text-xs text-foreground">
+          <span>{t('floormap.3dPlaceHint', { name: t(placing.nameKey, placing.name) })}</span>
+          <button type="button" className={BUTTON} onClick={() => onPlace(null)}>
+            {t('floormap.3dPlaceCancel')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

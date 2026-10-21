@@ -33,6 +33,8 @@ interface ObjectMeshProps {
   onDoubleClick?: () => void;
   /** The ceiling line a light hangs from, mm. */
   ceilingMM?: number;
+  /** A press on the object: it may become a move (useObjectDrag). */
+  onPointerDown?: (e: ThreeEvent<PointerEvent>) => void;
 }
 
 /**
@@ -118,7 +120,7 @@ function useSlabFaces(object: SceneObject, tint: string): { box: (THREE.Texture 
   return { box: bounds ? [] : [end, end, top, top, front, front], caps: bounds ? top : null };
 }
 
-export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceilingMM }: ObjectMeshProps) {
+export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown }: ObjectMeshProps) {
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
   const stair = useStairGeometries(object);
@@ -156,6 +158,7 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
   );
   const common = {
     rotation: [0, (-rotationDeg * Math.PI) / 180, 0] as [number, number, number],
+    onPointerDown,
     onClick: (e: ThreeEvent<MouseEvent>) => {
       e.stopPropagation();
       if (!wasDrag(e)) onClick?.();

@@ -33,6 +33,8 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
   const backColor = renderData?.backColor;
+  const startCap = renderData?.startCap;
+  const endCap = renderData?.endCap;
 
   // BoxGeometry face order: +x, -x, +y, -y, +z, -z. Local +z is the wall's
   // normal side (rotation [0, -angle, 0] maps it to plan (-uy, ux)).
@@ -75,6 +77,9 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
       return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all };
     }
     const edge = make(EDGE_COLOR);
+    // Box face +x is the wall's end, −x its start.
+    const end = endCap ? make(endCap) : edge;
+    const start = startCap ? make(startCap) : edge;
     const front = make(frontColor ?? '#f3f1ed');
     const back = make(backColor ?? '#f3f1ed');
     const frontLow = frontBand ? make(frontBand.color) : front;
@@ -82,14 +87,14 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
     // A niche's back face sits in its own shadow: a shade under the edge tone.
     const recess = make(NICHE_SHADE);
     return {
-      upper: [edge, edge, edge, edge, front, back],
-      frontLow: [edge, edge, edge, edge, frontLow, back],
-      backLow: [edge, edge, edge, edge, front, backLow],
-      bothLow: [edge, edge, edge, edge, frontLow, backLow],
+      upper: [end, start, edge, edge, front, back],
+      frontLow: [end, start, edge, edge, frontLow, back],
+      backLow: [end, start, edge, edge, front, backLow],
+      bothLow: [end, start, edge, edge, frontLow, backLow],
       nicheFront: [recess, recess, recess, recess, recess, back],
       nicheBack: [recess, recess, recess, recess, front, recess],
     };
-  }, [frontColor, backColor, frontBand, backBand, isSelected, glass]);
+  }, [frontColor, backColor, frontBand, backBand, startCap, endCap, isSelected, glass]);
 
   useEffect(
     () => () => new Set(Object.values(materials).flat()).forEach((m) => m.dispose()),

@@ -28,7 +28,7 @@ export const BATHROOM_SINK: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 600, height: 200, depth: 450 },
   grammar: { kind: 'basin' },
   wallBehavior: { attachesToWall: true, penetratesWall: false, defaultElevationMM: 850, side: 'interior', canFlip: false, canRotate: true },
-  tags: ['handfat', 'tvättställ', 'sink', 'badrum', 'vvs'],
+  tags: ['handfat', 'tvättställ', 'ts', 'sink', 'badrum', 'vvs'],
 });
 
 export const SHOWER: UnifiedObjectDefinition = grammarObject({
