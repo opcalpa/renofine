@@ -9,10 +9,11 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ChevronDown, ChevronRight, Eye, EyeOff, Layers, Lock, LockOpen, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, Eye, EyeOff, Layers, Lock, LockOpen, Plus, Trash2 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { execute } from './core/commands';
-import { undo } from './core/executor';
+import { transaction, undo } from './core/executor';
+import { useDrawingHandoff } from './state/drawingHandoff';
 import { importsOnPlan } from './importMerge';
 import { removeImportFromPlan } from './removeImport';
 import { hiddenCount, layerGroups, setHidden, showEverything, type LayerGroup } from './layers';
@@ -42,7 +43,9 @@ export function LayersPanel() {
   const [open, setOpen] = useState(readOpen);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
-  const groups = useMemo(() => layerGroups(shapes, planId, hiddenCategories), [shapes, planId, hiddenCategories]);
+  const leftOut = useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.viewSettings?.sheetsLeftOut);
+  const groups = useMemo(() => layerGroups(shapes, planId, hiddenCategories, leftOut ?? []), [shapes, planId, hiddenCategories, leftOut]);
+  const hasDrawings = groups.some((g) => g.kind === 'import' || g.kind === 'leftOut');
   const hidden = hiddenCount(shapes, planId, hiddenCategories);
   if (groups.length === 0) return null;
 
@@ -66,10 +69,11 @@ export function LayersPanel() {
     }
   };
 
-  const removeImport = (importId: string, name: string) => {
-    const imp = importsOnPlan(useFloorMapStore.getState().shapes, planId).find((i) => i.importId === importId);
-    if (!imp) return;
-    removeImportFromPlan(imp, t('floormap.imports.removeStep', 'Ta bort ritningen'));
+  const removeImport = (importIds: string[], name: string) => {
+    const imps = importsOnPlan(useFloorMapStore.getState().shapes, planId).filter((i) => importIds.includes(i.importId));
+    if (!imps.length) return;
+    const label = t('floormap.imports.removeStep', 'Ta bort ritningen');
+    transaction(label, () => imps.forEach((imp) => removeImportFromPlan(imp, label)));
     toast.success(t('floormap.imports.removed', 'Allt från "{{name}}" är borttaget', { name }), {
       action: { label: t('common.undo', 'Ångra'), onClick: () => undo() },
     });
@@ -126,7 +130,11 @@ export function LayersPanel() {
             const isOpen = expanded.has(g.key);
             const canHide = g.items.length > 0;
             return (
-              <li key={g.key} data-testid={g.kind === 'import' ? 'imported-drawing' : `layer-${g.key}`}>
+              <li
+                key={g.key}
+                data-testid={g.kind === 'import' ? 'imported-drawing' : g.kind === 'leftOut' ? 'imported-drawing-left-out' : `layer-${g.key}`}
+                data-base={g.base ? 'true' : undefined}
+              >
                 <div className="group flex h-7 items-center gap-1 px-2 hover:bg-gray-50">
                   <button
                     type="button"
@@ -143,13 +151,13 @@ export function LayersPanel() {
                     title={canHide ? t('floormap.layers.expandHint', 'Visa vad som ligger i gruppen') : undefined}
                   >
                     {canHide ? (isOpen ? <ChevronDown className="h-3 w-3 shrink-0 text-gray-400" /> : <ChevronRight className="h-3 w-3 shrink-0 text-gray-400" />) : <span className="w-3" />}
-                    <span className={`truncate ${g.off ? 'text-gray-400' : ''}`}>{g.label}</span>
+                    <span className={`truncate ${g.off || g.kind === 'leftOut' ? 'text-gray-400' : ''} ${g.base ? 'font-medium' : ''}`}>{g.label}</span>
                     <span className="shrink-0 text-gray-400">{g.items.length || ''}</span>
                   </button>
                   {g.kind === 'import' && g.importId && (
                     <button
                       type="button"
-                      onClick={() => removeImport(g.importId!, g.label)}
+                      onClick={() => removeImport(g.importIds ?? [g.importId!], g.label)}
                       className="flex h-6 shrink-0 items-center gap-1 rounded px-1.5 text-red-700 opacity-0 hover:bg-red-50 focus:opacity-100 group-hover:opacity-100"
                       title={t('floormap.imports.removeHint', 'Tar bort väggar, rum, objekt och zoner som ritningen lade in. Golv som sattes på rum du redan hade står kvar.')}
                       data-testid="imported-drawing-remove"
@@ -177,6 +185,15 @@ export function LayersPanel() {
                     </button>
                   )}
                 </div>
+                {g.what && (
+                  <p
+                    className={`-mt-1 pb-1 pl-6 pr-2 text-[11px] leading-snug ${g.kind === 'leftOut' ? 'text-gray-400' : 'text-gray-500'}`}
+                    title={g.what}
+                    data-testid="imported-drawing-gave"
+                  >
+                    {g.what}
+                  </p>
+                )}
                 {isOpen && (
                   <ul className="pb-1">
                     {g.items.map((it) => (
@@ -217,6 +234,20 @@ export function LayersPanel() {
               </li>
             );
           })}
+          {hasDrawings && (
+            <li className="border-t pt-1">
+              <button
+                type="button"
+                onClick={() => useDrawingHandoff.getState().askForDrawing()}
+                className="flex h-7 w-full items-center gap-1.5 px-2 text-left text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                title={t('floormap.imports.addSheetHint', 'Läs in en ritning till, eller en hel mapp. Den läggs på planen du har.')}
+                data-testid="layers-add-sheet"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                {t('floormap.imports.addSheet', 'Lägg till blad')}
+              </button>
+            </li>
+          )}
         </ul>
       )}
     </div>

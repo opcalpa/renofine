@@ -21,12 +21,13 @@ import { isBoundary } from '../utils/wallKind';
 import { WORK_CATEGORY_LABELS } from '@/lib/workCategories';
 import { execute } from './core/commands';
 import { undo } from './core/executor';
-import { importsOnPlan } from './importMerge';
+import { importsOnPlan, type ImportOnPlan } from './importMerge';
+import { importGave, isElevationImport } from './importRows';
 
 export const isHideable = (s: FloorMapShape): boolean =>
   s.type === 'wall' ? isBoundary(s) : s.type !== 'room' && s.type !== 'opening';
 
-export type LayerKind = 'category' | 'marks' | 'boundaries' | 'drawings' | 'import';
+export type LayerKind = 'category' | 'marks' | 'boundaries' | 'drawings' | 'import' | 'leftOut';
 
 export interface LayerItem {
   id: string;
@@ -43,6 +44,12 @@ export interface LayerGroup {
   category?: string;
   /** Import id (kind 'import'), for "Ta bort allt". */
   importId?: string;
+  /** Every import the row stands for (a wall view sheet read onto several walls is one row). */
+  importIds?: string[];
+  /** What the drawing gave, or why a folder's sheet was left out: the row's second line. */
+  what?: string;
+  /** The base of the plan (sheetRole 'base'): marked. */
+  base?: boolean;
   items: LayerItem[];
   /** Whole group off (its category switch, or every item hidden). */
   off: boolean;
@@ -81,7 +88,12 @@ function group(key: string, kind: LayerKind, label: string, shapes: FloorMapShap
 }
 
 /** The rows of the layer list for the current plan, in a fixed order. */
-export function layerGroups(shapes: FloorMapShape[], planId: string | null, hiddenCategories: string[]): LayerGroup[] {
+export function layerGroups(
+  shapes: FloorMapShape[],
+  planId: string | null,
+  hiddenCategories: string[],
+  leftOut: { name: string; what?: string }[] = [],
+): LayerGroup[] {
   const onPlan = shapes.filter((s) => (!planId || !s.planId || s.planId === planId) && s.shapeViewMode !== 'elevation' && isHideable(s));
   const byCategory = new Map<string, FloorMapShape[]>();
   const marks: FloorMapShape[] = [];
@@ -107,8 +119,19 @@ export function layerGroups(shapes: FloorMapShape[], planId: string | null, hidd
   if (marks.length) rows.push(group('marks', 'marks', t('floormap.layers.marks', 'Text och egna linjer'), marks));
   if (boundaries.length) rows.push(group('boundaries', 'boundaries', t('floormap.layers.boundaries', 'Rumsgränser'), boundaries));
   if (drawings.length) rows.push(group('drawings', 'drawings', t('floormap.layers.drawings', 'Ritningar under planen'), drawings));
-  const imports = importsOnPlan(shapes, planId);
+  // A wall view sheet is read onto one wall at a time: its imports are one row, as one drawing.
+  const imports: (ImportOnPlan & { also: string[] })[] = [];
+  for (const imp of importsOnPlan(shapes, planId)) {
+    const same = isElevationImport(imp.importId) && imp.name ? imports.find((o) => isElevationImport(o.importId) && o.name === imp.name) : undefined;
+    if (same) {
+      same.shapeIds.push(...imp.shapeIds);
+      same.zoneRooms.push(...imp.zoneRooms);
+      same.also.push(imp.importId);
+    } else imports.push({ ...imp, shapeIds: [...imp.shapeIds], zoneRooms: [...imp.zoneRooms], also: [] });
+  }
   const nameOf = (imp: (typeof imports)[number]) => imp.name ?? t('floormap.imports.unnamed', 'ritningen');
+  const planShapes = shapes.filter((s) => !planId || !s.planId || s.planId === planId);
+  const gave = new Map(imports.map((imp) => [imp.importId, importGave(imp, planShapes)]));
   for (const imp of imports) {
     const ids = new Set(imp.shapeIds);
     const parts = onPlan.filter((s) => ids.has(s.id));
@@ -116,7 +139,13 @@ export function layerGroups(shapes: FloorMapShape[], planId: string | null, hidd
     const twin = imports.filter((o) => nameOf(o) === nameOf(imp)).length > 1;
     const at = twin && imp.at ? imp.at.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) : null;
     const label = at ? t('floormap.imports.atTime', '{{name}} kl. {{time}}', { name: nameOf(imp), time: at }) : nameOf(imp);
-    rows.push(group(`import:${imp.importId}`, 'import', label, parts, { importId: imp.importId }));
+    const { base, what } = gave.get(imp.importId)!;
+    rows.push(group(`import:${imp.importId}`, 'import', label, parts, { importId: imp.importId, importIds: [imp.importId, ...imp.also], what, base }));
+  }
+  // The folder's sheets that did not go in, with why: grey, after the ones that did.
+  for (const row of leftOut) {
+    if (imports.some((imp) => imp.name === row.name)) continue;
+    rows.push({ key: `leftOut:${row.name}`, kind: 'leftOut', label: row.name, items: [], off: false, mixed: false, what: row.what });
   }
   return rows;
 }

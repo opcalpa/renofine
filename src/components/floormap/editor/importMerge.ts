@@ -162,6 +162,8 @@ export interface ImportOnPlan {
   shapeIds: string[];
   /** Rooms holding zones it added. */
   zoneRooms: string[];
+  /** Rooms it gave their floor (a layer sheet laid on the plan: `metadata.floorFrom`). Removing it leaves them. */
+  floorRooms?: string[];
 }
 
 /** Every import on the plan, newest first. */
@@ -171,7 +173,7 @@ export function importsOnPlan(shapes: FloorMapShape[], planId: string | null): I
     let e = byId.get(importId);
     if (!e) {
       const ms = Number(importId.match(/(\d{12,})$/)?.[1]);
-      e = { importId, name: null, at: Number.isFinite(ms) ? new Date(ms) : null, shapeIds: [], zoneRooms: [] };
+      e = { importId, name: null, at: Number.isFinite(ms) ? new Date(ms) : null, shapeIds: [], zoneRooms: [], floorRooms: [] };
       byId.set(importId, e);
     }
     return e;
@@ -183,6 +185,12 @@ export function importsOnPlan(shapes: FloorMapShape[], planId: string | null): I
       const e = entry(id);
       e.shapeIds.push(s.id);
       if (!e.name && typeof s.metadata?.importName === 'string') e.name = s.metadata.importName;
+    }
+    const floorFrom = s.metadata?.floorFrom as { importId?: unknown; name?: unknown } | undefined;
+    if (s.type === 'room' && typeof floorFrom?.importId === 'string') {
+      const e = entry(floorFrom.importId);
+      e.floorRooms!.push(s.id);
+      if (!e.name && typeof floorFrom.name === 'string') e.name = floorFrom.name;
     }
     for (const z of s.floorZones ?? []) {
       if (!z.importId) continue;
