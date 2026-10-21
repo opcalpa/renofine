@@ -4,6 +4,9 @@ import path from "path";
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // Worktrees share node_modules through a symlink; each server keeps its own pre-bundle cache,
+  // or two servers rewrite the same .vite/deps and the browser gets a mix of chunks (3D crashed).
+  cacheDir: process.env.RF_PORT ? `node_modules/.vite-${process.env.RF_PORT}` : undefined,
   server: {
     host: "::",
     // 5002 is this project's port (CLAUDE.md port schema). An agent building in its own worktree

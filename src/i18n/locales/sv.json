@@ -2947,6 +2947,12 @@
       "failedHint": "Ritningen kunde inte sparas. Vi försöker igen var tionde sekund; stäng inte fliken förrän det står Sparat."
     },
     "phoneView": "Dra för att flytta, nyp för att zooma, tryck på något för detaljer. Rita gör du på en dator.",
+    "viewPlan": "Plan",
+    "viewWall": "Vägg",
+    "viewPlanHint": "Se planen uppifrån",
+    "viewWallHint": "Se en vägg rakt framifrån, som på en väggritning",
+    "view3dHint": "Se rummen i 3D",
+    "viewWallNeedsTarget": "Peka på ett rum eller en vägg i planen först, så visar Vägg den rakt framifrån",
     "3dAddObject": "Ställ in ett objekt",
     "3dAddObjectHint": "Välj i biblioteket och klicka sedan på golvet där det ska stå",
     "3dPlaceHint": "Klicka på golvet där {{name}} ska stå. Dra för att se dig om.",
