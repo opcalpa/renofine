@@ -157,6 +157,14 @@ export interface FloorZone {
   importId?: string;
 }
 
+/** The drawing a part came from: a later revision of the same drawing replaces its own parts. */
+export interface DrawingOrigin {
+  drawingId: string;
+  kind: 'plan' | 'elevation' | 'detail' | 'electrical';
+  /** 1 = rev A. */
+  rev: number;
+}
+
 export interface FloorMapShape {
   id: string; // Unique persistent ID
   type: 'line' | 'rectangle' | 'wall' | 'circle' | 'polygon' | 'symbol' | 'measurement' | 'text' | 'sticky_note' | 'triangle' | 'door' | 'opening' | 'room' | 'freehand' | 'bezier' | 'window_line' | 'door_line' | 'sliding_door_line' | 'image' | 'connector';
@@ -276,6 +284,12 @@ export interface FloorMapShape {
     materialNotes?: string; // Material/finish notes
     /** Fasning: torn out or built new on an ombyggnadsritning; missing = existing (editor/phase.ts). */
     phase?: 'existing' | 'demolish' | 'new';
+    /**
+     * Which drawing put it here, and in which revision (BACKLOG twin-drawings-accumulate): a later
+     * revision of the same drawing refines its own parts. Drawn by hand = none. Older imports carry
+     * only `importId`/`traceId`; `editor/drawingOrigin.ts` reads the drawing out of those.
+     */
+    origin?: DrawingOrigin;
     // Allow additional properties
     [key: string]: unknown;
   };

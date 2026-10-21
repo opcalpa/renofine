@@ -49,6 +49,8 @@ import { RAILING_HEIGHT_MM } from '../utils/wallKind';
 import { freeRoomNumbers } from '../utils/roomName';
 import { CLOSE_GAP_MM, roomGap } from './geometry/roomGaps';
 import { tidyImport } from './importSelfCheck';
+import { stampAsDrawn } from './importStamp';
+import type { DrawingOrigin } from '../types';
 
 const WALL_HEIGHT_MM = 2700;
 
@@ -247,6 +249,8 @@ function planVectorImport(opts: VectorImportOptions) {
   // shapes came from; undo is one step because the commit is one.
   const importId = `vector-import-${Date.now()}`;
   const importName = opts.importName;
+  // Rev A of a new drawing: a later revision of it refines these parts (twin-drawings-accumulate).
+  const origin: DrawingOrigin = { drawingId: importId, kind: 'plan', rev: 1 };
 
   const { plan, names, unnamed, floors, electrical } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor, opts.lines);
 
@@ -289,6 +293,7 @@ function planVectorImport(opts: VectorImportOptions) {
       source: 'vector-pdf',
       importId,
       importName,
+      origin,
       ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}),
       // The drawing gave no name: the import asks afterwards (import-questions-on-canvas). Not a balcony: its
       // shape already said what it is, and the question offered "WC" for it (blind review 19 okt).
@@ -311,6 +316,9 @@ function planVectorImport(opts: VectorImportOptions) {
       lengthMM: Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1)),
       importId,
       importName,
+      origin,
+      // What the drawing says, before the import tidies it: rev B is compared with this.
+      readAs: { x1: X(w.x1), y1: Y(w.y1), x2: X(w.x2), y2: Y(w.y2), thicknessMM: w.thicknessMm },
       ...(railings.has(i) ? { wallKind: 'railing' } : {}),
       // How much of it the drawing draws: a low share is asked about after the import (inkShare.ts). Lines
       // only: a picture's grey print reads as no ink (09 Almas: 7 of 43 walls, the store's drawn wall among them).
@@ -338,7 +346,7 @@ function planVectorImport(opts: VectorImportOptions) {
           locked: true,
           zIndex: Math.min(-100, ...store.shapes.map((s) => (s.zIndex ?? 0) - 1)),
           name: underlay.name,
-          metadata: { source: 'vector-pdf', importId, importName, scaleCalibrated: true },
+          metadata: { source: 'vector-pdf', importId, importName, origin, scaleCalibrated: true },
         },
       ]
     : [];
@@ -363,7 +371,7 @@ function planVectorImport(opts: VectorImportOptions) {
       skip: new Set(opts.skipElKinds ?? []),
     });
     const all = [...objects, ...el];
-    for (const s of all) s.metadata = { ...s.metadata, importName };
+    for (const s of all) s.metadata = { ...s.metadata, importName, origin };
     return all;
   };
   const adds = (shapes: FloorMapShape[]) => shapes.map((shape) => ({ op: 'add' as const, shape }));
@@ -372,6 +380,7 @@ function planVectorImport(opts: VectorImportOptions) {
   let doors = 0, passages = 0, windows = 0;
   const before = new Set(useFloorMapStore.getState().shapes.map((s) => s.id));
   const finishWalls = () => {
+    const placed = new Map<string, { x: number; y: number; widthMM: number; kind: string }>();
     for (const o of plan.openings) {
       const opening = execute('opening.add', {
         wallId: walls[o.wallIndex].id,
@@ -383,6 +392,8 @@ function planVectorImport(opts: VectorImportOptions) {
         ...(o.kind === 'door' || o.kind === 'balcony_door' ? { swing: plannerSwing(o) ?? undefined } : {}),
       });
       if (!opening) continue;
+      const w = plan.walls[o.wallIndex];
+      placed.set(opening.id, { x: X(w.x1 + (w.x2 - w.x1) * o.t), y: Y(w.y1 + (w.y2 - w.y1) * o.t), widthMM: o.widthMm, kind: o.kind });
       if (o.kind === 'door' || o.kind === 'sliding' || o.kind === 'balcony_door') doors++;
       else if (o.kind === 'window') windows++;
       else passages++;
@@ -402,9 +413,15 @@ function planVectorImport(opts: VectorImportOptions) {
       const asks = (shape.area ?? 0) >= ASK_ROOM_M2;
       execute('shape.update', {
         id: shape.id,
-        updates: { metadata: { ...shape.metadata, needsNaming: undefined, importId, importName, ...(asks ? { importUnnamed: true } : {}) } },
+        updates: { metadata: { ...shape.metadata, needsNaming: undefined, importId, importName, origin, ...(asks ? { importUnnamed: true } : {}) } },
       });
     }
+    const openings = [...placed].flatMap(([id, readAs]) => {
+      const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
+      return shape ? [{ id, updates: { metadata: { ...shape.metadata, origin, readAs } } }] : [];
+    });
+    if (openings.length) execute('shapes.update', { label: opts.undoLabel, changes: openings });
+    stampAsDrawn(new Set([...walls.map((w) => w.id), ...placed.keys()]), opts.undoLabel);
   };
 
   const placeRooms = () => {
@@ -557,7 +574,7 @@ function fitViewTo(shapes: FloorMapShape[], reserveBottom = 0) {
 }
 
 /** A loop the walls close that the drawing did not name is asked about from this size; smaller is a sliver. */
-const ASK_ROOM_M2 = 2;
+export const ASK_ROOM_M2 = 2;
 
 /** Height the stages panel takes at the bottom of the canvas (its card + margin). */
 const STAGES_PANEL_PX = 230;
@@ -573,7 +590,7 @@ const MAX_GAPS_PER_ROOM = 6;
  * across each passage left open, until its loop closes and the reconciler
  * binds it — so it follows the walls from the start.
  */
-function closeImportGaps(roomIds: string[], planId: string | null) {
+export function closeImportGaps(roomIds: string[], planId: string | null) {
   for (const id of roomIds) {
     for (let i = 0; i < MAX_GAPS_PER_ROOM; i++) {
       const shapes = useFloorMapStore.getState().shapes;
