@@ -55,7 +55,7 @@ import { OPENING_KINDS } from './geometry/openingGeometry';
 import { retypeChoices, retypeUpdates } from './objects/objectRetype';
 import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
 import { similarShapeIds } from './core/selectSimilar';
-import { wallCornerTargets } from './geometry/wallCornerTargets';
+import { nearestRoomCorner, wallCornerTargets } from './geometry/wallCornerTargets';
 import { PhaseMenuItems } from './PhaseQuickActions';
 
 interface EditorContextMenuProps {
@@ -63,6 +63,8 @@ interface EditorContextMenuProps {
   y: number;
   /** The wall right under the right-click, and where on it (0–1). */
   wallAt?: { wallId: string; t: number } | null;
+  /** Where the right-click was (world), for the room's corner nearest it. */
+  worldAt?: { x: number; y: number } | null;
   onClose: () => void;
 }
 
@@ -73,7 +75,7 @@ const Shortcut = ({ children }: { children: React.ReactNode }) => (
   <span className="ml-auto text-[10px] uppercase text-gray-400">{children}</span>
 );
 
-export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wallAt, onClose }) => {
+export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wallAt, worldAt, onClose }) => {
   const { t } = useTranslation();
   const menuRef = useRef<HTMLDivElement>(null);
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -95,14 +97,21 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
   const singleOpening = selected.length === 1 && selected[0].type === 'opening' && !!selected[0].parentWallId ? selected[0] : null;
   const [swapOpen, setSwapOpen] = useState(false);
   const singleRoom = selected.length === 1 && selected[0].type === 'room' ? selected[0] : null;
-  // A wall with a corner that can be round: the corner nearest the click (Väggdetaljer → Rundat hörn).
+  // A wall, or a room, with a corner that can be round: the corner nearest the click (Väggdetaljer → Rundat hörn).
+  // On a room the bend is still set on its walls, with the same grip: the room follows its walls.
   const roundCorner = useMemo(() => {
+    const planId = useFloorMapStore.getState().currentPlanId;
+    if (singleRoom) {
+      const corner = worldAt ? nearestRoomCorner(shapes, planId, singleRoom, worldAt) : null;
+      return corner ? { wallId: corner.wallId, end: corner.end, radiusMM: corner.radiusMM } : null;
+    }
     if (!singleWall) return null;
-    const targets = wallCornerTargets(shapes, useFloorMapStore.getState().currentPlanId, selected[0].id);
+    const targets = wallCornerTargets(shapes, planId, selected[0].id);
     if (!targets.length) return null;
     const near = wallAt && wallAt.wallId === selected[0].id ? (wallAt.t < 0.5 ? 'start' : 'end') : null;
-    return targets.find((c) => c.end === near) ?? targets[0];
-  }, [singleWall, shapes, selected, wallAt]);
+    const target = targets.find((c) => c.end === near) ?? targets[0];
+    return { wallId: selected[0].id, end: target.end, radiusMM: target.radiusMM };
+  }, [singleWall, singleRoom, shapes, selected, wallAt, worldAt]);
 
   /** "Markera likadana": the same kind in this room, and on the whole plan (only offered when there is more than one). */
   const similar = useMemo(() => {
@@ -247,7 +256,11 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
             <button
               className={ITEM_CLASS}
               data-testid="context-round-corner"
-              onClick={run(() => useEditorUiStore.getState().openWallCorner(selected[0].id, roundCorner.end))}
+              onClick={run(() => {
+                // From a room: the wall carries the bend, so it is the wall that gets selected and its grip shown.
+                if (singleRoom) store().setSelectedShapeIds([roundCorner.wallId]);
+                useEditorUiStore.getState().openWallCorner(roundCorner.wallId, roundCorner.end);
+              })}
             >
               <CornerUpRight className="h-4 w-4" />
               {roundCorner.radiusMM > 0

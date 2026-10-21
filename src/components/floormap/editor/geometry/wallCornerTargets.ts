@@ -85,3 +85,56 @@ export function cornerRadiusChanges(shapes: FloorMapShape[], wallId: string, tar
   ];
 }
 
+
+/** One corner of a room that can be round: the wall it is set on, and which of its ends. */
+export interface RoomCornerTarget extends WallCornerTarget {
+  wallId: string;
+}
+
+const segDist = (p: Point, a: Point, b: Point): number => {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const L2 = dx * dx + dy * dy;
+  const t = L2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2)) : 0;
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+};
+
+/**
+ * The corners of a room's walls that can be round (granskarna letade efter
+ * "Runda hörnet" på rummet först). A corner belongs to the room when its
+ * junction lies within the walls' thickness of the room's outline, whichever
+ * side of the bend the room is on. Each corner once.
+ */
+export function roomCornerTargets(shapes: FloorMapShape[], planId: string | null, room: FloorMapShape): RoomCornerTarget[] {
+  const pts = (room.coordinates as { points?: Point[] } | undefined)?.points ?? [];
+  if (pts.length < 3) return [];
+  const toOutline = (p: Point) => Math.min(...pts.map((a, i) => segDist(p, a, pts[(i + 1) % pts.length])));
+  const seen = new Set<string>();
+  const out: RoomCornerTarget[] = [];
+  for (const wall of shapes) {
+    if (wall.type !== 'wall' || (planId && wall.planId && wall.planId !== planId)) continue;
+    for (const target of wallCornerTargets(shapes, planId, wall.id)) {
+      const key = `${Math.round(target.at.x)}:${Math.round(target.at.y)}`;
+      if (seen.has(key)) continue;
+      // The room's corner sits half a wall in along both walls: √2·half at a right angle, more when sharper.
+      const reach = target.half / Math.sin(target.halfAngle) + target.half + mmToWorld(50);
+      if (toOutline(target.at) > reach) continue;
+      seen.add(key);
+      out.push({ ...target, wallId: wall.id });
+    }
+  }
+  return out;
+}
+
+/** The room's roundable corner nearest a point (the right-click), or null. */
+export function nearestRoomCorner(shapes: FloorMapShape[], planId: string | null, room: FloorMapShape, at: Point): RoomCornerTarget | null {
+  let best: RoomCornerTarget | null = null;
+  let bestD = Infinity;
+  for (const c of roomCornerTargets(shapes, planId, room)) {
+    const d = Math.hypot(c.at.x - at.x, c.at.y - at.y);
+    if (d < bestD) {
+      bestD = d;
+      best = c;
+    }
+  }
+  return best;
+}

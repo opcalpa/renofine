@@ -425,15 +425,21 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             );
           })}
 
-      {/* Junction handles for selected walls */}
+      {/* Junction handles for selected walls. A rounded corner's sits on the bend's
+          centre line, not on the sharp corner point that now lies outside the wall. */}
       {graph.junctions
         .filter((j) => j.ends.some((e) => selected.has(e.wallId)))
-        .map((j) => (
+        .map((j) => {
+          const f = graph.fillets.get(j);
+          const seam = f ? { x: f.centre.x - f.bisector.x * f.radius, y: f.centre.y - f.bisector.y * f.radius } : j.at;
+          return { j, seam, bend: !!f };
+        })
+        .map(({ j, seam, bend }) => (
           <Circle
             key={j.id}
-            name={`junction:${j.at.x.toFixed(2)}:${j.at.y.toFixed(2)}`}
-            x={j.at.x}
-            y={j.at.y}
+            name={`junction:${j.at.x.toFixed(2)}:${j.at.y.toFixed(2)}${bend ? ':bend' : ''}`}
+            x={seam.x}
+            y={seam.y}
             radius={6 / zoom}
             fill="#ffffff"
             stroke="#2563eb"

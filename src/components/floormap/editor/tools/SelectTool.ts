@@ -52,7 +52,7 @@ type DragMode =
   /** `copy`: Option/Alt was held at the press; the first move duplicates and drags the copies. */
   /** `wallFrom`: a joined wall moves only across itself; where its middle stood, for the hint (F209). */
   | { kind: 'move'; start: Point; last: Point; ids: string[]; copy?: true; wallFrom?: Point }
-  | { kind: 'junction'; at: Point; wallIds: string[] }
+  | { kind: 'junction'; at: Point; wallIds: string[]; grab?: Point }
   /** One wall's end on its own, out of its corner (wall-end-grips-detach-to-t). */
   | { kind: 'wall-end'; wallId: string; end: 'start' | 'end' }
   /** The grip inside a corner: into the bend rounds it; a click opens the radius in Väggdetaljer. */
@@ -246,7 +246,7 @@ export class SelectTool extends BaseTool {
 
     // Junction handle: drag moves every wall endpoint meeting at that point.
     if (e.hitName?.startsWith('junction:')) {
-      const [, xs, ys] = e.hitName.split(':');
+      const [, xs, ys, bend] = e.hitName.split(':');
       const at = { x: parseFloat(xs), y: parseFloat(ys) };
       const wallIds = store.shapes
         .filter((s) => s.type === 'wall' && s.coordinates && 'x1' in (s.coordinates as object))
@@ -256,7 +256,9 @@ export class SelectTool extends BaseTool {
           return Math.hypot(c.x1 - at.x, c.y1 - at.y) < weld || Math.hypot(c.x2 - at.x, c.y2 - at.y) < weld;
         })
         .map((s) => s.id);
-      this.drag = { kind: 'junction', at, wallIds };
+      // A rounded corner's handle sits on the bend, off the corner point: keep that offset while dragging.
+      const grab = bend === 'bend' ? { x: at.x - e.world.x, y: at.y - e.world.y } : undefined;
+      this.drag = { kind: 'junction', at, wallIds, grab };
       beginGesture('Flytta hörn');
       return;
     }
@@ -387,7 +389,7 @@ export class SelectTool extends BaseTool {
 
     if (this.drag.kind === 'junction') {
       const result = snap({
-        point: e.world,
+        point: this.drag.grab ? { x: e.world.x + this.drag.grab.x, y: e.world.y + this.drag.grab.y } : e.world,
         disabled: e.metaOrCtrl,
         ignoreIds: this.drag.wallIds,
         anchors: this.farEnds(this.drag.at, this.drag.wallIds),
