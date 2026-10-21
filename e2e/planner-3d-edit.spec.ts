@@ -121,8 +121,9 @@ test('3D: greppen ändrar bredd och höjd, likadana markeras och flyttas tillsam
   expect(readout).toBe(`Bredd ${(before.width + 300).toLocaleString('sv-SE').replace(/\s/g, ' ')} mm`);
   await expect.poll(async () => (await sizeOf(page, base1))!.width).toBe(before.width + 300);
   const wider = (await sizeOf(page, base1))!;
-  // The left side stands still: the new centre is half the new width from it.
-  expect(Math.hypot(wider.x - left[0], wider.z - left[2])).toBeCloseTo((before.width + 300) / 2, -1);
+  // The left side stands still: the new centre is half the new width from it, along the width
+  // (the grip sits on the front corner, so straight-line distance would count half the depth too).
+  expect(Math.abs((wider.x - left[0]) * ux + (wider.z - left[2]) * uz)).toBeCloseTo((before.width + 300) / 2, -1);
   expect(await call(page, 'selectedIds')).toEqual([base1]);
 
   // The top grip 200 mm up: about 200 mm higher, on the 50 mm step as in the wall view. Then two Ångra, one per drag.

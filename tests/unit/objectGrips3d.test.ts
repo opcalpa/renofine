@@ -12,6 +12,7 @@ import {
   gripPoints,
   reachOf,
   spanFromReach,
+  spanToNeighbour,
   stepMM,
   type GripBox,
 } from '@/components/floormap/3d/utils/objectGrips';
@@ -22,12 +23,13 @@ import type { FloorMapShape } from '@/components/floormap/types';
 const near = (a: number, b: number, eps = 0.01) => assert.ok(Math.abs(a - b) < eps, `${a} ≈ ${b}`);
 const box = (over: Partial<GripBox> = {}): GripBox => ({ centerX: 1000, centerY: 500, width: 600, depth: 560, height: 800, bottom: 0, rotationDeg: 0, ...over });
 
-test('a standing unit on a wall: sides and front at the floor, the top, no back and no underside', () => {
+test('a standing unit on a wall: sides on the front corners and front at the floor, the top, no back and no underside', () => {
   const grips = gripPoints(box(), true);
   assert.deepEqual(grips.map((g) => g.edge), ['left', 'right', 'front', 'top']);
   const at = Object.fromEntries(grips.map((g) => [g.edge, g.at]));
-  assert.deepEqual(at.left, [700, 0, 500]);
-  assert.deepEqual(at.right, [1300, 0, 500]);
+  // On the front corners, not mid the sides (seen through the front from above, blind review 21 okt).
+  assert.deepEqual(at.left, [700, 0, 780]);
+  assert.deepEqual(at.right, [1300, 0, 780]);
   assert.deepEqual(at.front, [1000, 0, 780]);
   assert.deepEqual(at.top, [1000, 800, 780]);
 });
@@ -48,7 +50,7 @@ test('a wall cabinet hung at 1400: sides at its middle, one under its front, non
 
 test('turned 90°: its width runs along the plan y', () => {
   const at = Object.fromEntries(gripPoints(box({ rotationDeg: 90 }), true).map((g) => [g.edge, g.at]));
-  near(at.right[0], 1000);
+  near(at.right[0], 720);
   near(at.right[2], 800);
   // Its front faces −x on the plan.
   near(at.front[0], 720);
@@ -125,4 +127,24 @@ test('a row of wall cabinets follows the dragged one along its wall; a free stoo
   // Far past the wall's end it stops there, still hung.
   const [end] = groupMoveTargets(starts, { x: 1000, y: 0 }, shapes);
   assert.equal(end.wallRelative?.distanceFromWallStart, 3400);
+});
+
+test('a free object widened stops at the neighbour beside it, not at one above, behind or already overlapping', () => {
+  const sofa = box({ centerX: 1000, centerY: 500, width: 2000, depth: 900, height: 800 });
+  // An armchair 400 mm past the right side: the span may grow to 2 400.
+  const chair = box({ centerX: 2000 + 400 + 400, centerY: 500, width: 800, depth: 800, height: 800 });
+  assert.equal(spanToNeighbour(sofa, 'right', [chair]), 2400);
+  // The left grows the other way: nothing there.
+  assert.equal(spanToNeighbour(sofa, 'left', [chair]), Infinity);
+  // A wall cabinet hung over the sofa's reach does not stop it.
+  assert.equal(spanToNeighbour(sofa, 'right', [{ ...chair, bottom: 1400, height: 700 }]), Infinity);
+  // Behind it (outside the band it sweeps): no stop.
+  assert.equal(spanToNeighbour(sofa, 'right', [{ ...chair, centerY: 500 + 450 + 400 + 10 }]), Infinity);
+  // Already overlapping it: no stop either.
+  assert.equal(spanToNeighbour(sofa, 'right', [{ ...chair, centerX: 1900 }]), Infinity);
+  // Turned 90°, its right side runs along +plan y... the chair beside that side stops it.
+  const turned = box({ centerX: 0, centerY: 0, width: 1000, depth: 600, height: 800, rotationDeg: 90 });
+  assert.equal(spanToNeighbour(turned, 'right', [box({ centerX: 0, centerY: 500 + 300 + 300, width: 600, depth: 600, height: 800 })]), 1300);
+  // The front grows the depth: a table 200 mm in front of it.
+  near(spanToNeighbour(sofa, 'front', [box({ centerX: 1000, centerY: 500 + 450 + 200 + 300, width: 600, depth: 600, height: 450 })]), 1100);
 });

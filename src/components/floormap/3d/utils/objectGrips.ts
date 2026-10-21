@@ -5,8 +5,10 @@
  * canvas. useObjectResize turns the result into `objectSizeUpdates` through
  * the executor, the same way the wall view's grips do.
  *
- * - One grip mid each side (width), mid the front at the floor (depth; the
- *   back too when the object stands free), mid the top's front edge (height).
+ * - One grip on each front corner at the floor (width: mid the side it was
+ *   seen through the front from above, blind review 21 okt), mid the front at
+ *   the floor (depth; the back too when the object stands free), mid the
+ *   top's front edge (height).
  * - An object hung on a wall above the floor: its side grips at its middle,
  *   where the eye finds them, and one mid the lower edge of its front (the
  *   underside's visible edge) that lifts and lowers it. It has no depth grip:
@@ -52,14 +54,16 @@ export function gripPoints(box: GripBox, onWall: boolean): Grip[] {
   const { x, z } = objectAxes(box.rotationDeg);
   const hung = isHung(box);
   const y = hung ? box.bottom + box.height / 2 : box.bottom;
-  const at = (ax: { x: number; z: number }, d: number, yy = y): [number, number, number] => [
-    box.centerX + ax.x * d,
+  const at = (ax: { x: number; z: number }, d: number, yy = y, front = 0): [number, number, number] => [
+    box.centerX + ax.x * d + z.x * front,
     yy,
-    box.centerY + ax.z * d,
+    box.centerY + ax.z * d + z.z * front,
   ];
+  // Standing: on the front corners, where they are seen. Hung: mid each side, at its middle.
+  const corner = hung ? 0 : box.depth / 2;
   const grips: Grip[] = [
-    { edge: 'left', at: at(x, -box.width / 2) },
-    { edge: 'right', at: at(x, box.width / 2) },
+    { edge: 'left', at: at(x, -box.width / 2, y, corner) },
+    { edge: 'right', at: at(x, box.width / 2, y, corner) },
   ];
   if (!hung) grips.push({ edge: 'front', at: at(z, box.depth / 2) });
   // Against a wall the back stays on it; only a free object can grow backwards.
@@ -101,6 +105,44 @@ export function centreForSpan(box: GripBox, edge: GripEdge, span: number): { x: 
   const was = isWidth(edge) ? box.width : box.depth;
   const shift = (sideSign(edge) * (span - was)) / 2;
   return { x: box.centerX + ax.x * shift, y: box.centerY + ax.z * shift };
+}
+
+/** A neighbour this close in height or across the object does not stop it (they only touch). */
+const TOUCH_MM = 1;
+
+/**
+ * An object standing free, grown by a side or front/back grip: the largest
+ * span (width or depth) before it runs into a neighbour on that side — the
+ * same stop the wall view has along a wall (blind review 21 okt: a sofa
+ * pulled wide went through the armchair and read as broken). Only neighbours
+ * beside it count: in the band it sweeps, at a height it shares; one it
+ * already overlaps does not stop it. Infinity when nothing is in the way.
+ */
+export function spanToNeighbour(box: GripBox, edge: GripEdge, others: GripBox[]): number {
+  const axes = objectAxes(box.rotationDeg);
+  const along = isWidth(edge) ? axes.x : axes.z;
+  const across = isWidth(edge) ? axes.z : axes.x;
+  const half = (isWidth(edge) ? box.width : box.depth) / 2;
+  const halfAcross = (isWidth(edge) ? box.depth : box.width) / 2;
+  const sign = sideSign(edge);
+  let room = Infinity;
+  for (const o of others) {
+    if (o.bottom >= box.bottom + box.height - TOUCH_MM || o.bottom + o.height <= box.bottom + TOUCH_MM) continue;
+    const oa = objectAxes(o.rotationDeg);
+    let near = Infinity, lo = Infinity, hi = -Infinity;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const px = o.centerX + oa.x.x * (sx * o.width) / 2 + oa.z.x * (sz * o.depth) / 2 - box.centerX;
+      const pz = o.centerY + oa.x.z * (sx * o.width) / 2 + oa.z.z * (sz * o.depth) / 2 - box.centerY;
+      near = Math.min(near, sign * (px * along.x + pz * along.z));
+      const c = px * across.x + pz * across.z;
+      lo = Math.min(lo, c);
+      hi = Math.max(hi, c);
+    }
+    if (hi <= -halfAcross + TOUCH_MM || lo >= halfAcross - TOUCH_MM) continue;
+    if (near < half - TOUCH_MM) continue;
+    room = Math.min(room, near + half);
+  }
+  return room;
 }
 
 /**

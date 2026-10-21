@@ -10,6 +10,8 @@
  * - The top grip (height) and the underside grip (how high a wall cabinet
  *   hangs) follow it up and down a standing plane through the grip that faces
  *   the camera.
+ * - Standing free, a side or the front stops at the neighbour it grows into,
+ *   flush when it comes close, as a unit on a wall stops at the next one.
  * - The underside grip of one of several selected lifts them all by as much,
  *   each from where it hung, in the same undo step.
  */
@@ -24,14 +26,16 @@ import { execute } from '../../editor/core/commands';
 import { worldPerMm } from '../../editor/core/units';
 import { MIN_OBJECT_MM, objectSize, objectSizeUpdates, type SizeAnchor } from '../../editor/objects/objectSize';
 import { snapWallEdge, wallGapAround } from '../../editor/objects/objectSnap';
-import type { SceneObject } from '../utils/sceneObjects';
+import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
 import {
   centreForSpan,
   gripMovesWallEnd,
   gripPoints,
   reachOf,
   spanFromReach,
+  spanToNeighbour,
   stepMM,
+  type GripBox,
   type GripEdge,
 } from '../utils/objectGrips';
 import { sceneGesture, swallowClick } from '../scene/clickSlop';
@@ -57,7 +61,8 @@ function sideUpdates(
   edge: GripEdge,
   reach: number,
   free: boolean,
-  shapes: FloorMapShape[]
+  shapes: FloorMapShape[],
+  others: GripBox[]
 ): { updates: Partial<FloorMapShape> | null; mm: number } {
   const raw = spanFromReach(box, edge, reach);
   const rel = shape.wallRelative?.wallId ? shape.wallRelative : null;
@@ -77,12 +82,33 @@ function sideUpdates(
       );
       return { updates: objectSizeUpdates(shape, { width }, shapes, { along: movesEnd ? 'start' : 'end' }), mm: width };
     }
-    const width = stepMM(raw, free);
+    const width = stopAtNeighbour(raw, stepMM(raw, free), spanToNeighbour(box, edge, others), free);
     return { updates: objectSizeUpdates(shape, { width }, shapes, freeAnchor(box, edge, width)), mm: width };
   }
   // Depth: against a wall the back stays on it (objectSizeUpdates keeps it), free the opposite face stays.
-  const depth = stepMM(raw, free);
+  const room = rel ? Infinity : spanToNeighbour(box, edge, others);
+  const depth = stopAtNeighbour(raw, stepMM(raw, free), room, free);
   return { updates: objectSizeUpdates(shape, { depth }, shapes, rel ? {} : freeAnchor(box, edge, depth)), mm: depth };
+}
+
+/** Free in the room: the side goes flush to the neighbour when it comes this close, and never past it. */
+function stopAtNeighbour(raw: number, stepped: number, room: number, free: boolean): number {
+  if (!Number.isFinite(room)) return stepped;
+  if (!free && raw >= room - EDGE_SNAP_MM) return Math.max(MIN_OBJECT_MM, Math.round(room));
+  return Math.max(MIN_OBJECT_MM, Math.min(Math.round(room), stepped));
+}
+
+/** The other objects of the plan as boxes in scene mm, for the stop at the neighbour. */
+function neighbourBoxes(id: string, shapes: FloorMapShape[]): GripBox[] {
+  const planId = useFloorMapStore.getState().currentPlanId;
+  const ppm = worldPerMm();
+  const out: GripBox[] = [];
+  for (const s of shapes) {
+    if (s.id === id || (planId && s.planId && s.planId !== planId) || !isSceneObject(s)) continue;
+    const o = resolveSceneObject(s, ppm, shapes);
+    if (o && !o.footprint) out.push(o);
+  }
+  return out;
 }
 
 function freeAnchor(box: SceneObject, edge: GripEdge, span: number): SizeAnchor {
@@ -146,6 +172,9 @@ export function useObjectResize() {
             .filter((x): x is { id: string; size: NonNullable<ReturnType<typeof objectSize>> } => !!x.size && (x.size.bottom ?? 0) > 0)
         : [];
 
+      // Free in the room, a side stops at the neighbour it grows into (read once, at the press).
+      const others = stored.wallRelative?.wallId && (edge === 'left' || edge === 'right') ? [] : neighbourBoxes(box.id, all);
+
       const pointerId = e.pointerId;
       let started = false;
       sceneGesture.objectDragging = true;
@@ -181,7 +210,7 @@ export function useObjectResize() {
         } else {
           const reach = reachOf(box, edge, { x: p.x, z: p.z }) + grabOffset;
           // The size is measured from the press-time box, the stored row is the current one.
-          result = sideUpdates({ ...current, wallRelative: stored.wallRelative }, box, edge, reach, free, shapes);
+          result = sideUpdates({ ...current, wallRelative: stored.wallRelative }, box, edge, reach, free, shapes, others);
         }
         if (result.updates) execute('shape.update', { id: box.id, updates: result.updates });
         readout(edge, result.mm);

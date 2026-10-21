@@ -366,15 +366,21 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           </main>
         )}
 
-        {/* Objektdetaljer: one panel beside the canvas for plan, wall view and 3D. */}
+        {/* Objektdetaljer: one panel beside the canvas for plan, wall view and 3D. In 3D it lies
+            OVER the scene, so the scene keeps its width and the next click lands where it was aimed. */}
         {viewMode !== 'elevation' && (
           <PanelReadOnlyProvider value={viewOnly}>
-            <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={viewOnly} />
-            <WallDetailsPanel isReadOnly={viewOnly} />
-            <RoomFloorPanel isReadOnly={viewOnly} projectId={isDemo ? null : projectId} />
-            <OpeningDetailsPanel isReadOnly={viewOnly} />
-            <MultiDetailsPanel isReadOnly={viewOnly} />
-            <WorktopDetailsPanel isReadOnly={viewOnly} />
+            <div
+              className={viewMode === '3d' ? `absolute bottom-0 right-0 z-20 flex ${isDemo ? 'top-[96px]' : 'top-14'}` : 'contents'}
+              data-testid="details-panels"
+            >
+              <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={viewOnly} />
+              <WallDetailsPanel isReadOnly={viewOnly} />
+              <RoomFloorPanel isReadOnly={viewOnly} projectId={isDemo ? null : projectId} />
+              <OpeningDetailsPanel isReadOnly={viewOnly} />
+              <MultiDetailsPanel isReadOnly={viewOnly} />
+              <WorktopDetailsPanel isReadOnly={viewOnly} />
+            </div>
           </PanelReadOnlyProvider>
         )}
 
