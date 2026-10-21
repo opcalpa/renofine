@@ -13,13 +13,14 @@ import { FloorMapShape, LineCoordinates } from '../../types';
 import { getWallGraph } from '../geometry/wallGraph';
 import { looseEnds } from '../geometry/roomGaps';
 import { useEditorUiStore } from '../state/uiStore';
-import { formatWorldAsMm, mmToWorld } from '../core/units';
+import { mmToWorld } from '../core/units';
 import { roomLabelBox, type LabelBox } from '../geometry/roomLabel';
 import type { RoomLabelPlacement } from './roomLabels';
 import { GLASS_TINT, isGlassWall } from '../../utils/wallGlass';
 import { RAILING_CORNER_RADIUS_MM, RAILING_THICKNESS_MM, isBoundary, isPartition, isRailing } from '../../utils/wallKind';
 import { railingLines } from '../geometry/railingLines';
-import { dimensionRuns, type DimensionRun } from '../geometry/wallRun';
+import { dimensionRuns } from '../geometry/wallRun';
+import { DIM_FONT_PX, dimensionLabels } from '../geometry/dimensionLabels';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 
 interface WallsLayerProps {
@@ -32,6 +33,8 @@ interface WallsLayerProps {
   showFinishLabels?: boolean;
   /** Room names on the plan: a length is never written across one. */
   roomLabels?: Map<string, RoomLabelPlacement>;
+  /** The objects drawn on the plan: a length steps aside for them when it can. */
+  objectBoxes?: LabelBox[];
 }
 
 export const WallsLayer: React.FC<WallsLayerProps> = ({
@@ -42,6 +45,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   showDimensions,
   showFinishLabels,
   roomLabels,
+  objectBoxes,
 }) => {
   const { t } = useTranslation();
   const hoverWallId = useEditorUiStore((s) => s.hoverWallId);
@@ -309,6 +313,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           ),
           zoom,
           [...(roomLabels?.values() ?? [])].map((l) => roomLabelBox(l.anchor, l.label, zoom)),
+          objectBoxes,
         ).map((d) => (
           // Clickable (name="dim:<wallId>") — the select tool opens an inline
           // length editor; typing a new value moves the wall's freer endpoint.
@@ -319,7 +324,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             x={d.x}
             y={d.y}
             offsetX={d.width / 2}
-            offsetY={14 / zoom}
+            offsetY={d.offsetY}
             text={d.text}
             fontSize={DIM_FONT_PX / zoom}
             fill="#374151"
@@ -363,42 +368,3 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
     </>
   );
 };
-
-/** Dimension text size on screen, px; a character is about this share of it wide. */
-const DIM_FONT_PX = 11;
-const DIM_CHAR = 0.6;
-
-/**
- * Which walls get their length written, and where: centred on the wall, never longer than the wall
- * itself and never over another wall's figure (short pieces in a row stacked "2 386 02 mm", blind
- * review 19 okt). The longer wall wins a clash; the shorter one is read off its neighbours. A room's
- * name wins over any length (blind review 390 px, 21 okt: "5 200 mm" across "Hall"): zoomed out, the
- * plan reads as names, areas and the longest walls; zoomed in, the lengths come back as room opens up.
- */
-function dimensionLabels(runs: DimensionRun[], zoom: number, keepClear: LabelBox[] = []) {
-  const items = runs.map((run) => {
-    const c = { x1: run.a.x, y1: run.a.y, x2: run.b.x, y2: run.b.y };
-    const length = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
-    const text = formatWorldAsMm(length);
-    let angle = (Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI;
-    if (angle > 90 || angle < -90) angle += 180; // keep text upright
-    const width = (text.length * DIM_CHAR * DIM_FONT_PX) / zoom;
-    return { key: run.ids.join('+'), wallId: run.ids.length === 1 ? run.ids[0] : null, x: (c.x1 + c.x2) / 2, y: (c.y1 + c.y2) / 2, length, text, angle, width };
-  });
-  const placed: LabelBox[] = [...keepClear];
-  const out: typeof items = [];
-  for (const d of [...items].sort((a, b) => b.length - a.length)) {
-    if (d.length * zoom < 40 || d.width > 0.9 * d.length) continue; // too small to label
-    // The text's box, rotated about the wall's middle, as the box around it.
-    const r = (d.angle * Math.PI) / 180, h = (DIM_FONT_PX + 4) / zoom, off = 14 / zoom;
-    const corners = [[-d.width / 2, -off], [d.width / 2, -off], [-d.width / 2, -off + h], [d.width / 2, -off + h]].map(([u, v]) => ({
-      x: d.x + u * Math.cos(r) - v * Math.sin(r),
-      y: d.y + u * Math.sin(r) + v * Math.cos(r),
-    }));
-    const box = { x0: Math.min(...corners.map((p) => p.x)), y0: Math.min(...corners.map((p) => p.y)), x1: Math.max(...corners.map((p) => p.x)), y1: Math.max(...corners.map((p) => p.y)) };
-    if (placed.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0)) continue;
-    placed.push(box);
-    out.push(d);
-  }
-  return out;
-}

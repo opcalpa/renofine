@@ -117,6 +117,11 @@ får dem; befintliga personliga kopior rörs inte. Torrkörd i prod i rullad tra
 16 figurer, 15 rader i rummens listor, 1 uttag installerat. Två golden-test antog ett tomt demo och rättades (blankt
 demo för gruppering, testets eget objekt för kulörkoden). Vakt: e2e `planner-phone-view` "the demo kitchen and bath".
 Sett: väggmåttet 2 200 mm ligger över tvättstället (objekt är inte hinder för måtten än), Badrums namn över dörrbågen.
+**Måtten runt objekt klart 21 okt (arbetshästen):** en längd som skulle stå över ett objekt flyttar till väggens andra
+sida, sedan längs väggen (30/70, 20/80 %), och skrivs där den var om ingen plats är fri (en vägg utan mått är värre).
+Rumsnamn och längre längder är som förut: krock i mitten = längden utelämnas. `geometry/dimensionLabels.ts`
+(`dimensionLabels`, `planObjectBoxes` = samma objekt som ObjectsLayer visar), unit `dimensionLabels.test.ts` (5).
+I demots bad flyttar "1 000" på duschväggen från duschen till väggen. Kvar: Badrums namn över dörrbågen.
 
 ---
 id: planner-dimension-labels-overview-2026-10-21

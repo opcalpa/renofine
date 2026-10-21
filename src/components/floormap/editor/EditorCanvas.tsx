@@ -39,6 +39,7 @@ import { TextEditor } from './TextEditor';
 import { RoomNamingController } from './RoomNamingController';
 import { WallsLayer } from './render/WallsLayer';
 import { roomLabelPlacements } from './render/roomLabels';
+import { planObjectBoxes } from './geometry/dimensionLabels';
 import { DimensionChainLayer } from './render/DimensionChainLayer';
 import { LegacyShapesLayer } from './render/LegacyShapesLayer';
 import { RoomVertexGrips } from './render/RoomVertexGrips';
@@ -140,6 +141,11 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   const roomLabels = useMemo(
     () => roomLabelPlacements(shapes, currentPlanId, showAreaLabels, t),
     [shapes, currentPlanId, showAreaLabels, t],
+  );
+  const hiddenCategories = projectSettings.hiddenObjectCategories;
+  const objectBoxes = useMemo(
+    () => planObjectBoxes(shapes, currentPlanId, hiddenCategories ?? []),
+    [shapes, currentPlanId, hiddenCategories],
   );
   const dirtyCounter = useEditorUiStore((s) => s.dirtyCounter);
   // Dirty count after the plan loaded (rooms settled on load are not an edit).
@@ -717,6 +723,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             showDimensions={projectSettings.showDimensions}
             showFinishLabels={projectSettings.showFinishLabels}
             roomLabels={roomLabels}
+            objectBoxes={objectBoxes}
           />
           <OpeningsLayer
             shapes={shapes}

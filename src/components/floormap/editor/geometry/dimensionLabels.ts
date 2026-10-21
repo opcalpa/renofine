@@ -1,0 +1,128 @@
+/**
+ * Where a wall's length is written. Centred on the wall, never longer than the wall itself and
+ * never over another wall's figure (short pieces in a row stacked "2 386 02 mm", blind review
+ * 19 okt). The longer wall wins a clash; the shorter one is read off its neighbours. A room's name
+ * wins over any length (blind review 390 px, 21 okt: "5 200 mm" across "Hall").
+ *
+ * Objects are soft: a length steps aside for the basin or the base units standing at the wall
+ * (demot 21 okt: "2 200" across the basin), first to the wall's other side, then along the wall.
+ * With no free place it is written where it was, because a wall without its length is worse
+ * than a figure over a cabinet.
+ */
+import type { FloorMapShape } from '../../types';
+import { isObjectCategoryHidden } from '../../objectLibrary';
+import { objectBounds } from '../objects/objectModel';
+import { formatWorldAsMm } from '../core/units';
+import type { LabelBox } from './roomLabel';
+import type { DimensionRun } from './wallRun';
+
+/** Dimension text size on screen, px; a character is about this share of it wide. */
+export const DIM_FONT_PX = 11;
+const DIM_CHAR = 0.6;
+/** Gap between the wall's centre line and the text's far edge, screen px. */
+const DIM_OFFSET_PX = 14;
+
+/** Along the wall (share of its length), then which side: the middle first, either side. */
+const PLACES: Array<{ t: number; side: 1 | -1 }> = [
+  { t: 0.5, side: 1 },
+  { t: 0.5, side: -1 },
+  ...[0.3, 0.7, 0.2, 0.8].flatMap((t) => [
+    { t, side: 1 as const },
+    { t, side: -1 as const },
+  ]),
+];
+
+export interface DimensionLabel {
+  key: string;
+  /** The one wall a typed length moves; null for a length over several pieces. */
+  wallId: string | null;
+  x: number;
+  y: number;
+  /** Distance from (x, y) to the text's top edge in the wall's frame, world units (Konva offsetY). */
+  offsetY: number;
+  width: number;
+  angle: number;
+  text: string;
+}
+
+const overlaps = (a: LabelBox, b: LabelBox) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+
+export function dimensionLabels(
+  runs: DimensionRun[],
+  zoom: number,
+  keepClear: LabelBox[] = [],
+  objects: LabelBox[] = [],
+): DimensionLabel[] {
+  const items = runs.map((run) => {
+    const length = Math.hypot(run.b.x - run.a.x, run.b.y - run.a.y);
+    let angle = (Math.atan2(run.b.y - run.a.y, run.b.x - run.a.x) * 180) / Math.PI;
+    if (angle > 90 || angle < -90) angle += 180; // keep text upright
+    // Measured from the end the upright text reads from, so t runs left to right on screen.
+    const flip = Math.abs((Math.atan2(run.b.y - run.a.y, run.b.x - run.a.x) * 180) / Math.PI - angle) > 1;
+    const [from, to] = flip ? [run.b, run.a] : [run.a, run.b];
+    const text = formatWorldAsMm(length);
+    const width = (text.length * DIM_CHAR * DIM_FONT_PX) / zoom;
+    return { run, from, to, length, angle, text, width };
+  });
+
+  const placed: LabelBox[] = [...keepClear];
+  const out: DimensionLabel[] = [];
+  const h = (DIM_FONT_PX + 4) / zoom;
+  const off = DIM_OFFSET_PX / zoom;
+
+  for (const d of [...items].sort((a, b) => b.length - a.length)) {
+    if (d.length * zoom < 40 || d.width > 0.9 * d.length) continue; // too small to label
+    const r = (d.angle * Math.PI) / 180;
+    const candidates = PLACES.filter(({ t }) => Math.abs(t - 0.5) * d.length + d.width / 2 <= d.length / 2).map(
+      ({ t, side }) => {
+        const x = d.from.x + (d.to.x - d.from.x) * t;
+        const y = d.from.y + (d.to.y - d.from.y) * t;
+        // Text top in the wall's frame: above the line, or mirrored below it.
+        const top = side === 1 ? -off : off - h;
+        const corners = [[-d.width / 2, top], [d.width / 2, top], [-d.width / 2, top + h], [d.width / 2, top + h]].map(
+          ([u, v]) => ({ x: x + u * Math.cos(r) - v * Math.sin(r), y: y + u * Math.sin(r) + v * Math.cos(r) }),
+        );
+        const box = {
+          x0: Math.min(...corners.map((p) => p.x)),
+          y0: Math.min(...corners.map((p) => p.y)),
+          x1: Math.max(...corners.map((p) => p.x)),
+          y1: Math.max(...corners.map((p) => p.y)),
+        };
+        return { x, y, offsetY: -top, box };
+      },
+    );
+    const blocked = (c: (typeof candidates)[number], boxes: LabelBox[]) => boxes.some((b) => overlaps(c.box, b));
+    // A name or a longer length in the middle still means "read it off the neighbours", as before;
+    // only an object sends the length looking for another place.
+    const middle = candidates[0];
+    if (!middle || blocked(middle, placed)) continue;
+    const pick = blocked(middle, objects)
+      ? (candidates.find((c) => !blocked(c, placed) && !blocked(c, objects)) ?? middle)
+      : middle;
+    placed.push(pick.box);
+    out.push({
+      key: d.run.ids.join('+'),
+      wallId: d.run.ids.length === 1 ? d.run.ids[0] : null,
+      x: pick.x,
+      y: pick.y,
+      offsetY: pick.offsetY,
+      width: d.width,
+      angle: d.angle,
+      text: d.text,
+    });
+  }
+  return out;
+}
+
+/** The boxes of the objects the plan draws (the same ones ObjectsLayer shows), for lengths to step around. */
+export function planObjectBoxes(shapes: FloorMapShape[], planId: string | null, hiddenCategories: string[]): LabelBox[] {
+  const out: LabelBox[] = [];
+  for (const s of shapes) {
+    if (!s.metadata?.isUnifiedObject || typeof s.metadata?.unifiedObjectId !== 'string') continue;
+    if (planId && s.planId && s.planId !== planId) continue;
+    if (s.hidden || isObjectCategoryHidden(s, hiddenCategories)) continue;
+    const b = objectBounds(s);
+    if (b) out.push({ x0: b.minX, y0: b.minY, x1: b.maxX, y1: b.maxY });
+  }
+  return out;
+}
