@@ -15,6 +15,7 @@ import { wasDrag } from './clickSlop';
 import { CUT_HEIGHT_MM } from '../utils/cutaway';
 import { isGlassWall } from '../../utils/wallGlass';
 import { bendSurfaces, toLocal, type WallBend } from '../utils/wallBends';
+import { DEMOLISH_INK_3D, ghostMaterial } from '../utils/phase3d';
 
 interface WallMeshProps {
   wall: FloorMapShape;
@@ -22,6 +23,8 @@ interface WallMeshProps {
   isSelected?: boolean;
   /** Drawn as a low stub: it stands between the camera and what it looks at. */
   cut?: boolean;
+  /** Fasning shown and the wall is torn out: a see-through ghost with its edges inked. */
+  demolish?: boolean;
   onClick?: () => void;
   onDoubleClick?: () => void;
 }
@@ -30,7 +33,7 @@ const EDGE_COLOR = '#d9d5cf';
 const SELECTED_COLOR = '#64B5F6';
 const NICHE_SHADE = '#cfcac2';
 
-export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleClick }: WallMeshProps) {
+export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, onClick, onDoubleClick }: WallMeshProps) {
   const geometry = useMemo(() => getWallGeometry(wall), [wall]);
   const frontColor = renderData?.frontColor;
   const backColor = renderData?.backColor;
@@ -47,7 +50,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
   // top) or its paint colour. A piece that straddles a band top is split.
   const materials = useMemo(() => {
     const make = (color: string) =>
-      new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
+      new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...ghostMaterial(demolish) });
     if (isSelected) {
       // Welded walls overlap at corners: one wall's end face lies in the other's
       // long face, and coplanar faces flicker as the camera moves. Pulled toward
@@ -59,6 +62,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
         polygonOffset: true,
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -4,
+        ...ghostMaterial(demolish),
       });
       const all = [selected, selected, selected, selected, selected, selected];
       return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all };
@@ -95,7 +99,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
       nicheFront: [recess, recess, recess, recess, recess, back],
       nicheBack: [recess, recess, recess, recess, front, recess],
     };
-  }, [frontColor, backColor, frontBand, backBand, startCap, endCap, isSelected, glass]);
+  }, [frontColor, backColor, frontBand, backBand, startCap, endCap, isSelected, glass, demolish]);
 
   useEffect(
     () => () => new Set(Object.values(materials).flat()).forEach((m) => m.dispose()),
@@ -148,11 +152,12 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
           key={`${piece.start}-${piece.bottom}`}
           position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, piece.offset ?? 0]}
           material={materialFor(piece)}
-          castShadow={!glass}
+          castShadow={!glass && !demolish}
           receiveShadow={!glass}
         >
           <boxGeometry args={[piece.end - piece.start, piece.top - piece.bottom, piece.thickness ?? thickness]} />
           {glass && !isSelected && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} />}
+          {demolish && !glass && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} color={DEMOLISH_INK_3D} />}
         </mesh>
       ))}
       {renderData?.bends?.map((bend) =>
@@ -166,7 +171,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, onClick, onDoubleC
               bottom={span.bottom}
               top={span.top}
               materials={[m[4], m[5], m[2]]}
-              shadows={!glass}
+              shadows={!glass && !demolish}
             />
           );
         })
@@ -205,12 +210,12 @@ function BendMesh({
 }
 
 /** The pane's frame as hairlines, so the glass reads as a pane and not as a missing wall. */
-function GlassEdges({ width, height, depth }: { width: number; height: number; depth: number }) {
+function GlassEdges({ width, height, depth, color = '#7f9396' }: { width: number; height: number; depth: number; color?: string }) {
   const geometry = useMemo(() => new THREE.EdgesGeometry(new THREE.BoxGeometry(width, height, depth)), [width, height, depth]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <lineSegments geometry={geometry} raycast={() => null}>
-      <lineBasicMaterial color="#7f9396" />
+      <lineBasicMaterial color={color} />
     </lineSegments>
   );
 }

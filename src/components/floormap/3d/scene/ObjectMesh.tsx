@@ -23,6 +23,7 @@ import { slabFinish } from '../../canvas/utils/slabMaterials';
 import { useSlabTextures } from './slabTexture';
 import { isStairSpec, stairSolids } from '../../objectLibrary/grammar/stairRules';
 import { LightMesh } from './LightMesh';
+import { DEMOLISH_INK_3D, EXISTING_TONE_3D, ghostMaterial, type Look3d } from '../utils/phase3d';
 
 const SELECTED_INK = '#2563eb';
 
@@ -38,6 +39,8 @@ interface ObjectMeshProps {
   onPointerDown?: (e: ThreeEvent<PointerEvent>) => void;
   /** A right-click on the object, at this point on the screen. */
   onContextMenu?: (clientX: number, clientY: number) => void;
+  /** Fasning: grey when it stays, a ghost when it is torn out. */
+  look?: Look3d;
 }
 
 /** How far a plinth stands back from the front, mm: the toe space under a kitchen's fronts. */
@@ -160,7 +163,11 @@ function useSlabFaces(object: SceneObject, tint: string): { box: (THREE.Texture 
   return { box: bounds ? [] : [end, end, top, top, front, front], caps: bounds ? top : null };
 }
 
-export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu }: ObjectMeshProps) {
+export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu, look = 'plain' }: ObjectMeshProps) {
+  // What stays is grey while fasning is shown: the front, the top and the plinth in one tone.
+  const object = look === 'muted' ? { ...drawn, color: EXISTING_TONE_3D } : drawn;
+  const ghost = ghostMaterial(look === 'demolish');
+  const ink = isSelected ? SELECTED_INK : look === 'demolish' ? DEMOLISH_INK_3D : OBJECT_STYLE.ink;
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
   const stair = useStairGeometries(object);
@@ -181,6 +188,7 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
       polygonOffset
       polygonOffsetFactor={1}
       polygonOffsetUnits={1}
+      {...ghost}
     />
   );
   // Box faces: +x, −x, +y, −y, +z (front, toward the room), −z.
@@ -193,7 +201,7 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
           : slab.box.some(Boolean)
             ? slab.box.map((map, i) => face(`material-${i}`, map))
             : face()}
-      <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
+      <Edges threshold={20} color={ink} />
     </>
   );
   const common = {
@@ -215,7 +223,7 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
       e.nativeEvent.preventDefault();
       onDoubleClick?.();
     },
-    castShadow: true,
+    castShadow: look !== 'demolish',
     receiveShadow: true,
   };
 
@@ -228,7 +236,7 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
         {stair.map((geometry, i) => (
           <mesh key={i} geometry={geometry} castShadow receiveShadow>
             {face()}
-            <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
+            <Edges threshold={20} color={ink} />
           </mesh>
         ))}
       </group>
@@ -254,8 +262,8 @@ export function ObjectMesh({ object, isSelected, onClick, onDoubleClick, ceiling
         </mesh>
         <mesh position={[0, plinth / 2, -back / 2]} receiveShadow>
           <boxGeometry args={[width, plinth, depth - back]} />
-          <meshStandardMaterial color={plinthTone(tint)} roughness={0.9} metalness={0} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
-          <Edges threshold={20} color={isSelected ? SELECTED_INK : OBJECT_STYLE.ink} />
+          <meshStandardMaterial color={plinthTone(tint)} roughness={0.9} metalness={0} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} {...ghost} />
+          <Edges threshold={20} color={ink} />
         </mesh>
         {isSelected && (
           <group position={[0, height / 2, 0]}>

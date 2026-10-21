@@ -40,6 +40,10 @@ import { ObjectMenu3D } from './ObjectMenu3D';
 import { getWallGraph } from '../editor/geometry/wallGraph';
 import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
 import { wallFacingView } from './utils/wallView';
+import { look3d } from './utils/phase3d';
+import { usePlanPhasing } from '../editor/phaseState';
+import { hostWallId, shownPhase, type Phase } from '../editor/phase';
+import { worktopPhase } from '../elevation/worktops';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
 
 interface ThreeDFloorPlanProps {
@@ -147,7 +151,22 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   );
 
   const resolvedOpenings = useMemo(() => resolveOpenings(openings, walls), [openings, walls]);
-  const worktops = useMemo(() => sceneWorktops(objects), [objects]);
+  // Fasning, as the plan draws it: what stays grey, what is torn out a ghost (a door or a cabinet goes with its wall).
+  const phasing = usePlanPhasing();
+  const phases = useMemo(() => {
+    const byId = new Map(shapes.map((s) => [s.id, s]));
+    const out = new Map<string, Phase>();
+    if (!phasing) return out;
+    for (const s of shapes) out.set(s.id, shownPhase(s, true, byId.get(hostWallId(s) ?? '')));
+    return out;
+  }, [shapes, phasing]);
+  const phaseOf = (id: string): Phase => phases.get(id) ?? 'existing';
+  // A torn-out run gets its own worktop, torn out with it; the run that stays keeps its own.
+  const worktops = useMemo(() => {
+    if (!phasing) return sceneWorktops(objects);
+    const torn = (o: (typeof objects)[number]) => phases.get(o.id) === 'demolish';
+    return [...sceneWorktops(objects.filter((o) => !torn(o))), ...sceneWorktops(objects.filter(torn))];
+  }, [objects, phasing, phases]);
   const worktopIds = useEditorUiStore((s) => s.worktopDetailsIds);
   // Rounded corners come from the plan's wall graph (the same bend the plan draws), in mm.
   const pixelsPerMm = useFloorMapStore((s) => s.scaleSettings.pixelsPerMm);
@@ -212,6 +231,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
     w.__rf3dScene = {
       counts: () => ({ walls: walls.length, rooms: rooms.length, openings: resolvedOpenings.length, objects: objects.length, worktops: worktops.length }),
       worktops: () => worktops.map((w) => ({ ids: w.ids, length: Math.round(w.length), depth: Math.round(w.depth), thickness: w.thickness, bottom: w.bottom, color: w.color })),
+      /** Fasning as 3D draws it: each wall's, opening's and object's look ('plain' | 'muted' | 'demolish'). */
+      looks: () => Object.fromEntries([...walls, ...objects, ...resolvedOpenings].map((s) => [s.id, look3d(phasing, phases.get(s.id) ?? 'existing')])),
       cut: () => [...cut],
       /** Rounded corners as drawn: each wall's half of a bend and how many points its face arc has. */
       bends: () => [...wallRenderData].flatMap(([id, d]) => (d.bends ?? []).map((b) => ({ wallId: id, end: b.end, points: b.front.length, along: Math.round(b.along) }))),
@@ -257,7 +278,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
       },
     };
     return () => { delete w.__rf3dScene; };
-  }, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId]);
+  }, [walls, rooms, resolvedOpenings, objects, worktops, cut, camera, size, wallRenderData, focusWallId, phasing, phases]);
 
   // A finite sheet just past the plan. drei's infiniteGrid scales its plane by
   // (1 + fadeDistance) — kilometres of triangle in mm units — and the depth it
@@ -325,6 +346,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           renderData={wallRenderData.get(wall.id)}
           isSelected={wall.id === selectedShapeId}
           cut={cut.has(wall.id)}
+          demolish={phaseOf(wall.id) === 'demolish'}
           onClick={() => selectShape(wall.id)}
           onDoubleClick={() => {
             selectShape(wall.id);
@@ -349,6 +371,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           key={opening.id}
           opening={opening}
           isSelected={opening.id === selectedShapeId}
+          demolish={phaseOf(opening.id) === 'demolish'}
           onClick={() => selectShape(opening.id)}
         />
       ))}
@@ -360,6 +383,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           object={obj}
           ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
           isSelected={selectedIds.includes(obj.id)}
+          look={look3d(phasing, phaseOf(obj.id))}
           onPointerDown={(e) => startDrag(e, obj.id)}
           onClick={(adding) => clickObject(obj.id, adding)}
           onDoubleClick={() => openObject(obj.id)}
@@ -405,6 +429,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           key={w.ids.join('|')}
           worktop={w}
           isSelected={!!worktopIds && w.groupIds.some((id) => worktopIds.includes(id))}
+          look={look3d(phasing, worktopPhase(w.ids.map(phaseOf)))}
           onClick={() => {
             selectShape(null);
             useEditorUiStore.getState().setWorktopDetailsIds(w.groupIds);

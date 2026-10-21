@@ -33,7 +33,8 @@ import { mmToWorld } from '../core/units';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { normalizeWorkCategory, workCategoryColor } from '@/lib/workCategories';
-import { usePlanWorktops, WorktopsPlan } from './WorktopsPlan';
+import { usePlanWorktops, worktopLookOf, WorktopsPlan } from './WorktopsPlan';
+import { worktopPhase } from '../../elevation/worktops';
 import { drawSlabPattern, seedOf, slabLookOf, type SlabLook } from '../../canvas/utils/slabPattern';
 import { ElectricalSymbol, electricalBox } from './ElectricalSymbol';
 import { SwitchLinksLayer } from './SwitchLinksLayer';
@@ -61,12 +62,13 @@ const isDark = (hex: string): boolean => {
   return 0.299 * r + 0.587 * g + 0.114 * b < 128;
 };
 
-const SymbolPaths: React.FC<{ symbol: SVGSymbol; w: number; d: number; fill?: string | null; phase?: Phase; zoom?: number }> = ({
+const SymbolPaths: React.FC<{ symbol: SVGSymbol; w: number; d: number; fill?: string | null; phase?: Phase; muted?: boolean; zoom?: number }> = ({
   symbol,
   w,
   d,
   fill,
   phase = 'existing',
+  muted = false,
   zoom = 1,
 }) => {
   const [, , vbWidth, vbHeight] = symbol.viewBox.split(' ').map(Number);
@@ -83,7 +85,7 @@ const SymbolPaths: React.FC<{ symbol: SVGSymbol; w: number; d: number; fill?: st
           key={i}
           data={path.d}
           fill={!demolish && path.fill && path.fill !== 'none' ? fill || path.fill : undefined}
-          stroke={path.stroke === 'none' && !demolish ? undefined : path.stroke && path.stroke !== 'none' ? path.stroke : symbol.defaultStroke || '#374151'}
+          stroke={path.stroke === 'none' && !demolish ? undefined : muted ? PHASE_STYLE.existingInk : path.stroke && path.stroke !== 'none' ? path.stroke : symbol.defaultStroke || '#374151'}
           strokeWidth={(path.strokeWidth ?? 2) * Math.min(scaleX, scaleY) * weight}
           dash={demolish ? PHASE_STYLE.demolishDashPx.map((v) => v * unit) : undefined}
           scaleX={scaleX}
@@ -111,11 +113,12 @@ const ObjectSymbol: React.FC<{
   seed?: string;
   showPattern?: boolean;
   phase?: Phase;
-}> = ({ def, w, d, zoom, ctx, rotation, color, seed, showPattern, phase }) => {
+  muted?: boolean;
+}> = ({ def, w, d, zoom, ctx, rotation, color, seed, showPattern, phase, muted }) => {
   if (!def.grammar) {
     return (
       <Group x={-w / 2} y={-d / 2} listening={false}>
-        <SymbolPaths symbol={def.floorPlanSymbol} w={w} d={d} fill={color} phase={phase} zoom={zoom} />
+        <SymbolPaths symbol={def.floorPlanSymbol} w={w} d={d} fill={color} phase={phase} muted={muted} zoom={zoom} />
       </Group>
     );
   }
@@ -136,6 +139,7 @@ const ObjectSymbol: React.FC<{
       seed={seed}
       showPattern={showPattern}
       phase={phase}
+      muted={muted}
     />
   );
 };
@@ -197,7 +201,9 @@ const ObjectShape: React.FC<{
   lightAs: LightAs;
   /** Fasning: torn out (dashed, unfilled) or new (heavier line). */
   phase: Phase;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase }) => {
+  /** Fasning shown and the object stays: grey lines, so the new reads black. */
+  muted: boolean;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted }) => {
   const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
@@ -240,7 +246,7 @@ const ObjectShape: React.FC<{
             points={outline}
             closed
             fill={demolish ? 'transparent' : color ?? OBJECT_STYLE.tone}
-            stroke={isSelected ? SELECT_COLOR : OBJECT_STYLE.ink}
+            stroke={isSelected ? SELECT_COLOR : muted ? PHASE_STYLE.existingInk : OBJECT_STYLE.ink}
             strokeWidth={(isSelected ? 2 : OBJECT_STYLE.linePx.outline * (phase === 'new' ? PHASE_STYLE.newLineScale : 1)) / zoom}
             dash={demolish ? PHASE_STYLE.demolishDashPx.map((v) => v / zoom) : undefined}
             perfectDrawEnabled={false}
@@ -266,7 +272,7 @@ const ObjectShape: React.FC<{
             perfectDrawEnabled={false}
           />
           {def.grammar?.kind === 'light' && lightAs !== 'symbol' && (
-            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} phase={phase} />
+            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} phase={phase} muted={muted} />
           )}
           {def.grammar?.kind === 'light' && lightAs === 'fitting' ? null : def.electrical ? (
             <ElectricalSymbol
@@ -282,9 +288,10 @@ const ObjectShape: React.FC<{
               symbolOnly={symbolOnly || def.grammar?.kind === 'light'}
               lone={lone}
               phase={phase}
+              ink={muted ? PHASE_STYLE.existingInk : undefined}
             />
           ) : inside ? null : (
-            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} phase={phase} />
+            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} phase={phase} muted={muted} />
           )}
         </>
       )}
@@ -504,6 +511,10 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   // so its selection and grips stay visible.
   // A cabinet torn out takes its worktop with it: it is drawn dashed, not covered.
   const worktops = usePlanWorktops(phasing ? objects.filter((s) => phaseOfObject(s) !== 'demolish') : objects);
+  // ...and the torn-out units get their own worktop, drawn as torn out (dashed, nothing filled).
+  const tornWorktops = usePlanWorktops(phasing ? objects.filter((s) => phaseOfObject(s) === 'demolish') : []);
+  const phaseById = new Map(objects.map((s) => [s.id, phaseOfObject(s)]));
+  const worktopLook = (w: (typeof worktops)[number]) => worktopLookOf(phasing, worktopPhase(w.ids.map((id) => phaseById.get(id) ?? 'existing')));
   const links = switchLinks(objects);
   const lone = new Set(onElectricalSheet ? [...links.loneLights, ...links.loneSwitches] : []);
   const under = new Set(worktops.flatMap((w) => w.ids).filter((id) => !selected.has(id)));
@@ -521,6 +532,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       lone={lone.has(shape.id)}
       faded={outOfFocus(shape) && !selected.has(shape.id)}
       phase={phaseOfObject(shape)}
+      muted={phasing && phaseOfObject(shape) === 'existing'}
     />
   );
 
@@ -530,7 +542,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
     ...objects.filter((s) => under.has(s.id)).map(drawObject),
     // A worktop is never what a focused sheet is about (it is no socket or lamp).
     <Group key="worktops" opacity={sheet?.focus ? FADED_OPACITY : 1} listening={!sheet?.focus}>
-      <WorktopsPlan worktops={worktops} zoom={zoom} showPattern={!!showPatterns} />
+      <WorktopsPlan worktops={[...worktops, ...tornWorktops]} zoom={zoom} showPattern={!!showPatterns} lookOf={worktopLook} />
     </Group>,
     ...objects.filter((s) => !under.has(s.id)).map(drawObject),
   ];

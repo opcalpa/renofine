@@ -36,6 +36,8 @@ interface GrammarShapeProps {
   seed?: string;
   /** Fasning: torn out = every line dashed, nothing filled; new = heavier lines. */
   phase?: Phase;
+  /** Fasning shown and the object stays (befintligt): its lines in grey, so black reads as new. */
+  muted?: boolean;
 }
 
 export const GrammarShape: React.FC<GrammarShapeProps> = ({
@@ -52,6 +54,7 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
   showPattern = true,
   seed = '',
   phase = 'existing',
+  muted = false,
 }) => {
   const { t } = useTranslation();
   const px = 1 / screenPxPerMm; // one screen pixel, in mm
@@ -96,12 +99,12 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
               fontSize={fontMm}
               fontStyle="300"
               letterSpacing={fontMm * 0.12}
-              fill={OBJECT_STYLE.ink}
+              fill={muted ? PHASE_STYLE.existingInk : OBJECT_STYLE.ink}
               perfectDrawEnabled={false}
             />
           );
         }
-        const stroke = lineInk(p.line);
+        const stroke = muted && p.line !== 'hidden' ? PHASE_STYLE.existingInk : lineInk(p.line);
         const demolish = phase === 'demolish';
         const common = {
           stroke,

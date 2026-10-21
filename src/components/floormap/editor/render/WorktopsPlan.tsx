@@ -18,6 +18,7 @@ import { sceneWorktops, type SceneWorktop } from '../../3d/utils/sceneWorktops';
 import { drawSlabPattern, seedOf, slabLookOf } from '../../canvas/utils/slabPattern';
 import { mmToWorld } from '../core/units';
 import { useFloorMapStore } from '../../store';
+import { PHASE_STYLE, type Phase } from '../phase';
 
 /** The runs over these objects, in plan; the base units' ids tell the caller what to draw first. */
 export function usePlanWorktops(objects: FloorMapShape[]): SceneWorktop[] {
@@ -47,14 +48,37 @@ export function useWorktopGroup(unitIds: string[] | null): SceneWorktop[] {
   }, [worktops, unitIds]);
 }
 
-const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolean }> = ({ w, zoom, showPattern }) => {
+/**
+ * Fasning (only while it is shown): a worktop over torn-out units is torn out
+ * too, a dashed outline with nothing filled; one that stays is inked grey.
+ */
+export type WorktopLook = 'plain' | 'muted' | 'demolish';
+
+const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolean; look?: WorktopLook }> = ({ w, zoom, showPattern, look: shown = 'plain' }) => {
   const k = mmToWorld(1);
   const L = w.length * k;
   const D = w.depth * k;
   const px = 1 / zoom;
   const look = slabLookOf(w.spec?.material);
   const fill = w.color ?? OBJECT_STYLE.tone;
-  const hidden = { stroke: OBJECT_STYLE.ink, strokeWidth: OBJECT_STYLE.linePx.hidden * px, dash: OBJECT_STYLE.hiddenDashPx.map((v) => v * px), perfectDrawEnabled: false, listening: false };
+  if (shown === 'demolish') {
+    return (
+      <Group x={w.centerX * k} y={w.centerY * k} rotation={w.rotationDeg} listening={false} name="plan-worktop-demolish">
+        <Rect
+          x={-L / 2}
+          y={-D / 2}
+          width={L}
+          height={D}
+          stroke={PHASE_STYLE.demolishInk}
+          strokeWidth={PHASE_STYLE.demolishLinePx * px}
+          dash={PHASE_STYLE.demolishDashPx.map((v) => v * px)}
+          perfectDrawEnabled={false}
+        />
+      </Group>
+    );
+  }
+  const ink = shown === 'muted' ? PHASE_STYLE.existingInk : OBJECT_STYLE.ink;
+  const hidden = { stroke: ink, strokeWidth: OBJECT_STYLE.linePx.hidden * px, dash: OBJECT_STYLE.hiddenDashPx.map((v) => v * px), perfectDrawEnabled: false, listening: false };
   return (
     <Group x={w.centerX * k} y={w.centerY * k} rotation={w.rotationDeg} listening={false} name="plan-worktop">
       <Rect x={-L / 2} y={-D / 2} width={L} height={D} fill={fill} perfectDrawEnabled={false} />
@@ -79,7 +103,7 @@ const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolea
         y={-D / 2}
         width={L}
         height={D}
-        stroke={OBJECT_STYLE.ink}
+        stroke={ink}
         strokeWidth={OBJECT_STYLE.linePx.outline * px}
         perfectDrawEnabled={false}
       />
@@ -87,10 +111,21 @@ const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolea
   );
 };
 
-export const WorktopsPlan: React.FC<{ worktops: SceneWorktop[]; zoom: number; showPattern: boolean }> = ({ worktops, zoom, showPattern }) => (
+export const WorktopsPlan: React.FC<{ worktops: SceneWorktop[]; zoom: number; showPattern: boolean; lookOf?: (w: SceneWorktop) => WorktopLook }> = ({
+  worktops,
+  zoom,
+  showPattern,
+  lookOf,
+}) => (
   <>
     {worktops.map((w) => (
-      <WorktopPlan key={w.ids.join('|')} w={w} zoom={zoom} showPattern={showPattern} />
+      <WorktopPlan key={w.ids.join('|')} w={w} zoom={zoom} showPattern={showPattern} look={lookOf?.(w)} />
     ))}
   </>
 );
+
+/** How the plan draws a worktop under fasning: its units' phases decide (worktopPhase). */
+export function worktopLookOf(phasing: boolean, phase: Phase): WorktopLook {
+  if (!phasing) return 'plain';
+  return phase === 'demolish' ? 'demolish' : phase === 'existing' ? 'muted' : 'plain';
+}
