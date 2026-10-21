@@ -42,7 +42,6 @@ import { getStatusSolidColor } from "@/lib/statusColors";
 import { TasksTableView, useTasksTableView, EXTRA_COLUMN_KEYS } from "./tasks";
 import { useBulkTaskActions } from "./tasks/useBulkTaskActions";
 import { BulkActionBar } from "./tasks/BulkActionBar";
-import { SwipeableRoomInstructions, useRoomInstructionsData } from "@/components/room-instructions";
 import { TasksCalendarView } from "./calendar";
 import { splitTaskCostFields, saveTaskCosts } from "@/lib/taskCosts";
 
@@ -213,9 +212,6 @@ const TasksTab = ({ projectId, projectName, projectStatus, tasksScope = 'all', t
 
   // Bulk selection — moved below fetchTasks definition
 
-  // Room instructions data (for rooms view mode — legacy, kept for potential reuse)
-  const { rooms: roomInstructions, floorPlanShapes } = useRoomInstructionsData(projectId, null);
-  
   // Column order for Kanban view (filter out legacy 'done' status which is merged into 'completed')
   const [columnOrder, setColumnOrder] = useState<string[]>(() => {
     const saved = localStorage.getItem(`kanban-column-order-${projectId}`);

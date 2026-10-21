@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: room-instructions-floorplan-query-2026-10-21
-status: todo
+status: done
 priority: P1
 tags: [bug, arbetarvy, room-instructions, floorplanner, pelare-basal, fable-beslut]
 created: 2026-10-21
@@ -30,6 +30,11 @@ granskar" (CLAUDE.md 20 okt) redan är byggd för hantverkaren, och den har vari
 `docs/enheter-mm-inventering-2026-10-21.md` (kort `planner-mm-schema-v2-2026-10-21`). Vakt: unit på mappningen + e2e i
 arbetarvyn som ser miniritningen för demots rum.
 👤 Hantverkaren ser var i lägenheten rummet ligger i sitt instruktionskort, vilket ingen gjort hittills.
+**Rättelse (arbetshästen 21 okt, vid bygget): domen ovan var fel.** Hooken anropades bara från TasksTab med
+`profileId = null`, så `enabled` var alltid falskt och frågan kördes aldrig; resultatet användes inte. Hantverkarens riktiga
+vy (WorkerView, WorkerInstructionsView) hämtar ritningen via `get-worker-data`, som läser `shape_data` + `color`/`stroke_color`
+(finns i prod, kollat i information_schema). Miniritningen fungerar alltså. Åtgärd: den döda hooken borttagen,
+`groupWorkerTasksByRoom` i egen fil; typfel 244 → 235. Ingen läsare nr 4 till mm-inventeringen.
 
 ---
 id: phone-tab-ritning-2026-10-21
