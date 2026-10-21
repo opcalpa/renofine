@@ -113,7 +113,9 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       stage.setPointersPositions(e.nativeEvent);
       const pos = stage.getPointerPosition();
       const hit = pos ? stage.getIntersection(pos) : null;
-      const name = hit?.name();
+      // A room's name is its grip: a right-click on it is a right-click on the room.
+      const raw = hit?.name();
+      const name = raw?.startsWith('roomlabel:') ? raw.slice('roomlabel:'.length) : raw;
       const store = useFloorMapStore.getState();
       if (name && store.shapes.some((s) => s.id === name) && !store.selectedShapeIds.includes(name)) {
         store.setSelectedShapeIds([name]);
