@@ -6239,7 +6239,8 @@
       "wallLamp": "Applique",
       "downlight": "Spot encastré",
       "spotlight": "Spot",
-      "spotTrack": "Rail de spots"
+      "spotTrack": "Rail de spots",
+      "pendant": "Suspension"
     },
     "kitchen": {
       "baseCabinet": "Meuble bas",
@@ -6252,7 +6253,9 @@
       "cooktop": "Plaque de cuisson",
       "rangeHood": "Hotte",
       "sink": "Évier",
-      "pantry": "Garde-manger"
+      "pantry": "Garde-manger",
+      "fridgeFreezer": "Réfrigérateur-congélateur",
+      "microwave": "Micro-ondes"
     },
     "plumbing": {
       "toilet": "Toilettes",
@@ -6312,7 +6315,8 @@
       "cleaning": "M",
       "pantry": "G",
       "tall": "C",
-      "waterHeater": "CE"
+      "waterHeater": "CE",
+      "fridgeFreezer": "R/C"
     },
     "structure": {
       "pillar": "Colonne ronde",
@@ -9130,5 +9134,30 @@
   },
   "stair": {
     "reverse": "Retourner l'escalier : monter dans l'autre sens"
+  },
+  "appliance": {
+    "make": "Modèle",
+    "makeHint": "Les tailles standard. Vos propres mesures sous Dimensions.",
+    "height": "Hauteur",
+    "heights": {
+      "half": "Demi 850, sous le plan",
+      "full": "Pleine 1 850, élément haut au-dessus",
+      "tall": "Pleine 2 000"
+    },
+    "mount": "Intégration",
+    "mounts": {
+      "integrated": "Intégré, 600 de profondeur",
+      "freestanding": "Pose libre, 650 de profondeur"
+    },
+    "integratedHint": "Derrière des façades, au nu des meubles.",
+    "freestandingHint": "Boîtier blanc qui dépasse de {{mm}} mm des meubles.",
+    "hinge": "Charnière",
+    "hinges": {
+      "left": "Gauche",
+      "right": "Droite"
+    },
+    "hingeUnset": "non choisi ({{side}} dessiné)",
+    "hingeHint": "Le côté où la porte est fixée, vu de face. Le débattement est en pointillés sur le plan et le côté figure dans la liste de la pièce, pour un montage correct.",
+    "hingeSide": "La porte est fixée à"
   }
 }

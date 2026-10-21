@@ -6239,7 +6239,8 @@
       "wallLamp": "Aplique",
       "downlight": "Downlight",
       "spotlight": "Foco",
-      "spotTrack": "Carril de focos"
+      "spotTrack": "Carril de focos",
+      "pendant": "Lámpara colgante"
     },
     "kitchen": {
       "baseCabinet": "Armario bajo",
@@ -6252,7 +6253,9 @@
       "cooktop": "Placa de cocina",
       "rangeHood": "Campana extractora",
       "sink": "Fregadero",
-      "pantry": "Despensa"
+      "pantry": "Despensa",
+      "fridgeFreezer": "Frigorífico combi",
+      "microwave": "Microondas"
     },
     "plumbing": {
       "toilet": "Inodoro",
@@ -6312,7 +6315,8 @@
       "cleaning": "L",
       "pantry": "D",
       "tall": "AC",
-      "waterHeater": "TE"
+      "waterHeater": "TE",
+      "fridgeFreezer": "F/C"
     },
     "structure": {
       "pillar": "Columna redonda",
@@ -9130,5 +9134,30 @@
   },
   "stair": {
     "reverse": "Girar la escalera: subir en sentido contrario"
+  },
+  "appliance": {
+    "make": "Modelo",
+    "makeHint": "Las medidas estándar. Las tuyas en Medidas.",
+    "height": "Altura",
+    "heights": {
+      "half": "Media 850, bajo encimera",
+      "full": "Completa 1 850, armario encima",
+      "tall": "Completa 2 000"
+    },
+    "mount": "Instalación",
+    "mounts": {
+      "integrated": "Integrado, 600 de fondo",
+      "freestanding": "Independiente, 650 de fondo"
+    },
+    "integratedHint": "Tras puertas de cocina, a ras de los muebles.",
+    "freestandingHint": "Caja blanca propia que sobresale {{mm}} mm de los muebles.",
+    "hinge": "Bisagra",
+    "hinges": {
+      "left": "Izquierda",
+      "right": "Derecha"
+    },
+    "hingeUnset": "sin elegir (se dibuja {{side}})",
+    "hingeHint": "El lado donde cuelga la puerta, visto de frente. El giro se dibuja discontinuo en el plano y el lado figura en la lista de la estancia, para montarla bien.",
+    "hingeSide": "La puerta cuelga a la"
   }
 }

@@ -1,0 +1,114 @@
+/**
+ * Light fittings as design objects (plan-ceiling-lamps-cover-fixtures, Carl
+ * 2026-10-13): a plan shows BOTH the fitting, at its real size like a piece of
+ * furniture, and the electrician's instruction (the SS-EN symbol). This file
+ * draws the fitting: hairline, no fill, so the floor and the furniture under
+ * it stay readable. The symbol stays in editor/render/ElectricalSymbol.tsx and
+ * is what El & tak shows.
+ *
+ * Plan: origin top-left of the footprint, y = 0 the back (the wall, for a wall
+ * lamp). Wall view: y = 0 the top (the ceiling, for a ceiling fitting).
+ */
+
+import { seg } from './prims';
+import type { GrammarContext } from './rules';
+import type { GrammarDims, GrammarSpec, Prim } from './types';
+
+type LightSpec = Extract<GrammarSpec, { kind: 'light' }>;
+
+/** Spots on a track: as many as set, else one per 400 mm, never fewer than two (as the symbol counts them). */
+export const spotsOnTrack = (widthMM: number, set?: number) =>
+  typeof set === 'number' && set >= 1 ? Math.round(set) : Math.max(2, Math.round(widthMM / 400));
+
+const ring = (x: number, y: number, r: number): Prim => ({ t: 'circle', x, y, r, line: 'hair' });
+
+export function lightPlan(spec: LightSpec, { w, d }: GrammarDims, ctx: GrammarContext): Prim[] {
+  const r = Math.min(w, d) / 2;
+  const cx = w / 2;
+  const cy = d / 2;
+  switch (spec.form) {
+    case 'downlight':
+      // The trim ring and the lens inside it.
+      return [ring(cx, cy, r), ring(cx, cy, r * 0.6)];
+    case 'spot':
+      return [ring(cx, cy, r), ring(cx, cy, r * 0.45)];
+    case 'pendant':
+      // The shade, and the canopy the cord hangs from.
+      return [ring(cx, cy, r), ring(cx, cy, Math.min(r * 0.2, 40))];
+    case 'ceiling':
+      return [ring(cx, cy, r), ring(cx, cy, r * 0.7)];
+    case 'track': {
+      const n = spotsOnTrack(w, ctx.spots);
+      const head = Math.min(35, d * 0.7, w / n / 2.5);
+      const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h: d, r: Math.min(d / 2, 10), line: 'hair' }];
+      for (let i = 0; i < n; i++) out.push(ring((w * (i + 0.5)) / n, cy, head));
+      return out;
+    }
+    case 'wall':
+      // The back plate on the wall and the shade standing out from it.
+      return [
+        { t: 'rect', x: 0, y: 0, w, h: d, r: Math.min(12, d * 0.2), line: 'hair' },
+        seg(w * 0.2, Math.min(15, d * 0.2), w * 0.8, Math.min(15, d * 0.2)),
+      ];
+  }
+}
+
+/** Under a shade: a trapezoid, narrow at the top. */
+const shade = (x: number, y: number, topW: number, botW: number, h: number): Prim => ({
+  t: 'poly',
+  pts: [x - topW / 2, y, x + topW / 2, y, x + botW / 2, y + h, x - botW / 2, y + h],
+  closed: true,
+  line: 'outline',
+  fill: 'paper',
+});
+
+export function lightElevation(spec: LightSpec, { w, d: h }: GrammarDims, ctx: GrammarContext): Prim[] {
+  const cx = w / 2;
+  switch (spec.form) {
+    case 'downlight': {
+      // Recessed: only the trim shows under the ceiling; the can above it is hidden.
+      const trim = Math.min(12, h * 0.2);
+      return [
+        { t: 'rect', x: 0, y: h - trim, w, h: trim, line: 'outline', fill: 'paper' },
+        { t: 'rect', x: w * 0.15, y: 0, w: w * 0.7, h: h - trim, line: 'hidden' },
+      ];
+    }
+    case 'spot': {
+      const plate = Math.min(12, h * 0.1);
+      const head = h * 0.55;
+      return [
+        { t: 'rect', x: w * 0.25, y: 0, w: w * 0.5, h: plate, line: 'outline', fill: 'paper' },
+        seg(cx, plate, cx, h - head, 'outline'),
+        { t: 'rect', x: w * 0.15, y: h - head, w: w * 0.7, h: head, r: 6, line: 'outline', fill: 'paper' },
+      ];
+    }
+    case 'track': {
+      const rail = Math.min(30, h * 0.2);
+      const n = spotsOnTrack(w, ctx.spots);
+      const out: Prim[] = [{ t: 'rect', x: 0, y: 0, w, h: rail, line: 'outline', fill: 'paper' }];
+      const headW = Math.min(70, w / n / 2);
+      for (let i = 0; i < n; i++) {
+        const x = (w * (i + 0.5)) / n;
+        out.push(seg(x, rail, x, rail + (h - rail) * 0.3, 'outline'));
+        out.push({ t: 'rect', x: x - headW / 2, y: rail + (h - rail) * 0.3, w: headW, h: (h - rail) * 0.7, r: 6, line: 'outline', fill: 'paper' });
+      }
+      return out;
+    }
+    case 'wall': {
+      const plateW = Math.min(w * 0.5, 80);
+      return [
+        { t: 'rect', x: cx - plateW / 2, y: 0, w: plateW, h, r: 6, line: 'outline', fill: 'paper' },
+        shade(cx, h * 0.15, w * 0.6, w, h * 0.6),
+      ];
+    }
+    case 'pendant':
+    case 'ceiling': {
+      const canopy = Math.min(15, h * 0.12);
+      return [
+        { t: 'rect', x: cx - Math.min(w * 0.3, 60), y: 0, w: Math.min(w * 0.6, 120), h: canopy, line: 'outline', fill: 'paper' },
+        seg(cx, canopy, cx, h * 0.3, 'hair'),
+        shade(cx, h * 0.3, w * 0.4, w, h * 0.7),
+      ];
+    }
+  }
+}

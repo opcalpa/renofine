@@ -6239,7 +6239,8 @@
       "wallLamp": "Wandleuchte",
       "downlight": "Downlight",
       "spotlight": "Strahler",
-      "spotTrack": "Stromschiene"
+      "spotTrack": "Stromschiene",
+      "pendant": "Pendelleuchte"
     },
     "kitchen": {
       "baseCabinet": "Unterschrank",
@@ -6252,7 +6253,9 @@
       "cooktop": "Kochfeld",
       "rangeHood": "Dunstabzugshaube",
       "sink": "Spüle",
-      "pantry": "Vorratsschrank"
+      "pantry": "Vorratsschrank",
+      "fridgeFreezer": "Kühl-Gefrier-Kombination",
+      "microwave": "Mikrowelle"
     },
     "plumbing": {
       "toilet": "Toilette",
@@ -6312,7 +6315,8 @@
       "cleaning": "P",
       "pantry": "V",
       "tall": "HS",
-      "waterHeater": "WW"
+      "waterHeater": "WW",
+      "fridgeFreezer": "K/G"
     },
     "structure": {
       "pillar": "Säule, rund",
@@ -9130,5 +9134,30 @@
   },
   "stair": {
     "reverse": "Treppe umdrehen: aufwärts in die andere Richtung"
+  },
+  "appliance": {
+    "make": "Ausführung",
+    "makeHint": "Die Standardmaße. Eigene Maße unter Maße.",
+    "height": "Höhe",
+    "heights": {
+      "half": "Halb 850, unter der Arbeitsplatte",
+      "full": "Voll 1 850, Oberschrank darüber",
+      "tall": "Voll 2 000"
+    },
+    "mount": "Einbau",
+    "mounts": {
+      "integrated": "Integriert, 600 tief",
+      "freestanding": "Freistehend, 650 tief"
+    },
+    "integratedHint": "Hinter Küchenfronten, bündig mit den Schränken.",
+    "freestandingHint": "Eigenes weißes Gerät, {{mm}} mm vor der Schrankreihe.",
+    "hinge": "Türanschlag",
+    "hinges": {
+      "left": "Links",
+      "right": "Rechts"
+    },
+    "hingeUnset": "nicht gewählt ({{side}} gezeichnet)",
+    "hingeHint": "Die Seite, an der die Tür hängt, von vorn gesehen. Der Schwenk wird gestrichelt im Grundriss gezeichnet und steht in der Raumliste, damit die Tür richtig montiert wird.",
+    "hingeSide": "Die Tür hängt"
   }
 }

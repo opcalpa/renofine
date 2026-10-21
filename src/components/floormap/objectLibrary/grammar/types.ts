@@ -15,6 +15,7 @@ import type { SlabLook } from '../../canvas/utils/slabPattern';
 export type ObjectCode =
   | 'fridge'
   | 'freezer'
+  | 'fridgeFreezer'
   | 'dishwasher'
   | 'oven'
   | 'microwave'
@@ -33,7 +34,7 @@ export type GrammarSpec =
   /** Carcass with doors. `doors` omitted = one door per ≤ 600 mm of width. */
   | { kind: 'cabinet'; doors?: number; plinth?: boolean; code?: ObjectCode }
   /** Appliance shown by its code; `front` decides how the face is drawn. */
-  | { kind: 'appliance'; code: ObjectCode; front: 'panel' | 'oven' | 'tall' | 'drum' }
+  | { kind: 'appliance'; code: ObjectCode; front: 'panel' | 'oven' | 'tall' | 'drum' | 'microwave' }
   | { kind: 'hob' }
   | { kind: 'hood' }
   /** Worktop sink. `bowls` omitted = two from 1 000 mm of width. */
@@ -92,7 +93,19 @@ export type GrammarSpec =
    * `turn`: where an L or U turns, a spiral's sense ('right' = clockwise from above). `landing`: an L's
    * quarter landing; without it the corner is three winders.
    */
-  | { kind: 'stair'; form: 'straight' | 'l' | 'u' | 'spiral'; turn?: 'left' | 'right'; landing?: boolean };
+  | { kind: 'stair'; form: 'straight' | 'l' | 'u' | 'spiral'; turn?: 'left' | 'right'; landing?: boolean }
+  /**
+   * A light fitting as a design object (lightRules.ts): its real size in hairline on the plan and in 3D,
+   * the electrician's symbol only on El & tak. `form` decides the shape.
+   */
+  | { kind: 'light'; form: LightForm };
+
+/** The fittings the library draws: Jossi's ceiling sheet (downlights, spots on a track) plus pendant and wall lamp. */
+export type LightForm = 'ceiling' | 'pendant' | 'downlight' | 'spot' | 'track' | 'wall';
+
+/** Which side a door hangs on, seen from the front: the hinge (gångjärn) is on that side. */
+export type Hinge = 'left' | 'right';
+export const HINGES: Hinge[] = ['left', 'right'];
 
 export type GrammarKind = GrammarSpec['kind'];
 

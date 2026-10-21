@@ -13,10 +13,12 @@ import { heatElevation, heatPlan, isHeatSpec } from './heatRules';
 import { buildingElevation, buildingPlan, isBuildingSpec } from './buildingRules';
 import { isStairSpec, stairElevation, stairPlan } from './stairRules';
 import { furnitureElevation, furniturePlan } from './furnitureRules';
+import { coldElevation, hingeIsChoice, isColdSpec, microwaveElevation, swingPrims, DEFAULT_HINGE, FULL_HEIGHT_FROM } from './applianceRules';
+import { lightElevation, lightPlan } from './lightRules';
 import { OBJECT_STYLE } from './objectStyle';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { box, handlePrim, seg } from './prims';
-import type { BoxMaterial, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Prim } from './types';
+import type { BoxMaterial, CabinetFront, FrontRow, GrammarDims, GrammarSpec, HandleStyle, Hinge, Prim } from './types';
 import { macroRows, resolveRows } from './frontRows';
 
 /** Standard plinth height; a cabinet's own `plinthMM` overrides it (0 = legs, no plinth). */
@@ -43,8 +45,16 @@ export interface GrammarContext {
   keepsDoors?: boolean;
   /** A stair's turn, the instance's own choice (Objektdetaljer); default the catalog's. */
   turn?: 'left' | 'right';
-  /** The instance's height, mm: a stair's storey. */
+  /** The instance's height, mm: a stair's storey, whether a door is full height. */
   heightMM?: number;
+  /** The door's hinge side seen from the front (fridge, freezer, a one-door tall unit). */
+  hinge?: Hinge;
+  /** A fridge or freezer behind the kitchen's own fronts (else free-standing). */
+  integrated?: boolean;
+  /** A spot track's spots as set (`metadata.spots`). */
+  spots?: number;
+  /** How far a pendant hangs below the ceiling on its cord, mm. */
+  pendantMM?: number;
   /**
    * Objects sitting in this one (an oven in its housing), in the elevation's
    * frame: mm from the left and from the top. The front is drawn around them.
@@ -79,6 +89,19 @@ function materialBox(w: number, h: number, ctx: GrammarContext): Prim[] {
 // ─── Plan ────────────────────────────────────────────────────────────────
 
 export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarContext = FLOOR): Prim[] {
+  // A light is drawn as the fitting it is, whatever height it hangs at (lightRules.ts).
+  if (spec.kind === 'light') return lightPlan(spec, { w, d }, ctx);
+  const own = ownPlanPrims(spec, { w, d }, ctx);
+  // A full-height door swings out into the room: dashed, as on Jossi's plan (RF, F).
+  return swingsInPlan(spec, w, ctx) ? [...own, ...swingPrims(w, d, ctx.hinge ?? DEFAULT_HINGE)] : own;
+}
+
+function swingsInPlan(spec: GrammarSpec, w: number, ctx: GrammarContext): boolean {
+  const h = ctx.heightMM ?? 0;
+  return h >= FULL_HEIGHT_FROM && hingeIsChoice(spec, w, h, ctx.bottomMM);
+}
+
+function ownPlanPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: GrammarContext): Prim[] {
   // Above the cut plane (wall cabinets, hoods, a high shelf): dashed outline,
   // no tone, nothing inside but the code — the convention on every plan.
   if (isOverhead(ctx)) {
@@ -137,6 +160,8 @@ export function planPrims(spec: GrammarSpec, { w, d }: GrammarDims, ctx: Grammar
     }
     case 'box':
       return materialBox(w, d, ctx);
+    case 'light':
+      return lightPlan(spec, { w, d }, ctx);
     default:
       if (isBathSpec(spec)) return bathPlan(spec, { w, d });
       if (isHeatSpec(spec)) return heatPlan(spec, { w, d });
@@ -164,7 +189,9 @@ function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext
     for (let c = 0; c < cols; c++) {
       const x0 = c * (dw + GAP);
       out.push({ t: 'rect', x: x0, y: y0, w: dw, h: rh, line: 'outline', fill: 'tone' });
-      const hx = c % 2 === 0 ? x0 + dw - Math.min(50, dw * 0.12) : x0 + Math.min(50, dw * 0.12);
+      // A single door hung on the right opens from its left edge.
+      const handleRight = cols === 1 ? ctx.hinge !== 'right' : c % 2 === 0;
+      const hx = handleRight ? x0 + dw - Math.min(50, dw * 0.12) : x0 + Math.min(50, dw * 0.12);
       out.push(...handlePrim(ctx.handle, hx, hy, hl));
     }
   }
@@ -173,6 +200,8 @@ function doorFronts(w: number, frontH: number, cols: number, ctx: GrammarContext
 
 /** Under this height a band between built-in objects is a filler strip, not a door. */
 const FILLER_UNDER_MM = 120;
+/** A base unit's band under a built-in object up to this height is a drawer, not a door. */
+const DRAWER_UNDER_MM = 400;
 
 /**
  * Doors around the objects built into the unit: the oven takes its slot and
@@ -180,7 +209,7 @@ const FILLER_UNDER_MM = 120;
  * topmost object opens from below, like the top row of a tall unit; a band too
  * thin for a door is a filler strip; beside a narrower object, filler panels.
  */
-function frontsAround(w: number, frontH: number, cols: number, ctx: GrammarContext, cutouts: Cutout[]): Prim[] {
+function frontsAround(w: number, frontH: number, cols: number, ctx: GrammarContext, cutouts: Cutout[], baseUnit = false): Prim[] {
   const spans = cutouts
     .map((c) => ({ ...c, top: Math.max(0, c.y), bottom: Math.min(frontH, c.y + c.h) }))
     .filter((c) => c.bottom - c.top > GAP)
@@ -191,6 +220,8 @@ function frontsAround(w: number, frontH: number, cols: number, ctx: GrammarConte
     const h = y1 - top - (y1 < frontH ? GAP / 2 : 0);
     if (h <= GAP) return;
     if (h < FILLER_UNDER_MM) out.push({ t: 'rect', x: 0, y: top, w, h, line: 'outline', fill: 'tone' });
+    // Under the oven in a base unit: one drawer across, as Jossi's AA draws it.
+    else if (baseUnit && y0 > 0 && h <= DRAWER_UNDER_MM) out.push(...rowFronts(w, h, [{ kind: 'drawer' }], ctx, cols).map((p) => shiftY(p, top)));
     else out.push(...doorFronts(w, h, cols, ctx, opensFromBelow).map((p) => shiftY(p, top)));
   };
   let y = 0;
@@ -292,13 +323,18 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
       const frontH = h - (plinth ? plinthOf(ctx) : 0);
       const doors = doorsFor(w, spec.doors);
       const out: Prim[] = [box(w, h, { fill: undefined })];
-      if (ctx.cutouts?.length) out.push(...frontsAround(w, frontH, doors, ctx, ctx.cutouts));
+      if (ctx.cutouts?.length) out.push(...frontsAround(w, frontH, doors, ctx, ctx.cutouts, h < TALL_FROM && !isOverhead(ctx)));
       else out.push(...rowFronts(w, frontH, frontRowsOf(spec, { w, d: h }, ctx, frontH), ctx, doors));
       if (plinth) out.push(...plinthPrims(w, h, ctx));
       if (spec.code && !ctx.cutouts?.length) out.push({ t: 'code', x: w / doors / 2, y: frontH / 2, code: spec.code });
       return out;
     }
     case 'appliance': {
+      if (isColdSpec(spec)) {
+        const plinthMM = ctx.integrated && hasPlinth(h, ctx) ? plinthOf(ctx) : 0;
+        return coldElevation(spec, w, h, { hinge: ctx.hinge, integrated: ctx.integrated, handle: ctx.handle, plinthMM });
+      }
+      if (spec.front === 'microwave') return microwaveElevation(w, h);
       if (spec.front === 'panel') {
         const plinth = hasPlinth(h, ctx);
         const frontH = h - (plinth ? plinthOf(ctx) : 0);
@@ -369,6 +405,8 @@ export function elevationPrims(spec: GrammarSpec, { w, d: h }: GrammarDims, ctx:
     }
     case 'box':
       return materialBox(w, h, ctx);
+    case 'light':
+      return lightElevation(spec, { w, d: h }, ctx);
     default:
       if (isBathSpec(spec)) return bathElevation(spec, { w, d: h });
       if (isHeatSpec(spec)) return heatElevation(spec, { w, d: h });

@@ -53,6 +53,19 @@ export async function updateRoomItemFinishForShape(
 }
 
 /**
+ * One field of the object's post (room_items.detail), written from the drawing:
+ * a fridge's hinge reaches the room's list as "gångjärn höger". null removes it.
+ */
+export async function updateRoomItemDetailForShape(shapeId: string, key: string, value: string | null): Promise<void> {
+  const { data, error } = await supabase.from('room_items').select('id, detail').eq('floor_map_shape_id', shapeId).limit(1);
+  if (error || !data?.length) return;
+  const detail = { ...((data[0].detail as Record<string, unknown>) || {}) };
+  if (value) detail[key] = value;
+  else delete detail[key];
+  await supabase.from('room_items').update({ detail }).eq('id', data[0].id);
+}
+
+/**
  * E3.2 reverse — an object drawn directly on the canvas inside a room becomes
  * a room_items entry for that room (canvas → list). Shape is persisted first
  * so the FK target exists (same ordering as linkPlacedItemToShape).

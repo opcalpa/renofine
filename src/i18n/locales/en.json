@@ -6080,7 +6080,8 @@
       "wallLamp": "Wall Lamp",
       "downlight": "Downlight",
       "spotlight": "Spotlight",
-      "spotTrack": "Spot Track"
+      "spotTrack": "Spot Track",
+      "pendant": "Pendant"
     },
     "kitchen": {
       "baseCabinet": "Base Cabinet",
@@ -6093,7 +6094,9 @@
       "cooktop": "Cooktop",
       "rangeHood": "Range Hood",
       "sink": "Sink",
-      "pantry": "Pantry"
+      "pantry": "Pantry",
+      "fridgeFreezer": "Fridge-freezer",
+      "microwave": "Microwave"
     },
     "plumbing": {
       "toilet": "Toilet",
@@ -6154,7 +6157,8 @@
       "cleaning": "BC",
       "pantry": "P",
       "tall": "TC",
-      "waterHeater": "WH"
+      "waterHeater": "WH",
+      "fridgeFreezer": "RF/F"
     },
     "structure": {
       "pillar": "Column, round",
@@ -10130,5 +10134,30 @@
       "right": "Right"
     },
     "reverse": "Turn the stair round: up the other way"
+  },
+  "appliance": {
+    "make": "Make",
+    "makeHint": "The standard sizes. Type your own under Size.",
+    "height": "Height",
+    "heights": {
+      "half": "Half 850, under the worktop",
+      "full": "Full 1 850, top cabinet above",
+      "tall": "Full 2 000"
+    },
+    "mount": "Fitting",
+    "mounts": {
+      "integrated": "Integrated, 600 deep",
+      "freestanding": "Free-standing, 650 deep"
+    },
+    "integratedHint": "Behind kitchen doors, flush with the cabinets.",
+    "freestandingHint": "Its own white box, standing {{mm}} mm proud of the cabinets.",
+    "hinge": "Hinge",
+    "hinges": {
+      "left": "Left",
+      "right": "Right"
+    },
+    "hingeUnset": "not chosen ({{side}} drawn)",
+    "hingeHint": "The side the door hangs on, seen from the front. The swing is drawn dashed in the plan and the side is listed for the room, so the door is mounted the right way.",
+    "hingeSide": "The door hangs on the"
   }
 }

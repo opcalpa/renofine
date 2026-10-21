@@ -25,6 +25,7 @@ export const OBJECT_STYLE = {
 export const CODE_FALLBACK: Record<ObjectCode, string> = {
   fridge: 'K',
   freezer: 'F',
+  fridgeFreezer: 'K/F',
   dishwasher: 'DM',
   oven: 'U',
   microwave: 'MV',
@@ -41,6 +42,6 @@ export const CODE_FALLBACK: Record<ObjectCode, string> = {
 
 export const codeKey = (code: ObjectCode) => `objects.codes.${code}`;
 
-/** Loose furniture is drawn on paper; everything built in carries the tone. A stair too is paper: it is walked on. */
-const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair', 'stair']);
+/** Loose furniture is drawn on paper; everything built in carries the tone. A stair too is paper: it is walked on, and a light: it is a fitting, not a cabinet. */
+const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair', 'stair', 'light']);
 export const surfaceOf = (spec?: GrammarSpec): Fill => (spec && LOOSE.has(spec.kind) ? 'paper' : 'tone');

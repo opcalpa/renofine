@@ -36,6 +36,7 @@ import { isElectricalShape } from '../objectLibrary';
 import { PaintPicker } from './PaintPicker';
 import { Choice, Row, useOpenRow } from './panelParts';
 import { ObjectTypeRow } from './ObjectTypeRow';
+import { ColdMakeRow, HingeRow } from './ApplianceRows';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ROOM_ITEMS_BY_SHAPE_KEY } from '../hooks/useRoomItemsByShape';
 import { isShapeInstalled } from '../utils/installStatus';
@@ -535,6 +536,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
+        <ColdMakeRow shape={shape} disabled={disabled} open={openId === 'object-cold'} onToggle={toggle} />
+        <HingeRow shape={shape} disabled={disabled} open={openId === 'object-hinge'} onToggle={toggle} />
         <HostRow shape={shape} open={openId === 'object-host'} onToggle={toggle} />
         <WorktopRow shape={shape} disabled={disabled} open={openId === 'object-worktop'} onToggle={toggle} />
         {def?.id === 'spot_track' && <SpotsRow shape={shape} lengthMM={size.width} disabled={disabled} open={openId === 'object-spots'} onToggle={toggle} />}
@@ -561,7 +564,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             {/* A ceiling object hangs from the ceiling: no height above the floor of its own, a pendant its rod. */}
             {!onCeiling ? (
               <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />
-            ) : def?.id === 'ceiling_lamp' ? (
+            ) : def?.id === 'ceiling_lamp' || def?.id === 'pendant_lamp' ? (
               <MmField
                 label={t('objectDetails.pendant', 'Pendellängd')}
                 value={pendantMM}

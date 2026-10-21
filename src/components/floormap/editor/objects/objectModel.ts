@@ -198,6 +198,10 @@ export function objectGrammarContext(shape: FloorMapShape): GrammarContext {
     plinthMM: typeof shape.metadata?.plinthMM === 'number' && shape.metadata.plinthMM >= 0 ? shape.metadata.plinthMM : undefined,
     turn: shape.metadata?.stairTurn === 'left' || shape.metadata?.stairTurn === 'right' ? shape.metadata.stairTurn : undefined,
     heightMM: objectHeightMM(shape) ?? undefined,
+    hinge: shape.metadata?.hinge === 'left' || shape.metadata?.hinge === 'right' ? shape.metadata.hinge : undefined,
+    integrated: typeof shape.metadata?.integrated === 'boolean' ? shape.metadata.integrated : undefined,
+    spots: typeof shape.metadata?.spots === 'number' ? shape.metadata.spots : undefined,
+    pendantMM: typeof shape.metadata?.pendantMM === 'number' && shape.metadata.pendantMM > 0 ? shape.metadata.pendantMM : undefined,
   };
 }
 

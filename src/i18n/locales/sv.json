@@ -6080,7 +6080,8 @@
       "wallLamp": "Vägglampa",
       "downlight": "Downlight",
       "spotlight": "Spot",
-      "spotTrack": "Spotskena"
+      "spotTrack": "Spotskena",
+      "pendant": "Pendel"
     },
     "kitchen": {
       "baseCabinet": "Underskåp",
@@ -6093,7 +6094,9 @@
       "cooktop": "Häll",
       "rangeHood": "Köksfläkt",
       "sink": "Diskho",
-      "pantry": "Skafferi"
+      "pantry": "Skafferi",
+      "fridgeFreezer": "Kyl/frys",
+      "microwave": "Mikrovågsugn"
     },
     "plumbing": {
       "toilet": "Toalett",
@@ -6154,7 +6157,8 @@
       "cleaning": "ST",
       "pantry": "SK",
       "tall": "HS",
-      "waterHeater": "VVB"
+      "waterHeater": "VVB",
+      "fridgeFreezer": "K/F"
     },
     "structure": {
       "pillar": "Pelare, rund",
@@ -10130,5 +10134,30 @@
       "right": "Höger"
     },
     "reverse": "Vänd trappan: uppåt åt andra hållet"
+  },
+  "appliance": {
+    "make": "Utförande",
+    "makeHint": "Standardmåtten. Egna mått skriver du under Mått.",
+    "height": "Höjd",
+    "heights": {
+      "half": "Halv 850, under bänk",
+      "full": "Hel 1 850, toppskåp över",
+      "tall": "Hel 2 000"
+    },
+    "mount": "Inbyggnad",
+    "mounts": {
+      "integrated": "Integrerad, 600 djup",
+      "freestanding": "Fristående, 650 djup"
+    },
+    "integratedHint": "Bakom köksluckor, i liv med skåpen.",
+    "freestandingHint": "Egen vit låda som sticker ut {{mm}} mm förbi skåpraden.",
+    "hinge": "Gångjärn",
+    "hinges": {
+      "left": "Vänster",
+      "right": "Höger"
+    },
+    "hingeUnset": "inte valt ({{side}} ritas)",
+    "hingeHint": "Sidan dörren hänger på, sett framifrån. Svängen ritas streckad i planen och sidan står i rummets lista, så dörren monteras rätt.",
+    "hingeSide": "Dörren hänger på"
   }
 }

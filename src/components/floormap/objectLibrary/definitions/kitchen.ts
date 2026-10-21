@@ -90,7 +90,19 @@ export const FREEZER: UnifiedObjectDefinition = grammarObject({
   dimensions: { width: 600, height: 850, depth: 650 },
   grammar: { kind: 'appliance', code: 'freezer', front: 'tall' },
   wallBehavior: onWall(0),
-  tags: ['kök', 'frys', 'frysskåp', 'freezer', 'vitvaror', 'appliance'],
+  tags: ['kök', 'frys', 'frysskåp', 'hög frys', 'bänkfrys', 'freezer', 'vitvaror', 'appliance'],
+});
+
+/** Fridge above, freezer below, one carcass: the make most kitchens get (Carl 2026-10-13). */
+export const FRIDGE_FREEZER: UnifiedObjectDefinition = grammarObject({
+  id: 'fridge_freezer',
+  name: 'Kyl/frys',
+  nameKey: 'objects.kitchen.fridgeFreezer',
+  category: 'kitchen',
+  dimensions: { width: 600, height: 1850, depth: 650 },
+  grammar: { kind: 'appliance', code: 'fridgeFreezer', front: 'tall' },
+  wallBehavior: onWall(0),
+  tags: ['kök', 'kyl', 'frys', 'kyl/frys', 'kombi', 'kylfrys', 'fridge freezer', 'combi', 'vitvaror', 'appliance'],
 });
 
 export const DISHWASHER: UnifiedObjectDefinition = grammarObject({
@@ -113,6 +125,18 @@ export const OVEN: UnifiedObjectDefinition = grammarObject({
   grammar: { kind: 'appliance', code: 'oven', front: 'oven' },
   wallBehavior: onWall(300, false),
   tags: ['kök', 'ugn', 'inbyggnadsugn', 'oven', 'vitvaror', 'appliance'],
+});
+
+/** Built-in microwave, at the size that fits a wall cabinet (F111): its door takes its slot in the front. */
+export const MICROWAVE: UnifiedObjectDefinition = grammarObject({
+  id: 'microwave',
+  name: 'Mikrovågsugn',
+  nameKey: 'objects.kitchen.microwave',
+  category: 'kitchen',
+  dimensions: { width: 600, height: 380, depth: 350 },
+  grammar: { kind: 'appliance', code: 'microwave', front: 'microwave' },
+  wallBehavior: onWall(1450, false),
+  tags: ['kök', 'mikro', 'mikrovågsugn', 'micro', 'microwave', 'inbyggnad', 'vitvaror', 'appliance'],
 });
 
 export const COOKTOP: UnifiedObjectDefinition = grammarObject({
@@ -155,8 +179,10 @@ export const KITCHEN_OBJECTS: UnifiedObjectDefinition[] = [
   PANTRY,
   REFRIGERATOR,
   FREEZER,
+  FRIDGE_FREEZER,
   DISHWASHER,
   OVEN,
+  MICROWAVE,
   COOKTOP,
   RANGE_HOOD,
   SINK,
