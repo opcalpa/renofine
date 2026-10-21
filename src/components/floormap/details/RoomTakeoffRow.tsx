@@ -84,6 +84,14 @@ export function RoomTakeoffRow({
   }
   if (takeoff.spots > 0) lines.push({ label: t('takeoff.spots', 'Spottar på skenor'), value: `${takeoff.spots} ${t('takeoff.pcs', 'st')}` });
   if (takeoff.drawers > 0) lines.push({ label: t('takeoff.drawers', 'Lådor i skåpen'), value: `${takeoff.drawers} ${t('takeoff.pcs', 'st')}` });
+  // Fasning: what is torn out, apart from the finished room above.
+  const gone = takeoff.demolition;
+  if (gone.wallSqm > 0 || gone.openings > 0 || gone.objects > 0) {
+    lines.push({ label: t('takeoff.demolition', 'Rivs'), value: '' });
+    if (gone.wallSqm > 0) lines.push({ label: t('takeoff.demolitionWall', 'vägg'), value: sqm(gone.wallSqm), sub: true });
+    if (gone.openings > 0) lines.push({ label: t('takeoff.demolitionOpenings', 'dörrar och fönster'), value: `${gone.openings} ${t('takeoff.pcs', 'st')}`, sub: true });
+    if (gone.objects > 0) lines.push({ label: t('takeoff.demolitionObjects', 'skåp, vitvaror och annat'), value: `${gone.objects} ${t('takeoff.pcs', 'st')}`, sub: true });
+  }
 
   const summary = takeoff.faces.length
     ? `${sqm(takeoff.wallNetSqm)} ${t('takeoff.wallShort', 'vägg')} · ${m(takeoff.skirtingMm)} ${t('takeoff.skirtingShort', 'list')}`
