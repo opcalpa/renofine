@@ -51,7 +51,7 @@ export function CeilingDetails({
 
   const chip = wallPaintChip(ceiling.color ?? null);
   const paintValue =
-    paintLabel(ceiling.paint) ?? (chip ? t(chip.labelKey, chip.fallback) : ceiling.color ?? t('ceilingDetails.white', 'vit (inte vald)'));
+    paintLabel(ceiling.paint) ?? (chip ? t(chip.labelKey, chip.fallback) : ceiling.color ?? t('ceilingDetails.white', 'inte vald (ritas vit)'));
   const finish = CEILING_FINISHES.find((f) => f.value === ceiling.finish);
 
   return (

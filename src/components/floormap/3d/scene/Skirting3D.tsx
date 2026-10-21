@@ -71,6 +71,7 @@ export function Skirting3D({ planId }: { planId: string | null }) {
             receiveShadow
             onClick={(e) => e.stopPropagation()}
             onDoubleClick={(e) => {
+              if (e.intersections[0]?.object !== e.eventObject) return;
               e.stopPropagation();
               if (!wasDrag(e)) open(r.roomId);
             }}

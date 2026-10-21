@@ -47,6 +47,7 @@ function CeilingPlate({ room, heightMM, look, onOpen }: { room: FloorMapShape; h
       // Hidden it must not catch the clicks meant for the floor under it.
       raycast={hidden ? noRaycast : THREE.Mesh.prototype.raycast}
       onClick={(e) => {
+        if (e.intersections[0]?.object !== e.eventObject) return;
         e.stopPropagation();
         if (!wasDrag(e)) onOpen();
       }}
@@ -58,7 +59,7 @@ function CeilingPlate({ room, heightMM, look, onOpen }: { room: FloorMapShape; h
         color={color}
         // Under a ceiling only the room's bounce light reaches it: a little of its own colour keeps the chosen tone readable.
         emissive={color}
-        emissiveIntensity={up ? 0 : 0.3}
+        emissiveIntensity={up ? 0 : 0.5}
         roughness={0.95}
         side={THREE.FrontSide}
         shadowSide={THREE.DoubleSide}

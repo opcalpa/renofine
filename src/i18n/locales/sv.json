@@ -2680,6 +2680,8 @@
       "wallToWallCarpet": "Heltäckningsmatta",
       "walls": "Väggar",
       "wallsTitle": "Välj väggfärg för rummet",
+      "ceiling": "Tak",
+      "ceilingTitle": "Välj takfärg och ytskikt för rummet",
       "wallsHeading": "Väggfärg",
       "customColor": "Egen färg",
       "clear": "Ta bort",
@@ -9902,7 +9904,7 @@
     "inherited": "Ärver {{name}}",
     "noColour": "Ingen färg vald",
     "palette": {
-      "common": "Vanliga väggfärger"
+      "common": "Vanliga kulörer"
     },
     "url": "Länk till produkten",
     "openUrl": "Öppna länken"
@@ -10376,7 +10378,7 @@
   "ceilingDetails": {
     "group": "Taket",
     "paint": "Takfärg",
-    "white": "vit (inte vald)",
+    "white": "inte vald (ritas vit)",
     "paintHint": "Syns i 3D när du går runt i rummet, och i väggvyn.",
     "finishRow": "Ytskikt",
     "finishLabel": "Vad är taket gjort av?",

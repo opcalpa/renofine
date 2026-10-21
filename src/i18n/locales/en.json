@@ -3321,6 +3321,8 @@
       "wallToWallCarpet": "Wall-to-wall carpet",
       "walls": "Walls",
       "wallsTitle": "Choose the room's wall colour",
+      "ceiling": "Ceiling",
+      "ceilingTitle": "Choose the ceiling colour and finish for the room",
       "wallsHeading": "Wall colour",
       "customColor": "Custom colour",
       "clear": "Remove",
@@ -9902,7 +9904,7 @@
     "inherited": "Uses {{name}}",
     "noColour": "No colour chosen",
     "palette": {
-      "common": "Common wall colours"
+      "common": "Common colours"
     },
     "url": "Product link",
     "openUrl": "Open the link"
@@ -10376,7 +10378,7 @@
   "ceilingDetails": {
     "group": "The ceiling",
     "paint": "Ceiling colour",
-    "white": "white (not chosen)",
+    "white": "not chosen (drawn white)",
     "paintHint": "Shows in 3D when you walk round the room, and in the wall view.",
     "finishRow": "Finish",
     "finishLabel": "What is the ceiling made of?",

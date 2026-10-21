@@ -119,7 +119,8 @@ export function FloorMesh({ room, isSelected, onClick, onDoubleClick }: FloorMes
           if (!wasDrag(e)) onClick?.();
         }}
         onDoubleClick={(e) => {
-          if (!onDoubleClick) return;
+          // Only when the floor is what was hit first: a double-click on a cabinet standing on it is the cabinet's.
+          if (!onDoubleClick || e.intersections[0]?.object !== e.eventObject) return;
           e.stopPropagation();
           if (!wasDrag(e)) onDoubleClick();
         }}
