@@ -61,7 +61,7 @@ export function swingPrims(w: number, d: number, hinge: Hinge): Prim[] {
     const a = (Math.PI / 2) * (i / steps);
     arc.push(hx + dir * w * Math.cos(a), d + w * Math.sin(a));
   }
-  return [seg(hx, d, hx, d + w, 'hidden'), { t: 'poly', pts: arc, line: 'hidden' }];
+  return [seg(hx, d, hx, d + w, 'swing'), { t: 'poly', pts: arc, line: 'swing' }];
 }
 
 /** Door rows of a cold appliance, from the top: [y, h] each. A fridge-freezer: fridge above, freezer below. */

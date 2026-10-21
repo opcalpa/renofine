@@ -7,7 +7,7 @@
 import React from 'react';
 import { Circle, Ellipse, Group, Line, Rect, Shape, Text } from 'react-konva';
 import { useTranslation } from 'react-i18next';
-import { CODE_FALLBACK, OBJECT_STYLE, codeKey } from './objectStyle';
+import { CODE_FALLBACK, OBJECT_STYLE, codeKey, lineDashed, lineInk } from './objectStyle';
 import { fillColor } from './toSymbol';
 import type { Prim } from './types';
 import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
@@ -97,11 +97,11 @@ export const GrammarShape: React.FC<GrammarShapeProps> = ({
             />
           );
         }
-        const stroke = p.line === 'hidden' ? OBJECT_STYLE.hiddenInk : OBJECT_STYLE.ink;
+        const stroke = lineInk(p.line);
         const common = {
           stroke,
           strokeWidth: OBJECT_STYLE.linePx[p.line] * px,
-          dash: p.line === 'hidden' ? OBJECT_STYLE.hiddenDashPx.map((v) => v * px) : undefined,
+          dash: lineDashed(p.line) ? OBJECT_STYLE.hiddenDashPx.map((v) => v * px) : undefined,
           fill: fillColor(p.fill, color),
           perfectDrawEnabled: false,
         };

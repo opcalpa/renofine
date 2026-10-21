@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { elevationPrims, type GrammarContext } from '../../objectLibrary/grammar/rules';
-import { CODE_FALLBACK, OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
+import { CODE_FALLBACK, OBJECT_STYLE, lineInk } from '../../objectLibrary/grammar/objectStyle';
 import { fillColor, primPath } from '../../objectLibrary/grammar/toSymbol';
 import type { GrammarSpec } from '../../objectLibrary/grammar/types';
 import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
@@ -65,7 +65,7 @@ export function frontTexture(
     }
     // Screen-like weights: about two texture pixels for an outline, one for a hairline.
     g.lineWidth = (OBJECT_STYLE.linePx[p.line] * 1.6) / k;
-    g.strokeStyle = p.line === 'hidden' ? OBJECT_STYLE.hiddenInk : OBJECT_STYLE.ink;
+    g.strokeStyle = lineInk(p.line);
     g.stroke(path);
   }
   const texture = new THREE.CanvasTexture(canvas);

@@ -134,7 +134,10 @@ test('ugnen i högskåpet: följer med, raderas med, kopieras med, syns i Objekt
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/object-host-panel.png` });
 
   // Avstånd on the oven is measured in the unit: sides 0, 800 over its underside. Typing 900 lifts it.
-  if (!opened.includes(oven)) await panel.getByTestId('object-host-link').first().click();
+  if (!opened.includes(oven)) {
+    await panel.getByTestId('row-object-host-toggle').click();
+    await panel.getByTestId('object-host-link').first().click();
+  }
   await expect(panel.getByTestId('row-object-gaps-value')).toContainText('under 800');
   await panel.getByTestId('row-object-gaps-toggle').click();
   const below = panel.getByTestId('object-gap-below');

@@ -14,7 +14,7 @@ export const OBJECT_STYLE = {
   paper: '#ffffff',
   /** Cut masonry: the walls' own fill (WallsLayer), so a chimney reads as part of the building. */
   cut: '#4b5563',
-  linePx: { outline: 1.15, hair: 0.6, hidden: 0.7 } satisfies Record<LineWeight, number>,
+  linePx: { outline: 1.15, hair: 0.6, hidden: 0.7, swing: 1 } satisfies Record<LineWeight, number>,
   hiddenDashPx: [4, 2.5],
   codeFontPx: 10,
   /** Below this on-screen size an object is drawn as its outline only. */
@@ -44,6 +44,11 @@ export const CODE_FALLBACK: Record<ObjectCode, string> = {
 };
 
 export const codeKey = (code: ObjectCode) => `objects.codes.${code}`;
+
+/** The ink a line is drawn in: grey for what is hidden, the full ink for the rest (a swing too). */
+export const lineInk = (line: LineWeight) => (line === 'hidden' ? OBJECT_STYLE.hiddenInk : OBJECT_STYLE.ink);
+/** Whether a line is dashed: what is hidden, and a door's swing. */
+export const lineDashed = (line: LineWeight) => line === 'hidden' || line === 'swing';
 
 /** Loose furniture is drawn on paper; everything built in carries the tone. A stair too is paper: it is walked on, and a light: it is a fitting, not a cabinet. */
 const LOOSE: ReadonlySet<GrammarSpec['kind']> = new Set(['bed', 'sofa', 'table', 'chair', 'stair', 'light']);

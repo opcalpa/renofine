@@ -6,11 +6,11 @@
  */
 
 import type { SVGSymbol } from '../types';
-import { OBJECT_STYLE } from './objectStyle';
+import { OBJECT_STYLE, lineInk } from './objectStyle';
 import type { Fill, Prim } from './types';
 
 /** Stroke widths in mm, for renderers that scale strokes with the symbol. */
-const STROKE_MM = { outline: 14, hair: 7, hidden: 8 } as const;
+const STROKE_MM = { outline: 14, hair: 7, hidden: 8, swing: 10 } as const;
 
 export function primPath(p: Prim): string | null {
   switch (p.t) {
@@ -56,7 +56,7 @@ export function primsToSymbol(prims: Prim[], w: number, h: number): SVGSymbol {
     paths.push({
       d,
       fill: fillColor(p.fill) ?? 'none',
-      stroke: p.line === 'hidden' ? OBJECT_STYLE.hiddenInk : OBJECT_STYLE.ink,
+      stroke: lineInk(p.line),
       strokeWidth: STROKE_MM[p.line],
     });
   }

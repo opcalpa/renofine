@@ -38,13 +38,16 @@ const inputKeys = (commit: () => void) => ({
   onBlur: commit,
 });
 
+/** Whole millimetres, as the field is typed in: a dragged object's 1 538.04 mm reads 1538, not "1538.0…". */
+const mmText = (mm: number | null) => (mm != null ? String(Math.round(mm)) : '');
+
 /** A numeric mm field that resets to `current` on invalid input. */
 const useMmField = (current: number | null, resetKey: string) => {
-  const [value, setValue] = useState(current != null ? String(current) : '');
+  const [value, setValue] = useState(mmText(current));
   useEffect(() => {
-    setValue(current != null ? String(current) : '');
+    setValue(mmText(current));
   }, [resetKey, current]);
-  const reset = () => setValue(current != null ? String(current) : '');
+  const reset = () => setValue(mmText(current));
   return { value, setValue, reset };
 };
 

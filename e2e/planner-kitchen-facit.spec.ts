@@ -299,7 +299,10 @@ test('ugnen i högskåpet: "450 från golvet" skrivs i Avstånd', async ({ page 
   // The oven and its unit share the spot in the plan: whichever opens, the host row leads to the oven.
   const panel = await openDetails(page, tall);
   const opened = await page.evaluate(() => window.__rfEditorDebug!.getSelection!());
-  if (!opened.includes(oven)) await panel.getByTestId('object-host-link').first().click();
+  if (!opened.includes(oven)) {
+    await panel.getByTestId('row-object-host-toggle').click();
+    await panel.getByTestId('object-host-link').first().click();
+  }
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getSelection!())).toEqual([oven]);
   await expect(panel.getByTestId('row-object-gaps-value')).toContainText('800 från golv');
   await panel.getByTestId('row-object-gaps-toggle').click();

@@ -119,7 +119,8 @@ export interface GrammarDims {
 }
 
 /** Line weights — the whole style is three lines. */
-export type LineWeight = 'outline' | 'hair' | 'hidden';
+/** `swing`: a door's sweep out into the room, dashed but in the full ink, as legible as a door's swing. */
+export type LineWeight = 'outline' | 'hair' | 'hidden' | 'swing';
 
 /** `tone` = fixed-furnishing tone (or the object's own colour); `paper` = white inset. */
 /** `cut`: masonry cut by the plan, filled like the walls (a chimney breast). */

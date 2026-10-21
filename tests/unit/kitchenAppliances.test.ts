@@ -18,7 +18,8 @@ const base: GrammarSpec = { kind: 'cabinet' };
 type Rect = Extract<Prim, { t: 'rect' }>;
 /** Handles are the rounded paper bars. */
 const handles = (prims: Prim[]) => prims.filter((p): p is Rect => p.t === 'rect' && p.fill === 'paper' && !!p.r);
-const dashed = (prims: Prim[]) => prims.filter((p) => p.line === 'hidden');
+/** The swing: dashed, in the full ink (as legible as a door's swing in the plan). */
+const dashed = (prims: Prim[]) => prims.filter((p) => p.line === 'swing');
 
 test('the handle sits on the side away from the hinge', () => {
   for (const spec of [fridge, tall]) {

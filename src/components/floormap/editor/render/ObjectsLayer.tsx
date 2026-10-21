@@ -28,6 +28,7 @@ import {
   objectHeightMM,
   objectPlacement,
 } from '../objects/objectModel';
+import { isBuiltInDef } from '../objects/housing';
 import { mmToWorld } from '../core/units';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
@@ -204,6 +205,9 @@ const ObjectShape: React.FC<{
   const color = objectTint(shape);
   const ctx = objectGrammarContext(shape);
   const look = slabLookOf(ctx.material);
+  // An oven in its tall unit (a microwave in its wall cabinet) is inside the carcass: the plan
+  // draws the unit and its code, and a click there takes the unit (its panel leads to the oven).
+  const inside = isBuiltInDef(def) && !!shape.metadata?.host;
   const scale = (shape.metadata?.scale as number) || 1;
   // Drawn custom objects (L-shaped sofa, corner desk) carry their own outline.
   const outline = objectOutlineMM(shape)?.flatMap((p) => [
@@ -240,6 +244,7 @@ const ObjectShape: React.FC<{
             width={box.w + pad * 2}
             height={box.h + pad * 2}
             fill="rgba(0,0,0,0.001)"
+            listening={!inside}
             stroke={accent && !isSelected ? accent : undefined}
             strokeWidth={accent && !isSelected ? 1 / zoom : undefined}
             cornerRadius={2 / zoom}
@@ -262,7 +267,7 @@ const ObjectShape: React.FC<{
               symbolOnly={symbolOnly || def.grammar?.kind === 'light'}
               lone={lone}
             />
-          ) : (
+          ) : inside ? null : (
             <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} />
           )}
         </>

@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { CODE_FALLBACK, OBJECT_STYLE, codeKey } from './objectStyle';
+import { CODE_FALLBACK, OBJECT_STYLE, codeKey, lineDashed, lineInk } from './objectStyle';
 import { fillColor, primPath } from './toSymbol';
 import type { Prim } from './types';
 
@@ -49,9 +49,9 @@ export const GrammarSvg: React.FC<{ prims: Prim[]; w: number; h: number; classNa
             key={i}
             d={primPath(p) ?? ''}
             fill={fillColor(p.fill) ?? 'none'}
-            stroke={p.line === 'hidden' ? OBJECT_STYLE.hiddenInk : OBJECT_STYLE.ink}
+            stroke={lineInk(p.line)}
             strokeWidth={OBJECT_STYLE.linePx[p.line]}
-            strokeDasharray={p.line === 'hidden' ? OBJECT_STYLE.hiddenDashPx.join(' ') : undefined}
+            strokeDasharray={lineDashed(p.line) ? OBJECT_STYLE.hiddenDashPx.join(' ') : undefined}
             vectorEffect="non-scaling-stroke"
           />
         );
