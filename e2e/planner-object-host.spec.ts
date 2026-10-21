@@ -92,14 +92,38 @@ test('ugnen i högskåpet: följer med, raderas med, kopieras med, syns i Objekt
   await expect.poll(async () => Math.round((await get(page, oven))!.wallRelative!.distanceFromWallStart)).toBe(h + 1013);
   expect(Math.round((await get(page, oven))!.wallRelative!.elevationBottom)).toBe(800);
 
-  // Objektdetaljer on the oven: "Sitter i Högskåp 600".
+  // Objektdetaljer on the oven: "Sitter i Högskåp 600". The first Escape closes the room's panel, the second lets go of it.
   await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getSelection().length)).toBe(0);
+  // The room's panel closing widens the canvas: read the oven's spot once the width has settled.
+  const canvasWidth = () => page.evaluate(() => document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect().width);
+  let width = -1;
+  await expect.poll(async () => { const w = await canvasWidth(); const settled = w === width; width = w; return settled; }, { intervals: [200] }).toBe(true);
   const at = await page.evaluate((id) => {
     const v = window.__rfEditorDebug!.getView();
     const s = (window.__rfEditorDebug!.getShapes() as unknown as Shape[]).find((x) => x.id === id)!;
     const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
     return { x: r.left + s.metadata!.placementX * v.zoom + v.panX, y: r.top + s.metadata!.placementY * v.zoom + v.panY };
   }, oven);
+  // The canvas redraws what a click hits a frame or more after the picture (seconds on a loaded
+  // headless machine): wait until the spot hits the oven or its unit, then select and open.
+  await expect
+    .poll(
+      () =>
+        page.evaluate((at) => {
+          type Node = { name: () => string; getParent: () => Node | null } | null;
+          const st = (window as unknown as { Konva: { stages: { getIntersection: (p: { x: number; y: number }) => Node }[] } }).Konva.stages[0];
+          const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+          const names: string[] = [];
+          for (let n = st.getIntersection({ x: at.x - r.left, y: at.y - r.top }); n; n = n.getParent()) names.push(n.name());
+          return names;
+        }, at),
+      { timeout: 15000 },
+    )
+    .toEqual(expect.arrayContaining([expect.stringMatching(new RegExp(`^(${oven}|${tall})$`))]));
+  await page.mouse.click(at.x, at.y);
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getSelection().length)).toBeGreaterThan(0);
   await page.mouse.dblclick(at.x, at.y);
   const panel = page.getByTestId('object-details-panel');
   await expect(panel).toBeVisible();
