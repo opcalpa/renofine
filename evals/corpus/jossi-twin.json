@@ -107,5 +107,27 @@
     { "sheet": "Furusundsgatan 14-WC.pdf", "at": [594, 646], "name": "WC BB", "room": "WC", "wall": "south" },
     { "sheet": "Furusundsgatan 14-WC.pdf", "at": [887, 646], "name": "WC CC", "room": "WC", "wall": "west" },
     { "sheet": "Furusundsgatan 14-WC.pdf", "at": [1224, 646], "name": "WC DD", "room": "WC", "wall": "east" }
-  ]
+  ],
+  "folder": {
+    "_why": "Hela mappen (Ritningar/ och Ritningar/Ritningar/) sorterad som appen gör, handläst 2026-10-21: grunden är Layout (2) (Flooring och Ceiling stämmer med den till 99 %), Layout och Layout (1) är en annan version av lägenheten (stämmer bara med varandra), bänkskivan och kökssoffan är detaljblad, de två textdokumenten och den skannade sidan läggs inte in.",
+    "base": "Furusundsgatan 14-Layout (2).pdf",
+    "floorRooms": 8,
+    "elSymbols": 79,
+    "sheets": {
+      "Furusundsgatan 14-Flooring.pdf": "floor",
+      "Furusundsgatan 14-Ceiling.pdf": "el",
+      "Furusundsgatan 14-Bathroom.pdf": "views",
+      "Furusundsgatan 14-Bathroom (1).pdf": "views",
+      "Furusundsgatan 14-Kitchen.pdf": "views",
+      "Furusundsgatan 14-Kitchen (1).pdf": "views",
+      "Furusundsgatan 14-WC.pdf": "views",
+      "Furusundsgatan 14-Layout.pdf": "otherVersion",
+      "Furusundsgatan 14-Layout (1).pdf": "otherVersion",
+      "Bänkskiva.pdf": "detail",
+      "Furusundsgatan 14 Köks soffa rev A.pdf": "detail",
+      "Förslag till kontrollplan - Karteschen 7_20250505 (1).pdf": "document",
+      "Bilaga 2 - Konstruktionsutlåtande - Furusundsgatan 14 - LGH 1301 (46&47)_20250415.pdf": "document",
+      "2025-06-11 09-21.pdf": "scan"
+    }
+  }
 }

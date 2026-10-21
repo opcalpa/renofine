@@ -9052,7 +9052,13 @@
     "mirror": "{{n}} miroir à sa taille et hauteur dessinées",
     "vanityRow": "{{n}} meuble vasque à sa taille dessinée",
     "doneObjects": "{{n}} objets",
-    "partialTiles": "Le carrelage sur une partie du mur ({{share}} %) n'est pas ajouté : la bande carrelée couvre tout le mur."
+    "partialTiles": "Le carrelage sur une partie du mur ({{share}} %) n'est pas ajouté : la bande carrelée couvre tout le mur.",
+    "lengthPreferred": "(choisi pour vous)",
+    "lengthTypeLabel": "Longueur du mur en mm",
+    "lengthWillChange": "Le mur mesure désormais {{mm}} mm et la pièce suit. Les meubles sont placés là où la vue du mur les dessine.",
+    "lengthKeep": "Le mur reste à {{mm}} mm.",
+    "lengthOverhang": "Les meubles sont placés là où la vue du mur les dessine, ils peuvent donc dépasser le bout du mur.",
+    "doneLength": "Le mur a maintenant la longueur de la vue du mur"
   },
   "roomTypes": {
     "row": "Type de pièce",

@@ -66,8 +66,8 @@ test('en ritning in: planen först, sedan väggvyn från planen landar på rätt
   await page.getByTestId('layers-toggle').click();
   const listed = page.getByTestId('imported-drawing');
   await expect(listed).toHaveCount(2);
-  await expect(listed.first()).toContainText('vaggvy-kok.pdf');
-  await expect(listed.nth(1)).toContainText('vektorplan-tre-rum.pdf');
+  await expect(listed.first()).toContainText('vaggvy-kok');
+  await expect(listed.nth(1)).toContainText('vektorplan-tre-rum');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-imports.png` });
   const walls = await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').length);
   await listed.first().getByTestId('imported-drawing-remove').click();

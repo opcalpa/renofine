@@ -51,6 +51,7 @@ import { CLOSE_GAP_MM, roomGap } from './geometry/roomGaps';
 import { tidyImport } from './importSelfCheck';
 import { stampAsDrawn } from './importStamp';
 import type { DrawingOrigin } from '../types';
+import type { SheetRole } from '@/lib/vectorPlan/sheetRole';
 
 const WALL_HEIGHT_MM = 2700;
 
@@ -130,6 +131,8 @@ export interface VectorImportOptions {
   lines?: PageLines;
   /** Electrical kinds the person unticked. */
   skipElKinds?: readonly ElKind[];
+  /** What the folder list said the sheet is; without it, the first plan in an empty plan is the base. */
+  sheetRole?: SheetRole;
 }
 
 export interface VectorImportPreview {
@@ -250,7 +253,10 @@ function planVectorImport(opts: VectorImportOptions) {
   const importId = `vector-import-${Date.now()}`;
   const importName = opts.importName;
   // Rev A of a new drawing: a later revision of it refines these parts (twin-drawings-accumulate).
-  const origin: DrawingOrigin = { drawingId: importId, kind: 'plan', rev: 1 };
+  const origin: DrawingOrigin = { drawingId: importId, kind: 'plan', rev: 1, scale: candidate.scale };
+  // What the sheet is in the home's set of drawings: the first plan in an empty plan is the base (drawings-folder-builds-the-twin).
+  const sheetRole: SheetRole | undefined = opts.sheetRole ?? (store.shapes.some((s) => s.planId === planId && s.type === 'wall') ? undefined : 'base');
+  const role = sheetRole ? { sheetRole } : {};
 
   const { plan, names, unnamed, floors, electrical } = previewVectorImport(candidate, labels, opts.roomFallbackName, opts.floor, opts.lines);
 
@@ -294,6 +300,7 @@ function planVectorImport(opts: VectorImportOptions) {
       importId,
       importName,
       origin,
+      ...role,
       ...(room.kind === 'balcony' ? { roomType: 'balcony' } : {}),
       // The drawing gave no name: the import asks afterwards (import-questions-on-canvas). Not a balcony: its
       // shape already said what it is, and the question offered "WC" for it (blind review 19 okt).
@@ -317,6 +324,7 @@ function planVectorImport(opts: VectorImportOptions) {
       importId,
       importName,
       origin,
+      ...role,
       // What the drawing says, before the import tidies it: rev B is compared with this.
       readAs: { x1: X(w.x1), y1: Y(w.y1), x2: X(w.x2), y2: Y(w.y2), thicknessMM: w.thicknessMm },
       ...(railings.has(i) ? { wallKind: 'railing' } : {}),
@@ -346,7 +354,7 @@ function planVectorImport(opts: VectorImportOptions) {
           locked: true,
           zIndex: Math.min(-100, ...store.shapes.map((s) => (s.zIndex ?? 0) - 1)),
           name: underlay.name,
-          metadata: { source: 'vector-pdf', importId, importName, origin, scaleCalibrated: true },
+          metadata: { source: 'vector-pdf', importId, importName, origin, ...role, scaleCalibrated: true },
         },
       ]
     : [];
@@ -371,7 +379,7 @@ function planVectorImport(opts: VectorImportOptions) {
       skip: new Set(opts.skipElKinds ?? []),
     });
     const all = [...objects, ...el];
-    for (const s of all) s.metadata = { ...s.metadata, importName, origin };
+    for (const s of all) s.metadata = { ...s.metadata, importName, origin, ...role };
     return all;
   };
   const adds = (shapes: FloorMapShape[]) => shapes.map((shape) => ({ op: 'add' as const, shape }));
@@ -413,7 +421,7 @@ function planVectorImport(opts: VectorImportOptions) {
       const asks = (shape.area ?? 0) >= ASK_ROOM_M2;
       execute('shape.update', {
         id: shape.id,
-        updates: { metadata: { ...shape.metadata, needsNaming: undefined, importId, importName, origin, ...(asks ? { importUnnamed: true } : {}) } },
+        updates: { metadata: { ...shape.metadata, needsNaming: undefined, importId, importName, origin, ...role, ...(asks ? { importUnnamed: true } : {}) } },
       });
     }
     const openings = [...placed].flatMap(([id, readAs]) => {

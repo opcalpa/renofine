@@ -3,7 +3,7 @@
  * shows this wall is found by its width, read, and laid on the wall — the tiled
  * band on this face, the cabinets at their drawn size. One undo step.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -15,10 +15,15 @@ import { readVectorPage } from '@/lib/vectorPlan/readPdfPage';
 import type { FloorMapShape } from '../types';
 import type { WallSideKey } from '../editor/geometry/wallSides';
 import { execute } from '../editor/core/commands';
-import { commit, transaction } from '../editor/core/executor';
+import { beginGesture, commit, endGesture, transaction, undo } from '../editor/core/executor';
 import { cabinetShapes, countBoxes, FIT_SHARE, isWet, matchViews, type HostAt, type ViewMatch } from './elevationImport';
 import { handEdited, landOnWall } from '../editor/importMerge';
 import { useFloorMapStore } from '../store';
+import { worldToMm } from '../editor/core/units';
+import { originOf, wallHandEdited } from '../editor/drawingOrigin';
+import { wallFaceLengthMm } from '../editor/geometry/faceLength';
+import { answeredLength, chooseWallLength, lengthChosenLine, lengthQuestion, type LengthAnswer, type LengthQuestion } from '../editor/lengthConflict';
+import { LengthChoice } from './LengthChoice';
 
 const mmText = (mm: number) => Math.round(mm).toLocaleString('sv-SE');
 const BAND_SHARE = 0.5;
@@ -34,6 +39,7 @@ export function ElevationImportDialog({
   roomId,
   standingOnWall,
   preloaded,
+  singleWall = true,
 }: {
   open: boolean;
   onClose: () => void;
@@ -47,6 +53,8 @@ export function ElevationImportDialog({
   standingOnWall: number;
   /** A sheet already chosen on the plan ("Ladda upp en ritning"): read at once, no file question. */
   preloaded?: { bytes: Uint8Array; name: string } | null;
+  /** The page is one wall, not a run of several: only then can the view's length be typed on it. */
+  singleWall?: boolean;
 }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
@@ -57,12 +65,18 @@ export function ElevationImportDialog({
   const [tiles, setTiles] = useState(true);
   const [upper, setUpper] = useState(true);
   const [lower, setLower] = useState(true);
+  const [lengthAnswer, setLengthAnswer] = useState<LengthAnswer | null>(null);
+  const [typedLength, setTypedLength] = useState('');
+  /** The wall was given the view's length: the cabinets go in once the wall view has redrawn it (same Ångra step). */
+  const [placeAfterLength, setPlaceAfterLength] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setMatches(null);
     setFileName(null);
     setChosen(0);
+    setLengthAnswer(null);
+    setTypedLength('');
     setTiles(true);
     setUpper(true);
     // What already stands where the drawing has a cabinet is updated, not doubled: safe to tick.
@@ -95,6 +109,7 @@ export function ElevationImportDialog({
     });
     setMatches(views.slice(0, 6));
     setChosen(0);
+    setLengthAnswer(null);
   };
 
   const match = matches?.[chosen] ?? null;
@@ -103,10 +118,55 @@ export function ElevationImportDialog({
   // The wall's lower band runs its whole length: only tiles over most of it make one.
   const tileMm = match && match.view.tileShare >= BAND_SHARE ? match.view.tileTopMm : null;
   const partialTiles = match && match.view.tileTopMm !== null && !tileMm ? Math.round(match.view.tileShare * 100) : null;
+  // Krockfrågan: the view draws the wall another length than the plan has it (twin-drawings-accumulate).
+  const question: LengthQuestion | null = useMemo(() => {
+    if (!match || !singleWall) return null;
+    const hand = !originOf(wall) || wallHandEdited(wall, worldToMm(1));
+    // A plan drawn by hand or read before the scale was kept is taken as an overview, 1:100.
+    const planScale = originOf(wall)?.scale ?? 100;
+    return lengthQuestion(
+      { mm: Math.round(match.view.widthMm), written: false, scale: match.scale, at: Date.now() },
+      { mm: Math.round(wallLengthMm), written: false, scale: planScale, at: 0 },
+      hand,
+    );
+  }, [match, singleWall, wall, wallLengthMm]);
+  const answer: LengthAnswer = lengthAnswer ?? question?.preferred ?? 'skip';
+  const typedValue = typedLength || (question ? String(question.preferred === 'plan' ? question.plan : question.view) : '');
+  const newLength = question ? answeredLength(question, answer, typedValue) : null;
+
+  const label = t('elevationImport.undo', 'Vägg ur ritning');
 
   const apply = () => {
     if (!match) return;
-    const label = t('elevationImport.undo', 'Vägg ur ritning');
+    if (newLength === null) {
+      transaction(label, () => place(null));
+      return;
+    }
+    // One Ångra step for both: the wall's new length now, the cabinets once the view has redrawn the longer wall.
+    beginGesture(label, { hideOverlays: false });
+    const face = wallFaceLengthMm(useFloorMapStore.getState().shapes, wall.id, side);
+    const target = face === null ? newLength : face + (newLength - wallLengthMm);
+    const chosen = chooseWallLength(wall.id, target, label, face === null ? undefined : side);
+    execute('shape.update', {
+      id: wall.id,
+      updates: { metadata: { ...useFloorMapStore.getState().shapes.find((s) => s.id === wall.id)?.metadata, lengthFrom: { drawing: fileName ?? null, mm: newLength } } },
+    });
+    setPlaceAfterLength(lengthChosenLine({ ...chosen, lengthMM: newLength }));
+  };
+
+  useEffect(() => {
+    if (placeAfterLength === null) return;
+    try {
+      place(placeAfterLength);
+    } finally {
+      endGesture();
+      setPlaceAfterLength(null);
+    }
+  }, [placeAfterLength]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Tiles and cabinets on the wall, with `lengthLine` said first when the wall's length changed. */
+  const place = (lengthLine: string | null) => {
+    if (!match) return;
     const kinds = new Set<'base' | 'wall' | 'tall'>([...(upper ? (['wall'] as const) : []), ...(lower ? (['base', 'tall'] as const) : [])]);
     const importId = `elevation-import-${Date.now()}`;
     const cabinets = cabinetShapes(match.view, kinds, { hostAt, planId, roomId, zIndex: 100, vanityName: t('elevationImport.vanity', 'Kommod') }).map((c) => ({
@@ -115,7 +175,7 @@ export function ElevationImportDialog({
     }));
     // Koppla före skapa: the plan's module where the view draws a tall cabinet becomes that cabinet.
     const landing = landOnWall(cabinets, useFloorMapStore.getState().shapes);
-    transaction(label, () => {
+    {
       if (tiles && tileMm) {
         const current = wall.sides?.[side] ?? {};
         const sides = { ...wall.sides, [side]: { ...current, lower: { material: 'tile' as const, heightMM: tileMm, color: current.lower?.color ?? null } } };
@@ -124,7 +184,7 @@ export function ElevationImportDialog({
       if (landing.add.length) commit(label, landing.add.map((shape) => ({ op: 'add' as const, shape })));
       for (const u of landing.update) execute('shape.update', u);
       if (landing.remove?.length) execute('shape.delete', { ids: landing.remove, confirmed: true });
-    });
+    }
     // What the view did to what stood there, said in counts (the living twin's four outcomes).
     const changed = landing.update.length - (landing.same ?? 0);
     const outcome = [
@@ -140,16 +200,22 @@ export function ElevationImportDialog({
       tiles && tileMm ? t('elevationImport.doneTiles', 'kakel till {{mm}} mm', { mm: mmText(tileMm) }) : null,
       placed ? t('elevationImport.doneObjects', '{{n}} objekt', { n: placed }) : null,
     ].filter(Boolean);
+    const details = [lengthLine, outcome.length && (landing.update.length || landing.remove?.length || landing.kept?.length) ? outcome.join(', ') : null].filter(Boolean);
     toast.success(
       what.length
         ? t('elevationImport.done', 'Väggen har fått {{what}} ur ritningen', { what: what.join(t('elevationImport.and', ' och ')) })
-        : t('elevationImport.doneNothing', 'Väggen stämmer redan med ritningen'),
-      outcome.length && (landing.update.length || landing.remove?.length || landing.kept?.length) ? { description: outcome.join(', ') } : undefined,
+        : lengthLine
+          ? t('elevationImport.doneLength', 'Väggen har fått väggvyns längd')
+          : t('elevationImport.doneNothing', 'Väggen stämmer redan med ritningen'),
+      {
+        ...(details.length ? { description: details.join(' ') } : {}),
+        ...(lengthLine ? { duration: 8000, action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } } : {}),
+      },
     );
     onClose();
   };
 
-  const nothing = !!match && !(tiles && tileMm) && !(upper && n!.wall) && !(lower && n!.base + n!.tall);
+  const nothing = !!match && newLength === null && !(tiles && tileMm) && !(upper && n!.wall) && !(lower && n!.base + n!.tall);
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -158,7 +224,7 @@ export function ElevationImportDialog({
         <DialogHeader>
           <DialogTitle>{t('elevationImport.title', 'Läs väggen ur en ritning')}</DialogTitle>
           <DialogDescription>
-            {t('elevationImport.intro', 'Ur arkitektens väggvyer läggs vyn som är lika bred som väggen ({{mm}} mm) på väggen, med kakel och skåp i ritad storlek.', { mm: mmText(wallLengthMm) })}
+            {t('elevationImport.intro', 'Ur arkitektens väggvyer läggs vyn som visar den här väggen ({{mm}} mm) på väggen, med kakel och skåp i ritad storlek.', { mm: mmText(wallLengthMm) })}
           </DialogDescription>
         </DialogHeader>
 
@@ -199,7 +265,9 @@ export function ElevationImportDialog({
                       {t('elevationImport.view', 'Vy {{w}} × {{h}} mm (1:{{scale}})', { w: mmText(m.view.widthMm), h: mmText(m.view.heightMm), scale: m.scale })}
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      {m.off <= FIT_SHARE
+                      {Math.abs(m.view.widthMm - wallLengthMm) <= 5
+                        ? t('elevationImport.fits', 'Lika bred som väggen')
+                        : m.off <= FIT_SHARE && !singleWall
                         ? t('elevationImport.fits', 'Lika bred som väggen')
                         : t('elevationImport.differs', '{{mm}} mm från väggens längd', { mm: mmText(Math.abs(m.view.widthMm - wallLengthMm)) })}
                     </span>
@@ -207,6 +275,10 @@ export function ElevationImportDialog({
                 </label>
               ))}
             </RadioGroup>
+
+            {question && (
+              <LengthChoice question={question} answer={answer} onAnswer={setLengthAnswer} typed={typedValue} onTyped={setTypedLength} />
+            )}
 
             {match && n && (
               <div className="space-y-2 border-t pt-3 text-sm">
@@ -264,7 +336,7 @@ export function ElevationImportDialog({
             {t('common.cancel', 'Avbryt')}
           </Button>
           {matches?.length ? (
-            <Button onClick={apply} disabled={!match || nothing} data-testid="elevation-import-apply">
+            <Button onClick={apply} disabled={!match || nothing || placeAfterLength !== null} data-testid="elevation-import-apply">
               {t('elevationImport.apply', 'Lägg på väggen')}
             </Button>
           ) : null}

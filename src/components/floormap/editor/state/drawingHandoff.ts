@@ -5,23 +5,50 @@
  * file gets the same question and the same answer as the button.
  */
 import { create } from 'zustand';
+import type { SheetRole, SheetWhy } from '@/lib/vectorPlan/sheetRole';
 
 /** Which door the drawing came through, for the import events. */
 export type DrawingVia = 'button' | 'canvas_drop' | 'files_tab' | 'folder_drop';
 
-export type HandedDrawing =
+/** A sheet of a folder going in after the folder list: which one of how many, and what it is. */
+export interface FolderStep {
+  n: number;
+  of: number;
+  role: SheetRole;
+  why: SheetWhy;
+}
+
+export type HandedDrawing = (
   | { kind: 'file'; file: File; at?: { x: number; y: number }; via: DrawingVia }
-  | { kind: 'stored'; path: string; name: string; isPdf: boolean; via: DrawingVia };
+  | { kind: 'stored'; path: string; name: string; isPdf: boolean; via: DrawingVia }
+) & { folder?: FolderStep };
 
 interface DrawingHandoff {
   queue: HandedDrawing[];
+  /**
+   * Several drawings handed at once (a folder, several files picked or dropped): read and sorted in ONE
+   * list first (FolderImportDialog), then queued in its order (drawings-folder-builds-the-twin).
+   */
+  folder: HandedDrawing[] | null;
+  /** Bumped by "Lägg till blad" in Lager: "Ladda upp en ritning" opens. */
+  pickerAsked: number;
   hand: (drawings: HandedDrawing[]) => void;
+  /** Queue drawings as they are, in this order (the folder list's). */
+  queueInOrder: (drawings: HandedDrawing[]) => void;
+  closeFolder: () => void;
+  askForDrawing: () => void;
   take: () => HandedDrawing | null;
 }
 
 export const useDrawingHandoff = create<DrawingHandoff>((set, get) => ({
   queue: [],
-  hand: (drawings) => set((s) => ({ queue: [...s.queue, ...drawings] })),
+  folder: null,
+  pickerAsked: 0,
+  hand: (drawings) =>
+    set((s) => (drawings.length > 1 && !s.folder ? { folder: drawings } : { queue: [...s.queue, ...drawings] })),
+  queueInOrder: (drawings) => set((s) => ({ queue: [...s.queue, ...drawings], folder: null })),
+  closeFolder: () => set({ folder: null }),
+  askForDrawing: () => set((s) => ({ pickerAsked: s.pickerAsked + 1 })),
   take: () => {
     const [next, ...rest] = get().queue;
     if (!next) return null;

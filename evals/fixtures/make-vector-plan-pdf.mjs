@@ -29,6 +29,9 @@
  * --rev-b: the architect's next version of the same plan (twin-drawings-accumulate): BAD is
  * 300 mm wider (its east wall moved), and a new wall with an 800 mm door splits FÖRRÅD off the
  * south end of SOVRUM. Write it as vektorplan-rev-b.pdf beside vektorplan-rev-a.pdf (the plain plan).
+ *
+ * --no-floor: the same plan without the floor hatching, as a layout sheet of a set is drawn; with
+ * vektorplan-tre-rum.pdf (its flooring sheet) it is the folder e2e's base (`vektorplan-grund.pdf`).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,6 +40,7 @@ import { jsPDF } from 'jspdf';
 const questions = process.argv.includes('--questions');
 const checks = process.argv.includes('--checks');
 const revB = process.argv.includes('--rev-b');
+const noFloor = process.argv.includes('--no-floor');
 /** BAD's east wall, outer and inner face: 300 mm further east in rev B. */
 const EAST_OUT = revB ? 9620 : 9320;
 const EAST_IN = revB ? 9500 : 9200;
@@ -198,17 +202,19 @@ if (questions) box(7400, 2250, 800, 800);
 // Floor hatching, the way a flooring sheet draws it, at paper size: herringbone
 // staves over SOVRUM (existing parquet) and a grey tone over KÖK (new floor laid
 // to match). The import must keep both out of the walls and land them as floors.
-doc.setLineWidth(0.2);
-const [hx0, hy0, hx1, hy1] = [pt(160, 'x'), pt(160, 'y'), pt(3460, 'x'), pt(revB ? 2600 : 3960, 'y')];
-for (let x = hx0; x + 10 < hx1; x += 7) {
-  for (let y = hy0 + 7; y < hy1; y += 7) {
-    doc.line(x, y, x + 6, y - 6);
-    doc.line(x + 4, y - 6, x + 10, y);
+if (!noFloor) {
+  doc.setLineWidth(0.2);
+  const [hx0, hy0, hx1, hy1] = [pt(160, 'x'), pt(160, 'y'), pt(3460, 'x'), pt(revB ? 2600 : 3960, 'y')];
+  for (let x = hx0; x + 10 < hx1; x += 7) {
+    for (let y = hy0 + 7; y < hy1; y += 7) {
+      doc.line(x, y, x + 6, y - 6);
+      doc.line(x + 4, y - 6, x + 10, y);
+    }
   }
+  doc.setFillColor(128, 128, 128);
+  doc.rect(pt(3780, 'x'), pt(160, 'y'), (6580 - 3780) * PT_PER_MM, (3960 - 160) * PT_PER_MM, 'F');
+  doc.setLineWidth(0.5);
 }
-doc.setFillColor(128, 128, 128);
-doc.rect(pt(3780, 'x'), pt(160, 'y'), (6580 - 3780) * PT_PER_MM, (3960 - 160) * PT_PER_MM, 'F');
-doc.setLineWidth(0.5);
 
 doc.setFont('helvetica', 'normal');
 doc.setFontSize(9);

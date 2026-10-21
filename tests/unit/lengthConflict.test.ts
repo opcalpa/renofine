@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
 import { commit, resetHistory } from '@/components/floormap/editor/core/executor';
-import { chooseWallLength, commonFactor, lengthChosenLine, lengthQuestion } from '@/components/floormap/editor/lengthConflict';
+import { answeredLength, chooseWallLength, commonFactor, lengthChosenLine, lengthQuestion } from '@/components/floormap/editor/lengthConflict';
 import type { FloorMapShape, LineCoordinates } from '@/components/floormap/types';
 
 const memory = new Map<string, string>();
@@ -61,4 +61,15 @@ test('choosing the view\'s length types it on the wall: the room grows and the l
   assert.equal(chosen.rooms.length, 1);
   assert.ok(chosen.rooms[0].after > before);
   assert.match(lengthChosenLine(chosen), /^Väggen blev 3\s200\. Kök \d+,\d → \d+,\d m²\.$/);
+});
+
+test('the answer gives the wall a length only when it changes it: the view, or a typed figure other than the plan', () => {
+  const q = lengthQuestion(view, plan, false)!;
+  assert.equal(answeredLength(q, 'view', ''), 3200);
+  assert.equal(answeredLength(q, 'plan', '3200'), null);
+  assert.equal(answeredLength(q, 'skip', '3200'), null);
+  assert.equal(answeredLength(q, 'type', '3 050'), 3050);
+  assert.equal(answeredLength(q, 'type', '2 802'), null, 'the plan again, within 5 mm');
+  assert.equal(answeredLength(q, 'type', 'tre meter'), null);
+  assert.equal(answeredLength(q, 'type', '40'), null, 'no wall is 4 cm');
 });

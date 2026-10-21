@@ -697,7 +697,7 @@ const getCategoryStroke = (category?: WallObjectCategory): string => {
 };
 
 export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
-  room,
+  room: openedRoom,
   onClose,
   projectId,
   initialWallId,
@@ -714,6 +714,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const stageRef = useRef<Konva.Stage>(null);
 
   const shapes = useFloorMapStore((s) => s.shapes);
+  // The room as it is now, not as it was when the view opened: a wall given a new length from a wall view
+  // redraws here at once (blind review 21 okt: the view still said 3 500 after the wall became 3 800).
+  const room = useMemo(() => shapes.find((s) => s.id === openedRoom.id) ?? openedRoom, [shapes, openedRoom]);
   const scaleSettings = useFloorMapStore((s) => s.scaleSettings);
   const currentPlanId = useFloorMapStore((s) => s.currentPlanId);
   const showSurfacePatterns = useFloorMapStore((s) => s.projectSettings.showSurfacePatterns);
@@ -2387,6 +2390,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             planId={currentPlanId || room?.planId}
             roomId={room?.roomId}
             standingOnWall={segmentObjects.filter((o) => (o.wallRelative?.elevationBottom ?? 0) < 300 && o.type !== 'text').length}
+            singleWall={(currentSegment.walls?.length ?? 1) <= 1}
           />
         )}
 

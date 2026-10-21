@@ -592,9 +592,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         t('floormap.fileDrop.notDrawings', '{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.', { count: others })
       );
     }
-    if (drawings.length > 1) {
-      toast.info(t('floormap.fileDrop.oneAtATime', 'Jag tar {{count}} ritningar, en i taget.', { count: drawings.length }));
-    }
+    // Several at once open the folder list (what each is, in which order), then one at a time.
     useDrawingHandoff.getState().hand(drawings.map((file) => ({ kind: 'file' as const, file, at, via: 'canvas_drop' as const })));
   };
 

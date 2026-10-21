@@ -15,7 +15,7 @@
  * through the handoff queue and take this same road, one at a time.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Loader2, PenLine, Ruler } from 'lucide-react';
@@ -29,10 +29,12 @@ import { useFloorMapStore } from '../store';
 import { updatePlanInDB } from '../utils/plans';
 import type { FloorMapShape } from '../types';
 import { useEditorUiStore } from './state/uiStore';
-import { useDrawingHandoff, type DrawingVia, type HandedDrawing } from './state/drawingHandoff';
+import { useDrawingHandoff, type DrawingVia, type FolderStep, type HandedDrawing } from './state/drawingHandoff';
+import { FolderImportDialog, sheetWhat } from './FolderImportDialog';
+import type { FolderFile, FolderReading } from './folderSheets';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { VectorImportDialog, type DrawingSource } from './VectorImportDialog';
-import { homeEvent } from './sync/plannerHomeEvents';
+import { homeEvent, isPlannerHome } from './sync/plannerHomeEvents';
 import { PictureSuggestion } from './PictureSuggestion';
 import { readImageAsPicture, type PictureCandidate } from './pictureImport';
 
@@ -70,7 +72,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     return shape;
   };
 
-  const startPdf = async (bytes: Uint8Array, name: string, pageNumber: number | undefined, asLayer: (page: number) => Promise<FloorMapShape | null>) => {
+  const startPdf = async (bytes: Uint8Array, name: string, pageNumber: number | undefined, asLayer: (page: number) => Promise<FloorMapShape | null>, folder?: FolderStep) => {
     onOpenChange(false);
     if (pageNumber === undefined) {
       const pageCount = await countPdfPages(bytes);
@@ -81,12 +83,12 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
       }
     }
     const page = pageNumber ?? 1;
-    setSource({ bytes, name, pageNumber: page, asLayer: () => placeLayer(name, () => asLayer(page)) });
+    setSource({ bytes, name, pageNumber: page, asLayer: () => placeLayer(name, () => asLayer(page)), folder });
   };
 
   const planId = () => useFloorMapStore.getState().currentPlanId || undefined;
 
-  const handleLocal = async (file: File, via: DrawingVia = 'button') => {
+  const handleLocal = async (file: File, via: DrawingVia = 'button', folder?: FolderStep) => {
     homeEvent('imported_own', { via });
     started(via, isPdf(file));
     const fromDisk = (page: number) => uploadPlanImage(projectId, file, planId(), center(), page);
@@ -95,10 +97,10 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
       await placeLayer(file.name, () => fromDisk(1), file);
       return;
     }
-    await startPdf(new Uint8Array(await file.arrayBuffer()), file.name, undefined, fromDisk);
+    await startPdf(new Uint8Array(await file.arrayBuffer()), file.name, folder ? 1 : undefined, fromDisk, folder);
   };
 
-  const handleStored = async (file: Pick<UnderlayCandidate, 'path' | 'name' | 'isPdf'>, pageNumber: number | undefined, via: DrawingVia = 'button') => {
+  const handleStored = async (file: Pick<UnderlayCandidate, 'path' | 'name' | 'isPdf'>, pageNumber: number | undefined, via: DrawingVia = 'button', folder?: FolderStep) => {
     started(via, file.isPdf);
     const fromProject = (page: number) => planLayerFromStoredFile(projectId, file.path, file.name, planId(), center(), page);
     if (!file.isPdf) {
@@ -111,7 +113,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     try {
       const bytes = new Uint8Array(await (await fetch(signed)).arrayBuffer());
       // The picker already asked which page; a file handed from elsewhere is asked here.
-      await startPdf(bytes, file.name, pageNumber, fromProject);
+      await startPdf(bytes, file.name, folder ? 1 : pageNumber, fromProject, folder);
     } catch {
       readFailed();
     }
@@ -134,8 +136,19 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
 
   // Handed drawings are taken one at a time, when nothing else is being asked.
   const queued = useDrawingHandoff((s) => s.queue.length);
+  const folder = useDrawingHandoff((s) => s.folder);
+  // A sheet's steps on the plan (rooms → walls → furnishings) finish before the next sheet of a folder opens,
+  // and the wall view is closed first (the next sheet's dialog would open behind it). A drawing dropped on
+  // its own comes at once, as before.
+  const staging = useEditorUiStore((s) => s.importStages !== null);
+  // "Öppna den" on a wall view sheet asks for the wall view first; until that has opened, the plan is not idle
+  // (blind review 21 okt: the next sheet was taken in that moment and lost when the wall view replaced the plan).
+  const inPlanView = useFloorMapStore((s) => s.viewMode !== 'elevation');
+  const wallViewAsked = useEditorUiStore((s) => s.elevationRequest !== null);
+  const onPlan = inPlanView && !wallViewAsked;
+  const nextOfFolder = useDrawingHandoff((s) => !!s.queue[0]?.folder);
   const busy = useRef(false);
-  const idle = !open && !pendingPages && !source && !layer;
+  const idle = !open && !pendingPages && !source && !layer && !folder && (!nextOfFolder || (!staging && onPlan));
   useEffect(() => {
     if (!idle || busy.current || queued === 0) return;
     const next = useDrawingHandoff.getState().take();
@@ -151,12 +164,45 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
   const runHanded = async (drawing: HandedDrawing) => {
     if (drawing.kind === 'file') {
       dropAt.current = drawing.at ?? null;
-      await handleLocal(drawing.file, drawing.via);
+      await handleLocal(drawing.file, drawing.via, drawing.folder);
     } else {
       dropAt.current = null;
-      await handleStored(drawing, undefined, drawing.via);
+      await handleStored(drawing, undefined, drawing.via, drawing.folder);
     }
   };
+
+  // "Lägg till blad" in Lager opens this door.
+  const pickerAsked = useDrawingHandoff((s) => s.pickerAsked);
+  useEffect(() => {
+    if (pickerAsked) onOpenChange(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pickerAsked]);
+
+  // Several drawings at once: one list of what each sheet is, then in its order, one at a time.
+  const folderFiles = useMemo<FolderFile[] | null>(
+    () =>
+      folder?.map((d) =>
+        d.kind === 'file'
+          ? { name: d.file.name, isPdf: isPdf(d.file), bytes: async () => new Uint8Array(await d.file.arrayBuffer()) }
+          : {
+              name: d.name,
+              isPdf: d.isPdf,
+              bytes: async () => {
+                const signed = await getFileUrl(d.path);
+                if (!signed) throw new Error('not signed');
+                return new Uint8Array(await (await fetch(signed)).arrayBuffer());
+              },
+            },
+      ) ?? null,
+    [folder],
+  );
+  const startFolder = (reading: FolderReading) => {
+    const handed = useDrawingHandoff.getState().folder ?? [];
+    const going = reading.sheets.filter((s) => s.goesIn && s.role);
+    useDrawingHandoff.getState().queueInOrder(going.map((s, i) => ({ ...handed[s.index], folder: { n: i + 1, of: going.length, role: s.role!, why: s.why } })));
+    rememberLeftOut(reading.sheets.filter((s) => !s.goesIn).map((s) => ({ name: s.name, why: s.why, what: sheetWhat(t, s, reading.baseRooms) })));
+  };
+  const closeFolder = useCallback(() => useDrawingHandoff.getState().closeFolder(), []);
 
   return (
     <>
@@ -174,7 +220,12 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
           'En planritning, en väggvy eller en bild. Jag läser den på din dator och säger vad jag hittar innan något läggs in.'
         )}
         onUploadLocal={(file) => void handleLocal(file)}
+        onUploadMany={(files) => {
+          onOpenChange(false);
+          useDrawingHandoff.getState().hand(files.map((file) => ({ kind: 'file' as const, file, via: 'button' as const })));
+        }}
       />
+      <FolderImportDialog files={idleForFolder(open, pendingPages, source, layer, staging) ? folderFiles : null} onStart={startFolder} onCancel={closeFolder} />
       <UnderlayPageDialog
         open={pendingPages !== null}
         name={pendingPages?.name ?? ''}
@@ -191,6 +242,24 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     </>
   );
 };
+
+/** The folder list waits for whatever else is being asked to finish. */
+const idleForFolder = (open: boolean, ...busy: unknown[]) => !open && busy.every((b) => !b);
+
+/**
+ * The folder's sheets that were not laid in, with their reason, on the plan (viewSettings): Lager lists
+ * them under the drawings that went in, grey, so "varför kom inte kaplistan in?" has an answer there.
+ */
+function rememberLeftOut(rows: { name: string; why: string; what: string }[]) {
+  const store = useFloorMapStore.getState();
+  const planId = store.currentPlanId;
+  const plan = store.plans.find((p) => p.id === planId);
+  if (!planId || !plan || !rows.length) return;
+  const kept = (plan.viewSettings?.sheetsLeftOut ?? []).filter((r) => !rows.some((n) => n.name === r.name));
+  const viewSettings = { ...plan.viewSettings, sheetsLeftOut: [...kept, ...rows] };
+  store.updatePlan(planId, { viewSettings });
+  if (!isPlannerHome()) void updatePlanInDB(planId, { viewSettings }, { quiet: true });
+}
 
 /** A picture lies under the plan: what can be done with it, said where it happened. */
 const LayerNextSteps = ({ layer, original, onClose, viewCenter }: { layer: FloorMapShape | null; original: { current: Blob | null }; onClose: () => void; viewCenter: () => { x: number; y: number } }) => {

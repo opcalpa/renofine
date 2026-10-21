@@ -12,18 +12,22 @@
  *   - a tile grid from the floor to 1 200 mm at the right end, rows 100 mm apart.
  * The e2e asserts against these numbers.
  *
- * Usage: node evals/fixtures/make-elevation-pdf.mjs [out.pdf] [--rev-b]
+ * Usage: node evals/fixtures/make-elevation-pdf.mjs [out.pdf] [--rev-b] [--width <mm>]
  *
  * --rev-b: the same wall's next revision, with three base cabinets and three wall cabinets
  * (the right-hand pair taken out): a later view of a wall the plan already has.
+ * --width 3800: the view draws the wall that long (the plan says 3 500): the wall view's length
+ * question (krockfrågan) e2e reads `vaggvy-kok-langre.pdf`, made so.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { jsPDF } from 'jspdf';
 
 const revB = process.argv.includes('--rev-b');
-const out = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? path.join('e2e', 'fixtures', 'vaggvy-kok.pdf');
+const out = process.argv.slice(2).find((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--width') ?? path.join('e2e', 'fixtures', 'vaggvy-kok.pdf');
 const N = revB ? 3 : 4;
+const widthArg = process.argv.indexOf('--width');
+const WALL = widthArg >= 0 ? Number(process.argv[widthArg + 1]) : 3500;
 const PT_PER_MM = 1 / ((25.4 / 72) * 20);
 const X0 = 200, FLOOR = 650;
 const x = (mm) => X0 + mm * PT_PER_MM;
@@ -38,11 +42,11 @@ const line = (x1, y1, x2, y2) => doc.line(x(x1), y(y1), x(x2), y(y2));
 const box = (l, b, r, t) => doc.rect(x(l), y(t), (r - l) * PT_PER_MM, (t - b) * PT_PER_MM);
 
 // Floor (a little past the walls) and ceiling, cut walls 150 mm thick at both ends.
-line(-300, 0, 3800, 0);
-line(0, 2700, 3500, 2700);
-for (const w of [0, 3500]) line(w, 0, w, 2700);
+line(-300, 0, WALL + 300, 0);
+line(0, 2700, WALL, 2700);
+for (const w of [0, WALL]) line(w, 0, w, 2700);
 line(-150, 0, -150, 2700);
-line(3650, 0, 3650, 2700);
+line(WALL + 150, 0, WALL + 150, 2700);
 // Base cabinets: two fronts each, and the worktop.
 for (let i = 0; i < N; i++) {
   box(i * 600, 80, (i + 1) * 600, 480);
@@ -53,8 +57,8 @@ box(0, 880, N * 600, 900);
 for (let i = 0; i < N; i++) box(i * 600, 1500, (i + 1) * 600, 2300);
 // Tiles behind the free end, floor to 1 200 mm.
 doc.setLineWidth(0.15);
-for (let mm = 100; mm <= 1200; mm += 100) line(2450, mm, 3500, mm);
-for (let mm = 2450; mm <= 3500; mm += 100) line(mm, 0, mm, 1200);
+for (let mm = 100; mm <= 1200; mm += 100) line(WALL - 1050, mm, WALL, mm);
+for (let mm = WALL - 1050; mm <= WALL; mm += 100) line(mm, 0, mm, 1200);
 
 doc.setFont('helvetica', 'normal');
 doc.setFontSize(9);

@@ -3170,7 +3170,9 @@
       "previewHint": "Show the drawing large before you choose",
       "previewBack": "Back",
       "previewChoose": "Choose this one",
-      "previewFailed": "The drawing could not be shown large. You can choose it anyway."
+      "previewFailed": "The drawing could not be shown large. You can choose it anyway.",
+      "dropHint": "Several drawings? Pick them all, or drop the whole folder here.",
+      "emptyDemo": "In the demo, drawings are kept on the plan only, not in the project's files, so there is nothing to pick here. Upload one from your computer with the button above."
     },
     "underlayFromProject": "From the project's files",
     "imageAddedTrace": "\"{{name}}\" added — set the scale with Calibrate scale before you draw",
@@ -3504,7 +3506,9 @@
       "elevation_other": "These are wall elevations: {{count}} walls seen straight on, with tiles and cabinets at drawn size.",
       "samePlan": "This plan is already here ({{fit}} % fit). The whole drawing again gives double walls and rooms: choose a new plan, or lay only the floor and electrics on the one you have.",
       "handover": "The lines only give {{found}} of {{written}} m², so I am reading it as a picture instead.",
-      "shortNoPicture": "The lines only give {{found}} of {{written}} m², and as a picture I find no rooms I trust. Lay it down as a layer, then you can trace it."
+      "shortNoPicture": "The lines only give {{found}} of {{written}} m², and as a picture I find no rooms I trust. Lay it down as a layer, then you can trace it.",
+      "fitsAdds": "It fits the plan you have: {{what}}.",
+      "fitsLoosely": "It looks like the plan you have, but the walls do not quite match."
     },
     "imports": {
       "atTime": "{{name}} at {{time}}",
@@ -3515,7 +3519,19 @@
       "remove": "Remove all",
       "removeHint": "Removes the walls, rooms, objects and zones the drawing added. Floors set on rooms you already had stay.",
       "removeStep": "Remove the drawing",
-      "removed": "Everything from \"{{name}}\" is removed"
+      "removed": "Everything from \"{{name}}\" is removed",
+      "base": "the base",
+      "gavePlan": "{{rooms}} rooms, {{walls}} walls",
+      "gaveFloor_one": "floor in {{count}} of {{rooms}} rooms",
+      "gaveFloor_other": "floor in {{count}} of {{rooms}} rooms",
+      "gaveEl_one": "{{count}} electrical item",
+      "gaveEl_other": "{{count}} electrical items",
+      "gaveObjects_one": "{{count}} furnishing",
+      "gaveObjects_other": "{{count}} furnishings",
+      "gaveViews_one": "wall view on {{count}} wall",
+      "gaveViews_other": "wall views on {{count}} walls",
+      "addSheet": "Add a sheet",
+      "addSheetHint": "Read in one more drawing, or a whole folder. It goes onto the plan you have."
     },
     "roomSplit": {
       "button": "Split room",
@@ -3692,6 +3708,39 @@
     "roomTool": {
       "insideLabel": "{{w}} × {{d}} inside",
       "insideTyped": "{{w}} × {{d}} mm inside"
+    },
+    "folderImport": {
+      "title_one": "{{count}} drawing",
+      "title_other": "{{count}} drawings",
+      "intro": "This is how they build the plan together. The base goes in first, then the other sheets one at a time, in this order.",
+      "introOnto": "This is how they go onto the plan you have, one sheet at a time, in this order.",
+      "introReading": "I am reading each sheet on your computer to see what it is and what it adds.",
+      "reading": "Reading {{n}} of {{total}}: {{name}} …",
+      "readingStart": "Reading the drawings …",
+      "startBase": "Put the base in first",
+      "start_one": "Put in {{count}} sheet",
+      "start_other": "Put in {{count}} sheets, one at a time",
+      "step": "Sheet {{n}} of {{of}} from the folder: {{name}}",
+      "base": "the base: walls, rooms, doors and windows",
+      "floor_one": "floor in {{count}} room",
+      "floor_other": "floor in {{count}} rooms",
+      "floorOf_one": "floor in {{count}} of {{rooms}} rooms",
+      "floorOf_other": "floor in {{count}} of {{rooms}} rooms",
+      "el_one": "{{count}} lamp, socket or switch",
+      "el_other": "{{count}} lamps, sockets and switches",
+      "floorAndEl": "{{floor}} and {{el}}",
+      "views_one": "{{count}} wall view, hung on the wall it shows",
+      "views_other": "{{count}} wall views, hung on the walls they show",
+      "viewsNoPlan_one": "{{count}} wall view, but no plan to hang it on",
+      "viewsNoPlan_other": "{{count}} wall views, but no plan to hang them on",
+      "detail": "a detail drawing without rooms or wall views, not part of the plan",
+      "samePlan": "the same plan again, nothing new to add",
+      "otherPlan": "another plan: its walls do not match the base",
+      "document": "a document with text, not a drawing",
+      "scan": "a scanned page with no lines to read",
+      "picture": "a picture: read it in on its own if it is a plan",
+      "otherVersion": "another version of the plan: its walls differ from the base, so it is not put in. Read it in on its own if it is the newest.",
+      "skip": "Skip this sheet"
     }
   },
   "canvas": {
@@ -10181,7 +10230,7 @@
   "elevationImport": {
     "open": "Get tiles and cabinets from a drawing",
     "title": "Read the wall from a drawing",
-    "intro": "From the architect’s wall views, the view as wide as this wall ({{mm}} mm) goes onto the wall, with tiles and cabinets at their drawn size.",
+    "intro": "From the architect’s wall views, the view that shows this wall ({{mm}} mm) goes onto the wall, with tiles and cabinets at their drawn size.",
     "pick": "Choose PDF",
     "reading": "Looking for wall views in {{name}}…",
     "none": "No wall view found in {{name}}. A wall view is drawn with floor, ceiling and the walls at its ends.",
@@ -10215,7 +10264,13 @@
     "outcomeRemoved_other": "{{count}} removed, not in this view",
     "outcomeKept_one": "{{count}} you changed yourself stays",
     "outcomeKept_other": "{{count}} you changed yourself stay",
-    "doneNothing": "The wall already matches the drawing"
+    "doneNothing": "The wall already matches the drawing",
+    "lengthPreferred": "(chosen for you)",
+    "lengthTypeLabel": "The wall's length in mm",
+    "lengthWillChange": "The wall becomes {{mm}} mm long and the rooms beside it follow. The cabinets go where the wall view draws them.",
+    "lengthKeep": "The wall stays at {{mm}} mm.",
+    "lengthOverhang": "The cabinets go where the wall view draws them, so they may reach past the end of the wall.",
+    "doneLength": "The wall now has the wall view's length"
   },
   "roomTypes": {
     "row": "Room type",
