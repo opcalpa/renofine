@@ -19,8 +19,8 @@ export interface Pt {
 
 export type WallEnd = 'start' | 'end';
 
-/** Segments per quarter circle, as for objects' rounded corners. */
-const SEGMENTS_PER_QUARTER = 8;
+/** Segments per quarter circle: a wall's bend is seen big (a 500 mm bend showed facets at 8). */
+export const WALL_SEGMENTS_PER_QUARTER = 16;
 
 /** The radius (mm, inside of the bend) set on one end of a wall; 0 = sharp. */
 export function wallCornerRadiusMM(wall: FloorMapShape | undefined, end: WallEnd): number {
@@ -105,7 +105,7 @@ export function faceArc(f: Fillet, u: Pt, offset: number): Pt[] | null {
   let sweep = a1 - am;
   while (sweep > Math.PI) sweep -= 2 * Math.PI;
   while (sweep < -Math.PI) sweep += 2 * Math.PI;
-  const steps = Math.max(1, Math.ceil((Math.abs(sweep) / (Math.PI / 2)) * SEGMENTS_PER_QUARTER));
+  const steps = Math.max(1, Math.ceil((Math.abs(sweep) / (Math.PI / 2)) * WALL_SEGMENTS_PER_QUARTER));
   const out: Pt[] = [];
   for (let k = 0; k <= steps; k++) {
     const a = am + (sweep * k) / steps;

@@ -10,7 +10,7 @@
 
 import { FloorMapShape, LineCoordinates } from '../../types';
 import { mmToWorld } from '../core/units';
-import { faceArc, filletAt, floorRadius, wallCornerRadiusMM, type Fillet } from './wallCorners';
+import { WALL_SEGMENTS_PER_QUARTER, faceArc, filletAt, floorRadius, wallCornerRadiusMM, type Fillet } from './wallCorners';
 import { roundPolygon } from './roundedCorners';
 
 export interface Point {
@@ -416,7 +416,7 @@ function roundInner(points: Point[], inner: Point[], halfWidths: number[], corne
     if (r > 0) any = true;
     return r;
   });
-  return any ? roundPolygon(inner, radii) : inner;
+  return any ? roundPolygon(inner, radii, WALL_SEGMENTS_PER_QUARTER) : inner;
 }
 
 function detectFaces(wallJunctions: Junction[], walls: WallSeg[], bridgeReach = 0, cornerAt?: CornerAt): Face[] {

@@ -25,6 +25,7 @@ import { runFaces, type DimensionReference } from '../geometry/faceLength';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
 import { PHASE_STYLE, shownPhase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
+import { openingPlacement } from '../geometry/openingGeometry';
 import { CORNER_GRIP_GAP_PX, wallCornerTargets } from '../geometry/wallCornerTargets';
 
 interface WallsLayerProps {
@@ -95,6 +96,16 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
     ...railingStrokesOf(railings.filter((r) => !railingDemolished(r))).map((line) => ({ ...line, demolish: false })),
     ...railingStrokesOf(railings.filter(railingDemolished)).map((line) => ({ ...line, demolish: true })),
   ];
+  // The holes doors and passages make in a torn-out wall (its hatch leaves them open).
+  const openingGaps = new Map<string, { x: number; y: number }[][]>();
+  if (phasing) {
+    for (const o of shapes) {
+      const host = o.type === 'opening' && o.parentWallId ? wallById.get(o.parentWallId) : undefined;
+      if (!host || phaseOfWall(host.id) !== 'demolish') continue;
+      const rect = openingPlacement(o, host)?.rect;
+      if (rect) openingGaps.set(host.id, [...(openingGaps.get(host.id) ?? []), rect]);
+    }
+  }
   // Befintligt is drawn light while fasning is shown, so new (black) and rivs (dashed) read at once.
   const lightExisting = (id: string) => phasing && !lineOnly.has(id) && phaseOfWall(id) === 'existing';
 
@@ -219,7 +230,12 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
                 c.beginPath();
                 outline.points.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
                 c.closePath();
-                c.clip();
+                // Not across its doors and passages: the gap stays a gap.
+                for (const gap of openingGaps.get(outline.wallId) ?? []) {
+                  gap.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
+                  c.closePath();
+                }
+                c.clip('evenodd');
                 c.beginPath();
                 for (let d = x0 - (y1 - y0); d < x1; d += step) {
                   c.moveTo(d, y1);

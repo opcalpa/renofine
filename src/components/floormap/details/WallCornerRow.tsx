@@ -21,7 +21,7 @@ import { MmField } from './ObjectDetailsPanel';
 import { Row } from './panelParts';
 
 const BOX = 200;
-const PAD = 14;
+const PAD = 26;
 
 export function WallCornerRow({ wall, disabled, open, onToggle }: { wall: FloorMapShape; disabled: boolean; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();

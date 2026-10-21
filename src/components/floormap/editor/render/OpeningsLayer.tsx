@@ -214,8 +214,9 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
                 name={opening.id}
                 points={[edgeStart.x, edgeStart.y, edgeEnd.x, edgeEnd.y]}
                 stroke={stroke}
-                strokeWidth={strokeWidth * 0.75}
-                dash={[6 / zoom, 5 / zoom]}
+                // A threshold line is dashed, except while fasning is shown: there dashed means torn out.
+                strokeWidth={phasing && phase !== 'demolish' ? OBJECT_STYLE.linePx.hair / zoom : strokeWidth * 0.75}
+                dash={phasing ? phaseDash : [6 / zoom, 5 / zoom]}
                 hitStrokeWidth={10 / zoom}
                 perfectDrawEnabled={false}
               />

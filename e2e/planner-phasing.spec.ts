@@ -151,7 +151,7 @@ test('fasning utan panel: Rivs i väggens högerklick och i dess verktygsrad, be
   await page.getByTestId('context-phase-demolish').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'existing', 'existing']);
   // What stays is drawn grey now, so black and dashed read at once.
-  await expect.poll(() => fillOf(walls[2])).toBe('#d1d5db');
+  await expect.poll(() => fillOf(walls[2])).toBe('#b8bdc5');
 
   // The second wall's bar: Nytt, then Rivs, and Rivs again lets it stay.
   await page.keyboard.press('Escape');

@@ -28,14 +28,14 @@ export function PhaseToggles({ shapes }: { shapes: FloorMapShape[] }) {
       label: t('phase.toolbarDemolish', 'Rivs'),
       hint: current === 'demolish'
         ? t('phase.toolbarDemolishOff', 'Rivs. Klicka för att låta den stå kvar')
-        : t('phase.toolbarDemolishHint', 'Ska rivas: ritas streckad och räknas som rivning'),
+        : t('phase.toolbarDemolishHint', 'Rivs: ritas streckad, räknas som rivning i Mängder'),
     },
     {
       phase: 'new',
       label: t('phase.toolbarNew', 'Nytt'),
       hint: current === 'new'
         ? t('phase.toolbarNewOff', 'Nytt. Klicka för att göra den befintlig igen')
-        : t('phase.toolbarNewHint', 'Byggs nytt: ritas svart'),
+        : t('phase.toolbarNewHint', 'Nytt: byggs nu, ritas svart'),
     },
   ];
   return (
@@ -51,6 +51,7 @@ export function PhaseToggles({ shapes }: { shapes: FloorMapShape[] }) {
           data-testid={`toolbar-phase-${phase}`}
           onClick={() => toggle(phase)}
         >
+          {current === phase && <Check className="mr-1 h-3.5 w-3.5" />}
           {label}
         </button>
       ))}
@@ -65,7 +66,7 @@ export function PhaseMenuItems({ shapes, itemClass, onDone }: { shapes: FloorMap
   if (!phaseable.length) return null;
   const current = commonPhase(phaseable);
   const rows: { phase: Phase; label: string }[] = [
-    { phase: 'demolish', label: t('phase.menuDemolish', 'Rivs: ritas streckad, räknas som rivning') },
+    { phase: 'demolish', label: t('phase.menuDemolish', 'Rivs: ritas streckad, räknas som rivning i Mängder') },
     { phase: 'new', label: t('phase.menuNew', 'Nytt: byggs nu, ritas svart') },
     { phase: 'existing', label: t('phase.menuExisting', 'Befintligt: står kvar') },
   ];
@@ -85,7 +86,7 @@ export function PhaseMenuItems({ shapes, itemClass, onDone }: { shapes: FloorMap
             onDone();
           }}
         >
-          <Check className={`h-4 w-4 ${current === phase ? '' : 'invisible'}`} />
+          <Check className={`h-4 w-4 shrink-0 ${current === phase ? '' : 'invisible'}`} />
           {label}
         </button>
       ))}

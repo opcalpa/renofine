@@ -67,7 +67,7 @@ interface EditorContextMenuProps {
 }
 
 const ITEM_CLASS =
-  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
+  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40';
 
 const Shortcut = ({ children }: { children: React.ReactNode }) => (
   <span className="ml-auto text-[10px] uppercase text-gray-400">{children}</span>
@@ -243,6 +243,18 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
             {t('contextMenu.copy', 'Kopiera')}
             <Shortcut>⌘C</Shortcut>
           </button>
+          {roundCorner && (
+            <button
+              className={ITEM_CLASS}
+              data-testid="context-round-corner"
+              onClick={run(() => useEditorUiStore.getState().openWallCorner(selected[0].id, roundCorner.end))}
+            >
+              <CornerUpRight className="h-4 w-4" />
+              {roundCorner.radiusMM > 0
+                ? t('contextMenu.roundCornerChange', 'Ändra det rundade hörnet ({{mm}} mm)', { mm: roundCorner.radiusMM.toLocaleString('sv-SE') })
+                : t('contextMenu.roundCorner', 'Runda hörnet: en böj i stället för ett skarpt hörn')}
+            </button>
+          )}
           {similar && similar.inRoom.length > 1 && (
             <button className={ITEM_CLASS} data-testid="context-select-similar-room" onClick={run(() => store().setSelectedShapeIds(similar.inRoom))}>
               <ListChecks className="h-4 w-4" />
@@ -329,18 +341,6 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
             >
               <PanelTop className="h-4 w-4" />
               {t('floormap.selection.wallView', 'Väggvy')}
-            </button>
-          )}
-          {roundCorner && (
-            <button
-              className={ITEM_CLASS}
-              data-testid="context-round-corner"
-              onClick={run(() => useEditorUiStore.getState().openWallCorner(selected[0].id, roundCorner.end))}
-            >
-              <CornerUpRight className="h-4 w-4" />
-              {roundCorner.radiusMM > 0
-                ? t('contextMenu.roundCornerChange', 'Ändra det rundade hörnet ({{mm}} mm)', { mm: roundCorner.radiusMM.toLocaleString('sv-SE') })
-                : t('contextMenu.roundCorner', 'Runda hörnet: en böj i stället för ett skarpt hörn')}
             </button>
           )}
           {canReorder && (

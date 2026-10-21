@@ -87,10 +87,10 @@ export const PHASE_STYLE = {
   /** Nytt: the wall body nearly black. */
   newWallFill: '#1f2328',
   /** Befintligt while fasning is shown: a grey body with a grey edge, so black reads as new at once. */
-  existingWallFill: '#d1d5db',
-  existingWallEdge: '#9ca3af',
+  existingWallFill: '#b8bdc5',
+  existingWallEdge: '#6b7280',
   /** Befintligt doors, windows and their swings while fasning is shown. */
-  existingInk: '#9ca3af',
+  existingInk: '#6b7280',
   /** Nytt on a glass wall or a partition: its hairlines this dark and heavy; a partition's body this grey. */
   newHairlinePx: 1.2,
   newPartitionFill: '#6b7280',
