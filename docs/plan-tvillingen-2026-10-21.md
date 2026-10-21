@@ -1,0 +1,84 @@
+# Planen: vinna proffsdesignern och nybörjaren med en tvilling som känns verklig
+
+*Omdömesmodellen 21 okt 2026 kväll, på Carls uppdrag. Ersätter inte `docs/planeraren-som-satsning-2026-10.md`
+(satsningen, vad vi inte bygger) utan är ordningen under den. Korten i BACKLOG.md är sanningen per sak; den här
+filen säger i vilken ordning och varför.*
+
+## Målet i Carls ord
+
+"Göra verktyget mer övertygande för nya designanvändare och erfarna designer här och nu." Och: "allt nytt jag vill
+planera för mitt hem ska kunna skissas och planeras i sin digitala tvilling, men då måste den också kännas och
+upplevas som så verklighetstrogen som möjligt." Export väntar tills funktionen sitter: "om inte funktionaliteten
+sitter så finns ju inget att exportera."
+
+Två läsare dömer, på olika sätt:
+- **Den erfarna designern** dömer på fem minuter: gör verktyget exakt det jag gör, finns grunderna jag tar för
+  givna (snäpp, flermarkering, fasning), och ritar det som på mitt blad (Jossis kök och bad är facit).
+- **Nybörjaren** dömer på känslan: ser mitt hem ut som mitt hem, kan jag ställa in något och se att det blev rätt,
+  utan att lära mig ett CAD-program.
+
+## Hierarkin (nivå under nivå; ingen nivå hoppas över)
+
+| Nivå | Vad | Varför först | Kort |
+|---|---|---|---|
+| 0 | **Håller** | Ett verktyg som tappar ett klick eller ett ångra-steg tappar designern | `planner-stability-sprint` (pass 3 rest, pass 7), öppna fynd i `planner-user-test-2026-10-14` |
+| 1 | **Grunderna** | Det branschens verktyg har och som man tar för givet | `planner-cad-basics-polish` (rest), `planner-multiselect-bulk-actions-all-views` A–B, `phasing-existing-demolish-new`, `kalibrera-om-hela-planen`, `planner-view-switch-three-names`, `planner-room-view-menu` |
+| 2 | **Tvillingen känns verklig** | Det nybörjaren och kunden ser; "gör inget fult" | `planner-3d-wall-junction-flicker` steg 2, `plan-ceiling-lamps-cover-fixtures` (1)–(2), `kitchen-integrated-appliances-facit`, `cabinet-plinth-height-and-run` (rest), `skirting-as-room-surface`, `object-host-ceiling-and-bath`, `rounded-corners-on-polygons` steg 2, `surfaces-and-objects-in-all-three-views` (golv/tak), `planner-3d-edit-objects` |
+| 3 | **Tvillingen är hela hemmet** | Allt som finns i ett hem ska gå att rita, och varje ny ritning förfinar samma modell | `library-stairs-and-recurring-objects-2026-10-19` (A–C), `diy-object-is-a-board` (hålen), `twin-drawings-accumulate-2026-10-20` (ursprung på väggar/rum), `home-twin-from-drawings-2026-10-19`, `drawings-folder-builds-the-twin` |
+| 4 | **Nybörjarens väg in** | Rita utan konto, hitta ritningen, förstå vyerna | `guest-can-draw` steg 6–7, `show-menu-groups-and-detail`, pass 7 upptäckbarhet |
+| 5 | **Det som kommer ut** | Sist, när 0–3 sitter | `room-sheet`, `sheet-export-with-title-block`, `takeoff-from-the-drawing`, `plan-versions-and-revision-clouds` |
+
+**Byggs inte nu (står kvar från satsningsbeslutet och mm-arbetet):** fotoreal-3D, möbelkatalog, renderingskrediter,
+touch-ritande på telefon, mm steg 5 (editorns interna enhet; parkerad med skäl 21 okt), de fem samtalen med firmor
+(Carl: funktion före samtal), export (nivå 5), importens läsfel för mäklarbilder (eget spår, inte designerns väg).
+
+## Arbetssättet (svaret på "fler agenter eller fler chattar?")
+
+- **En huvudsession** (den här) håller omdömet: ordningen, merge till main, golden efter varje merge, kortens
+  status i BACKLOG.md. Fler Renofine-chattar i iTerm ger krockar i git-index och en planerare som byggs från två
+  håll i samma filer; det gör vi inte.
+- **Byggagenter i egna arbetsträd** (git worktree, egen gren, egen dev-server på egen port) på arbetshästen, med
+  **disjunkta filområden** så merge är trivial. Max fyra åt gången. Varje agent: verifierar kortets nuläge i koden
+  först, bygger, enhetstester + typspärrhake + e2e + golden på sin port, **blind granskning** med en färsk agent som
+  bara får Carls önskan och porten, skärmbilder före/efter i `Design/Granskning/2026-10-21-<område>/`, committar på
+  sin gren, pushar aldrig, rör aldrig BACKLOG.md eller databasen.
+- **Huvudsessionen** mergar gren för gren, löser i18n-krockar, kör golden, uppdaterar korten, pushar i batch och
+  bevakar Cloudflare till grönt. Det Carl ska döma (skärmbilder, beslut) samlas i "Väntar på Carl" nedan.
+- **Mått på framsteg:** golden grön vid varje push · blind granskning per levererad feature · Coworks
+  regressionsmanus (`Planerartest-2026-10-14/uppdrag-4.md`) körs efter varje våg och andelen godkända steg ska stiga.
+
+## Vågorna
+
+**Våg 1 (startad 21 okt kväll), fyra agenter, disjunkta områden:**
+- **A. Håller och grunderna** (editor/tools, snapping, OverlayLayer, kontextmeny, verktygsrad): hover-kontur,
+  snäppmarkörer med form + vinkelrätt/förlängning, "markera likadana", Ctrl+scroll mot pekaren (F213), el-symboler
+  läsbara + brytaren snäpper (F109), nisch syns i 2D (F120), väggdetaljer upptäckbara (F119), etiketter/tooltips på
+  verktygen (F104), väggdrag längs normalen får indikation (F209), sökindexet hittar funktioner (pass 7), skrivet
+  mått = insida om det inte redan är så (C-F03).
+- **B. 3D** (3d/): väggskarvar utan flimmer (steg 2, väggen kortas till den andras yta), dra objekt över golvet
+  och lägg till ur biblioteket i 3D (skiva 1+2), laddningsindikator (CW-F07).
+- **C. Köket och ljuset som Jossi ritar** (objectLibrary kök/vitvaror/belysning, grammatik, väggvy): ugnen tar över
+  fronten, kyl/frys hel/halv/kombi som typ, dörrsväng som egenskap streckad i planen, mikro (F111), täcksidor på
+  radens ändar, belysning som designobjekt (verklig storlek på Planritning och i 3D, symbol på El & tak).
+- **D. Hemmet** (objectLibrary byggnadsdelar, ny grammatik, väggvy-prims, ny 3D-mesh): trappa rak + spiral enligt
+  svensk ritkonvention med steg ur måtten, murstock, skåpkoder S/L/ST/SK/KS/TS, köksö kontrollerad.
+
+**Våg 2 (när våg 1 är mergad):** fasning befintligt/rivs/nytt · rundade hörn på knutpunkter (steg 2) · flermarkering
+skiva A–B (en panel för flera, bulkåtgärder) · golvsockel per rum · värd steg 3 (tak, kommod, spegel) · kalibrera om
+hela planen · golv och tak som ytor i alla tre vyer · 3D-grepp (skiva 3) · badkaret och andra lådor får form.
+
+**Våg 3:** ursprung på väggar/rum/öppningar (plan rev A → rev B) · ritningsmappen bygger tvillingen · skivans hål ritas ·
+gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, panna.
+
+**Våg 4:** rumsbladet · export med ritningshuvud · mängdning med firmans pris · planversioner. Först då "det som
+kommer ut".
+
+## Väntar på Carl (beslut som inte får gissas i kod)
+
+1. **Vyväljarens namn:** Plan · Vägg · 3D (förslaget) och om "Vägg" ska finnas utan valt rum.
+2. **Rummets meny:** Väggvy · 3D · Gå runt i panelens huvud eller som egen rad.
+3. **3D-ljuset, taket och fronterna:** känns det som ett rum? (`carl-review-3d-light-and-fronts`, jämförelsen i
+   `Design/Granskning/2026-10-13-3d-dagsljus-tak/jamfor.html`).
+4. **Sockeln:** ska skåpen lyftas med sockeln (bänkskivans höjd ändras) eller ligga inom skåpets höjd som nu?
+5. **M-tangenten:** M = flytta och Shift+M = mät, eller som i dag (M = mät)?
+6. Efter varje våg: skärmbilderna i `Design/Granskning/2026-10-21-*/` ("gör inget fult" döms i bild).

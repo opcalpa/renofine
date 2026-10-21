@@ -13,6 +13,24 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: plan-tvillingen-vagor-2026-10-21
+status: doing
+priority: P1
+tags: [epic, floorplanner, plan, pelare-basal, pelare-visuell, pelare-smart, fable-beslut, carl-vision]
+created: 2026-10-21
+---
+## Planen: vinna proffsdesignern och nybörjaren, tvillingen som känns verklig (fyra vågor)
+
+Carl 21 okt: "göra verktyget mer övertygande för nya designanvändare och erfarna designer här och nu", "allt nytt
+jag vill planera för mitt hem ska kunna skissas och planeras i sin digitala tvilling … så verklighetstrogen som
+möjligt", export väntar tills funktionen sitter. Planen med hierarki (0 håller → 1 grunderna → 2 känns verklig →
+3 hela hemmet → 4 nybörjarens väg in → 5 det som kommer ut), vågorna, arbetssättet (en huvudsession mergar, fyra
+byggagenter i egna arbetsträd på egna portar) och besluten som väntar på Carl: `docs/plan-tvillingen-2026-10-21.md`.
+**Våg 1 startad 21 okt kväll:** A håller/grunderna · B 3D · C köket och ljuset som Jossi · D trappor/murstock/skåpkoder.
+👤 Designern känner igen sig på fem minuter och nybörjaren ser sitt eget hem; det som kommer ut (export) byggs när
+det som ritas håller.
+
+---
 id: e2e-red-before-2026-10-21
 status: done
 priority: P2
