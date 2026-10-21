@@ -15073,8 +15073,11 @@ e-post EFTER migrationen får en rad; "tillbaka" = senaste inloggning/refresh i 
 till 24 h eller låt knappen gå till en sida som skickar ny länk. **Fynd:** `supabase/templates/magic_link.html` hade
 svepts in med ett inklistrat ansökningsbrev (cbfd584d); återställd till b5783568 (565de8f6). Carl kollar dashboardens
 mall (Auth → Email Templates → Magic Link) så gästerna inte får den texten.
-👤 Den som sparade en ritning med sin e-post och inte varit tillbaka på en vecka får exakt ett mejl med länken, när Carl
-kört migrationen och deployat funktionen.
+**KÖRT 21 okt natt på Carls begäran (omdömesmodellen):** hemligheten satt som funktionshemlighet och i Vault, migrationen
+pushad (bokförd 20261022013700, cron `planner-reminder` aktiv 10:23 UTC, trigger på, tabellen tom), funktionen deployad och
+provkörd: rätt hemlighet ger `{"candidates":0,"due":0,"sent":0,"failed":0}`, fel hemlighet 403. Steg 6 KLART utom
+länkens livslängd (öppet ovan).
+👤 Den som sparar en ritning med sin e-post och inte varit tillbaka på en vecka får exakt ett mejl med länken.
 
 ---
 id: import-hatch-as-floor-layer
