@@ -194,8 +194,8 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
     { tool: 'select', label: t('floormap.tools.select', 'Välj'), shortcut: 'V', Icon: MousePointer2 },
     { tool: 'wall', label: t('floormap.tools.wall', 'Vägg'), shortcut: 'W', Icon: Minus },
     { tool: 'room', label: t('floormap.tools.room', 'Rum'), shortcut: 'R', Icon: Square },
-    { tool: 'measure', label: t('floormap.tools.measure', 'Mät'), shortcut: 'M', Icon: Ruler },
-    { tool: 'text', label: t('floormap.tools.text', 'Text'), shortcut: 'T', Icon: Type },
+    { tool: 'measure', label: t('floormap.tools.measure', 'Mät'), shortcut: 'T', Icon: Ruler },
+    { tool: 'text', label: t('floormap.tools.text', 'Text'), shortcut: '', Icon: Type },
   ];
 
   return (

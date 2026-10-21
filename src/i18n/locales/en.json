@@ -2780,7 +2780,8 @@
       "crossing": "Select everything the box touches (dashed)",
       "shift": "Hold while drawing: straight angles",
       "title": "Keyboard shortcuts",
-      "hint": "Press ? on the plan to show them again."
+      "hint": "Press ? on the plan to show them again.",
+      "objects": "Open the objects: cabinets, appliances, electrics, furniture"
     },
     "roomNumbered": "Room {{n}}",
     "deleteConfirmation": "Are you sure you want to delete \"{{name}}\"?",
@@ -2937,7 +2938,16 @@
       "wall": "Wall",
       "underlay": "Base layer & import",
       "calibrate": "Calibrate scale",
-      "niche": "Niche"
+      "niche": "Niche",
+      "selectHint": "Click something to select it, drag to move it.",
+      "wallHint": "Click point by point. Type a length and press Enter for an exact measure. Esc ends.",
+      "roomHint": "Drag out a room with four walls. Type width, Tab, depth and Enter: the measures are the room's inside.",
+      "openingHint": "Door, window, sliding door, passage or niche. Pick the kind, then click a wall.",
+      "objectsHint": "Cabinets, appliances, electrics, plumbing and furniture. Search, click, then click in the plan, or drag it in.",
+      "measureHint": "Click two points to see the distance. Draws nothing.",
+      "textHint": "Click where the text goes and type.",
+      "shapesHint": "Sketches of your own that are not walls: a line, a rectangle or a circle.",
+      "importHint": "A PDF or picture of the plan. It goes underneath, so you can trace it or read its walls in."
     },
     "hoverInfo": {
       "wall": "Wall",

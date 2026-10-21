@@ -29,12 +29,12 @@ export function KeyboardShortcutsDialog() {
     {
       title: t('floormap.shortcuts.tools', 'Verktyg'),
       rows: [
-        ['V', t('floormap.shortcuts.select', 'Markera och flytta')],
+        ['V  /  M', t('floormap.shortcuts.select', 'Markera och flytta')],
         ['W', t('floormap.shortcuts.wall', 'Rita väggar')],
         ['R', t('floormap.shortcuts.room', 'Rita ett rum')],
         ['D', t('floormap.shortcuts.door', 'Sätt in en dörr')],
-        ['T', t('floormap.shortcuts.text', 'Skriv en text')],
-        ['M', t('floormap.shortcuts.measure', 'Mät en sträcka')],
+        ['O', t('floormap.shortcuts.objects', 'Öppna objekten: skåp, vitvaror, el, möbler')],
+        ['T', t('floormap.shortcuts.measure', 'Mät en sträcka')],
         ['K', t('floormap.shortcuts.calibrate', 'Sätt skalan på en ritning')],
         ['Esc', t('floormap.shortcuts.escape', 'Avsluta det du ritar och gå tillbaka till markera')],
       ],

@@ -2139,7 +2139,8 @@
       "crossing": "Markera allt rutan rör (streckad)",
       "shift": "Håll när du ritar: raka vinklar",
       "title": "Kortkommandon",
-      "hint": "Tryck ? på planen för att visa dem igen."
+      "hint": "Tryck ? på planen för att visa dem igen.",
+      "objects": "Öppna objekten: skåp, vitvaror, el, möbler"
     },
     "roomNumbered": "Rum {{n}}",
     "deleteConfirmation": "Vill du radera \"{{name}}\"?",
@@ -2296,7 +2297,16 @@
       "wall": "Vägg",
       "underlay": "Underlag & import",
       "calibrate": "Kalibrera skala",
-      "niche": "Nisch"
+      "niche": "Nisch",
+      "selectHint": "Klicka på något för att markera det, dra för att flytta det.",
+      "wallHint": "Klicka punkt för punkt. Skriv en längd och tryck Enter för exakt mått. Esc avslutar.",
+      "roomHint": "Dra upp ett rum med fyra väggar. Skriv bredd, Tab, djup och Enter: måtten blir rummets insida.",
+      "openingHint": "Dörr, fönster, skjutdörr, passage eller nisch. Välj sort, klicka sedan på en vägg.",
+      "objectsHint": "Skåp, vitvaror, el, VVS och möbler. Sök, klicka och klicka sedan i planen, eller dra in.",
+      "measureHint": "Klicka två punkter så visas avståndet. Ritar inget.",
+      "textHint": "Klicka där texten ska stå och skriv.",
+      "shapesHint": "Egna skisser som inte är väggar: en linje, en rektangel eller en cirkel.",
+      "importHint": "En PDF eller bild av planen. Den läggs under, så du kan rita av den eller läsa in väggarna."
     },
     "hoverInfo": {
       "wall": "Vägg",
