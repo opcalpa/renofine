@@ -15168,6 +15168,19 @@ träffarna står under objekten. C-F16, CW-F16, F217 (planen) klara; F217 i väg
 **Pass 3 rest + pass 7 F217 KLARA 22 okt natt (våg 3c, agent A):** F215 placering i väggvyn snäpper mot hörn/granne och
 stannar innanför väggen; F217 måttkedjan hittas i sökningen och i väggvyns list. Kvar i sprinten: pass 6 mobilen (gjord som
 tittläge 21 okt), CI för golden (Carls beslut).
+**Två rotorsaker ur nattens granskare lagade 22 okt morgon (våg 5, agent B, mergad):** (1) toppmåttet 4 000 → 4 300/4 400 när
+uttag sattes på väggen: ett mått som kliver undan ett objekt hoppade till väggens andra sida där ytterlängden mäts; nu byter
+måttet bara sida om den sidan är lika lång, annars flyttar det längs väggen (`dimensionLabels.ts`, unit). (2) sned vägg vid
+drag: väggen som fortsatte rakt fram fick bara sin delade ände flyttad; nu följer hela den raka linjen (`wallsDragged`/
+`straightContinuations`), rummen förblir rektanglar (unit; en mellanvägg som står som T glider bara tvärs sig själv, och en
+vägg som dras tvärs tar med sina raka fortsättningar som när man skriver in en längd). (3) ur blind granskning: mellanväggen
+kök/bad kunde dras längs sig själv och tog badrummets golv in i köket (fanns före våg 5): låst till normalen (b37252a0, unit).
+Också: fasen Nytt sätts i `shape.add` (väggvyn, inklistring) när fasningen är på, utom importer; utan fasning "inte valt";
+Rivs/Nytt i objektets flytande verktygsrad; för bred dörr säger "högst 4 500 här, väggen är inte längre"; delad vägg visar
+"Längd 4 400 mm · mot Sovrum 4 300"; stegknapparna borta i mm-fälten ("80" för 800). `FloatingSelectionToolbar.tsx` passerade
+1 000 rader: inputraderna flyttade till `FloatingSelectionInputs.tsx` (omdömesmodellen). e2e `planner-wave5-small`.
+**Öppet:** uttag som klickas på ytterväggens yttre halva hamnar på utsidan (ska det alltid in?); kökets golv nästan ofärgat i
+3D för granskaren; dra från paletten gick inte i headless (klick + klick gick).
 ---
 id: guest-can-draw
 status: partial
@@ -16453,6 +16466,13 @@ fasen Befintligt i st f Nytt; panelerna täcker rummet.
 👤 Badrummet ser ut som ett badrum i 3D: kar, skålar med kranar, WC med sits, dusch bakom glas, handdukstork och spegel med
 glas. Kommoden kommer med nedsänkt tvättställ, lamporna hör ihop med spegeln, WC:n med sin spolplatta, och downlights sitter
 i rätt tak.
+**3D-passet ur städvågen 22 okt morgon (våg 5, agent B, mergad):** drag från tom mark vrider kring modellens mitt (`orbitPivot`),
+dubbelklick på en vägg centrerar utan att markera (öppnar inte Väggdetaljer), en vägg framför ett skåp tar trycket, Gå runt
+börjar i markerat rum (eller objektets rum, annars första), downlights med dolt tak ritas som tonad ring på takets linje, båda
+halvorna av en rundad böj fälls när väggen fälls; bänkskivan löper över vitvaror under bänkhöjd och diskho/häll bryggar luckan
+(`worktopRuns`: demoköket 2 400 → 3 600, plan/väggvy/3D/Mängder/kaplista läser samma); trappan: delen ovanför taket streckad i
+väggvyn och klippt i 3D (valt framför "tak + 300"), Mått heter Bredd · Längd · Golv till golv, Vägg-knappen öppnar väggen
+trappan står mot (`objectWall.ts`). **Öppet:** demot saknar skåp under diskho/häll så bänkskivan svävar (seed, databas).
 
 ---
 id: object-library-3d-and-el-template
