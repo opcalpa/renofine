@@ -83,8 +83,19 @@ första form.
 
 **Våg 5, städvågen (klar 22 okt morgon, autonomt):** revisionsraden och molnen på exportbladet, 1:25/två sidor · nattens
 ritverktygs- och 3D-fynd lagade vid roten · panelerna över ritytan, gästens "Min ritning", artikellistan med firmans priser.
-**Alla fem nivåer levererade i första form.** Nästa: Carls granskning av bilderna och de öppna frågorna i korten, Coworks
-regressionsmanus på det nya läget, en egen test-databas för e2e (Supabase-instansen föll av lasten natten 22 okt).
+**Alla fem nivåer levererade i första form.**
+
+**Våg 6 (22 okt fm):** demot skriver inte till databasen · planeraren på läsarens språk · Rivs på en del av en lång vägg ·
+väggens band som rad i arbetarvyn · regressionsvarv 4:s blockerare (Ångra ×10 raderade ritningen) lagad vid roten.
+**Regressionsvarv 4** (Code mot prod, `Planerartest-2026-10-14/rapport-code-4.md`): 9/17, nollpunkten för siffran.
+**Våg 7, designvågen (22 okt em, ur Carls test av Furusundsgatan-mappen):** ritytan som ritbord (blad, bord, rutnät som tokens,
+bleka rum, tomt läge, "Ta bort allt" frågar om det osynliga) · importens granskning som panel till vänster med det berörda
+markerat, en skillnad i taget, kön synlig, "så kollar du själv" · Lager som hemmets träd till vänster med detaljerna till höger
+och "Hör till" i varje panel.
+
+**Nästa (i ordning):** Coworks varv 5 (uppdrag-5.md, köad i bryggan) → fynden i kort · Carls svar på kortens öppna frågor ·
+`import-overlapping-rooms-and-area-2026-10-22` (HALL 2 på Furusundsgatan: fri ficka ur grunden överlappar, 151 m² i en lägenhet
+på 93) · `e2e-own-database-2026-10-22` före nästa nattjobb · importspåret (korpus och evals) · resterna i korten.
 
 ## Carls beslut 21 okt kväll (på de fem frågorna)
 
