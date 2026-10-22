@@ -14717,7 +14717,7 @@ vilken vägg.
 
 ---
 id: takeoff-from-the-drawing
-status: partial
+status: done
 priority: P1
 tags: [floorplanner, estimering, offert, takeoff, pelare-smart, carl-request]
 created: 2026-10-13
@@ -14817,6 +14817,18 @@ golvet är lågt för kök; paletten stängs efter varje placering. **Kvar:** st
 👤 El och VVS uppskattas ur det du ritat ("6 uttag, 2 brytare, 4 spots · 12 punkter × 1 h"), inte ur golvets kvadratmeter.
 "Mängder för hela planen" ger golv, vägg, list, bänkskiva och varje sort för hela lägenheten i kolumner att klistra in i
 en offert, och offerten fyller raderna med rätt antal och firmans eget pris.
+**Steg 3 artikellistan KLAR 22 okt morgon (våg 5, agent C, mergad):** `editor/takeoff/roomArticles.ts` (ren) ger per rum golv m²,
+kakel/sten/panel upp till varje väggsidas nedre band (bandets andel av sidans nettoyta, uppskattning; betongband får ingen rad)
+och målning m² ovanför, list/taklist/sockel/bänkskiva i meter, varje objektsort i st; `RoomArticles` under Mängder, rubrik
+"Artiklar": firman ser prisrutor ur `price_items` (tom ruta utan pris), skrivet pris sparas i prislistan (koppla före skapa),
+summa ex moms, el/VVS-uppskattning (punkter × timmar × timpris ur `profiles.default_hourly_rate`) i samma rad utanför summan;
+hemägaren ser bara antal; i exemplet/eget blad hålls priser i webbläsaren (`rf:demo-prices:v1`), aldrig i databasen. `wall_sqm`
+delas i `paint_sqm`/`tile_sqm`/`stone_sqm`/`panel_sqm` (offertens "Vägg" läser fortfarande `wall_sqm`). Unit `roomArticles` 4,
+e2e `planner-articles-and-own-sheet`. Blind granskning: firman ritade, Mängder → Artiklar, skrev 450/120/85 ⇒ 7 478 kr rätt;
+rättat: priser försvann vid omladdning, "I exemplet"-texten, Taklist utan prisruta. **Öppet (Carl):** summa med firmans priser
+även i "Mängder för hela planen"? webbläsarpriserna in i prislistan när "Spara min ritning" skapar kontot (dialogen säger det
+inte)? offertens "Vägg" delas som Artiklar? Artiklar högre upp i panelen? Kortet är klart utom dessa.
+👤 Firman ser Artiklar under Mängder med egna priser och summan ex moms; ett skrivet pris finns kvar i prislistan nästa gång.
 
 ---
 id: phasing-existing-demolish-new
@@ -15232,6 +15244,16 @@ kontrollera i morgon. **Öppet (Carl):** ska gästprojektet (localStorage med up
 demots? vägen till att rita upp i hjälten (`planner-on-the-home-page`)?
 👤 Den som beskriver sitt badrum på 2,4 × 1,8 i guiden och trycker Börja rita får exakt det rummet ritat med namn och mått,
 och det finns kvar i webbläsaren nästa dag. En länk man inte når förklarar varför och visar vägen.
+**Eget blad KLART 22 okt morgon (våg 5, agent C, mergad):** draften får `own: true` (`isOwnSheet()`): huvudet säger "Min
+ritning", ingen Demo-märkning, introdialogen med egna texter ("Rita ditt första rum med rumsverktyget…"), `/demo` leder till
+exempelprojektet (`pages/DemoRedirect.tsx`). Namnet i "Namnge rummet" sparas vid klick utanför (Spara min ritning), Esc/X
+avbryter. Rumstyp: redigerarens "Rum N" gissas inte som Sovrum (bara importens namnlösa), "Annat eller okänt" tills namnet
+säger något, omdöp "Kök" → "Rum 2" behåller kök (`roomTypeAfterRename`). Panelerna ligger över canvasen i planen (den krympte
+320 px; panelens animation gjorde sidan 30 px bredare och scrollIntoView rullade sidan i sidled: `overflow-clip`), bredden i
+`--rf-panel-w`/`lib/sidePanel.ts`, zoom/Lager/HUD/Renaida vänster om panelen, det markerade rummet glider fram bredvid panelen
+(`panBesidePanel`), toasterna bredvid bubblan. Väggvyns dubbla "Underskåp vald" borta, vald väggs enkla längd ritas osynlig under
+kedjan. Kvar (granskaren): rollbyte laddar om sidan och introdialogen kommer igen; `VersionsPanel` (`right-2`) kan hamna under en
+öppen panel. `demo-planner-save` röd (vägg-klick vid x 330 inne i teckenförklaringen; troligen röd sedan tidigare, inte i golden).
 
 ---
 id: import-hatch-as-floor-layer
@@ -16471,7 +16493,7 @@ Att uppdatera befintliga underskåp i stället för att lägga nya är delvis l�
 
 ---
 id: company-price-list-articles
-status: todo
+status: partial
 priority: P1
 tags: [carl, beslut, floorplanner, offert, estimering, bygglet-epic, pelare-smart, fable-beslut]
 created: 2026-10-15
@@ -16479,6 +16501,9 @@ created: 2026-10-15
 ## Firmans prislista ("Artiklar"): ett à-pris per sak firman säljer, som mängderna och offerten läser
 
 **Beslut (Fable 15 okt, på Carls fråga från `takeoff-from-the-drawing` steg 3). Väntar på Carls ja.**
+**RÄTTELSE 22 okt (omdömesmodellen):** tabellen `price_items` finns och är applicerad sedan migration 20261015180000; steg 1–4
+nedan byggdes 15 okt, och artikellistan i Mängder (steg 3 i takeoff-kortet) byggdes 22 okt (våg 5, agent C). Kortet väntade inte
+på något; status rättad till partial tills Prislista-sidan och CSV-importen är kollade.
 
 **Läge:** priser finns på fyra ställen och inget är återanvändbart: `profiles.estimation_settings` (fem à-priser som JSON,
 per person, inte per firma), `materials.price_per_unit` (per projekt), `quote_items.unit_price` (per offert),
