@@ -238,8 +238,8 @@ följer väggarna och summan sjunker; run-twin: Furusundsgatans rum summerar til
 
 ---
 id: layer-hierarchy-and-object-lineage-2026-10-22
-status: todo
-priority: P2
+status: doing
+priority: P1
 tags: [floorplanner, lager, paneler, pelare-basal, pelare-smart, carl-vision, fable-beslut]
 created: 2026-10-22
 ---
@@ -250,7 +250,9 @@ men även ur ett lagerperspektiv: om valt objekt ligger som child till något pa
 deleta det, ändra hierarki/sortering … kanske visas direkt i Objektpanelen längst ned. Vision: både klicka sig/browsa sitt hem
 visuellt och i rena listor med hierarkier, så att spotlighten går att spåra till rummet och golvet. Håll det cleant, logiskt och
 användbart för både proffs och nybörjare. Importer blir aldrig perfekta ur en hel mapp: det måste vara enkelt och tydligt hur man
-städar upp och justerar sin tvilling efteråt." Tas efter pågående vågor (Carl).
+städar upp och justerar sin tvilling efteråt." Carl 22 okt 11:40: "gör detta så att jag kommer kunna granska både hierarkiskt
+lager för ytor och objekt samtidigt som jag kan se deras objektsdetaljer" ⇒ byggs NU (våg 7, agent D3): trädet dockas till
+vänster, Objektdetaljer står kvar till höger, båda öppna samtidigt.
 **Beslut (omdömesmodellen; bygg med `ui-proffs` + `design-core`):**
 1. **Lager = hemmets träd, inte kategorilistor.** Rot: planen. Nivå 1: rummen (och "Utanför rum"). Under varje rum: Golv (zoner
    som barn), Tak, Väggar (med öppningar som barn), Inredning, El, Underlag/ritningar som gav rummet något. Varje rad: namn,
