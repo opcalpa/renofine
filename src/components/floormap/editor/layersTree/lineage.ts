@@ -12,11 +12,9 @@ import type { FloorMapShape } from '../../types';
 import { isUnifiedObjectShape, objectPlacement } from '../objects/objectModel';
 import { objectHostOf } from '../objects/objectHost';
 import { isCeilingMounted, isLoweredCeiling } from '../objects/ceilingHost';
-import { wallTouchesRoom } from '../geometry/roomWalls';
-import { roomsBesideWall } from '../geometry/wallSides';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { importsOnPlan } from '../importMerge';
-import { bareName, isRealWall, objectLabel, objectRoom, onPlan, roomLabel, wallLabel, zoneLabel, type T } from './homeTree';
+import { bareName, isRealWall, wallTouches, objectLabel, objectRoom, onPlan, roomLabel, wallLabel, zoneLabel, type T } from './homeTree';
 
 export interface Crumb {
   label: string;
@@ -72,11 +70,9 @@ function objectCrumbs(shape: FloorMapShape, shapes: FloorMapShape[], planId: str
 }
 
 function wallCrumbs(wall: FloorMapShape, shapes: FloorMapShape[], planId: string | null, t: T): Crumb[] {
-  const beside = roomsBesideWall(wall, shapes, planId);
-  const rooms = [beside.front, beside.back].filter((r): r is FloorMapShape => !!r);
-  const touching = rooms.length ? rooms : roomsOf(shapes, planId).filter((r) => wallTouchesRoom(wall, r)).slice(0, 2);
+  const touching = roomsOf(shapes, planId).filter((r) => wallTouches(wall, r)).slice(0, 3);
   if (!touching.length) return [{ label: t('floormap.tree.outside', 'Utanför rum'), key: 'out' }];
-  return touching.filter((r, i, a) => a.findIndex((x) => x.id === r.id) === i).map((r, i) => ({ ...roomCrumb(r, t), and: i > 0 }));
+  return touching.map((r, i) => ({ ...roomCrumb(r, t), and: i > 0 }));
 }
 
 /** The crumbs for `shape` (and, in Golvdetaljer, the zone open in it). */
@@ -92,7 +88,7 @@ export function lineageOf(shape: FloorMapShape, shapes: FloorMapShape[], planId:
     crumbs = wallCrumbs(shape, shapes, planId, t);
   } else if (shape.type === 'opening' && shape.parentWallId) {
     const wall = shapes.find((s) => s.id === shape.parentWallId);
-    const room = wall ? roomsOf(shapes, planId).find((r) => wallTouchesRoom(wall, r)) ?? null : null;
+    const room = wall ? roomsOf(shapes, planId).find((r) => wallTouches(wall, r)) ?? null : null;
     crumbs = wall
       ? [...(room ? [roomCrumb(room, t)] : []), { label: wallLabel(wall, room, shapes, planId, t), key: room ? `r:${room.id}/walls/w:${wall.id}` : `out/walls/w:${wall.id}`, shapeId: wall.id }]
       : [];

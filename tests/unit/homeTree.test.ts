@@ -112,3 +112,15 @@ test('the tree reads hidden from the shapes: a hidden floor makes its zones hidd
   assert.equal(kok.children.find((c) => c.kind === 'electrical')!.hidden, 'all');
   assert.equal(kok.hidden, 'some');
 });
+
+test('an outer wall along two rooms is "Yttervägg" from either, never "Vägg mot" its neighbour on the same side', () => {
+  const shapes = [...home(), wall('top', 0, -50, 6000, -50)];
+  const tree = homeTree(shapes, null, plainT);
+  const inKok = findNode(tree.rooms.filter((r) => r.label === 'Kök'), (n) => n.shapeId === 'top')!;
+  const inWc = findNode(tree.rooms.filter((r) => r.label === 'WC'), (n) => n.shapeId === 'top')!;
+  assert.equal(inKok.label, 'Yttervägg');
+  assert.equal(inWc.label, 'Yttervägg');
+  const crumbs = lineageOf(shapes.find((s) => s.id === 'top')!, shapes, null, plainT).crumbs;
+  assert.deepEqual(crumbs.map((c) => c.label), ['Kök', 'WC']);
+  assert.equal(crumbs[1].and, true);
+});

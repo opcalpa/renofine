@@ -1151,9 +1151,9 @@ test.describe('Floor planner v2', () => {
     await page.keyboard.press('v');
     await page.keyboard.press('Escape');
 
-    // Lager offers an eye for that category
+    // Lager's filter "Inredning" (fixed furnishing takes the plumbing) hides it, the same switch as Visning
     await page.getByTestId('layers-toggle').click();
-    const toggle = page.getByTestId('layer-eye-cat:plumbing');
+    const toggle = page.getByTestId('tree-filter-furnishing');
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await toggle.click();

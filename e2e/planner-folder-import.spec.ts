@@ -65,7 +65,7 @@ test('a folder: the list says the base and what the floor sheet adds, the base g
   // Lager (newest first, as always): the floor sheet's row says what it gave, the base is marked, the
   // picture grey with why, "Lägg till blad" last.
   const layers = page.getByTestId('layers-panel');
-  if (!(await layers.getByTestId('layers-list').isVisible())) await layers.getByTestId('layers-toggle').click();
+  if (!(await layers.getByTestId('layers-list').isVisible())) await page.getByTestId('layers-toggle').click();
   const imported = layers.getByTestId('imported-drawing');
   await expect(imported).toHaveCount(2);
   await expect(imported.nth(0)).toContainText('vektorplan-tre-rum');
@@ -119,7 +119,7 @@ test('two copies of one wall view sheet: one goes in as the new version, the oth
 
   // Lager: the cancelled sheet stands as not laid in, with "Lägg in"; the base is not on that list.
   const layers = page.getByTestId('layers-panel');
-  if (!(await layers.getByTestId('layers-list').isVisible())) await layers.getByTestId('layers-toggle').click();
+  if (!(await layers.getByTestId('layers-list').isVisible())) await page.getByTestId('layers-toggle').click();
   const leftOut = layers.getByTestId('imported-drawing-left-out');
   const notIn = leftOut.filter({ hasText: 'inte inlagt' });
   await expect(notIn).toHaveCount(1);

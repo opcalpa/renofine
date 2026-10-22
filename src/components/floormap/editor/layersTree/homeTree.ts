@@ -7,7 +7,7 @@
  *
  * Everything is derived from the shapes, never stored: which room an object is in is where it
  * stands (`roomAt`, the same rule the executor uses), which walls a room has is which walls lie
- * against it (`wallTouchesRoom`), so the tree cannot go stale.
+ * against it (`wallTouches`), so the tree cannot go stale.
  *
  * Pure: shapes in, nodes out. Text comes through `t`, so tests read the Swedish defaults.
  */
@@ -17,9 +17,8 @@ import { getObjectDef, isUnifiedObjectShape, objectPlacement } from '../objects/
 import { objectHostOf } from '../objects/objectHost';
 import { isCeilingMounted } from '../objects/ceilingHost';
 import { roomAt } from '../geometry/objectRooms';
-import { wallTouchesRoom } from '../geometry/roomWalls';
-import { roomsBesideWall } from '../geometry/wallSides';
-import { worldToMm } from '../core/units';
+import { pointInPolygon } from '../geometry/pointInPolygon';
+import { mmToWorld, worldToMm } from '../core/units';
 import { planCategory } from '../planLayers';
 import { isBoundary } from '../../utils/wallKind';
 import { displayRoomName } from '../../utils/roomName';
@@ -131,17 +130,47 @@ export function wallLengthNote(wall: FloorMapShape): string | undefined {
   return `${(mm / 1000).toFixed(1).replace('.', ',')} m`;
 }
 
-/** "Vägg mot Badrum", or "Yttervägg" when no room lies on the other side. */
+/** Rooms whose outline holds points just off the wall's face, on side `sign` (+1 / -1), with how many points each. */
+function roomsOnSide(wall: FloorMapShape, rooms: FloorMapShape[], sign: number): Map<FloorMapShape, number> {
+  const c = wall.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
+  const hits = new Map<FloorMapShape, number>();
+  if (typeof c.x1 !== 'number' || typeof c.x2 !== 'number' || typeof c.y1 !== 'number' || typeof c.y2 !== 'number') return hits;
+  const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  if (!L) return hits;
+  const ux = (c.x2 - c.x1) / L, uy = (c.y2 - c.y1) / L;
+  const off = mmToWorld((wall.thicknessMM ?? 100) / 2 + 100) * sign;
+  for (let i = 1; i < 10; i++) {
+    const p = { x: c.x1 + ux * L * (i / 10) - uy * off, y: c.y1 + uy * L * (i / 10) + ux * off };
+    for (const r of rooms) {
+      const pts = pointsOf(r);
+      if (pts.length >= 3 && pointInPolygon(p, pts)) hits.set(r, (hits.get(r) ?? 0) + 1);
+    }
+  }
+  return hits;
+}
+
+/** Does the wall stand against the room: does the room hold points just off either of its faces? */
+export function wallTouches(wall: FloorMapShape, room: FloorMapShape): boolean {
+  return roomsOnSide(wall, [room], 1).size > 0 || roomsOnSide(wall, [room], -1).size > 0;
+}
+
+const most = (hits: Map<FloorMapShape, number>, skip?: FloorMapShape | null) =>
+  [...hits.entries()].filter(([r]) => r.id !== skip?.id).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+
+/** "Vägg mot Badrum": the room on the other side of the wall from `fromRoom`, or "Yttervägg" when there is none. */
 export function wallLabel(wall: FloorMapShape, fromRoom: FloorMapShape | null, shapes: FloorMapShape[], planId: string | null, t: T): string {
-  const beside = roomsBesideWall(wall, shapes, planId);
-  const other = fromRoom
-    ? beside.front?.id === fromRoom.id
-      ? beside.back
-      : beside.back?.id === fromRoom.id
-        ? beside.front
-        : beside.front ?? beside.back
-    : beside.front ?? beside.back;
-  if (other && other.id !== fromRoom?.id) return t('floormap.tree.wallTowards', 'Vägg mot {{room}}', { room: roomLabel(other, t) });
+  const rooms = shapes.filter((s) => s.type === 'room' && onPlan(s, planId));
+  const front = roomsOnSide(wall, rooms, 1);
+  const back = roomsOnSide(wall, rooms, -1);
+  let other: FloorMapShape | null;
+  if (fromRoom) {
+    // The room's side is where more of its outline lies; the wall faces the other side.
+    const mine = (front.get(fromRoom) ?? 0) >= (back.get(fromRoom) ?? 0) ? 1 : -1;
+    other = most(mine === 1 ? back : front, fromRoom);
+  } else {
+    other = most(front) ?? most(back);
+  }
+  if (other) return t('floormap.tree.wallTowards', 'Vägg mot {{room}}', { room: roomLabel(other, t) });
   return t('floormap.tree.outerWall', 'Yttervägg');
 }
 
@@ -190,10 +219,10 @@ export function importsInRoom(room: FloorMapShape, imports: ImportOnPlan[], shap
       if (!s) return false;
       if (s.id === room.id) return true;
       if (isUnifiedObjectShape(s)) return objectRoom(s, rooms)?.id === room.id;
-      if (s.type === 'wall') return !isBoundary(s) && wallTouchesRoom(s, room);
+      if (s.type === 'wall') return !isBoundary(s) && wallTouches(s, room);
       if (s.type === 'opening') {
         const wall = s.parentWallId ? byId.get(s.parentWallId) : undefined;
-        return !!wall && wallTouchesRoom(wall, room);
+        return !!wall && wallTouches(wall, room);
       }
       return false;
     });
@@ -328,7 +357,7 @@ export function homeTree(shapes: FloorMapShape[], planId: string | null, t: T): 
     } else if (of('ceiling').length) {
       out.push(group('ceiling', `${key}/ceiling`, t('floormap.tree.ceilingThings', 'I taket'), null, undefined, objectNodes(of('ceiling'), `${key}/ceiling`, null, undefined, t, false)));
     }
-    const myWalls = room ? walls.filter((w) => wallTouchesRoom(w, room)) : walls.filter((w) => !rooms.some((r) => wallTouchesRoom(w, r)));
+    const myWalls = room ? walls.filter((w) => wallTouches(w, room)) : walls.filter((w) => !rooms.some((r) => wallTouches(w, r)));
     if (myWalls.length) out.push(group('walls', `${key}/walls`, t('floormap.tree.walls', 'Väggar'), rid, roomName, wallNodes(room, myWalls, `${key}/walls`, roomName)));
     if (of('furnishing').length) out.push(group('furnishing', `${key}/furnishing`, t('floormap.tree.furnishing', 'Inredning'), rid, roomName, objectNodes(of('furnishing'), `${key}/furnishing`, rid, roomName, t, true)));
     if (of('electrical').length) out.push(group('electrical', `${key}/electrical`, t('floormap.tree.electrical', 'El'), rid, roomName, objectNodes(of('electrical'), `${key}/electrical`, rid, roomName, t, false)));
