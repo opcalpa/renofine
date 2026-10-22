@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { objectChains } from '@/components/floormap/elevation/objectChains';
+import { chainLabelPlaces, objectChains } from '@/components/floormap/elevation/objectChains';
 
 const unit = (leftMM: number, widthMM: number, extra: Partial<{ heightMM: number; bottomMM: number }> = {}) => ({
   leftMM,
@@ -67,4 +67,22 @@ test('every chain adds up to the wall: random runs, no edge lost or counted twic
       });
     }
   }
+});
+
+test('F404: the 100 mm to the corner is a span with its own number, and the chain adds up to the wall', () => {
+  // Varv 4: three 600 units on a 1 900 wall, 100 left at the start.
+  const [floor] = objectChains([unit(100, 600), unit(700, 600), unit(1300, 600)], 1900);
+  assert.deepEqual(floor.spans.map((s) => [s.kind, s.toMM - s.fromMM]), [['gap', 100], ['object', 600], ['object', 600], ['object', 600]]);
+  assert.equal(floor.spans.reduce((sum, s) => sum + s.toMM - s.fromMM, 0), 1900);
+  // At the wall view's scale (~0.2 px/mm) 100 mm is 20 px: too narrow between its ticks, so it goes outside, never dropped.
+  assert.deepEqual(chainLabelPlaces(floor.spans, 0.2), ['beforeStart', 'inside', 'inside', 'inside']);
+});
+
+test('every span is labelled: narrow ends outside, narrow middles above', () => {
+  const [floor] = objectChains([unit(13, 800), unit(826, 600), unit(1426, 1060)], 2500);
+  const places = chainLabelPlaces(floor.spans, 0.2);
+  assert.equal(places.length, floor.spans.length);
+  assert.equal(places[0], 'beforeStart');
+  assert.equal(places[2], 'above');
+  assert.equal(places[places.length - 1], 'afterEnd');
 });

@@ -83,3 +83,23 @@ export function objectChains(items: ChainItem[], wallLengthMM: number): ObjectCh
   ];
   return rows.filter((r) => r.spans.length > 0);
 }
+
+/** Below this many pixels a span's number does not fit between its ticks. */
+export const CHAIN_LABEL_MIN_PX = 24;
+
+/**
+ * Where each span's number goes: between its ticks when it fits, otherwise
+ * outside the chain at its ends (the 100 mm to the corner) or lifted above
+ * the line in the middle. Every span gets its number, so the chain read on
+ * paper adds up to the wall (Code varv 4, F404: 600 · 600 · 600 of 1 900).
+ */
+export type ChainLabelPlace = 'inside' | 'beforeStart' | 'afterEnd' | 'above';
+
+export function chainLabelPlaces(spans: ChainSpan[], pxPerMm: number, minPx = CHAIN_LABEL_MIN_PX): ChainLabelPlace[] {
+  return spans.map((sp, i) => {
+    if ((sp.toMM - sp.fromMM) * pxPerMm >= minPx) return 'inside';
+    if (i === 0) return 'beforeStart';
+    if (i === spans.length - 1) return 'afterEnd';
+    return 'above';
+  });
+}
