@@ -276,7 +276,7 @@ vad som händer, och det går alltid att ångra.
 
 ---
 id: import-review-dock-one-diff-at-a-time-2026-10-22
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, väggvy, tvilling, pelare-smart, pelare-visuell, carl-request, fable-beslut]
 created: 2026-10-22
@@ -315,6 +315,26 @@ per rad. Tappar vi överblicken utan listan med alla vyer? Nej: kön står över
 inget modal-overlay (`role=dialog` saknas) under väggvyvalet och krockfrågan; blind granskning med Carls ord ovan.
 👤 När Renofine frågar något om din ritning ser du frågan till vänster och det den gäller markerat i ritningen bredvid, en
 sak i taget, med pil till nästa. Du ser alltid var i importen du är, och får veta hur du kan mäta själv om du är osäker.
+**KLART 22 okt em (våg 7, agent D2, mergad):** fyra modala dialoger (ritningsläsaren med väggvyval/rev B/skalval, väggvyns
+"Läs väggen ur en ritning" med krockfrågan, mapplistan, LayerNextSteps) och de flytande etapp-/rumsfrågorna bor nu i EN
+vänsterdockad panel `ImportDock` (320 px, `--rf-dock-w` flyttar verktygsrad och teckenförklaring; i väggvyn en egen kolumn så
+väggen centreras bredvid); kameran ramar in det frågan gäller (`dockFrame`/`dockCamera`, unit). "‹ 1 av 2 ›" med ← → (bara när
+inget är markerat) och svep, för väggvyer, rumsfrågor och rev B:s skillnader; väggen en vy passar lyser rött med ram; krock-
+frågan ritar vyns längd streckad i rött med egen måttlinje ("vyn 2 000"); rev B: en text per skillnad ("Väggen åt norr i BAD
+blir 2 820 mm. I dag 2 520.") med nya versionen streckad ovanpå (`revisionDiffs`, unit). Kön överst ("BLAD 2 AV 3 · Kitchen ·
+Vy 1 av 2" + grå rad per väntande blad), "Öppna väggen" öppnar väggvyn med panelen kvar, "Lägg på väggen"/"Hoppa över vyn"
+går till nästa vy även på annan vägg, "Fortsätt importen" alltid i panelen, nästa blad väntar. Kontroll på plats: "Så kollar du
+själv: mät väggen från hörn till hörn vid golvet, utan list. Vyn säger 2 000, planen 1 800: skiljer 200 mm." + "Skriv in det
+jag mätte". Mapplistan kvar som dialog (klipper inget). **Avvikelser:** väggvyblad är en körning, ett svar per vy (Ångra per vy);
+rev B:s skillnader bläddras men svaras inte per skillnad (`applyPlanRevision` tar inte svar per del): "Uppdatera planen"
+uppdaterar allt; väggvyer släppta på en befintlig plan hänger på den (förut "Lägg in 0 blad"), ett blad med en vy räknas som
+väggvyer (förut detaljblad); kryss borta under en körning; vyer som aldrig lades in sägs i en notis. e2e ny
+`planner-import-review-dock`, one-door/folder-import/import-questions/plan-revision uppdaterade (27/29 i lång körning, båda röda
+riktiga och lagade; `dubbelklick på kanten` flakig, se nedan). Två blinda körningar: "BLAD 1 AV 2 · Vy 1 av 2" gav orientering,
+bästa ögonblicket krockfrågan bredvid den röda väggen. **Öppet (omdömet):** svara per skillnad i rev B? öppna nästa väggvy
+direkt när en lagts på (färre klick) eller behålla "Öppna väggen" för "Fel vägg?"; ← → bara utan markering; matchningen
+vy→vägg ger bladnamnet liten vikt (två av tre vyer på hallen i granskningen); kvitto över hela mappen vid "Klar". Utanför:
+fixturerna har omvänt innehåll (köksbladet har badrumsvyer), "Du har själv ändrat väggen" efter en tidigare vys längdändring.
 
 ---
 id: canvas-surface-design-review-2026-10-22
