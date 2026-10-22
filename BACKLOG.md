@@ -14727,12 +14727,16 @@ ja; för ekhyllans tio skivor och för en firma som får snickarritningar varje 
 
 ---
 id: drawing-folder-builds-the-home
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, import, vector, lager, väggvy, pelare-smart, carl-request]
 created: 2026-10-13
 ---
 ## Släpp ritningsmappen: varje fil klassificeras, riktas in och matar sitt lager; väggvyerna ger höjderna
+
+**ERSATT 22 okt (omdömesmodellen):** det här kortet (13 okt) var visionen; bygget skedde i `drawings-folder-builds-the-twin`
+(19 okt, byggt i våg 3b och 5: bladroll, mappen utan wizard, Lager-raderna, ny version av samma blad). Det som återstår här är
+samma som där: detaljblad som fästs på objekt, mäklarbild som grund. Stängt som dubblett, inget tappat.
 
 Carl 2026-10-13: "importera en hel mapp med flera ritningsfiler, som gås igenom och tillsammans bygger
 upp en multilevel ritning av ett objekt … switcha mellan elritning, olika golvmaterial, detaljerad
