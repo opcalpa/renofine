@@ -15,6 +15,7 @@ import { nextRev, shortDate } from './planVersions';
 import { saveVersion } from './versionsRepo';
 import { useVersionsStore } from './versionsStore';
 import { RevMark } from './RevMark';
+import { useEditorUiStore } from '../state/uiStore';
 
 export function VersionsPanel({ isReadOnly, isDemo }: { isReadOnly?: boolean; isDemo?: boolean }) {
   const { t, i18n } = useTranslation();
@@ -147,6 +148,18 @@ export function VersionsPanel({ isReadOnly, isDemo }: { isReadOnly?: boolean; is
               );
             })}
           </ul>
+          {versions.length > 0 && (
+            // Blind review 22 okt: the export hid under "Visa"; from here the next step is sending it.
+            <button
+              type="button"
+              onClick={() => useEditorUiStore.getState().setDrawingSheet({ kind: 'plan' })}
+              className="mt-2 w-full rounded border px-2 py-1 text-left text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+              title={t('planVersions.sendPdfHint', 'Öppnar ritningen som PDF i skala, med moln runt det som ändrats och revisionsraderna i ritningshuvudet')}
+              data-testid="versions-send-pdf"
+            >
+              {t('planVersions.sendPdf', 'Skicka som PDF, med molnen')}
+            </button>
+          )}
         </div>
       </div>
     </div>

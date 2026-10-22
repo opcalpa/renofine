@@ -18,7 +18,9 @@ import { traceSymbol } from '../render/ElectricalSymbol';
 import { buildPlanView } from './planView';
 import { buildWallViews } from './wallView';
 import { buildCutListView, planCutLists } from './cutListView';
-import { PathRecorder } from './drawing';
+import { PathRecorder, type Box, type DItem } from './drawing';
+import { buildCloudView, scallopSegs, type SheetClouds } from './cloudView';
+import { SHEETS, type SheetId } from '../sheets';
 import { composeSheet, fittingScale, type LegendRow, type PaperSize, type SheetPage, type TitleBlockFields, type ViewBlock } from './sheetLayout';
 
 export type DrawingSheetKind = 'plan' | 'floor' | 'electrical' | 'room' | 'worktop';
@@ -38,6 +40,8 @@ export interface DrawingSheetInput extends DrawingSheetChoice {
   scale: number | null;
   /** Everything but the sheet's name, which is the sheet's own. */
   title: Omit<TitleBlockFields, 'sheetName'>;
+  /** The planner's revision clouds, when they are on: drawn on the plan views too. */
+  clouds?: SheetClouds | null;
   t: TFunction;
 }
 
@@ -76,14 +80,14 @@ function views(input: DrawingSheetInput, scale: number): ViewBlock[] {
     case 'plan':
     case 'floor':
     case 'electrical': {
-      const v = buildPlanView({ ...base, mode: input.kind });
+      const v = withClouds(buildPlanView({ ...base, mode: input.kind }), input, scale, input.kind);
       return [{ title: sheetName(input, shapes, t), ...v }];
     }
     case 'room': {
       const room = shapes.find((s) => s.id === input.roomId);
       if (!room) return [];
       const walls = buildWallViews({ room, shapes, pxPerMm, scale, t });
-      const plan = buildPlanView({ ...base, mode: 'all', roomId: room.id, dimensions: true });
+      const plan = withClouds(buildPlanView({ ...base, mode: 'all', roomId: room.id, dimensions: true }), input, scale, 'all');
       const ceiling = buildPlanView({ ...base, mode: 'electrical', roomId: room.id });
       return [
         ...walls.map((w) => ({
@@ -101,6 +105,26 @@ function views(input: DrawingSheetInput, scale: number): ViewBlock[] {
       return [{ title: t('drawingSheet.worktopSheet', 'Bänkskivans kaplista'), ...buildCutListView(groups, scale, t) }];
     }
   }
+}
+
+/**
+ * A plan view with the planner's revision clouds on it: around the whole plan they may reach
+ * past it, so the view grows to hold them; in a room's cut-out they are clipped with the room.
+ */
+function withClouds(view: { items: DItem[]; bounds: Box }, input: DrawingSheetInput, scale: number, mode: SheetId): { items: DItem[]; bounds: Box } {
+  if (!input.clouds?.changes.length) return view;
+  const hidden = SHEETS.find((s) => s.id === mode)?.hidden ?? [];
+  const clip = view.items.find((i): i is Extract<DItem, { k: 'clip' }> => i.k === 'clip');
+  const within = clip ? { x: clip.x, y: clip.y, w: clip.w, h: clip.h } : undefined;
+  const c = buildCloudView({ clouds: input.clouds, pxPerMm: input.pxPerMm, scale, hidden, within });
+  if (!c.items.length) return view;
+  if (clip) return { items: view.items.map((i) => (i === clip ? { ...clip, items: [...clip.items, ...c.items] } : i)), bounds: view.bounds };
+  const b = c.bounds!;
+  const x = Math.min(view.bounds.x, b.x), y = Math.min(view.bounds.y, b.y);
+  return {
+    items: [...view.items, ...c.items],
+    bounds: { x, y, w: Math.max(view.bounds.x + view.bounds.w, b.x + b.w) - x, h: Math.max(view.bounds.y + view.bounds.h, b.y + b.h) - y },
+  };
 }
 
 function legend(input: DrawingSheetInput): LegendRow[] {
@@ -138,6 +162,13 @@ function legend(input: DrawingSheetInput): LegendRow[] {
     }
     for (const r of counts.values()) out.push({ kind: 'symbol', segs: r.segs, dashed: r.dashed, label: `${r.n} ${r.label}` });
   }
+  if (input.clouds?.changes.length && input.kind !== 'worktop') {
+    out.push({
+      kind: 'symbol',
+      segs: scallopSegs({ minX: -3.4, minY: -1.5, maxX: 3.4, maxY: 1.5 }, 1.4),
+      label: t('drawingSheet.legendCloud', 'Ändrat i rev {{rev}} (sedan rev {{from}})', { rev: input.clouds.rev, from: input.clouds.fromRev }),
+    });
+  }
   return out;
 }
 
@@ -154,10 +185,19 @@ function objectInRooms(s: FloorMapShape, rooms: FloorMapShape[]): boolean {
   });
 }
 
-/** The scales a sheet is offered in: a room in 1:20 first, a whole plan in 1:50. */
-export const scalesFor = (kind: DrawingSheetKind): number[] => (kind === 'room' || kind === 'worktop' ? [20, 50, 100] : [50, 100, 20]);
+/** The scales a sheet is offered in: a room in 1:20 or 1:25 first, a whole plan in 1:50. */
+export const scalesFor = (kind: DrawingSheetKind): number[] => (kind === 'room' || kind === 'worktop' ? [20, 25, 50, 100] : [50, 100, 20, 25]);
 
-export function buildDrawingSheet(input: DrawingSheetInput): SheetPage & { empty: boolean } {
+/** A room is drawn this detailed, on two pages if it must, before it falls back to 1:50 on one. */
+const ROOM_DETAIL = [20, 25];
+
+export interface DrawingSheet extends SheetPage {
+  empty: boolean;
+  /** One page, or two for a room sheet that does not fit on one: the wall views, then the plan and the ceiling. */
+  pages: SheetPage[];
+}
+
+export function buildDrawingSheet(input: DrawingSheetInput): DrawingSheet {
   const { t } = input;
   const name = sheetName(input, input.shapes, t);
   const words = {
@@ -180,11 +220,46 @@ export function buildDrawingSheet(input: DrawingSheetInput): SheetPage & { empty
   ];
   const rows = legend(input);
   let empty = false;
-  const build = (scale: number) => {
+  const compose = (scale: number, v: ViewBlock[], page?: string) =>
+    composeSheet({ paper: input.paper, scale, views: v, title: { ...input.title, sheetName: name, page }, notes, legend: rows, words });
+  const one = (scale: number): SheetPage[] => {
     const v = views(input, scale);
     empty = v.length === 0;
-    return composeSheet({ paper: input.paper, scale, views: v, title: { ...input.title, sheetName: name }, notes, legend: rows, words });
+    return [compose(scale, v)];
   };
-  const page = input.scale ? build(input.scale) : fittingScale(build, scalesFor(input.kind));
-  return { ...page, empty };
+  // The room sheet over two pages: its wall views on the first, its plan and ceiling on the second.
+  const two = (scale: number): SheetPage[] | null => {
+    const v = views(input, scale);
+    const split = v.findIndex((b) => b.newRow);
+    if (split <= 0) return null;
+    const walls = v.slice(0, split);
+    const plans = compose(scale, v.slice(split).map((b) => ({ ...b, newRow: false })), '2/2');
+    // The wall views in even rows (two and two), centred, when they fit so; else as many per row as fit.
+    const half = Math.ceil(walls.length / 2);
+    const even = walls.length >= 3 ? compose(scale, walls.map((b, i) => (i === half ? { ...b, newRow: true } : b)), '1/2') : null;
+    return [even?.fits ? even : compose(scale, walls, '1/2'), plans];
+  };
+  const fit = (pages: SheetPage[] | null) => !!pages && pages.every((p) => p.fits);
+  const pick = (): SheetPage[] => {
+    if (input.kind === 'room') {
+      if (input.scale) {
+        const single = one(input.scale);
+        if (fit(single)) return single;
+        const split = two(input.scale);
+        return split && fit(split) ? split : single;
+      }
+      for (const s of ROOM_DETAIL) {
+        const single = one(s);
+        if (fit(single)) return single;
+      }
+      for (const s of ROOM_DETAIL) {
+        const split = two(s);
+        if (split && fit(split)) return split;
+      }
+      return [fittingScale((s) => one(s)[0], scalesFor('room').filter((s) => !ROOM_DETAIL.includes(s)))];
+    }
+    return input.scale ? one(input.scale) : [fittingScale((s) => one(s)[0], scalesFor(input.kind))];
+  };
+  const pages = pick();
+  return { ...pages[0], fits: pages.every((p) => p.fits), empty, pages };
 }

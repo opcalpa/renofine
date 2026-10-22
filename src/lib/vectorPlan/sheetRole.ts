@@ -15,7 +15,9 @@
  * - **Lagerblad** (`layer`): a plan sheet of the base's family that brings a
  *   floor pattern or electrical. It only lays those on; walls and rooms stay.
  * - **Väggvyer** (`views`): two or more wall views on the sheet. They are hung
- *   on the base's walls, one sheet at a time, after the base.
+ *   on the base's walls, one sheet at a time, after the base. Two copies of one
+ *   sheet in the folder (Kitchen, Kitchen (1)): only the newest goes in, said as
+ *   "ny version av Kitchen"; the older one is left out with that reason.
  * - **Detaljblad** (`detail`): line work with no rooms and no views (a worktop
  *   cut list, a sofa). Nothing in the planner hangs on it yet: said, not laid in.
  * - Everything else is said with its reason and not laid in: another version
@@ -37,6 +39,8 @@ export type SheetWhy =
   | 'el'
   | 'floorAndEl'
   | 'views'
+  | 'viewsNewVersion'
+  | 'viewsOlder'
   | 'viewsNoPlan'
   | 'detail'
   | 'samePlan'
@@ -63,6 +67,10 @@ const VIEWS = 2;
 /** What the readers found on one sheet, before it is compared with anything. */
 export interface SheetReading {
   name: string;
+  /** When the file was last changed (ms), when the browser knows: tells two copies of one sheet apart. */
+  modified?: number;
+  /** Line work in the title block's corner (`titleBlockMarks`): each revision row adds its text. */
+  titleMarks?: number;
   picture?: boolean;
   /** Line segments after the hatch is taken out. */
   lines: number;
@@ -95,7 +103,49 @@ export interface SortedSheet {
   views: number;
   floorRooms: number;
   elSymbols: number;
+  /** A wall view sheet with copies in the folder: the copy's name it is newer or older than ("Kitchen"). */
+  versionOf?: string;
 }
+
+/** "Kitchen (1).pdf" → "kitchen": the name one sheet keeps across its downloaded copies. */
+export const sheetStem = (name: string) =>
+  name
+    .replace(/\.[a-z0-9]{2,4}$/i, '')
+    .replace(/\s*\(\d+\)$/, '')
+    .trim()
+    .toLocaleLowerCase('sv-SE');
+
+/** "Kitchen (2).pdf" → 2, "Kitchen.pdf" → 0: the browser numbers each new download of the same file. */
+const copyNumber = (name: string) => Number(name.replace(/\.[a-z0-9]{2,4}$/i, '').match(/\((\d+)\)$/)?.[1] ?? 0);
+
+/**
+ * How much is drawn in a sheet's bottom right corner, where the title block and its revision
+ * table sit: each revision row adds a line of text, so of two copies of one sheet the later
+ * revision has more. Measured on Jossi's folder: Bathroom (rev A–D) 535 against Bathroom (1)
+ * (rev A) 511, Kitchen (rev A) 487 against Kitchen (1) (no rev) 367; the file times and the
+ * download numbers both pointed the other way.
+ */
+export function titleBlockMarks(lines: { segments: { x1: number; y1: number; x2: number; y2: number }[]; width: number; height: number }): number {
+  const x0 = 0.83 * lines.width, y0 = 0.77 * lines.height;
+  return lines.segments.filter((s) => Math.min(s.x1, s.x2) > x0 && Math.min(s.y1, s.y2) > y0).length;
+}
+
+/** Two copies' title blocks differ this much before the one with more is taken as the later revision. */
+const MARKS_APART = 0.03;
+
+type Copy = { name: string; modified?: number; titleMarks?: number };
+
+/** The later of two copies of one sheet: more revision rows, else changed later, else the higher download number. */
+function later<T extends Copy>(a: T, b: T): T {
+  if (a.titleMarks !== undefined && b.titleMarks !== undefined && Math.abs(a.titleMarks - b.titleMarks) > MARKS_APART * Math.max(a.titleMarks, b.titleMarks)) {
+    return b.titleMarks > a.titleMarks ? b : a;
+  }
+  if (a.modified !== undefined && b.modified !== undefined && a.modified !== b.modified) return b.modified > a.modified ? b : a;
+  return copyNumber(b.name) > copyNumber(a.name) ? b : a;
+}
+
+/** The newest of several copies of one sheet (Kitchen, Kitchen (1)). */
+export const newestCopy = <T extends Copy>(copies: T[]): T => copies.reduce(later);
 
 const isPlan = (r: SheetReading) => !r.picture && r.lines >= MIN_LINES && r.views < VIEWS && r.rooms >= PLAN_ROOMS && r.walls.length > 0;
 
@@ -171,6 +221,23 @@ export function sortSheets(
     }
     return row(r.words >= DOCUMENT_WORDS ? null : 'detail', r.words >= DOCUMENT_WORDS ? 'document' : 'detail', false);
   });
+  // Two copies of one wall view sheet (Kitchen, Kitchen (1)): the newest goes in, said as a new version; the rest are left out.
+  const views = out.filter((s) => s.role === 'views' && s.goesIn);
+  const stems = new Map<string, SortedSheet[]>();
+  for (const s of views) stems.set(sheetStem(s.name), [...(stems.get(sheetStem(s.name)) ?? []), s]);
+  for (const copies of stems.values()) {
+    if (copies.length < 2) continue;
+    const newest = newestCopy(copies.map((c) => ({ ...c, modified: readings[c.index].modified, titleMarks: readings[c.index].titleMarks })));
+    const kept = copies.find((c) => c.index === newest.index)!;
+    const older = copies.filter((c) => c !== kept);
+    kept.why = 'viewsNewVersion';
+    kept.versionOf = older[0].name;
+    for (const c of older) {
+      c.why = 'viewsOlder';
+      c.goesIn = false;
+      c.versionOf = kept.name;
+    }
+  }
   const rank = (s: SortedSheet) => (!s.goesIn ? 4 : s.role === 'base' ? 0 : s.role === 'layer' ? 1 : 2);
   return out.sort((a, b) => rank(a) - rank(b) || a.index - b.index);
 }

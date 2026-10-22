@@ -29,7 +29,7 @@ const words: SheetWords = {
   notesTitle: 'Noter', legendTitle: 'Teckenförklaring', project: 'Projekt', address: 'Adress', drawnBy: 'Ritad av',
   date: 'Datum', rev: 'Rev', scale: 'Skala', sheet: 'Blad', north: 'N', metres: (n) => `${n} m`,
 };
-const title = { project: 'Furusundsgatan 14', address: 'Furusundsgatan 14, Stockholm', drawnBy: 'Carl Palmquist', date: '2026-10-22', rev: 'A', revNote: 'Första utgåvan' };
+const title = { project: 'Furusundsgatan 14', address: 'Furusundsgatan 14, Stockholm', drawnBy: 'Carl Palmquist', date: '2026-10-22', rev: 'A', revRows: [{ rev: 'A', date: '2026-10-22', text: 'Första utgåvan' }] };
 
 const texts = (items: DItem[]): DText[] => items.flatMap((i) => (i.k === 'text' ? [i] : i.k === 'clip' ? texts(i.items) : []));
 
@@ -74,16 +74,31 @@ test('the title block carries project, address, drawn by, date, rev, scale and s
   assert.deepEqual([page.w, page.h], [PAPER.A4.w, PAPER.A4.h]);
 });
 
-test('the room sheet picks the most detailed scale that fits: a small WC at 1:20, a bathroom at 1:50 on A3', () => {
+test('the room sheet picks the most detailed scale that fits: a small WC at 1:20, a bathroom at 1:20 or 1:25 on A3, never 1:50', () => {
   const wc = buildDrawingSheet({ kind: 'room', roomId: 'bath', shapes: bathroom(1600, 1300), planId: 'p', pxPerMm: PPM, paper: 'A3', scale: null, title, t });
   assert.equal(wc.scale, 20);
+  assert.equal(wc.pages.length, 1);
   assert.ok(wc.fits);
-  const bath = buildDrawingSheet({ kind: 'room', roomId: 'bath', shapes: bathroom(), planId: 'p', pxPerMm: PPM, paper: 'A3', scale: null, title, t });
-  assert.equal(bath.scale, 50);
-  assert.ok(bath.fits);
+  for (const [X, Y] of [[2000, 2000], [2500, 2000], [3200, 2600]]) {
+    const bath = buildDrawingSheet({ kind: 'room', roomId: 'bath', shapes: bathroom(X, Y), planId: 'p', pxPerMm: PPM, paper: 'A3', scale: null, title, t });
+    assert.ok([20, 25].includes(bath.scale), `${X} × ${Y}: 1:${bath.scale}`);
+    assert.ok(bath.fits, `${X} × ${Y} fits`);
+    assert.ok(bath.pages.every((p) => p.scale === bath.scale));
+  }
   // Asked for 1:20 anyway: drawn, but it says it does not fit.
   const forced = buildDrawingSheet({ kind: 'room', roomId: 'bath', shapes: bathroom(), planId: 'p', pxPerMm: PPM, paper: 'A4', scale: 20, title, t });
   assert.equal(forced.fits, false);
+});
+
+test('a room too big for one page goes on two: the wall views, then the plan and the ceiling, each marked 1/2 and 2/2', () => {
+  const big = buildDrawingSheet({ kind: 'room', roomId: 'bath', shapes: bathroom(3200, 2600), planId: 'p', pxPerMm: PPM, paper: 'A3', scale: 25, title, t });
+  assert.equal(big.pages.length, 2);
+  assert.ok(big.fits);
+  const [walls, plans] = big.pages.map((p) => texts(p.items).map((x) => x.text));
+  assert.equal(walls.filter((s) => s.startsWith('Vägg')).length, 4);
+  assert.ok(!walls.some((s) => s.startsWith('Plan ')));
+  assert.ok(plans.some((s) => s.startsWith('Plan ')) && plans.some((s) => s.startsWith('Takplan')));
+  assert.ok(walls.includes('RUMSBLAD BADRUM 1/2') && plans.includes('RUMSBLAD BADRUM 2/2'), walls.join(' | '));
 });
 
 test('the room sheet: a view per wall, the plan and the ceiling plan', () => {

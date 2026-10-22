@@ -22,7 +22,7 @@ import { scalesToTry, suggestScale, type ScaleCandidate } from '@/lib/vectorPlan
 import { mainPlanOnly } from '@/lib/vectorPlan/mainPlan';
 import { registerSheet, type Line } from '@/lib/vectorPlan/register';
 import { landFloorLayer } from '@/lib/vectorPlan/floorLayer';
-import { AGREE_FIT, agreement, MIN_LINES, pickBase, sortSheets, type SheetAdds, type SheetReading, type SortedSheet } from '@/lib/vectorPlan/sheetRole';
+import { AGREE_FIT, agreement, MIN_LINES, pickBase, sortSheets, titleBlockMarks, type SheetAdds, type SheetReading, type SortedSheet } from '@/lib/vectorPlan/sheetRole';
 import type { FloorMapShape } from '../types';
 import { sheetViews } from '../elevation/elevationImport';
 import { readSheetElectrical } from './electricalImport';
@@ -32,6 +32,8 @@ import { worldToMm } from './core/units';
 export interface FolderFile {
   name: string;
   isPdf: boolean;
+  /** When the file was last changed (ms), when the browser knows. */
+  modified?: number;
   bytes: () => Promise<Uint8Array>;
 }
 
@@ -74,7 +76,7 @@ export async function readFolder(
   for (const [i, file] of files.entries()) {
     if (cancelled()) return null;
     onProgress(i, files.length, file.name);
-    const empty: SheetReading = { name: file.name, picture: !file.isPdf, lines: 0, words: 0, views: 0, rooms: 0, walls: [], floorAreas: 0, elSymbols: 0 };
+    const empty: SheetReading = { name: file.name, modified: file.modified, picture: !file.isPdf, lines: 0, words: 0, views: 0, rooms: 0, walls: [], floorAreas: 0, elSymbols: 0 };
     if (!file.isPdf) {
       reads.push({ page: null, candidate: null, reading: empty });
       continue;
@@ -109,6 +111,7 @@ export async function readFolder(
         rooms: candidate?.plausibleRooms ?? 0,
         walls: result?.walls ?? [],
         floorAreas: page.floor.areas.length,
+        titleMarks: titleBlockMarks(page.lines),
         elSymbols: result ? readSheetElectrical(page.lines, result.walls, candidate!.mmPerUnit).symbols.length : 0,
       },
     });

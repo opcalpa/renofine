@@ -329,8 +329,12 @@ export interface ViewSettings {
    * "Ladda upp en ritning" the first time the plan is opened, and clears this.
    */
   pendingDrawing?: { path: string; name: string; isPdf: boolean } | null;
-  /** Sheets of a folder that were not laid in, and why (sheetRole.ts SheetWhy): Lager lists them, grey. */
-  sheetsLeftOut?: { name: string; why: string; what?: string }[];
+  /**
+   * Sheets of a folder that were not laid in, and why (sheetRole.ts SheetWhy): Lager lists them, grey.
+   * `notLaidIn`: a sheet that was to go in but has not (the folder stopped, or it was skipped); Lager
+   * offers "Lägg in", from `path` when it is a project file. A sheet that went in drops off the list.
+   */
+  sheetsLeftOut?: { name: string; why: string; what?: string; notLaidIn?: boolean; path?: string; isPdf?: boolean }[];
   /** Fasning on: the plan draws what stays, what is torn out and what is new (editor/phase.ts). */
   phasing?: boolean;
   /** Se över ritningen: findings the person chose to leave as they are (editor/review). */

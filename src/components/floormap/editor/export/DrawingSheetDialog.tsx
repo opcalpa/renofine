@@ -24,6 +24,11 @@ import { planCutLists } from './cutListView';
 import { SheetSvg } from './SheetSvg';
 import { scaleLabel, SCALES, type PaperSize } from './sheetLayout';
 import { pdfFileName, sheetsToPdf } from './sheetPdf';
+import { defaultSheetClouds, sheetRevisions } from './sheetRevisions';
+import type { SheetClouds } from './cloudView';
+import { useShownChanges, useVersionsStore } from '../versions/versionsStore';
+import { Checkbox } from '@/components/ui/checkbox';
+import type { FloorMapShape } from '../../types';
 
 const today = () => {
   const d = new Date();
@@ -63,7 +68,36 @@ function useTitleFields(projectId: string, projectName: string | undefined, open
   return { project, setProject, address, setAddress, drawnBy, setDrawnBy };
 }
 
-const Segmented = <T extends string | number>({ value, options, onChange, testid }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; testid: string }) => (
+/**
+ * The title block's revision rows from the plan's saved versions, whether the plan has moved on
+ * from the newest, and the clouds the sheet can carry: the planner's own when they are on,
+ * otherwise what this revision changed.
+ */
+function useSheetRevisions(open: boolean, shapes: FloorMapShape[], planId: string | null, date: string) {
+  const { t } = useTranslation();
+  const versions = useVersionsStore((s) => s.versions);
+  const versionsPlan = useVersionsStore((s) => s.planId);
+  const shown = useShownChanges();
+  return useMemo(() => {
+    const own = open && versionsPlan === planId ? versions : [];
+    const now = shapes.filter((s) => !s.planId || s.planId === planId);
+    const revisions = sheetRevisions({
+      versions: own,
+      now,
+      today: date,
+      firstIssue: t('drawingSheet.firstIssue', 'Första utgåvan'),
+      t: t as unknown as Parameters<typeof sheetRevisions>[0]['t'],
+    });
+    const clouds: SheetClouds | null = shown?.changes.length
+      ? { rev: shown.rev, fromRev: shown.from.rev, before: shown.before, after: shown.after, changes: shown.changes }
+      : open
+        ? defaultSheetClouds(own, now)
+        : null;
+    return { ...revisions, clouds };
+  }, [open, versions, versionsPlan, planId, shapes, date, shown, t]);
+}
+
+const Segmented =<T extends string | number>({ value, options, onChange, testid }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; testid: string }) => (
   <div className="inline-flex h-9 items-center rounded-md border bg-white p-0.5" role="radiogroup" data-testid={testid}>
     {options.map((o) => (
       <button
@@ -107,13 +141,23 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
   const rooms = useMemo(() => roomsOnPlan(shapes, planId), [shapes, planId]);
   const hasWorktop = useMemo(() => open && planCutLists(shapes, planId, pxPerMm).length > 0, [open, shapes, planId, pxPerMm]);
   const date = today();
-  // TODO(plan-versions-and-revision-clouds): read the plan's version for rev and its note once agent B's versions are on main.
-  const title = { project: fields.project, address: fields.address, drawnBy: fields.drawnBy, date, rev: 'A', revNote: t('drawingSheet.firstIssue', 'Första utgåvan') };
+  const revs = useSheetRevisions(open, shapes, planId, date);
+  const [revInput, setRevInput] = useState('');
+  const [cloudsOn, setCloudsOn] = useState(true);
+  useEffect(() => {
+    if (!request) return;
+    setRevInput('');
+    setCloudsOn(true);
+  }, [request]);
+  const rev = revInput.trim().toLocaleUpperCase('sv-SE') || revs.rows[0].rev;
+  const revRows = useMemo(() => revs.rows.map((r, i) => (i === 0 ? { ...r, rev } : r)), [revs.rows, rev]);
+  const title = { project: fields.project, address: fields.address, drawnBy: fields.drawnBy, date, rev, revRows };
+  const clouds = cloudsOn ? revs.clouds : null;
 
   const page = useMemo(
-    () => (open ? buildDrawingSheet({ ...choice, shapes, planId, pxPerMm, paper, scale, title, t }) : null),
+    () => (open ? buildDrawingSheet({ ...choice, shapes, planId, pxPerMm, paper, scale, title, clouds, t }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [open, choice, shapes, planId, pxPerMm, paper, scale, title.project, title.address, title.drawnBy, t],
+    [open, choice, shapes, planId, pxPerMm, paper, scale, title.project, title.address, title.drawnBy, revRows, clouds, t],
   );
   const name = sheetName(choice, shapes, t);
 
@@ -121,7 +165,7 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
     if (!page) return;
     setBusy(true);
     try {
-      const doc = await sheetsToPdf([page], { title: name, author: fields.drawnBy });
+      const doc = await sheetsToPdf(page.pages, { title: name, author: fields.drawnBy });
       const file = pdfFileName(name, date);
       doc.save(file);
       toast.success(t('drawingSheet.downloaded', 'Ritningen är nedladdad: {{file}}', { file }));
@@ -185,15 +229,47 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_6rem]">
           <Input value={fields.project} onChange={(e) => fields.setProject(e.target.value)} placeholder={t('drawingSheet.project', 'Projekt')} aria-label={t('drawingSheet.project', 'Projekt')} className="h-8 text-sm" />
           <Input value={fields.address} onChange={(e) => fields.setAddress(e.target.value)} placeholder={t('drawingSheet.addressPlaceholder', 'Adress (skrivs i ritningshuvudet)')} aria-label={t('drawingSheet.address', 'Adress')} className="h-8 text-sm" />
           <Input value={fields.drawnBy} onChange={(e) => fields.setDrawnBy(e.target.value)} placeholder={t('drawingSheet.drawnByPlaceholder', 'Ritad av (ditt namn)')} aria-label={t('drawingSheet.drawnBy', 'Ritad av')} className="h-8 text-sm" />
+          <Input
+            value={revInput}
+            onChange={(e) => setRevInput(e.target.value.slice(0, 3))}
+            placeholder={t('drawingSheet.revPlaceholder', 'Rev {{rev}}', { rev: revs.rows[0].rev })}
+            aria-label={t('drawingSheet.revLabel', 'Revision (bokstaven i ritningshuvudet)')}
+            className="h-8 text-sm"
+            data-testid="drawing-sheet-rev"
+          />
         </div>
+
+        {revs.clouds && choice.kind !== 'worktop' && (
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <Checkbox checked={cloudsOn} onCheckedChange={(v) => setCloudsOn(v === true)} data-testid="drawing-sheet-clouds" />
+            {t('drawingSheet.cloudsToggle', 'Rita moln runt det som ändrats sedan rev {{from}}, märkta {{rev}}, så snickaren ser ändringarna', {
+              from: revs.clouds.fromRev,
+              rev: revs.clouds.rev,
+            })}
+          </label>
+        )}
+
+        {revs.changedSince && (
+          <p className="text-xs text-gray-600" data-testid="drawing-sheet-rev-hint">
+            {t('drawingSheet.revChanged', 'Ritningen har ändrats sedan rev {{from}}, så bladet går ut som rev {{rev}} med raden "{{changes}}". Spara den som rev {{rev}} under Versioner, så kan byggaren jämföra med den senare.', {
+              from: revs.changedSince.rev,
+              rev: revs.rows[0].rev,
+              changes: revs.rows[0].text,
+            })}
+          </p>
+        )}
 
         <div className="min-h-0 flex-1 rounded-md bg-[#eceae4] p-2 md:p-4">
           {page && !page.empty ? (
-            <SheetSvg page={page} className="block h-full w-full" />
+            <div className={`flex h-full gap-3 ${page.pages.length > 1 ? 'flex-col overflow-y-auto md:flex-row md:overflow-hidden' : ''}`}>
+              {page.pages.map((p, i) => (
+                <SheetSvg key={i} page={p} testid={i === 0 ? 'drawing-sheet-svg' : `drawing-sheet-svg-page-${i + 1}`} className={`block w-full min-w-0 flex-1 ${page.pages.length > 1 ? 'min-h-[40vh] md:min-h-0' : ''} h-full`} />
+              ))}
+            </div>
           ) : (
             <p className="py-16 text-center text-sm text-gray-500" data-testid="drawing-sheet-empty">
               {choice.kind === 'worktop'
@@ -203,12 +279,20 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
           )}
         </div>
 
+        {page && !page.empty && choice.kind === 'room' && page.fits && (
+          <p className="text-xs text-gray-600" data-testid="drawing-sheet-pages">
+            {page.pages.length > 1
+              ? t('drawingSheet.twoPages', 'Rummet ryms inte på ett blad i {{scale}}, så Rumsbladet går på två sidor: väggarna på den första, planen och taket på den andra.', { scale: scaleLabel(page.scale) })
+              : t('drawingSheet.onePage', 'Hela rummet ryms på ett blad i {{scale}}.', { scale: scaleLabel(page.scale) })}
+          </p>
+        )}
+
         {page && !page.empty && !page.fits && (
           <p className="text-xs text-amber-700" data-testid="drawing-sheet-too-big">
             {t('drawingSheet.tooBig', 'Ritningen får inte plats på {{paper}} i {{scale}}. Välj större papper eller {{next}}, annars hamnar en del utanför bladet.', {
               paper,
               scale: scaleLabel(page.scale),
-              next: paper === 'A4' ? 'A3' : scaleLabel(page.scale === 20 ? 50 : 100),
+              next: paper === 'A4' ? 'A3' : scaleLabel(SCALES.find((x) => x > page.scale) ?? 100),
             })}
           </p>
         )}
@@ -219,7 +303,9 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
           </Button>
           <Button onClick={download} disabled={!page || page.empty || busy} data-testid="drawing-sheet-download">
             <Download className="mr-1.5 h-4 w-4" />
-            {busy ? t('drawingSheet.downloading', 'Gör PDF …') : t('drawingSheet.download', 'Ladda ner PDF i {{scale}}', { scale: page ? scaleLabel(page.scale) : '' })}
+            {busy ? t('drawingSheet.downloading', 'Gör PDF …') : page && page.pages.length > 1
+                ? t('drawingSheet.downloadPages', 'Ladda ner PDF i {{scale}} ({{n}} sidor)', { scale: scaleLabel(page.scale), n: page.pages.length })
+                : t('drawingSheet.download', 'Ladda ner PDF i {{scale}}', { scale: page ? scaleLabel(page.scale) : '' })}
           </Button>
         </DialogFooter>
       </DialogContent>

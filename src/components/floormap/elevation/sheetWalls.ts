@@ -19,6 +19,7 @@ import { wallPages, type WallLine } from './edgeRuns';
 import { FIT_SHARE } from './elevationImport';
 import { assignViews, wallFacing, INSTALLATION_BOX_MM, type Compass, type ViewIn } from '@/lib/vectorPlan/viewWalls';
 import { roomTypeFromName, roomTypeOf, type RoomType } from '../utils/roomType';
+import { isBoundary } from '../utils/wallKind';
 
 export type { Compass };
 
@@ -35,6 +36,11 @@ export interface WallFit {
   fits: boolean;
   /** The room is the kind the sheet names ("kök" ⇒ a kitchen). */
   named: boolean;
+  /**
+   * The middle of the page to open, world units. One wall can back several pages of a room (a long
+   * wall past a niche): the wall view opens the page nearest this point, not the first that wall backs.
+   */
+  at: Pt;
 }
 
 /** Further off than this, the view's wall is asked for, not suggested. */
@@ -98,6 +104,10 @@ export function planWallPages(shapes: FloorMapShape[], planId: string | null, px
     .filter((s) => s.type === 'wall' && onPlan(s))
     .map((s) => ({ id: s.id, ...(s.coordinates as LineCoordinates), thicknessMM: s.thicknessMM }));
   const doors = doorPoints(shapes.filter(onPlan), walls);
+  // The wall view leaves room boundaries out of its pages (RoomElevationView): so do its pages here, or
+  // a page's first wall is one the wall view does not have and it opens on its first page instead.
+  const boundary = new Set(shapes.filter((s) => s.type === 'wall' && isBoundary(s)).map((s) => s.id));
+  const viewWalls = walls.filter((w) => !boundary.has(w.id));
   const toilets = toiletPoints(shapes.filter(onPlan));
   return shapes
     .filter((s) => s.type === 'room' && onPlan(s) && !s.metadata?.detached && pointsOf(s).length >= 3)
@@ -105,7 +115,7 @@ export function planWallPages(shapes: FloorMapShape[], planId: string | null, px
       const pts = pointsOf(room);
       // A room with a toilet has its installation box: its elevations may run that much past the plan's sides.
       const slackMm = toilets.some((t) => insideRoom(t, pts)) ? INSTALLATION_BOX_MM : 0;
-      return wallPages(pts, walls, pxPerMm)
+      return wallPages(pts, viewWalls, pxPerMm)
         .filter((page) => page.wallIds.length > 0)
         .map((page) => {
           const L = Math.hypot(page.end.x - page.start.x, page.end.y - page.start.y);
@@ -128,6 +138,7 @@ export function planWallPages(shapes: FloorMapShape[], planId: string | null, px
             slackMm,
             start: page.start,
             end: page.end,
+            at: { x: (page.start.x + page.end.x) / 2, y: (page.start.y + page.end.y) / 2 },
           };
         });
     });
@@ -168,6 +179,7 @@ export function wallsForViews(
     off,
     fits: off <= FIT_SHARE,
     named: sheetRoom !== null && p.roomType === sheetRoom,
+    at: p.at,
   });
   return views.map((view, i) => {
     const width = widthOf(view);
@@ -189,4 +201,27 @@ export function wallsForViews(
     const candidates = [best, ...ranked.filter((f) => f.wallId !== best!.wallId)].slice(0, CANDIDATES);
     return { candidates, suggest: best.off <= ASK_OFF };
   });
+}
+
+interface SegmentLike {
+  walls?: { id: string }[];
+  edge: { start: Pt; end: Pt };
+}
+
+/**
+ * The wall view's page for "Öppna väggen": of the pages backed by `wallId`, the one nearest `at`
+ * (the page the sheet's view was matched to). A long wall past a niche backs the niche's short page
+ * too, and taking the first page it backs opened 840 mm of Jossi's bathroom for a 2 700 mm view
+ * (blind review 21 okt). Index into `segments`, or -1.
+ */
+export function segmentForWall(segments: readonly SegmentLike[], wallId: string, at?: Pt): number {
+  const holding = segments.map((seg, i) => ({ seg, i })).filter(({ seg }) => seg.walls?.some((w) => w.id === wallId));
+  if (!holding.length) return -1;
+  if (!at || holding.length === 1) return holding[0].i;
+  const dist = ({ edge: { start: a, end: b } }: SegmentLike) => {
+    const L2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
+    const t = Math.max(0, Math.min(1, ((at.x - a.x) * (b.x - a.x) + (at.y - a.y) * (b.y - a.y)) / L2));
+    return Math.hypot(at.x - (a.x + t * (b.x - a.x)), at.y - (a.y + t * (b.y - a.y)));
+  };
+  return holding.reduce((best, h) => (dist(h.seg) < dist(best.seg) ? h : best)).i;
 }

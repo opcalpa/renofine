@@ -80,3 +80,53 @@ test('a folder: the list says the base and what the floor sheet adds, the base g
   await layers.getByTestId('layers-add-sheet').click();
   await expect(page.getByTestId('underlay-picker')).toBeVisible();
 });
+
+test('two copies of one wall view sheet: one goes in as the new version, the other is grey; a sheet stopped midway waits in Lager with "Lägg in"', async ({ page }) => {
+  test.setTimeout(180000);
+  await openDemoPlanner(page, { blank: true });
+  await page.getByTestId('tool-import-drawing').click();
+  await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
+  const fs = await import('node:fs');
+  // Two wall views on one sheet (make-elevation-pdf.mjs --two), twice: Kitchen and Kitchen (1) in Jossi's folder.
+  const kitchen = fs.readFileSync('e2e/fixtures/vaggvy-kok-tva-vyer.pdf');
+  await page.getByTestId('underlay-picker-file').setInputFiles([
+    { name: 'vektorplan-grund.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync('e2e/fixtures/vektorplan-grund.pdf') },
+    { name: 'vaggvy-kok.pdf', mimeType: 'application/pdf', buffer: kitchen },
+    { name: 'vaggvy-kok (1).pdf', mimeType: 'application/pdf', buffer: kitchen },
+  ]);
+
+  const folder = page.getByTestId('folder-import-dialog');
+  const rows = folder.getByTestId('folder-import-sheet');
+  await expect(rows).toHaveCount(3, { timeout: 60000 });
+  // One copy goes in, said as a new version of the other; the other is grey with why.
+  const newer = rows.filter({ hasText: 'ny version av vaggvy-kok' });
+  await expect(newer).toHaveCount(1);
+  await expect(newer).toHaveAttribute('data-goes-in', 'true');
+  const older = rows.filter({ hasText: 'en äldre version av vaggvy-kok' });
+  await expect(older).toHaveCount(1);
+  await expect(older).toHaveAttribute('data-goes-in', 'false');
+  if (SHOTS) await folder.screenshot({ path: `${SHOTS}/A-6-mappen-ny-version-efter.png` });
+  await folder.locator('button.bg-primary').click();
+
+  // The base goes in; the wall view sheet (Blad 2 av 2) is cancelled.
+  const dialog = page.getByTestId('vector-import-dialog');
+  await expect(page.getByTestId('vector-import-name')).toContainText('Blad 1 av 2', { timeout: 30000 });
+  await expect(page.getByTestId('vector-import-suggestion')).toContainText('4 rum', { timeout: 30000 });
+  await page.getByTestId('vector-import-confirm').click();
+  await expect(page.getByTestId('vector-import-name')).toContainText('Blad 2 av 2', { timeout: 30000 });
+  await page.getByTestId('vector-import-cancel').click();
+  await expect(dialog).toBeHidden({ timeout: 15000 });
+
+  // Lager: the cancelled sheet stands as not laid in, with "Lägg in"; the base is not on that list.
+  const layers = page.getByTestId('layers-panel');
+  if (!(await layers.getByTestId('layers-list').isVisible())) await layers.getByTestId('layers-toggle').click();
+  const leftOut = layers.getByTestId('imported-drawing-left-out');
+  const notIn = leftOut.filter({ hasText: 'inte inlagt' });
+  await expect(notIn).toHaveCount(1);
+  await expect(notIn).toContainText('vaggvy-kok');
+  await expect(leftOut.filter({ hasText: 'vektorplan-grund' })).toHaveCount(0);
+  if (SHOTS) await layers.screenshot({ path: `${SHOTS}/A-7-lager-inte-inlagt-efter.png` });
+  // "Lägg in" reads the same sheet again.
+  await notIn.getByTestId('imported-drawing-lay-in').click();
+  await expect(page.getByTestId('vector-import-name')).toContainText('vaggvy-kok', { timeout: 30000 });
+});

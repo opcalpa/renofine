@@ -36,7 +36,7 @@ import { wallPages } from '../src/components/floormap/elevation/edgeRuns.ts';
 import { evaluateScale, scalesToTry, suggestScale, mmPerUnitForScale } from '../src/lib/vectorPlan/scale.ts';
 import { scalesFromText } from '../src/lib/vectorPlan/scaleText.ts';
 import { mainPlanOnly } from '../src/lib/vectorPlan/mainPlan.ts';
-import { agreement, MIN_LINES, pickBase, sortSheets } from '../src/lib/vectorPlan/sheetRole.ts';
+import { agreement, MIN_LINES, pickBase, sortSheets, titleBlockMarks } from '../src/lib/vectorPlan/sheetRole.ts';
 
 /** Wall views at the elevation scale where they stand a room high (elevationImport.ts sheetViews). */
 function sheetViewCount(lines, areas, grid) {
@@ -253,7 +253,7 @@ if (!process.argv.includes('--no-folder')) {
       return { x0: Math.min(...xs) - 30, y0: Math.min(...ys) - 30, x1: Math.max(...xs) + 30, y1: Math.max(...ys) + 30 };
     })() : null;
     reads.push({ cand: cand && result ? { ...cand, result } : null, areas, grid });
-    readings.push({ name: path.basename(file).normalize('NFC'), lines: lines.segments.length, words: words.length, views, rooms: cand?.plausibleRooms ?? 0, walls: result?.walls ?? [], floorAreas: areas.length, elSymbols: box ? readElectrical(lines, box).symbols.length : 0 });
+    readings.push({ name: path.basename(file).normalize('NFC'), lines: lines.segments.length, words: words.length, views, rooms: cand?.plausibleRooms ?? 0, walls: result?.walls ?? [], floorAreas: areas.length, titleMarks: titleBlockMarks(lines), elSymbols: box ? readElectrical(lines, box).symbols.length : 0 });
   }
   const b = pickBase(readings);
   const against = b === null ? [] : readings[b].walls;

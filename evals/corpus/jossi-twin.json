@@ -109,17 +109,17 @@
     { "sheet": "Furusundsgatan 14-WC.pdf", "at": [1224, 646], "name": "WC DD", "room": "WC", "wall": "east" }
   ],
   "folder": {
-    "_why": "Hela mappen (Ritningar/ och Ritningar/Ritningar/) sorterad som appen gör, handläst 2026-10-21: grunden är Layout (2) (Flooring och Ceiling stämmer med den till 99 %), Layout och Layout (1) är en annan version av lägenheten (stämmer bara med varandra), bänkskivan och kökssoffan är detaljblad, de två textdokumenten och den skannade sidan läggs inte in.",
+    "_why": "Hela mappen (Ritningar/ och Ritningar/Ritningar/) sorterad som appen gör, handläst 2026-10-21: grunden är Layout (2) (Flooring och Ceiling stämmer med den till 99 %), Layout och Layout (1) är en annan version av lägenheten (stämmer bara med varandra), bänkskivan och kökssoffan är detaljblad, de två textdokumenten och den skannade sidan läggs inte in. 22 okt: av Kitchen/Kitchen (1) och Bathroom/Bathroom (1) läses bara den senaste revisionen in, och det är filen UTAN (1): Bathroom har rev A–D i huvudet mot (1):s rev A, Kitchen rev A mot (1):s ingen (handläst på bladen); filtiderna och nedladdningsnumren pekar åt andra hållet.",
     "base": "Furusundsgatan 14-Layout (2).pdf",
     "floorRooms": 8,
     "elSymbols": 79,
     "sheets": {
       "Furusundsgatan 14-Flooring.pdf": "floor",
       "Furusundsgatan 14-Ceiling.pdf": "el",
-      "Furusundsgatan 14-Bathroom.pdf": "views",
-      "Furusundsgatan 14-Bathroom (1).pdf": "views",
-      "Furusundsgatan 14-Kitchen.pdf": "views",
-      "Furusundsgatan 14-Kitchen (1).pdf": "views",
+      "Furusundsgatan 14-Bathroom.pdf": "viewsNewVersion",
+      "Furusundsgatan 14-Bathroom (1).pdf": "viewsOlder",
+      "Furusundsgatan 14-Kitchen.pdf": "viewsNewVersion",
+      "Furusundsgatan 14-Kitchen (1).pdf": "viewsOlder",
       "Furusundsgatan 14-WC.pdf": "views",
       "Furusundsgatan 14-Layout.pdf": "otherVersion",
       "Furusundsgatan 14-Layout (1).pdf": "otherVersion",

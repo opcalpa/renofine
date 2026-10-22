@@ -94,6 +94,7 @@ import { ElevationFreeObjects } from './elevation/ElevationFreeObjects';
 import { freeObjectsInView } from './elevation/freeObjects';
 import { useElevationSelection } from './elevation/useElevationSelection';
 import { ElevationImportDialog } from './elevation/ElevationImportDialog';
+import { segmentForWall } from './elevation/sheetWalls';
 import { ElevationFrontJoints } from './elevation/ElevationFrontJoints';
 import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
 import { isBoundary } from './utils/wallKind';
@@ -980,13 +981,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   useEffect(() => {
     if (initialWallId && !initialIndexSet && segmentData.length > 0) {
       // Find which segment contains this wall ID
-      // A page can be backed by several walls (a run): the clicked wall may be any of them.
-      const index = segmentData.findIndex((seg) => seg.walls?.some((w) => w.id === initialWallId));
-      if (index >= 0) {
-        setCurrentSegmentIndex(index);
+      // A page can be backed by several walls (a run): the clicked wall may be any of them. One wall can
+      // back several pages (a long wall past a niche): the one nearest where the request points.
+      const index = segmentForWall(segmentData, initialWallId, initialFacing?.at);
+      if (index >= 0 || !initialFacing) {
+        if (index >= 0) setCurrentSegmentIndex(index);
+        setInitialIndexSet(true);
+        return;
       }
-      setInitialIndexSet(true);
-      return;
+      // The wall is on no page here: look the way the request points instead.
     }
     if (initialFacing && !initialIndexSet && segmentData.length > 0) {
       // Keep looking the same way as in the room you came from; with several
