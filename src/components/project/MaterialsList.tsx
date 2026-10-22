@@ -36,6 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { appLocale } from '@/lib/appLocale';
 
 
 
@@ -689,7 +690,7 @@ const MaterialsList = ({ taskId, currency }: MaterialsListProps) => {
                     {material.creator?.name || "Unknown"}
                   </td>
                   <td className="px-3 py-2.5">
-                    {new Date(material.created_at).toLocaleDateString()}
+                    {new Date(material.created_at).toLocaleDateString(appLocale())}
                   </td>
                   <td className="px-3 py-2.5">
                     <Select

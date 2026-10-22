@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
+import { appLocale } from '@/lib/appLocale';
 
 interface InvoiceData {
   id: string;
@@ -595,10 +596,10 @@ export default function ViewInvoice() {
                         {item.quantity} {item.unit}
                       </td>
                       <td className="text-right py-2.5 px-3 whitespace-nowrap tabular-nums">
-                        {item.unit_price.toLocaleString()} kr
+                        {item.unit_price.toLocaleString(appLocale())} kr
                       </td>
                       <td className="text-right py-2.5 pl-3 whitespace-nowrap tabular-nums font-medium">
-                        {item.total_price.toLocaleString()} kr
+                        {item.total_price.toLocaleString(appLocale())} kr
                       </td>
                     </tr>
                   ))}
@@ -609,34 +610,34 @@ export default function ViewInvoice() {
               <div className="ml-auto w-72 space-y-1.5 text-[13px] mb-10">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t("quotes.subtotal")}</span>
-                  <span className="tabular-nums">{subtotal.toLocaleString()} kr</span>
+                  <span className="tabular-nums">{subtotal.toLocaleString(appLocale())} kr</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{vatRowLabel(t("quotes.vat"))}</span>
-                  <span className="tabular-nums">{vat.toLocaleString()} kr</span>
+                  <span className="tabular-nums">{vat.toLocaleString(appLocale())} kr</span>
                 </div>
                 {totalRot > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>{t("quotes.rotDeduction")}</span>
-                    <span className="tabular-nums">-{totalRot.toLocaleString()} kr</span>
+                    <span className="tabular-nums">-{totalRot.toLocaleString(appLocale())} kr</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-base border-t-2 border-foreground/20 pt-2.5 mt-2">
                   <span>{t("quotes.totalToPay")}</span>
-                  <span className="tabular-nums">{totalToPay.toLocaleString()} kr</span>
+                  <span className="tabular-nums">{totalToPay.toLocaleString(appLocale())} kr</span>
                 </div>
                 {(invoice.paid_amount ?? 0) > 0 && (
                   <>
                     <div className="flex justify-between text-green-600">
                       <span>{t("invoices.paidAmount")}</span>
                       <span className="tabular-nums">
-                        -{(invoice.paid_amount ?? 0).toLocaleString()} kr
+                        -{(invoice.paid_amount ?? 0).toLocaleString(appLocale())} kr
                       </span>
                     </div>
                     <div className="flex justify-between font-bold">
                       <span>{t("invoices.remainingAmount")}</span>
                       <span className="tabular-nums">
-                        {(totalToPay - (invoice.paid_amount ?? 0)).toLocaleString()} kr
+                        {(totalToPay - (invoice.paid_amount ?? 0)).toLocaleString(appLocale())} kr
                       </span>
                     </div>
                   </>
@@ -806,7 +807,7 @@ export default function ViewInvoice() {
                     {t("quotes.totalToPay")}
                   </span>
                   <span className="font-bold">
-                    {totalToPay.toLocaleString()} kr
+                    {totalToPay.toLocaleString(appLocale())} kr
                   </span>
                 </div>
                 {(invoice.paid_amount ?? 0) > 0 && (
@@ -817,7 +818,7 @@ export default function ViewInvoice() {
                     <span className="font-bold text-amber-600">
                       {(
                         totalToPay - (invoice.paid_amount ?? 0)
-                      ).toLocaleString()}{" "}
+                      ).toLocaleString(appLocale())}{" "}
                       kr
                     </span>
                   </div>

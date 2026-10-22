@@ -24,6 +24,7 @@ import {
 } from "@/services/guestMigrationService";
 import { clearAllGuestData, exitGuestMode } from "@/services/guestStorageService";
 import type { GuestProject } from "@/types/guest.types";
+import { appLocale } from '@/lib/appLocale';
 
 interface GuestMigrationDialogProps {
   open: boolean;
@@ -169,7 +170,7 @@ export function GuestMigrationDialog({
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground mt-1">
-                  {t('common.created', 'Created')}: {new Date(project.created_at).toLocaleDateString()}
+                  {t('common.created', 'Created')}: {new Date(project.created_at).toLocaleDateString(appLocale())}
                 </p>
               </div>
             </div>

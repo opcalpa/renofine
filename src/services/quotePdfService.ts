@@ -7,6 +7,7 @@
 import { updateQuoteStatus } from "./quoteService";
 import { documentVat, vatLabel } from "@/lib/vat";
 import { capRot, DEFAULT_ROT_CAPACITY, type RotCapacity } from "@/lib/rot";
+import { pdfNumber } from '@/lib/appLocale';
 
 export interface QuotePdfQuote {
   id: string;
@@ -203,9 +204,9 @@ export async function downloadQuotePdf({
 
     doc.text(item.description || "—", 15, y, { maxWidth: 80 });
     doc.text(`${item.quantity} ${item.unit}`, 105, y, { align: "right" });
-    doc.text(`${item.unit_price.toLocaleString()} kr`, 135, y, { align: "right" });
+    doc.text(`${pdfNumber(item.unit_price)} kr`, 135, y, { align: "right" });
     doc.text(discount > 0 ? `${discount}%` : "—", 160, y, { align: "right" });
-    doc.text(`${item.total_price.toLocaleString()} kr`, 195, y, { align: "right" });
+    doc.text(`${pdfNumber(item.total_price)} kr`, 195, y, { align: "right" });
     y += 6;
 
     if (item.comment) {
@@ -224,14 +225,14 @@ export async function downloadQuotePdf({
   doc.line(15, y, 195, y);
   y += 6;
   doc.text(t("quotes.subtotal"), 15, y);
-  doc.text(`${subtotal.toLocaleString()} kr`, 195, y, { align: "right" });
+  doc.text(`${pdfNumber(subtotal)} kr`, 195, y, { align: "right" });
   y += 5;
   doc.text(vatRowLabel(t("quotes.vat")), 15, y);
-  doc.text(`${vat.toLocaleString()} kr`, 195, y, { align: "right" });
+  doc.text(`${pdfNumber(vat)} kr`, 195, y, { align: "right" });
   y += 5;
   if (totalRot > 0) {
     doc.text(t("quotes.rotDeduction"), 15, y);
-    doc.text(`-${totalRot.toLocaleString()} kr`, 195, y, { align: "right" });
+    doc.text(`-${pdfNumber(totalRot)} kr`, 195, y, { align: "right" });
     y += 5;
     // Ett tak utan forklaring flyttar bara forvirringen till kunden.
     const prevSize = doc.getFontSize();
@@ -240,7 +241,7 @@ export async function downloadQuotePdf({
       t(
         rot.isCapped ? "quotes.rotCappedNote" : "quotes.rotCapNote",
         {
-          limit: rot.totalLimit.toLocaleString(),
+          limit: pdfNumber(rot.totalLimit),
           count: rot.personCount,
           defaultValue: rot.isCapped
             ? "Cap reached: max {{limit}} kr for {{count}} person(s) this year."
@@ -255,7 +256,7 @@ export async function downloadQuotePdf({
   }
   doc.setFont("helvetica", "bold");
   doc.text(t("quotes.totalToPay"), 15, y);
-  doc.text(`${totalToPay.toLocaleString()} kr`, 195, y, { align: "right" });
+  doc.text(`${pdfNumber(totalToPay)} kr`, 195, y, { align: "right" });
 
   drawFooter();
   doc.save(`${quote.title.replace(/[^a-zåäö0-9]/gi, "_")}.pdf`);

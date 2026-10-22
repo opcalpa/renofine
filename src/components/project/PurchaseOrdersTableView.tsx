@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ColumnToggle } from "@/components/shared/ColumnToggle";
 import { ChevronDown, ShoppingCart, Trash2, Pencil, Plus, Paperclip } from "lucide-react";
 import { usePersistedPreference } from "@/hooks/usePersistedPreference";
+import { appLocale } from '@/lib/appLocale';
 
 interface PurchaseOrderRow {
   id: string;
@@ -287,12 +288,12 @@ const Row = ({
         {visibleCols.has("rooms") && <td className="px-2 py-1.5">{roomsLabel}</td>}
         {visibleCols.has("ordered_at") && (
           <td className="px-2 py-1.5 text-muted-foreground">
-            {po.ordered_at ? new Date(po.ordered_at).toLocaleDateString() : "–"}
+            {po.ordered_at ? new Date(po.ordered_at).toLocaleDateString(appLocale()) : "–"}
           </td>
         )}
         {visibleCols.has("delivered_at") && (
           <td className="px-2 py-1.5 text-muted-foreground">
-            {po.delivered_at ? new Date(po.delivered_at).toLocaleDateString() : "–"}
+            {po.delivered_at ? new Date(po.delivered_at).toLocaleDateString(appLocale()) : "–"}
           </td>
         )}
         {visibleCols.has("source") && (

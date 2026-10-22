@@ -78,6 +78,7 @@ import { ResourcePlanningView } from "@/components/project/ResourcePlanningView"
 import { useEnabledModules } from "@/hooks/useEnabledModules";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
 import { useMarket } from "@/hooks/useMarket";
+import { appLocale } from '@/lib/appLocale';
 
 interface Project {
   id: string;
@@ -847,7 +848,7 @@ const Projects = () => {
                     </span>
                   );
                 case "date":
-                  return <span className="tabular-nums text-muted-foreground">{new Date(project.created_at).toLocaleDateString()}</span>;
+                  return <span className="tabular-nums text-muted-foreground">{new Date(project.created_at).toLocaleDateString(appLocale())}</span>;
                 case "owner":
                   return (
                     <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
