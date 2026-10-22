@@ -153,25 +153,47 @@ export function plinthPrims(units: WallUnit[], wallHeightMM: number): Prim[] {
     });
 }
 
+/**
+ * Under the counter: an appliance standing on the floor no higher than a base unit (an oven or a
+ * freezer under the bench, a washer in the laundry row). The worktop runs over it as over a cabinet.
+ */
+export function isUnderCounter(u: WallUnit): boolean {
+  return u.spec?.kind === 'appliance' && !isBaseUnit(u) && u.bottomMM <= 200 && u.bottomMM + u.heightMM <= 950;
+}
+
+/** Set into the worktop at counter height (a sink, a hob): the worktop is there, cabinet under it or not. */
+const isSetIn = (u: WallUnit) => (u.spec?.kind === 'sink' || u.spec?.kind === 'hob') && u.bottomMM >= 700 && u.bottomMM <= 1000;
+
+/**
+ * The worktops over a wall's units, left to right. One row of cabinets is one worktop: an appliance
+ * under the counter and a sink or hob set into it carry it across, so the demo's 3 600 row is one
+ * 3 600 top and not 2 400 in three pieces (våg 4). A run needs at least one cabinet: a washer alone
+ * gets no worktop.
+ */
 export function worktopRuns(units: WallUnit[]): Worktop[] {
   // A cabinet told "no worktop here" carries none, and the gap it leaves breaks the run.
-  const base = units.filter((u) => isBaseUnit(u) && !u.worktop?.none).sort((a, b) => a.leftMM - b.leftMM);
-  const runs: Worktop[] = [];
-  let cur: Worktop | null = null;
-  for (const u of base) {
-    const top = u.bottomMM + u.heightMM;
+  const under = units
+    .filter((u) => !u.worktop?.none && (isBaseUnit(u) || isUnderCounter(u) || isSetIn(u)))
+    .sort((a, b) => a.leftMM - b.leftMM);
+  const runs: (Worktop & { cabinet: boolean })[] = [];
+  let cur: (Worktop & { cabinet: boolean }) | null = null;
+  for (const u of under) {
+    const setIn = isSetIn(u);
     if (cur && u.leftMM <= cur.leftMM + cur.widthMM + RUN_GAP_MM) {
       cur.widthMM = Math.max(cur.widthMM, u.leftMM + u.widthMM - cur.leftMM);
-      cur.bottomMM = Math.max(cur.bottomMM, top);
-      cur.depthMM = Math.max(cur.depthMM, u.depthMM ?? 0);
     } else {
-      cur = { leftMM: u.leftMM, widthMM: u.widthMM, bottomMM: top, depthMM: u.depthMM ?? 0, ids: [] };
+      cur = { leftMM: u.leftMM, widthMM: u.widthMM, bottomMM: 0, depthMM: 0, ids: [], cabinet: false };
       runs.push(cur);
     }
+    // A sink or a hob sits in the top: it neither holds it up nor sets its height.
+    if (setIn) continue;
+    cur.bottomMM = Math.max(cur.bottomMM, u.bottomMM + u.heightMM);
+    cur.depthMM = Math.max(cur.depthMM, u.depthMM ?? 0);
+    cur.cabinet ||= isBaseUnit(u);
     if (u.id) cur.ids.push(u.id);
     cur.spec ??= u.worktop;
   }
-  return runs;
+  return runs.filter((r) => r.cabinet).map(({ cabinet: _cabinet, ...r }) => r);
 }
 
 /** The worktop's box in wall millimetres, origin at the wall's top-left (y down). */

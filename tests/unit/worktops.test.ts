@@ -47,3 +47,34 @@ test('"ingen bänkskiva här" on one cabinet: it carries none, and the run break
   // A lone 600 told so leaves no worktop at all (Carl's undeletable bit, 15 okt).
   assert.deepEqual(worktopRuns([cab('x', 0, { worktop: { none: true } })]), []);
 });
+
+test('the demo row: one worktop over cabinets, dishwasher, sink and hob, not 2 400 in three pieces', () => {
+  // Våg 4: 3 600 of units under a 2 400 worktop. The sink and the hob sit at counter height with no
+  // cabinet drawn under them; the row is still one top, the fridge ends it.
+  const sink: WallUnit = { id: 'sink', leftMM: 1200, widthMM: 800, bottomMM: 900, heightMM: 200, depthMM: 500, spec: { kind: 'sink' } as WallUnit['spec'] };
+  const hob: WallUnit = { id: 'hob', leftMM: 2500, widthMM: 600, bottomMM: 900, heightMM: 50, depthMM: 520, spec: { kind: 'hob' } as WallUnit['spec'] };
+  const runs = worktopRuns([
+    cab('a', 100),
+    cab('dw', 700, { heightMM: 820, spec: { kind: 'appliance', code: 'dishwasher', front: 'panel' } as WallUnit['spec'] }),
+    sink,
+    cab('b', 1900),
+    hob,
+    cab('c', 3100),
+    cab('fridge', 3700, { heightMM: 1850, spec: { kind: 'appliance', code: 'fridge', front: 'tall' } as WallUnit['spec'] }),
+  ]);
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0].leftMM, 100);
+  assert.equal(runs[0].widthMM, 3600);
+  assert.equal(runs[0].bottomMM, 870, 'the sink does not lift the top');
+  assert.deepEqual(runs[0].ids, ['a', 'dw', 'b', 'c'], 'what holds it up; the sink and hob are cut-outs');
+});
+
+test('an oven or a freezer under the bench carries the worktop on; a washer alone gets none', () => {
+  const oven = cab('oven', 600, { heightMM: 600, bottomMM: 100, spec: { kind: 'appliance', code: 'oven', front: 'oven' } as WallUnit['spec'] });
+  const freezer = cab('freezer', 1200, { heightMM: 850, spec: { kind: 'appliance', code: 'freezer', front: 'tall' } as WallUnit['spec'] });
+  const [run] = worktopRuns([cab('a', 0), oven, freezer]);
+  assert.equal(run.widthMM, 1800);
+  assert.equal(run.bottomMM, 870);
+  const washer = cab('washer', 0, { heightMM: 850, spec: { kind: 'appliance', code: 'washer', front: 'drum' } as WallUnit['spec'] });
+  assert.deepEqual(worktopRuns([washer]), []);
+});
