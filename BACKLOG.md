@@ -259,6 +259,14 @@ krockar i toppraden/Visa-menyn (båda posterna behölls) och i Golv-bladets stre
 C:s för skärmen). Unit 781, typspärrhaken 231. Kort klara: `room-sheet`, `sheet-export-with-title-block`,
 `plan-versions-and-revision-clouds`; `takeoff-from-the-drawing` delvis (steg 3 kvar). **Nivå 5 "det som kommer ut" är
 levererad i första form.** Kvar att koppla: exportens revisionsrad läser `revisionRows`, molnen på exportbladet.
+**Våg 5, städvågen, klar 22 okt morgon (tre agenter):** A exportens revisionsrad ur versionerna, molnen på bladet, 1:25 och
+tvåsidigt rumsblad, mappens småfel (ny version av samma blad, "inte inlagt" i Lager, Öppna den) · B nattens
+ritverktygs- och 3D-fynd med rotorsaker (måttet som bytte sida vid uttag, sneda väggen vid drag, mellanväggen låst till
+normalen, fasen Nytt i väggvyn, 3D-kameran, bänkskivan över vitvaror, trappan över taket) · C panelerna över canvasen,
+Renaida-bubblan, namnet sparas, gästens "Min ritning", rumstypen gissas inte, artikellistan i Mängder med firmans priser
+(takeoff-kortet KLART). Unit 831, typspärrhaken 231. Alla fem nivåer i planen är därmed levererade i första form; öppna
+frågor till Carl står i varje korts sista stycke. **Nästa:** Carl granskar bilderna och svarar på frågorna; Coworks
+regressionsmanus (uppdrag-4) på det nya läget; en egen test-DB för e2e (lasten 22 okt).
 
 ---
 id: e2e-red-before-2026-10-21

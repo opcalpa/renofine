@@ -79,7 +79,12 @@ tvättställ i kommoden, våtrummets form i 3D · nybörjarens väg in (gästen 
 
 **Våg 4 (klar 22 okt natt, autonomt):** rumsbladet · export A3/A4 i skala med ritningshuvud + kaplistan som blad · planversioner
 med revisionsmoln · mängdning per punkt för el/VVS + hela planens mängder + offertens objektrader. "Det som kommer ut" finns i
-första form; kvar: exportens revisionsrad kopplad till versionerna, molnen på bladet, artikellistan i Mängder (prislistan finns).
+första form.
+
+**Våg 5, städvågen (klar 22 okt morgon, autonomt):** revisionsraden och molnen på exportbladet, 1:25/två sidor · nattens
+ritverktygs- och 3D-fynd lagade vid roten · panelerna över ritytan, gästens "Min ritning", artikellistan med firmans priser.
+**Alla fem nivåer levererade i första form.** Nästa: Carls granskning av bilderna och de öppna frågorna i korten, Coworks
+regressionsmanus på det nya läget, en egen test-databas för e2e (Supabase-instansen föll av lasten natten 22 okt).
 
 ## Carls beslut 21 okt kväll (på de fem frågorna)
 
