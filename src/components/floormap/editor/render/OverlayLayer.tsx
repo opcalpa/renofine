@@ -14,6 +14,7 @@ import { formatWorldAsMm } from '../core/units';
 import { useFloorMapStore } from '../../store';
 import { shapeOutline } from '../geometry/outline';
 import { hoverOutline } from '../tools/hoverTarget';
+import { useImportDock } from '../review/dockState';
 
 /** A finished measure-tool distance: line, end ticks, centered mm badge. */
 const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> = ({ m, px }) => {
@@ -216,6 +217,9 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
     return ids.map((id) => shapes.find((sh) => sh.id === id)).filter(Boolean).map((sh) => shapeOutline(sh!)).filter((o) => o && o.length >= 2) as { x: number; y: number }[][];
   }, [questionTarget, questionAlso, shapes]);
 
+  // A new version's difference in hand: where rev B puts it, dashed over the plan (import-review-dock).
+  const diffGhost = useImportDock((s) => s.ghost);
+
   // Hover: the hovered wall/object, unless it is already selected (its own outline shows then).
   const hoverId = useEditorUiStore((s) => s.hoverShapeId);
   const hoverPool = useFloorMapStore((s) => (hoverId ? s.shapes : NO_SHAPES));
@@ -234,6 +238,19 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
 
   return (
     <>
+      {diffGhost?.map((g, i) => (
+        <Line
+          key={`diff-ghost-${i}`}
+          points={g.points.flatMap((p) => [p.x, p.y])}
+          closed={g.closed}
+          stroke="#dc2626"
+          strokeWidth={px(2)}
+          dash={[px(7), px(4)]}
+          listening={false}
+          perfectDrawEnabled={false}
+          name="import-diff-ghost"
+        />
+      ))}
       {/* Hover: one hairline in the selection's blue, nothing filled. */}
       {hoverPoints && !marquee && (
         <Line

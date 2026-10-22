@@ -39,8 +39,8 @@ export function LengthChoice({
     </label>
   );
   return (
-    <div className="space-y-2 border-t pt-3" data-testid="elevation-length-question">
-      <p className="text-sm font-medium">{words.question}</p>
+    <div className="space-y-2" data-testid="elevation-length-question">
+      <p className="sr-only">{words.question}</p>
       <RadioGroup value={answer} onValueChange={(v) => onAnswer(v as LengthAnswer)} className="gap-1">
         {option('view', words.view)}
         {option('plan', words.plan)}
@@ -65,6 +65,29 @@ export function LengthChoice({
         {option('skip', words.skip)}
       </RadioGroup>
       {answer === question.preferred && <p className="text-xs text-muted-foreground">{words.why}</p>}
+      {/* Kontroll på plats, avskalad: where to measure and what the two say, never a form (Carl 22 okt). */}
+      <div className="rounded-md bg-gray-50 px-3 py-2 text-xs leading-snug text-gray-700" data-testid="elevation-length-check">
+        <p>
+          {t('elevationImport.checkYourself', 'Så kollar du själv: mät väggen från hörn till hörn vid golvet, utan list. Vyn säger {{view}}, planen {{plan}}: skiljer {{off}} mm.', {
+            view: mmText(question.view),
+            plan: mmText(question.plan),
+            off: mmText(Math.abs(question.view - question.plan)),
+          })}
+        </p>
+        {answer !== 'type' && (
+          <button
+            type="button"
+            className="mt-1 font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:decoration-gray-900"
+            onClick={() => {
+              onTyped('');
+              onAnswer('type');
+            }}
+            data-testid="elevation-length-measured"
+          >
+            {t('elevationImport.typeMeasured', 'Skriv in det jag mätte')}
+          </button>
+        )}
+      </div>
       <p className="text-xs text-muted-foreground" data-testid="elevation-length-effect">
         {becomes !== null
           ? t('elevationImport.lengthWillChange', 'Väggen blir {{mm}} mm lång och rummen intill följer med. Skåpen läggs där väggvyn ritar dem.', { mm: mmText(becomes) })

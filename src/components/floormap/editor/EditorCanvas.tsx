@@ -37,6 +37,7 @@ import { CalibrationEditor } from './CalibrationEditor';
 import { TraceLayerPanel } from './TraceLayerPanel';
 import { ImportStagesPanel } from './ImportStagesPanel';
 import { ImportQuestionsPanel } from './ImportQuestionsPanel';
+import { WallViewsDock } from './ElevationSheetChoice';
 import { TextEditor } from './TextEditor';
 import { RoomNamingController } from './RoomNamingController';
 import { WallsLayer } from './render/WallsLayer';
@@ -720,6 +721,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       {!isReadOnly && <TraceLayerPanel />}
       {!isReadOnly && <ImportStagesPanel />}
       {!isReadOnly && <ImportQuestionsPanel />}
+      {!isReadOnly && <WallViewsDock />}
       {!isReadOnly && <TextEditor />}
       <RoomNamingController isReadOnly={isReadOnly} isDemo={isDemo} />
       <Stage

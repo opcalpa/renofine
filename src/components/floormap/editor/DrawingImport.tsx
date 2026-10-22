@@ -36,6 +36,7 @@ import { analytics, AnalyticsEvents } from '@/lib/analytics';
 import { VectorImportDialog, type DrawingSource } from './VectorImportDialog';
 import { homeEvent, isPlannerHome } from './sync/plannerHomeEvents';
 import { PictureSuggestion } from './PictureSuggestion';
+import { useImportDock } from './review/dockState';
 import { readImageAsPicture, type PictureCandidate } from './pictureImport';
 
 interface Props {
@@ -148,7 +149,9 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
   const onPlan = inPlanView && !wallViewAsked;
   const nextOfFolder = useDrawingHandoff((s) => !!s.queue[0]?.folder);
   const busy = useRef(false);
-  const idle = !open && !pendingPages && !source && !layer && !folder && (!nextOfFolder || (!staging && onPlan));
+  // A sheet of wall views is worked through in the dock, also in the wall view: the next sheet waits for "Fortsätt importen".
+  const wallRun = useImportDock((s) => s.run !== null);
+  const idle = !open && !pendingPages && !source && !layer && !folder && !wallRun && (!nextOfFolder || (!staging && onPlan));
   useEffect(() => {
     if (!idle || busy.current || queued === 0) return;
     const next = useDrawingHandoff.getState().take();
@@ -209,6 +212,8 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     rememberLeftOut([...reading.sheets.filter((s) => !s.goesIn).map((s) => ({ name: s.name, why: s.why, what: sheetWhat(t, s, reading.baseRooms) })), ...notYet]);
   };
   const closeFolder = useCallback(() => useDrawingHandoff.getState().closeFolder(), []);
+  // Stable: the reader restarts its reading when this changes, and the camera now moves while it is open.
+  const closeSource = useCallback(() => setSource(null), []);
 
   return (
     <>
@@ -243,7 +248,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
         }}
         onCancel={() => setPendingPages(null)}
       />
-      <VectorImportDialog projectId={projectId} source={source} viewCenter={center} onClose={() => setSource(null)} onReopen={setSource} />
+      <VectorImportDialog projectId={projectId} source={source} viewCenter={center} onClose={closeSource} onReopen={setSource} />
       <LayerNextSteps layer={layer} original={original} onClose={() => setLayer(null)} viewCenter={center} />
     </>
   );
