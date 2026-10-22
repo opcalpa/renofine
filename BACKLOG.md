@@ -564,6 +564,14 @@ Renaida-bubblan, namnet sparas, gästens "Min ritning", rumstypen gissas inte, a
 (takeoff-kortet KLART). Unit 831, typspärrhaken 231. Alla fem nivåer i planen är därmed levererade i första form; öppna
 frågor till Carl står i varje korts sista stycke. **Nästa:** Carl granskar bilderna och svarar på frågorna; Coworks
 regressionsmanus (uppdrag-4) på det nya läget; en egen test-DB för e2e (lasten 22 okt).
+**Våg 6 klar 22 okt fm (A demot skriver inte + språket · B Rivs per del + arbetarvyn · C varv 4:s blockerare), pushad 014b12ea,
+CF grön 11:14. Regressionsvarv 4 (Code mot prod): 9/17, kort `planner-regression-round-4-2026-10-22`; uppdrag 5 köat till Cowork.
+Våg 7, designvågen (Carls fynd 22 okt fm), klar 22 okt em:** D1 ritytan (blad/bord/rutnät-tokens, tomt läge, Ta bort allt-frågan,
+dämpade rumstoner, Carl dömde bilderna) · D2 importens granskning som vänsterdockad panel, en skillnad i taget, kön synlig,
+kontroll på plats · D3 Lager som hemmets träd till vänster med detaljerna till höger och "Hör till"-raden. Fyra krockar lösta
+(`--rf-dock-w` + `--rf-left-w` summeras; dolt golv + tvättad färg). Två riktiga fel ur testerna lagade i appen (dubbelklick på
+rummets kant valde väggen under när dockan ramade in rummet). Unit 884. Nästa: Cowork varv 5, Carls svar på kortens öppna frågor,
+`import-overlapping-rooms-and-area-2026-10-22`, test-DB.
 
 ---
 id: e2e-red-before-2026-10-21
