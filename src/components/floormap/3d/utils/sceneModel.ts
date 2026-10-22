@@ -145,6 +145,29 @@ export function walkStartPoint(target: Point, rooms: FloorMapShape[]): Point | n
   return insidePolygon(centroid, room) ? centroid : insidePolygon(target, room) ? target : room[0];
 }
 
+/**
+ * The room "Gå runt" starts in: the room you selected, or the one the selected thing stands in,
+ * else the plan's first room. Not the room the orbit camera happened to look at: after the
+ * framing that was the middle of the plan, so walking always began in the living room (våg 4).
+ */
+export function walkRoomOf(
+  selectedIds: string[],
+  rooms: FloorMapShape[],
+  things: { id: string; x: number; y: number }[],
+): FloorMapShape | null {
+  for (const id of selectedIds) {
+    const room = rooms.find((r) => r.id === id);
+    if (room) return room;
+    const thing = things.find((t) => t.id === id);
+    const inRoom = thing && rooms.find((r) => {
+      const pts = polygonPoints(r);
+      return !!pts && insidePolygon(thing, pts);
+    });
+    if (inRoom) return inRoom;
+  }
+  return rooms.find((r) => polygonPoints(r)) ?? null;
+}
+
 function insidePolygon(pt: Point, poly: Point[]): boolean {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

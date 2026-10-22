@@ -40,12 +40,13 @@ import { gripPoints } from './utils/objectGrips';
 import { ObjectMenu3D } from './ObjectMenu3D';
 import { getWallGraph } from '../editor/geometry/wallGraph';
 import { bendCornersInMm, wallBends, type WallBend } from './utils/wallBends';
+import { withBendPartners } from './utils/cutaway';
 import { wallFacingView, wallsBetween } from './utils/wallView';
 import { fadedFloor, look3d } from './utils/phase3d';
 import { usePlanPhasing } from '../editor/phaseState';
 import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
-import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkStartPoint } from './utils/sceneModel';
+import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkRoomOf, walkStartPoint } from './utils/sceneModel';
 import { isStairSpec, stairLayout, stairRail, stairSolids } from '../objectLibrary/grammar/stairRules';
 
 interface ThreeDFloorPlanProps {
@@ -89,6 +90,8 @@ interface SceneContentProps {
 
 /** A click on one of several selected waits this long for a second click before it selects only that one. */
 const COLLAPSE_DELAY_MS = 300;
+/** A second click on a wall within this, ms, is a double-click: it puts the selection back. */
+const DOUBLE_CLICK_MS = 500;
 
 function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, showCeiling }: SceneContentProps) {
   const { t } = useTranslation();
@@ -96,6 +99,8 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   const { selectedShapeId, selectShape } = useSelectionSync();
   const selectedIds = useFloorMapStore((s) => s.selectedShapeIds);
   const startDrag = useObjectDrag(readOnly);
+  /** What was selected before a wall's click, so the double-click that follows can put it back. */
+  const wallClick = useRef<{ before: string[]; at: number } | null>(null);
   const collapse = useRef<number | null>(null);
   const cancelCollapse = () => {
     if (collapse.current !== null) window.clearTimeout(collapse.current);
@@ -179,15 +184,15 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
     () => JSON.stringify(bendCornersInMm(getWallGraph(shapes, planId), pixelsPerMm || 0.1)),
     [shapes, planId, pixelsPerMm]
   );
+  const corners = useMemo(() => JSON.parse(cornersKey) as ReturnType<typeof bendCornersInMm>, [cornersKey]);
   const bends = useMemo(() => {
-    const corners = JSON.parse(cornersKey) as ReturnType<typeof bendCornersInMm>;
     if (!corners.length) return new Map<string, WallBend[]>();
     const lines = walls.flatMap((w) => {
       const c = w.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
       return typeof c?.x1 === 'number' ? [{ id: w.id, x1: c.x1, y1: c.y1!, x2: c.x2!, y2: c.y2!, thickness: w.thicknessMM || 150 }] : [];
     });
     return wallBends(lines, corners);
-  }, [cornersKey, walls]);
+  }, [corners, walls]);
   const wallRenderData = useMemo(
     () => buildWallRenderData(walls, rooms, resolvedOpenings, bends),
     [walls, rooms, resolvedOpenings, bends]
@@ -220,7 +225,9 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   const targetRef = useRef(new THREE.Vector3());
   // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per switch into walk mode
   const walkStart = useMemo(() => {
-    const p = walkStartPoint({ x: targetRef.current.x, y: targetRef.current.z }, walkRoom ? [walkRoom] : rooms);
+    const things = objects.map((o) => ({ id: o.id, x: o.centerX, y: o.centerY }));
+    const room = walkRoom ?? walkRoomOf(useFloorMapStore.getState().selectedShapeIds, rooms, things);
+    const p = walkStartPoint({ x: targetRef.current.x, y: targetRef.current.z }, room ? [room] : rooms);
     return p ? { x: p.x, z: p.y } : { x: targetRef.current.x, z: targetRef.current.z };
   }, [mode, walkRoom?.id]);
   // Walls between the orbit camera and its target are drawn cut down.
@@ -234,7 +241,10 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
     });
     return wallsBetween(wallView.from, wallView.at, lines, focusWall.id);
   }, [wallView, focusWall, walls, mode]);
-  const cut = useMemo(() => (viewCut.length ? new Set([...sightCut, ...viewCut]) : sightCut), [sightCut, viewCut]);
+  const cut = useMemo(
+    () => withBendPartners(viewCut.length ? new Set([...sightCut, ...viewCut]) : sightCut, corners),
+    [sightCut, viewCut, corners]
+  );
 
   // Dev-only: what the scene drew, for e2e (a screenshot cannot say which wall is cut).
   const camera = useThree((st) => st.camera);
@@ -367,10 +377,16 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           isSelected={wall.id === selectedShapeId}
           cut={cut.has(wall.id)}
           demolish={phaseOf(wall.id) === 'demolish'}
-          onClick={() => selectShape(wall.id)}
-          onDoubleClick={() => {
+          onClick={() => {
+            wallClick.current = { before: useFloorMapStore.getState().selectedShapeIds, at: performance.now() };
             selectShape(wall.id);
-            useEditorUiStore.getState().setWallDetailsId(wall.id);
+          }}
+          // A double-click centres the view there (CameraControls) and leaves the selection as it was
+          // before its first click: looking closer is not picking the wall (våg 4).
+          onDoubleClick={() => {
+            const prior = wallClick.current;
+            if (prior && performance.now() - prior.at < DOUBLE_CLICK_MS) useFloorMapStore.getState().setSelectedShapeIds(prior.before);
+            wallClick.current = null;
           }}
         />
       ))}
@@ -409,6 +425,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           ceilingMM={bounds?.maxY ?? DEFAULT_WALL_HEIGHT_MM}
           isSelected={selectedIds.includes(obj.id)}
           look={look3d(phasing, phaseOf(obj.id))}
+          ceilingHidden={mode !== 'walk' && !showCeiling}
           onPointerDown={(e) => startDrag(e, obj.id)}
           onClick={(adding) => clickObject(obj.id, adding)}
           onDoubleClick={() => openObject(obj.id)}

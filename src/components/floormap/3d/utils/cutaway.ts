@@ -127,3 +127,26 @@ function wallsThrough(camera: P3, target: P3, walls: FloorMapShape[], until: num
   }
   return out;
 }
+
+/**
+ * A rounded corner is one bend in two walls' halves: when one of them is cut down, the other goes
+ * down with it, or the section splits the bend in a tall half and a stub (våg 4).
+ */
+export function withBendPartners(cut: Set<string>, corners: { ends: { wallId: string }[] }[]): Set<string> {
+  if (cut.size === 0 || corners.length === 0) return cut;
+  const out = new Set(cut);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const corner of corners) {
+      if (!corner.ends.some((e) => out.has(e.wallId))) continue;
+      for (const e of corner.ends) {
+        if (!out.has(e.wallId)) {
+          out.add(e.wallId);
+          grew = true;
+        }
+      }
+    }
+  }
+  return out.size === cut.size ? cut : out;
+}

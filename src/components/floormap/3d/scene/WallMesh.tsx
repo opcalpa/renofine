@@ -137,13 +137,16 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
       position={[centerX, 0, centerZ]}
       rotation={[0, -angle, 0]}
       userData={{ wallId: wall.id }}
+      // A wall in front catches the press as it catches the click: a cabinet behind it is not grabbed
+      // and dragged (våg 4). The camera's own drag listens on the canvas and still turns.
+      onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
         if (!wasDrag(e)) onClick?.();
       }}
+      // Not prevented: the camera centres on the spot, as a double-click does everywhere in 3D.
       onDoubleClick={(e) => {
         e.stopPropagation();
-        e.nativeEvent.preventDefault();
         onDoubleClick?.();
       }}
     >

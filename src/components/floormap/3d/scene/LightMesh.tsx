@@ -9,6 +9,7 @@
  */
 
 import type { ReactNode } from 'react';
+import { DoubleSide } from 'three';
 import { Edges } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
 import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
@@ -18,12 +19,16 @@ import type { LightForm } from '../../objectLibrary/grammar/types';
 const SELECTED_INK = '#2563eb';
 /** The lit face of a lens or shade: paper, glowing a little so it reads as a light. */
 const GLOW = '#fff6dc';
+/** A recessed light's ring while the ceiling is hidden: the plan's grey, not the ink, so it reads as a mark. */
+const CEILING_MARK = '#9ca3af';
 
 interface Props {
   object: SceneObject;
   form: LightForm;
   ceilingMM: number;
   isSelected?: boolean;
+  /** The ceiling is not drawn: a recessed light would be a disc floating in the air. */
+  ceilingHidden?: boolean;
   /** Pointer handlers and shadows from ObjectMesh, shared with every object. */
   common: Record<string, unknown>;
 }
@@ -38,7 +43,7 @@ function Part({ children, position, glow, ink }: { children: ReactNode; position
   );
 }
 
-export function LightMesh({ object, form, ceilingMM, isSelected, common }: Props) {
+export function LightMesh({ object, form, ceilingMM, isSelected, ceilingHidden, common }: Props) {
   const { centerX, centerY, width: w, depth: d, height: h, bottom, rotationDeg } = object;
   const ink = isSelected ? SELECTED_INK : OBJECT_STYLE.ink;
   const r = Math.min(w, d) / 2;
@@ -72,7 +77,20 @@ export function LightMesh({ object, form, ceilingMM, isSelected, common }: Props
   }
 
   const parts: ReactNode[] = [];
-  if (form === 'downlight') {
+  if (form === 'downlight' && ceilingHidden) {
+    // No ceiling to sit in: a flat toned ring on the ceiling's line, as the plan's ceiling sheet marks
+    // it, instead of a white disc hanging in the air (våg 4). Seen from below it is the same ring.
+    parts.push(
+      <mesh key="mark" rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}>
+        <ringGeometry args={[r * 0.55, r, 32]} />
+        <meshBasicMaterial color={isSelected ? SELECTED_INK : CEILING_MARK} side={DoubleSide} />
+      </mesh>,
+      <mesh key="lens" rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}>
+        <circleGeometry args={[r * 0.55, 32]} />
+        <meshBasicMaterial color={GLOW} side={DoubleSide} />
+      </mesh>,
+    );
+  } else if (form === 'downlight') {
     // Recessed: only the trim and the lens show, flush under the ceiling.
     parts.push(
       <Part key="trim" position={[0, -4, 0]} ink={ink}>

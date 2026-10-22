@@ -46,6 +46,8 @@ interface ObjectMeshProps {
   onContextMenu?: (clientX: number, clientY: number) => void;
   /** Fasning: grey when it stays, a ghost when it is torn out. */
   look?: Look3d;
+  /** The ceiling is not drawn (orbit with Visa tak off): a recessed light is a mark on its line. */
+  ceilingHidden?: boolean;
 }
 
 /** How far a plinth stands back from the front, mm: the toe space under a kitchen's fronts. */
@@ -243,7 +245,7 @@ function useSlabFaces(object: SceneObject, tint: string): { box: (THREE.Texture 
   return { box: bounds ? [] : [end, end, top, top, front, front], caps: bounds ? top : null };
 }
 
-export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu, look = 'plain' }: ObjectMeshProps) {
+export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, ceilingMM, onPointerDown, onContextMenu, look = 'plain', ceilingHidden = false }: ObjectMeshProps) {
   // What stays is grey while fasning is shown: the front, the top and the plinth in one tone.
   const object = look === 'muted' ? { ...drawn, color: EXISTING_TONE_3D } : drawn;
   const ghost = ghostMaterial(look === 'demolish');
@@ -333,7 +335,7 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
     );
   }
   if (object.spec?.kind === 'light') {
-    return <LightMesh object={object} form={object.spec.form} ceilingMM={object.ceilingMM ?? ceilingMM ?? object.bottom} isSelected={isSelected} common={common} />;
+    return <LightMesh object={object} form={object.spec.form} ceilingMM={object.ceilingMM ?? ceilingMM ?? object.bottom} isSelected={isSelected} ceilingHidden={ceilingHidden} common={common} />;
   }
   if (stair) {
     return (
