@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Las paredes",
+    "toward": "Pared hacia {{room}}",
+    "outer": "Pared de {{length}} m sin habitación detrás",
+    "band": "{{material}} hasta {{height}} mm",
+    "paintAbove": "pintado por encima {{paint}}",
+    "paint": "pintado {{paint}}",
+    "material": {
+      "tile": "azulejos",
+      "mosaic": "mosaico",
+      "stone": "piedra natural",
+      "panel": "panel",
+      "concrete": "hormigón"
+    }
+  },
   "landingV2": {
     "hero": {
       "pill": "Conoce a Renaida — tu colega con IA",

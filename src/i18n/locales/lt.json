@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Sienos",
+    "toward": "Siena prie patalpos {{room}}",
+    "outer": "Siena {{length}} m, už jos nėra patalpos",
+    "band": "{{material}} iki {{height}} mm",
+    "paintAbove": "aukščiau dažyta {{paint}}",
+    "paint": "dažyta {{paint}}",
+    "material": {
+      "tile": "plytelės",
+      "mosaic": "mozaika",
+      "stone": "natūralus akmuo",
+      "panel": "dailylentės",
+      "concrete": "betonas"
+    }
+  },
   "common": {
     "signIn": "Prisijungti",
     "signOut": "Atsijungti",

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RoomInstructionCard } from "./RoomInstructionCard";
-import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
+import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
 import type { RoomInstruction, FloorPlanShape } from "./types";
 
 interface SwipeableRoomInstructionsProps {
@@ -13,6 +13,7 @@ interface SwipeableRoomInstructionsProps {
   wallObjects?: WallObject[];
   wallSurfaces?: WallSurface[];
   wallNotes?: WallNote[];
+  wallFinishes?: WallFinish[];
   /** Worker token — enables "ask a question" on tapped objects (W3). */
   token?: string;
   canToggleChecklist?: boolean;
@@ -28,6 +29,7 @@ export function SwipeableRoomInstructions({
   wallObjects,
   wallSurfaces,
   wallNotes,
+  wallFinishes,
   token,
   canToggleChecklist,
   canUploadPhotos,
@@ -134,6 +136,7 @@ export function SwipeableRoomInstructions({
               wallObjects={wallObjects}
               wallSurfaces={wallSurfaces}
               wallNotes={wallNotes}
+              wallFinishes={wallFinishes}
               token={token}
               canToggleChecklist={canToggleChecklist}
               canUploadPhotos={canUploadPhotos}

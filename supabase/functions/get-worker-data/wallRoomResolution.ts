@@ -146,3 +146,108 @@ export function extractWallInstructions(
   }
   return { wallSurfaces, wallNotes };
 }
+
+/**
+ * One face of a wall as the worker reads it in the room's instructions (BACKLOG
+ * surfaces-and-objects-in-all-three-views): "Vägg mot Kök: kakel till 2 050 mm,
+ * ovanför målat NCS S 0502-Y". Structured, not text, so the worker's screen
+ * words it in the worker's language.
+ */
+export type WallFinishLine = {
+  wallId: string;
+  /** The assigned room this face looks into. */
+  roomId: string;
+  /** The room on the wall's other side, by name; null for an outer wall or an unnamed room. */
+  otherRoomName: string | null;
+  lengthMM: number;
+  band: { material: string; heightMM: number } | null;
+  /** Code, make and product of the paint ("NCS S 0502-Y · Alcro Bestå"); null when only a colour swatch was picked. */
+  paint: string | null;
+};
+
+const BAND_MATERIALS = ["tile", "mosaic", "stone", "panel", "concrete"];
+
+function paintText(p: unknown): string | null {
+  if (!p || typeof p !== "object") return null;
+  const r = p as Record<string, unknown>;
+  const s = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  const make = [s(r.brand), s(r.product)].filter(Boolean).join(" ");
+  const parts = [s(r.code), make || null].filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
+}
+
+function polyArea(pts: Point[]): number {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    a += p.x * q.y - q.x * p.y;
+  }
+  return Math.abs(a / 2);
+}
+
+/**
+ * Each finished face of each wall (`shape_data.sides.front|back`: the lower band
+ * and the paint) that looks into an assigned room. A face is matched to the
+ * smallest room a point just off it falls in, as the planner's wall details do;
+ * front is the side the wall's normal (-dy, dx) points to. A wall marked to be
+ * torn out gets no finish.
+ */
+export function extractWallSideFinishes(
+  wallShapes: ShapeRow[],
+  roomPolys: (RoomPoly & { name?: string | null })[],
+  assignedRoomIds: string[],
+  mmPerWorld = 10
+): WallFinishLine[] {
+  const rooms = roomPolys
+    .filter((r) => r.points.length >= 3)
+    .map((r) => ({ ...r, area: polyArea(r.points) }));
+  const out: WallFinishLine[] = [];
+  for (const s of wallShapes) {
+    if (s.shape_type !== "wall") continue;
+    const sd = (s.shape_data || {}) as Record<string, unknown>;
+    const sides = sd.sides as Record<string, Record<string, unknown> | undefined> | undefined;
+    if (!sides) continue;
+    if ((sd.metadata as Record<string, unknown> | undefined)?.phase === "demolish") continue;
+    const c = (sd.coordinates || {}) as Record<string, number>;
+    if (typeof c.x1 !== "number") continue;
+    const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+    if (!L) continue;
+    const ux = (c.x2 - c.x1) / L, uy = (c.y2 - c.y1) / L;
+    const thickness = typeof sd.thicknessMM === "number" ? sd.thicknessMM : 100;
+    const offset = (thickness / 2 + 100) / mmPerWorld;
+    const roomOn = (sign: number) => {
+      const probes = [0.25, 0.5, 0.75].map((t) => ({
+        x: c.x1 + ux * L * t - uy * offset * sign,
+        y: c.y1 + uy * L * t + ux * offset * sign,
+      }));
+      let best: (typeof rooms)[number] | null = null;
+      for (const r of rooms) {
+        if (best && r.area >= best.area) continue;
+        if (probes.some((p) => pointInPoly(p, r.points))) best = r;
+      }
+      return best;
+    };
+    const front = roomOn(1), back = roomOn(-1);
+    const faces = [["front", front, back], ["back", back, front]] as const;
+    for (const [key, room, other] of faces) {
+      const face = sides[key];
+      if (!face || !room?.roomId || !assignedRoomIds.includes(room.roomId)) continue;
+      const lower = face.lower as Record<string, unknown> | null | undefined;
+      const band =
+        lower && typeof lower.material === "string" && BAND_MATERIALS.includes(lower.material) && typeof lower.heightMM === "number"
+          ? { material: lower.material, heightMM: Math.round(lower.heightMM) }
+          : null;
+      const paint = paintText(face.paint);
+      if (!band && !paint) continue;
+      out.push({
+        wallId: s.id,
+        roomId: room.roomId,
+        otherRoomName: other && other.roomId !== room.roomId && other.name ? String(other.name) : null,
+        lengthMM: Math.round(L * mmPerWorld),
+        band,
+        paint,
+      });
+    }
+  }
+  return out;
+}

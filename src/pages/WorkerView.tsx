@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { WorkerTaskCard, type WorkerTask } from "@/components/worker/WorkerTaskCard";
-import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
+import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
 import { SwipeableRoomInstructions, groupWorkerTasksByRoom } from "@/components/room-instructions";
 import { WorkerPurchaseRequestDialog } from "@/components/worker/WorkerPurchaseRequestDialog";
 import { WorkerComposer } from "@/components/worker/WorkerComposer";
@@ -60,6 +60,7 @@ interface WorkerViewData {
   wallObjects?: WallObject[];
   wallSurfaces?: WallSurface[];
   wallNotes?: WallNote[];
+  wallFinishes?: WallFinish[];
   myHours?: MyHoursEntry[];
 }
 
@@ -510,6 +511,7 @@ export default function WorkerView() {
             wallObjects={data.wallObjects}
             wallSurfaces={data.wallSurfaces}
             wallNotes={data.wallNotes}
+            wallFinishes={data.wallFinishes}
             token={token!}
             canToggleChecklist={data.canToggleChecklist}
             canUploadPhotos={data.canUploadPhotos}
@@ -534,6 +536,7 @@ export default function WorkerView() {
               wallObjects={data.wallObjects}
               wallSurfaces={data.wallSurfaces}
               wallNotes={data.wallNotes}
+              wallFinishes={data.wallFinishes}
               canCreatePurchases={data.canCreatePurchases !== false}
               onTaskUpdate={handleTaskUpdate}
               onReload={() => void loadWorkerData()}

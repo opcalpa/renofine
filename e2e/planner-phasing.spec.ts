@@ -169,3 +169,74 @@ test('fasning utan panel: Rivs i väggens högerklick och i dess verktygsrad, be
   await page.keyboard.press('Escape');
   await canvasShot(page, 'C-5-fasning-efter.png');
 });
+
+test('fasning på en del av en lång vägg: högerklick river bara kökets bit, väggen delas, ett ångra-steg', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = await center(page);
+  // 6 × 3 m: Badrum to the left, Kök to the right, one top wall along both.
+  await page.evaluate((c) => {
+    const ex = window.__rfEditorDebug!.execute;
+    ex('wall.draw', {
+      points: [{ x: c.x - 300, y: c.y - 150 }, { x: c.x + 300, y: c.y - 150 }, { x: c.x + 300, y: c.y + 150 }, { x: c.x - 300, y: c.y + 150 }, { x: c.x - 300, y: c.y - 150 }],
+    });
+    ex('wall.draw', { points: [{ x: c.x - 50, y: c.y - 150 }, { x: c.x - 50, y: c.y + 150 }] });
+  }, c);
+  await expect
+    .poll(() => page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room').length))
+    .toBe(2);
+  await page.evaluate(() => {
+    const rooms = window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room');
+    const midX = (r: (typeof rooms)[number]) => {
+      const pts = (r.coordinates as { points: { x: number }[] }).points;
+      return pts.reduce((a, p) => a + p.x, 0) / pts.length;
+    };
+    const [left, right] = [...rooms].sort((a, b) => midX(a) - midX(b));
+    window.__rfEditorDebug!.execute('shape.update', { id: left.id, updates: { name: 'Badrum' } });
+    window.__rfEditorDebug!.execute('shape.update', { id: right.id, updates: { name: 'Kök' } });
+  });
+  expect(await wallIds(page)).toHaveLength(5);
+  await page.keyboard.press('Escape');
+  await canvasShot(page, 'B-1-del-av-vagg-fore.png');
+
+  const tops = () =>
+    page.evaluate((y) => {
+      const walls = window.__rfEditorDebug!.getShapes().filter((s) => {
+        const co = s.coordinates as { y1?: number; y2?: number };
+        return s.type === 'wall' && Math.abs((co.y1 ?? 0) - y) < 0.5 && Math.abs((co.y2 ?? 0) - y) < 0.5;
+      });
+      return walls
+        .map((w) => ({ x1: Math.min((w.coordinates as { x1: number }).x1, (w.coordinates as { x2: number }).x2), phase: (w.metadata as { phase?: string }).phase ?? 'existing' }))
+        .sort((a, b) => a.x1 - b.x1)
+        .map((w) => w.phase);
+    }, c.y - 150);
+
+  // Right-click the top wall from inside the kitchen: the menu offers the kitchen's piece by name.
+  const kitchenTop = await toPage(page, c.x + 150, c.y - 148);
+  await page.mouse.click(kitchenTop.x, kitchenTop.y, { button: 'right' });
+  const row = page.getByTestId('context-phase-demolish-part');
+  await expect(row).toHaveText('Rivs: bara biten mot Kök (väggen delas)');
+  await expect(page.getByTestId('context-phase-demolish')).toHaveText('Rivs: hela väggen, ritas streckad');
+  if (SHOTS) await page.getByTestId('editor-context-menu').screenshot({ path: `${SHOTS}/B-1-del-av-vagg-meny-efter.png` });
+  await row.click();
+
+  // Two walls along the top now: the bathroom's stays, the kitchen's goes.
+  await expect.poll(tops).toEqual(['existing', 'demolish']);
+  expect(await wallIds(page)).toHaveLength(6);
+  expect(await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room').map((r) => r.name).sort())).toEqual(['Badrum', 'Kök']);
+  await page.keyboard.press('Escape');
+  await canvasShot(page, 'B-1-del-av-vagg-efter.png');
+
+  // One undo takes back both the cut and the phase.
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(tops).toEqual(['existing']);
+  expect(await wallIds(page)).toHaveLength(5);
+
+  // The wall's bar asks which piece: Nytt → only the bathroom's.
+  const bathTop = await toPage(page, c.x - 200, c.y - 150);
+  await page.mouse.click(bathTop.x, bathTop.y);
+  await page.getByTestId('toolbar-phase-new').click();
+  const parts = page.getByTestId('toolbar-phase-new-parts');
+  await expect(parts).toContainText('Bara biten mot Badrum (väggen delas)');
+  await parts.getByText('Bara biten mot Badrum (väggen delas)').click();
+  await expect.poll(tops).toEqual(['new', 'existing']);
+});

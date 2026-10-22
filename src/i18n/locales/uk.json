@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Стіни",
+    "toward": "Стіна біля приміщення {{room}}",
+    "outer": "Стіна {{length}} м без кімнати за нею",
+    "band": "{{material}} до {{height}} мм",
+    "paintAbove": "вище пофарбовано {{paint}}",
+    "paint": "пофарбовано {{paint}}",
+    "material": {
+      "tile": "плитка",
+      "mosaic": "мозаїка",
+      "stone": "натуральний камінь",
+      "panel": "панелі",
+      "concrete": "бетон"
+    }
+  },
   "common": {
     "signIn": "Увійти",
     "signOut": "Вийти",

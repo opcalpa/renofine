@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Les murs",
+    "toward": "Mur côté {{room}}",
+    "outer": "Mur de {{length}} m sans pièce derrière",
+    "band": "{{material}} jusqu'à {{height}} mm",
+    "paintAbove": "peint au-dessus {{paint}}",
+    "paint": "peint {{paint}}",
+    "material": {
+      "tile": "carrelage",
+      "mosaic": "mosaïque",
+      "stone": "pierre naturelle",
+      "panel": "lambris",
+      "concrete": "béton"
+    }
+  },
   "landingV2": {
     "hero": {
       "pill": "Rencontrez Renaida — votre collègue IA",
