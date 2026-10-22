@@ -76,7 +76,20 @@ export function RevisionDiffPager({ plan, incoming }: { plan: RevisionPlan; inco
     const { front, back } = roomsBesideWall(shape, shapes, currentPlanId);
     const names = [front, back].map((r) => r?.name?.trim()).filter((n): n is string => !!n);
     if (names.length === 2) return t('importDock.diff.wallBetween', 'Väggen mellan {{a}} och {{b}}', { a: names[0], b: names[1] });
-    if (names.length === 1) return t('importDock.diff.wallIn', 'Väggen i {{room}}', { room: names[0] });
+    if (names.length === 1) {
+      // Two walls of one room read alike ("Väggen i BAD" twice): the side of the room says which.
+      const room = (front?.name?.trim() ? front : back)!;
+      const pts = (room.coordinates as { points?: { x: number; y: number }[] }).points ?? [];
+      const c = shape.coordinates as LineCoordinates;
+      const cx = pts.reduce((s, p) => s + p.x, 0) / Math.max(1, pts.length);
+      const cy = pts.reduce((s, p) => s + p.y, 0) / Math.max(1, pts.length);
+      const dx = (c.x1 + c.x2) / 2 - cx;
+      const dy = (c.y1 + c.y2) / 2 - cy;
+      const side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'east' : 'west') : dy > 0 ? 'south' : 'north';
+      return pts.length
+        ? t('importDock.diff.wallFacing', 'Väggen åt {{direction}} i {{room}}', { direction: t(`floormap.drawingImport.facing.${side}`), room: names[0] })
+        : t('importDock.diff.wallIn', 'Väggen i {{room}}', { room: names[0] });
+    }
     return t('importDock.diff.theWall', 'Väggen');
   })();
   const text = {

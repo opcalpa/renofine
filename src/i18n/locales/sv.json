@@ -10990,7 +10990,8 @@
       "windowRemoved": "Fönstret tas bort.",
       "theWall": "Väggen",
       "wallBetween": "Väggen mellan {{a}} och {{b}}",
-      "wallIn": "Väggen i {{room}}"
+      "wallIn": "Väggen i {{room}}",
+      "wallFacing": "Väggen åt {{direction}} i {{room}}"
     },
     "diffLegend": "streckat: så ser det ut i den nya versionen",
     "diffsTitle": "Skillnaderna",

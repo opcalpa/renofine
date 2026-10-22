@@ -91,7 +91,8 @@ export function WallViewsDock({ inline = false }: { inline?: boolean }) {
   const viewMode = useFloorMapStore((s) => s.viewMode);
   useEffect(() => {
     const r = useImportDock.getState().run;
-    if (!inline || viewMode !== 'elevation' || !r || !fit) return;
+    // A wall already asked to open (Öppna väggen) goes first: a peek now would take its place.
+    if (!inline || viewMode !== 'elevation' || !r || !fit || useEditorUiStore.getState().pendingWallImport) return;
     openViewWall(r, r.index, fit, { peek: true });
   }, [inline, viewMode, fit]);
   // Every view answered, nothing after it, and back on the plan: the sheet is done, nothing to continue to.

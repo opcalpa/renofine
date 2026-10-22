@@ -10990,7 +10990,8 @@
       "windowRemoved": "The window is removed.",
       "theWall": "The wall",
       "wallBetween": "The wall between {{a}} and {{b}}",
-      "wallIn": "The wall in {{room}}"
+      "wallIn": "The wall in {{room}}",
+      "wallFacing": "The {{direction}} wall in {{room}}"
     },
     "diffLegend": "dashed: how it looks in the new version",
     "diffsTitle": "The differences",
