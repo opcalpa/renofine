@@ -194,6 +194,27 @@ skrivande anrop i demot. Våg 2.
 👤 Gästen ska aldrig se fel som inte är hens; och vi ska inte skicka hundratals nekade anrop per besök.
 
 ---
+id: e2e-own-database-2026-10-22
+status: todo
+priority: P1
+tags: [infra, e2e, supabase, fable-beslut]
+created: 2026-10-22
+---
+## e2e mot en egen databas: prod-instansen tål inte en natts tester
+
+Natten 22 okt föll PostgREST (503 PGRST002) i 40 minuter av lasten från tre agenters e2e + golden + blinda granskare mot
+prod-DB:n (nano/micro, 431 MB RAM; schemaläsningen tog 20–30 s mot authenticator-rollens `statement_timeout=8s`). Löst med
+projektomstart via Management API (`reference_supabase_postgrest_503_overload`), sedan en lastregel i agenternas brief
+(e2e en gång, ingen golden i agenterna). Det är en krycka: varje nattjobb riskerar prod, och riktiga användare delar
+instansen.
+**Beslut att ta (Carl):** (a) Supabase branching/preview-DB per körning (kostar, ger färsk seed), (b) lokal Supabase
+(`supabase start`, Docker, seedad ur `seed_demo_content()`) som `E2E_SUPABASE_URL` för golden och agenter, eller (c) uppgradera
+compute (Micro → Small, ~$15/mån) och behålla dagens upplägg. Omdömet: (b) för agenterna + golden lokalt, prod bara för
+Coworks regressionsmanus; (c) oavsett om fler än en användare ska in. Vakt: golden grön mot lokal DB; mät
+`node_load5` på prod under en natt med agenter = platt.
+👤 Renofine.com går inte ner mitt i natten för att vi testar.
+
+---
 id: plan-tvillingen-vagor-2026-10-21
 status: doing
 priority: P1
