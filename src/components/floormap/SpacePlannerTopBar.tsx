@@ -50,6 +50,8 @@ import { useEditorUiStore } from "./editor/state/uiStore";
 import { InheritPlanSection } from "./InheritPlanSection";
 import { PlannerViewSwitch } from "./PlannerViewSwitch";
 import type { FloorMapPlan } from "./types";
+import { explainNeedsAccount } from '@/lib/needsAccount';
+import { isPlannerHome } from './editor/sync/plannerHomeEvents';
 
 interface SpacePlannerTopBarProps {
   projectId: string;
@@ -102,6 +104,13 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         description: t('floormap.enterPlanName', 'Enter a name for the new plan'),
         variant: "destructive",
       });
+      return;
+    }
+
+    // The example has one plan: say so instead of a red "Kunde inte skapa" (blind review 22 okt).
+    if (isPlannerHome()) {
+      setShowNewPlanDialog(false);
+      explainNeedsAccount();
       return;
     }
 

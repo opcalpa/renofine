@@ -38,6 +38,8 @@ export class RoomRectTool extends BaseTool {
 
   private start: Point | null = null;
   private last: Point | null = null;
+  /** Where the pointer rests before the first corner: a measure typed now starts the room here. */
+  private hover: Point | null = null;
   /** Typed measure in mm: width, then depth after Tab. */
   private typed: { w: string; d: string; field: 'w' | 'd' } | null = null;
   /** The first corner came from a click, not a press-and-drag: the next click is the far corner. */
@@ -136,7 +138,10 @@ export class RoomRectTool extends BaseTool {
   onPointerMove(e: ToolPointerEvent): void {
     const result = this.corner(e);
     this.ui().setSnapFeedback(result.glyphs, result.guides);
-    if (!this.start) return;
+    if (!this.start) {
+      this.hover = { ...result.point };
+      return;
+    }
     this.last = result.point;
     this.preview(this.typedCorner() ?? result.point);
   }
@@ -166,6 +171,12 @@ export class RoomRectTool extends BaseTool {
   }
 
   onKeyDown(e: KeyboardEvent): boolean {
+    // The hint says "skriv bredd, Tab, djup": a digit before the first click starts the room where the pointer
+    // rests, as if that corner was clicked (blind review 22 okt: typing first did nothing, Tab left the canvas).
+    if (!this.start && this.hover && /^[0-9]$/.test(e.key)) {
+      this.start = { ...this.hover };
+      this.clicked = true;
+    }
     if (!this.start) return false;
     if (e.key === 'Escape') {
       this.cancel();

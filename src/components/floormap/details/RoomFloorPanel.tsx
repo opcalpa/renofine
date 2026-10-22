@@ -315,7 +315,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
     <aside
       ref={panelRef}
       className={cn(
-        'relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-0 max-md:z-[210] max-md:w-auto max-md:border-l-0',
+        'relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-14 max-md:z-[210] max-md:w-auto max-md:border-l-0',
         // On a phone the panel covers the plan: step aside while a zone is drawn.
         drawingZone && 'max-md:hidden'
       )}
