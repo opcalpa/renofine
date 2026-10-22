@@ -42,6 +42,7 @@ import { activeSheet } from '../sheets';
 import { isHiddenOnPlan, planCategory } from '../planLayers';
 import { PHASE_STYLE, hostWallId, shownPhase, type Phase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
+import { asHiddenPrims, standsOnFloorSheet } from '../objects/underFloor';
 
 const SELECT_COLOR = '#2563eb';
 
@@ -114,7 +115,9 @@ const ObjectSymbol: React.FC<{
   showPattern?: boolean;
   phase?: Phase;
   muted?: boolean;
-}> = ({ def, w, d, zoom, ctx, rotation, color, seed, showPattern, phase, muted }) => {
+  /** Golv: every line dashed, nothing filled; the floor runs on under the cabinet (Jossi's flooring sheet). */
+  underFloor?: boolean;
+}> = ({ def, w, d, zoom, ctx, rotation, color, seed, showPattern, phase, muted, underFloor }) => {
   if (!def.grammar) {
     return (
       <Group x={-w / 2} y={-d / 2} listening={false}>
@@ -127,7 +130,7 @@ const ObjectSymbol: React.FC<{
   const dMm = d / unitsPerMm;
   return (
     <GrammarShape
-      prims={planPrims(def.grammar, { w: wMm, d: dMm }, ctx)}
+      prims={underFloor ? asHiddenPrims(planPrims(def.grammar, { w: wMm, d: dMm }, ctx)) : planPrims(def.grammar, { w: wMm, d: dMm }, ctx)}
       unitsPerMm={unitsPerMm}
       screenPxPerMm={unitsPerMm * zoom}
       w={wMm}
@@ -220,7 +223,9 @@ const ObjectShape: React.FC<{
   phase: Phase;
   /** Fasning shown and the object stays: grey lines, so the new reads black. */
   muted: boolean;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted }) => {
+  /** Golv: a cabinet or appliance on the floor, drawn dashed over it. */
+  underFloor: boolean;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, underFloor }) => {
   const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
@@ -309,7 +314,7 @@ const ObjectShape: React.FC<{
               ink={muted ? PHASE_STYLE.existingInk : undefined}
             />
           ) : inside ? null : (
-            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} phase={phase} muted={muted} />
+            <ObjectSymbol def={def} w={w} d={d} zoom={zoom} ctx={ctx} rotation={rotation} color={color} seed={shape.id} showPattern={showPatterns} phase={phase} muted={muted} underFloor={underFloor} />
           )}
         </>
       )}
@@ -532,7 +537,10 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   // ...and the torn-out units get their own worktop, drawn as torn out (dashed, nothing filled).
   const tornWorktops = usePlanWorktops(phasing ? objects.filter((s) => phaseOfObject(s) === 'demolish') : []);
   const phaseById = new Map(objects.map((s) => [s.id, phaseOfObject(s)]));
-  const worktopLook = (w: (typeof worktops)[number]) => worktopLookOf(phasing, worktopPhase(w.ids.map((id) => phaseById.get(id) ?? 'existing')));
+  // Golv: the floor runs under the kitchen, so the worktop is a dashed outline over it.
+  const onFloorSheet = sheet?.id === 'floor';
+  const worktopLook = (w: (typeof worktops)[number]) =>
+    onFloorSheet ? 'hidden' : worktopLookOf(phasing, worktopPhase(w.ids.map((id) => phaseById.get(id) ?? 'existing')));
   const links = switchLinks(objects);
   const lone = new Set(onElectricalSheet ? [...links.loneLights, ...links.loneSwitches] : []);
   const under = new Set(worktops.flatMap((w) => w.ids).filter((id) => !selected.has(id)));
@@ -550,6 +558,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       lone={lone.has(shape.id)}
       faded={outOfFocus(shape) && !selected.has(shape.id)}
       phase={phaseOfObject(shape)}
+      underFloor={onFloorSheet && standsOnFloorSheet(shape)}
       muted={phasing && phaseOfObject(shape) === 'existing'}
     />
   );

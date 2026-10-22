@@ -40,6 +40,7 @@ import {
   ListChecks,
   CornerUpRight,
   Calculator,
+  FileText,
 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
@@ -322,6 +323,14 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
               >
                 <Calculator className="h-4 w-4" />
                 {t('roomTakeoffOpen.menu', 'Mängder: golv, vägg, list, bänkskiva att köpa')}
+              </button>
+              <button
+                className={ITEM_CLASS}
+                data-testid="context-room-sheet"
+                onClick={run(() => useEditorUiStore.getState().setDrawingSheet({ kind: 'room', roomId: singleRoom.id }))}
+              >
+                <FileText className="h-4 w-4" />
+                {t('drawingSheet.roomSheetMenu', 'Rumsblad: väggarna, planen och taket på ett blad, som PDF')}
               </button>
             </>
           )}

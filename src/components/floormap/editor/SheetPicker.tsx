@@ -4,10 +4,11 @@
  * button names the sheet the switches match, or "Eget urval".
  */
 
-import { Check, Eye, History } from 'lucide-react';
+import { Check, Eye, History, FileDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useEditorUiStore } from './state/uiStore';
 import { useFloorMapStore } from '../store';
 import { SHEETS, activeSheet, sheetSettings } from './sheets';
 import { useVersionsStore } from './versions/versionsStore';
@@ -63,6 +64,19 @@ export const SheetPicker = () => {
           <span className="min-w-0">
             <span className="block text-sm">{t('planVersions.menuItem', 'Ändringar sedan en version')}</span>
             <span className="block text-[11px] leading-snug text-muted-foreground">{t('planVersions.menuHint', 'Spara ritningen som den är, och visa sedan med moln vad som ändrats')}</span>
+          </span>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => useEditorUiStore.getState().setDrawingSheet({ kind: active && active.id !== 'all' ? active.id : 'plan' })}
+          className="flex cursor-pointer items-start gap-2 py-2"
+          data-testid="export-drawing"
+        >
+          <FileDown className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-sm">{t('drawingSheet.export', 'Exportera som ritning')}</span>
+            <span className="block text-[11px] leading-snug text-muted-foreground">
+              {t('drawingSheet.exportHint', 'Bladet som PDF i skala, med ritningshuvud, att skicka till snickaren')}
+            </span>
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
