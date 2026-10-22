@@ -11,6 +11,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { useFloorMapStore } from '../../store';
 import { isUnifiedObjectShape } from '../objects/objectModel';
+import { writesToProject } from './projectWrites';
 
 /** A drag crosses rooms many times; write where it ends up. */
 const SETTLE_MS = 800;
@@ -23,7 +24,10 @@ export function startObjectRoomMirror(): () => void {
   const flush = () => {
     timer = null;
     const projectId = useFloorMapStore.getState().currentProjectId;
-    if (!projectId) return;
+    if (!projectId || !writesToProject()) {
+      pending.clear();
+      return;
+    }
     for (const [shapeId, roomId] of pending) {
       supabase
         .from('room_items')

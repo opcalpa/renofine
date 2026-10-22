@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { useFloorMapStore } from "./store";
 import { execute } from "./editor/core/commands";
+import { writesToProject } from "./editor/sync/projectWrites";
 
 interface RoomShapeDeletionDialogProps {
   /** Bump the room-data trigger so the canvas re-enriches after a room entity goes away. */
@@ -69,7 +70,8 @@ export function RoomShapeDeletionDialog({ onRoomsChanged }: RoomShapeDeletionDia
   const handleBoth = async () => {
     setBusy(true);
     try {
-      for (const r of pending.rooms) {
+      // The demo's room list is not the guest's to change: only the drawing goes.
+      for (const r of writesToProject() ? pending.rooms : []) {
         const { error } = await supabase.from("rooms").delete().eq("id", r.roomId);
         if (error) throw error;
       }

@@ -16,6 +16,7 @@ import {
  */
 import { planDiff, setPlanBaseline } from './planBaseline';
 import { rowToShape, shapeToRow, type ShapeRow } from './shapeRow';
+import { writesToProject } from '../editor/sync/projectWrites';
 
 export { shapeToRow } from './shapeRow';
 
@@ -305,6 +306,8 @@ export const saveShapesForPlan = async (
   planId: string,
   shapes: FloorMapShape[]
 ): Promise<boolean> => {
+  // The demo keeps its drawing in its own draft (demoDraft.ts), never in the project.
+  if (!writesToProject()) return false;
   // Saving shapes for plan
   
   // Always save to localStorage first (instant feedback)

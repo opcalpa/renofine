@@ -3,6 +3,7 @@ import type { FloorMapShape } from '../types';
 import { saveShapesForPlan } from './plans';
 import { normalizeWorkCategory } from '@/lib/workCategories';
 import { resolveTaskForRoomItem } from './roomItemTaskLink';
+import { writesToProject } from '../editor/sync/projectWrites';
 
 /**
  * E3 — link a freshly placed canvas object to its room_items row.
@@ -18,6 +19,7 @@ export async function linkPlacedItemToShape(
   itemId: string,
   shapeId: string
 ): Promise<void> {
+  if (!writesToProject()) return;
   // Persist all shapes (includes the new object) so the FK target exists.
   await saveShapesForPlan(planId, shapes);
 
@@ -40,6 +42,7 @@ export async function updateRoomItemFinishForShape(
   shapeId: string,
   finish: string
 ): Promise<void> {
+  if (!writesToProject()) return;
   const { data, error } = await supabase
     .from('room_items')
     .select('id, detail')
@@ -57,6 +60,7 @@ export async function updateRoomItemFinishForShape(
  * a fridge's hinge reaches the room's list as "gångjärn höger". null removes it.
  */
 export async function updateRoomItemDetailForShape(shapeId: string, key: string, value: string | null): Promise<void> {
+  if (!writesToProject()) return;
   const { data, error } = await supabase.from('room_items').select('id, detail').eq('floor_map_shape_id', shapeId).limit(1);
   if (error || !data?.length) return;
   const detail = { ...((data[0].detail as Record<string, unknown>) || {}) };
@@ -80,6 +84,7 @@ export async function createRoomItemForPlacedShape(
   shape: { id: string; name?: string; metadata?: Record<string, unknown> },
   category: string = 'electrical'
 ): Promise<void> {
+  if (!writesToProject()) return;
   await saveShapesForPlan(planId, shapes);
 
   const subtype = typeof shape.metadata?.unifiedObjectId === 'string'

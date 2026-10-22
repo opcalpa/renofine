@@ -1090,6 +1090,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   // Save handler
   const handleSave = useCallback(async () => {
     if (isSaving) return;
+    // The demo's drawing is kept in this browser as it changes; there is no project to save to.
+    if (isDemo) {
+      toast.info(t('demo.banner.browserOnly', 'Finns bara i den här webbläsaren tills du sparar'));
+      return;
+    }
     setIsSaving(true);
     try {
       const success = await saveShapesForPlan(currentPlanId, shapes);
@@ -1104,7 +1109,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     } finally {
       setIsSaving(false);
     }
-  }, [isSaving, currentPlanId, shapes, t]);
+  }, [isSaving, isDemo, currentPlanId, shapes, t]);
 
   // Keyboard shortcuts (undo, redo, delete, copy, paste, save)
   useEffect(() => {

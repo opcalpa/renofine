@@ -17,6 +17,7 @@ import { resolveFloorTint } from '../canvas/utils/floorMaterialColor';
 import { resolveFloorPattern } from '../canvas/utils/surfacePatterns';
 import { FLOOR_MATERIAL_OPTIONS } from '../room-details/constants';
 import { attachEffect } from '../editor/core/executor';
+import { writesToProject } from '../editor/sync/projectWrites';
 
 export interface FloorFinishOption {
   /** Stored value — a FLOOR_MATERIAL_OPTIONS value, or null for "unknown". */
@@ -153,8 +154,10 @@ async function writeSpec(roomId: string, column: SpecColumn, value: Json | null)
  * step, so Cmd+Z puts the row back too — otherwise the next load copied the
  * undone finish straight back onto the drawing. Resolves false on failure
  * (the caller tells the user; the shape already holds the finish).
+ * In the demo the drawing is all there is: nothing to mirror, nothing to report.
  */
 export function saveRoomFinishToDb(roomId: string, finish: RoomFinish): Promise<boolean> {
+  if (!writesToProject()) return Promise.resolve(true);
   const write = writeRoomFinish(roomId, finish);
   attachEffect({
     undo: () => void write.then((w) => w.ok && w.column && writeSpec(roomId, w.column, w.before ?? null)),

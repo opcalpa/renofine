@@ -40,6 +40,7 @@ import { FloorSpecSections, Swatch, type FloorSpecValue } from './FloorSpecSecti
 import type { FloorLayout } from '../canvas/utils/floorPattern';
 import { formatSqm } from '@/components/floormap/utils/units';
 import { displayRoomName } from '../utils/roomName';
+import { writesToProject } from '../editor/sync/projectWrites';
 
 const m2 = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} m²`;
 
@@ -151,7 +152,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
     if (!name || name === roomName || name === shownName) return;
     // A name that tells a type ("Badrum") decides the type again; one that does not keeps it (as the naming dialog does).
     update({ name, metadata: { ...room.metadata, roomType: roomTypeAfterRename(room, name), outdoor: undefined } });
-    if (!room.roomId) return;
+    if (!room.roomId || !writesToProject()) return;
     void supabase.from('rooms').update({ name }).eq('id', room.roomId).then(({ error }) => {
       if (error) {
         console.error('Renaming the room row failed:', error);

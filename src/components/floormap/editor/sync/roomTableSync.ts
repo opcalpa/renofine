@@ -17,6 +17,7 @@ import { roomDrawnMetrics, roomPolygonMetrics } from './roomDrawnMetrics';
 import { roomTakeoff } from '../takeoff/roomTakeoff';
 import { roomTypeOf, type RoomType } from '../../utils/roomType';
 import { drawnRecord, withoutDrawnMeasures } from './drawnMeasures';
+import { writesToProject } from './projectWrites';
 
 interface RoomRowMetrics {
   areaSqM: number;
@@ -98,6 +99,7 @@ export async function insertRoomRow(
   name: string,
   shapes: FloorMapShape[]
 ): Promise<string | null> {
+  if (!writesToProject()) return null;
   const metrics = roomMetrics(shape, shapes);
   if (!metrics) return null;
   const { data, error } = await supabase
@@ -131,7 +133,7 @@ export async function insertRoomRow(
  * width, depth and a typed non-paintable area stay as the user left them.
  */
 export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[]): Promise<boolean> {
-  if (!shape.roomId) return false;
+  if (!shape.roomId || !writesToProject()) return false;
   const metrics = roomMetrics(shape, shapes);
   if (!metrics) return false;
   const { data: row, error: readError } = await supabase
@@ -176,6 +178,7 @@ export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[
  * as a drawn one, so it stays.
  */
 export async function clearDrawnRoomRow(roomId: string): Promise<boolean> {
+  if (!writesToProject()) return false;
   const { data: row, error: readError } = await supabase.from('rooms').select('dimensions').eq('id', roomId).single();
   if (readError) {
     console.error('clearDrawnRoomRow read failed:', readError);

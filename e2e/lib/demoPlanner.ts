@@ -18,6 +18,7 @@ interface EditorDebug {
   execute: (name: string, params: Record<string, unknown>) => unknown;
   setView: (v: { zoom?: number; panX?: number; panY?: number }) => void;
   getSelection?: () => string[];
+  select?: (ids: string[]) => void;
 }
 
 declare global {
