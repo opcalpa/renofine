@@ -11782,7 +11782,7 @@ tak i gå-läget (tak modelleras inte än, ingår i `surfaces-and-objects-in-all
 minikartan i 3D (`elevation-view-header-and-3d-miniplan`).
 ---
 id: surfaces-and-objects-in-all-three-views
-status: partial
+status: done
 priority: P2
 tags: [spaceplanner, 3d, väggvy, material, budget, pelare-basal]
 created: 2026-10-09
@@ -11814,6 +11814,15 @@ sedan våg 1–2 (`planner-3d-edit-objects`); bandet som text i arbetarvyn.
 👤 Välj takfärg och ytskikt via "Tak" i rummets verktygsrad eller genom att klicka på taket i väggvyn eller 3D; det syns
 när du går runt i 3D och uppifrån med "Visa tak". Klick på golvet i väggvyn eller dubbelklick i 3D öppnar samma
 Golvdetaljer som i planen.
+**Bandet som text i arbetarvyn KLART 22 okt morgon (våg 6, agent B, mergad; `get-worker-data` deployad av omdömesmodellen):**
+`extractWallSideFinishes` i `get-worker-data/wallRoomResolution.ts` läser `sides.front/back` (nedre band och färg) per väggsida,
+kopplar sidan till rummet den vetter mot (samma provpunkter som Väggdetaljer), skickar strukturerad `wallFinishes` (inte fri
+text), rivna väggar utelämnas; klienten bygger raden via `components/worker/wallFinishLines.ts` och nycklarna `workerWalls.*`
+i tio språk: "Vägg mot Kök: kakel till 2 050 mm, ovanför målat NCS S 0502-Y", yttervägg "Vägg 3,6 m utan rum bakom: …"; visas i
+`RoomInstructionCard`, `WorkerTaskCard` och ägarens `WorkerInstructionsView`. Unit `wallFinishLines` 4, e2e `worker-wall-
+finishes` 2 (stubbad edge-funktion). **Öppet:** namn på vägg utan rum bakom (väderstreck/yttervägg?); ärva rummets väggfärg
+när sidan saknar egen kod? Kortet: allt utom objektplacering (klar i andra kort) är klart.
+👤 Snickaren läser i rummets instruktion, på sitt språk, var kaklet ska gå på varje vägg som står kvar.
 
 ---
 id: vector-import-misses-white-wardrobes
@@ -14947,6 +14956,20 @@ blekt `surfaceTint` i 3D; AV = som förut. Enhetstest `phase3d` (4), e2e `planne
 tydlig, 3D var först otydlig (tunna glaskonturer, mättade golv), rättat; granskaren letade Rivs i skåpets flytande
 verktygsrad (bara väggen har den) och rev badrummets bit av misstag eftersom Rivs gäller hela långa väggen (rest c, Dela
 vägg först). **Öppet:** Rivs/Nytt i objektets flytande verktygsrad? **Kvar:** rest c, steg 5 bladen, väggvyns ritspråk.
+**Rest c KLAR 22 okt morgon (våg 6, agent B, mergad):** `editor/geometry/wallSplit.ts` (rena: `wallCuts` T-skarvar, `wallSpans`/
+`wallParts` per rum och sida, `wallPartAt` under högerklicket, `splitWallPatches` delar väggen: första biten behåller id,
+rundade hörn vid sin ände, öppningar och väggobjekt flyttar till biten där deras mitt står); `phaseAction.applyPhaseToPart`
+delar och sätter fasen i EN transaktion (ett Ångra). Högerklick på en vägg längs flera rum: "Rivs: bara biten mot Kök (väggen
+delas)" / "Rivs: hela väggen, ritas streckad" (samma för Nytt, "Befintligt: står kvar"); verktygsradens Rivs/Nytt öppnar "Vad
+ska rivas?" med en rad per bit. Kapet sker vid mellanväggens ansikte (mittlinjen gav hack och 2 350/3 350); `wallGraph` tar
+bort dubblettpunkter på rummets innerkontur (`withoutRepeats`); `dimensionRuns` slår inte ihop bitar med olika fas (6 200 låg
+över köksskåpen). Unit `wallSplit` 5, e2e `planner-phasing` +1. Blind granskning (engelska) klarade det utan hjälp via
+högerklick. **Öppet:** skåp på en riven vägg ritas som rivna (följer beslutet; granskaren läste dem som rivna); ska vänsterklick
+markera bara biten under pekaren? väggens längd visas olika i verktygsrad/måttlinje/panel (2 200/2 400/2 300, fanns före);
+rubriken "HÄLL" på svenska i engelskt läge; "Same lower part on 5 more walls" kvar efter Ångra. **Kvar:** steg 5 bladen, väggvyns
+ritspråk.
+👤 Högerklicka väggen där den går längs köket och välj "Rivs: bara biten mot Kök": bara den biten blir streckad, badrummets del
+och dess dörr står kvar, ett Ångra tar tillbaka allt.
 👤 Med fasning på syns det som rivs streckat i planen och som en streckad skugga i 3D; det som står kvar är grått och
 rummens färger bleknar så rivs och nytt är det du ser.
 
