@@ -1,11 +1,4 @@
-/** The revision letter in a small triangle, shared by the panel and the banner. */
-
-/** As in the clouds and on Jossi's revision rows. */
+/** The revision letter as a small label ("Rev A") in the list; the triangle is the plan's own mark. */
 export const RevMark = ({ rev }: { rev: string }) => (
-  <svg viewBox="0 0 20 18" className="h-[18px] w-5 shrink-0" aria-hidden>
-    <path d="M10 1 L19 17 L1 17 Z" fill="none" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
-    <text x="10" y="14.5" textAnchor="middle" fontSize="8" fontWeight="600" fill="currentColor">
-      {rev}
-    </text>
-  </svg>
+  <span className="mt-px shrink-0 rounded-sm border border-gray-400 px-1 text-[10px] font-semibold leading-4 text-gray-700">{`Rev ${rev}`}</span>
 );

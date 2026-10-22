@@ -83,6 +83,29 @@ test('what follows from a place is not a change of its own: an opening’s copie
   assert.deepEqual(planDiff(flat(), slid).map((c) => [c.id, c.change]), [['c1', 'moved']]);
 });
 
+test('dragging one wall: the walls that stretch with it and a door that keeps its spot are not changes (blind review 22 okt)', () => {
+  const was = [
+    wall('n1', 0, 0, 2000, 0),
+    wall('n2', 2000, 0, 4000, 0),
+    wall('s1', 0, 3000, 2000, 3000),
+    wall('s2', 2000, 3000, 4000, 3000),
+    wall('m', 2000, 0, 2000, 3000),
+    door('d', 'n2', 0.5),
+  ];
+  const now = [
+    wall('n1', 0, 0, 2500, 0),
+    wall('n2', 2500, 0, 4000, 0),
+    wall('s1', 0, 3000, 2500, 3000),
+    wall('s2', 2500, 3000, 4000, 3000),
+    wall('m', 2500, 0, 2500, 3000),
+    door('d', 'n2', 1 / 3),
+  ];
+  assert.deepEqual(planDiff(was, now).map((c) => [c.id, c.change]), [['m', 'moved']]);
+  // A wall made longer on its own, with nothing moved beside it, is a changed wall.
+  const longer = was.map((s) => (s.id === 'n1' ? wall('n1', -500, 0, 2000, 0) : s));
+  assert.deepEqual(planDiff(was, longer).map((c) => [c.id, c.change]), [['n1', 'changed']]);
+});
+
 test('a room renamed is changed even when its walls stand still', () => {
   const now = flat().map((s) => (s.id === 'r' ? { ...s, name: 'Hall 2' } : s));
   assert.deepEqual(planDiff(flat(), now).map((c) => [c.id, c.change]), [['r', 'changed']]);

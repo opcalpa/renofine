@@ -7,7 +7,6 @@
 import { useTranslation } from 'react-i18next';
 import { describeChanges, shortDate } from './planVersions';
 import { useShownChanges, useVersionsStore } from './versionsStore';
-import { RevMark } from './RevMark';
 
 export function ChangesBanner() {
   const { t, i18n } = useTranslation();
@@ -30,8 +29,14 @@ export function ChangesBanner() {
       data-testid="versions-banner"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <RevMark rev={shown.rev} />
-      <span className="min-w-0 leading-snug">{text}</span>
+      <span className="min-w-0 leading-snug">
+        {text}
+        {shown.changes.length > 0 && !shown.to && (
+          <span className="block text-[11px] text-gray-500">
+            {t('planVersions.cloudsMarked', 'Molnen är märkta {{rev}}: det som är nytt sedan rev {{from}}.', { rev: shown.rev, from: shown.from.rev })}
+          </span>
+        )}
+      </span>
       <button
         type="button"
         onClick={() => useVersionsStore.getState().hideChanges()}

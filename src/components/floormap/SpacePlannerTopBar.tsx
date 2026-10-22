@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye } from "lucide-react";
+import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -42,6 +42,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
+import { useVersionsStore } from "./editor/versions/versionsStore";
 import { ViewSettingsPopover } from "./editor/ViewSettingsPopover";
 import { SheetPicker } from "./editor/SheetPicker";
 import { InheritPlanSection } from "./InheritPlanSection";
@@ -435,6 +436,12 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
               })
             )}
             
+            <DropdownMenuSeparator />
+            {/* The plan's saved versions and what changed since (plan-versions-and-revision-clouds). */}
+            <DropdownMenuItem onClick={() => useVersionsStore.getState().setOpen(true)} data-testid="plan-menu-versions">
+              <History className="h-4 w-4 mr-2" />
+              {t('planVersions.planMenu', 'Versioner och ändringar')}
+            </DropdownMenuItem>
             {!isReadOnly && (
               <>
                 <DropdownMenuSeparator />

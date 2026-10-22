@@ -13,8 +13,8 @@ import { isHiddenOnPlan } from '../planLayers';
 import { cloudScallops, goneOutlines, revisionClouds } from '../versions/revisionClouds';
 import { useShownChanges } from '../versions/versionsStore';
 
-const INK = '#1f2937';
-const GONE = '#6b7280';
+const INK = '#111827';
+const GONE = '#4b5563';
 
 export function RevisionCloudsLayer({ zoom }: { zoom: number }) {
   const shown = useShownChanges();
@@ -46,8 +46,8 @@ export function RevisionCloudsLayer({ zoom }: { zoom: number }) {
           points={pts.flatMap((p) => [p.x, p.y])}
           closed={pts.length > 2}
           stroke={GONE}
-          strokeWidth={px(1)}
-          dash={[px(4), px(3)]}
+          strokeWidth={px(1.2)}
+          dash={[px(5), px(3)]}
           perfectDrawEnabled={false}
         />
       ))}
@@ -70,7 +70,7 @@ export function RevisionCloudsLayer({ zoom }: { zoom: number }) {
                 ctx.strokeShape(shape);
               }}
               stroke={INK}
-              strokeWidth={px(1)}
+              strokeWidth={px(1.4)}
               perfectDrawEnabled={false}
             />
             <Line

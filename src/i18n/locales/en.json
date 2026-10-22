@@ -10149,6 +10149,8 @@
     "noPatterns": "No room has a floor pattern yet. Click a room and choose a floor in Floor details, and the pattern is drawn here."
   },
   "planVersions": {
+    "planMenu": "Versions and changes",
+    "cloudsMarked": "The clouds are marked {{rev}}: what is new since rev {{from}}.",
     "menuItem": "Changes since a version",
     "menuHint": "Save the drawing as it is, then show with clouds what has changed since",
     "title": "Versions",

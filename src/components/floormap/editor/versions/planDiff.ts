@@ -124,6 +124,41 @@ export function partBounds(shape: FloorMapShape, shapes: readonly FloorMapShape[
   return shapeBounds(shape);
 }
 
+type Line = { x1: number; y1: number; x2: number; y2: number };
+const lineOf = (s: FloorMapShape) => s.coordinates as Line;
+
+/** A wall that stayed on its own line and only got longer or shorter. */
+function stretchedOnly(c: PlanChange): boolean {
+  const a = lineOf(c.before!);
+  const b = lineOf(c.after!);
+  const la = Math.hypot(a.x2 - a.x1, a.y2 - a.y1);
+  if (!la) return false;
+  const ux = (a.x2 - a.x1) / la;
+  const uy = (a.y2 - a.y1) / la;
+  // Both new ends lie on the old wall's line (within a tenth of a world unit, about a millimetre).
+  const off = (x: number, y: number) => Math.abs((x - a.x1) * uy - (y - a.y1) * ux);
+  return off(b.x1, b.y1) < 0.1 && off(b.x2, b.y2) < 0.1;
+}
+
+function sharesEnd(w: FloorMapShape, other: FloorMapShape): boolean {
+  if (w.type !== 'wall' || other.type !== 'wall') return false;
+  const p = lineOf(w);
+  const q = lineOf(other);
+  const ends = [[p.x1, p.y1], [p.x2, p.y2]];
+  const others = [[q.x1, q.y1], [q.x2, q.y2]];
+  return ends.some(([x, y]) => others.some(([u, v]) => Math.hypot(x - u, y - v) < 1));
+}
+
+/** An opening whose middle is where it was, on the same wall. */
+function sameSpot(b: FloorMapShape, a: FloorMapShape, before: readonly FloorMapShape[], after: readonly FloorMapShape[]): boolean {
+  if (b.parentWallId !== a.parentWallId) return false;
+  const wb = before.find((s) => s.id === b.parentWallId);
+  const wa = after.find((s) => s.id === a.parentWallId);
+  const pb = wb && openingPlacement(b, wb);
+  const pa = wa && openingPlacement(a, wa);
+  return !!pb && !!pa && Math.hypot(pb.center.x - pa.center.x, pb.center.y - pa.center.y) < 0.1;
+}
+
 const touches = (a: Bounds, b: Bounds, slack: number) =>
   a.minX - slack <= b.maxX && b.minX - slack <= a.maxX && a.minY - slack <= b.maxY && b.minY - slack <= a.maxY;
 
@@ -150,6 +185,22 @@ export function planDiff(before: readonly FloorMapShape[], after: readonly Floor
     }
   }
   for (const [id, b] of was) if (!now.has(id)) changes.push({ id, part: partKind(b), change: 'removed', before: b });
+
+  // Drag one wall and its neighbours stretch to stay joined, and a door in a neighbour keeps its
+  // spot while its share of the wall changes. Those follow the wall the user moved: no own change.
+  const followers = new Set<string>();
+  const moved = changes.filter((c) => c.part === 'wall' && !(c.change === 'moved' && stretchedOnly(c)));
+  for (const c of changes) {
+    if (c.part === 'wall' && c.change === 'moved' && stretchedOnly(c)) {
+      const joined = moved.some((m) => [m.before, m.after].some((w) => w && sharesEnd(c.after!, w)));
+      if (joined) followers.add(c.id);
+      else c.change = 'changed';
+    }
+    if (c.change === 'moved' && c.before?.type === 'opening' && c.after?.type === 'opening' && sameSpot(c.before, c.after, before, after)) followers.add(c.id);
+  }
+  const kept = changes.filter((c) => !followers.has(c.id));
+  changes.length = 0;
+  changes.push(...kept);
 
   // A room reshaped only because a wall beside it moved is that wall's change.
   const wallBoxes = changes

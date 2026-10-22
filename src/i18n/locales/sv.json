@@ -10149,6 +10149,8 @@
     "noPatterns": "Inget rum har ett golvmönster än. Klicka på ett rum och välj golv i Golvdetaljer, så ritas mönstret här."
   },
   "planVersions": {
+    "planMenu": "Versioner och ändringar",
+    "cloudsMarked": "Molnen är märkta {{rev}}: det som är nytt sedan rev {{from}}.",
     "menuItem": "Ändringar sedan en version",
     "menuHint": "Spara ritningen som den är, och visa sedan med moln vad som ändrats",
     "title": "Versioner",
