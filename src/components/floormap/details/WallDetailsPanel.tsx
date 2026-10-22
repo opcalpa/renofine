@@ -106,7 +106,10 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const sideTitle = (side: WallSideKey) => {
     const name = roomName(side);
     if (name) return t('wallDetails.towards', 'Mot {{room}}', { room: name });
-    return rooms[side] ? t('wallDetails.towardsUnnamed', 'Mot rum utan namn') : t('wallDetails.outside', 'Utsida');
+    if (rooms[side]) return t('wallDetails.towardsUnnamed', 'Mot rum utan namn');
+    // A free-standing wall has no room on either side: two "Utsida" read as one heading twice (Cowork varv 5, F512).
+    if (!rooms.front && !rooms.back) return side === 'front' ? t('wallDetails.sideOne', 'Ena sidan') : t('wallDetails.sideTwo', 'Andra sidan');
+    return t('wallDetails.outside', 'Utsida');
   };
   const update = (updates: Partial<FloorMapShape>) => execute('shape.update', { id: wall.id, updates });
   const colourName = (hex: string | null | undefined, paint: PaintSpec | null | undefined) => {

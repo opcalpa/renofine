@@ -120,7 +120,34 @@ export function pasteClipboard(): string[] {
   commit('Klistra in', isPhasingOn() ? patches.map((p) => (p.op === 'add' ? { ...p, shape: asNew(p.shape) } : p)) : patches);
   const newIds = patches.map((p) => (p.op === 'add' ? p.shape.id : '')).filter(Boolean);
   useFloorMapStore.getState().setSelectedShapeIds(newIds);
+  revealPaste(newIds, besideOriginal ? bounds : null);
   return newIds;
+}
+
+/**
+ * The copy lands beside the original, often outside the view: pan (never zoom) so it shows, with the
+ * original too when both fit. Cowork varv 5 saw only the original still in view and took the copy
+ * for one lying on top of it (F413).
+ */
+function revealPaste(ids: string[], original: Bounds | null): void {
+  const store = useFloorMapStore.getState();
+  const copy = unionBounds(store.shapes.filter((s) => ids.includes(s.id) && s.type !== 'opening'));
+  const canvas = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('[data-testid="editor-v2-canvas"]') : null;
+  if (!copy || !canvas) return;
+  const { zoom, panX, panY } = store.viewState;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const inView = (b: Bounds) => b.minX * zoom + panX >= 0 && b.maxX * zoom + panX <= w && b.minY * zoom + panY >= 0 && b.maxY * zoom + panY <= h;
+  if (inView(copy)) return;
+  const both: Bounds | null = original
+    ? { minX: Math.min(copy.minX, original.minX), minY: Math.min(copy.minY, original.minY), maxX: Math.max(copy.maxX, original.maxX), maxY: Math.max(copy.maxY, original.maxY) }
+    : null;
+  const fits = (b: Bounds | null): b is Bounds => !!b && (b.maxX - b.minX) * zoom <= w * 0.9 && (b.maxY - b.minY) * zoom <= h * 0.9;
+  const target = fits(both) ? both : copy;
+  store.setViewState({
+    zoom,
+    panX: w / 2 - ((target.minX + target.maxX) / 2) * zoom,
+    panY: h / 2 - ((target.minY + target.maxY) / 2) * zoom,
+  });
 }
 
 /** Air between a copy and what it lands beside: a room clears its walls, furniture stands a hand apart. */

@@ -64,7 +64,7 @@ test('mängder: rummets väggyta och list visas, räknas om och kopieras', async
   await expect(lines).toContainText(/ingen bakom skåp och vitvaror\s*1,2 m/);
 
   await page.getByTestId('room-takeoff-copy').click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Sovrum\nGolv\t[\d,]+ m²/);
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Sovrum\nSort\tAntal\tEnhet\nGolv\t[\d,]+\tm²/);
 
   // Taller walls → more wall area, same skirting.
   await page.evaluate(() => {

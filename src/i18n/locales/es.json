@@ -2173,7 +2173,8 @@
       "windowCount_one": "{{count}} ventana",
       "windowCount_other": "{{count}} ventanas"
     },
-    "phoneView": "Arrastra para mover, pellizca para ampliar, toca algo para ver detalles. Se dibuja en un ordenador."
+    "phoneView": "Arrastra para mover, pellizca para ampliar, toca algo para ver detalles. Se dibuja en un ordenador.",
+    "planCreatedDescription": "\"{{name}}\" está abierto. Ahora dibujas en él."
   },
   "heating": {
     "convector": "Convector",

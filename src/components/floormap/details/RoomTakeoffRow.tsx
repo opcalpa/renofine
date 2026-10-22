@@ -138,7 +138,14 @@ export function RoomTakeoffRow({
 
   const copy = () => {
     const name = room.name?.trim() || t('floorDetails.unnamed', 'Rum utan namn');
-    const text = [name, ...lines.map((l) => `${l.sub ? '  ' : ''}${l.label}\t${l.value}`)].join('\n');
+    // Sort, Antal and Enhet in their own columns, as the whole plan's copy (Cowork varv 5, F513):
+    // "2,4 m · 2 bitar" gives 2,4 · m · 2 bitar; a value without a number ("ingen") stays whole.
+    const cells = (value: string) => {
+      const hit = /^([\d\s\u00a0.,−-]+)\s+(\S+)(.*)$/.exec(value);
+      return hit ? [hit[1].trim(), `${hit[2]}${hit[3]}`] : [value, ''];
+    };
+    const head = [t('planTakeoff.kind', 'Sort'), t('planTakeoff.qty', 'Antal'), t('planTakeoff.unit', 'Enhet')].join('\t');
+    const text = [name, head, ...lines.map((l) => [`${l.sub ? '  ' : ''}${l.label}`, ...cells(l.value)].join('\t'))].join('\n');
     navigator.clipboard.writeText(text).then(
       () => toast.success(t('takeoff.copied', 'Mängderna är kopierade')),
       () => toast.error(t('takeoff.copyFailed', 'Kunde inte kopiera'))

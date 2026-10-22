@@ -2173,7 +2173,8 @@
       "windowCount_one": "{{count}} Fenster",
       "windowCount_other": "{{count}} Fenster"
     },
-    "phoneView": "Ziehen zum Verschieben, mit zwei Fingern zoomen, tippen für Details. Gezeichnet wird am Computer."
+    "phoneView": "Ziehen zum Verschieben, mit zwei Fingern zoomen, tippen für Details. Gezeichnet wird am Computer.",
+    "planCreatedDescription": "\"{{name}}\" ist geöffnet. Du zeichnest jetzt darin."
   },
   "heating": {
     "convector": "Konvektor",

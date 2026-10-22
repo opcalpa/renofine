@@ -3289,7 +3289,8 @@
       "whereNew": "I en ny plan \"{{name}}\"",
       "whereNewHint": "Projektet får då {{count}} planer. Du byter plan i listan ovanför ritningen.",
       "whereFirst": "Välj först var grunden ska ligga"
-    }
+    },
+    "planCreatedDescription": "\"{{name}}\" är öppen. Du ritar i den nu."
   },
   "canvas": {
     "settings": "Ritinställningar",
@@ -10029,7 +10030,9 @@
     "kindBoundary": "Rumsgräns",
     "boundaryHint": "Ingen vägg, bara var två rum möts: den skiljer ytorna åt men har ingen tjocklek, höjd eller yta.",
     "kindPartition": "Skiljevägg",
-    "partitionHint": "En duschvägg eller halvvägg: den står i rummet men delar det inte, så rummet förblir ett."
+    "partitionHint": "En duschvägg eller halvvägg: den står i rummet men delar det inte, så rummet förblir ett.",
+    "sideOne": "Ena sidan",
+    "sideTwo": "Andra sidan"
   },
   "worktopDetails": {
     "title": "Bänkskivedetaljer",

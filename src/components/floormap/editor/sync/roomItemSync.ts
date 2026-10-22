@@ -81,7 +81,8 @@ export function resolveRoomItemLinkage(shape: FloorMapShape, def: UnifiedObjectD
   if (shape.roomId && projectId && isMirroredCategory(def.category)) {
     createRoomItemForPlacedShape(planId, store.shapes, projectId, shape.roomId, shape, def.category)
       .then(() =>
-        toast.success(i18n.t('roomItems.addedFromPlan', 'Tillagt i rummets objektlista'))
+        // One toast however many units are placed, gone quickly: a pile of them stood over Detaljer (Cowork varv 5, F506).
+        toast.success(i18n.t('roomItems.addedFromPlan', 'Tillagt i rummets objektlista'), { id: 'room-item-added', duration: 2500 })
       )
       .catch((err) => console.error('Failed to create room item from placed shape:', err));
   }

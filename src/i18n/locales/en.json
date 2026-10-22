@@ -3934,7 +3934,8 @@
       "whereNew": "In a new plan \"{{name}}\"",
       "whereNewHint": "The project then has {{count}} plans. You switch plan in the list above the drawing.",
       "whereFirst": "Choose where the base goes first"
-    }
+    },
+    "planCreatedDescription": "\"{{name}}\" is open. You are drawing in it now."
   },
   "canvas": {
     "settings": "Drawing Settings",
@@ -10029,7 +10030,9 @@
     "kindBoundary": "Room boundary",
     "boundaryHint": "No wall, only where two rooms meet: it separates the areas but has no thickness, height or surface.",
     "kindPartition": "Partition",
-    "partitionHint": "A shower wall or a half wall: it stands in the room but does not divide it, so the room stays one."
+    "partitionHint": "A shower wall or a half wall: it stands in the room but does not divide it, so the room stays one.",
+    "sideOne": "One side",
+    "sideTwo": "Other side"
   },
   "worktopDetails": {
     "title": "Worktop details",

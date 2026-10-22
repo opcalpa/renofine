@@ -2173,7 +2173,8 @@
       "windowCount_one": "{{count}} fenêtre",
       "windowCount_other": "{{count}} fenêtres"
     },
-    "phoneView": "Faites glisser pour déplacer, pincez pour zoomer, touchez un élément pour les détails. Le dessin se fait sur un ordinateur."
+    "phoneView": "Faites glisser pour déplacer, pincez pour zoomer, touchez un élément pour les détails. Le dessin se fait sur un ordinateur.",
+    "planCreatedDescription": "« {{name}} » est ouvert. Vous dessinez maintenant dedans."
   },
   "heating": {
     "convector": "Convecteur",

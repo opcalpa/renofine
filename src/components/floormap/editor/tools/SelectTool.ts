@@ -79,6 +79,12 @@ export type ResizeEdge = 'left' | 'right' | 'front' | 'back';
 
 /** Snap distance for object edges, in screen px. */
 const EDGE_SNAP_PX = 8;
+/**
+ * Along a wall a unit always takes the corner or the next unit when it lands this close, however far
+ * out the view is zoomed: 8 px was 4 mm at 195 % on a plan drawn in mm, and a cabinet dropped 5 mm
+ * from the corner stayed there (Cowork varv 5, F504). A gap this small is never meant.
+ */
+const ALONG_WALL_SNAP_MIN_MM = 30;
 /** Resize steps in mm without Cmd/Ctrl: module sizes and fillers (150, 450) land on it. */
 const RESIZE_STEP_MM = 50;
 
@@ -517,7 +523,9 @@ export class SelectTool extends BaseTool {
 
     if (snapped) {
       let { wallRelative, center, rotation } = snapped;
-      const start = objFree ? wallRelative.distanceFromWallStart : snapAlongWall(shape.id, wallRelative, store.shapes, edgeSnapWorld / worldPerMm());
+      const start = objFree
+        ? wallRelative.distanceFromWallStart
+        : snapAlongWall(shape.id, wallRelative, store.shapes, Math.max(edgeSnapWorld / worldPerMm(), ALONG_WALL_SNAP_MIN_MM));
       const wall = store.shapes.find((s) => s.id === wallRelative.wallId);
       if (start !== wallRelative.distanceFromWallStart && wall) {
         wallRelative = { ...wallRelative, distanceFromWallStart: start };
