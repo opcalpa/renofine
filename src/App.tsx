@@ -28,6 +28,7 @@ import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import Tips from "./pages/Tips";
 import NotFound from "./pages/NotFound";
+import DemoRedirect from "./pages/DemoRedirect";
 
 // Appen bakom inloggning — dessa bar hela bundeln.
 const Projects = lazy(() => import("./pages/Projects"));
@@ -174,6 +175,7 @@ const App = () => (
               <Route path="/embed/renaida" element={<EmbedRenaida />} />
               <Route path="/_doc-playground" element={<Suspense fallback={null}><DocPlayground /></Suspense>} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/demo" element={<DemoRedirect />} />
               <Route path="/invitation" element={<InvitationResponse />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />

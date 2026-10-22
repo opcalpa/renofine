@@ -9179,5 +9179,8 @@
     "right": "Extrémité droite",
     "none": "aucune",
     "hint": "Le panneau sur le côté du dernier meuble, 19 mm, de la hauteur du meuble. Proposé là où la rangée finit librement ; cliquez pour l'enlever ou le remettre."
+  },
+  "guestSheet": {
+    "name": "Mon plan"
   }
 }

@@ -31,6 +31,11 @@ export interface DemoDraft {
   rooms?: DraftRoom[];
   /** Versions she saved of her drawing ("Spara som version"), oldest first. */
   versions?: DraftVersion[];
+  /**
+   * Her own sheet ("Börja rita"), not the demo flat drawn on. Kept after the first save gives
+   * `planId` the plan's id, so the planner keeps calling it "Min ritning" (blind review 22 okt).
+   */
+  own?: boolean;
 }
 
 /** A saved version of the visitor's drawing, stored like the database's floor_plan_versions row. */
@@ -76,10 +81,27 @@ export function writeDemoDraft(planId: string, shapes: FloorMapShape[]): void {
     // Her saved versions stay with the drawing they are versions of.
     const earlier = readRaw();
     const versions = earlier && (earlier.planId === planId || earlier.planId === null) ? earlier.versions : undefined;
-    const draft: DemoDraft = { planId, savedAt: new Date().toISOString(), shapes, baseline: Object.fromEntries(baseline), ...(versions?.length ? { versions } : {}) };
+    const draft: DemoDraft = {
+      planId,
+      savedAt: new Date().toISOString(),
+      shapes,
+      baseline: Object.fromEntries(baseline),
+      ...(versions?.length ? { versions } : {}),
+      ...(earlier?.own ? { own: true } : {}),
+    };
     localStorage.setItem(KEY, JSON.stringify(draft));
   } catch {
     // Full or blocked storage: the drawing simply lives as long as the tab.
+  }
+}
+
+/** Whether the planner holds her own sheet rather than the demo flat (see `DemoDraft.own`). */
+export function isOwnSheet(): boolean {
+  try {
+    const draft = readRaw();
+    return !!draft && (draft.own === true || (draft.planId === null && Array.isArray(draft.shapes) && draft.shapes.length === 0));
+  } catch {
+    return false;
   }
 }
 
@@ -95,7 +117,7 @@ export function queueDraftRooms(rooms: DraftRoom[]): void {
     const draft: DemoDraft =
       earlier && Array.isArray(earlier.shapes)
         ? { ...earlier, rooms }
-        : { planId: null, savedAt: new Date().toISOString(), shapes: [], rooms };
+        : { planId: null, savedAt: new Date().toISOString(), shapes: [], rooms, own: true };
     localStorage.setItem(KEY, JSON.stringify(draft));
   } catch {
     // Blocked storage: the planner opens on the demo as before.
@@ -139,6 +161,7 @@ export function addDraftVersion(planId: string, shapes: FloorMapShape[], version
     const draft: DemoDraft = { planId, savedAt: new Date().toISOString(), shapes, baseline: Object.fromEntries(baseline), versions };
     const earlier = readRaw();
     if (earlier?.rooms?.length) draft.rooms = earlier.rooms;
+    if (earlier?.own) draft.own = true;
     localStorage.setItem(KEY, JSON.stringify(draft));
     return true;
   } catch {

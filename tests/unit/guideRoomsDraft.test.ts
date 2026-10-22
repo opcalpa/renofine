@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { draftRoomLoops } from '@/components/floormap/editor/sync/draftRooms';
-import { queueDraftRooms, readDemoDraft } from '@/components/floormap/editor/sync/demoDraft';
+import { isOwnSheet, queueDraftRooms, readDemoDraft, writeDemoDraft } from '@/components/floormap/editor/sync/demoDraft';
 import { guestRoomsToDraft } from '@/lib/guestDraftRooms';
 
 const store = new Map<string, string>();
@@ -70,4 +70,19 @@ test('queued rooms open on any plan the first time, and keep what was drawn befo
   assert.equal(kept?.shapes.length, 1);
   assert.equal(kept?.rooms?.[0].name, 'Kök');
   assert.equal(readDemoDraft('plan-b'), null);
+});
+
+test('her own sheet stays "own" after the planner first saves it to a plan; the demo drawn on never is', () => {
+  store.clear();
+  assert.equal(isOwnSheet(), false);
+  queueDraftRooms([]);
+  assert.equal(isOwnSheet(), true);
+  writeDemoDraft('plan-a', []);
+  assert.equal(readDemoDraft('plan-a')?.planId, 'plan-a');
+  assert.equal(isOwnSheet(), true);
+
+  store.set('rf:planner-draft:v1', JSON.stringify({ planId: 'plan-a', savedAt: 'x', shapes: [{ id: 'w1', type: 'wall' }] }));
+  assert.equal(isOwnSheet(), false);
+  queueDraftRooms([{ name: 'Kök', widthMm: 3000, depthMm: 2000 }]);
+  assert.equal(isOwnSheet(), false);
 });

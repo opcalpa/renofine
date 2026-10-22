@@ -9179,5 +9179,8 @@
     "right": "Rechtes Ende",
     "none": "keine",
     "hint": "Die Platte an der Seite des letzten Schranks, 19 mm, so hoch wie der Schrank. Vorgeschlagen, wo die Reihe frei endet; klicken zum Entfernen oder Zurücksetzen."
+  },
+  "guestSheet": {
+    "name": "Meine Zeichnung"
   }
 }

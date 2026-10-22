@@ -9179,5 +9179,8 @@
     "right": "Extremo derecho",
     "none": "ninguno",
     "hint": "El tablero en el lateral del último mueble, 19 mm, tan alto como el mueble. Se propone donde la fila termina libre; pulsa para quitarlo o volver a ponerlo."
+  },
+  "guestSheet": {
+    "name": "Mi plano"
   }
 }

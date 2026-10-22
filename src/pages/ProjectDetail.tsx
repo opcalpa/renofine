@@ -86,6 +86,7 @@ import { useDemoPreferences } from "@/hooks/useDemoPreferences";
 import { DemoRoleModal } from "@/components/demo/DemoRoleModal";
 import { DemoBanner } from "@/components/demo/DemoBanner";
 import { DemoPageGuide } from "@/components/demo/DemoPageGuide";
+import { isOwnSheet } from "@/components/floormap/editor/sync/demoDraft";
 import {
   getGuestProject,
   getGuestRooms,
@@ -1455,6 +1456,8 @@ const ProjectDetail = () => {
 
   const isDemo = project ? isDemoProject(project.project_type) : false;
   const isPersonalDemo = isDemo && !isPublicDemoProject;
+  // The visitor's own sheet in the demo's planner: hers, so it is "Min ritning", not the demo flat.
+  const ownSheet = isPublicDemoProject && activeTab === "spaceplanner" && isOwnSheet();
   const projectStatus = normalizeStatus(effectiveProject?.status);
 
   // ── Skiva 1: folder drop on the project page ──────────────────────────────
@@ -2149,6 +2152,7 @@ const ProjectDetail = () => {
             onPhaseChange={demoPrefs.setPhase}
             onRoleChange={demoPrefs.setRole}
             onSaveDrawing={activeTab === "spaceplanner" && !isPhone ? () => setSaveDrawingOpen(true) : undefined}
+            ownSheet={ownSheet}
           />
           <SaveDrawingDialog open={saveDrawingOpen} onOpenChange={setSaveDrawingOpen} />
         </div>
@@ -2163,7 +2167,7 @@ const ProjectDetail = () => {
 
         {/* Demo page guide — contextual onboarding modal for demo visitors */}
         {isPublicDemoProject && !user && demoPrefs.preferences.role && (
-          <DemoPageGuide pageKey={activeTab} role={demoPrefs.preferences.role} />
+          <DemoPageGuide pageKey={ownSheet ? "ownSheet" : activeTab} role={demoPrefs.preferences.role} />
         )}
 
         <TabsContent value="overview" className="m-0 pb-8">
@@ -2243,7 +2247,7 @@ const ProjectDetail = () => {
               {activeSubTab === 'floorplan' && (
                 <SpacePlannerTab
                   projectId={project.id}
-                  projectName={project.name}
+                  projectName={ownSheet ? t("guestSheet.name", "Min ritning") : project.name}
                   onBack={() => {
                     // Restore previous tab (where user was before entering floor
                     // planner) — atomically, or the URL sync bounces us back here

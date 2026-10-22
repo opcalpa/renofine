@@ -18,6 +18,8 @@ interface DemoBannerProps {
   infoText?: string;
   /** In the planner: the call to action keeps the visitor's drawing instead. */
   onSaveDrawing?: () => void;
+  /** The visitor's own sheet: hers, not the demo, so no "Demo" mark on it. */
+  ownSheet?: boolean;
 }
 
 const PHASES: { value: DemoPhase; labelKey: string }[] = [
@@ -31,7 +33,7 @@ const ROLES: { value: DemoViewRole; labelKey: string }[] = [
   { value: "homeowner", labelKey: "demo.roles.homeowner" },
 ];
 
-export function DemoBanner({ role, phase, onPhaseChange, onRoleChange, infoText, onSaveDrawing }: DemoBannerProps) {
+export function DemoBanner({ role, phase, onPhaseChange, onRoleChange, infoText, onSaveDrawing, ownSheet }: DemoBannerProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -43,7 +45,11 @@ export function DemoBanner({ role, phase, onPhaseChange, onRoleChange, infoText,
       <div className="flex items-center justify-center gap-x-3 gap-y-1.5 text-sm">
         {/* "Demo" label + role dropdown */}
         <div className="flex items-center gap-1.5 font-medium">
-          <span className="border border-primary-foreground/60 rounded px-1.5 py-0.5 text-xs">Demo</span>
+          {!ownSheet && (
+            <span className="border border-primary-foreground/60 rounded px-1.5 py-0.5 text-xs" data-testid="demo-banner-mark">
+              Demo
+            </span>
+          )}
           <Popover>
             <PopoverTrigger asChild>
               <button className="inline-flex items-center rounded-full bg-primary-foreground/20 text-primary-foreground px-2.5 py-0.5 text-xs font-medium hover:bg-primary-foreground/30 transition-colors">
