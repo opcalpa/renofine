@@ -35,6 +35,10 @@ export function sheetWhat(t: TFunction, s: SortedSheet, baseRooms: number): stri
       return t('floormap.folderImport.floorAndEl', '{{floor}} och {{el}}', { floor: floor(), el: el() });
     case 'views':
       return t('floormap.folderImport.views', '{{count}} väggvyer, hängs på väggarna de visar', { count: s.views });
+    case 'viewsNewVersion':
+      return t('floormap.folderImport.viewsNewVersion', 'ny version av {{other}}: {{count}} väggvyer, hängs på väggarna de visar', { count: s.views, other: shownName(s.versionOf ?? '') });
+    case 'viewsOlder':
+      return t('floormap.folderImport.viewsOlder', 'en äldre version av {{other}}, som läses in i stället', { other: shownName(s.versionOf ?? '') });
     case 'viewsNoPlan':
       return t('floormap.folderImport.viewsNoPlan', '{{count}} väggvyer, men ingen plan att hänga dem på', { count: s.views });
     case 'detail':

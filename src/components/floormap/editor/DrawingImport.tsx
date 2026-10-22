@@ -183,7 +183,7 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     () =>
       folder?.map((d) =>
         d.kind === 'file'
-          ? { name: d.file.name, isPdf: isPdf(d.file), bytes: async () => new Uint8Array(await d.file.arrayBuffer()) }
+          ? { name: d.file.name, isPdf: isPdf(d.file), modified: d.file.lastModified, bytes: async () => new Uint8Array(await d.file.arrayBuffer()) }
           : {
               name: d.name,
               isPdf: d.isPdf,

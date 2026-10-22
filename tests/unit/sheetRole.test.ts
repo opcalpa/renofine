@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickBase, sortSheets, type SheetReading } from '@/lib/vectorPlan/sheetRole';
+import { newestCopy, pickBase, sheetStem, sortSheets, titleBlockMarks, type SheetReading } from '@/lib/vectorPlan/sheetRole';
 import type { Line } from '@/lib/vectorPlan/register';
 
 /** A flat's walls, mm: an outline with two inner walls, shifted on the sheet by (dx, dy). */
@@ -82,4 +82,28 @@ test('the same plan again with nothing new is said, not laid in; wall views with
   const views = sortSheets([sheet('Kök.pdf', { views: 3 })], null, [null], [null], false);
   assert.equal(views[0].why, 'viewsNoPlan');
   assert.equal(views[0].goesIn, false);
+});
+
+test('two copies of one wall view sheet: only the later revision goes in, said as a new version of the other', () => {
+  // Jossi's Kitchen: the file without (1) has rev A in its title block, Kitchen (1) none, so more marks there.
+  const set = [
+    sheet('Kitchen (1).pdf', { views: 2, titleMarks: 367, modified: 2000 }),
+    sheet('Kitchen.pdf', { views: 2, titleMarks: 487, modified: 1000 }),
+    sheet('WC.pdf', { views: 4 }),
+  ];
+  const sorted = sortSheets(set, null, [null, null, null], [null, null, null], true);
+  const row = (n: string) => sorted.find((s) => s.name === n)!;
+  assert.deepEqual([row('Kitchen.pdf').why, row('Kitchen.pdf').goesIn, row('Kitchen.pdf').versionOf], ['viewsNewVersion', true, 'Kitchen (1).pdf']);
+  assert.deepEqual([row('Kitchen (1).pdf').why, row('Kitchen (1).pdf').goesIn, row('Kitchen (1).pdf').versionOf], ['viewsOlder', false, 'Kitchen.pdf']);
+  assert.equal(row('WC.pdf').why, 'views');
+  assert.equal(sheetStem('Furusundsgatan 14-Kitchen (1).pdf'), sheetStem('Furusundsgatan 14-Kitchen.pdf'));
+});
+
+test('the newest copy: more revision rows first, then the later file, then the higher download number', () => {
+  assert.equal(newestCopy([{ name: 'A.pdf', titleMarks: 535 }, { name: 'A (1).pdf', titleMarks: 511 }]).name, 'A.pdf');
+  // Title blocks alike (within 3 %): the later file.
+  assert.equal(newestCopy([{ name: 'A.pdf', titleMarks: 500, modified: 2 }, { name: 'A (1).pdf', titleMarks: 505, modified: 1 }]).name, 'A.pdf');
+  assert.equal(newestCopy([{ name: 'A.pdf' }, { name: 'A (2).pdf' }, { name: 'A (1).pdf' }]).name, 'A (2).pdf');
+  const lines = { width: 1000, height: 1000, segments: [{ x1: 900, y1: 900, x2: 950, y2: 900 }, { x1: 100, y1: 900, x2: 200, y2: 900 }, { x1: 900, y1: 100, x2: 950, y2: 100 }] };
+  assert.equal(titleBlockMarks(lines), 1);
 });
