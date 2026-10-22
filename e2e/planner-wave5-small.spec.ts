@@ -44,9 +44,11 @@ test('Rivs/Nytt på skåpets rad, "mot Sovrum" på den delade väggen, dörren s
   await expect(bar).toBeVisible();
   await expect(bar.getByRole('button', { name: 'Rivs', exact: true })).toBeVisible();
   await expect(bar.getByRole('button', { name: 'Nytt', exact: true })).toBeVisible();
+  // The demo's outlets hang over the base units: whichever object the click took, its bar tears it out.
+  const picked = await page.evaluate(() => (window as unknown as { __rfEditorDebug: Dbg & { getSelection: () => string[] } }).__rfEditorDebug.getSelection()[0]);
   await bar.getByRole('button', { name: 'Rivs', exact: true }).click();
   await expect
-    .poll(() => page.evaluate((id) => ((window as unknown as { __rfEditorDebug: Dbg }).__rfEditorDebug.getShapes().find((x) => x.id === id)!.metadata as { phase?: string }).phase, cab.id))
+    .poll(() => page.evaluate((id) => ((window as unknown as { __rfEditorDebug: Dbg }).__rfEditorDebug.getShapes().find((x) => x.id === id)!.metadata as { phase?: string }).phase, picked))
     .toBe('demolish');
   await page.keyboard.press('Escape');
 
