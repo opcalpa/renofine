@@ -378,7 +378,11 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           cut={cut.has(wall.id)}
           demolish={phaseOf(wall.id) === 'demolish'}
           onClick={() => {
-            wallClick.current = { before: useFloorMapStore.getState().selectedShapeIds, at: performance.now() };
+            // A double-click's second click keeps what the first one found selected.
+            const now = performance.now();
+            const prior = wallClick.current;
+            const before = prior && now - prior.at < DOUBLE_CLICK_MS ? prior.before : useFloorMapStore.getState().selectedShapeIds;
+            wallClick.current = { before, at: now };
             selectShape(wall.id);
           }}
           // A double-click centres the view there (CameraControls) and leaves the selection as it was

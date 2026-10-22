@@ -91,6 +91,13 @@ test('the pushed wall takes its straight continuation along: the room below the 
   assert.deepEqual(mm(moved, 'mid'), [0, 2400, 3300, 2400]);
 });
 
+test('a partition standing on two walls as a T only slides across itself: the rooms either side never run together', () => {
+  // Blind review våg 5: dragging the kitchen/bathroom partition pulled its ends off the walls it
+  // stands on, the kitchen took the bathroom's floor and "Ta bort Badrum?" came up.
+  const shapes = [wall('top', 0, 0, 6000, 0), wall('bottom', 0, 2000, 6000, 2000), wall('partition', 4000, 0, 4000, 2000)];
+  assert.deepEqual(constrainWallDrag(shapes, ['partition'], -300, 120), { dx: -300, dy: 0 });
+});
+
 test('a wall dragged across itself takes its straight continuation along, nothing goes askew', () => {
   // The demo's living-room right wall in two pieces (våg 4): dragging the upper piece tipped the lower one.
   const shapes = [
