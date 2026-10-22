@@ -244,7 +244,7 @@ e2e: dölj ett skåp, Cmd+A, Delete ⇒ frågan nämner det dolda; ja ⇒ Lager 
 
 ---
 id: planner-regression-round-4-2026-10-22
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, regression, kvalitet, pelare-basal, fable-beslut]
 created: 2026-10-22
@@ -274,6 +274,25 @@ inga dubbelklick på verktyg behövdes. 23 fynd: 1 BLOCKERAR, 6 FEL, 12 SLOPP, 4
    Undo"-toasten kvar efter Cmd+Z, F402 "skåp" hittar inte Base Cabinet på engelska.
 **Manuset för varv 5** behöver uppdateras för det nya importflödet (skalan hittas själv, ingen "Läs väggar ur PDF").
 👤 Ångra tio gånger ska aldrig kunna radera ritningen. Siffran per varv är det vi tittar på: 9/17 nu.
+**1–3 + småsakerna KLARA 22 okt fm (våg 6, agent C, mergad):** F410 rotorsak: listan över rum som fått namnfrågan låg i en ref i
+`RoomNamingController`; väggvyn avmonterar `EditorCanvas`, så efter en tur dit och Ångra förbi namnsteget öppnades kortet
+igen, och kortets X lade ett eget steg som tömde Gör om. Nu bor "rum att fråga om" i executorn (`mayAskRoomName`/
+`forgetRoomToName`): bara steget som ritade rummet fyller den, Ångra/Gör om tömmer den; svar och X går in i rummets eget steg
+(`joinStepThatAdded`); Cmd+Z/Cmd+Shift+Z/Ctrl+Y i tomt namnfält stänger kortet; autosave sparar inte en plan Ångra tömt så
+länge Gör om finns (`holdEmptyAfterUndo` i `useAutosave`; Cmd+S sparar). F412: ett Ångra tar bort rummet. F411: kortet
+nollställs vid öppning, gissning som platshållare "Förslag: Kök" + streckat chip, aldrig ett värde Enter sparar (**F115
+ändras:** enda oplacerade rummet är förslag, inte förval). F409/F407: Cmd+D på full vägg lägger kopian runt hörnet kopplad
+till nästa vägg (`objects/cornerCopy.ts`). F404: varje sträcka i kedjan får sin siffra (`chainLabelPlaces`, etiketter < 24 px
+ritades inte). F414: 0/−5 får besked. F423: Ångra-beskedet stängs när steget ångrats annat sätt. F422: segment helt längs en
+vägg ritas inte, besked (`geometry/wallOverlap.ts`). F413: inklistring/Cmd+D lägger kopian bredvid med luft (1 000 mm rum,
+100 mm möbler, `geometry/besideFree.ts`). Unit undoNaming 6, cornerCopy 2 (motprov), objectChains +2, wallOverlap 4,
+besideFree 3; e2e `planner-undo-naming` (manusets steg 11 med tur till väggvyn), `planner-duplicate-beside` +1. Blind
+granskning: namnkortet visades aldrig, 47 egenskaper identiska efter ×10/×10 med tangenter och knappar. **Öppet (omdömet):**
+F115 förval eller förslag? namn givet direkt ångras ihop med rummet (eget steg om senare); tom plan efter Ångra visar "sparat"
+fast databasen har den gamla; väggvyns rubrik täcker planerarens Plan-knapp; `planner-undo-naming` i golden när den gått grön
+tre gånger. **Kvar:** F419/F418 (importen), F401/F403/F405/F406/F408/F415/F416/F417/F420/F421/F402 (SLOPP/OSÄKER).
+👤 Ångra tio gånger raderar aldrig ritningen, namnkortet dyker inte upp, Cmd+D sätter skåpet runt hörnet mot väggen och
+golvlisten räknas rätt, måttkedjan summerar till väggen, en vägg ovanpå en vägg ritas inte.
 
 ---
 id: e2e-own-database-2026-10-22
