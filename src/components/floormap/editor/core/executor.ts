@@ -327,6 +327,11 @@ export function attachEffect(effect: HistoryEffect): boolean {
  * answering never empties Gör om. Otherwise `fn` makes its own step.
  * Returns whether it joined.
  */
+/** The step Ångra would take back now (identity only: a toast's Ångra checks it is still its own). */
+export function latestStep(): HistoryEntry | null {
+  return state.undoStack[state.undoStack.length - 1] ?? null;
+}
+
 /** Whether the latest step on the undo stack is the one that added this shape. */
 export function latestStepAdded(shapeId: string): boolean {
   const top = state.undoStack[state.undoStack.length - 1];
