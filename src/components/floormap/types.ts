@@ -157,6 +157,8 @@ export interface FloorZone {
   paint?: PaintSpec | null;
   /** Laid by a drawing's import: "Ta bort allt från ritningen" takes it out again. */
   importId?: string;
+  /** Hidden from Lager: not drawn; still counted in quantities. */
+  hidden?: boolean;
 }
 
 /** The drawing a part came from: a later revision of the same drawing replaces its own parts. */

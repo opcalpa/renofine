@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { BelongsToRow } from './BelongsToRow';
 import { useTranslation } from 'react-i18next';
 import { Eye, X } from 'lucide-react';
 import { useFloorMapStore } from '../store';
@@ -434,6 +435,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
         </RowGroup>
       </div>
 
+      <BelongsToRow shape={wall} />
       {!inElevation && (rooms.front || rooms.back) && (
         <footer className="border-t px-4 py-3">
           <button

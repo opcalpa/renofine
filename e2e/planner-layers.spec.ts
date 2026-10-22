@@ -46,18 +46,23 @@ test('Lager: dölj markerade, dölj en grupp, visa allt', async ({ page }) => {
   expect(all).toContain(ids[2]);
   await page.keyboard.press('Escape');
 
-  // Lager: one group, half eye; "Visa allt (2 dolda)".
+  // Lager (the home's tree): the lamps stand in no room, under "Utanför rum › El", half hidden; "Visa allt (2 dolda)".
   await page.getByTestId('layers-toggle').click();
+  const tree = page.getByTestId('layers-panel');
   const showAll = page.getByTestId('layers-show-all');
   await expect(showAll).toContainText('2');
-  const groupEye = page.locator('[data-testid^="layer-eye-cat:"]').first();
-  await expect(groupEye).toBeVisible();
+  await tree.locator('[data-key="out"]').getByTestId('tree-row-chevron').click();
+  const el = tree.locator('[data-key="out/electrical"]');
+  const groupEye = el.getByTestId('tree-row-eye');
+  await expect(groupEye).toHaveAttribute('aria-pressed', 'true');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/layers-mixed.png` });
-  // The eye on a mixed group shows all; a second click hides the group.
+  // The eye on a half-hidden group hides it all (as Visning's half tick does); a second click shows it all.
+  await groupEye.click();
+  await expect.poll(hiddenIds).toEqual(expect.arrayContaining(ids));
+  expect(await drawn(ids[2])).toBe(false);
   await groupEye.click();
   await expect.poll(hiddenIds).toEqual([]);
   await groupEye.click();
-  expect(await drawn(ids[2])).toBe(false);
   await expect(showAll).toBeVisible();
   await showAll.click();
   await expect.poll(() => drawn(ids[2])).toBe(true);
@@ -65,8 +70,8 @@ test('Lager: dölj markerade, dölj en grupp, visa allt', async ({ page }) => {
   await expect(showAll).toBeHidden();
 
   // A group opens to its things; a click selects on the plan.
-  await page.locator('[data-testid^="layer-cat:"] button').first().click();
-  await page.getByTestId(`layer-item-${ids[1]}`).click();
+  await el.getByTestId('tree-row-label').click();
+  await tree.locator(`[role="treeitem"][data-shape-id="${ids[1]}"]`).getByTestId('tree-row-label').click();
   expect(await page.evaluate(() => window.__rfEditorDebug!.getSelection())).toEqual([ids[1]]);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/layers-open.png` });
 

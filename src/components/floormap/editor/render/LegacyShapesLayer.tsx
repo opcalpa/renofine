@@ -105,7 +105,8 @@ const RoomMark: React.FC<{
           name={shape.id}
           points={flat}
           closed
-          fill={outdoor ? chosenFloor || 'transparent' : chosenFloor || washRoomColor(shape.color) || 'rgba(96, 165, 250, 0.10)'}
+          // Hidden in Lager: no floor at all, not the room's own colour either (blind review 22 okt).
+          fill={outdoor || shape.metadata?.floorHidden ? chosenFloor || 'transparent' : chosenFloor || washRoomColor(shape.color) || 'rgba(96, 165, 250, 0.10)'}
           stroke={isSelected ? SELECT_COLOR : outdoor ? OBJECT_STYLE.hiddenInk : shape.strokeColor || '#93c5fd'}
           strokeWidth={outdoor && !isSelected ? OBJECT_STYLE.linePx.hair / zoom : strokeWidth}
           // The walls are drawn over the room, so the dash only shows where an
@@ -258,7 +259,8 @@ const PlanZones: React.FC<{ rooms: FloorMapShape[]; zoom: number; showSurfaces: 
       }}
     >
       {rooms.flatMap((room) =>
-        (room.floorZones ?? []).map((zone) => (
+        // Hidden in Lager: the room's whole floor, or one zone (layer-hierarchy-and-object-lineage).
+        (room.metadata?.floorHidden ? [] : (room.floorZones ?? []).filter((z) => !z.hidden)).map((zone) => (
           <ZoneMark
             key={zone.id}
             zone={zone}
@@ -599,9 +601,9 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
       isSelected={selected.has(shape.id)}
       zoom={zoom}
       showAreaLabels={showAreaLabels}
-      showSurfaces={showSurfaces}
-      showPatterns={showPatterns}
-      showHeating={showHeating}
+      showSurfaces={showSurfaces && !shape.metadata?.floorHidden}
+      showPatterns={showPatterns && !shape.metadata?.floorHidden}
+      showHeating={showHeating && !shape.metadata?.floorHidden}
       gap={gaps.get(shape.id) ?? null}
       placement={roomLabels?.get(shape.id)}
     />
