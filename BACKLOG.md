@@ -13970,7 +13970,7 @@ väggvyn ritar de nya lamporna med enkla ikoner, inte grammatik.
 
 ---
 id: plan-versions-and-revision-clouds
-status: todo
+status: done
 priority: P3
 tags: [floorplanner, blad, export, versioner, pelare-smart]
 created: 2026-10-13
@@ -13988,6 +13988,27 @@ de berörda formerna i valt blad; (3) revisionsraden i ritningshuvudet vid expor
 (`sheet-export-with-title-block`); (4) Kundvy/Arbetarvy: "ändrat sedan du senast såg ritningen".
 **Motbevisförsök:** är det Ångra-historiken? Nej, den är per session och försvinner; versioner är
 namngivna, delade punkter i tiden. Efter samtalen: fråga om firmorna skickar reviderade ritningar.
+**KLART 22 okt natt (våg 4, agent B, mergad; migration pushad av omdömesmodellen):** "Spara som version" i planmenyn
+("Versioner och ändringar") och Visa-menyn ("Ändringar sedan en version"): panelen Versioner med namn och "Spara som rev A/B/C…"
+(enda gröna knappen), listan nyast först med "Visa ändringar sedan dess" och "Jämför med". Riktiga ritningar i den nya tabellen
+`floor_plan_versions` (migration `20261022121700_floor_plan_versions.sql`: plan_id/project_id cascade, rev ^[A-Z]{1,3}$, unik
+(plan_id, rev), `shapes` jsonb som floor_map_shapes-rader i mm; RLS: se = ägare/delad/public demo, spara = ägare eller
+`user_can_manage_project` och planen måste höra till projektet, ta bort = bara ägaren, ingen update; pushad och bokförd, anon
+läser demot (200) och nekas skriva); demot och gästen i draften (`rf:planner-draft:v1`, fältet `versions`). Diffen:
+`editor/versions/planDiff.ts` ren funktion (ny · flyttad · ändrad · borttagen; visningsfält, följdvärden och rum som bara formats
+om av en grannvägg räknas inte, väggar som bara sträcks av ett grannvägg-drag räknas inte); molnen i `render/RevisionCloudsLayer.tsx`
+(hårfin vågig linje utan fyllning, rev-bokstav i triangel, nära ändringar delar moln, borttaget streckat där det stod, bara för
+valt blad). Revisionsraden `revisionRow`/`revisionRows(versions, t)` ur `editor/versions/index.ts` för exportens ritningshuvud
+("1 ny dörr, 2 väggar flyttade"). Kundvy/Arbetarvy: skrivskyddad plan öppnas med molnen och "Ändrat sedan du senast såg
+ritningen" (senast sedda version i localStorage per plan), byggt men inte prövat. Unit `planDiff` 14, e2e `planner-versions`.
+Blind granskning varv 2: hittade på andra försöket, raden "Ändrat sedan rev A: 1 ny dörr, 1 vägg flyttad" stämde exakt, egna moln
+märkta B, väggens gamla läge streckat. **Öppet (omdömet):** triangeln visar nästa rev (B) men arkitektkonventionen är den rev
+ändringen gjordes i; "1 nytt objekt" i st f biblioteksnamnet; gästens versioner följer inte med "Spara min ritning"; "senast
+sedda" i localStorage per enhet (kolumn per användare säkrare); molnen i väggvyn och på exportbladet (agent A). Kvar från
+granskarna: moln/trianglar krockar med måttsiffror, panelen kan täcka ett moln, toasten ligger över raden; en sned vägg vid
+väggdrag (verktyget, inte versionerna).
+👤 Spara ritningen som "rev A, Till snickaren" när du skickar den. Senare visar "Visa ändringar sedan dess" vågiga moln runt det
+som är nytt, flyttat eller borttaget, och raden säger "1 ny dörr, 1 vägg flyttad".
 
 ---
 id: elevation-parity-jossi-kitchen-bathroom
