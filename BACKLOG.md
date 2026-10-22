@@ -13895,6 +13895,20 @@ små blad centrerade, grannrums objekt borta ur planen; inte omgranskat. **Öppe
 skraffering per golvmaterial? "att skicka" = riktig delningslänk/mejl till snickaren? rumsskalan (1:25, två sidor).
 👤 Bladet du tittar på blir en A3/A4-ritning i skala med ritningshuvud, noter, skalstock och norrpil, och bänkskivans kaplista
 blir ett blad till stenleverantören.
+**Revisionsraden, molnen och rumsskalan KLARA 22 okt morgon (våg 5, agent A, mergad):** `export/sheetRevisions.ts` bygger
+raderna ur `revisionRows` (nyast överst, högst 4 i huvudet, lång text kortas); har ritningen ändrats sedan senaste versionen går
+bladet ut som nästa bokstav med egen rad ("B · datum · 1 vägg flyttad"), rev-fältet förifylls och går att ändra, utan
+versioner "A · Första utgåvan". `export/cloudView.ts` ritar molnen på Planritning, Golv, El & tak och rumsbladets plan (klippta
+till rummet), triangel med rev, borttaget streckat, legenden "Ändrat i rev B (sedan rev A)", kryssruta för att ta bort dem;
+unit: 1:20 = 2,5 × 1:50, molnet 20 mm i 1:50. Skalan 1:25 tillagd; rumsbladet provar en sida 1:20 → 1:25 → två sidor (vyerna
+först, plan + tak sedan, "1/2", "2/2") → först sedan 1:50; dialogen säger vilket och förhandsvisar båda sidor; avståndet mellan
+vyer 7 mm (demots badrum ryms på EN A3 i 1:25). Versioner-panelen fick "Skicka som PDF, med molnen" (granskaren letade på fyra
+ställen). Unit `sheetRevisions` 4, `sheetClouds` 5, e2e `planner-drawing-export` +2 (testet "moln" flakigt i lång körning,
+grönt ensamt). **Öppet (omdömet/Carl):** synlig "Skicka som PDF" i toppraden; spara rev B automatiskt när PDF:en laddas ner
+(nu kan bokstaven finnas på papper utan sparad version)? 1:20 på A3 för badrum kräver mindre marginal eller väggvy utan
+extra måttband; molnen i väggvyn och exportens väggvyer senare.
+👤 PDF:ens huvud listar varje version med vad som ändrats, ändringen är inringad med moln på papperet, och Versioner har
+"Skicka som PDF, med molnen". Ett badrum kommer ut i 1:25 på ett blad eller på två, aldrig 1:50.
 
 ---
 id: custom-slabs-in-every-material
@@ -18061,6 +18075,19 @@ köas båda (andra landar som rev B via `landOnWall`): säg "ny version av Kitch
 mapp läggs inte in: kan en planbild vara grund utan PDF? Blad som avbröts mitt i mappen syns inte i Lager. Bathroom-bladets
 "Öppna den" öppnade fel vägg (840 i st f 2 700; `ElevationSheetChoice`/`sheetWalls`, orört). AI-namnläsningen tystnar med
 CORS på agentporten (bara testmiljön).
+**Mappens småfel KLARA 22 okt morgon (våg 5, agent A, mergad):** två kopior av samma väggvyblad grupperas på namnstam, den
+nyaste läses in ("ny version av X"), den andra grå ("en äldre version av X, som läses in i stället"); **fynd:** i Jossis mapp
+är filen UTAN "(1)" den senare revisionen (Bathroom.pdf rev A–D, Bathroom (1) bara rev A), filtider och nedladdningsnummer
+pekar åt fel håll, så "nyast" avgörs av `titleBlockMarks` (mer ritat i ritningshuvudets hörn = fler rev-rader), filtid och
+nummer bara som reserv; run-twins facit uppdaterat (69/70 som förut). Blad som ska in sparas i `sheetsLeftOut` som "inte
+inlagt" när mappen startar; Lager visar "väntar på sin tur" medan mappen går och "Lägg in" om det stoppades (läser filen igen ur
+sessionens minne eller projektfilens sökväg; en fil släppt i en tidigare session ber om filen igen). "Öppna den": begäran bär
+sidans mittpunkt och `segmentForWall` tar sidan närmast den; bladets sidor räknas utan rumsgränser (ej reproducerat på Jossis
+Bathroom, mekanismen enhetstestad). Unit `sheetRole` +2, `folderLeftOut` 2, `sheetWalls` +1; e2e `planner-folder-import` +1
+(ny fixtur `vaggvy-kok-tva-vyer.pdf`, `make-elevation-pdf.mjs --two`). **Öppet:** är "fler rader i ritningshuvudet = senare
+revision" hållbart (mätt bara på Jossis mapp)? ska Layout/Layout (1) följa samma regel?
+👤 Två kopior av samma blad i en mapp läses in en gång, den senaste, och listan säger vilken som är den nya. Ett blad du hoppade
+över står kvar i Lager som "inte inlagt" med "Lägg in".
 👤 Släpp hela ritningsmappen och du får först en lista över vad varje blad är och tillför, och vilka som inte hör till planen
 och varför; grunden läggs in först och resten ett blad i taget. I Lager säger varje ritning vad den gav.
 
