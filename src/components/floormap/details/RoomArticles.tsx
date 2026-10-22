@@ -4,8 +4,8 @@
  * each object sort) with its quantity and the firm's own price. A price typed here is saved in the
  * firm's price list, so the next project and the quote already know it ("koppla före skapa").
  *
- * A homeowner sees the quantities without prices. In the example project a visitor who looks as a
- * firm can type prices too; they stay in the tab, since nobody owns the demo.
+ * A homeowner sees the quantities without prices. In the example project (or her own sheet) a visitor who looks as a
+ * firm can type prices too; they stay in this browser, since nobody owns the demo.
  */
 
 import { useMemo, useState } from 'react';
@@ -129,7 +129,7 @@ export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticl
       </div>
       <p className="mt-1.5 text-[11px] text-gray-500" data-testid="room-articles-help">
         {demo
-          ? t('articles.demoHelp', 'I exemplet finns priserna bara i den här fliken. Med ett konto sparas de i din prislista och följer med till nästa projekt och offerten.')
+          ? t('articles.demoHelp', 'Utan konto finns priserna bara i den här webbläsaren. Med ett konto sparas de i din prislista och följer med till nästa projekt och offerten.')
           : sum.unpriced > 0
             ? t('articles.unpriced', '{{count}} rader saknar pris. Skriv ett pris så sparas det i din prislista och följer med till nästa projekt och offerten.', { count: sum.unpriced })
             : t('articles.help', 'Priserna ligger i din prislista och följer med till nästa projekt och offerten.')}

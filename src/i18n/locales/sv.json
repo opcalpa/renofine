@@ -10552,7 +10552,7 @@
     "priceFor": "Pris för {{name}}, kr ex moms",
     "countsOnly": "antal ur ritningen",
     "homeownerHelp": "Det här behövs till rummet. Priset sätter firman som gör jobbet.",
-    "demoHelp": "I exemplet finns priserna bara i den här fliken. Med ett konto sparas de i din prislista och följer med till nästa projekt och offerten.",
+    "demoHelp": "Utan konto finns priserna bara i den här webbläsaren. Med ett konto sparas de i din prislista och följer med till nästa projekt och offerten.",
     "tile": "Kakel",
     "stone": "Natursten",
     "panel": "Panel",
@@ -10562,7 +10562,8 @@
     "electrical": "El, uppskattat",
     "plumbing": "VVS, uppskattat",
     "pointMath": "{{points}} punkter × {{hours}} h × {{rate}} = {{hoursTotal}} h",
-    "pointHelp": "Räknat på de punkter som står i rummet, inte med i summan ovan. Timmar per punkt och timpris ändrar du under Profil."
+    "pointHelp": "Räknat på de punkter som står i rummet, inte med i summan ovan. Timmar per punkt och timpris ändrar du under Profil.",
+    "cornice": "Taklist"
   },
   "ataApprovalPage": {
     "invalidTitle": "Länken är ogiltig",

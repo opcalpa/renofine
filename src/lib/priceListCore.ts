@@ -36,6 +36,7 @@ export const WORK_KEYS = {
   stone_sqm: 'm2',
   panel_sqm: 'm2',
   paint_sqm: 'm2',
+  cornice_m: 'm',
   plinth_m: 'm',
   worktop_m: 'm',
 } as const satisfies Record<string, PriceUnit>;

@@ -55,7 +55,7 @@ test('artiklar: firman skriver ett pris på köket och ser summan; hemägaren se
   await floor.getByTestId('room-article-price').press('Enter');
   await expect(floor).toContainText('8 m² × 450 kr = 3 600 kr');
   await expect(page.getByTestId('room-articles-sum')).toContainText('3 600 kr');
-  await expect(page.getByTestId('room-articles-help')).toContainText('bara i den här fliken');
+  await expect(page.getByTestId('room-articles-help')).toContainText('bara i den här webbläsaren');
 
   // The homeowner's lens: what the room needs, no price boxes.
   await page.evaluate(() => localStorage.setItem('demo_view_role', 'homeowner'));

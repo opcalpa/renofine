@@ -70,6 +70,7 @@ test('a kitchen adds worktop and plinth in metres; nothing drawn gives no line',
   const lines = roomArticleWants(takeoff([], { objects: [], skirtingOff: true }), [], kitchen);
   assert.deepEqual(lines.map((l) => [l.key, l.quantity, l.unit]), [
     ['floor_sqm', 4.32, 'm2'],
+    ['cornice_m', 8.4, 'm'],
     ['plinth_m', 2.35, 'm'],
     ['worktop_m', 2.4, 'm'],
   ]);

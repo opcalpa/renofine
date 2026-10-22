@@ -145,10 +145,21 @@ export function usePriceList(projectId: string | null, enabled: boolean) {
 
 /**
  * The example project's price list: a visitor looking at the demo as a firm types prices that live
- * in this tab only (nobody owns the demo, nothing is written), so she sees what the list does
+ * in this browser only (nobody owns the demo, nothing is written), so she sees what the list does
  * before she has an account. Same shape as `usePriceList`.
  */
-const useDemoPrices = create<{ items: PriceItem[] }>(() => ({ items: [] }));
+// Kept in this browser like the visitor's drawing (blind review 22 okt: a reload emptied them).
+const DEMO_PRICES_KEY = 'rf:demo-prices:v1';
+function readDemoPrices(): PriceItem[] {
+  try {
+    const raw = localStorage.getItem(DEMO_PRICES_KEY);
+    const items = raw ? (JSON.parse(raw) as PriceItem[]) : [];
+    return Array.isArray(items) ? items : [];
+  } catch {
+    return [];
+  }
+}
+const useDemoPrices = create<{ items: PriceItem[] }>(() => ({ items: readDemoPrices() }));
 
 export function useDemoPriceList() {
   const items = useDemoPrices((s) => s.items);
@@ -157,7 +168,13 @@ export function useDemoPriceList() {
     const key = priceKey(input.kind, input.key);
     const rest = useDemoPrices.getState().items.filter((i) => priceKey(i.kind, i.key) !== key);
     const item: PriceItem = { id: key, kind: input.kind, key: input.key, title: input.title, unit: input.unit, unitPriceExVat: input.unitPriceExVat, hoursPerUnit: null };
-    useDemoPrices.setState({ items: [...rest, item] });
+    const items = [...rest, item];
+    useDemoPrices.setState({ items });
+    try {
+      localStorage.setItem(DEMO_PRICES_KEY, JSON.stringify(items));
+    } catch {
+      // Blocked storage: the prices live as long as the tab.
+    }
   }, []);
   return { owner: null, index, ready: true, save };
 }
