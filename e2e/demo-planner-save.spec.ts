@@ -62,9 +62,9 @@ test('a guest can draw in the demo, and is told the truth about it', async ({ pa
     await page.waitForTimeout(80);
   };
   await page.keyboard.press('w');
-  // Right of the legend in the bottom-left corner (it grew with Golvyta/Boarea).
-  await click(330, 560);
-  await click(600, 560);
+  // Inside the living room, clear of the dock in the bottom-left corner and of the room's dimension line (a click there edits the measure).
+  await click(450, 470);
+  await click(650, 470);
   await page.keyboard.press('Enter');
   await page.waitForTimeout(300);
 

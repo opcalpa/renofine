@@ -112,9 +112,9 @@ test('väggvyn: måttkedja längs skåpen, höjdetikett bara på valt, samma hö
   await expect(page.locator('[data-elevation-objects]')).toHaveAttribute('data-elevation-objects', '4');
 
   // Both chains read the units' widths; the floor one is the joiner's 800 · 600.
-  // 13 mm is too narrow for a label at this scale; the units and the rest of the wall are read.
-  await expect.poll(() => textsIn(page, 'chain-floor')).toEqual(['800', '600', '1\u00a0774']);
-  await expect.poll(() => textsIn(page, 'chain-wall')).toEqual(['800', '600', '1\u00a0774']);
+  // Every span says its number since F404 (våg 6), the 13 mm gaps too: the chain sums to the wall.
+  await expect.poll(() => textsIn(page, 'chain-floor')).toEqual(['13', '800', '13', '600', '1\u00a0774']);
+  await expect.poll(() => textsIn(page, 'chain-wall')).toEqual(['13', '800', '13', '600', '1\u00a0774']);
   // No "↑" label under the hung units until one is picked.
   expect(await heightLabels(page)).toBe(0);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chains-elevation.png` });
