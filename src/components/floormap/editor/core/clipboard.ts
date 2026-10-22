@@ -16,7 +16,9 @@ import i18n from '@/i18n/config';
 import { openingCopySlot } from '../geometry/openingGeometry';
 import { commit, getShapes } from './executor';
 import { Patch } from './patches';
-import { mapShapePoints, unionBounds } from '../geometry/bounds';
+import { mapShapePoints, shapeBounds, unionBounds, type Bounds } from '../geometry/bounds';
+import { besideFreeShift } from '../geometry/besideFree';
+import { mmToWorld } from './units';
 import { isUnifiedObjectShape } from '../objects/objectModel';
 import { remapHost, withHostedDescendants } from '../objects/objectHost';
 import { withRoomWalls } from '../geometry/roomWalls';
@@ -24,7 +26,6 @@ import { asNew } from '../phase';
 import { isPhasingOn } from '../phaseState';
 
 let clipboard: FloorMapShape[] = [];
-let pasteCount = 0;
 
 /** Step for a paste with no extent to step by (a lone text, a point). */
 const PASTE_OFFSET_WORLD = 30; // = 300 mm at standard scale
@@ -35,7 +36,6 @@ export function copySelection(): number {
   // them, come along. Alone it pasted as a floor nobody could see (C-F33).
   const idSet = withHostedDescendants(withRoomWalls(selectedShapeIds, shapes), shapes);
   clipboard = structuredClone(shapes.filter((s) => idSet.has(s.id) && !s.locked));
-  pasteCount = 0;
   return clipboard.length;
 }
 
@@ -56,7 +56,6 @@ export function cutSelection(): number {
 
 export function pasteClipboard(): string[] {
   if (clipboard.length === 0) return [];
-  pasteCount += 1;
   const planId = useFloorMapStore.getState().currentPlanId || undefined;
   // Beside the original while it is still there — on top of it, a pasted
   // room's walls crossed the first room's and split it. Cut, or on another
@@ -64,8 +63,16 @@ export function pasteClipboard(): string[] {
   const live = new Set(getShapes().filter((s) => (s.planId ?? planId) === planId).map((s) => s.id));
   const bounds = unionBounds(clipboard.filter((s) => s.type !== 'opening'));
   const besideOriginal = clipboard.some((s) => live.has(s.id));
-  const step = bounds && bounds.maxX > bounds.minX ? bounds.maxX - bounds.minX : PASTE_OFFSET_WORLD;
-  const dx = besideOriginal ? step * pasteCount : 0;
+  // Beside, with air, past whatever already stands there (F413); each paste finds the next free place.
+  const others = getShapes()
+    .filter((s) => (s.planId ?? planId) === planId)
+    .map(shapeBounds)
+    .filter((b): b is Bounds => b !== null);
+  const dx = !besideOriginal
+    ? 0
+    : bounds && bounds.maxX > bounds.minX
+      ? besideFreeShift(bounds, others, besideGap(clipboard))
+      : PASTE_OFFSET_WORLD;
   const dy = 0;
   const idMap = new Map(clipboard.map((s) => [s.id, uuidv4()]));
 
@@ -114,6 +121,11 @@ export function pasteClipboard(): string[] {
   const newIds = patches.map((p) => (p.op === 'add' ? p.shape.id : '')).filter(Boolean);
   useFloorMapStore.getState().setSelectedShapeIds(newIds);
   return newIds;
+}
+
+/** Air between a copy and what it lands beside: a room clears its walls, furniture stands a hand apart. */
+export function besideGap(shapes: FloorMapShape[]): number {
+  return mmToWorld(shapes.some((s) => s.type === 'wall' || s.type === 'room') ? 1000 : 100);
 }
 
 export function clipboardSize(): number {

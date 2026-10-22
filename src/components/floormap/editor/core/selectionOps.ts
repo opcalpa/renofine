@@ -15,6 +15,8 @@ import { boundsCenter, mapShapePoints, shapeBounds, unionBounds, Point } from '.
 import { isUnifiedObjectShape, objectPlacement, worldFromWallRelative } from '../objects/objectModel';
 import { wallNeighbourSlot, wallRowShift } from '../objects/objectSize';
 import { cornerCopyPlacement } from '../objects/cornerCopy';
+import { besideFreeShift } from '../geometry/besideFree';
+import { besideGap } from './clipboard';
 import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
 import { worldToMm } from './units';
 import { useFloorMapStore } from '../../store';
@@ -231,8 +233,15 @@ export const selectionOps = {
     // beside the selection, never half on top of it (CW-F23).
     const rowShift = params.offset ? null : wallRowShift(roots, getShapes());
     const beside = unionBounds(roots.filter((s) => s.type !== 'opening'));
+    // Beside, with air, past what already stands there — the paste's rule (F413).
+    const planNow = useFloorMapStore.getState().currentPlanId;
+    const others = getShapes()
+      .filter((s) => !planNow || !s.planId || s.planId === planNow)
+      .map(shapeBounds)
+      .filter((b): b is NonNullable<typeof b> => b !== null);
     const offset =
-      params.offset ?? (beside && beside.maxX > beside.minX ? { x: beside.maxX - beside.minX, y: 0 } : { x: 30, y: 30 });
+      params.offset ??
+      (beside && beside.maxX > beside.minX ? { x: besideFreeShift(beside, others, besideGap(roots)), y: 0 } : { x: 30, y: 30 });
 
     const patches: Patch[] = [];
     for (const original of originals) {
