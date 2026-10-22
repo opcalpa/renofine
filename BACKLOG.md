@@ -336,6 +336,20 @@ nybörjare på en tom yta: en inbjudan att rita, inte ett rutnät i oändlighet)
 hover syns mot bakgrunden, mörkt läge (finns det?). Leverans: skärmbilder före/efter per punkt i `Design/Granskning/`, ett
 förslag med tokens (`--rf-*`), blind granskning med "är det här ett ritbord jag vill rita på?", och Carls dom innan det mergas.
 👤 Ritytan ska kännas som ett ritbord med ett blad på, inte som ett kalkylark med en vit fläck.
+**Byggt 22 okt fm (våg 7, agent D1, gren; Carl dömde bilderna 12:10):** det vita var INTE underlaget utan en fast vit
+arbetsyta 50 × 50 m från origo (`canvas/Grid.tsx`, `projectSettings.canvasWidthMeters`, rest från v1). Nu: bord
+`--rf-board` (#ECE9E2, inget rutnät), blad `--rf-sheet` bara där planen är (innehåll + 1,5 m, jämna meter, hårfin kant
+`--rf-sheet-edge`, ingen skugga), rutnät i planens bläck `--rf-grid-ink` med låg alfa, 1 px, bara på bladet, steg 10 cm/50 cm/
+1 m/5 m/10 m tonas in efter linjeavstånd på skärmen (7–22 px), en Konva-Shape i stället för hundratals Line-noder; tom plan = blankt
+blad mitt i vyn med "Rita ett rum, eller släpp en ritning här" + två tysta knappar (`EmptyPlanInvite.tsx`); underlagets kant
+samma hårfina linje. Buggen: Delete efter Cmd+A (eller med bara osynligt kvar) frågar "Ta bort allt på planen, även det som inte
+syns?" med en rad per sort, "Ta bort allt" i ett Ångra, "Bara det du ser", Avbryt har fokus; Lager visar "dold"/"N dolda", underlaget
+har egen Ta bort (`removeDrawing`); när planen blir tom slås dolda kategorier på igen (troligen Carls "Visa: Eget urval"-fynd).
+Cmd+A bor i `tools/ToolController.ts` (`selectAllIds`). Unit `boardSurface` 8, e2e `planner-clear-all`. Blind granskning: tom-läget
+tydligt; rättat: ytan bytte utseende tre gånger (bladet står nu kvar och växer), rumsdialogen "Delete 5 rooms?" för 38 saker,
+kategoridöljning kvar efter radering. **Carls beslut 22 okt 12:10:** (1) rummens fyllningar i dämpade toner (akvarell på papper,
+tokens); (2) bladet följer planen, pappersformat hör till exporten; (3) "permanent" bort, knappen "Ta bort" + "Ångra tar tillbaka
+allt". Mergas när de tre är gjorda. **Öppet:** `canvasWidthMeters` tas bort ur butiken när v1-resterna städas.
 
 ---
 id: hidden-shapes-survive-delete-all-2026-10-22
