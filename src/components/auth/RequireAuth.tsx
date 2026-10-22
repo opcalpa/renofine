@@ -41,7 +41,9 @@ export function RequireAuth({ children, allowGuest = true }: RequireAuthProps) {
       const back = encodeURIComponent(location.pathname + location.search);
       return <Navigate to={`/auth?redirect=${back}&reason=link`} replace />;
     }
-    return <Navigate to="/auth" state={{ from: location.pathname }} replace />;
+    // Anything else (a quote, an invoice from the example project): sign-in says why it is asked (blind review 22 okt:
+    // "Skapa offert" in the demo landed on the login with no word of why).
+    return <Navigate to="/auth?reason=account" state={{ from: location.pathname }} replace />;
   }
 
   return <>{children}</>;

@@ -318,6 +318,13 @@ const Auth = () => {
               {t('auth.projectLinkOwn', 'Vill du rita ett eget rum utan konto? Börja på startsidan.')}
             </a>
           </div>
+        ) : searchParams.get("reason") === "account" ? (
+          <div className="mb-4 rounded-lg border border-primary/20 bg-primary/10 p-3 text-center text-sm text-primary" data-testid="auth-account-reason">
+            {t('auth.accountReason', 'Det du ville göra sparas i ett konto, till exempel en offert eller en faktura. Exemplet går inte att ändra. Skapa ett gratis konto och gör samma sak i ett eget projekt.')}{' '}
+            <button type="button" onClick={() => navigate(-1)} className="underline">
+              {t('auth.backToExample', 'Tillbaka')}
+            </button>
+          </div>
         ) : redirect ? (
           <div className="mb-4 bg-primary/10 text-primary border border-primary/20 rounded-lg p-3 text-sm text-center">
             {t('auth.invitationPrompt', 'Sign in or create an account to accept your invitation.')}
