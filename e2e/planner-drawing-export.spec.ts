@@ -166,8 +166,11 @@ test('Spara som rev A, flytta en vägg: exporten säger rev B och vad som ändra
   await panel.locator('.bg-primary').click();
   await expect(panel.getByTestId('versions-row')).toHaveCount(1);
   await page.evaluate((id) => window.__rfEditorDebug!.execute('shape.move', { ids: [id], dx: 60, dy: 0 }), lone);
+  await panel.getByTestId('versions-close').click();
+  await expect(panel).toBeHidden();
 
   await page.getByTestId('sheet-picker').click();
+  await expect(page.getByRole('menu')).toBeVisible();
   await page.getByTestId('export-drawing').click();
   const dialog = page.getByTestId('drawing-sheet-dialog');
   const sheet = dialog.getByTestId('drawing-sheet-svg');

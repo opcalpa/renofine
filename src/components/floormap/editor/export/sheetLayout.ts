@@ -21,6 +21,8 @@ export type Scale = (typeof SCALES)[number];
 const MARGIN = 8;
 const PAD = 5;
 const GAP = 10;
+/** Between the views of one row: their own dimension lines already keep them apart (a 2 m bathroom's four walls fit one A3 row at 1:25). */
+const VIEW_GAP = 7;
 /** Room for the view's title under it. */
 const TITLE_H = 6;
 const COLUMN: Record<PaperSize, number> = { A3: 92, A4: 74 };
@@ -143,7 +145,7 @@ function flow(views: ViewBlock[], scale: number, area: Box, zones: Zone[]): { pl
         const s = sized[j];
         if (row.length && (s.block.newRow || x + s.w > limit)) break;
         row.push({ ...s, x, y: 0 });
-        x += s.w + GAP;
+        x += s.w + VIEW_GAP;
       }
       return row;
     };

@@ -232,7 +232,12 @@ export function buildDrawingSheet(input: DrawingSheetInput): DrawingSheet {
     const v = views(input, scale);
     const split = v.findIndex((b) => b.newRow);
     if (split <= 0) return null;
-    return [compose(scale, v.slice(0, split), '1/2'), compose(scale, v.slice(split).map((b) => ({ ...b, newRow: false })), '2/2')];
+    const walls = v.slice(0, split);
+    const plans = compose(scale, v.slice(split).map((b) => ({ ...b, newRow: false })), '2/2');
+    // The wall views in even rows (two and two), centred, when they fit so; else as many per row as fit.
+    const half = Math.ceil(walls.length / 2);
+    const even = walls.length >= 3 ? compose(scale, walls.map((b, i) => (i === half ? { ...b, newRow: true } : b)), '1/2') : null;
+    return [even?.fits ? even : compose(scale, walls, '1/2'), plans];
   };
   const fit = (pages: SheetPage[] | null) => !!pages && pages.every((p) => p.fits);
   const pick = (): SheetPage[] => {
