@@ -6,6 +6,7 @@
  * separate; this finds them so they can be selected and edited as one.
  */
 import type { FloorMapShape, LineCoordinates } from '../../types';
+import { phaseOf } from '../phase';
 
 const PARALLEL = 0.9995;
 const SAME_THICKNESS_MM = 5;
@@ -69,7 +70,8 @@ export function dimensionRuns(walls: FloorMapShape[], allWalls: FloorMapShape[],
       const di = direction(walls[i]), dj = direction(walls[j]);
       if (Math.abs(di.x * dj.x + di.y * dj.y) < PARALLEL) continue;
       const shared = ends(walls[i]).find((p) => ends(walls[j]).some((q) => near(p, q)));
-      if (shared && meeting(shared) === 2) parent[root(i)] = root(j);
+      // Where the piece that goes meets the piece that stays, each keeps its own figure (Rivs on part of a wall).
+      if (shared && meeting(shared) === 2 && phaseOf(walls[i]) === phaseOf(walls[j])) parent[root(i)] = root(j);
     }
   }
   const groups = new Map<number, number[]>();

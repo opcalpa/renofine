@@ -9,6 +9,7 @@ import { useFloorMapStore } from '@/components/floormap/store';
 import { undo } from '@/components/floormap/editor/core/executor';
 import { applyPhaseToPart } from '@/components/floormap/editor/phaseAction';
 import { splitWallPatches, wallCuts, wallPartAt, wallParts } from '@/components/floormap/editor/geometry/wallSplit';
+import { dimensionRuns } from '@/components/floormap/editor/geometry/wallRun';
 import { applyPatches } from '@/components/floormap/editor/core/patches';
 import { buildRoomReconcilePatches } from '@/components/floormap/editor/geometry/roomReconciler';
 import type { FloorMapPlan, FloorMapShape } from '@/components/floormap/types';
@@ -129,4 +130,16 @@ test('Rivs on the kitchen piece: two walls, one torn out, one untouched, rooms u
   assert.equal(back.find((s) => s.id === 'top')!.metadata?.phase, undefined);
   assert.equal((back.find((s) => s.id === 'top')!.coordinates as { x2: number }).x2, 600);
   assert.equal(back.find((s) => s.id === 'shelf')!.wallRelative?.wallId, 'top');
+});
+
+test('the piece that goes and the piece that stays keep a length each, not one figure for both', () => {
+  load(applyPatches(plan(), buildRoomReconcilePatches(plan())));
+  const shapes = useFloorMapStore.getState().shapes;
+  const kitchen = wallParts(shapes.find((s) => s.id === 'top')!, shapes, 'p').find((p) => p.room?.name === 'Kök')!;
+  const tops = () => useFloorMapStore.getState().shapes.filter((s) => s.type === 'wall' && (s.coordinates as { y1: number; y2: number }).y1 === 0 && (s.coordinates as { y2: number }).y2 === 0);
+  applyPhaseToPart('top', kitchen, 'existing');
+  assert.equal(dimensionRuns(tops(), tops()).length, 1, 'split but alike: one length, as before');
+  undo();
+  applyPhaseToPart('top', kitchen, 'demolish');
+  assert.equal(dimensionRuns(tops(), tops()).length, 2);
 });
