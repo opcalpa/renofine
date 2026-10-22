@@ -79,7 +79,7 @@ test('service worker stashes a shared file and /capture hands it to Renaida', as
 test('shortcut /capture?intent=receipt opens the panel on /start', async ({ page }) => {
   await page.goto('/capture?intent=receipt');
   await page.waitForURL(/\/start/);
-  // Panel is open: the voice hero is the entry's primary CTA.
-  await expect(page.getByText('Berätta vad som hänt')).toBeVisible({ timeout: 25000 });
-  await expect(page.getByText('Fota kvitto')).toBeVisible();
+  // Panel is open: Renaida's two ways in, tell or photograph (named "Berätta" and "Fota underlag" since the panel's rework).
+  await expect(page.getByText('Fota underlag')).toBeVisible({ timeout: 25000 });
+  await expect(page.getByText('Berätta', { exact: true })).toBeVisible();
 });

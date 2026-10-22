@@ -175,6 +175,7 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
     { key: "quantity", label: t('budget.quantity', 'Quantity'), align: "right", extra: true },
     { key: "pricePerUnit", label: t('budget.pricePerUnit', 'Price/unit'), align: "right", extra: true },
     { key: "orderedAmount", label: t('budget.orderedAmount', 'Ordered'), align: "right", extra: true },
+    { key: "vendor", label: t('budget.vendor', 'Leverantör'), extra: true },
     // ROT
     { key: "rotAmount", label: t('files.rotAmount', 'ROT-avdrag'), align: "right", extra: true },
   ], [t, isBuilder]);

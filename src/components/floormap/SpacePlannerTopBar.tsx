@@ -380,7 +380,12 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
                 {currentPlan?.name || t('floormap.selectPlan', 'Select plan')}
               </span>
               {currentPlanShapes.length > 0 && (
-                <Badge variant="secondary" className="ml-1 hidden sm:inline-flex">
+                <Badge
+                  variant="secondary"
+                  className="ml-1 hidden sm:inline-flex"
+                  // A bare "17" read as nothing (blind review 22 okt): say what it counts.
+                  title={t('floormap.planShapeCount', '{{count}} saker på planen: väggar, rum, dörrar och inredning', { count: currentPlanShapes.length })}
+                >
                   {currentPlanShapes.length}
                 </Badge>
               )}

@@ -419,7 +419,12 @@ export const AppHeader = ({ userName, userEmail, avatarUrl, onSignOut, children,
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-10 w-10 md:h-9 md:w-9 rounded-full">
+              <Button
+                variant="ghost"
+                className="relative h-10 w-10 md:h-9 md:w-9 rounded-full"
+                aria-label={t('nav.accountMenu', 'Konto, språk och inställningar')}
+                data-testid="user-menu"
+              >
                 <Avatar className="h-10 w-10 md:h-9 md:w-9">
                   <AvatarImage src={avatarUrl} alt={userName} />
                   <AvatarFallback className={`text-sm font-medium ${getAvatarColor(userName || userEmail || "")}`}>

@@ -308,7 +308,8 @@ const ProjectDetail = () => {
     // modulflaggan medan skrivbordsfliken ALSO kollade permissions.timeTracking.
     // En medlem utan tidbehörighet hade sett fliken i mobilnavet och landat på
     // "Ingen behörighet". En karta, båda navigeringarna.
-    timetracking: permissions.timeTracking,
+    // Hidden from the demo's Hemägare menu, so not reachable by ?tab= either (blind review 22 okt).
+    timetracking: isPublicDemoProject && demoPrefs.preferences.role === "homeowner" ? "none" : permissions.timeTracking,
     sharing: (isPublicDemoProject && demoPrefs.preferences.role === "homeowner")
       ? "view"
       : (permissions.customerView || "none"),

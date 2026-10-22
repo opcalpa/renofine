@@ -477,9 +477,7 @@ en gång: 456 gröna, 7 röda, 4 skippade; omkörda var för sig: 2 flimmer, 5 r
 pågående arbete startade för två dagar sedan (demot har fasta datum maj–juni: varje besökare ser "8 försenade", "Inget slutdatum
 satt"). Behörighetsklassaren stoppade att skapa en SECURITY DEFINER-funktion med pg_cron utan Carls ok. Godkänn ⇒ flytta filen
 till `supabase/migrations/` och `supabase db push`.
-**Röda e2e kvar (fanns före kvällen):** `language-switching` (inloggat test letar jordglob i sidhuvudet; inloggningen hoppar in i
-senaste projektet), `pwa-share-target` (väntar "Berätta vad som hänt", som nu bara är röstknappens rubrik),
-`planner-drawing-export:150` (export-knappen blir inte klickbar direkt efter att versionspanelen stängts).
+**Röd e2e kvar (fanns före kvällen):** `planner-drawing-export:150` (export-knappen blir inte klickbar direkt efter att versionspanelen stängts).
 **Fable-beslut (omdöme, inte byggt):**
 1. Hemägarens "väntar på dig" saknas: ingen faktura att betala eller sak att godkänna på översikten (Lena hittade inget).
 2. Ekonomins ord och summor: "Resultat" 1 650 i Planering = "Kostnad" 1 650 i Budget; vinst 35 200 (översikt/planering) mot
@@ -496,6 +494,20 @@ senaste projektet), `pwa-share-target` (väntar "Berätta vad som hänt", som nu
 8. Filer tom i demot (ingen exempelfil, ingen uppladdning); ingen förhandsvisning av kundvy/arbetarvy i demot.
 9. 33 kvarvarande tysta `if (!user) return` i 26 filer (gå igenom vilka som är knappar); 19 filer över 1 000 rader.
 10. Demots el-data: dubbeluttag 200 mm över golvet vid diskbänken (Mikko: arbetshöjd ~1 100).
+**Omgång 3 (samma kväll):** G den nya besökaren Elin (startsida → gästritning → omladdning) och H hemägaren Per igen efter
+rättningarna. **Bekräftat:** Planering, Inköp, Team och Delning ger "Ingen behörighet" för demots hemägare, ingen marginal syns;
+gästritningen kräver aldrig konto och finns kvar efter omladdning ("Din ritning från 22 oktober finns kvar"). **Rättat:** Tid nås
+inte via `?tab=timetracking` av demots hemägare; budgetens kolumn "vendor" heter Leverantör; tipset om kolumner nämnde två som
+redan visas; gästens introtext pekade på "Rum i listan till vänster" (ingen lista finns); siffran vid Planritning säger vad den
+räknar; avatarknappen har aria-label och test-id; inloggningens besked är allmänt ("Det du öppnade sparas i ett konto"), inte
+demo-specifikt. e2e `pwa-share-target` och `language-switching` i takt med appen (Berätta/Fota underlag; språket i
+kontomenyn, undermeny som öppnas med hover, vänta på hoppet in i senaste projektet).
+**P1 till Fable/Carl, moms:** hemägarens Budget märker offerten 134 000 kr "inkl. moms" medan byggarens märker samma 134 000 kr
+"ex moms" (Kundpris ex moms). Regeln är "proffs ex moms, hemägare inkl. moms": antingen räknar hemägarvyn inte om (×1,25) eller
+så är märkningen fel. Också arbetsdetaljens "Budget 28 000 · arbetskostnad 11 000 · material 0" utan moms och med redigerbara
+betalfält för hemägaren; "INTERNA ANTECKNINGAR … delas aldrig med arbetare" visas för hemägaren.
+**Fable/copywriter, startsidan:** heron säger inte att man kan rita sin bostad gratis utan konto ("Börja rita, utan konto"
+ligger långt ner); "Kom igång — gratis" öppnar en rollfråga utan att säga vad som händer sedan; tre "inget konto" mot en rollfråga.
 **Styrkor granskarna lyfte:** väggdrag som drar med anslutande väggar och räknar om rum live, fönster-/korsningsmarkering,
 10 stegs ångra, "Ta bort allt"-dialogen, sökning på vardagsord (WC, handfat, handduk), Rumsblad som PDF i skala med
 ritningshuvud ("det som mest skulle övertyga mig om att det inte är en leksak"), Budget-sidan för firman.

@@ -522,7 +522,8 @@
       "sharing": "Sharing",
       "time": "Time"
     },
-    "purchases": "Purchases"
+    "purchases": "Purchases",
+    "accountMenu": "Account, language and settings"
   },
   "landing": {
     "heroTitle": "Win More Jobs,",
@@ -845,7 +846,7 @@
     "linkSent": "The link in the email to {{email}} signs you in, no password.",
     "linkFailedTitle": "No link sent",
     "linkFailed": "This address has no account yet. Create one under the Sign Up tab.",
-    "accountReason": "What you wanted to do is saved in an account, for example a quote or an invoice. The example cannot be changed. Create a free account and do the same in a project of your own.",
+    "accountReason": "What you opened is saved in an account. Sign in, or create a free account, to go on.",
     "backToExample": "Back"
   },
   "projects": {
@@ -3940,7 +3941,8 @@
       "whereNewHint": "The project then has {{count}} plans. You switch plan in the list above the drawing.",
       "whereFirst": "Choose where the base goes first"
     },
-    "planCreatedDescription": "\"{{name}}\" is open. You are drawing in it now."
+    "planCreatedDescription": "\"{{name}}\" is open. You are drawing in it now.",
+    "planShapeCount": "{{count}} things on the plan: walls, rooms, doors and furniture"
   },
   "canvas": {
     "settings": "Drawing Settings",

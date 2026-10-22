@@ -522,7 +522,8 @@
       "sharing": "Delning",
       "time": "Tid"
     },
-    "purchases": "Inköp"
+    "purchases": "Inköp",
+    "accountMenu": "Konto, språk och inställningar"
   },
   "landing": {
     "heroTitle": "Vinn fler jobb,",
@@ -845,7 +846,7 @@
     "linkSent": "Länken i mejlet till {{email}} loggar in dig, utan lösenord.",
     "linkFailedTitle": "Ingen länk skickad",
     "linkFailed": "Adressen har inget konto än. Skapa ett under fliken Skapa konto.",
-    "accountReason": "Det du ville göra sparas i ett konto, till exempel en offert eller en faktura. Exemplet går inte att ändra. Skapa ett gratis konto och gör samma sak i ett eget projekt.",
+    "accountReason": "Det du öppnade sparas i ett konto. Logga in, eller skapa ett gratis konto, så kommer du vidare.",
     "backToExample": "Tillbaka"
   },
   "projects": {
@@ -3295,7 +3296,8 @@
       "whereNewHint": "Projektet får då {{count}} planer. Du byter plan i listan ovanför ritningen.",
       "whereFirst": "Välj först var grunden ska ligga"
     },
-    "planCreatedDescription": "\"{{name}}\" är öppen. Du ritar i den nu."
+    "planCreatedDescription": "\"{{name}}\" är öppen. Du ritar i den nu.",
+    "planShapeCount": "{{count}} saker på planen: väggar, rum, dörrar och inredning"
   },
   "canvas": {
     "settings": "Ritinställningar",
@@ -7411,7 +7413,7 @@
       "budget": {
         "title": "Budget",
         "body": "Budgetsidan ger dig full koll på renoveringens ekonomi.\n\nSe vad som offerterats, vad som betalats och vad som kvarstår för varje post.",
-        "tip": "Tips: Använd Kolumner-knappen för att lägga till extra kolumner som 'Betalat' och 'Kvarstående'."
+        "tip": "Tips: Kolumner-knappen visar fler kolumner, till exempel rum, datum och leverantör."
       },
       "spaceplanner": {
         "title": "Ytplanering",
@@ -7425,7 +7427,7 @@
       },
       "ownSheet": {
         "title": "Ditt eget blad",
-        "body": "Det här bladet är ditt. Rita ditt första rum med rumsverktyget: klicka på Rum i listan till vänster och dra upp rummet, eller skriv bredd och djup.\n\nRitningen sparas i den här webbläsaren. Trycker du på Spara min ritning får du en länk till den på mejlen.",
+        "body": "Det här bladet är ditt. Rita ditt första rum med rumsverktyget: välj fyrkanten (Rum) i verktygsraden till vänster och dra upp rummet, eller klicka ett hörn och skriv bredd, Tab, djup och Enter.\n\nRitningen sparas i den här webbläsaren. Trycker du på Spara min ritning får du en länk till den på mejlen.",
         "tip": "Tips: skriv måtten medan du drar, till exempel 2400, Tab, 1800 och Enter, så blir rummet exakt så stort på insidan."
       }
     },
@@ -7472,7 +7474,7 @@
       },
       "ownSheet": {
         "title": "Ditt eget blad",
-        "body": "Det här bladet är ditt. Rita ditt första rum med rumsverktyget: klicka på Rum i listan till vänster och dra upp rummet, eller skriv bredd och djup.\n\nRitningen sparas i den här webbläsaren. Trycker du på Spara min ritning får du en länk till den på mejlen.",
+        "body": "Det här bladet är ditt. Rita ditt första rum med rumsverktyget: välj fyrkanten (Rum) i verktygsraden till vänster och dra upp rummet, eller klicka ett hörn och skriv bredd, Tab, djup och Enter.\n\nRitningen sparas i den här webbläsaren. Trycker du på Spara min ritning får du en länk till den på mejlen.",
         "tip": "Tips: skriv måtten medan du drar, till exempel 2400, Tab, 1800 och Enter, så blir rummet exakt så stort på insidan."
       }
     },
