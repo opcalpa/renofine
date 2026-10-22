@@ -442,6 +442,67 @@ e2e: dölj ett skåp, Cmd+A, Delete ⇒ frågan nämner det dolda; ja ⇒ Lager 
 **KLART 22 okt (våg 7, D1, mergad):** se `canvas-surface-design-review-2026-10-22` (frågan vid Delete, "dold" i Lager, underlagets Ta bort, kategorier slås på när planen blir tom).
 
 ---
+id: quality-round-whole-app-2026-10-22
+status: partial
+priority: P1
+tags: [kvalitet, blind-granskning, demo, budget, ritverktyg, mobil, fable-beslut]
+created: 2026-10-22
+---
+## Kvalitetsvarvet 22 okt kväll: sex blinda förstagångsanvändare över hela appen, hela e2e-sviten
+
+Carl 22 okt: "verifiera resten av appen så att det håller samma kvalitet som allt vi gjort för ritverktyget … topp klass
+som imponerar på både proffs och nybörjare". Körd autonomt på arbetshästen. Sex blinda granskare (Sonnet, egen headless
+Chromium mot demot på :5002, bara önskan i egna ord, inga testid:n): A hemägaren Lena (översikt, budget), B firmaägaren Ahmed
+(arbeten, inköp, offert), C nybörjaren Sara (badrum i ritverktyget), D CAD-proffset Johan, E elektrikern Mikko i mobilen,
+F projektledaren Karin (filer, delning). Rapporter och bilder: scratchpad `qa/A-…F-…` (sessionens, ej sparade). Hela e2e-sviten
+en gång: 456 gröna, 7 röda, 4 skippade; omkörda var för sig: 2 flimmer, 5 riktiga (3 rättade som tester i otakt, 3 kvar).
+**Rättat och mergat (arbetsträd `qa-varv-2026-10-22`, golden 48/48, unit 894):**
+- **Läcka:** Planering (byggarens kalkyl med påslag, resultat, timpris) nåddes av kunder via delning (`planning:
+  permissions.overview`) och av demots Hemägare. Nu stängd för `isClient` utan planeringsbidrag och för demots hemägarläge.
+- **Ritverktyget:** väggens längd, Tab, vinkel, Enter som i CAD (Tab slog förut ihop siffrorna till en vägg på 150 m),
+  förhandsvisningen följer det skrivna måttet; rummets mått kan skrivas före första klicket (tipset lovade det); detaljpanelerna
+  på mobil börjar under verktygsraden och behållaren ligger över demolisten, så Stäng går att trycka (blockerade Mikko); "Skapa
+  ny plan" i demot säger varför. e2e `planner-typed-input` (2).
+- **Utan konto:** "+ Arbete", kommentarer, inköp, inköpsrad och nytt projekt visar "Exemplet går inte att ändra · Skapa konto"
+  (`lib/needsAccount.ts`) i stället för tystnad eller "Not authenticated"; inloggningen säger varför man skickades dit
+  (`?reason=account`, t.ex. Skapa offert i demot).
+- **Språk och format:** `lib/appLocale.ts`: 46 datum/belopp utan språk (webbläsarens) skrivs på appens språk, också offertens
+  och fakturans PDF (`pdfNumber`) och kundens offert-/fakturasida; prioritet high/medium/low översatt; materialstatusar
+  ordered/delivered/to_order; 14 oöversatta svenska texter ("{{count}} tasks", "inc moms", "Total budget" …).
+- **Budget/inköp:** "Kvar att spendera" utan egen gräns ber om gränsen i stället för "−134 000 kr"; Inköp säger hur mycket som
+  inte är kopplat till materialbudgeten (därför "+10 753 kr" bredvid 16 752 kr inköpt).
+- **Tester i otakt:** demots vägg-test klickade på måttlinjen (ett klick där redigerar måttet), väggvyns kedja har siffra för
+  varje sträcka sedan F404.
+**Väntar på Carl (behörighet):** `docs/forslag-demo-datum-2026-10-22.sql` flyttar demots alla datum lika långt varje natt så att
+pågående arbete startade för två dagar sedan (demot har fasta datum maj–juni: varje besökare ser "8 försenade", "Inget slutdatum
+satt"). Behörighetsklassaren stoppade att skapa en SECURITY DEFINER-funktion med pg_cron utan Carls ok. Godkänn ⇒ flytta filen
+till `supabase/migrations/` och `supabase db push`.
+**Röda e2e kvar (fanns före kvällen):** `language-switching` (inloggat test letar jordglob i sidhuvudet; inloggningen hoppar in i
+senaste projektet), `pwa-share-target` (väntar "Berätta vad som hänt", som nu bara är röstknappens rubrik),
+`planner-drawing-export:150` (export-knappen blir inte klickbar direkt efter att versionspanelen stängts).
+**Fable-beslut (omdöme, inte byggt):**
+1. Hemägarens "väntar på dig" saknas: ingen faktura att betala eller sak att godkänna på översikten (Lena hittade inget).
+2. Ekonomins ord och summor: "Resultat" 1 650 i Planering = "Kostnad" 1 650 i Budget; vinst 35 200 (översikt/planering) mot
+   98 800 (Budget summor, utan materialinköp); Summor 144 753 mot offert 134 000; kundpris ≠ timmar × timpris; PÅSLAG tom.
+   Översiktens "37.5k kr / 134k kr" förklaras inte; moms syns inte vid de stora korten.
+3. Kostnad för nybörjaren: Sara fick mängder men inga kronor i ritverktyget.
+4. Glasvägg runt duschen delar badrummet i två rum (4,1 + 0,7 m²); en duschvägg är ingen rumsgräns.
+5. Ritverktyget svårt att hitta (pilen bredvid Yta → Ritning); namndialogens chip sparar inte (Spara krävs).
+6. CAD-vana: hjul panorerar och ⌘+hjul zoomar (tvärtom mot AutoCAD); ingen objektfångst; skärmritningen är "snygg app",
+   inte ritning (massiva väggar utan poché, lösa mått utan kedjor, inga linjevikter); exporten håller arkitektnivå.
+7. Mobilen: el-symbolerna är ~6 px utan etikett och "El & tak" lägger inte till symboler; "Avstånd vänster 450 · höger 0" säger
+   inte från vad; väggvyn i mobilen visar ritverktyg (mot regeln "mobilen granskar"); Takhöjd 2 400 i planpanelen mot 2,60 m i
+   rumsformuläret.
+8. Filer tom i demot (ingen exempelfil, ingen uppladdning); ingen förhandsvisning av kundvy/arbetarvy i demot.
+9. 33 kvarvarande tysta `if (!user) return` i 26 filer (gå igenom vilka som är knappar); 19 filer över 1 000 rader.
+10. Demots el-data: dubbeluttag 200 mm över golvet vid diskbänken (Mikko: arbetshöjd ~1 100).
+**Styrkor granskarna lyfte:** väggdrag som drar med anslutande väggar och räknar om rum live, fönster-/korsningsmarkering,
+10 stegs ångra, "Ta bort allt"-dialogen, sökning på vardagsord (WC, handfat, handduk), Rumsblad som PDF i skala med
+ritningshuvud ("det som mest skulle övertyga mig om att det inte är en leksak"), Budget-sidan för firman.
+👤 Kunder ser inte längre firmans marginaler, demot säger varför knappar inte sparar, datum och belopp står på svenska även i
+en engelsk webbläsare, och elektrikern kan stänga en panel i mobilen.
+
+---
 id: planner-regression-round-5-2026-10-22
 status: partial
 priority: P1
