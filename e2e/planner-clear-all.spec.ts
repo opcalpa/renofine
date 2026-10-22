@@ -48,7 +48,10 @@ test('Ta bort allt: Delete efter Cmd+A frågar om det dolda och underlaget, töm
 
   // Lager says it is hidden.
   await page.getByTestId('layers-toggle').click();
-  for (const g of await page.locator('[data-testid^="layer-cat:"] > div > button:first-child').all()) await g.click();
+  // The tree: the cabinet stands in no room, under "Utanför rum › Inredning".
+  const tree = page.getByTestId('layers-panel');
+  await tree.locator('[data-key="out"]').getByTestId('tree-row-chevron').click();
+  await tree.locator('[data-key="out/furnishing"]').getByTestId('tree-row-chevron').click();
   await expect(page.getByTestId(`layer-item-hidden-${ids.cabinet}`)).toBeVisible();
   await page.getByTestId('layers-toggle').click();
 

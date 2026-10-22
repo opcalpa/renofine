@@ -74,6 +74,8 @@ export interface HomeNode {
   /** Zones the eye switches. */
   zoneRefs: ZoneRef[];
   hidden: HiddenState;
+  /** How many of its things are hidden (objects, the floor, zones). */
+  hiddenN?: number;
   /** May be dragged within its parent to change the order (zones, loose furniture). */
   reorder?: boolean;
   /** May be dragged onto another room to move it there (a free-standing object). */
@@ -293,7 +295,7 @@ function withHidden(node: HomeNode, byId: Map<string, FloorMapShape>): HomeNode 
       return !!r && (isFloorHidden(r) || !!r.floorZones?.find((x) => x.id === z.zoneId)?.hidden);
     }),
   ];
-  return { ...node, children, hidden: hiddenOf(flags) };
+  return { ...node, children, hidden: hiddenOf(flags), hiddenN: flags.filter(Boolean).length };
 }
 
 export interface HomeTree {

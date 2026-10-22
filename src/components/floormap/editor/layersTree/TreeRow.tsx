@@ -122,6 +122,11 @@ export const TreeRow = memo(function TreeRow({
       >
         <span className="truncate">{node.label}</span>
         {node.note && <span className="shrink-0 truncate text-[11px] text-gray-400">{node.note}</span>}
+        {node.hidden !== 'no' && (
+          <span className="shrink-0 text-[11px] italic text-gray-400" data-testid={node.shapeId && node.kind === 'object' ? `layer-item-hidden-${node.shapeId}` : 'tree-row-hidden-note'}>
+            {node.hidden === 'all' ? t('floormap.layers.itemHidden', 'dold') : t('floormap.layers.someHidden', '{{count}} dolda', { count: node.hiddenN ?? 0 })}
+          </span>
+        )}
       </button>
       {draggable && <GripVertical aria-hidden className="h-3 w-3 shrink-0 cursor-grab text-gray-300 opacity-0 group-hover/row:opacity-100" />}
       {node.count > 0 && <span className="shrink-0 tabular-nums text-[11px] text-gray-400">{node.count}</span>}

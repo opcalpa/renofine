@@ -24,6 +24,7 @@ import { deleteWithUndo } from '../core/deleteWithUndo';
 import { nameOf, useDrawingHandoff } from '../state/drawingHandoff';
 import { importsOnPlan } from '../importMerge';
 import { setHidden, type LayerGroup } from '../layers';
+import { removeDrawing } from '../clearPlan';
 import { importsInRoom, roomLabel } from './homeTree';
 import { centerBetweenDocks, removeImportPart, tr } from './treeActions';
 import { useTreeStore } from './treeStore';
@@ -136,6 +137,11 @@ export function PlanLayerRows({ groups, selectedIds }: PlanLayerRowsProps) {
                     {g.label}
                   </span>
                   {!isImport && g.items.length > 0 && <span className="shrink-0 tabular-nums text-[11px] text-gray-400">{g.items.length}</span>}
+                  {(g.off || g.mixed) && g.items.length > 0 && (
+                    <span className="shrink-0 text-[11px] italic text-gray-400" data-testid={`layer-hidden-note-${g.key}`}>
+                      {g.off ? t('floormap.layers.groupHidden', 'dold') : t('floormap.layers.someHidden', '{{count}} dolda', { count: g.items.filter((i) => i.hidden).length })}
+                    </span>
+                  )}
                 </button>
                 {g.layIn &&
                   (queuedNames.split('\n').includes(g.layIn) ? (
@@ -258,6 +264,23 @@ export function PlanLayerRows({ groups, selectedIds }: PlanLayerRowsProps) {
                       >
                         {it.label}
                       </button>
+                      {(it.hidden || g.off) && (
+                        <span className="shrink-0 text-[11px] italic text-gray-400" data-testid={`layer-item-hidden-${it.id}`}>
+                          {t('floormap.layers.itemHidden', 'dold')}
+                        </span>
+                      )}
+                      {g.kind === 'drawings' && (
+                        <button
+                          type="button"
+                          onClick={() => removeDrawing(it.id)}
+                          {...hintOf(t('floormap.layers.removeDrawingHint', 'Tar bort ritningen under planen. Det du ritat ligger kvar.'))}
+                          className={cn(ICON_BTN, 'h-5 w-5 opacity-0 hover:bg-red-50 hover:text-red-700 group-hover/item:opacity-100')}
+                          aria-label={t('floormap.layers.removeDrawing', 'Ta bort ritningen')}
+                          data-testid={`layer-item-remove-${it.id}`}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() =>
