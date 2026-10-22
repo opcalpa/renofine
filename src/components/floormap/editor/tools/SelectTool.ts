@@ -263,9 +263,13 @@ export class SelectTool extends BaseTool {
       return;
     }
 
+    // A room shaped by its corners keeps the click on its own edge, also where the edge lies on a wall's
+    // face: the double-click that adds a corner there must not lose the room to the wall on its first click
+    // (red e2e 22 okt, once the import's dock framed the room smaller).
+    const edgeRoom = !e.shiftKey ? this.shapedRoomEdgeAt(e.world) : null;
     // A room's name is its grip: dragging it moves the room.
     const labelRoom = e.hitName?.startsWith('roomlabel:') ? store.shapes.find((s) => s.id === e.hitName!.slice(10)) : null;
-    const hit = labelRoom ?? e.hitShape;
+    const hit = labelRoom ?? edgeRoom ?? e.hitShape;
 
     // A finished plan is almost all floor: a drag there draws a marquee, never
     // moves the room by accident (Carl 2026-10-12). A click still selects it.
@@ -865,6 +869,25 @@ export class SelectTool extends BaseTool {
       }
       else useEditorUiStore.getState().setRoomPanelId(e.hitShape.id, null);
     }
+  }
+
+  /** The selected corner-shaped room whose edge (not a corner) lies within reach of `at`, if any. */
+  private shapedRoomEdgeAt(at: Point): FloorMapShape | null {
+    const store = useFloorMapStore.getState();
+    const reach = 8 / store.viewState.zoom;
+    for (const room of store.shapes.filter((s) => s.type === 'room' && store.selectedShapeIds.includes(s.id))) {
+      const points = (room.coordinates as { points?: Point[] }).points ?? [];
+      if (points.length < 3 || !isWallFreeRoom(room, store.shapes, store.currentPlanId)) continue;
+      for (let i = 0; i < points.length; i++) {
+        const a = points[i], b = points[(i + 1) % points.length];
+        const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+        if (!len2) continue;
+        const t = Math.max(0, Math.min(1, ((at.x - a.x) * (b.x - a.x) + (at.y - a.y) * (b.y - a.y)) / len2));
+        if (t <= 0.02 || t >= 0.98) continue;
+        if (Math.hypot(a.x + t * (b.x - a.x) - at.x, a.y + t * (b.y - a.y) - at.y) <= reach) return room;
+      }
+    }
+    return null;
   }
 
   /**
