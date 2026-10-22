@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { commonPhase, isPhaseable, PHASE_STYLE, type Phase } from '../editor/phase';
 import { applyPhase } from '../editor/phaseAction';
+import { usePlanPhasing } from '../editor/phaseState';
 import { Choice, Row } from './panelParts';
 
 const LABEL: Record<Phase, { key: string; fallback: string }> = {
@@ -45,9 +46,13 @@ export function PhaseRow({
   hostDemolished?: boolean;
 }) {
   const { t } = useTranslation();
+  const phasing = usePlanPhasing();
   const phaseable = shapes.filter(isPhaseable);
   if (phaseable.length === 0) return null;
   const current = commonPhase(phaseable);
+  // Without fasning nothing has a phase yet: a shelf just drawn is not "Befintligt" (two reviewers,
+  // våg 4). Only a phase someone set is shown; picking one switches fasning on.
+  const unchosen = !phasing && current === 'existing' && !hostDemolished;
 
   const pick = (phase: Phase) => applyPhase(phaseable, phase);
 
@@ -56,21 +61,23 @@ export function PhaseRow({
       id="phase"
       label={t('phase.row', 'Befintligt, rivs eller nytt')}
       value={
-        current === 'existing' && hostDemolished
+        unchosen
+          ? t('phase.notChosen', 'inte valt')
+          : current === 'existing' && hostDemolished
           ? t('phase.withWall', 'Rivs med väggen')
           : current
             ? t(LABEL[current].key, LABEL[current].fallback)
             : t('multiDetails.mixed', 'blandat')
       }
-      unset={current === null}
-      swatch={current ? SWATCH[current] : null}
+      unset={current === null || unchosen}
+      swatch={current && !unchosen ? SWATCH[current] : null}
       open={open}
       onToggle={onToggle}
     >
       <Choice
         label={t('phase.question', 'Vad händer med den i ombyggnaden?')}
         options={(['existing', 'demolish', 'new'] as const).map((p) => ({ value: p, label: t(LABEL[p].key, LABEL[p].fallback) }))}
-        value={current}
+        value={unchosen ? null : current}
         onPick={pick}
         disabled={disabled}
         testPrefix="phase"

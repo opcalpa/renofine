@@ -39,7 +39,7 @@ import { getUnifiedObjectById } from '../../objectLibrary';
 import { withHostedDescendants } from '../objects/objectHost';
 import { wallsOnlyBounding } from '../geometry/roomWalls';
 import { BOUNDARY_THICKNESS_MM } from '../../utils/wallKind';
-import { phaseForNew } from '../phase';
+import { asNew, phaseForNew } from '../phase';
 import { isPhasingOn } from '../phaseState';
 
 export interface Point {
@@ -210,11 +210,14 @@ export const commands = {
   ...selectionOps,
 
   'shape.add'(params: ShapeAddParams): FloorMapShape {
-    const shape: FloorMapShape = {
+    const added: FloorMapShape = {
       ...params.shape,
       id: params.shape.id ?? uuidv4(),
       planId: params.shape.planId ?? planId(),
     } as FloorMapShape;
+    // What is added by hand while fasning is on is new, wherever it is added (the wall view placed
+    // shelves and cabinets as befintligt, våg 4); what an import reads is what is there.
+    const shape = isPhasingOn() && !added.metadata?.importId ? asNew(added) : added;
     commit('Lägg till', [{ op: 'add', shape }]);
     return shape;
   },

@@ -10678,6 +10678,7 @@
     "newHint": "Nytt: byggs nu, ritas svart.",
     "question": "Vad händer med den i ombyggnaden?",
     "withWall": "Rivs med väggen",
+    "notChosen": "inte valt",
     "undo": "Ändra fas",
     "switchedOn": "Ritningen visar nu vad som rivs och vad som är nytt",
     "switchedOnHint": "Stäng av under Visning för att se allt som vanligt.",
