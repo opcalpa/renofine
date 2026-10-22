@@ -1550,7 +1550,9 @@
     "outdoor": "Balkon/Terrasse",
     "outdoorHint": "Balkon, Terrasse und Freisitz. Nie Teil der Boden- oder Wohnfläche.",
     "bia": "Nebenfläche",
-    "biaHint": "Abstellraum außerhalb der Wohnung, z. B. im Keller. Teil der Bodenfläche, nicht der Wohnfläche."
+    "biaHint": "Abstellraum außerhalb der Wohnung, z. B. im Keller. Teil der Bodenfläche, nicht der Wohnfläche.",
+    "overlap": "Räume übereinander, einmal gezählt",
+    "overlapHint": "Zwei Räume decken denselben Boden ab. Die Bodenfläche zählt ihn einmal."
   },
   "legendDock": {
     "floor": "Boden",

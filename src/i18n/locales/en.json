@@ -3439,7 +3439,8 @@
       "aiNamesReading": "The AI is reading the names …",
       "aiNamesRead": "The AI read {{count}} names: {{names}}.",
       "aiNamesNone": "The AI found no room names on the page. You get the questions instead.",
-      "aiNamesFailed": "The names could not be read right now. You get the questions instead."
+      "aiNamesFailed": "The names could not be read right now. You get the questions instead.",
+      "inNewPlanHint": "The project then has {{count}} plans. Untick to put the drawing in the plan \"{{plan}}\"."
     },
     "finish": {
       "floor": "Floor",
@@ -3834,7 +3835,13 @@
       "outsideMany": "{{count}} things lie outside every room, among them {{name}}. It is often something from the drawing's margin, not from the home.",
       "removeMany": "Remove all {{count}}",
       "keepOutsideMany": "Leave them",
-      "rightName": "Right name, e.g. Bedroom"
+      "rightName": "Right name, e.g. Bedroom",
+      "roomLeak": "{{name}} ran out over {{others}}, {{m2}} m². The reading probably missed the wall between them. Cut away the part that lies over, or fix the shape yourself.",
+      "thisRoom": "The room",
+      "aRoom": "a room",
+      "leakFine": "That is right",
+      "cut": "Cut away what lies over",
+      "cutStep": "Cut away what lies over"
     },
     "saveStatus": {
       "saved": "Saved",
@@ -3920,7 +3927,13 @@
       "scan": "a scanned page with no lines to read",
       "picture": "a picture: read it in on its own if it is a plan",
       "otherVersion": "another version of the plan: its walls differ from the base, so it is not put in. Read it in on its own if it is the newest.",
-      "skip": "Skip this sheet"
+      "skip": "Skip this sheet",
+      "whereTitle": "Where should the base {{name}} go?",
+      "whereCurrent": "In the plan \"{{plan}}\" you already have",
+      "whereCurrentHint": "The base is laid beside what is already drawn. Remove the old one afterwards if the base replaces it.",
+      "whereNew": "In a new plan \"{{name}}\"",
+      "whereNewHint": "The project then has {{count}} plans. You switch plan in the list above the drawing.",
+      "whereFirst": "Choose where the base goes first"
     }
   },
   "canvas": {
@@ -10174,7 +10187,9 @@
     "outdoor": "Balcony/terrace",
     "outdoorHint": "Balcony, terrace and patio. Never part of the floor area or the living area.",
     "bia": "Secondary area",
-    "biaHint": "Storage outside the home, e.g. in the basement. Part of the floor area, not of the living area (SS 21054)."
+    "biaHint": "Storage outside the home, e.g. in the basement. Part of the floor area, not of the living area (SS 21054).",
+    "overlap": "Rooms on top of each other, counted once",
+    "overlapHint": "Two rooms cover the same floor. The floor area counts it once. Click = show where. Review the drawing puts it right."
   },
   "legendDock": {
     "floor": "Floor",
@@ -10203,7 +10218,14 @@
     "cornerToWall": "A wall stops {{mm}} mm short of the wall beside it. Fix runs it on to that wall. If that makes a room, you get to name it.",
     "double": "Two walls lie side by side, {{mm}} mm apart. Double walls? If it is the same wall drawn twice, you can delete one of them.",
     "plinth": "{{count}} cabinets stand on a plinth nobody chose, 15 cm. If that is not right: choose a plinth or legs under Appearance.",
-    "cornerHidden": "A corner looks closed but the walls do not quite reach each other ({{mm}} mm), so the room cannot follow them. Fix closes the corner. If that makes a room, you get to name it."
+    "cornerHidden": "A corner looks closed but the walls do not quite reach each other ({{mm}} mm), so the room cannot follow them. Fix closes the corner. If that makes a room, you get to name it.",
+    "overlap": "{{a}} and {{b}} lie on top of each other, {{m2}} m². The floor area counts it once. Move a corner so they do not share floor.",
+    "overlapManual": "{{a}} and {{b}} lie on top of each other, {{m2}} m². {{manual}} has its own shape that runs past its walls. Fix makes the floor follow the walls again.",
+    "overlapFollowFailed": "The walls round the room do not close, so the floor cannot follow them. Close the walls and try again.",
+    "fixedOverlap": "The room follows its walls again",
+    "overlapCut": "{{a}} and {{b}} lie on top of each other, {{m2}} m². {{manual}} has its own shape and no walls round it. Fix cuts away the part over {{other}}, leaving {{manual}} at {{left}} m².",
+    "fixedOverlapCut": "The part lying over the room next to it is cut away. {{name}} is now {{m2}} m², and the floor area counts nothing twice.",
+    "theRoom": "The room"
   },
   "floorLegend": {
     "title": "Legend"
@@ -10508,7 +10530,8 @@
     "unit": "Unit",
     "copy": "Copy all quantities (kind, quantity, unit)",
     "copied": "The quantities are copied. Paste them into the quote or a spreadsheet.",
-    "help": "One row per kind with tabs between, so it lands in the right columns when you paste. Change the drawing and it is counted again."
+    "help": "One row per kind with tabs between, so it lands in the right columns when you paste. Change the drawing and it is counted again.",
+    "overlap": "rooms on top of each other, taken off so the floor counts once"
   },
   "takeoff": {
     "row": "Quantities",

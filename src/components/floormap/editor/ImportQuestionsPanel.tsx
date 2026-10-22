@@ -97,7 +97,7 @@ export function ImportQuestionsPanel() {
   };
   const pick = (choiceId: string) => {
     if (!q) return;
-    if (q.kind === 'room_size' && choiceId === CHECK.reshape) return reshape();
+    if ((q.kind === 'room_size' || q.kind === 'room_leak') && choiceId === CHECK.reshape) return reshape();
     const guessed = choiceId === q.choices[0]?.id && !ownName.trim();
     const name = q.kind === 'room_name' ? ownName.trim() || undefined : undefined;
     answer(q, choiceId, guessed, name);
@@ -163,7 +163,7 @@ export function ImportQuestionsPanel() {
     useFloorMapStore.getState().clearSelection();
     setShaping(false);
     // An oversized room looked at with its corners in hand is settled, moved or not (blind review 20 okt: the row came back).
-    if (q?.kind === 'room_size') {
+    if (q?.kind === 'room_size' || q?.kind === 'room_leak') {
       answerCheck(q, CHECK.fine);
       setGiven((g) => ({ ...g, [index]: { choiceId: CHECK.reshape } }));
       next();

@@ -4,12 +4,19 @@
  * sheet is and what it adds, the ones that do not belong to the plan grey with
  * their reason, and ONE button. No ticks per sheet: the sheets then go in one
  * at a time through the same steps as a single drawing, in the list's order.
+ *
+ * When the plan in view already has walls and the folder brings a base of its own,
+ * the dialog asks where the base goes, the plan you have or a new one, and the
+ * button waits for the answer: a project never gets a plan it did not ask for
+ * (import-overlapping-rooms-and-area-2026-10-22, step 4).
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { isPlannerHome } from './sync/plannerHomeEvents';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { SortedSheet } from '@/lib/vectorPlan/sheetRole';
 import { useFloorMapStore } from '../store';
@@ -64,17 +71,22 @@ export function FolderImportDialog({
   onCancel,
 }: {
   files: FolderFile[] | null;
-  /** The sheets that go in, in order, and the ones left out with their reason. */
-  onStart: (reading: FolderReading) => void;
+  /** The sheets that go in, in order, and the ones left out with their reason; where the base goes when it was asked. */
+  onStart: (reading: FolderReading, inNewPlan?: boolean) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const [reading, setReading] = useState<FolderReading | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number; name: string } | null>(null);
+  const [where, setWhere] = useState<'current' | 'new' | null>(null);
+  const planName = useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.name ?? '');
+  const planCount = useFloorMapStore((s) => s.plans.length);
+  const planHasWalls = useFloorMapStore((s) => s.shapes.some((x) => x.type === 'wall' && x.planId === s.currentPlanId));
 
   useEffect(() => {
     setReading(null);
     setProgress(null);
+    setWhere(null);
     if (!files) return;
     let stop = false;
     const { shapes, currentPlanId } = useFloorMapStore.getState();
@@ -96,6 +108,8 @@ export function FolderImportDialog({
 
   const inGoing = reading?.sheets.filter((s) => s.goesIn) ?? [];
   const base = inGoing.find((s) => s.role === 'base');
+  // The demo cannot make plans: there the base always goes beside the flat, as one drawing does.
+  const askWhere = !!base && planHasWalls && !isPlannerHome();
 
   return (
     <Dialog open={files !== null} onOpenChange={(o) => !o && onCancel()}>
@@ -136,11 +150,42 @@ export function FolderImportDialog({
           </ol>
         )}
 
+        {reading && askWhere && base && (
+          <div className="mb-6 space-y-2 text-sm" data-testid="folder-import-where">
+            <p className="font-medium">{t('floormap.folderImport.whereTitle', 'Var ska grunden {{name}} ligga?', { name: shownName(base.name) })}</p>
+            <RadioGroup value={where ?? ''} onValueChange={(v) => setWhere(v as 'current' | 'new')} className="gap-2">
+              <label className="flex items-start gap-2">
+                <RadioGroupItem value="current" className="mt-0.5" data-testid="folder-import-where-current" />
+                <span className="flex min-w-0 flex-col">
+                  <span>{t('floormap.folderImport.whereCurrent', 'I planen "{{plan}}" som du redan har', { plan: planName })}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t('floormap.folderImport.whereCurrentHint', 'Grunden läggs bredvid det som redan är ritat. Ta bort det gamla efteråt om grunden ersätter det.')}
+                  </span>
+                </span>
+              </label>
+              <label className="flex items-start gap-2">
+                <RadioGroupItem value="new" className="mt-0.5" data-testid="folder-import-where-new" />
+                <span className="flex min-w-0 flex-col">
+                  <span>{t('floormap.folderImport.whereNew', 'I en ny plan "{{name}}"', { name: shownName(base.name) })}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t('floormap.folderImport.whereNewHint', 'Projektet får då {{count}} planer. Du byter plan i listan ovanför ritningen.', { count: planCount + 1 })}
+                  </span>
+                </span>
+              </label>
+            </RadioGroup>
+          </div>
+        )}
+
         <DialogFooter className="sticky bottom-0 z-10 -mx-4 -mb-4 border-t bg-card px-4 pb-4 pt-3 md:-mx-6 md:-mb-6 md:px-6 md:pb-6">
           <Button variant="ghost" onClick={onCancel}>
             {t('common.cancel', 'Avbryt')}
           </Button>
-          <Button onClick={() => reading && onStart(reading)} disabled={!reading || inGoing.length === 0} data-testid="folder-import-start">
+          <Button
+            onClick={() => reading && onStart(reading, askWhere ? where === 'new' : undefined)}
+            disabled={!reading || inGoing.length === 0 || (askWhere && where === null)}
+            title={askWhere && where === null ? t('floormap.folderImport.whereFirst', 'Välj först var grunden ska ligga') : undefined}
+            data-testid="folder-import-start"
+          >
             {base
               ? t('floormap.folderImport.startBase', 'Lägg in grunden först')
               : t('floormap.folderImport.start', 'Lägg in {{count}} blad, ett i taget', { count: inGoing.length })}

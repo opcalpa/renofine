@@ -16,6 +16,8 @@ export interface FolderStep {
   of: number;
   role: SheetRole;
   why: SheetWhy;
+  /** The base's plan as the folder dialog asked it, when the plan in view already had walls: true = a new plan. */
+  inNewPlan?: boolean;
 }
 
 export type HandedDrawing = (

@@ -15,6 +15,9 @@
  * Which room counts where is the room type's rule (`roomRules`): a balcony is
  * outdoor area, a storeroom sharing no wall with the home's rooms is biarea, and a garage,
  * boiler room or attic is biarea by its name (`isSecondaryAreaName`).
+ *
+ * Rooms lying on top of each other (`roomOverlaps`) are floor laid once: the
+ * part they share is counted once, and `overlapM2` says how much that was.
  */
 
 import type { FloorMapShape, LineCoordinates } from '../types';
@@ -23,6 +26,7 @@ import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { worldToMm } from '../editor/core/units';
 import { isSecondaryAreaName, roomTypeOf } from './roomType';
 import { roomRules, type AreaKind } from './roomRules';
+import { overlapExcessM2 } from './roomOverlaps';
 
 export interface PlanAreas {
   floorM2: number;
@@ -35,6 +39,8 @@ export interface PlanAreas {
   /** Storerooms outside the home (SS 21054 biarea): in the floor area, not in the boarea. */
   biaM2: number;
   biaRooms: number;
+  /** Floor two rooms both cover: taken off the floor area once, so it is not counted twice. */
+  overlapM2: number;
 }
 
 export function planAreas(shapes: FloorMapShape[], planId: string | null): PlanAreas {
@@ -46,7 +52,8 @@ export function planAreas(shapes: FloorMapShape[], planId: string | null): PlanA
   const bia = rooms.filter((r) => kindOf.get(r.id) === 'bia');
   const boaRooms = rooms.filter((r) => kindOf.get(r.id) === 'boa');
   const sumArea = (list: FloorMapShape[]) => list.reduce((sum, r) => sum + (r.area ?? 0), 0);
-  const floorM2 = sumArea(rooms);
+  const overlapM2 = overlapExcessM2(rooms);
+  const floorM2 = Math.max(0, sumArea(rooms) - overlapM2);
 
   const graph = getWallGraph(shapes, planId);
   const halfOf = new Map(
@@ -81,6 +88,7 @@ export function planAreas(shapes: FloorMapShape[], planId: string | null): PlanA
     outdoorRooms: outdoor.length,
     biaM2,
     biaRooms: bia.length,
+    overlapM2,
   };
 }
 

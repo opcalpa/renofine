@@ -69,7 +69,7 @@ export function PlanReviewRow({ findings }: { findings: Finding[] }) {
                     type="button"
                     className={ACTION}
                     onClick={() => dismissFinding(planId, f.id)}
-                                        data-testid="plan-review-dismiss"
+                    data-testid="plan-review-dismiss"
                   >
                     {t('planReview.dismiss', 'Låt vara')}
                   </button>

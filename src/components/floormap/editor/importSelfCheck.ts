@@ -6,7 +6,9 @@
  * becomes one (its doors move to the wall that stays), an opening whose wall
  * is gone goes. Where it is not, the thing becomes one row in the questions
  * panel, with the one button that fixes it: a room far bigger than its kind
- * ("Bastu 29 m²"), furnishing that lies outside every room. These come before
+ * ("Bastu 29 m²"), a room that leaked over another (a pocket the reader could not
+ * close because it missed the wall between them: HALL 2 over kök and badrum, 22 okt),
+ * furnishing that lies outside every room. These come before
  * the reader's own questions, since they are about mistakes, not gaps.
  */
 
@@ -21,6 +23,7 @@ import { mmToWorld } from './core/units';
 import { shapeBounds } from './geometry/bounds';
 import { projectOntoWall, wallFrame, type WallFrame } from './geometry/openingGeometry';
 import type { ImportQuestion } from './importQuestions';
+import { cutAway, roomOverlaps } from '../utils/roomOverlaps';
 
 const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18n.t(key, fallback, opts) as string;
 
@@ -34,7 +37,7 @@ const OVERSIZE = 3;
 const NEAR_ROOM_MM = 600;
 
 /** Answers the check rows offer; the panel keys its buttons by these. */
-export const CHECK = { reshape: 'reshape', remove: 'remove', fine: 'fine' } as const;
+export const CHECK = { reshape: 'reshape', remove: 'remove', fine: 'fine', cut: 'cut' } as const;
 
 const isWall = (s: FloorMapShape) => s.type === 'wall';
 
@@ -133,7 +136,26 @@ const fmt = (n: number) => n.toLocaleString('sv-SE', { maximumFractionDigits: 1 
 export function checksFor(importId: string, shapes: FloorMapShape[], planId: string | null): ImportQuestion[] {
   const mine = shapes.filter((s) => s.metadata?.importId === importId && !s.metadata?.checked);
   const out: ImportQuestion[] = [];
-  for (const room of mine.filter((s) => s.type === 'room' && !s.metadata?.importUnnamed && s.name)) {
+  const leaked = leakedRooms(mine, shapes, planId);
+  for (const { room, over, m2 } of leaked) {
+    out.push({
+      shapeId: room.id,
+      also: over.map((r) => r.id),
+      kind: 'room_leak',
+      text: t('floormap.importChecks.roomLeak', '{{name}} rann ut över {{others}}, {{m2}} m². Läsningen missade troligen väggen mellan dem. Klipp bort delen som ligger över, eller rätta formen själv.', {
+        name: room.name?.trim() || t('floormap.importChecks.thisRoom', 'Rummet'),
+        others: over.map((r) => r.name?.trim() || t('floormap.importChecks.aRoom', 'ett rum')).join(', '),
+        m2: fmt(m2),
+      }),
+      choices: [
+        { id: CHECK.cut, label: t('floormap.importChecks.cut', 'Klipp bort det som ligger över') },
+        { id: CHECK.reshape, label: t('floormap.importChecks.reshape', 'Rätta formen') },
+        { id: CHECK.fine, label: t('floormap.importChecks.leakFine', 'Det stämmer') },
+      ],
+    });
+  }
+  const leakIds = new Set(leaked.map((l) => l.room.id));
+  for (const room of mine.filter((s) => s.type === 'room' && !s.metadata?.importUnnamed && s.name && !leakIds.has(s.id))) {
     const typical = typicalParts(room.name!);
     const area = room.area ?? 0;
     if (typeof typical !== 'number' || area <= OVERSIZE * typical) continue;
@@ -184,6 +206,33 @@ export function checksFor(importId: string, shapes: FloorMapShape[], planId: str
   return out;
 }
 
+/**
+ * Imported rooms lying over another room on the plan, one row per room that leaked:
+ * of two imported rooms the larger is the one that ran over, and a room already on
+ * the plan is never the one asked about. Settled rooms (`checked`) are not asked again.
+ */
+export function leakedRooms(
+  mine: FloorMapShape[],
+  shapes: FloorMapShape[],
+  planId: string | null
+): { room: FloorMapShape; over: FloorMapShape[]; m2: number }[] {
+  const mineIds = new Set(mine.filter((s) => s.type === 'room').map((s) => s.id));
+  if (!mineIds.size) return [];
+  const rooms = shapes.filter((s) => s.type === 'room' && !s.metadata?.detached && (!planId || !s.planId || s.planId === planId));
+  const byRoom = new Map<string, { room: FloorMapShape; over: FloorMapShape[]; m2: number }>();
+  for (const { a, b, m2 } of roomOverlaps(rooms)) {
+    const aMine = mineIds.has(a.id), bMine = mineIds.has(b.id);
+    if (!aMine && !bMine) continue;
+    const [leaker, other] = aMine && bMine ? ((a.area ?? 0) >= (b.area ?? 0) ? [a, b] : [b, a]) : aMine ? [a, b] : [b, a];
+    if (leaker.metadata?.checked) continue;
+    const row = byRoom.get(leaker.id) ?? { room: leaker, over: [], m2: 0 };
+    row.over.push(other);
+    row.m2 += m2;
+    byRoom.set(leaker.id, row);
+  }
+  return [...byRoom.values()].sort((x, y) => y.m2 - x.m2);
+}
+
 /** Answer a check row as one Ångra step. "Rätta formen" is handled by the panel, which owns the shaping. */
 export function answerCheck(q: ImportQuestion, choiceId: string): void {
   const ids = new Set([q.shapeId, ...(q.also ?? [])]);
@@ -193,10 +242,24 @@ export function answerCheck(q: ImportQuestion, choiceId: string): void {
     execute('shape.delete', { ids: shapes.map((s) => s.id), confirmed: true });
     return;
   }
-  // Settled or skipped: asked no more.
+  if (q.kind === 'room_leak' && choiceId === CHECK.cut) {
+    // The leaked room loses what lies over the rooms it ran into, never a new room on top (blind review 22 okt).
+    const room = shapes.find((s) => s.id === q.shapeId);
+    const over = shapes.filter((s) => s.id !== q.shapeId);
+    const cut = room && cutAway(room, over);
+    if (room && cut) {
+      execute('shapes.update', {
+        label: t('floormap.importChecks.cutStep', 'Klipp bort det som ligger över'),
+        changes: [{ id: room.id, updates: { coordinates: { ...(room.coordinates as object), points: cut.points }, area: Math.round(cut.m2 * 100) / 100, metadata: { ...room.metadata, checked: true } } }],
+      });
+      return;
+    }
+  }
+  // Settled or skipped: asked no more. A leaked room's row is about that room alone; the rooms it ran over stay unmarked.
+  const settled = q.kind === 'room_leak' ? shapes.filter((s) => s.id === q.shapeId) : shapes;
   execute('shapes.update', {
     label: t('floormap.importChecks.step', 'Rätta importen'),
-    changes: shapes.map((s) => ({ id: s.id, updates: { metadata: { ...s.metadata, checked: true } } })),
+    changes: settled.map((s) => ({ id: s.id, updates: { metadata: { ...s.metadata, checked: true } } })),
   });
 }
 

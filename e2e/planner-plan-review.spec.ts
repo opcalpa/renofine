@@ -85,3 +85,52 @@ test('ett hörn som redan sluter ger ingen rad', async ({ page }) => {
   await expect.poll(() => rooms(page)).toBe(1);
   await expect(page.getByTestId('plan-review')).toHaveCount(0);
 });
+
+/** Two rooms shaped by hand, the second 6 m² over the first (HALL 2 over the kitchen, Furusundsgatan 22 okt). */
+async function drawOverlappingRooms(page: Page) {
+  await openDemoPlanner(page, { blank: true });
+  await page.evaluate(() => {
+    const dbg = window.__rfEditorDebug!;
+    const k = (dbg.getScale() as { pixelsPerMm: number }).pixelsPerMm;
+    const rect = (x1: number, y1: number, x2: number, y2: number) => ({
+      points: [
+        { x: (2000 + x1) * k, y: (2000 + y1) * k },
+        { x: (2000 + x2) * k, y: (2000 + y1) * k },
+        { x: (2000 + x2) * k, y: (2000 + y2) * k },
+        { x: (2000 + x1) * k, y: (2000 + y2) * k },
+      ],
+    });
+    const add = (name: string, area: number, coordinates: ReturnType<typeof rect>) =>
+      dbg.execute('shape.add', { shape: { type: 'room', name, area, coordinates, metadata: { manualShape: true } } });
+    add('Kök', 12, rect(0, 0, 4000, 3000));
+    add('HALL 2', 15, rect(2000, 0, 7000, 3000));
+  });
+}
+
+test('två rum som ligger på varandra: golvytan räknar det en gång, raden säger var, och Rätta klipper bort delen över köket', async ({ page }) => {
+  await drawOverlappingRooms(page);
+  await expect(page.getByTestId('plan-areas-floor')).toHaveText('21,0 m²');
+  await expect(page.getByTestId('plan-areas-overlap')).toContainText('6,0 m²');
+
+  const review = page.getByTestId('plan-review');
+  await review.getByTestId('plan-review-toggle').click();
+  const row = review.locator('[data-testid="plan-review-item"][data-kind="overlap"]');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('Kök och HALL 2 ligger på varandra, 6,0 m²');
+  await expect(row).toContainText('klipper bort delen över Kök, så blir HALL 2 9,0 m²');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/plan-review-overlap.png` });
+
+  // No walls round HALL 2: the part over the kitchen is cut off it, no new room is made.
+  const roomsBefore = await rooms(page);
+  await row.getByTestId('plan-review-fix').click();
+  await expect(page.getByText('Delen som låg över rummet bredvid är bortklippt')).toBeVisible();
+  await expect(page.getByTestId('plan-areas-overlap')).toHaveCount(0);
+  await expect(page.getByTestId('plan-areas-floor')).toHaveText('21,0 m²');
+  await expect(page.getByTestId('plan-review')).toHaveCount(0);
+  expect(await rooms(page)).toBe(roomsBefore);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/plan-review-overlap-cut.png` });
+
+  // One Ångra brings the overlap back.
+  await page.locator('[data-sonner-toast]').getByRole('button', { name: 'Ångra' }).first().click();
+  await expect(page.getByTestId('plan-areas-overlap')).toContainText('6,0 m²');
+});

@@ -199,10 +199,15 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
       ) ?? null,
     [folder],
   );
-  const startFolder = (reading: FolderReading) => {
+  const startFolder = (reading: FolderReading, inNewPlan?: boolean) => {
     const handed = useDrawingHandoff.getState().folder ?? [];
     const going = reading.sheets.filter((s) => s.goesIn && s.role);
-    useDrawingHandoff.getState().queueInOrder(going.map((s, i) => ({ ...handed[s.index], folder: { n: i + 1, of: going.length, role: s.role!, why: s.why } })));
+    useDrawingHandoff.getState().queueInOrder(
+      going.map((s, i) => ({
+        ...handed[s.index],
+        folder: { n: i + 1, of: going.length, role: s.role!, why: s.why, ...(s.role === 'base' && inNewPlan !== undefined ? { inNewPlan } : {}) },
+      }))
+    );
     // Every sheet that is to go in stands in Lager as "inte inlagt" until it has: one the folder stops before,
     // or that is skipped, stays there with "Lägg in" (a sheet that went in drops off the list by its name).
     const notYet = going.map((s) => {

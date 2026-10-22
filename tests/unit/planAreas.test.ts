@@ -9,14 +9,19 @@ import { planAreas } from '@/components/floormap/utils/planAreas';
 import { roomTypeOf } from '@/components/floormap/utils/roomType';
 import type { FloorMapShape } from '@/components/floormap/types';
 
-const room = (name: string, area: number, metadata: Record<string, unknown> = {}): FloorMapShape => ({
-  id: name,
-  type: 'room',
-  name,
-  area,
-  coordinates: { points: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }] },
-  metadata,
-});
+// Each room in a spot of its own: rooms on top of each other count their shared floor once (roomOverlaps).
+let spot = 0;
+const room = (name: string, area: number, metadata: Record<string, unknown> = {}): FloorMapShape => {
+  const x = 200 * spot++;
+  return {
+    id: name,
+    type: 'room',
+    name,
+    area,
+    coordinates: { points: [{ x, y: 0 }, { x: x + 100, y: 0 }, { x: x + 100, y: 100 }, { x, y: 100 }] },
+    metadata,
+  };
+};
 
 test('a balcony from the import (flagged) and one drawn by hand (named) are both outdoors', () => {
   const isOutdoor = (r: FloorMapShape) => roomTypeOf(r).type === 'balcony';

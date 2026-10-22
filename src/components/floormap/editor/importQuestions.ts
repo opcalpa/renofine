@@ -38,8 +38,8 @@ export interface ImportQuestion {
   shapeId: string;
   /** More shapes the same row is about, marked and answered with it. */
   also?: string[];
-  /** room_size and object_outside are the plan's own checks (importSelfCheck), the rest the reader's doubts. */
-  kind: 'room_name' | 'fixture_kind' | 'room_size' | 'object_outside' | 'wall_ink';
+  /** room_size, room_leak and object_outside are the plan's own checks (importSelfCheck), the rest the reader's doubts. */
+  kind: 'room_name' | 'fixture_kind' | 'room_size' | 'room_leak' | 'object_outside' | 'wall_ink';
   text: string;
   /** Best guess first. */
   choices: QuestionChoice[];
@@ -106,9 +106,9 @@ const FIXTURE_CHOICES: Record<'wet' | 'kitchen' | 'other', { id: string; key: st
 export const KEEP = 'keep';
 
 /** A row from the plan's own check rather than a question the reader asks. */
-export const isCheck = (q: ImportQuestion) => q.kind === 'room_size' || q.kind === 'object_outside';
+export const isCheck = (q: ImportQuestion) => q.kind === 'room_size' || q.kind === 'room_leak' || q.kind === 'object_outside';
 /** Rows about a room: they get "Det här är inget rum". */
-export const isRoomRow = (q: ImportQuestion) => q.kind === 'room_name' || q.kind === 'room_size';
+export const isRoomRow = (q: ImportQuestion) => q.kind === 'room_name' || q.kind === 'room_size' || q.kind === 'room_leak';
 
 const pointsOf = (s: FloorMapShape) => (s.coordinates as PolygonCoordinates)?.points ?? [];
 

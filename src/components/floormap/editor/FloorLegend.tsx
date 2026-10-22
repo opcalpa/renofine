@@ -16,6 +16,8 @@ import { zoneAsFloor, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorMapShape, FloorZone } from '../types';
 import { planAreas } from '../utils/planAreas';
 import { HIDE_KEYS } from './planLayers';
+import { planReview } from './review/planReview';
+import { showFinding } from './review/reviewActions';
 
 const RowSwatch = ({ row }: { row: FloorLegendRow }) => {
   const piece = floorPatternFor(row.look.pattern, row.material);
@@ -70,6 +72,10 @@ export function useFloorLegend(): ReactNode {
   const heated = useMemo(() => floors.filter((r) => r.floorHeating), [floors]);
   const areas = useMemo(() => planAreas(shapes, planId), [shapes, planId]);
   const m2 = (v: number) => `${dec(v)} m²`;
+  const showOverlap = () => {
+    const f = planReview(useFloorMapStore.getState().shapes, planId).find((x) => x.kind === 'overlap');
+    if (f) showFinding(f);
+  };
 
   if (legendHidden || (rows.length === 0 && heated.length === 0 && areas.rooms === 0 && areas.outdoorRooms === 0)) return null;
 
@@ -91,6 +97,18 @@ export function useFloorLegend(): ReactNode {
                 <span className="text-gray-500">{t('planAreas.floor', 'Golvyta')}</span>
                 <span className="text-gray-900" data-testid="plan-areas-floor">{m2(areas.floorM2)}</span>
               </span>
+              {areas.overlapM2 > 0 && (
+                <button
+                  type="button"
+                  onClick={showOverlap}
+                  className="flex w-full justify-between gap-4 text-left text-[11px] text-amber-700 hover:underline"
+                  title={t('planAreas.overlapHint', 'Två rum täcker samma golv. Golvytan räknar det en gång. Klicka = visa var. Se över ritningen rättar det.')}
+                  data-testid="plan-areas-overlap"
+                >
+                  <span>{t('planAreas.overlap', 'Rum ligger på varandra, räknat en gång')}</span>
+                  <span>{m2(areas.overlapM2)}</span>
+                </button>
+              )}
               <span className="flex justify-between gap-4" title={t('planAreas.boaHint', 'Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.')}>
                 <span className="text-gray-500">{t('planAreas.boa', 'Boarea, uppskattad')}</span>
                 <span className="text-gray-900" data-testid="plan-areas-boa">≈ {m2(areas.boaM2)}</span>

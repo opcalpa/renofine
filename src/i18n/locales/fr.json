@@ -1550,7 +1550,9 @@
     "outdoor": "Balcon/terrasse",
     "outdoorHint": "Balcon, terrasse et patio. Jamais comptés dans la surface au sol ni la surface habitable.",
     "bia": "Surface annexe",
-    "biaHint": "Rangement hors du logement, p. ex. à la cave. Compté dans la surface au sol, pas dans la surface habitable."
+    "biaHint": "Rangement hors du logement, p. ex. à la cave. Compté dans la surface au sol, pas dans la surface habitable.",
+    "overlap": "Pièces superposées, comptées une fois",
+    "overlapHint": "Deux pièces couvrent le même sol. La surface le compte une seule fois."
   },
   "legendDock": {
     "floor": "Sol",

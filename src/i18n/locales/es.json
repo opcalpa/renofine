@@ -1550,7 +1550,9 @@
     "outdoor": "Balcón/terraza",
     "outdoorHint": "Balcón, terraza y patio. Nunca forman parte de la superficie de suelo ni de la habitable.",
     "bia": "Superficie auxiliar",
-    "biaHint": "Trastero fuera de la vivienda, p. ej. en el sótano. Cuenta en la superficie de suelo, no en la útil."
+    "biaHint": "Trastero fuera de la vivienda, p. ej. en el sótano. Cuenta en la superficie de suelo, no en la útil.",
+    "overlap": "Habitaciones superpuestas, contadas una vez",
+    "overlapHint": "Dos habitaciones cubren el mismo suelo. La superficie lo cuenta una vez."
   },
   "legendDock": {
     "floor": "Suelo",

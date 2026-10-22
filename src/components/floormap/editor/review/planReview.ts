@@ -22,6 +22,13 @@
  *    double  — two loose ends of walls running side by side within reach: two walls
  *              drawn for one? Shown, never righted (which one is meant is the
  *              person's call).
+ *    overlap — two rooms whose floors lie on top of each other by more than 0,2 m²
+ *              (an imported pocket that leaked past a wall the reader missed, a
+ *              room shaped by hand past its neighbour). The floor area counts the
+ *              shared part once meanwhile (planAreas). Rätta lets the room shaped by
+ *              hand follow its walls when walls close round it, else cuts the shared
+ *              part off it (never a new room on top). Two rooms that both follow
+ *              walls are only shown.
  * 4. plinth  — floor cabinets nobody chose a plinth for (no `plinthMM`, no
  *              `legsMM`): drawn on the standard 150, which may not be the kitchen.
  *              Every cabinet placed since 21 okt is given `plinthMM` when placed,
@@ -41,10 +48,14 @@ import { mmToWorld, worldToMm } from '../core/units';
 import { getObjectDef } from '../objects/objectModel';
 import { objectSize } from '../objects/objectSize';
 import { plinthIsChoice } from '../../objectLibrary/grammar/rules';
+import { cutAway, roomOverlaps } from '../../utils/roomOverlaps';
+import { getWallGraph } from '../geometry/wallGraph';
+import { pointInPolygon } from '../geometry/pointInPolygon';
+import { isManualRoom } from '../geometry/roomGaps';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner' | 'double' | 'plinth';
+export type FindingKind = 'corner' | 'overlap' | 'double' | 'plinth';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -58,6 +69,8 @@ export interface Finding {
   fix?: { label: string; changes: ShapeUpdateParams[] };
   /** Gap in mm, for a corner. */
   mm?: number;
+  /** The room Rätta makes follow its walls, for an overlap. */
+  roomId?: string;
 }
 
 /** Ends further apart than this are a passage or a niche, not a slip. */
@@ -263,6 +276,69 @@ function doubleFindings(shapes: FloorMapShape[], planId: string | null): Finding
   return out;
 }
 
+const m2Text = (m2: number) => m2.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Rooms lying on top of each other: the one shaped by hand is offered back to its walls, or its overlap cut away. */
+function overlapFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const rooms = shapes.filter((s) => s.type === 'room' && onPlan(s, planId) && !s.metadata?.detached && !s.hidden);
+  const pairs = roomOverlaps(rooms);
+  if (pairs.length === 0) return [];
+  const faces = getWallGraph(shapes, planId).faces;
+  return pairs.map(({ a, b, m2 }) => {
+    const manual = [a, b].filter(isManualRoom).sort((x, y) => (y.area ?? 0) - (x.area ?? 0))[0];
+    const other = manual === a ? b : a;
+    const names = { a: a.name?.trim() || 'Ett rum', b: b.name?.trim() || 'ett rum', m2: m2Text(m2) };
+    const ids = [a.id, b.id];
+    const base = { id: `overlap:${[...ids].sort().join('+')}`, kind: 'overlap' as const, shapeIds: ids };
+    const onlyShown = {
+      ...base,
+      text: {
+        key: 'planReview.overlap',
+        fallback: '{{a}} och {{b}} ligger på varandra, {{m2}} m². Golvytan räknar det en gång. Flytta ett hörn så att de inte delar golv.',
+        vars: names,
+      },
+    };
+    if (!manual) return onlyShown;
+    const label = manual.name?.trim() || 'Rummet';
+    // Walls closing round the room: it can follow them, the way every room should. Offered only when it will work
+    // (blind review 22 okt: Rätta promised it on a room with no walls and nothing happened).
+    const pts = (manual.coordinates as { points?: Point[] }).points ?? [];
+    const mid = pts.length ? { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length } : null;
+    if (mid && faces.some((f) => pointInPolygon(mid, f.points))) {
+      return {
+        ...base,
+        roomId: manual.id,
+        text: {
+          key: 'planReview.overlapManual',
+          fallback: '{{a}} och {{b}} ligger på varandra, {{m2}} m². {{manual}} har en egen form som går utanför sina väggar. Rätta låter golvytan följa väggarna igen.',
+          vars: { ...names, manual: label },
+        },
+        fix: {
+          label: 'Låt golvytan följa väggarna',
+          changes: [{ id: manual.id, updates: { metadata: { ...manual.metadata, manualShape: undefined, boundToWalls: true } } }],
+        },
+      };
+    }
+    // No walls to follow: the part over the other room is cut off the room shaped by hand, never a new room on top
+    // (blind review 22 okt: Dela rum left "Rum 3" lying over the kitchen).
+    const cut = cutAway(manual, [other]);
+    if (!cut) return onlyShown;
+    return {
+      ...base,
+      roomId: manual.id,
+      text: {
+        key: 'planReview.overlapCut',
+        fallback: '{{a}} och {{b}} ligger på varandra, {{m2}} m². {{manual}} har en egen form och inga väggar runt sig. Rätta klipper bort delen över {{other}}, så blir {{manual}} {{left}} m².',
+        vars: { ...names, manual: label, other: other.name?.trim() || 'det andra rummet', left: m2Text(cut.m2) },
+      },
+      fix: {
+        label: 'Klipp bort det som ligger över rummet bredvid',
+        changes: [{ id: manual.id, updates: { coordinates: { ...(manual.coordinates as object), points: cut.points }, area: Math.round(cut.m2 * 100) / 100 } }],
+      },
+    };
+  });
+}
+
 /** Floor cabinets nobody chose a plinth for, one finding per wall they stand along (or per free unit). */
 function plinthFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
   const groups = new Map<string, string[]>();
@@ -289,7 +365,12 @@ function plinthFindings(shapes: FloorMapShape[], planId: string | null): Finding
 /** What the plan can be made better at, in the order the row lists it. Dismissed ids are left out. */
 export function planReview(shapes: FloorMapShape[], planId: string | null, dismissed: readonly string[] = []): Finding[] {
   const gone = new Set(dismissed);
-  return [...cornerFindings(shapes, planId), ...doubleFindings(shapes, planId), ...plinthFindings(shapes, planId)].filter(
+  return [
+    ...cornerFindings(shapes, planId),
+    ...overlapFindings(shapes, planId),
+    ...doubleFindings(shapes, planId),
+    ...plinthFindings(shapes, planId),
+  ].filter(
     (f) => !gone.has(f.id)
   );
 }

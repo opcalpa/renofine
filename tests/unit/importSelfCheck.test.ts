@@ -16,8 +16,10 @@ const wall = (id: string, x1: number, y1: number, x2: number, y2: number, metada
 const rect = (x: number, y: number, w: number, h: number) => ({
   points: [{ x: x * K, y: y * K }, { x: (x + w) * K, y: y * K }, { x: (x + w) * K, y: (y + h) * K }, { x: x * K, y: (y + h) * K }],
 });
+// Each room in a spot of its own, side by side: rooms on top of each other are a check of their own (room_leak).
+let spot = 0;
 const room = (id: string, name: string, area: number, metadata: Record<string, unknown> = { importId: 'i' }) =>
-  ({ id, type: 'room', planId: 'p', name, area, metadata, coordinates: rect(0, 0, 4000, 3000) }) as unknown as FloorMapShape;
+  ({ id, type: 'room', planId: 'p', name, area, metadata, coordinates: rect(5000 * spot++, 0, 4000, 3000) }) as unknown as FloorMapShape;
 const ids = (pairs: { drop: FloorMapShape; keep: FloorMapShape }[]) => pairs.map((p) => `${p.drop.id}>${p.keep.id}`);
 
 test('a wall read twice, 30 mm apart, is one wall: the shorter goes', () => {
@@ -58,7 +60,7 @@ test('a row once settled is not asked again, nor rooms from another import', () 
 test('furnishing far from every room is ONE row offering to remove all of it; inside or against a room it is not', () => {
   const obj = (id: string, x: number) =>
     ({ id, type: 'freehand', planId: 'p', name: 'Garderob', metadata: { importId: 'i', fixtureKind: 'wardrobe' }, coordinates: { x: x * K, y: 1000 * K, width: 600 * K, height: 600 * K } }) as unknown as FloorMapShape;
-  const rows = checksFor('i', [room('r', 'Sovrum', 12, {}), obj('in', 1000), obj('against', 4200), obj('out1', 9000), obj('out2', 9600)], 'p');
+  const rows = checksFor('i', [{ ...room('r', 'Sovrum', 12, {}), coordinates: rect(0, 0, 4000, 3000) } as FloorMapShape, obj('in', 1000), obj('against', 4200), obj('out1', 9000), obj('out2', 9600)], 'p');
   assert.deepEqual(rows.map((r) => [r.shapeId, r.also, r.kind, r.choices[0].id]), [['out1', ['out2'], 'object_outside', 'remove']]);
 });
 

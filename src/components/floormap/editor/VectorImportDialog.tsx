@@ -176,7 +176,9 @@ export const VectorImportDialog = ({
     // The same drawing already here: replacing it is the default, not a second copy in a new plan
     // (blind review 19 okt: the demo cannot make plans, so "ny plan" quietly gave doubles).
     const again = importsOnPlan(shapes, currentPlanId).some((i) => i.name === source.name);
-    setInNewPlan(!again && !isPlannerHome() && shapes.some((s) => s.planId === currentPlanId && s.type !== 'image'));
+    // A folder's base whose plan the folder dialog already asked about goes where the person said.
+    const asked = source.folder?.inNewPlan;
+    setInNewPlan(asked ?? (!again && !isPlannerHome() && shapes.some((s) => s.planId === currentPlanId && s.type !== 'image')));
   }, [source]);
 
   useEffect(() => {
@@ -788,7 +790,7 @@ export const VectorImportDialog = ({
             )}
             {/* The demo cannot make a plan: offering one there only led to doubles laid beside (blind review 19 okt). */}
             {!floorOnly && !revisionOn && !isPlannerHome() && overlay === null && (
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-start gap-2 text-sm">
                 <Checkbox
                   checked={inNewPlan}
                   onCheckedChange={(v) => {
@@ -798,9 +800,21 @@ export const VectorImportDialog = ({
                   disabled={placing}
                   data-testid="vector-import-new-plan"
                 />
-                {t('floormap.vectorImport.inNewPlan', 'Lägg i en ny plan "{{name}}"', {
-                  name: source?.name.replace(/\.pdf$/i, '') ?? '',
-                })}
+                <span className="flex min-w-0 flex-col">
+                  <span>
+                    {t('floormap.vectorImport.inNewPlan', 'Lägg i en ny plan "{{name}}"', {
+                      name: source?.name.replace(/\.pdf$/i, '') ?? '',
+                    })}
+                  </span>
+                  {inNewPlan && (
+                    <span className="text-xs text-muted-foreground" data-testid="vector-import-new-plan-hint">
+                      {t('floormap.vectorImport.inNewPlanHint', 'Projektet får då {{count}} planer. Kryssa ur så hamnar ritningen i planen "{{plan}}".', {
+                        count: useFloorMapStore.getState().plans.length + 1,
+                        plan: useFloorMapStore.getState().plans.find((p) => p.id === useFloorMapStore.getState().currentPlanId)?.name ?? '',
+                      })}
+                    </span>
+                  )}
+                </span>
               </label>
             )}
 

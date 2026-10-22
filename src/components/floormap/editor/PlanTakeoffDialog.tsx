@@ -61,6 +61,7 @@ export function PlanTakeoffDialog() {
   const lines: Line[] = [];
   if (takeoff) {
     lines.push({ label: t('takeoff.floor', 'Golv'), qty: takeoff.floorSqm, unit: 'm²' });
+    if (takeoff.overlapSqm > 0) lines.push({ label: t('planTakeoff.overlap', 'rum som ligger på varandra, dragna av så golvet räknas en gång'), qty: takeoff.overlapSqm, unit: 'm²', sub: true });
     if (takeoff.floors.length > 1 || takeoff.floors[0]?.material) {
       for (const f of takeoff.floors) {
         const material = floorMaterialLabel(f.material);

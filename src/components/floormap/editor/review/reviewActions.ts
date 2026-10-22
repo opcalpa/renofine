@@ -81,6 +81,23 @@ const fixedText = (f: Finding) =>
 export function fixFinding(f: Finding): void {
   if (!f.fix) return;
   execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
+  if (f.kind === 'overlap' && f.roomId) {
+    const cut = f.fix.changes.some((c) => c.updates.coordinates);
+    const now = useFloorMapStore.getState().shapes.find((s) => s.id === f.roomId);
+    // Following walls needs walls that close round the room; planReview offers it only then, and says so if it still did not.
+    if (!cut && !now?.metadata?.boundToWalls) {
+      undo();
+      toast.info(t('planReview.overlapFollowFailed', 'Väggarna runt rummet är inte slutna, så golvytan kan inte följa dem. Stäng väggarna och försök igen.'), { duration: TOAST_MS });
+      return;
+    }
+    const m2 = (now?.area ?? 0).toLocaleString(i18n.resolvedLanguage ?? 'sv', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const name = now?.name?.trim() || t('planReview.theRoom', 'Rummet');
+    toast.success(cut ? t('planReview.fixedOverlapCut', 'Delen som låg över rummet bredvid är bortklippt. {{name}} är nu {{m2}} m², och golvytan räknar inget dubbelt.', { name, m2 }) : t('planReview.fixedOverlap', 'Rummet följer väggarna igen'), {
+      action: undoStep(f.fix.label),
+      duration: TOAST_MS,
+    });
+    return;
+  }
   toast.success(fixedText(f), { action: undoStep(f.fix.label), duration: TOAST_MS });
 }
 

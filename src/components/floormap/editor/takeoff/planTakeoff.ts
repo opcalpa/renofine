@@ -14,6 +14,7 @@ import type { FloorMapShape, PolygonCoordinates } from '../../types';
 import type { ObjectCategory } from '../../objectLibrary/types';
 import { roomTakeoff } from './roomTakeoff';
 import { worktopTakeoff } from './worktopTakeoff';
+import { overlapExcessM2 } from '../../utils/roomOverlaps';
 
 type OpeningKind = NonNullable<FloorMapShape['openingKind']>;
 
@@ -34,6 +35,8 @@ export interface PlanObjectCount {
 export interface PlanTakeoff {
   rooms: number;
   floorSqm: number;
+  /** Floor two rooms both cover, already taken off `floorSqm` once (roomOverlaps). */
+  overlapSqm: number;
   /** Floor per material, rooms' own floors and zones together; largest first. */
   floors: FloorByMaterial[];
   wallNetSqm: number;
@@ -74,6 +77,7 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
   const out: PlanTakeoff = {
     rooms: rooms.length,
     floorSqm: 0,
+    overlapSqm: 0,
     floors: [],
     wallNetSqm: 0,
     wallGrossSqm: 0,
@@ -129,7 +133,8 @@ export function planTakeoff(shapes: FloorMapShape[], planId: string | null, defa
     out.openings[kind] = (out.openings[kind] ?? 0) + 1;
   }
   out.demolition.openings = goneOpeningIds.size;
-  out.floorSqm = round2(out.floorSqm);
+  out.overlapSqm = round2(overlapExcessM2(rooms));
+  out.floorSqm = round2(Math.max(0, out.floorSqm - out.overlapSqm));
   out.wallNetSqm = round2(out.wallNetSqm);
   out.wallGrossSqm = round2(out.wallGrossSqm);
   out.demolition.wallSqm = round2(out.demolition.wallSqm);
