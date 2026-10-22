@@ -243,7 +243,7 @@
       "subtitle": "Så här ser projektet ut för personen med vald åtkomst.",
       "tasks": "Arbeten",
       "title": "Förhandsgranska som denna person",
-      "totalBudget": "Total budget",
+      "totalBudget": "Budget totalt",
       "workerSeeExact": "Skicka inbjudan, öppna sedan Delning → “Visa som” för att se exakt vad arbetaren ser — och växla till svenska för att dubbelkolla översättningen."
     },
     "scope": {
@@ -844,7 +844,9 @@
     "linkSentTitle": "Kolla mejlen",
     "linkSent": "Länken i mejlet till {{email}} loggar in dig, utan lösenord.",
     "linkFailedTitle": "Ingen länk skickad",
-    "linkFailed": "Adressen har inget konto än. Skapa ett under fliken Skapa konto."
+    "linkFailed": "Adressen har inget konto än. Skapa ett under fliken Skapa konto.",
+    "accountReason": "Det du ville göra sparas i ett konto, till exempel en offert eller en faktura. Exemplet går inte att ändra. Skapa ett gratis konto och gör samma sak i ett eget projekt.",
+    "backToExample": "Tillbaka"
   },
   "projects": {
     "title": "Mina projekt",
@@ -2123,7 +2125,10 @@
     "approved": "Godkänd",
     "billed": "Fakturerad",
     "paid": "Betald",
-    "paused": "Pausad"
+    "paused": "Pausad",
+    "ordered": "Beställd",
+    "delivered": "Levererad",
+    "to_order": "Att beställa"
   },
   "paymentStatuses": {
     "notPaid": "Ej betald",
@@ -3317,7 +3322,7 @@
     "gridFine": "5cm (Fint)",
     "grid10cm": "10cm",
     "grid25cm": "25cm",
-    "gridStandard": "50cm (Standard)",
+    "gridStandard": "50 cm (standard)",
     "grid1m": "1m",
     "gridCoarse": "2m (Grovt)",
     "grid": "Rutnät",
@@ -3395,7 +3400,7 @@
   },
   "pinterest": {
     "invalidUrl": "Ogiltig Pinterest board URL",
-    "inspiration": "Pinterest Inspiration",
+    "inspiration": "Inspiration från Pinterest",
     "openOnPinterest": "Öppna på Pinterest",
     "removeBoard": "Ta bort board",
     "loading": "Laddar Pinterest board...",
@@ -3727,7 +3732,7 @@
     "rooms": "Rum",
     "source": "Källa",
     "noOrders": "Inga inköpsordrar än.",
-    "multipleTasks": "{{count}} tasks",
+    "multipleTasks": "{{count}} arbeten",
     "multipleRooms": "{{count}} rum",
     "cardsView": "Kort",
     "tableView": "Tabell",
@@ -3940,7 +3945,8 @@
     "attachmentOpen": "Öppna",
     "searchPlaceholder": "Sök leverantör, belopp, fakturanr…",
     "noOrdersMatch": "Inga inköp matchar din sökning.",
-    "purchases": "Inköp"
+    "purchases": "Inköp",
+    "unlinkedSpend": "{{amount}} av inköpen är inte kopplade till en rad i materialbudgeten och räknas inte här."
   },
   "overview": {
     "messagesHeading": "Meddelanden",
@@ -4298,7 +4304,7 @@
     "detailedView": "Detaljerad vy",
     "swipeToSeeMore": "Svep för mer",
     "exMomsNote": "Alla belopp ex moms",
-    "incMomsNote": "Alla belopp inc moms",
+    "incMomsNote": "Alla belopp inkl. moms",
     "estimatedCostLegend": "Beräknad kostnad",
     "estimatedCostExplain": "Beräknad kostnad — verkligt belopp inte registrerat ännu",
     "exVat": "ex moms",
@@ -4322,7 +4328,7 @@
     "rowDeleted": "Rad borttagen",
     "failedToDelete": "Kunde inte ta bort rad",
     "copy": "kopia",
-    "matBudget": "Mat. budget",
+    "matBudget": "Materialbudget",
     "matConsumed": "Förbrukat",
     "matRemaining": "Mat. kvar",
     "financialSummary": "Ekonomisk sammanfattning",
@@ -4393,7 +4399,7 @@
     "paid": "Betalt",
     "disposableFunds": "Rörliga medel",
     "used": "förbrukat",
-    "totalBudget": "Total budget",
+    "totalBudget": "Budget totalt",
     "contracted": "Kontrakterat (offert)",
     "ownPurchases": "Egna inköp",
     "ataChanges": "Tilläggsarbeten (ÄTA)",
@@ -4420,7 +4426,8 @@
     "paidBadge": "Betald",
     "ataShort": "Tillägg",
     "privateCap": "Min privata gräns",
-    "privateOnly": "Endast du ser detta"
+    "privateOnly": "Endast du ser detta",
+    "availableNoCap": "Ange din gräns till vänster, så räknas det ut"
   },
   "budgetDashboard": {
     "failedToLoadPayments": "Kunde inte ladda betalningsdetaljer",
@@ -4876,7 +4883,7 @@
     "step2": "Rita en linje genom att klicka och dra",
     "step3": "Scrolla ner och ange verklig längd i fältet nedan",
     "step4": "Klicka \"Beräkna skala\" för att beräkna skalan",
-    "zoomNavigation": "Zoom & Navigation",
+    "zoomNavigation": "Zoom och navigering",
     "clearLine": "Rensa linje",
     "drawReferenceLine": "Rita Referenslinje",
     "drawReferenceDescription": "Klicka och dra för att rita en linje längs ett känt mått",
@@ -4943,12 +4950,12 @@
     "noRoomsFound": "Inga rum hittades i dokumentet",
     "noTasksFound": "Inga arbeten hittades i dokumentet",
     "roomNamePlaceholder": "Rumsnamn",
-    "areaPlaceholder": "Area (m²)",
+    "areaPlaceholder": "Yta (m²)",
     "done": "Klar",
     "taskTitlePlaceholder": "Arbetstitel",
     "categoryPlaceholder": "Kategori",
     "highConfidence": "Hög konfidens (>80%)",
-    "mediumConfidence": "Medium (50-80%)",
+    "mediumConfidence": "Medel (50–80 %)",
     "lowConfidence": "Låg (<50%)",
     "selected": "Valt: {{rooms}} rum, {{tasks}} arbeten",
     "selectPrompt": "Välj rum och arbeten att importera",
@@ -5068,7 +5075,7 @@
     "fTax": "F-skattsedel",
     "period": "Period",
     "subsidyRate": "ROT-avdrag",
-    "maxRot": "Max ROT per person",
+    "maxRot": "Högsta ROT per person",
     "combinedCap": "Gemensamt tak ROT+RUT",
     "source": "Källa: Skatteverket",
     "disclaimer": "Renofine ansvarar inte för eventuella regeländringar. Kontrollera alltid aktuella regler på skatteverket.se."
@@ -5976,7 +5983,7 @@
     "ataAdditionalDays": "Tillägg",
     "ataNoTimeShift": "Ingen tidsförskjutning",
     "ataApproval": "Godkännande",
-    "ataTotal": "Total ÄTA",
+    "ataTotal": "Tillägg totalt",
     "daysDelay": "dagar tidsförskjutning",
     "days": "dagar",
     "by": "av",
@@ -6974,7 +6981,7 @@
     "productivityRatesDesc": "Kvadratmeter per timme för varje arbetstyp. Används av auto-estimera.",
     "exMomsHint": "Ange priser ex moms (25% läggs till på offerter/fakturor).",
     "exMomsShort": "ex moms",
-    "incMomsShort": "inc moms"
+    "incMomsShort": "inkl. moms"
   },
   "taskCost": {
     "pricing": "Prissättning",
@@ -7252,7 +7259,7 @@
   },
   "financialAnalysis": {
     "title": "Finansiell analys",
-    "totalBudget": "Total budget",
+    "totalBudget": "Budget totalt",
     "totalProfit": "Beräknat resultat",
     "margin": "Vinstmarginal",
     "projects": "projekt",
@@ -10504,7 +10511,7 @@
       "switch_one": "{{count}} brytare",
       "switch_other": "{{count}} brytare",
       "spot_one": "{{count}} spot",
-      "spot_other": "{{count}} spots",
+      "spot_other": "{{count}} spottar",
       "lamp_one": "{{count}} lampa",
       "lamp_other": "{{count}} lampor",
       "tap_one": "{{count}} blandare",
@@ -11159,5 +11166,10 @@
     "wallIs": "väggen {{mm}} mm",
     "stopSheet": "Hoppa över resten av bladet",
     "viewsLeft": "{{count}} vyer i {{name}} lades inte in. Läs in bladet igen när du vill."
+  },
+  "needsAccount": {
+    "title": "Exemplet går inte att ändra",
+    "body": "Skapa ett gratis konto och gör samma sak i ett eget projekt.",
+    "cta": "Skapa konto"
   }
 }

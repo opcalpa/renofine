@@ -393,7 +393,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           <PanelReadOnlyProvider value={viewOnly}>
             <div
               ref={panelInsetRef}
-              className={`absolute bottom-0 right-0 z-[45] flex ${isDemo ? 'top-[96px]' : 'top-14'}`}
+              className={`absolute bottom-0 right-0 z-[45] max-md:z-[70] flex ${isDemo ? 'top-[96px]' : 'top-14'}`}
               data-testid="details-panels"
             >
               <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={viewOnly} />

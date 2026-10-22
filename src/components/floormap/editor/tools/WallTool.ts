@@ -3,7 +3,9 @@
  *
  * - Click places vertices; the rubber-band segment shows a live mm label.
  * - Type digits + Enter while drawing to commit the segment at an exact
- *   length in the current direction (type-to-dimension).
+ *   length in the current direction (type-to-dimension). Tab after the length
+ *   types an angle, counter-clockwise from east as in CAD ("1500 Tab 45 Enter");
+ *   the rubber band shows the typed segment, not the pointer.
  * - Enter/double-click/Escape ends the chain, keeping every placed segment;
  *   snapping back onto the start
  *   point closes it.
@@ -38,6 +40,9 @@ export class WallTool extends BaseTool {
     this.updatePreview(null);
   }
 
+  /** An angle being typed after Tab, degrees counter-clockwise from east; null = follow the pointer. */
+  private angle: string | null = null;
+
   deactivate(): void {
     // Leaving for another tool: keep the walls, but don't send the user to select over their choice.
     this.finish(false);
@@ -47,13 +52,38 @@ export class WallTool extends BaseTool {
     return useEditorUiStore.getState();
   }
 
+  /** Where a typed length (and angle) puts the next corner; null when nothing usable is typed. */
+  private typedPoint(): Point | null {
+    const anchor = this.points[this.points.length - 1];
+    const lengthMM = parseInt(this.ui().dimensionInput, 10);
+    if (!anchor || !(lengthMM > 0)) return null;
+    const deg = this.angle !== null && this.angle !== '' ? parseFloat(this.angle) : NaN;
+    let ux: number, uy: number;
+    if (Number.isFinite(deg)) {
+      // Screen y grows downwards: counter-clockwise on screen is a negative y.
+      ux = Math.cos((deg * Math.PI) / 180);
+      uy = -Math.sin((deg * Math.PI) / 180);
+    } else {
+      const towards = this.lastSnapped ?? { x: anchor.x + 1, y: anchor.y };
+      const dist = Math.hypot(towards.x - anchor.x, towards.y - anchor.y) || 1;
+      ux = (towards.x - anchor.x) / dist;
+      uy = (towards.y - anchor.y) / dist;
+    }
+    const world = mmToWorld(lengthMM);
+    return { x: anchor.x + ux * world, y: anchor.y + uy * world };
+  }
+
   private updatePreview(cursor: Point | null) {
     const anchor = this.points[this.points.length - 1] ?? null;
-    const label =
-      anchor && cursor
-        ? formatWorldAsMm(Math.hypot(cursor.x - anchor.x, cursor.y - anchor.y))
+    // A typed measure shows where the wall will go, not where the pointer is (CAD review 22 okt).
+    const typed = this.typedPoint();
+    const end = typed ?? cursor;
+    let label =
+      anchor && end
+        ? formatWorldAsMm(Math.hypot(end.x - anchor.x, end.y - anchor.y))
         : null;
-    this.ui().setDraft(this.points, cursor, label);
+    if (label && this.angle !== null) label = `${label} · ${this.angle || '…'}°`;
+    this.ui().setDraft(this.points, end, label);
   }
 
   onPointerMove(e: ToolPointerEvent): void {
@@ -88,6 +118,7 @@ export class WallTool extends BaseTool {
 
     this.points.push({ ...target });
     this.ui().setDimensionInput('');
+    this.angle = null;
     this.updatePreview(target);
   }
 
@@ -119,6 +150,7 @@ export class WallTool extends BaseTool {
       // progress the controller switches back to select.
       if (this.ui().dimensionInput.length > 0) {
         this.ui().setDimensionInput('');
+    this.angle = null;
         return true;
       }
       if (this.points.length > 0) {
@@ -131,11 +163,25 @@ export class WallTool extends BaseTool {
     // Type-to-dimension: digits build up a mm value, Enter commits the
     // segment at that exact length along the current rubber-band direction.
     if (/^[0-9]$/.test(e.key) && this.points.length > 0) {
-      this.ui().setDimensionInput(this.ui().dimensionInput + e.key);
+      if (this.angle !== null) this.angle = (this.angle + e.key).slice(0, 3);
+      else this.ui().setDimensionInput(this.ui().dimensionInput + e.key);
+      this.updatePreview(this.lastSnapped);
+      return true;
+    }
+    // Tab after a length: the angle comes next (it used to fall through, and "1500 Tab 45" became a 150 m wall).
+    if (e.key === 'Tab' && this.points.length > 0 && this.ui().dimensionInput.length > 0) {
+      this.angle = this.angle === null ? '' : null;
+      this.updatePreview(this.lastSnapped);
+      return true;
+    }
+    if (e.key === 'Backspace' && this.angle !== null) {
+      this.angle = this.angle === '' ? null : this.angle.slice(0, -1);
+      this.updatePreview(this.lastSnapped);
       return true;
     }
     if (e.key === 'Backspace' && this.ui().dimensionInput.length > 0) {
       this.ui().setDimensionInput(this.ui().dimensionInput.slice(0, -1));
+      this.updatePreview(this.lastSnapped);
       return true;
     }
     if (e.key === 'Enter') {
@@ -145,17 +191,16 @@ export class WallTool extends BaseTool {
         const lengthMM = parseInt(input, 10);
         if (!checkLengthMm(lengthMM)) {
           this.ui().setDimensionInput('');
+    this.angle = null;
           return true;
         }
-        if (lengthMM > 0) {
-          const dx = this.lastSnapped.x - anchor.x;
-          const dy = this.lastSnapped.y - anchor.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          const world = mmToWorld(lengthMM);
-          const next = { x: anchor.x + (dx / dist) * world, y: anchor.y + (dy / dist) * world };
+        const next = lengthMM > 0 ? this.typedPoint() : null;
+        if (next) {
           this.points.push(next);
           this.lastSnapped = next;
+          this.angle = null;
           this.ui().setDimensionInput('');
+    this.angle = null;
           this.updatePreview(next);
           return true;
         }
@@ -180,6 +225,7 @@ export class WallTool extends BaseTool {
 
   private cancel(): void {
     this.points = [];
+    this.angle = null;
     this.lastSnapped = null;
     this.lastDownScreen = null;
     this.prevDownScreen = null;

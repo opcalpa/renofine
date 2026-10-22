@@ -60,6 +60,7 @@ import {
   type RecipeRoom,
 } from "@/lib/materialRecipes";
 import { TASK_COSTS_EMBED, flattenTaskCostRows, splitTaskCostFields, saveTaskCosts } from "@/lib/taskCosts";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 /** E2: provenance of a suggested calc cell (Renaida/estimation engine). */
 interface EstimateMeta {
@@ -657,7 +658,10 @@ export function PlanningTaskList({
     setAddingLoading(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        explainNeedsAccount();
+        return;
+      }
 
       const { data: profile } = await supabase
         .from("profiles")

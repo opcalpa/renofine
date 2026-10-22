@@ -20,6 +20,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { formatDistanceToNow } from 'date-fns';
 import { getDateLocale } from '@/lib/dateFnsLocale';
 import { cn } from '@/lib/utils';
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface Comment {
   id: string;
@@ -186,7 +187,10 @@ export const InlineCommentPopover: React.FC<InlineCommentPopoverProps> = ({
     setPosting(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      if (!user) {
+        explainNeedsAccount();
+        return;
+      }
 
       const { data: profile } = await supabase
         .from('profiles')

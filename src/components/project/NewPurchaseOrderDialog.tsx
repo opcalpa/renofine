@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface NewPurchaseOrderDialogProps {
   open: boolean;
@@ -131,7 +132,10 @@ export const NewPurchaseOrderDialog = ({
     setSaving(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
+      if (!user) {
+        explainNeedsAccount();
+        return;
+      }
       const { data: profile } = await supabase
         .from("profiles")
         .select("id")

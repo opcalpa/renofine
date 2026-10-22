@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface AddPurchaseLineDialogProps {
   open: boolean;
@@ -85,7 +86,10 @@ export const AddPurchaseLineDialog = ({
     setSaving(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
+      if (!user) {
+        explainNeedsAccount();
+        return;
+      }
       const { data: profile } = await supabase
         .from("profiles")
         .select("id")

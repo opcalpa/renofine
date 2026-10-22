@@ -1270,6 +1270,15 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
                 </span>
               </div>
             )}
+            {totalBudget > 0 && !maskEconomy && spentTotal - consumed > 0.5 && (
+              // Only spend linked to a budget row counts against it; say what does not, or "+10 753 kr" beside
+              // 16 752 kr bought read as wrong (blind review 22 okt).
+              <p className="px-4 pb-2.5 text-[11px] text-muted-foreground" data-testid="purchases-unlinked-spend">
+                {t("purchases.unlinkedSpend", "{{amount}} av inköpen är inte kopplade till en rad i materialbudgeten och räknas inte här.", {
+                  amount: formatCurrency(spentTotal - consumed, currency),
+                })}
+              </p>
+            )}
           </div>
         );
       })()}

@@ -24,6 +24,7 @@ import type { FeatureAccess } from "./FeatureAccessEditor";
 import { WorkerActivityPanel } from "./WorkerActivityPanel";
 import { ClientViewPanel } from "./ClientViewPanel";
 import { isTeamV2MaskingEnabled } from "@/lib/featureFlags";
+import { appLocale } from '@/lib/appLocale';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -147,12 +148,12 @@ function ReadReceiptBadge({
       <TooltipTrigger asChild>{badge}</TooltipTrigger>
       <TooltipContent>
         {t("teamWorker.lastAccessed", "Senast besökt")}:{" "}
-        {lastAccessedAt ? new Date(lastAccessedAt).toLocaleString() : "—"}
+        {lastAccessedAt ? new Date(lastAccessedAt).toLocaleString(appLocale()) : "—"}
         {confirmed && (
           <>
             <br />
             {t("teamWorker.acknowledgedAt", "Bekräftad")}:{" "}
-            {new Date(acknowledgedAt!).toLocaleString()}
+            {new Date(acknowledgedAt!).toLocaleString(appLocale())}
           </>
         )}
       </TooltipContent>
@@ -710,7 +711,7 @@ function ExpandedRowContent({ row, t, projectId }: { row: TeamRow; t: (key: stri
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5 shrink-0" />
           {t("roles.accessExpires", "Tidsbegränsad åtkomst – upphör")}{" "}
-          {new Date(row.expiresAt).toLocaleDateString()}
+          {new Date(row.expiresAt).toLocaleDateString(appLocale())}
         </p>
       )}
 
@@ -744,7 +745,7 @@ function ExpandedRowContent({ row, t, projectId }: { row: TeamRow; t: (key: stri
             )}
             {t("teamWorker.lastAccessed", "Senast besökt")}:{" "}
             {row.lastAccessedAt
-              ? new Date(row.lastAccessedAt).toLocaleString()
+              ? new Date(row.lastAccessedAt).toLocaleString(appLocale())
               : t("teamWorker.never", "Aldrig")}
           </p>
           <WorkerActivityPanel

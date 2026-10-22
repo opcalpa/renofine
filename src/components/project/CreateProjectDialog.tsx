@@ -42,6 +42,7 @@ import {
   canCreateGuestProject,
 } from "@/services/guestStorageService";
 import { GUEST_MAX_PROJECTS } from "@/types/guest.types";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface CreateProjectDialogProps {
   open: boolean;
@@ -137,7 +138,10 @@ export function CreateProjectDialog({
       }
 
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
+      if (!user) {
+        explainNeedsAccount();
+        return;
+      }
       const { data: profile } = await supabase.from("profiles").select("id, onboarding_user_type").eq("user_id", user.id).single();
       if (!profile) throw new Error("Profile not found");
 
@@ -212,7 +216,10 @@ export function CreateProjectDialog({
       setCreating(true);
       try {
         const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error("Not authenticated");
+        if (!user) {
+        explainNeedsAccount();
+        return;
+      }
         const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", user.id).single();
         if (!profile) throw new Error("Profile not found");
         const { data, error } = await supabase.from("projects").insert({

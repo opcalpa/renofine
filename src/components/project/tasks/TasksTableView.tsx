@@ -60,6 +60,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { appLocale } from '@/lib/appLocale';
 
 interface Task {
   id: string;
@@ -482,7 +483,7 @@ export function TasksTableView({
               variant={getPriorityColor(task.priority) as "default" | "destructive" | "secondary"}
               className="text-xs"
             >
-              {task.priority}
+              {t(`tasks.priority${task.priority.charAt(0).toUpperCase()}${task.priority.slice(1)}`, task.priority)}
             </Badge>
           );
         }
@@ -598,7 +599,7 @@ export function TasksTableView({
         if (isReadOnly) {
           return dateStr ? (
             <span className="text-sm">
-              {parseLocalDate(dateStr).toLocaleDateString()}
+              {parseLocalDate(dateStr).toLocaleDateString(appLocale())}
             </span>
           ) : (
             <span className="text-muted-foreground text-xs">-</span>

@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useFloorMapStore } from "./store";
 import { FloorMapPlan } from "./types";
 import { toast } from "sonner";
+import { appLocale } from '@/lib/appLocale';
 
 interface FloorMapManagerProps {
   plans: FloorMapPlan[];
@@ -188,7 +189,7 @@ export const FloorMapManager = ({
                         </div>
                       </div>
                       <div className="text-xs text-muted-foreground mt-2">
-                        {new Date(plan.updatedAt).toLocaleDateString()}
+                        {new Date(plan.updatedAt).toLocaleDateString(appLocale())}
                       </div>
                     </Card>
                   ))

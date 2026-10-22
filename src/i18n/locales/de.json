@@ -2487,7 +2487,10 @@
     "paid": "Bezahlt",
     "paused": "Pausiert",
     "submitted": "Eingereicht",
-    "planned": "Geplant"
+    "planned": "Geplant",
+    "ordered": "Bestellt",
+    "delivered": "Geliefert",
+    "to_order": "Zu bestellen"
   },
   "materials": {
     "acousticTiles": "Akustikplatten",

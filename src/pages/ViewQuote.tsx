@@ -28,6 +28,7 @@ import {
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import confetti from "canvas-confetti";
+import { appLocale } from '@/lib/appLocale';
 
 interface QuoteData {
   id: string;
@@ -664,7 +665,7 @@ export default function ViewQuote() {
                 </div>
               </div>
               <div className="text-right text-sm text-muted-foreground">
-                <p>{new Date(quote.created_at).toLocaleDateString()}</p>
+                <p>{new Date(quote.created_at).toLocaleDateString(appLocale())}</p>
               </div>
             </div>
 
@@ -753,7 +754,7 @@ export default function ViewQuote() {
                             {item.quantity} {item.unit}
                           </td>
                           <td className="text-right py-2">
-                            {item.unit_price.toLocaleString()} kr
+                            {item.unit_price.toLocaleString(appLocale())} kr
                           </td>
                           {hasAnyDiscount && (
                             <td className="text-right py-2">
@@ -761,7 +762,7 @@ export default function ViewQuote() {
                             </td>
                           )}
                           <td className="text-right py-2">
-                            {item.total_price.toLocaleString()} kr
+                            {item.total_price.toLocaleString(appLocale())} kr
                           </td>
                         </tr>
                       );
@@ -775,21 +776,21 @@ export default function ViewQuote() {
             <div className="ml-auto w-64 space-y-1 text-sm mb-8">
               <div className="flex justify-between">
                 <span>{t("quotes.subtotal")}</span>
-                <span>{subtotal.toLocaleString()} kr</span>
+                <span>{subtotal.toLocaleString(appLocale())} kr</span>
               </div>
               <div className="flex justify-between">
                 <span>{vatRowLabel(t("quotes.vat"))}</span>
-                <span>{vat.toLocaleString()} kr</span>
+                <span>{vat.toLocaleString(appLocale())} kr</span>
               </div>
               {totalRot > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>{t("quotes.rotDeduction")}</span>
-                  <span>-{totalRot.toLocaleString()} kr</span>
+                  <span>-{totalRot.toLocaleString(appLocale())} kr</span>
                 </div>
               )}
               <div className="flex justify-between font-bold text-base border-t pt-2">
                 <span>{t("quotes.totalToPay")}</span>
-                <span>{totalToPay.toLocaleString()} kr</span>
+                <span>{totalToPay.toLocaleString(appLocale())} kr</span>
               </div>
             </div>
 
