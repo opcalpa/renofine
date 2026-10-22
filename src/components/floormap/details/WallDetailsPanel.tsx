@@ -422,8 +422,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
               </p>
             )}
             <div className="mt-3 space-y-2">
-              <TextField label={t('elevation.wallMaterial', 'Material')} value={wall.material ?? ''} placeholder="Gips, betong…" disabled={disabled} onCommit={(v) => update({ material: v || undefined })} />
-              <TextField label={t('elevation.wallTreatment', 'Behandling')} value={wall.treatment ?? ''} placeholder="Målad, tapetserad…" disabled={disabled} onCommit={(v) => update({ treatment: v || undefined })} />
+              <TextField label={t('elevation.wallMaterial', 'Material')} value={wall.material ?? ''} placeholder={t('elevation.wallMaterialPlaceholder', 'Gips, betong…')} disabled={disabled} onCommit={(v) => update({ material: v || undefined })} />
+              <TextField label={t('elevation.wallTreatment', 'Behandling')} value={wall.treatment ?? ''} placeholder={t('elevation.wallTreatmentPlaceholder', 'Målad, tapetserad…')} disabled={disabled} onCommit={(v) => update({ treatment: v || undefined })} />
               {wall.treatmentColor && wall.treatmentColor !== sidesPaintLine(wall.sides) && (
                 <p className="text-[11px] text-gray-500" data-testid="wall-legacy-colour-code">
                   {t('wallDetails.legacyCode', 'Färgkod sedan tidigare: {{code}}. Lägg den på väggsidan ovan.', { code: wall.treatmentColor })}

@@ -2572,6 +2572,9 @@
     "addedDesc": "Your ROT allowance has doubled. You can manage ROT persons in the project overview."
   },
   "elevation": {
+    "sillFromFloor": "{{mm}} from floor",
+    "wallMaterialPlaceholder": "Plasterboard, concrete…",
+    "wallTreatmentPlaceholder": "Painted, wallpapered…",
     "noWalls": "No walls to display",
     "drawWallsFirst": "Draw walls in Floor Plan view first",
     "canStillDraw": "You can still draw shapes in elevation mode",
@@ -10911,5 +10914,10 @@
   },
   "guestSheet": {
     "name": "My drawing"
+  },
+  "multiSelect": {
+    "placeholder": "Choose…",
+    "search": "Search…",
+    "empty": "No options found."
   }
 }

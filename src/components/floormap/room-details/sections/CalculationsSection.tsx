@@ -54,6 +54,7 @@ function SavePrompt({
   onSave: () => void;
   onDismiss: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-2 text-xs bg-blue-50 border border-blue-200 rounded px-2.5 py-1.5 mt-1">
       <span className="flex-1 text-blue-700">{label}</span>
@@ -62,14 +63,14 @@ function SavePrompt({
         onClick={onSave}
         className="text-blue-800 font-medium hover:underline shrink-0"
       >
-        Spara
+        {t("common.save", "Spara")}
       </button>
       <button
         type="button"
         onClick={onDismiss}
         className="text-blue-500 hover:underline shrink-0"
       >
-        Avfärda
+        {t("common.dismiss", "Avfärda")}
       </button>
     </div>
   );

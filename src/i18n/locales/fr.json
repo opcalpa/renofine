@@ -1071,6 +1071,9 @@
     "schneiderRenova": "Schneider Renova"
   },
   "elevation": {
+    "sillFromFloor": "{{mm}} du sol",
+    "wallMaterialPlaceholder": "Plaque de plâtre, béton…",
+    "wallTreatmentPlaceholder": "Peint, tapissé…",
     "autoSavesChanges": "Enregistre automatiquement les modifications",
     "canStillDraw": "Vous pouvez toujours dessiner des formes en mode élévation",
     "ceiling": "Plafond",
@@ -9182,5 +9185,10 @@
   },
   "guestSheet": {
     "name": "Mon plan"
+  },
+  "multiSelect": {
+    "placeholder": "Choisir…",
+    "search": "Rechercher…",
+    "empty": "Aucune option trouvée."
   }
 }

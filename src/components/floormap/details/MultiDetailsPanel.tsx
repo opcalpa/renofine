@@ -354,8 +354,8 @@ function WallRows({ walls, ids, disabled, openId, toggle, all }: RowsProps & { w
         onToggle={toggle}
       >
         <div className="space-y-2">
-          <TextField label={t('elevation.wallMaterial', 'Material')} value={material ?? ''} placeholder={material === null ? mixedWord : 'Gips, betong…'} disabled={disabled} onCommit={(v) => setText('material', v)} />
-          <TextField label={t('elevation.wallTreatment', 'Behandling')} value={treatment ?? ''} placeholder={treatment === null ? mixedWord : 'Målad, tapetserad…'} disabled={disabled} onCommit={(v) => setText('treatment', v)} />
+          <TextField label={t('elevation.wallMaterial', 'Material')} value={material ?? ''} placeholder={material === null ? mixedWord : t('elevation.wallMaterialPlaceholder', 'Gips, betong…')} disabled={disabled} onCommit={(v) => setText('material', v)} />
+          <TextField label={t('elevation.wallTreatment', 'Behandling')} value={treatment ?? ''} placeholder={treatment === null ? mixedWord : t('elevation.wallTreatmentPlaceholder', 'Målad, tapetserad…')} disabled={disabled} onCommit={(v) => setText('treatment', v)} />
         </div>
       </Row>
     </>
