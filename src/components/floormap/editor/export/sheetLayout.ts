@@ -14,8 +14,8 @@ import { INK, PEN, circleSegs, lineSegs, placeOnPaper, polySegs, rectSegs, strok
 export type PaperSize = 'A3' | 'A4';
 /** Landscape, mm. */
 export const PAPER: Record<PaperSize, { w: number; h: number }> = { A3: { w: 420, h: 297 }, A4: { w: 297, h: 210 } };
-/** The scales a sheet is drawn in: 1:20 for a room, 1:50 for a flat, 1:100 when the flat is large. */
-export const SCALES = [20, 50, 100] as const;
+/** The scales a sheet is drawn in: 1:20 or 1:25 for a room, 1:50 for a flat, 1:100 when the flat is large. */
+export const SCALES = [20, 25, 50, 100] as const;
 export type Scale = (typeof SCALES)[number];
 
 const MARGIN = 8;
@@ -42,11 +42,25 @@ export interface TitleBlockFields {
   address: string;
   drawnBy: string;
   date: string;
+  /** The revision this sheet is: the newest row's letter, unless the user wrote another. */
   rev: string;
-  /** "Ritad för första gången", or the version's own note. */
-  revNote: string;
+  /** The revision rows, newest on top: "B · 2026-10-22 · 1 vägg flyttad". At least one. */
+  revRows: SheetRevRow[];
   sheetName: string;
+  /** "1/2" when a sheet runs over two pages. */
+  page?: string;
 }
+
+export interface SheetRevRow {
+  rev: string;
+  date: string;
+  /** What changed, or the version's name, or "Första utgåvan". */
+  text: string;
+}
+
+/** The title block keeps this many rows; older revisions stay in the planner's Versioner. */
+export const MAX_REV_ROWS = 4;
+const REV_ROW_H = 3.2;
 
 export type LegendRow =
   | { kind: 'swatch'; fill: string; label: string }
@@ -220,9 +234,16 @@ export function composeSheet(input: SheetInput): SheetPage {
   return { w: W, h: H, items, fits: laid.fits, scale, paper };
 }
 
-/** Jossi's title block: rev row, project, address, date and drawn by, scale, sheet, rev. */
+/** `s` cut with an ellipsis so it stays inside `width` paper mm at cap height `size`. */
+export function fitText(s: string, width: number, size: number): string {
+  const max = Math.floor(width / ((size / 0.72) * 0.52));
+  return s.length <= max ? s : `${s.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
+}
+
+/** Jossi's title block: rev rows, project, address, date and drawn by, scale, sheet, rev. */
 function titleBlock(x: number, bottom: number, w: number, f: TitleBlockFields, scale: number, words: SheetWords): { items: DItem[]; top: number } {
-  const rows = [6, 10, 7, 8, 8];
+  const revRows = f.revRows.slice(0, MAX_REV_ROWS);
+  const rows = [3 + REV_ROW_H * Math.max(1, revRows.length), 10, 7, 8, 8];
   const h = rows.reduce((a, b) => a + b, 0);
   const top = bottom - h;
   const items: DItem[] = [];
@@ -233,9 +254,9 @@ function titleBlock(x: number, bottom: number, w: number, f: TitleBlockFields, s
   const hline = (ly: number) => items.push(stroke(lineSegs(x, ly, x + w, ly), 'hair'));
   const vline = (lx: number, y0: number, y1: number) => items.push(stroke(lineSegs(lx, y0, lx, y1), 'hair'));
 
-  // Rev row: what this revision is.
+  // Rev rows: what each revision changed, newest on top, as on Jossi's sheets.
   label(x, y, words.rev);
-  value(x, y + 4, `${f.rev} · ${f.date} · ${f.revNote}`, 1.6);
+  revRows.forEach((r, i) => value(x, y + 4.6 + i * REV_ROW_H, fitText(`${r.rev} · ${r.date} · ${r.text}`, w - 2.4, 1.6), 1.6));
   y += rows[0];
   hline(y);
   value(x, y + 5.5, f.project || ' ', 3.2);
@@ -258,7 +279,7 @@ function titleBlock(x: number, bottom: number, w: number, f: TitleBlockFields, s
   value(x, y + 5.4, scaleLabel(scale));
   vline(x + c1, y, y + rows[4]);
   label(x + c1, y, words.sheet);
-  value(x + c1, y + 5.4, f.sheetName.toLocaleUpperCase('sv-SE'));
+  value(x + c1, y + 5.4, fitText([f.sheetName.toLocaleUpperCase('sv-SE'), f.page].filter(Boolean).join(' '), w - c1 - c3 - 2.4, 2.2));
   vline(x + w - c3, y, y + rows[4]);
   label(x + w - c3, y, words.rev);
   value(x + w - c3, y + 5.4, f.rev);

@@ -29,7 +29,7 @@ const words: SheetWords = {
   notesTitle: 'Noter', legendTitle: 'Teckenförklaring', project: 'Projekt', address: 'Adress', drawnBy: 'Ritad av',
   date: 'Datum', rev: 'Rev', scale: 'Skala', sheet: 'Blad', north: 'N', metres: (n) => `${n} m`,
 };
-const title = { project: 'Furusundsgatan 14', address: 'Furusundsgatan 14, Stockholm', drawnBy: 'Carl Palmquist', date: '2026-10-22', rev: 'A', revNote: 'Första utgåvan' };
+const title = { project: 'Furusundsgatan 14', address: 'Furusundsgatan 14, Stockholm', drawnBy: 'Carl Palmquist', date: '2026-10-22', rev: 'A', revRows: [{ rev: 'A', date: '2026-10-22', text: 'Första utgåvan' }] };
 
 const texts = (items: DItem[]): DText[] => items.flatMap((i) => (i.k === 'text' ? [i] : i.k === 'clip' ? texts(i.items) : []));
 
