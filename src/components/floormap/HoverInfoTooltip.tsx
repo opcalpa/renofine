@@ -7,6 +7,8 @@
 import React from 'react';
 import { FloorMapShape } from './types';
 import { useTranslation } from 'react-i18next';
+import { getObjectDef } from './editor/objects/objectModel';
+import { shownObjectName } from './editor/objects/objectName';
 import { formatMeasurement } from './utils/formatting';
 import { getPixelsPerMeter } from './canvas/utils/scale';
 import { useMeasurement } from "@/contexts/MeasurementContext";
@@ -217,7 +219,7 @@ export function HoverInfoTooltip({ shape, mousePosition, unit, pixelsPerMm }: Ho
   // An object's own name ("Köksinredning") over its library type, so the
   // tooltip says what the details panel says.
   const isWallLike = ['wall', 'line', 'window', 'door', 'slidingDoor', 'room'].includes(dims.type);
-  const typeLabel = (!isWallLike && shape.name?.trim()) || typeLabels[dims.type] || dims.type;
+  const typeLabel = (!isWallLike && shownObjectName(shape.name, getObjectDef(shape), t)) || typeLabels[dims.type] || dims.type;
 
   return (
     <div

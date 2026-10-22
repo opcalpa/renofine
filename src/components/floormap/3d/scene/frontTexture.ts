@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { elevationPrims, type GrammarContext } from '../../objectLibrary/grammar/rules';
 import { CODE_FALLBACK, OBJECT_STYLE, lineInk } from '../../objectLibrary/grammar/objectStyle';
 import { fillColor, primPath } from '../../objectLibrary/grammar/toSymbol';
-import type { GrammarSpec } from '../../objectLibrary/grammar/types';
+import type { GrammarSpec, ObjectCode } from '../../objectLibrary/grammar/types';
 import { drawSlabPattern, seedOf } from '../../canvas/utils/slabPattern';
 
 /** Kinds whose wall-view drawing IS their front; the rest (a sofa, a sink) keep a plain box or have a form (wetRoomForms.ts). */
@@ -25,7 +25,9 @@ export function frontTexture(
   w: number,
   h: number,
   ctx: GrammarContext,
-  color: string | null
+  color: string | null,
+  /** The code in the reader's language ("RF" for a fridge in English, "K" in Swedish), as the plan prints it. */
+  codeText: (code: ObjectCode) => string = (code) => CODE_FALLBACK[code]
 ): THREE.CanvasTexture | null {
   if (typeof document === 'undefined' || w <= 0 || h <= 0) return null;
   const k = Math.min(PX_PER_MM, MAX_PX / Math.max(w, h));
@@ -45,7 +47,7 @@ export function frontTexture(
       g.font = `300 ${Math.min(w, h) * 0.08}px system-ui, sans-serif`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText(CODE_FALLBACK[p.code], p.x, p.y);
+      g.fillText(codeText(p.code), p.x, p.y);
       continue;
     }
     if (p.t === 'pattern') {
