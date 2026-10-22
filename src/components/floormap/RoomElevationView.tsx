@@ -1723,12 +1723,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   /**
    * Handle selecting a unified object from the library
    */
+  // No toast: the chip over the wall already says "Underskåp · Klicka på väggen för att placera"
+  // (blind review 22 okt: the same words twice, one above the other).
   const handleSelectUnifiedObject = useCallback((definition: UnifiedObjectDefinition) => {
     setSelectedUnifiedObject(definition);
     setObjectLibraryOpen(false);
-    const name = t(definition.nameKey, definition.name);
-    toast.success(t('objectLibrary.objectSelectedWall', { name, defaultValue: `${name} vald - klicka på väggen för att placera` }));
-  }, [t]);
+  }, []);
 
   /**
    * Handle click on canvas to place object

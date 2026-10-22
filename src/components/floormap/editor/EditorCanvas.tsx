@@ -761,6 +761,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             showDimensions={projectSettings.showDimensions}
             dimensionReference={projectSettings.dimensionReference}
             showFinishLabels={projectSettings.showFinishLabels}
+            chainShown={!projectSettings.hiddenObjectCategories.includes(HIDE_KEYS.dimensionChains)}
             roomLabels={roomLabels}
             objectBoxes={objectBoxes}
           />

@@ -42,6 +42,8 @@ interface WallsLayerProps {
   roomLabels?: Map<string, RoomLabelPlacement>;
   /** The objects drawn on the plan: a length steps aside for them when it can. */
   objectBoxes?: LabelBox[];
+  /** The selected wall's dimension chain is drawn: its blue length replaces the plain one. */
+  chainShown?: boolean;
 }
 
 export const WallsLayer: React.FC<WallsLayerProps> = ({
@@ -54,6 +56,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   showFinishLabels,
   roomLabels,
   objectBoxes,
+  chainShown = true,
 }) => {
   const { t } = useTranslation();
   const hoverWallId = useEditorUiStore((s) => s.hoverWallId);
@@ -460,10 +463,13 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           [...(roomLabels?.values() ?? [])].map((l) => roomLabelBox(l.anchor, l.label, zoom)),
           objectBoxes,
           (run) => runFaces(run, drawnWalls, shapes, planId, dimensionReference),
-        ).map((d) => (
+        )
+          .map((d) => (
           // Clickable (name="dim:<wallId>:<face>") — the select tool opens an inline
           // length editor for that face; typing a new value moves the wall's freer endpoint.
           // A length over several pieces is read, not typed: no piece is that long.
+          // One wall selected: its chain writes the length in blue, so the plain figure is not
+          // drawn under it ("6 600 mm" twice, blind review 22 okt); it stays clickable.
           <Text
             key={`dim-${d.key}`}
             name={d.wallId ? `dim:${d.wallId}:${d.face}` : undefined}
@@ -474,6 +480,7 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             text={d.text}
             fontSize={DIM_FONT_PX / zoom}
             fill="#374151"
+            opacity={chainShown && selectedIds.length === 1 && d.wallId === plusWallId ? 0 : 1}
             rotation={d.angle}
             perfectDrawEnabled={false}
           />
