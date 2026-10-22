@@ -218,6 +218,9 @@ interface EditorUiState {
   setObjectGhost: (g: EditorUiState['objectGhost']) => void;
   setTextEditId: (id: string | null) => void;
   setElevationRequest: (r: EditorUiState['elevationRequest']) => void;
+  /** "Exportera som ritning" / "Rumsblad": the sheet on paper, open over the plan. */
+  drawingSheet: { kind: 'plan' | 'floor' | 'electrical' | 'room' | 'worktop'; roomId?: string } | null;
+  setDrawingSheet: (s: EditorUiState['drawingSheet']) => void;
   setPendingWallImport: (p: EditorUiState['pendingWallImport']) => void;
   /** The object, wall or opening under the pointer in select: a hairline outline before the click. */
   hoverShapeId: string | null;
@@ -282,6 +285,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   textEditId: null,
   objectGhost: null,
   elevationRequest: null,
+  drawingSheet: null,
   pendingWallImport: null,
   hoverShapeId: null,
   draftFace: null,
@@ -360,6 +364,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   requestPalette: () => set((st) => ({ paletteRequest: st.paletteRequest + 1 })),
   setFocusRoomId: (id) => set({ focusRoomId: id }),
   setWalkRoomId: (id) => set({ walkRoomId: id }),
+  setDrawingSheet: (s) => set({ drawingSheet: s }),
   setElevationRequest: (r) =>
     set(
       r
