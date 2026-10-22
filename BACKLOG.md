@@ -495,6 +495,16 @@ kolumner som hela planens (e2e `planner-room-takeoff` uppdaterad).
 **Kvar:** F505 (Esc i väggverktyget: AutoCAD-beteendet är avsiktligt, en Esc avslutar kedjan och nästa går till Markera; Carls val
 om en Esc ska räcka), F501–F503 (Renaida-guiden), F508/F510 (osäkra), F406/F416/F417 ur varv 4, och import/mapp (Del C, D1)
 som Code kör med Playwright.
+**D1 kört av Code 22 okt em (Playwright, demot på :5002, hela `Ritningar/Ritningar`, 13 filer, bilder
+`varv-5-bilder/code-D1-*.png`):** listan rätt: grunden Layout (2), Ceiling 79 el-objekt, Flooring golv i 9 av 9 rum, Bathroom och
+Kitchen "ny version av … (1)" med de äldre gråa, WC 4 väggvyer, Bänkskiva/Köks soffa detaljritningar, Layout och Layout (1)
+"en annan version av planen", PNG:n en bild. Alla sex blad gick in genom panelen till vänster, ett i taget. Slut: 9 rum, 64
+väggar, 120 objekt, **golvyta 91,5 m², boarea ≈ 94,9 m², inga överlapp, Se över ritningen tom** (lägenheten ~93; HALL 2:s
+59 m² kom inte tillbaka i demot). Väggvyns längd vann över planens med ett besked och Ångra ("Väggen blev 1 330. Rum 5
+11,9 → 11,7 m²"), ingen fråga. **Fynd:** (a) alla 8 frågor var rumsnamn ("Jag kunde inte läsa något namn här") fast bladet har
+VARDAGSRUM, KÖK, HALL; Rum 9 blev aldrig frågad (taket 8). (b) Bathroom vy 4 och 5 fick ingen "Öppna väggen", bara
+"Fortsätt importen ›": två vyer föll bort utan att panelen sa varför. (c) Mappfrågan "Var ska grunden ligga?" visas inte i
+demot; Carl prövar den i ett riktigt projekt.
 👤 Ritverktyget klarar nu 15 av 17 vardagsmoment utan fel, mot 9 i morse. Det som återstår är ett 5 mm-glapp i hörnet och att
 inklistrade rum hamnar ovanpå originalet.
 
