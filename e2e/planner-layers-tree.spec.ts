@@ -49,7 +49,8 @@ test('Lager som hemmets träd: spotten spåras till Kök › Taket, golvet dölj
   const { spot, kok, outlets } = await furnishKitchen(page);
   const shapes = () => page.evaluate(() => window.__rfEditorDebug!.getShapes() as unknown as { id: string; hidden?: boolean; metadata?: Record<string, unknown> }[]);
 
-  // "Lager" in the top bar opens the tree on the left; everything is folded.
+  // "Lager" in the top bar opens the tree on the left; with nothing marked, everything is folded.
+  await page.evaluate(() => window.__rfEditorDebug!.select!([]));
   await page.getByTestId('layers-toggle').click();
   const tree = page.getByTestId('layers-panel');
   await expect(tree).toBeVisible();
