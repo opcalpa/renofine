@@ -3121,6 +3121,7 @@
       "waiting": "väntar på sin tur",
       "layIn": "Lägg in",
       "layInHint": "Läser in bladet igen, på samma sätt som när mappen lades in",
+      "pickAgain": "Välj filen \"{{name}}\" igen, så läses den in.",
       "detail": "en detaljritning utan rum eller väggvyer, hör inte till planen",
       "samePlan": "samma plan igen, inget nytt att lägga till",
       "otherPlan": "en annan plan: väggarna stämmer inte med grunden",

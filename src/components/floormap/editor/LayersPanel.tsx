@@ -13,7 +13,7 @@ import { ChevronDown, ChevronRight, Eye, EyeOff, Layers, Lock, LockOpen, Plus, T
 import { useFloorMapStore } from '../store';
 import { execute } from './core/commands';
 import { transaction, undo } from './core/executor';
-import { useDrawingHandoff } from './state/drawingHandoff';
+import { nameOf, useDrawingHandoff } from './state/drawingHandoff';
 import { importsOnPlan } from './importMerge';
 import { removeImportFromPlan } from './removeImport';
 import { hiddenCount, layerGroups, setHidden, showEverything, type LayerGroup } from './layers';
@@ -44,6 +44,8 @@ export function LayersPanel() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   const leftOut = useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.viewSettings?.sheetsLeftOut);
+  // Folder sheets still waiting in the queue: "väntar på sin tur", not "Lägg in".
+  const queuedNames = useDrawingHandoff((s) => s.queue.map(nameOf).join('\n'));
   const groups = useMemo(() => layerGroups(shapes, planId, hiddenCategories, leftOut ?? []), [shapes, planId, hiddenCategories, leftOut]);
   const hasDrawings = groups.some((g) => g.kind === 'import' || g.kind === 'leftOut');
   const hidden = hiddenCount(shapes, planId, hiddenCategories);
@@ -77,6 +79,22 @@ export function LayersPanel() {
     toast.success(t('floormap.imports.removed', 'Allt från "{{name}}" är borttaget', { name }), {
       action: { label: t('common.undo', 'Ångra'), onClick: () => undo() },
     });
+  };
+
+  /**
+   * "Lägg in" on a folder's sheet that did not go in: handed again from this session's folder, or
+   * from the project's files; a file dropped in an earlier session is asked for again.
+   */
+  const layIn = (name: string) => {
+    const handoff = useDrawingHandoff.getState();
+    if (handoff.layInAgain(name)) return;
+    const row = leftOut?.find((r) => r.name === name);
+    if (row?.path) {
+      handoff.hand([{ kind: 'stored', path: row.path, name, isPdf: row.isPdf ?? /\.pdf$/i.test(name), via: 'folder_drop' }]);
+      return;
+    }
+    toast.info(t('floormap.folderImport.pickAgain', 'Välj filen "{{name}}" igen, så läses den in.', { name }));
+    handoff.askForDrawing();
   };
 
   const select = (id: string, add: boolean) => {
@@ -166,6 +184,23 @@ export function LayersPanel() {
                       <Trash2 className="h-3.5 w-3.5" />
                       {t('floormap.imports.remove', 'Ta bort allt')}
                     </button>
+                  )}
+                  {g.layIn && (
+                    queuedNames.split('\n').includes(g.layIn) ? (
+                      <span className="shrink-0 text-[11px] text-gray-400" data-testid="imported-drawing-waiting">
+                        {t('floormap.folderImport.waiting', 'väntar på sin tur')}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => layIn(g.layIn!)}
+                        className="flex h-6 shrink-0 items-center rounded border px-1.5 text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                        title={t('floormap.folderImport.layInHint', 'Läser in bladet igen, på samma sätt som när mappen lades in')}
+                        data-testid="imported-drawing-lay-in"
+                      >
+                        {t('floormap.folderImport.layIn', 'Lägg in')}
+                      </button>
+                    )
                   )}
                   {canHide && (
                     <button

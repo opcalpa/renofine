@@ -3762,6 +3762,7 @@
       "waiting": "waiting for its turn",
       "layIn": "Lay in",
       "layInHint": "Reads the sheet again, the same way as when the folder was laid in",
+      "pickAgain": "Pick the file \"{{name}}\" again, and it is read in.",
       "detail": "a detail drawing without rooms or wall views, not part of the plan",
       "samePlan": "the same plan again, nothing new to add",
       "otherPlan": "another plan: its walls do not match the base",

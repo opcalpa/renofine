@@ -27,7 +27,7 @@ import { UnderlayPageDialog, UnderlayPicker, type UnderlayCandidate } from '../U
 import { isPdf, planLayerFromStoredFile, uploadPlanImage } from '../utils/uploadPlanImage';
 import { useFloorMapStore } from '../store';
 import { updatePlanInDB } from '../utils/plans';
-import type { FloorMapShape } from '../types';
+import type { FloorMapShape, ViewSettings } from '../types';
 import { useEditorUiStore } from './state/uiStore';
 import { useDrawingHandoff, type DrawingVia, type FolderStep, type HandedDrawing } from './state/drawingHandoff';
 import { FolderImportDialog, sheetWhat } from './FolderImportDialog';
@@ -200,7 +200,13 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     const handed = useDrawingHandoff.getState().folder ?? [];
     const going = reading.sheets.filter((s) => s.goesIn && s.role);
     useDrawingHandoff.getState().queueInOrder(going.map((s, i) => ({ ...handed[s.index], folder: { n: i + 1, of: going.length, role: s.role!, why: s.why } })));
-    rememberLeftOut(reading.sheets.filter((s) => !s.goesIn).map((s) => ({ name: s.name, why: s.why, what: sheetWhat(t, s, reading.baseRooms) })));
+    // Every sheet that is to go in stands in Lager as "inte inlagt" until it has: one the folder stops before,
+    // or that is skipped, stays there with "Lägg in" (a sheet that went in drops off the list by its name).
+    const notYet = going.map((s) => {
+      const d = handed[s.index];
+      return { name: s.name, why: s.why, what: t('floormap.folderImport.notLaidIn', 'inte inlagt: mappen avbröts före bladet, eller så hoppades det över'), notLaidIn: true, ...(d.kind === 'stored' ? { path: d.path, isPdf: d.isPdf } : {}) };
+    });
+    rememberLeftOut([...reading.sheets.filter((s) => !s.goesIn).map((s) => ({ name: s.name, why: s.why, what: sheetWhat(t, s, reading.baseRooms) })), ...notYet]);
   };
   const closeFolder = useCallback(() => useDrawingHandoff.getState().closeFolder(), []);
 
@@ -250,7 +256,7 @@ const idleForFolder = (open: boolean, ...busy: unknown[]) => !open && busy.every
  * The folder's sheets that were not laid in, with their reason, on the plan (viewSettings): Lager lists
  * them under the drawings that went in, grey, so "varför kom inte kaplistan in?" has an answer there.
  */
-function rememberLeftOut(rows: { name: string; why: string; what: string }[]) {
+function rememberLeftOut(rows: NonNullable<ViewSettings['sheetsLeftOut']>) {
   const store = useFloorMapStore.getState();
   const planId = store.currentPlanId;
   const plan = store.plans.find((p) => p.id === planId);

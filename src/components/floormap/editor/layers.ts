@@ -51,6 +51,8 @@ export interface LayerGroup {
   what?: string;
   /** The base of the plan (sheetRole 'base'): marked. */
   base?: boolean;
+  /** A folder's sheet that was to go in and has not: its file name, for "Lägg in". */
+  layIn?: string;
   items: LayerItem[];
   /** Whole group off (its category switch, or every item hidden). */
   off: boolean;
@@ -93,7 +95,7 @@ export function layerGroups(
   shapes: FloorMapShape[],
   planId: string | null,
   hiddenCategories: string[],
-  leftOut: { name: string; what?: string }[] = [],
+  leftOut: { name: string; what?: string; notLaidIn?: boolean }[] = [],
 ): LayerGroup[] {
   const onPlan = shapes.filter((s) => (!planId || !s.planId || s.planId === planId) && s.shapeViewMode !== 'elevation' && isHideable(s));
   const byCategory = new Map<string, FloorMapShape[]>();
@@ -148,7 +150,7 @@ export function layerGroups(
   // The folder's sheets that did not go in, with why: grey, after the ones that did.
   for (const row of leftOut) {
     if (imports.some((imp) => imp.name === row.name)) continue;
-    rows.push({ key: `leftOut:${row.name}`, kind: 'leftOut', label: bare(row.name), items: [], off: false, mixed: false, what: row.what });
+    rows.push({ key: `leftOut:${row.name}`, kind: 'leftOut', label: bare(row.name), items: [], off: false, mixed: false, what: row.what, layIn: row.notLaidIn ? row.name : undefined });
   }
   return rows;
 }
