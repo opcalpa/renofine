@@ -75,7 +75,8 @@ export const WallLengthEditor = () => {
 
   const close = () => useEditorUiStore.getState().setWallLengthEditId(null);
   const typed = parseInt(value, 10);
-  const changed = Number.isFinite(typed) && typed >= 10 && typed !== current.lengthMM;
+  // 0 or −5 reaches the command, which says why it is refused (F414); before, the field just closed.
+  const changed = Number.isFinite(typed) && typed !== current.lengthMM;
 
   const commitLength = () => {
     if (handled.current) return;
@@ -114,7 +115,7 @@ export const WallLengthEditor = () => {
       { action: { label: t('common.undo', 'Ångra'), onClick: () => undo() } }
     );
   };
-  const canRescalePlan = changed && shapes.filter((s) => s.type === 'wall').length > 1;
+  const canRescalePlan = changed && typed >= 10 && shapes.filter((s) => s.type === 'wall').length > 1;
 
   return (
     <div
