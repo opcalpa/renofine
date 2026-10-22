@@ -10855,6 +10855,9 @@
     "nothing": "Det finns inget att rita på det här bladet än.",
     "tooBig": "Ritningen får inte plats på {{paper}} i {{scale}}. Välj större papper eller {{next}}, annars hamnar en del utanför bladet.",
     "download": "Ladda ner PDF i {{scale}}",
+    "downloadPages": "Ladda ner PDF i {{scale}} ({{n}} sidor)",
+    "twoPages": "Rummet ryms inte på ett blad i {{scale}}, så Rumsbladet går på två sidor: väggarna på den första, planen och taket på den andra.",
+    "onePage": "Hela rummet ryms på ett blad i {{scale}}.",
     "downloading": "Gör PDF …",
     "downloaded": "Ritningen är nedladdad: {{file}}",
     "downloadFailed": "Kunde inte göra PDF:en. Försök igen."

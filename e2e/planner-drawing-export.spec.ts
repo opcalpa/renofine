@@ -76,19 +76,25 @@ test('Rumsblad från rummets verktygsrad: väggarna, planen och taket, nedladdat
   await expect(dialog).toBeVisible();
   const sheet = dialog.getByTestId('drawing-sheet-svg');
   await expect(sheet).toBeVisible();
+  // A 3.2 × 2.4 m kitchen in 1:20 or 1:25, never 1:50: on one sheet, or on two (walls, then plan and ceiling).
+  await expect(dialog.getByTestId('drawing-sheet-pages')).toBeVisible();
+  const pages = (await dialog.getByTestId('drawing-sheet-svg-page-2').count()) + 1;
+  const scaleText = (await sheet.locator('text', { hasText: /^Vägg A/ }).textContent()) ?? '';
+  expect(scaleText).toMatch(/1:2[05]$/);
   // A view per wall, the plan and the ceiling, each titled with its scale; the title block names the sheet.
-  await expect(sheet.locator('text', { hasText: /^Vägg A/ })).toHaveCount(1);
-  await expect(sheet.locator('text', { hasText: /^Vägg D/ })).toHaveCount(1);
-  await expect(sheet.locator('text', { hasText: /^Plan\s/ })).toHaveCount(1);
-  await expect(sheet.locator('text', { hasText: /^Takplan/ })).toHaveCount(1);
-  await expect(sheet.locator('text', { hasText: /^RUMSBLAD KÖK$/ })).toHaveCount(1);
-  await expect(sheet.locator('text', { hasText: 'Alla mått kontrolleras på plats.' })).toHaveCount(1);
+  const svgs = dialog.locator('svg');
+  await expect(svgs.locator('text', { hasText: /^Vägg A/ })).toHaveCount(1);
+  await expect(svgs.locator('text', { hasText: /^Vägg D/ })).toHaveCount(1);
+  await expect(svgs.locator('text', { hasText: /^Plan\s/ })).toHaveCount(1);
+  await expect(svgs.locator('text', { hasText: /^Takplan/ })).toHaveCount(1);
+  await expect(svgs.locator('text', { hasText: /^RUMSBLAD KÖK( 1\/2)?$/ })).toHaveCount(1);
+  await expect(svgs.locator('text', { hasText: 'Alla mått kontrolleras på plats.' })).toHaveCount(pages);
   await page.waitForTimeout(300);
   if (process.env.SHOTS) await dialog.screenshot({ path: `${process.env.SHOTS}/A-1-rumsblad-efter.png` });
 
   const pdf = await pdfOf(await downloadWithPrimary(page));
   expect(pdf.head).toBe('%PDF-');
-  expect(pdf.pages).toBe(1);
+  expect(pdf.pages).toBe(pages);
   // A3 landscape: 420 × 297 mm = 1 190.55 × 841.89 pt.
   expect(pdf.size && Math.round(pdf.size[0])).toBe(1191);
   expect(pdf.size && Math.round(pdf.size[1])).toBe(842);
@@ -139,4 +145,73 @@ test('Exportera som ritning från Visa: bladet på skärmen blir PDF:en', async 
   const pdf = await pdfOf(await downloadWithPrimary(page));
   expect(pdf.head).toBe('%PDF-');
   expect(pdf.bytes.length).toBeGreaterThan(5000);
+});
+
+test('Spara som rev A, flytta en vägg: exporten säger rev B och vad som ändrats, med moln runt väggen', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDemoPlanner(page, { blank: true });
+  const lone = await page.evaluate(() => {
+    const d = window.__rfEditorDebug!;
+    d.execute('wall.draw', { points: [{ x: 100, y: 100 }, { x: 500, y: 100 }, { x: 500, y: 400 }] });
+    d.execute('wall.draw', { points: [{ x: 900, y: 100 }, { x: 900, y: 400 }] });
+    const walls = d.getShapes().filter((s) => s.type === 'wall') as unknown as { id: string; coordinates: { x1: number } }[];
+    return walls.find((w) => w.coordinates.x1 === 900)!.id;
+  });
+
+  await page.getByTestId('sheet-picker').click();
+  await page.getByTestId('sheet-versions').click();
+  const panel = page.getByTestId('versions-panel');
+  await panel.getByTestId('versions-name').fill('Till snickaren');
+  await panel.locator('.bg-primary').click();
+  await expect(panel.getByTestId('versions-row')).toHaveCount(1);
+  await page.evaluate((id) => window.__rfEditorDebug!.execute('shape.move', { ids: [id], dx: 60, dy: 0 }), lone);
+
+  await page.getByTestId('sheet-picker').click();
+  await page.getByTestId('export-drawing').click();
+  const dialog = page.getByTestId('drawing-sheet-dialog');
+  const sheet = dialog.getByTestId('drawing-sheet-svg');
+  await expect(sheet).toBeVisible();
+  // The title block: rev B on top with what changed, rev A under it with its name; the rev cell says B.
+  await expect(sheet.locator('text', { hasText: /^B · \d{4}-\d\d-\d\d · 1 vägg flyttad$/ })).toHaveCount(1);
+  await expect(sheet.locator('text', { hasText: /^A · \d{4}-\d\d-\d\d · Till snickaren$/ })).toHaveCount(1);
+  await expect(dialog.getByTestId('drawing-sheet-rev-hint')).toContainText('rev B');
+  // The clouds come along, explained in the legend; unticking takes them off the sheet.
+  const cloudsBox = dialog.getByTestId('drawing-sheet-clouds');
+  await expect(cloudsBox).toBeChecked();
+  await expect(sheet.locator('text', { hasText: 'Ändrat i rev B (sedan rev A)' })).toHaveCount(1);
+  // The rev cell and the cloud's triangle.
+  await expect(sheet.locator('text', { hasText: /^B$/ })).toHaveCount(2);
+  await page.waitForTimeout(300);
+  if (process.env.SHOTS) await dialog.screenshot({ path: `${process.env.SHOTS}/A-4-revisionsrad-moln-efter.png` });
+  await cloudsBox.click();
+  await expect(sheet.locator('text', { hasText: 'Ändrat i rev B (sedan rev A)' })).toHaveCount(0);
+  await cloudsBox.click();
+
+  const pdf = await pdfOf(await downloadWithPrimary(page));
+  expect(pdf.head).toBe('%PDF-');
+  expect(pdf.pages).toBe(1);
+});
+
+test('Rumsblad för demots badrum: 1:20 eller 1:25, eller två sidor, aldrig 1:50 på A3', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDemoPlanner(page);
+  await page.getByTestId('sheet-picker').click();
+  await page.getByTestId('export-drawing').click();
+  const dialog = page.getByTestId('drawing-sheet-dialog');
+  await expect(dialog.getByTestId('drawing-sheet-svg')).toBeVisible();
+  await dialog.getByTestId('drawing-sheet-choice').click();
+  await page.getByRole('option', { name: /^Rumsblad (Badrum|Bad|Bathroom)/i }).first().click();
+  const sheet = dialog.getByTestId('drawing-sheet-svg');
+  await expect(sheet.locator('text', { hasText: /^RUMSBLAD /i })).toHaveCount(1);
+  const wallTitle = (await sheet.locator('text', { hasText: /^Vägg A/ }).textContent()) ?? '';
+  expect(wallTitle).toMatch(/1:2[05]$/);
+  await expect(dialog.getByTestId('drawing-sheet-pages')).toBeVisible();
+  const pages = (await dialog.getByTestId('drawing-sheet-svg-page-2').count()) + 1;
+  await page.waitForTimeout(300);
+  if (process.env.SHOTS) await dialog.screenshot({ path: `${process.env.SHOTS}/A-5-rumsblad-badrum-efter.png` });
+  const pdf = await pdfOf(await downloadWithPrimary(page));
+  expect(pdf.pages).toBe(pages);
+  expect(pdf.size && Math.round(pdf.size[0])).toBe(1191);
 });

@@ -185,10 +185,19 @@ function objectInRooms(s: FloorMapShape, rooms: FloorMapShape[]): boolean {
   });
 }
 
-/** The scales a sheet is offered in: a room in 1:20 first, a whole plan in 1:50. */
-export const scalesFor = (kind: DrawingSheetKind): number[] => (kind === 'room' || kind === 'worktop' ? [20, 50, 100] : [50, 100, 20]);
+/** The scales a sheet is offered in: a room in 1:20 or 1:25 first, a whole plan in 1:50. */
+export const scalesFor = (kind: DrawingSheetKind): number[] => (kind === 'room' || kind === 'worktop' ? [20, 25, 50, 100] : [50, 100, 20, 25]);
 
-export function buildDrawingSheet(input: DrawingSheetInput): SheetPage & { empty: boolean } {
+/** A room is drawn this detailed, on two pages if it must, before it falls back to 1:50 on one. */
+const ROOM_DETAIL = [20, 25];
+
+export interface DrawingSheet extends SheetPage {
+  empty: boolean;
+  /** One page, or two for a room sheet that does not fit on one: the wall views, then the plan and the ceiling. */
+  pages: SheetPage[];
+}
+
+export function buildDrawingSheet(input: DrawingSheetInput): DrawingSheet {
   const { t } = input;
   const name = sheetName(input, input.shapes, t);
   const words = {
@@ -211,11 +220,41 @@ export function buildDrawingSheet(input: DrawingSheetInput): SheetPage & { empty
   ];
   const rows = legend(input);
   let empty = false;
-  const build = (scale: number) => {
+  const compose = (scale: number, v: ViewBlock[], page?: string) =>
+    composeSheet({ paper: input.paper, scale, views: v, title: { ...input.title, sheetName: name, page }, notes, legend: rows, words });
+  const one = (scale: number): SheetPage[] => {
     const v = views(input, scale);
     empty = v.length === 0;
-    return composeSheet({ paper: input.paper, scale, views: v, title: { ...input.title, sheetName: name }, notes, legend: rows, words });
+    return [compose(scale, v)];
   };
-  const page = input.scale ? build(input.scale) : fittingScale(build, scalesFor(input.kind));
-  return { ...page, empty };
+  // The room sheet over two pages: its wall views on the first, its plan and ceiling on the second.
+  const two = (scale: number): SheetPage[] | null => {
+    const v = views(input, scale);
+    const split = v.findIndex((b) => b.newRow);
+    if (split <= 0) return null;
+    return [compose(scale, v.slice(0, split), '1/2'), compose(scale, v.slice(split).map((b) => ({ ...b, newRow: false })), '2/2')];
+  };
+  const fit = (pages: SheetPage[] | null) => !!pages && pages.every((p) => p.fits);
+  const pick = (): SheetPage[] => {
+    if (input.kind === 'room') {
+      if (input.scale) {
+        const single = one(input.scale);
+        if (fit(single)) return single;
+        const split = two(input.scale);
+        return split && fit(split) ? split : single;
+      }
+      for (const s of ROOM_DETAIL) {
+        const single = one(s);
+        if (fit(single)) return single;
+      }
+      for (const s of ROOM_DETAIL) {
+        const split = two(s);
+        if (split && fit(split)) return split;
+      }
+      return [fittingScale((s) => one(s)[0], scalesFor('room').filter((s) => !ROOM_DETAIL.includes(s)))];
+    }
+    return input.scale ? one(input.scale) : [fittingScale((s) => one(s)[0], scalesFor(input.kind))];
+  };
+  const pages = pick();
+  return { ...pages[0], fits: pages.every((p) => p.fits), empty, pages };
 }

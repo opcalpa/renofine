@@ -10855,6 +10855,9 @@
     "nothing": "There is nothing to draw on this sheet yet.",
     "tooBig": "The drawing does not fit on {{paper}} at {{scale}}. Choose larger paper or {{next}}, or part of it falls off the sheet.",
     "download": "Download PDF at {{scale}}",
+    "downloadPages": "Download PDF in {{scale}} ({{n}} pages)",
+    "twoPages": "The room does not fit on one sheet in {{scale}}, so the room sheet runs over two pages: the walls on the first, the plan and the ceiling on the second.",
+    "onePage": "The whole room fits on one sheet in {{scale}}.",
     "downloading": "Making PDF …",
     "downloaded": "The drawing is downloaded: {{file}}",
     "downloadFailed": "Could not make the PDF. Try again."

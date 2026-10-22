@@ -165,7 +165,7 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
     if (!page) return;
     setBusy(true);
     try {
-      const doc = await sheetsToPdf([page], { title: name, author: fields.drawnBy });
+      const doc = await sheetsToPdf(page.pages, { title: name, author: fields.drawnBy });
       const file = pdfFileName(name, date);
       doc.save(file);
       toast.success(t('drawingSheet.downloaded', 'Ritningen är nedladdad: {{file}}', { file }));
@@ -265,7 +265,11 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
 
         <div className="min-h-0 flex-1 rounded-md bg-[#eceae4] p-2 md:p-4">
           {page && !page.empty ? (
-            <SheetSvg page={page} className="block h-full w-full" />
+            <div className={`flex h-full gap-3 ${page.pages.length > 1 ? 'flex-col overflow-y-auto md:flex-row md:overflow-hidden' : ''}`}>
+              {page.pages.map((p, i) => (
+                <SheetSvg key={i} page={p} testid={i === 0 ? 'drawing-sheet-svg' : `drawing-sheet-svg-page-${i + 1}`} className={`block w-full min-w-0 flex-1 ${page.pages.length > 1 ? 'min-h-[40vh] md:min-h-0' : ''} h-full`} />
+              ))}
+            </div>
           ) : (
             <p className="py-16 text-center text-sm text-gray-500" data-testid="drawing-sheet-empty">
               {choice.kind === 'worktop'
@@ -275,12 +279,20 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
           )}
         </div>
 
+        {page && !page.empty && choice.kind === 'room' && page.fits && (
+          <p className="text-xs text-gray-600" data-testid="drawing-sheet-pages">
+            {page.pages.length > 1
+              ? t('drawingSheet.twoPages', 'Rummet ryms inte på ett blad i {{scale}}, så Rumsbladet går på två sidor: väggarna på den första, planen och taket på den andra.', { scale: scaleLabel(page.scale) })
+              : t('drawingSheet.onePage', 'Hela rummet ryms på ett blad i {{scale}}.', { scale: scaleLabel(page.scale) })}
+          </p>
+        )}
+
         {page && !page.empty && !page.fits && (
           <p className="text-xs text-amber-700" data-testid="drawing-sheet-too-big">
             {t('drawingSheet.tooBig', 'Ritningen får inte plats på {{paper}} i {{scale}}. Välj större papper eller {{next}}, annars hamnar en del utanför bladet.', {
               paper,
               scale: scaleLabel(page.scale),
-              next: paper === 'A4' ? 'A3' : scaleLabel(page.scale === 20 ? 50 : 100),
+              next: paper === 'A4' ? 'A3' : scaleLabel(SCALES.find((x) => x > page.scale) ?? 100),
             })}
           </p>
         )}
@@ -291,7 +303,9 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
           </Button>
           <Button onClick={download} disabled={!page || page.empty || busy} data-testid="drawing-sheet-download">
             <Download className="mr-1.5 h-4 w-4" />
-            {busy ? t('drawingSheet.downloading', 'Gör PDF …') : t('drawingSheet.download', 'Ladda ner PDF i {{scale}}', { scale: page ? scaleLabel(page.scale) : '' })}
+            {busy ? t('drawingSheet.downloading', 'Gör PDF …') : page && page.pages.length > 1
+                ? t('drawingSheet.downloadPages', 'Ladda ner PDF i {{scale}} ({{n}} sidor)', { scale: scaleLabel(page.scale), n: page.pages.length })
+                : t('drawingSheet.download', 'Ladda ner PDF i {{scale}}', { scale: page ? scaleLabel(page.scale) : '' })}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -62,13 +62,13 @@ const Items: React.FC<{ items: DItem[]; prefix: string }> = ({ items, prefix }) 
   </>
 );
 
-export const SheetSvg: React.FC<{ page: SheetPage; className?: string }> = ({ page, className }) => {
+export const SheetSvg: React.FC<{ page: SheetPage; className?: string; testid?: string }> = ({ page, className, testid = 'drawing-sheet-svg' }) => {
   const prefix = useId().replace(/:/g, '');
   return (
     <svg
       viewBox={`0 0 ${page.w} ${page.h}`}
       className={className}
-      data-testid="drawing-sheet-svg"
+      data-testid={testid}
       role="img"
       preserveAspectRatio="xMidYMid meet"
     >
