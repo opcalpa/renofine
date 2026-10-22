@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 import { ensurePlansForProject } from "./utils/plans";
 import { Loader2 } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
-import { useToastsAtTop } from "@/lib/sidePanel";
+import { usePanelInsetMeter, useToastsAtTop } from "@/lib/sidePanel";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PhoneViewNotice } from "./editor/PhoneViewNotice";
 
@@ -45,6 +45,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   const { t } = useTranslation();
   // The canvas fills the screen to its corner controls: toasts go to the top here.
   useToastsAtTop();
+  const panelInsetRef = usePanelInsetMeter();
   // The phone is for looking at the drawing, never for building it (Carl 2026-10-20):
   // no tools, every panel in read mode, the demo included.
   const isPhone = useIsMobile();
@@ -266,7 +267,9 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   const [roomUpdateTrigger, setRoomUpdateTrigger] = useState(0);
 
   return (
-    <div className="flex flex-col h-full">
+    // overflow-clip: a panel sliding in from the right made the page 30 px wider, and a row
+    // scrolled into view in it then scrolled the whole planner sideways (blind review 22 okt).
+    <div className="flex flex-col h-full overflow-clip">
       {/* Top Bar with Plan Selector */}
       {/* The demo IS drawable, so it must not wear a "view only" badge next to a
             canvas that accepts a wall. One answer, not two. */}
@@ -367,12 +370,15 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
           </main>
         )}
 
-        {/* Objektdetaljer: one panel beside the canvas for plan, wall view and 3D. In 3D it lies
-            OVER the scene, so the scene keeps its width and the next click lands where it was aimed. */}
+        {/* Objektdetaljer: one panel for plan and 3D. It lies OVER the canvas, like a CAD side
+            panel: the drawing keeps its width and place when a panel opens (blind review 22 okt),
+            the next click lands where it was aimed, and the camera moves the chosen room out from
+            under the panel (useKeepSelectionBesidePanel). */}
         {viewMode !== 'elevation' && (
           <PanelReadOnlyProvider value={viewOnly}>
             <div
-              className={viewMode === '3d' ? `absolute bottom-0 right-0 z-20 flex ${isDemo ? 'top-[96px]' : 'top-14'}` : 'contents'}
+              ref={panelInsetRef}
+              className={`absolute bottom-0 right-0 z-[45] flex ${isDemo ? 'top-[96px]' : 'top-14'}`}
               data-testid="details-panels"
             >
               <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} isReadOnly={viewOnly} />

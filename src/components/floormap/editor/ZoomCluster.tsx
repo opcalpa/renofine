@@ -62,7 +62,7 @@ export const ZoomCluster = ({ containerSize, showSaveStatus = false, showSnap = 
   };
 
   return (
-    <div className="absolute bottom-4 right-20 z-30 flex items-center gap-2">
+    <div className="absolute bottom-4 right-[calc(var(--rf-panel-w,0px)+5rem)] z-30 flex items-center gap-2">
       {showSaveStatus && <SaveStatus />}
       {showSnap && <SnapToggle />}
       <div

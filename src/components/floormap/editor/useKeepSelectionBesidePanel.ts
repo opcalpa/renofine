@@ -1,0 +1,61 @@
+/**
+ * When a details panel opens over the canvas, or the selection changes while one is open, the camera
+ * slides the chosen room or object out from under the panel (`panBesidePanel`). Only then: a user
+ * who pans afterwards is never pulled back.
+ */
+
+import { useEffect, type RefObject } from 'react';
+import { useFloorMapStore } from '../store';
+import { usePanelInset } from '@/lib/sidePanel';
+import { unionBounds } from './geometry/bounds';
+import { panBesidePanel } from './panelClearance';
+
+const SLIDE_MS = 220;
+
+function freeSpan(container: HTMLElement, inset: number) {
+  const rect = container.getBoundingClientRect();
+  const rail = document.querySelector('[data-testid="editor-v2-toolbar"]')?.getBoundingClientRect();
+  const x0 = rail && rail.right > rect.left && rail.left < rect.left + 120 ? rail.right - rect.left : 0;
+  // The panel column's left edge, in canvas pixels: the canvas may be narrower than the window.
+  const panel = document.querySelector('[data-testid="details-panels"]')?.getBoundingClientRect();
+  const x1 = panel && panel.width > 0 ? Math.min(rect.width, panel.left - rect.left) : rect.width - inset;
+  return { x0, x1 };
+}
+
+export function useKeepSelectionBesidePanel(containerRef: RefObject<HTMLElement>): void {
+  const inset = usePanelInset();
+  const selectionKey = useFloorMapStore((s) => s.selectedShapeIds.join(','));
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || inset <= 0 || !selectionKey) return;
+    const store = useFloorMapStore.getState();
+    const bounds = unionBounds(store.shapes.filter((s) => store.selectedShapeIds.includes(s.id)));
+    if (!bounds) return;
+    const { zoom, panX } = store.viewState;
+    const dx = panBesidePanel(
+      { x0: bounds.minX * zoom + panX, x1: bounds.maxX * zoom + panX },
+      freeSpan(container, inset),
+    );
+    if (Math.abs(dx) < 1) return;
+    const from = panX;
+    const start = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / SLIDE_MS);
+      const eased = 1 - Math.pow(1 - t, 3);
+      useFloorMapStore.getState().setViewState({ panX: from + dx * eased });
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+      // Interrupted (another selection, the panel closed): land where it was going, never halfway.
+      const now = useFloorMapStore.getState().viewState.panX;
+      if (Math.abs(now - (from + dx)) > 0.5 && Math.abs(now - from) < Math.abs(dx)) {
+        useFloorMapStore.getState().setViewState({ panX: from + dx });
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the panel opens or the selection changes, never on pan
+  }, [inset, selectionKey]);
+}

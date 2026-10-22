@@ -3,7 +3,7 @@
  * The toaster reads it to keep its toasts off the panel's footer buttons.
  */
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { create } from 'zustand';
 
 const useSidePanelStore = create<{ count: number; add: (n: number) => void }>((set) => ({
@@ -22,6 +22,50 @@ export function useSidePanel(open: boolean): void {
 }
 
 export const useSidePanelOpen = () => useSidePanelStore((s) => s.count > 0);
+
+/**
+ * How wide the planner's details panels are on screen, px (0 when none is open, or on a phone
+ * where a panel covers the whole screen). The panels lie OVER the canvas like a CAD side panel,
+ * so the canvas never moves when one opens (blind review 22 okt); what sits in the canvas's
+ * right-hand corner (zoom, layers, Renaida's bubble) keeps clear of it through the CSS variable
+ * `--rf-panel-w` on the document, and the camera reads the number to keep the chosen thing beside
+ * the panel instead of under it.
+ */
+const usePanelInsetStore = create<{ px: number }>(() => ({ px: 0 }));
+
+export function setPanelInset(px: number): void {
+  const w = Math.max(0, Math.round(px));
+  if (usePanelInsetStore.getState().px === w) return;
+  usePanelInsetStore.setState({ px: w });
+  if (typeof document === 'undefined') return;
+  if (w > 0) document.documentElement.style.setProperty('--rf-panel-w', `${w}px`);
+  else document.documentElement.style.removeProperty('--rf-panel-w');
+}
+
+export const usePanelInset = () => usePanelInsetStore((s) => s.px);
+export const panelInsetNow = () => usePanelInsetStore.getState().px;
+
+/** A ref for the panels' column: its width is the inset while it is mounted, 0 after. */
+export function usePanelInsetMeter(): (el: HTMLElement | null) => void {
+  const observer = useRef<ResizeObserver | null>(null);
+  useEffect(() => () => {
+    observer.current?.disconnect();
+    setPanelInset(0);
+  }, []);
+  return useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) {
+      setPanelInset(0);
+      return;
+    }
+    const measure = () => setPanelInset(el.getBoundingClientRect().width);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(el);
+  }, []);
+}
 
 /**
  * The planner's canvas fills the screen down to the zoom buttons in the

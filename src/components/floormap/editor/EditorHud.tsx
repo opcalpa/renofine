@@ -38,7 +38,7 @@ export const EditorHud = ({ isReadOnly }: { isReadOnly?: boolean }) => {
       {/* Unlock chip while any image on the plan is locked: above the zoom cluster, left of the Renaida
           bubble in the corner (blind review 19 okt: the bubble covered "bild") */}
       {!isReadOnly && lockedImages.length > 0 && (
-        <div className="absolute bottom-16 right-24 z-20">
+        <div className="absolute bottom-16 right-[calc(var(--rf-panel-w,0px)+6rem)] z-20">
           <Button variant="secondary" size="sm" className="shadow-md" onClick={unlockImages}>
             <LockOpen className="h-4 w-4 mr-1.5" />
             {t('floormap.unlockImage', 'Lås upp bild')}

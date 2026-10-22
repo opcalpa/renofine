@@ -1577,7 +1577,7 @@ export function Renaida() {
       {!open && !(isMobile && (location.pathname === "/start" || location.search.includes("subtab=floorplan"))) && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 md:bottom-6 md:right-6 z-50 h-14 w-14 rounded-full shadow-lg bg-white border-2 border-primary/20 hover:border-primary/40 transition-colors flex items-center justify-center"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 md:bottom-6 md:right-[calc(var(--rf-panel-w,0px)+1.5rem)] z-50 h-14 w-14 rounded-full shadow-lg bg-white border-2 border-primary/20 hover:border-primary/40 transition-colors flex items-center justify-center"
           aria-label={t("helpBot.title", "Renaida")}
         >
           <RenaidaAvatar state={renaidaState} size={50} />
@@ -1593,7 +1593,7 @@ export function Renaida() {
         <div
           ref={panelRef}
           onPointerMove={handlePanelPointerMove}
-          className="fixed inset-0 z-50 flex flex-col bg-background h-[100dvh] md:inset-auto md:bottom-6 md:right-6 md:h-[500px] md:w-[400px] md:max-w-[calc(100%-2rem)] md:rounded-xl md:border md:shadow-2xl"
+          className="fixed inset-0 z-50 flex flex-col bg-background h-[100dvh] md:inset-auto md:bottom-6 md:right-[calc(var(--rf-panel-w,0px)+1.5rem)] md:h-[500px] md:w-[400px] md:max-w-[calc(100%-2rem)] md:rounded-xl md:border md:shadow-2xl"
           // iOS keyboard overlays fixed elements — size the panel to the visual
           // viewport while the keyboard is up so the input row stays reachable.
           style={vvBox ? { height: vvBox.height, top: vvBox.offsetTop } : undefined}

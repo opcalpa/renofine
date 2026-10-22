@@ -95,7 +95,7 @@ export function LayersPanel() {
 
   return (
     <div
-      className="absolute right-2 top-12 z-30 w-64 rounded-lg border bg-white/95 text-xs shadow-lg backdrop-blur"
+      className="absolute right-[calc(var(--rf-panel-w,0px)+0.5rem)] top-12 z-30 w-64 rounded-lg border bg-white/95 text-xs shadow-lg backdrop-blur"
       data-testid="layers-panel"
       onPointerDown={(e) => e.stopPropagation()}
     >

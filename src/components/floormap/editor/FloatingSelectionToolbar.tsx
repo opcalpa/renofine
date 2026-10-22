@@ -62,7 +62,8 @@ import { worldToMm } from './core/units';
 import { unionBounds } from './geometry/bounds';
 import { roomLabelBox } from './geometry/roomLabel';
 import { roomLabelPlacements } from './render/roomLabels';
-import { ABOVE_PX, rowTop, type ScreenBox } from './toolbarPlacement';
+import { ABOVE_PX, cornerOverlays, railEdge, rowTop, type ScreenBox } from './toolbarPlacement';
+import { usePanelInset } from '@/lib/sidePanel';
 import { straightRun } from './geometry/wallRun';
 import { hideSelection, isHideable } from './layers';
 import type { AlignMode } from './core/selectionOps';
@@ -676,6 +677,7 @@ export const FloatingSelectionToolbar = () => {
   const linking = useEditorUiStore((s) => !!s.linkingSwitchId || !!s.linkingLightId);
   const detailsId = useEditorUiStore((s) => s.objectDetailsId);
   const wallDetailsId = useEditorUiStore((s) => s.wallDetailsId);
+  const panelInset = usePanelInset();
 
   const selected = useMemo(
     // A locked drawing is selectable for its own row (opacity, Rita av, Lås upp), never for moving.
@@ -715,13 +717,16 @@ export const FloatingSelectionToolbar = () => {
     if (heldFor.current === selectionKey && left !== null) return;
     heldFor.current = null;
     const half = el.offsetWidth / 2;
-    const x = Math.max(half + 8, Math.min(anchor.x, parent.clientWidth - half - 8));
+    // The details panel lies over the canvas's right edge: the row stays in the part beside it.
+    const right = parent.clientWidth - panelInset;
+    const x = Math.max(railEdge(parent) + half + 8, Math.min(anchor.x, right - half - 8));
     setLeft(x);
-    setTop(rowTop(anchor, { height: el.offsetHeight, x0: x - half, x1: x + half }, parent.clientHeight, otherRoomNames(selectedShapeIds, t)));
+    const avoid = [...otherRoomNames(selectedShapeIds, t), ...cornerOverlays(parent)];
+    setTop(rowTop(anchor, { height: el.offsetHeight, x0: x - half, x1: x + half }, parent.clientHeight, avoid));
     // The row's width follows the selection; the canvas narrows when the details panel opens.
     // Hidden during a drag it cannot measure, so it measures again when the gesture ends.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `left` is read to know a position exists, not to follow it
-  }, [anchor, selected, detailsId, gestureActive, marquee, linking, released, selectionKey]);
+  }, [anchor, selected, detailsId, gestureActive, marquee, linking, released, selectionKey, panelInset]);
 
   if (activeTool !== 'select' || marquee || gestureActive || linking || selected.length === 0 || !anchor) return null;
 
@@ -759,7 +764,7 @@ export const FloatingSelectionToolbar = () => {
 
   return (
     <div
-      className="absolute z-30 flex w-max max-w-[calc(100%-1rem)] flex-wrap items-center gap-0.5 whitespace-nowrap rounded-lg border bg-white p-1 shadow-lg"
+      className="absolute z-30 flex w-max max-w-[calc(100%-5.5rem-var(--rf-panel-w,0px))] flex-wrap items-center gap-0.5 whitespace-nowrap rounded-lg border bg-white p-1 shadow-lg"
       ref={barRef}
       data-testid="selection-toolbar"
       onPointerEnter={() => {

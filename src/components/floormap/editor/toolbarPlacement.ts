@@ -31,3 +31,27 @@ export function rowTop(
   };
   return fits.reduce((best, top) => (covered(top) < covered(best) ? top : best));
 }
+
+/** The tool rail's right edge in `parent`'s pixels (0 without a rail): a wide row starts right of it. */
+export function railEdge(parent: HTMLElement): number {
+  const rail = document.querySelector('[data-testid="editor-v2-toolbar"]')?.getBoundingClientRect();
+  const origin = parent.getBoundingClientRect();
+  return rail && rail.width > 0 ? Math.max(0, rail.right - origin.left) : 0;
+}
+
+/**
+ * The HTML in the canvas's corners (the legend, the tool rail), in `parent`'s pixels: the row keeps
+ * off it, so a room's row never lands on the legend (blind review 22 okt). Each box is listed three
+ * times, so covering the legend weighs more than covering half a room name.
+ */
+export function cornerOverlays(parent: HTMLElement): ScreenBox[] {
+  const origin = parent.getBoundingClientRect();
+  const out: ScreenBox[] = [];
+  for (const id of ['legend-dock', 'editor-v2-toolbar']) {
+    const r = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+    if (!r || r.width === 0) continue;
+    const box = { x0: r.left - origin.left, y0: r.top - origin.top, x1: r.right - origin.left, y1: r.bottom - origin.top };
+    out.push(box, box, box);
+  }
+  return out;
+}

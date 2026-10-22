@@ -74,6 +74,7 @@ import { RevisionCloudsLayer } from './render/RevisionCloudsLayer';
 import { VersionsPanel } from './versions/VersionsPanel';
 import { ChangesBanner } from './versions/ChangesBanner';
 import { useVersionsLoader } from './versions/useVersionsLoader';
+import { useKeepSelectionBesidePanel } from './useKeepSelectionBesidePanel';
 
 // Once per visit, not once per mount: back from the wall view or 3D the
 // canvas remounts, and the notice came back every time (C-F15).
@@ -105,6 +106,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   useVersionsLoader({ isDemo, isReadOnly });
   const { t, i18n } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
+  useKeepSelectionBesidePanel(containerRef);
   const [fileDragOver, setFileDragOver] = useState(false);
   const stageRef = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
