@@ -48,11 +48,14 @@ export function dimension(a: Pt, b: Pt, side: 1 | -1, offset: number, scale: num
   const t = (DIM.tick / 2) * scale;
   const d = { x: (u.x + n.x) * Math.SQRT1_2 * t, y: (u.y + n.y) * Math.SQRT1_2 * t };
   for (const p of [a1, b1]) out.push({ k: 'path', segs: lineSegs(p.x - d.x, p.y - d.y, p.x + d.x, p.y + d.y), stroke: INK.ink, width: PEN.outline });
-  const mid = at({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, offset + DIM.lift);
   let deg = (Math.atan2(u.y, u.x) * 180) / Math.PI;
-  // Never upside down: a dimension reads from below or from the right.
-  if (deg > 90.5 || deg <= -89.5) deg += 180;
+  // Never upside down: a dimension reads from below or from the right (vertical ones bottom to top).
+  if (deg > 89.5 || deg <= -90.5) deg += 180;
   if (deg > 180) deg -= 360;
-  out.push({ k: 'text', x: mid.x, y: mid.y, text: label, size: DIM.text, anchor: 'middle', rotate: deg, color: INK.ink });
+  // The number stands on the line: on the side that is up as it reads, whichever side the line is on.
+  const r = (deg * Math.PI) / 180;
+  const line = at({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, offset);
+  const lift = DIM.lift * scale;
+  out.push({ k: 'text', x: line.x + Math.sin(r) * lift, y: line.y - Math.cos(r) * lift, text: label, size: DIM.text, anchor: 'middle', rotate: deg, color: INK.ink });
   return out;
 }

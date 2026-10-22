@@ -206,8 +206,10 @@ export function composeSheet(input: SheetInput): SheetPage {
   const laid = single
     ? flow(views, scale, { ...area, w: colX - GAP - area.x }, [])
     : flow(views, scale, area, [{ x: colX, y0: cornerTop, y1: H }]);
-  const ox = single ? area.x + Math.max(0, (colX - GAP - area.x - laid.w) / 2) : area.x;
-  const oy = single ? area.y + Math.max(0, (area.h - laid.h) / 2) : area.y;
+  // Views that keep clear of the column are centred on the free paper, so a small room does not sit in a corner.
+  const clear = single || laid.w <= colX - GAP - area.x;
+  const ox = clear ? area.x + Math.max(0, (colX - GAP - area.x - laid.w) / 2) : area.x;
+  const oy = clear ? area.y + Math.max(0, (area.h - laid.h) / 2) : area.y;
   for (const p of laid.placed) {
     const px = ox + p.x, py = oy + p.y;
     const m = placeOnPaper(p.block.bounds.x, p.block.bounds.y, px, py, scale);
