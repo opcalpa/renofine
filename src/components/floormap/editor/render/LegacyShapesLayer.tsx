@@ -40,6 +40,7 @@ import { effectiveImageSize } from './imageSize';
 import { formatSqm } from '@/components/floormap/utils/units';
 import { roomLabelText, type RoomLabelPlacement } from './roomLabels';
 import { ROOM_LABEL_FONT_PX } from '../geometry/roomLabel';
+import { surfaceTokens } from './surfaceTokens';
 
 interface LegacyShapesLayerProps {
   shapes: FloorMapShape[];
@@ -386,9 +387,9 @@ const BackgroundImage: React.FC<{ shape: FloorMapShape; isSelected: boolean; zoo
         <Rect
           width={width}
           height={height}
-          stroke={shape.locked ? '#9ca3af' : '#2563eb'}
-          strokeWidth={1.5 / zoom}
-          dash={shape.locked ? [6 / zoom, 4 / zoom] : undefined}
+          // A locked drawing lies on the sheet: its edge is the sheet's own hairline, not a dashed box (D1).
+          stroke={isSelected ? SELECT_COLOR : surfaceTokens().sheetEdge}
+          strokeWidth={(isSelected ? 1.5 : 1) / zoom}
           listening={false}
           perfectDrawEnabled={false}
         />

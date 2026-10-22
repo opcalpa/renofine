@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ritbordet: the planner's surface (D1, våg 7). A quiet warm board, a white
+   sheet only where there is something drawn or an underlay, a hairline edge,
+   and a grid in the plan's own ink at low alpha. Read by the Konva layers via
+   editor/render/surfaceTokens.ts. No shadows on the drawing surface. */
+:root {
+  --rf-board: #ECE9E2;
+  --rf-sheet: #FFFFFF;
+  --rf-sheet-edge: rgba(26, 20, 10, 0.16);
+  --rf-grid-ink: #1A140A;
+  --rf-invite-ink: #3D372D;
+  --rf-invite-muted: #7A7366;
+  --rf-invite-line: rgba(26, 20, 10, 0.22);
+}
+
 /* Rum v2 — paper-warm scope (matches brand v2). Scoped to .rf-paper to not
    affect rest of app. Use on a wrapper around RoomDetailDialog/Hero/Tabs. */
 .rf-paper {
