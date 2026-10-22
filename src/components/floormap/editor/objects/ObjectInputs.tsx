@@ -24,6 +24,7 @@ import {
   objectVerticalUpdates,
 } from './objectModel';
 import { objectSizeUpdates } from './objectSize';
+import { shownObjectName } from './objectName';
 import { useFloorMapStore } from '../../store';
 
 const INPUT_CLASS =
@@ -55,20 +56,21 @@ const useMmField = (current: number | null, resetKey: string) => {
 const CustomNameAndSize = ({ shape }: { shape: FloorMapShape }) => {
   const { t } = useTranslation();
   const dims = objectDimensionsMM(shape);
-  const [name, setName] = useState(shape.name || '');
+  const shown = shownObjectName(shape.name, getObjectDef(shape), t);
+  const [name, setName] = useState(shown);
   const width = useMmField(dims?.width ?? null, shape.id);
   const depth = useMmField(dims?.depth ?? null, shape.id);
 
   useEffect(() => {
-    setName(shape.name || '');
-  }, [shape.id, shape.name]);
+    setName(shown);
+  }, [shape.id, shown]);
 
   const commitName = () => {
     const trimmed = name.trim();
-    if (trimmed && trimmed !== shape.name) {
+    if (trimmed && trimmed !== shown) {
       execute('shape.update', { id: shape.id, updates: { name: trimmed } });
     } else {
-      setName(shape.name || '');
+      setName(shown);
     }
   };
 

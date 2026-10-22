@@ -28,6 +28,7 @@ import { useSceneShapes, useSelectionSync } from './hooks/useSceneSync';
 import { useCutaway } from './hooks/useCutaway';
 import { useObjectDrag } from './hooks/useObjectDrag';
 import { PlaceObject3D, placeAt, type FloorPick } from './scene/PlaceObject3D';
+import { shownObjectName } from '../editor/objects/objectName';
 import { clickSwallowed } from './scene/clickSlop';
 import { ThreeDToolbar } from './ThreeDToolbar';
 import { redo, undo } from '../editor/core/executor';
@@ -148,7 +149,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   const single = selectedIds.length === 1 ? objects.find((o) => o.id === selectedIds[0]) : undefined;
   const singleShape = single ? shapes.find((s) => s.id === single.id) : undefined;
   const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
-  const singleName = singleShape?.name?.trim() || (singleDef ? t(singleDef.nameKey, singleDef.name) : '');
+  const singleName = shownObjectName(singleShape?.name, singleDef, t);
   const gripWords = useMemo(
     () => ({
       width: t('floormap.3dGrip.width', 'Bredd'),

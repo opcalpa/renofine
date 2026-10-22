@@ -14,6 +14,7 @@ import { execute } from '../editor/core/commands';
 import { transaction } from '../editor/core/executor';
 import { roomsBesideWall, sidesPaintLine, WALL_SIDE_KEYS, type WallSideKey } from '../editor/geometry/wallSides';
 import { getObjectDef, objectPlacement } from '../editor/objects/objectModel';
+import { shownObjectName } from '../editor/objects/objectName';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { pointInPolygon, updateRoomItemFinishForShape } from './roomItemLink';
 
@@ -221,7 +222,7 @@ export function objectPaintOffer({ shape, shapes, colourName, kindName }: Object
     .filter((s) => objectHex(s) !== hex || !samePaint(s.metadata?.paint as PaintSpec | undefined, paint))
     .map((s) => ({
       id: s.id,
-      label: s.name?.trim() || kindName,
+      label: shownObjectName(s.name, def, () => kindName),
       current: colourName(objectHex(s), s.metadata?.paint as PaintSpec | undefined),
       apply: () => {
         const finishColor = paintLabel(paint) ?? undefined;

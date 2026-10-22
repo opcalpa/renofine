@@ -26,6 +26,7 @@ import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
 import { getObjectDef, objectColor, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
+import { shownObjectName } from '../editor/objects/objectName';
 import { cabinetFront, frontHeightOf, frontIsChoice, frontRowsOf, hasDoors, plinthIsChoice } from '../objectLibrary/grammar/rules';
 import { macroOf } from '../objectLibrary/grammar/frontRows';
 import { FrontRowsEditor } from './FrontRowsEditor';
@@ -271,20 +272,21 @@ const HostGapsRow = ({
   );
 };
 
-const NameInput = ({ shape, fallback, disabled }: { shape: FloorMapShape; fallback: string; disabled?: boolean }) => {
+/** `shown` is the name as the reader sees it (objectName.ts); only a different one is written. */
+const NameInput = ({ shape, shown, fallback, disabled }: { shape: FloorMapShape; shown: string; fallback: string; disabled?: boolean }) => {
   const { t } = useTranslation();
-  const [name, setName] = useState(shape.name ?? '');
+  const [name, setName] = useState(shown);
   const cancelled = useRef(false);
-  useEffect(() => setName(shape.name ?? ''), [shape.id, shape.name]);
+  useEffect(() => setName(shown), [shape.id, shown]);
   const commit = () => {
     if (cancelled.current) {
       cancelled.current = false;
-      setName(shape.name ?? '');
+      setName(shown);
       return;
     }
     const trimmed = name.trim();
-    if (trimmed && trimmed !== shape.name) execute('shape.update', { id: shape.id, updates: { name: trimmed } });
-    else setName(shape.name ?? '');
+    if (trimmed && trimmed !== shown) execute('shape.update', { id: shape.id, updates: { name: trimmed } });
+    else setName(shown);
   };
   return (
     <input
@@ -407,6 +409,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   const isStair = !!def?.grammar && isStairSpec(def.grammar);
   const categoryLabel = def ? t(`objectLibrary.categories.${def.category}`, def.category) : t('objectDetails.object', 'Objekt');
   const fallbackName = def ? t(def.nameKey, def.name) : t('objectDetails.object', 'Objekt');
+  const shownName = shownObjectName(shape.name, def, t);
   const onWall = !!shape.wallRelative?.wallId;
   const isModule = def?.category === 'kitchen' || /garderob|skåp|wardrobe|cabinet/i.test(`${shape.name} ${def?.name}`);
   const disabled = !!isReadOnly;
@@ -532,9 +535,9 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <NameInput shape={shape} fallback={fallbackName} disabled={disabled} />
+          <NameInput shape={shape} shown={shownName} fallback={fallbackName} disabled={disabled} />
           <p className="truncate text-xs text-gray-500">
-            {shape.name?.trim() && shape.name.trim() !== fallbackName && `${fallbackName} · `}
+            {shownName && shownName !== fallbackName && `${fallbackName} · `}
             {categoryLabel}
             {onWall && ` · ${t('objectDetails.onWall', 'mot vägg')}`}
           </p>

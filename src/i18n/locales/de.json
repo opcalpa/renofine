@@ -1086,6 +1086,9 @@
     "schneiderRenova": "Schneider Renova"
   },
   "elevation": {
+    "sillFromFloor": "{{mm}} über Boden",
+    "wallMaterialPlaceholder": "Gipskarton, Beton…",
+    "wallTreatmentPlaceholder": "Gestrichen, tapeziert…",
     "autoSavesChanges": "Änderungen werden automatisch gespeichert",
     "canStillDraw": "Sie können weiterhin Formen im Aufriss-Modus zeichnen",
     "ceiling": "Decke",
@@ -9197,5 +9200,10 @@
   },
   "guestSheet": {
     "name": "Meine Zeichnung"
+  },
+  "multiSelect": {
+    "placeholder": "Auswählen…",
+    "search": "Suchen…",
+    "empty": "Keine Optionen gefunden."
   }
 }

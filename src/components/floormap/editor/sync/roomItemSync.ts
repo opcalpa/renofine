@@ -18,6 +18,7 @@ import { FloorMapShape } from '../../types';
 import { pointInPolygon, linkPlacedItemToShape, createRoomItemForPlacedShape } from '../../utils/roomItemLink';
 import type { UnifiedObjectDefinition } from '../../objectLibrary';
 import { isWorkCategory } from '@/lib/workCategories';
+import { writesToProject } from './projectWrites';
 
 /**
  * Whether objects of this catalog category mirror into room_items (work items,
@@ -58,6 +59,11 @@ export function resolveRoomItemLinkage(shape: FloorMapShape, def: UnifiedObjectD
   const projectId = store.currentProjectId;
   const link = store.pendingItemLink;
   if (!planId) return;
+  // The demo has no room list to link to: the object stays on the drawing only.
+  if (!writesToProject()) {
+    if (link) store.setPendingItemPlacement(null);
+    return;
+  }
 
   if (link) {
     store.setPendingItemPlacement(null);

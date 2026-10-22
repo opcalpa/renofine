@@ -4942,6 +4942,9 @@
     "addedDesc": "Ert ROT-utrymme har fördubblats. Du kan hantera ROT-personer i projektöversikten."
   },
   "elevation": {
+    "sillFromFloor": "{{mm}} från golv",
+    "wallMaterialPlaceholder": "Gips, betong…",
+    "wallTreatmentPlaceholder": "Målad, tapetserad…",
     "noWalls": "Inga väggar att visa",
     "drawWallsFirst": "Rita väggar i Floor Plan-vyn först",
     "canStillDraw": "Du kan fortfarande rita former i elevation-läge",
@@ -10936,5 +10939,10 @@
   },
   "guestSheet": {
     "name": "Min ritning"
+  },
+  "multiSelect": {
+    "placeholder": "Välj…",
+    "search": "Sök…",
+    "empty": "Inga alternativ hittades."
   }
 }

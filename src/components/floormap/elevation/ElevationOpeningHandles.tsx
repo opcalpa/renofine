@@ -8,6 +8,7 @@
 import { useRef, useState } from 'react';
 import { Group, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
+import i18n from '@/i18n/config';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { beginGesture, endGesture } from '../editor/core/executor';
@@ -62,12 +63,12 @@ export function ElevationOpeningHandles({ opening, box, scale, floorY }: Props) 
         const top = free ? Math.round(mmAbove) : catchStop(mmAbove, isWindow ? [] : TOP_STOPS);
         const height = Math.max(200, top - start.sillMM);
         execute('opening.setHeight', { id: opening.id, heightMM: height });
-        setLabel({ text: `${height.toLocaleString('sv-SE')} mm`, x: box.x + box.width / 2, y: floorY - (start.sillMM + height) * scale - 26 });
+        setLabel({ text: `${height.toLocaleString(i18n.language)} mm`, x: box.x + box.width / 2, y: floorY - (start.sillMM + height) * scale - 26 });
       } else {
         const top = start.sillMM + start.heightMM;
         const sill = Math.min(top - 200, free ? Math.round(mmAbove) : catchStop(mmAbove, SILL_STOPS));
         execute('opening.setHeight', { id: opening.id, sillMM: Math.max(0, sill), heightMM: top - Math.max(0, sill) });
-        setLabel({ text: `${Math.max(0, sill).toLocaleString('sv-SE')} från golv`, x: box.x + box.width / 2, y: floorY - Math.max(0, sill) * scale + 8 });
+        setLabel({ text: i18n.t('elevation.sillFromFloor', '{{mm}} från golv', { mm: Math.max(0, sill).toLocaleString(i18n.language) }), x: box.x + box.width / 2, y: floorY - Math.max(0, sill) * scale + 8 });
       }
     };
     const onUp = () => {

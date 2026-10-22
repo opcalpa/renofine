@@ -15,7 +15,8 @@ import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Edges } from '@react-three/drei';
 import type { SceneObject } from '../utils/sceneObjects';
-import { OBJECT_STYLE } from '../../objectLibrary/grammar/objectStyle';
+import { CODE_FALLBACK, OBJECT_STYLE, codeKey } from '../../objectLibrary/grammar/objectStyle';
+import { useTranslation } from 'react-i18next';
 import { wasDrag } from './clickSlop';
 import { frontTexture, hasFront } from './frontTexture';
 import { slabLookOf } from '../../canvas/utils/slabPattern';
@@ -204,10 +205,11 @@ function useBoardGeometry(object: SceneObject): THREE.ExtrudeGeometry | null {
 function useFront(object: SceneObject): THREE.CanvasTexture | null {
   const { spec, grammarCtx, width, height, color, footprint } = object;
   const plinth = (object.plinthMM ?? 0) || (object.legsMM ?? 0);
-  const key = spec && !footprint && hasFront(spec) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color, plinth]) : '';
+  const { t, i18n } = useTranslation();
+  const key = spec && !footprint && hasFront(spec) ? JSON.stringify([spec, grammarCtx, Math.round(width), Math.round(height), color, plinth, i18n.language]) : '';
   const texture = useMemo(
     () => {
-      const tex = key && spec && grammarCtx ? frontTexture(spec, width, height, grammarCtx, color) : null;
+      const tex = key && spec && grammarCtx ? frontTexture(spec, width, height, grammarCtx, color, (code) => t(codeKey(code), CODE_FALLBACK[code])) : null;
       if (tex && plinth > 0 && plinth < height) {
         // The canvas runs top to bottom, the texture's v from the floor up: skip the plinth's strip.
         tex.repeat.set(1, (height - plinth) / height);

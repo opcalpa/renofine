@@ -1086,6 +1086,9 @@
     "schneiderRenova": "Schneider Renova"
   },
   "elevation": {
+    "sillFromFloor": "{{mm}} desde el suelo",
+    "wallMaterialPlaceholder": "Pladur, hormigón…",
+    "wallTreatmentPlaceholder": "Pintada, empapelada…",
     "autoSavesChanges": "Guarda los cambios automáticamente",
     "canStillDraw": "Aún puede dibujar formas en modo alzado",
     "ceiling": "Techo",
@@ -9197,5 +9200,10 @@
   },
   "guestSheet": {
     "name": "Mi plano"
+  },
+  "multiSelect": {
+    "placeholder": "Elegir…",
+    "search": "Buscar…",
+    "empty": "No se encontraron opciones."
   }
 }

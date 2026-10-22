@@ -38,12 +38,15 @@ export function MultiSelect({
   options,
   selected,
   onChange,
-  placeholder = "Välj...",
-  searchPlaceholder = "Sök...",
-  emptyText = "Inga alternativ hittades.",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   className,
 }: MultiSelectProps) {
   const { t } = useTranslation();
+  placeholder ??= t("multiSelect.placeholder", "Välj...");
+  searchPlaceholder ??= t("multiSelect.search", "Sök...");
+  emptyText ??= t("multiSelect.empty", "Inga alternativ hittades.");
   const [open, setOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
 

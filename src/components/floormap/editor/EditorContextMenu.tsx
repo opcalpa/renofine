@@ -50,6 +50,7 @@ import { copySelection, clipboardSize, pasteClipboard } from './core/clipboard';
 import { getRecentObjectIds } from './state/recentObjects';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { getObjectDef } from './objects/objectModel';
+import { shownObjectName } from './objects/objectName';
 import { findRoomForWall } from './FloatingSelectionToolbar';
 import { ArrangeMenuItems } from './ArrangeMenu';
 import { transaction } from './core/executor';
@@ -239,7 +240,8 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
           <p className="px-2 pb-0.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-gray-400">
             {selected.length === 1
               ? singleObject || singleRoom
-                ? selected[0].name || t('contextMenu.selection', 'Markering')
+                ? (singleObject ? shownObjectName(selected[0].name, getObjectDef(selected[0]), t) : selected[0].name) ||
+                  t('contextMenu.selection', 'Markering')
                 : t('contextMenu.selection', 'Markering')
               : t('contextMenu.selectionCount', '{{count}} markerade', { count: selected.length })}
           </p>
@@ -454,7 +456,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
               })}
             >
               <Pencil className="h-4 w-4 opacity-60" />
-              {def.name}
+              {t(def.nameKey, def.name)}
             </button>
           ))}
           <div className="my-1 h-px bg-gray-100" />

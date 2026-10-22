@@ -5,6 +5,7 @@
  * and the rooms it covers. Hidden with Teckenförklaring under Golv in Visning. Shown in LegendDock.
  */
 
+import i18n from '@/i18n/config';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
@@ -30,7 +31,7 @@ const RowSwatch = ({ row }: { row: FloorLegendRow }) => {
   );
 };
 
-const dec = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const dec = (v: number) => v.toLocaleString(i18n.resolvedLanguage ?? i18n.language ?? 'sv', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** "Kök · Klinker", or for a zone across rooms "Kök 12,4 + Vardagsrum 3,1 = 15,5 m²". */
 function zoneName(zone: FloorZone, room: FloorMapShape, rooms: FloorMapShape[]): string | undefined {
@@ -67,7 +68,7 @@ export function useFloorLegend(): ReactNode {
   const rows = useMemo(() => floorLegendRows(floors), [floors]);
   const heated = useMemo(() => floors.filter((r) => r.floorHeating), [floors]);
   const areas = useMemo(() => planAreas(shapes, planId), [shapes, planId]);
-  const m2 = (v: number) => `${v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m²`;
+  const m2 = (v: number) => `${dec(v)} m²`;
 
   if (legendHidden || (rows.length === 0 && heated.length === 0 && areas.rooms === 0 && areas.outdoorRooms === 0)) return null;
 
