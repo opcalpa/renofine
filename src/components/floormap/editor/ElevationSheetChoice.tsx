@@ -174,8 +174,9 @@ export function WallViewsDock({ inline = false }: { inline?: boolean }) {
       sheet={run.sheet}
       view={{ n: index + 1, of: run.views.length }}
       title={<span data-testid="elevation-sheet-title">{title}</span>}
-      onClose={continueImport}
-      closeLabel={continueLabel}
+      // Done, the green button is the way on; the cross would only say the same thing again (blind review 22 okt).
+      onClose={done ? undefined : continueImport}
+      closeLabel={t('importDock.stopSheet', 'Hoppa över resten av bladet')}
       onSwipe={done ? undefined : (dir) => goTo(index + dir)}
       aside={
         !done && Object.keys(run.outcome).length > 0 ? (

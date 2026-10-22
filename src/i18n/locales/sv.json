@@ -11009,6 +11009,7 @@
     "viewsDone": "Bladets väggvyer är klara",
     "viewSkipped": "Vy {{n}} hoppades över",
     "waits": "väntar",
-    "wallIs": "väggen {{mm}} mm"
+    "wallIs": "väggen {{mm}} mm",
+    "stopSheet": "Hoppa över resten av bladet"
   }
 }

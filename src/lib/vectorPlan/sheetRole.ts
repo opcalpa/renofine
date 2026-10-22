@@ -209,7 +209,9 @@ export function sortSheets(
     if (r.picture) return row(null, 'picture', false);
     if (r.lines < MIN_LINES) return row(null, r.words >= DOCUMENT_WORDS ? 'document' : 'scan', false);
     if (index === base) return row('base', 'base', true);
-    if (r.views >= VIEWS) return hasPlan ? row('views', 'views', true) : row('views', 'viewsNoPlan', false);
+    // One wall view on its own sheet is a sheet of wall views too, unless it is a plan (blind review 22 okt:
+    // the bathroom's single view was "en detaljritning" and left out).
+    if (r.views >= VIEWS || (r.views >= 1 && !isPlan(r))) return hasPlan ? row('views', 'views', true) : row('views', 'viewsNoPlan', false);
     if (isPlan(r)) {
       const fit = fits[index] ?? 0;
       // Half its walls on the base and about its rooms: a revision of the same home, said as one (blind review 21 okt).

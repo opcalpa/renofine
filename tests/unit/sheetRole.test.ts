@@ -84,6 +84,11 @@ test('the same plan again with nothing new is said, not laid in; wall views with
   assert.equal(views[0].goesIn, false);
 });
 
+test('a sheet with one wall view and no plan on it is a sheet of wall views, not a detail', () => {
+  const sorted = sortSheets([sheet('Badrum.pdf', { views: 1 }), sheet('Kök.pdf', { views: 2 })], null, [null, null], [null, null], true);
+  assert.deepEqual(sorted.map((s) => [s.name, s.why, s.goesIn]), [['Badrum.pdf', 'views', true], ['Kök.pdf', 'views', true]]);
+});
+
 test('two copies of one wall view sheet: only the later revision goes in, said as a new version of the other', () => {
   // Jossi's Kitchen: the file without (1) has rev A in its title block, Kitchen (1) none, so more marks there.
   const set = [

@@ -134,7 +134,9 @@ export async function readFolder(
     return { floorRooms: floors.filter((f) => f.floor).length, elSymbols: r.reading.elSymbols };
   });
   return {
-    sheets: sortSheets(readings, base, fits, adds, ontoPlan || base !== null),
+    // Wall views hang on the walls of the plan you have, also when no sheet of the folder is that plan
+    // (blind review 22 okt: the kitchen's and bathroom's views dropped onto a plan were "ingen plan").
+    sheets: sortSheets(readings, base, fits, adds, ontoPlan || base !== null || drawnWalls.length > 0),
     baseRooms: rooms.length,
     ontoPlan,
   };

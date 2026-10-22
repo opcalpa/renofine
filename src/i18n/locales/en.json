@@ -11009,6 +11009,7 @@
     "viewsDone": "The sheet's wall views are done",
     "viewSkipped": "View {{n}} was skipped",
     "waits": "waiting",
-    "wallIs": "the wall {{mm}} mm"
+    "wallIs": "the wall {{mm}} mm",
+    "stopSheet": "Skip the rest of the sheet"
   }
 }
