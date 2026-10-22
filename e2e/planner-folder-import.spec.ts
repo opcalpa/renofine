@@ -87,7 +87,8 @@ test('two copies of one wall view sheet: one goes in as the new version, the oth
   await page.getByTestId('tool-import-drawing').click();
   await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
   const fs = await import('node:fs');
-  const kitchen = fs.readFileSync('e2e/fixtures/vaggvy-kok.pdf');
+  // Two wall views on one sheet (make-elevation-pdf.mjs --two), twice: Kitchen and Kitchen (1) in Jossi's folder.
+  const kitchen = fs.readFileSync('e2e/fixtures/vaggvy-kok-tva-vyer.pdf');
   await page.getByTestId('underlay-picker-file').setInputFiles([
     { name: 'vektorplan-grund.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync('e2e/fixtures/vektorplan-grund.pdf') },
     { name: 'vaggvy-kok.pdf', mimeType: 'application/pdf', buffer: kitchen },
