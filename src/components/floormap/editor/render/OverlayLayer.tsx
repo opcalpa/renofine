@@ -406,7 +406,7 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
               points={outline.flatMap((p) => [p.x, p.y])}
               closed
               stroke="#dc2626"
-              strokeWidth={px(1.5)}
+              strokeWidth={px(2.5)}
               listening={false}
               perfectDrawEnabled={false}
             />
