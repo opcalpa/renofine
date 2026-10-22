@@ -10481,7 +10481,8 @@
     "railingStep": "Railing",
     "railingDone": "{{count}} edges are now railing",
     "railingOffer": "The balcony's {{count}} outer edges are drawn as walls.",
-    "railingApply": "Make them a railing, 1.1 m high"
+    "railingApply": "Make them a railing, 1.1 m high",
+    "unknown": "Other or unknown"
   },
   "boards": {
     "mount": {

@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guessRoomType, roomTypeFromName, roomTypeOf, type FixtureSign } from '@/components/floormap/utils/roomType';
+import { guessRoomType, roomTypeAfterRename, roomTypeFromName, roomTypeOf, type FixtureSign } from '@/components/floormap/utils/roomType';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 test('the name decides, in every language we speak', () => {
@@ -28,12 +28,14 @@ test('a word inside another word is not that word', () => {
   assert.equal(roomTypeFromName('Hallonbuske'), null);
 });
 
-test('a numbered room says nothing by its name: the fixtures speak first, then it is a bedroom', () => {
+test('a numbered room says nothing by its name: the fixtures speak first, then a bedroom only when a sheet wrote it', () => {
   assert.deepEqual(guessRoomType('Rum 3', ['shower', 'toilet']), { type: 'bathroom', from: 'fixtures' });
   assert.deepEqual(guessRoomType('Rum 3', ['toilet']), { type: 'wc', from: 'fixtures' });
   assert.deepEqual(guessRoomType('Rum 3', ['kitchen', 'washer']), { type: 'kitchen', from: 'fixtures' });
   assert.deepEqual(guessRoomType('Rum 3', ['washer']), { type: 'laundry', from: 'fixtures' });
-  assert.deepEqual(guessRoomType('Rum 3', []), { type: 'bedroom', from: 'name' });
+  assert.deepEqual(guessRoomType('Rum 3', [], true), { type: 'bedroom', from: 'name' });
+  // The editor's own "Rum 1" is not guessed (blind review 22 okt: "Sovrum · gissat ur namnet").
+  assert.deepEqual(guessRoomType('Rum 1', []), { type: 'other', from: 'none' });
   assert.deepEqual(guessRoomType('', []), { type: 'other', from: 'none' });
 });
 
@@ -55,7 +57,7 @@ test("rev E: the nine rooms and two balconies get the types Jossi's drawing give
     ['Balkong 1', [], 'balcony'],
     ['Balkong 2', [], 'balcony'],
   ];
-  for (const [name, signs, type] of revE) assert.equal(guessRoomType(name, signs).type, type, name);
+  for (const [name, signs, type] of revE) assert.equal(guessRoomType(name, signs, true).type, type, name);
   // Without a text layer (Jossi's PDFs draw their text as strokes) the import names rooms "Rum N": the fixtures carry it.
   assert.equal(guessRoomType('Rum 6', ['shower']).type, 'bathroom');
   assert.equal(guessRoomType('Rum 8', ['kitchen', 'kitchen', 'kitchen']).type, 'kitchen');
@@ -72,12 +74,27 @@ const object = (unifiedObjectId: string, x: number, y: number): FloorMapShape =>
 
 test('fixtures count only when they stand in the room', () => {
   assert.equal(roomTypeOf(room('Rum 3'), [object('plumbing_toilet', 50, 50)]).type, 'wc');
-  assert.equal(roomTypeOf(room('Rum 3'), [object('plumbing_toilet', 500, 50)]).type, 'bedroom');
+  assert.equal(roomTypeOf(room('Rum 3'), [object('plumbing_toilet', 500, 50)]).type, 'other');
+  assert.equal(roomTypeOf(room('Rum 3', { importId: 'i' }), [object('plumbing_toilet', 500, 50)]).type, 'bedroom');
+  assert.equal(roomTypeOf(room('Rum 3', { importId: 'i', importUnnamed: true })).type, 'other');
   assert.equal(roomTypeOf(room('Rum 3'), [object('plumbing_bathtub', 20, 20), object('plumbing_toilet', 50, 50)]).type, 'bathroom');
 });
 
 test('a chosen type wins over name and fixtures, and an old import flag still means balcony', () => {
   assert.deepEqual(roomTypeOf(room('Badrum', { roomType: 'laundry' })), { type: 'laundry', from: 'chosen' });
   assert.deepEqual(roomTypeOf(room('Rum 4', { outdoor: true })), { type: 'balcony', from: 'chosen' });
-  assert.deepEqual(roomTypeOf(room('Rum 4', { roomType: 'nonsense' })), { type: 'bedroom', from: 'name' });
+  assert.deepEqual(roomTypeOf(room('Rum 4', { roomType: 'nonsense' })), { type: 'other', from: 'none' });
+});
+
+test('a rename keeps the type unless the new name tells another (fynd 3b)', () => {
+  // "Kök" renamed to something that says nothing stays a kitchen, now stored.
+  assert.equal(roomTypeAfterRename(room('Kök'), 'Rum 2'), 'kitchen');
+  // A new name that tells a type decides again.
+  assert.equal(roomTypeAfterRename(room('Kök', { roomType: 'laundry' }), 'Badrum'), undefined);
+  // A chosen type is kept, also a balcony from the old import flag.
+  assert.equal(roomTypeAfterRename(room('Rum 4', { roomType: 'storage' }), 'Ateljé'), 'storage');
+  assert.equal(roomTypeAfterRename(room('Rum 4', { outdoor: true }), 'Uteplats norr'), undefined);
+  assert.equal(roomTypeAfterRename(room('Rum 4', { outdoor: true }), 'Norr'), 'balcony');
+  // Nothing known: nothing stored.
+  assert.equal(roomTypeAfterRename(room('Rum 1'), 'Ateljé'), undefined);
 });

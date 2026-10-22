@@ -9084,7 +9084,8 @@
     "railingStep": "Barandilla",
     "railingDone": "{{count}} bordes son ahora barandilla",
     "railingOffer": "Los {{count}} bordes exteriores del balcón están dibujados como paredes.",
-    "railingApply": "Convertirlos en barandilla de 1,1 m"
+    "railingApply": "Convertirlos en barandilla de 1,1 m",
+    "unknown": "Otro o desconocido"
   },
   "boards": {
     "mount": {

@@ -9084,7 +9084,8 @@
     "railingStep": "Geländer",
     "railingDone": "{{count}} Kanten sind jetzt Geländer",
     "railingOffer": "Die {{count}} Außenkanten des Balkons sind als Wände gezeichnet.",
-    "railingApply": "Zu einem 1,1 m hohen Geländer machen"
+    "railingApply": "Zu einem 1,1 m hohen Geländer machen",
+    "unknown": "Anderes oder unbekannt"
   },
   "boards": {
     "mount": {

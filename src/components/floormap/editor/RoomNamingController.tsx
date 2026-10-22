@@ -26,18 +26,7 @@ import {
 } from './sync/roomTableSync';
 import { FloorMapShape } from '../types';
 import { enrichStoreShapesWithRoomData } from '../utils/roomSurfaceSync';
-import { fixtureSignsInRoom, roomTypeFromFixtures, roomTypeFromName, type RoomType } from '../utils/roomType';
-
-/**
- * A chip chooses the type. A typed name that tells a type ("Badrum") lets the
- * name decide again; one that does not ("Rum 9") keeps what was chosen, so a
- * renamed balcony stays outdoors.
- */
-function chosenTypeAfterNaming(name: string, chip: RoomType | undefined, current: unknown): RoomType | undefined {
-  if (chip) return chip;
-  if (roomTypeFromName(name)) return undefined;
-  return current as RoomType | undefined;
-}
+import { fixtureSignsInRoom, roomTypeAfterRename, roomTypeFromFixtures, type RoomType } from '../utils/roomType';
 
 // Short: the question belongs to the gesture that made the room, not to
 // whatever the user moved on to (a late dialog read as a lost click).
@@ -162,9 +151,9 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
     const shape = namingShape;
     setNamingShapeId(null);
     if (!shape) return;
-    // The old import flag `outdoor` becomes the chosen type it meant.
-    const current = shape.metadata?.roomType ?? (shape.metadata?.outdoor ? 'balcony' : undefined);
-    const typed = { metadata: { roomType: chosenTypeAfterNaming(roomName, chip, current), outdoor: undefined } };
+    // A chip chooses the type; otherwise the name decides, or the room keeps the type it had
+    // (a renamed balcony stays outdoors, a "Kök" renamed "Rum 2" stays a kitchen).
+    const typed = { metadata: { roomType: chip ?? roomTypeAfterRename(shape, roomName), outdoor: undefined } };
 
     if (existingRoomId) {
       clearNeedsNaming(shape, { roomId: existingRoomId, name: roomName, color, ...typed });

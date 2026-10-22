@@ -28,7 +28,7 @@ import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
-import { ROOM_TYPES, roomTypeFromName, roomTypeOf, type RoomType } from '../utils/roomType';
+import { ROOM_TYPES, roomTypeAfterRename, roomTypeOf, type RoomType } from '../utils/roomType';
 import { roomRules } from '../utils/roomRules';
 import { BalconyRailingOffer } from './BalconyRailingOffer';
 import { PaintPicker } from './PaintPicker';
@@ -150,7 +150,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
     const name = typed.trim();
     if (!name || name === roomName || name === shownName) return;
     // A name that tells a type ("Badrum") decides the type again; one that does not keeps it (as the naming dialog does).
-    update({ name, metadata: { ...room.metadata, roomType: roomTypeFromName(name) ? undefined : room.metadata?.roomType } });
+    update({ name, metadata: { ...room.metadata, roomType: roomTypeAfterRename(room, name), outdoor: undefined } });
     if (!room.roomId) return;
     void supabase.from('rooms').update({ name }).eq('id', room.roomId).then(({ error }) => {
       if (error) {
@@ -498,7 +498,11 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
                 <Row
                   id="room-type"
                   label={t('roomTypes.row', 'Rumstyp')}
-                  value={[t(`roomTypes.${roomType.type}`), roomTypeSource].filter(Boolean).join(' · ')}
+                  value={
+                    roomType.from === 'none'
+                      ? t('roomTypes.unknown', 'Annat eller okänt')
+                      : [t(`roomTypes.${roomType.type}`), roomTypeSource].filter(Boolean).join(' · ')
+                  }
                   unset={roomType.type === 'other'}
                   open={openId === 'room-type'}
                   onToggle={toggle}

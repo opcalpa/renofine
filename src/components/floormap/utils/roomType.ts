@@ -8,7 +8,9 @@
  *
  *   1. the name, in our five languages plus common English;
  *   2. the fixtures standing in it, when the name says nothing ("Rum 3");
- *   3. otherwise `other`.
+ *   3. a numbered room the architect's sheet named ("RUM 3") is a bedroom;
+ *   4. otherwise `other`. A room the editor numbered itself ("Rum 1") is not
+ *      guessed: the number is ours, not a word about the room (blind review 22 okt).
  *
  * What a type MEANS (which area it counts as, what its outer edges are) is
  * `roomRules`, the only place that knows; this file only tells the type.
@@ -58,7 +60,7 @@ const SECONDARY_AREA = words(['garage', 'carport', 'pannrum', 'panna', 'panncent
 
 export const isSecondaryAreaName = (name: string | null | undefined): boolean => !!name && SECONDARY_AREA.test(name);
 
-/** "Rum 3", "Room 3": the drawing's number, not a name. A bedroom unless its fixtures say otherwise. */
+/** "Rum 3", "Room 3": a number, not a name. A bedroom only where an architect's sheet wrote it. */
 const NUMBERED_ROOM = /^\s*(rum|room|zimmer|pièce|habitación)\s*\d+\s*$/iu;
 
 export function roomTypeFromName(name: string | null | undefined): RoomType | null {
@@ -115,13 +117,16 @@ export function fixtureSignsInRoom(room: FloorMapShape, shapes: FloorMapShape[])
   return signs;
 }
 
-/** The guess, in order: name > fixtures > a numbered room is a bedroom > other. */
-export function guessRoomType(name: string | null | undefined, signs: FixtureSign[]): ResolvedRoomType {
+/**
+ * The guess, in order: name > fixtures > a numbered room read off a drawing is a bedroom > other.
+ * `readOffDrawing`: the number came from the architect's text layer, not from the editor.
+ */
+export function guessRoomType(name: string | null | undefined, signs: FixtureSign[], readOffDrawing = false): ResolvedRoomType {
   const byName = roomTypeFromName(name);
   if (byName) return { type: byName, from: 'name' };
   const byFixtures = roomTypeFromFixtures(signs);
   if (byFixtures) return { type: byFixtures, from: 'fixtures' };
-  if (name && NUMBERED_ROOM.test(name)) return { type: 'bedroom', from: 'name' };
+  if (readOffDrawing && name && NUMBERED_ROOM.test(name)) return { type: 'bedroom', from: 'name' };
   return { type: 'other', from: 'none' };
 }
 
@@ -131,5 +136,19 @@ export function roomTypeOf(room: FloorMapShape, shapes: FloorMapShape[] = []): R
   if (isRoomType(chosen)) return { type: chosen, from: 'chosen' };
   // Drawings imported before the field existed carry the import's balcony flag.
   if (room.metadata?.outdoor === true) return { type: 'balcony', from: 'chosen' };
-  return guessRoomType(room.name, shapes.length ? fixtureSignsInRoom(room, shapes) : []);
+  // Imported with the sheet's own name, not one the import made up for a room it could not read.
+  const readOffDrawing = !!room.metadata?.importId && !room.metadata?.importUnnamed;
+  return guessRoomType(room.name, shapes.length ? fixtureSignsInRoom(room, shapes) : [], readOffDrawing);
+}
+
+/**
+ * The stored type after a rename. A new name that tells a type ("Badrum") decides again; one that
+ * does not ("Rum 2") keeps the type the room had, also one only its old name told ("Kök" renamed
+ * "Rum 2" stays a kitchen), so a rename never turns a room into "Annat" without a word (fynd 3b).
+ */
+export function roomTypeAfterRename(room: FloorMapShape, newName: string): RoomType | undefined {
+  if (roomTypeFromName(newName)) return undefined;
+  const now = roomTypeOf(room);
+  if (now.from === 'chosen') return isRoomType(room.metadata?.roomType) ? room.metadata.roomType : now.type;
+  return now.from === 'name' ? now.type : undefined;
 }

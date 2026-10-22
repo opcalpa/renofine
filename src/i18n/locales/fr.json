@@ -9084,7 +9084,8 @@
     "railingStep": "Garde-corps",
     "railingDone": "{{count}} bords sont maintenant un garde-corps",
     "railingOffer": "Les {{count}} bords extérieurs du balcon sont dessinés comme des murs.",
-    "railingApply": "En faire un garde-corps de 1,1 m"
+    "railingApply": "En faire un garde-corps de 1,1 m",
+    "unknown": "Autre ou inconnu"
   },
   "boards": {
     "mount": {

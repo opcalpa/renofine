@@ -10481,7 +10481,8 @@
     "railingStep": "Räcke",
     "railingDone": "{{count}} kanter är nu räcke",
     "railingOffer": "Balkongens {{count}} ytterkanter är ritade som väggar.",
-    "railingApply": "Gör dem till räcke, 1,1 m högt"
+    "railingApply": "Gör dem till räcke, 1,1 m högt",
+    "unknown": "Annat eller okänt"
   },
   "boards": {
     "mount": {
