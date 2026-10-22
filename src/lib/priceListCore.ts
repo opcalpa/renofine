@@ -23,11 +23,21 @@ export interface PriceItem {
   hoursPerUnit: number | null;
 }
 
-/** Work the drawing measures per room, with the unit the quote row gets. */
+/**
+ * Work the drawing measures per room, with the unit the quote row gets. `wall_sqm` is the whole net
+ * wall (the quote's "Vägg"); the room's Artiklar split it into tiles (and stone, panel) up to the
+ * band and paint above it (`editor/takeoff/roomArticles.ts`).
+ */
 export const WORK_KEYS = {
   floor_sqm: 'm2',
   wall_sqm: 'm2',
   skirting_m: 'm',
+  tile_sqm: 'm2',
+  stone_sqm: 'm2',
+  panel_sqm: 'm2',
+  paint_sqm: 'm2',
+  plinth_m: 'm',
+  worktop_m: 'm',
 } as const satisfies Record<string, PriceUnit>;
 export type WorkKey = keyof typeof WORK_KEYS;
 

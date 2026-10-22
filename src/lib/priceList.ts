@@ -11,7 +11,9 @@
 import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { indexPrices, type PriceIndex, type PriceItem, type PriceKind, type PriceUnit } from './priceListCore';
+import { create } from 'zustand';
+import { indexPrices, priceKey, type PriceIndex, type PriceItem, type PriceKind, type PriceUnit } from './priceListCore';
+import { parseEstimationSettings } from './materialRecipes';
 
 export type PriceOwner = { companyId: string; profileId?: undefined } | { profileId: string; companyId?: undefined };
 
@@ -139,4 +141,50 @@ export function usePriceList(projectId: string | null, enabled: boolean) {
   );
 
   return { owner, index, ready: !!owner && listQuery.isSuccess, save };
+}
+
+/**
+ * The example project's price list: a visitor looking at the demo as a firm types prices that live
+ * in this tab only (nobody owns the demo, nothing is written), so she sees what the list does
+ * before she has an account. Same shape as `usePriceList`.
+ */
+const useDemoPrices = create<{ items: PriceItem[] }>(() => ({ items: [] }));
+
+export function useDemoPriceList() {
+  const items = useDemoPrices((s) => s.items);
+  const index: PriceIndex = indexPrices(items);
+  const save = useCallback(async (input: PriceInput) => {
+    const key = priceKey(input.kind, input.key);
+    const rest = useDemoPrices.getState().items.filter((i) => priceKey(i.kind, i.key) !== key);
+    const item: PriceItem = { id: key, kind: input.kind, key: input.key, title: input.title, unit: input.unit, unitPriceExVat: input.unitPriceExVat, hoursPerUnit: null };
+    useDemoPrices.setState({ items: [...rest, item] });
+  }, []);
+  return { owner: null, index, ready: true, save };
+}
+
+/** What el and VVS cost per point drawn: the firm's hourly rate and hours per point (Profil). */
+export interface PointRates {
+  hourlyRate: number | null;
+  electricalHoursPerPoint: number;
+  plumbingHoursPerPoint: number;
+}
+
+async function loadPointRates(): Promise<PointRates | null> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data } = await supabase.from('profiles').select('default_hourly_rate, estimation_settings').eq('user_id', user.id).maybeSingle();
+  if (!data) return null;
+  const settings = parseEstimationSettings(data.estimation_settings as Record<string, unknown> | null);
+  return {
+    hourlyRate: data.default_hourly_rate ?? null,
+    electricalHoursPerPoint: settings.electrical_hours_per_point,
+    plumbingHoursPerPoint: settings.plumbing_hours_per_point,
+  };
+}
+
+export function usePointRates(enabled: boolean): PointRates | null {
+  const query = useQuery({ queryKey: ['point-rates'], queryFn: loadPointRates, enabled, staleTime: 5 * 60_000 });
+  return enabled ? (query.data ?? null) : null;
 }

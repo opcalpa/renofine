@@ -10536,8 +10536,8 @@
     "autoHint": "Följer längden: en spot per 400 mm. Ändra antalet så står det kvar."
   },
   "articles": {
-    "title": "Med dina priser",
-    "exVat": "à-pris ex moms",
+    "title": "Artiklar",
+    "exVat": "ditt à-pris, ex moms",
     "floor": "Golv",
     "wall": "Vägg",
     "skirting": "Golvlist",
@@ -10549,7 +10549,20 @@
     "saved": "{{name}}: {{price}} sparat i prislistan",
     "saveFailed": "Kunde inte spara priset",
     "pricePlaceholder": "pris",
-    "priceFor": "Pris för {{name}}, kr ex moms"
+    "priceFor": "Pris för {{name}}, kr ex moms",
+    "countsOnly": "antal ur ritningen",
+    "homeownerHelp": "Det här behövs till rummet. Priset sätter firman som gör jobbet.",
+    "demoHelp": "I exemplet finns priserna bara i den här fliken. Med ett konto sparas de i din prislista och följer med till nästa projekt och offerten.",
+    "tile": "Kakel",
+    "stone": "Natursten",
+    "panel": "Panel",
+    "paint": "Målning",
+    "plinth": "Sockel under skåpen",
+    "worktop": "Bänkskiva",
+    "electrical": "El, uppskattat",
+    "plumbing": "VVS, uppskattat",
+    "pointMath": "{{points}} punkter × {{hours}} h × {{rate}} = {{hoursTotal}} h",
+    "pointHelp": "Räknat på de punkter som står i rummet, inte med i summan ovan. Timmar per punkt och timpris ändrar du under Profil."
   },
   "ataApprovalPage": {
     "invalidTitle": "Länken är ogiltig",

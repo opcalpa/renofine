@@ -1,62 +1,107 @@
 /**
- * Artiklar (BACKLOG company-price-list-articles): under the room's Mängder,
- * what the drawing counted at the firm's own prices. A price typed here is
- * saved in the firm's price list, so the next project and the quote already
- * know it. Only for a professional; a homeowner never sees prices here.
+ * Artiklar (takeoff-from-the-drawing steg 3, company-price-list-articles): under the room's Mängder,
+ * every thing the drawing asks a firm to sell (floor, tiles, paint, skirting, plinth, worktop and
+ * each object sort) with its quantity and the firm's own price. A price typed here is saved in the
+ * firm's price list, so the next project and the quote already know it ("koppla före skapa").
+ *
+ * A homeowner sees the quantities without prices. In the example project a visitor who looks as a
+ * firm can type prices too; they stay in the tab, since nobody owns the demo.
  */
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useAuthSession } from '@/hooks/useAuthSession';
 import { useIsProfessional } from '@/hooks/useIsProfessional';
-import { usePriceList } from '@/lib/priceList';
-import { articleLine, articleSum, parsePrice, type ArticleLine, type PriceKind, type PriceUnit } from '@/lib/priceListCore';
+import { useDemoPriceList, usePointRates, usePriceList } from '@/lib/priceList';
+import { articleLine, articleSum, parsePrice, type ArticleLine, type PriceUnit } from '@/lib/priceListCore';
+import { tradePoints } from '@/lib/pointEstimate';
+import type { FloorMapShape } from '../types';
 import type { RoomTakeoff } from '../editor/takeoff/roomTakeoff';
+import type { WorktopTakeoff } from '../editor/takeoff/worktopTakeoff';
+import { pointWork, roomArticleWants, type ArticleWant, type PointWork } from '../editor/takeoff/roomArticles';
 
 const kr = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 2 })} kr`;
-const qty = (v: number, unit: PriceUnit, pcs: string) =>
-  `${v.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} ${unit === 'm2' ? 'm²' : unit === 'st' ? pcs : unit}`;
+const num = (v: number) => v.toLocaleString('sv-SE', { maximumFractionDigits: 1 });
 
-interface Wanted {
-  kind: PriceKind;
-  key: string;
-  title: string;
-  quantity: number;
-  unit: PriceUnit;
+function demoLooksAsFirm(): boolean {
+  try {
+    return localStorage.getItem('demo_view_role') !== 'homeowner';
+  } catch {
+    return true;
+  }
 }
 
-export function RoomArticles({ takeoff, projectId }: { takeoff: RoomTakeoff; projectId: string | null }) {
+interface RoomArticlesProps {
+  takeoff: RoomTakeoff;
+  kitchen: WorktopTakeoff | null;
+  shapes: FloorMapShape[];
+  /** null in the example project (the planner writes nothing there). */
+  projectId: string | null;
+}
+
+export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticlesProps) {
   const { t } = useTranslation();
-  const { isProfessional } = useIsProfessional();
-  const { index, ready, save } = usePriceList(projectId, isProfessional && !!projectId);
-  if (!isProfessional || !ready) return null;
+  const { user } = useAuthSession();
+  const { isProfessional, loading } = useIsProfessional();
+  const demo = !projectId;
+  const firm = demo ? (user ? isProfessional : demoLooksAsFirm()) : isProfessional;
+  const real = usePriceList(projectId, !demo && isProfessional);
+  const inTab = useDemoPriceList();
+  const list = demo ? inTab : real;
+  const rates = usePointRates(!demo && isProfessional);
+  const wants = useMemo(() => roomArticleWants(takeoff, shapes, kitchen), [takeoff, shapes, kitchen]);
 
-  const wanted: Wanted[] = [
-    { kind: 'work' as const, key: 'floor_sqm', title: t('articles.floor', 'Golv'), quantity: takeoff.floorSqm, unit: 'm2' as const },
-    ...(takeoff.faces.length
-      ? [
-          { kind: 'work' as const, key: 'wall_sqm', title: t('articles.wall', 'Vägg'), quantity: takeoff.wallNetSqm, unit: 'm2' as const },
-          { kind: 'work' as const, key: 'skirting_m', title: t('articles.skirting', 'Golvlist'), quantity: takeoff.skirtingMm / 1000, unit: 'm' as const },
-        ]
-      : []),
-    ...takeoff.objects.map((o) => ({ kind: 'object' as const, key: o.defId, title: t(o.nameKey, o.name), quantity: o.count, unit: 'st' as const })),
-  ].filter((w) => w.quantity > 0);
-  const lines = wanted.map((w) => ({ ...w, line: articleLine(index, w.kind, w.key, w.quantity, w.unit) }));
+  const unitText = (unit: PriceUnit) => (unit === 'm2' ? 'm²' : unit === 'st' ? t('takeoff.pcs', 'st') : unit);
+  const nameOf = (w: ArticleWant) => t(w.nameKey, w.name);
+
+  if (wants.length === 0 || (user && loading)) return null;
+
+  if (!firm) {
+    return (
+      <div className="mt-3 border-t pt-3" data-testid="room-articles">
+        <Heading title={t('articles.title', 'Artiklar')} aside={t('articles.countsOnly', 'antal ur ritningen')} />
+        <ul className="space-y-1 text-[12px]">
+          {wants.map((w) => (
+            <li key={`${w.kind}:${w.key}`} className="flex items-baseline justify-between gap-3" data-testid={`room-article-${w.kind}-${w.key}`}>
+              <span className="text-gray-700">{nameOf(w)}</span>
+              <span className="tabular-nums text-gray-900">{`${num(w.quantity)} ${unitText(w.unit)}`}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1.5 text-[11px] text-gray-500">
+          {t('articles.homeownerHelp', 'Det här behövs till rummet. Priset sätter firman som gör jobbet.')}
+        </p>
+      </div>
+    );
+  }
+
+  if (!list.ready) return null;
+  const lines = wants.map((w) => ({ ...w, line: articleLine(list.index, w.kind, w.key, w.quantity, w.unit) }));
   const sum = articleSum(lines.map((l) => l.line));
+  const counts = takeoff.objects.map((o) => ({ def: o.defId, count: o.count }));
+  const work = rates
+    ? [
+        pointWork('electrical', tradePoints(counts, 'electrical').points, rates.electricalHoursPerPoint, rates.hourlyRate),
+        pointWork('plumbing', tradePoints(counts, 'plumbing').points, rates.plumbingHoursPerPoint, rates.hourlyRate),
+      ].filter((w): w is PointWork => !!w)
+    : [];
 
-  const commit = async (w: Wanted, text: string) => {
+  const commit = async (w: ArticleWant, text: string) => {
     const price = parsePrice(text);
     if (price === undefined) {
       toast.error(t('articles.badPrice', 'Skriv priset som ett tal, till exempel 450'));
       return;
     }
-    if (price === (index.get(`${w.kind}:${w.key}`)?.unitPriceExVat ?? null)) return;
+    if (price === (list.index.get(`${w.kind}:${w.key}`)?.unitPriceExVat ?? null)) return;
+    const name = nameOf(w);
     try {
-      await save({ kind: w.kind, key: w.key, title: w.title, unit: w.unit, unitPriceExVat: price });
+      await list.save({ kind: w.kind, key: w.key, title: name, unit: w.unit, unitPriceExVat: price });
+      if (demo) return;
       toast.success(
         price === null
-          ? t('articles.cleared', 'Priset för {{name}} är borttaget ur prislistan', { name: w.title })
-          : t('articles.saved', '{{name}}: {{price}} sparat i prislistan', { name: w.title, price: kr(price) })
+          ? t('articles.cleared', 'Priset för {{name}} är borttaget ur prislistan', { name })
+          : t('articles.saved', '{{name}}: {{price}} sparat i prislistan', { name, price: kr(price) })
       );
     } catch (error) {
       console.error('Failed to save price:', error);
@@ -66,29 +111,70 @@ export function RoomArticles({ takeoff, projectId }: { takeoff: RoomTakeoff; pro
 
   return (
     <div className="mt-3 border-t pt-3" data-testid="room-articles">
-      <div className="mb-1.5 flex items-baseline justify-between text-[12px]">
-        <span className="font-medium text-gray-700">{t('articles.title', 'Med dina priser')}</span>
-        <span className="text-[11px] text-gray-500">{t('articles.exVat', 'à-pris ex moms')}</span>
-      </div>
+      <Heading title={t('articles.title', 'Artiklar')} aside={t('articles.exVat', 'à-pris ex moms')} />
       <ul className="space-y-2 text-[12px]">
         {lines.map((l) => (
-          <ArticleRow key={`${l.kind}:${l.key}`} title={l.title} line={l.line} onCommit={(text) => commit(l, text)} />
+          <ArticleRow
+            key={`${l.kind}:${l.key}`}
+            title={nameOf(l)}
+            line={l.line}
+            unitText={unitText(l.unit)}
+            onCommit={(text) => commit(l, text)}
+          />
         ))}
       </ul>
       <div className="mt-2 flex items-baseline justify-between border-t pt-2 text-[12px]" data-testid="room-articles-sum">
         <span className="text-gray-700">{t('articles.sum', 'Summa ex moms')}</span>
         <span className="tabular-nums text-gray-900">{kr(sum.totalExVat)}</span>
       </div>
-      <p className="mt-1.5 text-[11px] text-gray-500">
-        {sum.unpriced > 0
-          ? t('articles.unpriced', '{{count}} rader saknar pris. Skriv ett pris så sparas det i din prislista och följer med till nästa projekt och offerten.', { count: sum.unpriced })
-          : t('articles.help', 'Priserna ligger i din prislista och följer med till nästa projekt och offerten.')}
+      <p className="mt-1.5 text-[11px] text-gray-500" data-testid="room-articles-help">
+        {demo
+          ? t('articles.demoHelp', 'I exemplet finns priserna bara i den här fliken. Med ett konto sparas de i din prislista och följer med till nästa projekt och offerten.')
+          : sum.unpriced > 0
+            ? t('articles.unpriced', '{{count}} rader saknar pris. Skriv ett pris så sparas det i din prislista och följer med till nästa projekt och offerten.', { count: sum.unpriced })
+            : t('articles.help', 'Priserna ligger i din prislista och följer med till nästa projekt och offerten.')}
       </p>
+      {work.length > 0 && (
+        <div className="mt-3 border-t pt-2" data-testid="room-articles-points">
+          <dl className="space-y-1 text-[12px]">
+            {work.map((w) => (
+              <div key={w.trade} className="flex items-baseline justify-between gap-3">
+                <dt className="text-gray-700">
+                  {w.trade === 'electrical' ? t('articles.electrical', 'El, uppskattat') : t('articles.plumbing', 'VVS, uppskattat')}
+                </dt>
+                <dd className="text-right tabular-nums text-gray-900">{kr(w.totalExVat)}</dd>
+              </div>
+            ))}
+          </dl>
+          {work.map((w) => (
+            <p key={w.trade} className="text-[11px] tabular-nums text-gray-500">
+              {t('articles.pointMath', '{{points}} punkter × {{hours}} h × {{rate}} = {{hoursTotal}} h', {
+                points: w.points,
+                hours: num(w.hoursPerPoint),
+                rate: `${kr(w.hourlyRate)}/h`,
+                hoursTotal: num(w.hours),
+              })}
+            </p>
+          ))}
+          <p className="mt-1 text-[11px] text-gray-500">
+            {t('articles.pointHelp', 'Räknat på de punkter som står i rummet, inte med i summan ovan. Timmar per punkt och timpris ändrar du under Profil.')}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
 
-function ArticleRow({ title, line, onCommit }: { title: string; line: ArticleLine; onCommit: (text: string) => void }) {
+function Heading({ title, aside }: { title: string; aside: string }) {
+  return (
+    <div className="mb-1.5 flex items-baseline justify-between text-[12px]">
+      <span className="font-medium text-gray-700">{title}</span>
+      <span className="text-[11px] text-gray-500">{aside}</span>
+    </div>
+  );
+}
+
+function ArticleRow({ title, line, unitText, onCommit }: { title: string; line: ArticleLine; unitText: string; onCommit: (text: string) => void }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? (line.unitPriceExVat === null ? '' : String(line.unitPriceExVat).replace('.', ','));
@@ -97,7 +183,7 @@ function ArticleRow({ title, line, onCommit }: { title: string; line: ArticleLin
       <div className="min-w-0 flex-1">
         <div className="truncate text-gray-700">{title}</div>
         <div className="truncate text-[11px] tabular-nums text-gray-500">
-          {qty(line.quantity, line.unit, t('takeoff.pcs', 'st'))}
+          {`${num(line.quantity)} ${unitText}`}
           {line.unitPriceExVat !== null && line.totalExVat !== null && ` × ${kr(line.unitPriceExVat)} = ${kr(line.totalExVat)}`}
         </div>
       </div>

@@ -10536,8 +10536,8 @@
     "autoHint": "Follows the length: one spot per 400 mm. Change the count and it stays."
   },
   "articles": {
-    "title": "With your prices",
-    "exVat": "unit price excl. VAT",
+    "title": "Articles",
+    "exVat": "your unit price, excl. VAT",
     "floor": "Floor",
     "wall": "Wall",
     "skirting": "Skirting",
@@ -10549,7 +10549,20 @@
     "saved": "{{name}}: {{price}} saved in the price list",
     "saveFailed": "Could not save the price",
     "pricePlaceholder": "price",
-    "priceFor": "Price for {{name}}, SEK excl. VAT"
+    "priceFor": "Price for {{name}}, SEK excl. VAT",
+    "countsOnly": "quantities from the drawing",
+    "homeownerHelp": "This is what the room needs. The firm doing the job sets the prices.",
+    "demoHelp": "In the example the prices only live in this tab. With an account they are saved in your price list and follow you to the next project and the quote.",
+    "tile": "Tiles",
+    "stone": "Natural stone",
+    "panel": "Panelling",
+    "paint": "Painting",
+    "plinth": "Plinth under the cabinets",
+    "worktop": "Worktop",
+    "electrical": "Electrical, estimated",
+    "plumbing": "Plumbing, estimated",
+    "pointMath": "{{points}} points × {{hours}} h × {{rate}} = {{hoursTotal}} h",
+    "pointHelp": "Counted from the points standing in the room, not in the total above. Hours per point and hourly rate are set under Profile."
   },
   "ataApprovalPage": {
     "invalidTitle": "The link is invalid",

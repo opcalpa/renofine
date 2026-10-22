@@ -176,7 +176,7 @@ export function RoomTakeoffRow({
       >
         {t('planTakeoff.fromRoom', 'Se mängderna för hela planen')}
       </button>
-      <RoomArticles takeoff={takeoff} projectId={projectId} />
+      <RoomArticles takeoff={takeoff} kitchen={kitchen} shapes={shapes} projectId={projectId} />
     </Row>
   );
 }
