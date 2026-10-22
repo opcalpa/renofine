@@ -14,6 +14,14 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useFloorMapStore } from '../../store';
 import { nameOf, useDrawingHandoff } from '../state/drawingHandoff';
+import * as sidePanel from '@/lib/sidePanel';
+
+/**
+ * The layer tree docked on the left (wave 7 D3) steps aside while an import asks: it reads this through
+ * `useLeftDockReview(open)` in lib/sidePanel. Looked up defensively until that hook is on main; a module's
+ * exports are fixed per build, so the hook is called the same way on every render.
+ */
+const useLeftDockReview = (sidePanel as unknown as Record<string, unknown>).useLeftDockReview as ((open: boolean) => void) | undefined;
 
 /** The plan's host for the dock, a column at the canvas's left edge (FloorMapEditor). */
 export const DOCK_HOST_ID = 'rf-import-dock';
@@ -101,6 +109,7 @@ export function ImportDock({
 }) {
   const { t } = useTranslation();
   const host = useHost(inline);
+  useLeftDockReview?.(true);
   const waiting = useWaiting();
   const swipeRef = useSwipe(onSwipe);
   const inFolder = !!sheet?.of && sheet.of > 1;

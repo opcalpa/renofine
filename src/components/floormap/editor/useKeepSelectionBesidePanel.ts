@@ -6,7 +6,7 @@
 
 import { useEffect, type RefObject } from 'react';
 import { useFloorMapStore } from '../store';
-import { usePanelInset } from '@/lib/sidePanel';
+import { dockInsetNow, usePanelInset } from '@/lib/sidePanel';
 import { unionBounds } from './geometry/bounds';
 import { panBesidePanel } from './panelClearance';
 
@@ -14,8 +14,10 @@ const SLIDE_MS = 220;
 
 function freeSpan(container: HTMLElement, inset: number) {
   const rect = container.getBoundingClientRect();
+  // The import's dock lies on the left edge and the rail beside it (--rf-dock-w): the room is never slid under either.
+  const dock = dockInsetNow();
   const rail = document.querySelector('[data-testid="editor-v2-toolbar"]')?.getBoundingClientRect();
-  const x0 = rail && rail.right > rect.left && rail.left < rect.left + 120 ? rail.right - rect.left : 0;
+  const x0 = Math.max(dock, rail && rail.right > rect.left && rail.left < rect.left + dock + 120 ? rail.right - rect.left : 0);
   // The panel column's left edge, in canvas pixels: the canvas may be narrower than the window.
   const panel = document.querySelector('[data-testid="details-panels"]')?.getBoundingClientRect();
   const x1 = panel && panel.width > 0 ? Math.min(rect.width, panel.left - rect.left) : rect.width - inset;
