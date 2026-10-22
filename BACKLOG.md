@@ -443,7 +443,7 @@ e2e: dölj ett skåp, Cmd+A, Delete ⇒ frågan nämner det dolda; ja ⇒ Lager 
 
 ---
 id: planner-regression-round-5-2026-10-22
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, regression, kvalitet, pelare-basal]
 created: 2026-10-22
@@ -482,6 +482,19 @@ eller av Carl.
    vid ~800 px · F417 dörrbågen ritas över väggens mått.
 **Önskningar:** laddningsskelettet liknar översiktssidan, inte en ritning; Avstånd i Detaljer bör säga vilken vägg vänster/höger
 mäts mot.
+**Rättat 22 okt em (arbetshästen):** F504: dragets snäpp längs väggen var 8 skärmpixlar = 4 mm vid 195 % på en plan ritad i mm,
+och skåpets lägen hamnar på tiotal (1 670 mot väggytan 1 675); nu snäpper hörn och granne alltid inom 30 mm
+(`SelectTool` `ALONG_WALL_SNAP_MIN_MM`; nytt skåp släppt i hörnet gav redan 1 675, mätt i unit). F413: gick INTE att återskapa
+(två rum, Cmd+C/V: kopian 3 400 mm till höger, 10 → 20 former som hos Cowork); kopian låg utanför bilden och originalet stod
+kvar markerat i vyn. Nu panorerar planen (aldrig zoom) så kopian syns, med originalet när båda får plats (`clipboard.revealPaste`,
+e2e `planner-paste-reveal`, rött utan rättningen). F511: Coworks "Rum 1" saknar rumspost (`room_id` null i databasen), så
+toasten med Ångra är rätt; facit fel. F509: toastens Ångra fungerar i Playwright (5 former tillbaka); verktyget. F506: en toast
+med eget id, 2,5 s. F507: "Ny plan skapad!" har nu svensk beskrivning ("X är öppen. Du ritar i den nu."). F512: en fristående
+vägg har "Ena sidan"/"Andra sidan" i stället för "Utsida" två gånger. F513: rummets kopia har Sort, Antal och Enhet i egna
+kolumner som hela planens (e2e `planner-room-takeoff` uppdaterad).
+**Kvar:** F505 (Esc i väggverktyget: AutoCAD-beteendet är avsiktligt, en Esc avslutar kedjan och nästa går till Markera; Carls val
+om en Esc ska räcka), F501–F503 (Renaida-guiden), F508/F510 (osäkra), F406/F416/F417 ur varv 4, och import/mapp (Del C, D1)
+som Code kör med Playwright.
 👤 Ritverktyget klarar nu 15 av 17 vardagsmoment utan fel, mot 9 i morse. Det som återstår är ett 5 mm-glapp i hörnet och att
 inklistrade rum hamnar ovanpå originalet.
 
