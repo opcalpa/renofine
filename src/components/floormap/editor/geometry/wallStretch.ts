@@ -201,6 +201,45 @@ export function constrainWallDrag(
 const COLLINEAR = Math.sin((2 * Math.PI) / 180);
 
 /**
+ * The walls that carry `wallId`'s line on past its ends, straight on, end to end. A wall dragged
+ * across itself takes them along: they are the same line of the room, and stretching only their
+ * shared end tipped them askew (våg 4: the living room's right wall in the demo, in two pieces,
+ * went slanted when the upper piece was dragged).
+ */
+export function straightContinuations(shapes: FloorMapShape[], wallId: string): Set<string> {
+  const line = new Set([wallId]);
+  const queue = [wallId];
+  while (queue.length) {
+    const id = queue.pop()!;
+    const pc = lineOf(shapes.find((s) => s.id === id)!)!;
+    const plen = Math.hypot(pc.x2 - pc.x1, pc.y2 - pc.y1);
+    if (plen === 0) continue;
+    for (const end of ['start', 'end'] as const) {
+      for (const next of wallEndsAt(shapes, endPoint(pc, end), line)) {
+        const nc = lineOf(shapes.find((s) => s.id === next.id)!)!;
+        const nlen = Math.hypot(nc.x2 - nc.x1, nc.y2 - nc.y1);
+        if (nlen === 0) continue;
+        const cross = Math.abs(((pc.x2 - pc.x1) * (nc.y2 - nc.y1) - (pc.y2 - pc.y1) * (nc.x2 - nc.x1)) / (plen * nlen));
+        if (cross <= COLLINEAR) {
+          line.add(next.id);
+          queue.push(next.id);
+        }
+      }
+    }
+  }
+  return line;
+}
+
+/**
+ * The walls a drag moves: a single wall joined to others slides across itself with its straight
+ * continuations, so every room along that line stays square; anything else moves as selected.
+ */
+export function wallsDragged(shapes: FloorMapShape[], ids: string[]): Set<string> {
+  const wall = normalLockedWall(shapes, ids);
+  return wall ? new Set([...ids, ...straightContinuations(shapes, wall.id)]) : new Set(ids);
+}
+
+/**
  * New coordinates when a wall gets a typed length. The end shared with fewer
  * walls moves; walls meeting it at an angle move whole with it (a rectangle
  * stays a rectangle), a wall continuing straight on just gives way.

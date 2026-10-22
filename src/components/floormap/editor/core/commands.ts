@@ -14,7 +14,7 @@ import { Patch, makeUpdatePatch } from './patches';
 import { mmToWorld, worldToMm } from './units';
 import { checkLengthMm } from './lengthGuard';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
-import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn } from '../geometry/wallStretch';
+import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn, wallsDragged } from '../geometry/wallStretch';
 import { thicknessShift } from '../geometry/wallThickness';
 import { faceToCentreMm } from '../geometry/faceLength';
 import { RESCALE_MAX, RESCALE_MIN, rescalePatches } from './planRescale';
@@ -261,7 +261,7 @@ export const commands = {
     params = { ...params, dx, dy };
     const patches: Patch[] = [];
     // Moved walls drag the ends of the walls they meet, so corners stay shut.
-    const walls = stretchMove(shapes, ids, dx, dy);
+    const walls = stretchMove(shapes, wallsDragged(shapes, params.ids), dx, dy);
     for (const shape of shapes) {
       const stretched = walls.get(shape.id);
       if (stretched) {

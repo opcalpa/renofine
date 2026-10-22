@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { useFloorMapStore } from '@/components/floormap/store';
-import { constrainWallDrag, setWallLength, stretchMove } from '@/components/floormap/editor/geometry/wallStretch';
+import { constrainWallDrag, setWallLength, stretchMove, wallsDragged } from '@/components/floormap/editor/geometry/wallStretch';
 import type { FloorMapShape, LineCoordinates } from '@/components/floormap/types';
 
 const PX_PER_MM = 0.1;
@@ -89,4 +89,24 @@ test('the pushed wall takes its straight continuation along: the room below the 
   assert.deepEqual(mm(moved, 'rightLow'), [3300, 2400, 3300, 4200], 'not sheared into a slant');
   assert.deepEqual(mm(moved, 'bottom'), [3300, 4200, 0, 4200]);
   assert.deepEqual(mm(moved, 'mid'), [0, 2400, 3300, 2400]);
+});
+
+test('a wall dragged across itself takes its straight continuation along, nothing goes askew', () => {
+  // The demo's living-room right wall in two pieces (våg 4): dragging the upper piece tipped the lower one.
+  const shapes = [
+    wall('upper', 0, 0, 0, 3000),
+    wall('lower', 0, 3000, 0, 4000),
+    wall('tee', 0, 3000, 2000, 3000),
+    wall('top', -3000, 0, 0, 0),
+    wall('bottom', 0, 4000, -3000, 4000),
+  ];
+  const ids = wallsDragged(shapes, ['upper']);
+  assert.deepEqual([...ids].sort(), ['lower', 'upper']);
+  const out = apply(shapes, stretchMove(shapes, ids, 30, 0));
+  for (const s of out) {
+    const [x1, y1, x2, y2] = mm(out, s.id);
+    assert.ok(x1 === x2 || y1 === y2, `${s.id} stays square: ${[x1, y1, x2, y2]}`);
+  }
+  assert.deepEqual(mm(out, 'lower'), [300, 3000, 300, 4000]);
+  assert.deepEqual(mm(out, 'tee'), [300, 3000, 2000, 3000]);
 });
