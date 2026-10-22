@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { useFloorMapStore } from '../../store';
 import { execute } from './commands';
-import { undo } from './executor';
+import { attachEffect, latestStep, undo } from './executor';
 
 export function deleteWithUndo(ids: string[]): void {
   const before = useFloorMapStore.getState().shapes;
@@ -21,7 +21,11 @@ export function deleteWithUndo(ids: string[]): void {
     targeted.length === 1 && targeted[0].name?.trim()
       ? i18n.t('floormap.deletedNamed', '{{name}} borttaget', { name: targeted[0].name.trim() })
       : i18n.t('floormap.deletedCount', '{{count}} borttagna', { count: targeted.length });
-  toast(message, {
-    action: { label: i18n.t('common.undo', 'Ångra'), onClick: () => undo() },
+  const step = latestStep();
+  const id = toast(message, {
+    // Only its own step: after other edits the button would take back something else.
+    action: { label: i18n.t('common.undo', 'Ångra'), onClick: () => latestStep() === step && undo() },
   });
+  // Taken back some other way (Cmd+Z, the rail): the offer goes with it (Code varv 4, F423).
+  attachEffect({ undo: () => toast.dismiss(id), redo: () => undefined });
 }

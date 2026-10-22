@@ -13,6 +13,9 @@ import { commit, getShapes, transaction } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { mmToWorld, worldToMm } from './units';
 import { checkLengthMm } from './lengthGuard';
+import { wallUnder } from '../geometry/wallOverlap';
+import { toast } from 'sonner';
+import i18n from '@/i18n/config';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
 import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn, wallsDragged } from '../geometry/wallStretch';
 import { thicknessShift } from '../geometry/wallThickness';
@@ -232,10 +235,17 @@ export const commands = {
     const plan = planId();
     const existing = getShapes().filter((s) => !plan || !s.planId || s.planId === plan);
     const points = params.wallKind === 'boundary' ? params.points : params.points.map((p) => seatOnWallLine(p, existing));
+    const existingWalls = params.wallKind === 'boundary' ? [] : existing.filter((s) => s.type === 'wall');
+    let onTop = 0;
     for (let i = 0; i < points.length - 1; i++) {
       const a = points[i];
       const b = points[i + 1];
       if (Math.hypot(b.x - a.x, b.y - a.y) < JUNCTION_EPSILON) continue;
+      // Exactly over a wall that is already there: not a second one in the same place (F422).
+      if (wallUnder(a, b, existingWalls, mmToWorld(WALL_WELD_MM))) {
+        onTop++;
+        continue;
+      }
       const wall: FloorMapShape = {
         id: uuidv4(),
         type: 'wall',
@@ -254,6 +264,7 @@ export const commands = {
       created.push(wall);
       patches.push({ op: 'add', shape: wall });
     }
+    if (onTop > 0) toast.info(i18n.t('floormap.wallAlreadyThere', 'Det står redan en vägg där, så ingen ny ritades ovanpå.'));
     commit(params.wallKind === 'boundary' ? 'Dela rum' : 'Rita vägg', patches);
     return created;
   },

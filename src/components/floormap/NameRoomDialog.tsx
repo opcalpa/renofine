@@ -36,8 +36,13 @@ interface NameRoomDialogProps {
   defaultName?: string;
   /** The project's already-created rooms that aren't placed on the plan yet. */
   projectRooms?: ProjectRoomOption[];
-  /** What the fixtures in a nameless room say it is (a WC and a shower: Badrum): that chip starts lit. */
+  /** What the fixtures in a nameless room say it is (a WC and a shower: Badrum): offered, never chosen for her. */
   suggestedType?: RoomType;
+  /**
+   * Ångra/Gör om pressed while the card has nothing typed: the keys belong to
+   * the drawing, not to an empty text field (Code varv 4, F410).
+   */
+  onHistoryKey?: (redo: boolean) => void;
 }
 
 export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
@@ -50,9 +55,10 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
   defaultName = '',
   projectRooms = [],
   suggestedType,
+  onHistoryKey,
 }) => {
   const { t } = useTranslation();
-  const [roomName, setRoomName] = useState(defaultName);
+  const [roomName, setRoomName] = useState('');
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
 
@@ -62,24 +68,22 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
     setSelectedRoomId(null);
   };
 
-  // One room in the project not yet on the plan (Renaida's "Kök"): that is
-  // almost surely the one being drawn. Shown selected, so it can be changed —
-  // left unlinked, the room list kept Renaida's guess (Cowork F115).
+  // Every opening starts empty. Closed with the X, the card kept the last
+  // room's choice and offered it as this room's name (Code varv 4, F411).
   useEffect(() => {
-    if (open && projectRooms.length === 1 && !selectedRoomId && !selectedPreset) {
-      setSelectedRoomId(projectRooms[0].id);
-      setRoomName(projectRooms[0].name);
-    }
-  }, [open, projectRooms]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (open) reset();
+  }, [open]);
 
-  useEffect(() => {
-    if (!open || defaultName || projectRooms.length === 1 || !suggestedType) return;
+  // A guess is offered, never chosen for her (F411): the one project room not
+  // yet on the plan (Renaida's "Kök", Cowork F115), or what the fixtures say.
+  // It shows as the field's grey hint and an outlined chip; Enter on an empty
+  // field saves nothing, and typing the room's name still links to it.
+  const suggestion: { name: string; roomId?: string; preset?: string } | null = (() => {
+    if (projectRooms.length === 1) return { name: projectRooms[0].name, roomId: projectRooms[0].id };
+    if (defaultName || !suggestedType) return null;
     const preset = ROOM_PRESETS.find((p) => p.roomType === suggestedType);
-    if (preset && !selectedPreset && !selectedRoomId) {
-      setSelectedPreset(preset.value);
-      setRoomName(t(preset.labelKey, preset.defaultName));
-    }
-  }, [open, suggestedType]); // eslint-disable-line react-hooks/exhaustive-deps
+    return preset ? { name: t(preset.labelKey, preset.defaultName), preset: preset.value } : null;
+  })();
 
   const handleConfirm = () => {
     if (roomName.trim()) {
@@ -110,6 +114,18 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
     setSelectedRoomId(room.id);
     setSelectedPreset(null);
     setRoomName(room.name);
+  };
+
+  /** Cmd/Ctrl+Z, Cmd+Shift+Z, Ctrl+Y: the drawing's, unless she is undoing her own typing. */
+  const handleHistoryKey = (e: React.KeyboardEvent) => {
+    if (!onHistoryKey || !(e.metaKey || e.ctrlKey)) return;
+    const key = e.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    const target = e.target as HTMLElement;
+    if (target instanceof HTMLInputElement && target.value !== '') return;
+    e.preventDefault();
+    e.stopPropagation();
+    onHistoryKey(key === 'y' || e.shiftKey);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -146,6 +162,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} modal={modal}>
       <DialogContent
+        onKeyDown={handleHistoryKey}
         onInteractOutside={() => {
           leftByOutside.current = true;
         }}
@@ -173,16 +190,20 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
                 {projectRooms.map((room) => {
                   const Icon = presetIconForName(room.name);
                   const isActive = selectedRoomId === room.id;
+                  const isSuggested = !isActive && !selectedPreset && !roomName && suggestion?.roomId === room.id;
                   return (
                     <button
                       key={room.id}
                       type="button"
                       onClick={() => handleProjectRoomClick(room)}
+                      aria-pressed={isActive}
                       className={cn(
                         "flex items-center gap-2 px-3 py-2 rounded-full border text-sm font-medium transition-colors",
                         isActive
                           ? "border-primary bg-primary/10 text-primary"
-                          : "border-border hover:bg-accent hover:text-accent-foreground"
+                          : isSuggested
+                            ? "border-dashed border-primary/60 text-primary hover:bg-primary/5"
+                            : "border-border hover:bg-accent hover:text-accent-foreground"
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
@@ -205,6 +226,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
               {presets.map((preset) => {
                 const Icon = preset.icon;
                 const isActive = selectedPreset === preset.value;
+                const isSuggested = !isActive && !selectedRoomId && !roomName && suggestion?.preset === preset.value;
                 return (
                   <button
                     key={preset.value}
@@ -216,7 +238,9 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
                       "flex items-center gap-2 px-3 py-2 rounded-full border text-sm font-medium transition-colors",
                       isActive
                         ? "border-primary bg-primary/10 text-primary"
-                        : "border-border hover:bg-accent hover:text-accent-foreground"
+                        : isSuggested
+                          ? "border-dashed border-primary/60 text-primary hover:bg-primary/5"
+                          : "border-border hover:bg-accent hover:text-accent-foreground"
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
@@ -241,7 +265,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
                 setSelectedRoomId(null);
               }}
               onKeyDown={handleKeyDown}
-              placeholder={t('nameRoomDialog.placeholder')}
+              placeholder={suggestion ? t('nameRoomDialog.suggestion', 'Förslag: {{name}}', { name: suggestion.name }) : t('nameRoomDialog.placeholder')}
               className="col-span-3"
               autoFocus
             />

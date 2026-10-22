@@ -57,7 +57,7 @@ import { getObjectDef, isUnifiedObjectShape, objectColor, objectGrammarContext, 
 import { PlannerViewSwitch } from './PlannerViewSwitch';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
-import { objectChains } from './elevation/objectChains';
+import { chainLabelPlaces, objectChains } from './elevation/objectChains';
 import { snapAlongWall, wallNeighbours } from './editor/objects/objectSnap';
 import { keepInView, settleBottom } from './elevation/placeInView';
 import { ElevationObjectRow } from './elevation/ElevationObjectRow';
@@ -3053,6 +3053,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                         const y = chain.row === 'floor' ? below : above;
                         const x = (mm: number) => visualization.wallX + mm * scale;
                         const ticks = new Set<number>(chain.spans.flatMap((sp) => [x(sp.fromMM), x(sp.toMM)]));
+                        const places = chainLabelPlaces(chain.spans, scale);
                         return (
                           <Group key={chain.row} name={`chain-${chain.row}`}>
                             {chain.spans.map((sp, i) => (
@@ -3067,20 +3068,27 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                             {[...ticks].map((tx) => (
                               <Line key={`tick-${tx}`} points={[tx, y - 4, tx, y + 4]} stroke="#6b7280" strokeWidth={1} />
                             ))}
-                            {chain.spans.map((sp, i) =>
-                              (sp.toMM - sp.fromMM) * scale < 24 ? null : (
+                            {/* Every span says its number; one too narrow for it sits outside the chain's end, or above (F404). */}
+                            {chain.spans.map((sp, i) => {
+                              const place = places[i];
+                              const labelX =
+                                place === 'beforeStart' ? x(sp.fromMM) - 83
+                                : place === 'afterEnd' ? x(sp.toMM) + 3
+                                : (x(sp.fromMM) + x(sp.toMM)) / 2 - 40;
+                              return (
                                 <KonvaText
                                   key={`label-${i}`}
-                                  x={(x(sp.fromMM) + x(sp.toMM)) / 2 - 40}
-                                  y={y - 14}
+                                  name="chain-label"
+                                  x={labelX}
+                                  y={place === 'above' ? y - 24 : place === 'inside' ? y - 14 : y - 5}
                                   width={80}
-                                  align="center"
+                                  align={place === 'beforeStart' ? 'right' : place === 'afterEnd' ? 'left' : 'center'}
                                   text={chainDim(sp.toMM - sp.fromMM)}
                                   fontSize={9}
                                   fill={sp.kind === 'gap' ? OBJECT_STYLE.hiddenInk : '#374151'}
                                 />
-                              )
-                            )}
+                              );
+                            })}
                           </Group>
                         );
                       })}

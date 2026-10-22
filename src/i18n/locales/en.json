@@ -2135,7 +2135,8 @@
     "yourRooms": "Project rooms",
     "commonRooms": "Common rooms",
     "keepName": "Keep \"{{name}}\"",
-    "skip": "Skip"
+    "skip": "Skip",
+    "suggestion": "Suggestion: {{name}}"
   },
   "roomPresets": {
     "kitchen": "Kitchen",
@@ -3400,6 +3401,7 @@
     "3dWalkHelp": "Drag to look · Arrow keys/WASD or two fingers to walk · Double-click the floor to go there",
     "deletedNamed": "{{name}} deleted",
     "deletedCount": "{{count}} deleted",
+    "wallAlreadyThere": "There is already a wall there, so no new one was drawn on top.",
     "draftRestored": "Your drawing from {{when}} is still here.",
     "draftStartOver": "Start over",
     "layerUploading": "Adding \"{{name}}\" as a background…",
