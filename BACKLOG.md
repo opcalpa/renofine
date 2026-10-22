@@ -238,7 +238,7 @@ följer väggarna och summan sjunker; run-twin: Furusundsgatans rum summerar til
 
 ---
 id: layer-hierarchy-and-object-lineage-2026-10-22
-status: doing
+status: done
 priority: P1
 tags: [floorplanner, lager, paneler, pelare-basal, pelare-smart, carl-vision, fable-beslut]
 created: 2026-10-22
@@ -273,6 +273,23 @@ räcker för "dölj all inredning". Dubblerar det Objektdetaljer? Nej: panelen v
 golvet ⇒ texten nämner zonerna; blind granskning "hitta varifrån det här golvet kom och ta bort det".
 👤 Du ser hemmet som ett träd: rum, golv, väggar, inredning, el, och varje sak säger vad den hör till. Dölj eller ta bort säger
 vad som händer, och det går alltid att ångra.
+**KLART 22 okt em (våg 7, agent D3, mergad):** "Lager" i toppraden öppnar trädet till vänster (`editor/layersTree/`), som ersätter
+Lager-popovern (`LayersPanel.tsx` borttagen): planen › rummen › Golv (zoner) · Tak · Väggar (öppningar) · Inredning · El · Ritningar,
+"Utanför rum", "Ritningar och underlag" ur `layerGroups` (D1:s dolda rader och underlagets Ta bort hamnar där); rad = namn, siffra,
+öga, ⋯ (Visa på planen · Detaljer · Dölj · Flytta till rum · Ta bort), ihopfällt utom markerat rum; filterchips ur `planLayers.ts`.
+Klick i trädet markerar, öppnar detaljpanelen till höger och centrerar mellan dockorna (`--rf-left-w`); klick på ritytan fäller ut
+raden. `details/BelongsToRow.tsx` i objekt-, vägg-, golv/zon-, öppnings- och bänkskivepanelen ("Kök › Taket", "Kök › Golvet › zon
+Nytt golv", "Badrum › Vägg mot Hall › WC", "Ur Golvritning"; bladnummer sparas inte), klick öppnar trädet vid raden. Dölj/Ta bort
+säger vad som händer före klicket (raden längst ned i trädet + ⋯-texten, ärligt: "Ta bort väggen, 1 dörr och 3 saker på den"),
+notis med Ångra efteråt; dolt golv/zon ritas inte (`room.metadata.floorHidden`, `FloorZone.hidden`); dra i trädet sorterar zoner
+och lösa möbler, dra till ett rum flyttar dit. Importraden fälls ut per rum med Ta bort per rum eller hela bladet (ett Ångra),
+"Lägg in igen". Väggens rum räknas längs hela väggen (inte mittpunkten). Unit `homeTree` 6, e2e `planner-layers-tree`. Blind
+granskning klarade alla steg; rättat: ögats förklaring före klick, dolt golv såg grönt ut, "Hör till"-klick tappade detaljerna,
+bladet kvar efter borttagning. Inte på telefon, inte i väggvy/3D. **Öppet (omdömet/Carl):** ögat på halvdold grupp döljer allt
+(som Visning); spot bara under El (Hör till säger Taket); "Yttervägg" för innervägg mot oritat rum; dolt golv döljs inte i 3D; Esc med
+⋯ öppen stänger detaljpanelen; "Visa på planen" på dold sak utan återkoppling. Trädet och D2:s importpanel delar vänsterslotten
+(`useLeftDockReview`; D2 kopplar).
+👤 Lager visar hemmet som ett träd till vänster medan detaljerna står kvar till höger; varje panel säger längst ned vad saken hör till.
 
 ---
 id: import-review-dock-one-diff-at-a-time-2026-10-22
