@@ -20,7 +20,7 @@ export function RoomSheetAction({ room }: { room: FloorMapShape }) {
       data-testid="room-sheet-open"
     >
       <FileText className="h-3.5 w-3.5" />
-      {t('drawingSheet.roomSheet', 'Rumsblad')}
+      {t('drawingSheet.roomSheet', 'Rumsblad (PDF)')}
     </button>
   );
 }

@@ -168,7 +168,7 @@ export function buildPlanView(input: PlanViewInput): PlanView {
   const objects = shapes
     .filter((s) => s.metadata?.isUnifiedObject && typeof s.metadata?.unifiedObjectId === 'string' && onPlan(s, planId))
     .filter((s) => near(P(objectPlacement(s).center)))
-    .filter((s) => !roomPts.length || pointInPolygon(P(objectPlacement(s).center), roomPts) || nearEdge(P(objectPlacement(s).center), roomPts, 400))
+    .filter((s) => !roomPts.length || pointInPolygon(P(objectPlacement(s).center), roomPts) || nearEdge(P(objectPlacement(s).center), roomPts, 80))
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
   const isLight = (s: FloorMapShape) => getObjectDef(s)?.grammar?.kind === 'light';
   const shown = objects.filter((s) => !isHiddenOnPlan(s, hiddenKeys) || (mode === 'plan' && isLight(s)));

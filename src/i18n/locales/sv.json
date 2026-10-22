@@ -10641,11 +10641,12 @@
     "title": "Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala."
   },
   "drawingSheet": {
-    "title": "Ritning att skicka",
+    "title": "Ritning i skala, att skriva ut eller skicka",
     "description": "Så här blir bladet på papper. Skriv ut det i 100 % så stämmer måtten med linjal i vald skala.",
     "export": "Exportera som ritning",
     "exportHint": "Bladet som PDF i skala, med ritningshuvud, att skicka till snickaren",
-    "roomSheet": "Rumsblad",
+    "roomSheet": "Rumsblad (PDF)",
+    "menuExport": "Skriv ut eller spara som PDF-ritning",
     "roomSheetHint": "Rummet på ett blad: alla väggar framifrån, planen med mått och taket. Går att ladda ner som PDF i skala.",
     "roomSheetMenu": "Rumsblad: väggarna, planen och taket på ett blad, som PDF",
     "roomSheetOf": "Rumsblad {{room}}",

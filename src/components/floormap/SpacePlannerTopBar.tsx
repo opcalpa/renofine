@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye } from "lucide-react";
+import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, FileDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -44,6 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
 import { ViewSettingsPopover } from "./editor/ViewSettingsPopover";
 import { SheetPicker } from "./editor/SheetPicker";
+import { useEditorUiStore } from "./editor/state/uiStore";
 import { InheritPlanSection } from "./InheritPlanSection";
 import { PlannerViewSwitch } from "./PlannerViewSwitch";
 import type { FloorMapPlan } from "./types";
@@ -242,7 +243,13 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuContent align="start" className="w-64">
+          {/* Where someone looks for "print" or "export" first (blind review 22 okt). */}
+          <DropdownMenuItem onClick={() => useEditorUiStore.getState().setDrawingSheet({ kind: 'plan' })} className="cursor-pointer" data-testid="menu-export-drawing">
+            <FileDown className="mr-2 h-4 w-4" />
+            <span>{t('drawingSheet.menuExport', 'Skriv ut eller spara som PDF-ritning')}</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           {/* Project Navigation */}
           <DropdownMenuLabel>{projectName || t('Project')}</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => navigate(`/projects/${projectId}`)} className="cursor-pointer">

@@ -10641,11 +10641,12 @@
     "title": "Type the wall's real length. There you can also rescale the whole plan if everything was drawn in the wrong scale."
   },
   "drawingSheet": {
-    "title": "Drawing to send",
+    "title": "Drawing to scale, to print or send",
     "description": "This is the sheet as it will be on paper. Print it at 100 % and the measurements match a ruler at the chosen scale.",
     "export": "Export as drawing",
     "exportHint": "The sheet as a PDF to scale, with a title block, to send to the carpenter",
-    "roomSheet": "Room sheet",
+    "roomSheet": "Room sheet (PDF)",
+    "menuExport": "Print or save as a PDF drawing",
     "roomSheetHint": "The room on one sheet: every wall straight on, the plan with dimensions and the ceiling. Downloads as a PDF to scale.",
     "roomSheetMenu": "Room sheet: walls, plan and ceiling on one sheet, as a PDF",
     "roomSheetOf": "Room sheet {{room}}",

@@ -143,9 +143,9 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
-      <DialogContent size="7xl" className="flex h-[92vh] max-h-[92vh] flex-col gap-3 overflow-hidden md:h-[calc(100vh-9rem)] md:max-h-[calc(100vh-9rem)]" data-testid="drawing-sheet-dialog">
+      <DialogContent size="7xl" className="flex h-[92vh] max-h-[92vh] flex-col gap-3 overflow-hidden md:mt-6 md:h-[calc(100vh-11rem)] md:max-h-[calc(100vh-11rem)]" data-testid="drawing-sheet-dialog">
         <DialogHeader>
-          <DialogTitle>{t('drawingSheet.title', 'Ritning att skicka')}</DialogTitle>
+          <DialogTitle>{t('drawingSheet.title', 'Ritning i skala, att skriva ut eller skicka')}</DialogTitle>
           <DialogDescription>
             {t('drawingSheet.description', 'Så här blir bladet på papper. Skriv ut det i 100 % så stämmer måtten med linjal i vald skala.')}
           </DialogDescription>
