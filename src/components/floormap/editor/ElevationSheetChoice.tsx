@@ -36,7 +36,8 @@ export function ElevationSheetChoice({ views, bytes, name, onDone }: { views: El
   const open = (fit: WallFit) => {
     const ui = useEditorUiStore.getState();
     ui.setPendingWallImport({ bytes, name, wallId: fit.wallId });
-    ui.setElevationRequest({ roomShapeId: fit.roomShapeId, wallId: fit.wallId });
+    // `facing.at`: the page the view was matched to, when its wall backs more than one page of the room.
+    ui.setElevationRequest({ roomShapeId: fit.roomShapeId, wallId: fit.wallId, facing: { direction: fit.direction, at: fit.at } });
     onDone();
   };
 

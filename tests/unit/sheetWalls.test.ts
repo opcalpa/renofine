@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sheetRoomType, wallsForViews, ASK_OFF } from '@/components/floormap/elevation/sheetWalls';
+import { segmentForWall, sheetRoomType, wallsForViews, ASK_OFF } from '@/components/floormap/elevation/sheetWalls';
 import type { FloorMapShape } from '@/components/floormap/types';
 
 const PX = 0.1; // world units per mm
@@ -52,4 +52,18 @@ test('more than 15 % off every wall: asked, not suggested', () => {
 
 test('a plan without walled rooms gives nothing to choose', () => {
   assert.deepEqual(wallsForViews([4000], [], null, PX), [{ candidates: [], suggest: false }]);
+});
+
+test('Öppna väggen opens the page the view was matched to, not the first page its wall backs', () => {
+  // Jossi's bathroom (blind review 21 okt): one long wall backs an 840 mm page by the niche and the 2 700 mm page.
+  const seg = (x0: number, x1: number, walls: string[]) => ({ walls: walls.map((id) => ({ id })), edge: { start: { x: x0, y: 0 }, end: { x: x1, y: 0 } } });
+  const segments = [seg(0, 84, ['long']), seg(100, 370, ['long', 'stub']), seg(0, 50, ['other'])];
+  assert.equal(segmentForWall(segments, 'long', { x: 235, y: 0 }), 1);
+  assert.equal(segmentForWall(segments, 'long'), 0);
+  assert.equal(segmentForWall(segments, 'other', { x: 235, y: 0 }), 2);
+  assert.equal(segmentForWall(segments, 'none', { x: 0, y: 0 }), -1);
+  // The fit carries the middle of its page, where the wall view looks for it.
+  const [view] = wallsForViews([4000], plan, null, PX, 'kitchen');
+  const best = view.candidates[0];
+  assert.ok(Math.abs(best.at.x - 8000 * PX) < 1e-6 || Math.abs(best.at.y - 1500 * PX) < 1e-6, JSON.stringify(best.at));
 });
