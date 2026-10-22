@@ -256,7 +256,8 @@ const PlanZones: React.FC<{ rooms: FloorMapShape[]; zoom: number; showSurfaces: 
       }}
     >
       {rooms.flatMap((room) =>
-        (room.floorZones ?? []).map((zone) => (
+        // Hidden in Lager: the room's whole floor, or one zone (layer-hierarchy-and-object-lineage).
+        (room.metadata?.floorHidden ? [] : (room.floorZones ?? []).filter((z) => !z.hidden)).map((zone) => (
           <ZoneMark
             key={zone.id}
             zone={zone}
@@ -597,9 +598,9 @@ export const LegacyShapesLayer: React.FC<LegacyShapesLayerProps> = ({
       isSelected={selected.has(shape.id)}
       zoom={zoom}
       showAreaLabels={showAreaLabels}
-      showSurfaces={showSurfaces}
-      showPatterns={showPatterns}
-      showHeating={showHeating}
+      showSurfaces={showSurfaces && !shape.metadata?.floorHidden}
+      showPatterns={showPatterns && !shape.metadata?.floorHidden}
+      showHeating={showHeating && !shape.metadata?.floorHidden}
       gap={gaps.get(shape.id) ?? null}
       placement={roomLabels?.get(shape.id)}
     />

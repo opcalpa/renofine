@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef } from 'react';
+import { BelongsToRow } from './BelongsToRow';
 import { useTranslation } from 'react-i18next';
 import { Copy, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -46,6 +47,7 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   // out of a row changes what the panel edits.
   const pieces = useWorktopGroup(ids);
   const found = pieces.length ? pieces : null;
+  const firstCabinet = ids ? shapes.find((s) => s.id === ids[0]) ?? null : null;
 
   useEffect(() => {
     if (ids && !found) close();
@@ -298,6 +300,7 @@ export function WorktopDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           </Row>
         </div>
       </div>
+      {firstCabinet && <BelongsToRow shape={firstCabinet} />}
       {!disabled && (
         <footer className="border-t px-4 py-3">
           <button

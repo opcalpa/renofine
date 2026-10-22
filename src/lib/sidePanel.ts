@@ -88,3 +88,56 @@ export function useToastsAtTop(): void {
 }
 
 export const useToastsAtTopActive = () => useToastsAtTopStore((s) => s.count > 0);
+
+/**
+ * The planner's LEFT dock (Lager's tree, layer-hierarchy-and-object-lineage-2026-10-22): its width
+ * on screen, px, as `--rf-left-w` on the document, so what sits by the canvas's left edge (the tool
+ * rail, the legend) moves aside for it. The import's review docks in the same place
+ * (import-review-dock-one-diff-at-a-time): while a review claims the slot the tree steps aside,
+ * never both at once.
+ */
+const useLeftDockStore = create<{ px: number; review: number }>(() => ({ px: 0, review: 0 }));
+
+export function setLeftInset(px: number): void {
+  const w = Math.max(0, Math.round(px));
+  if (useLeftDockStore.getState().px === w) return;
+  useLeftDockStore.setState({ px: w });
+  if (typeof document === 'undefined') return;
+  if (w > 0) document.documentElement.style.setProperty('--rf-left-w', `${w}px`);
+  else document.documentElement.style.removeProperty('--rf-left-w');
+}
+
+export const useLeftInset = () => useLeftDockStore((s) => s.px);
+
+/** A ref for the left dock: its width is the left inset while it is mounted, 0 after. */
+export function useLeftInsetMeter(): (el: HTMLElement | null) => void {
+  const observer = useRef<ResizeObserver | null>(null);
+  useEffect(() => () => {
+    observer.current?.disconnect();
+    setLeftInset(0);
+  }, []);
+  return useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) {
+      setLeftInset(0);
+      return;
+    }
+    const measure = () => setLeftInset(el.getBoundingClientRect().width);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(el);
+  }, []);
+}
+
+/** Call from the import's review panel with whether it is showing: the tree gives it the left dock. */
+export function useLeftDockReview(open: boolean): void {
+  useEffect(() => {
+    if (!open) return;
+    useLeftDockStore.setState((s) => ({ review: s.review + 1 }));
+    return () => useLeftDockStore.setState((s) => ({ review: Math.max(0, s.review - 1) }));
+  }, [open]);
+}
+
+export const useLeftDockTakenByReview = () => useLeftDockStore((s) => s.review > 0);

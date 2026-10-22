@@ -166,7 +166,7 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
 
   return (
     <div
-      className="absolute left-3 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-xl border bg-white p-1.5 shadow-lg"
+      className="absolute left-[calc(var(--rf-left-w,0px)+0.75rem)] top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-xl border bg-white p-1.5 shadow-lg"
       data-testid="editor-v2-toolbar"
     >
       <RailButton

@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { BelongsToRow } from './BelongsToRow';
 import { useTranslation } from 'react-i18next';
 import { AppWindow, DoorOpen, SquareDashed, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -313,6 +314,7 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
         </div>
       </div>
 
+      <BelongsToRow shape={opening} />
       {!disabled && (
         <footer className="flex gap-2 border-t px-4 py-3">
           <button

@@ -44,6 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
 import { useVersionsStore } from "./editor/versions/versionsStore";
 import { ViewSettingsPopover } from "./editor/ViewSettingsPopover";
+import { LayersButton } from "./editor/layersTree/LayersButton";
 import { SheetPicker } from "./editor/SheetPicker";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { InheritPlanSection } from "./InheritPlanSection";
@@ -482,6 +483,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
 
       <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
         {/* View settings: display-only, safe in read-only */}
+        {viewMode === 'floor' && !isReadOnly && <LayersButton />}
         {viewMode === 'floor' && <SheetPicker />}
         {viewMode === 'floor' && <ViewSettingsPopover />}
 

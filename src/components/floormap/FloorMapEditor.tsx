@@ -25,6 +25,7 @@ import { useOnboarding } from "@/hooks/useOnboarding";
 import { usePanelInsetMeter, useToastsAtTop } from "@/lib/sidePanel";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PhoneViewNotice } from "./editor/PhoneViewNotice";
+import { HomeTreePanel } from "./editor/layersTree/HomeTreePanel";
 
 // Lazy load the 3D view for code splitting (reduces initial bundle size)
 const ThreeDFloorPlan = lazy(() => import("./3d/ThreeDFloorPlan"));
@@ -327,6 +328,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
             {/* No PropertyInsightsPanel here: v2's LegendDock holds the area and Visning the grid, in the same corner. */}
             {isPhone && <PhoneViewNotice />}
             <EditorCanvas isReadOnly={viewOnly} isDemo={isDemo} roomDataVersion={roomUpdateTrigger} />
+            {/* Lager: the home's tree, docked left while the details stand right (one selection, two views). */}
+            {!viewOnly && <HomeTreePanel />}
           </main>
         )}
 

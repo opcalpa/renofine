@@ -61,6 +61,7 @@ import { BoardRows } from './BoardRows';
 import { BOARD_THICKNESSES, boardMountOf, isBoardId, sizeForBoard } from '../objectLibrary/boards';
 import { isSlabMaterial } from '../canvas/utils/slabMaterials';
 import { SpotsRow } from './SpotsRow';
+import { BelongsToRow } from './BelongsToRow';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -771,6 +772,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
         </div>
       </div>
 
+      <BelongsToRow shape={shape} />
       {!disabled && (
         <footer className="flex gap-2 border-t px-4 py-3">
           <button
