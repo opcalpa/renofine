@@ -31,6 +31,7 @@ import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { LegendDock } from './LegendDock';
 import { LayersPanel } from './LayersPanel';
+import { PlanTakeoffDialog } from './PlanTakeoffDialog';
 import { WallLengthEditor } from './WallLengthEditor';
 import { CalibrationEditor } from './CalibrationEditor';
 import { TraceLayerPanel } from './TraceLayerPanel';
@@ -703,6 +704,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       <LegendDock canEdit={!isReadOnly} />
       {!isReadOnly && <LayersPanel />}
       <KeyboardShortcutsDialog />
+      <PlanTakeoffDialog />
       {!isReadOnly && <FloatingSelectionToolbar />}
       {!isReadOnly && <WallLengthEditor />}
       {!isReadOnly && <CalibrationEditor />}

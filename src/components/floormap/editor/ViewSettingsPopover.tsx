@@ -7,7 +7,7 @@
  * Only affects what is SHOWN — drawing defaults stay in contextual UI.
  */
 
-import { SlidersHorizontal } from 'lucide-react';
+import { Calculator, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -171,6 +171,20 @@ export const ViewSettingsPopover = () => {
           </div>
         </div>
         <Separator className="my-3" />
+        <button
+          type="button"
+          className="mb-3 flex w-full items-start gap-2 rounded-md border px-2.5 py-2 text-left hover:bg-gray-50"
+          onClick={() => useEditorUiStore.getState().setPlanTakeoffOpen(true)}
+          data-testid="view-settings-plan-takeoff"
+        >
+          <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+          <span className="flex min-w-0 flex-col">
+            <span className="text-sm">{t('planTakeoff.open', 'Mängder för hela planen')}</span>
+            <span className="text-[11px] leading-snug text-muted-foreground">
+              {t('planTakeoff.openHint', 'Golv, vägg, list och antal uttag och skåp i alla rum, att kopiera in i en offert.')}
+            </span>
+          </span>
+        </button>
         <button
           type="button"
           className="flex w-full items-center justify-between text-xs text-muted-foreground hover:text-foreground"

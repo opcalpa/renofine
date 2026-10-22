@@ -19,6 +19,7 @@ import { Row } from './panelParts';
 import { RoomArticles } from './RoomArticles';
 import { skirtingOf } from '../editor/geometry/roomSurfaces';
 import { useSkirtingWords } from './SkirtingRow';
+import { useEditorUiStore } from '../editor/state/uiStore';
 
 // One decimal on every row, so the lines add up when read side by side (user test F20).
 const num = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -167,6 +168,14 @@ export function RoomTakeoffRow({
         {t('takeoff.copy', 'Kopiera mängderna')}
       </button>
       <p className="mt-1.5 text-[11px] text-gray-500">{t('takeoff.help', 'Räknat ur ritningen. Ändrar du väggar, öppningar eller skåp räknas det om.')}</p>
+      <button
+        type="button"
+        onClick={() => useEditorUiStore.getState().setPlanTakeoffOpen(true)}
+        data-testid="room-takeoff-whole-plan"
+        className="mt-1 text-[11px] text-gray-600 underline decoration-dotted underline-offset-2 hover:text-gray-900"
+      >
+        {t('planTakeoff.fromRoom', 'Se mängderna för hela planen')}
+      </button>
       <RoomArticles takeoff={takeoff} projectId={projectId} />
     </Row>
   );

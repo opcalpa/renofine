@@ -101,6 +101,10 @@ export interface RoomTakeoff {
   /** Railing along the room's outline (mm): counted in running metres, never as wall, skirting or cornice. */
   railingMm: number;
   openings: Partial<Record<OpeningKind, number>>;
+  /** The openings counted above: a door between two rooms is in both, so the plan's sum counts ids. */
+  openingIds: string[];
+  /** The openings torn out (rivning), by id for the same reason. */
+  demolishedOpeningIds: string[];
   objects: ObjectCount[];
   /** Drawers in the room's cabinets: bought one by one, runners and all. */
   drawers: number;
@@ -335,6 +339,8 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     corniceMm: Math.round(walledMm),
     railingMm: Math.round(railingMm),
     openings: openingCounts,
+    openingIds: [...counted],
+    demolishedOpeningIds: [...demolishedOpenings],
     drawers,
     spots,
     demolition: { wallSqm: sqm(demolishedWallMm2), openings: demolishedOpenings.size, objects: demolishedObjects },

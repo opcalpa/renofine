@@ -10206,6 +10206,22 @@
       "machine_other": "{{count}} washers or dishwashers"
     }
   },
+  "planTakeoff": {
+    "title": "Quantities for the whole plan",
+    "open": "Quantities for the whole plan",
+    "openHint": "Floor, wall, skirting and the number of outlets and cabinets in every room, to copy into a quote.",
+    "fromRoom": "See the quantities for the whole plan",
+    "summary_one": "The {{count}} room on the plan, counted from the drawing.",
+    "summary_other": "All {{count}} rooms on the plan together, counted from the drawing.",
+    "noRooms": "There are no rooms on the plan yet. Draw walls round a room and its floor, wall and skirting are counted.",
+    "floorUnchosen": "floor not chosen",
+    "splashback": "Splashback",
+    "qty": "Quantity",
+    "unit": "Unit",
+    "copy": "Copy all quantities (kind, quantity, unit)",
+    "copied": "The quantities are copied. Paste them into the quote or a spreadsheet.",
+    "help": "One row per kind with tabs between, so it lands in the right columns when you paste. Change the drawing and it is counted again."
+  },
   "takeoff": {
     "row": "Quantities",
     "floor": "Floor",
@@ -10490,6 +10506,8 @@
     "hint": "The board on the side of the last cabinet in the run, 19 mm, as tall as the cabinet. Suggested where the run ends free; where the cabinet's side shows past a lower cabinet or a free-standing fridge, click to add it. Click again to remove it."
   },
   "featureSearch": {
+    "takeoff": "Quantities for the whole plan",
+    "takeoffHint": "Floor, wall, skirting and a count per kind in every room. Click = open it, with a button that copies it all.",
     "cabinetChain": "Dimension chain over the cabinets",
     "cabinetChainHint": "In the wall view: each cabinet's width and the gaps to the corners. Click = open the wall view where most cabinets stand.",
     "cabinetChainHow": "Put cabinets against a wall first: the wall view then shows the dimension chain over them.",

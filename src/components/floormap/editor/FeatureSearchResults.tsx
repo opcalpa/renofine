@@ -130,6 +130,9 @@ function runFeature(id: FeatureId): void {
     case 'shortcuts':
       ui.setShortcutsOpen(true);
       return;
+    case 'takeoff':
+      ui.setPlanTakeoffOpen(true);
+      return;
     case 'floor': {
       const room = selectedOne('room');
       if (room) ui.setRoomPanelId(room.id);
