@@ -203,6 +203,48 @@ rumslistan finns först med konto?
 👤 Gästen ser inga röda "sparades inte", och besöket skickar inga nekade anrop.
 
 ---
+id: import-review-dock-one-diff-at-a-time-2026-10-22
+status: todo
+priority: P1
+tags: [floorplanner, import, väggvy, tvilling, pelare-smart, pelare-visuell, carl-request, fable-beslut]
+created: 2026-10-22
+---
+## Granskningen vid import: dockad till vänster bredvid det den handlar om, en skillnad i taget, med en kontroll att göra på plats
+
+Carl 22 okt, Furusundsgatan-mappen på prod (fyra skärmbilder): (1) dialogen "Väggvyer" (blad 4 av 6) klipper texten nedtill;
+(2) "Öppna väggen" var enda vägen vidare, och när väggvyn öppnades kändes det som att importen avbröts ("fler ritningar stod
+i kö"), fast kön fortsatte när han gick tillbaka till Plan: "lite opedagogiskt"; (3) rutan "Läs väggen ur en ritning" ligger
+centrerad över ritningen så man "bara vill klicka sig förbi": "lägg granska- och valrutan längst till vänster i fönstret
+bredvid det visuella som är centrerat, så man kan läsa granskningsmeddelandet och samtidigt se visuellt vad som krockar, med
+tydlig indikation, och gärna 1 i taget så att man kan välja och switcha/swipea 1 diff i taget. Om vi nailar detta vore det
+fantastiskt"; (4) "kanske kan granskningen komma med förslag om hur man kan kontrollmåtta detta själv på plats, för att
+säkerställa att man väljer korrekt, men bara en ganska avskalad kontroll".
+
+**Beslut (omdömesmodellen 22 okt). Bygg med skills `ui-proffs` + `design-core` laddade, och dömt i bild innan "klart".**
+1. **Granskningen är en panel, inte en dialog.** Allt som frågar om ritningen (väggvyns val av vägg, krockfrågan om längd,
+   rev B:s skillnader, "Fel skala?", rumsfrågorna i importens etapper) ritas i EN dockad panel till vänster i ritytan
+   (samma bredd som detaljpanelen, `--rf-panel-w`), aldrig som modal över det den handlar om. Ritytan panorerar och zoomar så
+   att det frågan gäller står centrerat till höger om panelen (samma mekanik som `panBesidePanel`).
+2. **En skillnad i taget.** Panelen visar en fråga/diff åt gången: rubrik med vad den gäller ("Vägg mot Badrum: vyn säger 890,
+   planen 840"), det visuella markerat på ritytan med tydlig indikation (den berörda väggen/sidan lyser, de två längderna
+   ritade som två måttlinjer i varsin ton, det nya streckat ovanpå det gamla), svaren som knappar, och "‹ 2 av 7 ›" med
+   piltangenter och svep på styrplatta. Ett svar går vidare till nästa; "Hoppa över" likaså; allt är ett Ångra per fråga.
+3. **Kön syns.** Överst i panelen: "Blad 4 av 6: Kitchen · Vy 1 av 2" och en rad per blad som väntar (grå), så ingen tror att
+   importen avbröts när en väggvy öppnas. Väggvyn öppnas IN i flödet (panelen står kvar, vyn visar väggen), inte som en
+   utflykt man måste hitta tillbaka från. "Fortsätt importen" finns alltid i panelen.
+4. **Kontrollera på plats (avskalad).** Under en krockfråga: en rad "Så kollar du själv: mät väggen från hörn till hörn vid
+   golvet, utan list. Vyn säger 890, planen 840: skiljer 50 mm, ungefär en listtjocklek." Bara mått och var man mäter, aldrig
+   ett formulär; en knapp "Skriv in det jag mätte" fyller svaret.
+5. **Ingen text klipps.** Panelen rullar, dialogtexter under knapparna hör till panelens kropp, och knapparna är alltid synliga
+   nederst.
+**Motbevisförsök:** blir panelen för smal för rumsfrågornas kort? Nej: samma bredd som detaljpanelen rymmer redan fyra chips
+per rad. Tappar vi överblicken utan listan med alla vyer? Nej: kön står överst och "‹ ›" bläddrar; listan är en rad per blad.
+**Vakter:** e2e: mappen med plan + väggvyblad ⇒ panelen till vänster, ritytan centrerar väggen, "2 av N", pil höger går vidare,
+inget modal-overlay (`role=dialog` saknas) under väggvyvalet och krockfrågan; blind granskning med Carls ord ovan.
+👤 När Renofine frågar något om din ritning ser du frågan till vänster och det den gäller markerat i ritningen bredvid, en
+sak i taget, med pil till nästa. Du ser alltid var i importen du är, och får veta hur du kan mäta själv om du är osäker.
+
+---
 id: canvas-surface-design-review-2026-10-22
 status: todo
 priority: P1
