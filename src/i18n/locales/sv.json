@@ -2215,7 +2215,9 @@
       "onIt": "på den",
       "wallsCount": "{{count}} väggar",
       "belongsTo": "Hör till",
-      "crumbHint": "Klicka = markera och visa i Lager",
+      "crumbHint": "Klicka = visa var den sitter i Lager",
+      "floorsKept": "Golvet i rum du redan hade står kvar.",
+      "hintIdle": "Peka på ett öga så står det här vad som döljs. Allt går att ångra.",
       "fromHint": "Klicka = visa ritningen i Lager, där du kan ta bort det den lade in"
     },
     "showWallView": "Visa väggvy",

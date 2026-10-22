@@ -46,6 +46,9 @@ interface TreeRowProps {
   onDragStart?: (node: HomeNode, e: DragEvent) => void;
   onDrop?: (node: HomeNode, e: DragEvent) => void;
   dropTarget?: boolean;
+  /** Asked for by "Hör till": outlined for a moment so the eye finds it. */
+  flash?: boolean;
+  onHint?: (hint: string | null) => void;
   children?: ReactNode;
 }
 
@@ -68,6 +71,8 @@ export const TreeRow = memo(function TreeRow({
   onDragStart,
   onDrop,
   dropTarget,
+  flash,
+  onHint,
 }: TreeRowProps) {
   const { t } = useTranslation();
   const hasKids = node.children.length > 0;
@@ -88,7 +93,7 @@ export const TreeRow = memo(function TreeRow({
       className={cn(
         'group/row relative flex h-7 items-center gap-1 pr-1.5 text-xs',
         selected ? 'bg-primary/10' : 'hover:bg-gray-50',
-        dropTarget && 'outline outline-1 -outline-offset-1 outline-primary/60',
+        (dropTarget || flash) && 'outline outline-1 -outline-offset-1 outline-primary/60',
       )}
       style={{ paddingLeft: 6 + depth * 14 }}
     >
@@ -124,6 +129,10 @@ export const TreeRow = memo(function TreeRow({
         <button
           type="button"
           onClick={() => onEye(node)}
+          onMouseEnter={() => onHint?.(menu.hide!.title)}
+          onMouseLeave={() => onHint?.(null)}
+          onFocus={() => onHint?.(menu.hide!.title)}
+          onBlur={() => onHint?.(null)}
           className={cn(
             'flex h-6 w-6 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus:opacity-100',
             node.hidden === 'no' && !selected && 'opacity-0 group-hover/row:opacity-100',

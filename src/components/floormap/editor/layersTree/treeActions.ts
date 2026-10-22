@@ -184,8 +184,23 @@ export function removeImportPart(importId: string, roomShapeId: string | null, i
   const name = imps[0].name?.replace(/\.(pdf|png|jpe?g|webp|heic|heif|gif)$/i, '') ?? tr('floormap.imports.unnamed', 'ritningen');
   if (!roomShapeId) {
     const label = tr('floormap.imports.removeStep', 'Ta bort ritningen');
-    transaction(label, () => imps.forEach((imp) => removeImportFromPlan(imp, label)));
-    toast.success(tr('floormap.imports.removed', 'Allt från "{{name}}" är borttaget', { name }), {
+    // The floor it set on a room that stays is kept, but no longer says it came from the sheet: the
+    // sheet's row went on standing after "Allt är borttaget" (blind review 22 okt).
+    const named = store.shapes.filter((s) => s.type === 'room' && imps.some((imp) => imp.floorRooms?.includes(s.id)));
+    const keptFloors = named.length;
+    transaction(label, () => {
+      imps.forEach((imp) => removeImportFromPlan(imp, label));
+      const now = useFloorMapStore.getState().shapes;
+      const unname = now
+        .filter((s) => named.some((r) => r.id === s.id))
+        .map((room) => {
+          const { floorFrom: _gone, ...rest } = room.metadata ?? {};
+          return makeUpdatePatch(room, { metadata: rest });
+        });
+      if (unname.length) commit(label, unname);
+    });
+    const kept = keptFloors ? ` ${tr('floormap.tree.floorsKept', 'Golvet i rum du redan hade står kvar.')}` : '';
+    toast.success(tr('floormap.imports.removed', 'Allt från "{{name}}" är borttaget', { name }) + kept, {
       action: { label: tr('common.undo', 'Ångra'), onClick: () => undo() },
     });
     return;

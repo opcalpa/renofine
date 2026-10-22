@@ -2860,7 +2860,9 @@
       "onIt": "on it",
       "wallsCount": "{{count}} walls",
       "belongsTo": "Belongs to",
-      "crumbHint": "Click = select and show in Layers",
+      "crumbHint": "Click = show where it sits in Layers",
+      "floorsKept": "The floor in rooms you already had stays.",
+      "hintIdle": "Point at an eye and this line says what it hides. Everything can be undone.",
       "fromHint": "Click = show the drawing in Layers, where you can remove what it added"
     },
     "showWallView": "Show wall view",

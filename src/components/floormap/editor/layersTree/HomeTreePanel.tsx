@@ -57,6 +57,16 @@ function TreeDock() {
   const focus = useTreeStore((s) => s.focus);
   const toggle = useTreeStore((s) => s.toggle);
   const listRef = useRef<HTMLDivElement>(null);
+  const hint = useTreeStore((s) => s.hint);
+  const setHint = useTreeStore((s) => s.setHint);
+  // The row a crumb asked for is outlined for a moment.
+  const [flashKey, setFlashKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focus) return;
+    setFlashKey(focus.key);
+    const id = window.setTimeout(() => setFlashKey(null), 1600);
+    return () => window.clearTimeout(id);
+  }, [focus]);
 
   const tree = useMemo(() => homeTree(shapes, planId, tr), [shapes, planId]);
   const planGroups = useMemo(
@@ -184,6 +194,8 @@ function TreeDock() {
           onDragStart={onDragStart}
           onDrop={dragging ? (target, e) => (canDrop(target) ? onDrop(target, e) : setDragging(null)) : undefined}
           dropTarget={!!dragging && over === node.key && canDrop(node)}
+          flash={flashKey === node.key}
+          onHint={setHint}
         />
         {isOpen && node.children.map((c) => renderNode(c, depth + 1))}
       </div>
@@ -267,6 +279,10 @@ function TreeDock() {
         {roots.map((n) => renderNode(n, 0))}
         <PlanLayerRows groups={planGroups} selectedIds={selectedIds} />
       </div>
+      {/* What the eye or bin under the pointer does, before the click (blind review 22 okt: a tooltip never showed). */}
+      <p className={cn('min-h-[2.75rem] border-t px-3 py-2 text-[11px] leading-snug', hint ? 'text-gray-700' : 'text-gray-400')} aria-live="polite" data-testid="tree-hint">
+        {hint ?? t('floormap.tree.hintIdle', 'Peka på ett öga så står det här vad som döljs. Allt går att ångra.')}
+      </p>
     </aside>
   );
 }

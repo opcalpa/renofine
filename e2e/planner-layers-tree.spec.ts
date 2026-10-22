@@ -87,13 +87,20 @@ test('Lager som hemmets träd: spotten spåras till Kök › Taket, golvet dölj
   expect(spotScreen).toBeLessThan(db.x);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/D3-tree-and-details.png` });
 
-  // A crumb is a link: "Kök" marks the room and opens Golvdetaljer.
-  await details.getByTestId('belongs-to-crumb').first().click();
+  // A crumb shows where the spot sits: "Taket" opens Kök's ceiling row in the tree, the spot keeps its details.
+  await details.getByTestId('belongs-to-crumb').nth(1).click();
+  await expect(tree.locator(`[data-key="r:${kok}/ceiling"]`)).toBeVisible();
+  await expect(details).toBeVisible();
+  // Then the floor row: a click marks the kitchen and opens Golvdetaljer.
+  await tree.locator(`[data-key="r:${kok}/floor"]`).getByTestId('tree-row-label').click();
   await expect(page.getByTestId('room-floor-panel')).toBeVisible();
 
   // Dölj golvet: the menu says what goes ("golvet och 2 zoner i Kök"), one Ångra brings it back.
   const floorRow = tree.locator(`[data-key="r:${kok}/floor"]`);
+  // Pointing at the eye says what it hides, before the click.
   await floorRow.hover();
+  await floorRow.getByTestId('tree-row-eye').hover();
+  await expect(tree.getByTestId('tree-hint')).toContainText('golvet och 2 zoner i Kök');
   await floorRow.getByTestId('tree-row-more').click();
   const hide = page.getByTestId('tree-menu-hide');
   await expect(hide).toHaveText('Dölj golvet och 2 zoner i Kök');

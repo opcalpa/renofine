@@ -103,7 +103,8 @@ const RoomMark: React.FC<{
           name={shape.id}
           points={flat}
           closed
-          fill={outdoor ? chosenFloor || 'transparent' : chosenFloor || shape.color || 'rgba(96, 165, 250, 0.10)'}
+          // Hidden in Lager: no floor at all, not the room's own colour either (blind review 22 okt).
+          fill={outdoor || shape.metadata?.floorHidden ? chosenFloor || 'transparent' : chosenFloor || shape.color || 'rgba(96, 165, 250, 0.10)'}
           stroke={isSelected ? SELECT_COLOR : outdoor ? OBJECT_STYLE.hiddenInk : shape.strokeColor || '#93c5fd'}
           strokeWidth={outdoor && !isSelected ? OBJECT_STYLE.linePx.hair / zoom : strokeWidth}
           // The walls are drawn over the room, so the dash only shows where an

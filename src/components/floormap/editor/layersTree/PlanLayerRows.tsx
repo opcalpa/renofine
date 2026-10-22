@@ -44,6 +44,8 @@ export function PlanLayerRows({ groups, selectedIds }: PlanLayerRowsProps) {
   const leftOut = useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.viewSettings?.sheetsLeftOut);
   const queuedNames = useDrawingHandoff((s) => s.queue.map(nameOf).join('\n'));
   const hasDrawings = groups.some((g) => g.kind === 'import' || g.kind === 'leftOut');
+  const setHint = useTreeStore((s) => s.setHint);
+  const hintOf = (text: string) => ({ onMouseEnter: () => setHint(text), onMouseLeave: () => setHint(null), onFocus: () => setHint(text), onBlur: () => setHint(null) });
 
   // What each drawing gave each room: the rows a drawing folds out to.
   const perRoom = useMemo(() => {
@@ -173,6 +175,7 @@ export function PlanLayerRows({ groups, selectedIds }: PlanLayerRowsProps) {
                   <button
                     type="button"
                     onClick={() => removeImportPart(g.importId!, null, g.importIds)}
+                    {...hintOf(t('floormap.tree.removeSheetHint', 'Tar bort väggar, rum, objekt och zoner som bladet lade in. Golv som sattes på rum du redan hade står kvar. Går att ångra.'))}
                     className={cn(ICON_BTN, 'text-red-700 opacity-0 hover:bg-red-50 hover:text-red-800 group-hover/row:opacity-100')}
                     title={t('floormap.tree.removeSheetHint', 'Tar bort väggar, rum, objekt och zoner som bladet lade in. Golv som sattes på rum du redan hade står kvar. Går att ångra.')}
                     aria-label={t('floormap.tree.removeSheet', 'Ta bort det här bladets bidrag')}
@@ -230,6 +233,7 @@ export function PlanLayerRows({ groups, selectedIds }: PlanLayerRowsProps) {
                       <button
                         type="button"
                         onClick={() => removeImportPart(g.importId!, r.roomId, g.importIds)}
+                        {...hintOf(t('floormap.tree.removeInRoomHint', 'Tar bort det bladet gav {{room}}. Går att ångra.', { room: r.label }))}
                         className={cn(ICON_BTN, 'h-5 w-5 text-red-700 opacity-0 hover:bg-red-50 group-hover/item:opacity-100')}
                         title={t('floormap.tree.removeInRoomHint', 'Tar bort det bladet gav {{room}}. Går att ångra.', { room: r.label })}
                         aria-label={t('floormap.tree.removeInRoom', 'Ta bort det bladet gav {{room}}', { room: r.label })}

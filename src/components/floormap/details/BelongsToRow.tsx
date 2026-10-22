@@ -12,7 +12,7 @@ import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { findNode, homeTree, nodeKeyOf } from '../editor/layersTree/homeTree';
 import { lineageOf, type Crumb } from '../editor/layersTree/lineage';
-import { selectNode, tr } from '../editor/layersTree/treeActions';
+import { tr } from '../editor/layersTree/treeActions';
 import { openTreeAt } from '../editor/layersTree/treeStore';
 
 export function BelongsToRow({ shape, zoneId }: { shape: FloorMapShape; zoneId?: string | null }) {
@@ -28,8 +28,9 @@ export function BelongsToRow({ shape, zoneId }: { shape: FloorMapShape; zoneId?:
     const tree = homeTree(store.shapes, store.currentPlanId, tr);
     const key = crumb.key || (crumb.shapeId ? nodeKeyOf(tree, crumb.shapeId) : null) || '';
     const node = key ? findNode([...tree.rooms, ...(tree.outside ? [tree.outside] : [])], (n) => n.key === key) : null;
+    // The thing stays marked and its details stay open (blind review 22 okt: "Taket" lost the spot);
+    // the tree opens at the crumb's row, outlined, where a click marks it.
     openTreeAt(key, node?.kind === 'room' || node?.kind === 'ceiling' || node?.kind === 'floor' || key.startsWith('p/'));
-    if (node && node.kind !== 'outside') selectNode(node);
   };
 
   return (
@@ -44,7 +45,7 @@ export function BelongsToRow({ shape, zoneId }: { shape: FloorMapShape; zoneId?:
                 type="button"
                 onClick={() => go(c)}
                 className="rounded-sm text-gray-800 underline-offset-2 hover:text-gray-950 hover:underline"
-                title={t('floormap.tree.crumbHint', 'Klicka = markera och visa i Lager')}
+                title={t('floormap.tree.crumbHint', 'Klicka = visa var den sitter i Lager')}
                 data-testid="belongs-to-crumb"
               >
                 {c.label}

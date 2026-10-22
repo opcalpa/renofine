@@ -34,12 +34,17 @@ interface TreeState {
   toggle: (key: string) => void;
   /** Fold everything up except the way to `key` (and `key` itself when it has children to show). */
   reveal: (key: string, openSelf?: boolean) => void;
+  /** What the control under the pointer does, said at the foot of the tree before the click. */
+  hint: string | null;
+  setHint: (hint: string | null) => void;
 }
 
 export const useTreeStore = create<TreeState>((set) => ({
   open: readOpen(),
   expanded: [],
   focus: null,
+  hint: null,
+  setHint: (hint) => set({ hint }),
   setOpen: (open) => {
     writeOpen(open);
     set({ open });
