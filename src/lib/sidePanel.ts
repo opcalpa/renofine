@@ -88,3 +88,44 @@ export function useToastsAtTop(): void {
 }
 
 export const useToastsAtTopActive = () => useToastsAtTopStore((s) => s.count > 0);
+
+/**
+ * How wide the import's review dock is on the left (import-review-dock-one-diff-at-a-time): 0 when
+ * no import question is open. The tool rail and the legend keep clear of it through the CSS
+ * variable `--rf-dock-w`, and the camera frames what a question is about to the right of it.
+ */
+const useDockInsetStore = create<{ px: number }>(() => ({ px: 0 }));
+
+function setDockInset(px: number): void {
+  const w = Math.max(0, Math.round(px));
+  if (useDockInsetStore.getState().px === w) return;
+  useDockInsetStore.setState({ px: w });
+  if (typeof document === 'undefined') return;
+  if (w > 0) document.documentElement.style.setProperty('--rf-dock-w', `${w}px`);
+  else document.documentElement.style.removeProperty('--rf-dock-w');
+}
+
+export const useDockInset = () => useDockInsetStore((s) => s.px);
+export const dockInsetNow = () => useDockInsetStore.getState().px;
+
+/** A ref for the dock's host: its width is the inset while it is mounted, 0 after. */
+export function useDockInsetMeter(): (el: HTMLElement | null) => void {
+  const observer = useRef<ResizeObserver | null>(null);
+  useEffect(() => () => {
+    observer.current?.disconnect();
+    setDockInset(0);
+  }, []);
+  return useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) {
+      setDockInset(0);
+      return;
+    }
+    const measure = () => setDockInset(el.getBoundingClientRect().width);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    observer.current = new ResizeObserver(measure);
+    observer.current.observe(el);
+  }, []);
+}

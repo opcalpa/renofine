@@ -22,7 +22,8 @@ import { useTranslation } from "react-i18next";
 import { ensurePlansForProject } from "./utils/plans";
 import { Loader2 } from "lucide-react";
 import { useOnboarding } from "@/hooks/useOnboarding";
-import { usePanelInsetMeter, useToastsAtTop } from "@/lib/sidePanel";
+import { useDockInsetMeter, usePanelInsetMeter, useToastsAtTop } from "@/lib/sidePanel";
+import { DOCK_HOST_ID } from "./editor/review/ImportDock";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { PhoneViewNotice } from "./editor/PhoneViewNotice";
 
@@ -46,6 +47,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   // The canvas fills the screen to its corner controls: toasts go to the top here.
   useToastsAtTop();
   const panelInsetRef = usePanelInsetMeter();
+  const dockInsetRef = useDockInsetMeter();
   // The phone is for looking at the drawing, never for building it (Carl 2026-10-20):
   // no tools, every panel in read mode, the demo included.
   const isPhone = useIsMobile();
@@ -374,6 +376,16 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
             panel: the drawing keeps its width and place when a panel opens (blind review 22 okt),
             the next click lands where it was aimed, and the camera moves the chosen room out from
             under the panel (useKeepSelectionBesidePanel). */}
+        {/* The import's questions: ONE dock at the left edge, beside the drawing it asks about (import-review-dock-one-diff-at-a-time).
+            Empty, it is zero wide; the rail and the legend keep clear of it through --rf-dock-w. */}
+        {viewMode === 'floor' && (
+          <div
+            id={DOCK_HOST_ID}
+            ref={dockInsetRef}
+            className={`pointer-events-none absolute bottom-0 left-0 z-[46] flex ${isDemo ? 'top-[96px]' : 'top-14'}`}
+          />
+        )}
+
         {viewMode !== 'elevation' && (
           <PanelReadOnlyProvider value={viewOnly}>
             <div
