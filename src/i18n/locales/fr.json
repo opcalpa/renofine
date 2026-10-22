@@ -2487,7 +2487,10 @@
     "paid": "Payé",
     "paused": "En pause",
     "submitted": "Soumis",
-    "planned": "Planifié"
+    "planned": "Planifié",
+    "ordered": "Commandé",
+    "delivered": "Livré",
+    "to_order": "À commander"
   },
   "materials": {
     "acousticTiles": "Dalles acoustiques",

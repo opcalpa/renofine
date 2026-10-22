@@ -483,9 +483,16 @@ export function HomeownerBudgetView({ projectId, currency }: HomeownerBudgetView
             <Wallet className="h-3.5 w-3.5 text-muted-foreground" />
             <p className="text-xs text-muted-foreground">{t("homeownerBudget.availableToSpend", "Kvar att spendera")}</p>
           </div>
-          <p className={`text-lg font-bold ${getDisposableColor()}`}>
-            {formatCurrency(computed.disposableFunds, currency)}
-          </p>
+          {privateBudgetCap > 0 ? (
+            <p className={`text-lg font-bold ${getDisposableColor()}`}>
+              {formatCurrency(computed.disposableFunds, currency)}
+            </p>
+          ) : (
+            // No limit of your own yet: "−134 000 kr" read as being over budget (blind review 22 okt).
+            <p className="text-xs text-muted-foreground" data-testid="homeowner-available-no-cap">
+              {t("homeownerBudget.availableNoCap", "Ange din gräns till vänster, så räknas det ut")}
+            </p>
+          )}
         </div>
       </div>
 

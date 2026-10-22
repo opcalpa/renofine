@@ -844,7 +844,9 @@
     "linkSentTitle": "Check your email",
     "linkSent": "The link in the email to {{email}} signs you in, no password.",
     "linkFailedTitle": "No link sent",
-    "linkFailed": "This address has no account yet. Create one under the Sign Up tab."
+    "linkFailed": "This address has no account yet. Create one under the Sign Up tab.",
+    "accountReason": "What you wanted to do is saved in an account, for example a quote or an invoice. The example cannot be changed. Create a free account and do the same in a project of your own.",
+    "backToExample": "Back"
   },
   "projects": {
     "title": "My Projects",
@@ -2768,7 +2770,10 @@
     "approved": "Approved",
     "billed": "Billed",
     "paid": "Paid",
-    "paused": "Paused"
+    "paused": "Paused",
+    "ordered": "Ordered",
+    "delivered": "Delivered",
+    "to_order": "To order"
   },
   "paymentStatuses": {
     "notPaid": "Not Paid",
@@ -4585,7 +4590,8 @@
     "attachmentOpen": "Open",
     "searchPlaceholder": "Search vendor, amount, invoice no…",
     "noOrdersMatch": "No purchases match your search.",
-    "purchases": "Purchases"
+    "purchases": "Purchases",
+    "unlinkedSpend": "{{amount}} of the purchases is not linked to a row in the material budget and is not counted here."
   },
   "overview": {
     "messagesHeading": "Messages",
@@ -5065,7 +5071,8 @@
     "paidBadge": "Paid",
     "ataShort": "ATA",
     "privateCap": "My private limit",
-    "privateOnly": "Only you see this"
+    "privateOnly": "Only you see this",
+    "availableNoCap": "Set your limit on the left and it is worked out"
   },
   "budgetDashboard": {
     "failedToLoadPayments": "Failed to load payment details",
@@ -11159,5 +11166,10 @@
     "wallIs": "the wall {{mm}} mm",
     "stopSheet": "Skip the rest of the sheet",
     "viewsLeft": "{{count}} views in {{name}} were not laid in. Read the sheet again whenever you like."
+  },
+  "needsAccount": {
+    "title": "The example cannot be changed",
+    "body": "Create a free account and do the same in a project of your own.",
+    "cta": "Create account"
   }
 }
