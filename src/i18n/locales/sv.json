@@ -10213,6 +10213,8 @@
     }
   },
   "planTakeoff": {
+    "kind": "Sort",
+    "points": "El: {{el}} punkter · VVS: {{vvs}} punkter. Vad de kostar räknas i projektets el- och VVS-arbete under Budget, timmar per punkt, när ritningen är sparad i ett projekt.",
     "title": "Mängder för hela planen",
     "open": "Mängder för hela planen",
     "openHint": "Golv, vägg, list och antal uttag och skåp i alla rum, att kopiera in i en offert.",

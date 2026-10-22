@@ -10213,6 +10213,8 @@
     }
   },
   "planTakeoff": {
+    "kind": "Kind",
+    "points": "El: {{el}} points · VVS: {{vvs}} points. What they cost is counted in the project's el and VVS work under Budget, hours per point, once the drawing is saved in a project.",
     "title": "Quantities for the whole plan",
     "open": "Quantities for the whole plan",
     "openHint": "Floor, wall, skirting and the number of outlets and cabinets in every room, to copy into a quote.",

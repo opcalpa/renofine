@@ -15,6 +15,7 @@ import { getAdminDefaults } from '../canvas/constants';
 import { floorMaterialLabel } from '../utils/roomFinish';
 import { useEditorUiStore } from './state/uiStore';
 import { planTakeoff } from './takeoff/planTakeoff';
+import { tradePoints } from '@/lib/pointEstimate';
 
 const OPENING_KEYS = {
   door: ['floormap.opening.door', 'Dörr'],
@@ -45,7 +46,6 @@ export function PlanTakeoffDialog() {
   const setOpen = useEditorUiStore((s) => s.setPlanTakeoffOpen);
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
-  const planName = useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.name);
   const takeoff = useMemo(() => (open ? planTakeoff(shapes, planId, getAdminDefaults().wallHeightMM) : null), [open, shapes, planId]);
 
   // The planner listens to Esc on the window too; the dialog closes on it whichever handler runs first.
@@ -97,10 +97,16 @@ export function PlanTakeoffDialog() {
     if (gone.objects > 0) lines.push({ label: `${t('takeoff.demolition', 'Rivs')}: ${t('takeoff.demolitionObjects', 'skåp, vitvaror och annat')}`, qty: gone.objects, unit: 'st' });
   }
 
+  // El and VVS as the trades count them: points, which the task's estimate prices per point.
+  const counts = (takeoff?.objects ?? []).map((o) => ({ def: o.defId, count: o.count }));
+  const elPoints = tradePoints(counts, 'electrical').points;
+  const vvsPoints = tradePoints(counts, 'plumbing').points;
+
   const unitLabel = (u: Unit) => (u === 'st' ? t('takeoff.pcs', 'st') : u);
 
   const copy = () => {
-    const head = [planName?.trim() || t('planTakeoff.title', 'Mängder för hela planen'), t('planTakeoff.qty', 'Antal'), t('planTakeoff.unit', 'Enhet')].join('\t');
+    // Column names first (blind review 22 okt: the plan's name sat where "Sort" belongs).
+    const head = [t('planTakeoff.kind', 'Sort'), t('planTakeoff.qty', 'Antal'), t('planTakeoff.unit', 'Enhet')].join('\t');
     const rows = lines.map((l) => `${l.sub ? '  ' : ''}${l.label}\t${fmt(l.qty, l.unit)}\t${unitLabel(l.unit)}`);
     navigator.clipboard.writeText([head, ...rows].join('\n')).then(
       () => toast.success(t('planTakeoff.copied', 'Mängderna är kopierade. Klistra in dem i offerten eller ett kalkylark.')),
@@ -132,6 +138,15 @@ export function PlanTakeoffDialog() {
                 </div>
               ))}
             </dl>
+            {(elPoints > 0 || vvsPoints > 0) && (
+              <p className="rounded-md bg-gray-50 px-2.5 py-2 text-[12px] leading-snug text-gray-700" data-testid="plan-takeoff-points">
+                {t('planTakeoff.points', {
+                  el: elPoints,
+                  vvs: vvsPoints,
+                  defaultValue: 'El: {{el}} punkter · VVS: {{vvs}} punkter. Vad de kostar räknas i projektets el- och VVS-arbete under Budget, timmar per punkt, när ritningen är sparad i ett projekt.',
+                })}
+              </p>
+            )}
             <button
               type="button"
               onClick={copy}

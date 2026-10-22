@@ -81,7 +81,7 @@ test('mängder: rummets väggyta och list visas, räknas om och kopieras', async
   await expect(page.getByTestId('plan-takeoff-lines')).toContainText(/Underskåp\s*2 st/);
   await expect(page.getByTestId('plan-takeoff-lines')).toContainText('Golvlist');
   await page.getByTestId('plan-takeoff-copy').click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\tAntal\tEnhet\nGolv\t[\d,]+\tm²\n[\s\S]*Underskåp\t2\tst/);
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Sort\tAntal\tEnhet\nGolv\t[\d,]+\tm²\n[\s\S]*Underskåp\t2\tst/);
   await page.keyboard.press('Escape');
   await expect(whole).toBeHidden();
 
