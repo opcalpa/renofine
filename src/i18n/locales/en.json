@@ -8909,14 +8909,15 @@
   },
   "roomDeleteDialog": {
     "title": "Delete {{label}}?",
-    "description": "The room may have saved data (tasks, budget, objects). What do you want to delete?",
+    "description": "The room may have saved tasks, budget and objects.",
     "nRooms": "{{count}} rooms",
-    "optionBoth": "Delete the drawing + the room",
-    "optionBothHint": "The room and all its saved data are removed permanently.",
+    "optionBoth": "Delete",
+    "optionBothHint": "The drawing and the room with everything saved. Undo brings back only the drawing.",
+    "optionBothHintDemo": "The drawing and the room. Undo brings it all back.",
     "optionDrawingOnly": "Delete only the drawing",
-    "optionDrawingOnlyHint": "The room stays in the room list with all its data.",
+    "optionDrawingOnlyHint": "The room stays in the room list. Undo brings it all back.",
     "deletedBoth": "Room and drawing deleted",
-    "deletedDrawing": "Drawing deleted – the room stays in the list",
+    "deletedDrawing": "The drawing is deleted. The room stays in the list.",
     "couldNotDelete": "Could not delete the room"
   },
   "payments": {

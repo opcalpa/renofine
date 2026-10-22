@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
 import { BLANK_SHEET_SHARE, blankSheet, gridLines, gridSteps, planIsEmpty, sheetBounds, SHEET_MARGIN_MM, unionOf } from '@/components/floormap/editor/render/boardGeometry';
 import { leftovers, selectAllIds, shouldAskClearAll } from '@/components/floormap/editor/clearPlan';
+import { washRoomColor } from '@/components/floormap/editor/render/roomTone';
+import { ROOM_WASH } from '@/components/floormap/editor/render/surfaceTokens';
 
 const PPM = 0.1; // world units per mm
 const P = 'plan-1';
@@ -111,4 +113,29 @@ test('an empty plan has a blank sheet in the middle of the view, that grows with
   assert.deepEqual([grown.minX, grown.maxX], [0, 1000]);
   assert.equal(grown.maxY, s.maxY);
   assert.equal(unionOf(null, s), s);
+});
+
+test('a room colour becomes a pale wash of the same hue', () => {
+  const hsl = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    const d = max - min;
+    const s = d === 0 ? 0 : l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    const h = d === 0 ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: h * 60, s, l };
+  };
+  for (const vivid of ['#60a5fa', '#a78bfa', '#fbbf24', '#34d399']) {
+    const washed = washRoomColor(vivid)!;
+    const a = hsl(vivid);
+    const b = hsl(washed);
+    assert.ok(Math.abs(a.h - b.h) < 6, `${vivid} keeps its hue (${washed})`);
+    assert.ok(b.s <= ROOM_WASH.maxSaturation + 0.02, `${vivid} is calmed (${washed})`);
+    assert.ok(b.l >= ROOM_WASH.minLightness - 0.01 && b.l <= ROOM_WASH.maxLightness + 0.01, `${vivid} is light (${washed})`);
+  }
+  // Alpha stays, unknown formats pass through, nothing stays nothing.
+  assert.match(washRoomColor('rgba(96, 165, 250, 0.10)')!, /^rgba\(\d+, \d+, \d+, 0\.1\)$/);
+  assert.equal(washRoomColor('hsl(10 50% 50%)'), 'hsl(10 50% 50%)');
+  assert.equal(washRoomColor(null), null);
 });

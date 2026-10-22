@@ -4,7 +4,7 @@
  *
  *  8. What you hide, group or style is still there after a reload. The save
  *     listed 44 of the shape's 68 fields by hand; `hidden` was lost (seen live).
- *  12. Deleting a room with "Ta bort ritningen + rummet" leaves the objects that
+ *  12. Deleting a room with "Ta bort" (the drawing and the room) leaves the objects that
  *     stood in it, and a Cmd+Z after it still saves. The foreign key used to
  *     cascade (the outlet went with the room) and the restored room carried a
  *     dead room id the database refused on every autosave.
@@ -132,7 +132,7 @@ test('8 + 12: a room with a hidden sofa, a group and styled text saves whole; de
   await page.getByTestId('tool-select').click();
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), room.id);
   await page.keyboard.press('Delete');
-  await page.getByRole('button', { name: /Ta bort ritningen \+ rummet/ }).click();
+  await page.getByTestId('room-delete-both').click();
   await expect(page.getByText('Rummet och ritningen togs bort')).toBeVisible();
   await waitSaved(page);
   await page.keyboard.press('Meta+z');

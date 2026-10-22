@@ -5,6 +5,7 @@
  * and the rooms it covers. Hidden with Teckenförklaring under Golv in Visning. Shown in LegendDock.
  */
 
+import { washRoomColor } from './render/roomTone';
 import i18n from '@/i18n/config';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +21,7 @@ const RowSwatch = ({ row }: { row: FloorLegendRow }) => {
   const piece = floorPatternFor(row.look.pattern, row.material);
   const url = piece ? floorSwatchUrl(piece, null) : null;
   return (
-    <span className="relative mt-px inline-block h-5 w-8 shrink-0 overflow-hidden rounded-[3px] border border-black/20" style={{ backgroundColor: row.look.fill ?? row.tint ?? '#f3f4f6' }}>
+    <span className="relative mt-px inline-block h-5 w-8 shrink-0 overflow-hidden rounded-[3px] border border-black/20" style={{ backgroundColor: row.look.fill ?? washRoomColor(row.tint) ?? '#f3f4f6' }}>
       {url && (
         <span
           className="absolute inset-0"

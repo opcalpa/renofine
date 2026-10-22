@@ -11,6 +11,16 @@ export interface SurfaceTokens {
   gridInk: string;
 }
 
+/**
+ * The wash a room's colour gets on the sheet (roomTone.ts): the hue stays, the
+ * saturation is capped and the tone lifted to a pale wash.
+ */
+export const ROOM_WASH = {
+  maxSaturation: 0.42,
+  minLightness: 0.885,
+  maxLightness: 0.94,
+} as const;
+
 const FALLBACK: SurfaceTokens = {
   board: '#ECE9E2',
   sheet: '#FFFFFF',

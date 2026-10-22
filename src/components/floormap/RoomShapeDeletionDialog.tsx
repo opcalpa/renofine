@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Trash2, PencilRuler, Loader2 } from "lucide-react";
@@ -35,6 +35,7 @@ export function RoomShapeDeletionDialog({ onRoomsChanged }: RoomShapeDeletionDia
   const setPending = useFloorMapStore((s) => s.setPendingRoomShapeDeletion);
   const [names, setNames] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!pending) {
@@ -89,7 +90,7 @@ export function RoomShapeDeletionDialog({ onRoomsChanged }: RoomShapeDeletionDia
 
   const handleDrawingOnly = () => {
     removeShapes();
-    toast.success(t("roomDeleteDialog.deletedDrawing", "Ritningen togs bort – rummet finns kvar i listan"));
+    toast.success(t("roomDeleteDialog.deletedDrawing", "Ritningen är borttagen. Rummet står kvar i listan."));
     setPending(null);
   };
 
@@ -100,14 +101,18 @@ export function RoomShapeDeletionDialog({ onRoomsChanged }: RoomShapeDeletionDia
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o && !busy) setPending(null); }}>
-      <DialogContent size="md">
+      <DialogContent
+        size="md"
+        // Enter never deletes: the quiet way out has the focus (as in "Ta bort allt på planen?").
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          cancelRef.current?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t("roomDeleteDialog.title", "Ta bort {{label}}?", { label })}</DialogTitle>
           <DialogDescription>
-            {t(
-              "roomDeleteDialog.description",
-              "Rummet kan ha sparade uppgifter (arbeten, budget, objekt). Vad vill du ta bort?",
-            )}
+            {t("roomDeleteDialog.description", "Rummet kan ha sparade arbeten, budget och objekt.")}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2 pt-2">
@@ -116,14 +121,18 @@ export function RoomShapeDeletionDialog({ onRoomsChanged }: RoomShapeDeletionDia
             className="h-auto justify-start gap-3 py-3 text-left"
             disabled={busy}
             onClick={handleBoth}
+            data-testid="room-delete-both"
           >
             {busy ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : <Trash2 className="h-4 w-4 shrink-0" />}
             <span className="flex min-w-0 flex-col whitespace-normal">
               <span className="font-medium">
-                {t("roomDeleteDialog.optionBoth", "Ta bort ritningen + rummet")}
+                {t("roomDeleteDialog.optionBoth", "Ta bort")}
               </span>
               <span className="text-xs opacity-90">
-                {t("roomDeleteDialog.optionBothHint", "Rummet och all sparad data tas bort permanent.")}
+                {/* Said as it is: in a project the room row leaves the database, and Ångra brings back only the drawing. */}
+                {writesToProject()
+                  ? t("roomDeleteDialog.optionBothHint", "Ritningen och rummet med allt sparat. Ångra tar bara tillbaka ritningen.")
+                  : t("roomDeleteDialog.optionBothHintDemo", "Ritningen och rummet. Ångra tar tillbaka allt.")}
               </span>
             </span>
           </Button>
@@ -132,6 +141,7 @@ export function RoomShapeDeletionDialog({ onRoomsChanged }: RoomShapeDeletionDia
             className="h-auto justify-start gap-3 py-3 text-left"
             disabled={busy}
             onClick={handleDrawingOnly}
+            data-testid="room-delete-drawing-only"
           >
             <PencilRuler className="h-4 w-4 shrink-0" />
             <span className="flex min-w-0 flex-col whitespace-normal">
@@ -139,11 +149,11 @@ export function RoomShapeDeletionDialog({ onRoomsChanged }: RoomShapeDeletionDia
                 {t("roomDeleteDialog.optionDrawingOnly", "Ta bort bara ritningen")}
               </span>
               <span className="text-xs text-muted-foreground">
-                {t("roomDeleteDialog.optionDrawingOnlyHint", "Rummet blir kvar i rumslistan med all data.")}
+                {t("roomDeleteDialog.optionDrawingOnlyHint", "Rummet står kvar i rumslistan. Ångra tar tillbaka allt.")}
               </span>
             </span>
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={() => setPending(null)}>
+          <Button ref={cancelRef} variant="ghost" disabled={busy} onClick={() => setPending(null)}>
             {t("common.cancel", "Avbryt")}
           </Button>
         </div>

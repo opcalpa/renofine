@@ -8909,14 +8909,15 @@
   },
   "roomDeleteDialog": {
     "title": "Ta bort {{label}}?",
-    "description": "Rummet kan ha sparade uppgifter (arbeten, budget, objekt). Vad vill du ta bort?",
+    "description": "Rummet kan ha sparade arbeten, budget och objekt.",
     "nRooms": "{{count}} rum",
-    "optionBoth": "Ta bort ritningen + rummet",
-    "optionBothHint": "Rummet och all sparad data tas bort permanent.",
+    "optionBoth": "Ta bort",
+    "optionBothHint": "Ritningen och rummet med allt sparat. Ångra tar bara tillbaka ritningen.",
+    "optionBothHintDemo": "Ritningen och rummet. Ångra tar tillbaka allt.",
     "optionDrawingOnly": "Ta bort bara ritningen",
-    "optionDrawingOnlyHint": "Rummet blir kvar i rumslistan med all data.",
+    "optionDrawingOnlyHint": "Rummet står kvar i rumslistan. Ångra tar tillbaka allt.",
     "deletedBoth": "Rummet och ritningen togs bort",
-    "deletedDrawing": "Ritningen togs bort – rummet finns kvar i listan",
+    "deletedDrawing": "Ritningen är borttagen. Rummet står kvar i listan.",
     "couldNotDelete": "Kunde inte ta bort rummet"
   },
   "payments": {
