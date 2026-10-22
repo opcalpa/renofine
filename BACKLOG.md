@@ -442,6 +442,50 @@ e2e: dölj ett skåp, Cmd+A, Delete ⇒ frågan nämner det dolda; ja ⇒ Lager 
 **KLART 22 okt (våg 7, D1, mergad):** se `canvas-surface-design-review-2026-10-22` (frågan vid Delete, "dold" i Lager, underlagets Ta bort, kategorier slås på när planen blir tom).
 
 ---
+id: planner-regression-round-5-2026-10-22
+status: todo
+priority: P1
+tags: [floorplanner, regression, kvalitet, pelare-basal]
+created: 2026-10-22
+---
+## Regressionsvarv 5 (22 okt 13:30, Cowork mot renofine.com): 15 av 17 steg, ingen blockerare
+
+Manuset `Planerartest-2026-10-14/uppdrag-5.md`, rapporten `rapport-cowork-5.md` (inga bilder: verktyget kan inte spara dem).
+Version live 12:29 (index-BwGK44Yl.js), svenskt gränssnitt, Carls konto, projektet "Cowork-test – varv 5" (tre planer kvar
+att titta på). **Varv 4 → varv 5: 9/17 → 15/17.** Ej ✅: steg 6 (F504) och 15 (F413). Steg 11 (Ångra ×10, BLOCKERAR i varv 4)
+gick rent. Borta ur varv 4: F401, F402, F404, F407–F412, F414 (0 får besked). Kvar: F406, F413, F416, F417. Ej testat: F403,
+F405, F415, F418–F423 (import). 13 nya fynd: 0 BLOCKERAR, 3 FEL, 8 SLOPP, 2 OSÄKER.
+**Inte körda (verktyget, inte appen):** Del C och D1 (filväljaren går inte att styra från Coworks inbyggda webbläsare), D4
+delvis, D5, D6 priser (hemägarkonto), D7 gästen, Del B delvis. Import och mapp måste köras av Code (Playwright `setInputFiles`)
+eller av Carl.
+**Fixa i ordning (arbetshästen), med motbevisförsök gjorda av Code 22 okt em:**
+1. **F504 FEL:** underskåp mot hörnet får 5 mm glapp (Avstånd "höger 5 mm" på en vägg om 2 200, kedjan i väggvyn slutar på 5).
+   Facit 0. Ej motbevisat.
+2. **F413 kvar (SLOPP):** Cmd+C/Cmd+V på två rum lägger kopian exakt ovanpå originalet. Golvytan dubblas inte längre
+   (`import-overlapping-rooms-and-area`, mergad lokalt 22 em: delat golv räknas en gång och Se över ritningen visar paret),
+   men klistra ska förskjuta som Cmd+D.
+3. **F511 att pröva före bygge:** Delete på ett enskilt rum tog bort det med toast "Rum 1 borttaget · Ångra", utan dialog. Facit
+   (D10) väntade dialogen "Ta bort" med Avbryt i fokus. Dialogen visas i koden bara för ett rum kopplat till en rumspost
+   (`shape.delete` frågar "ritning + rum, eller bara ritning?"); ett rum utan post får toasten (`deleteWithUndo`). Pröva om
+   Coworks "Rum 1" saknade post; i så fall är facit fel, inte appen.
+4. **F509 troligen verktyget:** toastens Ångra "gör ingenting" i tre toaster. Code prövade "N borttagna" i Playwright (rum ritat,
+   Delete, klick på toastens Ångra): alla 5 former tillbaka. Knappen kräver att dess eget steg är senast (`latestStep() ===
+   step`), vilket är meningen. Coworks syntetiska klick på sonner-toaster gick även fel i F506. Gör inget förrän Carl ser det själv.
+5. **SLOPP:** F505 väggverktyget kvar efter Esc (dörr/fönster släpper) · F506 toasten "Tillagt i rummets objektlista" står >15 s
+   över Detaljer · F507 "Ny plan skapad! "X" has been created and is now active" på blandat språk · F512 väggpanelen för en vägg
+   utanför rum visar "UTSIDA" två gånger · F513 rummets "Kopiera mängderna" ger två kolumner (antal och enhet ihop), hela
+   planens ger tre (rätt) · F501 Skapa med Renaida förstår inte ett angivet projektnamn · F502 Renaidas förslagschips på engelska
+   · F503 "Tillhör adress" blir projektets namn, platshållaren säger kök i ett badrumsprojekt.
+6. **OSÄKER:** F508 sidan skrev till urklipp vid vanliga klick (kan vara verktygets syntetiska klick) · F510 ändringsmolnet runt
+   en flyttad vägg och en ny dörr blev ett moln i stället för två (kanske avsiktlig sammanslagning när de ligger nära).
+7. **Kvar ur varv 4:** F406 samma vägg med tre längder (2 200 / 2 350 / 2 500) utan etikett inv./utv. · F416 toppraden krockar
+   vid ~800 px · F417 dörrbågen ritas över väggens mått.
+**Önskningar:** laddningsskelettet liknar översiktssidan, inte en ritning; Avstånd i Detaljer bör säga vilken vägg vänster/höger
+mäts mot.
+👤 Ritverktyget klarar nu 15 av 17 vardagsmoment utan fel, mot 9 i morse. Det som återstår är ett 5 mm-glapp i hörnet och att
+inklistrade rum hamnar ovanpå originalet.
+
+---
 id: planner-regression-round-4-2026-10-22
 status: partial
 priority: P1
