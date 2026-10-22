@@ -4490,7 +4490,8 @@
     "yourRooms": "Projektets rum",
     "commonRooms": "Vanliga rum",
     "keepName": "Behåll \"{{name}}\"",
-    "skip": "Hoppa över"
+    "skip": "Hoppa över",
+    "suggestion": "Förslag: {{name}}"
   },
   "roomPresets": {
     "kitchen": "Kök",

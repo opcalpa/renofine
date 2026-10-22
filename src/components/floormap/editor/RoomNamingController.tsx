@@ -16,6 +16,7 @@ import { NameRoomDialog } from '../NameRoomDialog';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute } from './core/commands';
+import { forgetRoomToName, joinStepThatAdded, latestStepAdded, mayAskRoomName, redo, undo } from './core/executor';
 import {
   clearDrawnRoomRow,
   insertRoomRow,
@@ -64,9 +65,6 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
   const lastSyncedKeys = useRef(new Map<string, string>());
   /** Linked rooms seen on a plan: one that vanishes from its loaded plan was deleted, and its drawn measures go. */
   const seenOnPlan = useRef(new Map<string, string>());
-  // Each room is asked once. Undo brings back a room still marked as needing
-  // a name, and asking again made the dialog loop (Cowork F210).
-  const asked = useRef(new Set<string>());
 
   const namingShape = namingShapeId ? shapes.find((s) => s.id === namingShapeId) ?? null : null;
   const namingSide = namingShape ? sideAwayFrom(namingShape) : 'right';
@@ -81,7 +79,10 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
         (s.planId === currentPlanId || !s.planId) &&
         s.metadata?.needsNaming &&
         !s.metadata?.detached &&
-        !asked.current.has(s.id)
+        // Each room is asked once, right after the step that drew it. Ångra/Gör om
+        // never ask (Cowork F210, Code F410), nor does a look at the wall view that
+        // remounts this controller: the executor keeps the list, not this component.
+        mayAskRoomName(s.id)
     );
     if (!candidate) return;
     const timer = setTimeout(() => {
@@ -89,8 +90,8 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       const fresh = useFloorMapStore
         .getState()
         .shapes.find((s) => s.id === candidate.id && s.metadata?.needsNaming && !s.metadata?.detached);
-      if (!fresh) return;
-      asked.current.add(fresh.id);
+      if (!fresh || !mayAskRoomName(fresh.id)) return;
+      forgetRoomToName(fresh.id);
       setNamingShapeId(fresh.id);
     }, NAMING_STABILITY_MS);
     return () => clearTimeout(timer);
@@ -137,13 +138,23 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
     return () => clearTimeout(timer);
   }, [dirtyCounter, isReadOnly]);
 
+  /**
+   * The answer joins the step that drew the room while that step is still the
+   * latest, so one Ångra takes room and name together (F412). Reads the shape
+   * fresh: the answer may come after an await, and a stale copy would undo
+   * whatever changed in between.
+   */
   const clearNeedsNaming = (shape: FloorMapShape, extra: Partial<FloorMapShape> = {}) => {
-    execute('shape.update', {
-      id: shape.id,
-      updates: {
-        ...extra,
-        metadata: { ...shape.metadata, ...(extra.metadata ?? {}), needsNaming: undefined },
-      },
+    joinStepThatAdded(shape.id, () => {
+      const current = useFloorMapStore.getState().shapes.find((s) => s.id === shape.id);
+      if (!current) return;
+      execute('shape.update', {
+        id: current.id,
+        updates: {
+          ...extra,
+          metadata: { ...current.metadata, ...(extra.metadata ?? {}), needsNaming: undefined },
+        },
+      });
     });
   };
 
@@ -186,10 +197,16 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
     }
   };
 
+  /**
+   * Closing changes nothing she can see, so it is never a step of its own: the
+   * flag goes with the step that drew the room, or stays (it asks nothing now).
+   * A step of its own took one Ångra that did nothing visible (F412) and
+   * emptied Gör om (F410).
+   */
   const handleCancel = () => {
     const shape = namingShape;
     setNamingShapeId(null);
-    if (shape?.metadata?.needsNaming) clearNeedsNaming(shape);
+    if (shape?.metadata?.needsNaming && latestStepAdded(shape.id)) clearNeedsNaming(shape);
   };
 
   return (
@@ -205,6 +222,11 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       defaultName={namingShape?.name ?? ''}
       projectRooms={projectRooms}
       suggestedType={suggestedType}
+      onHistoryKey={(isRedo) => {
+        handleCancel();
+        if (isRedo) redo();
+        else undo();
+      }}
     />
   );
 };

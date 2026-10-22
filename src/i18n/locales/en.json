@@ -2135,7 +2135,8 @@
     "yourRooms": "Project rooms",
     "commonRooms": "Common rooms",
     "keepName": "Keep \"{{name}}\"",
-    "skip": "Skip"
+    "skip": "Skip",
+    "suggestion": "Suggestion: {{name}}"
   },
   "roomPresets": {
     "kitchen": "Kitchen",

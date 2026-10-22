@@ -37,7 +37,7 @@ test('typing a project room’s own name links to it, no twin', async ({ page })
   await expect.poll(() => roomIdOfNewest(page)).not.toBeNull();
 });
 
-test('the one room not yet on the plan comes preselected', async ({ page }) => {
+test('the one room not yet on the plan is offered, not chosen for her (F115, F411)', async ({ page }) => {
   await openDemoPlanner(page);
   // Take Kök off the plan (drawing only): it becomes the project's one unplaced room.
   await page.evaluate(() => {
@@ -51,5 +51,7 @@ test('the one room not yet on the plan comes preselected', async ({ page }) => {
   await drawLoop(page, 920, 120, 1150, 400);
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible({ timeout: 5000 });
-  await expect(dialog.getByRole('textbox')).toHaveValue(/kök/i);
+  // Offered as the field's hint, never as a value Enter would save (Code varv 4, F411).
+  await expect(dialog.getByRole('textbox')).toHaveValue('');
+  await expect(dialog.getByRole('textbox')).toHaveAttribute('placeholder', /kök/i);
 });

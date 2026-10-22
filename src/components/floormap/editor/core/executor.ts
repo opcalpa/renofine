@@ -231,7 +231,32 @@ export function commit(label: string, patches: Patch[]): Patch[] {
   return patches;
 }
 
+/**
+ * Rooms a step the user just took brought into being and that still want a
+ * name. Only these are asked about: a room that comes back by Ångra or Gör om
+ * was asked about when it was drawn, and asking again stole the redo keys and
+ * emptied the redo stack (Code varv 4, F410). Undo and redo forget them all.
+ */
+const roomsToName = new Set<string>();
+
+function noteRoomsToName(patches: Patch[]) {
+  for (const p of patches) {
+    if (p.op === 'add' && p.shape.type === 'room' && p.shape.metadata?.needsNaming) roomsToName.add(p.shape.id);
+  }
+}
+
+/** Whether the naming card may ask about this room now (drawn by the latest steps, not brought back by Ångra). */
+export function mayAskRoomName(id: string): boolean {
+  return roomsToName.has(id);
+}
+
+/** The card asked (or the room needs no asking): never again for this room. */
+export function forgetRoomToName(id: string): void {
+  roomsToName.delete(id);
+}
+
 function pushEntry(entry: HistoryEntry) {
+  noteRoomsToName(entry.patches);
   state.fresh = entry;
   state.undoStack.push(entry);
   if (state.undoStack.length > HISTORY_LIMIT) state.undoStack.shift();
@@ -296,6 +321,40 @@ export function attachEffect(effect: HistoryEffect): boolean {
 }
 
 /**
+ * Run `fn` as part of the step that added `shapeId`, when that step is still
+ * the latest: the answer to the naming card belongs to the gesture that drew
+ * the room, so one Ångra takes the room and its name together (F412), and
+ * answering never empties Gör om. Otherwise `fn` makes its own step.
+ * Returns whether it joined.
+ */
+/** Whether the latest step on the undo stack is the one that added this shape. */
+export function latestStepAdded(shapeId: string): boolean {
+  const top = state.undoStack[state.undoStack.length - 1];
+  return !state.pending && !!top && top.patches.some((p) => p.op === 'add' && p.shape.id === shapeId);
+}
+
+export function joinStepThatAdded(shapeId: string, fn: () => void): boolean {
+  const top = state.undoStack[state.undoStack.length - 1];
+  if (!latestStepAdded(shapeId)) {
+    fn();
+    return false;
+  }
+  const redoStack = state.redoStack;
+  state.pending = { label: top.label, patches: top.patches, effects: top.effects };
+  try {
+    fn();
+  } finally {
+    // commit() pushed straight into the step's own patch list.
+    top.effects = state.pending?.effects;
+    state.pending = null;
+    state.fresh = top;
+    state.redoStack = redoStack;
+    syncUiFlags();
+  }
+  return true;
+}
+
+/**
  * Undo/redo clear the selection — except what the open details panel shows
  * (the object, wall or room, or every shape in the panel for several), if it still exists: Cmd+Z after typing a width must show the
  * old width in the panel, not close it. A selection the step only changed
@@ -327,6 +386,7 @@ function keepDetailsSelection(entry: HistoryEntry): void {
 export function undo(): HistoryEntry | null {
   const entry = state.undoStack.pop();
   if (!entry) return null;
+  roomsToName.clear();
   setShapes(applyPatches(getShapes(), invertPatches(entry.patches)));
   entry.effects?.slice().reverse().forEach((e) => e.undo());
   state.fresh = null;
@@ -340,6 +400,7 @@ export function undo(): HistoryEntry | null {
 export function redo(): HistoryEntry | null {
   const entry = state.redoStack.pop();
   if (!entry) return null;
+  roomsToName.clear();
   setShapes(applyPatches(getShapes(), entry.patches));
   entry.effects?.forEach((e) => e.redo());
   state.fresh = null;
@@ -376,5 +437,6 @@ export function resetHistory() {
   state.redoStack = [];
   state.pending = null;
   state.fresh = null;
+  roomsToName.clear();
   syncUiFlags();
 }

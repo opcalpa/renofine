@@ -18,6 +18,7 @@ import { FloorMapShape } from '../../types';
 import { saveShapesForPlan } from '../../utils/plans';
 import { useEditorUiStore } from '../state/uiStore';
 import { flushShapesWithKeepalive } from './keepaliveFlush';
+import { canRedo } from '../core/executor';
 
 /**
  * The store can hold another plan's shapes for a moment around a plan switch.
@@ -26,6 +27,16 @@ import { flushShapesWithKeepalive } from './keepaliveFlush';
  * otherwise a switch moves the old plan's drawing into the new one.
  */
 const ofPlan = (shapes: FloorMapShape[], planId: string) => shapes.filter((s) => !s.planId || s.planId === planId);
+
+/**
+ * A plan Ångra has emptied while Gör om still holds the drawing is not saved
+ * as empty: one slip of the keys after Ångra ×10 used to store a blank plan
+ * over the real one (Code varv 4, F410). The database keeps the last drawing
+ * until she draws something new (then empty is what she meant) or Gör om.
+ */
+export function holdEmptyAfterUndo(planShapes: FloorMapShape[], redoAvailable: boolean): boolean {
+  return redoAvailable && planShapes.length === 0;
+}
 
 const AUTOSAVE_DEBOUNCE_MS = 2500;
 /** A refused save is tried again on its own, not only at the next edit. */
@@ -111,7 +122,14 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
     if (useEditorUiStore.getState().saveState !== 'failed') useEditorUiStore.getState().setSaveState('pending');
     const generation = planGenerationRef.current;
     const timer = setTimeout(() => {
-      if (generation === planGenerationRef.current) void save();
+      if (generation !== planGenerationRef.current) return;
+      const { currentPlanId, shapes } = useFloorMapStore.getState();
+      if (currentPlanId && holdEmptyAfterUndo(ofPlan(shapes, currentPlanId), canRedo())) {
+        pendingRef.current = false;
+        useEditorUiStore.getState().setSaveState('saved');
+        return;
+      }
+      void save();
     }, dirtyUrgent ? 0 : AUTOSAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [dirtyCounter, dirtyUrgent, enabled, save]);
@@ -132,7 +150,10 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
   // Leaving the editor inside the debounce window (another tab in the app).
   useEffect(
     () => () => {
-      if (pendingRef.current) void save();
+      if (!pendingRef.current) return;
+      const { currentPlanId, shapes } = useFloorMapStore.getState();
+      if (currentPlanId && holdEmptyAfterUndo(ofPlan(shapes, currentPlanId), canRedo())) return;
+      void save();
     },
     [save]
   );
@@ -161,6 +182,7 @@ export function useAutosave({ enabled, onFailure }: AutosaveOptions): () => Prom
       const counter = useEditorUiStore.getState().dirtyCounter;
       const token = accessTokenRef.current;
       if (!currentPlanId || !token || flushedAt === counter) return;
+      if (holdEmptyAfterUndo(ofPlan(shapes, currentPlanId), canRedo())) return;
       flushedAt = counter;
       flushShapesWithKeepalive({
         planId: currentPlanId,
