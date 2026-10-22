@@ -2768,7 +2768,42 @@
     "wallPlus": {
       "hint": "Rita vidare härifrån"
     },
+    "emptyPlan": {
+      "title": "Rita ett rum, eller släpp en ritning här",
+      "viewer": "Inget är ritat på den här planen än.",
+      "drawRoom": "Rita ett rum",
+      "upload": "Ladda upp en ritning",
+      "hint": "PDF eller bild. Du får se vad den innehåller innan något läggs in."
+    },
+    "clearPlan": {
+      "title": "Ta bort allt på planen, även det som inte syns?",
+      "titleAll": "Ta bort allt på planen?",
+      "rowVisible_one": "{{count}} sak du ser på planen",
+      "rowVisible_other": "{{count}} saker du ser på planen",
+      "rowHidden_one": "{{count}} dold: {{names}}",
+      "rowHidden_other": "{{count}} dolda: {{names}}",
+      "rowDrawings_one": "{{count}} ritning under planen: {{names}}",
+      "rowDrawings_other": "{{count}} ritningar under planen: {{names}}",
+      "rowLocked_one": "{{count}} låst: {{names}}",
+      "rowLocked_other": "{{count}} låsta: {{names}}",
+      "more": "+ {{count}} till",
+      "all": "Ta bort allt",
+      "allHint": "Planen blir tom. Ångra tar tillbaka allt.",
+      "allHintRooms": "Planen blir tom. Rummen står kvar i rumslistan. Ångra tar tillbaka allt.",
+      "onlyVisible": "Bara det du ser",
+      "onlyVisibleHint": "Det dolda ligger kvar och syns i Lager.",
+      "step": "Ta bort allt",
+      "done": "Planen är tom"
+    },
     "layers": {
+      "groupHidden": "dold",
+      "someHidden_one": "{{count}} dold",
+      "someHidden_other": "{{count}} dolda",
+      "itemHidden": "dold",
+      "removeDrawing": "Ta bort ritningen",
+      "removeDrawingHint": "Tar bort ritningen under planen. Det du ritat ligger kvar.",
+      "removeDrawingStep": "Ta bort ritningen",
+      "drawingRemoved": "Ritningen under planen är borttagen",
       "title": "Lager",
       "drawing": "Ritning",
       "text": "Text",
@@ -8874,14 +8909,15 @@
   },
   "roomDeleteDialog": {
     "title": "Ta bort {{label}}?",
-    "description": "Rummet kan ha sparade uppgifter (arbeten, budget, objekt). Vad vill du ta bort?",
+    "description": "Rummet kan ha sparade arbeten, budget och objekt.",
     "nRooms": "{{count}} rum",
-    "optionBoth": "Ta bort ritningen + rummet",
-    "optionBothHint": "Rummet och all sparad data tas bort permanent.",
+    "optionBoth": "Ta bort",
+    "optionBothHint": "Ritningen och rummet med allt sparat. Ångra tar bara tillbaka ritningen.",
+    "optionBothHintDemo": "Ritningen och rummet. Ångra tar tillbaka allt.",
     "optionDrawingOnly": "Ta bort bara ritningen",
-    "optionDrawingOnlyHint": "Rummet blir kvar i rumslistan med all data.",
+    "optionDrawingOnlyHint": "Rummet står kvar i rumslistan. Ångra tar tillbaka allt.",
     "deletedBoth": "Rummet och ritningen togs bort",
-    "deletedDrawing": "Ritningen togs bort – rummet finns kvar i listan",
+    "deletedDrawing": "Ritningen är borttagen. Rummet står kvar i listan.",
     "couldNotDelete": "Kunde inte ta bort rummet"
   },
   "payments": {

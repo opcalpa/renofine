@@ -21,7 +21,10 @@ import {
   enrichShapesWithRoomData,
   enrichStoreShapesWithRoomData,
 } from '../utils/roomSurfaceSync';
-import Grid from '../canvas/Grid';
+import { BoardLayer } from './render/BoardLayer';
+import { useBoardSheet } from './render/useBoardSheet';
+import { EmptyPlanInvite } from './EmptyPlanInvite';
+import { ClearPlanDialog } from './ClearPlanDialog';
 import { calculateFitToContent } from '../canvas/utils/fitToContent';
 import { EditorHud } from './EditorHud';
 import { FloatingSelectionToolbar } from './FloatingSelectionToolbar';
@@ -181,6 +184,15 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     setSize({ width: el.clientWidth, height: el.clientHeight });
     return () => observer.disconnect();
   }, []);
+
+  const sheet = useBoardSheet({
+    shapes,
+    planId: currentPlanId,
+    view: viewState,
+    size,
+    worldPerMm: scaleSettings.pixelsPerMm || 0.1,
+    isReadOnly,
+  });
 
   const isDemoRef = useRef(isDemo);
   isDemoRef.current = isDemo;
@@ -681,7 +693,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full touch-none bg-muted/30"
+      className="relative w-full h-full touch-none bg-[color:var(--rf-board)]"
       data-testid="editor-v2-canvas"
       data-view-only={isReadOnly ? 'true' : undefined}
       onContextMenu={handleContextMenu}
@@ -706,6 +718,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
           </p>
         </div>
       )}
+      <EmptyPlanInvite isReadOnly={isReadOnly} hidden={fileDragOver} />
+      {!isReadOnly && <ClearPlanDialog />}
       <EditorHud isReadOnly={isReadOnly} />
       <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} showSnap={!isReadOnly} />
       <LegendDock canEdit={!isReadOnly} />
@@ -734,10 +748,12 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         {...pointerHandlers}
       >
         <Layer listening={false}>
-          <Grid
-            viewState={viewState}
-            scaleSettings={scaleSettings}
-            projectSettings={projectSettings}
+          <BoardLayer
+            view={viewState}
+            size={size}
+            sheet={sheet}
+            worldPerMm={scaleSettings.pixelsPerMm || 0.1}
+            gridVisible={projectSettings.gridVisible !== false}
           />
         </Layer>
         <Layer>

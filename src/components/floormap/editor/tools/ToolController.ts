@@ -30,6 +30,7 @@ import { mmToWorld } from '../core/units';
 import { copySelection, cutSelection, pasteClipboard } from '../core/clipboard';
 import { RoomSplitTool } from './RoomSplitTool';
 import { calculateFitToContent } from '../../canvas/utils/fitToContent';
+import { askBeforeDeletingAll, selectAllIds } from '../clearPlan';
 
 /** True if the Konva node (or an ancestor) is a resize Transformer / its anchor. */
 function isTransformerNode(node: Konva.Node | null | undefined): boolean {
@@ -298,10 +299,7 @@ export class ToolController {
       return hideSelection();
     }
     if (mod && e.key.toLowerCase() === 'a') {
-      const ids = store.shapes
-        .filter((s) => (s.planId === store.currentPlanId || !s.planId) && !s.locked && !s.hidden && s.type !== 'image')
-        .map((s) => s.id);
-      store.setSelectedShapeIds(ids);
+      store.setSelectedShapeIds(selectAllIds(store.shapes, store.currentPlanId));
       return true;
     }
 
@@ -311,6 +309,11 @@ export class ToolController {
       this.active.deactivate();
       this.active = this.tools.get('pan')!;
       this.active.activate();
+      return true;
+    }
+
+    // Delete when it would leave hidden things, locked things or the drawing under the plan behind: ask first.
+    if ((e.key === 'Delete' || e.key === 'Backspace') && !mod && this.active === this.tools.get('select') && askBeforeDeletingAll()) {
       return true;
     }
 

@@ -40,6 +40,8 @@ import { effectiveImageSize } from './imageSize';
 import { formatSqm } from '@/components/floormap/utils/units';
 import { roomLabelText, type RoomLabelPlacement } from './roomLabels';
 import { ROOM_LABEL_FONT_PX } from '../geometry/roomLabel';
+import { surfaceTokens } from './surfaceTokens';
+import { washRoomColor } from './roomTone';
 
 interface LegacyShapesLayerProps {
   shapes: FloorMapShape[];
@@ -90,7 +92,7 @@ const RoomMark: React.FC<{
   // A balcony is no living space and must not look like one: no floor colour
   // unless one is chosen, a grey dashed hairline, a grey label on one line.
   const outdoor = roomRules(roomTypeOf(shape).type).area === 'outdoor';
-  const chosenFloor = showSurfaces ? look.fill ?? shape.surfaceTint : null;
+  const chosenFloor = showSurfaces ? look.fill ?? washRoomColor(shape.surfaceTint) : null;
   // A guessed scale gives a guessed area: say so with "≈".
   const area = shape.area && showAreaLabels ? `${shape.metadata?.scaleGuessed ? '≈ ' : ''}${formatSqm(shape.area)}` : null;
   const label = placement?.label ?? roomLabelText(shape, showAreaLabels, t);
@@ -103,7 +105,7 @@ const RoomMark: React.FC<{
           name={shape.id}
           points={flat}
           closed
-          fill={outdoor ? chosenFloor || 'transparent' : chosenFloor || shape.color || 'rgba(96, 165, 250, 0.10)'}
+          fill={outdoor ? chosenFloor || 'transparent' : chosenFloor || washRoomColor(shape.color) || 'rgba(96, 165, 250, 0.10)'}
           stroke={isSelected ? SELECT_COLOR : outdoor ? OBJECT_STYLE.hiddenInk : shape.strokeColor || '#93c5fd'}
           strokeWidth={outdoor && !isSelected ? OBJECT_STYLE.linePx.hair / zoom : strokeWidth}
           // The walls are drawn over the room, so the dash only shows where an
@@ -291,7 +293,7 @@ const ZoneMark: React.FC<{
   const center = labelAt;
   const material = floorMaterialLabel(zone.material);
   const label = zone.label?.trim() || (material ? t(material.key, material.fallback) : null);
-  const fill = showSurfaces ? look.fill ?? zone.tint ?? null : null;
+  const fill = showSurfaces ? look.fill ?? washRoomColor(zone.tint) ?? null : null;
   // The name only where it fits: a 300 mm patch strip with a sentence across
   // it reads as clutter; the legend and the panel carry the name anyway.
   // Mean width (2 × area / edge length), so a thin frame round a corridor counts as thin.
@@ -386,9 +388,9 @@ const BackgroundImage: React.FC<{ shape: FloorMapShape; isSelected: boolean; zoo
         <Rect
           width={width}
           height={height}
-          stroke={shape.locked ? '#9ca3af' : '#2563eb'}
-          strokeWidth={1.5 / zoom}
-          dash={shape.locked ? [6 / zoom, 4 / zoom] : undefined}
+          // A locked drawing lies on the sheet: its edge is the sheet's own hairline, not a dashed box (D1).
+          stroke={isSelected ? SELECT_COLOR : surfaceTokens().sheetEdge}
+          strokeWidth={(isSelected ? 1.5 : 1) / zoom}
           listening={false}
           perfectDrawEnabled={false}
         />

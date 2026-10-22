@@ -62,7 +62,8 @@ export interface LayerGroup {
 
 const t = (key: string, fallback: string, opts?: Record<string, unknown>) => i18n.t(key, fallback, opts) as string;
 
-function itemLabel(s: FloorMapShape): string {
+/** A thing's name in Lager (and in the clear-plan question). */
+export function layerItemLabel(s: FloorMapShape): string {
   const defId = s.metadata?.unifiedObjectId;
   const def = typeof defId === 'string' ? getUnifiedObjectById(defId) : undefined;
   // A library object keeps the catalogue's name in the viewer's language unless someone renamed it.
@@ -74,7 +75,7 @@ function itemLabel(s: FloorMapShape): string {
   return t('floormap.layers.mark', 'Markering');
 }
 
-const item = (s: FloorMapShape): LayerItem => ({ id: s.id, label: itemLabel(s), hidden: !!s.hidden, locked: !!s.locked });
+const item = (s: FloorMapShape): LayerItem => ({ id: s.id, label: layerItemLabel(s), hidden: !!s.hidden, locked: !!s.locked });
 
 function group(key: string, kind: LayerKind, label: string, shapes: FloorMapShape[], extra: Partial<LayerGroup> = {}): LayerGroup {
   const items = shapes.map(item).sort((a, b) => a.label.localeCompare(b.label, 'sv'));
