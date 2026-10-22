@@ -5903,7 +5903,13 @@
       "floor": "Golv",
       "wall": "Vägg",
       "skirting": "List",
-      "useAs": "Antal ur ritningen:"
+      "useAs": "Antal ur ritningen:",
+      "counted": "Räknat på ritningen:",
+      "pcs": "st",
+      "allAsRows_one": "Lägg in den som egen rad",
+      "allAsRows_other": "Lägg in alla {{count}} som egna rader",
+      "rowsAdded_one": "{{count}} rad från ritningen",
+      "rowsAdded_other": "{{count}} rader från ritningen"
     }
   },
   "invoices": {

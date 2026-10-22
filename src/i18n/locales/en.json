@@ -5903,7 +5903,13 @@
       "floor": "Floor",
       "wall": "Wall",
       "skirting": "Skirting",
-      "useAs": "Quantity from the drawing:"
+      "useAs": "Quantity from the drawing:",
+      "counted": "Counted on the drawing:",
+      "pcs": "pcs",
+      "allAsRows_one": "Add it as its own row",
+      "allAsRows_other": "Add all {{count}} as rows of their own",
+      "rowsAdded_one": "{{count}} row from the drawing",
+      "rowsAdded_other": "{{count}} rows from the drawing"
     }
   },
   "invoices": {

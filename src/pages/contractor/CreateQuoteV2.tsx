@@ -835,6 +835,8 @@ export default function CreateQuoteV2() {
               ...(quantity ? { quantity: quantity.value, unit: quantity.unit } : {}),
               // The firm's price list fills an empty à-pris; a price already on the row is never replaced.
               ...(quantity?.unitPriceExVat != null && !i.unitPrice ? { unitPrice: quantity.unitPriceExVat } : {}),
+              // "Dubbeluttag 6 st" names an empty row; a description already written stays.
+              ...(quantity?.label && !i.description.trim() ? { description: quantity.label } : {}),
             }
           : i
       )
@@ -842,6 +844,30 @@ export default function CreateQuoteV2() {
     setImportRoomItemId(null);
     setHasManualEdits(true);
   }, [importRoomItemId]);
+
+  /** Every quantity the drawing gave the room, one row each, where the row was asked from (an empty row is used first). */
+  const handleRoomSelectAll = useCallback((roomId: string, roomName: string, quantities: RoomQuantity[]) => {
+    if (!importRoomItemId) return;
+    const rows: QuoteItem[] = quantities.map((q) => ({
+      ...newItem(),
+      description: q.label ?? "",
+      quantity: q.value,
+      unit: q.unit,
+      unitPrice: q.unitPriceExVat ?? 0,
+      roomId,
+      roomName,
+    }));
+    setItems((prev) => {
+      const at = prev.findIndex((i) => i.id === importRoomItemId);
+      if (at < 0) return [...prev, ...rows];
+      const asked = prev[at];
+      const empty = !asked.description.trim() && !asked.unitPrice;
+      return [...prev.slice(0, empty ? at : at + 1), ...rows, ...prev.slice(at + 1)];
+    });
+    setImportRoomItemId(null);
+    setHasManualEdits(true);
+    toast.success(t("quotes.roomQty.rowsAdded", { count: rows.length, defaultValue: "{{count}} rader från ritningen" }));
+  }, [importRoomItemId, t]);
 
   const handleSaveDraft = async () => {
     if (!user) return;
@@ -1671,6 +1697,7 @@ export default function CreateQuoteV2() {
         onClose={() => setImportRoomItemId(null)}
         projectId={projectId || null}
         onSelect={handleRoomSelect}
+        onSelectAll={handleRoomSelectAll}
         selectedRoomId={importRoomItemId ? items.find((i) => i.id === importRoomItemId)?.roomId : undefined}
       />
 

@@ -341,6 +341,7 @@ export default function CreateInvoiceV2() {
                 roomId,
                 // The firm's price list fills an empty à-pris; a price already on the row is never replaced.
                 ...(quantity?.unitPriceExVat != null && !i.unitPrice ? { unitPrice: quantity.unitPriceExVat } : {}),
+                ...(quantity?.label && !i.description?.trim() ? { description: quantity.label } : {}),
               }
             : i
         )

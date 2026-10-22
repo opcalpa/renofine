@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { DoorOpen, Check } from "lucide-react";
 import { usePriceList } from "@/lib/priceList";
-import { priceOf, type WorkKey } from "@/lib/priceListCore";
+import { drawnQuantities, type RoomQuantity } from "@/lib/drawnQuantities";
 
 interface Room {
   id: string;
@@ -12,19 +12,7 @@ interface Room {
   dimensions: Record<string, unknown> | null;
 }
 
-export interface RoomQuantity {
-  value: number;
-  unit: "m2" | "m";
-  /** The firm's price for this work (prislistan), ex moms; null when it has none. */
-  unitPriceExVat: number | null;
-}
-
-/** What the planner wrote to `dimensions.takeoff` (roomTableSync). */
-interface DrawnTakeoff {
-  floor_sqm?: number;
-  wall_net_sqm?: number;
-  skirting_m?: number;
-}
+export type { RoomQuantity } from "@/lib/drawnQuantities";
 
 const fmt = (v: number) => v.toLocaleString("sv-SE", { maximumFractionDigits: 1 });
 
@@ -36,9 +24,11 @@ interface ImportRoomDialogProps {
   onSelect: (roomId: string, areaSqm: number, roomName: string, quantity?: RoomQuantity) => void;
   /** Currently selected room ID — shows checkmark */
   selectedRoomId?: string;
+  /** Every quantity of the room as its own row (the quote); without it the dialog offers one at a time. */
+  onSelectAll?: (roomId: string, roomName: string, quantities: RoomQuantity[]) => void;
 }
 
-export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedRoomId }: ImportRoomDialogProps) {
+export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedRoomId, onSelectAll }: ImportRoomDialogProps) {
   const { t } = useTranslation();
   const [rooms, setRooms] = useState<Room[]>([]);
   // The quote is a professional's page: the list is read whenever the dialog opens.
@@ -71,12 +61,11 @@ export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedR
           {rooms.map((room) => {
             const area = (room.dimensions as Record<string, unknown>)?.area_sqm as number | undefined;
             const isSelected = room.id === selectedRoomId;
-            const takeoff = (room.dimensions as Record<string, unknown> | null)?.takeoff as DrawnTakeoff | undefined;
-            const quantities = [
-              { key: "floor", work: "floor_sqm" as WorkKey, label: t("quotes.roomQty.floor", "Golv"), value: takeoff?.floor_sqm, unit: "m2" as const },
-              { key: "wall", work: "wall_sqm" as WorkKey, label: t("quotes.roomQty.wall", "Vägg"), value: takeoff?.wall_net_sqm, unit: "m2" as const },
-              { key: "skirting", work: "skirting_m" as WorkKey, label: t("quotes.roomQty.skirting", "List"), value: takeoff?.skirting_m, unit: "m" as const },
-            ].filter((q): q is typeof q & { value: number } => typeof q.value === "number" && q.value > 0);
+            // What the drawing gave the room: floor, wall and skirting, then each object sort in st.
+            const drawn = drawnQuantities(room.dimensions, index, (key, fallback) => t(key, fallback));
+            const quantities = drawn.filter((q) => q.kind === "work");
+            const objects = drawn.filter((q) => q.kind === "object");
+            const asRows: RoomQuantity[] = drawn.map(({ value, unit, unitPriceExVat, label }) => ({ value, unit, unitPriceExVat, label }));
             return (
               <div
                 key={room.id}
@@ -116,7 +105,7 @@ export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedR
                         type="button"
                         data-testid={`room-qty-${q.key}`}
                         onClick={() => {
-                          onSelect(room.id, area ?? 0, room.name, { value: q.value, unit: q.unit, unitPriceExVat: priceOf(index, "work", q.work) });
+                          onSelect(room.id, area ?? 0, room.name, { value: q.value, unit: q.unit, unitPriceExVat: q.unitPriceExVat, label: q.label });
                           onClose();
                         }}
                         className="rounded-md border px-2 py-0.5 text-xs tabular-nums hover:border-primary/50 hover:bg-primary/5"
@@ -124,6 +113,40 @@ export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedR
                         {q.label} {fmt(q.value)} {q.unit === "m2" ? "m²" : "m"}
                       </button>
                     ))}
+                  </div>
+                )}
+                {objects.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 px-3 pb-3 pl-14" data-testid="room-object-quantities">
+                    <span className="text-[11px] text-muted-foreground">{t("quotes.roomQty.counted", "Räknat på ritningen:")}</span>
+                    {objects.map((o) => (
+                      <button
+                        key={o.key}
+                        type="button"
+                        data-testid={`room-qty-obj-${o.key}`}
+                        onClick={() => {
+                          onSelect(room.id, area ?? 0, room.name, { value: o.value, unit: "st", unitPriceExVat: o.unitPriceExVat, label: o.label });
+                          onClose();
+                        }}
+                        className="rounded-md border px-2 py-0.5 text-xs tabular-nums hover:border-primary/50 hover:bg-primary/5"
+                      >
+                        {o.label} {o.value} {t("quotes.roomQty.pcs", "st")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {onSelectAll && asRows.length > 1 && (
+                  <div className="px-3 pb-3 pl-14">
+                    <button
+                      type="button"
+                      data-testid="room-qty-all"
+                      onClick={() => {
+                        onSelectAll(room.id, room.name, asRows);
+                        onClose();
+                      }}
+                      className="text-xs text-primary underline decoration-dotted underline-offset-2 hover:text-primary/80"
+                    >
+                      {t("quotes.roomQty.allAsRows", { count: asRows.length, defaultValue: "Lägg in alla {{count}} som egna rader" })}
+                    </button>
                   </div>
                 )}
               </div>
