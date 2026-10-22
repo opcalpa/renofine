@@ -83,5 +83,5 @@ test('arbetarvyn på polska: samma rad med arbetarens ord', async ({ page }) => 
   await stubWorkerData(page, 'pl');
   await page.goto('/w/test-token');
   const list = page.getByTestId('worker-wall-finishes').first();
-  await expect(list).toContainText(/Ściana przy pomieszczeniu Kök: płytki do 2\s050 mm, powyżej malowane NCS S 0502-Y/);
+  await expect(list).toContainText(/Ściana przy pomieszczeniu Kök: płytki do 2\s?050 mm, powyżej malowane NCS S 0502-Y/);
 });

@@ -284,6 +284,16 @@ function crossingPoints(walls: WallSeg[], junctions: Junction[]): Point[] {
   return points;
 }
 
+/** The loop with each point that sits on the one before it left out. */
+function withoutRepeats(points: Point[]): Point[] {
+  const out = points.filter((p, i) => {
+    const prev = points[(i - 1 + points.length) % points.length];
+    return i === 0 || Math.hypot(p.x - prev.x, p.y - prev.y) > 1e-6;
+  });
+  while (out.length > 3 && Math.hypot(out[0].x - out[out.length - 1].x, out[0].y - out[out.length - 1].y) <= 1e-6) out.pop();
+  return out;
+}
+
 function signedArea(points: Point[]): number {
   let sum = 0;
   for (let i = 0; i < points.length; i++) {
@@ -544,7 +554,9 @@ function detectFaces(wallJunctions: Junction[], walls: WallSeg[], bridgeReach = 
         x: points.reduce((s, p) => s + p.x, 0) / points.length,
         y: points.reduce((s, p) => s + p.y, 0) / points.length,
       };
-      const inner = roundInner(points, insetPerEdge(points, keptHalfWidths), keptHalfWidths, cornerAt);
+      // A wall cut at another wall's face (Rivs on part of a wall) puts its joint right on the room's
+      // corner: one corner, not two, or the room grows an edge of no length.
+      const inner = withoutRepeats(roundInner(points, insetPerEdge(points, keptHalfWidths), keptHalfWidths, cornerAt));
       const bridged = polygonEdges.some((i) => edges[i].bridge);
       faces.push({ points, area, centroid, inner, innerArea: Math.abs(signedArea(inner)), ...(bridged ? { bridged } : {}) });
     }

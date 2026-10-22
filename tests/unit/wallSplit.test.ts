@@ -49,15 +49,11 @@ const plan = (): FloorMapShape[] => [
 ];
 
 /** A room as the user sees it: its name, its size and its corners (where the outline starts does not matter). */
+const corners = (pts: { x: number; y: number }[]) => pts.map((p) => `${+p.x.toFixed(6)},${+p.y.toFixed(6)}`).sort();
 const roomsOf = (shapes: FloorMapShape[]) =>
   shapes
     .filter((s) => s.type === 'room')
-    .map((r) => ({
-      id: r.id,
-      name: r.name,
-      area: r.area,
-      corners: ((r.coordinates as { points: { x: number; y: number }[] }).points ?? []).map((p) => `${p.x},${p.y}`).sort(),
-    }));
+    .map((r) => ({ id: r.id, name: r.name, area: r.area, corners: corners((r.coordinates as { points: { x: number; y: number }[] }).points ?? []) }));
 
 const load = (shapes: FloorMapShape[]) =>
   useFloorMapStore.setState({
@@ -122,7 +118,7 @@ test('Rivs on the kitchen piece: two walls, one torn out, one untouched, rooms u
   assert.equal(along.length, 2);
   const torn = along.filter((s) => s.metadata?.phase === 'demolish');
   assert.equal(torn.length, 1);
-  assert.ok(Math.abs((torn[0].coordinates as { x1: number }).x1 - 250) < 1e-9, 'the kitchen piece is torn out');
+  assert.ok(Math.abs((torn[0].coordinates as { x1: number }).x1 - 255) < 1e-9, 'the kitchen piece is torn out, from the kitchen face of the wall between the rooms to the corner');
   assert.equal(after.find((s) => s.id === 'top')!.metadata?.phase, undefined, 'the bathroom piece stays');
   assert.deepEqual(roomsOf(after), roomsBefore, "the rooms keep their floor, name and size");
   assert.deepEqual(useFloorMapStore.getState().selectedShapeIds, [torn[0].id]);

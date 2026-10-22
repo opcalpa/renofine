@@ -32,8 +32,13 @@ const lineOf = (wall: FloorMapShape): Line | null => {
 
 const onPlan = (s: FloorMapShape, planId: string | null) => !planId || !s.planId || s.planId === planId;
 
-/** Where along the wall (0–1, sorted) other walls meet it in a T. */
-export function wallCuts(wall: FloorMapShape, shapes: FloorMapShape[], planId: string | null): number[] {
+/** A T on the wall: where (0–1) and half the meeting wall's width (as a share of this wall's length). */
+interface Cut {
+  t: number;
+  half: number;
+}
+
+function cutPoints(wall: FloorMapShape, shapes: FloorMapShape[], planId: string | null): Cut[] {
   const c = lineOf(wall);
   if (!c) return [];
   const dx = c.x2 - c.x1;
@@ -42,33 +47,49 @@ export function wallCuts(wall: FloorMapShape, shapes: FloorMapShape[], planId: s
   if (L === 0) return [];
   const reach = mmToWorld((wall.thicknessMM ?? 100) / 2 + MEET_REACH_MM);
   const minPiece = mmToWorld(MIN_PIECE_MM);
-  const ts: number[] = [];
+  const cuts: Cut[] = [];
   for (const other of shapes) {
     if (other.id === wall.id || other.type !== 'wall' || !onPlan(other, planId)) continue;
     const o = lineOf(other);
     if (!o) continue;
     const oL = Math.hypot(o.x2 - o.x1, o.y2 - o.y1);
     if (oL === 0) continue;
-    if (Math.abs(dx * (o.y2 - o.y1) - dy * (o.x2 - o.x1)) / (L * oL) < MIN_MEET_SIN) continue;
+    const sin = Math.abs(dx * (o.y2 - o.y1) - dy * (o.x2 - o.x1)) / (L * oL);
+    if (sin < MIN_MEET_SIN) continue;
     for (const p of [{ x: o.x1, y: o.y1 }, { x: o.x2, y: o.y2 }]) {
       const along = ((p.x - c.x1) * dx + (p.y - c.y1) * dy) / L;
       const off = Math.abs((p.x - c.x1) * dy - (p.y - c.y1) * dx) / L;
       if (off > reach || along < minPiece || along > L - minPiece) continue;
-      ts.push(along / L);
+      cuts.push({ t: along / L, half: mmToWorld((other.thicknessMM ?? 100) / 2) / sin / L });
     }
   }
-  ts.sort((a, b) => a - b);
-  const merged: number[] = [];
-  for (const t of ts) {
-    if (!merged.length || (t - merged[merged.length - 1]) * L >= minPiece) merged.push(t);
+  cuts.sort((a, b) => a.t - b.t);
+  const merged: Cut[] = [];
+  for (const cut of cuts) {
+    const last = merged[merged.length - 1];
+    if (!last || (cut.t - last.t) * L >= minPiece) merged.push(cut);
+    else last.half = Math.max(last.half, cut.half);
   }
   return merged;
 }
 
+/** Where along the wall (0–1, sorted) other walls meet it in a T. */
+export function wallCuts(wall: FloorMapShape, shapes: FloorMapShape[], planId: string | null): number[] {
+  return cutPoints(wall, shapes, planId).map((c) => c.t);
+}
+
 /** A stretch of the wall along one room on one side. */
 export interface WallSpan {
+  /** From and to (0–1): the centre lines of the walls meeting it there, or the wall's ends. */
   t0: number;
   t1: number;
+  /**
+   * Where the stretch is cut off on its own: at the face of the meeting wall
+   * on this stretch's side, so the junction stays with the wall that stays
+   * and the piece that goes runs from that face to the corner.
+   */
+  cut0: number;
+  cut1: number;
   side: WallSideKey;
   room: FloorMapShape | null;
 }
@@ -88,17 +109,19 @@ export function wallSpans(wall: FloorMapShape, shapes: FloorMapShape[], planId: 
   const c = lineOf(wall);
   const out: Record<WallSideKey, WallSpan[]> = { front: [], back: [] };
   if (!c) return out;
-  const bounds = [0, ...wallCuts(wall, shapes, planId), 1];
+  const bounds: Cut[] = [{ t: 0, half: 0 }, ...cutPoints(wall, shapes, planId), { t: 1, half: 0 }];
   for (let i = 0; i < bounds.length - 1; i++) {
-    const t0 = bounds[i];
-    const t1 = bounds[i + 1];
-    const rooms = roomsBesideWall(pieceOf(wall, c, t0, t1), shapes, planId);
+    const a = bounds[i];
+    const b = bounds[i + 1];
+    const rooms = roomsBesideWall(pieceOf(wall, c, a.t, b.t), shapes, planId);
     for (const side of ['front', 'back'] as const) {
       const list = out[side];
       const last = list[list.length - 1];
       const room = rooms[side];
-      if (last && (last.room?.id ?? null) === (room?.id ?? null)) last.t1 = t1;
-      else list.push({ t0, t1, side, room });
+      if (last && (last.room?.id ?? null) === (room?.id ?? null)) {
+        last.t1 = b.t;
+        last.cut1 = b.t - b.half;
+      } else list.push({ t0: a.t, t1: b.t, cut0: a.t + a.half, cut1: b.t - b.half, side, room });
     }
   }
   return out;
