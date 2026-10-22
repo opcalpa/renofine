@@ -19,6 +19,8 @@ const snapshot = (page: Page) =>
 
 const canRedo = (page: Page) =>
   page.evaluate(() => (window.__rfEditorDebug as unknown as { getUi: () => { canRedo: boolean } }).getUi().canRedo);
+const canUndo = (page: Page) =>
+  page.evaluate(() => (window.__rfEditorDebug as unknown as { getUi: () => { canUndo: boolean } }).getUi().canUndo);
 
 async function tap(page: Page, x: number, y: number) {
   await page.mouse.move(x - 5, y - 5);
@@ -89,19 +91,26 @@ test('Ångra ×10 and Gör om ×10 bring back the same drawing, and never ask fo
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), wall.id);
   await page.getByTestId('view-wall').locator('visible=true').first().click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeHidden({ timeout: 5000 });
-  await page.getByTestId('view-plan').locator('visible=true').first().click();
+  // The wall view's own way back (its header lies over the planner's view switch).
+  await page.getByRole('button', { name: 'Planritning', exact: true }).click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 5000 });
   await page.waitForFunction(() => !!window.__rfEditorDebug);
   await page.keyboard.press('Escape');
 
+  // Ten presses; the drawing has fewer steps than that (the name went with the room), so the last ones do nothing.
+  let undone = 0;
   for (let i = 0; i < 10; i++) {
+    if (await canUndo(page)) undone++;
     await page.keyboard.press('ControlOrMeta+z');
     await page.waitForTimeout(650); // longer than the card's stability window
     await expect(card).toBeHidden();
-    if (i > 0) expect(await canRedo(page)).toBe(true);
+    expect(await canRedo(page)).toBe(true);
   }
+  // Back past the drawing (and the test's own clearing of the demo): the room is gone.
+  const drawnRoomId = before.find((s) => s.type === 'room')!.id;
+  expect(await page.evaluate((id) => window.__rfEditorDebug!.getShapes().some((s) => s.id === id), drawnRoomId)).toBe(false);
   for (let i = 0; i < 10; i++) {
-    expect(await canRedo(page), `Gör om grå efter ${i} steg`).toBe(true);
+    if (i < undone) expect(await canRedo(page), `Gör om grå efter ${i} av ${undone} steg`).toBe(true);
     await page.keyboard.press('ControlOrMeta+Shift+z');
     await page.waitForTimeout(650);
     await expect(card).toBeHidden();
