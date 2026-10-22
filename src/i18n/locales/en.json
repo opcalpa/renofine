@@ -5903,7 +5903,13 @@
       "floor": "Floor",
       "wall": "Wall",
       "skirting": "Skirting",
-      "useAs": "Quantity from the drawing:"
+      "useAs": "Quantity from the drawing:",
+      "counted": "Counted on the drawing:",
+      "pcs": "pcs",
+      "allAsRows_one": "Add it as its own row",
+      "allAsRows_other": "Add all {{count}} as rows of their own",
+      "rowsAdded_one": "{{count}} row from the drawing",
+      "rowsAdded_other": "{{count}} rows from the drawing"
     }
   },
   "invoices": {
@@ -6775,6 +6781,8 @@
     "plumbing": "Plumbing"
   },
   "estimation": {
+    "perPointDesc": "When the room is drawn with outlets, switches, taps and drains, el and VVS are counted per point instead.",
+    "hoursPerPoint": "h per point",
     "paintFormula": "Paint calculation",
     "paintFormulaDesc": "wall area / coverage per liter × number of coats",
     "nonPaintable": "Non-paintable",
@@ -10280,6 +10288,49 @@
     "title": "Legend",
     "lone": "Not linked to a switch or light"
   },
+  "estimatePoints": {
+    "fromDrawing": "Counted from the drawing:",
+    "undrawnRooms": "Rooms without points on the drawing are counted per m² floor, as before.",
+    "drawnOrArea": "Points or area",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "group": {
+      "outlet_one": "{{count}} outlet",
+      "outlet_other": "{{count}} outlets",
+      "switch_one": "{{count}} switch",
+      "switch_other": "{{count}} switches",
+      "spot_one": "{{count}} spot",
+      "spot_other": "{{count}} spots",
+      "lamp_one": "{{count}} light",
+      "lamp_other": "{{count}} lights",
+      "tap_one": "{{count}} tap",
+      "tap_other": "{{count}} taps",
+      "wc_one": "{{count}} WC",
+      "wc_other": "{{count}} WCs",
+      "drain_one": "{{count}} floor drain",
+      "drain_other": "{{count}} floor drains",
+      "machine_one": "{{count}} washer or dishwasher",
+      "machine_other": "{{count}} washers or dishwashers"
+    }
+  },
+  "planTakeoff": {
+    "kind": "Kind",
+    "points": "El: {{el}} points · VVS: {{vvs}} points. What they cost is counted in the project's el and VVS work under Budget, hours per point, once the drawing is saved in a project.",
+    "title": "Quantities for the whole plan",
+    "open": "Quantities for the whole plan",
+    "openHint": "Floor, wall, skirting and the number of outlets and cabinets in every room, to copy into a quote.",
+    "fromRoom": "See the quantities for the whole plan",
+    "summary_one": "The {{count}} room on the plan, counted from the drawing.",
+    "summary_other": "All {{count}} rooms on the plan together, counted from the drawing.",
+    "noRooms": "There are no rooms on the plan yet. Draw walls round a room and its floor, wall and skirting are counted.",
+    "floorUnchosen": "floor not chosen",
+    "splashback": "Splashback",
+    "qty": "Quantity",
+    "unit": "Unit",
+    "copy": "Copy all quantities (kind, quantity, unit)",
+    "copied": "The quantities are copied. Paste them into the quote or a spreadsheet.",
+    "help": "One row per kind with tabs between, so it lands in the right columns when you paste. Change the drawing and it is counted again."
+  },
   "takeoff": {
     "row": "Quantities",
     "floor": "Floor",
@@ -10564,6 +10615,8 @@
     "hint": "The board on the side of the last cabinet in the run, 19 mm, as tall as the cabinet. Suggested where the run ends free; where the cabinet's side shows past a lower cabinet or a free-standing fridge, click to add it. Click again to remove it."
   },
   "featureSearch": {
+    "takeoff": "Quantities for the whole plan",
+    "takeoffHint": "Floor, wall, skirting and a count per kind in every room. Click = open it, with a button that copies it all.",
     "cabinetChain": "Dimension chain over the cabinets",
     "cabinetChainHint": "In the wall view: each cabinet's width and the gaps to the corners. Click = open the wall view where most cabinets stand.",
     "cabinetChainHow": "Put cabinets against a wall first: the wall view then shows the dimension chain over them.",

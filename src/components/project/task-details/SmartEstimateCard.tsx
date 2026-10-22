@@ -3,6 +3,7 @@
  * Moved verbatim from TaskEditDialog.tsx in the tabbed-dialog restructure.
  */
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useMeasurement } from "@/contexts/MeasurementContext";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -14,10 +15,12 @@ import {
   computeFloorAreaSqm,
   computeNetWallAreaSqm,
   WORK_TYPE_LABEL_KEYS,
+  pointHours,
   type RecipeEstimationSettings,
   type RecipeRoom,
 } from "@/lib/materialRecipes";
 import type { Task, MaterialItem } from "./types";
+import { PointsSentence } from "./PointsSentence";
 
 interface SmartEstimateCardProps {
   task: Task;
@@ -31,6 +34,7 @@ interface SmartEstimateCardProps {
 
 export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, onSaveDefault, currency, t }: SmartEstimateCardProps) {
   const ms = useMeasurement();
+  const { t: tc } = useTranslation();
   const roomIds = (task.room_ids && task.room_ids.length > 0)
     ? task.room_ids
     : task.room_id ? [task.room_id] : [];
@@ -51,6 +55,7 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
   const [overrideUnitPrice, setOverrideUnitPrice] = useState<number | null>(null);
   const [overrideQuantity, setOverrideQuantity] = useState<number | null>(null);
   const [overrideProductivityRate, setOverrideProductivityRate] = useState<number | null>(null);
+  const [overrideHoursPerPoint, setOverrideHoursPerPoint] = useState<number | null>(null);
   const [overrideHourlyRate, setOverrideHourlyRate] = useState<number | null>(null);
   const [overrideCeilingQty, setOverrideCeilingQty] = useState<number | null>(null);
   const [overrideCeilingPrice, setOverrideCeilingPrice] = useState<number | null>(null);
@@ -64,13 +69,14 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
   // Reset overrides when estimation changes
   const prevKey = useRef<string | null>(null);
   useEffect(() => {
-    const key = result ? `${result.workType}-${result.totalAreaSqm}-${result.productivityRate}-${includeCeiling}` : null;
+    const key = result ? `${result.workType}-${result.totalAreaSqm}-${result.productivityRate}-${includeCeiling}-${result.points?.points ?? 0}-${result.points?.hoursPerPoint ?? 0}` : null;
     if (key !== prevKey.current) {
       prevKey.current = key;
       setOverrideHours(null);
       setOverrideUnitPrice(null);
       setOverrideQuantity(null);
       setOverrideProductivityRate(null);
+      setOverrideHoursPerPoint(null);
       setOverrideHourlyRate(null);
       setOverrideCeilingQty(null);
       setOverrideCeilingPrice(null);
@@ -85,7 +91,12 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
   const alreadyApplied = !!task.estimated_hours;
 
   const productivityRate = overrideProductivityRate ?? result.productivityRate;
-  const defaultHours = Math.round((result.totalAreaSqm / productivityRate) * 2) / 2;
+  // El/VVS drawn on the plan: hours per point, the undrawn rooms per m² as before.
+  const points = result.points;
+  const hoursPerPoint = overrideHoursPerPoint ?? (points?.hoursPerPoint ?? 0);
+  const defaultHours = points
+    ? pointHours(points.points, hoursPerPoint, points.areaSqm, productivityRate)
+    : Math.round((result.totalAreaSqm / productivityRate) * 2) / 2;
   const hours = overrideHours ?? defaultHours;
   const hourlyRate = overrideHourlyRate ?? (task.hourly_rate || 0);
   const laborTotal = hours * hourlyRate;
@@ -142,6 +153,7 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
 
   const fieldToSettingsKey = (field: string): keyof RecipeEstimationSettings | null => {
     if (field === "productivityRate") return (RATE_KEY_MAP[result.workType] ?? null) as keyof RecipeEstimationSettings | null;
+    if (field === "hoursPerPoint") return points?.rateKey ?? null;
     if (field === "unitPrice" || field === "ceilingPrice") return (PRICE_KEY_MAP[result.workType] ?? null) as keyof RecipeEstimationSettings | null;
     if (field === "coverage") return "paint_coverage_sqm_per_liter";
     if (field === "coats") return "paint_coats";
@@ -150,6 +162,7 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
 
   const fieldLabel = (field: string): string => {
     if (field === "productivityRate") return t("estimation.productivityRates", "productivity rate");
+    if (field === "hoursPerPoint") return t("estimation.hoursPerPoint", "h per point");
     if (field === "unitPrice" || field === "ceilingPrice") return t("estimation.materialPrices", "material price");
     if (field === "coverage") return t("materialRecipes.coverage", "coverage");
     if (field === "coats") return t("materialRecipes.coatsLabel", "coats");
@@ -165,6 +178,10 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
       else if (editingField === "quantity") setOverrideQuantity(val);
       else if (editingField === "productivityRate") {
         setOverrideProductivityRate(val);
+        setOverrideHours(null);
+      }
+      else if (editingField === "hoursPerPoint") {
+        setOverrideHoursPerPoint(val);
         setOverrideHours(null);
       }
       else if (editingField === "hourlyRate") setOverrideHourlyRate(val);
@@ -195,7 +212,7 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
         <input
           autoFocus
           type="number"
-          step={field === "hours" || field === "productivityRate" ? "0.5" : "1"}
+          step={field === "hours" || field === "productivityRate" ? "0.5" : field === "hoursPerPoint" ? "0.25" : "1"}
           min="0"
           className="w-16 h-5 text-xs text-right font-semibold bg-white border rounded px-1 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           value={editBuffer}
@@ -213,6 +230,7 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
       (field === "unitPrice" && overrideUnitPrice !== null) ||
       (field === "quantity" && overrideQuantity !== null) ||
       (field === "productivityRate" && overrideProductivityRate !== null) ||
+      (field === "hoursPerPoint" && overrideHoursPerPoint !== null) ||
       (field === "hourlyRate" && overrideHourlyRate !== null) ||
       (field === "ceilingQty" && overrideCeilingQty !== null) ||
       (field === "ceilingPrice" && overrideCeilingPrice !== null) ||
@@ -235,11 +253,16 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
   };
 
   // Per-room breakdown data
-  const roomBreakdown = linkedRooms.map((room) => {
+  const roomBreakdown = linkedRooms.map((room, i) => {
     const area = areaFn(room as RecipeRoom);
+    const drawn = points?.rooms[i];
+    if (drawn && drawn.points > 0) {
+      return { name: room.name, area: area ?? 0, points: drawn.points, hours: pointHours(drawn.points, hoursPerPoint, 0, productivityRate) };
+    }
     const roomHours = area ? Math.round((area / productivityRate) * 2) / 2 : 0;
-    return { name: room.name, area: area ?? 0, hours: roomHours };
+    return { name: room.name, area: area ?? 0, points: 0, hours: roomHours };
   });
+  const pointsWord = (n: number) => tc("estimatePoints.points", { count: n, defaultValue: n === 1 ? "{{count}} point" : "{{count}} points" });
 
   return (
     <Collapsible defaultOpen={!alreadyApplied}>
@@ -306,7 +329,7 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
                 <thead>
                   <tr className="border-b bg-muted/30">
                     <th className="text-left font-medium text-muted-foreground px-2 py-1">{t("tasks.room", "Room")}</th>
-                    <th className="text-right font-medium text-muted-foreground px-2 py-1">{areaLabel}</th>
+                    <th className="text-right font-medium text-muted-foreground px-2 py-1">{points ? tc("estimatePoints.drawnOrArea", "Points or area") : areaLabel}</th>
                     <th className="text-right font-medium text-muted-foreground px-2 py-1">{t("taskCost.estimatedHours", "Hours")}</th>
                   </tr>
                 </thead>
@@ -314,13 +337,13 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
                   {roomBreakdown.map((r, i) => (
                     <tr key={i} className="border-b last:border-0">
                       <td className="px-2 py-1">{r.name}</td>
-                      <td className="text-right px-2 py-1 tabular-nums">{ms.fmtAreaSqm(r.area)}</td>
+                      <td className="text-right px-2 py-1 tabular-nums">{r.points > 0 ? pointsWord(r.points) : ms.fmtAreaSqm(r.area)}</td>
                       <td className="text-right px-2 py-1 tabular-nums">{r.hours}h</td>
                     </tr>
                   ))}
                   <tr className="font-medium bg-muted/20">
                     <td className="px-2 py-1">{t("common.total", "Total")}</td>
-                    <td className="text-right px-2 py-1 tabular-nums">{ms.fmtAreaSqm(result.totalAreaSqm)}</td>
+                    <td className="text-right px-2 py-1 tabular-nums">{points ? pointsWord(points.points) : ms.fmtAreaSqm(result.totalAreaSqm)}</td>
                     <td className="text-right px-2 py-1 tabular-nums">{hours}h</td>
                   </tr>
                 </tbody>
@@ -328,12 +351,25 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
             </div>
           )}
 
+          {/* What the drawing counted: the points the hours are made of */}
+          {points && <PointsSentence points={points} />}
+
           {/* Formula breakdown — Hours, then material */}
           <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs tabular-nums">
             {/* --- HOURS --- */}
             <span className="text-muted-foreground">{t("taskCost.estimatedHours", "Hours")}:</span>
-            <span className="text-right">
-              {ms.fmtAreaSqm(result.totalAreaSqm)} ÷ {renderEditable("productivityRate", productivityRate, ` ${ms.areaLabel}/h`)} = {renderEditable("hours", hours, "h")}
+            <span className="text-right" data-testid="smart-estimate-hours">
+              {points ? (
+                <>
+                  {pointsWord(points.points)} × {renderEditable("hoursPerPoint", hoursPerPoint, " h")}
+                  {points.areaSqm > 0 && (
+                    <> + {ms.fmtAreaSqm(points.areaSqm)} ÷ {renderEditable("productivityRate", productivityRate, ` ${ms.areaLabel}/h`)}</>
+                  )}
+                  {" "}= {renderEditable("hours", hours, "h")}
+                </>
+              ) : (
+                <>{ms.fmtAreaSqm(result.totalAreaSqm)} ÷ {renderEditable("productivityRate", productivityRate, ` ${ms.areaLabel}/h`)} = {renderEditable("hours", hours, "h")}</>
+              )}
               {hourlyRate > 0 && (
                 <span className="text-muted-foreground ml-2">
                   ({t("materialRecipes.hourlyRate", "hourly rate")}: {renderEditable("hourlyRate", hourlyRate, " SEK/h")})

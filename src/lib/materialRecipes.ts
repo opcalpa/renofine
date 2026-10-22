@@ -2,6 +2,8 @@
 // Material Recipe Engine — pure utility, no React
 // ---------------------------------------------------------------------------
 
+import { addTradePoints, drawnObjectCounts, tradePoints, type PointTrade, type TradePoints } from "./pointEstimate";
+
 const DEFAULT_CEILING_MM = 2400;
 
 // ---------------------------------------------------------------------------
@@ -43,6 +45,9 @@ export interface RecipeEstimationSettings {
   carpentry_sqm_per_hour: number;
   electrical_sqm_per_hour: number;
   plumbing_sqm_per_hour: number;
+  // Per point drawn on the plan (outlet, switch, spot / tap, WC, drain): hours each
+  electrical_hours_per_point: number;
+  plumbing_hours_per_point: number;
 }
 
 const DEFAULT_ESTIMATION: RecipeEstimationSettings = {
@@ -60,6 +65,8 @@ const DEFAULT_ESTIMATION: RecipeEstimationSettings = {
   carpentry_sqm_per_hour: 4,
   electrical_sqm_per_hour: 3,
   plumbing_sqm_per_hour: 2,
+  electrical_hours_per_point: 1,
+  plumbing_hours_per_point: 3,
 };
 
 export interface RecipeRoom {
@@ -71,6 +78,8 @@ export interface RecipeRoom {
     non_paintable_area_sqm?: number;
     /** Doors and windows on the drawing (m²), written by the floor planner. */
     drawn_openings_sqm?: number;
+    /** What the planner counted (roomTableSync): read for el and VVS per point. */
+    takeoff?: unknown;
   } | null;
   ceiling_height_mm?: number | null;
 }
@@ -91,6 +100,21 @@ const WORK_TYPE_AREA: Record<WorkType, "floor" | "wall"> = {
   carpentry: "floor",
   electrical: "floor",
   plumbing: "floor",
+};
+
+/**
+ * El and VVS are priced per point drawn (outlet, switch, spot / tap, WC,
+ * drain), not per m² floor, when the room is drawn with them. A room with no
+ * points on the plan keeps the floor-area estimate.
+ */
+const WORK_TYPE_POINTS: Partial<Record<WorkType, PointTrade>> = {
+  electrical: "electrical",
+  plumbing: "plumbing",
+};
+
+const POINT_RATE_KEY: Record<PointTrade, keyof RecipeEstimationSettings> = {
+  electrical: "electrical_hours_per_point",
+  plumbing: "plumbing_hours_per_point",
 };
 
 // Productivity setting key per work type
@@ -120,6 +144,30 @@ export interface TaskEstimationResult {
   material: MaterialSuggestion | null;
   /** Additional material suggestions (e.g. ceiling paint) */
   extraMaterials: MaterialSuggestion[];
+  /** El/VVS counted per point from the drawing; null = per m² as before. */
+  points: PointEstimate | null;
+}
+
+export interface PointEstimate extends TradePoints {
+  trade: PointTrade;
+  hoursPerPoint: number;
+  /** The settings key the hours per point is saved under. */
+  rateKey: keyof RecipeEstimationSettings;
+  /** Floor area of the linked rooms with no points drawn: still estimated per m². */
+  areaSqm: number;
+  /** Per room: its points, or 0 when it is estimated by area. */
+  rooms: { points: number; areaSqm: number }[];
+}
+
+/** Hours for a point estimate: points × hours each, plus the undrawn rooms' area at the m² rate. */
+export function pointHours(points: number, hoursPerPoint: number, areaSqm: number, sqmPerHour: number): number {
+  return roundHalf(points * hoursPerPoint + (areaSqm > 0 && sqmPerHour > 0 ? areaSqm / sqmPerHour : 0));
+}
+
+/** The trade's points drawn in one room, or null when the planner wrote no counts for it. */
+export function roomPoints(room: RecipeRoom, trade: PointTrade): TradePoints | null {
+  const counts = drawnObjectCounts(room.dimensions);
+  return counts ? tradePoints(counts, trade) : null;
 }
 
 export interface EstimationOptions {
@@ -192,6 +240,8 @@ export function parseEstimationSettings(
     carpentry_sqm_per_hour: parseNum(raw, "carpentry_sqm_per_hour", d.carpentry_sqm_per_hour),
     electrical_sqm_per_hour: parseNum(raw, "electrical_sqm_per_hour", d.electrical_sqm_per_hour),
     plumbing_sqm_per_hour: parseNum(raw, "plumbing_sqm_per_hour", d.plumbing_sqm_per_hour),
+    electrical_hours_per_point: parseNum(raw, "electrical_hours_per_point", d.electrical_hours_per_point),
+    plumbing_hours_per_point: parseNum(raw, "plumbing_hours_per_point", d.plumbing_hours_per_point),
   };
 }
 
@@ -515,9 +565,35 @@ export function estimateTaskMultiRoom(
     if (area && area > 0) totalArea += area;
   }
 
-  if (totalArea <= 0) return null;
+  // El/VVS: per point in the rooms drawn with points, per m² in the others.
+  const trade = WORK_TYPE_POINTS[workType];
+  let points: PointEstimate | null = null;
+  if (trade) {
+    const perRoom = rooms.map((room) => ({ drawn: roomPoints(room, trade), area: computeFloorAreaSqm(room) ?? 0 }));
+    if (perRoom.some((r) => (r.drawn?.points ?? 0) > 0)) {
+      const rateKeyPoint = POINT_RATE_KEY[trade];
+      let sum: TradePoints = { points: 0, groups: [] };
+      let undrawnArea = 0;
+      for (const r of perRoom) {
+        if (r.drawn && r.drawn.points > 0) sum = addTradePoints(sum, r.drawn);
+        else if (r.area > 0) undrawnArea += r.area;
+      }
+      points = {
+        ...sum,
+        trade,
+        hoursPerPoint: merged[rateKeyPoint] as number,
+        rateKey: rateKeyPoint,
+        areaSqm: Math.round(undrawnArea * 10) / 10,
+        rooms: perRoom.map((r) => (r.drawn && r.drawn.points > 0 ? { points: r.drawn.points, areaSqm: 0 } : { points: 0, areaSqm: r.area })),
+      };
+    }
+  }
 
-  let estimatedHours = roundHalf(totalArea / rate);
+  if (totalArea <= 0 && !points) return null;
+
+  let estimatedHours = points
+    ? pointHours(points.points, points.hoursPerPoint, points.areaSqm, rate)
+    : roundHalf(totalArea / rate);
 
   // Material estimation only for full-recipe types
   let material: MaterialSuggestion | null = null;
@@ -567,6 +643,7 @@ export function estimateTaskMultiRoom(
     materialEstimated: material !== null,
     material,
     extraMaterials,
+    points,
   };
 }
 

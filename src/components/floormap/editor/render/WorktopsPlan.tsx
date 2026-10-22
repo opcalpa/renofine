@@ -77,8 +77,8 @@ const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolea
       </Group>
     );
   }
+  // Golv sheet: where the kitchen row stands, as a hidden line; nothing filled.
   if (shown === 'hidden') {
-    // Golv: the floor runs on under the worktop; only its outline, dashed like the cabinets under it.
     return (
       <Group x={w.centerX * k} y={w.centerY * k} rotation={w.rotationDeg} listening={false} name="plan-worktop-hidden">
         <Rect
@@ -86,7 +86,7 @@ const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolea
           y={-D / 2}
           width={L}
           height={D}
-          stroke={OBJECT_STYLE.hiddenInk}
+          stroke={OBJECT_STYLE.ink}
           strokeWidth={OBJECT_STYLE.linePx.hidden * px}
           dash={OBJECT_STYLE.hiddenDashPx.map((v) => v * px)}
           perfectDrawEnabled={false}

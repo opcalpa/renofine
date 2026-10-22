@@ -114,6 +114,8 @@ interface EditorUiState {
   gestureActive: boolean;
   /** The "?" dialog with the keys the editor listens to. */
   shortcutsOpen: boolean;
+  /** "Mängder för hela planen": every room's quantities summed. */
+  planTakeoffOpen: boolean;
   /** Ghost preview while placing an opening on a wall. */
   openingGhost: { rect: Point[]; valid: boolean } | null;
   /** Laid-down measure-tool distances (cleared when the tool deactivates). */
@@ -202,6 +204,7 @@ interface EditorUiState {
   setWorktopDetailsIds: (ids: string[] | null) => void;
   setGestureActive: (active: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
+  setPlanTakeoffOpen: (open: boolean) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
   setCalibration: (c: Calibration | null) => void;
@@ -269,6 +272,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   roomPanelRow: null,
   gestureActive: false,
   shortcutsOpen: false,
+  planTakeoffOpen: false,
   openingGhost: null,
   measurements: [],
   calibration: null,
@@ -342,6 +346,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     set(id ? { openingDetailsId: id, objectDetailsId: null, wallDetailsId: null, roomPanelId: null, roomPanelZoneId: null, worktopDetailsIds: null } : { openingDetailsId: null }),
   setGestureActive: (active) => set({ gestureActive: active }),
   setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
+  setPlanTakeoffOpen: (open) => set({ planTakeoffOpen: open }),
   setOpeningGhost: (g) => set({ openingGhost: g }),
   setMeasurements: (m) => set({ measurements: m }),
   setCalibration: (c) => set({ calibration: c }),

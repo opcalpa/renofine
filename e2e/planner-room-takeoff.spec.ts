@@ -72,4 +72,35 @@ test('mängder: rummets väggyta och list visas, räknas om och kopieras', async
     for (const w of dbg.getShapes().filter((s) => s.type === 'wall')) dbg.execute('shape.update', { id: w.id, updates: { heightMM: 3000 } });
   });
   await expect.poll(() => value.textContent()).not.toBe(before);
+
+  // The whole plan (våg 4): from the room's row, summed per sort, copied as tab-separated rows.
+  await page.getByTestId('room-takeoff-whole-plan').click();
+  const whole = page.getByTestId('plan-takeoff-dialog');
+  await expect(whole).toBeVisible();
+  await expect(whole).toContainText('Mängder för hela planen');
+  await expect(page.getByTestId('plan-takeoff-lines')).toContainText(/Underskåp\s*2 st/);
+  await expect(page.getByTestId('plan-takeoff-lines')).toContainText('Golvlist');
+  await page.getByTestId('plan-takeoff-copy').click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Sort\tAntal\tEnhet\nGolv\t[\d,]+\tm²\n[\s\S]*Underskåp\t2\tst/);
+  await page.keyboard.press('Escape');
+  await expect(whole).toBeHidden();
+
+  // Golv: the kitchen row as its dashed footprint, the worktop not filled.
+  await page.getByTestId('sheet-picker').click();
+  await page.getByTestId('sheet-floor').click();
+  const konvaCount = (name: string) =>
+    page.evaluate((n) => (window as unknown as { Konva: { stages: { find: (sel: string) => unknown[] }[] } }).Konva.stages.reduce((c, st) => c + st.find(`.${n}`).length, 0), name);
+  await expect.poll(() => konvaCount('plan-worktop-hidden')).toBeGreaterThan(0);
+  expect(await konvaCount('plan-worktop')).toBe(0);
+  await expect(page.getByTestId('sheet-floor')).toBeHidden();
+  await page.getByTestId('sheet-picker').click();
+  await page.getByTestId('sheet-all').click();
+  await expect(page.getByTestId('sheet-all')).toBeHidden();
+  await expect.poll(() => konvaCount('plan-worktop')).toBeGreaterThan(0);
+
+  // The Visning menu opens the same sum.
+  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-settings-plan-takeoff').click();
+  await expect(page.getByTestId('plan-takeoff-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
 });

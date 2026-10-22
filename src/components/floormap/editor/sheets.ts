@@ -41,6 +41,12 @@ export interface Sheet {
    * grey backdrop so you can see where the sockets go.
    */
   focus?: string[];
+  /**
+   * Categories drawn as their dashed footprint, the way a floor drawing shows
+   * the cabinets standing on the floor (Jossi's Golv sheet): not hidden, not
+   * faint, only where they stand. What hangs on the wall is left off.
+   */
+  dashed?: string[];
 }
 
 const sheet = (s: Omit<Sheet, 'hidden' | 'patterns'>): Sheet => ({ ...s, ...presetOf(s.hiddenDetails) });
@@ -69,6 +75,7 @@ export const SHEETS: Sheet[] = [
     hintKey: 'sheets.floorHint',
     hintFallback: 'Golv, zoner och golvvärme med teckenförklaring, utan lösa möbler och el',
     hiddenDetails: ['looseFurniture', ...ELECTRICAL_GROUP],
+    dashed: ['kitchen', 'appliances'],
   }),
   sheet({
     id: 'electrical',
