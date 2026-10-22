@@ -52,7 +52,7 @@ export function useWorktopGroup(unitIds: string[] | null): SceneWorktop[] {
  * Fasning (only while it is shown): a worktop over torn-out units is torn out
  * too, a dashed outline with nothing filled; one that stays is inked grey.
  */
-export type WorktopLook = 'plain' | 'muted' | 'demolish';
+export type WorktopLook = 'plain' | 'muted' | 'demolish' | 'hidden';
 
 const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolean; look?: WorktopLook }> = ({ w, zoom, showPattern, look: shown = 'plain' }) => {
   const k = mmToWorld(1);
@@ -72,6 +72,23 @@ const WorktopPlan: React.FC<{ w: SceneWorktop; zoom: number; showPattern: boolea
           stroke={PHASE_STYLE.demolishInk}
           strokeWidth={PHASE_STYLE.demolishLinePx * px}
           dash={PHASE_STYLE.demolishDashPx.map((v) => v * px)}
+          perfectDrawEnabled={false}
+        />
+      </Group>
+    );
+  }
+  // Golv sheet: where the kitchen row stands, as a hidden line; nothing filled.
+  if (shown === 'hidden') {
+    return (
+      <Group x={w.centerX * k} y={w.centerY * k} rotation={w.rotationDeg} listening={false} name="plan-worktop-hidden">
+        <Rect
+          x={-L / 2}
+          y={-D / 2}
+          width={L}
+          height={D}
+          stroke={OBJECT_STYLE.ink}
+          strokeWidth={OBJECT_STYLE.linePx.hidden * px}
+          dash={OBJECT_STYLE.hiddenDashPx.map((v) => v * px)}
           perfectDrawEnabled={false}
         />
       </Group>

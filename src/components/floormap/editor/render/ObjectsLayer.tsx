@@ -191,6 +191,9 @@ const OutlineHoles: React.FC<{ outline: number[]; board: NonNullable<GrammarCont
   return <GrammarShape prims={prims} unitsPerMm={unitsPerMm} screenPxPerMm={unitsPerMm * zoom} w={w} h={h} x={minX} y={minY} />;
 };
 
+/** Hung on the wall (wall cabinet, hood): not where the floor is covered. A sink or hob in the row is. */
+const hangs = (shape: FloorMapShape) => isOverhead(objectGrammarContext(shape));
+
 /** How strongly an object outside the sheet's focus shows. */
 const FADED_OPACITY = 0.3;
 
@@ -220,7 +223,12 @@ const ObjectShape: React.FC<{
   phase: Phase;
   /** Fasning shown and the object stays: grey lines, so the new reads black. */
   muted: boolean;
-}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted }) => {
+  /**
+   * Golv sheet (Jossi's floor sheet): a cabinet is only its footprint, dashed like a hidden line;
+   * one under a worktop draws nothing (the worktop's dashed outline is the row) but can still be clicked.
+   */
+  hiddenLine?: 'dashed' | 'silent' | null;
+}> = ({ shape, isSelected, showRotateHandle, zoom, showPatterns, symbolOnly, lone, faded, tradePad, lightAs, phase, muted, hiddenLine = null }) => {
   const demolish = phase === 'demolish';
   const def = getObjectDef(shape);
   const footprint = objectFootprintWorld(shape);
@@ -254,7 +262,20 @@ const ObjectShape: React.FC<{
 
   return (
     <Group x={center.x} y={center.y} rotation={rotation} name={shape.id} opacity={faded ? FADED_OPACITY : 1} listening={!faded}>
-      {outline ? (
+      {hiddenLine ? (
+        <Rect
+          name={shape.id}
+          x={box.x}
+          y={box.y}
+          width={box.w}
+          height={box.h}
+          fill="rgba(0,0,0,0.001)"
+          stroke={isSelected ? SELECT_COLOR : hiddenLine === 'dashed' ? OBJECT_STYLE.ink : undefined}
+          strokeWidth={(isSelected ? 1.5 : OBJECT_STYLE.linePx.hidden) / zoom}
+          dash={OBJECT_STYLE.hiddenDashPx.map((v) => v / zoom)}
+          perfectDrawEnabled={false}
+        />
+      ) : outline ? (
         /* The outline itself is the hit area, so the empty corner of an L
            selects whatever is underneath it. */
         <>
@@ -343,7 +364,7 @@ const ObjectShape: React.FC<{
       })()}
       {/* Per-object finish (P2): the colour/material instruction reads right
           on the drawing — "vit", "NCS S 3005-G80Y", "ek". */}
-      {typeof shape.metadata?.finishColor === 'string' && shape.metadata.finishColor && (
+      {!hiddenLine && typeof shape.metadata?.finishColor === 'string' && shape.metadata.finishColor && (
         <Text
           x={-w / 2 - 60 / zoom}
           y={d / 2 + 4 / zoom}
@@ -510,6 +531,9 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const onPlanSheet = sheet?.id === 'plan';
   const lightAs: LightAs = onPlanSheet ? 'fitting' : onElectricalSheet ? 'symbol' : 'both';
   const outOfFocus = (s: FloorMapShape) => !!sheet?.focus && !sheet.focus.includes(planCategory(s) ?? '');
+  // Golv: the kitchen as the dashed footprint of where it stands on the floor; what hangs on the wall is left off.
+  const dashedHere = (s: FloorMapShape) => !!sheet?.dashed && sheet.dashed.includes(planCategory(s) ?? '');
+  const leftOffSheet = (s: FloorMapShape) => dashedHere(s) && hangs(s);
   const selected = new Set(selectedIds);
   const phasing = usePlanPhasing();
   const wallsById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
@@ -520,6 +544,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
     .filter((s) => !planId || s.planId === planId || !s.planId)
     // Planritning hides the electrician's points but shows the lights as the fittings they are.
     .filter((s) => !s.hidden && (!isHiddenOnPlan(s, hiddenCategories ?? []) || (onPlanSheet && isLight(s))))
+    .filter((s) => !leftOffSheet(s))
     .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
 
   const ghostDef = ghost ? getUnifiedObjectById(ghost.definitionId) : null;
@@ -551,6 +576,7 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
       faded={outOfFocus(shape) && !selected.has(shape.id)}
       phase={phaseOfObject(shape)}
       muted={phasing && phaseOfObject(shape) === 'existing'}
+      hiddenLine={dashedHere(shape) ? (under.has(shape.id) ? 'silent' : 'dashed') : null}
     />
   );
 
@@ -559,8 +585,9 @@ export const ObjectsLayer: React.FC<ObjectsLayerProps> = ({
   const drawn = [
     ...objects.filter((s) => under.has(s.id)).map(drawObject),
     // A worktop is never what a focused sheet is about (it is no socket or lamp).
+    // On Golv the worktop is the row's dashed footprint, the units under it are not drawn one by one.
     <Group key="worktops" opacity={sheet?.focus ? FADED_OPACITY : 1} listening={!sheet?.focus}>
-      <WorktopsPlan worktops={[...worktops, ...tornWorktops]} zoom={zoom} showPattern={!!showPatterns} lookOf={worktopLook} />
+      <WorktopsPlan worktops={[...worktops, ...tornWorktops]} zoom={zoom} showPattern={!!showPatterns} lookOf={sheet?.dashed ? () => 'hidden' : worktopLook} />
     </Group>,
     ...objects.filter((s) => !under.has(s.id)).map(drawObject),
   ];
