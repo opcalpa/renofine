@@ -170,7 +170,7 @@ interface EditorUiState {
    * An elevation sheet read from the plan's "Ladda upp en ritning", waiting for
    * its wall view to open: the view then reads it at once.
    */
-  pendingWallImport: { bytes: Uint8Array; name: string; wallId: string } | null;
+  pendingWallImport: { bytes: Uint8Array; name: string; wallId: string; view?: { x0: number; floorY: number }; at?: { x: number; y: number }; peek?: boolean } | null;
   /** Live preview while placing a library object (true footprint, snapped state). */
   objectGhost: {
     definitionId: string;

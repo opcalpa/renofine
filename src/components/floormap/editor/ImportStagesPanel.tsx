@@ -2,8 +2,9 @@
  * An import that is not sure of itself lands stage by stage
  * (BACKLOG import-one-confirm-panel). Its rooms and the drawing under them are
  * already on the plan; the walls, then the furnishings, are shown one kind at
- * a time with "Ser det rätt ut?" — the same floating panel and rhythm as
- * tracing a layer, at the bottom edge so the plan stays in view.
+ * a time with "Ser det rätt ut?" — the same rhythm as tracing a layer, in the
+ * import's review dock at the left edge with the plan framed beside it
+ * (import-review-dock-one-diff-at-a-time).
  *
  * The rooms come first, as a question of their own: they lie over the drawing,
  * so wrong ones are seen at once, inside the walls the reader found (grey,
@@ -14,7 +15,6 @@
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useEditorUiStore } from './state/uiStore';
 import { undo } from './core/executor';
@@ -24,6 +24,9 @@ import { openImportQuestions } from './ImportQuestionsPanel';
 import { pendingQuestions } from './importQuestions';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { floorMaterialLabel } from '../utils/roomFinish';
+import { useFloorMapStore } from '../store';
+import { ImportDock } from './review/ImportDock';
+import { boxOf, frameBesideDock } from './review/dockCamera';
 
 const STAGE_LABELS = {
   rooms: { key: 'floormap.trace.stageRooms', fallback: 'rum' },
@@ -73,6 +76,14 @@ export function ImportStagesPanel() {
     openImportQuestions();
   }, [finished]);
 
+  // The rooms just laid in, framed beside the dock: they are what the first question is about.
+  useEffect(() => {
+    if (!run) return;
+    const { shapes, currentPlanId } = useFloorMapStore.getState();
+    const onPlan = shapes.filter((s) => (!currentPlanId || s.planId === currentPlanId) && !s.hidden);
+    frameBesideDock(boxOf(onPlan.filter((s) => s.type === 'room').map((s) => s.id)), 0.8);
+  }, [run]);
+
   if (!run) return null;
   const close = () => {
     useEditorUiStore.getState().setImportStages(null);
@@ -101,21 +112,12 @@ export function ImportStagesPanel() {
   };
 
   return (
-    <div className="absolute bottom-6 left-1/2 z-30 w-[min(30rem,calc(100%-2rem))] -translate-x-1/2" data-testid="import-stages-panel">
-      <div className="rounded-xl border bg-white p-3 shadow-lg">
-        <div className="mb-1 flex items-start justify-between gap-2">
-          <p className="text-sm font-medium">
-            {t('floormap.importStages.title', '{{rooms}} rum från {{name}} ligger på planen', { rooms: run.rooms, name: run.name })}
-          </p>
-          <button
-            className="rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-            onClick={close}
-            aria-label={t('common.close', 'Stäng')}
-            data-testid="import-stages-close"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+    <ImportDock
+      testId="import-stages-panel"
+      sheet={{ name: run.name }}
+      title={t('floormap.importStages.title', '{{rooms}} rum från {{name}} ligger på planen', { rooms: run.rooms, name: run.name })}
+      onClose={close}
+    >
         {!roomsOk ? (
           <div className="space-y-2" data-testid="import-stage-rooms">
             <p className="text-sm">
@@ -208,7 +210,6 @@ export function ImportStagesPanel() {
             </Button>
           </div>
         )}
-      </div>
-    </div>
+    </ImportDock>
   );
 }

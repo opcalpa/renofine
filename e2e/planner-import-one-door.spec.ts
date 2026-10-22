@@ -30,11 +30,11 @@ test('en ritning in: planen först, sedan väggvyn från planen landar på rätt
   // The same button, a wall elevation this time.
   await page.getByTestId('tool-import-drawing').click();
   await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vaggvy-kok.pdf');
-  await expect(reader).toContainText('Väggvyer', { timeout: 30000 });
+  // One view on the sheet: the import's dock asks which wall, beside the plan (import-review-dock).
   const view = page.getByTestId('elevation-sheet-view');
-  await expect(view).toHaveCount(1);
+  await expect(view).toHaveCount(1, { timeout: 30000 });
   await expect(view).toContainText('3 500 mm bred');
-  await expect(view).toContainText('Passar väggen åt norr i SOVRUM');
+  await expect(page.getByTestId('elevation-sheet-title')).toContainText('Passar väggen åt norr i SOVRUM');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-elevation.png` });
 
   await page.evaluate(() => { (window as unknown as { __keepDbg: unknown }).__keepDbg = window.__rfEditorDebug; });
@@ -306,11 +306,11 @@ test('en köksvy på demoplanen föreslås i köket, inte i vardagsrummet, och F
   await page.getByTestId('tool-import-drawing').click();
   await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/vaggvy-kok.pdf');
   const reader = page.getByTestId('vector-import-dialog');
-  await expect(reader).toContainText('Väggvyer', { timeout: 30000 });
   const view = page.getByTestId('elevation-sheet-view');
-  await expect(view).toHaveCount(1);
-  await expect(view).toContainText(/i Kök/);
-  await expect(view).not.toContainText('Vardagsrum');
+  await expect(view).toHaveCount(1, { timeout: 30000 });
+  const title = page.getByTestId('elevation-sheet-title');
+  await expect(title).toContainText(/i Kök/);
+  await expect(title).not.toContainText('Vardagsrum');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/elevation-kitchen-first.png` });
   await page.getByTestId('elevation-sheet-other-wall').click();
   const others = page.getByTestId('elevation-sheet-candidate');

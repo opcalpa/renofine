@@ -94,6 +94,9 @@ import { ElevationFreeObjects } from './elevation/ElevationFreeObjects';
 import { freeObjectsInView } from './elevation/freeObjects';
 import { useElevationSelection } from './elevation/useElevationSelection';
 import { ElevationImportDialog } from './elevation/ElevationImportDialog';
+import { WallViewsDock } from './editor/ElevationSheetChoice';
+import { LengthCompareLines } from './elevation/LengthCompareLines';
+import { useImportDock } from './editor/review/dockState';
 import { segmentForWall } from './elevation/sheetWalls';
 import { ElevationFrontJoints } from './elevation/ElevationFrontJoints';
 import { ArrangeMenuItems, useArrangeShortcuts } from './editor/ArrangeMenu';
@@ -918,14 +921,36 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const [elevationImportOpen, setElevationImportOpen] = useState(false);
   const pendingWallImport = useEditorUiStore((s) => s.pendingWallImport);
   const objectDetailsOpenId = useEditorUiStore((s) => s.objectDetailsId);
-  const [preloadedSheet, setPreloadedSheet] = useState<{ bytes: Uint8Array; name: string } | null>(null);
+  const [preloadedSheet, setPreloadedSheet] = useState<{ bytes: Uint8Array; name: string; view?: { x0: number; floorY: number } } | null>(null);
   // A wall view sheet chosen on the plan opens here, on the wall it fits, already read.
   useEffect(() => {
-    if (!pendingWallImport || currentSegment?.wall?.id !== pendingWallImport.wallId) return;
-    setPreloadedSheet({ bytes: pendingWallImport.bytes, name: pendingWallImport.name });
-    setElevationImportOpen(true);
+    if (!pendingWallImport) return;
+    if (currentSegment?.wall?.id !== pendingWallImport.wallId) {
+      // The dock's next view is another wall of this room: walk there, the sheet follows.
+      const index = segmentForWall(segmentData, pendingWallImport.wallId, pendingWallImport.at);
+      if (index >= 0 && index !== currentSegmentIndex) setCurrentSegmentIndex(index);
+      return;
+    }
     useEditorUiStore.getState().setPendingWallImport(null);
+    if (pendingWallImport.peek) return;
+    setPreloadedSheet({ bytes: pendingWallImport.bytes, name: pendingWallImport.name, view: pendingWallImport.view });
+    setElevationImportOpen(true);
+    // segmentData/currentSegmentIndex: read when a sheet arrives, not followed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingWallImport, currentSegment?.wall?.id]);
+  const lengthCompare = useImportDock((s) => s.compare);
+  // Another wall while a sheet's view is asked about: the question belonged to the wall you left, so it
+  // closes and the import's panel shows the view's wall again (blind review 22 okt: "Välj PDF" took its place).
+  const askedWallId = useRef<string | null>(null);
+  useEffect(() => {
+    const id = currentSegment?.wall?.id ?? null;
+    if (elevationImportOpen && preloadedSheet && askedWallId.current && askedWallId.current !== id) {
+      setElevationImportOpen(false);
+      setPreloadedSheet(null);
+    }
+    askedWallId.current = elevationImportOpen ? id : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSegment?.wall?.id, elevationImportOpen]);
   const openWallDetails = () => {
     if (currentSegment?.wall) useEditorUiStore.getState().setWallDetailsId(currentSegment.wall.id, viewedSide);
   };
@@ -2135,6 +2160,28 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
       {/* Main content area with canvas and optional details panel */}
       <div className="flex-1 flex overflow-hidden">
+        {/* The import's review dock: a column of its own at the left, so the wall stays centred beside it
+            (import-review-dock-one-diff-at-a-time). The wall's own question while it is open, else the
+            sheet's next view. */}
+        {currentSegment?.wall && (
+          <ElevationImportDialog
+            open={elevationImportOpen}
+            onClose={() => {
+              setElevationImportOpen(false);
+              setPreloadedSheet(null);
+            }}
+            preloaded={preloadedSheet}
+            wall={currentSegment.wall}
+            side={viewedSide}
+            wallLengthMm={currentSegment.edge.lengthPixels / pixelsPerMm}
+            hostAt={hostAt}
+            planId={currentPlanId || room?.planId}
+            roomId={room?.roomId}
+            standingOnWall={segmentObjects.filter((o) => (o.wallRelative?.elevationBottom ?? 0) < 300 && o.type !== 'text').length}
+            singleWall={(currentSegment.walls?.length ?? 1) <= 1}
+          />
+        )}
+        {!elevationImportOpen && <WallViewsDock inline />}
         {/* Canvas container */}
         <div
           ref={containerRef}
@@ -2431,24 +2478,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           </div>
         )}
 
-        {currentSegment?.wall && (
-          <ElevationImportDialog
-            open={elevationImportOpen}
-            onClose={() => {
-              setElevationImportOpen(false);
-              setPreloadedSheet(null);
-            }}
-            preloaded={preloadedSheet}
-            wall={currentSegment.wall}
-            side={viewedSide}
-            wallLengthMm={currentSegment.edge.lengthPixels / pixelsPerMm}
-            hostAt={hostAt}
-            planId={currentPlanId || room?.planId}
-            roomId={room?.roomId}
-            standingOnWall={segmentObjects.filter((o) => (o.wallRelative?.elevationBottom ?? 0) < 300 && o.type !== 'text').length}
-            singleWall={(currentSegment.walls?.length ?? 1) <= 1}
-          />
-        )}
 
         {/* Navigation arrows */}
         <Button
@@ -2677,6 +2706,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     dash={[5, 10]}
                   />
                 ))}
+
+                {/* The import asks which length holds: the view's length dashed over the wall (import-review-dock). */}
+                {lengthCompare && lengthCompare.wallId === currentSegment?.wall?.id && (
+                  <LengthCompareLines frame={visualization} planMm={lengthCompare.planMm} viewMm={lengthCompare.viewMm} />
+                )}
 
                 {/* Width dimension label */}
                 <Group>

@@ -3586,7 +3586,8 @@
       "handover": "The lines only give {{found}} of {{written}} m², so I am reading it as a picture instead.",
       "shortNoPicture": "The lines only give {{found}} of {{written}} m², and as a picture I find no rooms I trust. Lay it down as a layer, then you can trace it.",
       "fitsAdds": "It fits the plan you have: {{what}}.",
-      "fitsLoosely": "It looks like the plan you have, but the walls do not quite match."
+      "fitsLoosely": "It looks like the plan you have, but the walls do not quite match.",
+      "titleReading": "What kind of drawing is it?"
     },
     "imports": {
       "atTime": "{{name}} at {{time}}",
@@ -3772,10 +3773,19 @@
     "3dPlaceHintWall": "Click the wall where {{name}} should hang. Drag to look around.",
     "3dPlaceCancel": "Cancel (Esc)",
     "3dBuilding": "Building the 3D view…",
-    "3dGrip": { "aboveFloor": "above the floor", "width": "Width", "depth": "Depth", "height": "Height" },
+    "3dGrip": {
+      "aboveFloor": "above the floor",
+      "width": "Width",
+      "depth": "Depth",
+      "height": "Height"
+    },
     "3dSelectedHelp": "Drag the small squares to change the size · Shift-click more objects to select them too · Right-click for more · Double-click for every measure",
     "3dSeveralHelp": "{{count}} selected · Drag one to move them all · Drag the small square under one to raise or lower them all · Right-click to line them up or change them all at once",
-    "3dMenu": { "details": "Change size, colour and type", "detailsAll": "Change all {{count}} at once", "doubleClick": "double-click" },
+    "3dMenu": {
+      "details": "Change size, colour and type",
+      "detailsAll": "Change all {{count}} at once",
+      "doubleClick": "double-click"
+    },
     "wallDrag": {
       "normalHint": "The wall moves straight out · {{mm}}"
     },
@@ -10540,7 +10550,13 @@
     "lengthWillChange": "The wall becomes {{mm}} mm long and the rooms beside it follow. The cabinets go where the wall view draws them.",
     "lengthKeep": "The wall stays at {{mm}} mm.",
     "lengthOverhang": "The cabinets go where the wall view draws them, so they may reach past the end of the wall.",
-    "doneLength": "The wall now has the wall view's length"
+    "doneLength": "The wall now has the wall view's length",
+    "checkYourself": "To check it yourself: measure the wall corner to corner at the floor, without the skirting. The view says {{view}}, the plan {{plan}}: {{off}} mm apart.",
+    "compareView": "view {{mm}}",
+    "layTitle": "This goes on the wall ({{mm}} mm)",
+    "otherView": "Change view",
+    "readingTitle": "Reading the wall view …",
+    "typeMeasured": "Type in what I measured"
   },
   "roomTypes": {
     "row": "Room type",
@@ -10818,7 +10834,11 @@
   },
   "skirtingDetails": {
     "row": "Skirting",
-    "kind": {"smooth": "smooth", "profiled": "profiled", "tile": "tile skirting"},
+    "kind": {
+      "smooth": "smooth",
+      "profiled": "profiled",
+      "tile": "tile skirting"
+    },
     "white": "white (default)",
     "none": "none",
     "notChosen": "not chosen",
@@ -10842,7 +10862,11 @@
     "paintHint": "Shows in 3D when you walk round the room, and in the wall view.",
     "finishRow": "Finish",
     "finishLabel": "What is the ceiling made of?",
-    "finish": {"smooth": "Smooth", "plaster": "Plaster", "panel": "Panel"},
+    "finish": {
+      "smooth": "Smooth",
+      "plaster": "Plaster",
+      "panel": "Panel"
+    },
     "height": "Ceiling height",
     "noWalls": "no walls",
     "heightHint": "Read from the walls round the room. Change it on the wall: double-click a wall and change its height."
@@ -10982,5 +11006,48 @@
     "placeholder": "Choose…",
     "search": "Search…",
     "empty": "No options found."
+  },
+  "importDock": {
+    "alreadyLaid": "Already on the wall.",
+    "alreadySkipped": "You skipped this one.",
+    "continue": "Continue the import",
+    "diff": {
+      "doorAdded": "A new door.",
+      "doorMoved": "The door moves.",
+      "doorRemoved": "The door is removed.",
+      "kept": "You changed this yourself. It stays the way you made it.",
+      "roomAdded": "A new room.",
+      "wallAdded": "A new wall, {{mm}} mm long.",
+      "wallLength": "{{wall}} becomes {{to}} mm long. Today it is {{from}} mm.",
+      "wallMoved": "{{wall}} moves {{mm}} mm.",
+      "wallRemoved": "{{wall}} is not in the new version and is removed.",
+      "windowAdded": "A new window.",
+      "windowMoved": "The window moves.",
+      "windowRemoved": "The window is removed.",
+      "theWall": "The wall",
+      "wallBetween": "The wall between {{a}} and {{b}}",
+      "wallIn": "The wall in {{room}}",
+      "wallFacing": "The {{direction}} wall in {{room}}"
+    },
+    "diffLegend": "dashed: how it looks in the new version",
+    "diffsTitle": "The differences",
+    "drawing": "Drawing",
+    "finish": "Done with the wall views",
+    "moreWaiting": "{{count}} more waiting",
+    "next": "Next",
+    "nOf": "{{n}} of {{total}}",
+    "openWallHint": "The wall opens with the view read in. From here you go on to the next view.",
+    "prev": "Previous",
+    "sheetOf": "Sheet {{n}} of {{of}}",
+    "skipView": "Skip the view",
+    "thisWall": "This one",
+    "viewLaid": "View {{n}} is on {{wall}}",
+    "viewOf": "View {{n}} of {{of}}",
+    "viewsDone": "The sheet's wall views are done",
+    "viewSkipped": "View {{n}} was skipped",
+    "waits": "waiting",
+    "wallIs": "the wall {{mm}} mm",
+    "stopSheet": "Skip the rest of the sheet",
+    "viewsLeft": "{{count}} views in {{name}} were not laid in. Read the sheet again whenever you like."
   }
 }

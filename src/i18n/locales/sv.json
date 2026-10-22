@@ -2941,7 +2941,8 @@
       "handover": "Linjerna ger bara {{found}} av {{written}} m², så jag läser den som bild i stället.",
       "shortNoPicture": "Linjerna ger bara {{found}} av {{written}} m², och som bild hittar jag inga rum jag litar på. Lägg den som underlag, så kan du rita av den.",
       "fitsAdds": "Den passar planen du har: {{what}}.",
-      "fitsLoosely": "Den liknar planen du redan har, men väggarna stämmer inte helt."
+      "fitsLoosely": "Den liknar planen du redan har, men väggarna stämmer inte helt.",
+      "titleReading": "Vad är det för ritning?"
     },
     "imports": {
       "atTime": "{{name}} kl. {{time}}",
@@ -3127,10 +3128,19 @@
     "3dPlaceHintWall": "Klicka på väggen där {{name}} ska sitta. Dra för att se dig om.",
     "3dPlaceCancel": "Avbryt (Esc)",
     "3dBuilding": "Bygger 3D-vyn…",
-    "3dGrip": { "aboveFloor": "över golvet", "width": "Bredd", "depth": "Djup", "height": "Höjd" },
+    "3dGrip": {
+      "aboveFloor": "över golvet",
+      "width": "Bredd",
+      "depth": "Djup",
+      "height": "Höjd"
+    },
     "3dSelectedHelp": "Dra i de små rutorna för att ändra storleken · Shift-klicka på fler objekt för att markera dem också · Högerklicka för fler val · Dubbelklicka för alla mått",
     "3dSeveralHelp": "{{count}} markerade · Dra i ett så flyttas alla · Dra i rutan under ett så höjs eller sänks alla · Högerklicka för att ställa dem i rad eller ändra alla på en gång",
-    "3dMenu": { "details": "Ändra mått, färg och typ", "detailsAll": "Ändra alla {{count}} på en gång", "doubleClick": "dubbelklick" },
+    "3dMenu": {
+      "details": "Ändra mått, färg och typ",
+      "detailsAll": "Ändra alla {{count}} på en gång",
+      "doubleClick": "dubbelklick"
+    },
     "wallDrag": {
       "normalHint": "Väggen flyttas rakt ut · {{mm}}"
     },
@@ -10540,7 +10550,13 @@
     "lengthWillChange": "Väggen blir {{mm}} mm lång och rummen intill följer med. Skåpen läggs där väggvyn ritar dem.",
     "lengthKeep": "Väggen står kvar på {{mm}} mm.",
     "lengthOverhang": "Skåpen läggs där väggvyn ritar dem, så de kan sticka ut förbi väggens ände.",
-    "doneLength": "Väggen har fått väggvyns längd"
+    "doneLength": "Väggen har fått väggvyns längd",
+    "checkYourself": "Så kollar du själv: mät väggen från hörn till hörn vid golvet, utan list. Vyn säger {{view}}, planen {{plan}}: skiljer {{off}} mm.",
+    "compareView": "vyn {{mm}}",
+    "layTitle": "Det här läggs på väggen ({{mm}} mm)",
+    "otherView": "Byt vy",
+    "readingTitle": "Läser väggvyn …",
+    "typeMeasured": "Skriv in det jag mätte"
   },
   "roomTypes": {
     "row": "Rumstyp",
@@ -10818,7 +10834,11 @@
   },
   "skirtingDetails": {
     "row": "Golvsockel",
-    "kind": {"smooth": "slät", "profiled": "profilerad", "tile": "kakelsockel"},
+    "kind": {
+      "smooth": "slät",
+      "profiled": "profilerad",
+      "tile": "kakelsockel"
+    },
     "white": "vit (förval)",
     "none": "ingen",
     "notChosen": "inte vald",
@@ -10842,7 +10862,11 @@
     "paintHint": "Syns i 3D när du går runt i rummet, och i väggvyn.",
     "finishRow": "Ytskikt",
     "finishLabel": "Vad är taket gjort av?",
-    "finish": {"smooth": "Slät", "plaster": "Puts", "panel": "Panel"},
+    "finish": {
+      "smooth": "Slät",
+      "plaster": "Puts",
+      "panel": "Panel"
+    },
     "height": "Takhöjd",
     "noWalls": "inga väggar",
     "heightHint": "Läses från väggarna runt rummet. Ändra den på väggen: dubbelklicka en vägg och ändra höjden."
@@ -10982,5 +11006,48 @@
     "placeholder": "Välj…",
     "search": "Sök…",
     "empty": "Inga alternativ hittades."
+  },
+  "importDock": {
+    "alreadyLaid": "Redan lagd på väggen.",
+    "alreadySkipped": "Du hoppade över den här.",
+    "continue": "Fortsätt importen",
+    "diff": {
+      "doorAdded": "En ny dörr.",
+      "doorMoved": "Dörren flyttas.",
+      "doorRemoved": "Dörren tas bort.",
+      "kept": "Den här har du ändrat själv. Den står kvar som du gjorde den.",
+      "roomAdded": "Ett nytt rum.",
+      "wallAdded": "En ny vägg, {{mm}} mm lång.",
+      "wallLength": "{{wall}} blir {{to}} mm lång. I dag är den {{from}} mm.",
+      "wallMoved": "{{wall}} flyttas {{mm}} mm.",
+      "wallRemoved": "{{wall}} finns inte i den nya versionen och tas bort.",
+      "windowAdded": "Ett nytt fönster.",
+      "windowMoved": "Fönstret flyttas.",
+      "windowRemoved": "Fönstret tas bort.",
+      "theWall": "Väggen",
+      "wallBetween": "Väggen mellan {{a}} och {{b}}",
+      "wallIn": "Väggen i {{room}}",
+      "wallFacing": "Väggen åt {{direction}} i {{room}}"
+    },
+    "diffLegend": "streckat: så ser det ut i den nya versionen",
+    "diffsTitle": "Skillnaderna",
+    "drawing": "Ritning",
+    "finish": "Klar med väggvyerna",
+    "moreWaiting": "{{count}} till väntar",
+    "next": "Nästa",
+    "nOf": "{{n}} av {{total}}",
+    "openWallHint": "Väggen öppnas med vyn inläst. Härifrån går du vidare till nästa vy.",
+    "prev": "Förra",
+    "sheetOf": "Blad {{n}} av {{of}}",
+    "skipView": "Hoppa över vyn",
+    "thisWall": "Den här",
+    "viewLaid": "Vy {{n}} ligger på {{wall}}",
+    "viewOf": "Vy {{n}} av {{of}}",
+    "viewsDone": "Bladets väggvyer är klara",
+    "viewSkipped": "Vy {{n}} hoppades över",
+    "waits": "väntar",
+    "wallIs": "väggen {{mm}} mm",
+    "stopSheet": "Hoppa över resten av bladet",
+    "viewsLeft": "{{count}} vyer i {{name}} lades inte in. Läs in bladet igen när du vill."
   }
 }

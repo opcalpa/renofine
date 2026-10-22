@@ -10,7 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
-import type { RevisionPlan } from './planRevisionApply';
+import type { IncomingPlan, RevisionPlan } from './planRevisionApply';
+import { RevisionDiffPager } from './review/RevisionDiffPager';
 import { changeCounts } from './planRevision';
 
 export type ScaleAnswer = 'old' | 'new' | null;
@@ -34,6 +35,7 @@ export const revisionCounts = (plan: RevisionPlan) => ({ ...changeCounts(plan.di
 export function PlanRevisionChoice({
   name,
   plan,
+  incoming,
   asRevision,
   onAsRevision,
   scale,
@@ -43,6 +45,8 @@ export function PlanRevisionChoice({
   /** The drawing already on the plan. */
   name: string;
   plan: RevisionPlan;
+  /** Rev B as read: where each difference lies, for the dock to show one at a time. */
+  incoming: IncomingPlan;
   asRevision: boolean;
   onAsRevision: (yes: boolean) => void;
   scale: ScaleAnswer;
@@ -109,6 +113,7 @@ export function PlanRevisionChoice({
           {counts.kept > 0 && ` ${t('floormap.planRevision.kept', '{{count}} saker du själv har ändrat står kvar som du gjorde dem.', { count: counts.kept })}`}
         </p>
       )}
+      {asRevision && (!f || scale) && <RevisionDiffPager plan={plan} incoming={incoming} />}
     </div>
   );
 }

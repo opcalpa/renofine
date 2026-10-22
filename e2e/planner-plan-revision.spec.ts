@@ -72,6 +72,14 @@ test('en ny version av planen behåller namnen och väggen du flyttade, och läg
   // The wall you moved is one rev B leaves where rev A had it: yours stands, said up front, not counted as a clash.
   await expect(choice).toContainText('Det du själv har ändrat står kvar som du gjorde det.');
   await expect(summary).not.toContainText('står kvar');
+  // The differences one at a time beside the plan (import-review-dock): ‹ 1 av N ›, → to the next.
+  const diffs = page.getByTestId('plan-revision-diffs');
+  await expect(diffs.getByTestId('plan-revision-diff-count')).toHaveText(/^1 av \d+$/);
+  const firstDiff = await diffs.getByTestId('plan-revision-diff-text').textContent();
+  await diffs.getByTestId('plan-revision-diff-next').click();
+  await expect(diffs.getByTestId('plan-revision-diff-count')).toHaveText(/^2 av \d+$/);
+  await expect(diffs.getByTestId('plan-revision-diff-text')).not.toHaveText(firstDiff ?? '');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   // The one primary button is the one that updates the plan.
   const confirm = page.getByTestId('vector-import-confirm');
   await expect(confirm).toHaveText('Uppdatera planen');

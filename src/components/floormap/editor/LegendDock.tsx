@@ -39,7 +39,7 @@ export function LegendDock({ canEdit = false }: { canEdit?: boolean }) {
   const Chevron = open ? ChevronDown : ChevronUp;
   return (
     <div
-      className="absolute bottom-4 left-20 z-30 max-w-[min(20rem,calc(100%-6rem))] rounded-lg border bg-white/95 text-xs shadow-lg backdrop-blur max-md:bottom-20"
+      className="absolute bottom-4 left-[calc(var(--rf-dock-w,0px)+5rem)] z-30 max-w-[min(20rem,calc(100%-6rem))] rounded-lg border bg-white/95 text-xs shadow-lg backdrop-blur max-md:bottom-20"
       data-testid="legend-dock"
       onPointerDown={(e) => e.stopPropagation()}
     >

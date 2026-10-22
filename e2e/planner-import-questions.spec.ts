@@ -49,7 +49,10 @@ test('importen frågar om rummet utan namn och rutan den inte känner igen, en i
   await expect(panel).toContainText('Vad är det här för rum');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/import-question-room.png` });
   // The hall is 11.9 m² but 1.8 m wide: the guess is a hall, and Enter takes it.
-  await expect(page.getByTestId('import-questions-panel').locator('button').nth(1)).toHaveAttribute('data-testid', 'import-question-choice-hall');
+  await expect(page.getByTestId('import-questions-panel').locator('[data-testid^="import-question-choice-"]').first()).toHaveAttribute('data-testid', 'import-question-choice-hall');
+  // The panel is the import's dock at the left edge, not a modal over the plan (import-review-dock).
+  expect((await panel.boundingBox())!.x).toBeLessThanOrEqual(1);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.press('Enter');
   const hall = (await shapes(page)).find((s) => s.type === 'room' && s.name === 'Hall');
   expect(hall, 'the room is named by the answer').toBeTruthy();

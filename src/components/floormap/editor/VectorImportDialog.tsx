@@ -18,14 +18,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -53,7 +45,9 @@ import { mainPlanOnly } from '@/lib/vectorPlan/mainPlan';
 import { storeDrawing } from '../utils/uploadPlanImage';
 import type { FloorMapShape } from '../types';
 import { sheetViews } from '../elevation/elevationImport';
-import { ElevationSheetChoice } from './ElevationSheetChoice';
+import { startWallViewRun } from './ElevationSheetChoice';
+import { ImportDock } from './review/ImportDock';
+import { useImportDock } from './review/dockState';
 import { openImportQuestions } from './ImportQuestionsPanel';
 import { commitVectorImport, previewVectorImport, stageVectorImport } from './vectorImport';
 import { importsOnPlan } from './importMerge';
@@ -518,23 +512,74 @@ export const VectorImportDialog = ({
     onClose();
   };
 
+  // While a sheet is read and asked about, the import's other questions wait (one dock at a time).
+  const open = source !== null;
+  useEffect(() => {
+    useImportDock.getState().setSheetOpen(open);
+    return () => useImportDock.getState().setSheetOpen(false);
+  }, [open]);
+  // Wall views go into the dock one view at a time; the sheet itself is done here.
+  const runFor = useRef<DrawingSource | null>(null);
+  useEffect(() => {
+    if (!source || kind !== 'elevation' || !views?.views.length || runFor.current === source) return;
+    runFor.current = source;
+    startWallViewRun(views.views, source.bytes, source.name, { name: source.name, n: source.folder?.n, of: source.folder?.of });
+    onClose();
+  }, [source, kind, views, onClose]);
+
+  if (!source || kind === 'elevation') return null;
+  const cancelLabel =
+    // One sheet of a folder: the rest of the folder comes after it either way.
+    source.folder && source.folder.n < source.folder.of ? t('floormap.folderImport.skip', 'Hoppa över bladet') : t('common.cancel', 'Avbryt');
   return (
-    <Dialog open={source !== null} onOpenChange={(o) => !o && !placing && onClose()}>
-      <DialogContent size="xl" className="md:max-h-[calc(100vh-14rem)]" data-testid="vector-import-dialog">
-        <DialogHeader>
-          <DialogTitle>
-            {kind === 'elevation'
-              ? t('floormap.drawingImport.titleElevation', 'Väggvyer')
-              : kind === 'plan'
-                ? t('floormap.drawingImport.titlePlan', 'Planritning')
-                : t('floormap.drawingImport.title', 'Ladda upp en ritning')}
-          </DialogTitle>
-          <DialogDescription className="truncate" data-testid="vector-import-name">
-            {source?.folder
-              ? t('floormap.folderImport.step', 'Blad {{n}} av {{of}} ur mappen: {{name}}', { n: source.folder.n, of: source.folder.of, name: source.name })
-              : source?.name}
-          </DialogDescription>
-        </DialogHeader>
+    <ImportDock
+      testId="vector-import-dialog"
+      whereTestId="vector-import-name"
+      sheet={{ name: source.name, n: source.folder?.n, of: source.folder?.of }}
+      title={
+        kind === 'plan'
+          ? t('floormap.drawingImport.titlePlan', 'Planritning')
+          : t('floormap.drawingImport.titleReading', 'Vad är det för ritning?')
+      }
+      onClose={placing ? undefined : () => { choseEvent('cancel'); onClose(); }}
+      closeLabel={cancelLabel}
+      footer={
+        <>
+          <Button variant="ghost" size="sm" onClick={() => { choseEvent('cancel'); onClose(); }} disabled={placing} data-testid="vector-import-cancel">
+            {cancelLabel}
+          </Button>
+          {kind === 'none' && (
+            <Button
+              size="sm"
+              data-testid="drawing-as-layer"
+              variant={!picture ? 'default' : 'outline'}
+              onClick={() => {
+                choseEvent('as_layer');
+                const src = source;
+                onClose();
+                void src.asLayer();
+              }}
+            >
+              {!picture
+                ? t('floormap.drawingImport.asLayer', 'Lägg den som underlag')
+                : t('floormap.drawingImport.asLayerOnly', 'Bara som underlag, jag ritar själv')}
+            </Button>
+          )}
+          {kind === 'plan' && <Button size="sm" data-testid="vector-import-confirm" onClick={() => { choseEvent(revisionOn ? 'plan_revision' : floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing || aiNames.reading || (revisionOn && !!revision?.plan.scaleFactor && !scaleAnswer)}>
+            {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {revisionOn
+              ? t('floormap.planRevision.confirm', 'Uppdatera planen')
+              : floorOnly
+              ? overlay.elSymbols && !overlay.rooms.length
+                ? t('floormap.vectorImport.confirmEl', 'Lägg in {{symbols}} el-objekt', { symbols: overlay.elSymbols })
+                : overlay.elSymbols
+                ? t('floormap.vectorImport.confirmSheet', 'Lägg in {{symbols}} el-objekt och golv i {{rooms}} rum', { symbols: overlay.elSymbols, rooms: overlay.rooms.length })
+                : t('floormap.vectorImport.confirmFloor', 'Lägg golvet i {{rooms}} rum', { rooms: overlay.rooms.length })
+              : t('floormap.vectorImport.showOnPlan', 'Visa på planen')}
+          </Button>}
+        </>
+      }
+    >
 
         {reading || !page ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
@@ -594,11 +639,8 @@ export const VectorImportDialog = ({
               />
             )}
           </div>
-        ) : kind === 'elevation' && source ? (
-          <ElevationSheetChoice views={views?.views ?? []} bytes={source.bytes} name={source.name} onDone={onClose} />
         ) : (
-          // pb-6: the sticky footer's negative margin would otherwise hide the last row under the buttons.
-          <div className="space-y-4 pb-6">
+          <div className="space-y-4">
             <p className="text-sm" data-testid="vector-import-suggestion">
               {overlay && floorOnly
                 ? t('floormap.drawingImport.fitsAdds', 'Den passar planen du har: {{what}}.', { what: overlayWhat(t, overlay) })
@@ -621,6 +663,7 @@ export const VectorImportDialog = ({
               <PlanRevisionChoice
                 name={revisionName}
                 plan={revision.plan}
+                incoming={revision.incoming}
                 asRevision={revisionOn}
                 onAsRevision={setAsRevisionAnswer}
                 scale={scaleAnswer}
@@ -784,44 +827,6 @@ export const VectorImportDialog = ({
           </div>
         )}
 
-        {/* Always in view: on a short screen the body scrolls under it, the buttons never do. */}
-        <DialogFooter className="sticky bottom-0 z-10 -mx-4 -mb-4 border-t bg-card px-4 pb-4 pt-3 md:-mx-6 md:-mb-6 md:px-6 md:pb-6">
-          <Button variant="ghost" onClick={() => { choseEvent('cancel'); onClose(); }} disabled={placing} data-testid="vector-import-cancel">
-            {/* One sheet of a folder: the rest of the folder comes after it either way. */}
-            {source?.folder && source.folder.n < source.folder.of
-              ? t('floormap.folderImport.skip', 'Hoppa över bladet')
-              : t('common.cancel', 'Avbryt')}
-          </Button>
-          {kind === 'none' && source && (
-            <Button
-              data-testid="drawing-as-layer"
-              variant={!picture ? 'default' : 'outline'}
-              onClick={() => {
-                choseEvent('as_layer');
-                const src = source;
-                onClose();
-                void src.asLayer();
-              }}
-            >
-              {!picture
-                ? t('floormap.drawingImport.asLayer', 'Lägg den som underlag')
-                : t('floormap.drawingImport.asLayerOnly', 'Bara som underlag, jag ritar själv')}
-            </Button>
-          )}
-          {kind === 'plan' && <Button data-testid="vector-import-confirm" onClick={() => { choseEvent(revisionOn ? 'plan_revision' : floorOnly ? 'floor_on_plan' : 'plan'); void place(); }} disabled={!candidate || placing || aiNames.reading || (revisionOn && !!revision?.plan.scaleFactor && !scaleAnswer)}>
-            {placing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {revisionOn
-              ? t('floormap.planRevision.confirm', 'Uppdatera planen')
-              : floorOnly
-              ? overlay.elSymbols && !overlay.rooms.length
-                ? t('floormap.vectorImport.confirmEl', 'Lägg in {{symbols}} el-objekt', { symbols: overlay.elSymbols })
-                : overlay.elSymbols
-                ? t('floormap.vectorImport.confirmSheet', 'Lägg in {{symbols}} el-objekt och golv i {{rooms}} rum', { symbols: overlay.elSymbols, rooms: overlay.rooms.length })
-                : t('floormap.vectorImport.confirmFloor', 'Lägg golvet i {{rooms}} rum', { rooms: overlay.rooms.length })
-              : t('floormap.vectorImport.showOnPlan', 'Visa på planen')}
-          </Button>}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </ImportDock>
   );
 };
