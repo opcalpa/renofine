@@ -203,6 +203,46 @@ rumslistan finns först med konto?
 👤 Gästen ser inga röda "sparades inte", och besöket skickar inga nekade anrop.
 
 ---
+id: canvas-surface-design-review-2026-10-22
+status: todo
+priority: P1
+tags: [floorplanner, pelare-visuell, design, carl-request, fable-beslut]
+created: 2026-10-22
+---
+## Ritytan: vit ruta i mitten, beige runt om, rutnätet över allt: en designgranskning av själva ytan
+
+Carl 22 okt (skärmbild Rindögatan, tom plan): "varför är den en vit area i mitten och sedan beige längre ut? tycker vi behöver
+se över den med samma professionella designer-granskning som våra vågor". Läge: det vita är med all sannolikhet underlaget
+(den uppladdade ritningens sida, `type: 'image'`, ligger kvar när allt annat raderats, se `hidden-shapes-survive-delete-all-
+2026-10-22`); det beiga är ritytans bakgrund och rutnätet ritas över båda. Men frågan är större än buggen: ytan har aldrig fått
+en egen designgranskning. **Bygg som en våg:** en designagent (arbetshästen, "Gör inget fult", Jossis blad och arkitektens
+ritbord som förebild) går igenom: papper mot bord (ska ett blad synas alls när ingen bild finns? var slutar planen?), rutnätets
+täthet, färg och linjevikt i tre zoomnivåer, bakgrundens kulör mot rummens färger och fasningens grå, tomt läge (vad ser en
+nybörjare på en tom yta: en inbjudan att rita, inte ett rutnät i oändlighet), underlagets kant och ton, hur markering och
+hover syns mot bakgrunden, mörkt läge (finns det?). Leverans: skärmbilder före/efter per punkt i `Design/Granskning/`, ett
+förslag med tokens (`--rf-*`), blind granskning med "är det här ett ritbord jag vill rita på?", och Carls dom innan det mergas.
+👤 Ritytan ska kännas som ett ritbord med ett blad på, inte som ett kalkylark med en vit fläck.
+
+---
+id: hidden-shapes-survive-delete-all-2026-10-22
+status: todo
+priority: P1
+tags: [floorplanner, bugg, pelare-basal, carl-request]
+created: 2026-10-22
+---
+## "Ta bort allt" lämnar dolda former och underlaget kvar: Lager visar saker som inte syns på ytan
+
+Carl 22 okt (Rindögatan): "jag har deletat allt på ytan men i Lager kan jag fortfarande välja att dölja vissa saker men ser
+ändå inget". Kodläst: Cmd+A tar bara `!s.locked && !s.hidden && s.type !== 'image'` (`tools/SelectTool.ts:722`), så dolda
+objekt och underlagsbilder överlever Delete och står kvar i Lager (`layers.ts` bygger raderna ur alla former med `hidden`).
+Underlaget är det vita i mitten av ytan. **Beslut (omdömesmodellen):** (1) Lager visar dolda rader tydligt som dolda (öga
+överstruket + "dold, N st") och har "Visa allt" som redan finns; (2) Delete med tom markering frågar "Ta bort allt på planen,
+även dolt och underlaget?" med en rad per sort och ett Ångra; (3) Lager-raden "Ritningar under planen" har "Ta bort" per bild
+(finns? verifiera); (4) en tom plan säger det i ytan ("Rita ett rum eller släpp en ritning") i stället för en vit ruta. Vakt:
+e2e: dölj ett skåp, Cmd+A, Delete ⇒ frågan nämner det dolda; ja ⇒ Lager tomt, ytan tom, Ångra tar tillbaka.
+👤 Har du tagit bort allt du ser ska Lager inte lista saker, och det som ligger kvar dolt ska du få veta om och kunna ta bort.
+
+---
 id: planner-regression-round-4-2026-10-22
 status: todo
 priority: P1
