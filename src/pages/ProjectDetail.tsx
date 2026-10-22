@@ -312,7 +312,14 @@ const ProjectDetail = () => {
     sharing: (isPublicDemoProject && demoPrefs.preferences.role === "homeowner")
       ? "view"
       : (permissions.customerView || "none"),
-    planning: permissions.overview,
+    // Planering for anyone but the homeowner who owns the project (or a planning contributor) is the
+    // builder's calculation: påslag, resultat, timpris. A customer must never reach it, nor the example
+    // shown as Hemägare (blind review 22 okt: the demo's Hemägare saw the margins under Översikt ▾ Planering).
+    planning:
+      (permissions.isClient && !permissions.isPlanningContributor) ||
+      (isPublicDemoProject && demoPrefs.preferences.role === "homeowner")
+        ? "none"
+        : permissions.overview,
     chat: "view",
   };
 
