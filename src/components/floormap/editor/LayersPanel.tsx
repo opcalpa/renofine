@@ -17,6 +17,7 @@ import { nameOf, useDrawingHandoff } from './state/drawingHandoff';
 import { importsOnPlan } from './importMerge';
 import { removeImportFromPlan } from './removeImport';
 import { hiddenCount, layerGroups, setHidden, showEverything, type LayerGroup } from './layers';
+import { removeDrawing } from './clearPlan';
 
 const OPEN_KEY = 'rf.layersOpen';
 const readOpen = () => {
@@ -172,6 +173,13 @@ export function LayersPanel() {
                     {/* A drawing's name wraps: a set's sheets share their start ("Furusundsgatan 14-…"), the end tells them apart. */}
                     <span className={`${g.kind === 'import' || g.kind === 'leftOut' ? '[overflow-wrap:anywhere] leading-tight' : 'truncate'} ${g.off || g.kind === 'leftOut' ? 'text-gray-400' : ''} ${g.base ? 'font-medium' : ''}`}>{g.label}</span>
                     <span className="shrink-0 text-gray-400">{g.items.length || ''}</span>
+                    {(g.off || g.mixed) && g.items.length > 0 && (
+                      <span className="shrink-0 text-[11px] italic text-gray-400" data-testid={`layer-hidden-note-${g.key}`}>
+                        {g.off
+                          ? t('floormap.layers.groupHidden', 'dold')
+                          : t('floormap.layers.someHidden', '{{count}} dolda', { count: g.items.filter((i) => i.hidden).length })}
+                      </span>
+                    )}
                   </button>
                   {g.kind === 'import' && g.importId && (
                     <button
@@ -246,6 +254,23 @@ export function LayersPanel() {
                         >
                           {it.label}
                         </button>
+                        {(it.hidden || g.off) && (
+                          <span className="shrink-0 text-[11px] italic text-gray-400" data-testid={`layer-item-hidden-${it.id}`}>
+                            {t('floormap.layers.itemHidden', 'dold')}
+                          </span>
+                        )}
+                        {g.kind === 'drawings' && (
+                          <button
+                            type="button"
+                            onClick={() => removeDrawing(it.id)}
+                            className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-500 opacity-0 hover:bg-red-50 hover:text-red-700 focus:opacity-100 group-hover/item:opacity-100"
+                            title={t('floormap.layers.removeDrawingHint', 'Ta bort ritningen under planen. Det du ritat ligger kvar.')}
+                            aria-label={t('floormap.layers.removeDrawing', 'Ta bort ritningen')}
+                            data-testid={`layer-item-remove-${it.id}`}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => toggleLock(it.id, it.locked)}

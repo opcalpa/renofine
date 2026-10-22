@@ -3413,7 +3413,41 @@
     "wallPlus": {
       "hint": "Draw on from here"
     },
+    "emptyPlan": {
+      "title": "Draw a room, or drop a drawing here",
+      "viewer": "Nothing is drawn on this plan yet.",
+      "drawRoom": "Draw a room",
+      "upload": "Upload a drawing",
+      "hint": "PDF or image. You see what it holds before anything goes in."
+    },
+    "clearPlan": {
+      "title": "Remove everything on the plan, including what you cannot see?",
+      "rowVisible_one": "{{count}} thing you see on the plan",
+      "rowVisible_other": "{{count}} things you see on the plan",
+      "rowHidden_one": "{{count}} hidden: {{names}}",
+      "rowHidden_other": "{{count}} hidden: {{names}}",
+      "rowDrawings_one": "{{count}} drawing under the plan: {{names}}",
+      "rowDrawings_other": "{{count}} drawings under the plan: {{names}}",
+      "rowLocked_one": "{{count}} locked: {{names}}",
+      "rowLocked_other": "{{count}} locked: {{names}}",
+      "more": "+ {{count}} more",
+      "all": "Remove everything",
+      "allHint": "The plan becomes empty. Undo brings it all back.",
+      "allHintRooms": "The plan becomes empty. The rooms stay in the room list. Undo brings it all back.",
+      "onlyVisible": "Only what you see",
+      "onlyVisibleHint": "What is hidden stays, and shows in Layers.",
+      "step": "Remove everything",
+      "done": "The plan is empty"
+    },
     "layers": {
+      "groupHidden": "hidden",
+      "someHidden_one": "{{count}} hidden",
+      "someHidden_other": "{{count}} hidden",
+      "itemHidden": "hidden",
+      "removeDrawing": "Remove the drawing",
+      "removeDrawingHint": "Removes the drawing under the plan. What you drew stays.",
+      "removeDrawingStep": "Remove the drawing",
+      "drawingRemoved": "The drawing under the plan is removed",
       "title": "Layers",
       "drawing": "Drawing",
       "text": "Text",
