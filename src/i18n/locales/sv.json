@@ -10148,6 +10148,105 @@
     "gridHint": "Rutorna bakom ritningen",
     "noPatterns": "Inget rum har ett golvmönster än. Klicka på ett rum och välj golv i Golvdetaljer, så ritas mönstret här."
   },
+  "planVersions": {
+    "menuItem": "Ändringar sedan en version",
+    "menuHint": "Spara ritningen som den är, och visa sedan med moln vad som ändrats",
+    "title": "Versioner",
+    "intro": "Spara ritningen som den är när du skickar den, till exempel till snickaren. Sedan kan du visa vad som ändrats, med moln runt det, så som arkitekter gör.",
+    "namePlaceholder": "Ge den ett namn (t.ex. Till snickaren)",
+    "save": "Spara som rev {{rev}}",
+    "saving": "Sparar…",
+    "saved": "Sparad som rev {{rev}}. Det du ändrar från och med nu kan visas med moln.",
+    "saveFailed": "Kunde inte spara versionen. Försök igen om en stund.",
+    "loadFailed": "Kunde inte hämta versionerna.",
+    "empty": "Inga versioner än. Spara en när du skickar ritningen till någon.",
+    "inBrowser": "Versionerna sparas i den här webbläsaren, som din ritning.",
+    "readOnlyHint": "Den som äger projektet sparar versioner.",
+    "untitled": "Utan namn",
+    "showChanges": "Visa ändringar sedan dess",
+    "showChangesHint": "Ritar moln runt det som är nytt, flyttat eller borttaget sedan rev {{rev}}",
+    "hideChanges": "Dölj molnen",
+    "compareWith": "Jämför med",
+    "now": "Ritningen nu",
+    "banner": "Ändrat sedan rev {{rev}} ({{date}}): {{changes}}",
+    "bannerTo": "Ändrat från rev {{from}} till rev {{to}}: {{changes}}",
+    "bannerSinceSeen": "Ändrat sedan du senast såg ritningen (rev {{rev}}, {{date}}): {{changes}}",
+    "bannerNone": "Inget har ändrats sedan rev {{rev}} ({{date}}).",
+    "close": "Stäng",
+    "closeHint": "Döljer molnen. Ritningen ändras inte.",
+    "change": {
+      "wall": {
+        "added_one": "{{count}} ny vägg",
+        "added_other": "{{count}} nya väggar",
+        "moved_one": "{{count}} vägg flyttad",
+        "moved_other": "{{count}} väggar flyttade",
+        "changed_one": "{{count}} vägg ändrad",
+        "changed_other": "{{count}} väggar ändrade",
+        "removed_one": "{{count}} vägg borttagen",
+        "removed_other": "{{count}} väggar borttagna"
+      },
+      "door": {
+        "added_one": "{{count}} ny dörr",
+        "added_other": "{{count}} nya dörrar",
+        "moved_one": "{{count}} dörr flyttad",
+        "moved_other": "{{count}} dörrar flyttade",
+        "changed_one": "{{count}} dörr ändrad",
+        "changed_other": "{{count}} dörrar ändrade",
+        "removed_one": "{{count}} dörr borttagen",
+        "removed_other": "{{count}} dörrar borttagna"
+      },
+      "window": {
+        "added_one": "{{count}} nytt fönster",
+        "added_other": "{{count}} nya fönster",
+        "moved_one": "{{count}} fönster flyttat",
+        "moved_other": "{{count}} fönster flyttade",
+        "changed_one": "{{count}} fönster ändrat",
+        "changed_other": "{{count}} fönster ändrade",
+        "removed_one": "{{count}} fönster borttaget",
+        "removed_other": "{{count}} fönster borttagna"
+      },
+      "opening": {
+        "added_one": "{{count}} ny öppning",
+        "added_other": "{{count}} nya öppningar",
+        "moved_one": "{{count}} öppning flyttad",
+        "moved_other": "{{count}} öppningar flyttade",
+        "changed_one": "{{count}} öppning ändrad",
+        "changed_other": "{{count}} öppningar ändrade",
+        "removed_one": "{{count}} öppning borttagen",
+        "removed_other": "{{count}} öppningar borttagna"
+      },
+      "object": {
+        "added_one": "{{count}} nytt objekt",
+        "added_other": "{{count}} nya objekt",
+        "moved_one": "{{count}} objekt flyttat",
+        "moved_other": "{{count}} objekt flyttade",
+        "changed_one": "{{count}} objekt ändrat",
+        "changed_other": "{{count}} objekt ändrade",
+        "removed_one": "{{count}} objekt borttaget",
+        "removed_other": "{{count}} objekt borttagna"
+      },
+      "room": {
+        "added_one": "{{count}} nytt rum",
+        "added_other": "{{count}} nya rum",
+        "moved_one": "{{count}} rum flyttat",
+        "moved_other": "{{count}} rum flyttade",
+        "changed_one": "{{count}} rum ändrat",
+        "changed_other": "{{count}} rum ändrade",
+        "removed_one": "{{count}} rum borttaget",
+        "removed_other": "{{count}} rum borttagna"
+      },
+      "other": {
+        "added_one": "{{count}} ny del",
+        "added_other": "{{count}} nya delar",
+        "moved_one": "{{count}} del flyttad",
+        "moved_other": "{{count}} delar flyttade",
+        "changed_one": "{{count}} del ändrad",
+        "changed_other": "{{count}} delar ändrade",
+        "removed_one": "{{count}} del borttagen",
+        "removed_other": "{{count}} delar borttagna"
+      }
+    }
+  },
   "sheets": {
     "trigger": "Visa: {{name}}",
     "title": "Visa: välj vad ritningen ska visa",

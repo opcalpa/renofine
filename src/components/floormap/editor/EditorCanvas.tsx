@@ -69,6 +69,10 @@ import { formatWorldAsMm, mmToWorld } from './core/units';
 import { findNearestWall } from './geometry/openingGeometry';
 import { homeEvent } from './sync/plannerHomeEvents';
 import { useViewerGestures } from './viewerGestures';
+import { RevisionCloudsLayer } from './render/RevisionCloudsLayer';
+import { VersionsPanel } from './versions/VersionsPanel';
+import { ChangesBanner } from './versions/ChangesBanner';
+import { useVersionsLoader } from './versions/useVersionsLoader';
 
 // Once per visit, not once per mount: back from the wall view or 3D the
 // canvas remounts, and the notice came back every time (C-F15).
@@ -97,6 +101,7 @@ interface EditorCanvasProps {
 
 export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanvasProps) => {
   useArrangeShortcuts(!isReadOnly);
+  useVersionsLoader({ isDemo, isReadOnly });
   const { t, i18n } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [fileDragOver, setFileDragOver] = useState(false);
@@ -702,6 +707,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} showSnap={!isReadOnly} />
       <LegendDock canEdit={!isReadOnly} />
       {!isReadOnly && <LayersPanel />}
+      <VersionsPanel isReadOnly={isReadOnly} isDemo={isDemo} />
+      <ChangesBanner />
       <KeyboardShortcutsDialog />
       {!isReadOnly && <FloatingSelectionToolbar />}
       {!isReadOnly && <WallLengthEditor />}
@@ -778,6 +785,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             zoom={viewState.zoom}
             dimensionReference={projectSettings.dimensionReference}
           />}
+          <RevisionCloudsLayer zoom={viewState.zoom} />
           <OverlayLayer zoom={viewState.zoom} />
         </Layer>
       </Stage>

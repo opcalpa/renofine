@@ -4,12 +4,13 @@
  * button names the sheet the switches match, or "Eget urval".
  */
 
-import { Check, Eye } from 'lucide-react';
+import { Check, Eye, History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useFloorMapStore } from '../store';
 import { SHEETS, activeSheet, sheetSettings } from './sheets';
+import { useVersionsStore } from './versions/versionsStore';
 
 export const SheetPicker = () => {
   const { t } = useTranslation();
@@ -51,6 +52,19 @@ export const SheetPicker = () => {
             </span>
           </DropdownMenuItem>
         ))}
+        <DropdownMenuSeparator />
+        {/* Versions and their revision clouds are a way of looking at the drawing too (plan-versions-and-revision-clouds). */}
+        <DropdownMenuItem
+          onClick={() => useVersionsStore.getState().setOpen(true)}
+          className="flex cursor-pointer items-start gap-2 py-2"
+          data-testid="sheet-versions"
+        >
+          <History className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <span className="min-w-0">
+            <span className="block text-sm">{t('planVersions.menuItem', 'Ändringar sedan en version')}</span>
+            <span className="block text-[11px] leading-snug text-muted-foreground">{t('planVersions.menuHint', 'Spara ritningen som den är, och visa sedan med moln vad som ändrats')}</span>
+          </span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

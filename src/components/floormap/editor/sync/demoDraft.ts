@@ -8,6 +8,7 @@
  */
 
 import { FloorMapShape } from '../../types';
+import type { StoredShape } from '../versions/planVersions';
 
 const KEY = 'rf:planner-draft:v1';
 
@@ -28,7 +29,23 @@ export interface DemoDraft {
   baseline?: Record<string, string>;
   /** Rooms from the guide still to be drawn (F205); gone once they are on the plan. */
   rooms?: DraftRoom[];
+  /** Versions she saved of her drawing ("Spara som version"), oldest first. */
+  versions?: DraftVersion[];
 }
+
+/** A saved version of the visitor's drawing, stored like the database's floor_plan_versions row. */
+export interface DraftVersion {
+  id: string;
+  rev: string;
+  name: string;
+  createdAt: string;
+  shapes: StoredShape[];
+}
+
+const readRaw = (): DemoDraft | null => {
+  const raw = localStorage.getItem(KEY);
+  return raw ? (JSON.parse(raw) as DemoDraft) : null;
+};
 
 let baseline = new Map<string, string>();
 
@@ -56,7 +73,10 @@ export function readDemoDraft(planId: string): DemoDraft | null {
 
 export function writeDemoDraft(planId: string, shapes: FloorMapShape[]): void {
   try {
-    const draft: DemoDraft = { planId, savedAt: new Date().toISOString(), shapes, baseline: Object.fromEntries(baseline) };
+    // Her saved versions stay with the drawing they are versions of.
+    const earlier = readRaw();
+    const versions = earlier && (earlier.planId === planId || earlier.planId === null) ? earlier.versions : undefined;
+    const draft: DemoDraft = { planId, savedAt: new Date().toISOString(), shapes, baseline: Object.fromEntries(baseline), ...(versions?.length ? { versions } : {}) };
     localStorage.setItem(KEY, JSON.stringify(draft));
   } catch {
     // Full or blocked storage: the drawing simply lives as long as the tab.
@@ -96,5 +116,32 @@ export function clearDemoDraft(): void {
     localStorage.removeItem(KEY);
   } catch {
     // Nothing to clear.
+  }
+}
+
+/** The versions the visitor saved of this plan, oldest first. */
+export function readDraftVersions(planId: string): DraftVersion[] {
+  try {
+    const draft = readRaw();
+    return draft && (draft.planId === planId || draft.planId === null) && Array.isArray(draft.versions) ? draft.versions : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Keep one more version in the draft. The drawing is written with it, so a version saved before
+ * anything was drawn still has the plan it is a version of. False when the browser refuses.
+ */
+export function addDraftVersion(planId: string, shapes: FloorMapShape[], version: DraftVersion): boolean {
+  try {
+    const versions = [...readDraftVersions(planId), version];
+    const draft: DemoDraft = { planId, savedAt: new Date().toISOString(), shapes, baseline: Object.fromEntries(baseline), versions };
+    const earlier = readRaw();
+    if (earlier?.rooms?.length) draft.rooms = earlier.rooms;
+    localStorage.setItem(KEY, JSON.stringify(draft));
+    return true;
+  } catch {
+    return false;
   }
 }

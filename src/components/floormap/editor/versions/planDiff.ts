@@ -16,7 +16,7 @@
 
 import type { FloorMapShape } from '../../types';
 import { shapeBounds, type Bounds } from '../geometry/bounds';
-import { openingPlacement, wallFrame } from '../geometry/openingGeometry';
+import { doorLeaf, openingPlacement, wallFrame } from '../geometry/openingGeometry';
 
 export type ChangeKind = 'added' | 'moved' | 'changed' | 'removed';
 export type PartKind = 'wall' | 'door' | 'window' | 'opening' | 'object' | 'room' | 'other';
@@ -33,10 +33,12 @@ export interface PlanChange {
 
 /** Fields that only say how the plan is viewed right now. */
 const VIEW_ONLY = new Set(['selected', 'hidden', 'locked', 'zIndex', 'updatedAt', 'createdAt']);
-/** Fields that only say where a part is. */
-const PLACE = new Set(['coordinates', 'rotation', 'positionOnWall', 'wallRelative']);
+/** Fields that only say where a part is, or follow from where it is (a room's area). */
+const PLACE = new Set(['coordinates', 'rotation', 'positionOnWall', 'wallRelative', 'area']);
+/** The same inside metadata: an object's spot, a wall's length, a room's area. */
+const META_PLACE = new Set(['rotation', 'placementX', 'placementY', 'lengthMM', 'areaMM', 'perimeterMM']);
 /** Bookkeeping inside metadata: where an import drew it, not what it is. */
-const META_BOOKKEEPING = new Set(['drawnAs', 'origin', 'rotation']);
+const META_BOOKKEEPING = new Set(['drawnAs', 'origin']);
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -56,15 +58,22 @@ function split(shape: FloorMapShape): { place: string; rest: string } {
   const rest: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(shape)) {
     if (VIEW_ONLY.has(key) || value === undefined) continue;
+    // A wall's opening is placed by its spot on the wall; its coordinates are a copy drawn from the wall.
+    if (key === 'coordinates' && shape.type === 'opening' && shape.parentWallId) continue;
     if (PLACE.has(key)) place[key] = value;
     else if (key === 'metadata' && value && typeof value === 'object') {
       const meta: Record<string, unknown> = {};
-      for (const [mk, mv] of Object.entries(value as Record<string, unknown>)) if (!META_BOOKKEEPING.has(mk)) meta[mk] = mv;
-      rest.metadata = meta;
+      const metaPlace: Record<string, unknown> = {};
+      for (const [mk, mv] of Object.entries(value as Record<string, unknown>)) {
+        if (META_BOOKKEEPING.has(mk)) continue;
+        if (META_PLACE.has(mk)) metaPlace[mk] = mv;
+        else meta[mk] = mv;
+      }
+      // An empty metadata is the same as none.
+      if (Object.keys(meta).length) rest.metadata = meta;
+      if (Object.keys(metaPlace).length) place.metadata = metaPlace;
     } else rest[key] = value;
   }
-  // An old row kept its turn in metadata; the plan reads either.
-  if (place.rotation === undefined && typeof shape.metadata?.rotation === 'number') place.rotation = shape.metadata.rotation;
   return { place: stable(place), rest: stable(rest) };
 }
 
@@ -92,10 +101,14 @@ export function partBounds(shape: FloorMapShape, shapes: readonly FloorMapShape[
     const wall = shapes.find((s) => s.id === shape.parentWallId);
     const placed = wall ? openingPlacement(shape, wall) : null;
     if (!placed) return null;
-    // A door's leaf swings its own width into the room, to one side or the other.
-    const swing = shape.openingKind === 'door' || shape.openingKind === 'balcony_door' ? placed.widthWorld : 0;
-    const { n } = placed.frame;
-    const pts = [...placed.rect, ...[placed.edgeStart, placed.edgeEnd].flatMap((p) => [-1, 1].map((k) => ({ x: p.x + n.x * swing * k, y: p.y + n.y * swing * k })))];
+    // A door's leaf swings its own width into the room on its opening side.
+    const pts = [...placed.rect];
+    if (shape.openingKind === 'door' || shape.openingKind === 'balcony_door') {
+      const swingSide = shape.metadata?.swingSide as 'left' | 'right' | undefined;
+      const { leafEnd, hinge } = doorLeaf(placed, shape.openingDirection, swingSide);
+      const off = { x: leafEnd.x - hinge.x, y: leafEnd.y - hinge.y };
+      pts.push(leafEnd, { x: placed.edgeStart.x + off.x, y: placed.edgeStart.y + off.y }, { x: placed.edgeEnd.x + off.x, y: placed.edgeEnd.y + off.y });
+    }
     const xs = pts.map((p) => p.x);
     const ys = pts.map((p) => p.y);
     return { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) };

@@ -67,6 +67,22 @@ test('a moved wall is moved, and the room that follows it gets no cloud of its o
   assert.deepEqual(d.map((c) => [c.id, c.part, c.change]), [['e', 'wall', 'moved']]);
 });
 
+test('what follows from a place is not a change of its own: an opening’s copied coordinates, a room’s area, an object’s spot', () => {
+  const withDoor = [...flat(), door('d', 's', 0.3)];
+  const cached = withDoor.map((s) => (s.id === 'd' ? { ...s, coordinates: { x1: 120, y1: 300, x2: 210, y2: 300 } } : s));
+  assert.deepEqual(planDiff(withDoor, cached), [], 'the door’s coordinates are drawn from its wall');
+
+  const moved = flat().map((s) => {
+    if (s.id === 'e') return wall('e', 4500, 0, 4500, 3000);
+    if (s.id === 'r') return { ...room('r', [[50, 50], [4450, 50], [4450, 2950], [50, 2950]]), area: 12.8, metadata: { areaMM: 12.8e6 } };
+    return s;
+  });
+  assert.deepEqual(planDiff(flat(), moved).map((c) => c.id), ['e'], 'the room’s new area follows the wall');
+
+  const slid = flat().map((s) => (s.id === 'c1' ? { ...s, metadata: { ...s.metadata, placementX: 99 } } : s));
+  assert.deepEqual(planDiff(flat(), slid).map((c) => [c.id, c.change]), [['c1', 'moved']]);
+});
+
 test('a room renamed is changed even when its walls stand still', () => {
   const now = flat().map((s) => (s.id === 'r' ? { ...s, name: 'Hall 2' } : s));
   assert.deepEqual(planDiff(flat(), now).map((c) => [c.id, c.change]), [['r', 'changed']]);

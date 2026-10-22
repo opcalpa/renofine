@@ -34,6 +34,15 @@ export function fromStoredShapes(rows: readonly StoredShape[], planId: string): 
   return rows.map((r) => rowToShape({ ...r, plan_id: planId }));
 }
 
+/** A version's date as the list and the banner say it ("22 okt. 2026"). */
+export const shortDate = (iso: string, lang: string) => {
+  try {
+    return new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch {
+    return iso.slice(0, 10);
+  }
+};
+
 /** 1 → A, 26 → Z, 27 → AA. */
 export function revLetterOf(n: number): string {
   let i = Math.max(1, Math.floor(n));

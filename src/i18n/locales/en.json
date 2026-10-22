@@ -10148,6 +10148,105 @@
     "gridHint": "The squares behind the drawing",
     "noPatterns": "No room has a floor pattern yet. Click a room and choose a floor in Floor details, and the pattern is drawn here."
   },
+  "planVersions": {
+    "menuItem": "Changes since a version",
+    "menuHint": "Save the drawing as it is, then show with clouds what has changed since",
+    "title": "Versions",
+    "intro": "Save the drawing as it is when you send it, for example to the carpenter. Later you can show what has changed, with clouds around it, the way architects do.",
+    "namePlaceholder": "Name it (e.g. To the carpenter)",
+    "save": "Save as rev {{rev}}",
+    "saving": "Saving…",
+    "saved": "Saved as rev {{rev}}. What you change from now on can be shown with clouds.",
+    "saveFailed": "Could not save the version. Try again in a moment.",
+    "loadFailed": "Could not fetch the versions.",
+    "empty": "No versions yet. Save one when you send the drawing to someone.",
+    "inBrowser": "Versions are kept in this browser, like your drawing.",
+    "readOnlyHint": "The project owner saves versions.",
+    "untitled": "No name",
+    "showChanges": "Show changes since then",
+    "showChangesHint": "Draws clouds around what is new, moved or removed since rev {{rev}}",
+    "hideChanges": "Hide the clouds",
+    "compareWith": "Compare with",
+    "now": "The drawing now",
+    "banner": "Changed since rev {{rev}} ({{date}}): {{changes}}",
+    "bannerTo": "Changed from rev {{from}} to rev {{to}}: {{changes}}",
+    "bannerSinceSeen": "Changed since you last saw the drawing (rev {{rev}}, {{date}}): {{changes}}",
+    "bannerNone": "Nothing has changed since rev {{rev}} ({{date}}).",
+    "close": "Close",
+    "closeHint": "Hides the clouds. The drawing is not changed.",
+    "change": {
+      "wall": {
+        "added_one": "{{count}} new wall",
+        "added_other": "{{count}} new walls",
+        "moved_one": "{{count}} wall moved",
+        "moved_other": "{{count}} walls moved",
+        "changed_one": "{{count}} wall changed",
+        "changed_other": "{{count}} walls changed",
+        "removed_one": "{{count}} wall removed",
+        "removed_other": "{{count}} walls removed"
+      },
+      "door": {
+        "added_one": "{{count}} new door",
+        "added_other": "{{count}} new doors",
+        "moved_one": "{{count}} door moved",
+        "moved_other": "{{count}} doors moved",
+        "changed_one": "{{count}} door changed",
+        "changed_other": "{{count}} doors changed",
+        "removed_one": "{{count}} door removed",
+        "removed_other": "{{count}} doors removed"
+      },
+      "window": {
+        "added_one": "{{count}} new window",
+        "added_other": "{{count}} new windows",
+        "moved_one": "{{count}} window moved",
+        "moved_other": "{{count}} windows moved",
+        "changed_one": "{{count}} window changed",
+        "changed_other": "{{count}} windows changed",
+        "removed_one": "{{count}} window removed",
+        "removed_other": "{{count}} windows removed"
+      },
+      "opening": {
+        "added_one": "{{count}} new opening",
+        "added_other": "{{count}} new openings",
+        "moved_one": "{{count}} opening moved",
+        "moved_other": "{{count}} openings moved",
+        "changed_one": "{{count}} opening changed",
+        "changed_other": "{{count}} openings changed",
+        "removed_one": "{{count}} opening removed",
+        "removed_other": "{{count}} openings removed"
+      },
+      "object": {
+        "added_one": "{{count}} new object",
+        "added_other": "{{count}} new objects",
+        "moved_one": "{{count}} object moved",
+        "moved_other": "{{count}} objects moved",
+        "changed_one": "{{count}} object changed",
+        "changed_other": "{{count}} objects changed",
+        "removed_one": "{{count}} object removed",
+        "removed_other": "{{count}} objects removed"
+      },
+      "room": {
+        "added_one": "{{count}} new room",
+        "added_other": "{{count}} new rooms",
+        "moved_one": "{{count}} room moved",
+        "moved_other": "{{count}} rooms moved",
+        "changed_one": "{{count}} room changed",
+        "changed_other": "{{count}} rooms changed",
+        "removed_one": "{{count}} room removed",
+        "removed_other": "{{count}} rooms removed"
+      },
+      "other": {
+        "added_one": "{{count}} new part",
+        "added_other": "{{count}} new parts",
+        "moved_one": "{{count}} part moved",
+        "moved_other": "{{count}} parts moved",
+        "changed_one": "{{count}} part changed",
+        "changed_other": "{{count}} parts changed",
+        "removed_one": "{{count}} part removed",
+        "removed_other": "{{count}} parts removed"
+      }
+    }
+  },
   "sheets": {
     "trigger": "Show: {{name}}",
     "title": "Show: choose what the drawing shows",
