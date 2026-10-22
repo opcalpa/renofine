@@ -2756,6 +2756,7 @@
     "3dWalkHelp": "Dra för att titta · Piltangenter/WASD eller två fingrar för att gå · Dubbelklicka på golvet för att gå dit",
     "deletedNamed": "{{name}} borttaget",
     "deletedCount": "{{count}} borttagna",
+    "wallAlreadyThere": "Det står redan en vägg där, så ingen ny ritades ovanpå.",
     "draftRestored": "Din ritning från {{when}} finns kvar.",
     "draftStartOver": "Börja om",
     "layerUploading": "Lägger in \"{{name}}\" som underlag…",
