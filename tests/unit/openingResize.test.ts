@@ -40,3 +40,9 @@ test('never past the wall end', () => {
 test('Cmd leaves the width unrounded', () => {
   assert.deepEqual(edges(resizeOpeningFromEnd(door, wall, 'end', at(2623), { centred: false, free: true })), [1550, 2623]);
 });
+
+test('the widest a door can be is its wall: what the field explains as "högst 4 000 här"', async () => {
+  const { openingMaxWidthMM } = await import('@/components/floormap/editor/geometry/openingGeometry');
+  assert.equal(openingMaxWidthMM(door, [wall, door]), 4000);
+  assert.equal(openingMaxWidthMM({ ...door, parentWallId: 'gone' } as FloorMapShape, [wall]), null);
+});

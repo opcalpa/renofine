@@ -26,6 +26,7 @@ import {
   hasSill,
   openingHeights,
   OPENING_DEFAULT_WIDTH_MM,
+  openingMaxWidthMM,
 } from '../geometry/openingGeometry';
 import { useFloorMapStore } from '../../store';
 import { selectionOps } from './selectionOps';
@@ -424,8 +425,7 @@ export const commands = {
     const wall = shapes.find((s) => s.id === shape.parentWallId);
     const frame = wall ? wallFrame(wall) : null;
     if (!frame) return;
-    const wallLengthMM = worldToMm(frame.length);
-    const widthMM = Math.round(Math.max(300, Math.min(params.widthMM, wallLengthMM)));
+    const widthMM = Math.round(Math.max(300, Math.min(params.widthMM, openingMaxWidthMM(shape, shapes) ?? params.widthMM)));
     // Re-clamp the position so the resized opening still fits on the wall.
     const t = clampPosition(shape.positionOnWall ?? 0.5, mmToWorld(widthMM), frame);
     commit('Ändra öppningsbredd', [

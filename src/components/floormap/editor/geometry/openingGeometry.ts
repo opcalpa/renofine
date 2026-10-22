@@ -8,7 +8,7 @@
  */
 
 import { FloorMapShape, LineCoordinates } from '../../types';
-import { formatWorldAsMm, mmToWorld } from '../core/units';
+import { formatWorldAsMm, mmToWorld, worldToMm } from '../core/units';
 
 export interface Point {
   x: number;
@@ -117,6 +117,16 @@ export function projectOntoWall(point: Point, frame: WallFrame): { t: number; di
     y: frame.a.y + frame.u.y * clamped * frame.length,
   };
   return { t: clamped, distance: Math.hypot(point.x - closest.x, point.y - closest.y) };
+}
+
+/**
+ * The widest an opening can be in its wall: the wall's length. A typed 1 000 in a 900 piece of
+ * wall becomes 900, and the field says so ("högst 900 här") instead of quietly changing it (våg 4).
+ */
+export function openingMaxWidthMM(opening: FloorMapShape, shapes: FloorMapShape[]): number | null {
+  const wall = shapes.find((s) => s.id === opening.parentWallId);
+  const frame = wall ? wallFrame(wall) : null;
+  return frame ? Math.round(worldToMm(frame.length)) : null;
 }
 
 /** Clamp positionOnWall so the whole opening stays on the wall. */

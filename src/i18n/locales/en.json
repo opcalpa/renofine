@@ -3034,6 +3034,7 @@
     "roomPlacedAdjust": "\"{{name}}\" is placed — drag the corners to adjust the dimensions",
     "selection": {
       "thicknessShort": "Thickness",
+      "widthCapped": "at most {{mm}} here, the wall is no longer",
       "widthShort": "Width",
       "heightShort": "Height",
       "hide": "Hide on the plan (⌘⇧H). Still counts in quantities and the quote.",
@@ -10795,6 +10796,8 @@
     "failed": "Could not rescale the plan with that measure."
   },
   "wallLengthButton": {
+    "otherRoom": "the room next door",
+    "toward": "toward {{room}}",
     "label": "Length",
     "title": "Type the wall's real length. There you can also rescale the whole plan if everything was drawn in the wrong scale."
   },

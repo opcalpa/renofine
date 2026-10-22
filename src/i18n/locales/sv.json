@@ -2393,6 +2393,7 @@
     "roomPlacedAdjust": "\"{{name}}\" är utplacerat — dra i hörnen för att justera måtten",
     "selection": {
       "thicknessShort": "Tjocklek",
+      "widthCapped": "högst {{mm}} här, väggen är inte längre",
       "widthShort": "Bredd",
       "heightShort": "Höjd",
       "hide": "Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.",
@@ -10795,6 +10796,8 @@
     "failed": "Kunde inte skala om planen med det måttet."
   },
   "wallLengthButton": {
+    "otherRoom": "rummet bredvid",
+    "toward": "mot {{room}}",
     "label": "Längd",
     "title": "Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala."
   },

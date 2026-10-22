@@ -7,7 +7,7 @@
  * editor commands, so each is one undoable step.
  */
 
-import { OPENING_KINDS } from './geometry/openingGeometry';
+import { OPENING_KINDS, openingMaxWidthMM } from './geometry/openingGeometry';
 import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -79,6 +79,7 @@ import { BuiltInHeightField } from '../elevation/BuiltInHeightField';
 import { MergeRoomsAction } from './MergeRoomsAction';
 import { SelectionDetailsButton } from './SelectionDetailsButton';
 import { PhaseToggles } from './PhaseQuickActions';
+import { isPhaseable } from './phase';
 import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
 
 /**
@@ -163,14 +164,19 @@ const OpeningWidthInput = ({ opening }: { opening: FloorMapShape }) => {
   const { t } = useTranslation();
   const currentWidth = (opening.metadata?.widthMM as number) ?? 900;
   const [value, setValue] = useState(String(currentWidth));
+  // A width wider than its wall is cut to the wall: the row says so (våg 4: 1 000 became 900 unexplained).
+  const [capped, setCapped] = useState<number | null>(null);
 
   useEffect(() => {
     setValue(String(currentWidth));
   }, [opening.id, currentWidth]);
+  useEffect(() => setCapped(null), [opening.id]);
 
   const commitWidth = () => {
     const widthMM = parseInt(value, 10);
     if (Number.isFinite(widthMM) && widthMM > 0 && widthMM !== currentWidth) {
+      const max = openingMaxWidthMM(opening, useFloorMapStore.getState().shapes);
+      setCapped(max !== null && widthMM > max ? max : null);
       execute('opening.setWidth', { id: opening.id, widthMM });
     } else {
       setValue(String(currentWidth));
@@ -189,7 +195,10 @@ const OpeningWidthInput = ({ opening }: { opening: FloorMapShape }) => {
         value={value}
         min={300}
         step={10}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => {
+          setCapped(null);
+          setValue(e.target.value);
+        }}
         onBlur={commitWidth}
         onKeyDown={(e) => {
           e.stopPropagation();
@@ -201,6 +210,11 @@ const OpeningWidthInput = ({ opening }: { opening: FloorMapShape }) => {
         }}
       />
       mm
+      {capped !== null && (
+        <span className="text-amber-700" data-testid="opening-width-capped">
+          {t('floormap.selection.widthCapped', 'högst {{mm}} här, väggen är inte längre', { mm: capped.toLocaleString('sv-SE') })}
+        </span>
+      )}
     </label>
   );
 };
@@ -780,7 +794,7 @@ export const FloatingSelectionToolbar = () => {
       {singleRoom && <RoomTakeoffAction room={selected[0]} />}
       {singleRoom && <RoomSheetAction room={selected[0]} />}
       {selected.length === 2 && <MergeRoomsAction rooms={selected} />}
-      {singleWall && <WallLengthButton wall={selected[0]} />}
+      {singleWall && <WallLengthButton wall={selected[0]} room={wallRoom} />}
       {wallsOnly && !(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
       {singleImage && <ImagePropsInput shape={selected[0]} />}
       {stylableOnly && <ShapeStyleInput shapes={selected} />}
@@ -912,7 +926,8 @@ export const FloatingSelectionToolbar = () => {
         </button>
       )}
 
-      {wallsOnly && <PhaseToggles shapes={selected} />}
+      {/* Rivs and Nytt where they are looked for: on a wall's bar and an object's (blind review 21 okt). */}
+      {(wallsOnly || (selected.length > 0 && selected.every(isPhaseable))) && <PhaseToggles shapes={selected} />}
 
       {singleWall && wallRoom && (
         <>
