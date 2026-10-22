@@ -178,7 +178,7 @@ Huvudsessionen pushar migrationen. Våg 2.
 
 ---
 id: demo-saves-hit-rls-2026-10-21
-status: todo
+status: done
 priority: P2
 tags: [demo, floorplanner, bug, verifiera-först]
 created: 2026-10-21
@@ -192,6 +192,15 @@ fanns det redan. Verifiera först: öppna demot som gäst i Playwright, räkna n
 planen respektive 3D och vid statusbyte; stäng vägen som skriver, utan att röra inloggade projekt. Vakt: e2e som ser 0
 skrivande anrop i demot. Våg 2.
 👤 Gästen ska aldrig se fel som inte är hens; och vi ska inte skicka hundratals nekade anrop per besök.
+**KLART 22 okt fm (våg 6, agent A, mergad):** mätt först: placering i plan och 3D gav `POST floor_map_shapes` + `POST room_items`
+(`placeObjectWithLinkage` → `resolveRoomItemLinkage` → `saveShapesForPlan`), Golvdetaljer `PATCH rooms`, allt nekat av RLS.
+Ny vakt `editor/sync/projectWrites.ts` (`writesToProject()`, falsk när demoplaneraren visas, läser `isPlannerHome()`) framför
+varje skrivning: `roomItemLink`, `roomItemSync`, `objectRoomMirror`, `roomTableSync` (insert/update/clear), `roomFinish`,
+`plans.saveShapesForPlan`, omdöp i `RoomFloorPanel`, raderingsdialogens rumsrad. Väggvyns Spara säger "Finns bara i den här
+webbläsaren" i demot. Rumsradering i demot tar bara ritningen. e2e `planner-demo-writes-nothing` (fem handlingar ⇒ 0 POST/PATCH/
+DELETE mot /rest/v1/, 0 konsolfel), unit `projectWrites`. **Öppet:** ska en demobesökare som placerar ett objekt få veta att
+rumslistan finns först med konto?
+👤 Gästen ser inga röda "sparades inte", och besöket skickar inga nekade anrop.
 
 ---
 id: planner-regression-round-4-2026-10-22
@@ -7607,7 +7616,7 @@ ser den ut som tysk täckning som inte finns.
 
 ---
 id: floorplanner-ui-is-hardcoded-swedish
-status: doing
+status: partial
 priority: P2
 tags: [i18n, floorplanner, nattsvep, pelare-basal]
 created: 2026-09-03
@@ -7637,6 +7646,22 @@ Det är inte kommentarer — det är text användaren möter:
 - `LayerControls.tsx:30` — "Flyttat framåt"
 - `SimpleToolbar.tsx:349` — "Yttervägg aktiverat (300mm)"
 - `SimpleToolbar.tsx:589/601/610` — tooltiparna "Välj (V)", "Post-it lapp", "Text (T)"
+
+**Planeraren KLAR 22 okt fm (våg 6, agent A, mergad; kortets fillista ovan var v1, borttagen 21 okt):** svepning av `.tsx` under
+`floormap/` efter å/ä/ö utanför `t()`: 50 träffar i 18 filer → 10 i 2 (9 i `roomTypeIcons` är igenkänningsord, 1 fallback i
+`StairRow`). Flyttat till t(): "från golv" i ElevationOpeningHandles (siffran följer språket), Gips/Målad-placeholders, MultiSelects
+tre texter, Spara/Avfärda i CalculationsSection; nycklar i fem språk. Det engelska varvet hittade mer: katalogens svenska namn
+sparades på varje objekt ("Underskåp" i högerklick, Objektdetaljer, tooltip, 3D-panel) ⇒ `editor/objects/objectName.ts`
+(`shownObjectName`: katalognamnet på läsarens språk, ägarens egna namn behålls); 3D målade K/DM medan planen sa RF/DW ⇒ samma
+översatta kod; legendens golvyta var låst till sv-SE (49,8 i engelskt läge). `.ts`-svepet (402 träffar) är biblioteksnamn via
+`nameKey`, sökord, igenkänningsord, ångra-etiketter. e2e `planner-english` (i18nextLng=en genom plan, Visa, Visning, Golvdetaljer,
+paletten, Objektdetaljer, högerklick, väggvy, 3D: inga å/ä/ö i synlig text, fältvärden, title/aria/placeholder, Konva-text; demots
+rumsnamn undantag), unit `objectName` 3. Blind granskning på engelska: allt engelskt utom projektets eget innehåll och "Planritning"
+(demoplanens lagrade namn). **Öppet:** demot seedar svenska namn (en demo per språk, eller namn via t() när de är default?); en
+ordlista för svenska utan å/ä/ö i vakten? Utanför planeraren kvar: `countFilledFields.ts`, "Eget objekt" i `selectionOps`, v1-filerna
+`floormap/tools/WallTool.ts`/`RoomTool.ts` (ser döda ut). Geometrifynd till egna kort: kylen sticker ut förbi väggänden; köksväggen
+6 200 i planen men 4 000 + 2 000 i vyerna.
+👤 Den som använder Renofine på engelska ser "Base Cabinet", RF och DW, "from floor" och 49.8 m² överallt.
 - `CanvasEmptyState.tsx:32` — tomt-läget "Kom igång med din planritning"
 
 Även `InspectionsTab.tsx` (24 träffar, hela kontrollistan: "Fuktmätning utförd
