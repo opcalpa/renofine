@@ -3530,6 +3530,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     floorY={visualization.wallY + visualization.wallHeight}
                     scale={visualization.effectiveScale}
                     zoom={zoom}
+                    ceilingMM={visualization.wallHeightMM}
                     selectedId={selectedObjectId}
                     onSelect={(id) => elevSel.clickObject(id, false)}
                     onOpen={(id) => {

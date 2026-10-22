@@ -5,7 +5,7 @@
  * Väggdetaljer and Objektdetaljer; every change is one undo step.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppWindow, DoorOpen, SquareDashed, Trash2, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,7 @@ import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { deleteWithUndo } from '../editor/core/deleteWithUndo';
 import { useEditorUiStore } from '../editor/state/uiStore';
-import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, hasSill, nicheOf, openingHeights } from '../editor/geometry/openingGeometry';
+import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, hasSill, nicheOf, openingHeights, openingMaxWidthMM } from '../editor/geometry/openingGeometry';
 import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
 import { Row, useOpenRow } from './panelParts';
@@ -91,6 +91,9 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   useSidePanel(!!opening);
   // Height and sill are what this panel was made for (Carl 2026-10-11): sizes open first.
   const { openId, toggle } = useOpenRow(id, 'opening-size');
+  /** The wall's length when a typed width was cut to it, so the panel can say why. */
+  const [capped, setCapped] = useState<number | null>(null);
+  useEffect(() => setCapped(null), [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -117,7 +120,11 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   const wall = shapes.find((s) => s.id === opening.parentWallId);
   const rooms = wall ? roomsBesideWall(wall, shapes, planId) : { front: null, back: null };
   const between = [rooms.front?.name, rooms.back?.name].filter((n): n is string => !!n?.trim());
-  const setWidth = (mm: number) => execute('opening.setWidth', { id: opening.id, widthMM: mm });
+  const setWidth = (mm: number) => {
+    const max = openingMaxWidthMM(opening, shapes);
+    setCapped(max !== null && mm > max ? max : null);
+    execute('opening.setWidth', { id: opening.id, widthMM: mm });
+  };
   const setHeight = (mm: number) => execute('opening.setHeight', { id: opening.id, heightMM: mm });
   const setSill = (mm: number) => execute('opening.setHeight', { id: opening.id, sillMM: mm });
   const niche = nicheOf(opening, wall?.thicknessMM ?? undefined);
@@ -203,6 +210,11 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
           onToggle={toggle}
         >
           <MmField label={t('objectDetails.width', 'Bredd')} value={widthMM} min={300} onCommit={setWidth} disabled={disabled} testId="opening-width" />
+          {capped !== null && capped === widthMM && (
+            <p className="mt-1 text-[11px] text-amber-700" data-testid="opening-width-capped">
+              {t('floormap.selection.widthCapped', 'högst {{mm}} här, väggen är inte längre', { mm: capped.toLocaleString('sv-SE') })}
+            </p>
+          )}
           <Chips values={WIDTHS[kind] ?? []} current={widthMM} onPick={setWidth} disabled={disabled} testPrefix="opening-width-chip" />
           <div className="mt-3">
             <MmField label={t('objectDetails.height', 'Höjd')} value={heightMM} min={200} onCommit={setHeight} disabled={disabled} testId="opening-height" />

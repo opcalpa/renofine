@@ -14,7 +14,7 @@ import { Patch, makeUpdatePatch } from './patches';
 import { mmToWorld, worldToMm } from './units';
 import { checkLengthMm } from './lengthGuard';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
-import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn } from '../geometry/wallStretch';
+import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn, wallsDragged } from '../geometry/wallStretch';
 import { thicknessShift } from '../geometry/wallThickness';
 import { faceToCentreMm } from '../geometry/faceLength';
 import { RESCALE_MAX, RESCALE_MIN, rescalePatches } from './planRescale';
@@ -26,6 +26,7 @@ import {
   hasSill,
   openingHeights,
   OPENING_DEFAULT_WIDTH_MM,
+  openingMaxWidthMM,
 } from '../geometry/openingGeometry';
 import { useFloorMapStore } from '../../store';
 import { selectionOps } from './selectionOps';
@@ -39,7 +40,7 @@ import { getUnifiedObjectById } from '../../objectLibrary';
 import { withHostedDescendants } from '../objects/objectHost';
 import { wallsOnlyBounding } from '../geometry/roomWalls';
 import { BOUNDARY_THICKNESS_MM } from '../../utils/wallKind';
-import { phaseForNew } from '../phase';
+import { asNew, phaseForNew } from '../phase';
 import { isPhasingOn } from '../phaseState';
 
 export interface Point {
@@ -210,11 +211,14 @@ export const commands = {
   ...selectionOps,
 
   'shape.add'(params: ShapeAddParams): FloorMapShape {
-    const shape: FloorMapShape = {
+    const added: FloorMapShape = {
       ...params.shape,
       id: params.shape.id ?? uuidv4(),
       planId: params.shape.planId ?? planId(),
     } as FloorMapShape;
+    // What is added by hand while fasning is on is new, wherever it is added (the wall view placed
+    // shelves and cabinets as befintligt, våg 4); what an import reads is what is there.
+    const shape = isPhasingOn() && !added.metadata?.importId ? asNew(added) : added;
     commit('Lägg till', [{ op: 'add', shape }]);
     return shape;
   },
@@ -261,7 +265,7 @@ export const commands = {
     params = { ...params, dx, dy };
     const patches: Patch[] = [];
     // Moved walls drag the ends of the walls they meet, so corners stay shut.
-    const walls = stretchMove(shapes, ids, dx, dy);
+    const walls = stretchMove(shapes, wallsDragged(shapes, params.ids), dx, dy);
     for (const shape of shapes) {
       const stretched = walls.get(shape.id);
       if (stretched) {
@@ -421,8 +425,7 @@ export const commands = {
     const wall = shapes.find((s) => s.id === shape.parentWallId);
     const frame = wall ? wallFrame(wall) : null;
     if (!frame) return;
-    const wallLengthMM = worldToMm(frame.length);
-    const widthMM = Math.round(Math.max(300, Math.min(params.widthMM, wallLengthMM)));
+    const widthMM = Math.round(Math.max(300, Math.min(params.widthMM, openingMaxWidthMM(shape, shapes) ?? params.widthMM)));
     // Re-clamp the position so the resized opening still fits on the wall.
     const t = clampPosition(shape.positionOnWall ?? 0.5, mmToWorld(widthMM), frame);
     commit('Ändra öppningsbredd', [

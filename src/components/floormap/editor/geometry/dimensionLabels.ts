@@ -5,7 +5,8 @@
  * wins over any length (blind review 390 px, 21 okt: "5 200 mm" across "Hall").
  *
  * Objects are soft: a length steps aside for the basin or the base units standing at the wall
- * (demot 21 okt: "2 200" across the basin), first to the wall's other side, then along the wall.
+ * (demot 21 okt: "2 200" across the basin), first to the wall's other side when that face is as
+ * long, then along the wall (an outlet never turns the room's 4 000 into the outside's 4 300).
  * With no free place it is written where it was, because a wall without its length is worse
  * than a figure over a cabinet.
  */
@@ -118,11 +119,15 @@ export function dimensionLabels(
     // only an object sends the length looking for another place.
     const middle = candidates[0];
     if (!middle || blocked(middle, placed)) continue;
-    const pick = blocked(middle, objects)
-      ? (candidates.find((c) => !blocked(c, placed) && !blocked(c, objects)) ?? middle)
-      : middle;
+    // Stepping aside never changes the figure: the other side is the other face (outside a room
+    // that is the wall's outer length, 4 000 read as 4 300 once outlets stood at the wall, våg 4).
+    // So the length crosses only when both faces read alike, and otherwise moves along its own face.
+    const faceAt = (c: (typeof candidates)[number]): WallSideKey => ((c.side === 1) === d.aboveIsFront ? 'front' : 'back');
+    const sameFigure = (c: (typeof candidates)[number]) => d.texts[faceAt(c)] === d.texts[faceAt(middle)];
+    const free = (c: (typeof candidates)[number]) => !blocked(c, placed) && !blocked(c, objects) && sameFigure(c);
+    const pick = blocked(middle, objects) ? (candidates.find(free) ?? middle) : middle;
     placed.push(pick.box);
-    const face: WallSideKey = (pick.side === 1) === d.aboveIsFront ? 'front' : 'back';
+    const face = faceAt(pick);
     out.push({
       key: d.run.ids.join('+'),
       wallId: d.run.ids.length === 1 ? d.run.ids[0] : null,

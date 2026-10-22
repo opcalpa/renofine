@@ -108,3 +108,8 @@ export function stairViewPrims(
   if ((spec.form === 'l' || spec.form === 'u') && view.axes && view.plan) return stairProjected(spec, view.plan, size.h, view.turn, view.axes);
   return stairElevation({ w: size.w, d: size.h });
 }
+
+/** What of a stair rises past the ceiling: the same lines dashed and unfilled, as hidden lines are drawn. */
+export function aboveCeiling(prims: Prim[]): Prim[] {
+  return prims.map((p) => ('line' in p ? { ...p, line: 'hidden' as const, fill: undefined } : p));
+}

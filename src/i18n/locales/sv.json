@@ -2393,6 +2393,7 @@
     "roomPlacedAdjust": "\"{{name}}\" är utplacerat — dra i hörnen för att justera måtten",
     "selection": {
       "thicknessShort": "Tjocklek",
+      "widthCapped": "högst {{mm}} här, väggen är inte längre",
       "widthShort": "Bredd",
       "heightShort": "Höjd",
       "hide": "Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.",
@@ -9722,6 +9723,9 @@
     "failed": "Kunde inte spara betalningen"
   },
   "objectDetails": {
+    "stairLength": "Längd",
+    "stairWidth": "Bredd",
+    "stairStorey": "Golv till golv",
     "handleValue": "handtag {{style}}",
     "fromFloorShort": "{{mm}} från golv",
     "planned": "planerad",
@@ -10718,6 +10722,7 @@
     "newHint": "Nytt: byggs nu, ritas svart.",
     "question": "Vad händer med den i ombyggnaden?",
     "withWall": "Rivs med väggen",
+    "notChosen": "inte valt",
     "undo": "Ändra fas",
     "switchedOn": "Ritningen visar nu vad som rivs och vad som är nytt",
     "switchedOnHint": "Stäng av under Visning för att se allt som vanligt.",
@@ -10831,6 +10836,8 @@
     "failed": "Kunde inte skala om planen med det måttet."
   },
   "wallLengthButton": {
+    "otherRoom": "rummet bredvid",
+    "toward": "mot {{room}}",
     "label": "Längd",
     "title": "Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala."
   },

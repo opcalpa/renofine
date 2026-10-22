@@ -73,6 +73,21 @@ export function teeStemsOn(
   return out;
 }
 
+/** Whether `p` stands on another wall's centre line between its ends: a T. */
+function standsOnWall(shapes: FloorMapShape[], p: Point, skip: Set<string>): boolean {
+  const tol = Math.max(1, mmToWorld(TEE_MM));
+  const weld = mmToWorld(WALL_WELD_MM);
+  return shapes.some((s) => {
+    const c = lineOf(s);
+    if (!c || skip.has(s.id)) return false;
+    const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+    if (L === 0) return false;
+    const ux = (c.x2 - c.x1) / L, uy = (c.y2 - c.y1) / L;
+    const t = (p.x - c.x1) * ux + (p.y - c.y1) * uy;
+    return t > weld && t < L - weld && Math.abs((p.x - c.x1) * uy - (p.y - c.y1) * ux) <= tol;
+  });
+}
+
 /** `q` dropped square onto the line a→b. */
 export function projectOnLine(q: Point, a: Point, b: Point): Point {
   const dx = b.x - a.x, dy = b.y - a.y;
@@ -172,8 +187,11 @@ export function normalLockedWall(shapes: FloorMapShape[], ids: string[]): FloorM
   if (walls.length !== 1) return null;
   const c = lineOf(walls[0])!;
   const skip = new Set([walls[0].id]);
-  const joined =
-    wallEndsAt(shapes, endPoint(c, 'start'), skip).length > 0 || wallEndsAt(shapes, endPoint(c, 'end'), skip).length > 0;
+  // Joined at a corner, or standing on another wall as a T (a partition between two rooms): either
+  // way a slide along itself pulls its end off the wall it meets, and the two rooms run together
+  // (blind review våg 5: the kitchen took the bathroom's floor and "Ta bort Badrum?" came up).
+  const joinedAt = (p: Point) => wallEndsAt(shapes, p, skip).length > 0 || standsOnWall(shapes, p, skip);
+  const joined = joinedAt(endPoint(c, 'start')) || joinedAt(endPoint(c, 'end'));
   return joined && Math.hypot(c.x2 - c.x1, c.y2 - c.y1) > 0 ? walls[0] : null;
 }
 
@@ -199,6 +217,45 @@ export function constrainWallDrag(
 }
 
 const COLLINEAR = Math.sin((2 * Math.PI) / 180);
+
+/**
+ * The walls that carry `wallId`'s line on past its ends, straight on, end to end. A wall dragged
+ * across itself takes them along: they are the same line of the room, and stretching only their
+ * shared end tipped them askew (våg 4: the living room's right wall in the demo, in two pieces,
+ * went slanted when the upper piece was dragged).
+ */
+export function straightContinuations(shapes: FloorMapShape[], wallId: string): Set<string> {
+  const line = new Set([wallId]);
+  const queue = [wallId];
+  while (queue.length) {
+    const id = queue.pop()!;
+    const pc = lineOf(shapes.find((s) => s.id === id)!)!;
+    const plen = Math.hypot(pc.x2 - pc.x1, pc.y2 - pc.y1);
+    if (plen === 0) continue;
+    for (const end of ['start', 'end'] as const) {
+      for (const next of wallEndsAt(shapes, endPoint(pc, end), line)) {
+        const nc = lineOf(shapes.find((s) => s.id === next.id)!)!;
+        const nlen = Math.hypot(nc.x2 - nc.x1, nc.y2 - nc.y1);
+        if (nlen === 0) continue;
+        const cross = Math.abs(((pc.x2 - pc.x1) * (nc.y2 - nc.y1) - (pc.y2 - pc.y1) * (nc.x2 - nc.x1)) / (plen * nlen));
+        if (cross <= COLLINEAR) {
+          line.add(next.id);
+          queue.push(next.id);
+        }
+      }
+    }
+  }
+  return line;
+}
+
+/**
+ * The walls a drag moves: a single wall joined to others slides across itself with its straight
+ * continuations, so every room along that line stays square; anything else moves as selected.
+ */
+export function wallsDragged(shapes: FloorMapShape[], ids: string[]): Set<string> {
+  const wall = normalLockedWall(shapes, ids);
+  return wall ? new Set([...ids, ...straightContinuations(shapes, wall.id)]) : new Set(ids);
+}
 
 /**
  * New coordinates when a wall gets a typed length. The end shared with fewer

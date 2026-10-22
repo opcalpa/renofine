@@ -37,6 +37,20 @@ test('with no free place the length is still written in the middle', () => {
   assert.equal(d.x, 110);
 });
 
+test('an outlet at the room face never turns the room length into the outside length', () => {
+  // Våg 4: a 4 000 kitchen wall read 4 300 once outlets stood at it. The room lies on the front
+  // (below), the outside face 4 300 above; the length steps along its own face, never across.
+  const wall = { ids: ['w'], a: { x: 0, y: 0 }, b: { x: 400, y: 0 } };
+  const faces = () => ({ front: 400, back: 430, halfThickness: 7.5, roomSide: 'front' as const });
+  const [before] = dimensionLabels([wall], zoom, [], [], faces);
+  assert.match(before.text, /^4\s000 mm$/);
+  const outlet = box(before.x - 3, 0.2, before.x + 3, 40); // the room (front) is below the line
+  const [d] = dimensionLabels([wall], zoom, [], [outlet], faces);
+  assert.match(d.text, /^4\s000 mm$/, 'still the room face');
+  assert.equal(d.face, before.face);
+  assert.notEqual(d.x, before.x, 'moved along the wall instead');
+});
+
 test('a room name in the middle leaves the length out, objects or not', () => {
   assert.equal(dimensionLabels([run], zoom, [box(100, -3, 120, 3)]).length, 0);
 });

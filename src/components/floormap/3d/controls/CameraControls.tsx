@@ -15,6 +15,7 @@ import type { SceneBounds } from '../utils/sceneModel';
 import type { CameraView } from '../utils/wallView';
 import { dragSign } from '../hooks/useInvertDrag';
 import { sceneGesture } from '../scene/clickSlop';
+import { orbitPivot } from '../utils/orbitPivot';
 
 // 3/4 view: 42° from vertical, seen from the plan's bottom edge and a
 // little from the left, so the plan keeps its 2D orientation (x right).
@@ -26,10 +27,15 @@ const FIT_MARGIN = 1.08;
 export const GRID_NAME = 'rf-grid';
 /** Radians per dragged pixel. */
 const ROTATE_PER_PX = 0.005;
-/** A pivot closer than this (mm) to the camera, or above it, swings the view wildly: use the floor instead. */
-const MIN_PIVOT_MM = 1000;
 /** The camera never dips below this height (mm). */
 const MIN_CAMERA_Y = 100;
+
+/** The nearest thing of the model under the ray: a wall, a floor, an object; never the ground grid. */
+function modelHit(raycaster: THREE.Raycaster, scene: THREE.Scene): THREE.Intersection | undefined {
+  return raycaster
+    .intersectObjects(scene.children, true)
+    .find((h) => (h.object as THREE.Mesh).isMesh && h.object.name !== GRID_NAME && h.object.parent?.name !== GRID_NAME);
+}
 
 interface CameraControlsProps {
   /** Plan bounding box (mm) to frame. */
@@ -60,6 +66,8 @@ export function CameraControls({
 }: CameraControlsProps) {
   const controlsRef = useRef<OrbitControlsType>(null);
   const { camera, gl, raycaster, pointer, scene } = useThree();
+  const boundsRef = useRef(bounds);
+  boundsRef.current = bounds;
   const maxDistanceRef = useRef(maxDistance);
   const fittedKeyRef = useRef<string | null>(null);
 
@@ -196,14 +204,11 @@ export function CameraControls({
     const rect = gl.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    const hit = raycaster
-      .intersectObjects(scene.children, true)
-      .find((h) => (h.object as THREE.Mesh).isMesh && h.object.name !== GRID_NAME && h.object.parent?.name !== GRID_NAME);
-    if (hit && hit.point.y < camera.position.y && hit.distance >= MIN_PIVOT_MM) return hit.point.clone();
+    const hit = modelHit(raycaster, scene);
     const floor = new THREE.Vector3();
-    return raycaster.ray.intersectPlane(floorPlane.current, floor) && camera.position.distanceTo(floor) >= MIN_PIVOT_MM
-      ? floor
-      : null;
+    const onFloor = !!raycaster.ray.intersectPlane(floorPlane.current, floor);
+    const p = orbitPivot(camera.position, hit?.point ?? null, onFloor ? floor : null, boundsRef.current);
+    return p ? new THREE.Vector3(p.x, p.y, p.z) : null;
   }, [camera, gl.domElement, raycaster, scene]);
 
   useEffect(() => {
@@ -267,18 +272,19 @@ export function CameraControls({
     };
   }, [camera, gl.domElement, pivotAt, minPolarAngle, maxPolarAngle]);
 
-  // Double-click on the floor: centre the view there.
+  // Double-click: centre the view on the spot under the cursor (a wall's face, a floor), as SketchUp.
   const centreOn = useCallback(() => {
     const controls = controlsRef.current;
     if (!controls) return;
     raycaster.setFromCamera(pointer, camera);
-    const hit = new THREE.Vector3();
-    if (!raycaster.ray.intersectPlane(floorPlane.current, hit)) return;
+    const model = modelHit(raycaster, scene);
+    const hit = model ? model.point.clone() : new THREE.Vector3();
+    if (!model && !raycaster.ray.intersectPlane(floorPlane.current, hit)) return;
     const move = hit.sub(controls.target).setY(0);
     camera.position.add(move);
     controls.target.add(move);
     controls.update();
-  }, [camera, pointer, raycaster]);
+  }, [camera, pointer, raycaster, scene]);
 
   const handleDoubleClick = useCallback((e: MouseEvent) => {
     // The scene's own handlers sit on the canvas's parent and run after this
