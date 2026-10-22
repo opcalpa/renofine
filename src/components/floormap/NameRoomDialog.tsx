@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Dialog,
@@ -129,9 +129,26 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
     (p) => !projectNames.has(t(p.labelKey, p.defaultName).trim().toLowerCase())
   );
 
+  // A click outside ("Spara min ritning", the canvas) keeps the name she chose instead of
+  // dropping it without a word (blind review 22 okt). Escape and the close button still cancel.
+  const leftByOutside = useRef(false);
+  const handleOpenChange = (next: boolean) => {
+    const outside = leftByOutside.current;
+    leftByOutside.current = false;
+    const name = roomName.trim();
+    if (!next && outside && name && name !== defaultName.trim()) {
+      handleConfirm();
+      return;
+    }
+    onOpenChange(next);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} modal={modal}>
+    <Dialog open={open} onOpenChange={handleOpenChange} modal={modal}>
       <DialogContent
+        onInteractOutside={() => {
+          leftByOutside.current = true;
+        }}
         className={cn(
           "sm:max-w-[425px]",
           // Beside the drawing, not on top of the room it is asking about.
