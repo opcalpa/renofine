@@ -27,6 +27,7 @@ import { ceilingHostOf, ceilingLineMM, hangsBelowMM, isCeilingMounted, isLowered
 import { ceilingColor } from '../../editor/geometry/roomSurfaces';
 import { roomDrawnMetrics } from '../../editor/sync/roomDrawnMetrics';
 import { getAdminDefaults } from '../../canvas/constants';
+import { pointInPolygon } from '../../utils/roomItemLink';
 import type { Fill, GrammarSpec } from '../../objectLibrary/grammar/types';
 import { legsUnderMM, plinthUnderMM, type GrammarContext } from '../../objectLibrary/grammar/rules';
 import { worktopOf, type WorktopSpec } from '../../elevation/worktops';
@@ -65,6 +66,8 @@ export interface SceneObject {
    * when it is in no room: the scene's top is used.
    */
   ceilingMM?: number;
+  /** A stair's room ceiling, mm: what of a taller storey rises past it is not drawn (stairClip.ts). */
+  roomCeilingMM?: number;
   /** Inset basins set into this unit's top (a vanity): each bowl's hole in its own frame, and how deep the top is cut, mm. */
   basinsInTop?: { holes: { x: number; z: number; rx: number; rz: number }[]; cutMM: number };
   /** An inset basin set into the top under it: its bowl goes this deep into the unit, mm. */
@@ -99,6 +102,17 @@ function ceilingOf(shape: FloorMapShape, shapes: FloorMapShape[]): number | unde
   if (!isCeilingMounted(shape) || !ceilingHostOf(shape, shapes)) return undefined;
   const fallback = getAdminDefaults().wallHeightMM;
   return ceilingLineMM(shape, shapes, (room) => roomDrawnMetrics(room, shapes, fallback).ceilingHeightMm || fallback, fallback);
+}
+
+/** The ceiling of the room a point (world units) stands in, mm; undefined outside every room. */
+function roomCeilingAt(at: { x: number; y: number }, shape: FloorMapShape, shapes: FloorMapShape[]): number | undefined {
+  const room = shapes.find((s) => {
+    const pts = (s.coordinates as { points?: { x: number; y: number }[] } | undefined)?.points;
+    return s.type === 'room' && (!shape.planId || !s.planId || s.planId === shape.planId) && !!pts && pts.length >= 3 && pointInPolygon(at, pts);
+  });
+  if (!room) return undefined;
+  const fallback = getAdminDefaults().wallHeightMM;
+  return roomDrawnMetrics(room, shapes, fallback).ceilingHeightMm || fallback;
 }
 
 export function isSceneObject(shape: FloorMapShape): boolean {
@@ -211,6 +225,7 @@ export function resolveSceneObject(shape: FloorMapShape, pixelsPerMm: number, sh
     plinthMM: footprint ? 0 : plinthUnderMM(unified?.grammar, height, grammarCtx),
     legsMM: footprint ? 0 : legsUnderMM(unified?.grammar, height, grammarCtx),
     ceilingMM,
+    roomCeilingMM: unified?.grammar?.kind === 'stair' ? roomCeilingAt({ x: centerX * ppm, y: centerY * ppm }, shape, shapes) : undefined,
     basinsInTop: footprint ? undefined : topHoles(shape, shapes, height),
     insetBowlMM: insetBowlOf(shape, shapes),
   };

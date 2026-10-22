@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { useFloorMapStore } from "./store";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { findRoomForWall } from "./editor/FloatingSelectionToolbar";
+import { objectWallTarget } from "./editor/objects/objectWall";
 import { worldFromWallRelative } from "./editor/objects/objectModel";
 import { pointInPolygon } from "./utils/roomItemLink";
 import type { FloorMapShape } from "./types";
@@ -44,7 +45,7 @@ const busiestWall = (room: FloorMapShape, shapes: FloorMapShape[]): string | und
 
 /**
  * What "Vägg" opens: the selected room (its busiest wall, else its first), the selected wall,
- * or the wall last shown. Null when there is nothing to point the view at.
+ * the wall a selected object hangs on or stands against, or the wall last shown. Null when there is nothing to point the view at.
  */
 const wallTarget = (remembered: WallTarget | null): WallTarget | null => {
   const { shapes, selectedShapeIds, currentPlanId } = useFloorMapStore.getState();
@@ -54,6 +55,11 @@ const wallTarget = (remembered: WallTarget | null): WallTarget | null => {
   for (const wall of selected.filter((s) => s.type === "wall")) {
     const wallRoom = findRoomForWall(wall, shapes, currentPlanId);
     if (wallRoom) return { roomShapeId: wallRoom.id, wallId: wall.id };
+  }
+  // An object: the wall it hangs on, or the one it stands against (a stair along the hall).
+  for (const obj of selected.filter((s) => s.metadata?.isUnifiedObject)) {
+    const target = objectWallTarget(obj, shapes, currentPlanId);
+    if (target) return target;
   }
   if (remembered && shapes.some((s) => s.id === remembered.roomShapeId)) {
     const wallStillThere = !remembered.wallId || shapes.some((s) => s.id === remembered.wallId);

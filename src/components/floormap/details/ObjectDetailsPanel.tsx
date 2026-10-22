@@ -163,9 +163,11 @@ export const MmField = ({
           onBlur={commit}
           onFocus={(e) => e.currentTarget.select()}
           data-testid={testId}
-          className="h-9 w-full rounded-md border bg-white pl-2.5 pr-9 text-sm tabular-nums text-gray-900 transition-shadow focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:bg-gray-50 disabled:text-gray-400"
+          // No spin buttons (the arrow keys step): in a field three to a row they hid the last digit,
+          // 800 read "80" (våg 4, the shelf).
+          className="h-9 w-full rounded-md border bg-white pl-2 pr-7 text-sm tabular-nums text-gray-900 transition-shadow [appearance:textfield] focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:bg-gray-50 disabled:text-gray-400 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
-        <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
+        <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-400">mm</span>
       </span>
     </label>
   );
@@ -402,6 +404,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
   if (!shape || !size) return null;
 
   const def = getObjectDef(shape);
+  const isStair = !!def?.grammar && isStairSpec(def.grammar);
   const categoryLabel = def ? t(`objectLibrary.categories.${def.category}`, def.category) : t('objectDetails.object', 'Objekt');
   const fallbackName = def ? t(def.nameKey, def.name) : t('objectDetails.object', 'Objekt');
   const onWall = !!shape.wallRelative?.wallId;
@@ -574,9 +577,10 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           onToggle={toggle}
         >
           <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-            <MmField label={t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
-            <MmField label={t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
-            <MmField label={t('objectDetails.height', 'Höjd')} value={size.height} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
+            {/* A stair is measured along its flight, not along the object's axes (våg 4: "Djup" widened a turned stair). */}
+            <MmField label={isStair ? t('objectDetails.stairWidth', 'Bredd') : t('objectDetails.width', 'Bredd')} value={size.width} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-width" autoFocus={!disabled && focusWidthFor === shape.id} onCommit={(width) => commitSize({ width })} />
+            <MmField label={isStair ? t('objectDetails.stairLength', 'Längd') : t('objectDetails.depth', 'Djup')} value={size.depth} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-depth" onCommit={(depth) => commitSize({ depth })} />
+            <MmField label={isStair ? t('objectDetails.stairStorey', 'Golv till golv') : t('objectDetails.height', 'Höjd')} value={size.height} min={MIN_TYPED_MM} disabled={disabled} testId="object-details-height" onCommit={(height) => commitSize({ height })} />
             {/* A ceiling object hangs from the ceiling: no height above the floor of its own, a pendant its rod. */}
             {!onCeiling ? (
               <MmField label={t('objectDetails.fromFloor', 'Från golv')} value={size.bottom} min={0} disabled={disabled} testId="object-details-bottom" onCommit={(bottom) => commitSize({ bottom })} />

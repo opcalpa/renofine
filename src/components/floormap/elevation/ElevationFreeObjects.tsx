@@ -17,7 +17,8 @@ import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
 import { trackSpots } from '../editor/objects/trackSpots';
 import type { FreeObjectInView } from './freeObjects';
 import { isStairSpec } from '../objectLibrary/grammar/stairRules';
-import { stairViewPrims } from './stairView';
+import { aboveCeiling, stairViewPrims } from './stairView';
+import type { Prim } from '../objectLibrary/grammar/types';
 
 interface Props {
   objects: FreeObjectInView[];
@@ -30,9 +31,11 @@ interface Props {
   selectedId: string | null;
   onSelect: (id: string) => void;
   onOpen: (id: string) => void;
+  /** The ceiling over the floor, mm: what of a stair rises past it is drawn dashed. */
+  ceilingMM?: number;
 }
 
-export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, selectedId, onSelect, onOpen }: Props) {
+export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, selectedId, onSelect, onOpen, ceilingMM }: Props) {
   return (
     <Group name="elevation-free-objects">
       {objects.map((o) => {
@@ -72,25 +75,20 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
             {o.ceiling && def && (!def.grammar || def.grammar.kind === 'light') ? (
               <CeilingDrawing kind={def.id} w={w} h={h} scale={scale} zoom={zoom} spots={o.shape.metadata?.spots} />
             ) : def?.grammar && isStairSpec(def.grammar) ? (
-              // Cut at the wall's ends: a stair reaching past them (through a wall) is not drawn beside the wall.
-              <Group clipX={0} clipY={-h} clipWidth={w} clipHeight={3 * h}>
-                <GrammarShape
-                  prims={stairViewPrims(def.grammar, { w: o.widthMM, h: o.heightMM }, {
-                    faceOn: o.faceOn,
-                    climbsRight: o.backRight,
-                    axes: o.axes,
-                    plan: { w: def.dimensions.width, d: def.dimensions.depth },
-                    turn: objectGrammarContext(o.shape).turn,
-                  })}
-                  unitsPerMm={scale}
-                  screenPxPerMm={scale * zoom}
-                  w={o.widthMM}
-                  h={o.heightMM}
-                  x={def.grammar.form === 'l' || def.grammar.form === 'u' ? o.startMM * scale : 0}
-                  color={objectTint(o.shape)}
-                  seed={o.shape.id}
-                />
-              </Group>
+              <StairInView
+                prims={stairViewPrims(def.grammar, { w: o.widthMM, h: o.heightMM }, {
+                  faceOn: o.faceOn,
+                  climbsRight: o.backRight,
+                  axes: o.axes,
+                  plan: { w: def.dimensions.width, d: def.dimensions.depth },
+                  turn: objectGrammarContext(o.shape).turn,
+                })}
+                o={o}
+                x={def.grammar.form === 'l' || def.grammar.form === 'u' ? o.startMM * scale : 0}
+                ceilingMM={ceilingMM}
+                scale={scale}
+                zoom={zoom}
+              />
             ) : def?.grammar && o.faceOn ? (
               <GrammarShape
                 prims={elevationPrims(def.grammar, { w: o.widthMM, d: o.heightMM }, { ...objectGrammarContext(o.shape), bottomMM: o.bottomMM })}
@@ -114,6 +112,34 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
           </Group>
         );
       })}
+    </Group>
+  );
+}
+
+/**
+ * A stair in the wall view, cut at the wall's ends (a stair reaching past them, through a wall, is
+ * not drawn beside the wall). A storey taller than the room goes on up through the slab: what rises
+ * past the ceiling is drawn dashed, as the plan draws the flight above the cut (våg 4: 2 700 under 2 400).
+ */
+function StairInView({ prims, o, x, ceilingMM, scale, zoom }: { prims: Prim[]; o: FreeObjectInView; x: number; ceilingMM?: number; scale: number; zoom: number }) {
+  const w = o.widthMM * scale;
+  const h = o.heightMM * scale;
+  // The ceiling in the stair's own frame (its top is y = 0, the floor y = h).
+  const ceilY = ceilingMM === undefined ? -Infinity : h - (ceilingMM - o.bottomMM) * scale;
+  const above = ceilY > 0;
+  const shape = (p: Prim[]) => (
+    <GrammarShape prims={p} unitsPerMm={scale} screenPxPerMm={scale * zoom} w={o.widthMM} h={o.heightMM} x={x} color={objectTint(o.shape)} seed={o.shape.id} />
+  );
+  return (
+    <Group clipX={0} clipY={-h} clipWidth={w} clipHeight={3 * h}>
+      {above ? (
+        <>
+          <Group name="stair-below-ceiling" clipX={-w} clipY={ceilY} clipWidth={3 * w} clipHeight={2 * h}>{shape(prims)}</Group>
+          <Group name="stair-above-ceiling" clipX={-w} clipY={-h} clipWidth={3 * w} clipHeight={ceilY + h}>{shape(aboveCeiling(prims))}</Group>
+        </>
+      ) : (
+        shape(prims)
+      )}
     </Group>
   );
 }

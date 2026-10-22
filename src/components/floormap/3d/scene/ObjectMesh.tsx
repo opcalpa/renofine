@@ -22,6 +22,7 @@ import { slabLookOf } from '../../canvas/utils/slabPattern';
 import { slabFinish } from '../../canvas/utils/slabMaterials';
 import { useSlabTextures } from './slabTexture';
 import { RAIL_MM, isStairSpec, stairRail, stairSolids } from '../../objectLibrary/grammar/stairRules';
+import { railBelow, stairSolidsBelow } from '../utils/stairClip';
 import { LightMesh } from './LightMesh';
 import { benchSolids } from '../../objectLibrary/grammar/heatRules';
 import { boardFaceOf, holeOutline, holesInside } from '../../objectLibrary/boards';
@@ -105,13 +106,13 @@ function useFootprintGeometry(
  * A stair as its steps (stairRules.ts): each tread and landing extruded from the floor to its
  * level, a spiral's treads thin round the post. Centred like the box, so rotation works the same.
  */
-function useStairGeometries(object: SceneObject): THREE.ExtrudeGeometry[] | null {
+function useStairGeometries(object: SceneObject, ceilingMM: number | undefined): THREE.ExtrudeGeometry[] | null {
   const { spec, width, depth, height, grammarCtx } = object;
   const turn = grammarCtx?.turn;
-  const key = spec && isStairSpec(spec) ? JSON.stringify([spec, Math.round(width), Math.round(depth), Math.round(height), turn]) : '';
+  const key = spec && isStairSpec(spec) ? JSON.stringify([spec, Math.round(width), Math.round(depth), Math.round(height), turn, ceilingMM]) : '';
   const geometries = useMemo(() => {
     if (!spec || !isStairSpec(spec)) return null;
-    return stairSolids(spec, { w: width, d: depth }, height, turn).map((solid) => {
+    return stairSolidsBelow(stairSolids(spec, { w: width, d: depth }, height, turn), ceilingMM).map((solid) => {
       const outline = new THREE.Shape(solid.pts.map((p) => new THREE.Vector2(p.x - width / 2, -(p.y - depth / 2))));
       const geo = new THREE.ExtrudeGeometry(outline, { depth: Math.max(1, solid.top - solid.bottom), bevelEnabled: false });
       geo.rotateX(-Math.PI / 2);
@@ -131,13 +132,14 @@ const RAIL_RADIUS_MM = 15;
  * An L or U stair's handrail on its open side (stairRail): one rail following the flights round
  * the turn, a post at each end and at each corner down to the step under it. Centred like the steps.
  */
-function useStairRail(object: SceneObject): THREE.BufferGeometry[] | null {
+function useStairRail(object: SceneObject, ceilingMM: number | undefined): THREE.BufferGeometry[] | null {
   const { spec, width, depth, height, grammarCtx } = object;
   const turn = grammarCtx?.turn;
-  const key = spec && isStairSpec(spec) ? JSON.stringify([spec, Math.round(width), Math.round(depth), Math.round(height), turn]) : '';
+  const key = spec && isStairSpec(spec) ? JSON.stringify([spec, Math.round(width), Math.round(depth), Math.round(height), turn, ceilingMM]) : '';
   const geometries = useMemo(() => {
     if (!spec || !isStairSpec(spec)) return null;
-    const rail = stairRail(spec, { w: width, d: depth }, height, turn);
+    const full = stairRail(spec, { w: width, d: depth }, height, turn);
+    const rail = full ? railBelow(full, ceilingMM) : null;
     if (!rail || rail.length < 2) return null;
     const at = (p: { x: number; y: number; z: number }) => new THREE.Vector3(p.x - width / 2, p.z, p.y - depth / 2);
     const path = new THREE.CurvePath<THREE.Vector3>();
@@ -254,8 +256,11 @@ export function ObjectMesh({ object: drawn, isSelected, onClick, onDoubleClick, 
   const dash = look === 'demolish' ? { dashed: true, dashSize: 60, gapSize: 30 } : {};
   const { centerX, centerY, width, depth, height, bottom, rotationDeg, color, surface, footprint } = object;
   const extruded = useFootprintGeometry(footprint, height);
-  const stair = useStairGeometries(object);
-  const rail = useStairRail(object);
+  // A storey taller than the room goes up through the slab: the scene shows the room, up to its ceiling.
+  const roomCeiling = object.roomCeilingMM ?? ceilingMM;
+  const stairCeiling = roomCeiling === undefined ? undefined : roomCeiling - object.bottom;
+  const stair = useStairGeometries(object, stairCeiling);
+  const rail = useStairRail(object, stairCeiling);
   const holed = useBoardGeometry(object);
   const front = useFront(object);
   const tint = color ?? OBJECT_STYLE[surface];
