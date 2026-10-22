@@ -204,7 +204,7 @@ rumslistan finns först med konto?
 
 ---
 id: import-overlapping-rooms-and-area-2026-10-22
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, import, tvilling, kvalitet, pelare-smart, carl-request, fable-beslut]
 created: 2026-10-22
@@ -234,6 +234,30 @@ summerar rummen utan att se överlapp. Projektet har dessutom tre planer (`floor
    plan med väggar; nya planer skapas inte tyst.
 **Vakter:** unit på överlappsmåttet och legendens summa; e2e: ett fritt rum ritat över ett väggbundet ⇒ fyndet, Rätta ⇒ ytan
 följer väggarna och summan sjunker; run-twin: Furusundsgatans rum summerar till 93 ± 2 m².
+**1–4 BYGGDA 22 okt em (arbetshästen):** `utils/roomOverlaps.ts` (ren kod, polygon-clipping): `roomOverlaps` (par > 0,2 m²),
+`overlapExcessM2` (summan minus unionen, så tre rum på samma ställe räknas en gång), `cutAway` (rummet minus grannen, största
+biten). (1) Se över ritningen har sorten `overlap`: "Kök och HALL 2 ligger på varandra, 5,0 m²". Rätta = följ väggarna BARA när
+rummets mitt ligger i en sluten väggslinga, annars klipps delen över grannen bort ur rummet med egen form ("så blir HALL 2
+9,3 m²"); två väggbundna rum visas bara. "Rätta alla" tar fortfarande bara hörn. (2) `planAreas.overlapM2` dras av golvytan
+(och därmed boarean); legenden har en bärnstensrad "Rum ligger på varandra, räknat en gång" (klick = visa var); Mängder för hela
+planen drar av `overlapSqm` med en underrad. (3) Importens egen kontroll `room_leak` (`importSelfCheck.leakedRooms`): ett
+importerat rum som ligger över ett annat på planen blir en rad före överstora rum, med "Klipp bort det som ligger över" (förval),
+"Rätta formen", "Det stämmer"; av två importerade rum frågas det större, ett rum som redan låg på planen frågas aldrig. (4) Mappen
+frågar "Var ska grunden X ligga?" (planen du har / ny plan, knappen väntar på svaret) när planen i vyn har väggar och mappen har
+en egen grund; svaret följer grundbladet (`FolderStep.inNewPlan`). Enfilsimportens förkryssade "ny plan" säger nu "Projektet
+får då N planer. Kryssa ur så hamnar ritningen i planen X."
+**Blind granskning ×2 (demot, HALL 2 över Kök utan väggar):** runda 1 fann två riktiga fel: Rätta lovade att följa väggar som
+inte fanns (inget hände), och Dela rum lämnade "Rum 3" ovanpå köket (värre än före). Därav prognosen före Rätta och klippet i
+stället för Dela rum, även i importfrågan. Runda 2: Visa var → Rätta → klart på tre klick, toasten säger nu rummets nya yta.
+Granskarens kvarvarande önskan: legenden skulle visa hur golvytan är summerad ("Kök 11,2 + HALL 2 9,3").
+**Vakter:** unit `roomOverlaps` 10 (par, tolerans, tre på samma ställe, Mängder, klipp, följ väggar, avfärdad, annan plan,
+importens `leakedRooms`); `planAreas`/`importSelfCheck` fick rummen isär i testdatan (alla låg på samma punkt). e2e
+`planner-plan-review` +1 (golvytan 21,0, raden, Rätta klipper, inget nytt rum, Ångra). Unit 894, typspärrhaken 231.
+**Öppet:** (a) Mappfrågan (4) är inte blindgranskad: den visas inte i demot (kan inte göra planer) ⇒ Cowork-brief "släpp
+Furusundsgatan-mappen i ett projekt som redan har en plan och berätta var grunden hamnade". (b) Importens kontroll kommer efter
+att rummen lagts in (i frågepanelen), inte i rumssteget före; rotorsaken i `rooms.ts` (tunna innerväggar) är kvar som eget spår.
+(c) run-twin-vakten 93 ± 2 m² ej körd. (d) HALL 2 i Carls projekt gick inte att hitta i databasen 22 em (omgjord?), så Carl
+prövar själv: öppna planen, legenden ska säga lägenhetens yta och Se över ritningen raden.
 👤 Ytan i legenden är lägenhetens yta, och om två rum ligger över varandra säger Se över ritningen det och rättar med ett klick.
 
 ---
