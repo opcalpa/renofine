@@ -14,6 +14,7 @@ import { Patch, makeUpdatePatch } from './patches';
 import { boundsCenter, mapShapePoints, shapeBounds, unionBounds, Point } from '../geometry/bounds';
 import { isUnifiedObjectShape, objectPlacement, worldFromWallRelative } from '../objects/objectModel';
 import { wallNeighbourSlot, wallRowShift } from '../objects/objectSize';
+import { cornerCopyPlacement } from '../objects/cornerCopy';
 import { objectHostOf, remapHost, withHostedDescendants } from '../objects/objectHost';
 import { worldToMm } from './units';
 import { useFloorMapStore } from '../../store';
@@ -274,7 +275,22 @@ export const selectionOps = {
             : null;
       const wall = slot ? getShapes().find((s) => s.id === slot.wallId) : undefined;
       const placed = slot && wall ? worldFromWallRelative(slot, wall) : null;
-      if (slot && placed) {
+      // Its wall is full: round the corner, coupled to the next wall as if placed from the palette (F409).
+      const round =
+        !placed && roots.length === 1 && roots[0] === original && !params.offset && isUnifiedObjectShape(copy)
+          ? cornerCopyPlacement(original, getShapes())
+          : null;
+      if (round?.wallRelative) {
+        copy.wallRelative = round.wallRelative;
+        copy.rotation = round.rotation;
+        copy.metadata = { ...copy.metadata, placementX: round.center.x, placementY: round.center.y, rotation: round.rotation };
+        copy.coordinates = {
+          points: [
+            { x: round.center.x, y: round.center.y },
+            { x: round.center.x + 1, y: round.center.y + 1 },
+          ],
+        };
+      } else if (slot && placed) {
         copy.wallRelative = slot;
         copy.metadata = { ...copy.metadata, placementX: placed.center.x, placementY: placed.center.y };
         copy.coordinates = {

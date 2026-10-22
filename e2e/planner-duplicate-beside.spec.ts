@@ -155,3 +155,38 @@ test('Option/Alt-drag leaves the table where it was and drags a copy; an Alt-cli
   await page.keyboard.press('ControlOrMeta+z');
   await expect.poll(async () => (await table()).length).toBe(1);
 });
+
+test('Cmd+D on a cabinet whose wall is full goes round the corner, against the next wall (F409)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const wallId = await page.evaluate(() => {
+    const d = window.__rfEditorDebug!;
+    const k = (d as unknown as { getScale: () => { pixelsPerMm: number } }).getScale().pixelsPerMm;
+    const v = d.getView();
+    const r = document.querySelector('[data-testid="editor-v2-canvas"]')!.getBoundingClientRect();
+    const x0 = (r.width / 2 - v.panX) / v.zoom - 1700 * k, y0 = (r.height / 2 - v.panY) / v.zoom - 1000 * k;
+    const W = 3440 * k, H = 1900 * k, t = 120 * k;
+    d.execute('wall.draw', {
+      points: [{ x: x0, y: y0 }, { x: x0 + W + t, y: y0 }, { x: x0 + W + t, y: y0 + H + t }, { x: x0, y: y0 + H + t }, { x: x0, y: y0 }],
+      thicknessMM: 120,
+    });
+    const placed = (d as unknown as { placeObject: (id: string, at: { x: number; y: number }) => { id: string; wallRelative: { wallId: string } } }).placeObject(
+      'base_cabinet',
+      { x: x0 + W + t / 2 - 280 * k, y: y0 + t / 2 + 320 * k }
+    );
+    const a = (d.execute('selection.duplicate', { ids: [placed.id] }) as string[])[0];
+    d.execute('selection.duplicate', { ids: [a] });
+    return placed.wallRelative.wallId;
+  });
+  const naming = page.getByRole('dialog');
+  await expect(naming).toBeVisible();
+  await naming.getByRole('button', { name: /behåll/i }).click();
+  const row = await cabinets(page);
+  expect(row.filter((c) => c.rel?.wallId === wallId)).toHaveLength(3);
+  const last = [...row].sort((a, b) => b.rel!.distanceFromWallStart - a.rel!.distanceFromWallStart)[0];
+  await page.evaluate((id) => window.__rfEditorDebug!.select([id]), last.id);
+  await page.keyboard.press('ControlOrMeta+d');
+  await expect.poll(async () => (await cabinets(page)).length).toBe(4);
+  const copy = (await cabinets(page)).find((c) => !row.some((r) => r.id === c.id))!;
+  expect(copy.rel).not.toBeNull();
+  expect(copy.rel!.wallId).not.toBe(wallId);
+});
