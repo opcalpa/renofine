@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Seinad",
+    "toward": "Sein ruumi {{room}} poole",
+    "outer": "Sein {{length}} m, taga pole ruumi",
+    "band": "{{material}} kuni {{height}} mm",
+    "paintAbove": "ülevalt värvitud {{paint}}",
+    "paint": "värvitud {{paint}}",
+    "material": {
+      "tile": "plaadid",
+      "mosaic": "mosaiik",
+      "stone": "looduskivi",
+      "panel": "paneel",
+      "concrete": "betoon"
+    }
+  },
   "common": {
     "signIn": "Logi sisse",
     "signOut": "Logi välja",

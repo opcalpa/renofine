@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Ściany",
+    "toward": "Ściana przy pomieszczeniu {{room}}",
+    "outer": "Ściana {{length}} m bez pomieszczenia za nią",
+    "band": "{{material}} do {{height}} mm",
+    "paintAbove": "powyżej malowane {{paint}}",
+    "paint": "malowane {{paint}}",
+    "material": {
+      "tile": "płytki",
+      "mosaic": "mozaika",
+      "stone": "kamień naturalny",
+      "panel": "boazeria",
+      "concrete": "beton"
+    }
+  },
   "common": {
     "signIn": "Zaloguj się",
     "signOut": "Wyloguj się",

@@ -4,7 +4,7 @@ import { HardHat, Loader2, Layers, List, Languages } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { WorkerTaskCard, type WorkerTask } from "@/components/worker/WorkerTaskCard";
 import { SwipeableRoomInstructions, groupWorkerTasksByRoom } from "@/components/room-instructions";
-import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
+import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
 import {
   fetchWorkerRuntimeTranslations,
   needsRuntimeTranslation,
@@ -46,6 +46,7 @@ interface WorkerViewData {
   wallObjects?: WallObject[];
   wallSurfaces?: WallSurface[];
   wallNotes?: WallNote[];
+  wallFinishes?: WallFinish[];
 }
 
 export function WorkerInstructionsView({
@@ -242,6 +243,7 @@ export function WorkerInstructionsView({
             wallObjects={data.wallObjects}
             wallSurfaces={data.wallSurfaces}
             wallNotes={data.wallNotes}
+            wallFinishes={data.wallFinishes}
             canToggleChecklist={false}
             canUploadPhotos={false}
           />
@@ -261,6 +263,7 @@ export function WorkerInstructionsView({
               wallObjects={data.wallObjects}
               wallSurfaces={data.wallSurfaces}
               wallNotes={data.wallNotes}
+              wallFinishes={data.wallFinishes}
               onTaskUpdate={handleTaskUpdate}
             />
           ))}

@@ -7,7 +7,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { getStatusBadgeColor } from "@/lib/statusColors";
 import { ColorSwatchRow } from "./ColorSwatchRow";
 import { RoomObjectViews } from "./RoomObjectViews";
-import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "./roomObjectShared";
+import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "./roomObjectShared";
+import { WallFinishList } from "./WallFinishList";
 import { RoomSpecsSummary } from "./RoomSpecsSummary";
 import { WorkerComposer } from "./WorkerComposer";
 import { MapPin, Ruler, Camera, Loader2, CheckSquare, ImageIcon, MessageCircle } from "lucide-react";
@@ -121,6 +122,7 @@ interface WorkerTaskCardProps {
   wallObjects?: WallObject[];
   wallSurfaces?: WallSurface[];
   wallNotes?: WallNote[];
+  wallFinishes?: WallFinish[];
   canCreatePurchases?: boolean;
   onTaskUpdate: (taskId: string, updates: Partial<WorkerTask>) => void;
   /** Refetch after a report — the server may have moved status or progress. */
@@ -154,6 +156,7 @@ export function WorkerTaskCard({
   wallObjects,
   wallSurfaces,
   wallNotes,
+  wallFinishes,
   canCreatePurchases = true,
   onTaskUpdate,
   onReload,
@@ -306,6 +309,8 @@ export function WorkerTaskCard({
             </div>
           </div>
         )}
+
+      {task.roomId && <WallFinishList finishes={wallFinishes} roomId={task.roomId} className="mx-4 mb-2" />}
 
       {/* Room info */}
       {room && (

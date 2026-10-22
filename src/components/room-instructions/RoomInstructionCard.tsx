@@ -15,7 +15,8 @@ import {
 import { getStatusBadgeColor } from "@/lib/statusColors";
 import { ColorSwatchRow } from "@/components/worker/ColorSwatchRow";
 import { RoomObjectViews } from "@/components/worker/RoomObjectViews";
-import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
+import { WallFinishList } from "@/components/worker/WallFinishList";
+import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "@/components/worker/roomObjectShared";
 import {
   ChevronDown,
   Camera,
@@ -36,6 +37,7 @@ interface RoomInstructionCardProps {
   wallObjects?: WallObject[];
   wallSurfaces?: WallSurface[];
   wallNotes?: WallNote[];
+  wallFinishes?: WallFinish[];
   /** Worker token — enables "ask a question" on tapped objects (W3). */
   token?: string;
   canToggleChecklist?: boolean;
@@ -59,6 +61,7 @@ export function RoomInstructionCard({
   wallObjects,
   wallSurfaces,
   wallNotes,
+  wallFinishes,
   token,
   canToggleChecklist = false,
   canUploadPhotos = false,
@@ -180,6 +183,9 @@ export function RoomInstructionCard({
         ceilingSpec={room.ceilingSpec}
         floorSpec={room.floorSpec}
       />
+
+      {/* Each wall's band and paint, in words: "Vägg mot Kök: kakel till 2 050 mm" */}
+      <WallFinishList finishes={wallFinishes} roomId={room.id} />
 
       {/* Reference / instruction images */}
       {room.referencePhotos.length > 0 && (

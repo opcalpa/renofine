@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Pereții",
+    "toward": "Perete spre {{room}}",
+    "outer": "Perete de {{length}} m fără cameră în spate",
+    "band": "{{material}} până la {{height}} mm",
+    "paintAbove": "deasupra vopsit {{paint}}",
+    "paint": "vopsit {{paint}}",
+    "material": {
+      "tile": "faianță",
+      "mosaic": "mozaic",
+      "stone": "piatră naturală",
+      "panel": "lambriu",
+      "concrete": "beton"
+    }
+  },
   "common": {
     "signIn": "Autentificare",
     "signOut": "Deconectare",

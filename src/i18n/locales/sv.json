@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Väggarna",
+    "toward": "Vägg mot {{room}}",
+    "outer": "Vägg {{length}} m utan rum bakom",
+    "band": "{{material}} till {{height}} mm",
+    "paintAbove": "ovanför målat {{paint}}",
+    "paint": "målat {{paint}}",
+    "material": {
+      "tile": "kakel",
+      "mosaic": "mosaik",
+      "stone": "natursten",
+      "panel": "panel",
+      "concrete": "betong"
+    }
+  },
   "projectUnavailable": {
     "title": "Projektet går inte att öppna här",
     "bodySignedIn": "Det är inte delat med kontot du är inloggad på. Be den som skickade länken att bjuda in din e-postadress, eller logga in med kontot länken skickades till.",

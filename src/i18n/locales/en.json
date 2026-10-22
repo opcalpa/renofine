@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "The walls",
+    "toward": "Wall toward {{room}}",
+    "outer": "Wall {{length}} m with no room behind",
+    "band": "{{material}} up to {{height}} mm",
+    "paintAbove": "painted {{paint}} above",
+    "paint": "painted {{paint}}",
+    "material": {
+      "tile": "tiles",
+      "mosaic": "mosaic",
+      "stone": "natural stone",
+      "panel": "panelling",
+      "concrete": "concrete"
+    }
+  },
   "projectUnavailable": {
     "title": "This project can't be opened here",
     "bodySignedIn": "It isn't shared with the account you're signed in to. Ask the person who sent the link to invite your email address, or sign in with the account the link was sent to.",

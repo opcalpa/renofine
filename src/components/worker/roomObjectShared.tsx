@@ -69,6 +69,21 @@ export interface WallSurface {
   treatmentColor: string | null;
 }
 
+/**
+ * One wall face's band and paint as the planner set them (wall.sides), for a
+ * line in the room's instructions: "Vägg mot Kök: kakel till 2 050 mm, ovanför
+ * målat NCS S 0502-Y". Structured so the worker's language words it.
+ */
+export interface WallFinish {
+  wallId: string;
+  roomId: string;
+  /** The room behind the wall, by name; null for an outer wall. */
+  otherRoomName: string | null;
+  lengthMM: number;
+  band: { material: string; heightMM: number } | null;
+  paint: string | null;
+}
+
 /** Wall-anchored text note placed in the wall view, in mm. */
 export interface WallNote {
   id: string;

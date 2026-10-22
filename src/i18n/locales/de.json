@@ -1,4 +1,19 @@
 {
+  "workerWalls": {
+    "title": "Die Wände",
+    "toward": "Wand angrenzend an {{room}}",
+    "outer": "Wand {{length}} m ohne Raum dahinter",
+    "band": "{{material}} bis {{height}} mm",
+    "paintAbove": "darüber gestrichen {{paint}}",
+    "paint": "gestrichen {{paint}}",
+    "material": {
+      "tile": "Fliesen",
+      "mosaic": "Mosaik",
+      "stone": "Naturstein",
+      "panel": "Paneel",
+      "concrete": "Beton"
+    }
+  },
   "landingV2": {
     "hero": {
       "pill": "Triff Renaida — deine KI-Kollegin",

@@ -4,6 +4,7 @@ import { signPayloadUrls } from "../_shared/fileUrl.ts";
 import { inWorldUnits } from "../_shared/shapeUnits.ts";
 import {
   extractWallInstructions,
+  extractWallSideFinishes,
   normalizeRoomPoints,
   resolveWallRooms,
 } from "./wallRoomResolution.ts";
@@ -308,6 +309,8 @@ serve(async (req) => {
     //     polygons, so the worker only sees walls in their assigned rooms.
     let wallSurfaces: ReturnType<typeof extractWallInstructions>["wallSurfaces"] = [];
     let wallNotes: ReturnType<typeof extractWallInstructions>["wallNotes"] = [];
+    // Each wall face's band and paint, as a line in the room's instructions ("Vägg mot Kök: kakel till 2 050 mm").
+    let wallFinishes: ReturnType<typeof extractWallSideFinishes> = [];
     if (roomIds.length > 0) {
       const { data: extraShapes } = await sb
         .from("floor_map_shapes")
@@ -318,6 +321,11 @@ serve(async (req) => {
 
       const wallRoom = resolveWallRooms(extraShapes || [], floorPlanShapes, roomIds as string[]);
       ({ wallSurfaces, wallNotes } = extractWallInstructions(extraShapes || [], wallRoom));
+      wallFinishes = extractWallSideFinishes(
+        extraShapes || [],
+        floorPlanShapes.map((r) => ({ ...r, name: typeof r.name === "string" ? r.name : null })),
+        roomIds as string[]
+      );
     }
 
     // 5e. Fetch translations for the worker's language — or, in an owner
@@ -667,6 +675,7 @@ serve(async (req) => {
       wallObjects,
       wallSurfaces,
       wallNotes,
+      wallFinishes,
       myHours,
     };
 
