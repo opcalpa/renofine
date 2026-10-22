@@ -1,8 +1,8 @@
 /**
  * An empty plan says so, in the middle of the board: draw a room or drop a
  * drawing (D1, canvas-surface-design-review + hidden-shapes-survive-delete-all).
- * A dashed outline of a sheet, one line, two quiet buttons; no card, no shadow,
- * nothing filled. It steps aside the moment a tool is out, a file is dragged
+ * It sits on the blank sheet the board lays out for an empty plan: one line,
+ * two quiet buttons; no card, no shadow, nothing filled. It steps aside the moment a tool is out, a file is dragged
  * over or an import is under way, and never catches a click on the board.
  */
 
@@ -23,11 +23,11 @@ export function EmptyPlanInvite({ isReadOnly, hidden }: { isReadOnly?: boolean; 
   if (!empty || !loaded || hidden || importing || importUi || tool !== 'select') return null;
 
   const btn =
-    'pointer-events-auto inline-flex h-9 items-center gap-2 rounded-md border border-[color:var(--rf-invite-line)] bg-transparent px-3.5 text-[13px] text-[color:var(--rf-invite-ink)] transition-colors hover:border-[color:var(--rf-invite-ink)] hover:bg-[color:var(--rf-sheet)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--rf-invite-ink)]';
+    'pointer-events-auto inline-flex h-9 items-center gap-2 rounded-md border border-[color:var(--rf-invite-line)] bg-transparent px-3.5 text-[13px] text-[color:var(--rf-invite-ink)] transition-colors hover:border-[color:var(--rf-invite-ink)] hover:bg-[color:var(--rf-board)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--rf-invite-ink)]';
 
   return (
     <div className="pointer-events-none absolute inset-0 z-[5] flex items-center justify-center p-6" data-testid="empty-plan-invite">
-      <div className="flex aspect-[1.414] w-[min(440px,70vw)] flex-col items-center justify-center gap-5 rounded-[2px] border border-dashed border-[color:var(--rf-invite-line)] px-6 text-center">
+      <div className="flex max-w-[440px] flex-col items-center justify-center gap-5 px-6 text-center">
         <p className="max-w-[30ch] text-[15px] leading-snug text-[color:var(--rf-invite-ink)]">
           {isReadOnly
             ? t('floormap.emptyPlan.viewer', 'Inget är ritat på den här planen än.')

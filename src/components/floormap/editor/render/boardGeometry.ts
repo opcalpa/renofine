@@ -107,6 +107,34 @@ export function sheetBounds(shapes: FloorMapShape[], planId: string | null, worl
   };
 }
 
+/** Share of the visible board a blank sheet covers. */
+export const BLANK_SHEET_SHARE = 0.66;
+
+/**
+ * The blank sheet of an empty plan: centred in the view, so the invitation
+ * sits on it, and it is the sheet the first room is drawn on. The blind
+ * review (22 okt) found a board that changed three times (bare, gridded,
+ * then a white box popping up round the first room) confusing; the sheet is
+ * there from the start and only grows.
+ */
+export function blankSheet(view: { zoom: number; panX: number; panY: number }, size: { width: number; height: number }, worldPerMm?: number): Bounds {
+  const cx = (size.width / 2 - view.panX) / view.zoom;
+  const cy = (size.height / 2 - view.panY) / view.zoom;
+  const hw = (size.width * BLANK_SHEET_SHARE) / 2 / view.zoom;
+  const hh = (size.height * BLANK_SHEET_SHARE) / 2 / view.zoom;
+  const rect = { minX: cx - hw, minY: cy - hh, maxX: cx + hw, maxY: cy + hh };
+  if (!worldPerMm) return rect;
+  // Squared to whole metres like the plan's own sheet: its edges meet the grid's metre lines.
+  const m = 1000 * worldPerMm;
+  return { minX: Math.round(rect.minX / m) * m, minY: Math.round(rect.minY / m) * m, maxX: Math.round(rect.maxX / m) * m, maxY: Math.round(rect.maxY / m) * m };
+}
+
+export function unionOf(a: Bounds | null, b: Bounds | null): Bounds | null {
+  if (!a) return b;
+  if (!b) return a;
+  return { minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY) };
+}
+
 /** Whether the plan has nothing on it at all (no sheet, the board invites). */
 export function planIsEmpty(shapes: FloorMapShape[], planId: string | null): boolean {
   return onSheet(shapes, planId).length === 0;

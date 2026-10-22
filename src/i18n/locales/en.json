@@ -3422,6 +3422,7 @@
     },
     "clearPlan": {
       "title": "Remove everything on the plan, including what you cannot see?",
+      "titleAll": "Remove everything on the plan?",
       "rowVisible_one": "{{count}} thing you see on the plan",
       "rowVisible_other": "{{count}} things you see on the plan",
       "rowHidden_one": "{{count}} hidden: {{names}}",

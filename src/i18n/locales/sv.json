@@ -2777,6 +2777,7 @@
     },
     "clearPlan": {
       "title": "Ta bort allt på planen, även det som inte syns?",
+      "titleAll": "Ta bort allt på planen?",
       "rowVisible_one": "{{count}} sak du ser på planen",
       "rowVisible_other": "{{count}} saker du ser på planen",
       "rowHidden_one": "{{count}} dold: {{names}}",

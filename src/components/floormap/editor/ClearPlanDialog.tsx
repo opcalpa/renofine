@@ -35,6 +35,7 @@ export function ClearPlanDialog() {
   const more = (n: number) => t('floormap.clearPlan.more', '+ {{count}} till', { count: n });
   const visible = visibleIds.length;
   const linkedRooms = shapes.some((s) => visibleIds.includes(s.id) && s.type === 'room' && s.roomId);
+  const unseen = left.hidden.length + left.drawings.length + left.locked.length > 0;
   const rows: { key: string; text: string }[] = [];
   if (visible > 0) rows.push({ key: 'visible', text: t('floormap.clearPlan.rowVisible', '{{count}} saker du ser på planen', { count: visible }) });
   if (left.hidden.length) rows.push({ key: 'hidden', text: t('floormap.clearPlan.rowHidden', '{{count}} dolda: {{names}}', { count: left.hidden.length, names: names(left.hidden, more) }) });
@@ -62,7 +63,11 @@ export function ClearPlanDialog() {
         }}
       >
         <DialogHeader>
-          <DialogTitle>{t('floormap.clearPlan.title', 'Ta bort allt på planen, även det som inte syns?')}</DialogTitle>
+          <DialogTitle>
+            {unseen
+              ? t('floormap.clearPlan.title', 'Ta bort allt på planen, även det som inte syns?')
+              : t('floormap.clearPlan.titleAll', 'Ta bort allt på planen?')}
+          </DialogTitle>
           <DialogDescription asChild>
             <ul className="space-y-1 pt-1 text-sm text-muted-foreground" data-testid="clear-plan-rows">
               {rows.map((r) => (
@@ -85,7 +90,7 @@ export function ClearPlanDialog() {
               </span>
             </span>
           </Button>
-          {visible > 0 && (
+          {visible > 0 && unseen && (
             <Button variant="outline" className="h-auto justify-start gap-3 py-3 text-left" onClick={onlyVisible} data-testid="clear-plan-visible">
               <EyeOff className="h-4 w-4 shrink-0" />
               <span className="flex min-w-0 flex-col whitespace-normal">

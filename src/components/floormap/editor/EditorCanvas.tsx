@@ -22,7 +22,7 @@ import {
   enrichStoreShapesWithRoomData,
 } from '../utils/roomSurfaceSync';
 import { BoardLayer } from './render/BoardLayer';
-import { planIsEmpty, sheetBounds } from './render/boardGeometry';
+import { useBoardSheet } from './render/useBoardSheet';
 import { EmptyPlanInvite } from './EmptyPlanInvite';
 import { ClearPlanDialog } from './ClearPlanDialog';
 import { calculateFitToContent } from '../canvas/utils/fitToContent';
@@ -160,11 +160,6 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     () => planObjectBoxes(shapes, currentPlanId, hiddenCategories ?? []),
     [shapes, currentPlanId, hiddenCategories],
   );
-  const sheet = useMemo(
-    () => sheetBounds(shapes, currentPlanId, scaleSettings.pixelsPerMm || 0.1),
-    [shapes, currentPlanId, scaleSettings.pixelsPerMm],
-  );
-  const boardGrid = !sheet && planIsEmpty(shapes, currentPlanId) && activeTool !== 'select' && activeTool !== 'pan';
   const dirtyCounter = useEditorUiStore((s) => s.dirtyCounter);
   // Dirty count after the plan loaded (rooms settled on load are not an edit).
   const loadDirtyRef = useRef(0);
@@ -189,6 +184,15 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     setSize({ width: el.clientWidth, height: el.clientHeight });
     return () => observer.disconnect();
   }, []);
+
+  const sheet = useBoardSheet({
+    shapes,
+    planId: currentPlanId,
+    view: viewState,
+    size,
+    worldPerMm: scaleSettings.pixelsPerMm || 0.1,
+    isReadOnly,
+  });
 
   const isDemoRef = useRef(isDemo);
   isDemoRef.current = isDemo;
@@ -750,7 +754,6 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
             sheet={sheet}
             worldPerMm={scaleSettings.pixelsPerMm || 0.1}
             gridVisible={projectSettings.gridVisible !== false}
-            boardGrid={boardGrid}
           />
         </Layer>
         <Layer>

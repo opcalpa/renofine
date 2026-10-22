@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
-import { gridLines, gridSteps, planIsEmpty, sheetBounds, SHEET_MARGIN_MM } from '@/components/floormap/editor/render/boardGeometry';
+import { BLANK_SHEET_SHARE, blankSheet, gridLines, gridSteps, planIsEmpty, sheetBounds, SHEET_MARGIN_MM, unionOf } from '@/components/floormap/editor/render/boardGeometry';
 import { leftovers, selectAllIds, shouldAskClearAll } from '@/components/floormap/editor/clearPlan';
 
 const PPM = 0.1; // world units per mm
@@ -94,4 +94,21 @@ test('Delete asks only when it would leave unseen things behind', () => {
   assert.equal(shouldAskClearAll(withHidden, P, []), false);
   // An empty plan never asks.
   assert.equal(shouldAskClearAll([], P, []), false);
+  // Everything selected with rooms among it: this question, not "Ta bort 5 rum?" (blind review 22 okt).
+  const room = { id: 'r', type: 'room', planId: P, roomId: 'room-1', coordinates: { points: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }] } } as unknown as FloorMapShape;
+  assert.equal(shouldAskClearAll([...visible, room], P, ['w1', 'w2', 'r']), true);
+  // Only the room selected: its own question, as before.
+  assert.equal(shouldAskClearAll([...visible, room], P, ['r']), false);
+});
+
+test('an empty plan has a blank sheet in the middle of the view, that grows with what is drawn', () => {
+  const s = blankSheet({ zoom: 2, panX: -100, panY: 0 }, { width: 800, height: 600 });
+  // Centred on the view's middle in world units: ((400 + 100) / 2, 300 / 2).
+  assert.equal((s.minX + s.maxX) / 2, 250);
+  assert.equal((s.minY + s.maxY) / 2, 150);
+  assert.ok(Math.abs((s.maxX - s.minX) * 2 - 800 * BLANK_SHEET_SHARE) < 1e-9);
+  const grown = unionOf(s, { minX: 0, minY: 0, maxX: 1000, maxY: 50 })!;
+  assert.deepEqual([grown.minX, grown.maxX], [0, 1000]);
+  assert.equal(grown.maxY, s.maxY);
+  assert.equal(unionOf(null, s), s);
 });

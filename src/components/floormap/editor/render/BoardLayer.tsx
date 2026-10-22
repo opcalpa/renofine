@@ -3,9 +3,8 @@
  *
  * The board itself is the container's background (`--rf-board`). Here: a white
  * sheet where the plan is (boardGeometry.sheetBounds), its grid clipped to it,
- * and a hairline edge. No sheet on an empty plan; there the grid shows on the
- * board only while a drawing tool is out, so the first wall has something to
- * measure against, and the select tool leaves the board to the invitation.
+ * and a hairline edge. An empty plan has a blank sheet in the view's middle
+ * (useBoardSheet); the bare board never carries a grid.
  *
  * One Konva Shape draws every line (a path per alpha), not a node per line.
  */
@@ -23,14 +22,9 @@ interface BoardLayerProps {
   sheet: Bounds | null;
   worldPerMm: number;
   gridVisible: boolean;
-  /** Grid on the bare board (an empty plan while drawing). */
-  boardGrid: boolean;
 }
 
-/** On the bare board the grid is quieter than on the sheet. */
-const BOARD_GRID_ALPHA = 0.7;
-
-export const BoardLayer: React.FC<BoardLayerProps> = ({ view, size, sheet, worldPerMm, gridVisible, boardGrid }) => {
+export const BoardLayer: React.FC<BoardLayerProps> = ({ view, size, sheet, worldPerMm, gridVisible }) => {
   const tokens = surfaceTokens();
   const { zoom, panX, panY } = view;
   const visible: Bounds = {
@@ -46,17 +40,14 @@ export const BoardLayer: React.FC<BoardLayerProps> = ({ view, size, sheet, world
         maxX: Math.min(sheet.maxX, visible.maxX),
         maxY: Math.min(sheet.maxY, visible.maxY),
       }
-    : boardGrid
-      ? visible
-      : null;
-  const factor = sheet ? 1 : BOARD_GRID_ALPHA;
+    : null;
   const steps = gridVisible && area && area.maxX > area.minX && area.maxY > area.minY ? gridSteps(zoom, worldPerMm) : [];
 
   const drawGrid = (ctx: Context) => {
     if (!area || steps.length === 0) return;
     const byAlpha = new Map<number, Array<[number, number, number, number]>>();
     const add = (alpha: number, seg: [number, number, number, number]) => {
-      const key = Math.round(alpha * factor * 1000) / 1000;
+      const key = Math.round(alpha * 1000) / 1000;
       const list = byAlpha.get(key);
       if (list) list.push(seg);
       else byAlpha.set(key, [seg]);

@@ -51,11 +51,14 @@ export const leftoverCount = (l: Leftovers) => l.hidden.length + l.drawings.leng
  * unseen would stay behind.
  */
 export function shouldAskClearAll(shapes: FloorMapShape[], planId: string | null, selectedIds: string[]): boolean {
-  if (leftoverCount(leftovers(shapes, planId)) === 0) return false;
+  const unseen = leftoverCount(leftovers(shapes, planId)) > 0;
   const all = selectAllIds(shapes, planId);
-  if (selectedIds.length === 0) return all.length === 0;
+  if (selectedIds.length === 0) return unseen && all.length === 0;
   const chosen = new Set(selectedIds);
-  return all.length === chosen.size && all.every((id) => chosen.has(id));
+  if (all.length !== chosen.size || !all.every((id) => chosen.has(id))) return false;
+  // Everything selected with rooms among it is "börja om", not "ta bort 5 rum?": the blind review (22 okt)
+  // got the room question for 38 things. This question names them all; the rooms stay in the room list.
+  return unseen || shapes.some((s) => chosen.has(s.id) && s.type === 'room' && !!s.roomId);
 }
 
 interface ClearPlanAsk {
