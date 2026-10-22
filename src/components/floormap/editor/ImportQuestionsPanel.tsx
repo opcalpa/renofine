@@ -1,8 +1,8 @@
 /**
- * After an import: its questions one at a time, at the bottom edge so the
- * plan stays in view (BACKLOG import-questions-on-canvas). The thing asked
- * about is framed on the plan; the first chip is the reader's own guess and
- * Enter takes it. Never a modal: the plan stays usable underneath.
+ * After an import: its questions one at a time, in the import's review dock at
+ * the left edge (import-review-dock-one-diff-at-a-time), the thing asked about
+ * framed on the plan beside it; ‹ › and ← → page between them. The first chip is
+ * the reader's own guess and Enter takes it. Never a modal: the plan stays usable.
  *
  * A room's chips are its SORT; a name field beside them takes the drawing's
  * own word ("Korridor"). "‹ Föregående" goes back without undoing anything:
@@ -12,22 +12,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { X } from 'lucide-react';
 import { useEditorUiStore } from './state/uiStore';
 import { Button } from '@/components/ui/button';
 import { releaseRoomShape } from './roomShapeRelease';
 import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { execute } from './core/commands';
-import { shapeBounds } from './geometry/bounds';
+import { DockPager, ImportDock } from './review/ImportDock';
+import { boxOf, frameBesideDock } from './review/dockCamera';
+import { useImportDock } from './review/dockState';
 import { answer, isRoomRow, notARoom, pendingQuestions, skip, sortOfName, type ImportQuestion } from './importQuestions';
 import { answerCheck, CHECK, renameChecked } from './importSelfCheck';
 
 /** After this many of the reader's own guesses in a row, the rest are offered as they are. */
 const AGREED_IN_A_ROW = 3;
-const MIN_ZOOM = 0.1;
-/** Closer than this the room fills the screen and nothing round it says which room it is (blind review 19 okt: 404 %). */
-const MAX_ZOOM = 3;
 
 /** What was answered at a step, so going back shows it. */
 interface Given {
@@ -42,40 +40,22 @@ export function openImportQuestions(): void {
   useEditorUiStore.getState().setImportQuestions(pending);
 }
 
-/** Above the panel, the asked-about thing fills this much of the view; a cupboard still shows its room. */
+/** Beside the dock, the asked-about thing fills this much of the view; a cupboard still shows its room. */
 const FILL = { room: 0.7, object: 0.25 };
-const PANEL_PX = 170;
 
-/** Zoom and pan so the asked-about shape fills the plan above the panel. */
+/** Zoom and pan so the asked-about shape stands beside the dock. */
 function bringIntoView(shapeId: string, also: string[] = []) {
-  const store = useFloorMapStore.getState();
-  const shape = store.shapes.find((s) => s.id === shapeId);
-  const boxes = [shapeId, ...also].map((id) => store.shapes.find((s) => s.id === id)).filter(Boolean).map((s) => shapeBounds(s!)).filter(Boolean);
-  const b = boxes.length
-    ? {
-        minX: Math.min(...boxes.map((x) => x!.minX)),
-        minY: Math.min(...boxes.map((x) => x!.minY)),
-        maxX: Math.max(...boxes.map((x) => x!.maxX)),
-        maxY: Math.max(...boxes.map((x) => x!.maxY)),
-      }
-    : null;
-  const canvas = document.querySelector<HTMLElement>('[data-testid="editor-v2-canvas"]');
-  if (!shape || !b || !canvas) return;
-  const w = canvas.clientWidth, h = canvas.clientHeight - PANEL_PX;
-  const fill = shape.type === 'room' || also.length ? FILL.room : FILL.object;
-  const bw = Math.max(b.maxX - b.minX, 1), bh = Math.max(b.maxY - b.minY, 1);
-  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min((w * fill) / bw, (h * fill) / bh)));
-  store.setViewState({
-    zoom,
-    panX: w / 2 - ((b.minX + b.maxX) / 2) * zoom,
-    panY: h / 2 - ((b.minY + b.maxY) / 2) * zoom,
-  });
+  const shape = useFloorMapStore.getState().shapes.find((s) => s.id === shapeId);
+  if (!shape) return;
+  frameBesideDock(boxOf([shapeId, ...also]), shape.type === 'room' || also.length ? FILL.room : FILL.object);
 }
 
 export function ImportQuestionsPanel() {
   const { t } = useTranslation();
   const run = useEditorUiStore((s) => s.importQuestions);
   const staging = useEditorUiStore((s) => s.importStages !== null);
+  // One dock at a time: a sheet being read, or a sheet's wall views, come first.
+  const dockBusy = useImportDock((s) => s.sheetOpen || s.run !== null);
   const [index, setIndex] = useState(0);
   const [streak, setStreak] = useState(0);
   const [given, setGiven] = useState<Record<number, Given>>({});
@@ -213,64 +193,71 @@ export function ImportQuestionsPanel() {
     return () => window.removeEventListener('keydown', onKey, true);
   });
 
-  if (!run || !q || staging) return null;
+  if (!run || !q || staging || dockBusy) return null;
   const rest = questions.length - index;
+  const goNext = () => {
+    if (index + 1 < questions.length) setIndex(index + 1);
+  };
 
   return (
-    <div
-      className="absolute bottom-6 left-1/2 z-30 w-[min(32rem,calc(100%-2rem))] -translate-x-1/2"
-      data-testid="import-questions-panel"
-      onPointerDown={(e) => e.stopPropagation()}
+    <ImportDock
+      testId="import-questions-panel"
+      sheet={run.name ? { name: run.name } : null}
+      title={q.text}
+      onClose={close}
+      closeLabel={t('floormap.importQuestions.closeHint', 'Sluta fråga. Det som inte är besvarat står kvar som det är.')}
+      onSwipe={(dir) => (dir > 0 ? goNext() : back())}
+      footer={
+        shaping ? (
+          <Button size="sm" onClick={shapeDone} data-testid="import-question-shape-done">
+            {t('floormap.importQuestions.shapeDone', 'Klar med formen')}
+          </Button>
+        ) : earlier ? (
+          <Button size="sm" variant="ghost" onClick={forward} data-testid="import-question-forward" title={t('floormap.importQuestions.forwardHint', 'Gå vidare. Svaret står kvar som det är.')}>
+            {t('floormap.importQuestions.forward', 'Nästa ›')}
+          </Button>
+        ) : (
+          <Button size="sm" variant="ghost" onClick={pass} data-testid="import-question-skip">
+            {t('floormap.importQuestions.skip', 'Hoppa över')}
+          </Button>
+        )
+      }
     >
-      <div className="rounded-xl border bg-white p-3 shadow-lg">
-        <div className="mb-2 flex items-start justify-between gap-2">
-          <p className="text-sm text-gray-900">
-            {index > 0 && (
-              <button
-                type="button"
-                onClick={back}
-                className="mr-2 text-xs text-gray-500 hover:text-gray-900 hover:underline"
-                data-testid="import-questions-back"
-                title={t('floormap.importQuestions.backHint', 'Visa förra frågan och ditt svar. Inget ångras; ett nytt val ersätter svaret.')}
-              >
-                {t('floormap.importQuestions.back', '‹ Föregående')}
-              </button>
-            )}
-            <span className="mr-2 text-xs text-gray-500" data-testid="import-questions-count">
-              {t('floormap.importQuestions.count', '{{n}} av {{total}}', { n: index + 1, total: questions.length })}
-            </span>
-            {q.text}
-          </p>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        {index > 0 ? (
           <button
             type="button"
-            onClick={close}
-            className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-            title={t('floormap.importQuestions.closeHint', 'Sluta fråga. Det som inte är besvarat står kvar som det är.')}
+            onClick={back}
+            className="text-xs text-gray-500 hover:text-gray-900 hover:underline"
+            data-testid="import-questions-back"
+            title={t('floormap.importQuestions.backHint', 'Visa förra frågan och ditt svar. Inget ångras; ett nytt val ersätter svaret.')}
           >
-            <X className="h-4 w-4" />
+            {t('floormap.importQuestions.back', '‹ Föregående')}
           </button>
-        </div>
-        {q.kind === 'room_name' && !shaping && (
-          <p className="-mt-1 mb-2 text-xs text-gray-500">
-            {t('floormap.importQuestions.roomEffect', 'Namnet och sorten hamnar på rummet.')}
-          </p>
+        ) : (
+          <span />
         )}
-        {shaping && (
-          <div className="flex items-center justify-between gap-3" data-testid="import-question-shaping">
-            <p className="text-xs text-gray-600">
-              {t('floormap.importQuestions.shaping', 'Dra i hörnen. De fäster mot väggarnas insida.')}
-            </p>
-            <Button size="sm" onClick={shapeDone} data-testid="import-question-shape-done">
-              {t('floormap.importQuestions.shapeDone', 'Klar med formen')}
-            </Button>
-          </div>
+        <DockPager n={index + 1} total={questions.length} onPrev={back} onNext={goNext} testId="import-questions" />
+        {questions.length <= 1 && (
+          <span className="text-xs text-gray-500" data-testid="import-questions-count">
+            {t('floormap.importQuestions.count', '{{n}} av {{total}}', { n: index + 1, total: questions.length })}
+          </span>
         )}
-        {earlier?.skipped && (
-          <p className="mb-2 text-xs text-gray-400" data-testid="import-question-skipped">
-            {t('floormap.importQuestions.skipped', 'Du hoppade över den här.')}
-          </p>
-        )}
-        {!shaping && (
+      </div>
+      {q.kind === 'room_name' && !shaping && (
+        <p className="mb-3 text-xs text-gray-500">{t('floormap.importQuestions.roomEffect', 'Namnet och sorten hamnar på rummet.')}</p>
+      )}
+      {shaping && (
+        <p className="text-xs text-gray-600" data-testid="import-question-shaping">
+          {t('floormap.importQuestions.shaping', 'Dra i hörnen. De fäster mot väggarnas insida.')}
+        </p>
+      )}
+      {earlier?.skipped && (
+        <p className="mb-2 text-xs text-gray-400" data-testid="import-question-skipped">
+          {t('floormap.importQuestions.skipped', 'Du hoppade över den här.')}
+        </p>
+      )}
+      {!shaping && (
         <div className="flex flex-wrap items-center gap-1.5">
           {q.choices.map((c, i) => (
             <button
@@ -315,66 +302,44 @@ export function ImportQuestionsPanel() {
                   ? t('floormap.importChecks.rightName', 'Rätt namn, t.ex. Sovrum')
                   : t('floormap.importQuestions.ownName', 'Eget namn, t.ex. Korridor')
               }
-              className="h-8 w-48 rounded-full border border-gray-200 px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none"
+              className="mt-1 h-8 w-full rounded-full border border-gray-200 px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none"
               data-testid="import-question-name"
               aria-label={t('floormap.importQuestions.ownNameHint', 'Skriv det namn rummet ska ha. Enter sparar det.')}
             />
           )}
-          {earlier ? (
+        </div>
+      )}
+      {!shaping && (q.kind === 'room_name' || isRoomRow(q)) && (
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t pt-3">
+          {q.kind === 'room_name' && (
             <button
               type="button"
-              onClick={forward}
-              className="h-8 px-2 text-xs text-gray-500 hover:text-gray-900"
-              data-testid="import-question-forward"
-              title={t('floormap.importQuestions.forwardHint', 'Gå vidare. Svaret står kvar som det är.')}
+              onClick={reshape}
+              className="text-xs text-gray-500 underline hover:text-gray-900"
+              data-testid="import-question-reshape"
+              title={t('floormap.importQuestions.reshapeHint', 'Rummet får hörn du kan dra, om ritningen tog med för mycket eller för lite.')}
             >
-              {t('floormap.importQuestions.forward', 'Nästa ›')}
+              {t('floormap.importQuestions.reshape', 'Formen är fel')}
             </button>
-          ) : (
+          )}
+          {isRoomRow(q) && (
             <button
               type="button"
-              onClick={pass}
-              className="h-8 px-2 text-xs text-gray-500 hover:text-gray-900"
-              data-testid="import-question-skip"
+              onClick={noRoom}
+              className="text-xs text-gray-500 underline hover:text-gray-900"
+              data-testid="import-question-not-a-room"
+              title={t('floormap.importQuestions.notARoomHint', 'Ytan tas bort från planen, t.ex. en uteplats eller ett trapphål. Ångra tar tillbaka den.')}
             >
-              {t('floormap.importQuestions.skip', 'Hoppa över')}
+              {t('floormap.importQuestions.notARoom', 'Det här är inget rum')}
             </button>
           )}
         </div>
-        )}
-        {q.kind === 'room_name' && !shaping && (
-          <button
-            type="button"
-            onClick={reshape}
-            className="mt-2 text-xs text-gray-500 underline hover:text-gray-900"
-            data-testid="import-question-reshape"
-            title={t('floormap.importQuestions.reshapeHint', 'Rummet får hörn du kan dra, om ritningen tog med för mycket eller för lite.')}
-          >
-            {t('floormap.importQuestions.reshape', 'Formen är fel')}
-          </button>
-        )}
-        {isRoomRow(q) && !shaping && (
-          <button
-            type="button"
-            onClick={noRoom}
-            className={`${q.kind === 'room_name' ? 'ml-4 ' : ''}mt-2 text-xs text-gray-500 underline hover:text-gray-900`}
-            data-testid="import-question-not-a-room"
-            title={t('floormap.importQuestions.notARoomHint', 'Ytan tas bort från planen, t.ex. en uteplats eller ett trapphål. Ångra tar tillbaka den.')}
-          >
-            {t('floormap.importQuestions.notARoom', 'Det här är inget rum')}
-          </button>
-        )}
-        {streak >= AGREED_IN_A_ROW && rest > 1 && (
-          <button
-            type="button"
-            onClick={close}
-            className="mt-2 text-xs text-blue-700 hover:underline"
-            data-testid="import-questions-rest-ok"
-          >
-            {t('floormap.importQuestions.restOk', 'Resten ser rätt ut ({{count}} kvar som de är)', { count: rest })}
-          </button>
-        )}
-      </div>
-    </div>
+      )}
+      {streak >= AGREED_IN_A_ROW && rest > 1 && (
+        <button type="button" onClick={close} className="mt-3 text-xs text-blue-700 hover:underline" data-testid="import-questions-rest-ok">
+          {t('floormap.importQuestions.restOk', 'Resten ser rätt ut ({{count}} kvar som de är)', { count: rest })}
+        </button>
+      )}
+    </ImportDock>
   );
 }
