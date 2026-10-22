@@ -9,6 +9,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import i18n from '@/i18n/config';
 import { Button } from '@/components/ui/button';
 import type { ElevationView } from '@/lib/vectorPlan/elevations';
 import { useFloorMapStore } from '../store';
@@ -50,16 +52,23 @@ export function wallOfView(run: WallViewRun, i: number): WallFit | null {
 }
 
 /** Open the view's wall in the wall view, with the sheet already read at that view. */
-export function openViewWall(run: WallViewRun, i: number, fit: WallFit): void {
+export function openViewWall(run: WallViewRun, i: number, fit: WallFit, opts: { peek?: boolean } = {}): void {
   const view = run.views[i];
   const ui = useEditorUiStore.getState();
-  ui.setPendingWallImport({ bytes: run.bytes, name: run.name, wallId: fit.wallId, view: { x0: view.x0, floorY: view.floorY }, at: fit.at });
+  // peek: only walk the wall view to the wall, so the question and the wall it is about show together.
+  ui.setPendingWallImport({ bytes: run.bytes, name: run.name, wallId: fit.wallId, view: { x0: view.x0, floorY: view.floorY }, at: fit.at, peek: opts.peek });
   // `facing.at`: the page the view was matched to, when its wall backs more than one page of the room.
   ui.setElevationRequest({ roomShapeId: fit.roomShapeId, wallId: fit.wallId, facing: { direction: fit.direction, at: fit.at } });
 }
 
 /** "Fortsätt importen": the run ends, the wall view closes, and the folder's next sheet comes. */
 export function continueImport(): void {
+  const run = useImportDock.getState().run;
+  // Views left without an answer are said, not dropped in silence (blind review 22 okt).
+  const left = run ? run.views.filter((_, i) => !run.outcome[i]).length : 0;
+  if (run && left > 0) {
+    toast.info(i18n.t('importDock.viewsLeft', '{{count}} vyer i {{name}} lades inte in. Läs in bladet igen när du vill.', { count: left, name: run.name.replace(/\.pdf$/i, '') }) as string);
+  }
   useImportDock.getState().endRun();
   useEditorUiStore.getState().setQuestionTarget(null);
   const store = useFloorMapStore.getState();
@@ -78,6 +87,13 @@ export function WallViewsDock({ inline = false }: { inline?: boolean }) {
   const fit = run && !done ? wallOfView(run, index) : null;
 
   useEffect(() => setOthersOpen(false), [index]);
+  // In the wall view, the view in hand's wall is the one shown: the panel never asks about one wall beside another.
+  const viewMode = useFloorMapStore((s) => s.viewMode);
+  useEffect(() => {
+    const r = useImportDock.getState().run;
+    if (!inline || viewMode !== 'elevation' || !r || !fit) return;
+    openViewWall(r, r.index, fit, { peek: true });
+  }, [inline, viewMode, fit]);
   // Every view answered, nothing after it, and back on the plan: the sheet is done, nothing to continue to.
   useEffect(() => {
     if (done && !waiting && onPlan && !inline) useImportDock.getState().endRun();

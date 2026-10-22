@@ -931,13 +931,26 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       if (index >= 0 && index !== currentSegmentIndex) setCurrentSegmentIndex(index);
       return;
     }
+    useEditorUiStore.getState().setPendingWallImport(null);
+    if (pendingWallImport.peek) return;
     setPreloadedSheet({ bytes: pendingWallImport.bytes, name: pendingWallImport.name, view: pendingWallImport.view });
     setElevationImportOpen(true);
-    useEditorUiStore.getState().setPendingWallImport(null);
     // segmentData/currentSegmentIndex: read when a sheet arrives, not followed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingWallImport, currentSegment?.wall?.id]);
   const lengthCompare = useImportDock((s) => s.compare);
+  // Another wall while a sheet's view is asked about: the question belonged to the wall you left, so it
+  // closes and the import's panel shows the view's wall again (blind review 22 okt: "Välj PDF" took its place).
+  const askedWallId = useRef<string | null>(null);
+  useEffect(() => {
+    const id = currentSegment?.wall?.id ?? null;
+    if (elevationImportOpen && preloadedSheet && askedWallId.current && askedWallId.current !== id) {
+      setElevationImportOpen(false);
+      setPreloadedSheet(null);
+    }
+    askedWallId.current = elevationImportOpen ? id : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSegment?.wall?.id, elevationImportOpen]);
   const openWallDetails = () => {
     if (currentSegment?.wall) useEditorUiStore.getState().setWallDetailsId(currentSegment.wall.id, viewedSide);
   };

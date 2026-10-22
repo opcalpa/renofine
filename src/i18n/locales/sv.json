@@ -11010,6 +11010,7 @@
     "viewSkipped": "Vy {{n}} hoppades över",
     "waits": "väntar",
     "wallIs": "väggen {{mm}} mm",
-    "stopSheet": "Hoppa över resten av bladet"
+    "stopSheet": "Hoppa över resten av bladet",
+    "viewsLeft": "{{count}} vyer i {{name}} lades inte in. Läs in bladet igen när du vill."
   }
 }

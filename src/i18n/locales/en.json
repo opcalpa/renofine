@@ -11010,6 +11010,7 @@
     "viewSkipped": "View {{n}} was skipped",
     "waits": "waiting",
     "wallIs": "the wall {{mm}} mm",
-    "stopSheet": "Skip the rest of the sheet"
+    "stopSheet": "Skip the rest of the sheet",
+    "viewsLeft": "{{count}} views in {{name}} were not laid in. Read the sheet again whenever you like."
   }
 }

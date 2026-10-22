@@ -270,8 +270,9 @@ export function ElevationImportDialog({
       sheet={inRun ? run!.sheet : fileName ? { name: fileName } : null}
       view={inRun ? { n: run!.index + 1, of: run!.views.length } : null}
       title={title}
-      onClose={skip}
-      closeLabel={inRun ? t('importDock.skipView', 'Hoppa över vyn') : t('common.cancel', 'Avbryt')}
+      // In a sheet's run the footer's Hoppa över vyn is the way out; a cross saying the same was read as "close the import".
+      onClose={inRun ? undefined : skip}
+      closeLabel={t('common.cancel', 'Avbryt')}
       aside={
         inRun ? (
           <button type="button" onClick={continueImport} className="mt-2 text-xs text-gray-600 underline decoration-gray-300 underline-offset-2 hover:text-gray-900" data-testid="import-dock-continue">
