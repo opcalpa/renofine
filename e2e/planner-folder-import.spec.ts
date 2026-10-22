@@ -113,8 +113,10 @@ test('two copies of one wall view sheet: one goes in as the new version, the oth
   await expect(page.getByTestId('vector-import-name')).toContainText('Blad 1 av 2', { timeout: 30000 });
   await expect(page.getByTestId('vector-import-suggestion')).toContainText('4 rum', { timeout: 30000 });
   await page.getByTestId('vector-import-confirm').click();
+  // The wall view sheet's views stand in the import's dock; closing it stops the sheet before any view went in.
   await expect(page.getByTestId('vector-import-name')).toContainText('Blad 2 av 2', { timeout: 30000 });
-  await page.getByTestId('vector-import-cancel').click();
+  await expect(page.getByTestId('elevation-sheet-view')).toBeVisible({ timeout: 30000 });
+  await page.getByTestId('vector-import-dialog-close').click();
   await expect(dialog).toBeHidden({ timeout: 15000 });
 
   // Lager: the cancelled sheet stands as not laid in, with "Lägg in"; the base is not on that list.

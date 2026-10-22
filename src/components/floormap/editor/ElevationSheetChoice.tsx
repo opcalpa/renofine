@@ -78,6 +78,10 @@ export function WallViewsDock({ inline = false }: { inline?: boolean }) {
   const fit = run && !done ? wallOfView(run, index) : null;
 
   useEffect(() => setOthersOpen(false), [index]);
+  // Every view answered, nothing after it, and back on the plan: the sheet is done, nothing to continue to.
+  useEffect(() => {
+    if (done && !waiting && onPlan && !inline) useImportDock.getState().endRun();
+  }, [done, waiting, onPlan, inline]);
 
   // The view's wall lit on the plan, framed with its room to the right of the dock.
   const wallId = fit?.wallId ?? null;
@@ -165,6 +169,7 @@ export function WallViewsDock({ inline = false }: { inline?: boolean }) {
   return (
     <ImportDock
       testId={inline ? 'wall-views-dock' : 'vector-import-dialog'}
+      whereTestId={inline ? undefined : 'vector-import-name'}
       inline={inline}
       sheet={run.sheet}
       view={{ n: index + 1, of: run.views.length }}
@@ -204,7 +209,7 @@ export function WallViewsDock({ inline = false }: { inline?: boolean }) {
             ))}
           </ul>
         ) : (
-          <div data-testid="elevation-sheet-view">
+          <div data-testid="elevation-sheet-view" data-wall-id={fit?.wallId ?? ''}>
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs text-gray-600">
                 {t('floormap.drawingImport.viewWidth', 'Vy {{n}}, {{mm}} mm bred', { n: index + 1, mm: mmText(view.widthMm) })}
