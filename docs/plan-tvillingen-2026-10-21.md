@@ -77,8 +77,9 @@ gästmejlen + händelserna · Visa-menyn med grupper · trappa L/U, bastulave, p
 **Våg 3c (klar 22 okt natt, autonomt):** grunderna ur användartestet + "planen är ritad i fel skala" · taket som värd,
 tvättställ i kommoden, våtrummets form i 3D · nybörjarens väg in (gästen ritar sitt rum, får länken).
 
-**Våg 4:** rumsbladet · export med ritningshuvud · mängdning per punkt (firmans pris väntar på Carls ja) · planversioner.
-Först då "det som kommer ut".
+**Våg 4 (klar 22 okt natt, autonomt):** rumsbladet · export A3/A4 i skala med ritningshuvud + kaplistan som blad · planversioner
+med revisionsmoln · mängdning per punkt för el/VVS + hela planens mängder + offertens objektrader. "Det som kommer ut" finns i
+första form; kvar: exportens revisionsrad kopplad till versionerna, molnen på bladet, artikellistan i Mängder (prislistan finns).
 
 ## Carls beslut 21 okt kväll (på de fem frågorna)
 

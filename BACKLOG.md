@@ -253,6 +253,12 @@ med revisionsmoln · mängdningen per punkt). Prislistan (`company-price-list-ar
 **Våg 3c klar 22 okt natt:** C, B, A mergade utan konflikt (unit 748, e2e 23/23 + 14/14 + 11/11, typspärrhaken 231). Kort
 klara: `kalibrera-om-hela-planen`, `object-host-ceiling-and-bath`; delvis: `guest-can-draw` (steg 7: draften, gästprojektet
 kvar som produktfråga), `planner-user-test-2026-10-14` (kvar F102, F107, mobilen, Carls frågor). **Våg 4 nästa.**
+**Våg 4 klar 22 okt natt (tre agenter, A rumsbladet + export i skala + kaplistan som blad · B planversioner med revisionsmoln
+(tabellen pushad) · C SmartEstimate per punkt + hela planens mängder + offertens objektrader):** B utan konflikt, A och C med
+krockar i toppraden/Visa-menyn (båda posterna behölls) och i Golv-bladets streckade skåp (två lösningar: A:s för PDF:en,
+C:s för skärmen). Unit 781, typspärrhaken 231. Kort klara: `room-sheet`, `sheet-export-with-title-block`,
+`plan-versions-and-revision-clouds`; `takeoff-from-the-drawing` delvis (steg 3 kvar). **Nivå 5 "det som kommer ut" är
+levererad i första form.** Kvar att koppla: exportens revisionsrad läser `revisionRows`, molnen på exportbladet.
 
 ---
 id: e2e-red-before-2026-10-21
@@ -13855,7 +13861,7 @@ behöver bladen för att offerera, och vägen är densamma som för ett blad.
 
 ---
 id: sheet-export-with-title-block
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, export, blad, pelare-visuell, pelare-basal]
 created: 2026-10-13
@@ -13871,6 +13877,24 @@ firmorna pekar på i samtalen först. **Motbevisförsök:** räcker en skärmbil
 ritningshuvud kan ingen mäta i den, och det är skalan som skiljer "ritning" från "bild".
 
 Från `worktop-cut-list-sheet` (Kö B 15 okt): bänkskivans kaplista som eget blad, bitarnas konturer med mått, urtag (diskho/häll/blandarhål), stänkskivor, material, tjocklek; data finns i `worktopCutList()`.
+**KLART 22 okt natt (våg 4, agent A, mergad):** "Exportera som ritning" i Visa-menyn, "Skriv ut eller spara som PDF-ritning"
+i ⋮-menyn, och rummets Rumsblad. A3 eller A4, skala "Störst som får plats" eller 1:20/1:50/1:100; blad Planritning · Golv ·
+El & tak · Rumsblad <rum> · Bänkskivans kaplista; ritningshuvud (projekt, adress, ritad av, datum, rev, skala, bladnamn,
+förifyllt och redigerbart), noter ("Alla mått kontrolleras på plats."), teckenförklaring (golv, golvvärme, el-symboler med
+antal), skalstock, norrpil; noter/legend/huvud staplade nere till höger. Vektorer i jspdf ur planens egen geometri
+(väggraf, `openingPlacement`/`doorLeaf`, grammatikens `planPrims`/`elevationPrims`, `traceSymbol` via canvas-recorder,
+`sceneWorktops`), ingen skärmbild; modulen `editor/export/` (drawing, primItems, dimension, planView, wallView, cutListView,
+sheetLayout, sheetSpec, textPlacement, SheetSvg, sheetPdf, DrawingSheetDialog). Kaplistan som blad: bitarnas konturer med
+längd × djup, urtag för diskho/häll med c/c från vänster, blandarhål, stänkskivor, material, tjocklek, löpmeter. Revisionsraden
+"rev A · Första utgåvan" med TODO: agent B:s `revisionRows(versions, t)` finns nu på main och ska kopplas in. Väggarna fyllda
+mörkgrå som i planeraren (inte Jossis kontur); golvbladet text + färgruta, ingen skraffering. Unit `drawingSheet` 8 (1:50 ⇒
+1 000 mm = 20 mm), e2e `planner-drawing-export` 3 (enda bg-primary laddar ner en PDF som börjar med %PDF-, 1 sida, A3/A4
+liggande). Blind granskning: hittade exporten först via rummet → "Rumsblad", PDF:en mätte rätt (2 000 mm = 40 mm) med fullt
+huvud; rättat: ⋮-posten, knappnamnet, dialogens titel "Ritning i skala, att skriva ut eller skicka" och läge under demoraden,
+små blad centrerade, grannrums objekt borta ur planen; inte omgranskat. **Öppet (Carl):** väggar som kontur som Jossi?
+skraffering per golvmaterial? "att skicka" = riktig delningslänk/mejl till snickaren? rumsskalan (1:25, två sidor).
+👤 Bladet du tittar på blir en A3/A4-ritning i skala med ritningshuvud, noter, skalstock och norrpil, och bänkskivans kaplista
+blir ett blad till stenleverantören.
 
 ---
 id: custom-slabs-in-every-material
@@ -14693,7 +14717,7 @@ vilken vägg.
 
 ---
 id: takeoff-from-the-drawing
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, estimering, offert, takeoff, pelare-smart, carl-request]
 created: 2026-10-13
@@ -14768,6 +14792,31 @@ objekt" en katalog i smyg? Nej om priset bor på firmans konto och är tomt till
 **Prismodellen beslutad 15 okt kväll (Fable), väntar på Carls ja:** priset bor i firmans prislista, kortet
 `company-price-list-articles`. Steg 3 här = artikellistan i Mängder läser den (antal per objektsort × à-pris, tom ruta
 när priset saknas, skrivet pris sparas som artikel) och offertens "Hämta mängder" sätter `unit_price` ur den.
+**Steg 4 SmartEstimate per punkt + hela planens mängder + offertens objektrader KLARA 22 okt natt (våg 4, agent C, mergad):**
+synken skriver `dimensions.takeoff.objects` (antal per objektsort per rum); `lib/pointEstimate.ts` sorterar varje
+objektdefinition i fack och grupp (El: uttag, brytare, spots, lampor; VVS: blandare, WC, golvbrunn, tvätt- och diskmaskin;
+dubbel kommod = två punkter); `estimateTaskMultiRoom` räknar el och VVS per ritad punkt (rum utan punkter behåller per m²,
+blandade rum summeras; PlanningTaskList och Renaida får samma), nya inställningar `electrical_hours_per_point` (1 h) och
+`plumbing_hours_per_point` (3 h, gissade standardvärden) i `estimation_settings` + Profil-fält (Profil-sidan skrev förut över
+hela `estimation_settings` med bara sina nycklar: lagat); kortet säger "Räknat ur ritningen: 6 uttag, 2 brytare, 4 spots ·
+12 punkter × 1 h = 12 h". Rum som inte ritats om saknar antal tills nästa ändring. Hela planen: `editor/takeoff/planTakeoff.ts`
+summerar per sort (golv totalt och per material, vägg netto/brutto, list, taklist, räcke, bänkskiva, stänkskiva, sockel,
+öppningar en gång per id, objektsorter, spots, lådor, det som rivs), dialog från Visning, rummets Mängder-rad ("Se mängderna
+för hela planen") och sökningen "mängder", "Kopiera" tabbseparerat (Sort · Antal · Enhet), dialogen säger planens el- och
+VVS-punkter och var de prissätts. Offerten: rumsväljaren visar "Räknat på ritningen: Dubbeluttag 6 st" som knappar, "Lägg in
+alla N som egna rader", tom beskrivning får sortens namn (offert och faktura), à-pris ur firmans prislista `price_items`
+(finns sedan 20261015180000) när sorten finns, annars inget pris (`lib/drawnQuantities.ts`). Golvbladet: skåp/vitvaror/diskho/
+häll som streckad kontur utan fyllning (registerfältet `dashed`). Unit `pointEstimate` 6, `planTakeoff` 3, `drawnQuantities` 2;
+e2e `planner-room-takeoff` utökad. Blind granskning hittade mängderna själv (rummets rad → hela planen → kopiera, och under
+Visning) men ingen elkostnad: demot sparar aldrig så demots rum saknar antal, och per punkt syns bara i ett riktigt projekts
+uppgiftsdialog (verifierad isolerat: 12 punkter × 1 h = 7 800 kr vid 650 kr/h). **Öppet (omdömet):** ska planeraren själv visa
+el/VVS-uppskattningen (punkter × timmar × timpris)? timmar per punkt ur prislistans artiklar när det kortet är klart? demots
+budget har en färdig "Eluttag och belysning 12 000 kr" som motsäger ritningen. **Utanför:** Renaida svarade "Något gick fel"
+på "vad kostar elen?"; planens toppmått ändrades 4 000 → 4 300 efter uttag placerats (ej undersökt); nya uttag 200 mm över
+golvet är lågt för kök; paletten stängs efter varje placering. **Kvar:** steg 3 artikellistan i Mängder (prislistan finns).
+👤 El och VVS uppskattas ur det du ritat ("6 uttag, 2 brytare, 4 spots · 12 punkter × 1 h"), inte ur golvets kvadratmeter.
+"Mängder för hela planen" ger golv, vägg, list, bänkskiva och varje sort för hela lägenheten i kolumner att klistra in i
+en offert, och offerten fyller raderna med rätt antal och firmans eget pris.
 
 ---
 id: phasing-existing-demolish-new
@@ -16384,7 +16433,7 @@ egna specialfall. (3) En bibliotekskategori för typbyte (ett element går inte 
 
 ---
 id: room-sheet
-status: todo
+status: done
 priority: P2
 tags: [floorplanner, blad, pelare-basal, carl-request]
 created: 2026-10-15
@@ -16394,6 +16443,17 @@ created: 2026-10-15
 Rest ur `plan-sheets-as-filters` (Kö B 15 okt), Jossis Bathroom-blad som förebild. Ett rum: dess plan, varje väggvy och
 takplanen på ett blad, med mått på (Mått är av i Planritning, på i Rumsblad). Samma blad blir senare en sida i
 `sheet-export-with-title-block`. Också: skåp ritas streckade på Golv-bladet (Jossis golvblad), inte dolda eller tonade.
+**KLART 22 okt natt (våg 4, agent A, mergad):** rummets verktygsrad "Rumsblad (PDF)" och högerklick "Rumsblad: väggarna, planen
+och taket på ett blad, som PDF": varje väggvy (en per vägg, som Väggvy, med dörrar, fönster, nischer, objekt, bänkskiva,
+stänkskiva, nedre band med not, längd- och höjdmått, rubrik "Vägg A · väster 1:50"), rummets plan urklippt med vägglängder,
+takplanen (El & tak för rummet). Golv-bladet ritar skåp, vitvaror och bänkskiva streckade (två lösningar möttes i mergen:
+A:s `editor/objects/underFloor.ts` styr PDF-exporten, C:s registerfält `dashed` i `sheets.ts` + `hiddenLine` i `ObjectsLayer`
+styr skärmen; väggskåp och fläkt utelämnas på Golv, skåpen under bänkskivan ritas inte var för sig men går att klicka).
+Skalan väljs automatiskt (störst som får plats): ett 2 × 2 m badrum hamnar i 1:50 på A3 eftersom fyra vyer + plan + tak inte
+ryms i 1:20. **Öppet:** tillåt 1:25, två sidor, eller låt vyerna radbrytas? måttkedjor som placerar WC/tvättställ/brunn och
+objekthöjder i vyn (uttag 150 över bänk, som Jossi) saknas; dörrsvängen går över rumsetiketten.
+👤 Markera ett rum, klicka "Rumsblad (PDF)" och du får rummet på ett blad: varje vägg rakt framifrån, planen med mått och
+taket, som en PDF du kan mäta i med linjal.
 
 ---
 id: import-elevation-pass-2
