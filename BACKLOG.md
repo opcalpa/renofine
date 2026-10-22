@@ -194,6 +194,39 @@ skrivande anrop i demot. Våg 2.
 👤 Gästen ska aldrig se fel som inte är hens; och vi ska inte skicka hundratals nekade anrop per besök.
 
 ---
+id: planner-regression-round-4-2026-10-22
+status: todo
+priority: P1
+tags: [floorplanner, regression, kvalitet, pelare-basal, fable-beslut]
+created: 2026-10-22
+---
+## Regressionsvarv 4 (22 okt 09:00, Code mot renofine.com): 9 av 17 steg, en blockerare i Ångra + namndialogen
+
+Manuset `Planerartest-2026-10-14/uppdrag-4.md`, rapporten `rapport-code-4.md`, bilder `varv-4-bilder/`. Version live 04:14
+(index-3l7b0Yb5.js), engelskt gränssnitt (testkontots språk), ingen 3D i headless. ✅: steg 1, 3, 4, 5, 7, 12, 14, 16, 17;
+inga dubbelklick på verktyg behövdes. 23 fynd: 1 BLOCKERAR, 6 FEL, 12 SLOPP, 4 OSÄKER. Rättat sedan varv 3: F208, F212 (utom
+0/−5), F213, F204. Kvar ur varv 3: F210/F211-familjen som F410/F412.
+**Fixa i ordning (arbetshästen):**
+1. **F410 BLOCKERAR:** Ångra ×10 går förbi rummets namngivning, "Name the room" öppnas igen och fångar Gör om-tangenterna, efter
+   X är Gör om grå, ritningen borta och sparad tom. Invariant (pass 1): namndialogen får aldrig öppnas av Ångra/Gör om, aldrig
+   fånga tangenter från ritytan, och ett stängt läge får aldrig spara en tom ritning utan att Gör om finns kvar. **F412 FEL:**
+   efter X krävs två Ångra för att ta bort rummet (namnsteget är ett eget steg: slå ihop med rumssteget). **F411 OSÄKER:**
+   dialogen förifylld med "Storage"/"Kitchen" som ingen valt (gissning ur storlek eller rest).
+2. **F409 FEL + F407 FEL:** Cmd+D-kopian kopplas inte till väggen (saknar "against wall", visar originalets avstånd) ⇒ golvlist
+   8,0 i st f ~7,4 m och väggyta bakom skåp fel. Kopian ska få samma väggkoppling som panelknappens "intill".
+3. **F404 FEL:** väggvyns måttkedja saknar siffran för glappet 100 mm mot hörnet (summan 1 800 av 1 900).
+4. **F419 FEL (import):** innervägg dras ⇒ rummen rätt (+0,5/−1,3) men totalen +2,3 m² och ett objekt tillkommer; boyta > golvyta.
+   **F418 FEL:** importen gör väggar av ritningsramen (1 912 mm utanför planen) och en fylld svart yta.
+5. SLOPP/OSÄKER: F401 decimaltecken blandat (4.6 vs 4,6 på samma skärm), F403 "Underskåp" på svenska i engelskt läge, F405
+   väggvyns zoomknapp och mushjul, F406 tre längder för samma vägg (1 900/2 050/2 200; även 3b-granskaren), F408 Mängder-texter,
+   F413 inklistrat rum kant i kant (dubbla väggar), F414 0/−5 avvisas tyst, F415 rum 1 579 mm oavrundat efter Tab/Enter i draget,
+   F416 768 px topprad krockar, F417 dörrbågen över rumsnamn/mått, F420 raderat importerat rum lämnar alla väggar (manusets facit
+   mot princip F, avgör), F421 Room 2 saknas i importens numrering, F422 vägg ovanpå vägg accepteras tyst, F423 "15 deleted ·
+   Undo"-toasten kvar efter Cmd+Z, F402 "skåp" hittar inte Base Cabinet på engelska.
+**Manuset för varv 5** behöver uppdateras för det nya importflödet (skalan hittas själv, ingen "Läs väggar ur PDF").
+👤 Ångra tio gånger ska aldrig kunna radera ritningen. Siffran per varv är det vi tittar på: 9/17 nu.
+
+---
 id: e2e-own-database-2026-10-22
 status: todo
 priority: P1
