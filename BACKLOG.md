@@ -318,7 +318,7 @@ sak i taget, med pil till nästa. Du ser alltid var i importen du är, och får 
 
 ---
 id: canvas-surface-design-review-2026-10-22
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, pelare-visuell, design, carl-request, fable-beslut]
 created: 2026-10-22
@@ -350,10 +350,19 @@ tydligt; rättat: ytan bytte utseende tre gånger (bladet står nu kvar och väx
 kategoridöljning kvar efter radering. **Carls beslut 22 okt 12:10:** (1) rummens fyllningar i dämpade toner (akvarell på papper,
 tokens); (2) bladet följer planen, pappersformat hör till exporten; (3) "permanent" bort, knappen "Ta bort" + "Ångra tar tillbaka
 allt". Mergas när de tre är gjorda. **Öppet:** `canvasWidthMeters` tas bort ur butiken när v1-resterna städas.
+**Följdjobben KLARA och MERGADE 22 okt 12:30:** rummens fyllning tvättas (`washRoomColor()` i `render/roomTone.ts`, token
+`ROOM_WASH` i `surfaceTokens.ts`: samma nyans, mättnad ≤ 0,42, ljushet 0,885–0,94; rumsfärg, materialton, zoner och
+teckenförklaringens rutor; golvmönstrets bläck och "nytt golv som matchar"-grått orörda; fasningens 30 % ovanpå en gång);
+bladet följer planen (formatet hör till exporten); rumsdialogen utan "permanent": "Ta bort" i samma röda stil, "Ta bort bara
+ritningen" med "Rummet står kvar i rumslistan. Ångra tar tillbaka allt.", Avbryt har fokus; i ett riktigt projekt säger raden
+ärligt "Ångra tar bara tillbaka ritningen" (rumsraden raderas i databasen), i demot "Ångra tar tillbaka allt". Unit 870, e2e
+`planner-clear-all`, `planner-room-split-merge`. **Öppet:** ska "Ta bort" bli helt ångringsbart i riktiga projekt (behåll
+rumsraden tills ångra-fönstret gått)? de/fr/es har kvar "permanent".
+👤 Rummen ser ut som en blek akvarell på papper, så väggar och mått är det du ser först.
 
 ---
 id: hidden-shapes-survive-delete-all-2026-10-22
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, bugg, pelare-basal, carl-request]
 created: 2026-10-22
@@ -369,6 +378,7 @@ Underlaget är det vita i mitten av ytan. **Beslut (omdömesmodellen):** (1) Lag
 (finns? verifiera); (4) en tom plan säger det i ytan ("Rita ett rum eller släpp en ritning") i stället för en vit ruta. Vakt:
 e2e: dölj ett skåp, Cmd+A, Delete ⇒ frågan nämner det dolda; ja ⇒ Lager tomt, ytan tom, Ångra tar tillbaka.
 👤 Har du tagit bort allt du ser ska Lager inte lista saker, och det som ligger kvar dolt ska du få veta om och kunna ta bort.
+**KLART 22 okt (våg 7, D1, mergad):** se `canvas-surface-design-review-2026-10-22` (frågan vid Delete, "dold" i Lager, underlagets Ta bort, kategorier slås på när planen blir tom).
 
 ---
 id: planner-regression-round-4-2026-10-22
