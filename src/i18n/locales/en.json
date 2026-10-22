@@ -6775,6 +6775,8 @@
     "plumbing": "Plumbing"
   },
   "estimation": {
+    "perPointDesc": "When the room is drawn with outlets, switches, taps and drains, el and VVS are counted per point instead.",
+    "hoursPerPoint": "h per point",
     "paintFormula": "Paint calculation",
     "paintFormulaDesc": "wall area / coverage per liter × number of coats",
     "nonPaintable": "Non-paintable",
@@ -10178,6 +10180,31 @@
   "elLegend": {
     "title": "Legend",
     "lone": "Not linked to a switch or light"
+  },
+  "estimatePoints": {
+    "fromDrawing": "Counted from the drawing:",
+    "undrawnRooms": "Rooms without points on the drawing are counted per m² floor, as before.",
+    "drawnOrArea": "Points or area",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "group": {
+      "outlet_one": "{{count}} outlet",
+      "outlet_other": "{{count}} outlets",
+      "switch_one": "{{count}} switch",
+      "switch_other": "{{count}} switches",
+      "spot_one": "{{count}} spot",
+      "spot_other": "{{count}} spots",
+      "lamp_one": "{{count}} light",
+      "lamp_other": "{{count}} lights",
+      "tap_one": "{{count}} tap",
+      "tap_other": "{{count}} taps",
+      "wc_one": "{{count}} WC",
+      "wc_other": "{{count}} WCs",
+      "drain_one": "{{count}} floor drain",
+      "drain_other": "{{count}} floor drains",
+      "machine_one": "{{count}} washer or dishwasher",
+      "machine_other": "{{count}} washers or dishwashers"
+    }
   },
   "takeoff": {
     "row": "Quantities",

@@ -246,6 +246,8 @@ const Profile = ({ asDrawer = false }: { asDrawer?: boolean }) => {
     carpentry_sqm_per_hour: "4",
     electrical_sqm_per_hour: "3",
     plumbing_sqm_per_hour: "2",
+    electrical_hours_per_point: "1",
+    plumbing_hours_per_point: "3",
   });
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -311,11 +313,13 @@ const Profile = ({ asDrawer = false }: { asDrawer?: boolean }) => {
           "paint_sqm_per_hour", "floor_sqm_per_hour", "tile_sqm_per_hour",
           "demolition_sqm_per_hour", "spackling_sqm_per_hour", "sanding_sqm_per_hour",
           "carpentry_sqm_per_hour", "electrical_sqm_per_hour", "plumbing_sqm_per_hour",
+          "electrical_hours_per_point", "plumbing_hours_per_point",
         ];
         const rateDefaults: Record<string, string> = {
           paint_sqm_per_hour: "10", floor_sqm_per_hour: "5", tile_sqm_per_hour: "3",
           demolition_sqm_per_hour: "8", spackling_sqm_per_hour: "6", sanding_sqm_per_hour: "12",
           carpentry_sqm_per_hour: "4", electrical_sqm_per_hour: "3", plumbing_sqm_per_hour: "2",
+          electrical_hours_per_point: "1", plumbing_hours_per_point: "3",
         };
         const loaded: Record<string, string> = {};
         for (const k of rateKeys) {
@@ -1187,6 +1191,28 @@ const Profile = ({ asDrawer = false }: { asDrawer?: boolean }) => {
                           type="number"
                           step="0.5"
                           min="0.5"
+                          className="h-8 text-sm"
+                          value={productivityRates[key] || ""}
+                          onChange={(e) => setProductivityRates((prev) => ({ ...prev, [key]: e.target.value }))}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-4 mb-3">
+                    {t('estimation.perPointDesc', 'When the room is drawn with outlets, switches, taps and drains, el and VVS are counted per point instead.')}
+                  </p>
+                  <div className="grid grid-cols-3 gap-3 max-w-lg">
+                    {[
+                      { key: "electrical_hours_per_point", label: "workTypes.electrical" },
+                      { key: "plumbing_hours_per_point", label: "workTypes.plumbing" },
+                    ].map(({ key, label }) => (
+                      <div key={key} className="space-y-1">
+                        <Label htmlFor={key} className="text-xs">{t(label)} ({t('estimation.hoursPerPoint', 'h per point')})</Label>
+                        <Input
+                          id={key}
+                          type="number"
+                          step="0.25"
+                          min="0.25"
                           className="h-8 text-sm"
                           value={productivityRates[key] || ""}
                           onChange={(e) => setProductivityRates((prev) => ({ ...prev, [key]: e.target.value }))}

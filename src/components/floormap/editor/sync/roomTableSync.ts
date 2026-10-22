@@ -34,12 +34,27 @@ export interface DrawnTakeoff {
   wall_net_sqm: number;
   skirting_m: number;
   cornice_m: number;
+  /** A count per object sort (outlets, taps…): el and VVS are estimated per point, the quote takes them as rows. */
+  objects: DrawnTakeoffObject[];
+}
+
+export interface DrawnTakeoffObject {
+  def: string;
+  name_key: string;
+  name: string;
+  count: number;
 }
 
 function drawnTakeoff(shape: FloorMapShape, shapes: FloorMapShape[]): DrawnTakeoff {
   const t = roomTakeoff(shape, shapes, getAdminDefaults().wallHeightMM);
   const m = (mm: number) => Math.round(mm / 100) / 10;
-  return { floor_sqm: t.floorSqm, wall_net_sqm: t.wallNetSqm, skirting_m: m(t.skirtingMm), cornice_m: m(t.corniceMm) };
+  return {
+    floor_sqm: t.floorSqm,
+    wall_net_sqm: t.wallNetSqm,
+    skirting_m: m(t.skirtingMm),
+    cornice_m: m(t.corniceMm),
+    objects: t.objects.map((o) => ({ def: o.defId, name_key: o.nameKey, name: o.name, count: o.count })),
+  };
 }
 
 function roomMetrics(shape: FloorMapShape, shapes: FloorMapShape[]): RoomRowMetrics | null {

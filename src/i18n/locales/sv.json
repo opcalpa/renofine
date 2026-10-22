@@ -6775,6 +6775,8 @@
     "plumbing": "VVS"
   },
   "estimation": {
+    "perPointDesc": "När rummet är ritat med uttag, brytare, blandare och golvbrunnar räknas el och VVS per punkt i stället.",
+    "hoursPerPoint": "h per punkt",
     "paintFormula": "Färgberäkning",
     "paintFormulaDesc": "väggyta / täckning per liter × antal lager",
     "nonPaintable": "Ej målningsbar yta",
@@ -10178,6 +10180,31 @@
   "elLegend": {
     "title": "Teckenförklaring",
     "lone": "Ej kopplad till brytare eller lampa"
+  },
+  "estimatePoints": {
+    "fromDrawing": "Räknat ur ritningen:",
+    "undrawnRooms": "Rum utan punkter på ritningen räknas per m² golv, som förut.",
+    "drawnOrArea": "Punkter eller yta",
+    "points_one": "{{count}} punkt",
+    "points_other": "{{count}} punkter",
+    "group": {
+      "outlet_one": "{{count}} uttag",
+      "outlet_other": "{{count}} uttag",
+      "switch_one": "{{count}} brytare",
+      "switch_other": "{{count}} brytare",
+      "spot_one": "{{count}} spot",
+      "spot_other": "{{count}} spots",
+      "lamp_one": "{{count}} lampa",
+      "lamp_other": "{{count}} lampor",
+      "tap_one": "{{count}} blandare",
+      "tap_other": "{{count}} blandare",
+      "wc_one": "{{count}} wc",
+      "wc_other": "{{count}} wc",
+      "drain_one": "{{count}} golvbrunn",
+      "drain_other": "{{count}} golvbrunnar",
+      "machine_one": "{{count}} tvätt- eller diskmaskin",
+      "machine_other": "{{count}} tvätt- och diskmaskiner"
+    }
   },
   "takeoff": {
     "row": "Mängder",
