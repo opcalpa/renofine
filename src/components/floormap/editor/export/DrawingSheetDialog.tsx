@@ -24,8 +24,10 @@ import { planCutLists } from './cutListView';
 import { SheetSvg } from './SheetSvg';
 import { scaleLabel, SCALES, type PaperSize } from './sheetLayout';
 import { pdfFileName, sheetsToPdf } from './sheetPdf';
-import { sheetRevisions } from './sheetRevisions';
-import { useVersionsStore } from '../versions/versionsStore';
+import { defaultSheetClouds, sheetRevisions } from './sheetRevisions';
+import type { SheetClouds } from './cloudView';
+import { useShownChanges, useVersionsStore } from '../versions/versionsStore';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { FloorMapShape } from '../../types';
 
 const today = () => {
@@ -66,22 +68,33 @@ function useTitleFields(projectId: string, projectName: string | undefined, open
   return { project, setProject, address, setAddress, drawnBy, setDrawnBy };
 }
 
-/** The title block's revision rows from the plan's saved versions, and whether the plan has moved on from the newest. */
+/**
+ * The title block's revision rows from the plan's saved versions, whether the plan has moved on
+ * from the newest, and the clouds the sheet can carry: the planner's own when they are on,
+ * otherwise what this revision changed.
+ */
 function useSheetRevisions(open: boolean, shapes: FloorMapShape[], planId: string | null, date: string) {
   const { t } = useTranslation();
   const versions = useVersionsStore((s) => s.versions);
   const versionsPlan = useVersionsStore((s) => s.planId);
-  return useMemo(
-    () =>
-      sheetRevisions({
-        versions: open && versionsPlan === planId ? versions : [],
-        now: shapes.filter((s) => !s.planId || s.planId === planId),
-        today: date,
-        firstIssue: t('drawingSheet.firstIssue', 'Första utgåvan'),
-        t: t as unknown as Parameters<typeof sheetRevisions>[0]['t'],
-      }),
-    [open, versions, versionsPlan, planId, shapes, date, t],
-  );
+  const shown = useShownChanges();
+  return useMemo(() => {
+    const own = open && versionsPlan === planId ? versions : [];
+    const now = shapes.filter((s) => !s.planId || s.planId === planId);
+    const revisions = sheetRevisions({
+      versions: own,
+      now,
+      today: date,
+      firstIssue: t('drawingSheet.firstIssue', 'Första utgåvan'),
+      t: t as unknown as Parameters<typeof sheetRevisions>[0]['t'],
+    });
+    const clouds: SheetClouds | null = shown?.changes.length
+      ? { rev: shown.rev, fromRev: shown.from.rev, before: shown.before, after: shown.after, changes: shown.changes }
+      : open
+        ? defaultSheetClouds(own, now)
+        : null;
+    return { ...revisions, clouds };
+  }, [open, versions, versionsPlan, planId, shapes, date, shown, t]);
 }
 
 const Segmented =<T extends string | number>({ value, options, onChange, testid }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; testid: string }) => (
@@ -130,17 +143,21 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
   const date = today();
   const revs = useSheetRevisions(open, shapes, planId, date);
   const [revInput, setRevInput] = useState('');
+  const [cloudsOn, setCloudsOn] = useState(true);
   useEffect(() => {
-    if (request) setRevInput('');
+    if (!request) return;
+    setRevInput('');
+    setCloudsOn(true);
   }, [request]);
   const rev = revInput.trim().toLocaleUpperCase('sv-SE') || revs.rows[0].rev;
   const revRows = useMemo(() => revs.rows.map((r, i) => (i === 0 ? { ...r, rev } : r)), [revs.rows, rev]);
   const title = { project: fields.project, address: fields.address, drawnBy: fields.drawnBy, date, rev, revRows };
+  const clouds = cloudsOn ? revs.clouds : null;
 
   const page = useMemo(
-    () => (open ? buildDrawingSheet({ ...choice, shapes, planId, pxPerMm, paper, scale, title, t }) : null),
+    () => (open ? buildDrawingSheet({ ...choice, shapes, planId, pxPerMm, paper, scale, title, clouds, t }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [open, choice, shapes, planId, pxPerMm, paper, scale, title.project, title.address, title.drawnBy, revRows, t],
+    [open, choice, shapes, planId, pxPerMm, paper, scale, title.project, title.address, title.drawnBy, revRows, clouds, t],
   );
   const name = sheetName(choice, shapes, t);
 
@@ -225,6 +242,16 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
             data-testid="drawing-sheet-rev"
           />
         </div>
+
+        {revs.clouds && choice.kind !== 'worktop' && (
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <Checkbox checked={cloudsOn} onCheckedChange={(v) => setCloudsOn(v === true)} data-testid="drawing-sheet-clouds" />
+            {t('drawingSheet.cloudsToggle', 'Rita moln runt det som ändrats sedan rev {{from}}, märkta {{rev}}, så snickaren ser ändringarna', {
+              from: revs.clouds.fromRev,
+              rev: revs.clouds.rev,
+            })}
+          </label>
+        )}
 
         {revs.changedSince && (
           <p className="text-xs text-gray-600" data-testid="drawing-sheet-rev-hint">

@@ -18,7 +18,9 @@ import { traceSymbol } from '../render/ElectricalSymbol';
 import { buildPlanView } from './planView';
 import { buildWallViews } from './wallView';
 import { buildCutListView, planCutLists } from './cutListView';
-import { PathRecorder } from './drawing';
+import { PathRecorder, type Box, type DItem } from './drawing';
+import { buildCloudView, scallopSegs, type SheetClouds } from './cloudView';
+import { SHEETS, type SheetId } from '../sheets';
 import { composeSheet, fittingScale, type LegendRow, type PaperSize, type SheetPage, type TitleBlockFields, type ViewBlock } from './sheetLayout';
 
 export type DrawingSheetKind = 'plan' | 'floor' | 'electrical' | 'room' | 'worktop';
@@ -38,6 +40,8 @@ export interface DrawingSheetInput extends DrawingSheetChoice {
   scale: number | null;
   /** Everything but the sheet's name, which is the sheet's own. */
   title: Omit<TitleBlockFields, 'sheetName'>;
+  /** The planner's revision clouds, when they are on: drawn on the plan views too. */
+  clouds?: SheetClouds | null;
   t: TFunction;
 }
 
@@ -76,14 +80,14 @@ function views(input: DrawingSheetInput, scale: number): ViewBlock[] {
     case 'plan':
     case 'floor':
     case 'electrical': {
-      const v = buildPlanView({ ...base, mode: input.kind });
+      const v = withClouds(buildPlanView({ ...base, mode: input.kind }), input, scale, input.kind);
       return [{ title: sheetName(input, shapes, t), ...v }];
     }
     case 'room': {
       const room = shapes.find((s) => s.id === input.roomId);
       if (!room) return [];
       const walls = buildWallViews({ room, shapes, pxPerMm, scale, t });
-      const plan = buildPlanView({ ...base, mode: 'all', roomId: room.id, dimensions: true });
+      const plan = withClouds(buildPlanView({ ...base, mode: 'all', roomId: room.id, dimensions: true }), input, scale, 'all');
       const ceiling = buildPlanView({ ...base, mode: 'electrical', roomId: room.id });
       return [
         ...walls.map((w) => ({
@@ -101,6 +105,26 @@ function views(input: DrawingSheetInput, scale: number): ViewBlock[] {
       return [{ title: t('drawingSheet.worktopSheet', 'Bänkskivans kaplista'), ...buildCutListView(groups, scale, t) }];
     }
   }
+}
+
+/**
+ * A plan view with the planner's revision clouds on it: around the whole plan they may reach
+ * past it, so the view grows to hold them; in a room's cut-out they are clipped with the room.
+ */
+function withClouds(view: { items: DItem[]; bounds: Box }, input: DrawingSheetInput, scale: number, mode: SheetId): { items: DItem[]; bounds: Box } {
+  if (!input.clouds?.changes.length) return view;
+  const hidden = SHEETS.find((s) => s.id === mode)?.hidden ?? [];
+  const clip = view.items.find((i): i is Extract<DItem, { k: 'clip' }> => i.k === 'clip');
+  const within = clip ? { x: clip.x, y: clip.y, w: clip.w, h: clip.h } : undefined;
+  const c = buildCloudView({ clouds: input.clouds, pxPerMm: input.pxPerMm, scale, hidden, within });
+  if (!c.items.length) return view;
+  if (clip) return { items: view.items.map((i) => (i === clip ? { ...clip, items: [...clip.items, ...c.items] } : i)), bounds: view.bounds };
+  const b = c.bounds!;
+  const x = Math.min(view.bounds.x, b.x), y = Math.min(view.bounds.y, b.y);
+  return {
+    items: [...view.items, ...c.items],
+    bounds: { x, y, w: Math.max(view.bounds.x + view.bounds.w, b.x + b.w) - x, h: Math.max(view.bounds.y + view.bounds.h, b.y + b.h) - y },
+  };
 }
 
 function legend(input: DrawingSheetInput): LegendRow[] {
@@ -137,6 +161,13 @@ function legend(input: DrawingSheetInput): LegendRow[] {
       counts.set(def.id, { label: t(def.nameKey, def.name), segs: rec.segs, n: 1, dashed: def.electrical.symbol === 'lamp' });
     }
     for (const r of counts.values()) out.push({ kind: 'symbol', segs: r.segs, dashed: r.dashed, label: `${r.n} ${r.label}` });
+  }
+  if (input.clouds?.changes.length && input.kind !== 'worktop') {
+    out.push({
+      kind: 'symbol',
+      segs: scallopSegs({ minX: -3.4, minY: -1.5, maxX: 3.4, maxY: 1.5 }, 1.4),
+      label: t('drawingSheet.legendCloud', 'Ändrat i rev {{rev}} (sedan rev {{from}})', { rev: input.clouds.rev, from: input.clouds.fromRev }),
+    });
   }
   return out;
 }

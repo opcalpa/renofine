@@ -10824,6 +10824,8 @@
     "revPlaceholder": "Rev {{rev}}",
     "revLabel": "Revision (bokstaven i ritningshuvudet)",
     "revChanged": "Ritningen har ändrats sedan rev {{from}}, så bladet går ut som rev {{rev}} med raden \"{{changes}}\". Spara den som rev {{rev}} under Versioner, så kan byggaren jämföra med den senare.",
+    "cloudsToggle": "Rita moln runt det som ändrats sedan rev {{from}}, märkta {{rev}}, så snickaren ser ändringarna",
+    "legendCloud": "Ändrat i rev {{rev}} (sedan rev {{from}})",
     "notesTitle": "Noter",
     "legendTitle": "Teckenförklaring",
     "noteMm": "Alla mått i millimeter.",

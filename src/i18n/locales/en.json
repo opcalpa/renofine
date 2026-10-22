@@ -10824,6 +10824,8 @@
     "revPlaceholder": "Rev {{rev}}",
     "revLabel": "Revision (the letter in the title block)",
     "revChanged": "The drawing has changed since rev {{from}}, so the sheet goes out as rev {{rev}} with the row \"{{changes}}\". Save it as rev {{rev}} under Versions, so the builder can compare with it later.",
+    "cloudsToggle": "Draw clouds around what changed since rev {{from}}, marked {{rev}}, so the carpenter sees the changes",
+    "legendCloud": "Changed in rev {{rev}} (since rev {{from}})",
     "notesTitle": "Notes",
     "legendTitle": "Legend",
     "noteMm": "All dimensions in millimetres.",
