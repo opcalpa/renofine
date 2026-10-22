@@ -59,6 +59,7 @@ import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObj
 import { similarShapeIds } from './core/selectSimilar';
 import { nearestRoomCorner, wallCornerTargets } from './geometry/wallCornerTargets';
 import { PhaseMenuItems } from './PhaseQuickActions';
+import { wallPartAt } from './geometry/wallSplit';
 
 interface EditorContextMenuProps {
   x: number;
@@ -93,6 +94,11 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
   const wallRoom = singleWall
     ? findRoomForWall(selected[0], shapes, useFloorMapStore.getState().currentPlanId)
     : null;
+  // A long wall past two rooms: the piece under the pointer can be torn out on its own.
+  const wallPart = useMemo(
+    () => (singleWall && worldAt ? wallPartAt(selected[0], shapes, useFloorMapStore.getState().currentPlanId, worldAt) : null),
+    [singleWall, selected, shapes, worldAt]
+  );
   const canTransform = selected.some((s) => s.type !== 'opening' && s.type !== 'image');
   const canReorder = selected.some((s) => s.type !== 'room');
   const singleObject = selected.length === 1 && !!getObjectDef(selected[0]);
@@ -359,7 +365,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
               )}
             </>
           )}
-          <PhaseMenuItems shapes={selected} itemClass={ITEM_CLASS} onDone={onClose} />
+          <PhaseMenuItems shapes={selected} part={wallPart} itemClass={ITEM_CLASS} onDone={onClose} />
           {singleWall && wallRoom && (
             <button
               className={ITEM_CLASS}
