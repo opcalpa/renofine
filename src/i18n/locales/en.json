@@ -10185,6 +10185,8 @@
     "showChangesHint": "Draws clouds around what is new, moved or removed since rev {{rev}}",
     "hideChanges": "Hide the clouds",
     "compareWith": "Compare with",
+    "sendPdf": "Send as PDF, with the clouds",
+    "sendPdfHint": "Opens the drawing as a PDF in scale, with clouds around what changed and the revision rows in the title block",
     "now": "The drawing now",
     "banner": "Changed since rev {{rev}} ({{date}}): {{changes}}",
     "bannerTo": "Changed from rev {{from}} to rev {{to}}: {{changes}}",

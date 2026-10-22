@@ -10185,6 +10185,8 @@
     "showChangesHint": "Ritar moln runt det som är nytt, flyttat eller borttaget sedan rev {{rev}}",
     "hideChanges": "Dölj molnen",
     "compareWith": "Jämför med",
+    "sendPdf": "Skicka som PDF, med molnen",
+    "sendPdfHint": "Öppnar ritningen som PDF i skala, med moln runt det som ändrats och revisionsraderna i ritningshuvudet",
     "now": "Ritningen nu",
     "banner": "Ändrat sedan rev {{rev}} ({{date}}): {{changes}}",
     "bannerTo": "Ändrat från rev {{from}} till rev {{to}}: {{changes}}",
