@@ -203,6 +203,76 @@ rumslistan finns först med konto?
 👤 Gästen ser inga röda "sparades inte", och besöket skickar inga nekade anrop.
 
 ---
+id: import-overlapping-rooms-and-area-2026-10-22
+status: todo
+priority: P1
+tags: [floorplanner, import, tvilling, kvalitet, pelare-smart, carl-request, fable-beslut]
+created: 2026-10-22
+---
+## Ett rum med "egen form" som överlappar andra: golvytan säger 151 m² i en lägenhet på 93
+
+Carl 22 okt, Furusundsgatan (tre skärmbilder): HALL 2 är 59,1 m² "egen form, följer inte väggarna", sträcker sig snett in i
+badrummet och över köket; legenden säger golvyta 151,2 m² (lägenheten är 97 enligt köpet, Renofine har mätt ~93); zonen "Nytt
+golv som ser ut som resten" räknas "Kök/vardagsrum 10,8 + HALL 2 10,8 = 21,5 m²". Carl: "har det kanske funnits 2 golvritningar
+som krockar och gör saker dubbelt?"
+**Läst ur databasen (omdömesmodellen, bara läsning):** nej, en golvritning. HALL 2 kommer ur GRUNDEN (planbladet, `origin.kind
+= plan`, `sheetRole = base`) som en fri ficka (`manualShape: true`): planläsaren slöt inte badrummets och korridorens tunna
+väggar, så fickan rann ut över korridor, kök och badrum. Flooring.pdf lade sedan "matta" på den (`floorFrom`), och hatchen
+"nytt golv som ser ut som resten" träffade både Kök/vardagsrum och det överlappande HALL 2, därav 10,8 + 10,8. Legenden
+summerar rummen utan att se överlapp. Projektet har dessutom tre planer (`floor_map_plans`) efter flera importer.
+**Beslut:**
+1. **Se över ritningen får sorten "rum överlappar":** två rum vars ytor skär varandra med > 0,2 m² listas ("HALL 2 och
+   Kök/vardagsrum delar 18 m²") med Visa och Rätta = "Låt golvytan följa väggarna" för rummet med egen form (knappen finns i
+   rummets verktygsrad i dag; här blir den förslaget), eller "Dela rum" där ingen vägg finns. Ett Ångra.
+2. **Golvytan räknar aldrig överlapp dubbelt:** legenden säger "151 m² varav 58 överlappar" tills det är rättat, och Mängder
+   för hela planen likaså. Boarea följer samma regel.
+3. **Importen stoppar fickor som rinner ut:** i rumssteget markeras ett rum vars ficka sträcker sig genom fler än ett rums
+   väggslinga (eller är större än summan av de väggslingor den täcker) som "Rummet rann ut: väggen mellan Hall 2 och Badrum
+   saknas i läsningen" med förslaget "Rita väggen" eller "Dela rum", innan det läggs in. Rotorsaken i `rooms.ts` (tunna
+   innerväggar, `import-doorless-thin-wall-plans`) kvarstår som eget spår; mät mot Furusundsgatan Layout i run-twin.
+4. **En plan per projekt som grund:** mappen frågar "Lägg i planen 'Planritning' eller ny plan?" när projektet redan har en
+   plan med väggar; nya planer skapas inte tyst.
+**Vakter:** unit på överlappsmåttet och legendens summa; e2e: ett fritt rum ritat över ett väggbundet ⇒ fyndet, Rätta ⇒ ytan
+följer väggarna och summan sjunker; run-twin: Furusundsgatans rum summerar till 93 ± 2 m².
+👤 Ytan i legenden är lägenhetens yta, och om två rum ligger över varandra säger Se över ritningen det och rättar med ett klick.
+
+---
+id: layer-hierarchy-and-object-lineage-2026-10-22
+status: todo
+priority: P2
+tags: [floorplanner, lager, paneler, pelare-basal, pelare-smart, carl-vision, fable-beslut]
+created: 2026-10-22
+---
+## Lager som hierarki och objektets härkomst: se vad som hör till vad, dölj, ta bort, sortera, och städa efter importen
+
+Carl 22 okt: "en bättre kontrollfunktion av exakt vilka lager/objekt som är utplacerade … dubbelklicka för att se Objektdetaljer,
+men även ur ett lagerperspektiv: om valt objekt ligger som child till något parentlager, vad som sker om jag döljer det, kunna
+deleta det, ändra hierarki/sortering … kanske visas direkt i Objektpanelen längst ned. Vision: både klicka sig/browsa sitt hem
+visuellt och i rena listor med hierarkier, så att spotlighten går att spåra till rummet och golvet. Håll det cleant, logiskt och
+användbart för både proffs och nybörjare. Importer blir aldrig perfekta ur en hel mapp: det måste vara enkelt och tydligt hur man
+städar upp och justerar sin tvilling efteråt." Tas efter pågående vågor (Carl).
+**Beslut (omdömesmodellen; bygg med `ui-proffs` + `design-core`):**
+1. **Lager = hemmets träd, inte kategorilistor.** Rot: planen. Nivå 1: rummen (och "Utanför rum"). Under varje rum: Golv (zoner
+   som barn), Tak, Väggar (med öppningar som barn), Inredning, El, Underlag/ritningar som gav rummet något. Varje rad: namn,
+   liten siffra, öga, ⋯ (Visa på planen · Detaljer · Dölj · Ta bort · Flytta till rum). Dagens kategoribockar blir filter
+   överst ("Inredning · El · Golv …"), samma register som Visning (`planLayers.ts`).
+2. **Objektpanelen får raden "Hör till" längst ned:** "Kök/vardagsrum › Golvet › zon Nytt golv" eller "Vägg mot Badrum › Spegel"
+   (värd-relationen), varje led klickbart; för importerat: "Ur Flooring.pdf, blad 3". Klick i Lager markerar på ritytan och
+   tvärtom (en markering, två vyer).
+3. **Dölj säger vad som händer:** "Döljer golvet och 2 zoner i Kök" innan det döljs; Ta bort likaså ("Tar bort väggen och 1 dörr,
+   skåpen står kvar"), alltid ett Ångra, aldrig "Säker?".
+4. **Sortering bara där ordning betyder något:** zoner i ett golv (ovanpå varandra) och lösa möbler; väggar, rum och el har ingen
+   ordning att dra i. Dra i trädet flyttar ett objekt till ett annat rum (samma som att dra det på planen).
+5. **Städa efter importen = samma träd:** importraden i Lager (finns) expanderas till vad bladet gav, per rum, med "Ta bort det
+   här bladets bidrag" och "Lägg in igen"; Se över ritningen länkar till trädet.
+**Motbevisförsök:** blir trädet för långt för nybörjaren? Nej: allt är ihopfällt utom det markerade rummets gren; filtret överst
+räcker för "dölj all inredning". Dubblerar det Objektdetaljer? Nej: panelen visar EN sak, trädet visar var den sitter.
+**Vakter:** e2e: markera en spotlight ⇒ Lager fäller ut Kök › El › Spotlight och panelen säger "Hör till Kök › Taket"; dölj
+golvet ⇒ texten nämner zonerna; blind granskning "hitta varifrån det här golvet kom och ta bort det".
+👤 Du ser hemmet som ett träd: rum, golv, väggar, inredning, el, och varje sak säger vad den hör till. Dölj eller ta bort säger
+vad som händer, och det går alltid att ångra.
+
+---
 id: import-review-dock-one-diff-at-a-time-2026-10-22
 status: todo
 priority: P1
