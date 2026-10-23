@@ -13,6 +13,103 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: mcp-planeraren-rita-via-claude-code-2026-10-23
+status: todo
+priority: P2
+tags: [floorplanner, mcp, arkitektur, pelare-smart, carl-request, fable-beslut]
+created: 2026-10-23
+resources: [MCP-planen sep 2026 | /Users/calpa/Developer/Renofine/docs/mcp-server-plan-2026-09.md, Supabase: MCP på Edge Functions | https://supabase.com/docs/guides/ai-tools/byo-mcp, Supabase: MCP-inloggning via Auth | https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication]
+---
+## MCP för planeraren: Claude Code, ChatGPT och Codex ritar i tvillingen med användarens eget konto
+
+Carl frågade 23 okt (omdömesmodellen) hur användare via Claude Code, ChatGPT/Codex eller andra AI-gränssnitt
+ska kunna skapa projekt och planering, och framför allt rita i ritverktyget: möblera tvillingen av sitt boende
+(sängar, inte bara kök och bad) och få AI-hjälp att skissa fram t.ex. ett elementskydd med riktiga mått. Och om
+det kräver en server som står på.
+
+**Svaret: ingen server som står på. Supabase täcker kedjan, och ritningen är redan rader.** Tre tidigare kort
+(`mcp-server-fragas-innan-den-byggs`, `mcp-server-plan-written`, `engine-agent-api-surface`) och
+`docs/mcp-server-plan-2026-09.md` gäller projekt- och planeringshandlingarna. Det här kortet är planerarens spår,
+och tre saker har ändrats sedan september:
+
+1. Planeraren är den bärande satsningen (beslut 13 okt), så "samtal före kod"-regeln har undantag här.
+2. Septemberplanens hårda förutsättning, läckan i `profiles`, stängdes 20 okt (`profiles-rls-open-to-anon` done).
+3. Septemberplanens blockerare (690 rader `applyProposals` i webbläsaren) gäller inte ritningen. En ritning är
+   rader i `floor_map_shapes` (shape_data i mm sedan 21 okt, `schema_version` 2), och det som bygger ett objekt
+   ur bibliotekets id, mått och väggfäste är ren TypeScript utan Konva (`editor/objects/objectModel.ts`,
+   `editor/geometry/*`). Det kan köras i en Edge Function.
+
+### Hur det hänger ihop (verifierat 23 okt mot Supabases guider och projektets inställningar)
+
+- **Servern**: en Edge Function `supabase/functions/mcp/` med officiella MCP-SDK:t över Streamable HTTP,
+  stateless, en färsk server per anrop. Ingen ny infrastruktur, ingen fast kostnad, fri kvot räcker länge.
+- **Inloggningen**: Supabase Auth som OAuth 2.1-server. Användaren loggar in med sitt Renofine-konto, godkänner
+  på en samtyckessida i appen (visar klientens namn, vad den vill, nej-knapp, återkallning), och verktygen kör
+  under användarens token och RLS. Ingen behörighetskod per verktyg. Agent-inloggningar räknas som MAU, flera
+  agenter för samma person är en.
+- **Förutsättningar, läge 23 okt**: JWT-nyckeln är redan ES256 (krav uppfyllt). `oauth_server_enabled` och
+  `oauth_server_allow_dynamic_registration` är `false` i projektets auth-config, båda slås på i panelen under
+  Authentication → OAuth Server, plus en authorization path som pekar på samtyckessidan.
+- **Anslutning för användaren**: `claude mcp add --transport http renofine https://<ref>.supabase.co/functions/v1/mcp`,
+  samma URL under Connectors i Claude.ai och ChatGPT (developer mode), i Codex config. Dynamisk
+  klientregistrering är det ChatGPT kräver.
+
+### Verktygen talar planerarens grammatik, aldrig råa former
+
+En AI som får "rita en rektangel på (4120, 2300)" ritar fel. Verktygen är samma ordförråd som importen och
+Renaida, så alla tre ger ett och samma svar på "vad får jag när jag ber om en säng" (feedback: en motor, läsbar
+vokabulär). Första snittet, fyra verktyg:
+
+1. `read_plan`: rum med namn, yta och mått, väggar, öppningar, objekt, allt i mm och i ord.
+2. `place_object`: "säng 1600×2000 i Sovrum mot norra väggen, 300 mm från hörnet". Slår upp bibliotekets id,
+   bygger samma rad som ett drag från biblioteket (`isUnifiedObject`, `placementX/Y`, rotation, `wallRelative`).
+3. `sketch_custom`: "elementskydd 1200 bred, 900 hög, 180 djup, spjälor var 40 mm" blir en grupp skivor
+   (`CUSTOM_BOX`, boards.ts) med riktiga mått och ett `groupId`. Importregeln gäller: bara det man kan rita
+   själv, varje del går att markera, flytta och ta bort för hand.
+4. `move_object` / `remove_object`.
+
+Projekt och planering (rum, arbeten, inköp) är vanlig CRUD under RLS och följer septemberplanens
+föreslå-och-bekräfta-väg, inte det här kortet.
+
+**Ångra för en agent-batch**: innan ett verktyg skriver sparas planen som version i `floor_plan_versions`
+("Spara som version", 22 okt), så "Claude möblerade fel" är ett klick tillbaka. Återanvänder det som finns,
+ingen ny ångra-mekanik.
+
+### Det ritytan saknar för att det ska kännas levande
+
+`floor_map_shapes` ligger inte i realtidspubliceringen och editorn lyssnar inte. Har Carl tvillingen öppen i
+Chrome medan Claude placerar sängen syns den först vid omladdning, och editorns nästa sparning kan skriva över
+Claudes rader (sparbasen i `planBaseline`/`keepaliveFlush` känner inte främmande rader). Krävs: tabellen in i
+publiceringen, prenumeration per `plan_id` i editorn, och främmande rader bakas in i sparbasen. Det är dagen som
+skiljer demo från verktyg.
+
+### Ordning och storlek
+
+0. Panelen: OAuth-server på, dynamisk registrering på, authorization path. Samtyckessida `/oauth/consent` i appen
+   med klientnamn, begärda rättigheter, nej-knapp och återkallning under kontoinställningar. ½ dag.
+1. Edge Function `mcp` med `withOAuthProtectedResource` + `withSupabase({ auth: 'user' })`, verktyg 1 och 2
+   mot Carls testprojekt. Byggaren ur `objectModel.ts` lyfts till en ren modul utan store-import (två
+   geometrifiler importerar `useFloorMapStore` idag, de får ta planen som argument). 1–2 dagar.
+2. `sketch_custom` + `move`/`remove` + versionssnapshot före skrivning. 1 dag.
+3. Realtid i editorn + sparbas som tål främmande rader. 1 dag.
+4. Blind granskning: Claude Code får bara önskan "möblera sovrummet på Furusundsgatan med en säng 160 och två
+   sängbord" och appen, inga verktygsnamn. Rapporterar vad den anropade, var den tvekade, hur det såg ut.
+5. e2e: placera via MCP mot demot, läs att objektet ligger innanför rummets kontur och mot rätt vägg
+   (delta, inte totaler).
+
+### Carls beslut
+
+- **Produkt eller eget verktyg först?** Rekommendation: eget verktyg för Carls tvilling först (steg 0–4), produkt
+  när det ritar rätt tre gånger blint. Målgruppen hemägare-i-tvilling når det förr via Renaida i appen än via
+  Claude Code, så MCP:n är kraftanvändarens dörr och Renaidas motor, inte tvärtom.
+- **Egen adress** (`mcp.renofine.com`) kräver Supabases custom domain-tillägg eller en proxy, annars
+  `<ref>.supabase.co`. Inte nödvändigt för steg 0–4.
+
+👤 Du säger till Claude "ställ en säng 160 mot fönsterväggen i sovrummet" och den dyker upp i din ritning, med
+rätt mått, flyttbar som allt annat, och ett klick tar dig tillbaka om det blev fel.
+
+
+---
 id: place-object-3d-outside-outer-wall-2026-10-21
 status: done
 priority: P2
