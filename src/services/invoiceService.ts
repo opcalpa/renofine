@@ -230,11 +230,11 @@ export async function replaceInvoiceItems(
 export async function recalculateInvoiceTotals(invoiceId: string) {
   const { data: allItems } = await supabase
     .from("invoice_items")
-    .select("total_price, is_rot_eligible, rot_deduction")
+    .select("total_price, is_rot_eligible, rot_deduction, vat_amount, vat_rate")
     .eq("invoice_id", invoiceId);
 
   if (allItems) {
-    const totals = recalculateQuoteTotals(allItems as { total_price: number; is_rot_eligible: boolean; rot_deduction: number }[]);
+    const totals = recalculateQuoteTotals(allItems as { total_price: number; is_rot_eligible: boolean; rot_deduction: number; vat_amount: number | null; vat_rate: number | null }[]);
     await supabase.from("invoices").update(totals).eq("id", invoiceId);
   }
 }

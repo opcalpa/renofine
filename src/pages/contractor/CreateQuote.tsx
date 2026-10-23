@@ -802,6 +802,7 @@ export default function CreateQuote() {
           total_price,
           is_rot_eligible: item.is_rot_eligible ?? false,
           rot_deduction: calculateRotDeduction(total_price, item.is_rot_eligible ?? false),
+          vat_rate: item.vat_rate ?? 25,
         };
       });
       const totals = recalculateQuoteTotals(computedItems);

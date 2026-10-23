@@ -4026,7 +4026,8 @@
       "blockedCount_one": "{{count}} blockerad",
       "budgetAt": "Budget på {{percentage}}%",
       "tasksLeft": "{{count}} kvar",
-      "endDatePassed": "Slutdatum passerat"
+      "endDatePassed": "Slutdatum passerat",
+      "customerInvoiced": "fakturerat av offerten, inkl. moms och efter ROT"
     },
     "needsAction": {
       "title": "Behöver åtgärd",
@@ -4429,7 +4430,9 @@
     "ataShort": "Tillägg",
     "privateCap": "Min privata gräns",
     "privateOnly": "Endast du ser detta",
-    "availableNoCap": "Ange din gräns till vänster, så räknas det ut"
+    "availableNoCap": "Ange din gräns till vänster, så räknas det ut",
+    "inclVat": "inkl. moms",
+    "toPayAfterRot": "att betala, inkl. moms och efter ROT"
   },
   "budgetDashboard": {
     "failedToLoadPayments": "Kunde inte ladda betalningsdetaljer",

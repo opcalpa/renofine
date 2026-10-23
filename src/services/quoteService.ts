@@ -21,13 +21,28 @@ export function calculateRotDeduction(totalPrice: number, isEligible: boolean): 
   return isEligible ? Math.round(totalPrice * (1 + VAT_RATE) * ROT_RATE * 100) / 100 : 0;
 }
 
-export function recalculateQuoteTotals(items: { total_price: number; is_rot_eligible: boolean; rot_deduction: number }[]) {
+/**
+ * A document's stored totals. `total_after_rot` is what the customer pays: the price, its VAT, minus the
+ * ROT deduction. It used to leave the VAT out (134 000 ex moms − 21 120 ROT = 112 880, while the customer
+ * pays 134 000 + 33 500 − 21 120 = 146 380), and the customer's budget and the documents card show it as
+ * the amount to pay (blind review 22 okt). VAT is per line, as the document view reads it (documentVat):
+ * 25 % unless the line says otherwise (0 % under omvänd skattskyldighet).
+ */
+export function recalculateQuoteTotals(
+  items: { total_price: number; is_rot_eligible: boolean; rot_deduction: number; vat_amount?: number | null; vat_rate?: number | null }[]
+) {
   const totalAmount = items.reduce((sum, i) => sum + (i.total_price ?? 0), 0);
   const totalRotDeduction = items.reduce((sum, i) => sum + (i.rot_deduction ?? 0), 0);
+  const vatTotal = items.reduce(
+    (sum, i) => sum + (i.vat_amount ?? (i.total_price ?? 0) * ((i.vat_rate ?? VAT_RATE * 100) / 100)),
+    0
+  );
+  const round = (n: number) => Math.round(n * 100) / 100;
   return {
-    total_amount: Math.round(totalAmount * 100) / 100,
-    total_rot_deduction: Math.round(totalRotDeduction * 100) / 100,
-    total_after_rot: Math.round((totalAmount - totalRotDeduction) * 100) / 100,
+    total_amount: round(totalAmount),
+    total_rot_deduction: round(totalRotDeduction),
+    vat_total: round(vatTotal),
+    total_after_rot: round(totalAmount + vatTotal - totalRotDeduction),
   };
 }
 
@@ -147,7 +162,7 @@ export async function replaceQuoteItems(quoteId: string, items: { description: s
   // Recalculate totals
   const { data: allItems } = await supabase
     .from("quote_items")
-    .select("total_price, is_rot_eligible, rot_deduction")
+    .select("total_price, is_rot_eligible, rot_deduction, vat_amount, vat_rate")
     .eq("quote_id", quoteId);
 
   if (allItems) {
@@ -461,7 +476,7 @@ export async function reviseQuote(originalQuoteId: string): Promise<string | nul
   // Recalculate totals
   const { data: allItems } = await supabase
     .from("quote_items")
-    .select("total_price, is_rot_eligible, rot_deduction")
+    .select("total_price, is_rot_eligible, rot_deduction, vat_amount, vat_rate")
     .eq("quote_id", newQuote.id);
 
   if (allItems) {

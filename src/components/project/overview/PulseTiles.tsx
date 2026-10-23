@@ -81,6 +81,8 @@ export function PulseTiles({
   const PLACEHOLDER = "—";
   const icon = "h-3.5 w-3.5";
   const contractView = isBuilder && budgetStats.contractTotal > 0;
+  // A homeowner with an accepted quote: invoiced to pay against the quote, both inkl. moms.
+  const customerView = !isBuilder && budgetStats.customerQuoteTotal > 0;
 
   return (
     <>
@@ -154,6 +156,14 @@ export function PulseTiles({
             PLACEHOLDER
           ) : contractView ? (
             formatCurrency(budgetStats.contractTotal, currency, { compact: true })
+          ) : customerView ? (
+            <>
+              {formatCurrency(budgetStats.customerInvoicedToPay, currency, { compact: true })}
+              <span className="text-base text-muted-foreground">
+                {" / "}
+                {formatCurrency(budgetStats.customerQuoteTotal, currency, { compact: true })}
+              </span>
+            </>
           ) : budgetStats.total ? (
             <>
               {formatCurrency(budgetStats.spent, currency, { compact: true })}
@@ -169,7 +179,7 @@ export function PulseTiles({
         valueClassName={
           loading
             ? "text-muted-foreground"
-            : contractView
+            : contractView || customerView
               ? "text-foreground"
               : budgetStats.total
                 ? getBudgetColor(budgetStats.percentage)
@@ -196,7 +206,18 @@ export function PulseTiles({
             <Progress value={Math.min(budgetStats.invoicedPercent, 100)} className="mt-1 h-1.5 [&>div]:bg-green-500" />
           </>
         )}
-        {!loading && !contractView && !!budgetStats.total && (
+        {!loading && customerView && (
+          <>
+            <span className="truncate text-xs text-muted-foreground" data-testid="pulse-budget-customer">
+              {t("overview.pulseCards.customerInvoiced", "fakturerat av offerten, inkl. moms och efter ROT")}
+            </span>
+            <Progress
+              value={Math.min((budgetStats.customerInvoicedToPay / budgetStats.customerQuoteTotal) * 100, 100)}
+              className="mt-1 h-1.5 [&>div]:bg-gray-500"
+            />
+          </>
+        )}
+        {!loading && !contractView && !customerView && !!budgetStats.total && (
           <>
             <Progress
               value={Math.min(budgetStats.percentage, 100)}

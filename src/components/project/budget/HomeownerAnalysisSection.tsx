@@ -40,6 +40,8 @@ interface InvoiceRow {
   invoice_number: string | null;
   total_amount: number;
   total_rot_deduction: number;
+  vat_total?: number | null;
+  total_after_rot?: number | null;
   paid_amount: number;
   status: string;
   is_ata: boolean;
@@ -131,7 +133,7 @@ export function HomeownerAnalysisSection({ projectId, currency }: AnalysisProps)
           supabase.from("projects").select("name, address, property_designation").eq("id", projectId).single(),
           supabase
             .from("invoices")
-            .select("id, title, invoice_number, total_amount, total_rot_deduction, paid_amount, status, is_ata, notes, paid_at, sent_at, created_at")
+            .select("id, title, invoice_number, total_amount, vat_total, total_rot_deduction, total_after_rot, paid_amount, status, is_ata, notes, paid_at, sent_at, created_at")
             .eq("project_id", projectId)
             .neq("status", "cancelled")
             .neq("status", "draft")
@@ -263,9 +265,12 @@ export function HomeownerAnalysisSection({ projectId, currency }: AnalysisProps)
 
     invoices.forEach((inv) => {
       const items = invoiceItems.filter((i) => i.invoice_id === inv.id);
+      // The declaration is the homeowner's money and Skatteverket's: the labour cost and the amount inkl. moms,
+      // the net what was paid after ROT (it read the ex-moms price minus ROT, 56 440 for a 73 190 kr invoice).
       const laborAmount = items
         .filter((i) => i.is_rot_eligible)
-        .reduce((s, i) => s + (i.total_price || 0), 0);
+        .reduce((s, i) => s + (i.total_price || 0) * 1.25, 0);
+      const amountInclVat = (inv.total_amount || 0) + (inv.vat_total ?? (inv.total_amount || 0) * 0.25);
 
       const itemRoomIds = items.map((i) => i.room_id).filter((id): id is string => !!id);
       const uniqueRooms = [...new Set(itemRoomIds)].map((id) => roomNameMap.get(id)).filter(Boolean);
@@ -282,10 +287,10 @@ export function HomeownerAnalysisSection({ projectId, currency }: AnalysisProps)
         room: uniqueRooms.length > 0 ? uniqueRooms.join(", ") : null,
         invoiceDate: inv.sent_at || inv.created_at,
         paidDate: inv.paid_at || null,
-        amount: inv.total_amount || 0,
+        amount: amountInclVat,
         laborAmount,
         rotDeduction: inv.total_rot_deduction || 0,
-        netCost: (inv.total_amount || 0) - (inv.total_rot_deduction || 0),
+        netCost: inv.total_after_rot ?? amountInclVat - (inv.total_rot_deduction || 0),
         paymentMethod: null,
         hasDocuments: entityHasFile.has("has-any"),
         evidenceStatus: (entityHasFile.has("has-any") && (inv.total_amount || 0) > 0

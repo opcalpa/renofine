@@ -35,11 +35,18 @@ interface HomeownerBudgetViewProps {
   currency?: string | null;
 }
 
+/** A quote or invoice with its VAT: what the homeowner is quoted (proffs ex moms, hemägare inkl. moms). */
+const withVat = (d: { total_amount: number; vat_total?: number | null }) => (d.total_amount || 0) + (d.vat_total ?? (d.total_amount || 0) * 0.25);
+/** What the homeowner pays for it: VAT included, ROT taken off. */
+const toPay = (d: { total_amount: number; vat_total?: number | null; total_rot_deduction?: number | null; total_after_rot?: number | null }) =>
+  d.total_after_rot ?? withVat(d) - (d.total_rot_deduction || 0);
+
 interface QuoteData {
   id: string;
   title: string | null;
   quote_number: string | null;
   total_amount: number;
+  vat_total: number | null;
   total_rot_deduction: number;
   total_after_rot: number;
   status: string;
@@ -63,6 +70,9 @@ interface InvoiceData {
   invoice_number: string | null;
   status: string;
   total_amount: number;
+  vat_total: number | null;
+  total_rot_deduction: number | null;
+  total_after_rot: number | null;
   paid_amount: number;
   due_date: string | null;
   is_ata: boolean;
@@ -122,11 +132,11 @@ export function HomeownerBudgetView({ projectId, currency }: HomeownerBudgetView
           supabase.from("project_private_budget").select("private_budget_cap").eq("project_id", projectId).maybeSingle(),
           supabase
             .from("quotes")
-            .select("id, title, quote_number, total_amount, total_rot_deduction, total_after_rot, status, is_ata")
+            .select("id, title, quote_number, total_amount, vat_total, total_rot_deduction, total_after_rot, status, is_ata")
             .eq("project_id", projectId),
           supabase
             .from("invoices")
-            .select("id, title, invoice_number, status, total_amount, total_rot_deduction, paid_amount, due_date, is_ata, sent_at, created_at")
+            .select("id, title, invoice_number, status, total_amount, vat_total, total_rot_deduction, total_after_rot, paid_amount, due_date, is_ata, sent_at, created_at")
             .eq("project_id", projectId)
             .neq("status", "cancelled")
             .order("created_at", { ascending: false }),
@@ -181,17 +191,20 @@ export function HomeownerBudgetView({ projectId, currency }: HomeownerBudgetView
   // --- Computed values ---
 
   const computed = useMemo(() => {
+    // The homeowner sees what they pay: VAT included (proffs ex moms, hemägare inkl. moms). Quotes and invoices store
+    // the price ex moms with its VAT beside it; an invoice is paid after ROT (blind review 22 okt: "134 000 kr inkl.
+    // moms" here was the builder's ex-moms figure).
     const acceptedQuotes = quotes.filter((q) => q.status === "accepted" && !q.is_ata);
-    const acceptedQuoteTotal = acceptedQuotes.reduce((sum, q) => sum + (q.total_amount || 0), 0);
+    const acceptedQuoteTotal = acceptedQuotes.reduce((sum, q) => sum + withVat(q), 0);
     const acceptedRotDeduction = acceptedQuotes.reduce((sum, q) => sum + (q.total_rot_deduction || 0), 0);
-    const acceptedAfterRot = acceptedQuotes.reduce((sum, q) => sum + (q.total_after_rot || 0), 0);
+    const acceptedAfterRot = acceptedQuotes.reduce((sum, q) => sum + toPay(q), 0);
 
-    const ataQuoteTotal = quotes.filter((q) => q.is_ata).reduce((sum, q) => sum + (q.total_amount || 0), 0);
-    const ataInvoiceTotal = invoices.filter((inv) => inv.is_ata).reduce((sum, inv) => sum + (inv.total_amount || 0), 0);
+    const ataQuoteTotal = quotes.filter((q) => q.is_ata).reduce((sum, q) => sum + withVat(q), 0);
+    const ataInvoiceTotal = invoices.filter((inv) => inv.is_ata).reduce((sum, inv) => sum + withVat(inv), 0);
     const ataTotal = ataQuoteTotal + ataInvoiceTotal + extraMaterialTotal;
 
     const nonDraftInvoices = invoices.filter((inv) => inv.status !== "draft");
-    const invoicedTotal = nonDraftInvoices.reduce((sum, inv) => sum + (inv.total_amount || 0), 0);
+    const invoicedTotal = nonDraftInvoices.reduce((sum, inv) => sum + toPay(inv), 0);
     const receivedTotal = invoices.reduce((sum, inv) => sum + (inv.paid_amount || 0), 0);
     const outstandingBalance = invoicedTotal - receivedTotal;
 
@@ -323,6 +336,7 @@ export function HomeownerBudgetView({ projectId, currency }: HomeownerBudgetView
                 <p className="text-xs text-muted-foreground">{t("homeownerBudget.quoted", "Offererat")}</p>
               </div>
               <p className="text-lg font-bold">{formatCurrency(computed.acceptedQuoteTotal, currency)}</p>
+              <p className="text-[10px] text-muted-foreground" data-testid="homeowner-quote-vat">{t("homeownerBudget.inclVat", "inkl. moms")}</p>
               {computed.acceptedRotDeduction > 0 && (
                 <p className="text-[10px] text-muted-foreground">
                   {t("homeownerBudget.afterRot", "Efter ROT")}: {formatCurrency(computed.acceptedAfterRot, currency)}
@@ -379,6 +393,7 @@ export function HomeownerBudgetView({ projectId, currency }: HomeownerBudgetView
                 <p className="text-xs text-muted-foreground">{t("homeownerBudget.invoiced", "Fakturerat")}</p>
               </div>
               <p className="text-lg font-bold">{formatCurrency(computed.invoicedTotal, currency)}</p>
+              <p className="text-[10px] text-muted-foreground">{t("homeownerBudget.toPayAfterRot", "att betala, inkl. moms och efter ROT")}</p>
             </div>
           </PopoverTrigger>
           {sentInvoices.length > 0 && (
@@ -389,7 +404,7 @@ export function HomeownerBudgetView({ projectId, currency }: HomeownerBudgetView
               <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
                 {sentInvoices.map((inv) => {
                   const displayStatus = getDisplayStatus(inv);
-                  const remaining = (inv.total_amount || 0) - (inv.paid_amount || 0);
+                  const remaining = toPay(inv) - (inv.paid_amount || 0);
                   return (
                     <button
                       key={inv.id}
@@ -401,7 +416,7 @@ export function HomeownerBudgetView({ projectId, currency }: HomeownerBudgetView
                           {inv.invoice_number || inv.title || t("invoices.untitled", "Untitled")}
                         </p>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>{formatCurrency(inv.total_amount || 0, currency)}</span>
+                          <span>{formatCurrency(toPay(inv), currency)}</span>
                           {displayStatus === "partially_paid" && remaining > 0 && (
                             <span className="text-amber-600">
                               ({formatCurrency(remaining, currency)} {t("homeownerBudget.remaining", "kvar")})

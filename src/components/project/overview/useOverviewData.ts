@@ -94,6 +94,8 @@ function buildMaskedOverview(od: ProjectOverviewData, today: Date) {
     invoicedTotal: 0,
     invoicedPercent: 0,
     estimatedProfit: 0,
+    customerQuoteTotal: 0,
+    customerInvoicedToPay: 0,
   };
   const orderStats: OrderStats = {
     pendingCount: od.materials.filter((m) => m.status === "submitted").length,
@@ -108,7 +110,7 @@ export function useOverviewData(project: OverviewProject, skip?: boolean): Overv
     total: 0, completed: 0, inProgress: 0, overdue: [], blockedOrOnHold: [], percentage: 0,
   });
   const [budgetStats, setBudgetStats] = useState<BudgetStats>({
-    total: null, spent: 0, percentage: 0, isWarning: false,
+    total: null, spent: 0, percentage: 0, isWarning: false, customerQuoteTotal: 0, customerInvoicedToPay: 0,
     contractTotal: 0, invoicedTotal: 0, invoicedPercent: 0, estimatedProfit: 0,
   });
   const [orderStats, setOrderStats] = useState<OrderStats>({ pendingCount: 0 });
@@ -171,12 +173,12 @@ export function useOverviewData(project: OverviewProject, skip?: boolean): Overv
         fetchProjectActivities(project.id),
         supabase
           .from("quotes")
-          .select("total_amount")
+          .select("total_amount, vat_total, total_rot_deduction, total_after_rot")
           .eq("project_id", project.id)
           .eq("status", "accepted"),
         supabase
           .from("invoices")
-          .select("total_amount, status")
+          .select("total_amount, vat_total, total_rot_deduction, total_after_rot, status")
           .eq("project_id", project.id)
           .neq("status", "cancelled"),
         user ? supabase
@@ -309,7 +311,20 @@ export function useOverviewData(project: OverviewProject, skip?: boolean): Overv
         return sum + laborProfit + ueProfit + matProfit;
       }, 0);
 
+      // The homeowner reads what they pay: VAT in, ROT off (proffs ex moms, hemägare inkl. moms; blind review 22 okt:
+      // "37.5k kr / 134k kr" was planned spend against the ex-moms contract and matched nothing on the Budget page).
+      type Doc = { total_amount: number | null; vat_total?: number | null; total_rot_deduction?: number | null; total_after_rot?: number | null; status?: string };
+      const withVat = (d: Doc) => (d.total_amount || 0) + (d.vat_total ?? (d.total_amount || 0) * 0.25);
+      const toPay = (d: Doc) => d.total_after_rot ?? withVat(d) - (d.total_rot_deduction || 0);
+      // Both after ROT, so a 50 % part invoice reads as half of the quote.
+      const customerQuoteTotal = ((quotesRes.data || []) as Doc[]).reduce((sum, q) => sum + toPay(q), 0);
+      const customerInvoicedToPay = ((invoicesRes.data || []) as Doc[])
+        .filter((inv) => inv.status !== "draft")
+        .reduce((sum, inv) => sum + toPay(inv), 0);
+
       setBudgetStats({
+        customerQuoteTotal,
+        customerInvoicedToPay,
         total: totalBudget,
         spent,
         percentage: budgetPercentage,

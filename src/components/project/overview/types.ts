@@ -30,6 +30,9 @@ export interface BudgetStats {
   invoicedTotal: number;
   invoicedPercent: number;
   estimatedProfit: number;
+  /** The homeowner's view: accepted quotes and invoices as they are paid, inkl. moms and after ROT. */
+  customerQuoteTotal: number;
+  customerInvoicedToPay: number;
 }
 
 export interface OrderStats {

@@ -4671,7 +4671,8 @@
       "blockedCount_one": "{{count}} blocked",
       "budgetAt": "Budget at {{percentage}}%",
       "tasksLeft": "{{count}} left",
-      "endDatePassed": "End date passed"
+      "endDatePassed": "End date passed",
+      "customerInvoiced": "invoiced of the quote, incl. VAT and after ROT"
     },
     "needsAction": {
       "title": "Needs Action",
@@ -5074,7 +5075,9 @@
     "ataShort": "ATA",
     "privateCap": "My private limit",
     "privateOnly": "Only you see this",
-    "availableNoCap": "Set your limit on the left and it is worked out"
+    "availableNoCap": "Set your limit on the left and it is worked out",
+    "inclVat": "incl. VAT",
+    "toPayAfterRot": "to pay, incl. VAT and after ROT"
   },
   "budgetDashboard": {
     "failedToLoadPayments": "Failed to load payment details",

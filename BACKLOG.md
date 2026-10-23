@@ -502,7 +502,16 @@ redan visas; gästens introtext pekade på "Rum i listan till vänster" (ingen l
 räknar; avatarknappen har aria-label och test-id; inloggningens besked är allmänt ("Det du öppnade sparas i ett konto"), inte
 demo-specifikt. e2e `pwa-share-target` och `language-switching` i takt med appen (Berätta/Fota underlag; språket i
 kontomenyn, undermeny som öppnas med hover, vänta på hoppet in i senaste projektet).
-**P1 till Fable/Carl, moms:** hemägarens Budget märker offerten 134 000 kr "inkl. moms" medan byggarens märker samma 134 000 kr
+**Moms LÖST 23 okt (Carls "kör"):** felet låg i koden, inte bara i märkningen. `recalculateQuoteTotals` sparade
+`total_after_rot` = pris exkl. moms − ROT, och kundens budget och dokumentkortet visar det som beloppet att betala (demots offert
+112 880 i st f 146 380). Nu pris + moms (per rad, `vat_amount`/`vat_rate`, 0 % vid omvänd) − ROT, och `vat_total` sparas;
+migration `20261023090000_after_rot_includes_vat.sql` räknade om 16 offerter och 8 fakturor (ångra-SQL i filen). Hemägarens
+Budget: Offert 167 500 "inkl. moms" med Efter ROT 146 380, Mottagna fakturor 73 190 "att betala, inkl. moms och efter ROT",
+tabellens offertkolumn ×1,25 (det hemägaren skriver i den sparas ÷1,25), ROT-tabellen belopp/arbetskostnad/netto inkl. moms;
+översiktens bricka 73,2k / 146,4k "fakturerat av offerten, inkl. moms och efter ROT". unit `quoteTotals` 2. Kvar: `seed_demo_content`
+skriver fortfarande gamla `total_after_rot` för nyskapade demokopior; arbetsdetaljens Ekonomi visar exkl. moms för hemägaren.
+Demots datum rörliga sedan 23 okt (`20261023080000_reanchor_public_demo_dates.sql`, pg_cron 03:41).
+**(Historik) P1 till Fable/Carl, moms:** hemägarens Budget märker offerten 134 000 kr "inkl. moms" medan byggarens märker samma 134 000 kr
 "ex moms" (Kundpris ex moms). Regeln är "proffs ex moms, hemägare inkl. moms": antingen räknar hemägarvyn inte om (×1,25) eller
 så är märkningen fel. Också arbetsdetaljens "Budget 28 000 · arbetskostnad 11 000 · material 0" utan moms och med redigerbara
 betalfält för hemägaren; "INTERNA ANTECKNINGAR … delas aldrig med arbetare" visas för hemägaren.

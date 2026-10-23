@@ -72,6 +72,9 @@ import { BudgetPaymentDialog } from "./shared/BudgetPaymentDialog";
 import { RowPaymentMenu } from "./shared/RowPaymentMenu";
 import { SelectCheckbox } from "./shared/SelectCheckbox";
 
+/** VAT the homeowner's planned amounts are shown with (25 %). */
+const HOMEOWNER_VAT = 0.25;
+
 // Status badge colors for combined status column
 // Status badge colors now come from shared getStatusBadgeColor()
 
@@ -99,7 +102,7 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
   // All data fetching + row construction lives in this hook so both Owner and
   // Contractor shells can consume it without duplicating the 460-line fetch.
   const {
-    rows,
+    rows: dataRows,
     extraTotal,
     projectBudget,
     loading,
@@ -110,6 +113,13 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
     allRooms,
     refetch: fetchData,
   } = useBudgetData(projectId);
+  // Planned amounts are stored ex moms; the homeowner reads and types them inkl. moms (proffs ex moms, hemägare
+  // inkl. moms). Paid and bought amounts are money that moved and stay as they are (blind review 22 okt: the
+  // homeowner's "Alla belopp inkl. moms" stood over the builder's ex-moms figures).
+  const rows = useMemo(
+    () => (isBuilder ? dataRows : dataRows.map((r) => (r.budget ? { ...r, budget: Math.round(r.budget * (1 + HOMEOWNER_VAT) * 100) / 100 } : r))),
+    [dataRows, isBuilder]
+  );
 
   // UI-only toolbar state (kept here, not in the data hook)
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -554,8 +564,10 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
     }
 
     // Numeric fields
-    const numValue = parseFloat(value);
-    if (isNaN(numValue)) return;
+    const typed = parseFloat(value);
+    if (isNaN(typed)) return;
+    // The homeowner typed the planned amount inkl. moms; it is stored ex moms like every other.
+    const numValue = !isBuilder && col === "budget" ? Math.round((typed / (1 + HOMEOWNER_VAT)) * 100) / 100 : typed;
 
     try {
       const dbField = row.type === "task" ? TASK_FIELD_MAP[col] : MATERIAL_FIELD_MAP[col];
