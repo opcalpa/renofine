@@ -9,6 +9,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dropThinInk, fillHollowWalls } from '@/lib/rasterPlan/hollowWalls';
 import { seedRooms } from '@/lib/rasterPlan/seeds';
+import { drawnLines, pictureFixtures, roomSizes } from '@/lib/rasterPlan/pictureFixtures';
+import { classifyFixtures } from '@/lib/vectorPlan/fixtures';
 
 const W = 600, H = 420;
 
@@ -133,4 +135,18 @@ test('a line drawn between two names keeps them apart, even a faint one', () => 
     { name: 'Kattvind', x: 380, y: 290 },
   ], { sheet: true });
   assert.deepEqual(plan.rooms.filter((r) => !r.unnamed).map((r) => r.name).sort(), ['Kattvind', 'Sovrum', 'Vardagsrum']);
+});
+
+test('the counter and the wardrobe come back as furnishings, said by their shape', () => {
+  const img = picture();
+  const plan = seedRooms(img, [{ name: 'Sovrum', x: 180, y: 200 }, { name: 'Kök', x: 420, y: 200 }], { sheet: true });
+  const gray = new Uint8Array(W * H).map((_, i) => img.data[i * 4]);
+  const k = 13;
+  const fx = pictureFixtures(drawnLines(gray, 128), plan.labels, W, H, k, roomSizes(plan.labels, plan.rooms.length));
+  const kinds = classifyFixtures(fx, plan.rooms.map((r) => r.name)).map((c) => c.kind);
+  assert.ok(kinds.includes('kitchen_unit'), `kinds ${kinds}`);
+  assert.ok(kinds.includes('wardrobe'), `kinds ${kinds}`);
+  const counter = fx[kinds.indexOf('kitchen_unit')];
+  assert.equal(plan.rooms[counter.room].name, 'Kök');
+  assert.ok(counter.againstWall);
 });

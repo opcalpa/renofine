@@ -33,6 +33,7 @@ import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
 import { solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
 import { chooseDoors, reachedRooms, snapOpenings } from '../src/lib/rasterPlan/snapOpenings.ts';
+import { drawnLines, pictureFixtures, roomSizes } from '../src/lib/rasterPlan/pictureFixtures.ts';
 
 const args = process.argv.slice(2);
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
@@ -271,6 +272,24 @@ for (const file of files) {
     console.log(`  ${(r.unnamed ? '? namnlöst' : r.name).padEnd(24)} ${r.m2.toFixed(1).padStart(5)} m²${want}${also}`);
   }
 
+  if (!isPdf) {
+    // The thin pen's furnishings, as the app reads them (pictureImport.ts), against the facit's counts.
+    const gray = toGray(img);
+    const planNames = picture.plan.rooms.map((r) => (r.unnamed ? undefined : r.name));
+    // As the app: only outlines that say what they are (pictureImport.ts drops the nameless boxes).
+    const all = pictureFixtures(drawnLines(gray, otsu(gray)), picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length));
+    const allClasses = classifyFixtures(all, planNames);
+    const fx = all.filter((_, i) => allClasses[i].kind !== 'object');
+    const classes = allClasses.filter((c) => c.kind !== 'object');
+    const byKind = {};
+    for (const c of classes) byKind[c.kind] = (byKind[c.kind] ?? 0) + 1;
+    const want = facit[base]?.fixtures;
+    const hit = want ? Object.entries(want).reduce((n, [kind, count]) => n + Math.min(count, byKind[kind] ?? 0), 0) : 0;
+    const of = want ? Object.values(want).reduce((a, b) => a + b, 0) : 0;
+    console.log(`  inredning: ${fx.length} (${Object.entries(byKind).map(([kind, n]) => `${kind} ${n}`).join(', ')})${want ? ` · mot facit ${hit}/${of}` : ''}`);
+    if (want) console.log(`FIXTURES|${base}|${hit}|${of}|${fx.length}`);
+    if (args.includes('--dump')) fx.forEach((f, i) => console.log(`    ${classes[i].kind.padEnd(13)} ${planNames[f.room] ?? '?'} vid ${Math.round(f.x / k)},${Math.round(f.y / k)} px, ${Math.round(f.w)}×${Math.round(f.h)} mm${f.againstWall ? ' mot vägg' : ''}${f.inner ? ' inre' : ''}${f.drains ? ` brunn ${f.drains}` : ''}${f.rounded ? ' rundad' : ''}`));
+  }
   if (isPdf && args.includes('--fixtures')) {
     const { fixtures, classes } = await pdfFixtures(file, picture, k, texts);
     const byRoom = new Map();

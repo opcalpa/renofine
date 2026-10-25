@@ -142,7 +142,7 @@ export interface FixtureContext {
 }
 
 export function classifyFixture(
-  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner' | 'drains' | 'rounded' | 'part'>>,
+  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner' | 'drains' | 'rounded' | 'part' | 'picture'>>,
   roomName?: string,
   context: FixtureContext = {},
 ): FixtureClass {
@@ -184,7 +184,9 @@ export function classifyFixture(
     if (between(s, 550, 650) && f.againstWall) return as('kitchen_unit');
     return as('object');
   }
-  if (between(s, 450, 700) && between(l, 500, Infinity) && (room === 'hall' || f.againstWall)) return as('wardrobe');
+  // A broker's picture draws a wardrobe shallow (Treor's G boxes are 380–420 deep): long against a wall is enough.
+  const minDepth = f.picture && l >= 1.5 * s ? 330 : 450;
+  if (between(s, minDepth, 700) && between(l, 500, Infinity) && (room === 'hall' || f.againstWall)) return as('wardrobe');
   return as('object');
 }
 

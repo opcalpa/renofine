@@ -52,6 +52,8 @@ export interface Fixture {
    * along, rotated to climb the way its arrow points) or a chimney. Placed at this size and turn.
    */
   part?: { kind: 'stair' | 'chimney'; across: number; along: number; rotationDeg: number };
+  /** Read off a picture (a broker's plan): its sizes are the drawing's approximation, a wardrobe often drawn shallow. */
+  picture?: boolean;
 }
 
 export interface FixtureLine {

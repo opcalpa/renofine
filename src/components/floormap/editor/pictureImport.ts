@@ -23,6 +23,7 @@ import { classifyFixtures } from '@/lib/vectorPlan/fixtures';
 import { chimneyFixtures } from '@/lib/vectorPlan/fixtureShapes';
 import { solidBlocks } from '@/lib/rasterPlan/solidBlocks';
 import { otsu, toGray } from '@/lib/rasterPlan/lines';
+import { drawnLines, pictureFixtures, roomSizes } from '@/lib/rasterPlan/pictureFixtures';
 
 /** Render resolution: enough for a 1:100 sale plan's walls, light enough to grow rooms on in the tab. */
 const PICTURE_DPI = 100;
@@ -149,7 +150,9 @@ export async function readImageAsPicture(file: Blob, fileName: string): Promise<
   const read = (totalM2: number | null): PictureCandidate | null => {
     const picture = readPicturePlan(img, seeds, { totalM2 });
     const found = candidateOf(img, picture, seeds, 1, (rooms, _doors, k) =>
-      chimneyFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k })), rooms),
+      // A black block in a kitchen is the hob, not a chimney (Treor's stove).
+      chimneyFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k })), rooms)
+        .filter((f) => roomTypeFromName(rooms[f.room]?.name) !== 'kitchen'),
     asked);
     return found && { ...found, withTotalM2: (m2: number) => read(m2) };
   };
@@ -179,7 +182,18 @@ export async function readNamesOfPicture(file: Blob): Promise<string[]> {
   return seedsFromTexts(labels ?? [], img?.width ?? 0, img?.height ?? 0, { listed: true }).map((s) => s.name);
 }
 
-type Furnish = (rooms: { points: { x: number; y: number }[]; areaMm2: number }[], doorsMm: { x1: number; y1: number; x2: number; y2: number }[], k: number) => ScaleCandidate['result']['fixtures'];
+/**
+ * The reader's rooms (`plan.rooms`, in the labels' numbering) to the picture's rooms, which leave out
+ * nameless areas outside the plan: matched by outline, -1 when the room was left out.
+ */
+function planRoomToRoom(picture: PicturePlan, planRoom: number): number {
+  const r = picture.plan.rooms[planRoom];
+  if (!r) return -1;
+  const k = picture.scale.mmPerPx;
+  return picture.rooms.findIndex((q) => q.name === r.name && q.unnamed === r.unnamed && Math.abs(q.points[0].x - r.points[0].x * k) < 1 && Math.abs(q.points[0].y - r.points[0].y * k) < 1);
+}
+
+type Furnish = (rooms: { points: { x: number; y: number }[]; areaMm2: number; name?: string }[], doorsMm: { x1: number; y1: number; x2: number; y2: number }[], k: number) => ScaleCandidate['result']['fixtures'];
 
 /** A picture's reading as an import candidate in its pixel units; null when it is no home's. */
 /** The vision model's doors and windows on a picture, as pixel boxes. */
@@ -195,7 +209,13 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     ...(r.unnamed ? {} : { name: r.name }),
     ...(roomTypeFromName(r.name) === 'balcony' ? { kind: 'balcony' as const } : {}),
   }));
-  const fixtures = furnish(rooms, picture.plan.doors.map(line), k);
+  // The furnishings drawn in the thin pen (pictureFixtures.ts), and what the caller adds (a chimney).
+  const gray = toGray(img);
+  const drawnPx = drawnLines(gray, otsu(gray));
+  const furnishings = pictureFixtures(drawnPx, picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length))
+    .map((f) => ({ ...f, room: planRoomToRoom(picture, f.room) }))
+    .filter((f) => f.room >= 0);
+  let fixtures = [...furnish(rooms, picture.plan.doors.map(line), k), ...furnishings];
   let windows = picture.plan.windows.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
   let doors = picture.plan.doors.map(line);
   let passages = picture.plan.passages.map(line);
@@ -217,6 +237,13 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   // inside the sheet's frame; ho12's stair well has only its windows).
   const kept = reachedRooms(picture.rooms, [...doors, ...passages, ...geometryWays], windows);
   rooms = rooms.filter((_, i) => kept[i]);
+  // A fixture names its room by index: renumbered with the rooms kept, gone with a room dropped.
+  const renumber = kept.reduce<number[]>((acc, keep, i) => (acc.push(keep ? acc.filter((v) => v >= 0).length : -1), acc), []);
+  fixtures = fixtures.map((f) => ({ ...f, room: renumber[f.room] ?? -1 })).filter((f) => f.room >= 0);
+  // Only what the outline says it is: a picture draws beds, sofas and tables too, and a dozen
+  // nameless boxes on the plan are noise, not a start (Treor's counter, sink, K/F and wardrobe stay).
+  const kinds = classifyFixtures(fixtures, rooms.map((r) => r.name));
+  fixtures = fixtures.filter((_, i) => kinds[i].kind !== 'object');
   const indoor = picture.rooms.filter((r, i) => kept[i] && roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);
