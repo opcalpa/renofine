@@ -55,6 +55,45 @@ matplats+vardagsrum = ett rum, inga rum under 1 m², ingen tunn vägg som gräns
 mäklarbilden och säg hur stort köket är".
 👤 Hemägaren släpper in annonsens bild och får ett sovrum som är större än det är, och ett kök på 1,7 m², utan varning.
 
+### Hur vi gör den här bilden rätt utan att bara passa in den (Carl + omdömesmodellen 25 okt)
+
+**Carls ord:** läsaren ska bli bättre på att rita ut enbart väggar och skilja ut det som inte är vägg, i köket bänkar med
+tydlig spis och diskbänk, och G i passagen är garderober, inte en konstig vägg. Bilden är ett exempel vi vill naila, och
+förbättringen ska stärka verktyget i allmänhet, inte bara den här skärmbilden.
+
+**Varför felen hänger ihop:** bildvägen växer rummen ur namnen först och låter allt bläck vara "vägg". Därför klipper
+bänkarna köket, K/F-blocket blir vägg, garderoben G blir ett rum och väggar som inte är bläck blir 1 mm-gränser. Samma
+fel finns redan i held-out: ho06 "K/F och TM/TT blir rum", ho07 "Klk tar fel yta", ho08 "namnlös hall". Att rätta det här
+är alltså en regel för alla mäklarbilder, och held-out-tavlan är beviset.
+
+**Ordning (bläcket först, sedan rummen):**
+1. **Bläckklasser före rummen.** En mäklarbild ritar väggar med den tjockaste linjen, inredning med tunn linje, bänkar och
+   överskåp streckat. Mät linjebredderna i bilden, låt den tjocka klassen vara väggar (samma knep som `solidBlocks` för
+   murstocken) och allt tunt som sluter en låda av standardmått mot en vägg vara inredning: 600 mm djup rad = köksbänk,
+   ~600×600 i hall = garderob, fyra ringar = spis, oval i bänk = diskho (`classifyFixtures` finns för vektorvägen, bildvägen
+   får samma). Inredning växer rummen igenom: golvet går under bänken. Inga 1 mm-väggar skapas, gränser utan bläck blir
+   osynliga rumsgränser eller ingenting.
+2. **Mäklarens förkortningar är objekt, inte rum.** G, K, F, K/F, TM, TT, DM, ST, U (ugn), M (micro) blir biblioteksobjekt
+   med rätt namn; KLK/Klk, WC, Bad, Hall, Entré, Kök är rum. Ordlistan ligger på ett ställe och eval räknar "inredning
+   hittad" per bild mot facit.
+3. **Dörrar stoppar växten.** Ett rum växer inte genom en öppning som lästs som dörr (`readOpeningsOnPicture` ger dem
+   redan). Det som blir över bakom en dörr utan namn är ett rum och heter Hall/Passage, så gången hos Carl och ho08:s
+   hall blir rätt och sovrum 2 får sin riktiga storlek.
+4. **Två namn i en yta utan vägg = ett rum.** Matplats/Vardagsrum blir ett rum med det större namnet; det andra namnet
+   står kvar som text i planen så det syns var matplatsen är (ingen zon: vi vet inte varför golvet skulle skilja sig).
+5. **Samma bild, samma gissning:** skalgissningen deterministisk; flaggan "gissad" kvar.
+
+**Grinden som säger att verktyget blev bättre i allmänhet (process ur `picture-import-held-out-scoreboard-2026-10-19`):**
+Carls bild läggs som dev-bild med facit (8 rum + hall, sovrum 2 < sovrum 1, kök 5–6 m² med bänk, 2 garderober, spis,
+diskho, K/F, öppen spis; inga rum under 1 m²; inga 1 mm-väggar). Reglerna byggs mot den och Killinge; de åtta held-out-
+bilderna rör vi inte under bygget. Tavlan får tre kolumner till: **inredning hittad** (objekt mot facit), **namnlös hall**
+(ja/nej där facit har en), **tunna gränser** (antal, ska vara 0). Varje steg 1–5 körs på dev + held-out före merge; ett
+steg som sänker en held-out-kolumn mergas inte. Målet för held-out: rum-form upp från ≈4–5/8 på ho06–ho08, dörrar oförändrat
+eller upp. Efteråt hämtas 3–4 nya held-out-bilder i andra stilar (färgade golv, möblerade) som ingen regel har sett.
+
+**Bygget är arbetshästens**: reglerna ovan är tagna; tavlan först (steg 0), sedan 1–5 i ordning, blind granskning
+"importera mäklarbilden och säg hur stort köket är" sist.
+
 ---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
 status: todo
