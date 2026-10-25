@@ -133,6 +133,12 @@ eller upp. Efteråt hämtas 3–4 nya held-out-bilder i andra stilar (färgade g
 - **Kvar:** WC läses som tvättställ; laundryns maskiner blir tvättställ (ho04); köket i Treor får ett snett hörn mot väggens
   hack; murstocken (Treors öppna spis) hittas inte; ho12 Gästrum och ho01 gången sämre än före; **Carls fråga:** ska ett kök
   i öppen planlösning slås ihop med vardagsrummet (regeln 19 okt säger ja; ho01 gör det nu)?
+- **Blind granskning 25 okt** (förstagångsanvändare, Playwright, demot): hittade vägen själv, fick 7 rum med rätt
+  storleksordning, båda garderoberna, diskho och bänkskåp. **Fel:** en vägg mellan Entré och Kök där gången är öppen (den stängda
+  dörröppningen vid gångens slut blev vägg), en dörr mellan vardagsrum och entré där det är en öppning, ett hål i
+  vardagsrummet vid balkongen, kökets sneda gräns, WC blev handfat, spisen inget objekt, K/F utan namn. Utanför importen:
+  tipset "Use the Planning tab" pekar på en flik som inte finns, "Space" leder till rumslistan, uppladdningen är en ikon utan
+  text, "plinth" i granskningsrutan.
 
 ---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
