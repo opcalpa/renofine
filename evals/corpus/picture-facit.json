@@ -275,7 +275,6 @@
     "chimney": false,
     "style": "ihåliga väggar (två tunna linjer), öppningar utan dörrblad, inredning i samma tunna linje",
     "source": "Carl 25 okt, mäklarbild webp 1440 px; facit mätt i bildens pixlar 25 okt",
-    "hall": true,
     "openPlan": [
       [
         "Matplats",
@@ -300,6 +299,18 @@
         "Sovrum 1",
         0.15,
         0.3
+      ],
+      [
+        "Entré",
+        "Sovrum 1",
+        0.6,
+        1.0
+      ],
+      [
+        "Vardagsrum",
+        "Sovrum 1",
+        1.6,
+        2.4
       ]
     ],
     "fixtures": {
@@ -316,6 +327,7 @@
     "mmPerPx": [
       10.8,
       12.8
-    ]
+    ],
+    "note": "Gången från entrén ner till köket har ingen dörr mot entrén: den hör till Entré (Entré/Sovrum 1 ≈ 0,82 med gången, 0,57 utan). Matplats och vardagsrum är en öppen yta."
   }
 }

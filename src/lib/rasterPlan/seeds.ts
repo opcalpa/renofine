@@ -24,8 +24,9 @@ import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { removeFloorGrid } from './floorGrid.ts';
 import { dropThinInk, fillHollowWalls } from './hollowWalls.ts';
+import { roomTypeFromName, type RoomType } from '../../components/floormap/utils/roomType.ts';
 import { closeWindowGaps, lineMarks, type WindowGap } from './windowGaps.ts';
-import { closeSwingDoors, doorsInWalls, leakedDoors, roomsBeside, type WallGap } from './doorGaps.ts';
+import { closeSwingDoors, doorsInWalls, doorways, leakedDoors, roomsBeside, type WallGap } from './doorGaps.ts';
 
 /** The widest floor tile looked for is at least this many pixels apart. */
 const MIN_TILE_PX = 6;
@@ -61,6 +62,8 @@ export interface SeededRoom {
   seed?: number;
   /** A piece cut off at a neck: the room it ran out from (index into rooms). */
   cutFrom?: number;
+  /** Names of rooms merged into this one (two names in one open floor), with where they are written, px. */
+  alsoNamed?: { name: string; x: number; y: number }[];
 }
 
 export interface MeetLine {
@@ -264,7 +267,9 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   for (const { box: [x0, y0, x1, y1] } of options.shut ?? []) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ink[y * W + x] = 1;
   removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
   // Furniture, names and swings are drawn thin: the rooms grow under them, only walls part rooms.
-  const thinDropped = options.sheet ? dropThinInk(ink, W, H) : false;
+  // What the drawing draws, faint lines too (a knee wall drawn grey, ho07): no room merges across it.
+  const drawn = options.sheet ? ink.map((v, i) => (v || gray[i] < FAINT_LINE ? 1 : 0)) : null;
+  const thinDropped = options.sheet ? dropThinInk(ink, W, H, seeds) : false;
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -501,6 +506,9 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   }
   findUnnamedRooms(label, wall, dist, W, H, (options.minRoomShare ?? 0.005) * N, names);
   liftNamesOffFurniture(label, wall, W, H, names);
+  // Two names in one open floor (Matplats and Vardagsrum, Treor) are one room, as the architect
+  // drew it (Carl 2026-10-19): only a wall, a door or a drawn line parts rooms.
+  const merged = thinDropped && drawn ? mergeOpenFloors(label, W, H, names, drawn) : new Map<number, number[]>();
 
   // Rooms: the floor includes the furniture standing on it, so first close
   // over furniture strokes and fill what they enclose; then drop the narrow
@@ -521,7 +529,8 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     roomOf[id] = rooms.length;
     for (let i = 0; i < N; i++) if (mask[i] && !kept[i]) kept[i] = rooms.length + 1;
     const from = n.cutFrom !== undefined ? roomOf[n.cutFrom] : -1;
-    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area, ...(n.seed !== undefined && !n.unnamed ? { seed: n.seed } : {}), ...(from >= 0 ? { cutFrom: from } : {}) });
+    const also = merged.get(id)?.map((k2) => ({ name: seeds[k2].name, x: seeds[k2].x, y: seeds[k2].y }));
+    rooms.push({ name: n.name, unnamed: n.unnamed, points: outline, areaPx: area, ...(n.seed !== undefined && !n.unnamed ? { seed: n.seed } : {}), ...(from >= 0 ? { cutFrom: from } : {}), ...(also?.length ? { alsoNamed: also } : {}) });
   });
 
   // Final labels in room numbering; arms trimmed off count as no room.
@@ -532,9 +541,11 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   }
   // A room on both sides of a doorway ran out through its own open door into a hall nobody named
   // (Killinge's bedroom took the stair hall): grown again with the doorway shut, the hall is its own.
+  // On a printed plan whose walls were read (thin pen dropped) every doorway is shut, not only the
+  // leaked ones: the hall behind a door is a room of its own (Treor's corridor, ho08's hall).
   if (!options.shut && options.windows !== false) {
-    const leaked = leakedDoors(ink, labels, W, H);
-    if (leaked.length) return seedRooms(img, seeds, { ...options, shut: leaked });
+    const shut = thinDropped ? doorways(ink, W, H) : leakedDoors(ink, labels, W, H);
+    if (shut.length) return seedRooms(img, seeds, { ...options, shut });
   }
   // A doorway is kept shut only where it now parts two rooms; one that cut a room's floor off into
   // nothing (an open plan's pier, sale plan 01) is opened again.
@@ -602,6 +613,64 @@ function straighten(img: RasterImage, rooms: SeededRoom[], floor: Int32Array, in
     const pts = squareOutline(mask, W, H, cell);
     if (pts.length >= 3) rooms[k].points = pts;
   }
+}
+
+/** Lighter than this (0–255) is paper; darker is a line, even one too faint to be ink. */
+const FAINT_LINE = 215;
+/** Two rooms touching along at least this many times the smaller one's side are one open floor. */
+const OPEN_FLOOR_CONTACT = 1;
+const OUTDOOR = /balkong|altan|terrass|uteplats|veranda|balcony|terrace|patio|deck/iu;
+const MERGE_RANK: Partial<Record<RoomType, number>> = { living: 3, kitchen: 2, bedroom: 1 };
+
+/**
+ * Merge named rooms that share a long stretch of open floor: no wall, door or drawn line between them,
+ * and the stretch longer than the smaller room's side. An opening between two wall ends (Entré into
+ * the living room) is short beside the rooms and keeps them apart. Returns, per kept label, the
+ * seeds whose names were merged into it.
+ */
+function mergeOpenFloors(label: Int32Array, W: number, H: number, names: RegionName[], drawn: Uint8Array): Map<number, number[]> {
+  const n = names.length;
+  const size = new Float64Array(n + 1);
+  const contact = new Map<string, number>();
+  for (let i = 0; i < W * H; i++) {
+    const a = label[i];
+    if (a <= 0) continue;
+    size[a]++;
+    const x = i % W;
+    for (const j of [x < W - 1 ? i + 1 : -1, i + W < W * H ? i + W : -1]) {
+      if (j < 0) continue;
+      const b = label[j];
+      if (b <= 0 || b === a) continue;
+      // Open floor only: where the drawing has a line (a knee wall, a counter's front) the rooms
+      // met because the line was dropped as thin, not because the floor runs on.
+      if (drawn[i] || drawn[j]) continue;
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+      contact.set(key, (contact.get(key) ?? 0) + 1);
+    }
+  }
+  const named = (l: number) => l >= 1 && l <= n && !names[l - 1].unnamed && names[l - 1].seed !== undefined && !OUTDOOR.test(names[l - 1].name);
+  const into = new Int32Array(n + 1).map((_, i) => i);
+  const root = (l: number): number => (into[l] === l ? l : (into[l] = root(into[l])));
+  for (const [key, len] of [...contact.entries()].sort((p, q) => q[1] - p[1])) {
+    const [a, b] = key.split('|').map(Number);
+    if (!named(a) || !named(b)) continue;
+    const ra = root(a), rb = root(b);
+    if (ra === rb) continue;
+    if (len < OPEN_FLOOR_CONTACT * Math.sqrt(Math.min(size[ra], size[rb]))) continue;
+    // The room keeps the name of what the floor mostly is: a living room before a dining place, then the larger.
+    const rank = (l: number) => MERGE_RANK[roomTypeFromName(names[l - 1].name) ?? 'other'] ?? 0;
+    const [big, small] = rank(ra) > rank(rb) || (rank(ra) === rank(rb) && size[ra] >= size[rb]) ? [ra, rb] : [rb, ra];
+    into[small] = big;
+    size[big] += size[small];
+  }
+  const out = new Map<number, number[]>();
+  for (let l = 1; l <= n; l++) {
+    const r = root(l);
+    if (r === l) continue;
+    out.set(r, [...(out.get(r) ?? []), names[l - 1].seed!]);
+  }
+  if (out.size) for (let i = 0; i < W * H; i++) if (label[i] > 0 && label[i] <= n) label[i] = root(label[i]);
+  return out;
 }
 
 /** The ink as a black-on-white picture, for the line reader. */

@@ -316,7 +316,8 @@ export interface PicturePlan {
   seeds: PictureSeed[];
   scale: PictureScale;
   /** Rooms in mm, with the name the seed gave; unnamed ones far from every seed are dropped. */
-  rooms: { name: string; unnamed: boolean; points: Point[]; m2: number; writtenM2?: number }[];
+  /** `alsoNamed`: names merged into the room (one open floor), where they are written, mm. */
+  rooms: { name: string; unnamed: boolean; points: Point[]; m2: number; writtenM2?: number; alsoNamed?: { name: string; x: number; y: number }[] }[];
 }
 
 /**
@@ -374,7 +375,8 @@ export function readPicturePlan(
     .map((r) => {
       const points = r.points.map((p) => ({ x: p.x * k, y: p.y * k }));
       const writtenM2 = r.seed !== undefined ? seeds[r.seed]?.writtenM2 : undefined;
-      return { name: r.name, unnamed: r.unnamed, points, m2: polygonArea(points) / 1e6, ...(writtenM2 !== undefined ? { writtenM2 } : {}) };
+      const alsoNamed = r.alsoNamed?.map((a) => ({ name: a.name, x: a.x * k, y: a.y * k }));
+      return { name: r.name, unnamed: r.unnamed, points, m2: polygonArea(points) / 1e6, ...(writtenM2 !== undefined ? { writtenM2 } : {}), ...(alsoNamed ? { alsoNamed } : {}) };
     });
   return { plan, seeds, scale, rooms };
 }

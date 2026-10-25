@@ -231,7 +231,7 @@ function squareFilter(src: Uint8Array, W: number, H: number, r: number, max: boo
  * rooms grow through them; only walls (thick, solid or filled hollow) and the doors and windows
  * closed in them part rooms. Returns false and leaves `ink` alone on a plan whose walls are thin.
  */
-export function dropThinInk(ink: Uint8Array, W: number, H: number): boolean {
+export function dropThinInk(ink: Uint8Array, W: number, H: number, names: { x: number; y: number }[] = []): boolean {
   const r = Math.max(1, Math.round(THIN_SHARE * Math.max(W, H)));
   const thick = squareFilter(squareFilter(ink, W, H, r, false), W, H, r, true);
   let all = 0, kept = 0;
@@ -245,8 +245,78 @@ export function dropThinInk(ink: Uint8Array, W: number, H: number): boolean {
   const outside = paperOutside(ink, W, H);
   bridgeWindows(walls, ink, outside, W, H);
   sealEnvelope(walls, ink, outside, W, H);
+  keepDividers(walls, ink, names, W, H);
   ink.set(walls);
   return true;
+}
+
+/** How far from a written name its floor is looked for, share of the long side. */
+const NAME_REACH_SHARE = 0.03;
+
+/**
+ * A thin line between two named rooms stays: it is a line the architect drew to part them (a knee
+ * wall in front of the kattvind, ho07; a door's leaf and swing). A counter, a wardrobe or a letter
+ * only closes off white that no name is written in. Told by the white each thin piece borders
+ * with every line still drawn: two areas with a name each, and the piece parts rooms.
+ */
+function keepDividers(walls: Uint8Array, ink: Uint8Array, names: { x: number; y: number }[], W: number, H: number) {
+  if (names.length < 2) return;
+  const N = W * H;
+  // White areas with every line drawn, 4-connected.
+  const area = new Int32Array(N);
+  const size: number[] = [0];
+  const stack: number[] = [];
+  for (let s = 0; s < N; s++) {
+    if (ink[s] || area[s]) continue;
+    const id = size.length;
+    size.push(0);
+    area[s] = id;
+    stack.push(s);
+    while (stack.length) {
+      const i = stack.pop()!;
+      size[id]++;
+      const x = i % W;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+        if (j >= 0 && j < N && !ink[j] && !area[j]) { area[j] = id; stack.push(j); }
+      }
+    }
+  }
+  // Each name's area: the largest white area within reach of where it is written (its letters' holes are tiny).
+  const reach = Math.max(4, Math.round(NAME_REACH_SHARE * Math.max(W, H)));
+  const named = new Set<number>();
+  for (const n of names) {
+    let best = 0;
+    for (let dy = -reach; dy <= reach; dy += 2) for (let dx = -reach; dx <= reach; dx += 2) {
+      const x = Math.round(n.x) + dx, y = Math.round(n.y) + dy;
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const a = area[y * W + x];
+      if (a && size[a] > size[best]) best = a;
+    }
+    if (best) named.add(best);
+  }
+  if (named.size < 2) return;
+  // Thin pieces, 8-connected, and the named areas each one borders.
+  const seen = new Uint8Array(N);
+  for (let s = 0; s < N; s++) {
+    if (!ink[s] || walls[s] || seen[s]) continue;
+    const piece: number[] = [];
+    const borders = new Set<number>();
+    seen[s] = 1;
+    stack.push(s);
+    while (stack.length) {
+      const i = stack.pop()!;
+      piece.push(i);
+      const x = i % W, y = (i / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx;
+        if (!ink[j]) { if (named.has(area[j])) borders.add(area[j]); continue; }
+        if (!walls[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+      }
+    }
+    if (borders.size >= 2) for (const i of piece) walls[i] = 1;
+  }
 }
 
 /** A window is at most this share of the long side wide (~3 m on a 1440 px sale plan). */

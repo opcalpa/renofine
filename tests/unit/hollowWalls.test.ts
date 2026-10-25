@@ -8,6 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dropThinInk, fillHollowWalls } from '@/lib/rasterPlan/hollowWalls';
+import { seedRooms } from '@/lib/rasterPlan/seeds';
 
 const W = 600, H = 420;
 
@@ -97,4 +98,39 @@ test('a counter front in line with a wall end is not taken for a window', () => 
   fillHollowWalls(s.ink, W, H);
   dropThinInk(s.ink, W, H);
   assert.equal(s.at(445, 250), 0, 'the front is no wall: the floor runs on past it');
+});
+
+/** The flat as a picture (black lines on white), for the whole reader. */
+function picture(extra?: (px: (x: number, y: number, v: number) => void) => void) {
+  const s = flat();
+  const data = new Uint8ClampedArray(W * H * 4).fill(255);
+  const px = (x: number, y: number, v: number) => { const i = (y * W + x) * 4; data[i] = data[i + 1] = data[i + 2] = v; };
+  for (let i = 0; i < W * H; i++) if (s.ink[i]) px(i % W, (i / W) | 0, 0);
+  extra?.(px);
+  return { width: W, height: H, data };
+}
+
+test('two names in one open floor are one room; the counter is floor of the kitchen', () => {
+  const img = picture();
+  const plan = seedRooms(img, [
+    { name: 'Sovrum', x: 180, y: 200 },
+    { name: 'Vardagsrum', x: 380, y: 120 },
+    { name: 'Matplats', x: 380, y: 290 },
+  ], { sheet: true });
+  const named = plan.rooms.filter((r) => !r.unnamed);
+  assert.deepEqual(named.map((r) => r.name).sort(), ['Sovrum', 'Vardagsrum']);
+  const living = named.find((r) => r.name === 'Vardagsrum')!;
+  assert.deepEqual(living.alsoNamed?.map((a) => a.name), ['Matplats']);
+  // The room runs under the counter to the right wall (x 540), not to the counter's front (x 495).
+  assert.ok(Math.max(...living.points.map((p) => p.x)) > 530, `right edge ${Math.max(...living.points.map((p) => p.x))}`);
+});
+
+test('a line drawn between two names keeps them apart, even a faint one', () => {
+  const img = picture((px) => { for (let x = 311; x < 540; x++) px(x, 205, 190); });
+  const plan = seedRooms(img, [
+    { name: 'Sovrum', x: 180, y: 200 },
+    { name: 'Vardagsrum', x: 380, y: 120 },
+    { name: 'Kattvind', x: 380, y: 290 },
+  ], { sheet: true });
+  assert.deepEqual(plan.rooms.filter((r) => !r.unnamed).map((r) => r.name).sort(), ['Kattvind', 'Sovrum', 'Vardagsrum']);
 });

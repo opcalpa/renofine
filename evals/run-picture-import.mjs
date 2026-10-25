@@ -267,7 +267,8 @@ for (const file of files) {
   console.log(`  öppningar per slag: ${Object.entries(kinds).map(([kind, n]) => `${kind} ${n}`).join(', ')}`);
   for (const r of picture.rooms) {
     const want = r.writtenM2 ? ` (skrivet ${r.writtenM2})` : '';
-    console.log(`  ${(r.unnamed ? '? namnlöst' : r.name).padEnd(24)} ${r.m2.toFixed(1).padStart(5)} m²${want}`);
+    const also = r.alsoNamed?.length ? ` (+ ${r.alsoNamed.map((a) => a.name).join(', ')})` : '';
+    console.log(`  ${(r.unnamed ? '? namnlöst' : r.name).padEnd(24)} ${r.m2.toFixed(1).padStart(5)} m²${want}${also}`);
   }
 
   if (isPdf && args.includes('--fixtures')) {
@@ -284,7 +285,8 @@ for (const file of files) {
 
   const f = facit[base];
   if (f) {
-    const names = picture.rooms.filter((r) => !r.unnamed).map((r) => splitLabel(r.name).name.toLowerCase());
+    // A name merged into an open floor is read too: it stands in its room (Matplats in Vardagsrum).
+    const names = picture.rooms.filter((r) => !r.unnamed).flatMap((r) => [r.name, ...(r.alsoNamed ?? []).map((a) => a.name)]).map((n) => splitLabel(n).name.toLowerCase());
     const hit = f.rooms.filter((n) => names.some((x) => x.includes(n.toLowerCase())));
     const junk = picture.rooms.filter((r) => !r.unnamed && !f.rooms.some((n) => r.name.toLowerCase().includes(n.toLowerCase()))).length;
     scoreNames += hit.length; scoreNamesOf += f.rooms.length; scoreJunk += junk;

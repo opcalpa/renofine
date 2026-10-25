@@ -16,6 +16,8 @@ import { DOOR_MIN_PX, DOOR_MIN_THICKNESSES, MAX_GAP_SHARE, MAX_WALL_SHARE, WALL_
 
 /** A door is at most this many wall thicknesses wide: wider is an opening in an open plan. */
 const DOOR_MAX_THICKNESSES = 9;
+/** How far back from a wall's end its thickness is read, px. */
+const END_BACK_PX = 6;
 /** A meeting line this close to a door found in the wall is that door's. */
 const MEET_REACH_PX = 12;
 
@@ -61,7 +63,14 @@ export function wallGaps(ink: Uint8Array, W: number, H: number): WallGap[] {
         while (a < A && !ink[at(a, b)]) a++;
         if (a >= A) break;
         const r = a, gap = r - l - 1;
-        const tl = across[at(l, b)], tr = across[at(r, b)];
+        // The wall's thickness a few pixels back from its end: a fixture drawn against the wall's
+        // end (a sink cabinet beside the bathroom door, Treor) makes the end pixel itself thick.
+        const back = (p: number, dir: number) => {
+          let t = across[at(p, b)];
+          for (let k = 1; k <= END_BACK_PX && p + dir * k >= 0 && p + dir * k < A && ink[at(p + dir * k, b)]; k++) t = Math.min(t, across[at(p + dir * k, b)]);
+          return t;
+        };
+        const tl = back(l, -1), tr = back(r, 1);
         if (tl < thick || tr < thick || tl > maxWall || tr > maxWall) continue;
         if (Math.abs(tl - tr) > Math.max(2, 0.5 * Math.min(tl, tr))) continue;
         const t = Math.max(tl, tr);
@@ -197,4 +206,13 @@ export function leakedDoors(ink: Uint8Array, labels: Int32Array, W: number, H: n
     const [a, b] = besides(g, labels, W, H);
     return a > 0 && a === b;
   });
+}
+
+/**
+ * Every door-wide gap in the walls (BACKLOG picture-import-broker-plan-corridor-kitchen-2026-10-25):
+ * on a printed plan a door stops a room's growth, so the hall behind it is its own room instead of
+ * the part of whichever room reached it first. Wider openings are open plan and stay open.
+ */
+export function doorways(ink: Uint8Array, W: number, H: number): WallGap[] {
+  return wallGaps(ink, W, H).filter((g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1) <= LEAK_MAX_THICKNESSES * g.thickness);
 }
