@@ -85,7 +85,18 @@ fel finns redan i held-out: ho06 "K/F och TM/TT blir rum", ho07 "Klk tar fel yta
    hall blir rätt och sovrum 2 får sin riktiga storlek.
 4. **Två namn i en yta utan vägg = ett rum.** Matplats/Vardagsrum blir ett rum med det större namnet; det andra namnet
    står kvar som text i planen så det syns var matplatsen är (ingen zon: vi vet inte varför golvet skulle skilja sig).
-5. **Samma bild, samma gissning:** skalgissningen deterministisk; flaggan "gissad" kvar.
+5. **Samma bild, samma gissning, och helst ingen gissning:** standardmåtten i inredningen ger skalan innan något annat
+   gissar: bänkdjup 600, K/F 600, badkar 1 600–1 700, innerdörr 800–900 (flera mått ⇒ median). Källan heter "uppskattad
+   från bänkdjupet" i stället för "gissad", och tavlans kolumn "skala ej gissad" ska gå upp från 0/12. Återstår bara
+   gissningen är den deterministisk.
+
+**Inredningens former (steg 1–2, samma i alla länder; bokstaven döper bara):** bänk = 600 mm djupt band mot vägg, tunn
+kontur, ofta streckad mittlinje (överskåp), blir bänkskiva med underskåp som enhet; spis = fyra ringar i bänken; diskho =
+oval/rektangel med kranprick i bänken; K/F = 600×600-låda i bänkens ände, utan bokstav "Vitvara"; DM/TM/U/M = lådor i bänken
+som bokstaven skiljer, annars "Objekt i bänken"; WC = oval med cisternrektangel mot vägg; handfat = liten oval/rektangel
+med kranprick; badkar = rundad rektangel 700×1 600–1 700; dusch = kvadrat 800–900 med diagonal eller brunnsring; garderob
+= 600×600 (eller 600 × längre) låda i hall/sovrum. Sorterna finns i `classifyFixtures` (vektorvägen); bildvägen får samma
+före rummen växer, varje sak som eget biblioteksobjekt.
 
 **Grinden som säger att verktyget blev bättre i allmänhet (process ur `picture-import-held-out-scoreboard-2026-10-19`):**
 Carls bild läggs som dev-bild med facit (8 rum + hall, sovrum 2 < sovrum 1, kök 5–6 m² med bänk, 2 garderober, spis,
