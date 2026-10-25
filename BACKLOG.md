@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: picture-import-broker-plan-corridor-kitchen-2026-10-25
-status: todo
+status: partial
 priority: P1
 tags: [floorplanner, import, bild, kvalitet, pelare-smart, carl-request]
 created: 2026-10-25
@@ -108,6 +108,31 @@ eller upp. Efteråt hämtas 3–4 nya held-out-bilder i andra stilar (färgade g
 
 **Bygget är arbetshästens**: reglerna ovan är tagna; tavlan först (steg 0), sedan 1–5 i ordning, blind granskning
 "importera mäklarbilden och säg hur stort köket är" sist.
+
+**BYGGT 25 okt (arbetshästen, 6 commits 6f7e1b4f…765baf9a, inte pushat):**
+- **Steg 0:** Carls bild i evalet som dev-bild `Mäklarbilder/Treor 3 rok.png` med facit (storleksförhållanden, öppen yta,
+  inredning, uppmätt skala 10,8–12,8 mm/px); evalet skriver `form:`/`SHAPE|` och `inredning:`/`FIXTURES|`.
+- **Steg 1 (bläcket först, `src/lib/rasterPlan/hollowWalls.ts`):** ihåliga väggar fylls (två raka obrutna linjer, en remsa av
+  planens egen väggbredd; text, garderobsrader och trappor fylls inte), den tunna pennan släpps före tillväxten, fönster
+  (två linjer över gapet eller utsikt mot papperet) och husets ytterkant hålls stängda. **Bara för mäklarbilder** (`thinPen`
+  från `readImageAsPicture`); en PDF läses som ritad (Lazuli-fixturen tappade annars köket). Två varv: första med varje linje
+  och alla dörröppningar stängda; raka tunna linjer som då skiljer två namngivna rum (knäväggen framför kattvinden) står kvar.
+- **Steg 2 (inredning, `pictureFixtures.ts`):** slutna konturer i rummen blir lådor som `classifyFixtures` klassar på form och
+  rum; en lång bänk ger diskhon för sig, streckad överskåpslinje räknas inte som markering, garderob får vara grund på en
+  mäklarbild; bara det som säger vad det är läggs in, inget i namnlösa ytor eller på balkongen; väggen bakom en mäklarbilds
+  bänk står kvar (`outlineWalls` `!f.picture`); en svart ruta i köket är spisen, ingen murstock.
+- **Steg 3:** alla dörröppningar stängs före tillväxten (gången blir entréns, inte sovrummets eller badets); en vägg-ändes
+  tjocklek läses en bit in; läckt dörr upp till 7 väggtjocklekar.
+- **Steg 4:** två namn i samma öppna golv blir ett rum med vardagsrummets namn först, `alsoNamed` bär det andra namnet;
+  aldrig över en ritad linje (även grå) och aldrig ett sovrum, bad, WC, tvätt eller förråd.
+- **Steg 5 (skalan ur standardmått):** mätt och **inte infört**: dörröppningarnas median gav −7 till +102 % fel på de nio
+  säljplanerna (skuggöppningar räknas med), rumsstorleksgissningen −13 till +31 %. Gissningen står kvar.
+- **I appen (demot, Carls bild):** Vardagsrum 23,9 (matplats i), Entré 11,2 (med gången), Sovrum 1 13,8 > Sovrum 2 10,8,
+  Kök 9,4 med båda bänkarna, Bad 3,0, Balkong 3,3; objekt: garderob ×2, köksinredning ×3, diskho, vitvara, tvättställ ×2.
+  Tavlan: Treor form 9/9; held-out dörrar 45/59 (var 42), fönster 50/64 (var 48), för ögat bättre på ho04/ho07/ho09/ho11.
+- **Kvar:** WC läses som tvättställ; laundryns maskiner blir tvättställ (ho04); köket i Treor får ett snett hörn mot väggens
+  hack; murstocken (Treors öppna spis) hittas inte; ho12 Gästrum och ho01 gången sämre än före; **Carls fråga:** ska ett kök
+  i öppen planlösning slås ihop med vardagsrummet (regeln 19 okt säger ja; ho01 gör det nu)?
 
 ---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
