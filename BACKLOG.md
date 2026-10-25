@@ -73,9 +73,13 @@ fel finns redan i held-out: ho06 "K/F och TM/TT blir rum", ho07 "Klk tar fel yta
    ~600×600 i hall = garderob, fyra ringar = spis, oval i bänk = diskho (`classifyFixtures` finns för vektorvägen, bildvägen
    får samma). Inredning växer rummen igenom: golvet går under bänken. Inga 1 mm-väggar skapas, gränser utan bläck blir
    osynliga rumsgränser eller ingenting.
-2. **Mäklarens förkortningar är objekt, inte rum.** G, K, F, K/F, TM, TT, DM, ST, U (ugn), M (micro) blir biblioteksobjekt
-   med rätt namn; KLK/Klk, WC, Bad, Hall, Entré, Kök är rum. Ordlistan ligger på ett ställe och eval räknar "inredning
-   hittad" per bild mot facit.
+2. **Formen avgör, bokstaven döper (Carl 25 okt).** En vägg är helt svart eller ihålig vit, löper obruten, hänger ihop med
+   andra väggar och bär dörrar och fönster. En garderob eller ett skåp är en tunn sluten låda i standardmått mot väggen med
+   något inuti (bokstav, streckad hylla, ringar). Det ser likadant ut oavsett land, så det är formen som skiljer inredning
+   från vägg, aldrig texten. Bokstaven ger bara namnet: svensk ordlista först (G, K, F, K/F, TM, TT, DM, ST, U, M), engelska
+   och spanska som andra rad (W, CL, Cl., WIC, KS, Armario, Lav.), och en okänd bokstav i en tunn låda blir ett "Objekt" som
+   användaren döper med ett klick, inte en vägg och inte ett rum. KLK/Klk, WC, Bad, Hall, Entré, Kök är rum. Ordlistan ligger
+   på ett ställe och eval räknar "inredning hittad" per bild mot facit, med en held-out-bild på engelska när vi har en.
 3. **Dörrar stoppar växten.** Ett rum växer inte genom en öppning som lästs som dörr (`readOpeningsOnPicture` ger dem
    redan). Det som blir över bakom en dörr utan namn är ett rum och heter Hall/Passage, så gången hos Carl och ho08:s
    hall blir rätt och sovrum 2 får sin riktiga storlek.
