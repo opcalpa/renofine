@@ -13,6 +13,49 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: picture-import-broker-plan-corridor-kitchen-2026-10-25
+status: todo
+priority: P1
+tags: [floorplanner, import, bild, kvalitet, pelare-smart, carl-request]
+created: 2026-10-25
+---
+## Mäklarbild som bild: gången blir sovrum, köket 1,7 m², en öppen yta delas och garderoben blir "Rum 3"
+
+Carl 25 okt, en 3 rok mäklarbild (webp 1440 px, inga mått) på en ny plan i Furusundsgatan-projektet (planen "Senaste",
+64 figurer). Omkörd i demot 25 okt med samma bild: samma fel, så det är läsaren, inte en engångsmiss. Skalet, balkongen,
+entrén, badet och sovrum 1 stämmer; importen säger själv "måtten blir gissade", frågar efter ytan och visar "Sätt skalan"
+efteråt. Det som är fel ger fel siffror utan att något varnar:
+
+1. **Gången försvinner in i sovrum 2.** Den namnlösa passagen mellan vardagsrummet, badet och köket har inget namn att växa
+   ur, så sovrum 2 växer genom sin dörr och tar den (14,9 m² hos Carl, 18,4 i demot; sovrum 1 13,6/18,7, fast sovrum 2 är
+   det mindre rummet). Väggen med dörren mellan vardagsrummet och sovrum 2 blev en streckad gräns, inte en vägg.
+   Regel att bygga: en namnlös yta som en dörr leder in i är ett rum (hall/passage), inte en del av grannen; beslut C
+   (20 okt) säger redan motsatsen för ytor utan dörr. Bänkar och skåp (streckade konturer, K/F-blocket) ska inte heller
+   klippa rum: köket är gången mellan dem.
+2. **Köket blev 1,7 m² (2,0 i demot).** Bara remsan mellan K/F-blocket och diskbänken räknas; bänkarna och spisens block
+   stängde ute resten. Rätt är ca 5–6 m² inklusive bänkytan (golvet går under bänken).
+3. **Matplats och vardagsrum delas med en påhittad trappstegsgräns** (streckad, tunn vägg 1 mm). Originalet är en öppen
+   yta med två namn. Regeln "ett glapp utan tröskellinje är EN yta" (CLAUDE.md 19 okt) ska gälla även bildläsaren:
+   två namn i en yta utan vägg emellan blir ett rum med båda namnen, eller en zon, aldrig två rum med fejkad gräns.
+4. **Garderoben "G" blev "Rum 3, 0,7 m²"**; den andra garderoben (mellan sovrummen) försvann. Namnet G ska bli
+   "Garderob", och under 1 m² utan egen dörr i originalet är det ett objekt (garderob i biblioteket) eller en del av
+   rummet, inte ett rum som räknas i boarean.
+5. **Den öppna spisen** blev en diagonal tunn vägg plus ett vitt hål; en streckad ruta mitt i vardagsrummet finns inte i
+   originalet. Spisen är ett objekt (regeln "import bygger bara det man kan rita själv", 14 okt).
+6. **Skalan skiljer mellan körningarna**: Carls körning 11,7 mm/px (64 m² + balkong), demot 12,5 mm/px (73 m²). Samma
+   pixlar, olika gissning. `typicalMmPerPx` är inte deterministisk eller läser olika namn-positioner från modellen; ta
+   reda på vilket. Gissningen ska vara samma för samma bild.
+7. **Finish:** sneda väggar som är raka (sovrum 1:s nederkant, 1 891-väggen vid 2,1°), måttsiffror över varandra vid
+   Rum 3/badet, köket och badet utan spis/diskbänk/WC/handfat, ett köksfönster saknas. I demot låg bilden dessutom
+   förskjuten ~40 px under rummen och vänsterväggen saknades (Carls körning hade båda rätt; kolla om det är PNG mot webp
+   eller lagrets placering vid upload).
+
+**Test:** `e2e/fixtures/` får Carls bild (nedskalad) och ett facit: 8 rum + hall, sovrum 2 < sovrum 1, kök ≥ 5 m²,
+matplats+vardagsrum = ett rum, inga rum under 1 m², ingen tunn vägg som gräns. Blind granskning: "importera den här
+mäklarbilden och säg hur stort köket är".
+👤 Hemägaren släpper in annonsens bild och får ett sovrum som är större än det är, och ett kök på 1,7 m², utan varning.
+
+---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
 status: todo
 priority: P2
