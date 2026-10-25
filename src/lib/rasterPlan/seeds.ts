@@ -23,7 +23,7 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { removeFloorGrid } from './floorGrid.ts';
-import { dropThinInk, fillHollowWalls } from './hollowWalls.ts';
+import { dropThinInk, fillHollowWalls, squareFilter } from './hollowWalls.ts';
 import { roomTypeFromName, type RoomType } from '../../components/floormap/utils/roomType.ts';
 import { closeWindowGaps, lineMarks, type WindowGap } from './windowGaps.ts';
 import { closeSwingDoors, doorsInWalls, doorways, leakedDoors, roomsBeside, type WallGap } from './doorGaps.ts';
@@ -125,6 +125,14 @@ export interface SeedOptions {
   sheetRules?: { confine?: boolean; escape?: boolean; union?: number };
   /** Close window gaps in thick walls (default true; windowGaps.ts). */
   windows?: boolean;
+  /**
+   * A broker's picture (a screenshot, an exported sale plan): its walls are read before its rooms
+   * (hollowWalls.ts) and the thin pen's furniture, names and swings stand on the floor, not in the
+   * rooms' way. A PDF read as a picture keeps reading every line as drawn.
+   */
+  thinPen?: boolean;
+  /** Second pass of a broker's picture: the thin lines that parted two named rooms in the first (`dividersBetweenRooms`). */
+  keepThin?: Uint8Array;
 }
 
 /** 8-connected components of the ink: a building's walls hang together; a legend, a logo, a title block are islands. */
@@ -260,7 +268,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   const ink = new Uint8Array(N);
   for (let i = 0; i < N; i++) ink[i] = gray[i] < thr ? 1 : 0;
   // A printed plan's hollow walls (two thin lines) become thick ink, the way every rule below reads a wall.
-  if (options.sheet) fillHollowWalls(ink, W, H, gray);
+  if (options.thinPen) fillHollowWalls(ink, W, H, gray);
   const gaps = options.windows !== false ? closeWindowGaps(ink, gray, W, H, thr) : { windows: [], doors: [] };
   // A door standing open with its swing drawn (doorGaps.ts): closed, so no room runs out through it.
   const swung = options.windows !== false ? closeSwingDoors(ink, W, H, lineMarks(gray, W, H, thr)) : { doors: [], windows: [] };
@@ -268,8 +276,26 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
   // Furniture, names and swings are drawn thin: the rooms grow under them, only walls part rooms.
   // What the drawing draws, faint lines too (a knee wall drawn grey, ho07): no room merges across it.
-  const drawn = options.sheet ? ink.map((v, i) => (v || gray[i] < FAINT_LINE ? 1 : 0)) : null;
-  const thinDropped = options.sheet ? dropThinInk(ink, W, H, seeds) : false;
+  const drawn = options.thinPen ? ink.map((v, i) => (v || gray[i] < FAINT_LINE ? 1 : 0)) : null;
+  // Second pass on a printed plan (`keepThin` from the first): the thin pen dropped but for the lines
+  // that parted two named rooms the first time, and every doorway shut before anything grows.
+  // First pass of a broker's picture: every doorway shut from the start, so the rooms the dividers
+  // are read from have not run out through their doors (Treor's bedroom into the hall).
+  if (options.thinPen && !options.keepThin && !options.shut) {
+    const probe = ink.slice();
+    if (dropThinInk(probe, W, H)) {
+      const shut = doorways(probe, W, H);
+      if (shut.length) return seedRooms(img, seeds, { ...options, shut });
+    }
+  }
+  const thinDropped = options.thinPen && options.keepThin ? dropThinInk(ink, W, H) : false;
+  if (thinDropped && options.keepThin) {
+    for (let i = 0; i < N; i++) if (options.keepThin[i]) ink[i] = 1;
+    if (!options.shut) {
+      const shut = doorways(ink, W, H);
+      if (shut.length) return seedRooms(img, seeds, { ...options, shut });
+    }
+  }
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -543,8 +569,15 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // (Killinge's bedroom took the stair hall): grown again with the doorway shut, the hall is its own.
   // On a printed plan whose walls were read (thin pen dropped) every doorway is shut, not only the
   // leaked ones: the hall behind a door is a room of its own (Treor's corridor, ho08's hall).
-  if (!options.shut && options.windows !== false) {
-    const shut = thinDropped ? doorways(ink, W, H) : leakedDoors(ink, labels, W, H);
+  // First pass on a printed plan: grown on every line drawn. The thin lines that parted two named
+  // rooms (a thin partition wall, a knee wall) are kept for the second pass; a counter's front or a
+  // wardrobe's side bordered one room and a nameless pocket, and go. A plan drawn all thin keeps this pass.
+  if (options.thinPen && !options.keepThin && options.windows !== false) {
+    const keepThin = dividersBetweenRooms(ink, label, names, W, H, r0 + 2);
+    if (keepThin) return seedRooms(img, seeds, { ...options, keepThin });
+  }
+  if (!options.shut && !thinDropped && options.windows !== false) {
+    const shut = leakedDoors(ink, labels, W, H);
     if (shut.length) return seedRooms(img, seeds, { ...options, shut });
   }
   // A doorway is kept shut only where it now parts two rooms; one that cut a room's floor off into
@@ -615,12 +648,72 @@ function straighten(img: RasterImage, rooms: SeededRoom[], floor: Int32Array, in
   }
 }
 
+/**
+ * The thin pen's pieces that part two named rooms, as grown on every line (labels: room index + 1).
+ * Null when the plan has no thick walls to stand on (dropThinInk declines): it is read as drawn.
+ */
+function dividersBetweenRooms(ink: Uint8Array, label: Int32Array, names: RegionName[], W: number, H: number, reach: number): Uint8Array | null {
+  const thick = ink.slice();
+  if (!dropThinInk(thick, W, H)) return null;
+  const N = W * H;
+  const keep = new Uint8Array(N);
+  const seen = new Uint8Array(N);
+  const stack: number[] = [];
+  // The growth stops a few pixels short of the ink (the walls are thickened): look that far out.
+  const named = (l: number) => l > 0 && l <= names.length && !names[l - 1].unnamed;
+  for (let s = 0; s < N; s++) {
+    if (!ink[s] || thick[s] || seen[s]) continue;
+    const piece: number[] = [];
+    const sides = new Set<number>();
+    seen[s] = 1;
+    stack.push(s);
+    while (stack.length) {
+      const i = stack.pop()!;
+      piece.push(i);
+      const x = i % W, y = (i / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx;
+        if (ink[j] && !thick[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
+      }
+      for (let dy = -reach; dy <= reach; dy += reach) for (let dx = -reach; dx <= reach; dx += reach) {
+        const xx = x + dx, yy = y + dy;
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const l = label[yy * W + xx];
+        if (named(l)) sides.add(l);
+      }
+    }
+    // A divider is a line: it fills its box. A counter's or a wardrobe's outline is a frame round an empty box.
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (const i of piece) {
+      const x = i % W, y = (i / W) | 0;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    const isLine = piece.length >= LINE_FILL * (x1 - x0 + 1) * (y1 - y0 + 1);
+    if (sides.size >= 2 && isLine) for (const i of piece) keep[i] = 1;
+  }
+  // A dashed divider (an optional store room's wall, "EV. FRD") is kept whole: its dashes joined.
+  const r = Math.max(1, Math.round(DASH_GAP_SHARE * Math.max(W, H)));
+  const joined = squareFilter(squareFilter(keep, W, H, r, true), W, H, r, false);
+  for (let i = 0; i < N; i++) if (joined[i] && !keep[i] && !thick[i]) keep[i] = 1;
+  return keep;
+}
+
+/** A piece of the thin pen filling at least this share of its box is a line, not a frame. */
+const LINE_FILL = 0.4;
+/** A dashed line's gaps are at most this share of the long side (~4 px at 1654). */
+const DASH_GAP_SHARE = 0.0015;
 /** Lighter than this (0–255) is paper; darker is a line, even one too faint to be ink. */
 const FAINT_LINE = 215;
 /** Two rooms touching along at least this many times the smaller one's side are one open floor. */
 const OPEN_FLOOR_CONTACT = 1;
 const OUTDOOR = /balkong|altan|terrass|uteplats|veranda|balcony|terrace|patio|deck/iu;
 const MERGE_RANK: Partial<Record<RoomType, number>> = { living: 3, kitchen: 2, bedroom: 1 };
+const CLOSED_ROOM = new Set<RoomType>(['bedroom', 'bathroom', 'wc', 'laundry', 'storage']);
 
 /**
  * Merge named rooms that share a long stretch of open floor: no wall, door or drawn line between them,
@@ -654,6 +747,9 @@ function mergeOpenFloors(label: Int32Array, W: number, H: number, names: RegionN
   for (const [key, len] of [...contact.entries()].sort((p, q) => q[1] - p[1])) {
     const [a, b] = key.split('|').map(Number);
     if (!named(a) || !named(b)) continue;
+    // A bedroom, a bathroom or a store room has a door by what it is: open floor into one is a wall
+    // the reading missed, never one room.
+    if (CLOSED_ROOM.has(roomTypeFromName(names[a - 1].name) ?? 'other') || CLOSED_ROOM.has(roomTypeFromName(names[b - 1].name) ?? 'other')) continue;
     const ra = root(a), rb = root(b);
     if (ra === rb) continue;
     if (len < OPEN_FLOOR_CONTACT * Math.sqrt(Math.min(size[ra], size[rb]))) continue;

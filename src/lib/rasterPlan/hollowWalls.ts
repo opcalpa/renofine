@@ -21,8 +21,12 @@ const MAX_LINE_SHARE = 0.004;
 const MIN_RUN_SHARE = 0.02;
 /** …and at least this many times its own width. */
 const MIN_RUN_WIDTHS = 2.5;
+/** Both of a wall's lines are drawn along this share of its run at least. */
+const LINED_SHARE = 0.85;
+/** A wall's line wanders at most this many px along its run (a scan's anti-aliasing). */
+const STRAIGHT_PX = 1;
 /** A fixture against the wall breaks its strip for at most this many strip widths… */
-const MAX_BREAK_WIDTHS = 3;
+const MAX_BREAK_WIDTHS = 6;
 /** …and the strip's pieces cover at least this share of the wall's stretch. */
 const MIN_COVER = 0.6;
 /** Beyond a wall's line lies open floor: white at least this many strip widths across. */
@@ -31,6 +35,8 @@ const OPEN_BEYOND = 1.5;
 const LINE_GRAY = 215;
 /** An outer or a shaft wall is drawn up to this much wider than the commonest wall (Treor's 26 px beside 12). */
 const WIDEST_OF_COMMON = 2.5;
+/** Thick ink already drawn over this many times the hollow strips found: the plan's walls are solid. */
+const SOLID_OVER_HOLLOW = 1.5;
 /** Kept strips must cover at least this many squares of the shortest wall run to be a plan's walls. */
 const MIN_WALL_RUNS = 4;
 
@@ -50,8 +56,10 @@ export function fillHollowWalls(ink: Uint8Array, W: number, H: number, gray?: Ui
   for (let i = 0; i < N; i++) line[i] = ink[i] || (gray !== undefined && gray[i] < LINE_GRAY) ? 1 : 0;
   // Per pixel: the width of the strip it lies in, scanning across (0: none).
   const stripX = new Uint16Array(N), stripY = new Uint16Array(N);
+  // …and where that strip starts across: a wall's two lines are straight, a text line's letters are not.
+  const startX = new Uint16Array(N), startY = new Uint16Array(N);
 
-  const scan = (alongX: boolean, out: Uint16Array) => {
+  const scan = (alongX: boolean, out: Uint16Array, from: Uint16Array) => {
     const A = alongX ? W : H, B = alongX ? H : W;
     const at = (a: number, b: number) => (alongX ? b * W + a : a * W + b);
     // Runs along one scan line: [start, length, isInk].
@@ -78,16 +86,16 @@ export function fillHollowWalls(ink: Uint8Array, W: number, H: number, gray?: Ui
         const beyondL = r[i - 2], beyondR = r[i + 2];
         const open = (q: [number, number, boolean]) => !q[2] && q[1] >= OPEN_BEYOND * g;
         if (!open(beyondL) && !open(beyondR)) continue;
-        for (let a = s; a < s + g; a++) out[at(a, b)] = g;
+        for (let a = s; a < s + g; a++) { out[at(a, b)] = g; from[at(a, b)] = s; }
       }
     }
   };
-  scan(true, stripX);
-  scan(false, stripY);
+  scan(true, stripX, startX);
+  scan(false, stripY, startY);
 
   // A strip found scanning across x is a wall running along y: it must run on along y at about one width.
   let filled = 0;
-  const keep = (strip: Uint16Array, alongX: boolean) => {
+  const keep = (strip: Uint16Array, from: Uint16Array, alongX: boolean) => {
     const A = alongX ? H : W, B = alongX ? W : H;
     const at = (a: number, b: number) => (alongX ? a * W + b : b * W + a);
     const mark = new Uint8Array(N);
@@ -99,21 +107,30 @@ export function fillHollowWalls(ink: Uint8Array, W: number, H: number, gray?: Ui
         // corner, a crossing wall or a fixture drawn against the wall (a WC, a shower, ho04) breaks
         // the pattern for a few pixels, and the wall carries on past it at the same width. The
         // pieces must cover most of the stretch: a letter's or a stair's white is scattered.
-        const first = strip[at(a, b)];
-        const same = (q: number) => strip[at(q, b)] > 0 && Math.abs(strip[at(q, b)] - first) <= Math.max(2, 0.5 * first);
+        const first = strip[at(a, b)], firstFrom = from[at(a, b)];
+        const same = (q: number) =>
+          strip[at(q, b)] > 0 && Math.abs(strip[at(q, b)] - first) <= Math.max(2, 0.5 * first) && Math.abs(from[at(q, b)] - firstFrom) <= STRAIGHT_PX;
         const maxBreak = Math.max(4, MAX_BREAK_WIDTHS * first);
         let e = a, covered = 0, last = a;
         for (let q = a; q < A; q++) {
           if (same(q)) { covered++; last = q; continue; }
-          if (q - last > maxBreak) break;
+          // A line across the strip ends it: two boxes stacked (a wardrobe row, Lazuli's G and ST) are no wall.
+          if (line[at(q, b)] || q - last > maxBreak) break;
         }
         e = last + 1;
         const span = e - a;
-        if (span >= Math.max(minRun, MIN_RUN_WIDTHS * first) && covered >= MIN_COVER * span) {
+        // Both lines run unbroken beside the strip: a text line's letters leave gaps between them.
+        let lined = 0;
+        for (let q = a; q < e; q++) {
+          const lo = firstFrom - 1, hi = firstFrom + first;
+          const px = (c: number) => (alongX ? q * W + c : c * W + q);
+          if (lo >= 0 && hi < (alongX ? W : H) && line[px(lo)] && line[px(hi)]) lined++;
+        }
+        if (span >= Math.max(minRun, MIN_RUN_WIDTHS * first) && covered >= MIN_COVER * span && lined >= LINED_SHARE * span) {
           for (let q = a; q < e; q++) {
             const i = at(q, b);
             if (same(q)) mark[i] = 1;
-            else if (!line[i]) { mark[i] = 1; strip[i] = first; }
+            else if (!line[i]) { mark[i] = 1; strip[i] = first; from[i] = firstFrom; }
           }
         } else {
           // Not a wall from here: move past this piece only, the next may start one.
@@ -125,7 +142,7 @@ export function fillHollowWalls(ink: Uint8Array, W: number, H: number, gray?: Ui
     }
     return mark;
   };
-  const vertical = keep(stripX, true), horizontal = keep(stripY, false);
+  const vertical = keep(stripX, startX, true), horizontal = keep(stripY, startY, false);
   // The plan's own wall width: the commonest strip width among the kept ones. A wardrobe beside a
   // wall is a strip too, but wider than any wall on the sheet, and few.
   const count = new Map<number, number>();
@@ -136,6 +153,11 @@ export function fillHollowWalls(ink: Uint8Array, W: number, H: number, gray?: Ui
   const total = [...count.values()].reduce((a, b) => a + b, 0);
   // Too little to be a building's walls: the plan's walls are solid (a window's glazing lines are strips too).
   if (total < MIN_WALL_RUNS * minRun * minRun) return 0;
+  // A plan drawn with solid walls has strips too, in its wardrobes, stairs and windows: filled, they
+  // would turn furniture into wall (Lazuli's G and ST boxes). Its walls are the thick ink already there.
+  const r = Math.max(1, Math.round(THIN_SHARE * S));
+  const solid = squareFilter(squareFilter(ink, W, H, r, false), W, H, r, true).reduce((a, v) => a + v, 0);
+  if (solid > SOLID_OVER_HOLLOW * total) return 0;
   const common = [...count.entries()].sort((a, b) => b[1] - a[1])[0][0];
   const widest = Math.max(common + 3, Math.round(WIDEST_OF_COMMON * common));
   for (let i = 0; i < N; i++) {
@@ -202,7 +224,7 @@ const THIN_SHARE = 0.0015;
 const MIN_THICK_SHARE = 0.25;
 
 /** Square min (erode) or max (dilate) filter of radius r, separable. */
-function squareFilter(src: Uint8Array, W: number, H: number, r: number, max: boolean): Uint8Array {
+export function squareFilter(src: Uint8Array, W: number, H: number, r: number, max: boolean): Uint8Array {
   const tmp = new Uint8Array(W * H), out = new Uint8Array(W * H);
   const pass = (from: Uint8Array, to: Uint8Array, alongX: boolean) => {
     const A = alongX ? W : H, B = alongX ? H : W;
@@ -231,7 +253,7 @@ function squareFilter(src: Uint8Array, W: number, H: number, r: number, max: boo
  * rooms grow through them; only walls (thick, solid or filled hollow) and the doors and windows
  * closed in them part rooms. Returns false and leaves `ink` alone on a plan whose walls are thin.
  */
-export function dropThinInk(ink: Uint8Array, W: number, H: number, names: { x: number; y: number }[] = []): boolean {
+export function dropThinInk(ink: Uint8Array, W: number, H: number): boolean {
   const r = Math.max(1, Math.round(THIN_SHARE * Math.max(W, H)));
   const thick = squareFilter(squareFilter(ink, W, H, r, false), W, H, r, true);
   let all = 0, kept = 0;
@@ -245,78 +267,8 @@ export function dropThinInk(ink: Uint8Array, W: number, H: number, names: { x: n
   const outside = paperOutside(ink, W, H);
   bridgeWindows(walls, ink, outside, W, H);
   sealEnvelope(walls, ink, outside, W, H);
-  keepDividers(walls, ink, names, W, H);
   ink.set(walls);
   return true;
-}
-
-/** How far from a written name its floor is looked for, share of the long side. */
-const NAME_REACH_SHARE = 0.03;
-
-/**
- * A thin line between two named rooms stays: it is a line the architect drew to part them (a knee
- * wall in front of the kattvind, ho07; a door's leaf and swing). A counter, a wardrobe or a letter
- * only closes off white that no name is written in. Told by the white each thin piece borders
- * with every line still drawn: two areas with a name each, and the piece parts rooms.
- */
-function keepDividers(walls: Uint8Array, ink: Uint8Array, names: { x: number; y: number }[], W: number, H: number) {
-  if (names.length < 2) return;
-  const N = W * H;
-  // White areas with every line drawn, 4-connected.
-  const area = new Int32Array(N);
-  const size: number[] = [0];
-  const stack: number[] = [];
-  for (let s = 0; s < N; s++) {
-    if (ink[s] || area[s]) continue;
-    const id = size.length;
-    size.push(0);
-    area[s] = id;
-    stack.push(s);
-    while (stack.length) {
-      const i = stack.pop()!;
-      size[id]++;
-      const x = i % W;
-      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
-        if (j >= 0 && j < N && !ink[j] && !area[j]) { area[j] = id; stack.push(j); }
-      }
-    }
-  }
-  // Each name's area: the largest white area within reach of where it is written (its letters' holes are tiny).
-  const reach = Math.max(4, Math.round(NAME_REACH_SHARE * Math.max(W, H)));
-  const named = new Set<number>();
-  for (const n of names) {
-    let best = 0;
-    for (let dy = -reach; dy <= reach; dy += 2) for (let dx = -reach; dx <= reach; dx += 2) {
-      const x = Math.round(n.x) + dx, y = Math.round(n.y) + dy;
-      if (x < 0 || y < 0 || x >= W || y >= H) continue;
-      const a = area[y * W + x];
-      if (a && size[a] > size[best]) best = a;
-    }
-    if (best) named.add(best);
-  }
-  if (named.size < 2) return;
-  // Thin pieces, 8-connected, and the named areas each one borders.
-  const seen = new Uint8Array(N);
-  for (let s = 0; s < N; s++) {
-    if (!ink[s] || walls[s] || seen[s]) continue;
-    const piece: number[] = [];
-    const borders = new Set<number>();
-    seen[s] = 1;
-    stack.push(s);
-    while (stack.length) {
-      const i = stack.pop()!;
-      piece.push(i);
-      const x = i % W, y = (i / W) | 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const xx = x + dx, yy = y + dy;
-        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
-        const j = yy * W + xx;
-        if (!ink[j]) { if (named.has(area[j])) borders.add(area[j]); continue; }
-        if (!walls[j] && !seen[j]) { seen[j] = 1; stack.push(j); }
-      }
-    }
-    if (borders.size >= 2) for (const i of piece) walls[i] = 1;
-  }
 }
 
 /** A window is at most this share of the long side wide (~3 m on a 1440 px sale plan). */

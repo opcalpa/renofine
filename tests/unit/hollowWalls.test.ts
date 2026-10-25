@@ -118,7 +118,7 @@ test('two names in one open floor are one room; the counter is floor of the kitc
     { name: 'Sovrum', x: 180, y: 200 },
     { name: 'Vardagsrum', x: 380, y: 120 },
     { name: 'Matplats', x: 380, y: 290 },
-  ], { sheet: true });
+  ], { sheet: true, thinPen: true });
   const named = plan.rooms.filter((r) => !r.unnamed);
   assert.deepEqual(named.map((r) => r.name).sort(), ['Sovrum', 'Vardagsrum']);
   const living = named.find((r) => r.name === 'Vardagsrum')!;
@@ -133,13 +133,13 @@ test('a line drawn between two names keeps them apart, even a faint one', () => 
     { name: 'Sovrum', x: 180, y: 200 },
     { name: 'Vardagsrum', x: 380, y: 120 },
     { name: 'Kattvind', x: 380, y: 290 },
-  ], { sheet: true });
+  ], { sheet: true, thinPen: true });
   assert.deepEqual(plan.rooms.filter((r) => !r.unnamed).map((r) => r.name).sort(), ['Kattvind', 'Sovrum', 'Vardagsrum']);
 });
 
 test('the counter and the wardrobe come back as furnishings, said by their shape', () => {
   const img = picture();
-  const plan = seedRooms(img, [{ name: 'Sovrum', x: 180, y: 200 }, { name: 'Kök', x: 420, y: 200 }], { sheet: true });
+  const plan = seedRooms(img, [{ name: 'Sovrum', x: 180, y: 200 }, { name: 'Kök', x: 420, y: 200 }], { sheet: true, thinPen: true });
   const gray = new Uint8Array(W * H).map((_, i) => img.data[i * 4]);
   const k = 13;
   const fx = pictureFixtures(drawnLines(gray, 128), plan.labels, W, H, k, roomSizes(plan.labels, plan.rooms.length));

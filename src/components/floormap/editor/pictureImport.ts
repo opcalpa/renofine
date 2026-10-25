@@ -148,12 +148,13 @@ export async function readImageAsPicture(file: Blob, fileName: string): Promise<
   for (let i = 0; i < gray.length; i++) ink[i] = gray[i] < thr ? 1 : 0;
   const blocks = solidBlocks(ink, gray, img.width, img.height);
   const read = (totalM2: number | null): PictureCandidate | null => {
-    const picture = readPicturePlan(img, seeds, { totalM2 });
+    // A broker's picture: walls first, the thin pen's furniture on the floor (hollowWalls.ts).
+    const picture = readPicturePlan(img, seeds, { totalM2, thinPen: true });
     const found = candidateOf(img, picture, seeds, 1, (rooms, _doors, k) =>
       // A black block in a kitchen is the hob, not a chimney (Treor's stove).
       chimneyFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k })), rooms)
         .filter((f) => roomTypeFromName(rooms[f.room]?.name) !== 'kitchen'),
-    asked);
+    asked, true);
     return found && { ...found, withTotalM2: (m2: number) => read(m2) };
   };
   return read(totalM2FromTexts([...labels.map((l) => l.text), fileName]));
@@ -199,7 +200,7 @@ type Furnish = (rooms: { points: { x: number; y: number }[]; areaMm2: number; na
 /** The vision model's doors and windows on a picture, as pixel boxes. */
 type AskedOpenings = { doors: OpeningBox[]; windows: OpeningBox[] };
 
-function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], pxPerPt: number, furnish: Furnish, asked: AskedOpenings | null = null): PictureCandidate | null {
+function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], pxPerPt: number, furnish: Furnish, asked: AskedOpenings | null = null, thinPen = false): PictureCandidate | null {
   if (!picture.rooms.length) return null;
   const k = picture.scale.mmPerPx;
   const line = (l: { x1: number; y1: number; x2: number; y2: number }) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
@@ -210,9 +211,10 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     ...(roomTypeFromName(r.name) === 'balcony' ? { kind: 'balcony' as const } : {}),
   }));
   // The furnishings drawn in the thin pen (pictureFixtures.ts), and what the caller adds (a chimney).
-  const gray = toGray(img);
-  const drawnPx = drawnLines(gray, otsu(gray));
-  const furnishings = pictureFixtures(drawnPx, picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length))
+  const gray = thinPen ? toGray(img) : null;
+  const drawnPx = gray ? drawnLines(gray, otsu(gray)) : null;
+  // Only on a broker's picture, where the rooms grew under them; a PDF page brings its own from its line work.
+  const furnishings = !drawnPx ? [] : pictureFixtures(drawnPx, picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length))
     .map((f) => ({ ...f, room: planRoomToRoom(picture, f.room) }))
     .filter((f) => f.room >= 0);
   let fixtures = [...furnish(rooms, picture.plan.doors.map(line), k), ...furnishings];
@@ -243,7 +245,9 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   // Only what the outline says it is: a picture draws beds, sofas and tables too, and a dozen
   // nameless boxes on the plan are noise, not a start (Treor's counter, sink, K/F and wardrobe stay).
   const kinds = classifyFixtures(fixtures, rooms.map((r) => r.name));
-  fixtures = fixtures.filter((_, i) => kinds[i].kind !== 'object');
+  // A nameless area (a stair hall: its treads are boxes too) and a balcony get none of the thin pen's.
+  const furnishedRoom = (f: { room: number; picture?: boolean }) => !f.picture || (!!rooms[f.room]?.name && rooms[f.room]?.kind !== 'balcony');
+  fixtures = fixtures.filter((f, i) => kinds[i].kind !== 'object' && furnishedRoom(f));
   const indoor = picture.rooms.filter((r, i) => kept[i] && roomTypeFromName(r.name) !== 'balcony');
   if (!indoor.length || median(indoor.map((r) => r.m2)) < MIN_MEDIAN_ROOM_M2) return null;
   const totalM2 = indoor.reduce((s, r) => s + r.m2, 0);

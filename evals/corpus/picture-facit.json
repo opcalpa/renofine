@@ -292,7 +292,7 @@
         "Kök",
         "Sovrum 1",
         0.4,
-        0.65
+        0.75
       ],
       [
         "Bad",
@@ -328,6 +328,6 @@
       10.8,
       12.8
     ],
-    "note": "Gången från entrén ner till köket har ingen dörr mot entrén: den hör till Entré (Entré/Sovrum 1 ≈ 0,82 med gången, 0,57 utan). Matplats och vardagsrum är en öppen yta."
+    "note": "Gången från entrén ner till köket har ingen dörr mot entrén: den hör till Entré (Entré/Sovrum 1 ≈ 0,82 med gången, 0,57 utan). Matplats och vardagsrum är en öppen yta. Köket räknas från gångens dörr (y 526) ner till ytterväggen, med båda bänkarna: ≈ 64 000 px² mot sovrum 1:s ≈ 93 000."
   }
 }

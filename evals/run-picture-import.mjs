@@ -212,7 +212,17 @@ for (const file of files) {
   const sheetRules = { confine: ['both', 'confine'].includes(rulesFlag), escape: ['both', 'escape'].includes(rulesFlag) };
   // --union k: every island two seeds reach and at least k × the voted island's size joins the plan's frame (default 0.2, 0 = off).
   if (flag('--union', null)) sheetRules.union = Number(flag('--union', null));
-  const picture = readPicturePlan(img, seeds, { writtenMmPerPx: written ? (25.4 * written) / DPI : null, totalM2, sheetRules, windows: !args.includes('--no-windows') });
+  // --noscale: read the sheet as a screenshot would be (no 1:100, no total), to test the guess against the truth.
+  const trueMmPerPx = written ? (25.4 * written) / DPI : null;
+  const blind = args.includes('--noscale');
+  // A picture (PNG) is read walls first as the app reads a broker's picture; a PDF page as drawn.
+  const picture = readPicturePlan(img, seeds, { writtenMmPerPx: blind ? null : trueMmPerPx, totalM2: blind ? null : totalM2, sheetRules, windows: !args.includes('--no-windows'), thinPen: !isPdf });
+  if (blind && trueMmPerPx) {
+    const shutPx = (picture.plan.shut ?? []).filter((g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1) >= 2.5 * g.thickness).map((g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1)).sort((a, b) => a - b);
+    const med = shutPx.length ? shutPx[shutPx.length >> 1] : null;
+    const byDoors = med ? 925 / med : null;
+    console.log(`SCALEGUESS|${base}|sann ${trueMmPerPx.toFixed(2)}|gissad ${picture.scale.mmPerPx.toFixed(2)} (${(100 * (picture.scale.mmPerPx / trueMmPerPx - 1)).toFixed(0)} %)|dörrar ${byDoors ? byDoors.toFixed(2) + ' (' + (100 * (byDoors / trueMmPerPx - 1)).toFixed(0) + ' %, ' + shutPx.length + ' st)' : '–'}`);
+  }
   const k = picture.scale.mmPerPx;
   const line = (l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
   let glass = picture.plan.windows.map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
@@ -263,6 +273,16 @@ for (const file of files) {
       console.log(`  ${o.kind.padEnd(8)} vid ${px(w.x1 + (w.x2 - w.x1) * o.t)},${px(w.y1 + (w.y2 - w.y1) * o.t)} bredd ${Math.round(o.widthMm)} mm`);
     }
   }
+  if (args.includes('--thin')) {
+    for (const w of walls) console.log(`  vägg ${Math.round(w.x1 / k)},${Math.round(w.y1 / k)} → ${Math.round(w.x2 / k)},${Math.round(w.y2 / k)} px tjocklek ${Math.round(w.thicknessMm)}`);
+    for (const w of walls.filter((w) => w.thicknessMm <= 5)) console.log(`  tunn vägg ${Math.round(w.x1 / k)},${Math.round(w.y1 / k)} → ${Math.round(w.x2 / k)},${Math.round(w.y2 / k)} px (${Math.round(Math.hypot(w.x2 - w.x1, w.y2 - w.y1))} mm)`);
+  }
+  if (args.includes('--doorwidths')) {
+    // The doorways the reader shut, in mm at the sheet's scale: what a door's gap measures on this style.
+    const widths = (picture.plan.shut ?? []).map((g) => Math.hypot(g.x2 - g.x1, g.y2 - g.y1) * k).filter((w) => w > 400).sort((a, b) => a - b);
+    const thick = (picture.plan.shut ?? []).map((g) => g.thickness * k).sort((a, b) => a - b);
+    console.log(`DOORW|${base}|${picture.scale.source}|${k.toFixed(2)}|${widths.map(Math.round).join(',')}|tjocklek ${thick.map(Math.round).join(',')}`);
+  }
   const kinds = {};
   for (const o of openings) kinds[o.kind] = (kinds[o.kind] ?? 0) + 1;
   console.log(`  öppningar per slag: ${Object.entries(kinds).map(([kind, n]) => `${kind} ${n}`).join(', ')}`);
@@ -279,8 +299,9 @@ for (const file of files) {
     // As the app: only outlines that say what they are (pictureImport.ts drops the nameless boxes).
     const all = pictureFixtures(drawnLines(gray, otsu(gray)), picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length));
     const allClasses = classifyFixtures(all, planNames);
-    const fx = all.filter((_, i) => allClasses[i].kind !== 'object');
-    const classes = allClasses.filter((c) => c.kind !== 'object');
+    const furnished = (f) => !!planNames[f.room] && !/balkong|altan|terrass|uteplats|balcony/iu.test(planNames[f.room]);
+    const fx = all.filter((f, i) => allClasses[i].kind !== 'object' && furnished(f));
+    const classes = allClasses.filter((c, i) => c.kind !== 'object' && furnished(all[i]));
     const byKind = {};
     for (const c of classes) byKind[c.kind] = (byKind[c.kind] ?? 0) + 1;
     const want = facit[base]?.fixtures;
