@@ -1,5 +1,6 @@
 {
  "Killinge Entreplan.png": [["Matrum",200,240],["Vardagsrum",384,278],["Kök",200,437],["Sovrum",408,494],["Sovrum",196,588],["Syplats",338,604],["Bad",406,636]],
  "Killinge Bottenplan.png": [["Tvätt",202,211],["Tork",310,237],["Pannrum",422,206],["Hobbyrum",196,345],["Svale",307,379],["Disponibelt",422,333],["Mat.",228,448],["Sopor",144,470],["GR",458,443],["Kpr.",393,498],["Rum",204,543],["Hall",309,591],["Rum",421,594],["Garage",199,757]],
- "Killinge Vind.png": [["Tages",242,343],["Studio",406,343]]
+ "Killinge Vind.png": [["Tages",242,343],["Studio",406,343]],
+ "Treor 3 rok.png": [["Matplats",438,260],["Vardagsrum",625,354],["Entré",1140,266],["Balkong",303,442],["Bad",1063,422],["Sovrum 1",473,691],["Sovrum 2",736,694],["Kök",947,756]]
 }

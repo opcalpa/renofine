@@ -255,5 +255,67 @@
     "heldOut": true,
     "doorways": 10,
     "style": "grå väggar, handstil, öppningar utan dörrblad"
+  },
+  "Treor 3 rok.png": {
+    "rooms": [
+      "Matplats",
+      "Vardagsrum",
+      "Entré",
+      "Bad",
+      "Balkong",
+      "Sovrum 1",
+      "Sovrum 2",
+      "Kök"
+    ],
+    "roomCount": 8,
+    "doors": 0,
+    "doorways": 5,
+    "windows": 5,
+    "stairs": false,
+    "chimney": false,
+    "style": "ihåliga väggar (två tunna linjer), öppningar utan dörrblad, inredning i samma tunna linje",
+    "source": "Carl 25 okt, mäklarbild webp 1440 px; facit mätt i bildens pixlar 25 okt",
+    "hall": true,
+    "openPlan": [
+      [
+        "Matplats",
+        "Vardagsrum"
+      ]
+    ],
+    "ratios": [
+      [
+        "Sovrum 2",
+        "Sovrum 1",
+        0.65,
+        0.92
+      ],
+      [
+        "Kök",
+        "Sovrum 1",
+        0.4,
+        0.65
+      ],
+      [
+        "Bad",
+        "Sovrum 1",
+        0.15,
+        0.3
+      ]
+    ],
+    "fixtures": {
+      "kitchen_unit": 2,
+      "stove": 1,
+      "kitchen_sink": 1,
+      "appliance": 1,
+      "toilet": 1,
+      "basin": 1,
+      "shower": 1,
+      "wardrobe": 2,
+      "chimney": 1
+    },
+    "mmPerPx": [
+      10.8,
+      12.8
+    ]
   }
 }

@@ -322,6 +322,26 @@ for (const file of files) {
     }
   }
 
+  // Shape against a measured facit (BACKLOG picture-import-broker-plan-corridor-kitchen-2026-10-25): sizes as
+  // ratios between rooms (free of the scale), the unnamed hall, an open plan read as one room, thin
+  // boundaries no ink draws, rooms under 1 m², and the scale against the one measured on the picture.
+  if (f && (f.ratios || f.hall !== undefined || f.openPlan || f.mmPerPx)) {
+    const m2Of = (n) => picture.rooms.find((r) => !r.unnamed && splitLabel(r.name).name.toLowerCase().includes(n.toLowerCase()))?.m2;
+    const ratios = (f.ratios ?? []).map(([a, b, lo, hi]) => {
+      const ra = m2Of(a), rb = m2Of(b);
+      const v = ra && rb ? ra / rb : null;
+      return { ok: v !== null && v >= lo && v <= hi, text: `${a}/${b} ${v === null ? '–' : v.toFixed(2)} (${lo}–${hi})` };
+    });
+    const hall = f.hall === undefined ? null : picture.rooms.some((r) => r.unnamed && r.m2 >= 1.5) === f.hall;
+    const open = (f.openPlan ?? []).map((names) => picture.rooms.filter((r) => !r.unnamed && names.some((n) => r.name.toLowerCase().includes(n.toLowerCase()))).length === 1);
+    const tiny = picture.rooms.filter((r) => r.m2 < 1).length;
+    const scaleOk = f.mmPerPx ? k >= f.mmPerPx[0] && k <= f.mmPerPx[1] : null;
+    const okCount = ratios.filter((r) => r.ok).length + (hall ? 1 : 0) + open.filter(Boolean).length + (tiny === 0 ? 1 : 0) + (inkless.length === 0 ? 1 : 0) + (scaleOk ? 1 : 0);
+    const ofCount = ratios.length + (hall === null ? 0 : 1) + open.length + 2 + (scaleOk === null ? 0 : 1);
+    console.log(`  form: ${ratios.map((r) => `${r.ok ? '✅' : '❌'} ${r.text}`).join(' · ')}${hall === null ? '' : ` · hall ${hall ? '✅' : '❌'}`}${open.length ? ` · öppen yta ett rum ${open.every(Boolean) ? '✅' : '❌'}` : ''} · rum under 1 m² ${tiny} · tunna gränser ${inkless.length} · skala ${k.toFixed(1)}${f.mmPerPx ? ` (${f.mmPerPx.join('–')}) ${scaleOk ? '✅' : '❌'}` : ''}`);
+    console.log(`SHAPE|${base}|${okCount}|${ofCount}|${tiny}|${inkless.length}`);
+  }
+
   // Overlay for the eye.
   const hue = (i) => `hsl(${(i * 137.5) % 360} 65% 55%)`;
   const W = img.width, H = img.height;

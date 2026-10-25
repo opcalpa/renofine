@@ -185,7 +185,7 @@ export function doorsInWalls(
 }
 
 /** A doorway a room leaks through is at most this many wall thicknesses wide (a door, not an opening). */
-const LEAK_MAX_THICKNESSES = 5;
+const LEAK_MAX_THICKNESSES = 7;
 
 /**
  * Doorways with the same room on both sides: the room grew out through its own open door. Only a

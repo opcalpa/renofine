@@ -23,6 +23,7 @@
 import { extractRasterLines, otsu, toGray, type RasterImage } from './lines.ts';
 import { squareRoomsToLines } from './cells.ts';
 import { removeFloorGrid } from './floorGrid.ts';
+import { dropThinInk, fillHollowWalls } from './hollowWalls.ts';
 import { closeWindowGaps, lineMarks, type WindowGap } from './windowGaps.ts';
 import { closeSwingDoors, doorsInWalls, leakedDoors, roomsBeside, type WallGap } from './doorGaps.ts';
 
@@ -255,11 +256,15 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // Ink, with a 1-px bridge over hairline breaks in a pen stroke.
   const ink = new Uint8Array(N);
   for (let i = 0; i < N; i++) ink[i] = gray[i] < thr ? 1 : 0;
+  // A printed plan's hollow walls (two thin lines) become thick ink, the way every rule below reads a wall.
+  if (options.sheet) fillHollowWalls(ink, W, H, gray);
   const gaps = options.windows !== false ? closeWindowGaps(ink, gray, W, H, thr) : { windows: [], doors: [] };
   // A door standing open with its swing drawn (doorGaps.ts): closed, so no room runs out through it.
   const swung = options.windows !== false ? closeSwingDoors(ink, W, H, lineMarks(gray, W, H, thr)) : { doors: [], windows: [] };
   for (const { box: [x0, y0, x1, y1] } of options.shut ?? []) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ink[y * W + x] = 1;
   removeFloorGrid(ink, W, H, Math.max(MIN_TILE_PX, Math.round(0.015 * S)));
+  // Furniture, names and swings are drawn thin: the rooms grow under them, only walls part rooms.
+  const thinDropped = options.sheet ? dropThinInk(ink, W, H) : false;
   const r0 = Math.max(1, Math.round(0.002 * S));
   const wall = new Uint8Array(N);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -552,7 +557,8 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
     // where the growth flowed: a bed is floor of the bedroom.
     const floor = new Int32Array(N);
     for (let i = 0; i < N; i++) floor[i] = kept[i] ? kept[i] : label[i] === OUTSIDE ? OUTSIDE : 0;
-    straighten(img, rooms, floor, ink, W, H, thr);
+    // Squared to the walls only: a counter's front in line with a wall is no edge of the kitchen.
+    straighten(thinDropped ? inkImage(ink, W, H) : img, rooms, floor, ink, W, H, thinDropped ? 128 : thr);
   }
   return { width: W, height: H, rooms, doors, passages, labels, windows, shut };
 }
@@ -596,6 +602,17 @@ function straighten(img: RasterImage, rooms: SeededRoom[], floor: Int32Array, in
     const pts = squareOutline(mask, W, H, cell);
     if (pts.length >= 3) rooms[k].points = pts;
   }
+}
+
+/** The ink as a black-on-white picture, for the line reader. */
+function inkImage(ink: Uint8Array, W: number, H: number): RasterImage {
+  const data = new Uint8ClampedArray(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    const v = ink[i] ? 0 : 255;
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = v;
+    data[i * 4 + 3] = 255;
+  }
+  return { width: W, height: H, data };
 }
 
 function polygonAreaPx(pts: Point[]): number {
