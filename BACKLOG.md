@@ -140,6 +140,53 @@ eller upp. Efteråt hämtas 3–4 nya held-out-bilder i andra stilar (färgade g
   tipset "Use the Planning tab" pekar på en flik som inte finns, "Space" leder till rumslistan, uppladdningen är en ikon utan
   text, "plinth" i granskningsrutan.
 
+
+**Carls beslut 26 okt (köket):** köket är alltid ett eget rum, utom när det är uppenbart inbyggt i vardagsrummet (samma
+rum, samma väggar). Finns en avgränsande vägg, en väggände eller en öppning delas det av med en osynlig rumsgräns; en
+öppning i en väggrad avgränsar redan tydligt. I Treor är köket eget. Infört: `mergeOpenFloors` slår ihop kök och
+vardagsrum bara när det öppna golvet mellan dem är minst två gånger kökets sida (`KITCHEN_INTO_LIVING_CONTACT`).
+
+**BYGGT 26 okt (arbetshästen, efter blind granskning 25 okt):**
+- **Gången in i köket är en öppning, inte en vägg.** Läsaren stänger varje dörrbred öppning före tillväxten
+  (`doorway: true` i seeds/doorGaps); modellens dörrar ersatte geometrins och den stängda öppningen blev vägg utan hål.
+  Nu (`snapOpenings.ts` `splitDoorways`/`chooseDoors`): en öppning modellen inte såg läggs in där den är enda vägen
+  mellan två inomhusrum, som dörr in i sovrum/bad/WC/tvätt/förråd, annars som öppning; aldrig mot balkong, uteplats
+  eller veranda; en gång per glapp. En modelldörr avklippt vid en väggände (Treors 320 mm) tar öppningens linje; en
+  dörrlåda längre än 1,8 m längs väggen är ingen dörr (Treors 2 m längs köksväggen).
+- **`isEntrance` provade speglat på en vägg ritad höger→vänster** (dir() vänder den): gången in i köket lästes som
+  ytterdörr. Rättat i `planWalls.ts` (bara isEntrance; fönsterbandens överlapp har samma konvention, orört, mätt utan effekt).
+- **Kökets sneda gräns:** fasadens steg (40 px) var för kort för ett snitt, så en ruta var halvt kök, halvt ute och köket
+  rätades ut över steget. `cells.ts` `outsideCuts`: en ruta som är minst 20 % utsida och 20 % rum, där utsidan går tvärs
+  över rutan bakom en vägg, får ett snitt längs utsidans kant. Utan vägg (ho06: utsidan rann in genom altandörrarna)
+  inget snitt. Steget hamnar ca 16 px före det ritade (utsidans etikett slutar före bläcket).
+- **Inredningen:** WC (liten låda mot väggen utan skål eller kran, bara mäklarbild), dusch (kvadrat 700–1 000 med brunn
+  eller inre form), spis (mörkt block i köket, `solidBlocks` med `HOB_BLACK` 100, murstock kräver fortfarande 80), kyl/frys
+  (koden K/F i lådan). Koderna (G, K/F, TM …) kommer i samma namnanrop som rummen, i en egen lista `codes`
+  (`read-plan-names` deployad 26 okt), aldrig som rum (`isFixtureCode` även i `nameRooms`). Ny sort `stove` (Häll) och
+  `shower` (Dusch), i18n i alla språk.
+- **Tavlan:** Treor form 9/9, 0 tunna gränser, inredning 10/11 (var 7/11); held-out dörrar 72/88 ±1 6/12, fönster 76/94
+  ±2 10/12 (båda som före eller bättre); Treors facit rättat till 7 öppningar (räknade i bilden). Alla 35 import-e2e gröna.
+- **I appen (demot, riktig modell):** Vardagsrum 23,9 (öppningen mot entrén utan dörrblad), Entré 11,4, Sovrum 1 13,8,
+  Sovrum 2 10,8 (dörr mot vardagsrum och mot köket), Kök 8,9 med K/F, spis, diskho och bänkar, Bad 3,0 med dörr, WC,
+  dusch och tvättställ; garderober ×2.
+
+- **Blind granskning 26 okt** (förstagångsanvändare, demot, riktig modell): hittade vägen själv (en grön knapp per steg),
+  köket 8,5 m² med gången, K/F, spis, diskho och bänkar rätt; WC, dusch, handfat och baddörren rätt; öppningen
+  vardagsrum–entré en öppning. Fann ett fel jag själv infört: spisen räknades som skåpfront och väggen bakom den blev en
+  0,9 m-gräns mellan sovrum 2 och köket; rättat (spisen är en bildmöbel, `picture: true`), verifierat i appen.
+  Övrigt från granskningen: appen på engelska för en svensk besökare (garderoben "WR"), första rutan "Your own sheet"
+  nämner inte uppladdning, badet 2,9 m² mot ≈3,3, hörnet uppe till vänster avfasat, murstocken saknas.
+
+**Kvar:**
+- **Hålet vid balkongen (inte löst):** balkongdörren är ritad med en enda tunn linje, den tunna pennan släpps, så kanten
+  balkong–vardagsrum ovanför stumpen får ingen vägg (`outlineWalls` frågar `drawn`), rummen sluter inte och planeraren
+  lappar med gränser och ett trappsteg (≈ 0,9 × 1,8 m vitt). Samtidigt lägger `markBalconyDoors`/`glassLine` balkongdörren
+  på den ifyllda stumpen (tunnaste väggen mot balkongen). Förslag: kanten mellan en balkong och ett inomhusrum är alltid
+  fasad (vägg), och den bläcklösa sträckan där blir balkongdörren (en passage före `markBalconyDoors`), inte stumpen.
+- Ytterdörren läggs där modellen ritar sin låda (Entrés överkant), inte i gaveln där den är ritad.
+- Murstocken (den öppna spisen i vardagsrummet, ritad ihålig) hittas inte; inredning 10/11.
+- UI utanför importen från granskningen 25 okt: tipset "Use the Planning tab", "Space" leder till rumslistan,
+  uppladdning bara en ikon, "plinth" i granskningsrutan.
 ---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
 status: todo
