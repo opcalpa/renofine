@@ -237,7 +237,9 @@ for (const file of files) {
   // Every way in the geometry saw, but the necks rooms were cut at (as the app, pictureImport.ts).
   const geometryWays = [...picture.plan.doors, ...picture.plan.passages].filter((l) => !l.neck).map(line);
   const shutGlass = (picture.plan.shut ?? []).map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
-  const planOf = () => toPlanWalls([], doorLines, passageLines, picture.rooms.map((r) => r.points), [], [], 300, [], drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...shutGlass]), glass);
+  // The balconies as the app passes them (pictureImport.ts): glass toward one looks out, its door is marked.
+  const isBalcony = (r) => /balkong|altan|terrass|uteplats|balcony/iu.test(r.name);
+  const planOf = () => toPlanWalls([], doorLines, passageLines, picture.rooms.map((r) => r.points), [], [], 300, picture.rooms.filter(isBalcony).map((r) => r.points), drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...shutGlass]), glass);
   let { walls, openings } = planOf();
   // --openings: the app's hybrid (pictureImport.ts): the model's windows snapped to these walls with the app's
   // own snapOpenings, then the walls read again with them.
@@ -414,7 +416,7 @@ for (const file of files) {
     if (!w) continue;
     const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1, ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
     const cx = w.x1 + (w.x2 - w.x1) * o.t, cy = w.y1 + (w.y2 - w.y1) * o.t, h = o.widthMm / 2;
-    const col = o.kind === 'window' ? '#0891b2' : o.kind === 'passage' ? '#f59e0b' : '#16a34a';
+    const col = o.kind === 'window' ? '#0891b2' : o.kind === 'passage' ? '#f59e0b' : o.kind === 'balcony_door' ? '#db2777' : '#16a34a';
     svg += `<line x1="${(cx - ux * h) / k}" y1="${(cy - uy * h) / k}" x2="${(cx + ux * h) / k}" y2="${(cy + uy * h) / k}" stroke="${col}" stroke-width="${W / 180}"/>`;
   }
   if (asked) {

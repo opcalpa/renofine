@@ -178,11 +178,13 @@ vardagsrum bara när det öppna golvet mellan dem är minst två gånger kökets
   nämner inte uppladdning, badet 2,9 m² mot ≈3,3, hörnet uppe till vänster avfasat, murstocken saknas.
 
 **Kvar:**
-- **Hålet vid balkongen (inte löst):** balkongdörren är ritad med en enda tunn linje, den tunna pennan släpps, så kanten
-  balkong–vardagsrum ovanför stumpen får ingen vägg (`outlineWalls` frågar `drawn`), rummen sluter inte och planeraren
-  lappar med gränser och ett trappsteg (≈ 0,9 × 1,8 m vitt). Samtidigt lägger `markBalconyDoors`/`glassLine` balkongdörren
-  på den ifyllda stumpen (tunnaste väggen mot balkongen). Förslag: kanten mellan en balkong och ett inomhusrum är alltid
-  fasad (vägg), och den bläcklösa sträckan där blir balkongdörren (en passage före `markBalconyDoors`), inte stumpen.
+- ✅ **Hålet vid balkongen (löst 26 okt em):** `vectorPlan/balconyFacade.ts`. På en läst bild är kanten mellan balkong och
+  inomhusrum alltid fasad: en vägg på linjen bilden ritar längs balkongen (inte på konturen: appen läser Treor mindre än
+  evalet och då hamnade stumpens rutor hos balkongen), så djup som rummen lämnar. Där rummets sida av väggen saknar linje
+  står bara glaset: balkongdörren, om balkongen saknar dörr och i det som återstår när andra hål skurits bort (ho01:s
+  glasade uteplatsfront förblir modellens fönster). `drawnAt` tar en valfri räckvidd så två linjer en fasad isär hålls
+  isär. Treor form 9/9, 0 tunna gränser, dörren ≈ 0,8 m; ho01 och ho04 en hel fasad; övriga 13 bilder oförändrade.
+  Kvar: modellens lilla fönster i fasaden ovanför balkongen snäpper i appen till den lodräta fasadens topp, inte den vågräta.
 - Ytterdörren läggs där modellen ritar sin låda (Entrés överkant), inte i gaveln där den är ritad.
 - Murstocken (den öppna spisen i vardagsrummet, ritad ihålig) hittas inte; inredning 10/11.
 - UI utanför importen från granskningen 25 okt: tipset "Use the Planning tab", "Space" leder till rumslistan,

@@ -21,6 +21,7 @@ import type { Point, WallStrip } from './rooms.ts';
 import type { Fixture } from './fixtureShapes.ts';
 import { outlineWalls } from './outlineWalls.ts';
 import { inkShares } from './inkShare.ts';
+import { balconyFacades } from './balconyFacade.ts';
 
 export interface PlanWall {
   x1: number;
@@ -709,6 +710,9 @@ export function toPlanWalls(
   const again = mergeWindowBands(joinCollinear(banded.walls, [...doors, ...passages, ...banded.windows]), lookIn);
   banded.windows.push(...again.windows);
   const joined = joinCollinear(again.walls, [...doors, ...passages, ...banded.windows]);
+  // A read picture's balcony is walled off by facade all along the home, its door the glass line in it.
+  const facade = drawn && balconies.length ? balconyFacades(balconies, indoor, drawn) : { walls: [], doors: [] };
+  joined.push(...facade.walls);
   // Room sides no wall covers were drawn with a single line: give them a wall.
   const outlined = outlineWalls(joined, rooms, fixtures, bodies, drawn);
   joined.push(...outlined);
@@ -725,6 +729,7 @@ export function toPlanWalls(
     ...hostOpenings(walls, banded.windows, 'window'),
     ...hostOpenings(walls, glass, 'window', hostReachMm),
   ]);
+  openings.push(...facadeDoors(walls, openings, facade.doors, indoor, balconies, hostReachMm));
   const marked = markBalconyDoors(openings, walls, indoor, balconies);
   // Room sides a picture gives no line are boundaries already (outlineWalls asks `drawn`); a vector side is its own line.
   const ink = [...strips, ...(drawn ? [] : outlined), ...doors, ...passages, ...bridged.passages, ...banded.windows, ...glass];
@@ -774,6 +779,33 @@ function evenRuns(walls: PlanWall[]): PlanWall[] {
     for (const i of run) out[i] = { ...walls[i], thicknessMm: median };
   }
   return out;
+}
+
+/**
+ * The balcony doors balconyFacades read off a picture's facade, each where the balcony has no door
+ * yet (the model's or the geometry's comes first), in what is left of the stretch once the other
+ * openings in it are cut out: a glazed patio front is the model's windows, not one long door (ho01).
+ */
+function facadeDoors(walls: PlanWall[], openings: PlanOpening[], doors: (LineMm & { balcony: number })[], indoor: Point[][], balconies: Point[][], reach: number): PlanOpening[] {
+  return doors.flatMap((d) => {
+    const balcony = balconies[d.balcony];
+    if (openings.some((o) => (DOOR_KINDS.has(o.kind) || (o.kind === 'passage' && o.widthMm >= BALCONY_DOOR_MIN_MM)) && between(o, walls[o.wallIndex], indoor, balcony))) return [];
+    const [door] = hostOpenings(walls, [d], 'balcony_door', reach);
+    if (!door) return [];
+    // What else opens in the stretch is cut out of it (a window snapped to the facade's end); the longest piece left is the door.
+    const L = len(walls[door.wallIndex]);
+    let pieces: [number, number][] = [[door.t * L - door.widthMm / 2, door.t * L + door.widthMm / 2]];
+    for (const o of openings.filter((q) => q.wallIndex === door.wallIndex)) {
+      const lo = o.t * L - o.widthMm / 2, hi = o.t * L + o.widthMm / 2;
+      pieces = pieces.flatMap(([a, b]): [number, number][] => {
+        if (hi <= a || lo >= b) return [[a, b]];
+        const left: [number, number] = [a, Math.min(lo, b)], right: [number, number] = [Math.max(hi, a), b];
+        return [left, right].filter(([x, y]) => y > x);
+      });
+    }
+    const [a, b] = pieces.sort((p, q) => q[1] - q[0] - (p[1] - p[0]))[0] ?? [0, 0];
+    return b - a >= BALCONY_DOOR_MIN_MM ? [{ ...door, t: (a + b) / 2 / L, widthMm: Math.round(b - a) }] : [];
+  });
 }
 
 const BALCONY_DOOR_MIN_MM = 600;

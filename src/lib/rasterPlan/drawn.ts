@@ -32,11 +32,12 @@ const WOBBLE_MM = 40;
 /** A break in a stroke this short is the pen skipping, not a gap (px). */
 const SKIP_PX = 1;
 
-type Probe = (p: { x: number; y: number }, along?: { x: number; y: number }) => boolean;
+/** `reachMm`: how far from the probe the line may lie (default REACH_MM); a narrow probe tells two lines apart. */
+type Probe = (p: { x: number; y: number }, along?: { x: number; y: number }, reachMm?: number) => boolean;
 
 export function drawnAt(img: RasterImage, mmPerPx: number): Probe {
   const W = img.width, H = img.height;
-  const reach = Math.max(2, Math.round(REACH_MM / mmPerPx));
+  const reachPx = Math.max(2, Math.round(REACH_MM / mmPerPx));
   const minRun = Math.max(3, Math.round(SOLID_MM / mmPerPx));
   const wobble = Math.max(1, Math.round(WOBBLE_MM / mmPerPx));
   let ink: Uint8Array | null = null;
@@ -50,7 +51,8 @@ export function drawnAt(img: RasterImage, mmPerPx: number): Probe {
     }
     return ink[y * W + x] === 1;
   };
-  return (p, along) => {
+  return (p, along, reachMm) => {
+    const reach = reachMm === undefined ? reachPx : Math.max(1, Math.round(reachMm / mmPerPx));
     const cx = p.x / mmPerPx;
     const cy = p.y / mmPerPx;
     if (!along) {
@@ -88,14 +90,14 @@ export function drawnAt(img: RasterImage, mmPerPx: number): Probe {
  */
 export function drawnOrGlass(drawn: Probe, windows: { x1: number; y1: number; x2: number; y2: number; thicknessMm: number }[]): Probe {
   if (!windows.length) return drawn;
-  return (p, along) => {
+  return (p, along, reachMm) => {
     for (const w of windows) {
       const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1;
       const ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
       const t = (p.x - w.x1) * ux + (p.y - w.y1) * uy;
       const d = Math.abs((p.x - w.x1) * -uy + (p.y - w.y1) * ux);
-      if (t >= 0 && t <= L && d <= w.thicknessMm / 2 + REACH_MM) return true;
+      if (t >= 0 && t <= L && d <= w.thicknessMm / 2 + (reachMm ?? REACH_MM)) return true;
     }
-    return drawn(p, along);
+    return drawn(p, along, reachMm);
   };
 }
