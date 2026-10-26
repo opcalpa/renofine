@@ -66,9 +66,13 @@ interface PlanName {
  * written with a room ("Sovrum 11 m²", "Bed room 10'x12'") is kept: the client takes the scale
  * from it. Measured 19 Oct on Killinge (3 broker plans) and seven sketches: 23/23 names, labels
  * within 2–9 px of hand-placed ones.
+ *
+ * The codes written in the furnishings (G, K/F, TM) come back apart from the rooms, in the same
+ * call: they name the box they stand in (Treor's fridge-freezer, 26 okt). The client never grows a
+ * room from one (picturePlan.ts `isFixtureCode`).
  */
 function buildPicturePrompt(width: number, height: number) {
-  return `This is a floor plan, ${width} × ${height} pixels: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, wardrobe and appliance codes (G, L, S, K/F, TM/TT, VVB, shelves), the title block and the company name. Keep a size written with the room ("Sovrum 1 ca 11 m²", "Bed room 10'x12'") in the label. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${width},${height}) the bottom-right. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}]}`;
+  return `This is a floor plan, ${width} × ${height} pixels: a sale plan, an architect's drawing, a screenshot or a photo of a hand sketch. List every ROOM or outdoor area that has a written label (bedroom, kitchen, bath, WC, hall, balcony, storage …). Skip furniture, appliance and legend labels, wardrobe and appliance codes (G, L, S, K/F, TM/TT, VVB, shelves), the title block and the company name. Keep a size written with the room ("Sovrum 1 ca 11 m²", "Bed room 10'x12'") in the label. For each, give the label text and the pixel box around the written words: left, top, right, bottom, with (0,0) the top-left corner and (${width},${height}) the bottom-right. Separately, under "codes", list every wardrobe or appliance code written inside a furnishing (G, L, S, K/F, KF, TM, TT, DM, VVB) the same way, one entry per place it is written. Answer with JSON only, nothing else: {"rooms":[{"name":"…","box":[120,340,260,380]}],"codes":[{"name":"K/F","box":[850,620,900,670]}]}`;
 }
 
 /** A pixel box per label, not a centre: centres in percent landed at 70 % of a label's height (19 Oct). */
@@ -146,8 +150,7 @@ async function readOpenings(image: string, width: number, height: number): Promi
   return openings;
 }
 
-function narrow(raw: unknown, width: number, height: number): PlanName[] {
-  const rooms = (raw as { rooms?: unknown })?.rooms;
+function narrow(rooms: unknown, width: number, height: number): PlanName[] {
   if (!Array.isArray(rooms)) return [];
   const names: PlanName[] = [];
   for (const r of rooms) {
@@ -191,7 +194,9 @@ async function readNames(image: string, width: number, height: number, picture: 
   const text: string = (data.content ?? []).map((c: { text?: string }) => c.text ?? '').join('');
   const names = (() => {
     try {
-      return narrow(JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)), width, height);
+      const raw = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+      // A picture's codes ride along with its names; the client tells them apart by what they say.
+      return [...narrow(raw?.rooms, width, height), ...(picture ? narrow(raw?.codes, width, height) : [])];
     } catch {
       return [];
     }
