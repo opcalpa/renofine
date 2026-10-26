@@ -77,6 +77,8 @@ export interface WindowGap {
   x2: number;
   y2: number;
   thickness: number;
+  /** A gap in the wall with no door drawn in it, shut only so the rooms grew apart (doorGaps.ts `doorways`). */
+  doorway?: boolean;
 }
 
 /**

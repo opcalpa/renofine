@@ -94,9 +94,11 @@ function drawnBounds(shapes: FloorMapShape[]): { minX: number; maxX: number; min
 const OBJECT_FOR: Record<FixtureKind, string> = {
   wardrobe: 'furniture_wardrobe',
   bathtub: 'plumbing_bathtub',
+  shower: 'plumbing_shower',
   basin: 'plumbing_sink',
   toilet: 'plumbing_toilet',
   appliance: 'imported_fixture',
+  stove: 'cooktop',
   kitchen_unit: 'base_cabinet',
   kitchen_sink: 'kitchen_sink',
   stair: 'structure_stair_straight',
@@ -558,7 +560,8 @@ function fixtureShapes(
     const shape = onWall(built, host, at.walls);
     return [{
       ...shape,
-      name: i18n.t(classes[i].labelKey, classes[i].label),
+      // An appliance its code names (K/F) is called what the library calls it; the rest by their kind.
+      name: classes[i].kind === 'appliance' && classes[i].objectId && def.nameKey ? i18n.t(def.nameKey, def.name) : i18n.t(classes[i].labelKey, classes[i].label),
       metadata: {
         ...shape.metadata,
         customWidthMM: Math.round(width),

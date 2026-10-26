@@ -591,7 +591,7 @@ export function seedRooms(img: RasterImage, seeds: RoomSeed[], options: SeedOpti
   // Doors straight across the walls, and a window with a room on both sides is a door between them.
   const glass = [...gaps.windows, ...swung.windows];
   // A doorway shut for the second growth is a door between what grew on its two sides.
-  const shut = [...gaps.doors, ...swung.doors, ...(options.shut ?? []).map(({ box: _box, ...g }) => g)];
+  const shut = [...gaps.doors, ...swung.doors, ...(options.shut ?? []).map(({ box: _box, ...g }) => ({ ...g, doorway: true }))];
   const { doors, between } = doorsInWalls(glass, shut, ink, labels, W, H, met.doors);
   const windows = glass.filter((g) => !between.has(g));
   const isNeck = (l: MeetLine) => (l.a >= 0 && rooms[l.a]?.cutFrom === l.b) || (l.b >= 0 && rooms[l.b]?.cutFrom === l.a);
@@ -714,6 +714,16 @@ const OPEN_FLOOR_CONTACT = 1;
 const OUTDOOR = /balkong|altan|terrass|uteplats|veranda|balcony|terrace|patio|deck/iu;
 const MERGE_RANK: Partial<Record<RoomType, number>> = { living: 3, kitchen: 2, bedroom: 1 };
 const CLOSED_ROOM = new Set<RoomType>(['bedroom', 'bathroom', 'wc', 'laundry', 'storage']);
+/** A balcony, a patio, a veranda: outdoors for the rooms' growth and their openings. */
+export const isOutdoorRoom = (name: string) => OUTDOOR.test(name);
+/** A bedroom, a bathroom, a WC, a laundry or a store room: a room a door closes. */
+export const isClosedRoom = (name: string) => CLOSED_ROOM.has(roomTypeFromName(name) ?? 'other');
+/**
+ * A kitchen is a room of its own (Carl 26 okt): it joins the living room only when it is plainly built into it, one
+ * room within the same walls, i.e. open along at least twice its own side. A wall end or an opening between them is
+ * a parting, and the planner closes it with a room boundary.
+ */
+const KITCHEN_INTO_LIVING_CONTACT = 2;
 
 /**
  * Merge named rooms that share a long stretch of open floor: no wall, door or drawn line between them,
@@ -744,6 +754,11 @@ function mergeOpenFloors(label: Int32Array, W: number, H: number, names: RegionN
   const named = (l: number) => l >= 1 && l <= n && !names[l - 1].unnamed && names[l - 1].seed !== undefined && !OUTDOOR.test(names[l - 1].name);
   const into = new Int32Array(n + 1).map((_, i) => i);
   const root = (l: number): number => (into[l] === l ? l : (into[l] = root(into[l])));
+  // What each merged floor holds by now: a kitchen merged with the dining place is still a kitchen.
+  const kinds = Array.from({ length: n + 1 }, (_, l) => {
+    const type = l >= 1 ? roomTypeFromName(names[l - 1].name) : null;
+    return new Set<RoomType>(type ? [type] : []);
+  });
   for (const [key, len] of [...contact.entries()].sort((p, q) => q[1] - p[1])) {
     const [a, b] = key.split('|').map(Number);
     if (!named(a) || !named(b)) continue;
@@ -753,11 +768,14 @@ function mergeOpenFloors(label: Int32Array, W: number, H: number, names: RegionN
     const ra = root(a), rb = root(b);
     if (ra === rb) continue;
     if (len < OPEN_FLOOR_CONTACT * Math.sqrt(Math.min(size[ra], size[rb]))) continue;
+    const kitchenOf = kinds[ra].has('kitchen') && kinds[rb].has('living') ? ra : kinds[rb].has('kitchen') && kinds[ra].has('living') ? rb : 0;
+    if (kitchenOf && len < KITCHEN_INTO_LIVING_CONTACT * Math.sqrt(size[kitchenOf])) continue;
     // The room keeps the name of what the floor mostly is: a living room before a dining place, then the larger.
     const rank = (l: number) => MERGE_RANK[roomTypeFromName(names[l - 1].name) ?? 'other'] ?? 0;
     const [big, small] = rank(ra) > rank(rb) || (rank(ra) === rank(rb) && size[ra] >= size[rb]) ? [ra, rb] : [rb, ra];
     into[small] = big;
     size[big] += size[small];
+    for (const k of kinds[small]) kinds[big].add(k);
   }
   const out = new Map<number, number[]>();
   for (let l = 1; l <= n; l++) {

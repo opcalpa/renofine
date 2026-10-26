@@ -269,7 +269,7 @@
     ],
     "roomCount": 8,
     "doors": 0,
-    "doorways": 5,
+    "doorways": 7,
     "windows": 5,
     "stairs": false,
     "chimney": false,
@@ -328,6 +328,7 @@
       10.8,
       12.8
     ],
-    "note": "Gången från entrén ner till köket har ingen dörr mot entrén: den hör till Entré (Entré/Sovrum 1 ≈ 0,82 med gången, 0,57 utan). Matplats och vardagsrum är en öppen yta. Köket räknas från gångens dörr (y 526) ner till ytterväggen, med båda bänkarna: ≈ 64 000 px² mot sovrum 1:s ≈ 93 000."
+    "doorwaysNote": "7 öppningar räknade i bilden 26 okt (var 5): ytterdörren, sovrum 1, sovrum 2 mot vardagsrummet och mot köksgången, badet, gången in i köket, vardagsrum/entré. Balkongdörren räknas som fönster.",
+  "note": "Gången från entrén ner till köket har ingen dörr mot entrén: den hör till Entré (Entré/Sovrum 1 ≈ 0,82 med gången, 0,57 utan). Matplats och vardagsrum är en öppen yta. Köket räknas från gångens dörr (y 526) ner till ytterväggen, med båda bänkarna: ≈ 64 000 px² mot sovrum 1:s ≈ 93 000."
   }
 }

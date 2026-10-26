@@ -1804,7 +1804,9 @@
       "toilet": "WC",
       "appliance": "AGD",
       "kitchenUnit": "Zabudowa kuchenna",
-      "object": "Obiekt"
+      "object": "Obiekt",
+      "stove": "Kuchenka",
+      "shower": "Prysznic"
     },
     "loading3DView": "Ładowanie widoku 3D...",
     "3dView": "Widok 3D",

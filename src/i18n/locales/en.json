@@ -2963,7 +2963,9 @@
       "kitchenSink": "Kitchen sink",
       "object": "Object",
       "stair": "Stair",
-      "chimney": "Chimney"
+      "chimney": "Chimney",
+      "stove": "Stove",
+      "shower": "Shower"
     },
     "roomDescription": "Room Description",
     "loading3DView": "Loading 3D view...",
@@ -3435,7 +3437,9 @@
         "fixture_stair": "Stairs",
         "fixture_stairOutcome": "from the library, at the measured size, climbing the way the drawing shows",
         "fixture_chimney": "Chimneys",
-        "fixture_chimneyOutcome": "from the library, at the measured size"
+        "fixture_chimneyOutcome": "from the library, at the measured size",
+        "fixture_stove": "Stoves",
+        "fixture_shower": "Showers"
       },
       "beside": "The drawing does not match the plan you already have, so it lies beside it instead of on top.",
       "confirmStaged": "Add {{rooms}} rooms, see the walls first",

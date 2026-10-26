@@ -47,6 +47,8 @@ export interface Fixture {
   drains: number;
   /** Two or more corners are curves: sanitary ware (a toilet bowl, a basin). Cabinets have square corners. */
   rounded: boolean;
+  /** Drawn filled black (solidBlocks.ts): a chimney in the walls, the hob in a kitchen's counter. */
+  solid?: boolean;
   /**
    * A building part read from its own drawing, not a box: a stair flight (its width across, its run
    * along, rotated to climb the way its arrow points) or a chimney. Placed at this size and turn.
@@ -409,6 +411,21 @@ const CHIMNEY_REACH = 600;
  * Chimneys read as solid black blocks in a picture's walls (rasterPlan/solidBlocks.ts), as the
  * library's chimney at the block's size. Boxes in mm; only a chimney's size, in or beside a room.
  */
+/** A chimney is filled black; a hob may be grey with lighter rings (solidBlocks.ts HOB_BLACK). */
+const CHIMNEY_TONE = 80;
+
+/**
+ * The dark blocks of a picture: the hob in a kitchen (Treor 26 okt), a chimney anywhere else if it is
+ * black. `isKitchen` says it of a room index.
+ */
+export function solidFixtures(blocks: { x0: number; y0: number; x1: number; y1: number; tone: number }[], rooms: DetectedRoom[], isKitchen: (room: number) => boolean): Fixture[] {
+  return blocks.flatMap((b) => chimneyFixtures([b], rooms).flatMap(({ part, ...f }): Fixture[] => {
+    // A picture's hob: the wall behind it stays a wall (outlineWalls' nearFixture skips picture furniture).
+    if (isKitchen(f.room)) return [{ ...f, inner: true, solid: true, picture: true }];
+    return b.tone <= CHIMNEY_TONE ? [{ ...f, part }] : [];
+  }));
+}
+
 export function chimneyFixtures(blocks: { x0: number; y0: number; x1: number; y1: number }[], rooms: DetectedRoom[]): Fixture[] {
   const out: Fixture[] = [];
   for (const b of blocks) {

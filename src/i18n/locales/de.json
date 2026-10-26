@@ -1606,7 +1606,9 @@
       "kitchenSink": "Spüle",
       "object": "Objekt",
       "stair": "Treppe",
-      "chimney": "Schornstein"
+      "chimney": "Schornstein",
+      "stove": "Herd",
+      "shower": "Dusche"
     },
     "addText": "Text hinzufügen",
     "circle": "Kreis",
@@ -1969,7 +1971,9 @@
         "fixture_stair": "Treppen",
         "fixture_stairOutcome": "aus der Bibliothek, in gemessener Größe, aufwärts wie in der Zeichnung",
         "fixture_chimney": "Schornsteine",
-        "fixture_chimneyOutcome": "aus der Bibliothek, in gemessener Größe"
+        "fixture_chimneyOutcome": "aus der Bibliothek, in gemessener Größe",
+        "fixture_stove": "Herde",
+        "fixture_shower": "Duschen"
       },
       "confirmStaged": "{{rooms}} Räume einfügen, die Wände siehst du zuerst",
       "underlaySkippedStaged": "Die Zeichnung konnte nicht als Ebene unter dem Plan gespeichert werden. Die Räume sind trotzdem eingefügt.",

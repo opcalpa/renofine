@@ -14,7 +14,7 @@
 
 import type { Fixture } from './fixtureShapes.ts';
 
-export type FixtureKind = 'wardrobe' | 'bathtub' | 'basin' | 'toilet' | 'appliance' | 'kitchen_unit' | 'kitchen_sink' | 'stair' | 'chimney' | 'object';
+export type FixtureKind = 'wardrobe' | 'bathtub' | 'shower' | 'basin' | 'toilet' | 'appliance' | 'stove' | 'kitchen_unit' | 'kitchen_sink' | 'stair' | 'chimney' | 'object';
 
 export interface FixtureClass {
   kind: FixtureKind;
@@ -30,9 +30,11 @@ export interface FixtureClass {
 const LABELS: Record<FixtureKind, string> = {
   wardrobe: 'Garderob',
   bathtub: 'Badkar',
+  shower: 'Dusch',
   basin: 'Tvättställ',
   toilet: 'WC',
   appliance: 'Vitvara',
+  stove: 'Spis',
   kitchen_unit: 'Köksinredning',
   kitchen_sink: 'Diskho',
   stair: 'Trappa',
@@ -43,9 +45,11 @@ const LABELS: Record<FixtureKind, string> = {
 const KEYS: Record<FixtureKind, string> = {
   wardrobe: 'wardrobe',
   bathtub: 'bathtub',
+  shower: 'shower',
   basin: 'basin',
   toilet: 'toilet',
   appliance: 'appliance',
+  stove: 'stove',
   kitchen_unit: 'kitchenUnit',
   kitchen_sink: 'kitchenSink',
   stair: 'stair',
@@ -82,8 +86,10 @@ const APPLIANCE_WORD = word('washing machine|washing|tvättmaskin|torktumlare|di
 
 /** Which appliance the architect's word names, as the library object for it. */
 const APPLIANCE_OBJECT: [RegExp, string][] = [
+  // K/F is one box, a fridge-freezer (Treor 26 okt), before F alone says freezer.
+  [word('K/F|KF|KYL/FRYS|kyl/frys|kylfrys|fridge.?freezer'), 'fridge_freezer'],
   [word('F|FRYS|frysskåp|frys|freezer'), 'freezer'],
-  [word('RF|K|KS|KF|KYL|kylskåp|kyl|fridge|refrigerator'), 'refrigerator'],
+  [word('RF|K|KS|KYL|kylskåp|kyl|fridge|refrigerator'), 'refrigerator'],
   [word('DM|DW|diskmaskin|dishwasher'), 'dishwasher'],
   [word('UGN|OVEN|OWEN|ugn|oven'), 'oven'],
   [word('TM|tvättmaskin|washing machine|washing'), 'plumbing_washing_machine'],
@@ -142,7 +148,7 @@ export interface FixtureContext {
 }
 
 export function classifyFixture(
-  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner' | 'drains' | 'rounded' | 'part' | 'picture'>>,
+  f: Pick<Fixture, 'w' | 'h' | 'againstWall'> & Partial<Pick<Fixture, 'inner' | 'drains' | 'rounded' | 'part' | 'picture' | 'solid'>>,
   roomName?: string,
   context: FixtureContext = {},
 ): FixtureClass {
@@ -152,6 +158,8 @@ export function classifyFixture(
   const named = roomKind(roomName);
   // A kitchen run outweighs a drain: the sink in it would otherwise make the kitchen a wet room.
   const room = named !== 'unknown' ? named : context.kitchenRoom ? 'kitchen' : context.wetRoom ? 'wet' : 'unknown';
+  // A broker draws the hob as a black box in the counter (Treor 26 okt): a chimney anywhere else.
+  if (f.solid && room === 'kitchen') return as('stove');
   const says = (context.text ?? []).map((t) => t.trim()).filter(Boolean);
   // "Plats för TM" names its appliance in its last word: test each word, not only the whole label.
   const saysAppliance = says.some((t) => APPLIANCE_WORD.test(t) || t.split(/[\s.,:/]+/u).some((w) => APPLIANCE_ABBR.test(w)));
@@ -172,6 +180,10 @@ export function classifyFixture(
   if (sanitaryRoom && f.rounded && !f.drains && between(s, 250, 450) && between(l, 380, 750)) return as('toilet', 'plumbing_toilet_wall_hung');
   if (room === 'wet') {
     if (between(s, 350, 450) && between(l, 600, 750)) return as('toilet');
+    // A broker's WC is a small outline against the wall with nothing set in it; a basin has its bowl or its tap.
+    if (f.picture && f.againstWall && !f.inner && !f.drains && between(s, 300, 450) && between(l, 380, 750)) return as('toilet');
+    // A square of a shower tray, its drain or its head drawn in it.
+    if (between(s, 700, 1000) && between(l, 700, 1000) && ((f.drains ?? 0) > 0 || f.inner)) return as('shower');
     if (between(s, 350, 650) && between(l, 400, 700)) return as('basin');
     return as('object');
   }

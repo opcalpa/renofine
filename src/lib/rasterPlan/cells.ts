@@ -62,10 +62,13 @@ export function squareRoomsToLines(
   H: number,
   roomCount: number,
   segments: Segment[],
-  opts: CellOptions
+  opts: CellOptions,
+  /** Cuts added where a cell straddles the outside (see `outsideCuts`); set by the second pass. */
+  extra?: { xs: number[]; ys: number[] }
 ): SquaredRooms {
-  const xs = cuts(segments.filter((s) => Math.abs(s.x2 - s.x1) < Math.abs(s.y2 - s.y1)).map((s) => (s.x1 + s.x2) / 2), W, opts.merge);
-  const ys = cuts(segments.filter((s) => Math.abs(s.x2 - s.x1) >= Math.abs(s.y2 - s.y1)).map((s) => (s.y1 + s.y2) / 2), H, opts.merge);
+  const withExtra = (base: number[], more: number[] = []) => [...new Set([...base, ...more])].sort((a, b) => a - b);
+  const xs = withExtra(cuts(segments.filter((s) => Math.abs(s.x2 - s.x1) < Math.abs(s.y2 - s.y1)).map((s) => (s.x1 + s.x2) / 2), W, opts.merge), extra?.xs);
+  const ys = withExtra(cuts(segments.filter((s) => Math.abs(s.x2 - s.x1) >= Math.abs(s.y2 - s.y1)).map((s) => (s.y1 + s.y2) / 2), H, opts.merge), extra?.ys);
   const gw = xs.length - 1, gh = ys.length - 1, G = gw * gh;
   const colOf = new Int32Array(W), rowOf = new Int32Array(H);
   for (let c = 0; c < gw; c++) for (let x = xs[c]; x < xs[c + 1]; x++) colOf[x] = c;
@@ -74,10 +77,22 @@ export function squareRoomsToLines(
   // Per cell: pixels per room, outside, ink, blank.
   const K = roomCount + 3, OUT = roomCount + 1, INK = roomCount + 2, BLANK = 0;
   const count = new Int32Array(G * K);
+  // Per cell, the box of its outside pixels.
+  const outBox = new Int32Array(G * 4).fill(-1);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, l = labels[i];
     const k = l === OUTSIDE ? OUT : l > 0 ? l : ink[i] ? INK : BLANK;
-    count[(rowOf[y] * gw + colOf[x]) * K + k]++;
+    const c = rowOf[y] * gw + colOf[x];
+    count[c * K + k]++;
+    if (k !== OUT) continue;
+    const b = c * 4;
+    if (outBox[b] < 0) { outBox[b] = x; outBox[b + 1] = y; outBox[b + 2] = x; outBox[b + 3] = y; continue; }
+    outBox[b] = Math.min(outBox[b], x); outBox[b + 1] = Math.min(outBox[b + 1], y);
+    outBox[b + 2] = Math.max(outBox[b + 2], x); outBox[b + 3] = Math.max(outBox[b + 3], y);
+  }
+  if (!extra) {
+    const more = outsideCuts(count, outBox, ink, W, xs, ys, K, OUT, INK, roomCount, opts.merge);
+    if (more.xs.length || more.ys.length) return squareRoomsToLines(labels, ink, W, H, roomCount, segments, opts, more);
   }
 
   const owner = new Int32Array(G); // 0 none, else room index + 1
@@ -128,6 +143,56 @@ export function squareRoomsToLines(
   const claimedBy = new Int32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) claimedBy[y * W + x] = kept[rowOf[y] * gw + colOf[x]];
   return { outlines, claimedBy };
+}
+
+/** A cell is mixed when both the outside and one room hold at least this share of its floor. */
+const MIXED_SHARE = 0.2;
+/** …and the outside then runs across at least this share of the cell: a facade's step, not a corner's speck. */
+const ACROSS_SHARE = 0.8;
+
+/** The wall along the outside's edge is drawn along at least this share of the cell. */
+const WALLED_SHARE = 0.6;
+
+/**
+ * Cuts where a cell straddles the outside: a facade's step too short to be a long line (Treor's kitchen, 40 px at
+ * the counter's end, 26 okt) left one cell half kitchen, half outdoors, and the kitchen squared out over the step.
+ * The cut runs along the outside's inner edge, so the floor side is a cell of its own. Only where a wall stands
+ * along that edge: outside that ran in through an open door (ho06's patio doors) is floor, and stays the room's.
+ */
+function outsideCuts(count: Int32Array, outBox: Int32Array, ink: Uint8Array, W: number, xs: number[], ys: number[], K: number, OUT: number, INK: number, roomCount: number, merge: number): { xs: number[]; ys: number[] } {
+  const gw = xs.length - 1, gh = ys.length - 1;
+  const more = { xs: [] as number[], ys: [] as number[] };
+  const inside = (v: number, lo: number, hi: number) => v - lo >= merge && hi - v >= merge;
+  // Ink within `merge` px of the edge at `at`, on the floor's side (`step` ±1), along most of [from, to).
+  const walled = (horizontal: boolean, at: number, step: number, from: number, to: number) => {
+    let hit = 0;
+    for (let t = from; t < to; t++) {
+      for (let d = 0; d <= merge; d++) {
+        const v = at + step * d;
+        if (ink[horizontal ? v * W + t : t * W + v]) { hit++; break; }
+      }
+    }
+    return hit >= WALLED_SHARE * (to - from);
+  };
+  for (let c = 0; c < gw * gh; c++) {
+    const base = c * K, b = c * 4;
+    if (outBox[b] < 0) continue;
+    let floor = 0, room = 0;
+    for (let k = 0; k < K; k++) if (k !== INK) floor += count[base + k];
+    for (let r = 1; r <= roomCount; r++) room = Math.max(room, count[base + r]);
+    if (count[base + OUT] < MIXED_SHARE * floor || room < MIXED_SHARE * floor) continue;
+    const x0 = xs[c % gw], x1 = xs[(c % gw) + 1], y0 = ys[(c / gw) | 0], y1 = ys[((c / gw) | 0) + 1];
+    const [ox0, oy0, ox1, oy1] = [outBox[b], outBox[b + 1], outBox[b + 2] + 1, outBox[b + 3] + 1];
+    if (ox1 - ox0 >= ACROSS_SHARE * (x1 - x0)) {
+      if (oy0 === y0 && inside(oy1, y0, y1) && walled(true, oy1, 1, ox0, ox1)) more.ys.push(oy1);
+      else if (oy1 === y1 && inside(oy0, y0, y1) && walled(true, oy0 - 1, -1, ox0, ox1)) more.ys.push(oy0);
+    }
+    if (oy1 - oy0 >= ACROSS_SHARE * (y1 - y0)) {
+      if (ox0 === x0 && inside(ox1, x0, x1) && walled(false, ox1, 1, oy0, oy1)) more.xs.push(ox1);
+      else if (ox1 === x1 && inside(ox0, x0, x1) && walled(false, ox0 - 1, -1, oy0, oy1)) more.xs.push(ox0);
+    }
+  }
+  return more;
 }
 
 function largestComponent(owner: Int32Array, gw: number, gh: number, id: number): Int32Array | null {

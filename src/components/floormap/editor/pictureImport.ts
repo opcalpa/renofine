@@ -14,14 +14,14 @@ import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, type PictureSeed, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
 import { readNamesOnPicture, readOpeningsOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
 import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
-import { chooseDoors, reachedRooms, snapOpenings, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
+import { chooseDoors, reachedRooms, snapOpenings, splitDoorways, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
 import { roomTypeFromName } from '../utils/roomType';
 import { drawnAt, drawnOrGlass } from '@/lib/rasterPlan/drawn';
 import { roomAreaMisses } from '@/lib/vectorPlan/importConfidence';
 import { fixturesInRooms } from '@/lib/vectorPlan/rooms';
-import { classifyFixtures } from '@/lib/vectorPlan/fixtures';
-import { chimneyFixtures } from '@/lib/vectorPlan/fixtureShapes';
-import { solidBlocks } from '@/lib/rasterPlan/solidBlocks';
+import { classifyFixtures, isFixtureCode } from '@/lib/vectorPlan/fixtures';
+import { solidFixtures } from '@/lib/vectorPlan/fixtureShapes';
+import { HOB_BLACK, solidBlocks } from '@/lib/rasterPlan/solidBlocks';
 import { otsu, toGray } from '@/lib/rasterPlan/lines';
 import { drawnLines, pictureFixtures, roomSizes } from '@/lib/rasterPlan/pictureFixtures';
 
@@ -146,15 +146,15 @@ export async function readImageAsPicture(file: Blob, fileName: string): Promise<
   const thr = otsu(gray);
   const ink = new Uint8Array(gray.length);
   for (let i = 0; i < gray.length; i++) ink[i] = gray[i] < thr ? 1 : 0;
-  const blocks = solidBlocks(ink, gray, img.width, img.height);
+  // Grey enough for a hob; solidFixtures keeps only the black ones outside a kitchen as chimneys.
+  const blocks = solidBlocks(ink, gray, img.width, img.height, HOB_BLACK);
   const read = (totalM2: number | null): PictureCandidate | null => {
     // A broker's picture: walls first, the thin pen's furniture on the floor (hollowWalls.ts).
     const picture = readPicturePlan(img, seeds, { totalM2, thinPen: true });
     const found = candidateOf(img, picture, seeds, 1, (rooms, _doors, k) =>
       // A black block in a kitchen is the hob, not a chimney (Treor's stove).
-      chimneyFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k })), rooms)
-        .filter((f) => roomTypeFromName(rooms[f.room]?.name) !== 'kitchen'),
-    asked, true);
+      solidFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k, tone: b.tone })), rooms, (room) => roomTypeFromName(rooms[room]?.name) === 'kitchen'),
+    asked, true, labels.filter((l) => isFixtureCode(l.text)));
     return found && { ...found, withTotalM2: (m2: number) => read(m2) };
   };
   return read(totalM2FromTexts([...labels.map((l) => l.text), fileName]));
@@ -196,11 +196,14 @@ function planRoomToRoom(picture: PicturePlan, planRoom: number): number {
 
 type Furnish = (rooms: { points: { x: number; y: number }[]; areaMm2: number; name?: string }[], doorsMm: { x1: number; y1: number; x2: number; y2: number }[], k: number) => ScaleCandidate['result']['fixtures'];
 
-/** A picture's reading as an import candidate in its pixel units; null when it is no home's. */
 /** The vision model's doors and windows on a picture, as pixel boxes. */
 type AskedOpenings = { doors: OpeningBox[]; windows: OpeningBox[] };
 
-function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], pxPerPt: number, furnish: Furnish, asked: AskedOpenings | null = null, thinPen = false): PictureCandidate | null {
+/**
+ * A picture's reading as an import candidate in its pixel units; null when it is no home's. `codes`: what the
+ * picture writes in its furnishings (G, K/F), in its pixels; each names the box it stands in.
+ */
+function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], pxPerPt: number, furnish: Furnish, asked: AskedOpenings | null = null, thinPen = false, codes: RoomLabel[] = []): PictureCandidate | null {
   if (!picture.rooms.length) return null;
   const k = picture.scale.mmPerPx;
   const line = (l: { x1: number; y1: number; x2: number; y2: number }) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
@@ -219,8 +222,10 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     .filter((f) => f.room >= 0);
   let fixtures = [...furnish(rooms, picture.plan.doors.map(line), k), ...furnishings];
   let windows = picture.plan.windows.map((w) => ({ ...line(w), thicknessMm: w.thickness * k }));
-  let doors = picture.plan.doors.map(line);
-  let passages = picture.plan.passages.map(line);
+  // The geometry's doors and openings: a doorway into a room that closes is its door, else an opening in the wall.
+  const split = splitDoorways(picture.plan.doors, picture.plan.rooms, line, k);
+  const geometryPassages = picture.plan.passages.map(line);
+  let { doors, passages } = chooseDoors(0, [], split.doors, geometryPassages, split.doorways);
   // Every way in the geometry saw, but the necks rooms were cut at (a leak's cut is no door into the piece).
   const geometryWays = [...picture.plan.doors, ...picture.plan.passages].filter((l) => !l.neck).map(line);
   // A door the reader closed (its swing drawn) stands in wall the picture may leave white too.
@@ -233,7 +238,7 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
     const glass = snapOpenings(asked.windows, walls, k, 'window');
     if (glass.length) windows = glass;
     // Its doors when it sees at least three (held-out 20 okt: ±1 on 7 of 12 against 2; Killinge, where it sees 1/2/0, keeps the geometry's).
-    ({ doors, passages } = chooseDoors(asked.doors.length, snapOpenings(asked.doors, walls, k, 'door'), doors, passages));
+    ({ doors, passages } = chooseDoors(asked.doors.length, snapOpenings(asked.doors, walls, k, 'door'), split.doors, geometryPassages, split.doorways));
   }
   // A nameless area no door, passage or window of its own leads into is no room (beslut C 20 okt: ho04's yard
   // inside the sheet's frame; ho12's stair well has only its windows).
@@ -244,7 +249,7 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
   fixtures = fixtures.map((f) => ({ ...f, room: renumber[f.room] ?? -1 })).filter((f) => f.room >= 0);
   // Only what the outline says it is: a picture draws beds, sofas and tables too, and a dozen
   // nameless boxes on the plan are noise, not a start (Treor's counter, sink, K/F and wardrobe stay).
-  const kinds = classifyFixtures(fixtures, rooms.map((r) => r.name));
+  const kinds = classifyFixtures(fixtures, rooms.map((r) => r.name), codes.map((c) => ({ text: c.text, x: c.x * k, y: c.y * k })));
   // A nameless area (a stair hall: its treads are boxes too) and a balcony get none of the thin pen's.
   const furnishedRoom = (f: { room: number; picture?: boolean }) => !f.picture || (!!rooms[f.room]?.name && rooms[f.room]?.kind !== 'balcony');
   fixtures = fixtures.filter((f, i) => kinds[i].kind !== 'object' && furnishedRoom(f));
@@ -276,7 +281,7 @@ function candidateOf(img: Decoded, picture: PicturePlan, seeds: PictureSeed[], p
       moduleHits: 0,
       moduleSides: 0,
     },
-    labels: seeds.map((s) => ({ text: s.name, x: s.x, y: s.y })),
+    labels: [...seeds.map((s) => ({ text: s.name, x: s.x, y: s.y })), ...codes],
     pxPerPt,
     sheet: { width: img.width, height: img.height },
     scaleSource: picture.scale.source,

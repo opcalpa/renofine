@@ -1606,7 +1606,9 @@
       "kitchenSink": "Évier",
       "object": "Objet",
       "stair": "Escalier",
-      "chimney": "Conduit de cheminée"
+      "chimney": "Conduit de cheminée",
+      "stove": "Cuisinière",
+      "shower": "Douche"
     },
     "addText": "Ajouter du texte",
     "circle": "Cercle",
@@ -1969,7 +1971,9 @@
         "fixture_stair": "Escaliers",
         "fixture_stairOutcome": "depuis la bibliothèque, à la taille mesurée, montant comme sur le plan",
         "fixture_chimney": "Conduits de cheminée",
-        "fixture_chimneyOutcome": "depuis la bibliothèque, à la taille mesurée"
+        "fixture_chimneyOutcome": "depuis la bibliothèque, à la taille mesurée",
+        "fixture_stove": "Cuisinières",
+        "fixture_shower": "Douches"
       },
       "confirmStaged": "Ajouter {{rooms}} pièces, tu vois d'abord les murs",
       "underlaySkippedStaged": "Le dessin n'a pas pu être enregistré comme calque sous le plan. Les pièces sont ajoutées quand même.",

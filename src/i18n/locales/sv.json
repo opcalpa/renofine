@@ -2318,7 +2318,9 @@
       "kitchenSink": "Diskho",
       "object": "Objekt",
       "stair": "Trappa",
-      "chimney": "Murstock"
+      "chimney": "Murstock",
+      "stove": "Spis",
+      "shower": "Dusch"
     },
     "roomDescription": "Rumsbeskrivning",
     "loading3DView": "Laddar 3D-vy...",
@@ -2790,7 +2792,9 @@
         "fixture_stair": "Trappor",
         "fixture_stairOutcome": "ur biblioteket, i uppmätt storlek, och uppåt åt det håll ritningen visar",
         "fixture_chimney": "Murstockar",
-        "fixture_chimneyOutcome": "ur biblioteket, i uppmätt storlek"
+        "fixture_chimneyOutcome": "ur biblioteket, i uppmätt storlek",
+        "fixture_stove": "Spisar",
+        "fixture_shower": "Duschar"
       },
       "beside": "Ritningen passar inte planen du redan har, så den ligger bredvid i stället för ovanpå.",
       "confirmStaged": "Lägg in {{rooms}} rum, väggarna får du se först",

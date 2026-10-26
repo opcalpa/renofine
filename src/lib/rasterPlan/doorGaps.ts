@@ -36,6 +36,8 @@ export interface DoorLine {
   b: number;
   /** See MeetLine.neck. */
   neck?: boolean;
+  /** See WindowGap.doorway: an opening the walls leave, not a door anyone drew. */
+  doorway?: boolean;
 }
 
 /**
@@ -177,7 +179,8 @@ export function doorsInWalls(
   for (const g of shut) {
     const [a, b] = besides(g, labels, W, H);
     if (a <= 0 && b <= 0) continue;
-    found.push(a > 0 && b > 0 ? line(g, a - 1, b - 1) : line(g, Math.max(a, b) - 1, -1));
+    const door = a > 0 && b > 0 ? line(g, a - 1, b - 1) : line(g, Math.max(a, b) - 1, -1);
+    found.push(g.doorway ? { ...door, doorway: true } : door);
   }
   for (const g of wallGaps(ink, W, H)) {
     const ab = roomsBeside(g, labels, W, H);

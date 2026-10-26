@@ -1606,7 +1606,9 @@
       "kitchenSink": "Fregadero",
       "object": "Objeto",
       "stair": "Escalera",
-      "chimney": "Chimenea"
+      "chimney": "Chimenea",
+      "stove": "Cocina",
+      "shower": "Ducha"
     },
     "addText": "Agregar texto",
     "circle": "Círculo",
@@ -1969,7 +1971,9 @@
         "fixture_stair": "Escaleras",
         "fixture_stairOutcome": "de la biblioteca, al tamaño medido, subiendo como indica el plano",
         "fixture_chimney": "Chimeneas",
-        "fixture_chimneyOutcome": "de la biblioteca, al tamaño medido"
+        "fixture_chimneyOutcome": "de la biblioteca, al tamaño medido",
+        "fixture_stove": "Cocinas",
+        "fixture_shower": "Duchas"
       },
       "confirmStaged": "Añadir {{rooms}} habitaciones, verás primero las paredes",
       "underlaySkippedStaged": "El dibujo no se pudo guardar como capa bajo el plano. Las habitaciones se añadieron igualmente.",

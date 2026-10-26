@@ -4,6 +4,8 @@
  * style, the geometry takes the precision. One function for the app and the eval, so both read alike.
  */
 import type { PlanWall } from '../vectorPlan/planWalls.ts';
+import type { DoorLine } from './doorGaps.ts';
+import { isClosedRoom, isOutdoorRoom } from './seeds.ts';
 
 /** left, top, right, bottom in the picture's pixels. */
 export type OpeningBox = [number, number, number, number];
@@ -31,6 +33,8 @@ const REACH_MM = 150;
 const SAME_SPOT_MM = 300;
 const DOOR_WIDTH_MM: [number, number] = [600, 1200];
 const MIN_WINDOW_MM = 400;
+/** A door box longer than this along its wall is a wall's stretch, not a door (Treor 26 okt: 2 000 mm down the kitchen's side). */
+const MAX_DOOR_BOX_MM = 1.5 * DOOR_WIDTH_MM[1];
 
 export function snapOpenings(boxes: OpeningBox[], walls: PlanWall[], mmPerPx: number, kind: 'door' | 'window'): SnappedOpening[] {
   const out: SnappedOpening[] = [];
@@ -52,6 +56,7 @@ export function snapOpenings(boxes: OpeningBox[], walls: PlanWall[], mmPerPx: nu
     const along = [[l, t], [r, t], [l, b], [r, b]].map(([x, y]) => (x * mmPerPx - w.x1) * ux + (y * mmPerPx - w.y1) * uy);
     const mid = best.u * L;
     let width = Math.max(...along) - Math.min(...along);
+    if (kind === 'door' && width > MAX_DOOR_BOX_MM) continue;
     width = kind === 'door' ? Math.min(DOOR_WIDTH_MM[1], Math.max(DOOR_WIDTH_MM[0], width)) : Math.max(MIN_WINDOW_MM, width);
     // On the wall: a box past a wall's end sits at that end (placing it past the end lost 2 of 10 pictures, 19 okt).
     const s0 = Math.max(0, mid - width / 2), s1 = Math.min(L, mid + width / 2);
@@ -75,22 +80,65 @@ const MIN_MODEL_DOORS = 3;
 const OPEN_PLAN_MM = 1100;
 
 type Line = { x1: number; y1: number; x2: number; y2: number; swing?: SnappedOpening['swing'] };
+type Pt = { x: number; y: number };
+/**
+ * A door-wide gap the walls leave with no door drawn in it, in mm; `closes` when a room beside it has a door by what
+ * it is, `sides` the outlines of the rooms it parts.
+ */
+export type Doorway = Line & { closes: boolean; sides: Pt[][] };
+
+/**
+ * The geometry's door lines apart from its doorways (seeds.ts shuts every door-wide gap so the rooms grow apart). A
+ * gap into a bedroom or a bathroom is its door; anywhere else it is an opening in the wall (Carl 26 okt: the corridor
+ * into Treor's kitchen is an opening, not a wall and not a door).
+ */
+export function splitDoorways(lines: DoorLine[], rooms: { name: string; points: Pt[] }[], toMm: (l: DoorLine) => Line, mmPerPx: number): { doors: Line[]; doorways: Doorway[] } {
+  // Indoor rooms only: a way out to a balcony, a patio or a veranda is the model's door or window to call (ho01, ho09).
+  const beside = (l: DoorLine) => [l.a, l.b].filter((i) => i >= 0 && rooms[i] && !isOutdoorRoom(rooms[i].name)).map((i) => rooms[i]);
+  return {
+    doors: lines.filter((l) => !l.doorway).map(toMm),
+    doorways: lines.filter((l) => l.doorway).map((l) => ({
+      ...toMm(l),
+      closes: beside(l).some((r) => isClosedRoom(r.name)),
+      sides: beside(l).map((r) => r.points.map((p) => ({ x: p.x * mmPerPx, y: p.y * mmPerPx }))),
+    })),
+  };
+}
 
 /**
  * Which doors a picture gets (BACKLOG picture-import-held-out-scoreboard, beslut A 20 okt): the model's when it saw at
  * least three raw boxes (the plan draws door leaves in a style it knows), else the geometry's door lines and passages.
- * With the model's doors only passages wider than a door stay, and none on a model door's spot. All lines in mm.
+ * With the model's doors only passages wider than a door stay, and none on a model door's spot. A model door cut
+ * shorter than a door in a doorway takes the doorway's own line (the gap is exact, the box is not). A doorway the model saw no door in is kept
+ * where it is the only way between its two rooms (Treor's bath, the corridor into its kitchen): a door into a room
+ * that closes, else an opening. One to the outside is not (held-out ho09: six of them sat in window gaps). Lines in mm.
  */
-export function chooseDoors(rawModelDoors: number, modelDoors: SnappedOpening[], doors: Line[], passages: Line[]): { doors: Line[]; passages: Line[]; fromModel: boolean } {
-  if (rawModelDoors < MIN_MODEL_DOORS || !modelDoors.length) return { doors, passages, fromModel: false };
+export function chooseDoors(rawModelDoors: number, modelDoors: SnappedOpening[], doors: Line[], passages: Line[], doorways: Doorway[] = []): { doors: Line[]; passages: Line[]; fromModel: boolean } {
+  const plain = ({ closes: _closes, sides: _sides, ...l }: Doorway): Line => l;
+  if (rawModelDoors < MIN_MODEL_DOORS || !modelDoors.length) {
+    return { doors: [...doors, ...doorways.filter((d) => d.closes).map(plain)], passages: [...passages, ...doorways.filter((d) => !d.closes).map(plain)], fromModel: false };
+  }
   const mid = (l: Line) => ({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2 });
-  const used = modelDoors.map(({ x1, y1, x2, y2, swing }) => ({ x1, y1, x2, y2, ...(swing ? { swing } : {}) }));
-  const open = passages.filter((p) => {
-    if (Math.hypot(p.x2 - p.x1, p.y2 - p.y1) < OPEN_PLAN_MM) return false;
-    const m = mid(p);
-    return !used.some((d) => { const n = mid(d); return Math.hypot(n.x - m.x, n.y - m.y) < SAME_SPOT_MM; });
+  const apart = (a: Line, b: Line, reach: number) => { const m = mid(a), n = mid(b); return Math.hypot(n.x - m.x, n.y - m.y) >= reach; };
+  // A door in the same gap lies on the gap's line and overlaps it along the wall (a box's middle sits off the gap's).
+  const sameGap = (w: Doorway, d: Line) => {
+    const L = Math.hypot(w.x2 - w.x1, w.y2 - w.y1) || 1, ux = (w.x2 - w.x1) / L, uy = (w.y2 - w.y1) / L;
+    const along = [d.x1, d.x2].map((x, i) => (x - w.x1) * ux + ([d.y1, d.y2][i] - w.y1) * uy);
+    const m = mid(d), off = Math.abs((m.x - w.x1) * -uy + (m.y - w.y1) * ux);
+    return off <= SAME_SPOT_MM && Math.max(...along) > 0 && Math.min(...along) < L;
+  };
+  const used: Line[] = modelDoors.map(({ x1, y1, x2, y2, swing }) => {
+    // Only one cut short at a wall's end (Treor's 320 mm by the kitchen); a door that fits keeps its place (ho03, ho04).
+    const gap = Math.hypot(x2 - x1, y2 - y1) < DOOR_WIDTH_MM[0] ? doorways.find((w) => sameGap(w, { x1, y1, x2, y2 })) : undefined;
+    return { ...(gap ? plain(gap) : { x1, y1, x2, y2 }), ...(swing ? { swing } : {}) };
   });
-  return { doors: used, passages: open, fromModel: true };
+  const open = passages.filter((p) => Math.hypot(p.x2 - p.x1, p.y2 - p.y1) >= OPEN_PLAN_MM && used.every((d) => apart(p, d, SAME_SPOT_MM)));
+  const ways = [...used, ...open];
+  const between = (w: Doorway) => ways.some((d) => w.sides.every((o) => leadsInto(o, mid(d))));
+  const missed: Doorway[] = [];
+  // One gap read twice (ho09's hall) is one opening.
+  for (const w of doorways) if (w.sides.length === 2 && [...ways, ...missed].every((d) => !sameGap(w, d)) && !between(w)) missed.push(w);
+  return { doors: [...used, ...missed.filter((w) => w.closes).map(plain)], passages: [...open, ...missed.filter((w) => !w.closes).map(plain)], fromModel: true };
 }
 
 /**
@@ -105,19 +153,22 @@ const LEADS_IN_MM = 550;
  * area only when no named room lies at it too: a stair well with only its windows is a space (ho12), but the yard
  * beside the sauna's window is outside (blind granskning 3, ho04). Named rooms are always kept. Points and lines in mm.
  */
-export function reachedRooms(rooms: { unnamed: boolean; points: { x: number; y: number }[] }[], ways: Line[], windows: Line[] = []): boolean[] {
+/** An opening's middle lies within LEADS_IN_MM of the room's outline. */
+function leadsInto(pts: Pt[], p: Pt): boolean {
+  return pts.some((a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
+    const u = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2)) : 0;
+    return Math.hypot(p.x - (a.x + dx * u), p.y - (a.y + dy * u)) <= LEADS_IN_MM;
+  });
+}
+
+export function reachedRooms(rooms: { unnamed: boolean; points: Pt[] }[], ways: Line[], windows: Line[] = []): boolean[] {
   const mid = (l: Line) => ({ x: (l.x1 + l.x2) / 2, y: (l.y1 + l.y2) / 2 });
-  const near = (pts: { x: number; y: number }[], p: { x: number; y: number }) =>
-    pts.some((a, i) => {
-      const b = pts[(i + 1) % pts.length];
-      const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy;
-      const u = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / L2)) : 0;
-      return Math.hypot(p.x - (a.x + dx * u), p.y - (a.y + dy * u)) <= LEADS_IN_MM;
-    });
   const named = rooms.filter((r) => !r.unnamed);
   const inward = [
     ...ways.map(mid),
-    ...windows.map(mid).filter((m) => !named.some((r) => near(r.points, m))),
+    ...windows.map(mid).filter((m) => !named.some((r) => leadsInto(r.points, m))),
   ];
-  return rooms.map((r) => !r.unnamed || inward.some((m) => near(r.points, m)));
+  return rooms.map((r) => !r.unnamed || inward.some((m) => leadsInto(r.points, m)));
 }

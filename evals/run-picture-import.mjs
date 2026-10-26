@@ -12,6 +12,8 @@
  *   node evals/run-picture-import.mjs <pdf|png …> [--dpi 100] [--out dir]
  *   node --env-file=.env.local evals/run-picture-import.mjs shot.png --ask
  *
+ * SHOW_OPENINGS=1 prints each opening, the geometry's doorways and the doors chosen (where a door came from).
+ *
  * Facit (optional): evals/corpus/picture-facit.json, keyed by file name:
  *   { "rooms": ["Kök", …], "totalM2": 89 }  → names found, junk rooms, total ±25 %.
  */
@@ -31,8 +33,9 @@ import { extractPageLines } from '../src/lib/vectorPlan/segments.ts';
 import { removeHatching } from '../src/lib/vectorPlan/hatch.ts';
 import { fixturesInRooms } from '../src/lib/vectorPlan/rooms.ts';
 import { classifyFixtures } from '../src/lib/vectorPlan/fixtures.ts';
-import { solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
-import { chooseDoors, reachedRooms, snapOpenings } from '../src/lib/rasterPlan/snapOpenings.ts';
+import { solidFixtures } from '../src/lib/vectorPlan/fixtureShapes.ts';
+import { HOB_BLACK, solidBlocks } from '../src/lib/rasterPlan/solidBlocks.ts';
+import { chooseDoors, reachedRooms, snapOpenings, splitDoorways } from '../src/lib/rasterPlan/snapOpenings.ts';
 import { drawnLines, pictureFixtures, roomSizes } from '../src/lib/rasterPlan/pictureFixtures.ts';
 
 const args = process.argv.slice(2);
@@ -226,11 +229,15 @@ for (const file of files) {
   const k = picture.scale.mmPerPx;
   const line = (l) => ({ x1: l.x1 * k, y1: l.y1 * k, x2: l.x2 * k, y2: l.y2 * k });
   let glass = picture.plan.windows.map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
-  let doorLines = picture.plan.doors.map(line);
+  // The geometry's doors and openings: a doorway into a room that closes is its door, else an opening (as the app).
+  const split = splitDoorways(picture.plan.doors, picture.plan.rooms, line, k);
+  const geometryPassages = picture.plan.passages.map(line);
+  let { doors: doorLines, passages: passageLines } = chooseDoors(0, [], split.doors, geometryPassages, split.doorways);
+  if (process.env.SHOW_OPENINGS) for (const l of picture.plan.doors.filter((d) => d.doorway)) console.log(`    öppning i väggen ${Math.round((l.x1 + l.x2) / 2)},${Math.round((l.y1 + l.y2) / 2)} mellan ${picture.plan.rooms[l.a]?.name ?? l.a} och ${picture.plan.rooms[l.b]?.name ?? l.b}`);
   // Every way in the geometry saw, but the necks rooms were cut at (as the app, pictureImport.ts).
   const geometryWays = [...picture.plan.doors, ...picture.plan.passages].filter((l) => !l.neck).map(line);
   const shutGlass = (picture.plan.shut ?? []).map((w) => ({ x1: w.x1 * k, y1: w.y1 * k, x2: w.x2 * k, y2: w.y2 * k, thicknessMm: w.thickness * k }));
-  const planOf = () => toPlanWalls([], doorLines, picture.plan.passages.map(line), picture.rooms.map((r) => r.points), [], [], 300, [], drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...shutGlass]), glass);
+  const planOf = () => toPlanWalls([], doorLines, passageLines, picture.rooms.map((r) => r.points), [], [], 300, [], drawnOrGlass(drawnAt(img, picture.scale.mmPerPx), [...glass, ...shutGlass]), glass);
   let { walls, openings } = planOf();
   // --openings: the app's hybrid (pictureImport.ts): the model's windows snapped to these walls with the app's
   // own snapOpenings, then the walls read again with them.
@@ -241,17 +248,13 @@ for (const file of files) {
     asked = { ...snapped, raw: a };
     if (snapped.windows.length) glass = snapped.windows;
     // The app's door rule (beslut A 20 okt): the model's doors when it sees at least three, else the geometry's.
-    const inMm = picture.plan.passages.map(line);
-    const chosen = chooseDoors(a.doors.length, snapped.doors, doorLines, inMm);
-    if (chosen.fromModel) {
-      doorLines = chosen.doors;
-      picture.plan.passages = picture.plan.passages.filter((_, i) => chosen.passages.includes(inMm[i]));
-    }
+    ({ doors: doorLines, passages: passageLines } = chooseDoors(a.doors.length, snapped.doors, split.doors, geometryPassages, split.doorways));
+    if (process.env.SHOW_OPENINGS) console.log('    valda dörrar', doorLines.map((l) => `${Math.round((l.x1 + l.x2) / 2 / k)},${Math.round((l.y1 + l.y2) / 2 / k)}`).join(' '), '· öppningar', passageLines.map((l) => `${Math.round((l.x1 + l.x2) / 2 / k)},${Math.round((l.y1 + l.y2) / 2 / k)}`).join(' '));
     ({ walls, openings } = planOf());
     console.log(`  modellens öppningar: ${a.doors.length} dörrar → ${snapped.doors.length} på vägg, ${a.windows.length} fönster → ${snapped.windows.length} på vägg`);
   }
   // The app's rule (beslut C 20 okt): a nameless area no door, passage or window leads into is no room.
-  const kept = reachedRooms(picture.rooms, [...doorLines, ...picture.plan.passages.map(line), ...geometryWays], glass);
+  const kept = reachedRooms(picture.rooms, [...doorLines, ...passageLines, ...geometryWays], glass);
   if (kept.some((x) => !x)) {
     console.log(`  utan dörr in, borttagna: ${picture.rooms.filter((_, i) => !kept[i]).map((r) => r.m2.toFixed(1) + ' m²').join(', ')}`);
     picture.rooms = picture.rooms.filter((_, i) => kept[i]);
@@ -286,6 +289,8 @@ for (const file of files) {
   const kinds = {};
   for (const o of openings) kinds[o.kind] = (kinds[o.kind] ?? 0) + 1;
   console.log(`  öppningar per slag: ${Object.entries(kinds).map(([kind, n]) => `${kind} ${n}`).join(', ')}`);
+  if (process.env.SHOW_OPENINGS) for (const o of openings) { const w = walls[o.wallIndex]; console.log(`    ${o.kind} ${Math.round(o.widthMm)} mm @ ${Math.round((w.x1 + (w.x2 - w.x1) * o.t) / k)},${Math.round((w.y1 + (w.y2 - w.y1) * o.t) / k)}`); }
+  if (process.env.SHOW_OPENINGS) for (const r of picture.plan.rooms) console.log(`    ${r.name}: ${r.points.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(' ')}`);
   for (const r of picture.rooms) {
     const want = r.writtenM2 ? ` (skrivet ${r.writtenM2})` : '';
     const also = r.alsoNamed?.length ? ` (+ ${r.alsoNamed.map((a) => a.name).join(', ')})` : '';
@@ -297,7 +302,13 @@ for (const file of files) {
     const gray = toGray(img);
     const planNames = picture.plan.rooms.map((r) => (r.unnamed ? undefined : r.name));
     // As the app: only outlines that say what they are (pictureImport.ts drops the nameless boxes).
-    const all = pictureFixtures(drawnLines(gray, otsu(gray)), picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length));
+    // The black blocks too: a hob in a kitchen (as the app; a chimney is counted apart below).
+    const level = otsu(gray);
+    const ink = gray.map((g) => (g < level ? 1 : 0));
+    const planRoomsMm = picture.plan.rooms.map((r) => ({ ...r, points: r.points.map((p) => ({ x: p.x * k, y: p.y * k })) }));
+    const blocksMm = solidBlocks(ink, gray, img.width, img.height, HOB_BLACK).map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k, tone: b.tone }));
+    const stoves = solidFixtures(blocksMm, planRoomsMm, (room) => /kök|kitchen/iu.test(picture.plan.rooms[room]?.name ?? '')).filter((f) => f.solid);
+    const all = [...pictureFixtures(drawnLines(gray, otsu(gray)), picture.plan.labels, img.width, img.height, k, roomSizes(picture.plan.labels, picture.plan.rooms.length)), ...stoves];
     const allClasses = classifyFixtures(all, planNames);
     const furnished = (f) => !!planNames[f.room] && !/balkong|altan|terrass|uteplats|balcony/iu.test(planNames[f.room]);
     const fx = all.filter((f, i) => allClasses[i].kind !== 'object' && furnished(f));
@@ -309,7 +320,8 @@ for (const file of files) {
     const of = want ? Object.values(want).reduce((a, b) => a + b, 0) : 0;
     console.log(`  inredning: ${fx.length} (${Object.entries(byKind).map(([kind, n]) => `${kind} ${n}`).join(', ')})${want ? ` · mot facit ${hit}/${of}` : ''}`);
     if (want) console.log(`FIXTURES|${base}|${hit}|${of}|${fx.length}`);
-    if (args.includes('--dump')) fx.forEach((f, i) => console.log(`    ${classes[i].kind.padEnd(13)} ${planNames[f.room] ?? '?'} vid ${Math.round(f.x / k)},${Math.round(f.y / k)} px, ${Math.round(f.w)}×${Math.round(f.h)} mm${f.againstWall ? ' mot vägg' : ''}${f.inner ? ' inre' : ''}${f.drains ? ` brunn ${f.drains}` : ''}${f.rounded ? ' rundad' : ''}`));
+    // Every box, the dropped ones too (marked ✗): what the reader saw and why it left it out.
+    if (args.includes('--dump')) all.forEach((f, i) => console.log(`  ${fx.includes(f) ? ' ' : '✗'} ${allClasses[i].kind.padEnd(13)} ${planNames[f.room] ?? '?'} vid ${Math.round(f.x / k)},${Math.round(f.y / k)} px, ${Math.round(f.w)}×${Math.round(f.h)} mm${f.againstWall ? ' mot vägg' : ''}${f.inner ? ' inre' : ''}${f.drains ? ` brunn ${f.drains}` : ''}${f.rounded ? ' rundad' : ''}`));
   }
   if (isPdf && args.includes('--fixtures')) {
     const { fixtures, classes } = await pdfFixtures(file, picture, k, texts);

@@ -14,6 +14,8 @@ const DEPTH = 2;
 const SOLID = 0.85;
 /** …and black on average: a broker's chimney is filled black, a sketch's dark wash is not. */
 const BLACK = 80;
+/** A hob may be drawn grey with its rings lighter (Treor's averages 87): read in a kitchen only (fixtureShapes.ts). */
+export const HOB_BLACK = 100;
 
 export interface SolidBlock {
   /** Box, px. */
@@ -21,6 +23,8 @@ export interface SolidBlock {
   y0: number;
   x1: number;
   y1: number;
+  /** Mean grey over the box, 0–255. */
+  tone: number;
 }
 
 /** Chamfer distance (in tenths of a pixel) from each ink pixel to the nearest paper. */
@@ -45,7 +49,8 @@ function depthOf(ink: Uint8Array, W: number, H: number): Uint16Array {
   return d;
 }
 
-export function solidBlocks(ink: Uint8Array, gray: Uint8Array, W: number, H: number): SolidBlock[] {
+/** `black`: the darkest mean grey a block may have; a hob's lighter rings are asked for with HOB_BLACK. */
+export function solidBlocks(ink: Uint8Array, gray: Uint8Array, W: number, H: number, black = BLACK): SolidBlock[] {
   const d = depthOf(ink, W, H);
   // The walls' half-thickness: the commonest depth among the ink's middle-line pixels (no deeper neighbour).
   const hist = new Map<number, number>();
@@ -83,7 +88,7 @@ export function solidBlocks(ink: Uint8Array, gray: Uint8Array, W: number, H: num
       tone += gray[y * W + x];
     }
     const n = (box.x1 - box.x0 + 1) * (box.y1 - box.y0 + 1);
-    if (inked >= SOLID * n && tone <= BLACK * n) out.push(box);
+    if (inked >= SOLID * n && tone <= black * n) out.push({ ...box, tone: tone / n });
   }
   return out;
 }

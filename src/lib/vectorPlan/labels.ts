@@ -12,6 +12,7 @@
  */
 
 import type { Point } from './rooms.ts';
+import { isFixtureCode } from './fixtures.ts';
 
 export interface TextRun {
   str: string;
@@ -59,7 +60,8 @@ function isNameLike(text: string): boolean {
   if (!/\p{L}{2,}/u.test(text)) return false;
   if (/^[\d\s.,]+\s*(m²|m2|kvm|mm|cm|m)?$/iu.test(text)) return false;
   if (/\d+[.,]\d+\s*(m²|m2|kvm)/iu.test(text)) return false;
-  return true;
+  // A cupboard's or an appliance's code (TM, DM, VVB) names the box it is written in, never a room.
+  return !isFixtureCode(text);
 }
 
 const isUpper = (text: string) => text === text.toLocaleUpperCase('sv-SE') && /\p{Lu}/u.test(text);

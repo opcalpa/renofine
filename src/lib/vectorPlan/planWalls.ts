@@ -471,7 +471,11 @@ function isEntrance(o: PlanOpening, walls: PlanWall[], rooms: Point[][]): boolea
   if (!rooms.length || o.widthMm < ENTRANCE_MM[0] || o.widthMm > ENTRANCE_MM[1]) return false;
   const w = walls[o.wallIndex];
   const L = len(w);
-  return facesOutside(w, w, o.t * L - o.widthMm / 2, o.t * L + o.widthMm / 2, rooms);
+  // o.t runs from the wall's first end towards its second; facesOutside measures along dir(), which flips a wall
+  // drawn right to left (Treor's kitchen opening was probed past the wall's far end and read as the way out).
+  const u = dir(w);
+  const mid = ((w.x2 - w.x1) * u.x + (w.y2 - w.y1) * u.y >= 0 ? 1 : -1) * o.t * L;
+  return facesOutside(w, w, mid - o.widthMm / 2, mid + o.widthMm / 2, rooms);
 }
 
 /** Step 4: host each opening on the wall it sits in. */
