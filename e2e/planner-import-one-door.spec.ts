@@ -346,3 +346,16 @@ test('samma säljplan en gång till som bild ersätter den första i stället f�
   await page.keyboard.press('Escape');
   await expect.poll(() => countShapes(page, 'room')).toBe(rooms);
 });
+
+test('Peab Borås 4 rok 118 kvm öppnas som planritning, inte som väggvyer', async ({ page }) => {
+  // Seen live 20 okt: its stairs and wardrobe fronts read as two wall views, so the sheet opened as "Väggvyer" and a
+  // homeowner with that plan got no further. The area written on it says sale plan (sheetKind.ts).
+  test.setTimeout(120000);
+  await page.route('**/functions/v1/read-plan-names', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ names: [] }) }));
+  await openDemoPlanner(page, { blank: true });
+  await dropOnCanvas(page, [{ path: 'e2e/fixtures/saljplan-peab-boras-118-kvm.pdf', name: 'Lägenhet 4 rok 118 kvm (Peab, Borås).pdf', type: 'application/pdf' }]);
+  const reader = page.getByTestId('vector-import-dialog');
+  await expect(reader.getByTestId('vector-import-suggestion').or(reader.getByTestId('drawing-handover'))).toBeVisible({ timeout: 45000 });
+  await expect(page.getByTestId('elevation-sheet')).toHaveCount(0);
+  await expect(reader.getByTestId('drawing-kind-question')).toHaveCount(0);
+});

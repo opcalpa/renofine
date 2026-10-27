@@ -25,18 +25,23 @@ export interface SheetEvidence {
   fitsPlan: boolean;
   /**
    * The flat's area is written on the sheet ("2 rok 50 kvm"). A sale plan says
-   * it; a wall elevation does not, so with one stray view it is a plan.
+   * it; a wall elevation does not, so with up to two stray views it is a plan.
    */
   writtenArea?: boolean;
 }
 
 /** A plan this rich is a plan, whatever else a shape on it resembles. */
 const SURE_PLAN_ROOMS = 7;
+/** With the flat's area written, this many stray views still leave it a plan. */
+const WRITTEN_AREA_MAX_VIEWS = 2;
 
 export function classifySheet({ rooms, views, fitsPlan, writtenArea = false }: SheetEvidence): SheetKind {
   if (rooms === 0) return views > 0 ? 'elevation' : 'none';
   if (views === 0) return 'plan';
   if (views <= 1 && (rooms >= SURE_PLAN_ROOMS || fitsPlan || writtenArea)) return 'plan';
+  // A sale plan's stairs and wardrobe fronts can read as two views (Peab Borås 08); an elevation sheet
+  // never writes a flat's area, and Jossi's kitchen sheet (two views) writes none.
+  if (views <= WRITTEN_AREA_MAX_VIEWS && writtenArea) return 'plan';
   if (views >= 2 && rooms < SURE_PLAN_ROOMS && !fitsPlan) return 'elevation';
   return 'ask';
 }

@@ -36,6 +36,12 @@ test('an elevation sheet of one wall only, with no rooms read, is an elevation',
 test('a sale plan with its area written and one stray view is a plan, not a question (Peab 01)', () => {
   assert.equal(classifySheet({ rooms: 4, views: 1, fitsPlan: false }), 'ask');
   assert.equal(classifySheet({ rooms: 4, views: 1, fitsPlan: false, writtenArea: true }), 'plan');
-  // Two views or more is still an elevation sheet's sign, written area or not.
+  // Three views or more is still an elevation sheet's sign, written area or not.
   assert.equal(classifySheet({ rooms: 4, views: 3, fitsPlan: false, writtenArea: true }), 'elevation');
+});
+
+test('a sale plan with its area written and two stray views is a plan (Peab Borås 08 opened as "Väggvyer")', () => {
+  assert.equal(classifySheet({ rooms: 6, views: 2, fitsPlan: false, writtenArea: true }), 'plan');
+  // Jossi's kitchen sheet: two views, no area written: still an elevation.
+  assert.equal(classifySheet({ rooms: 6, views: 2, fitsPlan: false }), 'elevation');
 });

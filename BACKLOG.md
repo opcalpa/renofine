@@ -1407,7 +1407,7 @@ dragmarkering med precis två rum erbjuder "Slå ihop rummen", väggarna emellan
 
 ---
 id: sheet-misread-08-as-elevations-2026-10-20
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, import, bug, pelare-basal]
 created: 2026-10-20
@@ -1419,6 +1419,11 @@ Sett live 20 okt (import i demot, 1280×800): dialogen säger "Det här är väg
 `run-sale-plans.mjs` läser den som plan (75 väggar). Felet sitter alltså i appens bladklassning före läsaren
 (`sheets.ts`/`ElevationSheetChoice`, kolla `run-sheet-register.mjs`). En hemägare med just den planen kommer inte vidare.
 Vakt: lägg 08 i `run-sheet-register` och en e2e som säger "planritning" för den.
+**Klart 27 okt kväll (arbetshästen):** mätt med `evals/lab/classify.mjs`: 08 ger 2 vyer (trappan och garderobsfronterna,
+höjden 571 mm från 2 600) och arean står skriven. Jossis kökblad har också 2 vyer men ingen skriven yta. Ett tak på vyhöjden
+valdes bort (sekelskiftesrum med 3,2 m i tak ligger lika långt bort). `sheetKind.ts`: skriven yta + högst 2 vyer = plan
+(var högst 1); tre vyer eller fler är fortfarande väggvyer. Unit `sheetKind`, e2e `planner-import-one-door` "Peab Borås"
+(rött utan ändringen), import- och väggvy-e2e 19/19. `run-sheet-register` gäller lager, inte bladets slag, så vakten är e2e:n.
 
 ---
 id: import-first-visit-friction-2026-10-20
