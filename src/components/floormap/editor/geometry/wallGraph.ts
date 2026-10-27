@@ -12,6 +12,7 @@ import { FloorMapShape, LineCoordinates } from '../../types';
 import { mmToWorld } from '../core/units';
 import { WALL_SEGMENTS_PER_QUARTER, faceArc, filletAt, floorRadius, wallCornerRadiusMM, type Fillet } from './wallCorners';
 import { roundPolygon } from './roundedCorners';
+import { pointInPolygon } from './pointInPolygon';
 
 export interface Point {
   x: number;
@@ -85,10 +86,28 @@ interface WallSeg {
   radius?: { start: number; end: number };
   /** A room boundary: closes a room but has no body, so it never cuts a wall's end (wallKind 'boundary'). */
   boundary?: boolean;
+  /** A glass wall: closes a room toward the outside, never splits one (wallKind 'glass', beslut 27 okt). */
+  glass?: boolean;
 }
 
 /** The walls a room's loop may run along: all but partitions. */
 const loopWalls = (walls: WallSeg[]) => walls.filter((w) => !w.partition);
+
+/**
+ * The rooms the walls close. A glass wall never splits a room: the floor runs on under a shower
+ * screen and you see through it (a bathroom became 4,1 + 0,7 m², kvalitetsvarvet 22 okt). It still
+ * closes a room where nothing else does, as glazing toward a balcony. So: the rooms without the glass,
+ * and a room the glass closes only where no glass-free room already covers it.
+ */
+function roomFaces(walls: WallSeg[], bridgeReach: number, cornerAt?: CornerAt): Face[] {
+  const all = loopWalls(walls);
+  const withGlass = detectFaces(buildJunctions(all), all, bridgeReach, cornerAt);
+  if (!all.some((w) => w.glass)) return withGlass;
+  const solid = all.filter((w) => !w.glass);
+  const withoutGlass = detectFaces(buildJunctions(solid), solid, bridgeReach, cornerAt);
+  const covered = (f: Face) => withoutGlass.some((n) => pointInPolygon(f.centroid, n.points));
+  return [...withoutGlass, ...withGlass.filter((f) => !covered(f))];
+}
 
 function buildJunctions(walls: WallSeg[], eps = JUNCTION_MERGE_EPS): Junction[] {
   const junctions: Junction[] = [];
@@ -583,6 +602,7 @@ function wallSegs(shapes: FloorMapShape[], planId: string | null): WallSeg[] {
         halfWidth: mmToWorld(s.thicknessMM ?? 100) / 2,
         ...(s.metadata?.wallKind === 'partition' ? { partition: true } : {}),
         ...(s.metadata?.wallKind === 'boundary' ? { boundary: true } : {}),
+        ...(s.metadata?.wallKind === 'glass' ? { glass: true } : {}),
         ...(s.metadata?.wallKind !== 'railing' && s.metadata?.wallKind !== 'boundary'
           ? { radius: { start: mmToWorld(wallCornerRadiusMM(s, 'start')), end: mmToWorld(wallCornerRadiusMM(s, 'end')) } }
           : {}),
@@ -686,7 +706,7 @@ function computeGraph(shapes: FloorMapShape[], planId: string | null): WallGraph
     junctions,
     junctionByWallEnd,
     outlines,
-    faces: detectFaces(buildJunctions(loopWalls(walls)), loopWalls(walls), 0, cornerLookup(fillets)),
+    faces: roomFaces(walls, 0, cornerLookup(fillets)),
     fillets,
   };
 }
@@ -706,7 +726,7 @@ export function getBridgedFaces(shapes: FloorMapShape[], planId: string | null):
   if (bridgedCache && bridgedCache.shapes === shapes && bridgedCache.planId === planId) return bridgedCache.faces;
   const walls = wallSegs(shapes, planId);
   const fillets = getWallGraph(shapes, planId).fillets;
-  const faces = detectFaces(buildJunctions(loopWalls(walls)), loopWalls(walls), mmToWorld(BRIDGE_GAP_MM), cornerLookup(fillets));
+  const faces = roomFaces(walls, mmToWorld(BRIDGE_GAP_MM), cornerLookup(fillets));
   bridgedCache = { shapes, planId, faces };
   return faces;
 }
