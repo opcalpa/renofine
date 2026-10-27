@@ -60,11 +60,24 @@ rum får ett band per rum.
 - F603 löst som branschstandard (Carl 27 okt: "en visuell markering, annars det som är mest praktiskt"): Shift
   låser det du drar mot dess fasta punkt; hörnet rätar båda väggarna, väggänden bara sin. Under draget syns nu en
   streckad låslinje per vägg som hålls rak, med "rak" eller "45°" (SnapEngine `lockGuide`, OverlayLayer `LockGuide`).
-- **Kvar:** F604 uppladdningsdialogen öppnas av sig själv
-  (OSÄKER, kan vara verktygets drag-händelser; reproducera), F605 Se över ritningen ser bara skarvar (stump, öppen
-  yta stängd, sned vägg, fönster på fel vägg), F607 ett band per rum + fog för T i väggvyn (beslutat, ej byggt),
-  F609 mäklarbilden stänger en öppen yta vardagsrum/entré, F610 föreslå att dölja underlaget efter import, F612 sned
-  vägg utan räta-verktyg (önskan: "Räta hörn"). F602: uppdragets facit för A1/A2 kom från ett annat blad än Layout.pdf.
+- **Byggt 27 okt kväll (arbetshästen, autonomt, Carl: "resten från rapporten"):**
+  - F612 + F605 + F610 i Se över ritningen: "N väggar står lite snett, upp till 0,9°" (planens eget vinkelrätt läses
+    ur väggarna; Rätta ställer raden av väggar på en linje genom dess mitt, en rad vars rum skulle ändras mer än
+    0,3 m² och 3 % lämnas och sägs), "En kort väggbit, 134 mm, sticker ut" (Rätta tar bort), "Bilden under planen
+    syns fortfarande" (Rätta döljer). Coworks planer: Layout 7 sneda → 1, Treor 7 → 2, rum ändrade ≤ 0,07 m².
+    `geometry/wallStraighten.ts`, executor `savepoint()`. Inte byggt ur F605: "stängd vägg där bilden är öppen" och
+    "fönster på fel vägg" (kräver jämförelse mot bilden).
+  - F609 var inget importfel: Treor fick öppningen (1 000 mm, Coworks plan 10:50:53), men väggens kantlinje låg
+    kvar som två hårlinjer över luckan, så den läste som vägg eller fönster. Dörrar och passager bryter nu kanten.
+  - F607: ett band per rum på en väggsida (`sides.<sida>.byRoom`, sideFinish/withSideFinish/faceRooms), en grupp per
+    rum i Väggdetaljer, väggvy, bandhandtag, mängder, väggvyns PDF, syskonfrågan, 3D (väggen delas där rummet byter)
+    och arbetarvyn (get-worker-data deployad 27 okt). Väggvyn ritar en vägg som står mot sidan inne i rummet som snitt.
+    T-väggen som delar två rum är rummens hörn i båda vyerna, så där finns ingen fog att visa.
+  - F604: "Ladda upp en ritning"-frågan räknades aldrig ned; en ny montering (Vägg/3D → Plan) öppnade dialogen igen.
+  - F501: projektnamnet går att skriva i Renaidas förhandsvisning.
+- **Kvar:** F505 (Esc i väggverktyget, Carls val), F602 facit-fel i uppdraget (stumpen/hacket kommer från ett annat
+  blad än Layout.pdf), Treor-fönstret som snäppte till lodrät fasad (gick inte att återskapa med modellens sparade
+  svar: det lilla fönstret landar på den vågräta), eval för efterarbetet (nedan).
 - B3: städning ≈ 2 min efter import mot gissade 30–60 min att rita själv, så importen lönar sig när Rätta fungerar.
 
 **Ursprunglig plan, bygg före Cowork varv 6 (arbetshästen):**
