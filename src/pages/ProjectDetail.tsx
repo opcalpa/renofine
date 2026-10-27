@@ -2352,6 +2352,12 @@ const ProjectDetail = () => {
                 ) : undefined
               }
               onShowImports={importRuns.length > 0 ? showImportHistory : undefined}
+              isDemo={isDemo}
+              onShowRoomPhotos={
+                isTabBlocked("spaceplanner") || isSubTabBlocked("spaceplanner", "rooms")
+                  ? undefined
+                  : () => navigateToTab("spaceplanner", "rooms")
+              }
               filesAccess={permissions.files as "none" | "view" | "upload" | "edit"}
               onNavigateToFloorPlan={() => {
                 // Save current tab before navigating to floor planner

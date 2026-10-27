@@ -4091,6 +4091,8 @@
     "uploadedFiles": "Uploaded Files",
     "filesDescription": "Drawings, photos and other project-related files",
     "noFilesOrFolders": "No files or folders",
+    "demoEmpty": "This is where drawings, quotes, invoices and photos from the site end up.",
+    "demoShowRoomPhotos": "See the example's photos in the rooms",
     "rotAmount": "ROT deduction",
     "createFolder": "Create Folder",
     "newFolder": "New Folder",

@@ -1386,6 +1386,8 @@
     "newFolder": "Nouveau dossier",
     "newFolderDescription": "Entrez un nom pour le nouveau dossier",
     "noFilesOrFolders": "Aucun fichier ou dossier",
+    "demoEmpty": "Ici arrivent les plans, devis, factures et photos du chantier.",
+    "demoShowRoomPhotos": "Voir les photos de l'exemple dans les pièces",
     "noLinkedFiles": "Aucun fichier lié",
     "noThanks": "Non merci",
     "openInNewTab": "Ouvrir dans un nouvel onglet",

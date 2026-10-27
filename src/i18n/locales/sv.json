@@ -3446,6 +3446,8 @@
     "uploadedFiles": "Uppladdade filer",
     "filesDescription": "Ritningar, foton och andra projektrelaterade filer",
     "noFilesOrFolders": "Inga filer eller mappar",
+    "demoEmpty": "Här hamnar ritningar, offerter, fakturor och foton från bygget.",
+    "demoShowRoomPhotos": "Se exemplets foton i rummen",
     "rotAmount": "ROT-avdrag",
     "createFolder": "Skapa mapp",
     "newFolder": "Ny mapp",

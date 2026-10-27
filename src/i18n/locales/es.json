@@ -1386,6 +1386,8 @@
     "newFolder": "Nueva carpeta",
     "newFolderDescription": "Ingresa un nombre para la nueva carpeta",
     "noFilesOrFolders": "No hay archivos ni carpetas",
+    "demoEmpty": "Aquí llegan los planos, presupuestos, facturas y fotos de la obra.",
+    "demoShowRoomPhotos": "Ver las fotos del ejemplo en las habitaciones",
     "noLinkedFiles": "No hay archivos vinculados",
     "noThanks": "No gracias",
     "openInNewTab": "Abrir en nueva pestaña",
