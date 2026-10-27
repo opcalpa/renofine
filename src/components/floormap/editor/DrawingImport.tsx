@@ -174,10 +174,14 @@ export const DrawingImport = ({ projectId, open, onOpenChange, viewCenter }: Pro
     }
   };
 
-  // "Lägg till blad" in Lager opens this door.
+  // "Lägg till blad" in Lager (and the empty plan's upload) opens this door: each ask once. The count is
+  // never reset, so a toolbar mounted again (Vägg → Plan) must not read an old ask as new (Cowork F604:
+  // the dialog opened by itself, listing the file already uploaded).
   const pickerAsked = useDrawingHandoff((s) => s.pickerAsked);
+  const pickerSeen = useRef(pickerAsked);
   useEffect(() => {
-    if (pickerAsked) onOpenChange(true);
+    if (pickerAsked > pickerSeen.current) onOpenChange(true);
+    pickerSeen.current = pickerAsked;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pickerAsked]);
 
