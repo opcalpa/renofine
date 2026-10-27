@@ -51,9 +51,12 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   // "Samma i resten av rummet?" after a paint or band change; another wall drops it.
   const [offer, setOffer] = useState<SiblingOffer | null>(null);
   const [paintOutside, setPaintOutside] = useState<ReadonlySet<WallSideKey>>(new Set());
+  // The room whose part of a shared face was just changed: Visa väggvy opens towards it (blind review 27 okt).
+  const [lastRoomId, setLastRoomId] = useState<string | null>(null);
   useEffect(() => {
     setOffer(null);
     setPaintOutside(new Set());
+    setLastRoomId(null);
   }, [id]);
 
   useEffect(() => {
@@ -124,6 +127,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   /** A face's finish changed; on a face two rooms share, `roomId` is the room whose part it is. */
   const setSide = (side: WallSideKey, patch: Partial<WallSideFinish>, offerKind?: 'paint' | 'band', roomId: string | null = null, key: string = side) => {
     const sides = withSideFinish(wall, side, patch, roomId);
+    if (roomId) setLastRoomId(roomId);
     // The wall's one-line colour code (plan label, worker view, 3D) follows the
     // sides' codes; a code typed there before the sides had any is left alone.
     const was = sidesPaintLine(wall.sides);
@@ -456,8 +460,9 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
             type="button"
             data-testid="wall-details-show-elevation"
             onClick={() => {
-              const room = rooms.front ?? rooms.back!;
-              useEditorUiStore.getState().setElevationRequest({ roomShapeId: room.id, wallId: wall.id });
+              const along = faces.map((f) => f.room?.id).filter(Boolean) as string[];
+              const roomId = (lastRoomId && along.includes(lastRoomId) ? lastRoomId : null) ?? rooms.front?.id ?? rooms.back!.id;
+              useEditorUiStore.getState().setElevationRequest({ roomShapeId: roomId, wallId: wall.id });
             }}
             className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border text-sm text-gray-700 hover:bg-gray-50"
           >

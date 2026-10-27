@@ -24,7 +24,8 @@ export const EditorHud = ({ isReadOnly }: { isReadOnly?: boolean }) => {
     [shapes, currentPlanId]
   );
 
-  const lockedImages = useMemo(() => planImages.filter((s) => s.locked), [planImages]);
+  // A hidden picture is not in the way: nothing to unlock on screen (blind review 27 okt).
+  const lockedImages = useMemo(() => planImages.filter((s) => s.locked && !s.hidden), [planImages]);
 
   const unlockImages = () => {
     for (const image of lockedImages) {

@@ -76,13 +76,24 @@ export const Row = ({
   children: React.ReactNode;
 }) => {
   const fixed = usePanelReadOnly() && !info;
+  // A row opened by a click below the panel's fold scrolls into view: its controls were out of sight (blind review 27 okt).
+  const clicked = useRef(false);
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open || !clicked.current) return;
+    clicked.current = false;
+    body.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [open]);
   return (
   <div data-testid={`row-${id}`} data-open={(open && !fixed) || undefined}>
     <button
       type="button"
       aria-expanded={fixed ? undefined : open}
       disabled={fixed}
-      onClick={() => onToggle(id)}
+      onClick={() => {
+        clicked.current = !open;
+        onToggle(id);
+      }}
       data-testid={`row-${id}-toggle`}
       className="flex h-[42px] w-full items-center gap-3 px-4 text-left hover:bg-gray-50 disabled:hover:bg-transparent"
     >
@@ -103,7 +114,7 @@ export const Row = ({
       </span>
       {!fixed && <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform', open && 'rotate-90')} />}
     </button>
-    {open && !fixed && <div className="pb-4 pl-[46px] pr-4">{children}</div>}
+    {open && !fixed && <div ref={body} className="pb-4 pl-[46px] pr-4">{children}</div>}
   </div>
   );
 };

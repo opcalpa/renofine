@@ -67,9 +67,15 @@ test('balken i ett T: en grupp per rum, kakel bara i badrummet, väggen som stå
   expect(finish.faceBand).toBeNull();
   expect(finish.parts).toEqual([{ room: 'Badrum', band: 2050 }]);
   await expect(wc.getByText('målat hela vägen')).toBeVisible();
+  // Visa väggvy opens towards the room just tiled, not the one beside it (blind review 27 okt).
+  await panel.getByRole('button', { name: 'Visa väggvy' }).click();
+  await expect(page.getByText(/Vägg \d av \d/)).toBeVisible();
+  await expect(page.getByText('Badrum', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Planritning', exact: true }).click();
+  await page.waitForFunction(() => !!window.__rfEditorDebug);
 
   // The wall view from the bath: the shower's short wall standing against the bar inside the bath, cut.
-  await page.getByTestId('wall-details-close').click();
+  await expect(page.getByTestId('wall-details-panel')).toBeHidden();
   await page.evaluate((c) => window.__rfEditorDebug!.execute('wall.draw', { points: [{ x: c.x - 100, y: c.y - 120 }, { x: c.x - 100, y: c.y - 30 }], thicknessMM: 80 }), c);
   await page.evaluate((id) => {
     const room = (window.__rfEditorDebug!.getShapes() as { id: string; type: string; name?: string }[]).find((s) => s.type === 'room' && s.name === 'Badrum')!;

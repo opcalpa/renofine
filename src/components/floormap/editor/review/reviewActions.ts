@@ -113,11 +113,11 @@ export function fixFinding(f: Finding): void {
   if (f.fix.straighten) {
     const planId = useFloorMapStore.getState().currentPlanId;
     const done = new Set<string>();
-    const left = new Set<string>();
+    const stuckIds = new Set<string>();
     transaction(f.fix.label, () => {
       // Read again after each run: a corner one run moves is the next one's end.
       for (let i = 0; i < MAX_FIX_STEPS; i++) {
-        const walls = wallsOn(planId).filter((w) => !left.has(w.id));
+        const walls = wallsOn(planId).filter((w) => !stuckIds.has(w.id));
         const next = slantedWalls(walls).find((s) => !done.has(s.id));
         const run = next && straightRun(wallsOn(planId), next.id);
         if (!next || !run) break;
@@ -127,17 +127,20 @@ export function fixFinding(f: Finding): void {
         // A run whose rooms change shape is not just askew (two walls crossing, a loop it opens): left as drawn.
         if (roomsMoved(before, roomAreas(planId))) {
           back();
-          run.ids.forEach((id) => left.add(id));
+          run.ids.forEach((id) => stuckIds.add(id));
         } else run.ids.forEach((id) => done.add(id));
       }
     });
     const count = [...done].filter((id) => f.shapeIds.includes(id)).length;
-    const stuck = f.shapeIds.filter((id) => left.has(id)).length;
+    const stuck = f.shapeIds.filter((id) => stuckIds.has(id)).length;
     if (count) toast.success(t('planReview.fixedSlant', '{{count}} väggar raka nu', { count }), { action: undoStep(f.fix.label), duration: TOAST_MS });
-    // What is left cannot be set straight here: the row would promise it again.
-    const still = planReview(useFloorMapStore.getState().shapes, planId, dismissedOf(planId)).find((x) => x.kind === 'slant');
-    if (stuck && still && planId) setDismissed(planId, [...new Set([...dismissedOf(planId), still.id])]);
-    if (stuck) toast.info(t('planReview.slantLeft', '{{count}} väggar står kvar snett: rummen runt dem skulle ändras. Dra dem raka med Shift, eller Låt vara.', { count: stuck }), { duration: TOAST_MS });
+    // The row stays with the walls left, so Visa var still finds them (blind review 27 okt: they could not be found).
+    const leftIds = f.shapeIds.filter((id) => stuckIds.has(id));
+    if (stuck)
+      toast.info(t('planReview.slantLeft', '{{count}} väggar står kvar snett: rummen runt dem skulle ändras. Dra dem raka med Shift, eller Låt vara.', { count: stuck }), {
+        duration: TOAST_MS,
+        action: { label: t('planReview.show', 'Visa var'), onClick: () => showFinding({ ...f, shapeIds: leftIds, fix: undefined }) },
+      });
     return;
   }
   if (f.fix.remove) {
