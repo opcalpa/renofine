@@ -43,6 +43,15 @@ test('Shift-drag på ett snett hörn rätar båda väggarna', async ({ page }) =
   await page.mouse.down();
   await page.mouse.move(screen.x - 4, screen.y + 4, { steps: 4 });
   await page.mouse.move(screen.x - 6, screen.y + 6, { steps: 4 });
+  // While the corner is held: one dashed lock per wall, each saying "rak", so it reads what is straightened.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as unknown as { Konva: { stages: { find: (s: string) => { text: () => string }[] }[] } }).Konva.stages.flatMap((st) => st.find('.snap-lock-label').map((n) => n.text()))
+      )
+    )
+    .toEqual(['rak', 'rak']);
+  if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/shift-lock-guides.png` });
   await page.mouse.up();
   await page.keyboard.up('Shift');
 

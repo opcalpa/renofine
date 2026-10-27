@@ -68,6 +68,53 @@ const MeasurementMark: React.FC<{ m: Measurement; px: (n: number) => number }> =
   );
 };
 
+/**
+ * A wall held straight while dragged (Shift, or a drag near square): a dashed line from the fixed point on
+ * past what is dragged, and "rak" / "45°" beside the fixed point, so it reads which wall is straightened.
+ */
+const LockGuide: React.FC<{ guide: SnapGuideLine; px: (n: number) => number }> = ({ guide, px }) => {
+  const dx = guide.to.x - guide.from.x;
+  const dy = guide.to.y - guide.from.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const ux = dx / length, uy = dy / length;
+  const past = px(40);
+  return (
+    <Group listening={false} name="snap-lock-guide">
+      <Line
+        points={[guide.from.x - ux * past, guide.from.y - uy * past, guide.to.x + ux * past, guide.to.y + uy * past]}
+        stroke="#db2777"
+        strokeWidth={px(1)}
+        dash={[px(6), px(4)]}
+        perfectDrawEnabled={false}
+      />
+      {guide.distanceLabel && (
+        <Group x={guide.from.x + ux * px(22) - uy * px(14)} y={guide.from.y + uy * px(22) + ux * px(14)}>
+          <Rect
+            x={-px(guide.distanceLabel.length * 3 + 4)}
+            y={-px(7)}
+            width={px(guide.distanceLabel.length * 6 + 8)}
+            height={px(14)}
+            fill="#ffffff"
+            stroke="#db2777"
+            strokeWidth={px(0.5)}
+            cornerRadius={px(7)}
+            perfectDrawEnabled={false}
+          />
+          <Text
+            name="snap-lock-label"
+            x={-px(guide.distanceLabel.length * 3)}
+            y={-px(5)}
+            text={guide.distanceLabel}
+            fontSize={px(10)}
+            fill="#db2777"
+            perfectDrawEnabled={false}
+          />
+        </Group>
+      )}
+    </Group>
+  );
+};
+
 /** A live gap while dragging or resizing an object: blue line, end ticks, badge on the line. */
 const DistanceGuide: React.FC<{ guide: SnapGuideLine; px: (n: number) => number }> = ({ guide, px }) => {
   const dx = guide.to.x - guide.from.x;
@@ -347,6 +394,8 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
       {snapGuides.map((g, i) =>
         g.kind === 'distance' ? (
           <DistanceGuide key={i} guide={g} px={px} />
+        ) : g.kind === 'lock' ? (
+          <LockGuide key={i} guide={g} px={px} />
         ) : (
           <React.Fragment key={i}>
             <Line

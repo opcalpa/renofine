@@ -3315,6 +3315,9 @@
     "wallChain": {
       "button": "Markera hela kedjan ({{count}} väggar)",
       "hint": "Markerar väggarna som hänger ihop ände mot ände, så du kan färga, ge höjd eller flytta dem i ett. Kedjan stannar där tre väggar möts."
+    },
+    "snap": {
+      "straight": "rak"
     }
   },
   "canvas": {

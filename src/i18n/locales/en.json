@@ -3960,6 +3960,9 @@
     "wallChain": {
       "button": "Select the whole chain ({{count}} walls)",
       "hint": "Selects the walls joined end to end, so you can paint, set the height of or move them at once. The chain stops where three walls meet."
+    },
+    "snap": {
+      "straight": "straight"
     }
   },
   "canvas": {

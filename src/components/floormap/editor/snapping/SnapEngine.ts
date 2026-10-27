@@ -12,6 +12,7 @@ import { FloorMapShape, LineCoordinates } from '../../types';
 import { useFloorMapStore } from '../../store';
 import { formatWorldAsMm, mmToWorld } from '../core/units';
 import { Point, SnapGlyph, SnapGuideLine } from '../state/uiStore';
+import i18n from '@/i18n/config';
 
 export interface SnapInput {
   /** Raw pointer position in world coords. */
@@ -186,7 +187,30 @@ export function extensionSnap(
   return best ? { p: best.p, from: best.from } : null;
 }
 
+/**
+ * The lock in sight (Cowork F603, Carl 27 okt): when what is dragged holds a wall straight (0/90°) or at
+ * 45° from its fixed point, a guide runs from that point through it, labelled "rak" or "45°". Shift
+ * holds it, a drag near square finds it; either way the person sees which wall is being straightened.
+ */
 export function snap(input: SnapInput): SnapResult {
+  const result = snapCore(input);
+  if (!input.anchor || result.guides.some((g) => g.kind === 'lock')) return result;
+  const lock = lockGuide(input.anchor, result.point);
+  return lock ? { ...result, guides: [...result.guides, lock] } : result;
+}
+
+/** A guide from `from` through `to` when the line between runs at a multiple of 45°. */
+function lockGuide(from: Point, to: Point): SnapGuideLine | null {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  if (Math.hypot(dx, dy) < 1e-6) return null;
+  const angle = Math.atan2(dy, dx);
+  const step = Math.PI / 4;
+  const k = Math.round(angle / step);
+  if (Math.abs(angle - k * step) > 1e-6) return null;
+  return { from, to, kind: 'lock', distanceLabel: k % 2 === 0 ? i18n.t('floormap.snap.straight', 'rak') : '45°' };
+}
+
+function snapCore(input: SnapInput): SnapResult {
   const state = useFloorMapStore.getState();
   const { zoom } = state.viewState;
   const planId = state.currentPlanId;
@@ -210,7 +234,7 @@ export function snap(input: SnapInput): SnapResult {
       return {
         point: corner,
         glyphs: [{ kind: 'alignment', at: corner }],
-        guides: [rays[0], rays[1]].map((r) => ({ from: r.a, to: corner, distanceLabel: formatWorldAsMm(Math.hypot(corner.x - r.a.x, corner.y - r.a.y)) })),
+        guides: [rays[0], rays[1]].map((r) => lockGuide(r.a, corner) ?? { from: r.a, to: corner }),
       };
     }
     if (rays.length >= 1) {

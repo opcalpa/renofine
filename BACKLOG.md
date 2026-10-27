@@ -57,8 +57,10 @@ rum får ett band per rum.
   fria rum orörda, väggbundna rum ≤ 0,13 m² (raka väggar). e2e F601 med Layout-planen som fixtur (rött utan).
 - F606 rättat: väggvyns rubrik på dator säger "Pilarna byter vägg · svep flyttar vyn, nyp zoomar, Space + dra panorerar".
 - Rättat samma dag (Carls fynd): dold rumsgräns ritades som svart streck, väggar geringsskars mot rumsgränser.
-- **Kvar:** F603 Shift rätade bara den dragna väggen (troligen väggändens grepp på en markerad vägg, inte hörnet;
-  e2e med hörnet är grönt; avgör om Shift på väggänden ska räta hörnet), F604 uppladdningsdialogen öppnas av sig själv
+- F603 löst som branschstandard (Carl 27 okt: "en visuell markering, annars det som är mest praktiskt"): Shift
+  låser det du drar mot dess fasta punkt; hörnet rätar båda väggarna, väggänden bara sin. Under draget syns nu en
+  streckad låslinje per vägg som hålls rak, med "rak" eller "45°" (SnapEngine `lockGuide`, OverlayLayer `LockGuide`).
+- **Kvar:** F604 uppladdningsdialogen öppnas av sig själv
   (OSÄKER, kan vara verktygets drag-händelser; reproducera), F605 Se över ritningen ser bara skarvar (stump, öppen
   yta stängd, sned vägg, fönster på fel vägg), F607 ett band per rum + fog för T i väggvyn (beslutat, ej byggt),
   F609 mäklarbilden stänger en öppen yta vardagsrum/entré, F610 föreslå att dölja underlaget efter import, F612 sned

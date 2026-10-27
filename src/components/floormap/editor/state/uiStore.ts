@@ -43,8 +43,8 @@ export interface SnapGuideLine {
   from: Point;
   to: Point;
   distanceLabel?: string;
-  /** 'distance': a measured gap (blue, with end ticks); default: an alignment line. */
-  kind?: 'align' | 'distance';
+  /** 'distance': a measured gap (blue, with end ticks); 'lock': a wall held straight from its fixed point; default: an alignment line. */
+  kind?: 'align' | 'distance' | 'lock';
   /** Which way a distance guide points from the object (free-object guides). */
   dir?: 'left' | 'right' | 'up' | 'down';
 }
