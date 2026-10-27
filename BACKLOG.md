@@ -269,6 +269,7 @@ status: todo
 priority: P2
 tags: [floorplanner, mcp, arkitektur, pelare-smart, carl-request, fable-beslut]
 created: 2026-10-23
+updated: 2026-10-27
 resources: [MCP-planen sep 2026 | /Users/calpa/Developer/Renofine/docs/mcp-server-plan-2026-09.md, Supabase: MCP på Edge Functions | https://supabase.com/docs/guides/ai-tools/byo-mcp, Supabase: MCP-inloggning via Auth | https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication]
 ---
 ## MCP för planeraren: Claude Code, ChatGPT och Codex ritar i tvillingen med användarens eget konto
@@ -348,13 +349,35 @@ skiljer demo från verktyg.
 5. e2e: placera via MCP mot demot, läs att objektet ligger innanför rummets kontur och mot rätt vägg
    (delta, inte totaler).
 
-### Carls beslut
+### Mognad och ordning (Carl frågade 27 okt: är appen mogen, skadar det att bygga för tidigt?)
 
-- **Produkt eller eget verktyg först?** Rekommendation: eget verktyg för Carls tvilling först (steg 0–4), produkt
-  när det ritar rätt tre gånger blint. Målgruppen hemägare-i-tvilling når det förr via Renaida i appen än via
-  Claude Code, så MCP:n är kraftanvändarens dörr och Renaidas motor, inte tvärtom.
-- **Egen adress** (`mcp.renofine.com`) kräver Supabases custom domain-tillägg eller en proxy, annars
-  `<ref>.supabase.co`. Inte nödvändigt för steg 0–4.
+**Dom: mogen för kärnan, inte för kontraktet.** MCP:n är en andra klient mot samma modell som editorn, importen
+och Renaida. Byggd på en ren kärna (planens grammatik som ren TypeScript, utan Konva och store) kostar den inget
+extra underhåll när appen ändras, och den blir tvånget som gör att kärnan faktiskt bryts loss. Det som skadar är
+ett publicerat verktygsschema medan reglerna flyttar varje vecka (millimeter 21 okt, köket eget rum 26 okt,
+väggmodellen 27 okt): då bär man gamla betydelser eller bryter dem mot främmande klienter. Och en vecka MCP är en
+vecka mindre efterarbete efter import, där importen bevisar sig (CLAUDE.md 27 okt).
+
+**Mognadstest för kontraktet:** samma ord betyder samma sak i editorn, importen och Renaida, och CLAUDE.md:s
+planerarregler har legat stilla i en månad. Först då publiceras verktygen (ChatGPT, dynamisk registrering, egen
+adress). Kärnan byggs före det, för den är det som gör reglerna till kod.
+
+**Så den hittar förbättringar i appen:** en agent som ritar via verktyg är en blind användare utan muspekare.
+Varje parameter ett verktyg kräver som modellen rimligen inte kan ge (vilken sida av väggen, vilket rum vid ett
+glapp, hur objektet roteras) är en otydlighet som finns i appen också, dold bakom klick. Den listan förs till
+BACKLOG löpande, parallellt med bygget. Dessutom repeterbara scenarier: "möblera sovrummet" tjugo gånger, mätt
+deterministiskt (innanför konturen, mot rätt vägg). Vad den INTE hittar: hur det ser ut (pelare-visuell kräver
+ögon) och det ordförrådet inte exponerar; kontroll ur samma källa ärver källans fel.
+
+**Beslutad ordning (27 okt):**
+- Nu: steg 0–2, men OAuth-servern utan dynamisk registrering, bara Carl som klient (förregistrerad). Samtyckessidan
+  minimal.
+- Steg 3 (realtid i editorn) först när Carl sitter med tvillingen öppen och ritar via Claude, så det byggs mot ett
+  skav som finns.
+- Produktdelen parkerad tills mognadstestet är klart: ChatGPT-koppling, dynamisk registrering, egen adress
+  (`mcp.renofine.com` kräver custom domain-tillägg eller proxy), samtyckessida som ser ut som något.
+- Första riktiga användningsfallet är Carls eget: möblera Furusundsgatan. Det är planerarens enda samtal med en
+  riktig användare just nu och räknas dubbelt (samtal före kod).
 
 👤 Du säger till Claude "ställ en säng 160 mot fönsterväggen i sovrummet" och den dyker upp i din ritning, med
 rätt mått, flyttbar som allt annat, och ett klick tar dig tillbaka om det blev fel.
