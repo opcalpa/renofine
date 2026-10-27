@@ -283,9 +283,13 @@ vardagsrum bara när det öppna golvet mellan dem är minst två gånger kökets
   isär. Treor form 9/9, 0 tunna gränser, dörren ≈ 0,8 m; ho01 och ho04 en hel fasad; övriga 13 bilder oförändrade.
   Kvar: modellens lilla fönster i fasaden ovanför balkongen snäpper i appen till den lodräta fasadens topp, inte den vågräta.
 - Ytterdörren läggs där modellen ritar sin låda (Entrés överkant), inte i gaveln där den är ritad.
-- Murstocken (den öppna spisen i vardagsrummet, ritad ihålig) hittas inte; inredning 10/11.
-- UI utanför importen från granskningen 25 okt: tipset "Use the Planning tab", "Space" leder till rumslistan,
-  uppladdning bara en ikon, "plinth" i granskningsrutan.
+- ✅ Murstocken (löst 27 okt kväll): `pictureFixtures.ts` `hearths` känner igen eldstaden i perspektiv (fylld rektangel mot
+  ramens sida + två lika trapetser) även när de ihåliga väggarna svalt den; Treor inredning 11/11, övriga 15 bilder
+  oförändrade (ingen falsk), e2e `planner-picture-import` "Treors öppna spis" med de sparade namnen.
+- UI utanför importen från granskningen 25 okt: tipset "Use the Planning tab" ✅ (pekar på Översikt → Planering, 27 okt);
+  "plinth" var den engelska texten (granskaren körde på engelska), inget fel; **Carls val:** Yta-fliken öppnar rumslistan,
+  ritningen nås via pilen (tipset säger det) — ska Yta öppna ritningen på datorn?; uppladdning är en ikon med
+  verktygstips i verktygsraden som de andra verktygen, den tomma planen har knappen med text.
 ---
 id: mcp-planeraren-rita-via-claude-code-2026-10-23
 status: todo

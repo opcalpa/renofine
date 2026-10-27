@@ -41,6 +41,7 @@ interface Pocket {
   y1: number;
   size: number;
   room: number;
+  outside: boolean;
 }
 
 /**
@@ -54,7 +55,7 @@ export function pictureFixtures(drawn: Uint8Array, labels: Int32Array, W: number
   const stack: number[] = [];
   for (let s = 0; s < N; s++) {
     if (drawn[s] || area[s]) continue;
-    const p: Pocket = { x0: W, y0: H, x1: 0, y1: 0, size: 0, room: -1 };
+    const p: Pocket = { x0: W, y0: H, x1: 0, y1: 0, size: 0, room: -1, outside: false };
     const votes = new Map<number, number>();
     let outside = false;
     area[s] = pockets.length + 1;
@@ -76,6 +77,7 @@ export function pictureFixtures(drawn: Uint8Array, labels: Int32Array, W: number
     }
     const top = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
     if (!outside && top) p.room = top[0] - 1;
+    p.outside = outside;
     pockets.push(p);
   }
   const out: Fixture[] = [];
@@ -155,6 +157,62 @@ export function pictureFixtures(drawn: Uint8Array, labels: Int32Array, W: number
       }
     }
     out.push(box(p, within, within.some((q) => q.size * k * k >= DRAIN_MM2) || marked(p)));
+  }
+  return [...out, ...hearths(pockets, labels, W, H, k)];
+}
+
+/** A fireplace's frame is at least this big on its short side, and at most this long, mm. */
+const HEARTH_MIN_MM = 500;
+const HEARTH_MAX_MM = 1800;
+const fillOf = (p: Pocket) => p.size / ((p.x1 - p.x0 + 1) * (p.y1 - p.y0 + 1));
+
+/**
+ * An open fireplace drawn hollow (Treor's living room): the hollow walls swallowed it, so its pockets
+ * lie in no room. Its sign is the hearth in perspective: inside a frame, a full rectangle (the
+ * opening) against one side with two like trapezoids (the cheeks) beside it. Placed as the chimney
+ * a broker draws black (solidBlocks), in the room beside it.
+ */
+function hearths(pockets: Pocket[], labels: Int32Array, W: number, H: number, k: number): Fixture[] {
+  const out: Fixture[] = [];
+  const inside = (a: Pocket, b: Pocket) => a !== b && a.x0 >= b.x0 && a.x1 <= b.x1 && a.y0 >= b.y0 && a.y1 <= b.y1;
+  for (const f of pockets) {
+    if (f.room >= 0 || f.outside) continue;
+    const w = (f.x1 - f.x0 + 1) * k, h = (f.y1 - f.y0 + 1) * k;
+    if (Math.min(w, h) < HEARTH_MIN_MM || Math.max(w, h) > HEARTH_MAX_MM || Math.max(w, h) > 2.2 * Math.min(w, h)) continue;
+    const within = pockets.filter((q) => inside(q, f) && q.size * k * k >= DRAIN_MM2);
+    const opening = within.filter((q) => fillOf(q) >= 0.95);
+    const cheeks = within.filter((q) => fillOf(q) >= 0.6 && fillOf(q) < 0.9);
+    if (opening.length !== 1 || cheeks.length < 2) continue;
+    const o = opening[0];
+    const touch = 3;
+    const onSide = o.y0 - f.y0 <= touch || f.y1 - o.y1 <= touch || o.x0 - f.x0 <= touch || f.x1 - o.x1 <= touch;
+    const alike = cheeks.some((a) => cheeks.some((b) => a !== b && Math.abs(a.size - b.size) <= 0.15 * Math.max(a.size, b.size)));
+    if (!onSide || !alike) continue;
+    // The room it stands in: the floor most of the way round the frame, a wall's reach out.
+    const reach = Math.max(2, Math.round(AGAINST_MM / k));
+    const votes = new Map<number, number>();
+    for (let x = f.x0 - reach; x <= f.x1 + reach; x++) for (let y = f.y0 - reach; y <= f.y1 + reach; y++) {
+      if (x < 0 || y < 0 || x >= W || y >= H || (x >= f.x0 && x <= f.x1 && y >= f.y0 && y <= f.y1)) continue;
+      const l = labels[y * W + x];
+      if (l > 0) votes.set(l, (votes.get(l) ?? 0) + 1);
+    }
+    const top = [...votes.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!top) continue;
+    out.push({
+      x: ((f.x0 + f.x1 + 1) / 2) * k,
+      y: ((f.y0 + f.y1 + 1) / 2) * k,
+      w,
+      h,
+      rotationDeg: 0,
+      layer: '',
+      room: top[0] - 1,
+      againstWall: true,
+      inner: true,
+      drains: 0,
+      rounded: false,
+      picture: true,
+      part: { kind: 'chimney', across: w, along: h, rotationDeg: 0 },
+    });
   }
   return out;
 }

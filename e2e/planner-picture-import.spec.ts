@@ -169,3 +169,33 @@ test('när modellen ser minst tre dörrar är det dess dörrar som läggs in', a
   await expect(suggestion).toContainText(/I väggarna: 3 dörrar/);
 });
 
+
+test('Treors öppna spis, ritad ihålig, blir en murstock i vardagsrummet (inredning 11/11)', async ({ page }) => {
+  // The names the model gave for Treor (evals/corpus/maklarbilder-seeds.json): nothing is asked or stored.
+  const treor = [['Matplats', 438, 260], ['Vardagsrum', 625, 354], ['Entré', 1140, 266], ['Balkong', 303, 442], ['Bad', 1063, 422], ['Sovrum 1', 473, 691], ['Sovrum 2', 736, 694], ['Kök', 947, 756]];
+  await page.route('**/storage/v1/object/project-files/**', (route) =>
+    route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 403, body: '{"error":"e2e: not stored"}' })
+  );
+  await page.route('**/functions/v1/read-plan-names', async (route) => {
+    const kind = (route.request().postDataJSON() as { kind?: string }).kind;
+    const names = kind === 'openings' ? [] : treor.map(([name, x, y]) => ({ name, x, y }));
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ names }) });
+  });
+  await page.route('**/functions/v1/process-floorplan', (route) => route.abort());
+
+  await openDemoPlanner(page, { blank: true });
+  await clearPlan(page);
+  await page.getByTestId('tool-import-drawing').click();
+  await expect(page.getByTestId('underlay-picker')).toBeVisible({ timeout: 15000 });
+  await page.getByTestId('underlay-picker-file').setInputFiles('e2e/fixtures/treor-3-rok.png');
+  const steps = page.getByTestId('layer-next-steps');
+  await expect(steps).toBeVisible({ timeout: 20000 });
+  await steps.locator('button.bg-primary').click();
+  await expect(steps.getByTestId('picture-suggestion')).toBeVisible({ timeout: 30000 });
+  await steps.locator('button.bg-primary').click();
+
+  const objectIds = () =>
+    page.evaluate(() => (window.__rfEditorDebug?.getShapes() ?? []).map((s) => (s.metadata as { unifiedObjectId?: string } | undefined)?.unifiedObjectId).filter(Boolean));
+  await expect.poll(objectIds, { timeout: 15000 }).toContain('structure_chimney');
+  if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/treor-murstock.png` });
+});
