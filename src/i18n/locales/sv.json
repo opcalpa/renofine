@@ -8916,7 +8916,8 @@
       "emptyPreview": "Svara på Renaidas frågor så dyker rum, arbeten och budget upp här.",
       "review": "Granska innan du skapar",
       "create": "Skapa projektet",
-      "continue": "Fortsätt"
+      "continue": "Fortsätt",
+      "nameEdit": "Projektets namn, klicka för att ändra"
     },
     "err": {
       "notLoggedIn": "Du behöver vara inloggad för att skapa projektet",

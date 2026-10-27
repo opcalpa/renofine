@@ -1773,7 +1773,14 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                       {t('renaidaFlow.ui.review', 'Granska innan du skapar')}
                     </div>
                     <div>
-                      <div className="text-sm font-semibold">{draft.projectName}</div>
+                      <input
+                        value={draft.projectName ?? ''}
+                        onChange={(e) => setDraft((d) => ({ ...d, projectName: e.target.value }))}
+                        placeholder={t('renaidaFlow.ui.namePending')}
+                        aria-label={t('renaidaFlow.ui.nameEdit', 'Projektets namn, klicka för att ändra')}
+                        className="w-full border-b border-gray-300 bg-transparent py-0.5 text-sm font-semibold outline-none focus:border-gray-500"
+                        data-testid="renaida-project-name-mobile"
+                      />
                       {draft.customerName && (
                         <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                           <User className="h-3 w-3" /> {draft.customerName}
@@ -1977,11 +1984,16 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                 <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
                   {t('renaidaFlow.ui.section.project')}
                 </div>
-                <div className="mt-0.5 text-base font-semibold">
-                  {draft.projectName || (
-                    <span className="text-muted-foreground/60">{t('renaidaFlow.ui.namePending')}</span>
-                  )}
-                </div>
+                {/* The name is typed here, whatever the guide made of it (Cowork F501: a name given in the text was not taken). */}
+                <input
+                  value={draft.projectName ?? ''}
+                  onChange={(e) => setDraft((d) => ({ ...d, projectName: e.target.value }))}
+                  placeholder={t('renaidaFlow.ui.namePending')}
+                  aria-label={t('renaidaFlow.ui.nameEdit', 'Projektets namn, klicka för att ändra')}
+                  title={t('renaidaFlow.ui.nameEdit', 'Projektets namn, klicka för att ändra')}
+                  className="mt-0.5 w-full border-b border-transparent bg-transparent text-base font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/60 hover:border-gray-300 focus:border-gray-400"
+                  data-testid="renaida-project-name"
+                />
                 {draft.customerName && (
                   <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                     <User className="h-3 w-3" /> {draft.customerName}

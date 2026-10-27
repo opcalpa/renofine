@@ -8916,7 +8916,8 @@
       "emptyPreview": "Answer Renaida's questions and rooms, tasks and budget will appear here.",
       "review": "Review before you create",
       "create": "Create the project",
-      "continue": "Continue"
+      "continue": "Continue",
+      "nameEdit": "Project name, click to change"
     },
     "err": {
       "notLoggedIn": "You need to be logged in to create the project",

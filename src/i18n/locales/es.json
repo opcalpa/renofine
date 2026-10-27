@@ -5170,7 +5170,8 @@
       "emptyPreview": "Responde a las preguntas de Renaida y aquí aparecerán habitaciones, trabajos y presupuesto.",
       "create": "Crear el proyecto",
       "continue": "Continuar",
-      "review": "Revise antes de crear"
+      "review": "Revise antes de crear",
+      "nameEdit": "Nombre del proyecto, haz clic para cambiarlo"
     },
     "err": {
       "notLoggedIn": "Debes iniciar sesión para crear el proyecto",

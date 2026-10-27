@@ -5170,7 +5170,8 @@
       "emptyPreview": "Beantworte Renaidas Fragen und Räume, Aufgaben und Budget erscheinen hier.",
       "create": "Projekt erstellen",
       "continue": "Weiter",
-      "review": "Vor dem Erstellen prüfen"
+      "review": "Vor dem Erstellen prüfen",
+      "nameEdit": "Projektname, zum Ändern klicken"
     },
     "err": {
       "notLoggedIn": "Du musst angemeldet sein, um das Projekt zu erstellen",

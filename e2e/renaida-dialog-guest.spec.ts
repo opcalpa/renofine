@@ -144,3 +144,18 @@ test('addons suggestions render despite network latency (effect self-cancel regr
   await page.getByRole('button', { name: /Fortsätt/ }).click();
   await expect(page.getByText('Vet inte än')).toBeVisible(); // advanced to size
 });
+
+test('projektets namn skrivs i förhandsvisningen och följer med när projektet skapas (Cowork F501)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await stubCritic(page, []);
+  await walkToBudget(page);
+  const name = page.getByTestId('renaida-project-name');
+  await name.fill('Cowork-test – varv 6');
+  await page.getByRole('button', { name: 'Skapa projektet' }).click();
+  await page.waitForURL(/\/projects\//);
+  const names = await page.evaluate(() => {
+    const raw = localStorage.getItem('renofine_guest_projects');
+    return raw ? (JSON.parse(raw) as { name?: string }[]).map((p) => p.name) : [];
+  });
+  expect(names).toContain('Cowork-test – varv 6');
+});

@@ -5170,7 +5170,8 @@
       "emptyPreview": "Réponds aux questions de Renaida et pièces, tâches et budget apparaîtront ici.",
       "create": "Créer le projet",
       "continue": "Continuer",
-      "review": "Vérifiez avant de créer"
+      "review": "Vérifiez avant de créer",
+      "nameEdit": "Nom du projet, cliquez pour modifier"
     },
     "err": {
       "notLoggedIn": "Tu dois être connecté pour créer le projet",
