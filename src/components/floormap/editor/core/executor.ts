@@ -111,6 +111,19 @@ function touchesRooms(patches: Patch[], shapes: FloorMapShape[]): boolean {
 }
 
 let reconciling = false;
+/** Set while a change that moves nothing in the room runs (Slå ihop väggar): free rooms do not follow its walls. */
+let roomsStay = false;
+
+/** Run `fn` with free rooms left where they are: a merge grows one wall over another, it moves no corner. */
+export function withRoomsStaying<T>(fn: () => T): T {
+  const was = roomsStay;
+  roomsStay = true;
+  try {
+    return fn();
+  } finally {
+    roomsStay = was;
+  }
+}
 
 /**
  * Apply patches as one undoable step (or accumulate into the open transaction).
@@ -142,7 +155,7 @@ export function commit(label: string, patches: Patch[]): Patch[] {
           all = [...all, ...roomPatches];
         }
         // Rooms no closed loop holds still follow the walls they lie against.
-        const followPatches = buildFreeRoomFollowPatches(patches, getShapes());
+        const followPatches = roomsStay ? [] : buildFreeRoomFollowPatches(patches, getShapes());
         if (followPatches.length > 0) {
           setShapes(applyPatches(getShapes(), followPatches));
           all = [...all, ...followPatches];

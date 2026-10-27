@@ -5,6 +5,7 @@
  * become the longer one with the door moved onto it.
  */
 import { test, expect, type Page } from '@playwright/test';
+import fs from 'node:fs';
 import { openDemoPlanner } from './lib/demoPlanner';
 
 type S = { id: string; type: string; parentWallId?: string; positionOnWall?: number; area?: number; metadata?: { detached?: boolean }; coordinates: { x1: number; y1: number; x2: number; y2: number } };
@@ -110,4 +111,33 @@ test('en vägg ritad rakt på en annan blir samma vägg; två olika väggar frå
   await page.getByTestId('merge-walls-shorter').click();
   await expect(page.getByText(/En vägg nu/)).toBeVisible();
   expect(await walls()).toEqual([{ id: ids.first, t: 200, len: 5000 }]);
+});
+
+test('Cowork F601: Rätta på väggar i bitar flyttar inget rum som inte följer väggarna (Furusundsgatans Layout.pdf)', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDemoPlanner(page, { blank: true });
+  const rows = JSON.parse(fs.readFileSync('e2e/fixtures/f601-layout-rows.json', 'utf8'));
+  const result = await page.evaluate(async (rows) => {
+    const { rowToShape } = await import('/src/components/floormap/utils/shapeRow.ts');
+    const { useFloorMapStore } = await import('/src/components/floormap/store.ts');
+    const { planReview } = await import('/src/components/floormap/editor/review/planReview.ts');
+    const { fixFinding } = await import('/src/components/floormap/editor/review/reviewActions.ts');
+    const planId = useFloorMapStore.getState().currentPlanId;
+    useFloorMapStore.setState({ shapes: rows.map((r: never) => ({ ...rowToShape(r), planId })) });
+    type R = { type: string; name?: string; area?: number; metadata?: { detached?: boolean; boundToWalls?: boolean } };
+    const rooms = () => (useFloorMapStore.getState().shapes as R[]).filter((s) => s.type === 'room' && !s.metadata?.detached).map((s) => ({ name: s.name, area: s.area ?? 0, bound: !!s.metadata?.boundToWalls }));
+    const before = rooms();
+    const row = planReview(useFloorMapStore.getState().shapes, planId).find((f) => f.kind === 'inline');
+    if (!row) return { before, after: before, merged: false };
+    fixFinding(row);
+    return { before, after: rooms(), merged: true };
+  }, rows);
+  expect(result.merged).toBe(true);
+  for (const r of result.before) {
+    const now = result.after.find((a) => a.name === r.name)!;
+    // A free room keeps its shape; a room following walls moves only as far as straightened walls do.
+    if (!r.bound) expect(now.area, r.name).toBe(r.area);
+    else expect(Math.abs(now.area - r.area), r.name).toBeLessThan(0.2);
+  }
 });

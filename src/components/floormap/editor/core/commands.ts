@@ -9,7 +9,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { FloorMapShape, ImageCoordinates, LineCoordinates } from '../../types';
 import { getAdminDefaults } from '../../canvas/constants';
-import { commit, getShapes, transaction } from './executor';
+import { commit, getShapes, transaction, withRoomsStaying } from './executor';
 import { Patch, makeUpdatePatch } from './patches';
 import { mmToWorld, worldToMm } from './units';
 import { checkLengthMm } from './lengthGuard';
@@ -628,7 +628,8 @@ export const commands = {
       return shape ? [makeUpdatePatch(shape, c.updates)] : [];
     });
     patches.push({ op: 'remove', shape: drop });
-    commit(params.label ?? i18n.t('floormap.mergeWalls.step', 'Slå ihop väggar'), patches);
+    // A merge moves nothing in the room: a corner at the joint must not ride out to the far end (Cowork F601).
+    withRoomsStaying(() => commit(params.label ?? i18n.t('floormap.mergeWalls.step', 'Slå ihop väggar'), patches));
     return plan.keepId;
   },
 

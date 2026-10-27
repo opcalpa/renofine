@@ -50,6 +50,21 @@ rum får ett band per rum.
   planen, väggvyn ritar taket streckat ovanför med "Glapp 250 mm" (förut stod "Tak 2 150" på halvväggens överkant).
 - e2e: planner-merge-walls (3), planner-half-wall (2).
 
+**Cowork varv 6 (27 okt, `Planerartest-2026-10-14/rapport-cowork-6.md`), verifierat av Code:**
+- **F601 BLOCKERAR, rättat samma dag:** Rätta på "Väggar ritade i bitar" förvrängde rummen (Sovrum 12,3 → 17,0,
+  golv som trianglar). Orsak: `freeRoomFollow` drog rumshörnet i skarven ut till den växande väggens nya ände. Nu
+  `withRoomsStaying` runt `wall.merge` + ändar i skarven sätts på den nya mittlinjen. Replay av Coworks två planer:
+  fria rum orörda, väggbundna rum ≤ 0,13 m² (raka väggar). e2e F601 med Layout-planen som fixtur (rött utan).
+- F606 rättat: väggvyns rubrik på dator säger "Pilarna byter vägg · svep flyttar vyn, nyp zoomar, Space + dra panorerar".
+- Rättat samma dag (Carls fynd): dold rumsgräns ritades som svart streck, väggar geringsskars mot rumsgränser.
+- **Kvar:** F603 Shift rätade bara den dragna väggen (troligen väggändens grepp på en markerad vägg, inte hörnet;
+  e2e med hörnet är grönt; avgör om Shift på väggänden ska räta hörnet), F604 uppladdningsdialogen öppnas av sig själv
+  (OSÄKER, kan vara verktygets drag-händelser; reproducera), F605 Se över ritningen ser bara skarvar (stump, öppen
+  yta stängd, sned vägg, fönster på fel vägg), F607 ett band per rum + fog för T i väggvyn (beslutat, ej byggt),
+  F609 mäklarbilden stänger en öppen yta vardagsrum/entré, F610 föreslå att dölja underlaget efter import, F612 sned
+  vägg utan räta-verktyg (önskan: "Räta hörn"). F602: uppdragets facit för A1/A2 kom från ett annat blad än Layout.pdf.
+- B3: städning ≈ 2 min efter import mot gissade 30–60 min att rita själv, så importen lönar sig när Rätta fungerar.
+
 **Ursprunglig plan, bygg före Cowork varv 6 (arbetshästen):**
 1. Rätta på `double`-raden i Se över ritningen slår ihop väggarna (öppningar flyttas till den som blir kvar); knappen
    "Slå ihop väggarna" i raden när två markerade väggar ligger i linje och nuddar, frågar om tjocklek när den skiljer.

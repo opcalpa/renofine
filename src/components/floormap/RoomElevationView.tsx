@@ -73,6 +73,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { execute } from './editor/core/commands';
 import { wheelZoomFactor, zoomAbout } from './editor/core/wheelZoom';
 import { planCeilingMM } from './editor/geometry/wallHeight';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
 import { wallFrame, projectOntoWall, openingHeights, nicheOf } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
@@ -725,6 +726,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const stageRef = useRef<Konva.Stage>(null);
 
   const shapes = useFloorMapStore((s) => s.shapes);
+  const isPhone = useIsMobile();
   // The room as it is now, not as it was when the view opened: a wall given a new length from a wall view
   // redraws here at once (blind review 21 okt: the view still said 3 500 after the wall became 3 800).
   const room = useMemo(() => shapes.find((s) => s.id === openedRoom.id) ?? openedRoom, [shapes, openedRoom]);
@@ -2069,7 +2071,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   n: currentSegmentIndex + 1,
                   total: segmentData.length,
                 })}{' '}
-                · {t('roomElevation.swipeHint', 'Swipe or use arrows to navigate walls')}
+                {/* A phone swipes between walls; on a computer a swipe moves the view, as in the plan (Cowork F606). */}
+                · {isPhone
+                  ? t('roomElevation.swipeHint', 'Swipe or use arrows to navigate walls')
+                  : t('roomElevation.navigateHint', 'Arrows change wall · swipe moves the view, pinch zooms, Space + drag pans')}
               </p>
             </div>
           </div>

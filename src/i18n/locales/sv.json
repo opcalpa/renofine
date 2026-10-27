@@ -6409,7 +6409,8 @@
     "segmentTooSmall": "Segmentet är för litet för att visas",
     "niche": "Nisch",
     "ceilingAt": "Tak {{mm}}",
-    "gapToCeiling": "Glapp {{mm}} mm"
+    "gapToCeiling": "Glapp {{mm}} mm",
+    "navigateHint": "Pilarna byter vägg · svep flyttar vyn, nyp zoomar, Space + dra panorerar"
   },
   "wallElevation": {
     "title": "Väggvy",

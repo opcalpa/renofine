@@ -137,6 +137,27 @@ export function mergeWalls(
   ];
 
   const ids = new Set([keep.id, drop.id]);
+  // The joints the merge swallows: every other wall's end there is seated on the merged centre line,
+  // so a stem stays a T and a room's loop stays closed. Walls a few mm off one line become one straight
+  // wall; an end left those mm aside of it was no longer joined, and the rooms fell apart (Cowork F601).
+  const weld = mmToWorld(WALL_WELD_MM);
+  const joints = [{ x: ck.x1, y: ck.y1 }, { x: ck.x2, y: ck.y2 }, { x: cd.x1, y: cd.y1 }, { x: cd.x2, y: cd.y2 }];
+  const seat = (p: Point): Point => {
+    const t = along(p, fm);
+    return { x: fm.a.x + fm.u.x * t, y: fm.a.y + fm.u.y * t };
+  };
+  for (const s of shapes) {
+    if (ids.has(s.id) || s.type !== 'wall' || !isLine(s)) continue;
+    const c = lineOf(s);
+    const atJoint = (x: number, y: number) => joints.some((j) => Math.hypot(j.x - x, j.y - y) < weld);
+    const moveStart = atJoint(c.x1, c.y1);
+    const moveEnd = atJoint(c.x2, c.y2);
+    if (!moveStart && !moveEnd) continue;
+    const a = moveStart ? seat({ x: c.x1, y: c.y1 }) : { x: c.x1, y: c.y1 };
+    const b = moveEnd ? seat({ x: c.x2, y: c.y2 }) : { x: c.x2, y: c.y2 };
+    if (a.x === c.x1 && a.y === c.y1 && b.x === c.x2 && b.y === c.y2) continue;
+    changes.push({ id: s.id, updates: { coordinates: { ...c, x1: a.x, y1: a.y, x2: b.x, y2: b.y } } });
+  }
   for (const s of shapes) {
     if (ids.has(s.id)) continue;
     const host = [s.parentWallId, s.attachedToWall, s.wallRelative?.wallId].find((h) => h && ids.has(h));

@@ -6409,7 +6409,8 @@
     "segmentTooSmall": "Segment is too small to display",
     "niche": "Niche",
     "ceilingAt": "Ceiling {{mm}}",
-    "gapToCeiling": "Gap {{mm}} mm"
+    "gapToCeiling": "Gap {{mm}} mm",
+    "navigateHint": "Arrows change wall · swipe moves the view, pinch zooms, Space + drag pans"
   },
   "wallElevation": {
     "title": "Wall Elevation View",
