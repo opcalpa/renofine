@@ -81,6 +81,13 @@ rum får ett band per rum.
 - **Gjort 27 okt sent:** eval för efterarbetet (`tests/unit/refineAfterImport.test.ts`: Layout 3 grepp, Treor 5, inga
   rum ändrade; rött utan F601-skyddet), kaklets fogar syns i 3D, rumsgränser räknas inte som sneda väggar, e2e
   `planner-elevation-multiselect` grön igen (testets avmarkeringsklick hamnade i rubrikraden). Pushat, CF grön.
+- **Gjort 28 okt (arbetshästen):** F605-resten mätt mot Treor-bilden (väggarnas mittlinje och öppningarna mot bildens
+  bläck). Fynd: 690 mm vägg låg kvar ovanpå en annan efter all städning, rakt över dörren vardagsrum/sovrum 1, så dörren
+  syntes stängd där bilden är öppen. Dubbelraden såg bara lösa ändar; nu också två väggar på en linje vars kroppar
+  överlappar ≥ 200 mm (`onTopFindings`, text `planReview.doubleOnTop`), Rätta = wall.merge. Eval: Treor 4 grepp, Layout 5
+  (tre riktiga dubbelväggar), inga rum ändrade. **Fönster på fel vägg byggs inte:** alla Treors fönster sitter på bildens
+  streck (12–23 % bläck mot dörrarnas 0 %), det lilla vid balkongen på den vågräta som bilden, och A8 hittade inget fall.
+  Treor-fönstersnäppet därmed stängt som ej återskapat. Kvar: F505 (Carls val), F602 (uppdragets facit), nytt Cowork-varv.
 - B3: städning ≈ 2 min efter import mot gissade 30–60 min att rita själv, så importen lönar sig när Rätta fungerar.
 
 **Ursprunglig plan, bygg före Cowork varv 6 (arbetshästen):**
