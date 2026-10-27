@@ -107,6 +107,18 @@ supabase/
 - **Mobilen granskar, datorn ritar (Carl 2026-10-20).** På telefon är planeraren till för att granska ritningen,
   se detaljer och få instruktioner visuellt (mått, vad som ska sitta var, status), aldrig för att bygga ritningar.
   Inga ritverktyg på mobil; bygg inte touch-ritande. Underlag: `docs/beslut-granskning-2026-10-20.md` § 3.
+- **Esc gör en sak i alla ritverktyg (omdömesmodellen 2026-10-27, Carl kan ändra).** Esc behåller det som är färdigt,
+  släpper det ofärdiga (gummibandet, en ensam startpunkt) och går till Markera. En skriven siffra som inte bekräftats
+  rensas av första Esc. Mät och Kalibrera ritar inget och rörs inte. Underlag: `docs/beslut-fable-2026-10-27.md` § 3.
+- **En väggs längd är insidan på den sida man ser den från (omdömesmodellen 2026-10-27).** Det man mäter med tumstock.
+  Mittlinjen är inställningen "Mittlinjen", aldrig default och aldrig tyst: varje siffra som inte är insidan säger vad den
+  är ("väggmitt", "utvändigt"). En glasvägg delar aldrig ett rum: golvet fortsätter och man ser igenom. Fliken till
+  planeraren heter Ritning på dator som på telefon, och ordet öppnar ritningen. Underlag: samma dokument § 1, 2, 4.
+- **Ekonomins fem ord (omdömesmodellen 2026-10-27).** Kundpris (det kunden betalar; firma ex moms, hemägare inkl. moms,
+  alltid märkt), Kostnad (det firman betalar: arbetets kostnadsandel + UE + material), Vinst (kundpris − kostnad, kronor),
+  Marginal (vinst / kundpris, procent), Påslag (procentsatsen på UE och material, aldrig en summa, aldrig tom). Ordet
+  "Resultat" används inte. En formel per ord, i `shared/budgetCalc.ts`, för alla flikar. Hemägaren ser aldrig Kostnad,
+  Vinst, Marginal eller Påslag. Underlag: samma dokument § 6.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions

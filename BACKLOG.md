@@ -13,6 +13,38 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: fable-beslut-bygge-2026-10-27
+status: todo
+priority: P1
+tags: [kvalitet, floorplanner, ekonomi, demo, mobil, pelare-basal, fable-beslut, carl-ok-vantar]
+created: 2026-10-27
+---
+## Bygget efter omdömesmodellens beslut 27 okt (Yta, F406, F505, de tio Fable-besluten)
+
+Besluten med skäl, nuläge (file:line) och vakter: `docs/beslut-fable-2026-10-27.md`. Allt här är exekvering för
+arbetshästen; Carl kan ändra ett beslut genom att skriva det i dokumentet. Ordning (regelbrott först, sedan minst
+kostnad per användarnytta), golden grönt före varje push, blind granskning på varje punkt med användarväg:
+1. **9a** Väggvyn på telefon utan räls, bibliotek och Spara (bryter "mobilen granskar"; `FloorMapEditor.tsx:343` skickar inte `viewOnly`).
+2. **3 / F505** Esc i alla ritverktyg: behåll det färdiga, släpp det ofärdiga, gå till Markera; skriven siffra rensas först. Golden C-F28 ändras.
+3. **1** Fliken Ritning på datorn, ordet öppnar ritningen, Rum i undermenyn; `nav.mobileNav.plans` → Ritning. e2e + blind.
+4. **2 / F406** Väggdetaljer följer "Måtten visar" och säger sidan ("2 200 mm invändigt mot Kök" / "Kök 2 200 · Hall 2 500" / "2 350 mm väggmitt"); väggverktygets etikett "… mm väggmitt ⏎". Unit.
+5. **4** Glasvägg delar aldrig ett rum (`loopWalls` filtrerar `glass` som `partition`). Unit badrum med duschglas = ett rum.
+6. **5** Hemägarens väntar: Att betala läser `invoices` (sent, obetald, inkl. moms efter ROT); ny bricka Att godkänna (ÄTA väntande, offert skickad); demot seedar en väntande ÄTA. e2e som hemägare i demot.
+7. **13** Seeden skriver pris + moms − ROT + `vat_total` (ny migration); arbetsdetaljens Ekonomi visar hemägaren inkl. moms, märkt.
+8. **11** 14 tysta knappar via `explainNeedsAccount` (listan i dokumentet § 11).
+9. **6** Ekonomins fem ord: Kundpris, Kostnad, Vinst, Marginal, Påslag; "Resultat" bort; en vinstformel i `shared/budgetCalc.ts` för Planering och Budget; "Summa planerat" + "Avtalat (offert)"; Påslag "0 %". Unit: samma vinst i båda flikarna.
+10. **14** Chip i Namnge rummet = sparat.
+11. **9b** Avstånd säger mot vad ("450 till Diskmaskin · 0 till väggen").
+12. **9c** Takhöjd en sanning: ritat rum ⇒ väggarnas höjd även i rumsformuläret (läst, med hänvisning); oritat ⇒ det skrivna.
+13. **12** Demots bänkuttag och handfatsuttag på 1 100 mm (fixtur + ny migration).
+14. **7** Mängder för hemägaren: raden "Priserna sätter firman som lämnar offert. Mängderna följer med när du delar ritningen."
+15. **10** Filers tomläge i demot säger vad som hamnar här och pekar på fotona.
+16. **8** Kortkommandon: "Hjul flyttar · ⌘ + hjul zoomar".
+Parkerat (P3): el-symbolers minsta storlek på telefon; filer över 1 000 rader delas när de rörs.
+👤 Ritningen hittas med ett klick, Esc gör samma sak överallt, duschglaset delar inte badrummet, och hemägaren ser
+fakturan som förfaller om 13 dagar på översikten i stället för en tom sida.
+
+---
 id: planner-refine-after-import-2026-10-27
 status: todo
 priority: P1
@@ -877,7 +909,7 @@ pågående arbete startade för två dagar sedan (demot har fasta datum maj–ju
 satt"). Behörighetsklassaren stoppade att skapa en SECURITY DEFINER-funktion med pg_cron utan Carls ok. Godkänn ⇒ flytta filen
 till `supabase/migrations/` och `supabase db push`.
 **Röd e2e kvar (fanns före kvällen):** `planner-drawing-export:150` (export-knappen blir inte klickbar direkt efter att versionspanelen stängts).
-**Fable-beslut (omdöme, inte byggt):**
+**Fable-beslut (tagna 27 okt av omdömesmodellen, se `docs/beslut-fable-2026-10-27.md`; bygget i kortet `fable-beslut-bygge-2026-10-27`):**
 1. Hemägarens "väntar på dig" saknas: ingen faktura att betala eller sak att godkänna på översikten (Lena hittade inget).
 2. Ekonomins ord och summor: "Resultat" 1 650 i Planering = "Kostnad" 1 650 i Budget; vinst 35 200 (översikt/planering) mot
    98 800 (Budget summor, utan materialinköp); Summor 144 753 mot offert 134 000; kundpris ≠ timmar × timpris; PÅSLAG tom.
@@ -967,6 +999,9 @@ som för inredning (`planObjectBoxes` `swingBoxes`, unit). F502 Renaidas försla
 svenska efter, `renaida-suggest` deployad). F503 adressväljaren säger "ingen adress angiven", platshållaren är neutral.
 **Kvar:** F406 (tre längder för samma vägg utan inv./utv., Carls val om vilken siffra som är "väggens"), F505 (Carls val),
 F508/F510 (osäkra).
+**Beslut 27 okt (omdömesmodellen, `docs/beslut-fable-2026-10-27.md` § 2–3):** F406: väggens längd är insidan på den sida
+man ser den från; Väggdetaljer följer inställningen och säger sidan, väggverktyget skriver "väggmitt". F505: en Esc räcker i alla
+ritverktyg (behåller det färdiga, går till Markera). Bygget i `fable-beslut-bygge-2026-10-27`.
 **Önskningar:** laddningsskelettet liknar översiktssidan, inte en ritning; Avstånd i Detaljer bör säga vilken vägg vänster/höger
 mäts mot.
 **Rättat 22 okt em (arbetshästen):** F504: dragets snäpp längs väggen var 8 skärmpixlar = 4 mm vid 195 % på en plan ritad i mm,
