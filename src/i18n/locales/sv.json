@@ -3675,7 +3675,9 @@
     "viewAllInPurchases": "Visa alla i Inköp",
     "markPaid": "Betald",
     "markedPaid": "{{vendor}} markerad som betald",
-    "undoFailed": "Kunde inte ångra"
+    "undoFailed": "Kunde inte ångra",
+    "inclVatAfterRot": "inkl. moms, efter ROT",
+    "viewAllInBudget": "Alla fakturor i Budget"
   },
   "purchases": {
     "title": "Inköpsordrar",
@@ -4048,7 +4050,8 @@
       "budgetAt": "Budget på {{percentage}}%",
       "tasksLeft": "{{count}} kvar",
       "endDatePassed": "Slutdatum passerat",
-      "customerInvoiced": "fakturerat av offerten, inkl. moms och efter ROT"
+      "customerInvoiced": "fakturerat av offerten, inkl. moms och efter ROT",
+      "invoicedOfContract": "{{amount}} fakturerat av avtalat, ex moms ({{percent}} %)"
     },
     "needsAction": {
       "title": "Behöver åtgärd",
@@ -4230,7 +4233,7 @@
     "variance": "Differens",
     "customerPrice": "Kundpris",
     "cost": "Kostnad",
-    "result": "Resultat",
+    "result": "Vinst",
     "margin": "Marginal",
     "phase": "Fas",
     "phaseBudget": "Budgeterat",
@@ -4403,7 +4406,9 @@
     "collapse": "Kollapsa",
     "expand": "Expandera",
     "materialBudget": "Materialbudget",
-    "subcontractor": "UE"
+    "subcontractor": "UE",
+    "totalsPlanned": "Summa planerat",
+    "agreedQuote": "Avtalat (offert) {{amount}}"
   },
   "budgetCharts": {
     "title": "Diagram",
@@ -6943,7 +6948,7 @@
     "smartImport": "Smart import",
     "linkFileTo": "Koppla fil till",
     "linkedToMultiple": "Filen kopplas till {{count}} poster",
-    "profitFormula": "Vinst från arbete (timmar × timpris × marginal) + påslag på material och underentreprenörer",
+    "profitFormula": "Vinst = kundpris − kostnad (arbetets kostnadsandel + UE + material), ex moms",
     "laborMargin": "Arbetsmarginal",
     "calcSuggested": "Renaidas förslag. Redigera cellen för att göra siffran till din egen.",
     "saveRateAsDefault": "Spara {{rate}} kr/h som ditt standardtimpris? Det förifyller framtida kalkyler.",
@@ -7025,7 +7030,7 @@
     "materialMarkup": "Påslag %",
     "materialWithMarkup": "Med påslag",
     "customerPrice": "Kundpris",
-    "result": "Resultat",
+    "result": "Vinst",
     "addMaterial": "Lägg till material",
     "materialName": "Beskrivning",
     "materialAmount": "Belopp",
@@ -7047,7 +7052,8 @@
     "useAsbudget": "Använd som budget",
     "costType": "Kostnadstyp",
     "total": "Totalt",
-    "material": "Material"
+    "material": "Material",
+    "fixedPrice": "fast pris"
   },
   "costCenters": {
     "demolition": "Rivning",
@@ -7481,7 +7487,7 @@
       "budget": {
         "title": "Budget & Marginaler",
         "body": "Full ekonomisk översikt med kundpriser, faktiska kostnader, marginaler och materialbudget.\n\nRedigera värden direkt i tabellen för snabba uppdateringar.",
-        "tip": "Tips: Kolumnen 'Resultat' visar din marginal per arbete — rött innebär att du gått över budget."
+        "tip": "Tips: Kolumnen 'Vinst' visar kundpris minus kostnad per arbete — rött innebär att du gått över budget."
       },
       "spaceplanner": {
         "title": "Ytplanering",
@@ -8469,7 +8475,11 @@
       "title": "Detta tar dig över din privata gräns",
       "body": "Att godkänna denna offert skulle ta dig {{overage}} över din privata gräns på {{cap}}.",
       "privateNote": "Endast du ser denna varning. Projektledaren delas aldrig denna siffra."
-    }
+    },
+    "awaitingYourApproval": "Väntar på ditt godkännande",
+    "respondNow": "Godkänn eller avböj",
+    "answerViaLink": "Firman skickar en länk där du godkänner eller avböjer.",
+    "demoNoAnswer": "I exemplet godkänns inget på riktigt."
   },
   "timeTracking": {
     "title": "Tid",
@@ -11218,5 +11228,15 @@
     "title": "Exemplet går inte att ändra",
     "body": "Skapa ett gratis konto och gör samma sak i ett eget projekt.",
     "cta": "Skapa konto"
+  },
+  "approvals": {
+    "title": "Att godkänna",
+    "count_one": "{{count}} väntar på ditt svar",
+    "count_other": "{{count}} väntar på ditt svar",
+    "show": "Visa vad som väntar",
+    "hide": "Dölj",
+    "panelHint": "klicka för att läsa och svara",
+    "kindAta": "Tilläggsarbete (ÄTA) utöver offerten",
+    "kindQuote": "Offert som väntar på ditt svar"
   }
 }

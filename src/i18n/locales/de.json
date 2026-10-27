@@ -529,7 +529,7 @@
     "variance": "Abweichung",
     "customerPrice": "Kundenpreis",
     "cost": "Kosten",
-    "result": "Ergebnis",
+    "result": "Gewinn",
     "margin": "Marge",
     "phase": "Phase",
     "phaseBudget": "Budgetiert",
@@ -642,7 +642,9 @@
     "collapse": "Einklappen",
     "expand": "Ausklappen",
     "materialBudget": "Materialbudget",
-    "subcontractor": "Sub"
+    "subcontractor": "Sub",
+    "totalsPlanned": "Summe geplant",
+    "agreedQuote": "Vereinbart (Angebot) {{amount}}"
   },
   "budgetDashboard": {
     "amount": "Betrag",
@@ -2772,7 +2774,8 @@
       "overdueCount_one": "{{count}} überfällig",
       "blockedCount": "{{count}} blockiert",
       "blockedCount_one": "{{count}} blockiert",
-      "budgetAt": "Budget bei {{percentage}}%"
+      "budgetAt": "Budget bei {{percentage}}%",
+      "invoicedOfContract": "{{amount}} von Vereinbartem fakturiert, ohne MwSt. ({{percent}} %)"
     },
     "needsAction": {
       "title": "Handlungsbedarf",
@@ -5986,7 +5989,9 @@
     "overdueDays": "{{count}} Tage überfällig",
     "dueToday": "Heute fällig",
     "dueTomorrow": "Morgen fällig",
-    "dueInDays": "Fällig in {{count}} Tagen"
+    "dueInDays": "Fällig in {{count}} Tagen",
+    "inclVatAfterRot": "inkl. MwSt., nach ROT",
+    "viewAllInBudget": "Alle Rechnungen im Budget"
   },
   "receipt": {
     "title": "Schnelle Belegerfassung",
@@ -6696,7 +6701,7 @@
     "smartImport": "Intelligenter Import",
     "linkFileTo": "Datei verknüpfen mit",
     "linkedToMultiple": "Die Datei wird mit {{count}} Elementen verknüpft",
-    "profitFormula": "Gewinn aus Arbeit (Stunden × Satz × Marge) + Aufschlag auf Material und Subunternehmer",
+    "profitFormula": "Gewinn = Kundenpreis − Kosten (Kostenanteil der Arbeit + Subunternehmer + Material), ohne MwSt.",
     "laborMargin": "Arbeitsmarge",
     "calcSuggested": "Renaidas Vorschlag. Bearbeiten Sie die Zelle, um die Zahl anzupassen.",
     "saveRateAsDefault": "{{rate}} kr/Std. als Standard-Stundensatz speichern? Wird künftige Berechnungen vorausfüllen.",
@@ -6776,7 +6781,7 @@
     "materialMarkup": "Aufschlag %",
     "materialWithMarkup": "Mit Aufschlag",
     "customerPrice": "Kundenpreis",
-    "result": "Ergebnis",
+    "result": "Gewinn",
     "addMaterial": "Material hinzufügen",
     "materialName": "Beschreibung",
     "materialAmount": "Menge",
@@ -6798,7 +6803,8 @@
     "useAsbudget": "Als Budget verwenden",
     "costType": "Kostentyp",
     "total": "Gesamt",
-    "material": "Material"
+    "material": "Material",
+    "fixedPrice": "Festpreis"
   },
   "costCenters": {
     "demolition": "Abbruch",
@@ -7198,7 +7204,7 @@
       "budget": {
         "title": "Budget & Margen",
         "body": "Vollständiger Finanzüberblick mit Kundenpreisen, tatsächlichen Kosten, Margen und Materialbudgets.\n\nBearbeiten Sie Werte direkt in der Tabelle für schnelle Aktualisierungen.",
-        "tip": "Tipp: Die Spalte 'Ergebnis' zeigt Ihre Marge pro Aufgabe — Rot bedeutet, dass Sie über dem Budget liegen."
+        "tip": "Tipp: Die Spalte 'Gewinn' zeigt Kundenpreis minus Kosten pro Aufgabe — Rot bedeutet, dass Sie über dem Budget liegen."
       },
       "spaceplanner": {
         "title": "Raumplaner",
@@ -8161,7 +8167,11 @@
       "title": "Dies überschreitet Ihr privates Limit",
       "body": "Die Annahme dieses Angebots würde Ihr privates Limit von {{cap}} um {{overage}} überschreiten.",
       "privateNote": "Nur Sie sehen diese Warnung. Dem Projektleiter wird diese Zahl nie angezeigt."
-    }
+    },
+    "awaitingYourApproval": "Wartet auf Ihre Genehmigung",
+    "respondNow": "Genehmigen oder ablehnen",
+    "answerViaLink": "Die Firma schickt Ihnen einen Link zum Genehmigen oder Ablehnen.",
+    "demoNoAnswer": "Im Beispiel wird nichts wirklich genehmigt."
   },
   "timeTracking": {
     "title": "Zeit",
@@ -9228,5 +9238,15 @@
     "fixedUnderlay": "The picture under the plan is hidden",
     "slantLeft_one": "One wall stays askew: the rooms round it would change. Drag it straight with Shift, or Leave it.",
     "slantLeft_other": "{{count}} walls stay askew: the rooms round them would change. Drag them straight with Shift, or Leave them."
+  },
+  "approvals": {
+    "title": "Zu genehmigen",
+    "count_one": "{{count}} wartet auf Ihre Antwort",
+    "count_other": "{{count}} warten auf Ihre Antwort",
+    "show": "Zeigen, was wartet",
+    "hide": "Ausblenden",
+    "panelHint": "klicken zum Lesen und Antworten",
+    "kindAta": "Zusatzarbeit (Nachtrag) zusätzlich zum Angebot",
+    "kindQuote": "Angebot wartet auf Ihre Antwort"
   }
 }

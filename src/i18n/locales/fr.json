@@ -529,7 +529,7 @@
     "variance": "Écart",
     "customerPrice": "Prix client",
     "cost": "Coût",
-    "result": "Résultat",
+    "result": "Bénéfice",
     "margin": "Marge",
     "phase": "Phase",
     "phaseBudget": "Budgété",
@@ -642,7 +642,9 @@
     "collapse": "Réduire",
     "expand": "Développer",
     "materialBudget": "Budget matériel",
-    "subcontractor": "Sous-traitant"
+    "subcontractor": "Sous-traitant",
+    "totalsPlanned": "Total prévu",
+    "agreedQuote": "Convenu (devis) {{amount}}"
   },
   "budgetDashboard": {
     "amount": "Montant",
@@ -2772,7 +2774,8 @@
       "overdueCount_one": "{{count}} en retard",
       "blockedCount": "{{count}} bloquées",
       "blockedCount_one": "{{count}} bloquée",
-      "budgetAt": "Budget à {{percentage}}%"
+      "budgetAt": "Budget à {{percentage}}%",
+      "invoicedOfContract": "{{amount}} facturé sur le convenu, HT ({{percent}} %)"
     },
     "needsAction": {
       "title": "Nécessite une action",
@@ -5986,7 +5989,9 @@
     "overdueDays": "En retard de {{count}} jours",
     "dueToday": "Échéance aujourd'hui",
     "dueTomorrow": "Échéance demain",
-    "dueInDays": "Échéance dans {{count}} jours"
+    "dueInDays": "Échéance dans {{count}} jours",
+    "inclVatAfterRot": "TTC, après ROT",
+    "viewAllInBudget": "Toutes les factures dans Budget"
   },
   "receipt": {
     "title": "Capture rapide de reçu",
@@ -6696,7 +6701,7 @@
     "smartImport": "Import intelligent",
     "linkFileTo": "Lier le fichier à",
     "linkedToMultiple": "Le fichier sera lié à {{count}} éléments",
-    "profitFormula": "Profit sur la main-d'œuvre (heures × taux × marge) + marge sur les matériaux et sous-traitants",
+    "profitFormula": "Bénéfice = prix client − coût (part de coût du travail + sous-traitant + matériel), HT",
     "laborMargin": "Marge sur main-d'œuvre",
     "calcSuggested": "Suggestion de Renaida. Modifiez la cellule pour ajuster le chiffre.",
     "saveRateAsDefault": "Enregistrer {{rate}} kr/h comme votre taux horaire par défaut ? Il préremplira les futurs calculs.",
@@ -6776,7 +6781,7 @@
     "materialMarkup": "Marge %",
     "materialWithMarkup": "Avec marge",
     "customerPrice": "Prix client",
-    "result": "Résultat",
+    "result": "Bénéfice",
     "addMaterial": "Ajouter un matériau",
     "materialName": "Description",
     "materialAmount": "Montant",
@@ -6798,7 +6803,8 @@
     "useAsbudget": "Utiliser comme budget",
     "costType": "Type de coût",
     "total": "Total",
-    "material": "Matériau"
+    "material": "Matériau",
+    "fixedPrice": "prix fixe"
   },
   "costCenters": {
     "demolition": "Démolition",
@@ -7198,7 +7204,7 @@
       "budget": {
         "title": "Budget et marges",
         "body": "Vue financière complète avec prix client, coûts réels, marges et budgets matériaux.\n\nModifiez les valeurs directement dans le tableau pour des mises à jour rapides.",
-        "tip": "Astuce : la colonne « Résultat » affiche votre marge par tâche — le rouge signifie que vous dépassez le budget."
+        "tip": "Astuce : la colonne « Bénéfice » affiche le prix client moins le coût par tâche — rouge signifie que vous dépassez le budget."
       },
       "spaceplanner": {
         "title": "Planificateur d'espace",
@@ -8161,7 +8167,11 @@
       "title": "Cela dépasse votre plafond privé",
       "body": "Accepter ce devis vous ferait dépasser votre plafond privé de {{cap}} de {{overage}}.",
       "privateNote": "Vous seul voyez cet avertissement. Le chef de projet ne voit jamais ce chiffre."
-    }
+    },
+    "awaitingYourApproval": "En attente de votre approbation",
+    "respondNow": "Approuver ou refuser",
+    "answerViaLink": "L'entreprise vous envoie un lien pour approuver ou refuser.",
+    "demoNoAnswer": "Dans l'exemple, rien n'est approuvé pour de vrai."
   },
   "timeTracking": {
     "title": "Temps",
@@ -9228,5 +9238,15 @@
     "fixedUnderlay": "The picture under the plan is hidden",
     "slantLeft_one": "One wall stays askew: the rooms round it would change. Drag it straight with Shift, or Leave it.",
     "slantLeft_other": "{{count}} walls stay askew: the rooms round them would change. Drag them straight with Shift, or Leave them."
+  },
+  "approvals": {
+    "title": "À approuver",
+    "count_one": "{{count}} attend votre réponse",
+    "count_other": "{{count}} attendent votre réponse",
+    "show": "Voir ce qui attend",
+    "hide": "Masquer",
+    "panelHint": "cliquez pour lire et répondre",
+    "kindAta": "Travaux supplémentaires (avenant) en plus du devis",
+    "kindQuote": "Devis en attente de votre réponse"
   }
 }

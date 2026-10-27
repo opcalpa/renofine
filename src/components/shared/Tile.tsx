@@ -18,6 +18,7 @@ interface TileProps {
   /** Läget tiles colour the number by how it is going; the kicker stays quiet. */
   valueClassName?: string;
   ariaExpanded?: boolean;
+  testId?: string;
 }
 
 const TONE = {
@@ -47,6 +48,7 @@ export function Tile({
   className,
   valueClassName,
   ariaExpanded,
+  testId,
 }: TileProps) {
   const c = TONE[tone];
   const body = (
@@ -67,9 +69,9 @@ export function Tile({
     active && `ring-2 ${c.ring}`,
     className,
   );
-  if (!onClick) return <div className={shell}>{body}</div>;
+  if (!onClick) return <div className={shell} data-testid={testId}>{body}</div>;
   return (
-    <button type="button" className={shell} onClick={onClick} aria-expanded={ariaExpanded} aria-pressed={active}>
+    <button type="button" className={shell} onClick={onClick} aria-expanded={ariaExpanded} aria-pressed={active} data-testid={testId}>
       {body}
     </button>
   );

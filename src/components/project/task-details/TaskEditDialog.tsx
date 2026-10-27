@@ -162,6 +162,14 @@ interface TaskEditDialogProps {
 
 type TabKey = "overview" | "economy" | "related";
 
+function demoViewRole(): string | null {
+  try {
+    return localStorage.getItem("demo_view_role");
+  } catch {
+    return null;
+  }
+}
+
 export const TaskEditDialog = ({
   taskId,
   projectId,
@@ -195,7 +203,8 @@ export const TaskEditDialog = ({
   const [taskProfileId, setTaskProfileId] = useState<string | null>(null);
   const [taskSuppliers, setTaskSuppliers] = useState<{ id: string; name: string }[]>([]);
   const isBuilder = permissions.isOwner && userType !== "homeowner";
-  const isHomeowner = userType === "homeowner";
+  // The public example has no profile: it is seen as whoever the visitor chose to be (demo_view_role).
+  const isHomeowner = userType === "homeowner" || (permissions.isDemoProject && !permissions.isOwner && demoViewRole() === "homeowner");
   const hasAutoFilledRef = useRef(false);
   const [materialSpent, setMaterialSpent] = useState(0);
   const [estimationSettings, setEstimationSettings] = useState<RecipeEstimationSettings | null>(null);
@@ -677,6 +686,15 @@ export const TaskEditDialog = ({
       setDeleting(false);
     }
   };
+
+  // An ÄTA waiting for the customer opens on Ekonomi for anyone but the builder: that is where it is answered
+  // (the overview's "Att godkänna" lands here, beslut 27 okt § 5).
+  const taskLoadedId = task?.id;
+  const ataAwaitsViewer =
+    !!task?.is_ata && (task as unknown as { ata_status?: string | null }).ata_status === "pending" && !permissions.loading && !permissions.isOwner;
+  useEffect(() => {
+    if (ataAwaitsViewer) setTab("economy");
+  }, [taskLoadedId, ataAwaitsViewer]);
 
   const tabs: { k: TabKey; label: string; count?: number }[] = [
     { k: "overview", label: t("tasks.tabOverview", "Översikt") },

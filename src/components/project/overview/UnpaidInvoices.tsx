@@ -15,6 +15,8 @@ export interface UnpaidInvoice {
   total: number;
   invoice_due_date: string | null;
   invoice_number: string | null;
+  /** "customer": the builder's invoice to the customer — settled by the builder, never marked paid here. */
+  kind?: "supplier" | "customer";
 }
 
 type T = (key: string, fallback?: string, opts?: Record<string, unknown>) => string;
@@ -88,17 +90,21 @@ export function UnpaidInvoicesTile({
   currency,
   open,
   onToggle,
+  amountNote,
 }: {
   invoices: UnpaidInvoice[];
   currency: string;
   open: boolean;
   onToggle: () => void;
+  /** Says what the sum is, e.g. "inkl. moms, efter ROT" for the customer. */
+  amountNote?: string;
 }) {
   const { t } = useTranslation();
   if (invoices.length === 0) return null;
 
   const sum = invoices.reduce((n, inv) => n + Number(inv.total || 0), 0);
   const overdue = invoices.filter(isOverdue).length;
+  const amount = amountNote ? `${formatCurrency(sum, currency)} ${amountNote}` : formatCurrency(sum, currency);
   const status =
     overdue === invoices.length
       ? t("upcomingPayments.allOverdue", "alla förfallna")
@@ -112,7 +118,7 @@ export function UnpaidInvoicesTile({
       icon={<Clock className="h-3.5 w-3.5" />}
       kicker={t("upcomingPayments.title", "Att betala")}
       value={t("upcomingPayments.invoiceCount", "{{count}} fakturor", { count: invoices.length })}
-      sub={status ? `${formatCurrency(sum, currency)} · ${status}` : formatCurrency(sum, currency)}
+      sub={status ? `${amount} · ${status}` : amount}
       hint={
         <span className="inline-flex items-center gap-1">
           {open ? t("upcomingPayments.hide", "Dölj") : t("upcomingPayments.show", "Visa fakturorna")}
@@ -122,6 +128,7 @@ export function UnpaidInvoicesTile({
       active={open}
       ariaExpanded={open}
       onClick={onToggle}
+      testId="tile-upcoming-payments"
     />
   );
 }
@@ -133,12 +140,19 @@ export function UnpaidInvoicesPanel({
   currency,
   onOpenInvoice,
   onViewAll,
+  viewAllLabel,
+  canMarkPaid = true,
+  amountNote,
 }: {
   projectId: string;
   invoices: UnpaidInvoice[];
   currency: string;
   onOpenInvoice?: (poId: string) => void;
   onViewAll?: () => void;
+  viewAllLabel?: string;
+  /** The firm marks its supplier invoices paid here; an invoice to the customer is settled by the firm. */
+  canMarkPaid?: boolean;
+  amountNote?: string;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -189,7 +203,7 @@ export function UnpaidInvoicesPanel({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-hidden rounded-xl border bg-card" data-testid="panel-upcoming-payments">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3 md:px-5">
         <span className="text-sm font-medium">
           {t("upcomingPayments.title", "Att betala")} ·{" "}
@@ -197,10 +211,11 @@ export function UnpaidInvoicesPanel({
             {t("upcomingPayments.invoiceCount", "{{count}} fakturor", { count: invoices.length })} ·{" "}
           </span>
           <span className="tabular-nums">{formatCurrency(sum, currency)}</span>
+          {amountNote && <span className="text-muted-foreground"> {amountNote}</span>}
         </span>
         {onViewAll && (
           <button type="button" onClick={onViewAll} className="shrink-0 text-xs text-primary hover:underline">
-            {t("upcomingPayments.viewAllInPurchases", "Visa alla i Inköp")}
+            {viewAllLabel ?? t("upcomingPayments.viewAllInPurchases", "Visa alla i Inköp")}
           </button>
         )}
       </div>
@@ -240,15 +255,17 @@ export function UnpaidInvoicesPanel({
               <span className="shrink-0 font-display text-base tabular-nums">
                 {formatCurrency(inv.total, currency)}
               </span>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-11 shrink-0 md:h-8"
-                disabled={saving === inv.id}
-                onClick={() => handlePaid(inv)}
-              >
-                {t("upcomingPayments.markPaid", "Betald")}
-              </Button>
+              {canMarkPaid && inv.kind !== "customer" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-11 shrink-0 md:h-8"
+                  disabled={saving === inv.id}
+                  onClick={() => handlePaid(inv)}
+                >
+                  {t("upcomingPayments.markPaid", "Betald")}
+                </Button>
+              )}
             </div>
           );
         })}

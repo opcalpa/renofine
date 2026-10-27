@@ -4320,7 +4320,9 @@
     "viewAllInPurchases": "View all in Purchases",
     "markPaid": "Paid",
     "markedPaid": "{{vendor}} marked as paid",
-    "undoFailed": "Could not undo"
+    "undoFailed": "Could not undo",
+    "inclVatAfterRot": "incl. VAT, after ROT",
+    "viewAllInBudget": "All invoices in Budget"
   },
   "purchases": {
     "title": "Purchase Orders",
@@ -4693,7 +4695,8 @@
       "budgetAt": "Budget at {{percentage}}%",
       "tasksLeft": "{{count}} left",
       "endDatePassed": "End date passed",
-      "customerInvoiced": "invoiced of the quote, incl. VAT and after ROT"
+      "customerInvoiced": "invoiced of the quote, incl. VAT and after ROT",
+      "invoicedOfContract": "{{amount}} invoiced of agreed, ex VAT ({{percent}} %)"
     },
     "needsAction": {
       "title": "Needs Action",
@@ -4875,7 +4878,7 @@
     "variance": "Variance",
     "customerPrice": "Customer price",
     "cost": "Cost",
-    "result": "Result",
+    "result": "Profit",
     "margin": "Margin",
     "phase": "Phase",
     "phaseBudget": "Budgeted",
@@ -5048,7 +5051,9 @@
     "collapse": "Collapse",
     "expand": "Expand",
     "materialBudget": "Material budget",
-    "subcontractor": "Sub"
+    "subcontractor": "Sub",
+    "totalsPlanned": "Total planned",
+    "agreedQuote": "Agreed (quote) {{amount}}"
   },
   "budgetCharts": {
     "title": "Charts",
@@ -6943,7 +6948,7 @@
     "smartImport": "Smart import",
     "linkFileTo": "Link file to",
     "linkedToMultiple": "File will be linked to {{count}} items",
-    "profitFormula": "Profit from labor (hours × rate × margin) + markup on materials and subcontractors",
+    "profitFormula": "Profit = customer price − cost (the labour's cost share + subcontractor + material), ex VAT",
     "laborMargin": "Labor margin",
     "calcSuggested": "Renaida's suggestion. Edit the cell to make the number your own.",
     "saveRateAsDefault": "Save {{rate}} kr/h as your default hourly rate? It prefills future calculations.",
@@ -7025,7 +7030,7 @@
     "materialMarkup": "Markup %",
     "materialWithMarkup": "With markup",
     "customerPrice": "Customer price",
-    "result": "Result",
+    "result": "Profit",
     "addMaterial": "Add material",
     "materialName": "Description",
     "materialAmount": "Amount",
@@ -7047,7 +7052,8 @@
     "useAsbudget": "Use as budget",
     "costType": "Cost type",
     "total": "Total",
-    "material": "Material"
+    "material": "Material",
+    "fixedPrice": "fixed price"
   },
   "costCenters": {
     "demolition": "Demolition",
@@ -7481,7 +7487,7 @@
       "budget": {
         "title": "Budget & Margins",
         "body": "Full financial overview with customer prices, actual costs, margins, and material budgets.\n\nInline-edit values directly in the table for fast updates.",
-        "tip": "Tip: The 'Result' column shows your margin per task — red means you're over budget."
+        "tip": "Tip: The 'Profit' column shows customer price minus cost per task — red means you are over budget."
       },
       "spaceplanner": {
         "title": "Space Planner",
@@ -8469,7 +8475,11 @@
       "title": "This takes you over your private cap",
       "body": "Accepting this quote would take you {{overage}} over your private cap of {{cap}}.",
       "privateNote": "Only you see this warning. The project manager is never shown this number."
-    }
+    },
+    "awaitingYourApproval": "Waiting for your approval",
+    "respondNow": "Approve or decline",
+    "answerViaLink": "The builder sends you a link where you approve or decline.",
+    "demoNoAnswer": "In the example nothing is approved for real."
   },
   "timeTracking": {
     "title": "Time",
@@ -11218,5 +11228,15 @@
     "title": "The example cannot be changed",
     "body": "Create a free account and do the same in a project of your own.",
     "cta": "Create account"
+  },
+  "approvals": {
+    "title": "To approve",
+    "count_one": "{{count}} waiting for your answer",
+    "count_other": "{{count}} waiting for your answer",
+    "show": "Show what is waiting",
+    "hide": "Hide",
+    "panelHint": "click to read and answer",
+    "kindAta": "Extra work (change order) on top of the quote",
+    "kindQuote": "Quote waiting for your answer"
   }
 }
