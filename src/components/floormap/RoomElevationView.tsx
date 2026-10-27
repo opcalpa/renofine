@@ -116,6 +116,8 @@ interface RoomElevationViewProps {
   initialFacing?: { direction: string; at: { x: number; y: number } };
   /** Guests on the demo: the details panel explains comments need an account. */
   isDemo?: boolean;
+  /** The phone and read-only shares look at the wall; they never build it (Carl 2026-10-20). */
+  viewOnly?: boolean;
 }
 
 
@@ -716,6 +718,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   initialWallId,
   initialFacing,
   isDemo,
+  viewOnly = false,
 }) => {
   const { t } = useTranslation();
   const ms = useMeasurement();
@@ -1172,6 +1175,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       }
 
       // Delete key - delete the selected objects, several in one undo step
+      if (viewOnly) return;
       if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && elevSel.multiIds.length) {
         e.preventDefault();
         const ids = elevSel.multiIds;
@@ -1255,7 +1259,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedObjectId, elevSel, clipboard, currentSegment, segmentObjects, currentPlanId, deleteShape, undo, redo, canUndo, canRedo, addShape, handleSave, t]);
+  }, [selectedObjectId, elevSel, clipboard, currentSegment, segmentObjects, currentPlanId, deleteShape, undo, redo, canUndo, canRedo, addShape, handleSave, t, viewOnly]);
 
   // Navigation (segment-based)
   const goToPreviousSegment = useCallback(() => {
@@ -2129,7 +2133,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Zoom controls (v2: measure lives in the left rail instead) */}
         <div className="flex items-center gap-1">
-          <SnapToggle className="mr-1 shadow-none" side="bottom" />
+          {!viewOnly && <SnapToggle className="mr-1 shadow-none" side="bottom" />}
           <Button variant="ghost" size="icon" onClick={handleZoomOut}>
             <ZoomOut className="h-4 w-4" />
           </Button>
@@ -2140,16 +2144,20 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           <Button variant="ghost" size="icon" onClick={resetView}>
             <RotateCcw className="h-4 w-4" />
           </Button>
-          <span className="text-gray-300 mx-1">|</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleSave}
-            disabled={isSaving}
-            title={t('common.save', 'Spara') + ' (⌘S)'}
-          >
-            <Save className={cn("h-4 w-4", isSaving && "animate-pulse")} />
-          </Button>
+          {!viewOnly && (
+            <>
+              <span className="text-gray-300 mx-1">|</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleSave}
+                disabled={isSaving}
+                title={t('common.save', 'Spara') + ' (⌘S)'}
+              >
+                <Save className={cn("h-4 w-4", isSaving && "animate-pulse")} />
+              </Button>
+            </>
+          )}
         </div>
         {/* Plan · Vägg · 3D, as in the planner's top bar: on to 3D from here. */}
         <PlannerViewSwitch roomShapeId={room?.id} wallId={currentSegment?.wall?.id} testIdPrefix="elevation-" />
@@ -2161,7 +2169,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* The import's review dock: a column of its own at the left, so the wall stays centred beside it
             (import-review-dock-one-diff-at-a-time). The wall's own question while it is open, else the
             sheet's next view. */}
-        {currentSegment?.wall && (
+        {currentSegment?.wall && !viewOnly && (
           <ElevationImportDialog
             open={elevationImportOpen}
             onClose={() => {
@@ -2179,7 +2187,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             singleWall={(currentSegment.walls?.length ?? 1) <= 1}
           />
         )}
-        {!elevationImportOpen && <WallViewsDock inline />}
+        {!elevationImportOpen && !viewOnly && <WallViewsDock inline />}
         {/* Canvas container */}
         <div
           ref={containerRef}
@@ -2208,7 +2216,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* v2 shell: compact left tool rail — Välj / Objekt / Mät, same look
             as the floor-plan rail. (Öppning/Text kräver elevation-stöd som
             inte finns än — läggs till med elevation-pariteten.) */}
-        {(
+        {!viewOnly && (
           <div
             className="absolute left-3 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-1 rounded-xl border bg-white p-1.5 shadow-lg"
             data-testid="elevation-v2-rail"
@@ -2848,7 +2856,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   // cabinets: a drag across it draws the selection box, and
                   // only a selected opening slides (as rooms on the plan,
                   // Carl 2026-10-12; box over a kitchen, 2026-10-15).
-                  const slides = !!storeOpening && isOpeningSelected;
+                  const slides = !viewOnly && !!storeOpening && isOpeningSelected;
 
                   return (
                     <Group
@@ -3213,10 +3221,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                       name={`elev-obj-${obj.id}`}
                       x={displayX}
                       y={displayY}
-                      draggable
+                      draggable={!viewOnly}
                       onContextMenu={(e) => {
                         // Right-click to open context menu
                         e.evt.preventDefault();
+                        if (viewOnly) return;
                         const stage = e.target.getStage();
                         if (stage) {
                           const containerRect = stage.container().getBoundingClientRect();

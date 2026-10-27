@@ -348,6 +348,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
                 projectId={projectId}
                 initialWallId={elevationWallId ?? undefined}
                 isDemo={isDemo}
+                viewOnly={viewOnly}
                 onClose={() => {
                   setElevationRoom(null);
                   setElevationWallId(null);

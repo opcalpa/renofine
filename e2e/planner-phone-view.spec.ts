@@ -121,3 +121,25 @@ test('the top bar fits a 390 px phone: Rumsbeskrivning reads in full and 3D is o
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   }
 });
+
+test('on a phone the wall view is for looking too: no tool rail, no library, no save', async ({ page }) => {
+  await openDemoPlanner(page);
+  // Point at a room first, as the switch asks: then Vägg shows it straight on.
+  const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  const target = await page.evaluate(() => {
+    const d = window.__rfEditorDebug as unknown as { getView: () => View; getShapes: () => Array<{ id: string; type: string; coordinates?: { points?: { x: number; y: number }[] } }> };
+    const v = d.getView();
+    const room = d.getShapes().find((s) => s.type === 'room' && s.coordinates?.points?.length)!;
+    const pts = room.coordinates!.points!;
+    return { x: (pts.reduce((a, p) => a + p.x, 0) / pts.length) * v.zoom + v.panX, y: (pts.reduce((a, p) => a + p.y, 0) / pts.length) * v.zoom + v.panY };
+  });
+  await page.touchscreen.tap(box.x + target.x, box.y + target.y);
+  await expect(page.getByTestId('room-floor-panel')).toBeVisible();
+  await page.getByTestId('view-wall').first().tap();
+  await expect(page.getByTestId('elevation-view-plan')).toBeVisible({ timeout: 15_000 });
+  const shapesBefore = await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()));
+  await expect(page.getByTestId('elevation-v2-rail')).toHaveCount(0);
+  await expect(page.getByTestId('elevation-tool-opening')).toHaveCount(0);
+  await expect(page.getByTitle(/^Spara/)).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()))).toBe(shapesBefore);
+});
