@@ -344,7 +344,7 @@
    "width": 150,
    "depth": 45,
    "height": 80,
-   "elevationBottom": 200
+   "elevationBottom": 1100
   },
   "metadata": {
    "isUnifiedObject": true,
@@ -354,16 +354,8 @@
    "scale": 1,
    "rotation": 0,
    "elevationHeight": 80,
-   "elevationBottom": 200,
-   "depth": 45,
-   "host": {
-    "id": "__ID_0__",
-    "kind": "object",
-    "alongMM": 225,
-    "acrossMM": -277.5,
-    "aboveMM": 200,
-    "turn": 0
-   }
+   "elevationBottom": 1100,
+   "depth": 45
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -397,7 +389,7 @@
    "width": 150,
    "depth": 45,
    "height": 80,
-   "elevationBottom": 200
+   "elevationBottom": 1100
   },
   "metadata": {
    "isUnifiedObject": true,
@@ -407,7 +399,7 @@
    "scale": 1,
    "rotation": 0,
    "elevationHeight": 80,
-   "elevationBottom": 200,
+   "elevationBottom": 1100,
    "depth": 45
   },
   "roomId": "__ROOM_Kök__"
@@ -442,7 +434,7 @@
    "width": 150,
    "depth": 45,
    "height": 80,
-   "elevationBottom": 200
+   "elevationBottom": 1100
   },
   "metadata": {
    "isUnifiedObject": true,
@@ -452,7 +444,7 @@
    "scale": 1,
    "rotation": 0,
    "elevationHeight": 80,
-   "elevationBottom": 200,
+   "elevationBottom": 1100,
    "depth": 45
   },
   "roomId": "__ROOM_Kök__"
@@ -676,7 +668,7 @@
    "width": 150,
    "depth": 45,
    "height": 80,
-   "elevationBottom": 200
+   "elevationBottom": 1100
   },
   "metadata": {
    "isUnifiedObject": true,
@@ -686,7 +678,7 @@
    "scale": 1,
    "rotation": 0,
    "elevationHeight": 80,
-   "elevationBottom": 200,
+   "elevationBottom": 1100,
    "depth": 45
   },
   "roomId": "__ROOM_Badrum__"
