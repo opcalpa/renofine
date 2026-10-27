@@ -144,19 +144,17 @@ export class WallTool extends BaseTool {
 
   onKeyDown(e: KeyboardEvent): boolean {
     if (e.key === 'Escape') {
-      // Escape ends the command and keeps what is drawn, as in AutoCAD; only
-      // the rubber band goes (C-F28: it used to throw away finished segments).
-      // A typed length not yet confirmed is cleared first. With nothing in
-      // progress the controller switches back to select.
-      if (this.ui().dimensionInput.length > 0) {
+      // One Escape keeps what is drawn, drops the rubber band and goes back to
+      // select, as in every drawing tool (beslut 27 okt, F505; C-F28: finished
+      // segments are never thrown away). A typed length not yet confirmed is
+      // cleared first and the chain stays.
+      if (this.ui().dimensionInput.length > 0 || this.angle !== null) {
         this.ui().setDimensionInput('');
-    this.angle = null;
+        this.angle = null;
+        this.updatePreview(this.lastSnapped);
         return true;
       }
-      if (this.points.length > 0) {
-        this.finish();
-        return true;
-      }
+      if (this.points.length > 0) this.finish(true);
       return false;
     }
 

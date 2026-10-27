@@ -179,8 +179,15 @@ export class RoomRectTool extends BaseTool {
     }
     if (!this.start) return false;
     if (e.key === 'Escape') {
+      // A typed size not yet confirmed goes first; otherwise one Escape drops the
+      // half-drawn room and the controller goes back to select (beslut 27 okt).
+      if (this.typed && (this.typed.w || this.typed.d)) {
+        this.typed = null;
+        this.refresh();
+        return true;
+      }
       this.cancel();
-      return true;
+      return false;
     }
     if (/^[0-9]$/.test(e.key)) {
       const t = this.typed ?? { w: '', d: '', field: 'w' as const };

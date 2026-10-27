@@ -125,7 +125,7 @@ export class ObjectPlaceTool extends BaseTool {
   }
 
   onKeyDown(e: KeyboardEvent): boolean {
-    // Escape first cancels an outline in progress, a second Escape leaves.
+    // Escape drops an outline in progress and leaves in one go.
     if (isDrawMode() && this.draw.onKeyDown(e)) return true;
     if (e.key === 'Escape') {
       useFloorMapStore.getState().setPendingObjectId(null);

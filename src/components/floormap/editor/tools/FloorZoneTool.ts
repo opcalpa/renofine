@@ -129,9 +129,9 @@ export class FloorZoneTool extends BaseTool {
       return true;
     }
     if (e.key === 'Escape') {
-      // First Escape drops the half-drawn zone, the next one leaves the tool.
+      // One Escape drops the half-drawn zone and leaves the tool (beslut 27 okt).
       if (this.points.length > 0 || this.dragStart) this.reset();
-      else this.leave();
+      this.leave();
       return true;
     }
     return false;

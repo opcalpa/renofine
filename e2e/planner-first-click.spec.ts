@@ -90,7 +90,30 @@ test('Escape ends a wall chain and keeps the segments already drawn (C-F28)', as
   await page.mouse.move(c.x + 600, c.y + 400);
   await page.keyboard.press('Escape');
   await expect.poll(() => shapeCount(page)).toBe(1);
-  // A second Escape leaves the tool.
+  // The same Escape leaves the tool (F505, beslut 27 okt): one Escape is enough.
+  await expect.poll(() => isActive(page, 'tool-select')).toBe(true);
+});
+
+test('Escape after a lone first point draws nothing and goes back to select (F505)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  expect(await clickOnce(page, 'tool-wall')).toBe(true);
+  await tap(page, c.x + 300, c.y + 200);
+  await page.mouse.move(c.x + 500, c.y + 200);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => isActive(page, 'tool-select')).toBe(true);
+  expect(await shapeCount(page)).toBe(0);
+});
+
+test('a typed length is cleared by the first Escape, the chain stays (F505)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  expect(await clickOnce(page, 'tool-wall')).toBe(true);
+  await tap(page, c.x + 300, c.y + 200);
+  await page.mouse.move(c.x + 500, c.y + 200);
+  await page.keyboard.type('2400');
+  await page.keyboard.press('Escape');
+  expect(await isActive(page, 'tool-wall')).toBe(true);
   await page.keyboard.press('Escape');
   await expect.poll(() => isActive(page, 'tool-select')).toBe(true);
 });

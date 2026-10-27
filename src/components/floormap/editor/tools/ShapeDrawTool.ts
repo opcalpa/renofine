@@ -129,10 +129,8 @@ export class ShapeDrawTool extends BaseTool {
   }
 
   onKeyDown(e: KeyboardEvent): boolean {
-    if (e.key === 'Escape' && this.start) {
-      this.cancel();
-      return true;
-    }
+    // One Escape drops what is half drawn and the controller goes back to select.
+    if (e.key === 'Escape' && this.start) this.cancel();
     return false;
   }
 

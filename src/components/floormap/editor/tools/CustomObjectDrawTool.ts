@@ -126,8 +126,9 @@ export class CustomObjectDrawTool extends BaseTool {
   onKeyDown(e: KeyboardEvent): boolean {
     if (!this.isDrawing) return false;
     if (e.key === 'Escape') {
+      // Not handled: the place tool leaves on the same Escape (beslut 27 okt).
       this.cancel();
-      return true;
+      return false;
     }
     if (e.key === 'Enter') {
       if (this.corners.length >= 3) this.finish(this.corners);
