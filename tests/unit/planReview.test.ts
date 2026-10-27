@@ -146,3 +146,18 @@ test('two walls side by side are shown as "Dubbla väggar?", with no Rätta', ()
   // A wall continuing another straight on is a corner, not a double.
   assert.equal(planReview([wall(0, 0, 2000, 0), wall(2080, 0, 4000, 0)], 'p').filter((f) => f.kind === 'double').length, 0);
 });
+
+test('a wall drawn over part of another, both ends joined, is one wall drawn twice (Treor, Cowork F605)', () => {
+  // A box whose bottom side is two walls on one line overlapping 700 mm; a stem on each piece joins their inner ends.
+  const left = wall(0, 0, 2000, 0);
+  const right = wall(1300, 0, 3000, 0);
+  const shapes = [left, right, wall(3000, 0, 3000, 2000), wall(3000, 2000, 0, 2000), wall(0, 2000, 0, 0), wall(1300, 0, 1300, 2000), wall(2000, 0, 2000, 2000)];
+  const doubles = planReview(shapes, 'p').filter((f) => f.kind === 'double');
+  assert.equal(doubles.length, 1);
+  assert.equal(doubles[0].text.key, 'planReview.doubleOnTop');
+  assert.equal(doubles[0].mm, 700);
+  assert.deepEqual(doubles[0].fix?.merge?.ids, [left.id, right.id].sort());
+  // Side by side on one line with a gap between the bodies is no wall drawn twice.
+  const apart = [wall(0, 0, 2000, 0), wall(1300, 150, 3000, 150)];
+  assert.equal(planReview(apart, 'p').filter((f) => f.text.key === 'planReview.doubleOnTop').length, 0);
+});

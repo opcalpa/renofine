@@ -10266,6 +10266,7 @@
     "fixedOverlapCut": "The part lying over the room next to it is cut away. {{name}} is now {{m2}} m², and the floor area counts nothing twice.",
     "theRoom": "The room",
     "doubleMerge": "Two walls lie side by side, {{mm}} mm apart. The same wall drawn twice? Fix makes them one: the longer stays and doors and windows move over.",
+    "doubleOnTop": "Two walls lie on top of each other for {{mm}} mm. A door or opening there does not show. Fix makes them one: the longer stays and doors and windows move over.",
     "inline": "Walls drawn in pieces on one line ({{count}} joints). Fix makes each row one whole wall, so it is selected, moved and tiled as one. Doors and windows stay where they are.",
     "mergeFailed": "The walls could not be merged, so nothing changed.",
     "fixedMerge": "The walls are one wall now",

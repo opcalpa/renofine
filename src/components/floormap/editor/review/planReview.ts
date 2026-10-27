@@ -23,6 +23,8 @@
  *              drawn for one? When they overlap along their length, Rätta makes
  *              them one (the longer stays, what hung on the other moves onto it:
  *              Väggmodellen, Carl 27 okt); end to end a little aside is a jog, shown.
+ *              Two walls on one line whose bodies overlap along their length are made
+ *              one whatever their ends are joined to (a piece drawn across a door, F605).
  *    inline  — walls in a row on one line, joined end to end, same thickness,
  *              height, phase and finish: one wall drawn in pieces (an import splits
  *              at every stem). ONE row for all of them (six on a three-room PDF);
@@ -312,7 +314,57 @@ function doubleFindings(shapes: FloorMapShape[], planId: string | null): Finding
       });
     }
   }
+  return [...out, ...onTopFindings(walls, seen)];
+}
+
+/**
+ * Two walls on one line whose bodies overlap along their length, whatever their ends are
+ * joined to: a piece of wall drawn over another (Treor: 690 mm of wall across a door the
+ * picture shows open, Cowork F605). No two walls can stand there, so Rätta makes them one.
+ */
+function onTopFindings(walls: FloorMapShape[], seen: Set<string>): Finding[] {
+  const out: Finding[] = [];
+  for (let i = 0; i < walls.length; i++) {
+    for (let j = i + 1; j < walls.length; j++) {
+      const a = walls[i], b = walls[j];
+      const ids = [a.id, b.id].sort();
+      const id = `double:${ids.join('+')}`;
+      if (seen.has(id)) continue;
+      const along = alongOverlap(a, b);
+      if (along < mmToWorld(DOUBLE_OVERLAP_MM) || whyNotMergeable(a, b, REVIEW_CORNER_MM)) continue;
+      const bodies = mmToWorld(((a.thicknessMM ?? 100) + (b.thicknessMM ?? 100)) / 2);
+      if (besideAt(a, b) >= bodies) continue;
+      seen.add(id);
+      const mm = Math.round(worldToMm(along) / 10) * 10;
+      out.push({
+        id,
+        kind: 'double',
+        shapeIds: ids,
+        mm,
+        text: {
+          key: 'planReview.doubleOnTop',
+          fallback: 'Två väggar ligger på varandra, {{mm}} mm. En dörr eller öppning där syns inte. Rätta gör dem till en: den längre blir kvar och dörrar och fönster flyttar över.',
+          vars: { mm: mm.toLocaleString('sv-SE') },
+        },
+        fix: { label: 'Slå ihop väggar', changes: [], merge: { ids: [ids[0], ids[1]] as [string, string], asideMm: REVIEW_CORNER_MM } },
+      });
+    }
+  }
   return out;
+}
+
+/** How far b lies beside a's line, in the middle of the stretch they share. */
+function besideAt(a: FloorMapShape, b: FloorMapShape): number {
+  const c = lineOf(a), d = lineOf(b);
+  const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) || 1;
+  const u = { x: (c.x2 - c.x1) / L, y: (c.y2 - c.y1) / L };
+  const t = (p: Point) => (p.x - c.x1) * u.x + (p.y - c.y1) * u.y;
+  const off = (p: Point) => (p.x - c.x1) * -u.y + (p.y - c.y1) * u.x;
+  const p1 = { x: d.x1, y: d.y1 }, p2 = { x: d.x2, y: d.y2 };
+  const t1 = t(p1), t2 = t(p2);
+  const mid = (Math.max(0, Math.min(t1, t2)) + Math.min(L, Math.max(t1, t2))) / 2;
+  const k = t2 === t1 ? 0 : (mid - t1) / (t2 - t1);
+  return Math.abs(off(p1) + (off(p2) - off(p1)) * k);
 }
 
 /** How far two walls run beside each other along the first one's line. */
