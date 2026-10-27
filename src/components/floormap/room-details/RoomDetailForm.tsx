@@ -55,6 +55,7 @@ import { FilledIndicator } from "./components/FilledIndicator";
 import { countFilledFields } from "./utils/countFilledFields";
 import { useTranslation } from "react-i18next";
 import type { RoomFormData, Room, Checklist, ChecklistItem } from "./types";
+import { roomCeiling } from "../editor/sync/drawnMeasures";
 
 interface RoomDetailFormProps {
   room: Room | null;
@@ -80,6 +81,7 @@ export function RoomDetailForm({
   const isNewRoom = !room;
   const areaSqm = room?.dimensions?.area_sqm;
   const perimeterMm = room?.dimensions?.perimeter_mm;
+  const ceiling = roomCeiling(room?.dimensions, formData.ceiling_height_mm);
 
   // Inline-editable title
   const [editingName, setEditingName] = useState(false);
@@ -160,7 +162,7 @@ export function RoomDetailForm({
           {(formData.area_sqm ?? areaSqm) ? <span>{(formData.area_sqm ?? areaSqm)?.toFixed(1)} m²</span> : null}
           {(formData.area_sqm ?? areaSqm) ? <span className="text-slate-300">·</span> : null}
           <span>
-            {(formData.ceiling_height_mm / 1000).toFixed(2)} m{" "}
+            {(ceiling.mm / 1000).toFixed(2)} m{" "}
             {t("rooms.ceilingHeightShort", "h")}
           </span>
           <CanvasSettingsPopover
@@ -190,6 +192,7 @@ export function RoomDetailForm({
             updateSpec={updateSpec}
             areaSqm={areaSqm}
             perimeterMm={perimeterMm}
+            ceilingFromWallsMm={ceiling.fromWalls ? ceiling.mm : undefined}
             createdAt={room?.created_at}
           />
         </div>

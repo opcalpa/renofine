@@ -27,6 +27,7 @@ import { createQuote, addQuoteItem, updateQuoteDraft, replaceQuoteItems, generat
 import { cn } from "@/lib/utils";
 import { TASK_COSTS_EMBED, flattenTaskCostRows } from "@/lib/taskCosts";
 import { useRotCapacity } from "@/hooks/useRotCapacity";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface SimpleProject {
   id: string;
@@ -870,7 +871,7 @@ export default function CreateQuoteV2() {
   }, [importRoomItemId, t]);
 
   const handleSaveDraft = async () => {
-    if (!user) return;
+    if (!user) { explainNeedsAccount(); return; }
     if (!projectId) {
       toast.error(t("quotes.selectProject"));
       return;

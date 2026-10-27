@@ -24,6 +24,7 @@ import {
   type RecipeRoom,
 } from "@/lib/materialRecipes";
 import { type Task, type TaskRoom, type MaterialItem, taskRoomIdList } from "../types";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface EconomyTabProps {
   task: Task;
@@ -215,7 +216,7 @@ export function EconomyTab({
         onSaveDefault={async (key, value) => {
           try {
             const { data: { user } } = await supabase.auth.getUser();
-            if (!user) return;
+            if (!user) { explainNeedsAccount(); return; }
             const updated = { ...(estimationSettings ?? {}), [key]: value };
             await supabase.from("profiles").update({ estimation_settings: updated }).eq("user_id", user.id);
             setEstimationSettings(parseEstimationSettings(updated as Record<string, unknown>));

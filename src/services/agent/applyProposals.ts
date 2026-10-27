@@ -664,9 +664,11 @@ export async function undoProposals(undo: UndoOp[], projectId?: string, undoStac
 
   if (projectId && undo.length > 0) {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-    const { data: profile } = await supabase
-      .from("profiles").select("id").eq("user_id", user.id).single();
+    // Without an account the caller has already explained why (Renaida checks before undo);
+    // skip only the activity row so the outcome still reaches the caller.
+    const { data: profile } = user
+      ? await supabase.from("profiles").select("id").eq("user_id", user.id).single()
+      : { data: null };
     if (profile) {
       // entityIds lets the feed suppress the DB-trigger "deleted" rows for the
       // entities this undo removed — one clean "Renaida ångrade" row instead of

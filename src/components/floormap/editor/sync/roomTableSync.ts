@@ -78,7 +78,7 @@ export function roomSyncKey(shape: FloorMapShape, shapes: FloorMapShape[]): stri
 
 /**
  * The planner owns the ceiling height only when it has something to say: the
- * row has none, the planner wrote the current one, or the walls were given a
+ * row has none, the current one is what the walls said last time, or the walls were given a
  * height other than the default (a built-down ceiling). A height typed in the
  * rooms table is never replaced by the default 2 400 of freshly drawn walls.
  */
@@ -158,7 +158,9 @@ export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[
         ...drawnRecord(metrics.areaSqM, metrics.perimeterMm),
         drawn_openings_sqm: metrics.openingsAreaSqm,
         takeoff: { ...metrics.takeoff },
-        ...(ceiling !== null ? { drawn_ceiling_mm: ceiling } : {}),
+        // Always the walls' height, also when the column keeps a typed one: the room form shows
+        // this while the room is drawn (roomCeiling, beslut 27 okt § 9c).
+        ...(metrics.ceilingHeightMm !== null ? { drawn_ceiling_mm: metrics.ceilingHeightMm } : {}),
       },
       ...(ceiling !== null ? { ceiling_height_mm: ceiling } : {}),
       room_type: metrics.roomType,

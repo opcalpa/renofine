@@ -109,9 +109,13 @@ interface ProjectFilesTabProps {
   importTile?: ReactNode;
   /** The import history; offered in the ⋯ menu once the project has had one. */
   onShowImports?: () => void;
+  /** The example project has no files (storage cannot be seeded); its empty state says what lands here. */
+  isDemo?: boolean;
+  /** Opens the rooms, where the example's photos are. */
+  onShowRoomPhotos?: () => void;
 }
 
-const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavigateToFloorPlan, onUseAsBackground, importTile, onShowImports }: ProjectFilesTabProps) => {
+const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavigateToFloorPlan, onUseAsBackground, importTile, onShowImports, isDemo = false, onShowRoomPhotos }: ProjectFilesTabProps) => {
   // L1: "upload" was dead — only edit gated anything. Upload enables the
   // upload affordances; full management (rename/move/delete/new folder)
   // still requires "edit".
@@ -1197,7 +1201,21 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
             ) : fileGroups.length === 0 && filteredFiles.length === 0 ? (
               <div className="text-center py-12">
                 <FolderOpen className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground mb-4">{t('files.noFilesOrFolders')}</p>
+                {isDemo ? (
+                  <div className="mb-4 space-y-3" data-testid="files-demo-empty">
+                    <p className="text-muted-foreground mx-auto max-w-sm">
+                      {t('files.demoEmpty', 'Här hamnar ritningar, offerter, fakturor och foton från bygget.')}
+                    </p>
+                    {onShowRoomPhotos && (
+                      <Button variant="outline" onClick={onShowRoomPhotos}>
+                        <Camera className="h-4 w-4 mr-2" />
+                        {t('files.demoShowRoomPhotos', 'Se exemplets foton i rummen')}
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground mb-4">{t('files.noFilesOrFolders')}</p>
+                )}
                 {(canUpload || canManage) && (
                   <div className="flex gap-2 justify-center">
                     {canManage && (

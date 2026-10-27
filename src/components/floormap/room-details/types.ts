@@ -183,6 +183,8 @@ export interface SectionProps {
 export interface IdentitySectionProps extends SectionProps {
   areaSqm?: number;
   perimeterMm?: number;
+  /** Set when the room is drawn: the walls' height, shown read-only instead of the typed field. */
+  ceilingFromWallsMm?: number;
   createdAt?: string;
 }
 

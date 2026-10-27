@@ -18,7 +18,7 @@ test('draw the demo kitchen and bath', async ({ page }) => {
   await openDemoPlanner(page);
   const shapes = await page.evaluate(() => {
     type P = { x: number; y: number };
-    type S = { id: string; type: string; name?: string; planId?: string; roomId?: string; coordinates?: { points?: P[]; x1?: number; y1?: number; x2?: number; y2?: number }; metadata?: Record<string, unknown> };
+    type S = { id: string; type: string; name?: string; planId?: string; roomId?: string; coordinates?: { points?: P[]; x1?: number; y1?: number; x2?: number; y2?: number }; metadata?: Record<string, unknown>; wallRelative?: Record<string, unknown> };
     const d = window.__rfEditorDebug as unknown as {
       getShapes: () => S[];
       execute: (n: string, p: Record<string, unknown>) => unknown;
@@ -50,6 +50,15 @@ test('draw the demo kitchen and bath', async ({ page }) => {
     put('plumbing_sink', { x: b.x0 + 500 * mm, y: b.y0 + 100 * mm });
     put('plumbing_toilet', { x: b.x1 - 100 * mm, y: b.y0 + 1450 * mm });
     put('double_outlet', { x: b.x0 + 900 * mm, y: b.y0 + 10 * mm });
+    // Outlets above the worktop and the washbasin sit at 1 100 on the wall (beslut 27 okt § 12), not
+    // in the cabinet the palette may have hosted them on.
+    for (const o of d.getShapes().filter((s) => !before.has(s.id) && s.metadata?.unifiedObjectId === 'double_outlet')) {
+      const { host: _host, ...metadata } = o.metadata ?? {};
+      d.execute('shape.update', { id: o.id, updates: {
+        metadata: { ...metadata, elevationBottom: 1100 },
+        ...(o.wallRelative ? { wallRelative: { ...o.wallRelative, elevationBottom: 1100 } } : {}),
+      } });
+    }
 
     // Placeholders for what differs per seeded project: the plan, the rooms (by name), the walls
     // the seed drew (by their coordinates, which the seed fixes), and the fixture's own ids.

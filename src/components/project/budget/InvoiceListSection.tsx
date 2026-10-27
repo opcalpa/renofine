@@ -10,6 +10,7 @@ import { FileText, Plus, ExternalLink, Download } from "lucide-react";
 import { getDisplayStatus } from "@/services/invoiceService";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { useToast } from "@/hooks/use-toast";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface Invoice {
   id: string;
@@ -55,7 +56,7 @@ export function InvoiceListSection({ projectId, currency, onCreateInvoice }: Inv
   const [exporting, setExporting] = useState(false);
 
   const handleSieExport = async () => {
-    if (!user) return;
+    if (!user) { explainNeedsAccount(); return; }
     setExporting(true);
     try {
       const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", user.id).single();

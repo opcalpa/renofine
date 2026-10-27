@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createQuote, addQuoteItem, updateQuoteDraft, replaceQuoteItems, generateQuoteNumber, recalculateQuoteTotals, calculateRotDeduction } from "@/services/quoteService";
 import { TASK_COSTS_EMBED, flattenTaskCostRows } from "@/lib/taskCosts";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface SimpleProject {
   id: string;
@@ -726,7 +727,7 @@ export default function CreateQuote() {
   }, [importRoomItemId]);
 
   const handleSaveDraft = async () => {
-    if (!user) return;
+    if (!user) { explainNeedsAccount(); return; }
     if (!projectId) {
       toast.error(t("quotes.selectProject"));
       return;
