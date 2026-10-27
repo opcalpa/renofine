@@ -13,6 +13,7 @@
 import type { FloorMapShape } from '../../types';
 import { isHiddenOnPlan } from '../planLayers';
 import { objectBounds } from '../objects/objectModel';
+import { doorLeaf, openingPlacement } from './openingGeometry';
 import { formatWorldAsMm } from '../core/units';
 import type { LabelBox } from './roomLabel';
 import type { DimensionRun } from './wallRun';
@@ -152,6 +153,38 @@ export function planObjectBoxes(shapes: FloorMapShape[], planId: string | null, 
     if (s.hidden || isHiddenOnPlan(s, hiddenCategories)) continue;
     const b = objectBounds(s);
     if (b) out.push({ x0: b.minX, y0: b.minY, x1: b.maxX, y1: b.maxY });
+  }
+  return [...out, ...swingBoxes(shapes, planId)];
+}
+
+/**
+ * A door's leaf and swing, as a box a wall's length keeps clear of (Cowork F417: the swing was drawn
+ * over "3 050 mm"). The quarter circle drawn in OpeningsLayer, from the hinge.
+ */
+function swingBoxes(shapes: FloorMapShape[], planId: string | null): LabelBox[] {
+  const walls = new Map(shapes.filter((s) => s.type === 'wall').map((w) => [w.id, w]));
+  const out: LabelBox[] = [];
+  for (const o of shapes) {
+    if (o.type !== 'opening' || o.hidden || !o.parentWallId) continue;
+    if (planId && o.planId && o.planId !== planId) continue;
+    const kind = o.openingKind ?? 'door';
+    if (kind !== 'door' && kind !== 'balcony_door') continue;
+    const wall = walls.get(o.parentWallId);
+    const placement = wall && openingPlacement(o, wall);
+    if (!placement) continue;
+    const { hinge, arcRotationDeg } = doorLeaf(placement, o.openingDirection, o.metadata?.swingSide as 'left' | 'right' | undefined);
+    const r = placement.widthWorld;
+    const pts = [hinge];
+    for (let a = 0; a <= 90; a += 15) {
+      const rad = ((arcRotationDeg + a) * Math.PI) / 180;
+      pts.push({ x: hinge.x + r * Math.cos(rad), y: hinge.y + r * Math.sin(rad) });
+    }
+    out.push({
+      x0: Math.min(...pts.map((p) => p.x)),
+      y0: Math.min(...pts.map((p) => p.y)),
+      x1: Math.max(...pts.map((p) => p.x)),
+      y1: Math.max(...pts.map((p) => p.y)),
+    });
   }
   return out;
 }

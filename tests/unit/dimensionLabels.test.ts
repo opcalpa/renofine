@@ -5,7 +5,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dimensionLabels } from '@/components/floormap/editor/geometry/dimensionLabels';
+import { dimensionLabels, planObjectBoxes } from '@/components/floormap/editor/geometry/dimensionLabels';
+import { useFloorMapStore } from '@/components/floormap/store';
+import type { FloorMapShape } from '@/components/floormap/types';
 
 const run = { ids: ['w'], a: { x: 0, y: 0 }, b: { x: 220, y: 0 } }; // world units: 1 = 10 mm
 const zoom = 10;
@@ -53,4 +55,24 @@ test('an outlet at the room face never turns the room length into the outside le
 
 test('a room name in the middle leaves the length out, objects or not', () => {
   assert.equal(dimensionLabels([run], zoom, [box(100, -3, 120, 3)]).length, 0);
+});
+
+test('a door swinging in the middle of the wall sends its length aside (Cowork F417, "3 050 mm" under the swing)', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } });
+  const wall = { id: 'w', type: 'wall', thicknessMM: 100, coordinates: { x1: 0, y1: 0, x2: 305, y2: 0 } } as unknown as FloorMapShape;
+  const swings = (direction: 'left' | 'right') => {
+    const door = { id: 'd', type: 'opening', openingKind: 'door', parentWallId: 'w', positionOnWall: 0.5, openingDirection: direction, metadata: { widthMM: 900 } } as unknown as FloorMapShape;
+    return planObjectBoxes([wall, door], null, []);
+  };
+  const wallRun = { ids: ['w'], a: { x: 0, y: 0 }, b: { x: 305, y: 0 } };
+  for (const direction of ['left', 'right'] as const) {
+    const boxes = swings(direction);
+    assert.equal(boxes.length, 1, 'one swing');
+    const [swing] = boxes;
+    assert.ok(swing.x1 - swing.x0 > 80 && swing.y1 - swing.y0 > 80, 'the quarter circle, 900 mm each way');
+    const [d] = dimensionLabels([wallRun], 1, [], boxes);
+    const half = d.width / 2;
+    const clear = d.x + half < swing.x0 || d.x - half > swing.x1 || (d.offsetY > 0 ? swing.y0 >= 0 : swing.y1 <= 0);
+    assert.ok(clear, `${direction}: the length ${d.x} is not written in the swing ${JSON.stringify(swing)}`);
+  }
 });

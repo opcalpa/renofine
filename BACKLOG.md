@@ -961,6 +961,12 @@ eller av Carl.
    en flyttad vägg och en ny dörr blev ett moln i stället för två (kanske avsiktlig sammanslagning när de ligger nära).
 7. **Kvar ur varv 4:** F406 samma vägg med tre längder (2 200 / 2 350 / 2 500) utan etikett inv./utv. · F416 toppraden krockar
    vid ~800 px · F417 dörrbågen ritas över väggens mått.
+**Rättat 27 okt kväll (arbetshästen):** F416 toppraden vid 640–1280 px utan krock (planknappen krymper aldrig, Rumsbeskrivning
+syns på telefon och från 1280, ikonetiketter under 1024; skärmbild per bredd). F417 dörrens båge är ett hinder för väggens mått,
+som för inredning (`planObjectBoxes` `swingBoxes`, unit). F502 Renaidas förslag på svenska (prompten gav engelska exempel; 6/6
+svenska efter, `renaida-suggest` deployad). F503 adressväljaren säger "ingen adress angiven", platshållaren är neutral.
+**Kvar:** F406 (tre längder för samma vägg utan inv./utv., Carls val om vilken siffra som är "väggens"), F505 (Carls val),
+F508/F510 (osäkra).
 **Önskningar:** laddningsskelettet liknar översiktssidan, inte en ritning; Avstånd i Detaljer bör säga vilken vägg vänster/höger
 mäts mot.
 **Rättat 22 okt em (arbetshästen):** F504: dragets snäpp längs väggen var 8 skärmpixlar = 4 mm vid 195 % på en plan ritad i mm,
