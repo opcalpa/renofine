@@ -182,9 +182,10 @@ const ProjectDetail = () => {
   // Menu configurations for hover dropdowns
   const menuConfigs = {
     overview: [],
+    // The tab is the drawing (beslut 27 okt): Ritning first, the room list under it.
     spaceplanner: [
-      { label: t('projectDetail.rooms', 'Rooms'), value: "rooms", description: t('projectDetail.roomsDesc', 'Manage and configure rooms') },
       { label: t('projectDetail.floorPlan', 'Floor Plan'), value: "floorplan", description: t('projectDetail.floorPlanDesc', 'Design and plan your floor layout') },
+      { label: t('projectDetail.rooms', 'Rooms'), value: "rooms", description: t('projectDetail.roomsDesc', 'Manage and configure rooms') },
     ],
     files: [],
     tasks: [],
@@ -542,7 +543,7 @@ const ProjectDetail = () => {
       budget: 'nav.mobileNav.budget',
       team: 'nav.mobileNav.team',
       feed: 'nav.mobileNav.feed',
-      spaceplanner: 'nav.mobileNav.plans',
+      spaceplanner: 'projectDetail.rooms',
     };
     return map[tab] || 'common.back';
   };
@@ -2058,10 +2059,11 @@ const ProjectDetail = () => {
               if (!isTabBlocked("spaceplanner")) {
                 responsiveTabs.push({
                   key: 'spaceplanner',
-                  label: t('projectDetail.spacePlanner'),
+                  // Ritning, as on the phone: the word opens the drawing (beslut 27 okt; "Yta" led to the room list).
+                  label: t('nav.mobileNav.drawing', 'Ritning'),
                   active: activeTab === "spaceplanner",
                   items: menuConfigs.spaceplanner,
-                  onMainClick: () => handleMenuSelect('spaceplanner', 'rooms'),
+                  onMainClick: () => handleMenuSelect('spaceplanner', 'floorplan'),
                   onSelect: (v) => handleMenuSelect('spaceplanner', v),
                   activeValue: activeTab === "spaceplanner" ? (activeSubTab || "rooms") : undefined,
                 });
