@@ -13,6 +13,46 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: planner-refine-after-import-2026-10-27
+status: todo
+priority: P1
+tags: [floorplanner, import, efterarbete, väggar, pelare-basal, carl-request]
+created: 2026-10-27
+---
+## Går en importerad ritning att göra färdig? Väggmodellen och städverktygen efter importen
+
+Carl 27 okt: "vi kanske byggt ett häftigt verktyg som kan importera och imponera, men är det sedan lätt att styra och
+förfina importerad ritning … går inte det, så är hela appen eller denna funktion inte användbar i praktiken." Importen har
+en tavla (SCOREBOARD), efterarbetet har ingen; därför har luckorna nedan kunnat ligga kvar.
+
+**Redan gjort 27 okt (4f3966a5, ej pushat vid skrivandet):** Shift vid drag av hörn håller båda väggarna raka oavsett
+vinkel, och en väggände dras rakt mot andra änden; väggvyns tvåfingersvep panorerar och nyp/Cmd zoomar som i planen.
+
+**Carls beslut 27 okt (omdömesmodellen, står i CLAUDE.md "Väggmodellen"):** T = två väggar; automerge vid ritandet,
+förslag via Se över ritningen på en import; olika djup = språng med hörn; klick = väggen, dubbelklick = kedjan; hack som
+ändrar golvet = väggar, annars nisch; halvvägg = vanlig vägg med lägre höjd och "h 2 150" i planen; en väggsida mot två
+rum får ett band per rum.
+
+**Bygg före Cowork varv 6 (arbetshästen):**
+1. Rätta på `double`-raden i Se över ritningen slår ihop väggarna (öppningar flyttas till den som blir kvar); knappen
+   "Slå ihop väggarna" i raden när två markerade väggar ligger i linje och nuddar, frågar om tjocklek när den skiljer.
+   Automerge när en vägg ritas i förlängningen av en med samma tjocklek och höjd.
+2. Dubbelklick på en vägg markerar kedjan (väggar som hänger ihop ände mot ände); kolla först vad dubbelklick gör i dag
+   (lägga till hörn på rum, öppna detaljer) så inget går förlorat.
+3. Planen skriver "h <höjd>" i tunn text vid en vägg lägre än rummets takhöjd; väggvyn visar glappet under taklinjen.
+
+**Byggs INTE före testet:** ett band per rum på en väggsida (A5 i uppdraget ska först visa hur nära det är); Se över
+ritningen om fönster på fel vägg (A8 visar om det behövs).
+
+**Test:** Cowork uppdrag 6, `~/PA/Documents/Projekt/Renofine/Planerartest-2026-10-14/uppdrag-6.md`: Del A Furusundsgatans
+badrum (stumpen 134, hacket bakom kommoden, halvväggen dusch/toa, T-balken, dubbla väggar, kedjan, fönster, väggvyn), Del
+B Treor som slarvig import som städas, med tid. Varje punkt: såg, försökte, grepp, utfall, hittade själv. Köas efter
+byggsteget.
+
+**Sedan:** fynden blir en eval för efterarbetet (fast slarvig import + manus av rättelser, mätt i grepp), så varje natt
+som förbättrar importen också visar att den går att städa.
+
+---
 id: picture-import-broker-plan-corridor-kitchen-2026-10-25
 status: partial
 priority: P1

@@ -92,6 +92,16 @@ supabase/
 - **Köket är ett eget rum (Carl 2026-10-26).** Utom när det är uppenbart inbyggt i vardagsrummet (samma rum, samma
   väggar). Finns en avgränsande vägg, en väggände eller en öppning delas köket av med en osynlig rumsgräns; en öppning
   i en väggrad avgränsar redan tydligt. Gäller importen (bild och PDF) lika väl som ritandet.
+- **Väggmodellen: få saker att greppa, enkel geometri (Carl 2026-10-27).** En vägg är rak, har en tjocklek och en höjd.
+  Ett T är alltid två väggar: balken delas inte vid stammen. Väggar i linje med samma tjocklek och höjd slås ihop av sig
+  själva när de ritas; på en import föreslår "Se över ritningen" det (Rätta), och "Slå ihop väggarna" frågar vilken
+  tjocklek som gäller när de skiljer. Två parallella väggar med olika djup är ett språng, alltså väggar med hörn, aldrig en
+  vägg. Det som ska bli färre är det man greppar: klick = väggen, dubbelklick = hela kedjan. Ändrar ett hack golvet är det
+  väggar med hörn; ändrar det inte golvet är det en nisch. En lägre vägg (halvvägg) är en vanlig vägg med lägre höjd, och
+  planen skriver höjden vid den i tunn text ("h 2 150"). En väggsida som vetter mot två rum (balken i ett T) ska kunna ha
+  ett band per rum. Underlag: BACKLOG `planner-refine-after-import-2026-10-27`.
+- **Importen bevisas genom efterarbetet (Carl 2026-10-27).** En import är värd något först när det den lämnar går att
+  göra färdigt snabbare än att rita själv. Tester av efterarbetet börjar alltid i en importerad ritning, aldrig på tomt blad.
 - **Mobilen granskar, datorn ritar (Carl 2026-10-20).** På telefon är planeraren till för att granska ritningen,
   se detaljer och få instruktioner visuellt (mått, vad som ska sitta var, status), aldrig för att bygga ritningar.
   Inga ritverktyg på mobil; bygg inte touch-ritande. Underlag: `docs/beslut-granskning-2026-10-20.md` § 3.
