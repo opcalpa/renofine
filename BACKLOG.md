@@ -77,7 +77,10 @@ rum får ett band per rum.
   - F501: projektnamnet går att skriva i Renaidas förhandsvisning.
 - **Kvar:** F505 (Esc i väggverktyget, Carls val), F602 facit-fel i uppdraget (stumpen/hacket kommer från ett annat
   blad än Layout.pdf), Treor-fönstret som snäppte till lodrät fasad (gick inte att återskapa med modellens sparade
-  svar: det lilla fönstret landar på den vågräta), eval för efterarbetet (nedan).
+  svar: det lilla fönstret landar på den vågräta), eval för efterarbetet (nedan). Från de blinda granskningarna 27 okt:
+  kaklets standardkulör nästan vit i 3D (bandet syns knappt), sneda streckade rumsgränser i hörnen räknas som sneda
+  väggar som inte går att räta. Röd e2e redan före 27 okt: `planner-elevation-multiselect:39` (rutmarkering höger→vänster
+  i väggvyn markerar fel par; samma fel på 4db90cc7).
 - B3: städning ≈ 2 min efter import mot gissade 30–60 min att rita själv, så importen lönar sig när Rätta fungerar.
 
 **Ursprunglig plan, bygg före Cowork varv 6 (arbetshästen):**
