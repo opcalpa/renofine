@@ -104,16 +104,16 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
     reset();
   };
 
+  // A chip is the answer to "Namnge rummet": one click names the room and closes (beslut 27 okt;
+  // it only filled the field and Spara was still needed, kvalitetsvarvet 22 okt).
   const handlePresetClick = (preset: typeof ROOM_PRESETS[0]) => {
-    setSelectedPreset(preset.value);
-    setSelectedRoomId(null);
-    setRoomName(t(preset.labelKey, preset.defaultName));
+    onConfirm(t(preset.labelKey, preset.defaultName), preset.color, undefined, preset.roomType);
+    reset();
   };
 
   const handleProjectRoomClick = (room: ProjectRoomOption) => {
-    setSelectedRoomId(room.id);
-    setSelectedPreset(null);
-    setRoomName(room.name);
+    onConfirm(room.name, room.color, room.id, undefined);
+    reset();
   };
 
   /** Cmd/Ctrl+Z, Cmd+Shift+Z, Ctrl+Y: the drawing's, unless she is undoing her own typing. */

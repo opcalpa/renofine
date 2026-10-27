@@ -24,7 +24,7 @@ test('räcke: balkongen får räcke med ett klick, Mängder räknar meter, vägg
   }, c);
   const naming = page.getByRole('dialog');
   await naming.getByTestId('name-room-preset-balcony').click();
-  await naming.getByRole('button', { name: 'Spara' }).click();
+  // One click on the chip names the room and closes (beslut 27 okt).
   await expect(naming).toBeHidden();
 
   const toScreen = (wx: number, wy: number) =>

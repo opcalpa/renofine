@@ -63,8 +63,7 @@ test('rumstyp: ett tryck på Balkong i namndialogen väljer typen', async ({ pag
   await drawRoom(page);
   const naming = page.getByRole('dialog');
   await naming.getByTestId('name-room-preset-balcony').click();
-  await page.screenshot({ path: test.info().outputPath('naming-dialog.png') });
-  await naming.getByRole('button', { name: 'Spara' }).click();
+  // One click on the chip names the room and closes (beslut 27 okt).
   await expect(naming).toBeHidden();
   await expect(page.getByTestId('plan-areas-outdoor')).toBeVisible();
   await expect(page.getByTestId('plan-areas-floor')).toHaveCount(0);
