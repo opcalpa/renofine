@@ -31,7 +31,7 @@ export const SheetPicker = () => {
           data-testid="sheet-picker"
         >
           <Eye className="h-4 w-4" />
-          <span className="max-md:hidden">{t('sheets.trigger', 'Visa: {{name}}', { name })}</span>
+          <span className="max-lg:hidden">{t('sheets.trigger', 'Visa: {{name}}', { name })}</span>
         </Button>
       </DropdownMenuTrigger>
       {/* z above the demo banner (z-[59]), like the view settings */}

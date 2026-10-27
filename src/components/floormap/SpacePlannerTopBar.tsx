@@ -367,7 +367,8 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
       </div>
 
       {/* Plan Selector */}
-      <div className="ml-1 md:ml-4 flex min-w-0 items-center gap-2">
+      {/* The plan never shrinks; the project's name truncates first (F416, ~800 px). */}
+      <div className="ml-1 md:ml-4 flex shrink-0 items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -479,10 +480,12 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Separator */}
-        <div className="h-5 w-px bg-border mx-2 hidden sm:block" />
+      </div>
 
-        {/* Room Description Link */}
+      {/* Room Description Link: on a phone it has the bar to itself (the plan button is hidden there);
+          between phone and xl it gives way to the plan, and the Yta menu still has it. */}
+      <div className="flex sm:hidden xl:flex min-w-0 items-center">
+        <div className="h-5 w-px bg-border mx-2 hidden xl:block" />
         <button
           type="button"
           onClick={() => {

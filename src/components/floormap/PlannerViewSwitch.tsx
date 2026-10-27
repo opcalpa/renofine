@@ -133,7 +133,7 @@ export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { 
           // The active view gets a hairline frame: secondary alone barely
           // differs from the segment's ground, so 3D looked like no view at all.
           className={cn(
-            "h-8 px-1.5 md:px-3 text-xs",
+            "h-8 px-1.5 lg:px-3 text-xs",
             viewMode === mode ? "bg-background text-foreground ring-1 ring-border hover:bg-background" : "text-muted-foreground"
           )}
           data-testid={testIdPrefix + testId}
@@ -141,8 +141,8 @@ export const PlannerViewSwitch = ({ roomShapeId, wallId, testIdPrefix = "" }: { 
           aria-label={label}
           title={hint}
         >
-          <Icon className="h-4 w-4 md:mr-1" />
-          <span className="hidden md:inline">{label}</span>
+          <Icon className="h-4 w-4 lg:mr-1" />
+          <span className="hidden lg:inline">{label}</span>
         </Button>
       ))}
     </div>
