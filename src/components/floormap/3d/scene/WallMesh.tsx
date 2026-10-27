@@ -10,7 +10,7 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { FloorMapShape } from '../../types';
 import { getWallGeometry } from '../utils/geometryBuilder';
-import type { WallRenderData } from '../utils/sceneModel';
+import type { WallRenderData, WallRun } from '../utils/sceneModel';
 import { wasDrag } from './clickSlop';
 import { CUT_HEIGHT_MM } from '../utils/cutaway';
 import { isGlassWall } from '../../utils/wallGlass';
@@ -30,6 +30,8 @@ interface WallMeshProps {
 }
 
 const EDGE_COLOR = '#d9d5cf';
+
+type Look = Pick<WallRun, 'frontBand' | 'backBand'> & { frontColor?: string; backColor?: string };
 const SELECTED_COLOR = '#64B5F6';
 const NICHE_SHADE = '#cfcac2';
 
@@ -46,6 +48,8 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
   // Glass carries no paint or tile band: the pane is the same on both sides.
   const frontBand = glass ? undefined : renderData?.frontBand;
   const backBand = glass ? undefined : renderData?.backBand;
+  // A face two rooms share: the wall in stretches, each in its rooms' finish.
+  const runs = glass ? undefined : renderData?.runs;
   // Four material sets: each face either in its band colour (below the band
   // top) or its paint colour. A piece that straddles a band top is split.
   const materials = useMemo(() => {
@@ -65,7 +69,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
         ...ghostMaterial(demolish),
       });
       const all = [selected, selected, selected, selected, selected, selected];
-      return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all };
+      return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all, runs: undefined };
     }
     if (glass) {
       const pane = new THREE.MeshPhysicalMaterial({
@@ -79,30 +83,34 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
         side: THREE.DoubleSide,
       });
       const all = [pane, pane, pane, pane, pane, pane];
-      return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all };
+      return { upper: all, frontLow: all, backLow: all, bothLow: all, nicheFront: all, nicheBack: all, runs: undefined };
     }
     const edge = make(EDGE_COLOR);
     // Box face +x is the wall's end, −x its start.
     const end = endCap ? make(endCap) : edge;
     const start = startCap ? make(startCap) : edge;
-    const front = make(frontColor ?? '#f3f1ed');
-    const back = make(backColor ?? '#f3f1ed');
-    const frontLow = frontBand ? make(frontBand.color) : front;
-    const backLow = backBand ? make(backBand.color) : back;
     // A niche's back face sits in its own shadow: a shade under the edge tone.
     const recess = make(NICHE_SHADE);
-    return {
-      upper: [end, start, edge, edge, front, back],
-      frontLow: [end, start, edge, edge, frontLow, back],
-      backLow: [end, start, edge, edge, front, backLow],
-      bothLow: [end, start, edge, edge, frontLow, backLow],
-      nicheFront: [recess, recess, recess, recess, recess, back],
-      nicheBack: [recess, recess, recess, recess, front, recess],
+    const setOf = (look: Look) => {
+      const front = make(look.frontColor ?? '#f3f1ed');
+      const back = make(look.backColor ?? '#f3f1ed');
+      const frontLow = look.frontBand ? make(look.frontBand.color) : front;
+      const backLow = look.backBand ? make(look.backBand.color) : back;
+      return {
+        upper: [end, start, edge, edge, front, back],
+        frontLow: [end, start, edge, edge, frontLow, back],
+        backLow: [end, start, edge, edge, front, backLow],
+        bothLow: [end, start, edge, edge, frontLow, backLow],
+        nicheFront: [recess, recess, recess, recess, recess, back],
+        nicheBack: [recess, recess, recess, recess, front, recess],
+      };
     };
-  }, [frontColor, backColor, frontBand, backBand, startCap, endCap, isSelected, glass, demolish]);
+    return { ...setOf({ frontColor, backColor, frontBand, backBand }), runs: runs?.map(setOf) };
+  }, [frontColor, backColor, frontBand, backBand, runs, startCap, endCap, isSelected, glass, demolish]);
 
   useEffect(
-    () => () => new Set(Object.values(materials).flat()).forEach((m) => m.dispose()),
+    () => () =>
+      new Set([materials, ...(materials.runs ?? [])].flatMap((set) => [set.upper, set.frontLow, set.backLow, set.bothLow, set.nicheFront, set.nicheBack].flat())).forEach((m) => m.dispose()),
     [materials]
   );
 
@@ -112,24 +120,35 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
   const basePieces = cut
     ? solid.filter((p) => p.bottom < CUT_HEIGHT_MM).map((p) => ({ ...p, top: Math.min(p.top, CUT_HEIGHT_MM) }))
     : solid;
-  const splits = [frontBand?.top, backBand?.top].filter((v): v is number => typeof v === 'number');
+  const splits = [frontBand?.top, backBand?.top, ...(runs ?? []).flatMap((r) => [r.frontBand?.top, r.backBand?.top])].filter((v): v is number => typeof v === 'number');
+  // Where a face's room changes, the pieces are cut along the wall too (in the box's frame: 0 at the wall's start).
+  const runCuts = (runs ?? []).slice(1).map((r) => r.start);
   // A rounded corner's bend stands full height (cut down like the rest), split at the band tops as the pieces are.
   const bendTop = cut ? Math.min(height, CUT_HEIGHT_MM) : height;
   const bendEdges = [0, ...[...new Set(splits.filter((v) => v > 0 && v < bendTop))].sort((a, b) => a - b), bendTop];
   const bendSpans = bendEdges.slice(0, -1).map((bottom, i) => ({ bottom, top: bendEdges[i + 1] }));
   const frame = { centre: { x: centerX, y: centerZ }, u: { x: Math.cos(angle), y: Math.sin(angle) } };
-  const pieces = basePieces.flatMap((piece) => {
-    const cuts = [...new Set(splits.filter((v) => v > piece.bottom && v < piece.top))].sort((a, b) => a - b);
-    const edges = [piece.bottom, ...cuts, piece.top];
-    return edges.slice(0, -1).map((bottom, i) => ({ ...piece, bottom, top: edges[i + 1] }));
-  });
-  const materialFor = (piece: { bottom: number; top: number; offset?: number }) => {
+  const pieces = basePieces
+    .flatMap((piece) => {
+      const along = runCuts.filter((v) => v > piece.start && v < piece.end);
+      const xs = [piece.start, ...along, piece.end];
+      return xs.slice(0, -1).map((start, i) => ({ ...piece, start, end: xs[i + 1] }));
+    })
+    .flatMap((piece) => {
+      const cuts = [...new Set(splits.filter((v) => v > piece.bottom && v < piece.top))].sort((a, b) => a - b);
+      const edges = [piece.bottom, ...cuts, piece.top];
+      return edges.slice(0, -1).map((bottom, i) => ({ ...piece, bottom, top: edges[i + 1] }));
+    });
+  const materialFor = (piece: { start?: number; end?: number; bottom: number; top: number; offset?: number }) => {
+    const i = runs && piece.start !== undefined && piece.end !== undefined ? runs.findIndex((r) => (piece.start! + piece.end!) / 2 < r.end) : -1;
+    const set = i >= 0 && materials.runs ? materials.runs[i] : materials;
+    const look = i >= 0 && runs ? runs[i] : { frontBand, backBand };
     // The piece behind a niche: pushed back from the face the niche opens on.
-    if (piece.offset) return piece.offset < 0 ? materials.nicheFront : materials.nicheBack;
+    if (piece.offset) return piece.offset < 0 ? set.nicheFront : set.nicheBack;
     const mid = (piece.bottom + piece.top) / 2;
-    const f = !!frontBand && mid < frontBand.top;
-    const b = !!backBand && mid < backBand.top;
-    return f && b ? materials.bothLow : f ? materials.frontLow : b ? materials.backLow : materials.upper;
+    const f = !!look.frontBand && mid < look.frontBand.top;
+    const b = !!look.backBand && mid < look.backBand.top;
+    return f && b ? set.bothLow : f ? set.frontLow : b ? set.backLow : set.upper;
   };
 
   return (
@@ -152,7 +171,7 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
     >
       {pieces.map((piece) => (
         <mesh
-          key={`${piece.start}-${piece.bottom}`}
+          key={`${piece.start}-${piece.end}-${piece.bottom}`}
           position={[(piece.start + piece.end) / 2 - length / 2, (piece.bottom + piece.top) / 2, piece.offset ?? 0]}
           material={materialFor(piece)}
           castShadow={!glass && !demolish}

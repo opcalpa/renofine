@@ -228,25 +228,47 @@ export function extractWallSideFinishes(
       return best;
     };
     const front = roomOn(1), back = roomOn(-1);
+    /** Each room along a face, read every tenth of it: a face two rooms share has both. */
+    const roomsAlong = (sign: number) => {
+      const found = new Map<string, (typeof rooms)[number]>();
+      for (let i = 1; i < 10; i++) {
+        const p = { x: c.x1 + ux * L * (i / 10) - uy * offset * sign, y: c.y1 + uy * L * (i / 10) + ux * offset * sign };
+        let best: (typeof rooms)[number] | null = null;
+        for (const r of rooms) if ((!best || r.area < best.area) && pointInPoly(p, r.points)) best = r;
+        if (best) found.set(best.id, best);
+      }
+      return [...found.values()];
+    };
     const faces = [["front", front, back], ["back", back, front]] as const;
-    for (const [key, room, other] of faces) {
-      const face = sides[key];
-      if (!face || !room?.roomId || !assignedRoomIds.includes(room.roomId)) continue;
-      const lower = face.lower as Record<string, unknown> | null | undefined;
+    const lineOf = (finish: Record<string, unknown>, room: (typeof rooms)[number], other: (typeof rooms)[number] | null) => {
+      const lower = finish.lower as Record<string, unknown> | null | undefined;
       const band =
         lower && typeof lower.material === "string" && BAND_MATERIALS.includes(lower.material) && typeof lower.heightMM === "number"
           ? { material: lower.material, heightMM: Math.round(lower.heightMM) }
           : null;
-      const paint = paintText(face.paint);
-      if (!band && !paint) continue;
+      const paint = paintText(finish.paint);
+      if (!band && !paint) return;
       out.push({
         wallId: s.id,
-        roomId: room.roomId,
+        roomId: room.roomId!,
         otherRoomName: other && other.roomId !== room.roomId && other.name ? String(other.name) : null,
         lengthMM: Math.round(L * mmPerWorld),
         band,
         paint,
       });
+    };
+    for (const [key, room, other] of faces) {
+      const face = sides[key];
+      if (!face) continue;
+      // A face two rooms share (the bar of a T): a room with its own finish there has it, by its shape id.
+      const byRoom = (face.byRoom ?? {}) as Record<string, Record<string, unknown>>;
+      for (const [shapeId, finish] of Object.entries(byRoom)) {
+        const own = rooms.find((r) => r.id === shapeId);
+        if (own?.roomId && assignedRoomIds.includes(own.roomId)) lineOf(finish, own, other);
+      }
+      // The face's own finish goes to every room along it without one of its own.
+      const along = Object.keys(byRoom).length ? roomsAlong(key === "front" ? 1 : -1) : room ? [room] : [];
+      for (const r of along) if (r.roomId && assignedRoomIds.includes(r.roomId) && !byRoom[r.id]) lineOf(face, r, other);
     }
   }
   return out;

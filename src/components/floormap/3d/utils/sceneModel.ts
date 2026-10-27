@@ -8,7 +8,7 @@
 
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { pointInPolygon } from '../../utils/roomItemLink';
-import { bandMaterial } from '../../editor/geometry/wallSides';
+import { bandMaterial, sideFinish } from '../../editor/geometry/wallSides';
 import { nicheOf, openingHeights } from '../../editor/geometry/openingGeometry';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
 import type { WallBend } from './wallBends';
@@ -65,6 +65,19 @@ export interface WallPiece {
   offset?: number;
 }
 
+/** A stretch of the wall (mm along it) whose faces look into the same rooms. */
+export interface WallRun {
+  start: number;
+  end: number;
+  frontColor: string;
+  backColor: string;
+  frontBand?: { top: number; color: string };
+  backBand?: { top: number; color: string };
+}
+
+/** Faces are read every this far along a wall for the room on each side. */
+const RUN_STEP_MM = 100;
+
 export interface WallRenderData {
   pieces: WallPiece[];
   /** Colour of the face on the wall's normal side (-uy, ux). */
@@ -78,6 +91,8 @@ export interface WallRenderData {
   endCap?: string;
   /** Rounded corners: the wall's half of each bend, drawn as a curved solid where the straight pieces stop. */
   bends?: WallBend[];
+  /** A face two rooms share (the bar of a T), split along the wall: each part in its room's finish (Carl 27 okt). */
+  runs?: WallRun[];
 }
 
 function isCssColor(value: string | null | undefined): value is string {
@@ -435,16 +450,37 @@ export function buildWallRenderData(
     const frontRoom = roomAt(samplesOn(1), roomEntries);
     const backRoom = roomAt(samplesOn(-1), roomEntries);
     const faceColor = (side: 'front' | 'back', room: FloorMapShape | null) => {
-      const own = wall.sides?.[side]?.color;
+      const own = sideFinish(wall, side, room?.id)?.color;
       if (isCssColor(own)) return own;
       return (isCssColor(room?.wallSurfaceColor) && room?.wallSurfaceColor) || fallback;
     };
-    const band = (side: 'front' | 'back') => {
-      const lower = wall.sides?.[side]?.lower;
+    const band = (side: 'front' | 'back', room: FloorMapShape | null = side === 'front' ? frontRoom : backRoom) => {
+      const lower = sideFinish(wall, side, room?.id)?.lower;
       const preset = lower ? bandMaterial(lower.material) : null;
       if (!lower || !preset) return undefined;
       return { top: Math.min(lower.heightMM, f.height), color: (isCssColor(lower.color) && lower.color) || preset.color };
     };
+    // A face with parts per room: the wall is read along its length, and split where a room changes.
+    const shared = (['front', 'back'] as const).some((side) => Object.keys(wall.sides?.[side]?.byRoom ?? {}).length > 0);
+    let runs: WallRun[] | undefined;
+    if (shared) {
+      const steps = Math.max(1, Math.ceil(f.length / RUN_STEP_MM));
+      const roomOn = (along: number, sign: number) => {
+        const p = at(f, along);
+        return roomAt([{ x: p.x + n.x * offset * sign, y: p.y + n.y * offset * sign }], roomEntries);
+      };
+      runs = [];
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * f.length, b = ((i + 1) / steps) * f.length, mid = (a + b) / 2;
+        const fr = roomOn(mid, 1) ?? frontRoom, br = roomOn(mid, -1) ?? backRoom;
+        const run: WallRun = { start: a, end: b, frontColor: faceColor('front', fr), backColor: faceColor('back', br), frontBand: band('front', fr), backBand: band('back', br) };
+        const last = runs[runs.length - 1];
+        const same = last && last.frontColor === run.frontColor && last.backColor === run.backColor && JSON.stringify([last.frontBand, last.backBand]) === JSON.stringify([run.frontBand, run.backBand]);
+        if (same) last.end = b;
+        else runs.push(run);
+      }
+      if (runs.length < 2) runs = undefined;
+    }
     result.set(wall.id, {
       pieces: shaped,
       frontColor: faceColor('front', frontRoom),
@@ -452,6 +488,7 @@ export function buildWallRenderData(
       frontBand: band('front'),
       backBand: band('back'),
       ...(own?.length ? { bends: own } : {}),
+      ...(runs ? { runs } : {}),
     });
   }
   // A wall run on to a corner's outside shows its end face beside the other wall's face: one colour, no seam.

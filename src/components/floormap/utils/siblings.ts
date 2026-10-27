@@ -12,7 +12,7 @@
 import type { FloorMapShape, WallSideFinish } from '../types';
 import { execute } from '../editor/core/commands';
 import { transaction } from '../editor/core/executor';
-import { roomsBesideWall, sidesPaintLine, WALL_SIDE_KEYS, type WallSideKey } from '../editor/geometry/wallSides';
+import { faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish, WALL_SIDE_KEYS, type WallSideKey } from '../editor/geometry/wallSides';
 import { getObjectDef, objectPlacement } from '../editor/objects/objectModel';
 import { shownObjectName } from '../editor/objects/objectName';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
@@ -46,18 +46,26 @@ export function acceptOffer(offer: SiblingOffer, ids?: string[], label = 'Samma 
 
 // ── Wall faces facing one room ─────────────────────────────────────────
 
-type Face = { wall: FloorMapShape; side: WallSideKey };
+/** A wall face towards a room; `roomId` is set when the face is shared and this is the room's part of it. */
+type Face = { wall: FloorMapShape; side: WallSideKey; roomId?: string | null };
 
-/** Every wall face on the plan that faces `roomId`. */
+/** Every wall face on the plan that faces `roomId`, a shared face's part included. */
 export function facesOfRoom(roomId: string, shapes: FloorMapShape[], planId: string | null): Face[] {
   const faces: Face[] = [];
   for (const wall of shapes) {
     if (wall.type !== 'wall' || (planId && wall.planId && wall.planId !== planId)) continue;
     const rooms = roomsBesideWall(wall, shapes, planId);
-    for (const side of WALL_SIDE_KEYS) if (rooms[side]?.id === roomId) faces.push({ wall, side });
+    for (const side of WALL_SIDE_KEYS) {
+      const parts = faceRooms(wall, side, shapes, planId);
+      if (parts.length > 1) {
+        if (parts.some((p) => p.room.id === roomId)) faces.push({ wall, side, roomId });
+      } else if (rooms[side]?.id === roomId) faces.push({ wall, side });
+    }
   }
   return faces;
 }
+
+const finishOf = (f: Face) => sideFinish(f.wall, f.side, f.roomId);
 
 const faceKey = (f: Face) => `${f.wall.id}:${f.side}`;
 
@@ -79,10 +87,7 @@ const lengthMM = (wall: FloorMapShape, worldToMm: (w: number) => number) => {
 };
 
 function setFace(face: Face, patch: Partial<WallSideFinish>): void {
-  const current = face.wall.sides?.[face.side] ?? {};
-  const next = { ...current, ...patch };
-  const empty = !next.color && !next.lower && !next.paint;
-  const sides = { ...face.wall.sides, [face.side]: empty ? undefined : next };
+  const sides = withSideFinish(face.wall, face.side, patch, face.roomId);
   const was = sidesPaintLine(face.wall.sides);
   const now = sidesPaintLine(sides);
   const treatmentColor = now ?? (face.wall.treatmentColor === was ? undefined : face.wall.treatmentColor);
@@ -92,6 +97,10 @@ function setFace(face: Face, patch: Partial<WallSideFinish>): void {
 interface WallOfferInput {
   wall: FloorMapShape;
   side: WallSideKey;
+  /** The room's part of a shared face; null on a face one room has. */
+  roomId?: string | null;
+  /** The panel's group the offer shows under (a shared face has one per room). */
+  anchorKey?: string;
   shapes: FloorMapShape[];
   planId: string | null;
   worldToMm: (w: number) => number;
@@ -105,24 +114,24 @@ interface WallOfferInput {
 /** After a face's paint changed: the room's other faces with a different paint. */
 export function wallPaintOffer(input: WallOfferInput): SiblingOffer | null {
   const { wall, side, shapes, planId } = input;
-  const room = roomsBesideWall(wall, shapes, planId)[side];
+  const room = input.roomId ? shapes.find((s) => s.id === input.roomId) : roomsBesideWall(wall, shapes, planId)[side];
   if (!room) return null;
-  const mine = wall.sides?.[side];
+  const mine = sideFinish(wall, side, input.roomId);
   const hex = mine?.color ?? null;
   const paint = mine?.paint ?? null;
   if (!hex && !paintLabel(paint)) return null;
   const targets = facesOfRoom(room.id, shapes, planId)
     .filter((f) => faceKey(f) !== `${wall.id}:${side}`)
-    .filter((f) => (f.wall.sides?.[f.side]?.color ?? null) !== hex || !samePaint(f.wall.sides?.[f.side]?.paint, paint))
+    .filter((f) => (finishOf(f)?.color ?? null) !== hex || !samePaint(finishOf(f)?.paint, paint))
     .map((f) => ({
       id: faceKey(f),
       label: input.faceName(faceCompass(f), lengthMM(f.wall, input.worldToMm)),
-      current: input.colourName(f.wall.sides?.[f.side]?.color, f.wall.sides?.[f.side]?.paint),
+      current: input.colourName(finishOf(f)?.color, finishOf(f)?.paint),
       apply: () => setFace(f, { color: hex, paint }),
     }));
   if (targets.length === 0) return null;
   return {
-    anchor: `paint:${side}`,
+    anchor: `paint:${input.anchorKey ?? side}`,
     questionKey: 'siblings.wallPaint',
     questionFallback: 'Samma färg på {{count}} till väggar i {{room}}?',
     values: { count: targets.length, room: room.name?.trim() || '' },
@@ -133,23 +142,23 @@ export function wallPaintOffer(input: WallOfferInput): SiblingOffer | null {
 /** After a face's lower band changed: the room's other faces with a different band. */
 export function wallBandOffer(input: WallOfferInput): SiblingOffer | null {
   const { wall, side, shapes, planId } = input;
-  const room = roomsBesideWall(wall, shapes, planId)[side];
+  const room = input.roomId ? shapes.find((s) => s.id === input.roomId) : roomsBesideWall(wall, shapes, planId)[side];
   if (!room) return null;
-  const lower = wall.sides?.[side]?.lower ?? null;
+  const lower = sideFinish(wall, side, input.roomId)?.lower ?? null;
   const same = (l: WallSideFinish['lower']) =>
     (l ?? null) === lower || (!!l && !!lower && l.material === lower.material && l.heightMM === lower.heightMM && (l.color ?? null) === (lower.color ?? null));
   const targets = facesOfRoom(room.id, shapes, planId)
     .filter((f) => faceKey(f) !== `${wall.id}:${side}`)
-    .filter((f) => !same(f.wall.sides?.[f.side]?.lower))
+    .filter((f) => !same(finishOf(f)?.lower))
     .map((f) => ({
       id: faceKey(f),
       label: input.faceName(faceCompass(f), lengthMM(f.wall, input.worldToMm)),
-      current: input.bandName(f.wall.sides?.[f.side]?.lower),
+      current: input.bandName(finishOf(f)?.lower),
       apply: () => setFace(f, { lower: lower ? { ...lower } : null }),
     }));
   if (targets.length === 0) return null;
   return {
-    anchor: `band:${side}`,
+    anchor: `band:${input.anchorKey ?? side}`,
     questionKey: lower ? 'siblings.wallBand' : 'siblings.wallBandOff',
     questionFallback: lower ? 'Samma nedre del på {{count}} till väggar i {{room}}?' : 'Ta bort nedre delen på {{count}} till väggar i {{room}}?',
     values: { count: targets.length, room: room.name?.trim() || '' },

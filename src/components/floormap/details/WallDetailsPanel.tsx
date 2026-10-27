@@ -17,7 +17,7 @@ import type { FloorMapShape, WallSideFinish } from '../types';
 import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
-import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, roomsBesideWall, sidesPaintLine } from '../editor/geometry/wallSides';
+import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish } from '../editor/geometry/wallSides';
 import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { MmField } from './ObjectDetailsPanel';
@@ -42,6 +42,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const { t } = useTranslation();
   const id = useEditorUiStore((s) => s.wallDetailsId);
   const viewedSide = useEditorUiStore((s) => s.wallDetailsSide);
+  const viewedRoomId = useEditorUiStore((s) => s.wallDetailsRoomId);
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const wall = id ? shapes.find((s) => s.id === id && s.type === 'wall') ?? null : null;
@@ -120,11 +121,9 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
     const m = l ? bandMaterial(l.material) : null;
     return m && l ? `${t(m.labelKey, m.fallback)} ${l.heightMM.toLocaleString('sv-SE')}` : t('siblings.noBand', 'målat hela vägen');
   };
-  const setSide = (side: WallSideKey, patch: Partial<WallSideFinish>, offerKind?: 'paint' | 'band') => {
-    const current = wall.sides?.[side] ?? {};
-    const next = { ...current, ...patch };
-    const empty = !next.color && !next.lower && !next.paint && !next.noSkirting;
-    const sides = { ...wall.sides, [side]: empty ? undefined : next };
+  /** A face's finish changed; on a face two rooms share, `roomId` is the room whose part it is. */
+  const setSide = (side: WallSideKey, patch: Partial<WallSideFinish>, offerKind?: 'paint' | 'band', roomId: string | null = null, key: string = side) => {
+    const sides = withSideFinish(wall, side, patch, roomId);
     // The wall's one-line colour code (plan label, worker view, 3D) follows the
     // sides' codes; a code typed there before the sides had any is left alone.
     const was = sidesPaintLine(wall.sides);
@@ -138,6 +137,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
     const input = {
       wall: fresh,
       side,
+      roomId,
+      anchorKey: key,
       shapes: store.shapes,
       planId: store.currentPlanId,
       worldToMm,
@@ -159,10 +160,18 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
     setOffer(wallHeightOffer({ wall: fresh, side, shapes: store.shapes, planId: store.currentPlanId, worldToMm, faceName }));
   };
 
-  const between = [roomName('front'), roomName('back')].filter(Boolean) as string[];
+  // A face two rooms share (the bar of a T) is a group per room, the one you look from first.
+  const faces = sideOrder.flatMap((side) => {
+    const parts = faceRooms(wall, side, shapes, planId);
+    if (parts.length < 2) return [{ side, key: side as string, room: rooms[side], roomId: null as string | null, first: true }];
+    const mine = viewedSide === side && viewedRoomId ? parts.filter((p) => p.room.id === viewedRoomId) : [];
+    return [...mine, ...parts.filter((p) => !mine.includes(p))].map((p, i) => ({ side, key: `${side}-${parts.indexOf(p) + 1}`, room: p.room as FloorMapShape | null, roomId: p.room.id as string | null, first: i === 0 }));
+  });
+  // Every room the wall faces, the parts of a shared face too ("mellan Badrum och WC").
+  const between = [...new Set(faces.map((f) => f.room?.name?.trim()).filter(Boolean))] as string[];
   const subtitle =
-    between.length === 2
-      ? t('wallDetails.between', 'mellan {{a}} och {{b}}', { a: between[0], b: between[1] })
+    between.length >= 2
+      ? t('wallDetails.between', 'mellan {{a}} och {{b}}', { a: between.slice(0, -1).join(', '), b: between[between.length - 1] })
       : between.length === 1
         ? t('wallDetails.towards', 'Mot {{room}}', { room: between[0] })
         : '';
@@ -233,12 +242,12 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
         </div>
 
         {/* A railing has no surfaces to paint or tile. */}
-        {wallKindOf(wall) !== 'railing' && wallKindOf(wall) !== 'boundary' && sideOrder.map((side) => {
-          const finish = wall.sides?.[side];
-          const inherited = !finish?.color ? rooms[side]?.wallSurfaceColor ?? null : null;
+        {wallKindOf(wall) !== 'railing' && wallKindOf(wall) !== 'boundary' && faces.map(({ side, key, room, roomId, first }) => {
+          const finish = sideFinish(wall, side, roomId);
+          const inherited = !finish?.color ? room?.wallSurfaceColor ?? null : null;
           const inheritedChip = wallPaintChip(inherited);
           const inheritedName = inherited
-            ? paintLabel(rooms[side]?.wallPaint) ?? (inheritedChip ? t(inheritedChip.labelKey, inheritedChip.fallback) : inherited)
+            ? paintLabel(room?.wallPaint) ?? (inheritedChip ? t(inheritedChip.labelKey, inheritedChip.fallback) : inherited)
             : null;
           const lower = finish?.lower ?? null;
           const preset = lower ? bandMaterial(lower.material) : null;
@@ -246,7 +255,9 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
           const bandChip = wallPaintChip(bandHex);
           const ownPaint = finish?.color || finish?.paint;
           // A side no room lies beside says so, and offers paint only when asked (Carl 11 okt: "vad är utsida?").
-          const outsideClosed = !rooms[side] && !ownPaint && !lower && !paintOutside.has(side);
+          const outsideClosed = !room && !ownPaint && !lower && !paintOutside.has(side);
+          const viewed = viewedSide === side && (!roomId || !viewedRoomId || roomId === viewedRoomId);
+          const title = roomId ? (room?.name?.trim() ? t('wallDetails.towards', 'Mot {{room}}', { room: room.name.trim() }) : t('wallDetails.towardsUnnamed', 'Mot rum utan namn')) : sideTitle(side);
           const paintValue = ownPaint
             ? colourName(finish?.color, finish?.paint)
             : inheritedName
@@ -266,12 +277,12 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
               : t('siblings.noBand', 'målat hela vägen');
           return (
             <RowGroup
-              key={side}
-              testId={`wall-side-${side}`}
+              key={key}
+              testId={`wall-side-${key}`}
               title={
                 <>
-                  {sideTitle(side)}
-                  {viewedSide === side && (
+                  {title}
+                  {viewed && (
                     <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-medium normal-case tracking-normal text-amber-800" data-testid="wall-side-viewed">
                       {t('wallDetails.viewedSide', 'den du ser')}
                     </span>
@@ -280,7 +291,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
               }
             >
               {outsideClosed ? (
-                <div className="px-4 py-2.5" data-testid={`wall-side-${side}-outside`}>
+                <div className="px-4 py-2.5" data-testid={`wall-side-${key}-outside`}>
                   <p className="text-xs text-gray-500">
                     {t('wallDetails.outsideHint', 'Hör inte till något rum: en yttervägg, ett trapphus eller grannen. Sidan får ingen färg av något rum.')}
                   </p>
@@ -289,7 +300,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                       type="button"
                       className="mt-1.5 text-xs text-gray-600 underline hover:text-gray-900"
                       onClick={() => setPaintOutside((prev) => new Set(prev).add(side))}
-                      data-testid={`wall-side-${side}-paint-anyway`}
+                      data-testid={`wall-side-${key}-paint-anyway`}
                     >
                       {t('wallDetails.paintAnyway', 'Måla den ändå (balkong, förråd)')}
                     </button>
@@ -298,45 +309,45 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
               ) : (
                 <>
               <Row
-                id={`wall-${side}-paint`}
+                id={`wall-${key}-paint`}
                 label={lower ? t('wallDetails.paintAbove', 'Färg ovanför') : t('wallDetails.paint', 'Färg')}
                 value={paintValue}
                 unset={!ownPaint}
                 swatch={finish?.color ?? inherited ?? null}
-                open={openId === `wall-${side}-paint`}
+                open={openId === `wall-${key}-paint`}
                 onToggle={toggle}
               >
                 <PaintPicker
                   hex={finish?.color}
                   spec={finish?.paint}
                   inheritedHex={inherited}
-                  onHex={(hex) => setSide(side, { color: hex }, 'paint')}
-                  onSpec={(paint) => setSide(side, { paint }, 'paint')}
-                  onPaint={(hex, paint) => setSide(side, { color: hex, paint }, 'paint')}
+                  onHex={(hex) => setSide(side, { color: hex }, 'paint', roomId, key)}
+                  onSpec={(paint) => setSide(side, { paint }, 'paint', roomId, key)}
+                  onPaint={(hex, paint) => setSide(side, { color: hex, paint }, 'paint', roomId, key)}
                   disabled={disabled}
-                  testPrefix={`wall-${side}-paint`}
+                  testPrefix={`wall-${key}-paint`}
                   expanded
                 />
-                {offer?.anchor === `paint:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
+                {offer?.anchor === `paint:${key}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
               </Row>
               <Row
-                id={`wall-${side}-band`}
+                id={`wall-${key}-band`}
                 label={t('wallDetails.lowerBand', 'Nedre del')}
                 value={bandValue}
                 unset={!lower}
                 swatch={bandHex}
-                open={openId === `wall-${side}-band`}
+                open={openId === `wall-${key}-band`}
                 onToggle={toggle}
               >
                 <div className="flex gap-2">
                   <select
                     value={lower?.material ?? ''}
                     disabled={disabled}
-                    data-testid={`wall-${side}-band`}
+                    data-testid={`wall-${key}-band`}
                     onKeyDown={(e) => e.stopPropagation()}
                     onChange={(e) => {
                       const m = bandMaterial(e.target.value);
-                      setSide(side, { lower: m ? { material: m.value, heightMM: lower?.heightMM ?? m.heightMM, color: lower?.color ?? null } : null }, 'band');
+                      setSide(side, { lower: m ? { material: m.value, heightMM: lower?.heightMM ?? m.heightMM, color: lower?.color ?? null } : null }, 'band', roomId, key);
                     }}
                     className="h-9 min-w-0 flex-1 rounded-md border bg-white px-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:bg-gray-50"
                   >
@@ -354,8 +365,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                         value={lower.heightMM}
                         min={100}
                         disabled={disabled}
-                        testId={`wall-${side}-band-height`}
-                        onCommit={(mm) => setSide(side, { lower: { ...lower, heightMM: mm } }, 'band')}
+                        testId={`wall-${key}-band-height`}
+                        onCommit={(mm) => setSide(side, { lower: { ...lower, heightMM: mm } }, 'band', roomId, key)}
                       />
                     </div>
                   )}
@@ -365,24 +376,24 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
                     <p className="mb-1.5 text-[11px] text-gray-500">
                       {t('wallDetails.bandColor', '{{material}}, kulör', { material: t(preset.labelKey, preset.fallback) })}
                     </p>
-                    <Chips value={lower.color ?? preset.color} onPick={(hex) => setSide(side, { lower: { ...lower, color: hex } }, 'band')} disabled={disabled} testPrefix={`wall-${side}-band-color`} />
+                    <Chips value={lower.color ?? preset.color} onPick={(hex) => setSide(side, { lower: { ...lower, color: hex } }, 'band', roomId, key)} disabled={disabled} testPrefix={`wall-${key}-band-color`} />
                   </div>
                 )}
-                {offer?.anchor === `band:${side}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
+                {offer?.anchor === `band:${key}` && <SiblingOfferBar key={offer.questionKey + offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
               </Row>
                 </>
               )}
-              {/* Also on a face the plan reads as another room's: the skirting is found by the room's own outline. */}
-              <WallSkirtingRow
+              {/* Also on a face the plan reads as another room's: the skirting is found by the room's own outline. Once per face. */}
+              {first && <WallSkirtingRow
                 wall={wall}
                 side={side}
-                room={rooms[side]}
+                room={room}
                 shapes={shapes}
                 disabled={disabled}
-                open={openId === `wall-${side}-skirting`}
+                open={openId === `wall-${key}-skirting`}
                 onToggle={toggle}
                 onNoSkirting={(none) => setSide(side, { noSkirting: none || undefined })}
-              />
+              />}
             </RowGroup>
           );
         })}

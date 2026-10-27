@@ -96,6 +96,8 @@ interface EditorUiState {
   wallDetailsId: string | null;
   /** The face the wall view was looking at when it opened Väggdetaljer: listed first, marked. */
   wallDetailsSide: 'front' | 'back' | null;
+  /** The room the wall view looks from: on a face two rooms share, its part comes first. */
+  wallDetailsRoomId: string | null;
   /** The corner whose grip was clicked on the plan: Väggdetaljer opens "Rundat hörn" with it picked (`at` = when). */
   wallDetailsCorner: { end: 'start' | 'end'; at: number } | null;
   /** Room whose Golvdetaljer panel is open (dblclick on a room). */
@@ -195,7 +197,7 @@ interface EditorUiState {
   setObjectDetailsId: (id: string | null) => void;
   setLinkingSwitchId: (id: string | null) => void;
   setLinkingLightId: (id: string | null) => void;
-  setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null) => void;
+  setWallDetailsId: (id: string | null, side?: 'front' | 'back' | null, roomId?: string | null) => void;
   /** Väggdetaljer for `id` with "Rundat hörn" open on that end's corner. */
   openWallCorner: (id: string, end: 'start' | 'end') => void;
   setRoomPanelId: (id: string | null, zoneId?: string | null, row?: string | null) => void;
@@ -262,7 +264,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   linkingSwitchId: null,
   linkingLightId: null,
   wallDetailsId: null,
-  wallDetailsSide: null,
+  wallDetailsSide: null, wallDetailsRoomId: null,
   wallDetailsCorner: null,
   roomPanelId: null,
   openingDetailsId: null,
@@ -316,14 +318,14 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null, linkingSwitchId: s.linkingSwitchId === id ? id : null, linkingLightId: s.linkingLightId === id ? id : null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId, linkingSwitchId: null, linkingLightId: null })),
   setLinkingSwitchId: (id) => set({ linkingSwitchId: id, linkingLightId: null }),
   setLinkingLightId: (id) => set({ linkingLightId: id, linkingSwitchId: null }),
-  setWallDetailsId: (id, side = null) =>
+  setWallDetailsId: (id, side = null, roomId = null) =>
     set((s) =>
       id
-        ? { wallDetailsId: id, wallDetailsSide: side, wallDetailsCorner: null, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }
-        : { wallDetailsId: null, wallDetailsSide: null, wallDetailsCorner: null, objectDetailsId: s.objectDetailsId }
+        ? { wallDetailsId: id, wallDetailsSide: side, wallDetailsRoomId: roomId, wallDetailsCorner: null, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }
+        : { wallDetailsId: null, wallDetailsSide: null, wallDetailsRoomId: null, wallDetailsCorner: null, objectDetailsId: s.objectDetailsId }
     ),
   openWallCorner: (id, end) =>
-    set({ wallDetailsId: id, wallDetailsSide: null, wallDetailsCorner: { end, at: Date.now() }, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }),
+    set({ wallDetailsId: id, wallDetailsSide: null, wallDetailsRoomId: null, wallDetailsCorner: { end, at: Date.now() }, objectDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null }),
   setRoomPanelId: (id, zoneId = null, row = null) =>
     set(
       id
@@ -333,13 +335,13 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setMultiDetailsOpen: (open) =>
     set(
       open
-        ? { multiDetailsOpen: true, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, worktopDetailsIds: null }
+        ? { multiDetailsOpen: true, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, wallDetailsRoomId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, worktopDetailsIds: null }
         : { multiDetailsOpen: false }
     ),
   setWorktopDetailsIds: (ids) =>
     set(
       ids?.length
-        ? { worktopDetailsIds: ids, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, multiDetailsOpen: false }
+        ? { worktopDetailsIds: ids, objectDetailsId: null, wallDetailsId: null, wallDetailsSide: null, wallDetailsRoomId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, multiDetailsOpen: false }
         : { worktopDetailsIds: null }
     ),
   setOpeningDetailsId: (id) =>
@@ -373,7 +375,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setElevationRequest: (r) =>
     set(
       r
-        ? { elevationRequest: r, wallDetailsId: null, wallDetailsSide: null, objectDetailsId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, worktopDetailsIds: null }
+        ? { elevationRequest: r, wallDetailsId: null, wallDetailsSide: null, wallDetailsRoomId: null, objectDetailsId: null, roomPanelId: null, roomPanelZoneId: null, openingDetailsId: null, worktopDetailsIds: null }
         : { elevationRequest: r }
     ),
 }));

@@ -19,7 +19,7 @@ import { codeKey, CODE_FALLBACK } from '../../objectLibrary/grammar/objectStyle'
 import { keepsDoors } from '../objects/cabinetDefaults';
 import { hostCutouts } from '../objects/objectHost';
 import { worktopOf, worktopRect, worktopRuns, type WallUnit } from '../../elevation/worktops';
-import { bandMaterial, wallSideOf } from '../geometry/wallSides';
+import { bandMaterial, sideFinish, wallSideOf } from '../geometry/wallSides';
 import { isBoundary } from '../../utils/wallKind';
 import { wallFacing, type Compass } from '@/lib/vectorPlan/viewWalls';
 import { INK, PEN, compose, hidden, itemsBounds, lineSegs, rectSegs, scaleBy, stroke, svgPathSegs, transformSegs, translate, type Box, type DItem } from './drawing';
@@ -97,7 +97,7 @@ export function buildWallViews({ room, shapes, pxPerMm: ppm, scale, t }: WallVie
 
     // The lower band on the room's face of the wall: kakel to 2 050, painted above.
     const inside = insideNear(page, roomPtsW, 100 * ppm);
-    const lower = wall ? wall.sides?.[wallSideOf(wall, inside)]?.lower : null;
+    const lower = wall ? sideFinish(wall, wallSideOf(wall, inside), room.id)?.lower : null;
     if (lower && lower.heightMM > 0) {
       const y = H - Math.min(lower.heightMM, H);
       items.push(stroke(lineSegs(0, y, L, y), 'hair'));

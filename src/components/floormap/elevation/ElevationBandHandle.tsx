@@ -12,7 +12,7 @@ import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { beginGesture, endGesture } from '../editor/core/executor';
-import type { WallSideKey } from '../editor/geometry/wallSides';
+import { partRoomId, sideFinish, withSideFinish, type WallSideKey } from '../editor/geometry/wallSides';
 
 const STEP_MM = 50;
 const CATCH_MM = 40;
@@ -22,6 +22,8 @@ const MIN_MM = 100;
 interface Props {
   wallId: string;
   side: WallSideKey;
+  /** The room the view looks from: on a face two rooms share, its part's band is the one dragged. */
+  roomId?: string | null;
   /** Left x and width (px) of the wall face in the view. */
   x: number;
   width: number;
@@ -35,7 +37,7 @@ interface Props {
   onDblClick?: () => void;
 }
 
-export function ElevationBandHandle({ wallId, side, x, width, topY, floorY, scale, wallHeightMM, onDblClick }: Props) {
+export function ElevationBandHandle({ wallId, side, roomId, x, width, topY, floorY, scale, wallHeightMM, onDblClick }: Props) {
   const [label, setLabel] = useState<{ text: string; y: number } | null>(null);
   const [hover, setHover] = useState(false);
 
@@ -53,13 +55,12 @@ export function ElevationBandHandle({ wallId, side, x, width, topY, floorY, scal
       const free = ev.metaKey || ev.ctrlKey;
       const stop = STOPS.find((s) => Math.abs(s - raw) <= CATCH_MM);
       const mm = Math.round(Math.max(MIN_MM, Math.min(wallHeightMM, free ? raw : stop ?? Math.round(raw / STEP_MM) * STEP_MM)));
-      const wall = useFloorMapStore.getState().shapes.find((s) => s.id === wallId) as FloorMapShape | undefined;
-      const current = wall?.sides?.[side];
+      const { shapes, currentPlanId } = useFloorMapStore.getState();
+      const wall = shapes.find((s) => s.id === wallId) as FloorMapShape | undefined;
+      const part = wall ? partRoomId(wall, side, roomId, shapes, currentPlanId) : null;
+      const current = wall ? sideFinish(wall, side, part) : undefined;
       if (!wall || !current?.lower || current.lower.heightMM === mm) return;
-      execute('shape.update', {
-        id: wallId,
-        updates: { sides: { ...wall.sides, [side]: { ...current, lower: { ...current.lower, heightMM: mm } } } },
-      });
+      execute('shape.update', { id: wallId, updates: { sides: withSideFinish(wall, side, { lower: { ...current.lower, heightMM: mm } }, part) } });
       setLabel({ text: `${mm.toLocaleString('sv-SE')} mm`, y: floorY - mm * scale });
     };
     const onUp = () => {

@@ -1,0 +1,54 @@
+/**
+ * A face two rooms share (the bar of a T, Carl 27 okt): a band per room. The long wall between the
+ * corridor and the bath, with a wall standing on its bath side splitting bath from WC.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { useFloorMapStore } from '@/components/floormap/store';
+import { faceRooms, sideFinish, sidesPaintLine, withSideFinish } from '@/components/floormap/editor/geometry/wallSides';
+import type { FloorMapShape } from '@/components/floormap/types';
+
+const K = 0.1;
+useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: K } });
+
+const wall = (id: string, x1: number, y1: number, x2: number, y2: number) =>
+  ({ id, type: 'wall', planId: 'p', thicknessMM: 100, heightMM: 2400, coordinates: { x1: x1 * K, y1: y1 * K, x2: x2 * K, y2: y2 * K } }) as unknown as FloorMapShape;
+const room = (id: string, name: string, pts: [number, number][]) =>
+  ({ id, type: 'room', planId: 'p', name, coordinates: { points: pts.map(([x, y]) => ({ x: x * K, y: y * K })) } }) as unknown as FloorMapShape;
+
+// The bar runs along y = 0 from x 0 to 4000; front (normal -uy, ux = (0, 1)) is y > 0.
+const bar = wall('bar', 0, 0, 4000, 0);
+const stem = wall('stem', 2500, 0, 2500, 2000);
+const bath = room('bath', 'Badrum', [[50, 50], [2450, 50], [2450, 2000], [50, 2000]]);
+const wc = room('wc', 'WC', [[2550, 50], [3950, 50], [3950, 2000], [2550, 2000]]);
+const hall = room('hall', 'Korridor', [[0, -50], [4000, -50], [4000, -1500], [0, -1500]]);
+const shapes = [bar, stem, bath, wc, hall];
+
+test('the bar of a T has a part per room on the side the stem stands on, one on the other', () => {
+  const front = faceRooms(bar, 'front', shapes, 'p');
+  assert.deepEqual(front.map((f) => f.room.id), ['bath', 'wc']);
+  assert.ok(Math.abs(front[0].to - 0.625) < 0.03, 'bath ends at the stem');
+  assert.deepEqual(faceRooms(bar, 'back', shapes, 'p').map((f) => f.room.id), ['hall']);
+});
+
+test('tile to 2 050 in the bath only: the WC keeps the face\'s paint, the corridor side is untouched', () => {
+  const painted = { ...bar, sides: withSideFinish(bar, 'front', { color: '#ffffff' }) } as FloorMapShape;
+  const tiled = { ...painted, sides: withSideFinish(painted, 'front', { lower: { material: 'tile', heightMM: 2050 } }, 'bath') } as FloorMapShape;
+  assert.equal(sideFinish(tiled, 'front', 'bath')?.lower?.heightMM, 2050);
+  assert.equal(sideFinish(tiled, 'front', 'bath')?.color, '#ffffff', 'the room starts from the face\'s finish');
+  assert.equal(sideFinish(tiled, 'front', 'wc')?.lower, undefined);
+  assert.equal(sideFinish(tiled, 'front', 'wc')?.color, '#ffffff');
+  assert.equal(sideFinish(tiled, 'front')?.byRoom, undefined, 'the face read whole has no parts in it');
+  assert.equal(tiled.sides?.back, undefined);
+});
+
+test('taking the room\'s band away again leaves no empty part behind', () => {
+  const tiled = { ...bar, sides: withSideFinish(bar, 'front', { lower: { material: 'tile', heightMM: 2050 } }, 'bath') } as FloorMapShape;
+  const plain = { ...tiled, sides: withSideFinish(tiled, 'front', { lower: null }, 'bath') } as FloorMapShape;
+  assert.equal(plain.sides?.front, undefined);
+});
+
+test('a paint code given to one room\'s part is in the wall\'s colour line', () => {
+  const sides = withSideFinish(bar, 'front', { paint: { system: 'ncs', code: 'S 0502-Y' } as never }, 'wc');
+  assert.ok(sidesPaintLine(sides)?.includes('0502'));
+});

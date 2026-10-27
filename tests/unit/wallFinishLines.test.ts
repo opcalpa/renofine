@@ -61,3 +61,17 @@ test('the words come from the locale: the material and the joins are keys, not S
   wallFinishLines(finishes, 'bad', keys, 'en');
   assert.deepEqual(seen.sort(), ['workerWalls.band', 'workerWalls.material.tile', 'workerWalls.paintAbove', 'workerWalls.toward']);
 });
+
+test('a face two rooms share: the room with its own band gets it, the other keeps the face\'s', () => {
+  // The bath's side is the bar of a T: bath to x 150, WC beyond. Tiles only in the bath.
+  const split = [
+    { id: 's-bad', roomId: 'bad', name: 'Badrum', points: [{ x: 0, y: 5 }, { x: 145, y: 5 }, { x: 145, y: 200 }, { x: 0, y: 200 }] },
+    { id: 's-wc', roomId: 'wc', name: 'WC', points: [{ x: 155, y: 5 }, { x: 300, y: 5 }, { x: 300, y: 200 }, { x: 155, y: 200 }] },
+    rooms[1],
+  ];
+  const sides = { front: { paint: { code: 'NCS S 0502-Y' }, byRoom: { 's-bad': { lower: { material: 'tile', heightMM: 2050 } } } } };
+  const finishes = extractWallSideFinishes([row(sides)], split, ['bad', 'wc', 'kok']);
+  assert.deepEqual(wallFinishLines(finishes, 'bad', t, 'sv-SE').map(plain), ['Vägg mot Kök: kakel till 2 050 mm']);
+  assert.ok(!finishes.some((f) => f.roomId === 'bad' && f.paint), 'the bath has its own, not the face\'s paint too');
+  assert.deepEqual(wallFinishLines(finishes, 'wc', t, 'sv-SE').map(plain), ['Vägg mot Kök: målat NCS S 0502-Y']);
+});

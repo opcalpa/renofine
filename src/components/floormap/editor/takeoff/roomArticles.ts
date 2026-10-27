@@ -16,6 +16,7 @@ import type { FloorMapShape, WallSideFinish } from '../../types';
 import type { PriceKind, PriceUnit } from '@/lib/priceListCore';
 import type { RoomTakeoff } from './roomTakeoff';
 import type { WorktopTakeoff } from './worktopTakeoff';
+import { sideFinish } from '../geometry/wallSides';
 
 export interface ArticleWant {
   kind: PriceKind;
@@ -44,7 +45,8 @@ export function roomArticleWants(takeoff: RoomTakeoff, shapes: FloorMapShape[], 
   let paint = 0;
   const bands = new Map<string, { nameKey: string; name: string; sqm: number }>();
   for (const face of takeoff.faces) {
-    const lower = walls.get(face.wallId)?.sides?.[face.side]?.lower;
+    const wall = walls.get(face.wallId);
+    const lower = wall ? sideFinish(wall, face.side, takeoff.roomId)?.lower : undefined;
     const share = lower && face.heightMm > 0 ? Math.min(1, Math.max(0, lower.heightMM / face.heightMm)) : 0;
     const bandSqm = face.netSqm * share;
     paint += face.netSqm - bandSqm;

@@ -132,7 +132,15 @@ export interface WallSideFinish {
   } | null;
   /** No skirting along this face (behind a cabinet run, a sliding wardrobe): the room's skirting stops here. */
   noSkirting?: boolean;
+  /**
+   * A face two rooms share (the bar of a T, Carl 27 okt): a room given its own finish here keeps it
+   * on its part of the face, by the room shape's id. A room without one has the face's own.
+   */
+  byRoom?: Record<string, RoomFaceFinish>;
 }
+
+/** One room's finish on its part of a shared face: paint and band, as a whole face has. */
+export type RoomFaceFinish = Pick<WallSideFinish, 'color' | 'paint' | 'lower'>;
 
 /** The floor's fate in the renovation, as an architect's flooring plan states it. */
 export type FloorState = 'keep' | 'refinish' | 'new' | 'newMatching';

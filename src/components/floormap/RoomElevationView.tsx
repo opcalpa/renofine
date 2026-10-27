@@ -67,6 +67,7 @@ import { OpeningDetailsPanel } from './details/OpeningDetailsPanel';
 import { MultiDetailsPanel } from './details/MultiDetailsPanel';
 import { ElevationOpeningHandles } from './elevation/ElevationOpeningHandles';
 import { ElevationBandHandle } from './elevation/ElevationBandHandle';
+import { wallJointsInView } from './elevation/wallJoints';
 import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -81,7 +82,7 @@ import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
 import { ElevationEndPanels } from './elevation/ElevationEndPanels';
 import { WallDetailsPanel } from './details/WallDetailsPanel';
-import { bandMaterial, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
+import { bandMaterial, sideFinish, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { WorktopDetailsPanel } from './details/WorktopDetailsPanel';
 import { saveShapesForPlan } from './utils/plans';
@@ -921,7 +922,12 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     if (!wall || !currentSegment || roomPts.length < 3) return 'front';
     return wallSideOf(wall, insideNear(currentSegment.edge, roomPts, 100 * pixelsPerMm));
   }, [currentSegment, room, pixelsPerMm]);
-  const viewedFinish = currentSegment?.wall?.sides?.[viewedSide];
+  const wallJoints = useMemo(
+    () => (currentSegment?.wall ? wallJointsInView(shapes, segmentWallIds, viewedSide, currentSegment.edge, pixelsPerMm, currentSegment.lengthMM) : []),
+    [shapes, segmentWallIds, viewedSide, currentSegment, pixelsPerMm]
+  );
+  // A face two rooms share: the part towards this room, with the room's own finish if it has one.
+  const viewedFinish = currentSegment?.wall ? sideFinish(currentSegment.wall, viewedSide, room?.id) : undefined;
   const [elevationImportOpen, setElevationImportOpen] = useState(false);
   const pendingWallImport = useEditorUiStore((s) => s.pendingWallImport);
   const objectDetailsOpenId = useEditorUiStore((s) => s.objectDetailsId);
@@ -956,7 +962,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentSegment?.wall?.id, elevationImportOpen]);
   const openWallDetails = () => {
-    if (currentSegment?.wall) useEditorUiStore.getState().setWallDetailsId(currentSegment.wall.id, viewedSide);
+    if (currentSegment?.wall) useEditorUiStore.getState().setWallDetailsId(currentSegment.wall.id, viewedSide, room?.id ?? null);
   };
   const viewedBand = viewedFinish?.lower ?? null;
   const viewedBandPreset = viewedBand ? bandMaterial(viewedBand.material) : null;
@@ -2660,6 +2666,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                   <ElevationBandHandle
                     wallId={currentSegment.wall.id}
                     side={viewedSide}
+                    roomId={room?.id}
                     x={visualization.wallX}
                     width={visualization.wallWidth}
                     topY={visualization.wallY + visualization.wallHeight - Math.min(viewedBand.heightMM, visualization.wallHeightMM) * visualization.effectiveScale}
@@ -2669,6 +2676,21 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     onDblClick={openWallDetails}
                   />
                 )}
+
+                {/* A wall standing against this face, cut: its two faces up to its height (Cowork F607). */}
+                {visualization.hasWall &&
+                  wallJoints.map((j) => {
+                    const sc = visualization.effectiveScale;
+                    const floor = visualization.wallY + visualization.wallHeight;
+                    const top = floor - Math.min(j.heightMM, visualization.wallHeightMM) * sc;
+                    const x0 = visualization.wallX + j.fromMm * sc, x1 = visualization.wallX + j.toMm * sc;
+                    return (
+                      <Group key={`joint-${j.wallId}`} name="elevation-wall-joint" listening={false}>
+                        <Rect x={x0} y={top} width={x1 - x0} height={floor - top} fill="#e5e7eb" opacity={0.85} />
+                        <Line points={[x0, floor, x0, top, x1, top, x1, floor]} stroke="#374151" strokeWidth={1} />
+                      </Group>
+                    );
+                  })}
 
                 {/* The room's skirting along the floor: the same runs the takeoff counts and 3D builds. */}
                 {visualization.hasWall && room && currentSegment.wall && (

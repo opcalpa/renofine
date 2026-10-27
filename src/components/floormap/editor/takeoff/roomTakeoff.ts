@@ -78,6 +78,8 @@ export interface DemolitionTakeoff {
 }
 
 export interface RoomTakeoff {
+  /** The room shape's id: on a face two rooms share, its own finish is read by it. */
+  roomId?: string;
   floorSqm: number;
   /** Zones lying in this room (also those drawn in a neighbour and running on into it), m² inside this room. */
   zones: ZoneTakeoff[];
@@ -324,6 +326,7 @@ export function roomTakeoff(room: FloorMapShape, shapes: FloorMapShape[], defaul
     Math.round(faces.reduce((s, f) => s + f[key], 0) * 100) / 100;
 
   return {
+    roomId: room.id,
     floorSqm,
     zones,
     floorOwnSqm: Math.max(0, Math.round((floorSqm - zones.reduce((s, z) => s + z.sqm, 0)) * 100) / 100),
