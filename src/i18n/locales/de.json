@@ -4239,6 +4239,7 @@
     "identity": "Eigenschaften",
     "unnamed": "Unbenannter Raum",
     "ceilingHeightShort": "H",
+    "ceilingFromWalls": "Wird von den Wänden gelesen. Ändere die Wandhöhe in der Zeichnung.",
     "kopplingar": "Verbindungen",
     "tasks": "Aufgaben",
     "purchases": "Einkäufe",

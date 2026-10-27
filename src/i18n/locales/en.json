@@ -1506,6 +1506,7 @@
     "identity": "Properties",
     "unnamed": "Unnamed room",
     "ceilingHeightShort": "h",
+    "ceilingFromWalls": "Read from the walls. Change the wall's height in the drawing.",
     "kopplingar": "Connections",
     "tasks": "Tasks",
     "purchases": "Purchases",

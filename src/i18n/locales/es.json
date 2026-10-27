@@ -4239,6 +4239,7 @@
     "identity": "Propiedades",
     "unnamed": "Habitación sin nombre",
     "ceilingHeightShort": "h",
+    "ceilingFromWalls": "Se lee de las paredes. Cambia la altura de la pared en el dibujo.",
     "kopplingar": "Conexiones",
     "tasks": "Tareas",
     "purchases": "Compras",

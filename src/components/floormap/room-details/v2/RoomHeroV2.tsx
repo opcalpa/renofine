@@ -14,6 +14,7 @@ import { getRoomTypeIcon } from "../../rooms-list-v2/roomTypeIcons";
 import { useRoomCoverPhotos } from "../../rooms-list-v2/useRoomCoverPhotos";
 import { useMemo } from "react";
 import type { RoomFormData, Room } from "../types";
+import { roomCeiling } from "../../editor/sync/drawnMeasures";
 
 interface RoomHeroV2Props {
   room: Room | null;
@@ -140,7 +141,8 @@ export function RoomHeroV2({
 
   const points = room?.floor_plan_position?.points;
   const hasShape = !!(points && points.length > 0);
-  const heightMm = formData.ceiling_height_mm ?? 2400;
+  const ceiling = roomCeiling(room?.dimensions, formData.ceiling_height_mm);
+  const heightMm = ceiling.mm;
   const area = formData.area_sqm ?? areaSqm;
   const perimeter = perimeterMm;
   const volume = area ? area * (heightMm / 1000) : null;
@@ -316,6 +318,12 @@ export function RoomHeroV2({
           </div>
         ))}
       </div>
+      {ceiling.fromWalls && (
+        <p className="mt-2 text-[11px]" style={{ color: "var(--rf-fg-muted)" }} data-testid="room-ceiling-from-walls">
+          {t("rooms.ceilingHeight", "Takhöjd").replace(/\s*\([^)]*\)\s*$/, "")}:{" "}
+          {t("rooms.ceilingFromWalls", "Läses från väggarna. Ändra höjden på väggen i ritningen.")}
+        </p>
+      )}
     </div>
   );
 }

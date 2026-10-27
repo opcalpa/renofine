@@ -32,3 +32,20 @@ export function withoutDrawnMeasures(dimensions: Dimensions | null | undefined):
   delete next.drawn_perimeter_mm;
   return next;
 }
+
+/**
+ * The room's ceiling height, one truth (beslut 27 okt § 9c): while a drawing backs the row
+ * (it wrote the area) the walls' height is the ceiling, read-only in the room form; otherwise
+ * the height typed on the row. The plan's panel and the room form never show two numbers.
+ */
+export function roomCeiling(
+  dimensions: Dimensions | null | undefined,
+  typedMm: number | null | undefined,
+  fallbackMm = 2400
+): { mm: number; fromWalls: boolean } {
+  const walls = dimensions?.drawn_ceiling_mm;
+  if (typeof dimensions?.drawn_area_sqm === 'number' && typeof walls === 'number' && walls > 0) {
+    return { mm: walls, fromWalls: true };
+  }
+  return { mm: typedMm || fallbackMm, fromWalls: false };
+}

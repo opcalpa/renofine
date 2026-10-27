@@ -66,6 +66,7 @@ export function IdentitySection({
   updateFormData,
   areaSqm,
   perimeterMm,
+  ceilingFromWallsMm,
   createdAt,
 }: IdentitySectionProps) {
   const { t } = useTranslation();
@@ -88,7 +89,7 @@ export function IdentitySection({
   };
 
   // Computed wall area for display
-  const ceilingHeightM = formData.ceiling_height_mm / 1000;
+  const ceilingHeightM = (ceilingFromWallsMm ?? formData.ceiling_height_mm) / 1000;
   const wallArea = perimeterMm ? (perimeterMm / 1000) * ceilingHeightM : null;
   const paintableWallArea = wallArea && formData.non_paintable_area_sqm
     ? Math.max(0, wallArea - formData.non_paintable_area_sqm)
@@ -138,16 +139,30 @@ export function IdentitySection({
             min={0.1}
             onChange={(m) => handleDepthChange(m != null ? Math.round(m * 1000) : undefined)}
           />
-          {/* Takhöjd */}
-          <DimRow
-            label={t('identitySection.ceilingHeight', 'Takhöjd')}
-            unit="m"
-            value={formData.ceiling_height_mm / 1000}
-            step={0.01}
-            min={1}
-            max={10}
-            onChange={(m) => updateFormData({ ceiling_height_mm: m != null ? Math.round(m * 1000) : 2400 })}
-          />
+          {/* Takhöjd: a drawn room's is its walls' height, read here and changed on the wall */}
+          {ceilingFromWallsMm != null ? (
+            <div>
+              <DimRow
+                label={t('identitySection.ceilingHeight', 'Takhöjd')}
+                unit="m"
+                value={ceilingHeightM}
+                readOnly
+              />
+              <p className="pb-1.5 text-[11px] text-muted-foreground">
+                {t('rooms.ceilingFromWalls', 'Läses från väggarna. Ändra höjden på väggen i ritningen.')}
+              </p>
+            </div>
+          ) : (
+            <DimRow
+              label={t('identitySection.ceilingHeight', 'Takhöjd')}
+              unit="m"
+              value={formData.ceiling_height_mm / 1000}
+              step={0.01}
+              min={1}
+              max={10}
+              onChange={(m) => updateFormData({ ceiling_height_mm: m != null ? Math.round(m * 1000) : 2400 })}
+            />
+          )}
           {/* Yta */}
           <DimRow
             label={t('rooms.area', 'Yta')}
