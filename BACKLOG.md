@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: fable-beslut-bygge-2026-10-27
-status: todo
+status: done
 priority: P1
 tags: [kvalitet, floorplanner, ekonomi, demo, mobil, pelare-basal, fable-beslut, carl-ok-vantar]
 created: 2026-10-27
@@ -49,7 +49,7 @@ balkong (`wallGraph.roomFaces`, unit rött utan) · 8 de 14 tysta knapparna via 
 utan konto, rättat) · 10 chip = sparat · 11 Avstånd "450 mm till Diskmaskin · 0 mm till väggen" · 12 takhöjden: ritat rum visar
 väggarnas höjd i rumsformuläret (`roomCeiling`, unit) · 13 demots fyra uttag på 1 100 (migration `20261028020000`, applicerad,
 4/4 verifierade i databasen) · 14 mängdraden för hemägaren · 15 Filers tomläge i demot · 16 fanns redan (hjulraden i
-kortkommandona). Kvar i natt: 6, 7, 9 (agent med ekonomi och hemägarens brickor). Inte gjort: översiktens rumslista
+kortkommandona). 6, 7, 9 byggda samma natt (Att godkänna/Att betala, seedens moms, fem ekonomiord; migration `20261028010000`). Ute c89c3688, CF grön. Inte gjort: översiktens rumslista
 (`PlanningRoomList`) redigerar fortfarande takhöjdskolumnen för ritade rum.
 👤 Ritningen hittas med ett klick, Esc gör samma sak överallt, duschglaset delar inte badrummet, och hemägaren ser
 fakturan som förfaller om 13 dagar på översikten i stället för en tom sida.
