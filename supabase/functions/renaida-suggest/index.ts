@@ -26,6 +26,16 @@ const RATE_LIMIT_SCOPE = "renaida-suggest";
 // per-user bucket). Both tiers are therefore IP-keyed and equal.
 const RATE_LIMIT_TIERS = { anon: 40, authenticated: 40 };
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  sv: "Swedish", en: "English", de: "German", fr: "French", es: "Spanish", pl: "Polish", uk: "Ukrainian",
+};
+
+const EXAMPLES: Record<string, string> = {
+  sv: "golvvärme, handdukstork, duschnisch, spotlights, köksö, diskmaskin",
+  en: "underfloor heating, heated towel rail, shower niche, spotlights, kitchen island, dishwasher",
+  de: "Fußbodenheizung, Handtuchheizkörper, Duschnische, Spots, Kochinsel, Geschirrspüler",
+};
+
 const VALID_WORK_TYPES = [
   "rivning", "el", "vvs", "kakel", "snickeri", "malning",
   "golv", "kok", "badrum", "fonster_dorrar", "fasad",
@@ -76,7 +86,10 @@ serve(async (req) => {
     const roleLine =
       userType === "contractor"
         ? "The user is a building professional creating a project for a client. Prefer add-ons a PRO quotes but clients forget: site setup/establishment, demolition & waste removal, scaffolding, construction cleaning, protective covering — plus tasteful trade extras. Map overhead items to the 'annat' work type."
-        : "The user is a homeowner planning their own renovation. Prefer tasteful comfort/finish extras (underfloor heating, heated towel rail, shower niche, spotlights).";
+        : "The user is a homeowner planning their own renovation. Prefer tasteful comfort/finish extras.";
+    // English examples in the prompt were copied as they stood (Cowork varv 5 F502: two of three Swedish runs).
+    const langName = LANGUAGE_NAMES[lang] ?? "the user's language";
+    const examples = EXAMPLES[lang] ?? EXAMPLES.en;
 
     const systemPrompt = `You are Renaida, a helpful renovation planning assistant.
 Given a renovation project, suggest 3–5 commonly-forgotten ADD-ONS the user might also want — the kind of thing pros remind clients about. ${roleLine}
@@ -88,11 +101,11 @@ Work already chosen (work types): ${existing.join(", ") || "none"}
 Rules:
 - Each suggestion maps to EXACTLY ONE valid work type from: ${VALID_WORK_TYPES.join(", ")}
 - Prefer add-ons whose work type is NOT already chosen, but a relevant add-on with an existing work type is fine.
-- Keep labels SHORT (1–3 words), concrete, in ${lang}. Examples: underfloor heating, heated towel rail, shower niche, spotlights, kitchen island, dishwasher.
+- Write every label in ${langName}, never in English unless that is the language. Keep labels SHORT (1–3 words) and concrete. Examples: ${examples}.
 - Do not suggest the main renovation itself — only tasteful extras.
 
 Return valid JSON only, no markdown:
-{ "suggestions": [ { "label": "<short label in ${lang}>", "workType": "<one valid work type>" } ] }`;
+{ "suggestions": [ { "label": "<short label in ${langName}>", "workType": "<one valid work type>" } ] }`;
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",

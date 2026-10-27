@@ -23,6 +23,7 @@ import {
 import {
   listMyPropertiesWithCounts,
   propertyLabel,
+  hasRealAddress,
   compareByResidence,
   type PropertyWithProjectCount,
 } from '@/services/propertyService';
@@ -94,6 +95,11 @@ export function PropertyPicker({
           {selectable.map((p) => (
             <SelectItem key={p.id} value={p.id}>
               {propertyLabel(p)}
+              {!hasRealAddress(p) && (
+                <span className="ml-2 text-xs text-muted-foreground">
+                  {t('addresses.noAddressSet', 'ingen adress angiven')}
+                </span>
+              )}
               {p.liveProjectCount > 1 && (
                 <span className="ml-2 text-xs text-muted-foreground">
                   {t('addresses.picker.projectCount', { count: p.liveProjectCount })}

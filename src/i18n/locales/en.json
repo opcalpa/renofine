@@ -862,7 +862,7 @@
     "projectName": "Project Name",
     "projectNamePlaceholder": "Kitchen Renovation",
     "projectDescription": "Description (Optional)",
-    "projectDescriptionPlaceholder": "Complete kitchen overhaul with new cabinets and countertops",
+    "projectDescriptionPlaceholder": "What needs doing? A few words are enough, you can change it later.",
     "projectCreated": "Project created!",
     "projectCreatedDescription": "Your new project has been created successfully.",
     "creating": "Creating...",

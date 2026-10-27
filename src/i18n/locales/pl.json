@@ -310,7 +310,7 @@
     "projectName": "Nazwa projektu",
     "projectNamePlaceholder": "Remont kuchni",
     "projectDescription": "Opis (opcjonalny)",
-    "projectDescriptionPlaceholder": "Kompletny remont kuchni z nowymi szafkami i blatami",
+    "projectDescriptionPlaceholder": "Co trzeba zrobić? Wystarczy kilka słów, możesz to później zmienić.",
     "projectCreated": "Projekt utworzony!",
     "projectCreatedDescription": "Twój nowy projekt został pomyślnie utworzony.",
     "creating": "Tworzenie...",

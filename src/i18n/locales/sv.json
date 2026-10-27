@@ -862,7 +862,7 @@
     "projectName": "Projektnamn",
     "projectNamePlaceholder": "Köksrenovering",
     "projectDescription": "Beskrivning (Valfritt)",
-    "projectDescriptionPlaceholder": "Komplett köksrenovering med nya skåp och bänkskivor",
+    "projectDescriptionPlaceholder": "Vad ska göras? Några ord räcker, du kan ändra sedan.",
     "projectCreated": "Projekt skapat!",
     "projectCreatedDescription": "Ditt nya projekt har skapats.",
     "creating": "Skapar...",

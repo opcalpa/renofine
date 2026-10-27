@@ -270,7 +270,7 @@
     "projectName": "Назва проєкту",
     "projectNamePlaceholder": "Ремонт кухні",
     "projectDescription": "Опис (необов'язково)",
-    "projectDescriptionPlaceholder": "Повна реконструкція кухні з новими шафами та стільницями",
+    "projectDescriptionPlaceholder": "Що потрібно зробити? Кількох слів достатньо, можна змінити пізніше.",
     "projectCreated": "Проєкт створено!",
     "projectCreatedDescription": "Ваш новий проєкт успішно створено.",
     "creating": "Створення...",

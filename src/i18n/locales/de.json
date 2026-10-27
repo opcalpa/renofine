@@ -3095,7 +3095,7 @@
     "projectCreated": "Projekt erstellt!",
     "projectCreatedDescription": "Ihr neues Projekt wurde erfolgreich erstellt.",
     "projectDescription": "Beschreibung (Optional)",
-    "projectDescriptionPlaceholder": "Komplette Küchenüberholung mit neuen Schränken und Arbeitsplatten",
+    "projectDescriptionPlaceholder": "Was soll gemacht werden? Ein paar Worte reichen, du kannst es später ändern.",
     "projectName": "Projektname",
     "projectNamePlaceholder": "Küchenrenovierung",
     "projectType": "Projekttyp",
