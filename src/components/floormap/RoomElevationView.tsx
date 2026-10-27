@@ -71,6 +71,7 @@ import { createRoomItemForPlacedShape } from './utils/roomItemLink';
 import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { execute } from './editor/core/commands';
+import { wheelZoomFactor, zoomAbout } from './editor/core/wheelZoom';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
 import { wallFrame, projectOntoWall, openingHeights, nicheOf } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
@@ -1407,38 +1408,23 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     panStartRef.current = null;
   }, [elevSel]);
 
-  // Handle wheel for zoom (zooms toward cursor position)
+  // Wheel as in the plan: pinch or Cmd zooms toward the pointer, a two-finger swipe pans (Carl 2026-10-27).
   const handleWheel = useCallback((e: Konva.KonvaEventObject<WheelEvent>) => {
     e.evt.preventDefault();
     const stage = e.target.getStage();
     if (!stage) return;
-
-    const scaleBy = 1.1;
-    const oldZoom = zoom;
-    const newZoom = e.evt.deltaY > 0
-      ? Math.max(0.3, oldZoom / scaleBy)
-      : Math.min(3, oldZoom * scaleBy);
-
-    // Get pointer position relative to stage
-    const pointer = stage.getPointerPosition();
-    if (!pointer) {
-      setZoom(newZoom);
+    if (!(e.evt.ctrlKey || e.evt.metaKey)) {
+      setPanX(panX - e.evt.deltaX);
+      setPanY(panY - e.evt.deltaY);
       return;
     }
-
-    // Calculate new pan position to keep pointer stationary
-    // Formula: newPan = pointer - (pointer - oldPan) * (newZoom / oldZoom)
-    const mousePointTo = {
-      x: (pointer.x - panX) / oldZoom,
-      y: (pointer.y - panY) / oldZoom,
-    };
-
-    const newPanX = pointer.x - mousePointTo.x * newZoom;
-    const newPanY = pointer.y - mousePointTo.y * newZoom;
-
-    setZoom(newZoom);
-    setPanX(newPanX);
-    setPanY(newPanY);
+    stage.setPointersPositions(e.evt);
+    const pointer = stage.getPointerPosition();
+    if (!pointer) return;
+    const next = zoomAbout({ zoom, panX, panY }, pointer, wheelZoomFactor(e.evt), { min: 0.3, max: 3 });
+    setZoom(next.zoom);
+    setPanX(next.panX);
+    setPanY(next.panY);
   }, [zoom, panX, panY]);
 
   // Touch handlers for swipe

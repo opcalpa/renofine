@@ -64,15 +64,15 @@ const wallLines = (shapes: FloorMapShape[], planId: string | null, ignore: Set<s
       !ignore.has(s.id)
   );
 
-/** The 0/45/90° direction from `from` to `to`, when the pointer is that close to it. */
-function squareAngle(from: Point, to: Point): number | null {
+/** The 0/45/90° direction from `from` to `to`, when the pointer is that close to it (always, when forced). */
+function squareAngle(from: Point, to: Point, force = false): number | null {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   if (Math.hypot(dx, dy) === 0) return null;
   const angle = Math.atan2(dy, dx);
   const step = Math.PI / 4;
   const snapped = Math.round(angle / step) * step;
-  return Math.abs(angle - snapped) * (180 / Math.PI) < ORTHO_SNAP_DEG ? snapped : null;
+  return force || Math.abs(angle - snapped) * (180 / Math.PI) < ORTHO_SNAP_DEG ? snapped : null;
 }
 
 function intersectRays(r1: { a: Point; angle: number }, r2: { a: Point; angle: number }): Point | null {
@@ -200,9 +200,10 @@ export function snap(input: SnapInput): SnapResult {
   // 0. A dragged corner keeps its walls straight. Without this a corner
   //    dropped on the grid left an imported wall (ends off the grid) a hair
   //    crooked, and nothing could pull it straight again.
-  if (input.anchors?.length && snapEnabled && !input.anchor) {
+  //    Shift holds them straight however far off the pointer is.
+  if (input.anchors?.length && (snapEnabled || input.forceOrtho) && !input.anchor) {
     const rays = input.anchors
-      .map((a) => ({ a, angle: squareAngle(a, point) }))
+      .map((a) => ({ a, angle: squareAngle(a, point, input.forceOrtho) }))
       .filter((r): r is { a: Point; angle: number } => r.angle !== null);
     const corner = rays.length >= 2 ? intersectRays(rays[0], rays[1]) : null;
     if (corner) {

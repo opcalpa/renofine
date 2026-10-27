@@ -401,6 +401,7 @@ export class SelectTool extends BaseTool {
       const result = snap({
         point: this.drag.grab ? { x: e.world.x + this.drag.grab.x, y: e.world.y + this.drag.grab.y } : e.world,
         disabled: e.metaOrCtrl,
+        forceOrtho: e.shiftKey,
         ignoreIds: this.drag.wallIds,
         anchors: this.farEnds(this.drag.at, this.drag.wallIds),
       });
@@ -778,10 +779,12 @@ export class SelectTool extends BaseTool {
     const wall = store.shapes.find((s) => s.id === wallId);
     if (!wall) return;
     const c = wall.coordinates as LineCoordinates;
-    const result = snap({ point: e.world, disabled: e.metaOrCtrl, ignoreIds: [wallId] });
+    // The other end anchors the wall's angle: near square it snaps straight, Shift holds it straight.
+    const anchor = end === 'start' ? { x: c.x2, y: c.y2 } : { x: c.x1, y: c.y1 };
+    const result = snap({ point: e.world, anchor, forceOrtho: e.shiftKey, disabled: e.metaOrCtrl, ignoreIds: [wallId] });
     let point = result.point;
     const onEnd = result.glyphs.some((g) => g.kind === 'endpoint');
-    if (!onEnd && !e.metaOrCtrl) {
+    if (!onEnd && !e.metaOrCtrl && !e.shiftKey) {
       const onLine = snapToWallLine(e.world, store.shapes, store.currentPlanId, EDGE_SNAP_PX / store.viewState.zoom, [wallId]);
       if (onLine) point = onLine.point;
     }

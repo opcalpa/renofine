@@ -148,6 +148,17 @@ test('väggvyn: rutmarkering och Shift-klick, en panel för hela raden, Space pa
   await page.keyboard.up('Space');
   await expect.poll(() => selection(page)).toEqual([]);
   expect((await boxOf(page, l.id))!.x).not.toBeCloseTo(before.x, 0);
+
+  // As in the plan: a two-finger swipe pans the wall, a pinch (ctrl + wheel) zooms it (Carl 2026-10-27).
+  const atRest = (await boxOf(page, l.id))!;
+  await page.mouse.move(atRest.x + atRest.width / 2, atRest.y - 40);
+  await page.mouse.wheel(120, 0);
+  await expect.poll(async () => (await boxOf(page, l.id))!.x).toBeLessThan(atRest.x - 60);
+  expect((await boxOf(page, l.id))!.width).toBeCloseTo(atRest.width, 0);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await expect.poll(async () => (await boxOf(page, l.id))!.width).toBeGreaterThan(atRest.width * 1.05);
 });
 
 test('väggvyn: en ruta som börjar på fönstret bakom köket markerar, fönstret glider först när det är markerat', async ({ page }) => {
