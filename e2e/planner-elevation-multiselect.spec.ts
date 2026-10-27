@@ -110,8 +110,18 @@ test('väggvyn: rutmarkering och Shift-klick, en panel för hela raden, Space pa
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 
   // Right→left touching the right half of the middle unit and the right one: both touched.
-  await page.mouse.click(onWall.x, 30); // clear (outside the wall)
-  await drag(page, { x: r.x + r.width + 15, y: top }, { x: m.x + m.width / 2, y: bottom });
+  // Clear: y 30 is the wall view's own header now, so a click there clears nothing; Esc does.
+  await page.keyboard.press('Escape');
+  await expect.poll(() => selection(page)).toEqual([]);
+  // The selection's panel came and went, and the view re-fits to its width: read the units where they stand now.
+  const at = async () => {
+    const now = await Promise.all([m.id, r.id].map((id) => boxOf(page, id)));
+    await page.waitForTimeout(150);
+    return JSON.stringify(now) === JSON.stringify(await Promise.all([m.id, r.id].map((id) => boxOf(page, id)))) ? now : null;
+  };
+  await expect.poll(at).not.toBeNull();
+  const [m2, r2] = (await at())!.map((b) => b!);
+  await drag(page, { x: r2.x + r2.width + 15, y: top }, { x: m2.x + m2.width / 2, y: bottom });
   await expect.poll(() => selection(page)).toEqual([m.id, r.id].sort());
 
   // Shift-click adds the left one, and again removes it.
