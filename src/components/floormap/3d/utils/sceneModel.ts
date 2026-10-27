@@ -71,8 +71,15 @@ export interface WallRun {
   end: number;
   frontColor: string;
   backColor: string;
-  frontBand?: { top: number; color: string };
-  backBand?: { top: number; color: string };
+  frontBand?: Band3D;
+  backBand?: Band3D;
+}
+
+/** A lower band in 3D: its top, colour, and the joint spacing of its tiles (none for panel or concrete), mm. */
+export interface Band3D {
+  top: number;
+  color: string;
+  joint?: number;
 }
 
 /** Faces are read every this far along a wall for the room on each side. */
@@ -84,8 +91,8 @@ export interface WallRenderData {
   frontColor: string;
   backColor: string;
   /** Lower band on a face (tiles to 2 050 mm): its top and colour. */
-  frontBand?: { top: number; color: string };
-  backBand?: { top: number; color: string };
+  frontBand?: Band3D;
+  backBand?: Band3D;
   /** An end face that fills a corner, in the colour of the face it continues (else the edge tone). */
   startCap?: string;
   endCap?: string;
@@ -458,7 +465,8 @@ export function buildWallRenderData(
       const lower = sideFinish(wall, side, room?.id)?.lower;
       const preset = lower ? bandMaterial(lower.material) : null;
       if (!lower || !preset) return undefined;
-      return { top: Math.min(lower.heightMM, f.height), color: (isCssColor(lower.color) && lower.color) || preset.color };
+      const joint = preset.pattern === 'tileGrid' ? (lower.material === 'mosaic' ? 50 : 150) : preset.pattern === 'largeTile' ? 300 : undefined;
+      return { top: Math.min(lower.heightMM, f.height), color: (isCssColor(lower.color) && lower.color) || preset.color, ...(joint ? { joint } : {}) };
     };
     // A face with parts per room: the wall is read along its length, and split where a room changes.
     const shared = (['front', 'back'] as const).some((side) => Object.keys(wall.sides?.[side]?.byRoom ?? {}).length > 0);

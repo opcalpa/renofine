@@ -30,6 +30,14 @@ interface WallMeshProps {
 }
 
 const EDGE_COLOR = '#d9d5cf';
+/** Below the wall's top by at least this, a band has a top edge to draw (mm). */
+const BAND_EDGE_MM = 8;
+/** A band colour a shade darker, for its edge. */
+const shade = (hex: string) => {
+  const c = new THREE.Color(hex);
+  c.multiplyScalar(0.72);
+  return `#${c.getHexString()}`;
+};
 
 type Look = Pick<WallRun, 'frontBand' | 'backBand'> & { frontColor?: string; backColor?: string };
 const SELECTED_COLOR = '#64B5F6';
@@ -151,6 +159,19 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
     return f && b ? set.bothLow : f ? set.frontLow : b ? set.backLow : set.upper;
   };
 
+  const visibleTop = cut ? Math.min(height, CUT_HEIGHT_MM) : height;
+  const bandEdges = (runs ?? [{ start: 0, end: length, frontBand, backBand }]).flatMap((r) =>
+    (['front', 'back'] as const).flatMap((side) => {
+      const band = side === 'front' ? r.frontBand : r.backBand;
+      if (!band || band.top >= visibleTop - BAND_EDGE_MM) return [];
+      // Only where the wall stands at that height: not across a door or a window.
+      return basePieces
+        .filter((p) => !p.offset && p.bottom <= band.top && p.top >= band.top + BAND_EDGE_MM)
+        .map((p) => ({ start: Math.max(p.start, r.start), end: Math.min(p.end, r.end) }))
+        .filter((x) => x.end - x.start > 1)
+        .map((x) => ({ side, ...x, top: band.top, joint: band.joint, color: shade(band.color) }));
+    })
+  );
   return (
     <group
       position={[centerX, 0, centerZ]}
@@ -182,6 +203,8 @@ export function WallMesh({ wall, renderData, isSelected, cut, demolish = false, 
           {demolish && !glass && <GlassEdges width={piece.end - piece.start} height={piece.top - piece.bottom} depth={piece.thickness ?? thickness} color={DEMOLISH_INK_3D} dashed />}
         </mesh>
       ))}
+      {/* The band's joints and top edge as hairlines, as the wall view draws them: a near-white glaze still reads in 3D (blind review 27 okt). */}
+      {!isSelected && bandEdges.map((e) => <BandJoints key={`band-${e.side}-${e.start}`} {...e} x0={-length / 2} z={e.side === 'front' ? thickness / 2 + 1 : -thickness / 2 - 1} />)}
       {renderData?.bends?.map((bend) =>
         bendSpans.map((span) => {
           const m = materialFor(span);
@@ -243,6 +266,31 @@ function GlassEdges({ width, height, depth, color = '#7f9396', dashed = false }:
       onUpdate={(l: THREE.LineSegments) => dashed && l.computeLineDistances()}
     >
       {dashed ? <lineDashedMaterial color={color} dashSize={120} gapSize={60} /> : <lineBasicMaterial color={color} />}
+    </lineSegments>
+  );
+}
+
+/**
+ * A band's joints on one face: the top edge, and for tiles a grid from the floor, in hairlines just off the face.
+ * Joints run from the wall's start, so tiles line up across a split face.
+ */
+function BandJoints({ start, end, top, joint, color, x0, z }: { start: number; end: number; top: number; joint?: number; color: string; x0: number; z: number }) {
+  const geometry = useMemo(() => {
+    const pts: number[] = [];
+    const seg = (ax: number, ay: number, bx: number, by: number) => pts.push(x0 + ax, ay, z, x0 + bx, by, z);
+    seg(start, top, end, top);
+    if (joint) {
+      for (let y = joint; y < top - 1; y += joint) seg(start, y, end, y);
+      for (let x = Math.ceil(start / joint) * joint; x < end - 1; x += joint) if (x > start + 1) seg(x, 0, x, top);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    return g;
+  }, [start, end, top, joint, x0, z]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <lineSegments geometry={geometry}>
+      <lineBasicMaterial color={color} transparent opacity={0.55} />
     </lineSegments>
   );
 }
