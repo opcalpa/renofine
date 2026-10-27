@@ -281,8 +281,12 @@ export function EconomyTab({
           <Label className="rf-section-label">
             {isBuilder ? t("tasks.contractValue", "Contract Value") : t("tasks.budget")}
           </Label>
-          <span className="text-lg font-bold tabular-nums text-primary">
-            {Math.round(displayTotal).toLocaleString("sv-SE")} kr
+          {/* Proffs ex moms, hemägare inkl. moms, always labelled (beslut 27 okt § 13). */}
+          <span className="text-lg font-bold tabular-nums text-primary" data-testid="task-economy-total">
+            {Math.round(isHomeowner ? displayTotal * 1.25 : displayTotal).toLocaleString("sv-SE")} kr
+            <span className="ml-1 text-xs font-normal text-muted-foreground">
+              {isHomeowner ? t("estimation.incMomsShort", "inkl. moms") : t("estimation.exMomsShort", "ex moms")}
+            </span>
           </span>
         </div>
         <div className="space-y-1.5 pt-2 border-t">
