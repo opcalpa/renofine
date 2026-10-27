@@ -83,6 +83,8 @@ interface WallSeg {
   partition?: boolean;
   /** Radius set on each end (world units, the inside of the bend, 0 = sharp); railings and room boundaries have none. */
   radius?: { start: number; end: number };
+  /** A room boundary: closes a room but has no body, so it never cuts a wall's end (wallKind 'boundary'). */
+  boundary?: boolean;
 }
 
 /** The walls a room's loop may run along: all but partitions. */
@@ -135,7 +137,11 @@ function cornerPoints(
     right: { x: at.x - nx * hw, y: at.y - ny * hw },
   };
 
-  const others = junction.ends.filter((e) => !(e.wallId === wall.id && e.end === end));
+  // A room boundary has no body: it is never mitred, and a wall meeting it ends square, as if it
+  // were not there (27 okt: an import's boundary at a sharp angle cut the wall's end into a slant
+  // and drew its own outline as a black needle).
+  if (wall.boundary) return butt;
+  const others = junction.ends.filter((e) => !(e.wallId === wall.id && e.end === end) && !wallsById.get(e.wallId)?.boundary);
   if (others.length !== 1) return butt;
 
   const other = wallsById.get(others[0].wallId);
@@ -576,6 +582,7 @@ function wallSegs(shapes: FloorMapShape[], planId: string | null): WallSeg[] {
         b: { x: c.x2, y: c.y2 },
         halfWidth: mmToWorld(s.thicknessMM ?? 100) / 2,
         ...(s.metadata?.wallKind === 'partition' ? { partition: true } : {}),
+        ...(s.metadata?.wallKind === 'boundary' ? { boundary: true } : {}),
         ...(s.metadata?.wallKind !== 'railing' && s.metadata?.wallKind !== 'boundary'
           ? { radius: { start: mmToWorld(wallCornerRadiusMM(s, 'start')), end: mmToWorld(wallCornerRadiusMM(s, 'end')) } }
           : {}),

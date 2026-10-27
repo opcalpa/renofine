@@ -80,7 +80,8 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
   const railingIds = new Set(railings.map((r) => r.id));
   const boundaries = shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isBoundary(s) && !s.hidden);
   // Only drawn by their own line: no body, no edge.
-  const lineOnly = new Set([...railingIds, ...boundaries.map((b) => b.id)]);
+  // Every boundary, a hidden one too: none gets a wall's black edge (27 okt: a boundary hidden in Lager drew one).
+  const lineOnly = new Set([...railingIds, ...shapes.filter((s) => s.type === 'wall' && drawn.has(s.id) && isBoundary(s)).map((b) => b.id)]);
   // Fasning: a wall torn out is a dashed outline with no body; a new one is drawn darker.
   const phasing = usePlanPhasing();
   const phaseOfWall = (id: string) => (lineOnly.has(id) ? 'existing' : shownPhase(wallById.get(id)!, phasing));
