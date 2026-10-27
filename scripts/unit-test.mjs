@@ -58,6 +58,8 @@ await build({
 });
 
 const files = fs.readdirSync(outDir).filter((f) => f.endsWith('.mjs')).map((f) => path.join(outDir, f));
-const run = spawnSync(process.execPath, ['--test', '--test-reporter=spec', ...files], { stdio: 'inherit' });
+// Cloudflare keeps only the first 1 000 log lines: one line per passing test hid the build's own error (28 okt).
+const reporter = process.env.CF_PAGES ? 'dot' : 'spec';
+const run = spawnSync(process.execPath, ['--test', `--test-reporter=${reporter}`, ...files], { stdio: 'inherit' });
 fs.rmSync(outDir, { recursive: true, force: true });
 process.exit(run.status ?? 1);
