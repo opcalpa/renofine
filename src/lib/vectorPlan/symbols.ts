@@ -83,6 +83,11 @@ function circleThrough(ax: number, ay: number, bx: number, by: number, cx: numbe
 
 const TAU = 2 * Math.PI;
 const norm = (a: number) => ((a % TAU) + TAU) % TAU;
+// No "TAU / n" in the loop below: minified, TAU can be named `of`, and Vite's import lexer reads
+// "of/144)…/(of/72)" as a regular expression and stops the build (Cloudflare, 28 okt).
+const BIN_WIDTH = (2 * Math.PI) * (1 / 72);
+const BIN_STEP = BIN_WIDTH * 0.5;
+const BINS_PER_RADIAN = 72 * (1 / (2 * Math.PI));
 
 /** Three points (start, middle, end) of every curve piece and every chain of short strokes. */
 function pieces(lines: PageLines): [number, number, number, number, number, number][] {
@@ -145,13 +150,13 @@ export function findCircles(lines: PageLines): Circle[] {
   return acc.map((k) => {
     // Coverage on 72 bins of the round, so overlapping pieces count once.
     const bins = new Uint8Array(72);
-    for (const [s, w] of k.arcs) for (let t = 0; t <= w; t += TAU / 144) bins[Math.floor(norm(s + t) / (TAU / 72)) % 72] = 1;
+    for (const [s, w] of k.arcs) for (let t = 0; t <= w; t += BIN_STEP) bins[Math.floor(norm(s + t) * BINS_PER_RADIAN) % 72] = 1;
     let sx = 0, sy = 0, n = 0;
     bins.forEach((b, i) => {
       if (!b) return;
       n++;
-      sx += Math.cos((i + 0.5) * (TAU / 72));
-      sy += Math.sin((i + 0.5) * (TAU / 72));
+      sx += Math.cos((i + 0.5) * BIN_WIDTH);
+      sy += Math.sin((i + 0.5) * BIN_WIDTH);
     });
     return { x: k.x, y: k.y, r: k.r, cover: n / 72, mid: Math.atan2(sy, sx) };
   });
