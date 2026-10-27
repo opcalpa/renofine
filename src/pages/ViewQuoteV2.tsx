@@ -35,6 +35,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { explainNeedsAccount } from "@/lib/needsAccount";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import {
@@ -302,6 +303,7 @@ export default function ViewQuoteV2() {
   // ─── handlers ──────────────────────────────────────────────────────────────
   const handleAccept = async () => {
     if (!quote || !quoteId) return;
+    if (!user) { explainNeedsAccount(); return; }
     setActing(true);
     const result = await updateQuoteStatus(quoteId, "accepted");
     if (!result) {

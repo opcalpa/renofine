@@ -27,6 +27,7 @@ import {
 } from "@/services/agent/renaidaSuggestions";
 import { resolveFallbackProject } from "@/services/agent/defaultProject";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
+import { explainNeedsAccount } from "@/lib/needsAccount";
 import { QuoteReviewDialog } from "@/components/project/QuoteReviewDialog";
 import { PlanningSmartImportDialog } from "@/components/project/overview/PlanningSmartImportDialog";
 
@@ -837,6 +838,8 @@ export function Renaida() {
       if (storeProjectId) {
         const restorable = await fetchLatestUndoable(storeProjectId).catch(() => null);
         if (restorable) {
+          const { data: { user } } = await supabase.auth.getUser();
+          if (!user) { explainNeedsAccount(); return; }
           setCapturing(true);
           try {
             const outcome = await undoProposals(restorable.ops, storeProjectId, restorable.id);
@@ -1347,6 +1350,8 @@ export function Renaida() {
   }, [applyAndReport]);
 
   const handleUndo = useCallback(async (msgIndex: number, ops: UndoOp[], msgProjectId?: string, undoStackId?: string | null) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { explainNeedsAccount(); return; }
     setMessages((prev) => prev.map((m, i) => (i === msgIndex ? { ...m, undo: undefined } : m)));
     const projectId = msgProjectId ?? useRenaidaStore.getState().projectId;
     const outcome = await undoProposals(ops, projectId ?? undefined, undoStackId);

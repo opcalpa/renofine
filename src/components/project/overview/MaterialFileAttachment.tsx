@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { getFileUrl } from "@/lib/fileUrl";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface FileLink {
   id: string;
@@ -77,7 +78,7 @@ export function MaterialFileAttachment({
       setUploading(true);
       try {
         const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
+        if (!user) { explainNeedsAccount(); return; }
 
         const { data: profile } = await supabase
           .from("profiles")

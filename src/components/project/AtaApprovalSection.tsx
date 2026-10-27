@@ -5,6 +5,7 @@ import { useAuthSession } from "@/hooks/useAuthSession";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Check, X, Send, Copy, Loader2 } from "lucide-react";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface AtaApprovalSectionProps {
   taskId: string;
@@ -21,7 +22,7 @@ export function AtaApprovalSection({ taskId, projectId, ataStatus, isHomeowner }
   const [approvalLink, setApprovalLink] = useState<string | null>(null);
 
   const handleSendForApproval = async () => {
-    if (!user) return;
+    if (!user) { explainNeedsAccount(); return; }
     setSending(true);
     try {
       const { data: profile } = await supabase

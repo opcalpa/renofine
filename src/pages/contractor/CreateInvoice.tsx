@@ -27,6 +27,7 @@ import {
   recalculateInvoiceTotals,
 } from "@/services/invoiceService";
 import { formatLocalDate } from "@/lib/dateUtils";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface SimpleProject {
   id: string;
@@ -315,7 +316,7 @@ export default function CreateInvoice() {
   );
 
   const handleSaveDraft = async () => {
-    if (!user) return;
+    if (!user) { explainNeedsAccount(); return; }
     if (!projectId) {
       toast.error(t("quotes.selectProject"));
       return;

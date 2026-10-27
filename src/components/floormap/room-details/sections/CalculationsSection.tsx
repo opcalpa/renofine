@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { parseEstimationSettings } from "@/lib/materialRecipes";
 import type { RecipeEstimationSettings } from "@/lib/materialRecipes";
 import type { RoomFormData } from "../types";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface CalculationsSectionProps {
   formData: RoomFormData;
@@ -135,7 +136,7 @@ export function CalculationsSection({
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) { explainNeedsAccount(); return; }
       const updated = { ...(profileSettings ?? {}), [key]: value };
       await supabase
         .from("profiles")

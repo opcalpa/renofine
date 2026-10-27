@@ -95,6 +95,7 @@ import { PurchaseOrderDetailSheet } from "./po-list-v2/PurchaseOrderDetailSheet"
 import type { PO, POMaterial } from "./po-list-v2/types";
 import { AddMaterialDialog } from "./overview/AddMaterialDialog";
 import { computePurchaseTotals } from "@/lib/purchaseTotals";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 interface Material {
   id: string;
@@ -515,7 +516,7 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
       file?: File;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) { explainNeedsAccount(); return; }
 
       const { data: profile } = await supabase
         .from("profiles")

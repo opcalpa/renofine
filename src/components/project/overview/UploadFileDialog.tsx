@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FileUp, Sparkles, Paperclip, Loader2, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { explainNeedsAccount } from '@/lib/needsAccount';
 
 type UploadMode = "attach" | "smart";
 
@@ -100,7 +101,7 @@ export function UploadFileDialog({
     setSaving(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) { explainNeedsAccount(); return; }
       const { data: profile } = await supabase
         .from("profiles")
         .select("id")

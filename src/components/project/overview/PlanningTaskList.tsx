@@ -1035,7 +1035,7 @@ export function PlanningTaskList({
       file?: File;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) { explainNeedsAccount(); return; }
 
       const { data: profile } = await supabase
         .from("profiles")

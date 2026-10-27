@@ -4,6 +4,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { explainNeedsAccount } from "@/lib/needsAccount";
 import { AppHeader } from "@/components/AppHeader";
 import { updateQuoteStatus, createTasksFromQuote, markQuoteViewed, reviseQuote } from "@/services/quoteService";
 import { downloadQuotePdf } from "@/services/quotePdfService";
@@ -243,6 +244,8 @@ export default function ViewQuote() {
 
   const handleAccept = async () => {
     if (!quote || !quoteId) return;
+    const { data: { user: signedIn } } = await supabase.auth.getUser();
+    if (!signedIn) { explainNeedsAccount(); return; }
     setActing(true);
 
     const result = await updateQuoteStatus(quoteId, "accepted");
