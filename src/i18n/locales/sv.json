@@ -7465,7 +7465,7 @@
       },
       "overview": {
         "title": "Projektöversikt",
-        "body": "Startsidan för ditt pågående projekt. Här ser du snabb status — uppgifter, budget, meddelanden och action items som väntar på dig.\n\nAnvänd Planering-fliken för att ändra projektets omfattning.",
+        "body": "Startsidan för ditt pågående projekt. Här ser du snabb status — uppgifter, budget, meddelanden och action items som väntar på dig.\n\nProjektets omfattning ändrar du under Översikt → Planering.",
         "tip": "Tips: Sammanfattningskorten överst ger dig en snabb bild av vad som behöver uppmärksamhet."
       },
       "tasks": {
@@ -10267,7 +10267,8 @@
     "theRoom": "Rummet",
     "doubleMerge": "Två väggar ligger sida vid sida, {{mm}} mm isär. Samma vägg ritad två gånger? Rätta gör dem till en: den längre blir kvar och dörrar och fönster flyttar över.",
     "doubleOnTop": "Två väggar ligger på varandra, {{mm}} mm. En dörr eller öppning där syns inte. Rätta gör dem till en: den längre blir kvar och dörrar och fönster flyttar över.",
-    "inline": "Väggar ritade i bitar på samma linje ({{count}} skarvar). Rätta gör varje rad till en hel vägg, så den markeras, flyttas och kaklas i ett. Dörrar och fönster stannar där de är.",
+    "inline_one": "Väggar ritade i bitar på samma linje (en skarv). Rätta gör raden till en hel vägg, så den markeras, flyttas och kaklas i ett. Dörrar och fönster stannar där de är.",
+    "inline_other": "Väggar ritade i bitar på samma linje ({{count}} skarvar). Rätta gör varje rad till en hel vägg, så den markeras, flyttas och kaklas i ett. Dörrar och fönster stannar där de är.",
     "mergeFailed": "Väggarna gick inte att slå ihop, så inget ändrades.",
     "fixedMerge": "Väggarna är en vägg nu",
     "fixedInline_one": "1 vägg färre, raden är en vägg nu",

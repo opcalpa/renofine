@@ -7465,7 +7465,7 @@
       },
       "overview": {
         "title": "Project Dashboard",
-        "body": "The home page for your active project. See quick status — tasks, budget, messages and action items that need your attention.\n\nUse the Planning tab to change the project scope.",
+        "body": "The home page for your active project. See quick status — tasks, budget, messages and action items that need your attention.\n\nChange the project scope under Overview → Planning.",
         "tip": "Tip: The summary cards at the top show what needs attention right now."
       },
       "tasks": {
@@ -10267,7 +10267,8 @@
     "theRoom": "The room",
     "doubleMerge": "Two walls lie side by side, {{mm}} mm apart. The same wall drawn twice? Fix makes them one: the longer stays and doors and windows move over.",
     "doubleOnTop": "Two walls lie on top of each other for {{mm}} mm. A door or opening there does not show. Fix makes them one: the longer stays and doors and windows move over.",
-    "inline": "Walls drawn in pieces on one line ({{count}} joints). Fix makes each row one whole wall, so it is selected, moved and tiled as one. Doors and windows stay where they are.",
+    "inline_one": "A wall drawn in two pieces on one line (one joint). Fix makes it one whole wall, so it is selected, moved and tiled as one. Doors and windows stay where they are.",
+    "inline_other": "Walls drawn in pieces on one line ({{count}} joints). Fix makes each row one whole wall, so it is selected, moved and tiled as one. Doors and windows stay where they are.",
     "mergeFailed": "The walls could not be merged, so nothing changed.",
     "fixedMerge": "The walls are one wall now",
     "fixedInline_one": "1 wall fewer, the row is one wall now",

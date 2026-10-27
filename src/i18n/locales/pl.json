@@ -6817,7 +6817,7 @@
       },
       "overview": {
         "title": "Panel projektu",
-        "body": "Strona główna Twojego aktywnego projektu. Zobacz szybki status — zadania, budżet, wiadomości i pozycje wymagające Twojej uwagi.\n\nUżyj zakładki Planowanie, aby zmienić zakres projektu.",
+        "body": "Strona główna Twojego aktywnego projektu. Zobacz szybki status — zadania, budżet, wiadomości i pozycje wymagające Twojej uwagi.\n\nZakres projektu zmienisz w Przegląd → Planowanie.",
         "tip": "Wskazówka: karty podsumowania u góry pokazują, co wymaga uwagi teraz."
       },
       "tasks": {

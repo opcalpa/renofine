@@ -7182,7 +7182,7 @@
       },
       "overview": {
         "title": "Projekt-Dashboard",
-        "body": "Die Startseite für Ihr aktives Projekt. Sehen Sie schnell den Status — Aufgaben, Budget, Nachrichten und Aktionspunkte, die Ihre Aufmerksamkeit erfordern.\n\nVerwenden Sie den Tab Planung, um den Projektumfang zu ändern.",
+        "body": "Die Startseite für Ihr aktives Projekt. Sehen Sie schnell den Status — Aufgaben, Budget, Nachrichten und Aktionspunkte, die Ihre Aufmerksamkeit erfordern.\n\nDen Projektumfang änderst du unter Übersicht → Planung.",
         "tip": "Tipp: Die Übersichtskarten oben zeigen, was gerade Aufmerksamkeit benötigt."
       },
       "tasks": {

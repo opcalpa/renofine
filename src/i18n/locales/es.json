@@ -7182,7 +7182,7 @@
       },
       "overview": {
         "title": "Panel del proyecto",
-        "body": "La página de inicio de su proyecto activo. Vea el estado rápido: tareas, presupuesto, mensajes y acciones que requieren su atención.\n\nUse la pestaña Planificación para cambiar el alcance del proyecto.",
+        "body": "La página de inicio de su proyecto activo. Vea el estado rápido: tareas, presupuesto, mensajes y acciones que requieren su atención.\n\nCambia el alcance del proyecto en Resumen → Planificación.",
         "tip": "Consejo: las tarjetas de resumen en la parte superior muestran lo que necesita atención en este momento."
       },
       "tasks": {
