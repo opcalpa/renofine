@@ -81,7 +81,7 @@ rum får ett band per rum.
 - **Gjort 27 okt sent:** eval för efterarbetet (`tests/unit/refineAfterImport.test.ts`: Layout 3 grepp, Treor 5, inga
   rum ändrade; rött utan F601-skyddet), kaklets fogar syns i 3D, rumsgränser räknas inte som sneda väggar, e2e
   `planner-elevation-multiselect` grön igen (testets avmarkeringsklick hamnade i rubrikraden). Pushat, CF grön.
-- **Gjort 28 okt (arbetshästen):** F605-resten mätt mot Treor-bilden (väggarnas mittlinje och öppningarna mot bildens
+- **Gjort 27 okt kväll (arbetshästen):** F605-resten mätt mot Treor-bilden (väggarnas mittlinje och öppningarna mot bildens
   bläck). Fynd: 690 mm vägg låg kvar ovanpå en annan efter all städning, rakt över dörren vardagsrum/sovrum 1, så dörren
   syntes stängd där bilden är öppen. Dubbelraden såg bara lösa ändar; nu också två väggar på en linje vars kroppar
   överlappar ≥ 200 mm (`onTopFindings`, text `planReview.doubleOnTop`), Rätta = wall.merge. Eval: Treor 4 grepp, Layout 5
