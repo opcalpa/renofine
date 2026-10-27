@@ -20,6 +20,7 @@ import { Point, useEditorUiStore } from '../state/uiStore';
 import { useFloorMapStore } from '../../store';
 import type { FloorMapShape } from '../../types';
 import { closeDoorways } from '../doorwayClose';
+import i18n from '@/i18n/config';
 
 export class WallTool extends BaseTool {
   readonly id = 'wall';
@@ -78,9 +79,11 @@ export class WallTool extends BaseTool {
     // A typed measure shows where the wall will go, not where the pointer is (CAD review 22 okt).
     const typed = this.typedPoint();
     const end = typed ?? cursor;
+    // The wall is drawn on its centre line, and the label says so (F406, beslut 27 okt): the room
+    // tool is the way to a size on the inside.
     let label =
       anchor && end
-        ? formatWorldAsMm(Math.hypot(end.x - anchor.x, end.y - anchor.y))
+        ? `${formatWorldAsMm(Math.hypot(end.x - anchor.x, end.y - anchor.y))} ${i18n.t('floormap.wallLength.centre', 'väggmitt')}`
         : null;
     if (label && this.angle !== null) label = `${label} · ${this.angle || '…'}°`;
     this.ui().setDraft(this.points, end, label);

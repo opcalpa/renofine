@@ -11,6 +11,7 @@ import type { FloorMapShape } from '../../types';
 import { Line, Circle, Rect, Text, Group, Shape } from 'react-konva';
 import { useEditorUiStore, Measurement, SnapGlyph, SnapGuideLine } from '../state/uiStore';
 import { formatWorldAsMm } from '../core/units';
+import i18n from '@/i18n/config';
 import { useFloorMapStore } from '../../store';
 import { shapeOutline } from '../geometry/outline';
 import { hoverOutline } from '../tools/hoverTarget';
@@ -248,6 +249,7 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
   const draftPoints = useEditorUiStore((s) => s.draftPoints);
   const draftCursor = useEditorUiStore((s) => s.draftCursor);
   const draftLabel = useEditorUiStore((s) => s.draftLabel);
+  const activeTool = useFloorMapStore((s) => s.activeTool);
   const dimensionInput = useEditorUiStore((s) => s.dimensionInput);
   const snapGlyphs = useEditorUiStore((s) => s.snapGlyphs);
   const snapGuides = useEditorUiStore((s) => s.snapGuides);
@@ -281,7 +283,9 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({ zoom }) => {
   const committedFlat = draftPoints.flatMap((p) => [p.x, p.y]);
   const anchor = draftPoints[draftPoints.length - 1];
   // A typed figure gets its unit; a tool that wrote its own unit (the room tool's "mm invändigt") keeps it.
-  const label = dimensionInput ? (/mm/.test(dimensionInput) ? `${dimensionInput} ⏎` : `${dimensionInput} mm ⏎`) : draftLabel;
+  // The wall tool types a centre-line length, and says so (F406).
+  const typedUnit = activeTool === 'wall' ? `mm ${i18n.t('floormap.wallLength.centre', 'väggmitt')}` : 'mm';
+  const label = dimensionInput ? (/mm/.test(dimensionInput) ? `${dimensionInput} ⏎` : `${dimensionInput} ${typedUnit} ⏎`) : draftLabel;
 
   return (
     <>

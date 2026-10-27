@@ -3892,7 +3892,13 @@
     },
     "wallLength": {
       "inside": "inside",
-      "outside": "outside"
+      "outside": "outside",
+      "centre": "centre line",
+      "readCentre": "{{mm}} mm centre line",
+      "readInside": "{{mm}} mm inside",
+      "readInsideToward": "{{mm}} mm inside, toward {{room}}",
+      "readRoom": "{{room}} {{mm}}",
+      "unnamedRoom": "unnamed room"
     },
     "roomTool": {
       "insideLabel": "{{w}} × {{d}} inside",

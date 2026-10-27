@@ -20,6 +20,7 @@ import { useSidePanel } from '@/lib/sidePanel';
 import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish } from '../editor/geometry/wallSides';
 import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
+import { wallLengthReadout } from '../editor/geometry/wallLengthReadout';
 import { MmField } from './ObjectDetailsPanel';
 import { Chips, Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
@@ -45,6 +46,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const viewedRoomId = useEditorUiStore((s) => s.wallDetailsRoomId);
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
+  const dimensionReference = useFloorMapStore((s) => s.projectSettings.dimensionReference);
   const wall = id ? shapes.find((s) => s.id === id && s.type === 'wall') ?? null : null;
   const close = () => useEditorUiStore.getState().setWallDetailsId(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -103,8 +105,19 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const sideOrder = viewedSide ? [viewedSide, ...WALL_SIDE_KEYS.filter((k) => k !== viewedSide)] : WALL_SIDE_KEYS;
 
   const disabled = !!isReadOnly;
-  const c = wall.coordinates as { x1: number; y1: number; x2: number; y2: number };
-  const lengthMM = Math.round(worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1)));
+  // F406: the inside on the side you see it from, and every other figure says what it is.
+  const readout = wallLengthReadout(shapes, wall, dimensionReference, viewedRoomId);
+  const fmt = (mm: number) => mm.toLocaleString('sv-SE');
+  const roomLabel = (room: string | null) => room ?? t('floormap.wallLength.unnamedRoom', 'rum utan namn');
+  const lengthText = !readout
+    ? ''
+    : readout.kind === 'centre'
+      ? t('floormap.wallLength.readCentre', '{{mm}} mm väggmitt', { mm: fmt(readout.mm) })
+      : readout.kind === 'inside'
+        ? readout.room
+          ? t('floormap.wallLength.readInsideToward', '{{mm}} mm invändigt mot {{room}}', { mm: fmt(readout.mm), room: readout.room })
+          : t('floormap.wallLength.readInside', '{{mm}} mm invändigt', { mm: fmt(readout.mm) })
+        : readout.sides.map((s) => t('floormap.wallLength.readRoom', '{{room}} {{mm}}', { room: roomLabel(s.room), mm: fmt(s.mm) })).join(' · ');
   const rooms = roomsBesideWall(wall, shapes, planId);
   const roomName = (side: WallSideKey) => rooms[side]?.name?.trim() || null;
   const sideTitle = (side: WallSideKey) => {
@@ -194,7 +207,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold text-gray-900">{t('wallDetails.wall', 'Vägg')}</h3>
           <p className="truncate text-xs text-gray-500">
-            {lengthMM.toLocaleString('sv-SE')} mm
+            <span data-testid="wall-details-length">{lengthText}</span>
             {subtitle && ` · ${subtitle}`}
           </p>
         </div>

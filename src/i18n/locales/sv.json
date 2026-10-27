@@ -3247,7 +3247,13 @@
     },
     "wallLength": {
       "inside": "invändigt",
-      "outside": "utvändigt"
+      "outside": "utvändigt",
+      "centre": "väggmitt",
+      "readCentre": "{{mm}} mm väggmitt",
+      "readInside": "{{mm}} mm invändigt",
+      "readInsideToward": "{{mm}} mm invändigt mot {{room}}",
+      "readRoom": "{{room}} {{mm}}",
+      "unnamedRoom": "rum utan namn"
     },
     "roomTool": {
       "insideLabel": "{{w}} × {{d}} invändigt",
