@@ -37,8 +37,10 @@ test('fasning: Rivs i väggens detaljer slår på fasning, ritat sedan blir nytt
 
   // Three walls of a kitchen corner, open (no room dialog), with a door in the middle one.
   await page.evaluate((c) => {
+    // The first piece thicker: two walls in a row alike would be drawn as one (Väggmodellen, 27 okt).
+    window.__rfEditorDebug!.execute('wall.draw', { points: [{ x: c.x - 300, y: c.y - 150 }, { x: c.x, y: c.y - 150 }], thicknessMM: 120 });
     window.__rfEditorDebug!.execute('wall.draw', {
-      points: [{ x: c.x - 300, y: c.y - 150 }, { x: c.x, y: c.y - 150 }, { x: c.x + 300, y: c.y - 150 }, { x: c.x + 300, y: c.y + 150 }],
+      points: [{ x: c.x, y: c.y - 150 }, { x: c.x + 300, y: c.y - 150 }, { x: c.x + 300, y: c.y + 150 }],
     });
   }, c);
   const walls = await wallIds(page);
@@ -131,8 +133,10 @@ test('fasning utan panel: Rivs i väggens högerklick och i dess verktygsrad, be
   await openDemoPlanner(page, { blank: true });
   const c = await center(page);
   await page.evaluate((c) => {
+    // The first piece thicker: two walls in a row alike would be drawn as one (Väggmodellen, 27 okt).
+    window.__rfEditorDebug!.execute('wall.draw', { points: [{ x: c.x - 300, y: c.y - 150 }, { x: c.x, y: c.y - 150 }], thicknessMM: 120 });
     window.__rfEditorDebug!.execute('wall.draw', {
-      points: [{ x: c.x - 300, y: c.y - 150 }, { x: c.x, y: c.y - 150 }, { x: c.x + 300, y: c.y - 150 }, { x: c.x + 300, y: c.y + 150 }],
+      points: [{ x: c.x, y: c.y - 150 }, { x: c.x + 300, y: c.y - 150 }, { x: c.x + 300, y: c.y + 150 }],
     });
   }, c);
   const walls = await wallIds(page);
