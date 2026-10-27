@@ -765,8 +765,8 @@ test.describe('Floor planner v2', () => {
     // Wait for the project-rooms section (async fetch) so we hit the LINK
     // button, not the identically named "Vanliga rum" preset.
     await expect(dialog.getByText('Projektets rum')).toBeVisible();
+    // One click on the project room links it and closes (beslut 27 okt).
     await dialog.getByRole('button', { name: 'Hall', exact: true }).first().click();
-    await dialog.getByRole('button', { name: 'Spara' }).click();
     await expect(dialog).not.toBeVisible();
     // The link stamps roomId asynchronously after the dialog closes.
     await page.waitForFunction(() =>

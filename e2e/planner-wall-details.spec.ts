@@ -44,7 +44,8 @@ test('dubbelklick på en vägg: färg och kakelband per sida, väggvyn ritar ban
   await page.mouse.dblclick(at.x, at.y);
   const panel = page.getByTestId('wall-details-panel');
   await expect(panel).toBeVisible();
-  await expect(panel.locator('header')).toContainText('5 000 mm');
+  // The inside on the room's side, and it says so (F406, beslut 27 okt); the centre line is 5 000.
+  await expect(panel.locator('header')).toContainText('4 880 mm invändigt mot Rum 1');
   await expect(page.getByTestId('wall-side-front').locator('h4')).toHaveText(/Mot Rum/i);
   await expect(page.getByTestId('wall-side-back').locator('h4')).toHaveText(/Utsida/i);
   // wall-side-outside-says-so: the outside says what it is, and offers paint only when asked.

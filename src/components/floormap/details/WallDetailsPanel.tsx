@@ -108,6 +108,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   // F406: the inside on the side you see it from, and every other figure says what it is.
   const readout = wallLengthReadout(shapes, wall, dimensionReference, viewedRoomId);
   const fmt = (mm: number) => mm.toLocaleString('sv-SE');
+  // A length that already names its room needs no "Mot Rum 1" after it.
+  const readoutNamesRooms = readout?.kind === 'twoRooms' || (readout?.kind === 'inside' && !!readout.room);
   const roomLabel = (room: string | null) => room ?? t('floormap.wallLength.unnamedRoom', 'rum utan namn');
   const lengthText = !readout
     ? ''
@@ -208,7 +210,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
           <h3 className="truncate text-base font-semibold text-gray-900">{t('wallDetails.wall', 'Vägg')}</h3>
           <p className="truncate text-xs text-gray-500">
             <span data-testid="wall-details-length">{lengthText}</span>
-            {subtitle && ` · ${subtitle}`}
+            {subtitle && !readoutNamesRooms && ` · ${subtitle}`}
           </p>
         </div>
         <button
