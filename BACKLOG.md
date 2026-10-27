@@ -282,7 +282,8 @@ vardagsrum bara när det öppna golvet mellan dem är minst två gånger kökets
   glasade uteplatsfront förblir modellens fönster). `drawnAt` tar en valfri räckvidd så två linjer en fasad isär hålls
   isär. Treor form 9/9, 0 tunna gränser, dörren ≈ 0,8 m; ho01 och ho04 en hel fasad; övriga 13 bilder oförändrade.
   Kvar: modellens lilla fönster i fasaden ovanför balkongen snäpper i appen till den lodräta fasadens topp, inte den vågräta.
-- Ytterdörren läggs där modellen ritar sin låda (Entrés överkant), inte i gaveln där den är ritad.
+- ✅ Ytterdörren: i Coworks import 27 okt (e2e/fixtures/cowork6-treor-rows.json) sitter den i gaveln där bilden ritar den
+  (kontrollerat mot bilden 27 okt kväll); inget kvar.
 - ✅ Murstocken (löst 27 okt kväll): `pictureFixtures.ts` `hearths` känner igen eldstaden i perspektiv (fylld rektangel mot
   ramens sida + två lika trapetser) även när de ihåliga väggarna svalt den; Treor inredning 11/11, övriga 15 bilder
   oförändrade (ingen falsk), e2e `planner-picture-import` "Treors öppna spis" med de sparade namnen.
