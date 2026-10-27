@@ -41,6 +41,16 @@ kostnad per användarnytta), golden grönt före varje push, blind granskning p�
 15. **10** Filers tomläge i demot säger vad som hamnar här och pekar på fotona.
 16. **8** Kortkommandon: "Hjul flyttar · ⌘ + hjul zoomar".
 Parkerat (P3): el-symbolers minsta storlek på telefon; filer över 1 000 rader delas när de rörs.
+**Byggt natten 27→28 okt (arbetshästen):** 1 väggvyn på telefon utan räls/bibliotek/Spara/drag/Delete (e2e
+`planner-phone-view`, rött utan) · 2 en Esc i alla ritverktyg (golden C-F28 ändrat + två nya fall) · 3 fliken Ritning, ordet
+öppnar ritningen, Rum i menyn (e2e `planner-tab-arrow`, rött på gamla fliken) · 4 Väggdetaljer "2 200 mm invändigt mot Kök" /
+"väggmitt", väggverktyget skriver "väggmitt" (`wallLengthReadout`, unit) · 5 glasvägg delar inget rum men stänger mot
+balkong (`wallGraph.roomFaces`, unit rött utan) · 8 de 14 tysta knapparna via `explainNeedsAccount` (Renaidas ångra kraschade
+utan konto, rättat) · 10 chip = sparat · 11 Avstånd "450 mm till Diskmaskin · 0 mm till väggen" · 12 takhöjden: ritat rum visar
+väggarnas höjd i rumsformuläret (`roomCeiling`, unit) · 13 demots fyra uttag på 1 100 (migration `20261028020000`, applicerad,
+4/4 verifierade i databasen) · 14 mängdraden för hemägaren · 15 Filers tomläge i demot · 16 fanns redan (hjulraden i
+kortkommandona). Kvar i natt: 6, 7, 9 (agent med ekonomi och hemägarens brickor). Inte gjort: översiktens rumslista
+(`PlanningRoomList`) redigerar fortfarande takhöjdskolumnen för ritade rum.
 👤 Ritningen hittas med ett klick, Esc gör samma sak överallt, duschglaset delar inte badrummet, och hemägaren ser
 fakturan som förfaller om 13 dagar på översikten i stället för en tom sida.
 
