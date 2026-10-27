@@ -10802,7 +10802,7 @@
     "pricePlaceholder": "pris",
     "priceFor": "Pris för {{name}}, kr ex moms",
     "countsOnly": "antal ur ritningen",
-    "homeownerHelp": "Det här behövs till rummet. Priset sätter firman som gör jobbet.",
+    "homeownerHelp": "Priserna sätter firman som lämnar offert. Mängderna följer med när du delar ritningen.",
     "demoHelp": "Utan konto finns priserna bara i den här webbläsaren. Med ett konto sparas de i din prislista och följer med till nästa projekt och offerten.",
     "tile": "Kakel",
     "stone": "Natursten",

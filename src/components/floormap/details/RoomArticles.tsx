@@ -70,7 +70,7 @@ export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticl
           ))}
         </ul>
         <p className="mt-1.5 text-[11px] text-gray-500">
-          {t('articles.homeownerHelp', 'Det här behövs till rummet. Priset sätter firman som gör jobbet.')}
+          {t('articles.homeownerHelp', 'Priserna sätter firman som lämnar offert. Mängderna följer med när du delar ritningen.')}
         </p>
       </div>
     );

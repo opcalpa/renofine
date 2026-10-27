@@ -10802,7 +10802,7 @@
     "pricePlaceholder": "price",
     "priceFor": "Price for {{name}}, SEK excl. VAT",
     "countsOnly": "quantities from the drawing",
-    "homeownerHelp": "This is what the room needs. The firm doing the job sets the prices.",
+    "homeownerHelp": "The firm that sends the quote sets the prices. The quantities go along when you share the drawing.",
     "demoHelp": "Without an account the prices are kept in this browser only. With an account they are saved in your price list and follow you to the next project and the quote.",
     "tile": "Tiles",
     "stone": "Natural stone",
