@@ -17,6 +17,7 @@ import { wallUnder } from '../geometry/wallOverlap';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { WALL_WELD_MM } from '../geometry/wallGraph';
+import { mergeWalls, straightOnFrom } from '../geometry/wallMerge';
 import { constrainWallDrag, projectOnLine, seatOnWallLine, setWallLength, stretchMove, teeStemsOn, wallsDragged } from '../geometry/wallStretch';
 import { thicknessShift } from '../geometry/wallThickness';
 import { faceToCentreMm } from '../geometry/faceLength';
@@ -237,6 +238,22 @@ export const commands = {
     const points = params.wallKind === 'boundary' ? params.points : params.points.map((p) => seatOnWallLine(p, existing));
     const existingWalls = params.wallKind === 'boundary' ? [] : existing.filter((s) => s.type === 'wall');
     let onTop = 0;
+    // A wall drawn straight on from another, alike in all but length, grows that one instead
+    // (Väggmodellen, Carl 27 okt): the existing wall keeps its id, what hangs on it its place.
+    const grown = new Map<string, Partial<FloorMapShape>>();
+    const now = (s: FloorMapShape) => (grown.has(s.id) ? ({ ...s, ...grown.get(s.id) } as FloorMapShape) : s);
+    const growInto = (target: FloorMapShape, wall: FloorMapShape): boolean => {
+      if (created.includes(target)) {
+        const plan = mergeWalls(target, wall, [], { keepId: target.id });
+        if (!plan) return false;
+        Object.assign(target, plan.changes[0].updates);
+        return true;
+      }
+      const plan = mergeWalls(now(target), wall, getShapes().map(now), { keepId: target.id });
+      if (!plan) return false;
+      for (const c of plan.changes) grown.set(c.id, { ...grown.get(c.id), ...c.updates });
+      return true;
+    };
     for (let i = 0; i < points.length - 1; i++) {
       const a = points[i];
       const b = points[i + 1];
@@ -261,12 +278,20 @@ export const commands = {
           ...(params.wallKind === 'boundary' ? {} : phaseForNew(isPhasingOn())),
         },
       };
+      const straightOn = params.wallKind ? null : straightOnFrom(wall, [...created, ...existingWalls.map(now)]);
+      if (straightOn && growInto(created.find((c) => c.id === straightOn.id) ?? existingWalls.find((w) => w.id === straightOn.id)!, wall)) continue;
       created.push(wall);
       patches.push({ op: 'add', shape: wall });
     }
+    const shapesNow = getShapes();
+    for (const [id, updates] of grown) {
+      const shape = shapesNow.find((s) => s.id === id);
+      if (shape) patches.push(makeUpdatePatch(shape, updates));
+    }
+    const grownWalls = existingWalls.filter((w) => grown.has(w.id)).map(now);
     if (onTop > 0) toast.info(i18n.t('floormap.wallAlreadyThere', 'Det står redan en vägg där, så ingen ny ritades ovanpå.'));
     commit(params.wallKind === 'boundary' ? 'Dela rum' : 'Rita vägg', patches);
-    return created;
+    return [...created, ...grownWalls];
   },
 
   'shape.move'(params: ShapeMoveParams): void {
@@ -584,6 +609,27 @@ export const commands = {
     const patches: Patch[] = [...targeted, ...dependents].map((s) => ({ op: 'remove' as const, shape: s }));
     commit('Radera', patches);
     useFloorMapStore.getState().clearSelection();
+  },
+
+  /**
+   * Slå ihop väggarna: two walls on one line become the longer one, grown over both;
+   * what hung on the other moves onto it (geometry/wallMerge). One Ångra step.
+   */
+  'wall.merge'(params: { ids: [string, string]; thicknessMM?: number; heightMM?: number; asideMm?: number; label?: string }): string | null {
+    const shapes = getShapes();
+    const a = shapes.find((s) => s.id === params.ids[0]);
+    const b = shapes.find((s) => s.id === params.ids[1]);
+    if (!a || !b || a.locked || b.locked) return null;
+    const plan = mergeWalls(a, b, shapes, params);
+    if (!plan) return null;
+    const drop = shapes.find((s) => s.id === plan.dropId)!;
+    const patches: Patch[] = plan.changes.flatMap((c) => {
+      const shape = shapes.find((s) => s.id === c.id);
+      return shape ? [makeUpdatePatch(shape, c.updates)] : [];
+    });
+    patches.push({ op: 'remove', shape: drop });
+    commit(params.label ?? i18n.t('floormap.mergeWalls.step', 'Slå ihop väggar'), patches);
+    return plan.keepId;
   },
 
   'shape.update'(params: ShapeUpdateParams): void {

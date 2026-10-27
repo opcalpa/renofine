@@ -33,7 +33,24 @@ förslag via Se över ritningen på en import; olika djup = språng med hörn; k
 ändrar golvet = väggar, annars nisch; halvvägg = vanlig vägg med lägre höjd och "h 2 150" i planen; en väggsida mot två
 rum får ett band per rum.
 
-**Bygg före Cowork varv 6 (arbetshästen):**
+**Byggt 27 okt (arbetshästen, se commit):**
+- `geometry/wallMerge.ts` + kommandot `wall.merge`: den längre väggen blir kvar och växer över båda; dörrar/fönster
+  (positionOnWall) och väggbundna objekt (wallRelative) flyttas över där de står, vänds om väggen pekar åt andra hållet;
+  ytskikt följer med om bara den andra hade några. Aldrig ihop: olika fas (Rivs-biten), olika ytskikt på båda, olika sort
+  (rumsgräns), parallellt med olika djup (språng). Unit `wallMerge` 9.
+- Se över ritningen: `double` får Rätta (slå ihop) när väggarna överlappar minst 200 mm på längden; ny rad `inline`, EN
+  rad för alla väggar ritade i bitar ("N skarvar"), Rätta slår ihop alla i ett Ångra-steg. Treplans-PDF:en gav 6 skarvar
+  på 14 väggar. Lucka: en kortare kopia MITT på en lång vägg hittas inte (raden läser bara ändar nära ändar).
+- Knappen "Slå ihop väggarna" (markeringsraden + högerklick) för två väggar på en linje; olika tjocklek/höjd frågar
+  "Som den längre / Som den kortare". En vägg ritad rakt på en annan med samma tjocklek och höjd växer den (existerande id).
+- Kedjan: `geometry/wallChain.ts`, knappen "Markera hela kedjan (N väggar)". **Ändrat mot beslutet:** dubbelklick =
+  kedjan bröt vägen dubbelklick → Väggdetaljer → Visa väggvy (planner-arrange m.fl. röda; samma väg som användare tar),
+  så dubbelklick är kvar som förut. Carl avgör om dubbelklick ändå ska bli kedjan.
+- Halvväggen: `geometry/wallHeight.ts` (planens tak = vanligaste väggöjden), "h 2 150" kursivt grått vid väggen i
+  planen, väggvyn ritar taket streckat ovanför med "Glapp 250 mm" (förut stod "Tak 2 150" på halvväggens överkant).
+- e2e: planner-merge-walls (3), planner-half-wall (2).
+
+**Ursprunglig plan, bygg före Cowork varv 6 (arbetshästen):**
 1. Rätta på `double`-raden i Se över ritningen slår ihop väggarna (öppningar flyttas till den som blir kvar); knappen
    "Slå ihop väggarna" i raden när två markerade väggar ligger i linje och nuddar, frågar om tjocklek när den skiljer.
    Automerge när en vägg ritas i förlängningen av en med samma tjocklek och höjd.

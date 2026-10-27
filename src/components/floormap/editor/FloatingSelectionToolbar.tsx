@@ -78,6 +78,8 @@ import { RoomSheetAction } from './RoomSheetAction';
 import { WallLengthButton } from './WallLengthButton';
 import { BuiltInHeightField } from '../elevation/BuiltInHeightField';
 import { MergeRoomsAction } from './MergeRoomsAction';
+import { MergeWallsAction } from './MergeWallsAction';
+import { SelectChainAction } from './SelectChainAction';
 import { SelectionDetailsButton } from './SelectionDetailsButton';
 import { PhaseToggles } from './PhaseQuickActions';
 import { isPhaseable } from './phase';
@@ -255,7 +257,9 @@ export const FloatingSelectionToolbar = () => {
       {singleRoom && <RoomTakeoffAction room={selected[0]} />}
       {singleRoom && <RoomSheetAction room={selected[0]} />}
       {selected.length === 2 && <MergeRoomsAction rooms={selected} />}
+      {selected.length === 2 && <MergeWallsAction walls={selected} />}
       {singleWall && <WallLengthButton wall={selected[0]} room={wallRoom} />}
+      {singleWall && <SelectChainAction wall={selected[0]} />}
       {wallsOnly && !(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
       {singleImage && <ImagePropsInput shape={selected[0]} />}
       {stylableOnly && <ShapeStyleInput shapes={selected} />}

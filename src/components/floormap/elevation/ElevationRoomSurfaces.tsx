@@ -121,15 +121,21 @@ export function ElevationFloorAndCeiling({
   zoom,
   hasWall,
   interactive,
+  ceilingMM,
 }: {
   room: FloorMapShape;
   frame: Frame;
   zoom: number;
   hasWall: boolean;
   interactive: boolean;
+  /** The room's ceiling when the wall stops short of it (a half wall): drawn over the gap. */
+  ceilingMM?: number | null;
 }) {
   const { t } = useTranslation();
   const floorY = frame.wallY + frame.wallHeight;
+  const gapMM = ceilingMM && ceilingMM > frame.wallHeightMM ? ceilingMM - frame.wallHeightMM : 0;
+  const ceilingY = frame.wallY - gapMM * frame.effectiveScale;
+  const mm = (n: number) => Math.round(n).toLocaleString('sv-SE');
   const band = 14 / zoom;
   const openFloor = () => interactive && openRoomRow(room.id, null);
   const openCeiling = () => interactive && openRoomRow(room.id, 'ceiling-paint');
@@ -154,8 +160,29 @@ export function ElevationFloorAndCeiling({
       />
       {hasWall && (
         <>
+          {gapMM > 0 && (
+            <>
+              <Line
+                points={[frame.wallX, ceilingY, frame.wallX + frame.wallWidth, ceilingY]}
+                stroke={OBJECT_STYLE.hiddenInk}
+                strokeWidth={1 / zoom}
+                dash={[6 / zoom, 4 / zoom]}
+                listening={false}
+                name="elevation-ceiling-line"
+              />
+              <KonvaText
+                x={frame.wallX + frame.wallWidth + 6 / zoom}
+                y={(ceilingY + frame.wallY) / 2 - 5 / zoom}
+                text={t('roomElevation.gapToCeiling', 'Glapp {{mm}} mm', { mm: mm(gapMM) })}
+                fontSize={10 / zoom}
+                fill={OBJECT_STYLE.hiddenInk}
+                listening={false}
+                name="elevation-ceiling-gap"
+              />
+            </>
+          )}
           <Line
-            points={[frame.wallX, frame.wallY, frame.wallX + frame.wallWidth, frame.wallY]}
+            points={[frame.wallX, ceilingY, frame.wallX + frame.wallWidth, ceilingY]}
             stroke="transparent"
             strokeWidth={band}
             hitStrokeWidth={band}
@@ -167,8 +194,8 @@ export function ElevationFloorAndCeiling({
           />
           <KonvaText
             x={frame.wallX + 6 / zoom}
-            y={frame.wallY + 4 / zoom}
-            text={t('roomElevation.ceilingAt', 'Tak {{mm}}', { mm: Math.round(frame.wallHeightMM).toLocaleString('sv-SE') })}
+            y={ceilingY + 4 / zoom}
+            text={t('roomElevation.ceilingAt', 'Tak {{mm}}', { mm: mm(frame.wallHeightMM + gapMM) })}
             fontSize={10 / zoom}
             fill={OBJECT_STYLE.hiddenInk}
             name="elevation-ceiling-label"

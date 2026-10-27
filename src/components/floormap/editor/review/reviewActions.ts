@@ -13,7 +13,7 @@ import { calculateFitToContent } from '../../canvas/utils/fitToContent';
 import { execute, transaction } from '../core/commands';
 import { undo } from '../core/executor';
 import { mmToWorld } from '../core/units';
-import { FIX_ALL_KINDS, planReview, type Finding } from './planReview';
+import { FIX_ALL_KINDS, inlinePairs, planReview, type Finding } from './planReview';
 
 const t = (key: string, fallback: string, vars?: Record<string, unknown>) => i18n.t(key, fallback, vars) as string;
 /**
@@ -80,6 +80,29 @@ const fixedText = (f: Finding) =>
 /** Right one finding: one Ångra step, said in a toast that offers it. */
 export function fixFinding(f: Finding): void {
   if (!f.fix) return;
+  if (f.fix.mergeInline) {
+    const planId = useFloorMapStore.getState().currentPlanId;
+    let count = 0;
+    transaction(f.fix.label, () => {
+      for (let i = 0; i < MAX_FIX_STEPS; i++) {
+        const next = inlinePairs(useFloorMapStore.getState().shapes, planId)[0];
+        if (!next || !execute('wall.merge', { ids: next })) break;
+        count++;
+      }
+    });
+    if (count) toast.success(t('planReview.fixedInline', '{{count}} väggar färre, varje rad är en vägg nu', { count }), { action: undoStep(f.fix.label), duration: TOAST_MS });
+    return;
+  }
+  if (f.fix.merge) {
+    const kept = execute('wall.merge', { ...f.fix.merge, label: f.fix.label });
+    if (!kept) {
+      toast.info(t('planReview.mergeFailed', 'Väggarna gick inte att slå ihop, så inget ändrades.'), { duration: TOAST_MS });
+      return;
+    }
+    useFloorMapStore.getState().setSelectedShapeIds([kept]);
+    toast.success(t('planReview.fixedMerge', 'Väggarna är en vägg nu'), { action: undoStep(f.fix.label), duration: TOAST_MS });
+    return;
+  }
   execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
   if (f.kind === 'overlap' && f.roomId) {
     const cut = f.fix.changes.some((c) => c.updates.coordinates);

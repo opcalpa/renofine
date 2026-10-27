@@ -3301,7 +3301,21 @@
       "whereFirst": "Välj först var grunden ska ligga"
     },
     "planCreatedDescription": "\"{{name}}\" är öppen. Du ritar i den nu.",
-    "planShapeCount": "{{count}} saker på planen: väggar, rum, dörrar och inredning"
+    "planShapeCount": "{{count}} saker på planen: väggar, rum, dörrar och inredning",
+    "mergeWalls": {
+      "step": "Slå ihop väggar",
+      "failed": "Väggarna gick inte att slå ihop, så inget ändrades.",
+      "done": "En vägg nu. Dörrar och fönster står kvar där de var.",
+      "button": "Slå ihop väggarna",
+      "hint": "Väggarna blir en. Den längre blir kvar, dörrar och fönster på den andra flyttar över dit de står. Ångra tar tillbaka det.",
+      "which": "Väggarna är olika. Vilken ska gälla?",
+      "asLonger": "Som den längre: {{thickness}} mm tjock, {{height}} mm hög",
+      "asShorter": "Som den kortare: {{thickness}} mm tjock, {{height}} mm hög"
+    },
+    "wallChain": {
+      "button": "Markera hela kedjan ({{count}} väggar)",
+      "hint": "Markerar väggarna som hänger ihop ände mot ände, så du kan färga, ge höjd eller flytta dem i ett. Kedjan stannar där tre väggar möts."
+    }
   },
   "canvas": {
     "settings": "Ritinställningar",
@@ -6394,7 +6408,8 @@
     "object": "Objekt",
     "segmentTooSmall": "Segmentet är för litet för att visas",
     "niche": "Nisch",
-    "ceilingAt": "Tak {{mm}}"
+    "ceilingAt": "Tak {{mm}}",
+    "gapToCeiling": "Glapp {{mm}} mm"
   },
   "wallElevation": {
     "title": "Väggvy",
@@ -10244,7 +10259,12 @@
     "fixedOverlap": "Rummet följer väggarna igen",
     "overlapCut": "{{a}} och {{b}} ligger på varandra, {{m2}} m². {{manual}} har en egen form och inga väggar runt sig. Rätta klipper bort delen över {{other}}, så blir {{manual}} {{left}} m².",
     "fixedOverlapCut": "Delen som låg över rummet bredvid är bortklippt. {{name}} är nu {{m2}} m², och golvytan räknar inget dubbelt.",
-    "theRoom": "Rummet"
+    "theRoom": "Rummet",
+    "doubleMerge": "Två väggar ligger sida vid sida, {{mm}} mm isär. Samma vägg ritad två gånger? Rätta gör dem till en: den längre blir kvar och dörrar och fönster flyttar över.",
+    "inline": "Väggar ritade i bitar på samma linje ({{count}} skarvar). Rätta gör varje rad till en hel vägg, så den markeras, flyttas och kaklas i ett. Dörrar och fönster stannar där de är.",
+    "mergeFailed": "Väggarna gick inte att slå ihop, så inget ändrades.",
+    "fixedMerge": "Väggarna är en vägg nu",
+    "fixedInline": "{{count}} väggar färre, varje rad är en vägg nu"
   },
   "floorLegend": {
     "title": "Teckenförklaring"

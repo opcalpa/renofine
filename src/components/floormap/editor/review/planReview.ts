@@ -20,8 +20,13 @@
  *              Covers card kind 5 too: a length written on the centre line because
  *              the ends do not meet is the same open corner, with the same fix.
  *    double  — two loose ends of walls running side by side within reach: two walls
- *              drawn for one? Shown, never righted (which one is meant is the
- *              person's call).
+ *              drawn for one? When they overlap along their length, Rätta makes
+ *              them one (the longer stays, what hung on the other moves onto it:
+ *              Väggmodellen, Carl 27 okt); end to end a little aside is a jog, shown.
+ *    inline  — walls in a row on one line, joined end to end, same thickness,
+ *              height, phase and finish: one wall drawn in pieces (an import splits
+ *              at every stem). ONE row for all of them (six on a three-room PDF);
+ *              Rätta makes each row one wall, a stem at a joint becomes a T.
  *    overlap — two rooms whose floors lie on top of each other by more than 0,2 m²
  *              (an imported pocket that leaked past a wall the reader missed, a
  *              room shaped by hand past its neighbour). The floor area counts the
@@ -52,10 +57,11 @@ import { cutAway, roomOverlaps } from '../../utils/roomOverlaps';
 import { getWallGraph } from '../geometry/wallGraph';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { isManualRoom } from '../geometry/roomGaps';
+import { mergeConflict, whyNotMergeable } from '../geometry/wallMerge';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner' | 'overlap' | 'double' | 'plinth';
+export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'plinth';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -65,8 +71,14 @@ export interface Finding {
   shapeIds: string[];
   /** The line the row shows: an i18n key, its Swedish fallback and its values. */
   text: { key: string; fallback: string; vars?: Record<string, string | number> };
-  /** The change Rätta makes, as one shapes.update; none = only shown. */
-  fix?: { label: string; changes: ShapeUpdateParams[] };
+  /** The change Rätta makes, as one shapes.update (or one wall.merge); none = only shown. */
+  fix?: {
+    label: string;
+    changes: ShapeUpdateParams[];
+    merge?: { ids: [string, string]; asideMm?: number };
+    /** Every pair of walls in a row, merged until none is left (inlinePairs). */
+    mergeInline?: boolean;
+  };
   /** Gap in mm, for a corner. */
   mm?: number;
   /** The room Rätta makes follow its walls, for an overlap. */
@@ -86,6 +98,8 @@ const T_WORLD = 1;
 /** Two lines this close to parallel have no corner between them. */
 /** A wall continuing another this far off its line still runs straight on. */
 const STRAIGHT_ON_MM = 10;
+/** Two walls side by side overlapping this far along are one wall drawn twice, not a jog. */
+const DOUBLE_OVERLAP_MM = 200;
 const PARALLEL_SIN = Math.sin((5 * Math.PI) / 180);
 
 type End = { wall: FloorMapShape; end: 'start' | 'end'; at: Point; dir: Point };
@@ -260,20 +274,75 @@ function doubleFindings(shapes: FloorMapShape[], planId: string | null): Finding
       if (seen.has(id)) continue;
       seen.add(id);
       const gap = Math.round(worldToMm(aside));
+      const sameWall = alongOverlap(e.wall, f.wall) >= mmToWorld(DOUBLE_OVERLAP_MM) && !whyNotMergeable(e.wall, f.wall, REVIEW_CORNER_MM);
       out.push({
         id,
         kind: 'double',
         shapeIds: ids,
         mm: gap,
-        text: {
-          key: 'planReview.double',
-          fallback: 'Två väggar ligger sida vid sida, {{mm}} mm isär. Dubbla väggar? Är det samma vägg ritad två gånger kan du ta bort den ena.',
-          vars: { mm: gap.toLocaleString('sv-SE') },
-        },
+        text: sameWall
+          ? {
+              key: 'planReview.doubleMerge',
+              fallback: 'Två väggar ligger sida vid sida, {{mm}} mm isär. Samma vägg ritad två gånger? Rätta gör dem till en: den längre blir kvar och dörrar och fönster flyttar över.',
+              vars: { mm: gap.toLocaleString('sv-SE') },
+            }
+          : {
+              key: 'planReview.double',
+              fallback: 'Två väggar ligger sida vid sida, {{mm}} mm isär. Dubbla väggar? Är det samma vägg ritad två gånger kan du ta bort den ena.',
+              vars: { mm: gap.toLocaleString('sv-SE') },
+            },
+        ...(sameWall ? { fix: { label: 'Slå ihop väggar', changes: [], merge: { ids: [ids[0], ids[1]] as [string, string], asideMm: REVIEW_CORNER_MM } } } : {}),
       });
     }
   }
   return out;
+}
+
+/** How far two walls run beside each other along the first one's line. */
+function alongOverlap(a: FloorMapShape, b: FloorMapShape): number {
+  const c = lineOf(a), d = lineOf(b);
+  const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1) || 1;
+  const u = { x: (c.x2 - c.x1) / L, y: (c.y2 - c.y1) / L };
+  const t = (p: Point) => (p.x - c.x1) * u.x + (p.y - c.y1) * u.y;
+  const t1 = t({ x: d.x1, y: d.y1 }), t2 = t({ x: d.x2, y: d.y2 });
+  return Math.min(L, Math.max(t1, t2)) - Math.max(0, Math.min(t1, t2));
+}
+
+/** Two walls in a row on one line, end on end, alike in all but length: one wall drawn as two. */
+export function inlinePairs(shapes: FloorMapShape[], planId: string | null): [string, string][] {
+  const walls = shapes.filter((s) => isLineWall(s) && onPlan(s, planId) && !s.hidden && !s.locked);
+  const out: [string, string][] = [];
+  for (let i = 0; i < walls.length; i++) {
+    for (let j = i + 1; j < walls.length; j++) {
+      const a = walls[i], b = walls[j];
+      const touch = endsOf(a).some((e) => endsOf(b).some((f) => dist(e.at, f.at) < JOINED_WORLD));
+      if (!touch || whyNotMergeable(a, b, STRAIGHT_ON_MM)) continue;
+      const conflict = mergeConflict(a, b);
+      if (conflict.thickness || conflict.height) continue;
+      out.push([a.id, b.id]);
+    }
+  }
+  return out;
+}
+
+/** ONE row for every wall drawn in pieces: an import makes many, and a row each would bury the rest. */
+function inlineFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const pairs = inlinePairs(shapes, planId);
+  if (pairs.length === 0) return [];
+  return [
+    {
+      id: 'inline',
+      kind: 'inline',
+      shapeIds: [...new Set(pairs.flat())],
+      mm: pairs.length,
+      text: {
+        key: 'planReview.inline',
+        fallback: 'Väggar ritade i bitar på samma linje ({{count}} skarvar). Rätta gör varje rad till en hel vägg, så den markeras, flyttas och kaklas i ett. Dörrar och fönster stannar där de är.',
+        vars: { count: pairs.length },
+      },
+      fix: { label: 'Slå ihop väggar i rad', changes: [], mergeInline: true },
+    },
+  ];
 }
 
 const m2Text = (m2: number) => m2.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -369,6 +438,7 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...cornerFindings(shapes, planId),
     ...overlapFindings(shapes, planId),
     ...doubleFindings(shapes, planId),
+    ...inlineFindings(shapes, planId),
     ...plinthFindings(shapes, planId),
   ].filter(
     (f) => !gone.has(f.id)

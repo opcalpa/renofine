@@ -3946,7 +3946,21 @@
       "whereFirst": "Choose where the base goes first"
     },
     "planCreatedDescription": "\"{{name}}\" is open. You are drawing in it now.",
-    "planShapeCount": "{{count}} things on the plan: walls, rooms, doors and furniture"
+    "planShapeCount": "{{count}} things on the plan: walls, rooms, doors and furniture",
+    "mergeWalls": {
+      "step": "Merge walls",
+      "failed": "The walls could not be merged, so nothing changed.",
+      "done": "One wall now. Doors and windows stay where they were.",
+      "button": "Merge the walls",
+      "hint": "The walls become one. The longer one stays; doors and windows on the other move onto it where they stand. Undo takes it back.",
+      "which": "The walls differ. Which should apply?",
+      "asLonger": "As the longer: {{thickness}} mm thick, {{height}} mm high",
+      "asShorter": "As the shorter: {{thickness}} mm thick, {{height}} mm high"
+    },
+    "wallChain": {
+      "button": "Select the whole chain ({{count}} walls)",
+      "hint": "Selects the walls joined end to end, so you can paint, set the height of or move them at once. The chain stops where three walls meet."
+    }
   },
   "canvas": {
     "settings": "Drawing Settings",
@@ -6394,7 +6408,8 @@
     "object": "Object",
     "segmentTooSmall": "Segment is too small to display",
     "niche": "Niche",
-    "ceilingAt": "Ceiling {{mm}}"
+    "ceilingAt": "Ceiling {{mm}}",
+    "gapToCeiling": "Gap {{mm}} mm"
   },
   "wallElevation": {
     "title": "Wall Elevation View",
@@ -10244,7 +10259,12 @@
     "fixedOverlap": "The room follows its walls again",
     "overlapCut": "{{a}} and {{b}} lie on top of each other, {{m2}} m². {{manual}} has its own shape and no walls round it. Fix cuts away the part over {{other}}, leaving {{manual}} at {{left}} m².",
     "fixedOverlapCut": "The part lying over the room next to it is cut away. {{name}} is now {{m2}} m², and the floor area counts nothing twice.",
-    "theRoom": "The room"
+    "theRoom": "The room",
+    "doubleMerge": "Two walls lie side by side, {{mm}} mm apart. The same wall drawn twice? Fix makes them one: the longer stays and doors and windows move over.",
+    "inline": "Walls drawn in pieces on one line ({{count}} joints). Fix makes each row one whole wall, so it is selected, moved and tiled as one. Doors and windows stay where they are.",
+    "mergeFailed": "The walls could not be merged, so nothing changed.",
+    "fixedMerge": "The walls are one wall now",
+    "fixedInline": "{{count}} fewer walls, each row is one wall now"
   },
   "floorLegend": {
     "title": "Legend"

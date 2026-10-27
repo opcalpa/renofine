@@ -27,6 +27,8 @@ import { PHASE_STYLE, shownPhase } from '../phase';
 import { usePlanPhasing } from '../phaseState';
 import { openingPlacement } from '../geometry/openingGeometry';
 import { CORNER_GRIP_GAP_PX, wallCornerTargets } from '../geometry/wallCornerTargets';
+import { gapUnderCeilingMM, planCeilingMM } from '../geometry/wallHeight';
+import { getAdminDefaults } from '../../canvas/constants';
 
 interface WallsLayerProps {
   shapes: FloorMapShape[];
@@ -518,6 +520,41 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
             />
           );
         })}
+
+      {/* Halvväggen: a wall below the ceiling says its height beside it, as the architect writes "h 2 150". */}
+      {showDimensions &&
+        (() => {
+          const fallback = getAdminDefaults().wallHeightMM;
+          const ceiling = planCeilingMM(shapes, planId, fallback);
+          return drawnWalls.map((wall) => {
+            if (isBoundary(wall) || wall.hidden || gapUnderCeilingMM(wall, ceiling, fallback) === null) return null;
+            const c = wall.coordinates as LineCoordinates;
+            if (Math.hypot(c.x2 - c.x1, c.y2 - c.y1) * zoom < 40) return null;
+            let angle = (Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI;
+            if (angle > 90 || angle < -90) angle += 180;
+            const text = `h ${(wall.heightMM ?? fallback).toLocaleString('sv-SE')}`;
+            const width = text.length * 5.2;
+            return (
+              <Text
+                key={`height-${wall.id}`}
+                x={(c.x1 + c.x2) / 2}
+                y={(c.y1 + c.y2) / 2}
+                offsetX={width / 2 / zoom}
+                offsetY={-(mmToWorld((wall.thicknessMM ?? 100) / 2) + 3 / zoom)}
+                width={width / zoom}
+                align="center"
+                text={text}
+                fontSize={9 / zoom}
+                fontStyle="italic"
+                fill="#6b7280"
+                rotation={angle}
+                listening={false}
+                perfectDrawEnabled={false}
+                name="wall-height-label"
+              />
+            );
+          });
+        })()}
     </>
   );
 };

@@ -14,6 +14,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { mergeLabel, mergeRooms } from './MergeRoomsAction';
+import { choiceLabel, mergeSelectedWalls, wallMergeChoices } from './MergeWallsAction';
+import { chainLabel, chainOf, selectChain } from './SelectChainAction';
 import { mergeableRooms } from './geometry/mergeRooms';
 import {
   AppWindow,
@@ -41,6 +43,7 @@ import {
   CornerUpRight,
   Calculator,
   FileText,
+  Spline,
 } from 'lucide-react';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
@@ -92,6 +95,8 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
   const singleWall = selected.length === 1 && selected[0].type === 'wall';
   // Two rooms side by side: the same merge as the bar's button.
   const merge = useMemo(() => (selected.length === 2 && selected.every((s) => s.type === 'room') ? mergeableRooms(selected, shapes) : null), [selected, shapes]);
+  const wallChoices = useMemo(() => wallMergeChoices(selected), [selected]);
+  const chain = useMemo(() => chainOf(selected, shapes, useFloorMapStore.getState().currentPlanId), [selected, shapes]);
   const wallRoom = singleWall
     ? findRoomForWall(selected[0], shapes, useFloorMapStore.getState().currentPlanId)
     : null;
@@ -251,6 +256,18 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
               {mergeLabel(merge, t)}
             </button>
           )}
+          {chain && (
+            <button className={ITEM_CLASS} data-testid="context-select-wall-chain" onClick={run(() => selectChain(chain))}>
+              <Spline className="h-4 w-4" />
+              {chainLabel(chain, t)}
+            </button>
+          )}
+          {wallChoices?.map((c) => (
+            <button key={c.from} className={ITEM_CLASS} data-testid={`context-merge-walls-${c.from}`} onClick={run(() => mergeSelectedWalls(selected, c, t))}>
+              <Combine className="h-4 w-4" />
+              {wallChoices.length === 1 ? t('floormap.mergeWalls.button', 'Slå ihop väggarna') : choiceLabel(c, t)}
+            </button>
+          ))}
           {selected.length > 1 && <ArrangeMenuItems itemClass={ITEM_CLASS} onDone={onClose} />}
           <button className={ITEM_CLASS} onClick={run(() => execute('selection.duplicate', { ids }))}>
             <CopyPlus className="h-4 w-4" />

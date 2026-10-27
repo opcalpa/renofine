@@ -72,6 +72,7 @@ import { isMirroredCategory } from './editor/sync/roomItemSync';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { execute } from './editor/core/commands';
 import { wheelZoomFactor, zoomAbout } from './editor/core/wheelZoom';
+import { planCeilingMM } from './editor/geometry/wallHeight';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
 import { wallFrame, projectOntoWall, openingHeights, nicheOf } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
@@ -2592,6 +2593,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                     zoom={zoom}
                     hasWall={visualization.hasWall}
                     interactive={!selectedUnifiedObject && !selectedOpeningKind && !textPlacementArmed}
+                    ceilingMM={planCeilingMM(shapes, currentPlanId, getAdminDefaults().wallHeightMM)}
                   />
                 )}
 

@@ -96,7 +96,9 @@ supabase/
   Ett T är alltid två väggar: balken delas inte vid stammen. Väggar i linje med samma tjocklek och höjd slås ihop av sig
   själva när de ritas; på en import föreslår "Se över ritningen" det (Rätta), och "Slå ihop väggarna" frågar vilken
   tjocklek som gäller när de skiljer. Två parallella väggar med olika djup är ett språng, alltså väggar med hörn, aldrig en
-  vägg. Det som ska bli färre är det man greppar: klick = väggen, dubbelklick = hela kedjan. Ändrar ett hack golvet är det
+  vägg. Det som ska bli färre är det man greppar: klick = väggen, "Markera hela kedjan" i raden = väggarna ände mot
+  ände (stannar där tre möts). Dubbelklick öppnar Väggdetaljer som förut: den vägen till väggvyn kan folk redan, och
+  dubbelklick = kedjan tog bort den för varje vägg i ett rum (27 okt). Ändrar ett hack golvet är det
   väggar med hörn; ändrar det inte golvet är det en nisch. En lägre vägg (halvvägg) är en vanlig vägg med lägre höjd, och
   planen skriver höjden vid den i tunn text ("h 2 150"). En väggsida som vetter mot två rum (balken i ett T) ska kunna ha
   ett band per rum. Underlag: BACKLOG `planner-refine-after-import-2026-10-27`.
