@@ -10009,6 +10009,11 @@
       "right": "Höger",
       "below": "Under"
     },
+    "gapToLine": "{{side}} {{mm}} mm till {{target}}",
+    "gapTo": {
+      "wall": "väggen",
+      "opening": "öppningen"
+    },
     "gapsHint": "Sett framifrån. Skriv ett mått så flyttas objektet dit.",
     "gapsInHostHint": "Mätt mot {{host}}, sett framifrån. Skriv ett mått så flyttas objektet dit.",
     "gapsNone": "inget intill",

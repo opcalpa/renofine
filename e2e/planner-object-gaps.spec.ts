@@ -73,6 +73,8 @@ test('avst책nd: ett undersk책p skjuts l채ngs v채ggen och ut fr책n den, en fri l�
   expect((await shape(page, unit)).wallRelative).toBeTruthy();
   await openDetails(unit);
   await expect(page.getByTestId('object-gap-back')).toHaveValue('0');
+  // The summary says what each gap is measured to (beslut 27 okt).
+  await expect(page.getByTestId('row-object-gaps-value')).toContainText('till v채ggen');
   const startBefore = (await shape(page, unit)).wallRelative!.distanceFromWallStart;
   await typeGap(page, 'left', 100);
   await typeGap(page, 'back', 20);

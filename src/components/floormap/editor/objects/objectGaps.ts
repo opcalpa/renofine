@@ -13,7 +13,7 @@
 import type { FloorMapShape } from '../../types';
 import { worldPerMm } from '../core/units';
 import { objectPlacement, wallHalfThicknessMM, worldFromWallRelative, type Point } from './objectModel';
-import { freeGapsWorld, wallGapAround, type WorldDir } from './objectSnap';
+import { freeGapsWorld, wallGapAround, wallGapTargets, type GapTarget, type WorldDir } from './objectSnap';
 
 export type GapSide = 'back' | 'left' | 'right';
 
@@ -78,6 +78,15 @@ export function objectGaps(shape: FloorMapShape, shapes: FloorMapShape[], planId
     return w == null ? null : w / ppm;
   };
   return { back: mm('back'), left: mm('left'), right: mm('right') };
+}
+
+/** What the left and right gaps of an object on a wall are measured to; null for a free object. */
+export function objectGapTargets(shape: FloorMapShape, shapes: FloorMapShape[]): Record<'left' | 'right', GapTarget> | null {
+  const host = hostWall(shape, shapes);
+  if (!host) return null;
+  const ends = wallGapTargets(shape.id, host.rel, shapes);
+  if (!ends) return null;
+  return onPlusSide(host.rel) ? { left: ends.lo, right: ends.hi } : { left: ends.hi, right: ends.lo };
 }
 
 /** Where the object goes for `side` to measure `mm`; null when that side has nothing to measure to. */

@@ -135,6 +135,46 @@ export function wallGapAround(selfId: string, rel: WallRel, shapes: FloorMapShap
   return { lo: left, hi: right };
 }
 
+/** What a gap along the wall is measured to: the corner, an opening, or another unit. */
+export type GapTarget = { kind: 'corner' } | { kind: 'opening' } | { kind: 'object'; shape: FloorMapShape };
+
+/**
+ * What stands at each end of the gap around an object on a wall (`lo` toward the wall's start), so
+ * "Avstånd vänster 450" can say to what (beslut 27 okt: "höger 0" did not say from what).
+ */
+export function wallGapTargets(selfId: string, rel: WallRel, shapes: FloorMapShape[]): { lo: GapTarget; hi: GapTarget } | null {
+  const f = wallFrame(rel.wallId, shapes);
+  if (!f) return null;
+  const start = rel.distanceFromWallStart;
+  const end = start + rel.width;
+  const mid = (start + end) / 2;
+  let left = f.insets.start;
+  let right = f.lengthMm - f.insets.end;
+  let lo: GapTarget = { kind: 'corner' };
+  let hi: GapTarget = { kind: 'corner' };
+  const target = (n: WallRel): GapTarget => {
+    const shape = shapes.find((s) => s.wallRelative === n);
+    return shape ? { kind: 'object', shape } : { kind: 'opening' };
+  };
+  // The same choice as `obstacles`, remembering what won.
+  for (const n of wallNeighbours(selfId, rel, shapes)) {
+    const nStart = n.distanceFromWallStart;
+    const nEnd = nStart + n.width;
+    const overlap = Math.min(end, nEnd) - Math.max(start, nStart);
+    if (overlap > Math.min(end - start, n.width) / 2) continue;
+    if (nStart + n.width / 2 < mid) {
+      if (nEnd > left) {
+        left = nEnd;
+        lo = target(n);
+      }
+    } else if (nStart < right) {
+      right = nStart;
+      hi = target(n);
+    }
+  }
+  return { lo, hi };
+}
+
 /** What stands beside an interval on the wall: the nearest edge on each side, mm along the wall. */
 function obstacles(f: WallFrame, neighbours: WallRel[], start: number, end: number) {
   let left = f.insets.start;

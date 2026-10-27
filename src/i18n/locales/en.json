@@ -10009,6 +10009,11 @@
       "right": "Right",
       "below": "Below"
     },
+    "gapToLine": "{{side}} {{mm}} mm to {{target}}",
+    "gapTo": {
+      "wall": "the wall",
+      "opening": "the opening"
+    },
     "gapsHint": "Seen from the front. Type a distance and the object moves there.",
     "gapsInHostHint": "Measured against {{host}}, seen from the front. Type a distance and the object moves there.",
     "gapsNone": "nothing beside it",

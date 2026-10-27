@@ -51,7 +51,7 @@ import { updateRoomItemFinishForShape } from '../utils/roomItemLink';
 import { paintFromLegacy, paintLabel, paintSpecOf, samePaint, type PaintSpec } from '@/lib/paintColour';
 import { slabLookOf, slabSwatchUrl } from '../canvas/utils/slabPattern';
 import { keepsDoors } from '../editor/objects/cabinetDefaults';
-import { moveForGap, objectGaps, type GapSide } from '../editor/objects/objectGaps';
+import { moveForGap, objectGaps, type GapSide, objectGapTargets } from '../editor/objects/objectGaps';
 import { SwitchLinksRow } from './SwitchLinksRow';
 import { HostRow, hostLabel } from './HostRow';
 import { hostGaps, moveInHost, type HostGapSide } from '../editor/objects/objectHost';
@@ -188,6 +188,7 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const gaps = useMemo(() => objectGaps(shape, shapes, planId), [shape, shapes, planId]);
+  const targets = useMemo(() => objectGapTargets(shape, shapes), [shape, shapes]);
   const hosted = useMemo(() => hostGaps(shape, shapes), [shape, shapes]);
   if (hosted) return <HostGapsRow shape={shape} hosted={hosted} disabled={disabled} open={open} onToggle={onToggle} />;
   if (!gaps) return null;
@@ -195,8 +196,22 @@ const ObjectGapsRow = ({ shape, disabled, open, onToggle }: { shape: FloorMapSha
   // Left and right first, as you face it; flush against the wall behind (0) is the usual case and goes unsaid.
   const order: GapSide[] = ['left', 'right', 'back'];
   const said = order.filter((side) => gaps[side] != null && !(side === 'back' && Math.round(gaps.back!) === 0));
+  // Each gap says what it is measured to (beslut 27 okt: "höger 0" did not say from what).
+  const targetName = (side: GapSide): string => {
+    if (side === 'back') return t('objectDetails.gapTo.wall', 'väggen');
+    const target = targets?.[side];
+    if (!target || target.kind === 'corner') return t('objectDetails.gapTo.wall', 'väggen');
+    if (target.kind === 'opening') return t('objectDetails.gapTo.opening', 'öppningen');
+    return shownObjectName(target.shape.name, getObjectDef(target.shape), t);
+  };
   const summary = said.length
-    ? `${said.map((side) => `${label(side).toLowerCase()} ${mmText(gaps[side]!)}`).join(' · ')} mm`
+    ? said
+        .map((side) =>
+          targets || side === 'back'
+            ? t('objectDetails.gapToLine', '{{side}} {{mm}} mm till {{target}}', { side: label(side).toLowerCase(), mm: mmText(gaps[side]!), target: targetName(side) })
+            : `${label(side).toLowerCase()} ${mmText(gaps[side]!)} mm`
+        )
+        .join(' · ')
     : t('objectDetails.gapsNone', 'inget intill');
   const setGap = (side: GapSide, mm: number) => {
     const s = useFloorMapStore.getState();
