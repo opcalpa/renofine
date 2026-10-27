@@ -365,7 +365,8 @@ function inlineFindings(shapes: FloorMapShape[], planId: string | null): Finding
 /** ONE row for every wall a little off the plan's square: an import tilts many by the same pixel. */
 function slantFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
   const walls = shapes.filter((s) => isLineWall(s) && onPlan(s, planId) && !s.hidden && !s.locked);
-  const slanted = slantedWalls(walls);
+  // A room boundary is a line, not a wall: one drawn across a corner on a slant is meant (blind review 27 okt).
+  const slanted = slantedWalls(walls).filter((w) => !isBoundary(walls.find((x) => x.id === w.id)!));
   if (slanted.length === 0) return [];
   const most = Math.max(...slanted.map((w) => Math.abs(w.deg)));
   return [

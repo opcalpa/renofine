@@ -118,7 +118,7 @@ export function fixFinding(f: Finding): void {
       // Read again after each run: a corner one run moves is the next one's end.
       for (let i = 0; i < MAX_FIX_STEPS; i++) {
         const walls = wallsOn(planId).filter((w) => !stuckIds.has(w.id));
-        const next = slantedWalls(walls).find((s) => !done.has(s.id));
+        const next = slantedWalls(walls).find((s) => !done.has(s.id) && f.shapeIds.includes(s.id));
         const run = next && straightRun(wallsOn(planId), next.id);
         if (!next || !run) break;
         const before = roomAreas(planId);

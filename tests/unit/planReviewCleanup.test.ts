@@ -83,3 +83,8 @@ test('the picture under a plan with named rooms is offered hidden; without rooms
 test('a stub is never offered to grow back onto the wall it stands on (it would shrink to nothing)', () => {
   assert.ok(!kinds([...box(), wall('stub', 2000, 3000, 2000, 2866)]).includes('corner'));
 });
+
+test('a room boundary drawn on a slant is a line, not a wall askew', () => {
+  const boundary = { ...wall('b', 0, 0, 1000, 40), metadata: { wallKind: 'boundary' } } as FloorMapShape;
+  assert.ok(!kinds([...box(), boundary]).includes('slant'));
+});
