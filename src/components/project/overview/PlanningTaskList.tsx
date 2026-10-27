@@ -61,6 +61,7 @@ import {
 } from "@/lib/materialRecipes";
 import { TASK_COSTS_EMBED, flattenTaskCostRows, splitTaskCostFields, saveTaskCosts } from "@/lib/taskCosts";
 import { explainNeedsAccount } from '@/lib/needsAccount';
+import { formatMarkup, isFixedPrice, taskEconomy } from "../budget/shared/budgetCalc";
 
 /** E2: provenance of a suggested calc cell (Renaida/estimation engine). */
 interface EstimateMeta {
@@ -92,6 +93,8 @@ interface PlanningTask {
   cost_center: string | null;
   rot_amount: number | null;
   rot_eligible: boolean | null;
+  /** A cost the builder typed in for the task; replaces the estimate in Kostnad (as in Budget). */
+  paid_amount?: number | null;
 }
 
 interface Room {
@@ -114,6 +117,8 @@ interface PlanningMaterial {
   status: string;
   vendor_name: string | null;
   kind: "material" | "subcontractor";
+  source_material_id: string | null;
+  exclude_from_budget: boolean | null;
 }
 
 type ExtraColumnKey = "hours" | "hourlyRate" | "room" | "costType" | "profit" | "description" | "markup" | "rotAmount" | "budget" | "materialEstimate";
@@ -559,7 +564,7 @@ export function PlanningTaskList({
         .eq("project_id", projectId),
       supabase
         .from("materials")
-        .select("id, name, quantity, unit, price_per_unit, price_total, markup_percent, task_id, room_id, status, vendor_name, description")
+        .select("id, name, quantity, unit, price_per_unit, price_total, markup_percent, task_id, room_id, status, vendor_name, description, source_material_id, exclude_from_budget")
         .eq("project_id", projectId),
     ]);
 
@@ -600,6 +605,8 @@ export function PlanningTaskList({
         status: m.status,
         vendor_name: m.vendor_name,
         kind: (m.description === "__subcontractor__" ? "subcontractor" : "material") as "material" | "subcontractor",
+        source_material_id: m.source_material_id ?? null,
+        exclude_from_budget: m.exclude_from_budget ?? null,
       }))
     );
 
@@ -1516,34 +1523,12 @@ export function PlanningTaskList({
     [tasks, runEstimate]
   );
 
-  const calcTaskProfit = useCallback((task: PlanningTask) => {
-    const costPct = task.labor_cost_percent ?? profileLaborCostPercent ?? 50;
-    // Lump-sum mode: no hours/rate/UE set but kundpris entered directly
-    const isLumpSum = !task.estimated_hours && !task.hourly_rate && !task.subcontractor_cost;
-    const laborBase = isLumpSum && task.budget
-      ? task.budget
-      : (task.estimated_hours || 0) * (task.hourly_rate || 0);
-    const laborProfit = laborBase * (1 - costPct / 100);
-
-    const ueProfit = (task.subcontractor_cost || 0) * (task.markup_percent || 0) / 100;
-
-    // Material profit
-    const items = task.material_items || [];
-    let materialProfit = 0;
-    if (items.length > 0) {
-      const hasPerRow = items.some(i => (i.markup_percent ?? null) !== null);
-      if (hasPerRow) {
-        materialProfit = items.reduce((sum, i) => sum + (i.amount || 0) * (i.markup_percent || 0) / 100, 0);
-      } else {
-        const base = items.reduce((sum, i) => sum + (i.amount || 0), 0);
-        materialProfit = base * (task.material_markup_percent || 0) / 100;
-      }
-    } else {
-      materialProfit = (task.material_estimate || 0) * (task.material_markup_percent || 0) / 100;
-    }
-
-    return laborProfit + ueProfit + materialProfit;
-  }, [profileLaborCostPercent]);
+  // Vinst = kundpris − kostnad, the one formula Budget and the overview read too (beslut 27 okt § 6).
+  const economyOf = useCallback(
+    (task: PlanningTask) => taskEconomy(task, materials, profileLaborCostPercent ?? 50),
+    [materials, profileLaborCostPercent],
+  );
+  const calcTaskProfit = useCallback((task: PlanningTask) => economyOf(task).profit, [economyOf]);
 
   const standaloneBudget = materialsByTask.standalone.reduce((sum, m) => {
     const base = m.price_total ?? Math.round((m.quantity || 0) * (m.price_per_unit || 0));
@@ -2151,11 +2136,16 @@ export function PlanningTaskList({
                           </span>
                         ) : null;
 
+                      // Fast pris: no hours behind the price, so say so instead of a blank (beslut 27 okt § 6).
+                      const empty = field === "estimated_hours" && isFixedPrice(task)
+                        ? t("taskCost.fixedPrice", "fast pris")
+                        : "–";
+
                       if (effectiveLock || isLocked) {
                         return display ? (
                           <span className={`text-sm ${field === "budget" ? "font-medium" : "text-muted-foreground"}`}>{display}{calcChip}</span>
                         ) : (
-                          <span className="text-xs text-muted-foreground">–</span>
+                          <span className="text-xs text-muted-foreground">{empty}</span>
                         );
                       }
 
@@ -2168,7 +2158,7 @@ export function PlanningTaskList({
                             setEditValue(value != null ? String(value) : "");
                           }}
                         >
-                          {display || "–"}
+                          {display || empty}
                           {calcChip}
                         </button>
                       );
@@ -2405,12 +2395,18 @@ export function PlanningTaskList({
                             const hasMatMarkup = (task.material_markup_percent && task.material_markup_percent > 0)
                               || (task.material_items || []).some(i => i.markup_percent && i.markup_percent > 0);
                             const hasUeMarkup = task.markup_percent && task.markup_percent > 0;
-                            if (!hasMatMarkup && !hasUeMarkup) return null;
+                            // Påslag is a percentage and never blank: "0 %" (beslut 27 okt § 6).
+                            if (!hasMatMarkup && !hasUeMarkup) {
+                              return <span className="text-xs text-muted-foreground tabular-nums">{formatMarkup(0)}</span>;
+                            }
+                            const shown = hasUeMarkup ? task.markup_percent : task.material_markup_percent;
                             return (
                               <TooltipProvider>
                                 <Tooltip>
                                   <TooltipTrigger asChild>
-                                    <span className="text-xs text-amber-600 cursor-default">*</span>
+                                    <span className="text-xs text-amber-600 cursor-default tabular-nums">
+                                      {shown ? formatMarkup(shown) : ""}*
+                                    </span>
                                   </TooltipTrigger>
                                   <TooltipContent side="left" className="max-w-[200px]">
                                     <p className="text-xs">
@@ -2589,77 +2585,98 @@ export function PlanningTaskList({
                         })()}
                       </td>
                       {show.profit && (() => {
-                        const rowProfit = calcTaskProfit(task);
-                        const laborTotal = (task.estimated_hours || 0) * (task.hourly_rate || 0);
+                        const econ = economyOf(task);
+                        const rowProfit = econ.profit;
                         const costPct = task.labor_cost_percent ?? profileLaborCostPercent ?? 50;
                         const marginPct = 100 - costPct;
-                        const laborProfit = laborTotal * marginPct / 100;
-                        const ueProfit = (task.subcontractor_cost || 0) * (task.markup_percent || 0) / 100;
-                        const matProfit = rowProfit - laborProfit - ueProfit;
+                        const labourPrice = econ.fixedPrice
+                          ? Math.max(0, econ.price - econ.material)
+                          : (task.estimated_hours || 0) * (task.hourly_rate || 0);
+                        const labourCost = labourPrice * costPct / 100;
+                        const typedCost = (task.paid_amount || 0) > 0;
+                        const tone = rowProfit >= 0 ? "text-green-600" : "text-destructive";
 
                         return (
-                          <td className="text-right hidden sm:table-cell px-3 py-2.5">
-                            {rowProfit > 0 ? (
+                          <td className="text-right hidden sm:table-cell px-3 py-2.5" data-testid="planning-task-profit">
+                            {econ.price > 0 ? (
                               <HoverCard openDelay={200} closeDelay={100}>
                                 <HoverCardTrigger asChild>
-                                  <button className={`text-sm ${rowProfit >= 0 ? "text-green-600" : "text-destructive"} hover:underline`} onClick={(e) => e.stopPropagation()}>
+                                  <button className={`text-sm ${tone} hover:underline`} onClick={(e) => e.stopPropagation()}>
                                     {formatCurrency(rowProfit, currency)}
                                   </button>
                                 </HoverCardTrigger>
                                 <HoverCardContent className="w-72 p-3" align="end" side="top">
                                   <div className="space-y-2 text-xs">
-                                    {laborProfit > 0 && (
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-muted-foreground">{t("taskCost.customerPrice", "Kundpris")}:</span>
+                                      <span>{formatCurrency(econ.price, currency)}</span>
+                                    </div>
+                                    {typedCost ? (
                                       <div className="flex items-center justify-between gap-2">
-                                        <span className="text-muted-foreground">{t("planningTasks.estLabor")}:</span>
-                                        <span>
-                                          {formatCurrency(laborTotal, currency)} ×{" "}
-                                          <Popover>
-                                            <PopoverTrigger asChild>
-                                              <button className="text-green-600 font-medium hover:underline">{marginPct}%</button>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-48 p-3" align="end" onClick={(e) => e.stopPropagation()}>
-                                              <div className="space-y-2">
-                                                <Label className="text-xs">{t("planningTasks.laborMargin", "Labor margin")} (%)</Label>
-                                                <div className="flex gap-2">
-                                                  <Input
-                                                    type="number"
-                                                    className="h-7 text-sm w-20"
-                                                    defaultValue={marginPct}
-                                                    onKeyDown={(e) => {
-                                                      if (e.key === "Enter") {
-                                                        const val = parseFloat((e.target as HTMLInputElement).value);
-                                                        if (!isNaN(val)) handleSaveMargin(task.id, 100 - val);
-                                                      }
-                                                    }}
-                                                    onBlur={(e) => {
-                                                      const val = parseFloat(e.target.value);
-                                                      if (!isNaN(val) && val !== marginPct) handleSaveMargin(task.id, 100 - val);
-                                                    }}
-                                                  />
-                                                  <span className="text-xs text-muted-foreground self-center">%</span>
-                                                </div>
-                                              </div>
-                                            </PopoverContent>
-                                          </Popover>
-                                          {" "}= {formatCurrency(Math.round(laborProfit), currency)}
-                                        </span>
+                                        <span className="text-muted-foreground">{t("budget.cost", "Kostnad")}:</span>
+                                        <span>− {formatCurrency(econ.cost, currency)}</span>
                                       </div>
-                                    )}
-                                    {ueProfit > 0 && (
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="text-muted-foreground">UE:</span>
-                                        <span>{formatCurrency(task.subcontractor_cost || 0, currency)} × {task.markup_percent}% = {formatCurrency(Math.round(ueProfit), currency)}</span>
-                                      </div>
-                                    )}
-                                    {matProfit > 0 && (
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="text-muted-foreground">{t("planningTasks.estMaterial")}:</span>
-                                        <span>{formatCurrency(Math.round(matProfit), currency)}</span>
-                                      </div>
+                                    ) : (
+                                      <>
+                                        {labourPrice > 0 && (
+                                          <div className="flex items-center justify-between gap-2">
+                                            <span className="text-muted-foreground">{t("planningTasks.estLabor")}:</span>
+                                            <span>
+                                              − {formatCurrency(labourPrice, currency)} ×{" "}
+                                              <Popover>
+                                                <PopoverTrigger asChild>
+                                                  <button className="font-medium hover:underline">{costPct}%</button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-48 p-3" align="end" onClick={(e) => e.stopPropagation()}>
+                                                  <div className="space-y-2">
+                                                    <Label className="text-xs">{t("planningTasks.laborMargin", "Labor margin")} (%)</Label>
+                                                    <div className="flex gap-2">
+                                                      <Input
+                                                        type="number"
+                                                        className="h-7 text-sm w-20"
+                                                        defaultValue={marginPct}
+                                                        onKeyDown={(e) => {
+                                                          if (e.key === "Enter") {
+                                                            const val = parseFloat((e.target as HTMLInputElement).value);
+                                                            if (!isNaN(val)) handleSaveMargin(task.id, 100 - val);
+                                                          }
+                                                        }}
+                                                        onBlur={(e) => {
+                                                          const val = parseFloat(e.target.value);
+                                                          if (!isNaN(val) && val !== marginPct) handleSaveMargin(task.id, 100 - val);
+                                                        }}
+                                                      />
+                                                      <span className="text-xs text-muted-foreground self-center">%</span>
+                                                    </div>
+                                                  </div>
+                                                </PopoverContent>
+                                              </Popover>
+                                              {" "}= {formatCurrency(Math.round(labourCost), currency)}
+                                            </span>
+                                          </div>
+                                        )}
+                                        {(task.subcontractor_cost || 0) > 0 && (
+                                          <div className="flex items-center justify-between gap-2">
+                                            <span className="text-muted-foreground">UE:</span>
+                                            <span>− {formatCurrency(task.subcontractor_cost || 0, currency)}</span>
+                                          </div>
+                                        )}
+                                        {econ.material > 0 && (
+                                          <div className="flex items-center justify-between gap-2">
+                                            <span className="text-muted-foreground">{t("planningTasks.estMaterial")}:</span>
+                                            <span>− {formatCurrency(Math.round(econ.material), currency)}</span>
+                                          </div>
+                                        )}
+                                      </>
                                     )}
                                     <div className="border-t pt-1.5 flex items-center justify-between font-medium">
                                       <span>{t("taskCost.result")}:</span>
-                                      <span className="text-green-600">{formatCurrency(rowProfit, currency)}</span>
+                                      <span className={tone}>
+                                        {formatCurrency(rowProfit, currency)}
+                                        <span className="ml-1 font-normal text-muted-foreground">
+                                          ({t("budget.margin", "Marginal")} {econ.margin} %)
+                                        </span>
+                                      </span>
                                     </div>
                                   </div>
                                 </HoverCardContent>
@@ -3111,7 +3128,7 @@ export function PlanningTaskList({
                     {show.profit && (
                       <td className="text-right hidden sm:table-cell px-3 py-2.5">
                         <span className={`text-sm font-bold tabular-nums ${totalProfit >= 0 ? "text-green-600" : "text-destructive"}`}>
-                          {totalProfit > 0 ? formatCurrency(totalProfit, currency) : null}
+                          {totalProfit !== 0 ? formatCurrency(totalProfit, currency) : null}
                         </span>
                       </td>
                     )}

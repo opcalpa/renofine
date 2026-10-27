@@ -27,7 +27,7 @@ import { getStatusBadgeColor } from "@/lib/statusColors";
 import { getEvidenceColor } from "@/lib/evidenceStatus";
 import type { BudgetRow, ColumnDef, DisplayRow } from "./types";
 import type { BudgetTotals } from "./useBudgetFilters";
-import { getEffectiveCost } from "./budgetCalc";
+import { getEffectiveCost, marginPercent } from "./budgetCalc";
 
 /** Maps snake_case status values to camelCase i18n keys */
 export function budgetStatusKey(s: string): string {
@@ -370,6 +370,17 @@ export function renderCell(col: ColumnDef, row: DisplayRow, ctx: CellContext): R
     }
     case "remaining": {
       if (isPurchase) return <span className="text-muted-foreground/30">{"–"}</span>;
+      // The builder's column is Vinst: kundpris − kostnad per task, material included (beslut 27 okt § 6).
+      // A material row's cost is already in its task's Vinst, so it shows none of its own.
+      if (isBuilder) {
+        if (row.type !== "task") return <span className="text-muted-foreground/30">{"–"}</span>;
+        const profit = row.profit ?? row.budget - getEffectiveCost(row);
+        return (
+          <span className={profit < 0 ? "text-destructive" : profit > 0 ? "text-green-600" : ""}>
+            {formatCurrency(profit, currency)}
+          </span>
+        );
+      }
       if (isMaterialBudgetPost) {
         const consumed = row.consumedTotal ?? 0;
         const remaining = row.budget - consumed;
@@ -378,15 +389,6 @@ export function renderCell(col: ColumnDef, row: DisplayRow, ctx: CellContext): R
         if (pctLeft <= 0) matColorClass = "text-destructive";
         else if (pctLeft <= 0.2) matColorClass = "text-amber-500";
         return <span className={matColorClass}>{formatCurrency(remaining, currency)}</span>;
-      }
-      if (isBuilder) {
-        if (row.type === "material") return <span className="text-muted-foreground/30">{"–"}</span>;
-        const result = row.budget - getEffectiveCost(row);
-        return (
-          <span className={result < 0 ? "text-destructive" : result > 0 ? "text-green-600" : ""}>
-            {formatCurrency(result, currency)}
-          </span>
-        );
       }
       const quoted = row.type === "task" ? row.budget : row.estimatedCost;
       if (quoted <= 0) return <span className="text-muted-foreground/30">{"–"}</span>;
@@ -399,9 +401,8 @@ export function renderCell(col: ColumnDef, row: DisplayRow, ctx: CellContext): R
     }
     case "margin": {
       if (row.type !== "task") return <span className="text-muted-foreground/30">{"–"}</span>;
-      const effectiveCost = getEffectiveCost(row);
-      const result = row.budget - effectiveCost;
-      const marginPct = row.budget > 0 ? Math.round((result / row.budget) * 100) : 0;
+      const result = row.profit ?? row.budget - getEffectiveCost(row);
+      const marginPct = marginPercent(result, row.budget);
       const plannedMarkup = row.markupPercent;
       let colorClass = "text-muted-foreground";
       if (marginPct < 0) colorClass = "text-destructive";
@@ -686,13 +687,24 @@ export interface FooterCellContext {
   isBuilder: boolean;
   currency?: string | null;
   t: TFunction;
+  /** Avtalat: the accepted quotes (incl. ÄTA), ex moms — said beside "Summa planerat" so nobody reads one as the other. */
+  agreedTotal?: number;
 }
 
 export function renderFooterCell(col: ColumnDef, ctx: FooterCellContext): ReactNode {
-  const { totals, filtered, rows, isBuilder, currency, t } = ctx;
+  const { totals, filtered, rows, isBuilder, currency, t, agreedTotal } = ctx;
   switch (col.key) {
     case "name":
-      return <span className="font-bold">{t('budget.totals')}</span>;
+      return (
+        <span className="flex flex-col">
+          <span className="font-bold">{t("budget.totalsPlanned", "Summa planerat")}</span>
+          {isBuilder && (agreedTotal ?? 0) > 0 && (
+            <span className="text-xs font-normal text-muted-foreground" data-testid="budget-agreed-total">
+              {t("budget.agreedQuote", "Avtalat (offert) {{amount}}", { amount: formatCurrency(agreedTotal ?? 0, currency) })}
+            </span>
+          )}
+        </span>
+      );
     case "budget":
       return <span className="font-bold">{formatCurrency(totals.budget, currency)}</span>;
     case "consumed":
@@ -703,7 +715,7 @@ export function renderFooterCell(col: ColumnDef, ctx: FooterCellContext): ReactN
       return <span className="font-bold">{formatCurrency(isBuilder ? totals.cost : totals.paid, currency)}</span>;
     case "remaining": {
       if (isBuilder) {
-        const totalResult = totals.budget - totals.cost;
+        const totalResult = totals.profit;
         return (
           <span className={`font-bold ${totalResult < 0 ? "text-destructive" : totalResult > 0 ? "text-green-600" : ""}`}>
             {formatCurrency(totalResult, currency)}
@@ -722,8 +734,7 @@ export function renderFooterCell(col: ColumnDef, ctx: FooterCellContext): ReactN
       );
     }
     case "margin": {
-      const totalResult = totals.budget - totals.cost;
-      const totalMargin = totals.budget > 0 ? Math.round((totalResult / totals.budget) * 100) : 0;
+      const totalMargin = marginPercent(totals.profit, totals.taskPrice);
       let colorClass = "";
       if (totalMargin < 0) colorClass = "text-destructive";
       else if (totalMargin === 0) colorClass = "text-muted-foreground";
