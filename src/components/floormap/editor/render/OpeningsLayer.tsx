@@ -30,6 +30,21 @@ const SELECT_COLOR = '#2563eb';
 const SYMBOL_COLOR = '#374151';
 /** Line weights in screen px: the leaf reads first, glass next, the swing last. */
 const SYMBOL_PX = 1.25;
+/** Half the wall's edge line (WallsLayer strokes it 2 px across the outline), plus a hair for anti-aliasing. */
+const WALL_EDGE_PX = 1.2;
+
+/**
+ * A way through the wall breaks the wall's edge lines too (Cowork F609: a passage kept both
+ * faces as hairlines across the gap, and read as a wall or a window when the whole flat was in
+ * view). The cut reaches past both faces by the edge line; a window keeps its faces, as drawn.
+ */
+function beyondFaces(rect: { x: number; y: number }[], n: { x: number; y: number }, by: number): { x: number; y: number }[] {
+  const mid = rect.reduce((s, p) => ({ x: s.x + p.x / rect.length, y: s.y + p.y / rect.length }), { x: 0, y: 0 });
+  return rect.map((p) => {
+    const side = Math.sign((p.x - mid.x) * n.x + (p.y - mid.y) * n.y);
+    return { x: p.x + n.x * by * side, y: p.y + n.y * by * side };
+  });
+}
 const LEAF_PX = 2;
 const SWING_PX = 1;
 
@@ -102,7 +117,7 @@ export const OpeningsLayer: React.FC<OpeningsLayerProps> = ({
             {/* Graphic cut through the wall */}
             <Line
               name={opening.id}
-              points={rect.flatMap((p) => [p.x, p.y])}
+              points={(kind === 'window' ? rect : beyondFaces(rect, frame.n, WALL_EDGE_PX / zoom)).flatMap((p) => [p.x, p.y])}
               closed
               // A wall torn out has no body to cut: paper here would hide the room under it.
               fill={shownPhase(wall, phasing) === 'demolish' ? 'transparent' : '#ffffff'}
