@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { computeEvidenceStatus } from "@/lib/evidenceStatus";
 import {
   computeTaskEstimatedCost,
-  computeTaskLaborCost,
+  taskEconomy,
   computeMaterialBudget,
 } from "./budgetCalc";
 import type { BudgetRow } from "./types";
@@ -246,10 +246,19 @@ export function useBudgetData(projectId: string): UseBudgetDataResult {
         }
       }
 
-      // 1. Task rows (work budget posts) — labor cost only, materials are separate rows
+      // Kostnad and Vinst per task: the five words' one formula (budgetCalc.taskEconomy, beslut 27 okt § 6).
+      // Kostnad = labour cost share + UE + the task's material (planned until bought, then the purchase), so the
+      // task row carries its material; the material rows under it show the breakdown.
+      const economyOf = (tt: (typeof budgetTasks)[number]) => {
+        const estimate = taskEconomy({ ...tt, paid_amount: null }, allMaterials, defaultLaborCostPercent);
+        const actual = taskEconomy(tt, allMaterials, defaultLaborCostPercent);
+        return { estimatedCost: estimate.cost, profit: actual.profit };
+      };
+
+      // 1. Task rows (work budget posts)
       const taskRows: BudgetRow[] = budgetTasks.filter((tt) => !tt.is_ata).map((tt) => {
         const attachmentCount = taskDocCounts.get(tt.id) || 0;
-        const laborCost = computeTaskLaborCost(tt, defaultLaborCostPercent);
+        const economy = economyOf(tt);
         const fullEstCost = computeTaskEstimatedCost(tt, defaultLaborCostPercent, materialPlannedMap.get(tt.id));
         const taskPhase: "budget" | "ordered" | "actual" =
           (tt.paid_amount ?? 0) > 0 ? "actual"
@@ -261,7 +270,8 @@ export function useBudgetData(projectId: string): UseBudgetDataResult {
           type: "task" as const,
           budget: tt.budget ?? 0,
           paid: tt.paid_amount ?? 0,
-          estimatedCost: laborCost,
+          estimatedCost: economy.estimatedCost,
+          profit: economy.profit,
           isEstimated: (tt.paid_amount ?? 0) <= 0,
           taskCostType: (tt as Record<string, unknown>).task_cost_type as string | null ?? null,
           room: tt.room_id ? roomMap.get(tt.room_id) : undefined,
@@ -434,7 +444,7 @@ export function useBudgetData(projectId: string): UseBudgetDataResult {
           isAta: true,
           budget: tt.budget ?? 0,
           paid: tt.paid_amount ?? 0,
-          estimatedCost: computeTaskLaborCost(tt, defaultLaborCostPercent),
+          ...economyOf(tt),
           isEstimated: (tt.paid_amount ?? 0) <= 0,
           taskCostType: (tt as Record<string, unknown>).task_cost_type as string | null ?? null,
           room: tt.room_id ? roomMap.get(tt.room_id) : undefined,

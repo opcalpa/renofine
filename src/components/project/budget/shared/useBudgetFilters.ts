@@ -15,9 +15,15 @@ export type FilterType = "all" | "task" | "material" | "purchase";
 export type FilterAttachment = "all" | "has" | "missing";
 
 export interface BudgetTotals {
+  /** Summa planerat: tasks' kundpris + material budget posts (not a customer price — see the footer). */
   budget: number;
   paid: number;
+  /** Kostnad: tasks (with their material) + material that belongs to no task, each krona once. */
   cost: number;
+  /** Vinst: the task rows' kundpris − kostnad. */
+  profit: number;
+  /** Kundpris of the task rows — what Marginal divides by. */
+  taskPrice: number;
   consumed: number;
   matBudget: number;
   matConsumed: number;
@@ -249,18 +255,32 @@ export function useBudgetFilters(
     () =>
       filtered.reduce(
         (acc, r) => {
-          // Purchase rows are already reflected via consumedTotal on their budget post — skip
-          if (r.type === "purchase") return acc;
+          // A task's Kostnad already holds its material (planned until bought, then the purchase), so only
+          // material belonging to no task adds to the cost: an unlinked post until something is bought
+          // against it, an unlinked purchase made without a post.
+          const isTask = r.type === "task";
+          const looseCost = isTask || r.taskId
+            ? 0
+            : r.type === "purchase"
+              ? (r.parentBudgetPostId ? 0 : getEffectiveCost(r))
+              : (r.consumedTotal ?? 0) > 0 ? (r.consumedTotal ?? 0) : getEffectiveCost(r);
+          const cost = acc.cost + (isTask ? getEffectiveCost(r) : looseCost);
+          const profit = acc.profit + (isTask ? (r.profit ?? r.budget - getEffectiveCost(r)) : 0);
+          const taskPrice = acc.taskPrice + (isTask ? r.budget : 0);
+          // Purchase rows are already reflected via consumedTotal on their budget post — skip the rest
+          if (r.type === "purchase") return { ...acc, cost, profit, taskPrice };
           return {
             budget: acc.budget + r.budget,
             paid: acc.paid + r.paid,
-            cost: acc.cost + getEffectiveCost(r),
+            cost,
+            profit,
+            taskPrice,
             consumed: acc.consumed + (r.consumedTotal ?? 0),
             matBudget: acc.matBudget + (r.type === "task" ? r.materialBudget : 0),
             matConsumed: acc.matConsumed + (r.type === "task" ? r.materialConsumed : 0),
           };
         },
-        { budget: 0, paid: 0, cost: 0, consumed: 0, matBudget: 0, matConsumed: 0 },
+        { budget: 0, paid: 0, cost: 0, profit: 0, taskPrice: 0, consumed: 0, matBudget: 0, matConsumed: 0 },
       ),
     [filtered],
   );

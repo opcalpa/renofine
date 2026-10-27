@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { useOverviewData } from "./overview/useOverviewData";
 import { PulseTiles } from "./overview/PulseTiles";
 import { UnpaidInvoicesPanel, UnpaidInvoicesTile, useUnpaidInvoices } from "./overview/UnpaidInvoices";
+import { ApprovalsPanel, ApprovalsTile, useAwaitingApproval, useCustomerInvoicesToPay } from "./overview/WaitingForCustomer";
 import { ProjectDocumentsCard } from "./overview/ProjectDocumentsCard";
 // OverviewFeedSection removed — unified into ProjectChatSection
 import { ProjectSettingsDialog } from "./overview/ProjectSettingsDialog";
@@ -251,7 +252,16 @@ const OverviewTab = ({
   const [openTile, setOpenTile] = useState<string | null>(null);
   const toggleTile = (id: string) => setOpenTile((cur) => (cur === id ? null : id));
   const isMobile = useIsMobile();
-  const { data: unpaidInvoices = [] } = useUnpaidInvoices(project.id, !isGuest && purchasesTabEnabled);
+  const { data: supplierInvoices = [] } = useUnpaidInvoices(project.id, !isGuest && purchasesTabEnabled);
+  // The homeowner's "väntar på dig" (beslut 27 okt § 5): the builder's invoices to pay come first, then any
+  // supplier invoice they read in themselves; changes and quotes to answer are their own tile.
+  const { data: customerInvoices = [] } = useCustomerInvoicesToPay(project.id, !isGuest && isHomeowner);
+  const { data: approvals = [] } = useAwaitingApproval(project.id, !isGuest && isHomeowner);
+  const unpaidInvoices = isHomeowner ? [...customerInvoices, ...supplierInvoices] : supplierInvoices;
+  const openUnpaidInvoice = (id: string) => {
+    if (customerInvoices.some((inv) => inv.id === id)) navigate(`/invoices/${id}`);
+    else onNavigateToPurchases?.(id);
+  };
 
   // ----- Guest: show planning tools (localStorage-backed) -----
   if (isGuest) {
@@ -507,18 +517,47 @@ const OverviewTab = ({
         ),
       },
       {
+        // What the homeowner is asked to say yes to: ÄTA and quotes. Vanishes when nothing waits.
+        id: "approvals",
+        kind: "waiting",
+        placement: "tiles",
+        rank: { default: 10 },
+        absentReason: isHomeowner ? null : "Only the customer approves changes and quotes.",
+        render: () => (
+          <ApprovalsTile
+            items={approvals}
+            currency={project.currency}
+            open={openTile === "approvals"}
+            onToggle={() => toggleTile("approvals")}
+          />
+        ),
+        renderPanel: () =>
+          approvals.length > 0 ? (
+            <ApprovalsPanel
+              items={approvals}
+              currency={project.currency}
+              onOpen={(item) =>
+                item.kind === "ata" ? onNavigateToTasks?.(item.id) : navigate(`/quotes/${item.id}`)
+              }
+            />
+          ) : null,
+      },
+      {
         // Unpaid invoices are a decision, not orientation. The tile vanishes when none are due.
+        // The firm sees its supplier invoices; the homeowner the builder's invoices (inkl. moms, efter ROT).
         id: "upcoming-payments",
         kind: "waiting",
         placement: "tiles",
-        rank: { default: 30 },
-        absentReason: purchasesTabEnabled ? null : "The purchases tab is off for this role.",
+        rank: { default: 30, hemagare: 20, kund: 20 },
+        absentReason:
+          purchasesTabEnabled || isHomeowner ? null : "The purchases tab is off for this role.",
         render: () => (
           <UnpaidInvoicesTile
             invoices={unpaidInvoices}
             currency={project.currency}
             open={openTile === "upcoming-payments"}
             onToggle={() => toggleTile("upcoming-payments")}
+            amountNote={isHomeowner ? t("common.inclVat", "inkl. moms") : undefined}
           />
         ),
         renderPanel: () =>
@@ -527,8 +566,22 @@ const OverviewTab = ({
               projectId={project.id}
               invoices={unpaidInvoices}
               currency={project.currency}
-              onOpenInvoice={onNavigateToPurchases ? (poId) => onNavigateToPurchases(poId) : undefined}
-              onViewAll={onNavigateToPurchases ? () => onNavigateToPurchases() : undefined}
+              amountNote={
+                !isHomeowner
+                  ? undefined
+                  : supplierInvoices.length > 0
+                    ? t("common.inclVat", "inkl. moms")
+                    : t("upcomingPayments.inclVatAfterRot", "inkl. moms, efter ROT")
+              }
+              onOpenInvoice={openUnpaidInvoice}
+              onViewAll={
+                isHomeowner
+                  ? onNavigateToBudget && (() => onNavigateToBudget())
+                  : onNavigateToPurchases && (() => onNavigateToPurchases())
+              }
+              viewAllLabel={
+                isHomeowner ? t("upcomingPayments.viewAllInBudget", "Alla fakturor i Budget") : undefined
+              }
             />
           ) : null,
       },

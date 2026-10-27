@@ -193,9 +193,11 @@ export function PulseTiles({
       >
         {!loading && contractView && (
           <>
-            <span className="truncate text-xs text-muted-foreground">
-              {t("overview.pulseCards.invoiced")} {formatCurrency(budgetStats.invoicedTotal, currency, { compact: true })} (
-              {budgetStats.invoicedPercent}%)
+            <span className="text-xs text-muted-foreground" data-testid="pulse-budget-builder">
+              {t("overview.pulseCards.invoicedOfContract", "{{amount}} fakturerat av avtalat, ex moms ({{percent}} %)", {
+                amount: formatCurrency(budgetStats.invoicedTotal, currency, { compact: true }),
+                percent: budgetStats.invoicedPercent,
+              })}
             </span>
             {budgetStats.estimatedProfit > 0 && (
               <span className="truncate text-xs text-green-600 dark:text-green-400">

@@ -13,6 +13,8 @@ import {
 } from "@/services/projectDataService";
 import type { OverviewTask, TaskStats, BudgetStats, OrderStats, TimelineStats, OverviewData, OverviewProject } from "./types";
 import { TASK_COSTS_EMBED, flattenTaskCostRows } from "@/lib/taskCosts";
+import { documentToPay } from "@/lib/documentToPay";
+import { taskEconomy } from "../budget/shared/budgetCalc";
 
 interface RawTask {
   id: string;
@@ -34,6 +36,7 @@ interface RawTask {
   markup_percent: number | null;
   material_estimate: number | null;
   material_markup_percent: number | null;
+  paid_amount?: number | null;
 }
 
 interface Stakeholder {
@@ -42,6 +45,10 @@ interface Stakeholder {
 }
 
 interface Material {
+  id: string;
+  source_material_id: string | null;
+  quantity: number | null;
+  price_per_unit: number | null;
   price_total: number | null;
   exclude_from_budget: boolean;
   status: string | null;
@@ -168,7 +175,7 @@ export function useOverviewData(project: OverviewProject, skip?: boolean): Overv
           .eq("project_id", project.id),
         supabase
           .from("materials")
-          .select("price_total, exclude_from_budget, status, task_id")
+          .select("id, source_material_id, quantity, price_per_unit, price_total, exclude_from_budget, status, task_id")
           .eq("project_id", project.id),
         fetchProjectActivities(project.id),
         supabase
@@ -298,24 +305,16 @@ export function useOverviewData(project: OverviewProject, skip?: boolean): Overv
 
       const laborCostPct = (profileRes.data as { default_labor_cost_percent?: number | null })
         ?.default_labor_cost_percent ?? 50;
-      const estimatedProfit = tasks.reduce((sum, t) => {
-        const costPct = t.labor_cost_percent ?? laborCostPct;
-        // Lump-sum mode: no hours/rate/UE set but kundpris entered directly
-        const isLumpSum = !t.estimated_hours && !t.hourly_rate && !t.subcontractor_cost;
-        const laborBase = isLumpSum && t.budget
-          ? t.budget
-          : (t.estimated_hours || 0) * (t.hourly_rate || 0);
-        const laborProfit = laborBase * (1 - costPct / 100);
-        const ueProfit = (t.subcontractor_cost || 0) * (t.markup_percent || 0) / 100;
-        const matProfit = (t.material_estimate || 0) * (t.material_markup_percent || 0) / 100;
-        return sum + laborProfit + ueProfit + matProfit;
-      }, 0);
+      // Vinst = kundpris − kostnad, the same function Planering and Budget read (beslut 27 okt § 6).
+      const estimatedProfit = tasks.reduce(
+        (sum, t) => sum + taskEconomy(t, materials, laborCostPct).profit,
+        0,
+      );
 
       // The homeowner reads what they pay: VAT in, ROT off (proffs ex moms, hemägare inkl. moms; blind review 22 okt:
       // "37.5k kr / 134k kr" was planned spend against the ex-moms contract and matched nothing on the Budget page).
       type Doc = { total_amount: number | null; vat_total?: number | null; total_rot_deduction?: number | null; total_after_rot?: number | null; status?: string };
-      const withVat = (d: Doc) => (d.total_amount || 0) + (d.vat_total ?? (d.total_amount || 0) * 0.25);
-      const toPay = (d: Doc) => d.total_after_rot ?? withVat(d) - (d.total_rot_deduction || 0);
+      const toPay = documentToPay;
       // Both after ROT, so a 50 % part invoice reads as half of the quote.
       const customerQuoteTotal = ((quotesRes.data || []) as Doc[]).reduce((sum, q) => sum + toPay(q), 0);
       const customerInvoicedToPay = ((invoicesRes.data || []) as Doc[])

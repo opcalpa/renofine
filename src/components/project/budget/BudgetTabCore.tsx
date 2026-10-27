@@ -748,7 +748,7 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
     suppliers, allRooms, distinctCostCenters,
     isBuilder, currency, projectId, t,
   };
-  const footerCtx = { totals, filtered, rows, isBuilder, currency, t };
+  const footerCtx = { totals, filtered, rows, isBuilder, currency, t, agreedTotal: projectBudget };
 
   // --- Loading state ---
 

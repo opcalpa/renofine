@@ -9,6 +9,8 @@ export interface BudgetRow {
   paid: number;
   estimatedCost: number;
   isEstimated: boolean;
+  /** Vinst (task rows): kundpris − kostnad, from budgetCalc.taskEconomy — the number Planering shows too. */
+  profit?: number;
   taskCostType?: string | null;
   room?: string;
   roomId?: string;
