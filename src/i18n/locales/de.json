@@ -9215,5 +9215,17 @@
     "placeholder": "Auswählen…",
     "search": "Suchen…",
     "empty": "Keine Optionen gefunden."
+  },
+  "planReview": {
+    "slant_one": "One wall stands slightly askew, {{deg}}°. Fix sets it straight, and the corners and walls that meet it follow.",
+    "slant_other": "{{count}} walls stand slightly askew, up to {{deg}}°. Fix sets them straight, and the corners and walls that meet them follow.",
+    "fixedSlant_one": "1 wall straight now",
+    "fixedSlant_other": "{{count}} walls straight now",
+    "stub": "A short piece of wall, {{mm}} mm, sticks out and ends in nothing. Left over from the import? Fix removes it. If it is a return beside a door: Leave it.",
+    "fixedStub": "The piece of wall is gone",
+    "underlay": "The picture under the plan still shows, and its texts lie over the room names. Fix hides the picture. You can bring it back under Layers, Drawings under the plan.",
+    "fixedUnderlay": "The picture under the plan is hidden",
+    "slantLeft_one": "One wall stays askew: the rooms round it would change. Drag it straight with Shift, or Leave it.",
+    "slantLeft_other": "{{count}} walls stay askew: the rooms round them would change. Drag them straight with Shift, or Leave them."
   }
 }

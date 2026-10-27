@@ -10268,7 +10268,17 @@
     "inline": "Väggar ritade i bitar på samma linje ({{count}} skarvar). Rätta gör varje rad till en hel vägg, så den markeras, flyttas och kaklas i ett. Dörrar och fönster stannar där de är.",
     "mergeFailed": "Väggarna gick inte att slå ihop, så inget ändrades.",
     "fixedMerge": "Väggarna är en vägg nu",
-    "fixedInline": "{{count}} väggar färre, varje rad är en vägg nu"
+    "fixedInline": "{{count}} väggar färre, varje rad är en vägg nu",
+    "slant_one": "En vägg står lite snett, {{deg}}°. Rätta ställer den rak, och hörnen och väggarna som möter den följer med.",
+    "slant_other": "{{count}} väggar står lite snett, upp till {{deg}}°. Rätta ställer dem raka, och hörnen och väggarna som möter dem följer med.",
+    "fixedSlant_one": "1 vägg rak nu",
+    "fixedSlant_other": "{{count}} väggar raka nu",
+    "stub": "En kort väggbit, {{mm}} mm, sticker ut och slutar i ingenting. En rest från importen? Rätta tar bort den. Är det ett anslag vid en dörr: Låt vara.",
+    "fixedStub": "Väggbiten är borta",
+    "underlay": "Bilden under planen syns fortfarande, och dess texter ligger över rumsnamnen. Rätta döljer bilden. Du får fram den igen under Lager, Ritningar under planen.",
+    "fixedUnderlay": "Bilden under planen är dold",
+    "slantLeft_one": "En vägg står kvar snett: rummen runt den skulle ändras. Dra den rak med Shift, eller Låt vara.",
+    "slantLeft_other": "{{count}} väggar står kvar snett: rummen runt dem skulle ändras. Dra dem raka med Shift, eller Låt vara."
   },
   "floorLegend": {
     "title": "Teckenförklaring"

@@ -11,8 +11,9 @@ import type { FloorMapShape } from '../../types';
 import { updatePlanInDB } from '../../utils/plans';
 import { calculateFitToContent } from '../../canvas/utils/fitToContent';
 import { execute, transaction } from '../core/commands';
-import { undo } from '../core/executor';
+import { savepoint, undo } from '../core/executor';
 import { mmToWorld } from '../core/units';
+import { slantedWalls, straightRun } from '../geometry/wallStraighten';
 import { FIX_ALL_KINDS, inlinePairs, planReview, type Finding } from './planReview';
 
 const t = (key: string, fallback: string, vars?: Record<string, unknown>) => i18n.t(key, fallback, vars) as string;
@@ -38,6 +39,18 @@ const MAX_UNDO_REACH = 4;
 const CORNER_VIEW_MM = 1500;
 /** Rätta alla stops after this many steps, whatever happens (a fix that never settles). */
 const MAX_FIX_STEPS = 200;
+
+const onPlanOf = (planId: string | null) => (s: FloorMapShape) => !planId || !s.planId || s.planId === planId;
+const wallsOn = (planId: string | null) =>
+  useFloorMapStore.getState().shapes.filter((s) => s.type === 'wall' && onPlanOf(planId)(s) && !s.hidden && !s.locked);
+const roomAreas = (planId: string | null) =>
+  new Map(useFloorMapStore.getState().shapes.filter((s) => s.type === 'room' && onPlanOf(planId)(s) && !s.metadata?.detached).map((s) => [s.id, s.area ?? 0]));
+/** A room changed by more than straightening could: 0,3 m² and 3 %, or gone. */
+const roomsMoved = (before: Map<string, number>, after: Map<string, number>) =>
+  [...before].some(([id, a]) => {
+    const b = after.get(id);
+    return b === undefined || (Math.abs(b - a) > 0.3 && Math.abs(b - a) > 0.03 * a);
+  });
 
 export function dismissedOf(planId: string | null): string[] {
   const { plans } = useFloorMapStore.getState();
@@ -75,7 +88,11 @@ export function showFinding(f: Finding): void {
 }
 
 const fixedText = (f: Finding) =>
-  f.kind === 'corner' ? t('planReview.fixedCorner', 'Hörnet är slutet') : t('planReview.fixed', 'Rättat');
+  f.kind === 'corner'
+    ? t('planReview.fixedCorner', 'Hörnet är slutet')
+    : f.kind === 'underlay'
+      ? t('planReview.fixedUnderlay', 'Bilden under planen är dold')
+      : t('planReview.fixed', 'Rättat');
 
 /** Right one finding: one Ångra step, said in a toast that offers it. */
 export function fixFinding(f: Finding): void {
@@ -91,6 +108,41 @@ export function fixFinding(f: Finding): void {
       }
     });
     if (count) toast.success(t('planReview.fixedInline', '{{count}} väggar färre, varje rad är en vägg nu', { count }), { action: undoStep(f.fix.label), duration: TOAST_MS });
+    return;
+  }
+  if (f.fix.straighten) {
+    const planId = useFloorMapStore.getState().currentPlanId;
+    const done = new Set<string>();
+    const left = new Set<string>();
+    transaction(f.fix.label, () => {
+      // Read again after each run: a corner one run moves is the next one's end.
+      for (let i = 0; i < MAX_FIX_STEPS; i++) {
+        const walls = wallsOn(planId).filter((w) => !left.has(w.id));
+        const next = slantedWalls(walls).find((s) => !done.has(s.id));
+        const run = next && straightRun(wallsOn(planId), next.id);
+        if (!next || !run) break;
+        const before = roomAreas(planId);
+        const back = savepoint();
+        for (const move of run.moves) execute('junction.move', move);
+        // A run whose rooms change shape is not just askew (two walls crossing, a loop it opens): left as drawn.
+        if (roomsMoved(before, roomAreas(planId))) {
+          back();
+          run.ids.forEach((id) => left.add(id));
+        } else run.ids.forEach((id) => done.add(id));
+      }
+    });
+    const count = [...done].filter((id) => f.shapeIds.includes(id)).length;
+    const stuck = f.shapeIds.filter((id) => left.has(id)).length;
+    if (count) toast.success(t('planReview.fixedSlant', '{{count}} väggar raka nu', { count }), { action: undoStep(f.fix.label), duration: TOAST_MS });
+    // What is left cannot be set straight here: the row would promise it again.
+    const still = planReview(useFloorMapStore.getState().shapes, planId, dismissedOf(planId)).find((x) => x.kind === 'slant');
+    if (stuck && still && planId) setDismissed(planId, [...new Set([...dismissedOf(planId), still.id])]);
+    if (stuck) toast.info(t('planReview.slantLeft', '{{count}} väggar står kvar snett: rummen runt dem skulle ändras. Dra dem raka med Shift, eller Låt vara.', { count: stuck }), { duration: TOAST_MS });
+    return;
+  }
+  if (f.fix.remove) {
+    execute('shape.delete', { ids: f.fix.remove, confirmed: true });
+    toast.success(t('planReview.fixedStub', 'Väggbiten är borta'), { action: undoStep('Radera'), duration: TOAST_MS });
     return;
   }
   if (f.fix.merge) {

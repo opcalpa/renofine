@@ -34,6 +34,15 @@
  *              hand follow its walls when walls close round it, else cuts the shared
  *              part off it (never a new room on top). Two rooms that both follow
  *              walls are only shown.
+ *    slant   — walls a degree or two off the plan's own square (a read picture leaves
+ *              5 px on 300, Cowork F612). ONE row; Rätta turns each about its middle
+ *              onto the square, its corners and the walls standing on it following.
+ *    stub    — a wall shorter than 400 mm with one end free and nothing on it: a
+ *              piece the import left (the 134 mm stump in Furusundsgatan's bathroom,
+ *              Cowork F605). Rätta takes it away; a return beside a door is Låt vara.
+ *    underlay— the picture or PDF under the plan still shows once its rooms are
+ *              read: its own texts lie over the room names (Cowork F610). Rätta hides
+ *              it; Lager shows it again.
  * 4. plinth  — floor cabinets nobody chose a plinth for (no `plinthMM`, no
  *              `legsMM`): drawn on the standard 150, which may not be the kitchen.
  *              Every cabinet placed since 21 okt is given `plinthMM` when placed,
@@ -58,10 +67,12 @@ import { getWallGraph } from '../geometry/wallGraph';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { isManualRoom } from '../geometry/roomGaps';
 import { mergeConflict, whyNotMergeable } from '../geometry/wallMerge';
+import { slantedWalls } from '../geometry/wallStraighten';
+import { isBoundary } from '../../utils/wallKind';
 
 type Point = { x: number; y: number };
 
-export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'plinth';
+export type FindingKind = 'corner' | 'overlap' | 'double' | 'inline' | 'slant' | 'stub' | 'underlay' | 'plinth';
 
 export interface Finding {
   /** Stable across reloads (kind + the shapes it is about): what a dismissal remembers. */
@@ -78,6 +89,10 @@ export interface Finding {
     merge?: { ids: [string, string]; asideMm?: number };
     /** Every pair of walls in a row, merged until none is left (inlinePairs). */
     mergeInline?: boolean;
+    /** Every slanted wall turned onto the plan's square, until none is left (slantedWalls). */
+    straighten?: boolean;
+    /** Shapes Rätta takes away (a stub left by the import). */
+    remove?: string[];
   };
   /** Gap in mm, for a corner. */
   mm?: number;
@@ -219,6 +234,8 @@ function closeCorner(e: End, loose: End[], walls: FloorMapShape[]): { changes: S
     const to = lineMeet(e.at, e.dir, a, ab);
     const onIt = to && project(to, a, b);
     if (!to || !onIt || onIt.t <= 0 || onIt.t >= 1 || dist(to, e.at) > 2 * reach) continue;
+    // Ahead only: back along its own wall is the wall it stands on, and the wall would shrink to nothing.
+    if ((to.x - e.at.x) * e.dir.x + (to.y - e.at.y) * e.dir.y <= 0) continue;
     best = { gap, changes: [moveEnd(e.wall, e.end, to)], others: [o.id], toWall: true };
   }
 
@@ -345,6 +362,81 @@ function inlineFindings(shapes: FloorMapShape[], planId: string | null): Finding
   ];
 }
 
+/** ONE row for every wall a little off the plan's square: an import tilts many by the same pixel. */
+function slantFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const walls = shapes.filter((s) => isLineWall(s) && onPlan(s, planId) && !s.hidden && !s.locked);
+  const slanted = slantedWalls(walls);
+  if (slanted.length === 0) return [];
+  const most = Math.max(...slanted.map((w) => Math.abs(w.deg)));
+  return [
+    {
+      // The walls are in the id: Låt vara (or a Rätta that had to leave them) is for these walls, not for the next.
+      id: `slant:${slanted.map((w) => w.id).sort().join('+')}`,
+      kind: 'slant',
+      shapeIds: slanted.map((w) => w.id),
+      mm: slanted.length,
+      text: {
+        key: 'planReview.slant',
+        fallback: '{{count}} väggar står lite snett, upp till {{deg}}°. Rätta ställer dem raka, och hörnen och väggarna som möter dem följer med.',
+        vars: { count: slanted.length, deg: most.toLocaleString('sv-SE', { maximumFractionDigits: 1 }) },
+      },
+      fix: { label: 'Räta väggarna', changes: [], straighten: true },
+    },
+  ];
+}
+
+/** Shorter than this, with one end free, is a piece left over rather than a wall. */
+const STUB_MM = 400;
+
+/** A short wall with one end free and nothing hung on it: a stub the import left. */
+function stubFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const walls = shapes.filter((s) => isLineWall(s) && onPlan(s, planId) && !s.hidden && !s.locked);
+  const hosts = new Set(shapes.filter((s) => s.type !== 'wall').flatMap((s) => [s.parentWallId, s.attachedToWall, s.wallRelative?.wallId]).filter((h): h is string => !!h));
+  const out: Finding[] = [];
+  for (const w of walls) {
+    if (isBoundary(w) || hosts.has(w.id)) continue;
+    const ends = endsOf(w);
+    if (ends.length !== 2) continue;
+    const Lmm = worldToMm(dist(ends[0].at, ends[1].at));
+    if (Lmm >= STUB_MM) continue;
+    const joined = ends.filter((e) => isJoined(e, walls)).length;
+    if (joined !== 1) continue;
+    const mm = Math.round(Lmm);
+    out.push({
+      id: `stub:${w.id}`,
+      kind: 'stub',
+      shapeIds: [w.id],
+      mm,
+      text: {
+        key: 'planReview.stub',
+        fallback: 'En kort väggbit, {{mm}} mm, sticker ut och slutar i ingenting. En rest från importen? Rätta tar bort den. Är det ett anslag vid en dörr: Låt vara.',
+        vars: { mm: mm.toLocaleString('sv-SE') },
+      },
+      fix: { label: 'Ta bort väggbiten', changes: [], remove: [w.id] },
+    });
+  }
+  return out;
+}
+
+/** The drawing under the plan, still shown once the plan has rooms of its own: its texts lie over theirs. */
+function underlayFindings(shapes: FloorMapShape[], planId: string | null): Finding[] {
+  const shown = shapes.filter((s) => s.type === 'image' && onPlan(s, planId) && !s.hidden && s.shapeViewMode !== 'elevation');
+  const named = shapes.some((s) => s.type === 'room' && onPlan(s, planId) && !!s.name?.trim());
+  if (!shown.length || !named) return [];
+  return [
+    {
+      id: 'underlay',
+      kind: 'underlay',
+      shapeIds: shown.map((s) => s.id),
+      text: {
+        key: 'planReview.underlay',
+        fallback: 'Bilden under planen syns fortfarande, och dess texter ligger över rumsnamnen. Rätta döljer bilden. Du får fram den igen under Lager, Ritningar under planen.',
+      },
+      fix: { label: 'Dölj bilden under planen', changes: shown.map((s) => ({ id: s.id, updates: { hidden: true } })) },
+    },
+  ];
+}
+
 const m2Text = (m2: number) => m2.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** Rooms lying on top of each other: the one shaped by hand is offered back to its walls, or its overlap cut away. */
@@ -439,6 +531,9 @@ export function planReview(shapes: FloorMapShape[], planId: string | null, dismi
     ...overlapFindings(shapes, planId),
     ...doubleFindings(shapes, planId),
     ...inlineFindings(shapes, planId),
+    ...slantFindings(shapes, planId),
+    ...stubFindings(shapes, planId),
+    ...underlayFindings(shapes, planId),
     ...plinthFindings(shapes, planId),
   ].filter(
     (f) => !gone.has(f.id)

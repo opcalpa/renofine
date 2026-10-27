@@ -1,0 +1,85 @@
+/**
+ * Se över ritningen after an import (Cowork varv 6, F605/F610/F612): walls a little
+ * askew, a stub left over, and the picture under the plan still showing.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { useFloorMapStore } from '@/components/floormap/store';
+import { planReview } from '@/components/floormap/editor/review/planReview';
+import { planSquare, slantedWalls, straightRun } from '@/components/floormap/editor/geometry/wallStraighten';
+import type { FloorMapShape } from '@/components/floormap/types';
+
+const K = 0.1;
+useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: K } });
+
+const wall = (id: string, x1: number, y1: number, x2: number, y2: number, thicknessMM = 100) =>
+  ({ id, type: 'wall', planId: 'p', thicknessMM, heightMM: 2400, coordinates: { x1: x1 * K, y1: y1 * K, x2: x2 * K, y2: y2 * K } }) as unknown as FloorMapShape;
+const box = (dy = 0) => [wall('top', 0, 0, 4000, dy), wall('right', 4000, dy, 4000, 3000), wall('bottom', 4000, 3000, 0, 3000), wall('left', 0, 3000, 0, 0)];
+const kinds = (shapes: FloorMapShape[]) => planReview(shapes, 'p').map((f) => f.kind);
+
+test('a square room has nothing askew', () => {
+  assert.deepEqual(kinds(box()), []);
+});
+
+test('a wall 5 px on 300 off square is one row, and its corners go straight across onto its middle', () => {
+  const shapes = box(60); // 60 mm on 4 m, ~0.86°
+  const f = planReview(shapes, 'p').find((x) => x.kind === 'slant');
+  assert.ok(f?.fix?.straighten);
+  assert.deepEqual(f.shapeIds, ['top']);
+  const run = straightRun(shapes, 'top')!;
+  assert.deepEqual(run.ids, ['top']);
+  const ys = run.moves.map((m) => m.to.y);
+  assert.ok(ys.every((y) => Math.abs(y - 3) < 1e-9), 'on one line through its middle');
+  assert.ok(run.moves.every((m) => m.to.x === m.at.x), 'straight across, never along');
+});
+
+test('a wall drawn in pieces on one line is set straight as one: one piece at a time would tip the next', () => {
+  const shapes = [wall('a', 0, 0, 2000, 40), wall('b', 2000, 40, 4000, 0), wall('r', 4000, 0, 4000, 3000), wall('l', 0, 0, 0, 3000)];
+  const run = straightRun(shapes, slantedWalls(shapes)[0].id)!;
+  assert.deepEqual([...run.ids].sort(), ['a', 'b']);
+  const ys = run.moves.map((m) => m.to.y);
+  assert.ok(ys.every((y) => Math.abs(y - ys[0]) < 1e-9));
+});
+
+test('a whole plan drawn turned is square to itself', () => {
+  const turn = (w: FloorMapShape, deg: number) => {
+    const c = w.coordinates as { x1: number; y1: number; x2: number; y2: number };
+    const r = (deg * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r);
+    const p = (x: number, y: number) => ({ x: x * co - y * si, y: x * si + y * co });
+    const a = p(c.x1, c.y1), b = p(c.x2, c.y2);
+    return { ...w, coordinates: { x1: a.x, y1: a.y, x2: b.x, y2: b.y } } as FloorMapShape;
+  };
+  const shapes = box().map((w) => turn(w, 2));
+  assert.ok(Math.abs(planSquare(shapes) - 2) < 1e-6);
+  assert.deepEqual(slantedWalls(shapes), []);
+});
+
+test('a bay at 30° is drawn on purpose, not askew', () => {
+  assert.deepEqual(slantedWalls([...box(), wall('bay', 0, 0, 1000, 577)]), []);
+});
+
+test('a short piece standing on a wall with its other end free is a stub; Rätta takes it away', () => {
+  const shapes = [...box(), wall('stub', 2000, 0, 2000, 134)];
+  const f = planReview(shapes, 'p').find((x) => x.kind === 'stub');
+  assert.deepEqual(f?.fix?.remove, ['stub']);
+  assert.equal(f?.mm, 134);
+});
+
+test('a short piece with a door on it, or longer than 400 mm, is no stub', () => {
+  const door = { id: 'd', type: 'door', planId: 'p', parentWallId: 'stub', coordinates: {} } as unknown as FloorMapShape;
+  assert.ok(!kinds([...box(), wall('stub', 2000, 0, 2000, 300), door]).includes('stub'));
+  assert.ok(!kinds([...box(), wall('long', 2000, 0, 2000, 900)]).includes('stub'));
+});
+
+test('the picture under a plan with named rooms is offered hidden; without rooms it is still being traced', () => {
+  const image = { id: 'img', type: 'image', planId: 'p', coordinates: { x: 0, y: 0, width: 10, height: 10 } } as unknown as FloorMapShape;
+  const room = { id: 'r', type: 'room', planId: 'p', name: 'Kök', coordinates: { points: [] } } as unknown as FloorMapShape;
+  assert.ok(!kinds([image]).includes('underlay'));
+  const f = planReview([image, room], 'p').find((x) => x.kind === 'underlay');
+  assert.deepEqual(f?.fix?.changes, [{ id: 'img', updates: { hidden: true } }]);
+  assert.ok(!kinds([{ ...image, hidden: true } as FloorMapShape, room]).includes('underlay'));
+});
+
+test('a stub is never offered to grow back onto the wall it stands on (it would shrink to nothing)', () => {
+  assert.ok(!kinds([...box(), wall('stub', 2000, 3000, 2000, 2866)]).includes('corner'));
+});

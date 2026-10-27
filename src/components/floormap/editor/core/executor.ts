@@ -300,6 +300,20 @@ export function transaction<T>(label: string, fn: () => T): T {
 }
 
 /**
+ * A mark inside the open transaction: the function it returns takes back everything
+ * committed since, and the transaction goes on. Outside one it does nothing.
+ */
+export function savepoint(): () => void {
+  const pending = state.pending;
+  if (!pending) return () => {};
+  const at = pending.patches.length;
+  return () => {
+    const since = pending.patches.splice(at);
+    if (since.length) setShapes(applyPatches(getShapes(), invertPatches(since)));
+  };
+}
+
+/**
  * Pointer-gesture variant of transaction(): open at drag start, flush at
  * drag end. Commits in between accumulate into one undo entry.
  *
