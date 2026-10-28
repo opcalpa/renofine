@@ -3762,7 +3762,9 @@
       "floor": "Suelo",
       "wall": "Pared",
       "skirting": "Rodapié",
-      "useAs": "Cantidad del plano:"
+      "useAs": "Cantidad del plano:",
+      "tile": "Azulejos",
+      "tileTo": "Azulejos hasta {{height}} mm"
     }
   },
   "roles": {

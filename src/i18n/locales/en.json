@@ -6128,7 +6128,9 @@
       "allAsRows_one": "Add it as its own row",
       "allAsRows_other": "Add all {{count}} as rows of their own",
       "rowsAdded_one": "{{count}} row from the drawing",
-      "rowsAdded_other": "{{count}} rows from the drawing"
+      "rowsAdded_other": "{{count}} rows from the drawing",
+      "tile": "Tiles",
+      "tileTo": "Tiles to {{height}} mm"
     }
   },
   "invoices": {

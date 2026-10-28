@@ -3762,7 +3762,9 @@
       "floor": "Sol",
       "wall": "Mur",
       "skirting": "Plinthe",
-      "useAs": "Quantité depuis le plan :"
+      "useAs": "Quantité depuis le plan :",
+      "tile": "Carrelage",
+      "tileTo": "Carrelage jusqu’à {{height}} mm"
     }
   },
   "roles": {

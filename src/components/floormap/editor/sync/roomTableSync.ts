@@ -14,7 +14,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { FloorMapShape, PolygonCoordinates } from '../../types';
 import { getAdminDefaults } from '../../canvas/constants';
 import { roomDrawnMetrics, roomPolygonMetrics } from './roomDrawnMetrics';
-import { roomTakeoff } from '../takeoff/roomTakeoff';
+import { roomTakeoff, type RoomTakeoff } from '../takeoff/roomTakeoff';
+import { roomArticleWants } from '../takeoff/roomArticles';
+import { sideFinish } from '../geometry/wallSides';
 import { roomTypeOf, type RoomType } from '../../utils/roomType';
 import { drawnRecord, withoutDrawnMeasures } from './drawnMeasures';
 import { writesToProject } from './projectWrites';
@@ -35,6 +37,10 @@ export interface DrawnTakeoff {
   wall_net_sqm: number;
   skirting_m: number;
   cornice_m: number;
+  /** Wall under a tile band ("Kakel 2 050 mm" in Väggdetaljer), m²; 0 when the room has none (F702). */
+  tile_sqm: number;
+  /** The highest tile band in the room, mm; null when there is none. */
+  tile_height_mm: number | null;
   /** A count per object sort (outlets, taps…): el and VVS are estimated per point, the quote takes them as rows. */
   objects: DrawnTakeoffObject[];
 }
@@ -46,14 +52,31 @@ export interface DrawnTakeoffObject {
   count: number;
 }
 
+/** The tallest tile band on the room's own side of its walls. */
+function tileHeightMm(t: RoomTakeoff, shapes: FloorMapShape[]): number | null {
+  const walls = new Map(shapes.filter((s) => s.type === 'wall').map((w) => [w.id, w]));
+  let height: number | null = null;
+  for (const face of t.faces) {
+    const wall = walls.get(face.wallId);
+    const lower = wall ? sideFinish(wall, face.side, t.roomId)?.lower : undefined;
+    if (lower && (lower.material === 'tile' || lower.material === 'mosaic') && lower.heightMM > 0) {
+      height = Math.max(height ?? 0, lower.heightMM);
+    }
+  }
+  return height;
+}
+
 function drawnTakeoff(shape: FloorMapShape, shapes: FloorMapShape[]): DrawnTakeoff {
   const t = roomTakeoff(shape, shapes, getAdminDefaults().wallHeightMM);
   const m = (mm: number) => Math.round(mm / 100) / 10;
+  const tile = roomArticleWants(t, shapes, null).find((a) => a.key === 'tile_sqm');
   return {
     floor_sqm: t.floorSqm,
     wall_net_sqm: t.wallNetSqm,
     skirting_m: m(t.skirtingMm),
     cornice_m: m(t.corniceMm),
+    tile_sqm: tile?.quantity ?? 0,
+    tile_height_mm: tile ? tileHeightMm(t, shapes) : null,
     objects: t.objects.map((o) => ({ def: o.defId, name_key: o.nameKey, name: o.name, count: o.count })),
   };
 }

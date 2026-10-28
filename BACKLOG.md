@@ -36,8 +36,12 @@ Verifierat 28 okt mot kod och databas:
    **Byggt 28 okt:** `sync/importedRoomRows.ts` + effekt i `RoomNamingController` (unit `importedRoomRows`, 2/2). Verifierat
    inloggat på :5002 i ett slängprojekt på Pro-testkontot: vektorplanen gav 4 rader med yta, takhöjd 2 700 och plats, BAD tog
    projektets "Bad" (ingen dubblett), `room_id` sparat på alla fyra; projektet raderat efteråt. Golden 50/50.
-2. **F702** ytskikt från väggvyn (kakel 2 050, kulör) når inte rumskortets Material, arbetet eller offerten. Ovanpå 1; pröva igen
-   efter 1 innan något byggs, delar kan vara samma fel.
+2. **F702** ytskikt från väggvyn (kakel 2 050, kulör) når inte rumskortets Material, arbetet eller offerten. Tre glapp, inte ett
+   (kartlagt 28 okt): (a) radens `dimensions.takeoff` saknade kakelytan; (b) rumskortets Material och arbetets rumsdetaljer läser
+   bara `wall_spec`, aldrig ritningens band (`VerticalSection.tsx:35`, `TaskRoomDetails.tsx:53`); (c) offertens rader och
+   kakel-estimatet räknar hela väggytan (`drawnQuantities.ts`, `materialRecipes.ts:96`). Hantverkarlänken läser redan banden
+   (`get-worker-data` → `wallFinishes`). **Byggt 28 okt: (a) + offertdelen av (c):** takeoff får `tile_sqm` + `tile_height_mm`,
+   "Antal ur ritningen" visar "Kakel till 2 050 mm" (unit). Kvar: (b) och kakel-estimatet i `materialRecipes`.
 3. **F704** Rätta på överlappande väggar (860 mm) skapade ett nytt rum "Rum 1" 2,3 m² och +3,0 m² golvyta utan att säga det;
    förslagen blev fler efter varje Rätta (4 → 6). Rätta ska säga ytändringen och aldrig skapa ett rum tyst.
 4. **F703** Hantverkarens vy går inte att förhandsvisa (Delning har bara Kundvy); arbetsinstruktion med miniritning och rumsblad

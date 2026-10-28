@@ -3762,7 +3762,9 @@
       "floor": "Boden",
       "wall": "Wand",
       "skirting": "Leiste",
-      "useAs": "Menge aus der Zeichnung:"
+      "useAs": "Menge aus der Zeichnung:",
+      "tile": "Fliesen",
+      "tileTo": "Fliesen bis {{height}} mm"
     }
   },
   "roles": {

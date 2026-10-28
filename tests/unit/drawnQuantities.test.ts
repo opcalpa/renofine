@@ -37,3 +37,14 @@ test('a room the planner never wrote gives nothing', () => {
   assert.deepEqual(drawnQuantities({ area_sqm: 9 }, indexPrices([]), t), []);
   assert.deepEqual(drawnQuantities(null, indexPrices([]), t), []);
 });
+
+test('a tile band in the room gives its own row, named by its height (F702)', () => {
+  const ti = (_key: string, fallback: string, vars?: Record<string, string>) =>
+    fallback.replace(/\{\{(\w+)\}\}/g, (_m, k: string) => vars?.[k] ?? '');
+  const dims = { takeoff: { floor_sqm: 4.2, wall_net_sqm: 19.5, tile_sqm: 14.1, tile_height_mm: 2050, skirting_m: 0, objects: [] } };
+  const rows = drawnQuantities(dims, indexPrices([price('work', 'tile_sqm', 1200)]), ti);
+  const tile = rows.find((r) => r.key === 'tile');
+  assert.equal(tile?.value, 14.1);
+  assert.equal(tile?.unitPriceExVat, 1200);
+  assert.match(tile?.label ?? '', /^Kakel till 2\s050 mm$/);
+});

@@ -62,7 +62,7 @@ export function ImportRoomDialog({ open, onClose, projectId, onSelect, selectedR
             const area = (room.dimensions as Record<string, unknown>)?.area_sqm as number | undefined;
             const isSelected = room.id === selectedRoomId;
             // What the drawing gave the room: floor, wall and skirting, then each object sort in st.
-            const drawn = drawnQuantities(room.dimensions, index, (key, fallback) => t(key, fallback));
+            const drawn = drawnQuantities(room.dimensions, index, (key, fallback, vars) => t(key, fallback, vars));
             const quantities = drawn.filter((q) => q.kind === "work");
             const objects = drawn.filter((q) => q.kind === "object");
             const asRows: RoomQuantity[] = drawn.map(({ value, unit, unitPriceExVat, label }) => ({ value, unit, unitPriceExVat, label }));
