@@ -25,6 +25,8 @@ import {
   fetchUnplacedRooms,
   ProjectRoomOption,
 } from './sync/roomTableSync';
+import { importedRoomsWithoutRow, matchRoomsByName } from './sync/importedRoomRows';
+import { writesToProject } from './sync/projectWrites';
 import { FloorMapShape } from '../types';
 import { enrichStoreShapesWithRoomData } from '../utils/roomSurfaceSync';
 import { fixtureSignsInRoom, roomTypeAfterRename, roomTypeFromFixtures, type RoomType } from '../utils/roomType';
@@ -33,6 +35,7 @@ import { fixtureSignsInRoom, roomTypeAfterRename, roomTypeFromFixtures, type Roo
 // whatever the user moved on to (a late dialog read as a lost click).
 const NAMING_STABILITY_MS = 500;
 const ROOM_SYNC_DEBOUNCE_MS = 2500;
+const IMPORTED_ROWS_DEBOUNCE_MS = 1500;
 
 /** The half of the screen the room is NOT in, so the question never hides its answer. */
 function sideAwayFrom(room: FloorMapShape): 'left' | 'right' {
@@ -137,6 +140,46 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
     }, ROOM_SYNC_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [dirtyCounter, isReadOnly]);
+
+  // Imported rooms get their rooms row (F701): the import names them itself, so the
+  // dialog that makes the row for a drawn room never opens for them.
+  const linkingImported = useRef(false);
+  useEffect(() => {
+    if (isReadOnly || isDemo || !currentProjectId || !writesToProject()) return;
+    const { loadedPlanId } = useFloorMapStore.getState();
+    if (!currentPlanId || loadedPlanId !== currentPlanId) return;
+    if (!importedRoomsWithoutRow(shapes, currentPlanId).length) return;
+    const timer = setTimeout(async () => {
+      if (linkingImported.current) return;
+      linkingImported.current = true;
+      try {
+        const now = useFloorMapStore.getState().shapes;
+        const rooms = importedRoomsWithoutRow(now, currentPlanId);
+        const placed = now.filter((s) => s.type === 'room' && s.roomId).map((s) => s.roomId!);
+        const taken = matchRoomsByName(rooms, await fetchUnplacedRooms(currentProjectId, placed));
+        const linked = new Map<string, string>();
+        for (const room of rooms) {
+          const id = taken.get(room.id) ?? (await insertRoomRow(currentProjectId, room, room.name!.trim(), now));
+          if (id) linked.set(room.id, id);
+        }
+        if (!linked.size) return;
+        useFloorMapStore.setState({
+          shapes: useFloorMapStore
+            .getState()
+            .shapes.map((s) => (linked.has(s.id) && !s.roomId ? { ...s, roomId: linked.get(s.id) } : s)),
+        });
+        const linkedToExisting = [...taken.keys()].filter((id) => linked.has(id));
+        if (linkedToExisting.length) {
+          await enrichStoreShapesWithRoomData({ onlyIds: linkedToExisting, fillOnly: true });
+        }
+        // The save writes room_id; the row sync after it writes the drawn measures of the rows taken by name.
+        useEditorUiStore.getState().markDirty();
+      } finally {
+        linkingImported.current = false;
+      }
+    }, IMPORTED_ROWS_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [shapes, currentPlanId, currentProjectId, isReadOnly, isDemo]);
 
   /**
    * The answer joins the step that drew the room while that step is still the

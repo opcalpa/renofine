@@ -33,6 +33,9 @@ Verifierat 28 okt mot kod och databas:
    (Rum-listan, takeoff till offert, arbetets rum, hantverkarens instruktion) ser alltså inget av en importerad ritning.
    Bygge: ett namngivet importerat rum får en rad (eller kopplas till en oplacerad rad med samma namn, som "Badrum"); ett
    onamngivet får sin rad när frågan besvaras. Samma väg tar redan sparade importer när ritningen öppnas.
+   **Byggt 28 okt:** `sync/importedRoomRows.ts` + effekt i `RoomNamingController` (unit `importedRoomRows`, 2/2). Verifierat
+   inloggat på :5002 i ett slängprojekt på Pro-testkontot: vektorplanen gav 4 rader med yta, takhöjd 2 700 och plats, BAD tog
+   projektets "Bad" (ingen dubblett), `room_id` sparat på alla fyra; projektet raderat efteråt. Golden 50/50.
 2. **F702** ytskikt från väggvyn (kakel 2 050, kulör) når inte rumskortets Material, arbetet eller offerten. Ovanpå 1; pröva igen
    efter 1 innan något byggs, delar kan vara samma fel.
 3. **F704** Rätta på överlappande väggar (860 mm) skapade ett nytt rum "Rum 1" 2,3 m² och +3,0 m² golvyta utan att säga det;
