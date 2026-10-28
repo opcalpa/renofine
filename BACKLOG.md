@@ -13,6 +13,42 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: cowork-7-efterarbete-2026-10-28
+status: in-progress
+priority: P1
+tags: [kvalitet, floorplanner, import, pelare-basal, cowork]
+created: 2026-10-28
+---
+## Cowork varv 7: ritningens rum når inte rumslistan, och det hantverkaren behöver stannar i ritningen
+
+Rapport: `~/PA/Documents/Projekt/Renofine/Planerartest-2026-10-14/rapport-cowork-7.md` (27 okt 23:43). **Testade gamla
+bundlen** `index-B_EnWiOP.js`: nattens bygge låg på Cloudflare först 00:43 (c89c3688). Därför stängda utan omtest, byggda i
+`fable-beslut-bygge-2026-10-27`: F705 glasvägg (b31211b9), F706 Esc (44d70e34), F707 vägglängd säger sidan (ac9cdaeb, 196bb617),
+F708 Avstånd mot vad (5f72bf17), F712 fliken Ritning (431c2b1a). Nästa Cowork-varv prövar dem igen.
+
+Verifierat 28 okt mot kod och databas:
+1. **F701 BLOCKERAR: importerade rum blir aldrig rader i `rooms`.** `vectorImport.ts:426` och `planRevisionApply.ts:457` tar bort
+   `needsNaming` utan `insertRoomRow`; bara Namnge rummet (`RoomNamingController.tsx:186`) skapar raden. Coworks badrumsprojekt:
+   12 ritade rum, `room_id` null på alla; rumslistan har ett "Badrum" utan yta, takhöjd eller plats. Allt som läser `rooms`
+   (Rum-listan, takeoff till offert, arbetets rum, hantverkarens instruktion) ser alltså inget av en importerad ritning.
+   Bygge: ett namngivet importerat rum får en rad (eller kopplas till en oplacerad rad med samma namn, som "Badrum"); ett
+   onamngivet får sin rad när frågan besvaras. Samma väg tar redan sparade importer när ritningen öppnas.
+2. **F702** ytskikt från väggvyn (kakel 2 050, kulör) når inte rumskortets Material, arbetet eller offerten. Ovanpå 1; pröva igen
+   efter 1 innan något byggs, delar kan vara samma fel.
+3. **F704** Rätta på överlappande väggar (860 mm) skapade ett nytt rum "Rum 1" 2,3 m² och +3,0 m² golvyta utan att säga det;
+   förslagen blev fler efter varje Rätta (4 → 6). Rätta ska säga ytändringen och aldrig skapa ett rum tyst.
+4. **F703** Hantverkarens vy går inte att förhandsvisa (Delning har bara Kundvy); arbetsinstruktion med miniritning och rumsblad
+   hittades inte. Hör ihop med kortet om instruktionskortets miniritning.
+5. **F710** Namnflödets chip byter ordning mellan rum och räknaren hoppar (Cowork döpte toaletten till Hall 2); Vardagsrum 38,8 m²
+   med köket i (KÖK-texten i samma rum) utan delning, mot kökregeln 26 okt (gällde bilden, inte PDF:en?).
+6. **F711** Mängder ligger under Visning och bara för hela planen; golv 94,6 m² räknar in balkongerna utan att säga det.
+7. **F709** 134 mm-stumpen nämns inte i Se över ritningen (en 0,1 m-vägg under Korridor i Lager).
+8. **F713** Visa allt tar tillbaka förslaget att dölja bilden utan att säga varför. Liten.
+9. Mushjulet i planen varken flyttar eller zoomar (Cowork, gamla bundlen): pröva på nya innan något görs.
+Önskningar (rapportens sista del): mängder per rum i offerten, rumsblad som PDF, "Visa i ritningen" från arbetet.
+👤 Det man importerat och städat ska finnas där offerten, arbetena och hantverkaren läser, med yta och takhöjd, utan att rita om.
+
+---
 id: fable-beslut-bygge-2026-10-27
 status: done
 priority: P1
