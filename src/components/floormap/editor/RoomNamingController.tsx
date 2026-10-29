@@ -25,7 +25,7 @@ import {
   fetchUnplacedRooms,
   ProjectRoomOption,
 } from './sync/roomTableSync';
-import { importedRoomsWithoutRow, matchRoomsByName } from './sync/importedRoomRows';
+import { roomsWithoutRow, matchRoomsByName } from './sync/importedRoomRows';
 import { writesToProject } from './sync/projectWrites';
 import { FloorMapShape } from '../types';
 import { enrichStoreShapesWithRoomData } from '../utils/roomSurfaceSync';
@@ -141,32 +141,39 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
     return () => clearTimeout(timer);
   }, [dirtyCounter, isReadOnly]);
 
-  // Imported rooms get their rooms row (F701): the import names them itself, so the
-  // dialog that makes the row for a drawn room never opens for them.
+  // Every room on the plan gets its rooms row (F701, F801), not only one named in the card.
   const linkingImported = useRef(false);
   useEffect(() => {
     if (isReadOnly || isDemo || !currentProjectId || !writesToProject()) return;
     const { loadedPlanId } = useFloorMapStore.getState();
     if (!currentPlanId || loadedPlanId !== currentPlanId) return;
-    if (!importedRoomsWithoutRow(shapes, currentPlanId).length) return;
+    if (!roomsWithoutRow(shapes, currentPlanId).length) return;
     const timer = setTimeout(async () => {
       if (linkingImported.current) return;
       linkingImported.current = true;
       try {
         const now = useFloorMapStore.getState().shapes;
-        const rooms = importedRoomsWithoutRow(now, currentPlanId);
+        const rooms = roomsWithoutRow(now, currentPlanId);
         const placed = now.filter((s) => s.type === 'room' && s.roomId).map((s) => s.roomId!);
         const taken = matchRoomsByName(rooms, await fetchUnplacedRooms(currentProjectId, placed));
         const linked = new Map<string, string>();
+        const made = new Set<string>();
         for (const room of rooms) {
-          const id = taken.get(room.id) ?? (await insertRoomRow(currentProjectId, room, room.name!.trim(), now));
+          const takenId = taken.get(room.id);
+          const id = takenId ?? (await insertRoomRow(currentProjectId, room, room.name!.trim(), now));
           if (id) linked.set(room.id, id);
+          if (id && !takenId) made.add(room.id);
         }
         if (!linked.size) return;
+        // A row made here goes again with "Det här är inget rum" (autoRow); one the project had stays.
         useFloorMapStore.setState({
           shapes: useFloorMapStore
             .getState()
-            .shapes.map((s) => (linked.has(s.id) && !s.roomId ? { ...s, roomId: linked.get(s.id) } : s)),
+            .shapes.map((s) =>
+              linked.has(s.id) && !s.roomId
+                ? { ...s, roomId: linked.get(s.id), ...(made.has(s.id) ? { metadata: { ...s.metadata, autoRow: true } } : {}) }
+                : s
+            ),
         });
         const linkedToExisting = [...taken.keys()].filter((id) => linked.has(id));
         if (linkedToExisting.length) {
@@ -260,6 +267,11 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
       }}
       onConfirm={handleConfirm}
       onCancel={handleCancel}
+      onEscape={() => {
+        // The room just drawn stays, the drawing tool goes (Cowork F806: Esc only closed this card).
+        const store = useFloorMapStore.getState();
+        if (store.activeTool !== 'select') store.setActiveTool('select');
+      }}
       modal={false}
       side={namingSide}
       defaultName={namingShape?.name ?? ''}

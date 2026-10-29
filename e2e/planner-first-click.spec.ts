@@ -118,6 +118,23 @@ test('a typed length is cleared by the first Escape, the chain stays (F505)', as
   await expect.poll(() => isActive(page, 'tool-select')).toBe(true);
 });
 
+test('Escape after a drawn room keeps the room, closes the card and leaves the tool (Cowork F806)', async ({ page }) => {
+  await openDemoPlanner(page, { blank: true });
+  const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  expect(await clickOnce(page, 'tool-room')).toBe(true);
+  await page.mouse.move(c.x + 300, c.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(c.x + 500, c.y + 350, { steps: 5 });
+  await page.mouse.up();
+  const card = page.getByRole('dialog');
+  await expect(card).toBeVisible({ timeout: 2000 });
+  const rooms = await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room').length);
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+  await expect.poll(() => isActive(page, 'tool-select')).toBe(true);
+  expect(await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'room').length)).toBe(rooms);
+});
+
 test('Tab and Enter mid-drawing stay in the drawing, never open the page menu (C-F02)', async ({ page }) => {
   await openDemoPlanner(page, { blank: true });
   const c = (await page.getByTestId('editor-v2-canvas').boundingBox())!;

@@ -25,6 +25,8 @@ interface NameRoomDialogProps {
    */
   onConfirm: (roomName: string, color?: string, roomId?: string, roomType?: RoomType) => void;
   onCancel: () => void;
+  /** Escape: the name is left as it is and, in a drawing tool, the tool too (beslut 27 okt: one Esc). */
+  onEscape?: () => void;
   /**
    * false = the drawing stays usable around it: no backdrop, and a click
    * outside keeps the room's current name and still reaches the canvas
@@ -50,6 +52,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
   onOpenChange,
   onConfirm,
   onCancel,
+  onEscape,
   modal = true,
   side = 'right',
   defaultName = '',
@@ -162,6 +165,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} modal={modal}>
       <DialogContent
+        onEscapeKeyDown={() => onEscape?.()}
         onKeyDown={handleHistoryKey}
         onInteractOutside={() => {
           leftByOutside.current = true;
