@@ -14,9 +14,8 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape, LineCoordinates } from '../types';
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
-import { worldToMm } from './core/units';
-import { wallFaceLengthMm } from './geometry/faceLength';
 import { roomsBesideWall, type WallSideKey } from './geometry/wallSides';
+import { wallLengthReadout, wallLengthText } from './geometry/wallLengthReadout';
 
 export function WallLengthButton({ wall, room }: { wall: FloorMapShape; room?: FloorMapShape | null }) {
   const { t } = useTranslation();
@@ -27,12 +26,9 @@ export function WallLengthButton({ wall, room }: { wall: FloorMapShape; room?: F
   const beside = roomsBesideWall(wall, shapes, wall.planId ?? null);
   const ownSide: WallSideKey | null = room && beside.back?.id === room.id ? 'back' : room && beside.front?.id === room.id ? 'front' : null;
   const face: WallSideKey | null = inside ? (ownSide ?? (beside.front ? 'front' : beside.back ? 'back' : null)) : null;
-  const mm = (face && wallFaceLengthMm(shapes, wall.id, face)) || Math.round(worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1)));
-  // The other side, when a room lies there too and it reads differently: named after that room.
-  const otherFace: WallSideKey | null = face === 'front' ? 'back' : face === 'back' ? 'front' : null;
-  const otherRoom = otherFace ? beside[otherFace] : null;
-  const other = inside && otherFace && otherRoom ? wallFaceLengthMm(shapes, wall.id, otherFace) : null;
-  const fmt = (v: number) => v.toLocaleString('sv-SE');
+  // The same words as Väggdetaljer: which side, or "väggmitt" (Cowork F807: "Längd 2 967" said neither).
+  const readout = wallLengthReadout(shapes, wall, inside ? 'inside' : 'centre', room?.id ?? null);
+  if (!readout) return null;
   return (
     <button
       type="button"
@@ -41,12 +37,7 @@ export function WallLengthButton({ wall, room }: { wall: FloorMapShape; room?: F
       title={t('wallLengthButton.title', 'Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala.')}
       className="flex h-8 items-center gap-1 rounded-md px-2 text-xs text-gray-600 tabular-nums transition-colors hover:bg-gray-100 hover:text-gray-900"
     >
-      {t('wallLengthButton.label', 'Längd')} <span className="text-gray-900">{fmt(mm)}</span> mm
-      {other && other !== mm && otherRoom && (
-        <span className="text-gray-500" data-testid="selection-wall-length-other">
-          · {t('wallLengthButton.toward', 'mot {{room}}', { room: otherRoom.name || t('wallLengthButton.otherRoom', 'rummet bredvid') })} {fmt(other)}
-        </span>
-      )}
+      {t('wallLengthButton.label', 'Längd')} <span className="text-gray-900">{wallLengthText(readout, t)}</span>
     </button>
   );
 }

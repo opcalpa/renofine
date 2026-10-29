@@ -37,3 +37,18 @@ export function wallLengthReadout(
   }
   return { kind: 'inside', mm: sides[0].mm, room: sides.length === 1 ? name(sides[0].room) : null };
 }
+
+type Translate = (key: string, fallback: string, vars?: Record<string, unknown>) => string;
+
+/** The readout as words, the same in Väggdetaljer and the wall's bar: never a bare figure (Cowork F807). */
+export function wallLengthText(readout: WallLengthReadout, t: Translate): string {
+  const fmt = (mm: number) => mm.toLocaleString('sv-SE');
+  const roomLabel = (room: string | null) => room ?? t('floormap.wallLength.unnamedRoom', 'rum utan namn');
+  if (readout.kind === 'centre') return t('floormap.wallLength.readCentre', '{{mm}} mm väggmitt', { mm: fmt(readout.mm) });
+  if (readout.kind === 'inside') {
+    return readout.room
+      ? t('floormap.wallLength.readInsideToward', '{{mm}} mm invändigt mot {{room}}', { mm: fmt(readout.mm), room: readout.room })
+      : t('floormap.wallLength.readInside', '{{mm}} mm invändigt', { mm: fmt(readout.mm) });
+  }
+  return readout.sides.map((s) => t('floormap.wallLength.readRoom', '{{room}} {{mm}}', { room: roomLabel(s.room), mm: fmt(s.mm) })).join(' · ');
+}

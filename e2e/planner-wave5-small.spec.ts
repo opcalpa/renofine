@@ -70,7 +70,8 @@ test('Rivs/Nytt på skåpets rad, "mot Sovrum" på den delade väggen, dörren s
   });
   const wallAt = await screenAt(page, shared.x, shared.y);
   await page.mouse.click(wallAt.x, wallAt.y);
-  await expect(page.getByTestId('selection-wall-length')).toContainText(/mot (Sovrum|Vardagsrum|Hall)/);
+  // Each side named, as Väggdetaljer says it ("Hall 4 400 · Sovrum 4 300", beslut 27 okt; Cowork F807).
+  await expect(page.getByTestId('selection-wall-length')).toContainText(/(Sovrum|Vardagsrum|Hall) \d/);
   await expect(page.getByTestId('selection-wall-length')).not.toContainText('/');
   await page.keyboard.press('Escape');
 

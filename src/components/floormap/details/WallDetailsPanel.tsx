@@ -20,7 +20,7 @@ import { useSidePanel } from '@/lib/sidePanel';
 import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish } from '../editor/geometry/wallSides';
 import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
-import { wallLengthReadout } from '../editor/geometry/wallLengthReadout';
+import { wallLengthReadout, wallLengthText } from '../editor/geometry/wallLengthReadout';
 import { MmField } from './ObjectDetailsPanel';
 import { Chips, Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
 import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
@@ -107,19 +107,9 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   const disabled = !!isReadOnly;
   // F406: the inside on the side you see it from, and every other figure says what it is.
   const readout = wallLengthReadout(shapes, wall, dimensionReference, viewedRoomId);
-  const fmt = (mm: number) => mm.toLocaleString('sv-SE');
   // A length that already names its room needs no "Mot Rum 1" after it.
   const readoutNamesRooms = readout?.kind === 'twoRooms' || (readout?.kind === 'inside' && !!readout.room);
-  const roomLabel = (room: string | null) => room ?? t('floormap.wallLength.unnamedRoom', 'rum utan namn');
-  const lengthText = !readout
-    ? ''
-    : readout.kind === 'centre'
-      ? t('floormap.wallLength.readCentre', '{{mm}} mm väggmitt', { mm: fmt(readout.mm) })
-      : readout.kind === 'inside'
-        ? readout.room
-          ? t('floormap.wallLength.readInsideToward', '{{mm}} mm invändigt mot {{room}}', { mm: fmt(readout.mm), room: readout.room })
-          : t('floormap.wallLength.readInside', '{{mm}} mm invändigt', { mm: fmt(readout.mm) })
-        : readout.sides.map((s) => t('floormap.wallLength.readRoom', '{{room}} {{mm}}', { room: roomLabel(s.room), mm: fmt(s.mm) })).join(' · ');
+  const lengthText = readout ? wallLengthText(readout, t) : '';
   const rooms = roomsBesideWall(wall, shapes, planId);
   const roomName = (side: WallSideKey) => rooms[side]?.name?.trim() || null;
   const sideTitle = (side: WallSideKey) => {
