@@ -9244,7 +9244,10 @@
     "underlay": "The picture under the plan still shows, and its texts lie over the room names. Fix hides the picture. You can bring it back under Layers, Drawings under the plan.",
     "fixedUnderlay": "The picture under the plan is hidden",
     "slantLeft_one": "One wall stays askew: the rooms round it would change. Drag it straight with Shift, or Leave it.",
-    "slantLeft_other": "{{count}} walls stay askew: the rooms round them would change. Drag them straight with Shift, or Leave them."
+    "slantLeft_other": "{{count}} walls stay askew: the rooms round them would change. Drag them straight with Shift, or Leave them.",
+    "effectNewRoom": "Les murs ferment une nouvelle pièce, {{name}} de {{m2}} m².",
+    "effectNewRooms": "Les murs ferment {{count}} nouvelles pièces.",
+    "effectFloor": "Surface au sol {{from}} → {{to}} m²."
   },
   "approvals": {
     "title": "À approuver",

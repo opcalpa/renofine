@@ -15,6 +15,7 @@ import { savepoint, undo } from '../core/executor';
 import { mmToWorld } from '../core/units';
 import { slantedWalls, straightRun } from '../geometry/wallStraighten';
 import { FIX_ALL_KINDS, inlinePairs, planReview, type Finding } from './planReview';
+import { fixEffect, floorSnapshot, type FloorSnapshot } from './fixEffect';
 
 const t = (key: string, fallback: string, vars?: Record<string, unknown>) => i18n.t(key, fallback, vars) as string;
 /**
@@ -94,9 +95,17 @@ const fixedText = (f: Finding) =>
       ? t('planReview.fixedUnderlay', 'Bilden under planen är dold')
       : t('planReview.fixed', 'Rättat');
 
+/** The toast's sentence, with what the fix did to the floor after it (F704). */
+function withEffect(text: string, before: FloorSnapshot, planId: string | null): string {
+  const effect = fixEffect(before, floorSnapshot(useFloorMapStore.getState().shapes, planId), t, i18n.resolvedLanguage ?? 'sv');
+  return effect ? `${text.replace(/\.$/, "")}. ${effect}` : text;
+}
+
 /** Right one finding: one Ångra step, said in a toast that offers it. */
 export function fixFinding(f: Finding): void {
   if (!f.fix) return;
+  const planOfFix = useFloorMapStore.getState().currentPlanId;
+  const floorBefore = floorSnapshot(useFloorMapStore.getState().shapes, planOfFix);
   if (f.fix.mergeInline) {
     const planId = useFloorMapStore.getState().currentPlanId;
     let count = 0;
@@ -107,7 +116,7 @@ export function fixFinding(f: Finding): void {
         count++;
       }
     });
-    if (count) toast.success(t('planReview.fixedInline', '{{count}} väggar färre, varje rad är en vägg nu', { count }), { action: undoStep(f.fix.label), duration: TOAST_MS });
+    if (count) toast.success(withEffect(t('planReview.fixedInline', '{{count}} väggar färre, varje rad är en vägg nu', { count }), floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
     return;
   }
   if (f.fix.straighten) {
@@ -133,7 +142,7 @@ export function fixFinding(f: Finding): void {
     });
     const count = [...done].filter((id) => f.shapeIds.includes(id)).length;
     const stuck = f.shapeIds.filter((id) => stuckIds.has(id)).length;
-    if (count) toast.success(t('planReview.fixedSlant', '{{count}} väggar raka nu', { count }), { action: undoStep(f.fix.label), duration: TOAST_MS });
+    if (count) toast.success(withEffect(t('planReview.fixedSlant', '{{count}} väggar raka nu', { count }), floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
     // The row stays with the walls left, so Visa var still finds them (blind review 27 okt: they could not be found).
     const leftIds = f.shapeIds.filter((id) => stuckIds.has(id));
     if (stuck)
@@ -145,7 +154,7 @@ export function fixFinding(f: Finding): void {
   }
   if (f.fix.remove) {
     execute('shape.delete', { ids: f.fix.remove, confirmed: true });
-    toast.success(t('planReview.fixedStub', 'Väggbiten är borta'), { action: undoStep('Radera'), duration: TOAST_MS });
+    toast.success(withEffect(t('planReview.fixedStub', 'Väggbiten är borta'), floorBefore, planOfFix), { action: undoStep('Radera'), duration: TOAST_MS });
     return;
   }
   if (f.fix.merge) {
@@ -155,7 +164,7 @@ export function fixFinding(f: Finding): void {
       return;
     }
     useFloorMapStore.getState().setSelectedShapeIds([kept]);
-    toast.success(t('planReview.fixedMerge', 'Väggarna är en vägg nu'), { action: undoStep(f.fix.label), duration: TOAST_MS });
+    toast.success(withEffect(t('planReview.fixedMerge', 'Väggarna är en vägg nu'), floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
     return;
   }
   execute('shapes.update', { label: f.fix.label, changes: f.fix.changes });
@@ -176,7 +185,7 @@ export function fixFinding(f: Finding): void {
     });
     return;
   }
-  toast.success(fixedText(f), { action: undoStep(f.fix.label), duration: TOAST_MS });
+  toast.success(withEffect(fixedText(f), floorBefore, planOfFix), { action: undoStep(f.fix.label), duration: TOAST_MS });
 }
 
 /**

@@ -10310,7 +10310,10 @@
     "underlay": "Bilden under planen syns fortfarande, och dess texter ligger över rumsnamnen. Rätta döljer bilden. Du får fram den igen under Lager, Ritningar under planen.",
     "fixedUnderlay": "Bilden under planen är dold",
     "slantLeft_one": "En vägg står kvar snett: rummen runt den skulle ändras. Dra den rak med Shift, eller Låt vara.",
-    "slantLeft_other": "{{count}} väggar står kvar snett: rummen runt dem skulle ändras. Dra dem raka med Shift, eller Låt vara."
+    "slantLeft_other": "{{count}} väggar står kvar snett: rummen runt dem skulle ändras. Dra dem raka med Shift, eller Låt vara.",
+    "effectNewRoom": "Väggarna slöt ett nytt rum, {{name}} på {{m2}} m².",
+    "effectNewRooms": "Väggarna slöt {{count}} nya rum.",
+    "effectFloor": "Golvytan {{from}} → {{to}} m²."
   },
   "floorLegend": {
     "title": "Teckenförklaring"

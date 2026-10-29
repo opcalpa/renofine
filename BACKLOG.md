@@ -49,6 +49,12 @@ Verifierat 28 okt mot kod och databas:
    varv 8 C1/C4 visar om någon hittar dit).
 3. **F704** Rätta på överlappande väggar (860 mm) skapade ett nytt rum "Rum 1" 2,3 m² och +3,0 m² golvyta utan att säga det;
    förslagen blev fler efter varje Rätta (4 → 6). Rätta ska säga ytändringen och aldrig skapa ett rum tyst.
+   **Utrett och byggt 29 okt:** återskapat med Layout.pdf i demot (första Rätta på "två väggar på varandra, 790 mm" slöt Rum 11,
+   2,31 m², golvytan 85,9 → 88,2). Rummet är verkligt: ett litet rum med egen dörr vid korridoren som importen missade, så att
+   det bildas är rätt; felet var tystnaden. Varje Rätta-toast säger nu nya rum och en golvyteändring över 0,3 m²
+   (`review/fixEffect.ts`, unit): "Väggarna är en vägg nu. Väggarna slöt ett nytt rum, Rum 11 på 2,3 m². Golvytan 85,9 → 88,2 m²."
+   Kvar: att förslagen blir fler efter Rätta (raka väggar kan ge nya dubbletter) förklaras inte; evalet `refineAfterImport`
+   räknar inte nya rum.
 4. **F703** Hantverkarens vy går inte att förhandsvisa (Delning har bara Kundvy); arbetsinstruktion med miniritning och rumsblad
    hittades inte. Hör ihop med kortet om instruktionskortets miniritning.
 5. **F710** Namnflödets chip byter ordning mellan rum och räknaren hoppar (Cowork döpte toaletten till Hall 2); Vardagsrum 38,8 m²
