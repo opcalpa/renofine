@@ -66,6 +66,25 @@ Verifierat 28 okt mot kod och databas:
 Önskningar (rapportens sista del): mängder per rum i offerten, rumsblad som PDF, "Visa i ritningen" från arbetet.
 👤 Det man importerat och städat ska finnas där offerten, arbetena och hantverkaren läser, med yta och takhöjd, utan att rita om.
 
+**Cowork varv 8 (29 okt, bundle CGHHMEKp, `rapport-cowork-8.md`):** lagat och bekräftat: rumslistan följer ritningen live,
+takhöjd och ingen dubblett, kaklet per vägg i arbetet, rumsbladet, fliken Ritning, ⌘-zoom, Esc i väggverktyget, Avstånd, stumpen
+nämns (F709). Byggt samma dag efter rapporten:
+- **F801** tre rum saknades (WC 0,86 m² under gränsen, Rum 1 som Rätta slöt och vars kort stängdes, Rum 10 med obesvarad fråga):
+  varje rum på planen får nu en rad (`roomsWithoutRow`, gräns 0,5 m²), besvarad namnfråga döper om raden, "Det här är inget rum"
+  tar bort en rad planeraren själv gjort (`autoRow`) om inget arbete/material pekar på den. Verifierat inloggat (handritat rum,
+  kortet stängt med Esc → rad).
+- **F805** glasväggen delade badrummet när en vanlig vägg byttes till glas: rummen räknades bara om vid byte till mellanvägg
+  (`executor.ts` touchesWalls); nu vid varje sortbyte. Unit rött utan.
+- **F806** Esc i namnkortet efter ett nyritat rum lämnar också ritverktyget (`NameRoomDialog.onEscape`); golden-fallet nytt.
+- **F807** väggens verktygsrad skriver längden med Väggdetaljers ord (`wallLengthText`): "2 662 mm invändigt mot Kök",
+  "Hall 4 400 · Sovrum 4 300" eller "väggmitt".
+Kvar från varv 8 (nya kort när de tas): **F803** mängderna når inte "Be om offert" (bara golvyta) och budgetens kakelrader står
+på 0 kr; **F804** Mängder säger "Kakel 10,6 m²" utan höjd, "Målning 3,4 m²" (taket?) förklaras inte; **F802** väggyta 21,5
+(brutto i listan) mot 14,0 netto; **F808** kaklet bara under Relaterat, ingen miniritning, ingen väg till ritningen;
+**F809/C2** hantverkarvyn går inte att förhandsvisa; balkongens räckeshöjd 1,1 m står som takhöjd i listan; A3 (F704 i Cowork)
+oprövad, mappen saknades. e2e `planner-drawing-export` "Spara som rev A" röd även före dagens ändringar (versionspanelen),
+`planner-glass-wall` röd sedan 28 okt.
+
 ---
 id: fable-beslut-bygge-2026-10-27
 status: done
