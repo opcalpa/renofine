@@ -44,7 +44,8 @@ Verifierat 28 okt mot kod och databas:
    "Antal ur ritningen" visar "Kakel till 2 050 mm" (unit). **Byggt 29 okt: (b)** planeraren skriver väggraderna
    (`takeoff.wall_finishes`, `roomWallFinishes.ts`) och rumskortets Material ("Väggarna i ritningen") och arbetets Relaterat visar
    dem med hantverkarvyns lista (`WallFinishList`), samma ord. Verifierat inloggat i slängprojekt: rader i rooms + skärmbilder.
-   Kvar: kakel-estimatet i `materialRecipes` räknar hela väggen; i arbetet ligger raderna under Relaterat, inte Översikt (Cowork
+   **Byggt 29 okt:** kakel-estimatet tar ritningens kakelyta och målningen resten (`workAreaFn`, också i SmartEstimateCard);
+   arbetsnamnet "Kakla …" känns igen som kakel (unit `tileEstimate`). Kvar: i arbetet ligger raderna under Relaterat, inte Översikt (Cowork
    varv 8 C1/C4 visar om någon hittar dit).
 3. **F704** Rätta på överlappande väggar (860 mm) skapade ett nytt rum "Rum 1" 2,3 m² och +3,0 m² golvyta utan att säga det;
    förslagen blev fler efter varje Rätta (4 → 6). Rätta ska säga ytändringen och aldrig skapa ett rum tyst.

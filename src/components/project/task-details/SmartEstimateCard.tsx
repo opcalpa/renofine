@@ -12,8 +12,7 @@ import { ChevronRight, Sparkles } from "lucide-react";
 import {
   detectWorkType,
   estimateTaskMultiRoom,
-  computeFloorAreaSqm,
-  computeNetWallAreaSqm,
+  workAreaFn,
   WORK_TYPE_LABEL_KEYS,
   pointHours,
   type RecipeEstimationSettings,
@@ -133,7 +132,7 @@ export function SmartEstimateCard({ task, rooms, estimationSettings, onApply, on
   const estimatedTotal = laborTotal + materialCost + extraMaterialsCost;
 
   const areaType = result.areaType;
-  const areaFn = areaType === "wall" ? computeNetWallAreaSqm : computeFloorAreaSqm;
+  const areaFn = workAreaFn(result.workType);
   const areaLabel = areaType === "wall" ? t("planningTasks.wallArea", "wall area") : t("planningTasks.floorArea", "floor area");
 
   const startEdit = (field: string, currentValue: number) => {

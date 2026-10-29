@@ -216,6 +216,31 @@ export function computeNetWallAreaSqm(room: RecipeRoom): number | null {
   return Math.max(0, gross - nonPaintableAreaSqm(room.dimensions));
 }
 
+/** The tiled wall the planner measured (`takeoff.tile_sqm`, F702), or null when the room has no tile band drawn. */
+function drawnTileSqm(room: RecipeRoom): number | null {
+  const takeoff = room.dimensions?.takeoff as { tile_sqm?: unknown } | undefined;
+  return typeof takeoff?.tile_sqm === "number" && takeoff.tile_sqm > 0 ? takeoff.tile_sqm : null;
+}
+
+/** Wall to tile: the drawing's tile bands when it has them, else the whole net wall as before. */
+export function computeTileAreaSqm(room: RecipeRoom): number | null {
+  return drawnTileSqm(room) ?? computeNetWallAreaSqm(room);
+}
+
+/** Wall to paint: the net wall less what the drawing tiles. */
+export function computePaintAreaSqm(room: RecipeRoom): number | null {
+  const net = computeNetWallAreaSqm(room);
+  if (net === null) return null;
+  return Math.max(0, net - (drawnTileSqm(room) ?? 0));
+}
+
+/** The area a work type is estimated on: tiles and paint split the wall where the drawing has a tile band. */
+export function workAreaFn(workType: WorkType): (room: RecipeRoom) => number | null {
+  if (workType === "tiling") return computeTileAreaSqm;
+  if (workType === "painting") return computePaintAreaSqm;
+  return WORK_TYPE_AREA[workType] === "wall" ? computeNetWallAreaSqm : computeFloorAreaSqm;
+}
+
 function parseNum(raw: Record<string, unknown>, key: string, fallback: number): number {
   return typeof raw[key] === "number" ? raw[key] : fallback;
 }
@@ -288,7 +313,7 @@ const TITLE_KEYWORDS: { pattern: RegExp; key: WorkType }[] = [
   // Flooring — SV: golv, EN: floor, PL: podłog/parkiet
   { pattern: /golv|floor|podłog|parkiet/i, key: "flooring" },
   // Tiling — SV: kakel/plattsättning/klinker, EN: tile, PL: płytk/kafelk/glazur
-  { pattern: /kakel|plattsättning|klinker|til(?:e|ing)|płytk|kafelk|glazur/i, key: "tiling" },
+  { pattern: /kakel|kakla|plattsättning|klinker|til(?:e|ing)|płytk|kafelk|glazur/i, key: "tiling" },
   // Demolition — SV: rivning/riva, EN: demo/demolition, PL: rozbiórk/wyburz/kuci
   { pattern: /rivning|riva|demol|rozbiórk|wyburz|kuci/i, key: "demolition" },
   // Spackling — SV: spackling/spackel/spackla, EN: spackl/plaster/skim, PL: szpachlow/gładź
@@ -339,7 +364,7 @@ function recipePainting(
   room: RecipeRoom,
   settings: RecipeEstimationSettings
 ): MaterialSuggestion | null {
-  const paintable = computeNetWallAreaSqm(room);
+  const paintable = computePaintAreaSqm(room);
   if (!paintable || paintable <= 0) return null;
 
   const quantity = Math.ceil(
@@ -426,7 +451,7 @@ function recipeTiling(
   room: RecipeRoom,
   settings: RecipeEstimationSettings
 ): MaterialSuggestion | null {
-  const wallArea = computeNetWallAreaSqm(room);
+  const wallArea = computeTileAreaSqm(room);
   if (!wallArea || wallArea <= 0) return null;
 
   const quantity = Math.round(wallArea * 1.1 * 10) / 10;
@@ -558,7 +583,7 @@ export function estimateTaskMultiRoom(
   const rate = merged[rateKey] as number;
 
   // Compute total area across all rooms
-  const areaFn = areaType === "wall" ? computeNetWallAreaSqm : computeFloorAreaSqm;
+  const areaFn = workAreaFn(workType);
   let totalArea = 0;
   for (const room of rooms) {
     const area = areaFn(room);
