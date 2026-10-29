@@ -46,3 +46,12 @@ test('switching a wall to a partition and back keeps its size and sort', () => {
   assert.equal(p.heightMM, 2100);
   assert.equal(wallKindOf({ ...p, ...wallKindUpdates(p, 'wall') } as FloorMapShape), 'wall');
 });
+
+test('a wall drawn across and then made glass gives the room back (Cowork F805)', async () => {
+  const { execute } = await import('@/components/floormap/editor/core/commands');
+  const mid = walls().find((w) => w.id === 'mid')!;
+  useFloorMapStore.setState({ shapes: [...walls(), room('dusch', 'Dusch', 50, 1450), room('bad', 'Bad', 1550, 3950)] });
+  execute('shape.update', { id: 'mid', updates: wallKindUpdates(mid, 'glass') });
+  const rooms = useFloorMapStore.getState().shapes.filter((s) => s.type === 'room');
+  assert.deepEqual(rooms.map((r) => r.name), ['Bad']);
+});

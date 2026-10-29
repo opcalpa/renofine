@@ -74,8 +74,9 @@ function touchesWalls(patches: Patch[], shapes: FloorMapShape[]): boolean {
     p.op === 'update'
       ? // Thickness too: rooms run to the walls' inner faces, so a thinner wall makes the room bigger.
         (wallIds.has(p.id) && (p.after.coordinates !== undefined || p.after.thicknessMM !== undefined)) ||
-        // A wall made a partition (or a wall again) opens or closes the loops either side of it.
-        (wallIds.has(p.id) && p.after.metadata !== undefined && (p.before.metadata?.wallKind === 'partition') !== (p.after.metadata?.wallKind === 'partition')) ||
+        // A wall made a partition or glass (or a wall again) opens or closes the loops either side of it:
+        // a wall drawn across the bathroom and then made glass gives the room back (Cowork F805).
+        (wallIds.has(p.id) && p.after.metadata !== undefined && (p.before.metadata?.wallKind ?? null) !== (p.after.metadata?.wallKind ?? null)) ||
         // A rounded corner: the room's floor follows the bend.
         (wallIds.has(p.id) && p.after.metadata !== undefined && JSON.stringify(p.before.metadata?.cornerRadiiMM ?? null) !== JSON.stringify(p.after.metadata?.cornerRadiiMM ?? null)) ||
         // A room told to follow its walls again (or to stop) is fitted to them now.
