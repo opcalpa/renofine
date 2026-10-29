@@ -1634,7 +1634,9 @@
     "tasksColumn": "Arbeten",
     "purchasesColumn": "Inköp",
     "andMore": "+{{count}} till",
-    "rooms": "Rum"
+    "rooms": "Rum",
+    "drawnWalls": "Väggarna i ritningen",
+    "drawnWallsHint": "Ändras i ritningen: dubbelklicka på väggen."
   },
   "profile": {
     "title": "Profilinställningar",

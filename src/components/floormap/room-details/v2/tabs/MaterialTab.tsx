@@ -6,6 +6,8 @@ import { RoomItemsSection } from "../../sections/RoomItemsSection";
 import { FilledIndicator } from "../../components/FilledIndicator";
 import { countFilledFields } from "../../utils/countFilledFields";
 import type { RoomFormData } from "../../types";
+import { WallFinishList } from "@/components/worker/WallFinishList";
+import { drawnWallFinishes } from "@/components/worker/drawnWallFinishes";
 
 interface MaterialTabProps {
   formData: RoomFormData;
@@ -17,6 +19,8 @@ interface MaterialTabProps {
   roomId?: string;
   projectId: string;
   onPlaceItemOnPlan?: (args: { itemId: string; roomId: string; subtype: string }) => void;
+  /** The saved row's dimensions: the drawing's wall finishes live in its takeoff (F702). */
+  roomDimensions?: unknown;
 }
 
 function SectionHeader({ label, filled, total }: { label: string; filled: number; total: number }) {
@@ -28,7 +32,7 @@ function SectionHeader({ label, filled, total }: { label: string; filled: number
   );
 }
 
-export function MaterialTab({ formData, updateFormData, updateSpec, roomId, projectId, onPlaceItemOnPlan }: MaterialTabProps) {
+export function MaterialTab({ formData, updateFormData, updateSpec, roomId, projectId, onPlaceItemOnPlan, roomDimensions }: MaterialTabProps) {
   const { t } = useTranslation();
   const counts = countFilledFields(formData);
 
@@ -49,6 +53,15 @@ export function MaterialTab({ formData, updateFormData, updateSpec, roomId, proj
           filled={counts.wallsJoinery.filled}
           total={counts.wallsJoinery.total}
         />
+        {roomId && (
+          <WallFinishList
+            finishes={drawnWallFinishes(roomDimensions, roomId)}
+            roomId={roomId}
+            className="mb-3"
+            title={t("rooms.drawnWalls", "Väggarna i ritningen")}
+            hint={t("rooms.drawnWallsHint", "Ändras i ritningen: dubbelklicka på väggen.")}
+          />
+        )}
         <VerticalSection formData={formData} updateFormData={updateFormData} updateSpec={updateSpec} />
       </div>
 

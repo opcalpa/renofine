@@ -1634,7 +1634,9 @@
     "tasksColumn": "Tasks",
     "purchasesColumn": "Purchases",
     "andMore": "+{{count}} more",
-    "rooms": "Rooms"
+    "rooms": "Rooms",
+    "drawnWalls": "Walls in the drawing",
+    "drawnWallsHint": "Changed in the drawing: double-click the wall."
   },
   "spacePlanner": {
     "title": "Area",

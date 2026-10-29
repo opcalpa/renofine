@@ -194,6 +194,7 @@ export function RoomDetailFormV2({
             roomId={room?.id}
             projectId={projectId}
             onPlaceItemOnPlan={onPlaceItemOnPlan}
+            roomDimensions={room?.dimensions}
           />
         )}
         {tab === "measurements" && (

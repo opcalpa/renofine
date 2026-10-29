@@ -41,7 +41,11 @@ Verifierat 28 okt mot kod och databas:
    bara `wall_spec`, aldrig ritningens band (`VerticalSection.tsx:35`, `TaskRoomDetails.tsx:53`); (c) offertens rader och
    kakel-estimatet räknar hela väggytan (`drawnQuantities.ts`, `materialRecipes.ts:96`). Hantverkarlänken läser redan banden
    (`get-worker-data` → `wallFinishes`). **Byggt 28 okt: (a) + offertdelen av (c):** takeoff får `tile_sqm` + `tile_height_mm`,
-   "Antal ur ritningen" visar "Kakel till 2 050 mm" (unit). Kvar: (b) och kakel-estimatet i `materialRecipes`.
+   "Antal ur ritningen" visar "Kakel till 2 050 mm" (unit). **Byggt 29 okt: (b)** planeraren skriver väggraderna
+   (`takeoff.wall_finishes`, `roomWallFinishes.ts`) och rumskortets Material ("Väggarna i ritningen") och arbetets Relaterat visar
+   dem med hantverkarvyns lista (`WallFinishList`), samma ord. Verifierat inloggat i slängprojekt: rader i rooms + skärmbilder.
+   Kvar: kakel-estimatet i `materialRecipes` räknar hela väggen; i arbetet ligger raderna under Relaterat, inte Översikt (Cowork
+   varv 8 C1/C4 visar om någon hittar dit).
 3. **F704** Rätta på överlappande väggar (860 mm) skapade ett nytt rum "Rum 1" 2,3 m² och +3,0 m² golvyta utan att säga det;
    förslagen blev fler efter varje Rätta (4 → 6). Rätta ska säga ytändringen och aldrig skapa ett rum tyst.
 4. **F703** Hantverkarens vy går inte att förhandsvisa (Delning har bara Kundvy); arbetsinstruktion med miniritning och rumsblad

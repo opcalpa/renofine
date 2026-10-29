@@ -16,6 +16,7 @@ import { getAdminDefaults } from '../../canvas/constants';
 import { roomDrawnMetrics, roomPolygonMetrics } from './roomDrawnMetrics';
 import { roomTakeoff, type RoomTakeoff } from '../takeoff/roomTakeoff';
 import { roomArticleWants } from '../takeoff/roomArticles';
+import { roomWallFinishes, type DrawnWallFinish } from '../takeoff/roomWallFinishes';
 import { sideFinish } from '../geometry/wallSides';
 import { roomTypeOf, type RoomType } from '../../utils/roomType';
 import { drawnRecord, withoutDrawnMeasures } from './drawnMeasures';
@@ -41,6 +42,8 @@ export interface DrawnTakeoff {
   tile_sqm: number;
   /** The highest tile band in the room, mm; null when there is none. */
   tile_height_mm: number | null;
+  /** Each wall face's band and paint, as the worker's instructions word them (F702). */
+  wall_finishes: DrawnWallFinish[];
   /** A count per object sort (outlets, taps…): el and VVS are estimated per point, the quote takes them as rows. */
   objects: DrawnTakeoffObject[];
 }
@@ -77,6 +80,7 @@ function drawnTakeoff(shape: FloorMapShape, shapes: FloorMapShape[]): DrawnTakeo
     cornice_m: m(t.corniceMm),
     tile_sqm: tile?.quantity ?? 0,
     tile_height_mm: tile ? tileHeightMm(t, shapes) : null,
+    wall_finishes: roomWallFinishes(t, shapes, shape.planId ?? null),
     objects: t.objects.map((o) => ({ def: o.defId, name_key: o.nameKey, name: o.name, count: o.count })),
   };
 }

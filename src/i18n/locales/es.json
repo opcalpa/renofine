@@ -4373,7 +4373,9 @@
     "useComputedArea": "Usar área calculada",
     "tasksColumn": "Trabajos",
     "purchasesColumn": "Compras",
-    "andMore": "+{{count}} más"
+    "andMore": "+{{count}} más",
+    "drawnWalls": "Paredes en el plano",
+    "drawnWallsHint": "Se cambia en el plano: haz doble clic en la pared."
   },
   "saveTemplateDialog": {
     "bathroom": "Baño",

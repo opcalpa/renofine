@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { ColorSwatchRow } from "@/components/worker/ColorSwatchRow";
 import { RoomSpecsSummary } from "@/components/worker/RoomSpecsSummary";
+import { WallFinishList } from "@/components/worker/WallFinishList";
+import { drawnWallFinishes } from "@/components/worker/drawnWallFinishes";
 import { MapPin, Ruler, Camera } from "lucide-react";
 
 // ---------------------------------------------------------------------------
@@ -98,6 +100,7 @@ export function TaskRoomDetails({ roomIds, compact }: TaskRoomDetailsProps) {
     (r) => r.wallSpec || r.floorSpec || r.ceilingSpec || r.joinerySpec || r.dimensions
   );
 
+
   if (!hasAnySpecs && rooms.every((r) => r.beforePhotoCount === 0)) return null;
 
   return (
@@ -106,8 +109,9 @@ export function TaskRoomDetails({ roomIds, compact }: TaskRoomDetailsProps) {
         const areaSqm = room.dimensions?.area_sqm;
         const ceilingH = room.ceilingHeightMm || room.dimensions?.ceiling_height_mm;
         const hasSpecs = room.wallSpec || room.floorSpec || room.ceilingSpec || room.joinerySpec;
+        const wallFinishes = drawnWallFinishes(room.dimensions, room.id);
 
-        if (!hasSpecs && !areaSqm && room.beforePhotoCount === 0) return null;
+        if (!hasSpecs && !areaSqm && wallFinishes.length === 0 && room.beforePhotoCount === 0) return null;
 
         return (
           <div
@@ -145,6 +149,9 @@ export function TaskRoomDetails({ roomIds, compact }: TaskRoomDetailsProps) {
                 floorSpec={room.floorSpec}
               />
             )}
+
+            {/* The drawing's tiles and paint per wall, as the worker reads them (F702) */}
+            <WallFinishList finishes={wallFinishes} roomId={room.id} />
 
             {/* Specs summary */}
             {hasSpecs && (

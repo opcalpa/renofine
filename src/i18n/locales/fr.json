@@ -4373,7 +4373,9 @@
     "useComputedArea": "Utiliser la surface calculée",
     "tasksColumn": "Travaux",
     "purchasesColumn": "Achats",
-    "andMore": "+{{count}} de plus"
+    "andMore": "+{{count}} de plus",
+    "drawnWalls": "Murs du plan",
+    "drawnWallsHint": "Se modifie dans le plan : double-cliquez sur le mur."
   },
   "saveTemplateDialog": {
     "bathroom": "Salle de bain",

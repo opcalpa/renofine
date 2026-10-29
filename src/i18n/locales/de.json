@@ -4373,7 +4373,9 @@
     "useComputedArea": "Berechnete Fläche verwenden",
     "tasksColumn": "Aufgaben",
     "purchasesColumn": "Einkäufe",
-    "andMore": "+{{count}} weitere"
+    "andMore": "+{{count}} weitere",
+    "drawnWalls": "Wände in der Zeichnung",
+    "drawnWallsHint": "Wird in der Zeichnung geändert: Wand doppelklicken."
   },
   "saveTemplateDialog": {
     "bathroom": "Badezimmer",
