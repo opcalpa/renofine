@@ -228,6 +228,10 @@ export function answer(q: ImportQuestion, choiceId: string, guessed: boolean, ow
       id: shape.id,
       updates: { name, metadata: { ...shape.metadata, roomType: choiceId, importUnnamed: undefined } },
     });
+    // The room is in the project's list already (F801): its row takes the answer too. Loaded late,
+    // so the pure parts of this module stay free of the database client.
+    const roomId = shape.roomId;
+    if (roomId) void import('./sync/roomTableSync').then((m) => m.renameRoomRow(roomId, name));
     return;
   }
   if (choiceId === KEEP) {
@@ -258,7 +262,11 @@ export function skip(q: ImportQuestion): void {
 /** "Det här är inget rum": the area goes (a yard, a stair well read as a room), logged as the reader's mistake. */
 export function notARoom(q: ImportQuestion): void {
   analytics.capture(AnalyticsEvents.DRAWING_IMPORT_ANSWERED, { item_kind: q.kind, reader_guess: q.choices[0]?.id, answer: 'not_a_room', agreed: false });
-  if (!useFloorMapStore.getState().shapes.some((s) => s.id === q.shapeId)) return;
+  const shape = useFloorMapStore.getState().shapes.find((s) => s.id === q.shapeId);
+  if (!shape) return;
   execute('shape.delete', { ids: [q.shapeId], confirmed: true });
+  // A row the planner made for it goes with it, so the list does not keep a room that is none (F801).
+  const roomId = shape.roomId;
+  if (roomId && shape.metadata?.autoRow) void import('./sync/roomTableSync').then((m) => m.deleteAutoRoomRow(roomId));
 }
 

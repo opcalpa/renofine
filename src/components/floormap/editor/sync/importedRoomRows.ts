@@ -1,31 +1,30 @@
 /**
- * Imported rooms reach the rooms table (Cowork varv 7, F701).
+ * Every room on the drawing reaches the rooms table (Cowork varv 7 F701, varv 8 F801).
  *
- * A room drawn by hand gets its rooms row when the naming dialog is answered.
- * The import names its rooms itself and never asked, so its rooms stayed on
- * the drawing only: the Rum list, the quote's quantities and the work orders
- * saw none of them. Here an imported room with a name gets a row, or takes the
- * project's unplaced room of the same name (a "Badrum" made with the project).
- * A room the import is still asking about gets its row once it is named.
+ * A room drawn by hand got its rooms row only when the naming card was answered,
+ * and an imported one never: the Rum list, the quote's quantities and the work
+ * orders saw only part of the drawing. Varv 8 still missed three: the WC under
+ * 1 m², a room Rätta closed whose card was closed, and one the import was still
+ * asking about. Now any room on the plan gets a row under its current name, or
+ * takes the project's unplaced room of the same name (a "Badrum" made with the
+ * project). Only a room whose naming card is about to ask waits for the answer.
  */
 import type { FloorMapShape } from '../../types';
 import type { ProjectRoomOption } from './roomTableSync';
 
-/** Below this an unnamed loop is a cupboard or a sliver, not a room for the list. */
-export const IMPORTED_ROOM_MIN_M2 = 1;
+/** Below this a loop is a sliver between two walls, not a room (a WC is 0,9 m², varv 8 Hall 2). */
+export const ROOM_ROW_MIN_M2 = 0.5;
 
-export function importedRoomsWithoutRow(shapes: FloorMapShape[], planId: string | null): FloorMapShape[] {
+export function roomsWithoutRow(shapes: FloorMapShape[], planId: string | null): FloorMapShape[] {
   return shapes.filter(
     (s) =>
       s.type === 'room' &&
       !s.roomId &&
-      !!s.metadata?.importId &&
-      !s.metadata?.importUnnamed &&
       !s.metadata?.needsNaming &&
       !s.metadata?.detached &&
       (!planId || !s.planId || s.planId === planId) &&
       !!s.name?.trim() &&
-      (s.area ?? 0) >= IMPORTED_ROOM_MIN_M2
+      (s.area ?? 0) >= ROOM_ROW_MIN_M2
   );
 }
 

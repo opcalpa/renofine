@@ -242,3 +242,25 @@ export async function fetchUnplacedRooms(
   const placed = new Set(placedRoomIds);
   return (data as ProjectRoomOption[]).filter((r) => !placed.has(r.id));
 }
+
+/** The drawing renamed a linked room (an import question answered): the rooms row follows (F801). */
+export async function renameRoomRow(roomId: string, name: string): Promise<void> {
+  if (!writesToProject()) return;
+  const { error } = await supabase.from('rooms').update({ name }).eq('id', roomId);
+  if (error) console.error('renameRoomRow failed:', error);
+}
+
+/**
+ * "Det här är inget rum" on a room whose row the planner made itself: the row goes too, unless
+ * something in the project already points at it (a work, a material), which a delete would unlink.
+ */
+export async function deleteAutoRoomRow(roomId: string): Promise<void> {
+  if (!writesToProject()) return;
+  const [tasks, materials] = await Promise.all([
+    supabase.from('tasks').select('id', { count: 'exact', head: true }).or(`room_id.eq.${roomId},room_ids.cs.{${roomId}}`),
+    supabase.from('materials').select('id', { count: 'exact', head: true }).eq('room_id', roomId),
+  ]);
+  if (tasks.error || materials.error || (tasks.count ?? 0) > 0 || (materials.count ?? 0) > 0) return;
+  const { error } = await supabase.from('rooms').delete().eq('id', roomId);
+  if (error) console.error('deleteAutoRoomRow failed:', error);
+}
