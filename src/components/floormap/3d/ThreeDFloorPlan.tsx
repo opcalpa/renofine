@@ -45,6 +45,8 @@ import { withBendPartners } from './utils/cutaway';
 import { wallFacingView, wallsBetween } from './utils/wallView';
 import { fadedFloor, look3d } from './utils/phase3d';
 import { usePlanPhasing } from '../editor/phaseState';
+import { InstructionProjector, Instructions3DOverlay, type Anchor3d } from '../editor/instructions/Instructions3D';
+import { instructionLabel, useInstructionsShown } from '../editor/instructions/InstructionCallouts';
 import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkRoomOf, walkStartPoint } from './utils/sceneModel';
@@ -146,6 +148,17 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
 
   // The one selected object gets its name and, when it may change, its grips.
   const shapes = useFloorMapStore((s) => s.shapes);
+  // Instruktioner (Visning): each object's written note, anchored at its middle.
+  const instructionsShown = useInstructionsShown();
+  const anchors3d = useMemo<Anchor3d[]>(() => {
+    if (!instructionsShown) return [];
+    const byId = new Map(shapes.map((s) => [s.id, s]));
+    return objects.flatMap((o) => {
+      const shape = byId.get(o.id);
+      const text = shape?.notes?.trim();
+      return shape && text ? [{ shapeId: o.id, text, label: instructionLabel(shape, t), at: [o.centerX, o.bottom + o.height / 2, o.centerY] as [number, number, number] }] : [];
+    });
+  }, [instructionsShown, objects, shapes, t]);
   const single = selectedIds.length === 1 ? objects.find((o) => o.id === selectedIds[0]) : undefined;
   const singleShape = single ? shapes.find((s) => s.id === single.id) : undefined;
   const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
@@ -325,6 +338,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
 
   return (
     <>
+      <InstructionProjector anchors={anchors3d} />
       <PerspectiveCamera
         makeDefault
         position={INITIAL_CAMERA_POSITION}
@@ -634,6 +648,7 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
 
       {/* The selection's name and grips, over the canvas but outside its events. */}
       <div ref={overlayRef} className="pointer-events-none absolute inset-0 overflow-hidden" />
+      <Instructions3DOverlay />
       {menu && !isReadOnly && <ObjectMenu3D x={menu.x} y={menu.y} onClose={closeMenu} />}
 
       {!ready && (

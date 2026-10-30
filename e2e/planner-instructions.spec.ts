@@ -4,6 +4,8 @@
  * Instruktioner är på; klick på noten markerar skåpet; av = inga noter.
  */
 import { test, expect } from '@playwright/test';
+
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
 import { openDemoPlanner } from './lib/demoPlanner';
 
 const SHOTS = process.env.RF_SHOTS;
@@ -40,8 +42,15 @@ test('en instruktion på ett skåp står i marginalen med en linje dit, och klic
   await note.click();
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getSelection!())).toEqual([cabinet]);
 
+  // 3D: the note stands in the margin with its line to the object, wherever the camera is.
+  await page.getByTestId('view-3d').click();
+  await expect(page.getByTestId('instruction-callout-text')).toHaveText(NOTE, { timeout: 60000 });
+  if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}/instruktioner-3d.png` }); }
+  await page.getByTestId('view-plan').click();
+
   // The wall view of the cabinet's wall draws the same note beside it.
   await page.getByTestId('view-wall').click();
   await expect(page.getByTestId('instruction-callout-text')).toHaveText(NOTE);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-vaggvy.png` });
+
 });
