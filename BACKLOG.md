@@ -42,9 +42,18 @@ nytt Cowork-varv · 16 "Ritningarna"-panelen.
 instruktionerna till plattsättaren, utan att fråga vad en siffra betyder.
 👤 Designern stannar efter fem minuter, hantverkaren ser var kaklet slutar, och det importerade går att göra färdigt.
 
+**Nivå 1 byggd 30 okt (arbetshästen), golden 51/51, unit 984, inte pushad:**
+1 ✅ 257171a0 rumslistan och uppskattningarna läser ritningens väggyta netto ("Väggyta netto"), Kakel till 2 050 mm, Målning på
+väggarna/ovanför kaklet, balkongens räcke är ingen takhöjd, legenden delar golvytan per ritning · 2 ✅ 615fed06 trappan
+(se kortet) · 3 ✅ 9923d197 Visning: Allt / Det som rivs / Färdigt (kvar: 3D och väggvyn följer inte valet) · 4 ✅ 12404644
+demoköket (migration 20261030090000 APPLICERAD) · 5 ✅ 3d8b92af Slå ihop: Behåll väggen / Ta bort väggen; arbete kopplas
+loss ur rummets Relaterat med Ångra (ej provat inloggat) · 6 verifierat: F111 finns, F118 läsbar i dag, F107 sneda väggar i
+PDF-importen flyttad till nivå 3, F102 kräver repro i riktigt projekt · 7 väntar på Carl (Actions-minuter för golden i CI,
+kostnad för en egen testdatabas).
+
 ---
 id: stairs-as-a-tool-killinge-2026-10-30
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, bibliotek, trappa, pelare-basal, pelare-visuell, carl-request]
 created: 2026-10-30
@@ -75,6 +84,8 @@ Vakt: unit på `stairRisers` (4 050/2 700 = 15 à 180; 2 430/2 700 = 9 à 300 va
 `planner-stairs` förminskar trappan med greppet och räknar stegen; skärmbild mot Furusundsgatan-ritningarna.
 👤 Drar du trappan kortare får den färre steg, inte trängre; strecket över trappan säger vad det är; en halvplanstrappa
 ser ut som en.
+**Byggt 30 okt (615fed06):** 1–3 enligt beslutet, plus knappen "Gör trappan 4 050 mm lång" och väggvyn som läser trappans
+egna mått. Punkt 4 (föreslagen längd i ett kort rum) inte byggd; trappan genom taket täcks av `stairCeiling`.
 
 ---
 id: picture-import-killinge-entreplan-gaps-2026-10-30
@@ -764,7 +775,7 @@ något stoppar siffran inne i rummet); valet per projekt i stället för per web
 
 ---
 id: demo-kitchen-fixture-gaps-2026-10-21
-status: todo
+status: done
 priority: P2
 tags: [demo, floorplanner, kök, blind-granskning]
 created: 2026-10-21
@@ -5385,7 +5396,7 @@ KVAR I EPICEN: (a) rita-till-storlek (dra upp boxen som RoomRectTool, live-mått
 
 ---
 id: task-room-unlink-saknas
-status: todo
+status: done
 priority: P2
 tags: [ux, rooms, tasks, cowork-fynd]
 created: 2026-07-23
