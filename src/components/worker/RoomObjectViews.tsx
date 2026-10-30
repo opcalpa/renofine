@@ -8,7 +8,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RoomMiniMap } from "./RoomMiniMap";
 import { WallElevationMiniView } from "./WallElevationMiniView";
-import { numberedInstructions } from "./instructionNumbers";
+import { numberedInstructions, type PlanNote } from "./instructionNumbers";
 import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "./roomObjectShared";
 
 interface FloorPlanShape {
@@ -29,6 +29,8 @@ interface RoomObjectViewsProps {
   wallSurfaces?: WallSurface[];
   wallNotes?: WallNote[];
   ceilingHeightMm?: number | null;
+  /** The room's and its walls' instructions from the drawing, listed before the numbered ones. */
+  planNotes?: PlanNote[];
   /** Worker token — enables "ask a question" on tapped objects (W3). */
   token?: string;
   className?: string;
@@ -43,6 +45,7 @@ export function RoomObjectViews({
   wallSurfaces,
   wallNotes,
   ceilingHeightMm,
+  planNotes,
   token,
   className,
 }: RoomObjectViewsProps) {
@@ -113,9 +116,18 @@ export function RoomObjectViews({
         />
       )}
 
-      {instructions.length > 0 && (
+      {(instructions.length > 0 || (planNotes?.length ?? 0) > 0) && (
         <ol className="space-y-1 rounded-lg border px-3 py-2 text-sm" data-testid="worker-instructions">
           <li className="text-xs font-medium uppercase text-muted-foreground">{t("worker.instructionsTitle", "Instruktioner")}</li>
+          {(planNotes ?? []).map((p, i) => (
+            <li key={`plan-${i}`} className="flex gap-2">
+              <span className="w-4 shrink-0" />
+              <span>
+                <span className="text-muted-foreground">{p.kind === "room" ? t("worker.planNoteRoom", "Rummet") : t("worker.planNoteWall", "Vägg")}: </span>
+                <span className="whitespace-pre-wrap">{p.text}</span>
+              </span>
+            </li>
+          ))}
           {instructions.map((i) => (
             <li key={i.id} className="flex gap-2">
               <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">{i.n}</span>

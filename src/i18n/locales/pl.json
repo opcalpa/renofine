@@ -5140,6 +5140,8 @@
     }
   },
   "worker": {
+    "planNoteRoom": "Pomieszczenie",
+    "planNoteWall": "Ściana",
     "instructionsTitle": "Instrukcje",
     "roomEyebrow": "POMIESZCZENIE",
     "taskEyebrow": "ZADANIE",

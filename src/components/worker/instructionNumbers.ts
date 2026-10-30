@@ -5,6 +5,12 @@
  */
 import type { FloorPlanObject, WallObject } from './roomObjectShared';
 
+/** A room's or a wall's written instruction from the drawing (no marker: it is about the whole room or wall). */
+export interface PlanNote {
+  kind: 'room' | 'wall';
+  text: string;
+}
+
 export interface NumberedInstruction {
   id: string;
   n: number;

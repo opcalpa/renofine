@@ -54,3 +54,33 @@ test('en instruktion på ett skåp står i marginalen med en linje dit, och klic
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-vaggvy.png` });
 
 });
+
+test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D slår av noterna', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDemoPlanner(page);
+  const room = await page.evaluate(() => {
+    const shapes = window.__rfEditorDebug!.getShapes() as unknown as { id: string; type: string; name?: string }[];
+    return shapes.find((s) => s.type === 'room' && /hall/i.test(s.name ?? ''))!.id;
+  });
+  await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), room);
+  await page.getByTestId('open-room-details').click();
+  await page.getByText('Instruktion', { exact: true }).click();
+  await page.getByTestId('object-instruction').fill('Skydda parketten under rivningen');
+  await page.getByTestId('object-instruction').blur();
+  await page.keyboard.press('Escape');
+
+  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-instructions').click();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  await expect(page.getByTestId('instruction-callout-label')).toHaveText(/hall/i);
+  await expect(page.getByTestId('instruction-callout-text')).toHaveText('Skydda parketten under rivningen');
+
+  await page.getByTestId('view-3d').click();
+  const toggle = page.getByTestId('show-instructions');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('view-plan').click();
+  await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
+});

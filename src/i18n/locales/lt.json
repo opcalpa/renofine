@@ -1209,6 +1209,8 @@
     "showAllHours": "Rodyti visas ({{count}})"
   },
   "worker": {
+    "planNoteRoom": "Patalpa",
+    "planNoteWall": "Siena",
     "instructionsTitle": "Instrukcijos",
     "acknowledge": "Perskaičiau darbą",
     "acknowledged": "Patvirtinote darbą"

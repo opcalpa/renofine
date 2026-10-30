@@ -29,6 +29,7 @@ import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
+import { InstructionRow } from './InstructionRow';
 import { ROOM_TYPES, roomTypeAfterRename, roomTypeOf, type RoomType } from '../utils/roomType';
 import { roomRules } from '../utils/roomRules';
 import { BalconyRailingOffer } from './BalconyRailingOffer';
@@ -549,6 +550,12 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
                 />
               </Row>
               <RoomTakeoffRow room={room} shapes={shapes} projectId={projectId} open={openId === 'room-takeoff'} onToggle={toggle} />
+              <InstructionRow
+                shape={room}
+                open={openId === 'object-instruction'}
+                onToggle={toggle}
+                placeholder={t('objectDetails.instructionPlaceholderRoom', 'Till den som bygger, t.ex. "Skydda parketten under rivningen"')}
+              />
             </RowGroup>
           </>
         )}

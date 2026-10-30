@@ -54,3 +54,12 @@ test('past eight notes the dots are numbered in reading order', () => {
   assert.deepEqual(placed.map((p) => p.n), Array.from({ length: MAX_FREE + 1 }, (_, i) => i + 1));
   assert.equal(placed[0].shapeId, `n${MAX_FREE}`);
 });
+
+test('a sheet that hides a category hides its notes too: the electrician sees the electrical notes', () => {
+  const lamp = { ...rect('lamp', 0, 0, 'Dimbar'), metadata: { isUnifiedObject: true, unifiedObjectId: 'ceiling_light' } } as unknown as FloorMapShape;
+  const sink = { ...rect('sink', 0, 0, 'Avlopp flyttas'), metadata: { isUnifiedObject: true, unifiedObjectId: 'kitchen_sink' } } as unknown as FloorMapShape;
+  const all = instructionsOf([lamp, sink], 'p').map((i) => i.shapeId);
+  assert.deepEqual(all, ['lamp', 'sink']);
+  const elSheet = instructionsOf([lamp, sink], 'p', undefined, ['kitchen', 'plumbing']).map((i) => i.shapeId);
+  assert.ok(elSheet.includes('lamp') && !elSheet.includes('sink'), JSON.stringify(elSheet));
+});

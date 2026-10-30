@@ -2151,6 +2151,9 @@
   },
   "floormap": {
     "instructions": {
+      "toggleHint": "Visa varje skriven instruktion i marginalen, med en streckad linje till det den gäller",
+      "room": "Rum",
+      "wall": "Vägg",
       "window": "Fönster",
       "door": "Dörr",
       "title": "Instruktioner",
@@ -8112,6 +8115,8 @@
     "addToList": "Lägg till"
   },
   "worker": {
+    "planNoteRoom": "Rummet",
+    "planNoteWall": "Vägg",
     "instructionsTitle": "Instruktioner",
     "title": "Arbetsinstruktioner",
     "hello": "Hej",
@@ -9970,6 +9975,8 @@
     "failed": "Kunde inte spara betalningen"
   },
   "objectDetails": {
+    "instructionPlaceholderRoom": "Till den som bygger, t.ex. \"Skydda parketten under rivningen\"",
+    "instructionPlaceholderWall": "Till den som bygger, t.ex. \"Rivs först när elen är flyttad\"",
     "instruction": "Instruktion",
     "noInstruction": "ingen",
     "instructionPlaceholder": "Till den som bygger, t.ex. \"Förbered el i skåpet för fläkten\"",

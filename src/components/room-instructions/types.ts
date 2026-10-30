@@ -1,3 +1,5 @@
+import type { PlanNote } from "@/components/worker/instructionNumbers";
+
 export interface ChecklistItem {
   id: string;
   title: string;
@@ -98,5 +100,7 @@ export interface RoomInstruction {
   completedPhotos: Photo[];
   tasks: RoomTask[];
   materials: RoomMaterial[];
+  /** The room's and its walls' instructions from the drawing. */
+  planNotes?: PlanNote[];
   progress: { completed: number; total: number };
 }

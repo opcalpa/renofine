@@ -10,7 +10,7 @@ import { execute } from '../editor/core/commands';
 import { Row } from './panelParts';
 import { updateRoomItemDetailForShape } from '../utils/roomItemLink';
 
-export function InstructionRow({ shape, open, onToggle }: { shape: FloorMapShape; open: boolean; onToggle: (id: string) => void }) {
+export function InstructionRow({ shape, open, onToggle, placeholder }: { shape: FloorMapShape; open: boolean; onToggle: (id: string) => void; placeholder?: string }) {
   const { t } = useTranslation();
   const current = shape.notes ?? '';
   const [value, setValue] = useState(current);
@@ -20,8 +20,8 @@ export function InstructionRow({ shape, open, onToggle }: { shape: FloorMapShape
     const next = value.trim();
     if (next === current.trim()) return;
     execute('shape.update', { id: shape.id, updates: { notes: next || undefined } });
-    // The object's post carries it to the room's list and the worker's view, in the worker's language.
-    void updateRoomItemDetailForShape(shape.id, 'notes', next || null).catch(() => undefined);
+    // An object's post carries it to the room's list and the worker's view; a room's or a wall's goes there from the shape.
+    if (shape.type !== 'room' && shape.type !== 'wall') void updateRoomItemDetailForShape(shape.id, 'notes', next || null).catch(() => undefined);
   };
 
   return (
@@ -36,7 +36,7 @@ export function InstructionRow({ shape, open, onToggle }: { shape: FloorMapShape
       <textarea
         className="min-h-[72px] w-full rounded-md border px-2 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-primary"
         value={value}
-        placeholder={t('objectDetails.instructionPlaceholder', 'Till den som bygger, t.ex. "Förbered el i skåpet för fläkten"')}
+        placeholder={placeholder ?? t('objectDetails.instructionPlaceholder', 'Till den som bygger, t.ex. "Förbered el i skåpet för fläkten"')}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => e.stopPropagation()}
         onBlur={commit}

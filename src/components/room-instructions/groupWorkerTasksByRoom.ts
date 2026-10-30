@@ -1,3 +1,4 @@
+import type { PlanNote } from '@/components/worker/instructionNumbers';
 import type { RoomInstruction, RoomTask } from "./types";
 
 /**
@@ -28,6 +29,7 @@ export function groupWorkerTasksByRoom(
       ceilingHeightMm: number | null;
       photos?: Array<{ id: string; url: string; caption: string | null; source?: string }>;
       materials?: Array<{ id: string; name: string; quantity: number; unit: string; vendorName: string | null }>;
+      planNotes?: PlanNote[];
     } | null;
     requiresCompletionPhoto?: boolean;
   }>
@@ -81,6 +83,7 @@ export function groupWorkerTasksByRoom(
       completedPhotos: compPhotos,
       tasks: rtasks,
       materials: room?.materials || [],
+      planNotes: room?.planNotes || [],
       progress: {
         completed: totalItems > 0 ? completedItems : completedTasks,
         total: totalItems > 0 ? totalItems : rtasks.length,

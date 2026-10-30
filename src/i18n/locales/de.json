@@ -1568,6 +1568,9 @@
   },
   "floormap": {
     "instructions": {
+      "toggleHint": "Jede Anweisung am Rand zeigen, mit gestrichelter Linie",
+      "room": "Raum",
+      "wall": "Wand",
       "window": "Fenster",
       "door": "Tür",
       "title": "Anweisungen",
@@ -7806,6 +7809,8 @@
     "addToList": "Hinzufügen"
   },
   "worker": {
+    "planNoteRoom": "Der Raum",
+    "planNoteWall": "Wand",
     "instructionsTitle": "Anweisungen",
     "title": "Arbeitsanweisungen",
     "hello": "Hallo",
@@ -8763,6 +8768,8 @@
     "offerShort": "Viele Belege — mit einer anderen Auswertung abgleichen?"
   },
   "objectDetails": {
+    "instructionPlaceholderRoom": "Für den Handwerker, z. B. \"Parkett beim Abriss schützen\"",
+    "instructionPlaceholderWall": "Für den Handwerker, z. B. \"Erst abreißen, wenn die Elektrik verlegt ist\"",
     "instruction": "Anweisung",
     "noInstruction": "keine",
     "instructionPlaceholder": "Für den Handwerker, z. B. \"Strom im Schrank für die Haube vorbereiten\"",

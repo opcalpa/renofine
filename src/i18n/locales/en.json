@@ -2796,6 +2796,9 @@
   },
   "floormap": {
     "instructions": {
+      "toggleHint": "Show every written instruction in the margin, with a dashed line to what it is about",
+      "room": "Room",
+      "wall": "Wall",
       "window": "Window",
       "door": "Door",
       "title": "Instructions",
@@ -8112,6 +8115,8 @@
     "addToList": "Add"
   },
   "worker": {
+    "planNoteRoom": "The room",
+    "planNoteWall": "Wall",
     "instructionsTitle": "Instructions",
     "title": "Work Instructions",
     "hello": "Hello",
@@ -9970,6 +9975,8 @@
     "failed": "Could not save the payment"
   },
   "objectDetails": {
+    "instructionPlaceholderRoom": "To whoever builds it, e.g. \"Protect the parquet during demolition\"",
+    "instructionPlaceholderWall": "To whoever builds it, e.g. \"Tear down only after the wiring is moved\"",
     "instruction": "Instruction",
     "noInstruction": "none",
     "instructionPlaceholder": "To whoever builds it, e.g. \"Prepare power inside the cabinet for the hood\"",

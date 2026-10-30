@@ -1568,6 +1568,9 @@
   },
   "floormap": {
     "instructions": {
+      "toggleHint": "Afficher chaque instruction dans la marge, avec un trait pointillé",
+      "room": "Pièce",
+      "wall": "Mur",
       "window": "Fenêtre",
       "door": "Porte",
       "title": "Instructions",
@@ -7806,6 +7809,8 @@
     "addToList": "Ajouter"
   },
   "worker": {
+    "planNoteRoom": "La pièce",
+    "planNoteWall": "Mur",
     "instructionsTitle": "Instructions",
     "title": "Instructions de travail",
     "hello": "Bonjour",
@@ -8763,6 +8768,8 @@
     "offerShort": "Beaucoup de reçus — vérifier avec une autre lecture ?"
   },
   "objectDetails": {
+    "instructionPlaceholderRoom": "Pour l'artisan, ex. \"Protéger le parquet pendant la démolition\"",
+    "instructionPlaceholderWall": "Pour l'artisan, ex. \"Démolir après le déplacement de l'électricité\"",
     "instruction": "Instruction",
     "noInstruction": "aucune",
     "instructionPlaceholder": "Pour l'artisan, ex. \"Prévoir l'électricité dans le meuble pour la hotte\"",

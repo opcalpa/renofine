@@ -351,6 +351,15 @@ serve(async (req) => {
       }
     }
 
+    // The room's and its walls' written instructions from the drawing (Instruktion in the planner's panels).
+    const planNotesByRoom: Record<string, { kind: "room" | "wall"; text: string }[]> = {};
+    for (const r of floorShapes || []) {
+      const text = (r.shape_data as Record<string, unknown>)?.notes;
+      if (r.shape_type === "room" && r.room_id && (!onAPlan || r.plan_id) && typeof text === "string" && text.trim()) {
+        (planNotesByRoom[r.room_id as string] ??= []).unshift({ kind: "room", text: text.trim() });
+      }
+    }
+
     // 5g. Wall finishes + wall notes (wall-view annotations): the per-wall work
     //     instruction (material / treatment / color code) and wall-anchored
     //     text notes placed in the elevation view. Each wall is resolved to
@@ -375,6 +384,14 @@ serve(async (req) => {
         floorPlanShapes.map((r) => ({ ...r, name: typeof r.name === "string" ? r.name : null })),
         roomIds as string[]
       );
+      // A wall's written instruction (Väggdetaljer → Instruktion), in the room it faces.
+      for (const w of extraShapes || []) {
+        const text = (w.shape_data as Record<string, unknown>)?.notes;
+        const roomId = wallRoom[w.id];
+        if (w.shape_type === "wall" && roomId && typeof text === "string" && text.trim()) {
+          (planNotesByRoom[roomId] ??= []).push({ kind: "wall", text: text.trim() });
+        }
+      }
     }
 
     // 5e. Fetch translations for the worker's language — or, in an owner
@@ -664,6 +681,7 @@ serve(async (req) => {
               ceilingHeightMm: room.ceiling_height_mm || null,
               photos: roomPhotosMap[room.id] || [],
               materials: materialsByRoom[room.id] || [],
+              planNotes: planNotesByRoom[room.id] || [],
             }
           : null,
       };

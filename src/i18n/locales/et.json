@@ -1209,6 +1209,8 @@
     "showAllHours": "Näita kõiki ({{count}})"
   },
   "worker": {
+    "planNoteRoom": "Ruum",
+    "planNoteWall": "Sein",
     "instructionsTitle": "Juhised",
     "acknowledge": "Olen tööd lugenud",
     "acknowledged": "Olete töö kinnitanud"

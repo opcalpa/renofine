@@ -5,6 +5,8 @@
  * Layout and reading: callouts.ts.
  */
 import { useMemo } from 'react';
+import { MessageSquareText } from 'lucide-react';
+import { setPlanInstructions } from '../phaseState';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useFloorMapStore } from '../../store';
@@ -25,6 +27,8 @@ const BOTTOM_PX = 150;
 
 /** What a note is about, over its text: the object's name, or Dörr / Fönster. */
 export function instructionLabel(s: FloorMapShape, t: TFunction): string {
+  if (s.type === 'room') return s.name?.trim() || t('floormap.instructions.room', 'Rum');
+  if (s.type === 'wall') return t('floormap.instructions.wall', 'Vägg');
   if (s.type === 'opening') return s.openingKind === 'window' ? t('floormap.instructions.window', 'Fönster') : t('floormap.instructions.door', 'Dörr');
   return shownObjectName(s.name, getObjectDef(s), t);
 }
@@ -46,6 +50,7 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
   const shown = useInstructionsShown();
   const shapes = useStageShapes(useFloorMapStore((s) => s.shapes));
   const planId = useFloorMapStore((s) => s.currentPlanId);
+  const hiddenCategories = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories);
   const view = useFloorMapStore((s) => s.viewState);
   const selected = useFloorMapStore((s) => s.selectedShapeIds);
   const left = useLeftInset();
@@ -53,8 +58,8 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
 
   const items = useMemo(() => {
     if (!shown) return [];
-    return instructionsOf(shapes, planId, (s) => instructionLabel(s, t));
-  }, [shown, shapes, planId, t]);
+    return instructionsOf(shapes, planId, (s) => instructionLabel(s, t), hiddenCategories ?? []);
+  }, [shown, shapes, planId, t, hiddenCategories]);
   const layout = useMemo(() => {
     const frame = { x0: left + RAIL_PX, y0: EDGE_PX, x1: size.width - right - EDGE_PX, y1: size.height - BOTTOM_PX };
     return layoutCallouts(items, (p) => ({ x: p.x * view.zoom + view.panX, y: p.y * view.zoom + view.panY }), frame);
@@ -144,5 +149,24 @@ export function CalloutSheet({ layout, size, listX, selected, onSelect, onOpen }
         ))
       )}
     </div>
+  );
+}
+
+/** The Instruktioner switch where Visning is not at hand (the wall view's top bar): same setting as on the plan. */
+export function InstructionsButton({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  const shown = useInstructionsShown();
+  return (
+    <button
+      type="button"
+      data-testid="show-instructions"
+      aria-pressed={shown}
+      title={t('floormap.instructions.toggleHint', 'Visa varje skriven instruktion i marginalen, med en streckad linje till det den gäller')}
+      onClick={() => setPlanInstructions(!shown)}
+      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium text-gray-800 hover:bg-gray-50 ${shown ? 'border-gray-500 bg-gray-100' : 'border-gray-200 bg-white'} ${className ?? ''}`}
+    >
+      <MessageSquareText className="h-3.5 w-3.5" />
+      {t('floormap.instructions.title', 'Instruktioner')}
+    </button>
   );
 }

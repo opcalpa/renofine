@@ -1209,6 +1209,8 @@
     "showAllHours": "Arată tot ({{count}})"
   },
   "worker": {
+    "planNoteRoom": "Camera",
+    "planNoteWall": "Perete",
     "instructionsTitle": "Instrucțiuni",
     "acknowledge": "Am citit lucrarea",
     "acknowledged": "Ai confirmat lucrarea"

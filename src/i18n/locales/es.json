@@ -1568,6 +1568,9 @@
   },
   "floormap": {
     "instructions": {
+      "toggleHint": "Mostrar cada instrucción en el margen, con una línea discontinua",
+      "room": "Habitación",
+      "wall": "Pared",
       "window": "Ventana",
       "door": "Puerta",
       "title": "Instrucciones",
@@ -7806,6 +7809,8 @@
     "addToList": "Añadir"
   },
   "worker": {
+    "planNoteRoom": "La habitación",
+    "planNoteWall": "Pared",
     "instructionsTitle": "Instrucciones",
     "title": "Instrucciones de trabajo",
     "hello": "Hola",
@@ -8763,6 +8768,8 @@
     "offerShort": "Muchos recibos: ¿comprobar con otra lectura?"
   },
   "objectDetails": {
+    "instructionPlaceholderRoom": "Para quien lo construya, p. ej. \"Proteger el parquet durante la demolición\"",
+    "instructionPlaceholderWall": "Para quien lo construya, p. ej. \"Derribar solo tras mover la electricidad\"",
     "instruction": "Instrucción",
     "noInstruction": "ninguna",
     "instructionPlaceholder": "Para quien lo construya, p. ej. \"Preparar electricidad en el mueble para la campana\"",

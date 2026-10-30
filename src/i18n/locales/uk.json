@@ -4702,6 +4702,8 @@
     "atLeastOneItem": "Додайте щонайменше один рядок"
   },
   "worker": {
+    "planNoteRoom": "Кімната",
+    "planNoteWall": "Стіна",
     "instructionsTitle": "Інструкції",
     "title": "Робочі інструкції",
     "hello": "Привіт",

@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { getStatusBadgeColor } from "@/lib/statusColors";
 import { ColorSwatchRow } from "./ColorSwatchRow";
 import { RoomObjectViews } from "./RoomObjectViews";
+import type { PlanNote } from "./instructionNumbers";
 import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } from "./roomObjectShared";
 import { WallFinishList } from "./WallFinishList";
 import { RoomSpecsSummary } from "./RoomSpecsSummary";
@@ -67,6 +68,8 @@ interface JoinerySpec {
 
 interface WorkerRoom {
   name: string;
+  /** The room's and its walls' instructions from the drawing. */
+  planNotes?: PlanNote[];
   wallSpec: WallSpec | null;
   floorSpec: FloorSpec | null;
   ceilingSpec: CeilingSpec | null;
@@ -302,6 +305,7 @@ export function WorkerTaskCard({
                 wallObjects={scopedWallObjects}
                 wallSurfaces={wallSurfaces}
                 wallNotes={wallNotes}
+                planNotes={task.room.planNotes}
                 ceilingHeightMm={ceilingH}
                 token={token}
                 className="rounded"

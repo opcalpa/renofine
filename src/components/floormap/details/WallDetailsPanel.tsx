@@ -23,6 +23,7 @@ import { worldToMm } from '../editor/core/units';
 import { wallLengthReadout, wallLengthText } from '../editor/geometry/wallLengthReadout';
 import { MmField } from './ObjectDetailsPanel';
 import { Chips, Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
+import { InstructionRow } from './InstructionRow';
 import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
 import { PaintPicker } from './PaintPicker';
 import { paintLabel, type PaintSpec } from '@/lib/paintColour';
@@ -455,6 +456,12 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
               )}
             </div>
           </Row>
+          <InstructionRow
+            shape={wall}
+            open={openId === 'object-instruction'}
+            onToggle={toggle}
+            placeholder={t('objectDetails.instructionPlaceholderWall', 'Till den som bygger, t.ex. "Rivs först när elen är flyttad"')}
+          />
         </RowGroup>
       </div>
 

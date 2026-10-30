@@ -171,6 +171,7 @@ export function RoomInstructionCard({
             wallObjects={wallObjects}
             wallSurfaces={wallSurfaces}
             wallNotes={wallNotes}
+            planNotes={room.planNotes}
             ceilingHeightMm={room.dimensions?.ceiling_height_mm ?? null}
             token={token}
             className="rounded-lg border"

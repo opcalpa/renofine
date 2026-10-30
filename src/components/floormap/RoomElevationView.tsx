@@ -41,6 +41,7 @@ import { toast } from 'sonner';
 import { useFloorMapStore } from './store';
 import { useStageShapes } from './editor/phaseState';
 import { ElevationInstructions } from './editor/instructions/ElevationInstructions';
+import { InstructionsButton } from './editor/instructions/InstructionCallouts';
 import { InlineCommentPopover } from '@/components/comments/InlineCommentPopover';
 import { supabase } from '@/integrations/supabase/client';
 import { FloorMapShape, PolygonCoordinates, LineCoordinates, WallObjectCategory, WallRelativePosition } from './types';
@@ -2145,6 +2146,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Zoom controls (v2: measure lives in the left rail instead) */}
         <div className="flex items-center gap-1">
+          <InstructionsButton className="mr-1" />
           {!viewOnly && <SnapToggle className="mr-1 shadow-none" side="bottom" />}
           <Button variant="ghost" size="icon" onClick={handleZoomOut}>
             <ZoomOut className="h-4 w-4" />

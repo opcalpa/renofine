@@ -10,6 +10,7 @@
  */
 import type { FloorMapShape } from '../../types';
 import { shapeBounds } from '../geometry/bounds';
+import { isHiddenOnPlan } from '../planLayers';
 
 export interface Instruction {
   shapeId: string;
@@ -23,12 +24,16 @@ export interface Instruction {
 /** Beyond this many notes the margin gets one numbered list instead (Jossi's sheets). */
 export const MAX_FREE = 8;
 
-/** Every written instruction on the plan in view: an object's or an opening's own note. */
-export function instructionsOf(shapes: FloorMapShape[], planId: string | null, labelOf?: (s: FloorMapShape) => string | undefined): Instruction[] {
+/**
+ * Every written instruction on the plan in view: an object's or an opening's own note. `hidden` is the
+ * sheet's hidden categories (Visning, El-bladet): a note goes with its detail, so the electrician's
+ * sheet shows the electrical notes and not the plumber's.
+ */
+export function instructionsOf(shapes: FloorMapShape[], planId: string | null, labelOf?: (s: FloorMapShape) => string | undefined, hidden: string[] = []): Instruction[] {
   const out: Instruction[] = [];
   for (const s of shapes) {
     const text = s.notes?.trim();
-    if (!text || s.hidden || s.shapeViewMode === 'elevation') continue;
+    if (!text || s.hidden || s.shapeViewMode === 'elevation' || isHiddenOnPlan(s, hidden)) continue;
     if (planId && s.planId && s.planId !== planId) continue;
     const b = shapeBounds(s);
     if (!b) continue;

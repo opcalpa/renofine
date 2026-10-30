@@ -16,6 +16,7 @@ import { useEditorUiStore } from '../editor/state/uiStore';
 import { useInvertDrag } from './hooks/useInvertDrag';
 import { useFloorMapStore } from '../store';
 import { isUnifiedObjectShape } from '../editor/objects/objectModel';
+import { InstructionsButton } from '../editor/instructions/InstructionCallouts';
 
 const BUTTON = 'inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-xs font-medium text-foreground hover:bg-muted';
 const ICON_BUTTON = 'inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-white text-foreground hover:bg-muted disabled:opacity-30 disabled:hover:bg-white';
@@ -94,6 +95,7 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
               {t('floormap.3dShowCeiling', 'Visa tak')}
             </button>
           )}
+          <InstructionsButton className="ml-1" />
           {!readOnly && (
             <>
               <span className="mx-1 h-5 w-px bg-border" aria-hidden />
@@ -148,3 +150,4 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
     </div>
   );
 }
+
