@@ -37,14 +37,58 @@ function jsonResponse(data: unknown, status: number, req: Request) {
   });
 }
 
+/** Matches no row: a project preview has no token, so nothing is keyed to one. */
+const NO_TOKEN_ID = "00000000-0000-0000-0000-000000000000";
+
+/**
+ * A stand-in invite for the owner's preview before anyone is invited: every
+ * work in the project, the worker's default rights. Only for someone who owns
+ * the project (or the public demo), checked AS THE CALLER, never service-role.
+ */
+async function projectPreviewRecord(
+  sb: ReturnType<typeof createClient>,
+  req: Request,
+  projectId: string,
+  previewLang: unknown
+) {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader) return null;
+  const caller = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const [{ data: owns }, { data: isDemo }] = await Promise.all([
+    caller.rpc("user_owns_project", { project_id: projectId }),
+    caller.rpc("is_public_demo_project", { p_project_id: projectId }),
+  ]);
+  if (owns !== true && isDemo !== true) return null;
+  const { data: tasks } = await sb.from("tasks").select("id").eq("project_id", projectId).limit(200);
+  return {
+    id: NO_TOKEN_ID,
+    project_id: projectId,
+    assigned_task_ids: (tasks ?? []).map((t) => t.id),
+    worker_name: "",
+    worker_language: typeof previewLang === "string" && previewLang ? previewLang : "sv",
+    welcome_message: null,
+    acknowledged_at: null,
+    can_upload_photos: true,
+    can_toggle_checklist: true,
+    can_create_purchases: true,
+    can_log_receipts: false,
+    expires_at: "9999-12-31T00:00:00Z",
+  };
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
 
   try {
-    const { token, preview, previewLang, lang } = await req.json();
-    if (!token || typeof token !== "string") {
+    const { token, preview, previewLang, lang, projectId } = await req.json();
+    // Owner preview before anyone is invited: the project instead of a token,
+    // the caller's own session as the key (F809, Delning → Visa som → Hantverkare).
+    const isProjectPreview = preview === true && !token && typeof projectId === "string";
+    if (!isProjectPreview && (!token || typeof token !== "string")) {
       return jsonResponse({ error: "Token is required" }, 400, req);
     }
     // The worker's flag switch. Without this the flag only changed the UI
@@ -59,16 +103,18 @@ serve(async (req) => {
 
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // 1. Validate token
-    const { data: tokenRecord, error: tokenError } = await sb
-      .from("worker_access_tokens")
-      .select("*")
-      .eq("token", token)
-      .is("revoked_at", null)
-      .single();
+    // 1. Validate token (or, for a project preview, the caller's right to the project)
+    const tokenRecord = isProjectPreview
+      ? await projectPreviewRecord(sb, req, projectId, previewLang)
+      : (await sb
+          .from("worker_access_tokens")
+          .select("*")
+          .eq("token", token)
+          .is("revoked_at", null)
+          .single()).data;
 
-    if (tokenError || !tokenRecord) {
-      return jsonResponse({ error: "not_found" }, 404, req);
+    if (!tokenRecord) {
+      return jsonResponse({ error: isProjectPreview ? "forbidden" : "not_found" }, isProjectPreview ? 403 : 404, req);
     }
 
     if (new Date(tokenRecord.expires_at) < new Date()) {

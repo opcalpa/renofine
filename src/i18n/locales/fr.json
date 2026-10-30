@@ -4500,6 +4500,8 @@
     "delayed": "En retard"
   },
   "taskDetail": {
+    "inDrawing": "Dans le plan",
+    "showInDrawing": "Voir la pièce dans le plan",
     "finish": "Fin",
     "materials": "Matériaux",
     "start": "Début",
@@ -5392,6 +5394,9 @@
     "previewSeeSwedish": "Afficher en suédois",
     "tabTitle": "Partage",
     "viewAs": "Voir en tant que",
+    "anyWorker": "Un artisan (tous les travaux)",
+    "anyWorkerTitle": "Ce que voit un artisan",
+    "anyWorkerHint": "Les {{count}} travaux du projet. La personne invitée ne voit que les travaux que vous choisissez.",
     "customerView": "Vue client",
     "instructionsFor": "Instructions pour {{name}}",
     "noAssignedTasks": "Aucune tâche assignée à cette personne",

@@ -4500,6 +4500,8 @@
     "delayed": "Verzögert"
   },
   "taskDetail": {
+    "inDrawing": "In der Zeichnung",
+    "showInDrawing": "Raum in der Zeichnung zeigen",
     "finish": "Ende",
     "materials": "Materialien",
     "start": "Start",
@@ -5392,6 +5394,9 @@
     "previewSeeSwedish": "Auf Schwedisch anzeigen",
     "tabTitle": "Freigabe",
     "viewAs": "Ansicht als",
+    "anyWorker": "Ein Handwerker (alle Arbeiten)",
+    "anyWorkerTitle": "So sieht ein Handwerker die Arbeiten",
+    "anyWorkerHint": "Alle {{count}} Arbeiten im Projekt. Wen du einlädst, sieht nur die Arbeiten, die du auswählst.",
     "customerView": "Kundenansicht",
     "instructionsFor": "Anweisungen für {{name}}",
     "noAssignedTasks": "Dieser Person sind keine Aufgaben zugewiesen",

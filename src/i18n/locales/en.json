@@ -5214,6 +5214,8 @@
     "days": "Days"
   },
   "taskDetail": {
+    "inDrawing": "In the drawing",
+    "showInDrawing": "Show the room in the drawing",
     "timeline": "Timeline",
     "start": "Start",
     "finish": "Finish",
@@ -7218,6 +7220,9 @@
   "sharing": {
     "tabTitle": "Sharing",
     "viewAs": "View as",
+    "anyWorker": "A tradesperson (all work)",
+    "anyWorkerTitle": "How a tradesperson sees the work",
+    "anyWorkerHint": "All {{count}} jobs in the project. The person you invite only sees the jobs you choose.",
     "customerView": "Client view",
     "instructionsFor": "Instructions for {{name}}",
     "noAssignedTasks": "No tasks assigned to this person",

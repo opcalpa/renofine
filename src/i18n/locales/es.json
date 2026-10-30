@@ -4500,6 +4500,8 @@
     "delayed": "Retrasado"
   },
   "taskDetail": {
+    "inDrawing": "En el plano",
+    "showInDrawing": "Ver la habitación en el plano",
     "finish": "Fin",
     "materials": "Materiales",
     "start": "Inicio",
@@ -5392,6 +5394,9 @@
     "previewSeeSwedish": "Mostrar en sueco",
     "tabTitle": "Compartir",
     "viewAs": "Ver como",
+    "anyWorker": "Un profesional (todos los trabajos)",
+    "anyWorkerTitle": "Así ve un profesional los trabajos",
+    "anyWorkerHint": "Los {{count}} trabajos del proyecto. Quien invites solo verá los trabajos que elijas.",
     "customerView": "Vista del cliente",
     "instructionsFor": "Instrucciones para {{name}}",
     "noAssignedTasks": "No hay tareas asignadas a esta persona",

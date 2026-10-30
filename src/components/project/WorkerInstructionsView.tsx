@@ -16,7 +16,8 @@ import {
 
 interface WorkerInstructionsViewProps {
   projectId: string;
-  workerToken: string;
+  /** Without a token: every work in the project, as a worker would see it before anyone is invited (F809). */
+  workerToken?: string;
   displayName: string;
 }
 
@@ -50,6 +51,7 @@ interface WorkerViewData {
 }
 
 export function WorkerInstructionsView({
+  projectId,
   workerToken,
   displayName,
 }: WorkerInstructionsViewProps) {
@@ -69,14 +71,18 @@ export function WorkerInstructionsView({
   useEffect(() => {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workerToken, previewLang]);
+  }, [workerToken, projectId, previewLang]);
 
   const loadData = async () => {
     setLoading(true);
     try {
       const { data: result, error } = await supabase.functions.invoke(
         "get-worker-data",
-        { body: { token: workerToken, preview: true, previewLang: previewLang ?? undefined } }
+        {
+          body: workerToken
+            ? { token: workerToken, preview: true, previewLang: previewLang ?? undefined }
+            : { projectId, preview: true, previewLang: previewLang ?? undefined },
+        }
       );
 
       if (error || result?.error) {
@@ -179,10 +185,14 @@ export function WorkerInstructionsView({
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="text-lg font-semibold">
-            {t("sharing.instructionsFor", { name: displayName })}
+            {workerToken
+              ? t("sharing.instructionsFor", { name: displayName })
+              : t("sharing.anyWorkerTitle", "Så ser en hantverkare arbetena")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {t("teamWorker.tasksAssigned", "{{count}} tasks", { count: data.tasks.length })}
+            {workerToken
+              ? t("teamWorker.tasksAssigned", "{{count}} tasks", { count: data.tasks.length })
+              : t("sharing.anyWorkerHint", "Alla {{count}} arbeten i projektet. Den du bjuder in ser bara de arbeten du väljer.", { count: data.tasks.length })}
           </p>
         </div>
         {/* View toggle */}
@@ -254,7 +264,7 @@ export function WorkerInstructionsView({
             <WorkerTaskCard
               key={task.id}
               task={task}
-              token={workerToken}
+              token={workerToken ?? ""}
               canToggleChecklist={false}
               canUploadPhotos={false}
               floorPlan={data.floorPlan}

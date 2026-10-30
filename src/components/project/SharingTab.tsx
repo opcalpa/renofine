@@ -38,6 +38,7 @@ interface WorkerEntry {
 }
 
 const CUSTOMER_VIEW_KEY = "__customer__";
+const ANY_WORKER_KEY = "__any_worker__";
 
 export default function SharingTab({
   projectId,
@@ -124,13 +125,16 @@ export default function SharingTab({
               {t("sharing.customerView", "Client view")}
             </SelectItem>
 
+            <SelectSeparator />
+            <div className="px-2 py-1.5 text-xs text-muted-foreground flex items-center gap-1.5">
+              <Wrench className="h-3 w-3" />
+              {t("team.roles.worker", "Workers")}
+            </div>
+            <SelectItem value={ANY_WORKER_KEY}>
+              {t("sharing.anyWorker", "En hantverkare (alla arbeten)")}
+            </SelectItem>
             {workers && workers.length > 0 && (
               <>
-                <SelectSeparator />
-                <div className="px-2 py-1.5 text-xs text-muted-foreground flex items-center gap-1.5">
-                  <Wrench className="h-3 w-3" />
-                  {t("team.roles.worker", "Workers")}
-                </div>
                 {workers.map((w) => (
                   <SelectItem key={w.id} value={w.id}>
                     {w.displayName}
@@ -160,6 +164,8 @@ export default function SharingTab({
           contractValue={contractValue}
           coverImageUrl={coverImageUrl}
         />
+      ) : selectedView === ANY_WORKER_KEY ? (
+        <WorkerInstructionsView projectId={projectId} displayName="" />
       ) : selectedWorker ? (
         <WorkerInstructionsView
           projectId={projectId}

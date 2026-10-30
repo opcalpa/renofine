@@ -4569,6 +4569,8 @@
     "days": "Dagar"
   },
   "taskDetail": {
+    "inDrawing": "I ritningen",
+    "showInDrawing": "Visa rummet i ritningen",
     "timeline": "Tidslinje",
     "start": "Start",
     "finish": "Slut",
@@ -7218,6 +7220,9 @@
   "sharing": {
     "tabTitle": "Delning",
     "viewAs": "Visa som",
+    "anyWorker": "En hantverkare (alla arbeten)",
+    "anyWorkerTitle": "Så ser en hantverkare arbetena",
+    "anyWorkerHint": "Alla {{count}} arbeten i projektet. Den du bjuder in ser bara de arbeten du väljer.",
     "customerView": "Kundvy",
     "instructionsFor": "Instruktioner för {{name}}",
     "noAssignedTasks": "Inga uppgifter tilldelade denna person",
