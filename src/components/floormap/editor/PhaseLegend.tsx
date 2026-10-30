@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFloorMapStore } from '../store';
 import { PHASE_STYLE, isPhaseable, phaseOf, type Phase } from './phase';
-import { usePlanPhasing } from './phaseState';
+import { usePlanPhaseStage, usePlanPhasing } from './phaseState';
 
 /** A short piece of wall in each phase's line, as the plan draws it. */
 const Swatch = ({ phase }: { phase: Phase }) => (
@@ -37,6 +37,7 @@ const Swatch = ({ phase }: { phase: Phase }) => (
 export function usePhaseLegend(): ReactNode {
   const { t } = useTranslation();
   const phasing = usePlanPhasing();
+  const stage = usePlanPhaseStage();
   const used = useFloorMapStore((s) => {
     const on = s.shapes.filter((x) => (!s.currentPlanId || !x.planId || x.planId === s.currentPlanId) && isPhaseable(x));
     return `${on.some((x) => phaseOf(x) === 'demolish') ? 'd' : ''}${on.some((x) => phaseOf(x) === 'new') ? 'n' : ''}`;
@@ -47,7 +48,8 @@ export function usePhaseLegend(): ReactNode {
     { phase: 'existing', label: t('phase.existing', 'Befintligt'), hint: t('phase.legendExisting', 'grått: står kvar') },
     { phase: 'demolish', label: t('phase.demolish', 'Rivs'), hint: t('phase.legendDemolish', 'streckat: tas bort') },
     { phase: 'new', label: t('phase.new', 'Nytt'), hint: t('phase.legendNew', 'svart: byggs nytt') },
-  ];
+    // Only what the stage draws: the rivningsplan has no new, the finished layout nothing torn out.
+  ].filter((r) => (stage === 'before' ? r.phase !== 'new' : stage === 'after' ? r.phase !== 'demolish' : true)) as { phase: Phase; label: string; hint: string }[];
   return (
     <ul className="space-y-1.5 px-3 py-2.5" data-testid="phase-legend">
       {rows.map((r) => (

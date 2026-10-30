@@ -6,6 +6,7 @@
 
 import { useFloorMapStore } from '../store';
 import type { FloorMapPlan } from '../types';
+import type { PhaseStage } from './phase';
 import { updatePlanInDB } from '../utils/plans';
 
 export const planPhasing = (plans: FloorMapPlan[], planId: string | null): boolean =>
@@ -18,6 +19,20 @@ export const usePlanPhasing = (): boolean => useFloorMapStore((s) => planPhasing
 export function isPhasingOn(): boolean {
   const { plans, currentPlanId } = useFloorMapStore.getState();
   return planPhasing(plans, currentPlanId);
+}
+
+/** The stage the plan in view shows with fasning on (phase.ts `PhaseStage`). */
+export const usePlanPhaseStage = (): PhaseStage =>
+  useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.viewSettings?.phaseStage ?? 'all');
+
+/** Show the whole ombyggnad, only the rivningsplan or only the finished layout. Kept with the plan, like fasning. */
+export function setPlanPhaseStage(stage: PhaseStage): void {
+  const { plans, currentPlanId, updatePlan } = useFloorMapStore.getState();
+  const plan = plans.find((p) => p.id === currentPlanId);
+  if (!plan || !currentPlanId) return;
+  const viewSettings = { ...plan.viewSettings, phaseStage: stage };
+  updatePlan(currentPlanId, { viewSettings });
+  void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
 }
 
 /** Switch fasning for the plan in view. A guest or a read-only viewer keeps it for this visit only. */

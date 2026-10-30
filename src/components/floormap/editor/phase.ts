@@ -43,6 +43,20 @@ export function shownPhase(shape: FloorMapShape, phasing: boolean, host?: FloorM
   return own;
 }
 
+/**
+ * Which drawing the plan shows with fasning on, as the architect hands out two sheets of one
+ * ombyggnad: `before` is the rivningsplan (what stands now, what is torn out dashed, nothing new),
+ * `after` the finished layout (what stays and what is built, nothing torn out). `all` is both.
+ */
+export type PhaseStage = 'all' | 'before' | 'after';
+
+/** Whether a shape is drawn at this stage; rooms and everything without a phase always are. */
+export function inStage(shape: FloorMapShape, stage: PhaseStage, phasing: boolean, host?: FloorMapShape | null): boolean {
+  if (!phasing || stage === 'all') return true;
+  const phase = shownPhase(shape, phasing, host);
+  return stage === 'before' ? phase !== 'new' : phase !== 'demolish';
+}
+
 /** The wall a shape stands in or hangs on, if any. */
 export function hostWallId(shape: FloorMapShape): string | null {
   if (shape.type === 'opening') return shape.parentWallId ?? null;

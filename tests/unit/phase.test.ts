@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
-import { asNew, commonPhase, isPhaseable, phaseForNew, phaseOf, phaseUpdates, shownPhase } from '@/components/floormap/editor/phase';
+import { asNew, commonPhase, inStage, isPhaseable, phaseForNew, phaseOf, phaseUpdates, shownPhase } from '@/components/floormap/editor/phase';
 import { roomTakeoff } from '@/components/floormap/editor/takeoff/roomTakeoff';
 import { worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
 
@@ -94,4 +94,16 @@ test('nothing torn out: rivning is all zero and the quantities are as before', (
   const t = roomTakeoff(kitchen, [...plain, kitchen], 2400);
   assert.deepEqual(t.demolition, { wallSqm: 0, openings: 0, objects: 0 });
   assert.equal(t.faces.length, 4);
+});
+
+test('the stages: the rivningsplan leaves out the new, the finished layout leaves out what is torn out', () => {
+  const wall = (id: string, phase?: string) => ({ id, type: 'wall', coordinates: { x1: 0, y1: 0, x2: 1, y2: 0 }, metadata: phase ? { phase } : {} }) as FloorMapShape;
+  const torn = wall('w1', 'demolish'), built = wall('w2', 'new'), kept = wall('w3');
+  const door = { id: 'd', type: 'opening', parentWallId: 'w1', metadata: {} } as unknown as FloorMapShape;
+  assert.deepEqual([torn, built, kept].map((s) => inStage(s, 'before', true)), [true, false, true]);
+  assert.deepEqual([torn, built, kept].map((s) => inStage(s, 'after', true)), [false, true, true]);
+  // A door in a wall that is torn out goes with it.
+  assert.equal(inStage(door, 'after', true, torn), false);
+  // Fasning off: everything, whatever the stage says.
+  assert.equal(inStage(built, 'before', false), true);
 });

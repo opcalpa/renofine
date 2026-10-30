@@ -9270,5 +9270,14 @@
     "bandToRange": "bis {{low}}–{{high}} mm",
     "paintAboveBand": "an der Wand über {{band}}",
     "paintWalls": "an den Wänden, nicht an der Decke"
+  },
+  "phase": {
+    "stage": "Auf der Zeichnung zeigen",
+    "stageAll": "Alles",
+    "stageBefore": "Was abgerissen wird",
+    "stageAfter": "Fertig",
+    "stageBeforeHint": "Der Abrissplan: was heute steht, das Abzureißende gestrichelt. Das Neue wird nicht gezeigt.",
+    "stageAfterHint": "So wird es: was bleibt und was neu ist. Das Abgerissene wird nicht gezeigt.",
+    "stageAllHint": "Bestand, Abriss und Neubau auf einer Zeichnung."
   }
 }

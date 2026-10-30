@@ -11018,7 +11018,14 @@
     "switchOffHint": "For a renovation: shows on the drawing what is torn out and what is built new.",
     "legendExisting": "grey: stays",
     "legendDemolish": "dashed: torn out",
-    "legendNew": "black: built new"
+    "legendNew": "black: built new",
+    "stage": "Show on the drawing",
+    "stageAll": "All",
+    "stageBefore": "What is torn out",
+    "stageAfter": "Finished",
+    "stageBeforeHint": "The demolition plan: what stands today, with what is torn out dashed. The new is not shown.",
+    "stageAfterHint": "How it will be: what stays and what is new. What is torn out is not shown.",
+    "stageAllHint": "Existing, demolished and new on one drawing."
   },
   "wallCorner": {
     "row": "Rounded corner",

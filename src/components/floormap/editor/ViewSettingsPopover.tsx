@@ -20,7 +20,9 @@ import { useFloorMapStore } from '../store';
 import type { Unit as DisplayUnit } from '../utils/formatting';
 import { useEditorUiStore } from './state/uiStore';
 import type { DimensionReference } from './geometry/faceLength';
-import { setPlanPhasing, usePlanPhasing } from './phaseState';
+import { setPlanPhaseStage, setPlanPhasing, usePlanPhaseStage, usePlanPhasing } from './phaseState';
+import type { PhaseStage } from './phase';
+import { Choice } from '../details/panelParts';
 import { PlanLayerGroups } from './PlanLayerGroups';
 
 const GRID_INTERVAL_OPTIONS = [
@@ -53,6 +55,7 @@ export const ViewSettingsPopover = () => {
   const displayUnits = systemUnits.filter((u): u is DisplayUnit => u === 'mm' || u === 'cm' || u === 'm');
   const { projectSettings, setGridInterval, toggleFinishLabels, setDimensionReference, setUnit } = useFloorMapStore();
   const phasing = usePlanPhasing();
+  const phaseStage = usePlanPhaseStage();
   // Ticked patterns on a plan whose floors have none show nothing: say so, and where they are chosen (blind review 22 okt).
   const anyPattern = useFloorMapStore((s) =>
     s.shapes.some((r) => r.type === 'room' && (!s.currentPlanId || !r.planId || r.planId === s.currentPlanId) && (!!r.surfacePattern || !!r.floorZones?.some((z) => !!z.pattern))),
@@ -168,6 +171,28 @@ export const ViewSettingsPopover = () => {
                 ? t('phase.switchOnHint', 'Rivs ritas streckad, nytt mörkare. Det du ritar nu blir nytt. Välj fas i en väggs eller ett objekts detaljer.')
                 : t('phase.switchOffHint', 'För en ombyggnad: visar på ritningen vad som rivs och vad som byggs nytt.')}
             </p>
+            {phasing && (
+              <>
+                <Choice<PhaseStage>
+                  label={t('phase.stage', 'Visa på ritningen')}
+                  options={[
+                    { value: 'all', label: t('phase.stageAll', 'Allt') },
+                    { value: 'before', label: t('phase.stageBefore', 'Det som rivs') },
+                    { value: 'after', label: t('phase.stageAfter', 'Färdigt') },
+                  ]}
+                  value={phaseStage}
+                  onPick={setPlanPhaseStage}
+                  testPrefix="view-phase-stage"
+                />
+                <p className="mt-1 text-[11px] leading-snug text-muted-foreground" data-testid="view-phase-stage-hint">
+                  {phaseStage === 'before'
+                    ? t('phase.stageBeforeHint', 'Rivningsplanen: det som står i dag, med det som rivs streckat. Det nya syns inte.')
+                    : phaseStage === 'after'
+                      ? t('phase.stageAfterHint', 'Så blir det: det som står kvar och det nya. Det som rivs syns inte.')
+                      : t('phase.stageAllHint', 'Befintligt, rivs och nytt på samma ritning.')}
+                </p>
+              </>
+            )}
           </div>
         </div>
         <Separator className="my-3" />

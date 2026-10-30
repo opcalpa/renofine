@@ -347,6 +347,8 @@ export interface ViewSettings {
   sheetsLeftOut?: { name: string; why: string; what?: string; notLaidIn?: boolean; path?: string; isPdf?: boolean }[];
   /** Fasning on: the plan draws what stays, what is torn out and what is new (editor/phase.ts). */
   phasing?: boolean;
+  /** With fasning on: the whole drawing, only what is there before (rivningsplan), or the result (färdigt läge). */
+  phaseStage?: 'all' | 'before' | 'after';
   /** Se över ritningen: findings the person chose to leave as they are (editor/review). */
   reviewDismissed?: string[];
 }

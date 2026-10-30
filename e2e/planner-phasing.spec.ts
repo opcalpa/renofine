@@ -87,8 +87,28 @@ test('fasning: Rivs i väggens detaljer slår på fasning, ritat sedan blir nytt
   await expect(page.getByTestId('phase-legend')).toContainText('streckat: tas bort');
   await canvasShot(page, 'B-1-tre-faser-efter.png');
 
-  // Visning shows the switch on; off draws everything as before, the data stays.
+  // The two sheets of an ombyggnad (Carl 30 okt, nivå 1 punkt 3): Färdigt leaves out what is torn out,
+  // Det som rivs leaves out what is new. The data stays; only the drawing changes.
+  const shown = () =>
+    page.evaluate(() => {
+      const ids = new Set(window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').map((s) => s.id));
+      const stage = (window as unknown as { Konva: { stages: Array<{ find: (f: (n: { id: () => string }) => boolean) => unknown[] }> } }).Konva.stages[0];
+      return stage.find((n) => ids.has(n.id())).length;
+    });
+  const all = await shown();
   await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-phase-stage-after').click();
+  await expect(page.getByTestId('view-phase-stage-hint')).toContainText('Det som rivs syns inte');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { Konva: { stages: Array<{ find: (s: string) => unknown[] }> } }).Konva.stages[0].find('.wall-demolish').length)).toBe(0);
+  await canvasShot(page, 'B-3-fardigt.png');
+  await page.getByTestId('view-phase-stage-before').click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { Konva: { stages: Array<{ find: (s: string) => unknown[] }> } }).Konva.stages[0].find('.wall-demolish').length)).toBe(1);
+  await canvasShot(page, 'B-4-det-som-rivs.png');
+  await page.getByTestId('view-phase-stage-all').click();
+  await expect.poll(shown).toBe(all);
+  expect(await phases(page, [walls[0], ...drawn])).toEqual(['demolish', 'new']);
+
+  // Visning shows the switch on; off draws everything as before, the data stays.
   const sw = page.getByTestId('view-phasing');
   await expect(sw).toHaveAttribute('data-state', 'checked');
   await sw.click();

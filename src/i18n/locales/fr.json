@@ -9270,5 +9270,14 @@
     "bandToRange": "jusqu’à {{low}}–{{high}} mm",
     "paintAboveBand": "sur le mur au-dessus de {{band}}",
     "paintWalls": "sur les murs, pas le plafond"
+  },
+  "phase": {
+    "stage": "Afficher sur le plan",
+    "stageAll": "Tout",
+    "stageBefore": "Ce qui est démoli",
+    "stageAfter": "Terminé",
+    "stageBeforeHint": "Le plan de démolition : l’existant, avec ce qui est démoli en pointillés. Le neuf n’apparaît pas.",
+    "stageAfterHint": "Le résultat : ce qui reste et le neuf. Ce qui est démoli n’apparaît pas.",
+    "stageAllHint": "Existant, démoli et neuf sur un même plan."
   }
 }

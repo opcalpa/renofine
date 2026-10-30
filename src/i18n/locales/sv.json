@@ -11018,7 +11018,14 @@
     "switchOffHint": "För en ombyggnad: visar på ritningen vad som rivs och vad som byggs nytt.",
     "legendExisting": "grått: står kvar",
     "legendDemolish": "streckat: tas bort",
-    "legendNew": "svart: byggs nytt"
+    "legendNew": "svart: byggs nytt",
+    "stage": "Visa på ritningen",
+    "stageAll": "Allt",
+    "stageBefore": "Det som rivs",
+    "stageAfter": "Färdigt",
+    "stageBeforeHint": "Rivningsplanen: det som står i dag, med det som rivs streckat. Det nya syns inte.",
+    "stageAfterHint": "Så blir det: det som står kvar och det nya. Det som rivs syns inte.",
+    "stageAllHint": "Befintligt, rivs och nytt på samma ritning."
   },
   "wallCorner": {
     "row": "Rundat hörn",
