@@ -60,6 +60,10 @@ DEPLOYAD) · 3-rest ✅ f938726b 3D och väggvyn följer Allt/Det som rivs/Färd
 >8 = numrerad lista); kvar: väggvyn, 3D, arbetarvyn, rummets och väggsidans instruktioner som källor, filter per blad ·
 10 F803 PARKERAD: kakelraderna står på 0 kr för att inget pris per m² finns, inte för att kopplingen saknas; varifrån priset
 kommer (firmans prislista, en schablon, fråga) är ett beslut, inte exekvering.
+9 steg 2 ✅ 66e54469 hantverkarens rumsritning: siffror på objekten + listan Instruktioner på hantverkarens språk
+(och get-worker-data hoppar över rumsrader utan plan_id, som ritade hemmet två gånger, DEPLOYAD) · 4c607c78 väggvyn ·
+ad03bc70 3D (linjerna följer kameran). Kvar: rummets och väggsidans egna instruktioner som källor (saknar textfält i dag),
+filter per blad, Visning-reglaget går bara att nå från planen.
 
 ---
 id: stairs-as-a-tool-killinge-2026-10-30
