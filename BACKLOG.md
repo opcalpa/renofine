@@ -13,6 +13,95 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: produktionskansla-prioritering-2026-10-30
+status: doing
+priority: P1
+tags: [epic, floorplanner, instruktioner, arbetarvy, kvalitet, pelare-basal, pelare-visuell, fable-beslut, carl-request]
+created: 2026-10-30
+---
+## Rangordningen 30 okt: det redan bestämda som gör Renofine till ett verktyg man litar på
+
+Carl 30 okt: Renofine ska inte upplevas som ett vibecodat bygge som imponerar med import men inte går att justera av en
+erfaren designer. Omdömesmodellen läste varje öppet planerar-, import- och arbetarkort och rangordnade det som höjer
+upplevelsen för tre personer: designern i fem minuter, hantverkaren/hemägaren som får instruktionen, den som importerade.
+Hela listan med skäl, storlek och tre beslut: `docs/prioritering-produktionskansla-2026-10-30.md`.
+
+**Nivå 1 (designern):** 1 siffror som säger vad de mäter + legenden som summerar två planer (F802/F804, fyra kort) ·
+2 trappan som verktyg (`stairs-as-a-tool-killinge-2026-10-30`) · 3 faserna överallt (`phasing-existing-demolish-new`) ·
+4 demots kök + namn på läsarens språk · 5 Slå ihop "Behåll väggen", fria rum, arbete ↔ rum loss · 6 användartestets
+öppna (F107, F111, F118, F102) · 7 golden i CI + egen test-DB.
+**Nivå 2 (instruktionen kommer fram):** 8 F808 miniritning + "Visa i ritningen" på arbetet, F809 hantverkarvyn i Delning ·
+9 `work-instructions-callout-layer` (designbesluten tagna i dokumentet) · 10 F803 mängder till budget och förfrågan
+(rekommendation: budgeten först) · 11 produktlänk + inköpskoppling · 12 fri text översatt, öppnad-kvitto, en yta per
+hantverkare · 13 3D-bild till kunden.
+**Nivå 3 (importen går att göra färdig):** 14 Killinge-luckorna i bildvägen · 15 väggsteget får säga nej, nedtoning,
+nytt Cowork-varv · 16 "Ritningarna"-panelen.
+**Parkerat:** MCP, DIY-visionen, ventilation, snittlinje A–A, platsbyggt steg 2, US-symboler, skisser, korpusen;
+`floorplan-quality-epic`/`floorplan-regularize` bör stängas som ersatta av vectorPlan/rasterPlan.
+**Acceptans:** blind granskning som erfaren inredningsarkitekt med Killinge Entreplan importerad: gör färdig och skicka
+instruktionerna till plattsättaren, utan att fråga vad en siffra betyder.
+👤 Designern stannar efter fem minuter, hantverkaren ser var kaklet slutar, och det importerade går att göra färdigt.
+
+---
+id: stairs-as-a-tool-killinge-2026-10-30
+status: todo
+priority: P1
+tags: [floorplanner, bibliotek, trappa, pelare-basal, pelare-visuell, carl-request]
+created: 2026-10-30
+---
+## Trappan som verktyg: steg ur längden, snittlinjen utan blixt, halvplan
+
+Carl 30 okt, efter Killinge Entreplan: "vår egna trappmodul har denna lilla diagonala blixt streck!? vad är det? kanske ta
+bort", och "vår default trappa raka är ganska lång, och ifall man förminskar den med musen så blir det samma antal trappsteg
+och väldigt ihoptryckta, vore snyggt om dom justerade antalet trappsteg till ett standard trappavstånd".
+**Nuläge (kod):** `grammar/stairRules.ts` `stairRisers(storeyMM)` ger stegen ur våningshöjden (round(2 700/180) = 15) och
+längden ger stegdjupet, så en förminskad trappa behåller 15 steg och trycker ihop dem; panelen varnar först under 250 mm.
+Blixten är snittlinjen (beslut A 19 okt, svensk konvention: trappan bryts där den passerar 1 100 mm, delen ovanför
+streckad), ritad kant till kant över steget med brytningen i mitten (rad 256–270).
+**Beslut (omdömesmodellen 30 okt, Carl kan ändra):**
+1. **Längden ger stegen, våningshöjden steghöjden.** steg = round(längd / 270), minst 3; steghöjd = våningshöjd / steg;
+   panelen säger "9 steg à 300 mm: för brant, förläng till 2 430 eller sänk våningshöjden" utanför 150–200. Väggvyn och
+   3D läser samma `stairRisers(storey, run)` (objektet vet sitt djup), så alla vyer räknar lika. Ursprungliga beslutet A
+   sa så; arbetshästen bytte 19 okt för att väggvyn "bara vet bredd × höjd", vilket inte stämmer för grammatiken.
+2. **Snittlinjen behålls men blir hårfin:** brytningen 2–3 mm i pappersskala (fast i skärm-px, inte i procent av
+   bredden), 45° över steget, aldrig kant till kant med stor sicksack. Panelen får raden "Snittlinjen: trappan ritas
+   bruten där den passerar 1,1 m över golvet, delen ovanför streckad". Visning får "Snittlinje på trappor" (på).
+3. **Halvplan:** våningshöjd 1 200–1 500 i Mått ska ge en kort trappa (6–8 steg) som ser rätt ut i plan, väggvy och 3D,
+   och snittlinjen uteblir när trappan aldrig når 1 100 (allt ritas heldraget). Killinge: entréns halvplan upp till
+   sovrumsdelen; `library-stairs` "trappan genom taket" hör hit (taket = rummets takhöjd, inte 2 700).
+4. **Standardlängden** rak trappa 4 050 kvar (15 × 270 för 2 700), men i ett rum kortare än så föreslås den längd rummet
+   rymmer med stegen därefter (`stairPlacement` finns).
+Vakt: unit på `stairRisers` (4 050/2 700 = 15 à 180; 2 430/2 700 = 9 à 300 varnar; 1 350/1 350 = 5 à 270); e2e
+`planner-stairs` förminskar trappan med greppet och räknar stegen; skärmbild mot Furusundsgatan-ritningarna.
+👤 Drar du trappan kortare får den färre steg, inte trängre; strecket över trappan säger vad det är; en halvplanstrappa
+ser ut som en.
+
+---
+id: picture-import-killinge-entreplan-gaps-2026-10-30
+status: todo
+priority: P2
+tags: [floorplanner, import, bildvägen, pelare-smart, carl-request]
+created: 2026-10-30
+---
+## Killinge Entreplan som bild: WC-rummet, köksbänken och spisen, diskhon, trappan
+
+Carl 30 okt (`~/Desktop/Killinge/Killinge Entreplan.png`): "importen är mycket bättre nu än tidigare", men: inga trappor
+(halvplan, två lopp sida vid sida med pilar), ett litet WC bredvid BAD kom inte med, ingen köksbänk och ingen spis i KÖK,
+bara en lös diskho på fel plats men rätt sida.
+**Trolig mekanik (kod, ej mätt):** bildvägen kör alltid `thinPen: true` (`editor/pictureImport.ts:153`), så
+`pictureFixtures` letar bänkar i tunn penna; Killinges bänk är en tunn rektangel med ho- och hällsymboler (fyra ringar)
+och fylls inte som bänk. WC:t är en namnlös ficka med WC-stol: `growPocketsIntoUnclaimed` tar fickor ≤ 0,3 % av bladet
+som fixtur, och `findUnnamedRooms` kräver 0,5 % (`seeds.ts:521–533`), så ett WC på ~1,5 m² faller mellan. Trappan i
+bildvägen är känd lucka (`library-stairs` E del 2: Killinges steg är svaga grå linjer).
+**Bygg (arbetshästen), mätt på dev + held-out, aldrig mot Killinge ensam:** (1) en namnlös ficka med WC-stol eller handfat
+som nås av en dörr är ett rum (WC), inte en fixtur · (2) hällsymbolen (fyra ringar) och diskhon inne i en tunn rektangel
+längs kökets vägg ⇒ bänkskiva längs den väggen med hällen och hon där symbolerna står; hon snäpps till rektangeln, inte
+till närmaste vägg · (3) trappa i bildvägen: parallella grå linjer + pil, samma detektor som PDF:en på rasterlinjer, eller
+synmodellens rutor (`read-plan-names` kind openings har redan mönstret) · (4) tavlan `evals/SCOREBOARD.md` får raden.
+Facit: `evals/corpus/picture-facit.json` har trappa ja/nej; lägg Killinge Entreplan som dev-bild om den saknas.
+👤 Köket får bänk, häll och ho där bilden har dem, det lilla WC:t finns, och trappan upp till sovrummen kommer med.
+
+---
 id: cowork-7-efterarbete-2026-10-28
 status: in-progress
 priority: P1
