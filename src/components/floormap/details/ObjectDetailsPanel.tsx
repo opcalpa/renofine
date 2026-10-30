@@ -62,6 +62,7 @@ import { BOARD_THICKNESSES, boardMountOf, isBoardId, sizeForBoard } from '../obj
 import { isSlabMaterial } from '../canvas/utils/slabMaterials';
 import { SpotsRow } from './SpotsRow';
 import { BelongsToRow } from './BelongsToRow';
+import { InstructionRow } from './InstructionRow';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -758,6 +759,8 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             )}
           </Row>
         )}
+
+        <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />
 
         <Row
           id="object-comments"

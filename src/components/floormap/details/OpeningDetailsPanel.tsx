@@ -19,6 +19,7 @@ import { OPENING_DEFAULT_WIDTH_MM, OPENING_KINDS, hasSill, nicheOf, openingHeigh
 import { roomsBesideWall } from '../editor/geometry/wallSides';
 import { MmField } from './ObjectDetailsPanel';
 import { Row, useOpenRow } from './panelParts';
+import { InstructionRow } from './InstructionRow';
 import { PhaseRow } from './PhaseRow';
 import { phaseOf } from '../editor/phase';
 
@@ -311,6 +312,8 @@ export function OpeningDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
             </div>
           </Row>
         )}
+
+        <InstructionRow shape={opening} open={openId === 'object-instruction'} onToggle={toggle} />
         </div>
       </div>
 

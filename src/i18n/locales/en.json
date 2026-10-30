@@ -2795,6 +2795,12 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "instructions": {
+      "title": "Instructions",
+      "boxHint": "Click = select what the note is about · double-click = edit",
+      "switch": "Instructions in the margin",
+      "switchHint": "Every instruction written on an object or a door stands in the margin, with a dashed line to what it is about. More than eight become a numbered list."
+    },
     "tree": {
       "expand": "Expand",
       "rowHint": "Click = select on the plan and show the details",
@@ -9961,6 +9967,10 @@
     "failed": "Could not save the payment"
   },
   "objectDetails": {
+    "instruction": "Instruction",
+    "noInstruction": "none",
+    "instructionPlaceholder": "To whoever builds it, e.g. \"Prepare power inside the cabinet for the hood\"",
+    "instructionHint": "Shown in the drawing's margin with View → Instructions, with a dashed line to here.",
     "stairLength": "Length",
     "stairWidth": "Width",
     "stairStorey": "Floor to floor",

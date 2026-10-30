@@ -1567,6 +1567,12 @@
     "show": "Afficher"
   },
   "floormap": {
+    "instructions": {
+      "title": "Instructions",
+      "boxHint": "Clic = sélectionner · double-clic = modifier",
+      "switch": "Instructions dans la marge",
+      "switchHint": "Chaque instruction écrite sur un objet ou une porte apparaît dans la marge, reliée par un trait pointillé. Au-delà de huit, une liste numérotée."
+    },
     "roomNumbered": "Pièce {{n}}",
     "deleteConfirmation": "Veux-tu vraiment supprimer « {{name}} » ?",
     "emptyState": {
@@ -8754,6 +8760,10 @@
     "offerShort": "Beaucoup de reçus — vérifier avec une autre lecture ?"
   },
   "objectDetails": {
+    "instruction": "Instruction",
+    "noInstruction": "aucune",
+    "instructionPlaceholder": "Pour l'artisan, ex. \"Prévoir l'électricité dans le meuble pour la hotte\"",
+    "instructionHint": "Apparaît dans la marge du plan avec Affichage → Instructions.",
     "handleValue": "poignée {{style}}",
     "fromFloorShort": "{{mm}} du sol",
     "planned": "prévu",

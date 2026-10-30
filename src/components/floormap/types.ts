@@ -349,6 +349,8 @@ export interface ViewSettings {
   phasing?: boolean;
   /** With fasning on: the whole drawing, only what is there before (rivningsplan), or the result (färdigt läge). */
   phaseStage?: 'all' | 'before' | 'after';
+  /** Instruktioner: every written note in the plan's margin with a dashed line to its detail (editor/instructions). */
+  instructions?: boolean;
   /** Se över ritningen: findings the person chose to leave as they are (editor/review). */
   reviewDismissed?: string[];
 }

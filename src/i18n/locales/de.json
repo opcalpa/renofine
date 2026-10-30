@@ -1567,6 +1567,12 @@
     "show": "Anzeigen"
   },
   "floormap": {
+    "instructions": {
+      "title": "Anweisungen",
+      "boxHint": "Klick = markieren · Doppelklick = bearbeiten",
+      "switch": "Anweisungen am Rand",
+      "switchHint": "Jede Anweisung an einem Objekt oder einer Tür steht am Rand, mit einer gestrichelten Linie dorthin. Mehr als acht werden zu einer nummerierten Liste."
+    },
     "roomNumbered": "Raum {{n}}",
     "deleteConfirmation": "Möchtest du „{{name}}“ wirklich löschen?",
     "emptyState": {
@@ -8754,6 +8760,10 @@
     "offerShort": "Viele Belege — mit einer anderen Auswertung abgleichen?"
   },
   "objectDetails": {
+    "instruction": "Anweisung",
+    "noInstruction": "keine",
+    "instructionPlaceholder": "Für den Handwerker, z. B. \"Strom im Schrank für die Haube vorbereiten\"",
+    "instructionHint": "Erscheint am Rand der Zeichnung mit Ansicht → Anweisungen.",
     "handleValue": "Griff {{style}}",
     "fromFloorShort": "{{mm}} über Boden",
     "planned": "geplant",

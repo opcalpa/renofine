@@ -2150,6 +2150,12 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "instructions": {
+      "title": "Instruktioner",
+      "boxHint": "Klicka = markera det noten gäller · dubbelklick = ändra",
+      "switch": "Instruktioner i marginalen",
+      "switchHint": "Varje instruktion du skrivit på ett objekt eller en dörr står i marginalen, med en streckad linje till det den gäller. Fler än åtta blir en numrerad lista."
+    },
     "tree": {
       "expand": "Fäll ut",
       "rowHint": "Klicka = markera på planen och visa detaljerna",
@@ -9961,6 +9967,10 @@
     "failed": "Kunde inte spara betalningen"
   },
   "objectDetails": {
+    "instruction": "Instruktion",
+    "noInstruction": "ingen",
+    "instructionPlaceholder": "Till den som bygger, t.ex. \"Förbered el i skåpet för fläkten\"",
+    "instructionHint": "Syns i ritningens marginal med Visning → Instruktioner, med en streckad linje hit.",
     "stairLength": "Längd",
     "stairWidth": "Bredd",
     "stairStorey": "Golv till golv",

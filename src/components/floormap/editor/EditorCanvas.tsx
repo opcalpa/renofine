@@ -34,6 +34,7 @@ import { wheelZoomFactor, zoomAbout } from './core/wheelZoom';
 import { useArrangeShortcuts } from './ArrangeMenu';
 import { ZoomCluster } from './ZoomCluster';
 import { LegendDock } from './LegendDock';
+import { InstructionCallouts } from './instructions/InstructionCallouts';
 import { PlanTakeoffDialog } from './PlanTakeoffDialog';
 import { WallLengthEditor } from './WallLengthEditor';
 import { CalibrationEditor } from './CalibrationEditor';
@@ -727,6 +728,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       {!isReadOnly && <ClearPlanDialog />}
       <EditorHud isReadOnly={isReadOnly} />
       <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} showSnap={!isReadOnly} />
+      <InstructionCallouts size={size} />
       <LegendDock canEdit={!isReadOnly} />
       <VersionsPanel isReadOnly={isReadOnly} isDemo={isDemo} />
       <ChangesBanner />

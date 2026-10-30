@@ -1567,6 +1567,12 @@
     "show": "Mostrar"
   },
   "floormap": {
+    "instructions": {
+      "title": "Instrucciones",
+      "boxHint": "Clic = seleccionar · doble clic = editar",
+      "switch": "Instrucciones en el margen",
+      "switchHint": "Cada instrucción escrita en un objeto o una puerta aparece en el margen, con una línea discontinua. Más de ocho se convierten en una lista numerada."
+    },
     "roomNumbered": "Habitación {{n}}",
     "deleteConfirmation": "¿Seguro que quieres eliminar «{{name}}»?",
     "emptyState": {
@@ -8754,6 +8760,10 @@
     "offerShort": "Muchos recibos: ¿comprobar con otra lectura?"
   },
   "objectDetails": {
+    "instruction": "Instrucción",
+    "noInstruction": "ninguna",
+    "instructionPlaceholder": "Para quien lo construya, p. ej. \"Preparar electricidad en el mueble para la campana\"",
+    "instructionHint": "Aparece en el margen del plano con Vista → Instrucciones.",
     "handleValue": "tirador {{style}}",
     "fromFloorShort": "{{mm}} del suelo",
     "planned": "previsto",

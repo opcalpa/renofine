@@ -53,3 +53,13 @@ export function setPlanPhasing(on: boolean): void {
   updatePlan(currentPlanId, { viewSettings });
   void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
 }
+
+/** Instruktioner in the margin on or off for the plan in view; kept with the plan, like fasning, so the customer sees the same sheet. */
+export function setPlanInstructions(on: boolean): void {
+  const { plans, currentPlanId, updatePlan } = useFloorMapStore.getState();
+  const plan = plans.find((p) => p.id === currentPlanId);
+  if (!plan || !currentPlanId) return;
+  const viewSettings = { ...plan.viewSettings, instructions: on };
+  updatePlan(currentPlanId, { viewSettings });
+  void updatePlanInDB(currentPlanId, { viewSettings }, { quiet: true, silentFailure: true });
+}

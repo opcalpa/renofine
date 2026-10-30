@@ -20,7 +20,8 @@ import { useFloorMapStore } from '../store';
 import type { Unit as DisplayUnit } from '../utils/formatting';
 import { useEditorUiStore } from './state/uiStore';
 import type { DimensionReference } from './geometry/faceLength';
-import { setPlanPhaseStage, setPlanPhasing, usePlanPhaseStage, usePlanPhasing } from './phaseState';
+import { setPlanInstructions, setPlanPhaseStage, setPlanPhasing, usePlanPhaseStage, usePlanPhasing } from './phaseState';
+import { useInstructionsShown } from './instructions/InstructionCallouts';
 import type { PhaseStage } from './phase';
 import { Choice } from '../details/panelParts';
 import { PlanLayerGroups } from './PlanLayerGroups';
@@ -55,6 +56,7 @@ export const ViewSettingsPopover = () => {
   const displayUnits = systemUnits.filter((u): u is DisplayUnit => u === 'mm' || u === 'cm' || u === 'm');
   const { projectSettings, setGridInterval, toggleFinishLabels, setDimensionReference, setUnit } = useFloorMapStore();
   const phasing = usePlanPhasing();
+  const instructionsShown = useInstructionsShown();
   const phaseStage = usePlanPhaseStage();
   // Ticked patterns on a plan whose floors have none show nothing: say so, and where they are chosen (blind review 22 okt).
   const anyPattern = useFloorMapStore((s) =>
@@ -157,6 +159,18 @@ export const ViewSettingsPopover = () => {
               {t('canvas.showFinishLabels', 'Färgkoder på väggar')}
             </Label>
             <Switch id="v2-show-finish-labels" checked={projectSettings.showFinishLabels} onCheckedChange={toggleFinishLabels} />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <Label htmlFor="v2-show-instructions" className="text-sm font-normal">
+                {t('floormap.instructions.switch', 'Instruktioner i marginalen')}
+              </Label>
+              <Switch id="v2-show-instructions" checked={instructionsShown} onCheckedChange={setPlanInstructions} data-testid="view-instructions" />
+            </div>
+            <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+              {t('floormap.instructions.switchHint', 'Varje instruktion du skrivit på ett objekt eller en dörr står i marginalen, med en streckad linje till det den gäller. Fler än åtta blir en numrerad lista.')}
+            </p>
           </div>
 
           <div>

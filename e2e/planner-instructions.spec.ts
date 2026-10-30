@@ -1,0 +1,44 @@
+/**
+ * Instruktioner i marginalen (work-instructions-callout-layer steg 1, nivå 2 punkt 9): en instruktion
+ * skriven i Objektdetaljer står i planens marginal med en streckad linje till skåpet när Visning →
+ * Instruktioner är på; klick på noten markerar skåpet; av = inga noter.
+ */
+import { test, expect } from '@playwright/test';
+import { openDemoPlanner } from './lib/demoPlanner';
+
+const SHOTS = process.env.RF_SHOTS;
+const NOTE = 'Förbered el i skåpet för fläkten';
+
+test('en instruktion på ett skåp står i marginalen med en linje dit, och klick på noten markerar skåpet', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openDemoPlanner(page);
+  const cabinet = await page.evaluate(() => {
+    const shapes = window.__rfEditorDebug!.getShapes() as unknown as { id: string; name?: string; metadata?: Record<string, unknown> }[];
+    return shapes.find((s) => s.metadata?.isUnifiedObject && /skåp/i.test(s.name ?? ''))!.id;
+  });
+  await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), cabinet);
+  await page.getByTestId('open-object-details').click();
+  await page.getByText('Instruktion', { exact: true }).click();
+  await page.getByTestId('object-instruction').fill(NOTE);
+  await page.getByTestId('object-instruction').blur();
+  await expect.poll(() => page.evaluate((id) => (window.__rfEditorDebug!.getShapes() as unknown as { id: string; notes?: string }[]).find((s) => s.id === id)?.notes, cabinet)).toBe(NOTE);
+  await page.keyboard.press('Escape');
+
+  await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
+  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-instructions').click();
+  await page.keyboard.press('Escape');
+  const note = page.getByTestId('instruction-callout');
+  await expect(note).toHaveText(NOTE);
+  await expect(page.getByTestId('instruction-callouts').locator('line')).toHaveCount(1);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-marginal.png` });
+
+  await page.evaluate(() => window.__rfEditorDebug!.select!([]));
+  await note.click();
+  await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getSelection!())).toEqual([cabinet]);
+
+  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-instructions').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
+});
