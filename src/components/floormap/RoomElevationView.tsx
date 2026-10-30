@@ -1562,6 +1562,17 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     [visualization],
   );
 
+  // The wall's note points at its middle, the room's at the floor line below it.
+  const elevationSurfaces = useMemo(() => {
+    const v = visualization;
+    if (!v.wall) return [];
+    const midX = v.wallX + v.wallWidth / 2;
+    return [
+      { shape: v.wall, at: { x: midX, y: v.wallY + v.wallHeight / 2 } },
+      { shape: room, at: { x: midX, y: v.wallY + v.wallHeight } },
+    ];
+  }, [visualization, room]);
+
   // Chains along the objects (Jossi's AA: 13 · 800 · 13 · 600 …), floor row and hung row.
   const chains = useMemo(
     () =>
@@ -4027,6 +4038,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         {/* Instruktioner (Visning): the notes of the objects on this wall, in the margins */}
         <ElevationInstructions
           objects={segmentObjects}
+          surfaces={elevationSurfaces}
           boxOf={elevationBoxOf}
           view={{ zoom, panX, panY }}
           size={dimensions}

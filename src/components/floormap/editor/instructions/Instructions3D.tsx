@@ -9,9 +9,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { create } from 'zustand';
 import { useFloorMapStore } from '../../store';
-import { useEditorUiStore } from '../state/uiStore';
 import { layoutCallouts, SIZES, type CalloutLayout, type Instruction } from './callouts';
-import { CalloutSheet } from './InstructionCallouts';
+import { CalloutSheet, openDetails } from './InstructionCallouts';
 
 /** A note and where its object's middle is in the scene (mm, y up). */
 export interface Anchor3d {
@@ -76,7 +75,7 @@ export function Instructions3DOverlay() {
       listX={size.width - EDGE_PX - SIZES.boxW}
       selected={selected}
       onSelect={(id) => useFloorMapStore.getState().setSelectedShapeIds([id])}
-      onOpen={(id) => { useFloorMapStore.getState().setSelectedShapeIds([id]); useEditorUiStore.getState().setObjectDetailsId(id); }}
+      onOpen={openDetails}
     />
   );
 }

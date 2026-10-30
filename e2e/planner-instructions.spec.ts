@@ -76,11 +76,23 @@ test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D
   await expect(page.getByTestId('instruction-callout-label')).toHaveText(/hall/i);
   await expect(page.getByTestId('instruction-callout-text')).toHaveText('Skydda parketten under rivningen');
 
+  // 3D: the room's note points at its floor.
   await page.getByTestId('view-3d').click();
+  await expect(page.getByTestId('instruction-callout-text')).toHaveText('Skydda parketten under rivningen', { timeout: 60000 });
+  if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}/instruktioner-rum-3d.png` }); }
   const toggle = page.getByTestId('show-instructions');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('view-plan').click();
   await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
+
+  // The wall view of the hall carries the room's note at the floor line.
+  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-instructions').click();
+  await page.keyboard.press('Escape');
+  await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), room);
+  await page.getByTestId('view-wall').click();
+  await expect(page.getByTestId('instruction-callout-text')).toHaveText('Skydda parketten under rivningen');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-rum-vaggvy.png` });
 });

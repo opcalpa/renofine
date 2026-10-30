@@ -36,12 +36,15 @@ export function instructionLabel(s: FloorMapShape, t: TFunction): string {
 export const useInstructionsShown = () =>
   useFloorMapStore((s) => !!s.plans.find((p) => p.id === s.currentPlanId)?.viewSettings?.instructions);
 
-function openDetails(id: string) {
+/** A double-click on a note opens the details its instruction is written in. */
+export function openDetails(id: string) {
   const shape = useFloorMapStore.getState().shapes.find((s) => s.id === id);
   if (!shape) return;
   useFloorMapStore.getState().setSelectedShapeIds([id]);
   const ui = useEditorUiStore.getState();
   if (shape.type === 'opening') ui.setOpeningDetailsId(id);
+  else if (shape.type === 'room') ui.setRoomPanelId(id);
+  else if (shape.type === 'wall') ui.setWallDetailsId(id);
   else ui.setObjectDetailsId(id);
 }
 

@@ -48,6 +48,7 @@ import { usePlanPhasing } from '../editor/phaseState';
 import { InstructionProjector, Instructions3DOverlay, type Anchor3d } from '../editor/instructions/Instructions3D';
 import { instructionLabel, useInstructionsShown } from '../editor/instructions/InstructionCallouts';
 import { isHiddenOnPlan } from '../editor/planLayers';
+import { shapeBounds } from '../editor/geometry/bounds';
 import { hostWallId, shownPhase, type Phase } from '../editor/phase';
 import { worktopPhase } from '../elevation/worktops';
 import { buildWallRenderData, DEFAULT_WALL_HEIGHT_MM, getSceneBounds, resolveOpenings, walkRoomOf, walkStartPoint } from './utils/sceneModel';
@@ -155,12 +156,25 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
   const anchors3d = useMemo<Anchor3d[]>(() => {
     if (!instructionsShown) return [];
     const byId = new Map(shapes.map((s) => [s.id, s]));
-    return objects.flatMap((o) => {
+    const onObjects = objects.flatMap((o) => {
       const shape = byId.get(o.id);
       const text = shape?.notes?.trim();
       return shape && text && !isHiddenOnPlan(shape, hiddenCategories ?? []) ? [{ shapeId: o.id, text, label: instructionLabel(shape, t), at: [o.centerX, o.bottom + o.height / 2, o.centerY] as [number, number, number] }] : [];
     });
-  }, [instructionsShown, objects, shapes, t, hiddenCategories]);
+    // A room's note sits on its floor, a wall's halfway up its middle (the scene's shapes are in mm).
+    const onRooms = rooms.flatMap((r) => {
+      const text = r.notes?.trim();
+      const b = text ? shapeBounds(r) : null;
+      return b && text ? [{ shapeId: r.id, text, label: instructionLabel(r, t), at: [(b.minX + b.maxX) / 2, 0, (b.minY + b.maxY) / 2] as [number, number, number] }] : [];
+    });
+    const onWalls = walls.flatMap((w) => {
+      const text = w.notes?.trim();
+      const c = w.coordinates as { x1?: number; y1?: number; x2?: number; y2?: number };
+      if (!text || c.x1 === undefined || c.y1 === undefined || c.x2 === undefined || c.y2 === undefined) return [];
+      return [{ shapeId: w.id, text, label: instructionLabel(w, t), at: [(c.x1 + c.x2) / 2, (w.heightMM || DEFAULT_WALL_HEIGHT_MM) / 2, (c.y1 + c.y2) / 2] as [number, number, number] }];
+    });
+    return [...onRooms, ...onWalls, ...onObjects];
+  }, [instructionsShown, objects, rooms, walls, shapes, t, hiddenCategories]);
   const single = selectedIds.length === 1 ? objects.find((o) => o.id === selectedIds[0]) : undefined;
   const singleShape = single ? shapes.find((s) => s.id === single.id) : undefined;
   const singleDef = singleShape ? getObjectDef(singleShape) : undefined;
