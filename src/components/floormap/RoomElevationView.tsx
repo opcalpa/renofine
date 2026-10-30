@@ -40,6 +40,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { useFloorMapStore } from './store';
 import { useStageShapes } from './editor/phaseState';
+import { ElevationInstructions } from './editor/instructions/ElevationInstructions';
 import { InlineCommentPopover } from '@/components/comments/InlineCommentPopover';
 import { supabase } from '@/integrations/supabase/client';
 import { FloorMapShape, PolygonCoordinates, LineCoordinates, WallObjectCategory, WallRelativePosition } from './types';
@@ -1551,6 +1552,14 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       openings: currentSegment.openings,
     };
   }, [currentSegment, dimensions, pixelsPerMm]);
+  // Where an object on this wall is drawn (stage units), for the instruction notes beside it.
+  const elevationBoxOf = useCallback(
+    (shape: FloorMapShape) => {
+      if (!shape.wallRelative || !visualization.wall) return null;
+      return wallRelativeToElevation(shape.wallRelative, visualization.wall, visualization.wallHeightMM, 0, visualization.effectiveScale, visualization.wallX, visualization.wallY);
+    },
+    [visualization],
+  );
 
   // Chains along the objects (Jossi's AA: 13 · 800 · 13 · 600 …), floor row and hung row.
   const chains = useMemo(
@@ -4012,6 +4021,16 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             })()}
           </Layer>
         </Stage>
+
+        {/* Instruktioner (Visning): the notes of the objects on this wall, in the margins */}
+        <ElevationInstructions
+          objects={segmentObjects}
+          boxOf={elevationBoxOf}
+          view={{ zoom, panX, panY }}
+          size={dimensions}
+          selectedId={selectedObjectId}
+          onSelect={setSelectedObjectId}
+        />
 
         {/* Right-click context menu */}
         {showContextMenu && (

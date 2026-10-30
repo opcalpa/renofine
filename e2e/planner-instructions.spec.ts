@@ -40,8 +40,8 @@ test('en instruktion på ett skåp står i marginalen med en linje dit, och klic
   await note.click();
   await expect.poll(() => page.evaluate(() => window.__rfEditorDebug!.getSelection!())).toEqual([cabinet]);
 
-  await page.getByTestId('view-settings-trigger').click();
-  await page.getByTestId('view-instructions').click();
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
+  // The wall view of the cabinet's wall draws the same note beside it.
+  await page.getByTestId('view-wall').click();
+  await expect(page.getByTestId('instruction-callout-text')).toHaveText(NOTE);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-vaggvy.png` });
 });

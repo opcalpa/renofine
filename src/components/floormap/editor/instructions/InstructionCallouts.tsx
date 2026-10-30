@@ -6,11 +6,12 @@
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { useStageShapes } from '../phaseState';
 import { useLeftInset, usePanelInset } from '@/lib/sidePanel';
-import { instructionsOf, layoutCallouts, SIZES } from './callouts';
+import { instructionsOf, layoutCallouts, SIZES, type CalloutLayout } from './callouts';
 import type { FloorMapShape } from '../../types';
 import { getObjectDef } from '../objects/objectModel';
 import { shownObjectName } from '../objects/objectName';
@@ -21,6 +22,12 @@ const INK = 'rgba(26, 20, 10, 0.55)';
 const RAIL_PX = 84;
 const EDGE_PX = 16;
 const BOTTOM_PX = 150;
+
+/** What a note is about, over its text: the object's name, or Dörr / Fönster. */
+export function instructionLabel(s: FloorMapShape, t: TFunction): string {
+  if (s.type === 'opening') return s.openingKind === 'window' ? t('floormap.instructions.window', 'Fönster') : t('floormap.instructions.door', 'Dörr');
+  return shownObjectName(s.name, getObjectDef(s), t);
+}
 
 export const useInstructionsShown = () =>
   useFloorMapStore((s) => !!s.plans.find((p) => p.id === s.currentPlanId)?.viewSettings?.instructions);
@@ -46,21 +53,41 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
 
   const items = useMemo(() => {
     if (!shown) return [];
-    const labelOf = (s: FloorMapShape) =>
-      s.type === 'opening'
-        ? s.openingKind === 'window' ? t('floormap.instructions.window', 'Fönster') : t('floormap.instructions.door', 'Dörr')
-        : shownObjectName(s.name, getObjectDef(s), t);
-    return instructionsOf(shapes, planId, labelOf);
+    return instructionsOf(shapes, planId, (s) => instructionLabel(s, t));
   }, [shown, shapes, planId, t]);
   const layout = useMemo(() => {
     const frame = { x0: left + RAIL_PX, y0: EDGE_PX, x1: size.width - right - EDGE_PX, y1: size.height - BOTTOM_PX };
     return layoutCallouts(items, (p) => ({ x: p.x * view.zoom + view.panX, y: p.y * view.zoom + view.panY }), frame);
   }, [items, view, size, left, right]);
 
-  if (!shown || items.length === 0 || size.width < 2 * SIZES.boxW + 200) return null;
-  const numbered = layout.mode === 'numbered';
-  const listX = size.width - right - EDGE_PX - SIZES.boxW;
+  if (!shown || items.length === 0) return null;
+  return (
+    <CalloutSheet
+      layout={layout}
+      size={size}
+      listX={size.width - right - EDGE_PX - SIZES.boxW}
+      selected={selected}
+      onSelect={(id) => useFloorMapStore.getState().setSelectedShapeIds([id])}
+      onOpen={openDetails}
+    />
+  );
+}
 
+/**
+ * The notes as drawn: hairline boxes in the margins with dashed lines to their dots, or numbered dots
+ * and one list. Shared by the plan and the wall view; they place, this draws.
+ */
+export function CalloutSheet({ layout, size, listX, selected, onSelect, onOpen }: {
+  layout: CalloutLayout;
+  size: { width: number; height: number };
+  listX: number;
+  selected: string[];
+  onSelect: (id: string) => void;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  if (layout.placed.length === 0 || size.width < 2 * SIZES.boxW + 200) return null;
+  const numbered = layout.mode === 'numbered';
   return (
     <div className="pointer-events-none absolute inset-0 z-10" data-testid="instruction-callouts" data-mode={layout.mode}>
       <svg className="absolute inset-0" width={size.width} height={size.height}>
@@ -92,7 +119,7 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
           <li className="mb-1 text-[10px] uppercase tracking-wide text-gray-500">{t('floormap.instructions.title', 'Instruktioner')}</li>
           {layout.placed.map((p) => (
             <li key={p.shapeId}>
-              <button type="button" className="flex w-full gap-1.5 py-0.5 text-left hover:underline" onClick={() => useFloorMapStore.getState().setSelectedShapeIds([p.shapeId])} onDoubleClick={() => openDetails(p.shapeId)}>
+              <button type="button" className="flex w-full gap-1.5 py-0.5 text-left hover:underline" onClick={() => onSelect(p.shapeId)} onDoubleClick={() => onOpen(p.shapeId)}>
                 <span className="tabular-nums text-gray-500">{p.n}</span>
                 <span className="whitespace-pre-wrap">{p.label && <span className="text-gray-500">{p.label}: </span>}{p.text}</span>
               </button>
@@ -107,8 +134,8 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
             className="pointer-events-auto absolute border bg-white px-2.5 py-1.5 text-left text-xs leading-[15px] text-[color:var(--rf-ink)] whitespace-pre-wrap"
             style={{ left: p.x, top: p.y, width: p.w, borderColor: selected.includes(p.shapeId) ? 'var(--rf-ink)' : INK }}
             title={t('floormap.instructions.boxHint', 'Klicka = markera det noten gäller · dubbelklick = ändra')}
-            onClick={() => useFloorMapStore.getState().setSelectedShapeIds([p.shapeId])}
-            onDoubleClick={() => openDetails(p.shapeId)}
+            onClick={() => onSelect(p.shapeId)}
+            onDoubleClick={() => onOpen(p.shapeId)}
             data-testid="instruction-callout"
           >
             {p.label && <span className="block text-[10px] uppercase tracking-wide text-gray-500" data-testid="instruction-callout-label">{p.label}</span>}
