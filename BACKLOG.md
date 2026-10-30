@@ -13,6 +13,23 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: fraga-projektdokumenten-rag-2026-10-30
+status: todo
+priority: P1
+tags: [ai, rag, dokument, renaida, eval, carl-request, omdomesmodellen-forst]
+created: 2026-10-30
+---
+## "Fråga dina projektdokument": RAG i drift med siffror på träffsäkerhet inom en vecka
+
+Carl 30 okt: "bygg 'fråga dina projektdokument' i Renofine. Då har du RAG i drift med siffror på träffsäkerhet
+inom en vecka". **Parkerat för omdömesmodellen före bygge** (arkitektur + eval-design): vad indexeras (filer i
+Filer, kvitton/fakturor via extract-document-text, ritningens mängder, arbeten), chunkning och pgvector i Supabase
+eller annat, svar med källhänvisning (dokument + sida), RLS per projekt, och ett facit-set med frågor och rätta
+svar som ger träffsäkerheten (retrieval-recall och svarsriktighet) via evals/ och aidev-admin (`lab:renofine:…`).
+Finns redan att bygga på: `extract-document-text`, `global_search(q)`, evals-harnessen, Renaida som yta.
+👤 Hemägaren och firmaägaren frågar "vad stod det om garantin på köksfläkten?" och får svaret med länk till sidan.
+
+---
 id: produktionskansla-prioritering-2026-10-30
 status: doing
 priority: P1
