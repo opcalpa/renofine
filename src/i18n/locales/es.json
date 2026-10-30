@@ -9196,7 +9196,9 @@
     "footer": "Tu respuesta se guarda y tu contratista recibe el aviso al instante."
   },
   "stair": {
-    "reverse": "Girar la escalera: subir en sentido contrario"
+    "reverse": "Girar la escalera: subir en sentido contrario",
+    "fitRun": "Hacer la escalera de {{run}} mm: peldaños cómodos para la altura de planta",
+    "cutHint": "La línea quebrada es el corte: el plano corta la escalera a 1,1 m del suelo y la parte superior va discontinua, como en un plano de arquitecto."
   },
   "appliance": {
     "make": "Modelo",

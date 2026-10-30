@@ -44,6 +44,18 @@ test('en rak trappa från biblioteket: 15 steg à 180 mm, roteras och ångras so
   await expect(page.getByRole('button', { name: /15 steg à 180 mm/ })).toBeVisible();
   await page.getByRole('button', { name: /15 steg à 180 mm/ }).click();
   await expect(page.getByTestId('object-stair-hint')).toContainText('Stegdjup 270 mm');
+  await expect(page.getByTestId('object-stair-cut-hint')).toContainText('snittet');
+
+  // Carl 30 okt: shorter means fewer steps at the same going, and the panel offers the run that fits the storey.
+  await page.evaluate((id) => {
+    const s = window.__rfEditorDebug!.getShapes().find((x) => x.id === id) as unknown as { metadata: Record<string, unknown> };
+    window.__rfEditorDebug!.execute('shape.update', { id, updates: { metadata: { ...s.metadata, customDepthMM: 2430 } } });
+  }, placed.id);
+  await expect(page.getByRole('button', { name: /9 steg à 300 mm/ })).toBeVisible();
+  if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/stair-short.png` });
+  await page.getByTestId('object-stair-fit').click();
+  await expect(page.getByRole('button', { name: /15 steg à 180 mm/ })).toBeVisible();
+  await expect(page.getByTestId('object-stair-fit')).toHaveCount(0);
 
   // The selection's own Rotera 90°, then undo puts it back.
   const bar = page.getByTestId('selection-toolbar');

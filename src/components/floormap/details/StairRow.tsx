@@ -16,8 +16,8 @@ import { getObjectDef, objectGrammarContext, objectPlacement } from '../editor/o
 import { stairPlacementAt } from '../editor/objects/placeObject';
 import { crossesAWall, footprintCorners } from '../editor/objects/stairPlacement';
 import { BUILDING_OBJECTS } from '../objectLibrary/definitions/building';
-import { stairMeasures, type StairSpec } from '../objectLibrary/grammar/stairRules';
-import type { ObjectSize } from '../editor/objects/objectSize';
+import { stairMeasures, straightRunFor, type StairSpec } from '../objectLibrary/grammar/stairRules';
+import { objectSizeUpdates, type ObjectSize } from '../editor/objects/objectSize';
 import { Choice, Row } from './panelParts';
 
 const TURNS = ['left', 'right'] as const;
@@ -45,6 +45,15 @@ export function StairRow({ shape, spec, size, disabled, open, onToggle }: { shap
   const corners = footprintCorners(center, rotation, { w: mmToWorld(size.width), d: mmToWorld(size.depth ?? 0) });
   const throughWall = crossesAWall(corners, walls.map((w) => w.coordinates as WallLine).filter((c) => typeof c?.x1 === 'number'));
   const current = KINDS.find((k) => k.id === getObjectDef(shape)?.id)?.id ?? null;
+  // A straight stair's steps come from its run: the run that gives this storey comfortable steps.
+  const fitRun = spec.form === 'straight' ? straightRunFor(size.height) : null;
+  const offerFit = fitRun !== null && !m.comfortable && Math.abs(fitRun - (size.depth ?? 0)) >= 10;
+  const fitToStorey = () => {
+    const fresh = useFloorMapStore.getState().shapes.find((s) => s.id === shape.id);
+    if (!fresh || fitRun === null) return;
+    const updates = objectSizeUpdates(fresh, { depth: fitRun }, useFloorMapStore.getState().shapes);
+    if (updates) execute('shape.update', { id: shape.id, updates });
+  };
 
   const pickKind = (id: string) => {
     const next = BUILDING_OBJECTS.find((d) => d.id === id);
@@ -88,6 +97,22 @@ export function StairRow({ shape, spec, size, disabled, open, onToggle }: { shap
             ? t('stair.steepSpiral', 'En spiraltrappa är trängre än en rak av naturen: stegen är djupast vid ytterkanten. En större diameter under Mått ger djupare steg.')
             : t('stair.steep', 'Brant eller trång: ett bekvämt steg är 150–200 mm högt och minst 250 mm djupt. Gör trappan längre eller ändra våningshöjden under Mått.')}
       </p>
+      {offerFit && (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={fitToStorey}
+          className="mt-1.5 text-left text-xs font-medium text-gray-700 underline decoration-gray-300 underline-offset-4 hover:text-gray-900 disabled:opacity-40"
+          data-testid="object-stair-fit"
+        >
+          {t('stair.fitRun', 'Gör trappan {{run}} mm lång: bekväma steg för våningshöjden', { run: fitRun!.toLocaleString('sv-SE') })}
+        </button>
+      )}
+      {spec.form !== 'spiral' && (
+        <p className="mt-1.5 text-[11px] text-gray-500" data-testid="object-stair-cut-hint">
+          {t('stair.cutHint', 'Det brutna strecket är snittet: planen skär trappan 1,1 m över golvet, och delen ovanför ritas streckad, som på en arkitektritning.')}
+        </p>
+      )}
       <div className="mt-2.5">
         <Choice
           label={t('stair.kind', 'Sort')}

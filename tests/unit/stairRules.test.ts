@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stairProfile, stairProjected, stairViewPrims } from '@/components/floormap/elevation/stairView';
-import { RAIL_MM, stairElevation, stairLayout, stairMeasures, stairPlan, stairRail, stairRisers, stairSolids, type StairSpec } from '@/components/floormap/objectLibrary/grammar/stairRules';
+import { RAIL_MM, stairElevation, stairLayout, stairMeasures, stairPlan, stairRail, stairRisers, stairSolids, straightRunFor, type StairSpec } from '@/components/floormap/objectLibrary/grammar/stairRules';
 
 const straight: StairSpec = { kind: 'stair', form: 'straight' };
 
@@ -179,4 +179,35 @@ test('the wall view of an L: the flight along the wall a sawtooth, the one comin
   // The view draws every step: 13 treads and the landing between the two silhouettes.
   assert.equal(prims.length, 14 + 2);
   assert.equal(stairViewPrims(u, { w: 2050, h: 2700 }, { faceOn: true, climbsRight: true, axes: { along: { x: 1, y: 0 }, toward: { x: 0, y: 1 } }, plan: { w: 2050, d: 2900 } })[0].t, 'poly');
+});
+
+test('Carl 30 okt: a straight stair dragged shorter gets fewer steps at the same going, not squeezed ones', () => {
+  const short = stairMeasures(straight, { w: 1000, d: 2430 }, 2700);
+  assert.equal(short.risers, 9);
+  assert.equal(Math.round(short.goingMM), 270);
+  assert.equal(Math.round(short.riseMM), 300);
+  assert.equal(short.comfortable, false);
+  assert.equal(stairLayout(straight, { w: 1000, d: 2430 }, 2700).treads.length, 9);
+  // Wall view (sawtooth from the side, risers face on) and 3D count the same nine.
+  assert.equal(stairSolids(straight, { w: 1000, d: 2430 }, 2700).length, 9);
+  assert.equal(stairProfile({ w: 2430, h: 2700 }, true)[0].t === 'poly' && (stairProfile({ w: 2430, h: 2700 }, true)[0] as { pts: number[] }).pts.length, 2 * (1 + 2 * 9 + 2));
+  assert.equal(stairElevation({ w: 1000, d: 2700 }, 2430).length, 9);
+});
+
+test('a half-storey stair (entrance half a level down): five steps at 270, no cut since it never reaches 1.1 m', () => {
+  const half = stairMeasures(straight, { w: 1000, d: straightRunFor(900) }, 900);
+  assert.equal(half.risers, 5);
+  assert.equal(Math.round(half.riseMM), 180);
+  assert.equal(half.comfortable, true);
+  const plan = stairPlan(straight, { w: 1000, d: straightRunFor(900) }, { heightMM: 900 });
+  assert.equal(plan.filter((p) => 'line' in p && p.line === 'hidden').length, 0);
+});
+
+test('the cut is a small break, not a zigzag across the stair', () => {
+  const plan = stairPlan(straight, { w: 1000, d: 4050 }, { heightMM: 2700 });
+  const cut = plan.find((p) => p.t === 'poly' && !('closed' in p && p.closed) && (p as { pts: number[] }).pts.length === 12) as { pts: number[] };
+  const xs = cut.pts.filter((_, i) => i % 2 === 0), ys = cut.pts.filter((_, i) => i % 2 === 1);
+  // The four middle points lie within 60 mm of the line's middle.
+  const mx = (xs[0] + xs[5]) / 2, my = (ys[0] + ys[5]) / 2;
+  for (let i = 1; i <= 4; i++) assert.ok(Math.hypot(xs[i] - mx, ys[i] - my) <= 60, `point ${i}`);
 });

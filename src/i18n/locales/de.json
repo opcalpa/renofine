@@ -9196,7 +9196,9 @@
     "footer": "Deine Antwort wird gespeichert und dein Handwerker sofort informiert."
   },
   "stair": {
-    "reverse": "Treppe umdrehen: aufwärts in die andere Richtung"
+    "reverse": "Treppe umdrehen: aufwärts in die andere Richtung",
+    "fitRun": "Treppe {{run}} mm lang machen: bequeme Stufen für die Geschosshöhe",
+    "cutHint": "Die gebrochene Linie ist der Schnitt: Der Plan schneidet die Treppe 1,1 m über dem Boden, der Teil darüber ist gestrichelt, wie auf einer Architektenzeichnung."
   },
   "appliance": {
     "make": "Ausführung",

@@ -10899,7 +10899,9 @@
     },
     "kindHint": "Becomes the other kind in the same place, with that kind's usual size.",
     "throughWall": "The stair runs through a wall. Move it, turn it, or pick a kind that fits.",
-    "throughWallShort": "runs through a wall"
+    "throughWallShort": "runs through a wall",
+    "fitRun": "Make the stair {{run}} mm long: comfortable steps for the storey",
+    "cutHint": "The broken line is the cut: the plan cuts the stair 1.1 m above the floor, and the part above is dashed, as on an architect's drawing."
   },
   "appliance": {
     "make": "Make",

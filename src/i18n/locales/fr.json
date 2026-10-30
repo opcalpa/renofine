@@ -9196,7 +9196,9 @@
     "footer": "Ta réponse est enregistrée et ton artisan est prévenu immédiatement."
   },
   "stair": {
-    "reverse": "Retourner l'escalier : monter dans l'autre sens"
+    "reverse": "Retourner l'escalier : monter dans l'autre sens",
+    "fitRun": "Rendre l’escalier long de {{run}} mm : des marches confortables pour la hauteur d’étage",
+    "cutHint": "Le trait brisé est la coupe : le plan coupe l’escalier à 1,1 m du sol, la partie au-dessus est en pointillés, comme sur un plan d’architecte."
   },
   "appliance": {
     "make": "Modèle",

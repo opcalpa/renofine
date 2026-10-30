@@ -19,7 +19,8 @@ const FLIGHT_THICKNESS_MM = 180;
 
 /** The side of a straight stair: `risers` steps from the floor to the storey, climbing right or left. */
 export function stairProfile({ w, h }: { w: number; h: number }, climbsRight: boolean): Prim[] {
-  const n = stairRisers(h);
+  // Seen from the side, the view's width is the run: the same steps the plan counts from it.
+  const n = stairRisers(h, w);
   const going = w / n, rise = h / n;
   const pts: { x: number; y: number }[] = [{ x: 0, y: h }];
   for (let i = 0; i < n; i++) {
@@ -106,7 +107,7 @@ export function stairViewPrims(
   if (spec.form === 'straight' && !view.faceOn) return stairProfile(size, view.climbsRight);
   if (spec.form === 'spiral') return spiralSide(size);
   if ((spec.form === 'l' || spec.form === 'u') && view.axes && view.plan) return stairProjected(spec, view.plan, size.h, view.turn, view.axes);
-  return stairElevation({ w: size.w, d: size.h });
+  return stairElevation({ w: size.w, d: size.h }, spec.form === 'straight' ? view.plan?.d : undefined);
 }
 
 /** What of a stair rises past the ceiling: the same lines dashed and unfilled, as hidden lines are drawn. */

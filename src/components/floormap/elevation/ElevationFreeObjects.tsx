@@ -12,6 +12,7 @@
 
 import { Group, Line, Rect } from 'react-konva';
 import { getObjectDef, objectGrammarContext, objectTint } from '../editor/objects/objectModel';
+import { objectSize } from '../editor/objects/objectSize';
 import { GrammarShape, elevationPrims } from '../objectLibrary/grammar';
 import { OBJECT_STYLE } from '../objectLibrary/grammar/objectStyle';
 import { trackSpots } from '../editor/objects/trackSpots';
@@ -80,7 +81,8 @@ export function ElevationFreeObjects({ objects, wallX, floorY, scale, zoom, sele
                   faceOn: o.faceOn,
                   climbsRight: o.backRight,
                   axes: o.axes,
-                  plan: { w: def.dimensions.width, d: def.dimensions.depth },
+                  // The stair's own size, also after it was dragged shorter: the steps follow the run.
+                  plan: { w: objectSize(o.shape)?.width ?? def.dimensions.width, d: objectSize(o.shape)?.depth ?? def.dimensions.depth },
                   turn: objectGrammarContext(o.shape).turn,
                 })}
                 o={o}
