@@ -28,8 +28,11 @@ test('en instruktion på ett skåp står i marginalen med en linje dit, och klic
   await page.getByTestId('view-settings-trigger').click();
   await page.getByTestId('view-instructions').click();
   await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
   const note = page.getByTestId('instruction-callout');
-  await expect(note).toHaveText(NOTE);
+  await expect(note.getByTestId('instruction-callout-text')).toHaveText(NOTE);
+  // The note says what it is about: its line may cross another detail on the way.
+  await expect(note.getByTestId('instruction-callout-label')).toHaveText(/skåp/i);
   await expect(page.getByTestId('instruction-callouts').locator('line')).toHaveCount(1);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/instruktioner-marginal.png` });
 

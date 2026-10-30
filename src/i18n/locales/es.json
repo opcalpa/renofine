@@ -1568,6 +1568,8 @@
   },
   "floormap": {
     "instructions": {
+      "window": "Ventana",
+      "door": "Puerta",
       "title": "Instrucciones",
       "boxHint": "Clic = seleccionar · doble clic = editar",
       "switch": "Instrucciones en el margen",
@@ -8763,7 +8765,7 @@
     "instruction": "Instrucción",
     "noInstruction": "ninguna",
     "instructionPlaceholder": "Para quien lo construya, p. ej. \"Preparar electricidad en el mueble para la campana\"",
-    "instructionHint": "Aparece en el margen del plano con Vista → Instrucciones.",
+    "instructionHint": "Aparece en el margen del plano con Vista → Instrucciones, y para el profesional.",
     "handleValue": "tirador {{style}}",
     "fromFloorShort": "{{mm}} del suelo",
     "planned": "previsto",

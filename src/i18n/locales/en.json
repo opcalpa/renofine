@@ -2796,6 +2796,8 @@
   },
   "floormap": {
     "instructions": {
+      "window": "Window",
+      "door": "Door",
       "title": "Instructions",
       "boxHint": "Click = select what the note is about · double-click = edit",
       "switch": "Instructions in the margin",
@@ -9970,7 +9972,7 @@
     "instruction": "Instruction",
     "noInstruction": "none",
     "instructionPlaceholder": "To whoever builds it, e.g. \"Prepare power inside the cabinet for the hood\"",
-    "instructionHint": "Shown in the drawing's margin with View → Instructions, with a dashed line to here.",
+    "instructionHint": "Shown in the drawing's margin with View → Instructions, with a dashed line to here, and to the tradesperson.",
     "stairLength": "Length",
     "stairWidth": "Width",
     "stairStorey": "Floor to floor",

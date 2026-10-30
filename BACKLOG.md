@@ -51,6 +51,16 @@ loss ur rummets Relaterat med Ångra (ej provat inloggat) · 6 verifierat: F111 
 PDF-importen flyttad till nivå 3, F102 kräver repro i riktigt projekt · 7 väntar på Carl (Actions-minuter för golden i CI,
 kostnad för en egen testdatabas).
 
+**30 okt kväll (arbetshästen, Carl: "kör igenom så gott det går"):** pushat 22d1e9b1 + f938726b, CF grön ·
+8 ✅ 797af5be F808 arbetets Översikt: I ritningen (rummet tänt på planen, väggraderna, Visa rummet i ritningen → planeraren
+med rummet markerat; planerarens rumsfokus gav upp på gamla former utan plan_id, rättat) · 8 ✅ de5ffe42 F809 Delning →
+Visa som → En hantverkare (alla arbeten) innan någon är bjuden (get-worker-data tar projectId, rätten prövas som anroparen,
+DEPLOYAD) · 3-rest ✅ f938726b 3D och väggvyn följer Allt/Det som rivs/Färdigt (`shapesInStage`, väggvyn sparar alla former) ·
+9 steg 1 ✅ c57b46f0 Instruktion i Objekt-/Öppningsdetaljer + Visning → Instruktioner i marginalen (hårfina rutor, streckad linje,
+>8 = numrerad lista); kvar: väggvyn, 3D, arbetarvyn, rummets och väggsidans instruktioner som källor, filter per blad ·
+10 F803 PARKERAD: kakelraderna står på 0 kr för att inget pris per m² finns, inte för att kopplingen saknas; varifrån priset
+kommer (firmans prislista, en schablon, fråga) är ett beslut, inte exekvering.
+
 ---
 id: stairs-as-a-tool-killinge-2026-10-30
 status: done

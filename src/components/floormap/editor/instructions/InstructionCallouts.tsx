@@ -11,6 +11,9 @@ import { useEditorUiStore } from '../state/uiStore';
 import { useStageShapes } from '../phaseState';
 import { useLeftInset, usePanelInset } from '@/lib/sidePanel';
 import { instructionsOf, layoutCallouts, SIZES } from './callouts';
+import type { FloorMapShape } from '../../types';
+import { getObjectDef } from '../objects/objectModel';
+import { shownObjectName } from '../objects/objectName';
 
 /** The plan's ink at a hairline's strength: the notes read as part of the sheet, not as UI. */
 const INK = 'rgba(26, 20, 10, 0.55)';
@@ -41,7 +44,14 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
   const left = useLeftInset();
   const right = usePanelInset();
 
-  const items = useMemo(() => (shown ? instructionsOf(shapes, planId) : []), [shown, shapes, planId]);
+  const items = useMemo(() => {
+    if (!shown) return [];
+    const labelOf = (s: FloorMapShape) =>
+      s.type === 'opening'
+        ? s.openingKind === 'window' ? t('floormap.instructions.window', 'Fönster') : t('floormap.instructions.door', 'Dörr')
+        : shownObjectName(s.name, getObjectDef(s), t);
+    return instructionsOf(shapes, planId, labelOf);
+  }, [shown, shapes, planId, t]);
   const layout = useMemo(() => {
     const frame = { x0: left + RAIL_PX, y0: EDGE_PX, x1: size.width - right - EDGE_PX, y1: size.height - BOTTOM_PX };
     return layoutCallouts(items, (p) => ({ x: p.x * view.zoom + view.panX, y: p.y * view.zoom + view.panY }), frame);
@@ -67,7 +77,7 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
                   <text x={p.dot.x} y={p.dot.y + 3.5} textAnchor="middle" fontSize={10} fill="var(--rf-ink)">{p.n}</text>
                 </>
               ) : (
-                <circle cx={p.dot.x} cy={p.dot.y} r={2.5} fill="var(--rf-ink)" />
+                <circle cx={p.dot.x} cy={p.dot.y} r={3.5} fill="var(--rf-ink)" stroke="#fff" strokeWidth={1.5} />
               )}
             </g>
           );
@@ -84,7 +94,7 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
             <li key={p.shapeId}>
               <button type="button" className="flex w-full gap-1.5 py-0.5 text-left hover:underline" onClick={() => useFloorMapStore.getState().setSelectedShapeIds([p.shapeId])} onDoubleClick={() => openDetails(p.shapeId)}>
                 <span className="tabular-nums text-gray-500">{p.n}</span>
-                <span className="whitespace-pre-wrap">{p.text}</span>
+                <span className="whitespace-pre-wrap">{p.label && <span className="text-gray-500">{p.label}: </span>}{p.text}</span>
               </button>
             </li>
           ))}
@@ -101,7 +111,8 @@ export function InstructionCallouts({ size }: { size: { width: number; height: n
             onDoubleClick={() => openDetails(p.shapeId)}
             data-testid="instruction-callout"
           >
-            {p.text}
+            {p.label && <span className="block text-[10px] uppercase tracking-wide text-gray-500" data-testid="instruction-callout-label">{p.label}</span>}
+            <span data-testid="instruction-callout-text">{p.text}</span>
           </button>
         ))
       )}

@@ -1568,6 +1568,8 @@
   },
   "floormap": {
     "instructions": {
+      "window": "Fenster",
+      "door": "Tür",
       "title": "Anweisungen",
       "boxHint": "Klick = markieren · Doppelklick = bearbeiten",
       "switch": "Anweisungen am Rand",
@@ -8763,7 +8765,7 @@
     "instruction": "Anweisung",
     "noInstruction": "keine",
     "instructionPlaceholder": "Für den Handwerker, z. B. \"Strom im Schrank für die Haube vorbereiten\"",
-    "instructionHint": "Erscheint am Rand der Zeichnung mit Ansicht → Anweisungen.",
+    "instructionHint": "Erscheint am Rand der Zeichnung mit Ansicht → Anweisungen und beim Handwerker.",
     "handleValue": "Griff {{style}}",
     "fromFloorShort": "{{mm}} über Boden",
     "planned": "geplant",

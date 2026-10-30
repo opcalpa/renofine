@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { Row } from './panelParts';
+import { updateRoomItemDetailForShape } from '../utils/roomItemLink';
 
 export function InstructionRow({ shape, open, onToggle }: { shape: FloorMapShape; open: boolean; onToggle: (id: string) => void }) {
   const { t } = useTranslation();
@@ -19,14 +20,16 @@ export function InstructionRow({ shape, open, onToggle }: { shape: FloorMapShape
     const next = value.trim();
     if (next === current.trim()) return;
     execute('shape.update', { id: shape.id, updates: { notes: next || undefined } });
+    // The object's post carries it to the room's list and the worker's view, in the worker's language.
+    void updateRoomItemDetailForShape(shape.id, 'notes', next || null).catch(() => undefined);
   };
 
   return (
     <Row
       id="object-instruction"
       label={t('objectDetails.instruction', 'Instruktion')}
-      value={current.trim() ? current.trim().split('\n')[0] : t('objectDetails.noInstruction', 'ingen')}
-      unset={!current.trim()}
+      value={value.trim() ? value.trim().split('\n')[0] : t('objectDetails.noInstruction', 'ingen')}
+      unset={!value.trim()}
       open={open}
       onToggle={onToggle}
     >
@@ -40,7 +43,7 @@ export function InstructionRow({ shape, open, onToggle }: { shape: FloorMapShape
         data-testid="object-instruction"
       />
       <p className="mt-1 text-xs text-gray-500">
-        {t('objectDetails.instructionHint', 'Syns i ritningens marginal med Visning → Instruktioner, med en streckad linje hit.')}
+        {t('objectDetails.instructionHint', 'Syns i ritningens marginal med Visning → Instruktioner, med en streckad linje hit, och hos hantverkaren.')}
       </p>
     </Row>
   );

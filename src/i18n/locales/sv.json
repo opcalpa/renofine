@@ -2151,6 +2151,8 @@
   },
   "floormap": {
     "instructions": {
+      "window": "Fönster",
+      "door": "Dörr",
       "title": "Instruktioner",
       "boxHint": "Klicka = markera det noten gäller · dubbelklick = ändra",
       "switch": "Instruktioner i marginalen",
@@ -9970,7 +9972,7 @@
     "instruction": "Instruktion",
     "noInstruction": "ingen",
     "instructionPlaceholder": "Till den som bygger, t.ex. \"Förbered el i skåpet för fläkten\"",
-    "instructionHint": "Syns i ritningens marginal med Visning → Instruktioner, med en streckad linje hit.",
+    "instructionHint": "Syns i ritningens marginal med Visning → Instruktioner, med en streckad linje hit, och hos hantverkaren.",
     "stairLength": "Längd",
     "stairWidth": "Bredd",
     "stairStorey": "Golv till golv",

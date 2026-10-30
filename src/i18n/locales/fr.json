@@ -1568,6 +1568,8 @@
   },
   "floormap": {
     "instructions": {
+      "window": "Fenêtre",
+      "door": "Porte",
       "title": "Instructions",
       "boxHint": "Clic = sélectionner · double-clic = modifier",
       "switch": "Instructions dans la marge",
@@ -8763,7 +8765,7 @@
     "instruction": "Instruction",
     "noInstruction": "aucune",
     "instructionPlaceholder": "Pour l'artisan, ex. \"Prévoir l'électricité dans le meuble pour la hotte\"",
-    "instructionHint": "Apparaît dans la marge du plan avec Affichage → Instructions.",
+    "instructionHint": "Apparaît dans la marge du plan avec Affichage → Instructions, et chez l'artisan.",
     "handleValue": "poignée {{style}}",
     "fromFloorShort": "{{mm}} du sol",
     "planned": "prévu",

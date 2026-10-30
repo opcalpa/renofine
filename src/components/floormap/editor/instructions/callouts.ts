@@ -14,6 +14,8 @@ import { shapeBounds } from '../geometry/bounds';
 export interface Instruction {
   shapeId: string;
   text: string;
+  /** What the note is about, over its text ("Underskåp"): a line that crosses another detail still says where it goes. */
+  label?: string;
   /** World point the dot sits on: the middle of what the note is about. */
   anchor: { x: number; y: number };
 }
@@ -22,7 +24,7 @@ export interface Instruction {
 export const MAX_FREE = 8;
 
 /** Every written instruction on the plan in view: an object's or an opening's own note. */
-export function instructionsOf(shapes: FloorMapShape[], planId: string | null): Instruction[] {
+export function instructionsOf(shapes: FloorMapShape[], planId: string | null, labelOf?: (s: FloorMapShape) => string | undefined): Instruction[] {
   const out: Instruction[] = [];
   for (const s of shapes) {
     const text = s.notes?.trim();
@@ -30,7 +32,7 @@ export function instructionsOf(shapes: FloorMapShape[], planId: string | null): 
     if (planId && s.planId && s.planId !== planId) continue;
     const b = shapeBounds(s);
     if (!b) continue;
-    out.push({ shapeId: s.id, text, anchor: { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 } });
+    out.push({ shapeId: s.id, text, label: labelOf?.(s), anchor: { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 } });
   }
   return out;
 }
@@ -45,6 +47,7 @@ export interface Frame {
 export interface Placed {
   shapeId: string;
   text: string;
+  label?: string;
   /** The dot, in screen px. */
   dot: { x: number; y: number };
   side: 'left' | 'right';
@@ -113,7 +116,7 @@ export function layoutCallouts(
     return {
       mode: 'numbered',
       placed: ordered.map(({ it, dot }, i) => ({
-        shapeId: it.shapeId, text: it.text, dot, side: 'right' as const,
+        shapeId: it.shapeId, text: it.text, label: it.label, dot, side: 'right' as const,
         x: frame.x1 - s.boxW, y: frame.y0, w: s.boxW, h: 0, n: i + 1,
       })),
     };
@@ -122,9 +125,9 @@ export function layoutCallouts(
   const placed: Placed[] = dots.map(({ it, dot }) => {
     const side = dot.x < mid ? 'left' : 'right';
     return {
-      shapeId: it.shapeId, text: it.text, dot, side,
+      shapeId: it.shapeId, text: it.text, label: it.label, dot, side,
       x: side === 'left' ? frame.x0 : frame.x1 - s.boxW,
-      y: 0, w: s.boxW, h: boxHeight(it.text, s),
+      y: 0, w: s.boxW, h: boxHeight(it.text, s) + (it.label ? s.lineH : 0),
     };
   });
   stack(placed.filter((p) => p.side === 'left'), frame, s.gap);
