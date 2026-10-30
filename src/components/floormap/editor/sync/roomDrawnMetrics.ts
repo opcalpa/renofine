@@ -12,6 +12,8 @@ import { roomsBesideWall } from '../geometry/wallSides';
 import { openingHeights, openingPlacement, wallFrame } from '../geometry/openingGeometry';
 import { pointInPolygon } from '../geometry/pointInPolygon';
 import { mmToWorld, worldToMm } from '../core/units';
+import { roomTypeOf } from '../../utils/roomType';
+import { roomRules } from '../../utils/roomRules';
 
 export interface RoomDrawnMetrics {
   /** The height most of the room's wall length has (mm), or null when no wall faces the room. */
@@ -75,7 +77,8 @@ export function roomDrawnMetrics(
     }
   }
   return {
-    ceilingHeightMm: wallHeightOfRoom(room, shapes, defaultHeightMm),
+    // Outdoors has no ceiling: a balcony's walls are its railing, 1 100 mm, never a ceiling height in the room list.
+    ceilingHeightMm: roomRules(roomTypeOf(room, shapes).type).area === 'outdoor' ? null : wallHeightOfRoom(room, shapes, defaultHeightMm),
     openingsAreaSqm: parseFloat((openingsMm2 / 1_000_000).toFixed(2)),
   };
 }

@@ -1636,7 +1636,9 @@
     "andMore": "+{{count}} more",
     "rooms": "Rooms",
     "drawnWalls": "Walls in the drawing",
-    "drawnWallsHint": "Changed in the drawing: double-click the wall."
+    "drawnWallsHint": "Changed in the drawing: double-click the wall.",
+    "wallAreaNet": "Wall area net",
+    "wallAreaNetHint": "The walls minus doors and windows. From the drawing when the room is drawn."
   },
   "spacePlanner": {
     "title": "Area",
@@ -10256,7 +10258,9 @@
     "bia": "Secondary area",
     "biaHint": "Storage outside the home, e.g. in the basement. Part of the floor area, not of the living area (SS 21054).",
     "overlap": "Rooms on top of each other, counted once",
-    "overlapHint": "Two rooms cover the same floor. The floor area counts it once. Click = show where. Review the drawing puts it right."
+    "overlapHint": "Two rooms cover the same floor. The floor area counts it once. Click = show where. Review the drawing puts it right.",
+    "sourceDrawn": "drawn on the plan",
+    "sourceHint": "The plan has rooms from several drawings. The floor area above counts them all; each drawing's own part is here."
   },
   "legendDock": {
     "floor": "Floor",
@@ -10844,7 +10848,11 @@
     "plumbing": "Plumbing, estimated",
     "pointMath": "{{points}} points × {{hours}} h × {{rate}} = {{hoursTotal}} h",
     "pointHelp": "Counted from the points standing in the room, not in the total above. Hours per point and hourly rate are set under Profile.",
-    "cornice": "Cornice"
+    "cornice": "Cornice",
+    "bandTo": "up to {{h}} mm",
+    "bandToRange": "up to {{low}}–{{high}} mm",
+    "paintAboveBand": "on the wall above the {{band}}",
+    "paintWalls": "on the walls, not the ceiling"
   },
   "ataApprovalPage": {
     "invalidTitle": "The link is invalid",

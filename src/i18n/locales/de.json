@@ -1556,7 +1556,9 @@
     "bia": "Nebenfläche",
     "biaHint": "Abstellraum außerhalb der Wohnung, z. B. im Keller. Teil der Bodenfläche, nicht der Wohnfläche.",
     "overlap": "Räume übereinander, einmal gezählt",
-    "overlapHint": "Zwei Räume decken denselben Boden ab. Die Bodenfläche zählt ihn einmal."
+    "overlapHint": "Zwei Räume decken denselben Boden ab. Die Bodenfläche zählt ihn einmal.",
+    "sourceDrawn": "im Plan gezeichnet",
+    "sourceHint": "Der Plan hat Räume aus mehreren Zeichnungen. Die Bodenfläche oben zählt alle; hier steht der Anteil jeder Zeichnung."
   },
   "legendDock": {
     "floor": "Boden",
@@ -4375,7 +4377,9 @@
     "purchasesColumn": "Einkäufe",
     "andMore": "+{{count}} weitere",
     "drawnWalls": "Wände in der Zeichnung",
-    "drawnWallsHint": "Wird in der Zeichnung geändert: Wand doppelklicken."
+    "drawnWallsHint": "Wird in der Zeichnung geändert: Wand doppelklicken.",
+    "wallAreaNet": "Wandfläche netto",
+    "wallAreaNetHint": "Wände abzüglich Türen und Fenster. Aus der Zeichnung, wenn der Raum gezeichnet ist."
   },
   "saveTemplateDialog": {
     "bathroom": "Badezimmer",
@@ -9258,5 +9262,11 @@
     "panelHint": "klicken zum Lesen und Antworten",
     "kindAta": "Zusatzarbeit (Nachtrag) zusätzlich zum Angebot",
     "kindQuote": "Angebot wartet auf Ihre Antwort"
+  },
+  "articles": {
+    "bandTo": "bis {{h}} mm",
+    "bandToRange": "bis {{low}}–{{high}} mm",
+    "paintAboveBand": "an der Wand über {{band}}",
+    "paintWalls": "an den Wänden, nicht an der Decke"
   }
 }

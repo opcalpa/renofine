@@ -26,6 +26,8 @@ export interface ArticleWant {
   name: string;
   quantity: number;
   unit: PriceUnit;
+  /** What the quantity covers, said after the name ("till 2 050 mm", "väggen ovanför kaklet"); never in the price list's title. */
+  detail?: { key: string; fallback: string; vars?: Record<string, string | number>; band?: { key: string; fallback: string } };
 }
 
 type BandMaterial = NonNullable<WallSideFinish['lower']>['material'];
@@ -40,10 +42,19 @@ const BAND_WORK: Partial<Record<BandMaterial, { key: string; nameKey: string; na
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
+const mm = (v: number) => Math.round(v).toLocaleString('sv-SE');
+
+/** "till 2 050 mm", or "till 1 200–2 050 mm" when the room's bands stop at different heights. */
+function bandHeight(lowMm: number, highMm: number): ArticleWant['detail'] {
+  return Math.round(lowMm) === Math.round(highMm)
+    ? { key: 'articles.bandTo', fallback: 'till {{h}} mm', vars: { h: mm(highMm) } }
+    : { key: 'articles.bandToRange', fallback: 'till {{low}}–{{high}} mm', vars: { low: mm(lowMm), high: mm(highMm) } };
+}
+
 export function roomArticleWants(takeoff: RoomTakeoff, shapes: FloorMapShape[], kitchen: WorktopTakeoff | null): ArticleWant[] {
   const walls = new Map(shapes.filter((s) => s.type === 'wall').map((w) => [w.id, w]));
   let paint = 0;
-  const bands = new Map<string, { nameKey: string; name: string; sqm: number }>();
+  const bands = new Map<string, { nameKey: string; name: string; sqm: number; lowMm: number; highMm: number }>();
   for (const face of takeoff.faces) {
     const wall = walls.get(face.wallId);
     const lower = wall ? sideFinish(wall, face.side, takeoff.roomId)?.lower : undefined;
@@ -52,15 +63,28 @@ export function roomArticleWants(takeoff: RoomTakeoff, shapes: FloorMapShape[], 
     paint += face.netSqm - bandSqm;
     const work = lower ? BAND_WORK[lower.material] : undefined;
     if (!work || bandSqm <= 0) continue;
-    const row = bands.get(work.key) ?? { nameKey: work.nameKey, name: work.name, sqm: 0 };
+    const row = bands.get(work.key) ?? { nameKey: work.nameKey, name: work.name, sqm: 0, lowMm: Infinity, highMm: 0 };
     row.sqm += bandSqm;
+    row.lowMm = Math.min(row.lowMm, lower!.heightMM);
+    row.highMm = Math.max(row.highMm, lower!.heightMM);
     bands.set(work.key, row);
   }
 
   const lines: ArticleWant[] = [
     { kind: 'work', key: 'floor_sqm', nameKey: 'articles.floor', name: 'Golv', quantity: takeoff.floorSqm, unit: 'm2' },
-    ...[...bands].map(([key, b]) => ({ kind: 'work' as const, key, nameKey: b.nameKey, name: b.name, quantity: round2(b.sqm), unit: 'm2' as const })),
-    { kind: 'work', key: 'paint_sqm', nameKey: 'articles.paint', name: 'Målning', quantity: round2(paint), unit: 'm2' },
+    ...[...bands].map(([key, b]) => ({ kind: 'work' as const, key, nameKey: b.nameKey, name: b.name, quantity: round2(b.sqm), unit: 'm2' as const, detail: bandHeight(b.lowMm, b.highMm) })),
+    {
+      kind: 'work',
+      key: 'paint_sqm',
+      nameKey: 'articles.paint',
+      name: 'Målning',
+      quantity: round2(paint),
+      unit: 'm2',
+      // Only the walls: the ceiling is never in this line, and above a band it is what the band leaves (F804).
+      detail: bands.size
+        ? { key: 'articles.paintAboveBand', fallback: 'på väggen ovanför {{band}}', band: { key: [...bands.values()][0].nameKey, fallback: [...bands.values()][0].name } }
+        : { key: 'articles.paintWalls', fallback: 'på väggarna, inte taket' },
+    },
     {
       kind: 'work',
       key: 'skirting_m',

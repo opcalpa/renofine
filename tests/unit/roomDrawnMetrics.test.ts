@@ -77,3 +77,9 @@ test('area and perimeter of the polygon', () => {
   const pts = (bath.coordinates as { points: { x: number; y: number }[] }).points;
   assert.deepEqual(roomPolygonMetrics(pts), { areaSqM: 12, perimeterMm: 14000 });
 });
+
+test('a balcony has no ceiling: its railing height never becomes the room list\'s ceiling', () => {
+  const balcony = { ...room('balcony', 0, 0, 4000, 3000), name: 'Balkong' } as FloorMapShape;
+  const rail = [wall('r1', 0, 0, 4000, 0, 1100), wall('r2', 0, 0, 0, 3000, 1100), wall('r3', 0, 3000, 4000, 3000, 1100), balcony];
+  assert.equal(roomDrawnMetrics(balcony, rail, 2400).ceilingHeightMm, null);
+});

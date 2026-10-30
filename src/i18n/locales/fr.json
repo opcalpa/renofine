@@ -1556,7 +1556,9 @@
     "bia": "Surface annexe",
     "biaHint": "Rangement hors du logement, p. ex. à la cave. Compté dans la surface au sol, pas dans la surface habitable.",
     "overlap": "Pièces superposées, comptées une fois",
-    "overlapHint": "Deux pièces couvrent le même sol. La surface le compte une seule fois."
+    "overlapHint": "Deux pièces couvrent le même sol. La surface le compte une seule fois.",
+    "sourceDrawn": "dessiné sur le plan",
+    "sourceHint": "Le plan a des pièces de plusieurs dessins. La surface ci-dessus les compte toutes ; ici, la part de chaque dessin."
   },
   "legendDock": {
     "floor": "Sol",
@@ -4375,7 +4377,9 @@
     "purchasesColumn": "Achats",
     "andMore": "+{{count}} de plus",
     "drawnWalls": "Murs du plan",
-    "drawnWallsHint": "Se modifie dans le plan : double-cliquez sur le mur."
+    "drawnWallsHint": "Se modifie dans le plan : double-cliquez sur le mur.",
+    "wallAreaNet": "Surface murale nette",
+    "wallAreaNetHint": "Les murs moins portes et fenêtres. Depuis le plan quand la pièce est dessinée."
   },
   "saveTemplateDialog": {
     "bathroom": "Salle de bain",
@@ -9258,5 +9262,11 @@
     "panelHint": "cliquez pour lire et répondre",
     "kindAta": "Travaux supplémentaires (avenant) en plus du devis",
     "kindQuote": "Devis en attente de votre réponse"
+  },
+  "articles": {
+    "bandTo": "jusqu’à {{h}} mm",
+    "bandToRange": "jusqu’à {{low}}–{{high}} mm",
+    "paintAboveBand": "sur le mur au-dessus de {{band}}",
+    "paintWalls": "sur les murs, pas le plafond"
   }
 }

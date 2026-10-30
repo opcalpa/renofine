@@ -41,6 +41,34 @@ export interface PlanAreas {
   biaRooms: number;
   /** Floor two rooms both cover: taken off the floor area once, so it is not counted twice. */
   overlapM2: number;
+  /**
+   * The floor per drawing it came from, when the plan's rooms come from more than one (an import laid
+   * beside rooms already drawn): the legend says each, so the import's own area can be checked. Empty otherwise.
+   */
+  floorBySource: FloorSource[];
+}
+
+export interface FloorSource {
+  /** The import's id; null for the rooms drawn by hand. */
+  importId: string | null;
+  /** The file's name, when the import kept it. */
+  name: string | null;
+  floorM2: number;
+}
+
+/** The indoor rooms' floor grouped by the import they came from; [] when they all share one source. */
+function floorSources(rooms: FloorMapShape[]): FloorSource[] {
+  const bySource = new Map<string | null, FloorSource>();
+  for (const r of rooms) {
+    const id = typeof r.metadata?.importId === 'string' ? r.metadata.importId : null;
+    const src = bySource.get(id) ?? { importId: id, name: null, floorM2: 0 };
+    if (!src.name && typeof r.metadata?.importName === 'string') src.name = r.metadata.importName;
+    src.floorM2 += r.area ?? 0;
+    bySource.set(id, src);
+  }
+  if (bySource.size < 2) return [];
+  // Hand-drawn first, then the imports in the order they came.
+  return [...bySource.values()].sort((a, b) => (a.importId === null ? -1 : b.importId === null ? 1 : a.importId.localeCompare(b.importId)));
 }
 
 export function planAreas(shapes: FloorMapShape[], planId: string | null): PlanAreas {
@@ -89,6 +117,7 @@ export function planAreas(shapes: FloorMapShape[], planId: string | null): PlanA
     biaM2,
     biaRooms: bia.length,
     overlapM2,
+    floorBySource: floorSources(rooms),
   };
 }
 

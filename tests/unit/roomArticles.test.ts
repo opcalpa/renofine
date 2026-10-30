@@ -92,3 +92,15 @@ test('el and VVS per point need an hourly rate; then points × hours × rate', (
   assert.deepEqual(pointWork('electrical', 12, 1, 650), { trade: 'electrical', points: 12, hoursPerPoint: 1, hours: 12, hourlyRate: 650, totalExVat: 7800 });
   assert.equal(pointWork('plumbing', 3, 3, 700)?.totalExVat, 6300);
 });
+
+test('F804: the tile line says how high it goes, and paint says it is the wall above, never the ceiling', () => {
+  const shapes = [wall('w1', { front: { lower: { material: 'tile', heightMM: 2050 } } }), wall('w2', { front: { lower: { material: 'tile', heightMM: 1200 } } })];
+  const by = Object.fromEntries(roomArticleWants(takeoff([face('w1', 10), face('w2', 5)]), shapes, null).map((l) => [l.key, l]));
+  assert.equal(by.tile_sqm.detail?.key, 'articles.bandToRange');
+  // Grouped the Swedish way, with a no-break space.
+  assert.deepEqual(by.tile_sqm.detail?.vars, { low: '1\u00a0200', high: '2\u00a0050' });
+  assert.equal(by.paint_sqm.detail?.key, 'articles.paintAboveBand');
+  assert.equal(by.paint_sqm.detail?.band?.key, 'articles.tile');
+  const plain = Object.fromEntries(roomArticleWants(takeoff([face('w2', 5)]), [wall('w2')], null).map((l) => [l.key, l]));
+  assert.equal(plain.paint_sqm.detail?.key, 'articles.paintWalls');
+});

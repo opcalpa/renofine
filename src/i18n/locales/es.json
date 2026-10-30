@@ -1556,7 +1556,9 @@
     "bia": "Superficie auxiliar",
     "biaHint": "Trastero fuera de la vivienda, p. ej. en el sótano. Cuenta en la superficie de suelo, no en la útil.",
     "overlap": "Habitaciones superpuestas, contadas una vez",
-    "overlapHint": "Dos habitaciones cubren el mismo suelo. La superficie lo cuenta una vez."
+    "overlapHint": "Dos habitaciones cubren el mismo suelo. La superficie lo cuenta una vez.",
+    "sourceDrawn": "dibujado en el plano",
+    "sourceHint": "El plano tiene habitaciones de varios dibujos. La superficie de arriba las cuenta todas; aquí está la parte de cada dibujo."
   },
   "legendDock": {
     "floor": "Suelo",
@@ -4375,7 +4377,9 @@
     "purchasesColumn": "Compras",
     "andMore": "+{{count}} más",
     "drawnWalls": "Paredes en el plano",
-    "drawnWallsHint": "Se cambia en el plano: haz doble clic en la pared."
+    "drawnWallsHint": "Se cambia en el plano: haz doble clic en la pared.",
+    "wallAreaNet": "Superficie de pared neta",
+    "wallAreaNetHint": "Las paredes menos puertas y ventanas. Del plano cuando la habitación está dibujada."
   },
   "saveTemplateDialog": {
     "bathroom": "Baño",
@@ -9258,5 +9262,11 @@
     "panelHint": "haz clic para leer y responder",
     "kindAta": "Trabajo adicional (orden de cambio) además del presupuesto",
     "kindQuote": "Presupuesto esperando tu respuesta"
+  },
+  "articles": {
+    "bandTo": "hasta {{h}} mm",
+    "bandToRange": "hasta {{low}}–{{high}} mm",
+    "paintAboveBand": "en la pared sobre {{band}}",
+    "paintWalls": "en las paredes, no el techo"
   }
 }

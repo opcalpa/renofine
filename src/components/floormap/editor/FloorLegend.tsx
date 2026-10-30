@@ -97,6 +97,21 @@ export function useFloorLegend(): ReactNode {
                 <span className="text-gray-500">{t('planAreas.floor', 'Golvyta')}</span>
                 <span className="text-gray-900" data-testid="plan-areas-floor">{m2(areas.floorM2)}</span>
               </span>
+              {areas.floorBySource.map((src) => (
+                <span
+                  key={src.importId ?? 'drawn'}
+                  className="flex justify-between gap-4 pl-2 text-[11px]"
+                  title={t('planAreas.sourceHint', 'Planen har rum från flera ritningar. Golvytan ovan räknar alla; här står varje ritnings egen del.')}
+                  data-testid={`plan-areas-source-${src.importId ?? 'drawn'}`}
+                >
+                  <span className="min-w-0 truncate text-gray-500">
+                    {src.importId === null
+                      ? t('planAreas.sourceDrawn', 'ritat i planen')
+                      : src.name?.replace(/\.(pdf|png|jpe?g|webp|heic|heif|gif)$/i, '') ?? t('floormap.imports.unnamed', 'ritningen')}
+                  </span>
+                  <span className="text-gray-700">{m2(src.floorM2)}</span>
+                </span>
+              ))}
               {areas.overlapM2 > 0 && (
                 <button
                   type="button"

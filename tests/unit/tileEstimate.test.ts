@@ -23,3 +23,9 @@ test('no band drawn: both take the whole net wall, as before', () => {
   assert.equal(workAreaFn('tiling')(r), 23);
   assert.equal(workAreaFn('painting')(r), 23);
 });
+
+test('F802: a drawn room takes its net wall from the drawing, not perimeter × ceiling', () => {
+  const r = room({ wall_net_sqm: 14 });
+  assert.equal(workAreaFn('painting')(r), 14);
+  assert.equal(workAreaFn('tiling')(r), 14);
+});

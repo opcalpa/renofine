@@ -211,9 +211,18 @@ export function nonPaintableAreaSqm(dimensions: RecipeRoom["dimensions"]): numbe
 
 /** Wall area minus doors, windows and anything else not painted or tiled. */
 export function computeNetWallAreaSqm(room: RecipeRoom): number | null {
+  // The planner measured it wall by wall, less openings and what stands against the wall (F802).
+  const drawn = drawnNetWallSqm(room);
+  if (drawn !== null) return drawn;
   const gross = computeWallAreaSqm(room);
   if (gross === null) return null;
   return Math.max(0, gross - nonPaintableAreaSqm(room.dimensions));
+}
+
+/** The net wall the planner measured (`takeoff.wall_net_sqm`), or null when the room was never drawn. */
+function drawnNetWallSqm(room: RecipeRoom): number | null {
+  const takeoff = room.dimensions?.takeoff as { wall_net_sqm?: unknown } | undefined;
+  return typeof takeoff?.wall_net_sqm === "number" && takeoff.wall_net_sqm > 0 ? takeoff.wall_net_sqm : null;
 }
 
 /** The tiled wall the planner measured (`takeoff.tile_sqm`, F702), or null when the room has no tile band drawn. */

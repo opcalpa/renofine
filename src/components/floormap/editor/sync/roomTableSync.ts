@@ -175,6 +175,9 @@ export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[
   const existing = (row?.dimensions ?? {}) as Record<string, unknown>;
   const previouslyDrawn = typeof existing.drawn_ceiling_mm === 'number' ? existing.drawn_ceiling_mm : undefined;
   const ceiling = ceilingToWrite(metrics.ceilingHeightMm, row?.ceiling_height_mm ?? null, previouslyDrawn);
+  // A room that became outdoors (a balcony) takes back the height the walls once wrote: its railing is no ceiling.
+  const dropCeiling = metrics.ceilingHeightMm === null && previouslyDrawn !== undefined && row?.ceiling_height_mm === previouslyDrawn;
+  if (metrics.ceilingHeightMm === null) delete existing.drawn_ceiling_mm;
   const { error } = await supabase
     .from('rooms')
     .update({
@@ -189,7 +192,7 @@ export async function updateRoomRow(shape: FloorMapShape, shapes: FloorMapShape[
         // this while the room is drawn (roomCeiling, beslut 27 okt § 9c).
         ...(metrics.ceilingHeightMm !== null ? { drawn_ceiling_mm: metrics.ceilingHeightMm } : {}),
       },
-      ...(ceiling !== null ? { ceiling_height_mm: ceiling } : {}),
+      ...(ceiling !== null ? { ceiling_height_mm: ceiling } : dropCeiling ? { ceiling_height_mm: null } : {}),
       room_type: metrics.roomType,
       floor_plan_position: { points: metrics.points },
     })

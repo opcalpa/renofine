@@ -54,6 +54,13 @@ export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticl
 
   const unitText = (unit: PriceUnit) => (unit === 'm2' ? 'm²' : unit === 'st' ? t('takeoff.pcs', 'st') : unit);
   const nameOf = (w: ArticleWant) => t(w.nameKey, w.name);
+  // The row says what the quantity covers; the price list keeps the plain name.
+  const titleOf = (w: ArticleWant) => {
+    if (!w.detail) return nameOf(w);
+    const { key, fallback, vars, band } = w.detail;
+    const words = t(key, fallback, { ...vars, ...(band ? { band: t(band.key, band.fallback).toLocaleLowerCase() } : {}) });
+    return `${nameOf(w)} ${words}`;
+  };
 
   if (wants.length === 0 || (user && loading)) return null;
 
@@ -64,7 +71,7 @@ export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticl
         <ul className="space-y-1 text-[12px]">
           {wants.map((w) => (
             <li key={`${w.kind}:${w.key}`} className="flex items-baseline justify-between gap-3" data-testid={`room-article-${w.kind}-${w.key}`}>
-              <span className="text-gray-700">{nameOf(w)}</span>
+              <span className="text-gray-700">{titleOf(w)}</span>
               <span className="tabular-nums text-gray-900">{`${num(w.quantity)} ${unitText(w.unit)}`}</span>
             </li>
           ))}
@@ -116,7 +123,7 @@ export function RoomArticles({ takeoff, kitchen, shapes, projectId }: RoomArticl
         {lines.map((l) => (
           <ArticleRow
             key={`${l.kind}:${l.key}`}
-            title={nameOf(l)}
+            title={titleOf(l)}
             line={l.line}
             unitText={unitText(l.unit)}
             onCommit={(text) => commit(l, text)}
@@ -181,7 +188,7 @@ function ArticleRow({ title, line, unitText, onCommit }: { title: string; line: 
   return (
     <li className="flex items-center gap-3" data-testid={`room-article-${line.kind}-${line.key}`}>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-gray-700">{title}</div>
+        <div className="text-gray-700 leading-snug">{title}</div>
         <div className="truncate text-[11px] tabular-nums text-gray-500">
           {`${num(line.quantity)} ${unitText}`}
           {line.unitPriceExVat !== null && line.totalExVat !== null && ` × ${kr(line.unitPriceExVat)} = ${kr(line.totalExVat)}`}

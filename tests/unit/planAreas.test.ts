@@ -60,3 +60,18 @@ test('a garage, a boiler room and an attic are biarea by their name; a vindsrum 
   assert.equal(a.biaM2, 32);
   assert.equal(a.boaM2, 22);
 });
+
+test('rooms from an import beside rooms drawn by hand: the legend can say each drawing\'s own floor', () => {
+  const areas = planAreas([
+    room('Kök', 20),
+    room('Hall', 9.8),
+    room('Sovrum', 30, { importId: 'imp-1', importName: 'Killinge Entreplan.png' }),
+    room('Bad', 15, { importId: 'imp-1' }),
+  ], null);
+  assert.equal(areas.floorM2, 74.8);
+  assert.deepEqual(areas.floorBySource, [
+    { importId: null, name: null, floorM2: 29.8 },
+    { importId: 'imp-1', name: 'Killinge Entreplan.png', floorM2: 45 },
+  ]);
+  assert.deepEqual(planAreas([room('Kök', 20), room('Hall', 9.8)], null).floorBySource, []);
+});

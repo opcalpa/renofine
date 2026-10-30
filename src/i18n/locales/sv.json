@@ -1636,7 +1636,9 @@
     "andMore": "+{{count}} till",
     "rooms": "Rum",
     "drawnWalls": "Väggarna i ritningen",
-    "drawnWallsHint": "Ändras i ritningen: dubbelklicka på väggen."
+    "drawnWallsHint": "Ändras i ritningen: dubbelklicka på väggen.",
+    "wallAreaNet": "Väggyta netto",
+    "wallAreaNetHint": "Väggarna minus dörrar och fönster. Ur ritningen när rummet är ritat."
   },
   "profile": {
     "title": "Profilinställningar",
@@ -10256,7 +10258,9 @@
     "bia": "Biarea",
     "biaHint": "Förråd utanför bostaden, till exempel i källaren. Ingår i golvytan men inte i boarean (SS 21054).",
     "overlap": "Rum ligger på varandra, räknat en gång",
-    "overlapHint": "Två rum täcker samma golv. Golvytan räknar det en gång. Klicka = visa var. Se över ritningen rättar det."
+    "overlapHint": "Två rum täcker samma golv. Golvytan räknar det en gång. Klicka = visa var. Se över ritningen rättar det.",
+    "sourceDrawn": "ritat i planen",
+    "sourceHint": "Planen har rum från flera ritningar. Golvytan ovan räknar alla; här står varje ritnings egen del."
   },
   "legendDock": {
     "floor": "Golv",
@@ -10844,7 +10848,11 @@
     "plumbing": "VVS, uppskattat",
     "pointMath": "{{points}} punkter × {{hours}} h × {{rate}} = {{hoursTotal}} h",
     "pointHelp": "Räknat på de punkter som står i rummet, inte med i summan ovan. Timmar per punkt och timpris ändrar du under Profil.",
-    "cornice": "Taklist"
+    "cornice": "Taklist",
+    "bandTo": "till {{h}} mm",
+    "bandToRange": "till {{low}}–{{high}} mm",
+    "paintAboveBand": "på väggen ovanför {{band}}",
+    "paintWalls": "på väggarna, inte taket"
   },
   "ataApprovalPage": {
     "invalidTitle": "Länken är ogiltig",

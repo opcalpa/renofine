@@ -25,6 +25,7 @@ import type { Room } from "@/components/floormap/room-details/types";
 import {
   computeFloorAreaSqm,
   computeWallAreaSqm,
+  computeNetWallAreaSqm,
   nonPaintableAreaSqm,
   parseEstimationSettings,
   type RecipeEstimationSettings,
@@ -506,7 +507,7 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange }: Pl
   }, [rooms]);
 
   const totalWallArea = useMemo(() => {
-    return rooms.reduce((sum, r) => sum + (computeWallAreaSqm(r) || 0), 0);
+    return rooms.reduce((sum, r) => sum + (computeNetWallAreaSqm(r) || 0), 0);
   }, [rooms]);
 
   const roomsWithDimensions = useMemo(() => {
@@ -535,7 +536,7 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange }: Pl
             </span>
             {show.wallArea && totalWallArea > 0 && (
               <span>
-                {t("rooms.wallArea")}: <strong>{ms.fmtAreaSqm(totalWallArea)}</strong>
+                {t("rooms.wallAreaNet", "Väggyta netto")}: <strong>{ms.fmtAreaSqm(totalWallArea)}</strong>
               </span>
             )}
             <span className="text-muted-foreground/60">
@@ -561,7 +562,7 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange }: Pl
                   {show.depth && <th className="px-3 py-2.5 text-right kicker whitespace-nowrap">{t("rooms.depth")}</th>}
                   {show.ceilingHeight && <th className="px-3 py-2.5 text-right kicker whitespace-nowrap hidden sm:table-cell">{t("rooms.ceilingHeight")}</th>}
                   <th className="px-3 py-2.5 text-right kicker whitespace-nowrap">{t("rooms.area")}</th>
-                  {show.wallArea && <th className="px-3 py-2.5 text-right kicker whitespace-nowrap hidden sm:table-cell">{t("rooms.wallArea")}</th>}
+                  {show.wallArea && <th className="px-3 py-2.5 text-right kicker whitespace-nowrap hidden sm:table-cell" title={t("rooms.wallAreaNetHint", "Väggarna minus dörrar och fönster. Ur ritningen när rummet är ritat.")}>{t("rooms.wallAreaNet", "Väggyta netto")}</th>}
                   {show.paintEstimate && (
                     <th className="px-3 py-2.5 text-right kicker whitespace-nowrap w-[100px]">
                       <div className="flex items-center justify-end gap-1">
@@ -596,7 +597,7 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange }: Pl
               <tbody>
                 {rooms.map((room) => {
                   const area = computeFloorAreaSqm(room);
-                  const wallArea = computeWallAreaSqm(room);
+                  const wallArea = computeNetWallAreaSqm(room);
                   const paintLiters = computePaintLiters(room, estimationSettings);
 
                   return (
