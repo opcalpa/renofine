@@ -83,7 +83,7 @@ ad03bc70 3D (linjerna följer kameran). Kvar: rummets och väggsidans egna instr
 filter per blad, Visning-reglaget går bara att nå från planen.
 Kvarstående byggt f6f90ed1: Instruktion i Rumsdetaljer och Väggdetaljer (rummets namn / Vägg i rutan), bladens dolda
 kategorier döljer noterna, knappen Instruktioner i 3D-raden och väggvyns topprad, hantverkaren får Rummet/Vägg överst i
-listan (get-worker-data DEPLOYAD). Kvar: rummets/väggens noter i 3D och väggvyn, översättning av fri text (worker-freetext-translation).
+listan (get-worker-data DEPLOYAD). Rest ✅ 949f5a6c rummets/väggens noter i 3D och väggvyn, dubbelklick öppnar rätt panel. Kvar: översättning av fri text (worker-freetext-translation).
 
 ---
 id: stairs-as-a-tool-killinge-2026-10-30
