@@ -19,6 +19,7 @@ import { DEFAULT_COST_CENTERS } from "@/lib/costCenters";
 import { parseLocalDate, formatLocalDate } from "@/lib/dateUtils";
 import { useToast } from "@/hooks/use-toast";
 import { ChecklistsSection } from "../ChecklistsSection";
+import { TaskRoomOnPlan } from "../TaskRoomOnPlan";
 import { type Task, type TaskRoom, taskRoomIdList } from "../types";
 
 interface OverviewTabProps {
@@ -243,6 +244,10 @@ export function OverviewTab({
       {tips.length > 0 && <TipList tips={tips} onDismiss={dismissTip} maxTips={1} compact />}
 
       {descriptionSection}
+
+      {taskRoomIdList(task).map((roomId) => (
+        <TaskRoomOnPlan key={roomId} roomId={roomId} />
+      ))}
 
       {showField("checklists", (task.checklists || []).length > 0) && (
         <ChecklistsSection task={task} patch={patch} projectId={projectId} />

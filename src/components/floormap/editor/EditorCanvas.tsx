@@ -353,6 +353,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
         .from('floor_map_shapes')
         .select('plan_id')
         .eq('room_id', pendingFocusRoomId)
+        // Rows from before plans existed have no plan and would end the search here.
+        .not('plan_id', 'is', null)
         .limit(1)
         .maybeSingle();
       const fresh = useFloorMapStore.getState();
