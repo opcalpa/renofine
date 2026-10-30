@@ -2184,7 +2184,14 @@
       "windowCount_other": "{{count}} fenêtres"
     },
     "phoneView": "Faites glisser pour déplacer, pincez pour zoomer, touchez un élément pour les détails. Le dessin se fait sur un ordinateur.",
-    "planCreatedDescription": "« {{name}} » est ouvert. Vous dessinez maintenant dedans."
+    "planCreatedDescription": "« {{name}} » est ouvert. Vous dessinez maintenant dedans.",
+    "mergeRooms": {
+      "keep": "Garder le mur",
+      "keepHint": "Il reste comme cloison, comme une paroi de douche, mais le sol devient une seule pièce.",
+      "remove": "Supprimer le mur entre",
+      "removeHint": "Le mur est retiré du plan. Annuler le remet.",
+      "contextKeep": "Fusionner les pièces, garder le mur"
+    }
   },
   "heating": {
     "convector": "Convecteur",
@@ -4379,7 +4386,10 @@
     "drawnWalls": "Murs du plan",
     "drawnWallsHint": "Se modifie dans le plan : double-cliquez sur le mur.",
     "wallAreaNet": "Surface murale nette",
-    "wallAreaNetHint": "Les murs moins portes et fenêtres. Depuis le plan quand la pièce est dessinée."
+    "wallAreaNetHint": "Les murs moins portes et fenêtres. Depuis le plan quand la pièce est dessinée.",
+    "taskUnlinked": "{{title}} n’appartient plus à la pièce. La tâche reste.",
+    "failedToUnlinkTask": "Impossible de détacher la tâche",
+    "unlinkTaskHint": "Détacher la tâche de la pièce (la tâche reste)"
   },
   "saveTemplateDialog": {
     "bathroom": "Salle de bain",

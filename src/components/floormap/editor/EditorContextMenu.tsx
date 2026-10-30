@@ -250,11 +250,24 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                 : t('contextMenu.selection', 'Markering')
               : t('contextMenu.selectionCount', '{{count}} markerade', { count: selected.length })}
           </p>
-          {merge && (
+          {merge && merge.onlyBoundaries && (
             <button className={ITEM_CLASS} data-testid="context-merge-rooms" onClick={run(() => mergeRooms(selected, merge, t))}>
               <Combine className="h-4 w-4" />
               {mergeLabel(merge, t)}
             </button>
+          )}
+          {/* A real wall between them: keep it as a partition (built, like a shower wall) or take it away. */}
+          {merge && !merge.onlyBoundaries && (
+            <>
+              <button className={ITEM_CLASS} data-testid="context-merge-rooms-keep" onClick={run(() => mergeRooms(selected, merge, t, true))}>
+                <Combine className="h-4 w-4" />
+                {t('floormap.mergeRooms.contextKeep', 'Slå ihop rummen, behåll väggen')}
+              </button>
+              <button className={ITEM_CLASS} data-testid="context-merge-rooms" onClick={run(() => mergeRooms(selected, merge, t))}>
+                <Combine className="h-4 w-4" />
+                {mergeLabel(merge, t)}
+              </button>
+            </>
           )}
           {chain && (
             <button className={ITEM_CLASS} data-testid="context-select-wall-chain" onClick={run(() => selectChain(chain))}>

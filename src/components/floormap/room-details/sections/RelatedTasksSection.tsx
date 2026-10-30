@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Link, Loader2, Check } from "lucide-react";
+import { Plus, Link, Loader2, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { TaskEditDialog } from "@/components/project/TaskEditDialog";
 
@@ -159,6 +159,42 @@ export function RelatedTasksSection({ roomId, projectId }: RelatedTasksSectionPr
     }
   };
 
+  // The opposite of linking (task-room-unlink-saknas): the task stays, only its tie to this room goes. Ångra puts it back.
+  const handleUnlinkTask = async (taskId: string, title: string) => {
+    const { data: task, error: readError } = await supabase.from("tasks").select("room_id, room_ids").eq("id", taskId).single();
+    if (readError || !task) {
+      console.error("Error reading task:", readError);
+      toast.error(t("rooms.failedToUnlinkTask", "Kunde inte koppla loss arbetet"));
+      return;
+    }
+    const before = { room_id: task.room_id, room_ids: task.room_ids as string[] | null };
+    const ids = (before.room_ids ?? (before.room_id ? [before.room_id] : [])).filter((id) => id !== roomId);
+    const { error } = await supabase
+      .from("tasks")
+      .update({ room_ids: ids, room_id: before.room_id === roomId ? ids[0] ?? null : before.room_id })
+      .eq("id", taskId);
+    if (error) {
+      console.error("Error unlinking task:", error);
+      toast.error(t("rooms.failedToUnlinkTask", "Kunde inte koppla loss arbetet"));
+      return;
+    }
+    fetchTasks();
+    toast.success(t("rooms.taskUnlinked", "{{title}} hör inte längre till rummet. Arbetet finns kvar.", { title }), {
+      action: {
+        label: t("common.undo", "Ångra"),
+        onClick: async () => {
+          const { error: undoError } = await supabase.from("tasks").update(before).eq("id", taskId);
+          if (undoError) {
+            console.error("Error relinking task:", undoError);
+            toast.error(t("rooms.failedToLinkTask", "Could not link task"));
+            return;
+          }
+          fetchTasks();
+        },
+      },
+    });
+  };
+
   const handleCreateTask = async () => {
     if (!taskTitle.trim()) {
       toast.error(t("rooms.taskTitleRequired", "Task title is required"));
@@ -286,7 +322,20 @@ export function RelatedTasksSection({ roomId, projectId }: RelatedTasksSectionPr
                 <Badge variant="outline" className={`text-[10px] shrink-0 ${getStatusColor(task.status)}`}>
                   {t(`statuses.${statusKey(task.status)}`)}
                 </Badge>
-                <span className="truncate font-medium">{task.title}</span>
+                <span className="min-w-0 flex-1 truncate font-medium">{task.title}</span>
+                <button
+                  type="button"
+                  className="shrink-0 rounded p-1 text-muted-foreground opacity-60 hover:bg-muted hover:text-foreground hover:opacity-100 focus-visible:opacity-100"
+                  title={t("rooms.unlinkTaskHint", "Koppla loss arbetet från rummet (arbetet finns kvar)")}
+                  aria-label={t("rooms.unlinkTaskHint", "Koppla loss arbetet från rummet (arbetet finns kvar)")}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleUnlinkTask(task.id, task.title);
+                  }}
+                  data-testid="room-task-unlink"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               </li>
             ))}
           </ul>

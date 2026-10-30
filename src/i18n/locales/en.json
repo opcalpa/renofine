@@ -1638,7 +1638,10 @@
     "drawnWalls": "Walls in the drawing",
     "drawnWallsHint": "Changed in the drawing: double-click the wall.",
     "wallAreaNet": "Wall area net",
-    "wallAreaNetHint": "The walls minus doors and windows. From the drawing when the room is drawn."
+    "wallAreaNetHint": "The walls minus doors and windows. From the drawing when the room is drawn.",
+    "taskUnlinked": "{{title}} no longer belongs to the room. The task is still there.",
+    "failedToUnlinkTask": "Could not unlink the task",
+    "unlinkTaskHint": "Unlink the task from the room (the task stays)"
   },
   "spacePlanner": {
     "title": "Area",
@@ -3775,7 +3778,12 @@
       "doneNoRoom": "What parted the rooms is removed",
       "hint": "The rooms become one. The larger keeps its name, the other's floor stays where it lay. Undo brings it back.",
       "button": "Merge the rooms",
-      "buttonWall": "Merge the rooms (the wall between is removed)"
+      "buttonWall": "Merge the rooms (the wall between is removed)",
+      "keep": "Keep the wall",
+      "keepHint": "It stays as a partition, like a shower wall, but the floor becomes one room.",
+      "remove": "Remove the wall between",
+      "removeHint": "The wall is removed from the drawing. Undo brings it back.",
+      "contextKeep": "Merge the rooms, keep the wall"
     },
     "doorway": {
       "step": "Opening parts the room",

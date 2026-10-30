@@ -53,13 +53,15 @@ test('två rum med en rumsgräns emellan blir ett med ett klick, och ångra gör
   await expect.poll(async () => (await rooms(page)).length).toBe(2);
 });
 
-test('med en riktig vägg emellan säger knappen att väggen tas bort, och rummet växer med väggens yta', async ({ page }) => {
+test('med en riktig vägg emellan frågar knappen: ta bort väggen, och rummet växer med väggens yta', async ({ page }) => {
   await twoRooms(page);
   const before = (await rooms(page)).reduce((s, r) => s + r.area, 0);
   const button = page.getByTestId('merge-rooms');
-  await expect(button).toContainText('väggen emellan tas bort');
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/merge-rooms-wall.png` });
   await button.click();
+  // Behåll väggen comes first: a wall between two rooms is usually built (planner-merge-rooms beslut 21 okt).
+  await expect(page.getByRole('menuitem').first()).toContainText('Behåll väggen');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/merge-rooms-wall.png` });
+  await page.getByTestId('merge-rooms-remove').click();
   await expect.poll(async () => (await rooms(page)).length).toBe(1);
   expect((await rooms(page))[0].area).toBeGreaterThan(before);
   expect(await page.evaluate(() => window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall').length)).toBe(4);
@@ -87,4 +89,20 @@ test('en vägg som görs till skiljevägg (duschvägg) delar inte rummet: två r
   await expect.poll(async () => (await rooms(page)).length).toBe(1);
   expect(await page.evaluate((id) => window.__rfEditorDebug!.getShapes().some((s) => s.id === id), mid)).toBe(true);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/partition.png` });
+});
+
+test('Behåll väggen: rummen blir ett, väggen står kvar som skiljevägg, ett ångra gör dem två', async ({ page }) => {
+  await twoRooms(page);
+  const mid = await page.evaluate(() => {
+    const walls = window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall');
+    return walls[walls.length - 1].id;
+  });
+  await page.getByTestId('merge-rooms').click();
+  await page.getByTestId('merge-rooms-keep').click();
+  await expect.poll(async () => (await rooms(page)).length).toBe(1);
+  const kind = await page.evaluate((id) => (window.__rfEditorDebug!.getShapes().find((s) => s.id === id) as { metadata?: { wallKind?: string } } | undefined)?.metadata?.wallKind, mid);
+  expect(kind).toBe('partition');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/merge-rooms-keep.png` });
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(async () => (await rooms(page)).length).toBe(2);
 });

@@ -2184,7 +2184,14 @@
       "windowCount_other": "{{count}} ventanas"
     },
     "phoneView": "Arrastra para mover, pellizca para ampliar, toca algo para ver detalles. Se dibuja en un ordenador.",
-    "planCreatedDescription": "\"{{name}}\" está abierto. Ahora dibujas en él."
+    "planCreatedDescription": "\"{{name}}\" está abierto. Ahora dibujas en él.",
+    "mergeRooms": {
+      "keep": "Mantener la pared",
+      "keepHint": "Se queda como tabique, como una mampara de ducha, pero el suelo pasa a ser una habitación.",
+      "remove": "Quitar la pared intermedia",
+      "removeHint": "La pared se quita del plano. Deshacer la recupera.",
+      "contextKeep": "Unir las habitaciones, mantener la pared"
+    }
   },
   "heating": {
     "convector": "Convector",
@@ -4379,7 +4386,10 @@
     "drawnWalls": "Paredes en el plano",
     "drawnWallsHint": "Se cambia en el plano: haz doble clic en la pared.",
     "wallAreaNet": "Superficie de pared neta",
-    "wallAreaNetHint": "Las paredes menos puertas y ventanas. Del plano cuando la habitación está dibujada."
+    "wallAreaNetHint": "Las paredes menos puertas y ventanas. Del plano cuando la habitación está dibujada.",
+    "taskUnlinked": "{{title}} ya no pertenece a la habitación. La tarea sigue ahí.",
+    "failedToUnlinkTask": "No se pudo desvincular la tarea",
+    "unlinkTaskHint": "Desvincular la tarea de la habitación (la tarea se mantiene)"
   },
   "saveTemplateDialog": {
     "bathroom": "Baño",

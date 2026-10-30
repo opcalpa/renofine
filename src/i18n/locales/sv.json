@@ -1638,7 +1638,10 @@
     "drawnWalls": "Väggarna i ritningen",
     "drawnWallsHint": "Ändras i ritningen: dubbelklicka på väggen.",
     "wallAreaNet": "Väggyta netto",
-    "wallAreaNetHint": "Väggarna minus dörrar och fönster. Ur ritningen när rummet är ritat."
+    "wallAreaNetHint": "Väggarna minus dörrar och fönster. Ur ritningen när rummet är ritat.",
+    "taskUnlinked": "{{title}} hör inte längre till rummet. Arbetet finns kvar.",
+    "failedToUnlinkTask": "Kunde inte koppla loss arbetet",
+    "unlinkTaskHint": "Koppla loss arbetet från rummet (arbetet finns kvar)"
   },
   "profile": {
     "title": "Profilinställningar",
@@ -3130,7 +3133,12 @@
       "doneNoRoom": "Det som skilde rummen är borttaget",
       "hint": "Rummen blir ett. Det större behåller namnet, det andras golv står kvar där det låg. Ångra tar tillbaka det.",
       "button": "Slå ihop rummen",
-      "buttonWall": "Slå ihop rummen (väggen emellan tas bort)"
+      "buttonWall": "Slå ihop rummen (väggen emellan tas bort)",
+      "keep": "Behåll väggen",
+      "keepHint": "Den står kvar som skiljevägg, som en duschvägg, men golvet blir ett rum.",
+      "remove": "Ta bort väggen emellan",
+      "removeHint": "Väggen tas bort ur ritningen. Ångra tar tillbaka den.",
+      "contextKeep": "Slå ihop rummen, behåll väggen"
     },
     "doorway": {
       "step": "Öppning delar rummet",

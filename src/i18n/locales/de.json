@@ -2184,7 +2184,14 @@
       "windowCount_other": "{{count}} Fenster"
     },
     "phoneView": "Ziehen zum Verschieben, mit zwei Fingern zoomen, tippen für Details. Gezeichnet wird am Computer.",
-    "planCreatedDescription": "\"{{name}}\" ist geöffnet. Du zeichnest jetzt darin."
+    "planCreatedDescription": "\"{{name}}\" ist geöffnet. Du zeichnest jetzt darin.",
+    "mergeRooms": {
+      "keep": "Wand behalten",
+      "keepHint": "Sie bleibt als Trennwand stehen, wie eine Duschwand, aber der Boden wird ein Raum.",
+      "remove": "Wand dazwischen entfernen",
+      "removeHint": "Die Wand wird aus der Zeichnung entfernt. Rückgängig holt sie zurück.",
+      "contextKeep": "Räume zusammenlegen, Wand behalten"
+    }
   },
   "heating": {
     "convector": "Konvektor",
@@ -4379,7 +4386,10 @@
     "drawnWalls": "Wände in der Zeichnung",
     "drawnWallsHint": "Wird in der Zeichnung geändert: Wand doppelklicken.",
     "wallAreaNet": "Wandfläche netto",
-    "wallAreaNetHint": "Wände abzüglich Türen und Fenster. Aus der Zeichnung, wenn der Raum gezeichnet ist."
+    "wallAreaNetHint": "Wände abzüglich Türen und Fenster. Aus der Zeichnung, wenn der Raum gezeichnet ist.",
+    "taskUnlinked": "{{title}} gehört nicht mehr zum Raum. Die Aufgabe bleibt erhalten.",
+    "failedToUnlinkTask": "Aufgabe konnte nicht gelöst werden",
+    "unlinkTaskHint": "Aufgabe vom Raum lösen (die Aufgabe bleibt)"
   },
   "saveTemplateDialog": {
     "bathroom": "Badezimmer",
