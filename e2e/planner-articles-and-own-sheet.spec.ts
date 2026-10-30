@@ -48,7 +48,8 @@ test('artiklar: firman skriver ett pris på köket och ser summan; hemägaren se
   await expect(articles).toContainText('Artiklar');
   const floor = page.getByTestId('room-article-work-floor_sqm');
   await expect(floor).toContainText('8 m²');
-  await expect(page.getByTestId('room-article-work-worktop_m')).toContainText('3,6 m');
+  // Five 600 modules under the worktop; the fridge stands beside it (demo kitchen 30 okt).
+  await expect(page.getByTestId('room-article-work-worktop_m')).toContainText('3 m');
   await expect(page.getByTestId('room-articles-sum')).toContainText('0 kr');
 
   await floor.getByTestId('room-article-price').fill('450');

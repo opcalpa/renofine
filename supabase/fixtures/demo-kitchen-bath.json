@@ -7,18 +7,18 @@
    "points": [
     {
      "x": 30,
-     "y": 30
+     "y": 32.5
     },
     {
      "x": 31,
-     "y": 31
+     "y": 33.5
     }
    ]
   },
   "strokeColor": "#374151",
   "color": "transparent",
   "strokeWidth": 2,
-  "name": "Underskåp",
+  "name": "Kylskåp",
   "objectCategory": "kitchen",
   "rotation": 0,
   "zIndex": 100,
@@ -27,20 +27,20 @@
    "distanceFromWallStart": 100,
    "perpendicularOffset": 100,
    "width": 600,
-   "depth": 600,
-   "height": 870,
+   "depth": 650,
+   "height": 1850,
    "elevationBottom": 0
   },
   "metadata": {
    "isUnifiedObject": true,
-   "unifiedObjectId": "base_cabinet",
+   "unifiedObjectId": "refrigerator",
    "placementX": 30,
-   "placementY": 30,
+   "placementY": 32.5,
    "scale": 1,
    "rotation": 0,
-   "elevationHeight": 870,
+   "elevationHeight": 1850,
    "elevationBottom": 0,
-   "depth": 600
+   "depth": 650
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -63,7 +63,7 @@
   "strokeColor": "#374151",
   "color": "transparent",
   "strokeWidth": 2,
-  "name": "Diskmaskin",
+  "name": "Underskåp",
   "objectCategory": "kitchen",
   "rotation": 0,
   "zIndex": 101,
@@ -73,19 +73,20 @@
    "perpendicularOffset": 100,
    "width": 600,
    "depth": 600,
-   "height": 820,
+   "height": 870,
    "elevationBottom": 0
   },
   "metadata": {
    "isUnifiedObject": true,
-   "unifiedObjectId": "dishwasher",
+   "unifiedObjectId": "base_cabinet",
    "placementX": 90,
    "placementY": 30,
    "scale": 1,
    "rotation": 0,
-   "elevationHeight": 820,
+   "elevationHeight": 870,
    "elevationBottom": 0,
-   "depth": 600
+   "depth": 600,
+   "plinthMM": 150
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -97,40 +98,41 @@
    "points": [
     {
      "x": 150,
-     "y": 25
+     "y": 30
     },
     {
      "x": 151,
-     "y": 26
+     "y": 31
     }
    ]
   },
   "strokeColor": "#374151",
   "color": "transparent",
   "strokeWidth": 2,
-  "name": "Diskho",
+  "name": "Underskåp",
   "objectCategory": "kitchen",
   "rotation": 0,
   "zIndex": 102,
   "wallRelative": {
    "wallId": "__WALL_-10_-10_630_-10__",
-   "distanceFromWallStart": 1200,
+   "distanceFromWallStart": 1300,
    "perpendicularOffset": 100,
-   "width": 800,
-   "depth": 500,
-   "height": 200,
-   "elevationBottom": 900
+   "width": 600,
+   "depth": 600,
+   "height": 870,
+   "elevationBottom": 0
   },
   "metadata": {
    "isUnifiedObject": true,
-   "unifiedObjectId": "kitchen_sink",
+   "unifiedObjectId": "base_cabinet",
    "placementX": 150,
-   "placementY": 25,
+   "placementY": 30,
    "scale": 1,
    "rotation": 0,
-   "elevationHeight": 200,
-   "elevationBottom": 900,
-   "depth": 500
+   "elevationHeight": 870,
+   "elevationBottom": 0,
+   "depth": 600,
+   "plinthMM": 150
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -153,7 +155,7 @@
   "strokeColor": "#374151",
   "color": "transparent",
   "strokeWidth": 2,
-  "name": "Underskåp",
+  "name": "Diskmaskin",
   "objectCategory": "kitchen",
   "rotation": 0,
   "zIndex": 103,
@@ -163,19 +165,20 @@
    "perpendicularOffset": 100,
    "width": 600,
    "depth": 600,
-   "height": 870,
+   "height": 820,
    "elevationBottom": 0
   },
   "metadata": {
    "isUnifiedObject": true,
-   "unifiedObjectId": "base_cabinet",
+   "unifiedObjectId": "dishwasher",
    "placementX": 210,
    "placementY": 30,
    "scale": 1,
    "rotation": 0,
-   "elevationHeight": 870,
+   "elevationHeight": 820,
    "elevationBottom": 0,
-   "depth": 600
+   "depth": 600,
+   "plinthMM": 150
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -187,18 +190,18 @@
    "points": [
     {
      "x": 270,
-     "y": 26
+     "y": 30
     },
     {
      "x": 271,
-     "y": 27
+     "y": 31
     }
    ]
   },
   "strokeColor": "#374151",
   "color": "transparent",
   "strokeWidth": 2,
-  "name": "Häll",
+  "name": "Underskåp",
   "objectCategory": "kitchen",
   "rotation": 0,
   "zIndex": 104,
@@ -207,20 +210,21 @@
    "distanceFromWallStart": 2500,
    "perpendicularOffset": 100,
    "width": 600,
-   "depth": 520,
-   "height": 50,
-   "elevationBottom": 900
+   "depth": 600,
+   "height": 870,
+   "elevationBottom": 0
   },
   "metadata": {
    "isUnifiedObject": true,
-   "unifiedObjectId": "cooktop",
+   "unifiedObjectId": "base_cabinet",
    "placementX": 270,
-   "placementY": 26,
+   "placementY": 30,
    "scale": 1,
    "rotation": 0,
-   "elevationHeight": 50,
-   "elevationBottom": 900,
-   "depth": 520
+   "elevationHeight": 870,
+   "elevationBottom": 0,
+   "depth": 600,
+   "plinthMM": 150
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -265,7 +269,8 @@
    "rotation": 0,
    "elevationHeight": 870,
    "elevationBottom": 0,
-   "depth": 600
+   "depth": 600,
+   "plinthMM": 150
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -276,41 +281,41 @@
   "coordinates": {
    "points": [
     {
-     "x": 390,
-     "y": 32.5
+     "x": 150,
+     "y": 25
     },
     {
-     "x": 391,
-     "y": 33.5
+     "x": 151,
+     "y": 26
     }
    ]
   },
   "strokeColor": "#374151",
   "color": "transparent",
   "strokeWidth": 2,
-  "name": "Kylskåp",
+  "name": "Diskho",
   "objectCategory": "kitchen",
   "rotation": 0,
   "zIndex": 106,
   "wallRelative": {
    "wallId": "__WALL_-10_-10_630_-10__",
-   "distanceFromWallStart": 3700,
+   "distanceFromWallStart": 1200,
    "perpendicularOffset": 100,
-   "width": 600,
-   "depth": 650,
-   "height": 1850,
-   "elevationBottom": 0
+   "width": 800,
+   "depth": 500,
+   "height": 200,
+   "elevationBottom": 900
   },
   "metadata": {
    "isUnifiedObject": true,
-   "unifiedObjectId": "refrigerator",
-   "placementX": 390,
-   "placementY": 32.5,
+   "unifiedObjectId": "kitchen_sink",
+   "placementX": 150,
+   "placementY": 25,
    "scale": 1,
    "rotation": 0,
-   "elevationHeight": 1850,
-   "elevationBottom": 0,
-   "depth": 650
+   "elevationHeight": 200,
+   "elevationBottom": 900,
+   "depth": 500
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -321,41 +326,49 @@
   "coordinates": {
    "points": [
     {
-     "x": 52.5,
-     "y": 2.25
+     "x": 330,
+     "y": 26
     },
     {
-     "x": 53.5,
-     "y": 3.25
+     "x": 331,
+     "y": 27
     }
    ]
   },
   "strokeColor": "#374151",
   "color": "transparent",
   "strokeWidth": 2,
-  "name": "Dubbeluttag",
-  "objectCategory": "electrical",
+  "name": "Häll",
+  "objectCategory": "kitchen",
   "rotation": 0,
   "zIndex": 107,
   "wallRelative": {
    "wallId": "__WALL_-10_-10_630_-10__",
-   "distanceFromWallStart": 550,
+   "distanceFromWallStart": 3100,
    "perpendicularOffset": 100,
-   "width": 150,
-   "depth": 45,
-   "height": 80,
-   "elevationBottom": 1100
+   "width": 600,
+   "depth": 520,
+   "height": 50,
+   "elevationBottom": 900
   },
   "metadata": {
    "isUnifiedObject": true,
-   "unifiedObjectId": "double_outlet",
-   "placementX": 52.5,
-   "placementY": 2.25,
+   "unifiedObjectId": "cooktop",
+   "placementX": 330,
+   "placementY": 26,
    "scale": 1,
    "rotation": 0,
-   "elevationHeight": 80,
-   "elevationBottom": 1100,
-   "depth": 45
+   "elevationHeight": 50,
+   "elevationBottom": 900,
+   "depth": 520,
+   "host": {
+    "id": "__ID_5__",
+    "kind": "object",
+    "alongMM": 0,
+    "acrossMM": -40,
+    "aboveMM": 900,
+    "turn": 0
+   }
   },
   "roomId": "__ROOM_Kök__"
  },
@@ -366,11 +379,11 @@
   "coordinates": {
    "points": [
     {
-     "x": 172.5,
+     "x": 112.5,
      "y": 2.25
     },
     {
-     "x": 173.5,
+     "x": 113.5,
      "y": 3.25
     }
    ]
@@ -384,7 +397,7 @@
   "zIndex": 108,
   "wallRelative": {
    "wallId": "__WALL_-10_-10_630_-10__",
-   "distanceFromWallStart": 1750,
+   "distanceFromWallStart": 1150,
    "perpendicularOffset": 100,
    "width": 150,
    "depth": 45,
@@ -394,7 +407,7 @@
   "metadata": {
    "isUnifiedObject": true,
    "unifiedObjectId": "double_outlet",
-   "placementX": 172.5,
+   "placementX": 112.5,
    "placementY": 2.25,
    "scale": 1,
    "rotation": 0,
@@ -406,6 +419,51 @@
  },
  {
   "id": "__ID_9__",
+  "type": "freehand",
+  "planId": "__PLAN__",
+  "coordinates": {
+   "points": [
+    {
+     "x": 232.5,
+     "y": 2.25
+    },
+    {
+     "x": 233.5,
+     "y": 3.25
+    }
+   ]
+  },
+  "strokeColor": "#374151",
+  "color": "transparent",
+  "strokeWidth": 2,
+  "name": "Dubbeluttag",
+  "objectCategory": "electrical",
+  "rotation": 0,
+  "zIndex": 109,
+  "wallRelative": {
+   "wallId": "__WALL_-10_-10_630_-10__",
+   "distanceFromWallStart": 2350,
+   "perpendicularOffset": 100,
+   "width": 150,
+   "depth": 45,
+   "height": 80,
+   "elevationBottom": 1100
+  },
+  "metadata": {
+   "isUnifiedObject": true,
+   "unifiedObjectId": "double_outlet",
+   "placementX": 232.5,
+   "placementY": 2.25,
+   "scale": 1,
+   "rotation": 0,
+   "elevationHeight": 80,
+   "elevationBottom": 1100,
+   "depth": 45
+  },
+  "roomId": "__ROOM_Kök__"
+ },
+ {
+  "id": "__ID_10__",
   "type": "freehand",
   "planId": "__PLAN__",
   "coordinates": {
@@ -426,7 +484,7 @@
   "name": "Dubbeluttag",
   "objectCategory": "electrical",
   "rotation": 0,
-  "zIndex": 109,
+  "zIndex": 110,
   "wallRelative": {
    "wallId": "__WALL_-10_-10_630_-10__",
    "distanceFromWallStart": 2950,
@@ -450,7 +508,7 @@
   "roomId": "__ROOM_Kök__"
  },
  {
-  "id": "__ID_10__",
+  "id": "__ID_11__",
   "type": "wall",
   "coordinates": {
    "x1": 530,
@@ -468,7 +526,7 @@
   }
  },
  {
-  "id": "__ID_11__",
+  "id": "__ID_12__",
   "type": "freehand",
   "planId": "__PLAN__",
   "coordinates": {
@@ -489,9 +547,9 @@
   "name": "Dusch",
   "objectCategory": "plumbing",
   "rotation": 270,
-  "zIndex": 110,
+  "zIndex": 111,
   "wallRelative": {
-   "wallId": "__ID_10__",
+   "wallId": "__ID_11__",
    "distanceFromWallStart": 100,
    "perpendicularOffset": -940,
    "width": 900,
@@ -513,7 +571,7 @@
   "roomId": "__ROOM_Badrum__"
  },
  {
-  "id": "__ID_12__",
+  "id": "__ID_13__",
   "type": "freehand",
   "planId": "__PLAN__",
   "coordinates": {
@@ -534,7 +592,7 @@
   "name": "Golvbrunn",
   "objectCategory": "plumbing",
   "rotation": 0,
-  "zIndex": 111,
+  "zIndex": 112,
   "metadata": {
    "isUnifiedObject": true,
    "unifiedObjectId": "plumbing_floor_drain",
@@ -549,17 +607,17 @@
   "roomId": "__ROOM_Badrum__"
  },
  {
-  "id": "__ID_13__",
+  "id": "__ID_14__",
   "type": "freehand",
   "planId": "__PLAN__",
   "coordinates": {
    "points": [
     {
-     "x": 450,
+     "x": 470,
      "y": 22.5
     },
     {
-     "x": 451,
+     "x": 471,
      "y": 23.5
     }
    ]
@@ -570,10 +628,10 @@
   "name": "Handfat",
   "objectCategory": "plumbing",
   "rotation": 0,
-  "zIndex": 112,
+  "zIndex": 113,
   "wallRelative": {
    "wallId": "__WALL_-10_-10_630_-10__",
-   "distanceFromWallStart": 4300,
+   "distanceFromWallStart": 4500,
    "perpendicularOffset": 100,
    "width": 600,
    "depth": 450,
@@ -583,7 +641,7 @@
   "metadata": {
    "isUnifiedObject": true,
    "unifiedObjectId": "plumbing_sink",
-   "placementX": 450,
+   "placementX": 470,
    "placementY": 22.5,
    "scale": 1,
    "rotation": 0,
@@ -594,7 +652,7 @@
   "roomId": "__ROOM_Badrum__"
  },
  {
-  "id": "__ID_14__",
+  "id": "__ID_15__",
   "type": "freehand",
   "planId": "__PLAN__",
   "coordinates": {
@@ -615,7 +673,7 @@
   "name": "Toalett",
   "objectCategory": "plumbing",
   "rotation": 90,
-  "zIndex": 113,
+  "zIndex": 114,
   "wallRelative": {
    "wallId": "__WALL_630_-10_630_240__",
    "distanceFromWallStart": 1365,
@@ -639,7 +697,7 @@
   "roomId": "__ROOM_Badrum__"
  },
  {
-  "id": "__ID_15__",
+  "id": "__ID_16__",
   "type": "freehand",
   "planId": "__PLAN__",
   "coordinates": {
@@ -660,7 +718,7 @@
   "name": "Dubbeluttag",
   "objectCategory": "electrical",
   "rotation": 0,
-  "zIndex": 114,
+  "zIndex": 115,
   "wallRelative": {
    "wallId": "__WALL_-10_-10_630_-10__",
    "distanceFromWallStart": 5125,

@@ -140,14 +140,16 @@ test('demoköket: 20 cm sockel på ett skåp lyfter alla underskåp längs vägg
   const onTop = wallRows.filter((r) => r.def === 'kitchen_sink' || r.def === 'cooktop');
   expect(units.length).toBeGreaterThanOrEqual(3);
   expect(onTop.length).toBe(2);
-  // The cabinet between the sink and the hob (the first one has an outlet over its middle in plan).
-  const picked = units.filter((r) => r.def === 'base_cabinet')[1];
+  // The cabinet between the sink and the hob: not one under them (a click there hits the sink or hob).
+  const free = units.filter((r) => r.def === 'base_cabinet' && !onTop.some((o) => Math.abs(o.from - r.from) < 300));
+  const picked = free[1] ?? free[0];
 
   const at = await page.evaluate((id) => {
     const v = window.__rfEditorDebug!.getView();
     const s = window.__rfEditorDebug!.getShapes().find((x) => x.id === id) as unknown as { metadata: { placementX: number; placementY: number } };
     const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
-    return { x: r.left + s.metadata.placementX * v.zoom + v.panX, y: r.top + s.metadata.placementY * v.zoom + v.panY };
+    // The cabinet's front half, where a person clicks it: the outlets above the worktop sit at its back in plan.
+    return { x: r.left + s.metadata.placementX * v.zoom + v.panX, y: r.top + (s.metadata.placementY + 15) * v.zoom + v.panY };
   }, picked.id);
   await page.mouse.dblclick(at.x, at.y);
   await expect(page.getByTestId('object-details-panel')).toBeVisible();

@@ -24,6 +24,9 @@ test('draw the demo kitchen and bath', async ({ page }) => {
       execute: (n: string, p: Record<string, unknown>) => unknown;
       placeObject: (id: string, at: P) => S | null;
     };
+    // The demo already holds the fixture it was seeded with: draw the new one on an empty kitchen and bath.
+    const seeded = d.getShapes().filter((s) => s.metadata?.demoFixture === 'kitchen-bath').map((s) => s.id);
+    if (seeded.length) d.execute('shape.delete', { ids: seeded, confirmed: true });
     const before = new Set(d.getShapes().map((s) => s.id));
     const box = (n: string) => {
       const pts = d.getShapes().find((s) => s.type === 'room' && s.name === n)!.coordinates!.points!;
@@ -35,10 +38,16 @@ test('draw the demo kitchen and bath', async ({ page }) => {
     const put = (id: string, p: P) => {
       if (!d.placeObject(id, p)) throw new Error(`could not place ${id}`);
     };
-    // Kitchen: a row along the outer wall, fridge at the end, three outlets above the worktop.
-    const row: [string, number][] = [['base_cabinet', 300], ['dishwasher', 900], ['kitchen_sink', 1500], ['base_cabinet', 2100], ['cooktop', 2700], ['base_cabinet', 3300], ['refrigerator', 3700]];
+    // Kitchen: a row of six 600 modules along the outer wall, inside its 4 000 (blind review 21 okt:
+    // the fridge stood 200 mm past the wall's end and its door swung into the bath). The fridge at
+    // the outer corner, the sink and the hob ON their base cabinets (a gap under them made the row
+    // read as open ends), the last 400 free by the bath wall. Three outlets above the worktop, none
+    // over the fridge or behind the hob.
+    const row: [string, number][] = [['refrigerator', 300], ['base_cabinet', 900], ['base_cabinet', 1500], ['dishwasher', 2100], ['base_cabinet', 2700], ['base_cabinet', 3300]];
     for (const [id, x] of row) put(id, { x: k.x0 + x * mm, y: k.y0 + 100 * mm });
-    for (const x of [600, 1900, 3000]) put('double_outlet', { x: k.x0 + x * mm, y: k.y0 + 10 * mm });
+    put('kitchen_sink', { x: k.x0 + 1500 * mm, y: k.y0 + 100 * mm });
+    put('cooktop', { x: k.x0 + 3300 * mm, y: k.y0 + 100 * mm });
+    for (const x of [1200, 2400, 3000]) put('double_outlet', { x: k.x0 + x * mm, y: k.y0 + 10 * mm });
     // Bath: shower behind a shower wall in the corner, drain in it, basin, WC, one outlet.
     const sx = b.x1 - 900 * mm;
     d.execute('wall.draw', { points: [{ x: sx, y: b.y0 }, { x: sx, y: b.y0 + 900 * mm }], thicknessMM: 80 });
