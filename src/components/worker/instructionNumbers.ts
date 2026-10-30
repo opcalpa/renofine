@@ -1,0 +1,20 @@
+/**
+ * The worker's sheet of a room, as the plan's margin has it (work-instructions-callout-layer steg 2):
+ * every object with a written instruction gets a number on the drawing and a row in a list under it.
+ * Floor objects first in reading order (top to bottom, left to right), then wall objects wall by wall.
+ */
+import type { FloorPlanObject, WallObject } from './roomObjectShared';
+
+export interface NumberedInstruction {
+  id: string;
+  n: number;
+  title: string;
+  text: string;
+}
+
+export function numberedInstructions(roomId: string | null, floor: FloorPlanObject[] = [], wall: WallObject[] = []): NumberedInstruction[] {
+  const has = (o: { roomId: string | null; notes: string | null }) => o.roomId === roomId && !!o.notes?.trim();
+  const onFloor = floor.filter(has).sort((a, b) => a.y - b.y || a.x - b.x);
+  const onWalls = wall.filter(has).sort((a, b) => a.wallId.localeCompare(b.wallId) || a.distanceFromWallStart - b.distanceFromWallStart);
+  return [...onFloor, ...onWalls].map((o, i) => ({ id: o.id, n: i + 1, title: o.title, text: o.notes!.trim() }));
+}

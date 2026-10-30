@@ -4702,6 +4702,7 @@
     "atLeastOneItem": "Додайте щонайменше один рядок"
   },
   "worker": {
+    "instructionsTitle": "Інструкції",
     "title": "Робочі інструкції",
     "hello": "Привіт",
     "taskCount": "{{count}} завдань",

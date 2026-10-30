@@ -32,6 +32,8 @@ interface WallElevationMiniViewProps {
   notes?: WallNote[];
   /** Worker token — when set, the info card lets the worker ask a question (W3). */
   token?: string;
+  /** An object's instruction number, matching the list under the drawing. */
+  numbers?: Map<string, number>;
   className?: string;
 }
 
@@ -46,6 +48,7 @@ export function WallElevationMiniView({
   surfaces,
   notes,
   token,
+  numbers,
   className,
 }: WallElevationMiniViewProps) {
   const { t } = useTranslation();
@@ -237,6 +240,11 @@ export function WallElevationMiniView({
                     strokeWidth={Math.max(wallHeightMM * 0.004, Math.min(o.width, o.height) * 0.12)}
                     opacity={0.95}
                   />
+                  {numbers?.has(o.id) && (
+                    <text x={o.distanceFromWallStart + o.width + wallHeightMM * 0.01} y={topY + wallHeightMM * 0.05} fontSize={wallHeightMM * 0.07} fontWeight={600} fill="#1A140A" paintOrder="stroke" stroke="#fff" strokeWidth={wallHeightMM * 0.015}>
+                      {numbers.get(o.id)}
+                    </text>
+                  )}
                   {isSelected && (
                     <rect
                       x={o.distanceFromWallStart - o.width * 0.2}

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RoomMiniMap } from "./RoomMiniMap";
 import { WallElevationMiniView } from "./WallElevationMiniView";
+import { numberedInstructions } from "./instructionNumbers";
 import type { FloorPlanObject, WallNote, WallObject, WallSurface } from "./roomObjectShared";
 
 interface FloorPlanShape {
@@ -56,6 +57,9 @@ export function RoomObjectViews({
     (floorObjects || []).some((o) => o.roomId === highlightRoomId);
 
   const [view, setView] = useState<"floor" | "wall">("floor");
+  // Written instructions as numbers on the drawing and a list under it, in the worker's language.
+  const instructions = numberedInstructions(highlightRoomId, floorObjects, wallObjects);
+  const numbers = new Map(instructions.map((i) => [i.id, i.n]));
   // Force the only available view when one layer is empty.
   const active = !hasFloor && hasWall ? "wall" : !hasWall && hasFloor ? "floor" : view;
 
@@ -92,6 +96,7 @@ export function RoomObjectViews({
           highlightRoomId={highlightRoomId}
           backgroundImage={backgroundImage}
           objects={floorObjects}
+          numbers={numbers}
           token={token}
           className={className}
         />
@@ -102,9 +107,25 @@ export function RoomObjectViews({
           ceilingHeightMm={ceilingHeightMm}
           surfaces={wallSurfaces}
           notes={wallNotes}
+          numbers={numbers}
           token={token}
           className={className}
         />
+      )}
+
+      {instructions.length > 0 && (
+        <ol className="space-y-1 rounded-lg border px-3 py-2 text-sm" data-testid="worker-instructions">
+          <li className="text-xs font-medium uppercase text-muted-foreground">{t("worker.instructionsTitle", "Instruktioner")}</li>
+          {instructions.map((i) => (
+            <li key={i.id} className="flex gap-2">
+              <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">{i.n}</span>
+              <span>
+                <span className="text-muted-foreground">{i.title}: </span>
+                <span className="whitespace-pre-wrap">{i.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
       )}
     </div>
   );

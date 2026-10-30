@@ -5140,6 +5140,7 @@
     }
   },
   "worker": {
+    "instructionsTitle": "Instrukcje",
     "roomEyebrow": "POMIESZCZENIE",
     "taskEyebrow": "ZADANIE",
     "taskCount": "{{count}} zadań",

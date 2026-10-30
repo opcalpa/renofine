@@ -8112,6 +8112,7 @@
     "addToList": "Lägg till"
   },
   "worker": {
+    "instructionsTitle": "Instruktioner",
     "title": "Arbetsinstruktioner",
     "hello": "Hej",
     "tag": "Arbetare",

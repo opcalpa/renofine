@@ -8112,6 +8112,7 @@
     "addToList": "Add"
   },
   "worker": {
+    "instructionsTitle": "Instructions",
     "title": "Work Instructions",
     "hello": "Hello",
     "tag": "Worker",

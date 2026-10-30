@@ -175,13 +175,16 @@ serve(async (req) => {
     // 5b. Fetch floor plan shapes for the project (rooms + images, for mini-map)
     const { data: floorShapes } = await sb
       .from("floor_map_shapes")
-      .select("id, shape_type, shape_data, room_id, color, stroke_color, schema_version")
+      .select("id, shape_type, shape_data, room_id, color, stroke_color, schema_version, plan_id")
       .eq("project_id", tokenRecord.project_id)
       .in("shape_type", ["room", "image"])
       .then(inWorldUnits);
 
+    // Rows from before plans existed (plan_id null) hold another scale: beside a plan's rows they drew
+    // a second, smaller home that the objects' markers landed on. Only when no plan exists are they the drawing.
+    const onAPlan = (floorShapes || []).some((s) => s.shape_type === "room" && s.plan_id);
     const floorPlanShapes = (floorShapes || [])
-      .filter((s) => s.shape_type === "room")
+      .filter((s) => s.shape_type === "room" && (!onAPlan || s.plan_id))
       .map((s) => ({
         id: s.id,
         roomId: s.room_id,

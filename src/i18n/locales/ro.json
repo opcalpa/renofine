@@ -1209,6 +1209,7 @@
     "showAllHours": "Arată tot ({{count}})"
   },
   "worker": {
+    "instructionsTitle": "Instrucțiuni",
     "acknowledge": "Am citit lucrarea",
     "acknowledged": "Ai confirmat lucrarea"
   }

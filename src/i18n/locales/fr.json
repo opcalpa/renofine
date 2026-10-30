@@ -7806,6 +7806,7 @@
     "addToList": "Ajouter"
   },
   "worker": {
+    "instructionsTitle": "Instructions",
     "title": "Instructions de travail",
     "hello": "Bonjour",
     "tag": "Ouvrier",

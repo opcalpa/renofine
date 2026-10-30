@@ -1209,6 +1209,7 @@
     "showAllHours": "Rodyti visas ({{count}})"
   },
   "worker": {
+    "instructionsTitle": "Instrukcijos",
     "acknowledge": "Perskaičiau darbą",
     "acknowledged": "Patvirtinote darbą"
   }

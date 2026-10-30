@@ -7806,6 +7806,7 @@
     "addToList": "Hinzufügen"
   },
   "worker": {
+    "instructionsTitle": "Anweisungen",
     "title": "Arbeitsanweisungen",
     "hello": "Hallo",
     "tag": "Arbeiter",

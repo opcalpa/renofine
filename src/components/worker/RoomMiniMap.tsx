@@ -48,6 +48,8 @@ interface RoomMiniMapProps {
   objects?: FloorPlanObject[];
   /** Worker token — when set, the info card lets the worker ask a question (W3). */
   token?: string;
+  /** An object's instruction number, matching the list under the drawing. */
+  numbers?: Map<string, number>;
   className?: string;
 }
 
@@ -68,6 +70,7 @@ export function RoomMiniMap({
   backgroundImage,
   objects,
   token,
+  numbers,
   className,
 }: RoomMiniMapProps) {
   const validShapes = (shapes || []).filter(
@@ -227,6 +230,11 @@ export function RoomMiniMap({
                 strokeWidth={markerR * (isSelected ? 0.5 : 0.32)}
                 opacity={0.95}
               />
+              {numbers?.has(o.id) && (
+                <text x={o.x + markerR * 1.3} y={o.y - markerR * 1.1} fontSize={markerR * 1.6} fontWeight={600} fill="#1A140A" paintOrder="stroke" stroke="#fff" strokeWidth={markerR * 0.4}>
+                  {numbers.get(o.id)}
+                </text>
+              )}
               {isSelected && (
                 <circle
                   cx={o.x}

@@ -1209,6 +1209,7 @@
     "showAllHours": "Näita kõiki ({{count}})"
   },
   "worker": {
+    "instructionsTitle": "Juhised",
     "acknowledge": "Olen tööd lugenud",
     "acknowledged": "Olete töö kinnitanud"
   }
