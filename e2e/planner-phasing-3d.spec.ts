@@ -79,8 +79,23 @@ test('fasning: rivs syns i planen och i 3D, rumsfärgerna dämpas, det som står
     await page.screenshot({ path: `${SHOTS}/A-3-fasning-3d-kok-efter.png` });
   }
 
-  // Off: everything as before.
+  // Färdigt in the plan is Färdigt in 3D (nivå 2): what is torn out is gone, what stays is still there.
   await page.getByTestId('view-plan').click();
+  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-phase-stage-after').click();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('view-3d').click();
+  await expect.poll(() => scene(page, 'counts'), { timeout: 60000 }).not.toBeNull();
+  await expect.poll(async () => Object.keys((await scene<Record<string, string>>(page, 'looks')) ?? {}).includes(ids.wall)).toBe(false);
+  const finished = (await scene<Record<string, string>>(page, 'looks'))!;
+  expect(ids.cabinets.filter((id) => id in finished)).toEqual([]);
+  for (const id of kept) expect(finished[id]).toBe('muted');
+  await page.getByTestId('view-plan').click();
+  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('view-phase-stage-all').click();
+  await page.keyboard.press('Escape');
+
+  // Off: everything as before.
   await page.getByTestId('view-settings-trigger').click();
   await page.getByTestId('view-phasing').click();
   await page.keyboard.press('Escape');

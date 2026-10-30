@@ -39,6 +39,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { useFloorMapStore } from './store';
+import { useStageShapes } from './editor/phaseState';
 import { InlineCommentPopover } from '@/components/comments/InlineCommentPopover';
 import { supabase } from '@/integrations/supabase/client';
 import { FloorMapShape, PolygonCoordinates, LineCoordinates, WallObjectCategory, WallRelativePosition } from './types';
@@ -729,7 +730,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<Konva.Stage>(null);
 
-  const shapes = useFloorMapStore((s) => s.shapes);
+  const allShapes = useFloorMapStore((s) => s.shapes);
+  // The plan's fasning stage (Visning): the wall shows the rivningsplan or the finished wall; saving keeps every shape.
+  const shapes = useStageShapes(allShapes);
   const isPhone = useIsMobile();
   // The room as it is now, not as it was when the view opened: a wall given a new length from a wall view
   // redraws here at once (blind review 21 okt: the view still said 3 500 after the wall became 3 800).
@@ -1135,7 +1138,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     }
     setIsSaving(true);
     try {
-      const success = await saveShapesForPlan(currentPlanId, shapes);
+      const success = await saveShapesForPlan(currentPlanId, allShapes);
       if (success) {
         toast.success(t('common.saved', 'Sparad'));
       } else {
@@ -1147,7 +1150,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     } finally {
       setIsSaving(false);
     }
-  }, [isSaving, isDemo, currentPlanId, shapes, t]);
+  }, [isSaving, isDemo, currentPlanId, allShapes, t]);
 
   // Keyboard shortcuts (undo, redo, delete, copy, paste, save)
   useEffect(() => {

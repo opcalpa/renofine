@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { FloorMapShape } from '@/components/floormap/types';
-import { asNew, commonPhase, inStage, isPhaseable, phaseForNew, phaseOf, phaseUpdates, shownPhase } from '@/components/floormap/editor/phase';
+import { asNew, commonPhase, inStage, isPhaseable, phaseForNew, phaseOf, phaseUpdates, shapesInStage, shownPhase } from '@/components/floormap/editor/phase';
 import { roomTakeoff } from '@/components/floormap/editor/takeoff/roomTakeoff';
 import { worldFromWallRelative } from '@/components/floormap/editor/objects/objectModel';
 
@@ -106,4 +106,16 @@ test('the stages: the rivningsplan leaves out the new, the finished layout leave
   assert.equal(inStage(door, 'after', true, torn), false);
   // Fasning off: everything, whatever the stage says.
   assert.equal(inStage(built, 'before', false), true);
+});
+
+test('a stage hands the plan, the 3D and the wall view the same shapes; a door goes with its torn-out wall', () => {
+  const torn = wall('t', 0, 0, 1000, 0, 'demolish');
+  const built = wall('n', 0, 1000, 1000, 1000, 'new');
+  const kept = wall('k', 0, 0, 0, 1000);
+  const inTorn = door('d', 't');
+  const all = [torn, built, kept, inTorn, room];
+  assert.equal(shapesInStage(all, 'all', true), all);
+  assert.equal(shapesInStage(all, 'after', false), all);
+  assert.deepEqual(shapesInStage(all, 'before', true).map((s) => s.id), ['t', 'k', 'd', 'r']);
+  assert.deepEqual(shapesInStage(all, 'after', true).map((s) => s.id), ['n', 'k', 'r']);
 });

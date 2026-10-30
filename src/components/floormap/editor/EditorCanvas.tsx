@@ -8,8 +8,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { hostWallId, inStage } from './phase';
-import { usePlanPhaseStage, usePlanPhasing } from './phaseState';
+import { useStageShapes } from './phaseState';
 import { Stage, Layer } from 'react-konva';
 import Konva from 'konva';
 import { KonvaEventObject } from 'konva/lib/Node';
@@ -147,16 +146,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
 
   const allShapes = useFloorMapStore((s) => s.shapes);
   // Fasning's stage (Visning): the rivningsplan leaves out what is new, the finished layout what is torn out.
-  const phasing = usePlanPhasing();
-  const phaseStage = usePlanPhaseStage();
-  const shapes = useMemo(() => {
-    if (!phasing || phaseStage === 'all') return allShapes;
-    const walls = new Map(allShapes.filter((s) => s.type === 'wall').map((w) => [w.id, w]));
-    return allShapes.filter((s) => {
-      const host = hostWallId(s);
-      return inStage(s, phaseStage, phasing, host ? walls.get(host) : null);
-    });
-  }, [allShapes, phasing, phaseStage]);
+  const shapes = useStageShapes(allShapes);
   const currentPlanId = useFloorMapStore((s) => s.currentPlanId);
   const selectedShapeIds = useFloorMapStore((s) => s.selectedShapeIds);
   const viewState = useFloorMapStore((s) => s.viewState);

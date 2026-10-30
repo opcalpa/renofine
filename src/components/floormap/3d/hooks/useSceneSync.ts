@@ -4,6 +4,7 @@
 
 import { useMemo, useCallback, useRef } from 'react';
 import { useFloorMapStore } from '../../store';
+import { useStageShapes } from '../../editor/phaseState';
 import type { FloorMapShape, LineCoordinates, PolygonCoordinates } from '../../types';
 import { isSceneObject, resolveSceneObject, type SceneObject } from '../utils/sceneObjects';
 import { standsAsWall3D } from '../utils/sceneWalls';
@@ -93,7 +94,8 @@ function useStableList<T>(list: T[]): T[] {
 }
 
 export function useSceneShapes(planId: string | null) {
-  const shapes = useFloorMapStore((state) => state.shapes);
+  // The plan's fasning stage (Visning): the 3D shows the same rivningsplan or finished layout as the plan.
+  const shapes = useStageShapes(useFloorMapStore((state) => state.shapes));
   const scaleSettings = useFloorMapStore((state) => state.scaleSettings);
   // Converted shapes kept per source shape and scale, so an unchanged wall stays the same object.
   const converted = useRef(new WeakMap<FloorMapShape, { ppm: number; shape: FloorMapShape }>());

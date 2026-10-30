@@ -57,6 +57,16 @@ export function inStage(shape: FloorMapShape, stage: PhaseStage, phasing: boolea
   return stage === 'before' ? phase !== 'new' : phase !== 'demolish';
 }
 
+/** The shapes a stage shows; the same array when it shows them all, so nothing downstream rebuilds. */
+export function shapesInStage(shapes: FloorMapShape[], stage: PhaseStage, phasing: boolean): FloorMapShape[] {
+  if (!phasing || stage === 'all') return shapes;
+  const walls = new Map(shapes.filter((s) => s.type === 'wall').map((w) => [w.id, w]));
+  return shapes.filter((s) => {
+    const host = hostWallId(s);
+    return inStage(s, stage, phasing, host ? walls.get(host) : null);
+  });
+}
+
 /** The wall a shape stands in or hangs on, if any. */
 export function hostWallId(shape: FloorMapShape): string | null {
   if (shape.type === 'opening') return shape.parentWallId ?? null;

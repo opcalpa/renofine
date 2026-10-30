@@ -6,7 +6,9 @@
 
 import { useFloorMapStore } from '../store';
 import type { FloorMapPlan } from '../types';
-import type { PhaseStage } from './phase';
+import { useMemo } from 'react';
+import { shapesInStage, type PhaseStage } from './phase';
+import type { FloorMapShape } from '../types';
 import { updatePlanInDB } from '../utils/plans';
 
 export const planPhasing = (plans: FloorMapPlan[], planId: string | null): boolean =>
@@ -24,6 +26,13 @@ export function isPhasingOn(): boolean {
 /** The stage the plan in view shows with fasning on (phase.ts `PhaseStage`). */
 export const usePlanPhaseStage = (): PhaseStage =>
   useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.viewSettings?.phaseStage ?? 'all');
+
+/** What the plan in view shows at its stage: the plan, the 3D and the wall view draw the same rivningsplan or finished layout. */
+export function useStageShapes(shapes: FloorMapShape[]): FloorMapShape[] {
+  const phasing = usePlanPhasing();
+  const stage = usePlanPhaseStage();
+  return useMemo(() => shapesInStage(shapes, stage, phasing), [shapes, stage, phasing]);
+}
 
 /** Show the whole ombyggnad, only the rivningsplan or only the finished layout. Kept with the plan, like fasning. */
 export function setPlanPhaseStage(stage: PhaseStage): void {
