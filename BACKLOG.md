@@ -83,7 +83,7 @@ ad03bc70 3D (linjerna följer kameran). Kvar: rummets och väggsidans egna instr
 filter per blad, Visning-reglaget går bara att nå från planen.
 Kvarstående byggt f6f90ed1: Instruktion i Rumsdetaljer och Väggdetaljer (rummets namn / Vägg i rutan), bladens dolda
 kategorier döljer noterna, knappen Instruktioner i 3D-raden och väggvyns topprad, hantverkaren får Rummet/Vägg överst i
-listan (get-worker-data DEPLOYAD). Rest ✅ 949f5a6c rummets/väggens noter i 3D och väggvyn, dubbelklick öppnar rätt panel. Kvar: översättning av fri text (worker-freetext-translation).
+listan (get-worker-data DEPLOYAD). Rest ✅ 949f5a6c rummets/väggens noter i 3D och väggvyn, dubbelklick öppnar rätt panel. Fri text ✅ 548cfdb2 (worker-freetext-translation).
 
 ---
 id: stairs-as-a-tool-killinge-2026-10-30
@@ -5801,14 +5801,14 @@ LEVERERAT 2026-07-28 (`cfe3387`): ObjectsLayer ger work-item-objekt en svag arbe
 
 ---
 id: worker-freetext-translation
-status: doing
+status: done
 priority: P2
 tags: [worker, i18n, instruktioner, objekt-instruktions-audit]
 created: 2026-07-28
 ---
 ## Översätt fri text i arbetsinstruktionerna (wallNotes, ytor, finish, bildtexter)
 Audit-fynd: get-worker-data översätter bara strukturerade titel+notering-fält (task/room/room_item-translations). Visas RÅTT på svenska för polsk/ukrainsk arbetare: (a) `wallNotes.text` (väggförankrade lappar) — WallElevationMiniView.tsx:206; (b) `wallSurfaces` material/behandling/färgkod — WallElevationMiniView.tsx:144; (c) objektens `detail.finish` (t.ex. "vit", "NCS…") — roomObjectShared.tsx:153; (d) instruktionsbildernas `description` — WorkerTaskCard.tsx:363. Exakt de konkreta instruktionerna som betyder mest är oöversatta → urholkar arbetar-språk-löftet. Fix: utöka översättnings-blocket i get-worker-data (edge) eller runtime translate-comments för dessa fält. NCS-koder/färgkoder ska INTE översättas (identifierare) — bara den fria beskrivande texten.
-DELVIS LEVERERAT 2026-07-28 (`eec311d`): **wallNotes** översätts nu i samma runtime-pass som meddelanden (translate-comments, workerLang ∉ {sv,en}), WallElevationMiniView visar översättningen + original i tooltip. Ingen edge-deploy. KVAR: väggytornas material/behandling (enum-artat, ev. via i18n i st.f. AI), instruktionsbilders bildtexter. **objekt-finish KLART** 2026-07-28 (`bdb99cc`, samma runtime-pass, LLM bevarar NCS-koder).
+DELVIS LEVERERAT 2026-07-28 (`eec311d`): **wallNotes** översätts nu i samma runtime-pass som meddelanden (translate-comments, workerLang ∉ {sv,en}), WallElevationMiniView visar översättningen + original i tooltip. Ingen edge-deploy. KVAR: väggytornas material/behandling (enum-artat, ev. via i18n i st.f. AI), instruktionsbilders bildtexter. **objekt-finish KLART** 2026-07-28 (`bdb99cc`, samma runtime-pass, LLM bevarar NCS-koder). **KLART 2026-10-31 (`548cfdb2`):** objektens instruktioner, rummets/väggarnas instruktioner från ritningen och väggarnas material/behandling i runtime-passet (från texten som står nu, "Visa original" i listan); bildtexter var redan klara. Arbetens och rummens sparade översättningar bär `source_hash` och görs om när källtexten ändrats; översatt checklista tar inte längre med gamla bockar.
 
 ---
 id: room-details-item-editing-parity
