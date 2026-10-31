@@ -13455,7 +13455,7 @@ dörrar och skåp, och panelen säger hur många meter du ska köpa. "Ingen sock
 
 ---
 id: surface-and-object-product-links
-status: todo
+status: doing
 priority: P2
 tags: [spaceplanner, inköp, rumsinstruktioner, architecture, carl-request, pelare-smart]
 created: 2026-10-11
@@ -13473,6 +13473,11 @@ room_items). Kopplingen går via den befintliga PO-modellen (`project_universal_
 ny tabell. **Motbevisförsök:** räcker fritextnotering? Nej: länken är det hantverkaren klickar på
 i fält, och kopplingen är det som gör att "köpt men aldrig fakturerat" (painkiller-strategin) kan
 upptäckas för material också.
+**Objekten KLARA 2026-10-31 (`69a97665`):** Objektdetaljer → Produktlänk (på formen, speglad till posten och
+inköpsraden) och Inköp ("Lägg i budgeten som planerat inköp" = planerad `materials`-rad + `purchase_order_item_id`,
+eller koppla till befintligt; Visa i Budget; Koppla loss). Ytskikten har länk via PaintPicker sedan tidigare.
+**Kvar:** ytskiktens inköpskoppling (kulör/golv/band/sockel → planerad rad), och blind granskning: länkfältet sparas
+vid Enter/klick bort, en ny användare undrade om det sparats innan dess.
 
 ---
 id: details-panels-rows-that-open
