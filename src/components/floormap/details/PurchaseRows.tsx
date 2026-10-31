@@ -6,12 +6,13 @@
  * purchase line; the purchase line is an ordinary `materials` row, linked from the post
  * (`room_items.purchase_order_item_id`).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useFloorMapStore } from '../store';
 import type { FloorMapShape } from '../types';
 import { execute } from '../editor/core/commands';
 import { Row } from './panelParts';
@@ -56,15 +57,27 @@ export function ProductLinkRow({ shape, item, fallback, open, onToggle, disabled
   const [value, setValue] = useState(current);
   useEffect(() => setValue(current), [shape.id, current]);
 
-  const commit = () => {
-    const next = normaliseLink(value);
-    setValue(next);
-    if (next === current) return;
-    execute('shape.update', { id: shape.id, updates: { productLink: next || undefined } });
-    void updateRoomItemDetailForShape(shape.id, 'product_link', next || null).catch(() => undefined);
+  const save = (shapeId: string, raw: string) => {
+    const next = normaliseLink(raw);
+    const s = useFloorMapStore.getState().shapes.find((x) => x.id === shapeId);
+    if (!s || (s.productLink ?? '') === next) return;
+    execute('shape.update', { id: shapeId, updates: { productLink: next || undefined } });
+    void updateRoomItemDetailForShape(shapeId, 'product_link', next || null).catch(() => undefined);
     if (item?.purchase_order_item_id) {
       void supabase.from('materials').update({ vendor_link: next || null }).eq('id', item.purchase_order_item_id).then(() => undefined);
     }
+  };
+  // Saved also when the panel closes before the field loses focus (a click on the plan).
+  const typed = useRef(value);
+  typed.current = value;
+  useEffect(() => {
+    const id = shape.id;
+    return () => save(id, typed.current);
+  }, [shape.id]);
+
+  const commit = () => {
+    setValue(normaliseLink(value));
+    save(shape.id, value);
   };
 
   return (

@@ -27,8 +27,79 @@ proffset och nybörjaren? det ska vara enkelt och smart och intuitivt, varje pix
 Fyra steg: 1 inventering (KLAR 31 okt, arbetshästen), 2 granskning mot ui-proffs/copywriter/tvatta-text + två blinda
 granskare (designer, nybörjare) på omdömesmodellen, 3 beslutsdokument + mock i Claude Design, 4 bygge kort för kort.
 Underlag: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-31-avskalning/README.md` (huvudfynden) och fyra
-inventering.md. Två regelbrott på telefon (väggvyn redigerar; instruktionen syns inte i hantverkarens förhandsvisning)
-bör kontrolleras och rättas oavsett granskningen.
+inventering.md. **Steg 2 KLART 31 okt kväll (omdömesmodellen): `granskning.md` i samma mapp**, dom per pixel, räkning
+före/efter, fyra beslut för Carl (importens etapper med ett klick, Alla rumsdetaljer ut ur ritverktyget, Mallar in i
+Objekt, ordet Golvlist), byggordning i sju kort, och två blinda granskares fynd (designer med PDF, nybörjare med
+mäklarbild). Rättat samma kväll: importerade objekt når hantverkaren, väggvyn på telefon skrivskyddad, ett länkfält,
+instruktion/länk sparas när panelen stängs av ett klick, dolt underlag fångar inte klick. Buggkort ur granskningen:
+`planner-pdf-export-dimensions-2026-10-31`, `planner-merge-keeps-room-dimensions-2026-10-31`,
+`planner-picture-import-no-names-2026-10-31`, `project-create-name-field-2026-10-31`.
+Nästa: Carls fyra beslut, sedan steg 3 (mock i Claude Design) eller direkt kort 1 (markeringsraderna).
+
+---
+id: planner-pdf-export-dimensions-2026-10-31
+status: todo
+priority: P1
+tags: [floorplanner, export, instruktioner, pelare-basal, blind-granskning]
+created: 2026-10-31
+---
+## PDF-exporten saknar mått och instruktioner
+
+Blind designer 31 okt: "Ladda ner PDF i 1:50" gav ett rent A3-blad med titelblock, rum, dörrar och skåp, men inga
+måttlinjer och ingen instruktion, fast Mått och Instruktioner i marginalen var påslagna i Visning. "Det jag skulle skicka
+till snickaren saknar exakt det snickaren behöver." Bladet ska visa det skärmen visar (Visa-läget), med instruktionerna
+i marginalen som på skärmen. Noten "Avvikelser stäms av med den som ritat" låter inte som ett ritningsblad: se över.
+**Motbevisförsök:** är exporten tänkt utan mått? Nej: dialogen heter "Ritning i skala" och säger "så stämmer måtten
+med linjal". Underlag: `Design/Granskning/2026-10-31-avskalning/blind-designer/` (bild 43 + PDF:en).
+
+---
+id: planner-merge-keeps-room-dimensions-2026-10-31
+status: todo
+priority: P1
+tags: [floorplanner, mått, väggmodell, pelare-basal, blind-granskning]
+created: 2026-10-31
+---
+## "Rätta" på väggskarvar tar bort rummens mått och visar hela väggradens längd
+
+Blind designer 31 okt + importinventeringen: efter Se över → Rätta (väggar i bitar → en vägg) försvann rummens bredder
+(3 500, 3 000) och ersattes av "9 140 mm" över hela ytterväggen, mitt i köket; "6 040" hamnade på badets vägg, "6 620"
+krockar med sovrumsdörren. Regeln (omdömesmodellen 27 okt): en väggs längd är insidan på den sida man ser den från, det
+man mäter med tumstock. En sammanslagen vägg mot tre rum ska visa tre insidesmått, ett per rum, inte ett totalmått.
+Ritningen blev sämre att läsa efter Rätta. **Motbevisförsök:** vill proffset ha totalmåttet? Ja, som måttkedja på
+markerad vägg (finns), aldrig i stället för rumsmåtten.
+
+---
+id: planner-picture-import-no-names-2026-10-31
+status: todo
+priority: P1
+tags: [import, bild, pelare-smart, blind-granskning]
+created: 2026-10-31
+---
+## Bildimporten tar stopp på en mäklarbild utan rumsnamn
+
+Blind nybörjare 31 okt och importinventeringen (A2): `e2e/fixtures/maklarbild-tre-rum.png` ger tre gånger "Jag kunde
+inte läsa planen — prova en skarpare bild eller 'Läs väggar ur PDF' om det är en vektor-PDF" med bara Stäng, fast
+bilden är skarp och read-plan-names/process-floorplan svarade 200 (väggar hittades, rumsnamn tomma). Valet "Läs
+väggar ur PDF" finns inte. Nybörjaren ritade köket själv och gissade vilket rum det var. Vägen utan rumsnamn måste
+leda någonstans: lägg in väggarna och fråga rumsnamn med frågepanelen (finns för vektor), och felet ska ge en väg
+("Sätt skalan och rita av" med knapp). E2E-testet för bilden mockar rumsnamnen och ser därför inte stoppet: lägg ett
+test utan mock. Tankstrecket i texten bort.
+
+---
+id: project-create-name-field-2026-10-31
+status: todo
+priority: P2
+tags: [onboarding, renaida, ux, blind-granskning, carl-decision]
+created: 2026-10-31
+---
+## Nytt projekt: ett namnfält, Renaida som val
+
+Båda blinda granskarna 31 okt (proffskonto): ingen knapp "Nytt projekt", bara "Skapa med Renaida" → sex frågor (jobb,
+arbeten, kund, proffsposter, yta, adress, budget), ingen fråga om namn (projektet hette "Renovation project" tills de
+råkade klicka på texten), och den fyllda knappen efteråt var "Direkt till offerten". Designern: 3,5 av 5 minuter
+innan ritverktyget öppnats. "Öppna projektet" gav 4 s tom sida. Förslag: "Nytt projekt" med namnfält som primär väg,
+"Låt Renaida fylla i" som val; efter skapandet är "Öppna projektet" primär och offerten ett val. Carls beslut: Renaida
+är flödets hjärta i dag. Underlag: `blind-designer/rapport.md` steg 03–16, `blind-nyborjare/rapport.md` steg 2–10.
 
 ---
 id: fraga-projektdokumenten-rag-2026-10-30

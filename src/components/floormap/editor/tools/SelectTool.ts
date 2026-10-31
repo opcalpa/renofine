@@ -712,7 +712,8 @@ export class SelectTool extends BaseTool {
     // opacity and "Rita av" are one click away; a drag over it still draws a marquee (Carl 16 okt).
     if (this.drag.kind === 'maybe-marquee' && !this.drag.room && !e.shiftKey) {
       const layer = store.shapes
-        .filter((s) => s.type === 'image' && s.locked && (s.planId === store.currentPlanId || !s.planId))
+        // A hidden underlay (Rätta: Dölj bilden) is out of sight and out of reach (blind review 31 okt).
+        .filter((s) => s.type === 'image' && s.locked && !s.hidden && (s.planId === store.currentPlanId || !s.planId))
         .sort((a, b) => (b.zIndex ?? 0) - (a.zIndex ?? 0))
         .find((s) => {
           const c = s.coordinates as { x: number; y: number; width: number; height: number };

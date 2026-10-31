@@ -3,26 +3,37 @@
  * written here, drawn in the plan's margin with Visning → Instruktioner. Stored on the
  * shape (`notes`), one shape.update per edit, so one Ångra takes it back.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
+import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
 import { Row } from './panelParts';
 import { updateRoomItemDetailForShape } from '../utils/roomItemLink';
 
+/** Write the note on the shape, unless it already says so (then no undo step is added). */
+function saveNote(shapeId: string, text: string) {
+  const shape = useFloorMapStore.getState().shapes.find((s) => s.id === shapeId);
+  if (!shape || (shape.notes ?? '').trim() === text) return;
+  execute('shape.update', { id: shapeId, updates: { notes: text || undefined } });
+  // An object's post carries it to the room's list and the worker's view; a room's or a wall's goes there from the shape.
+  if (shape.type !== 'room' && shape.type !== 'wall') void updateRoomItemDetailForShape(shapeId, 'notes', text || null).catch(() => undefined);
+}
+
 export function InstructionRow({ shape, open, onToggle, placeholder }: { shape: FloorMapShape; open: boolean; onToggle: (id: string) => void; placeholder?: string }) {
   const { t } = useTranslation();
-  const current = shape.notes ?? '';
-  const [value, setValue] = useState(current);
+  const [value, setValue] = useState(shape.notes ?? '');
   useEffect(() => setValue(shape.notes ?? ''), [shape.id, shape.notes]);
+  // A click on the plan closes the panel before the field loses focus (blind review 31 okt: the
+  // designer's instruction was gone). What is typed is saved when the row leaves or changes object.
+  const typed = useRef(value);
+  typed.current = value;
+  useEffect(() => {
+    const id = shape.id;
+    return () => saveNote(id, typed.current.trim());
+  }, [shape.id]);
 
-  const commit = () => {
-    const next = value.trim();
-    if (next === current.trim()) return;
-    execute('shape.update', { id: shape.id, updates: { notes: next || undefined } });
-    // An object's post carries it to the room's list and the worker's view; a room's or a wall's goes there from the shape.
-    if (shape.type !== 'room' && shape.type !== 'wall') void updateRoomItemDetailForShape(shape.id, 'notes', next || null).catch(() => undefined);
-  };
+  const commit = () => saveNote(shape.id, value.trim());
 
   return (
     <Row
