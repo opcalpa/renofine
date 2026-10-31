@@ -63,6 +63,7 @@ import { isSlabMaterial } from '../canvas/utils/slabMaterials';
 import { SpotsRow } from './SpotsRow';
 import { BelongsToRow } from './BelongsToRow';
 import { InstructionRow } from './InstructionRow';
+import { ProductLinkRow, PurchaseRow, type LinkedRoomItem } from './PurchaseRows';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -368,11 +369,11 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
     queryFn: async () => {
       const { data, error } = await supabase
         .from('room_items')
-        .select('id, title, install_status, detail')
+        .select('id, title, install_status, detail, room_id, task_id, purchase_order_item_id')
         .eq('floor_map_shape_id', id!)
         .maybeSingle();
       if (error) throw error;
-      return data as { id: string; title: string; install_status: string; detail: { product_link?: string; quantity?: number } | null } | null;
+      return data as (LinkedRoomItem & { install_status: string }) | null;
     },
   });
 
@@ -750,14 +751,22 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
                   {t('objectDetails.linkedItemHint', 'Samma post som i rummets lista och hos hantverkaren: {{title}}', { title: item.title })}
                   {item.detail?.quantity != null ? ` · ×${item.detail.quantity}` : ''}
                 </p>
-                {item.detail?.product_link && (
-                  <a href={item.detail.product_link} target="_blank" rel="noopener noreferrer" className="text-gray-700 underline underline-offset-2 hover:text-gray-900">
-                    {t('roomItems.productLink', 'Produktlänk')}
-                  </a>
-                )}
               </div>
             )}
           </Row>
+        )}
+
+        <ProductLinkRow shape={shape} item={item} open={openId === 'object-product-link'} onToggle={toggle} disabled={disabled} />
+        {item && !isDemo && (
+          <PurchaseRow
+            projectId={projectId}
+            item={item}
+            name={shownObjectName(shape.name, def, t)}
+            productLink={shape.productLink ?? item.detail?.product_link ?? null}
+            open={openId === 'object-purchase'}
+            onToggle={toggle}
+            disabled={disabled}
+          />
         )}
 
         <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />

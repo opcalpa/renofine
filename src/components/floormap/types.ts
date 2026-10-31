@@ -212,6 +212,8 @@ export interface FloorMapShape {
   hasBackground?: boolean; // Background rectangle for text
   rotation?: number; // Rotation angle in degrees
   notes?: string; // Construction notes and instructions for this object
+  /** Where the object is bought or read about (Objektdetaljer → Produktlänk); mirrored to its room post. */
+  productLink?: string;
   attachedToWall?: string; // ID of wall this door/opening is attached to
   positionOnWall?: number; // Position along wall (0-1)
   parentWallId?: string; // ID of wall this elevation shape belongs to (for elevation view objects)
