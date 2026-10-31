@@ -13,6 +13,24 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: ritverktyget-avskalning-2026-10-31
+status: doing
+priority: P1
+tags: [floorplanner, import, ux, design, pelare-visuell, pelare-basal, carl-request, omdomesmodellen-forst]
+created: 2026-10-31
+---
+## Skala av ritverktyget: import, bekräftelser, menyer, Lager, detaljer — varje pixel motiverad
+
+Carl 31 okt: "se över hela nuvarande ritverktyg och flöden i det för att importera ritningar, alla bekräftelse steg,
+menyerna, Layers och detaljer hur dessa hjälper och lever ihop, kan vi skala av utan att tappa funktion för både
+proffset och nybörjaren? det ska vara enkelt och smart och intuitivt, varje pixel ska vara motiverad".
+Fyra steg: 1 inventering (KLAR 31 okt, arbetshästen), 2 granskning mot ui-proffs/copywriter/tvatta-text + två blinda
+granskare (designer, nybörjare) på omdömesmodellen, 3 beslutsdokument + mock i Claude Design, 4 bygge kort för kort.
+Underlag: `~/PA/Documents/Projekt/Renofine/Design/Granskning/2026-10-31-avskalning/README.md` (huvudfynden) och fyra
+inventering.md. Två regelbrott på telefon (väggvyn redigerar; instruktionen syns inte i hantverkarens förhandsvisning)
+bör kontrolleras och rättas oavsett granskningen.
+
+---
 id: fraga-projektdokumenten-rag-2026-10-30
 status: parked
 priority: P2
