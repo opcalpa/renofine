@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { signPayloadUrls } from "../_shared/fileUrl.ts";
 import { inWorldUnits } from "../_shared/shapeUnits.ts";
+import { roomItemSourceHash, roomSourceHash, taskSourceHash } from "../_shared/translationSource.ts";
 import {
   extractWallInstructions,
   extractWallSideFinishes,
@@ -76,6 +77,24 @@ async function projectPreviewRecord(
     can_log_receipts: false,
     expires_at: "9999-12-31T00:00:00Z",
   };
+}
+
+type ChecklistRow = { id: string; title?: string; items?: Array<{ id: string; title: string; completed?: boolean }> };
+
+/**
+ * The task's checklists with the translated words: the translation was saved with the ticks of
+ * that moment, so a box the worker ticked afterwards came back unticked on the next load.
+ */
+function withTranslatedTitles(source: unknown, translated: unknown): unknown {
+  if (!Array.isArray(source)) return source;
+  if (!Array.isArray(translated)) return source;
+  const tr = new Map((translated as ChecklistRow[]).map((cl) => [cl.id, cl]));
+  return (source as ChecklistRow[]).map((cl) => {
+    const t = tr.get(cl.id);
+    if (!t) return cl;
+    const itemTitle = new Map((t.items ?? []).map((i) => [i.id, i.title]));
+    return { ...cl, title: t.title || cl.title, items: (cl.items ?? []).map((i) => ({ ...i, title: itemTitle.get(i.id) || i.title })) };
+  });
 }
 
 serve(async (req) => {
@@ -403,18 +422,39 @@ serve(async (req) => {
     let translationsMap: Record<string, { title: string; description: string | null; checklists: unknown }> = {};
     let roomTranslationsMap: Record<string, { name: string; description: string | null }> = {};
     if (workerLang && workerLang !== "en" && workerLang !== "sv") {
+      // A translation counts only when it was made from the words that stand now
+      // (source_hash): an edited task or room is translated again, never shown stale.
+      const taskHash = new Map(await Promise.all((tasks || []).map(async (t) => [t.id as string, await taskSourceHash(t)] as const)));
+      const roomHash = new Map(await Promise.all(roomIds.map(async (id) => {
+        const r = roomsMap[id] as { name: string; description: string | null } | undefined;
+        return [id, r ? await roomSourceHash(r) : ""] as const;
+      })));
       const readTaskTranslations = async () => {
         const { data } = await sb
           .from("task_translations")
-          .select("task_id, title, description, checklists")
+          .select("task_id, title, description, checklists, source_hash")
           .in("task_id", taskIds)
           .eq("language", workerLang);
         translationsMap = {};
         for (const tr of data || []) {
+          if (tr.source_hash !== taskHash.get(tr.task_id)) continue;
           translationsMap[tr.task_id] = { title: tr.title, description: tr.description, checklists: tr.checklists };
         }
       };
-      await readTaskTranslations();
+      const readRoomTranslations = async () => {
+        roomTranslationsMap = {};
+        if (roomIds.length === 0) return;
+        const { data: roomTrs } = await sb
+          .from("room_translations")
+          .select("room_id, name, description, source_hash")
+          .in("room_id", roomIds)
+          .eq("language", workerLang);
+        for (const rtr of roomTrs || []) {
+          if (rtr.source_hash !== roomHash.get(rtr.room_id)) continue;
+          roomTranslationsMap[rtr.room_id] = { name: rtr.name, description: rtr.description };
+        }
+      };
+      await Promise.all([readTaskTranslations(), readRoomTranslations()]);
 
       // Translations used to be produced ONCE, at invite time, for the invite
       // language only. Switching the flag to any other language therefore left
@@ -424,7 +464,9 @@ serve(async (req) => {
       // So: fill the gap on demand. `translate-task-content` skips whatever is
       // already cached, which makes this free on every later load, and the
       // switch pays the cost once per project and language.
-      if (taskIds.length > 0 && Object.keys(translationsMap).length < taskIds.length) {
+      const stale = Object.keys(translationsMap).length < (tasks || []).length
+        || Object.keys(roomTranslationsMap).length < Object.keys(roomsMap).length;
+      if (taskIds.length > 0 && stale) {
         try {
           const res = await fetch(`${SUPABASE_URL}/functions/v1/translate-task-content`, {
             method: "POST",
@@ -435,22 +477,11 @@ serve(async (req) => {
             },
             body: JSON.stringify({ taskIds, targetLanguage: workerLang }),
           });
-          if (res.ok) await readTaskTranslations();
+          if (res.ok) await Promise.all([readTaskTranslations(), readRoomTranslations()]);
           else console.error("On-demand translation failed:", res.status);
         } catch (err) {
           // A failed translation must never cost the worker their job list.
           console.error("On-demand translation error:", err);
-        }
-      }
-
-      if (roomIds.length > 0) {
-        const { data: roomTrs } = await sb
-          .from("room_translations")
-          .select("room_id, name, description")
-          .in("room_id", roomIds)
-          .eq("language", workerLang);
-        for (const rtr of roomTrs || []) {
-          roomTranslationsMap[rtr.room_id] = { name: rtr.name, description: rtr.description };
         }
       }
 
@@ -462,9 +493,11 @@ serve(async (req) => {
         }
       }
 
-      // Apply room-item free-text translations (custom title + notes) to the
-      // floor + wall objects built in 5f, so object tooltips read in the worker's
-      // language. Electrical enum titles still resolve via i18n on the client.
+      // Apply room-item custom-title translations to the floor + wall objects
+      // built in 5f. Electrical enum titles still resolve via i18n on the client.
+      // The notes are an instruction and are translated on the client from the
+      // text that stands now (workerContentTranslation): the cache is per item,
+      // so a note changed after the invite would show its old translation.
       const allObjIds = [
         ...floorPlanObjects.map((o) => o.id),
         ...wallObjects.map((o) => o.id),
@@ -472,17 +505,19 @@ serve(async (req) => {
       if (allObjIds.length > 0) {
         const { data: itemTrs } = await sb
           .from("room_item_translations")
-          .select("room_item_id, title, notes")
+          .select("room_item_id, title, source_hash")
           .in("room_item_id", allObjIds)
           .eq("language", workerLang);
-        const itemTrMap: Record<string, { title: string | null; notes: string | null }> = {};
+        const objById = new Map([...floorPlanObjects, ...wallObjects].map((o) => [o.id, o]));
+        const itemTrMap: Record<string, { title: string | null }> = {};
         for (const tr of itemTrs || []) {
-          itemTrMap[tr.room_item_id] = { title: tr.title, notes: tr.notes };
+          const obj = objById.get(tr.room_item_id);
+          if (!obj || tr.source_hash !== await roomItemSourceHash({ title: obj.title, notes: obj.notes })) continue;
+          itemTrMap[tr.room_item_id] = { title: tr.title };
         }
         for (const obj of [...floorPlanObjects, ...wallObjects]) {
           const tr = itemTrMap[obj.id];
           if (tr?.title) obj.title = tr.title;
-          if (tr?.notes) obj.notes = tr.notes;
         }
       }
     }
@@ -659,7 +694,7 @@ serve(async (req) => {
         description: taskOverride?.description ?? tr?.description ?? task.description,
         status: task.status,
         progress: task.progress || 0,
-        checklists: taskOverride?.checklists || tr?.checklists || task.checklists || [],
+        checklists: taskOverride?.checklists || withTranslatedTitles(task.checklists, tr?.checklists) || [],
         photos: photosByTask[task.id] || [],
         beforePhotos: filteredBeforePhotos,
         instructionImages: instructionImagesByTask[task.id] || [],

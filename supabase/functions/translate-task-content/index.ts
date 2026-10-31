@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { roomItemSourceHash, roomSourceHash, taskSourceHash } from "../_shared/translationSource.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -93,15 +94,13 @@ serve(async (req) => {
 
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // Identify tasks that still need translation for the target language.
+    // A cached translation counts only when it was made from the words that stand now.
     const { data: existingTasks } = await sb
       .from("task_translations")
-      .select("task_id")
+      .select("task_id, source_hash")
       .in("task_id", taskIds)
       .eq("language", targetLanguage);
-
-    const cachedTaskIds = new Set((existingTasks || []).map((e) => e.task_id));
-    const missingTaskIds = taskIds.filter((id: string) => !cachedTaskIds.has(id));
+    const cachedTaskHash = new Map((existingTasks || []).map((e) => [e.task_id as string, e.source_hash as string | null]));
 
     // Always fetch tasks (even cached ones) so we can derive room ids for
     // the room-translation half. Cached tasks will be filtered out of the
@@ -116,7 +115,8 @@ serve(async (req) => {
     }
 
     const allTasks = tasks as TaskRow[];
-    const tasksToTranslate = allTasks.filter((t) => missingTaskIds.includes(t.id));
+    const taskHash = new Map(await Promise.all(allTasks.map(async (t) => [t.id, await taskSourceHash(t)] as const)));
+    const tasksToTranslate = allTasks.filter((t) => cachedTaskHash.get(t.id) !== taskHash.get(t.id));
 
     // Derive room ids referenced by the assigned tasks, then check which
     // already have a translation cached for the target language.
@@ -126,29 +126,26 @@ serve(async (req) => {
     }
     const roomIds = Array.from(roomIdSet);
 
-    let roomsToTranslate: RoomRow[] = [];
+    const roomsToTranslate: RoomRow[] = [];
+    const roomHash = new Map<string, string>();
     if (roomIds.length > 0) {
-      const { data: existingRooms } = await sb
-        .from("room_translations")
-        .select("room_id")
-        .in("room_id", roomIds)
-        .eq("language", targetLanguage);
-      const cachedRoomIds = new Set((existingRooms || []).map((r) => r.room_id));
-      const missingRoomIds = roomIds.filter((id) => !cachedRoomIds.has(id));
-
-      if (missingRoomIds.length > 0) {
-        const { data: rooms } = await sb
-          .from("rooms")
-          .select("id, name, description")
-          .in("id", missingRoomIds);
-        roomsToTranslate = (rooms as RoomRow[]) || [];
+      const [{ data: existingRooms }, { data: rooms }] = await Promise.all([
+        sb.from("room_translations").select("room_id, source_hash").in("room_id", roomIds).eq("language", targetLanguage),
+        sb.from("rooms").select("id, name, description").in("id", roomIds),
+      ]);
+      const cachedRoomHash = new Map((existingRooms || []).map((r) => [r.room_id as string, r.source_hash as string | null]));
+      for (const r of (rooms as RoomRow[]) || []) {
+        const h = await roomSourceHash(r);
+        roomHash.set(r.id, h);
+        if (cachedRoomHash.get(r.id) !== h) roomsToTranslate.push(r);
       }
     }
 
     // Placed room-items (objects shown on the worker mini-map) carry free-text
     // — a custom title and detail.notes — that also needs translating. Mirror the
     // room half: derive from the same assigned rooms, skip already-cached ones.
-    let roomItemsToTranslate: RoomItemRow[] = [];
+    const roomItemsToTranslate: RoomItemRow[] = [];
+    const roomItemHash = new Map<string, string>();
     if (roomIds.length > 0) {
       const { data: placedItems } = await sb
         .from("room_items")
@@ -163,11 +160,15 @@ serve(async (req) => {
       if (candidates.length > 0) {
         const { data: existingItems } = await sb
           .from("room_item_translations")
-          .select("room_item_id")
+          .select("room_item_id, source_hash")
           .in("room_item_id", candidates.map((c) => c.id))
           .eq("language", targetLanguage);
-        const cachedItemIds = new Set((existingItems || []).map((e) => e.room_item_id));
-        roomItemsToTranslate = candidates.filter((c) => !cachedItemIds.has(c.id));
+        const cachedItemHash = new Map((existingItems || []).map((e) => [e.room_item_id as string, e.source_hash as string | null]));
+        for (const c of candidates) {
+          const h = await roomItemSourceHash({ title: c.title, notes: c.detail?.notes ?? null });
+          roomItemHash.set(c.id, h);
+          if (cachedItemHash.get(c.id) !== h) roomItemsToTranslate.push(c);
+        }
       }
     }
 
@@ -291,6 +292,7 @@ Input/output format:
         title: tr.title,
         description: tr.description || null,
         checklists: translatedChecklists.length > 0 ? translatedChecklists : null,
+        source_hash: taskHash.get(tr.id) ?? null,
         translated_at: now,
       };
     });
@@ -300,6 +302,7 @@ Input/output format:
       language: targetLanguage,
       name: rr.name,
       description: rr.description || null,
+      source_hash: roomHash.get(rr.id) ?? null,
       translated_at: now,
     }));
 
@@ -308,6 +311,7 @@ Input/output format:
       language: targetLanguage,
       title: ri.title || null,
       notes: ri.notes || null,
+      source_hash: roomItemHash.get(ri.id) ?? null,
       translated_at: now,
     }));
 

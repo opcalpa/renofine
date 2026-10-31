@@ -41,6 +41,8 @@ export interface RoomObjectInfo {
   finish?: string | null;
   /** Runtime translation of finish into the worker's language (WorkerView). */
   translatedFinish?: string | null;
+  /** Runtime translation of the written instruction (notes). */
+  translatedNotes?: string | null;
   /** Reference photo of the object, shown in the info card. */
   imageUrl?: string | null;
 }
@@ -67,6 +69,8 @@ export interface WallSurface {
   material: string | null;
   treatment: string | null;
   treatmentColor: string | null;
+  translatedMaterial?: string | null;
+  translatedTreatment?: string | null;
 }
 
 /**
@@ -187,7 +191,7 @@ export function ObjectInfoCard({
             <span className="text-foreground">{object.translatedFinish || object.finish}</span>
           </div>
         )}
-        {object.notes && <div className="whitespace-pre-wrap">{object.notes}</div>}
+        {object.notes && <div className="whitespace-pre-wrap" title={object.translatedNotes ? object.notes : undefined}>{object.translatedNotes || object.notes}</div>}
         {object.imageUrl && (
           <a href={object.imageUrl} target="_blank" rel="noopener noreferrer" className="block">
             <img

@@ -8,10 +8,8 @@ import type { FloorPlanObject, WallFinish, WallNote, WallObject, WallSurface } f
 import {
   fetchWorkerRuntimeTranslations,
   needsRuntimeTranslation,
+  applyWorkerRuntimeTranslations,
   WELCOME_ID,
-  WN_PREFIX,
-  FIN_PREFIX,
-  II_PREFIX,
 } from "@/lib/workerContentTranslation";
 
 interface WorkerInstructionsViewProps {
@@ -99,37 +97,9 @@ export function WorkerInstructionsView({
       if (needsRuntimeTranslation(viewData.language)) {
         void fetchWorkerRuntimeTranslations(viewData, viewData.language).then((trMap) => {
           if (trMap.size === 0) return;
-          setData((prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              tasks: prev.tasks.map((task) => ({
-                ...task,
-                messages: task.messages.map((msg) => ({
-                  ...msg,
-                  translatedContent: trMap.get(msg.id) || msg.translatedContent || null,
-                })),
-                instructionImages: task.instructionImages?.map((img) => ({
-                  ...img,
-                  translatedDescription:
-                    trMap.get(II_PREFIX + img.id) || img.translatedDescription || null,
-                })),
-              })),
-              wallNotes: prev.wallNotes?.map((n) => ({
-                ...n,
-                translatedText: trMap.get(WN_PREFIX + n.id) || n.translatedText || null,
-              })),
-              floorPlanObjects: prev.floorPlanObjects?.map((o) => ({
-                ...o,
-                translatedFinish: trMap.get(FIN_PREFIX + o.id) || o.translatedFinish || null,
-              })),
-              wallObjects: prev.wallObjects?.map((o) => ({
-                ...o,
-                translatedFinish: trMap.get(FIN_PREFIX + o.id) || o.translatedFinish || null,
-              })),
-              welcomeMessage: trMap.get(WELCOME_ID) || prev.welcomeMessage,
-            };
-          });
+          setData((prev) =>
+            prev ? { ...applyWorkerRuntimeTranslations(prev, trMap), welcomeMessage: trMap.get(WELCOME_ID) || prev.welcomeMessage } : prev,
+          );
         });
       }
     } catch {

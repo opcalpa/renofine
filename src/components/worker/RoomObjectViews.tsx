@@ -60,8 +60,11 @@ export function RoomObjectViews({
     (floorObjects || []).some((o) => o.roomId === highlightRoomId);
 
   const [view, setView] = useState<"floor" | "wall">("floor");
+  // The instructions read in the worker's language; one tap shows them as they were written.
+  const [original, setOriginal] = useState(false);
   // Written instructions as numbers on the drawing and a list under it, in the worker's language.
   const instructions = numberedInstructions(highlightRoomId, floorObjects, wallObjects);
+  const translated = instructions.some((i) => i.original) || (planNotes ?? []).some((p) => p.translatedText);
   const numbers = new Map(instructions.map((i) => [i.id, i.n]));
   // Force the only available view when one layer is empty.
   const active = !hasFloor && hasWall ? "wall" : !hasWall && hasFloor ? "floor" : view;
@@ -118,13 +121,20 @@ export function RoomObjectViews({
 
       {(instructions.length > 0 || (planNotes?.length ?? 0) > 0) && (
         <ol className="space-y-1 rounded-lg border px-3 py-2 text-sm" data-testid="worker-instructions">
-          <li className="text-xs font-medium uppercase text-muted-foreground">{t("worker.instructionsTitle", "Instruktioner")}</li>
+          <li className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+            <span className="font-medium uppercase">{t("worker.instructionsTitle", "Instruktioner")}</span>
+            {translated && (
+              <button type="button" className="underline-offset-2 hover:underline" onClick={() => setOriginal((o) => !o)} data-testid="worker-instructions-original">
+                {original ? t("worker.showTranslated", "Visa översatt") : t("worker.showOriginal", "Visa original")}
+              </button>
+            )}
+          </li>
           {(planNotes ?? []).map((p, i) => (
             <li key={`plan-${i}`} className="flex gap-2">
               <span className="w-4 shrink-0" />
               <span>
                 <span className="text-muted-foreground">{p.kind === "room" ? t("worker.planNoteRoom", "Rummet") : t("worker.planNoteWall", "Vägg")}: </span>
-                <span className="whitespace-pre-wrap">{p.text}</span>
+                <span className="whitespace-pre-wrap">{(!original && p.translatedText) || p.text}</span>
               </span>
             </li>
           ))}
@@ -133,7 +143,7 @@ export function RoomObjectViews({
               <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">{i.n}</span>
               <span>
                 <span className="text-muted-foreground">{i.title}: </span>
-                <span className="whitespace-pre-wrap">{i.text}</span>
+                <span className="whitespace-pre-wrap">{(original && i.original) || i.text}</span>
               </span>
             </li>
           ))}

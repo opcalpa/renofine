@@ -9,6 +9,8 @@ import type { FloorPlanObject, WallObject } from './roomObjectShared';
 export interface PlanNote {
   kind: 'room' | 'wall';
   text: string;
+  /** The worker's language, when it is not the drawing's. */
+  translatedText?: string | null;
 }
 
 export interface NumberedInstruction {
@@ -16,11 +18,17 @@ export interface NumberedInstruction {
   n: number;
   title: string;
   text: string;
+  /** The text as written, when `text` is its translation. */
+  original?: string;
 }
 
 export function numberedInstructions(roomId: string | null, floor: FloorPlanObject[] = [], wall: WallObject[] = []): NumberedInstruction[] {
   const has = (o: { roomId: string | null; notes: string | null }) => o.roomId === roomId && !!o.notes?.trim();
   const onFloor = floor.filter(has).sort((a, b) => a.y - b.y || a.x - b.x);
   const onWalls = wall.filter(has).sort((a, b) => a.wallId.localeCompare(b.wallId) || a.distanceFromWallStart - b.distanceFromWallStart);
-  return [...onFloor, ...onWalls].map((o, i) => ({ id: o.id, n: i + 1, title: o.title, text: o.notes!.trim() }));
+  return [...onFloor, ...onWalls].map((o, i) => {
+    const original = o.notes!.trim();
+    const translated = o.translatedNotes?.trim();
+    return { id: o.id, n: i + 1, title: o.title, text: translated || original, ...(translated ? { original } : {}) };
+  });
 }

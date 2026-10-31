@@ -147,8 +147,8 @@ export function WallElevationMiniView({
               {surfaceByWall[wall.wallId] && (
                 <span className="text-muted-foreground">
                   {[
-                    surfaceByWall[wall.wallId].material,
-                    surfaceByWall[wall.wallId].treatment,
+                    surfaceByWall[wall.wallId].translatedMaterial || surfaceByWall[wall.wallId].material,
+                    surfaceByWall[wall.wallId].translatedTreatment || surfaceByWall[wall.wallId].treatment,
                     surfaceByWall[wall.wallId].treatmentColor,
                   ]
                     .filter(Boolean)

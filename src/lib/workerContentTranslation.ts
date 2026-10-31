@@ -5,7 +5,10 @@
  * descriptions, checklists) server-side. But a handful of free-text fields are
  * translated at RUNTIME via translate-comments so they stay fresh without a
  * re-invite: non-worker messages, the welcome message, wall-anchored notes,
- * object finish instructions, and instruction-image descriptions.
+ * object finish and instructions, the room's and walls' instructions from the
+ * drawing, the walls' material and treatment, and instruction-image descriptions.
+ * An instruction is translated from the text that stands now: a cached
+ * translation of an older note would tell the worker the wrong thing.
  *
  * Both the real worker view (WorkerView) and the owner's faithful preview
  * (WorkerInstructionsView) run this exact pass, so the preview shows precisely
@@ -17,16 +20,29 @@ export const WELCOME_ID = "__welcome__";
 export const WN_PREFIX = "wn:";
 export const FIN_PREFIX = "fin:";
 export const II_PREFIX = "ii:";
+/** An object's written instruction. */
+export const NT_PREFIX = "nt:";
+/** A room's or wall's instruction from the drawing: `pn:<task's room id>:<index>`. */
+export const PN_PREFIX = "pn:";
+export const WSM_PREFIX = "wsm:";
+export const WST_PREFIX = "wst:";
+
+interface PlanNoteText { text: string; translatedText?: string | null }
+interface ObjectText { id: string; finish?: string | null; notes?: string | null; translatedFinish?: string | null; translatedNotes?: string | null }
+interface SurfaceText { wallId: string; material: string | null; treatment: string | null; translatedMaterial?: string | null; translatedTreatment?: string | null }
 
 interface TranslatableData {
   welcomeMessage?: string | null;
   tasks: Array<{
     messages: Array<{ id: string; content: string; isWorker: boolean }>;
     instructionImages?: Array<{ id: string; description: string }>;
+    roomId?: string | null;
+    room?: { planNotes?: PlanNoteText[] } | null;
   }>;
   wallNotes?: Array<{ id: string; text?: string | null }> | null;
-  floorPlanObjects?: Array<{ id: string; finish?: string | null }> | null;
-  wallObjects?: Array<{ id: string; finish?: string | null }> | null;
+  floorPlanObjects?: ObjectText[] | null;
+  wallObjects?: ObjectText[] | null;
+  wallSurfaces?: SurfaceText[] | null;
 }
 
 /** True when the language warrants runtime translation (sv/en are the source). */
@@ -64,13 +80,25 @@ export async function fetchWorkerRuntimeTranslations(
   }
   for (const o of [...(data.floorPlanObjects ?? []), ...(data.wallObjects ?? [])]) {
     if (o.finish?.trim()) items.push({ id: FIN_PREFIX + o.id, content: o.finish });
+    if (o.notes?.trim()) items.push({ id: NT_PREFIX + o.id, content: o.notes });
   }
+  for (const task of data.tasks) {
+    task.room?.planNotes?.forEach((p, i) => {
+      if (p.text.trim()) items.push({ id: `${PN_PREFIX}${task.roomId}:${i}`, content: p.text });
+    });
+  }
+  for (const w of data.wallSurfaces ?? []) {
+    if (w.material?.trim()) items.push({ id: WSM_PREFIX + w.wallId, content: w.material });
+    if (w.treatment?.trim()) items.push({ id: WST_PREFIX + w.wallId, content: w.treatment });
+  }
+  // A room's notes come with each of its tasks: translate them once.
+  const unique = [...new Map(items.map((i) => [i.id, i])).values()];
 
-  if (items.length === 0) return new Map();
+  if (unique.length === 0) return new Map();
 
   try {
     const { data: trData } = await supabase.functions.invoke("translate-comments", {
-      body: { comments: items, targetLanguage, workerToken },
+      body: { comments: unique, targetLanguage, workerToken },
     });
     if (!trData?.translations) return new Map();
     return new Map<string, string>(
@@ -82,4 +110,56 @@ export async function fetchWorkerRuntimeTranslations(
   } catch {
     return new Map();
   }
+}
+
+interface ApplicableData {
+  welcomeMessage?: string | null;
+  tasks: Array<{
+    messages: Array<{ id: string; translatedContent?: string | null }>;
+    instructionImages?: Array<{ id: string; translatedDescription?: string | null }>;
+    roomId?: string | null;
+    room?: { planNotes?: PlanNoteText[] } | null;
+  }>;
+  wallNotes?: Array<{ id: string; translatedText?: string | null }> | null;
+  floorPlanObjects?: ObjectText[] | null;
+  wallObjects?: ObjectText[] | null;
+  wallSurfaces?: SurfaceText[] | null;
+}
+
+/**
+ * Put the translations from `fetchWorkerRuntimeTranslations` next to the originals (never over them),
+ * so the worker view and the owner's preview read them the same way.
+ */
+export function applyWorkerRuntimeTranslations<T extends ApplicableData>(data: T, tr: Map<string, string>): T {
+  const onObject = <O extends ObjectText>(o: O): O => ({
+    ...o,
+    translatedFinish: tr.get(FIN_PREFIX + o.id) || o.translatedFinish || null,
+    translatedNotes: tr.get(NT_PREFIX + o.id) || o.translatedNotes || null,
+  });
+  return {
+    ...data,
+    tasks: data.tasks.map((task) => ({
+      ...task,
+      messages: task.messages.map((m) => ({ ...m, translatedContent: tr.get(m.id) || m.translatedContent || null })),
+      instructionImages: task.instructionImages?.map((img) => ({
+        ...img,
+        translatedDescription: tr.get(II_PREFIX + img.id) || img.translatedDescription || null,
+      })),
+      room: task.room && {
+        ...task.room,
+        planNotes: task.room.planNotes?.map((p, i) => ({
+          ...p,
+          translatedText: tr.get(`${PN_PREFIX}${task.roomId}:${i}`) || p.translatedText || null,
+        })),
+      },
+    })),
+    wallNotes: data.wallNotes?.map((n) => ({ ...n, translatedText: tr.get(WN_PREFIX + n.id) || n.translatedText || null })),
+    floorPlanObjects: data.floorPlanObjects?.map(onObject),
+    wallObjects: data.wallObjects?.map(onObject),
+    wallSurfaces: data.wallSurfaces?.map((w) => ({
+      ...w,
+      translatedMaterial: tr.get(WSM_PREFIX + w.wallId) || w.translatedMaterial || null,
+      translatedTreatment: tr.get(WST_PREFIX + w.wallId) || w.translatedTreatment || null,
+    })),
+  };
 }

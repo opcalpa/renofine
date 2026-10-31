@@ -23,10 +23,8 @@ import {
 import {
   fetchWorkerRuntimeTranslations,
   needsRuntimeTranslation,
+  applyWorkerRuntimeTranslations,
   WELCOME_ID,
-  WN_PREFIX,
-  FIN_PREFIX,
-  II_PREFIX,
 } from "@/lib/workerContentTranslation";
 
 // ---------------------------------------------------------------------------
@@ -144,7 +142,8 @@ export default function WorkerView() {
       setData(viewData);
 
       // Auto-translate runtime free text (messages, welcome, wall notes, object
-      // finish, instruction-image descriptions) when the worker's language
+      // finish and instructions, the drawing's room and wall instructions, wall
+      // material, instruction-image descriptions) when the worker's language
       // differs from sv/en. Originals stay intact; translations live in
       // separate fields so workers can toggle "Show original" per-message. The
       // exact same pass runs in the owner's preview (WorkerInstructionsView) via
@@ -155,37 +154,9 @@ export default function WorkerView() {
           if (trMap.size === 0) return;
           const welcomeT = trMap.get(WELCOME_ID);
           if (welcomeT) setWelcomeTranslated(welcomeT);
-          setData((prev) => {
-                if (!prev) return prev;
-                return {
-                  ...prev,
-                  tasks: prev.tasks.map((task) => ({
-                    ...task,
-                    messages: task.messages.map((msg) => ({
-                      ...msg,
-                      translatedContent: trMap.get(msg.id) || msg.translatedContent || null,
-                    })),
-                    instructionImages: task.instructionImages?.map((img) => ({
-                      ...img,
-                      translatedDescription: trMap.get(II_PREFIX + img.id) || img.translatedDescription || null,
-                    })),
-                  })),
-                  wallNotes: prev.wallNotes?.map((n) => ({
-                    ...n,
-                    translatedText: trMap.get(WN_PREFIX + n.id) || n.translatedText || null,
-                  })),
-                  floorPlanObjects: prev.floorPlanObjects?.map((o) => ({
-                    ...o,
-                    translatedFinish: trMap.get(FIN_PREFIX + o.id) || o.translatedFinish || null,
-                  })),
-                  wallObjects: prev.wallObjects?.map((o) => ({
-                    ...o,
-                    translatedFinish: trMap.get(FIN_PREFIX + o.id) || o.translatedFinish || null,
-                  })),
-                };
-              });
-            })
-            .catch((err) => console.error("Translation failed:", err));
+          setData((prev) => (prev ? applyWorkerRuntimeTranslations(prev, trMap) : prev));
+        })
+          .catch((err) => console.error("Translation failed:", err));
       }
     } catch (err) {
       console.error("Failed to load worker data:", err);

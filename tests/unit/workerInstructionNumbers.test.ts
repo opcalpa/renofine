@@ -15,3 +15,11 @@ test('only the room’s objects with a written instruction are numbered: floor i
     [wall('w2', 'b', 0, 'uttag'), wall('w1', 'a', 500, 'spot')]);
   assert.deepEqual(list.map((i) => [i.n, i.id]), [[1, 'high'], [2, 'low'], [3, 'w1'], [4, 'w2']]);
 });
+
+test('a translated instruction reads in the worker’s language and keeps the text as written', () => {
+  const o = { ...floor('a', 0, 0, 'Förbered el'), translatedNotes: 'Przygotuj prąd' };
+  const [i] = numberedInstructions('r', [o], []);
+  assert.equal(i.text, 'Przygotuj prąd');
+  assert.equal(i.original, 'Förbered el');
+  assert.equal(numberedInstructions('r', [floor('b', 0, 0, 'el')], [])[0].original, undefined);
+});
