@@ -2480,13 +2480,13 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             band per face, construction notes). The summary reads what is set. */}
         {currentSegment?.wall && (
           <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-            <button
+            {!isPhone && <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
               data-testid="elevation-import-open"
               onClick={() => setElevationImportOpen(true)}
             >
               {t('elevationImport.open', 'Hämta kakel och skåp från en ritning')}
-            </button>
+            </button>}
             <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
               data-testid="wall-surface-chip"
@@ -4083,7 +4083,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Objektdetaljer: the same panel as the plan and 3D (double-click an object) */}
         <ObjectDetailsPanel projectId={projectId} isDemo={isDemo} />
-        <WallDetailsPanel inElevation />
+        {/* The phone reviews; the wall's thickness, height, colour and instruction are set on a computer. */}
+        <WallDetailsPanel inElevation isReadOnly={isPhone} />
         <RoomFloorPanel />
         <OpeningDetailsPanel />
         <MultiDetailsPanel />

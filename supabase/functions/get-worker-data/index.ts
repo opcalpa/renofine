@@ -368,6 +368,54 @@ serve(async (req) => {
           });
         }
       }
+
+      // Objects on the plan without a post in the room's list (an import makes none): the
+      // worker gets them too, with their written instruction and link, read from the drawing.
+      const withPost = new Set(objShapeIds);
+      const { data: drawn } = await sb
+        .from("floor_map_shapes")
+        .select("id, room_id, shape_data, schema_version")
+        .eq("project_id", tokenRecord.project_id)
+        .in("room_id", roomIds)
+        .in("shape_type", ["freehand", "symbol"])
+        .not("plan_id", "is", null)
+        .then(inWorldUnits);
+      for (const s of drawn || []) {
+        if (withPost.has(s.id)) continue;
+        const sd = (s.shape_data as Record<string, unknown>) || {};
+        const md = (sd.metadata || {}) as Record<string, unknown>;
+        if (md.isUnifiedObject !== true || typeof md.unifiedObjectId !== "string" || sd.hidden === true) continue;
+        const x = typeof md.placementX === "number" ? md.placementX : null;
+        const y = typeof md.placementY === "number" ? md.placementY : null;
+        const wr = sd.wallRelative as Record<string, unknown> | undefined;
+        const base = {
+          id: s.id,
+          drawingObjectId: s.id,
+          roomId: s.room_id as string | null,
+          taskId: null,
+          category: typeof sd.objectCategory === "string" ? sd.objectCategory : md.unifiedObjectId.split("_")[0],
+          subtype: md.unifiedObjectId,
+          title: typeof sd.name === "string" && sd.name ? sd.name : md.unifiedObjectId,
+          installStatus: md.installStatus === "installed" ? "installed" : "planned",
+          productLink: typeof sd.productLink === "string" ? sd.productLink : null,
+          quantity: null,
+          notes: typeof sd.notes === "string" && sd.notes.trim() ? sd.notes : null,
+          finish: null,
+          imageUrl: null,
+        };
+        if (x !== null && y !== null) {
+          floorPlanObjects.push({ ...base, x, y });
+        } else if (wr && typeof wr.wallId === "string") {
+          wallObjects.push({
+            ...base,
+            wallId: wr.wallId,
+            distanceFromWallStart: typeof wr.distanceFromWallStart === "number" ? wr.distanceFromWallStart : 0,
+            elevationBottom: typeof wr.elevationBottom === "number" ? wr.elevationBottom : 0,
+            width: typeof wr.width === "number" ? wr.width : 100,
+            height: typeof wr.height === "number" ? wr.height : 100,
+          });
+        }
+      }
     }
 
     // The room's and its walls' written instructions from the drawing (Instruktion in the planner's panels).

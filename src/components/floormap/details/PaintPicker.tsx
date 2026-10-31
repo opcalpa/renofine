@@ -36,9 +36,11 @@ interface PaintPickerProps {
   inheritedHex?: string | null;
   /** Inside an open panel row: code, make and product shown, no fold of its own. */
   expanded?: boolean;
+  /** False where the detail has a Produktlänk row of its own (an object): one link field, not two. */
+  withLink?: boolean;
 }
 
-export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testPrefix, inheritedHex, expanded }: PaintPickerProps) {
+export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testPrefix, inheritedHex, expanded, withLink = true }: PaintPickerProps) {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const recent = useMemo(() => projectPaints(shapes), [shapes]);
@@ -248,7 +250,7 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
           </div>
           <TextField label={t('paint.brand', 'Fabrikat')} value={spec?.brand ?? ''} placeholder="Alcro, Beckers…" disabled={disabled} onCommit={(v) => setField('brand', v)} />
           <TextField label={t('paint.product', 'Produkt')} value={spec?.product ?? ''} placeholder={t('paint.productPlaceholder', 'Bestå matt…')} disabled={disabled} onCommit={(v) => setField('product', v)} />
-          <div className="col-span-2 flex items-end gap-1.5">
+          {withLink && <div className="col-span-2 flex items-end gap-1.5">
             <div className="min-w-0 flex-1">
               <TextField label={t('paint.url', 'Länk till produkten')} value={spec?.url ?? ''} placeholder="https://…" disabled={disabled} onCommit={(v) => setField('url', v)} />
             </div>
@@ -264,7 +266,7 @@ export function PaintPicker({ hex, spec, onHex, onSpec, onPaint, disabled, testP
                 <ExternalLink className="h-4 w-4" />
               </a>
             )}
-          </div>
+          </div>}
           <div className="col-span-2">
             {spec?.code?.startsWith('NCS') && (
               <p className="mt-0.5 text-[11px] text-gray-500">{t('paint.ncsHint', 'NCS har ingen öppen färgtabell: välj närmaste ton för ritningen, koden är det som gäller.')}</p>

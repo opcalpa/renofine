@@ -685,6 +685,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
             disabled={disabled}
             testPrefix="object-paint"
             expanded
+            withLink={false}
           />
           {offer && <SiblingOfferBar key={offer.targets.length} offer={offer} onDone={() => setOffer(null)} />}
           {frontChoice && (
@@ -756,7 +757,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           </Row>
         )}
 
-        <ProductLinkRow shape={shape} item={item} open={openId === 'object-product-link'} onToggle={toggle} disabled={disabled} />
+        <ProductLinkRow shape={shape} item={item} fallback={paint?.url} open={openId === 'object-product-link'} onToggle={toggle} disabled={disabled} />
         {item && !isDemo && (
           <PurchaseRow
             projectId={projectId}

@@ -42,15 +42,17 @@ export function normaliseLink(raw: string): string {
   return /^https?:\/\//i.test(v) ? v : `https://${v}`;
 }
 
-export function ProductLinkRow({ shape, item, open, onToggle, disabled }: {
+export function ProductLinkRow({ shape, item, fallback, open, onToggle, disabled }: {
   shape: FloorMapShape;
   item: LinkedRoomItem | null | undefined;
+  /** A link written in the colour picker before this row existed. */
+  fallback?: string | null;
   open: boolean;
   onToggle: (id: string) => void;
   disabled?: boolean;
 }) {
   const { t } = useTranslation();
-  const current = shape.productLink ?? item?.detail?.product_link ?? '';
+  const current = shape.productLink ?? item?.detail?.product_link ?? fallback ?? '';
   const [value, setValue] = useState(current);
   useEffect(() => setValue(current), [shape.id, current]);
 
