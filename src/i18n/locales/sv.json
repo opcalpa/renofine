@@ -382,7 +382,7 @@
   },
   "beta": {
     "title": "Publik beta",
-    "message": "Hjälp oss bli bättre!",
+    "message": "Säg vad som skaver.",
     "feedbackLink": "Ge feedback"
   },
   "guest": {
@@ -560,10 +560,9 @@
     "overviewTitle": "Projektöversikt",
     "overviewDesc": "Se allt på ett ställe",
     "roleTitle": "Hur ska du använda Renofine?",
-    "roleDescription": "Vi anpassar upplevelsen för dig.",
     "roleHomeowner": "Hemägare",
     "roleHomeownerDesc": "Jag planerar en renovering av mitt hem",
-    "roleContractor": "Professionell",
+    "roleContractor": "Proffs",
     "roleContractorDesc": "Jag hanterar renoveringsprojekt åt kunder",
     "stat1": "Projekt hanterade",
     "stat2": "Aktiva företag",
@@ -575,27 +574,26 @@
       "pricing": "Priser",
       "homeowner": "Kundvy",
       "login": "Logga in",
-      "cta": "Kom igång — gratis"
+      "cta": "Kom igång gratis"
     },
     "hero": {
-      "pill": "Möt Renaida — din AI-kollega",
-      "h1": "Renoveringens första AI-kollega.",
-      "body": "Beskriv jobbet med ord eller ett foto — Renaida bygger projektet, läser dina kvitton och håller koll på budgeten. Offert, ROT, tidsplan och kundvy ingår, allt på ett ställe.",
-      "bodyMobile": "Beskriv jobbet — Renaida bygger projektet, läser dina kvitton och håller koll på budgeten. Offert, ROT och tidsplan ingår.",
-      "cta": "Kom igång — gratis",
-      "ctaSecondary": "Titta på ett exempel",
-      "micro": "Inga kontokrav · Beskriv ditt projekt på 2 minuter · Avsluta när du vill"
+      "pill": "Möt Renaida, din AI-kollega",
+      "h1": "Beskriv jobbet. Få hela projektet.",
+      "body": "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT, tidsplan och kundvy ingår.",
+      "bodyMobile": "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT och tidsplan ingår.",
+      "cta": "Kom igång gratis",
+      "ctaSecondary": "Titta på ett exempel"
     },
     "renaidaLive": {
       "subtitle": "AI-kollega · svarar direkt",
       "live": "Live-demo",
-      "greeting": "Hej! Jag är Renaida. Beskriv ett jobb — eller välj nedan — så visar jag hur snabbt ett projekt kan bli till.",
+      "greeting": "Hej! Jag är Renaida. Beskriv ett jobb eller välj ett nedan, så visar jag hur snabbt ett projekt blir till.",
       "placeholder": "Beskriv ett jobb…",
       "send": "Skicka",
       "typing": "Renaida skriver…",
-      "cta": "Skapa mitt projekt — gratis",
+      "cta": "Skapa mitt projekt gratis",
       "restart": "↺ Visa något annat",
-      "fallback": "Så här går det till på riktigt — skapa ett gratis konto så bygger jag ditt projekt med dig. Prova gärna ett av förslagen så länge.",
+      "fallback": "Så här går det till på riktigt: skapa ett gratis konto så bygger jag ditt projekt med dig. Prova gärna ett av förslagen så länge.",
       "labelRooms": "Rum",
       "labelTasks": "Arbeten",
       "labelBudget": "Budget (riktlinje, inkl. moms)",
@@ -608,144 +606,125 @@
         "capabilities": "Vad kan du hjälpa till med?"
       },
       "bathroom": {
-        "r1": "Vad kul! Ett badrum på ca 6 m² — jag skissar upp det direkt.",
+        "r1": "Vad kul! Ett badrum på ca 6 m², jag skissar upp det direkt.",
         "title": "Badrumsrenovering",
         "room": "Badrum · 6 m²",
-        "task1": "Rivning & bortforsling",
-        "task2": "Tätskikt & kakel",
-        "task3": "VVS — WC, dusch, blandare",
+        "task1": "Rivning och bortforsling",
+        "task2": "Tätskikt och kakel",
+        "task3": "VVS: WC, dusch, blandare",
         "task4": "Målning tak",
-        "r2": "Klart — där föddes projektet, på under en minut. Allt går att justera efteråt."
+        "r2": "Klart. Projektet finns, på under en minut. Allt går att justera efteråt."
       },
       "receipt": {
-        "r1": "Fota kvittot så läser jag av det åt dig — leverantör, rader och belopp.",
+        "r1": "Fota kvittot så läser jag av det åt dig: leverantör, rader och belopp.",
         "l1": "Kakel Carrara 30×60",
         "l2": "Fästmassa 20 kg",
         "l3": "Fog grå 5 kg",
         "match": "Matchar planerat: Kakel badrum",
-        "r2": "Beloppet la sig på rätt rad i budgeten — inget Excel, ingen dubbelräkning."
+        "r2": "Beloppet la sig på rätt rad i budgeten, så du slipper föra över det själv."
       },
       "quote": {
         "r1": "Ladda upp offerten så tolkar jag rum, arbeten och belopp åt dig.",
         "title": "Köksrenovering (från offert)",
         "room": "Kök · 12 m²",
-        "task1": "Snickeri — stommar & bänkskiva",
-        "task2": "El — belysning & uttag",
+        "task1": "Snickeri: stommar och bänkskiva",
+        "task2": "El: belysning och uttag",
         "task3": "Målning väggar & tak",
         "r2": "Nu ligger offerten som ett projekt du kan följa och jämföra mot verkligheten."
       },
       "capabilities": {
-        "r1": "Jag bygger projekt ur en beskrivning, läser dina kvitton och fakturor rakt in i budgeten, förbereder offerter, håller koll på ROT och tidsplan — och jag pratar ditt språk. Du beskriver, jag föreslår, du bekräftar."
+        "r1": "Jag bygger projekt ur en beskrivning, läser in dina kvitton och fakturor i budgeten, förbereder offerter och håller koll på ROT och tidsplan. Jag pratar ditt språk. Du beskriver, jag föreslår, du bekräftar."
       }
-    },
-    "logos": {
-      "label": "Byggt för alla som renoverar",
-      "builder": "Byggfirman",
-      "builderType": "Totalentreprenad & ROT",
-      "architect": "Arkitekten",
-      "architectType": "Ritning till slutbesiktning",
-      "homeowner": "Hemägaren",
-      "homeownerType": "Följ din renovering",
-      "pm": "Projektledaren",
-      "pmType": "Budget, tid & team",
-      "specialist": "Specialisten",
-      "specialistType": "El, VVS & plattsättning"
-    },
-    "stats": {
-      "oneAppLabel": "App istället för Excel, mejl och pärmar",
-      "oneAppSource": "Allt på ett ställe",
-      "freeLabel": "Att testa under hela beta",
-      "freeSource": "Inga kort, inga krångel",
-      "featuresLabel": "Inbyggda funktioner",
-      "featuresSource": "Och fler varje vecka",
-      "langLabel": "Språk — arbetaren får instruktioner på sitt",
-      "langSource": "Översätts automatiskt i appen"
     },
     "features": {
       "pill": "Funktioner",
       "h2": "Från ”beskriv jobbet” till slutbesiktning.",
-      "sub": "Renaida gör grovjobbet — du behåller kontrollen. Inte ett verktyg som ”stödjer” ditt arbete, utan ett som gör det med dig.",
+      "sub": "Renaida gör grovjobbet. Du bestämmer.",
       "plannerKicker": "Ritning · väggvy · 3D",
       "plannerTitle": "Rita rummet, se varje vägg, gå runt i 3D",
       "plannerDesc": "Rita planlösningen med riktiga mått eller släpp in arkitektens PDF. Väggvyn visar var skåp, kakel och uttag sitter, och 3D visar rummet som det blir. Du börjar utan konto: ritningen sparas i den här webbläsaren tills du vill ha en länk till den på mejlen.",
       "plannerAlt": "planritning",
       "plannerCta": "Börja rita, utan konto",
-      "readMore": "Läs mer",
       "renaidaKicker": "Renaida · AI",
-      "renaidaTitle": "Beskriv jobbet — få ett färdigt projekt",
-      "renaidaDesc": "Berätta med ord, röst eller ett foto vad som ska göras. Renaida skissar rum, arbeten och en budget du kan justera — på minuter istället för en kväll i Excel.",
+      "renaidaTitle": "Beskriv jobbet, få ett färdigt projekt",
+      "renaidaDesc": "Berätta med ord, röst eller ett foto vad som ska göras. Renaida skissar rum, arbeten och en budget du kan justera, på minuter i stället för en kväll i Excel.",
       "receiptKicker": "Kvitto & budget",
-      "receiptTitle": "Fota kvittot — hon bokför det",
-      "receiptDesc": "Ta ett foto på kvittot eller fakturan. Renaida läser av det, matchar mot ditt planerade material och håller budgeten uppdaterad — utan Excel, utan dubbelräkning.",
+      "receiptTitle": "Fota kvittot, hon bokför det",
+      "receiptDesc": "Ta ett foto på kvittot eller fakturan. Renaida läser av det, matchar mot ditt planerade material och för in det i budgeten.",
       "quoteKicker": "Offert & avtal",
-      "quoteTitle": "Skicka offert på 10 min",
-      "quoteDesc": "Skapa offerter med inbyggd ROT-beräkning. Lägg till rader, se PDF-förhandsgranskning direkt, skicka till kund.",
+      "quoteTitle": "Offert med ROT, klar att skicka",
+      "quoteDesc": "Lägg till rader, se offerten som PDF medan du skriver och skicka den till kunden. ROT räknas ut åt dig.",
       "timelineKicker": "Tidsplan",
       "timelineTitle": "Schema som faktiskt hänger med",
-      "timelineDesc": "Drag-and-drop Gantt med beroenden mellan arbeten. Flytta ett arbete så följer resten med automatiskt."
+      "timelineDesc": "Dra arbetena i tidsplanen. Flytta ett arbete så följer de som hänger på det med.",
+      "plannerMobile": "Rita på datorn, granska ritningen i mobilen.",
+      "renaidaCta": "Se projektet i exemplet",
+      "receiptCta": "Se budgeten i exemplet",
+      "quoteCta": "Se offerten i exemplet",
+      "timelineCta": "Se tidsplanen i exemplet"
     },
     "homeowner": {
       "pill": "Kundvy",
-      "h2": "Din kund får en egen vy. Det är där du vinner nästa kund.",
-      "body": "När du bjuder in din kund till Renofine får de något ingen byggare i Sverige har gett dem förut: insyn utan att störa dig.",
-      "b1Title": "Realtids-progress",
-      "b1Desc": "Ser exakt hur långt bygget har kommit, utan att ringa dig",
-      "b2Title": "ROT-saldo i realtid",
-      "b2Desc": "Hur mycket av årets 50 000 kr som kvarstår — alltid synkat",
-      "b3Title": "Inköp-godkännanden",
-      "b3Desc": "Ett knapptryck istället för långa mejltrådar",
-      "b4Title": "Säljvärde-dokumentation",
-      "b4Desc": "Renoveringshistorik per adress, perfekt vid framtida försäljning",
+      "h2": "Din kund får en egen vy.",
+      "body": "När du bjuder in kunden följer de bygget utan att ringa dig.",
+      "b1Title": "Kunden ser hur långt ni kommit",
+      "b1Desc": "Varje arbete som blir klart syns direkt",
+      "b2Title": "ROT-saldot räknas ut av sig självt",
+      "b2Desc": "Hur mycket av årets 50 000 kr som är kvar",
+      "b3Title": "Godkänn inköp med ett tryck",
+      "b3Desc": "I stället för långa mejltrådar",
+      "b4Title": "Historiken följer adressen",
+      "b4Desc": "Allt som gjorts finns kvar den dag bostaden säljs",
       "cta": "Är du hemägare?",
       "ctaLink": "Be din byggare bjuda in dig",
       "ctaSuffix": "till Renofine."
     },
     "testimonial": {
       "kicker": "Från grundaren",
-      "quote": "“Jag byggde Renofine för att jag var trött på att jaga kvitton i mejlen och budgetar i Excel. Nu fotar jag kvittot så bokför appen det åt mig — det är sån hjälp jag ville ha. Vi är inte många än, men verktyget finns här.”",
-      "quoteMobile": "“Jag var trött på att jaga kvitton och budgetar i Excel. Nu fotar jag kvittot så bokför appen det. Välkommen — verktyget finns här.”",
+      "quote": "”Jag byggde Renofine för att jag var trött på att jaga kvitton i mejlen och budgetar i Excel. Nu fotar jag kvittot så bokför appen det åt mig. Det är sån hjälp jag ville ha. Vi är inte många än, men verktyget finns här.”",
+      "quoteMobile": "”Jag var trött på att jaga kvitton och budgetar i Excel. Nu fotar jag kvittot så bokför appen det. Välkommen, verktyget finns här.”",
       "role": "Grundare · Renofine"
     },
     "pricing": {
       "pill": "Pris",
       "h2": "Gratis under beta.",
-      "sub": "Vi bygger fortfarande. Du får tillgång till allt — utan kostnad, utan tidsgräns, utan kort. När vi lanserar betalplaner får du som tidig användare ett förmånligt pris.",
-      "subMobile": "Allt ingår. Inga kort, ingen tidsgräns.",
+      "sub": "Vi bygger fortfarande. Allt ingår, gratis och utan kort så länge betan pågår. När betalplanerna kommer får du som var med tidigt ett lägre pris.",
+      "subMobile": "Allt ingår, utan kort.",
       "betaLabel": "Publik beta",
       "betaDesc": "Allt inkluderat. Inga begränsningar.",
-      "betaCta": "Skapa konto — gratis",
+      "betaCta": "Skapa konto gratis",
       "f1": "Obegränsat antal kunder",
       "f2": "Offert + faktura + ROT",
       "f3": "Tidsplan & inköp",
-      "f4": "Mobilapp",
+      "f4": "Funkar i mobilen",
       "f5": "Obegränsat antal projekt",
       "f6": "Alla framtida funktioner",
-      "footnote": "Inget kreditkort · Avsluta när du vill · Early adopters får förmånligt pris vid lansering"
+      "footnote": "Inget kreditkort · Avsluta när du vill · Du som är med tidigt får lägre pris vid lansering"
     },
     "faq": {
       "h2": "Vanliga frågor",
-      "q6": "Vad är Renaida — måste jag kunna AI?",
-      "a6": "Nej. Renaida är en inbyggd assistent du pratar med på vanlig svenska. Du beskriver jobbet eller fotar ett kvitto, hon föreslår — du bekräftar. Inget att lära sig, inget krångel. Hon finns med i hela appen och svarar på ditt språk.",
-      "q1": "Hur lång är onboarding-tiden?",
-      "a1": "Mellan 30 minuter och 2 timmar, beroende på hur många pågående projekt du importerar. Vi har en mall för hur projekt struktureras som vi går igenom tillsammans i ett startmöte.",
+      "q6": "Vad är Renaida? Måste jag kunna AI?",
+      "a6": "Nej. Renaida är en inbyggd assistent du pratar med på vanlig svenska. Du beskriver jobbet eller fotar ett kvitto, hon föreslår och du bekräftar. Hon finns i hela appen och svarar på ditt språk.",
+      "q1": "Hur lång tid tar det att komma igång?",
+      "a1": "En minut. Beskriv jobbet eller släpp in en offert-PDF så står projektet där. Vill du gå igenom det tillsammans kan du boka 15 minuter längst ner på sidan.",
       "q2": "Hanterar Renofine ROT-avdraget korrekt?",
-      "a2": "Ja. Vi följer Skatteverkets regler för ROT-arbete: 30% av arbetskostnaden, max 50 000 kr per person/år. Saldot uppdateras realtid mot godkända arbeten.",
+      "a2": "Ja. Vi följer Skatteverkets regler för ROT-arbete: 30 % av arbetskostnaden, max 50 000 kr per person och år. Saldot räknas om mot godkända arbeten.",
       "q3": "Får mina kunder också använda appen?",
-      "a3": "Ja, kostnadsfritt. Bjud in obegränsat antal kunder. De får en egen vy där de ser projektets progress, ROT-saldo, och kan godkänna inköp digitalt.",
-      "q4": "Funkar det på byggplats / med dålig täckning?",
-      "a4": "Ja. Appen är mobilanpassad och fungerar i alla moderna mobil-webbläsare. Logga tid, registrera inköp och kommentera direkt från byggplatsen.",
+      "a3": "Ja, utan kostnad. Bjud in hur många kunder du vill. De får en egen vy där de ser hur projektet går och ROT-saldot, och kan godkänna inköp.",
+      "q4": "Funkar det på bygget?",
+      "a4": "Ja. Appen körs i mobilens webbläsare. Logga tid, registrera inköp och kommentera direkt från bygget. Den behöver täckning för att spara.",
       "q5": "Kan jag exportera min data om jag avslutar?",
-      "a5": "Ja, alltid. Hela projektarkivet exporteras som PDF + Excel. Vi tror att data är ditt, och en försäkring mot lock-in är en försäkring mot dålig produkt."
+      "a5": "Ja, alltid. Hela projektarkivet som PDF och Excel, när du vill."
     },
     "finalCta": {
-      "h2": "Bygg branschens vassaste projektkontor.",
-      "body": "Gratis under hela beta. Inga kontokrav. Importera ditt första projekt på två minuter.",
-      "bodyMobile": "Gratis under hela beta. Inga kontokrav.",
+      "h2": "Prova med nästa projekt.",
+      "body": "Gratis under hela betan, inget konto för att börja. Beskriv jobbet så står projektet där på en minut.",
+      "bodyMobile": "Gratis under hela betan, inget konto för att börja.",
       "demo": "Boka 15 min demo",
       "ctaMobile": "Kom igång"
     },
     "footer": {
-      "tagline": "Projektkontoret som byggare faktiskt vill använda. Gjort i Stockholm.",
+      "tagline": "Gjort i Stockholm.",
       "product": "Produkt",
       "features": "Funktioner",
       "pricing": "Priser",
@@ -768,7 +747,7 @@
       "title": "Vad ska du renovera?",
       "placeholder": "T.ex. måla om vardagsrummet och lägga nytt golv",
       "submit": "Visa min plan",
-      "micro": "Kostnadsspann, ROT och tidsplan på under en minut · inget konto",
+      "micro": "Plan, kostnadsspann och ROT på under en minut. Inget konto.",
       "preset": {
         "kitchen": "Köket",
         "bathroom": "Badrummet",
@@ -778,13 +757,14 @@
         "whole": "Hela bostaden"
       },
       "sentence": {
-        "kitchen": "Jag ska renovera köket — nya skåp, bänkskiva, kakel och el.",
-        "bathroom": "Jag ska renovera badrummet — rivning, tätskikt, kakel, VVS och el.",
-        "painting": "Jag ska måla om vardagsrummet, sovrummet och hallen.",
-        "flooring": "Jag ska lägga nytt golv i vardagsrummet, sovrummet och hallen.",
+        "kitchen": "Jag ska renovera köket: nya skåp, bänkskiva, kakel och el.",
+        "bathroom": "Jag ska renovera badrummet: rivning, tätskikt, kakel, VVS och el.",
+        "painting": "Jag ska måla om vardagsrummet: sovrummet och hallen.",
+        "flooring": "Jag ska lägga nytt golv i vardagsrummet: sovrummet och hallen.",
         "electrical": "Jag ska dra om elen i hela lägenheten och byta elcentral.",
-        "whole": "Jag ska totalrenovera lägenheten — kök, badrum, vardagsrum, sovrum och hall."
-      }
+        "whole": "Jag ska totalrenovera lägenheten: kök, badrum, vardagsrum, sovrum och hall."
+      },
+      "placeholderShort": "T.ex. måla om köket"
     }
   },
   "startProject": {
@@ -7531,7 +7511,7 @@
       "spaceplanner": {
         "title": "Ytplanering",
         "body": "Rita planlösningar, definiera rum och koppla arbeten och material till specifika utrymmen.\n\nAnvänd rumschecklistan för att spåra renoveringsomfattning per rum.",
-        "tip": "Tips: Ritverktyget öppnar du med pilen bredvid Yta, och sedan Ritning."
+        "tip": "Tips: Välj Vägg eller 3D högst upp för att se rummet från fler håll."
       },
       "files": {
         "title": "Projektfiler",

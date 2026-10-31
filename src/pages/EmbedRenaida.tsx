@@ -60,12 +60,12 @@ function EmbedBody() {
               color: "var(--lp-fg)",
             }}
           >
-            {t("landingV2.hero.h1", "Hela renoveringen i en app.")}
+            {t("landingV2.hero.h1", "Beskriv jobbet. Få hela projektet.")}
           </h1>
           <p style={{ fontSize: 15, color: "var(--lp-fg-muted)", lineHeight: 1.55, maxWidth: 420, margin: "0 0 20px" }}>
             {t(
               "landingV2.hero.body",
-              "Offerter, ROT, tidsplan, inköp och kundkommunikation — i ett verktyg byggt för dig som faktiskt utför jobbet, inte för Excel-konsulten."
+              "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT, tidsplan och kundvy ingår."
             )}
           </p>
           <a
@@ -79,7 +79,7 @@ function EmbedBody() {
         </div>
         {/* Renaida — the star, to the right with air around her. */}
         <div className="order-1 md:order-2" style={{ width: "100%", maxWidth: 620, justifySelf: "end" }}>
-          <RenaidaLive onCta={openSite} />
+          <RenaidaLive onCta={openSite} contained />
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { Pill } from "../Pill";
 import { PlanStarter } from "../PlanStarter";
 import { RenaidaLive } from "../RenaidaLive";
@@ -7,32 +7,48 @@ import { RenaidaLive } from "../RenaidaLive";
 interface HeroSectionProps {
   onCta: () => void;
   onDemo: () => void;
-  onScreenshotClick: () => void;
   /** The visitor's own words → straight to their plan. See PlanStarter. */
   onStartPlan: (description: string, preset: string | null) => void;
 }
 
+/**
+ * One primary action above the fold: "Visa min plan" in the PlanStarter. "Kom igång" lives in the
+ * nav only, and the example project is a quiet text link under the field (granskning 2026-10-31).
+ */
 export function HeroSection({ onCta, onDemo, onStartPlan }: HeroSectionProps) {
   const { t } = useTranslation();
+
+  const h1 = t("landingV2.hero.h1", "Beskriv jobbet. Få hela projektet.");
+
+  const exampleLink = (size: number) => (
+    <button
+      onClick={onDemo}
+      className="inline-flex items-center gap-1.5 bg-transparent border-none cursor-pointer hover:underline underline-offset-2"
+      style={{ padding: "6px 0", color: "var(--lp-fg-muted)", fontSize: size, fontWeight: 500, minHeight: 36 }}
+    >
+      <Eye size={14} />
+      {t("landingV2.hero.ctaSecondary", "Titta på ett exempel")}
+    </button>
+  );
 
   return (
     <section style={{ padding: "80px 40px 60px", maxWidth: 1280, margin: "0 auto" }}>
       {/* Desktop: 2 columns */}
       <div className="hidden md:grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center" }}>
         <div>
-          <Pill tone="primary">{t("landingV2.hero.pill", "F\u00f6r renoveringsbranschen")}</Pill>
+          <Pill tone="primary">{t("landingV2.hero.pill", "Möt Renaida, din AI-kollega")}</Pill>
           <h1
             style={{
               fontFamily: '"Fraunces", ui-serif, Georgia, serif',
-              fontSize: 68,
+              fontSize: 64,
               fontWeight: 300,
               letterSpacing: "-0.03em",
-              lineHeight: 1.02,
+              lineHeight: 1.04,
               margin: "24px 0 24px",
               color: "var(--lp-fg)",
             }}
           >
-            {t("landingV2.hero.h1", "Hela renoveringen i en app.")}
+            {h1}
           </h1>
           <p
             style={{
@@ -41,58 +57,22 @@ export function HeroSection({ onCta, onDemo, onStartPlan }: HeroSectionProps) {
               color: "var(--lp-fg-muted)",
               lineHeight: 1.55,
               maxWidth: 480,
-              margin: "0 0 32px",
+              margin: 0,
             }}
           >
-            {t(
-              "landingV2.hero.body",
-              "Offerter, ROT, tidsplan, ink\u00f6p och kund\u00adkommunikation \u2014 i ett verktyg byggt f\u00f6r dig som faktiskt utf\u00f6r jobbet, inte f\u00f6r Excel-konsulten."
+            {t("landingV2.hero.body",
+              "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT, tidsplan och kundvy ingår."
             )}
           </p>
-          <div className="flex gap-2.5 items-center">
-            <button
-              onClick={onCta}
-              className="inline-flex items-center gap-2 border-none cursor-pointer"
-              style={{
-                padding: "12px 22px",
-                borderRadius: 6,
-                background: "var(--lp-accent-ink)",
-                color: "var(--lp-bg)",
-                fontSize: 14,
-                fontWeight: 500,
-              }}
-            >
-              {t("landingV2.hero.cta", "Kom ig\u00e5ng \u2014 gratis")}
-              <ArrowRight size={14} />
-            </button>
-            <button
-              onClick={onDemo}
-              className="inline-flex items-center gap-2 cursor-pointer"
-              style={{
-                padding: "12px 18px",
-                borderRadius: 6,
-                background: "transparent",
-                color: "var(--lp-fg-muted)",
-                fontSize: 14,
-                fontWeight: 500,
-                border: "none",
-              }}
-            >
-              <Eye size={14} />
-              {t("landingV2.hero.ctaSecondary", "Titta på ett exempel")}
-            </button>
-          </div>
           <PlanStarter onStart={onStartPlan} variant="desktop" />
-          <div style={{ marginTop: 20, fontSize: 12, color: "var(--lp-fg-subtle)" }}>
-            {t("landingV2.hero.micro", "Inga kontokrav \u00b7 Importera projekt p\u00e5 2 minuter \u00b7 Avsluta n\u00e4r du vill")}
-          </div>
+          <div style={{ marginTop: 14 }}>{exampleLink(14)}</div>
         </div>
         <RenaidaLive onCta={onCta} />
       </div>
 
       {/* Mobile: stacked */}
-      <div className="md:hidden" style={{ padding: "0" }}>
-        <Pill tone="primary">{t("landingV2.hero.pill", "F\u00f6r renoveringsbranschen")}</Pill>
+      <div className="md:hidden">
+        <Pill tone="primary">{t("landingV2.hero.pill", "Möt Renaida, din AI-kollega")}</Pill>
         <h1
           style={{
             fontFamily: '"Fraunces", ui-serif, Georgia, serif',
@@ -104,50 +84,15 @@ export function HeroSection({ onCta, onDemo, onStartPlan }: HeroSectionProps) {
             color: "var(--lp-fg)",
           }}
         >
-          {t("landingV2.hero.h1", "Hela renoveringen i en app.")}
+          {h1}
         </h1>
-        <p style={{ fontSize: 15, color: "var(--lp-fg-muted)", lineHeight: 1.55, margin: "0 0 20px" }}>
-          {t(
-            "landingV2.hero.bodyMobile",
-            "Offerter, ROT, tidsplan, ink\u00f6p och kund\u00adkommunikation \u2014 i ett verktyg byggt f\u00f6r dig som faktiskt utf\u00f6r jobbet."
+        <p style={{ fontSize: 15, color: "var(--lp-fg-muted)", lineHeight: 1.55, margin: 0 }}>
+          {t("landingV2.hero.bodyMobile",
+            "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT och tidsplan ingår."
           )}
         </p>
-        <div className="flex flex-col gap-2">
-          <button
-            onClick={onCta}
-            className="inline-flex items-center justify-center gap-2 border-none cursor-pointer"
-            style={{
-              padding: "14px 22px",
-              borderRadius: 6,
-              background: "var(--lp-accent-ink)",
-              color: "var(--lp-bg)",
-              fontSize: 15,
-              fontWeight: 500,
-              minHeight: 48,
-            }}
-          >
-            {t("landingV2.hero.cta", "Kom ig\u00e5ng \u2014 gratis")}
-            <ArrowRight size={15} />
-          </button>
-          <button
-            onClick={onDemo}
-            className="inline-flex items-center justify-center gap-2 cursor-pointer"
-            style={{
-              padding: "12px 18px",
-              borderRadius: 6,
-              background: "transparent",
-              color: "var(--lp-fg-muted)",
-              fontSize: 15,
-              fontWeight: 500,
-              border: "none",
-              minHeight: 44,
-            }}
-          >
-            <Eye size={14} />
-            {t("landingV2.hero.ctaSecondary", "Titta på ett exempel")}
-          </button>
-        </div>
         <PlanStarter onStart={onStartPlan} variant="mobile" />
+        <div style={{ marginTop: 10 }}>{exampleLink(15)}</div>
         <div className="mt-6">
           <RenaidaLive onCta={onCta} />
         </div>

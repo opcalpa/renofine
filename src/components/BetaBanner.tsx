@@ -42,7 +42,7 @@ export function BetaBanner() {
           <span>
             <strong className="text-amber-700">{t("beta.title", "Public Beta")}</strong>
             <span className="hidden sm:inline">
-              {" — "}
+              {" · "}
               {t("beta.message", "Help us improve!")}
             </span>
             {" "}

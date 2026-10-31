@@ -38,7 +38,9 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
     return () => document.removeEventListener("mousedown", handler);
   }, [langOpen]);
 
-  const currentLang = LANGUAGES.find(l => l.code === i18n.language) || LANGUAGES[0];
+  // i18n.language can be a region code ("sv-SE"); resolvedLanguage is the bundle actually shown.
+  const activeCode = i18n.resolvedLanguage ?? i18n.language.split("-")[0];
+  const currentLang = LANGUAGES.find(l => l.code === activeCode) || LANGUAGES[0];
 
   const links = [
     { label: t("landingV2.nav.features", "Funktioner"), id: "features" },
@@ -102,8 +104,8 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
                     style={{
                       padding: "8px 14px",
                       fontSize: 13,
-                      color: lang.code === i18n.language ? "var(--lp-fg)" : "var(--lp-fg-muted)",
-                      fontWeight: lang.code === i18n.language ? 500 : 400,
+                      color: lang.code === activeCode ? "var(--lp-fg)" : "var(--lp-fg-muted)",
+                      fontWeight: lang.code === activeCode ? 500 : 400,
                     }}
                   >
                     <span>{lang.flag}</span>
@@ -132,7 +134,7 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
               fontWeight: 500,
             }}
           >
-            {t("landingV2.nav.cta", "Kom ig\u00e5ng \u2014 gratis")}
+            {t("landingV2.nav.cta", "Kom igång gratis")}
           </button>
         </nav>
       </div>
@@ -197,9 +199,9 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
                   fontSize: 13,
                   padding: "4px 6px",
                   borderRadius: 4,
-                  color: lang.code === i18n.language ? "var(--lp-fg)" : "var(--lp-fg-muted)",
-                  fontWeight: lang.code === i18n.language ? 500 : 400,
-                  background: lang.code === i18n.language ? "var(--lp-bg-sunken, rgba(0,0,0,0.05))" : "transparent",
+                  color: lang.code === activeCode ? "var(--lp-fg)" : "var(--lp-fg-muted)",
+                  fontWeight: lang.code === activeCode ? 500 : 400,
+                  background: lang.code === activeCode ? "var(--lp-bg-sunken, rgba(0,0,0,0.05))" : "transparent",
                 }}
               >
                 {lang.flag}
@@ -233,7 +235,7 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
               minHeight: 44,
             }}
           >
-            {t("landingV2.nav.cta", "Kom ig\u00e5ng \u2014 gratis")}
+            {t("landingV2.nav.cta", "Kom igång gratis")}
           </button>
         </nav>
       )}

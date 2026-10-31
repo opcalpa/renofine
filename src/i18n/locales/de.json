@@ -16,24 +16,23 @@
   },
   "landingV2": {
     "hero": {
-      "pill": "Triff Renaida — deine KI-Kollegin",
-      "h1": "Die erste KI-Kollegin fürs Renovieren.",
-      "body": "Beschreibe den Auftrag mit Worten oder einem Foto — Renaida erstellt das Projekt, liest deine Belege und behält das Budget im Blick. Angebot, Zeitplan und Kundenansicht inklusive, alles an einem Ort.",
-      "bodyMobile": "Beschreibe den Auftrag — Renaida erstellt das Projekt, liest deine Belege und behält das Budget im Blick.",
+      "pill": "Triff Renaida, deine KI-Kollegin",
+      "h1": "Beschreib den Auftrag. Bekomm das ganze Projekt.",
+      "body": "Renaida macht aus dem, was du schreibst oder fotografierst, Räume, Arbeiten und ein Budget. Angebot, Zeitplan und Kundenansicht inklusive.",
+      "bodyMobile": "Renaida macht aus dem, was du schreibst oder fotografierst, Räume, Arbeiten und ein Budget.",
       "cta": "Kostenlos starten",
-      "ctaSecondary": "Demo ansehen",
-      "micro": "Kein Konto nötig · Projekt in 2 Minuten beschreiben · Jederzeit kündbar"
+      "ctaSecondary": "Demo ansehen"
     },
     "renaidaLive": {
       "subtitle": "KI-Kollegin · antwortet sofort",
       "live": "Live-Demo",
-      "greeting": "Hallo! Ich bin Renaida. Beschreibe einen Auftrag — oder wähle unten — und ich zeige dir, wie schnell ein Projekt entsteht.",
+      "greeting": "Hallo! Ich bin Renaida. Beschreibe einen Auftrag, oder wähle unten, und ich zeige dir, wie schnell ein Projekt entsteht.",
       "placeholder": "Beschreibe einen Auftrag…",
       "send": "Senden",
       "typing": "Renaida schreibt…",
-      "cta": "Mein Projekt erstellen — kostenlos",
+      "cta": "Mein Projekt kostenlos erstellen",
       "restart": "↺ Etwas anderes zeigen",
-      "fallback": "So läuft es in echt — erstelle ein kostenloses Konto und ich baue dein Projekt mit dir. Probier solange gern einen der Vorschläge.",
+      "fallback": "So läuft es in echt, erstelle ein kostenloses Konto und ich baue dein Projekt mit dir. Probier solange gern einen der Vorschläge.",
       "labelRooms": "Räume",
       "labelTasks": "Arbeiten",
       "labelBudget": "Budget (Richtwert, inkl. MwSt.)",
@@ -46,34 +45,34 @@
         "capabilities": "Wobei kannst du helfen?"
       },
       "bathroom": {
-        "r1": "Wie schön! Ein Bad mit ca. 6 m² — ich skizziere es gleich.",
+        "r1": "Wie schön! Ein Bad mit ca. 6 m², ich skizziere es gleich.",
         "title": "Badrenovierung",
         "room": "Bad · 6 m²",
         "task1": "Abbruch & Entsorgung",
         "task2": "Abdichtung & Fliesen",
-        "task3": "Sanitär — WC, Dusche, Armatur",
+        "task3": "Sanitär, WC, Dusche, Armatur",
         "task4": "Deckenanstrich",
-        "r2": "Fertig — so ist das Projekt in unter einer Minute entstanden. Alles später anpassbar."
+        "r2": "Fertig, so ist das Projekt in unter einer Minute entstanden. Alles später anpassbar."
       },
       "receipt": {
-        "r1": "Fotografiere den Beleg und ich lese ihn für dich aus — Lieferant, Positionen und Beträge.",
+        "r1": "Fotografiere den Beleg und ich lese ihn für dich aus, Lieferant, Positionen und Beträge.",
         "l1": "Carrara-Fliese 30×60",
         "l2": "Fliesenkleber 20 kg",
         "l3": "Fugenmasse grau 5 kg",
         "match": "Passt zu geplant: Badfliesen",
-        "r2": "Der Betrag landete auf der richtigen Budgetzeile — kein Excel, keine Doppelbuchung."
+        "r2": "Der Betrag landete auf der richtigen Budgetzeile, kein Excel, keine Doppelbuchung."
       },
       "quote": {
         "r1": "Lade das Angebot hoch und ich lese Räume, Arbeiten und Beträge aus.",
         "title": "Küchenrenovierung (aus Angebot)",
         "room": "Küche · 12 m²",
-        "task1": "Schreinerarbeiten — Korpusse & Arbeitsplatte",
-        "task2": "Elektrik — Beleuchtung & Steckdosen",
+        "task1": "Schreinerarbeiten, Korpusse & Arbeitsplatte",
+        "task2": "Elektrik, Beleuchtung & Steckdosen",
         "task3": "Wände & Decke streichen",
         "r2": "Jetzt ist das Angebot ein Projekt, das du verfolgen und mit der Realität vergleichen kannst."
       },
       "capabilities": {
-        "r1": "Ich erstelle Projekte aus einer Beschreibung, lese deine Belege und Rechnungen direkt ins Budget, bereite Angebote vor, behalte den Zeitplan im Blick — und ich spreche deine Sprache. Du beschreibst, ich schlage vor, du bestätigst."
+        "r1": "Ich erstelle Projekte aus einer Beschreibung, lese deine Belege und Rechnungen direkt ins Budget, bereite Angebote vor, behalte den Zeitplan im Blick, und ich spreche deine Sprache. Du beschreibst, ich schlage vor, du bestätigst."
       }
     },
     "nav": {
@@ -83,42 +82,18 @@
       "login": "Anmelden",
       "cta": "Kostenlos starten"
     },
-    "logos": {
-      "label": "Für alle gebaut, die renovieren",
-      "builder": "Das Bauunternehmen",
-      "builderType": "Generalunternehmen & Steuerabzug",
-      "architect": "Der Architekt",
-      "architectType": "Vom Plan zur Abnahme",
-      "homeowner": "Der Eigentümer",
-      "homeownerType": "Verfolge deine Renovierung",
-      "pm": "Der Projektleiter",
-      "pmType": "Budget, Zeit & Team",
-      "specialist": "Der Fachbetrieb",
-      "specialistType": "Elektrik, Sanitär & Fliesen"
-    },
-    "stats": {
-      "oneAppLabel": "Eine App statt Excel, E-Mail und Ordnern",
-      "oneAppSource": "Alles an einem Ort",
-      "freeLabel": "Während der gesamten Beta kostenlos",
-      "freeSource": "Keine Karte, kein Aufwand",
-      "featuresLabel": "Integrierte Funktionen",
-      "featuresSource": "Und wöchentlich mehr",
-      "langLabel": "Sprachen — Arbeiter erhalten Anweisungen in ihrer",
-      "langSource": "Automatisch in der App übersetzt"
-    },
     "features": {
       "pill": "Funktionen",
       "h2": "Von „beschreib den Auftrag“ bis zur Abnahme.",
-      "sub": "Renaida erledigt die Fleißarbeit — du behältst die Kontrolle. Kein Werkzeug, das deine Arbeit „unterstützt“, sondern eines, das sie mit dir macht.",
-      "readMore": "Mehr erfahren",
+      "sub": "Renaida erledigt die Fleißarbeit. Du entscheidest.",
       "renaidaKicker": "Renaida · KI",
-      "renaidaTitle": "Beschreib den Auftrag — erhalte ein fertiges Projekt",
-      "renaidaDesc": "Sag ihr mit Worten, Sprache oder einem Foto, was zu tun ist. Renaida skizziert Räume, Arbeiten und ein Budget, das du anpassen kannst — in Minuten statt einem Abend in Excel.",
+      "renaidaTitle": "Beschreib den Auftrag, erhalte ein fertiges Projekt",
+      "renaidaDesc": "Sag ihr mit Worten, Sprache oder einem Foto, was zu tun ist. Renaida skizziert Räume, Arbeiten und ein Budget, das du anpassen kannst, in Minuten statt einem Abend in Excel.",
       "receiptKicker": "Belege & Budget",
-      "receiptTitle": "Beleg fotografieren — sie verbucht ihn",
-      "receiptDesc": "Fotografiere den Beleg oder die Rechnung. Renaida liest ihn, gleicht ihn mit deinem geplanten Material ab und hält das Budget aktuell — kein Excel, keine Doppelbuchung.",
+      "receiptTitle": "Beleg fotografieren, sie verbucht ihn",
+      "receiptDesc": "Fotografiere den Beleg oder die Rechnung. Renaida liest ihn, gleicht ihn mit deinem geplanten Material ab und hält das Budget aktuell, kein Excel, keine Doppelbuchung.",
       "quoteKicker": "Angebot & Vertrag",
-      "quoteTitle": "Angebot in 10 Min senden",
+      "quoteTitle": "Angebot mit Steuerabzug, bereit zum Senden",
       "quoteDesc": "Erstelle Angebote mit integrierter Steuerabzug-Berechnung. Positionen hinzufügen, PDF-Vorschau sofort sehen, an Kunden senden.",
       "timelineKicker": "Zeitplan",
       "timelineTitle": "Ein Plan, der wirklich mithält",
@@ -126,12 +101,12 @@
     },
     "homeowner": {
       "pill": "Kundenansicht",
-      "h2": "Dein Kunde bekommt eine eigene Ansicht. Dort gewinnst du den nächsten Kunden.",
+      "h2": "Dein Kunde bekommt eine eigene Ansicht.",
       "body": "Wenn du deinen Kunden zu Renofine einlädst, bekommt er etwas Neues: Einblick, ohne dich zu stören.",
       "b1Title": "Fortschritt in Echtzeit",
       "b1Desc": "Sieht genau, wie weit der Bau ist, ohne dich anzurufen",
       "b2Title": "Steuerabzug-Saldo in Echtzeit",
-      "b2Desc": "Wie viel vom Jahresbetrag übrig ist — immer synchron",
+      "b2Desc": "Wie viel vom Jahresbetrag übrig ist, immer synchron",
       "b3Title": "Einkauf-Freigaben",
       "b3Desc": "Ein Tipp statt langer E-Mail-Ketten",
       "b4Title": "Wertsteigerungs-Dokumentation",
@@ -142,30 +117,30 @@
     },
     "testimonial": {
       "kicker": "Vom Gründer",
-      "quote": "„Ich habe Renofine gebaut, weil ich es leid war, Belege in E-Mails und Budgets in Excel zu jagen. Jetzt fotografiere ich den Beleg und die App verbucht ihn für mich — genau die Hilfe, die ich wollte. Wir sind noch nicht viele, aber das Werkzeug ist da.“",
-      "quoteMobile": "„Ich war es leid, Belege und Budgets in Excel zu jagen. Jetzt fotografiere ich den Beleg und die App verbucht ihn. Willkommen — das Werkzeug ist da.“",
+      "quote": "„Ich habe Renofine gebaut, weil ich es leid war, Belege in E-Mails und Budgets in Excel zu jagen. Jetzt fotografiere ich den Beleg und die App verbucht ihn für mich, genau die Hilfe, die ich wollte. Wir sind noch nicht viele, aber das Werkzeug ist da.“",
+      "quoteMobile": "„Ich war es leid, Belege und Budgets in Excel zu jagen. Jetzt fotografiere ich den Beleg und die App verbucht ihn. Willkommen, das Werkzeug ist da.“",
       "role": "Gründer · Renofine"
     },
     "pricing": {
       "pill": "Preis",
       "h2": "Kostenlos während der Beta.",
-      "sub": "Wir bauen noch. Du bekommst Zugang zu allem — kostenlos, ohne Zeitlimit, ohne Karte. Wenn wir kostenpflichtige Tarife starten, bekommen frühe Nutzer einen Vorzugspreis.",
+      "sub": "Wir bauen noch. Du bekommst Zugang zu allem, kostenlos, ohne Zeitlimit, ohne Karte. Wenn wir kostenpflichtige Tarife starten, bekommen frühe Nutzer einen Vorzugspreis.",
       "subMobile": "Alles inklusive. Keine Karte, kein Zeitlimit.",
       "betaLabel": "Öffentliche Beta",
       "betaDesc": "Alles inklusive. Keine Grenzen.",
-      "betaCta": "Konto erstellen — kostenlos",
+      "betaCta": "Konto erstellen kostenlos",
       "f1": "Unbegrenzt Kunden",
       "f2": "Angebot + Rechnung + Steuerabzug",
       "f3": "Zeitplan & Einkauf",
-      "f4": "Mobile App",
+      "f4": "Läuft auf dem Handy",
       "f5": "Unbegrenzt Projekte",
       "f6": "Alle künftigen Funktionen",
       "footnote": "Keine Kreditkarte · Jederzeit kündbar · Frühe Nutzer erhalten bei Start einen Vorzugspreis"
     },
     "faq": {
       "h2": "Häufige Fragen",
-      "q6": "Was ist Renaida — muss ich mich mit KI auskennen?",
-      "a6": "Nein. Renaida ist eine integrierte Assistentin, mit der du in ganz normaler Sprache sprichst. Du beschreibst den Auftrag oder fotografierst einen Beleg, sie schlägt vor — du bestätigst. Nichts zu lernen, kein Aufwand. Sie ist überall in der App und antwortet in deiner Sprache.",
+      "q6": "Was ist Renaida, muss ich mich mit KI auskennen?",
+      "a6": "Nein. Renaida ist eine integrierte Assistentin, mit der du in ganz normaler Sprache sprichst. Du beschreibst den Auftrag oder fotografierst einen Beleg, sie schlägt vor, du bestätigst. Nichts zu lernen, kein Aufwand. Sie ist überall in der App und antwortet in deiner Sprache.",
       "q1": "Wie lange dauert das Onboarding?",
       "a1": "Zwischen 30 Minuten und 2 Stunden, je nachdem, wie viele laufende Projekte du importierst. Wir haben eine Vorlage für die Projektstruktur, die wir gemeinsam in einem Startgespräch durchgehen.",
       "q2": "Rechnet Renofine den Steuerabzug korrekt?",
@@ -175,10 +150,10 @@
       "q4": "Funktioniert es auf der Baustelle / bei schlechtem Empfang?",
       "a4": "Ja. Die App ist für Mobilgeräte optimiert und läuft in allen modernen mobilen Browsern. Erfasse Zeit, registriere Einkäufe und kommentiere direkt von der Baustelle.",
       "q5": "Kann ich meine Daten exportieren, wenn ich kündige?",
-      "a5": "Ja, immer. Das gesamte Projektarchiv wird als PDF + Excel exportiert. Wir glauben, deine Daten gehören dir — und Schutz vor Lock-in ist Schutz vor einem schlechten Produkt."
+      "a5": "Ja, immer. Das gesamte Projektarchiv wird als PDF + Excel exportiert. Wir glauben, deine Daten gehören dir, und Schutz vor Lock-in ist Schutz vor einem schlechten Produkt."
     },
     "finalCta": {
-      "h2": "Bau das schärfste Projektbüro der Branche.",
+      "h2": "Probier es mit dem nächsten Projekt.",
       "body": "Kostenlos während der gesamten Beta. Kein Konto nötig. Importiere dein erstes Projekt in zwei Minuten.",
       "bodyMobile": "Kostenlos während der gesamten Beta. Kein Konto nötig.",
       "demo": "15-Min-Demo buchen",
@@ -2465,7 +2440,6 @@
     "overviewTitle": "Projektübersicht",
     "overviewDesc": "Alles auf einen Blick",
     "roleTitle": "Wie möchten Sie Renofine nutzen?",
-    "roleDescription": "Wir passen die Erfahrung für Sie an.",
     "roleHomeowner": "Hausbesitzer",
     "roleHomeownerDesc": "Ich plane eine Renovierung meines Zuhauses",
     "roleContractor": "Fachkraft",
@@ -5676,7 +5650,7 @@
   },
   "beta": {
     "title": "Öffentliche Beta",
-    "message": "Helfen Sie uns, besser zu werden!",
+    "message": "Sag uns, was hakt.",
     "feedbackLink": "Feedback geben"
   },
   "guestEstimate": {
@@ -7246,7 +7220,7 @@
       "spaceplanner": {
         "title": "Raumplaner",
         "body": "Zeichnen Sie Grundrisse, definieren Sie Räume und verknüpfen Sie Aufgaben und Materialien mit bestimmten Bereichen.\n\nVerwenden Sie die Raum-Checkliste, um den Renovierungsumfang pro Raum zu verfolgen.",
-        "tip": "Tipp: Wechseln Sie in den Unter-Tabs zu 'Grundriss', um die vollständige Zeichenfläche zu nutzen."
+        "tip": "Tipp: Wähle oben Wand oder 3D, um den Raum aus mehr Blickwinkeln zu sehen."
       },
       "files": {
         "title": "Projektdateien",

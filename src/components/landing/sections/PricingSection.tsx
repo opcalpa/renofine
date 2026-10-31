@@ -13,7 +13,7 @@ export function PricingSection({ onCta }: PricingSectionProps) {
     t("landingV2.pricing.f1", "Obegränsat antal kunder"),
     t("landingV2.pricing.f2", "Offert + faktura + ROT"),
     t("landingV2.pricing.f3", "Tidsplan & inköp"),
-    t("landingV2.pricing.f4", "Mobilapp"),
+    t("landingV2.pricing.f4", "Funkar i mobilen"),
     t("landingV2.pricing.f5", "Obegränsat antal projekt"),
     t("landingV2.pricing.f6", "Alla framtida funktioner"),
   ];
@@ -36,7 +36,7 @@ export function PricingSection({ onCta }: PricingSectionProps) {
             {t("landingV2.pricing.h2", "Gratis under beta.")}
           </h2>
           <p style={{ fontSize: 14, color: "var(--lp-fg-muted)", margin: 0, maxWidth: 480, marginLeft: "auto", marginRight: "auto" }}>
-            {t("landingV2.pricing.sub", "Vi bygger fortfarande. Du får tillgång till allt — utan kostnad, utan tidsgräns, utan kort. När vi lanserar betalplaner får du som tidig användare ett förmånligt pris.")}
+            {t("landingV2.pricing.sub", "Vi bygger fortfarande. Allt ingår, gratis och utan kort så länge betan pågår. När betalplanerna kommer får du som var med tidigt ett lägre pris.")}
           </p>
         </div>
 
@@ -102,13 +102,13 @@ export function PricingSection({ onCta }: PricingSectionProps) {
                 minHeight: 48,
               }}
             >
-              {t("landingV2.pricing.betaCta", "Skapa konto — gratis")}
+              {t("landingV2.pricing.betaCta", "Skapa konto gratis")}
             </button>
           </div>
         </div>
 
         <div className="text-center" style={{ marginTop: 24, fontSize: 12, color: "var(--lp-fg-subtle)" }}>
-          {t("landingV2.pricing.footnote", "Inget kreditkort · Avsluta när du vill · Early adopters får förmånligt pris vid lansering")}
+          {t("landingV2.pricing.footnote", "Inget kreditkort · Avsluta när du vill · Du som är med tidigt får lägre pris vid lansering")}
         </div>
       </div>
 
@@ -128,7 +128,7 @@ export function PricingSection({ onCta }: PricingSectionProps) {
             {t("landingV2.pricing.h2", "Gratis under beta.")}
           </h2>
           <p style={{ fontSize: 13, color: "var(--lp-fg-muted)", margin: 0 }}>
-            {t("landingV2.pricing.subMobile", "Allt ingår. Inga kort, ingen tidsgräns.")}
+            {t("landingV2.pricing.subMobile", "Allt ingår, utan kort.")}
           </p>
         </div>
 
@@ -187,7 +187,7 @@ export function PricingSection({ onCta }: PricingSectionProps) {
                 minHeight: 48,
               }}
             >
-              {t("landingV2.pricing.betaCta", "Skapa konto — gratis")}
+              {t("landingV2.pricing.betaCta", "Skapa konto gratis")}
             </button>
           </div>
         </div>

@@ -16,8 +16,12 @@ interface FeatureItem {
   src: string;
   alt: string;
   tab: string;
-  /** Replaces "Läs mer" (a look at the demo) with the item's own way in. */
+  /** The item's own way in; without it the link opens the item's tab in the example project. */
   cta?: { label: string; onClick: () => void };
+  /** Says what the link opens in the example project. */
+  ctaLabel?: string;
+  /** Phones show only the shot and the title; this line stands in for the desktop-only action. */
+  mobileNote?: string;
 }
 
 export function BuilderFeatures({ onDemoTab, onDrawOwn }: BuilderFeaturesProps) {
@@ -27,46 +31,50 @@ export function BuilderFeatures({ onDemoTab, onDrawOwn }: BuilderFeaturesProps) 
     {
       kicker: t("landingV2.features.plannerKicker", "Ritning · väggvy · 3D"),
       title: t("landingV2.features.plannerTitle", "Rita rummet, se varje vägg, gå runt i 3D"),
-      desc: t(
-        "landingV2.features.plannerDesc",
+      desc: t("landingV2.features.plannerDesc",
         "Rita planlösningen med riktiga mått eller släpp in arkitektens PDF. Väggvyn visar var skåp, kakel och uttag sitter, och 3D visar rummet som det blir. Du börjar utan konto: ritningen sparas i den här webbläsaren tills du vill ha en länk till den på mejlen."
       ),
+      mobileNote: t("landingV2.features.plannerMobile", "Rita på datorn, granska ritningen i mobilen."),
       src: "/screenshots/Planner.png",
       alt: t("landingV2.features.plannerAlt", "planritning"),
       tab: "spaceplanner&subtab=floorplan",
       cta: { label: t("landingV2.features.plannerCta", "Börja rita, utan konto"), onClick: onDrawOwn },
     },
     {
-      kicker: t("landingV2.features.renaidaKicker", "Renaida \u00b7 AI"),
-      title: t("landingV2.features.renaidaTitle", "Beskriv jobbet \u2014 f\u00e5 ett f\u00e4rdigt projekt"),
-      desc: t("landingV2.features.renaidaDesc", "Ber\u00e4tta med ord, r\u00f6st eller ett foto vad som ska g\u00f6ras. Renaida skissar rum, arbeten och en budget du kan justera \u2014 p\u00e5 minuter ist\u00e4llet f\u00f6r en kv\u00e4ll i Excel."),
+      kicker: t("landingV2.features.renaidaKicker", "Renaida · AI"),
+      title: t("landingV2.features.renaidaTitle", "Beskriv jobbet, få ett färdigt projekt"),
+      desc: t("landingV2.features.renaidaDesc", "Berätta med ord, röst eller ett foto vad som ska göras. Renaida skissar rum, arbeten och en budget du kan justera, på minuter i stället för en kväll i Excel."),
       src: "/screenshots/Renaida.png",
       alt: "Renaida",
       tab: "overview",
+      ctaLabel: t("landingV2.features.renaidaCta", "Se projektet i exemplet"),
     },
     {
       kicker: t("landingV2.features.receiptKicker", "Kvitto & budget"),
-      title: t("landingV2.features.receiptTitle", "Fota kvittot \u2014 hon bokf\u00f6r det"),
-      desc: t("landingV2.features.receiptDesc", "Ta ett foto p\u00e5 kvittot eller fakturan. Renaida l\u00e4ser av det, matchar mot ditt planerade material och h\u00e5ller budgeten uppdaterad \u2014 utan Excel, utan dubbelr\u00e4kning."),
+      title: t("landingV2.features.receiptTitle", "Fota kvittot, hon bokför det"),
+      desc: t("landingV2.features.receiptDesc", "Ta ett foto på kvittot eller fakturan. Renaida läser av det, matchar mot ditt planerade material och för in det i budgeten."),
       src: "/screenshots/Budget.png",
       alt: "kvitto & budget",
       tab: "budget",
+      ctaLabel: t("landingV2.features.receiptCta", "Se budgeten i exemplet"),
     },
     {
       kicker: t("landingV2.features.quoteKicker", "Offert & avtal"),
-      title: t("landingV2.features.quoteTitle", "Skicka offert p\u00e5 10 min"),
-      desc: t("landingV2.features.quoteDesc", "Skapa offerter med inbyggd ROT-ber\u00e4kning. L\u00e4gg till rader, se PDF-f\u00f6rhandsgranskning direkt, skicka till kund."),
+      title: t("landingV2.features.quoteTitle", "Offert med ROT, klar att skicka"),
+      desc: t("landingV2.features.quoteDesc", "Lägg till rader, se offerten som PDF medan du skriver och skicka den till kunden. ROT räknas ut åt dig."),
       src: "/screenshots/Quote.png",
       alt: "offert-vy",
       tab: "overview",
+      ctaLabel: t("landingV2.features.quoteCta", "Se offerten i exemplet"),
     },
     {
       kicker: t("landingV2.features.timelineKicker", "Tidsplan"),
-      title: t("landingV2.features.timelineTitle", "Schema som faktiskt h\u00e4nger med"),
-      desc: t("landingV2.features.timelineDesc", "Drag-and-drop Gantt med beroenden mellan arbeten. Flytta ett arbete s\u00e5 f\u00f6ljer resten med automatiskt."),
+      title: t("landingV2.features.timelineTitle", "Schema som faktiskt hänger med"),
+      desc: t("landingV2.features.timelineDesc", "Dra arbetena i tidsplanen. Flytta ett arbete så följer de som hänger på det med."),
       src: "/screenshots/Timeline.png",
       alt: "tidsplan-vy",
       tab: "tasks",
+      ctaLabel: t("landingV2.features.timelineCta", "Se tidsplanen i exemplet"),
     },
   ];
 
@@ -86,10 +94,10 @@ export function BuilderFeatures({ onDemoTab, onDrawOwn }: BuilderFeaturesProps) 
               lineHeight: 1.1,
             }}
           >
-            {t("landingV2.features.h2", "Allt fr\u00e5n f\u00f6rsta kundkontakt till slutbesiktning.")}
+            {t("landingV2.features.h2", "Från ”beskriv jobbet” till slutbesiktning.")}
           </h2>
           <p style={{ fontSize: 15, color: "var(--lp-fg-muted)", lineHeight: 1.55, margin: 0 }}>
-            {t("landingV2.features.sub", "Inte ett verktyg som \u201dst\u00f6djer\u201d ditt arbete. Verktyget som \u00e4r ditt arbete.")}
+            {t("landingV2.features.sub", "Renaida gör grovjobbet. Du bestämmer.")}
           </p>
         </div>
         <div className="flex flex-col gap-10">
@@ -130,7 +138,7 @@ export function BuilderFeatures({ onDemoTab, onDrawOwn }: BuilderFeaturesProps) 
                   className="inline-flex items-center gap-1.5 bg-transparent border-none cursor-pointer"
                   style={{ fontSize: 13, color: "var(--lp-primary)", fontWeight: 500 }}
                 >
-                  {f.cta?.label ?? t("landingV2.features.readMore", "L\u00e4s mer")} <ArrowRight size={13} />
+                  {f.cta?.label ?? f.ctaLabel} <ArrowRight size={13} />
                 </button>
               </div>
               <div style={{ order: i % 2 === 0 ? 2 : 1 }}>
@@ -143,17 +151,8 @@ export function BuilderFeatures({ onDemoTab, onDrawOwn }: BuilderFeaturesProps) 
 
       {/* Mobile: stacked */}
       <div className="md:hidden" style={{ padding: "40px 20px" }}>
-        <div
-          style={{
-            fontFamily: '"JetBrains Mono", monospace',
-            fontSize: 10,
-            color: "var(--lp-fg-subtle)",
-            textTransform: "uppercase",
-            letterSpacing: "0.08em",
-            marginBottom: 8,
-          }}
-        >
-          {t("landingV2.features.pill", "Funktioner")}
+        <div style={{ marginBottom: 12 }}>
+          <Pill tone="primary">{t("landingV2.features.pill", "Funktioner")}</Pill>
         </div>
         <h2
           style={{
@@ -165,7 +164,7 @@ export function BuilderFeatures({ onDemoTab, onDrawOwn }: BuilderFeaturesProps) 
             lineHeight: 1.1,
           }}
         >
-          {t("landingV2.features.h2", "Allt fr\u00e5n f\u00f6rsta kundkontakt till slutbesiktning.")}
+          {t("landingV2.features.h2", "Från ”beskriv jobbet” till slutbesiktning.")}
         </h2>
         <div className="flex flex-col gap-6">
           {items.map((f, i) => (
@@ -195,6 +194,9 @@ export function BuilderFeatures({ onDemoTab, onDrawOwn }: BuilderFeaturesProps) 
               >
                 {f.title}
               </h3>
+              {f.mobileNote && (
+                <p style={{ fontSize: 13, color: "var(--lp-fg-muted)", margin: "4px 0 0" }}>{f.mobileNote}</p>
+              )}
             </div>
           ))}
         </div>

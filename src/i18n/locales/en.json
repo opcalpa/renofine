@@ -382,7 +382,7 @@
   },
   "beta": {
     "title": "Public Beta",
-    "message": "Help us improve!",
+    "message": "Tell us what's off.",
     "feedbackLink": "Give feedback"
   },
   "guest": {
@@ -560,7 +560,6 @@
     "overviewTitle": "Project Overview",
     "overviewDesc": "See everything at a glance",
     "roleTitle": "How will you use Renofine?",
-    "roleDescription": "We'll customize the experience for you.",
     "roleHomeowner": "Homeowner",
     "roleHomeownerDesc": "I'm planning a renovation for my home",
     "roleContractor": "Professional",
@@ -575,27 +574,26 @@
       "pricing": "Pricing",
       "homeowner": "Client view",
       "login": "Log in",
-      "cta": "Get started — free"
+      "cta": "Get started free"
     },
     "hero": {
-      "pill": "Meet Renaida — your AI colleague",
-      "h1": "Renovation's first AI colleague.",
-      "body": "Describe the job in words or a photo — Renaida builds the project, reads your receipts and keeps the budget in check. Quotes, tax deductions, timeline and client view included, all in one place.",
-      "bodyMobile": "Describe the job — Renaida builds the project, reads your receipts and keeps the budget in check. Quotes, tax deductions and timeline included.",
-      "cta": "Get started — free",
-      "ctaSecondary": "See an example",
-      "micro": "No account required · Describe your project in 2 minutes · Cancel anytime"
+      "pill": "Meet Renaida, your AI colleague",
+      "h1": "Describe the job. Get the whole project.",
+      "body": "Renaida turns what you type or photograph into rooms, tasks and a budget. Quotes, tax deductions, timeline and client view included.",
+      "bodyMobile": "Renaida turns what you type or photograph into rooms, tasks and a budget. Quotes, tax deductions and timeline included.",
+      "cta": "Get started free",
+      "ctaSecondary": "See an example"
     },
     "renaidaLive": {
       "subtitle": "AI colleague · replies instantly",
       "live": "Live demo",
-      "greeting": "Hi! I'm Renaida. Describe a job — or pick one below — and I'll show you how fast a project comes together.",
+      "greeting": "Hi! I'm Renaida. Describe a job or pick one below, and I'll show you how fast a project comes together.",
       "placeholder": "Describe a job…",
       "send": "Send",
       "typing": "Renaida is typing…",
-      "cta": "Create my project — free",
+      "cta": "Create my project free",
       "restart": "↺ Show me something else",
-      "fallback": "This is how it works for real — create a free account and I'll build your project with you. Try one of the suggestions in the meantime.",
+      "fallback": "This is how it works for real: create a free account and I'll build your project with you. Try one of the suggestions in the meantime.",
       "labelRooms": "Rooms",
       "labelTasks": "Tasks",
       "labelBudget": "Budget (guideline, incl. VAT)",
@@ -608,144 +606,125 @@
         "capabilities": "What can you help with?"
       },
       "bathroom": {
-        "r1": "How exciting! A bathroom of about 6 m² — I'll sketch it out right away.",
+        "r1": "How exciting! A bathroom of about 6 m², I'll sketch it out right away.",
         "title": "Bathroom renovation",
         "room": "Bathroom · 6 m²",
         "task1": "Demolition & haul-away",
         "task2": "Waterproofing & tiling",
-        "task3": "Plumbing — WC, shower, faucet",
+        "task3": "Plumbing: WC, shower, faucet",
         "task4": "Ceiling painting",
-        "r2": "Done — that's a project born in under a minute. Everything's adjustable afterwards."
+        "r2": "Done. There's your project, in under a minute. Everything's adjustable afterwards."
       },
       "receipt": {
-        "r1": "Snap the receipt and I'll read it for you — vendor, line items and amounts.",
+        "r1": "Snap the receipt and I'll read it for you: vendor, line items and amounts.",
         "l1": "Carrara tile 30×60",
         "l2": "Tile adhesive 20 kg",
         "l3": "Grout grey 5 kg",
         "match": "Matches planned: Bathroom tile",
-        "r2": "The amount landed on the right budget line — no Excel, no double counting."
+        "r2": "The amount landed on the right budget line, so you don't have to copy it over."
       },
       "quote": {
         "r1": "Upload the quote and I'll extract rooms, tasks and amounts for you.",
         "title": "Kitchen renovation (from quote)",
         "room": "Kitchen · 12 m²",
-        "task1": "Carpentry — cabinets & worktop",
-        "task2": "Electrical — lighting & outlets",
+        "task1": "Carpentry: cabinets and worktop",
+        "task2": "Electrical: lighting and outlets",
         "task3": "Painting walls & ceiling",
         "r2": "Now the quote is a project you can follow and compare against reality."
       },
       "capabilities": {
-        "r1": "I build projects from a description, read your receipts and invoices straight into the budget, prepare quotes, keep track of tax deductions and the timeline — and I speak your language. You describe, I suggest, you confirm."
+        "r1": "I build projects from a description, read your receipts and invoices into the budget, prepare quotes and keep track of tax deductions and the timeline. I speak your language. You describe, I suggest, you confirm."
       }
-    },
-    "logos": {
-      "label": "Built for everyone who renovates",
-      "builder": "The Builder",
-      "builderType": "General contracting & tax deductions",
-      "architect": "The Architect",
-      "architectType": "Drawing to final inspection",
-      "homeowner": "The Homeowner",
-      "homeownerType": "Follow your renovation",
-      "pm": "The Project Manager",
-      "pmType": "Budget, time & team",
-      "specialist": "The Specialist",
-      "specialistType": "Electrical, plumbing & tiling"
-    },
-    "stats": {
-      "oneAppLabel": "One app instead of Excel, email and binders",
-      "oneAppSource": "Everything in one place",
-      "freeLabel": "To try during the entire beta",
-      "freeSource": "No card, no hassle",
-      "featuresLabel": "Built-in features",
-      "featuresSource": "And more every week",
-      "langLabel": "Languages — workers get instructions in theirs",
-      "langSource": "Translated automatically in the app"
     },
     "features": {
       "pill": "Features",
       "h2": "From \"describe the job\" to final inspection.",
-      "sub": "Renaida does the grunt work — you stay in control. Not a tool that \"supports\" your work, but one that does it with you.",
+      "sub": "Renaida does the grunt work. You decide.",
       "plannerKicker": "Drawing · wall view · 3D",
       "plannerTitle": "Draw the room, see every wall, walk around it in 3D",
       "plannerDesc": "Draw the floor plan with real measurements or drop in the architect's PDF. The wall view shows where cabinets, tiles and sockets go, and 3D shows the room as it will be. You start without an account: the drawing is kept in this browser until you want a link to it by email.",
       "plannerAlt": "floor plan",
       "plannerCta": "Start drawing, no account",
-      "readMore": "Read more",
       "renaidaKicker": "Renaida · AI",
-      "renaidaTitle": "Describe the job — get a finished project",
-      "renaidaDesc": "Tell her in words, voice or a photo what needs doing. Renaida sketches rooms, tasks and a budget you can adjust — in minutes instead of an evening in Excel.",
+      "renaidaTitle": "Describe the job, get a finished project",
+      "renaidaDesc": "Tell her in words, voice or a photo what needs doing. Renaida sketches rooms, tasks and a budget you can adjust, in minutes instead of an evening in Excel.",
       "receiptKicker": "Receipts & budget",
-      "receiptTitle": "Snap the receipt — she books it",
-      "receiptDesc": "Take a photo of the receipt or invoice. Renaida reads it, matches it against your planned materials and keeps the budget up to date — no Excel, no double counting.",
+      "receiptTitle": "Snap the receipt, she books it",
+      "receiptDesc": "Take a photo of the receipt or invoice. Renaida reads it, matches it against your planned materials and puts it in the budget.",
       "quoteKicker": "Quote & contract",
-      "quoteTitle": "Send a quote in 10 min",
-      "quoteDesc": "Create quotes with built-in tax deduction calculations. Add line items, see the PDF preview instantly, send to client.",
+      "quoteTitle": "A quote with the tax deduction, ready to send",
+      "quoteDesc": "Add lines, see the quote as a PDF while you write and send it to the client. The deduction is worked out for you.",
       "timelineKicker": "Timeline",
       "timelineTitle": "A schedule that actually keeps up",
-      "timelineDesc": "Drag-and-drop Gantt with task dependencies. Move one task and the rest follows automatically."
+      "timelineDesc": "Drag tasks along the timeline. Move one and the tasks that depend on it follow.",
+      "plannerMobile": "Draw on your computer, review the drawing on your phone.",
+      "renaidaCta": "See the project in the example",
+      "receiptCta": "See the budget in the example",
+      "quoteCta": "See the quote in the example",
+      "timelineCta": "See the timeline in the example"
     },
     "homeowner": {
       "pill": "Client view",
-      "h2": "Your client gets their own view. That's where you win the next client.",
-      "body": "When you invite your client to Renofine they get something no builder in Sweden has given them before: transparency without disturbing you.",
-      "b1Title": "Real-time progress",
-      "b1Desc": "See exactly how far the build has come, without calling you",
-      "b2Title": "Tax deduction balance in real-time",
-      "b2Desc": "How much of the yearly 50,000 SEK remains — always synced",
-      "b3Title": "Purchase approvals",
-      "b3Desc": "One tap instead of long email threads",
-      "b4Title": "Resale value documentation",
-      "b4Desc": "Renovation history per address, perfect for future sales",
+      "h2": "Your client gets their own view.",
+      "body": "Invite the client and they follow the build without calling you.",
+      "b1Title": "The client sees how far along you are",
+      "b1Desc": "Every finished task shows up right away",
+      "b2Title": "The deduction balance works itself out",
+      "b2Desc": "How much of the yearly 50,000 SEK is left",
+      "b3Title": "Approve purchases with one tap",
+      "b3Desc": "Instead of long email threads",
+      "b4Title": "The history stays with the address",
+      "b4Desc": "Everything that was done is still there the day the home is sold",
       "cta": "Are you a homeowner?",
       "ctaLink": "Ask your builder to invite you",
       "ctaSuffix": "to Renofine."
     },
     "testimonial": {
       "kicker": "From the founder",
-      "quote": "“I built Renofine because I was tired of chasing receipts in email and budgets in Excel. Now I snap the receipt and the app books it for me — that's the help I wanted. We're not many yet, but the tool is here.”",
-      "quoteMobile": "“I was tired of chasing receipts and budgets in Excel. Now I snap the receipt and the app books it. Welcome — the tool is here.”",
+      "quote": "“I built Renofine because I was tired of chasing receipts in email and budgets in Excel. Now I snap the receipt and the app books it for me. That's the help I wanted. We're not many yet, but the tool is here.”",
+      "quoteMobile": "“I was tired of chasing receipts and budgets in Excel. Now I snap the receipt and the app books it. Welcome, the tool is here.”",
       "role": "Founder · Renofine"
     },
     "pricing": {
       "pill": "Pricing",
       "h2": "Free during beta.",
-      "sub": "We're still building. You get access to everything — no cost, no time limit, no card. When we launch paid plans, early users get a favorable price.",
-      "subMobile": "Everything included. No card, no time limit.",
+      "sub": "We're still building. Everything is included, free and without a card for as long as the beta runs. When paid plans arrive, early users get a lower price.",
+      "subMobile": "Everything included, no card.",
       "betaLabel": "Public beta",
       "betaDesc": "Everything included. No limits.",
-      "betaCta": "Create account — free",
+      "betaCta": "Create account free",
       "f1": "Unlimited clients",
       "f2": "Quote + invoice + tax deductions",
       "f3": "Timeline & purchasing",
-      "f4": "Mobile app",
+      "f4": "Works on your phone",
       "f5": "Unlimited projects",
       "f6": "All future features",
-      "footnote": "No credit card · Cancel anytime · Early adopters get a favorable price at launch"
+      "footnote": "No credit card · Cancel anytime · Early users get a lower price at launch"
     },
     "faq": {
       "h2": "Frequently asked questions",
-      "q6": "What is Renaida — do I need to know AI?",
-      "a6": "No. Renaida is a built-in assistant you talk to in plain language. You describe the job or snap a receipt, she suggests — you confirm. Nothing to learn, no hassle. She's there throughout the app and replies in your language.",
-      "q1": "How long is the onboarding time?",
-      "a1": "Between 30 minutes and 2 hours, depending on how many ongoing projects you import. We have a template for how projects are structured that we go through together in a start meeting.",
+      "q6": "What is Renaida? Do I need to know AI?",
+      "a6": "No. Renaida is a built-in assistant you talk to in plain language. You describe the job or snap a receipt, she suggests and you confirm. She is there throughout the app and replies in your language.",
+      "q1": "How long does it take to get started?",
+      "a1": "A minute. Describe the job or drop in a quote PDF and the project is there. If you want to go through it together, book 15 minutes at the bottom of the page.",
       "q2": "Does Renofine handle the tax deduction correctly?",
       "a2": "Yes. We follow the Swedish Tax Agency's rules for ROT work: 30% of the labor cost, max 50,000 SEK per person/year. The balance updates in real-time against approved work.",
       "q3": "Can my clients also use the app?",
-      "a3": "Yes, free of charge. Invite unlimited clients. They get their own view where they see project progress, tax deduction balance, and can approve purchases digitally.",
-      "q4": "Does it work on site / with poor coverage?",
-      "a4": "Yes. The app is mobile-optimized and works in all modern mobile browsers. Log time, register purchases and comment directly from the job site.",
+      "a3": "Yes, at no cost. Invite as many clients as you like. They get their own view where they see how the project is going and the deduction balance, and can approve purchases.",
+      "q4": "Does it work on site?",
+      "a4": "Yes. The app runs in your phone's browser. Log time, register purchases and comment straight from the site. It needs coverage to save.",
       "q5": "Can I export my data if I cancel?",
-      "a5": "Yes, always. The entire project archive exports as PDF + Excel. We believe data is yours, and insurance against lock-in is insurance against a bad product."
+      "a5": "Yes, always. The whole project archive as PDF and Excel, whenever you want."
     },
     "finalCta": {
-      "h2": "Build the industry's sharpest project office.",
-      "body": "Free during the entire beta. No account required. Import your first project in two minutes.",
-      "bodyMobile": "Free during the entire beta. No account required.",
+      "h2": "Try it on your next project.",
+      "body": "Free for the whole beta, no account needed to start. Describe the job and the project is there in a minute.",
+      "bodyMobile": "Free for the whole beta, no account needed to start.",
       "demo": "Book a 15 min demo",
       "ctaMobile": "Get started"
     },
     "footer": {
-      "tagline": "The project office builders actually want to use. Made in Stockholm.",
+      "tagline": "Made in Stockholm.",
       "product": "Product",
       "features": "Features",
       "pricing": "Pricing",
@@ -768,7 +747,7 @@
       "title": "What are you renovating?",
       "placeholder": "E.g. repaint the living room and lay a new floor",
       "submit": "Show my plan",
-      "micro": "Cost range, ROT and schedule in under a minute · no account",
+      "micro": "Plan, cost range and tax deduction in under a minute. No account.",
       "preset": {
         "kitchen": "The kitchen",
         "bathroom": "The bathroom",
@@ -778,13 +757,14 @@
         "whole": "The whole home"
       },
       "sentence": {
-        "kitchen": "I am renovating the kitchen — new cabinets, worktop, tiling and electrical.",
-        "bathroom": "I am renovating the bathroom — demolition, waterproofing, tiling, plumbing and electrical.",
-        "painting": "I am repainting the living room, the bedroom and the hallway.",
-        "flooring": "I am laying a new floor in the living room, the bedroom and the hallway.",
+        "kitchen": "I am renovating the kitchen: new cabinets, worktop, tiling and electrical.",
+        "bathroom": "I am renovating the bathroom: demolition, waterproofing, tiling, plumbing and electrical.",
+        "painting": "I am repainting the living room: the bedroom and the hallway.",
+        "flooring": "I am laying a new floor in the living room: the bedroom and the hallway.",
         "electrical": "I am rewiring the whole apartment and replacing the fuse box.",
-        "whole": "I am fully renovating the apartment — kitchen, bathroom, living room, bedroom and hallway."
-      }
+        "whole": "I am fully renovating the apartment: kitchen, bathroom, living room, bedroom and hallway."
+      },
+      "placeholderShort": "E.g. repaint the kitchen"
     }
   },
   "startProject": {
@@ -7531,7 +7511,7 @@
       "spaceplanner": {
         "title": "Space Planner",
         "body": "Draw floor plans, define rooms, and link tasks and materials to specific spaces.\n\nUse the room checklist to track renovation scope per room.",
-        "tip": "Tip: Open the drawing tool with the arrow next to Space, then Floor Plan."
+        "tip": "Tip: Pick Wall or 3D at the top to see the room from more angles."
       },
       "files": {
         "title": "Project Files",

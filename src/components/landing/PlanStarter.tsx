@@ -3,7 +3,7 @@
  *
  * It replaces the secondary CTA "Se demoprojekt", which 1.8 % of visitors
  * clicked over 90 days. The demo is somebody else's kitchen; this field is the
- * visitor's own, and it leads straight to the plan — no role modal, no language
+ * visitor's own, and it leads straight to the plan: no role modal, no language
  * step, no quick-start grid in between. Those three screens are what stood
  * between 791 landing visitors and the value the app can compute in a second.
  *
@@ -24,16 +24,16 @@ export interface PlanStarterProps {
 
 /**
  * Presets are written as SENTENCES, not labels, because they are fed straight
- * into the same description parser the wizard uses — "Kök" parses to nothing,
+ * into the same description parser the wizard uses: "Kök" parses to nothing,
  * "Jag ska renovera köket" parses to a kitchen with work types.
  */
 const PRESETS: Array<{ key: string; labelKey: string; label: string; sentenceKey: string; sentence: string }> = [
-  { key: 'kitchen', labelKey: 'landingV2.starter.preset.kitchen', label: 'Köket', sentenceKey: 'landingV2.starter.sentence.kitchen', sentence: 'Jag ska renovera köket — nya skåp, bänkskiva, kakel och el.' },
-  { key: 'bathroom', labelKey: 'landingV2.starter.preset.bathroom', label: 'Badrummet', sentenceKey: 'landingV2.starter.sentence.bathroom', sentence: 'Jag ska renovera badrummet — rivning, tätskikt, kakel, VVS och el.' },
+  { key: 'kitchen', labelKey: 'landingV2.starter.preset.kitchen', label: 'Köket', sentenceKey: 'landingV2.starter.sentence.kitchen', sentence: 'Jag ska renovera köket: nya skåp, bänkskiva, kakel och el.' },
+  { key: 'bathroom', labelKey: 'landingV2.starter.preset.bathroom', label: 'Badrummet', sentenceKey: 'landingV2.starter.sentence.bathroom', sentence: 'Jag ska renovera badrummet: rivning, tätskikt, kakel, VVS och el.' },
   { key: 'painting', labelKey: 'landingV2.starter.preset.painting', label: 'Måla om', sentenceKey: 'landingV2.starter.sentence.painting', sentence: 'Jag ska måla om vardagsrummet, sovrummet och hallen.' },
   { key: 'flooring', labelKey: 'landingV2.starter.preset.flooring', label: 'Nytt golv', sentenceKey: 'landingV2.starter.sentence.flooring', sentence: 'Jag ska lägga nytt golv i vardagsrummet, sovrummet och hallen.' },
   { key: 'electrical', labelKey: 'landingV2.starter.preset.electrical', label: 'El', sentenceKey: 'landingV2.starter.sentence.electrical', sentence: 'Jag ska dra om elen i hela lägenheten och byta elcentral.' },
-  { key: 'whole', labelKey: 'landingV2.starter.preset.whole', label: 'Hela bostaden', sentenceKey: 'landingV2.starter.sentence.whole', sentence: 'Jag ska totalrenovera lägenheten — kök, badrum, vardagsrum, sovrum och hall.' },
+  { key: 'whole', labelKey: 'landingV2.starter.preset.whole', label: 'Hela bostaden', sentenceKey: 'landingV2.starter.sentence.whole', sentence: 'Jag ska totalrenovera lägenheten: kök, badrum, vardagsrum, sovrum och hall.' },
 ];
 
 export function PlanStarter({ onStart, variant }: PlanStarterProps) {
@@ -58,7 +58,7 @@ export function PlanStarter({ onStart, variant }: PlanStarterProps) {
           marginBottom: 10,
         }}
       >
-        {t('landingV2.starter.title', 'Vad ska du renovera?')}
+        {t('landingV2.starter.title', "Vad ska du renovera?")}
       </div>
 
       <form
@@ -71,8 +71,10 @@ export function PlanStarter({ onStart, variant }: PlanStarterProps) {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={t('landingV2.starter.placeholder', 'T.ex. måla om vardagsrummet och lägga nytt golv')}
-          aria-label={t('landingV2.starter.title', 'Vad ska du renovera?')}
+          placeholder={isMobile
+            ? t('landingV2.starter.placeholderShort', "T.ex. måla om köket")
+            : t('landingV2.starter.placeholder', "T.ex. måla om vardagsrummet och lägga nytt golv")}
+          aria-label={t('landingV2.starter.title', "Vad ska du renovera?")}
           style={{
             flex: 1,
             minWidth: 0,
@@ -101,7 +103,7 @@ export function PlanStarter({ onStart, variant }: PlanStarterProps) {
             whiteSpace: 'nowrap',
           }}
         >
-          {t('landingV2.starter.submit', 'Visa min plan')}
+          {t('landingV2.starter.submit', "Visa min plan")}
           <ArrowRight size={14} />
         </button>
       </form>
@@ -130,7 +132,7 @@ export function PlanStarter({ onStart, variant }: PlanStarterProps) {
       </div>
 
       <div style={{ marginTop: 10, fontSize: 12, color: 'var(--lp-fg-subtle)' }}>
-        {t('landingV2.starter.micro', 'Kostnadsspann, ROT och tidsplan på under en minut · inget konto')}
+        {t('landingV2.starter.micro', "Plan, kostnadsspann och ROT på under en minut. Inget konto.")}
       </div>
     </div>
   );

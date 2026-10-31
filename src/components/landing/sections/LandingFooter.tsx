@@ -11,11 +11,11 @@ export function LandingFooter() {
       title: t("landingV2.footer.product", "Produkt"),
       links: [
         { label: t("landingV2.footer.features", "Funktioner"), href: "#features" },
-        { label: t("landingV2.footer.whatsNew", "Vad \u00e4r nytt"), href: "/changelog" },
+        { label: t("landingV2.footer.whatsNew", "Vad är nytt"), href: "/changelog" },
       ],
     },
     {
-      title: t("landingV2.footer.company", "F\u00f6retag"),
+      title: t("landingV2.footer.company", "Företag"),
       links: [
         { label: t("landingV2.footer.about", "Om oss"), href: "/about" },
         { label: t("landingV2.footer.contact", "Kontakt"), href: "/contact" },
@@ -45,7 +45,7 @@ export function LandingFooter() {
         <div>
           <Logo />
           <p style={{ fontSize: 13, color: "var(--lp-fg-muted)", margin: "16px 0 0", maxWidth: 280, lineHeight: 1.5 }}>
-            {t("landingV2.footer.tagline", "Projektkontoret som byggare faktiskt vill anv\u00e4nda. Gjort i Stockholm.")}
+            {t("landingV2.footer.tagline", "Gjort i Stockholm.")}
           </p>
         </div>
         {columns.map((col) => (
@@ -83,7 +83,7 @@ export function LandingFooter() {
       <div className="md:hidden" style={{ padding: "32px 20px" }}>
         <Logo />
         <p style={{ fontSize: 12, color: "var(--lp-fg-muted)", margin: "12px 0 0", lineHeight: 1.5 }}>
-          {t("landingV2.footer.tagline", "Projektkontoret som byggare faktiskt vill anv\u00e4nda. Gjort i Stockholm.")}
+          {t("landingV2.footer.tagline", "Gjort i Stockholm.")}
         </p>
       </div>
 

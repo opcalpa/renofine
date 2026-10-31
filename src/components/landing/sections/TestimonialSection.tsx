@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Pill } from "../Pill";
 
 export function TestimonialSection() {
   const { t } = useTranslation();
@@ -8,17 +9,8 @@ export function TestimonialSection() {
       {/* Desktop */}
       <div className="hidden md:block" style={{ padding: "100px 40px" }}>
         <div style={{ maxWidth: 880, margin: "0 auto", textAlign: "center" }}>
-          <div
-            style={{
-              fontFamily: '"JetBrains Mono", monospace',
-              fontSize: 11,
-              color: "var(--lp-fg-subtle)",
-              textTransform: "uppercase",
-              letterSpacing: "0.1em",
-              marginBottom: 24,
-            }}
-          >
-            {t("landingV2.testimonial.kicker", "Från grundaren")}
+          <div style={{ marginBottom: 20 }}>
+            <Pill tone="paper">{t("landingV2.testimonial.kicker", "Från grundaren")}</Pill>
           </div>
           <blockquote
             style={{
@@ -32,9 +24,8 @@ export function TestimonialSection() {
               textWrap: "pretty",
             }}
           >
-            {t(
-              "landingV2.testimonial.quote",
-              "\u201cJag byggde Renofine för att jag var trött på att jaga kvitton i mejlen och budgetar i Excel. Om du känner igen dig — välkommen, vi är inte många än, men verktyget finns här.\u201d"
+            {t("landingV2.testimonial.quote",
+              "”Jag byggde Renofine för att jag var trött på att jaga kvitton i mejlen och budgetar i Excel. Nu fotar jag kvittot så bokför appen det åt mig. Det är sån hjälp jag ville ha. Vi är inte många än, men verktyget finns här.”"
             )}
           </blockquote>
           <div className="flex items-center justify-center gap-3.5">
@@ -59,18 +50,9 @@ export function TestimonialSection() {
         className="md:hidden"
         style={{ padding: "40px 20px", borderTop: "1px solid var(--lp-hairline)", background: "var(--lp-bg-sunken)" }}
       >
-        <div
-          style={{
-            fontFamily: '"JetBrains Mono", monospace',
-            fontSize: 10,
-            color: "var(--lp-fg-subtle)",
-            textTransform: "uppercase",
-            letterSpacing: "0.1em",
-            marginBottom: 14,
-          }}
-        >
-          {t("landingV2.testimonial.kicker", "Från grundaren")}
-        </div>
+        <div style={{ marginBottom: 20 }}>
+            <Pill tone="paper">{t("landingV2.testimonial.kicker", "Från grundaren")}</Pill>
+          </div>
         <blockquote
           style={{
             fontFamily: '"Fraunces", ui-serif, Georgia, serif',
@@ -82,7 +64,7 @@ export function TestimonialSection() {
             fontStyle: "italic",
           }}
         >
-          {t("landingV2.testimonial.quoteMobile", "\u201cJag byggde det här för att jag var trött på Excel och mejl. Välkommen — verktyget finns här.\u201d")}
+          {t("landingV2.testimonial.quoteMobile", "”Jag var trött på att jaga kvitton och budgetar i Excel. Nu fotar jag kvittot så bokför appen det. Välkommen, verktyget finns här.”")}
         </blockquote>
         <div className="flex items-center gap-2.5">
           <img

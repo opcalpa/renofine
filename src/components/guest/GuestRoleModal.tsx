@@ -42,9 +42,6 @@ export function GuestRoleModal({ open, onSelect, onOpenChange }: GuestRoleModalP
           <h2 className="font-display text-xl font-normal tracking-tight text-center">
             {t("landing.roleTitle", "How will you use Renofine?")}
           </h2>
-          <p className="text-sm text-muted-foreground text-center mt-1">
-            {t("landing.roleDescription", "We'll customize the experience for you.")}
-          </p>
         </div>
 
         <div className="px-6 pb-6">

@@ -18,6 +18,8 @@ import {
 
 interface RenaidaLiveProps {
   onCta: () => void;
+  /** Fixed height with its own scroll at every width (the iframe embed, which has no page to grow into). */
+  contained?: boolean;
 }
 
 type ProjectCard = {
@@ -136,7 +138,7 @@ const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-export function RenaidaLive({ onCta }: RenaidaLiveProps) {
+export function RenaidaLive({ onCta, contained = false }: RenaidaLiveProps) {
   const { t } = useTranslation();
   const [messages, setMessages] = useState<Message[]>([]);
   const [typing, setTyping] = useState(false);
@@ -272,7 +274,7 @@ export function RenaidaLive({ onCta }: RenaidaLiveProps) {
       setMessages((m) => [
         ...m,
         { role: "user", text },
-        { role: "renaida", text: t("landingV2.renaidaLive.fallback", "Så här går det till på riktigt — skapa ett gratis konto så bygger jag ditt projekt med dig. Prova gärna ett av förslagen så länge.") },
+        { role: "renaida", text: t("landingV2.renaidaLive.fallback", "Så här går det till på riktigt: skapa ett gratis konto så bygger jag ditt projekt med dig. Prova gärna ett av förslagen så länge.") },
         { role: "cta" },
       ]);
       return;
@@ -297,6 +299,9 @@ export function RenaidaLive({ onCta }: RenaidaLiveProps) {
     <div
       onPointerMove={handlePointerMove}
       onPointerDown={wake}
+      // Phones: the card grows with the conversation so the thumb scrolls the page, never a box
+      // inside it. Desktop: a fixed-height card whose inner scroll does not chain to the page.
+      className={contained ? "max-h-[560px]" : "md:max-h-[560px]"}
       style={{
         background: "var(--lp-surface)",
         border: "1px solid var(--lp-hairline)",
@@ -306,7 +311,6 @@ export function RenaidaLive({ onCta }: RenaidaLiveProps) {
         display: "flex",
         flexDirection: "column",
         minHeight: 420,
-        maxHeight: 560,
       }}
     >
       {/* Header */}
@@ -332,11 +336,11 @@ export function RenaidaLive({ onCta }: RenaidaLiveProps) {
       </div>
 
       {/* Conversation */}
-      <div ref={scrollRef} className="flex-1" style={{ padding: "18px", overflowY: "auto" }}>
+      <div ref={scrollRef} className={contained ? "flex-1 overflow-y-auto overscroll-contain" : "flex-1 md:overflow-y-auto md:overscroll-contain"} style={{ padding: "18px" }}>
         {!started && (
           <div className="flex gap-2.5 mb-4" style={{ alignItems: "flex-start" }}>
             <Bubble role="renaida">
-              {t("landingV2.renaidaLive.greeting", "Hej! Jag är Renaida. Beskriv ett jobb — eller välj nedan — så visar jag hur snabbt ett projekt kan bli till.")}
+              {t("landingV2.renaidaLive.greeting", "Hej! Jag är Renaida. Beskriv ett jobb eller välj ett nedan, så visar jag hur snabbt ett projekt blir till.")}
             </Bubble>
           </div>
         )}
@@ -360,7 +364,7 @@ export function RenaidaLive({ onCta }: RenaidaLiveProps) {
                       alignSelf: "flex-start",
                     }}
                   >
-                    {t("landingV2.renaidaLive.cta", "Skapa mitt projekt — gratis")}
+                    {t("landingV2.renaidaLive.cta", "Skapa mitt projekt gratis")}
                     <ArrowRight size={14} />
                   </button>
                   <button

@@ -9,8 +9,6 @@ import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { GuestRoleModal } from "@/components/guest/GuestRoleModal";
 import { PublicNav } from "@/components/landing/PublicNav";
 import { HeroSection } from "@/components/landing/sections/HeroSection";
-import { LogoStrip } from "@/components/landing/sections/LogoStrip";
-import { StatsBand } from "@/components/landing/sections/StatsBand";
 import { BuilderFeatures } from "@/components/landing/sections/BuilderFeatures";
 import { HomeownerSection } from "@/components/landing/sections/HomeownerSection";
 import { TestimonialSection } from "@/components/landing/sections/TestimonialSection";
@@ -104,9 +102,7 @@ const Index = () => {
       }}
     >
       <PublicNav onCta={handleCta} onLogin={handleLogin} onScrollTo={handleScrollTo} />
-      <HeroSection onCta={handleCta} onDemo={handleDemo} onScreenshotClick={handleDemo} onStartPlan={handleStartPlan} />
-      <LogoStrip />
-      <StatsBand />
+      <HeroSection onCta={handleCta} onDemo={handleDemo} onStartPlan={handleStartPlan} />
       <BuilderFeatures onDemoTab={handleDemoTab} onDrawOwn={handleDrawOwn} />
       <HomeownerSection />
       <TestimonialSection />
