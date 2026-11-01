@@ -52,6 +52,24 @@ flikarna direkt och låt innehållet fylla på; mät var sekunderna går (PostHo
 `blind-designer/rapport.md` steg 16. Avgjort som eget kort i `docs/beslut-fable-2026-11-01.md` § 1.
 
 ---
+id: new-project-card-blind-review-2026-11-01
+status: todo
+priority: P2
+tags: [onboarding, renaida, blind-granskning, estimering]
+created: 2026-11-01
+---
+## Nytt projekt-kortet efter blind granskning 1 nov: utfallet är tunt och oförklarat
+
+Önskan 1 ("kök, snabbt, inga frågor") gick på ~10 s utan tvekan: "Kök, Odengatan 45" med Snickeri och Målning.
+Rättat direkt (df5856de): kortet svarar på släppta filer. Kvar:
+1. "Nya luckor, ny bänkskiva" blev ett Snickeri utan egen rad för bänkskivan (tolkaren slår ihop arbeten med samma typ).
+2. Hemägarens Översikt visar en prisuppskattning (20 300–35 700 kr) utan mått och utan att säga var den kommer ifrån.
+   Ekonomiregeln (inga påhittade priser, en rad säger källan) gäller även här.
+3. Ett foto av en planritning utan text ger, för en gäst, ett tomt projekt ("Nytt projekt", inga rum): ritningen
+   sparas inte för gäster. Säg det i kortet ("Som gäst sparas inte filen, skapa ett konto så kommer ritningen med"),
+   eller låt bilden gå till ritverktygets bildimport som rum vid skapandet.
+
+---
 id: selection-row-blind-review-2026-11-01
 status: todo
 priority: P2
