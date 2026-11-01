@@ -1080,46 +1080,33 @@ test.describe('Floor planner v2', () => {
     await expect(page.locator('#v2-show-finish-labels')).toHaveAttribute('data-state', 'checked');
   });
 
-  test('templates tab places a default template as one grouped undo step', async ({ page }) => {
+  test('Mallar-fliken är borta: Spara som mall ligger på det markerades högerklick', async ({ page }) => {
+    // Avskalningen 31 okt: the 25 built-in templates repeated Objekt and Öppning; the person's own are
+    // the last shelf in Objekt (shown once there is one; placement is unit-tested in ownTemplates.test.ts).
     await openDemoPlanner(page, { blank: true });
-    // Placement needs currentPlanId — wait for the plan picker to resolve
-    await expect(page.getByRole('button', { name: /Planritning|Floor Plan|Plan 1/i }).first()).toBeVisible({
-      timeout: 15000,
+    await expect(page.getByRole('button', { name: /Planritning|Floor Plan|Plan 1/i }).first()).toBeVisible({ timeout: 15000 });
+    const ids = await page.evaluate(() => {
+      const dbg = window.__rfEditorDebug!;
+      dbg.placeObject!('base_cabinet', { x: 300, y: 300 });
+      dbg.placeObject!('tall_cabinet_oven', { x: 400, y: 300 });
+      return dbg.getShapes().filter((s) => (s as { metadata?: { isUnifiedObject?: boolean } }).metadata?.isUnifiedObject).map((s) => s.id);
     });
+    expect(ids.length).toBe(2);
+    await page.evaluate((ids) => window.__rfEditorDebug!.select!(ids), ids);
+    const at = await page.evaluate(() => {
+      const v = window.__rfEditorDebug!.getView();
+      const r = document.querySelector('[data-testid="editor-v2-canvas"] .konvajs-content')!.getBoundingClientRect();
+      return { x: r.left + 300 * v.zoom + v.panX, y: r.top + 300 * v.zoom + v.panY };
+    });
+    await page.mouse.click(at.x, at.y, { button: 'right' });
+    await page.getByTestId('editor-context-menu').getByTestId('context-save-template').click();
+    await expect(page.getByRole('dialog')).toContainText('Spara 2 objekt');
+    await expect(page.locator('#template-name')).toBeVisible();
+    await page.keyboard.press('Escape');
 
-    const shapeCount = () =>
-      page.evaluate(() => window.__rfEditorDebug!.getShapes().length);
-    const before = await shapeCount();
-
-    // Objects popover → Mallar tab → place the WC default template
     await page.getByTestId('tool-objects').click();
-    await page.getByTestId('objects-tab-templates').click();
-    await expect(page.getByPlaceholder('Sök mallar…')).toBeVisible();
-    await page.getByRole('button', { name: 'WC', exact: true }).click();
-
-    const after = await shapeCount();
-    expect(after).toBeGreaterThan(before);
-
-    // All placed shapes share a groupId (the template group contract)
-    const groupInfo = await page.evaluate(() => {
-      const shapes = window.__rfEditorDebug!.getShapes() as Array<{
-        groupId?: string;
-        isGroupLeader?: boolean;
-      }>;
-      const grouped = shapes.filter((s) => s.groupId);
-      return {
-        count: grouped.length,
-        oneGroup: new Set(grouped.map((s) => s.groupId)).size === 1,
-        hasLeader: grouped.some((s) => s.isGroupLeader),
-      };
-    });
-    expect(groupInfo.count).toBeGreaterThan(0);
-    expect(groupInfo.oneGroup).toBe(true);
-    expect(groupInfo.hasLeader).toBe(true);
-
-    // One undo removes the whole template placement
-    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z');
-    expect(await shapeCount()).toBe(before);
+    await expect(page.getByPlaceholder('Sök objekt...')).toBeVisible();
+    await expect(page.getByTestId('objects-tab-templates')).toHaveCount(0);
   });
 
   test('subtab=floorplan survives a reload (deep-link round trip)', async ({ page }) => {

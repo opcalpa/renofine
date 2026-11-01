@@ -42,7 +42,7 @@ import {
 import { useFloorMapStore } from '../store';
 import { Tool } from '../types';
 import { ObjectLibraryPanel } from '../objectLibrary/ObjectLibraryPanel';
-import { TemplatesPanelV2 } from './TemplatesPanelV2';
+import { OwnTemplatesShelf } from './OwnTemplates';
 import { undo, redo } from './core/executor';
 import { useEditorUiStore } from './state/uiStore';
 import { DrawingImport } from './DrawingImport';
@@ -143,7 +143,6 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
   const [openingOpen, setOpeningOpen] = useState(false);
   const [shapesOpen, setShapesOpen] = useState(false);
   const [objectsOpen, setObjectsOpen] = useState(false);
-  const [objectsTab, setObjectsTab] = useState<'objects' | 'templates'>('objects');
   const [importOpen, setImportOpen] = useState(false);
 
   // O on the plan opens the object palette, as the tip says.
@@ -251,44 +250,18 @@ export const EditorToolbar = ({ projectId }: EditorToolbarProps) => {
             paletteDragging && 'palette-dragging pointer-events-none opacity-30'
           )}
         >
-          {/* Objekt | Mallar tab strip (P2: templates surfaced in v2) */}
-          <div className="flex shrink-0 border-b text-xs">
-            {(
-              [
-                ['objects', t('floormap.tools.objects', 'Objekt')],
-                ['templates', t('templates.tabLabel', 'Mallar')],
-              ] as const
-            ).map(([tab, label]) => (
-              <button
-                key={tab}
-                data-testid={`objects-tab-${tab}`}
-                className={cn(
-                  'flex-1 border-b-2 px-2 py-1.5 font-medium transition-colors',
-                  objectsTab === tab
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-gray-500 hover:text-gray-800'
-                )}
-                onClick={() => setObjectsTab(tab)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
           <div className="min-h-0 flex-1">
-            {objectsTab === 'objects' ? (
-              <ObjectLibraryPanel
-                onSelectObject={(def) => {
-                  setPendingObjectId(def.id);
-                  setObjectsOpen(false);
-                }}
-                selectedObjectId={pendingObjectId || undefined}
-                viewMode="floorplan"
-                autoFocusSearch
-                onFeature={() => setObjectsOpen(false)}
-              />
-            ) : (
-              <TemplatesPanelV2 onPlaced={() => setObjectsOpen(false)} />
-            )}
+            <ObjectLibraryPanel
+              onSelectObject={(def) => {
+                setPendingObjectId(def.id);
+                setObjectsOpen(false);
+              }}
+              selectedObjectId={pendingObjectId || undefined}
+              viewMode="floorplan"
+              autoFocusSearch
+              onFeature={() => setObjectsOpen(false)}
+              lastShelf={(query) => <OwnTemplatesShelf query={query} onPlaced={() => setObjectsOpen(false)} />}
+            />
           </div>
         </PopoverContent>
       </Popover>

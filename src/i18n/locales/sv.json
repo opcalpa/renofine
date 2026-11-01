@@ -44,7 +44,8 @@
     "selectSimilarPlan": "Markera alla likadana på planen ({{count}})",
     "roomWallView": "Väggvy: rummets väggar rakt framifrån",
     "room3d": "3D: se rummet i 3D",
-    "roomWalk": "Gå runt: stå i rummet och titta dig omkring"
+    "roomWalk": "Gå runt: stå i rummet och titta dig omkring",
+    "saveTemplate": "Spara som mall (hamnar sist i Objekt)"
   },
   "templates": {
     "tabLabel": "Mallar",
@@ -53,7 +54,8 @@
     "saveSelection": "Spara markering som mall",
     "saveHint": "Markera former på planen först",
     "placed": "Mallen \"{{name}}\" placerad",
-    "placeUndoLabel": "Placera mall"
+    "placeUndoLabel": "Placera mall",
+    "ownShelf": "Egna mallar"
   },
   "professions": {
     "carpenter": "Snickare",

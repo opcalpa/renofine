@@ -114,6 +114,8 @@ interface ObjectLibraryPanelProps {
   autoFocusSearch?: boolean;
   /** The plan's palette: the search also finds functions (bänkskiva, glasvägg); called when one is picked. */
   onFeature?: () => void;
+  /** A last shelf after the catalog's, given the search (the planner's Egna mallar). */
+  lastShelf?: (query: string) => React.ReactNode;
 }
 
 /**
@@ -171,6 +173,7 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
   className,
   autoFocusSearch,
   onFeature,
+  lastShelf,
 }) => {
   const { t } = useTranslation();
   const { isProfessional } = useIsProfessional();
@@ -289,6 +292,8 @@ export const ObjectLibraryPanel: React.FC<ObjectLibraryPanelProps> = ({
               )}
             </div>
           ))}
+
+          {lastShelf?.(searchQuery)}
 
           {/* Functions after the objects: an object that matches stays where the hand expects it. */}
           {onFeature && isSearching && <FeatureSearchResults query={searchQuery} onDone={onFeature} />}

@@ -226,6 +226,9 @@ interface EditorUiState {
   /** "Exportera som ritning" / "Rumsblad": the sheet on paper, open over the plan. */
   drawingSheet: { kind: 'plan' | 'floor' | 'electrical' | 'room' | 'worktop'; roomId?: string } | null;
   setDrawingSheet: (s: EditorUiState['drawingSheet']) => void;
+  /** "Spara som mall" on a selection: the shapes it saves, while its dialog is open. */
+  saveTemplateIds: string[] | null;
+  setSaveTemplateIds: (ids: string[] | null) => void;
   setPendingWallImport: (p: EditorUiState['pendingWallImport']) => void;
   /** The object, wall or opening under the pointer in select: a hairline outline before the click. */
   hoverShapeId: string | null;
@@ -292,6 +295,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   objectGhost: null,
   elevationRequest: null,
   drawingSheet: null,
+  saveTemplateIds: null,
   pendingWallImport: null,
   hoverShapeId: null,
   draftFace: null,
@@ -372,6 +376,7 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   setFocusRoomId: (id) => set({ focusRoomId: id }),
   setWalkRoomId: (id) => set({ walkRoomId: id }),
   setDrawingSheet: (s) => set({ drawingSheet: s }),
+  setSaveTemplateIds: (ids) => set({ saveTemplateIds: ids }),
   setElevationRequest: (r) =>
     set(
       r

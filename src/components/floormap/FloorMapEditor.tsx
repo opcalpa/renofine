@@ -33,6 +33,7 @@ const ThreeDFloorPlan = lazy(() => import("./3d/ThreeDFloorPlan"));
 import { ThreeDBoundary } from "./3d/ThreeDBoundary";
 import { homeEvent, setPlannerHome } from './editor/sync/plannerHomeEvents';
 import { DrawingSheetDialog } from './editor/export/DrawingSheetDialog';
+import { SaveTemplateHost } from './editor/OwnTemplates';
 
 interface FloorMapEditorProps {
   projectId: string;
@@ -411,6 +412,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
 
       {/* Exportera som ritning / Rumsblad: the sheet on paper, and its PDF */}
       <DrawingSheetDialog projectId={projectId} projectName={projectName} />
+      {!viewOnly && <SaveTemplateHost />}
 
       {/* Room Detail Dialog */}
       <RoomDetailDialog

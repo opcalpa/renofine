@@ -44,7 +44,8 @@
     "selectSimilarPlan": "Select all alike on the plan ({{count}})",
     "roomWallView": "Wall view: the room's walls seen straight on",
     "room3d": "3D: see the room in 3D",
-    "roomWalk": "Walk around: stand in the room and look around"
+    "roomWalk": "Walk around: stand in the room and look around",
+    "saveTemplate": "Save as template (ends up last in Objects)"
   },
   "templates": {
     "tabLabel": "Templates",
@@ -53,7 +54,8 @@
     "saveSelection": "Save selection as template",
     "saveHint": "Select shapes on the plan first",
     "placed": "Template \"{{name}}\" placed",
-    "placeUndoLabel": "Place template"
+    "placeUndoLabel": "Place template",
+    "ownShelf": "Own templates"
   },
   "professions": {
     "carpenter": "Carpenter",

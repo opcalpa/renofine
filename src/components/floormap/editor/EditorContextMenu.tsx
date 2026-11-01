@@ -18,6 +18,7 @@ import { choiceLabel, mergeSelectedWalls, wallMergeChoices } from './MergeWallsA
 import { chainLabel, chainOf, selectChain } from './SelectChainAction';
 import { mergeableRooms } from './geometry/mergeRooms';
 import {
+  Bookmark,
   AppWindow,
   ArrowLeftRight,
   BringToFront,
@@ -291,6 +292,10 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
             <Copy className="h-4 w-4" />
             {t('contextMenu.copy', 'Kopiera')}
             <Shortcut>⌘C</Shortcut>
+          </button>
+          <button className={ITEM_CLASS} data-testid="context-save-template" onClick={run(() => useEditorUiStore.getState().setSaveTemplateIds(ids))}>
+            <Bookmark className="h-4 w-4" />
+            {t('contextMenu.saveTemplate', 'Spara som mall (hamnar sist i Objekt)')}
           </button>
           {roundCorner && (
             <button
