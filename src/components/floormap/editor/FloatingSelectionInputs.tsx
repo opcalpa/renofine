@@ -13,6 +13,7 @@ import { getUnifiedObjectById } from '../objectLibrary';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FloorMapShape } from '../types';
 import {
+  ChevronDown,
   AlignCenterHorizontal,
   AlignCenterVertical,
   AlignEndHorizontal,
@@ -494,7 +495,6 @@ const WALL_THICKNESS_PRESETS = [
 export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
   const { t } = useTranslation();
   const ids = walls.map((w) => w.id);
-  const allPartitions = walls.every((w) => wallKindOf(w) === 'partition');
 
   const commonThickness = walls.every((w) => (w.thicknessMM ?? 150) === (walls[0].thicknessMM ?? 150))
     ? (walls[0].thicknessMM ?? 150)
@@ -545,56 +545,6 @@ export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
 
   return (
     <div className="flex items-center gap-1 pl-1.5 pr-1 text-xs text-gray-500">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            className={BUTTON_CLASS}
-            data-testid="wall-preset"
-            title={t('floormap.selection.wallPreset', 'Väggtyp (tjockleks-förinställning)')}
-          >
-            <Columns3 className="h-4 w-4" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64">
-          <DropdownMenuLabel>{t('floormap.selection.wallType', 'Väggtyp')}</DropdownMenuLabel>
-          {WALL_THICKNESS_PRESETS.map((p) => (
-            <DropdownMenuItem
-              key={p.mm}
-              onClick={() => {
-                execute('wall.setThickness', { ids, thicknessMM: p.mm });
-                setThickness(String(p.mm));
-              }}
-            >
-              {t(p.labelKey, p.fallback)}
-              <span className="ml-auto text-muted-foreground">{p.mm} mm</span>
-            </DropdownMenuItem>
-          ))}
-          <DropdownMenuSeparator />
-          {/* Blind review 20 okt: a shower wall was looked for here, not in Väggdetaljer. */}
-          <DropdownMenuItem
-            data-testid="wall-type-partition"
-            onClick={() =>
-              execute('shapes.update', {
-                label: t('floormap.selection.partitionStep', 'Skiljevägg'),
-                changes: walls.map((w) => ({ id: w.id, updates: wallKindUpdates(w, allPartitions ? 'wall' : 'partition') })),
-              })
-            }
-          >
-            <span className="flex min-w-0 flex-col whitespace-normal">
-              <span>
-                {allPartitions
-                  ? t('floormap.selection.wallNotPartition', 'Vanlig vägg')
-                  : t('floormap.selection.wallPartition', 'Skiljevägg, t.ex. duschvägg')}
-              </span>
-              <span className="text-[11px] text-muted-foreground">
-                {allPartitions
-                  ? t('floormap.selection.wallNotPartitionHint', 'Delar rummet i två där den går från vägg till vägg')
-                  : t('floormap.selection.wallPartitionHint', 'Står i rummet men delar det inte')}
-              </span>
-            </span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
       <label
         className="flex items-center gap-1"
         title={t('floormap.selection.wallThickness', 'Väggtjocklek (mm)')}
@@ -632,6 +582,67 @@ export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
         />
         <span className="text-gray-400">mm</span>
       </label>
+    </div>
+  );
+};
+
+/**
+ * Väggtyp behind the selection row's ⋯ (avskalningen 31 okt): the thickness presets and Skiljevägg
+ * fold out as rows in the ⋯ list, not as a second menu over it.
+ */
+export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const ids = walls.map((w) => w.id);
+  const allPartitions = walls.every((w) => wallKindOf(w) === 'partition');
+  const row = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-100';
+  return (
+    <div className="w-full">
+      <button
+        className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100"
+        data-testid="wall-preset"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Columns3 className="h-4 w-4 text-gray-500" />
+        <span className="flex-1 text-left">{t('floormap.selection.wallType', 'Väggtyp')}</span>
+        <ChevronDown className={`h-3.5 w-3.5 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="ml-6 border-l pl-1" role="menu">
+          {WALL_THICKNESS_PRESETS.map((p) => (
+            <button key={p.mm} role="menuitem" className={row} onClick={() => execute('wall.setThickness', { ids, thicknessMM: p.mm })}>
+              <span className="flex-1">{t(p.labelKey, p.fallback)}</span>
+              <span className="text-muted-foreground">{p.mm} mm</span>
+            </button>
+          ))}
+          {/* Blind review 20 okt: a shower wall was looked for here, not in Väggdetaljer. */}
+          <button
+            role="menuitem"
+            className={row}
+            data-testid="wall-type-partition"
+            onClick={() =>
+              execute('shapes.update', {
+                label: t('floormap.selection.partitionStep', 'Skiljevägg'),
+                changes: walls.map((w) => ({ id: w.id, updates: wallKindUpdates(w, allPartitions ? 'wall' : 'partition') })),
+              })
+            }
+          >
+            <span className="flex min-w-0 flex-col whitespace-normal">
+              <span>
+                {allPartitions
+                  ? t('floormap.selection.wallNotPartition', 'Vanlig vägg')
+                  : t('floormap.selection.wallPartition', 'Skiljevägg, t.ex. duschvägg')}
+              </span>
+              <span className="text-[11px] text-muted-foreground">
+                {allPartitions
+                  ? t('floormap.selection.wallNotPartitionHint', 'Delar rummet i två där den går från vägg till vägg')
+                  : t('floormap.selection.wallPartitionHint', 'Står i rummet men delar det inte')}
+              </span>
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

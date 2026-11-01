@@ -10,7 +10,7 @@
 import { OPENING_KINDS, openingMaxWidthMM } from './geometry/openingGeometry';
 import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObject';
 import { getUnifiedObjectById } from '../objectLibrary';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FloorMapShape } from '../types';
 import {
   AlignCenterHorizontal,
@@ -90,7 +90,8 @@ import { wallKindOf, wallKindUpdates } from '../utils/wallKind';
  * its midpoint (walls sit ON room boundaries, so the midpoint itself is
  * ambiguous). World units are px-at-zoom-1 (150 mm wall ≈ 15 units).
  */
-import { BUTTON_CLASS, OpeningKindSelect, OpeningWidthInput, GroupNameInput, TextStyleInput, ShapeStyleInput, ImagePropsInput, WallPropsInput } from './FloatingSelectionInputs';
+import { BUTTON_CLASS, OpeningKindSelect, OpeningWidthInput, GroupNameInput, TextStyleInput, ShapeStyleInput, ImagePropsInput, WallPropsInput, WallTypeSelect } from './FloatingSelectionInputs';
+import { MoreItem, MoreRow, SelectionMore } from './SelectionMore';
 
 export const findRoomForWall = (
   wall: FloorMapShape,
@@ -234,230 +235,280 @@ export const FloatingSelectionToolbar = () => {
 
   const align = (mode: AlignMode) => execute('selection.align', { ids, mode });
 
-  return (
-    <div
-      className="absolute z-30 flex w-max max-w-[calc(100%-5.5rem-var(--rf-panel-w,0px))] flex-wrap items-center gap-0.5 whitespace-nowrap rounded-lg border bg-white p-1 shadow-lg"
-      ref={barRef}
-      data-testid="selection-toolbar"
-      onPointerEnter={() => {
-        heldFor.current = selectionKey;
-      }}
-      onPointerLeave={() => {
-        heldFor.current = null;
-        setReleased((n) => n + 1);
-      }}
-      style={{
-        left: left ?? anchor.x,
-        top: top ?? Math.max(anchor.y - ABOVE_PX, 8),
-        transform: 'translateX(-50%)',
-      }}
-    >
-      {singleRoom && <RoomFinishInput room={selected[0]} />}
-      {singleRoom && <RoomGapAction room={selected[0]} />}
-      {singleRoom && <RoomTakeoffAction room={selected[0]} />}
-      {singleRoom && <RoomSheetAction room={selected[0]} />}
-      {selected.length === 2 && <MergeRoomsAction rooms={selected} />}
-      {selected.length === 2 && <MergeWallsAction walls={selected} />}
-      {singleWall && <WallLengthButton wall={selected[0]} room={wallRoom} />}
-      {singleWall && <SelectChainAction wall={selected[0]} />}
-      {wallsOnly && !(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
-      {singleImage && <ImagePropsInput shape={selected[0]} />}
-      {stylableOnly && <ShapeStyleInput shapes={selected} />}
-      {singleText && <TextStyleInput shape={selected[0]} />}
-      {singleObject && detailsId !== selected[0].id && <ObjectInputs shape={selected[0]} />}
-      {singleObject && detailsId !== selected[0].id && <BuiltInHeightField shape={selected[0]} testId="selection-builtin-height" />}
-      <SelectionDetailsButton selected={selected} />
-      {groupLeader && <GroupNameInput leader={groupLeader} />}
+  // Which row (avskalningen 31 okt, granskning.md § 2): about five things in sight, the rest behind ⋯.
+  const kind: 'wall' | 'room' | 'object' | 'opening' | 'many' | 'other' = wallsOnly
+    ? 'wall'
+    : singleRoom
+      ? 'room'
+      : singleObject
+        ? 'object'
+        : singleOpening
+          ? 'opening'
+          : selected.length > 1 && !stylableOnly
+            ? 'many'
+            : 'other';
+  const phased = selected.length > 0 && (wallsOnly || selected.every(isPhaseable));
+  const divider = <div className="mx-0.5 h-5 w-px bg-gray-200" />;
 
-      {singleOpening ? (
+  const rotateBtn = (
+    <button className={BUTTON_CLASS} title={t('floormap.selection.rotate90', 'Rotera 90°')} onClick={() => execute('selection.rotate', { ids })}>
+      <RotateCw className="h-4 w-4" />
+    </button>
+  );
+  const duplicateBtn = (
+    <button className={BUTTON_CLASS} title={t('floormap.selection.duplicate', 'Duplicera (Cmd+D)')} onClick={() => execute('selection.duplicate', { ids })}>
+      <Copy className="h-4 w-4" />
+    </button>
+  );
+  const deleteBtn = (
+    <button className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`} title={t('floormap.selection.delete', 'Radera (Delete)')} onClick={() => execute('shape.delete', { ids })}>
+      <Trash2 className="h-4 w-4" />
+    </button>
+  );
+  const wallViewBtn = singleWall && wallRoom && (
+    <button
+      className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+      data-testid="show-wall-view"
+      title={t('floormap.selection.showWallView', 'Visa väggvy — öppningar, objekt och ytor på denna vägg')}
+      onClick={() => useEditorUiStore.getState().setElevationRequest({ roomShapeId: wallRoom.id, wallId: selected[0].id })}
+    >
+      <PanelTop className="h-4 w-4" />
+      {t('floormap.selection.wallView', 'Väggvy')}
+    </button>
+  );
+  const alignMenu = canAlign && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className={BUTTON_CLASS} title={t('floormap.selection.alignMenu', 'Justera & fördela')}>
+          <AlignStartVertical className="h-4 w-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="center" className="w-48">
+        <DropdownMenuLabel>{t('floormap.selection.align', 'Justera')}</DropdownMenuLabel>
+        <DropdownMenuItem onClick={() => align('left')}>
+          <AlignStartVertical className="mr-2 h-4 w-4" />
+          {t('floormap.selection.alignLeft', 'Vänsterkanter')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => align('centerX')}>
+          <AlignCenterVertical className="mr-2 h-4 w-4" />
+          {t('floormap.selection.alignCenterX', 'Centrera horisontellt')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => align('right')}>
+          <AlignEndVertical className="mr-2 h-4 w-4" />
+          {t('floormap.selection.alignRight', 'Högerkanter')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => align('top')}>
+          <AlignStartHorizontal className="mr-2 h-4 w-4" />
+          {t('floormap.selection.alignTop', 'Överkanter')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => align('centerY')}>
+          <AlignCenterHorizontal className="mr-2 h-4 w-4" />
+          {t('floormap.selection.alignCenterY', 'Centrera vertikalt')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => align('bottom')}>
+          <AlignEndHorizontal className="mr-2 h-4 w-4" />
+          {t('floormap.selection.alignBottom', 'Underkanter')}
+        </DropdownMenuItem>
+        {canDistribute && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>{t('floormap.selection.distribute', 'Fördela')}</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => execute('selection.distribute', { ids, axis: 'horizontal' })}>
+              <AlignHorizontalSpaceBetween className="mr-2 h-4 w-4" />
+              {t('floormap.selection.distributeH', 'Jämnt horisontellt')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => execute('selection.distribute', { ids, axis: 'vertical' })}>
+              <AlignVerticalSpaceBetween className="mr-2 h-4 w-4" />
+              {t('floormap.selection.distributeV', 'Jämnt vertikalt')}
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  // ⋯: the same actions with their names spelled out, and the inputs that are set now and then.
+  const moreRotate = canTransform && kind !== 'object' && (
+    <MoreItem icon={RotateCw} label={t('floormap.selection.rotate90', 'Rotera 90°')} shortcut="R" onClick={() => execute('selection.rotate', { ids })} />
+  );
+  const moreMirror = canTransform && (
+    <>
+      <MoreItem icon={FlipHorizontal2} label={t('floormap.selection.mirrorH', 'Spegla horisontellt')} onClick={() => execute('selection.mirror', { ids, direction: 'horizontal' })} />
+      <MoreItem icon={FlipVertical2} label={t('floormap.selection.mirrorV', 'Spegla vertikalt')} onClick={() => execute('selection.mirror', { ids, direction: 'vertical' })} />
+    </>
+  );
+  const moreDuplicate = kind !== 'object' && (
+    <MoreItem icon={Copy} label={t('contextMenu.duplicate', 'Duplicera')} shortcut="⌘D" onClick={() => execute('selection.duplicate', { ids })} />
+  );
+  const moreHide = selected.some(isHideable) && (
+    <MoreItem icon={EyeOff} testId="selection-hide" label={t('floormap.selection.hideShort', 'Dölj på planen (räknas ändå i mängder)')} shortcut="⌘⇧H" onClick={() => hideSelection()} />
+  );
+  const moreGroup = (canGroup || isCoherentGroup) && (
+    <MoreItem
+      icon={isCoherentGroup ? Ungroup : Group}
+      testId={isCoherentGroup ? 'ungroup-shapes' : 'group-shapes'}
+      label={isCoherentGroup ? t('floormap.selection.ungroup', 'Dela upp objektet') : t('floormap.selection.groupTitle', 'Gör markeringen till ett eget objekt')}
+      onClick={() => execute(isCoherentGroup ? 'selection.ungroup' : 'selection.group', { ids })}
+    />
+  );
+
+  // A plain function, not a component: an inner component would remount the row (and its inputs) on every render.
+  const bar = (children: ReactNode) => {
+    return (
+      <div
+        className="absolute z-30 flex w-max max-w-[calc(100%-5.5rem-var(--rf-panel-w,0px))] flex-wrap items-center gap-0.5 whitespace-nowrap rounded-lg border bg-white p-1 shadow-lg"
+        ref={barRef}
+        data-testid="selection-toolbar"
+        onPointerEnter={() => {
+          heldFor.current = selectionKey;
+        }}
+        onPointerLeave={() => {
+          heldFor.current = null;
+          setReleased((n) => n + 1);
+        }}
+        style={{
+          left: left ?? anchor!.x,
+          top: top ?? Math.max(anchor!.y - ABOVE_PX, 8),
+          transform: 'translateX(-50%)',
+        }}
+      >
+        {children}
+      </div>
+    );
+  };
+
+  if (kind === 'other') {
+    // Pictures, text and free shapes keep their own rows: few enough already.
+    return bar(
+      <>
+        {singleImage && <ImagePropsInput shape={selected[0]} />}
+        {stylableOnly && <ShapeStyleInput shapes={selected} />}
+        {singleText && <TextStyleInput shape={selected[0]} />}
+        <SelectionDetailsButton selected={selected} />
+        {groupLeader && <GroupNameInput leader={groupLeader} />}
+        {canTransform && rotateBtn}
+        {duplicateBtn}
+        {alignMenu}
+        {canGroup && (
+          <button
+            className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+            data-testid="group-shapes"
+            title={t('floormap.selection.groupTitle', 'Gör markeringen till ett eget objekt')}
+            onClick={() => execute('selection.group', { ids })}
+          >
+            <Group className="h-4 w-4" />
+            {t('floormap.selection.group', 'Gruppera')}
+          </button>
+        )}
+        {isCoherentGroup && (
+          <button className={BUTTON_CLASS} data-testid="ungroup-shapes" title={t('floormap.selection.ungroup', 'Dela upp objektet')} onClick={() => execute('selection.ungroup', { ids })}>
+            <Ungroup className="h-4 w-4" />
+          </button>
+        )}
+        {divider}
+        {selected.some(isHideable) && (
+          <button className={BUTTON_CLASS} title={t('floormap.selection.hide', 'Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.')} data-testid="selection-hide" onClick={() => hideSelection()}>
+            <EyeOff className="h-4 w-4" />
+          </button>
+        )}
+        {deleteBtn}
+      </>
+    );
+  }
+
+  return bar(
+    <>
+      {kind === 'wall' && (
+        <>
+          {singleWall && <WallLengthButton wall={selected[0]} room={wallRoom} />}
+          {!(singleWall && wallDetailsId === selected[0].id) && <WallPropsInput walls={selected} />}
+          {selected.length === 2 && <MergeWallsAction walls={selected} />}
+          <SelectionDetailsButton selected={selected} />
+          {wallViewBtn}
+        </>
+      )}
+      {kind === 'room' && (
+        <>
+          <SelectionDetailsButton selected={selected} />
+          <RoomGapAction room={selected[0]} part="bar" />
+          <RoomTakeoffAction room={selected[0]} />
+        </>
+      )}
+      {kind === 'object' && (
+        <>
+          {detailsId !== selected[0].id && <ObjectInputs shape={selected[0]} part="bar" />}
+          <SelectionDetailsButton selected={selected} />
+          {canTransform && rotateBtn}
+          {duplicateBtn}
+        </>
+      )}
+      {kind === 'opening' && (
         <>
           <OpeningKindSelect opening={selected[0]} />
           <OpeningWidthInput opening={selected[0]} />
-          <button
-            className={BUTTON_CLASS}
-            title={t('floormap.selection.flipOpening', 'Vänd öppning (F)')}
-            onClick={() => execute('opening.flip', { id: selected[0].id })}
-          >
+          <button className={BUTTON_CLASS} title={t('floormap.selection.flipOpening', 'Vänd öppning (F)')} onClick={() => execute('opening.flip', { id: selected[0].id })}>
             <ArrowLeftRight className="h-4 w-4" />
           </button>
+          <SelectionDetailsButton selected={selected} />
         </>
-      ) : (
-        canTransform && (
+      )}
+      {kind === 'many' && (
+        <>
+          {groupLeader && <GroupNameInput leader={groupLeader} />}
+          <SelectionDetailsButton selected={selected} />
+          {selected.length === 2 && <MergeRoomsAction rooms={selected} />}
+          {alignMenu}
+        </>
+      )}
+      {divider}
+      {deleteBtn}
+      <SelectionMore>
+        {kind === 'wall' && (
           <>
-            <button
-              className={BUTTON_CLASS}
-              title={t('floormap.selection.rotate90', 'Rotera 90°')}
-              onClick={() => execute('selection.rotate', { ids })}
-            >
-              <RotateCw className="h-4 w-4" />
-            </button>
-            <button
-              className={BUTTON_CLASS}
-              title={t('floormap.selection.mirrorH', 'Spegla horisontellt')}
-              onClick={() => execute('selection.mirror', { ids, direction: 'horizontal' })}
-            >
-              <FlipHorizontal2 className="h-4 w-4" />
-            </button>
-            <button
-              className={BUTTON_CLASS}
-              title={t('floormap.selection.mirrorV', 'Spegla vertikalt')}
-              onClick={() => execute('selection.mirror', { ids, direction: 'vertical' })}
-            >
-              <FlipVertical2 className="h-4 w-4" />
-            </button>
-          </>
-        )
-      )}
-
-      {!singleOpening && (
-        <button
-          className={BUTTON_CLASS}
-          title={t('floormap.selection.duplicate', 'Duplicera (Cmd+D)')}
-          onClick={() => execute('selection.duplicate', { ids })}
-        >
-          <Copy className="h-4 w-4" />
-        </button>
-      )}
-
-      {canAlign && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={BUTTON_CLASS}
-              title={t('floormap.selection.alignMenu', 'Justera & fördela')}
-            >
-              <AlignStartVertical className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="center" className="w-48">
-            <DropdownMenuLabel>{t('floormap.selection.align', 'Justera')}</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => align('left')}>
-              <AlignStartVertical className="mr-2 h-4 w-4" />
-              {t('floormap.selection.alignLeft', 'Vänsterkanter')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => align('centerX')}>
-              <AlignCenterVertical className="mr-2 h-4 w-4" />
-              {t('floormap.selection.alignCenterX', 'Centrera horisontellt')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => align('right')}>
-              <AlignEndVertical className="mr-2 h-4 w-4" />
-              {t('floormap.selection.alignRight', 'Högerkanter')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => align('top')}>
-              <AlignStartHorizontal className="mr-2 h-4 w-4" />
-              {t('floormap.selection.alignTop', 'Överkanter')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => align('centerY')}>
-              <AlignCenterHorizontal className="mr-2 h-4 w-4" />
-              {t('floormap.selection.alignCenterY', 'Centrera vertikalt')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => align('bottom')}>
-              <AlignEndHorizontal className="mr-2 h-4 w-4" />
-              {t('floormap.selection.alignBottom', 'Underkanter')}
-            </DropdownMenuItem>
-            {canDistribute && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>
-                  {t('floormap.selection.distribute', 'Fördela')}
-                </DropdownMenuLabel>
-                <DropdownMenuItem
-                  onClick={() => execute('selection.distribute', { ids, axis: 'horizontal' })}
-                >
-                  <AlignHorizontalSpaceBetween className="mr-2 h-4 w-4" />
-                  {t('floormap.selection.distributeH', 'Jämnt horisontellt')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => execute('selection.distribute', { ids, axis: 'vertical' })}
-                >
-                  <AlignVerticalSpaceBetween className="mr-2 h-4 w-4" />
-                  {t('floormap.selection.distributeV', 'Jämnt vertikalt')}
-                </DropdownMenuItem>
-              </>
+            {singleWall && <SelectChainAction wall={selected[0]} />}
+            {wallRun.length > 1 && (
+              <MoreItem
+                icon={MoveHorizontal}
+                testId="select-wall-run"
+                label={t('floormap.selection.wallRunMore', 'Markera hela väggen ({{n}} delar)', { n: wallRun.length })}
+                onClick={() => useFloorMapStore.getState().setSelectedShapeIds(wallRun)}
+              />
             )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-
-      {wallRun.length > 1 && (
-        <button
-          className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-          data-testid="select-wall-run"
-          title={t('floormap.selection.wallRunTitle', 'Väggen är delad där andra väggar möter den. Markera alla {{n}} delar, så kan du ändra tjocklek och höjd på en gång.', { n: wallRun.length })}
-          onClick={() => useFloorMapStore.getState().setSelectedShapeIds(wallRun)}
-        >
-          <MoveHorizontal className="h-4 w-4" />
-          {t('floormap.selection.wallRun', 'Hela väggen')}
-        </button>
-      )}
-
-      {/* Rivs and Nytt where they are looked for: on a wall's bar and an object's (blind review 21 okt). */}
-      {(wallsOnly || (selected.length > 0 && selected.every(isPhaseable))) && <PhaseToggles shapes={selected} />}
-
-      {singleWall && wallRoom && (
-        <>
-          <div className="mx-0.5 h-5 w-px bg-gray-200" />
-          <button
-            className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-            data-testid="show-wall-view"
-            title={t('floormap.selection.showWallView', 'Visa väggvy — öppningar, objekt och ytor på denna vägg')}
-            onClick={() =>
-              useEditorUiStore
-                .getState()
-                .setElevationRequest({ roomShapeId: wallRoom.id, wallId: selected[0].id })
-            }
-          >
-            <PanelTop className="h-4 w-4" />
-            {t('floormap.selection.wallView', 'Väggvy')}
-          </button>
-        </>
-      )}
-
-      {(canGroup || isCoherentGroup) && (
-        <>
-          <div className="mx-0.5 h-5 w-px bg-gray-200" />
-          {canGroup && (
-            <button
-              className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
-              data-testid="group-shapes"
-              title={t('floormap.selection.groupTitle', 'Gör markeringen till ett eget objekt')}
-              onClick={() => execute('selection.group', { ids })}
-            >
-              <Group className="h-4 w-4" />
-              {t('floormap.selection.group', 'Gruppera')}
-            </button>
-          )}
-          {isCoherentGroup && (
-            <button
-              className={BUTTON_CLASS}
-              data-testid="ungroup-shapes"
-              title={t('floormap.selection.ungroup', 'Dela upp objektet')}
-              onClick={() => execute('selection.ungroup', { ids })}
-            >
-              <Ungroup className="h-4 w-4" />
-            </button>
-          )}
-        </>
-      )}
-
-      <div className="mx-0.5 h-5 w-px bg-gray-200" />
-      {selected.some(isHideable) && (
-        <button
-          className={BUTTON_CLASS}
-          title={t('floormap.selection.hide', 'Dölj på planen (⌘⇧H). Räknas fortfarande i mängder och offert.')}
-          data-testid="selection-hide"
-          onClick={() => hideSelection()}
-        >
-          <EyeOff className="h-4 w-4" />
-        </button>
-      )}
-      <button
-        className={`${BUTTON_CLASS} hover:bg-red-50 hover:text-red-600`}
-        title={t('floormap.selection.delete', 'Radera (Delete)')}
-        onClick={() => execute('shape.delete', { ids })}
-      >
-        <Trash2 className="h-4 w-4" />
-      </button>
-    </div>
+            <MoreRow>
+              <WallTypeSelect walls={selected} />
+            </MoreRow>
+          </>
+        )}
+        {kind === 'room' && (
+          <>
+            <MoreRow>
+              <RoomFinishInput room={selected[0]} />
+            </MoreRow>
+            <MoreRow>
+              <RoomSheetAction room={selected[0]} />
+              <RoomGapAction room={selected[0]} part="more" />
+            </MoreRow>
+          </>
+        )}
+        {kind === 'object' && detailsId !== selected[0].id && (
+          <MoreRow>
+            <ObjectInputs shape={selected[0]} part="more" />
+            <BuiltInHeightField shape={selected[0]} testId="selection-builtin-height" />
+          </MoreRow>
+        )}
+        {/* Rivs/Nytt: also the panel's row and the right-click; here because the bar is where it was looked for (blind review 21 okt). */}
+        {phased && (
+          <MoreRow>
+            <PhaseToggles shapes={selected} />
+          </MoreRow>
+        )}
+        {moreRotate}
+        {moreMirror}
+        {moreDuplicate}
+        {moreGroup}
+        {moreHide}
+      </SelectionMore>
+    </>
   );
+
 };

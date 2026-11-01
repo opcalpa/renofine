@@ -5,7 +5,7 @@
  * wall of a room offers its whole chain.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 const SHOTS = process.env.RF_SHOTS;
 
@@ -74,6 +74,7 @@ test('en vägg i ett rum: "Markera hela kedjan" markerar rummets väggar', async
   }, c);
   await nameRoom(page, 'Rum');
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), ids[1]);
+  await openSelectionMore(page);
   const chainButton = page.getByTestId('select-wall-chain');
   await expect(chainButton).toHaveText(/Markera hela kedjan \(4 väggar\)/);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/wall-chain-button.png` });

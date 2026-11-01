@@ -17,7 +17,11 @@ import { isManualRoom, roomGap } from './geometry/roomGaps';
 import { fixRoomGap } from './roomGapFix';
 import { releaseRoomShape } from './roomShapeRelease';
 
-export function RoomGapAction({ room }: { room: FloorMapShape }) {
+/**
+ * `part="bar"`: closing a gap and Dela rum, in the selection row. `part="more"`: the floor's shape by
+ * hand or back to the walls, behind the row's ⋯ (avskalningen 31 okt).
+ */
+export function RoomGapAction({ room, part = 'all' }: { room: FloorMapShape; part?: 'all' | 'bar' | 'more' }) {
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
@@ -49,11 +53,13 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
       {t('floormap.roomSplit.button', 'Dela rum')}
     </button>
   );
+  const bar = part !== 'more';
+  const more = part !== 'bar';
   if (isManualRoom(room)) {
     return (
       <>
-        {split}
-        <button
+        {bar && split}
+        {more && <button
           type="button"
           onClick={() => setShape(false)}
           className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
@@ -62,7 +68,7 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
         >
           <Waypoints className="h-3.5 w-3.5" />
           {t('floormap.roomGap.follow', 'Låt golvytan följa väggarna')}
-        </button>
+        </button>}
       </>
     );
   }
@@ -78,7 +84,7 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
       {t('floormap.roomGap.release', 'Forma golvytan för hand')}
     </button>
   );
-  if (!gap) return <>{split}{release}</>;
+  if (!gap) return <>{bar && split}{more && release}</>;
   const mm = gap.mm.toLocaleString('sv-SE');
   if (!gap.close) {
     // Too wide to be a slip: a passage or an open side. A boundary across it closes the room.
@@ -86,7 +92,7 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
     const closeWithBoundary = () => fixRoomGap(room.id);
     return (
       <>
-        {b ? (
+        {bar && (b ? (
           <button
             type="button"
             onClick={closeWithBoundary}
@@ -105,9 +111,9 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
           >
             {t('floormap.roomGap.wide', 'Glapp {{mm}} mm i väggarna', { mm })}
           </span>
-        )}
-        {split}
-        {release}
+        ))}
+        {bar && split}
+        {more && release}
       </>
     );
   }
@@ -115,7 +121,7 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
   const close = () => fixRoomGap(room.id);
   return (
     <>
-    <button
+    {bar && <button
       type="button"
       onClick={close}
       className="flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50"
@@ -128,9 +134,9 @@ export function RoomGapAction({ room }: { room: FloorMapShape }) {
       {extend
         ? t('floormap.roomGap.extend', 'Förläng väggen till väggen ({{mm}} mm)', { mm })
         : t('floormap.roomGap.close', 'Stäng glappet ({{mm}} mm)', { mm })}
-    </button>
-    {split}
-    {release}
+    </button>}
+    {bar && split}
+    {more && release}
     </>
   );
 }

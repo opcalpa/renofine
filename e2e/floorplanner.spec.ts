@@ -3,6 +3,8 @@ import {
   countShapes,
   openDemoPlanner,
   shapeIds,
+  openSelectionMore,
+  answerNaming,
 } from './lib/demoPlanner';
 
 /** The wall length written nearest a canvas point: its centre on the canvas, and its text. */
@@ -321,7 +323,8 @@ test.describe('Floor planner v2', () => {
     await page.keyboard.press('v');
     await page.mouse.click(box.x + 400, box.y + 350);
     await expect(page.getByTestId('selection-toolbar')).toBeVisible();
-    await page.getByTitle('Rotera 90°').click();
+    await openSelectionMore(page);
+    await page.getByTestId('selection-more-menu').getByText('Rotera 90°').click();
 
     const wall = await page.evaluate(() => {
       const walls = window.__rfEditorDebug!.getShapes().filter((s) => s.type === 'wall');
@@ -1479,6 +1482,7 @@ test.describe('Floor planner v2', () => {
       dbg.select([run[1]]);
       return run;
     });
+    await openSelectionMore(page);
     await page.getByTestId('select-wall-run').click();
     const selection = await page.evaluate(() => window.__rfEditorDebug!.getSelection());
     expect([...selection].sort()).toEqual([...ids].sort());
@@ -1510,7 +1514,9 @@ test.describe('Floor planner v2', () => {
     await expect(thickness).toHaveValue('150');
     await expect(height).toHaveValue('2400');
 
-    // "Yttervägg" preset sets 300 mm
+    // "Yttervägg" preset sets 300 mm (Väggtyp is behind ⋯; the split room's name is asked first)
+    await answerNaming(page);
+    await openSelectionMore(page);
     await page.getByTestId('wall-preset').click();
     await page.getByRole('menuitem', { name: /Yttervägg/ }).click();
     await expect(thickness).toHaveValue('300');

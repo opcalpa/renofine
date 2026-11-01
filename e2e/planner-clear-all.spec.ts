@@ -8,7 +8,7 @@
  * drawing under the plan has its own "Ta bort".
  */
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 const SHOTS = process.env.RF_SHOTS;
 // A 2x2 grey PNG: a drawing under the plan without touching storage.
@@ -42,6 +42,7 @@ test('Ta bort allt: Delete efter Cmd+A frågar om det dolda och underlaget, töm
 
   // Hide the cabinet the way a person does: select it, ⌘⇧H.
   await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), ids.cabinet);
+  await openSelectionMore(page);
   await expect(page.getByTestId('selection-hide')).toBeVisible();
   await page.keyboard.press('ControlOrMeta+Shift+h');
   await expect.poll(async () => (await shapes(page)).find((s) => s.id === ids.cabinet)?.hidden).toBe(true);

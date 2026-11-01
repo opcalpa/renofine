@@ -34,7 +34,8 @@ mäklarbild). Rättat samma kväll: importerade objekt når hantverkaren, väggv
 instruktion/länk sparas när panelen stängs av ett klick, dolt underlag fångar inte klick. Buggkort ur granskningen:
 `planner-pdf-export-dimensions-2026-10-31`, `planner-merge-keeps-room-dimensions-2026-10-31`,
 `planner-picture-import-no-names-2026-10-31`, `project-create-name-field-2026-10-31`.
-Nästa: Carls fyra beslut, sedan steg 3 (mock i Claude Design) eller direkt kort 1 (markeringsraderna).
+**1 nov (arbetshästen):** Carls fyra beslut byggda (Golvlist överallt, Mallar in i Objekt, Alla rumsdetaljer → "Rummets sida ›", importens etapper ett klick med Ångra i toasten). Kort 1 klart: markeringsraden ~5 synliga + ⋯ per typ (vägg 16 → 7, rum 14 → 4, objekt 14 → 5; Rivs/Nytt även i ⋯ eftersom blinda granskningen 21 okt letade där), högerklicket med undermenyer (Markera ▸, Befintligt/rivs/nytt ▸, Ordning ▸, Verktyg ▸) och det markerades namn som rubrik. Kort 5 (telefonen) byggt av parallell session (27741498). Inte gjort: 9M/12M som snabbval i Öppningens Mått-rad; blind granskning av kort 1 och besluten. Känt: basics-wave1 hover/"markera likadana" faller även utan ändringarna (bareCabinet-hjälparen), eget fel.
+Nästa: blind granskning av markeringsraden, sedan kort 2 (Visa ▾ = Visa + Visning).
 
 ---
 id: planner-pdf-export-dimensions-2026-10-31

@@ -327,26 +327,39 @@ export const ObjectFinishInput = ({ shape, className = 'w-28' }: { shape: FloorM
   );
 };
 
-/** Everything the selection row offers for ONE selected library object. */
-export const ObjectInputs = ({ shape }: { shape: FloorMapShape }) => {
+/**
+ * What the selection row offers for ONE selected library object: its name in the row, the rest
+ * (height, from the floor, colour, finish) behind its ⋯ (`part="more"`, avskalningen 31 okt).
+ */
+export const ObjectInputs = ({ shape, part = 'all' }: { shape: FloorMapShape; part?: 'all' | 'bar' | 'more' }) => {
   const { t } = useTranslation();
   const def = getObjectDef(shape);
   const isCustom = def?.category === 'custom';
   // The row says what is selected: a mirror swapped in for a window otherwise shows only numbers.
   const label = !isCustom && def ? (shape.name?.trim() && shape.name.trim() !== def.name ? shape.name.trim() : t(def.nameKey, def.name)) : null;
+  const bar = part !== 'more';
+  const more = part !== 'bar';
   return (
     <>
-      {label && (
+      {bar && label && (
         <span className="max-w-[10rem] truncate pl-2 pr-1 text-xs font-medium text-gray-700" data-testid="object-name">
           {label}
         </span>
       )}
-      <div className="flex items-center gap-1 pl-1.5 pr-1 text-xs text-gray-500">
-        {isCustom && <CustomNameAndSize shape={shape} />}
-        <HeightAndElevation shape={shape} labelled={!isCustom} />
-      </div>
-      <ObjectColorInput shape={shape} />
-      <ObjectFinishInput shape={shape} />
+      {bar && isCustom && (
+        <div className="flex items-center gap-1 pl-1.5 pr-1 text-xs text-gray-500">
+          <CustomNameAndSize shape={shape} />
+        </div>
+      )}
+      {more && (
+        <>
+          <div className="flex items-center gap-1 pl-1.5 pr-1 text-xs text-gray-500">
+            <HeightAndElevation shape={shape} labelled={!isCustom} />
+          </div>
+          <ObjectColorInput shape={shape} />
+          <ObjectFinishInput shape={shape} />
+        </>
+      )}
     </>
   );
 };

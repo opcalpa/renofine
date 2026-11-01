@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openDemoPlanner, shapeIds } from './lib/demoPlanner';
+import { openDemoPlanner, shapeIds, openSelectionMore } from './lib/demoPlanner';
 
 /**
  * Skiva E: a room gets a floor material and a wall colour from the plan view.
@@ -59,6 +59,7 @@ test('room floor material and wall colour from the selection toolbar, undoable',
     }, roomId!);
 
   // The room buttons only exist for a single selected room.
+  await openSelectionMore(page);
   await expect(page.getByTestId('room-floor-finish')).toBeVisible();
   await expect(page.getByTestId('room-wall-finish')).toBeVisible();
   await expect(page.getByTestId('room-floor-finish-chip')).toHaveCount(0);
@@ -71,9 +72,11 @@ test('room floor material and wall colour from the selection toolbar, undoable',
   await page.getByTestId('view-settings-trigger').click();
   await expect(page.getByTestId('plan-layer-groups')).toHaveCount(0);
 
+  await openSelectionMore(page);
   await page.getByTestId('room-floor-finish').click();
   await page.getByTestId('floor-finish-parkett').click();
   await expect(page.getByText(/Golvets färg syns nu igen/)).toBeVisible();
+  await openSelectionMore(page);
   await page.getByTestId('room-wall-finish').click();
   await page.getByTestId('wall-paint-salvia').click();
 
@@ -83,6 +86,7 @@ test('room floor material and wall colour from the selection toolbar, undoable',
     surfacePattern: 'plank',
     wallSurfaceColor: '#a8b59b',
   });
+  await openSelectionMore(page);
   await expect(page.getByTestId('room-floor-finish-chip')).toBeVisible();
   await expect(page.getByTestId('room-wall-finish-chip')).toBeVisible();
 

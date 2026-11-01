@@ -45,7 +45,11 @@
     "roomWallView": "Wall view: the room's walls seen straight on",
     "room3d": "3D: see the room in 3D",
     "roomWalk": "Walk around: stand in the room and look around",
-    "saveTemplate": "Save as template (ends up last in Objects)"
+    "saveTemplate": "Save as template (ends up last in Objects)",
+    "selectMenu": "Select",
+    "phaseMenu": "Existing, demolish or new",
+    "orderMenu": "Order: front or back",
+    "wallIn": "Wall in {{room}}"
   },
   "templates": {
     "tabLabel": "Templates",
@@ -3221,7 +3225,10 @@
       "roomDetailsTitle": "The floor, skirting and zones in the room. Double-clicking the floor opens the same.",
       "openingDetailsTitle": "Width, height, frame and which way it opens. Double-clicking opens the same.",
       "multiDetails": "Details for all {{count}}",
-      "multiDetailsTitle": "Change them all at once: what you set applies to every one."
+      "multiDetailsTitle": "Change them all at once: what you set applies to every one.",
+      "more": "More for the selection",
+      "wallRunMore": "Select the whole wall ({{n}} pieces)",
+      "hideShort": "Hide on the plan (still counted in quantities)"
     },
     "view2d": "2D",
     "viewSettings": "View",

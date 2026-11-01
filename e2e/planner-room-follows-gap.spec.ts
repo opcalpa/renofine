@@ -5,7 +5,7 @@
  * drag until "Låt golvytan följa väggarna" takes them back.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 const SHOTS = process.env.RF_SHOTS;
 
@@ -73,6 +73,7 @@ test('ett rum följer väggarna över ett glapp, glappet stängs, och ytan kan f
 
   // Shape by hand: corner grips appear, a dragged corner changes the area; following again takes the walls' shape back.
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), room.id);
+  await openSelectionMore(page);
   await page.getByTestId('room-release-shape').click();
   await expect.poll(async () => (await gripAt(page, `roomvertex:${room.id}:0`)) !== null).toBe(true);
   const grip = (await gripAt(page, `roomvertex:${room.id}:0`))!;
@@ -85,6 +86,7 @@ test('ett rum följer väggarna över ett glapp, glappet stängs, och ytan kan f
   expect(manual.area!).not.toBe(closed.area);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/room-manual.png` });
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), room.id);
+  await openSelectionMore(page);
   await page.getByTestId('room-follow-walls').click();
   const back = (await shapes(page)).find((s) => s.id === room.id)!;
   expect(back.metadata?.manualShape).toBeUndefined();

@@ -82,6 +82,7 @@ test('right-click a cabinet: "markera likadana" takes the base cabinets in its r
   const at = await toScreen(page, centre(bareCabinet(all)));
   await page.mouse.click(at.x, at.y);
   await page.mouse.click(at.x, at.y, { button: 'right' });
+  await page.getByTestId('context-sub-select').click();
   await page.getByTestId('context-select-similar-room').click();
   const selected = await dbg(page, (d) => d.getSelection());
   expect(selected.sort()).toEqual(cabs.map((c) => c.id).sort());

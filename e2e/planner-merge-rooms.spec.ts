@@ -3,7 +3,7 @@
  * click; the button says whether a wall goes; one Ångra makes them two again.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore, answerNaming } from './lib/demoPlanner';
 
 const SHOTS = process.env.RF_SHOTS;
 
@@ -27,13 +27,16 @@ async function twoRooms(page: Page, wallKind?: 'boundary') {
     });
     d.execute('wall.draw', { points: [{ x: c.x + 50, y: c.y - 150 }, { x: c.x + 50, y: c.y + 150 }], thicknessMM: 100, ...(wallKind ? { wallKind } : {}) });
   }, { c, wallKind });
+  // Each new room asks for its name; under load the question comes late, so wait for it before going on.
   const naming = page.getByRole('dialog');
+  await naming.waitFor({ timeout: 3000 }).catch(() => {});
   for (let i = 0; i < 4; i++) {
-    await page.waitForTimeout(300);
     if (!(await naming.isVisible())) break;
     await naming.getByRole('button', { name: /Hoppa över|Behåll|Spara/ }).first().click();
+    await page.waitForTimeout(400);
   }
   await expect.poll(async () => (await rooms(page)).length).toBe(2);
+  await answerNaming(page);
   const ids = (await rooms(page)).map((r) => r.id);
   await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids);
 }
@@ -83,6 +86,10 @@ test('en vägg som görs till skiljevägg (duschvägg) delar inte rummet: två r
   });
   // Where the blind review looked for it: the wall's type menu in the bar over a selected wall.
   await page.evaluate((id) => window.__rfEditorDebug!.select([id]), mid);
+  // Selecting asks the second room's name; answered first, or its field takes the focus from ⋯.
+  await page.waitForTimeout(600);
+  await answerNaming(page);
+  await openSelectionMore(page);
   await page.getByTestId('wall-preset').click();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/wall-type-menu.png` });
   await page.getByTestId('wall-type-partition').click();

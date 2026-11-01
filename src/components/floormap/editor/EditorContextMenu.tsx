@@ -18,6 +18,8 @@ import { choiceLabel, mergeSelectedWalls, wallMergeChoices } from './MergeWallsA
 import { chainLabel, chainOf, selectChain } from './SelectChainAction';
 import { mergeableRooms } from './geometry/mergeRooms';
 import {
+  Layers,
+  ChevronRight,
   Bookmark,
   AppWindow,
   ArrowLeftRight,
@@ -64,6 +66,7 @@ import { OPENING_SWAP_OBJECTS, swapOpeningForObject } from './objects/swapForObj
 import { similarShapeIds } from './core/selectSimilar';
 import { nearestRoomCorner, wallCornerTargets } from './geometry/wallCornerTargets';
 import { PhaseMenuItems } from './PhaseQuickActions';
+import { isPhaseable } from './phase';
 import { wallPartAt } from './geometry/wallSplit';
 
 interface EditorContextMenuProps {
@@ -82,6 +85,24 @@ const ITEM_CLASS =
 const Shortcut = ({ children }: { children: React.ReactNode }) => (
   <span className="ml-auto text-[10px] uppercase text-gray-400">{children}</span>
 );
+
+/**
+ * A group in the right-click menu (avskalningen 31 okt): its rows fold out under it, so the menu
+ * starts short. Open by default when it is the only thing the menu offers.
+ */
+function Sub({ icon: Icon, label, testId, defaultOpen = false, children }: { icon: React.FC<{ className?: string }>; label: string; testId: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <>
+      <button className={ITEM_CLASS} data-testid={testId} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Icon className="h-4 w-4" />
+        {label}
+        <ChevronRight className={`ml-auto h-3.5 w-3.5 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+      </button>
+      {open && <div className="mb-1 ml-6 border-l pl-1">{children}</div>}
+    </>
+  );
+}
 
 export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wallAt, worldAt, onClose }) => {
   const { t } = useTranslation();
@@ -243,12 +264,21 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
     >
       {selected.length > 0 && (
         <>
-          <p className="px-2 pb-0.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-gray-400">
+          <p className="truncate px-2 pb-0.5 pt-1 text-[11px] font-medium text-gray-500" data-testid="context-heading">
             {selected.length === 1
-              ? singleObject || singleRoom
-                ? (singleObject ? shownObjectName(selected[0].name, getObjectDef(selected[0]), t) : selected[0].name) ||
-                  t('contextMenu.selection', 'Markering')
-                : t('contextMenu.selection', 'Markering')
+              ? singleObject
+                ? shownObjectName(selected[0].name, getObjectDef(selected[0]), t)
+                : singleRoom
+                  ? singleRoom.name || t('floorDetails.unnamed', 'Rum utan namn')
+                  : singleWall
+                    ? wallRoom?.name
+                      ? t('contextMenu.wallIn', 'Vägg i {{room}}', { room: wallRoom.name })
+                      : t('floormap.instructions.wall', 'Vägg')
+                    : singleOpening
+                      ? singleOpening.openingKind === 'window'
+                        ? t('floormap.instructions.window', 'Fönster')
+                        : t('floormap.instructions.door', 'Dörr')
+                      : t('contextMenu.selection', 'Markering')
               : t('contextMenu.selectionCount', '{{count}} markerade', { count: selected.length })}
           </p>
           {merge && merge.onlyBoundaries && (
@@ -269,12 +299,6 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                 {mergeLabel(merge, t)}
               </button>
             </>
-          )}
-          {chain && (
-            <button className={ITEM_CLASS} data-testid="context-select-wall-chain" onClick={run(() => selectChain(chain))}>
-              <Spline className="h-4 w-4" />
-              {chainLabel(chain, t)}
-            </button>
           )}
           {wallChoices?.map((c) => (
             <button key={c.from} className={ITEM_CLASS} data-testid={`context-merge-walls-${c.from}`} onClick={run(() => mergeSelectedWalls(selected, c, t))}>
@@ -313,17 +337,27 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                 : t('contextMenu.roundCorner', 'Runda hörnet: en böj i stället för ett skarpt hörn')}
             </button>
           )}
-          {similar && similar.inRoom.length > 1 && (
-            <button className={ITEM_CLASS} data-testid="context-select-similar-room" onClick={run(() => store().setSelectedShapeIds(similar.inRoom))}>
-              <ListChecks className="h-4 w-4" />
-              {t('contextMenu.selectSimilarRoom', 'Markera alla likadana i rummet ({{count}})', { count: similar.inRoom.length })}
-            </button>
-          )}
-          {similar && similar.inPlan.length > similar.inRoom.length && (
-            <button className={ITEM_CLASS} data-testid="context-select-similar-plan" onClick={run(() => store().setSelectedShapeIds(similar.inPlan))}>
-              <ListChecks className="h-4 w-4" />
-              {t('contextMenu.selectSimilarPlan', 'Markera alla likadana på planen ({{count}})', { count: similar.inPlan.length })}
-            </button>
+          {(chain || (similar && similar.inRoom.length > 1) || (similar && similar.inPlan.length > similar.inRoom.length)) && (
+            <Sub icon={ListChecks} label={t('contextMenu.selectMenu', 'Markera')} testId="context-sub-select">
+              {chain && (
+                <button className={ITEM_CLASS} data-testid="context-select-wall-chain" onClick={run(() => selectChain(chain))}>
+                  <Spline className="h-4 w-4" />
+                  {chainLabel(chain, t)}
+                </button>
+              )}
+              {similar && similar.inRoom.length > 1 && (
+                <button className={ITEM_CLASS} data-testid="context-select-similar-room" onClick={run(() => store().setSelectedShapeIds(similar.inRoom))}>
+                  <ListChecks className="h-4 w-4" />
+                  {t('contextMenu.selectSimilarRoom', 'Markera alla likadana i rummet ({{count}})', { count: similar.inRoom.length })}
+                </button>
+              )}
+              {similar && similar.inPlan.length > similar.inRoom.length && (
+                <button className={ITEM_CLASS} data-testid="context-select-similar-plan" onClick={run(() => store().setSelectedShapeIds(similar.inPlan))}>
+                  <ListChecks className="h-4 w-4" />
+                  {t('contextMenu.selectSimilarPlan', 'Markera alla likadana på planen ({{count}})', { count: similar.inPlan.length })}
+                </button>
+              )}
+            </Sub>
           )}
           {singleRoom && (
             <>
@@ -402,7 +436,11 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
               )}
             </>
           )}
-          <PhaseMenuItems shapes={selected} part={wallPart} itemClass={ITEM_CLASS} onDone={onClose} />
+          {selected.some(isPhaseable) && (
+            <Sub icon={Layers} label={t('contextMenu.phaseMenu', 'Befintligt, rivs eller nytt')} testId="context-sub-phase">
+              <PhaseMenuItems shapes={selected} part={wallPart} itemClass={ITEM_CLASS} onDone={onClose} />
+            </Sub>
+          )}
           {singleWall && wallRoom && (
             <button
               className={ITEM_CLASS}
@@ -424,7 +462,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
             </button>
           )}
           {canReorder && (
-            <>
+            <Sub icon={BringToFront} label={t('contextMenu.orderMenu', 'Ordning: främst eller bakerst')} testId="context-sub-order">
               <button
                 className={ITEM_CLASS}
                 data-testid="context-bring-front"
@@ -441,7 +479,7 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                 <SendToBack className="h-4 w-4" />
                 {t('contextMenu.sendToBack', 'Flytta bakerst')}
               </button>
-            </>
+            </Sub>
           )}
           <button
             className={`${ITEM_CLASS} text-red-600 hover:bg-red-50`}
@@ -498,16 +536,15 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
         </>
       )}
 
-      <p className="px-2 pb-0.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-gray-400">
-        {t('contextMenu.tools', 'Verktyg')}
-      </p>
-      {tools.map(({ tool, label, shortcut, Icon }) => (
-        <button key={tool} className={ITEM_CLASS} onClick={setTool(tool)}>
-          <Icon className="h-4 w-4" />
-          {label}
-          <Shortcut>{shortcut}</Shortcut>
-        </button>
-      ))}
+      <Sub icon={MousePointer2} label={t('contextMenu.tools', 'Verktyg')} testId="context-sub-tools" defaultOpen={selected.length === 0}>
+        {tools.map(({ tool, label, shortcut, Icon }) => (
+          <button key={tool} className={ITEM_CLASS} onClick={setTool(tool)}>
+            <Icon className="h-4 w-4" />
+            {label}
+            <Shortcut>{shortcut}</Shortcut>
+          </button>
+        ))}
+      </Sub>
 
       {clipboardSize() > 0 && (
         <>

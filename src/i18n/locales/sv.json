@@ -45,7 +45,11 @@
     "roomWallView": "Väggvy: rummets väggar rakt framifrån",
     "room3d": "3D: se rummet i 3D",
     "roomWalk": "Gå runt: stå i rummet och titta dig omkring",
-    "saveTemplate": "Spara som mall (hamnar sist i Objekt)"
+    "saveTemplate": "Spara som mall (hamnar sist i Objekt)",
+    "selectMenu": "Markera",
+    "phaseMenu": "Befintligt, rivs eller nytt",
+    "orderMenu": "Ordning: främst eller bakerst",
+    "wallIn": "Vägg i {{room}}"
   },
   "templates": {
     "tabLabel": "Mallar",
@@ -2576,7 +2580,10 @@
       "roomDetailsTitle": "Golvet, golvlist och zoner i rummet. Dubbelklick på golvet öppnar samma.",
       "openingDetailsTitle": "Bredd, höjd, karm och åt vilket håll den öppnar. Dubbelklick öppnar samma.",
       "multiDetails": "Detaljer för alla {{count}}",
-      "multiDetailsTitle": "Ändra alla på en gång: det du ställer in gäller varenda en."
+      "multiDetailsTitle": "Ändra alla på en gång: det du ställer in gäller varenda en.",
+      "more": "Mer för det markerade",
+      "wallRunMore": "Markera hela väggen ({{n}} delar)",
+      "hideShort": "Dölj på planen (räknas ändå i mängder)"
     },
     "view2d": "2D",
     "viewSettings": "Visning",

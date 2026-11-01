@@ -7,7 +7,7 @@
  */
 import { test, expect, Page, Download } from '@playwright/test';
 import fs from 'node:fs';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 type Shape = { id: string; type: string; wallRelative?: unknown };
 const U = 0.1;
@@ -70,6 +70,7 @@ test('Rumsblad från rummets verktygsrad: väggarna, planen och taket, nedladdat
   await kitchenWithRow(page);
   const at = await roomScreenPoint(page);
   await page.mouse.click(at.x, at.y);
+  await openSelectionMore(page);
   await page.getByTestId('room-sheet-open').click();
 
   const dialog = page.getByTestId('drawing-sheet-dialog');

@@ -6,7 +6,7 @@
  * longer has the per-category switches.
  */
 import { test, expect } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 const SHOTS = process.env.RF_SHOTS;
 
@@ -35,6 +35,7 @@ test('Lager: dölj markerade, dölj en grupp, visa allt', async ({ page }) => {
 
   // Two selected, ⌘⇧H: hidden, not drawn, not in select-all, still in the plan.
   await page.evaluate((ids) => window.__rfEditorDebug!.select(ids), ids.slice(0, 2));
+  await openSelectionMore(page);
   await expect(page.getByTestId('selection-hide')).toBeVisible();
   await page.keyboard.press('ControlOrMeta+Shift+h');
   await expect.poll(hiddenIds).toEqual(expect.arrayContaining(ids.slice(0, 2)));

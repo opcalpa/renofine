@@ -129,3 +129,24 @@ export function shapeIds(page: Page, type: string): Promise<string[]> {
     type
   );
 }
+
+/** The selection row's ⋯ (avskalningen 31 okt): opened before what is used now and then (Väggtyp, Spegla, Dölj, Höjd). */
+export async function openSelectionMore(page: Page): Promise<void> {
+  const menu = page.getByTestId('selection-more-menu');
+  if (await menu.isVisible()) return;
+  await page.getByTestId('selection-toolbar').getByTestId('selection-more').click();
+  await expect(menu).toBeVisible();
+}
+
+/** The rooms' "Namnge rummet" questions, answered with Behåll until none is left (they can come late and take the focus). */
+export async function answerNaming(page: Page): Promise<void> {
+  const naming = page.getByRole('dialog').filter({ hasText: 'Namnge rummet' });
+  await naming.waitFor({ timeout: 2500 }).catch(() => {});
+  await expect
+    .poll(async () => {
+      if (!(await naming.isVisible())) return true;
+      await naming.getByRole('button', { name: /Hoppa över|Behåll/ }).first().click().catch(() => {});
+      return false;
+    }, { timeout: 8000, intervals: [600] })
+    .toBe(true);
+}

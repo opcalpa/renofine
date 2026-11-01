@@ -5,7 +5,7 @@
  * drawn while it is on is new; the whole thing undoes in one step.
  */
 import { test, expect, Page } from '@playwright/test';
-import { openDemoPlanner } from './lib/demoPlanner';
+import { openDemoPlanner, openSelectionMore } from './lib/demoPlanner';
 
 const SHOTS = process.env.PHASE_SHOTS; // folder for the before/after pictures
 
@@ -172,6 +172,7 @@ test('fasning utan panel: Rivs i väggens högerklick och i dess verktygsrad, be
   // Right-click the first wall: Rivs is a row in the menu, and picking it switches fasning on.
   const first = await toPage(page, c.x - 150, c.y - 150);
   await page.mouse.click(first.x, first.y, { button: 'right' });
+  await page.getByTestId('context-sub-phase').click();
   await expect(page.getByTestId('context-phase-demolish')).toContainText('Rivs');
   await page.getByTestId('context-phase-demolish').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'existing', 'existing']);
@@ -182,13 +183,17 @@ test('fasning utan panel: Rivs i väggens högerklick och i dess verktygsrad, be
   await page.keyboard.press('Escape');
   const second = await toPage(page, c.x + 150, c.y - 150);
   await page.mouse.click(second.x, second.y);
+  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-new').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'new', 'existing']);
   await expect(page.getByTestId('toolbar-phase-new')).toHaveAttribute('aria-pressed', 'true');
+  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-demolish').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'demolish', 'existing']);
+  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-demolish').click();
   await expect.poll(() => phases(page, walls)).toEqual(['demolish', 'existing', 'existing']);
+  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-new').click();
   await page.keyboard.press('Escape');
   await canvasShot(page, 'C-5-fasning-efter.png');
@@ -237,6 +242,7 @@ test('fasning på en del av en lång vägg: högerklick river bara kökets bit, 
   // Right-click the top wall from inside the kitchen: the menu offers the kitchen's piece by name.
   const kitchenTop = await toPage(page, c.x + 150, c.y - 148);
   await page.mouse.click(kitchenTop.x, kitchenTop.y, { button: 'right' });
+  await page.getByTestId('context-sub-phase').click();
   const row = page.getByTestId('context-phase-demolish-part');
   await expect(row).toHaveText('Rivs: bara biten mot Kök (väggen delas)');
   await expect(page.getByTestId('context-phase-demolish')).toHaveText('Rivs: hela väggen, ritas streckad');
@@ -258,6 +264,7 @@ test('fasning på en del av en lång vägg: högerklick river bara kökets bit, 
   // The wall's bar asks which piece: Nytt → only the bathroom's.
   const bathTop = await toPage(page, c.x - 200, c.y - 150);
   await page.mouse.click(bathTop.x, bathTop.y);
+  await openSelectionMore(page);
   await page.getByTestId('toolbar-phase-new').click();
   const parts = page.getByTestId('toolbar-phase-new-parts');
   await expect(parts).toContainText('Bara biten mot Badrum (väggen delas)');
