@@ -9,47 +9,64 @@ kort 1 och den blinda granskningen av markeringsraden). Varje beslut står på k
 
 | # | Fråga | Beslut | Storlek |
 |---|---|---|---|
-| 1 | Nytt projekt: namnfält som primär väg, Renaida som val? | **Nej. Renaida förblir den enda primära vägen.** Det granskarna led av var tre saker runt Renaida, inte Renaida: namnet som ingen frågar om och ingen ser gå att ändra, sex frågor utan utgång, och fel knapp efter skapandet. De tre rättas. Ingen namnruta, ingen tredje väg. | liten ×3 |
+| 1 | Nytt projekt: namnfält som primär väg, Renaida som val? | **Ett kort, inte en konversation (reviderad).** "Nytt projekt" = släpp det du har (störst), tre valfria boxar Var, Vad, Vem (+ Mer hopfällt), Skapa. Det som släpps fyller boxarna; Renaida föreslår rum, arbeten och budget efteråt i Översikt. Ersätter chattens första steg och det gömda formuläret. Ingen namnruta. | medel |
 | 2 | Ska Tjocklek, Höjd och Väggtyp kunna gälla "bara biten mot Kök", som Rivs? | **Ja, med samma delning som Rivs/Nytt.** Ett klick frågar först (Väggtyp, Rivs, Nytt); en skriven siffra läggs på hela väggen och toasten låter dig snäva in ("Bara mot Kök"). Väggmodellen håller: biten blir en egen vägg ände mot ände. | medel |
 | 3 | Kvittens (granskningens skav 3) | Raden och högerklickets rubrik säger **alla rum väggen gränsar till**; Väggtyp bockar den rad som gäller; "Markera hela kedjan" förklarar sig när den saknas. | liten |
 
-## 1. Nytt projekt
+## 1. Nytt projekt (reviderad samma kväll efter Carls fråga)
 
-**Vad som är sant i koden.** Dialogen börjar redan med "Beskriv jobbet" (fritext, röst eller foto,
-`describe`-steget) och faller till chipfrågorna (typ, omfattning, kund, proffsposter, yta, adress,
-budget) bara när beskrivningen inte gav något eller hoppas över. Namnet frågas aldrig: det härleds ur
-typen ("Badrumsrenovering") och blir **"Renoveringsprojekt"** när typen är "Annat". Det går att ändra
-i förhandsvisningen (`renaida-project-name`), men fältet ser ut som en rubrik tills man råkar klicka på
-den. Efter skapandet är den fyllda knappen "Direkt till offert", "Öppna projektet" är avslaget. Den
-gömda formulärdialogen (`CreateProjectDialog`: namn, adress, datum, budget, fil) finns kvar bakom
-`?setup=`.
+**Första domen, och varför den föll.** Första versionen sa: Renaida förblir den primära vägen, rätta tre saker
+runt chatten (namnet, en utgång, knappen efteråt). Carl frågade vad det enklaste sättet att skapa ett projekt
+är om man inte orkar chatten, med dagens PL-praktik och hemägarens sätt att planera som grund. Svaret visade
+att felet inte sitter i vad Renaida frågar utan i formen: **turordningen**. En chatt visar en fråga i taget,
+man ser inte slutet, kan inte hoppa, och varje svar känns som ett åtagande.
 
-**Varför inte namnfältet som primär väg.** Landningen lovar "Beskriv jobbet. Få hela projektet."
-Det löftet är Renofines skillnad mot alla verktyg som börjar med en tom ruta, och det är Renaida som
-håller det. En primär "Nytt projekt" med namnfält skulle säga något annat än landningen tre sekunder
-efter att man klickat på den. Granskarna var dessutom inte långsamma för att Renaida fanns, utan för
-att de svarade på sex frågor i rad utan att se en utgång, och sedan landade på fel knapp. Det är
-utgångar och kvittens som saknas, inte en annan ingång.
+**Hur projekt börjar i verkligheten.** Firman: jobbet finns innan appen, i kundens mejl, en adress, en mening,
+platsbesökets foton. Projektkortet i Bygglet är tunt (kund, adress, namn) för att man skapar skalet på tio
+sekunder och fyller på under veckorna; planeringen händer i offerten. Hemägaren: en längtan och ett rum,
+foton på rummet, kanske mäklarens planritning, ingen aning om arbetena. Gemensamt: ingen börjar med ett namn
+och ingen med svar. Båda börjar med **var**, **vad** på en rad, och **det de redan har**.
 
-**Beslut, tre saker:**
+**Beslut: ett kort, inte en konversation.** Knappen heter "Nytt projekt". Kortet uppifrån:
 
-1. **Namnet står, frågas aldrig.** Från första svaret visar förhandsvisningen namnet som rubrik, prefyllt
-   av det som är känt: typ och adress ("Kök · Odengatan 45"), annars beskrivningens första ord, aldrig
-   "Renoveringsprojekt". Fältet har en synlig penna och texten "klicka för att ändra" under sig på
-   första skärmen, inte bara som title. Samma sak på telefonens granskningsruta.
-2. **En utgång från varje fråga.** Efter beskrivningen eller typfrågan finns under chipsen en rad "Skapa
-   projektet nu, fyll i resten senare" som hoppar till granskningen med det som är känt. Den som vill rita
-   är framme på två klick; den som vill ha offerten svarar vidare. "Hoppa över" per fråga står kvar.
-3. **Efter skapandet är "Öppna projektet" den fyllda knappen.** "Förbered offerten till Anna" visas som
-   avslaget val bara när en kund namngetts; "Granska & justera kalkylen" försvinner ur rutan (den nås i
-   projektet, det är samma kalkyl). Skäl: den fyllda knappen ska leda dit arbetet fortsätter för alla
-   roller; offerten är ett av stegen, inte målet, och båda granskarna ville till ritningen.
+1. **Renaidas rad:** "Har du något redan? Släpp det här, så läser jag. Annars berätta nedan."
+2. **Släppytan**, störst: foton, ritning, mejlet från kunden, offerter, projektbeskrivning, en mapp.
+   "Välj fil eller mapp"; på telefonen kameran (platsbesöket). Mappsläppet, dokumenttaxonomin och
+   bildimporten finns redan.
+3. **Tre boxar, alla valfria, alla med röst:**
+   - **Var**: adressen. Hemägarens är redan känd från Adresser (ett klick); firman väljer kundens.
+   - **Vad**: fritext eller punkter, rum och önskemål ("- nytt kakel - flytta toalett - måla").
+     Tolkaren (`parseProjectDescription`) tar redan punkter som arbeten.
+   - **Vem**: kund, befintlig eller ny. Bara för proffs.
+4. **Mer**, hopfällt: budget, när det ska vara klart.
+5. **Skapa**: öppnar projektet direkt. Namnet härleds ("Kök, Odengatan 45" eller "Andersson, badrum"),
+   aldrig "Renoveringsprojekt", och ändras på projektsidan.
 
-**Inte beslutat, eget kort:** "Öppna projektet" gav 4 sekunder tom sida. Det är ett laddningstillstånd
-som saknas, ingen flödesfråga.
+**Regeln som gör kortet till en mekanism, inte två:** det som släpps läser Renaida ut, och det hon förstod
+hamnar i boxarna. Boxarna är kvittot på dokumentet: man ser vad hon fattade och rättar i rutan, i stället för
+att lita blint eller svara på frågor. Den som inte har något att släppa skriver i samma rutor. Inte "antingen
+dokument eller text": både och, i samma rutor.
 
-**Vad som INTE görs:** ingen "Skapa bara med ett namn"-länk, ingen tredje väg. Den gömda formulär-
-dialogen får ligga kvar gömd tills ett användartest säger något annat.
+**Få boxar.** Den gömda formulärdialogen (namn, adress, datum, budget, fil) är det avskräckande exemplet.
+Datum, budget, proffsposter, yta, omfattning frågas inte på kortet; de föreslås efteråt ur det som finns.
+
+**Renaida efteråt, som förslag.** När projektet öppnas ligger rum, arbeten och en grov budget ur det som
+skrevs och släpptes som "Renaida föreslår" i Översikt, att ta emot eller strunta i (capture→föreslå→bekräfta,
+agentstrategin). Firman får "Förbered offerten" som nästa steg när arbetena tagits emot. Chatten försvinner
+inte: den som vill prata med Renaida gör det från Vad-fältet; det är bara inte den enda vägen in.
+
+**Ersätter:** både chattens första steg och den gömda `CreateProjectDialog`. En väg in.
+
+**Kvar från första domen:** ingen separat namnruta som ingång; "Öppna projektet" är det som händer vid Skapa
+(ingen offertfråga i vägen); den tomma sidan i 4 s är eget kort (`project-open-empty-page-2026-11-01`).
+
+**Öppet tills tre samtal är gjorda (stående regeln: samtal före kod utanför planeraren):**
+- Hur stor andel av firmans projekt börjar med ett dokument (mejl, förfrågan, ritning) mot bara en adress?
+  Avgör hur stor släppytan ska vara mot boxarna.
+- Vill hemägaren se förslagen direkt när projektet öppnas, eller först när hen ber om dem? Avgör om
+  "Renaida föreslår" är en bricka som väntar eller en knapp.
+Tre samtal räcker: en firmaägare, en PL i ett större bolag, en hemägare som just börjat. Kortet i sig kan
+byggas före samtalen (det är dagens inmatningar i en annan form); förslagsbrickan väntar på svaren.
 
 ## 2. Väggen som är längre än man tror
 

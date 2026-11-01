@@ -157,6 +157,11 @@ inget namnfält som ingång, ingen tredje väg. Tre saker byggs: (1) namnet stå
 under chipsen efter beskrivningen/typfrågan, hoppar till granskningen; (3) efter skapandet är "Öppna projektet" den
 fyllda knappen, "Förbered offerten till {{kund}}" avslaget val bara med namngiven kund, "Granska kalkylen" bort.
 Den tomma sidan i 4 s är eget kort: `project-open-empty-page-2026-11-01`.
+**REVIDERAT samma kväll (Carls fråga, `docs/beslut-fable-2026-11-01.md` § 1):** "Nytt projekt" blir ett KORT, inte en
+chatt: Renaidas rad, släppytan störst (foton, ritning, mejl, offerter, mapp; kamera på telefon), tre valfria boxar Var /
+Vad (fritext eller punkter, röst) / Vem (bara proffs), Mer hopfällt (budget, klart när), Skapa öppnar projektet. Det som
+släpps fyller boxarna (kvittot på dokumentet), Renaida föreslår rum/arbeten/budget efteråt i Översikt. Ersätter chattens
+första steg och CreateProjectDialog. Kortet kan byggas nu; förslagsbrickan väntar på tre samtal (firmaägare, PL, hemägare).
 
 ---
 id: fraga-projektdokumenten-rag-2026-10-30
