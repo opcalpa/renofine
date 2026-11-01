@@ -331,7 +331,8 @@ export const FloatingSelectionToolbar = () => {
   const moreRotate = canTransform && kind !== 'object' && (
     <MoreItem icon={RotateCw} label={t('floormap.selection.rotate90', 'Rotera 90°')} shortcut="R" onClick={() => execute('selection.rotate', { ids })} />
   );
-  const moreMirror = canTransform && (
+  // A straight wall mirrored is the same wall (blind review 1 nov): not offered for walls; turning it is.
+  const moreMirror = canTransform && kind !== 'wall' && (
     <>
       <MoreItem icon={FlipHorizontal2} label={t('floormap.selection.mirrorH', 'Spegla horisontellt')} onClick={() => execute('selection.mirror', { ids, direction: 'horizontal' })} />
       <MoreItem icon={FlipVertical2} label={t('floormap.selection.mirrorV', 'Spegla vertikalt')} onClick={() => execute('selection.mirror', { ids, direction: 'vertical' })} />

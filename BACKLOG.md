@@ -38,6 +38,28 @@ instruktion/länk sparas när panelen stängs av ett klick, dolt underlag fånga
 Nästa: blind granskning av markeringsraden, sedan kort 2 (Visa ▾ = Visa + Visning).
 
 ---
+id: selection-row-blind-review-2026-11-01
+status: todo
+priority: P2
+tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
+created: 2026-11-01
+---
+## Markeringsraden efter blind granskning 1 nov: kvittens, kedjan, väggen som är längre än man tror
+
+Blind förstagångsanvändare på demot, fem önskningar, 4 av 5 klara (rapport: scratchpad, sammanfattad här).
+Rättat direkt: Spegla borta ur väggens ⋯ (Rotera står kvar: att vrida en vägg 90° är en riktig funktion). Kvar, i ordning:
+1. **Markera hela kedjan** finns bara i ⋯ och bara där väggar möts ände mot ände; på Kök/Hall-väggen fanns den inte
+   och inget sa varför. Högerklick → Markera ▸ har bara "likadana", som markerade fel väggar. Förslag: kedjan även i
+   Markera ▸, och en grå rad med skälet när den inte finns.
+2. **Väggen är längre än man tror:** Lättvägg på Kök/Hall-väggen (6 200 mm, även förbi badet) ändrade Badrum och
+   Sovrum tyst. "Bara biten mot Kök (väggen delas)" finns bara under Rivs/Nytt. Omdömesfråga: ska typ/tjocklek erbjuda
+   "bara biten mot X" som Rivs gör?
+3. **Kvittens:** Väggtyp visar aldrig vald typ; Spegla horisontellt på ett lådskåp syns inte alls; Utförande sa 1 850
+   efter höjden 1 900; Rivs-status visas olika i högerklick (✓ Befintligt), Väggdetaljer ("inte valt") och ⋯ (inget).
+4. Mindre: Esc i ⋯-fält tar bort markeringen (på objekt), ⋯ täcker det markerade, högerklickets rubrik "Vägg i Hall"
+   mot raden "mot Kök", "Hela planen i fel skala?" mitt i väggmenyn.
+
+---
 id: planner-pdf-export-dimensions-2026-10-31
 status: done
 priority: P1
