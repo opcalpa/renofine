@@ -109,9 +109,24 @@ function computeGuestPaintLiters(room: GuestRoom, coverage: number, coats: numbe
   return Math.ceil((wallArea / coverage) * coats);
 }
 
+/** One decimal the Swedish way ("4,3"). */
+const sv1 = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** A length stored in mm, shown in metres as the columns say ("2,4"). */
 function formatMm(val: number | null | undefined): string {
   if (val === null || val === undefined) return "";
-  return String(val);
+  return (val / 1000).toLocaleString("sv-SE", { maximumFractionDigits: 3 });
+}
+
+/**
+ * A typed length in mm: metres as the columns say, with a comma or a point ("2,4" → 2 400). A figure of
+ * 100 or more was typed in millimetres (2400), the way a tradesman writes it (blind review 1 nov: "2,4"
+ * became 24 mm and the bathroom 0,000004 m²).
+ */
+export function typedLengthMm(raw: string): number | null {
+  const v = Number(raw.trim().replace(/\s/g, "").replace(",", "."));
+  if (!raw.trim() || !Number.isFinite(v) || v <= 0) return null;
+  return Math.round(v >= 100 ? v : v * 1000);
 }
 
 // ---------------------------------------------------------------------------
@@ -225,10 +240,11 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
     setTasks(getGuestTasks(projectId));
     markEdited();
   }, [projectId, markEdited]);
+  // Rooms do not start the tour: it opened over the size fields as they were typed (blind review 1 nov).
   const refreshRooms = useCallback(() => {
     setRooms(getGuestRooms(projectId));
-    refreshTasks(); // room deletion cascades
-  }, [projectId, refreshTasks]);
+    setTasks(getGuestTasks(projectId)); // room deletion cascades
+  }, [projectId]);
 
   // ----- Task CRUD -----
   const handleAddTask = useCallback(() => {
@@ -304,7 +320,7 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
     const room = rooms.find((r) => r.id === roomId);
     if (!room) return;
 
-    const numVal = rawValue.trim() === "" ? null : Number(rawValue);
+    const numVal = typedLengthMm(rawValue);
     let updates: Partial<GuestRoom> = {};
 
     if (field === "name") {
@@ -325,7 +341,8 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
     } else if (field === "ceilingHeight") {
       updates = { ceiling_height_mm: numVal };
     } else if (field === "area") {
-      updates = { area_sqm: numVal };
+      const m2 = Number(rawValue.trim().replace(",", "."));
+      updates = { area_sqm: rawValue.trim() && Number.isFinite(m2) && m2 > 0 ? m2 : null };
     }
 
     if (Object.keys(updates).length === 0) return;
@@ -402,21 +419,26 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                 {t("guestEstimate.activateProject", "Activate project")}
               </Button>
             </>
+          ) : canActivate ? (
+            <>
+              {/* Measured: the plan is worth keeping, and keeping it is the guest's next thing (blind review 1 nov:
+                  "Påbörja projekt" said nothing about what it does; for a guest it asks for the account). */}
+              <p className="mr-auto text-sm text-foreground">
+                {t("guestEstimate.nextSave", "Nästa: spara planen, så finns den kvar på alla dina enheter.")}
+              </p>
+              <Button size="sm" className="gap-1.5" onClick={() => setShowLoginPrompt(true)} data-testid="guest-next-save">
+                {t("guestEstimate.savePlan", "Spara planen")}
+              </Button>
+            </>
           ) : (
             <>
-              {!canActivate && (
-                <p className="text-xs text-muted-foreground">
-                  {tasks.length === 0 && rooms.length === 0
-                    ? t("guestEstimate.activateHintBoth", "Add at least 1 task and 1 room to activate")
-                    : tasks.length === 0
-                      ? t("guestEstimate.activateHintTask", "Add at least 1 task to activate")
-                      : t("guestEstimate.activateHintRoom", "Add at least 1 room to activate")}
-                </p>
-              )}
-              <Button size="sm" disabled={!canActivate} className="gap-1.5" onClick={() => setShowLoginPrompt(true)}>
-                <Rocket className="h-4 w-4" />
-                {t("guestEstimate.activateProject", "Activate project")}
-              </Button>
+              <p className="text-xs text-muted-foreground">
+                {tasks.length === 0 && rooms.length === 0
+                  ? t("guestEstimate.activateHintBoth", "Add at least 1 task and 1 room to activate")
+                  : tasks.length === 0
+                    ? t("guestEstimate.activateHintTask", "Add at least 1 task to activate")
+                    : t("guestEstimate.activateHintRoom", "Add at least 1 room to activate")}
+              </p>
             </>
           )}
         </div>
@@ -690,11 +712,11 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
           {rooms.length > 0 && (
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <span>
-                {t("planningRooms.totalArea", "Total area")}: <strong>{totalArea > 0 ? `${totalArea.toFixed(1)} m²` : "–"}</strong>
+                {t("planningRooms.totalArea", "Total area")}: <strong>{totalArea > 0 ? `${sv1(totalArea)} m²` : "–"}</strong>
               </span>
               {showRoom.wallArea && totalWallArea > 0 && (
                 <span>
-                  {t("rooms.wallArea")}: <strong>{totalWallArea.toFixed(1)} m²</strong>
+                  {t("rooms.wallArea")}: <strong>{sv1(totalWallArea)} m²</strong>
                 </span>
               )}
               <span className="text-muted-foreground/60">
@@ -807,7 +829,8 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                         return (
                           <Input
                             autoFocus
-                            type={field === "name" ? "text" : "number"}
+                            type="text"
+                            inputMode={field === "name" ? "text" : "decimal"}
                             className="h-7 w-full text-sm"
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
@@ -853,12 +876,12 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                           </td>
                         )}
                         <td className="px-3 py-2.5">
-                          {renderRoomCell("area", area !== null ? area.toFixed(1) : "", "tabular-nums")}
+                          {renderRoomCell("area", area !== null ? sv1(area) : "", "tabular-nums")}
                         </td>
                         {showRoom.wallArea && (
                           <td className="px-3 py-2.5">
                             <span className="text-sm tabular-nums text-muted-foreground">
-                              {wallArea !== null ? `${wallArea.toFixed(1)} m²` : "–"}
+                              {wallArea !== null ? `${sv1(wallArea)} m²` : "–"}
                             </span>
                           </td>
                         )}

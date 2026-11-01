@@ -122,6 +122,12 @@ inget pris före ett mått, märkt "Renaidas uppskattning", "20 300 till 35 700 
 Den äldre sexstegsguiden nås bara via ?setup=guided. **Nya fynd:** (a) rummens måttfält tar inte decimalkomma ("2,4" blev 24,
 ytan 0,2 m²); (b) rundturen "Ditt arbetsomfång 1/6" startar efter första ändringen och täcker sidan: ännu ett lager, med
 tankstreck. Inloggade hemägarens Översikt (HomeownerPlanningView) har inte fått nästa-sak-raden än.
+**Blind granskning 3 (1 nov, förstagångsbesökare, badrum utan konto): 7/10.** Två skärmar och ~30 s till ett projekt, inget
+konto, inga rutor. Rättat samma kväll: måtten i meter med decimalkomma ("2,4" blev 24 mm och ytan 0,000004 m²; stora tal
+läses som mm), ytor med komma, rundturen startar inte av att man skriver mått, efter måtten är nästa sak "Spara planen",
+kontoraden lovar inte "uppskattningar" man redan fått. Kvar: (a) tolkningen av texten tar inte måtten ("2,4 gånger 1,8")
+eller "ny dusch" (blev Kakel + VVS); (b) kortets förhandsvisning fylls inte av skriven text; (c) rundturens Esc och lilla kryss;
+(d) rumstabellens kolumnrubriker ligger inte över sina värden.
 
 ---
 id: new-project-card-blind-review-2026-11-01

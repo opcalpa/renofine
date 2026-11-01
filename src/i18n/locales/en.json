@@ -405,7 +405,7 @@
     "dataKept": "Your planning data will be saved to your account.",
     "autoMigrated": "Your project came along!",
     "autoMigratedDescription": "Everything you created as a guest is now saved to your account.",
-    "signUpNudge": "Create a free account to save your project, get estimates, and invite collaborators.",
+    "signUpNudge": "Create a free account to reach the project from any device and invite tradespeople.",
     "signUpLink": "Sign up",
     "banner": "Your project is saved in this browser. Create an account to reach it anywhere.",
     "bannerAction": "Sign in",
@@ -465,7 +465,9 @@
     "activateHintTask": "Add at least 1 task to activate",
     "activateHintRoom": "Add at least 1 room to activate",
     "nextMeasure": "Next: enter the size of {{room}}, and Renaida works out the rest.",
-    "measureRoom": "Enter the size"
+    "measureRoom": "Enter the size",
+    "nextSave": "Next: save the plan, so it is there on all your devices.",
+    "savePlan": "Save the plan"
   },
   "planningTour": {
     "taskTable": {

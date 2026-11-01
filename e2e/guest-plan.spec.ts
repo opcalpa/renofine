@@ -108,6 +108,19 @@ test('finishing the wizard shows the plan, not a "project created" card', async 
   await expect(page.getByTestId('guest-next-measure')).toBeVisible({ timeout: 25000 });
   await expect(page.getByText('Renaidas uppskattning')).toHaveCount(0);
 
+  // The size typed the Swedish way, in metres as the columns say (blind review 1 nov: "2,4" became 24 mm).
+  await page.getByTestId('guest-next-measure').click();
+  await page.keyboard.type('2,4');
+  await page.keyboard.press('Enter');
+  await page.locator('[data-tour=room-table] tbody tr').first().locator('td').nth(2).click();
+  await page.keyboard.type('1,8');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-tour=room-table]')).toContainText('4,3');
+  await expect(page.getByText('Renaidas uppskattning')).toBeVisible();
+  // Measuring is not the "first own edit" that starts the tour, and the next thing is now keeping the plan.
+  await expect(page.getByText('Ditt arbetsomfång')).toHaveCount(0);
+  await expect(page.getByTestId('guest-next-save')).toBeVisible();
+
   // The tour must NOT be covering the plan the guest just earned. It used to
   // auto-start here, and in three of five recorded journeys it was the last
   // thing a guest did before leaving. It waits for their first own edit now.

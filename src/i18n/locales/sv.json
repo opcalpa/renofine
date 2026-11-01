@@ -405,7 +405,7 @@
     "dataKept": "Din planeringsdata sparas till ditt konto.",
     "autoMigrated": "Ditt projekt följde med!",
     "autoMigratedDescription": "Allt du skapade som gäst är nu sparat på ditt konto.",
-    "signUpNudge": "Skapa ett gratis konto för att spara ditt projekt, få uppskattningar och bjuda in medarbetare.",
+    "signUpNudge": "Skapa ett gratis konto, så når du projektet från alla enheter och kan bjuda in hantverkare.",
     "signUpLink": "Skapa konto",
     "banner": "Ditt projekt sparas i den här webbläsaren. Skapa ett konto för att nå det överallt.",
     "bannerAction": "Logga in",
@@ -465,7 +465,9 @@
     "activateHintTask": "Lägg till minst 1 arbete för att aktivera",
     "activateHintRoom": "Lägg till minst 1 rum för att aktivera",
     "nextMeasure": "Nästa: skriv in måtten för {{room}}, så räknar Renaida resten.",
-    "measureRoom": "Skriv in måtten"
+    "measureRoom": "Skriv in måtten",
+    "nextSave": "Nästa: spara planen, så finns den kvar på alla dina enheter.",
+    "savePlan": "Spara planen"
   },
   "planningTour": {
     "taskTable": {
