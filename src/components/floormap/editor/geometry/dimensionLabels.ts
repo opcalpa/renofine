@@ -54,7 +54,7 @@ export interface DimensionLabel {
  * A run's faces: each one's length (world units), how far they stand from the centre line, and
  * the face a room lies beside when only one does. Without them, both faces read the centre line.
  */
-export type RunFaces = Record<WallSideKey, number> & { halfThickness?: number; roomSide?: WallSideKey | null };
+export type RunFaces = Record<WallSideKey, number> & { halfThickness?: number; roomSide?: WallSideKey | null; skip?: boolean };
 export type FacesOf = (run: DimensionRun) => RunFaces;
 
 const overlaps = (a: LabelBox, b: LabelBox) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
@@ -66,9 +66,10 @@ export function dimensionLabels(
   objects: LabelBox[] = [],
   facesOf?: FacesOf,
 ): DimensionLabel[] {
-  const items = runs.map((run) => {
+  const items = runs.flatMap((run) => {
     const length = Math.hypot(run.b.x - run.a.x, run.b.y - run.a.y);
     const faces: RunFaces = facesOf?.(run) ?? { front: length, back: length };
+    if (faces.skip) return [];
     const texts = { front: formatWorldAsMm(faces.front), back: formatWorldAsMm(faces.back) };
     let angle = (Math.atan2(run.b.y - run.a.y, run.b.x - run.a.x) * 180) / Math.PI;
     if (angle > 90 || angle < -90) angle += 180; // keep text upright
@@ -85,7 +86,7 @@ export function dimensionLabels(
     const first: 1 | -1 = faces.roomSide ? ((faces.roomSide === 'front') === aboveIsFront ? 1 : -1) : 1;
     // Out past the face, with a hair of air: the figure never touches the wall it measures.
     const clear = faces.halfThickness ? faces.halfThickness + 3 / zoom : 0;
-    return { run, from, to, length, angle, texts, textWidth, width, aboveIsFront, first, clear };
+    return [{ run, from, to, length, angle, texts, textWidth, width, aboveIsFront, first, clear }];
   });
 
   const placed: LabelBox[] = [...keepClear];
@@ -130,8 +131,8 @@ export function dimensionLabels(
     placed.push(pick.box);
     const face = faceAt(pick);
     out.push({
-      key: d.run.ids.join('+'),
-      wallId: d.run.ids.length === 1 ? d.run.ids[0] : null,
+      key: d.run.face ? `${d.run.ids.join('+')}@${Math.round(d.run.a.x)},${Math.round(d.run.a.y)}` : d.run.ids.join('+'),
+      wallId: d.run.ids.length === 1 && (!d.run.face || d.run.onlyBesideRoom) ? d.run.ids[0] : null,
       x: pick.x,
       y: pick.y,
       offsetY: pick.offsetY,

@@ -7,6 +7,7 @@
  */
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import { phaseOf } from '../phase';
+import type { WallSideKey } from './wallSides';
 
 const PARALLEL = 0.9995;
 const SAME_THICKNESS_MM = 5;
@@ -52,7 +53,18 @@ export function straightRun(wall: FloorMapShape, shapes: FloorMapShape[], touch 
 }
 
 /** A straight stretch written as one length on the plan, and the pieces it is made of. */
-export type DimensionRun = { ids: string[]; a: { x: number; y: number }; b: { x: number; y: number } };
+export type DimensionRun = {
+  ids: string[];
+  a: { x: number; y: number };
+  b: { x: number; y: number };
+  /**
+   * A stretch between the walls standing against one side of a longer wall: its length is read on
+   * that side only ("front" = the normal (-uy, ux) of a → b), and it is read, not typed.
+   */
+  face?: WallSideKey;
+  /** The whole length on the side no wall stands against: written only when a room lies there. */
+  onlyBesideRoom?: boolean;
+}
 
 /**
  * The lengths an architect writes: pieces of one straight wall are one length where nothing else
@@ -83,5 +95,39 @@ export function dimensionRuns(walls: FloorMapShape[], allWalls: FloorMapShape[],
     const a = pts.reduce((m, p) => (along(p) < along(m) ? p : m));
     const b = pts.reduce((m, p) => (along(p) > along(m) ? p : m));
     return { ids: idx.map((i) => walls[i].id), a, b };
-  });
+  }).flatMap((run) => splitAtStems(run, allWalls, touch));
+}
+
+/**
+ * One length per room along a long wall (blind designer 31 okt: after Rätta the outer wall read
+ * "9 140" across the kitchen, where the rooms' 3 500 and 3 000 had stood). Where walls or room
+ * boundaries end against the middle of a run, each side is written as a figure per stretch between
+ * the stems on that side (the wall between kitchen and hall: 4 000 in the kitchen, 5 000 in the hall).
+ */
+function splitAtStems(run: DimensionRun, allWalls: FloorMapShape[], touch: number): DimensionRun[] {
+  const L = Math.hypot(run.b.x - run.a.x, run.b.y - run.a.y);
+  if (L === 0) return [run];
+  const u = { x: (run.b.x - run.a.x) / L, y: (run.b.y - run.a.y) / L };
+  const own = new Set(run.ids);
+  const stems: { t: number; front: boolean }[] = [];
+  for (const w of allWalls) {
+    if (own.has(w.id)) continue;
+    const [p, q] = ends(w);
+    for (const [e, o] of [[p, q], [q, p]] as const) {
+      const t = (e.x - run.a.x) * u.x + (e.y - run.a.y) * u.y;
+      const off = (e.x - run.a.x) * -u.y + (e.y - run.a.y) * u.x;
+      if (t <= touch || t >= L - touch || Math.abs(off) > touch) continue;
+      // Which side the stem stands on: where its other end lies.
+      const side = (o.x - e.x) * -u.y + (o.y - e.y) * u.x;
+      if (Math.abs(side) > touch) stems.push({ t, front: side > 0 });
+    }
+  }
+  if (!stems.length) return [run];
+  const at = (t: number) => ({ x: run.a.x + u.x * t, y: run.a.y + u.y * t });
+  const sides: WallSideKey[] = [...new Set(stems.map((s) => (s.front ? 'front' : 'back') as WallSideKey))];
+  const bare: DimensionRun[] = sides.length === 1 ? [{ ...run, face: sides[0] === 'front' ? 'back' : 'front', onlyBesideRoom: true }] : [];
+  return [...bare, ...sides.flatMap((face) => {
+    const cuts = [...new Set(stems.filter((s) => (s.front ? 'front' : 'back') === face).map((s) => Math.round(s.t / touch) * touch))].sort((x, y) => x - y);
+    return [0, ...cuts].map((t0, i) => ({ ids: run.ids, a: at(t0), b: at(i < cuts.length ? cuts[i] : L), face }));
+  })];
 }

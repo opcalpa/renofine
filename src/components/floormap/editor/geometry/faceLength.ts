@@ -152,7 +152,7 @@ export function faceToCentreMm(shapes: FloorMapShape[], wallId: string, side: Wa
  * faces stand out, and the face a room lies beside when only one does (the figure is read there).
  */
 export function runFaces(
-  run: { ids: string[]; a: Point; b: Point },
+  run: { ids: string[]; a: Point; b: Point; face?: WallSideKey; onlyBesideRoom?: boolean },
   walls: FloorMapShape[],
   shapes: FloorMapShape[],
   planId: string | null,
@@ -163,6 +163,8 @@ export function runFaces(
   const piece = walls.find((w) => w.id === run.ids[0]);
   const halfThickness = piece ? mmToWorld(piece.thicknessMM ?? 100) / 2 : 0;
   let roomSide: WallSideKey | null = null;
+  let roomOnFace = false;
+  let anyRoom = false;
   if (piece) {
     // Seen from a → b of the run; the piece may point the other way.
     const c = piece.coordinates as LineCoordinates;
@@ -170,8 +172,18 @@ export function runFaces(
     const beside = roomsBesideWall(piece, shapes, planId);
     const front = same ? beside.front : beside.back;
     const back = same ? beside.back : beside.front;
+    anyRoom = !!(front || back);
     if (front && !back) roomSide = 'front';
     else if (back && !front) roomSide = 'back';
   }
-  return { ...lengths, halfThickness, roomSide };
+  // A stretch between the walls standing on one side is that side's length, whatever lies opposite,
+  // and written only where a room lies along it (no "2 920" outside the house under the bathroom).
+  if (piece && run.face) {
+    roomSide = run.face;
+    const stretch = { ...piece, coordinates: { x1: run.a.x, y1: run.a.y, x2: run.b.x, y2: run.b.y } } as FloorMapShape;
+    roomOnFace = !!roomsBesideWall(stretch, shapes, planId)[run.face];
+  }
+  // Walls drawn before any room: the stretches between the walls standing against them, not the bare side.
+  const skip = !!run.face && (anyRoom ? !roomOnFace : !!run.onlyBesideRoom);
+  return { ...lengths, halfThickness, roomSide, skip };
 }

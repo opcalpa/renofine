@@ -10,6 +10,14 @@ import { openDemoPlanner } from './lib/demoPlanner';
 
 type S = { id: string; type: string; parentWallId?: string; positionOnWall?: number; area?: number; metadata?: { detached?: boolean }; coordinates: { x1: number; y1: number; x2: number; y2: number } };
 
+/** The wall lengths written on the plan, as they read. */
+const lengths = (page: Page) =>
+  page.evaluate(() => {
+    type Node = { text: () => string; isVisible: () => boolean };
+    const stage = (window as unknown as { Konva: { stages: Array<{ find: (s: string) => Node[] }> } }).Konva.stages[0];
+    return stage.find('Text').filter((n) => n.isVisible() && /^[\d\s]+ mm$/.test(n.text().replace(/\s/g, ' '))).map((n) => n.text().replace(/\s/g, ' ')).sort();
+  });
+
 /** Walls, openings with their place in the room (world), and rooms with their area. */
 const plan = (page: Page) =>
   page.evaluate(() => {
@@ -43,9 +51,13 @@ test('en import med väggar i bitar: en rad, Rätta gör varje rad till en vägg
   await expect(row).toHaveCount(1);
   const before = await plan(page);
 
+  const figuresBefore = await lengths(page);
   await row.getByTestId('plan-review-fix').click();
   await expect(page.getByText(/väggar färre/)).toBeVisible();
   const after = await plan(page);
+  // Each room keeps its own length along the wall that is now one (blind designer 31 okt: "9 140" over the kitchen).
+  const figuresAfter = await lengths(page);
+  for (const f of ['3 500 mm', '3 000 mm']) expect(figuresAfter.filter((x) => x === f).length).toBe(figuresBefore.filter((x) => x === f).length);
   expect(after.walls).toBeLessThan(before.walls);
   expect(after.openings).toEqual(before.openings);
   expect(after.rooms).toEqual(before.rooms);
