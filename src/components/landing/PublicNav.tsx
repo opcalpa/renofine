@@ -134,7 +134,7 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
               fontWeight: 500,
             }}
           >
-            {t("landingV2.nav.cta", "Kom igång gratis")}
+            {t("landingV2.nav.cta", "Prova Renofine")}
           </button>
         </nav>
       </div>
@@ -235,7 +235,7 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
               minHeight: 44,
             }}
           >
-            {t("landingV2.nav.cta", "Kom igång gratis")}
+            {t("landingV2.nav.cta", "Prova Renofine")}
           </button>
         </nav>
       )}

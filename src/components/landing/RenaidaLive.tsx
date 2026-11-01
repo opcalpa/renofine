@@ -274,7 +274,7 @@ export function RenaidaLive({ onCta, contained = false }: RenaidaLiveProps) {
       setMessages((m) => [
         ...m,
         { role: "user", text },
-        { role: "renaida", text: t("landingV2.renaidaLive.fallback", "Så här går det till på riktigt: skapa ett gratis konto så bygger jag ditt projekt med dig. Prova gärna ett av förslagen så länge.") },
+        { role: "renaida", text: t("landingV2.renaidaLive.fallback", "Så här går det till på riktigt: skapa ett konto så bygger jag ditt projekt med dig, det är kostnadsfritt. Prova gärna ett av förslagen så länge.") },
         { role: "cta" },
       ]);
       return;
@@ -364,7 +364,7 @@ export function RenaidaLive({ onCta, contained = false }: RenaidaLiveProps) {
                       alignSelf: "flex-start",
                     }}
                   >
-                    {t("landingV2.renaidaLive.cta", "Skapa mitt projekt gratis")}
+                    {t("landingV2.renaidaLive.cta", "Skapa mitt projekt")}
                     <ArrowRight size={14} />
                   </button>
                   <button

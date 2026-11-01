@@ -77,7 +77,7 @@ const About = () => {
             <p className="text-muted-foreground leading-relaxed">
               {t(
                 "aboutPage.where1",
-                "Renofine är i öppen beta — gratis att använda fullt ut medan vi bygger. Vi är ett ungt bygge med hög leveranstakt: nya funktioner varje vecka, formade direkt av användarnas feedback."
+                "Renofine är i öppen beta och kostnadsfritt att använda fullt ut medan vi bygger. Vi är ett ungt bygge med hög leveranstakt: nya funktioner varje vecka, formade direkt av användarnas feedback."
               )}{" "}
               <button onClick={() => navigate("/changelog")} className="text-primary underline-offset-2 hover:underline inline-flex items-center gap-1">
                 {t("aboutPage.whereLink", "Se vad som är nytt")} <ArrowRight className="h-3.5 w-3.5" />

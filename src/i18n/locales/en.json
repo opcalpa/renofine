@@ -585,14 +585,14 @@
       "pricing": "Pricing",
       "homeowner": "Client view",
       "login": "Log in",
-      "cta": "Get started free"
+      "cta": "Try Renofine"
     },
     "hero": {
       "pill": "Meet Renaida, your AI colleague",
       "h1": "Describe the job. Get the whole project.",
       "body": "Renaida turns what you type or photograph into rooms, tasks and a budget. Quotes, tax deductions, timeline and client view included.",
       "bodyMobile": "Renaida turns what you type or photograph into rooms, tasks and a budget. Quotes, tax deductions and timeline included.",
-      "cta": "Get started free",
+      "cta": "Try Renofine",
       "ctaSecondary": "See an example"
     },
     "renaidaLive": {
@@ -602,7 +602,7 @@
       "placeholder": "Describe a job…",
       "send": "Send",
       "typing": "Renaida is typing…",
-      "cta": "Create my project free",
+      "cta": "Create my project",
       "restart": "↺ Show me something else",
       "fallback": "This is how it works for real: create a free account and I'll build your project with you. Try one of the suggestions in the meantime.",
       "labelRooms": "Rooms",
@@ -698,12 +698,12 @@
     },
     "pricing": {
       "pill": "Pricing",
-      "h2": "Free during beta.",
+      "h2": "Free while we build.",
       "sub": "We're still building. Everything is included, free and without a card for as long as the beta runs. When paid plans arrive, early users get a lower price.",
       "subMobile": "Everything included, no card.",
       "betaLabel": "Public beta",
       "betaDesc": "Everything included. No limits.",
-      "betaCta": "Create account free",
+      "betaCta": "Create account",
       "f1": "Unlimited clients",
       "f2": "Quote + invoice + tax deductions",
       "f3": "Timeline & purchasing",

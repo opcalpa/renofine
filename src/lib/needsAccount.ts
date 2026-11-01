@@ -11,7 +11,7 @@ export function explainNeedsAccount(): void {
     i18n.t('needsAccount.title', 'Exemplet går inte att ändra') as string,
     {
       id: 'needs-account',
-      description: i18n.t('needsAccount.body', 'Skapa ett gratis konto och gör samma sak i ett eget projekt.') as string,
+      description: i18n.t('needsAccount.body', 'Skapa ett kostnadsfritt konto och gör samma sak i ett eget projekt.') as string,
       action: {
         label: i18n.t('needsAccount.cta', 'Skapa konto') as string,
         onClick: () => window.location.assign('/auth?reason=account'),

@@ -32,7 +32,7 @@ export function FinalCTA({ onCta }: FinalCTAProps) {
           {t("landingV2.finalCta.h2", "Prova med nästa projekt.")}
         </h2>
         <p style={{ fontSize: 16, color: "var(--lp-fg-muted)", margin: "0 0 32px", lineHeight: 1.55 }}>
-          {t("landingV2.finalCta.body", "Gratis under hela betan, inget konto för att börja. Beskriv jobbet så står projektet där på en minut.")}
+          {t("landingV2.finalCta.body", "Kostnadsfritt så länge vi bygger, inget konto för att börja. Beskriv jobbet så står projektet där på en minut.")}
         </p>
         <div className="flex gap-2.5 justify-center">
           <button
@@ -47,7 +47,7 @@ export function FinalCTA({ onCta }: FinalCTAProps) {
               fontWeight: 500,
             }}
           >
-            {t("landingV2.hero.cta", "Kom igång gratis")}
+            {t("landingV2.hero.cta", "Prova Renofine")}
             <ArrowRight size={14} />
           </button>
           <a
@@ -86,7 +86,7 @@ export function FinalCTA({ onCta }: FinalCTAProps) {
           {t("landingV2.finalCta.h2", "Prova med nästa projekt.")}
         </h2>
         <p style={{ fontSize: 14, color: "var(--lp-fg-muted)", margin: "0 0 22px", lineHeight: 1.55 }}>
-          {t("landingV2.finalCta.bodyMobile", "Gratis under hela betan, inget konto för att börja.")}
+          {t("landingV2.finalCta.bodyMobile", "Kostnadsfritt så länge vi bygger. Inget konto för att börja.")}
         </p>
         <div className="flex flex-col items-center gap-2.5">
           <button

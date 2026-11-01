@@ -320,7 +320,7 @@ const Auth = () => {
           </div>
         ) : searchParams.get("reason") === "account" ? (
           <div className="mb-4 rounded-lg border border-primary/20 bg-primary/10 p-3 text-center text-sm text-primary" data-testid="auth-account-reason">
-            {t('auth.accountReason', 'Det du öppnade sparas i ett konto. Logga in, eller skapa ett gratis konto, så kommer du vidare.')}{' '}
+            {t('auth.accountReason', 'Det du öppnade sparas i ett konto. Logga in, eller skapa ett kostnadsfritt konto, så kommer du vidare.')}{' '}
             <button type="button" onClick={() => navigate(-1)} className="underline">
               {t('auth.backToExample', 'Tillbaka')}
             </button>

@@ -393,19 +393,19 @@
   },
   "guest": {
     "loginToActivate": "Logga in för att aktivera ditt projekt",
-    "loginToActivateDesc": "Skapa ett gratis konto för att aktivera ditt projekt och börja samarbeta med ditt team.",
+    "loginToActivateDesc": "Skapa ett kostnadsfritt konto för att aktivera ditt projekt och börja samarbeta med ditt team.",
     "loginToShare": "Logga in för att dela din renoveringsplan",
-    "loginToShareDesc": "Skapa ett gratis konto för att skicka din renoveringsplan till hantverkare och få offerter.",
+    "loginToShareDesc": "Skapa ett kostnadsfritt konto för att skicka din renoveringsplan till hantverkare och få offerter.",
     "loginToSaveQuote": "Logga in för att spara din offert",
-    "loginToSaveQuoteDesc": "Skapa ett gratis konto för att spara, skicka och följa upp dina offerter.",
+    "loginToSaveQuoteDesc": "Skapa ett kostnadsfritt konto för att spara, skicka och följa upp dina offerter.",
     "loginToSave": "Logga in för att spara ditt projekt",
-    "loginToSaveDesc": "Skapa ett gratis konto för att spara ditt projekt och komma åt det från vilken enhet som helst.",
-    "createAccount": "Skapa gratis konto",
+    "loginToSaveDesc": "Skapa ett kostnadsfritt konto för att spara ditt projekt och komma åt det från vilken enhet som helst.",
+    "createAccount": "Skapa konto",
     "signIn": "Jag har redan ett konto",
     "dataKept": "Din planeringsdata sparas till ditt konto.",
     "autoMigrated": "Ditt projekt följde med!",
     "autoMigratedDescription": "Allt du skapade som gäst är nu sparat på ditt konto.",
-    "signUpNudge": "Skapa ett gratis konto, så når du projektet från alla enheter och kan bjuda in hantverkare.",
+    "signUpNudge": "Skapa ett kostnadsfritt konto, så når du projektet från alla enheter och kan bjuda in hantverkare.",
     "signUpLink": "Skapa konto",
     "banner": "Ditt projekt sparas i den här webbläsaren. Skapa ett konto för att nå det överallt.",
     "bannerAction": "Logga in",
@@ -450,7 +450,7 @@
     "totalEstimate": "Total kostnadsuppskattning",
     "disclaimer": "Baserat på genomsnittliga marknadspriser. Verklig kostnad beror på din hantverkare.",
     "laborOnlyDisclaimer": "Enbart arbete. Materialkostnad beror på ditt materialval.",
-    "signUpHint": "Skapa ett gratis konto för att spara uppskattningar, jämföra offerter och följa din renovering.",
+    "signUpHint": "Skapa ett kostnadsfritt konto för att spara uppskattningar, jämföra offerter och följa din renovering.",
     "viewEstimate": "Visa uppskattning",
     "editHint": "Klicka på gröna värden för att justera",
     "tipProductivity": "Hur många m² en hantverkare normalt hinner per timme för denna typ av arbete",
@@ -492,7 +492,7 @@
     },
     "signUp": {
       "title": "Spara ditt arbete",
-      "description": "Allt du lägger till sparas i den här webbläsaren. Skapa ett gratis konto för att spara permanent, få kostnadsuppskattningar och bjuda in samarbetspartners."
+      "description": "Allt du lägger till sparas i den här webbläsaren. Skapa ett kostnadsfritt konto för att spara permanent, få kostnadsuppskattningar och bjuda in samarbetspartners."
     },
     "finish": "Sätt igång!"
   },
@@ -558,8 +558,8 @@
     "co3Title": "Hantera ditt team",
     "co3Desc": "Tilldela arbeten till underentreprenörer och följ deras framsteg i realtid.",
     "ctaTitle": "Redo att starta din renovering?",
-    "ctaDescription": "Skapa ett gratis konto och börja organisera ditt projekt idag",
-    "createAccount": "Skapa gratis konto",
+    "ctaDescription": "Skapa ett kostnadsfritt konto och börja organisera ditt projekt idag",
+    "createAccount": "Skapa konto",
     "footer": "Byggt med omsorg för hemägare.",
     "demoProject": "Se demo",
     "featuresTitle": "Kraftfulla verktyg för din renovering",
@@ -585,14 +585,14 @@
       "pricing": "Priser",
       "homeowner": "Kundvy",
       "login": "Logga in",
-      "cta": "Kom igång gratis"
+      "cta": "Prova Renofine"
     },
     "hero": {
       "pill": "Möt Renaida, din AI-kollega",
       "h1": "Beskriv jobbet. Få hela projektet.",
       "body": "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT, tidsplan och kundvy ingår.",
       "bodyMobile": "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT och tidsplan ingår.",
-      "cta": "Kom igång gratis",
+      "cta": "Prova Renofine",
       "ctaSecondary": "Titta på ett exempel"
     },
     "renaidaLive": {
@@ -602,9 +602,9 @@
       "placeholder": "Beskriv ett jobb…",
       "send": "Skicka",
       "typing": "Renaida skriver…",
-      "cta": "Skapa mitt projekt gratis",
+      "cta": "Skapa mitt projekt",
       "restart": "↺ Visa något annat",
-      "fallback": "Så här går det till på riktigt: skapa ett gratis konto så bygger jag ditt projekt med dig. Prova gärna ett av förslagen så länge.",
+      "fallback": "Så här går det till på riktigt: skapa ett konto så bygger jag ditt projekt med dig, det är kostnadsfritt. Prova gärna ett av förslagen så länge.",
       "labelRooms": "Rum",
       "labelTasks": "Arbeten",
       "labelBudget": "Budget (riktlinje, inkl. moms)",
@@ -698,12 +698,12 @@
     },
     "pricing": {
       "pill": "Pris",
-      "h2": "Gratis under beta.",
-      "sub": "Vi bygger fortfarande. Allt ingår, gratis och utan kort så länge betan pågår. När betalplanerna kommer får du som var med tidigt ett lägre pris.",
+      "h2": "Kostnadsfritt så länge vi bygger.",
+      "sub": "Du får hela verktyget, vi får veta vad som funkar. Inget kort. När betalplanerna kommer får du som var med tidigt ett lägre pris.",
       "subMobile": "Allt ingår, utan kort.",
       "betaLabel": "Publik beta",
       "betaDesc": "Allt inkluderat. Inga begränsningar.",
-      "betaCta": "Skapa konto gratis",
+      "betaCta": "Skapa konto",
       "f1": "Obegränsat antal kunder",
       "f2": "Offert + faktura + ROT",
       "f3": "Tidsplan & inköp",
@@ -729,8 +729,8 @@
     },
     "finalCta": {
       "h2": "Prova med nästa projekt.",
-      "body": "Gratis under hela betan, inget konto för att börja. Beskriv jobbet så står projektet där på en minut.",
-      "bodyMobile": "Gratis under hela betan, inget konto för att börja.",
+      "body": "Kostnadsfritt så länge vi bygger, inget konto för att börja. Beskriv jobbet så står projektet där på en minut.",
+      "bodyMobile": "Kostnadsfritt så länge vi bygger. Inget konto för att börja.",
       "demo": "Boka 15 min demo",
       "ctaMobile": "Kom igång"
     },
@@ -837,7 +837,7 @@
     "linkSent": "Länken i mejlet till {{email}} loggar in dig, utan lösenord.",
     "linkFailedTitle": "Ingen länk skickad",
     "linkFailed": "Adressen har inget konto än. Skapa ett under fliken Skapa konto.",
-    "accountReason": "Det du öppnade sparas i ett konto. Logga in, eller skapa ett gratis konto, så kommer du vidare.",
+    "accountReason": "Det du öppnade sparas i ett konto. Logga in, eller skapa ett kostnadsfritt konto, så kommer du vidare.",
     "backToExample": "Tillbaka"
   },
   "projects": {
@@ -9154,7 +9154,7 @@
     "story1": "Jag startade Renofine efter min egen renovering: kvitton i mejlen, budgeten i Excel, offerten som PDF och besluten i sms-trådar. Verktygen för branschen var byggda för kontoret — inte för den som står i dammet.",
     "story2": "Så jag byggde det jag själv ville ha: fota kvittot så bokförs det, beskriv jobbet så finns projektet, och kunden ser hur bygget går utan att ringa. Jag bygger i snabb takt tillsammans med de byggare och hemägare som använder verktyget — deras vardag styr vad som byggs härnäst.",
     "whereKicker": "Var vi är",
-    "where1": "Renofine är i öppen beta — gratis att använda fullt ut medan vi bygger. Vi är ett ungt bygge med hög leveranstakt: nya funktioner varje vecka, formade direkt av användarnas feedback.",
+    "where1": "Renofine är i öppen beta och kostnadsfritt att använda fullt ut medan vi bygger. Vi är ett ungt bygge med hög leveranstakt: nya funktioner varje vecka, formade direkt av användarnas feedback.",
     "whereLink": "Se vad som är nytt",
     "contactKicker": "Kontakt",
     "contactText": "Frågor, feedback eller samarbete? Hör av dig direkt — det är jag som svarar.",
@@ -11325,7 +11325,7 @@
   },
   "needsAccount": {
     "title": "Exemplet går inte att ändra",
-    "body": "Skapa ett gratis konto och gör samma sak i ett eget projekt.",
+    "body": "Skapa ett kostnadsfritt konto och gör samma sak i ett eget projekt.",
     "cta": "Skapa konto"
   },
   "approvals": {
