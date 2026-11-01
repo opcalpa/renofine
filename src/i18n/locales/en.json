@@ -10235,7 +10235,6 @@
     "wallColor": "Wall colour in the room",
     "rename": "Rename",
     "name": "Name it",
-    "allDetails": "All room details",
     "zone": {
       "what": "A zone is a part of the room with its own floor, such as tiles by the front door.",
       "whatMatching": "New floor goes in here and should look like the rest of the room, where a wall comes out or damage is repaired.",
@@ -10267,7 +10266,8 @@
     "colour": "Floor colour",
     "renameHint": "Click to rename",
     "namePlaceholder": "Room name",
-    "renameSaveError": "The name changed on the drawing but not in the room list"
+    "renameSaveError": "The name changed on the drawing but not in the room list",
+    "roomPage": "Room page"
   },
   "multiDetails": {
     "mixed": "mixed",

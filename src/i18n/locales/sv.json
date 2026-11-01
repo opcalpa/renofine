@@ -10235,7 +10235,6 @@
     "wallColor": "Väggfärg i rummet",
     "rename": "Byt namn",
     "name": "Namnge",
-    "allDetails": "Alla rumsdetaljer",
     "zone": {
       "what": "En zon är en del av rummet med ett eget golv, till exempel klinker vid ytterdörren.",
       "whatMatching": "Här läggs nytt golv som ska se ut som resten av rummet, där en vägg tas bort eller en skada lagas.",
@@ -10267,7 +10266,8 @@
     "colour": "Golvets färg",
     "renameHint": "Klicka för att byta namn",
     "namePlaceholder": "Rummets namn",
-    "renameSaveError": "Namnet ändrades på ritningen men inte i rumslistan"
+    "renameSaveError": "Namnet ändrades på ritningen men inte i rumslistan",
+    "roomPage": "Rummets sida"
   },
   "multiDetails": {
     "mixed": "blandat",

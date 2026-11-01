@@ -84,8 +84,6 @@ interface EditorUiState {
   saveState: SaveState;
   /** Room shape awaiting the naming dialog (dblclick or new auto-room). */
   namingShapeId: string | null;
-  /** rooms-table id whose details panel should open (dblclick on a linked room). */
-  roomDetailsRoomId: string | null;
   /** Object whose details panel is open (dblclick in plan, wall view or 3D). */
   objectDetailsId: string | null;
   /** "Koppla lampor": the switch whose lights a click on the plan adds or removes. */
@@ -193,7 +191,6 @@ interface EditorUiState {
   markDirty: (urgent?: boolean) => void;
   setSaveState: (state: SaveState) => void;
   setNamingShapeId: (id: string | null) => void;
-  setRoomDetailsRoomId: (id: string | null) => void;
   setObjectDetailsId: (id: string | null) => void;
   setLinkingSwitchId: (id: string | null) => void;
   setLinkingLightId: (id: string | null) => void;
@@ -262,7 +259,6 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   dirtyUrgent: false,
   saveState: 'saved',
   namingShapeId: null,
-  roomDetailsRoomId: null,
   objectDetailsId: null,
   linkingSwitchId: null,
   linkingLightId: null,
@@ -316,7 +312,6 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     set((s) => ({ dirtyCounter: s.dirtyCounter + 1, dirtyUrgent: urgent })),
   setSaveState: (saveState) => set({ saveState }),
   setNamingShapeId: (id) => set({ namingShapeId: id }),
-  setRoomDetailsRoomId: (id) => set({ roomDetailsRoomId: id }),
   // One details panel at a time: opening one closes the others.
   setObjectDetailsId: (id) =>
     set((s) => (id ? { objectDetailsId: id, wallDetailsId: null, roomPanelId: null, openingDetailsId: null, worktopDetailsIds: null, linkingSwitchId: s.linkingSwitchId === id ? id : null, linkingLightId: s.linkingLightId === id ? id : null } : { objectDetailsId: null, wallDetailsId: s.wallDetailsId, linkingSwitchId: null, linkingLightId: null })),

@@ -13,7 +13,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { BelongsToRow } from './BelongsToRow';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ListChecks, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { Json } from '@/integrations/supabase/types';
@@ -54,6 +55,8 @@ interface RoomFloorPanelProps {
 
 export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
   const id = useEditorUiStore((s) => s.roomPanelId);
   const zoneId = useEditorUiStore((s) => s.roomPanelZoneId);
   const shapes = useFloorMapStore((s) => s.shapes);
@@ -591,16 +594,17 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
             {room.roomId && (
               <button
                 type="button"
-                data-testid="room-floor-all-details"
+                data-testid="room-floor-room-page"
                 onClick={() => {
-                  // On a phone this panel covers the screen, so it steps aside for the room's details.
-                  if (window.innerWidth < 768) useEditorUiStore.getState().setRoomPanelId(null);
-                  useEditorUiStore.getState().setRoomDetailsRoomId(room.roomId!);
+                  // One place for the room's details (avskalningen 31 okt): its page in Rumsbeskrivning,
+                  // not a dialog in the planner with a ceiling height of its own.
+                  useEditorUiStore.getState().setRoomPanelId(null);
+                  navigate(`${location.pathname}?tab=spaceplanner&subtab=rooms&room=${room.roomId}`);
                 }}
-                className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md border text-sm text-gray-700 hover:bg-gray-50"
+                className="flex h-9 flex-1 items-center justify-center gap-1 rounded-md border text-sm text-gray-700 hover:bg-gray-50"
               >
-                <ListChecks className="h-4 w-4" />
-                {t('floorDetails.allDetails', 'Alla rumsdetaljer')}
+                {t('floorDetails.roomPage', 'Rummets sida')}
+                <ChevronRight className="h-4 w-4" />
               </button>
             )}
           </>

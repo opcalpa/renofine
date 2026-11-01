@@ -11,7 +11,6 @@ import { PanelReadOnlyProvider } from "./details/panelParts";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { supabase } from "@/integrations/supabase/client";
 import { RoomElevationView } from "./RoomElevationView";
-import { RoomDetailDialog } from "./RoomDetailDialog";
 import { RoomShapeDeletionDialog } from "./RoomShapeDeletionDialog";
 import { RoomPickerDialog } from "./RoomPickerDialog";
 import { SpacePlannerTopBar } from "./SpacePlannerTopBar";
@@ -67,8 +66,6 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
   const onboarding = useOnboarding();
 
   const [isSaving, setIsSaving] = useState(false);
-  const [selectedRoom, setSelectedRoom] = useState<any>(null);
-  const [roomDialogOpen, setRoomDialogOpen] = useState(false);
 
   // Room-based elevation view state
   const [elevationRoom, setElevationRoom] = useState<FloorMapShape | null>(null);
@@ -235,35 +232,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
     setIsSaving(false);
   };
 
-  // v2 editor: double-clicking a linked room on the canvas requests the
-  // room-details panel (same Sheet as the rooms list) via the editor ui store.
-  const roomDetailsRoomId = useEditorUiStore((s) => s.roomDetailsRoomId);
-  useEffect(() => {
-    if (!roomDetailsRoomId) return;
-    let cancelled = false;
-    (async () => {
-      const { data, error } = await supabase
-        .from("rooms")
-        .select("*")
-        .eq("id", roomDetailsRoomId)
-        .maybeSingle();
-      useEditorUiStore.getState().setRoomDetailsRoomId(null);
-      if (cancelled) return;
-      if (error || !data) {
-        toast.error(t("floormap.roomDetailsLoadFailed", "Kunde inte hämta rumsdetaljerna"));
-        return;
-      }
-      setSelectedRoom(data);
-      setRoomDialogOpen(true);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [roomDetailsRoomId, t]);
-
   const handleRoomUpdated = () => {
-    // Refresh rooms list
-    setSelectedRoom(null);
     // Increment trigger to notify canvas of room updates
     setRoomUpdateTrigger(prev => prev + 1);
   };
@@ -414,15 +383,6 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
       <DrawingSheetDialog projectId={projectId} projectName={projectName} />
       {!viewOnly && <SaveTemplateHost />}
 
-      {/* Room Detail Dialog */}
-      <RoomDetailDialog
-        room={selectedRoom}
-        projectId={projectId}
-        open={roomDialogOpen}
-        onOpenChange={setRoomDialogOpen}
-        onRoomUpdated={handleRoomUpdated}
-        onPlaceItemOnPlan={(args) => useFloorMapStore.getState().setPendingItemPlacement(args)}
-      />
 
       {/* Room-linked canvas delete → 3-choice intent dialog (drawing+room / drawing only / cancel).
           Covers both editors; both v1 store deletes and the v2 shape.delete command defer here. */}
