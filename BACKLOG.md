@@ -38,6 +38,20 @@ instruktion/länk sparas när panelen stängs av ett klick, dolt underlag fånga
 Nästa: blind granskning av markeringsraden, sedan kort 2 (Visa ▾ = Visa + Visning).
 
 ---
+id: project-open-empty-page-2026-11-01
+status: todo
+priority: P2
+tags: [onboarding, ux, blind-granskning, laddning]
+created: 2026-11-01
+---
+## "Öppna projektet" ger 4 sekunder tom sida
+
+Blind designer 31 okt: efter Renaida gav "Öppna projektet" en tom sida i ~4 s innan projektet syntes. Det är ett
+laddningstillstånd som saknas (projektsidan väntar på rum/arbeten utan att visa något). Visa projektets namn och
+flikarna direkt och låt innehållet fylla på; mät var sekunderna går (PostHog/nätverk) före fix. Underlag:
+`blind-designer/rapport.md` steg 16. Avgjort som eget kort i `docs/beslut-fable-2026-11-01.md` § 1.
+
+---
 id: selection-row-blind-review-2026-11-01
 status: todo
 priority: P2
@@ -58,6 +72,13 @@ Rättat direkt: Spegla borta ur väggens ⋯ (Rotera står kvar: att vrida en v�
    efter höjden 1 900; Rivs-status visas olika i högerklick (✓ Befintligt), Väggdetaljer ("inte valt") och ⋯ (inget).
 4. Mindre: Esc i ⋯-fält tar bort markeringen (på objekt), ⋯ täcker det markerade, högerklickets rubrik "Vägg i Hall"
    mot raden "mot Kök", "Hela planen i fel skala?" mitt i väggmenyn.
+
+**BESLUT 1 nov (omdömesmodellen, `docs/beslut-fable-2026-11-01.md` § 2–3):** (a) Tjocklek, Höjd och Väggtyp får
+Rivs/Nytt-delningen: klick (Väggtyp-rad) frågar "Bara biten mot Kök (väggen delas) / Hela väggen"; skriven siffra läggs
+på hela väggen och toasten säger "Hela väggen är 70 mm nu, mot Kök, Hall och Badrum" med "Bara mot Kök" + Ångra.
+Återanvänd `wallParts` + `applyPhaseToPart`. (b) Raden och högerklickets rubrik säger alla rum väggen gränsar till;
+Väggtyp bockar gällande rad; "Markera hela kedjan" visar en grå förklaring när den saknas och finns även i Markera ▸.
+Ordning: (b) först, sedan (a). Spegling av lådskåp och "Utförande 1 850" efter 1 900: egna småkort, objektpanelen.
 
 ---
 id: planner-pdf-export-dimensions-2026-10-31
@@ -129,6 +150,13 @@ råkade klicka på texten), och den fyllda knappen efteråt var "Direkt till off
 innan ritverktyget öppnats. "Öppna projektet" gav 4 s tom sida. Förslag: "Nytt projekt" med namnfält som primär väg,
 "Låt Renaida fylla i" som val; efter skapandet är "Öppna projektet" primär och offerten ett val. Carls beslut: Renaida
 är flödets hjärta i dag. Underlag: `blind-designer/rapport.md` steg 03–16, `blind-nyborjare/rapport.md` steg 2–10.
+
+**BESLUT 1 nov (omdömesmodellen, `docs/beslut-fable-2026-11-01.md` § 1):** Renaida förblir den enda primära vägen;
+inget namnfält som ingång, ingen tredje väg. Tre saker byggs: (1) namnet står som rubrik från första svaret, prefyllt
+"Kök · Odengatan 45" (aldrig "Renoveringsprojekt"), med synlig penna; (2) "Skapa projektet nu, fyll i resten senare"
+under chipsen efter beskrivningen/typfrågan, hoppar till granskningen; (3) efter skapandet är "Öppna projektet" den
+fyllda knappen, "Förbered offerten till {{kund}}" avslaget val bara med namngiven kund, "Granska kalkylen" bort.
+Den tomma sidan i 4 s är eget kort: `project-open-empty-page-2026-11-01`.
 
 ---
 id: fraga-projektdokumenten-rag-2026-10-30
