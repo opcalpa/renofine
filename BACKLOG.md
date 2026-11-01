@@ -74,10 +74,12 @@ markerad vägg (finns), aldrig i stället för rumsmåtten.
 
 ---
 id: planner-picture-import-no-names-2026-10-31
-status: todo
+status: done
 priority: P1
 tags: [import, bild, pelare-smart, blind-granskning]
 created: 2026-10-31
+
+**KLART 1 nov (arbetshästen):** en bild utan rumsnamn läses ändå: rummen hittas av väggarna (`namelessSeeds.ts`: väggarna tjockas tills dörr- och fönsterglappen sluts, varje sluten yta innanför papperskanten blir ett frö) och heter Rum 1, Rum 2 … ; förslaget säger "Bilden har inga rumsnamn, men väggarna sluter 3 rum … dubbelklicka på ett rum efteråt". Går planen ändå inte att läsa ger rutan en väg: primärknappen "Sätt skalan och rita av" (kalibreringsverktyget på bilden), texten utan tankstreck och utan det obefintliga "Läs väggar ur PDF". e2e: mäklarbilden med tomma namn (det modellen svarade i granskningen) ger Rum 1–3 utan att AI-avritaren anropas; avvisningen klickar den enda primärknappen. Inte gjort: frågepanelen för rumsnamn (dubbelklick räcker tills vidare).
 ---
 ## Bildimporten tar stopp på en mäklarbild utan rumsnamn
 

@@ -3331,11 +3331,12 @@
       "stageRooms": "rooms",
       "stageWalls": "walls",
       "stageDetails": "doors and fixtures",
-      "couldNotRead": "I couldn't read the plan — try a sharper image, or 'Read walls from PDF' if it is a vector PDF",
+      "couldNotRead": "I could not read the plan in the picture. Set the scale on a wall you know the length of, then trace it with the wall tool on top of the picture.",
       "scaleGuessed": "The measurements are guesses (≈) — the drawing has no scale. Enter one length you know and everything rescales.",
       "setScale": "Enter a measurement",
       "setScaleHint": "Click the start and end of a wall whose length you know, then type the length.",
-      "keepGuess": "Keep the guess"
+      "keepGuess": "Keep the guess",
+      "scaleAndDraw": "Set the scale and trace"
     },
     "traceLayer": "Trace the layer (step by step)",
     "readWallsFromPdf": "Read walls from PDF",
@@ -3739,7 +3740,8 @@
       "doorCount_one": "{{count}} door",
       "doorCount_other": "{{count}} doors",
       "windowCount_one": "{{count}} window",
-      "windowCount_other": "{{count}} windows"
+      "windowCount_other": "{{count}} windows",
+      "foundNameless": "The picture names no rooms, but its walls close {{count}} rooms. They are called Room 1, Room 2 and so on until you name them: double-click a room afterwards."
     },
     "fileDrop": {
       "notDrawings": "{{count}} files are not drawings or pictures and were not added. Drop them on another tab in the project to keep them in Files.",

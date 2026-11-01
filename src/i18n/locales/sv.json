@@ -2686,11 +2686,12 @@
       "stageRooms": "rum",
       "stageWalls": "väggar",
       "stageDetails": "dörrar och fast inredning",
-      "couldNotRead": "Jag kunde inte läsa planen — prova en skarpare bild eller 'Läs väggar ur PDF' om det är en vektor-PDF",
+      "couldNotRead": "Jag kunde inte läsa planen på bilden. Sätt skalan på en vägg du vet längden på, så ritar du av den med väggverktyget ovanpå bilden.",
       "scaleGuessed": "Måtten är gissade (≈) — ritningen har ingen skala. Ange ett mått du känner till så skalas allt om.",
       "setScale": "Ange ett mått",
       "setScaleHint": "Klicka i början och slutet av en vägg du vet längden på, och skriv in måttet.",
-      "keepGuess": "Behåll gissningen"
+      "keepGuess": "Behåll gissningen",
+      "scaleAndDraw": "Sätt skalan och rita av"
     },
     "traceLayer": "Rita av lagret (stegvis)",
     "readWallsFromPdf": "Läs väggar ur PDF",
@@ -3094,7 +3095,8 @@
       "doorCount_one": "{{count}} dörr",
       "doorCount_other": "{{count}} dörrar",
       "windowCount_one": "{{count}} fönster",
-      "windowCount_other": "{{count}} fönster"
+      "windowCount_other": "{{count}} fönster",
+      "foundNameless": "Bilden har inga rumsnamn, men väggarna sluter {{count}} rum. De heter Rum 1, Rum 2 och så vidare tills du döper dem: dubbelklicka på ett rum efteråt."
     },
     "fileDrop": {
       "notDrawings": "{{count}} filer är inte ritningar eller bilder och lades inte in. Släpp dem på en annan flik i projektet, så sparas de i Filer.",

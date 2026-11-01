@@ -196,7 +196,9 @@ export function PictureSuggestion({ name, storeUnderlay, viewCenter, roomFallbac
   return (
     <div className="space-y-3 rounded-md border bg-muted/30 p-3" data-testid="picture-suggestion">
       <p className="text-sm">
-        {t('floormap.pictureImport.found', 'Som bild hittar jag {{count}} rum: {{names}}.', {
+        {found.nameless ? t('floormap.pictureImport.foundNameless', 'Bilden har inga rumsnamn, men väggarna sluter {{count}} rum. De heter Rum 1, Rum 2 och så vidare tills du döper dem: dubbelklicka på ett rum efteråt.', {
+          count: found.candidate.result.rooms.length,
+        }) : t('floormap.pictureImport.found', 'Som bild hittar jag {{count}} rum: {{names}}.', {
           count: found.candidate.result.rooms.length,
           names:
             found.names.join(', ') +

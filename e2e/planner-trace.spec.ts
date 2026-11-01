@@ -234,6 +234,12 @@ test.describe('Rita av lagret stegvis', () => {
     // Inget "Lägg in dem?" att trycka på, och ingenting har smugit in.
     await expect(page.getByTestId('trace-apply')).toBeHidden();
     expect(await totalShapes(page)).toBe(before);
+    // The way on (blind nybörjare 31 okt: only Stäng): the one primary button starts setting the scale.
+    const primary = page.getByTestId('trace-rejected').locator('button.bg-primary');
+    await expect(primary).toHaveCount(1);
+    await primary.click();
+    await expect(page.getByTestId('trace-rejected')).toBeHidden();
+    await expect.poll(() => page.evaluate(() => (window.__rfEditorDebug as unknown as { getTool: () => string }).getTool())).toBe('calibrate');
   });
 
   test('"Ange ett mått" skalar om hela avritningen, och ett Cmd+Z tar tillbaka det', async ({

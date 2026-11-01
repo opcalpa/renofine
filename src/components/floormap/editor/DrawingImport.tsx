@@ -306,11 +306,12 @@ const LayerNextSteps = ({ layer, original, onClose, viewCenter }: { layer: Floor
     const picture = await (async () => {
       // The file as given when there is one: a layer kept only in the browser is a JPEG copy, and its
       // blur takes the window's glass lines with it (Killinge in the demo: the living room ran out).
-      if (original.current) return readImageAsPicture(original.current, layer.name ?? '');
+      const numbered = (n: number) => t('floormap.vectorImport.roomFallback', 'Rum {{n}}', { n });
+      if (original.current) return readImageAsPicture(original.current, layer.name ?? '', numbered);
       if (!layer.imageUrl) return null;
       const signed = await getFileUrl(layer.imageUrl);
       if (!signed) return null;
-      return readImageAsPicture(await (await fetch(signed)).blob(), layer.name ?? '');
+      return readImageAsPicture(await (await fetch(signed)).blob(), layer.name ?? '', numbered);
     })().catch((error) => {
       console.error('Reading the picture failed:', error);
       return 'failed' as const;

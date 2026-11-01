@@ -13,6 +13,7 @@ import type { ScaleCandidate } from '@/lib/vectorPlan/scale';
 import { scalesFromText } from '@/lib/vectorPlan/scaleText';
 import { readPicturePlan, seedsFromTexts, totalM2FromTexts, type PicturePlan, type PictureSeed, type ScaleSource } from '@/lib/rasterPlan/picturePlan';
 import { readNamesOnPicture, readOpeningsOnPicture } from '@/lib/vectorPlan/readNamesWithAI';
+import { seedsWithoutNames } from '@/lib/rasterPlan/namelessSeeds';
 import { toPlanWalls } from '@/lib/vectorPlan/planWalls';
 import { chooseDoors, reachedRooms, snapOpenings, splitDoorways, type OpeningBox } from '@/lib/rasterPlan/snapOpenings';
 import { roomTypeFromName } from '../utils/roomType';
@@ -63,6 +64,8 @@ export interface PictureCandidate {
    * none, so its scale is guessed). Same names, no new model call; null when no home is read then.
    */
   withTotalM2?: (m2: number) => PictureCandidate | null;
+  /** The picture names no room: the rooms were found by their walls and are called Rum 1, Rum 2 … */
+  nameless?: boolean;
 }
 
 interface Decoded {
@@ -133,13 +136,20 @@ const PICTURE_MAX_SIDE = 1400;
  * of the picture here. In the picture's pixels (`sheet`), so the picture itself is the underlay.
  * Null when it names fewer than two rooms or the rooms grown are no home's.
  */
-export async function readImageAsPicture(file: Blob, fileName: string): Promise<PictureCandidate | null> {
+export async function readImageAsPicture(file: Blob, fileName: string, roomName: (n: number) => string): Promise<PictureCandidate | null> {
   const img = await decode(file, PICTURE_MAX_SIDE);
   if (!img) return null;
   // Names and openings asked side by side, so the wait is one reading, not two.
-  const [labels, asked] = await Promise.all([namesOf(img), openingsOf(img)]);
-  if (!labels) return null;
-  const seeds = seedsFromTexts(labels, img.width, img.height, { listed: true });
+  const [named, asked] = await Promise.all([namesOf(img), openingsOf(img)]);
+  if (!named) return null;
+  let labels = named;
+  let seeds = seedsFromTexts(labels, img.width, img.height, { listed: true });
+  // No names on the picture: the rooms its walls close (blind nybörjare 31 okt), named Rum 1, Rum 2 …
+  const nameless = seeds.length < 2;
+  if (nameless) {
+    seeds = seedsWithoutNames(img, roomName);
+    labels = [...labels, ...seeds.map((s) => ({ text: s.name, x: s.x, y: s.y }))];
+  }
   if (seeds.length < 2) return null;
   // A broker's picture draws its chimney as a black block in the walls: the library's chimney there.
   const gray = toGray(img);
@@ -155,7 +165,7 @@ export async function readImageAsPicture(file: Blob, fileName: string): Promise<
       // A black block in a kitchen is the hob, not a chimney (Treor's stove).
       solidFixtures(blocks.map((b) => ({ x0: b.x0 * k, y0: b.y0 * k, x1: (b.x1 + 1) * k, y1: (b.y1 + 1) * k, tone: b.tone })), rooms, (room) => roomTypeFromName(rooms[room]?.name) === 'kitchen'),
     asked, true, labels.filter((l) => isFixtureCode(l.text)));
-    return found && { ...found, withTotalM2: (m2: number) => read(m2) };
+    return found && { ...found, withTotalM2: (m2: number) => read(m2), ...(nameless ? { nameless } : {}) };
   };
   return read(totalM2FromTexts([...labels.map((l) => l.text), fileName]));
 }

@@ -134,6 +134,13 @@ export const TraceLayerPanel = () => {
 
   if (!traceLayerId || !layer) return null;
 
+  /** The way on when the picture cannot be read: its scale first, then the wall tool over it. */
+  const drawItYourself = () => {
+    useFloorMapStore.getState().setSelectedShapeIds([layer.id]);
+    useFloorMapStore.getState().setActiveTool('calibrate');
+    close();
+  };
+
   const startSetScale = () => {
     setSettingScale(true);
     useFloorMapStore.getState().setActiveTool('calibrate');
@@ -228,12 +235,17 @@ export const TraceLayerPanel = () => {
             <p className="text-sm">
               {t(
                 'floormap.trace.couldNotRead',
-                "Jag kunde inte läsa planen — prova en skarpare bild eller 'Läs väggar ur PDF' om det är en vektor-PDF"
+                'Jag kunde inte läsa planen på bilden. Sätt skalan på en vägg du vet längden på, så ritar du av den med väggverktyget ovanpå bilden.'
               )}
             </p>
-            <Button size="sm" variant="outline" onClick={close}>
-              {t('common.close', 'Stäng')}
-            </Button>
+            <div className="flex gap-2">
+              <Button size="sm" onClick={drawItYourself} data-testid="trace-rejected-scale">
+                {t('floormap.trace.scaleAndDraw', 'Sätt skalan och rita av')}
+              </Button>
+              <Button size="sm" variant="outline" onClick={close}>
+                {t('common.close', 'Stäng')}
+              </Button>
+            </div>
           </div>
         ) : done && stillGuessed ? (
           <div className="space-y-2" data-testid="trace-needs-scale">

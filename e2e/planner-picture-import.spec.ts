@@ -199,3 +199,32 @@ test('Treors öppna spis, ritad ihålig, blir en murstock i vardagsrummet (inred
   await expect.poll(objectIds, { timeout: 15000 }).toContain('structure_chimney');
   if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/treor-murstock.png` });
 });
+
+test('en mäklarbild utan rumsnamn: väggarna ger rummen, Rum 1–3, och den gröna knappen lägger in dem (blind nybörjare 31 okt)', async ({ page }) => {
+  // What the name reader answered in the blind review: 200, no names (the picture writes none).
+  await page.route('**/storage/v1/object/project-files/**', (route) =>
+    route.request().method() === 'GET' ? route.continue() : route.fulfill({ status: 403, body: '{"error":"e2e: not stored"}' })
+  );
+  await page.route('**/functions/v1/read-plan-names', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ names: [] }) }));
+  let traced = false;
+  await page.route('**/functions/v1/process-floorplan', (route) => ((traced = true), route.abort()));
+
+  await openDemoPlanner(page, { blank: true });
+  await clearPlan(page);
+  await page.getByTestId('tool-import-drawing').click();
+  await page.getByTestId('underlay-picker-file').setInputFiles(PICTURE);
+  const steps = page.getByTestId('layer-next-steps');
+  await expect(steps).toBeVisible({ timeout: 20000 });
+  await steps.locator('button.bg-primary').click();
+
+  const suggestion = steps.getByTestId('picture-suggestion');
+  await expect(suggestion).toBeVisible({ timeout: 20000 });
+  await expect(suggestion).toContainText('inga rumsnamn');
+  await expect(suggestion).toContainText('3 rum');
+  if (process.env.RF_SHOTS) await steps.screenshot({ path: `${process.env.RF_SHOTS}/picture-nameless.png` });
+  await steps.locator('button.bg-primary').click();
+  await expect
+    .poll(() => page.evaluate(() => (window.__rfEditorDebug?.getShapes() ?? []).filter((s) => s.type === 'room').map((s) => s.name).sort()), { timeout: 15000 })
+    .toEqual(['Rum 1', 'Rum 2', 'Rum 3']);
+  expect(traced).toBe(false);
+});
