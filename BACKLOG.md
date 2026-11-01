@@ -91,6 +91,31 @@ flikarna direkt och låt innehållet fylla på; mät var sekunderna går (PostHo
 `blind-designer/rapport.md` steg 16. Avgjort som eget kort i `docs/beslut-fable-2026-11-01.md` § 1.
 
 ---
+id: onboarding-grade-2026-11-01
+status: todo
+priority: P1
+tags: [onboarding, ux, copy, avskalning, omdomesmodellen]
+created: 2026-11-01
+---
+## Onboardingen efter betyget 1 nov: en väg in, två rutor färre, en nästa sak
+
+Betyg (omdömesmodellen, `Design/Granskning/2026-11-01-onboarding/betyg.md`, kortlänk
+/Users/calpa/PA/l/onboarding-bilder/betyg.md): copy 6, UI 4, flödet 4. Hantverket håller; lagren gör det inte.
+Bygg i den här ordningen (arbetshästen), blind granskning efter 1 och 3:
+1. **En väg in.** Hjältens fält och chips och "Guida mig steg för steg" öppnar Nytt projekt-kortet med texten/chipet i
+   Vad-rutan; den äldre sexstegsguiden ("Berätta om din renovering") och tomlägets "Skapa ditt första projekt / Jag leder
+   en renovering" tas bort (kortet är vägen). Kvar: "Titta på ett exempel", "Börja rita, utan konto".
+2. **Två rutor bort.** "Välj ditt språk" visas bara när webbläsarens språk inte är ett av våra (annars finns det i menyn).
+   "Hur vill du börja?" tas bort: dess val finns i kortet (släppytan, chattlänken) och på landningen (exemplet).
+3. **Första projektet pekar på nästa sak.** Överst en rad "Nästa: mät köket" / "Rita köket" / "Lägg till det som
+   saknas" (en, utpekad). "Påbörja projekt" blir sekundär. Prisspannet märks ✦ Renaidas uppskattning, går att öppna
+   (formel + ingångar), och visas inte alls utan mått (ekonomiregeln). Sektionsrubrikerna "Arbeten" och "Rum" utan rad
+   under. Tankstreck bort ("Snickeri, Kök", "20 300 till 35 700 kr").
+4. **Copyn i betygets tabell** (tomläget, bannern "Skapa konto" i stället för "Logga in", ögonbrynet bort, kortets dubblett).
+5. **Telefonen:** knappen heter "Nytt projekt" även där.
+**Carls beslut:** ska "Kom igång gratis" skapa ett konto eller gästläge? (Gästen får inget foto med sig.)
+
+---
 id: new-project-card-blind-review-2026-11-01
 status: todo
 priority: P2
