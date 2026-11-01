@@ -194,3 +194,21 @@ test('Nytt projekt är ett kort: adress och vad i punkter, Skapa öppnar projekt
   });
   expect(names).toContain('Nytt kök, Odengatan 45');
 });
+
+test('ett foto i kortet får alltid ett svar, aldrig tystnad (blind granskning 1 nov)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // The reader is not reached here (no model in e2e): what matters is that the card says what happened.
+  await page.route('**/functions/v1/**', (route) =>
+    route.request().method() === 'OPTIONS'
+      ? route.fulfill({ status: 200, headers: CORS_HEADERS, body: 'ok' })
+      : route.fulfill({ status: 500, headers: CORS_HEADERS, body: '{"error":"e2e"}' })
+  );
+  await page.goto('/start');
+  await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
+  await page.getByText('Nytt projekt', { exact: true }).click();
+  const card = page.getByTestId('new-project-card');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), card.getByTestId('new-project-pick-files').click()]);
+  await chooser.setFiles('e2e/fixtures/maklarbild-tre-rum.png');
+  await expect(card.getByTestId('new-project-note')).toBeVisible({ timeout: 20000 });
+  await expect(card.getByTestId('new-project-note')).not.toBeEmpty();
+});

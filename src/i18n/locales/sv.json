@@ -8999,7 +8999,7 @@
       "purchasesCreated": "{{count}} inköp skapade från dina kvitton.",
       "floorplans": "{{count}} ritning(ar) — öppna dem i planritaren efter att projektet skapats.",
       "unreadable": "{{count}} filer kunde jag inte läsa.",
-      "nothing": "Hittade inget att lägga in — skriv, prata eller fota istället.",
+      "nothing": "Hittade inget att lägga in. Skriv eller prata i stället, i rutan Vad.",
       "failed": "Kunde inte läsa mappen",
       "filesArchived": "{{count}} filer sparade i Filer.",
       "progress": "Läser fil {{done}} av {{total}} …",
@@ -11358,6 +11358,7 @@
     "chat": "Hellre prata med Renaida, en fråga i taget",
     "reading": "Läser {{done}} av {{total}} filer…",
     "unnamed": "Nytt projekt",
-    "emptyPreview": "Släpp något eller skriv vad som ska göras, så dyker rum och arbeten upp här."
+    "emptyPreview": "Släpp något eller skriv vad som ska göras, så dyker rum och arbeten upp här.",
+    "whatWhen": "Renaida gör rum och arbeten av texten när du skapar projektet."
   }
 }

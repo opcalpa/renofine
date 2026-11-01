@@ -36,13 +36,15 @@ interface Props {
   progress?: string | null;
   /** What Renaida has understood so far (from the files): the receipt under the boxes. */
   understood: { rooms: string[]; tasks: string[] };
+  /** What Renaida said about the files just read ("Jag läste 1 fil …", "Hittade inget …"): never silence (blind review 1 nov). */
+  note?: string | null;
   onFiles: (files: File[]) => void;
   onDrop: (e: React.DragEvent) => void;
   onCreate: () => void;
   onChat: () => void;
 }
 
-export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, progress, understood, onFiles, onDrop, onCreate, onChat }: Props) {
+export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, progress, understood, note, onFiles, onDrop, onCreate, onChat }: Props) {
   const { t } = useTranslation();
   const [drag, setDrag] = useState(false);
   const [more, setMore] = useState(!!values.budget);
@@ -118,6 +120,12 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
         <input ref={camera} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={(e) => (picked(e.target.files), (e.target.value = ''))} />
       </div>
 
+      {note && !busy && (
+        <p className="flex items-start gap-2 rounded-md bg-muted/40 px-3 py-2 text-xs text-gray-700" data-testid="new-project-note">
+          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+          <span className="whitespace-pre-line">{note}</span>
+        </p>
+      )}
       {read && (
         <div className="rounded-md bg-muted/40 px-3 py-2 text-xs text-gray-700" data-testid="new-project-understood">
           <span className="font-medium">{t('newProject.understood', 'Renaida fick ut:')}</span>{' '}
@@ -147,6 +155,7 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
             disabled={busy}
             placeholder={t('newProject.whatPh', 'Med egna ord eller i punkter: nytt kök, flytta diskhon, måla väggarna')}
           />
+          <span className="block text-[11px] text-gray-500">{t('newProject.whatWhen', 'Renaida gör rum och arbeten av texten när du skapar projektet.')}</span>
         </label>
         {isContractor && (
           <label className="block space-y-1">

@@ -681,7 +681,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                   '{{count}} av filerna ser ut att höra till bostaden — köpehandlingar och liknande — inte till en renovering. Släpp mappen på "Till bostaden" i stället, så hamnar de på adressen.',
                   { count: outcome.propertyDocuments.length }
                 )
-              : t('renaidaFlow.folder.nothing', 'Hittade inget att lägga in — skriv, prata eller fota istället.'),
+              : t('renaidaFlow.folder.nothing', 'Hittade inget att lägga in. Skriv eller prata i stället, i rutan Vad.'),
             answerLabel: '',
           },
         ]);
@@ -1437,6 +1437,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                       : null
                   }
                   understood={{ rooms: draft.rooms.map((r) => r.name), tasks: draft.tasks.filter((tk) => !tk.excluded).map((tk) => taskTitle(tk, labelFor)) }}
+                  note={turns.length ? turns[turns.length - 1].message ?? null : null}
                   onFiles={(files) => void runFolderIngest(describeStep, files)}
                   onDrop={(e) => void onFolderDrop(describeStep, e)}
                   onCreate={() => void createFromCard()}

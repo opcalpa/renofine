@@ -8999,7 +8999,7 @@
       "purchasesCreated": "{{count}} purchase(s) created from your receipts.",
       "floorplans": "{{count}} drawing(s) — open them in the planner after the project is created.",
       "unreadable": "I couldn't read {{count}} file(s).",
-      "nothing": "I couldn't find anything to add — type, speak, or take a photo instead.",
+      "nothing": "Found nothing to add. Write or talk instead, in the What box.",
       "failed": "Couldn't read the folder",
       "filesArchived": "{{count}} files saved to Files.",
       "progress": "Reading file {{done}} of {{total}} …",
@@ -11358,6 +11358,7 @@
     "chat": "Rather talk to Renaida, one question at a time",
     "reading": "Reading {{done}} of {{total}} files…",
     "unnamed": "New project",
-    "emptyPreview": "Drop something or write what is to be done, and rooms and tasks show up here."
+    "emptyPreview": "Drop something or write what is to be done, and rooms and tasks show up here.",
+    "whatWhen": "Renaida makes rooms and tasks from the text when you create the project."
   }
 }
