@@ -495,7 +495,8 @@
       "title": "Save your work",
       "description": "Everything you add is kept in this browser. Create a free account to save permanently, get cost estimates, and invite collaborators."
     },
-    "finish": "Get started!"
+    "finish": "Get started!",
+    "close": "Close the tour"
   },
   "changelog": {
     "subtitle": "Latest updates in Renofine"
@@ -700,7 +701,7 @@
     "pricing": {
       "pill": "Pricing",
       "h2": "Free while we build.",
-      "sub": "We're still building. Everything is included, free and without a card for as long as the beta runs. When paid plans arrive, early users get a lower price.",
+      "sub": "You get the whole tool, we learn what works. No card. When paid plans arrive, early users get a lower price.",
       "subMobile": "Everything included, no card.",
       "betaLabel": "Public beta",
       "betaDesc": "Everything included. No limits.",
@@ -730,8 +731,8 @@
     },
     "finalCta": {
       "h2": "Try it on your next project.",
-      "body": "Free for the whole beta, no account needed to start. Describe the job and the project is there in a minute.",
-      "bodyMobile": "Free for the whole beta, no account needed to start.",
+      "body": "Free while we build, no account needed to start. Describe the job and the project is there in a minute.",
+      "bodyMobile": "Free while we build. No account needed to start.",
       "demo": "Book a 15 min demo",
       "ctaMobile": "Get started"
     },
@@ -7662,7 +7663,8 @@
     "chooseWizardDesc": "Answer a few questions room by room and we'll build the plan for you.",
     "chooseRenaida": "Chat with Renaida",
     "chooseRenaidaDesc": "Describe the project freely, or drop in photos and documents — Renaida fills the plan.",
-    "chooseSkip": "I'll fill it in myself"
+    "chooseSkip": "I'll fill it in myself",
+    "nextQuote": "Next: ask tradespeople for a quote on the plan."
   },
   "externalQuotes": {
     "importQuote": "Import quote",
@@ -11368,7 +11370,7 @@
     "reading": "Reading {{done}} of {{total}} files…",
     "unnamed": "New project",
     "emptyPreview": "Drop something or write what is to be done, and rooms and tasks show up here.",
-    "whatWhen": "Renaida makes rooms and tasks from the text when you create the project.",
+    "whatWhen": "Renaida turns the text into rooms and tasks as you type.",
     "keepAsk_one": "Your file is only kept with an account. An email is enough, no password.",
     "keepAsk_other": "Your {{count}} files are only kept with an account. An email is enough, no password.",
     "keepEmailPh": "you@email.com",

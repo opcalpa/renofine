@@ -20,7 +20,7 @@
       "h1": "Beschreib den Auftrag. Bekomm das ganze Projekt.",
       "body": "Renaida macht aus dem, was du schreibst oder fotografierst, Räume, Arbeiten und ein Budget. Angebot, Zeitplan und Kundenansicht inklusive.",
       "bodyMobile": "Renaida macht aus dem, was du schreibst oder fotografierst, Räume, Arbeiten und ein Budget.",
-      "cta": "Kostenlos starten",
+      "cta": "Renofine testen",
       "ctaSecondary": "Demo ansehen"
     },
     "renaidaLive": {
@@ -30,7 +30,7 @@
       "placeholder": "Beschreibe einen Auftrag…",
       "send": "Senden",
       "typing": "Renaida schreibt…",
-      "cta": "Mein Projekt kostenlos erstellen",
+      "cta": "Mein Projekt erstellen",
       "restart": "↺ Etwas anderes zeigen",
       "fallback": "So läuft es in echt, erstelle ein kostenloses Konto und ich baue dein Projekt mit dir. Probier solange gern einen der Vorschläge.",
       "labelRooms": "Räume",
@@ -80,7 +80,7 @@
       "pricing": "Preise",
       "homeowner": "Kundenansicht",
       "login": "Anmelden",
-      "cta": "Kostenlos starten"
+      "cta": "Renofine testen"
     },
     "features": {
       "pill": "Funktionen",
@@ -123,12 +123,12 @@
     },
     "pricing": {
       "pill": "Preis",
-      "h2": "Kostenlos während der Beta.",
-      "sub": "Wir bauen noch. Du bekommst Zugang zu allem, kostenlos, ohne Zeitlimit, ohne Karte. Wenn wir kostenpflichtige Tarife starten, bekommen frühe Nutzer einen Vorzugspreis.",
+      "h2": "Kostenlos, solange wir bauen.",
+      "sub": "Du bekommst das ganze Werkzeug, wir erfahren, was funktioniert. Keine Karte. Wenn wir kostenpflichtige Tarife starten, bekommen frühe Nutzer einen Vorzugspreis.",
       "subMobile": "Alles inklusive. Keine Karte, kein Zeitlimit.",
       "betaLabel": "Öffentliche Beta",
       "betaDesc": "Alles inklusive. Keine Grenzen.",
-      "betaCta": "Konto erstellen kostenlos",
+      "betaCta": "Konto erstellen",
       "f1": "Unbegrenzt Kunden",
       "f2": "Angebot + Rechnung + Steuerabzug",
       "f3": "Zeitplan & Einkauf",
@@ -154,8 +154,8 @@
     },
     "finalCta": {
       "h2": "Probier es mit dem nächsten Projekt.",
-      "body": "Kostenlos während der gesamten Beta. Kein Konto nötig. Importiere dein erstes Projekt in zwei Minuten.",
-      "bodyMobile": "Kostenlos während der gesamten Beta. Kein Konto nötig.",
+      "body": "Kostenlos, solange wir bauen. Kein Konto nötig. Importiere dein erstes Projekt in zwei Minuten.",
+      "bodyMobile": "Kostenlos, solange wir bauen. Kein Konto nötig.",
       "demo": "15-Min-Demo buchen",
       "ctaMobile": "Loslegen"
     },
@@ -8416,7 +8416,7 @@
     "story1": "Ich habe Renofine nach meiner eigenen Renovierung gestartet: Belege im Posteingang, das Budget in Excel, das Angebot als PDF und Entscheidungen in SMS-Verläufen. Die Tools der Branche waren fürs Büro gebaut — nicht für die Person, die im Staub steht.",
     "story2": "Also habe ich gebaut, was ich selbst wollte: Beleg fotografieren und er ist verbucht, Auftrag beschreiben und das Projekt existiert, und der Kunde sieht den Baufortschritt, ohne anzurufen. Ich liefere schnell, gemeinsam mit den Handwerkern und Eigentümern, die das Tool nutzen — ihr Alltag bestimmt, was als Nächstes gebaut wird.",
     "whereKicker": "Wo wir stehen",
-    "where1": "Renofine ist in offener Beta — während wir bauen, komplett kostenlos nutzbar. Wir sind ein junges Produkt mit hohem Tempo: jede Woche neue Funktionen, direkt geformt vom Feedback der Nutzer.",
+    "where1": "Renofine ist in offener Beta und kostenlos nutzbar, solange wir bauen. Wir sind ein junges Produkt mit hohem Tempo: jede Woche neue Funktionen, direkt geformt vom Feedback der Nutzer.",
     "whereLink": "Was ist neu",
     "contactKicker": "Kontakt",
     "contactText": "Fragen, Feedback oder Zusammenarbeit? Melde dich direkt — ich antworte persönlich.",

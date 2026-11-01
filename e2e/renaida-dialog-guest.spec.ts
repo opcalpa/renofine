@@ -113,7 +113,7 @@ test('critic flag renders with its reason and lands as a draft row when accepted
     if (projects.length === 0) return false;
     return projects.some((p) => {
       const raw = localStorage.getItem(`renofine_guest_tasks_${p.id}`);
-      return raw ? (JSON.parse(raw) as Array<{ title?: string }>).some((t) => t.title === 'Tätskikt') : false;
+      return raw ? (JSON.parse(raw) as Array<{ title?: string }>).some((t) => t.title?.startsWith('Tätskikt')) : false;
     });
   });
   expect(hasCriticTask).toBe(true);
@@ -211,4 +211,35 @@ test('ett foto i kortet får alltid ett svar, aldrig tystnad (blind granskning 1
   await chooser.setFiles('e2e/fixtures/maklarbild-tre-rum.png');
   await expect(card.getByTestId('new-project-note')).toBeVisible({ timeout: 20000 });
   await expect(card.getByTestId('new-project-note')).not.toBeEmpty();
+});
+
+test('det man skriver i Vad syns i förhandsvisningen innan Skapa, med mått och egna ord (blind granskning 1 nov)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  let calls = 0;
+  await page.route('**/functions/v1/parse-renovation-description', (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 200, headers: CORS_HEADERS, body: 'ok' });
+    calls += 1;
+    return route.fulfill({
+      status: 200,
+      headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        propertyType: null, floors: null, totalAreaSqm: null, summary: '', otherSpaces: [], globalWorkTypes: [],
+        rooms: [{ nameKey: 'bathroom', name: 'Badrum', suggestedWorkTypes: ['vvs', 'kakel'], taskTitles: { vvs: 'Ny dusch', kakel: 'Kakla duschväggarna' } }],
+      }),
+    });
+  });
+  await page.goto('/start');
+  await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
+  await page.getByText('Nytt projekt', { exact: true }).first().click();
+  const card = page.getByTestId('new-project-card');
+  await card.locator('textarea').fill('Badrummet är 2,4 gånger 1,8. Ny dusch och kakel.');
+  // The preview fills when the typing pauses, before anything is created.
+  await expect(page.getByText('Ny dusch, Badrum')).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText('Kakla duschväggarna, Badrum')).toBeVisible();
+  await expect(page.getByText(/4,3\s*m²/).first()).toBeVisible();
+  await card.locator('button.bg-primary').click();
+  await page.waitForURL(/\/projects\//, { timeout: 20000 });
+  // Skapa used the read it already had: one call for the text, not two.
+  expect(calls).toBe(1);
+  await expect(page.getByText('Ny dusch, Badrum').first()).toBeVisible({ timeout: 10000 });
 });

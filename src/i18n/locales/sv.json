@@ -495,7 +495,8 @@
       "title": "Spara ditt arbete",
       "description": "Allt du lägger till sparas i den här webbläsaren. Skapa ett kostnadsfritt konto för att spara permanent, få kostnadsuppskattningar och bjuda in samarbetspartners."
     },
-    "finish": "Sätt igång!"
+    "finish": "Sätt igång!",
+    "close": "Stäng rundturen"
   },
   "changelog": {
     "subtitle": "Senaste uppdateringarna i Renofine"
@@ -7662,7 +7663,8 @@
     "chooseWizardDesc": "Svara på några frågor rum för rum så bygger vi planen åt dig.",
     "chooseRenaida": "Chatta med Renaida",
     "chooseRenaidaDesc": "Beskriv projektet fritt, eller släpp in foton och dokument — Renaida fyller planen.",
-    "chooseSkip": "Jag fyller i själv"
+    "chooseSkip": "Jag fyller i själv",
+    "nextQuote": "Nästa: be hantverkare om offert på planen."
   },
   "externalQuotes": {
     "importQuote": "Importera offert",
@@ -11368,7 +11370,7 @@
     "reading": "Läser {{done}} av {{total}} filer…",
     "unnamed": "Nytt projekt",
     "emptyPreview": "Släpp något eller skriv vad som ska göras, så dyker rum och arbeten upp här.",
-    "whatWhen": "Renaida gör rum och arbeten av texten när du skapar projektet.",
+    "whatWhen": "Renaida gör rum och arbeten av texten medan du skriver.",
     "keepAsk_one": "Din fil sparas bara med ett konto. Mejl räcker, inget lösenord.",
     "keepAsk_other": "Dina {{count}} filer sparas bara med ett konto. Mejl räcker, inget lösenord.",
     "keepEmailPh": "din@mejl.se",

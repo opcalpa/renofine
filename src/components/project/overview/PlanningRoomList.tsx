@@ -220,9 +220,11 @@ interface PlanningRoomListProps {
   projectId: string;
   locked?: boolean;
   onRoomChange?: () => void;
+  /** Open a room's size for typing (the overview's "Skriv in måtten"); a new `nonce` asks again. */
+  measureRequest?: { roomId: string; nonce: number } | null;
 }
 
-export function PlanningRoomList({ projectId, locked = false, onRoomChange }: PlanningRoomListProps) {
+export function PlanningRoomList({ projectId, locked = false, onRoomChange, measureRequest }: PlanningRoomListProps) {
   const { t } = useTranslation();
   const ms = useMeasurement();
   const { user } = useAuthSession();
@@ -380,6 +382,14 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange }: Pl
     setEditValue(currentValue);
   }, [locked]);
 
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!measureRequest || loading) return;
+    startEdit(measureRequest.roomId, show.width ? "width" : "area", "");
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per request, not per column toggle
+  }, [measureRequest?.nonce, loading]);
+
   const cancelEdit = useCallback(() => {
     setEditingCell(null);
     setEditValue("");
@@ -516,7 +526,7 @@ export function PlanningRoomList({ projectId, locked = false, onRoomChange }: Pl
 
   // ---- Render ----
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" ref={listRef}>
       {/* Header strip */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">

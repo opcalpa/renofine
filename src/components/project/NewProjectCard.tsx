@@ -162,7 +162,7 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
             disabled={busy}
             placeholder={t('newProject.whatPh', 'Med egna ord eller i punkter: nytt kök, flytta diskhon, måla väggarna')}
           />
-          <span className="block text-[11px] text-gray-500">{t('newProject.whatWhen', 'Renaida gör rum och arbeten av texten när du skapar projektet.')}</span>
+          <span className="block text-[11px] text-gray-500">{t('newProject.whatWhen', 'Renaida gör rum och arbeten av texten medan du skriver.')}</span>
         </label>
         {isContractor && (
           <label className="block space-y-1">

@@ -831,7 +831,7 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                             autoFocus
                             type="text"
                             inputMode={field === "name" ? "text" : "decimal"}
-                            className="h-7 w-full text-sm"
+                            className={`h-7 w-full text-sm ${field === "name" ? "" : "text-right"}`}
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
                             onKeyDown={(e) => {
@@ -844,7 +844,8 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                       }
                       return (
                         <button
-                          className={`text-sm text-left w-full rounded px-1 -mx-1 hover:bg-muted cursor-text transition-colors ${cls}`}
+                          // Figures sit right, under their right-aligned heading (blind review 1 nov).
+                          className={`text-sm w-full rounded px-1 -mx-1 hover:bg-muted cursor-text transition-colors ${field === "name" ? "text-left" : "text-right"} ${cls}`}
                           onClick={() => {
                             setEditingCell({ id: room.id, field });
                             setEditValue(displayValue === "–" ? "" : displayValue);
@@ -880,14 +881,14 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                         </td>
                         {showRoom.wallArea && (
                           <td className="px-3 py-2.5">
-                            <span className="text-sm tabular-nums text-muted-foreground">
+                            <span className="block text-right text-sm tabular-nums text-muted-foreground">
                               {wallArea !== null ? `${sv1(wallArea)} m²` : "–"}
                             </span>
                           </td>
                         )}
                         {showRoom.paintEstimate && (
                           <td className="px-3 py-2.5">
-                            <span className="text-sm tabular-nums text-muted-foreground">
+                            <span className="block text-right text-sm tabular-nums text-muted-foreground">
                               {paintLiters !== null ? `~${paintLiters} L` : "–"}
                             </span>
                           </td>

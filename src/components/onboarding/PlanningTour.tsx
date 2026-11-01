@@ -197,6 +197,16 @@ export function PlanningTour({ enabled = true }: PlanningTourProps = {}) {
     if (step > 0) setStep((s) => s - 1);
   }, [step]);
 
+  // Esc closes it, like every other layer in the app (blind review 1 nov).
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") finish();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, finish]);
+
   if (!active || !currentStep) return null;
 
   return (
@@ -267,14 +277,17 @@ export function PlanningTour({ enabled = true }: PlanningTourProps = {}) {
 
           {/* Close button */}
           <button
-            className="absolute top-2 right-2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             onClick={finish}
+            aria-label={t("planningTour.close", "Stäng rundturen")}
+            title={t("planningTour.close", "Stäng rundturen")}
+            data-testid="planning-tour-close"
           >
             <X className="h-4 w-4" />
           </button>
 
           {/* Content */}
-          <div className="pr-6">
+          <div className="pr-8">
             <p className="font-semibold text-sm mb-1">
               {t(currentStep.titleKey)}
             </p>

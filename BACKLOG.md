@@ -128,6 +128,13 @@ läses som mm), ytor med komma, rundturen startar inte av att man skriver mått,
 kontoraden lovar inte "uppskattningar" man redan fått. Kvar: (a) tolkningen av texten tar inte måtten ("2,4 gånger 1,8")
 eller "ny dusch" (blev Kakel + VVS); (b) kortets förhandsvisning fylls inte av skriven text; (c) rundturens Esc och lilla kryss;
 (d) rumstabellens kolumnrubriker ligger inte över sina värden.
+**Kvar gjort samma kväll (arbetshästen):** (a) måtten ur texten (`lib/roomSizesFromText.ts`: "2,4 gånger 1,8", "240 x 180 cm",
+"6 kvm", till rummet som nämns närmast före) och arbetena med egna ord ("Ny dusch, Badrum", `mergeTypedText`, läggs till det
+filerna gav i stället för att ersätta det) · (b) förhandsvisningen fylls när man slutar skriva (1,5 s, en läsning per text,
+Skapa återanvänder den) · (c) rundturen stängs med Esc, krysset 32 px · (d) siffrorna högerställda under sina rubriker ·
+inloggade hemägarens Översikt: "Nästa: skriv in måtten för X" (öppnar rummets bredd) eller "Nästa: be hantverkare om offert",
+Starta projekt är inte längre primär · "gratis" bytt på tyska, franska, spanska och engelska som på svenska.
+Kvar: arbetstiteln upprepar rummet som står i kolumnen bredvid ("Ny dusch, Badrum" | Badrum).
 
 ---
 id: new-project-card-blind-review-2026-11-01

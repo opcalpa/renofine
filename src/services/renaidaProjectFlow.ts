@@ -24,6 +24,7 @@ import {
   type RecipeRoom,
 } from '@/lib/materialRecipes';
 import { findMergeTarget, matchRoom, preferredRoomName } from '@/lib/roomMatch';
+import { roomSizesFromText } from '@/lib/roomSizesFromText';
 
 export type ProjectTypeId = 'bathroom' | 'kitchen' | 'laundry' | 'basement' | 'paint' | 'floor' | 'other';
 export type UserType = 'homeowner' | 'contractor';
@@ -136,7 +137,11 @@ export type WorkTypeLabeller = (workType: WorkType) => string;
 
 /** Localized task title from language-neutral parts. */
 export function taskTitle(task: DraftTask, labelFor: WorkTypeLabeller): string {
-  if (task.customTitle) return task.customTitle;
+  // The person's own words ("Ny dusch") keep their room beside them, like the derived titles do.
+  if (task.customTitle) {
+    const room = task.roomName?.trim();
+    return room && !task.customTitle.toLowerCase().includes(room.toLowerCase()) ? `${task.customTitle}, ${room}` : task.customTitle;
+  }
   const label = labelFor(task.workType);
   return task.roomName ? `${label}, ${task.roomName}` : label;
 }
@@ -924,6 +929,39 @@ export function mergeParseIntoDraft(
   // rooms-only source (e.g. a floor-plan sketch) still needs "what's being
   // done?" answered, otherwise the project is born without any work.
   if (next.tasks.length > 0 && !next.answered.includes('scope')) next.answered.push('scope');
+  return next;
+}
+
+/**
+ * What was typed in the card's Vad, folded into the draft (blind review 1 nov): added to what the files gave, never
+ * replacing it; each task keeps the person's own words ("Ny dusch" rather than "VVS"), and a size written in the text
+ * ("2,4 gånger 1,8", "6 kvm") becomes the room's area. `parsed` is null when the parser did not answer: the sizes
+ * still land on rooms the draft already has.
+ */
+export function mergeTypedText(parsed: AIParsedResult | null, draft: ProjectDraft, text: string): ProjectDraft {
+  let next = parsed ? mergeParseIntoDraft(parsed, draft, { sourceKind: 'describe' }) : { ...draft, rooms: [...draft.rooms], tasks: [...draft.tasks] };
+  if (parsed) {
+    const titled = (wt: WorkType, room: string | null, title: string | undefined) => {
+      const own = title?.trim();
+      if (!own) return;
+      const i = next.tasks.findIndex(
+        (tk) => tk.workType === wt && !tk.customTitle && (tk.roomName ?? '').toLowerCase() === (room ?? '').toLowerCase(),
+      );
+      if (i >= 0) next.tasks[i] = { ...next.tasks[i], customTitle: own };
+    };
+    parsed.rooms.forEach((r) => {
+      const room = matchRoom(r.name.trim(), next.rooms.map((x, i) => ({ id: String(i), name: x.name }))).exact;
+      const name = room ? next.rooms[Number(room.id)].name : r.name.trim();
+      r.suggestedWorkTypes.forEach((wt) => titled(wt, name, r.taskTitles?.[wt]));
+    });
+    parsed.globalWorkTypes.forEach((wt) => titled(wt, null, parsed.globalTaskTitles?.[wt]));
+    if (parsed.totalAreaSqm && next.rooms.length === 1 && !next.rooms[0].areaSqm) {
+      next = { ...next, rooms: [{ ...next.rooms[0], areaSqm: parsed.totalAreaSqm }] };
+    }
+  }
+  const sizes = roomSizesFromText(text, next.rooms.map((r) => r.name));
+  next = { ...next, rooms: next.rooms.map((r) => (sizes[r.name] !== undefined && !r.areaSqm ? { ...r, areaSqm: sizes[r.name] } : r)) };
+  if (next.rooms.length === 1 && next.rooms[0].areaSqm && !next.answered.includes('size')) next = { ...next, answered: [...next.answered, 'size'] };
   return next;
 }
 

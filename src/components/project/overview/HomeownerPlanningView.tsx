@@ -166,6 +166,7 @@ export function HomeownerPlanningView({
   const { isGuest } = useGuestMode();
   const [tasks, setTasks] = useState<HomeownerTask[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
+  const [measureRequest, setMeasureRequest] = useState<{ roomId: string; nonce: number } | null>(null);
   // #8: the project's planned total budget (top-down), shown as a target in the
   // intro card — distinct from the bottom-up estimate summed from task budgets.
   const [plannedBudget, setPlannedBudget] = useState<number | null>(null);
@@ -529,6 +530,9 @@ export function HomeownerPlanningView({
     return sum + (area ?? 0);
   }, 0);
   const totalBudget = tasks.reduce((sum, t) => sum + (t.budget || 0), 0);
+  // One next thing (onboarding betyg 1 nov, same as the guest's): a room without its size first, since every price
+  // after it depends on it; then the plan goes out for quotes. Starting the project is never the first suggestion.
+  const unmeasured = rooms.find((room) => computeFloorAreaSqm(room as RecipeRoom) === null);
   // Material total: prefer task.material_estimate, fall back to sum of auto-generated materials
   const totalMaterialEstimate = tasks.reduce((sum, t) => {
     if (t.material_estimate) return sum + t.material_estimate;
@@ -710,9 +714,17 @@ export function HomeownerPlanningView({
           <h3 className="text-base font-medium tracking-tight">
             {t("homeownerPlanning.introTitle", "Planera ditt projekt")}
           </h3>
-          <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-            {t("homeownerPlanning.introDescription", "Lägg till rum, beskriv arbetsuppgifter och uppskatta kostnader. När du är nöjd kan du skapa en offert eller aktivera projektet.")}
-          </p>
+          {totalTasks > 0 && !contributorMode ? (
+            <p className="text-sm text-foreground mt-1 leading-relaxed" data-testid="homeowner-next">
+              {unmeasured
+                ? t("guestEstimate.nextMeasure", "Nästa: skriv in måtten för {{room}}, så räknar Renaida resten.", { room: unmeasured.name })
+                : t("homeownerPlanning.nextQuote", "Nästa: be hantverkare om offert på planen.")}
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+              {t("homeownerPlanning.introDescription", "Lägg till rum, beskriv arbetsuppgifter och uppskatta kostnader. När du är nöjd kan du skapa en offert eller aktivera projektet.")}
+            </p>
+          )}
           {plannedBudget != null && plannedBudget > 0 && (
             <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-primary/5 px-2.5 py-1 text-sm">
               <Wallet className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -723,9 +735,14 @@ export function HomeownerPlanningView({
         </div>
         {!contributorMode && totalTasks > 0 && (
           <div className="flex flex-wrap items-center gap-2 sm:flex-shrink-0">
+            {unmeasured && (
+              <Button size="sm" onClick={() => setMeasureRequest({ roomId: unmeasured.id, nonce: Date.now() })} data-testid="homeowner-next-measure">
+                {t("guestEstimate.measureRoom", "Skriv in måtten")}
+              </Button>
+            )}
             <Button
               size="sm"
-              variant="outline"
+              variant={unmeasured ? "outline" : "default"}
               className="gap-1.5"
               onClick={() => isGuest ? setLoginPromptAction("share_rfq") : setShareDialogOpen(true)}
             >
@@ -734,7 +751,7 @@ export function HomeownerPlanningView({
             </Button>
             <Button
               size="sm"
-              variant="default"
+              variant="ghost"
               className="gap-1.5"
               onClick={() => isGuest ? setLoginPromptAction("activate") : setShowStartModal(true)}
               disabled={activating}
@@ -1232,6 +1249,7 @@ export function HomeownerPlanningView({
         projectId={projectId}
         locked={false}
         onRoomChange={fetchRooms}
+        measureRequest={measureRequest}
       />
 
       {/* Prompt: connect tasks to rooms if not done */}

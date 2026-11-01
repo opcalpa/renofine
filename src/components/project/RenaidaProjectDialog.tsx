@@ -60,6 +60,7 @@ import {
   updateDraftRoom,
   renameDraftTask,
   seedDraftFromParse,
+  mergeTypedText,
   deterministicAddons,
   applyAddonWorkTypes,
   applyCriticFlags,
@@ -83,6 +84,7 @@ import { NewProjectCard, type NewProjectValues } from "@/components/project/NewP
 import type { IngestProgress } from "@/services/ingestProjectFolder";
 import { bucketLimitMb } from '@/lib/bucketLimits';
 import { becomeUserByEmail, sendReturnLink } from '@/services/guestAccount';
+import type { AIParsedResult } from '@/components/project/overview/planning-wizard/types';
 
 interface Props {
   open: boolean;
@@ -159,6 +161,11 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
   const [claimedEmail, setClaimedEmail] = useState<string | null>(null);
   /** Files a guest dropped in the card: kept only if they give an e-mail before Skapa. */
   const [heldFiles, setHeldFiles] = useState(0);
+  /**
+   * What Renaida made of the card's Vad while it was typed (blind review 1 nov: the preview stayed empty until Skapa).
+   * Shown on top of the draft; `committed` once a preview edit wrote it into the draft.
+   */
+  const [typed, setTyped] = useState<{ text: string; parsed: AIParsedResult | null; committed?: boolean } | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [gapAddingRoom, setGapAddingRoom] = useState(false);
   // Fully-extracted receipts from a dropped folder → real POs at creation (inc 3).
@@ -325,10 +332,27 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
       autoIngestedRef.current = false;
       setCardMode(!existingProjectId);
       setHeldFiles(0);
+      setTyped(null);
       setCard({ address: '', what: initialWhat ?? '', customer: '', budget: '' });
       nameTouchedRef.current = false;
     }
   }, [open]);
+
+  // The card's Vad is read when the typing pauses, so the preview fills before Skapa (blind review 1 nov). Once per
+  // text, and only for a line long enough to mean something: each read is a model call.
+  const typedWhat = card.what.trim();
+  useEffect(() => {
+    if (!open || !cardMode || typedWhat.length < 8 || typed?.text === typedWhat) return;
+    let live = true;
+    const timer = window.setTimeout(async () => {
+      const parsed = await parseProjectDescription(typedWhat, i18n.language).catch(() => null);
+      if (live) setTyped({ text: typedWhat, parsed });
+    }, 1500);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [open, cardMode, typedWhat, typed?.text]);
 
   // Skiva 1: a folder dropped on the page opens the dialog straight into the
   // ingest. Runs once per open, only from the first (describe) step so the
@@ -1005,12 +1029,14 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
   const createFromCard = async () => {
     let d = draft;
     const what = card.what.trim();
-    if (what) {
-      setParsing(true);
-      const parsed = await parseProjectDescription(what, i18n.language).catch(() => null);
-      setParsing(false);
-      const seeded = parsed ? seedDraftFromParse(parsed, d, { defaultName: '', sourceKind: 'describe' }) : null;
-      if (seeded) d = seeded;
+    if (what && !(typed?.committed && typed.text === what)) {
+      let parsed = typed?.text === what ? typed.parsed : undefined;
+      if (parsed === undefined) {
+        setParsing(true);
+        parsed = await parseProjectDescription(what, i18n.language).catch(() => null);
+        setParsing(false);
+      }
+      d = mergeTypedText(parsed, d, what);
       describeUsedRef.current = true;
     }
     const budget = Number(card.budget.replace(/\s/g, ''));
@@ -1318,8 +1344,15 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
     );
   };
 
-  const room = draft.rooms[0];
-  const taskCount = draft.tasks.filter((tk) => !tk.excluded).length;
+  const shown = cardMode && typed && !typed.committed && typed.text === card.what.trim() ? mergeTypedText(typed.parsed, draft, typed.text) : draft;
+  /** An edit in the preview writes what the text gave into the draft first, so the row edited is the row seen. */
+  const commitTyped = () => {
+    if (shown === draft) return;
+    setDraft(shown);
+    setTyped((tp) => tp && { ...tp, committed: true });
+  };
+  const room = shown.rooms[0];
+  const taskCount = shown.tasks.filter((tk) => !tk.excluded).length;
 
   /** Reversibly include/exclude a task during review (source-chip panel). */
   const toggleTaskExcluded = (index: number) => {
@@ -2119,22 +2152,27 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                 )}
               </div>
 
-              {draft.rooms.length > 0 && (
+              {shown.rooms.length > 0 && (
                 <PreviewSection icon={<Home className="h-3.5 w-3.5" />} label={t('renaidaFlow.ui.section.rooms')}>
                   <div className="space-y-2">
-                    {draft.rooms.map((r, i) => (
-                      <EditableRoomRow key={`${r.name}-${i}`} room={r} onUpdate={(u) => editRoom(i, u)} />
+                    {shown.rooms.map((r, i) => (
+                      <EditableRoomRow key={`${r.name}-${i}`} room={r} onUpdate={(u) => (commitTyped(), editRoom(i, u))} />
                     ))}
                   </div>
                 </PreviewSection>
               )}
 
-              {draft.tasks.length > 0 && (
+              {shown.tasks.length > 0 && (
                 <PreviewSection
                   icon={<Hammer className="h-3.5 w-3.5" />}
                   label={`${t('renaidaFlow.ui.section.tasks')} (${taskCount})`}
                 >
-                  <TaskReviewList tasks={draft.tasks} labelFor={labelFor} onToggle={toggleTaskExcluded} onRename={editTaskTitle} />
+                  <TaskReviewList
+                    tasks={shown.tasks}
+                    labelFor={labelFor}
+                    onToggle={(i) => (commitTyped(), toggleTaskExcluded(i))}
+                    onRename={(i, title) => (commitTyped(), editTaskTitle(i, title))}
+                  />
                 </PreviewSection>
               )}
 
@@ -2226,16 +2264,16 @@ function EditableRoomRow({
   room: DraftRoom;
   onUpdate: (updates: { name?: string; areaSqm?: number | null }) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(room.name);
-  const [area, setArea] = useState(room.areaSqm != null ? String(room.areaSqm) : '');
+  const [area, setArea] = useState(room.areaSqm != null ? room.areaSqm.toLocaleString(i18n.language, { maximumFractionDigits: 1, useGrouping: false }) : '');
 
   // Re-sync when the draft changes underneath us (e.g. rename propagated)
   useEffect(() => {
     if (editing) return;
     setName(room.name);
-    setArea(room.areaSqm != null ? String(room.areaSqm) : '');
+    setArea(room.areaSqm != null ? room.areaSqm.toLocaleString(i18n.language, { maximumFractionDigits: 1, useGrouping: false }) : '');
   }, [room.name, room.areaSqm, editing]);
 
   const commit = () => {
@@ -2250,7 +2288,7 @@ function EditableRoomRow({
 
   const cancel = () => {
     setName(room.name);
-    setArea(room.areaSqm != null ? String(room.areaSqm) : '');
+    setArea(room.areaSqm != null ? room.areaSqm.toLocaleString(i18n.language, { maximumFractionDigits: 1, useGrouping: false }) : '');
     setEditing(false);
   };
 
@@ -2293,7 +2331,7 @@ function EditableRoomRow({
         <span className="truncate">{room.name}</span>
       </span>
       <span className="flex flex-shrink-0 items-center gap-2">
-        {room.areaSqm ? <span className="text-xs text-muted-foreground">{room.areaSqm} m²</span> : null}
+        {room.areaSqm ? <span className="text-xs text-muted-foreground">{room.areaSqm.toLocaleString(i18n.language, { maximumFractionDigits: 1 })} m²</span> : null}
         <button
           type="button"
           onClick={() => setEditing(true)}
