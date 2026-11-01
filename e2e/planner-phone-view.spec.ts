@@ -195,8 +195,10 @@ test('on a phone the details are a half sheet: the drawing stays above, the room
   await page.evaluate(() => (window as unknown as { __rfEditorDebug: { getUi: () => { setObjectDetailsId: (id: string) => void } } }).__rfEditorDebug.getUi().setObjectDetailsId(window.__rfEditorDebug!.getSelection!()[0]));
   const objectSheet = page.getByTestId('object-details-panel');
   await expect(objectSheet).toBeVisible();
-  await objectSheet.getByTestId('row-object-instruction-toggle').tap();
+  // What the carpenter came for stands first and open (blind review 1 nov).
   await expect(objectSheet.getByTestId('row-object-instruction-full')).toHaveText(NOTE);
+  const rows = objectSheet.locator('[data-testid^="row-"][data-testid$="-toggle"]');
+  await expect(rows.first()).toHaveAttribute('data-testid', 'row-object-instruction-toggle');
   // The kitchen slid up into the half that shows.
   await page.waitForTimeout(500);
   const fridgeY = await page.evaluate((id) => {

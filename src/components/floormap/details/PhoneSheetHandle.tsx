@@ -20,7 +20,7 @@ export function PhoneSheetHandle() {
   return (
     <button
       type="button"
-      className="flex h-6 w-full shrink-0 touch-none items-center justify-center md:hidden"
+      className="flex h-9 w-full shrink-0 touch-none items-center justify-center md:hidden"
       aria-label={tall ? t('phoneSheet.lower', 'Visa mer av ritningen') : t('phoneSheet.raise', 'Visa hela panelen')}
       aria-expanded={tall}
       data-testid="phone-sheet-handle"

@@ -352,7 +352,10 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
 
   // Opening the panel is a request to size the object (the width is ready to
   // type); following the selection to the next one opens nothing.
-  const { openId, toggle } = useOpenRow(id, id && !prevId.current ? 'object-size' : null);
+  // Read only (a phone, a shared view), what someone came to read is the instruction: it stands first and open
+  // (blind review 1 nov: the carpenter swiped past six rows to find it).
+  const readsInstruction = !!isReadOnly && !!shape?.notes?.trim();
+  const { openId, toggle } = useOpenRow(id, readsInstruction ? 'object-instruction' : id && !prevId.current ? 'object-size' : null);
   const commentCount = useQuery({
     queryKey: ['drawing-object-comment-count', id],
     enabled: !!id && !isDemo,
@@ -575,6 +578,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="divide-y divide-gray-100 border-b">
+        {readsInstruction && <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />}
         <ObjectTypeRow shapes={[shape]} disabled={disabled} open={openId === 'object-type'} onToggle={toggle} />
         <PhaseRow shapes={[shape]} disabled={disabled} open={openId === 'phase'} onToggle={toggle} />
         <ColdMakeRow shape={shape} disabled={disabled} open={openId === 'object-cold'} onToggle={toggle} />
@@ -772,7 +776,7 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
           />
         )}
 
-        <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />
+        {!readsInstruction && <InstructionRow shape={shape} open={openId === 'object-instruction'} onToggle={toggle} />}
 
         <Row
           id="object-comments"
