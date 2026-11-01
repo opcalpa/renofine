@@ -79,6 +79,7 @@ import {
   type WorkTypeLabeller,
 } from '@/services/renaidaProjectFlow';
 import { IngestProgressPanel } from "@/components/project/IngestProgressPanel";
+import { NewProjectCard, type NewProjectValues } from "@/components/project/NewProjectCard";
 import type { IngestProgress } from "@/services/ingestProjectFolder";
 import { bucketLimitMb } from '@/lib/bucketLimits';
 
@@ -184,6 +185,10 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
   // Skiva 5: a big drop takes minutes — say where we are, and ask before
   // spending the calls when the folder is large.
   const [ingestProgress, setIngestProgress] = useState<IngestProgress | null>(null);
+  // "Nytt projekt" opens as a card (docs/beslut-fable-2026-11-01.md § 1); the chat is one link away.
+  const [cardMode, setCardMode] = useState(!existingProjectId);
+  const [card, setCard] = useState<NewProjectValues>({ address: '', what: '', customer: '', budget: '' });
+  const nameTouchedRef = useRef(false);
   const [confirmLarge, setConfirmLarge] = useState<{ step: Step; files: File[] } | null>(null);
   // Contractor post-birth: offer to prefill a customer quote from the new tasks.
   const [postCreate, setPostCreate] = useState<{
@@ -242,6 +247,17 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
 
   const roomLabel = draft.rooms[0]?.name;
   const step = useMemo(() => nextStep(draft, userType, roomLabel), [draft, userType, roomLabel]);
+  // The card's files go in as the describe step's would: the first question's answer.
+  const describeStep = useMemo(() => nextStep(emptyDraft(), userType) as Step, [userType]);
+  // What the documents said fills the empty boxes: the receipt of what Renaida read.
+  useEffect(() => {
+    setCard((c) => ({
+      ...c,
+      address: c.address || draft.address || (addressHint ? [addressHint.candidate.street, addressHint.candidate.city].filter(Boolean).join(', ') : ''),
+      customer: c.customer || draft.customerName || '',
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.address, draft.customerName, addressHint]);
   const complete = !step;
 
   useEffect(() => {
@@ -300,6 +316,9 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
       criticFetchedRef.current = false;
       snapshotRef.current = { stepId: 'type', rooms: 0, tasks: 0 };
       autoIngestedRef.current = false;
+      setCardMode(!existingProjectId);
+      setCard({ address: '', what: '', customer: '', budget: '' });
+      nameTouchedRef.current = false;
     }
   }, [open]);
 
@@ -949,7 +968,49 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
     setAddressHint(null);
   };
 
-  const handleCreate = async () => {
+  const stateDraft = draft;
+
+  /** "Kök, Odengatan 45" or "Andersson, badrum": never "Renoveringsprojekt" (beslut 1 nov § 1). */
+  const cardName = (d: ProjectDraft, what: string): string => {
+    const firstLine = what.split(/[\n.,;]/).map((l) => l.replace(/^[-•*\s]+/, '').trim()).find(Boolean) ?? '';
+    const line = firstLine.length > 32 ? `${firstLine.slice(0, 30)}…` : firstLine;
+    const subject = d.rooms[0]?.name ?? (line ? line[0].toLocaleUpperCase() + line.slice(1) : '');
+    const street = d.address?.split(',')[0]?.trim();
+    if (userType === 'contractor' && d.customerName) return [d.customerName.split(' ').pop(), subject.toLowerCase()].filter(Boolean).join(', ');
+    return [subject, street].filter(Boolean).join(', ') || t('newProject.unnamed', 'Nytt projekt');
+  };
+
+  const createFromCard = async () => {
+    let d = draft;
+    const what = card.what.trim();
+    if (what) {
+      setParsing(true);
+      const parsed = await parseProjectDescription(what, i18n.language).catch(() => null);
+      setParsing(false);
+      const seeded = parsed ? seedDraftFromParse(parsed, d, { defaultName: '', sourceKind: 'describe' }) : null;
+      if (seeded) d = seeded;
+      describeUsedRef.current = true;
+    }
+    const budget = Number(card.budget.replace(/\s/g, ''));
+    d = {
+      ...d,
+      address: card.address.trim() || d.address,
+      // The document's postcode and city follow its street, so the project lands on the right home.
+      ...(addressHint && card.address.trim().startsWith(addressHint.candidate.street)
+        ? { postalCode: addressHint.candidate.postalCode, city: addressHint.candidate.city }
+        : {}),
+      customerName: userType === 'contractor' ? card.customer.trim() || d.customerName : d.customerName,
+      totalBudget: Number.isFinite(budget) && budget > 0 ? budget : d.totalBudget,
+    };
+    if (!nameTouchedRef.current) d = { ...d, projectName: cardName(d, what) };
+    setDraft(d);
+    analytics.capture(AnalyticsEvents.RENAIDA_PROJECT_DESCRIBE_USED, { user_type: userType, parsed: d.rooms.length > 0 || d.tasks.length > 0, via: 'card' });
+    await handleCreate(d);
+  };
+
+  const handleCreate = async (given?: ProjectDraft) => {
+    // From the card: the draft it just built, and straight into the project, no offer in the way.
+    const draft = given ?? stateDraft;
     setCreating(true);
     try {
       // Guests get a local (localStorage) project — same conversational birth,
@@ -1128,6 +1189,13 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
         sketches_imported: pendingSketchesRef.current.length,
       });
       toast.success(t('renaidaFlow.err.created', 'Projektet är skapat! 🎉'));
+
+      if (given) {
+        onOpenChange(false);
+        navigate(`/projects/${result.projectId}`);
+        setCreating(false);
+        return;
+      }
 
       // Skiva 3: a retro project is already finished — quoting it or activating
       // it would be nonsense. Land the user straight in its summary instead.
@@ -1348,13 +1416,34 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                 <Sparkles className="h-4 w-4" />
               </span>
               <div>
-                <div className="text-sm font-semibold">{t('renaidaFlow.ui.title')}</div>
-                <div className="text-[11px] text-muted-foreground">{t('renaidaFlow.ui.tagline')}</div>
+                <div className="text-sm font-semibold">{cardMode ? t('newProject.title', 'Nytt projekt') : t('renaidaFlow.ui.title')}</div>
+                <div className="text-[11px] text-muted-foreground">
+                  {cardMode ? t('newProject.tagline', 'Fyll i det du vet, resten kan vänta') : t('renaidaFlow.ui.tagline')}
+                </div>
               </div>
             </div>
 
             <div ref={convRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-              {turns.map((turn, i) => (
+              {cardMode && (
+                <NewProjectCard
+                  values={card}
+                  onChange={setCard}
+                  isContractor={userType === 'contractor'}
+                  isGuest={isGuest}
+                  busy={ingesting || parsing || creating}
+                  progress={
+                    ingesting && ingestProgress
+                      ? t('newProject.reading', 'Läser {{done}} av {{total}} filer…', { done: ingestProgress.done, total: ingestProgress.total })
+                      : null
+                  }
+                  understood={{ rooms: draft.rooms.map((r) => r.name), tasks: draft.tasks.filter((tk) => !tk.excluded).map((tk) => taskTitle(tk, labelFor)) }}
+                  onFiles={(files) => void runFolderIngest(describeStep, files)}
+                  onDrop={(e) => void onFolderDrop(describeStep, e)}
+                  onCreate={() => void createFromCard()}
+                  onChat={() => setCardMode(false)}
+                />
+              )}
+              {!cardMode && turns.map((turn, i) => (
                 <div key={i} className="space-y-2">
                   {turn.message && <RenaidaBubble>{turn.message}</RenaidaBubble>}
                   {turn.chips && (turn.chips.rooms.length > 0 || turn.chips.tasks.length > 0) && (
@@ -1381,7 +1470,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                 </div>
               ))}
 
-              {step && (
+              {!cardMode && step && (
                 <div className="space-y-3 animate-in fade-in slide-in-from-bottom-1">
                   <RenaidaBubble>{messageOf(step)}</RenaidaBubble>
                   {step.id === 'describe' ? (
@@ -1761,7 +1850,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                 </div>
               )}
 
-              {complete && !postCreate && !postCreateActivate && (
+              {!cardMode && complete && !postCreate && !postCreateActivate && (
                 <div className="space-y-3 animate-in fade-in slide-in-from-bottom-1">
                   <RenaidaBubble>{t('renaidaFlow.complete')}</RenaidaBubble>
 
@@ -1775,7 +1864,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                     <div>
                       <input
                         value={draft.projectName ?? ''}
-                        onChange={(e) => setDraft((d) => ({ ...d, projectName: e.target.value }))}
+                        onChange={(e) => ((nameTouchedRef.current = true), setDraft((d) => ({ ...d, projectName: e.target.value })))}
                         placeholder={t('renaidaFlow.ui.namePending')}
                         aria-label={t('renaidaFlow.ui.nameEdit', 'Projektets namn, klicka för att ändra')}
                         className="w-full border-b border-gray-300 bg-transparent py-0.5 text-sm font-semibold outline-none focus:border-gray-500"
@@ -1961,7 +2050,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                     </div>
                   )}
 
-                  <Button className="w-full" onClick={handleCreate} disabled={creating}>
+                  <Button className="w-full" onClick={() => handleCreate()} disabled={creating}>
                     {creating ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
@@ -1987,7 +2076,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                 {/* The name is typed here, whatever the guide made of it (Cowork F501: a name given in the text was not taken). */}
                 <input
                   value={draft.projectName ?? ''}
-                  onChange={(e) => setDraft((d) => ({ ...d, projectName: e.target.value }))}
+                  onChange={(e) => ((nameTouchedRef.current = true), setDraft((d) => ({ ...d, projectName: e.target.value })))}
                   placeholder={t('renaidaFlow.ui.namePending')}
                   aria-label={t('renaidaFlow.ui.nameEdit', 'Projektets namn, klicka för att ändra')}
                   title={t('renaidaFlow.ui.nameEdit', 'Projektets namn, klicka för att ändra')}
@@ -2035,7 +2124,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
 
               {!room && taskCount === 0 && (
                 <div className="pt-8 text-center text-sm text-muted-foreground/70">
-                  {t('renaidaFlow.ui.emptyPreview')}
+                  {cardMode ? t('newProject.emptyPreview', 'Släpp något eller skriv vad som ska göras, så dyker rum och arbeten upp här.') : t('renaidaFlow.ui.emptyPreview')}
                 </div>
               )}
             </div>

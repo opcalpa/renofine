@@ -48,7 +48,9 @@ async function walkToBudget(page: Page) {
   await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
 
   // Open the dialog (icon + span button — match by its visible text).
-  await page.getByText('Skapa med Renaida', { exact: true }).click();
+  await page.getByText('Nytt projekt', { exact: true }).click();
+  // The card first (beslut 1 nov § 1); the chat is one link away.
+  await page.getByTestId('new-project-chat').click();
 
   // describe → skip to the guided questions.
   await page.getByRole('button', { name: 'Guida mig i stället' }).click();
@@ -132,7 +134,9 @@ test('addons suggestions render despite network latency (effect self-cancel regr
 
   await page.goto('/start');
   await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
-  await page.getByText('Skapa med Renaida', { exact: true }).click();
+  await page.getByText('Nytt projekt', { exact: true }).click();
+  // The card first (beslut 1 nov § 1); the chat is one link away.
+  await page.getByTestId('new-project-chat').click();
   await page.getByRole('button', { name: 'Guida mig i stället' }).click();
   await page.getByRole('button', { name: 'Badrum', exact: true }).click();
   await page.getByRole('button', { name: /Kakel/ }).first().click();
@@ -158,4 +162,35 @@ test('projektets namn skrivs i förhandsvisningen och följer med när projektet
     return raw ? (JSON.parse(raw) as { name?: string }[]).map((p) => p.name) : [];
   });
   expect(names).toContain('Cowork-test – varv 6');
+});
+
+test('Nytt projekt är ett kort: adress och vad i punkter, Skapa öppnar projektet med ett namn ur det (beslut 1 nov § 1)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // The text reader answers with nothing it is sure of: the project is still born, named from the words.
+  await page.route('**/functions/v1/parse-renovation-description', (route) =>
+    route.request().method() === 'OPTIONS'
+      ? route.fulfill({ status: 200, headers: CORS_HEADERS, body: 'ok' })
+      : route.fulfill({ status: 200, headers: { ...CORS_HEADERS, 'content-type': 'application/json' }, body: JSON.stringify({ result: null }) })
+  );
+  await page.goto('/start');
+  await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
+  await page.getByText('Nytt projekt', { exact: true }).click();
+  const card = page.getByTestId('new-project-card');
+  await expect(card).toBeVisible();
+  await expect(card.getByTestId('new-project-drop')).toBeVisible();
+  // A homeowner is not asked who the customer is.
+  await expect(card.getByTestId('new-project-customer')).toHaveCount(0);
+  if (process.env.RF_SHOTS) await page.waitForTimeout(600), await page.screenshot({ path: `${process.env.RF_SHOTS}/new-project-card.png` });
+  await card.getByTestId('new-project-address').fill('Odengatan 45, Stockholm');
+  await card.locator('textarea').fill('- nytt kök\n- måla väggarna');
+  // The one primary button creates; no question in the way.
+  const primary = card.locator('button.bg-primary');
+  await expect(primary).toHaveCount(1);
+  await primary.click();
+  await page.waitForURL(/\/projects\//, { timeout: 20000 });
+  const names = await page.evaluate(() => {
+    const raw = localStorage.getItem('renofine_guest_projects');
+    return raw ? (JSON.parse(raw) as { name?: string }[]).map((p) => p.name) : [];
+  });
+  expect(names).toContain('Nytt kök, Odengatan 45');
 });

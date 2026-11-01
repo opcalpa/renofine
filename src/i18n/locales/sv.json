@@ -11333,5 +11333,31 @@
     "raise": "Visa hela panelen",
     "lower": "Visa mer av ritningen",
     "closeNotice": "Stäng, visas inte igen"
+  },
+  "newProject": {
+    "title": "Nytt projekt",
+    "tagline": "Fyll i det du vet, resten kan vänta",
+    "lead": "Har du något redan? Släpp det här, så läser jag. Annars berätta nedan.",
+    "dropWhat": "Mejlet från kunden, offerter, ritningar, foton, en hel mapp",
+    "dropCost": "Renaida läser texten i filerna och fyller i rutorna nedan. Du ser vad hon fick ut innan något skapas.",
+    "pickFiles": "Välj filer",
+    "pickFolder": "Välj mapp",
+    "camera": "Fota",
+    "understood": "Renaida fick ut:",
+    "where": "Var",
+    "wherePh": "Adressen, t.ex. Odengatan 45, Stockholm",
+    "what": "Vad",
+    "whatPh": "Med egna ord eller i punkter: nytt kök, flytta diskhon, måla väggarna",
+    "who": "Vem är kunden",
+    "whoPh": "Namn, t.ex. Anna Andersson",
+    "more": "Mer: budget",
+    "budget": "Budget, ungefär (kr)",
+    "budgetPh": "t.ex. 250 000",
+    "create": "Skapa projektet",
+    "createHint": "Allt går att fylla i och ändra senare.",
+    "chat": "Hellre prata med Renaida, en fråga i taget",
+    "reading": "Läser {{done}} av {{total}} filer…",
+    "unnamed": "Nytt projekt",
+    "emptyPreview": "Släpp något eller skriv vad som ska göras, så dyker rum och arbeten upp här."
   }
 }

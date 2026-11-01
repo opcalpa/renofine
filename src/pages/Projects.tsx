@@ -732,7 +732,7 @@ const Projects = () => {
                   for a future A/B test against external users. */}
               <Button onClick={() => setRenaidaOpen(true)}>
                 <Sparkles className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">{t('projects.createWithRenaida', 'Skapa med Renaida')}</span>
+                <span className="hidden sm:inline">{t('projects.newProject', 'Nytt projekt')}</span>
                 <span className="sm:hidden">{t('common.create', 'Skapa')}</span>
               </Button>
               <RenaidaProjectDialog
