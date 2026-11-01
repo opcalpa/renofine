@@ -48,7 +48,7 @@ async function walkToBudget(page: Page) {
   await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
 
   // Open the dialog (icon + span button — match by its visible text).
-  await page.getByText('Nytt projekt', { exact: true }).click();
+  await page.getByText('Nytt projekt', { exact: true }).first().click();
   // The card first (beslut 1 nov § 1); the chat is one link away.
   await page.getByTestId('new-project-chat').click();
 
@@ -134,7 +134,7 @@ test('addons suggestions render despite network latency (effect self-cancel regr
 
   await page.goto('/start');
   await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
-  await page.getByText('Nytt projekt', { exact: true }).click();
+  await page.getByText('Nytt projekt', { exact: true }).first().click();
   // The card first (beslut 1 nov § 1); the chat is one link away.
   await page.getByTestId('new-project-chat').click();
   await page.getByRole('button', { name: 'Guida mig i stället' }).click();
@@ -174,7 +174,7 @@ test('Nytt projekt är ett kort: adress och vad i punkter, Skapa öppnar projekt
   );
   await page.goto('/start');
   await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
-  await page.getByText('Nytt projekt', { exact: true }).click();
+  await page.getByText('Nytt projekt', { exact: true }).first().click();
   const card = page.getByTestId('new-project-card');
   await expect(card).toBeVisible();
   await expect(card.getByTestId('new-project-drop')).toBeVisible();
@@ -205,7 +205,7 @@ test('ett foto i kortet får alltid ett svar, aldrig tystnad (blind granskning 1
   );
   await page.goto('/start');
   await expect(page.getByRole('heading', { name: 'Mina projekt' })).toBeVisible({ timeout: 25000 });
-  await page.getByText('Nytt projekt', { exact: true }).click();
+  await page.getByText('Nytt projekt', { exact: true }).first().click();
   const card = page.getByTestId('new-project-card');
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), card.getByTestId('new-project-pick-files').click()]);
   await chooser.setFiles('e2e/fixtures/maklarbild-tre-rum.png');

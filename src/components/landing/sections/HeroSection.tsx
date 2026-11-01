@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { Eye } from "lucide-react";
-import { Pill } from "../Pill";
 import { PlanStarter } from "../PlanStarter";
 import { RenaidaLive } from "../RenaidaLive";
 
@@ -36,7 +35,6 @@ export function HeroSection({ onCta, onDemo, onStartPlan }: HeroSectionProps) {
       {/* Desktop: 2 columns */}
       <div className="hidden md:grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center" }}>
         <div>
-          <Pill tone="primary">{t("landingV2.hero.pill", "Möt Renaida, din AI-kollega")}</Pill>
           <h1
             style={{
               fontFamily: '"Fraunces", ui-serif, Georgia, serif',
@@ -72,7 +70,6 @@ export function HeroSection({ onCta, onDemo, onStartPlan }: HeroSectionProps) {
 
       {/* Mobile: stacked */}
       <div className="md:hidden">
-        <Pill tone="primary">{t("landingV2.hero.pill", "Möt Renaida, din AI-kollega")}</Pill>
         <h1
           style={{
             fontFamily: '"Fraunces", ui-serif, Georgia, serif',

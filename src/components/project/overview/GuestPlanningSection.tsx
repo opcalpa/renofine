@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
 import { GuestLoginPrompt } from "@/components/guest/GuestLoginPrompt";
 import { GuestPlanCard } from "./GuestPlanCard";
 
@@ -370,6 +370,14 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
   };
 
   const isPlanning = !projectStatus || projectStatus === "planning";
+  // The first room without a size: the next thing to do.
+  const unmeasured = rooms.find((r) => !r.area_sqm && !(r.width_mm && r.height_mm)) ?? null;
+  const roomsRef = useRef<HTMLDivElement>(null);
+  const measureNext = () => {
+    if (!unmeasured) return;
+    roomsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    startEdit(unmeasured.id, "width", "");
+  };
   const canActivate = isPlanning && tasks.length >= 1 && rooms.length >= 1;
 
   return (
@@ -377,27 +385,40 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
       {/* The way back to the plan — see GuestPlanCard for why it lives here. */}
       <GuestPlanCard projectId={projectId} rooms={rooms} tasks={tasks} />
 
-      {/* Activate project button — shown in planning phase when ready */}
+      {/* One next thing (onboarding betyg 1 nov): a room without its size is the step that makes everything
+          after it right (the plan's price, the materials); starting the project waits until then. */}
       {isPlanning && (
-        <div className="flex items-center justify-end gap-3">
-          {!canActivate && (
-            <p className="text-xs text-muted-foreground">
-              {tasks.length === 0 && rooms.length === 0
-                ? t("guestEstimate.activateHintBoth", "Add at least 1 task and 1 room to activate")
-                : tasks.length === 0
-                  ? t("guestEstimate.activateHintTask", "Add at least 1 task to activate")
-                  : t("guestEstimate.activateHintRoom", "Add at least 1 room to activate")}
-            </p>
+        <div className="flex flex-wrap items-center justify-end gap-3" data-testid="guest-next">
+          {unmeasured ? (
+            <>
+              <p className="mr-auto text-sm text-foreground">
+                {t("guestEstimate.nextMeasure", "Nästa: skriv in måtten för {{room}}, så räknar Renaida resten.", { room: unmeasured.name })}
+              </p>
+              <Button size="sm" onClick={measureNext} data-testid="guest-next-measure">
+                {t("guestEstimate.measureRoom", "Skriv in måtten")}
+              </Button>
+              <Button size="sm" variant="ghost" disabled={!canActivate} className="gap-1.5" onClick={() => setShowLoginPrompt(true)}>
+                <Rocket className="h-4 w-4" />
+                {t("guestEstimate.activateProject", "Activate project")}
+              </Button>
+            </>
+          ) : (
+            <>
+              {!canActivate && (
+                <p className="text-xs text-muted-foreground">
+                  {tasks.length === 0 && rooms.length === 0
+                    ? t("guestEstimate.activateHintBoth", "Add at least 1 task and 1 room to activate")
+                    : tasks.length === 0
+                      ? t("guestEstimate.activateHintTask", "Add at least 1 task to activate")
+                      : t("guestEstimate.activateHintRoom", "Add at least 1 room to activate")}
+                </p>
+              )}
+              <Button size="sm" disabled={!canActivate} className="gap-1.5" onClick={() => setShowLoginPrompt(true)}>
+                <Rocket className="h-4 w-4" />
+                {t("guestEstimate.activateProject", "Activate project")}
+              </Button>
+            </>
           )}
-          <Button
-            size="sm"
-            disabled={!canActivate}
-            className="gap-1.5"
-            onClick={() => setShowLoginPrompt(true)}
-          >
-            <Rocket className="h-4 w-4" />
-            {t("guestEstimate.activateProject", "Activate project")}
-          </Button>
         </div>
       )}
 
@@ -407,9 +428,6 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
           <ClipboardList className="h-5 w-5 text-primary" />
           <div>
             <h3 className="text-base font-semibold">{t("planningTasks.title", "Scope of work")}</h3>
-            <p className="text-xs text-muted-foreground">
-              {t("planningTasks.description", "Define the tasks included in your renovation, e.g. painting, demolition, tiling")}
-            </p>
           </div>
         </div>
         <div>
@@ -660,15 +678,12 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
       </div>
 
       {/* Room planning */}
-      <div className="space-y-3" data-tour="room-table">
+      <div className="space-y-3" data-tour="room-table" ref={roomsRef}>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
             <Home className="h-5 w-5 text-blue-500" />
             <div>
               <h3 className="text-base font-semibold">{t("planningRooms.title", "Room planning")}</h3>
-              <p className="text-xs text-muted-foreground">
-                {t("planningRooms.description", "Add rooms and dimensions to help estimate work")}
-              </p>
             </div>
           </div>
 

@@ -337,7 +337,8 @@ const Auth = () => {
             <CardDescription>{t('auth.welcomeDescription', 'Sign in or create an account to get started')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="signin" className="w-full">
+            {/* "Skapa konto" from the guest banner lands on the sign-up tab (onboarding betyg 1 nov). */}
+            <Tabs defaultValue={new URLSearchParams(window.location.search).get("mode") === "signup" ? "signup" : "signin"} className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="signin">{t('auth.signIn', 'Sign In')}</TabsTrigger>
                 <TabsTrigger value="signup">{t('auth.signUp', 'Sign Up')}</TabsTrigger>

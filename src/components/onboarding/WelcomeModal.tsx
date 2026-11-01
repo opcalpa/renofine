@@ -7,12 +7,18 @@ import {
   DialogContent,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Home, Wrench, Loader2, ArrowLeft, ChevronDown, FileText, Eye, MessageSquare } from "lucide-react";
+import { Home, Wrench, Loader2, ArrowLeft, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type UserType = "homeowner" | "contractor";
-type Step = "language" | "measurement" | "userType" | "getStarted";
-export type QuickStartChoice = "guided" | "import" | "blank" | "explore";
+type Step = "language" | "userType";
+/**
+ * What opens when the welcome is done. "new" = the Nytt projekt card (onboarding betyg 1 nov: "Hur vill
+ * du börja?" offered four ways that the card and the landing already have). The rest are kept for
+ * callers that still pass them.
+ */
+export type QuickStartChoice = "new" | "guided" | "import" | "blank" | "explore";
+
 
 const PRIMARY_LANGUAGES = [
   { code: "sv", native: "Svenska", flag: "\u{1F1F8}\u{1F1EA}" },
@@ -32,6 +38,18 @@ const ADDITIONAL_LANGUAGES = [
 
 const ALL_LANGUAGES = [...PRIMARY_LANGUAGES, ...ADDITIONAL_LANGUAGES];
 
+/** The language is known when it was chosen before or the browser speaks one of ours: then it is not asked. */
+const languageKnown = () => {
+  const codes = new Set(ALL_LANGUAGES.map((l) => l.code));
+  try {
+    const saved = localStorage.getItem("i18nextLng");
+    if (saved && codes.has(saved.slice(0, 2))) return true;
+  } catch {
+    // Blocked storage: the browser's language decides.
+  }
+  return (navigator.languages ?? [navigator.language]).some((l) => codes.has(l.slice(0, 2)));
+};
+
 interface WelcomeModalProps {
   open: boolean;
   profileId?: string | null;
@@ -40,10 +58,12 @@ interface WelcomeModalProps {
 
 export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps) {
   const { t, i18n } = useTranslation();
-  const [step, setStep] = useState<Step>("language");
+  const hasPreselectedType = !profileId && !!localStorage.getItem("guest_user_type");
+  // Only what cannot be known is asked (onboarding betyg 1 nov): a guest who chose a role on the landing in a
+  // language we speak is asked nothing at all.
+  const [step, setStep] = useState<Step | null>(() => (!languageKnown() ? "language" : hasPreselectedType ? null : "userType"));
   const [selectedLanguage, setSelectedLanguage] = useState<string>(i18n.language);
   const [selectedType, setSelectedType] = useState<UserType | null>(null);
-  const [selectedMeasurement, setSelectedMeasurement] = useState<'metric' | 'imperial'>('metric');
   const [saving, setSaving] = useState(false);
   const [showAllLanguages, setShowAllLanguages] = useState(false);
 
@@ -61,8 +81,13 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
     }
   }, [open]);
 
+  // Nothing to ask: done at once, straight to the card.
+  useEffect(() => {
+    if (open && step === null) void handleQuickStartChoice("new");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, step]);
+
   const selectedInAdditional = ADDITIONAL_LANGUAGES.some(l => l.code === selectedLanguage);
-  const hasPreselectedType = !profileId && !!localStorage.getItem("guest_user_type");
 
   const handleLanguageContinue = async () => {
     if (!selectedLanguage) return;
@@ -86,31 +111,16 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
       language: selectedLanguage,
     });
 
-    if (selectedLanguage === "en") {
-      setSelectedMeasurement(/^en-(US|LR|MM)$/i.test(navigator.language) ? "imperial" : "metric");
-      setStep("measurement");
-    } else if (hasPreselectedType) {
-      setStep("getStarted");
-    } else {
-      setStep("userType");
-    }
-  };
-
-  const handleMeasurementContinue = async () => {
-    localStorage.setItem("renofine_measurement_system", selectedMeasurement);
+    // Feet and inches only where they are the norm; changed in the settings, never asked.
+    const measurement = selectedLanguage === "en" && /^en-(US|LR|MM)$/i.test(navigator.language) ? "imperial" : "metric";
+    localStorage.setItem("renofine_measurement_system", measurement);
     if (profileId) {
       try {
-        await supabase
-          .from("profiles")
-          .update({ measurement_system: selectedMeasurement } as Record<string, unknown>)
-          .eq("id", profileId);
+        await supabase.from("profiles").update({ measurement_system: measurement } as Record<string, unknown>).eq("id", profileId);
       } catch { /* ignore */ }
     }
-    if (hasPreselectedType) {
-      setStep("getStarted");
-    } else {
-      setStep("userType");
-    }
+    if (hasPreselectedType) await handleQuickStartChoice("new");
+    else setStep("userType");
   };
 
   const handleUserTypeContinue = async () => {
@@ -137,7 +147,7 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
         user_type: selectedType,
       });
 
-      setStep("getStarted");
+      await handleQuickStartChoice("new");
     } catch (error) {
       console.error("Error saving user type:", error);
     } finally {
@@ -164,7 +174,9 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
         quick_start_choice: choice,
       });
 
-      onComplete(selectedType!, choice);
+      // The role chosen on the landing, read here too: on a welcome with nothing to ask, the effect that
+      // copies it into state has not landed yet.
+      onComplete(selectedType ?? ((localStorage.getItem("guest_user_type") as UserType | null) ?? "homeowner"), choice);
     } catch (error) {
       console.error("Error completing onboarding:", error);
     } finally {
@@ -195,11 +207,11 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
     </div>
   );
 
-  const totalSteps = hasPreselectedType ? 2 : 3;
-  const currentStepIndex = step === "language" ? 0
-    : step === "measurement" ? 0
-    : step === "userType" ? 1
-    : hasPreselectedType ? 1 : 2;
+  const asksLanguage = !languageKnown() || step === "language";
+  const totalSteps = (asksLanguage ? 1 : 0) + (hasPreselectedType ? 0 : 1);
+  const currentStepIndex = step === "userType" && asksLanguage ? 1 : 0;
+
+  if (step === null) return null;
 
   return (
     <Dialog open={open}>
@@ -215,7 +227,7 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
             alt="Renofine"
             className="h-12 w-12 mb-4"
           />
-          {stepIndicator(currentStepIndex, totalSteps)}
+          {totalSteps > 1 && stepIndicator(currentStepIndex, totalSteps)}
         </div>
 
         <div className="px-6 pb-6">
@@ -267,53 +279,10 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
             </>
           )}
 
-          {step === "measurement" && (
-            <>
-              <div className="relative mb-1">
-                {prevStep("language")}
-                <h2 className="font-display text-xl font-normal tracking-tight text-center">
-                  {t("onboarding.measurementTitle", "Measurement system")}
-                </h2>
-              </div>
-              <p className="text-sm text-muted-foreground text-center mb-5">
-                {t("onboarding.measurementDesc", "How do you measure?")}
-              </p>
-
-              <div className="grid grid-cols-2 gap-3">
-                {([
-                  { key: "metric" as const, label: "Metric", sub: "m, cm, m²" },
-                  { key: "imperial" as const, label: "Imperial", sub: "ft, in, sq ft" },
-                ] as const).map((m) => (
-                  <button
-                    key={m.key}
-                    onClick={() => setSelectedMeasurement(m.key)}
-                    className={cn(
-                      "flex flex-col items-center gap-2 rounded-lg border p-5 transition-all",
-                      selectedMeasurement === m.key
-                        ? "border-[#2F5D4E] bg-[#2F5D4E]/5"
-                        : "border-border hover:border-[#2F5D4E]/30"
-                    )}
-                  >
-                    <span className="font-medium">{m.label}</span>
-                    <span className="text-xs text-muted-foreground">{m.sub}</span>
-                  </button>
-                ))}
-              </div>
-
-              <Button
-                className="w-full mt-4 bg-[#2F5D4E] hover:bg-[#2F5D4E]/90"
-                size="lg"
-                onClick={handleMeasurementContinue}
-              >
-                {t("common.continue", "Continue")}
-              </Button>
-            </>
-          )}
-
           {step === "userType" && (
             <>
               <div className="relative mb-1">
-                {prevStep("language")}
+                {asksLanguage && prevStep("language")}
                 <h2 className="font-display text-xl font-normal tracking-tight text-center">
                   {t("welcome.title")}
                 </h2>
@@ -373,88 +342,6 @@ export function WelcomeModal({ open, profileId, onComplete }: WelcomeModalProps)
             </>
           )}
 
-          {step === "getStarted" && (
-            <>
-              <div className="relative mb-1">
-                {prevStep(hasPreselectedType ? "language" : "userType")}
-                <h2 className="font-display text-xl font-normal tracking-tight text-center">
-                  {t("welcome.getStartedTitle", "How would you like to start?")}
-                </h2>
-              </div>
-              <p className="text-sm text-muted-foreground text-center mb-5">
-                {t("welcome.getStartedSubtitle", "Choose the best way to begin your first project")}
-              </p>
-
-              <div className="flex flex-col gap-2.5">
-                {([
-                  {
-                    choice: "guided" as QuickStartChoice,
-                    icon: MessageSquare,
-                    labelKey: "welcome.guidedSetup",
-                    descKey: "welcome.guidedSetupDesc",
-                    recommended: true,
-                  },
-                  {
-                    choice: "import" as QuickStartChoice,
-                    icon: FileText,
-                    labelKey: "welcome.importDocument",
-                    descKey: "welcome.importDocumentDesc",
-                    recommended: false,
-                  },
-                  {
-                    choice: "explore" as QuickStartChoice,
-                    icon: Eye,
-                    labelKey: "welcome.exploreDemo",
-                    descKey: "welcome.exploreDemoDesc",
-                    recommended: false,
-                  },
-                ]).map(({ choice, icon: Icon, labelKey, descKey, recommended }) => (
-                  <button
-                    key={choice}
-                    onClick={() => handleQuickStartChoice(choice)}
-                    disabled={saving}
-                    className={cn(
-                      "flex items-center gap-3.5 p-3.5 rounded-lg border transition-all text-left relative",
-                      "hover:border-[#2F5D4E]/40 hover:bg-[#2F5D4E]/5 active:scale-[0.99]",
-                      recommended ? "border-[#2F5D4E]/30 bg-[#2F5D4E]/5" : "border-border"
-                    )}
-                  >
-                    {recommended && (
-                      <span className="absolute -top-2 right-3 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#2F5D4E] text-white">
-                        {t("welcome.recommended", "Recommended")}
-                      </span>
-                    )}
-                    <div className={cn(
-                      "h-10 w-10 rounded-lg flex items-center justify-center shrink-0",
-                      recommended ? "bg-[#2F5D4E]/10" : "bg-muted"
-                    )}>
-                      <Icon className={cn("h-5 w-5", recommended ? "text-[#2F5D4E]" : "text-muted-foreground")} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm">{t(labelKey)}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{t(descKey)}</p>
-                    </div>
-                  </button>
-                ))}
-
-                <div className="text-center pt-1">
-                  <button
-                    onClick={() => handleQuickStartChoice("blank")}
-                    disabled={saving}
-                    className="text-xs text-muted-foreground hover:text-foreground underline-offset-4 hover:underline transition-colors"
-                  >
-                    {t("welcome.blankProjectLink", "or start with an empty project")}
-                  </button>
-                </div>
-              </div>
-
-              {saving && (
-                <div className="flex items-center justify-center py-2">
-                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-                </div>
-              )}
-            </>
-          )}
         </div>
       </DialogContent>
     </Dialog>

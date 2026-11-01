@@ -426,7 +426,8 @@
     "publicDemo": "Publik demo",
     "skip": "Hoppa över",
     "teamFeatureDescription": "Logga in för att bjuda in teammedlemmar och samarbeta i projektet.",
-    "visitor": "Besökare"
+    "visitor": "Besökare",
+    "bannerCreate": "Skapa konto"
   },
   "guestEstimate": {
     "detectedType": "Identifierad arbetstyp",
@@ -462,7 +463,9 @@
     "activateProject": "Påbörja projekt",
     "activateHintBoth": "Lägg till minst 1 arbete och 1 rum för att aktivera",
     "activateHintTask": "Lägg till minst 1 arbete för att aktivera",
-    "activateHintRoom": "Lägg till minst 1 rum för att aktivera"
+    "activateHintRoom": "Lägg till minst 1 rum för att aktivera",
+    "nextMeasure": "Nästa: skriv in måtten för {{room}}, så räknar Renaida resten.",
+    "measureRoom": "Skriv in måtten"
   },
   "planningTour": {
     "taskTable": {
@@ -1018,7 +1021,9 @@
       "description": "Här kan du följa framstegen, se bilder och kommunicera med ditt projektteam."
     },
     "measurementTitle": "Måttsystem",
-    "measurementDesc": "Hur mäter du?"
+    "measurementDesc": "Hur mäter du?",
+    "emptyTitle": "Här är tomt än.",
+    "emptyLine": "Beskriv jobbet eller släpp en mapp med offerter och ritningar, så gör Renaida ett projekt av det."
   },
   "invitation": {
     "youreInvited": "Du är inbjuden!",
@@ -6898,7 +6903,7 @@
     "quickQuote": "Snabboffert"
   },
   "planningTasks": {
-    "title": "Arbetsomfattning",
+    "title": "Arbeten",
     "description": "Definiera arbeten som ingår i din renovering, t.ex. målning, rivning, plattsättning",
     "empty": "Inga arbeten än",
     "emptyHint": "Lägg till arbetsmoment som ingår i din renovering",
@@ -7008,7 +7013,7 @@
     "guestTooltip": "Skapa ett konto för att importera rum och arbeten från dokument"
   },
   "planningRooms": {
-    "title": "Rumsplanering",
+    "title": "Rum",
     "description": "Lägg till rum och mått för att underlätta estimering",
     "empty": "Inga rum ännu",
     "emptyHint": "Lägg till rum för att planera mått och estimera material",
@@ -9755,7 +9760,9 @@
     "showFull": "Visa hela planen",
     "incVat": "ink. moms",
     "exVat": "ex. moms",
-    "dialogDesc": "Projektet är skapat. Så här ser planen ut."
+    "dialogDesc": "Projektet är skapat. Så här ser planen ut.",
+    "estimateTitle": "Renaidas uppskattning",
+    "range": "{{low}} till {{high}} kr"
   },
   "field": {
     "intent": {
@@ -11336,7 +11343,6 @@
   },
   "newProject": {
     "title": "Nytt projekt",
-    "tagline": "Fyll i det du vet, resten kan vänta",
     "lead": "Har du något redan? Släpp det här, så läser jag. Annars berätta nedan.",
     "dropWhat": "Mejlet från kunden, offerter, ritningar, foton, en hel mapp",
     "dropCost": "Renaida läser texten i filerna och fyller i rutorna nedan. Du ser vad hon fick ut innan något skapas.",

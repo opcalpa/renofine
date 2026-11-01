@@ -105,6 +105,8 @@ interface Props {
    * so the drop never folds into a half-finished restored conversation.
    */
   initialDroppedFiles?: File[];
+  /** The landing's own words ("Vad ska du renovera?"): the card opens with them in Vad. */
+  initialWhat?: string;
 }
 
 /** Read a file as base64 (data-URI prefix stripped) for edge-function upload. */
@@ -136,7 +138,7 @@ const WORK_TYPE_MATERIAL_KEYS: Partial<Record<WorkType, string[]>> = {
   golv: ['renaidaFlow.material.floor', 'renaidaFlow.material.skirting', 'renaidaFlow.material.underlay'],
 };
 
-export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner', isGuest = false, existingProjectId, onPopulated, initialDroppedFiles }: Props) {
+export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner', isGuest = false, existingProjectId, onPopulated, initialDroppedFiles, initialWhat }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [draft, setDraft] = useState<ProjectDraft>(emptyDraft());
@@ -317,7 +319,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
       snapshotRef.current = { stepId: 'type', rooms: 0, tasks: 0 };
       autoIngestedRef.current = false;
       setCardMode(!existingProjectId);
-      setCard({ address: '', what: '', customer: '', budget: '' });
+      setCard({ address: '', what: initialWhat ?? '', customer: '', budget: '' });
       nameTouchedRef.current = false;
     }
   }, [open]);
@@ -1417,9 +1419,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
               </span>
               <div>
                 <div className="text-sm font-semibold">{cardMode ? t('newProject.title', 'Nytt projekt') : t('renaidaFlow.ui.title')}</div>
-                <div className="text-[11px] text-muted-foreground">
-                  {cardMode ? t('newProject.tagline', 'Fyll i det du vet, resten kan vänta') : t('renaidaFlow.ui.tagline')}
-                </div>
+                {!cardMode && <div className="text-[11px] text-muted-foreground">{t('renaidaFlow.ui.tagline')}</div>}
               </div>
             </div>
 

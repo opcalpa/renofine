@@ -138,7 +138,7 @@ export type WorkTypeLabeller = (workType: WorkType) => string;
 export function taskTitle(task: DraftTask, labelFor: WorkTypeLabeller): string {
   if (task.customTitle) return task.customTitle;
   const label = labelFor(task.workType);
-  return task.roomName ? `${label} – ${task.roomName}` : label;
+  return task.roomName ? `${label}, ${task.roomName}` : label;
 }
 
 /**

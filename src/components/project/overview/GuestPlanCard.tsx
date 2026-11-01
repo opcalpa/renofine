@@ -55,8 +55,10 @@ export function GuestPlanCard({ projectId, rooms, tasks }: Props) {
 
   const plan = useMemo(() => buildRenovationPlan(input), [input]);
 
-  // Nothing to plan yet — an empty card would just be another empty state.
-  if (tasks.length === 0 || rooms.length === 0 || plan.totalHigh <= 0) return null;
+  // Nothing to plan yet — an empty card would just be another empty state. And no price before a size:
+  // a span for a kitchen nobody has measured is a made-up number (ekonomiregeln, onboarding betyg 1 nov).
+  const measured = rooms.some((r) => !!r.area_sqm || (!!r.width_mm && !!r.height_mm));
+  if (tasks.length === 0 || rooms.length === 0 || !measured || plan.totalHigh <= 0) return null;
 
   return (
     <>
@@ -65,10 +67,10 @@ export function GuestPlanCard({ projectId, rooms, tasks }: Props) {
           <div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Sparkles className="h-4 w-4 text-primary" />
-              {t('renovationPlan.title', 'Din renoveringsplan')}
+              {t('renovationPlan.estimateTitle', 'Renaidas uppskattning')}
             </div>
             <div className="mt-1 text-2xl font-semibold tabular-nums">
-              {formatSek(plan.totalLow)}–{formatSek(plan.totalHigh)} kr
+              {t('renovationPlan.range', '{{low}} till {{high}} kr', { low: formatSek(plan.totalLow), high: formatSek(plan.totalHigh) })}
               <span className="ml-2 align-middle text-xs font-normal text-muted-foreground">
                 {plan.incVat
                   ? t('renovationPlan.incVat', 'ink. moms')

@@ -114,6 +114,14 @@ Bygg i den här ordningen (arbetshästen), blind granskning efter 1 och 3:
 4. **Copyn i betygets tabell** (tomläget, bannern "Skapa konto" i stället för "Logga in", ögonbrynet bort, kortets dubblett).
 5. **Telefonen:** knappen heter "Nytt projekt" även där.
 **Carls beslut:** ska "Kom igång gratis" skapa ett konto eller gästläge? (Gästen får inget foto med sig.)
+**1 nov (arbetshästen): steg 1–5 byggda.** Hjältens ord och chips öppnar kortet med texten i Vad; "Kom igång → roll" frågar
+inget mer och öppnar kortet (språket frågas bara när det inte är känt, måttsystemet härleds, "Hur vill du börja?" borta);
+tomläget "Här är tomt än." + spökknapp; gästens första projekt pekar på "Nästa: skriv in måtten för Kök" (enda primär),
+inget pris före ett mått, märkt "Renaidas uppskattning", "20 300 till 35 700 kr", rubrikerna Arbeten/Rum utan rad under,
+"Snickeri, Kök"; ögonbrynet bort; banderollen "Skapa konto" (till registreringsfliken); "Nytt projekt" även på telefon.
+Den äldre sexstegsguiden nås bara via ?setup=guided. **Nya fynd:** (a) rummens måttfält tar inte decimalkomma ("2,4" blev 24,
+ytan 0,2 m²); (b) rundturen "Ditt arbetsomfång 1/6" startar efter första ändringen och täcker sidan: ännu ett lager, med
+tankstreck. Inloggade hemägarens Översikt (HomeownerPlanningView) har inte fått nästa-sak-raden än.
 
 ---
 id: new-project-card-blind-review-2026-11-01

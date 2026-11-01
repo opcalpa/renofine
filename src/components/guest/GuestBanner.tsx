@@ -57,9 +57,9 @@ export function GuestBanner({ className }: GuestBannerProps) {
         variant="outline"
         size="sm"
         className="shrink-0 h-7 text-xs border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900"
-        onClick={() => navigate("/auth")}
+        onClick={() => navigate("/auth?mode=signup")}
       >
-        {t('guest.bannerAction', 'Sign in')}
+        {t('guest.bannerCreate', 'Skapa konto')}
       </Button>
     </div>
   );

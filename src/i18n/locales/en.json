@@ -426,7 +426,8 @@
     "publicDemo": "Public demo",
     "skip": "Skip",
     "teamFeatureDescription": "Sign in to invite team members and collaborate on your project.",
-    "visitor": "Visitor"
+    "visitor": "Visitor",
+    "bannerCreate": "Create account"
   },
   "guestEstimate": {
     "detectedType": "Detected work type",
@@ -462,7 +463,9 @@
     "activateProject": "Start project",
     "activateHintBoth": "Add at least 1 task and 1 room to activate",
     "activateHintTask": "Add at least 1 task to activate",
-    "activateHintRoom": "Add at least 1 room to activate"
+    "activateHintRoom": "Add at least 1 room to activate",
+    "nextMeasure": "Next: enter the size of {{room}}, and Renaida works out the rest.",
+    "measureRoom": "Enter the size"
   },
   "planningTour": {
     "taskTable": {
@@ -1018,7 +1021,9 @@
       "description": "Here you can follow the progress, view photos, and communicate with your project team."
     },
     "measurementTitle": "Measurement system",
-    "measurementDesc": "How do you measure?"
+    "measurementDesc": "How do you measure?",
+    "emptyTitle": "Nothing here yet.",
+    "emptyLine": "Describe the job or drop a folder of quotes and drawings, and Renaida makes a project of it."
   },
   "invitation": {
     "youreInvited": "You're invited!",
@@ -6898,7 +6903,7 @@
     "quickQuote": "Quick quote"
   },
   "planningTasks": {
-    "title": "Scope of work",
+    "title": "Tasks",
     "description": "Define the tasks included in your renovation, e.g. painting, demolition, tiling",
     "empty": "No tasks yet",
     "emptyHint": "Add the work items included in your renovation",
@@ -7008,7 +7013,7 @@
     "guestTooltip": "Create an account to import rooms & tasks from documents"
   },
   "planningRooms": {
-    "title": "Room planning",
+    "title": "Rooms",
     "description": "Add rooms and dimensions to help estimate work",
     "empty": "No rooms yet",
     "emptyHint": "Add rooms to plan dimensions and estimate materials",
@@ -9755,7 +9760,9 @@
     "showFull": "Show the full plan",
     "incVat": "incl. VAT",
     "exVat": "excl. VAT",
-    "dialogDesc": "The project is created. This is what the plan looks like."
+    "dialogDesc": "The project is created. This is what the plan looks like.",
+    "estimateTitle": "Renaida’s estimate",
+    "range": "{{low}} to {{high}}"
   },
   "field": {
     "intent": {
@@ -11336,7 +11343,6 @@
   },
   "newProject": {
     "title": "New project",
-    "tagline": "Fill in what you know, the rest can wait",
     "lead": "Got something already? Drop it here and I will read it. Otherwise tell me below.",
     "dropWhat": "The customer’s email, quotes, drawings, photos, a whole folder",
     "dropCost": "Renaida reads the text in the files and fills in the boxes below. You see what she got before anything is created.",

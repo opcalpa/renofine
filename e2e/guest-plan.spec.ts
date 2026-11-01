@@ -101,10 +101,12 @@ test('finishing the wizard shows the plan, not a "project created" card', async 
   // The ask sits where the value is.
   await expect(page.getByRole('button', { name: /Spara planen/ })).toBeVisible();
 
-  // And the way back to it lives in the project.
+  // In the project the next thing is pointed at: the room's size. The price waits for it (onboarding betyg
+  // 1 nov: no span for a room nobody has measured).
   await page.getByRole('button', { name: 'Fortsätt utan konto' }).click();
   await page.waitForURL(/\/projects\//);
-  await expect(page.getByRole('button', { name: 'Visa hela planen' })).toBeVisible({ timeout: 25000 });
+  await expect(page.getByTestId('guest-next-measure')).toBeVisible({ timeout: 25000 });
+  await expect(page.getByText('Renaidas uppskattning')).toHaveCount(0);
 
   // The tour must NOT be covering the plan the guest just earned. It used to
   // auto-start here, and in three of five recorded journeys it was the last

@@ -309,13 +309,13 @@ const Projects = () => {
   }, []);
 
   // The landing page's "Vad ska du renovera?" hands the answer over here. Read
-  // once (takeGuestIntent clears as it reads) and go straight into the wizard —
-  // the visitor already answered its first question.
+  // once (takeGuestIntent clears as it reads): the Nytt projekt card opens with
+  // the words in Vad, the way in every other button takes (onboarding betyg 1 nov).
   useEffect(() => {
     const intent = takeGuestIntent();
     if (!intent) return;
     setGuestIntent(intent.description);
-    setShowGuidedSetup(true);
+    setRenaidaOpen(true);
   }, []);
 
   // Hidden A/B access to the legacy creation wizards (removed from the main UI
@@ -343,8 +343,10 @@ const Projects = () => {
       await refetch();
     }
 
-    // Handle quick start choice
-    if (quickStart === "guided") {
+    // Handle quick start choice: the Nytt projekt card, the one way in (onboarding betyg 1 nov).
+    if (quickStart === "new") {
+      setRenaidaOpen(true);
+    } else if (quickStart === "guided") {
       // Open the guided setup wizard
       setShowGuidedSetup(true);
     } else if (quickStart === "blank") {
@@ -541,7 +543,7 @@ const Projects = () => {
           <DashboardRedesign
             userId={user.id}
             userName={profile?.name as string | undefined}
-            onNewProject={() => setShowGuidedSetup(true)}
+            onNewProject={() => setRenaidaOpen(true)}
             onToggleBack={() => {
               setEditorialDashboard(false);
               localStorage.setItem("rf_dashboard_v2", "false");
@@ -731,9 +733,8 @@ const Projects = () => {
                   but hidden — reachable only via ?setup=guided / ?setup=planning
                   for a future A/B test against external users. */}
               <Button onClick={() => setRenaidaOpen(true)}>
-                <Sparkles className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">{t('projects.newProject', 'Nytt projekt')}</span>
-                <span className="sm:hidden">{t('common.create', 'Skapa')}</span>
+                <Sparkles className="mr-2 h-4 w-4" />
+                {t('projects.newProject', 'Nytt projekt')}
               </Button>
               <RenaidaProjectDialog
                 open={renaidaOpen}
@@ -745,6 +746,7 @@ const Projects = () => {
                 }
                 isGuest={isGuest}
                 initialDroppedFiles={renaidaFiles}
+                initialWhat={guestIntent ?? undefined}
               />
               <CreateProjectDialog
                 open={dialogOpen}
@@ -758,29 +760,16 @@ const Projects = () => {
           </div>
 
         {displayProjects.length === 0 && !showAdminProjects ? (
-          <div className="max-w-lg mx-auto text-center py-12 space-y-8">
-            <div>
-              <h3 className="text-2xl font-semibold mb-2">{t('onboarding.welcome')}</h3>
-              <p className="text-muted-foreground">{t('onboarding.welcomeDescription')}</p>
-            </div>
-            <div className="space-y-3">
-              <Button
-                className="w-full h-14 text-left justify-start px-6"
-                onClick={() => setShowGuidedSetup(true)}
-              >
-                <Plus className="h-5 w-5 mr-3 flex-shrink-0" />
-                <div>
-                  <div className="font-medium">{t('onboarding.createProject')}</div>
-                  <div className="text-xs text-primary-foreground/70">{t('onboarding.createProjectDesc')}</div>
-                </div>
-              </Button>
-              {/* "I have an invitation" button removed — it was permanently disabled
-                  (looked broken). Invitations arrive via email links, not from here. */}
-            </div>
-            {/* Skiva 1: the folder-drop wedge is invisible unless we say it exists. */}
-            <p className="hidden md:block text-sm text-muted-foreground border-t pt-6">
-              {t('folderDrop.emptyStateHint', '💡 Har du redan en mapp med kvitton, offerter och ritningar? Släpp den här — Renaida läser in den åt dig.')}
+          // Tom-vy, not a second primary (onboarding betyg 1 nov): "Nytt projekt" above is the one way in.
+          <div className="mx-auto max-w-md space-y-4 py-16 text-center" data-testid="projects-empty">
+            <p className="text-lg text-foreground">{t('onboarding.emptyTitle', 'Här är tomt än.')}</p>
+            <p className="text-sm text-muted-foreground">
+              {t('onboarding.emptyLine', 'Beskriv jobbet eller släpp en mapp med offerter och ritningar, så gör Renaida ett projekt av det.')}
             </p>
+            <Button variant="outline" onClick={() => setRenaidaOpen(true)} data-testid="projects-empty-new">
+              <Plus className="mr-2 h-4 w-4" />
+              {t('projects.newProject', 'Nytt projekt')}
+            </Button>
           </div>
         ) : effectiveViewMode === "timeline" ? (
           /* ---- Timeline view ---- */
