@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { useEditorUiStore } from './state/uiStore';
 import { undo } from './core/executor';
 import { analytics, AnalyticsEvents } from '@/lib/analytics';
-import { StageStep } from './StageStep';
+import { StageStep, stageLaidIn } from './StageStep';
 import { openImportQuestions } from './ImportQuestionsPanel';
 import { pendingQuestions } from './importQuestions';
 import { getUnifiedObjectById } from '../objectLibrary';
@@ -52,13 +52,11 @@ export function ImportStagesPanel() {
   const run = useEditorUiStore((s) => s.importStages);
   const hasPreview = useEditorUiStore((s) => !!s.importPreview);
   const [index, setIndex] = useState(0);
-  const [applied, setApplied] = useState(false);
   const [skipped, setSkipped] = useState(false);
   const [roomsOk, setRoomsOk] = useState(false);
 
   useEffect(() => {
     setIndex(0);
-    setApplied(false);
     setSkipped(false);
     setRoomsOk(false);
   }, [run]);
@@ -91,18 +89,22 @@ export function ImportStagesPanel() {
   };
   const stage = run.stages[index];
   const verdict = (choice: string) => analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: `stage_${stage?.id}_${choice}` });
-  const next = () => {
-    setApplied(false);
-    setIndex((i) => i + 1);
+  const next = () => setIndex((i) => i + 1);
+  // One click lays the stage in and goes on; the toast's Ångra takes it back.
+  const layIn = (s: NonNullable<typeof stage>) => {
+    s.apply();
+    verdict('keep');
+    stageLaidIn(t, s.count, t(STAGE_LABELS[s.id].key, STAGE_LABELS[s.id].fallback), () => {
+      analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: `stage_${s.id}_discard` });
+      setSkipped(true);
+    });
+    next();
   };
   const roomsRight = () => {
     analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: 'stage_rooms_keep' });
     setRoomsOk(true);
-    // "Ja, visa väggarna": the next stage is shown on the plan straight away.
-    if (stage) {
-      stage.apply();
-      setApplied(true);
-    }
+    // "Ja, lägg in väggarna": the next stage goes in straight away.
+    if (stage) layIn(stage);
   };
   const takeBack = (choice: 'wrong_scale' | 'remove_all') => {
     analytics.capture(AnalyticsEvents.DRAWING_IMPORT_CHOSEN, { choice: `stage_rooms_${choice}` });
@@ -149,8 +151,8 @@ export function ImportStagesPanel() {
               <Button size="sm" onClick={roomsRight} data-testid="import-stage-rooms-keep">
                 {stage
                   ? stage.id === 'walls'
-                    ? t('floormap.importStages.roomsKeepWalls', 'Ja, visa väggarna')
-                    : t('floormap.importStages.roomsKeepRest', 'Ja, visa resten')
+                    ? t('floormap.importStages.roomsKeepWalls', 'Ja, lägg in väggarna')
+                    : t('floormap.importStages.roomsKeepRest', 'Ja, lägg in resten')
                   : t('floormap.importStages.roomsDone', 'Ja')}
               </Button>
               {run.rescale && (
@@ -170,23 +172,9 @@ export function ImportStagesPanel() {
               count={stage.count}
               step={index + 1}
               total={run.stages.length}
-              applied={applied}
-              onApply={() => {
-                stage.apply();
-                setApplied(true);
-              }}
+              onApply={() => layIn(stage)}
               onSkip={() => {
                 verdict('skip');
-                setSkipped(true);
-                next();
-              }}
-              onKeep={() => {
-                verdict('keep');
-                next();
-              }}
-              onDiscard={() => {
-                verdict('discard');
-                undo();
                 setSkipped(true);
                 next();
               }}

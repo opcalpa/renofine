@@ -138,7 +138,7 @@ test.describe('Rita av lagret stegvis', () => {
     ]);
   });
 
-  test('lägger in ett slag i taget och frågar mellan varje', async ({ page }) => {
+  test('lägger in ett slag i taget, ett klick per steg', async ({ page }) => {
     await stubVision(page);
     await openDemoPlanner(page, { blank: true });
     await addLayer(page);
@@ -156,26 +156,22 @@ test.describe('Rita av lagret stegvis', () => {
     await expect.poll(async () => countShapes(page, 'room'), { timeout: 10000 }).toBe(roomsBefore + 2);
     // Väggarna har INTE smugit in på köpet.
     expect(await countShapes(page, 'wall')).toBe(wallsBefore);
-    // Och man kan faktiskt SE det den frågar om — panelen ligger inte över planen.
+    // Och man kan faktiskt SE det som lades in — panelen ligger inte över planen.
     expect(await panelClearsCanvasCentre(page)).toBe(true);
 
-    await page.getByTestId('trace-keep').click();
-
-    // Steg 2: väggar.
+    // Steg 2: väggar, direkt efter (avskalningen 31 okt: inget andra klick "Ja, behåll").
     await expect(page.getByTestId('trace-stage-walls')).toBeVisible();
     await page.getByTestId('trace-apply').click();
     await expect.poll(async () => countShapes(page, 'wall'), { timeout: 10000 }).toBe(wallsBefore + 3);
-    await page.getByTestId('trace-keep').click();
 
     // Steg 3: dörrar och fast inredning.
     await expect(page.getByTestId('trace-stage-details')).toBeVisible();
     await page.getByTestId('trace-apply').click();
-    await page.getByTestId('trace-keep').click();
 
     await expect(page.getByTestId('trace-done')).toBeVisible();
   });
 
-  test('"ångra steget" tar bort exakt det steget, inte det föregående', async ({ page }) => {
+  test('"Ångra steget" i toasten tar bort exakt det steget, inte det föregående', async ({ page }) => {
     await stubVision(page);
     await openDemoPlanner(page, { blank: true });
     await addLayer(page);
@@ -188,13 +184,12 @@ test.describe('Rita av lagret stegvis', () => {
     await expect(page.getByTestId('trace-stage-rooms')).toBeVisible({ timeout: 20000 });
     await page.getByTestId('trace-apply').click();
     await expect.poll(async () => countShapes(page, 'room'), { timeout: 10000 }).toBe(roomsBefore + 2);
-    await page.getByTestId('trace-keep').click();
 
     await expect(page.getByTestId('trace-stage-walls')).toBeVisible();
     await page.getByTestId('trace-apply').click();
     await expect.poll(async () => countShapes(page, 'wall'), { timeout: 10000 }).toBe(wallsBefore + 3);
 
-    await page.getByTestId('trace-discard').click();
+    await page.locator('[data-sonner-toast]').filter({ hasText: 'väggar inlagda' }).getByRole('button', { name: 'Ångra steget' }).click();
 
     // Väggarna är borta, rummen står kvar — ett steg är ett ångra-steg.
     await expect.poll(async () => countShapes(page, 'wall'), { timeout: 10000 }).toBe(wallsBefore);
@@ -210,11 +205,9 @@ test.describe('Rita av lagret stegvis', () => {
 
     await expect(page.getByTestId('trace-stage-rooms')).toBeVisible({ timeout: 20000 });
     await page.getByTestId('trace-apply').click();
-    await page.getByTestId('trace-keep').click();
 
     await expect(page.getByTestId('trace-stage-walls')).toBeVisible();
     await page.getByTestId('trace-apply').click();
-    await page.getByTestId('trace-keep').click();
 
     // Rakt till slutet — ingen tom fråga om noll dörrar.
     await expect(page.getByTestId('trace-done')).toBeVisible();
@@ -255,10 +248,8 @@ test.describe('Rita av lagret stegvis', () => {
 
     await expect(page.getByTestId('trace-stage-rooms')).toBeVisible({ timeout: 20000 });
     await page.getByTestId('trace-apply').click();
-    await page.getByTestId('trace-keep').click();
     await expect(page.getByTestId('trace-stage-walls')).toBeVisible();
     await page.getByTestId('trace-apply').click();
-    await page.getByTestId('trace-keep').click();
 
     // Not a quiet "done": the next step is giving it a scale.
     await expect(page.getByTestId('trace-set-scale')).toBeVisible();

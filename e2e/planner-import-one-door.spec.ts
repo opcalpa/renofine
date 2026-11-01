@@ -208,14 +208,13 @@ test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och för
   await expect(panel.getByTestId('import-stage-rooms')).toContainText('Stämmer rummen?');
   await expect(panel.locator('button.bg-primary')).toHaveCount(1);
   await expect(panel.locator('button.bg-primary')).toHaveAttribute('data-testid', 'import-stage-rooms-keep');
-  await expect(panel.getByTestId('import-stage-rooms-keep')).toHaveText('Ja, visa väggarna');
+  await expect(panel.getByTestId('import-stage-rooms-keep')).toHaveText('Ja, lägg in väggarna');
   await panel.locator('button.bg-primary').click();
-  await expect(panel.getByTestId('import-stage-walls')).toBeVisible();
+  // One click: the walls are in and the next stage is asked (avskalningen 31 okt), Ångra in the toast.
   await expect.poll(() => countShapes(page, 'wall')).toBeGreaterThan(walls);
-  await expect(panel).toContainText('Ser det rätt ut?');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-stage-walls.png` });
   // Taking the walls back leaves the rooms.
-  await panel.getByTestId('import-stage-discard').click();
+  await page.locator('[data-sonner-toast]').filter({ hasText: 'inlagda' }).getByRole('button', { name: 'Ångra steget' }).click();
   await expect.poll(() => countShapes(page, 'wall')).toBe(walls);
   expect(await countShapes(page, 'room')).toBe(rooms + found);
   // The furnishings drawn in the PDF's lines come as their own stage (wardrobes, a basin, appliances), even
@@ -228,7 +227,7 @@ test('en säljplan där linjerna bara ger 20 av 50 m² läses som bild, och för
   await expect.poll(async () => (await objects()).length).toBeGreaterThanOrEqual(3);
   expect(await objects()).not.toContain('object');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/one-door-stage-details.png` });
-  await panel.locator('button.bg-primary').click();
+  // One click per stage: the details in, the import is done.
   await expect(panel.getByTestId('import-stages-done')).toBeVisible();
 });
 

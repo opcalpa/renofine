@@ -4,8 +4,7 @@
  * A hand sketch is the low-confidence case. Dropping a whole floor plan on
  * someone and leaving them to clean it up is how a helpful feature becomes a
  * chore, so this applies ONE kind of thing at a time — rooms, then walls, then
- * doors and fixtures — and shows each on the canvas before asking whether to
- * keep it.
+ * doors and fixtures — each laid in with one click, "Ångra steget" in its toast.
  *
  * A FLOATING PANEL, not a dialog: the question is "does this look right?", and
  * a modal centred over the drawing hides the very thing being judged. It sits
@@ -25,9 +24,9 @@ import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute, transaction } from './core/commands';
 import { cutsRoom, foreignRooms } from './geometry/foreignRooms';
-import { getShapes, undo } from './core/executor';
+import { getShapes } from './core/executor';
 import { analyzeLayer, type TraceResult, type TraceStageId } from '@/services/traceLayer';
-import { StageStep } from './StageStep';
+import { StageStep, stageLaidIn } from './StageStep';
 
 const STAGE_LABELS: Record<TraceStageId, { key: string; fallback: string }> = {
   rooms: { key: 'floormap.trace.stageRooms', fallback: 'rum' },
@@ -43,8 +42,6 @@ export const TraceLayerPanel = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<TraceResult | null>(null);
   const [index, setIndex] = useState(0);
-  /** True once this stage's shapes are on the canvas, awaiting a verdict. */
-  const [applied, setApplied] = useState(false);
   /** "Ange ett mått" is in progress: the calibrate tool waits for two clicks. */
   const [settingScale, setSettingScale] = useState(false);
 
@@ -61,7 +58,6 @@ export const TraceLayerPanel = () => {
     if (!traceLayerId) {
       setResult(null);
       setIndex(0);
-      setApplied(false);
       setAnalyzing(false);
       setSettingScale(false);
       return;
@@ -120,9 +116,9 @@ export const TraceLayerPanel = () => {
 
   /** A stage with nothing in it is skipped, never shown as an empty question. */
   useEffect(() => {
-    if (!stage || applied) return;
+    if (!stage) return;
     if (stage.shapes.length === 0) setIndex((i) => i + 1);
-  }, [stage, applied]);
+  }, [stage]);
 
   /** Once the measurement lands the flag is gone; leave the tool too. */
   useEffect(() => {
@@ -161,7 +157,6 @@ export const TraceLayerPanel = () => {
     const skipped = stage.shapes.length - placed.length;
     if (placed.length === 0) {
       toast.info(t('floormap.trace.allCutRooms', 'Väggarna här skulle gå tvärs genom rum du redan har, så de lades inte in.'));
-      setApplied(false);
       setIndex((i) => i + 1);
       return;
     }
@@ -192,18 +187,8 @@ export const TraceLayerPanel = () => {
     if (skipped > 0) {
       toast.info(t('floormap.trace.someCutRooms', '{{count}} väggar skulle gå tvärs genom rum du redan har och lades inte in.', { count: skipped }));
     }
-    setApplied(true);
-  };
-
-  const keep = () => {
-    setApplied(false);
-    setIndex((i) => i + 1);
-  };
-
-  const discard = () => {
-    // The whole stage went in as one transaction, so one undo takes it out.
-    undo();
-    setApplied(false);
+    // The whole stage went in as one transaction, so the toast's one undo takes it out.
+    stageLaidIn(t, placed.length, label(stage.id), () => {});
     setIndex((i) => i + 1);
   };
 
@@ -290,11 +275,8 @@ export const TraceLayerPanel = () => {
               count={stage.shapes.length}
               step={index + 1}
               total={stages.length}
-              applied={applied}
               onApply={applyStage}
               onSkip={() => setIndex((i) => i + 1)}
-              onKeep={keep}
-              onDiscard={discard}
               testPrefix="trace"
             />
           </div>
