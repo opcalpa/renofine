@@ -79,6 +79,9 @@ på hela väggen och toasten säger "Hela väggen är 70 mm nu, mot Kök, Hall o
 Återanvänd `wallParts` + `applyPhaseToPart`. (b) Raden och högerklickets rubrik säger alla rum väggen gränsar till;
 Väggtyp bockar gällande rad; "Markera hela kedjan" visar en grå förklaring när den saknas och finns även i Markera ▸.
 Ordning: (b) först, sedan (a). Spegling av lådskåp och "Utförande 1 850" efter 1 900: egna småkort, objektpanelen.
+**KLART 1 nov (arbetshästen):** (b) kvittensen 137f6976, (a) delningen 34c17d31 (`onWallPart`, Väggtyp frågar först,
+skriven tjocklek/höjd → toast längst ned med "Bara mot Kök"). Kvar ur kortet: spegling av lådskåp, Utförande efter höjd,
+Esc i ⋯-fält, "Hela planen i fel skala?" i väggmenyn.
 
 ---
 id: planner-pdf-export-dimensions-2026-10-31
@@ -137,7 +140,7 @@ test utan mock. Tankstrecket i texten bort.
 
 ---
 id: project-create-name-field-2026-10-31
-status: todo
+status: done
 priority: P2
 tags: [onboarding, renaida, ux, blind-granskning, carl-decision]
 created: 2026-10-31
@@ -162,6 +165,9 @@ chatt: Renaidas rad, släppytan störst (foton, ritning, mejl, offerter, mapp; k
 Vad (fritext eller punkter, röst) / Vem (bara proffs), Mer hopfällt (budget, klart när), Skapa öppnar projektet. Det som
 släpps fyller boxarna (kvittot på dokumentet), Renaida föreslår rum/arbeten/budget efteråt i Översikt. Ersätter chattens
 första steg och CreateProjectDialog. Kortet kan byggas nu; förslagsbrickan väntar på tre samtal (firmaägare, PL, hemägare).
+**KLART 1 nov (arbetshästen, 9273500b):** kortet byggt i Renaida-dialogen (`NewProjectCard.tsx`), knappen heter Nytt projekt,
+chatten bakom "Hellre prata med Renaida". Namnet härleds ("Nytt kök, Odengatan 45"). Kvar: förslagsbrickan (väntar på
+samtal) och den tomma sidan (`project-open-empty-page-2026-11-01`).
 
 ---
 id: fraga-projektdokumenten-rag-2026-10-30
