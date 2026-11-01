@@ -49,7 +49,7 @@
     "selectMenu": "Select",
     "phaseMenu": "Existing, demolish or new",
     "orderMenu": "Order: front or back",
-    "wallIn": "Wall in {{room}}"
+    "wallToward": "Wall along {{rooms}}"
   },
   "templates": {
     "tabLabel": "Templates",
@@ -3228,7 +3228,8 @@
       "multiDetailsTitle": "Change them all at once: what you set applies to every one.",
       "more": "More for the selection",
       "wallRunMore": "Select the whole wall ({{n}} pieces)",
-      "hideShort": "Hide on the plan (still counted in quantities)"
+      "hideShort": "Hide on the plan (still counted in quantities)",
+      "partitionShort": "Partition"
     },
     "view2d": "2D",
     "viewSettings": "View",
@@ -3980,7 +3981,8 @@
     },
     "wallChain": {
       "button": "Select the whole chain ({{count}} walls)",
-      "hint": "Selects the walls joined end to end, so you can paint, set the height of or move them at once. The chain stops where three walls meet."
+      "hint": "Selects the walls joined end to end, so you can paint, set the height of or move them at once. The chain stops where three walls meet.",
+      "none": "No chain: the wall does not continue end to end into another (a chain stops where three walls meet)."
     },
     "snap": {
       "straight": "straight"
@@ -11181,7 +11183,8 @@
     "otherRoom": "the room next door",
     "toward": "toward {{room}}",
     "label": "Length",
-    "title": "Type the wall's real length. There you can also rescale the whole plan if everything was drawn in the wrong scale."
+    "title": "Type the wall's real length. There you can also rescale the whole plan if everything was drawn in the wrong scale.",
+    "along": "runs along {{rooms}}"
   },
   "drawingSheet": {
     "title": "Drawing to scale, to print or send",

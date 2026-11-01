@@ -16,6 +16,7 @@ import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { roomsBesideWall, type WallSideKey } from './geometry/wallSides';
 import { wallLengthReadout, wallLengthText } from './geometry/wallLengthReadout';
+import { listNames, wallRoomNames } from './geometry/wallSplit';
 
 export function WallLengthButton({ wall, room }: { wall: FloorMapShape; room?: FloorMapShape | null }) {
   const { t } = useTranslation();
@@ -29,6 +30,8 @@ export function WallLengthButton({ wall, room }: { wall: FloorMapShape; room?: F
   // The same words as Väggdetaljer: which side, or "väggmitt" (Cowork F807: "Längd 2 967" said neither).
   const readout = wallLengthReadout(shapes, wall, inside ? 'inside' : 'centre', room?.id ?? null);
   if (!readout) return null;
+  // A wall past several rooms says so before its type or thickness is changed (blind review 1 nov).
+  const along = wallRoomNames(wall, shapes, wall.planId ?? null);
   return (
     <button
       type="button"
@@ -38,6 +41,11 @@ export function WallLengthButton({ wall, room }: { wall: FloorMapShape; room?: F
       className="flex h-8 items-center gap-1 rounded-md px-2 text-xs text-gray-600 tabular-nums transition-colors hover:bg-gray-100 hover:text-gray-900"
     >
       {t('wallLengthButton.label', 'Längd')} <span className="text-gray-900">{wallLengthText(readout, t)}</span>
+      {along.length > 1 && (
+        <span className="text-gray-500" data-testid="selection-wall-rooms">
+          · {t('wallLengthButton.along', 'går mot {{rooms}}', { rooms: listNames(along, t('common.and', 'och')) })}
+        </span>
+      )}
     </button>
   );
 }

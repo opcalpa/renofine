@@ -13,6 +13,7 @@ import { getUnifiedObjectById } from '../objectLibrary';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FloorMapShape } from '../types';
 import {
+  Check,
   ChevronDown,
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -595,6 +596,10 @@ export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
   const [open, setOpen] = useState(false);
   const ids = walls.map((w) => w.id);
   const allPartitions = walls.every((w) => wallKindOf(w) === 'partition');
+  // The row that holds now is ticked, so a choice is seen to have taken (blind review 1 nov: Lättvägg never showed).
+  const thickness = walls.every((w) => (w.thicknessMM ?? 150) === (walls[0].thicknessMM ?? 150)) ? (walls[0].thicknessMM ?? 150) : null;
+  const current = WALL_THICKNESS_PRESETS.find((p) => p.mm === thickness);
+  const tick = (on: boolean) => <Check className={`h-3.5 w-3.5 shrink-0 text-gray-700 ${on ? '' : 'invisible'}`} />;
   const row = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-gray-700 hover:bg-gray-100';
   return (
     <div className="w-full">
@@ -606,12 +611,18 @@ export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
       >
         <Columns3 className="h-4 w-4 text-gray-500" />
         <span className="flex-1 text-left">{t('floormap.selection.wallType', 'Väggtyp')}</span>
+        {!open && (current || allPartitions) && (
+          <span className="text-gray-500" data-testid="wall-type-current">
+            {allPartitions ? t('floormap.selection.partitionShort', 'Skiljevägg') : t(current!.labelKey, current!.fallback)}
+          </span>
+        )}
         <ChevronDown className={`h-3.5 w-3.5 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div className="ml-6 border-l pl-1" role="menu">
           {WALL_THICKNESS_PRESETS.map((p) => (
-            <button key={p.mm} role="menuitem" className={row} onClick={() => execute('wall.setThickness', { ids, thicknessMM: p.mm })}>
+            <button key={p.mm} role="menuitem" aria-checked={thickness === p.mm} className={row} onClick={() => execute('wall.setThickness', { ids, thicknessMM: p.mm })}>
+              {tick(thickness === p.mm)}
               <span className="flex-1">{t(p.labelKey, p.fallback)}</span>
               <span className="text-muted-foreground">{p.mm} mm</span>
             </button>
@@ -628,6 +639,7 @@ export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
               })
             }
           >
+            {tick(allPartitions)}
             <span className="flex min-w-0 flex-col whitespace-normal">
               <span>
                 {allPartitions

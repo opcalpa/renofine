@@ -15,7 +15,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { mergeLabel, mergeRooms } from './MergeRoomsAction';
 import { choiceLabel, mergeSelectedWalls, wallMergeChoices } from './MergeWallsAction';
-import { chainLabel, chainOf, selectChain } from './SelectChainAction';
+import { ChainMissing, chainLabel, chainOf, selectChain } from './SelectChainAction';
 import { mergeableRooms } from './geometry/mergeRooms';
 import {
   Layers,
@@ -67,7 +67,7 @@ import { similarShapeIds } from './core/selectSimilar';
 import { nearestRoomCorner, wallCornerTargets } from './geometry/wallCornerTargets';
 import { PhaseMenuItems } from './PhaseQuickActions';
 import { isPhaseable } from './phase';
-import { wallPartAt } from './geometry/wallSplit';
+import { listNames, wallPartAt, wallRoomNames } from './geometry/wallSplit';
 
 interface EditorContextMenuProps {
   x: number;
@@ -119,6 +119,10 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
   const merge = useMemo(() => (selected.length === 2 && selected.every((s) => s.type === 'room') ? mergeableRooms(selected, shapes) : null), [selected, shapes]);
   const wallChoices = useMemo(() => wallMergeChoices(selected), [selected]);
   const chain = useMemo(() => chainOf(selected, shapes, useFloorMapStore.getState().currentPlanId), [selected, shapes]);
+  const wallRooms = useMemo(
+    () => (singleWall ? wallRoomNames(selected[0], shapes, useFloorMapStore.getState().currentPlanId) : []),
+    [singleWall, selected, shapes]
+  );
   const wallRoom = singleWall
     ? findRoomForWall(selected[0], shapes, useFloorMapStore.getState().currentPlanId)
     : null;
@@ -271,8 +275,8 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                 : singleRoom
                   ? singleRoom.name || t('floorDetails.unnamed', 'Rum utan namn')
                   : singleWall
-                    ? wallRoom?.name
-                      ? t('contextMenu.wallIn', 'Vägg i {{room}}', { room: wallRoom.name })
+                    ? wallRooms.length
+                      ? t('contextMenu.wallToward', 'Vägg mot {{rooms}}', { rooms: listNames(wallRooms, t('common.and', 'och')) })
                       : t('floormap.instructions.wall', 'Vägg')
                     : singleOpening
                       ? singleOpening.openingKind === 'window'
@@ -337,8 +341,9 @@ export const EditorContextMenu: React.FC<EditorContextMenuProps> = ({ x, y, wall
                 : t('contextMenu.roundCorner', 'Runda hörnet: en böj i stället för ett skarpt hörn')}
             </button>
           )}
-          {(chain || (similar && similar.inRoom.length > 1) || (similar && similar.inPlan.length > similar.inRoom.length)) && (
+          {(singleWall || chain || (similar && similar.inRoom.length > 1) || (similar && similar.inPlan.length > similar.inRoom.length)) && (
             <Sub icon={ListChecks} label={t('contextMenu.selectMenu', 'Markera')} testId="context-sub-select">
+              {singleWall && !chain && <ChainMissing />}
               {chain && (
                 <button className={ITEM_CLASS} data-testid="context-select-wall-chain" onClick={run(() => selectChain(chain))}>
                   <Spline className="h-4 w-4" />

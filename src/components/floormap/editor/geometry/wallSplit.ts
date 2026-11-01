@@ -127,6 +127,26 @@ export function wallSpans(wall: FloorMapShape, shapes: FloorMapShape[], planId: 
   return out;
 }
 
+/**
+ * The rooms a wall runs along, on either side, in order along it: what the selection row and the
+ * right-click say ("Vägg mot Kök, Hall och Badrum"), so a wall longer than it looks is seen before
+ * its type or thickness is changed (blind review 1 nov: Lättvägg in the kitchen changed the bathroom).
+ */
+/** "Kök, Hall och Badrum": names joined the way a sentence lists them. */
+export const listNames = (names: string[], and: string) =>
+  names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`;
+
+export function wallRoomNames(wall: FloorMapShape, shapes: FloorMapShape[], planId: string | null): string[] {
+  const spans = wallSpans(wall, shapes, planId);
+  const all = [...spans.front, ...spans.back].filter((s) => s.room).sort((a, b) => a.t0 - b.t0);
+  const names: string[] = [];
+  for (const s of all) {
+    const name = s.room!.name?.trim();
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names;
+}
+
 const whole = (s: WallSpan) => s.t0 <= 0 && s.t1 >= 1;
 
 /**

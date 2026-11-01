@@ -49,7 +49,7 @@
     "selectMenu": "Markera",
     "phaseMenu": "Befintligt, rivs eller nytt",
     "orderMenu": "Ordning: främst eller bakerst",
-    "wallIn": "Vägg i {{room}}"
+    "wallToward": "Vägg mot {{rooms}}"
   },
   "templates": {
     "tabLabel": "Mallar",
@@ -2583,7 +2583,8 @@
       "multiDetailsTitle": "Ändra alla på en gång: det du ställer in gäller varenda en.",
       "more": "Mer för det markerade",
       "wallRunMore": "Markera hela väggen ({{n}} delar)",
-      "hideShort": "Dölj på planen (räknas ändå i mängder)"
+      "hideShort": "Dölj på planen (räknas ändå i mängder)",
+      "partitionShort": "Skiljevägg"
     },
     "view2d": "2D",
     "viewSettings": "Visning",
@@ -3335,7 +3336,8 @@
     },
     "wallChain": {
       "button": "Markera hela kedjan ({{count}} väggar)",
-      "hint": "Markerar väggarna som hänger ihop ände mot ände, så du kan färga, ge höjd eller flytta dem i ett. Kedjan stannar där tre väggar möts."
+      "hint": "Markerar väggarna som hänger ihop ände mot ände, så du kan färga, ge höjd eller flytta dem i ett. Kedjan stannar där tre väggar möts.",
+      "none": "Ingen kedja: väggen fortsätter inte ände mot ände i en annan (kedjan stannar där tre väggar möts)."
     },
     "snap": {
       "straight": "rak"
@@ -11181,7 +11183,8 @@
     "otherRoom": "rummet bredvid",
     "toward": "mot {{room}}",
     "label": "Längd",
-    "title": "Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala."
+    "title": "Skriv väggens riktiga längd. Där kan du också skala om hela planen om allt blev ritat i fel skala.",
+    "along": "går mot {{rooms}}"
   },
   "drawingSheet": {
     "title": "Ritning i skala, att skriva ut eller skicka",

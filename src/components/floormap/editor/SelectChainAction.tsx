@@ -33,7 +33,8 @@ export function SelectChainAction({ wall }: { wall: FloorMapShape }) {
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const chain = chainOf([wall], shapes, planId);
-  if (!chain) return null;
+  // Said, not hidden (blind review 1 nov: looked for on the kitchen wall, nothing said why it was not there).
+  if (!chain) return <ChainMissing />;
   return (
     <button
       type="button"
@@ -45,5 +46,15 @@ export function SelectChainAction({ wall }: { wall: FloorMapShape }) {
       <Spline className="h-3.5 w-3.5" />
       {chainLabel(chain, t)}
     </button>
+  );
+}
+
+/** Why there is no chain: the wall meets no other end on end, or stops where three meet. */
+export function ChainMissing() {
+  const { t } = useTranslation();
+  return (
+    <p className="px-2 py-1.5 text-[11px] leading-snug text-gray-400" data-testid="wall-chain-missing">
+      {t('floormap.wallChain.none', 'Ingen kedja: väggen fortsätter inte ände mot ände i en annan (kedjan stannar där tre väggar möts).')}
+    </p>
   );
 }
