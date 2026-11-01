@@ -82,9 +82,9 @@ export function RoomTakeoffRow({
     if (takeoff.wallGrossSqm !== takeoff.wallNetSqm) lines.push({ label: t('takeoff.wallGross', 'brutto'), value: sqm(takeoff.wallGrossSqm), sub: true });
     if (takeoff.wallOpeningsSqm > 0) lines.push({ label: t('takeoff.wallOpenings', 'minus dörrar och fönster'), value: sqm(takeoff.wallOpeningsSqm), sub: true });
     if (takeoff.wallBehindObjectsSqm > 0) lines.push({ label: t('takeoff.wallBehind', 'minus bakom skåp och vitvaror'), value: sqm(takeoff.wallBehindObjectsSqm), sub: true });
-    // Chosen in Golvdetaljer: what is bought ("Golvsockel 12,6 m · 70 mm slät"); never chosen: an estimate.
-    if (takeoff.skirtingOff) lines.push({ label: t('skirtingDetails.row', 'Golvsockel'), value: t('skirtingDetails.none', 'ingen') });
-    else if (skirting) lines.push({ label: `${t('skirtingDetails.row', 'Golvsockel')} · ${skirtingWords(skirting)}`, value: m(takeoff.skirtingMm) });
+    // Chosen in Golvdetaljer: what is bought ("Golvlist 12,6 m · 70 mm slät"); never chosen: an estimate.
+    if (takeoff.skirtingOff) lines.push({ label: t('skirtingDetails.row', 'Golvlist'), value: t('skirtingDetails.none', 'ingen') });
+    else if (skirting) lines.push({ label: `${t('skirtingDetails.row', 'Golvlist')} · ${skirtingWords(skirting)}`, value: m(takeoff.skirtingMm) });
     else lines.push({ label: t('takeoff.skirting', 'Golvlist'), value: m(takeoff.skirtingMm) });
     if (takeoff.skirtingBehindObjectsMm > 0 && !takeoff.skirtingOff) {
       lines.push({ label: t('takeoff.skirtingBehind', 'ingen bakom skåp och vitvaror'), value: m(takeoff.skirtingBehindObjectsMm), sub: true });

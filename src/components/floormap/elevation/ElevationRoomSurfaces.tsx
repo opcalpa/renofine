@@ -102,7 +102,7 @@ export function ElevationSkirting({
             y={floorY - h - 13 / zoom}
             width={(b - a) * frame.effectiveScale - 6 / zoom}
             align="right"
-            text={t('roomElevation.skirtingAt', 'Golvsockel {{mm}}', { mm: skirting.heightMM.toLocaleString('sv-SE') })}
+            text={t('roomElevation.skirtingAt', 'Golvlist {{mm}}', { mm: skirting.heightMM.toLocaleString('sv-SE') })}
             fontSize={10 / zoom}
             fill={OBJECT_STYLE.hiddenInk}
             listening={false}

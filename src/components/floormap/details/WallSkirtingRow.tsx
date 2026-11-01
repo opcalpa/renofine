@@ -59,7 +59,7 @@ export function WallSkirtingRow({
     <Row
       id={id}
       // On a face the plan names after another room, the row says whose skirting it is.
-      label={room.id === beside?.id ? t('wallDetails.skirting', 'Sockel') : t('wallDetails.skirtingIn', 'Sockel i {{room}}', { room: room.name?.trim() || t('floorDetails.unnamed', 'Rum utan namn') })}
+      label={room.id === beside?.id ? t('wallDetails.skirting', 'Golvlist') : t('wallDetails.skirtingIn', 'Golvlist i {{room}}', { room: room.name?.trim() || t('floorDetails.unnamed', 'Rum utan namn') })}
       value={none ? t('wallDetails.noSkirtingHere', 'ingen här') : words(skirting)}
       unset={none}
       swatch={none ? null : skirtingColor(skirting)}
@@ -67,10 +67,10 @@ export function WallSkirtingRow({
       onToggle={onToggle}
     >
       <Choice
-        label={t('wallDetails.skirtingLabel', 'Sockel längs den här väggen')}
+        label={t('wallDetails.skirtingLabel', 'Golvlist längs den här väggen')}
         options={[
           { value: 'yes', label: t('wallDetails.skirtingYes', 'Som i rummet') },
-          { value: 'none', label: t('wallDetails.skirtingNone', 'Ingen sockel här') },
+          { value: 'none', label: t('wallDetails.skirtingNone', 'Ingen golvlist här') },
         ]}
         value={none ? 'none' : 'yes'}
         onPick={(v) => onNoSkirting(v === 'none')}

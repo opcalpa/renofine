@@ -1,8 +1,8 @@
 /**
  * Golvsockel per rum och taket som yta (skirting-as-room-surface,
  * surfaces-and-objects-in-all-three-views):
- * - 70 mm slät sockel slås på i Golvdetaljer; Mängder säger "Golvsockel · 70 mm slät"
- * - "Ingen sockel här" på en vägg drar av hela den väggen
+ * - 70 mm slät sockel slås på i Golvdetaljer; Mängder säger "Golvlist · 70 mm slät"
+ * - "Ingen golvlist här" på en vägg drar av hela den väggen
  * - väggvyn ritar remsan längs golvet och stannar vid skåpen; klick på golvremsan öppnar
  *   Golvdetaljer, klick på takkanten öppnar Takfärg
  * - 3D bygger listen lika lång som mängden; taket döljs uppifrån, "Visa tak" lägger på det,
@@ -86,7 +86,7 @@ test('sockel: 70 mm slät runt rummet, bortvald på en vägg, ritad i väggvyn; 
   const all = await metres();
   expect(all).toBeGreaterThan(10);
   await page.getByTestId('row-room-takeoff-toggle').click();
-  await expect(page.getByTestId('room-takeoff-lines')).toContainText('Golvsockel · 70 mm slät');
+  await expect(page.getByTestId('room-takeoff-lines')).toContainText('Golvlist · 70 mm slät');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/B-1-sockel-panel-efter.png` });
 
   // The bottom wall: no skirting here. The panel's own wall row says so, and the metres drop by the wall.

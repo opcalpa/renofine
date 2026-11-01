@@ -86,7 +86,7 @@ export function SkirtingRow({
   return (
     <Row
       id="room-skirting"
-      label={t('skirtingDetails.row', 'Golvsockel')}
+      label={t('skirtingDetails.row', 'Golvlist')}
       value={value}
       unset={!skirting.on}
       swatch={skirting.on ? skirtingColor(skirting) : null}
@@ -94,10 +94,10 @@ export function SkirtingRow({
       onToggle={onToggle}
     >
       <Choice
-        label={t('skirtingDetails.onLabel', 'Golvsockel i rummet')}
+        label={t('skirtingDetails.onLabel', 'Golvlist i rummet')}
         options={[
           { value: 'on', label: t('skirtingDetails.on', 'Ja, runt rummet') },
-          { value: 'off', label: t('skirtingDetails.off', 'Ingen sockel') },
+          { value: 'off', label: t('skirtingDetails.off', 'Ingen golvlist') },
         ]}
         value={skirting.on ? 'on' : stored ? 'off' : null}
         onPick={(v) => set({ on: v === 'on' })}
@@ -105,7 +105,7 @@ export function SkirtingRow({
         testPrefix="skirting"
       />
       <p className="mt-2 text-[11px] text-gray-500" data-testid="skirting-what">
-        {t('skirtingDetails.what', 'Sockeln ritas runt hela rummet utom vid dörrar, framför skåp med egen sockel och där du valt bort den.')}
+        {t('skirtingDetails.what', 'Golvlisten ritas runt hela rummet utom vid dörrar, framför skåp med egen sockel och där du valt bort den.')}
       </p>
       {skirting.on && (
         <>
@@ -206,7 +206,7 @@ export function SkirtingRow({
             )}
           </dl>
           <p className="mt-2 text-[11px] text-gray-500">
-            {t('skirtingDetails.exceptHint', 'Ingen sockel på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen på planen (eller Ange ytskikt för väggen i väggvyn) och välj "Ingen sockel här".')}
+            {t('skirtingDetails.exceptHint', 'Ingen golvlist på en vägg (bakom skåp, vid en skjutdörr)? Dubbelklicka väggen på planen (eller Ange ytskikt för väggen i väggvyn) och välj "Ingen golvlist här".')}
           </p>
         </>
       )}
