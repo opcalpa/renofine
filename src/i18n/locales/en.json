@@ -11310,5 +11310,10 @@
     "panelHint": "click to read and answer",
     "kindAta": "Extra work (change order) on top of the quote",
     "kindQuote": "Quote waiting for your answer"
+  },
+  "phoneSheet": {
+    "raise": "Show the whole panel",
+    "lower": "Show more of the drawing",
+    "closeNotice": "Close, will not show again"
   }
 }

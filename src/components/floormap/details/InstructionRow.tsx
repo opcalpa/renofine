@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
 import { execute } from '../editor/core/commands';
-import { Row } from './panelParts';
+import { Row, usePanelReadOnly } from './panelParts';
 import { updateRoomItemDetailForShape } from '../utils/roomItemLink';
 
 /** Write the note on the shape, unless it already says so (then no undo step is added). */
@@ -22,6 +22,7 @@ function saveNote(shapeId: string, text: string) {
 
 export function InstructionRow({ shape, open, onToggle, placeholder }: { shape: FloorMapShape; open: boolean; onToggle: (id: string) => void; placeholder?: string }) {
   const { t } = useTranslation();
+  const readOnly = usePanelReadOnly();
   const [value, setValue] = useState(shape.notes ?? '');
   useEffect(() => setValue(shape.notes ?? ''), [shape.id, shape.notes]);
   // A click on the plan closes the panel before the field loses focus (blind review 31 okt: the
@@ -39,7 +40,8 @@ export function InstructionRow({ shape, open, onToggle, placeholder }: { shape: 
     <Row
       id="object-instruction"
       label={t('objectDetails.instruction', 'Instruktion')}
-      value={value.trim() ? value.trim().split('\n')[0] : t('objectDetails.noInstruction', 'ingen')}
+      // Read only, the row opens to the whole text, so it carries all of it; editable, the first line is enough.
+      value={value.trim() ? (readOnly ? value.trim() : value.trim().split('\n')[0]) : t('objectDetails.noInstruction', 'ingen')}
       unset={!value.trim()}
       open={open}
       onToggle={onToggle}

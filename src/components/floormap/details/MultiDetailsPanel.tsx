@@ -32,6 +32,7 @@ import { ObjectTypeRow } from './ObjectTypeRow';
 import { GroupCutListRows } from './GroupCutListRow';
 import { PhaseRow } from './PhaseRow';
 import { isPhaseable } from '../editor/phase';
+import { PhoneSheetHandle } from './PhoneSheetHandle';
 
 /** 'phase': a mix (a wall and its door, a cabinet and the wall it hangs on) that shares only its phase. */
 type Kind = 'object' | 'wall' | 'phase';
@@ -109,10 +110,11 @@ export function MultiDetailsPanel({ isReadOnly }: { isReadOnly?: boolean }) {
   return (
     <aside
       ref={panelRef}
-      className="relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-14 max-md:z-[210] max-md:w-auto max-md:border-l-0"
+      className="relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:h-[var(--rf-sheet-h,55dvh)] max-md:rounded-t-xl max-md:border-t max-md:z-[210] max-md:w-auto max-md:border-l-0"
       data-testid="multi-details-panel"
       aria-label={t('multiDetails.title', 'Flera markerade')}
     >
+      <PhoneSheetHandle />
       <header className="flex items-start gap-3 border-b px-4 py-3.5">
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-base font-semibold text-gray-900" data-testid="multi-details-title">{title}</h3>

@@ -84,12 +84,22 @@ export const Row = ({
     clicked.current = false;
     body.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }, [open]);
+  // Read only, a value cut off with "…" opens to the whole text instead of the controls: on a phone
+  // an instruction nobody could read to the end was no instruction (avskalningen 31 okt).
+  const valueRef = useRef<HTMLSpanElement>(null);
+  const [cut, setCut] = useState(false);
+  useEffect(() => {
+    if (!fixed) return;
+    const el = valueRef.current;
+    setCut(!!el && el.scrollWidth > el.clientWidth + 1);
+  });
+  const reads = fixed && (cut || open);
   return (
-  <div data-testid={`row-${id}`} data-open={(open && !fixed) || undefined}>
+  <div data-testid={`row-${id}`} data-open={(open && (!fixed || reads)) || undefined}>
     <button
       type="button"
-      aria-expanded={fixed ? undefined : open}
-      disabled={fixed}
+      aria-expanded={fixed && !reads ? undefined : open}
+      disabled={fixed && !reads}
       onClick={() => {
         clicked.current = !open;
         onToggle(id);
@@ -107,14 +117,20 @@ export const Row = ({
       />
       <span className={cn('shrink-0 text-[13px]', open ? 'font-medium text-gray-900' : 'text-gray-500')}>{label}</span>
       <span
+        ref={valueRef}
         className={cn('ml-auto min-w-0 truncate text-right text-[13px]', unset ? 'text-gray-400' : 'text-gray-900')}
         data-testid={`row-${id}-value`}
       >
         {value}
       </span>
-      {!fixed && <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform', open && 'rotate-90')} />}
+      {(!fixed || reads) && <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform', open && 'rotate-90')} />}
     </button>
     {open && !fixed && <div ref={body} className="pb-4 pl-[46px] pr-4">{children}</div>}
+    {open && reads && (
+      <div ref={body} className="whitespace-pre-wrap pb-3 pl-[46px] pr-4 text-[13px] text-gray-900" data-testid={`row-${id}-full`}>
+        {value}
+      </div>
+    )}
   </div>
   );
 };

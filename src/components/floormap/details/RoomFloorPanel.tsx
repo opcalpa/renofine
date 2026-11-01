@@ -44,6 +44,7 @@ import type { FloorLayout } from '../canvas/utils/floorPattern';
 import { formatSqm } from '@/components/floormap/utils/units';
 import { displayRoomName } from '../utils/roomName';
 import { writesToProject } from '../editor/sync/projectWrites';
+import { PhoneSheetHandle } from './PhoneSheetHandle';
 
 const m2 = (v: number) => `${v.toLocaleString('sv-SE', { maximumFractionDigits: 1 })} m²`;
 
@@ -319,7 +320,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
     <aside
       ref={panelRef}
       className={cn(
-        'relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-14 max-md:z-[210] max-md:w-auto max-md:border-l-0',
+        'relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:h-[var(--rf-sheet-h,55dvh)] max-md:rounded-t-xl max-md:border-t max-md:z-[210] max-md:w-auto max-md:border-l-0',
         // On a phone the panel covers the plan: step aside while a zone is drawn.
         drawingZone && 'max-md:hidden'
       )}
@@ -337,6 +338,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
           {shownName ?? t('floorDetails.unnamed', 'Rum utan namn')}
         </button>
       )}
+      <PhoneSheetHandle />
       <header className="flex items-start gap-3 border-b px-4 py-3.5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-gray-50">
           <Swatch {...headerSwatch} />

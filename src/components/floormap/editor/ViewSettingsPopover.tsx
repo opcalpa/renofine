@@ -226,7 +226,8 @@ export const ViewSettingsPopover = () => {
         </button>
         <button
           type="button"
-          className="flex w-full items-center justify-between text-xs text-muted-foreground hover:text-foreground"
+          // Keys and a mouse: nothing to show on a phone.
+          className="flex w-full items-center justify-between text-xs text-muted-foreground hover:text-foreground max-md:hidden"
           onClick={() => useEditorUiStore.getState().setShortcutsOpen(true)}
           data-testid="view-settings-shortcuts"
         >

@@ -144,3 +144,71 @@ test('on a phone the wall view is for looking too: no tool rail, no library, no 
   await expect(page.getByTitle(/^Spara/)).toHaveCount(0);
   expect(await page.evaluate(() => JSON.stringify(window.__rfEditorDebug?.getShapes()))).toBe(shapesBefore);
 });
+
+test('on a phone the details are a half sheet: the drawing stays above, the room slides up into it, a long instruction reads in full', async ({ page }) => {
+  await openDemoPlanner(page);
+  const SHOTS = process.env.RF_SHOTS;
+  // The notice closes for good on this phone.
+  await page.getByTestId('phone-view-notice-close').tap();
+  await expect(page.getByTestId('phone-view-notice')).toHaveCount(0);
+
+  type Shape = { id: string; type: string; name?: string; metadata?: Record<string, unknown>; coordinates?: { points?: { x: number; y: number }[] } };
+  const fridge = await page.evaluate(() => (window.__rfEditorDebug!.getShapes() as unknown as Shape[]).find((s) => s.metadata?.isUnifiedObject && /kyl/i.test(s.name ?? ''))!.id);
+  const NOTE = 'Kylen flyttas 30 cm åt vänster och får ett nytt eluttag bakom, på 1 100 mm höjd från golvet.';
+  await page.evaluate(([id, note]) => window.__rfEditorDebug!.execute('shape.update', { id, updates: { notes: note } }), [fridge, NOTE] as const);
+
+  // A room: its panel is a sheet over the lower half, and the room sits in the half that shows.
+  const box = (await page.getByTestId('editor-v2-canvas').boundingBox())!;
+  const target = await page.evaluate(() => {
+    const d = window.__rfEditorDebug as unknown as { getView: () => View; getShapes: () => Shape[] };
+    const v = d.getView();
+    const rooms = d.getShapes().filter((s) => s.type === 'room' && s.coordinates?.points?.length);
+    // The lowest room: the one the sheet would cover.
+    const mid = (r: Shape) => r.coordinates!.points!.reduce((a, p) => a + p.y, 0) / r.coordinates!.points!.length;
+    const room = rooms.sort((a, b) => mid(b) - mid(a))[0];
+    const pts = room.coordinates!.points!;
+    return { id: room.id, x: (pts.reduce((a, p) => a + p.x, 0) / pts.length) * v.zoom + v.panX, y: mid(room) * v.zoom + v.panY };
+  });
+  await page.touchscreen.tap(box.x + target.x, box.y + target.y);
+  const sheet = page.getByTestId('room-floor-panel');
+  await expect(sheet).toBeVisible();
+  const sheetBox = (await sheet.boundingBox())!;
+  expect(sheetBox.y).toBeGreaterThan(664 * 0.35);
+  await page.waitForTimeout(500);
+  const roomY = await page.evaluate((id) => {
+    const d = window.__rfEditorDebug as unknown as { getView: () => View; getShapes: () => Shape[] };
+    const v = d.getView();
+    const pts = d.getShapes().find((s) => s.id === id)!.coordinates!.points!;
+    return (pts.reduce((a, p) => a + p.y, 0) / pts.length) * v.zoom + v.panY;
+  }, target.id);
+  expect(box.y + roomY).toBeLessThan(sheetBox.y);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/telefon-halvt-blad.png` });
+
+  // The handle lifts it to the full height and lowers it again.
+  await page.getByTestId('phone-sheet-handle').first().tap();
+  await expect.poll(async () => (await sheet.boundingBox())!.y).toBeLessThan(100);
+  await page.getByTestId('phone-sheet-handle').first().tap();
+  await expect.poll(async () => (await sheet.boundingBox())!.y).toBeGreaterThan(664 * 0.35);
+
+  // An object's instruction, cut off in its row, opens to the whole text.
+  await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), fridge);
+  await page.evaluate(() => (window as unknown as { __rfEditorDebug: { getUi: () => { setObjectDetailsId: (id: string) => void } } }).__rfEditorDebug.getUi().setObjectDetailsId(window.__rfEditorDebug!.getSelection!()[0]));
+  const objectSheet = page.getByTestId('object-details-panel');
+  await expect(objectSheet).toBeVisible();
+  await objectSheet.getByTestId('row-object-instruction-toggle').tap();
+  await expect(objectSheet.getByTestId('row-object-instruction-full')).toHaveText(NOTE);
+  // The kitchen slid up into the half that shows.
+  await page.waitForTimeout(500);
+  const fridgeY = await page.evaluate((id) => {
+    const d = window.__rfEditorDebug as unknown as { getView: () => View; getShapes: () => Array<{ id: string; metadata?: { placementY?: number } }> };
+    return (d.getShapes().find((s) => s.id === id)!.metadata!.placementY ?? 0) * d.getView().zoom + d.getView().panY;
+  }, fridge);
+  expect(box.y + fridgeY).toBeLessThan((await objectSheet.boundingBox())!.y);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/telefon-instruktion.png` });
+
+  // Closed once, the notice stays closed.
+  await page.reload();
+  await dismissDemoGuide(page);
+  await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 20000 });
+  await expect(page.getByTestId('phone-view-notice')).toHaveCount(0);
+});

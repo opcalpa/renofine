@@ -26,7 +26,7 @@ import { BoardLayer } from './render/BoardLayer';
 import { useBoardSheet } from './render/useBoardSheet';
 import { EmptyPlanInvite } from './EmptyPlanInvite';
 import { ClearPlanDialog } from './ClearPlanDialog';
-import { calculateFitToContent } from '../canvas/utils/fitToContent';
+import { calculateFitToContent, fitPadding } from '../canvas/utils/fitToContent';
 import { EditorHud } from './EditorHud';
 import { FloatingSelectionToolbar } from './FloatingSelectionToolbar';
 import { EditorContextMenu } from './EditorContextMenu';
@@ -79,7 +79,7 @@ import { RevisionCloudsLayer } from './render/RevisionCloudsLayer';
 import { VersionsPanel } from './versions/VersionsPanel';
 import { ChangesBanner } from './versions/ChangesBanner';
 import { useVersionsLoader } from './versions/useVersionsLoader';
-import { useKeepSelectionBesidePanel } from './useKeepSelectionBesidePanel';
+import { useKeepSelectionAboveSheet, useKeepSelectionBesidePanel } from './useKeepSelectionBesidePanel';
 
 // Once per visit, not once per mount: back from the wall view or 3D the
 // canvas remounts, and the notice came back every time (C-F15).
@@ -112,6 +112,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   const { t, i18n } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   useKeepSelectionBesidePanel(containerRef);
+  useKeepSelectionAboveSheet(containerRef);
   const [fileDragOver, setFileDragOver] = useState(false);
   const stageRef = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
@@ -304,7 +305,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
       const el = containerRef.current;
       const planShapes = useFloorMapStore.getState().shapes.filter((s) => s.planId === currentPlanId || !s.planId);
       if (el && planShapes.length > 0 && localUnsaved.length === 0) {
-        const fitted = calculateFitToContent(planShapes, el.clientWidth, el.clientHeight);
+        // A phone is for looking at the plan: it fills the narrow width instead of 70 % of it.
+        const fitted = calculateFitToContent(planShapes, el.clientWidth, el.clientHeight, fitPadding());
         if (fitted) useFloorMapStore.getState().setViewState(fitted);
       }
     })();

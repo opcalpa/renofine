@@ -64,6 +64,7 @@ import { SpotsRow } from './SpotsRow';
 import { BelongsToRow } from './BelongsToRow';
 import { InstructionRow } from './InstructionRow';
 import { ProductLinkRow, PurchaseRow, type LinkedRoomItem } from './PurchaseRows';
+import { PhoneSheetHandle } from './PhoneSheetHandle';
 
 /** Standard module widths for kitchen and wardrobe units (mm). */
 const MODULE_WIDTHS = [300, 400, 500, 600, 800, 900];
@@ -540,10 +541,11 @@ export function ObjectDetailsPanel({ projectId, isDemo, isReadOnly }: ObjectDeta
       // A phone has no room beside the canvas: the panel takes the screen
       // (above the wall view's overlay and the tool palette) and the cross
       // brings the drawing back.
-      className="relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-14 max-md:z-[210] max-md:w-auto max-md:border-l-0"
+      className="relative z-20 flex min-h-0 w-80 shrink-0 flex-col self-stretch border-l bg-white shadow-xl duration-200 animate-in slide-in-from-right-8 fade-in max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:h-[var(--rf-sheet-h,55dvh)] max-md:rounded-t-xl max-md:border-t max-md:z-[210] max-md:w-auto max-md:border-l-0"
       data-testid="object-details-panel"
       aria-label={t('objectDetails.title', 'Objektdetaljer')}
     >
+      <PhoneSheetHandle />
       <header className="flex items-start gap-3 border-b px-4 py-3.5">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-gray-50 p-1.5" style={color ? { backgroundColor: `${color}33` } : undefined}>
           {def ? (

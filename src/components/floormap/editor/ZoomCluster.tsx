@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useFloorMapStore } from '../store';
-import { calculateFitToContent } from '../canvas/utils/fitToContent';
+import { calculateFitToContent, fitPadding } from '../canvas/utils/fitToContent';
 import { SnapToggle } from './SnapToggle';
 import { SaveStatus } from './SaveStatus';
 
@@ -56,7 +56,8 @@ export const ZoomCluster = ({ containerSize, showSaveStatus = false, showSnap = 
     const fitted = calculateFitToContent(
       planShapes,
       containerSize.width,
-      containerSize.height
+      containerSize.height,
+      fitPadding()
     );
     if (fitted) store.setViewState(fitted);
   };

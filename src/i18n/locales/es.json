@@ -9304,5 +9304,10 @@
     "stageBeforeHint": "El plano de demolición: lo que hay hoy, con lo que se derriba en discontinuo. Lo nuevo no se muestra.",
     "stageAfterHint": "Cómo quedará: lo que se mantiene y lo nuevo. Lo que se derriba no se muestra.",
     "stageAllHint": "Existente, derribo y nuevo en un mismo plano."
+  },
+  "phoneSheet": {
+    "raise": "Mostrar todo el panel",
+    "lower": "Mostrar más del plano",
+    "closeNotice": "Cerrar, no volverá a aparecer"
   }
 }

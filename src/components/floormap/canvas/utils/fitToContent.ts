@@ -7,7 +7,9 @@ import { FloorMapShape, ViewState } from '../../types';
 export function calculateFitToContent(
   shapes: FloorMapShape[],
   viewportWidth: number,
-  viewportHeight: number
+  viewportHeight: number,
+  /** Share of the viewport the content fills; a phone uses nearly all of its narrow width. */
+  paddingFactor = 0.7
 ): ViewState | null {
   if (shapes.length === 0) return null;
 
@@ -77,8 +79,6 @@ export function calculateFitToContent(
   const centerX = (minX + maxX) / 2;
   const centerY = (minY + maxY) / 2;
 
-  // Fit with 70% padding factor (content fills ~70% of viewport)
-  const paddingFactor = 0.7;
   const zoomToFitWidth = contentWidth > 0 ? (viewportWidth * paddingFactor) / contentWidth : 2;
   const zoomToFitHeight = contentHeight > 0 ? (viewportHeight * paddingFactor) / contentHeight : 2;
   const zoom = Math.max(0.3, Math.min(2, Math.min(zoomToFitWidth, zoomToFitHeight)));
@@ -87,4 +87,9 @@ export function calculateFitToContent(
   const panY = viewportHeight / 2 - centerY * zoom;
 
   return { panX, panY, zoom };
+}
+
+/** How much of the viewport a fitted plan fills: nearly all of a phone's narrow width, 70 % elsewhere. */
+export function fitPadding(): number {
+  return typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches ? 0.94 : 0.7;
 }

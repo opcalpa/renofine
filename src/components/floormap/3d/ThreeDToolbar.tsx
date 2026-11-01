@@ -77,7 +77,8 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
             aria-pressed={invertDrag}
             title={t('floormap.3dInvertDragHint')}
             onClick={toggleInvertDrag}
-            className={cn(BUTTON, 'ml-1', invertDrag && 'border-foreground/40 bg-muted')}
+            // A setting for the mouse: on a phone the finger drags the way it looks.
+            className={cn(BUTTON, 'ml-1 max-md:hidden', invertDrag && 'border-foreground/40 bg-muted')}
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
             {t('floormap.3dInvertDrag')}

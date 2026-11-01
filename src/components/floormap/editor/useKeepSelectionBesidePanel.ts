@@ -9,6 +9,7 @@ import { useFloorMapStore } from '../store';
 import { dockInsetNow, usePanelInset } from '@/lib/sidePanel';
 import { unionBounds } from './geometry/bounds';
 import { panBesidePanel } from './panelClearance';
+import { useEditorUiStore } from './state/uiStore';
 
 const SLIDE_MS = 220;
 
@@ -60,4 +61,49 @@ export function useKeepSelectionBesidePanel(containerRef: RefObject<HTMLElement>
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the panel opens or the selection changes, never on pan
   }, [inset, selectionKey]);
+}
+
+/** The phone's sheet covers the bottom of the canvas (PhoneSheetHandle): its top edge, in canvas pixels, or null. */
+function sheetTop(container: HTMLElement): number | null {
+  if (!window.matchMedia?.('(max-width: 767px)').matches) return null;
+  const sheet = document.querySelector('[data-testid="details-panels"] aside')?.getBoundingClientRect();
+  if (!sheet || sheet.height === 0) return null;
+  return sheet.top - container.getBoundingClientRect().top;
+}
+
+/**
+ * On a phone the details come up as a sheet over the lower half: the chosen room or object slides
+ * up into the part of the drawing that still shows, so you see where it is while you read about it.
+ */
+export function useKeepSelectionAboveSheet(containerRef: RefObject<HTMLElement>): void {
+  const selectionKey = useFloorMapStore((s) => s.selectedShapeIds.join(','));
+  // A sheet that opens on what is already selected (Detaljer, the layers tree) counts too.
+  const sheetKey = useEditorUiStore((s) => [s.objectDetailsId, s.wallDetailsId, s.roomPanelId, s.openingDetailsId].join(','));
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !selectionKey) return;
+    let frame = requestAnimationFrame(() => {
+      // The sheet mounts with the selection: measured a frame later.
+      const top = sheetTop(container);
+      if (top === null) return;
+      const store = useFloorMapStore.getState();
+      const bounds = unionBounds(store.shapes.filter((s) => store.selectedShapeIds.includes(s.id)));
+      if (!bounds) return;
+      const { zoom, panY } = store.viewState;
+      const mid = ((bounds.minY + bounds.maxY) / 2) * zoom + panY;
+      if (mid > 24 && mid < top - 24) return;
+      const dy = top / 2 - mid;
+      const from = panY;
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / SLIDE_MS);
+        const eased = 1 - Math.pow(1 - t, 3);
+        useFloorMapStore.getState().setViewState({ panY: from + dy * eased });
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the selection or the open sheet changes, never on pan
+  }, [selectionKey, sheetKey]);
 }

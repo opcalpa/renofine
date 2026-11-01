@@ -11310,5 +11310,10 @@
     "panelHint": "klicka för att läsa och svara",
     "kindAta": "Tilläggsarbete (ÄTA) utöver offerten",
     "kindQuote": "Offert som väntar på ditt svar"
+  },
+  "phoneSheet": {
+    "raise": "Visa hela panelen",
+    "lower": "Visa mer av ritningen",
+    "closeNotice": "Stäng, visas inte igen"
   }
 }
