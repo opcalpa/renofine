@@ -3341,6 +3341,14 @@
     },
     "snap": {
       "straight": "rak"
+    },
+    "wallPart": {
+      "whole": "Hela väggen är {{what}} nu, mot {{rooms}}",
+      "only": "Bara mot {{room}}",
+      "undoThickness": "Tjocklek på en bit av väggen",
+      "undoHeight": "Höjd på en bit av väggen",
+      "undoType": "Väggtyp på en bit av väggen",
+      "highWhat": "{{mm}} mm hög"
     }
   },
   "canvas": {

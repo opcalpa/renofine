@@ -3986,6 +3986,14 @@
     },
     "snap": {
       "straight": "straight"
+    },
+    "wallPart": {
+      "whole": "The whole wall is {{what}} now, along {{rooms}}",
+      "only": "Only along {{room}}",
+      "undoThickness": "Thickness on part of the wall",
+      "undoHeight": "Height on part of the wall",
+      "undoType": "Wall type on part of the wall",
+      "highWhat": "{{mm}} mm high"
     }
   },
   "canvas": {

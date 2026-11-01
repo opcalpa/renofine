@@ -59,6 +59,8 @@ import {
 import { useFloorMapStore } from '../store';
 import { useEditorUiStore } from './state/uiStore';
 import { execute } from './core/commands';
+import { PartChoices, offerNarrow, partsOf } from './wallPartOffer';
+import { onWallPart } from './wallPartAction';
 import { beginGesture, endGesture } from './core/executor';
 import { worldToMm } from './core/units';
 import { unionBounds } from './geometry/bounds';
@@ -517,6 +519,10 @@ export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
     const mm = parseInt(raw, 10);
     if (Number.isFinite(mm) && mm >= 20 && mm !== commonThickness) {
       execute('wall.setThickness', { ids, thicknessMM: mm });
+      if (walls.length === 1)
+        offerNarrow(walls[0], `${mm.toLocaleString('sv-SE')} mm`, t('floormap.wallPart.undoThickness', 'Tjocklek på en bit av väggen'), (piece) =>
+          execute('wall.setThickness', { ids: [piece.id], thicknessMM: mm })
+        );
     } else {
       setThickness(commonThickness != null ? String(commonThickness) : '');
     }
@@ -526,6 +532,10 @@ export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
     const mm = parseInt(raw, 10);
     if (Number.isFinite(mm) && mm >= 500 && mm !== commonHeight) {
       execute('wall.setHeight', { ids, heightMM: mm });
+      if (walls.length === 1)
+        offerNarrow(walls[0], t('floormap.wallPart.highWhat', '{{mm}} mm hög', { mm: mm.toLocaleString('sv-SE') }), t('floormap.wallPart.undoHeight', 'Höjd på en bit av väggen'), (piece) =>
+          execute('wall.setHeight', { ids: [piece.id], heightMM: mm })
+        );
     } else {
       setHeight(commonHeight != null ? String(commonHeight) : '');
     }
@@ -594,8 +604,20 @@ export const WallPropsInput = ({ walls }: { walls: FloorMapShape[] }) => {
 export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // A wall along several rooms asks first which stretch (beslut 1 nov § 2), as Rivs and Nytt do.
+  const [asking, setAsking] = useState<number | 'partition' | null>(null);
+  const parts = partsOf(walls);
   const ids = walls.map((w) => w.id);
   const allPartitions = walls.every((w) => wallKindOf(w) === 'partition');
+  const setPartition = (targets: FloorMapShape[]) =>
+    execute('shapes.update', {
+      label: t('floormap.selection.partitionStep', 'Skiljevägg'),
+      changes: targets.map((w) => ({ id: w.id, updates: wallKindUpdates(w, allPartitions ? 'wall' : 'partition') })),
+    });
+  const choose = (choice: number | 'partition', whole: () => void) => {
+    if (!parts.length) return whole();
+    setAsking((a) => (a === choice ? null : choice));
+  };
   // The row that holds now is ticked, so a choice is seen to have taken (blind review 1 nov: Lättvägg never showed).
   const thickness = walls.every((w) => (w.thicknessMM ?? 150) === (walls[0].thicknessMM ?? 150)) ? (walls[0].thicknessMM ?? 150) : null;
   const current = WALL_THICKNESS_PRESETS.find((p) => p.mm === thickness);
@@ -621,23 +643,28 @@ export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
       {open && (
         <div className="ml-6 border-l pl-1" role="menu">
           {WALL_THICKNESS_PRESETS.map((p) => (
-            <button key={p.mm} role="menuitem" aria-checked={thickness === p.mm} className={row} onClick={() => execute('wall.setThickness', { ids, thicknessMM: p.mm })}>
-              {tick(thickness === p.mm)}
-              <span className="flex-1">{t(p.labelKey, p.fallback)}</span>
-              <span className="text-muted-foreground">{p.mm} mm</span>
-            </button>
+            <div key={p.mm}>
+              <button role="menuitem" aria-checked={thickness === p.mm} className={row} onClick={() => choose(p.mm, () => execute('wall.setThickness', { ids, thicknessMM: p.mm }))}>
+                {tick(thickness === p.mm)}
+                <span className="flex-1">{t(p.labelKey, p.fallback)}</span>
+                <span className="text-muted-foreground">{p.mm} mm</span>
+              </button>
+              {asking === p.mm && (
+                <PartChoices
+                  parts={parts}
+                  rowClass={row}
+                  onWhole={() => (setAsking(null), execute('wall.setThickness', { ids, thicknessMM: p.mm }))}
+                  onPart={(part) => (setAsking(null), onWallPart(walls[0].id, part, t('floormap.wallPart.undoType', 'Väggtyp på en bit av väggen'), (piece) => execute('wall.setThickness', { ids: [piece.id], thicknessMM: p.mm })))}
+                />
+              )}
+            </div>
           ))}
           {/* Blind review 20 okt: a shower wall was looked for here, not in Väggdetaljer. */}
           <button
             role="menuitem"
             className={row}
             data-testid="wall-type-partition"
-            onClick={() =>
-              execute('shapes.update', {
-                label: t('floormap.selection.partitionStep', 'Skiljevägg'),
-                changes: walls.map((w) => ({ id: w.id, updates: wallKindUpdates(w, allPartitions ? 'wall' : 'partition') })),
-              })
-            }
+            onClick={() => choose('partition', () => setPartition(walls))}
           >
             {tick(allPartitions)}
             <span className="flex min-w-0 flex-col whitespace-normal">
@@ -653,6 +680,14 @@ export const WallTypeSelect = ({ walls }: { walls: FloorMapShape[] }) => {
               </span>
             </span>
           </button>
+          {asking === 'partition' && (
+            <PartChoices
+              parts={parts}
+              rowClass={row}
+              onWhole={() => (setAsking(null), setPartition(walls))}
+              onPart={(part) => (setAsking(null), onWallPart(walls[0].id, part, t('floormap.wallPart.undoType', 'Väggtyp på en bit av väggen'), (piece) => setPartition([piece])))}
+            />
+          )}
         </div>
       )}
     </div>
