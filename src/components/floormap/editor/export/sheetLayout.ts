@@ -75,6 +75,8 @@ export interface SheetInput {
   views: ViewBlock[];
   title: TitleBlockFields;
   notes: string[];
+  /** Numbered work instructions ("1  Underskåp: …"), wrapped in the column under the notes. */
+  instructions?: string[];
   legend: LegendRow[];
   /** Labels the sheet's own furniture uses, in the reader's language. */
   words: SheetWords;
@@ -82,6 +84,9 @@ export interface SheetInput {
 
 export interface SheetWords {
   notesTitle: string;
+  instructionsTitle?: string;
+  /** The last line when the column is full: "… och 3 till, se planeraren". */
+  moreInstructions?: (n: number) => string;
   legendTitle: string;
   project: string;
   address: string;
@@ -185,7 +190,12 @@ export function composeSheet(input: SheetInput): SheetPage {
   items.push(...northArrow(colX + col - 10, barY - 3, words.north));
 
   // ── Notes and legend stacked above them: the whole top of the sheet stays free for the views ──
-  const notesH = 6 + 3.6 * notes.length + (legend.length ? 10 + 5.2 * legend.length : 0);
+  // Instructions wrap to the column; a hanging indent keeps each number clear of its text.
+  const lineChars = Math.floor((col - 14) / ((1.7 / 0.72) * 0.52));
+  const fixedH = 6 + 3.6 * notes.length + (legend.length ? 10 + 5.2 * legend.length : 0);
+  const room = Math.max(0, Math.floor((barY - 14 - fixedH - MARGIN - 16) / 3.2));
+  const instructionLines = wrapNotes(input.instructions ?? [], lineChars, room, words.moreInstructions ?? ((n) => `+${n}`));
+  const notesH = fixedH + (instructionLines.length ? 10 + 3.2 * instructionLines.length : 0);
   const cornerTop = barY - 14 - notesH;
   let y = cornerTop + 4;
   const heading = (s: string) => {
@@ -197,6 +207,14 @@ export function composeSheet(input: SheetInput): SheetPage {
   for (const n of notes) {
     items.push({ k: 'text', x: cx, y, text: n, size: 1.7, anchor: 'start', color: INK.ink });
     y += 3.6;
+  }
+  if (instructionLines.length) {
+    y += 4;
+    heading(words.instructionsTitle ?? '');
+    for (const l of instructionLines) {
+      items.push({ k: 'text', x: cx + (l.indent ? 4 : 0), y, text: l.text, size: 1.7, anchor: 'start', color: INK.ink });
+      y += 3.2;
+    }
   }
   if (legend.length) {
     y += 4;
@@ -234,6 +252,32 @@ export function composeSheet(input: SheetInput): SheetPage {
   }
 
   return { w: W, h: H, items, fits: laid.fits, scale, paper };
+}
+
+/**
+ * Notes broken into lines of `chars`, continuation lines indented. Whole notes only: past `max`
+ * lines the notes left out are counted in a last line, so no instruction is cut mid-sentence.
+ */
+export function wrapNotes(notes: string[], chars: number, max: number, more: (n: number) => string): { text: string; indent: boolean }[] {
+  const out: { text: string; indent: boolean }[] = [];
+  for (let i = 0; i < notes.length; i++) {
+    const lines: string[] = [];
+    let line = '';
+    for (const word of notes[i].split(' ')) {
+      const width = lines.length ? chars - 3 : chars;
+      if (line && `${line} ${word}`.length > width) {
+        lines.push(line);
+        line = word;
+      } else line = line ? `${line} ${word}` : word;
+    }
+    if (line) lines.push(line);
+    if (out.length + lines.length > max - (i < notes.length - 1 ? 1 : 0)) {
+      out.push({ text: more(notes.length - i), indent: false });
+      break;
+    }
+    lines.forEach((text, k) => out.push({ text, indent: k > 0 }));
+  }
+  return out;
 }
 
 /** `s` cut with an ellipsis so it stays inside `width` paper mm at cap height `size`. */

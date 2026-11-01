@@ -11208,7 +11208,6 @@
     "legendTitle": "Teckenförklaring",
     "noteMm": "Alla mått i millimeter.",
     "noteVerify": "Alla mått kontrolleras på plats.",
-    "noteDeviations": "Avvikelser stäms av med den som ritat.",
     "legendHeating": "Golvvärme",
     "legendUnderFloor": "Skåp och vitvaror: golvet går under",
     "floorHeating": "GOLVVÄRME",
@@ -11238,7 +11237,9 @@
     "onePage": "Hela rummet ryms på ett blad i {{scale}}.",
     "downloading": "Gör PDF …",
     "downloaded": "Ritningen är nedladdad: {{file}}",
-    "downloadFailed": "Kunde inte göra PDF:en. Försök igen."
+    "downloadFailed": "Kunde inte göra PDF:en. Försök igen.",
+    "instructionsTitle": "Instruktioner",
+    "moreInstructions": "… och {{count}} till, se ritningen i Renofine"
   },
   "guestSheet": {
     "name": "Min ritning"

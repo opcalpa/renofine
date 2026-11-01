@@ -16,9 +16,13 @@ import { floorLegendRows } from '../../utils/floorLegend';
 import { zoneAsFloor } from '../../utils/floorZones';
 import { traceSymbol } from '../render/ElectricalSymbol';
 import { buildPlanView } from './planView';
+import type { DimensionReference } from '../geometry/faceLength';
+import type { Instruction } from '../instructions/callouts';
+import { pointInPolygon } from '../geometry/pointInPolygon';
+import { circleSegs } from './drawing';
 import { buildWallViews } from './wallView';
 import { buildCutListView, planCutLists } from './cutListView';
-import { PathRecorder, type Box, type DItem } from './drawing';
+import { INK, PEN, PathRecorder, type Box, type DItem } from './drawing';
 import { buildCloudView, scallopSegs, type SheetClouds } from './cloudView';
 import { SHEETS, type SheetId } from '../sheets';
 import { composeSheet, fittingScale, type LegendRow, type PaperSize, type SheetPage, type TitleBlockFields, type ViewBlock } from './sheetLayout';
@@ -42,6 +46,10 @@ export interface DrawingSheetInput extends DrawingSheetChoice {
   title: Omit<TitleBlockFields, 'sheetName'>;
   /** The planner's revision clouds, when they are on: drawn on the plan views too. */
   clouds?: SheetClouds | null;
+  /** Visning → Mått: the plan's wall lengths, to the faces or the centre lines; null = off. */
+  lengths?: DimensionReference | null;
+  /** Visning → Instruktioner: the notes, numbered on the plan and listed in the column. */
+  instructions?: Instruction[];
   t: TFunction;
 }
 
@@ -80,14 +88,14 @@ function views(input: DrawingSheetInput, scale: number): ViewBlock[] {
     case 'plan':
     case 'floor':
     case 'electrical': {
-      const v = withClouds(buildPlanView({ ...base, mode: input.kind }), input, scale, input.kind);
-      return [{ title: sheetName(input, shapes, t), ...v }];
+      const v = withClouds(buildPlanView({ ...base, mode: input.kind, lengths: input.lengths }), input, scale, input.kind);
+      return [{ title: sheetName(input, shapes, t), ...withMarks(v, sheetInstructions(input), pxPerMm, scale) }];
     }
     case 'room': {
       const room = shapes.find((s) => s.id === input.roomId);
       if (!room) return [];
       const walls = buildWallViews({ room, shapes, pxPerMm, scale, t });
-      const plan = withClouds(buildPlanView({ ...base, mode: 'all', roomId: room.id, dimensions: true }), input, scale, 'all');
+      const plan = withMarks(withClouds(buildPlanView({ ...base, mode: 'all', roomId: room.id, dimensions: true }), input, scale, 'all'), sheetInstructions(input), pxPerMm, scale);
       const ceiling = buildPlanView({ ...base, mode: 'electrical', roomId: room.id });
       return [
         ...walls.map((w) => ({
@@ -105,6 +113,30 @@ function views(input: DrawingSheetInput, scale: number): ViewBlock[] {
       return [{ title: t('drawingSheet.worktopSheet', 'Bänkskivans kaplista'), ...buildCutListView(groups, scale, t) }];
     }
   }
+}
+
+/** The notes this sheet carries: the whole plan's, or those on what stands in the room. */
+export function sheetInstructions(input: Pick<DrawingSheetInput, 'kind' | 'roomId' | 'shapes' | 'instructions'>): Instruction[] {
+  const all = input.instructions ?? [];
+  if (input.kind === 'worktop') return [];
+  if (input.kind !== 'room') return all;
+  const room = input.shapes.find((s) => s.id === input.roomId);
+  const pts = (room?.coordinates as { points?: { x: number; y: number }[] } | undefined)?.points ?? [];
+  return pts.length < 3 ? [] : all.filter((i) => i.shapeId === room!.id || pointInPolygon(i.anchor, pts));
+}
+
+/** A numbered ring on what each note is about; the column lists them by number (Jossi's sheets). */
+function withMarks(view: { items: DItem[]; bounds: Box }, notes: Instruction[], ppm: number, scale: number): { items: DItem[]; bounds: Box } {
+  if (!notes.length) return view;
+  const r = 1.5 * scale;
+  const marks: DItem[] = notes.flatMap((n, i): DItem[] => {
+    const x = n.anchor.x / ppm, y = n.anchor.y / ppm;
+    return [
+      { k: 'path', segs: circleSegs(x, y, r), fill: INK.paper, stroke: INK.ink, width: PEN.hair },
+      { k: 'text', x, y, text: String(i + 1), size: 1.3, anchor: 'middle', color: INK.ink },
+    ];
+  });
+  return { items: [...view.items, ...marks], bounds: view.bounds };
 }
 
 /**
@@ -202,6 +234,8 @@ export function buildDrawingSheet(input: DrawingSheetInput): DrawingSheet {
   const name = sheetName(input, input.shapes, t);
   const words = {
     notesTitle: t('drawingSheet.notesTitle', 'Noter'),
+    instructionsTitle: t('drawingSheet.instructionsTitle', 'Instruktioner'),
+    moreInstructions: (n: number) => t('drawingSheet.moreInstructions', '… och {{count}} till, se ritningen i Renofine', { count: n }),
     legendTitle: t('drawingSheet.legendTitle', 'Teckenförklaring'),
     project: t('drawingSheet.project', 'Projekt'),
     address: t('drawingSheet.address', 'Adress'),
@@ -216,12 +250,12 @@ export function buildDrawingSheet(input: DrawingSheetInput): DrawingSheet {
   const notes = [
     t('drawingSheet.noteMm', 'Alla mått i millimeter.'),
     t('drawingSheet.noteVerify', 'Alla mått kontrolleras på plats.'),
-    t('drawingSheet.noteDeviations', 'Avvikelser stäms av med den som ritat.'),
   ];
+  const instructions = sheetInstructions(input).map((n, i) => `${i + 1}  ${n.label ? `${n.label}: ` : ''}${n.text.replace(/\s+/g, ' ')}`);
   const rows = legend(input);
   let empty = false;
   const compose = (scale: number, v: ViewBlock[], page?: string) =>
-    composeSheet({ paper: input.paper, scale, views: v, title: { ...input.title, sheetName: name, page }, notes, legend: rows, words });
+    composeSheet({ paper: input.paper, scale, views: v, title: { ...input.title, sheetName: name, page }, notes, instructions, legend: rows, words });
   const one = (scale: number): SheetPage[] => {
     const v = views(input, scale);
     empty = v.length === 0;

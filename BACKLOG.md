@@ -38,7 +38,7 @@ Nästa: Carls fyra beslut, sedan steg 3 (mock i Claude Design) eller direkt kort
 
 ---
 id: planner-pdf-export-dimensions-2026-10-31
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, export, instruktioner, pelare-basal, blind-granskning]
 created: 2026-10-31
@@ -52,9 +52,11 @@ i marginalen som på skärmen. Noten "Avvikelser stäms av med den som ritat" l�
 **Motbevisförsök:** är exporten tänkt utan mått? Nej: dialogen heter "Ritning i skala" och säger "så stämmer måtten
 med linjal". Underlag: `Design/Granskning/2026-10-31-avskalning/blind-designer/` (bild 43 + PDF:en).
 
+**KLART 1 nov (arbetshästen):** bladet visar det Visning visar: väggmåtten (samma siffror och platser som skärmen, utan "mm" efter varje) när Mått är på, och instruktionerna som numrerade ringar på planen + listan "Instruktioner" i spalten när Instruktioner är på (rumsbladet bara rummets). Noten "Avvikelser stäms av med den som ritat" borttagen. Unit drawingSheet 11/11.
+
 ---
 id: planner-merge-keeps-room-dimensions-2026-10-31
-status: todo
+status: done
 priority: P1
 tags: [floorplanner, mått, väggmodell, pelare-basal, blind-granskning]
 created: 2026-10-31
@@ -67,6 +69,8 @@ krockar med sovrumsdörren. Regeln (omdömesmodellen 27 okt): en väggs längd �
 man mäter med tumstock. En sammanslagen vägg mot tre rum ska visa tre insidesmått, ett per rum, inte ett totalmått.
 Ritningen blev sämre att läsa efter Rätta. **Motbevisförsök:** vill proffset ha totalmåttet? Ja, som måttkedja på
 markerad vägg (finns), aldrig i stället för rumsmåtten.
+
+**KLART 1 nov (arbetshästen):** väggradens mått delas där väggar eller rumsgränser står mot dess mitt, per sida (`splitAtStems` i wallRun.ts): köket 4 000 och hallen 5 000 på samma vägg, och en bit utan rum bredvid skrivs inte ("2 920" under badet). Delmåtten läses, skrivs inte in; hela sidan går att skriva in som förut. e2e planner-merge-walls kollar att rummens mått står kvar efter Rätta (föll utan rättelsen: 0 i stället för 2). Gäller skärm och PDF.
 
 ---
 id: planner-picture-import-no-names-2026-10-31

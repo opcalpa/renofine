@@ -29,6 +29,8 @@ import type { SheetClouds } from './cloudView';
 import { useShownChanges, useVersionsStore } from '../versions/versionsStore';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { FloorMapShape } from '../../types';
+import { instructionsOf } from '../instructions/callouts';
+import { instructionLabel, useInstructionsShown } from '../instructions/InstructionCallouts';
 
 const today = () => {
   const d = new Date();
@@ -123,6 +125,10 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
   const planId = useFloorMapStore((s) => s.currentPlanId);
   const pxPerMm = useFloorMapStore((s) => s.scaleSettings.pixelsPerMm || 0.1);
   const open = !!request;
+  // The sheet shows what the screen shows (blind designer 31 okt: Mått and Instruktioner were on, the PDF had neither).
+  const lengths = useFloorMapStore((s) => (s.projectSettings.showDimensions ? s.projectSettings.dimensionReference : null));
+  const hiddenCategories = useFloorMapStore((s) => s.projectSettings.hiddenObjectCategories);
+  const instructionsShown = useInstructionsShown();
 
   const [choice, setChoice] = useState<DrawingSheetChoice>({ kind: 'plan' });
   const [paper, setPaper] = useState<PaperSize>('A3');
@@ -154,10 +160,14 @@ export function DrawingSheetDialog({ projectId, projectName }: { projectId: stri
   const title = { project: fields.project, address: fields.address, drawnBy: fields.drawnBy, date, rev, revRows };
   const clouds = cloudsOn ? revs.clouds : null;
 
+  const instructions = useMemo(
+    () => (open && instructionsShown ? instructionsOf(shapes, planId, (s) => instructionLabel(s, t), hiddenCategories ?? []) : []),
+    [open, instructionsShown, shapes, planId, hiddenCategories, t],
+  );
   const page = useMemo(
-    () => (open ? buildDrawingSheet({ ...choice, shapes, planId, pxPerMm, paper, scale, title, clouds, t }) : null),
+    () => (open ? buildDrawingSheet({ ...choice, shapes, planId, pxPerMm, paper, scale, title, clouds, lengths, instructions, t }) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [open, choice, shapes, planId, pxPerMm, paper, scale, title.project, title.address, title.drawnBy, revRows, clouds, t],
+    [open, choice, shapes, planId, pxPerMm, paper, scale, title.project, title.address, title.drawnBy, revRows, clouds, lengths, instructions, t],
   );
   const name = sheetName(choice, shapes, t);
 

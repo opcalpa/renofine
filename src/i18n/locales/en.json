@@ -11208,7 +11208,6 @@
     "legendTitle": "Legend",
     "noteMm": "All dimensions in millimetres.",
     "noteVerify": "All dimensions to be verified on site.",
-    "noteDeviations": "Deviations to be agreed with whoever drew this.",
     "legendHeating": "Underfloor heating",
     "legendUnderFloor": "Cabinets and appliances: the floor runs under them",
     "floorHeating": "UNDERFLOOR HEATING",
@@ -11238,7 +11237,9 @@
     "onePage": "The whole room fits on one sheet in {{scale}}.",
     "downloading": "Making PDF …",
     "downloaded": "The drawing is downloaded: {{file}}",
-    "downloadFailed": "Could not make the PDF. Try again."
+    "downloadFailed": "Could not make the PDF. Try again.",
+    "instructionsTitle": "Instructions",
+    "moreInstructions": "… and {{count}} more, see the drawing in Renofine"
   },
   "guestSheet": {
     "name": "My drawing"

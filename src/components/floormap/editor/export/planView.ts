@@ -57,7 +57,12 @@ import {
   type DItem,
 } from './drawing';
 import { primItems } from './primItems';
-import { dimension } from './dimension';
+import { DIM, dimension } from './dimension';
+import { CAP } from './textPlacement';
+import { dimensionRuns } from '../geometry/wallRun';
+import { DIM_FONT_PX, dimensionLabels } from '../geometry/dimensionLabels';
+import { runFaces, type DimensionReference } from '../geometry/faceLength';
+import { roomLabelBox } from '../geometry/roomLabel';
 
 type Pt = { x: number; y: number };
 
@@ -75,6 +80,8 @@ export interface PlanViewInput {
   roomId?: string;
   /** Lengths along the room's walls (room sheet). */
   dimensions?: boolean;
+  /** The whole plan's wall lengths as the planner writes them (Visning → Mått), to the faces or the centre lines. */
+  lengths?: DimensionReference | null;
   t: TFunction;
 }
 
@@ -198,9 +205,44 @@ export function buildPlanView(input: PlanViewInput): PlanView {
   if (clip) out = [{ k: 'clip', ...clip, items }];
 
   if (room && input.dimensions && roomPts.length >= 3) out.push(...roomDimensions(room, shapes, wallById, ppm, scale, clip!));
+  if (!room && input.lengths) out.push(...planLengths(shapes, planId, ppm, scale, input.lengths, labels));
 
   const bounds = clip ?? itemsBounds(items) ?? { x: 0, y: 0, w: 1000, h: 1000 };
   return { items: out, bounds: itemsBounds(out, scale) ?? bounds };
+}
+
+/**
+ * The plan's wall lengths where the planner writes them, at the sheet's dimension size: the same
+ * figures (the inside a tumstock measures, blind designer 31 okt: "det snickaren behöver") and the
+ * same places, read by the planner's own label placer at the zoom that makes its font the sheet's.
+ */
+function planLengths(
+  shapes: FloorMapShape[],
+  planId: string | null,
+  ppm: number,
+  scale: number,
+  reference: DimensionReference,
+  roomLabels: ReturnType<typeof roomLabelPlacements>,
+): DItem[] {
+  const graph = getWallGraph(shapes, planId);
+  const wallById = new Map(shapes.filter((s) => s.type === 'wall').map((s) => [s.id, s]));
+  const drawn = graph.outlines.map((o) => wallById.get(o.wallId)).filter((w): w is FloorMapShape => !!w);
+  const fontMm = DIM.text / CAP;
+  const zoom = DIM_FONT_PX / (fontMm * scale * ppm);
+  const labels = dimensionLabels(
+    dimensionRuns(drawn.filter((w) => !isBoundary(w)), drawn, ppm),
+    zoom,
+    [...roomLabels.values()].map((l) => roomLabelBox(l.anchor, l.label, zoom)),
+    [],
+    (run) => runFaces(run, drawn, shapes, planId, reference),
+  );
+  const fs = DIM_FONT_PX / zoom;
+  return labels.map((d): DItem => {
+    const r = (d.angle * Math.PI) / 180;
+    // The middle of the capitals, in the label's own frame: its top plus half a line.
+    const v = -d.offsetY + fs * 0.55;
+    return { k: 'text', x: (d.x - v * Math.sin(r)) / ppm, y: (d.y + v * Math.cos(r)) / ppm, text: d.text.replace(/ mm$/, ''), size: DIM.text, anchor: 'middle', rotate: d.angle, color: INK.ink };
+  });
 }
 
 /** A polygon's bounding box pulled in by `d` (heating and zones are drawn just inside). */

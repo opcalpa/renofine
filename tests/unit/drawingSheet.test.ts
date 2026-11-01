@@ -149,3 +149,31 @@ test('svg path data: lines, relative moves and arcs end where they should', () =
 test('the PDF file name says what it is and is safe on disk', () => {
   assert.equal(pdfFileName('Rumsblad Badrum/WC', '2026-10-22'), 'Rumsblad Badrum-WC - 2026-10-22.pdf');
 });
+
+test('the plan sheet carries what Visning shows: the inside lengths, and the instructions numbered and listed (blind designer 31 okt)', () => {
+  const shapes = bathroom();
+  const base = { kind: 'plan' as const, shapes, planId: 'p', pxPerMm: PPM, paper: 'A3' as const, scale: 50, title, t };
+  const bare = texts(buildDrawingSheet(base).items).map((x) => x.text.replace(/\s/g, ' '));
+  assert.ok(!bare.includes('2 400'), 'no lengths when Mått is off');
+  const notes = [{ shapeId: 'cab', text: 'Vit lack, grepplös', label: 'Underskåp', anchor: { x: W(650), y: W(350) } }];
+  const page = buildDrawingSheet({ ...base, lengths: 'inside', instructions: notes });
+  const all = texts(page.items).map((x) => x.text.replace(/\s/g, ' '));
+  // The north wall is 2 500 on its centre line, 2 400 between the inside faces: the tumstock's figure.
+  assert.ok(all.includes('2 400'), `inside length on the sheet: ${all.join(' | ')}`);
+  assert.ok(!all.some((s) => s.endsWith(' mm')), 'the sheet says "Alla mått i millimeter" once, not after every figure');
+  assert.ok(all.includes('1'), 'the numbered mark on the cabinet');
+  assert.ok(all.includes('1  Underskåp: Vit lack, grepplös'), 'listed in the column');
+  assert.ok(!all.some((s) => s.includes('den som ritat')), 'no note that does not read like a drawing sheet');
+});
+
+test('the room sheet lists only the instructions in its room', () => {
+  const shapes = bathroom();
+  const notes = [
+    { shapeId: 'cab', text: 'Vit lack', anchor: { x: W(650), y: W(350) } },
+    { shapeId: 'x', text: 'Annat rum', anchor: { x: W(9000), y: W(9000) } },
+  ];
+  const page = buildDrawingSheet({ kind: 'room', roomId: 'bath', shapes, planId: 'p', pxPerMm: PPM, paper: 'A3', scale: null, title, instructions: notes, t });
+  const all = page.pages.flatMap((p) => texts(p.items)).map((x) => x.text);
+  assert.ok(all.includes('1  Vit lack'));
+  assert.ok(!all.some((s) => s.includes('Annat rum')));
+});
