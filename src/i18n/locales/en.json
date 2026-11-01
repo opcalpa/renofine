@@ -427,7 +427,8 @@
     "skip": "Skip",
     "teamFeatureDescription": "Sign in to invite team members and collaborate on your project.",
     "visitor": "Visitor",
-    "bannerCreate": "Create account"
+    "bannerCreate": "Create account",
+    "bannerQuiet": "Saved in this browser."
   },
   "guestEstimate": {
     "detectedType": "Detected work type",
@@ -11367,6 +11368,14 @@
     "reading": "Reading {{done}} of {{total}} files…",
     "unnamed": "New project",
     "emptyPreview": "Drop something or write what is to be done, and rooms and tasks show up here.",
-    "whatWhen": "Renaida makes rooms and tasks from the text when you create the project."
+    "whatWhen": "Renaida makes rooms and tasks from the text when you create the project.",
+    "keepAsk_one": "Your file is only kept with an account. An email is enough, no password.",
+    "keepAsk_other": "Your {{count}} files are only kept with an account. An email is enough, no password.",
+    "keepEmailPh": "you@email.com",
+    "keepSave": "Keep the files",
+    "kept": "The files come with the project. The link back goes to {{email}}.",
+    "keepTakenLink": "That address already has an account. We emailed a sign-in link, open it and drop the files again.",
+    "keepTaken": "That address already has an account. Sign in with it and drop the files again.",
+    "keepFailed": "Could not save right now. You can still create the project, without the files."
   }
 }

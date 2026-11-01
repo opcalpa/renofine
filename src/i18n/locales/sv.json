@@ -427,7 +427,8 @@
     "skip": "Hoppa över",
     "teamFeatureDescription": "Logga in för att bjuda in teammedlemmar och samarbeta i projektet.",
     "visitor": "Besökare",
-    "bannerCreate": "Skapa konto"
+    "bannerCreate": "Skapa konto",
+    "bannerQuiet": "Sparas i den här webbläsaren."
   },
   "guestEstimate": {
     "detectedType": "Identifierad arbetstyp",
@@ -11367,6 +11368,14 @@
     "reading": "Läser {{done}} av {{total}} filer…",
     "unnamed": "Nytt projekt",
     "emptyPreview": "Släpp något eller skriv vad som ska göras, så dyker rum och arbeten upp här.",
-    "whatWhen": "Renaida gör rum och arbeten av texten när du skapar projektet."
+    "whatWhen": "Renaida gör rum och arbeten av texten när du skapar projektet.",
+    "keepAsk_one": "Din fil sparas bara med ett konto. Mejl räcker, inget lösenord.",
+    "keepAsk_other": "Dina {{count}} filer sparas bara med ett konto. Mejl räcker, inget lösenord.",
+    "keepEmailPh": "din@mejl.se",
+    "keepSave": "Spara filerna",
+    "kept": "Filerna följer med projektet. Länken tillbaka kommer till {{email}}.",
+    "keepTakenLink": "Den adressen har redan ett konto. Vi har mejlat en inloggningslänk, öppna den och släpp filerna igen.",
+    "keepTaken": "Den adressen har redan ett konto. Logga in med den och släpp filerna igen.",
+    "keepFailed": "Det gick inte att spara just nu. Projektet går ändå att skapa, utan filerna."
   }
 }

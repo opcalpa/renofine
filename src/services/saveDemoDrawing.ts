@@ -12,6 +12,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { becomeUserByEmail, sendReturnLink } from './guestAccount';
 import i18n from '@/i18n/config';
 import type { FloorMapShape } from '@/components/floormap/types';
 import { createPlanInDB, saveShapesForPlan } from '@/components/floormap/utils/plans';
@@ -23,63 +24,14 @@ export type SaveDrawingResult =
   | { status: 'email-taken'; linkSent: boolean }
   | { status: 'failed'; message: string };
 
-/** Supabase's answer when a sign-in link is asked for an address without an account. */
-const NO_ACCOUNT = /otp_disabled|signups? not allowed|user not found/i;
-
 export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): Promise<SaveDrawingResult> {
-  // A new profile carries the default language, and useProfileLanguage
-  // switches the app to it the moment a user exists — the visitor's own
-  // language is kept and written to the profile instead.
-  const language = i18n.resolvedLanguage ?? i18n.language;
-  const { data: sessionData } = await supabase.auth.getSession();
-  const existing = sessionData.session?.user;
-  const signedIn = !!existing && !existing.is_anonymous;
-
-  if (!signedIn && !existing) {
-    // An address with an account gets its sign-in link here, before any
-    // anonymous user exists: nothing to throw away, no session to swap.
-    const probe = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/start` },
-    });
-    if (!probe.error) return { status: 'email-taken', linkSent: true };
-    if (!NO_ACCOUNT.test(`${probe.error.code ?? ''} ${probe.error.message}`)) {
-      return { status: 'failed', message: probe.error.message };
-    }
-  }
-
-  if (!signedIn) {
-    if (!existing) {
-      const { error } = await supabase.auth.signInAnonymously();
-      if (error) return { status: 'failed', message: error.message };
-    }
-    const redirect = `${window.location.origin}/projects`;
-    const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: redirect });
-    if (error) {
-      if (error.code === 'email_exists' || /already been registered|already registered/i.test(error.message)) {
-        return { status: 'email-taken', linkSent: false };
-      }
-      return { status: 'failed', message: error.message };
-    }
-  }
-
-  const { data: userData } = await supabase.auth.getUser();
-  const user = userData.user;
-  if (!user) return { status: 'failed', message: 'No user' };
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('user_id', user.id)
-    .single();
-  if (profileError || !profile) return { status: 'failed', message: profileError?.message ?? 'No profile' };
-  if (!signedIn) {
-    await supabase.from('profiles').update({ language_preference: language }).eq('id', profile.id);
-    if (i18n.language !== language) await i18n.changeLanguage(language);
-  }
+  const user = await becomeUserByEmail(email);
+  if (user.status !== 'user') return user;
+  const { profileId: ownerId, signedIn } = user;
 
   const { data: project, error: projectError } = await supabase
     .from('projects')
-    .insert({ name: i18n.t('demoSave.projectName', 'Min ritning'), owner_id: profile.id })
+    .insert({ name: i18n.t('demoSave.projectName', 'Min ritning'), owner_id: ownerId })
     .select('id')
     .single();
   if (projectError || !project) return { status: 'failed', message: projectError?.message ?? 'No project' };
@@ -90,16 +42,6 @@ export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): P
   if (!saved) return { status: 'failed', message: 'Shapes not saved' };
 
   // The e-mailed link is how they get back here, from any device.
-  let emailed = false;
-  if (!signedIn) {
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}/projects/${project.id}?tab=spaceplanner&subtab=floorplan`,
-      },
-    });
-    emailed = !error;
-  }
+  const emailed = !signedIn && (await sendReturnLink(email, `/projects/${project.id}?tab=spaceplanner&subtab=floorplan`));
   return { status: 'saved', projectId: project.id, emailed };
 }

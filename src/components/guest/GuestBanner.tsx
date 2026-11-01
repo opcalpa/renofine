@@ -1,13 +1,12 @@
 /**
  * GuestBanner Component
- * Shows a slim banner for guest users indicating local storage mode with login CTA.
+ * One quiet line for guests: where their work is saved, and the way to an account.
  * Warns via toast when storage usage reaches 90%.
  */
 
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { HardDrive } from "lucide-react";
 import { useGuestMode } from "@/hooks/useGuestMode";
 import { toast } from "sonner";
@@ -40,27 +39,15 @@ export function GuestBanner({ className }: GuestBannerProps) {
     }
   }, [storageUsage.percentage, t]);
 
+  // Quiet (PLG-domen 1 nov): the account is asked for where it has an answer (files in the card, "Spara
+  // planen"), so this only marks the consequence and stays out of the way.
   return (
-    <div
-      className={cn(
-        "bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-800 px-4 py-2 flex items-center justify-center gap-2 text-sm",
-        className
-      )}
-    >
-      {/* min-w-0: without it this flex item refuses to shrink and the truncate
-          never kicks in → the whole row overflows the mobile viewport. */}
-      <div className="flex min-w-0 items-center gap-2 text-amber-800 dark:text-amber-200">
-        <HardDrive className="h-4 w-4 shrink-0" />
-        <span className="truncate">{t('guest.banner', 'Your project is saved locally. Sign in to save permanently.')}</span>
-      </div>
-      <Button
-        variant="outline"
-        size="sm"
-        className="shrink-0 h-7 text-xs border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900"
-        onClick={() => navigate("/auth?mode=signup")}
-      >
+    <div className={cn("flex items-center justify-center gap-1.5 border-b px-4 py-1.5 text-xs text-muted-foreground", className)}>
+      <HardDrive className="h-3.5 w-3.5 shrink-0" />
+      <span className="truncate">{t('guest.bannerQuiet', 'Sparas i den här webbläsaren.')}</span>
+      <button type="button" className="shrink-0 underline underline-offset-2 hover:text-foreground" onClick={() => navigate("/auth?mode=signup")}>
         {t('guest.bannerCreate', 'Skapa konto')}
-      </Button>
+      </button>
     </div>
   );
 }

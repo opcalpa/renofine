@@ -28,7 +28,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Label } from "@/components/ui/label";
-import { Plus, ClipboardList, Home, Trash2, Cloud, Columns3, Info, Sparkles, Rocket, FileUp } from "lucide-react";
+import { Plus, ClipboardList, Home, Trash2, Columns3, Info, Sparkles, Rocket, FileUp } from "lucide-react";
 import { GuestTaskEstimateSheet } from "./GuestTaskEstimateSheet";
 import { PlanningTour } from "@/components/onboarding/PlanningTour";
 import { detectWorkType } from "@/lib/materialRecipes";
@@ -968,15 +968,6 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
             </>
           )}
         </div>
-      </div>
-
-      {/* Soft sign-up nudge */}
-      <div className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-muted/50 text-sm text-muted-foreground" data-tour="signup-nudge">
-        <Cloud className="h-4 w-4 shrink-0" />
-        <span>{t("guest.signUpNudge", "Create a free account to save your project, get estimates, and invite collaborators.")}</span>
-        <Button variant="link" size="sm" className="shrink-0 h-auto p-0 text-sm" onClick={() => window.location.href = "/auth"}>
-          {t("guest.signUpLink", "Sign up")}
-        </Button>
       </div>
 
       {/* Planning tour for first-time guests */}

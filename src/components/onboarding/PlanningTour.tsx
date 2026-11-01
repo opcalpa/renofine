@@ -56,12 +56,6 @@ const TOUR_STEPS: TourStep[] = [
     descriptionKey: "planningTour.columns.description",
     placement: "top",
   },
-  {
-    target: "signup-nudge",
-    titleKey: "planningTour.signUp.title",
-    descriptionKey: "planningTour.signUp.description",
-    placement: "top",
-  },
 ];
 
 interface TooltipPosition {

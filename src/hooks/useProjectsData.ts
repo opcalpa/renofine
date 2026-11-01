@@ -90,7 +90,8 @@ export function useProjectsData(): ProjectsDataResult {
         .eq("user_id", user?.id)
         .single();
       setProfile(data);
-      if (data && !data.onboarding_welcome_completed) {
+      // A guest who already went through the welcome is not asked again when they become a user.
+      if (data && !data.onboarding_welcome_completed && !localStorage.getItem("guest_onboarding_completed")) {
         setNeedsWelcomeModal(true);
       }
     } catch (error) {

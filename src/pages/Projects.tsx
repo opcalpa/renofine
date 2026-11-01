@@ -125,12 +125,14 @@ const Projects = () => {
   // Safety net: a signed-in user with guest projects left in localStorage
   // (e.g. signed up via email link or OAuth, where the Auth-page migration
   // never ran) gets offered migration here instead of losing their work.
+  const [renaidaOpen, setRenaidaOpen] = useState(false);
   const [showGuestMigration, setShowGuestMigration] = useState(false);
   useEffect(() => {
-    if (!authLoading && !isGuest && profile?.id && !showWelcomeModal && hasGuestProjectsToMigrate()) {
+    // Not over the new-project card: a guest who gives an e-mail there becomes a user mid-card.
+    if (!authLoading && !isGuest && profile?.id && !showWelcomeModal && !renaidaOpen && hasGuestProjectsToMigrate()) {
       setShowGuestMigration(true);
     }
-  }, [authLoading, isGuest, profile?.id, showWelcomeModal]);
+  }, [authLoading, isGuest, profile?.id, showWelcomeModal, renaidaOpen]);
   const [showGuidedSetup, setShowGuidedSetup] = useState(false);
   /** Set when the visitor typed/tapped what they want on the landing page. */
   const [guestIntent, setGuestIntent] = useState<string | null>(null);
@@ -138,7 +140,6 @@ const Projects = () => {
   const [wizardShowingPlan, setWizardShowingPlan] = useState(false);
   const [planWizardOpen, setPlanWizardOpen] = useState(false);
   const [showAIImport, setShowAIImport] = useState(false);
-  const [renaidaOpen, setRenaidaOpen] = useState(false);
   // Skiva 1: a folder dropped on this page → route it (new / existing project).
   const [droppedFiles, setDroppedFiles] = useState<DroppedFile[]>([]);
   const [dropRouterOpen, setDropRouterOpen] = useState(false);
@@ -496,7 +497,7 @@ const Projects = () => {
   if (
     !isGuest && isContractor && profile && nonDemoProjects.length === 0 &&
     !showWelcomeModal && !showGuidedSetup && !dialogOpen && !showAIImport &&
-    !createIntakeOpen && !showGuestMigration
+    !createIntakeOpen && !showGuestMigration && !renaidaOpen
   ) {
     return (
       <Suspense fallback={<PageLoadingSkeleton />}>
@@ -512,7 +513,7 @@ const Projects = () => {
   if (
     !isGuest && isHomeowner && profile && nonDemoProjects.length === 0 &&
     !showWelcomeModal && !showGuidedSetup && !dialogOpen && !showAIImport &&
-    !createIntakeOpen && !showGuestMigration
+    !createIntakeOpen && !showGuestMigration && !renaidaOpen
   ) {
     return (
       <Suspense fallback={<PageLoadingSkeleton />}>

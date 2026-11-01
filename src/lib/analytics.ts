@@ -100,6 +100,7 @@ export const AnalyticsEvents = {
   // `creation_method`).
   RENAIDA_PROJECT_STARTED: "renaida_project_started",
   RENAIDA_PROJECT_DESCRIBE_USED: "renaida_project_describe_used",
+  GUEST_KEPT_FILES: "guest_kept_files",
   RENAIDA_PROJECT_ADDONS_SHOWN: "renaida_project_addons_shown",
   RENAIDA_PROJECT_CRITIC_SHOWN: "renaida_project_critic_shown",
   RENAIDA_PROJECT_COMPLETED: "renaida_project_completed",

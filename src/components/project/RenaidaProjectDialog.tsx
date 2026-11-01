@@ -82,6 +82,7 @@ import { IngestProgressPanel } from "@/components/project/IngestProgressPanel";
 import { NewProjectCard, type NewProjectValues } from "@/components/project/NewProjectCard";
 import type { IngestProgress } from "@/services/ingestProjectFolder";
 import { bucketLimitMb } from '@/lib/bucketLimits';
+import { becomeUserByEmail, sendReturnLink } from '@/services/guestAccount';
 
 interface Props {
   open: boolean;
@@ -154,6 +155,10 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
   const [creating, setCreating] = useState(false);
   const [parsing, setParsing] = useState(false);
   const [ingesting, setIngesting] = useState(false);
+  /** The address a guest gave in the card to keep the dropped files; set once they are a user. */
+  const [claimedEmail, setClaimedEmail] = useState<string | null>(null);
+  /** Files a guest dropped in the card: kept only if they give an e-mail before Skapa. */
+  const [heldFiles, setHeldFiles] = useState(0);
   const [dragActive, setDragActive] = useState(false);
   const [gapAddingRoom, setGapAddingRoom] = useState(false);
   // Fully-extracted receipts from a dropped folder → real POs at creation (inc 3).
@@ -319,6 +324,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
       snapshotRef.current = { stepId: 'type', rooms: 0, tasks: 0 };
       autoIngestedRef.current = false;
       setCardMode(!existingProjectId);
+      setHeldFiles(0);
       setCard({ address: '', what: initialWhat ?? '', customer: '', budget: '' });
       nameTouchedRef.current = false;
     }
@@ -633,10 +639,12 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
           ? { candidate: outcome.suggestedAddress, disagreeing: outcome.addressDisagreement }
           : null
       );
-      pendingSketchesRef.current = isGuest ? [] : outcome.pendingSketches;
-      // Skiva 2: guests own no storage, so nothing is filed for them.
-      archiveFilesRef.current = isGuest ? [] : outcome.archiveFiles;
-      propertyDocsRef.current = isGuest ? [] : outcome.propertyDocuments;
+      // Kept for guests too: a guest who gives an e-mail in the card becomes a user before Skapa, and the
+      // files then follow the project (PLG-domen 1 nov). A guest who creates as a guest files nothing.
+      pendingSketchesRef.current = outcome.pendingSketches;
+      archiveFilesRef.current = outcome.archiveFiles;
+      propertyDocsRef.current = outcome.propertyDocuments;
+      if (isGuest) setHeldFiles((n) => n + files.length);
       describeUsedRef.current = true;
       analytics.capture(AnalyticsEvents.RENAIDA_PROJECT_DESCRIBE_USED, {
         user_type: userType,
@@ -982,6 +990,18 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
     return [subject, street].filter(Boolean).join(', ') || t('newProject.unnamed', 'Nytt projekt');
   };
 
+  const keepFiles = async (email: string) => {
+    const result = await becomeUserByEmail(email);
+    if (result.status === 'user') {
+      setClaimedEmail(email);
+      analytics.capture(AnalyticsEvents.GUEST_KEPT_FILES, { files: heldFiles });
+      return 'saved' as const;
+    }
+    if (result.status === 'email-taken') return result.linkSent ? ('taken-link' as const) : ('taken' as const);
+    console.error('RenaidaProjectDialog: keep files failed', result.message);
+    return 'failed' as const;
+  };
+
   const createFromCard = async () => {
     let d = draft;
     const what = card.what.trim();
@@ -1191,6 +1211,8 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
         sketches_imported: pendingSketchesRef.current.length,
       });
       toast.success(t('renaidaFlow.err.created', 'Projektet är skapat! 🎉'));
+      // A guest who became a user in the card gets the way back by mail, to this project.
+      if (claimedEmail) void sendReturnLink(claimedEmail, `/projects/${result.projectId}`);
 
       if (given) {
         onOpenChange(false);
@@ -1442,6 +1464,7 @@ export function RenaidaProjectDialog({ open, onOpenChange, userType = 'homeowner
                   onDrop={(e) => void onFolderDrop(describeStep, e)}
                   onCreate={() => void createFromCard()}
                   onChat={() => setCardMode(false)}
+                  keep={(isGuest && heldFiles > 0) || claimedEmail ? { files: heldFiles, email: claimedEmail, onKeep: keepFiles } : undefined}
                 />
               )}
               {!cardMode && turns.map((turn, i) => (

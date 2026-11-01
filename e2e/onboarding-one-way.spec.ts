@@ -4,11 +4,11 @@
  */
 import { test, expect } from '@playwright/test';
 
-test('Kom igång → Hemägare: ingen språkruta, ingen "Hur vill du börja?", kortet öppnas direkt', async ({ page }) => {
+test('Prova Renofine → Hemägare: ingen språkruta, ingen "Hur vill du börja?", kortet öppnas direkt', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
   await page.goto('/');
-  await page.getByText(/^Kom igång/).filter({ visible: true }).first().click();
+  await page.getByText(/^Prova Renofine/).filter({ visible: true }).first().click();
   await page.getByText('Hemägare', { exact: true }).first().click();
   await expect(page.getByTestId('new-project-card')).toBeVisible({ timeout: 25000 });
   await expect(page.getByText('Välj ditt språk')).toHaveCount(0);

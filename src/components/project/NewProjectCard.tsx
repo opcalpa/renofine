@@ -12,7 +12,7 @@
  */
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera, ChevronDown, FolderOpen, Loader2, MessageSquare, Sparkles, Upload } from 'lucide-react';
+import { Camera, Check, ChevronDown, FolderOpen, Loader2, MessageSquare, Sparkles, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DictationTextarea } from '@/components/shared/DictationTextarea';
@@ -42,9 +42,14 @@ interface Props {
   onDrop: (e: React.DragEvent) => void;
   onCreate: () => void;
   onChat: () => void;
+  /**
+   * A guest's dropped files are kept only with an account (PLG-domen 1 nov): asked once, here, in the moment
+   * it has an answer. `email` is set once they are a user and the files follow the project.
+   */
+  keep?: { files: number; email: string | null; onKeep: (email: string) => Promise<'saved' | 'taken-link' | 'taken' | 'failed'> };
 }
 
-export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, progress, understood, note, onFiles, onDrop, onCreate, onChat }: Props) {
+export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, progress, understood, note, onFiles, onDrop, onCreate, onChat, keep }: Props) {
   const { t } = useTranslation();
   const [drag, setDrag] = useState(false);
   const [more, setMore] = useState(!!values.budget);
@@ -134,6 +139,8 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
         </div>
       )}
 
+      {keep && <KeepFiles keep={keep} disabled={busy} />}
+
       <div className="space-y-3">
         <label className="block space-y-1">
           <span className="text-xs font-medium text-gray-600">{t('newProject.where', 'Var')}</span>
@@ -202,5 +209,60 @@ export function NewProjectCard({ values, onChange, isContractor, isGuest, busy, 
         </button>
       </div>
     </div>
+  );
+}
+
+function KeepFiles({ keep, disabled }: { keep: NonNullable<Props['keep']>; disabled: boolean }) {
+  const { t } = useTranslation();
+  const [email, setEmail] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [answer, setAnswer] = useState<'taken-link' | 'taken' | 'failed' | null>(null);
+  if (keep.email) {
+    return (
+      <p className="flex items-start gap-2 rounded-md border border-primary/20 px-3 py-2 text-xs text-gray-700" data-testid="new-project-kept">
+        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+        {t('newProject.kept', 'Filerna följer med projektet. Länken tillbaka kommer till {{email}}.', { email: keep.email })}
+      </p>
+    );
+  }
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || saving) return;
+    setSaving(true);
+    const result = await keep.onKeep(email.trim());
+    setSaving(false);
+    setAnswer(result === 'saved' ? null : result);
+  };
+  return (
+    <form onSubmit={submit} className="space-y-2 rounded-md border px-3 py-2.5" data-testid="new-project-keep">
+      <p className="text-xs text-gray-700">
+        {t('newProject.keepAsk', { count: keep.files, defaultValue: 'Dina {{count}} filer sparas bara med ett konto. Mejl räcker, inget lösenord.' })}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Input
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t('newProject.keepEmailPh', 'din@mejl.se')}
+          disabled={disabled || saving}
+          className="h-8 min-w-0 flex-1 text-sm"
+          data-testid="new-project-keep-email"
+        />
+        <Button type="submit" size="sm" variant="outline" disabled={disabled || saving || !email.trim()} data-testid="new-project-keep-save">
+          {saving && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}
+          {t('newProject.keepSave', 'Spara filerna')}
+        </Button>
+      </div>
+      {answer && (
+        <p className="text-xs text-gray-600" data-testid="new-project-keep-answer">
+          {answer === 'taken-link'
+            ? t('newProject.keepTakenLink', 'Den adressen har redan ett konto. Vi har mejlat en inloggningslänk, öppna den och släpp filerna igen.')
+            : answer === 'taken'
+              ? t('newProject.keepTaken', 'Den adressen har redan ett konto. Logga in med den och släpp filerna igen.')
+              : t('newProject.keepFailed', 'Det gick inte att spara just nu. Projektet går ändå att skapa, utan filerna.')}
+        </p>
+      )}
+    </form>
   );
 }
