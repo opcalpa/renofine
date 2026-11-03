@@ -11,6 +11,7 @@ import { OpeningDetailsPanel } from "@/components/floormap/details/OpeningDetail
 import { WorktopDetailsPanel } from "@/components/floormap/details/WorktopDetailsPanel";
 import { PanelReadOnlyProvider } from "@/components/floormap/details/panelParts";
 import { useFloorMapStore } from "@/components/floormap/store";
+import { usePanelInsetMeter } from "@/lib/sidePanel";
 import type { FloorMapShape } from "@/components/floormap/types";
 
 const ThreeDFloorPlan = lazy(() => import("@/components/floormap/3d/ThreeDFloorPlan"));
@@ -31,6 +32,8 @@ interface StageDrawingProps {
 export function StageDrawing({ projectId, wallRoom, wallId, onLeaveWall }: StageDrawingProps) {
   const { t } = useTranslation();
   const viewMode = useFloorMapStore((s) => s.viewMode);
+  // The panel's width reaches the camera, so a chosen room moves out from under it, as in the app.
+  const panelInsetRef = usePanelInsetMeter();
 
   return (
     <div className="relative h-full overflow-clip">
@@ -64,7 +67,7 @@ export function StageDrawing({ projectId, wallRoom, wallId, onLeaveWall }: Stage
 
       {viewMode !== "elevation" && (
         <PanelReadOnlyProvider value>
-          <div className="absolute bottom-0 right-0 top-0 z-[45] flex" data-testid="stage-details-panels">
+          <div ref={panelInsetRef} className="absolute bottom-0 right-0 top-0 z-[45] flex" data-testid="stage-details-panels">
             <ObjectDetailsPanel projectId={projectId} isDemo isReadOnly />
             <WallDetailsPanel isReadOnly />
             <RoomFloorPanel isReadOnly projectId={null} />

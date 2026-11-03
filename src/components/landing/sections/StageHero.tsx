@@ -98,6 +98,10 @@ export function StageHero({ onCta, onDemo }: StageHeroProps) {
 
       {desktop ? (
         <figure className="m-0 mt-14">
+          {/* Above the frame, where the eye is when the frame comes into view: it is the app, not a picture. */}
+          <figcaption className="mb-3 text-[14px]" style={{ color: "var(--lp-fg-muted)" }}>
+            {t("landingV3.stage.caption", "Det här är appen, inte en bild. Klicka på ett rum, eller byt till Vägg och 3D.")}
+          </figcaption>
           <div
             className="relative h-[680px] overflow-hidden rounded-xl border"
             style={{ borderColor: "var(--lp-hairline)", background: "#ece9e2" }}
@@ -111,9 +115,6 @@ export function StageHero({ onCta, onDemo }: StageHeroProps) {
               data-testid="landing-stage"
             />
           </div>
-          <figcaption className="mt-3 text-[13px]" style={{ color: "var(--lp-fg-muted)" }}>
-            {t("landingV3.stage.caption", "Det här är appen, inte en bild. Klicka på ett rum, eller byt till Vägg och 3D.")}
-          </figcaption>
         </figure>
       ) : (
         <figure className="m-0 mt-10">
