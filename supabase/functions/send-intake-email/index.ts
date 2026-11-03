@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { escapeHtml, safeSenderName } from "../_shared/escapeHtml.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -140,19 +141,19 @@ serve(async (req) => {
         </head>
         <body>
           <div class="container">
-            <div class="logo">🏠 ${builderName}</div>
+            <div class="logo">🏠 ${escapeHtml(builderName)}</div>
 
             <h2>Berätta om ditt projekt</h2>
 
-            <p>Hej${customerName ? ` ${customerName}` : ""}!</p>
+            <p>Hej${customerName ? ` ${escapeHtml(customerName)}` : ""}!</p>
 
-            <p><strong>${builderName}</strong> vill hjälpa dig med din renovering${projectName ? ` (${projectName})` : ""}. För att kunna ge dig en bra offert behöver vi lite mer information om ditt projekt.</p>
+            <p><strong>${escapeHtml(builderName)}</strong> vill hjälpa dig med din renovering${projectName ? ` (${escapeHtml(projectName)})` : ""}. För att kunna ge dig en bra offert behöver vi lite mer information om ditt projekt.</p>
 
             <div class="info-box">
               <strong>Vad händer härnäst?</strong>
               <ol style="margin: 10px 0; padding-left: 20px;">
                 <li>Fyll i formuläret med information om din renovering</li>
-                <li>${builderName} granskar dina önskemål</li>
+                <li>${escapeHtml(builderName)} granskar dina önskemål</li>
                 <li>Du får en detaljerad offert baserad på din beskrivning</li>
               </ol>
             </div>
@@ -186,7 +187,7 @@ serve(async (req) => {
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: `${builderName} via Renofine <hello@renofine.com>`,
+        from: `${safeSenderName(builderName)} via Renofine <hello@renofine.com>`,
         to: [customerEmail],
         subject: `${builderName} vill hjälpa dig med din renovering`,
         html: emailHtml,

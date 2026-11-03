@@ -20485,7 +20485,7 @@ PDF = skickad; då ska knappen heta så och fråga först.
 
 ---
 id: nattprov-agarens-visning-blir-kundens
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, offert, faktura, fortroende, i18n]
 created: 2026-11-03
@@ -20510,6 +20510,10 @@ Det är den enda `viewed`-raden på en offert i hela prod. Det som ändrar mig: 
 **Fix:** räkna en visning först när ägarskapet är avgjort (vänta på profil-id, jämför i samma effekt) och bara för
 offertens kund; ge "Skickad" en egen `sent_at` och svensk locale på tiderna. Hör ihop med G1 kort 1: när delningen fungerar
 får varje firma detta på första egna öppningen.
+
+**KLART 3 nov** på köpet i samma migration: `respond_to_quote(..., 'viewed')` sätter `viewed_at` bara när den som öppnar
+inte är avsändaren (skaparen, eller ägaren av ett projekt skaparen själv äger). Prov: firman öppnar → viewed_at null;
+kunden öppnar → satt. Befintliga felaktiga `viewed_at` i prod är inte nollställda.
 
 ---
 id: nattprov-kundvyns-forhandsvy-ar-inte-kundens
@@ -20821,7 +20825,7 @@ hemägaren själv leder är talet hennes egen uppskattning, där ska det synas. 
 
 ---
 id: nattprov-kunden-kan-skriva-offerter
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, sakerhet, rls, offert, kundvy]
 created: 2026-11-03
@@ -20861,6 +20865,14 @@ Det som ändrar mig: att provskrivningen ger 0 rader.
 **Fix:** dra UPDATE för icke-ägare och låt kunden svara via en SECURITY DEFINER-RPC `respond_to_quote(quote_id, accept|reject, reason)`
 som kräver `status = 'sent'`, kunddelning på projektet och bara rör `status`, `accepted_at/rejected_at`, `viewed_at`.
 `updateQuoteStatus` (`src/services/quoteService.ts:201-228`) anropar RPC:n när läsaren inte äger projektet.
+
+**KLART 3 nov** (migration `20261103100000_client_responds_to_quote_via_rpc.sql`, i prod): UPDATE på offerter bara för
+projektägaren (`user_owns_project`, delägare ingår). Mottagaren svarar via `respond_to_quote(quote_id, accepted|rejected|viewed)`,
+som kräver `status = 'sent'` och bara rör status/viewed_at. Triggern `guard_quote_answer` nekar godkänt/avböjt utanför
+funktionen för den som inte äger projektet, så en hantverkare kan inte godkänna sin egen offert i hemägarens projekt.
+`updateQuoteStatus` och `markQuoteViewed` anropar funktionen. Prov i prod efteråt (rullat tillbaka): kundens UPDATE 0 rader;
+kundens svar via funktionen ger accepted och contract_value 109 000; utkast nekas; firmans egen UPDATE 1 rad; skapare som
+inte äger nekas både direkt och via funktionen.
 
 ---
 id: nattprov-kunden-fastnar-pa-senaste-offerten
@@ -21107,7 +21119,7 @@ Shift+Enter radbryter; spara utkastet per entitet i sessionStorage.
 
 ---
 id: nattprov-mejl-utan-html-sakring
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, sakerhet, mejl, inbjudan]
 created: 2026-11-03
@@ -21136,6 +21148,11 @@ meddelandet i stället. Namnet och inbjudan återställda/raderade direkt.
 **Fix:** en `escapeHtml()` i `supabase/functions/_shared/` och använd den på varje värde som kommer från en användare i alla
 sex mejlfunktioner (invitation, quote, invoice, intake, feedback, planner-reminder); ta bort `<>"` och radbrytningar ur
 avsändarnamnet. Ett enhetstest med `<a href=...>` i projektnamnet.
+
+**KLART 3 nov:** `supabase/functions/_shared/escapeHtml.ts` (`escapeHtml`, `safeSenderName`) i send-project-invitation,
+send-quote-email, send-invoice-email, send-intake-email och send-feedback (alla fem driftsatta). Ämnesraden är oförändrad
+(text, inte HTML). Enhetstest `tests/unit/escapeHtml.test.ts`. Prov 2 till +htmlprobenov3 (Gmail-tråd 1a1a096883a17713):
+länken syns som text, ingen knapp.
 
 ---
 id: nattprov-mejlen-en-gemensam-mall

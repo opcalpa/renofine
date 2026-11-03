@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { callerOwnsProject, verifiedCaller } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
+import { escapeHtml, safeSenderName } from "../_shared/escapeHtml.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -165,9 +166,9 @@ serve(async (req) => {
         </head>
         <body>
           <div class="container">
-            <h2>Offert fr\u00e5n ${companyName}</h2>
-            <p>Hej${invitation.invited_name ? ` ${invitation.invited_name}` : ""}!</p>
-            <p><strong>${companyName}</strong> har skickat en offert f\u00f6r projektet <strong>${projectName}</strong>.</p>
+            <h2>Offert fr\u00e5n ${escapeHtml(companyName)}</h2>
+            <p>Hej${invitation.invited_name ? ` ${escapeHtml(invitation.invited_name)}` : ""}!</p>
+            <p><strong>${escapeHtml(companyName)}</strong> har skickat en offert f\u00f6r projektet <strong>${escapeHtml(projectName)}</strong>.</p>
 
             <p>Klicka p\u00e5 knappen nedan f\u00f6r att se offerten i detalj och svara:</p>
 
@@ -180,7 +181,7 @@ serve(async (req) => {
           </div>
 
           <div class="footer">
-            <p>Du f\u00e5r detta mejl f\u00f6r att ${companyName} har skickat dig en offert via Renofine.</p>
+            <p>Du f\u00e5r detta mejl f\u00f6r att ${escapeHtml(companyName)} har skickat dig en offert via Renofine.</p>
           </div>
         </body>
       </html>
@@ -193,7 +194,7 @@ serve(async (req) => {
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: `${companyName} via Renofine <hello@renofine.com>`,
+        from: `${safeSenderName(companyName)} via Renofine <hello@renofine.com>`,
         to: [invitation.email],
         subject: `Offert fr\u00e5n ${companyName} \u2014 ${projectName}`,
         html: emailHtml,

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { escapeHtml } from "../_shared/escapeHtml.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -67,10 +68,10 @@ serve(async (req) => {
     }
 
     const contextRows = [
-      replyTo ? `<p><strong>From:</strong> ${replyTo}</p>` : "<p><em>Anonymous (no email provided)</em></p>",
-      userId ? `<p><strong>User ID:</strong> <code>${userId}</code></p>` : "",
-      pageUrl ? `<p><strong>Page:</strong> <a href="${pageUrl}">${pageUrl}</a></p>` : "",
-      userAgent ? `<p><strong>Browser:</strong> ${userAgent}</p>` : "",
+      replyTo ? `<p><strong>From:</strong> ${escapeHtml(replyTo)}</p>` : "<p><em>Anonymous (no email provided)</em></p>",
+      userId ? `<p><strong>User ID:</strong> <code>${escapeHtml(userId)}</code></p>` : "",
+      pageUrl ? `<p><strong>Page:</strong> <a href="${escapeHtml(pageUrl)}">${escapeHtml(pageUrl)}</a></p>` : "",
+      userAgent ? `<p><strong>Browser:</strong> ${escapeHtml(userAgent)}</p>` : "",
     ].filter(Boolean).join("\n");
 
     const emailHtml = `
@@ -79,7 +80,7 @@ serve(async (req) => {
         ${contextRows}
         <hr style="border: none; border-top: 1px solid #eee; margin: 16px 0;" />
         <div style="white-space: pre-wrap; background: #f9f9f9; padding: 16px; border-radius: 8px;">
-${message.trim()}
+${escapeHtml(message.trim())}
         </div>
         <p style="color: #999; font-size: 12px; margin-top: 16px;">Sent from Renofine chatbot at ${new Date().toISOString()}</p>
       </div>

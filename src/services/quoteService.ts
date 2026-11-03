@@ -188,7 +188,10 @@ export async function updateQuoteStatus(quoteId: string, newStatus: string) {
     toast.error(`Kan inte ändra status från ${quote.status} till ${newStatus}`);
     return null;
   }
-  const { data, error } = await supabase.from("quotes").update({ status: newStatus }).eq("id", quoteId).select().single();
+  // A recipient answers through respond_to_quote; UPDATE on quotes is for the project owner only.
+  const { data, error } = newStatus === "accepted" || newStatus === "rejected"
+    ? await supabase.rpc("respond_to_quote", { p_quote_id: quoteId, p_response: newStatus })
+    : await supabase.from("quotes").update({ status: newStatus }).eq("id", quoteId).select().single();
   if (error) {
     console.error("Failed to update quote status:", error);
     toast.error("Kunde inte uppdatera status");
@@ -392,10 +395,9 @@ export async function markQuoteViewed(quoteId: string): Promise<void> {
 
   if (!quote || quote.viewed_at) return;
 
-  await supabase
-    .from("quotes")
-    .update({ viewed_at: new Date().toISOString() })
-    .eq("id", quoteId);
+  // Counts only when the recipient opens it; the sender's own view leaves viewed_at empty.
+  const { data: marked } = await supabase.rpc("respond_to_quote", { p_quote_id: quoteId, p_response: "viewed" });
+  if (!marked?.viewed_at) return;
 
   const { data: { user } } = await supabase.auth.getUser();
   if (user) {

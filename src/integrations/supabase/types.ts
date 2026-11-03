@@ -4986,6 +4986,10 @@ export type Database = {
         Args: { p_property_id: string }
         Returns: string
       }
+      respond_to_quote: {
+        Args: { p_quote_id: string; p_response: string }
+        Returns: Database["public"]["Tables"]["quotes"]["Row"]
+      }
       resolve_project_id_from_entity: {
         Args: { p_linked_to_id: string; p_linked_to_type: string }
         Returns: string

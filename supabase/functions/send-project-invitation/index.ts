@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { callerOwnsProject, verifiedCaller } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
+import { escapeHtml, safeSenderName } from "../_shared/escapeHtml.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -70,8 +71,8 @@ function buildRfqEmail(
 </style></head><body>
 <div class="card">
   <h1>Offertförfrågan</h1>
-  <p class="subtitle">${inviterName} vill ha en offert på sitt renoveringsprojekt <strong>${project.name}</strong></p>
-  ${personalMessage ? `<div class="msg">"${personalMessage}"<br><span style="color:#999;font-size:12px">— ${inviterName}</span></div>` : ""}
+  <p class="subtitle">${escapeHtml(inviterName)} vill ha en offert på sitt renoveringsprojekt <strong>${escapeHtml(project.name)}</strong></p>
+  ${personalMessage ? `<div class="msg">"${escapeHtml(personalMessage)}"<br><span style="color:#999;font-size:12px">— ${escapeHtml(inviterName)}</span></div>` : ""}
   <ol class="steps">
     <li>Klicka på länken nedan och logga in (eller skapa konto)</li>
     <li>Se hemägarens arbetsomfattning, rum och önskemål</li>
@@ -111,8 +112,8 @@ function buildCoOwnerEmail(
   .footer{text-align:center;color:#888;font-size:13px;margin-top:24px}
 </style></head><body>
 <div class="container">
-  <h2>Delad projektledning — ${project.name}</h2>
-  <p><strong>${inviterName}</strong> vill dela projektledningen med dig för renoveringen <strong>${project.name}</strong>.</p>
+  <h2>Delad projektledning — ${escapeHtml(project.name)}</h2>
+  <p><strong>${escapeHtml(inviterName)}</strong> vill dela projektledningen med dig för renoveringen <strong>${escapeHtml(project.name)}</strong>.</p>
   <p>Som delägare får du <strong>samma rättigheter</strong> som projektägaren — full tillgång till alla funktioner, uppgifter, budget och filer.</p>
   <p>Ditt personnummer kan även användas för dubbelt ROT-avdrag.</p>
   <a href="${invitationUrl}" class="btn">Acceptera inbjudan</a>
@@ -147,15 +148,15 @@ function buildStandardEmail(
   .footer{text-align:center;color:#666;font-size:14px;margin-top:30px}
 </style></head><body>
 <div class="container">
-  <h2>Project Invitation — ${project.name}</h2>
+  <h2>Project Invitation — ${escapeHtml(project.name)}</h2>
   <p>Hi!</p>
-  <p><strong>${inviterName}</strong> has invited you to collaborate on their renovation project: <strong>${project.name}</strong></p>
+  <p><strong>${escapeHtml(inviterName)}</strong> has invited you to collaborate on their renovation project: <strong>${escapeHtml(project.name)}</strong></p>
   <div class="details">
     <h3>Your Access Level</h3>
     <ul>
-      <li><strong>Role:</strong> ${invitation.role || "viewer"}</li>
-      <li><strong>Tasks:</strong> ${invitation.tasks_access || "view"}</li>
-      <li><strong>Overview:</strong> ${invitation.overview_access || "view"}</li>
+      <li><strong>Role:</strong> ${escapeHtml(invitation.role || "viewer")}</li>
+      <li><strong>Tasks:</strong> ${escapeHtml(invitation.tasks_access || "view")}</li>
+      <li><strong>Overview:</strong> ${escapeHtml(invitation.overview_access || "view")}</li>
     </ul>
   </div>
   <p>Click the button below to accept the invitation:</p>
@@ -199,7 +200,7 @@ function buildPlanningContributorEmail(
 </style></head><body>
 <div class="card">
   <h1>Beskriv din renovering</h1>
-  <p class="subtitle"><strong>${inviterName}</strong> har bjudit in dig att beskriva vad som behöver göras i projektet <strong>${project.name}</strong></p>
+  <p class="subtitle"><strong>${escapeHtml(inviterName)}</strong> har bjudit in dig att beskriva vad som behöver göras i projektet <strong>${escapeHtml(project.name)}</strong></p>
   <ol class="steps">
     <li>Klicka på länken nedan och logga in (eller skapa konto)</li>
     <li>Lägg till vilka arbeten som behöver utföras</li>
@@ -295,7 +296,7 @@ serve(async (req) => {
         Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: `${invitation.inviter?.company_name || invitation.inviter?.name || "Renofine"} via Renofine <hello@renofine.com>`,
+        from: `${safeSenderName(invitation.inviter?.company_name || invitation.inviter?.name || "Renofine")} via Renofine <hello@renofine.com>`,
         to: [recipientEmail],
         subject,
         html,
