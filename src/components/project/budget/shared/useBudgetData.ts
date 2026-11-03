@@ -88,7 +88,7 @@ export function useBudgetData(projectId: string): UseBudgetDataResult {
       const [tasksRes, materialsRes, extraRes, projectRes, taskDocsRes, materialDocsRes, purchaseOrdersRes] = await Promise.all([
         supabase
           .from("tasks")
-          .select(`id, title, status, budget, ordered_amount, payment_status, paid_amount, room_id, cost_center, start_date, finish_date, is_ata, estimated_hours, hourly_rate, material_estimate, task_cost_type, rot_amount, supplier_id, ${TASK_COSTS_EMBED}`)
+          .select(`id, title, status, budget, ordered_amount, payment_status, paid_amount, room_id, cost_center, start_date, finish_date, is_ata, estimated_hours, hourly_rate, task_cost_type, rot_amount, supplier_id, ${TASK_COSTS_EMBED}`)
           .eq("project_id", projectId),
         supabase
           .from("materials")

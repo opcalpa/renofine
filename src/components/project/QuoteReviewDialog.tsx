@@ -55,6 +55,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { saveTaskCosts } from "@/lib/taskCosts";
 import { purchaseVatFields } from "@/lib/vat";
 import { formatCurrency } from "@/lib/currency";
 import { getFileUrl } from "@/lib/fileUrl";
@@ -444,7 +445,6 @@ export function QuoteReviewDialog({
               cost_center: "construction",
               task_cost_type: "subcontractor",
               budget: totalBudget > 0 ? totalBudget : null,
-              material_estimate: totalBudget > 0 ? totalBudget : null,
             })
             .select("id")
             .single();
@@ -453,6 +453,8 @@ export function QuoteReviewDialog({
             throw new Error(stubErr.message);
           }
           bucketTaskId = stub.id;
+          // The material cost is the firm's: it lives in task_costs (see lib/taskCosts.ts).
+          if (totalBudget > 0) await saveTaskCosts(stub.id, projectId, { material_estimate: totalBudget });
         }
         for (const tk of selectedTasks) {
           await insertMaterialRow(tk, { taskId: bucketTaskId, purchaseOrderId: null });

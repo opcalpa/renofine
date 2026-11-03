@@ -47,6 +47,8 @@ interface EconomyTabProps {
   taskSuppliers: { id: string; name: string }[];
   setTaskSuppliers: (s: { id: string; name: string }[]) => void;
   syncPlannedMaterials: (items: MaterialItem[], taskId: string, projectId: string) => Promise<void>;
+  /** Read only (the customer): the ÄTA answer is shown by the dialog, and the firm's purchase follow-up is left out. */
+  readOnly?: boolean;
 }
 
 export function EconomyTab({
@@ -70,6 +72,7 @@ export function EconomyTab({
   taskSuppliers,
   setTaskSuppliers,
   syncPlannedMaterials,
+  readOnly = false,
 }: EconomyTabProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -703,7 +706,7 @@ export function EconomyTab({
                 </Tooltip>
               </TooltipProvider>
             </div>
-            {task.is_ata && (
+            {task.is_ata && !readOnly && (
               <AtaApprovalSection
                 taskId={task.id}
                 projectId={projectId}
@@ -720,9 +723,9 @@ export function EconomyTab({
   return (
     <div className="flex flex-col gap-4 px-6 py-5">
       {isPlanning && isHomeowner ? planningHomeowner : isPlanning ? planningBuilder : activeBudgetBox}
-      {purchaseTrackingSummary}
+      {!readOnly && purchaseTrackingSummary}
       {rotSection}
-      {trackingSection}
+      {!readOnly && trackingSection}
     </div>
   );
 }

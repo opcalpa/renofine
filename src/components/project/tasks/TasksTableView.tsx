@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { isTaskCostField, saveTaskCostsForTask, type TaskCosts } from "@/lib/taskCosts";
 import { SupplierAutocomplete } from "@/components/shared/SupplierAutocomplete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -311,10 +312,13 @@ export function TasksTableView({
         }
       }
 
-      const { error } = await supabase
-        .from("tasks")
-        .update(updatePayload)
-        .eq("id", taskId);
+      // The firm's cost fields live in task_costs (see lib/taskCosts.ts).
+      const { error } = isTaskCostField(dbField)
+        ? { error: (await saveTaskCostsForTask(taskId, { [dbField]: value } as TaskCosts)) ? null : new Error(dbField) }
+        : await supabase
+            .from("tasks")
+            .update(updatePayload)
+            .eq("id", taskId);
 
       // Cascade date changes to dependent tasks (successors)
       if (!error && value && (colKey === "startDate" || colKey === "finishDate")) {

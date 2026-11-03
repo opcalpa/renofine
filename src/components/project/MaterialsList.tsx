@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { TASK_COSTS_EMBED, flattenTaskCosts } from "@/lib/taskCosts";
 import { isTeamV2MaskingEnabled } from "@/lib/featureFlags";
 import { getViewerMode, getProjectMaterials } from "@/services/projectDataService";
 import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
@@ -126,7 +127,7 @@ const MaterialsList = ({ taskId, currency }: MaterialsListProps) => {
       const [taskRes, materialsRes] = await Promise.all([
         supabase
           .from("tasks")
-          .select("project_id, budget, material_estimate")
+          .select(`project_id, budget, ${TASK_COSTS_EMBED}`)
           .eq("id", taskId)
           .single(),
         supabase
@@ -153,9 +154,12 @@ const MaterialsList = ({ taskId, currency }: MaterialsListProps) => {
       if (materialsRes.error) throw materialsRes.error;
 
       if (taskRes.data) {
-        setProjectId(taskRes.data.project_id);
-        setTaskBudget(taskRes.data.budget ?? 0);
-        setTaskMaterialEstimate(taskRes.data.material_estimate ?? 0);
+        const task = flattenTaskCosts(taskRes.data as unknown as Record<string, unknown>) as unknown as {
+          project_id: string; budget: number | null; material_estimate: number | null;
+        };
+        setProjectId(task.project_id);
+        setTaskBudget(task.budget ?? 0);
+        setTaskMaterialEstimate(task.material_estimate ?? 0);
       }
 
       let materialsData = materialsRes.data || [];

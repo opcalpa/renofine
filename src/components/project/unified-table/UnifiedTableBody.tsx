@@ -1,6 +1,7 @@
 import { Fragment, useState, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
+import { isTaskCostField, saveTaskCostsForTask, type TaskCosts } from "@/lib/taskCosts";
 import { formatCurrency } from "@/lib/currency";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
@@ -271,11 +272,16 @@ export function UnifiedTableBody({
       }
 
       const tableName = row.rowType === "task" ? "tasks" : "materials";
-      const { error } = await supabase
-        .from(tableName)
-        .update({ [dbField]: numValue })
-        .eq("id", row.id);
-      if (error) throw error;
+      if (row.rowType === "task" && isTaskCostField(dbField)) {
+        // The firm's cost fields live in task_costs (see lib/taskCosts.ts).
+        if (!(await saveTaskCostsForTask(row.id, { [dbField]: numValue } as TaskCosts))) throw new Error(t("unifiedTable.failedToUpdateField"));
+      } else {
+        const { error } = await supabase
+          .from(tableName)
+          .update({ [dbField]: numValue })
+          .eq("id", row.id);
+        if (error) throw error;
+      }
 
       setEditingCell(null);
       onDataChanged();

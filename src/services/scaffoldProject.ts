@@ -239,7 +239,6 @@ export async function scaffoldProject(
         task_cost_type: task.taskCostType ?? null,
         hourly_rate: task.hourlyRate ?? null,
         estimated_hours: task.estimatedHours ?? null,
-        material_estimate: task.materialEstimate ?? null,
         budget: task.budget ?? null,
         rot_eligible: task.rotEligible ?? false,
         rot_amount: task.rotAmount ?? null,
@@ -256,10 +255,11 @@ export async function scaffoldProject(
     taskIds.push(data.id);
     decisions.push({ kind: "task", label: task.title });
 
-    // UE-kostnaden hör till task_costs, inte tasks (se lib/taskCosts.ts).
-    if (task.subcontractorCost != null) {
+    // UE- och materialkostnaden hör till task_costs, inte tasks (se lib/taskCosts.ts).
+    if (task.subcontractorCost != null || task.materialEstimate != null) {
       await saveTaskCosts(data.id, projectId, {
-        subcontractor_cost: task.subcontractorCost,
+        ...(task.subcontractorCost != null ? { subcontractor_cost: task.subcontractorCost } : {}),
+        ...(task.materialEstimate != null ? { material_estimate: task.materialEstimate } : {}),
       });
     }
 

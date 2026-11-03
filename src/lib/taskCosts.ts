@@ -22,10 +22,23 @@ export const TASK_COST_FIELDS = [
   "markup_percent",
   "material_markup_percent",
   "labor_cost_percent",
+  // Firmans materialkostnad, dess rader och interna anteckningar (nattprovet 3 nov,
+  // 20261103160000_task_material_cost_and_notes_boundary.sql).
+  "material_estimate",
+  "material_items",
+  "internal_notes",
 ] as const;
 
 export type TaskCostField = (typeof TASK_COST_FIELDS)[number];
-export type TaskCosts = Partial<Record<TaskCostField, number | null>>;
+export interface TaskCosts {
+  subcontractor_cost?: number | null;
+  markup_percent?: number | null;
+  material_markup_percent?: number | null;
+  labor_cost_percent?: number | null;
+  material_estimate?: number | null;
+  material_items?: unknown[] | null;
+  internal_notes?: string | null;
+}
 
 /**
  * Lägg till i valfri tasks-select för att få kostnadsfälten hydrerade:
@@ -34,7 +47,7 @@ export type TaskCosts = Partial<Record<TaskCostField, number | null>>;
  * RLS sköter det, inte klienten.
  */
 export const TASK_COSTS_EMBED =
-  "task_costs(subcontractor_cost,markup_percent,material_markup_percent,labor_cost_percent)";
+  "task_costs(subcontractor_cost,markup_percent,material_markup_percent,labor_cost_percent,material_estimate,material_items,internal_notes)";
 
 type WithEmbed = Record<string, unknown> & {
   task_costs?: TaskCosts | TaskCosts[] | null;
@@ -78,7 +91,7 @@ export function splitTaskCostFields<T extends Record<string, unknown>>(
 
   for (const [key, value] of Object.entries(patch)) {
     if ((TASK_COST_FIELDS as readonly string[]).includes(key)) {
-      costPatch[key as TaskCostField] = value as number | null;
+      (costPatch as Record<string, unknown>)[key] = value;
       hasCosts = true;
     } else {
       taskPatch[key] = value;
@@ -114,6 +127,20 @@ export async function saveTaskCosts(
   return true;
 }
 
+export function isTaskCostField(field: string): field is TaskCostField {
+  return (TASK_COST_FIELDS as readonly string[]).includes(field);
+}
+
+/** Skriv kostnadsfält när bara arbetet är känt (tabellernas cellredigering). */
+export async function saveTaskCostsForTask(taskId: string, costs: TaskCosts): Promise<boolean> {
+  const { data, error } = await supabase.from("tasks").select("project_id").eq("id", taskId).single();
+  if (error || !data) {
+    console.error("Failed to find the task for its costs:", error);
+    return false;
+  }
+  return saveTaskCosts(taskId, data.project_id, costs);
+}
+
 /** Samma sak för många arbeten på en gång (aktivering, offert-synk, scaffold). */
 export async function saveTaskCostsBulk(
   rows: Array<{ task_id: string; project_id: string } & TaskCosts>,
@@ -140,7 +167,7 @@ export async function fetchTaskCosts(
 
   const { data, error } = await supabase
     .from("task_costs")
-    .select("task_id,subcontractor_cost,markup_percent,material_markup_percent,labor_cost_percent")
+    .select(`task_id,${TASK_COST_FIELDS.join(",")}`)
     .in("task_id", taskIds);
 
   if (error) {

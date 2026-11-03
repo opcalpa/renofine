@@ -455,7 +455,6 @@ export function AIDocumentImportModal({
             created_by_user_id: profileId,
             cost_center: costCenter,
             task_cost_type: 'subcontractor',
-            material_estimate: task.materialCost || null,
             budget: (task.estimatedCost || 0) + (task.materialCost || 0) > 0
               ? (task.estimatedCost || 0) + (task.materialCost || 0)
               : null,
@@ -465,10 +464,11 @@ export function AIDocumentImportModal({
 
           if (taskError) {
             console.error('Error creating task:', taskError);
-          } else if (createdTask && task.estimatedCost) {
-            // UE-kostnaden hör till task_costs (se lib/taskCosts.ts).
+          } else if (createdTask && (task.estimatedCost || task.materialCost)) {
+            // UE- och materialkostnaden hör till task_costs (se lib/taskCosts.ts).
             await saveTaskCosts(createdTask.id, projectId, {
-              subcontractor_cost: task.estimatedCost,
+              ...(task.estimatedCost ? { subcontractor_cost: task.estimatedCost } : {}),
+              ...(task.materialCost ? { material_estimate: task.materialCost } : {}),
             });
           }
         }

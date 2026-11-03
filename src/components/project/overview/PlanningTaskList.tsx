@@ -1147,16 +1147,13 @@ export function PlanningTaskList({
             .eq("task_id", mat.task_id)
             .eq("status", "planned");
           if (!remaining || remaining.length === 0) {
-            await supabase
-              .from("tasks")
-              .update({ material_estimate: null, material_items: null })
-              .eq("id", mat.task_id);
+            await saveTaskCosts(mat.task_id, projectId, { material_estimate: null, material_items: null });
           }
         }
         fetchData();
       }
     },
-    [materials, fetchData, t, toast]
+    [materials, fetchData, t, toast, projectId]
   );
 
   const handleMaterialInlineSave = useCallback(
@@ -1402,13 +1399,13 @@ export function PlanningTaskList({
           .from("tasks")
           .update({
             estimated_hours: hours,
-            material_estimate: materialCost || null,
             budget: budget || null,
             cost_center: workType,
           })
           .eq("id", task.id);
 
         if (error) throw error;
+        await saveTaskCosts(task.id, projectId, { material_estimate: materialCost || null });
 
         // Create planned material row (only if material was estimated)
         if (result.material) {

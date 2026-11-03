@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { TASK_COSTS_EMBED, flattenTaskCostRows } from "@/lib/taskCosts";
 import { isTeamV2MaskingEnabled } from "@/lib/featureFlags";
 import { getViewerMode, type ViewerMode } from "@/services/projectDataService";
 import { createRequestPurchase } from "@/lib/createRequestPurchase";
@@ -399,7 +400,7 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
       const [tasksRes, materialsRes] = await Promise.all([
         supabase
           .from("tasks")
-          .select("id, title, budget, material_estimate, is_ata")
+          .select(`id, title, budget, is_ata, ${TASK_COSTS_EMBED}`)
           .eq("project_id", projectId)
           .order("created_at", { ascending: true }),
         supabase
@@ -419,7 +420,10 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
         }
       });
 
-      setTasks((tasksRes.data || []).map(task => ({
+      // The material cost is the firm's: it comes through task_costs, empty for those who may not see costs.
+      type TaskRow = { id: string; title: string; budget: number | null; material_estimate: number | null; is_ata: boolean | null };
+      const taskRows = flattenTaskCostRows((tasksRes.data ?? []) as unknown as Record<string, unknown>[]) as unknown as TaskRow[];
+      setTasks(taskRows.map(task => ({
         ...task,
         is_ata: task.is_ata ?? false,
         materialSpent: spendMap.get(task.id) || 0,

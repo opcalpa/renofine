@@ -1145,6 +1145,7 @@
     "planning": "Planering"
   },
   "tasks": {
+    "cannotChange": "Du kan inte ändra det här arbetet.",
     "title": "Arbeten",
     "tasks": "Arbeten",
     "showingTasks": "Visar arbeten",

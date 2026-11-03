@@ -137,7 +137,7 @@ export async function fetchInvoiceableTasks(
   const { data: tasks, error } = await supabase
     .from("tasks")
     .select(
-      `id, title, status, budget, task_cost_type, estimated_hours, hourly_rate, material_estimate, invoiced_amount, invoiced_percent, ${TASK_COSTS_EMBED}`
+      `id, title, status, budget, task_cost_type, estimated_hours, hourly_rate, invoiced_amount, invoiced_percent, ${TASK_COSTS_EMBED}`
     )
     .eq("project_id", projectId)
     .in("status", ["completed", "in_progress"]);

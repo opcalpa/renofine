@@ -14,11 +14,12 @@ interface ChecklistsSectionProps {
   task: Task;
   patch: (updates: Partial<Task>) => void;
   projectId: string;
+  readOnly?: boolean;
 }
 
 /** Checklist editor — lives directly under the description on Översikt
  *  (Carl 9 Jul: checklists are popular, keep them one scroll away). */
-export function ChecklistsSection({ task, patch, projectId }: ChecklistsSectionProps) {
+export function ChecklistsSection({ task, patch, projectId, readOnly = false }: ChecklistsSectionProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [generating, setGenerating] = useState(false);
@@ -94,6 +95,7 @@ export function ChecklistsSection({ task, patch, projectId }: ChecklistsSectionP
         <span className="rf-section-label">
           {t("tasks.checklists")}{(task.checklists || []).length > 0 ? ` (${(task.checklists || []).length})` : ""}
         </span>
+        {!readOnly && (
         <div className="flex gap-2 flex-wrap">
         <Button
           type="button"
@@ -126,6 +128,7 @@ export function ChecklistsSection({ task, patch, projectId }: ChecklistsSectionP
           {t("tasks.generateChecklist", "Generera med AI")}
         </Button>
         </div>
+        )}
       </div>
 
 

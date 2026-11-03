@@ -1145,6 +1145,7 @@
     "planning": "Planning"
   },
   "tasks": {
+    "cannotChange": "You can't change this task.",
     "title": "Tasks",
     "tasks": "Tasks",
     "showingTasks": "Showing tasks",

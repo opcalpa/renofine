@@ -53,7 +53,7 @@ export function useUnifiedTableData(projectId: string): UseUnifiedTableDataResul
         supabase
           .from("tasks")
           .select(
-            `id, title, budget, ordered_amount, paid_amount, payment_status, status, priority, progress, room_id, cost_center, start_date, finish_date, due_date, assigned_to_stakeholder_id, estimated_hours, hourly_rate, material_estimate, is_ata, ${TASK_COSTS_EMBED}`
+            `id, title, budget, ordered_amount, paid_amount, payment_status, status, priority, progress, room_id, cost_center, start_date, finish_date, due_date, assigned_to_stakeholder_id, estimated_hours, hourly_rate, is_ata, ${TASK_COSTS_EMBED}`
           )
           .eq("project_id", projectId),
         supabase

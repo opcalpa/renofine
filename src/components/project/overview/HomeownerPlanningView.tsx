@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
 import { supabase } from "@/integrations/supabase/client";
+import { TASK_COSTS_EMBED, flattenTaskCostRows, saveTaskCosts } from "@/lib/taskCosts";
 import { activateProject } from "@/services/activateProject";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -255,11 +256,16 @@ export function HomeownerPlanningView({
 
   // ---------- Fetch ----------
   const fetchTasks = useCallback(async () => {
-    const { data } = await supabase
+    const { data: rows } = await supabase
       .from("tasks")
-      .select("id, title, description, room_id, room_ids, cost_center, status, budget, material_estimate, rot_amount")
+      .select(`id, title, description, room_id, room_ids, cost_center, status, budget, rot_amount, ${TASK_COSTS_EMBED}`)
       .eq("project_id", projectId)
       .order("created_at", { ascending: true });
+    const data = rows
+      ? (flattenTaskCostRows(rows as unknown as Record<string, unknown>[]) as unknown as Array<
+          Omit<HomeownerTask, "room_names" | "room_ids"> & { room_ids: unknown }
+        >)
+      : null;
 
     if (data) {
       setTasks(
@@ -424,10 +430,15 @@ export function HomeownerPlanningView({
     } else {
       value = editValue || null;
     }
-    await supabase
-      .from("tasks")
-      .update({ [editingCell.field]: value })
-      .eq("id", editingCell.taskId);
+    // The material cost lives in task_costs, next to the firm's other cost fields.
+    if (editingCell.field === "material_estimate") {
+      await saveTaskCosts(editingCell.taskId, projectId, { material_estimate: value as number | null });
+    } else {
+      await supabase
+        .from("tasks")
+        .update({ [editingCell.field]: value })
+        .eq("id", editingCell.taskId);
+    }
     setEditingCell(null);
     fetchTasks();
   };

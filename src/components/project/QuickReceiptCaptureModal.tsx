@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { TASK_COSTS_EMBED, flattenTaskCostRows } from "@/lib/taskCosts";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/currency";
@@ -262,7 +263,7 @@ export function QuickReceiptCaptureModal({
       const [tasksRes, materialsRes] = await Promise.all([
         supabase
           .from("tasks")
-          .select("id, title, budget, material_estimate, is_ata")
+          .select(`id, title, budget, is_ata, ${TASK_COSTS_EMBED}`)
           .eq("project_id", projectId)
           .order("created_at", { ascending: true }),
         supabase
@@ -271,8 +272,10 @@ export function QuickReceiptCaptureModal({
           .eq("project_id", projectId)
           .eq("exclude_from_budget", false),
       ]);
+      type TaskRow = { id: string; title: string; budget: number | null; material_estimate: number | null; is_ata: boolean | null };
+      const taskRows = flattenTaskCostRows((tasksRes.data ?? []) as unknown as Record<string, unknown>[]) as unknown as TaskRow[];
       const taskMap = new Map<string, string>();
-      (tasksRes.data || []).forEach(t => taskMap.set(t.id, t.title));
+      taskRows.forEach(t => taskMap.set(t.id, t.title));
 
       const spendMap = new Map<string, number>();
       const plannedMap = new Map<string, Array<{id: string; name: string; amount: number}>>();
@@ -306,7 +309,7 @@ export function QuickReceiptCaptureModal({
       });
       setAllPlannedMaterials(allPlanned);
       setPaidBySourceId(paidMap);
-      setTasks((tasksRes.data || []).map(t => ({
+      setTasks(taskRows.map(t => ({
         ...t,
         is_ata: t.is_ata ?? false,
         materialSpent: spendMap.get(t.id) || 0,

@@ -103,7 +103,7 @@ export function useProjectsData(): ProjectsDataResult {
     if (projectIds.length === 0) return;
     const { data: tasks } = await supabase
       .from("tasks")
-      .select(`project_id, status, budget, estimated_hours, hourly_rate, material_estimate, ${TASK_COSTS_EMBED}`)
+      .select(`project_id, status, budget, estimated_hours, hourly_rate, ${TASK_COSTS_EMBED}`)
       .in("project_id", projectIds);
 
     if (!tasks) return;

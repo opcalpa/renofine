@@ -9,6 +9,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
 import { supabase } from "@/integrations/supabase/client";
+import { AtaApprovalSection } from "../AtaApprovalSection";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -114,8 +115,10 @@ function TaskEditWrapper({ variant, open, onOpenChange, title, onTitleChange, t,
   t: (key: string, fallback?: string) => string;
   children: React.ReactNode;
 }) {
-  const header = title && onTitleChange ? (
-    <TaskTitleField value={title} onChange={onTitleChange} />
+  const header = title ? (
+    onTitleChange
+      ? <TaskTitleField value={title} onChange={onTitleChange} />
+      : <DialogTitle className="text-lg font-semibold truncate py-1">{title}</DialogTitle>
   ) : null;
 
   if (variant === "sheet") {
@@ -203,6 +206,13 @@ export const TaskEditDialog = ({
   const [taskProfileId, setTaskProfileId] = useState<string | null>(null);
   const [taskSuppliers, setTaskSuppliers] = useState<{ id: string; name: string }[]>([]);
   const isBuilder = permissions.isOwner && userType !== "homeowner";
+  // The customer, and anyone without edit rights on tasks, reads the task: no inputs, no delete, no save
+  // (nattprovet 3 nov: Anna got the firm's editing dialog and "Arbetet togs bort" for a task that stayed).
+  const readOnly = !permissions.loading && !permissions.isOwner && !permissions.isDemoProject
+    && (permissions.isClient || permissions.tasks !== "edit");
+  // Internal notes live with the costs: only those who may see costs read them (user_can_view_costs).
+  const canViewCosts = permissions.isOwner || permissions.isSystemAdmin
+    || (!permissions.isClient && permissions.roleType !== "client" && permissions.budget !== "none");
   // The public example has no profile: it is seen as whoever the visitor chose to be (demo_view_role).
   const isHomeowner = userType === "homeowner" || (permissions.isDemoProject && !permissions.isOwner && demoViewRole() === "homeowner");
   const hasAutoFilledRef = useRef(false);
@@ -535,6 +545,7 @@ export const TaskEditDialog = ({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (readOnly) return;
     if (!task) return;
 
     setSaving(true);
@@ -604,12 +615,15 @@ export const TaskEditDialog = ({
       // inget påslag råkar skrivas tillbaka på tasks-raden.
       const { taskPatch, costPatch, hasCosts } = splitTaskCostFields(payload);
 
-      const { error } = await supabase
+      const { data: updated, error } = await supabase
         .from("tasks")
         .update(taskPatch)
-        .eq("id", task.id);
+        .eq("id", task.id)
+        .select("id");
 
       if (error) throw error;
+      // RLS answers a refused update with zero rows, not an error: never say "saved" for that.
+      if (!updated?.length) throw new Error(t("tasks.cannotChange", "Du kan inte ändra det här arbetet."));
 
       if (hasCosts) {
         await saveTaskCosts(task.id, task.project_id, costPatch);
@@ -674,8 +688,9 @@ export const TaskEditDialog = ({
     if (!task) return;
     setDeleting(true);
     try {
-      const { error } = await supabase.from("tasks").delete().eq("id", task.id);
+      const { data: deleted, error } = await supabase.from("tasks").delete().eq("id", task.id).select("id");
       if (error) throw error;
+      if (!deleted?.length) throw new Error(t("tasks.cannotChange", "Du kan inte ändra det här arbetet."));
       toast({ description: t("tasks.taskDeleted", "Arbetet togs bort") });
       onOpenChange(false);
       onSaved?.();
@@ -713,7 +728,7 @@ export const TaskEditDialog = ({
   ] : [];
 
   return (
-    <TaskEditWrapper variant={variant} open={open} onOpenChange={onOpenChange} title={task?.title} onTitleChange={task ? (title: string) => patch({ title }) : undefined} t={t}>
+    <TaskEditWrapper variant={variant} open={open} onOpenChange={onOpenChange} title={task?.title} onTitleChange={task && !readOnly ? (title: string) => patch({ title }) : undefined} t={t}>
       {loading ? (
         <div className="flex items-center justify-center h-40">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
@@ -760,6 +775,7 @@ export const TaskEditDialog = ({
           {/* Tab content */}
           <div className="flex-1 overflow-y-auto" style={{ background: "var(--rf-paper)" }}>
             {tab === "overview" && (
+              <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
               <OverviewTab
                 task={task}
                 patch={patch}
@@ -777,9 +793,23 @@ export const TaskEditDialog = ({
                 photoCount={photoCount}
                 commentCount={commentCount}
                 loggedHours={loggedHours}
+                showInternalNotes={canViewCosts}
+                readOnly={readOnly}
               />
+              </fieldset>
+            )}
+            {tab === "economy" && readOnly && task.is_ata && (
+              <div className="px-6 pt-5">
+                <AtaApprovalSection
+                  taskId={task.id}
+                  projectId={projectId}
+                  ataStatus={(task as unknown as { ata_status?: string | null }).ata_status ?? null}
+                  isHomeowner={isHomeowner}
+                />
+              </div>
             )}
             {tab === "economy" && (
+              <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
               <EconomyTab
                 task={task}
                 patch={patch}
@@ -801,7 +831,9 @@ export const TaskEditDialog = ({
                 taskSuppliers={taskSuppliers}
                 setTaskSuppliers={setTaskSuppliers}
                 syncPlannedMaterials={syncPlannedMaterials}
+                readOnly={readOnly}
               />
+              </fieldset>
             )}
             {tab === "related" && (
               <RelatedTab
@@ -821,6 +853,7 @@ export const TaskEditDialog = ({
           </div>
 
           {/* Sticky save footer */}
+          {!readOnly && (
           <div className="flex-shrink-0 border-t bg-background px-6 py-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] flex items-center gap-2">
             <Button
               type="button"
@@ -844,6 +877,7 @@ export const TaskEditDialog = ({
               )}
             </Button>
           </div>
+          )}
         </form>
       ) : (
         <p className="text-muted-foreground py-8 text-center">{t("budget.noData")}</p>

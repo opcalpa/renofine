@@ -41,6 +41,10 @@ interface OverviewTabProps {
   commentCount: number;
   /** Total hours logged against this task (time_entries). */
   loggedHours: number;
+  /** Internal notes are the firm's: shown only to those who may see costs. */
+  showInternalNotes?: boolean;
+  /** Read only (the customer): no buttons that add or generate. */
+  readOnly?: boolean;
 }
 
 export function OverviewTab({
@@ -60,11 +64,13 @@ export function OverviewTab({
   photoCount,
   commentCount,
   loggedHours,
+  showInternalNotes = true,
+  readOnly = false,
 }: OverviewTabProps) {
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const photoGalleryRef = useRef<EntityPhotoGalleryHandle>(null);
-  const internalSupported = "internal_notes" in task;
+  const internalSupported = showInternalNotes && "internal_notes" in task;
   // Hidden fields stay visible while they hold content — nothing disappears silently
   const showField = (key: string, hasContent: boolean) => (fieldPrefs[key] ?? true) || hasContent;
 
@@ -249,8 +255,8 @@ export function OverviewTab({
         <TaskRoomOnPlan key={roomId} roomId={roomId} />
       ))}
 
-      {showField("checklists", (task.checklists || []).length > 0) && (
-        <ChecklistsSection task={task} patch={patch} projectId={projectId} />
+      {(readOnly ? (task.checklists || []).length > 0 : showField("checklists", (task.checklists || []).length > 0)) && (
+        <ChecklistsSection task={task} patch={patch} projectId={projectId} readOnly={readOnly} />
       )}
 
       {internalNotesSection}

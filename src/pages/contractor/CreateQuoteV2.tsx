@@ -450,7 +450,7 @@ export default function CreateQuoteV2() {
       if (taskIds.length > 0) {
         const { data: tasks } = await supabase
           .from("tasks")
-          .select(`id, title, description, budget, room_id, rooms(name), task_cost_type, estimated_hours, hourly_rate, material_estimate, ${TASK_COSTS_EMBED}`)
+          .select(`id, title, description, budget, room_id, rooms(name), task_cost_type, estimated_hours, hourly_rate, ${TASK_COSTS_EMBED}`)
           .in("id", taskIds)
           .order("created_at");
 

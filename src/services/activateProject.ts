@@ -21,7 +21,7 @@
  * the handle_quote_status_project_sync DB trigger — not consolidated here.
  */
 import { supabase } from "@/integrations/supabase/client";
-import { saveTaskCosts, saveTaskCostsBulk } from "@/lib/taskCosts";
+import { TASK_COSTS_EMBED, flattenTaskCostRows, saveTaskCosts, saveTaskCostsBulk } from "@/lib/taskCosts";
 
 export async function activateProject(projectId: string): Promise<void> {
   const { error } = await supabase
@@ -40,9 +40,15 @@ export async function activateProject(projectId: string): Promise<void> {
   // Transition planned tasks to to_do so they appear in kanban
   const { data: plannedTasks } = await supabase
     .from("tasks")
-    .select("id, title, material_estimate, material_items")
+    .select(`id, title, ${TASK_COSTS_EMBED}`)
     .eq("project_id", projectId)
-    .eq("status", "planned");
+    .eq("status", "planned")
+    .then(({ data, error }) => ({
+      data: data ? (flattenTaskCostRows(data as unknown as Record<string, unknown>[]) as unknown as Array<{
+        id: string; title: string; material_estimate: number | null; material_items: unknown;
+      }>) : null,
+      error,
+    }));
 
   if (plannedTasks && plannedTasks.length > 0) {
     await supabase
