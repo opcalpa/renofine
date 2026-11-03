@@ -4111,6 +4111,27 @@
     "error": "An error occurred"
   },
   "files": {
+    "ask": {
+      "placeholder": "Ask the documents, for example: what is the warranty on the kitchen fan?",
+      "submit": "Ask",
+      "coverage": "You can ask about {{askable}} of {{total}} files",
+      "notAskableTitle": "Can't be asked yet",
+      "reading": "Reading {{count}} new files…",
+      "thinking": "Looking through {{count}} documents…",
+      "notFound": "It doesn't say in the project's documents.",
+      "sources": "Sources (click = open the page)",
+      "page": "page {{page}}",
+      "error": "Couldn't answer right now. Try again in a moment.",
+      "footnote": "The answer comes only from the files here and takes a few seconds. Your question and the excerpts it needs are sent to our AI provider (OpenAI).",
+      "clear": "Clear",
+      "reasons": {
+        "scanned_pdf": "scanned PDF, can't be read yet",
+        "too_large": "too large (over 40 MB or 300 pages)",
+        "type_not_supported": "this file type can't be read yet (PDFs and images only)",
+        "no_text": "no text found",
+        "failed": "couldn't be read, will try again next time"
+      }
+    },
     "title": "Project Files",
     "uploadedFiles": "Uploaded Files",
     "filesDescription": "Drawings, photos and other project-related files",

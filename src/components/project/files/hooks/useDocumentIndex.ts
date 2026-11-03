@@ -106,12 +106,14 @@ export function useDocumentIndex(
   }, [files, fetchRows, projectId]);
 
   useEffect(() => {
-    if (!options.enabled || !filesLoaded) return;
-    const fingerprint = `${projectId}|${files.map((f) => `${f.path}@${f.etag ?? ""}`).join(",")}`;
+    if (!filesLoaded) return;
+    const fingerprint = `${options.enabled}|${projectId}|${files.map((f) => `${f.path}@${f.etag ?? ""}`).join(",")}`;
     if (fingerprint === sweptFingerprint.current) return;
     sweptFingerprint.current = fingerprint;
-    sweep();
-  }, [options.enabled, filesLoaded, projectId, files, sweep]);
+    // Everyone who sees the files may ask; only those who may add files keep the index in step.
+    if (options.enabled) sweep();
+    else fetchRows();
+  }, [options.enabled, filesLoaded, projectId, files, sweep, fetchRows]);
 
   const state = useMemo(() => {
     const byPath = new Map(rows.map((r) => [r.file_path, r]));

@@ -3466,6 +3466,27 @@
     "error": "Ett fel uppstod"
   },
   "files": {
+    "ask": {
+      "placeholder": "Fråga dokumenten, till exempel: vad gäller för garantin på köksfläkten?",
+      "submit": "Fråga",
+      "coverage": "{{askable}} av {{total}} filer går att fråga",
+      "notAskableTitle": "Går inte att fråga än",
+      "reading": "Läser {{count}} nya filer…",
+      "thinking": "Letar i {{count}} dokument…",
+      "notFound": "Det står inte i projektets dokument.",
+      "sources": "Källor (klicka = öppna sidan)",
+      "page": "sida {{page}}",
+      "error": "Kunde inte svara just nu. Försök igen om en stund.",
+      "footnote": "Svaret bygger bara på filerna här och tar några sekunder. Frågan och de utdrag som behövs skickas till vår AI-leverantör (OpenAI).",
+      "clear": "Rensa",
+      "reasons": {
+        "scanned_pdf": "skannad PDF, går inte att läsa än",
+        "too_large": "för stor (över 40 MB eller 300 sidor)",
+        "type_not_supported": "filtypen går inte att läsa än (bara PDF och bilder)",
+        "no_text": "ingen text hittades",
+        "failed": "kunde inte läsas, försöker igen nästa gång"
+      }
+    },
     "title": "Projektfiler",
     "uploadedFiles": "Uppladdade filer",
     "filesDescription": "Ritningar, foton och andra projektrelaterade filer",

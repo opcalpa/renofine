@@ -38,6 +38,8 @@ interface FilePreviewDialogProps {
   hasPrevFile: boolean;
   hasNextFile: boolean;
   previewFileIndex: number;
+  /** Open a PDF on this page (a source cited in an answer). */
+  initialPage?: number;
   totalPreviewable: number;
   onClose: () => void;
   onPrev: () => void;
@@ -57,6 +59,7 @@ export function FilePreviewDialog({
   hasPrevFile,
   hasNextFile,
   previewFileIndex,
+  initialPage,
   totalPreviewable,
   onClose,
   onPrev,
@@ -253,7 +256,7 @@ export function FilePreviewDialog({
                   </div>
                 }
               >
-                <PdfCanvasPreview url={previewUrl} zoom={imageZoom} fileName={previewFile?.name} />
+                <PdfCanvasPreview url={previewUrl} zoom={imageZoom} fileName={previewFile?.name} initialPage={initialPage} />
               </Suspense>
             ) : previewUrl && previewFile && !isImage ? (
               /* Word, text and the rest have no in-app renderer — an <img>

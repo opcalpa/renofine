@@ -1320,6 +1320,27 @@
     "title": "Contact et retours"
   },
   "files": {
+    "ask": {
+      "placeholder": "Interrogez les documents, par exemple : quelle est la garantie de la hotte ?",
+      "submit": "Demander",
+      "coverage": "{{askable}} fichiers sur {{total}} peuvent être interrogés",
+      "notAskableTitle": "Pas encore interrogeables",
+      "reading": "Lecture de {{count}} nouveaux fichiers…",
+      "thinking": "Recherche dans {{count}} documents…",
+      "notFound": "Ce n'est pas dans les documents du projet.",
+      "sources": "Sources (clic = ouvrir la page)",
+      "page": "page {{page}}",
+      "error": "Impossible de répondre pour le moment. Réessayez dans un instant.",
+      "footnote": "La réponse provient uniquement des fichiers ici et prend quelques secondes. Votre question et les extraits nécessaires sont envoyés à notre fournisseur d'IA (OpenAI).",
+      "clear": "Effacer",
+      "reasons": {
+        "scanned_pdf": "PDF scanné, pas encore lisible",
+        "too_large": "trop volumineux (plus de 40 Mo ou 300 pages)",
+        "type_not_supported": "type de fichier pas encore lisible (PDF et images uniquement)",
+        "no_text": "aucun texte trouvé",
+        "failed": "lecture impossible, nouvel essai la prochaine fois"
+      }
+    },
     "clickToPreview": "Cliquer pour prévisualiser",
     "commentsDescription": "Discutez et commentez ce fichier pendant sa révision",
     "commentsOn": "Commentaires - {{name}}",

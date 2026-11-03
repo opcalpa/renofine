@@ -34,9 +34,11 @@ interface PdfCanvasPreviewProps {
   /** Zoom percent where 100 = whole page fitted to the container. */
   zoom: number;
   fileName?: string;
+  /** Page to open on; clamped to the document. */
+  initialPage?: number;
 }
 
-export function PdfCanvasPreview({ url, zoom, fileName }: PdfCanvasPreviewProps) {
+export function PdfCanvasPreview({ url, zoom, fileName, initialPage }: PdfCanvasPreviewProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -47,6 +49,9 @@ export function PdfCanvasPreview({ url, zoom, fileName }: PdfCanvasPreviewProps)
   const taskRef = useRef<PDFDocumentLoadingTask | null>(null);
   const renderTaskRef = useRef<RenderTask | null>(null);
   const [numPages, setNumPages] = useState(0);
+  // Read when a document loads, not a reason to reload it.
+  const initialPageRef = useRef(initialPage);
+  initialPageRef.current = initialPage;
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -81,6 +86,8 @@ export function PdfCanvasPreview({ url, zoom, fileName }: PdfCanvasPreviewProps)
         if (cancelled) { void task.destroy(); return; }
         docRef.current = doc;
         setNumPages(doc.numPages);
+        const start = initialPageRef.current;
+        if (start && start > 1) setPage(Math.min(start, doc.numPages));
       } catch {
         if (!cancelled) setError(true);
       }

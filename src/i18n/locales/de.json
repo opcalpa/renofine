@@ -1320,6 +1320,27 @@
     "title": "Kontakt & Feedback"
   },
   "files": {
+    "ask": {
+      "placeholder": "Fragen Sie die Dokumente, zum Beispiel: Welche Garantie hat die Dunstabzugshaube?",
+      "submit": "Fragen",
+      "coverage": "{{askable}} von {{total}} Dateien können gefragt werden",
+      "notAskableTitle": "Noch nicht abfragbar",
+      "reading": "Lese {{count}} neue Dateien…",
+      "thinking": "Suche in {{count}} Dokumenten…",
+      "notFound": "Das steht nicht in den Dokumenten des Projekts.",
+      "sources": "Quellen (Klick = Seite öffnen)",
+      "page": "Seite {{page}}",
+      "error": "Gerade keine Antwort möglich. Bitte gleich noch einmal versuchen.",
+      "footnote": "Die Antwort stammt nur aus den Dateien hier und dauert ein paar Sekunden. Ihre Frage und die nötigen Auszüge gehen an unseren KI-Anbieter (OpenAI).",
+      "clear": "Leeren",
+      "reasons": {
+        "scanned_pdf": "gescanntes PDF, noch nicht lesbar",
+        "too_large": "zu groß (über 40 MB oder 300 Seiten)",
+        "type_not_supported": "Dateityp noch nicht lesbar (nur PDF und Bilder)",
+        "no_text": "kein Text gefunden",
+        "failed": "konnte nicht gelesen werden, nächstes Mal neuer Versuch"
+      }
+    },
     "clickToPreview": "Klicken zur Vorschau",
     "commentsDescription": "Diskutieren und kommentieren Sie diese Datei während der Überprüfung",
     "commentsOn": "Kommentare - {{name}}",

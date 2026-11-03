@@ -99,6 +99,7 @@ import { FilePreviewDialog } from "./files/FilePreviewDialog";
 import { ColumnToggle } from "@/components/shared/ColumnToggle";
 import { getFileUrl, getFileUrls } from '@/lib/fileUrl';
 import { useDocumentIndex } from "./files/hooks/useDocumentIndex";
+import { AskDocumentsPanel } from "./files/AskDocumentsPanel";
 
 interface ProjectFilesTabProps {
   projectId: string;
@@ -153,7 +154,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   } = useFilesData(projectId, currentFolder);
 
   // "Fråga dina projektdokument": keeps the search index in step with storage.
-  useDocumentIndex(projectId, allProjectFiles, { enabled: !isDemo && canUpload, loading: loadingFlat });
+  const documentIndex = useDocumentIndex(projectId, allProjectFiles, { enabled: !isDemo && canUpload, loading: loadingFlat });
 
   // ---- View hook (sort, filter, columns, categories) ----
   const {
@@ -183,6 +184,8 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
   const [showNewFolderDialog, setShowNewFolderDialog] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [previewFile, setPreviewFile] = useState<ProjectFile | null>(null);
+  /** The page a source in an answer points at; the PDF opens there. */
+  const [previewPage, setPreviewPage] = useState<number | undefined>(undefined);
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const [imageZoom, setImageZoom] = useState(100);
   const [imageRotation, setImageRotation] = useState(0);
@@ -671,8 +674,16 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     }
   };
 
+  const openCitation = (filePath: string, page: number) => {
+    const file = allProjectFiles.find((f) => f.path === filePath);
+    if (!file) return;
+    setPreviewPage(page);
+    void handlePreview(file);
+  };
+
   const closePreview = () => {
     setPreviewFile(null);
+    setPreviewPage(undefined);
     setPreviewUrl('');
     setImageZoom(100);
     setImageRotation(0);
@@ -1051,6 +1062,10 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
             )}
           </div>
         </div>
+
+        {!isDemo && (
+          <AskDocumentsPanel projectId={projectId} index={documentIndex} onOpenCitation={openCitation} />
+        )}
 
         {/* Indicator tiles: what waits first, the money papers as one tile. */}
         <FilesTiles
@@ -1468,6 +1483,7 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
         hasPrevFile={hasPrevFile}
         hasNextFile={hasNextFile}
         previewFileIndex={previewFileIndex}
+        initialPage={previewPage}
         totalPreviewable={allPreviewableFiles.length}
         onClose={closePreview}
         onPrev={goToPrevFile}

@@ -1320,6 +1320,27 @@
     "title": "Contacto y comentarios"
   },
   "files": {
+    "ask": {
+      "placeholder": "Pregunta a los documentos, por ejemplo: ¿qué garantía tiene la campana?",
+      "submit": "Preguntar",
+      "coverage": "Se puede preguntar sobre {{askable}} de {{total}} archivos",
+      "notAskableTitle": "Aún no se puede preguntar",
+      "reading": "Leyendo {{count}} archivos nuevos…",
+      "thinking": "Buscando en {{count}} documentos…",
+      "notFound": "No aparece en los documentos del proyecto.",
+      "sources": "Fuentes (clic = abrir la página)",
+      "page": "página {{page}}",
+      "error": "No se pudo responder ahora. Inténtalo de nuevo en un momento.",
+      "footnote": "La respuesta sale solo de los archivos de aquí y tarda unos segundos. Tu pregunta y los extractos necesarios se envían a nuestro proveedor de IA (OpenAI).",
+      "clear": "Borrar",
+      "reasons": {
+        "scanned_pdf": "PDF escaneado, aún no se puede leer",
+        "too_large": "demasiado grande (más de 40 MB o 300 páginas)",
+        "type_not_supported": "este tipo de archivo aún no se puede leer (solo PDF e imágenes)",
+        "no_text": "no se encontró texto",
+        "failed": "no se pudo leer, se volverá a intentar"
+      }
+    },
     "clickToPreview": "Clic para previsualizar",
     "commentsDescription": "Discute y comenta este archivo mientras lo revisas",
     "commentsOn": "Comentarios - {{name}}",
