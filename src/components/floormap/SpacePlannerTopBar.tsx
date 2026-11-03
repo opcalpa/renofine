@@ -52,6 +52,8 @@ import { PlannerViewSwitch } from "./PlannerViewSwitch";
 import type { FloorMapPlan } from "./types";
 import { explainNeedsAccount } from '@/lib/needsAccount';
 import { isPlannerHome } from './editor/sync/plannerHomeEvents';
+import { isOwnSheet } from './editor/sync/demoDraft';
+import { PUBLIC_DEMO_PROJECT_ID } from '@/constants/publicDemo';
 
 interface SpacePlannerTopBarProps {
   projectId: string;
@@ -483,8 +485,9 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
       </div>
 
       {/* Room Description Link: on a phone it has the bar to itself (the plan button is hidden there);
-          between phone and xl it gives way to the plan, and the Yta menu still has it. */}
-      <div className="flex sm:hidden xl:flex min-w-0 items-center">
+          between phone and xl it gives way to the plan, and the Yta menu still has it. A visitor's own
+          sheet lives in this browser and has no rooms in the project, so it has no room pages to link to. */}
+      {!(projectId === PUBLIC_DEMO_PROJECT_ID && isOwnSheet()) && <div className="flex sm:hidden xl:flex min-w-0 items-center">
         <div className="h-5 w-px bg-border mx-2 hidden xl:block" />
         <button
           type="button"
@@ -496,7 +499,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
         >
           {t('floormap.roomDescription', 'Rumsbeskrivning')}
         </button>
-      </div>
+      </div>}
 
       <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
         {/* View settings: display-only, safe in read-only */}

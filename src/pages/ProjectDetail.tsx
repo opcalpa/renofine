@@ -1452,6 +1452,12 @@ const ProjectDetail = () => {
     });
   };
 
+  // A visitor's own sheet has no rooms in the project: its room list would show the demo flat's rooms.
+  // Back to her drawing. (Before the early returns: a hook must run on every render.)
+  useEffect(() => {
+    if (isPublicDemoProject && activeTab === "spaceplanner" && activeSubTab === "rooms" && isOwnSheet()) setActiveSubTab("floorplan");
+  }, [isPublicDemoProject, activeTab, activeSubTab]);
+
   // Show loading while auth or data is loading
   if (authLoading || loading || permissions.loading) {
     return <ProjectDetailSkeleton />;
