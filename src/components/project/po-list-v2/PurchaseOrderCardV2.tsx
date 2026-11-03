@@ -57,8 +57,11 @@ export function PurchaseOrderCardV2({
   const hasWorkerSubmission = rows.some((r) => !!r.submitted_by_worker_token_id);
 
   // Line preview — first 3 line names, with "+N till" suffix when more exist
-  const previewLines = rows.slice(0, 3).map((r) => r.name);
-  const moreCount = Math.max(0, rows.length - previewLines.length);
+  // Declined lines are history: not previewed, not counted.
+  const liveRows = rows.filter((r) => r.status !== "declined");
+  const declinedCount = rows.length - liveRows.length;
+  const previewLines = liveRows.slice(0, 3).map((r) => r.name);
+  const moreCount = Math.max(0, liveRows.length - previewLines.length);
 
   const dateLabel = po.delivered_at
     ? `${t("purchases.delivered", "Levererad")} ${formatDate(po.delivered_at)}`
@@ -103,7 +106,9 @@ export function PurchaseOrderCardV2({
               letterSpacing: "0.05em",
             }}
           >
-            {t(statusStyle.key, po.status)}
+            {liveRows.length === 0 && declinedCount > 0
+              ? t("materialStatuses.declined", "Nekad")
+              : t(statusStyle.key, po.status)}
           </span>
           {po.source && (
             <span className="text-[11px]" style={{ color: "var(--rf-fg-muted)" }}>
@@ -198,9 +203,13 @@ export function PurchaseOrderCardV2({
             {maskEconomy ? "—" : formatCurrency(po.total, currency)}
           </div>
           <div className="rf-num" style={{ fontSize: 11, color: "var(--rf-fg-muted)" }}>
-            {rows.length === 0
-              ? t("purchases.noLines", "Inga rader")
-              : t("purchases.linesCount", { count: rows.length, defaultValue: `${rows.length} rader` })}
+            {liveRows.length === 0
+              ? declinedCount > 0
+                ? t("materialStatuses.declined", "Nekad")
+                : t("purchases.noLines", "Inga rader")
+              : t("purchases.linesCount", { count: liveRows.length, defaultValue: `${liveRows.length} rader` })}
+            {liveRows.length > 0 && declinedCount > 0 &&
+              ` · ${t("purchases.declinedCount", { count: declinedCount, defaultValue: `${declinedCount} nekade` })}`}
           </div>
         </div>
 

@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getStatusBadgeColor } from "@/lib/statusColors";
+import { formatTaskSpan } from "@/lib/dateUtils";
 import { ColorSwatchRow } from "./ColorSwatchRow";
 import { RoomObjectViews } from "./RoomObjectViews";
 import type { PlanNote } from "./instructionNumbers";
@@ -103,6 +104,8 @@ export interface WorkerTask {
   roomId: string | null;
   room: WorkerRoom | null;
   requiresCompletionPhoto?: boolean;
+  startDate?: string | null;
+  finishDate?: string | null;
 }
 
 interface FloorPlanShape {
@@ -164,7 +167,8 @@ export function WorkerTaskCard({
   onTaskUpdate,
   onReload,
 }: WorkerTaskCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const span = formatTaskSpan(task.startDate, task.finishDate, i18n.language);
   const [uploading, setUploading] = useState(false);
   const [togglingItems, setTogglingItems] = useState<Set<string>>(new Set());
   const [showOriginalMsg, setShowOriginalMsg] = useState<Set<string>>(new Set());
@@ -264,7 +268,10 @@ export function WorkerTaskCard({
       <div className="px-4 pt-4 pb-3 space-y-2.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="rf-eyebrow">{t("worker.taskEyebrow", "UPPGIFT")}</div>
+            <div className="rf-eyebrow">
+              {t("worker.taskEyebrow", "UPPGIFT")}
+              {span && ` · ${span}`}
+            </div>
             <h3 className="rf-display text-xl leading-tight text-[var(--rf-ink)] mt-1">{task.title}</h3>
           </div>
           <Badge className={`shrink-0 text-xs ${getStatusBadgeColor(task.status)}`}>

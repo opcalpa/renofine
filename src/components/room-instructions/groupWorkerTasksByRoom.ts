@@ -32,6 +32,8 @@ export function groupWorkerTasksByRoom(
       planNotes?: PlanNote[];
     } | null;
     requiresCompletionPhoto?: boolean;
+    startDate?: string | null;
+    finishDate?: string | null;
   }>
 ): RoomInstruction[] {
   const map = new Map<string, { room: typeof tasks[0]["room"]; tasks: RoomTask[] }>();
@@ -52,6 +54,8 @@ export function groupWorkerTasksByRoom(
       instructionImages: t.instructionImages || [],
       messages: (t as unknown as { messages?: RoomTask["messages"] }).messages || [],
       requiresCompletionPhoto: t.requiresCompletionPhoto,
+      startDate: t.startDate,
+      finishDate: t.finishDate,
     });
   }
 
@@ -91,11 +95,7 @@ export function groupWorkerTasksByRoom(
     });
   }
 
-  rooms.sort((a, b) => {
-    const aPct = a.progress.total > 0 ? a.progress.completed / a.progress.total : 0;
-    const bPct = b.progress.total > 0 ? b.progress.completed / b.progress.total : 0;
-    return aPct - bPct;
-  });
-
+  // Rooms keep the order of their first task, which the server sorts by start
+  // date. Sorting by progress moved a room every time work got done.
   return rooms;
 }

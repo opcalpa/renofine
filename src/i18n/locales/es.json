@@ -3539,7 +3539,8 @@
     "uploadReceipt": "Subir",
     "receiptOptionalHint": "También puede adjuntar un recibo más tarde desde la pestaña de archivos.",
     "saveCompleted": "Registrar compra",
-    "saveOrder": "Crear pedido"
+    "saveOrder": "Crear pedido",
+    "declinedCount": "{{count}} rechazadas"
   },
   "quotes": {
     "acceptQuote": "Aceptar presupuesto",
@@ -7875,7 +7876,8 @@
     "taskEyebrow": "TAREA",
     "taskCount": "{{count}} tareas",
     "acknowledge": "He leído el trabajo",
-    "acknowledged": "Has confirmado el trabajo"
+    "acknowledged": "Has confirmado el trabajo",
+    "doneSent": "Marcado como terminado, espera la revisión de la empresa"
   },
   "teamWorker": {
     "workers": "Trabajadores",
@@ -8693,7 +8695,20 @@
     "hoursApproved": "Aprobado",
     "hoursDeclined": "Rechazado",
     "myHoursTotal": "{{hours}} h en los últimos 14 días",
-    "showAllHours": "Ver todo ({{count}})"
+    "showAllHours": "Ver todo ({{count}})",
+    "myMessages": "Mis mensajes",
+    "threadWaiting": "Esperando respuesta",
+    "threadSeen": "Visto, sin respuesta",
+    "threadSent": "Recibido por la empresa",
+    "showAllMessages": "Mostrar todos ({{count}})",
+    "fillFromText": "Rellenar con tu texto: {{line}} (toca = rellenar)",
+    "orderThis": "¿Pedir {{line}}?",
+    "orderYes": "Sí, pedir",
+    "orderNo": "No, solo info",
+    "whichIsDone": "¿Qué trabajo está terminado?",
+    "noneIsDone": "Ninguno, solo info",
+    "purchaseConfirmed": "Pedido enviado",
+    "doneConfirmed": "Marcado como terminado"
   },
   "budgetPayments": {
     "select": "Seleccionar",

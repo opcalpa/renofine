@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
+import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
 import { parseReport, needsModelPass, type ParsedReport, type ReportPart } from "../_shared/fieldReport.ts";
 
@@ -199,6 +199,160 @@ function readPurchases(form: FormData): Array<{ quantity: number | null; name: s
   return [];
 }
 
+interface PurchaseAuthor {
+  projectId: string;
+  authorProfileId: string;
+  tokenId: string | null;
+}
+
+/**
+ * Several things needed on the same day are ONE request with several lines,
+ * not several requests. That is how the builder actually orders, and it keeps
+ * one errand from filling the inbox with three cards.
+ */
+async function requestPurchase(
+  sb: SupabaseClient,
+  author: PurchaseAuthor,
+  reportId: string,
+  taskId: string | null,
+  purchaseParts: ReportPart[],
+): Promise<boolean> {
+  if (purchaseParts.length === 0) return true;
+  const { data: po, error: poError } = await sb
+    .from("purchase_orders")
+    .insert({
+      project_id: author.projectId,
+      status: "requested",
+      total: 0,
+      source: "manual",
+      created_by_user_id: author.authorProfileId,
+      notes: [...new Set(purchaseParts.map((p) => p.reason))].join("; "),
+    })
+    .select("id")
+    .single();
+  if (poError || !po) {
+    console.error("PO insert error:", poError);
+    return false;
+  }
+  const { error: matError } = await sb.from("materials").insert(
+    purchaseParts.map((p) => ({
+      project_id: author.projectId,
+      purchase_order_id: po.id,
+      task_id: taskId,
+      name: p.name,
+      quantity: p.value ?? 1,
+      // No unit unless the worker said one. "5 st × worków fugi" invents
+      // a Swedish word inside a Polish sentence; "5 × worków fugi" does not.
+      unit: null,
+      status: "submitted",
+      created_by_user_id: author.authorProfileId,
+      submitted_by_worker_token_id: author.tokenId,
+      exclude_from_budget: false,
+      report_id: reportId,
+    }))
+  );
+  if (matError) {
+    console.error("Material insert error:", matError);
+    // The PO must not survive without its lines — materials_po_invariant_check.
+    await sb.from("purchase_orders").delete().eq("id", po.id);
+    return false;
+  }
+  return true;
+}
+
+/**
+ * The worker's yes to a suggestion on the receipt, attached to the report it
+ * came from. Only the report's own author may confirm it, and a task must be
+ * one the author is assigned to.
+ */
+async function confirmSuggestion(
+  sb: SupabaseClient,
+  req: Request,
+  author: PurchaseAuthor & { assignedTaskIds: string[] | null; canCreatePurchases: boolean },
+  reportId: string,
+  confirm: { purchases: Array<{ quantity: number | null; name: string }>; doneTaskId: string | null },
+): Promise<Response> {
+  let reportQuery = sb
+    .from("field_reports")
+    .select("id, task_id, retracted_at")
+    .eq("id", reportId)
+    .eq("project_id", author.projectId);
+  reportQuery = author.tokenId
+    ? reportQuery.eq("worker_token_id", author.tokenId)
+    : reportQuery.is("worker_token_id", null);
+  const { data: report } = await reportQuery.maybeSingle();
+  if (!report || report.retracted_at) return jsonResponse({ error: "Report not found" }, 404, req);
+  if (!author.tokenId) {
+    const { data: own } = await sb
+      .from("comments")
+      .select("id")
+      .eq("report_id", reportId)
+      .eq("created_by_user_id", author.authorProfileId)
+      .maybeSingle();
+    if (!own) return jsonResponse({ error: "Report not found" }, 404, req);
+  }
+
+  let taskStatus: string | null = null;
+  const doneTaskId = confirm.doneTaskId;
+  if (doneTaskId) {
+    if (author.assignedTaskIds !== null && !author.assignedTaskIds.includes(doneTaskId)) {
+      return jsonResponse({ error: "Task not assigned" }, 403, req);
+    }
+    const { data: taskRow } = await sb
+      .from("tasks")
+      .select("status, progress, project_id")
+      .eq("id", doneTaskId)
+      .single();
+    if (!taskRow || taskRow.project_id !== author.projectId) {
+      return jsonResponse({ error: "Task not found" }, 404, req);
+    }
+    const update: Record<string, unknown> = { progress: 100, updated_at: new Date().toISOString() };
+    if (TRANSITIONABLE_STATUSES.has(taskRow.status)) {
+      update.status = "awaiting_review";
+      taskStatus = "awaiting_review";
+    }
+    const { error: taskError } = await sb.from("tasks").update(update).eq("id", doneTaskId);
+    if (taskError) {
+      console.error("Task update error:", taskError);
+      return jsonResponse({ error: "Failed to update task" }, 500, req);
+    }
+    // The report and its words now belong to the task, as if it had been
+    // chosen before sending — so Undo and the builder's inbox read it right.
+    await sb
+      .from("field_reports")
+      .update({
+        task_id: doneTaskId,
+        task_prev_status: update.status ? taskRow.status : null,
+        task_prev_progress: taskRow.progress,
+      })
+      .eq("id", reportId);
+    await sb
+      .from("comments")
+      .update({ intent: "klart", task_id: doneTaskId, entity_type: "task", entity_id: doneTaskId })
+      .eq("report_id", reportId)
+      .is("parent_comment_id", null);
+  }
+
+  if (confirm.purchases.length > 0) {
+    if (!author.canCreatePurchases) return jsonResponse({ error: "Purchases not allowed" }, 403, req);
+    const ok = await requestPurchase(
+      sb,
+      author,
+      reportId,
+      doneTaskId ?? report.task_id,
+      confirm.purchases.map((p) => ({
+        kind: "purchase" as const,
+        name: p.name,
+        value: p.quantity ?? 1,
+        reason: "confirmed by the worker on the receipt",
+      })),
+    );
+    if (!ok) return jsonResponse({ error: "Failed to request purchase" }, 500, req);
+  }
+
+  return jsonResponse({ success: true, reportId, taskStatus }, 200, req);
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
@@ -232,7 +386,12 @@ serve(async (req) => {
       purchases: readPurchases(form),
     };
 
+    // The worker answering the receipt: "yes, order that" or "this task is
+    // the one that is done". It adds to a report already sent, never a new one.
+    const confirmReportId = (form.get("confirmReportId") as string) || null;
+
     if (
+      !confirmReportId &&
       !text && !photoFile && !voiceFile && !explicit.done &&
       explicit.progress == null && explicit.hours == null && explicit.purchases.length === 0
     ) {
@@ -340,6 +499,13 @@ serve(async (req) => {
       };
     }
 
+    if (confirmReportId) {
+      return await confirmSuggestion(sb, req, author, confirmReportId, {
+        purchases: explicit.purchases,
+        doneTaskId: explicit.done ? rawTaskId : null,
+      });
+    }
+
     const assignedIds: string[] = author.assignedTaskIds ?? [];
     let taskId: string | null = author.assignedTaskIds === null
       ? (rawTaskId || null)                       // a member may report on any task
@@ -409,7 +575,22 @@ serve(async (req) => {
       parsed = { ...parsed, parts: parsed.parts.filter((p) => p.kind !== "purchase") };
     }
 
-    const part = (kind: string) => parsed.parts.find((p) => p.kind === kind);
+    // Only what the worker ticked costs money. A purchase read out of free
+    // text is offered back on the receipt: "förlåt, 2 säckar lim, inte 3" was
+    // read as a second order and the firm got 5 sacks (nattprov 3 nov).
+    // "Klart" in the text with no task finishes nothing; the receipt asks
+    // which task, instead of filing a completion that belongs to no work.
+    const isTicked = (p: ReportPart) => p.reason === "ticked by the worker";
+    parsed = {
+      ...parsed,
+      parts: parsed.parts.map((p) =>
+        (p.kind === "purchase" && !isTicked(p)) || (p.kind === "done" && !isTicked(p) && !taskId)
+          ? { ...p, suggested: true }
+          : p
+      ),
+    };
+
+    const part = (kind: string) => parsed.parts.find((p) => p.kind === kind && !p.suggested);
 
     // ---- The report row everything else hangs on ----
     const { data: report, error: reportError } = await sb
@@ -519,47 +700,8 @@ serve(async (req) => {
     // Several things needed on the same day are ONE request with several
     // lines, not several requests. That is how the builder actually orders,
     // and it keeps one errand from filling the inbox with three cards.
-    const purchaseParts = parsed.parts.filter((p) => p.kind === "purchase" && p.name);
-    if (purchaseParts.length > 0) {
-      const { data: po, error: poError } = await sb
-        .from("purchase_orders")
-        .insert({
-          project_id: author.projectId,
-          status: "requested",
-          total: 0,
-          source: "manual",
-          created_by_user_id: author.authorProfileId,
-          notes: [...new Set(purchaseParts.map((p) => p.reason))].join("; "),
-        })
-        .select("id")
-        .single();
-      if (poError || !po) {
-        console.error("PO insert error:", poError);
-      } else {
-        const { error: matError } = await sb.from("materials").insert(
-          purchaseParts.map((p) => ({
-            project_id: author.projectId,
-            purchase_order_id: po.id,
-            task_id: taskId,
-            name: p.name,
-            quantity: p.value ?? 1,
-            // No unit unless the worker said one. "5 st × worków fugi" invents
-            // a Swedish word inside a Polish sentence; "5 × worków fugi" does not.
-            unit: null,
-            status: "submitted",
-            created_by_user_id: author.authorProfileId,
-            submitted_by_worker_token_id: author.tokenId,
-            exclude_from_budget: false,
-            report_id: reportId,
-          }))
-        );
-        if (matError) {
-          console.error("Material insert error:", matError);
-          // The PO must not survive without its lines — materials_po_invariant_check.
-          await sb.from("purchase_orders").delete().eq("id", po.id);
-        }
-      }
-    }
+    const purchaseParts = parsed.parts.filter((p) => p.kind === "purchase" && p.name && !p.suggested);
+    await requestPurchase(sb, author, reportId, taskId, purchaseParts);
 
     // ---- Progress and status ----
     let taskStatus: string | null = null;
@@ -609,7 +751,11 @@ serve(async (req) => {
         reportId,
         commentId: comment?.id ?? null,
         text,
-        parts: parsed.parts,
+        // What happened, and apart from it what is only offered. A receipt
+        // that cannot tell them apart would say "Skickat: 2 × lim" for an
+        // order that was never placed.
+        parts: parsed.parts.filter((p) => !p.suggested),
+        suggestions: parsed.parts.filter((p) => p.suggested),
         taskStatus,
       },
       200,

@@ -10,19 +10,21 @@ import { getFileUrls } from "@/lib/fileUrl";
  * card with one action per part, not as three unrelated rows — splitting it
  * would hand the builder the pieces and keep the sentence to ourselves.
  *
- * Three kinds of part are waiting on the builder and nothing else is:
+ * Four kinds of part are waiting on the builder and nothing else is:
  *   question — comments.intent='fraga', unresolved
  *   purchase — materials 'submitted' whose PO is still 'requested'
  *   hours    — time_entries reported from a worker link, not yet judged
+ *   review   — a task the worker reported done, status 'awaiting_review'
  *
- * Anything that arrived settled (a note, a completion, a percentage) is not a
- * row here. A list is only useful when every line in it is actionable.
+ * Anything that arrived settled (a note, a percentage) is not a row here. A
+ * finished task is not settled: it waits for the builder's look, and a
+ * completion photo from 23:57 must still be here at 07:00 (nattprov 3 nov). A list is only useful when every line in it is actionable.
  *
  * Messages sent before grammar v2 have no report; each becomes a card of its
  * own so nothing that was already waiting disappears.
  */
 
-export type FieldInboxPartKind = "question" | "purchase" | "hours";
+export type FieldInboxPartKind = "question" | "purchase" | "hours" | "review";
 
 export interface FieldInboxImage {
   url: string;
@@ -47,6 +49,8 @@ export interface FieldInboxPart {
   };
   /** hours */
   hours?: { value: number; note: string | null; date: string };
+  /** review — the part id is the task id */
+  review?: { title: string };
 }
 
 export interface FieldInboxCard {
@@ -93,10 +97,10 @@ function firstImage(images: unknown): FieldInboxImage | null {
   return null;
 }
 
-function startOfToday(): string {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d.toISOString();
+/** "Klart" reaches back a day, not to midnight: the evening's reports are
+ *  what the builder reads in the morning. */
+function oneDayAgo(): string {
+  return new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 }
 
 interface CommentRow {
@@ -153,7 +157,7 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
       const commentCols =
         "id, content, created_at, author_display_name, task_id, intent, is_resolved, visible_to_client, images, report_id";
 
-      const [openRes, settledRes, materialsRes, timeRes] = await Promise.all([
+      const [openRes, settledRes, materialsRes, timeRes, reviewRes] = await Promise.all([
         supabase
           .from("comments")
           .select(commentCols)
@@ -167,7 +171,7 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
           .eq("project_id", projectId)
           .not("intent", "is", null)
           .eq("is_resolved", true)
-          .gte("created_at", startOfToday())
+          .gte("created_at", oneDayAgo())
           .order("created_at", { ascending: false })
           .limit(6),
         supabase
@@ -187,12 +191,52 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
           .is("declined_at", null)
           .not("worker_token_id", "is", null)
           .order("created_at", { ascending: true }),
+        supabase
+          .from("tasks")
+          .select("id, title, updated_at")
+          .eq("project_id", projectId)
+          .eq("status", "awaiting_review")
+          .order("updated_at", { ascending: true }),
       ]);
 
       const openComments = (openRes.data ?? []) as unknown as CommentRow[];
       const settledComments = (settledRes.data ?? []) as unknown as CommentRow[];
       const materials = (materialsRes.data ?? []) as unknown as MaterialRow[];
       const timeRows = (timeRes.data ?? []) as unknown as TimeRow[];
+      const reviewTasks = (reviewRes.data ?? []) as Array<{ id: string; title: string; updated_at: string | null }>;
+
+      // Who said it was done, and the photo they sent with it.
+      const reviewSaid = new Map<string, CommentRow>();
+      const reviewPhoto = new Map<string, FieldInboxImage>();
+      if (reviewTasks.length > 0) {
+        const reviewIds = reviewTasks.map((r) => r.id);
+        const [saidRes, photoRes] = await Promise.all([
+          // Only what handed the work off: a "klart" report, or the old
+          // completion-photo line. Not the latest thing said on the task,
+          // which put a purchase request above "Kakel - Kök är anmält klart".
+          supabase
+            .from("comments")
+            .select(commentCols)
+            .in("task_id", reviewIds)
+            .is("parent_comment_id", null)
+            .or("intent.eq.klart,content.like.📸*")
+            .order("created_at", { ascending: false })
+            .limit(50),
+          supabase
+            .from("photos")
+            .select("linked_to_id, url, caption")
+            .eq("linked_to_type", "task")
+            .in("linked_to_id", reviewIds)
+            .order("created_at", { ascending: false })
+            .limit(50),
+        ]);
+        for (const c of (saidRes.data ?? []) as unknown as CommentRow[]) {
+          if (c.task_id && !reviewSaid.has(c.task_id)) reviewSaid.set(c.task_id, c);
+        }
+        for (const p of photoRes.data ?? []) {
+          if (!reviewPhoto.has(p.linked_to_id)) reviewPhoto.set(p.linked_to_id, { url: p.url, caption: p.caption });
+        }
+      }
 
       // Only materials whose PO still awaits the builder's word. Anything
       // already ordered is bookkeeping, not a decision.
@@ -389,6 +433,21 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
         });
       }
 
+      for (const task of reviewTasks) {
+        const said = reviewSaid.get(task.id);
+        const card = cardFor(`review:${task.id}`, () => ({
+          id: `review:${task.id}`,
+          reportId: null,
+          authorName: displayName(said?.author_display_name ?? null),
+          createdAt: said?.created_at ?? task.updated_at ?? new Date().toISOString(),
+          context: task.title,
+          image: reviewPhoto.get(task.id) ?? firstImage(said?.images),
+          text: said?.content && !said.content.startsWith("📸") ? said.content : "",
+          textId: said?.content ? said.id : null,
+        }));
+        card.parts.push({ kind: "review", id: task.id, review: { title: task.title } });
+      }
+
       const all = [...byId.values()].sort(
         (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
       );
@@ -406,8 +465,13 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
       }
 
       setCards(all);
+      // A completion still waiting for the builder's look is a card above,
+      // not a settled line below.
+      const underReview = new Set(reviewTasks.map((r) => r.id));
       setSettled(
-        settledComments.map((c) => ({
+        settledComments
+          .filter((c) => !(c.intent === "klart" && c.task_id && underReview.has(c.task_id)))
+          .map((c) => ({
           id: c.id,
           intent: c.intent,
           content: c.content,
@@ -434,6 +498,7 @@ export function useFieldInbox(projectId: string | undefined, enabled: boolean) {
       questions: parts.filter((p) => p.kind === "question").length,
       purchases: parts.filter((p) => p.kind === "purchase").length,
       hours: parts.filter((p) => p.kind === "hours").length,
+      reviews: parts.filter((p) => p.kind === "review").length,
     };
   }, [cards]);
 

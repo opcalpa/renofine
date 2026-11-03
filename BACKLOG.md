@@ -366,8 +366,8 @@ samtal) och den tomma sidan (`project-open-empty-page-2026-11-01`).
 
 ---
 id: fraga-projektdokumenten-rag-2026-10-30
-status: parked
-priority: P2
+status: todo
+priority: P1
 tags: [ai, rag, dokument, renaida, eval, carl-request, omdomesmodellen-forst]
 created: 2026-10-30
 ---
@@ -385,6 +385,8 @@ Finns redan att bygga på: `extract-document-text`, `global_search(q)`, evals-ha
 👤 Hemägaren och firmaägaren frågar "vad stod det om garantin på köksfläkten?" och får svaret med länk till sidan.
 
 **1 nov:** nytt skäl utöver produkten: steg 1 i `ai-konsult-sparet-2026-11-01` (Carls jobbspår). Status ändras bara på Carls beslut.
+
+**Carl 3 nov: bygg nu.** Parkeringen hävd, status todo, P1. Löser krocken i `ai-konsult-sparet-2026-11-01` steg 1. Arkitektur och eval-design först på omdömesmodellen, bygget sedan på arbetshästen.
 
 ---
 id: produktionskansla-prioritering-2026-10-30
@@ -19799,7 +19801,7 @@ bjuds in stoppas av versaler i adressen, och kommer hon in skickas hon till ett 
    `nattprov-mejl-utan-html-sakring` (fri text rakt in i mejl från hello@renofine.com = nätfiskeväg; liten fix).
 3. **Offertförfrågan och gästkontot** (P1): `nattprov-offertforfragan-ger-ingen-atkomst`, `nattprov-gastkonto-ar-halvt`,
    `nattprov-skickad-forfragan-syns-inte`.
-4. **Hantverkarens tråd** (P1/P2): `nattprov-hantverkarens-trad-saknas` (Mareks svar når aldrig Piotr),
+4. **Hantverkarens tråd** (P1/P2, **byggt 3 nov**, e2e worker-thread-round-trip): `nattprov-hantverkarens-trad-saknas` (Mareks svar når aldrig Piotr),
    `nattprov-fritext-blir-bestallning`, `nattprov-bestallningsraden-fylls-tyst`, `nattprov-avslaget-inkop-ser-bestallt-ut`,
    `nattprov-klar-rapporter-forsvinner-over-natten`, `nattprov-arbetarvyn-ordning-datum`, `nattprov-klart-foto-utan-angra`.
 5. **Språket** (P2): `nattprov-engelska-ger-svenska`, `nattprov-oversattning-om-varje-laddning`,
@@ -20210,12 +20212,14 @@ prompten och ett eval-fall.
 
 ---
 id: nattprov-hantverkarens-trad-saknas
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, arbetare, falt]
 created: 2026-11-03
 ---
 ## Hantverkaren ser aldrig det han skickat, och firmans svar når honom inte
+
+**Klart 3 nov (jobb 4):** get-worker-data läser länkens egna rapporter (via field_reports.worker_token_id) och svaren på dem och på arbetenas meddelanden; "Mina meddelanden" under skrivrutan, nyast först, svaret översatt under frågan. e2e worker-thread-round-trip.
 
 **Vad användaren märker:** Piotr frågar Marek om fogen, laddar om och frågan är borta. Marek svarar, men svaret
 kommer aldrig fram till Piotr. Oleksandrs rättelse av beställningen syns inte heller. Ingen av dem vet om något kom fram.
@@ -20243,12 +20247,14 @@ aldrig en annan arbetares) och svaren på dem, och visa dem som en tråd med dat
 
 ---
 id: nattprov-fritext-blir-bestallning
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, arbetare, falt, inkop, ai]
 created: 2026-11-03
 ---
 ## En rättelse blir en ny beställning, och "tätskiktet klart" blir "Klart"
+
+**Klart 3 nov (jobb 4):** inköp och "klart" utan arbete ur fri text blir förslag på kvittot ("Beställa 2 × lim? Ja/Nej", "Vilket arbete är klart?"), bekräftas mot samma rapport (confirmReportId). Svaret skiljer parts och suggestions, så en gammal klient aldrig visar ett förslag som skickat.
 
 **Vad användaren märker:** Oleksandr skriver "förlåt, det ska vara 2 säckar lim, inte 3" och firman får en beställning
 till på 2 säckar: 5 i stället för 2. Piotr skriver att tätskiktet är klart och firman får en "Klart"-rapport utan arbete.
@@ -20274,12 +20280,14 @@ firmans inkorg slår ihop de två till en rad med 2 säckar.
 
 ---
 id: nattprov-bestallningsraden-fylls-tyst
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, arbetare, inkop]
 created: 2026-11-03
 ---
 ## Beställningsraden ändrar antal av sig själv när man skriver
+
+**Klart 3 nov (jobb 4):** raden fylls aldrig av sig själv; texten erbjuds som "Fyll i ur texten: 2 × … (tryck = fyll i)".
 
 **Vad användaren märker:** Oleksandr skriver "behöver 2 säckar lim och 1 silikon" i stora rutan, rättar namnet på
 raden, trycker + en gång och skickar 3 säckar.
@@ -20351,12 +20359,14 @@ signaturer och firmanamn översätts aldrig" i prompten.
 
 ---
 id: nattprov-arbetarvyn-ordning-datum
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, arbetare, planering]
 created: 2026-11-03
 ---
 ## Arbetena står i slumpvis ordning och utan datum hos hantverkaren
+
+**Klart 3 nov (jobb 4):** sorterat på start_date och sedan länkens ordning, "16–17 nov" på varje arbete i båda vyerna, rummen i första arbetets ordning.
 
 **Vad användaren märker:** Piotr läser kaklet först och rivningen sist; ingen av dem ser när något ska göras, fast
 Marek satt datum på varje arbete.
@@ -20469,12 +20479,14 @@ texten säger "Marek Lewandowski ... their renovation project", som om projektet
 
 ---
 id: nattprov-klart-foto-utan-angra
-status: todo
+status: done
 priority: P3
 tags: [nattprov-2026-11-03, arbetare, falt]
 created: 2026-11-03
 ---
 ## "Markera klart + foto" anmäler arbetet klart på ett tryck och går inte att ta tillbaka
+
+**Klart 3 nov (jobb 4):** "Markera klart + foto" går via worker-send-report (done + foto) med Ångra i notisen; den engelska systemraden skrivs inte längre.
 
 **Vad användaren märker:** Piotr väljer ett foto på Rivning och arbetet står direkt "väntar på granskning", utan fråga
 och utan ångra. Oleksandr kan inte skriva något till fotot.
@@ -20620,12 +20632,14 @@ ingen).
 
 ---
 id: nattprov-avslaget-inkop-ser-bestallt-ut
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, inkop, falt]
 created: 2026-11-03
 ---
 ## Ett avslaget inköp står kvar i inköpslistan som om det var beställt
+
+**Klart 3 nov (jobb 4):** nekade rader överstrukna med "Nekad" i tabellen, räknas inte i rubrik, radantal eller kort; ordern heter Nekad när alla rader är det.
 
 **Vad användaren märker:** Marek säger Nej till 3 säckar lim, men listan visar fortfarande 3 + 2 = 5 säckar, alla
 "Önskemål", och rubriken räknar "3 inköp". Bara radens egen dialog säger "Nekad".
@@ -20646,12 +20660,14 @@ summor.
 
 ---
 id: nattprov-klar-rapporter-forsvinner-over-natten
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, falt, oversikt, proffs]
 created: 2026-11-03
 ---
 ## Klar-rapporter från kvällen syns inte på morgonen, och ett arbete som väntar på granskning har ingen Godkänn
+
+**Klart 3 nov (jobb 4):** Från fältet tar med arbeten i awaiting_review med klart-meningen och fotot, Godkänn (Avslutad, 100 %) och Inte än (Pågående); listan nedanför visar senaste dygnet.
 
 **Vad användaren märker:** Marek öppnar projektet 00:05 och Från fältet säger bara fråga och inköp. Två arbeten som
 väntar på hans granskning och Piotrs tätskiktsfoto får han leta fram i Arbeten-kanbans sista kolumn och under "Visa

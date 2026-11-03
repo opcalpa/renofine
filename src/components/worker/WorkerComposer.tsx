@@ -61,6 +61,8 @@ interface ReportPart {
   kind: 'note' | 'question' | 'done' | 'progress' | 'hours' | 'purchase';
   value?: number;
   name?: string;
+  /** Read out of the words, not acted on until the worker says yes. */
+  suggested?: boolean;
 }
 
 interface Props {
@@ -142,22 +144,20 @@ export function WorkerComposer({ token, projectId, tasks, taskId, canCreatePurch
     return () => URL.revokeObjectURL(url);
   }, [photo]);
 
-  // Typing "10 penslar" fills the quantity and the product before either is
-  // ever asked for — the same courtesy the old composer did for quantity only.
-  // Only the first line, and only until the worker touches the list: filling in
-  // rows someone is already editing takes the pen out of their hand.
-  useEffect(() => {
-    if (itemsTouched.current) return;
-    const parsed = parseNeed(text);
-    if (!parsed.quantity && !parsed.name) return;
-    setItems((prev) => {
-      const [first, ...rest] = prev;
-      return [
-        { name: parsed.name || first.name, quantity: parsed.quantity || first.quantity },
-        ...rest,
-      ];
-    });
-  }, [text]);
+  // What the text seems to ask for, OFFERED for the first row, never written
+  // into it: a row that filled itself while Oleksandr typed held a 2 he never
+  // saw, and one tap on + sent 3 sacks (nattprov 3 nov). The count only
+  // changes by the worker's own hand.
+  const fromText = parseNeed(text);
+  const offerFromText =
+    !!fromText.name &&
+    items.length === 1 &&
+    !items[0].name.trim() &&
+    !itemsTouched.current;
+  const useFromText = () => {
+    itemsTouched.current = true;
+    setItems([{ name: fromText.name, quantity: fromText.quantity || 1 }]);
+  };
 
   const setItem = (i: number, patch: Partial<OrderItem>) => {
     itemsTouched.current = true;
@@ -253,7 +253,10 @@ export function WorkerComposer({ token, projectId, tasks, taskId, canCreatePurch
       if (!res.ok) throw new Error(`report failed: ${res.status}`);
       const data = await res.json();
       const parts: ReportPart[] = Array.isArray(data?.parts) ? data.parts : [];
-      setReceipt(parts);
+      const suggestions: ReportPart[] = Array.isArray(data?.suggestions)
+        ? data.suggestions.map((p: ReportPart) => ({ ...p, suggested: true }))
+        : [];
+      setReceipt([...parts, ...suggestions]);
       setSentReportId(typeof data?.reportId === 'string' ? data.reportId : null);
       setUndoLeft(UNDO_SECONDS);
       // What a report actually carries is the question worth answering: did
@@ -380,6 +383,60 @@ export function WorkerComposer({ token, projectId, tasks, taskId, canCreatePurch
   ];
 
   /** The receipt line: "Skickat: fråga · 10 × penslar · 8 h". */
+  /**
+   * The worker's answer to a suggestion on the receipt, attached to the report
+   * already sent. Nothing that costs money happens on a reading of the words.
+   */
+  const [confirming, setConfirming] = useState(false);
+  const confirmSuggestion = async (answer: { purchases?: ReportPart[]; doneTaskId?: string }) => {
+    if (!sentReportId || confirming) return;
+    setConfirming(true);
+    try {
+      const fd = new FormData();
+      if (token) fd.append('token', token);
+      else if (projectId) fd.append('projectId', projectId);
+      fd.append('confirmReportId', sentReportId);
+      if (answer.purchases) {
+        fd.append(
+          'purchaseItems',
+          JSON.stringify(answer.purchases.map((p) => ({ name: p.name ?? '', quantity: p.value ?? 1 })))
+        );
+      }
+      if (answer.doneTaskId) {
+        fd.append('done', 'true');
+        fd.append('taskId', answer.doneTaskId);
+      }
+      const bearer = await authHeader();
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/worker-send-report`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${bearer}`, apikey: SUPABASE_ANON_KEY },
+        body: fd,
+      });
+      if (!res.ok) throw new Error(`confirm failed: ${res.status}`);
+      setReceipt((prev) =>
+        prev?.map((p) =>
+          p.suggested && ((answer.purchases && p.kind === 'purchase') || (answer.doneTaskId && p.kind === 'done'))
+            ? { ...p, suggested: false }
+            : p
+        ) ?? null
+      );
+      toast.success(
+        answer.purchases ? t('field.purchaseConfirmed', 'Beställningen skickad') : t('field.doneConfirmed', 'Anmält klart')
+      );
+      onSent?.();
+    } catch (err) {
+      console.error('Confirm failed:', err);
+      toast.error(t('common.error', 'Kunde inte skicka'));
+    } finally {
+      setConfirming(false);
+    }
+  };
+  const dropSuggestions = (kind: ReportPart['kind']) =>
+    setReceipt((prev) => prev?.filter((p) => !(p.suggested && p.kind === kind)) ?? null);
+
+  const suggestedBuys = receipt?.filter((p) => p.suggested && p.kind === 'purchase') ?? [];
+  const suggestedDone = !!receipt?.some((p) => p.suggested && p.kind === 'done');
+
   const receiptLabel = (p: ReportPart): string => {
     switch (p.kind) {
       case 'hours':
@@ -403,7 +460,10 @@ export function WorkerComposer({ token, projectId, tasks, taskId, canCreatePurch
       {receipt && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-muted/50 px-3 py-2 text-sm">
           <span className="text-muted-foreground">{t('field.sentColon', 'Skickat:')}</span>
-          <span className="font-medium">{receipt.map(receiptLabel).filter(Boolean).join(' · ')}</span>
+          <span className="font-medium">
+            {receipt.filter((p) => !p.suggested).map(receiptLabel).filter(Boolean).join(' · ') ||
+              t('field.intent.info', 'Info')}
+          </span>
           {undoLeft > 0 && sentReportId ? (
             <button
               type="button"
@@ -422,6 +482,55 @@ export function WorkerComposer({ token, projectId, tasks, taskId, canCreatePurch
               {t('common.close', 'Stäng')}
             </button>
           )}
+        </div>
+      )}
+
+      {receipt && suggestedBuys.length > 0 && (
+        <div className="space-y-2 rounded-lg border border-dashed px-3 py-2 text-sm" data-testid="receipt-suggested-purchase">
+          <p>
+            {t('field.orderThis', 'Beställa {{line}}?', {
+              line: suggestedBuys.map(receiptLabel).join(', '),
+            })}
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              className="h-11"
+              disabled={confirming}
+              onClick={() => void confirmSuggestion({ purchases: suggestedBuys })}
+            >
+              {t('field.orderYes', 'Ja, beställ')}
+            </Button>
+            <Button type="button" variant="outline" className="h-11" onClick={() => dropSuggestions('purchase')}>
+              {t('field.orderNo', 'Nej, bara info')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {receipt && suggestedDone && tasks.length > 0 && (
+        <div className="space-y-2 rounded-lg border border-dashed px-3 py-2 text-sm" data-testid="receipt-which-done">
+          <p>{t('field.whichIsDone', 'Vilket arbete är klart?')}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {tasks.map((task) => (
+              <button
+                key={task.id}
+                type="button"
+                disabled={confirming}
+                onClick={() => void confirmSuggestion({ doneTaskId: task.id })}
+                className="min-h-[44px] rounded-full border px-3.5 text-sm disabled:opacity-50"
+              >
+                {task.title}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => dropSuggestions('done')}
+              className="min-h-[44px] rounded-full px-3.5 text-sm text-muted-foreground underline underline-offset-2"
+            >
+              {t('field.noneIsDone', 'Inget, bara info')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -568,6 +677,17 @@ export function WorkerComposer({ token, projectId, tasks, taskId, canCreatePurch
           {/* Item and count share a row: a phone held in a glove has little
               screen, and a stacked "Hur många?" label per item would push the
               send button off it once more than one thing is needed. */}
+          {offerFromText && (
+            <button
+              type="button"
+              onClick={useFromText}
+              className="min-h-[44px] w-full rounded-md border border-dashed px-3 text-left text-sm text-muted-foreground"
+            >
+              {t('field.fillFromText', 'Fyll i ur texten: {{line}} (tryck = fyll i)', {
+                line: `${fromText.quantity || 1} × ${fromText.name}`,
+              })}
+            </button>
+          )}
           {items.map((item, i) => (
             <div key={i} className="flex items-center gap-1.5">
               <Input

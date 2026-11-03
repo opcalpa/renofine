@@ -956,7 +956,8 @@
     "selectRoom": "Vali ruum",
     "selectTask": "Vali ülesanne",
     "selectTeamMember": "Vali meeskonnaliige",
-    "noMembers": "Liikmeid pole"
+    "noMembers": "Liikmeid pole",
+    "declinedCount": "{{count}} tagasi lükatud"
   },
   "overview": {
     "projectOverview": "Projekti ülevaade",
@@ -1206,13 +1207,27 @@
     "hoursApproved": "Kinnitatud",
     "hoursDeclined": "Tagasi lükatud",
     "myHoursTotal": "{{hours}} h viimase 14 päeva jooksul",
-    "showAllHours": "Näita kõiki ({{count}})"
+    "showAllHours": "Näita kõiki ({{count}})",
+    "myMessages": "Minu sõnumid",
+    "threadWaiting": "Ootab vastust",
+    "threadSeen": "Nähtud, vastust pole",
+    "threadSent": "Firma sai kätte",
+    "showAllMessages": "Näita kõiki ({{count}})",
+    "fillFromText": "Täida tekstist: {{line}} (puuduta = täida)",
+    "orderThis": "Tellida {{line}}?",
+    "orderYes": "Jah, telli",
+    "orderNo": "Ei, ainult info",
+    "whichIsDone": "Milline töö on valmis?",
+    "noneIsDone": "Mitte ükski, ainult info",
+    "purchaseConfirmed": "Tellimus saadetud",
+    "doneConfirmed": "Märgitud valmis"
   },
   "worker": {
     "planNoteRoom": "Ruum",
     "planNoteWall": "Sein",
     "instructionsTitle": "Juhised",
     "acknowledge": "Olen tööd lugenud",
-    "acknowledged": "Olete töö kinnitanud"
+    "acknowledged": "Olete töö kinnitanud",
+    "doneSent": "Märgitud valmis, ootab firma kontrolli"
   }
 }

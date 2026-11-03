@@ -29,6 +29,7 @@ interface MaterialLine {
   price_total: number | null;
   task_id: string | null;
   room_id: string | null;
+  status?: string | null;
   task?: { id: string; title: string } | null;
 }
 
@@ -242,6 +243,11 @@ const Row = ({
 }: RowProps) => {
   const { t } = useTranslation();
   const visibleColCount = visibleCols.size + 1 + (canEdit ? 1 : 0);
+  // A line the builder said no to is history, not an order: it is struck
+  // through below and never counted. When every line is declined, so is the
+  // order, whatever status the order row itself still carries.
+  const liveCount = rows.filter((r) => r.status !== "declined").length;
+  const allDeclined = rows.length > 0 && liveCount === 0;
 
   return (
     <>
@@ -269,8 +275,8 @@ const Row = ({
         )}
         {visibleCols.has("status") && (
           <td className="px-2 py-1.5">
-            <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 capitalize", statusColor)}>
-              {t(`purchaseOrderStatus.${po.status}`, po.status)}
+            <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 capitalize", allDeclined ? "text-muted-foreground" : statusColor)}>
+              {allDeclined ? t("materialStatuses.declined", "Nekad") : t(`purchaseOrderStatus.${po.status}`, po.status)}
             </Badge>
           </td>
         )}
@@ -281,7 +287,7 @@ const Row = ({
         )}
         {visibleCols.has("lines") && (
           <td className="px-2 py-1.5 text-right tabular-nums text-muted-foreground">
-            {rows.length}
+            {liveCount}
           </td>
         )}
         {visibleCols.has("tasks") && <td className="px-2 py-1.5">{tasksLabel}</td>}
@@ -341,9 +347,15 @@ const Row = ({
                     key={line.id}
                     type="button"
                     onClick={() => onEditLine(line.id)}
-                    className="w-full grid grid-cols-[1fr_auto_auto_auto] gap-3 text-left py-1 px-2 rounded hover:bg-accent transition-colors text-[11px]"
+                    className={cn(
+                      "w-full grid grid-cols-[1fr_auto_auto_auto] gap-3 text-left py-1 px-2 rounded hover:bg-accent transition-colors text-[11px]",
+                      line.status === "declined" && "text-muted-foreground",
+                    )}
                   >
-                    <span className="truncate">{line.name}</span>
+                    <span className="truncate">
+                      <span className={cn(line.status === "declined" && "line-through")}>{line.name}</span>
+                      {line.status === "declined" && ` · ${t("materialStatuses.declined", "Nekad")}`}
+                    </span>
                     <span className="tabular-nums text-muted-foreground">
                       {line.quantity != null ? `${line.quantity} ${line.unit ?? ""}` : ""}
                     </span>

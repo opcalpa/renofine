@@ -3998,7 +3998,8 @@
     "searchPlaceholder": "Sök leverantör, belopp, fakturanr…",
     "noOrdersMatch": "Inga inköp matchar din sökning.",
     "purchases": "Inköp",
-    "unlinkedSpend": "{{amount}} av inköpen är inte kopplade till en rad i materialbudgeten och räknas inte här."
+    "unlinkedSpend": "{{amount}} av inköpen är inte kopplade till en rad i materialbudgeten och räknas inte här.",
+    "declinedCount": "{{count}} nekade"
   },
   "overview": {
     "messagesHeading": "Meddelanden",
@@ -8194,7 +8195,8 @@
     "taskEyebrow": "UPPGIFT",
     "taskCount": "{{count}} uppgifter",
     "acknowledge": "Jag har läst jobbet",
-    "acknowledged": "Du har bekräftat jobbet"
+    "acknowledged": "Du har bekräftat jobbet",
+    "doneSent": "Anmält klart, väntar på firmans granskning"
   },
   "teamWorker": {
     "workers": "Arbetare",
@@ -9793,11 +9795,24 @@
     "myHoursTotal": "{{hours}} h senaste 14 dagarna",
     "showAllHours": "Visa alla ({{count}})",
     "report": "Rapportera",
-    "reportKinds": "Klart · Timmar · Beställ · Foto"
+    "reportKinds": "Klart · Timmar · Beställ · Foto",
+    "myMessages": "Mina meddelanden",
+    "threadWaiting": "Väntar på svar",
+    "threadSeen": "Sett, inget svar",
+    "threadSent": "Framme hos firman",
+    "showAllMessages": "Visa alla ({{count}})",
+    "fillFromText": "Fyll i ur texten: {{line}} (tryck = fyll i)",
+    "orderThis": "Beställa {{line}}?",
+    "orderYes": "Ja, beställ",
+    "orderNo": "Nej, bara info",
+    "whichIsDone": "Vilket arbete är klart?",
+    "noneIsDone": "Inget, bara info",
+    "purchaseConfirmed": "Beställningen skickad",
+    "doneConfirmed": "Anmält klart"
   },
   "fieldInbox": {
     "title": "Från fältet",
-    "subtitle": "Frågor och inköp som stannat upp någon på plats. Svara här, så går arbetet vidare.",
+    "subtitle": "Frågor, inköp och klara arbeten som väntar på ditt ord. Svara här, så går arbetet vidare.",
     "subtitleClear": "Ingen på plats väntar på dig just nu.",
     "waitingOnYou": "väntar på dig",
     "filterAll": "Allt",
@@ -9830,7 +9845,14 @@
     "hoursValue": "{{count}} h",
     "approveHours": "Godkänn timmarna",
     "hoursApproved": "Timmarna godkända",
-    "hoursDeclined": "Timmarna avslagna"
+    "hoursDeclined": "Timmarna avslagna",
+    "reviewLine": "{{title}} är anmält klart",
+    "approveReview": "Godkänn, arbetet är klart",
+    "reviewNotYetButton": "Inte än",
+    "reviewApproved": "Arbetet är klart",
+    "reviewNotYet": "Arbetet är tillbaka som pågående",
+    "settledDay": "Senaste dygnet · inget att göra",
+    "yesterday": "i går"
   },
   "reverseCharge": {
     "toggle": "Omvänd betalningsskyldighet",

@@ -2408,7 +2408,8 @@
     "uploadReceipt": "Завантажити",
     "receiptOptionalHint": "Ви також можете додати квитанцію пізніше на вкладці «Файли».",
     "saveCompleted": "Зареєструвати покупку",
-    "saveOrder": "Створити замовлення"
+    "saveOrder": "Створити замовлення",
+    "declinedCount": "{{count}} відхилено"
   },
   "overview": {
     "projectOverview": "Огляд проєкту",
@@ -4790,7 +4791,8 @@
     "roomEyebrow": "КІМНАТА",
     "taskEyebrow": "ЗАВДАННЯ",
     "acknowledge": "Я прочитав завдання",
-    "acknowledged": "Ви підтвердили завдання"
+    "acknowledged": "Ви підтвердили завдання",
+    "doneSent": "Позначено як готово, чекає на перевірку фірми"
   },
   "teamWorker": {
     "workers": "Працівники",
@@ -7812,6 +7814,19 @@
     "hoursApproved": "Затверджено",
     "hoursDeclined": "Відхилено",
     "myHoursTotal": "{{hours}} год за останні 14 днів",
-    "showAllHours": "Показати всі ({{count}})"
+    "showAllHours": "Показати всі ({{count}})",
+    "myMessages": "Мої повідомлення",
+    "threadWaiting": "Чекає на відповідь",
+    "threadSeen": "Переглянуто, без відповіді",
+    "threadSent": "Отримано фірмою",
+    "showAllMessages": "Показати всі ({{count}})",
+    "fillFromText": "Заповнити з тексту: {{line}} (натисни = заповнити)",
+    "orderThis": "Замовити {{line}}?",
+    "orderYes": "Так, замовити",
+    "orderNo": "Ні, лише інформація",
+    "whichIsDone": "Яка робота готова?",
+    "noneIsDone": "Жодна, лише інформація",
+    "purchaseConfirmed": "Замовлення надіслано",
+    "doneConfirmed": "Позначено як готово"
   }
 }

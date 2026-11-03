@@ -175,8 +175,19 @@ serve(async (req) => {
 
     const { data: tasks } = await sb
       .from("tasks")
-      .select("id, title, description, status, progress, checklists, room_id, requires_completion_photo")
+      .select("id, title, description, status, progress, checklists, room_id, requires_completion_photo, start_date, finish_date")
       .in("id", taskIds);
+
+    // The order the work is done in: by start date, then the order the builder
+    // put on the link. Without it the database's order decided, and Piotr read
+    // the tiling first and the demolition last (nattprov 3 nov).
+    const linkOrder = new Map(taskIds.map((id, i) => [id, i]));
+    (tasks || []).sort((a, b) => {
+      const as = a.start_date ?? "9999";
+      const bs = b.start_date ?? "9999";
+      if (as !== bs) return as < bs ? -1 : 1;
+      return (linkOrder.get(a.id) ?? 0) - (linkOrder.get(b.id) ?? 0);
+    });
 
     // 5. Fetch rooms for those tasks
     const roomIds = [...new Set((tasks || []).map((t) => t.room_id).filter(Boolean))];
@@ -608,6 +619,76 @@ serve(async (req) => {
       }
     }
 
+    // 6b2. The worker's own thread: what THIS link sent (with or without a
+    // task) and the builder's answers to it. A report sent without a task is
+    // a project comment and an answer is a reply, so the task filter above
+    // dropped both: Piotr asked, reloaded, and his question and Marek's answer
+    // were gone (nattprov 3 nov). Scoped through field_reports.worker_token_id,
+    // never another worker's reports.
+    const { data: ownReports } = await sb
+      .from("field_reports")
+      .select("id")
+      .eq("worker_token_id", tokenRecord.id)
+      .is("retracted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(40);
+    const ownReportIds = (ownReports || []).map((r) => r.id);
+
+    const { data: ownComments } = ownReportIds.length > 0
+      ? await sb
+        .from("comments")
+        .select("id, content, created_at, images, intent, is_resolved, task_id")
+        .in("report_id", ownReportIds)
+        .is("parent_comment_id", null)
+        .order("created_at", { ascending: false })
+      : { data: [] };
+
+    // Answers to the worker's thread and to every task message they can read.
+    const parentIds = [
+      ...(ownComments || []).map((c) => c.id),
+      ...(comments || []).map((c) => c.id),
+    ];
+    const { data: replies } = parentIds.length > 0
+      ? await sb
+        .from("comments")
+        .select("id, content, created_at, author_display_name, created_by_user_id, parent_comment_id, images")
+        .in("parent_comment_id", [...new Set(parentIds)])
+        .order("created_at", { ascending: true })
+      : { data: [] };
+
+    const replyAuthorIds = (replies || [])
+      .map((r) => r.created_by_user_id)
+      .filter((id): id is string => !!id && !(id in authorNames));
+    if (replyAuthorIds.length > 0) {
+      const { data: replyAuthors } = await sb
+        .from("profiles")
+        .select("id, name")
+        .in("id", [...new Set(replyAuthorIds)]);
+      for (const a of replyAuthors || []) authorNames[a.id] = a.name || "";
+    }
+
+    const toMessage = (c: {
+      id: string;
+      content: string;
+      created_at: string;
+      author_display_name: string | null;
+      created_by_user_id: string | null;
+      images: unknown;
+    }) => ({
+      id: c.id,
+      content: c.content,
+      createdAt: c.created_at,
+      authorName: c.author_display_name || (c.created_by_user_id ? authorNames[c.created_by_user_id] : "") || "",
+      isWorker: !!(c.author_display_name && c.author_display_name.includes("(worker)")),
+      images: c.images || [],
+    });
+
+    const repliesByParent: Record<string, ReturnType<typeof toMessage>[]> = {};
+    for (const r of replies || []) {
+      const pid = r.parent_comment_id as string;
+      (repliesByParent[pid] ||= []).push(toMessage(r));
+    }
+
     const messagesByTask: Record<string, unknown[]> = {};
     for (const c of comments || []) {
       const tid = c.entity_id;
@@ -620,6 +701,8 @@ serve(async (req) => {
         isWorker: !!(c.author_display_name && c.author_display_name.includes("(worker)")),
         images: c.images || [],
       });
+      // The answer sits right under what it answers.
+      messagesByTask[tid].push(...(repliesByParent[c.id] || []));
     }
 
     // 6c. Fetch instruction overrides for this worker token
@@ -749,6 +832,8 @@ serve(async (req) => {
         messages: messagesByTask[task.id] || [],
         roomId: task.room_id || null,
         requiresCompletionPhoto: !!task.requires_completion_photo,
+        startDate: task.start_date || null,
+        finishDate: task.finish_date || null,
         room: room
           ? {
               name: (task.room_id && roomTranslationsMap[task.room_id]?.name) || room.name,
@@ -783,6 +868,19 @@ serve(async (req) => {
     for (const wt of workerTasks as Array<{ id: string; title: string }>) {
       taskTitleById[wt.id] = wt.title;
     }
+
+    // Newest first: "did that go through, and did anyone answer?" is about
+    // the last thing sent.
+    const thread = (ownComments || []).map((c) => ({
+      id: c.id,
+      content: c.content,
+      createdAt: c.created_at,
+      images: c.images || [],
+      taskTitle: c.task_id ? (taskTitleById[c.task_id] ?? null) : null,
+      isQuestion: c.intent === "fraga",
+      answered: !!c.is_resolved,
+      replies: repliesByParent[c.id] || [],
+    }));
 
     const since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const { data: myHoursRows } = await sb
@@ -827,6 +925,7 @@ serve(async (req) => {
       wallNotes,
       wallFinishes,
       myHours,
+      thread,
     };
 
     return jsonResponse(await signPayloadUrls(sb, payload), 200, req);

@@ -998,6 +998,8 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
   // every non-planned material is guaranteed to have a purchase_order_id
   // (DB CHECK enforces it), so they're all rendered grouped under their PO.
   const allOrderMaterials = materials.filter(m => m.status !== "planned");
+  // What is actually being bought: a declined request is shown, never counted.
+  const liveOrderMaterials = allOrderMaterials.filter(m => m.status !== "declined");
 
   // Group PO-linked materials by their purchase_order_id for the PO section
   const materialsByPOId = new Map<string, Material[]>();
@@ -1057,7 +1059,7 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
         <div className="min-w-0">
           <span className="kicker">{t('purchases.kicker', 'Inköp & material')}</span>
           <h2 className="font-display text-xl font-normal tracking-tight mt-0.5">
-            {allOrderMaterials.length} {t('purchases.orders', 'inköp')} · {allOrderMaterials.filter(m => m.status === 'paid').length} {t('materialStatuses.paid', 'betalda')}
+            {liveOrderMaterials.length} {t('purchases.orders', 'inköp')} · {liveOrderMaterials.filter(m => m.status === 'paid').length} {t('materialStatuses.paid', 'betalda')}
           </h2>
         </div>
         {(isProjectOwner || userPurchasesAccess === 'edit' || userPurchasesAccess === 'create') && (

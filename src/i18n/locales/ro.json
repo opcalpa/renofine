@@ -956,7 +956,8 @@
     "selectRoom": "Selectează o cameră",
     "selectTask": "Selectează o sarcină",
     "selectTeamMember": "Selectează un membru al echipei",
-    "noMembers": "Niciun membru"
+    "noMembers": "Niciun membru",
+    "declinedCount": "{{count}} respinse"
   },
   "overview": {
     "projectOverview": "Prezentare generală proiect",
@@ -1206,13 +1207,27 @@
     "hoursApproved": "Aprobat",
     "hoursDeclined": "Respins",
     "myHoursTotal": "{{hours}} h în ultimele 14 zile",
-    "showAllHours": "Arată tot ({{count}})"
+    "showAllHours": "Arată tot ({{count}})",
+    "myMessages": "Mesajele mele",
+    "threadWaiting": "Așteaptă răspuns",
+    "threadSeen": "Văzut, fără răspuns",
+    "threadSent": "Ajuns la firmă",
+    "showAllMessages": "Arată toate ({{count}})",
+    "fillFromText": "Completează din text: {{line}} (atinge = completează)",
+    "orderThis": "Comanzi {{line}}?",
+    "orderYes": "Da, comandă",
+    "orderNo": "Nu, doar informație",
+    "whichIsDone": "Care lucrare e gata?",
+    "noneIsDone": "Niciuna, doar informație",
+    "purchaseConfirmed": "Comanda trimisă",
+    "doneConfirmed": "Raportat ca gata"
   },
   "worker": {
     "planNoteRoom": "Camera",
     "planNoteWall": "Perete",
     "instructionsTitle": "Instrucțiuni",
     "acknowledge": "Am citit lucrarea",
-    "acknowledged": "Ai confirmat lucrarea"
+    "acknowledged": "Ai confirmat lucrarea",
+    "doneSent": "Raportat ca gata, așteaptă verificarea firmei"
   }
 }

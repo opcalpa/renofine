@@ -65,6 +65,8 @@ export interface RoomTask {
   instructionImages: Array<{ id: string; url: string; description: string; translatedDescription?: string | null }>;
   messages: TaskMessage[];
   requiresCompletionPhoto?: boolean;
+  startDate?: string | null;
+  finishDate?: string | null;
 }
 
 export interface RoomMaterial {

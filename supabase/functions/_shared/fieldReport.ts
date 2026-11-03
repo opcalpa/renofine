@@ -31,6 +31,12 @@ export interface ReportPart {
   name?: string;
   /** How this part was arrived at — an agent must explain its own decisions. */
   reason: string;
+  /**
+   * Read out of free text and OFFERED on the receipt, not acted on: a purchase
+   * nobody ticked, or "klart" with no task to finish. The worker confirms it
+   * (worker-send-report, confirmReportId) or it stays words.
+   */
+  suggested?: boolean;
 }
 
 /**

@@ -4643,7 +4643,8 @@
     "searchPlaceholder": "Search vendor, amount, invoice no…",
     "noOrdersMatch": "No purchases match your search.",
     "purchases": "Purchases",
-    "unlinkedSpend": "{{amount}} of the purchases is not linked to a row in the material budget and is not counted here."
+    "unlinkedSpend": "{{amount}} of the purchases is not linked to a row in the material budget and is not counted here.",
+    "declinedCount": "{{count}} declined"
   },
   "overview": {
     "messagesHeading": "Messages",
@@ -8194,7 +8195,8 @@
     "taskEyebrow": "TASK",
     "taskCount": "{{count}} tasks",
     "acknowledge": "I have read the job",
-    "acknowledged": "You have confirmed the job"
+    "acknowledged": "You have confirmed the job",
+    "doneSent": "Reported done, waiting for the company's check"
   },
   "teamWorker": {
     "workers": "Workers",
@@ -9793,11 +9795,24 @@
     "myHoursTotal": "{{hours}} h in the last 14 days",
     "showAllHours": "Show all ({{count}})",
     "report": "Report",
-    "reportKinds": "Done · Hours · Order · Photo"
+    "reportKinds": "Done · Hours · Order · Photo",
+    "myMessages": "My messages",
+    "threadWaiting": "Waiting for an answer",
+    "threadSeen": "Seen, no answer",
+    "threadSent": "Received by the company",
+    "showAllMessages": "Show all ({{count}})",
+    "fillFromText": "Fill in from your text: {{line}} (tap = fill in)",
+    "orderThis": "Order {{line}}?",
+    "orderYes": "Yes, order",
+    "orderNo": "No, just info",
+    "whichIsDone": "Which job is done?",
+    "noneIsDone": "None, just info",
+    "purchaseConfirmed": "Order sent",
+    "doneConfirmed": "Reported done"
   },
   "fieldInbox": {
     "title": "From the field",
-    "subtitle": "Questions and purchases that have stopped somebody on site. Answer here and the work moves on.",
+    "subtitle": "Questions, purchases and finished work waiting for your word. Answer here and the work moves on.",
     "subtitleClear": "Nobody on site is waiting on you right now.",
     "waitingOnYou": "waiting on you",
     "filterAll": "All",
@@ -9830,7 +9845,14 @@
     "hoursValue": "{{count}} h",
     "approveHours": "Approve the hours",
     "hoursApproved": "Hours approved",
-    "hoursDeclined": "Hours declined"
+    "hoursDeclined": "Hours declined",
+    "reviewLine": "{{title}} reported done",
+    "approveReview": "Approve, the work is done",
+    "reviewNotYetButton": "Not yet",
+    "reviewApproved": "The work is done",
+    "reviewNotYet": "The work is back in progress",
+    "settledDay": "Last 24 hours · nothing to do",
+    "yesterday": "yesterday"
   },
   "reverseCharge": {
     "toggle": "Reverse charge (construction)",

@@ -76,3 +76,41 @@ export async function compressImage(
     img.src = objectUrl;
   });
 }
+
+/**
+ * "Markera klart + foto" as a report: the same road as everything else said
+ * from site, so it gets a receipt, an Undo and the worker's own words instead
+ * of the old English system line. The photo is the proof; the report is the
+ * hand-off (status → awaiting_review, previous status remembered for Undo).
+ */
+export async function reportTaskDone(token: string, taskId: string, photo: Blob): Promise<string | null> {
+  const fd = new FormData();
+  fd.append("token", token);
+  fd.append("taskId", taskId);
+  fd.append("done", "true");
+  fd.append("photo", photo, `done-${Date.now()}.jpg`);
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/worker-send-report`, {
+    method: "POST",
+    body: fd,
+    headers: { Authorization: `Bearer ${SUPABASE_ANON_KEY}`, apikey: SUPABASE_ANON_KEY },
+  });
+  if (!res.ok) throw new Error(`worker-send-report: ${res.status}`);
+  const data = await res.json();
+  return typeof data?.reportId === "string" ? data.reportId : null;
+}
+
+/** Take a report back. Returns the server's reason when it is too late. */
+export async function retractWorkerReport(token: string, reportId: string): Promise<string | null> {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/worker-retract-report`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      apikey: SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ token, reportId }),
+  });
+  if (res.ok) return null;
+  const data = await res.json().catch(() => null);
+  return typeof data?.error === "string" ? data.error : "error";
+}

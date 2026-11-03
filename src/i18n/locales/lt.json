@@ -956,7 +956,8 @@
     "selectRoom": "Pasirinkite kambarį",
     "selectTask": "Pasirinkite užduotį",
     "selectTeamMember": "Pasirinkite komandos narį",
-    "noMembers": "Nėra narių"
+    "noMembers": "Nėra narių",
+    "declinedCount": "{{count}} atmesta"
   },
   "overview": {
     "projectOverview": "Projekto apžvalga",
@@ -1206,13 +1207,27 @@
     "hoursApproved": "Patvirtinta",
     "hoursDeclined": "Atmesta",
     "myHoursTotal": "{{hours}} val. per pastarąsias 14 dienų",
-    "showAllHours": "Rodyti visas ({{count}})"
+    "showAllHours": "Rodyti visas ({{count}})",
+    "myMessages": "Mano žinutės",
+    "threadWaiting": "Laukia atsakymo",
+    "threadSeen": "Peržiūrėta, be atsakymo",
+    "threadSent": "Gauta įmonėje",
+    "showAllMessages": "Rodyti visas ({{count}})",
+    "fillFromText": "Užpildyti iš teksto: {{line}} (paliesk = užpildyti)",
+    "orderThis": "Užsakyti {{line}}?",
+    "orderYes": "Taip, užsakyti",
+    "orderNo": "Ne, tik informacija",
+    "whichIsDone": "Kuris darbas baigtas?",
+    "noneIsDone": "Joks, tik informacija",
+    "purchaseConfirmed": "Užsakymas išsiųstas",
+    "doneConfirmed": "Pažymėta kaip baigta"
   },
   "worker": {
     "planNoteRoom": "Patalpa",
     "planNoteWall": "Siena",
     "instructionsTitle": "Instrukcijos",
     "acknowledge": "Perskaičiau darbą",
-    "acknowledged": "Patvirtinote darbą"
+    "acknowledged": "Patvirtinote darbą",
+    "doneSent": "Pažymėta kaip baigta, laukia įmonės patikrinimo"
   }
 }

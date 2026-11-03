@@ -28,6 +28,7 @@ import {
   Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatTaskSpan } from "@/lib/dateUtils";
 import type { RoomInstruction, RoomTask, FloorPlanShape } from "./types";
 
 interface RoomInstructionCardProps {
@@ -382,7 +383,8 @@ function TaskSection({
   onChecklistToggle?: (taskId: string, checklistId: string, itemId: string, completed: boolean) => void;
   onPhotoUpload?: (taskId: string | null, roomId: string, category: "progress" | "completed", file: File, progress?: number) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const span = formatTaskSpan(task.startDate, task.finishDate, i18n.language);
   const [taskUploading, setTaskUploading] = useState(false);
   const totalItems = task.checklists.reduce((sum, cl) => sum + cl.items.length, 0);
   const completedItems = task.checklists.reduce((sum, cl) => sum + cl.items.filter((i) => i.completed).length, 0);
@@ -409,6 +411,7 @@ function TaskSection({
       >
         <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform flex-shrink-0", !expanded && "-rotate-90")} />
         <span className="text-sm font-medium flex-1 truncate">{task.title}</span>
+        {span && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{span}</span>}
         {task.requiresCompletionPhoto && !isAwaitingOrCompleted && (
           <span className="text-[10px] text-muted-foreground flex items-center gap-0.5" aria-label={t("worker.photoRequiredHint", "Photo required to finish")}>
             <Camera className="h-3 w-3" />

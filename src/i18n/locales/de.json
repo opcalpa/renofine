@@ -3539,7 +3539,8 @@
     "uploadReceipt": "Hochladen",
     "receiptOptionalHint": "Sie können einen Beleg auch später über den Dateien-Tab anhängen.",
     "saveCompleted": "Einkauf registrieren",
-    "saveOrder": "Bestellung erstellen"
+    "saveOrder": "Bestellung erstellen",
+    "declinedCount": "{{count}} abgelehnt"
   },
   "quotes": {
     "acceptQuote": "Angebot annehmen",
@@ -7875,7 +7876,8 @@
     "taskEyebrow": "AUFGABE",
     "taskCount": "{{count}} Aufgaben",
     "acknowledge": "Ich habe den Auftrag gelesen",
-    "acknowledged": "Sie haben den Auftrag bestätigt"
+    "acknowledged": "Sie haben den Auftrag bestätigt",
+    "doneSent": "Als fertig gemeldet, wartet auf Prüfung der Firma"
   },
   "teamWorker": {
     "workers": "Arbeiter",
@@ -8693,7 +8695,20 @@
     "hoursApproved": "Genehmigt",
     "hoursDeclined": "Abgelehnt",
     "myHoursTotal": "{{hours}} h in den letzten 14 Tagen",
-    "showAllHours": "Alle anzeigen ({{count}})"
+    "showAllHours": "Alle anzeigen ({{count}})",
+    "myMessages": "Meine Nachrichten",
+    "threadWaiting": "Wartet auf Antwort",
+    "threadSeen": "Gesehen, keine Antwort",
+    "threadSent": "Bei der Firma angekommen",
+    "showAllMessages": "Alle anzeigen ({{count}})",
+    "fillFromText": "Aus dem Text übernehmen: {{line}} (tippen = übernehmen)",
+    "orderThis": "{{line}} bestellen?",
+    "orderYes": "Ja, bestellen",
+    "orderNo": "Nein, nur Info",
+    "whichIsDone": "Welche Arbeit ist fertig?",
+    "noneIsDone": "Keine, nur Info",
+    "purchaseConfirmed": "Bestellung gesendet",
+    "doneConfirmed": "Als fertig gemeldet"
   },
   "budgetPayments": {
     "select": "Auswählen",

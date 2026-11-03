@@ -43,6 +43,7 @@ interface TranslatableData {
   floorPlanObjects?: ObjectText[] | null;
   wallObjects?: ObjectText[] | null;
   wallSurfaces?: SurfaceText[] | null;
+  thread?: Array<{ replies: Array<{ id: string; content: string; isWorker: boolean }> }>;
 }
 
 /** True when the language warrants runtime translation (sv/en are the source). */
@@ -72,6 +73,11 @@ export async function fetchWorkerRuntimeTranslations(
     }
     for (const img of task.instructionImages ?? []) {
       if (img.description?.trim()) items.push({ id: II_PREFIX + img.id, content: img.description });
+    }
+  }
+  for (const entry of data.thread ?? []) {
+    for (const r of entry.replies) {
+      if (!r.isWorker && r.content && !r.content.startsWith("🎤")) items.push({ id: r.id, content: r.content });
     }
   }
   if (data.welcomeMessage) items.push({ id: WELCOME_ID, content: data.welcomeMessage });
@@ -124,6 +130,7 @@ interface ApplicableData {
   floorPlanObjects?: ObjectText[] | null;
   wallObjects?: ObjectText[] | null;
   wallSurfaces?: SurfaceText[] | null;
+  thread?: Array<{ replies: Array<{ id: string; translatedContent?: string | null }> }>;
 }
 
 /**
@@ -154,6 +161,10 @@ export function applyWorkerRuntimeTranslations<T extends ApplicableData>(data: T
       },
     })),
     wallNotes: data.wallNotes?.map((n) => ({ ...n, translatedText: tr.get(WN_PREFIX + n.id) || n.translatedText || null })),
+    thread: data.thread?.map((entry) => ({
+      ...entry,
+      replies: entry.replies.map((r) => ({ ...r, translatedContent: tr.get(r.id) || r.translatedContent || null })),
+    })),
     floorPlanObjects: data.floorPlanObjects?.map(onObject),
     wallObjects: data.wallObjects?.map(onObject),
     wallSurfaces: data.wallSurfaces?.map((w) => ({

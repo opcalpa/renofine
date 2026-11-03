@@ -2457,7 +2457,8 @@
     "excludedFromBudget": "Dodatek (poza pierwotną ofertą)",
     "connections": "Powiązania",
     "photos": "Zdjęcia",
-    "comments": "Komentarze"
+    "comments": "Komentarze",
+    "declinedCount": "{{count}} odrzucone"
   },
   "overview": {
     "projectOverview": "Przegląd projektu",
@@ -5228,7 +5229,8 @@
     "completeTaskWithPhoto": "Oznacz jako ukończone + zdjęcie",
     "photoRequiredHint": "Zdjęcie wymagane do zakończenia",
     "acknowledge": "Przeczytałem zlecenie",
-    "acknowledged": "Potwierdziłeś zlecenie"
+    "acknowledged": "Potwierdziłeś zlecenie",
+    "doneSent": "Zgłoszono jako gotowe, czeka na sprawdzenie przez firmę"
   },
   "planningWizard": {
     "micDenied": "Mikrofon jest zablokowany — sprawdź uprawnienia przeglądarki.",
@@ -7844,6 +7846,19 @@
     "hoursApproved": "Zatwierdzone",
     "hoursDeclined": "Odrzucone",
     "myHoursTotal": "{{hours}} h w ciągu ostatnich 14 dni",
-    "showAllHours": "Pokaż wszystkie ({{count}})"
+    "showAllHours": "Pokaż wszystkie ({{count}})",
+    "myMessages": "Moje wiadomości",
+    "threadWaiting": "Czeka na odpowiedź",
+    "threadSeen": "Przeczytane, bez odpowiedzi",
+    "threadSent": "Dotarło do firmy",
+    "showAllMessages": "Pokaż wszystkie ({{count}})",
+    "fillFromText": "Wpisz z tekstu: {{line}} (dotknij = wpisz)",
+    "orderThis": "Zamówić {{line}}?",
+    "orderYes": "Tak, zamów",
+    "orderNo": "Nie, tylko informacja",
+    "whichIsDone": "Która praca jest gotowa?",
+    "noneIsDone": "Żadna, tylko informacja",
+    "purchaseConfirmed": "Zamówienie wysłane",
+    "doneConfirmed": "Zgłoszono jako gotowe"
   }
 }

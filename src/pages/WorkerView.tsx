@@ -11,6 +11,7 @@ import { SwipeableRoomInstructions, groupWorkerTasksByRoom } from "@/components/
 import { WorkerPurchaseRequestDialog } from "@/components/worker/WorkerPurchaseRequestDialog";
 import { WorkerComposer } from "@/components/worker/WorkerComposer";
 import { MyHoursCard, type MyHoursEntry } from "@/components/worker/MyHoursCard";
+import { MyThreadCard, type ThreadEntry } from "@/components/worker/MyThreadCard";
 import {
   WorkerLanguageSelector,
   workerLangOverrideKey,
@@ -18,6 +19,8 @@ import {
 import {
   compressImage,
   uploadWorkerPhoto,
+  reportTaskDone,
+  retractWorkerReport,
   type WorkerPhotoCategory,
 } from "@/components/worker/uploadWorkerPhoto";
 import {
@@ -60,6 +63,7 @@ interface WorkerViewData {
   wallNotes?: WallNote[];
   wallFinishes?: WallFinish[];
   myHours?: MyHoursEntry[];
+  thread?: ThreadEntry[];
 }
 
 type ErrorState = "not_found" | "expired" | "error" | null;
@@ -260,6 +264,32 @@ export default function WorkerView() {
       const useRoomLevel = !useTaskLevel && roomId !== "__none__";
       try {
         const compressed = await compressImage(file);
+        if (useTaskLevel && category === "completed") {
+          const reportId = await reportTaskDone(token, taskId!, compressed);
+          await loadWorkerData();
+          toast.success(t("worker.doneSent", "Anmält klart, väntar på firmans granskning"), {
+            duration: 10000,
+            action: reportId
+              ? {
+                  label: t("field.undo", "Ångra"),
+                  onClick: async () => {
+                    const reason = await retractWorkerReport(token, reportId);
+                    if (reason) {
+                      toast.error(
+                        reason === "builder_acted"
+                          ? t("field.undoTooLateBuilder", "Byggaren har redan tagit ställning")
+                          : t("field.undoTooLate", "För sent att ångra")
+                      );
+                      return;
+                    }
+                    toast.success(t("field.undone", "Ångrat"));
+                    await loadWorkerData();
+                  },
+                }
+              : undefined,
+          });
+          return;
+        }
         await uploadWorkerPhoto({
           token,
           file: compressed,
@@ -440,6 +470,13 @@ export default function WorkerView() {
             canCreatePurchases={data.canCreatePurchases !== false}
             onSent={loadWorkerData}
           />
+        </div>
+      )}
+
+      {/* What the worker said and what the builder answered, newest first. */}
+      {token && data.thread && data.thread.length > 0 && (
+        <div className="max-w-lg mx-auto px-4 pt-2">
+          <MyThreadCard entries={data.thread} />
         </div>
       )}
 

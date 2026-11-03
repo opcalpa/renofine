@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Check,
+  CheckCircle2,
   Clock,
   HelpCircle,
   Languages,
@@ -250,6 +251,34 @@ export function FieldInboxSection({
   );
 
   /**
+   * The worker says it is done; the builder says whether it is. "Inte än"
+   * sends it back to in progress rather than leaving it parked.
+   */
+  const decideReview = useCallback(
+    async (part: FieldInboxPart, decision: "approved" | "not_yet", createdAt: string) => {
+      setBusy(part.id);
+      const patch =
+        decision === "approved" ? { status: "completed", progress: 100 } : { status: "in_progress" };
+      const { error } = await supabase.from("tasks").update(patch).eq("id", part.id);
+      setBusy(null);
+      if (error) {
+        console.error("Failed to decide review:", error);
+        toast.error(t("fieldInbox.decisionFailed", "Kunde inte spara beslutet"));
+        return;
+      }
+      trackAnswered("review", createdAt, decision);
+      removePart(part.id);
+      toast.success(
+        decision === "approved"
+          ? t("fieldInbox.reviewApproved", "Arbetet är klart")
+          : t("fieldInbox.reviewNotYet", "Arbetet är tillbaka som pågående")
+      );
+      void reload();
+    },
+    [removePart, reload, t, trackAnswered]
+  );
+
+  /**
    * Pass a question on to the customer. The field talks to the builder; when a
    * question is genuinely the customer's call (a tile choice, a variation
    * order) the builder forwards it with one tap instead of retyping it.
@@ -324,7 +353,7 @@ export function FieldInboxSection({
         {counts.total > 0
           ? t(
               "fieldInbox.subtitle",
-              "Frågor och inköp som stannat upp någon på plats. Svara här, så går arbetet vidare."
+              "Frågor, inköp och klara arbeten som väntar på ditt ord. Svara här, så går arbetet vidare."
             )
           : t("fieldInbox.subtitleClear", "Ingen på plats väntar på dig just nu.")}
       </p>
@@ -437,6 +466,43 @@ export function FieldInboxSection({
                 {/* One action row per part — the report stays one thing said */}
                 {card.parts.map((part, index) => {
                   const disabled = busy === part.id;
+
+                  if (part.kind === "review" && part.review) {
+                    return (
+                      <div
+                        key={part.id}
+                        data-testid="field-inbox-review"
+                        className="flex flex-col gap-2 rounded-[10px] bg-[var(--rf-surface-2)] p-3 md:flex-row md:items-center md:gap-4"
+                      >
+                        <div className="flex min-w-0 items-center gap-2 md:flex-grow">
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--rf-green-soft-fg)]" />
+                          <span className="min-w-0 truncate font-medium">
+                            {t("fieldInbox.reviewLine", "{{title}} är anmält klart", { title: part.review.title })}
+                          </span>
+                          <span className="ml-auto">{waitInRow(index)}</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => void decideReview(part, "approved", card.createdAt)}
+                            className={btnPrimary}
+                          >
+                            <Check className="h-4 w-4" />
+                            {t("fieldInbox.approveReview", "Godkänn, arbetet är klart")}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => void decideReview(part, "not_yet", card.createdAt)}
+                            className={btnSecondary}
+                          >
+                            {t("fieldInbox.reviewNotYetButton", "Inte än")}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  }
 
                   if (part.kind === "hours" && part.hours) {
                     return (
@@ -624,7 +690,7 @@ export function FieldInboxSection({
       {settled.length > 0 && (
         <div className="mt-7 border-t border-[var(--rf-hairline)] pt-5">
           <div className="rf-eyebrow mb-3">
-            {t("fieldInbox.settledToday", "Klart idag · inget att göra")}
+            {t("fieldInbox.settledDay", "Senaste dygnet · inget att göra")}
           </div>
           <div className="flex flex-col gap-2">
             {settled.map((s: FieldInboxSettledItem) => (
@@ -647,6 +713,8 @@ export function FieldInboxSection({
                   </span>
                 )}
                 <span className="rf-num shrink-0 text-xs text-[var(--rf-fg-subtle)]">
+                  {new Date(s.createdAt).toDateString() !== new Date().toDateString() &&
+                    `${t("fieldInbox.yesterday", "i går")} `}
                   {new Date(s.createdAt).toLocaleTimeString(undefined, {
                     hour: "2-digit",
                     minute: "2-digit",
