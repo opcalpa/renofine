@@ -13,8 +13,36 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
-id: landing-tour-steps-beside-scene-2026-11-03
+id: landing-scene-numbers-disagree-2026-11-03
 status: todo
+priority: P2
+tags: [landning, budget, inkop, demo, blind-granskning]
+created: 2026-11-03
+---
+## Scenen bredvid stegen: Budget och Inköp motsäger varandra, och ett rum leder inte till sina pengar
+
+Blind granskning 3 nov natt ("se hur inköpen fungerar, sedan hur budgeten hänger ihop med rummen"). Spalten och
+provraderna fungerade; det som inte bar var siffrorna i appens egna vyer, som nu står sida vid sida med texten.
+Skärmbilder s01–s17 i sessionens scratchpad/blind/ (temporära).
+
+- **Spenderat 0 kr** i Budget mot **Betalt 4 403 kr** i Inköp. Budgetens "spenderat" räknar bara fakturor. Beslut:
+  ska betalda inköp räknas, eller ska raden heta något annat? (omdömesmodellen; ekonomins fem ord gäller)
+- **Inköp: "Kvar mot budget +10 753 kr" i grönt** fast inköpen (16 752) överstiger materialbudgeten (10 753); de 16 752
+  är okopplade och räknas inte. Rubriken "13 inköp · 6 Betald" stämmer inte med 3 ordrar (räknar rader?), "Betald"
+  versal och singular. Demots inköp borde kopplas till materialbudgetens rader i seed_demo_content().
+- **Fördelning:** Tillägg 3 840 kr syns inte i totalen, material saknas i fördelningen.
+- **Orderarket:** tung svart list över scenens flikar, interna id:n (#0d793f29) synliga, "Manuell" oförklarat,
+  "Fler bilagor / Inga ytterligare bilagor" fast inga bilagor finns, Kakelspecialisten "Beställd 4 nov" (framtid).
+- **Rummets panel** (Vardagsrum): "Golv inte valt" fast budgeten har golvslipning 18 000 kr; "Hör till: Planritning"
+  obegripligt; inga arbeten eller pengar per rum i panelen. Arbetsraderna i budgetens Per rum är inte klickbara.
+- **Bifynd i planeraren:** samma vägg visade 7 500 (panel, invändigt mot Kök), 7 700 (hover-raden) och 7 900 mm
+  (måttlinjen). Hover-raden säger nu "väggmitt" (rättat samma natt). Kvar: varför måttlinjen säger 7 900 när mitten är
+  7 700 (utvändigt?) och att den då ska säga vad den är.
+- Rättat redan: "Rummets sida" död i scenen (dold), "Planerat (8)" död i scenen (öppnar Budget), "Tasks" på svenska.
+
+---
+id: landing-tour-steps-beside-scene-2026-11-03
+status: done
 priority: P1
 tags: [landning, growth, pelare-visuell, carl-request, omdomesmodellen]
 created: 2026-11-03
@@ -52,7 +80,16 @@ Berörda filer: `src/pages/Index.tsx`, `src/components/landing/sections/StageHer
 föräldern, i dag rapporteras bara "ready"/interaktioner), `e2e/landing-stage.spec.ts` (kedjetestet pekas om).
 Klart = blind granskning: en förstagångsanvändare som vill "se hur Inköp fungerar" hittar det utan att rulla.
 
-**Väntar på Carl:** ja till layouten. Bygget = arbetshästen, en kväll.
+**Byggt 3 nov natt (arbetshästen), Carls ja "kör bygget ovan med opus":** `StageTour.tsx` (spalten + scenen, id
+features), `tourSteps.ts` (fyra steg, provrad per steg, verifierad mot låst läge), scenen rapporterar öppen flik
+(`active`) så markeringen följer med; Rum hör till steg 1. Kedjesektionen bara på telefon. Avvikelse från domen:
+rubriken och knappen står kvar i full bredd ovanför spalten (84 px får inte plats i 320 px). I samma bygge: budgetens
+läsvy har "Per rum" med arbetena (för alla läsare, inte bara scenen), Inköps-steget säger "Raderna hamnar på rätt
+arbete" (det gamla "mot materialet som var planerat" motsades av sidan bredvid), Rum-fliken läser ytan ur ritningens
+konturer, ytor skrivs med decimalkomma i hela appen (`formatAreaFromSqm`), fokusramen tyst, "Rummets sida" dold i
+scenen (`PanelStandaloneProvider`), "Planerat" i Inköp öppnar scenens Budget, sv "Tasks" → "Arbeten". e2e
+landing-stage 8/8, golden 51/51, unit 1022. Blind granskning: vägen hittad (steg Inköpen → order → steg Budget → rum);
+fynden i appens vyer står i kortet `landing-scene-numbers-disagree-2026-11-03`.
 
 ---
 id: landing-stage-real-planner-2026-11-03
