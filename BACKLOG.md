@@ -22,6 +22,12 @@ resources: [Referensrundan 3 nov | /Users/calpa/PA/Documents/Projekt/Renofine/De
 ---
 ## Landningssidan: scenen är den riktiga planeraren i låst läge, med Ritning, Rum, Budget, Inköp och Kundvy
 
+**Demoprojektet i scenen 3 nov:** tre glapp var kod, inte data. Kundvyn var tom för alla kunder (nattprov-kundvyns-arbeten-400,
+nu klart). Budgetens läsvy räknade ÄTA två gånger och material som redan ingår i arbetets pris en gång till; nu
+arbeten enligt avtal + tillägg för sig (`ReadOnlyBudgetView.tsx`). 3D-golven tvättades inte som planen gör
+(`floorColor` i `sceneModel.ts` använder nu `washRoomColor`), så en hexfärg stod mättad. Kvar i datan: Spenderat 0 kr
+(à conto-fakturan obetald med avsikt), "Denna vecka" listar de fem senaste ogjorda arbetena oavsett vecka.
+
 **Läge 3 nov (arbetshästen):** steg 1 till 4 och 7 byggda. `/embed/stage` i en iframe i hjälten; ritytan, väggvyn och
 3D har var sitt tyst läge (`bare`/`embedded`) utan HUD, legend, hjälptextrader och skrivande knappar; flikarna är de
 riktiga komponenterna (Budget i läs-läge, Kundvy förbi gästens behörighet); Rum → ett rumskort visar rummet på ritningen;
@@ -20576,12 +20582,14 @@ false; kolumnens default `true`), så "Kör kakel när det torkat", skriven till
 
 ---
 id: nattprov-kundvyns-arbeten-400
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, kundvy]
 created: 2026-11-03
 ---
 ## Kundvyns "Den här veckan" är tom för alla kunder: frågan ber om en kolumn som inte finns
+
+**Klart 3 nov (startsidans scen, arbetshästen):** filtret `.is("deleted_at", null)` borttaget i `useClientViewData.ts`; e2e `landing-stage.spec.ts` ser "Tapetsering fondvägg" i kundvyn.
 
 **Vad användaren märker:** kunden ser ingen arbetslista i sin vy, bara en stapel utan datum. Firman ser samma sak i
 förhandsvisningen. Konsolen: tasks GET 400.

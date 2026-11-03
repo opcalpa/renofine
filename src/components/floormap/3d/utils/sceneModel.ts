@@ -11,6 +11,7 @@ import { pointInPolygon } from '../../utils/roomItemLink';
 import { bandMaterial, sideFinish } from '../../editor/geometry/wallSides';
 import { nicheOf, openingHeights } from '../../editor/geometry/openingGeometry';
 import { wallEndShifts, type WallEndShift } from './wallJunctions';
+import { washRoomColor } from '../../editor/render/roomTone';
 import type { WallBend } from './wallBends';
 
 export const DEFAULT_WALL_HEIGHT_MM = 2400;
@@ -120,9 +121,13 @@ export function flattenTint(color: string | null | undefined): string | null {
   return `rgb(${mix(m[1])}, ${mix(m[2])}, ${mix(m[3])})`;
 }
 
-/** Floor colour: the room's finish tint (same as 2D), else its plan tint. */
+/**
+ * Floor colour: the room's finish tint (same as 2D), else its plan tint washed the way the plan
+ * washes it. A plain hex colour went straight through and a room that reads pale blue on the plan
+ * stood saturated blue in 3D.
+ */
 export function floorColor(room: FloorMapShape): string {
-  return room.surfaceTint || flattenTint(room.color) || NEUTRAL_FLOOR;
+  return room.surfaceTint || flattenTint(washRoomColor(room.color)) || NEUTRAL_FLOOR;
 }
 
 function lineCoords(shape: FloorMapShape): LineCoordinates | null {

@@ -63,12 +63,17 @@ test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ 
 
   await stage.getByTestId('stage-tab-rooms').click();
   await expect(stage.getByTestId('stage-panel-rooms').getByText('Vardagsrum').first()).toBeVisible({ timeout: 15000 });
+  // The read-only budget counts each krona once: the agreed jobs equal the total, the ÄTA stands on its own line.
   await stage.getByTestId('stage-tab-budget').click();
-  await expect(stage.getByTestId('stage-panel-budget').getByText(/kr/).first()).toBeVisible({ timeout: 15000 });
+  const budget = stage.getByTestId('stage-panel-budget');
+  await expect(budget.getByText('Tillägg')).toBeVisible({ timeout: 15000 });
+  await expect(budget.getByText('134 000 kr')).toHaveCount(3);
   await stage.getByTestId('stage-tab-purchases').click();
   await expect(stage.getByTestId('stage-panel-purchases').getByText(/inköp/i).first()).toBeVisible({ timeout: 15000 });
+  // The client sees the jobs: the list used to be empty for every client (it asked for tasks.deleted_at, which does not exist).
   await stage.getByTestId('stage-tab-customer').click();
   await expect(stage.getByTestId('stage-panel-customer').getByText(/tidslinje/i).first()).toBeVisible({ timeout: 15000 });
+  await expect(stage.getByTestId('stage-panel-customer').getByText('Tapetsering fondvägg')).toBeVisible({ timeout: 15000 });
 
   // Rum → a room card puts the room on the plan.
   await stage.getByTestId('stage-tab-rooms').click();

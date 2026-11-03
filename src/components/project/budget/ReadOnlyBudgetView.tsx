@@ -32,8 +32,10 @@ export function ReadOnlyBudgetView({
     ? Math.min(Math.round((totalSpent / projectBudget) * 100), 100)
     : 0;
   const remaining = projectBudget - totalSpent;
-  const taskTotal = rows.filter(r => r.type === "task").reduce((s, r) => s + r.budget, 0);
-  const materialTotal = rows.filter(r => r.type === "material").reduce((s, r) => s + r.budget, 0);
+  // Each krona once: ÄTA lives on the Tillägg line only, and material planned under a job is already in
+  // that job's price (the agreed total is the jobs' sum), so only material outside any job is its own line.
+  const taskTotal = rows.filter(r => r.type === "task" && !r.isAta).reduce((s, r) => s + r.budget, 0);
+  const materialTotal = rows.filter(r => r.type === "material" && !r.isAta && !r.taskId).reduce((s, r) => s + r.budget, 0);
 
   return (
     <div className="space-y-5 sm:space-y-8">

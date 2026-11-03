@@ -54,7 +54,6 @@ export function useClientViewData(projectId: string): ClientViewData {
           .from("tasks")
           .select("id, title, status, assigned_to_stakeholder_id, stakeholder:profiles!tasks_assigned_to_stakeholder_id_fkey(name)")
           .eq("project_id", projectId)
-          .is("deleted_at", null)
           .in("status", ["in_progress", "to_do"])
           .order("created_at", { ascending: false })
           .limit(5),
