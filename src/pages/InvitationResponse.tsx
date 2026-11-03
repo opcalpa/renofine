@@ -8,6 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { cloneRfqForBuilder } from "@/lib/rfqClone";
 
+const WRONG_ACCOUNT = "wrong-account";
+
 interface PermissionsSnapshot {
   role_type?: string;
   /** v2: ISO timestamp the share auto-expires at, or null = permanent. */
@@ -170,7 +172,7 @@ const InvitationResponse = () => {
       const normalizeEmail = (email: string) =>
         email.toLowerCase().replace(/(\+[^@]*)@/, "@");
       if (normalizeEmail(profile.email) !== normalizeEmail(invitation.email)) {
-        throw new Error(`This invitation was sent to ${invitation.email}. Please log in with that email.`);
+        throw new Error(WRONG_ACCOUNT);
       }
 
       // Fetch contractor_role from invitation (requires auth, so done here)
@@ -353,9 +355,14 @@ const InvitationResponse = () => {
       }, 2000);
     } catch (err: unknown) {
       console.error("Error accepting invitation:", err);
+      // A sentence per case, never the database's English (nattprov 3 nov: Anna got "new row violates row-level security").
+      const inviterName = invitation.inviter?.name || invitation.inviter?.email || "";
       toast({
-        title: "Error",
-        description: err.message,
+        title: t("invitation.acceptFailedTitle", "Det gick inte att ansluta dig till projektet"),
+        description:
+          err instanceof Error && err.message === WRONG_ACCOUNT
+            ? t("invitation.wrongAccount", "Inbjudan skickades till {{email}}. Logga ut och logga in med den adressen.", { email: invitation.email })
+            : t("invitation.acceptFailed", "Försök igen om en stund. Fungerar det inte, hör av dig till {{name}} som bjöd in dig.", { name: inviterName }),
         variant: "destructive",
       });
     } finally {

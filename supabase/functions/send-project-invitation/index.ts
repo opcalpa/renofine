@@ -128,6 +128,50 @@ function buildCoOwnerEmail(
   return { subject, html };
 }
 
+// The customer's invitation, in Swedish and in plain words (nattprov 3 nov: it was English with "Role: client").
+function buildClientEmail(
+  invitation: Record<string, unknown>,
+  invitationUrl: string
+): { subject: string; html: string } {
+  const project = invitation.project as { id: string; name: string };
+  const inviter = invitation.inviter as { name: string; email: string; company_name?: string | null };
+  const person = inviter.name || inviter.email;
+  const firm = inviter.company_name || person;
+  const invitedName = (invitation.invited_name as string | null) || "";
+  const firstName = invitedName.includes("@") ? "" : invitedName.split(" ")[0];
+  const recipient = (invitation.invited_email || invitation.email) as string;
+
+  const subject = `${firm} har bjudit in dig till ${project.name}`;
+
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;color:#1a1a1a;max-width:560px;margin:0 auto;padding:20px;background:#fff}
+  .card{background:#f8faf8;border:1px solid #e5e7eb;border-radius:12px;padding:28px;margin:16px 0}
+  h1{font-size:20px;font-weight:600;margin:0 0 16px}
+  p{font-size:15px;color:#374151;margin:0 0 12px}
+  .btn{display:inline-block;padding:14px 32px;background:#10b981;color:#fff!important;text-decoration:none;border-radius:8px;font-weight:600;font-size:15px;margin:12px 0 16px}
+  .small{color:#666;font-size:13px}
+  .link{color:#666;font-size:12px;word-break:break-all;margin:8px 0}
+  .footer{text-align:center;color:#999;font-size:12px;margin-top:28px;padding-top:16px;border-top:1px solid #e5e7eb}
+</style></head><body>
+<div class="card">
+  <h1>${escapeHtml(project.name)}</h1>
+  <p>Hej${firstName ? ` ${escapeHtml(firstName)}` : ""}!</p>
+  <p>${firm === person ? `<strong>${escapeHtml(person)}</strong>` : `<strong>${escapeHtml(person)}</strong> på ${escapeHtml(firm)}`} har bjudit in dig till ditt projekt. Där läser du offerten, följer bygget och svarar när något behöver ditt beslut.</p>
+  <a href="${invitationUrl}" class="btn">Öppna projektet</a>
+  <p class="small">Logga in eller skapa ett konto med ${escapeHtml(recipient)}, adressen det här mejlet kom till. Det är kostnadsfritt.</p>
+  <p class="link">${invitationUrl}</p>
+</div>
+<div class="footer">
+  <p>Inbjudan gäller i 7 dagar. Väntade du dig inte det här mejlet kan du strunta i det.</p>
+  <p>Renofine, renovering enklare.</p>
+</div>
+</body></html>`;
+
+  return { subject, html };
+}
+
 function buildStandardEmail(
   invitation: Record<string, unknown>,
   invitationUrl: string
@@ -284,7 +328,9 @@ serve(async (req) => {
         ? buildPlanningContributorEmail(invitation, invitationUrl)
         : roleType === "co_owner"
           ? buildCoOwnerEmail(invitation, invitationUrl)
-          : buildStandardEmail(invitation, invitationUrl);
+          : roleType === "client" || invitation.role === "client"
+            ? buildClientEmail(invitation, invitationUrl)
+            : buildStandardEmail(invitation, invitationUrl);
 
     const recipientEmail =
       invitation.invited_email || invitation.email;

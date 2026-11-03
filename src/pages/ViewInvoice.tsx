@@ -304,9 +304,16 @@ export default function ViewInvoice() {
       projectName,
       clientName,
       t,
-      onDraftFinalized: () => {
-        setInvoice({ ...invoice, status: "sent" });
-        toast.success(t("invoices.invoiceFinalizedOnPdf"));
+      onDraftDownloaded: () => {
+        toast(t("invoices.pdfDraftDownloaded", "PDF:en är nedladdad. Fakturan är fortfarande ett utkast."), {
+          duration: 10000,
+          action: {
+            label: t("invoices.markSentSelf", "Markera som skickad (jag mejlar själv)"),
+            onClick: async () => {
+              if (await updateInvoiceStatus(invoice.id, "sent")) setInvoice({ ...invoice, status: "sent" });
+            },
+          },
+        });
       },
     });
   };

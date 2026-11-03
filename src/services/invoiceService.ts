@@ -405,6 +405,8 @@ export async function shareInvoiceWithCustomer(
   customerEmail: string,
   customerName?: string
 ): Promise<boolean> {
+  // Stored in lower case: the invitation policies compare it to the profile address (nattprov 3 nov).
+  const email = customerEmail.trim().toLowerCase();
   const { data: invoice, error: iErr } = await supabase
     .from("invoices")
     .select("project_id, creator_id, status")
@@ -421,7 +423,7 @@ export async function shareInvoiceWithCustomer(
     .from("project_invitations")
     .select("id, token, status")
     .eq("project_id", invoice.project_id)
-    .eq("email", customerEmail)
+    .eq("email", email)
     .eq("related_invoice_id", invoiceId)
     .maybeSingle();
 
@@ -457,7 +459,7 @@ export async function shareInvoiceWithCustomer(
       .insert({
         project_id: invoice.project_id,
         invited_by_user_id: invoice.creator_id,
-        email: customerEmail,
+        email,
         invited_name: customerName || customerEmail,
         role: "client",
         contractor_role: "other",

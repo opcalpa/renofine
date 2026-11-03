@@ -3788,7 +3788,9 @@
       "useAs": "Cantidad del plano:",
       "tile": "Azulejos",
       "tileTo": "Azulejos hasta {{height}} mm"
-    }
+    },
+    "pdfDraftDownloaded": "El PDF se ha descargado. El presupuesto sigue siendo un borrador.",
+    "markSentSelf": "Marcar como enviado (lo envío yo)"
   },
   "roles": {
     "acceptInvitation": "Aceptar",
@@ -5793,7 +5795,10 @@
       "addRooms": "Añadir habitaciones con dimensiones",
       "linkRooms": "Conectar tareas con habitaciones",
       "communicate": "Comentar y comunicarse"
-    }
+    },
+    "acceptFailedTitle": "No pudimos añadirte al proyecto",
+    "wrongAccount": "La invitación se envió a {{email}}. Cierra sesión e inicia sesión con esa dirección.",
+    "acceptFailed": "Inténtalo de nuevo en un momento. Si sigue sin funcionar, contacta con {{name}}, que te invitó."
   },
   "tasksTable": {
     "columns": "Columnas",
@@ -6256,7 +6261,9 @@
     "editInvoice": "Editar factura",
     "ataMode": "ÄTA — fuera del presupuesto original",
     "untitled": "Sin título",
-    "atLeastOneItem": "Añada al menos un elemento"
+    "atLeastOneItem": "Añada al menos un elemento",
+    "pdfDraftDownloaded": "El PDF se ha descargado. La factura sigue siendo un borrador.",
+    "markSentSelf": "Marcar como enviada (la envío yo)"
   },
   "wallElevation": {
     "title": "Vista de elevación de pared",
@@ -9338,5 +9345,13 @@
     "raise": "Mostrar todo el panel",
     "lower": "Mostrar más del plano",
     "closeNotice": "Cerrar, no volverá a aparecer"
+  },
+  "projectUnavailable": {
+    "quoteTitle": "Este presupuesto no se puede abrir aquí",
+    "quoteBodySignedIn": "No se ha enviado a la cuenta con la que has iniciado sesión, o aún no se ha enviado. Pide a la empresa que lo envíe a tu correo, o inicia sesión con la dirección a la que llegó el correo.",
+    "quoteBodyGuest": "Inicia sesión con la dirección a la que llegó el correo y se abrirá el presupuesto.",
+    "invoiceTitle": "Esta factura no se puede abrir aquí",
+    "invoiceBodySignedIn": "No se ha enviado a la cuenta con la que has iniciado sesión, o aún no se ha enviado. Pide a la empresa que la envíe a tu correo, o inicia sesión con la dirección a la que llegó el correo.",
+    "invoiceBodyGuest": "Inicia sesión con la dirección a la que llegó el correo y se abrirá la factura."
   }
 }

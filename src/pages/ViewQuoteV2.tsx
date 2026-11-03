@@ -35,6 +35,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { ProjectUnavailable } from "@/components/project/ProjectUnavailable";
 import { explainNeedsAccount } from "@/lib/needsAccount";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
@@ -448,9 +449,16 @@ export default function ViewQuoteV2() {
       clientName,
       t,
       rotCapacity: rotCapacityForProject,
-      onDraftFinalized: () => {
-        setQuote({ ...quote, status: "sent" });
-        toast.success(t("quotes.quoteFinalizedOnPdf"));
+      onDraftDownloaded: () => {
+        toast(t("quotes.pdfDraftDownloaded", "PDF:en är nedladdad. Offerten är fortfarande ett utkast."), {
+          duration: 10000,
+          action: {
+            label: t("quotes.markSentSelf", "Markera som skickad (jag mejlar själv)"),
+            onClick: async () => {
+              if (await updateQuoteStatus(quote.id, "sent")) setQuote({ ...quote, status: "sent" });
+            },
+          },
+        });
       },
     });
   };
@@ -484,8 +492,8 @@ export default function ViewQuoteV2() {
   }
   if (!quote) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">{t("common.notFound", "Quote not found")}</p>
+      <div className="min-h-screen">
+        <ProjectUnavailable signedIn={!!user} kind="quote" />
       </div>
     );
   }

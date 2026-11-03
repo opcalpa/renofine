@@ -19776,7 +19776,7 @@ bjuds in stoppas av versaler i adressen, och kommer hon in skickas hon till ett 
    `nattprov-inbjudan-versaler-stoppar-accept` (lower() i alla insert-vägar OCH i två RLS-policyer),
    `nattprov-kunden-fastnar-pa-senaste-offerten`, `nattprov-kunden-ser-utkast`, `nattprov-pdf-gor-offerten-skickad`,
    `nattprov-agarens-visning-blir-kundens`, `nattprov-offertlank-aterv-andsgrand`, `nattprov-accept-ra-databasfel`,
-   `nattprov-inbjudningsmejl-engelska`, `nattprov-mejlen-en-gemensam-mall` (P3, kan vänta). e2e: firma skickar offert → kund med versal i adressen accepterar → ser offerten.
+   `nattprov-inbjudningsmejl-engelska`, `nattprov-mejlen-en-gemensam-mall` (P3, kan vänta). e2e: firma skickar offert → kund med versal i adressen accepterar → ser offerten. **3 nov: jobb 1 byggt** (`e2e/customer-reaches-quote.spec.ts` grön); kvar: startsidans rad om väntande inbjudan, mejlet "ersätter förra".
 2. **Kundens behörighet** (P1, säkerhet): `nattprov-kunden-kan-skriva-offerter` (härlett ur RLS; bevis kräver en
    provskrivning i rullad transaktion = Carls ok), `nattprov-kunden-far-firmans-arbetsdialog` (tasks.internal_notes
    läsbar; pengarna i task_costs är BEVISAT spärrade), `nattprov-kundvyns-forhandsvy-ar-inte-kundens`,
@@ -19804,7 +19804,7 @@ både den och `material_markup_percent` (tasks-SELECT, ingen kolumngrind) och se
 
 ---
 id: nattprov-dela-offert-kolumn-saknas
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, offert, proffs]
 created: 2026-11-03
@@ -19831,9 +19831,11 @@ felraden säger ändå inte vad man ska göra. Det som skulle ändra mig: en lyc
 sätter den redan på delningen, `InvitationResponse.tsx:254`), spara mejlen med gemener (se kort 2), och en e2e som
 delar en offert.
 
+**KLART 3 nov (jobb 1):** migration `20261103120000_customer_reaches_the_quote.sql` (i prod) lägger till `project_invitations.customer_view_access`, så offert, ÄTA, faktura och Team-pennan sparar igen utan kodändring i fyra vägar. e2e `e2e/customer-reaches-quote.spec.ts` delar OFF-2026-001 från sidan ("Dela igen") och ser "Offert delad med kund!" (grön 3 nov).
+
 ---
 id: nattprov-inbjudan-versaler-stoppar-accept
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, inbjudan, rls]
 created: 2026-11-03
@@ -19863,6 +19865,8 @@ inte ser) eller en lyckad accept med versaler i historiken.
 
 **Fix:** spara `email`/`invited_email` med gemener i alla inbjudningsvägar och jämför `lower()` i båda policyerna (en
 migration), plus en unit på normaliseringen.
+
+**KLART 3 nov (jobb 1):** migration `20261103120000_customer_reaches_the_quote.sql` (i prod): `sync_invitation_email` sparar `email`/`invited_email` med gemener och utan mellanslag i alla vägar (även wizarden), befintliga rader normaliserade, och de tre policyerna (svara, se egna, skapa delning) jämför `lower()`. quoteService/invoiceService letar dubbletter på gemener. Prov: insert med " Carl.Palmquist+ClientNOV3@… " sparas gement; e2e accepterar en inbjudan skriven "Carl.palmquist+clientNov3@…".
 
 ---
 id: nattprov-offertforfragan-ger-ingen-atkomst
@@ -20352,7 +20356,7 @@ snickeri kök 26-27. (2) Var länkens ordning fel? Nej, `assigned_task_ids` stå
 
 ---
 id: nattprov-offertlank-aterv-andsgrand
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, offert, kund, i18n]
 created: 2026-11-03
@@ -20380,6 +20384,8 @@ som kommer åt en offert via `client_id`.
 **Fix:** egen text för offerten ("Offerten är inte delad med dig än. Be <firma> skicka den till din e-post."), skicka
 utloggade till inloggning med redirect, och sluta dela `common.notFound` mellan offert och faktura.
 
+**KLART 3 nov (jobb 1):** offert- och fakturasidan visar samma ruta som projektlänkar (`ProjectUnavailable kind="quote|invoice"`): "Offerten går inte att öppna här" med vad man gör (inloggad: be firman skicka till din adress / logga in med annat konto; utloggad: Logga in, som går tillbaka till länken). `common.notFound` används inte längre där.
+
 ---
 id: nattprov-accept-ra-databasfel
 status: todo
@@ -20405,6 +20411,8 @@ inte sattes. Det som ändrar mig: att en översatt felrad redan finns för accep
 
 **Fix:** en svensk rad per fel ("Det gick inte att ansluta dig till projektet. Vi har sagt till Marek.") och en rad på
 startsidan "Du är inbjuden till <projekt>, öppna" medan en inbjudan till ens adress väntar.
+
+**Delvis 3 nov (jobb 1):** accept-felet är en svensk rad per fall: fel konto ("Inbjudan skickades till … Logga ut och logga in med den adressen."), annars "Försök igen om en stund. Fungerar det inte, hör av dig till <namn> som bjöd in dig." (ingen falsk "vi har sagt till"). **Kvar:** raden på startsidan "Du är inbjuden till <projekt>, öppna" medan en inbjudan väntar.
 
 ---
 id: nattprov-inbjudningsmejl-engelska
@@ -20436,6 +20444,8 @@ följer du bygget och läser offerten.") utan rollnamn.
 ersätter den förra"). Firmanamnet står bara i avsändaren ("Marek Bygg & Plattsättning AB via Renofine"), aldrig i texten;
 texten säger "Marek Lewandowski ... their renovation project", som om projektet vore Mareks och inte Annas.
 
+**Delvis 3 nov (jobb 1):** kundinbjudan har en egen svensk mall (`buildClientEmail`): ämne "<firma> har bjudit in dig till <projekt>", "Hej Anna!", "<person> på <firma> har bjudit in dig till ditt projekt. Där läser du offerten, följer bygget och svarar när något behöver ditt beslut.", knappen "Öppna projektet" och vilken adress man loggar in med. Provmejl till +invitesvnov3 (Gmail-tråd 1a1a0d70a29ff793). **Kvar:** en ny inbjudan som ersätter den förra säger det; mallen på mottagarens språk; övriga roller (hantverkare m.fl.) har fortfarande den engelska standardmallen.
+
 ---
 id: nattprov-klart-foto-utan-angra
 status: todo
@@ -20462,7 +20472,7 @@ och systemraden försvinner.
 
 ---
 id: nattprov-pdf-gor-offerten-skickad
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, offert, faktura, proffs, fortroende]
 created: 2026-11-03
@@ -20491,6 +20501,8 @@ maj) "Auto-finalize". Men det gör en förhandstitt till ett utskick och låser 
 PDF = skickad; då ska knappen heta så och fråga först.
 
 **Fix:** PDF-knappen laddar bara ner; "Markera som skickad (jag mejlar själv)" blir ett eget val efter nedladdningen.
+
+**KLART 3 nov (jobb 1):** PDF-knappen laddar bara ner (quotePdfService, invoicePdfService). På ett utkast visas "PDF:en är nedladdad. Offerten är fortfarande ett utkast." med valet "Markera som skickad (jag mejlar själv)" i 10 s (ViewQuote/ViewQuoteV2/ViewInvoice/ViewInvoiceV2). Inte prövat i webbläsare.
 
 ---
 id: nattprov-agarens-visning-blir-kundens
@@ -20885,7 +20897,7 @@ inte äger nekas både direkt och via funktionen.
 
 ---
 id: nattprov-kunden-fastnar-pa-senaste-offerten
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, kundvy, offert, ata]
 created: 2026-11-03
@@ -20926,9 +20938,11 @@ Det som ändrar mig: om kundens ingång medvetet ska vara "bara offerten tills a
 ingen omdirigering alls, utan "Att godkänna" överst i kundens Översikt/rapport (modulreglerna: väntar på dig överst).
 e2e: kundkonto, projekt med skickad offert + ÄTA-utkast, öppna projektet, landa i projektet eller på den skickade offerten.
 
+**KLART 3 nov (jobb 1), minsta varianten:** `leadQuoteId` = senaste `status = sent`, `is_ata = false` (`ProjectDetail.tsx`); ingen sådan, ingen omdirigering. e2e: kunden öppnar projektet och landar på OFF-2026-001, inte ÄTA-utkastet. Kvar som eget beslut: "Att godkänna" i Översikt i stället för omdirigering.
+
 ---
 id: nattprov-kunden-ser-utkast
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, rls, kundvy, offert, faktura, ata]
 created: 2026-11-03
@@ -20958,6 +20972,8 @@ Det som ändrar mig: ett beslut att kunden ska kunna följa ett utkast "på väg
 **Fix:** i båda SELECT-policyerna: `AND (NOT user_is_client_on_project(project_id) OR status <> 'draft')`; på
 ViewQuoteV2/ViewInvoiceV2 visa "Det här dokumentet är inte skickat än" för icke-ägare på ett utkast. Görs ihop med
 `nattprov-kunden-kan-skriva-offerter` (samma policyfil).
+
+**KLART 3 nov (jobb 1):** migration `20261103120000_customer_reaches_the_quote.sql` (i prod): utkast döljs för kunddelningar i `quotes`/`invoices` SELECT (även `client_id`-vägen). Offert- och fakturarader följer nu sitt dokuments synlighet (`quote_id IN (SELECT id FROM quotes)`), vilket också stänger att varje projektmedlem, även hantverkare, kunde läsa offert- och fakturarader. Prov som Anna: 0 utkast, 1 skickad, 5 offertrader, 0 fakturor; som Marek allt. e2e: utkastets länk ger "Offerten går inte att öppna här".
 
 ---
 id: nattprov-faktura-utan-betalsatt

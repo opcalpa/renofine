@@ -293,6 +293,8 @@ export async function shareQuoteWithCustomer(
   customerEmail: string,
   customerName?: string
 ): Promise<boolean> {
+  // Stored in lower case: the invitation policies compare it to the profile address (nattprov 3 nov).
+  const email = customerEmail.trim().toLowerCase();
   // 1. Fetch the quote
   const { data: quote, error: qErr } = await supabase
     .from("quotes")
@@ -310,7 +312,7 @@ export async function shareQuoteWithCustomer(
     .from("project_invitations")
     .select("id, token, status")
     .eq("project_id", quote.project_id)
-    .eq("email", customerEmail)
+    .eq("email", email)
     .eq("related_quote_id", quoteId)
     .maybeSingle();
 
@@ -346,7 +348,7 @@ export async function shareQuoteWithCustomer(
       .insert({
         project_id: quote.project_id,
         invited_by_user_id: quote.creator_id,
-        email: customerEmail,
+        email,
         invited_name: customerName || customerEmail,
         role: "client",
         contractor_role: "other",

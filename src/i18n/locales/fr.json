@@ -3788,7 +3788,9 @@
       "useAs": "Quantité depuis le plan :",
       "tile": "Carrelage",
       "tileTo": "Carrelage jusqu’à {{height}} mm"
-    }
+    },
+    "pdfDraftDownloaded": "Le PDF est téléchargé. Le devis est toujours un brouillon.",
+    "markSentSelf": "Marquer comme envoyé (je l'envoie moi-même)"
   },
   "roles": {
     "acceptInvitation": "Accepter",
@@ -5793,7 +5795,10 @@
       "addRooms": "Ajouter des pièces avec leurs dimensions",
       "linkRooms": "Relier des tâches à des pièces",
       "communicate": "Commenter et communiquer"
-    }
+    },
+    "acceptFailedTitle": "Impossible de vous ajouter au projet",
+    "wrongAccount": "L'invitation a été envoyée à {{email}}. Déconnectez-vous et reconnectez-vous avec cette adresse.",
+    "acceptFailed": "Réessayez dans un instant. Si cela ne marche toujours pas, contactez {{name}}, qui vous a invité."
   },
   "tasksTable": {
     "columns": "Colonnes",
@@ -6256,7 +6261,9 @@
     "editInvoice": "Modifier la facture",
     "ataMode": "ÄTA — hors devis initial",
     "untitled": "Sans titre",
-    "atLeastOneItem": "Ajoutez au moins un élément"
+    "atLeastOneItem": "Ajoutez au moins un élément",
+    "pdfDraftDownloaded": "Le PDF est téléchargé. La facture est toujours un brouillon.",
+    "markSentSelf": "Marquer comme envoyée (je l'envoie moi-même)"
   },
   "wallElevation": {
     "title": "Vue en élévation du mur",
@@ -9338,5 +9345,13 @@
     "raise": "Afficher tout le panneau",
     "lower": "Afficher plus du plan",
     "closeNotice": "Fermer, ne s’affichera plus"
+  },
+  "projectUnavailable": {
+    "quoteTitle": "Ce devis ne peut pas être ouvert ici",
+    "quoteBodySignedIn": "Il n'a pas été envoyé au compte avec lequel vous êtes connecté, ou pas encore envoyé. Demandez à l'entreprise de l'envoyer à votre adresse e-mail, ou connectez-vous avec l'adresse qui a reçu l'e-mail.",
+    "quoteBodyGuest": "Connectez-vous avec l'adresse qui a reçu l'e-mail et le devis s'ouvre.",
+    "invoiceTitle": "Cette facture ne peut pas être ouverte ici",
+    "invoiceBodySignedIn": "Elle n'a pas été envoyée au compte avec lequel vous êtes connecté, ou pas encore envoyée. Demandez à l'entreprise de l'envoyer à votre adresse e-mail, ou connectez-vous avec l'adresse qui a reçu l'e-mail.",
+    "invoiceBodyGuest": "Connectez-vous avec l'adresse qui a reçu l'e-mail et la facture s'ouvre."
   }
 }

@@ -3788,7 +3788,9 @@
       "useAs": "Menge aus der Zeichnung:",
       "tile": "Fliesen",
       "tileTo": "Fliesen bis {{height}} mm"
-    }
+    },
+    "pdfDraftDownloaded": "Das PDF ist heruntergeladen. Das Angebot ist noch ein Entwurf.",
+    "markSentSelf": "Als gesendet markieren (ich maile es selbst)"
   },
   "roles": {
     "acceptInvitation": "Akzeptieren",
@@ -5793,7 +5795,10 @@
       "addRooms": "Räume mit Maßen hinzufügen",
       "linkRooms": "Aufgaben mit Räumen verknüpfen",
       "communicate": "Kommentieren und kommunizieren"
-    }
+    },
+    "acceptFailedTitle": "Wir konnten dich nicht zum Projekt hinzufügen",
+    "wrongAccount": "Die Einladung ging an {{email}}. Melde dich ab und mit dieser Adresse wieder an.",
+    "acceptFailed": "Versuch es gleich noch einmal. Klappt es nicht, wende dich an {{name}}, der dich eingeladen hat."
   },
   "tasksTable": {
     "columns": "Spalten",
@@ -6256,7 +6261,9 @@
     "editInvoice": "Rechnung bearbeiten",
     "ataMode": "ÄTA — außerhalb des ursprünglichen Angebots",
     "untitled": "Unbenannt",
-    "atLeastOneItem": "Fügen Sie mindestens eine Position hinzu"
+    "atLeastOneItem": "Fügen Sie mindestens eine Position hinzu",
+    "pdfDraftDownloaded": "Das PDF ist heruntergeladen. Die Rechnung ist noch ein Entwurf.",
+    "markSentSelf": "Als gesendet markieren (ich maile es selbst)"
   },
   "wallElevation": {
     "title": "Wandansicht",
@@ -9338,5 +9345,13 @@
     "raise": "Ganzes Panel zeigen",
     "lower": "Mehr von der Zeichnung zeigen",
     "closeNotice": "Schließen, erscheint nicht wieder"
+  },
+  "projectUnavailable": {
+    "quoteTitle": "Das Angebot lässt sich hier nicht öffnen",
+    "quoteBodySignedIn": "Es wurde nicht an das Konto gesendet, mit dem du angemeldet bist, oder noch gar nicht. Bitte die Firma, es an deine E-Mail-Adresse zu senden, oder melde dich mit der Adresse an, an die die E-Mail ging.",
+    "quoteBodyGuest": "Melde dich mit der Adresse an, an die die E-Mail ging, dann öffnet sich das Angebot.",
+    "invoiceTitle": "Die Rechnung lässt sich hier nicht öffnen",
+    "invoiceBodySignedIn": "Sie wurde nicht an das Konto gesendet, mit dem du angemeldet bist, oder noch gar nicht. Bitte die Firma, sie an deine E-Mail-Adresse zu senden, oder melde dich mit der Adresse an, an die die E-Mail ging.",
+    "invoiceBodyGuest": "Melde dich mit der Adresse an, an die die E-Mail ging, dann öffnet sich die Rechnung."
   }
 }

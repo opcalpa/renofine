@@ -446,9 +446,16 @@ export default function ViewQuote() {
       projectName,
       clientName,
       t,
-      onDraftFinalized: () => {
-        setQuote({ ...quote, status: "sent" });
-        toast.success(t("quotes.quoteFinalizedOnPdf"));
+      onDraftDownloaded: () => {
+        toast(t("quotes.pdfDraftDownloaded", "PDF:en är nedladdad. Offerten är fortfarande ett utkast."), {
+          duration: 10000,
+          action: {
+            label: t("quotes.markSentSelf", "Markera som skickad (jag mejlar själv)"),
+            onClick: async () => {
+              if (await updateQuoteStatus(quote.id, "sent")) setQuote({ ...quote, status: "sent" });
+            },
+          },
+        });
       },
     });
   };

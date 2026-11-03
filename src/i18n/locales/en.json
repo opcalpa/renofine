@@ -20,7 +20,13 @@
     "bodyGuest": "It isn't in this browser. If the link was sent to your email, sign in with that address and the project opens.",
     "toProjects": "To my projects",
     "signIn": "Sign in",
-    "otherAccount": "Sign in with another account"
+    "otherAccount": "Sign in with another account",
+    "quoteTitle": "This quote can't be opened here",
+    "quoteBodySignedIn": "It hasn't been sent to the account you're signed in with, or hasn't been sent yet. Ask the company to send it to your email address, or sign in with the address the email came to.",
+    "quoteBodyGuest": "Sign in with the address the email came to and the quote opens.",
+    "invoiceTitle": "This invoice can't be opened here",
+    "invoiceBodySignedIn": "It hasn't been sent to the account you're signed in with, or hasn't been sent yet. Ask the company to send it to your email address, or sign in with the address the email came to.",
+    "invoiceBodyGuest": "Sign in with the address the email came to and the invoice opens."
   },
   "contextMenu": {
     "roundCorner": "Round the corner: a bend instead of a sharp corner",
@@ -1098,7 +1104,10 @@
       "addRooms": "Add rooms with dimensions",
       "linkRooms": "Connect tasks to rooms",
       "communicate": "Comment and communicate"
-    }
+    },
+    "acceptFailedTitle": "We couldn't add you to the project",
+    "wrongAccount": "The invitation was sent to {{email}}. Sign out and sign in with that address.",
+    "acceptFailed": "Try again in a moment. If it still doesn't work, get in touch with {{name}}, who invited you."
   },
   "projectDetail": {
     "overview": "Overview",
@@ -6195,7 +6204,9 @@
       "rowsAdded_other": "{{count}} rows from the drawing",
       "tile": "Tiles",
       "tileTo": "Tiles to {{height}} mm"
-    }
+    },
+    "pdfDraftDownloaded": "The PDF is downloaded. The quote is still a draft.",
+    "markSentSelf": "Mark as sent (I'll email it myself)"
   },
   "invoices": {
     "title": "Invoices",
@@ -6295,7 +6306,9 @@
     "editInvoice": "Edit invoice",
     "ataMode": "ÄTA — outside the original quote",
     "untitled": "Untitled",
-    "atLeastOneItem": "Add at least one item"
+    "atLeastOneItem": "Add at least one item",
+    "pdfDraftDownloaded": "The PDF is downloaded. The invoice is still a draft.",
+    "markSentSelf": "Mark as sent (I'll email it myself)"
   },
   "welcome": {
     "chooseLanguage": "Choose your language",
@@ -7534,6 +7547,11 @@
         "title": "Files",
         "body": "All project documents are collected here — quotes, invoices, drawings, photos, and more.\n\nEverything organized and accessible in one place.",
         "tip": ""
+      },
+      "ownSheet": {
+        "title": "Your own sheet",
+        "body": "This sheet is yours. Draw your first room with the room tool: click Room in the bar on the left and drag the room out, or type its width and depth.\n\nThe drawing is kept in this browser. Press Save my drawing to get a link by e-mail.",
+        "tip": "Tip: type the measures while you drag, for example 2400, Tab, 1800 and Enter, and the inside of the room is exactly that size."
       }
     },
     "contractor": {
@@ -7576,6 +7594,11 @@
         "title": "Team Management",
         "body": "Invite subcontractors, clients, and team members to your project.\n\nControl exactly what each person can see and do with granular permissions.",
         "tip": "Tip: Use the role presets to quickly set appropriate access levels for clients vs. team members."
+      },
+      "ownSheet": {
+        "title": "Your own sheet",
+        "body": "This sheet is yours. Draw your first room with the room tool: click Room in the bar on the left and drag the room out, or type its width and depth.\n\nThe drawing is kept in this browser. Press Save my drawing to get a link by e-mail.",
+        "tip": "Tip: type the measures while you drag, for example 2400, Tab, 1800 and Enter, and the inside of the room is exactly that size."
       }
     },
     "phone": {
@@ -7583,6 +7606,11 @@
         "title": "The drawing",
         "body": "The whole plan with rooms, measurements and doors.\n\nTap a room or a door to see its details: area, floor and quantities.",
         "tip": "On a phone you look at the drawing. You change it on a computer."
+      },
+      "ownSheet": {
+        "title": "Your drawing",
+        "body": "Here you look at your drawing: tap a room to see its area and quantities.",
+        "tip": "On a phone you look at the drawing. You draw on a computer."
       }
     }
   },

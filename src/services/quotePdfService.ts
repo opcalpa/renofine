@@ -4,7 +4,6 @@
  * the main bundle small) and renders header → body → footer with sidebreak handling.
  */
 
-import { updateQuoteStatus } from "./quoteService";
 import { documentVat, vatLabel } from "@/lib/vat";
 import { capRot, DEFAULT_ROT_CAPACITY, type RotCapacity } from "@/lib/rot";
 import { pdfNumber } from '@/lib/appLocale';
@@ -53,7 +52,7 @@ export interface DownloadQuotePdfParams {
   clientName: string | null;
   t: (key: string, fallbackOrParams?: unknown, params?: unknown) => string;
   /** Called after the PDF saves with the new status if a draft was finalized. */
-  onDraftFinalized?: () => void;
+  onDraftDownloaded?: () => void;
   /** Projektets ROT-utrymme. Utelämnad = en person på årets tak — hellre för
    *  lågt avdrag än ett slutpris kunden inte kan få. */
   rotCapacity?: RotCapacity;
@@ -66,7 +65,7 @@ export async function downloadQuotePdf({
   projectName,
   clientName,
   t,
-  onDraftFinalized,
+  onDraftDownloaded,
   rotCapacity = DEFAULT_ROT_CAPACITY,
 }: DownloadQuotePdfParams): Promise<void> {
   const { default: jsPDF } = await import("jspdf");
@@ -261,9 +260,6 @@ export async function downloadQuotePdf({
   drawFooter();
   doc.save(`${quote.title.replace(/[^a-zåäö0-9]/gi, "_")}.pdf`);
 
-  // Auto-finalize draft → sent on PDF download
-  if (quote.status === "draft") {
-    const result = await updateQuoteStatus(quote.id, "sent");
-    if (result) onDraftFinalized?.();
-  }
+  // Downloading is not sending (nattprov 3 nov: the PDF button made a preview "Skickad" and locked the project).
+  if (quote.status === "draft") onDraftDownloaded?.();
 }

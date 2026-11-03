@@ -33,6 +33,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuthSession } from "@/hooks/useAuthSession";
+import { ProjectUnavailable } from "@/components/project/ProjectUnavailable";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/button";
 import {
@@ -311,9 +312,16 @@ export default function ViewInvoiceV2() {
       clientName,
       t,
       rotCapacity: rotCapacityForProject,
-      onDraftFinalized: () => {
-        setInvoice({ ...invoice, status: "sent" });
-        toast.success(t("invoices.invoiceFinalizedOnPdf"));
+      onDraftDownloaded: () => {
+        toast(t("invoices.pdfDraftDownloaded", "PDF:en är nedladdad. Fakturan är fortfarande ett utkast."), {
+          duration: 10000,
+          action: {
+            label: t("invoices.markSentSelf", "Markera som skickad (jag mejlar själv)"),
+            onClick: async () => {
+              if (await updateInvoiceStatus(invoice.id, "sent")) setInvoice({ ...invoice, status: "sent" });
+            },
+          },
+        });
       },
     });
   };
@@ -332,8 +340,8 @@ export default function ViewInvoiceV2() {
   }
   if (!invoice) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-muted-foreground">{t("common.notFound", "Invoice not found")}</p>
+      <div className="min-h-screen">
+        <ProjectUnavailable signedIn={!!user} kind="invoice" />
       </div>
     );
   }

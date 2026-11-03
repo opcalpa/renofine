@@ -5,7 +5,6 @@
  * details (bankgiro / account / OCR), and the BETALD watermark.
  */
 
-import { updateInvoiceStatus } from "./invoiceService";
 import { documentVat, vatLabel } from "@/lib/vat";
 import { capRot, DEFAULT_ROT_CAPACITY, type RotCapacity } from "@/lib/rot";
 import { pdfNumber } from '@/lib/appLocale';
@@ -62,7 +61,7 @@ export interface DownloadInvoicePdfParams {
   clientName: string | null;
   t: (key: string, fallbackOrParams?: unknown, params?: unknown) => string;
   /** Called after the PDF saves with the new status if a draft was finalized. */
-  onDraftFinalized?: () => void;
+  onDraftDownloaded?: () => void;
   /** Projektets ROT-utrymme. Utelämnad = en person på årets tak — hellre för
    *  lågt avdrag än ett slutpris kunden inte kan få. */
   rotCapacity?: RotCapacity;
@@ -75,7 +74,7 @@ export async function downloadInvoicePdf({
   projectName,
   clientName,
   t,
-  onDraftFinalized,
+  onDraftDownloaded,
   rotCapacity = DEFAULT_ROT_CAPACITY,
 }: DownloadInvoicePdfParams): Promise<void> {
   const { default: jsPDF } = await import("jspdf");
@@ -344,9 +343,6 @@ export async function downloadInvoicePdf({
   drawFooter();
   doc.save(`${(invoice.invoice_number || invoice.title).replace(/[^a-zåäö0-9]/gi, "_")}.pdf`);
 
-  // Auto-finalize draft → sent on PDF download (same pattern as quotes)
-  if (invoice.status === "draft") {
-    const result = await updateInvoiceStatus(invoice.id, "sent");
-    if (result) onDraftFinalized?.();
-  }
+  // Downloading is not sending (nattprov 3 nov: the PDF button made a preview "Skickad" and locked the project).
+  if (invoice.status === "draft") onDraftDownloaded?.();
 }

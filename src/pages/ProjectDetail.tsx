@@ -722,13 +722,16 @@ const ProjectDetail = () => {
         refreshDemoProjectDates(profileData.id);
       }
 
-      // For projects in quote phase, fetch the associated quote
+      // For projects in quote phase, the client lands on the main quote the firm sent: never a draft or an ÄTA
+      // (nattprov 3 nov: the newest row was an ÄTA draft without an answer button). None sent, no redirect.
       const quotePhases = ["planning", "quote_created", "quote_sent"];
       if (quotePhases.includes(projectData?.status)) {
         const { data: quoteData } = await supabase
           .from("quotes")
           .select("id")
           .eq("project_id", projectId)
+          .eq("status", "sent")
+          .eq("is_ata", false)
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
