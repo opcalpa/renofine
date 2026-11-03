@@ -13,13 +13,13 @@ import { pointInPolygon } from "./utils/roomItemLink";
 import type { FloorMapShape } from "./types";
 
 type ViewMode = "floor" | "elevation" | "3d";
-type WallTarget = { roomShapeId: string; wallId?: string };
+export type WallTarget = { roomShapeId: string; wallId?: string };
 
 /**
  * The room's wall with the most things standing in the room (the kitchen run,
  * not an empty wall), or undefined so the wall view starts on its first wall.
  */
-const busiestWall = (room: FloorMapShape, shapes: FloorMapShape[]): string | undefined => {
+export const busiestWall = (room: FloorMapShape, shapes: FloorMapShape[]): string | undefined => {
   const points = (room.coordinates as { points?: { x: number; y: number }[] }).points;
   if (!points?.length) return undefined;
   const walls: Map<string, FloorMapShape> = new Map(shapes.filter((s) => s.type === "wall").map((w) => [w.id, w]));
@@ -47,7 +47,7 @@ const busiestWall = (room: FloorMapShape, shapes: FloorMapShape[]): string | und
  * What "Vägg" opens: the selected room (its busiest wall, else its first), the selected wall,
  * the wall a selected object hangs on or stands against, or the wall last shown. Null when there is nothing to point the view at.
  */
-const wallTarget = (remembered: WallTarget | null): WallTarget | null => {
+export const wallTarget = (remembered: WallTarget | null): WallTarget | null => {
   const { shapes, selectedShapeIds, currentPlanId } = useFloorMapStore.getState();
   const selected = shapes.filter((s) => selectedShapeIds.includes(s.id));
   const room = selected.find((s) => s.type === "room");

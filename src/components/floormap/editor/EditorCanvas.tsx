@@ -104,9 +104,15 @@ interface EditorCanvasProps {
   isDemo?: boolean;
   /** Bumped when room details change — re-merges room finishes onto shapes. */
   roomDataVersion?: number;
+  /**
+   * The drawing alone, as on the landing page's scene: no HUD, legend, versions
+   * or zoom cluster, and the plain wheel scrolls the page instead of the plan
+   * (pinch and ctrl/cmd + wheel still zoom), so a visitor never gets stuck in it.
+   */
+  bare?: boolean;
 }
 
-export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanvasProps) => {
+export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: EditorCanvasProps) => {
   useArrangeShortcuts(!isReadOnly);
   useVersionsLoader({ isDemo, isReadOnly });
   const { t, i18n } = useTranslation();
@@ -593,6 +599,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
 
   // Wheel: zoom to cursor (pinch/ctrl included), trackpad pan otherwise
   const handleWheel = useCallback((e: KonvaEventObject<WheelEvent>) => {
+    if (bare && !e.evt.ctrlKey && !e.evt.metaKey) return;
     e.evt.preventDefault();
     const store = useFloorMapStore.getState();
     const { zoom, panX, panY } = store.viewState;
@@ -606,7 +613,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
     } else {
       store.setViewState({ panX: panX - e.evt.deltaX, panY: panY - e.evt.deltaY });
     }
-  }, []);
+  }, [bare]);
 
   const viewerHandlers = useViewerGestures(stageRef, MIN_ZOOM, MAX_ZOOM);
   const pointerHandlers = isReadOnly
@@ -701,7 +708,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full touch-none bg-[color:var(--rf-board)]"
+      className={`relative w-full h-full bg-[color:var(--rf-board)] ${bare ? 'touch-pan-y' : 'touch-none'}`}
       data-testid="editor-v2-canvas"
       data-view-only={isReadOnly ? 'true' : undefined}
       onContextMenu={handleContextMenu}
@@ -726,16 +733,16 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion }: EditorCanv
           </p>
         </div>
       )}
-      <EmptyPlanInvite isReadOnly={isReadOnly} hidden={fileDragOver} />
+      {!bare && <EmptyPlanInvite isReadOnly={isReadOnly} hidden={fileDragOver} />}
       {!isReadOnly && <ClearPlanDialog />}
-      <EditorHud isReadOnly={isReadOnly} />
-      <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} showSnap={!isReadOnly} />
-      <InstructionCallouts size={size} />
-      <LegendDock canEdit={!isReadOnly} />
-      <VersionsPanel isReadOnly={isReadOnly} isDemo={isDemo} />
-      <ChangesBanner />
-      <KeyboardShortcutsDialog />
-      <PlanTakeoffDialog />
+      {!bare && <EditorHud isReadOnly={isReadOnly} />}
+      {!bare && <ZoomCluster containerSize={size} showSaveStatus={!isReadOnly && !isDemo} showSnap={!isReadOnly} />}
+      {!bare && <InstructionCallouts size={size} />}
+      {!bare && <LegendDock canEdit={!isReadOnly} />}
+      {!bare && <VersionsPanel isReadOnly={isReadOnly} isDemo={isDemo} />}
+      {!bare && <ChangesBanner />}
+      {!bare && <KeyboardShortcutsDialog />}
+      {!bare && <PlanTakeoffDialog />}
       {!isReadOnly && <FloatingSelectionToolbar />}
       {!isReadOnly && <WallLengthEditor />}
       {!isReadOnly && <CalibrationEditor />}

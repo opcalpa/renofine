@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 export const DEMO_PROJECT_PATH = "/projects/demo";
 
 export const changelog: ChangelogEntry[] = [
+  // ── 2026-11-03 ──
+  {
+    date: "2026-11-03",
+    title: "Startsidan visar appen, inte en bild av den",
+    description: "Överst på renofine.com ligger nu exempelprojektet Vasastan 3:a i appens egna vyer, låst så att inget ändras. Klicka på ett rum för att se dess detaljer, byt mellan Plan, Vägg och 3D, och bläddra mellan Rum, Budget, Inköp och Kundvy. Ett klick på ett rum i Rum visar det på ritningen. Rutan där man skrev in sin renovering är borta: knappen Prova med ditt hem leder rakt in. På telefonen visas ritningen som en bild som öppnar exemplet.",
+    tags: ["Startsida", "Nyhet"],
+  },
   // ── 2026-10-16 ──
   {
     date: "2026-10-16",

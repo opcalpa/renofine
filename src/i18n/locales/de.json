@@ -180,6 +180,34 @@
       "security": "Sicherheit"
     }
   },
+  "landingV3": {
+    "hero": {
+      "h1": "Die ganze Renovierung auf einem Blatt.",
+      "body": "Zeichne dein Zuhause oder lade den Grundriss aus dem Inserat hoch. Räume, Arbeiten, Budget und Angebot mit Steuerabzug ergeben sich von selbst.",
+      "cta": "Mit deinem Zuhause ausprobieren",
+      "openDemo": "Das Beispiel in der App öffnen",
+      "fine": "Kein Konto zum Start. Kostenlos, solange wir bauen."
+    },
+    "stage": {
+      "title": "Das Beispiel Vasastan 3:a in Renofine: Zeichnung, Räume, Budget, Einkäufe und Kundenansicht",
+      "caption": "Das ist die App, kein Bild. Klicke auf einen Raum oder wechsle zu Wand und 3D.",
+      "captionMobile": "Die Zeichnung im Beispiel. Tippe, um sie in der App zu öffnen.",
+      "imageAlt": "Grundriss von Vasastan 3:a mit Küche, Bad, Flur, Wohnzimmer und Schlafzimmer"
+    }
+  },
+  "landingStage": {
+    "projectName": "Vasastan 3:a",
+    "tabsLabel": "Teile des Projekts",
+    "viewsLabel": "Zeichnung zeigen als",
+    "view3d": "3D",
+    "tabs": {
+      "drawing": "Zeichnung",
+      "rooms": "Räume",
+      "budget": "Budget",
+      "purchases": "Einkauf",
+      "customer": "Kundenansicht"
+    }
+  },
   "access": {
     "noAccess": "Kein Zugriff",
     "noAccessDescription": "Sie haben keinen Zugriff auf diesen Bereich."

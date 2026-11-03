@@ -1,0 +1,142 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { analytics } from "@/lib/analytics";
+
+interface StageHeroProps {
+  /** Into the app as a guest: who you are, then the new-project card. */
+  onCta: () => void;
+  /** The demo project, opened in the app. */
+  onDemo: () => void;
+}
+
+const DESKTOP = "(min-width: 768px)";
+
+/**
+ * The hero is the product: a headline, one line, one button, and the demo project
+ * in the app's own views (Ritning with Plan, Vägg and 3D, Rum, Budget, Inköp,
+ * Kundvy), locked, in a frame. Nothing to type first.
+ *
+ * The scene is /embed/stage in an iframe, so the planner's code never loads on
+ * "/" itself. A phone gets a picture of the real drawing that opens the demo:
+ * the phone looks at drawings, the computer makes them.
+ */
+export function StageHero({ onCta, onDemo }: StageHeroProps) {
+  const { t } = useTranslation();
+  const [desktop, setDesktop] = useState(() => window.matchMedia(DESKTOP).matches);
+  const [stageReady, setStageReady] = useState(false);
+  const reported = useRef(new Set<string>());
+
+  useEffect(() => {
+    const mql = window.matchMedia(DESKTOP);
+    const onChange = () => setDesktop(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  // What visitors touch in the scene, once per kind per visit: do they try it before "Prova"?
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return;
+      const data = e.data as { source?: string; what?: string } | null;
+      if (data?.source !== "renofine-stage" || !data.what || reported.current.has(data.what)) return;
+      reported.current.add(data.what);
+      analytics.capture("landing_stage_interact", { what: data.what });
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  const exampleLink = (
+    <button
+      type="button"
+      onClick={onDemo}
+      data-testid="landing-open-demo"
+      className="cursor-pointer border-none bg-transparent underline underline-offset-4 hover:text-[color:var(--lp-fg)]"
+      style={{ padding: "8px 0", color: "var(--lp-fg-muted)", fontSize: 16, minHeight: 44 }}
+    >
+      {t("landingV3.hero.openDemo", "Öppna exemplet i appen")}
+    </button>
+  );
+
+  return (
+    <section className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-10 md:px-12 md:pb-24 md:pt-20">
+      <div className="flex max-w-[820px] flex-col gap-5 md:gap-7">
+        <h1
+          className="m-0 text-[44px] leading-[1] md:text-[84px] md:leading-[0.98]"
+          style={{
+            fontFamily: '"Fraunces", ui-serif, Georgia, serif',
+            fontWeight: 500,
+            letterSpacing: "-0.025em",
+            fontVariationSettings: '"opsz" 144',
+            color: "var(--lp-fg)",
+          }}
+        >
+          {t("landingV3.hero.h1", "Hela renoveringen på ett blad.")}
+        </h1>
+        <p className="m-0 max-w-[560px] text-[17px] leading-[1.45] md:text-[21px]" style={{ color: "var(--lp-fg-muted)" }}>
+          {t(
+            "landingV3.hero.body",
+            "Rita hemmet, eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva."
+          )}
+        </p>
+        <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-6">
+          <button
+            type="button"
+            onClick={onCta}
+            data-testid="landing-hero-cta"
+            className="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full border-none px-7 text-base font-medium transition-colors hover:opacity-90 md:h-[50px]"
+            style={{ background: "var(--lp-primary)", color: "var(--lp-primary-fg)" }}
+          >
+            {t("landingV3.hero.cta", "Prova med ditt hem")}
+          </button>
+          {exampleLink}
+        </div>
+        <p className="m-0 text-center text-[13px] md:text-left" style={{ color: "var(--lp-fg-muted)" }}>
+          {t("landingV3.hero.fine", "Inget konto för att börja. Kostnadsfritt så länge vi bygger.")}
+        </p>
+      </div>
+
+      {desktop ? (
+        <figure className="m-0 mt-14">
+          <div
+            className="relative h-[680px] overflow-hidden rounded-xl border"
+            style={{ borderColor: "var(--lp-hairline)", background: "#ece9e2" }}
+          >
+            <iframe
+              src="/embed/stage"
+              title={t("landingV3.stage.title", "Exemplet Vasastan 3:a i Renofine: ritningen, rummen, budgeten, inköpen och kundvyn")}
+              onLoad={() => setStageReady(true)}
+              className="absolute inset-0 h-full w-full border-0 transition-opacity duration-300"
+              style={{ opacity: stageReady ? 1 : 0 }}
+              data-testid="landing-stage"
+            />
+          </div>
+          <figcaption className="mt-3 text-[13px]" style={{ color: "var(--lp-fg-muted)" }}>
+            {t("landingV3.stage.caption", "Det här är appen, inte en bild. Klicka på ett rum, eller byt till Vägg och 3D.")}
+          </figcaption>
+        </figure>
+      ) : (
+        <figure className="m-0 mt-10">
+          <button
+            type="button"
+            onClick={onDemo}
+            className="block w-full cursor-pointer overflow-hidden rounded-xl border bg-transparent p-0"
+            style={{ borderColor: "var(--lp-hairline)" }}
+            aria-label={t("landingV3.hero.openDemo", "Öppna exemplet i appen")}
+          >
+            <img
+              src="/landing/stage-plan.webp"
+              alt={t("landingV3.stage.imageAlt", "Planritningen av Vasastan 3:a med kök, badrum, hall, vardagsrum och sovrum")}
+              width={780}
+              height={900}
+              className="block h-auto w-full"
+            />
+          </button>
+          <figcaption className="mt-3 text-[13px]" style={{ color: "var(--lp-fg-muted)" }}>
+            {t("landingV3.stage.captionMobile", "Ritningen i exemplet. Tryck för att öppna den i appen.")}
+          </figcaption>
+        </figure>
+      )}
+    </section>
+  );
+}

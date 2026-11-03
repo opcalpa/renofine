@@ -31,7 +31,7 @@ async function openDemoPlanner(page: Page) {
     localStorage.setItem('i18nextLng', 'sv');
   });
   await page.goto('/');
-  await page.getByText('Titta på ett exempel').first().click();
+  await page.getByTestId('landing-open-demo').locator('visible=true').first().click();
   await page.waitForURL(/\/projects\//);
   await dismissDemoGuide(page);
   // Route straight to the drawing view. This used to click a nav item labelled

@@ -1,0 +1,241 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
+import { useFloorMapStore } from "@/components/floormap/store";
+import { useEditorUiStore } from "@/components/floormap/editor/state/uiStore";
+import { ensurePlansForProject } from "@/components/floormap/utils/plans";
+import { busiestWall, wallTarget } from "@/components/floormap/PlannerViewSwitch";
+import type { FloorMapShape } from "@/components/floormap/types";
+import { RoomsListV2 } from "@/components/floormap/rooms-list-v2/RoomsListV2";
+import BudgetTab from "@/components/project/BudgetTab";
+import PurchaseRequestsTab from "@/components/project/PurchaseRequestsTab";
+import CustomerViewTab from "@/components/project/CustomerViewTab";
+import { StageDrawing } from "./StageDrawing";
+import type { Tables } from "@/integrations/supabase/types";
+import type { Room } from "@/components/floormap/rooms-table/types";
+
+type StageTab = "drawing" | "rooms" | "budget" | "purchases" | "customer";
+type DrawingView = "floor" | "elevation" | "3d";
+type Project = Tables<"projects">;
+
+const TABS: { id: StageTab; labelKey: string; fallback: string }[] = [
+  { id: "drawing", labelKey: "landingStage.tabs.drawing", fallback: "Ritning" },
+  { id: "rooms", labelKey: "landingStage.tabs.rooms", fallback: "Rum" },
+  { id: "budget", labelKey: "landingStage.tabs.budget", fallback: "Budget" },
+  { id: "purchases", labelKey: "landingStage.tabs.purchases", fallback: "Inköp" },
+  { id: "customer", labelKey: "landingStage.tabs.customer", fallback: "Kundvy" },
+];
+
+const VIEWS: { id: DrawingView; labelKey: string; fallback: string }[] = [
+  { id: "floor", labelKey: "floormap.viewPlan", fallback: "Plan" },
+  { id: "elevation", labelKey: "floormap.viewWall", fallback: "Vägg" },
+  { id: "3d", labelKey: "landingStage.view3d", fallback: "3D" },
+];
+
+/** The room the wall view opens on when nothing is selected: the kitchen, where the walls carry the most. */
+function defaultWallRoom(shapes: FloorMapShape[], planId: string | null): FloorMapShape | undefined {
+  const rooms = shapes.filter((s) => s.type === "room" && (!planId || s.planId === planId));
+  return rooms.find((r) => /kök|kitchen/i.test(r.name ?? "")) ?? rooms[0];
+}
+
+interface PlannerStageProps {
+  projectId: string;
+  /** Tells the page around the frame what the visitor touched (tab, view, a room). */
+  onInteract?: (what: string) => void;
+}
+
+/**
+ * The landing page's scene: the demo project as the app shows it, locked. Five tabs
+ * (Ritning, Rum, Budget, Inköp, Kundvy) are the app's own views in read mode, and
+ * Ritning switches between the plan, the wall view and 3D. One row of chrome, nothing
+ * that writes.
+ */
+export function PlannerStage({ projectId, onInteract }: PlannerStageProps) {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<StageTab>("drawing");
+  const [project, setProject] = useState<Project | null>(null);
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [wallRoom, setWallRoom] = useState<FloorMapShape | null>(null);
+  const [wallId, setWallId] = useState<string | null>(null);
+  const viewMode = useFloorMapStore((s) => s.viewMode);
+  // Vägg clicked before the plan has loaded: open it as soon as there is a room to show.
+  const wallPending = useRef(false);
+
+  useEffect(() => {
+    const store = useFloorMapStore.getState();
+    store.setCurrentProjectId(projectId);
+    store.setViewMode("floor");
+    let cancelled = false;
+    (async () => {
+      const plans = await ensurePlansForProject(projectId, t("floorPlans.defaultName", "Planritning 1"));
+      if (cancelled || plans.length === 0) return;
+      store.setPlans(plans);
+      store.setCurrentPlanId((plans.find((p) => p.isDefault) ?? plans[0]).id);
+    })();
+    (async () => {
+      const [{ data: projectRow, error: projectError }, { data: roomRows }] = await Promise.all([
+        supabase.from("projects").select("*").eq("id", projectId).single(),
+        supabase.from("rooms").select("*").eq("project_id", projectId).order("created_at", { ascending: false }),
+      ]);
+      if (cancelled) return;
+      if (projectError) console.error("Stage: could not load the demo project", projectError);
+      setProject(projectRow ?? null);
+      setRooms((roomRows ?? []) as unknown as Room[]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId, t]);
+
+  const closePanels = () => {
+    const ui = useEditorUiStore.getState();
+    ui.setRoomPanelId(null);
+    ui.setWallDetailsId(null);
+    ui.setObjectDetailsId(null);
+    ui.setOpeningDetailsId(null);
+  };
+
+  const openView = useCallback(
+    (view: DrawingView) => {
+      const store = useFloorMapStore.getState();
+      onInteract?.(`view:${view}`);
+      if (view === "elevation") {
+        const target = wallTarget(null);
+        const room = target
+          ? store.shapes.find((s) => s.id === target.roomShapeId)
+          : defaultWallRoom(store.shapes, store.currentPlanId);
+        if (!room) {
+          wallPending.current = true;
+          return;
+        }
+        wallPending.current = false;
+        closePanels();
+        setWallRoom(room);
+        setWallId(target?.wallId ?? busiestWall(room, store.shapes) ?? null);
+        store.setViewMode("elevation");
+        return;
+      }
+      wallPending.current = false;
+      if (view === "3d") closePanels();
+      setWallRoom(null);
+      store.setViewMode(view);
+    },
+    [onInteract]
+  );
+
+  useEffect(
+    () =>
+      useFloorMapStore.subscribe((state, prev) => {
+        if (!wallPending.current || state.shapes === prev.shapes) return;
+        if (defaultWallRoom(state.shapes, state.currentPlanId)) openView("elevation");
+      }),
+    [openView]
+  );
+
+  const openTab = (next: StageTab) => {
+    onInteract?.(`tab:${next}`);
+    setTab(next);
+  };
+
+  // Rum → Ritning: the room is marked on the plan and its panel opens, as in the app.
+  const showRoomOnPlan = (room: { id: string }) => {
+    onInteract?.("room");
+    setTab("drawing");
+    const store = useFloorMapStore.getState();
+    store.setViewMode("floor");
+    setWallRoom(null);
+    const shape = store.shapes.find((s) => s.type === "room" && s.roomId === room.id);
+    if (!shape) return;
+    store.setSelectedShapeIds([shape.id]);
+    useEditorUiStore.getState().setRoomPanelId(shape.id, null);
+    setTimeout(() => useFloorMapStore.getState().centerOnRoom(room.id), 250);
+  };
+
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-background text-foreground" data-testid="planner-stage">
+      <header className="flex h-11 shrink-0 items-center gap-5 border-b bg-card px-4">
+        <span className="truncate font-display text-[15px] tracking-[-0.025em]" title={project?.name ?? undefined}>
+          {t("landingStage.projectName", "Vasastan 3:a")}
+        </span>
+        <nav role="tablist" aria-label={t("landingStage.tabsLabel", "Projektets delar")} className="flex h-full items-stretch gap-4">
+          {TABS.map(({ id, labelKey, fallback }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              data-testid={`stage-tab-${id}`}
+              onClick={() => openTab(id)}
+              className={cn(
+                "-mb-px border-b-2 px-0.5 text-[13px] transition-colors",
+                tab === id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {t(labelKey, fallback)}
+            </button>
+          ))}
+        </nav>
+        {tab === "drawing" && (
+          <div role="group" aria-label={t("landingStage.viewsLabel", "Visa ritningen som")} className="ml-auto flex rounded-full border p-0.5">
+            {VIEWS.map(({ id, labelKey, fallback }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={viewMode === id}
+                data-testid={`stage-view-${id}`}
+                onClick={() => openView(id)}
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs transition-colors",
+                  viewMode === id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {t(labelKey, fallback)}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <main className="relative min-h-0 flex-1">
+        {tab === "drawing" && (
+          <StageDrawing projectId={projectId} wallRoom={wallRoom} wallId={wallId} onLeaveWall={() => openView("floor")} />
+        )}
+        {tab !== "drawing" && (
+          <div className="h-full overflow-y-auto" data-testid={`stage-panel-${tab}`}>
+            <div className="container py-5">
+              {tab === "rooms" && (
+                <RoomsListV2
+                  projectId={projectId}
+                  rooms={rooms}
+                  onRoomClick={showRoomOnPlan}
+                  onNavigateToRoom={showRoomOnPlan}
+                  onShowAllOnPlan={() => openTab("drawing")}
+                />
+              )}
+              {tab === "budget" && (
+                <BudgetTab projectId={projectId} currency={project?.currency} isReadOnly userType="contractor" country={project?.country} />
+              )}
+              {tab === "purchases" && <PurchaseRequestsTab projectId={projectId} currency={project?.currency} />}
+              {tab === "customer" && project && (
+                <CustomerViewTab
+                  projectId={projectId}
+                  projectName={project.name}
+                  projectStartDate={project.start_date}
+                  projectFinishDate={project.finish_goal_date}
+                  currency={project.currency}
+                  userType="homeowner"
+                  address={project.address}
+                  description={project.description}
+                  status={project.status}
+                  contractValue={project.contract_value}
+                  coverImageUrl={project.cover_image_url}
+                />
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

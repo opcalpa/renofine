@@ -31,9 +31,11 @@ interface ThreeDToolbarProps {
   /** "Visa tak": orbiting, the ceilings are hidden unless this is on. */
   showCeiling: boolean;
   onToggleCeiling: () => void;
+  /** In a frame (the landing page's scene): only the three ways to look; no label, mouse setting, notes or help line. */
+  bare?: boolean;
 }
 
-export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placingId, onPlace, showCeiling, onToggleCeiling }: ThreeDToolbarProps) {
+export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placingId, onPlace, showCeiling, onToggleCeiling, bare = false }: ThreeDToolbarProps) {
   const { t } = useTranslation();
   const invertDrag = useInvertDrag((s) => s.inverted);
   const toggleInvertDrag = useInvertDrag((s) => s.toggle);
@@ -62,8 +64,8 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
     <div className="absolute top-4 left-4 right-4 flex flex-col items-start gap-2 pointer-events-none">
       <div className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg p-2 flex flex-col gap-1 text-sm text-muted-foreground">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{t('floormap.3dView')}</span>
-          <button type="button" data-testid="3d-mode-toggle" onClick={onToggleMode} className={cn(BUTTON, 'ml-1')}>
+          {!bare && <span className="font-medium">{t('floormap.3dView')}</span>}
+          <button type="button" data-testid="3d-mode-toggle" onClick={onToggleMode} className={cn(BUTTON, !bare && 'ml-1')}>
             {mode === 'walk' ? <Orbit className="h-3.5 w-3.5" /> : <Footprints className="h-3.5 w-3.5" />}
             {mode === 'walk' ? t('floormap.3dOrbit') : t('floormap.3dWalk')}
           </button>
@@ -71,7 +73,7 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
             <Maximize2 className="h-3.5 w-3.5" />
             {t('floormap.3dResetView')}
           </button>
-          <button
+          {!bare && <button
             type="button"
             data-testid="3d-invert-drag"
             aria-pressed={invertDrag}
@@ -82,7 +84,7 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
             {t('floormap.3dInvertDrag')}
-          </button>
+          </button>}
           {mode === 'orbit' && (
             <button
               type="button"
@@ -96,7 +98,7 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
               {t('floormap.3dShowCeiling', 'Visa tak')}
             </button>
           )}
-          <InstructionsButton className="ml-1" />
+          {!bare && <InstructionsButton className="ml-1" />}
           {!readOnly && (
             <>
               <span className="mx-1 h-5 w-px bg-border" aria-hidden />
@@ -132,9 +134,11 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
             </>
           )}
         </div>
-        <span data-testid="3d-help" className="hidden md:block px-0.5 text-xs opacity-70">
-          {help}
-        </span>
+        {!bare && (
+          <span data-testid="3d-help" className="hidden md:block px-0.5 text-xs opacity-70">
+            {help}
+          </span>
+        )}
       </div>
       {placing && (
         <div data-testid="3d-place-hint" className="pointer-events-auto bg-white/90 backdrop-blur-sm rounded-lg shadow-lg px-3 py-2 flex items-center gap-3 text-xs text-foreground">

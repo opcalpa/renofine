@@ -180,6 +180,34 @@
       "security": "Seguridad"
     }
   },
+  "landingV3": {
+    "hero": {
+      "h1": "Toda la reforma en una hoja.",
+      "body": "Dibuja tu casa o sube el plano del anuncio. Estancias, trabajos, presupuesto y oferta con deducción fiscal salen solos.",
+      "cta": "Pruébalo con tu casa",
+      "openDemo": "Abrir el ejemplo en la app",
+      "fine": "Sin cuenta para empezar. Sin coste mientras construimos."
+    },
+    "stage": {
+      "title": "El ejemplo Vasastan 3:a en Renofine: el plano, las estancias, el presupuesto, las compras y la vista del cliente",
+      "caption": "Esto es la app, no una imagen. Haz clic en una estancia o cambia a Pared y 3D.",
+      "captionMobile": "El plano del ejemplo. Toca para abrirlo en la app.",
+      "imageAlt": "El plano de Vasastan 3:a con cocina, baño, entrada, salón y dormitorio"
+    }
+  },
+  "landingStage": {
+    "projectName": "Vasastan 3:a",
+    "tabsLabel": "Partes del proyecto",
+    "viewsLabel": "Mostrar el plano como",
+    "view3d": "3D",
+    "tabs": {
+      "drawing": "Plano",
+      "rooms": "Estancias",
+      "budget": "Presupuesto",
+      "purchases": "Compras",
+      "customer": "Vista del cliente"
+    }
+  },
   "access": {
     "noAccess": "Sin acceso",
     "noAccessDescription": "No tiene acceso a esta sección."

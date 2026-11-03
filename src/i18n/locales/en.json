@@ -780,6 +780,34 @@
       "placeholderShort": "E.g. repaint the kitchen"
     }
   },
+  "landingV3": {
+    "hero": {
+      "h1": "Your whole renovation on one sheet.",
+      "body": "Draw your home, or drop in the floor plan from the listing. Rooms, jobs, budget and a quote with the tax deduction follow on their own.",
+      "cta": "Try it with your home",
+      "openDemo": "Open the example in the app",
+      "fine": "No account to start. Free of charge while we build."
+    },
+    "stage": {
+      "title": "The example Vasastan 3:a in Renofine: the drawing, the rooms, the budget, the purchases and the client view",
+      "caption": "This is the app, not a picture. Click a room, or switch to Wall and 3D.",
+      "captionMobile": "The drawing in the example. Tap to open it in the app.",
+      "imageAlt": "The floor plan of Vasastan 3:a with kitchen, bathroom, hall, living room and bedroom"
+    }
+  },
+  "landingStage": {
+    "projectName": "Vasastan 3:a",
+    "tabsLabel": "Parts of the project",
+    "viewsLabel": "Show the drawing as",
+    "view3d": "3D",
+    "tabs": {
+      "drawing": "Drawing",
+      "rooms": "Rooms",
+      "budget": "Budget",
+      "purchases": "Purchases",
+      "customer": "Client view"
+    }
+  },
   "startProject": {
     "title": "How do you want to proceed?",
     "description": "Choose how to move forward with your renovation project.",

@@ -15,27 +15,6 @@ test('Prova Renofine → Hemägare: ingen språkruta, ingen "Hur vill du börja?
   await expect(page.getByText('Hur vill du börja?')).toHaveCount(0);
 });
 
-test('hjältens ord hamnar i kortets Vad, och första projektet pekar på måtten', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.route('**/functions/v1/parse-renovation-description', (route) =>
-    route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ result: null }) })
-  );
-  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
-  await page.goto('/');
-  await page.getByPlaceholder(/måla om/i).first().fill('Nytt kök');
-  await page.getByText('Visa min plan').first().click();
-  const card = page.getByTestId('new-project-card');
-  await expect(card).toBeVisible({ timeout: 25000 });
-  await expect(card.locator('textarea')).toHaveValue('Nytt kök');
-  await card.getByTestId('new-project-create').click();
-  await page.waitForURL(/\/projects\//, { timeout: 30000 });
-  // An empty project? Then there is nothing to measure yet; the next thing shows once there is a room.
-  const next = page.getByTestId('guest-next');
-  await expect(next).toBeVisible({ timeout: 15000 });
-  // No price before a size.
-  await expect(page.getByText('Renaidas uppskattning')).toHaveCount(0);
-});
-
 test('tomma Mina projekt: en primär (Nytt projekt), tomvyn har en spökknapp till samma kort', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => {

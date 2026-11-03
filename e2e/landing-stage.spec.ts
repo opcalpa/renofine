@@ -1,0 +1,88 @@
+/**
+ * The landing hero is the product (BACKLOG landing-stage-real-planner-2026-11-03): the demo project in
+ * the app's own views, locked, in a frame. These guard what the visitor does: the one green button
+ * leads into the app, the scene's tabs and views switch, nothing in it writes, and the page scrolls
+ * past it. The phone gets a picture that opens the demo, never the frame.
+ */
+import { test, expect, type Page } from '@playwright/test';
+
+const sv = (page: Page) => page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
+
+test('hjälten: en grön knapp, den leder in i appen till Nytt projekt-kortet', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sv(page);
+  await page.goto('/');
+  const cta = page.getByTestId('landing-hero-cta');
+  await expect(cta).toHaveText('Prova med ditt hem');
+  await expect(page.getByPlaceholder(/måla om/i)).toHaveCount(0);
+  await cta.click();
+  await page.getByText('Hemägare', { exact: true }).first().click();
+  await expect(page.getByTestId('new-project-card')).toBeVisible({ timeout: 25000 });
+});
+
+test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sv(page);
+  const writes: string[] = [];
+  page.on('request', (r) => {
+    if (r.method() !== 'GET' && r.method() !== 'HEAD' && r.method() !== 'OPTIONS' && /\/rest\/v1\//.test(r.url())) writes.push(`${r.method()} ${r.url()}`);
+  });
+  await page.goto('/');
+  const stage = page.frameLocator('[data-testid="landing-stage"]');
+  await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
+  await expect(stage.getByTestId('editor-v2-canvas')).toHaveAttribute('data-view-only', 'true');
+
+  // Vägg with nothing marked opens a room's wall, not a toast asking for a target.
+  await stage.getByTestId('stage-view-elevation').click();
+  await expect(stage.getByText(/Vägg \d+ av \d+/)).toBeVisible({ timeout: 15000 });
+  await expect(stage.getByTestId('elevation-import-open')).toHaveCount(0);
+
+  await stage.getByTestId('stage-view-3d').click();
+  await expect(stage.getByTestId('stage-view-3d')).toHaveAttribute('aria-pressed', 'true');
+  await stage.getByTestId('stage-view-floor').click();
+  await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible();
+
+  await stage.getByTestId('stage-tab-rooms').click();
+  await expect(stage.getByTestId('stage-panel-rooms').getByText('Vardagsrum').first()).toBeVisible({ timeout: 15000 });
+  await stage.getByTestId('stage-tab-budget').click();
+  await expect(stage.getByTestId('stage-panel-budget').getByText(/kr/).first()).toBeVisible({ timeout: 15000 });
+  await stage.getByTestId('stage-tab-purchases').click();
+  await expect(stage.getByTestId('stage-panel-purchases').getByText(/inköp/i).first()).toBeVisible({ timeout: 15000 });
+  await stage.getByTestId('stage-tab-customer').click();
+  await expect(stage.getByTestId('stage-panel-customer').getByText(/tidslinje/i).first()).toBeVisible({ timeout: 15000 });
+
+  // Rum → a room card puts the room on the plan.
+  await stage.getByTestId('stage-tab-rooms').click();
+  await stage.getByTestId('stage-panel-rooms').getByText('Vardagsrum').first().click();
+  await expect(stage.getByTestId('stage-tab-drawing')).toHaveAttribute('aria-selected', 'true');
+
+  expect(writes, writes.join('\n')).toEqual([]);
+});
+
+test('hjulet över scenen rullar sidan, det fastnar inte i ramen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sv(page);
+  await page.goto('/');
+  const frame = page.getByTestId('landing-stage');
+  await expect(page.frameLocator('[data-testid="landing-stage"]').getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
+  await page.evaluate(() => window.scrollTo(0, 300));
+  const box = await frame.boundingBox();
+  if (!box) throw new Error('no frame');
+  await page.mouse.move(box.x + box.width / 2, box.y + 200);
+  const before = await page.evaluate(() => window.scrollY);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 150);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before + 200);
+});
+
+test('telefonen: ingen ram, en bild av ritningen som öppnar exemplet, ingen sidoscroll', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sv(page);
+  await page.goto('/');
+  await expect(page.getByTestId('landing-hero-cta')).toBeVisible();
+  await expect(page.getByTestId('landing-stage')).toHaveCount(0);
+  const picture = page.getByRole('img', { name: /Planritningen av Vasastan/ });
+  await expect(picture).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await picture.click();
+  await page.waitForURL(/\/projects\//, { timeout: 20000 });
+});

@@ -780,6 +780,34 @@
       "placeholderShort": "T.ex. måla om köket"
     }
   },
+  "landingV3": {
+    "hero": {
+      "h1": "Hela renoveringen på ett blad.",
+      "body": "Rita hemmet, eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva.",
+      "cta": "Prova med ditt hem",
+      "openDemo": "Öppna exemplet i appen",
+      "fine": "Inget konto för att börja. Kostnadsfritt så länge vi bygger."
+    },
+    "stage": {
+      "title": "Exemplet Vasastan 3:a i Renofine: ritningen, rummen, budgeten, inköpen och kundvyn",
+      "caption": "Det här är appen, inte en bild. Klicka på ett rum, eller byt till Vägg och 3D.",
+      "captionMobile": "Ritningen i exemplet. Tryck för att öppna den i appen.",
+      "imageAlt": "Planritningen av Vasastan 3:a med kök, badrum, hall, vardagsrum och sovrum"
+    }
+  },
+  "landingStage": {
+    "projectName": "Vasastan 3:a",
+    "tabsLabel": "Projektets delar",
+    "viewsLabel": "Visa ritningen som",
+    "view3d": "3D",
+    "tabs": {
+      "drawing": "Ritning",
+      "rooms": "Rum",
+      "budget": "Budget",
+      "purchases": "Inköp",
+      "customer": "Kundvy"
+    }
+  },
   "startProject": {
     "title": "Hur vill du gå vidare?",
     "description": "Välj hur du vill fortsätta med ditt renoveringsprojekt.",

@@ -14,13 +14,22 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: landing-stage-real-planner-2026-11-03
-status: todo
+status: doing
 priority: P1
 tags: [landning, planerare, growth, pelare-visuell, carl-request, omdomesmodellen]
 created: 2026-11-03
 resources: [Referensrundan 3 nov | /Users/calpa/PA/Documents/Projekt/Renofine/Design/Canvas/2026-11-03 referensrunda landning/referensrunda.md, Konceptet 2 nov | /Users/calpa/PA/Documents/Projekt/Renofine/Design/Canvas/2026-11-02 landningssida ett blad/koncept.md, Canvasen i Claude Design | https://claude.ai/artifact/5V7R5NvS9Mf7tCWRqbX97V]
 ---
 ## Landningssidan: scenen är den riktiga planeraren i låst läge, med Ritning, Rum, Budget, Inköp och Kundvy
+
+**Läge 3 nov (arbetshästen):** steg 1 till 4 och 7 byggda. `/embed/stage` i en iframe i hjälten; ritytan, väggvyn och
+3D har var sitt tyst läge (`bare`/`embedded`) utan HUD, legend, hjälptextrader och skrivande knappar; flikarna är de
+riktiga komponenterna (Budget i läs-läge, Kundvy förbi gästens behörighet); Rum → ett rumskort visar rummet på ritningen;
+Vägg utan markering öppnar köksväggen; hjulet över scenen rullar sidan. Telefonen får `public/landing/stage-plan.webp`.
+PlanStarter och HeroSection borttagna, e2e pekas mot `landing-open-demo`. e2e `landing-stage.spec.ts` 4/4, golden 48/51
+(tre röda gröna ensamma, flake). Kvar: steg 5 hover-raden, steg 6 demoprojektet som skyltfönster (eget kort, ej skrivet),
+blind granskning, 3D-hjulet zoomar fortfarande i ramen, och resten av sidan (sektionerna under hjälten) enligt konceptet.
+`saveGuestIntent` har ingen anropare längre; läsaren i Projects.tsx kan tas bort i samma städ.
 
 **Vad Carl vill (3 nov):** hjältens bild ska vara appen själv, interaktiv, med appens senaste teknik: ett låst läge som
 växlar mellan planritning, väggvy och 3D, flikar som funkar (Rum, Budget, Inköp, Kundvy), mer info vid hover och

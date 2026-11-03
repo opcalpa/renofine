@@ -58,6 +58,8 @@ interface ThreeDFloorPlanProps {
   projectId: string;
   /** Read-only or a phone: look, never change (the phone reviews, the computer draws). */
   isReadOnly?: boolean;
+  /** In a frame (the landing page's scene): a quieter toolbar, see ThreeDToolbar. */
+  bare?: boolean;
 }
 
 // Placeholder until CameraControls frames the plan; a stable reference so
@@ -536,7 +538,7 @@ function SceneReady({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
+export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloorPlanProps) {
   const { t } = useTranslation();
   const currentPlanId = useFloorMapStore((state) => state.currentPlanId);
   const [fitRequest, setFitRequest] = useState(0);
@@ -696,6 +698,7 @@ export function ThreeDFloorPlan({ isReadOnly = false }: ThreeDFloorPlanProps) {
         onPlace={setPlacingId}
         showCeiling={showCeiling}
         onToggleCeiling={() => setShowCeiling((v) => !v)}
+        bare={bare}
       />
     </div>
   );

@@ -51,6 +51,7 @@ const IntakeRequests = lazy(() => import("./pages/contractor/IntakeRequests"));
 
 // Övriga sidor bakom en klick eller en länk.
 const EmbedRenaida = lazy(() => import("./pages/EmbedRenaida"));
+const EmbedStage = lazy(() => import("./pages/EmbedStage"));
 const InvitationResponse = lazy(() => import("./pages/InvitationResponse"));
 const PinterestCallback = lazy(() => import("./pages/PinterestCallback"));
 const Changelog = lazy(() => import("./pages/Changelog"));
@@ -173,6 +174,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               {/* Frame-friendly Renaida demo for carlpalmquist.com (iframe). Zero backend. */}
               <Route path="/embed/renaida" element={<EmbedRenaida />} />
+              <Route path="/embed/stage" element={<Suspense fallback={null}><EmbedStage /></Suspense>} />
               <Route path="/_doc-playground" element={<Suspense fallback={null}><DocPlayground /></Suspense>} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/demo" element={<DemoRedirect />} />

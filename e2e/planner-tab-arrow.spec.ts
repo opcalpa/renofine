@@ -10,7 +10,7 @@ import { dismissDemoGuide } from './lib/demoPlanner';
 async function openDemo(page: Page) {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
   await page.goto('/');
-  await page.getByText('Titta på ett exempel').first().click();
+  await page.getByTestId('landing-open-demo').locator('visible=true').first().click();
   await page.waitForURL(/\/projects\//);
   await dismissDemoGuide(page);
 }

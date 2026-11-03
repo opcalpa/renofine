@@ -308,7 +308,8 @@ export function RoomsListV2({
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <Button
+            {/* Selecting several only leads to deleting them: no delete, nothing to select for. */}
+            {onDeleteRoom && <Button
               variant="outline"
               size="sm"
               onClick={toggleBulkMode}
@@ -323,7 +324,7 @@ export function RoomsListV2({
               {bulkMode
                 ? t("rooms.endSelection", "Avsluta val")
                 : t("rooms.select", "Välj")}
-            </Button>
+            </Button>}
             {onShowAllOnPlan && (
               <Button variant="outline" size="sm" onClick={onShowAllOnPlan} className="gap-1.5">
                 <Layers className="h-3.5 w-3.5" />

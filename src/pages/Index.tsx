@@ -3,12 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useGuestMode } from "@/hooks/useGuestMode";
 import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
-import { saveGuestIntent } from "@/lib/guestIntent";
 import { queueDraftRooms } from "@/components/floormap/editor/sync/demoDraft";
-import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { GuestRoleModal } from "@/components/guest/GuestRoleModal";
 import { PublicNav } from "@/components/landing/PublicNav";
-import { HeroSection } from "@/components/landing/sections/HeroSection";
+import { StageHero } from "@/components/landing/sections/StageHero";
 import { BuilderFeatures } from "@/components/landing/sections/BuilderFeatures";
 import { HomeownerSection } from "@/components/landing/sections/HomeownerSection";
 import { TestimonialSection } from "@/components/landing/sections/TestimonialSection";
@@ -56,27 +54,6 @@ const Index = () => {
     [navigate]
   );
 
-  /**
-   * The hero's "Vad ska du renovera?" path. It skips the role modal AND the
-   * welcome modal on purpose: those are the three clicks that stood between a
-   * visitor and the plan. The role defaults to homeowner (the presets are
-   * homeowner-shaped) and stays switchable from the guest header afterwards.
-   */
-  const handleStartPlan = useCallback(
-    (description: string, preset: string | null) => {
-      analytics.capture(AnalyticsEvents.GUEST_INTENT_SUBMITTED, {
-        preset: preset ?? "typed",
-        length: description.length,
-      });
-      saveGuestIntent({ description, preset });
-      localStorage.setItem("guest_user_type", "homeowner");
-      localStorage.setItem("guest_onboarding_completed", "true");
-      enterGuestMode();
-      navigate("/start");
-    },
-    [enterGuestMode, navigate]
-  );
-
   // Her own sheet in the planner, no account and no questions first (guest-can-draw nivå 0).
   const handleDrawOwn = useCallback(() => {
     queueDraftRooms([]);
@@ -102,7 +79,7 @@ const Index = () => {
       }}
     >
       <PublicNav onCta={handleCta} onLogin={handleLogin} onScrollTo={handleScrollTo} />
-      <HeroSection onCta={handleCta} onDemo={handleDemo} onStartPlan={handleStartPlan} />
+      <StageHero onCta={handleCta} onDemo={handleDemo} />
       <BuilderFeatures onDemoTab={handleDemoTab} onDrawOwn={handleDrawOwn} />
       <HomeownerSection />
       <TestimonialSection />

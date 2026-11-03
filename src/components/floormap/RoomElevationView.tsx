@@ -121,6 +121,12 @@ interface RoomElevationViewProps {
   isDemo?: boolean;
   /** The phone and read-only shares look at the wall; they never build it (Carl 2026-10-20). */
   viewOnly?: boolean;
+  /**
+   * Lives inside a frame (the landing page's scene): fills its parent instead of the
+   * window, and its header keeps the wall, the arrows and zoom. The frame has its own
+   * way back to the plan and its own Plan · Vägg · 3D.
+   */
+  embedded?: boolean;
 }
 
 
@@ -722,6 +728,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   initialFacing,
   isDemo,
   viewOnly = false,
+  embedded = false,
 }) => {
   const { t } = useTranslation();
   const ms = useMeasurement();
@@ -2075,7 +2082,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-gray-900 z-[200] flex flex-col"
+      className={embedded ? "absolute inset-0 bg-gray-900 z-10 flex flex-col" : "fixed inset-0 bg-gray-900 z-[200] flex flex-col"}
       data-elevation-objects={segmentObjects.length}
       data-wall-direction={currentSegment?.direction}
     >
@@ -2083,11 +2090,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
       <div className="bg-white border-b shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           {/* Breadcrumb: ← Planritning · Rum · Vägg n/N */}
-          <Button variant="ghost" size="sm" onClick={onClose} className="gap-1.5 text-gray-600">
-            <ArrowLeft className="h-4 w-4" />
-            {t('roomElevation.backToFloorPlan', 'Planritning')}
-          </Button>
-          <span className="text-gray-300">·</span>
+          {!embedded && (
+            <>
+              <Button variant="ghost" size="sm" onClick={onClose} className="gap-1.5 text-gray-600">
+                <ArrowLeft className="h-4 w-4" />
+                {t('roomElevation.backToFloorPlan', 'Planritning')}
+              </Button>
+              <span className="text-gray-300">·</span>
+            </>
+          )}
           <div className="flex items-center gap-2">
             {/* Room color indicator */}
             {room?.color && (
@@ -2104,11 +2115,16 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
                 {t('roomElevation.wallCounter', 'Vägg {{n}} av {{total}}', {
                   n: currentSegmentIndex + 1,
                   total: segmentData.length,
-                })}{' '}
+                })}
                 {/* A phone swipes between walls; on a computer a swipe moves the view, as in the plan (Cowork F606). */}
-                · {isPhone
-                  ? t('roomElevation.swipeHint', 'Swipe or use arrows to navigate walls')
-                  : t('roomElevation.navigateHint', 'Arrows change wall · swipe moves the view, pinch zooms, Space + drag pans')}
+                {!embedded && (
+                  <>
+                    {' · '}
+                    {isPhone
+                      ? t('roomElevation.swipeHint', 'Swipe or use arrows to navigate walls')
+                      : t('roomElevation.navigateHint', 'Arrows change wall · swipe moves the view, pinch zooms, Space + drag pans')}
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -2157,7 +2173,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Zoom controls (v2: measure lives in the left rail instead) */}
         <div className="flex items-center gap-1">
-          <InstructionsButton className="mr-1" />
+          {!embedded && <InstructionsButton className="mr-1" />}
           {!viewOnly && <SnapToggle className="mr-1 shadow-none" side="bottom" />}
           <Button variant="ghost" size="icon" onClick={handleZoomOut}>
             <ZoomOut className="h-4 w-4" />
@@ -2185,7 +2201,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           )}
         </div>
         {/* Plan · Vägg · 3D, as in the planner's top bar: on to 3D from here. */}
-        <PlannerViewSwitch roomShapeId={room?.id} wallId={currentSegment?.wall?.id} testIdPrefix="elevation-" />
+        {!embedded && <PlannerViewSwitch roomShapeId={room?.id} wallId={currentSegment?.wall?.id} testIdPrefix="elevation-" />}
       </div>
 
 
@@ -2480,14 +2496,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
             band per face, construction notes). The summary reads what is set. */}
         {currentSegment?.wall && (
           <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-            {!isPhone && <button
+            {!isPhone && !embedded && <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
               data-testid="elevation-import-open"
               onClick={() => setElevationImportOpen(true)}
             >
               {t('elevationImport.open', 'Hämta kakel och skåp från en ritning')}
             </button>}
-            <button
+            {/* In a frame the chip only reads: an empty wall has nothing to show and no one to ask. */}
+            {!(embedded && !facePaint && !viewedBand && !currentSegment.wall.material && !currentSegment.wall.treatment) && <button
               className="flex items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-xs text-gray-700 shadow-md transition-colors hover:bg-gray-50"
               data-testid="wall-surface-chip"
               onClick={openWallDetails}
@@ -2505,7 +2522,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
               ]
                 .filter(Boolean)
                 .join(' · ') || t('elevation.wallSurfaceEmpty', 'Ange ytskikt för väggen')}
-            </button>
+            </button>}
           </div>
         )}
 
