@@ -182,10 +182,13 @@ test('stegen bredvid scenen: ett steg öppnar sin del, en flik i scenen markerar
 test('ett steg som väljs direkt visar sin del, inte platshållaren', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await sv(page);
-  await page.goto('/');
-  // Chosen before the drawing has loaded: the scene shows the budget at once, not the picture of the plan.
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  // Chosen before the scene has even loaded: the step is not lost, and the scene shows the budget, not the picture of the plan.
   await page.getByTestId('tour-step-budget').getByRole('button').click();
+  const stage = page.frameLocator('[data-testid="landing-stage"]');
+  await expect(stage.getByTestId('stage-tab-budget')).toHaveAttribute('aria-selected', 'true', { timeout: 25000 });
   await expect(page.getByTestId('landing-stage')).toHaveCSS('opacity', '1', { timeout: 4000 });
+  await expect(page.getByTestId('tour-step-budget').getByRole('button')).toHaveAttribute('aria-expanded', 'true');
 });
 
 test('telefonen: stegen står som lista under bilden och öppnar exemplet i appen', async ({ page }) => {

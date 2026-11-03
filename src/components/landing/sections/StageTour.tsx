@@ -15,6 +15,11 @@ export function StageTour() {
   const [stageReady, setStageReady] = useState(false);
   const reported = useRef(new Set<string>());
   const frameRef = useRef<HTMLIFrameElement>(null);
+  // The step asked for and not yet shown: a click before the scene listens is sent again when it first reports.
+  const pending = useRef<TourStep | null>(null);
+
+  const send = (step: TourStep) =>
+    frameRef.current?.contentWindow?.postMessage({ source: "renofine-landing", tab: step.target.tab, view: step.target.view }, window.location.origin);
 
   // What the scene says: it is ready, which tab is open, and what visitors touch (counted once per kind per visit).
   useEffect(() => {
@@ -24,6 +29,12 @@ export function StageTour() {
       if (data?.source !== "renofine-stage") return;
       if (data.active) {
         const step = stepForTab(data.active);
+        const asked = pending.current;
+        if (asked && asked.key !== step) {
+          send(asked);
+          return;
+        }
+        pending.current = null;
         if (step) setActive(step);
         // Another tab than the drawing is up: nothing to wait for, the stand-in is a drawing it no longer shows.
         if (data.active !== "drawing") setStageReady(true);
@@ -44,10 +55,9 @@ export function StageTour() {
 
   const choose = (step: TourStep) => {
     setActive(step.key);
-    const frame = frameRef.current;
-    if (!frame) return;
-    frame.contentWindow?.postMessage({ source: "renofine-landing", tab: step.target.tab, view: step.target.view }, window.location.origin);
-    frame.parentElement?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    pending.current = step;
+    send(step);
+    frameRef.current?.parentElement?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     if (!reported.current.has(`step:${step.key}`)) {
       reported.current.add(`step:${step.key}`);
       analytics.capture("landing_stage_interact", { what: `step:${step.key}` });
