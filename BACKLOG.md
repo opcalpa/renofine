@@ -13,6 +13,48 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: landing-tour-steps-beside-scene-2026-11-03
+status: todo
+priority: P1
+tags: [landning, growth, pelare-visuell, carl-request, omdomesmodellen]
+created: 2026-11-03
+resources: [Canvasen i Claude Design | https://claude.ai/artifact/5V7R5NvS9Mf7tCWRqbX97V]
+---
+## Landningssidan: stegen bredvid scenen, så att man läser om en del och provar den samtidigt
+
+**Carl 3 nov kväll:** "man skulle vilja kombinera ovan interaktiv modul med boxrutornas text, så att man enkelt kan läsa
+om en modul och se och testa den samtidigt bredvid. Väljer man Inköp eller Ritning så ser man hur den delen ser ut och
+fungerar på ett praktiskt och inbjudande sätt."
+
+**Domen (omdömesmodellen 3 nov):** rätt instinkt, och gå längre. Dagens svaga punkt är "Visa i exemplet": man läser
+längst ned, klickar, och sidan rullar upp till scenen; läsning och provande sitter på två ställen, så stegen känns som en
+broschyr under appen. Förslag: **en skärm som är hela pitchen.** Vänster en lugn textspalt (rubriken, brödtexten,
+knappen, sedan de fyra stegen som lista där bara det valda är uppfällt), höger scenen i full höjd. Klick på ett steg
+byter flik i scenen; klick på en flik i scenen flyttar markeringen i listan. Kedjesektionen och dess rubrik försvinner.
+Sidan = två skärmar: den här och dörren.
+
+Så blir det inte plottrigt:
+- Stegen är det enda som ändras i spalten: ett uppfällt, de andra nummer + titel. Appens egna flikar är kvar (beviset
+  på att det är appen); listan är berättelsen. Rum-fliken har inget steg, den hör till steg 1.
+- Varje steg får en **provrad** ("Prova: håll musen över ett rum", "Prova: byt till Vägg eller 3D"). Raden finns bara om
+  handlingen går att göra i låst läge: kontrollera varje flik (Inköp och Kundvy är osäkra) innan den skrivs.
+- Scenen tappar ungefär en tredjedel i bredd (spalt ~380 px vid 1280) men får hela skärmhöjden; planen, budgettabellen
+  och kundvyn klarar det (de fungerar på telefon).
+- INTE rullstyrda flikbyten: Carl reagerade på den klistrade ritningen i första skissen, och det är standardgreppet nu.
+- Telefon: spalten blir listan med stillbilden under; tryck på ett steg öppnar appen på den fliken (som i dag).
+
+I samma bygge (ur Carls skärmbilder 3 nov): Rum-tabellen i scenen visar streck för yta, bredd och djup på alla fem rummen
+(ytan finns på ritningens rumsformer, inte på rums-raderna; antingen läs den därifrån eller dölj kolumnerna i scenen),
+och fliken Ritning får en lila fokusram efter klick (focus-visible-stilen hör inte hemma i scenen).
+
+Berörda filer: `src/pages/Index.tsx`, `src/components/landing/sections/StageHero.tsx` (figuren + `show`),
+`ChainSection.tsx` (STEPS flyttar in i spalten, sektionen tas bort), `PlannerStage.tsx` (rapportera aktiv flik till
+föräldern, i dag rapporteras bara "ready"/interaktioner), `e2e/landing-stage.spec.ts` (kedjetestet pekas om).
+Klart = blind granskning: en förstagångsanvändare som vill "se hur Inköp fungerar" hittar det utan att rulla.
+
+**Väntar på Carl:** ja till layouten. Bygget = arbetshästen, en kväll.
+
+---
 id: landing-stage-real-planner-2026-11-03
 status: done
 priority: P1
