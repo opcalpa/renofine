@@ -7534,11 +7534,6 @@
         "title": "Files",
         "body": "All project documents are collected here — quotes, invoices, drawings, photos, and more.\n\nEverything organized and accessible in one place.",
         "tip": ""
-      },
-      "ownSheet": {
-        "title": "Your own sheet",
-        "body": "This sheet is yours. Draw your first room with the room tool: click Room in the bar on the left and drag the room out, or type its width and depth.\n\nThe drawing is kept in this browser. Press Save my drawing to get a link by e-mail.",
-        "tip": "Tip: type the measures while you drag, for example 2400, Tab, 1800 and Enter, and the inside of the room is exactly that size."
       }
     },
     "contractor": {
@@ -7581,11 +7576,6 @@
         "title": "Team Management",
         "body": "Invite subcontractors, clients, and team members to your project.\n\nControl exactly what each person can see and do with granular permissions.",
         "tip": "Tip: Use the role presets to quickly set appropriate access levels for clients vs. team members."
-      },
-      "ownSheet": {
-        "title": "Your own sheet",
-        "body": "This sheet is yours. Draw your first room with the room tool: click Room in the bar on the left and drag the room out, or type its width and depth.\n\nThe drawing is kept in this browser. Press Save my drawing to get a link by e-mail.",
-        "tip": "Tip: type the measures while you drag, for example 2400, Tab, 1800 and Enter, and the inside of the room is exactly that size."
       }
     },
     "phone": {
@@ -7593,11 +7583,6 @@
         "title": "The drawing",
         "body": "The whole plan with rooms, measurements and doors.\n\nTap a room or a door to see its details: area, floor and quantities.",
         "tip": "On a phone you look at the drawing. You change it on a computer."
-      },
-      "ownSheet": {
-        "title": "Your drawing",
-        "body": "Here you look at your drawing: tap a room to see its area and quantities.",
-        "tip": "On a phone you look at the drawing. You draw on a computer."
       }
     }
   },

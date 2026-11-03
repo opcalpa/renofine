@@ -17,11 +17,10 @@ test('hjälten på datorn: knappen öppnar ett eget blad på ritytan, inget att 
   await expect(page.getByPlaceholder(/måla om/i)).toHaveCount(0);
   await cta.click();
   await page.waitForURL(/\/projects\/.*tab=spaceplanner/);
-  await page.screenshot({ path: 'test-results/landing-cta-desktop.png' });
-  const guide = page.getByRole('alertdialog');
-  await expect(guide).toContainText('Rita ditt första rum');
-  await guide.getByRole('button', { name: 'OK' }).click();
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
+  // Straight to the sheet: no guide to click away, the empty view offers drawing and dropping a plan.
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.getByText('Rita ett rum, eller släpp en ritning här')).toBeVisible();
   await expect(page.getByTestId('editor-v2-canvas')).not.toHaveAttribute('data-view-only', 'true');
   await expect(page.getByText('Min ritning', { exact: true }).first()).toBeVisible();
 });

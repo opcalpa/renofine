@@ -103,9 +103,8 @@ test('eget blad: Min ritning utan Demo-märke, namnet överlever Spara min ritni
   await page.goto('/');
   await page.getByText('Börja rita, utan konto').locator('visible=true').first().click();
   await page.waitForURL(/\/projects\//);
-  const guide = page.getByRole('alertdialog');
-  await expect(guide).toContainText('Rita ditt första rum med rumsverktyget');
-  await guide.getByRole('button', { name: 'OK' }).click();
+  // No guide over her own sheet: its empty view says what to do (Carl 3 nov).
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
   await expect(page.getByText('Min ritning', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Demo: Renovering')).toHaveCount(0);

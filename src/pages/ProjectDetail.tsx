@@ -2175,9 +2175,10 @@ const ProjectDetail = () => {
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
 
-        {/* Demo page guide — contextual onboarding modal for demo visitors */}
-        {isPublicDemoProject && !user && demoPrefs.preferences.role && (
-          <DemoPageGuide pageKey={ownSheet ? "ownSheet" : activeTab} role={demoPrefs.preferences.role} />
+        {/* Demo page guide — contextual onboarding modal for demo visitors. The visitor's own sheet
+            gets none: its empty view already says "Rita ett rum, eller släpp en ritning här" (Carl 3 nov). */}
+        {isPublicDemoProject && !user && demoPrefs.preferences.role && !ownSheet && (
+          <DemoPageGuide pageKey={activeTab} role={demoPrefs.preferences.role} />
         )}
 
         <TabsContent value="overview" className="m-0 pb-8">
