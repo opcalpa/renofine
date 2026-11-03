@@ -108,6 +108,7 @@ interface Invitation {
   status: string;
   created_at: string;
   token: string;
+  role_type?: string | null;
   contractor_role?: string;
   customer_view_access?: string;
   timeline_access?: string;
@@ -517,7 +518,7 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
         const { data: invitesData, error: invitesError } = await supabase
           .from("project_invitations")
           .select(
-            `id, email, invited_name, phone, delivery_method, role, status, created_at, token, contractor_role, expires_at,
+            `id, email, invited_name, phone, delivery_method, role, role_type, status, created_at, token, contractor_role, expires_at,
             timeline_access, tasks_access, tasks_scope, space_planner_access,
             purchases_access, purchases_scope, overview_access, teams_access,
             budget_access, files_access`
@@ -884,13 +885,15 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
     // 3. Pending invitations
     for (const inv of invitations) {
       const access = dbToAccess(inv, "view");
+      // A quote request gives the builder no access here, only a copy of his own: say what it is.
+      const isQuoteRequest = inv.role_type === "rfq_builder";
       rows.push({
         id: inv.id,
         type: "invitation",
         name: inv.invited_name?.trim() || inv.email,
         email: inv.email,
         phone: inv.phone || null,
-        role: t(`roles.roleTemplates.${detectTemplate(access)}`),
+        role: isQuoteRequest ? t("roles.quoteRequest", "Offertförfrågan") : t(`roles.roleTemplates.${detectTemplate(access)}`),
         roleTemplate: detectTemplate(access),
         status: inv.status === "pending" ? "pending" : "expired",
         addedDate: inv.created_at,
@@ -899,7 +902,7 @@ const TeamManagement = ({ projectId, isOwner, canManageTeam: canManageProp }: Te
         expiresAt: inv.expires_at ?? null,
         company: null,
         contractorCategory:
-          inv.contractor_role && inv.contractor_role !== "other"
+          !isQuoteRequest && inv.contractor_role && inv.contractor_role !== "other"
             ? t(`professions.${inv.contractor_role}`, inv.contractor_role)
             : null,
         notes: null,

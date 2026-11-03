@@ -221,7 +221,7 @@ function KeepFiles({ keep, disabled }: { keep: NonNullable<Props['keep']>; disab
     return (
       <p className="flex items-start gap-2 rounded-md border border-primary/20 px-3 py-2 text-xs text-gray-700" data-testid="new-project-kept">
         <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-        {t('newProject.kept', 'Filerna följer med projektet. Länken tillbaka kommer till {{email}}.', { email: keep.email })}
+        {t('newProject.kept', 'Filerna sparas när du skapar projektet. Länken tillbaka kommer till {{email}}.', { email: keep.email })}
       </p>
     );
   }

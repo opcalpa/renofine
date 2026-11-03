@@ -435,10 +435,12 @@ export const AppHeader = ({ userName, userEmail, avatarUrl, onSignOut, children,
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56" align="end" forceMount>
               <div className="flex flex-col space-y-1 p-2">
-                <p className="text-sm font-medium leading-none">{userName || 'User'}</p>
-                <p className="text-xs leading-none text-muted-foreground">
-                  {userEmail || ''}
-                </p>
+                <p className="text-sm font-medium leading-none">{userName || userEmail}</p>
+                {userName && (
+                  <p className="text-xs leading-none text-muted-foreground">
+                    {userEmail || ''}
+                  </p>
+                )}
                 {isGuest && guestUserType && (
                   <button
                     className="text-xs leading-none text-muted-foreground/70 hover:text-foreground transition-colors text-left flex items-center gap-1"

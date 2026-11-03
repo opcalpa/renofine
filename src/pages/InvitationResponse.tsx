@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Loader2, CheckCircle, XCircle, Home, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
-import { cloneRfqForBuilder } from "@/lib/rfqClone";
+import { acceptRfqInvitation } from "@/lib/rfqClone";
 
 const WRONG_ACCOUNT = "wrong-account";
 
@@ -115,7 +115,7 @@ const InvitationResponse = () => {
         | null;
 
       if (fetchError || !data) {
-        setError("Invitation not found or expired");
+        setError(t("invitation.notFound", "Inbjudan finns inte längre eller har gått ut. Be den som bjöd in dig att skicka en ny."));
         return;
       }
 
@@ -125,12 +125,12 @@ const InvitationResponse = () => {
       }
 
       if (data.status === "accepted") {
-        setError("This invitation has already been accepted");
+        setError(t("invitation.alreadyAccepted", "Du har redan tackat ja till den här inbjudan. Projektet finns bland dina projekt."));
         return;
       }
 
       if (data.status === "rejected") {
-        setError("This invitation has been declined");
+        setError(t("invitation.alreadyDeclined", "Den här inbjudan är redan avböjd."));
         return;
       }
 
@@ -175,6 +175,22 @@ const InvitationResponse = () => {
         throw new Error(WRONG_ACCOUNT);
       }
 
+      // Use permissions_snapshot if available, fallback to individual columns
+      const perms = invitation.permissions_snapshot || {};
+
+      // A quote request: the scope is copied into the builder's own project by the database, and
+      // the invitation is accepted there only once the copy exists (nattprovet 3 nov).
+      if (perms.role_type === "rfq_builder" || invitation.role_type === "rfq_builder") {
+        const projectId = await acceptRfqInvitation(token!, profile.id);
+        setAccepted(true);
+        toast({
+          title: t("invitation.rfqAccepted", "Quote request received!"),
+          description: t("invitation.rfqAcceptedDescription", "The homeowner's scope has been copied to your workspace. Add your pricing and create a quote."),
+        });
+        setTimeout(() => navigate(`/projects/${projectId}?welcome=rfq`), 2000);
+        return;
+      }
+
       // Fetch contractor_role from invitation (requires auth, so done here)
       let contractorRole: string | null = null;
       const { data: invData, error: invError } = await supabase
@@ -189,19 +205,13 @@ const InvitationResponse = () => {
 
       const isContractor = contractorRole && contractorRole !== 'other';
 
-      // Use permissions_snapshot if available, fallback to individual columns
-      const perms = invitation.permissions_snapshot || {};
-
       // Detect special invitation types
-      const isRfqBuilder = perms.role_type === "rfq_builder" || invitation.role_type === "rfq_builder";
       const isPlanningContributor = perms.role_type === "planning_contributor" || invitation.role_type === "planning_contributor";
       const isCoOwner = perms.role_type === "co_owner" || invitation.role_type === "co_owner";
       // v2 personas
       const isPmHired = perms.role_type === "pm_hired" || invitation.role_type === "pm_hired";
       const isMember = perms.role_type === "member" || invitation.role_type === "member";
-      const roleType = isRfqBuilder
-        ? "rfq_builder"
-        : isPlanningContributor
+      const roleType = isPlanningContributor
           ? "planning_contributor"
           : isCoOwner
             ? "co_owner"
@@ -256,30 +266,27 @@ const InvitationResponse = () => {
         customer_view_access: coOwnerAccess || (isClientInvite ? 'view' : 'none'),
       };
 
-      // RFQ builders: skip share on homeowner's project — they only get the clone
-      if (!isRfqBuilder) {
-        const { data: existingShare } = await supabase
-          .from("project_shares")
-          .select("id")
-          .eq("project_id", invitation.project.id)
-          .eq("shared_with_user_id", profile.id)
-          .maybeSingle();
+      const { data: existingShare } = await supabase
+        .from("project_shares")
+        .select("id")
+        .eq("project_id", invitation.project.id)
+        .eq("shared_with_user_id", profile.id)
+        .maybeSingle();
 
-        const { error: shareError } = existingShare
-          ? await supabase
-              .from("project_shares")
-              .update(sharePayload)
-              .eq("id", existingShare.id)
-          : await supabase
-              .from("project_shares")
-              .insert({
-                project_id: invitation.project.id,
-                shared_with_user_id: profile.id,
-                ...sharePayload,
-              });
+      const { error: shareError } = existingShare
+        ? await supabase
+            .from("project_shares")
+            .update(sharePayload)
+            .eq("id", existingShare.id)
+        : await supabase
+            .from("project_shares")
+            .insert({
+              project_id: invitation.project.id,
+              shared_with_user_id: profile.id,
+              ...sharePayload,
+            });
 
-        if (shareError) throw shareError;
-      }
+      if (shareError) throw shareError;
 
       // Update invitation status
       const { error: updateError } = await supabase
@@ -290,15 +297,13 @@ const InvitationResponse = () => {
       if (updateError) throw updateError;
 
       // Flag profile onboarding — skip WelcomeModal
-      if (!isRfqBuilder) {
-        await supabase
-          .from("profiles")
-          .update({
-            onboarding_welcome_completed: true,
-            onboarding_user_type: isCoOwner ? "homeowner" : (isPlanningContributor ? "homeowner" : "invited_client"),
-          })
-          .eq("id", profile.id);
-      }
+      await supabase
+        .from("profiles")
+        .update({
+          onboarding_welcome_completed: true,
+          onboarding_user_type: isCoOwner ? "homeowner" : (isPlanningContributor ? "homeowner" : "invited_client"),
+        })
+        .eq("id", profile.id);
 
       // Co-owner: auto-add as ROT person if they have personnummer
       if (isCoOwner) {
@@ -320,35 +325,15 @@ const InvitationResponse = () => {
 
       setAccepted(true);
 
-      // RFQ builder: clone homeowner's project into builder's own workspace
-      let redirectTarget: string;
-      if (isRfqBuilder) {
-        try {
-          const cloneResult = await cloneRfqForBuilder(invitation.project.id, profile.id);
-          toast({
-            title: t("invitation.rfqAccepted", "Quote request received!"),
-            description: t("invitation.rfqAcceptedDescription", "The homeowner's scope has been copied to your workspace. Add your pricing and create a quote."),
-          });
-          redirectTarget = `/projects/${cloneResult.projectId}?welcome=rfq`;
-        } catch (cloneErr) {
-          console.error("RFQ clone failed:", cloneErr);
-          toast({
-            title: t("invitation.accepted", "Invitation accepted!"),
-            description: t("invitation.acceptedDescription", "You now have access to the project."),
-          });
-          redirectTarget = `/projects/${invitation.project.id}?welcome=invited`;
-        }
-      } else {
-        toast({
-          title: t("invitation.accepted", "Invitation accepted!"),
-          description: t("invitation.acceptedDescription", "You now have access to the project."),
-        });
-        redirectTarget = invitation.related_quote_id
-          ? `/quotes/${invitation.related_quote_id}?returnTo=/projects/${invitation.project.id}`
-          : invitation.related_invoice_id
-            ? `/invoices/${invitation.related_invoice_id}?returnTo=/projects/${invitation.project.id}`
-            : `/projects/${invitation.project.id}?welcome=invited`;
-      }
+      toast({
+        title: t("invitation.accepted", "Invitation accepted!"),
+        description: t("invitation.acceptedDescription", "You now have access to the project."),
+      });
+      const redirectTarget = invitation.related_quote_id
+        ? `/quotes/${invitation.related_quote_id}?returnTo=/projects/${invitation.project.id}`
+        : invitation.related_invoice_id
+          ? `/invoices/${invitation.related_invoice_id}?returnTo=/projects/${invitation.project.id}`
+          : `/projects/${invitation.project.id}?welcome=invited`;
 
       setTimeout(() => {
         navigate(redirectTarget);
@@ -417,14 +402,14 @@ const InvitationResponse = () => {
           <CardHeader>
             <div className="flex items-center gap-2">
               <XCircle className="h-6 w-6 text-destructive" />
-              <CardTitle>Invitation Error</CardTitle>
+              <CardTitle>{t("invitation.errorTitle", "Inbjudan går inte att öppna")}</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-muted-foreground">{error}</p>
-            <Button onClick={() => navigate("/")} variant="outline" className="w-full">
+            <Button onClick={() => navigate("/projects")} variant="outline" className="w-full">
               <Home className="h-4 w-4 mr-2" />
-              Go Home
+              {t("invitation.toMyProjects", "Till mina projekt")}
             </Button>
           </CardContent>
         </Card>

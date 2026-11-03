@@ -4942,6 +4942,10 @@ export type Database = {
         Args: { p_token: string }
         Returns: Json
       }
+      accept_rfq_invitation: {
+        Args: { p_token: string }
+        Returns: string
+      }
       get_invitation_by_token: {
         Args: { p_token: string }
         Returns: Json

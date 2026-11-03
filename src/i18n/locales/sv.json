@@ -1044,6 +1044,11 @@
     "emptyLine": "Beskriv jobbet eller släpp en mapp med offerter och ritningar, så gör Renaida ett projekt av det."
   },
   "invitation": {
+    "notFound": "Inbjudan finns inte längre eller har gått ut. Be den som bjöd in dig att skicka en ny.",
+    "alreadyAccepted": "Du har redan tackat ja till den här inbjudan. Projektet finns bland dina projekt.",
+    "alreadyDeclined": "Den här inbjudan är redan avböjd.",
+    "errorTitle": "Inbjudan går inte att öppna",
+    "toMyProjects": "Till mina projekt",
     "youreInvited": "Du är inbjuden!",
     "invitedToProject": "Du har blivit inbjuden att följa ett renoveringsprojekt",
     "from": "Från",
@@ -1829,6 +1834,7 @@
     "multiPlanProjects": "Flerprojektplaner: Skapa separata planer för olika våningar eller designalternativ"
   },
   "roles": {
+    "quoteRequest": "Offertförfrågan",
     "title": "Team & Inbjudningar",
     "description": "Hantera projektteammedlemmar och inbjudningar",
     "projectOwner": "Projektägare",
@@ -7604,6 +7610,11 @@
     "defaultSaved": "Standardvärde sparat i profilen"
   },
   "homeownerPlanning": {
+    "sentToday": "i dag",
+    "sentYesterday": "i går",
+    "waitingForQuote": "Väntar på svar från {{who}}, skickad {{when}}.",
+    "waitingForQuotes": "Väntar på svar från {{count}} hantverkare, första skickad {{when}}.",
+    "requestAnotherQuote": "Be fler om offert",
     "introTitle": "Planera ditt projekt",
     "plannedBudget": "Din budget",
     "introDescription": "Lägg till rum, beskriv arbetsuppgifter och uppskatta kostnader. När du är nöjd kan du skapa en offert eller aktivera projektet.",
@@ -11381,7 +11392,7 @@
     "keepAsk_other": "Dina {{count}} filer sparas bara med ett konto. Mejl räcker, inget lösenord.",
     "keepEmailPh": "din@mejl.se",
     "keepSave": "Spara filerna",
-    "kept": "Filerna följer med projektet. Länken tillbaka kommer till {{email}}.",
+    "kept": "Filerna sparas när du skapar projektet. Länken tillbaka kommer till {{email}}.",
     "keepTakenLink": "Den adressen har redan ett konto. Vi har mejlat en inloggningslänk, öppna den och släpp filerna igen.",
     "keepTaken": "Den adressen har redan ett konto. Logga in med den och släpp filerna igen.",
     "keepFailed": "Det gick inte att spara just nu. Projektet går ändå att skapa, utan filerna."

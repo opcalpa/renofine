@@ -565,8 +565,9 @@ const Projects = () => {
               {(() => {
                 const h = new Date().getHours();
                 const key = h < 5 ? "night" : h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
-                return t(`dashboard.greeting.${key}`);
-              })()}, {(profile.name as string).split(" ")[0]}.
+                const firstName = (profile.name as string | null)?.split(" ")[0];
+                return firstName ? `${t(`dashboard.greeting.${key}`)}, ${firstName}.` : `${t(`dashboard.greeting.${key}`)}.`;
+              })()}
             </h1>
             {/* Task count was a hardcoded literal 0 — dropped rather than fake it. */}
             <p className="text-[15px] text-muted-foreground leading-relaxed">

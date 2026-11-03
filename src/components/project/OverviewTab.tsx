@@ -19,6 +19,7 @@ import { useOverviewData } from "./overview/useOverviewData";
 import { PulseTiles } from "./overview/PulseTiles";
 import { UnpaidInvoicesPanel, UnpaidInvoicesTile, useUnpaidInvoices } from "./overview/UnpaidInvoices";
 import { ApprovalsPanel, ApprovalsTile, useAwaitingApproval, useCustomerInvoicesToPay } from "./overview/WaitingForCustomer";
+import { usePendingQuoteRequests } from "./overview/pendingQuoteRequests";
 import { ProjectDocumentsCard } from "./overview/ProjectDocumentsCard";
 // OverviewFeedSection removed — unified into ProjectChatSection
 import { ProjectSettingsDialog } from "./overview/ProjectSettingsDialog";
@@ -257,6 +258,7 @@ const OverviewTab = ({
   // supplier invoice they read in themselves; changes and quotes to answer are their own tile.
   const { data: customerInvoices = [] } = useCustomerInvoicesToPay(project.id, !isGuest && isHomeowner);
   const { data: approvals = [] } = useAwaitingApproval(project.id, !isGuest && isHomeowner);
+  const { data: pendingQuotes = [] } = usePendingQuoteRequests(project.id, !isGuest && isHomeowner && isProjectOwner);
   const unpaidInvoices = isHomeowner ? [...customerInvoices, ...supplierInvoices] : supplierInvoices;
   const openUnpaidInvoice = (id: string) => {
     if (customerInvoices.some((inv) => inv.id === id)) navigate(`/invoices/${id}`);
@@ -300,6 +302,7 @@ const OverviewTab = ({
     hasBudget: (project.contract_value ?? 0) > 0,
     hasDeadline: !!project.finish_goal_date,
     hasTeam: hasClient,
+    hasPendingQuoteRequest: pendingQuotes.length > 0,
   };
   const { tips, dismiss, isDismissed } = useContextualTips(tipContext);
 

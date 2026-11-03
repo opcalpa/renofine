@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -15,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { Send, Mail, Download, CheckCircle2, Loader2, MapPin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { appLocale } from '@/lib/appLocale';
+import { pendingQuoteRequestsKey } from "./pendingQuoteRequests";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -53,6 +55,7 @@ export function ShareRfqDialog({
 }: ShareRfqDialogProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [tasks, setTasks] = useState<RfqTask[]>([]);
   const [rooms, setRooms] = useState<RfqRoom[]>([]);
   const [email, setEmail] = useState("");
@@ -170,6 +173,7 @@ export function ShareRfqDialog({
       }
 
       setSent(true);
+      queryClient.invalidateQueries({ queryKey: pendingQuoteRequestsKey(projectId) });
       toast({ description: t("shareRfq.inviteSent", "Invitation sent!") });
     } catch {
       toast({ variant: "destructive", description: t("common.errorSaving", "Could not send invitation") });

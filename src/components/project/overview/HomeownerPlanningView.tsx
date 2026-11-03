@@ -21,6 +21,7 @@ import { formatCurrency } from "@/lib/currency";
 import { useMeasurement } from "@/contexts/MeasurementContext";
 import { PlanningRoomList } from "./PlanningRoomList";
 import { ShareRfqDialog } from "./ShareRfqDialog";
+import { usePendingQuoteRequests, waitingForQuoteLine } from "./pendingQuoteRequests";
 import { GuestLoginPrompt } from "@/components/guest/GuestLoginPrompt";
 import { StartProjectModal } from "./StartProjectModal";
 import { PlanningWizard } from "./planning-wizard/PlanningWizard";
@@ -159,11 +160,13 @@ export function HomeownerPlanningView({
   onDismissAllReminders,
   onHeaderActions,
 }: HomeownerPlanningViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const ms = useMeasurement();
   const { showTaxDeduction } = useTaxDeductionVisible();
   const { isGuest } = useGuestMode();
+  // A request already out: the next step is the builder's, so the page says it waits instead of asking again.
+  const { data: pendingQuotes = [] } = usePendingQuoteRequests(projectId, !isGuest && !contributorMode);
   const [tasks, setTasks] = useState<HomeownerTask[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [measureRequest, setMeasureRequest] = useState<{ roomId: string; nonce: number } | null>(null);
@@ -716,7 +719,9 @@ export function HomeownerPlanningView({
           </h3>
           {totalTasks > 0 && !contributorMode ? (
             <p className="text-sm text-foreground mt-1 leading-relaxed" data-testid="homeowner-next">
-              {unmeasured
+              {pendingQuotes.length > 0
+                ? waitingForQuoteLine(pendingQuotes, t, i18n.language)
+                : unmeasured
                 ? t("guestEstimate.nextMeasure", "Nästa: skriv in måtten för {{room}}, så räknar Renaida resten.", { room: unmeasured.name })
                 : t("homeownerPlanning.nextQuote", "Nästa: be hantverkare om offert på planen.")}
             </p>
@@ -742,12 +747,14 @@ export function HomeownerPlanningView({
             )}
             <Button
               size="sm"
-              variant={unmeasured ? "outline" : "default"}
+              variant={unmeasured || pendingQuotes.length > 0 ? "outline" : "default"}
               className="gap-1.5"
               onClick={() => isGuest ? setLoginPromptAction("share_rfq") : setShareDialogOpen(true)}
             >
               <Send className="h-3.5 w-3.5" />
-              {t("homeownerPlanning.requestQuote", "Be om offert")}
+              {pendingQuotes.length > 0
+                ? t("homeownerPlanning.requestAnotherQuote", "Be fler om offert")
+                : t("homeownerPlanning.requestQuote", "Be om offert")}
             </Button>
             <Button
               size="sm"

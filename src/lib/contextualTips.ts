@@ -28,6 +28,7 @@ export type TipTriggerType =
   | "hasBudget"      // "true" or "false"
   | "hasDeadline"    // "true" or "false"
   | "hasTeam"        // "true" or "false"
+  | "hasPendingQuoteRequest" // "true" or "false"
   | "completionPct"; // numeric comparison: "<25", ">75"
 
 export interface TipTrigger {
@@ -319,6 +320,7 @@ export const CONTEXTUAL_TIPS: ContextualTip[] = [
     triggers: [
       { type: "projectStatus", value: "planning" },
       { type: "taskCount", value: ">2" },
+      { type: "hasPendingQuoteRequest", value: "false" },
     ],
     matchAll: true,
     role: "homeowner",
@@ -460,6 +462,7 @@ export interface TipContext {
   hasBudget?: boolean;
   hasDeadline?: boolean;
   hasTeam?: boolean;
+  hasPendingQuoteRequest?: boolean;
 }
 
 function matchesNumericComparison(value: number | undefined, comparison: string): boolean {
@@ -498,6 +501,8 @@ function matchesTrigger(trigger: TipTrigger, ctx: TipContext): boolean {
       return ctx.hasDeadline !== undefined && String(ctx.hasDeadline) === trigger.value;
     case "hasTeam":
       return ctx.hasTeam !== undefined && String(ctx.hasTeam) === trigger.value;
+    case "hasPendingQuoteRequest":
+      return String(ctx.hasPendingQuoteRequest ?? false) === trigger.value;
     default:
       return false;
   }

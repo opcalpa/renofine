@@ -50,6 +50,10 @@ export async function becomeUserByEmail(email: string): Promise<BecomeUserResult
       }
       return { status: 'failed', message: error.message };
     }
+    // The address makes the user permanent at once (autoconfirm), but the session's token still says
+    // anonymous until it is renewed, and RLS reads the token: inviting someone was refused (nattprovet 3 nov).
+    const refreshed = await supabase.auth.refreshSession();
+    if (refreshed.error) return { status: 'failed', message: refreshed.error.message };
   }
 
   const { data: userData } = await supabase.auth.getUser();
@@ -62,6 +66,8 @@ export async function becomeUserByEmail(email: string): Promise<BecomeUserResult
     await supabase
       .from('profiles')
       .update({
+        // handle_new_user names everyone without a name "User"; an empty name greets them as "du" instead.
+        name: '',
         language_preference: language,
         ...(role === 'homeowner' || role === 'contractor' ? { onboarding_user_type: role } : {}),
         ...(role === 'contractor' ? { is_professional: true } : {}),

@@ -19870,7 +19870,7 @@ migration), plus en unit på normaliseringen.
 
 ---
 id: nattprov-offertforfragan-ger-ingen-atkomst
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, rfq, hemagare, rls]
 created: 2026-11-03
@@ -19906,9 +19906,11 @@ med Homeowner förvald kommer av att rfq-grenen hoppar över onboarding-flaggan 
 **Fix:** gör accept + kloning till en SECURITY DEFINER-RPC som kontrollerar token och mejl, kopierar projekt, rum och
 arbeten och först då sätter accepted; byt etiketten mot "Offertförfrågan" och översätt felsidan.
 
+
+**KLART 3 nov (jobb 3):** migration `20261103140000_accept_rfq_invitation.sql` (i prod): `accept_rfq_invitation(token)` är SECURITY DEFINER, kollar token, rfq-typ, inloggad icke-anonym och mejl (Gmail-alias som ett), kopierar projekt, rum och arbeten (room_ids mappas, okända tappas) och sätter accepted först därefter; andra anropet ger samma kopia. Profilen får välkomsten klar och `contractor` bara om typen var tom. Sidan anropar funktionen (`src/lib/rfqClone.ts` `acceptRfqInvitation`) och länkar fastigheten efteråt. Felsidan svensk ("Du har redan tackat ja … Projektet finns bland dina projekt", knapp Till mina projekt). Team visar "Offertförfrågan" i stället för Projektledare. e2e `rfq-builder-reaches-scope` grön (3 rum, 9 arbeten kopierade). Kvar ur samma flöde: inget.
 ---
 id: nattprov-gastkonto-ar-halvt
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, bugfix, gast, plg, auth]
 created: 2026-11-03
@@ -19942,6 +19944,8 @@ inte varför. Det som ändrar mig: en 403 från en session som fått ny token ef
 saveDemoDrawing-vägen), spara besökarens namn eller fråga det, och säg "Sparas när du skapar projektet" tills Skapa är
 tryckt.
 
+
+**KLART 3 nov (jobb 3):** `becomeUserByEmail` förnyar sessionen efter `updateUser({ email })` (en väg för kortet och saveDemoDrawing). Bevisat mot prod med ett provkonto: token `is_anonymous` true före, false efter, och spärren "Anonymous users cannot invite" slår inte längre till. Namnet sätts till tomt i stället för "User": startsidan säger "God kväll." / "Välkommen, du", menyn visar mejlen, mejlen till mottagare faller tillbaka på adressen. Raden efter mejlet säger "Filerna sparas när du skapar projektet." Provkontot `carl.palmquist+guestrefresh…` finns kvar i prod.
 ---
 id: nattprov-renaidas-plan-foljer-inte-med
 status: todo
@@ -20142,7 +20146,7 @@ befintliga rader i stället).
 
 ---
 id: nattprov-skickad-forfragan-syns-inte
-status: todo
+status: done
 priority: P3
 tags: [nattprov-2026-11-03, hemagare, oversikt]
 created: 2026-11-03
@@ -20163,6 +20167,8 @@ läget-bricka som läser `project_invitations` och jag missat.
 
 **Fix:** dölj påminnelsen när en förfrågan väntar och visa en rad "Väntar på svar från <mejl> sedan <dag>" i Läget.
 
+
+**KLART 3 nov (jobb 3):** Planering-vyns nästa-rad säger "Väntar på svar från <namn/mejl>, skickad i dag/i går/3 nov." (flera: "från 2 hantverkare"), knappen blir sekundär "Be fler om offert", och påminnelsen `next_invite_builder` döljs (trigger `hasPendingQuoteRequest`). Listan förnyas när förfrågan skickas. Läser bara obesvarade, ej utgångna `rfq_builder`-inbjudningar (`overview/pendingQuoteRequests.ts`). Sedd i skärmbild; e2e täcker raden och att den försvinner efter svaret.
 ---
 id: nattprov-fackord-i-oversattningen
 status: todo
