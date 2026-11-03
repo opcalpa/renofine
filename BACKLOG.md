@@ -13,6 +13,74 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: landing-stage-real-planner-2026-11-03
+status: todo
+priority: P1
+tags: [landning, planerare, growth, pelare-visuell, carl-request, omdomesmodellen]
+created: 2026-11-03
+resources: [Referensrundan 3 nov | /Users/calpa/PA/Documents/Projekt/Renofine/Design/Canvas/2026-11-03 referensrunda landning/referensrunda.md, Konceptet 2 nov | /Users/calpa/PA/Documents/Projekt/Renofine/Design/Canvas/2026-11-02 landningssida ett blad/koncept.md, Canvasen i Claude Design | https://claude.ai/artifact/5V7R5NvS9Mf7tCWRqbX97V]
+---
+## Landningssidan: scenen är den riktiga planeraren i låst läge, med Ritning, Rum, Budget, Inköp och Kundvy
+
+**Vad Carl vill (3 nov):** hjältens bild ska vara appen själv, interaktiv, med appens senaste teknik: ett låst läge som
+växlar mellan planritning, väggvy och 3D, flikar som funkar (Rum, Budget, Inköp, Kundvy), mer info vid hover och
+klick på objekt, och ritningen ska se bättre och mer verklig ut. Utmaningen är att få in allt utan att det blir
+plottrigt. "Nailar vi denna kommer vi långt."
+
+**Domen (omdömesmodellen 3 nov, efter referensrundan och kodkartläggningen):** rätt, och det är exakt vad nio av tolv
+sidor hösten 2026 gör: rubrik, en rad, en knapp, och sedan produktens riktiga fönster utan webbläsarram. Det byggs
+som ett eget **scen-läge** av planeraren, inte som en kopia och inte som dagens projektsida i en ram.
+
+### Så byggs det (verifierat mot koden 3 nov)
+
+1. **En egen rutt `/embed/stage`, visad i en iframe i hjälten.** Skälen är i koden: `FloorMapEditor` antar en hel sida
+   (`SpacePlannerTopBar` är `fixed top-0 z-[60]`, innehållet `h-screen`, panelerna `absolute top-14`), den har ett
+   history-guard och de globala storarna (`useFloorMapStore`, `useEditorUiStore`) tål bara en planerare per dokument.
+   I en iframe stämmer allt det av sig självt, och landningsrutten slipper Konva och three (kommentaren i
+   `src/App.tsx:12-18` säger att den splitten är avsiktlig). Prejudikat finns: `/embed/renaida` (`pages/EmbedRenaida.tsx`).
+   Telefonen får en stillbild av scenen (mobilen granskar, datorn ritar), ingen iframe.
+2. **Scenen sätts ihop av de riktiga delarna, inte av `FloorMapEditor`:** `EditorCanvas isReadOnly` (viewer-gester:
+   panorera, nypa, tryck öppnar panel), `RoomElevationView viewOnly`, `ThreeDFloorPlan isReadOnly` (lazy som i dag),
+   `PlannerViewSwitch` (Plan, Vägg, 3D) och detaljpanelerna i `PanelReadOnlyProvider`. Ingen `SpacePlannerTopBar`,
+   ingen `EditorToolbar`, ingen `HomeTreePanel`, ingen `DemoBanner`, ingen `DemoRoleModal`, ingen `DemoPageGuide`.
+   OBS: `FloorMapEditor.tsx:55` gör demon ritbar (`viewOnly = (isReadOnly && !isDemo) || isPhone`); scenen går inte
+   den vägen utan sätter `isReadOnly` rakt på delarna.
+3. **Flikarna är de riktiga komponenterna med läs-läge tvingat:** Rum = `RoomsListV2` (rummen laddas som
+   `loadPublicDemoData` gör, `ProjectDetail.tsx:644-693`), Budget = `BudgetTabCore` med `isReadOnly` (i dag renderas
+   demon med `budget: "edit"`, scenen tvingar view), Inköp = `PurchaseRequestsTab`, Kundvy = `CustomerViewTab`
+   (`useClientViewData`, `useOverviewData`). Scenen går förbi `useProjectPermissions` (som nekar Kundvy för gästen) och
+   visar läs-läge rakt av. Verifiera först att varje flik renderar för en anonym besökare: RLS-läsning finns för
+   projects, rooms, tasks, materials, floor_map_*, purchase_orders, invoices, quotes (migr. 20260215100000 och
+   20260818090000); milestones och profiles måste kollas (profiles-läsning för anonym togs bort 20260903).
+4. **Chrome utan plotter, en rad:** vänster projektets namn och fem flikar (Ritning, Rum, Budget, Inköp, Kundvy),
+   höger det segmenterade valet Plan, Vägg, 3D bara när Ritning är vald. Inget annat. Inga verktyg, inga lager,
+   ingen sökruta. Hjulet över scenen rullar sidan, aldrig zoomar (annars fastnar besökaren i ramen); zoom med nypa
+   eller två knappar nere till höger. Väggvyn öppnas från Vägg med rummet som är markerat, annars första rummet
+   (i dag krävs ett mål eller en toast; scenen förväljer).
+5. **Hover och klick:** i dag finns inga hover-kort på ritytan, bara markering (`SelectTool.ts:119-127`), och klick
+   öppnar detaljpanelerna. Scenen får **hover-raden** som en riktig funktion i appen (pelare-basal, syns i alla
+   läs-lägen): en rad vid markören med namn, yta och summa ("Badrum, 4,0 m², 154 000 kr"), för vägg längd och
+   höjd, för objekt namn och mått. Klick öppnar den riktiga panelen (Rumsdetaljer, Väggdetaljer, Objektdetaljer)
+   i läs-läge till höger i scenen. Appen vinner funktionen, scenen får den gratis.
+6. **Ritningen måste se bättre ut**, och det är demoprojektets innehåll, inte kod: ett eget kort
+   `demo-project-showpiece-2026-11-03` (kök med bänk och vitvaror, badrum med dusch och WC, kulörer, mått på,
+   arbeten och budget som går ihop, kvitto och offert i rätt läge så Inköp och Kundvy har något att visa).
+   Scenen visar det demoprojekt besökaren sedan öppnar, så det ska vara samma blad.
+7. **Laddning:** hjälten målar rubrik och knapp direkt, ramen visar arkets skelett tills scenen är uppe, 3D laddas
+   först vid klick (285 KB gz i dag). Scenens chunk ska mätas; målet under 600 KB gz utan 3D.
+8. **e2e:** `e2e/lib/demoPlanner.ts:88` och sju spec-filer klickar `Titta på ett exempel` med `.first()`, och
+   `onboarding-one-way.spec.ts` pinnar `Visa min plan` och `Prova Renofine`. Pekas om när hjälten byts. Ny e2e:
+   scenen renderar, flikarna byter, Vägg och 3D växlar, hjulet rullar sidan, inget skrivs (jfr
+   `planner-demo-writes-nothing.spec.ts`), telefonen får stillbilden. Blind granskning efteråt.
+
+### Ordning
+Steg 1 till 4 först (scenen med Ritning och flikarna), sedan 5 (hover-raden), 6 parallellt som innehållsjobb, 8 sist.
+Resten av sidan (sekvensen, dörren) enligt canvasen och koncept § 3 till 4, men hjälten är det som avgör.
+
+**Mätt:** besökare som klickar i scenen (flik, Vägg, 3D, ett rum) innan de klickar Prova. PostHog-event
+`landing_stage_interact` med vad som klickades.
+
+---
 id: ai-konsult-sparet-2026-11-01
 status: todo
 priority: P2
@@ -19720,7 +19788,10 @@ bjuds in stoppas av versaler i adressen, och kommer hon in skickas hon till ett 
    `nattprov-offertens-bottenrad-genomskinlig`, `nattprov-offertchatten-tappar-sammanhang`,
    `nattprov-vantande-inbjudan-visar-fel-behorighet`, `nattprov-arbetsdatum-slut-fore-start`.
 
-**Öppen fråga till Carl:** är `material_estimate` kostnad eller kundpris? Kunden ser värdet som "Materialbudget" (G4).
+**Frågan om `material_estimate` är avgjord ur koden (3 nov):** det är firmans KOSTNAD för material. Påslaget läggs ovanpå
+(`PlanningTaskList.tsx:2440`, `EconomyTab.tsx:89`: `material_estimate * (1 + material_markup_percent/100)`). Kunden kan läsa
+både den och `material_markup_percent` (tasks-SELECT, ingen kolumngrind) och ser den som "Materialbudget". Tillägg i
+`nattprov-kunden-far-firmans-arbetsdialog`. Provskrivningarna (offerter, mejl-HTML) är gjorda och bevisade 3 nov.
 
 ---
 id: nattprov-dela-offert-kolumn-saknas
@@ -20740,6 +20811,14 @@ permissions.isClient`: inga inputs, ingen papperskorg, ingen Uppdatera, ingen AI
 `.update(...).select("id")` och `.delete().select("id")`, och 0 rader = fel ("Du kan inte ändra det här arbetet").
 e2e: kundkontot öppnar ett arbete, ser ingen papperskorg och ingen "Interna anteckningar".
 
+**Tillägg 3 nov, `material_estimate` och `material_markup_percent`:** samma läge som `internal_notes`. `material_estimate` är
+firmans inköpskostnad för materialet (påslaget räknas ovanpå i `PlanningTaskList.tsx:2440` och `EconomyTab.tsx:89`), och
+`material_markup_percent` är påslaget. Båda ligger på `tasks` och läses av kunden. Kunden ser kostnaden som
+"Materialbudget" (varukorgens tooltip i `TasksTableView.tsx:418-426`) och kan räkna ut påslaget. Ekonomins fem ord:
+hemägaren ser aldrig Kostnad eller Påslag. I prod har 2 arbeten i kunddelade projekt värdet (G4). Undantag: i ett projekt
+hemägaren själv leder är talet hennes egen uppskattning, där ska det synas. Fix: flytta båda kolumnerna (och
+`material_items`, där `markup_percent` per rad bor) till `task_costs` tillsammans med `internal_notes`.
+
 ---
 id: nattprov-kunden-kan-skriva-offerter
 status: todo
@@ -20748,6 +20827,13 @@ tags: [nattprov-2026-11-03, sakerhet, rls, offert, kundvy]
 created: 2026-11-03
 ---
 ## En inbjuden kund kan ändra firmans offerter och ÄTA, även utkast, och därmed projektets kontraktsvärde
+
+**BEVISAT 3 nov (Carls ok, provskrivning som Anna i ett DO-block som alltid rullas tillbaka):** som `authenticated` med
+Annas `sub` gav `update quotes set total_amount = 1` på den skickade OFF-2026-001 **1 rad**, och `title` på utkastet
+OFF-2026-002 **1 rad**. Värre: `update quotes set total_amount = 1000, status = 'accepted'` på OFF-2026-001 gav 1 rad och
+projektet blev **status active, contract_value 1000.00** (offerten var 109 000 kr). Kunden kan alltså godkänna firmans
+offert till ett pris hon själv väljer. Efteråt verifierat orört: OFF-2026-001 109 000 kr sent, projektet quote_sent,
+contract_value null. Fixen nedan är oförändrad men ska göras före allt annat i indexet.
 
 **Vad användaren märker:** inget i UI:t. Med devtools kan kunden sätta `status = 'accepted'` på ett ÄTA-utkast eller
 ändra `total_amount`; triggern skriver då om projektets kontraktsvärde och status.
@@ -20767,7 +20853,7 @@ acceptera/avböja och sätta `viewed_at` (20260221130000), men släpper allt. Kl
    `user_can_view_costs`/`user_can_edit_costs`). Read-only-simulering som Anna: predikatet = true.
 2. Skyddar en trigger kolumnerna? Triggrarna på quotes: activity, reverse_charge_guard, updated_at, nummer, status-sync.
    Ingen kolumn- eller rollvakt.
-3. Provskrivning: inte gjord (bara SELECT i natt). Därför P1 som härlett, inte bevisat. Bevis: kör samma
+3. Provskrivning: gjord 3 nov, se BEVISAT överst. (Natten: bara SELECT, därför först härlett.) Bevis: kör samma
    `update quotes set total_amount = total_amount where id = …` som Anna i en transaktion som rullas tillbaka (så som
    `tasks-update-slapper-in-kunden` bevisades), med Carls ok.
 Det som ändrar mig: att provskrivningen ger 0 rader.
@@ -21039,9 +21125,13 @@ de tre andra mallarna). Ingen `escapeHtml` finns i funktionen, i `send-quote-ema
 
 **Motbevisförsök:** (1) Säkrar Resend eller Gmail HTML åt oss? Nej, Resend skickar `html` som det är; Gmail tar bort
 skript men inte länkar, bilder eller formatering. (2) Är fälten redan begränsade vid inmatning? Inte vad jag hittade i
-grep; projektnamnet är fri text. (3) Kräver det ett konto? Ja, och konto kostar ingenting, så det är ingen grind. Inte
-provat skarpt (skulle kräva ett riktigt utskick med HTML i namnet till eget alias, Carls ok). Det som ändrar mig: en
-sanering före mallen som jag missat.
+grep; projektnamnet är fri text. (3) Kräver det ett konto? Ja, och konto kostar ingenting, så det är ingen grind.
+(4) **BEVISAT 3 nov (Carls ok):** testprojektet döptes tillfälligt till `Lind <a href="https://example.com/renofine-login"
+style="display:block;background:#dc2626;…">PROV: falsk knapp, Logga in här</a>`, en inbjudan till
+carl.palmquist+htmlprobenov3 skapades och `send-project-invitation` anropades som Marek. Gmail visade länken som en röd
+knapp två gånger (rubrik och brödtext), avsändare "Marek Bygg & Plattsättning AB via Renofine <hello@renofine.com>"
+(Gmail-tråd 1a1a08c01900a11d). Ämnesraden fick den råa HTML-koden; en angripare håller den ren genom att lägga länken i
+meddelandet i stället. Namnet och inbjudan återställda/raderade direkt.
 
 **Fix:** en `escapeHtml()` i `supabase/functions/_shared/` och använd den på varje värde som kommer från en användare i alla
 sex mejlfunktioner (invitation, quote, invoice, intake, feedback, planner-reminder); ta bort `<>"` och radbrytningar ur
