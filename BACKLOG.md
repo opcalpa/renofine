@@ -21175,3 +21175,24 @@ intake, feedback, planner-reminder). Lovorden i offertförfrågan (steg 1-3) hå
 **Fix:** en layout i `_shared/emailLayout.ts` (logga, ett kort, en knapp, sidfot "Renofine, renovering enklare" och varför
 man fick mejlet) som alla mallar fyller med rubrik, text och knapp; den gör också HTML-säkringen ovan på ett ställe. Kör
 texterna genom copywriter-skillen. Använd namn, aldrig rollord ("Sofia", inte "Hemägaren").
+
+---
+id: planner-tecknad-vy-filter
+status: idea
+priority: P3
+tags: [planerare, pelare-visuell, ide, omdomesmodellen]
+created: 2026-11-03
+---
+## Idé: ritningen i tecknad akvarellstil, som ett visningsfilter
+
+**Carls ord (3 nov):** "den här tecknade stilen tror jag folk gillar väldigt mycket, tänk om vår ritprogram kunde lära sig
+göra om vissa passande aspekter av designs i ritverktyget till denna stil, som ett view filter typ"
+
+**Referensen:** en fasad (butiken "Vanbruun") i handritad stil: tusch med lätt ojämn linje, akvarelltoner (ljusblå fönster,
+varma trä- och mässingstoner, grå sten), mjuka skuggor, papperskänsla.
+Bild: `~/PA/Documents/Projekt/Renofine/Design/Canvas/2026-11-03 tecknad stil referens.png`
+
+**Inte prövat än.** Öppna frågor till omdömesmodellen: vilka vyer (plan, väggvy, 3D) och vilka "passande aspekter";
+filter i webbläsaren (SVG/canvas-shader, deterministiskt) eller bildmodell; hur det går ihop med husregeln "gör inget
+fult / hårfina linjer, arkitektens ritspråk" och beslutet "ingen fotoreal" (10-13); vem det är för (hemägaren som visar
+renoveringen, delningskort, landningssidan som är "ett ritningsblad").
