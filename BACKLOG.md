@@ -365,6 +365,32 @@ chatten bakom "Hellre prata med Renaida". Namnet härleds ("Nytt kök, Odengatan
 samtal) och den tomma sidan (`project-open-empty-page-2026-11-01`).
 
 ---
+id: renaida-svarar-ur-dokumenten-2026-11-03
+status: todo
+priority: P2
+tags: [ai, rag, renaida, help-bot, eval, carl-request]
+created: 2026-11-03
+---
+## Renaida svarar ur dokumenten (RAG steg 2)
+
+Carl 3 nov: "ska inte RAG-frågorna gå via Renaida?" Ja, till slut: användaren ska inte veta var svaret bor (dokument,
+Budget, rumslistan). Fältet i Filer går först och stannar (kontraktet syns där: citat, klick till sidan, "saknas").
+Underlag: `docs/rag-projektdokument-2026-11.md` § 6.
+
+**Bygg (arbetshästen, ett par dagar):**
+1. help-bots projektväg anropar `search_document_chunks` med användarens token och lägger träffar över en tröskel som
+   avsnittet "Ur dokumenten" (fil, sida) i sin kontext. Ingen ny prompt, samma RLS.
+2. Renaidas svarskort renderar citatrader med samma komponent som `AskDocumentsPanel`; klick öppnar PDF:en på sidan.
+3. Router-evalen får tio dokumentfrågor (facit: dokument) och tio som ser ut som dokumentfrågor men är appfrågor
+   ("var laddar jag upp fakturan?").
+4. `document_questions` får kolumnen `source` (filer | renaida) så loggen visar var folk frågar.
+
+**Grind före start:** pusha fältet (gjort 3 nov, live), läs `document_questions` en vecka. Står loggen stilla är det inte
+Renaida som saknas.
+👤 Hemägaren frågar Renaida "vad gäller för garantin på fläkten?" och får svaret med sidan, utan att veta att det låg i
+ett dokument.
+
+---
 id: fraga-projektdokumenten-rag-2026-10-30
 status: todo
 priority: P1
