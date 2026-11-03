@@ -51,6 +51,8 @@ interface CameraControlsProps {
   targetRef?: { current: THREE.Vector3 };
   /** Stand here instead of framing the bounds (Vägg → 3D: in front of the wall you were looking at). */
   view?: CameraView | null;
+  /** In a frame (the landing page's scene): the plain wheel scrolls the page; pinch and ctrl/cmd + wheel zoom. */
+  wheelScrollsPage?: boolean;
 }
 
 export function CameraControls({
@@ -63,6 +65,7 @@ export function CameraControls({
   enableDamping = true,
   targetRef,
   view,
+  wheelScrollsPage = false,
 }: CameraControlsProps) {
   const controlsRef = useRef<OrbitControlsType>(null);
   const { camera, gl, raycaster, pointer, scene } = useThree();
@@ -161,6 +164,7 @@ export function CameraControls({
   // made the old zoom race (Carl 2026-10-09: "svårt att förflytta sig").
   const lastTrackpadRef = useRef(0);
   const handleWheel = useCallback((event: WheelEvent) => {
+    if (wheelScrollsPage && !event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
     if (event.ctrlKey) {
       zoomAt(Math.exp(event.deltaY * 0.01));
@@ -178,7 +182,7 @@ export function CameraControls({
     }
     lastTrackpadRef.current = event.timeStamp;
     panBy(event.deltaX, event.deltaY);
-  }, [zoomAt, panBy]);
+  }, [zoomAt, panBy, wheelScrollsPage]);
 
   // Dev-only handle for e2e/screenshots: put the camera exactly somewhere.
   useEffect(() => {

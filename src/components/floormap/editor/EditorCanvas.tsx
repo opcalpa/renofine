@@ -28,6 +28,7 @@ import { EmptyPlanInvite } from './EmptyPlanInvite';
 import { ClearPlanDialog } from './ClearPlanDialog';
 import { calculateFitToContent, fitPadding } from '../canvas/utils/fitToContent';
 import { EditorHud } from './EditorHud';
+import { HoverRow } from './HoverRow';
 import { FloatingSelectionToolbar } from './FloatingSelectionToolbar';
 import { EditorContextMenu } from './EditorContextMenu';
 import { wheelZoomFactor, zoomAbout } from './core/wheelZoom';
@@ -752,6 +753,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: Edit
       {!isReadOnly && <WallViewsDock />}
       {!isReadOnly && <TextEditor />}
       <RoomNamingController isReadOnly={isReadOnly} isDemo={isDemo} />
+      {isReadOnly && <HoverRow container={containerRef} />}
       <Stage
         ref={stageRef}
         width={size.width}

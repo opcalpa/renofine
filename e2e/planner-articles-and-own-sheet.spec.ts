@@ -8,7 +8,7 @@ import { dismissDemoGuide, openDemoPlanner } from './lib/demoPlanner';
  * - A firm opens the kitchen's Mängder from the room's bar, types a price and sees the sum; a
  *   homeowner sees the quantities without a price box.
  * - Opening the panel never moves the canvas, and a room under the panel slides out beside it.
- * - "Börja rita, utan konto" opens a sheet called Min ritning without the Demo mark; a name typed
+ * - The hero's "Rita upp bostaden" opens a sheet called Min ritning without the Demo mark; a name typed
  *   in Namnge rummet survives a click on Spara min ritning; /demo opens the example project.
  *
  * Nothing is written to the database: the demo's prices live in the tab.
@@ -101,7 +101,7 @@ test('eget blad: Min ritning utan Demo-märke, namnet överlever Spara min ritni
     localStorage.setItem('i18nextLng', 'sv');
   });
   await page.goto('/');
-  await page.getByText('Börja rita, utan konto').locator('visible=true').first().click();
+  await page.getByTestId('landing-hero-cta').click();
   await page.waitForURL(/\/projects\//);
   // No guide over her own sheet: its empty view says what to do (Carl 3 nov).
   await expect(page.getByRole('alertdialog')).toHaveCount(0);

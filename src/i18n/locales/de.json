@@ -18,10 +18,7 @@
     "hero": {
       "pill": "Triff Renaida, deine KI-Kollegin",
       "h1": "Beschreib den Auftrag. Bekomm das ganze Projekt.",
-      "body": "Renaida macht aus dem, was du schreibst oder fotografierst, Räume, Arbeiten und ein Budget. Angebot, Zeitplan und Kundenansicht inklusive.",
-      "bodyMobile": "Renaida macht aus dem, was du schreibst oder fotografierst, Räume, Arbeiten und ein Budget.",
-      "cta": "Renofine testen",
-      "ctaSecondary": "Demo ansehen"
+      "body": "Renaida macht aus dem, was du schreibst oder fotografierst, Räume, Arbeiten und ein Budget. Angebot, Zeitplan und Kundenansicht inklusive."
     },
     "renaidaLive": {
       "subtitle": "KI-Kollegin · antwortet sofort",
@@ -78,64 +75,15 @@
     "nav": {
       "features": "Funktionen",
       "pricing": "Preise",
-      "homeowner": "Kundenansicht",
       "login": "Anmelden",
       "cta": "Renofine testen"
     },
-    "features": {
-      "pill": "Funktionen",
-      "h2": "Von „beschreib den Auftrag“ bis zur Abnahme.",
-      "sub": "Renaida erledigt die Fleißarbeit. Du entscheidest.",
-      "renaidaKicker": "Renaida · KI",
-      "renaidaTitle": "Beschreib den Auftrag, erhalte ein fertiges Projekt",
-      "renaidaDesc": "Sag ihr mit Worten, Sprache oder einem Foto, was zu tun ist. Renaida skizziert Räume, Arbeiten und ein Budget, das du anpassen kannst, in Minuten statt einem Abend in Excel.",
-      "receiptKicker": "Belege & Budget",
-      "receiptTitle": "Beleg fotografieren, sie verbucht ihn",
-      "receiptDesc": "Fotografiere den Beleg oder die Rechnung. Renaida liest ihn, gleicht ihn mit deinem geplanten Material ab und hält das Budget aktuell, kein Excel, keine Doppelbuchung.",
-      "quoteKicker": "Angebot & Vertrag",
-      "quoteTitle": "Angebot mit Steuerabzug, bereit zum Senden",
-      "quoteDesc": "Erstelle Angebote mit integrierter Steuerabzug-Berechnung. Positionen hinzufügen, PDF-Vorschau sofort sehen, an Kunden senden.",
-      "timelineKicker": "Zeitplan",
-      "timelineTitle": "Ein Plan, der wirklich mithält",
-      "timelineDesc": "Drag-and-drop-Gantt mit Abhängigkeiten. Verschiebe eine Aufgabe und der Rest folgt automatisch."
-    },
-    "homeowner": {
-      "pill": "Kundenansicht",
-      "h2": "Dein Kunde bekommt eine eigene Ansicht.",
-      "body": "Wenn du deinen Kunden zu Renofine einlädst, bekommt er etwas Neues: Einblick, ohne dich zu stören.",
-      "b1Title": "Fortschritt in Echtzeit",
-      "b1Desc": "Sieht genau, wie weit der Bau ist, ohne dich anzurufen",
-      "b2Title": "Steuerabzug-Saldo in Echtzeit",
-      "b2Desc": "Wie viel vom Jahresbetrag übrig ist, immer synchron",
-      "b3Title": "Einkauf-Freigaben",
-      "b3Desc": "Ein Tipp statt langer E-Mail-Ketten",
-      "b4Title": "Wertsteigerungs-Dokumentation",
-      "b4Desc": "Renovierungshistorie pro Adresse, ideal für den späteren Verkauf",
-      "cta": "Bist du Eigentümer?",
-      "ctaLink": "Bitte deinen Handwerker, dich einzuladen",
-      "ctaSuffix": "zu Renofine."
-    },
     "testimonial": {
-      "kicker": "Vom Gründer",
-      "quote": "„Ich habe Renofine gebaut, weil ich es leid war, Belege in E-Mails und Budgets in Excel zu jagen. Jetzt fotografiere ich den Beleg und die App verbucht ihn für mich, genau die Hilfe, die ich wollte. Wir sind noch nicht viele, aber das Werkzeug ist da.“",
-      "quoteMobile": "„Ich war es leid, Belege und Budgets in Excel zu jagen. Jetzt fotografiere ich den Beleg und die App verbucht ihn. Willkommen, das Werkzeug ist da.“",
-      "role": "Gründer · Renofine"
+      "quote": "„Ich habe Renofine gebaut, weil ich es leid war, Belege in E-Mails und Budgets in Excel zu jagen. Jetzt fotografiere ich den Beleg und die App verbucht ihn für mich, genau die Hilfe, die ich wollte. Wir sind noch nicht viele, aber das Werkzeug ist da.“"
     },
     "pricing": {
-      "pill": "Preis",
       "h2": "Kostenlos, solange wir bauen.",
-      "sub": "Du bekommst das ganze Werkzeug, wir erfahren, was funktioniert. Keine Karte. Wenn wir kostenpflichtige Tarife starten, bekommen frühe Nutzer einen Vorzugspreis.",
-      "subMobile": "Alles inklusive. Keine Karte, kein Zeitlimit.",
-      "betaLabel": "Öffentliche Beta",
-      "betaDesc": "Alles inklusive. Keine Grenzen.",
-      "betaCta": "Konto erstellen",
-      "f1": "Unbegrenzt Kunden",
-      "f2": "Angebot + Rechnung + Steuerabzug",
-      "f3": "Zeitplan & Einkauf",
-      "f4": "Läuft auf dem Handy",
-      "f5": "Unbegrenzt Projekte",
-      "f6": "Alle künftigen Funktionen",
-      "footnote": "Keine Kreditkarte · Jederzeit kündbar · Frühe Nutzer erhalten bei Start einen Vorzugspreis"
+      "sub": "Du bekommst das ganze Werkzeug, wir erfahren, was funktioniert. Keine Karte. Wenn wir kostenpflichtige Tarife starten, bekommen frühe Nutzer einen Vorzugspreis."
     },
     "faq": {
       "h2": "Häufige Fragen",
@@ -151,13 +99,6 @@
       "a4": "Ja. Die App ist für Mobilgeräte optimiert und läuft in allen modernen mobilen Browsern. Erfasse Zeit, registriere Einkäufe und kommentiere direkt von der Baustelle.",
       "q5": "Kann ich meine Daten exportieren, wenn ich kündige?",
       "a5": "Ja, immer. Das gesamte Projektarchiv wird als PDF + Excel exportiert. Wir glauben, deine Daten gehören dir, und Schutz vor Lock-in ist Schutz vor einem schlechten Produkt."
-    },
-    "finalCta": {
-      "h2": "Probier es mit dem nächsten Projekt.",
-      "body": "Kostenlos, solange wir bauen. Kein Konto nötig. Importiere dein erstes Projekt in zwei Minuten.",
-      "bodyMobile": "Kostenlos, solange wir bauen. Kein Konto nötig.",
-      "demo": "15-Min-Demo buchen",
-      "ctaMobile": "Loslegen"
     },
     "footer": {
       "tagline": "Das Projektbüro, das Handwerker wirklich nutzen wollen. Gemacht in Stockholm.",
@@ -196,6 +137,30 @@
       "caption": "Das ist die App, kein Bild. Klicke auf einen Raum oder wechsle zu Wandansicht und 3D.",
       "captionMobile": "Der Grundriss im Beispielprojekt. Tippe, um ihn in der App zu öffnen.",
       "imageAlt": "Grundriss von Vasastan 3:a: Küche, Bad, Flur, Wohnzimmer und Schlafzimmer"
+    },
+    "chain": {
+      "h2": "Vom Grundriss bis zur Abnahme.",
+      "sub": "Dasselbe Projekt wie oben, Schritt für Schritt.",
+      "show": "Im Beispiel zeigen",
+      "plan": {
+        "title": "Der Grundriss",
+        "body": "Zeichne die Wohnung mit echten Maßen auf oder lade den Grundriss vom Makler oder Architekten hoch. Die Wandansicht zeigt, wo Schränke, Fliesen und Steckdosen sitzen."
+      },
+      "budget": {
+        "title": "Das Budget, Raum für Raum",
+        "body": "Die Räume ergeben die Mengen: Böden und Wände in m², Leisten in Metern. Die Arbeiten werden pro Raum kalkuliert, und das Angebot erhält den Steuerabzug."
+      },
+      "purchases": {
+        "title": "Einkäufe",
+        "body": "Fotografiere den Beleg oder die Rechnung. Der Betrag landet in der richtigen Zeile, beim geplanten Material."
+      },
+      "customer": {
+        "title": "Die Kundenansicht",
+        "body": "Der Kunde sieht, was erledigt ist und was als Nächstes kommt, ohne anzurufen. Kosten und Marge sieht der Kunde nie."
+      }
+    },
+    "door": {
+      "founderRole": "Gründer"
     }
   },
   "landingStage": {

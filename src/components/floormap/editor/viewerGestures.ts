@@ -104,7 +104,16 @@ export function useViewerGestures(stageRef: React.RefObject<Konva.Stage>, minZoo
       onPointerMove: (e: KonvaEventObject<PointerEvent>) => {
         const stage = stageRef.current;
         const g = gesture.current;
-        if (!stage || !g.pointers.has(e.evt.pointerId)) return;
+        if (!stage) return;
+        // A mouse moving with no button down hovers: what is under it is marked and the hover row names it.
+        if (!g.pointers.has(e.evt.pointerId)) {
+          if (e.evt.pointerType === 'mouse' && g.pointers.size === 0) {
+            const store = useFloorMapStore.getState();
+            const hit = shapeIdOfNode(stage.getIntersection(local(stage, e.evt))?.name(), (id) => store.shapes.some((s) => s.id === id));
+            useEditorUiStore.getState().setHoverShapeId(hit);
+          }
+          return;
+        }
         const at = local(stage, e.evt);
         g.pointers.set(e.evt.pointerId, at);
         const store = useFloorMapStore.getState();

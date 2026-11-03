@@ -43,6 +43,10 @@ interface PlannerStageProps {
   projectId: string;
   /** Tells the page around the frame what the visitor touched (tab, view, a room). */
   onInteract?: (what: string) => void;
+  /** Open this part of the example (the landing page's steps ask for it); `n` makes a repeat a new request. */
+  command?: { tab: string; view?: string; n: number } | null;
+  /** Called once, when the drawing has its rooms: the page around the frame can stop showing its stand-in. */
+  onReady?: () => void;
 }
 
 /**
@@ -51,7 +55,7 @@ interface PlannerStageProps {
  * Ritning switches between the plan, the wall view and 3D. One row of chrome, nothing
  * that writes.
  */
-export function PlannerStage({ projectId, onInteract }: PlannerStageProps) {
+export function PlannerStage({ projectId, onInteract, command, onReady }: PlannerStageProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<StageTab>("drawing");
   const [project, setProject] = useState<Project | null>(null);
@@ -124,6 +128,18 @@ export function PlannerStage({ projectId, onInteract }: PlannerStageProps) {
     [onInteract]
   );
 
+  // Ready once the plan has a room to show.
+  const readySent = useRef(false);
+  useEffect(
+    () =>
+      useFloorMapStore.subscribe((state) => {
+        if (readySent.current || !state.shapes.some((s) => s.type === "room")) return;
+        readySent.current = true;
+        onReady?.();
+      }),
+    [onReady]
+  );
+
   useEffect(
     () =>
       useFloorMapStore.subscribe((state, prev) => {
@@ -132,6 +148,14 @@ export function PlannerStage({ projectId, onInteract }: PlannerStageProps) {
       }),
     [openView]
   );
+
+  useEffect(() => {
+    if (!command) return;
+    const tabs: StageTab[] = ["drawing", "rooms", "budget", "purchases", "customer"];
+    if (!tabs.includes(command.tab as StageTab)) return;
+    setTab(command.tab as StageTab);
+    if (command.tab === "drawing" && (command.view === "floor" || command.view === "elevation" || command.view === "3d")) openView(command.view);
+  }, [command, openView]);
 
   const openTab = (next: StageTab) => {
     onInteract?.(`tab:${next}`);

@@ -6,13 +6,9 @@ import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import { queueDraftRooms } from "@/components/floormap/editor/sync/demoDraft";
 import { GuestRoleModal } from "@/components/guest/GuestRoleModal";
 import { PublicNav } from "@/components/landing/PublicNav";
-import { StageHero } from "@/components/landing/sections/StageHero";
-import { BuilderFeatures } from "@/components/landing/sections/BuilderFeatures";
-import { HomeownerSection } from "@/components/landing/sections/HomeownerSection";
-import { TestimonialSection } from "@/components/landing/sections/TestimonialSection";
-import { PricingSection } from "@/components/landing/sections/PricingSection";
-import { FAQSection } from "@/components/landing/sections/FAQSection";
-import { FinalCTA } from "@/components/landing/sections/FinalCTA";
+import { StageHero, useDesktop } from "@/components/landing/sections/StageHero";
+import { ChainSection, type StageTarget } from "@/components/landing/sections/ChainSection";
+import { DoorSection } from "@/components/landing/sections/DoorSection";
 import { LandingFooter } from "@/components/landing/sections/LandingFooter";
 
 const Index = () => {
@@ -46,14 +42,6 @@ const Index = () => {
     navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}`);
   }, [navigate]);
 
-  const handleDemoTab = useCallback(
-    (tab: string) => {
-      localStorage.setItem("demo_view_role", "contractor");
-      navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=${tab}`);
-    },
-    [navigate]
-  );
-
   // Her own sheet in the planner, no account and no questions first (guest-can-draw nivå 0).
   const handleDrawOwn = useCallback(() => {
     queueDraftRooms([]);
@@ -64,6 +52,29 @@ const Index = () => {
     }
     navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`);
   }, [navigate]);
+
+  // A step's "Visa i exemplet": the scene above on a computer, the example in the app on a phone.
+  const desktop = useDesktop();
+  const [stageShow, setStageShow] = useState<{ tab: string; view?: string; n: number } | null>(null);
+  const handleShow = useCallback(
+    (target: StageTarget) => {
+      if (desktop) {
+        setStageShow((prev) => ({ tab: target.tab, view: target.view, n: (prev?.n ?? 0) + 1 }));
+        return;
+      }
+      const tab = {
+        drawing: "spaceplanner&subtab=floorplan",
+        rooms: "spaceplanner&subtab=rooms",
+        budget: "budget",
+        purchases: "purchases",
+        customer: "sharing",
+      }[target.tab];
+      // The client's view is the homeowner's lens; everything else opens as the builder sees it.
+      localStorage.setItem("demo_view_role", target.tab === "customer" ? "homeowner" : "contractor");
+      navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=${tab}`);
+    },
+    [desktop, navigate]
+  );
 
   const handleScrollTo = useCallback((id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -79,13 +90,9 @@ const Index = () => {
       }}
     >
       <PublicNav onCta={handleCta} onLogin={handleLogin} onScrollTo={handleScrollTo} />
-      <StageHero onDraw={handleDrawOwn} onCta={handleCta} onDemo={handleDemo} />
-      <BuilderFeatures onDemoTab={handleDemoTab} onDrawOwn={handleDrawOwn} />
-      <HomeownerSection />
-      <TestimonialSection />
-      <PricingSection onCta={handleCta} />
-      <FAQSection />
-      <FinalCTA onCta={handleCta} />
+      <StageHero onDraw={handleDrawOwn} onCta={handleCta} onDemo={handleDemo} show={stageShow} />
+      <ChainSection onShow={handleShow} />
+      <DoorSection onStart={desktop ? handleDrawOwn : handleCta} desktop={desktop} />
       <LandingFooter />
 
       <GuestRoleModal

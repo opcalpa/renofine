@@ -110,3 +110,45 @@ test('telefonen: ingen ram, en bild av ritningen som öppnar exemplet, ingen sid
   await picture.click();
   await page.waitForURL(/\/projects\//, { timeout: 20000 });
 });
+
+test('hover-raden: i scenen säger raden vid muspekaren vad rummet är, dess yta och arbeten', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 680 });
+  await sv(page);
+  await page.goto('/embed/stage');
+  const canvas = page.getByTestId('editor-v2-canvas');
+  await expect(canvas).toBeVisible({ timeout: 25000 });
+  await page.waitForFunction(() => {
+    const s = (window as unknown as { __rfEditorDebug?: { getShapes: () => { type: string }[] } }).__rfEditorDebug;
+    return !s || s.getShapes().some((x) => x.type === 'room');
+  });
+  await page.waitForTimeout(800);
+  // Over the bedroom: the plan is fitted to the frame, so these spots sit inside it.
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('no canvas');
+  const row = page.getByTestId('hover-row');
+  for (const [x, y] of [[740, 400], [760, 420], [720, 380]]) {
+    await page.mouse.move(box.x + x - 2, box.y + y - 2);
+    await page.mouse.move(box.x + x, box.y + y);
+    if (await row.count()) break;
+  }
+  await expect(row).toContainText('Sovrum');
+  await expect(row).toContainText('m²');
+  await expect(row).toContainText('kr');
+  await page.mouse.move(box.x + 5, box.y + 5);
+  await page.mouse.move(box.x + box.width + 40, box.y + 5);
+  await expect(row).toHaveCount(0);
+});
+
+test('stegen under scenen: Visa i exemplet öppnar rätt flik i scenen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sv(page);
+  await page.goto('/');
+  const stage = page.frameLocator('[data-testid="landing-stage"]');
+  await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
+  await page.getByTestId('chain-step-purchases').getByRole('button', { name: 'Visa i exemplet' }).click();
+  await expect(stage.getByTestId('stage-tab-purchases')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('chain-step-plan').getByRole('button', { name: 'Visa i exemplet' }).click();
+  await expect(stage.getByTestId('stage-view-elevation')).toHaveAttribute('aria-pressed', 'true');
+  // One way in, from the door too.
+  await expect(page.getByTestId('landing-door-cta')).toHaveText('Rita upp bostaden');
+});

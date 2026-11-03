@@ -591,17 +591,13 @@
     "nav": {
       "features": "Features",
       "pricing": "Pricing",
-      "homeowner": "Client view",
       "login": "Log in",
       "cta": "Try Renofine"
     },
     "hero": {
       "pill": "Meet Renaida, your AI colleague",
       "h1": "Describe the job. Get the whole project.",
-      "body": "Renaida turns what you type or photograph into rooms, tasks and a budget. Quotes, tax deductions, timeline and client view included.",
-      "bodyMobile": "Renaida turns what you type or photograph into rooms, tasks and a budget. Quotes, tax deductions and timeline included.",
-      "cta": "Try Renofine",
-      "ctaSecondary": "See an example"
+      "body": "Renaida turns what you type or photograph into rooms, tasks and a budget. Quotes, tax deductions, timeline and client view included."
     },
     "renaidaLive": {
       "subtitle": "AI colleague · replies instantly",
@@ -655,92 +651,27 @@
         "r1": "I build projects from a description, read your receipts and invoices into the budget, prepare quotes and keep track of tax deductions and the timeline. I speak your language. You describe, I suggest, you confirm."
       }
     },
-    "features": {
-      "pill": "Features",
-      "h2": "From floor plan to final inspection.",
-      "sub": "Drawing, budget, quote and schedule that hang together.",
-      "plannerKicker": "Drawing · wall view · 3D",
-      "plannerTitle": "Draw the room, see every wall, walk around it in 3D",
-      "plannerDesc": "Draw the floor plan with real measurements or drop in the architect's PDF. The wall view shows where cabinets, tiles and sockets go, and 3D shows the room as it will be. You start without an account: the drawing is kept in this browser until you want a link to it by email.",
-      "plannerAlt": "floor plan",
-      "plannerCta": "Start drawing, no account",
-      "renaidaKicker": "Renaida · AI",
-      "renaidaTitle": "Write what is to be done and get a project draft",
-      "renaidaDesc": "Write or photograph what is to be done. Renaida sets up rooms, jobs and a first budget that you adjust.",
-      "receiptKicker": "Receipts & budget",
-      "receiptTitle": "Photograph the receipt. It lands on the right line of the budget.",
-      "receiptDesc": "Take a photo of the receipt or invoice. The amount is set against the planned material and shows in the budget.",
-      "quoteKicker": "Quote & contract",
-      "quoteTitle": "Quote with the tax deduction, ready to send",
-      "quoteDesc": "Add lines, see the quote as a PDF while you write and send it to the client. The deduction follows the tax agency rules.",
-      "timelineKicker": "Timeline",
-      "timelineTitle": "A schedule where the jobs hang together",
-      "timelineDesc": "Move a job in the schedule and the ones that depend on it follow.",
-      "plannerMobile": "Draw on your computer, review the drawing on your phone.",
-      "renaidaCta": "See the project in the example",
-      "receiptCta": "See the budget in the example",
-      "quoteCta": "See the quote in the example",
-      "timelineCta": "See the timeline in the example"
-    },
-    "homeowner": {
-      "pill": "Client view",
-      "h2": "Your client gets their own view.",
-      "body": "Invite the client and they follow the build without calling you.",
-      "b1Title": "The client sees how far along you are",
-      "b1Desc": "Every finished task shows up right away",
-      "b2Title": "The deduction balance stays current",
-      "b2Desc": "How much of the yearly 50,000 SEK is left",
-      "b3Title": "Approve purchases with one tap",
-      "b3Desc": "Instead of long email threads",
-      "b4Title": "The history stays with the address",
-      "b4Desc": "Everything that was done is still there the day the home is sold",
-      "cta": "Are you a homeowner?",
-      "ctaLink": "Ask your builder to invite you",
-      "ctaSuffix": "to Renofine."
-    },
     "testimonial": {
-      "kicker": "From the founder",
-      "quote": "“I built Renofine because I was tired of chasing receipts in email and budgets in Excel. Now I snap the receipt and the app books it for me. That's the help I wanted. We're not many yet, but the tool is here.”",
-      "quoteMobile": "“I was tired of chasing receipts and budgets in Excel. Now I snap the receipt and the app books it. Welcome, the tool is here.”",
-      "role": "Founder · Renofine"
+      "quote": "“I built Renofine because I was tired of chasing receipts in email and budgets in Excel. Now I snap the receipt and the app books it for me. That's the help I wanted. We're not many yet, but the tool is here.”"
     },
     "pricing": {
-      "pill": "Pricing",
       "h2": "Free while we build.",
-      "sub": "You get the whole tool, we learn what works. No card. When paid plans arrive, early users get a lower price.",
-      "subMobile": "Everything included, no card.",
-      "betaLabel": "Public beta",
-      "betaDesc": "Everything included. No limits.",
-      "betaCta": "Create account",
-      "f1": "Unlimited clients",
-      "f2": "Quote + invoice + tax deductions",
-      "f3": "Timeline & purchasing",
-      "f4": "Works on your phone",
-      "f5": "Unlimited projects",
-      "f6": "All future features",
-      "footnote": "No credit card · Cancel anytime · Early users get a lower price at launch"
+      "sub": "You get the whole tool, we learn what works. No card. When paid plans arrive, early users get a lower price."
     },
     "faq": {
       "h2": "Frequently asked questions",
       "q6": "What is Renaida? Do I need to know AI?",
-      "a6": "No. Renaida is a built-in assistant you talk to in plain language. You describe the job or snap a receipt, she suggests and you confirm. She is there throughout the app and replies in your language.",
+      "a6": "No. Renaida is the assistant in the app. You write or photograph, Renaida suggests and you confirm.",
       "q1": "How long does it take to get started?",
-      "a1": "A few minutes. Draw up the home or add the floor plan, and the project is there with its rooms. To go through it together, book 15 minutes at the bottom of the page.",
+      "a1": "A few minutes. Draw up the home or add the floor plan, and the project is there with its rooms.",
       "q2": "Does Renofine handle the tax deduction correctly?",
       "a2": "Yes. We follow the Swedish Tax Agency's rules for ROT work: 30% of the labor cost, max 50,000 SEK per person/year. The balance updates in real-time against approved work.",
       "q3": "Can my clients also use the app?",
-      "a3": "Yes, at no cost. Invite as many clients as you like. They get their own view where they see how the project is going and the deduction balance, and can approve purchases.",
+      "a3": "Yes, free of charge. They get their own view of how the project is going and the deduction balance, and can approve purchases.",
       "q4": "Does it work on site?",
       "a4": "Yes. The app runs in your phone's browser. Log time, register purchases and comment straight from the site. It needs coverage to save.",
       "q5": "Can I export my data if I cancel?",
       "a5": "Yes, always. The whole project archive as PDF and Excel, whenever you want."
-    },
-    "finalCta": {
-      "h2": "Try it on your next project.",
-      "body": "Free of charge while we build, no account to start. Draw up the home or add the floor plan, and the project is there.",
-      "bodyMobile": "Free while we build. No account needed to start.",
-      "demo": "Book a 15 min demo",
-      "ctaMobile": "Get started"
     },
     "footer": {
       "tagline": "Made in Stockholm.",
@@ -779,6 +710,30 @@
       "caption": "This is the app, not a picture. Click a room, or switch to wall view and 3D.",
       "captionMobile": "The floor plan in the example project. Tap to open it in the app.",
       "imageAlt": "Floor plan of Vasastan 3:a: kitchen, bathroom, hall, living room and bedroom"
+    },
+    "chain": {
+      "h2": "From floor plan to final inspection.",
+      "sub": "The same project as above, step by step.",
+      "show": "Show it in the example",
+      "plan": {
+        "title": "The floor plan",
+        "body": "Draw up the home to real dimensions, or bring in the floor plan from the agent or the architect. The wall view shows where cabinets, tiles and sockets go."
+      },
+      "budget": {
+        "title": "The budget, room by room",
+        "body": "The rooms give the quantities: floors and walls in m², skirting in metres. Jobs are priced per room, and the quote gets the tax deduction by the tax agency rules."
+      },
+      "purchases": {
+        "title": "Purchases",
+        "body": "Photograph the receipt or invoice. The amount lands on the right line, against the material that was planned."
+      },
+      "customer": {
+        "title": "The client view",
+        "body": "The client sees what is done and what is next, without calling. Cost and margin are never shown to the client."
+      }
+    },
+    "door": {
+      "founderRole": "founder"
     }
   },
   "landingStage": {
@@ -4027,6 +3982,12 @@
       "undoHeight": "Height on part of the wall",
       "undoType": "Wall type on part of the wall",
       "highWhat": "{{mm}} mm high"
+    },
+    "hoverRow": {
+      "jobs_one": "{{count}} job",
+      "jobs_other": "{{count}} jobs",
+      "wall": "Wall",
+      "height": "height {{value}}"
     }
   },
   "canvas": {

@@ -93,6 +93,8 @@ interface SceneContentProps {
   onMenu: (x: number, y: number) => void;
   /** "Visa tak" in orbit; walking round the ceilings are always there. */
   showCeiling: boolean;
+  /** In a frame: the plain wheel scrolls the page; pinch and ctrl/cmd + wheel zoom. */
+  wheelScrollsPage?: boolean;
 }
 
 /** A click on one of several selected waits this long for a second click before it selects only that one. */
@@ -100,7 +102,7 @@ const COLLAPSE_DELAY_MS = 300;
 /** A second click on a wall within this, ms, is a double-click: it puts the selection back. */
 const DOUBLE_CLICK_MS = 500;
 
-function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, showCeiling }: SceneContentProps) {
+function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced, pickRef, focusRoomId, walkRoomId, focusWallId, overlay, onMenu, showCeiling, wheelScrollsPage }: SceneContentProps) {
   const { t } = useTranslation();
   const { walls, rooms, openings, objects } = useSceneShapes(planId);
   const { selectedShapeId, selectShape } = useSelectionSync();
@@ -374,6 +376,7 @@ function SceneContent({ planId, fitRequest, mode, readOnly, placingId, onPlaced,
           fitKey={`${planId}:${fitRequest}:${focusRoom?.id ?? ''}:${wallView ? focusWall?.id : ''}`}
           targetRef={targetRef}
           view={wallView}
+          wheelScrollsPage={wheelScrollsPage}
         />
       )}
 
@@ -659,6 +662,7 @@ export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloo
             overlay={overlayRef as React.MutableRefObject<HTMLElement>}
             onMenu={onMenu}
             showCeiling={showCeiling}
+            wheelScrollsPage={bare}
           />
           <SceneReady onReady={onReady} />
         </Suspense>

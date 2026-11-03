@@ -18,10 +18,7 @@
     "hero": {
       "pill": "Conoce a Renaida, tu colega con IA",
       "h1": "Describe el trabajo. Recibe todo el proyecto.",
-      "body": "Renaida convierte lo que escribes o fotografías en estancias, trabajos y un presupuesto. Presupuesto, calendario y vista de cliente incluidos.",
-      "bodyMobile": "Renaida convierte lo que escribes o fotografías en estancias, trabajos y un presupuesto.",
-      "cta": "Probar Renofine",
-      "ctaSecondary": "Ver demo"
+      "body": "Renaida convierte lo que escribes o fotografías en estancias, trabajos y un presupuesto. Presupuesto, calendario y vista de cliente incluidos."
     },
     "renaidaLive": {
       "subtitle": "Colega con IA · responde al instante",
@@ -78,64 +75,15 @@
     "nav": {
       "features": "Funciones",
       "pricing": "Precios",
-      "homeowner": "Vista de cliente",
       "login": "Iniciar sesión",
       "cta": "Probar Renofine"
     },
-    "features": {
-      "pill": "Funciones",
-      "h2": "De «describe el trabajo» a la entrega final.",
-      "sub": "Renaida hace el trabajo pesado. Tú decides.",
-      "renaidaKicker": "Renaida · IA",
-      "renaidaTitle": "Describe el trabajo, obtén un proyecto listo",
-      "renaidaDesc": "Cuéntale con palabras, voz o una foto qué hay que hacer. Renaida esboza estancias, trabajos y un presupuesto que puedes ajustar, en minutos en vez de una noche en Excel.",
-      "receiptKicker": "Recibos y presupuesto",
-      "receiptTitle": "Fotografía el recibo, ella lo contabiliza",
-      "receiptDesc": "Haz una foto del recibo o la factura. Renaida lo lee, lo cruza con tu material planificado y mantiene el presupuesto al día, sin Excel, sin duplicar.",
-      "quoteKicker": "Presupuesto y contrato",
-      "quoteTitle": "Un presupuesto con la deducción fiscal, listo para enviar",
-      "quoteDesc": "Crea presupuestos con cálculo de deducción fiscal integrado. Añade líneas, ve la vista previa en PDF al instante, envía al cliente.",
-      "timelineKicker": "Calendario",
-      "timelineTitle": "Un calendario que de verdad sigue el ritmo",
-      "timelineDesc": "Gantt de arrastrar y soltar con dependencias. Mueve una tarea y el resto se ajusta solo."
-    },
-    "homeowner": {
-      "pill": "Vista de cliente",
-      "h2": "Tu cliente tiene su propia vista.",
-      "body": "Cuando invitas a tu cliente a Renofine, obtiene algo nuevo: visibilidad sin molestarte.",
-      "b1Title": "Progreso en tiempo real",
-      "b1Desc": "Ve exactamente cuánto ha avanzado la obra, sin llamarte",
-      "b2Title": "Saldo de deducción en tiempo real",
-      "b2Desc": "Cuánto queda del año, siempre sincronizado",
-      "b3Title": "Aprobaciones de compra",
-      "b3Desc": "Un toque en vez de largos hilos de correo",
-      "b4Title": "Documentación del valor",
-      "b4Desc": "Historial de reforma por dirección, ideal para una venta futura",
-      "cta": "¿Eres propietario?",
-      "ctaLink": "Pide a tu profesional que te invite",
-      "ctaSuffix": "a Renofine."
-    },
     "testimonial": {
-      "kicker": "Del fundador",
-      "quote": "«Creé Renofine porque estaba harto de perseguir recibos en el correo y presupuestos en Excel. Ahora hago una foto del recibo y la app lo contabiliza por mí, esa es la ayuda que quería. Aún no somos muchos, pero la herramienta está aquí.»",
-      "quoteMobile": "«Estaba harto de perseguir recibos y presupuestos en Excel. Ahora hago una foto del recibo y la app lo contabiliza. Bienvenido, la herramienta está aquí.»",
-      "role": "Fundador · Renofine"
+      "quote": "«Creé Renofine porque estaba harto de perseguir recibos en el correo y presupuestos en Excel. Ahora hago una foto del recibo y la app lo contabiliza por mí, esa es la ayuda que quería. Aún no somos muchos, pero la herramienta está aquí.»"
     },
     "pricing": {
-      "pill": "Precio",
       "h2": "Sin coste mientras construimos.",
-      "sub": "Tienes la herramienta completa y nosotros aprendemos qué funciona. Sin tarjeta. Cuando lancemos planes de pago, los primeros usuarios tendrán un precio preferente.",
-      "subMobile": "Todo incluido. Sin tarjeta, sin límite de tiempo.",
-      "betaLabel": "Beta pública",
-      "betaDesc": "Todo incluido. Sin límites.",
-      "betaCta": "Crear cuenta",
-      "f1": "Clientes ilimitados",
-      "f2": "Presupuesto + factura + deducción",
-      "f3": "Calendario y compras",
-      "f4": "Funciona en el móvil",
-      "f5": "Proyectos ilimitados",
-      "f6": "Todas las funciones futuras",
-      "footnote": "Sin tarjeta · Cancela cuando quieras · Los primeros usuarios tienen precio preferente en el lanzamiento"
+      "sub": "Tienes la herramienta completa y nosotros aprendemos qué funciona. Sin tarjeta. Cuando lancemos planes de pago, los primeros usuarios tendrán un precio preferente."
     },
     "faq": {
       "h2": "Preguntas frecuentes",
@@ -151,13 +99,6 @@
       "a4": "Sí. La app está optimizada para móvil y funciona en todos los navegadores móviles modernos. Registra tiempo, anota compras y comenta directamente desde la obra.",
       "q5": "¿Puedo exportar mis datos si me doy de baja?",
       "a5": "Sí, siempre. Todo el archivo del proyecto se exporta en PDF + Excel. Creemos que los datos son tuyos, y protegerte del bloqueo es protegerte de un mal producto."
-    },
-    "finalCta": {
-      "h2": "Pruébalo con tu próximo proyecto.",
-      "body": "Sin coste mientras construimos. Sin cuenta. Importa tu primer proyecto en dos minutos.",
-      "bodyMobile": "Sin coste mientras construimos. Sin cuenta.",
-      "demo": "Reservar demo de 15 min",
-      "ctaMobile": "Empezar"
     },
     "footer": {
       "tagline": "La oficina de proyectos que los profesionales de verdad quieren usar. Hecho en Estocolmo.",
@@ -196,6 +137,30 @@
       "caption": "Esto es la app, no una imagen. Haz clic en una estancia o cambia a vista de pared y 3D.",
       "captionMobile": "El plano del proyecto de ejemplo. Toca para abrirlo en la app.",
       "imageAlt": "Plano de Vasastan 3:a: cocina, baño, entrada, salón y dormitorio"
+    },
+    "chain": {
+      "h2": "Del plano a la inspección final.",
+      "sub": "El mismo proyecto que arriba, paso a paso.",
+      "show": "Ver en el ejemplo",
+      "plan": {
+        "title": "El plano",
+        "body": "Dibuja la vivienda con medidas reales o sube el plano del agente o del arquitecto. La vista de pared muestra dónde van muebles, azulejos y enchufes."
+      },
+      "budget": {
+        "title": "El presupuesto, estancia por estancia",
+        "body": "Las estancias dan las cantidades: suelos y paredes en m², rodapiés en metros. Los trabajos se presupuestan por estancia y la oferta aplica la deducción fiscal."
+      },
+      "purchases": {
+        "title": "Las compras",
+        "body": "Fotografía el ticket o la factura. El importe va a la línea correcta, frente al material previsto."
+      },
+      "customer": {
+        "title": "La vista del cliente",
+        "body": "El cliente ve lo hecho y lo siguiente, sin llamar. El coste y el margen nunca se le muestran."
+      }
+    },
+    "door": {
+      "founderRole": "fundador"
     }
   },
   "landingStage": {

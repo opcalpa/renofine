@@ -9,9 +9,23 @@ interface StageHeroProps {
   onCta: () => void;
   /** The demo project, opened in the app. */
   onDemo: () => void;
+  /** A part of the example to open in the scene (a step below asked for it); `n` makes a repeat a new request. */
+  show?: { tab: string; view?: string; n: number } | null;
 }
 
 const DESKTOP = "(min-width: 768px)";
+
+/** Computer or phone, decided once by the page and kept in step with the window. */
+export function useDesktop(): boolean {
+  const [desktop, setDesktop] = useState(() => window.matchMedia(DESKTOP).matches);
+  useEffect(() => {
+    const mql = window.matchMedia(DESKTOP);
+    const onChange = () => setDesktop(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+  return desktop;
+}
 
 /**
  * The hero is the product: a headline, one line, one button, and the demo project
@@ -22,25 +36,31 @@ const DESKTOP = "(min-width: 768px)";
  * "/" itself. A phone gets a picture of the real drawing that opens the demo:
  * the phone looks at drawings, the computer makes them.
  */
-export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
+export function StageHero({ onDraw, onCta, onDemo, show }: StageHeroProps) {
   const { t } = useTranslation();
-  const [desktop, setDesktop] = useState(() => window.matchMedia(DESKTOP).matches);
+  const desktop = useDesktop();
   const [stageReady, setStageReady] = useState(false);
   const reported = useRef(new Set<string>());
+  const frameRef = useRef<HTMLIFrameElement>(null);
 
+  // A step below asked to see a part of the example: bring the scene into view and open that part in it.
   useEffect(() => {
-    const mql = window.matchMedia(DESKTOP);
-    const onChange = () => setDesktop(mql.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
+    if (!show || !frameRef.current) return;
+    frameRef.current.closest("figure")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    frameRef.current.contentWindow?.postMessage({ source: "renofine-landing", tab: show.tab, view: show.view }, window.location.origin);
+  }, [show]);
 
   // What visitors touch in the scene, once per kind per visit: do they try it before "Prova"?
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
       const data = e.data as { source?: string; what?: string } | null;
-      if (data?.source !== "renofine-stage" || !data.what || reported.current.has(data.what)) return;
+      if (data?.source !== "renofine-stage" || !data.what) return;
+      if (data.what === "ready") {
+        setStageReady(true);
+        return;
+      }
+      if (reported.current.has(data.what)) return;
       reported.current.add(data.what);
       analytics.capture("landing_stage_interact", { what: data.what });
     };
@@ -113,10 +133,21 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
             className="relative h-[680px] overflow-hidden rounded-xl border"
             style={{ borderColor: "var(--lp-hairline)", background: "#ece9e2" }}
           >
+            {/* The real drawing while the scene loads, so the frame is never an empty grey box. */}
+            {!stageReady && (
+              <img
+                src="/landing/stage-plan.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 m-auto h-[88%] w-auto object-contain"
+              />
+            )}
             <iframe
+              ref={frameRef}
               src="/embed/stage"
               title={t("landingV3.stage.title", "Exempelprojektet Vasastan 3:a i Renofine: planritning, rum, budget, inköp och kundvy")}
-              onLoad={() => setStageReady(true)}
+              // The scene says when its drawing is up; if it never does, show it anyway after a while.
+              onLoad={() => window.setTimeout(() => setStageReady(true), 8000)}
               className="absolute inset-0 h-full w-full border-0 transition-opacity duration-300"
               style={{ opacity: stageReady ? 1 : 0 }}
               data-testid="landing-stage"

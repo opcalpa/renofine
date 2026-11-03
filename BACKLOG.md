@@ -14,13 +14,22 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: landing-stage-real-planner-2026-11-03
-status: doing
+status: done
 priority: P1
 tags: [landning, planerare, growth, pelare-visuell, carl-request, omdomesmodellen]
 created: 2026-11-03
 resources: [Referensrundan 3 nov | /Users/calpa/PA/Documents/Projekt/Renofine/Design/Canvas/2026-11-03 referensrunda landning/referensrunda.md, Konceptet 2 nov | /Users/calpa/PA/Documents/Projekt/Renofine/Design/Canvas/2026-11-02 landningssida ett blad/koncept.md, Canvasen i Claude Design | https://claude.ai/artifact/5V7R5NvS9Mf7tCWRqbX97V]
 ---
 ## Landningssidan: scenen är den riktiga planeraren i låst läge, med Ritning, Rum, Budget, Inköp och Kundvy
+
+**Resten 3 nov eftermiddag (arbetshästen):** hover-raden byggd som appfunktion i alla läslägen med mus (rum: namn, yta,
+arbeten, summa; vägg: längd, höjd; dörr/fönster: bredd; objekt: mått). Sektionerna under hjälten ersatta av två: kedjan
+(fyra steg, "Visa i exemplet" öppnar rätt flik i scenen via postMessage) och dörren (pris, samma knapp, frågorna
+hopfällda, grundarens citat). BuilderFeatures, HomeownerSection, TestimonialSection, PricingSection, FAQSection,
+FinalCTA, Shot, Anno borttagna. Menyns knapp blev kantknapp (en fylld knapp ovanför vecket). 3D-hjulet rullar sidan
+i ramen. Exemplets hjälprutor utan "action items" och tankstreck. Ramen visar ritningen som platshållare tills scenen
+säger att den är redo; väggvyn i ramen utan mörk remsa. Blind granskning nr 2 gjord. Kortet klart; följdfrågor i
+status-minnet (eget blad räknar inget fram, Rumsbeskrivning i eget blad visar demots rum, inget prisbelopp).
 
 **Demoprojektet i scenen 3 nov:** tre glapp var kod, inte data. Kundvyn var tom för alla kunder (nattprov-kundvyns-arbeten-400,
 nu klart). Budgetens läsvy räknade ÄTA två gånger och material som redan ingår i arbetets pris en gång till; nu

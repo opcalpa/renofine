@@ -45,7 +45,6 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
   const links = [
     { label: t("landingV2.nav.features", "Funktioner"), id: "features" },
     { label: t("landingV2.nav.pricing", "Priser"), id: "pricing" },
-    { label: t("landingV2.nav.homeowner", "Kundvy"), id: "homeowner" },
   ];
 
   const handleLink = (id: string) => {
@@ -124,12 +123,14 @@ export function PublicNav({ onCta, onLogin, onScrollTo }: PublicNavProps) {
           </button>
           <button
             onClick={onCta}
-            className="border-none cursor-pointer"
+            className="cursor-pointer hover:bg-[color:var(--lp-bg-sunken)]"
+            // A hairline button: the hero's green one is the only filled action above the fold.
             style={{
-              padding: "8px 16px",
-              borderRadius: 6,
-              background: "var(--lp-accent-ink)",
-              color: "var(--lp-bg)",
+              padding: "7px 15px",
+              borderRadius: 999,
+              background: "transparent",
+              border: "1px solid var(--lp-hairline)",
+              color: "var(--lp-fg)",
               fontSize: 13,
               fontWeight: 500,
             }}

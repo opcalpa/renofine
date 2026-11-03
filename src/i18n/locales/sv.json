@@ -591,17 +591,13 @@
     "nav": {
       "features": "Funktioner",
       "pricing": "Priser",
-      "homeowner": "Kundvy",
       "login": "Logga in",
       "cta": "Prova Renofine"
     },
     "hero": {
       "pill": "Möt Renaida, din AI-kollega",
       "h1": "Beskriv jobbet. Få hela projektet.",
-      "body": "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT, tidsplan och kundvy ingår.",
-      "bodyMobile": "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT och tidsplan ingår.",
-      "cta": "Prova Renofine",
-      "ctaSecondary": "Titta på ett exempel"
+      "body": "Renaida gör rum, arbeten och budget av det du skriver eller fotar. Offert, ROT, tidsplan och kundvy ingår."
     },
     "renaidaLive": {
       "subtitle": "AI-kollega · svarar direkt",
@@ -655,92 +651,27 @@
         "r1": "Jag bygger projekt ur en beskrivning, läser in dina kvitton och fakturor i budgeten, förbereder offerter och håller koll på ROT och tidsplan. Jag pratar ditt språk. Du beskriver, jag föreslår, du bekräftar."
       }
     },
-    "features": {
-      "pill": "Funktioner",
-      "h2": "Från planritning till slutbesiktning.",
-      "sub": "Ritning, budget, offert och tidsplan som hänger ihop.",
-      "plannerKicker": "Ritning · väggvy · 3D",
-      "plannerTitle": "Rita rummet, se varje vägg, gå runt i 3D",
-      "plannerDesc": "Rita planlösningen med riktiga mått eller släpp in arkitektens PDF. Väggvyn visar var skåp, kakel och uttag sitter, och 3D visar rummet som det blir. Du börjar utan konto: ritningen sparas i den här webbläsaren tills du vill ha en länk till den på mejlen.",
-      "plannerAlt": "planritning",
-      "plannerCta": "Börja rita, utan konto",
-      "renaidaKicker": "Renaida · AI",
-      "renaidaTitle": "Skriv vad som ska göras, så får du ett projektutkast",
-      "renaidaDesc": "Skriv eller fotografera vad som ska göras. Renaida lägger upp rum, arbeten och en första budget som du justerar.",
-      "receiptKicker": "Kvitto & budget",
-      "receiptTitle": "Fotografera kvittot. Det hamnar på rätt rad i budgeten.",
-      "receiptDesc": "Ta ett foto på kvittot eller fakturan. Beloppet läggs mot det planerade materialet och syns i budgeten.",
-      "quoteKicker": "Offert & avtal",
-      "quoteTitle": "Offert med ROT-avdrag, klar att skicka",
-      "quoteDesc": "Lägg till rader, se offerten som PDF medan du skriver och skicka den till kunden. ROT-avdraget räknas enligt Skatteverkets regler.",
-      "timelineKicker": "Tidsplan",
-      "timelineTitle": "Tidsplan där arbetena hänger ihop",
-      "timelineDesc": "Flytta ett arbete i tidsplanen, så följer de som är beroende av det med.",
-      "plannerMobile": "Rita på datorn, granska ritningen i mobilen.",
-      "renaidaCta": "Se projektet i exemplet",
-      "receiptCta": "Se budgeten i exemplet",
-      "quoteCta": "Se offerten i exemplet",
-      "timelineCta": "Se tidsplanen i exemplet"
-    },
-    "homeowner": {
-      "pill": "Kundvy",
-      "h2": "Din kund får en egen vy.",
-      "body": "När du bjuder in kunden följer de bygget utan att ringa dig.",
-      "b1Title": "Kunden ser hur långt ni kommit",
-      "b1Desc": "Varje arbete som blir klart syns direkt",
-      "b2Title": "ROT-saldot hålls aktuellt",
-      "b2Desc": "Hur mycket av årets 50 000 kr som är kvar",
-      "b3Title": "Godkänn inköp med ett tryck",
-      "b3Desc": "I stället för långa mejltrådar",
-      "b4Title": "Historiken följer adressen",
-      "b4Desc": "Allt som gjorts finns kvar den dag bostaden säljs",
-      "cta": "Är du hemägare?",
-      "ctaLink": "Be din byggare bjuda in dig",
-      "ctaSuffix": "till Renofine."
-    },
     "testimonial": {
-      "kicker": "Från grundaren",
-      "quote": "”Jag byggde Renofine för att jag var trött på att jaga kvitton i mejlen och budgetar i Excel. Nu fotar jag kvittot så bokför appen det åt mig. Det är sån hjälp jag ville ha. Vi är inte många än, men verktyget finns här.”",
-      "quoteMobile": "”Jag var trött på att jaga kvitton och budgetar i Excel. Nu fotar jag kvittot så bokför appen det. Välkommen, verktyget finns här.”",
-      "role": "Grundare · Renofine"
+      "quote": "”Jag byggde Renofine för att jag var trött på att jaga kvitton i mejlen och budgetar i Excel. Nu fotar jag kvittot så bokför appen det åt mig. Det är sån hjälp jag ville ha. Vi är inte många än, men verktyget finns här.”"
     },
     "pricing": {
-      "pill": "Pris",
       "h2": "Kostnadsfritt så länge vi bygger.",
-      "sub": "Du får hela verktyget, vi får veta vad som funkar. Inget kort. När betalplanerna kommer får du som var med tidigt ett lägre pris.",
-      "subMobile": "Allt ingår, utan kort.",
-      "betaLabel": "Publik beta",
-      "betaDesc": "Allt inkluderat. Inga begränsningar.",
-      "betaCta": "Skapa konto",
-      "f1": "Obegränsat antal kunder",
-      "f2": "Offert + faktura + ROT",
-      "f3": "Tidsplan & inköp",
-      "f4": "Funkar i mobilen",
-      "f5": "Obegränsat antal projekt",
-      "f6": "Alla framtida funktioner",
-      "footnote": "Inget kreditkort · Avsluta när du vill · Du som är med tidigt får lägre pris vid lansering"
+      "sub": "Du får hela verktyget, vi får veta vad som funkar. Inget kort. När betalplanerna kommer får du som var med tidigt ett lägre pris."
     },
     "faq": {
       "h2": "Vanliga frågor",
       "q6": "Vad är Renaida? Måste jag kunna AI?",
-      "a6": "Nej. Renaida är en inbyggd assistent du pratar med på vanlig svenska. Du beskriver jobbet eller fotar ett kvitto, hon föreslår och du bekräftar. Hon finns i hela appen och svarar på ditt språk.",
+      "a6": "Nej. Renaida är assistenten i appen. Du skriver eller fotograferar, Renaida föreslår och du bekräftar.",
       "q1": "Hur lång tid tar det att komma igång?",
-      "a1": "Några minuter. Rita upp bostaden eller lägg in planritningen, så finns projektet med sina rum. Vill du gå igenom det tillsammans kan du boka 15 minuter längst ner på sidan.",
+      "a1": "Några minuter. Rita upp bostaden eller lägg in planritningen, så finns projektet med sina rum.",
       "q2": "Hanterar Renofine ROT-avdraget korrekt?",
       "a2": "Ja. Vi följer Skatteverkets regler för ROT-arbete: 30 % av arbetskostnaden, max 50 000 kr per person och år. Saldot räknas om mot godkända arbeten.",
       "q3": "Får mina kunder också använda appen?",
-      "a3": "Ja, utan kostnad. Bjud in hur många kunder du vill. De får en egen vy där de ser hur projektet går och ROT-saldot, och kan godkänna inköp.",
+      "a3": "Ja, utan kostnad. De får en egen vy där de ser hur projektet går och ROT-saldot, och kan godkänna inköp.",
       "q4": "Funkar det på bygget?",
       "a4": "Ja. Appen körs i mobilens webbläsare. Logga tid, registrera inköp och kommentera direkt från bygget. Den behöver täckning för att spara.",
       "q5": "Kan jag exportera min data om jag avslutar?",
       "a5": "Ja, alltid. Hela projektarkivet som PDF och Excel, när du vill."
-    },
-    "finalCta": {
-      "h2": "Prova med nästa projekt.",
-      "body": "Kostnadsfritt så länge vi bygger, inget konto för att börja. Rita upp bostaden eller lägg in planritningen, så finns projektet där.",
-      "bodyMobile": "Kostnadsfritt så länge vi bygger. Inget konto för att börja.",
-      "demo": "Boka 15 min demo",
-      "ctaMobile": "Kom igång"
     },
     "footer": {
       "tagline": "Gjort i Stockholm.",
@@ -779,6 +710,30 @@
       "caption": "Det här är appen, inte en bild. Klicka på ett rum, eller byt till väggvy och 3D.",
       "captionMobile": "Planritningen i exempelprojektet. Tryck för att öppna den i appen.",
       "imageAlt": "Planritning över Vasastan 3:a: kök, badrum, hall, vardagsrum och sovrum"
+    },
+    "chain": {
+      "h2": "Från planritning till slutbesiktning.",
+      "sub": "Samma projekt som ovanför, steg för steg.",
+      "show": "Visa i exemplet",
+      "plan": {
+        "title": "Planritningen",
+        "body": "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Väggvyn visar var skåp, kakel och uttag sitter."
+      },
+      "budget": {
+        "title": "Budgeten, rum för rum",
+        "body": "Rummen ger mängderna: golv och väggar i m², lister i meter. Arbetena prissätts per rum, och offerten får ROT-avdraget enligt Skatteverkets regler."
+      },
+      "purchases": {
+        "title": "Inköpen",
+        "body": "Fotografera kvittot eller fakturan. Beloppet hamnar på rätt rad, mot materialet som var planerat."
+      },
+      "customer": {
+        "title": "Kundvyn",
+        "body": "Kunden ser vad som är gjort och vad som är på gång, utan att ringa. Kostnad och marginal syns aldrig för kunden."
+      }
+    },
+    "door": {
+      "founderRole": "grundare"
     }
   },
   "landingStage": {
@@ -3382,6 +3337,12 @@
       "undoHeight": "Höjd på en bit av väggen",
       "undoType": "Väggtyp på en bit av väggen",
       "highWhat": "{{mm}} mm hög"
+    },
+    "hoverRow": {
+      "jobs_one": "{{count}} arbete",
+      "jobs_other": "{{count}} arbeten",
+      "wall": "Vägg",
+      "height": "höjd {{value}}"
     }
   },
   "canvas": {
@@ -7501,22 +7462,22 @@
     "homeowner": {
       "overview": {
         "title": "Din projektöversikt",
-        "body": "Det här är startsidan för dig som hemägare när du driver ditt eget renoveringsprojekt — med hjälp av byggare, målare och andra yrkesproffs.\n\nHär ges full insyn i arbetsmoment, materialinköp, budget med mera.",
+        "body": "Det här är startsidan för dig som hemägare och driver din egen renovering, med hjälp av byggare, målare och andra hantverkare.\n\nHär ser du arbetsmoment, materialinköp, budget och mer.",
         "tip": "Tips: Sammanfattningskorten överst ger dig en snabb bild av projektets status."
       },
       "customer": {
         "title": "Kundvy",
         "body": "Denna sida är tillgänglig när du som kund blivit inbjuden av din byggfirma att följa renoveringsprocessen.\n\nHär kan du se tidslinjen, ha koll på ekonomin och ställa frågor till ditt projektteam.",
-        "tip": "Tips: Detta är en förenklad vy — din byggare styr vilken information som delas här."
+        "tip": "Tips: Det här är en förenklad vy. Din byggare styr vad som delas här."
       },
       "tasks": {
         "title": "Arbeten",
-        "body": "Här ser du alla arbetsmoment i din renovering — från rivning och elarbete till målning och slutstädning.\n\nVarje arbete visar status, tidsplan och vem som ansvarar.",
+        "body": "Här ser du alla arbetsmoment i renoveringen, från rivning och el till målning och slutstädning.\n\nVarje arbete visar status, tidsplan och vem som ansvarar.",
         "tip": "Tips: Klicka på ett arbete för att se detaljer och länkade material."
       },
       "purchases": {
         "title": "Inköp",
-        "body": "Här hittar du alla materialbeställningar och inköp till ditt projekt — kakel, armaturer, bänkskivor med mera.\n\nDu kan följa status från beställning till leverans.",
+        "body": "Här finns alla materialbeställningar och inköp till projektet: kakel, armaturer, bänkskivor och mer.\n\nDu följer varje beställning från order till leverans.",
         "tip": "Tips: Dra kort mellan kolumner för att uppdatera status på en beställning."
       },
       "budget": {
@@ -7531,19 +7492,19 @@
       },
       "files": {
         "title": "Filer",
-        "body": "Alla projektdokument samlas här — offerter, fakturor, ritningar, foton med mera.\n\nAllt organiserat och lättillgängligt på ett ställe.",
+        "body": "Alla projektets dokument samlas här: offerter, fakturor, ritningar och foton.\n\nAllt på ett ställe.",
         "tip": ""
       }
     },
     "contractor": {
       "planning": {
         "title": "Planering",
-        "body": "Här bygger du upp ditt projekt steg för steg — lägg till rum, beskriv arbetsuppgifter, uppskatta kostnader och skapa en offert.\n\nNär planeringen är klar kan du aktivera projektet till pågående.",
+        "body": "Här bygger du upp projektet steg för steg: lägg till rum, beskriv arbetena, räkna på kostnaderna och skapa en offert.\n\nNär planeringen är klar sätter du projektet som pågående.",
         "tip": "Tips: Använd Smart Import för att snabbt importera arbeten från en offert eller dokument."
       },
       "overview": {
         "title": "Projektöversikt",
-        "body": "Startsidan för ditt pågående projekt. Här ser du snabb status — uppgifter, budget, meddelanden och action items som väntar på dig.\n\nProjektets omfattning ändrar du under Översikt → Planering.",
+        "body": "Startsidan för ett pågående projekt. Här ser du läget: arbeten, budget, meddelanden och det som väntar på dig.\n\nProjektets omfattning ändrar du under Översikt, Planering.",
         "tip": "Tips: Sammanfattningskorten överst ger dig en snabb bild av vad som behöver uppmärksamhet."
       },
       "tasks": {
@@ -7559,7 +7520,7 @@
       "budget": {
         "title": "Budget & Marginaler",
         "body": "Full ekonomisk översikt med kundpriser, faktiska kostnader, marginaler och materialbudget.\n\nRedigera värden direkt i tabellen för snabba uppdateringar.",
-        "tip": "Tips: Kolumnen 'Vinst' visar kundpris minus kostnad per arbete — rött innebär att du gått över budget."
+        "tip": "Tips: Kolumnen Vinst visar kundpris minus kostnad per arbete. Rött betyder att arbetet gått över budget."
       },
       "spaceplanner": {
         "title": "Ytplanering",
@@ -7568,7 +7529,7 @@
       },
       "files": {
         "title": "Projektfiler",
-        "body": "Samla alla projektdokument — offerter, fakturor, ritningar, kontrakt och foton.\n\nKoppla filer till specifika arbeten eller material för enkel referens.",
+        "body": "Samla projektets dokument här: offerter, fakturor, ritningar, avtal och foton.\n\nKoppla en fil till ett arbete eller ett material så hittar du den där.",
         "tip": ""
       },
       "team": {

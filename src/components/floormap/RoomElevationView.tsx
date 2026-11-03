@@ -2082,7 +2082,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
   return (
     <div
-      className={embedded ? "absolute inset-0 bg-gray-900 z-10 flex flex-col" : "fixed inset-0 bg-gray-900 z-[200] flex flex-col"}
+      className={embedded ? "absolute inset-0 bg-gray-100 z-10 flex flex-col" : "fixed inset-0 bg-gray-900 z-[200] flex flex-col"}
       data-elevation-objects={segmentObjects.length}
       data-wall-direction={currentSegment?.direction}
     >
