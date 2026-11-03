@@ -79,7 +79,7 @@ const Index = () => {
       }}
     >
       <PublicNav onCta={handleCta} onLogin={handleLogin} onScrollTo={handleScrollTo} />
-      <StageHero onCta={handleCta} onDemo={handleDemo} />
+      <StageHero onDraw={handleDrawOwn} onCta={handleCta} onDemo={handleDemo} />
       <BuilderFeatures onDemoTab={handleDemoTab} onDrawOwn={handleDrawOwn} />
       <HomeownerSection />
       <TestimonialSection />

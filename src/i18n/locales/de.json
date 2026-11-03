@@ -184,6 +184,7 @@
     "hero": {
       "h1": "Die ganze Renovierung auf einem Blatt.",
       "body": "Zeichne dein Zuhause oder lade den Grundriss aus dem Inserat hoch. Räume, Arbeiten, Budget und Angebot mit Steuerabzug ergeben sich von selbst.",
+      "bodyMobile": "Fotografiere den Grundriss aus dem Inserat oder lade ihn hoch. Räume, Arbeiten, Budget und Angebot mit Steuerabzug ergeben sich von selbst.",
       "cta": "Mit deinem Zuhause ausprobieren",
       "openDemo": "Das Beispiel in der App öffnen",
       "fine": "Kein Konto zum Start. Kostenlos, solange wir bauen."

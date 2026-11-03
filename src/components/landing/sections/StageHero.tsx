@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { analytics } from "@/lib/analytics";
 
 interface StageHeroProps {
-  /** Into the app as a guest: who you are, then the new-project card. */
+  /** On a computer: the visitor's own sheet in the planner, no account and no questions first. */
+  onDraw: () => void;
+  /** On a phone, which never draws: who you are, then the new-project card (photo or drop the plan). */
   onCta: () => void;
   /** The demo project, opened in the app. */
   onDemo: () => void;
@@ -20,7 +22,7 @@ const DESKTOP = "(min-width: 768px)";
  * "/" itself. A phone gets a picture of the real drawing that opens the demo:
  * the phone looks at drawings, the computer makes them.
  */
-export function StageHero({ onCta, onDemo }: StageHeroProps) {
+export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
   const { t } = useTranslation();
   const [desktop, setDesktop] = useState(() => window.matchMedia(DESKTOP).matches);
   const [stageReady, setStageReady] = useState(false);
@@ -74,15 +76,20 @@ export function StageHero({ onCta, onDemo }: StageHeroProps) {
           {t("landingV3.hero.h1", "Hela renoveringen på ett blad.")}
         </h1>
         <p className="m-0 max-w-[560px] text-[17px] leading-[1.45] md:text-[21px]" style={{ color: "var(--lp-fg-muted)" }}>
-          {t(
-            "landingV3.hero.body",
-            "Rita hemmet, eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva."
-          )}
+          {desktop
+            ? t(
+                "landingV3.hero.body",
+                "Rita hemmet, eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva."
+              )
+            : t(
+                "landingV3.hero.bodyMobile",
+                "Fota eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva."
+              )}
         </p>
         <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-6">
           <button
             type="button"
-            onClick={onCta}
+            onClick={desktop ? onDraw : onCta}
             data-testid="landing-hero-cta"
             className="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full border-none px-7 text-base font-medium transition-colors hover:opacity-90 md:h-[50px]"
             style={{ background: "var(--lp-primary)", color: "var(--lp-primary-fg)" }}

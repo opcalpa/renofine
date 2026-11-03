@@ -184,6 +184,7 @@
     "hero": {
       "h1": "Toda la reforma en una hoja.",
       "body": "Dibuja tu casa o sube el plano del anuncio. Estancias, trabajos, presupuesto y oferta con deducción fiscal salen solos.",
+      "bodyMobile": "Haz una foto o sube el plano del anuncio. Estancias, trabajos, presupuesto y oferta con deducción fiscal salen solos.",
       "cta": "Pruébalo con tu casa",
       "openDemo": "Abrir el ejemplo en la app",
       "fine": "Sin cuenta para empezar. Sin coste mientras construimos."

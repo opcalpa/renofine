@@ -784,6 +784,7 @@
     "hero": {
       "h1": "Your whole renovation on one sheet.",
       "body": "Draw your home, or drop in the floor plan from the listing. Rooms, jobs, budget and a quote with the tax deduction follow on their own.",
+      "bodyMobile": "Snap or drop in the floor plan from the listing. Rooms, jobs, budget and a quote with the tax deduction follow on their own.",
       "cta": "Try it with your home",
       "openDemo": "Open the example in the app",
       "fine": "No account to start. Free of charge while we build."

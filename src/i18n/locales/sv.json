@@ -784,6 +784,7 @@
     "hero": {
       "h1": "Hela renoveringen på ett blad.",
       "body": "Rita hemmet, eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva.",
+      "bodyMobile": "Fota eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva.",
       "cta": "Prova med ditt hem",
       "openDemo": "Öppna exemplet i appen",
       "fine": "Inget konto för att börja. Kostnadsfritt så länge vi bygger."

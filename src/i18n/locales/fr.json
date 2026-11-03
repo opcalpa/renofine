@@ -184,6 +184,7 @@
     "hero": {
       "h1": "Toute la rénovation sur une feuille.",
       "body": "Dessinez votre logement, ou déposez le plan de l'annonce. Pièces, travaux, budget et devis avec déduction fiscale suivent d'eux-mêmes.",
+      "bodyMobile": "Photographiez ou déposez le plan de l'annonce. Pièces, travaux, budget et devis avec déduction fiscale suivent d'eux-mêmes.",
       "cta": "Essayer avec votre logement",
       "openDemo": "Ouvrir l'exemple dans l'app",
       "fine": "Sans compte pour commencer. Sans frais tant que nous construisons."

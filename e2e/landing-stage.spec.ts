@@ -1,14 +1,14 @@
 /**
  * The landing hero is the product (BACKLOG landing-stage-real-planner-2026-11-03): the demo project in
  * the app's own views, locked, in a frame. These guard what the visitor does: the one green button
- * leads into the app, the scene's tabs and views switch, nothing in it writes, and the page scrolls
+ * opens a sheet to draw on (a computer) or the new-project card (a phone, which never draws), the scene's tabs and views switch, nothing in it writes, and the page scrolls
  * past it. The phone gets a picture that opens the demo, never the frame.
  */
 import { test, expect, type Page } from '@playwright/test';
 
 const sv = (page: Page) => page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
 
-test('hjälten: en grön knapp, den leder in i appen till Nytt projekt-kortet', async ({ page }) => {
+test('hjälten på datorn: knappen öppnar ett eget blad på ritytan, inget att skriva först', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await sv(page);
   await page.goto('/');
@@ -16,6 +16,23 @@ test('hjälten: en grön knapp, den leder in i appen till Nytt projekt-kortet', 
   await expect(cta).toHaveText('Prova med ditt hem');
   await expect(page.getByPlaceholder(/måla om/i)).toHaveCount(0);
   await cta.click();
+  await page.waitForURL(/\/projects\/.*tab=spaceplanner/);
+  await page.screenshot({ path: 'test-results/landing-cta-desktop.png' });
+  const guide = page.getByRole('alertdialog');
+  await expect(guide).toContainText('Rita ditt första rum');
+  await guide.getByRole('button', { name: 'OK' }).click();
+  await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId('editor-v2-canvas')).not.toHaveAttribute('data-view-only', 'true');
+  await expect(page.getByText('Min ritning', { exact: true }).first()).toBeVisible();
+});
+
+test('hjälten på telefonen: knappen leder till Nytt projekt-kortet, raden lovar inte att rita', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sv(page);
+  await page.goto('/');
+  await expect(page.getByText(/Fota eller släpp in planritningen/)).toBeVisible();
+  await expect(page.getByText(/Rita hemmet/)).toHaveCount(0);
+  await page.getByTestId('landing-hero-cta').click();
   await page.getByText('Hemägare', { exact: true }).first().click();
   await expect(page.getByTestId('new-project-card')).toBeVisible({ timeout: 25000 });
 });
