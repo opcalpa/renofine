@@ -25,6 +25,8 @@ export function StageTour() {
       if (data.active) {
         const step = stepForTab(data.active);
         if (step) setActive(step);
+        // Another tab than the drawing is up: nothing to wait for, the stand-in is a drawing it no longer shows.
+        if (data.active !== "drawing") setStageReady(true);
         return;
       }
       if (!data.what) return;

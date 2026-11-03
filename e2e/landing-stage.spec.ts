@@ -179,6 +179,15 @@ test('stegen bredvid scenen: ett steg öppnar sin del, en flik i scenen markerar
   await expect(page.getByTestId('landing-door-cta')).toHaveText('Rita upp bostaden');
 });
 
+test('ett steg som väljs direkt visar sin del, inte platshållaren', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sv(page);
+  await page.goto('/');
+  // Chosen before the drawing has loaded: the scene shows the budget at once, not the picture of the plan.
+  await page.getByTestId('tour-step-budget').getByRole('button').click();
+  await expect(page.getByTestId('landing-stage')).toHaveCSS('opacity', '1', { timeout: 4000 });
+});
+
 test('telefonen: stegen står som lista under bilden och öppnar exemplet i appen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await sv(page);
