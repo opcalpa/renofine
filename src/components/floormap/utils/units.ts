@@ -146,7 +146,8 @@ export const formatAreaFromSqm = (
   decimals: number = 1,
 ): string => {
   const value = convertAreaFromSqm(areaSqm, system);
-  return `${value.toFixed(decimals)} ${getAreaUnitLabel(system)}`;
+  const lang = i18n.resolvedLanguage ?? i18n.language ?? 'sv';
+  return `${value.toLocaleString(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })} ${getAreaUnitLabel(system)}`;
 };
 
 /**

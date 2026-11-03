@@ -18,6 +18,10 @@ import { WALL_PAINT_CHIPS } from '../utils/roomFinish';
 const PanelReadOnly = createContext(false);
 export const PanelReadOnlyProvider = PanelReadOnly.Provider;
 export const usePanelReadOnly = () => useContext(PanelReadOnly);
+/** The panels stand alone, with no app around them (the landing page's scene): links to other pages are hidden. */
+const PanelStandalone = createContext(false);
+export const PanelStandaloneProvider = PanelStandalone.Provider;
+export const usePanelStandalone = () => useContext(PanelStandalone);
 
 export const Section = ({ title, children, testId }: { title: React.ReactNode; children: React.ReactNode; testId?: string }) => (
   <section className="border-b px-4 py-3.5" data-testid={testId}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import { PlannerStage } from "@/components/landing/stage/PlannerStage";
 
@@ -36,10 +36,14 @@ export default function EmbedStage() {
     if (window.parent === window) return;
     window.parent.postMessage({ source: "renofine-stage", what }, window.location.origin);
   };
+  const reportTab = useCallback((active: string) => {
+    if (window.parent === window) return;
+    window.parent.postMessage({ source: "renofine-stage", active }, window.location.origin);
+  }, []);
 
   return (
     <div className="h-screen w-screen">
-      <PlannerStage projectId={PUBLIC_DEMO_PROJECT_ID} onInteract={report} command={command} onReady={() => report("ready")} />
+      <PlannerStage projectId={PUBLIC_DEMO_PROJECT_ID} onInteract={report} command={command} onReady={() => report("ready")} onTabChange={reportTab} />
     </div>
   );
 }

@@ -707,7 +707,6 @@
     },
     "stage": {
       "title": "Exempelprojektet Vasastan 3:a i Renofine: planritning, rum, budget, inköp och kundvy",
-      "caption": "Det här är appen, inte en bild. Klicka på ett rum, eller byt till väggvy och 3D.",
       "captionMobile": "Planritningen i exempelprojektet. Tryck för att öppna den i appen.",
       "imageAlt": "Planritning över Vasastan 3:a: kök, badrum, hall, vardagsrum och sovrum"
     },
@@ -717,23 +716,31 @@
       "show": "Visa i exemplet",
       "plan": {
         "title": "Planritningen",
-        "body": "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Väggvyn visar var skåp, kakel och uttag sitter."
+        "body": "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Väggvyn visar var skåp, kakel och uttag sitter.",
+        "try": "Håll musen över ett rum, eller byt till Vägg och 3D."
       },
       "budget": {
         "title": "Budgeten, rum för rum",
-        "body": "Rummen ger mängderna: golv och väggar i m², lister i meter. Arbetena prissätts per rum, och offerten får ROT-avdraget enligt Skatteverkets regler."
+        "body": "Rummen ger mängderna: golv och väggar i m², lister i meter. Arbetena prissätts per rum, och offerten får ROT-avdraget enligt Skatteverkets regler.",
+        "try": "Öppna ett rum och se arbetena i det."
       },
       "purchases": {
         "title": "Inköpen",
-        "body": "Fotografera kvittot eller fakturan. Beloppet hamnar på rätt rad, mot materialet som var planerat."
+        "body": "Fotografera kvittot eller fakturan. Raderna hamnar på rätt arbete, och du ser vad som är beställt, levererat och betalt.",
+        "try": "Öppna en order och se vilket arbete raderna hör till."
       },
       "customer": {
         "title": "Kundvyn",
-        "body": "Kunden ser vad som är gjort och vad som är på gång, utan att ringa. Kostnad och marginal syns aldrig för kunden."
+        "body": "Kunden ser vad som är gjort och vad som är på gång, utan att ringa. Kostnad och marginal syns aldrig för kunden.",
+        "try": "Rulla i vyn. Det här är allt kunden ser."
       }
     },
     "door": {
       "founderRole": "grundare"
+    },
+    "tour": {
+      "lead": "Det här är appen, inte en bild. Välj en del och prova den.",
+      "label": "Projektets delar, i den ordning de kommer"
     }
   },
   "landingStage": {
@@ -3342,7 +3349,8 @@
       "jobs_one": "{{count}} arbete",
       "jobs_other": "{{count}} arbeten",
       "wall": "Vägg",
-      "height": "höjd {{value}}"
+      "height": "höjd {{value}}",
+      "centerline": "{{value}} väggmitt"
     }
   },
   "canvas": {
@@ -3801,7 +3809,7 @@
     "atLeastOneLine": "Minst en rad med namn krävs",
     "orderCreated": "Beställning skapad",
     "lines": "Rader",
-    "tasks": "Tasks",
+    "tasks": "Arbeten",
     "rooms": "Rum",
     "source": "Källa",
     "noOrders": "Inga inköpsordrar än.",
@@ -4457,7 +4465,11 @@
     "materialBudget": "Materialbudget",
     "subcontractor": "UE",
     "totalsPlanned": "Summa planerat",
-    "agreedQuote": "Avtalat (offert) {{amount}}"
+    "agreedQuote": "Avtalat (offert) {{amount}}",
+    "simpleByRoom": "Per rum",
+    "simpleNoRoom": "Hela bostaden",
+    "simpleJobs_one": "{{count}} arbete",
+    "simpleJobs_other": "{{count}} arbeten"
   },
   "budgetCharts": {
     "title": "Diagram",

@@ -13,6 +13,18 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-11-03 ──
   {
     date: "2026-11-03",
+    title: "Läs om en del av appen och prova den bredvid",
+    description: "På startsidan står de fyra delarna, planritningen, budgeten, inköpen och kundvyn, i en spalt bredvid exempelprojektet. Välj en del så öppnas den i appen intill, med en sak att prova. Byter du flik i appen följer markeringen med i spalten.",
+    tags: ["Startsida", "Förbättring"],
+  },
+  {
+    date: "2026-11-03",
+    title: "Budgeten visar vad varje rum kostar",
+    description: "När budgeten visas i läsläge, som för kunden, står varje rum med sina arbeten och sin summa. Öppna ett rum så syns arbetena i det. Arbeten utan rum står under Hela bostaden. Ytor i rumslistan skrivs nu med decimalkomma, till exempel 20,0 m².",
+    tags: ["Budget", "Förbättring"],
+  },
+  {
+    date: "2026-11-03",
     title: "Startsidan visar appen, inte en bild av den",
     description: "Överst på renofine.com ligger nu exempelprojektet Vasastan 3:a i appens egna vyer, låst så att inget ändras. Klicka på ett rum för att se dess detaljer, byt mellan Plan, Vägg och 3D, och bläddra mellan Rum, Budget, Inköp och Kundvy. Ett klick på ett rum i Rum visar det på ritningen. Rutan där man skrev in sin renovering är borta: knappen Rita upp bostaden öppnar ett eget blad på ritytan, och på telefonen lägger man in planritningen. På telefonen visas ritningen som en bild som öppnar exemplet.",
     tags: ["Startsida", "Nyhet"],

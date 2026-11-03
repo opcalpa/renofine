@@ -134,7 +134,6 @@
     },
     "stage": {
       "title": "Das Beispielprojekt Vasastan 3:a in Renofine: Grundriss, Räume, Budget, Einkäufe und Kundenansicht",
-      "caption": "Das ist die App, kein Bild. Klicke auf einen Raum oder wechsle zu Wandansicht und 3D.",
       "captionMobile": "Der Grundriss im Beispielprojekt. Tippe, um ihn in der App zu öffnen.",
       "imageAlt": "Grundriss von Vasastan 3:a: Küche, Bad, Flur, Wohnzimmer und Schlafzimmer"
     },
@@ -144,23 +143,31 @@
       "show": "Im Beispiel zeigen",
       "plan": {
         "title": "Der Grundriss",
-        "body": "Zeichne die Wohnung mit echten Maßen auf oder lade den Grundriss vom Makler oder Architekten hoch. Die Wandansicht zeigt, wo Schränke, Fliesen und Steckdosen sitzen."
+        "body": "Zeichne die Wohnung mit echten Maßen auf oder lade den Grundriss vom Makler oder Architekten hoch. Die Wandansicht zeigt, wo Schränke, Fliesen und Steckdosen sitzen.",
+        "try": "Fahre mit der Maus über einen Raum oder wechsle zu Wand und 3D."
       },
       "budget": {
         "title": "Das Budget, Raum für Raum",
-        "body": "Die Räume ergeben die Mengen: Böden und Wände in m², Leisten in Metern. Die Arbeiten werden pro Raum kalkuliert, und das Angebot erhält den Steuerabzug."
+        "body": "Die Räume ergeben die Mengen: Böden und Wände in m², Leisten in Metern. Die Arbeiten werden pro Raum kalkuliert, und das Angebot erhält den Steuerabzug.",
+        "try": "Öffne einen Raum und sieh die Arbeiten darin."
       },
       "purchases": {
         "title": "Einkäufe",
-        "body": "Fotografiere den Beleg oder die Rechnung. Der Betrag landet in der richtigen Zeile, beim geplanten Material."
+        "body": "Fotografiere die Quittung oder die Rechnung. Die Zeilen landen bei der richtigen Arbeit, und du siehst, was bestellt, geliefert und bezahlt ist.",
+        "try": "Öffne eine Bestellung und sieh, zu welcher Arbeit die Zeilen gehören."
       },
       "customer": {
         "title": "Die Kundenansicht",
-        "body": "Der Kunde sieht, was erledigt ist und was als Nächstes kommt, ohne anzurufen. Kosten und Marge sieht der Kunde nie."
+        "body": "Der Kunde sieht, was erledigt ist und was als Nächstes kommt, ohne anzurufen. Kosten und Marge sieht der Kunde nie.",
+        "try": "Scrolle in der Ansicht. Das ist alles, was der Kunde sieht."
       }
     },
     "door": {
       "founderRole": "Gründer"
+    },
+    "tour": {
+      "lead": "Das ist die App, kein Bild. Wähle einen Teil und probiere ihn aus.",
+      "label": "Die Teile eines Projekts, in ihrer Reihenfolge"
     }
   },
   "landingStage": {
@@ -615,7 +622,11 @@
     "materialBudget": "Materialbudget",
     "subcontractor": "Sub",
     "totalsPlanned": "Summe geplant",
-    "agreedQuote": "Vereinbart (Angebot) {{amount}}"
+    "agreedQuote": "Vereinbart (Angebot) {{amount}}",
+    "simpleByRoom": "Pro Raum",
+    "simpleNoRoom": "Ganze Wohnung",
+    "simpleJobs_one": "{{count}} Arbeit",
+    "simpleJobs_other": "{{count}} Arbeiten"
   },
   "budgetDashboard": {
     "amount": "Betrag",

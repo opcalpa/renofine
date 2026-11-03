@@ -53,15 +53,11 @@ const Index = () => {
     navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`);
   }, [navigate]);
 
-  // A step's "Visa i exemplet": the scene above on a computer, the example in the app on a phone.
+  // A step's "Visa i exemplet" on a phone, which has no scene: the example opens in the app on that tab.
+  // On a computer the steps stand beside the scene (StageTour) and open their part there.
   const desktop = useDesktop();
-  const [stageShow, setStageShow] = useState<{ tab: string; view?: string; n: number } | null>(null);
   const handleShow = useCallback(
     (target: StageTarget) => {
-      if (desktop) {
-        setStageShow((prev) => ({ tab: target.tab, view: target.view, n: (prev?.n ?? 0) + 1 }));
-        return;
-      }
       const tab = {
         drawing: "spaceplanner&subtab=floorplan",
         rooms: "spaceplanner&subtab=rooms",
@@ -73,7 +69,7 @@ const Index = () => {
       localStorage.setItem("demo_view_role", target.tab === "customer" ? "homeowner" : "contractor");
       navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=${tab}`);
     },
-    [desktop, navigate]
+    [navigate]
   );
 
   const handleScrollTo = useCallback((id: string) => {
@@ -90,8 +86,8 @@ const Index = () => {
       }}
     >
       <PublicNav onCta={handleCta} onLogin={handleLogin} onScrollTo={handleScrollTo} />
-      <StageHero onDraw={handleDrawOwn} onCta={handleCta} onDemo={handleDemo} show={stageShow} />
-      <ChainSection onShow={handleShow} />
+      <StageHero onDraw={handleDrawOwn} onCta={handleCta} onDemo={handleDemo} />
+      {!desktop && <ChainSection onShow={handleShow} />}
       <DoorSection onStart={desktop ? handleDrawOwn : handleCta} desktop={desktop} />
       <LandingFooter />
 

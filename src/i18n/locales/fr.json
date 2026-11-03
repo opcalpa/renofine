@@ -134,7 +134,6 @@
     },
     "stage": {
       "title": "Le projet exemple Vasastan 3:a dans Renofine : plan, pièces, budget, achats et vue client",
-      "caption": "Ceci est l'app, pas une image. Cliquez sur une pièce, ou passez en vue mur et 3D.",
       "captionMobile": "Le plan du projet exemple. Touchez pour l'ouvrir dans l'app.",
       "imageAlt": "Plan de Vasastan 3:a : cuisine, salle de bain, entrée, séjour et chambre"
     },
@@ -144,23 +143,31 @@
       "show": "Voir dans l'exemple",
       "plan": {
         "title": "Le plan",
-        "body": "Dessinez le logement aux cotes réelles, ou importez le plan de l'agent ou de l'architecte. La vue mur montre où vont les meubles, le carrelage et les prises."
+        "body": "Dessinez le logement aux cotes réelles, ou importez le plan de l'agent ou de l'architecte. La vue mur montre où vont les meubles, le carrelage et les prises.",
+        "try": "Survolez une pièce, ou passez à Mur et 3D."
       },
       "budget": {
         "title": "Le budget, pièce par pièce",
-        "body": "Les pièces donnent les quantités : sols et murs en m², plinthes en mètres. Les travaux sont chiffrés par pièce, et le devis applique la déduction fiscale."
+        "body": "Les pièces donnent les quantités : sols et murs en m², plinthes en mètres. Les travaux sont chiffrés par pièce, et le devis applique la déduction fiscale.",
+        "try": "Ouvrez une pièce et voyez ses travaux."
       },
       "purchases": {
         "title": "Les achats",
-        "body": "Photographiez le ticket ou la facture. Le montant arrive sur la bonne ligne, face au matériau prévu."
+        "body": "Photographiez le reçu ou la facture. Les lignes arrivent sur le bon travail, et vous voyez ce qui est commandé, livré et payé.",
+        "try": "Ouvrez une commande et voyez à quel travail ses lignes appartiennent."
       },
       "customer": {
         "title": "La vue client",
-        "body": "Le client voit ce qui est fait et ce qui suit, sans appeler. Le coût et la marge ne lui sont jamais montrés."
+        "body": "Le client voit ce qui est fait et ce qui suit, sans appeler. Le coût et la marge ne lui sont jamais montrés.",
+        "try": "Faites défiler la vue. C’est tout ce que voit le client."
       }
     },
     "door": {
       "founderRole": "fondateur"
+    },
+    "tour": {
+      "lead": "Ceci est l'application, pas une image. Choisissez une partie et essayez-la.",
+      "label": "Les parties d'un projet, dans l'ordre"
     }
   },
   "landingStage": {
@@ -615,7 +622,11 @@
     "materialBudget": "Budget matériel",
     "subcontractor": "Sous-traitant",
     "totalsPlanned": "Total prévu",
-    "agreedQuote": "Convenu (devis) {{amount}}"
+    "agreedQuote": "Convenu (devis) {{amount}}",
+    "simpleByRoom": "Par pièce",
+    "simpleNoRoom": "Tout le logement",
+    "simpleJobs_one": "{{count}} travail",
+    "simpleJobs_other": "{{count}} travaux"
   },
   "budgetDashboard": {
     "amount": "Montant",

@@ -134,7 +134,6 @@
     },
     "stage": {
       "title": "El proyecto de ejemplo Vasastan 3:a en Renofine: plano, estancias, presupuesto, compras y vista del cliente",
-      "caption": "Esto es la app, no una imagen. Haz clic en una estancia o cambia a vista de pared y 3D.",
       "captionMobile": "El plano del proyecto de ejemplo. Toca para abrirlo en la app.",
       "imageAlt": "Plano de Vasastan 3:a: cocina, baño, entrada, salón y dormitorio"
     },
@@ -144,23 +143,31 @@
       "show": "Ver en el ejemplo",
       "plan": {
         "title": "El plano",
-        "body": "Dibuja la vivienda con medidas reales o sube el plano del agente o del arquitecto. La vista de pared muestra dónde van muebles, azulejos y enchufes."
+        "body": "Dibuja la vivienda con medidas reales o sube el plano del agente o del arquitecto. La vista de pared muestra dónde van muebles, azulejos y enchufes.",
+        "try": "Pasa el ratón sobre una habitación, o cambia a Pared y 3D."
       },
       "budget": {
         "title": "El presupuesto, estancia por estancia",
-        "body": "Las estancias dan las cantidades: suelos y paredes en m², rodapiés en metros. Los trabajos se presupuestan por estancia y la oferta aplica la deducción fiscal."
+        "body": "Las estancias dan las cantidades: suelos y paredes en m², rodapiés en metros. Los trabajos se presupuestan por estancia y la oferta aplica la deducción fiscal.",
+        "try": "Abre una habitación y mira sus trabajos."
       },
       "purchases": {
         "title": "Las compras",
-        "body": "Fotografía el ticket o la factura. El importe va a la línea correcta, frente al material previsto."
+        "body": "Fotografía el recibo o la factura. Las líneas van al trabajo correcto, y ves lo pedido, entregado y pagado.",
+        "try": "Abre un pedido y mira a qué trabajo pertenecen sus líneas."
       },
       "customer": {
         "title": "La vista del cliente",
-        "body": "El cliente ve lo hecho y lo siguiente, sin llamar. El coste y el margen nunca se le muestran."
+        "body": "El cliente ve lo hecho y lo siguiente, sin llamar. El coste y el margen nunca se le muestran.",
+        "try": "Desplázate por la vista. Esto es todo lo que ve el cliente."
       }
     },
     "door": {
       "founderRole": "fundador"
+    },
+    "tour": {
+      "lead": "Esto es la app, no una imagen. Elige una parte y pruébala.",
+      "label": "Las partes de un proyecto, en su orden"
     }
   },
   "landingStage": {
@@ -615,7 +622,11 @@
     "materialBudget": "Presupuesto de materiales",
     "subcontractor": "Subcontratista",
     "totalsPlanned": "Total planificado",
-    "agreedQuote": "Acordado (presupuesto) {{amount}}"
+    "agreedQuote": "Acordado (presupuesto) {{amount}}",
+    "simpleByRoom": "Por habitación",
+    "simpleNoRoom": "Toda la vivienda",
+    "simpleJobs_one": "{{count}} trabajo",
+    "simpleJobs_other": "{{count}} trabajos"
   },
   "budgetDashboard": {
     "amount": "Importe",

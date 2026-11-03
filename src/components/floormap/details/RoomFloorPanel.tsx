@@ -29,7 +29,7 @@ import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintCh
 import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
-import { Choice, Row, RowGroup, TextField, useOpenRow } from './panelParts';
+import { Choice, Row, RowGroup, TextField, useOpenRow, usePanelStandalone } from './panelParts';
 import { InstructionRow } from './InstructionRow';
 import { ROOM_TYPES, roomTypeAfterRename, roomTypeOf, type RoomType } from '../utils/roomType';
 import { roomRules } from '../utils/roomRules';
@@ -56,6 +56,7 @@ interface RoomFloorPanelProps {
 
 export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelProps) {
   const { t } = useTranslation();
+  const standalone = usePanelStandalone();
   const navigate = useNavigate();
   const location = useLocation();
   const id = useEditorUiStore((s) => s.roomPanelId);
@@ -593,7 +594,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
                 {roomName ? t('floorDetails.rename', 'Byt namn') : t('floorDetails.name', 'Namnge')}
               </button>
             )}
-            {room.roomId && (
+            {room.roomId && !standalone && (
               <button
                 type="button"
                 data-testid="room-floor-room-page"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,7 +6,10 @@ import { useFloorMapStore } from "@/components/floormap/store";
 import { useEditorUiStore } from "@/components/floormap/editor/state/uiStore";
 import { ensurePlansForProject } from "@/components/floormap/utils/plans";
 import { busiestWall, wallTarget } from "@/components/floormap/PlannerViewSwitch";
-import type { FloorMapShape } from "@/components/floormap/types";
+import { roomPolygonMetrics } from "@/components/floormap/editor/sync/roomDrawnMetrics";
+import { worldToMm } from "@/components/floormap/editor/core/units";
+import { rowToShape, type ShapeRow } from "@/components/floormap/utils/shapeRow";
+import type { FloorMapShape, PolygonCoordinates } from "@/components/floormap/types";
 import { RoomsListV2 } from "@/components/floormap/rooms-list-v2/RoomsListV2";
 import BudgetTab from "@/components/project/BudgetTab";
 import PurchaseRequestsTab from "@/components/project/PurchaseRequestsTab";
@@ -15,7 +18,7 @@ import { StageDrawing } from "./StageDrawing";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Room } from "@/components/floormap/rooms-table/types";
 
-type StageTab = "drawing" | "rooms" | "budget" | "purchases" | "customer";
+import type { StageTab } from "@/components/landing/sections/tourSteps";
 type DrawingView = "floor" | "elevation" | "3d";
 type Project = Tables<"projects">;
 
@@ -39,6 +42,29 @@ function defaultWallRoom(shapes: FloorMapShape[], planId: string | null): FloorM
   return rooms.find((r) => /kök|kitchen/i.test(r.name ?? "")) ?? rooms[0];
 }
 
+/**
+ * The rooms list reads its measures off the rooms row, which the planner writes as it syncs a drawing. The
+ * example's rows were seeded without them, so the scene fills what is missing from the drawing it shows:
+ * area and perimeter as the planner would write them, width and depth from the room's outline.
+ */
+function withDrawnMeasures(rooms: Room[], shapes: FloorMapShape[]): Room[] {
+  return rooms.map((room) => {
+    const shape = shapes.find((s) => s.type === "room" && s.roomId === room.id);
+    const points = (shape?.coordinates as PolygonCoordinates | undefined)?.points ?? [];
+    if (points.length < 3) return room;
+    const { areaSqM, perimeterMm } = roomPolygonMetrics(points);
+    const xs = points.map((p) => p.x);
+    const ys = points.map((p) => p.y);
+    const drawn = {
+      area_sqm: Math.round(areaSqM * 10) / 10,
+      perimeter_mm: Math.round(perimeterMm),
+      width_mm: Math.round(worldToMm(Math.max(...xs) - Math.min(...xs))),
+      height_mm: Math.round(worldToMm(Math.max(...ys) - Math.min(...ys))),
+    };
+    return { ...room, dimensions: { ...drawn, ...(room.dimensions ?? {}) } } as Room;
+  });
+}
+
 interface PlannerStageProps {
   projectId: string;
   /** Tells the page around the frame what the visitor touched (tab, view, a room). */
@@ -47,6 +73,8 @@ interface PlannerStageProps {
   command?: { tab: string; view?: string; n: number } | null;
   /** Called once, when the drawing has its rooms: the page around the frame can stop showing its stand-in. */
   onReady?: () => void;
+  /** The open tab, whoever opened it: the page around the frame marks the step it belongs to. */
+  onTabChange?: (tab: StageTab) => void;
 }
 
 /**
@@ -55,7 +83,7 @@ interface PlannerStageProps {
  * Ritning switches between the plan, the wall view and 3D. One row of chrome, nothing
  * that writes.
  */
-export function PlannerStage({ projectId, onInteract, command, onReady }: PlannerStageProps) {
+export function PlannerStage({ projectId, onInteract, command, onReady, onTabChange }: PlannerStageProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<StageTab>("drawing");
   const [project, setProject] = useState<Project | null>(null);
@@ -63,6 +91,13 @@ export function PlannerStage({ projectId, onInteract, command, onReady }: Planne
   const [wallRoom, setWallRoom] = useState<FloorMapShape | null>(null);
   const [wallId, setWallId] = useState<string | null>(null);
   const viewMode = useFloorMapStore((s) => s.viewMode);
+  // The rooms' outlines, read on their own: the list must not wait for the drawing tab to have loaded.
+  const [roomShapes, setRoomShapes] = useState<FloorMapShape[]>([]);
+  const listedRooms = useMemo(() => withDrawnMeasures(rooms, roomShapes), [rooms, roomShapes]);
+
+  useEffect(() => {
+    onTabChange?.(tab);
+  }, [tab, onTabChange]);
   // Vägg clicked before the plan has loaded: open it as soon as there is a room to show.
   const wallPending = useRef(false);
 
@@ -78,14 +113,17 @@ export function PlannerStage({ projectId, onInteract, command, onReady }: Planne
       store.setCurrentPlanId((plans.find((p) => p.isDefault) ?? plans[0]).id);
     })();
     (async () => {
-      const [{ data: projectRow, error: projectError }, { data: roomRows }] = await Promise.all([
+      const [{ data: projectRow, error: projectError }, { data: roomRows }, { data: shapeRows }] = await Promise.all([
         supabase.from("projects").select("*").eq("id", projectId).single(),
         supabase.from("rooms").select("*").eq("project_id", projectId).order("created_at", { ascending: false }),
+        // Only outlines on a plan: rows from before plans existed are leftovers in another format.
+        supabase.from("floor_map_shapes").select("*").eq("project_id", projectId).eq("shape_type", "room").not("plan_id", "is", null),
       ]);
       if (cancelled) return;
       if (projectError) console.error("Stage: could not load the demo project", projectError);
       setProject(projectRow ?? null);
       setRooms((roomRows ?? []) as unknown as Room[]);
+      setRoomShapes((shapeRows ?? []).map((row) => rowToShape(row as unknown as ShapeRow)));
     })();
     return () => {
       cancelled = true;
@@ -192,7 +230,7 @@ export function PlannerStage({ projectId, onInteract, command, onReady }: Planne
               data-testid={`stage-tab-${id}`}
               onClick={() => openTab(id)}
               className={cn(
-                "-mb-px border-b-2 px-0.5 text-[13px] transition-colors",
+                "-mb-px border-b-2 px-0.5 text-[13px] outline-none transition-colors focus-visible:text-foreground focus-visible:underline focus-visible:underline-offset-4",
                 tab === id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
@@ -210,7 +248,7 @@ export function PlannerStage({ projectId, onInteract, command, onReady }: Planne
                 data-testid={`stage-view-${id}`}
                 onClick={() => openView(id)}
                 className={cn(
-                  "rounded-full px-3 py-1 text-xs transition-colors",
+                  "rounded-full px-3 py-1 text-xs outline-none transition-colors focus-visible:ring-1 focus-visible:ring-foreground/40",
                   viewMode === id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -231,7 +269,7 @@ export function PlannerStage({ projectId, onInteract, command, onReady }: Planne
               {tab === "rooms" && (
                 <RoomsListV2
                   projectId={projectId}
-                  rooms={rooms}
+                  rooms={listedRooms}
                   onRoomClick={showRoomOnPlan}
                   onNavigateToRoom={showRoomOnPlan}
                   onShowAllOnPlan={() => openTab("drawing")}
@@ -240,7 +278,9 @@ export function PlannerStage({ projectId, onInteract, command, onReady }: Planne
               {tab === "budget" && (
                 <BudgetTab projectId={projectId} currency={project?.currency} isReadOnly userType="contractor" country={project?.country} />
               )}
-              {tab === "purchases" && <PurchaseRequestsTab projectId={projectId} currency={project?.currency} />}
+              {tab === "purchases" && (
+                <PurchaseRequestsTab projectId={projectId} currency={project?.currency} onNavigateTab={(next) => next === "budget" && openTab("budget")} />
+              )}
               {tab === "customer" && project && (
                 <CustomerViewTab
                   projectId={projectId}

@@ -79,6 +79,9 @@ test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ 
   await stage.getByTestId('stage-tab-rooms').click();
   await stage.getByTestId('stage-panel-rooms').getByText('Vardagsrum').first().click();
   await expect(stage.getByTestId('stage-tab-drawing')).toHaveAttribute('aria-selected', 'true');
+  // The room's panel opens, without a link to a room page the scene does not have.
+  await expect(stage.getByTestId('stage-details-panels').getByText('Vardagsrum').first()).toBeVisible({ timeout: 10000 });
+  await expect(stage.getByTestId('room-floor-room-page')).toHaveCount(0);
 
   expect(writes, writes.join('\n')).toEqual([]);
 });
@@ -139,16 +142,48 @@ test('hover-raden: i scenen säger raden vid muspekaren vad rummet är, dess yta
   await expect(row).toHaveCount(0);
 });
 
-test('stegen under scenen: Visa i exemplet öppnar rätt flik i scenen', async ({ page }) => {
+test('stegen bredvid scenen: ett steg öppnar sin del, en flik i scenen markerar sitt steg', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await sv(page);
   await page.goto('/');
   const stage = page.frameLocator('[data-testid="landing-stage"]');
   await expect(stage.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 25000 });
-  await page.getByTestId('chain-step-purchases').getByRole('button', { name: 'Visa i exemplet' }).click();
+  // One step open at a time, with one thing to try in the scene.
+  await expect(page.getByTestId('tour-try')).toHaveCount(1);
+  await expect(page.getByTestId('tour-step-plan').getByTestId('tour-try')).toContainText('Håll musen över ett rum');
+
+  await page.getByTestId('tour-step-purchases').getByRole('button').click();
   await expect(stage.getByTestId('stage-tab-purchases')).toHaveAttribute('aria-selected', 'true');
-  await page.getByTestId('chain-step-plan').getByRole('button', { name: 'Visa i exemplet' }).click();
-  await expect(stage.getByTestId('stage-view-elevation')).toHaveAttribute('aria-pressed', 'true');
+  // "Planerat" in the purchases leads to the budget, here as in the app.
+  await stage.getByTestId('stage-panel-purchases').getByRole('button', { name: /Planerat/ }).click();
+  await expect(stage.getByTestId('stage-tab-budget')).toHaveAttribute('aria-selected', 'true');
+  await page.getByTestId('tour-step-purchases').getByRole('button').click();
+  await expect(page.getByTestId('tour-step-purchases').getByTestId('tour-try')).toBeVisible();
+
+  // The other way: a tab clicked in the scene marks its step in the list.
+  await stage.getByTestId('stage-tab-budget').click();
+  await expect(page.getByTestId('tour-step-budget').getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId('tour-step-purchases').getByRole('button')).toHaveAttribute('aria-expanded', 'false');
+  // "Budgeten, rum för rum": the budget shows each room, and a room opens to its jobs.
+  const byRoom = stage.getByTestId('budget-by-room');
+  await expect(byRoom).toBeVisible({ timeout: 15000 });
+  await byRoom.getByText('Badrum').first().click();
+  await expect(byRoom.locator('details[open] li').first()).toBeVisible();
+
+  // Rum belongs to the drawing step, and its rooms carry the drawing's area.
+  await stage.getByTestId('stage-tab-rooms').click();
+  await expect(page.getByTestId('tour-step-plan').getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+  await expect(stage.getByTestId('stage-panel-rooms').getByText(/m²/).first()).toBeVisible({ timeout: 15000 });
+
   // One way in, from the door too.
   await expect(page.getByTestId('landing-door-cta')).toHaveText('Rita upp bostaden');
+});
+
+test('telefonen: stegen står som lista under bilden och öppnar exemplet i appen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sv(page);
+  await page.goto('/');
+  await expect(page.getByTestId('tour-step-plan')).toHaveCount(0);
+  await page.getByTestId('chain-step-purchases').getByRole('button', { name: 'Visa i exemplet' }).click();
+  await page.waitForURL(/tab=purchases/, { timeout: 20000 });
 });

@@ -66,7 +66,10 @@ function describe(shape: FloorMapShape, jobs: RoomJobs, t: ReturnType<typeof use
   }
   if (shape.type === 'wall') {
     const c = shape.coordinates as LineCoordinates;
-    const parts = [t('floormap.hoverRow.wall', 'Vägg'), mm(worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1)))];
+    // The hover knows no side to measure from, so it gives the centreline and says so (a wall's length is the
+    // inside on the side you look from; every other number names what it is).
+    const length = mm(worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1)));
+    const parts = [t('floormap.hoverRow.wall', 'Vägg'), t('floormap.hoverRow.centerline', { value: length, defaultValue: '{{value}} väggmitt' })];
     if (shape.heightMM) parts.push(t('floormap.hoverRow.height', { value: mm(shape.heightMM), defaultValue: 'höjd {{value}}' }));
     return parts;
   }

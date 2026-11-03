@@ -707,7 +707,6 @@
     },
     "stage": {
       "title": "The example project Vasastan 3:a in Renofine: floor plan, rooms, budget, purchases and client view",
-      "caption": "This is the app, not a picture. Click a room, or switch to wall view and 3D.",
       "captionMobile": "The floor plan in the example project. Tap to open it in the app.",
       "imageAlt": "Floor plan of Vasastan 3:a: kitchen, bathroom, hall, living room and bedroom"
     },
@@ -717,23 +716,31 @@
       "show": "Show it in the example",
       "plan": {
         "title": "The floor plan",
-        "body": "Draw up the home to real dimensions, or bring in the floor plan from the agent or the architect. The wall view shows where cabinets, tiles and sockets go."
+        "body": "Draw up the home to real dimensions, or bring in the floor plan from the agent or the architect. The wall view shows where cabinets, tiles and sockets go.",
+        "try": "Hover over a room, or switch to Wall and 3D."
       },
       "budget": {
         "title": "The budget, room by room",
-        "body": "The rooms give the quantities: floors and walls in m², skirting in metres. Jobs are priced per room, and the quote gets the tax deduction by the tax agency rules."
+        "body": "The rooms give the quantities: floors and walls in m², skirting in metres. Jobs are priced per room, and the quote gets the tax deduction by the tax agency rules.",
+        "try": "Open a room and see the jobs in it."
       },
       "purchases": {
         "title": "Purchases",
-        "body": "Photograph the receipt or invoice. The amount lands on the right line, against the material that was planned."
+        "body": "Photograph the receipt or the invoice. The lines land on the right job, and you see what is ordered, delivered and paid.",
+        "try": "Open an order and see which job its lines belong to."
       },
       "customer": {
         "title": "The client view",
-        "body": "The client sees what is done and what is next, without calling. Cost and margin are never shown to the client."
+        "body": "The client sees what is done and what is next, without calling. Cost and margin are never shown to the client.",
+        "try": "Scroll the view. This is all the client sees."
       }
     },
     "door": {
       "founderRole": "founder"
+    },
+    "tour": {
+      "lead": "This is the app, not a picture. Pick a part and try it.",
+      "label": "The parts of a project, in the order they come"
     }
   },
   "landingStage": {
@@ -3987,7 +3994,8 @@
       "jobs_one": "{{count}} job",
       "jobs_other": "{{count}} jobs",
       "wall": "Wall",
-      "height": "height {{value}}"
+      "height": "height {{value}}",
+      "centerline": "{{value}} centreline"
     }
   },
   "canvas": {
@@ -5102,7 +5110,11 @@
     "materialBudget": "Material budget",
     "subcontractor": "Sub",
     "totalsPlanned": "Total planned",
-    "agreedQuote": "Agreed (quote) {{amount}}"
+    "agreedQuote": "Agreed (quote) {{amount}}",
+    "simpleByRoom": "Per room",
+    "simpleNoRoom": "Whole home",
+    "simpleJobs_one": "{{count}} job",
+    "simpleJobs_other": "{{count}} jobs"
   },
   "budgetCharts": {
     "title": "Charts",

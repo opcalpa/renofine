@@ -1,42 +1,17 @@
 import { useTranslation } from "react-i18next";
+import { TOUR_STEPS, type StageTarget } from "./tourSteps";
 
-export type StageTarget = { tab: "drawing" | "rooms" | "budget" | "purchases" | "customer"; view?: "floor" | "elevation" | "3d" };
+export type { StageTarget };
 
 interface ChainSectionProps {
-  /** Show this part of the example: in the scene above on a computer, in the app on a phone. */
+  /** Show this part of the example in the app (a phone has no scene). */
   onShow: (target: StageTarget) => void;
 }
 
-const STEPS: { key: string; target: StageTarget; title: string; body: string }[] = [
-  {
-    key: "plan",
-    target: { tab: "drawing", view: "elevation" },
-    title: "Planritningen",
-    body: "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Väggvyn visar var skåp, kakel och uttag sitter.",
-  },
-  {
-    key: "budget",
-    target: { tab: "budget" },
-    title: "Budgeten, rum för rum",
-    body: "Rummen ger mängderna: golv och väggar i m², lister i meter. Arbetena prissätts per rum, och offerten får ROT-avdraget enligt Skatteverkets regler.",
-  },
-  {
-    key: "purchases",
-    target: { tab: "purchases" },
-    title: "Inköpen",
-    body: "Fotografera kvittot eller fakturan. Beloppet hamnar på rätt rad, mot materialet som var planerat.",
-  },
-  {
-    key: "customer",
-    target: { tab: "customer" },
-    title: "Kundvyn",
-    body: "Kunden ser vad som är gjort och vad som är på gång, utan att ringa. Kostnad och marginal syns aldrig för kunden.",
-  },
-];
-
 /**
- * The chain under the scene: four steps, numbered because they are a sequence (drawing → budget →
- * purchases → the client). The scene above is the picture; each step's button opens its part there.
+ * The chain on a phone: four steps, numbered because they are a sequence (drawing → budget →
+ * purchases → the client). A phone has no scene, so each step's button opens its part in the app.
+ * On a computer the same steps stand beside the scene (StageHero).
  */
 export function ChainSection({ onShow }: ChainSectionProps) {
   const { t } = useTranslation();
@@ -53,7 +28,7 @@ export function ChainSection({ onShow }: ChainSectionProps) {
           {t("landingV3.chain.sub", "Samma projekt som ovanför, steg för steg.")}
         </p>
         <ol className="m-0 mt-10 grid list-none grid-cols-1 gap-x-12 p-0 md:mt-14 md:grid-cols-2">
-          {STEPS.map((step, i) => (
+          {TOUR_STEPS.map((step, i) => (
             <li
               key={step.key}
               className="flex flex-col gap-3 border-t py-7"

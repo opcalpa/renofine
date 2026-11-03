@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { analytics } from "@/lib/analytics";
+import { StageTour } from "./StageTour";
 
 interface StageHeroProps {
   /** On a computer: the visitor's own sheet in the planner, no account and no questions first. */
@@ -9,8 +9,6 @@ interface StageHeroProps {
   onCta: () => void;
   /** The demo project, opened in the app. */
   onDemo: () => void;
-  /** A part of the example to open in the scene (a step below asked for it); `n` makes a repeat a new request. */
-  show?: { tab: string; view?: string; n: number } | null;
 }
 
 const DESKTOP = "(min-width: 768px)";
@@ -28,45 +26,17 @@ export function useDesktop(): boolean {
 }
 
 /**
- * The hero is the product: a headline, one line, one button, and the demo project
+ * The hero is the product: a headline, one line, one button, and then the demo project
  * in the app's own views (Ritning with Plan, Vägg and 3D, Rum, Budget, Inköp,
- * Kundvy), locked, in a frame. Nothing to type first.
+ * Kundvy), locked, with the four steps beside it (StageTour). Nothing to type first.
  *
  * The scene is /embed/stage in an iframe, so the planner's code never loads on
  * "/" itself. A phone gets a picture of the real drawing that opens the demo:
  * the phone looks at drawings, the computer makes them.
  */
-export function StageHero({ onDraw, onCta, onDemo, show }: StageHeroProps) {
+export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
   const { t } = useTranslation();
   const desktop = useDesktop();
-  const [stageReady, setStageReady] = useState(false);
-  const reported = useRef(new Set<string>());
-  const frameRef = useRef<HTMLIFrameElement>(null);
-
-  // A step below asked to see a part of the example: bring the scene into view and open that part in it.
-  useEffect(() => {
-    if (!show || !frameRef.current) return;
-    frameRef.current.closest("figure")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    frameRef.current.contentWindow?.postMessage({ source: "renofine-landing", tab: show.tab, view: show.view }, window.location.origin);
-  }, [show]);
-
-  // What visitors touch in the scene, once per kind per visit: do they try it before "Prova"?
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin) return;
-      const data = e.data as { source?: string; what?: string } | null;
-      if (data?.source !== "renofine-stage" || !data.what) return;
-      if (data.what === "ready") {
-        setStageReady(true);
-        return;
-      }
-      if (reported.current.has(data.what)) return;
-      reported.current.add(data.what);
-      analytics.capture("landing_stage_interact", { what: data.what });
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
 
   const exampleLink = (
     <button
@@ -124,36 +94,7 @@ export function StageHero({ onDraw, onCta, onDemo, show }: StageHeroProps) {
       </div>
 
       {desktop ? (
-        <figure className="m-0 mt-14">
-          {/* Above the frame, where the eye is when the frame comes into view: it is the app, not a picture. */}
-          <figcaption className="mb-3 text-[14px]" style={{ color: "var(--lp-fg-muted)" }}>
-            {t("landingV3.stage.caption", "Det här är appen, inte en bild. Klicka på ett rum, eller byt till väggvy och 3D.")}
-          </figcaption>
-          <div
-            className="relative h-[680px] overflow-hidden rounded-xl border"
-            style={{ borderColor: "var(--lp-hairline)", background: "#ece9e2" }}
-          >
-            {/* The real drawing while the scene loads, so the frame is never an empty grey box. */}
-            {!stageReady && (
-              <img
-                src="/landing/stage-plan.webp"
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 m-auto h-[88%] w-auto object-contain"
-              />
-            )}
-            <iframe
-              ref={frameRef}
-              src="/embed/stage"
-              title={t("landingV3.stage.title", "Exempelprojektet Vasastan 3:a i Renofine: planritning, rum, budget, inköp och kundvy")}
-              // The scene says when its drawing is up; if it never does, show it anyway after a while.
-              onLoad={() => window.setTimeout(() => setStageReady(true), 8000)}
-              className="absolute inset-0 h-full w-full border-0 transition-opacity duration-300"
-              style={{ opacity: stageReady ? 1 : 0 }}
-              data-testid="landing-stage"
-            />
-          </div>
-        </figure>
+        <StageTour />
       ) : (
         <figure className="m-0 mt-10">
           <button
