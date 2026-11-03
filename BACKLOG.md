@@ -19675,3 +19675,1339 @@ dörrar. **Kvar, i fyndordning:**
   skalan efterfrågas först efter inlägget.
 
 
+
+---
+id: nattprov-2026-11-03-index
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, index]
+created: 2026-11-03
+---
+## Nattprovet 3 nov: kunden når aldrig fram (index över 44 kort i sju jobb)
+
+Åtta blinda resor gick projektet från start till delfaktura i den körande appen (firma, kund, två hantverkare på
+polska/ukrainska, hemägare som leder själv, hantverkare som får offertförfrågan). Fyra granskare försökte motbevisa
+varje fynd mot koden och prod (bara SELECT). Rapport: ~/PA/Documents/Projekt/Renofine/Nattprov-2026-11-03/RAPPORT.md
+(kortlänk /Users/calpa/PA/l/nattprov/). Tillägg till befintliga kort och fallna kandidater står i `kort/G1–G4`.
+
+**Huvudfyndet:** ingenting firman skickar når kunden. Offert, ÄTA och faktura faller på samma kolumn; kunden som ändå
+bjuds in stoppas av versaler i adressen, och kommer hon in skickas hon till ett utkast. Hantverkarsidan fungerar bäst
+(visuellt 8/10), men tråden är envägs. Förtroende 2–5/10 i alla sju resor.
+
+**Åtgärdsordning (ett jobb = en kväll ungefär):**
+1. **Kunden når fram** (P1): `nattprov-dela-offert-kolumn-saknas` (offert + ÄTA + faktura + Team-pennan),
+   `nattprov-inbjudan-versaler-stoppar-accept` (lower() i alla insert-vägar OCH i två RLS-policyer),
+   `nattprov-kunden-fastnar-pa-senaste-offerten`, `nattprov-kunden-ser-utkast`, `nattprov-pdf-gor-offerten-skickad`,
+   `nattprov-agarens-visning-blir-kundens`, `nattprov-offertlank-aterv-andsgrand`, `nattprov-accept-ra-databasfel`,
+   `nattprov-inbjudningsmejl-engelska`. e2e: firma skickar offert → kund med versal i adressen accepterar → ser offerten.
+2. **Kundens behörighet** (P1, säkerhet): `nattprov-kunden-kan-skriva-offerter` (härlett ur RLS; bevis kräver en
+   provskrivning i rullad transaktion = Carls ok), `nattprov-kunden-far-firmans-arbetsdialog` (tasks.internal_notes
+   läsbar; pengarna i task_costs är BEVISAT spärrade), `nattprov-kundvyns-forhandsvy-ar-inte-kundens`,
+   `nattprov-kundvyns-arbeten-400` (kundvyns arbetslista tom för alla kunder sedan 7 maj).
+3. **Offertförfrågan och gästkontot** (P1): `nattprov-offertforfragan-ger-ingen-atkomst`, `nattprov-gastkonto-ar-halvt`,
+   `nattprov-skickad-forfragan-syns-inte`.
+4. **Hantverkarens tråd** (P1/P2): `nattprov-hantverkarens-trad-saknas` (Mareks svar når aldrig Piotr),
+   `nattprov-fritext-blir-bestallning`, `nattprov-bestallningsraden-fylls-tyst`, `nattprov-avslaget-inkop-ser-bestallt-ut`,
+   `nattprov-klar-rapporter-forsvinner-over-natten`, `nattprov-arbetarvyn-ordning-datum`, `nattprov-klart-foto-utan-angra`.
+5. **Språket** (P2): `nattprov-engelska-ger-svenska`, `nattprov-oversattning-om-varje-laddning`,
+   `nattprov-fackord-i-oversattningen` (halvförband → "w półzłotym wzorze"; G2 föreslår P2), `nattprov-nya-konton-blir-engelska`.
+6. **Siffrorna** (P2): `nattprov-renaidas-plan-foljer-inte-med`, `nattprov-decimalkomma-i-rummatt` (2,2 → 22 m),
+   `nattprov-renaida-rot-50-procent`, `nattprov-arbeten-klara-raknas-aldrig`, `nattprov-forseningen-syns-inte`,
+   `nattprov-offertrader-utan-rot`, `nattprov-rot-rutan-tappar-klick`, `nattprov-faktura-utan-betalsatt`.
+7. **Firmans vardag** (P2/P3): `nattprov-firmans-start-ingen-vag`, `nattprov-foretagsuppgifter-sparas-inte`,
+   `nattprov-ata-gommer-sig`, `nattprov-renaida-lagesrapport-nar-inte-kunden`, `nattprov-firmans-text-till-kunden`,
+   `nattprov-offertens-bottenrad-genomskinlig`, `nattprov-offertchatten-tappar-sammanhang`,
+   `nattprov-vantande-inbjudan-visar-fel-behorighet`, `nattprov-arbetsdatum-slut-fore-start`.
+
+**Öppen fråga till Carl:** är `material_estimate` kostnad eller kundpris? Kunden ser värdet som "Materialbudget" (G4).
+
+---
+id: nattprov-dela-offert-kolumn-saknas
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, bugfix, offert, proffs]
+created: 2026-11-03
+---
+## "Dela med kund" på offerten skickar ingenting sedan 28 april
+
+**Vad användaren märker:** firman trycker "Dela offert" och offerten blir kvar som utkast; kunden får inget.
+
+**Resan:** R1 Marek steg 22 och 30, bilder R1-bilder/43-delad.png och 67-delad-igen.png. Konsolen: 400 PGRST204
+"Could not find the 'customer_view_access' column of 'project_invitations'".
+
+**Rotorsak:** `src/services/quoteService.ts:325-352`. `clientPermissions` innehåller `customer_view_access` och sprids rakt
+in i `project_invitations.insert(...)` (rad 351). Kolumnen finns bara på `project_shares` (prod information_schema). Lades
+till i 33a8f91c (28 apr, "Fix customer_view_access never set in project_shares").
+
+**Motbevisförsök:** (1) Finns kolumnen i prod på inbjudningarna? Nej, bara `project_shares.customer_view_access`. (2) Har
+någon offertinbjudan lyckats efter 28 apr? Nej: senaste raden med `related_quote_id` är 2026-03-10, totalt 1. (3) Annan
+grind? Nej, felet är PostgREST-schemat, inte RLS. (4) "Säger inget": koden visar `toast.error("Kunde inte skapa
+inbjudan")` (quoteService.ts:358, sonner, ca 4 s); syns inte på bilderna, troligen borta före skärmbilden. Fyndet står,
+felraden säger ändå inte vad man ska göra. Det som skulle ändra mig: en lyckad rad i `project_invitations` med
+`related_quote_id` efter 28 apr.
+
+**Fix:** ta bort `customer_view_access` ur det som sprids in i inbjudan (behåll den i `permissions_snapshot`; accepten
+sätter den redan på delningen, `InvitationResponse.tsx:254`), spara mejlen med gemener (se kort 2), och en e2e som
+delar en offert.
+
+---
+id: nattprov-inbjudan-versaler-stoppar-accept
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, bugfix, inbjudan, rls]
+created: 2026-11-03
+---
+## En inbjudan till en adress med versaler går inte att acceptera
+
+**Vad användaren märker:** kunden (eller hantverkaren) skapar konto från inbjudan, trycker acceptera och kommer inte in.
+
+**Resan:** förutsagd för R3 Anna (pågår). R1 Marek bjöd in `carl.palmquist+clientNov3@gmail.com` via Team > Bjud in
+medlem > Kund (R1 steg 30, bild R1-bilder/65-kund-inbjuden.png).
+
+**Rotorsak:** tre ställen som tillsammans är skiftlägeskänsliga:
+- `src/components/project/team/invite-wizard/submitInvite.ts:144` sparar `invited_email: state.contact.email.trim()`
+  utan gemener (raden 99 räknar fram `normalizedEmail` men använder den bara till dubblettkollen). Samma i
+  `quoteService.ts:349` (`email: customerEmail`).
+- Prod-policyn `project_shares` INSERT "Invited users can create own share" kräver `project_invitations.email =
+  profiles.email` exakt, och UPDATE-policyn "Users can respond to their invitations" `invited_email = profiles.email`.
+- Auth sparar alltid adressen med gemener (Annas profil: `carl.palmquist+clientnov3@gmail.com`).
+Klientens egen kontroll i `InvitationResponse.tsx:170-173` normaliserar och släpper igenom, sedan nekar RLS delningen
+(rad 266-280) och accepten kastar.
+
+**Motbevisförsök:** (1) Orkestrerarens versalhypotes för R2b föll, men där sparade ShareRfqDialog adressen med
+`.toLowerCase()` (ShareRfqDialog.tsx:147), så den prövade inte den här vägen. (2) Har en blandad adress någonsin
+accepterats? SELECT: 1 av 13 inbjudningar har versaler (Annas), 0 accepterade. Inget motexempel. (3) Annan policy som
+släpper in? Bara den enda INSERT-policyn för inbjudna. Det som ändrar mig: att Anna kommer in i R3 (då finns en väg jag
+inte ser) eller en lyckad accept med versaler i historiken.
+
+**Fix:** spara `email`/`invited_email` med gemener i alla inbjudningsvägar och jämför `lower()` i båda policyerna (en
+migration), plus en unit på normaliseringen.
+
+---
+id: nattprov-offertforfragan-ger-ingen-atkomst
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, bugfix, rfq, hemagare, rls]
+created: 2026-11-03
+---
+## Hantverkaren som tackar ja till en offertförfrågan får ingenting, och inbjudan är förbrukad
+
+**Vad användaren märker:** hantverkaren skapar konto, trycker "Visa och skapa offert" och får "Projektet går inte att
+öppna här"; länken säger sedan "already accepted".
+
+**Resan:** R2b Jonas steg 4 och 7, bilder R2b-bilder/05-efter-accept.png, 07-lanken-igen.png, 15-dator-projekt.png.
+Hemägarens sida: R2 steg 28, R2-bilder/59-en-team.png.
+
+**Rotorsak:** för `rfq_builder` hoppar accepten medvetet över delningen (`src/pages/InvitationResponse.tsx:257`, "RFQ
+builders: skip share … they only get the clone") och sätter inbjudan till accepted (rad 283). Sedan läser
+`cloneRfqForBuilder` hemägarens projekt som hantverkaren (`src/lib/rfqClone.ts:26-32`). Prod-policyn på `projects`
+(ägare, delning eller adressåtkomst) släpper inte in honom, `.single()` ger 406, kloningen kastar "Could not read source
+project", och catch-grenen (InvitationResponse.tsx:331-337) visar "Invitation accepted! You now have access" och skickar
+honom till hemägarens projekt, som han inte får öppna. Rum och arbeten (rfqClone.ts:66, 106) skulle nekas på samma sätt.
+
+**Motbevisförsök:** (1) Versaler: föll, adressen sparades med gemener. (2) Har kloningen någonsin fungerat för en ny
+hantverkare? Två kloner finns i prod: 10 mars (källprojektet hade en delning, alltså en redan inbjuden användare) och 19
+aug (inbjudan står kvar pending, så kloningen kom någon annan väg). Ingen klon för 807c30c4. (3) Saknas en policy som
+ger läsrätt via inbjudan? SELECT pg_policies för projects: nej. (4) Orkestrerarens fråga: `invited_by_user_id`
+0fafd59f… är Sofias profil-id (profiles.id), auth-id är 9ae41d00…; rätt och ofarligt. Det som ändrar mig: en SECURITY
+DEFINER-väg för kloningen som jag missat (sökt: inga invitation-funktioner utöver get_invitation_by_token och
+accept_property_invitation).
+
+**Också i samma flöde:** "Projektledare" i Sofias Team är yrkesetiketten för `contractor_role: "general_contractor"`
+(ShareRfqDialog.tsx:149, sv.json `professions.general_contractor`), inte en behörighet: hantverkaren får ingen delning
+alls. Felsidan "This invitation has already been accepted" är hårdkodad engelska (InvitationResponse.tsx:126). Välkomstrutan
+med Homeowner förvald kommer av att rfq-grenen hoppar över onboarding-flaggan (rad 291) och kloningen föll.
+
+**Fix:** gör accept + kloning till en SECURITY DEFINER-RPC som kontrollerar token och mejl, kopierar projekt, rum och
+arbeten och först då sätter accepted; byt etiketten mot "Offertförfrågan" och översätt felsidan.
+
+---
+id: nattprov-gastkonto-ar-halvt
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, bugfix, gast, plg, auth]
+created: 2026-11-03
+---
+## Kontot som "Spara filerna" skapar får inte bjuda in, heter "User" och tappar det gästen gjort
+
+**Vad användaren märker:** hemägaren som sparat med bara mejl trycker "Skicka inbjudan" och inget händer; först efter
+utloggning och inloggning med lösenord går det.
+
+**Resan:** R2 Sofia steg 7–8 och 22–26, bilder R2-bilder/08-efter-spara-filerna.png, 09-start-efter-mejl.png,
+32-offert-skickad.png, 36-efter-skicka-igen.png, 44-offert-efter-losenord.png, 47-offert-efter-inloggning.png.
+Konsolen: 403 `new row violates row-level security policy "Anonymous users cannot invite"`.
+
+**Rotorsak:** `src/services/guestAccount.ts:44-47` gör `signInAnonymously()` och sedan `updateUser({ email })`. Med
+autoconfirm blir användaren permanent i databasen direkt (Sofia: `email_confirmed_at` 22:13:25, en sekund efter skapandet,
+`is_anonymous` false i dag), men sessionens JWT utfärdades som anonym och förnyas inte. Prod-policyn på
+`project_invitations` är RESTRICTIVE `COALESCE((auth.jwt()->>'is_anonymous')::boolean,false) = false`, alltså läser den
+den gamla token. Lösenordsbytet ger ingen ny token; utloggning + inloggning gör det, därför gick femte försöket.
+Samma källa: `handle_new_user` sätter `name = COALESCE(raw_user_meta_data->>'name','User')` och gästvägen skickar inget
+namn ("VÄLKOMMEN, USER", "God kväll, User!"). Och raden "Filerna följer med projektet. Länken tillbaka kommer till …"
+(sv.json `kept`) visas när mejlet ges, men filerna ligger bara i kortets minne och länken mejlas först vid Skapa
+(`RenaidaProjectDialog.tsx:1241`); stängs fliken före Skapa finns varken projekt, filer eller mejl.
+
+**Motbevisförsök:** (1) Var kontot ofullständigt i databasen? Nej, bekräftat 22:13:25; felet sitter i token. (2) Skulle
+länken i mejlet ha uppgraderat sessionen? Länken skickas bara vid Skapa, som aldrig trycktes (resans verktygsartefakt),
+men inbjudningsförsöken gjordes i en inloggad session där inget mejl behövs. (3) Visades ett fel? ShareRfqDialog
+har en destruktiv toast "Kunde inte spara" (ShareRfqDialog.tsx:175); den syns inte på bild 32, och säger i vilket fall
+inte varför. Det som ändrar mig: en 403 från en session som fått ny token efter mejlet.
+
+**Fix:** `await supabase.auth.refreshSession()` direkt efter `updateUser({ email })` i guestAccount.ts (och i
+saveDemoDrawing-vägen), spara besökarens namn eller fråga det, och säg "Sparas när du skapar projektet" tills Skapa är
+tryckt.
+
+---
+id: nattprov-renaidas-plan-foljer-inte-med
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, estimering, renaida, hemagare, proffs]
+created: 2026-11-03
+---
+## Renaidas uppskattning syns en gång och försvinner; måtten man skrev används inte
+
+**Vad användaren märker:** planen säger "120 300–207 500 kr", projektet säger sedan "Ingen budget satt", offerten 0 kr på
+varje rad och Renaida vägrar ge en siffra.
+
+**Resan:** R1 steg 14–18 (R1-bilder/25-projekt-skapat.png, 27a-oversikt.png, 37-offert-editor.png, 69-budget.png) och R2
+steg 12–20 (R2-bilder/17-projekt-skapat.png, 19-oversikt.png, 22-budget-flik.png, 27-planering-efter-matt.png,
+29-renaida-svar.png).
+
+**Rotorsak:** planen räknas i webbläsaren efter att projektet skapats (`src/components/onboarding/GuidedSetupWizard.tsx:318-335`
+→ `RenovationPlanView.tsx:53` `buildRenovationPlan`) och sparas ingenstans: `createProjectFromGuidedSetup`
+(`src/services/intakeService.ts:303-362`) skriver inga budgetar, timmar eller datum. SELECT på nattens två projekt:
+`total_budget`, `tasks.budget`, `estimated_hours` null överallt. Måtten ur texten tappas före planen:
+`aiResultToGuidedData` (`src/components/onboarding/guided-setup/aiPrefill.ts:24-28`) ger rummen bara namn, och
+`roomSizesFromText` (19002487) används bara i Nytt projekt-kortet (`renaidaProjectFlow.ts`), inte i guiden; därför "6 m²
+antagen yta" för en toalett på 1,2 x 1,8. Inloggade hemägarens rad "Nästa: skriv in måtten för X, så räknar Renaida
+resten" (`HomeownerPlanningView.tsx:720`, 19002487) lovar en räkning som bara gästens planeringsvy gör.
+
+**Motbevisförsök:** (1) Sparas planen kanske i en annan tabell? Sökt `RenovationPlanView.tsx`: inga supabase-anrop. (2)
+Kort som redan stängt det? `renaida-cautious-estimate` och `planning-budget-target-surface` är done men gäller annat
+(valfri beräkning, att visa en satt budget). (3) Är guiden död? Nej, se kort `nattprov-firmans-start-ingen-vag` (den öppnas från
+båda startsidorna). Det som ändrar mig: att budgeten hämtas från en kolumn jag inte läste (Budget-fliken läser
+`tasks.budget`, null).
+
+**Fix:** skriv planens mitt per arbete till `tasks.budget` (märkt som Renaidas uppskattning, ekonomiregeln) och
+yrkesordningen som förslag till datum när projektet skapas, och kör `roomSizesFromText` på beskrivningen i
+`aiResultToGuidedData`.
+
+---
+id: nattprov-decimalkomma-i-rummatt
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, rum, i18n]
+created: 2026-11-03
+---
+## "2,2" i ett måttfält blir 22 meter för inloggade (gästen är redan rättad)
+
+**Vad användaren märker:** badrummet blir 506 m² när man skriver måtten som man gör i Sverige, utan varning.
+
+**Resan:** R1 steg 17 (R1-bilder/35-badrum-matt-ifyllt.png, 35-badrum-sparat.png, Rumsdetaljer > Mått) och R2 steg 18
+(R2-bilder/26-matt-alla.png, Planering > rumstabellen).
+
+**Rotorsak:** fälten är `type="number"`, så webbläsaren lämnar aldrig kommat till koden:
+`src/components/floormap/room-details/sections/IdentitySection.tsx:45` (DimRow, `parseFloat`) och
+`src/components/project/overview/PlanningRoomList.tsx:487` (där `mToMm` på rad 90 byter komma mot punkt i onödan; värdet
+har redan tappat kommat). Samma typ i guidens `RoomsStep.tsx:198, 217, 236`. Gästens tabell rättades 1 nov (6ea32cd3,
+`typedLengthMm` + `inputMode="decimal"` i GuestPlanningSection.tsx:126, 833); de inloggade fälten fick inte samma.
+Ytorna visas dessutom med punkt (`mmToM` toFixed, PlanningRoomList.tsx:82-85).
+
+**Motbevisförsök:** (1) Playwright-artefakt? Delvis möjligt: hur ett `type=number` tar ett komma beror på webbläsare och
+språk (Chrome på svenska kan ta det, Safari ger tomt). Men två resor i två olika fält fick samma 22/12, och koden har
+ingen chans att rätta det. (2) Kort finns? `onboarding-grade-2026-11-01` nämner "(a) rummens måttfält tar inte
+decimalkomma" och rättningen gjordes bara i gästvyn. Det som ändrar mig: samma test i en riktig svensk Chrome och Safari
+som ger 2,2.
+
+**Fix:** byt de tre fälten till `type="text" inputMode="decimal"` med `typedLengthMm` och visa ytor med `sv-SE`-format.
+
+---
+id: nattprov-nya-konton-blir-engelska
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, i18n, onboarding]
+created: 2026-11-03
+---
+## Ett nytt konto från en svensk webbläsare byter appen till engelska
+
+**Vad användaren märker:** registreringen är på svenska, sedan står det "Good evening, Marek" och "What describes you
+best?".
+
+**Resan:** R1 steg 3 (R1-bilder/04b-efter-skapa.png) och R2b steg 4–8 (R2b-bilder/05-efter-accept.png, 10b-profil.png).
+
+**Rotorsak:** `profiles.language_preference` har default `'en'` i prod och `handle_new_user` sätter den inte. Direkt efter
+inloggningen byter `src/hooks/useProfileLanguage.ts:25` appen till profilens språk, alltså engelska. Välkomstrutans
+språksteg var tidigare det som skrev rätt språk, men sedan a8e94e3d (1 nov) hoppas det över när webbläsarens språk är
+känt (`src/components/onboarding/WelcomeModal.tsx:42-50, 64`), så en svensk webbläsare får aldrig frågan och fastnar i
+engelska. Gästvägen klarar sig (`guestAccount.ts:62` skriver språket), därför fick Sofia svenska.
+
+**Motbevisförsök:** (1) Ny Playwright-profil utan sparat språk? Webbläsaren var sv-SE och `languageKnown()` läser just
+den; problemet är att profilens 'en' vinner efter inloggning. (2) Har kontona engelska i dag? Nej, alla fyra har 'sv'
+eftersom resorna bytte själva i menyn. (3) Kort finns? `language-choice-silently-reverts` (todo, P2) gäller planeraren
+och publika navet, inte registreringen. Det som ändrar mig: ett konto skapat efter 1 nov med sv-webbläsare som fick 'sv'
+utan att någon valde.
+
+**Fix:** skicka aktuellt språk i `signUp`-metadata och låt `handle_new_user` sätta det (eller default NULL och låt
+`useProfileLanguage` hoppa över NULL), plus en e2e som registrerar på svenska och läser hälsningen.
+
+---
+id: nattprov-renaida-rot-50-procent
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, rot, renaida, fortroende]
+created: 2026-11-03
+---
+## Renaida säger att ROT är 50 %, planen säger 30 %
+
+**Vad användaren märker:** två olika ROT-satser i samma app samma kväll; hemägaren som är rädd att bli lurad slutar lita
+på siffrorna.
+
+**Resan:** R2 steg 20, bilder R2-bilder/17-projekt-skapat.png och 29-renaida-svar.png.
+
+**Rotorsak:** `supabase/functions/help-bot/index.ts:225` har i systemprompten "ROT-avdrag: 50% av arbetskostnaden
+2025/2026". Höjningen till 50 % gällde 12 maj–31 dec 2025; 2026 är satsen 30 %, som planen (`sv.json`
+`renovationPlan.rotDesc`) och offerten (`quoteService.ts:8 ROT_RATE = 0.3`) säger.
+
+**Motbevisförsök:** (1) Hittade modellen på själv? Nej, siffran står ordagrant i prompten. (2) Kort finns?
+`rot-is-modelled-six-different-ways` (todo, P2) räknar sex modeller i koden men inte help-bot-prompten. Det som ändrar mig:
+ett beslut att ROT är 50 % även 2026 (inget sådant känt).
+
+**Fix:** låt prompten läsa satsen och taket från samma källa som offerten (eller en datumstyrd konstant) och lägg en
+eval-fråga "Hur mycket är ROT?".
+
+---
+id: nattprov-firmans-start-ingen-vag
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, onboarding, proffs, copy]
+created: 2026-11-03
+---
+## Firmans startsida har ingen "Nytt projekt", och "Skapa offert med AI" öppnar en filuppladdning
+
+**Vad användaren märker:** en firma med noll projekt hittar inte hur man lägger upp ett jobb; kortet "Skriv vad jobbet ska
+innehålla" ger "Ladda upp dokument".
+
+**Resan:** R1 steg 10–12 (R1-bilder/19-skapa-offert-ai.png, 20-start-hel.png, 21-rosten.png) och R2b steg 9
+(R2b-bilder/14b-offert-ai.png). R2 steg 9–10 (R2-bilder/10-beskriv-din-renovering.png) för hemägarens startsida.
+
+**Rotorsak:** `src/pages/contractor/ContractorStart.tsx:222-240` kortet "Skapa offert med AI" kör `setShowAIImport(true)`
+→ `AIProjectImportModal` (rad 357), som är "Skapa projekt från dokument". Ingen knapp på sidan öppnar Nytt
+projekt-kortet. Rösten (rad 207, 373-390) och hemägarens "01 Beskriv din renovering" (`src/pages/owner/OwnerStart.tsx:121,
+230-245`) öppnar den gamla sexstegsguiden, som `onboarding-grade-2026-11-01` säger "nås bara via ?setup=guided"; det
+stämmer bara för Projects.tsx:323-327. Guiden har hemägarröst till firman (R1 F13) och startar mikrofonen direkt
+(`setAutoVoice(true)`, R2 F11).
+
+**Motbevisförsök:** (1) Finns "Nytt projekt" i toppmenyn för en firma utan projekt? R1:s knapplista var uttömd; koden har
+bara de fyra korten. (2) Är det avsiktligt att AI-offerten tar en fil? Kortets text lovar skrivande. Det som ändrar mig:
+en knapp jag missat i AppHeader för kontrakturer med noll projekt.
+
+**Fix:** låt firmans och hemägarens startkort öppna Nytt projekt-kortet (samma väg som hjälten), ge "Skapa offert med AI"
+ett skrivfält eller byt dess text, och ta bort guiden från startsidorna som kortet redan beslutat.
+
+---
+id: nattprov-foretagsuppgifter-sparas-inte
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, proffs, profil]
+created: 2026-11-03
+---
+## Firmans uppgifter sparas inte förrän man valt yrke för "Hitta Proffs", som är påslaget utan att man bett om det
+
+**Vad användaren märker:** "Fyll i företagsnamn och yrkeskategori" fast namnet står där, och allt man skrev är borta.
+
+**Resan:** R1 steg 7–8, bilder R1-bilder/12b-sparat.png, 13-sparat-igen.png.
+
+**Rotorsak:** att välja Contractor sätter `is_professional: true` (`WelcomeModal.tsx:136`, `guestAccount.ts:67`), och
+samma flagga är brytaren "Visa mig i Hitta Proffs" (`src/pages/Profile.tsx:1262`). Sparandet avbryts helt när flaggan
+är på och kategori saknas (`Profile.tsx:359-366`), med en text som nämner båda fälten. Inget sparas, även det som inte har
+med listningen att göra.
+
+**Motbevisförsök:** (1) Kommer felet från databasen? Nej, inga CHECK eller triggers på profiles som säger det; texten är
+`profile.proFieldsRequired`. (2) Var namnet tomt? R1 skrev det och felet säger ändå båda; koden testar
+`!companyName.trim() || !contractorCategory`, så namnet var med, kategorin saknades. Det som ändrar mig: inget, deterministiskt.
+
+**Fix:** skilj "jag är firma" från "lista mig i Hitta Proffs" (listningen av som standard), spara alltid resten och kräv
+kategori bara när listningen slås på, med en felrad vid fältet.
+
+---
+id: nattprov-offertrader-utan-rot
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, offert, rot]
+created: 2026-11-03
+---
+## Offert från projektet: ROT är förbockat men varje arbetsrad är "ej ROT-berättigad"
+
+**Vad användaren märker:** ROT-avdraget blir 0 kr tills man bockar varje rad för hand.
+
+**Resan:** R1 steg 18, bild R1-bilder/38-offertrader.png.
+
+**Rotorsak:** `src/pages/contractor/CreateQuoteV2.tsx:613`: i standardformatet "combined" (rad 80) får en rad utan pris
+`isRotEligible: applyRot && (hasLabor || hasSub)`. Ett nytt projekt har inga timmar eller UE-kostnad, så alla arbetsrader
+blir false fast användaren valt "Arbeten som arbete". När priset skrivs in räknas flaggan inte om.
+
+**Motbevisförsök:** (1) Visade resan rätt format? Prisformat är "combined" som default och raderna hade "Fast pris". (2) Är
+det avsiktligt (inget pris, inget ROT)? Raderna är arbeten, inte material; materialet har egna rader med false. Det som
+ändrar mig: ett beslut att ROT ska vara av tills ett timpris finns. Sidoobservation (ej sett av resan): effekten på rad
+440-770 har `applyRot` i beroendena, så att slå av och på huvudbocken läser om raderna från projektet och skriver över
+inskrivna priser.
+
+**Fix:** låt arbetsrader utan prisunderlag få `applyRot` och ta bort `applyRot` ur effektens beroenden (sätt flaggan på
+befintliga rader i stället).
+
+---
+id: nattprov-skickad-forfragan-syns-inte
+status: todo
+priority: P3
+tags: [nattprov-2026-11-03, hemagare, oversikt]
+created: 2026-11-03
+---
+## Översikten säger inte att en offertförfrågan väntar, och föreslår att skicka en
+
+**Vad användaren märker:** efter "Inbjudan skickad" står det fortfarande "Redo att gå vidare? Du kan skicka en
+offertförfrågan".
+
+**Resan:** R2 steg 27, bilder R2-bilder/48-oversikt-efter-inbjudan.png, 49-paminnelser.png.
+
+**Rotorsak:** påminnelsen `next_invite_builder` (`src/lib/contextualTips.ts:317-331`) triggar på status planning och fler
+än två arbeten, utan villkor på väntande `rfq_builder`-inbjudningar. Ingen modul i Översiktens register visar en väntande
+förfrågan ("väntar på någon annan").
+
+**Motbevisförsök:** sökt efter `rfq_builder` i overview-komponenterna: bara ShareRfqDialog. Det som ändrar mig: en
+läget-bricka som läser `project_invitations` och jag missat.
+
+**Fix:** dölj påminnelsen när en förfrågan väntar och visa en rad "Väntar på svar från <mejl> sedan <dag>" i Läget.
+
+---
+id: nattprov-fackord-i-oversattningen
+status: todo
+priority: P3
+tags: [nattprov-2026-11-03, i18n, arbetare, ai]
+created: 2026-11-03
+---
+## Översättningen till arbetarna tappar plattsättarens fackord
+
+**Vad användaren märker:** Piotr läser "płytki ułożone w półzłotym wzorze" (ungefär "i halv-zloty-mönster") där
+firman skrev "i halvförband"; "golvbrunn" blev "studzienka".
+
+**Resan:** R1 steg 28, bild R1-bilder/54a-visa-som-piotr.png.
+
+**Rotorsak:** `supabase/functions/translate-task-content/index.ts:223-238` har en allmän systemprompt utan ordlista för
+svenska byggord.
+
+**Motbevisförsök:** (1) Modellfel en gång? Möjligt, men utan ordlista finns inget som styr fackord. (2) Bedömt av en polsk
+plattsättare? Nej, av resan. "Planerad" på svenska i Visa som-vyn kan vara förhandsvisningens eget språk; R4/R5 avgör det på
+riktiga arbetarvyn. Det som ändrar mig: att en polsktalande hantverkare läser "półzłotym" rätt.
+
+**Fix:** lägg en kort svensk ordlista (förband, halvförband, golvbrunn, tätskikt, fall, fogbredd) med pl/uk-termer i
+prompten och ett eval-fall.
+
+---
+id: nattprov-hantverkarens-trad-saknas
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, bugfix, arbetare, falt]
+created: 2026-11-03
+---
+## Hantverkaren ser aldrig det han skickat, och firmans svar når honom inte
+
+**Vad användaren märker:** Piotr frågar Marek om fogen, laddar om och frågan är borta. Marek svarar, men svaret
+kommer aldrig fram till Piotr. Oleksandrs rättelse av beställningen syns inte heller. Ingen av dem vet om något kom fram.
+
+**Resan:** R4 steg 9, 10 och 14, bilder R4-bilder/10-efter-omladdning.png och 28-lista-sist.png. R5 steg 14, bild
+R5-bilder/25-meddelanden-lista.png (rättelsen kl 00:00 saknas).
+
+**Rotorsak:** två ställen.
+- `supabase/functions/get-worker-data/index.ts:589-596` hämtar bara kommentarer med `entity_type = 'task'` och
+  `parent_comment_id IS NULL`. En rapport som skickas utan valt arbete sparas som `entity_type = 'project'`
+  (worker-send-report), så den läses aldrig. Det gällde alla fem av Piotrs rapporter och Oleksandrs rättelse.
+- Firmans svar skrivs i `src/components/project/overview/FieldInboxSection.tsx:159-166` som svar
+  (`parent_comment_id` = frågan, utan `entity_type`/`task_id`). Det filtret i get-worker-data utesluter just svar.
+  Ingen annan väg i `get-worker-data` eller `worker-*` läser svar (grep `parent_comment_id`: en träff, filtret).
+
+**Motbevisförsök:** (1) Sparades rapporterna inte alls? Jo, SELECT: alla finns i `comments` och `field_reports`,
+`task_id` null för Piotrs. (2) Visas de på ett annat ställe i vyn? Rumsvyn visar inga meddelanden, listvyn bara
+`task.messages` (WorkerTaskCard.tsx:541-549), som byggs ur filtret ovan. (3) Har firman svarat någon annan väg?
+SELECT: enda svaret (00:07) har `parent_comment_id` = Piotrs fråga och `entity_type` null, alltså osynligt för
+honom. (4) Gammal deploy? Funktionen ändrades senast a0446979 (31 okt) utan att röra filtret. Det som ändrar mig:
+att Piotr ser "Ljusgrå även på golvet." på /w/<token>.
+
+**Fix:** låt get-worker-data läsa den här länkens egna rapporter (via `comments.report_id` → `field_reports.worker_token_id`,
+aldrig en annan arbetares) och svaren på dem, och visa dem som en tråd med datum överst i båda vyerna.
+
+---
+id: nattprov-fritext-blir-bestallning
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, arbetare, falt, inkop, ai]
+created: 2026-11-03
+---
+## En rättelse blir en ny beställning, och "tätskiktet klart" blir "Klart"
+
+**Vad användaren märker:** Oleksandr skriver "förlåt, det ska vara 2 säckar lim, inte 3" och firman får en beställning
+till på 2 säckar: 5 i stället för 2. Piotr skriver att tätskiktet är klart och firman får en "Klart"-rapport utan arbete.
+
+**Resan:** R5 steg 13, bild R5-bilder/22-rattelse-skickad.png ("Надіслано: Інфо · 2 × клей для плитки"). R4 steg 8 och
+12, bilder R4-bilder/09-skickad.png, 21-gotowe-skickad.png.
+
+**Rotorsak:** fri text utan valt chip tolkas till handlingar.
+- `supabase/functions/worker-send-report/index.ts:371-403`: `needsModelPass` (`_shared/fieldReport.ts:264-274`, minst
+  25 tecken och två satser) skickar texten till modellen, vars prompt (rad 116-120) bara känner hours/progress/purchase
+  och inget om rättelser eller nekanden. Läser den ut ett inköp skapas en ny `purchase_orders`-rad (rad 522-563).
+- `_shared/fieldReport.ts:77-78, 239-245`: ordet "gotowa/готово/klar" var som helst i texten ger `done`. Utan valt arbete
+  ändras ingen status, men kommentaren får `intent = 'klart'` och hamnar som klart-rapport hos firman.
+
+**Motbevisförsök:** (1) Valde Oleksandr "Beställ"? Nej: `parsed.source = 'model'`, `reason "read from the message"`
+(field_reports 8e04de1a). (2) Finns en sammanslagning med förra beställningen? Nej, två PO: 46d7c77a (3 + 1) och
+73049f13 (2), båda `requested`. (3) Avsiktligt att fri text beställer? Ja, grammatik v2 (BACKLOG rad 3787, 3816) tolkar
+fri text. Felet är att inget skiljer en rättelse från en ny beställning och att inget frågar. Det som ändrar mig: att
+firmans inkorg slår ihop de två till en rad med 2 säckar.
+
+**Fix:** ett inköp ur fri text blir ett förslag i kvittot ("Beställa 2 × klej? Ja / Nej") i stället för en order, och
+"klart" i texten utan valt arbete frågar vilket arbete som är klart.
+
+---
+id: nattprov-bestallningsraden-fylls-tyst
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, arbetare, inkop]
+created: 2026-11-03
+---
+## Beställningsraden ändrar antal av sig själv när man skriver
+
+**Vad användaren märker:** Oleksandr skriver "behöver 2 säckar lim och 1 silikon" i stora rutan, rättar namnet på
+raden, trycker + en gång och skickar 3 säckar.
+
+**Resan:** R5 steg 11-12, bilder R5-bilder/18-bestallning-ifylld.png och 20-autotolkning.png.
+
+**Rotorsak:** `src/components/worker/WorkerComposer.tsx:149-160` fyller första raden ur texten (`parseNeed`,
+`src/lib/fieldIntent.ts:37-53`: första talet blir antal, resten av meningen blir namn, "ще мішки клею ... і 1 силікон
+білий") tills raden rörts. Ändrar man namnet står antalet 2 kvar, och + ger 3.
+
+**Motbevisförsök:** (1) Tryckte resan + två gånger? Reproducerat utan att skicka: ett + från 1 ger 2, från ifyllda 2
+ger 3 (steg 12). (2) Sparades verkligen 3? Ja, `materials.quantity = 3.00` på PO 46d7c77a. Det som ändrar mig: en
+skärmbild där raden visar 1 innan +.
+
+**Fix:** fyll inte raden ur den stora rutan när Beställ är valt (eller visa "Läst ur texten: 2" med en rad per vara),
+så antalet bara ändras av hantverkarens egen hand.
+
+---
+id: nattprov-engelska-ger-svenska
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, arbetare, i18n]
+created: 2026-11-03
+---
+## Hantverkaren som väljer English får arbetena på svenska
+
+**Vad användaren märker:** Oleksandr byter till engelska för att ukrainskan är svajig och får rum, arbeten och
+beskrivningar på svenska ("Kakel - Kök", "Vitt blankt kakel ... rakt förband"), som han inte kan läsa.
+
+**Resan:** R5 steg 4, bilder R5-bilder/05-engelska.png och 06-engelska-omladdad.png.
+
+**Rotorsak:** engelska behandlas som källspråk på tre ställen: `src/lib/workerContentTranslation.ts:49-51`
+(`needsRuntimeTranslation` false för sv och en), `supabase/functions/translate-task-content/index.ts:86-88`
+("skipped: source language" för en) och `supabase/functions/get-worker-data/index.ts:472` (hämtar inga översättningar
+för en). Innehållet skrivs på svenska, så engelska får originalet.
+
+**Motbevisförsök:** (1) Bara långsam översättning? Nej, efter omladdning och 15 s fortfarande svenska, och koden anropar
+aldrig översättning för en. (2) Finns ett kort? `sprakbyte-oversatter-inte-arbetena` (done 27 aug) löste on-demand för
+andra språk, inte en. Det som ändrar mig: ett projekt där källtexten är engelsk (då är skippen rätt, men det vet koden inte).
+
+**Fix:** behandla bara projektets eget språk (sv) som källa och översätt till en som till alla andra språk.
+
+---
+id: nattprov-oversattning-om-varje-laddning
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, arbetare, i18n, ai, kostnad]
+created: 2026-11-03
+---
+## Firmans hälsning översätts på nytt varje gång sidan öppnas och blir olika varje gång
+
+**Vad användaren märker:** samma meddelande från Marek ser olika ut för Oleksandr från gång till gång, och signaturen
+"/Marek" blir oftast "/Марк" (ett annat namn).
+
+**Resan:** R5 steg 16 och översättningsavsnittet, bilder R5-bilder/01-oppnad.png ("/Марк") och 14-text-och-gotovo.png ("/Марек").
+
+**Rotorsak:** `src/pages/WorkerView.tsx:151-158` anropar `translate-comments` vid varje laddning för hälsningen,
+firmans meddelanden, noter och ytor. `supabase/functions/translate-comments/index.ts` har ingen cache (ingen tabell,
+ingen source_hash), gpt-4o-mini med temperature 0.1, och prompten säger inget om att namn ska stå kvar. Att
+instruktioner ska översättas från texten som står nu (workerContentTranslation.ts:10-11) kräver ingen omöversättning:
+arbetena löser det redan med `source_hash` i `task_translations`.
+
+**Motbevisförsök:** (1) Cachas det någonstans på klienten? Bara i sidans minne; varje laddning gör ett nytt anrop
+(R5 såg tre olika varianter). (2) Kostnaden obetydlig? Ett anrop per öppning och arbetare, varje dag, med all fri text;
+litet per anrop men obegränsat och utan nytta. Det som ändrar mig: en träff mellan laddningar i en tabell för fri text.
+
+**Fix:** spara runtime-översättningarna per text och språk med source_hash (som `task_translations`), och lägg "namn,
+signaturer och firmanamn översätts aldrig" i prompten.
+
+---
+id: nattprov-arbetarvyn-ordning-datum
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, arbetare, planering]
+created: 2026-11-03
+---
+## Arbetena står i slumpvis ordning och utan datum hos hantverkaren
+
+**Vad användaren märker:** Piotr läser kaklet först och rivningen sist; ingen av dem ser när något ska göras, fast
+Marek satt datum på varje arbete.
+
+**Resan:** R4 steg 2, bild R4-bilder/01-oppna-hel.png. R5 steg 7, bild R5-bilder/10-lista-ikon.png.
+
+**Rotorsak:** `supabase/functions/get-worker-data/index.ts:176-179` hämtar arbetena med `.in("id", taskIds)` utan
+`order` och utan `start_date`/`finish_date`; rad 712 lämnar ut dem i den ordning databasen råkar ge. Rummen sorteras
+dessutom efter framsteg (`src/components/room-instructions/groupWorkerTasksByRoom.ts:94-98`), så ordningen ändras när
+arbete blir klart.
+
+**Motbevisförsök:** (1) Saknar arbetena datum? Nej, SELECT: rivning 16-17 nov, VVS 18-20, kakel 23-27, kakel kök 24-25,
+snickeri kök 26-27. (2) Var länkens ordning fel? Nej, `assigned_task_ids` står i rätt ordning (rivning, VVS, kakel).
+(3) Sorteras det på klienten? grep sort/start_date i WorkerView, WorkerTaskCard: inget. Det som ändrar mig: inget, ordningen
+är odefinierad i koden.
+
+**Fix:** sortera på start_date (sedan länkens ordning) och visa "16-17 nov" på varje arbete; rummen i första arbetets ordning.
+
+---
+id: nattprov-offertlank-aterv-andsgrand
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, offert, kund, i18n]
+created: 2026-11-03
+---
+## Kunden som öppnar en offertlänk får "Fakturan hittades inte"
+
+**Vad användaren märker:** Anna klickar på offertlänken Marek skickade och får en tom sida med "Invoice not found" /
+"Fakturan hittades inte", ingen inloggning, ingen väg tillbaka.
+
+**Resan:** R3 steg 11-12, bilder R3-bilder/07a-offertlank.png (inloggad) och 12a-offertlank-telefon-utloggad.png.
+
+**Rotorsak:** tre saker.
+- Texten: `src/pages/ViewQuoteV2.tsx:488` visar `common.notFound`, som i `src/i18n/locales/en.json:382` och `sv.json:382`
+  är "Invoice not found" / "Fakturan hittades inte" (nyckeln delas med fakturasidorna, ViewInvoiceV2 m.fl.).
+- Ingen inloggning: sidan läser offerten (rad 243-247) utan att kolla sessionen; utloggad ger samma "hittades inte".
+- Åtkomsten: prod-policyn på `quotes` släpper in kunden bara via `client_id = profilen` (0 av 17 skickade/godkända offerter
+  har `client_id` satt) eller en delning med budget-läsrätt (`user_can_view_budget`). Anna har ingen delning (G1 kort 2),
+  så 406.
+
+**Motbevisförsök:** (1) Är det rätt att kunden inte får läsa? Ja tills delningen finns; felet är vad sidan säger. Efter
+G1:s två kort får kunden budget_access 'view' ur `permissions_snapshot` (InvitationResponse.tsx:247) och ser offerten.
+(2) Var offerten ett utkast? Status är nu `sent` (uppdaterad 23:49), `client_id` null. Det som ändrar mig: en kund
+som kommer åt en offert via `client_id`.
+
+**Fix:** egen text för offerten ("Offerten är inte delad med dig än. Be <firma> skicka den till din e-post."), skicka
+utloggade till inloggning med redirect, och sluta dela `common.notFound` mellan offert och faktura.
+
+---
+id: nattprov-accept-ra-databasfel
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, inbjudan, i18n]
+created: 2026-11-03
+---
+## Kunden som inte kommer in får en rå engelsk databastext
+
+**Vad användaren märker:** "Error / new row violates row-level security policy for table project_shares" i en röd ruta,
+och sedan hamnar hon i "starta ett eget projekt" som om ingen bjudit in henne.
+
+**Resan:** R3 steg 4-7, bilder R3-bilder/05a-accept-3s.png, 06a-start-efter-acceptera.png, 08a-efter-homeowner.png.
+
+**Rotorsak:** `src/pages/InvitationResponse.tsx:354-360` visar `title: "Error"`, `description: err.message` för alla fel.
+Startsidans välkomstruta och Nytt projekt-kortet kommer av att `onboarding_welcome_completed` bara sätts efter en lyckad
+accept (rad 288-297), och ingen yta visar en väntande inbjudan för inloggad användare (grep `project_invitations` i
+src/pages och startkomponenterna: bara inbjudningssidan).
+
+**Motbevisförsök:** (1) Försvinner allt när G1 kort 2 är rättat? Felet som utlöste det ja; men varje annat accept-fel
+(utgången, fel konto, nätverk) visar samma råtext. (2) Var välkomstrutan av annat skäl? Nej, den följer av att flaggan
+inte sattes. Det som ändrar mig: att en översatt felrad redan finns för accept.
+
+**Fix:** en svensk rad per fel ("Det gick inte att ansluta dig till projektet. Vi har sagt till Marek.") och en rad på
+startsidan "Du är inbjuden till <projekt>, öppna" medan en inbjudan till ens adress väntar.
+
+---
+id: nattprov-inbjudningsmejl-engelska
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, inbjudan, kund, i18n]
+created: 2026-11-03
+---
+## Kundens inbjudningsmejl är på engelska och listar interna rollnamn
+
+**Vad användaren märker:** Anna får "You're invited to ... Hi! Marek has invited you to collaborate on their renovation
+project ... Role: client, Tasks: view", och inget om offerten hon väntar på.
+
+**Resan:** R3 steg 14 (mejlet citerat i R3-kunden-anna.md).
+
+**Rotorsak:** `supabase/functions/send-project-invitation/index.ts:130-173` (`buildStandardEmail`) är hårdkodad engelska
+och används för alla roller utom rfq_builder, planning_contributor och co_owner (rad 280-286), alltså även för kunden.
+Funktionen tar inget språk. De andra mallarna (rad 54, 101, 184) är redan svenska.
+
+**Motbevisförsök:** (1) Fanns en kundmall? Nej, fyra mallar, ingen för `role = client`. (2) Kom mejlet från en annan
+funktion? Ämnesraden matchar rad 138 ordagrant. Det som ändrar mig: inget.
+
+**Fix:** en kundmall på avsändarens språk ("Marek Bygg har bjudit in dig till ditt projekt Lind, Katarina Bangata 21. Här
+följer du bygget och läser offerten.") utan rollnamn.
+
+---
+id: nattprov-klart-foto-utan-angra
+status: todo
+priority: P3
+tags: [nattprov-2026-11-03, arbetare, falt]
+created: 2026-11-03
+---
+## "Markera klart + foto" anmäler arbetet klart på ett tryck och går inte att ta tillbaka
+
+**Vad användaren märker:** Piotr väljer ett foto på Rivning och arbetet står direkt "väntar på granskning", utan fråga
+och utan ångra. Oleksandr kan inte skriva något till fotot.
+
+**Resan:** R4 steg 11, bilder R4-bilder/16-rivning-direkt.png, 18-rivning-ingen-angra.png. R5 steg 8, bild R5-bilder/12-efter-fil.png.
+
+**Rotorsak:** klar-fotot går via `worker-upload-photo` (sätter status och skriver den engelska systemraden "📸 Worker
+submitted a completion photo for review.", `supabase/functions/worker-upload-photo/index.ts:222`), inte via
+`worker-send-report`, som är den enda väg som har ångra (`worker-retract-report`, field_reports.task_prev_status).
+
+**Motbevisförsök:** ångra finns för rapporter (se fallna nedan), men inte för den här vägen; ingen field_reports-rad
+skapas för klar-fotot (SELECT: rivningsfotot 23:57:02 har ingen rapport). Det som ändrar mig: ett ångra efter klar-foto.
+
+**Fix:** låt "Markera klart + foto" gå genom worker-send-report (done + foto + valfri text), så den får kvitto och ångra
+och systemraden försvinner.
+
+---
+id: nattprov-pdf-gor-offerten-skickad
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, offert, faktura, proffs, fortroende]
+created: 2026-11-03
+---
+## Att ladda ner offertens PDF markerar den som skickad och låser projektet
+
+**Vad användaren märker:** firman laddar ner PDF:en för att titta på den; dagen efter står offerten "Skickad, väntar på
+kundens svar", projektet heter "Offert skickad" och Inköp/Arbeten har banderollen "Projekt låst … en offert har
+skickats till kunden". Ingen har skickat något.
+
+**Resan:** R6 steg 1, 4 och 9, bilder R6-bilder/01-oversikt.png, 09-inkop.png, 32-offert.png. Utlöst i R1 steg 31
+(PDF efter två misslyckade delningar).
+
+**Rotorsak:** `src/services/quotePdfService.ts:264-268` gör `updateQuoteStatus(quote.id, "sent")` när ett utkast laddas
+ner. `updateQuoteStatus` låser projektet (`src/services/quoteService.ts:210`, `lockProject`) och prod-triggern
+`handle_quote_status_project_sync` sätter `projects.status = 'quote_sent'`. Enda signalen är en toast, "Offert slutförd
+och markerad som skickad" (sv.json `quotes.quoteFinalizedOnPdf`), som R1 inte såg. Samma mönster för fakturor:
+`src/services/invoicePdfService.ts:347-351`.
+
+**Motbevisförsök:** (1) Kom statusen från delningen? Nej: `shareQuoteWithCustomer` sätter status först efter lyckad insert
+(quoteService.ts:367-370) och returnerar false vid PGRST204; ingen inbjudan med `related_quote_id` finns för offerten.
+(2) SELECT activity_log: `status_changed draft→sent` 22:49:57 UTC av Marek (506cdb8e…), `projects.locked_at`
+22:49:57.161, `locked_by_quote_id` = offerten. Enda andra vägen till `sent` i koden är PDF-knappen (grep
+`updateQuoteStatus(…"sent")`: quoteService.ts:369 och quotePdfService.ts:266). (3) Avsiktligt? Ja, sedan f0a43817 (8
+maj) "Auto-finalize". Men det gör en förhandstitt till ett utskick och låser bygget. Det som ändrar mig: att Carl vill att
+PDF = skickad; då ska knappen heta så och fråga först.
+
+**Fix:** PDF-knappen laddar bara ner; "Markera som skickad (jag mejlar själv)" blir ett eget val efter nedladdningen.
+
+---
+id: nattprov-agarens-visning-blir-kundens
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, offert, faktura, fortroende, i18n]
+created: 2026-11-03
+---
+## "Öppnad av kund" sätts när firman själv öppnar offerten
+
+**Vad användaren märker:** Marek ser "Öppnad 1 minute ago" och "Öppnad av kund" och tror att Anna läst offerten. Bara han
+har tittat. Aktiviteten "Skickad till kund" visar samma tid, eller "OKÄND".
+
+**Resan:** R6 steg 9-10, bilder R6-bilder/32-offert.png ("Skickad till kund OKÄND") och 35-offert-aktivitet.png.
+
+**Rotorsak:** kapplöpning i `src/pages/ViewQuoteV2.tsx:184` och `:228-238`. `isOwner` börjar `false` och sätts först när
+en separat profilfråga svarat; effekten som kör `markQuoteViewed` har redan körts med `isOwner = false` så fort offerten
+laddats. Samma mönster i `ViewInvoiceV2.tsx:175, 218-221`, `ViewQuote.tsx:167` och `ViewInvoice.tsx:168`. Dessutom:
+"Skickad till kund" tar sin tid från `viewed_at` (`ViewQuoteV2.tsx:617-621`), inte från när den skickades, och
+`formatDistanceToNow` saknar svensk locale (rad 561, 576, 620, 630), därav "1 minute ago".
+
+**Motbevisförsök:** (1) Kan Anna ha öppnat den? Nej: hon kom inte in (R3), och SELECT `activity_log` action `viewed` för
+offerten har `actor_id` = Marek (= `quotes.creator_id`), 23:19:49 UTC, samma sekund som `viewed_at`. (2) En annan session?
+Det är den enda `viewed`-raden på en offert i hela prod. Det som ändrar mig: inget, kedjan är sluten.
+
+**Fix:** räkna en visning först när ägarskapet är avgjort (vänta på profil-id, jämför i samma effekt) och bara för
+offertens kund; ge "Skickad" en egen `sent_at` och svensk locale på tiderna. Hör ihop med G1 kort 1: när delningen fungerar
+får varje firma detta på första egna öppningen.
+
+---
+id: nattprov-kundvyns-forhandsvy-ar-inte-kundens
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, kundvy, delning, fortroende]
+created: 2026-11-03
+---
+## Förhandsvisningen i Delning visar firmans interna chatt och kallar det "exakt det kunden ser"
+
+**Vad användaren märker:** Marek letar en lägesrapport och hittar "RAPPORT · VECKA 45" i Delning, fylld med
+arbetarnas beställningar på ukrainska, Piotrs "Zdjęcie testowe, pomyłka." och hans egna arbetsinstruktioner, under texten
+"Förhandsvyn nedan visar exakt det dessa personer ser". Han drar slutsatsen att Anna läser byggchatten.
+
+**Resan:** R6 steg 12, bilder R6-bilder/53-delning.png och 54-kundvy-hel.png.
+
+**Rotorsak:** `src/components/project/SharingTab.tsx:152-165` renderar `CustomerViewTab` med ägarens session och ägarens
+`userType`. Meddelandena kommer från `ProjectChatSection` (`CustomerViewTab.tsx:116`), som bara filtrerar när
+`userType === "homeowner"` (`ProjectChatSection.tsx:185, 486-488`) och aldrig på `visible_to_client`. Ägaren ser allt via
+RLS, så förhandsvisningen visar allt. Den riktiga kunden spärras av RLS: `user_can_view_comment(…, p_visible_to_client)`
+kräver `visible_to_client` för delade användare.
+
+**Motbevisförsök (läckaget):** (1) SELECT: 13 kommentarer i projektet, 11 med `visible_to_client = false` (alla arbetarrader
+och systemraderna), 2 med `true` (Mareks "Tätskiktet godkänt … Kör kakel när det torkat" och lägesrapporten). (2) Annas
+delning finns nu (98d05c03…, client, overview view); policyn "Users can view comments" går via funktionen ovan, ingen annan
+SELECT-policy släpper projektkommentarer utom demo. Alltså ser Anna två rader, inte byggchatten. Det som ändrar mig: R7
+som ser en arbetarrad i sin kundvy.
+**Sidofynd:** en ägarkommentar på ett arbete är kundsynlig som standard (`CommentsSection.tsx:82`, `internalComment`
+false; kolumnens default `true`), så "Kör kakel när det torkat", skriven till hantverkarna, går till kunden.
+
+**Fix:** låt förhandsvisningen filtrera som RLS gör (`visible_to_client`, kundens rättigheter) eller hämta via en
+"visa som kund"-RPC, och märk rader som kunden inte ser i ägarens egna flöde.
+
+---
+id: nattprov-kundvyns-arbeten-400
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, kundvy]
+created: 2026-11-03
+---
+## Kundvyns "Den här veckan" är tom för alla kunder: frågan ber om en kolumn som inte finns
+
+**Vad användaren märker:** kunden ser ingen arbetslista i sin vy, bara en stapel utan datum. Firman ser samma sak i
+förhandsvisningen. Konsolen: tasks GET 400.
+
+**Resan:** R6 steg 12, bild R6-bilder/54-kundvy-hel.png.
+
+**Rotorsak:** `src/components/project/customer-view/useClientViewData.ts:57` `.is("deleted_at", null)` på `tasks`. Prod
+`information_schema`: `tasks` har ingen `deleted_at`. PostgREST svarar 400, `activeTasks` blir tom och `ThisWeekTasks`
+(`CustomerViewTab.tsx:108-113`) renderas aldrig. Infört i 4512df7d (7 maj, kundvyns omdesign).
+
+**Motbevisförsök:** (1) Fel kolumn i embed i stället? `tasks_assigned_to_stakeholder_id_fkey` finns och pekar på
+`profiles`, så embeddet är giltigt; bara `deleted_at` saknas. (2) Bara i förhandsvisningen? Nej, kunden renderar samma
+komponent (`SharingTab.tsx:87-101`). Det som ändrar mig: en `deleted_at` på tasks i en migration som inte körts (sökt:
+ingen).
+
+**Fix:** ta bort `.is("deleted_at", null)` (eller filtrera på det som finns) och lägg en e2e som ser en arbetsrad i kundvyn.
+
+---
+id: nattprov-avslaget-inkop-ser-bestallt-ut
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, inkop, falt]
+created: 2026-11-03
+---
+## Ett avslaget inköp står kvar i inköpslistan som om det var beställt
+
+**Vad användaren märker:** Marek säger Nej till 3 säckar lim, men listan visar fortfarande 3 + 2 = 5 säckar, alla
+"Önskemål", och rubriken räknar "3 inköp". Bara radens egen dialog säger "Nekad".
+
+**Resan:** R6 steg 3-4, bilder R6-bilder/06-nej-3-lim.png, 10-inkop-utfallt.png, 12-rad-klick.png.
+
+**Rotorsak:** Nej sparas rätt på raden (`FieldInboxSection.tsx:196-203`, `materials.status = 'declined'`; SELECT:
+f6f469c1… declined). Men tabellens underrader visar bara namn, antal och arbete, aldrig radens status
+(`src/components/project/PurchaseOrdersTableView.tsx:339-360`, och radtypen rad 27 saknar status); statusbrickan är
+inköpsorderns (`:273`, PO fortfarande `requested` = "Önskemål"). Räkningen tar med nekade
+(`PurchaseRequestsTab.tsx:996`, `status !== "planned"`, visad rad 1056).
+
+**Motbevisförsök:** (1) Sparades avslaget inte? Jo, se SELECT. (2) Kortvyn i stället? Samma: `PurchaseOrderCardV2` räknar
+`rows.length` utan att skilja ut nekade. Det som ändrar mig: inget.
+
+**Fix:** visa nekade rader överstrukna med "Nekad" (eller dölj dem bakom "visa nekade") och räkna dem inte i antal och
+summor.
+
+---
+id: nattprov-klar-rapporter-forsvinner-over-natten
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, falt, oversikt, proffs]
+created: 2026-11-03
+---
+## Klar-rapporter från kvällen syns inte på morgonen, och ett arbete som väntar på granskning har ingen Godkänn
+
+**Vad användaren märker:** Marek öppnar projektet 00:05 och Från fältet säger bara fråga och inköp. Två arbeten som
+väntar på hans granskning och Piotrs tätskiktsfoto får han leta fram i Arbeten-kanbans sista kolumn och under "Visa
+äldre (14)". På arbetet finns ingen Godkänn, bara statuslistan.
+
+**Resan:** R6 steg 1, 5 och 6, bilder R6-bilder/01-oversikt.png, 13-arbeten.png, 14-rivning-oppnad.png, 19-tatskikt-meddelande.png.
+
+**Rotorsak:** `src/hooks/useFieldInbox.ts:5-20` tar med flit bara fråga, inköp och timmar; en klar-rapport sparas som
+avgjord (`is_resolved = true`, SELECT: alla `klart`-rader) och syns bara i "Klart idag", som läser från midnatt
+(`:165-172`, `startOfToday`). Rapporterna kom 23:54-23:59, så klockan 00:05 var de borta. Arbeten i `awaiting_review`
+(som klar-fotot sätter, se G2 `nattprov-klart-foto-utan-angra`) hämtas inte alls. I arbetsdialogen finns bara
+`awaiting_review` som ett val i statuslistan (`task-details/tabs/OverviewTab.tsx:280-290`).
+
+**Motbevisförsök:** (1) Avsiktligt? Ja, "anything that arrived settled is not a row here". Men ett arbete i "väntar
+granskning" är inte avgjort: det väntar på firman, precis det modulen finns för. (2) Kort finns? `worker-status-aggregate`
+(P2) samlar per arbetare, inte "väntar på dig". Det som ändrar mig: att Carl vill att granskning bor i Arbeten.
+
+**Fix:** låt Från fältet ta med arbeten i `awaiting_review` med fotot och två knappar (Godkänn = Avslutad, Inte än =
+tillbaka till Pågående), och låt "Klart" visa senaste dygnet i stället för sedan midnatt.
+
+---
+id: nattprov-ata-gommer-sig
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, ata, offert, proffs]
+created: 2026-11-03
+---
+## ÄTA går inte att hitta utan Renaida, och dokumentet heter "Offert"
+
+**Vad användaren märker:** Marek letar ÄTA i sex minuter (Översikt, Budget, offert- och fakturadialogen, sök) och hittar
+den bara genom att fråga Renaida. Förhandsvisningen säger "OFFERT, OFF-2026-002".
+
+**Resan:** R6 steg 11, bilder R6-bilder/36-budget.png till 49-ata-sparad.png.
+
+**Rotorsak:**
+- Snabbknappen leder till ÄTA bara utanför offertfasen och heter aldrig ÄTA: `src/components/project/OverviewTab.tsx:140`
+  (`isPlanning` inkluderar `quote_sent`) och `:488-491`; etiketten `QuickActionsRow.tsx:20` är "Offert"/"Ny offert".
+  Projektet stod i `quote_sent` (kort 1), så knappen öppnade vanliga offertdialogen.
+- Dokumentet vet inte att det är en ÄTA: `QuoteDocument.tsx:111` och `quotePdfService.ts:158` skriver alltid "Offert";
+  numret tas ur offertserien.
+- ÄTA-fotona hämtas på en kolumn som inte finns: `ViewQuoteV2.tsx:291-296` `.eq("entity_type", "quote")` på `photos`
+  (som har `linked_to_type`), därav photos GET 400 i R6 steg 11.
+- Renaidas vägvisare öppnar bara sidan, utan det användaren sa (`src/services/agent/applyProposals.ts:463-466`).
+
+**Motbevisförsök:** (1) Finns ÄTA på Budget? Brickan "Tillägg" listar men skapar inte. (2) Skulle knappen ha hjälpt i ett
+aktivt projekt? Ja, men som "Ny offert", vilket en Bygglet-van inte läser som ÄTA. Det som ändrar mig: att en
+förstagångsanvändare hittar den i en blind granskning på ett aktivt projekt.
+
+**Fix:** en egen "+ ÄTA" i snabbraden när det finns en accepterad offert (oavsett projektstatus), och ÄTA-rubrik och
+-nummer i förhandsvisning och PDF.
+
+---
+id: nattprov-rot-rutan-tappar-klick
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, rot, offert, faktura]
+created: 2026-11-03
+---
+## ROT-rutan på en rad tappar första klicket, så avdraget blir halvt utan att något säger det
+
+**Vad användaren märker:** på fakturan bockar Marek ROT på två rader; den ena tar inte, och fakturan visar −5 250 i
+stället för −15 750 utan varning. På ÄTA:n gick rutan inte alls att bocka.
+
+**Resan:** R6 steg 11 och 13, bilder R6-bilder/48-ata-ifylld-b.png och 61-faktura-ifylld.png.
+
+**Rotorsak (trolig, medel):** `src/components/quotes/QuoteItemRow.tsx:80-90` fäller ut kommentarsfältet när raden får
+fokus, och fältet ligger ovanför ROT-raden (`:177-196`). Ett musklick på rutan i en rad som inte har fokus: mousedown ger
+fokus, kommentarsfältet läggs in och rutan flyttas ned innan mouseup, så klicket hamnar på något annat. Tangentbordet
+(fokus + mellanslag) flyttar inget och fungerar, precis som resan såg. Samma rad används på offert/ÄTA
+(`CreateQuoteV2.tsx:1522`) och faktura (`CreateInvoiceV2.tsx:813`).
+
+**Motbevisförsök:** (1) Playwright-artefakt? Delvis möjligt, men mekanismen är layoutflytt mellan mousedown och mouseup,
+som en människa också gör (Chrome fokuserar knappar vid mousedown; Safari gör det inte och borde klara sig). (2) Annan
+grind, t.ex. `showRot` av? Nej, rutan syntes. Det som ändrar mig: en e2e som klickar rutan i en ofokuserad rad med
+`page.mouse.down/up` och får bocken.
+
+**Fix:** lägg kommentarsfältet under ROT-raden (eller visa det på klick, inte på fokus) och säg "ROT gäller 1 av 2
+arbetsrader" vid summan.
+
+---
+id: nattprov-renaida-lagesrapport-nar-inte-kunden
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, renaida, kundvy, copy]
+created: 2026-11-03
+---
+## Renaidas "Lägesrapport till kunden" blir en intern anteckning, och korten visar interna åtgärdsnamn
+
+**Vad användaren märker:** Renaida föreslår "Lägesrapport till kunden Anna." med en grå bricka "add_note"; hade Marek
+tryckt Genomför hade Anna aldrig sett den. ÄTA-förslaget visar "…badrummetopen_feature".
+
+**Resan:** R6 steg 11 och 12, bilder R6-bilder/43-renaida-svar.png och 55-renaida-lagesrapport.png.
+
+**Rotorsak:** `src/services/agent/applyProposals.ts:377-385` skriver `add_note` med `visible_to_client: false` och
+författaren "Renaida", oavsett att förslaget säger "till kunden". Brickan är rå `p.action.type`
+(`src/components/agent/ConfirmDiff.tsx:326`).
+
+**Motbevisförsök:** (1) "Allt eller inget" (R6 F10): föll. Varje förslag har en egen ruta (`ConfirmDiff.tsx:315-321`), och
+det osäkra (tätskikt → Kakel - Badrum 100 %) stod urbockat på bild 55; skyddet fungerade, rutorna ser bara ut som
+statusikoner. (2) Sätts synligheten om senare? Nej, ingen väg uppdaterar `visible_to_client` för Renaida-rader (grep:
+bara FieldInboxSection.tsx:262 för frågor). Det som ändrar mig: inget.
+
+**Fix:** när anteckningen riktas till kunden, skriv den kundsynlig med firmans namn (eller säg rakt ut "intern
+anteckning"), och ersätt brickan med vardagsord ("Anteckning", "Öppnar sidan", "Framsteg").
+
+---
+id: nattprov-vantande-inbjudan-visar-fel-behorighet
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, inbjudan, team, kund]
+created: 2026-11-03
+---
+## En väntande kundinbjudan visar fel behörigheter, och att ändra den går sönder
+
+**Vad användaren märker:** Anna, inbjuden som "Kund / beställare", står som "Anpassad åtkomst" med Kundvy Ingen,
+Inköpsordrar Visa och Arbeten "endast tilldelade". Ingen "skicka igen" eller kopiera länk, så Marek måste avbryta och
+bjuda in på nytt.
+
+**Resan:** R6 steg 7-8, bilder R6-bilder/22-team.png, 23-anna-rad.png, 24-anna-penna.png, 31-kund-skickad.png.
+
+**Rotorsak:** guiden skriver behörigheterna bara i `permissions_snapshot`
+(`src/components/project/team/invite-wizard/submitInvite.ts:140-157`), men listan läser kolumnerna
+(`src/components/project/TeamManagement.tsx:518-523`), som har tabellens defaultvärden. SELECT e592e2c7…: kolumnerna
+`purchases_access view, budget_access none, tasks_scope assigned`; snapshot `customer_view_access view, purchases_access
+none, budget_access view, tasks_scope all`. Annas faktiska delning efter accept följer snapshotet (project_shares
+98d05c03…: kundvy view, inköp none), så åtkomsten blev rätt, bara visningen ljuger. Pennan sparar `...permDb` med
+`customer_view_access` i inbjudan (`TeamManagement.tsx:647-655`), alltså samma PGRST204 som G1 kort 1, och sätter `role`
+till "viewer" när mallen är "custom" (`:623`), vilket tar bort kundrollen.
+
+**Motbevisförsök:** (1) Fick Anna fel behörighet? Nej, se delningen. (2) Prövade resan pennans Spara? Nej, bara öppnade;
+PGRST204 är förutsagd ur koden och prod-kolumnlistan. Det som ändrar mig: att pennan sparar utan fel.
+
+**Fix:** visa och redigera väntande inbjudningar ur `permissions_snapshot`, ta bort `customer_view_access` ur det som
+skrivs till inbjudan, och ge kundraden "Skicka igen" och "Kopiera länk".
+
+---
+id: nattprov-arbetsdatum-slut-fore-start
+status: todo
+priority: P3
+tags: [nattprov-2026-11-03, bugfix, tidsplan, i18n]
+created: 2026-11-03
+---
+## Slutdatum före startdatum släpps igenom i formuläret och blir "Failed to update"
+
+**Vad användaren märker:** Marek flyttar VVS en vecka, startdatumet hamnar efter slutdatumet utan varning, och Spara ger
+"Ett fel uppstod / Failed to update" på engelska. Att flytta start flyttar inte slut.
+
+**Resan:** R6 steg 14, bilder R6-bilder/66-vvs-flytt-a.png till 67-kakel-badrum-flytt-c.png.
+
+**Rotorsak:** prod har `tasks_dates_check` (`finish_date >= start_date`), men `TaskEditDialog` kontrollerar inte före
+sparning och visar `error.message` eller den engelska reserven (`src/components/project/task-details/TaskEditDialog.tsx:663-665`).
+
+**Motbevisförsök:** resan säger själv att månadsväxlingen var dess eget fel; fyndet är att formuläret inte stoppar det och
+att felraden är rå. Det som ändrar mig: inget.
+
+**Fix:** flytta slutdatum lika långt när start flyttas, markera fältet när slut < start, och en svensk felrad.
+
+---
+id: nattprov-kunden-far-firmans-arbetsdialog
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, sakerhet, kundvy, rls, bugfix]
+created: 2026-11-03
+---
+## Kunden får firmans redigeringsruta för arbeten: interna anteckningar syns, och Spara/Ta bort säger "klart" utan att något händer
+
+**Vad användaren märker:** Anna klickar på ett arbete och får "Uppdatera arbetsdetaljer" med "INTERNA ANTECKNINGAR, Bara
+för dig och ditt team", Status, Tilldela, Generera med AI, papperskorg och "Uppdatera arbete". Skriver Marek en intern
+anteckning ("kunden prutar, lägg 10 % extra på kaklet") läser Anna den. Trycker hon Ta bort får hon "Arbetet togs bort"
+och arbetet är kvar.
+
+**Resan:** R7 steg 18 (via sonden), bilder R7-bilder/20c-arbete-kakel-badrum.png, 21-KakelBadrum-ekonomi.png,
+21-VVSBadrum-ekonomi.png, 22-KakelKk.png, 22-RivningBadrum.png.
+
+**Rotorsak:**
+- Dialogen har ingen läsläge-gren. `src/components/project/task-details/TaskEditDialog.tsx:205-207` räknar bara
+  `isBuilder`/`isHomeowner` (Anna har `onboarding_user_type = homeowner`, alltså "hemägare", inte "kund"); ingen
+  `isClient`, ingen `canEdit`, ingen `readOnly`-prop. `TasksTab.tsx:134` vet `canEditTasks` och skickar
+  `isReadOnly` till tabellen (`:1732`) men inte till dialogen (`:1551`).
+- Interna anteckningar visas när kolumnen finns i svaret: `task-details/tabs/OverviewTab.tsx:67`
+  (`"internal_notes" in task`) och `:104-120`. Svaret kommer från `select("*")` på `TaskEditDialog.tsx:247-248`.
+- Databasen: `tasks.internal_notes` flyttades aldrig ut som kostnadsfälten gjordes 25 aug (`task_costs`). SELECT-policyn
+  "Users can view tasks in accessible projects" kräver bara åtkomst + `tasks_access <> none` + scope, och
+  `information_schema.column_privileges` ger `authenticated` SELECT på `internal_notes`.
+- Falsk bekräftelse: `TaskEditDialog.tsx:606-612` (`update` utan `.select()`) och `:677` (`delete` utan `.select()`)
+  behandlar "0 rader" som lyckat och visar toast (`:624`, `:679`).
+- Samma ruta öppnas för kunden med avsikt för ÄTA ("Att godkänna" landar på Ekonomi, `:690-697`, beslut 27 okt § 5), så
+  lösningen är ett läsläge, inte att stänga rutan.
+
+**Motbevisförsök:**
+1. Ser kunden UE, påslag eller vinst i Ekonomi? Nej: `task_costs` 0 rader som Anna; marginal och kostnadsuppdelning är
+   `isBuilder`-grindade (`EconomyTab.tsx:508`, `:619`). Föll för pengarna, står för anteckningarna.
+2. Kan kunden spara? Nej i databasen (`tasks_update`, `tasks_delete`, `task_costs` "Cost editors" via
+   `user_can_edit_costs` som utesluter client). Kvar: den falska toasten och att rutan erbjuder det.
+3. Når en riktig kund rutan i dag? Inte i R7:s projekt, eftersom omdirigeringen (kort
+   `nattprov-kunden-fastnar-pa-senaste-offerten`) stänger projektet. Men i ett projekt i status active finns ingen
+   omdirigering, och ÄTA-vägen leder dit med avsikt. Fixas omdirigeringen först öppnas läckan helt.
+4. Exponering i prod: 2 kunddelningar, 0 ifyllda `internal_notes` någonstans. Latent, men samma läge som kostnadsläckan
+   i aug (P1 "obligatoriskt före första riktiga kundinbjudan").
+5. Gäller fler än kunder: en inloggad hantverkare med `tasks_access = view` får samma `select("*")` och samma ruta, och
+   hintraden lovar "delas aldrig med arbetare". Inte prövat med ett hantverkarkonto.
+Det som ändrar mig: en kolumngrind (REVOKE SELECT (internal_notes) eller vy) som jag missat. Ingen hittad.
+
+**Fix:** (1) Flytta `internal_notes` till en tabell med samma policy som `task_costs` (eller in i `task_costs`) så
+`select("*")` är säker av konstruktion. (2) `readOnly`-prop på TaskEditDialog från `permissions.tasks !== "edit" ||
+permissions.isClient`: inga inputs, ingen papperskorg, ingen Uppdatera, ingen AI, bara Översikt + ÄTA-svaret. (3)
+`.update(...).select("id")` och `.delete().select("id")`, och 0 rader = fel ("Du kan inte ändra det här arbetet").
+e2e: kundkontot öppnar ett arbete, ser ingen papperskorg och ingen "Interna anteckningar".
+
+---
+id: nattprov-kunden-kan-skriva-offerter
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, sakerhet, rls, offert, kundvy]
+created: 2026-11-03
+---
+## En inbjuden kund kan ändra firmans offerter och ÄTA, även utkast, och därmed projektets kontraktsvärde
+
+**Vad användaren märker:** inget i UI:t. Med devtools kan kunden sätta `status = 'accepted'` på ett ÄTA-utkast eller
+ändra `total_amount`; triggern skriver då om projektets kontraktsvärde och status.
+
+**Resan:** R7 (Anna) som kontext; hittat i granskningen av punkt 2 och 3.
+
+**Rotorsak:** policyn "Project members can update quotes" (`supabase/migrations/20260513090000_invoices_quotes_comments_rls_audit_fix.sql:84-95`):
+`USING/WITH CHECK (user_owns_project OR (user_has_project_access AND user_can_view_budget))`. Kunddelningar får
+`budget_access = 'view'` (Annas rad, och båda kunddelningarna i prod), så predikatet är sant. `authenticated` har UPDATE
+på alla 28 kolumner i `quotes`. Inga statusvillkor. `handle_quote_status_project_sync` (SECURITY DEFINER) räknar om
+`projects.contract_value` ur alla accepterade offerter och sätter projektstatus. Policyn skrevs för att kunden ska kunna
+acceptera/avböja och sätta `viewed_at` (20260221130000), men släpper allt. Klientlåsningen 25 aug
+(`20260825140000_client_write_lockdown.sql`, kortet `tasks-update-slapper-in-kunden`) täckte sex policyer, inte denna.
+
+**Motbevisförsök:**
+1. Utesluter något kunden? `user_can_view_budget` saknar `role_type <> 'client'` (till skillnad från
+   `user_can_view_costs`/`user_can_edit_costs`). Read-only-simulering som Anna: predikatet = true.
+2. Skyddar en trigger kolumnerna? Triggrarna på quotes: activity, reverse_charge_guard, updated_at, nummer, status-sync.
+   Ingen kolumn- eller rollvakt.
+3. Provskrivning: inte gjord (bara SELECT i natt). Därför P1 som härlett, inte bevisat. Bevis: kör samma
+   `update quotes set total_amount = total_amount where id = …` som Anna i en transaktion som rullas tillbaka (så som
+   `tasks-update-slapper-in-kunden` bevisades), med Carls ok.
+Det som ändrar mig: att provskrivningen ger 0 rader.
+
+**Fix:** dra UPDATE för icke-ägare och låt kunden svara via en SECURITY DEFINER-RPC `respond_to_quote(quote_id, accept|reject, reason)`
+som kräver `status = 'sent'`, kunddelning på projektet och bara rör `status`, `accepted_at/rejected_at`, `viewed_at`.
+`updateQuoteStatus` (`src/services/quoteService.ts:201-228`) anropar RPC:n när läsaren inte äger projektet.
+
+---
+id: nattprov-kunden-fastnar-pa-senaste-offerten
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, bugfix, kundvy, offert, ata]
+created: 2026-11-03
+---
+## Kunden kommer aldrig in i projektet: varje väg leder till projektets nyaste offert, som här är ett ÄTA-utkast
+
+**Vad användaren märker:** Anna accepterar inbjudan, öppnar appen, klickar på projektet eller en notis och hamnar
+varje gång på "ÄTA OFF-2026-002, Utkast" utan knappar. Projektet syns 0,3 till 1,5 s och försvinner.
+
+**Resan:** R7 steg 2-6, 8 och 23, bilder R7-bilder/02b-efter-acceptera-9s.png, 06-projekt-2s.png, 08b-klick-lagesrapport-8s.png,
+09-projekt-glimt-0.png, 24a-tel-start.png.
+
+**Rotorsak:**
+- `src/pages/ProjectDetail.tsx:493-499`: en kund i projektstatus `planning | quote_created | quote_sent` skickas med
+  `replace` till `/quotes/${leadQuoteId}`.
+- `src/pages/ProjectDetail.tsx:725-738`: `leadQuoteId` = nyaste raden i `quotes` för projektet, utan villkor på
+  status, `is_ata` eller revision. Prod: OFF-2026-001 `sent` (22:35) och OFF-2026-002 `draft`, `is_ata = true`
+  (23:27). Den senare vinner.
+- Kunden får läsa utkastet alls för att `quotes`-policyn "Project members can view quotes" inte har statusvillkor
+  (kort `nattprov-kunden-ser-utkast`).
+- Projektet står i `quote_sent` för att PDF-knappen gjorde offerten "skickad" (G3 `nattprov-pdf-gor-offerten-skickad`).
+- "/" och "/start" landar i projektet via auto-entry (`src/pages/Projects.tsx:275`, `src/lib/autoEntry.ts`), som sedan
+  omdirigerar. Notisen `?tab=chat` och "Tillbaka till projekt" går samma väg.
+- Samma regel för alla flikar: i offertfasen ser kunden ingenting annat än en offert, även när en lägesrapport, en ÄTA
+  och en delfaktura finns (regeln är från maj, `d799864b`, när en kund bara hade en offert).
+
+**Motbevisförsök:**
+1. Annan omdirigering (notiser, InvitationResponse)? `InvitationResponse.tsx:345` går till offerten bara om inbjudan
+   har `related_quote_id`; Annas leder till projektet, och projektet omdirigerar. Den enda `/quotes/${leadQuoteId}` är
+   `ProjectDetail.tsx:497`. Bekräftar resans gissning från anropsordningen.
+2. Hade det blivit rätt utan ÄTA:n? Ja, då hade OFF-2026-001 (skickad) vunnit och Anna kunnat acceptera.
+3. Låser en accepterad offert upp? Härlett ja: triggern sätter projektet `active` vid `accepted`, och `active` ingår
+   inte i `isQuotePhase`. Men en kund som vill läsa lägesrapporten innan hon bestämt sig kommer inte dit.
+Det som ändrar mig: om kundens ingång medvetet ska vara "bara offerten tills avtal" (Carls beslut). Även då ska
+`leadQuoteId` vara den skickade huvudofferten, aldrig ett utkast eller en ÄTA.
+
+**Fix:** `leadQuoteId` = senaste `status = 'sent'` och `is_ata = false`; inget sådant, ingen omdirigering. Och hellre:
+ingen omdirigering alls, utan "Att godkänna" överst i kundens Översikt/rapport (modulreglerna: väntar på dig överst).
+e2e: kundkonto, projekt med skickad offert + ÄTA-utkast, öppna projektet, landa i projektet eller på den skickade offerten.
+
+---
+id: nattprov-kunden-ser-utkast
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, rls, kundvy, offert, faktura, ata]
+created: 2026-11-03
+---
+## Kunden kan öppna firmans utkast (offert, ÄTA, faktura), men inget går att svara på
+
+**Vad användaren märker:** Anna läser delfakturan "Utkast" med full summa och förfallodag men utan knapp, och ÄTA:n för
+golvvärmen med "GODKÄNNANDE ? Mottagare, Utkast" utan Godkänn. Hon vet inte om hon ska betala eller vad hon kan göra.
+
+**Resan:** R7 steg 2, 8-9, bilder R7-bilder/02b-efter-acceptera-9s.png, 09c-delfaktura.png, 10a-faktura-hel.png, 10b-ata-hel.png.
+
+**Rotorsak:**
+- RLS: `quotes` "Project members can view quotes" och `invoices` "Users can view invoices for their projects" släpper
+  igenom `user_has_project_access AND user_can_view_budget` utan statusvillkor. Som Anna (read only): OFF-2026-002
+  `draft` och FAK-2026-001 `draft` läses.
+- Sidorna har ingen kundgrind för utkast: `src/pages/ViewQuoteV2.tsx:553` döljer bara knapparna
+  (`showCustomerActions` kräver sent/accepted/rejected), `src/pages/ViewInvoiceV2.tsx:420` likaså. Dokumentet visas.
+- ÄTA:n och fakturan är utkast för att delningen föll på kolumnen (G1 `nattprov-dela-offert-kolumn-saknas`, G3:s
+  tillägg). Att det saknas Godkänn är alltså rätt för ett utkast; felet är att kunden ser utkastet.
+
+**Motbevisförsök:**
+1. Behöver kunden se utkast för något flöde? Sökt: kundens svar kräver `sent`. Rapportens Ekonomi listar redan bara
+   skickat (därför syns där bara offerten, R7 steg 15), alltså samma avsikt.
+2. Teammedlemmar (co_owner, editor) kan behöva utkast: villkoret ska bara gälla `user_is_client_on_project`.
+Det som ändrar mig: ett beslut att kunden ska kunna följa ett utkast "på väg".
+
+**Fix:** i båda SELECT-policyerna: `AND (NOT user_is_client_on_project(project_id) OR status <> 'draft')`; på
+ViewQuoteV2/ViewInvoiceV2 visa "Det här dokumentet är inte skickat än" för icke-ägare på ett utkast. Görs ihop med
+`nattprov-kunden-kan-skriva-offerter` (samma policyfil).
+
+---
+id: nattprov-faktura-utan-betalsatt
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, faktura, proffs, fortroende]
+created: 2026-11-03
+---
+## Ingen faktura från Renofine har haft ett sätt att betala
+
+**Vad användaren märker:** Anna (ekonom) ser en faktura på 36 750 kr med förfallodag men utan bankgiro, kontonummer eller
+OCR, och mottagaren heter "Mottagare".
+
+**Resan:** R7 steg 8, bilder R7-bilder/09c-delfaktura.png, 10a-faktura-hel.png, 24c-tel-faktura.png.
+
+**Rotorsak:** betalblocket visas bara om något finns (`src/pages/ViewInvoiceV2.tsx:434-436`, `invoice.bankgiro ||
+creator.bankgiro`), och fakturaeditorn har fälten som frivilliga utan kontroll vid skick (`src/pages/contractor/CreateInvoiceV2.tsx:718-740`).
+Prod: 8 skickade fakturor, 0 med bankgiro eller OCR, och ingen fakturaskrivare har bankgiro eller kontonummer i profilen.
+"Mottagare": `invoices.client_id` är NULL (samma för offerterna), så kundens namn finns inte på dokumentet.
+
+**Motbevisförsök:**
+1. Hämtar sidan betalsätt någon annanstans (företagsprofil, inställningar)? Bara `profiles.bankgiro/bank_account_number`,
+   båda tomma för alla fakturerande.
+2. Testkontots särdrag? Nej, 0 av 8 i hela prod.
+Det som ändrar mig: att betalning medvetet sköts utanför appen (då ska fakturan säga det).
+
+**Fix:** "Skicka" kräver bankgiro eller konto (hämtat från profilen, sparat på profilen första gången) och en OCR eller
+fakturanummer som referens; kundens namn från delningen när `client_id` saknas.
+
+---
+id: nattprov-arbeten-klara-raknas-aldrig
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, oversikt, start]
+created: 2026-11-03
+---
+## Projektlistan säger 0 klara arbeten och 0 % för alla projekt: den räknar status "done", som inte finns
+
+**Vad användaren märker:** startsidans projektrad säger "Arbeten 0 / 5, Framsteg 0 %" fast Rivning är Avslutad;
+projektets Översikt säger 1/5.
+
+**Resan:** R7 steg 4 och 13, bilder R7-bilder/04-tillbaka-till-start.png, 17b-projekt-oversikt-hel.png.
+
+**Rotorsak:** tre ställen jämför med `"done"`: `src/hooks/useProjectsData.ts:129` (listans Arbeten och Framsteg,
+`src/pages/Projects.tsx:821`), `src/hooks/useDashboardData.ts:127` och `src/components/project/ProjectGridCard.tsx:100`.
+Prod `tasks.status`: to_do 205, planned 191, completed 61, in_progress 14, awaiting_review 5, **done 0**. Översikten
+räknar `completed` och har rätt. Sedan 6 maj (`8d0bd8da`).
+
+**Motbevisförsök:** finns "done" som status i någon väg (arbetarvy, import)? Inte i prod-datan, och
+`WorkerActivityPanel.tsx:126` tar redan båda. Det som ändrar mig: inget, det är räknat.
+
+**Fix:** en `isTaskDone(status)` (completed, och done för säkerhets skull) i alla fyra. Budgetens "0 kr" i samma resa
+är ett annat fel, se tillägget till G1 `nattprov-renaidas-plan-foljer-inte-med`.
+
+---
+id: nattprov-forseningen-syns-inte
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, tidslinje, kundvy, hemagare]
+created: 2026-11-03
+---
+## En flyttad tidsplan syns inte som flyttad, och Översikten säger "Inget slutdatum satt" fast arbetena slutar 4 dec
+
+**Vad användaren märker:** Marek flyttar badrummet en vecka. Anna ser nya datum men inget "flyttat", brickan säger "Inget
+slutdatum satt", och påminnelserna ber henne "Sätt ett måldatum".
+
+**Resan:** R7 steg 13, 16 och 21, bilder R7-bilder/17b-projekt-oversikt-hel.png, 19-arbeten.png, 20a-rapport-ekonomi-tidslinje.png, 23d-paminnelser.png.
+
+**Rotorsak:**
+- Appen vet inte att något flyttats: `tasks` har bara `start_date/finish_date/due_date` (ingen baslinje), och
+  `log_task_activity` loggar bara status och tilldelning, inga datum (prod-funktionen, rad 20-26).
+- Brickan läser bara `projects.finish_goal_date` (`src/components/project/overview/PulseTiles.tsx:129-131`,
+  `useOverviewData.ts:153`), som är NULL; arbetena går 16 nov till 4 dec.
+- Påminnelserna har ingen rollgrind: `src/hooks/useProjectReminders.ts:78-100` och kontexten
+  `src/components/project/OverviewTab.tsx:307-323` (ingen isClient/canEdit), så kunden får firmans planeringsuppgifter.
+
+**Motbevisförsök:** (1) Finns en historiktabell för datum? Sökt activity_log-triggern: nej. (2) Visar Delningens rapport
+"försenat"? Nej, bara Mareks fritext. Det som ändrar mig: ett beslut att förseningar bara ska berättas i text.
+
+**Fix:** logga datumändringar i `log_task_activity` (gammalt/nytt) och visa "flyttad 7 dagar" på tidslinjen och i
+rapporten; brickan faller tillbaka på senaste `finish_date` bland arbetena ("Klart ungefär 4 dec"); påminnelserna bara
+för den som kan ändra projektet.
+
+---
+id: nattprov-firmans-text-till-kunden
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, kundvy, copy, roller]
+created: 2026-11-03
+---
+## Kunden får firmans systemtext: "Projekt låst", råa statusnycklar och "Ej tilldelad ändrade status"
+
+**Vad användaren märker:** "Projekt låst. Projektet är låst eftersom en offert har skickats till kunden … tills
+offerten accepteras, avvisas eller återställs till utkast." till kunden själv; Aktivitet "från awaiting_review till
+Avslutad" och "Ej tilldelad ändrade status".
+
+**Resan:** R7 steg 14, 17, 21, bilder R7-bilder/19-arbeten.png, 18a-aktivitet.png, 19a-aktivitet-alla.png, 23d-paminnelser.png.
+
+**Rotorsak:**
+- Låsbanderollen visas för alla: `src/components/project/TasksTab.tsx:1043` (och `PurchaseRequestsTab.tsx:1049`), utan
+  rollvillkor; texten i `ProjectLockBanner.tsx:20-29` är skriven till firman.
+- Aktivitetens statuskarta saknar `awaiting_review`/`completed`/`planned`: `src/components/project/feed/ActivityCard.tsx:42-53`
+  (då slås `statuses.awaiting_review` upp, som inte finns; `sv.json:2111` har `awaitingReview`).
+- Aktör utan profil (arbetarlänken) blir `common.unassigned` = "Ej tilldelad": `ActivityCard.tsx:84`.
+- Påminnelserna: se `nattprov-forseningen-syns-inte`.
+
+**Motbevisförsök:** (1) Är banderollen grindad i föräldern? Nej, TasksTab renderas för kunden med `tasksAccess = view`
+och banderollen står före allt. (2) Har ActivityCard en annan översättning för awaiting_review? Nej, kartan faller
+tillbaka på råvärdet. Det som ändrar mig: inget.
+
+**Fix:** kundtext för låset ("Offerten väntar på ditt svar", med länk) eller ingen banderoll för kund; komplettera
+statuskartan (gärna den gemensamma `statusKey` i CLAUDE.md, en karta); aktör utan profil = "Hantverkare (länk)" eller
+`author_display_name`.
+
+---
+id: nattprov-offertens-bottenrad-genomskinlig
+status: todo
+priority: P2
+tags: [nattprov-2026-11-03, bugfix, offert, faktura, visuellt, mobil]
+created: 2026-11-03
+---
+## Kundens knapprad och chatt på offerten är genomskinliga och ligger över summorna
+
+**Vad användaren märker:** Chatta/Avböj/Acceptera ligger ovanpå Delsumma och Moms; den öppna chatten visar offertraderna
+rakt igenom; på telefon hamnar Acceptera över VVS-raden.
+
+**Resan:** R7 steg 7, 10, 23, bilder R7-bilder/09b-offert-001.png, 11b-chatta-oppen.png, 24d-tel-offert.png, 24e-tel-offert-hel.png.
+
+**Rotorsak:** kundens sticky-rad sätter `background: var(--rf-surface)` (`src/pages/ViewQuoteV2.tsx:1076-1081`) men
+ligger utanför `.rf-paper`; `--rf-surface` definieras bara inom `.rf-paper` (`src/index.css:21-28`, enda definitionen).
+Bakgrunden blir alltså ingen. Samma mönster i `src/pages/ViewInvoiceV2.tsx:741-743`. Ägarens chatt (`ViewQuoteV2.tsx:1054`)
+ligger inom `.rf-paper` och är därför hel.
+
+**Motbevisförsök:** finns `--rf-surface` på `:root` någon annanstans? grep i src och public: nej. Playwright-artefakt?
+Nej, R7:s bilder visar raderna genom panelen på både dator och telefon. Det som ändrar mig: en global token jag missat.
+
+**Fix:** `rf-paper` på sticky-raden (eller fallback `var(--rf-surface, #FFFFFC)`), och `pb` på dokumentet lika hög som
+raden så Delsumma/Moms inte hamnar under den. Sidledsscrollen på telefon (SUMMA utanför) är ett eget fel i tabellen,
+inte granskat.
+
+---
+id: nattprov-offertchatten-tappar-sammanhang
+status: todo
+priority: P3
+tags: [nattprov-2026-11-03, offert, chatt, kundvy]
+created: 2026-11-03
+---
+## En fråga från offerten hamnar som "Allmänt", Enter skickar inte och en oskickad fråga försvinner
+
+**Vad användaren märker:** Annas fråga om fakturan, skriven i offertens chatt, står i projektets flöde som ett allmänt
+meddelande; Enter gav en ny rad och texten var borta efter omladdning.
+
+**Resan:** R7 steg 10 och 13, bilder R7-bilder/12a-fraga-skriven.png, 12b-fraga-skickad.png, 13-fraga-skickad.png, 17b-projekt-oversikt-hel.png.
+
+**Rotorsak:**
+- Lagringen är rätt: `comments` 062ff327… har `entity_type = 'quote'`, `entity_id` = OFF-2026-001, `visible_to_client = true`.
+- Flödet tappar det: projektkommentarerna hämtas utan `entity_type/entity_id` (`src/components/project/feed/utils.ts:77-83`),
+  så `getContextType` (`:95-100`) ger "project". Samma fråga som G3:s tillägg om arbetskommentarerna (dubbletter).
+- Enter = radbrytning, Cmd/Ctrl+Enter skickar (`src/components/comments/CommentsSection.tsx:786-790`); inget säger det.
+  Inget utkast sparas.
+- Fakturan har ingen frågeväg för att den är utkast (`ViewInvoiceV2.tsx:420`); på en skickad faktura finns den.
+
+**Motbevisförsök:** sparades frågan på projektet? Nej, på offerten (SELECT). Enter medvetet? Ja i koden, men ingen hint
+i chattläge. Det som ändrar mig: inget.
+
+**Fix:** välj `entity_type, entity_id` i projektfrågan och märk "Offert OFF-2026-001"; i chattläge Enter skickar,
+Shift+Enter radbryter; spara utkastet per entitet i sessionStorage.
