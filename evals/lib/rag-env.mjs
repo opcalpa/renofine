@@ -23,13 +23,14 @@ export function loadEnvLocal() {
   }
 }
 
-export async function signIn() {
+/** role 'pro' owns the eval projects; 'user' (the Home account) plays the other person in the RLS check. */
+export async function signIn(role = 'pro') {
   loadEnvLocal();
   const url = process.env.VITE_SUPABASE_URL;
   const anon = process.env.VITE_SUPABASE_ANON_KEY;
-  const email = process.env.E2E_PRO_EMAIL;
-  const password = process.env.E2E_PRO_PASSWORD;
-  if (!url || !anon || !email || !password) throw new Error('VITE_SUPABASE_URL/ANON_KEY and E2E_PRO_EMAIL/PASSWORD must be set in .env.local');
+  const email = role === 'pro' ? process.env.E2E_PRO_EMAIL : process.env.E2E_USER_EMAIL;
+  const password = role === 'pro' ? process.env.E2E_PRO_PASSWORD : process.env.E2E_USER_PASSWORD;
+  if (!url || !anon || !email || !password) throw new Error(`VITE_SUPABASE_URL/ANON_KEY and the ${role} e2e credentials must be set in .env.local`);
   const sb = createClient(url, anon, { auth: { persistSession: false } });
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if (error) throw new Error(`sign-in failed: ${error.message}`);
@@ -67,6 +68,23 @@ export async function indexDocument(sb, projectId, filePath, force = false) {
     throw new Error(`index-document ${filePath}: ${error.message} ${detail}`);
   }
   return data;
+}
+
+export function anonClient() {
+  loadEnvLocal();
+  return createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+}
+
+/** The same embedding index-document stores, for querying search_document_chunks directly. */
+export async function embedQuery(text) {
+  loadEnvLocal();
+  const res = await fetch('https://api.openai.com/v1/embeddings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+    body: JSON.stringify({ model: 'text-embedding-3-small', input: text }),
+  });
+  if (!res.ok) throw new Error(`embeddings ${res.status}: ${await res.text()}`);
+  return `[${(await res.json()).data[0].embedding.join(',')}]`;
 }
 
 export const CORPUS_DIR = path.join(root, 'evals/corpus/rag');
