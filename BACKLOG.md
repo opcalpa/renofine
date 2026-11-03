@@ -388,6 +388,8 @@ Finns redan att bygga på: `extract-document-text`, `global_search(q)`, evals-ha
 
 **Carl 3 nov: bygg nu.** Parkeringen hävd, status todo, P1. Löser krocken i `ai-konsult-sparet-2026-11-01` steg 1. Arkitektur och eval-design först på omdömesmodellen, bygget sedan på arbetshästen. **Arkitekturen skriven 3 nov:** `docs/rag-projektdokument-2026-11.md` (datamodell, indexering med etag-svep, hybridsök RRF, RLS per bit, ask-documents med verifierade citat, eval med recall@8 och faithfulness skilda, veckoplan dag 1–5, tre frågor till Carl). Avgränsning: dokument, inte arbeten/mängder (de frågas via schemat).
 
+**Dag 1 klar 3 nov (arbetshästen):** migration `20261103180000_project_document_index.sql` körd (pgvector, `indexed_documents`, `document_chunks`, RLS = `user_can_view_project_files`, ingen skrivpolicy), `index-document` deployad (unpdf per sida, bild via gpt-4o-mini, chunkern `_shared/chunkPages.ts` med 6 unit-tester, embeddings text-embedding-3-small, ersätter bitar vid ny etag, raderar bara det som verkligen är borta ur storage), svepet `useDocumentIndex` i Filer (ägare och den som får ladda upp, aldrig demot). Bevisat: e2e-kontots projekt med 19 bilder indexerat, tredje öppningen skickar 0 anrop; fixturkorpus påbörjad (`evals/fixtures/make-rag-corpus.mjs`, `evals/rag-seed.mjs` → projektet "RAG-eval A"). **Avvikelse från planen:** raden "19 av 23 filer går att fråga" kommer dag 3 tillsammans med frågefältet; en rad om att fråga utan fält att fråga i vore en död knapp. Kvar: dag 2 sökningen + RLS-test fem roller + latens.
+
 ---
 id: produktionskansla-prioritering-2026-10-30
 status: doing

@@ -170,6 +170,7 @@ export function useFilesData(
               uploaded_at: item.created_at || new Date().toISOString(),
               uploaded_by: "",
               folder: path.replace(basePath, "").replace(/^\//, "") || "/",
+              etag: (item.metadata?.eTag as string | undefined) ?? item.updated_at ?? undefined,
             });
           } else if (!item.name.includes(".")) {
             subfolders.push(fullPath);

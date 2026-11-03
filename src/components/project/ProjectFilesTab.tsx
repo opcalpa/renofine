@@ -98,6 +98,7 @@ import { FilesTiles } from "./files/FilesTiles";
 import { FilePreviewDialog } from "./files/FilePreviewDialog";
 import { ColumnToggle } from "@/components/shared/ColumnToggle";
 import { getFileUrl, getFileUrls } from '@/lib/fileUrl';
+import { useDocumentIndex } from "./files/hooks/useDocumentIndex";
 
 interface ProjectFilesTabProps {
   projectId: string;
@@ -150,6 +151,9 @@ const ProjectFilesTab = ({ projectId, projectName, filesAccess = "view", onNavig
     loading, loadingFlat,
     fetchFolders, fetchFileLinks, setFileLinks, refreshAll,
   } = useFilesData(projectId, currentFolder);
+
+  // "Fråga dina projektdokument": keeps the search index in step with storage.
+  useDocumentIndex(projectId, allProjectFiles, { enabled: !isDemo && canUpload, loading: loadingFlat });
 
   // ---- View hook (sort, filter, columns, categories) ----
   const {

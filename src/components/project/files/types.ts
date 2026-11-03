@@ -13,6 +13,8 @@ export interface ProjectFile {
   uploader_name?: string;
   folder?: string;
   thumbnail_url?: string;
+  /** Storage's version stamp; changes when the file is replaced. Drives the document index sweep. */
+  etag?: string;
 }
 
 export interface ProjectFolder {
