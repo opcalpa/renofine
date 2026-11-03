@@ -49,6 +49,8 @@ interface ProjectChatSectionProps {
   userType?: string | null;
   onNavigateToEntity?: (comment: FeedComment) => void;
   onNavigateToFiles?: () => void;
+  /** The owner previews the customer's view: filter as RLS does for the customer, and nothing to write. */
+  previewAsClient?: boolean;
 }
 
 const ITEMS_LIMIT = 7;
@@ -181,8 +183,8 @@ async function fetchProjectPhotos(projectId: string): Promise<PhotoFeedItem[]> {
 // Component
 // ---------------------------------------------------------------------------
 
-export function ProjectChatSection({ projectId, userType, onNavigateToEntity, onNavigateToFiles }: ProjectChatSectionProps) {
-  const isClient = userType === "homeowner";
+export function ProjectChatSection({ projectId, userType, onNavigateToEntity, onNavigateToFiles, previewAsClient = false }: ProjectChatSectionProps) {
+  const isClient = previewAsClient || userType === "homeowner";
   const { t, i18n } = useTranslation();
   const { toast } = useToast();
   const lightbox = useLightbox();
@@ -482,8 +484,11 @@ export function ProjectChatSection({ projectId, userType, onNavigateToEntity, on
   // --- Build feed ---
 
   // Clients see project-level + task comments (not material/drawing comments which are internal)
+  // The preview also drops what RLS keeps from the customer (nattprovet 3 nov: the owner saw the workers' chat
+  // under "exactly what they see").
   const visibleComments = isClient
-    ? comments.filter((c) => (!!c.project_id || !!c.task_id) && !c.material_id && !c.drawing_object_id)
+    ? comments.filter((c) => (!!c.project_id || !!c.task_id) && !c.material_id && !c.drawing_object_id
+        && (!previewAsClient || c.visible_to_client !== false))
     : comments;
   // Renaida receipt rows (renaida_*) are the user's own assistant actions — always client-safe
   const visibleActivities = isClient
@@ -835,7 +840,7 @@ export function ProjectChatSection({ projectId, userType, onNavigateToEntity, on
           </div>
 
           {/* Sticky footer: chat input */}
-          {currentProfileId && (
+          {currentProfileId && !previewAsClient && (
             <div ref={chatInputRef} className="shrink-0 border-t bg-background px-3 py-2 space-y-2">
               {/* Reply preview */}
               {replyingTo && (

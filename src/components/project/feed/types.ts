@@ -16,6 +16,8 @@ export interface FeedComment {
   entity_type?: string | null;
   drawing_object_id?: string | null;
   project_id?: string | null;
+  /** False = the firm's own (workers, internal notes); the customer never gets it (RLS). */
+  visible_to_client?: boolean | null;
   // Joined context names
   task?: { title: string } | null;
   material?: { name: string } | null;

@@ -20550,7 +20550,7 @@ kunden öppnar → satt. Befintliga felaktiga `viewed_at` i prod är inte nollst
 
 ---
 id: nattprov-kundvyns-forhandsvy-ar-inte-kundens
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, kundvy, delning, fortroende]
 created: 2026-11-03
@@ -20580,6 +20580,8 @@ false; kolumnens default `true`), så "Kör kakel när det torkat", skriven till
 **Fix:** låt förhandsvisningen filtrera som RLS gör (`visible_to_client`, kundens rättigheter) eller hämta via en
 "visa som kund"-RPC, och märk rader som kunden inte ser i ägarens egna flöde.
 
+
+**KLART 3 nov (jobb 2):** förhandsvisningen i Delning filtrerar som RLS gör för kunden (`visible_to_client`, `previewAsClient` i ProjectChatSection) och har ingen skrivruta. e2e `sharing-preview-is-the-customers` röd utan rättelsen (Piotrs "Zdjęcie testowe" syntes), grön med. **Kvar:** sidofyndet (ägarens kommentar på ett arbete är kundsynlig som standard) och märkning av interna rader i ägarens eget flöde.
 ---
 id: nattprov-kundvyns-arbeten-400
 status: done
@@ -20800,7 +20802,7 @@ att felraden är rå. Det som ändrar mig: inget.
 
 ---
 id: nattprov-kunden-far-firmans-arbetsdialog
-status: todo
+status: done
 priority: P1
 tags: [nattprov-2026-11-03, sakerhet, kundvy, rls, bugfix]
 created: 2026-11-03
@@ -20858,6 +20860,8 @@ hemägaren ser aldrig Kostnad eller Påslag. I prod har 2 arbeten i kunddelade p
 hemägaren själv leder är talet hennes egen uppskattning, där ska det synas. Fix: flytta båda kolumnerna (och
 `material_items`, där `markup_percent` per rad bor) till `task_costs` tillsammans med `internal_notes`.
 
+
+**KLART 3 nov (jobb 2, ecb53afb):** `internal_notes`, `material_estimate` och `material_items` flyttade till `task_costs` (migration `20261103160000_task_material_cost_and_notes_boundary.sql`, i prod; `material_markup_percent` låg redan där sedan 25 aug). Läsarna går via `TASK_COSTS_EMBED`, skrivarna via `saveTaskCosts`; en övergångstrigger flyttar det gamla flikar skriver på tasks. Bevisat mot prod: Marek läser båda, Anna får null även via embed, global_search ger henne 0 träffar på anteckningen. TaskEditDialog är läsläge för kund och tasks≠edit (fält låsta, ingen papperskorg/Uppdatera/checklist-knappar, Ekonomi utan Beställt/Betalt/Leverantör, ÄTA-svaret kvar); Spara/Ta bort med 0 rader säger "Du kan inte ändra det här arbetet." e2e `client-reads-task`. **Kvar:** nästa migration tar bort de tre kolumnerna från tasks (och triggern) när CF-bundlen med bryggan är ute; `materials.price_total`/`markup_percent` för kund är inte prövat.
 ---
 id: nattprov-kunden-kan-skriva-offerter
 status: done

@@ -14,7 +14,7 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
   const { data: taskComments } = await supabase
     .from("comments")
     .select(`
-      id, content, created_at, created_by_user_id, images, task_id,
+      id, content, created_at, created_by_user_id, images, visible_to_client, task_id,
       creator:profiles(name, email, avatar_url),
       task:tasks!inner(title, project_id)
     `)
@@ -28,7 +28,7 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
   const { data: materialComments } = await supabase
     .from("comments")
     .select(`
-      id, content, created_at, created_by_user_id, images, material_id,
+      id, content, created_at, created_by_user_id, images, visible_to_client, material_id,
       creator:profiles(name, email, avatar_url),
       material:materials!inner(name, project_id)
     `)
@@ -43,7 +43,7 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
   const { data: drawingComments } = await supabase
     .from("comments")
     .select(`
-      id, content, created_at, created_by_user_id, images, drawing_object_id,
+      id, content, created_at, created_by_user_id, images, visible_to_client, drawing_object_id,
       creator:profiles(name, email, avatar_url)
     `)
     .not("drawing_object_id", "is", null)
@@ -77,7 +77,7 @@ export async function fetchAllProjectComments(projectId: string): Promise<FeedCo
   const { data: projectComments } = await supabase
     .from("comments")
     .select(`
-      id, content, created_at, created_by_user_id, images, project_id,
+      id, content, created_at, created_by_user_id, images, visible_to_client, project_id,
       creator:profiles(name, email, avatar_url)
     `)
     .eq("project_id", projectId)

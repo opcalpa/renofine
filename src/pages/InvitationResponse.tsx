@@ -296,14 +296,15 @@ const InvitationResponse = () => {
 
       if (updateError) throw updateError;
 
-      // Flag profile onboarding — skip WelcomeModal
+      // Skip the welcome. The type is only set when empty, as homeowner: the database allows homeowner and contractor,
+      // so "invited_client" failed the whole update and every invited customer got the welcome (nattprovet 3 nov),
+      // and a homeowner with projects of her own keeps the type she chose.
+      await supabase.from("profiles").update({ onboarding_welcome_completed: true }).eq("id", profile.id);
       await supabase
         .from("profiles")
-        .update({
-          onboarding_welcome_completed: true,
-          onboarding_user_type: isCoOwner ? "homeowner" : (isPlanningContributor ? "homeowner" : "invited_client"),
-        })
-        .eq("id", profile.id);
+        .update({ onboarding_user_type: "homeowner" })
+        .eq("id", profile.id)
+        .is("onboarding_user_type", null);
 
       // Co-owner: auto-add as ROT person if they have personnummer
       if (isCoOwner) {

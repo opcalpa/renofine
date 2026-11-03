@@ -163,6 +163,7 @@ export default function SharingTab({
           status={status}
           contractValue={contractValue}
           coverImageUrl={coverImageUrl}
+          preview
         />
       ) : selectedView === ANY_WORKER_KEY ? (
         <WorkerInstructionsView projectId={projectId} displayName="" />

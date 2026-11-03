@@ -29,6 +29,8 @@ interface CustomerViewTabProps {
   status?: string | null;
   contractValue?: number | null;
   coverImageUrl?: string | null;
+  /** Rendered in Delning for the owner: show what the customer gets, not what the owner may read. */
+  preview?: boolean;
 }
 
 type ScheduleView = "timeline" | "calendar";
@@ -45,6 +47,7 @@ export default function CustomerViewTab({
   status,
   contractValue,
   coverImageUrl,
+  preview = false,
 }: CustomerViewTabProps) {
   const { t } = useTranslation();
 
@@ -118,7 +121,7 @@ export default function CustomerViewTab({
 
       {/* 5. Messages */}
       <div id="project-chat">
-        <ProjectChatSection projectId={projectId} userType={userType} />
+        <ProjectChatSection projectId={projectId} userType={userType} previewAsClient={preview} />
       </div>
 
       {/* 6. Detailed timeline (collapsible) */}
