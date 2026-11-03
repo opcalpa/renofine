@@ -19683,7 +19683,7 @@ priority: P1
 tags: [nattprov-2026-11-03, index]
 created: 2026-11-03
 ---
-## Nattprovet 3 nov: kunden når aldrig fram (index över 44 kort i sju jobb)
+## Nattprovet 3 nov: kunden når aldrig fram (index över 46 kort i sju jobb)
 
 Åtta blinda resor gick projektet från start till delfaktura i den körande appen (firma, kund, två hantverkare på
 polska/ukrainska, hemägare som leder själv, hantverkare som får offertförfrågan). Fyra granskare försökte motbevisa
@@ -19699,11 +19699,12 @@ bjuds in stoppas av versaler i adressen, och kommer hon in skickas hon till ett 
    `nattprov-inbjudan-versaler-stoppar-accept` (lower() i alla insert-vägar OCH i två RLS-policyer),
    `nattprov-kunden-fastnar-pa-senaste-offerten`, `nattprov-kunden-ser-utkast`, `nattprov-pdf-gor-offerten-skickad`,
    `nattprov-agarens-visning-blir-kundens`, `nattprov-offertlank-aterv-andsgrand`, `nattprov-accept-ra-databasfel`,
-   `nattprov-inbjudningsmejl-engelska`. e2e: firma skickar offert → kund med versal i adressen accepterar → ser offerten.
+   `nattprov-inbjudningsmejl-engelska`, `nattprov-mejlen-en-gemensam-mall` (P3, kan vänta). e2e: firma skickar offert → kund med versal i adressen accepterar → ser offerten.
 2. **Kundens behörighet** (P1, säkerhet): `nattprov-kunden-kan-skriva-offerter` (härlett ur RLS; bevis kräver en
    provskrivning i rullad transaktion = Carls ok), `nattprov-kunden-far-firmans-arbetsdialog` (tasks.internal_notes
    läsbar; pengarna i task_costs är BEVISAT spärrade), `nattprov-kundvyns-forhandsvy-ar-inte-kundens`,
    `nattprov-kundvyns-arbeten-400` (kundvyns arbetslista tom för alla kunder sedan 7 maj).
+   `nattprov-mejl-utan-html-sakring` (fri text rakt in i mejl från hello@renofine.com = nätfiskeväg; liten fix).
 3. **Offertförfrågan och gästkontot** (P1): `nattprov-offertforfragan-ger-ingen-atkomst`, `nattprov-gastkonto-ar-halvt`,
    `nattprov-skickad-forfragan-syns-inte`.
 4. **Hantverkarens tråd** (P1/P2): `nattprov-hantverkarens-trad-saknas` (Mareks svar når aldrig Piotr),
@@ -20348,6 +20349,12 @@ funktion? Ämnesraden matchar rad 138 ordagrant. Det som ändrar mig: inget.
 
 **Fix:** en kundmall på avsändarens språk ("Marek Bygg har bjudit in dig till ditt projekt Lind, Katarina Bangata 21. Här
 följer du bygget och läser offerten.") utan rollnamn.
+
+**Tillägg 3 nov (inkorgen granskad, Gmail-trådarna 1a19e73c62f7bd3c och 1a19e8fb3056e09a):** Anna fick två identiska mejl,
+23:49 till `clientNov3` (gick inte att acceptera, se `nattprov-inbjudan-versaler-stoppar-accept`) och 00:19 till
+`clientnov3`, utan att något säger vilket som gäller. En ny inbjudan bör ersätta den gamla och säga det ("den här länken
+ersätter den förra"). Firmanamnet står bara i avsändaren ("Marek Bygg & Plattsättning AB via Renofine"), aldrig i texten;
+texten säger "Marek Lewandowski ... their renovation project", som om projektet vore Mareks och inte Annas.
 
 ---
 id: nattprov-klart-foto-utan-angra
@@ -21011,3 +21018,53 @@ i chattläge. Det som ändrar mig: inget.
 
 **Fix:** välj `entity_type, entity_id` i projektfrågan och märk "Offert OFF-2026-001"; i chattläge Enter skickar,
 Shift+Enter radbryter; spara utkastet per entitet i sessionStorage.
+
+---
+id: nattprov-mejl-utan-html-sakring
+status: todo
+priority: P1
+tags: [nattprov-2026-11-03, sakerhet, mejl, inbjudan]
+created: 2026-11-03
+---
+## Det användaren skriver hamnar ofiltrerat i mejlen från hello@renofine.com
+
+**Vad som kan hända:** vem som helst med ett konto kan döpa ett projekt eller skriva ett personligt meddelande med egen
+HTML (en länk "Logga in här", en bild, en falsk knapp) och få Renofine att skicka det från hello@renofine.com till valfri
+adress. Det är en färdig väg för nätfiske under vårt namn, och den skadar avsändarens rykte hos Gmail.
+
+**Hittat:** granskning av nattens mejl 3 nov (inte en av resorna). `supabase/functions/send-project-invitation/index.ts`
+lägger in `project.name`, `personalMessage` och `inviterName` rakt i HTML-strängen (rad 70-71 i rfq-mallen, samma i
+de tre andra mallarna). Ingen `escapeHtml` finns i funktionen, i `send-quote-email`, `send-invoice-email` eller i
+`_shared` (grep 3 nov). Avsändarnamnet i `from:` (rad 298) byggs också av fritt `company_name`/`name`.
+
+**Motbevisförsök:** (1) Säkrar Resend eller Gmail HTML åt oss? Nej, Resend skickar `html` som det är; Gmail tar bort
+skript men inte länkar, bilder eller formatering. (2) Är fälten redan begränsade vid inmatning? Inte vad jag hittade i
+grep; projektnamnet är fri text. (3) Kräver det ett konto? Ja, och konto kostar ingenting, så det är ingen grind. Inte
+provat skarpt (skulle kräva ett riktigt utskick med HTML i namnet till eget alias, Carls ok). Det som ändrar mig: en
+sanering före mallen som jag missat.
+
+**Fix:** en `escapeHtml()` i `supabase/functions/_shared/` och använd den på varje värde som kommer från en användare i alla
+sex mejlfunktioner (invitation, quote, invoice, intake, feedback, planner-reminder); ta bort `<>"` och radbrytningar ur
+avsändarnamnet. Ett enhetstest med `<a href=...>` i projektnamnet.
+
+---
+id: nattprov-mejlen-en-gemensam-mall
+status: todo
+priority: P3
+tags: [nattprov-2026-11-03, mejl, design, copy]
+created: 2026-11-03
+---
+## Varje utskick har sitt eget utseende och sin egen ton
+
+**Vad användaren märker:** offertförfrågan (vitt kort, rund nummerlista, grön knapp 8 px) och kundinbjudan (grå låda,
+punktlista med rollnamn, annan knapp) ser ut att komma från två olika tjänster. Ingen av dem har Renofines logga.
+Offertförfrågan, som är bäst skriven, säger i steg 4 "Hemägaren kan godkänna" till hantverkaren i stället för "Sofia".
+
+**Hittat:** granskning av nattens tre mejl 3 nov (Gmail-trådarna 1a19e62aa72c54f1, 1a19e73c62f7bd3c, 1a19e8fb3056e09a).
+Sex funktioner bygger egen HTML med egen `<style>` (invitation har fyra mallar i samma fil, dessutom quote, invoice,
+intake, feedback, planner-reminder). Lovorden i offertförfrågan (steg 1-3) håller inte förrän
+`nattprov-offertforfragan-ger-ingen-atkomst` är fixat.
+
+**Fix:** en layout i `_shared/emailLayout.ts` (logga, ett kort, en knapp, sidfot "Renofine, renovering enklare" och varför
+man fick mejlet) som alla mallar fyller med rubrik, text och knapp; den gör också HTML-säkringen ovan på ett ställe. Kör
+texterna genom copywriter-skillen. Använd namn, aldrig rollord ("Sofia", inte "Hemägaren").
