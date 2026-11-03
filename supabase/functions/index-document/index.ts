@@ -140,6 +140,37 @@ async function imageText(bytes: Uint8Array, mimeType: string, apiKey: string): P
   return data.choices?.[0]?.message?.content ?? '';
 }
 
+/**
+ * One sentence that says what the document IS, so a page of numbers can still be found by
+ * what a person would ask (docs/rag-projektdokument-2026-11.md, dag 4). Reads the first
+ * ~3 000 characters. Never personal identity numbers.
+ */
+async function describeDocument(pages: PageText[], fileName: string, folder: string, apiKey: string): Promise<string> {
+  const text = pages.map((p) => p.text).join('\n').slice(0, 3000);
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: 'gpt-4o-mini',
+      temperature: 0,
+      max_tokens: 120,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'Beskriv dokumentet i EN mening på svenska, högst 40 ord: vilken sorts dokument (faktura, offert, kvitto, avtal, beslut, intyg, manual …), ' +
+            'från vem, vad det gäller (vilket arbete eller vilka varor, vilket rum eller vilken del), och de vardagsord en hemägare skulle söka med ' +
+            '(till exempel elektriker, rörmokare, markis, köpeskilling). INGA belopp, datum, siffror, personnummer, kontonummer eller telefonnummer: raden säger vad dokumentet är, aldrig vad det står i det. Bara meningen.',
+        },
+        { role: 'user', content: `Filnamn: ${fileName}\nMapp: ${folder}\n\n${text}` },
+      ],
+    }),
+  });
+  if (!res.ok) return '';
+  const data = await res.json();
+  return String(data.choices?.[0]?.message?.content ?? '').replace(/\s+/g, ' ').trim().slice(0, 400);
+}
+
 async function embed(texts: string[], apiKey: string): Promise<number[][]> {
   const out: number[][] = [];
   for (let i = 0; i < texts.length; i += EMBED_BATCH) {
@@ -229,7 +260,9 @@ async function indexFile(sb: Admin, projectId: string, filePath: string, force: 
     }
 
     const chars = pages.reduce((n, p) => n + p.text.length, 0);
-    const chunks = chunkPages(pages, name, folderOf(filePath, projectId));
+    const folder = folderOf(filePath, projectId);
+    const documentLine = await describeDocument(pages, name, folder, apiKey);
+    const chunks = chunkPages(pages, name, folder, documentLine);
     if (chunks.length === 0) return unsupported('no_text', { pages: pages.length, chars });
 
     const vectors = await embed(chunks.map((c) => c.embedText), apiKey);
@@ -255,6 +288,7 @@ async function indexFile(sb: Admin, projectId: string, filePath: string, force: 
     const pageCount = isPdf ? Math.max(...pages.map((p) => p.page)) : 1;
     await setStatus(sb, row.id, {
       status: 'indexed',
+      summary: documentLine || null,
       pages: pageCount,
       chars,
       chunk_count: chunks.length,

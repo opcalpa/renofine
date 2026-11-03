@@ -57,3 +57,11 @@ test('the embedded text carries file, folder and page; the shown text does not',
 test('an empty page gives no piece', () => {
   assert.deepEqual(chunkPages([{ page: 1, text: '  \n\n ' }], 'a.pdf', '/'), []);
 });
+
+test('a document line goes in front of every embedded piece, never into the shown text', () => {
+  const chunks = chunkPages([{ page: 1, text: 'Art 211 Offertpris I etap 60 % 111 750,00' }, { page: 2, text: 'Moms 25 % 22 360,00 kr att betala.' }], 'Faktura3307.pdf', '/', 'Faktura från elfirma, etapp 1 av elarbetet.');
+  for (const c of chunks) {
+    assert.ok(c.embedText.startsWith('Faktura från elfirma, etapp 1 av elarbetet.\nFaktura3307.pdf'));
+    assert.ok(!c.content.includes('elfirma'));
+  }
+});

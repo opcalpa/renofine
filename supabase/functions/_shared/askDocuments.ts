@@ -8,6 +8,7 @@ export interface RetrievedChunk {
   document_id: string;
   file_path: string;
   file_name: string;
+  document_line?: string | null;
   page: number;
   content: string;
 }

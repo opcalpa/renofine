@@ -132,7 +132,14 @@ export function contextPrefix(fileName: string, folder: string, page: number): s
   return parts.join(' · ');
 }
 
-export function chunkPages(pages: PageText[], fileName: string, folder: string): Chunk[] {
+/**
+ * `documentLine` is one sentence describing the whole document (type, sender, what it is
+ * about, everyday words), written once at index time. It goes in front of every piece's
+ * embedded text, so a page that is only numbers still says it is "an electrician's invoice
+ * for stage one". Measured 2026-11-03 on Carl's own documents: invoices named
+ * "Faktura3307.pdf" ranked 22nd for "vad fakturerade elektrikern" without it.
+ */
+export function chunkPages(pages: PageText[], fileName: string, folder: string, documentLine = ''): Chunk[] {
   const chunks: Chunk[] = [];
   for (const { page, text } of pages) {
     const pieces = chunkPage(text);
@@ -142,7 +149,7 @@ export function chunkPages(pages: PageText[], fileName: string, folder: string):
         page,
         chunkIndex,
         content,
-        embedText: `${contextPrefix(fileName, folder, page)}\n\n${content}`,
+        embedText: `${documentLine ? `${documentLine}\n` : ''}${contextPrefix(fileName, folder, page)}\n\n${content}`,
       });
     });
   }
