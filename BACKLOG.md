@@ -386,7 +386,7 @@ Finns redan att bygga på: `extract-document-text`, `global_search(q)`, evals-ha
 
 **1 nov:** nytt skäl utöver produkten: steg 1 i `ai-konsult-sparet-2026-11-01` (Carls jobbspår). Status ändras bara på Carls beslut.
 
-**Carl 3 nov: bygg nu.** Parkeringen hävd, status todo, P1. Löser krocken i `ai-konsult-sparet-2026-11-01` steg 1. Arkitektur och eval-design först på omdömesmodellen, bygget sedan på arbetshästen.
+**Carl 3 nov: bygg nu.** Parkeringen hävd, status todo, P1. Löser krocken i `ai-konsult-sparet-2026-11-01` steg 1. Arkitektur och eval-design först på omdömesmodellen, bygget sedan på arbetshästen. **Arkitekturen skriven 3 nov:** `docs/rag-projektdokument-2026-11.md` (datamodell, indexering med etag-svep, hybridsök RRF, RLS per bit, ask-documents med verifierade citat, eval med recall@8 och faithfulness skilda, veckoplan dag 1–5, tre frågor till Carl). Avgränsning: dokument, inte arbeten/mängder (de frågas via schemat).
 
 ---
 id: produktionskansla-prioritering-2026-10-30
