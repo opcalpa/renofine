@@ -182,18 +182,20 @@
   },
   "landingV3": {
     "hero": {
-      "h1": "Die ganze Renovierung auf einem Blatt.",
-      "body": "Zeichne dein Zuhause oder lade den Grundriss aus dem Inserat hoch. Räume, Arbeiten, Budget und Angebot mit Steuerabzug ergeben sich von selbst.",
-      "bodyMobile": "Fotografiere den Grundriss aus dem Inserat oder lade ihn hoch. Räume, Arbeiten, Budget und Angebot mit Steuerabzug ergeben sich von selbst.",
-      "cta": "Mit deinem Zuhause ausprobieren",
-      "openDemo": "Das Beispiel in der App öffnen",
+      "h1": "Zeichne die Wohnung auf. Der Rest wird berechnet.",
+      "h1Mobile": "Lade den Grundriss hoch. Der Rest wird berechnet.",
+      "body": "Zeichne die Wohnung mit echten Maßen auf oder lade den Grundriss vom Makler oder Architekten hoch. Die Räume ergeben die Mengen, die Mengen das Budget, und das Budget wird zum Angebot mit Steuerabzug.",
+      "bodyMobile": "Fotografiere den Grundriss vom Makler oder Architekten oder lade die Datei hoch. Die Räume ergeben die Mengen, die Mengen das Budget, und das Budget wird zum Angebot mit Steuerabzug.",
+      "cta": "Wohnung aufzeichnen",
+      "ctaMobile": "Grundriss hochladen",
+      "openDemo": "Beispielprojekt öffnen",
       "fine": "Kein Konto zum Start. Kostenlos, solange wir bauen."
     },
     "stage": {
-      "title": "Das Beispiel Vasastan 3:a in Renofine: Zeichnung, Räume, Budget, Einkäufe und Kundenansicht",
-      "caption": "Das ist die App, kein Bild. Klicke auf einen Raum oder wechsle zu Wand und 3D.",
-      "captionMobile": "Die Zeichnung im Beispiel. Tippe, um sie in der App zu öffnen.",
-      "imageAlt": "Grundriss von Vasastan 3:a mit Küche, Bad, Flur, Wohnzimmer und Schlafzimmer"
+      "title": "Das Beispielprojekt Vasastan 3:a in Renofine: Grundriss, Räume, Budget, Einkäufe und Kundenansicht",
+      "caption": "Das ist die App, kein Bild. Klicke auf einen Raum oder wechsle zu Wandansicht und 3D.",
+      "captionMobile": "Der Grundriss im Beispielprojekt. Tippe, um ihn in der App zu öffnen.",
+      "imageAlt": "Grundriss von Vasastan 3:a: Küche, Bad, Flur, Wohnzimmer und Schlafzimmer"
     }
   },
   "landingStage": {

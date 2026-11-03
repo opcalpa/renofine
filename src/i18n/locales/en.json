@@ -657,25 +657,25 @@
     },
     "features": {
       "pill": "Features",
-      "h2": "From \"describe the job\" to final inspection.",
-      "sub": "Renaida does the grunt work. You decide.",
+      "h2": "From floor plan to final inspection.",
+      "sub": "Drawing, budget, quote and schedule that hang together.",
       "plannerKicker": "Drawing · wall view · 3D",
       "plannerTitle": "Draw the room, see every wall, walk around it in 3D",
       "plannerDesc": "Draw the floor plan with real measurements or drop in the architect's PDF. The wall view shows where cabinets, tiles and sockets go, and 3D shows the room as it will be. You start without an account: the drawing is kept in this browser until you want a link to it by email.",
       "plannerAlt": "floor plan",
       "plannerCta": "Start drawing, no account",
       "renaidaKicker": "Renaida · AI",
-      "renaidaTitle": "Describe the job, get a finished project",
-      "renaidaDesc": "Tell her in words, voice or a photo what needs doing. Renaida sketches rooms, tasks and a budget you can adjust, in minutes instead of an evening in Excel.",
+      "renaidaTitle": "Write what is to be done and get a project draft",
+      "renaidaDesc": "Write or photograph what is to be done. Renaida sets up rooms, jobs and a first budget that you adjust.",
       "receiptKicker": "Receipts & budget",
-      "receiptTitle": "Snap the receipt, she books it",
-      "receiptDesc": "Take a photo of the receipt or invoice. Renaida reads it, matches it against your planned materials and puts it in the budget.",
+      "receiptTitle": "Photograph the receipt. It lands on the right line of the budget.",
+      "receiptDesc": "Take a photo of the receipt or invoice. The amount is set against the planned material and shows in the budget.",
       "quoteKicker": "Quote & contract",
-      "quoteTitle": "A quote with the tax deduction, ready to send",
-      "quoteDesc": "Add lines, see the quote as a PDF while you write and send it to the client. The deduction is worked out for you.",
+      "quoteTitle": "Quote with the tax deduction, ready to send",
+      "quoteDesc": "Add lines, see the quote as a PDF while you write and send it to the client. The deduction follows the tax agency rules.",
       "timelineKicker": "Timeline",
-      "timelineTitle": "A schedule that actually keeps up",
-      "timelineDesc": "Drag tasks along the timeline. Move one and the tasks that depend on it follow.",
+      "timelineTitle": "A schedule where the jobs hang together",
+      "timelineDesc": "Move a job in the schedule and the ones that depend on it follow.",
       "plannerMobile": "Draw on your computer, review the drawing on your phone.",
       "renaidaCta": "See the project in the example",
       "receiptCta": "See the budget in the example",
@@ -688,7 +688,7 @@
       "body": "Invite the client and they follow the build without calling you.",
       "b1Title": "The client sees how far along you are",
       "b1Desc": "Every finished task shows up right away",
-      "b2Title": "The deduction balance works itself out",
+      "b2Title": "The deduction balance stays current",
       "b2Desc": "How much of the yearly 50,000 SEK is left",
       "b3Title": "Approve purchases with one tap",
       "b3Desc": "Instead of long email threads",
@@ -725,7 +725,7 @@
       "q6": "What is Renaida? Do I need to know AI?",
       "a6": "No. Renaida is a built-in assistant you talk to in plain language. You describe the job or snap a receipt, she suggests and you confirm. She is there throughout the app and replies in your language.",
       "q1": "How long does it take to get started?",
-      "a1": "A minute. Describe the job or drop in a quote PDF and the project is there. If you want to go through it together, book 15 minutes at the bottom of the page.",
+      "a1": "A few minutes. Draw up the home or add the floor plan, and the project is there with its rooms. To go through it together, book 15 minutes at the bottom of the page.",
       "q2": "Does Renofine handle the tax deduction correctly?",
       "a2": "Yes. We follow the Swedish Tax Agency's rules for ROT work: 30% of the labor cost, max 50,000 SEK per person/year. The balance updates in real-time against approved work.",
       "q3": "Can my clients also use the app?",
@@ -737,7 +737,7 @@
     },
     "finalCta": {
       "h2": "Try it on your next project.",
-      "body": "Free while we build, no account needed to start. Describe the job and the project is there in a minute.",
+      "body": "Free of charge while we build, no account to start. Draw up the home or add the floor plan, and the project is there.",
       "bodyMobile": "Free while we build. No account needed to start.",
       "demo": "Book a 15 min demo",
       "ctaMobile": "Get started"
@@ -761,45 +761,24 @@
       "terms": "Terms",
       "privacy": "Privacy",
       "security": "Security"
-    },
-    "starter": {
-      "title": "What are you renovating?",
-      "placeholder": "E.g. repaint the living room and lay a new floor",
-      "submit": "Show my plan",
-      "micro": "Plan, cost range and tax deduction in under a minute. No account.",
-      "preset": {
-        "kitchen": "The kitchen",
-        "bathroom": "The bathroom",
-        "painting": "Repaint",
-        "flooring": "New floor",
-        "electrical": "Electrical",
-        "whole": "The whole home"
-      },
-      "sentence": {
-        "kitchen": "I am renovating the kitchen: new cabinets, worktop, tiling and electrical.",
-        "bathroom": "I am renovating the bathroom: demolition, waterproofing, tiling, plumbing and electrical.",
-        "painting": "I am repainting the living room: the bedroom and the hallway.",
-        "flooring": "I am laying a new floor in the living room: the bedroom and the hallway.",
-        "electrical": "I am rewiring the whole apartment and replacing the fuse box.",
-        "whole": "I am fully renovating the apartment: kitchen, bathroom, living room, bedroom and hallway."
-      },
-      "placeholderShort": "E.g. repaint the kitchen"
     }
   },
   "landingV3": {
     "hero": {
-      "h1": "Your whole renovation on one sheet.",
-      "body": "Draw your home, or drop in the floor plan from the listing. Rooms, jobs, budget and a quote with the tax deduction follow on their own.",
-      "bodyMobile": "Snap or drop in the floor plan from the listing. Rooms, jobs, budget and a quote with the tax deduction follow on their own.",
-      "cta": "Try it with your home",
-      "openDemo": "Open the example in the app",
+      "h1": "Draw up the home. The rest is worked out.",
+      "h1Mobile": "Add the floor plan. The rest is worked out.",
+      "body": "Draw up the home to real dimensions, or bring in the floor plan from the agent or the architect. The rooms give the quantities, the quantities give the budget, and the budget becomes a quote with the tax deduction.",
+      "bodyMobile": "Photograph the floor plan from the agent or the architect, or add the file. The rooms give the quantities, the quantities give the budget, and the budget becomes a quote with the tax deduction.",
+      "cta": "Draw up the home",
+      "ctaMobile": "Add the floor plan",
+      "openDemo": "Open the example project",
       "fine": "No account to start. Free of charge while we build."
     },
     "stage": {
-      "title": "The example Vasastan 3:a in Renofine: the drawing, the rooms, the budget, the purchases and the client view",
-      "caption": "This is the app, not a picture. Click a room, or switch to Wall and 3D.",
-      "captionMobile": "The drawing in the example. Tap to open it in the app.",
-      "imageAlt": "The floor plan of Vasastan 3:a with kitchen, bathroom, hall, living room and bedroom"
+      "title": "The example project Vasastan 3:a in Renofine: floor plan, rooms, budget, purchases and client view",
+      "caption": "This is the app, not a picture. Click a room, or switch to wall view and 3D.",
+      "captionMobile": "The floor plan in the example project. Tap to open it in the app.",
+      "imageAlt": "Floor plan of Vasastan 3:a: kitchen, bathroom, hall, living room and bedroom"
     }
   },
   "landingStage": {
@@ -7547,11 +7526,6 @@
         "title": "Files",
         "body": "All project documents are collected here — quotes, invoices, drawings, photos, and more.\n\nEverything organized and accessible in one place.",
         "tip": ""
-      },
-      "ownSheet": {
-        "title": "Your own sheet",
-        "body": "This sheet is yours. Draw your first room with the room tool: click Room in the bar on the left and drag the room out, or type its width and depth.\n\nThe drawing is kept in this browser. Press Save my drawing to get a link by e-mail.",
-        "tip": "Tip: type the measures while you drag, for example 2400, Tab, 1800 and Enter, and the inside of the room is exactly that size."
       }
     },
     "contractor": {
@@ -7594,11 +7568,6 @@
         "title": "Team Management",
         "body": "Invite subcontractors, clients, and team members to your project.\n\nControl exactly what each person can see and do with granular permissions.",
         "tip": "Tip: Use the role presets to quickly set appropriate access levels for clients vs. team members."
-      },
-      "ownSheet": {
-        "title": "Your own sheet",
-        "body": "This sheet is yours. Draw your first room with the room tool: click Room in the bar on the left and drag the room out, or type its width and depth.\n\nThe drawing is kept in this browser. Press Save my drawing to get a link by e-mail.",
-        "tip": "Tip: type the measures while you drag, for example 2400, Tab, 1800 and Enter, and the inside of the room is exactly that size."
       }
     },
     "phone": {
@@ -7606,11 +7575,6 @@
         "title": "The drawing",
         "body": "The whole plan with rooms, measurements and doors.\n\nTap a room or a door to see its details: area, floor and quantities.",
         "tip": "On a phone you look at the drawing. You change it on a computer."
-      },
-      "ownSheet": {
-        "title": "Your drawing",
-        "body": "Here you look at your drawing: tap a room to see its area and quantities.",
-        "tip": "On a phone you look at the drawing. You draw on a computer."
       }
     }
   },

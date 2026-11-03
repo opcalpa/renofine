@@ -182,18 +182,20 @@
   },
   "landingV3": {
     "hero": {
-      "h1": "Toda la reforma en una hoja.",
-      "body": "Dibuja tu casa o sube el plano del anuncio. Estancias, trabajos, presupuesto y oferta con deducción fiscal salen solos.",
-      "bodyMobile": "Haz una foto o sube el plano del anuncio. Estancias, trabajos, presupuesto y oferta con deducción fiscal salen solos.",
-      "cta": "Pruébalo con tu casa",
-      "openDemo": "Abrir el ejemplo en la app",
+      "h1": "Dibuja la vivienda. El resto se calcula.",
+      "h1Mobile": "Sube el plano. El resto se calcula.",
+      "body": "Dibuja la vivienda con medidas reales o sube el plano del agente o del arquitecto. Las estancias dan las cantidades, las cantidades dan el presupuesto y el presupuesto se convierte en una oferta con deducción fiscal.",
+      "bodyMobile": "Fotografía el plano del agente o del arquitecto, o sube el archivo. Las estancias dan las cantidades, las cantidades dan el presupuesto y el presupuesto se convierte en una oferta con deducción fiscal.",
+      "cta": "Dibujar la vivienda",
+      "ctaMobile": "Subir el plano",
+      "openDemo": "Abrir el proyecto de ejemplo",
       "fine": "Sin cuenta para empezar. Sin coste mientras construimos."
     },
     "stage": {
-      "title": "El ejemplo Vasastan 3:a en Renofine: el plano, las estancias, el presupuesto, las compras y la vista del cliente",
-      "caption": "Esto es la app, no una imagen. Haz clic en una estancia o cambia a Pared y 3D.",
-      "captionMobile": "El plano del ejemplo. Toca para abrirlo en la app.",
-      "imageAlt": "El plano de Vasastan 3:a con cocina, baño, entrada, salón y dormitorio"
+      "title": "El proyecto de ejemplo Vasastan 3:a en Renofine: plano, estancias, presupuesto, compras y vista del cliente",
+      "caption": "Esto es la app, no una imagen. Haz clic en una estancia o cambia a vista de pared y 3D.",
+      "captionMobile": "El plano del proyecto de ejemplo. Toca para abrirlo en la app.",
+      "imageAlt": "Plano de Vasastan 3:a: cocina, baño, entrada, salón y dormitorio"
     }
   },
   "landingStage": {

@@ -182,18 +182,20 @@
   },
   "landingV3": {
     "hero": {
-      "h1": "Toute la rénovation sur une feuille.",
-      "body": "Dessinez votre logement, ou déposez le plan de l'annonce. Pièces, travaux, budget et devis avec déduction fiscale suivent d'eux-mêmes.",
-      "bodyMobile": "Photographiez ou déposez le plan de l'annonce. Pièces, travaux, budget et devis avec déduction fiscale suivent d'eux-mêmes.",
-      "cta": "Essayer avec votre logement",
-      "openDemo": "Ouvrir l'exemple dans l'app",
+      "h1": "Dessinez le logement. Le reste se calcule.",
+      "h1Mobile": "Ajoutez le plan. Le reste se calcule.",
+      "body": "Dessinez le logement aux cotes réelles, ou importez le plan de l'agent ou de l'architecte. Les pièces donnent les quantités, les quantités donnent le budget, et le budget devient un devis avec déduction fiscale.",
+      "bodyMobile": "Photographiez le plan de l'agent ou de l'architecte, ou ajoutez le fichier. Les pièces donnent les quantités, les quantités donnent le budget, et le budget devient un devis avec déduction fiscale.",
+      "cta": "Dessiner le logement",
+      "ctaMobile": "Ajouter le plan",
+      "openDemo": "Ouvrir le projet exemple",
       "fine": "Sans compte pour commencer. Sans frais tant que nous construisons."
     },
     "stage": {
-      "title": "L'exemple Vasastan 3:a dans Renofine : le plan, les pièces, le budget, les achats et la vue client",
-      "caption": "Ceci est l'app, pas une image. Cliquez sur une pièce, ou passez à Mur et 3D.",
-      "captionMobile": "Le plan de l'exemple. Touchez pour l'ouvrir dans l'app.",
-      "imageAlt": "Le plan de Vasastan 3:a avec cuisine, salle de bain, entrée, séjour et chambre"
+      "title": "Le projet exemple Vasastan 3:a dans Renofine : plan, pièces, budget, achats et vue client",
+      "caption": "Ceci est l'app, pas une image. Cliquez sur une pièce, ou passez en vue mur et 3D.",
+      "captionMobile": "Le plan du projet exemple. Touchez pour l'ouvrir dans l'app.",
+      "imageAlt": "Plan de Vasastan 3:a : cuisine, salle de bain, entrée, séjour et chambre"
     }
   },
   "landingStage": {

@@ -13,7 +13,7 @@ test('hjälten på datorn: knappen öppnar ett eget blad på ritytan, inget att 
   await sv(page);
   await page.goto('/');
   const cta = page.getByTestId('landing-hero-cta');
-  await expect(cta).toHaveText('Prova med ditt hem');
+  await expect(cta).toHaveText('Rita upp bostaden');
   await expect(page.getByPlaceholder(/måla om/i)).toHaveCount(0);
   await cta.click();
   await page.waitForURL(/\/projects\/.*tab=spaceplanner/);
@@ -25,12 +25,15 @@ test('hjälten på datorn: knappen öppnar ett eget blad på ritytan, inget att 
   await expect(page.getByText('Min ritning', { exact: true }).first()).toBeVisible();
 });
 
-test('hjälten på telefonen: knappen leder till Nytt projekt-kortet, raden lovar inte att rita', async ({ page }) => {
+test('hjälten på telefonen: knappen Lägg in planritningen leder till Nytt projekt-kortet, raden lovar inte att rita', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await sv(page);
   await page.goto('/');
-  await expect(page.getByText(/Fota eller släpp in planritningen/)).toBeVisible();
-  await expect(page.getByText(/Rita hemmet/)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lägg in planritningen. Resten räknas fram.');
+  await expect(page.getByText(/Fotografera planritningen/)).toBeVisible();
+  // The hero never asks a phone to draw; the FAQ further down may still mention drawing on a computer.
+  await expect(page.locator('section').first().getByText(/Rita upp bostaden/)).toHaveCount(0);
+  await expect(page.getByTestId('landing-hero-cta')).toHaveText('Lägg in planritningen');
   await page.getByTestId('landing-hero-cta').click();
   await page.getByText('Hemägare', { exact: true }).first().click();
   await expect(page.getByTestId('new-project-card')).toBeVisible({ timeout: 25000 });
@@ -96,7 +99,7 @@ test('telefonen: ingen ram, en bild av ritningen som öppnar exemplet, ingen sid
   await page.goto('/');
   await expect(page.getByTestId('landing-hero-cta')).toBeVisible();
   await expect(page.getByTestId('landing-stage')).toHaveCount(0);
-  const picture = page.getByRole('img', { name: /Planritningen av Vasastan/ });
+  const picture = page.getByRole('img', { name: /Planritning över Vasastan/ });
   await expect(picture).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await picture.click();

@@ -56,7 +56,7 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
       className="cursor-pointer border-none bg-transparent underline underline-offset-4 hover:text-[color:var(--lp-fg)]"
       style={{ padding: "8px 0", color: "var(--lp-fg-muted)", fontSize: 16, minHeight: 44 }}
     >
-      {t("landingV3.hero.openDemo", "Öppna exemplet i appen")}
+      {t("landingV3.hero.openDemo", "Öppna exempelprojektet")}
     </button>
   );
 
@@ -73,17 +73,17 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
             color: "var(--lp-fg)",
           }}
         >
-          {t("landingV3.hero.h1", "Hela renoveringen på ett blad.")}
+          {desktop ? t("landingV3.hero.h1", "Rita upp bostaden. Resten räknas fram.") : t("landingV3.hero.h1Mobile", "Lägg in planritningen. Resten räknas fram.")}
         </h1>
         <p className="m-0 max-w-[560px] text-[17px] leading-[1.45] md:text-[21px]" style={{ color: "var(--lp-fg-muted)" }}>
           {desktop
             ? t(
                 "landingV3.hero.body",
-                "Rita hemmet, eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva."
+                "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag."
               )
             : t(
                 "landingV3.hero.bodyMobile",
-                "Fota eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva."
+                "Fotografera planritningen från mäklaren eller arkitekten, eller lägg in filen. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag."
               )}
         </p>
         <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-6">
@@ -94,7 +94,7 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
             className="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full border-none px-7 text-base font-medium transition-colors hover:opacity-90 md:h-[50px]"
             style={{ background: "var(--lp-primary)", color: "var(--lp-primary-fg)" }}
           >
-            {t("landingV3.hero.cta", "Prova med ditt hem")}
+            {desktop ? t("landingV3.hero.cta", "Rita upp bostaden") : t("landingV3.hero.ctaMobile", "Lägg in planritningen")}
           </button>
           {exampleLink}
         </div>
@@ -107,7 +107,7 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
         <figure className="m-0 mt-14">
           {/* Above the frame, where the eye is when the frame comes into view: it is the app, not a picture. */}
           <figcaption className="mb-3 text-[14px]" style={{ color: "var(--lp-fg-muted)" }}>
-            {t("landingV3.stage.caption", "Det här är appen, inte en bild. Klicka på ett rum, eller byt till Vägg och 3D.")}
+            {t("landingV3.stage.caption", "Det här är appen, inte en bild. Klicka på ett rum, eller byt till väggvy och 3D.")}
           </figcaption>
           <div
             className="relative h-[680px] overflow-hidden rounded-xl border"
@@ -115,7 +115,7 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
           >
             <iframe
               src="/embed/stage"
-              title={t("landingV3.stage.title", "Exemplet Vasastan 3:a i Renofine: ritningen, rummen, budgeten, inköpen och kundvyn")}
+              title={t("landingV3.stage.title", "Exempelprojektet Vasastan 3:a i Renofine: planritning, rum, budget, inköp och kundvy")}
               onLoad={() => setStageReady(true)}
               className="absolute inset-0 h-full w-full border-0 transition-opacity duration-300"
               style={{ opacity: stageReady ? 1 : 0 }}
@@ -130,18 +130,18 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
             onClick={onDemo}
             className="block w-full cursor-pointer overflow-hidden rounded-xl border bg-transparent p-0"
             style={{ borderColor: "var(--lp-hairline)" }}
-            aria-label={t("landingV3.hero.openDemo", "Öppna exemplet i appen")}
+            aria-label={t("landingV3.hero.openDemo", "Öppna exempelprojektet")}
           >
             <img
               src="/landing/stage-plan.webp"
-              alt={t("landingV3.stage.imageAlt", "Planritningen av Vasastan 3:a med kök, badrum, hall, vardagsrum och sovrum")}
+              alt={t("landingV3.stage.imageAlt", "Planritning över Vasastan 3:a: kök, badrum, hall, vardagsrum och sovrum")}
               width={780}
               height={900}
               className="block h-auto w-full"
             />
           </button>
           <figcaption className="mt-3 text-[13px]" style={{ color: "var(--lp-fg-muted)" }}>
-            {t("landingV3.stage.captionMobile", "Ritningen i exemplet. Tryck för att öppna den i appen.")}
+            {t("landingV3.stage.captionMobile", "Planritningen i exempelprojektet. Tryck för att öppna den i appen.")}
           </figcaption>
         </figure>
       )}

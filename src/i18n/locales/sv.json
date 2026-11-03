@@ -657,25 +657,25 @@
     },
     "features": {
       "pill": "Funktioner",
-      "h2": "Från ”beskriv jobbet” till slutbesiktning.",
-      "sub": "Renaida gör grovjobbet. Du bestämmer.",
+      "h2": "Från planritning till slutbesiktning.",
+      "sub": "Ritning, budget, offert och tidsplan som hänger ihop.",
       "plannerKicker": "Ritning · väggvy · 3D",
       "plannerTitle": "Rita rummet, se varje vägg, gå runt i 3D",
       "plannerDesc": "Rita planlösningen med riktiga mått eller släpp in arkitektens PDF. Väggvyn visar var skåp, kakel och uttag sitter, och 3D visar rummet som det blir. Du börjar utan konto: ritningen sparas i den här webbläsaren tills du vill ha en länk till den på mejlen.",
       "plannerAlt": "planritning",
       "plannerCta": "Börja rita, utan konto",
       "renaidaKicker": "Renaida · AI",
-      "renaidaTitle": "Beskriv jobbet, få ett färdigt projekt",
-      "renaidaDesc": "Berätta med ord, röst eller ett foto vad som ska göras. Renaida skissar rum, arbeten och en budget du kan justera, på minuter i stället för en kväll i Excel.",
+      "renaidaTitle": "Skriv vad som ska göras, så får du ett projektutkast",
+      "renaidaDesc": "Skriv eller fotografera vad som ska göras. Renaida lägger upp rum, arbeten och en första budget som du justerar.",
       "receiptKicker": "Kvitto & budget",
-      "receiptTitle": "Fota kvittot, hon bokför det",
-      "receiptDesc": "Ta ett foto på kvittot eller fakturan. Renaida läser av det, matchar mot ditt planerade material och för in det i budgeten.",
+      "receiptTitle": "Fotografera kvittot. Det hamnar på rätt rad i budgeten.",
+      "receiptDesc": "Ta ett foto på kvittot eller fakturan. Beloppet läggs mot det planerade materialet och syns i budgeten.",
       "quoteKicker": "Offert & avtal",
-      "quoteTitle": "Offert med ROT, klar att skicka",
-      "quoteDesc": "Lägg till rader, se offerten som PDF medan du skriver och skicka den till kunden. ROT räknas ut åt dig.",
+      "quoteTitle": "Offert med ROT-avdrag, klar att skicka",
+      "quoteDesc": "Lägg till rader, se offerten som PDF medan du skriver och skicka den till kunden. ROT-avdraget räknas enligt Skatteverkets regler.",
       "timelineKicker": "Tidsplan",
-      "timelineTitle": "Schema som faktiskt hänger med",
-      "timelineDesc": "Dra arbetena i tidsplanen. Flytta ett arbete så följer de som hänger på det med.",
+      "timelineTitle": "Tidsplan där arbetena hänger ihop",
+      "timelineDesc": "Flytta ett arbete i tidsplanen, så följer de som är beroende av det med.",
       "plannerMobile": "Rita på datorn, granska ritningen i mobilen.",
       "renaidaCta": "Se projektet i exemplet",
       "receiptCta": "Se budgeten i exemplet",
@@ -688,7 +688,7 @@
       "body": "När du bjuder in kunden följer de bygget utan att ringa dig.",
       "b1Title": "Kunden ser hur långt ni kommit",
       "b1Desc": "Varje arbete som blir klart syns direkt",
-      "b2Title": "ROT-saldot räknas ut av sig självt",
+      "b2Title": "ROT-saldot hålls aktuellt",
       "b2Desc": "Hur mycket av årets 50 000 kr som är kvar",
       "b3Title": "Godkänn inköp med ett tryck",
       "b3Desc": "I stället för långa mejltrådar",
@@ -725,7 +725,7 @@
       "q6": "Vad är Renaida? Måste jag kunna AI?",
       "a6": "Nej. Renaida är en inbyggd assistent du pratar med på vanlig svenska. Du beskriver jobbet eller fotar ett kvitto, hon föreslår och du bekräftar. Hon finns i hela appen och svarar på ditt språk.",
       "q1": "Hur lång tid tar det att komma igång?",
-      "a1": "En minut. Beskriv jobbet eller släpp in en offert-PDF så står projektet där. Vill du gå igenom det tillsammans kan du boka 15 minuter längst ner på sidan.",
+      "a1": "Några minuter. Rita upp bostaden eller lägg in planritningen, så finns projektet med sina rum. Vill du gå igenom det tillsammans kan du boka 15 minuter längst ner på sidan.",
       "q2": "Hanterar Renofine ROT-avdraget korrekt?",
       "a2": "Ja. Vi följer Skatteverkets regler för ROT-arbete: 30 % av arbetskostnaden, max 50 000 kr per person och år. Saldot räknas om mot godkända arbeten.",
       "q3": "Får mina kunder också använda appen?",
@@ -737,7 +737,7 @@
     },
     "finalCta": {
       "h2": "Prova med nästa projekt.",
-      "body": "Kostnadsfritt så länge vi bygger, inget konto för att börja. Beskriv jobbet så står projektet där på en minut.",
+      "body": "Kostnadsfritt så länge vi bygger, inget konto för att börja. Rita upp bostaden eller lägg in planritningen, så finns projektet där.",
       "bodyMobile": "Kostnadsfritt så länge vi bygger. Inget konto för att börja.",
       "demo": "Boka 15 min demo",
       "ctaMobile": "Kom igång"
@@ -761,45 +761,24 @@
       "terms": "Villkor",
       "privacy": "Integritet",
       "security": "Säkerhet"
-    },
-    "starter": {
-      "title": "Vad ska du renovera?",
-      "placeholder": "T.ex. måla om vardagsrummet och lägga nytt golv",
-      "submit": "Visa min plan",
-      "micro": "Plan, kostnadsspann och ROT på under en minut. Inget konto.",
-      "preset": {
-        "kitchen": "Köket",
-        "bathroom": "Badrummet",
-        "painting": "Måla om",
-        "flooring": "Nytt golv",
-        "electrical": "El",
-        "whole": "Hela bostaden"
-      },
-      "sentence": {
-        "kitchen": "Jag ska renovera köket: nya skåp, bänkskiva, kakel och el.",
-        "bathroom": "Jag ska renovera badrummet: rivning, tätskikt, kakel, VVS och el.",
-        "painting": "Jag ska måla om vardagsrummet: sovrummet och hallen.",
-        "flooring": "Jag ska lägga nytt golv i vardagsrummet: sovrummet och hallen.",
-        "electrical": "Jag ska dra om elen i hela lägenheten och byta elcentral.",
-        "whole": "Jag ska totalrenovera lägenheten: kök, badrum, vardagsrum, sovrum och hall."
-      },
-      "placeholderShort": "T.ex. måla om köket"
     }
   },
   "landingV3": {
     "hero": {
-      "h1": "Hela renoveringen på ett blad.",
-      "body": "Rita hemmet, eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva.",
-      "bodyMobile": "Fota eller släpp in planritningen från Hemnet. Rum, arbeten, budget och offert med ROT följer av sig själva.",
-      "cta": "Prova med ditt hem",
-      "openDemo": "Öppna exemplet i appen",
+      "h1": "Rita upp bostaden. Resten räknas fram.",
+      "h1Mobile": "Lägg in planritningen. Resten räknas fram.",
+      "body": "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag.",
+      "bodyMobile": "Fotografera planritningen från mäklaren eller arkitekten, eller lägg in filen. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag.",
+      "cta": "Rita upp bostaden",
+      "ctaMobile": "Lägg in planritningen",
+      "openDemo": "Öppna exempelprojektet",
       "fine": "Inget konto för att börja. Kostnadsfritt så länge vi bygger."
     },
     "stage": {
-      "title": "Exemplet Vasastan 3:a i Renofine: ritningen, rummen, budgeten, inköpen och kundvyn",
-      "caption": "Det här är appen, inte en bild. Klicka på ett rum, eller byt till Vägg och 3D.",
-      "captionMobile": "Ritningen i exemplet. Tryck för att öppna den i appen.",
-      "imageAlt": "Planritningen av Vasastan 3:a med kök, badrum, hall, vardagsrum och sovrum"
+      "title": "Exempelprojektet Vasastan 3:a i Renofine: planritning, rum, budget, inköp och kundvy",
+      "caption": "Det här är appen, inte en bild. Klicka på ett rum, eller byt till väggvy och 3D.",
+      "captionMobile": "Planritningen i exempelprojektet. Tryck för att öppna den i appen.",
+      "imageAlt": "Planritning över Vasastan 3:a: kök, badrum, hall, vardagsrum och sovrum"
     }
   },
   "landingStage": {
@@ -7547,11 +7526,6 @@
         "title": "Filer",
         "body": "Alla projektdokument samlas här — offerter, fakturor, ritningar, foton med mera.\n\nAllt organiserat och lättillgängligt på ett ställe.",
         "tip": ""
-      },
-      "ownSheet": {
-        "title": "Ditt eget blad",
-        "body": "Det här bladet är ditt. Rita ditt första rum med rumsverktyget: välj fyrkanten (Rum) i verktygsraden till vänster och dra upp rummet, eller klicka ett hörn och skriv bredd, Tab, djup och Enter.\n\nRitningen sparas i den här webbläsaren. Trycker du på Spara min ritning får du en länk till den på mejlen.",
-        "tip": "Tips: skriv måtten medan du drar, till exempel 2400, Tab, 1800 och Enter, så blir rummet exakt så stort på insidan."
       }
     },
     "contractor": {
@@ -7594,11 +7568,6 @@
         "title": "Teamhantering",
         "body": "Bjud in underentreprenörer, kunder och teammedlemmar till ditt projekt.\n\nStyr exakt vad varje person kan se och göra med detaljerade behörigheter.",
         "tip": "Tips: Använd rollmallar för att snabbt sätta rätt åtkomstnivå för kunder respektive teammedlemmar."
-      },
-      "ownSheet": {
-        "title": "Ditt eget blad",
-        "body": "Det här bladet är ditt. Rita ditt första rum med rumsverktyget: välj fyrkanten (Rum) i verktygsraden till vänster och dra upp rummet, eller klicka ett hörn och skriv bredd, Tab, djup och Enter.\n\nRitningen sparas i den här webbläsaren. Trycker du på Spara min ritning får du en länk till den på mejlen.",
-        "tip": "Tips: skriv måtten medan du drar, till exempel 2400, Tab, 1800 och Enter, så blir rummet exakt så stort på insidan."
       }
     },
     "phone": {
@@ -7606,11 +7575,6 @@
         "title": "Ritningen",
         "body": "Hela planen med rum, mått och dörrar.\n\nTryck på ett rum eller en dörr för att se detaljerna: yta, golv och mängder.",
         "tip": "På telefonen tittar du på ritningen. Ändra den gör du på en dator."
-      },
-      "ownSheet": {
-        "title": "Din ritning",
-        "body": "Här tittar du på din ritning: tryck på ett rum så ser du dess yta och mängder.",
-        "tip": "På telefonen tittar du på ritningen. Rita gör du på en dator."
       }
     }
   },
