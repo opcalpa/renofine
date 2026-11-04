@@ -10361,6 +10361,10 @@
     "parts": "{{count}} parts"
   },
   "planAreas": {
+    "wall": "Wall",
+    "wallHint": "Every room's walls, doors and windows taken off. What the painter and the tiler price.",
+    "skirting": "Skirting",
+    "skirtingHint": "Skirting round every room, doorways taken off.",
     "floor": "Floor area",
     "boa": "Living area, estimated",
     "floorHint": "The rooms, measured to the walls' inner faces. What the floor layer buys by.",
@@ -10719,6 +10723,9 @@
     }
   },
   "planTakeoff": {
+    "priceSum": "With your prices, the whole home",
+    "priceSumUnpriced": "{{count}} lines have no price. Type the price under Articles in a room and it is counted here.",
+    "priceSumAll": "Every line has a price from your price list.",
     "kind": "Kind",
     "points": "El: {{el}} points · VVS: {{vvs}} points. What they cost is counted in the project's el and VVS work under Budget, hours per point, once the drawing is saved in a project.",
     "title": "Quantities for the whole plan",
@@ -10807,6 +10814,7 @@
     "defaultSetFailed": "Could not set the default plan"
   },
   "demoSave": {
+    "prices": "Your prices ({{count}}) come along to your price list.",
     "title": "Save your drawing",
     "body": "We create an account on this address and email you a link to it. Then you can reach the drawing from any device. No password needed.",
     "emailPlaceholder": "you@email.com",
@@ -10933,6 +10941,7 @@
     "autoHint": "Follows the length: one spot per 400 mm. Change the count and it stays."
   },
   "articles": {
+    "exVatShort": "excl. VAT",
     "title": "Articles",
     "exVat": "your unit price, excl. VAT",
     "floor": "Floor",

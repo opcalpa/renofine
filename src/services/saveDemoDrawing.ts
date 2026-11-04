@@ -17,6 +17,7 @@ import i18n from '@/i18n/config';
 import type { FloorMapShape } from '@/components/floormap/types';
 import { createPlanInDB, saveShapesForPlan } from '@/components/floormap/utils/plans';
 import { copyShapesForNewPlan } from './demoDrawingCopy';
+import { carryDemoPrices } from '@/lib/priceList';
 
 export type SaveDrawingResult =
   | { status: 'saved'; projectId: string; emailed: boolean }
@@ -40,6 +41,8 @@ export async function saveDemoDrawing(email: string, shapes: FloorMapShape[]): P
   if (!plan) return { status: 'failed', message: 'No plan' };
   const saved = await saveShapesForPlan(plan.id, copyShapesForNewPlan(shapes, plan.id));
   if (!saved) return { status: 'failed', message: 'Shapes not saved' };
+  // The prices she typed come along to the account's price list; a failure here never loses the drawing.
+  await carryDemoPrices(project.id);
 
   // The e-mailed link is how they get back here, from any device.
   const emailed = !signedIn && (await sendReturnLink(email, `/projects/${project.id}?tab=spaceplanner&subtab=floorplan`));

@@ -1560,6 +1560,10 @@
     "undoWall": "Modifier les murs"
   },
   "planAreas": {
+    "wall": "Mur",
+    "wallHint": "Les murs de toutes les pièces, portes et fenêtres déduites. Ce que chiffrent le peintre et le carreleur.",
+    "skirting": "Plinthe",
+    "skirtingHint": "Plinthe autour de toutes les pièces, ouvertures de porte déduites.",
     "floor": "Surface au sol",
     "boa": "Surface habitable, estimée",
     "floorHint": "Les pièces, mesurées jusqu’à la face intérieure des murs.",
@@ -9157,6 +9161,7 @@
     "defaultSetFailed": "Impossible de définir le plan par défaut"
   },
   "demoSave": {
+    "prices": "Vos prix ({{count}}) sont repris dans votre liste de prix.",
     "title": "Enregistrer votre plan",
     "body": "Nous vous envoyons un lien par e-mail pour retrouver le plan depuis n'importe quel appareil. Aucun mot de passe.",
     "emailPlaceholder": "vous@email.fr",
@@ -9357,6 +9362,7 @@
     "kindQuote": "Devis en attente de votre réponse"
   },
   "articles": {
+    "exVatShort": "HT",
     "bandTo": "jusqu’à {{h}} mm",
     "bandToRange": "jusqu’à {{low}}–{{high}} mm",
     "paintAboveBand": "sur le mur au-dessus de {{band}}",

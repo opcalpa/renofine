@@ -16,6 +16,7 @@ import { floorMaterialLabel } from '../utils/roomFinish';
 import { useEditorUiStore } from './state/uiStore';
 import { planTakeoff } from './takeoff/planTakeoff';
 import { tradePoints } from '@/lib/pointEstimate';
+import { PlanPriceSum } from '../details/PlanPriceSum';
 
 const OPENING_KEYS = {
   door: ['floormap.opening.door', 'Dörr'],
@@ -40,12 +41,14 @@ interface Line {
 const fmt = (v: number, unit: Unit) =>
   unit === 'st' ? String(v) : v.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-export function PlanTakeoffDialog() {
+/** isDemo: the example project or her own sheet, where prices live in this browser only. */
+export function PlanTakeoffDialog({ isDemo = false }: { isDemo?: boolean }) {
   const { t } = useTranslation();
   const open = useEditorUiStore((s) => s.planTakeoffOpen);
   const setOpen = useEditorUiStore((s) => s.setPlanTakeoffOpen);
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
+  const projectId = useFloorMapStore((s) => s.currentProjectId);
   const takeoff = useMemo(() => (open ? planTakeoff(shapes, planId, getAdminDefaults().wallHeightMM) : null), [open, shapes, planId]);
 
   // The planner listens to Esc on the window too; the dialog closes on it whichever handler runs first.
@@ -139,6 +142,7 @@ export function PlanTakeoffDialog() {
                 </div>
               ))}
             </dl>
+            <PlanPriceSum shapes={shapes} planId={planId} projectId={isDemo ? null : projectId ?? null} />
             {(elPoints > 0 || vvsPoints > 0) && (
               <p className="rounded-md bg-gray-50 px-2.5 py-2 text-[12px] leading-snug text-gray-700" data-testid="plan-takeoff-points">
                 {t('planTakeoff.points', {

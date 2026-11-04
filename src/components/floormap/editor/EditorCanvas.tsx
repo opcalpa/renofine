@@ -743,7 +743,7 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare }: Edit
       {!bare && <VersionsPanel isReadOnly={isReadOnly} isDemo={isDemo} />}
       {!bare && <ChangesBanner />}
       {!bare && <KeyboardShortcutsDialog />}
-      {!bare && <PlanTakeoffDialog />}
+      {!bare && <PlanTakeoffDialog isDemo={isDemo} />}
       {!isReadOnly && <FloatingSelectionToolbar />}
       {!isReadOnly && <WallLengthEditor />}
       {!isReadOnly && <CalibrationEditor />}

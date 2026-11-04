@@ -27,6 +27,7 @@ import {
 } from './sync/roomTableSync';
 import { roomsWithoutRow, matchRoomsByName } from './sync/importedRoomRows';
 import { writesToProject } from './sync/projectWrites';
+import { isOwnSheet } from './sync/demoDraft';
 import { FloorMapShape } from '../types';
 import { enrichStoreShapesWithRoomData } from '../utils/roomSurfaceSync';
 import { fixtureSignsInRoom, roomTypeAfterRename, roomTypeFromFixtures, type RoomType } from '../utils/roomType';
@@ -103,6 +104,12 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
   // Load link-first options when the dialog opens.
   useEffect(() => {
     if (!namingShape || !currentProjectId) return;
+    // Her own sheet lives on the example project's id: its rooms are not hers to link to (4 nov: "Kök" got the
+    // example kitchen's finishes).
+    if (isOwnSheet()) {
+      setProjectRooms([]);
+      return;
+    }
     const placedRoomIds = useFloorMapStore
       .getState()
       .shapes.filter((s) => s.type === 'room' && s.roomId)
@@ -230,6 +237,12 @@ export const RoomNamingController = ({ isReadOnly, isDemo }: RoomNamingControlle
     if (!currentProjectId) return;
     if (isDemo) {
       clearNeedsNaming(shape, { name: roomName, color, ...typed });
+      // "Resten räknas fram" (beslut 4 nov § 2): on her own sheet the room shows what it adds up to the moment
+      // it has a name, with Mängder unfolded, so the counting is seen without looking for it.
+      if (isOwnSheet()) {
+        useFloorMapStore.getState().setSelectedShapeIds([shape.id]);
+        useEditorUiStore.getState().setRoomPanelId(shape.id, null, 'room-takeoff');
+      }
       return;
     }
     const named = { ...shape, name: roomName, metadata: { ...shape.metadata, ...typed.metadata } };

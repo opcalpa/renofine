@@ -10361,6 +10361,10 @@
     "parts": "{{count}} delar"
   },
   "planAreas": {
+    "wall": "Vägg",
+    "wallHint": "Väggarna i alla rum, dörrar och fönster avdragna. Det målaren och plattsättaren räknar på.",
+    "skirting": "Golvlist",
+    "skirtingHint": "Golvlist runt alla rum, dörröppningar avdragna.",
     "floor": "Golvyta",
     "boa": "Boarea, uppskattad",
     "floorHint": "Rummen, mätta till väggarnas insida. Det golvläggaren köper efter.",
@@ -10719,6 +10723,9 @@
     }
   },
   "planTakeoff": {
+    "priceSum": "Med dina priser, hela bostaden",
+    "priceSumUnpriced": "{{count}} rader saknar pris. Skriv priset under Artiklar i ett rum, så räknas det med här.",
+    "priceSumAll": "Alla rader har ett pris ur din prislista.",
     "kind": "Sort",
     "points": "El: {{el}} punkter · VVS: {{vvs}} punkter. Vad de kostar räknas i projektets el- och VVS-arbete under Budget, timmar per punkt, när ritningen är sparad i ett projekt.",
     "title": "Mängder för hela planen",
@@ -10807,6 +10814,7 @@
     "defaultSetFailed": "Kunde inte välja standardplan"
   },
   "demoSave": {
+    "prices": "Priserna du skrivit ({{count}} st) följer med till din prislista.",
     "title": "Spara din ritning",
     "body": "Vi skapar ett konto på adressen och mejlar dig en länk dit. Då når du ritningen från vilken enhet som helst. Inget lösenord behövs.",
     "emailPlaceholder": "din@epost.se",
@@ -10933,6 +10941,7 @@
     "autoHint": "Följer längden: en spot per 400 mm. Ändra antalet så står det kvar."
   },
   "articles": {
+    "exVatShort": "ex moms",
     "title": "Artiklar",
     "exVat": "ditt à-pris, ex moms",
     "floor": "Golv",

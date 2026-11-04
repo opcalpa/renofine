@@ -179,6 +179,32 @@ export function useDemoPriceList() {
   return { owner: null, index, ready: true, save };
 }
 
+/** How many prices the visitor typed in this browser (the save dialog says they come along). */
+export function demoPriceCount(): number {
+  return readDemoPrices().filter((i) => i.unitPriceExVat !== null).length;
+}
+
+/**
+ * "Spara min ritning" (beslut 4 nov § 2): the prices typed in this browser go into the new account's price list,
+ * so the next project and the quote know them. Returns how many were written; the browser keeps its copy.
+ */
+export async function carryDemoPrices(projectId: string): Promise<number> {
+  const items = readDemoPrices().filter((i) => i.unitPriceExVat !== null);
+  if (items.length === 0) return 0;
+  const owner = await resolveOwner(projectId);
+  if (!owner) return 0;
+  let written = 0;
+  for (const item of items) {
+    try {
+      await savePrice(owner, { kind: item.kind, key: item.key, title: item.title, unit: item.unit, unitPriceExVat: item.unitPriceExVat });
+      written++;
+    } catch (error) {
+      console.error('Failed to carry a price to the new price list:', error);
+    }
+  }
+  return written;
+}
+
 /** What el and VVS cost per point drawn: the firm's hourly rate and hours per point (Profil). */
 export interface PointRates {
   hourlyRate: number | null;

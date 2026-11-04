@@ -1560,6 +1560,10 @@
     "undoWall": "Cambiar paredes"
   },
   "planAreas": {
+    "wall": "Pared",
+    "wallHint": "Las paredes de todas las estancias, sin puertas ni ventanas. Lo que presupuestan el pintor y el alicatador.",
+    "skirting": "Rodapié",
+    "skirtingHint": "Rodapié alrededor de todas las estancias, sin los huecos de puerta.",
     "floor": "Superficie de suelo",
     "boa": "Superficie habitable, estimada",
     "floorHint": "Las habitaciones, medidas hasta la cara interior de las paredes.",
@@ -9157,6 +9161,7 @@
     "defaultSetFailed": "No se pudo establecer el plano predeterminado"
   },
   "demoSave": {
+    "prices": "Tus precios ({{count}}) pasan a tu lista de precios.",
     "title": "Guarda tu plano",
     "body": "Te enviamos un enlace por correo para acceder al plano desde cualquier dispositivo. Sin contraseña.",
     "emailPlaceholder": "tu@correo.es",
@@ -9357,6 +9362,7 @@
     "kindQuote": "Presupuesto esperando tu respuesta"
   },
   "articles": {
+    "exVatShort": "sin IVA",
     "bandTo": "hasta {{h}} mm",
     "bandToRange": "hasta {{low}}–{{high}} mm",
     "paintAboveBand": "en la pared sobre {{band}}",

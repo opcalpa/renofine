@@ -1560,6 +1560,10 @@
     "undoWall": "Wände ändern"
   },
   "planAreas": {
+    "wall": "Wand",
+    "wallHint": "Die Wände aller Räume, Türen und Fenster abgezogen. Womit Maler und Fliesenleger rechnen.",
+    "skirting": "Sockelleiste",
+    "skirtingHint": "Sockelleiste um alle Räume, Türöffnungen abgezogen.",
     "floor": "Bodenfläche",
     "boa": "Wohnfläche, geschätzt",
     "floorHint": "Die Räume, bis zur Innenseite der Wände gemessen.",
@@ -9157,6 +9161,7 @@
     "defaultSetFailed": "Standardplan konnte nicht festgelegt werden"
   },
   "demoSave": {
+    "prices": "Ihre Preise ({{count}}) werden in Ihre Preisliste übernommen.",
     "title": "Zeichnung speichern",
     "body": "Wir mailen dir einen Link, damit du die Zeichnung von jedem Gerät aus erreichst. Kein Passwort nötig.",
     "emailPlaceholder": "du@email.de",
@@ -9357,6 +9362,7 @@
     "kindQuote": "Angebot wartet auf Ihre Antwort"
   },
   "articles": {
+    "exVatShort": "zzgl. MwSt.",
     "bandTo": "bis {{h}} mm",
     "bandToRange": "bis {{low}}–{{high}} mm",
     "paintAboveBand": "an der Wand über {{band}}",

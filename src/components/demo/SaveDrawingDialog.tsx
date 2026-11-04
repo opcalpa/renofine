@@ -17,6 +17,7 @@ import { useFloorMapStore } from "@/components/floormap/store";
 import { clearDemoDraft, demoBaseline } from "@/components/floormap/editor/sync/demoDraft";
 import { useEditorUiStore } from "@/components/floormap/editor/state/uiStore";
 import { saveDemoDrawing } from "@/services/saveDemoDrawing";
+import { demoPriceCount } from "@/lib/priceList";
 import { visitorShapes } from "@/services/demoDrawingCopy";
 import { sendSignInLink, setPendingDrawing } from "@/services/pendingDrawing";
 import { analytics, AnalyticsEvents } from "@/lib/analytics";
@@ -34,6 +35,8 @@ interface SaveDrawingDialogProps {
  */
 export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps) {
   const { t } = useTranslation();
+  // Read when the dialog opens: the prices typed under Artiklar in this browser.
+  const prices = open ? demoPriceCount() : 0;
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -91,6 +94,11 @@ export function SaveDrawingDialog({ open, onOpenChange }: SaveDrawingDialogProps
               {t(
                 "demoSave.body",
                 "Vi skapar ett konto på adressen och mejlar dig en länk dit. Då når du ritningen från vilken enhet som helst. Inget lösenord behövs."
+              )}
+              {prices > 0 && (
+                <span className="mt-2 block" data-testid="save-drawing-prices">
+                  {t("demoSave.prices", { count: prices, defaultValue: "Priserna du skrivit ({{count}} st) följer med till din prislista." })}
+                </span>
               )}
             </DialogDescription>
           </DialogHeader>

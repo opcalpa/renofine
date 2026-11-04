@@ -15,6 +15,8 @@ import { floorPatternFor, floorSwatchUrl } from '../canvas/utils/floorPattern';
 import { zoneAsFloor, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorMapShape, FloorZone } from '../types';
 import { planAreas } from '../utils/planAreas';
+import { planTakeoff } from './takeoff/planTakeoff';
+import { getAdminDefaults } from '../canvas/constants';
 import { HIDE_KEYS } from './planLayers';
 import { planReview } from './review/planReview';
 import { showFinding } from './review/reviewActions';
@@ -71,6 +73,9 @@ export function useFloorLegend(): ReactNode {
   const rows = useMemo(() => floorLegendRows(floors), [floors]);
   const heated = useMemo(() => floors.filter((r) => r.floorHeating), [floors]);
   const areas = useMemo(() => planAreas(shapes, planId), [shapes, planId]);
+  // The plan's quantities beside its area (beslut 4 nov § 2): what the drawing adds up to, without opening a room.
+  const takeoff = useMemo(() => planTakeoff(shapes, planId, getAdminDefaults().wallHeightMM), [shapes, planId]);
+  const metres = (mm: number) => `${dec(mm / 1000)} m`;
   const m2 = (v: number) => `${dec(v)} m²`;
   const showOverlap = () => {
     const f = planReview(useFloorMapStore.getState().shapes, planId).find((x) => x.kind === 'overlap');
@@ -123,6 +128,18 @@ export function useFloorLegend(): ReactNode {
                   <span>{t('planAreas.overlap', 'Rum ligger på varandra, räknat en gång')}</span>
                   <span>{m2(areas.overlapM2)}</span>
                 </button>
+              )}
+              {takeoff.wallNetSqm > 0 && (
+                <span className="flex justify-between gap-4" title={t('planAreas.wallHint', 'Väggarna i alla rum, dörrar och fönster avdragna. Det målaren och plattsättaren räknar på.')}>
+                  <span className="text-gray-500">{t('planAreas.wall', 'Vägg')}</span>
+                  <span className="text-gray-900" data-testid="plan-areas-wall">{m2(takeoff.wallNetSqm)}</span>
+                </span>
+              )}
+              {takeoff.skirtingMm > 0 && (
+                <span className="flex justify-between gap-4" title={t('planAreas.skirtingHint', 'Golvlist runt alla rum, dörröppningar avdragna.')}>
+                  <span className="text-gray-500">{t('planAreas.skirting', 'Golvlist')}</span>
+                  <span className="text-gray-900" data-testid="plan-areas-skirting">{metres(takeoff.skirtingMm)}</span>
+                </span>
               )}
               <span className="flex justify-between gap-4" title={t('planAreas.boaHint', 'Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.')}>
                 <span className="text-gray-500">{t('planAreas.boa', 'Boarea, uppskattad')}</span>
