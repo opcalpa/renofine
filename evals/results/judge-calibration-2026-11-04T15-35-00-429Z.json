@@ -1,0 +1,85 @@
+{
+  "sheet": "router-betyg-2026-11-04.md",
+  "run": "router-2026-11-04T14-43-47-323Z.json",
+  "pairs": [
+    {
+      "id": "instruction-remind",
+      "judge": 5,
+      "human": 5
+    },
+    {
+      "id": "buy-no-room",
+      "judge": 5,
+      "human": 4
+    },
+    {
+      "id": "no-matching-task-borra-trap",
+      "judge": 5,
+      "human": 3
+    },
+    {
+      "id": "checklist-remove-item",
+      "judge": 5,
+      "human": 5
+    },
+    {
+      "id": "plan-start-date",
+      "judge": 5,
+      "human": 5
+    },
+    {
+      "id": "instruction-say-to-trade",
+      "judge": 5,
+      "human": 5
+    },
+    {
+      "id": "log-time-on-task",
+      "judge": 5,
+      "human": 5
+    },
+    {
+      "id": "assign-nonmember-fallback",
+      "judge": 1,
+      "human": 4
+    },
+    {
+      "id": "assign-member",
+      "judge": 1,
+      "human": 5
+    },
+    {
+      "id": "ambiguous-same-trade",
+      "judge": 5,
+      "human": 5
+    },
+    {
+      "id": "add-task-room",
+      "judge": 5,
+      "human": 5
+    },
+    {
+      "id": "lister-checklist-not-room",
+      "judge": 5,
+      "human": 4
+    },
+    {
+      "id": "combo-progress-and-purchase",
+      "judge": 5,
+      "human": 5
+    },
+    {
+      "id": "wrong-room-trap",
+      "judge": 1,
+      "human": 5
+    },
+    {
+      "id": "curated-purchase-title",
+      "judge": 5,
+      "human": 5
+    }
+  ],
+  "exact": 9,
+  "within1": 11,
+  "same": 11,
+  "kappa": -0.11111111111111137
+}
