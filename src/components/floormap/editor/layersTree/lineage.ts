@@ -81,7 +81,9 @@ export function lineageOf(shape: FloorMapShape, shapes: FloorMapShape[], planId:
   if (shape.type === 'room') {
     crumbs = opts.zoneId
       ? [roomCrumb(shape, t), { label: t('floormap.tree.theFloor', 'Golvet'), key: `r:${shape.id}/floor`, shapeId: shape.id }]
-      : [{ label: opts.planName || t('floormap.tree.thePlan', 'Planen'), key: '' }];
+      // A room sits on its plan; that is only news when the home has several (blind review 3 nov:
+      // "Hör till: Planritning" on the only plan read as noise).
+      : opts.planName ? [{ label: opts.planName, key: '' }] : [];
   } else if (isUnifiedObjectShape(shape)) {
     crumbs = objectCrumbs(shape, shapes, planId, t);
   } else if (isRealWall(shape)) {

@@ -19,7 +19,7 @@ export function BelongsToRow({ shape, zoneId }: { shape: FloorMapShape; zoneId?:
   const { t } = useTranslation();
   const shapes = useFloorMapStore((s) => s.shapes);
   const planId = useFloorMapStore((s) => s.currentPlanId);
-  const planName = useFloorMapStore((s) => s.plans.find((p) => p.id === s.currentPlanId)?.name);
+  const planName = useFloorMapStore((s) => (s.plans.length > 1 ? s.plans.find((p) => p.id === s.currentPlanId)?.name : undefined));
   const lineage = useMemo(() => lineageOf(shape, shapes, planId, tr, { zoneId, planName }), [shape, shapes, planId, zoneId, planName]);
   if (!lineage.crumbs.length && !lineage.from) return null;
 

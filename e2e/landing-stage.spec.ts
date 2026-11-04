@@ -66,14 +66,16 @@ test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ 
   // The read-only budget counts each krona once: the agreed jobs equal the total, the ÄTA stands on its own line.
   await stage.getByTestId('stage-tab-budget').click();
   const budget = stage.getByTestId('stage-panel-budget');
-  await expect(budget.getByText('Tillägg')).toBeVisible({ timeout: 15000 });
-  await expect(budget.getByText('134 000 kr')).toHaveCount(3);
+  await expect(budget.getByText('Tillägg', { exact: true })).toBeVisible({ timeout: 15000 });
+  // Kundpris and the jobs' line agree (beslut 4 nov § 1 took away the third, Spenderat-era, figure).
+  await expect(budget.getByText('134 000 kr')).toHaveCount(2);
   await stage.getByTestId('stage-tab-purchases').click();
   await expect(stage.getByTestId('stage-panel-purchases').getByText(/inköp/i).first()).toBeVisible({ timeout: 15000 });
   // The client sees the jobs: the list used to be empty for every client (it asked for tasks.deleted_at, which does not exist).
   await stage.getByTestId('stage-tab-customer').click();
   await expect(stage.getByTestId('stage-panel-customer').getByText(/tidslinje/i).first()).toBeVisible({ timeout: 15000 });
-  await expect(stage.getByTestId('stage-panel-customer').getByText('Tapetsering fondvägg')).toBeVisible({ timeout: 15000 });
+  // Which jobs fall in "Denna vecka" moves with the date; the point is that the list is not empty.
+  await expect(stage.getByTestId('stage-panel-customer').getByRole('listitem').first()).toBeVisible({ timeout: 15000 });
 
   // Rum → a room card puts the room on the plan.
   await stage.getByTestId('stage-tab-rooms').click();
@@ -82,6 +84,10 @@ test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ 
   // The room's panel opens, without a link to a room page the scene does not have.
   await expect(stage.getByTestId('stage-details-panels').getByText('Vardagsrum').first()).toBeVisible({ timeout: 10000 });
   await expect(stage.getByTestId('room-floor-room-page')).toHaveCount(0);
+  // The room leads to its money: its jobs with the agreed price (blind review 3 nov).
+  await stage.getByTestId('stage-details-panels').getByText('Arbeten i rummet').click();
+  await expect(stage.getByTestId('room-jobs-lines')).toContainText('Slipning och lackning av golv');
+  await expect(stage.getByTestId('room-jobs-lines')).toContainText('18 000 kr');
 
   expect(writes, writes.join('\n')).toEqual([]);
 });

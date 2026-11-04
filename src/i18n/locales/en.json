@@ -5045,6 +5045,7 @@
     "simpleBreakdown": "Breakdown",
     "simpleTasks": "Work & services",
     "simpleMaterials": "Materials & purchases",
+    "simpleMaterialInJobs": "Material planned in the jobs, your cost",
     "simpleExtra": "Additions",
     "simpleTotalWithExtra": "Total with additions",
     "simpleEmpty": "No budget items yet. Your project manager will add costs as work progresses.",
@@ -10748,6 +10749,12 @@
     "copied": "The quantities are copied. Paste them into the quote or a spreadsheet.",
     "help": "One row per kind with tabs between, so it lands in the right columns when you paste. Change the drawing and it is counted again.",
     "overlap": "rooms on top of each other, taken off so the floor counts once"
+  },
+  "roomJobs": {
+    "row": "Jobs in the room",
+    "count_one": "{{count}} job",
+    "count_other": "{{count}} jobs",
+    "help": "The price per job from the budget. The whole budget is under Budget."
   },
   "takeoff": {
     "row": "Quantities",

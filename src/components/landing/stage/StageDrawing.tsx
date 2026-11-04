@@ -71,7 +71,7 @@ export function StageDrawing({ projectId, wallRoom, wallId, onLeaveWall }: Stage
             <div ref={panelInsetRef} className="absolute bottom-0 right-0 top-0 z-[45] flex" data-testid="stage-details-panels">
               <ObjectDetailsPanel projectId={projectId} isDemo isReadOnly />
               <WallDetailsPanel isReadOnly />
-              <RoomFloorPanel isReadOnly projectId={null} />
+              <RoomFloorPanel isReadOnly projectId={null} jobsProjectId={projectId} />
               <OpeningDetailsPanel isReadOnly />
               <WorktopDetailsPanel isReadOnly />
             </div>

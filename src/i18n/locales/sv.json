@@ -4400,6 +4400,7 @@
     "simpleBreakdown": "Fördelning",
     "simpleTasks": "Arbete & tjänster",
     "simpleMaterials": "Material & inköp",
+    "simpleMaterialInJobs": "Material planerat i arbetena, er kostnad",
     "simpleExtra": "Tillägg",
     "simpleTotalWithExtra": "Summa med tillägg",
     "simpleEmpty": "Inga budgetposter ännu. Din projektledare lägger till kostnader allt eftersom arbetet fortskrider.",
@@ -10748,6 +10749,12 @@
     "copied": "Mängderna är kopierade. Klistra in dem i offerten eller ett kalkylark.",
     "help": "En rad per sort med tabb emellan, så det hamnar i rätt kolumner när du klistrar in. Ändrar du ritningen räknas det om.",
     "overlap": "rum som ligger på varandra, dragna av så golvet räknas en gång"
+  },
+  "roomJobs": {
+    "row": "Arbeten i rummet",
+    "count_one": "{{count}} arbete",
+    "count_other": "{{count}} arbeten",
+    "help": "Priset per arbete enligt budgeten. Hela budgeten finns under Budget."
   },
   "takeoff": {
     "row": "Mängder",

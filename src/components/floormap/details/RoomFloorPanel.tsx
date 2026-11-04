@@ -36,6 +36,7 @@ import { roomRules } from '../utils/roomRules';
 import { BalconyRailingOffer } from './BalconyRailingOffer';
 import { PaintPicker } from './PaintPicker';
 import { RoomTakeoffRow } from './RoomTakeoffRow';
+import { RoomJobsRow } from './RoomJobsRow';
 import { SkirtingRow } from './SkirtingRow';
 import { CeilingDetails } from './CeilingDetails';
 import { paintLabel, samePaint, type PaintSpec } from '@/lib/paintColour';
@@ -52,9 +53,11 @@ interface RoomFloorPanelProps {
   isReadOnly?: boolean;
   /** The firm's price list is read per project (Artiklar under Mängder); null in the demo. */
   projectId?: string | null;
+  /** Whose jobs Arbeten i rummet lists; the demo has jobs but no price list. Defaults to projectId. */
+  jobsProjectId?: string | null;
 }
 
-export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelProps) {
+export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: RoomFloorPanelProps) {
   const { t } = useTranslation();
   const standalone = usePanelStandalone();
   const navigate = useNavigate();
@@ -556,6 +559,7 @@ export function RoomFloorPanel({ isReadOnly, projectId = null }: RoomFloorPanelP
                 />
               </Row>
               <RoomTakeoffRow room={room} shapes={shapes} projectId={projectId} open={openId === 'room-takeoff'} onToggle={toggle} />
+              <RoomJobsRow projectId={jobsProjectId === undefined ? projectId : jobsProjectId} roomId={room.roomId} open={openId === 'room-jobs'} onToggle={toggle} />
               <InstructionRow
                 shape={room}
                 open={openId === 'object-instruction'}

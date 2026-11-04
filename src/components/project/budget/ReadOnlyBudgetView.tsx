@@ -38,6 +38,11 @@ export function ReadOnlyBudgetView({
   // that job's price (the agreed total is the jobs' sum), so only material outside any job is its own line.
   const taskTotal = rows.filter(r => r.type === "task" && !r.isAta).reduce((s, r) => s + r.budget, 0);
   const materialTotal = rows.filter(r => r.type === "material" && !r.isAta && !r.taskId).reduce((s, r) => s + r.budget, 0);
+  // The firm's planned material inside the jobs is a cost, never part of the sum (pengar har riktning);
+  // the customer never sees it.
+  const materialInJobs = reader === "firm"
+    ? rows.filter(r => r.type === "material" && !r.isAta && r.taskId).reduce((s, r) => s + r.budget, 0)
+    : 0;
   // The agreed jobs room by room, as the quote prices them: open a room to see its jobs.
   const byRoom = (() => {
     const groups = new Map<string, { name: string; jobs: BudgetRow[]; sum: number }>();
@@ -105,6 +110,12 @@ export function ReadOnlyBudgetView({
             <div className="flex items-center justify-between">
               <span className="text-sm">{t('budget.simpleTasks', 'Work & services')}</span>
               <span className="font-medium">{formatCurrency(taskTotal, currency)}</span>
+            </div>
+          )}
+          {materialInJobs > 0 && (
+            <div className="flex items-center justify-between pl-4 text-muted-foreground" data-testid="budget-breakdown-material-in-jobs">
+              <span className="text-xs">{t('budget.simpleMaterialInJobs', 'Material planned in the jobs, your cost')}</span>
+              <span className="text-xs tabular-nums">{formatCurrency(materialInJobs, currency)}</span>
             </div>
           )}
           {materialTotal > 0 && (
