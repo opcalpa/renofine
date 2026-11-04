@@ -36,6 +36,21 @@ export const FLOOR_STATES: FloorStateOption[] = [
 export const floorStateOption = (state: FloorState | null | undefined) =>
   FLOOR_STATES.find((s) => s.value === state) ?? null;
 
+/**
+ * What a change of material does to "Vad händer". The old material on an existing floor
+ * (behålls, slipas och lackas) swapped for another is a new floor: betong does not become
+ * "befintligt, slipas" (blind review 4 nov). A first material where none was named describes
+ * the existing floor, and a state the user chose for new floors stays. Undefined = unchanged.
+ */
+export function stateAfterMaterialChange(
+  previous: string | null | undefined,
+  next: string | null,
+  state: FloorState | null | undefined,
+): FloorState | undefined {
+  if (!previous || !next || previous === next) return undefined;
+  return state === 'keep' || state === 'refinish' ? 'new' : undefined;
+}
+
 /** Ground for "new, matching existing" — the PDF's grey, light enough for the pattern to read. */
 export const MATCHING_FILL = '#adadad';
 /** Dashed outline colour for an underfloor-heating zone. */

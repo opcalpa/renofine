@@ -26,7 +26,7 @@ import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { undo } from '../editor/core/executor';
 import { floorFinishUpdates, floorMaterialLabel, saveRoomFinishToDb, wallPaintChip } from '../utils/roomFinish';
-import { MATCHING_FILL, floorStateOption } from '../utils/floorLegend';
+import { MATCHING_FILL, floorStateOption, stateAfterMaterialChange } from '../utils/floorLegend';
 import { planRooms, polygonAreaM2, zoneLook, zoneRoomAreas } from '../utils/floorZones';
 import type { FloorPatternId } from '../canvas/utils/surfacePatterns';
 import { Choice, Row, RowGroup, TextField, useOpenRow, usePanelStandalone } from './panelParts';
@@ -192,10 +192,11 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
   };
   const roomHandlers = {
     onMaterial: (value: string | null) => {
-      // A new material starts from its own standard laying and tone.
-      update({ ...floorFinishUpdates(value), floorLayout: null, floorPaint: null });
+      // A new material starts from its own standard laying and tone; on an existing floor it is a new floor.
+      const state = stateAfterMaterialChange(room.surfaceLabel, value, room.floorState);
+      update({ ...floorFinishUpdates(value), floorLayout: null, floorPaint: null, ...(state ? { floorState: state } : {}) });
       if (value) revealSurfaces();
-      mirrorFloor({ material: value ?? undefined, specification: undefined, layout: undefined, color_hex: undefined, color_paint: undefined });
+      mirrorFloor({ material: value ?? undefined, specification: undefined, layout: undefined, color_hex: undefined, color_paint: undefined, ...(state ? { state } : {}) });
     },
     onLayout: (patch: FloorLayout) => {
       const layout = { ...(room.floorLayout ?? {}), ...patch };
@@ -269,7 +270,8 @@ export function RoomFloorPanel({ isReadOnly, projectId = null, jobsProjectId }: 
   const zoneHandlers = {
     onMaterial: (value: string | null) => {
       const look = floorFinishUpdates(value);
-      updateZone({ material: value, tint: look.surfaceTint ?? null, pattern: look.surfacePattern ?? null, layout: null, paint: null });
+      const state = stateAfterMaterialChange(zone?.material, value, zone?.state);
+      updateZone({ material: value, tint: look.surfaceTint ?? null, pattern: look.surfacePattern ?? null, layout: null, paint: null, ...(state ? { state } : {}) });
       if (value) revealSurfaces();
     },
     onLayout: (patch: FloorLayout) => updateZone({ layout: { ...(zone?.layout ?? {}), ...patch } }),
