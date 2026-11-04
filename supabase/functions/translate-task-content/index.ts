@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { roomItemSourceHash, roomSourceHash, taskSourceHash } from "../_shared/translationSource.ts";
+import { glossaryPrompt } from "../_shared/tradeGlossary.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -83,7 +84,8 @@ serve(async (req) => {
       return jsonResponse({ error: "targetLanguage is required" }, 400, req);
     }
 
-    if (targetLanguage === "en" || targetLanguage === "sv") {
+    // Only Swedish is the source; English is translated like any other language (nattprov 3 nov).
+    if (targetLanguage === "sv") {
       return jsonResponse({ translated: 0, skipped: "source language" }, 200, req);
     }
 
@@ -226,6 +228,7 @@ serve(async (req) => {
 Rules:
 - Translate tasks (title, description, checklistItems[].title), rooms (name, description) and roomItems (title, notes).
 - NEVER translate product names, brand names, color codes (NCS, RAL, Pantone), material codes, or measurements.
+${glossaryPrompt(targetLanguage)}
 - Keep the same JSON structure with three top-level arrays "tasks", "rooms" and "roomItems".
 - Return ONLY a JSON object — no markdown, no explanation.
 

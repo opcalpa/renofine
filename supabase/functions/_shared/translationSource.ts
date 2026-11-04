@@ -6,13 +6,16 @@
  * (get-worker-data) hash the same fields the same way.
  */
 
+import { GLOSSARY_VERSION } from "./tradeGlossary.ts";
+
 interface ChecklistLike {
   id: string;
   items?: Array<{ id: string; title: string }> | null;
 }
 
 async function hash(parts: unknown): Promise<string> {
-  const bytes = new TextEncoder().encode(JSON.stringify(parts));
+  // The glossary version is part of every hash: a changed word list makes the cached translations stale.
+  const bytes = new TextEncoder().encode(JSON.stringify([GLOSSARY_VERSION, parts]));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -28,4 +31,9 @@ export function roomSourceHash(r: { name: string; description: string | null }):
 
 export function roomItemSourceHash(ri: { title: string | null; notes: string | null }): Promise<string> {
   return hash([ri.title ?? "", ri.notes ?? ""]);
+}
+
+/** One free text (a greeting, a message, a note) for the runtime cache in text_translations. */
+export function textSourceHash(text: string): Promise<string> {
+  return hash([text]);
 }

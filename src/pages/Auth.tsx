@@ -18,7 +18,7 @@ import { analytics, AnalyticsEvents } from "@/lib/analytics";
 import { sendSignInLink } from "@/services/pendingDrawing";
 
 const Auth = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -77,8 +77,10 @@ const Auth = () => {
         email,
         password,
         options: {
+          // The account keeps the language it was made in (nattprov 3 nov: profiles defaulted to English).
           data: {
             name,
+            language_preference: (i18n.resolvedLanguage || i18n.language || "sv").slice(0, 2),
           },
           emailRedirectTo: `${window.location.origin}/start?confirmed=true`,
         },

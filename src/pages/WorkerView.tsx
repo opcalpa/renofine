@@ -79,7 +79,7 @@ export default function WorkerView() {
   const [error, setError] = useState<ErrorState>(null);
   const [data, setData] = useState<WorkerViewData | null>(null);
   const [workerViewMode, setWorkerViewMode] = useState<"rooms" | "list">("rooms");
-  // Translated welcome_message (filled when worker_language ≠ sv/en).
+  // Translated welcome_message (filled when worker_language ≠ sv).
   // Original always stays on data.welcomeMessage so user can toggle back.
   const [welcomeTranslated, setWelcomeTranslated] = useState<string | null>(null);
   const [showOriginalGreeting, setShowOriginalGreeting] = useState(false);

@@ -282,7 +282,7 @@ async function submitWorker(
   }
 
   const language = state.contact.language || "sv";
-  if (language !== "en" && language !== "sv") {
+  if (language !== "sv") {
     supabase.functions
       .invoke("translate-task-content", {
         body: {

@@ -1,6 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { verifiedCaller, validWorkerToken } from "../_shared/auth.ts";
 import { checkRateLimit, rateLimitedBody } from "../_shared/rateLimit.ts";
+import { glossaryPrompt } from "../_shared/tradeGlossary.ts";
+import { textSourceHash } from "../_shared/translationSource.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.0";
 
 // Spends our model key, so: a signed-in user or a live worker link, a cap per
 // hour, and a bounded body (granskning 2026-10-20, SEC-02: it answered 200 to anyone).
@@ -81,8 +84,26 @@ serve(async (req) => {
 
     const targetName = languageNames[targetLanguage];
 
-    const numberedComments = comments
-      .map((c: { id: string; content: string }, i: number) => `[${i}] ${c.content}`)
+    // The same words in the same language are translated once and read back after that, so a text
+    // reads the same every time the page opens (nattprov 3 nov).
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const items = comments as { id: string; content: string }[];
+    const hashes = await Promise.all(items.map((c) => textSourceHash(String(c.content ?? ""))));
+    const { data: cachedRows } = await sb
+      .from("text_translations")
+      .select("source_hash, translated")
+      .eq("language", targetLanguage)
+      .in("source_hash", [...new Set(hashes)]);
+    const cached = new Map((cachedRows ?? []).map((r) => [r.source_hash as string, r.translated as string]));
+    const missing = items.map((c, i) => ({ c, i })).filter(({ i }) => !cached.has(hashes[i]));
+
+    if (missing.length === 0) {
+      const translations = items.map((c, i) => ({ id: c.id, translatedContent: cached.get(hashes[i])! }));
+      return new Response(JSON.stringify({ translations }), { headers: json });
+    }
+
+    const numberedComments = missing
+      .map(({ c }, k: number) => `[${k}] ${c.content}`)
       .join("\n---\n");
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -97,7 +118,9 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are a translator. Translate each numbered comment to ${targetName}. Preserve all @[Name](id) mention markers exactly as-is — do NOT translate text inside them. Return ONLY a JSON array of objects with "index" (number) and "translatedContent" (string). No markdown, no explanation.`,
+            content: `You are a translator. Translate each numbered comment to ${targetName}. Preserve all @[Name](id) mention markers exactly as-is — do NOT translate text inside them.
+${glossaryPrompt(targetLanguage)}
+Return ONLY a JSON array of objects with "index" (number) and "translatedContent" (string). No markdown, no explanation.`,
           },
           {
             role: "user",
@@ -130,10 +153,22 @@ serve(async (req) => {
       );
     }
 
-    const translations = parsed.map((item) => ({
-      id: comments[item.index]?.id,
-      translatedContent: item.translatedContent,
-    })).filter((t) => t.id);
+    const fresh = new Map<number, string>();
+    for (const item of parsed) {
+      const hit = missing[item.index];
+      if (hit && typeof item.translatedContent === "string") fresh.set(hit.i, item.translatedContent);
+    }
+    const toCache = [...fresh].map(([i, translated]) => ({ source_hash: hashes[i], language: targetLanguage, translated }));
+    if (toCache.length) {
+      const { error: cacheError } = await sb
+        .from("text_translations")
+        .upsert(toCache, { onConflict: "source_hash,language", ignoreDuplicates: true });
+      if (cacheError) console.error("text_translations write failed:", cacheError.message);
+    }
+
+    const translations = items
+      .map((c, i) => ({ id: c.id, translatedContent: fresh.get(i) ?? cached.get(hashes[i]) }))
+      .filter((t): t is { id: string; translatedContent: string } => !!t.id && typeof t.translatedContent === "string");
 
     return new Response(
       JSON.stringify({ translations }),

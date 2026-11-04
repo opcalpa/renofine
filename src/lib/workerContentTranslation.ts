@@ -46,9 +46,12 @@ interface TranslatableData {
   thread?: Array<{ replies: Array<{ id: string; content: string; isWorker: boolean }> }>;
 }
 
-/** True when the language warrants runtime translation (sv/en are the source). */
+/**
+ * True when the language warrants runtime translation. Only Swedish is the source: the firm writes in
+ * Swedish, so a worker who picks English needs it translated like any other language (nattprov 3 nov).
+ */
 export function needsRuntimeTranslation(lang: string | null | undefined): boolean {
-  return !!lang && lang !== "sv" && lang !== "en";
+  return !!lang && lang !== "sv";
 }
 
 /**

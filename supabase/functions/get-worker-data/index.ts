@@ -480,7 +480,7 @@ serve(async (req) => {
       : requestedLang || tokenRecord.worker_language;
     let translationsMap: Record<string, { title: string; description: string | null; checklists: unknown }> = {};
     let roomTranslationsMap: Record<string, { name: string; description: string | null }> = {};
-    if (workerLang && workerLang !== "en" && workerLang !== "sv") {
+    if (workerLang && workerLang !== "sv") {
       // A translation counts only when it was made from the words that stand now
       // (source_hash): an edited task or room is translated again, never shown stale.
       const taskHash = new Map(await Promise.all((tasks || []).map(async (t) => [t.id as string, await taskSourceHash(t)] as const)));
