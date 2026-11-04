@@ -7,6 +7,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { FloorMapShape } from '../types';
 import { useFloorMapStore } from '../store';
@@ -26,7 +27,7 @@ export function isModuleUnit(shape: FloorMapShape): boolean {
   return def.grammar?.kind === 'cabinet' || /garderob|skåp|wardrobe|cabinet/i.test(`${shape.name ?? ''} ${def.name}`);
 }
 
-export function ElevationObjectRow({ shape, disabled }: { shape: FloorMapShape; disabled?: boolean }) {
+export function ElevationObjectRow({ shape, disabled, onDelete }: { shape: FloorMapShape; disabled?: boolean; onDelete?: () => void }) {
   const { t } = useTranslation();
   const def = getObjectDef(shape);
   const size = objectSize(shape);
@@ -84,6 +85,19 @@ export function ElevationObjectRow({ shape, disabled }: { shape: FloorMapShape; 
       >
         {t('objectDetails.openShort', 'Detaljer')}
       </button>
+      {/* Visible, not only the Delete key a first-timer does not know (blind review 4 nov). */}
+      {!disabled && onDelete && (
+        <button
+          type="button"
+          className="flex h-7 w-7 items-center justify-center rounded-md text-gray-500 hover:bg-red-50 hover:text-red-600"
+          title={t('elevationRow.deleteTitle', 'Ta bort (Delete). Ångra finns i notisen och i raden till vänster.')}
+          aria-label={t('common.delete', 'Ta bort')}
+          data-testid="elevation-object-delete"
+          onClick={onDelete}
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      )}
     </div>
   );
 }

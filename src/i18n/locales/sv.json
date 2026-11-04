@@ -11254,6 +11254,7 @@
     "heightHint": "Läses från väggarna runt rummet. Ändra den på väggen: dubbelklicka en vägg och ändra höjden."
   },
   "elevationRow": {
+    "deleteTitle": "Ta bort (Delete). Ångra finns i notisen och i raden till vänster.",
     "noRoom": "Det finns ingen plats för {{w}} cm här: något står redan där. Välj en smalare bredd eller flytta det som står i vägen.",
     "width": "Bredd",
     "moduleTitle": "Gör den {{cm}} cm bred. Den står kvar mot hörnet eller grannen den står närmast.",

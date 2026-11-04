@@ -11254,6 +11254,7 @@
     "heightHint": "Read from the walls round the room. Change it on the wall: double-click a wall and change its height."
   },
   "elevationRow": {
+    "deleteTitle": "Delete (Delete key). Undo is in the notice and in the bar on the left.",
     "noRoom": "There is no room for {{w}} cm here: something already stands there. Pick a narrower width or move what is in the way.",
     "width": "Width",
     "moduleTitle": "Make it {{cm}} cm wide. It stays against the corner or the neighbour it is nearest.",

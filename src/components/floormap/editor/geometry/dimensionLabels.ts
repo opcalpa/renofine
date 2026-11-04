@@ -13,8 +13,8 @@
 import type { FloorMapShape } from '../../types';
 import { isHiddenOnPlan } from '../planLayers';
 import { objectBounds } from '../objects/objectModel';
-import { doorLeaf, openingPlacement } from './openingGeometry';
-import { formatWorldAsMm } from '../core/units';
+import { doorLeaf, hasSill, openingPlacement } from './openingGeometry';
+import { formatWorldAsMm, mmToWorld } from '../core/units';
 import type { LabelBox } from './roomLabel';
 import type { DimensionRun } from './wallRun';
 import type { WallSideKey } from './wallSides';
@@ -169,6 +169,9 @@ export function planObjectBoxes(shapes: FloorMapShape[], planId: string | null, 
  * A door's leaf and swing, as a box a wall's length keeps clear of (Cowork F417: the swing was drawn
  * over "3 050 mm"). The quarter circle drawn in OpeningsLayer, from the hinge.
  */
+/** How far past a wall's face a length is written, mm: the reach of an opening's keep-clear box. */
+const GAP_REACH_MM = 220;
+
 function swingBoxes(shapes: FloorMapShape[], planId: string | null): LabelBox[] {
   const walls = new Map(shapes.filter((s) => s.type === 'wall').map((w) => [w.id, w]));
   const out: LabelBox[] = [];
@@ -176,10 +179,25 @@ function swingBoxes(shapes: FloorMapShape[], planId: string | null): LabelBox[] 
     if (o.type !== 'opening' || o.hidden || !o.parentWallId) continue;
     if (planId && o.planId && o.planId !== planId) continue;
     const kind = o.openingKind ?? 'door';
-    if (kind !== 'door' && kind !== 'balcony_door') continue;
     const wall = walls.get(o.parentWallId);
     const placement = wall && openingPlacement(o, wall);
     if (!placement) continue;
+    // The gap itself, out past both faces as far as a length stands: a figure written across a door or
+    // a passage reads as "2 [door] mm" (blind review 4 nov). Windows keep the wall's line, so not them.
+    if (!hasSill(kind)) {
+      const { u, n, halfThickness } = placement.frame;
+      const hw = placement.widthWorld / 2;
+      const reach = halfThickness + mmToWorld(GAP_REACH_MM);
+      const c = placement.center;
+      const pts = [-1, 1].flatMap((a) => [-1, 1].map((b) => ({ x: c.x + u.x * hw * a + n.x * reach * b, y: c.y + u.y * hw * a + n.y * reach * b })));
+      out.push({
+        x0: Math.min(...pts.map((p) => p.x)),
+        y0: Math.min(...pts.map((p) => p.y)),
+        x1: Math.max(...pts.map((p) => p.x)),
+        y1: Math.max(...pts.map((p) => p.y)),
+      });
+    }
+    if (kind !== 'door' && kind !== 'balcony_door') continue;
     const { hinge, arcRotationDeg } = doorLeaf(placement, o.openingDirection, o.metadata?.swingSide as 'left' | 'right' | undefined);
     const r = placement.widthWorld;
     const pts = [hinge];

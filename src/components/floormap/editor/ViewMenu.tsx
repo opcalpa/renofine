@@ -161,7 +161,7 @@ export const ViewMenu = () => {
         </Button>
       </PopoverTrigger>
       {/* z above the demo banner (z-[59]) which otherwise covers the top rows */}
-      <PopoverContent align="end" sideOffset={8} className="z-[70] max-h-[calc(100vh-5rem)] w-80 overflow-y-auto p-2" data-testid="view-menu">
+      <PopoverContent align="end" sideOffset={8} collisionPadding={8} className="z-[70] max-h-[var(--radix-popover-content-available-height)] w-80 overflow-y-auto overscroll-contain p-2" data-testid="view-menu">
         {onPlan && (
           <>
             <div role="radiogroup" aria-label={t('sheets.title', 'Välj vad ritningen ska visa')}>

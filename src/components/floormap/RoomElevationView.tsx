@@ -1134,6 +1134,15 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     fetchCommentData();
   }, [segmentObjects]);
 
+  // A deletion says how to get it back, as on the plan (blind review 4 nov: "Objekt borttaget" with no way back).
+  const undoAction = useCallback(() => ({ label: t('common.undo', 'Ångra'), onClick: () => historyUndo() }), [t]);
+  const removeSelectedObject = useCallback(() => {
+    if (!selectedObjectId) return;
+    deleteShape(selectedObjectId);
+    setSelectedObjectId(null);
+    toast.success(t('elevation.objectDeleted', 'Objekt borttaget'), { action: undoAction() });
+  }, [selectedObjectId, deleteShape, undoAction, t]);
+
   // ⌘S and a confirmed note: save now, through the plan's autosave queue (`ViewAutosave`).
   // Everything else is saved by itself a moment after the change, as on the plan.
   const handleSave = useCallback(() => {
@@ -1172,12 +1181,10 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         const ids = elevSel.multiIds;
         execute('shape.delete', { ids, confirmed: true });
         elevSel.clear();
-        toast.success(t('elevation.objectsDeleted', '{{count}} objekt borttagna', { count: ids.length }));
+        toast.success(t('elevation.objectsDeleted', '{{count}} objekt borttagna', { count: ids.length }), { action: undoAction() });
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && selectedObjectId) {
         e.preventDefault();
-        deleteShape(selectedObjectId);
-        setSelectedObjectId(null);
-        toast.success(t('elevation.objectDeleted', 'Objekt borttaget'));
+        removeSelectedObject();
       }
 
       // Undo: Cmd+Z (Mac) or Ctrl+Z (Windows)
@@ -1250,7 +1257,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedObjectId, elevSel, clipboard, currentSegment, segmentObjects, currentPlanId, deleteShape, undo, redo, canUndo, canRedo, addShape, handleSave, t, viewOnly]);
+  }, [selectedObjectId, elevSel, clipboard, currentSegment, segmentObjects, currentPlanId, deleteShape, undo, redo, canUndo, canRedo, addShape, handleSave, t, viewOnly, removeSelectedObject, undoAction]);
 
   // Navigation (segment-based)
   const goToPreviousSegment = useCallback(() => {
@@ -2437,7 +2444,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           objectDetailsOpenId !== selectedObjectId && (() => {
             const obj = segmentObjects.find((o) => o.id === selectedObjectId && o.type !== 'text' && o.wallRelative);
             const stored = obj ? shapes.find((s) => s.id === obj.id) : undefined;
-            return stored ? <ElevationObjectRow shape={stored} /> : null;
+            return stored ? <ElevationObjectRow shape={stored} disabled={viewOnly} onDelete={removeSelectedObject} /> : null;
           })()}
 
         {/* v2: editing chip for the selected opening — width, flip, delete */}

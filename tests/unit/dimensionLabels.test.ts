@@ -67,12 +67,26 @@ test('a door swinging in the middle of the wall sends its length aside (Cowork F
   const wallRun = { ids: ['w'], a: { x: 0, y: 0 }, b: { x: 305, y: 0 } };
   for (const direction of ['left', 'right'] as const) {
     const boxes = swings(direction);
-    assert.equal(boxes.length, 1, 'one swing');
-    const [swing] = boxes;
+    assert.equal(boxes.length, 2, 'the gap and the swing');
+    const swing = boxes.find((b) => b.y1 - b.y0 > 80)!;
     assert.ok(swing.x1 - swing.x0 > 80 && swing.y1 - swing.y0 > 80, 'the quarter circle, 900 mm each way');
     const [d] = dimensionLabels([wallRun], 1, [], boxes);
     const half = d.width / 2;
-    const clear = d.x + half < swing.x0 || d.x - half > swing.x1 || (d.offsetY > 0 ? swing.y0 >= 0 : swing.y1 <= 0);
-    assert.ok(clear, `${direction}: the length ${d.x} is not written in the swing ${JSON.stringify(swing)}`);
+    for (const b of boxes) {
+      const clear = d.x + half < b.x0 || d.x - half > b.x1 || (d.offsetY > 0 ? b.y0 >= 0 : b.y1 <= 0);
+      assert.ok(clear, `${direction}: the length ${d.x} is not written in ${JSON.stringify(b)}`);
+    }
   }
+});
+
+test('a length is not written across a passage: "2 [door] mm" (blind review 4 nov)', () => {
+  useFloorMapStore.setState({ scaleSettings: { ...useFloorMapStore.getState().scaleSettings, pixelsPerMm: 0.1 } });
+  const wall = { id: 'w', type: 'wall', thicknessMM: 100, coordinates: { x1: 0, y1: 0, x2: 400, y2: 0 } } as unknown as FloorMapShape;
+  const passage = { id: 'p', type: 'opening', openingKind: 'passage', parentWallId: 'w', positionOnWall: 0.5, metadata: { widthMM: 800 } } as unknown as FloorMapShape;
+  const boxes = planObjectBoxes([wall, passage], null, []);
+  assert.equal(boxes.length, 1, 'the gap, no swing');
+  const [gap] = boxes;
+  assert.ok(gap.y0 < -5 && gap.y1 > 5, 'out past both faces');
+  const [d] = dimensionLabels([{ ids: ['w'], a: { x: 0, y: 0 }, b: { x: 400, y: 0 } }], 1, [], boxes);
+  assert.ok(d.x + d.width / 2 < gap.x0 || d.x - d.width / 2 > gap.x1, `the length ${d.x} stands beside the gap ${JSON.stringify(gap)}`);
 });
