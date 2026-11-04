@@ -119,6 +119,9 @@ created: 2026-11-03
 ---
 ## Scenen bredvid stegen: Budget och Inköp motsäger varandra, och ett rum leder inte till sina pengar
 
+**4 nov eftermiddag:** demots inköp förbrukar planerade materialrader (b0cf0ba7, migration 20261104140000): materialbudget
+29 053, inköpt 16 752, kvar +12 301. Kvar på kortet: material i fördelningen, rummets panel utan arbeten/pengar.
+
 **4 nov (omdömesmodellen):** Spenderat-frågan avgjord i `budget-money-has-direction-2026-11-04` (pengar har riktning;
 ordet försvinner; seedfel på Colorama-raderna). Eget blad i `own-sheet-shows-the-counting-2026-11-04`, Väggdetaljer i
 `wall-length-along-several-rooms-2026-11-04`. Kvar här: demots inköp kopplade till materialbudgeten, Tillägg 3 840 i
