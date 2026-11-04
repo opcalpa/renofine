@@ -554,7 +554,7 @@ flikarna direkt och låt innehållet fylla på; mät var sekunderna går (PostHo
 
 ---
 id: onboarding-grade-2026-11-01
-status: todo
+status: done
 priority: P1
 tags: [onboarding, ux, copy, avskalning, omdomesmodellen]
 created: 2026-11-01
@@ -597,7 +597,14 @@ Skapa återanvänder den) · (c) rundturen stängs med Esc, krysset 32 px · (d)
 inloggade hemägarens Översikt: "Nästa: skriv in måtten för X" (öppnar rummets bredd) eller "Nästa: be hantverkare om offert",
 Starta projekt är inte längre primär · "gratis" bytt på tyska, franska, spanska och engelska som på svenska.
 Kvar: arbetstiteln upprepar rummet som står i kolumnen bredvid ("Ny dusch, Badrum" | Badrum). **Rättat 4 nov kväll
-(606898a9):** listan visar "Ny dusch" när rumskolumnen syns. **Kvar enbart Carls beslut:** "Kom igång gratis" = konto eller gästläge.
+(606898a9):** listan visar "Ny dusch" när rumskolumnen syns. **Beslut 4 nov (omdömesmodellen, Carls ja):** "Kom igång gratis" = gästläge utan formulär (så var det redan sedan 1 nov), och
+kontot efterfrågas vid förlustögonblicket med ETT e-postfält, som "Spara min ritning" (PLG-standard: värdet före kontot, väggen
+direkt efter). **Byggt samma kväll (arbetshästen):** gästprojektets vägg (`GuestLoginPrompt`: Spara planen, Starta projekt, Be om
+offert, bannerns Skapa konto) är ett e-postfält → `saveGuestProjectsByEmail` (becomeUserByEmail + flytten) → det sparade
+projektet + länk i mejlet; adress med konto får inloggningslänk och projektet väntar i webbläsaren. Flytten tar nu bredd, djup,
+takhöjd och rumstyp (tog bara ytan förut; provat med Sofias testkonto, städat). PostHog `guest_wall_shown`/`guest_wall_email_given`.
+e2e guest-wall. **Kvar:** den lyckade vägen med ny adress provad skarpt (skapar prod-konto, Carls ok); trattens insikt i PostHog när
+data finns; e2e guest-plan "landing carries intent" letar efter chipet Badrummet som startsidans scen tog bort 3 nov (inaktuellt).
 
 ---
 id: new-project-card-blind-review-2026-11-01
