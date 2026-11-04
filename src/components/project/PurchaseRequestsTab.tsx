@@ -1059,7 +1059,7 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
         <div className="min-w-0">
           <span className="kicker">{t('purchases.kicker', 'Inköp & material')}</span>
           <h2 className="font-display text-xl font-normal tracking-tight mt-0.5">
-            {liveOrderMaterials.length} {t('purchases.orders', 'inköp')} · {liveOrderMaterials.filter(m => m.status === 'paid').length} {t('materialStatuses.paid', 'betalda')}
+            {t('purchases.ordersCount', { count: purchaseOrders.length })} · {t('purchases.paidCount', { count: purchaseOrders.filter((po) => po.paid_at).length })}
           </h2>
         </div>
         {(isProjectOwner || userPurchasesAccess === 'edit' || userPurchasesAccess === 'create') && (
@@ -1272,7 +1272,7 @@ const PurchaseRequestsTab = ({ projectId, openEntityId, onEntityOpened, currency
             {totalBudget > 0 && (
               <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-t border-border text-xs">
                 <span className="text-muted-foreground">{t("purchases.remainingVsBudget", "Kvar mot budget")}</span>
-                <span className={cn("tnum font-medium", remaining < 0 ? "text-destructive" : "text-emerald-600")}>
+                <span className={cn("tnum font-medium", remaining < 0 ? "text-destructive" : consumed > 0 ? "text-emerald-600" : "text-muted-foreground")}>
                   {maskEconomy ? "—" : `${remaining >= 0 ? "+" : ""}${formatCurrency(remaining, currency)}`}
                 </span>
               </div>

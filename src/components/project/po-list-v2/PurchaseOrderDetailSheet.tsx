@@ -54,7 +54,17 @@ interface ExtraAttachment {
   created_at: string;
 }
 
-function POExtraAttachments({ poId, projectId }: { poId: string; projectId: string }) {
+function POExtraAttachments({
+  poId,
+  projectId,
+  canEdit,
+  hasReceipt,
+}: {
+  poId: string;
+  projectId: string;
+  canEdit: boolean;
+  hasReceipt: boolean;
+}) {
   const { t } = useTranslation();
   const [items, setItems] = useState<ExtraAttachment[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -134,17 +144,23 @@ function POExtraAttachments({ poId, projectId }: { poId: string; projectId: stri
     await refetch();
   };
 
+  // A reader has nothing to do with an empty attachment box.
+  if (!canEdit && items.length === 0) return null;
+
   return (
-    <div className="mt-3">
+    <div className={hasReceipt ? "mt-3" : undefined}>
       <div className="flex items-center justify-between mb-2">
         <span className="rf-eyebrow">
-          {t("purchases.moreAttachments", "Fler bilagor")}
+          {hasReceipt
+            ? t("purchases.moreAttachments", "Fler bilagor")
+            : t("purchases.attachments", "Bilagor")}
           {items.length > 0 && (
             <span className="rf-num ml-1.5" style={{ color: "var(--rf-fg-muted)" }}>
               {items.length}
             </span>
           )}
         </span>
+        {canEdit && (
         <Button
           type="button"
           variant="ghost"
@@ -161,6 +177,7 @@ function POExtraAttachments({ poId, projectId }: { poId: string; projectId: stri
           )}
           {t("purchases.attachFile", "Bifoga fil")}
         </Button>
+        )}
         <input
           ref={(el) => setInputEl(el)}
           type="file"
@@ -180,7 +197,9 @@ function POExtraAttachments({ poId, projectId }: { poId: string; projectId: stri
             border: "1px dashed var(--rf-hairline)",
           }}
         >
-          {t("purchases.noExtraAttachments", "Inga ytterligare bilagor")}
+          {hasReceipt
+            ? t("purchases.noExtraAttachments", "Inga ytterligare bilagor")
+            : t("purchases.noAttachments", "Inga bilagor än")}
         </div>
       ) : (
         <div className="space-y-1.5">
@@ -216,6 +235,7 @@ function POExtraAttachments({ poId, projectId }: { poId: string; projectId: stri
                 >
                   {f.file_name}
                 </button>
+                {canEdit && (
                 <button
                   type="button"
                   onClick={() => handleUnlink(f.id)}
@@ -225,6 +245,7 @@ function POExtraAttachments({ poId, projectId }: { poId: string; projectId: stri
                 >
                   <X className="h-3 w-3" />
                 </button>
+                )}
               </div>
             );
           })}
@@ -555,7 +576,7 @@ function SheetBody(props: PurchaseOrderDetailSheetProps) {
             >
               {t(statusStyle.key, po.status)}
             </span>
-            {po.source && (
+            {po.source && po.source !== "manual" && (
               <span
                 className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px]"
                 style={{
@@ -648,8 +669,6 @@ function SheetBody(props: PurchaseOrderDetailSheetProps) {
               </span>
             </>
           )}
-          <span style={{ color: "var(--rf-hairline)" }}>·</span>
-          <span>#{po.id.slice(0, 8)}</span>
         </div>
 
         {po.notes && (
@@ -724,7 +743,12 @@ function SheetBody(props: PurchaseOrderDetailSheetProps) {
               <ReceiptAttachment filePath={po.receipt_file_path} />
             </>
           )}
-          <POExtraAttachments poId={po.id} projectId={props.projectId} />
+          <POExtraAttachments
+            poId={po.id}
+            projectId={props.projectId}
+            canEdit={canEdit}
+            hasReceipt={!!po.receipt_file_path}
+          />
         </div>
 
         {/* Allocate-all section */}
@@ -1028,6 +1052,7 @@ export function PurchaseOrderDetailSheet(props: PurchaseOrderDetailSheetProps) {
         <SheetContent
           side="right"
           overlayClassName="bg-transparent pointer-events-none"
+          hideClose
           className="rf-paper flex w-[540px] max-w-[92vw] flex-col gap-0 p-0 overflow-hidden"
         >
           <VisuallyHidden>

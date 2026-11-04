@@ -11,12 +11,14 @@
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Group, Line, Text } from 'react-konva';
 import { FloorMapShape, PolygonCoordinates } from '../../types';
 import { wallFrame, openingPlacement, Point } from '../geometry/openingGeometry';
 import { formatWorldAsMm } from '../core/units';
 import { faceEnds, type DimensionReference } from '../geometry/faceLength';
 import { pointInPolygon } from '../../utils/roomItemLink';
+import { roomsBesideWall } from '../geometry/wallSides';
 
 interface DimensionChainLayerProps {
   shapes: FloorMapShape[];
@@ -59,7 +61,9 @@ const DimensionRow: React.FC<{
   tickHalf: Point;
   fontSize: number;
   labelLift: Point;
-}> = ({ points, offset, tickHalf, fontSize, labelLift }) => (
+  /** Says what the figure is when it is not the inside of a room ("utvändigt", "väggmitt"). */
+  suffix?: string;
+}> = ({ points, offset, tickHalf, fontSize, labelLift, suffix }) => (
   <>
     {points.map((p, i) => (
       <Line
@@ -81,7 +85,7 @@ const DimensionRow: React.FC<{
       if (length < 1) return null;
       const midX = (p.x + q.x) / 2 + offset.x + labelLift.x;
       const midY = (p.y + q.y) / 2 + offset.y + labelLift.y;
-      const label = formatWorldAsMm(length);
+      const label = suffix ? `${formatWorldAsMm(length)} ${suffix}` : formatWorldAsMm(length);
       return (
         <React.Fragment key={`seg-${i}`}>
           <Line
@@ -111,6 +115,7 @@ export const DimensionChainLayer: React.FC<DimensionChainLayerProps> = ({
   zoom,
   dimensionReference = 'inside',
 }) => {
+  const { t } = useTranslation();
   if (selectedIds.length !== 1) return null;
   const wall = shapes.find((s) => s.id === selectedIds[0] && s.type === 'wall');
   if (!wall) return null;
@@ -145,6 +150,15 @@ export const DimensionChainLayer: React.FC<DimensionChainLayerProps> = ({
       : { a: 0, b: 0 };
   const start = { x: frame.a.x + frame.u.x * inset.a, y: frame.a.y + frame.u.y * inset.a };
   const end = { x: frame.b.x - frame.u.x * inset.b, y: frame.b.y - frame.u.y * inset.b };
+  // A figure that is not a room's inside says what it is (beslut 27 okt): the chain stands on the side
+  // away from the wall's room, which is the outside unless another room lies there.
+  const chainSideRoom = roomsBesideWall(wall, shapes, planId)[sign === 1 ? 'front' : 'back'];
+  const totalSuffix =
+    dimensionReference === 'centre'
+      ? t('floormap.wallLength.centre', 'väggmitt')
+      : chainSideRoom
+        ? undefined
+        : t('floormap.wallLength.outside', 'utvändigt');
   const chainPoints: Point[] = [
     start,
     ...openings.flatMap((p) => [p.edgeStart, p.edgeEnd]),
@@ -170,6 +184,7 @@ export const DimensionChainLayer: React.FC<DimensionChainLayerProps> = ({
         tickHalf={tickHalf}
         fontSize={px(10)}
         labelLift={labelLift}
+        suffix={totalSuffix}
       />
     </Group>
   );
