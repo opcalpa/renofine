@@ -52,7 +52,7 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
 
   return (
     <section className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-10 md:px-12 md:pb-24 md:pt-20">
-      <div className="flex flex-col gap-5 md:gap-7 min-[1120px]:flex-row min-[1120px]:items-end min-[1120px]:justify-between min-[1120px]:gap-12 xl:gap-16">
+      <div className="flex flex-col gap-5 md:gap-7 min-[1120px]:flex-row min-[1120px]:items-start min-[1120px]:justify-between min-[1120px]:gap-12 xl:gap-16">
         <h1
           className="m-0 text-[44px] leading-[1] md:text-[84px] md:leading-[0.98] [text-wrap:balance] min-[1120px]:max-w-[640px] min-[1120px]:flex-none"
           style={{
@@ -65,8 +65,8 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
         >
           {desktop ? t("landingV3.hero.h1", "Rita upp bostaden. Resten räknas fram.") : t("landingV3.hero.h1Mobile", "Lägg in planritningen. Resten räknas fram.")}
         </h1>
-        {/* From 1120 px the copy stands beside the headline, bottoms aligned, so the hero fills the demo's width. */}
-        <div className="flex flex-col gap-5 md:gap-7 min-[1120px]:max-w-[460px] min-[1120px]:gap-6">
+        {/* From 1120 px the copy stands beside the headline, tops aligned, so the hero fills the demo's width. */}
+        <div className="flex flex-col gap-5 md:gap-7 min-[1120px]:max-w-[460px] min-[1120px]:gap-6 min-[1120px]:pt-3">
           <p className="m-0 max-w-[560px] text-[17px] leading-[1.45] md:text-[21px] min-[1120px]:text-[18px]" style={{ color: "var(--lp-fg-muted)" }}>
             {desktop
               ? t(
