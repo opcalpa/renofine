@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { titleBesideRoom } from "@/lib/titleBesideRoom";
 import { useTranslation } from "react-i18next";
 import { useTaxDeductionVisible } from "@/hooks/useTaxDeduction";
 import { supabase } from "@/integrations/supabase/client";
@@ -2238,7 +2239,11 @@ export function PlanningTaskList({
                             className={`text-left hover:underline hover:text-primary transition-colors ${task.status === "completed" ? "line-through text-muted-foreground" : ""}`}
                             onClick={() => setEditTaskId(task.id)}
                           >
-                            {task.title}
+                            {(() => {
+                              // The room column (from sm) says the room; the title only says it on a phone.
+                              const { core, suffix } = show.room ? titleBesideRoom(task.title, task.room_names) : { core: task.title, suffix: "" };
+                              return <>{core}{suffix && <span className="sm:hidden">{suffix}</span>}</>;
+                            })()}
                           </button>
                           {matCount > 0 && (
                             <button

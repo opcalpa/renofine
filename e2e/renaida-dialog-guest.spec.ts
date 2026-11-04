@@ -242,4 +242,6 @@ test('det man skriver i Vad syns i förhandsvisningen innan Skapa, med mått och
   // Skapa used the read it already had: one call for the text, not two.
   expect(calls).toBe(1);
   await expect(page.getByText('Ny dusch, Badrum').first()).toBeVisible({ timeout: 10000 });
+  // In the jobs table the room column says Badrum, so the title does not say it again.
+  await expect(page.getByRole('button', { name: 'Ny dusch', exact: true }).first()).toBeVisible();
 });

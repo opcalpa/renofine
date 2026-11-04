@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo, useRef } from "react";
+import { titleBesideRoom } from "@/lib/titleBesideRoom";
 import { GuestLoginPrompt } from "@/components/guest/GuestLoginPrompt";
 import { GuestPlanCard } from "./GuestPlanCard";
 
@@ -517,7 +518,8 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
                                 className="text-sm font-medium text-left flex-1 rounded px-1 -mx-1 hover:bg-muted cursor-text transition-colors"
                                 onClick={() => startEdit(task.id, "title", task.title)}
                               >
-                                {task.title}
+                                {/* The room column says the room; the title does not say it again. */}
+                                {show.room && task.room_id ? titleBesideRoom(task.title, [roomMap.get(task.room_id) ?? ""]).core : task.title}
                               </button>
                               {canEstimate && (
                                 <button
