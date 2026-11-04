@@ -173,7 +173,8 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
         className={cn(
           "sm:max-w-[425px]",
           // Beside the drawing, not on top of the room it is asking about.
-          !modal && "md:top-auto md:bottom-6 md:translate-x-0 md:translate-y-0",
+          // Above the zoom bar and Renaida's button in the corner, so zooming stays in reach (blind review 4 nov).
+          !modal && "md:top-auto md:bottom-20 md:translate-x-0 md:translate-y-0",
           !modal && (side === 'right' ? "md:left-auto md:right-6" : "md:left-24 md:right-auto")
         )}
       >

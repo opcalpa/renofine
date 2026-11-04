@@ -245,7 +245,6 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
   };
 
   const currentPlan = plans.find(p => p.id === currentPlanId);
-  const currentPlanShapes = shapes.filter(s => s.planId === currentPlanId);
 
   return (
     <header className="h-14 border-b border-border bg-card/95 backdrop-blur-md fixed top-0 left-0 right-0 z-[60] flex items-center px-2 md:px-4 gap-1 md:gap-4 shadow-sm">
@@ -382,16 +381,6 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
               <span className="hidden md:inline max-w-[200px] truncate">
                 {currentPlan?.name || t('floormap.selectPlan', 'Select plan')}
               </span>
-              {currentPlanShapes.length > 0 && (
-                <Badge
-                  variant="secondary"
-                  className="ml-1 hidden sm:inline-flex"
-                  // A bare "17" read as nothing (blind review 22 okt): say what it counts.
-                  title={t('floormap.planShapeCount', '{{count}} saker på planen: väggar, rum, dörrar och inredning', { count: currentPlanShapes.length })}
-                >
-                  {currentPlanShapes.length}
-                </Badge>
-              )}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-[300px]">
