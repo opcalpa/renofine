@@ -405,6 +405,14 @@ one. Detection comes from not knowing the answer, not from being human.
   breaks them. Keep unit tests free of network, browser APIs and flakes.
 - GitHub Actions for e2e is deliberately NOT set up yet: e2e runs against the
   live demo and flakes; a CI that is sometimes red for no reason gets ignored.
+- **The eval gate is the one CI check (2026-11-04).** `npm run eval:gate` runs the
+  router, extraction and checklist golden sets with deterministic scorers only
+  (~1.5 min, a few öre); thresholds and why live in `evals/gate.mjs`.
+  `.github/workflows/eval-gate.yml` runs it when `supabase/functions/**` or
+  `evals/**` changes. Deploy an AI edge function with
+  `npm run deploy:fn -- <name>`: the gate first, no deploy if it is red. A
+  prompt or schema change that lowers a threshold is a regression, not a reason
+  to lower the threshold.
 
 ## Pending Migrations & Deploy Steps
 

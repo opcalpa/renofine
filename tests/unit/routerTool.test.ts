@@ -1,0 +1,74 @@
+/**
+ * Renaida's router tool (2026-11-04): the strict schema and the reshaping of its
+ * arguments into what normalizeProposals reads. supabase/functions/_shared/routerTool.ts.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildProposeTool, toRawProposals, dropRepeatedProjectNotes } from '../../supabase/functions/_shared/routerTool';
+
+const ctx = {
+  rooms: [{ id: 'r-bath', name: 'Badrum' }],
+  tasks: [{ id: 't-tile', title: 'Kakelsättning badrum' }],
+  members: [{ id: 'm-ahmed', name: 'Ahmed' }],
+};
+
+const note = (target: string, targetId: string, text: string) => ({ summary: '', action: { type: 'add_note', target, targetId, text } });
+
+test('ids are enums over the project', () => {
+  const tool = buildProposeTool(ctx) as { function: { parameters: { $defs: Record<string, { enum?: string[] }> } } };
+  const defs = tool.function.parameters.$defs;
+  assert.deepEqual(defs.TaskId.enum, ['t-tile']);
+  assert.deepEqual(defs.RoomId.enum, ['r-bath']);
+  assert.deepEqual(defs.MemberId.enum, ['m-ahmed']);
+});
+
+test('an empty project has no task, room or member actions', () => {
+  const tool = buildProposeTool({ rooms: [], tasks: [], members: [] });
+  const json = JSON.stringify(tool);
+  assert.ok(!json.includes('"update_task"'));
+  assert.ok(!json.includes('"assign_task"'));
+  assert.ok(!json.includes('$defs'));
+});
+
+test('a homeowner gets no quote or rate actions', () => {
+  const json = JSON.stringify(buildProposeTool({ ...ctx, userType: 'homeowner' }));
+  assert.ok(!json.includes('"open_feature"'));
+  assert.ok(!json.includes('"set_default_rate"'));
+});
+
+test('null means "not said", except in changes where it clears', () => {
+  const [p] = toRawProposals({
+    proposals: [{
+      summary: 's', confidence: 1, matchConfidence: null, candidateTaskIds: [],
+      action: { type: 'update_task', taskId: 't-tile', changes: [{ field: 'due_date', value: null }, { field: 'budget', value: '15000' }] },
+    }, {
+      summary: 'k', confidence: 1, matchConfidence: null, candidateTaskIds: [],
+      action: { type: 'create_purchase', roomId: null, item: 'Spikar', quantity: null, unit: null },
+    }],
+  });
+  assert.deepEqual(p.action, { type: 'update_task', taskId: 't-tile', changes: { due_date: null, budget: 15000 } });
+  assert.ok(!('matchConfidence' in p));
+  const [, purchase] = toRawProposals({ proposals: [{ action: { type: 'create_purchase', roomId: null, item: 'Spikar', quantity: null, unit: null } }, { action: { type: 'create_purchase', roomId: null, item: 'Spikar', quantity: null, unit: null } }] });
+  assert.deepEqual(purchase.action, { type: 'create_purchase', item: 'Spikar' });
+});
+
+test('a room instruction repeated on the project is dropped', () => {
+  const out = dropRepeatedProjectNotes([
+    note('room', 'r-bath', 'Inga arbeten där före den 15:e.'),
+    note('project', 'project', 'Inga arbeten i badrummet före den 15:e.'),
+  ]);
+  assert.equal(out.length, 1);
+  assert.equal((out[0].action as { target: string }).target, 'room');
+});
+
+test('a different project note stays', () => {
+  const out = dropRepeatedProjectNotes([
+    note('room', 'r-bath', 'Inga arbeten där före den 15:e.'),
+    note('project', 'project', 'Containern hämtas på fredag.'),
+  ]);
+  assert.equal(out.length, 2);
+});
+
+test('a project note alone stays', () => {
+  assert.equal(dropRepeatedProjectNotes([note('project', 'project', 'Nyckeln ligger hos grannen.')]).length, 1);
+});

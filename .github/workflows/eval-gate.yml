@@ -1,0 +1,45 @@
+# Eval gate: Renaida's router, project extraction and work checklists against
+# their golden sets, deterministic scorers only (evals/gate.mjs has the
+# thresholds and why). Runs only when AI code or evals change, so the
+# e2e flakiness kept out of CI stays out. About 1.5 minutes and a few öre.
+name: Eval gate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/**"
+      - "evals/**"
+      - ".github/workflows/eval-gate.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/**"
+      - "evals/**"
+      - ".github/workflows/eval-gate.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: eval-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # No npm install: the runners use only Node built-ins.
+      - name: Run eval gate
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node evals/gate.mjs
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/*-20*.json
+          retention-days: 30

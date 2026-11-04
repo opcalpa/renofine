@@ -78,7 +78,6 @@ export function buildProposeTool({ rooms, tasks, members, userType = null }: Rou
       description: nullable(str),
     }),
   ];
-  if (hasRooms) actions.push(action("add_note", { target: { type: "string", enum: ["room"] }, targetId: { $ref: "#/$defs/RoomId" }, text: str }));
   if (hasTasks) {
     actions.push(
       action("update_task", {
@@ -96,7 +95,6 @@ export function buildProposeTool({ rooms, tasks, members, userType = null }: Rou
       action("toggle_checklist", { taskId, itemText: str, completed: nullable({ type: "boolean" }) }),
       action("create_checklist", { taskId, title: nullable(str), items: { type: "array", items: str } }),
       action("remove_checklist_item", { taskId, itemText: str }),
-      action("add_note", { target: { type: "string", enum: ["task"] }, targetId: taskId, text: str }),
     );
     if (hasMembers) actions.push(action("assign_task", { taskId, assigneeProfileId: { $ref: "#/$defs/MemberId" } }));
   }
@@ -110,10 +108,21 @@ export function buildProposeTool({ rooms, tasks, members, userType = null }: Rou
     );
   }
 
-  // Most specific first: with the project-wide note listed before the room and
-  // task notes, the model saved a room instruction on both (3 of 6 runs, 4 nov).
+  // ONE note action whose target is a field. With a separate note variant per
+  // target, the model filled two of them for one room instruction (room AND
+  // project) in 6 of 10 runs (4 nov); ordering the variants did not fix it.
+  const noteTargets = [...(hasTasks ? ["task"] : []), ...(hasRooms ? ["room"] : []), "project"];
+  const noteIds: Json[] = [
+    ...(hasTasks ? [{ $ref: "#/$defs/TaskId" }] : []),
+    ...(hasRooms ? [{ $ref: "#/$defs/RoomId" }] : []),
+    { type: "string", enum: ["project"] },
+  ];
   actions.push(
-    action("add_note", { target: { type: "string", enum: ["project"] }, targetId: str, text: str }),
+    action("add_note", {
+      target: { type: "string", enum: noteTargets, description: "The most specific place: the task, else the room, else the project" },
+      targetId: { anyOf: noteIds, description: "The task or room id, or \"project\"" },
+      text: str,
+    }),
     action("unknown", { rawText: str, reason: str }),
   );
 
@@ -171,4 +180,27 @@ function changesToObject(entries: unknown[]): Json {
       : value;
   }
   return out;
+}
+
+// A note is saved once, on its most specific place. With the strict tool the
+// model also saved a room instruction on the project in about 1 run of 4
+// (11 of 40, 4 nov; the JSON-mode router 0 of 10), and prompt or schema wording
+// did not stop it. So the rule is code: a project note whose words mostly
+// repeat a room or task note in the same answer is dropped.
+export function dropRepeatedProjectNotes(proposals: Json[]): Json[] {
+  const words = (text: unknown) => new Set(String(text ?? "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+  const specific = proposals
+    .map((p) => p.action as Json)
+    .filter((a) => a?.type === "add_note" && (a.target === "room" || a.target === "task"))
+    .map((a) => words(a.text));
+  if (!specific.length) return proposals;
+  return proposals.filter((p) => {
+    const a = p.action as Json;
+    if (a?.type !== "add_note" || a.target !== "project") return true;
+    const mine = words(a.text);
+    return !specific.some((other) => {
+      const shared = [...mine].filter((w) => other.has(w)).length;
+      return shared / Math.max(1, Math.min(mine.size, other.size)) >= 0.6;
+    });
+  });
 }

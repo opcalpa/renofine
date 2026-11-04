@@ -33,6 +33,25 @@ function traceLLM(record) {
   } catch { /* fail-silent */ }
 }
 
+// A network blip, a 429 or a 5xx is retried twice (2 s, then 6 s) so the eval
+// gate turns red for the model's answers, never for a dropped connection.
+async function fetchWithRetry(url, init) {
+  const waits = [2000, 6000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, init);
+      if ((res.status === 429 || res.status >= 500) && attempt < waits.length) {
+        await new Promise((r) => setTimeout(r, waits[attempt]));
+        continue;
+      }
+      return res;
+    } catch (e) {
+      if (attempt >= waits.length) throw e;
+      await new Promise((r) => setTimeout(r, waits[attempt]));
+    }
+  }
+}
+
 // Returns the raw assistant text. temperature defaults to 0.1 (matches prod).
 // jsonObject:true sends OpenAI's response_format json_object (mirrors functions
 // that use it, e.g. parse-renovation-description). Ignored for Claude.
@@ -43,7 +62,7 @@ export async function callModel(model, system, user, { temperature = 0.1, maxTok
     const key = process.env.ANTHROPIC_API_KEY;
     if (!key) throw new Error("ANTHROPIC_API_KEY not set (needed for " + model + ")");
     const t0 = Date.now();
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await fetchWithRetry("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "x-api-key": key,
@@ -87,7 +106,7 @@ export async function callModel(model, system, user, { temperature = 0.1, maxTok
     body.parallel_tool_calls = false;
   }
   const t0 = Date.now();
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+  const res = await fetchWithRetry("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),

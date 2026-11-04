@@ -453,6 +453,13 @@ update_task, set_progress, log_time, assign_task, create_checklist, toggle_check
 import_purchase, open_feature, set_default_rate, create_plan_sketch, unknown). Nativ tool use med tvingat verktygsval
 finns bara i `process-document-v2`. Nio extraktionsfunktioner kör `response_format: json_object`, ingen `json_schema`.
 
+**Regression hittad av grinden 4 nov:** med strikt schema sparade routern en rumsinstruktion även på projektet, 11 av 40
+körningar med en anteckningsvariant, cirka 6 av 10 med tre varianter (den som deployades först); JSON-mode 0 av 10. Ordning
+och beskrivning i schemat hjälpte inte (en mening om dubbletter gav 9 av 10). Rättat i kod: en anteckningsvariant med målet
+som fält, och `dropRepeatedProjectNotes` släpper en projektanteckning vars ord mest upprepar en rums- eller arbetsanteckning
+i samma svar (unit-test `tests/unit/routerTool.test.ts`). Evalen räknar hur ofta regeln slår till. **Ej deployat:**
+`npm run deploy:fn -- agent-route`.
+
 **Deployat 4 nov (Carl), verifierat live** mot demoprojektet med e2e-proffset: "köp mer spikar 3 mm" ger inköp utan
 antal, "ta bort deadlinen" ger due_date null, "klar till hälften" ger progress 50, garaget ger unknown. Cirka 3 s per
 anrop. Kvar: steg 4, extraktionsfunktionerna.
@@ -5924,12 +5931,22 @@ LLM-anrop för en oautentiserad-ish yta.
 
 ---
 id: ci-eval-gate
-status: todo
+status: done
+updated: 2026-11-04
 priority: P2
 tags: [agent-proposed, sil-förslag, ai, evals, ci, safety]
 created: 2026-07-17
 ---
 ## 🤖 CI-eval-grind — kör golden-suiterna automatiskt på PR (regressionsbarriär)
+
+**Klart 4 nov (arbetshästen):** `evals/gate.mjs` kör router, extraktion och checklista parallellt utan domare och
+jämför mot trösklar som står i filen med motivering (hårda: critical 0, invented 0, struktur 100 %; mjuka under lägsta
+uppmätta värde med marginal, checklistans verbatim varierade 0,78 till 0,89 och har golvet 0,70). Cirka 1,5 min, några
+ören. Modellanropen gör två omförsök vid nätverksfel, 429 och 5xx, så grinden blir röd för svaren och inte för
+uppkopplingen. `npm run eval:gate`; `npm run deploy:fn -- <namn>` kör grinden före `supabase functions deploy` och
+deployar inte om den är röd (den riktiga spärren, eftersom Carl pushar direkt till main). `.github/workflows/eval-gate.yml`
+kör den vid ändringar under `supabase/functions/**` och `evals/**`. **Kvar för Carl:** lägg in nyckeln som repo-secret
+(`gh secret set OPENAI_API_KEY`), annars blir första körningen på GitHub röd. Grön två gånger lokalt.
 
 **Agent-förslag (SIL) — triageras av Carl.** Idag körs alla 4 golden-set manuellt
 lokalt (`node evals/run-*.mjs` med lokalt exporterade nycklar, se `evals/README.md`).
@@ -12509,12 +12526,15 @@ just nu.
 
 ---
 id: eval-grinden-finns-som-policy-men-inte-som-mekanism
-status: todo
+status: done
+updated: 2026-11-04
 priority: P2
 tags: [evals, ai, kvalitet, nattsvep]
 created: 2026-09-03
 ---
 ## Eval-harnesset ar bra, men grinden ar en policy utan mekanism - och kvittotolkningen saknas helt
+
+**Stängt 4 nov:** grinden byggd under `ci-eval-gate`. Kvittotolkningens eval saknas fortfarande; den delen lever i `eval-financial-extraction`.
 
 CLAUDE.md beskriver SIL-loopens tredje regel: *"Shippa bakom eval-gate (bygg +
 klara eval-tröskel → deploy, annars block)."*

@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { buildRouterSystem } from "./lib/router-prompt.mjs";
 import { scoreRouterCase } from "./lib/router-scorers.mjs";
 import { callModel, safeParseJson } from "./lib/models.mjs";
-import { buildProposeTool, toRawProposals } from "../supabase/functions/_shared/routerTool.ts";
+import { buildProposeTool, dropRepeatedProjectNotes, toRawProposals } from "../supabase/functions/_shared/routerTool.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GEN_TEMPERATURE = 0.1; // matches production agent-route
@@ -122,7 +122,11 @@ async function main() {
         if (!parsed.ok) {
           row.error = "unparseable JSON";
         } else {
-          const proposals = toRawProposals(parsed.value);
+          // dropRepeatedProjectNotes is product behavior (what the user sees), so
+          // it is scored; how often it fired is counted so the model's habit shows.
+          const reshaped = toRawProposals(parsed.value);
+          const proposals = dropRepeatedProjectNotes(reshaped);
+          row.repeatedNotes = reshaped.length - proposals.length;
           row.proposals = proposals;
           row.score = scoreRouterCase(c, ctx, proposals);
           row.score.proposalCount = proposals.length;
@@ -160,7 +164,8 @@ async function main() {
     const jRows = r.filter((x) => x.judge);
     const judgeAvg = jRows.length ? avg(jRows.map((x) => x.judge.score)) : null;
     const errors = rows.filter((x) => x.model === model && x.error).length;
-    summary.push({ model, n: r.length, passed, recall, fp, invented, critical, judgeAvg, errors });
+    const repeatedNotes = r.reduce((s, x) => s + (x.repeatedNotes || 0), 0);
+    summary.push({ model, n: r.length, passed, recall, fp, invented, critical, judgeAvg, errors, repeatedNotes });
   }
 
   console.log(`\n──── SUMMARY ────`);
@@ -170,6 +175,10 @@ async function main() {
     console.log(
       `${s.model.padEnd(28)} ${pct(s.passed / (s.n || 1)).padStart(5)}  ${pct(s.recall).padStart(6)}  ${String(s.fp).padStart(2)}  ${String(s.invented).padStart(8)}  ${String(s.critical).padStart(8)}  ${ja.padStart(6)}  ${String(s.errors).padStart(5)}`
     );
+  }
+
+  for (const s of summary) {
+    if (s.repeatedNotes) console.log(`\n${s.model}: ${s.repeatedNotes} project note(s) repeating a room/task note dropped by dropRepeatedProjectNotes`);
   }
 
   const criticalList = rows
