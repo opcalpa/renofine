@@ -13,6 +13,93 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: landing-stage-editable-chain-2026-11-04
+status: todo
+priority: P1
+tags: [landning, planerare, growth, pelare-smart, carl-request, omdomesmodellen]
+created: 2026-11-04
+resources: [Gästdemo-analysen aug | /Users/calpa/Developer/Renofine/docs/gastdemo-analys-2026-08.md]
+---
+## Scenen på startsidan blir ritbar, och siffrorna rör sig i samma ruta
+
+**Carls önskan (4 nov):** besökaren ska kunna testa på riktigt i demon: byta golv, ändra mått och färger, döpa om
+rum, flytta väggar. Appens egna verktyg lånas ut till startsidan. Inget sparas utan konto.
+
+**Beslut (omdömesmodellen 4 nov): låna ut kedjan, inte verktygslådan.** Varje interaktion i scenen måste visa sin
+konsekvens i samma ruta: dra i en vägg och ytan ändras, byt golv och budgetraden ändras, offerten med ROT följer
+med. Ett golvval som bara ger ett annat golv är gästtrattens fälla igen (36 gäster i augusti fick tillbaka det
+de matat in och lämnade, docs/gastdemo-analys-2026-08.md). Wow = "Resten räknas fram" bevisat på tre sekunder.
+
+**Nuläge i koden:**
+- Scenen (`src/components/landing/stage/StageDrawing.tsx`) monterar planerarens egen canvas med `isReadOnly`,
+  "Nothing here can change the demo": exempelprojektet är EN delad rad i databasen.
+- Gästens utkast finns redan: `src/components/floormap/editor/sync/demoDraft.ts`, nyckeln `rf:planner-draft:v1`
+  i webbläsaren, baseline så att en sparning bara tar besökarens egna former. "Rita upp bostaden" i heron öppnar
+  planeraren på exemplet med just det utkastet (`Index.tsx` handleDrawOwn). Ramen `/embed/stage` är samma
+  ursprung som appen, så utkastet delas mellan scenen och planeraren utan ny mekanik.
+- PostHog 30 d: 95 besökare på "/", ungefär tio rörde scenen alls. Problemet är inte att scenen kan för lite,
+  utan att ingen förstår att man får röra.
+
+**Bygg (arbetshästen):**
+1. Planen i scenen utan läsläge, kopplad till utkastet. Vägg-, rum-, golv- och namnändringar går; det som
+   skriver till databasen (foton, inköp, delning) förblir låst. Rum, Budget, Inköp och Kundvy fortsätter läsa,
+   men ur utkastet, så siffrorna följer ritningen.
+2. **Kedjeraden** i scenens krom: "Budget just nu 134 000 kr" som uppdateras när ritningen ändras, med delta i
+   tunn text ("+2 400 kr sedan du drog i väggen"). Kundpris, aldrig kostnad eller marginal (beslut 27 okt § 6
+   och 4 nov § 1). Formeln ur `shared/budgetCalc.ts`, inga nya tal.
+3. **Inbjudan i ritytan** innan första klicket: "Dra i en vägg, eller klicka på ett rum och byt golv", i
+   planerarens tunna ritspråk, försvinner vid första ändring. Dagens scen har ingen inbjudan alls.
+4. Spara = dagens flöde: "Spara min ritning" ber om e-post (`services/saveDemoDrawing.ts`). Ingen ny
+   kontomekanik. Scenen säger det i en rad när första ändringen gjorts: "Sparas i din webbläsare. Vill du ha
+   den kvar, spara med e-post."
+5. Telefonen oförändrad: bilden som öppnar exemplet (mobilen granskar, datorn ritar, 20 okt).
+6. Laddning: ramen undviker i dag Konva på "/". Mät vikten; om den stör, rita bilden först och byt till canvasen
+   vid första klick i ramen.
+
+**Mätpunkt:** `landing_stage_interact` får `what: edit:<wall|room|floor|name>` och `what: chain-seen` när
+kedjeraden ändrats första gången. Målet är andelen besökare som gör EN ändring, inte djupet.
+
+**Blind granskning före klart:** "Du vill se vad det kostar om vardagsrummet blir större. Vad klickar du på?"
+
+**Risker:** scenen läser budgeten som firman i dag (`readOnlyReader="firm"`), kedjeraden ska visa kundpris.
+Konva-stores är en per dokument: ramen håller sina egna, kontrollera att utkastet inte skrivs av två håll
+när planeraren öppnas i samma flik.
+
+---
+id: landing-drop-your-plan-2026-11-04
+status: todo
+priority: P2
+tags: [landning, import, growth, pelare-smart, carl-request, omdomesmodellen]
+created: 2026-11-04
+---
+## Släpp din planritning på startsidan, och planeraren öppnar med den
+
+**Carls önskan (4 nov):** dra och släpp en egen bild på planritningen direkt i demon på startsidan.
+
+**Beslut (omdömesmodellen 4 nov):** droppen är triggern, planeraren är scenen. Filen tolkas inte inne i
+scenens ram: importen bevisas genom efterarbetet (27 okt), och ett halvfärdigt resultat i en 600 px hög ruta på
+startsidan är motsatsen till wow. Droppen öppnar i stället planeraren på besökarens eget blad med filen redan
+i importflödet, där granskningen i fyra steg finns (`project_import_verifying_flow`).
+
+**Förhandsfrågor, läge 4 nov:**
+- Får gäster köra bildtolkningen? **Ja, redan.** `process-floorplan` släpper in anon-nyckeln och begränsar
+  till 5 per timme och IP (`RATE_LIMIT_TIERS`), inloggad 30. Ingen auth-ändring behövs.
+- Lämnar importen något som ser ut som arkitektens ritning? **Inte alltid.** Kortet
+  `bildimporten tar stopp på en mäklarbild utan rumsnamn` är öppet. Dropzonen ska inte gå live förrän den
+  mäklarbilden går igenom; annars är första intrycket ett fel.
+
+**Bygg (arbetshästen), efter kortet ovan:**
+1. Dropzon över hela scenen på dator: när en fil dras över sidan tonar scenen och säger "Släpp planritningen
+   här, så ritar vi upp den". Bild eller PDF. Ingen knapp i heron, droppen räcker; "Rita upp bostaden" finns.
+2. Vid släpp: filen läggs i webbläsaren (samma lager som utkastet) och planeraren öppnas på eget blad med
+   importdialogen redan igång på den filen. Inget nytt importflöde.
+3. Telefonen: ingen dropzon (ingen drag and drop, planeraren ritar inte på telefon). Kameravägen i
+   onboardingen står kvar.
+4. Mätpunkt: `landing_stage_interact` `what: drop` och om importen gick till granskning eller tog stopp.
+
+**Blind granskning före klart:** "Du har en bild på planritningen från mäklaren. Vad gör du på startsidan?"
+
+---
 id: budget-money-has-direction-2026-11-04
 status: done
 priority: P1
