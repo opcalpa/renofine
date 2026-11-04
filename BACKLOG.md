@@ -120,7 +120,7 @@ när planeraren öppnas i samma flik.
 ---
 id: landing-drop-your-plan-2026-11-04
 status: todo
-priority: P2
+priority: P1
 tags: [landning, import, growth, pelare-smart, carl-request, omdomesmodellen]
 created: 2026-11-04
 ---
@@ -136,9 +136,11 @@ i importflödet, där granskningen i fyra steg finns (`project_import_verifying_
 **Förhandsfrågor, läge 4 nov:**
 - Får gäster köra bildtolkningen? **Ja, redan.** `process-floorplan` släpper in anon-nyckeln och begränsar
   till 5 per timme och IP (`RATE_LIMIT_TIERS`), inloggad 30. Ingen auth-ändring behövs.
-- Lämnar importen något som ser ut som arkitektens ritning? **Inte alltid.** Kortet
-  `bildimporten tar stopp på en mäklarbild utan rumsnamn` är öppet. Dropzonen ska inte gå live förrän den
-  mäklarbilden går igenom; annars är första intrycket ett fel.
+- Lämnar importen något som ser ut som arkitektens ritning? Kortet om mäklarbilden utan rumsnamn är klart
+  1 nov (Rum 1, 2, 3 ur väggarna; "Sätt skalan och rita av" när bilden inte går att läsa). **Carl 4 nov: nuvarande
+  kvalitet på skärmdump, JPG och mäklarbild duger för att gå live.** Spärren gäller alltså bara PDF: dropzonen tar
+  emot PDF också (importflödet gör det), men promotionen lovar mäklarbilden, inte arkitektens PDF, tills facit-kortet
+  `picture-import-held-out-scoreboard-2026-10-19` har mätt den.
 
 **Bygg (arbetshästen), efter kortet ovan:**
 1. Dropzon över hela scenen på dator: när en fil dras över sidan tonar scenen och säger "Släpp planritningen
@@ -147,7 +149,13 @@ i importflödet, där granskningen i fyra steg finns (`project_import_verifying_
    importdialogen redan igång på den filen. Inget nytt importflöde.
 3. Telefonen: ingen dropzon (ingen drag and drop, planeraren ritar inte på telefon). Kameravägen i
    onboardingen står kvar.
-4. Mätpunkt: `landing_stage_interact` `what: drop` och om importen gick till granskning eller tog stopp.
+4. **Mät importens utfall, i samma pass (PLG-beslut 4 nov).** Koden har i dag ingen händelse för vad en import
+   ger. En händelse `floorplan_import` med `step`: started (via: landing_drop | canvas_drop | upload | camera),
+   read (format: jpg | png | screenshot | pdf_vector | pdf_scan, rooms, named_rooms), accepted, rejected (to:
+   trace), abandoned; plus `landing_stage_interact what: drop`. Utan den lär en kampanj oss ingenting. Tratten
+   i PostHog: startade → lästa → godkända → sparade med e-post, per format och per via.
+5. Prioritet höjs till P1: importen är PLG-ögonblicket för Facebook-publiken (hemägare med mäklarbild), och
+   startsidan ska visa det. Byggs före en bredare push; promotionen skrivs mot talet tratten sedan visar.
 
 **Blind granskning före klart:** "Du har en bild på planritningen från mäklaren. Vad gör du på startsidan?"
 
