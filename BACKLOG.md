@@ -21,6 +21,12 @@ created: 2026-11-03
 ---
 ## Scenen bredvid stegen: Budget och Inköp motsäger varandra, och ett rum leder inte till sina pengar
 
+**4 nov (arbetshästen), de mekaniska delarna klara:** rubriken "3 inköp · 1 betalt" (räknar inköp, inte rader), "Kvar mot
+budget" grått när inget är kopplat, orderarket utan id, "Manuell", dubbelt kryss och tom bilagelåda för läsare, måttkedjan
+säger "utvändigt"/"väggmitt", exemplets datum aldrig i framtiden (reanchor 5 dagar bakåt). **Kvar:** Spenderat-frågan
+(omdömesmodellen), demots inköp kopplade till materialbudgetens rader i seed_demo_content(), Tillägg 3 840 i totalen,
+rummets panel, och Väggdetaljer som säger "7 500 mm invändigt mot Kök" om en vägg längs tre rum.
+
 Blind granskning 3 nov natt ("se hur inköpen fungerar, sedan hur budgeten hänger ihop med rummen"). Spalten och
 provraderna fungerade; det som inte bar var siffrorna i appens egna vyer, som nu står sida vid sida med texten.
 Skärmbilder s01–s17 i sessionens scratchpad/blind/ (temporära).
@@ -19919,7 +19925,7 @@ bjuds in stoppas av versaler i adressen, och kommer hon in skickas hon till ett 
 4. **Hantverkarens tråd** (P1/P2, **byggt 3 nov**, e2e worker-thread-round-trip): `nattprov-hantverkarens-trad-saknas` (Mareks svar når aldrig Piotr),
    `nattprov-fritext-blir-bestallning`, `nattprov-bestallningsraden-fylls-tyst`, `nattprov-avslaget-inkop-ser-bestallt-ut`,
    `nattprov-klar-rapporter-forsvinner-over-natten`, `nattprov-arbetarvyn-ordning-datum`, `nattprov-klart-foto-utan-angra`.
-5. **Språket** (P2): `nattprov-engelska-ger-svenska`, `nattprov-oversattning-om-varje-laddning`,
+5. **Språket** (P2, **byggt 4 nov**, eval run-trade-translation 6/6): `nattprov-engelska-ger-svenska`, `nattprov-oversattning-om-varje-laddning`,
    `nattprov-fackord-i-oversattningen` (halvförband → "w półzłotym wzorze"; G2 föreslår P2), `nattprov-nya-konton-blir-engelska`.
 6. **Siffrorna** (P2): `nattprov-renaidas-plan-foljer-inte-med`, `nattprov-decimalkomma-i-rummatt` (2,2 → 22 m),
    `nattprov-renaida-rot-50-procent`, `nattprov-arbeten-klara-raknas-aldrig`, `nattprov-forseningen-syns-inte`,
@@ -20144,12 +20150,14 @@ som ger 2,2.
 
 ---
 id: nattprov-nya-konton-blir-engelska
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, i18n, onboarding]
 created: 2026-11-03
 ---
 ## Ett nytt konto från en svensk webbläsare byter appen till engelska
+
+**Klart 4 nov (jobb 5):** handle_new_user sparar registreringens språk (signUp-metadata language_preference, migration 20261104110000); utan metadata (Google, magisk länk) blir kolumnen NULL och useProfileLanguage skriver språket appen visar. Kvar: e2e som registrerar på svenska (skapar konto i prod, kräver Carls ok); funktionen i prod läst och bekräftad.
 
 **Vad användaren märker:** registreringen är på svenska, sedan står det "Good evening, Marek" och "What describes you
 best?".
@@ -20303,12 +20311,14 @@ läget-bricka som läser `project_invitations` och jag missat.
 **KLART 3 nov (jobb 3):** Planering-vyns nästa-rad säger "Väntar på svar från <namn/mejl>, skickad i dag/i går/3 nov." (flera: "från 2 hantverkare"), knappen blir sekundär "Be fler om offert", och påminnelsen `next_invite_builder` döljs (trigger `hasPendingQuoteRequest`). Listan förnyas när förfrågan skickas. Läser bara obesvarade, ej utgångna `rfq_builder`-inbjudningar (`overview/pendingQuoteRequests.ts`). Sedd i skärmbild; e2e täcker raden och att den försvinner efter svaret.
 ---
 id: nattprov-fackord-i-oversattningen
-status: todo
+status: done
 priority: P3
 tags: [nattprov-2026-11-03, i18n, arbetare, ai]
 created: 2026-11-03
 ---
 ## Översättningen till arbetarna tappar plattsättarens fackord
+
+**Klart 4 nov (jobb 5):** ordlistan _shared/tradeGlossary.ts (13 ord, en/pl/uk) i båda översättningsprompterna; ordlistans version ingår i källhashen så gamla översättningar görs om. Eval evals/run-trade-translation.mjs 6/6 (na mijankę, odpływ podłogowy, hydroizolacja, врозбіжку, straight lay, namn kvar).
 
 **Vad användaren märker:** Piotr läser "płytki ułożone w półzłotym wzorze" (ungefär "i halv-zloty-mönster") där
 firman skrev "i halvförband"; "golvbrunn" blev "studzienka".
@@ -20422,12 +20432,14 @@ så antalet bara ändras av hantverkarens egen hand.
 
 ---
 id: nattprov-engelska-ger-svenska
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, bugfix, arbetare, i18n]
 created: 2026-11-03
 ---
 ## Hantverkaren som väljer English får arbetena på svenska
+
+**Klart 4 nov (jobb 5):** bara svenska är källspråk; engelska översätts som andra språk i workerContentTranslation, translate-task-content, get-worker-data och inbjudan (submitInvite).
 
 **Vad användaren märker:** Oleksandr byter till engelska för att ukrainskan är svajig och får rum, arbeten och
 beskrivningar på svenska ("Kakel - Kök", "Vitt blankt kakel ... rakt förband"), som han inte kan läsa.
@@ -20447,12 +20459,14 @@ andra språk, inte en. Det som ändrar mig: ett projekt där källtexten är eng
 
 ---
 id: nattprov-oversattning-om-varje-laddning
-status: todo
+status: done
 priority: P2
 tags: [nattprov-2026-11-03, arbetare, i18n, ai, kostnad]
 created: 2026-11-03
 ---
 ## Firmans hälsning översätts på nytt varje gång sidan öppnas och blir olika varje gång
+
+**Klart 4 nov (jobb 5):** tabellen text_translations (source_hash + språk, bara service role) i translate-comments; samma text läses ur cachen nästa gång (bevisat: två anrop, samma svar, en rad). Prompten säger att namn, signaturer och firmanamn kopieras ordagrant ("/Marek" står kvar).
 
 **Vad användaren märker:** samma meddelande från Marek ser olika ut för Oleksandr från gång till gång, och signaturen
 "/Marek" blir oftast "/Марк" (ett annat namn).
