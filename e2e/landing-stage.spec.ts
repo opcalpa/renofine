@@ -167,6 +167,11 @@ test('Fortsätt rita i planeraren: den dragna väggen följer med till planerare
   await stage.getByTestId('stage-continue').click();
   await page.waitForURL(/\/projects\/.*tab=spaceplanner/);
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
+  // She is met by her drawing: no intro dialog, no "finns kvar" notice, no install banner (blind review 4 nov).
+  await page.waitForTimeout(2500);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect(page.getByText(/finns kvar/)).toHaveCount(0);
+  await expect(page.getByText(/Installera Renofine/)).toHaveCount(0);
   const moved = await page.waitForFunction((id) => {
     const d = (window as unknown as { __rfEditorDebug?: { getShapes: () => { id: string; coordinates: { x1: number } }[] } }).__rfEditorDebug;
     const w = d?.getShapes().find((s) => s.id === id);

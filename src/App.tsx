@@ -80,6 +80,7 @@ import { RequireRole } from "./components/auth/RequireRole";
 // Renaida renderas aldrig på publika sidor (isPublicAppPath), så den hör inte
 // hemma i entry-chunken heller. ~2 000 rader.
 const Renaida = lazy(() => import("./components/Renaida").then((m) => ({ default: m.Renaida })));
+import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
 import { InstallPwaBanner } from "./components/InstallPwaBanner";
 import { BetaBanner } from "./components/BetaBanner";
 import { Canonical } from "./components/seo/Canonical";
@@ -115,6 +116,8 @@ function AuthenticatedRenaida() {
 function AuthenticatedInstallBanner() {
   const { pathname } = useLocation();
   if (isPublicAppPath(pathname)) return null;
+  // The example project is a visitor's first look, not her app yet: nothing of hers to install (blind review 4 nov).
+  if (pathname.startsWith(`/projects/${PUBLIC_DEMO_PROJECT_ID}`)) return null;
   return <InstallPwaBanner />;
 }
 

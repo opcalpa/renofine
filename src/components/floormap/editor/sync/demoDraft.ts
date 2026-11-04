@@ -124,6 +124,28 @@ export function queueDraftRooms(rooms: DraftRoom[]): void {
   }
 }
 
+const CARRIED_KEY = 'rf:carried-from-stage';
+
+/** The landing page's scene handed its changes on: the planner opening next has nothing to announce. */
+export function markCarriedFromStage(): void {
+  try {
+    sessionStorage.setItem(CARRIED_KEY, '1');
+  } catch {
+    // Blocked storage: the planner says the drawing is kept, which is true.
+  }
+}
+
+/** Read once: whether the drawing about to open was just carried from the scene. */
+export function takeCarriedFromStage(): boolean {
+  try {
+    const carried = sessionStorage.getItem(CARRIED_KEY) === '1';
+    sessionStorage.removeItem(CARRIED_KEY);
+    return carried;
+  } catch {
+    return false;
+  }
+}
+
 /** Whether this browser holds a drawing (or rooms waiting to be drawn) for the visitor. */
 export function hasDemoDraft(): boolean {
   try {

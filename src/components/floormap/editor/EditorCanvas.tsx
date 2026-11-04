@@ -70,7 +70,7 @@ import { isDrawingFile, useDrawingHandoff } from './state/drawingHandoff';
 import { readDroppedItems } from '@/lib/dropTree';
 import { useAutosave } from './sync/useAutosave';
 import { startObjectRoomMirror } from './sync/objectRoomMirror';
-import { clearDemoDraft, readDemoDraft, setDemoBaseline, writeDemoDraft } from './sync/demoDraft';
+import { clearDemoDraft, readDemoDraft, setDemoBaseline, takeCarriedFromStage, writeDemoDraft } from './sync/demoDraft';
 import { drawDraftRooms, type DraftRoomLoop } from './sync/draftRooms';
 import { formatWorldAsMm, mmToWorld } from './core/units';
 import { findNearestWall } from './geometry/openingGeometry';
@@ -221,6 +221,8 @@ export const EditorCanvas = ({ isReadOnly, isDemo, roomDataVersion, bare, scratc
   keepsDraftRef.current = keepsDraft;
   const announceDraft = useCallback(
     (savedAt: string, original: FloorMapShape[]) => {
+      // She just carried it here from the landing page's scene: nothing to tell her (blind review 4 nov).
+      if (takeCarriedFromStage()) return;
       const when = new Date(savedAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'long' });
       toast.info(t('floormap.draftRestored', 'Din ritning från {{when}} finns kvar.', { when }), {
         // Long enough to find "Börja om" after a reload, guide and all.

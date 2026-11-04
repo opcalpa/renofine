@@ -4,8 +4,9 @@ import { useFloorMapStore } from "@/components/floormap/store";
 import { planTakeoff, type PlanTakeoff } from "@/components/floormap/editor/takeoff/planTakeoff";
 import { getAdminDefaults } from "@/components/floormap/canvas/constants";
 import { canUndo, undo } from "@/components/floormap/editor/core/executor";
-import { hasDemoDraft, writeDemoDraft } from "@/components/floormap/editor/sync/demoDraft";
+import { hasDemoDraft, markCarriedFromStage, writeDemoDraft } from "@/components/floormap/editor/sync/demoDraft";
 import { useEditorUiStore } from "@/components/floormap/editor/state/uiStore";
+import { usePanelInset } from "@/lib/sidePanel";
 
 /** What the scene sums: the quantities a quote is built on, as the planner's legend counts them. */
 interface Sums {
@@ -109,6 +110,7 @@ export function StageNote({ onContinue }: StageNoteProps) {
   const loaded = useFloorMapStore((s) => !!s.currentPlanId && s.loadedPlanId === s.currentPlanId);
   // A drawing she already keeps in this browser stays hers: the planner then opens on it, not on these changes.
   const [canCarry] = useState(() => !hasDemoDraft());
+  const panelOpen = usePanelInset() > 0;
 
   if (!loaded) return null;
 
@@ -133,8 +135,9 @@ export function StageNote({ onContinue }: StageNoteProps) {
     if (canCarry && store.currentPlanId) {
       writeDemoDraft(
         store.currentPlanId,
-        store.shapes.filter((s) => !s.planId || s.planId === store.currentPlanId)
+        store.shapes.filter((s) => !s.planId || s.planId === store.currentPlanId),
       );
+      markCarriedFromStage();
     }
     onContinue();
   };
@@ -144,11 +147,14 @@ export function StageNote({ onContinue }: StageNoteProps) {
       className="absolute left-3 top-3 z-[40] flex items-center gap-3 whitespace-nowrap rounded-full border bg-card/95 py-1 pl-3 pr-1 text-[13px]"
       data-testid="stage-note"
     >
-      <span className="text-muted-foreground">
-        {canCarry
-          ? t("landingStage.notKept", "Ändringarna sparas inte här.")
-          : t("landingStage.notKeptOwn", "Ändringarna sparas inte. Planeraren öppnar din egen ritning.")}
-      </span>
+      {/* With a details panel open beside it, only the buttons: the panel would cover "Fortsätt" (blind review 4 nov). */}
+      {!panelOpen && (
+        <span className="text-muted-foreground">
+          {canCarry
+            ? t("landingStage.notKept", "Ändringarna sparas inte här.")
+            : t("landingStage.notKeptOwn", "Ändringarna sparas inte. Planeraren öppnar din egen ritning.")}
+        </span>
+      )}
       <button
         type="button"
         onClick={startOver}
@@ -157,12 +163,7 @@ export function StageNote({ onContinue }: StageNoteProps) {
       >
         {t("landingStage.startOver", "Börja om")}
       </button>
-      <button
-        type="button"
-        onClick={carryOn}
-        className="rounded-full bg-foreground px-3 py-1 text-background hover:opacity-90"
-        data-testid="stage-continue"
-      >
+      <button type="button" onClick={carryOn} className="rounded-full bg-foreground px-3 py-1 text-background hover:opacity-90" data-testid="stage-continue">
         {canCarry ? t("landingStage.continue", "Fortsätt rita i planeraren, ändringarna följer med") : t("landingStage.openPlanner", "Öppna planeraren")}
       </button>
     </div>
