@@ -99,7 +99,12 @@ function exportSheet(runPath, n) {
     const c = byId.get(row.caseId);
     lines.push(`## Fall ${i + 1} (${row.caseId})`, "", `Anteckning: "${c.input}"`, "");
     if (!row.proposals?.length) lines.push("Förslag: inga");
-    else for (const p of row.proposals) lines.push(`- ${describe(p.action, ctx)}`);
+    else for (const p of row.proposals) {
+      lines.push(`- ${describe(p.action, ctx)}`);
+      // A low match confidence with several candidates is the app asking the user to pick.
+      const cands = (p.candidateTaskIds || []).map((id) => ctx.tasks.find((t) => t.id === id)?.title ?? id);
+      if (cands.length >= 2 && (p.matchConfidence ?? 1) < 0.7) lines.push(`  (Renaida är osäker och låter dig välja: ${cands.join(" eller ")})`);
+    }
     lines.push("", "Ditt betyg: ", "");
   });
   writeFileSync(sheet, lines.join("\n"));
