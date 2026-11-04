@@ -13,6 +13,91 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: budget-money-has-direction-2026-11-04
+status: todo
+priority: P1
+tags: [budget, inkop, demo, ekonomi, omdomesmodellen]
+created: 2026-11-04
+resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-04.md]
+---
+## Budgetens läsvy säger vems pengar: Kundpris · Kostnad · varav betalt för firman, Avtalat · Fakturerat · Betalat för kunden
+
+Beslut (omdömesmodellen 4 nov, § 1): pengar har riktning. Kundpris går kund → firma, Kostnad firma → leverantör; de
+adderas eller jämförs aldrig på samma rad, och ordet "Spenderat" försvinner. Ett betalt inköp är Kostnad som är betald.
+
+**Nuläge:** `ReadOnlyBudgetView.tsx:30` skriver Spenderat = `totals.paid` (tasks + materials `paid_amount`), som i den
+redigerbara vyn heter Kostnad för firman och Betalat för hemägaren (`BudgetTabCore.tsx:169`). Kunden med läsrätt ser
+alltså firmans utbetalningar. Demots Colorama-rader är `'paid'` utan `paid_amount` (seed `20261028010000:222-227`), så
+Budget säger 0 kr där Inköp säger 4 403 kr; appens "Markera betald" sätter `paid_amount` (`PurchaseOrderDetailSheet.tsx:287`).
+
+**Bygg:**
+1. Läsvyn per läsare. Firmans ögon (ägare/kollega med läsrätt, scenen `/embed/stage`): **Kundpris · Kostnad · varav
+   betalt**, där "varav betalt" = betalda inköp + betalda UE-fakturor = Inköps Betalt. Kundens ögon (customer_view,
+   inbjuden hemägare): **Avtalat · Fakturerat · Betalat · Kvar att betala** ur offert och fakturor, aldrig `paid_amount`.
+   Hemägaren i eget projekt (OwnerBudgetTab): oförändrat.
+2. Trigger: `purchase_orders.paid_at` satt ⇒ raderna `paid_amount = price_total`, `status = 'paid'`; nollad ⇒ tillbaka.
+   Seeden sätter `paid_amount` på Colorama-raderna; det levande demot rättas en gång i samma migration.
+3. Kortet `landing-scene-numbers-disagree-2026-11-03`: demots inköp kopplade till materialbudgetens rader, Tillägg 3 840 i
+   fördelningens total, material i fördelningen.
+4. e2e mot demot: Budget "varav betalt" = Inköp "Betalt" (delta, inte totaler); kundvyns budget visar inga `paid_amount`.
+👤 Firman ser samma betalda krona i Budget och Inköp. Kunden ser vad hon avtalat, fått faktura på och betalat, aldrig
+vad firman betalat sina leverantörer.
+
+---
+id: own-sheet-shows-the-counting-2026-11-04
+status: todo
+priority: P1
+tags: [landning, planerare, pelare-smart, growth, omdomesmodellen]
+created: 2026-11-04
+resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-04.md]
+---
+## Eget blad: det första rummet öppnar Mängder av sig självt, och teckenförklaringen summerar hela planen
+
+Beslut (omdömesmodellen 4 nov, § 2): "Resten räknas fram" hålls genom att räknandet syns, aldrig genom påhittade
+siffror. 27 okt § 7 står: inga priser och inga timmar för hemägaren. Rubriken står.
+
+**Nuläge (provat 4 nov på :5002):** ett rum ritat och namngivet Kök ger en notis och "Golvyta 11,2 m²" i
+teckenförklaringen. Mängder (32,4 m² vägg · 13,5 m list; Golv, Vägg netto, Golvlist, Taklist, Artiklar) finns men
+kräver dubbelklick på rummet och ett klick till (`RoomTakeoffRow.tsx`, `RoomArticles.tsx`). Firman skriver pris per
+rad, summan sparas i webbläsaren (`rf:demo-prices:v1`).
+
+**Bygg:**
+1. Det första rummet på eget blad öppnar sin panel med Mängder uppfällt överst (golv, vägg, golvlist, taklist, Artiklar).
+   Så länge bladet är eget och osparat står Mängder uppfällt för varje nytt rum.
+2. Teckenförklaringen får planens summa: "Golv 11,2 m² · Vägg 32,4 m² · List 13,5 m", uppdaterad per rum.
+3. Rollen Firma: skrivet pris summeras för hela bostaden i "Mängder för hela planen"; "Spara min ritning" säger att
+   priserna följer med till prislistan, och gör det (22 okt-frågorna, båda ja).
+4. Verifiera först vad Spara min ritning skapar i dag (arbeten ur rummen eller bara rum) och låt Spara-dialogen säga
+   bara det som sker.
+5. Blind granskning: "Jag vill se vad appen räknar fram om jag ritar mitt kök." Klart när granskaren skriver mängderna
+   i rapporten utan att ha letat.
+👤 Den som ritar sitt kök ser golv, väggar och lister räknade i samma sekund, och firman ser kronor så fort hon skrivit
+sitt pris.
+
+---
+id: wall-length-along-several-rooms-2026-11-04
+status: todo
+priority: P2
+tags: [planerare, pelare-basal, vaggdetaljer, omdomesmodellen]
+created: 2026-11-04
+resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-04.md]
+---
+## Väggdetaljer: en vägg längs flera rum säger hela insidan, och varje rums avsnitt säger sin del
+
+Beslut (omdömesmodellen 4 nov, § 3). Vasastans västervägg står som "7 500 mm invändigt mot Kök" fast insidan går
+längs Kök, Hall och Vardagsrum: `wallLengthReadout` tar rummet ur `roomsBesideWall` (`wallSides.ts:84`), tre stickprov
+vid ¼ ½ ¾ där minsta rummet vinner, så Hall träffas aldrig. Underraden säger redan "mellan Kök, Hall och Vardagsrum"
+ur `faceRooms`. 7 500 är rätt (insidan hörn till hörn); planens etiketter per rum (2 000, 1 100, 4 000) rörs inte.
+
+**Bygg:**
+1. Flera rum längs sidan ⇒ "7 500 mm invändigt" utan rumsnamn; ett rum ⇒ "mot Kök" som i dag.
+2. Varje rums avsnitt ("Mot Kök") bär sin del: "2 000 mm i det här rummet". Från väggvyn i ett rum och i
+   `WallLengthButton`: "2 000 mm i Kök · hela väggen 7 500 mm".
+3. `roomsBesideWall` väljer rummet ur hela sidan (`faceRooms`, längsta delen), inte ur stickprov.
+4. Unit på `wallLengthReadout` med tre rum längs en sida; golden `floorplanner` oförändrad.
+👤 Den som står i köket läser 2 000 mm vid väggen, och väggens egen rad säger 7 500 mm utan att peka ut ett rum.
+
+---
 id: landing-scene-numbers-disagree-2026-11-03
 status: todo
 priority: P2
@@ -20,6 +105,11 @@ tags: [landning, budget, inkop, demo, blind-granskning]
 created: 2026-11-03
 ---
 ## Scenen bredvid stegen: Budget och Inköp motsäger varandra, och ett rum leder inte till sina pengar
+
+**4 nov (omdömesmodellen):** Spenderat-frågan avgjord i `budget-money-has-direction-2026-11-04` (pengar har riktning;
+ordet försvinner; seedfel på Colorama-raderna). Eget blad i `own-sheet-shows-the-counting-2026-11-04`, Väggdetaljer i
+`wall-length-along-several-rooms-2026-11-04`. Kvar här: demots inköp kopplade till materialbudgeten, Tillägg 3 840 i
+totalen, material i fördelningen, rummets panel utan arbeten/pengar.
 
 **4 nov (arbetshästen), de mekaniska delarna klara:** rubriken "3 inköp · 1 betalt" (räknar inköp, inte rader), "Kvar mot
 budget" grått när inget är kopplat, orderarket utan id, "Manuell", dubbelt kryss och tom bilagelåda för läsare, måttkedjan

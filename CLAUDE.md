@@ -119,6 +119,16 @@ supabase/
   Marginal (vinst / kundpris, procent), Påslag (procentsatsen på UE och material, aldrig en summa, aldrig tom). Ordet
   "Resultat" används inte. En formel per ord, i `shared/budgetCalc.ts`, för alla flikar. Hemägaren ser aldrig Kostnad,
   Vinst, Marginal eller Påslag. Underlag: samma dokument § 6.
+- **Pengar har riktning (omdömesmodellen 2026-11-04).** Kundpris går från kund till firma, Kostnad från firma till
+  leverantör och UE. De två riktningarna adderas eller jämförs aldrig på samma rad, och ordet "Spenderat" används inte:
+  raden säger riktningen (firman: Kundpris · Kostnad · varav betalt; kunden: Avtalat · Fakturerat · Betalat). Samma krona
+  har en källa: en betald order gör sina rader betalda. Underlag: `docs/beslut-fable-2026-11-04.md` § 1.
+- **"Resten räknas fram" hålls genom att räknandet syns, aldrig genom påhittade siffror (omdömesmodellen 2026-11-04).**
+  Det första rummet på eget blad öppnar Mängder av sig självt och teckenförklaringen summerar planen. Inga priser och inga
+  timmar för hemägaren (27 okt § 7 står); firman får kronor ur sitt eget pris. Underlag: samma dokument § 2.
+- **En vägg längs flera rum (omdömesmodellen 2026-11-04).** Längden är hela insidan utan rumsnamn; varje rums avsnitt
+  säger sin del ("2 000 mm i det här rummet"). Rummet vid en sida väljs ur hela sidan, aldrig ur stickprov. Underlag:
+  samma dokument § 3.
 - **Immediate feedback** for all actions (toast or visual)
 - **Loading states** for async operations
 - **Undo/Redo** for destructive actions
