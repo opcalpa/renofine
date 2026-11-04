@@ -130,15 +130,16 @@ export function useFloorLegend(): ReactNode {
                 </button>
               )}
               {takeoff.wallNetSqm > 0 && (
-                <span className="flex justify-between gap-4" title={t('planAreas.wallHint', 'Väggarna i alla rum, dörrar och fönster avdragna. Det målaren och plattsättaren räknar på.')}>
-                  <span className="text-gray-500">{t('planAreas.wall', 'Vägg')}</span>
-                  <span className="text-gray-900" data-testid="plan-areas-wall">{m2(takeoff.wallNetSqm)}</span>
-                </span>
-              )}
-              {takeoff.skirtingMm > 0 && (
-                <span className="flex justify-between gap-4" title={t('planAreas.skirtingHint', 'Golvlist runt alla rum, dörröppningar avdragna.')}>
-                  <span className="text-gray-500">{t('planAreas.skirting', 'Golvlist')}</span>
-                  <span className="text-gray-900" data-testid="plan-areas-skirting">{metres(takeoff.skirtingMm)}</span>
+                // One line, so the dock does not grow over the drawing (golden: the typed wall length).
+                <span
+                  className="flex justify-between gap-4 text-[11px]"
+                  title={`${t('planAreas.wallHint', 'Väggarna i alla rum, dörrar och fönster avdragna. Det målaren och plattsättaren räknar på.')} ${t('planAreas.skirtingHint', 'Golvlist runt alla rum, dörröppningar avdragna.')}`}
+                  data-testid="plan-areas-wall"
+                >
+                  <span className="text-gray-500">{t('planAreas.wall', 'Vägg')} · {t('planAreas.skirting', 'Golvlist').toLocaleLowerCase()}</span>
+                  <span className="text-gray-900">
+                    {m2(takeoff.wallNetSqm)} · <span data-testid="plan-areas-skirting">{metres(takeoff.skirtingMm)}</span>
+                  </span>
                 </span>
               )}
               <span className="flex justify-between gap-4" title={t('planAreas.boaHint', 'Innanför ytterväggarna, innerväggar inräknade (SS 21054). Uppskattad: takhöjd under 1,90 m räknas som biarea, kontrollmät.')}>
