@@ -337,9 +337,74 @@ planeraren går först). Jobbspåret är ett nytt skäl, men beslutet att ta upp
 4. **Kostnad:** tokens och kostnad per edge function till en tabell, vy "AI-kostnad per funktion 30 dagar".
    Hör ihop med `agent-cost-guardrails` (parkerat).
 
+**Tillägg 4 nov (omdömesmodellen):** två kort som gör påståendena "tool calling" och "tokenmätning per anrop" sanna
+och är motiverade för produkten oavsett jobbspåret: `router-tool-calling-strict-schema-2026-11-04` och
+`llm-trace-all-functions-2026-11-04`. Steg 2 (grinden) står kvar i `ci-eval-gate`, med ny avgränsning där.
+
 **Acceptans per steg:** byggt, mätt, Carl har förklarat det med egna ord (återge och bekräfta), statusraden i
 kompetenskartan uppdaterad.
 👤 Carl kan i ett kundmöte säga "jag har byggt det, så här mätte jag det, här gick det fel" om RAG, evals, MCP och Azure.
+
+---
+id: router-tool-calling-strict-schema-2026-11-04
+status: todo
+priority: P2
+tags: [ai, renaida, agent, evals, kvalitet, karriar, carl-request]
+created: 2026-11-04
+---
+## Renaida väljer bara det som finns: routern på verktygsanrop med strikt schema
+
+**Varför (Carl 4 nov, omdömesmodellen):** routern (`supabase/functions/agent-route/index.ts`, gpt-4o-mini) kör
+JSON-mode, och prompten är 740 rader där en stor del är regler som ersätter ett schema: "NEVER invent an id", "NEVER
+compute a date yourself", "NEVER create_task for work an existing task already covers". En regel i prompten är en
+förhoppning; ett schema är en garanti. Fel förslag korrumperar tyst en användares projekt (evals/README.md), även om
+ConfirmDiff fångar det mesta. Sidovinst: "tool calling" och "structured outputs" blir sanna påståenden utan brasklapp
+(teknisk-positionering, AI-konsult-spåret).
+
+**Nuläge:** 16 förslagstyper i `src/services/agent/types.ts` (create_task, add_note, create_purchase, create_room,
+update_task, set_progress, log_time, assign_task, create_checklist, toggle_checklist, remove_checklist_item,
+import_purchase, open_feature, set_default_rate, create_plan_sketch, unknown). Nativ tool use med tvingat verktygsval
+finns bara i `process-document-v2`. Nio extraktionsfunktioner kör `response_format: json_object`, ingen `json_schema`.
+
+**Bygg:**
+1. **Baslinje först:** kör hela router-evalen (53 fall i `evals/dataset/agent-route.json`). Senaste sparade körning är
+   från 13 aug och bara ett fall, så siffran att slå finns inte än.
+2. Ett verktyg per förslagstyp med `strict: true`. Id-fält är enum över projektets faktiska rum, arbeten och inköp i
+   just det anropet; datum är enum över datumtabellens rader; arbetstyper enum ur domänens lista. Prompten krymper med
+   de regler schemat nu bär.
+3. Kör evalen igen: samma eller bättre recall, `invented` = 0, `critical` = 0. Annars rullas det tillbaka.
+4. Samma byte i extraktionsfunktionerna (`parse-renovation-description`, `extract-property-document`,
+   `classify-document`, `process-document` m.fl.): `json_object` → `json_schema` med strict, en funktion i taget mot
+   dess eval där en finns.
+
+**Acceptans:** router-evalen före och efter i resultattabellen, `invented` 0, promptens längd före och efter.
+👤 Renaida föreslår aldrig ett arbete eller ett datum som inte finns i projektet.
+
+---
+id: llm-trace-all-functions-2026-11-04
+status: todo
+priority: P2
+tags: [ai, observability, kostnad, sil, karriar, carl-request]
+created: 2026-11-04
+---
+## Varje AI-anrop mäts: tokens, latens och modell från alla 19 funktioner, inte 4
+
+**Varför (Carl 4 nov, omdömesmodellen):** 19 edge functions anropar en modell; bara 4 skickar tokens och latens till
+aidev-admin (`ask-documents`, `read-plan-names`, `process-document-v2`, `extract-property-document`). Vad en bildimport,
+en översättning eller ett Renaida-anrop kostar vet vi inte. SIL-regel 1 i CLAUDE.md kräver redan instrumenteringen.
+Det här är mätningen, inte kostnadsgrindarna: `agent-cost-guardrails` står parkerad med gott skäl och rörs inte.
+
+**Bygg:**
+1. Flytta `trace()` ur `ask-documents/index.ts:124` till `supabase/functions/_shared/trace.ts`: label
+   `lab:renofine:<funktion>`, modell, tokens in/ut, latens, ok/fel. Fire-and-forget, får aldrig fälla anropet.
+2. Anropa den i de 15 som saknar: agent-route, classify-document, extract-document-text, generate-work-checklist,
+   help-bot, index-document, parse-renovation-description, process-document, process-floorplan, renaida-critic,
+   renaida-suggest, transcribe-audio, translate-comments, translate-task-content, worker-send-report.
+3. Ingen användartext och inga personnummer i tracen, bara siffror och label.
+
+**Acceptans:** en körning av varje funktion syns i aidev-admin med tokens. Steg 4 i AI-konsult-spåret (kostnad per
+funktion 30 dagar) läser härifrån.
+👤 Ingen skillnad för användaren; Carl ser vad varje AI-funktion kostar.
 
 ---
 id: ritverktyget-avskalning-2026-10-31
@@ -5750,6 +5815,14 @@ Kör `--no-judge`-läget som snabb gate + judge-läget nightly om kostnad oroar.
 
 Relaterat: `prod-readiness-hardening` nämner CI brett (vitest+workflow) i en parkerad
 epic — detta är den fokuserade eval-gate-biten som är värd att lyfta ut och göra först.
+
+**Uppdatering 4 nov (omdömesmodellen, Carl ok):** fortfarande ingen workflow i `.github/`, och CLAUDE.md lovar
+fortfarande "shippa bakom eval-gate". Avgränsning så den inte blir e2e-flaket som medvetet hölls borta ur CI:
+triggas bara av ändringar under `supabase/functions/**` och `evals/**`; kör bara de deterministiska scorerna
+(`--no-judge`) för router, extraktion och checklista; gpt-4o-mini över ett femtiotal fall kostar ören. Blockerar under
+tröskel. Domaren nattligen eller för hand. Värdet växer med `router-tool-calling-strict-schema-2026-11-04`: grinden är
+det som bevisar att schemabytet inte backar. Dubblett-kortet `eval-grinden-finns-som-policy-men-inte-som-mekanism`
+stängs när detta är byggt.
 
 ---
 id: eval-financial-extraction
