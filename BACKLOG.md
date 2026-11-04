@@ -14,13 +14,36 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: landing-stage-editable-chain-2026-11-04
-status: todo
+status: doing
 priority: P1
 tags: [landning, planerare, growth, pelare-smart, carl-request, omdomesmodellen]
 created: 2026-11-04
 resources: [Gästdemo-analysen aug | /Users/calpa/Developer/Renofine/docs/gastdemo-analys-2026-08.md]
 ---
 ## Scenen på startsidan blir ritbar, och siffrorna rör sig i samma ruta
+
+**Byggt 4 nov (arbetshästen, c1214317), ej pushat.** Planen i scenen är planerarens gästläge med `scratch`: inget
+till databasen, inget utkast i webbläsaren, så "Rita upp bostaden" öppnar fortfarande eget blad. Raden "Räknat ur
+ritningen" visar golv, vägg och golvlist med ändring. Inbjudan på ritytan; efter första ändringen "Ändringarna
+sparas inte här", Börja om, "Fortsätt rita i planeraren, ändringarna följer med" (skriver utkastet bara om inget
+finns). Rum följer ritningen. Rättat på vägen: måttetiketternas dubbla nycklar i WallsLayer (en ångrad längd stod
+kvar). e2e landing-stage 11/11, golden 51/51, unit 1034/0.
+
+**Avvikelse från kortet: inga kronor i kedjeraden.** Exemplets priser är fasta per arbete och följer inte ritningen;
+att räkna kronor ur en dragen vägg vore påhittat (CLAUDE.md, 4 nov § 2). Raden visar mängderna.
+
+**Blind granskning 4 nov, fynd:**
+1. **Carls beslut:** Budget-fliken rör sig inte när rummet växer eller golvet byts. Granskaren läste rubriken
+   "Resten räknas fram" och Budget-stegets text som ett löfte om kronor och blev besviken. Antingen säger Budget
+   i scenen rakt ut att priserna är firmans och inte följer ritningen, eller så kopplas exemplets arbeten till
+   mängder (pris per m²). Det senare är ett omdömesmodell-beslut.
+2. Golvbyte i Golvdetaljer behåller "Vad händer: befintligt, slipas och lackas" (betong blev "befintligt, slipas").
+   Gäller planeraren, inte bara scenen. Ett nytt material borde föreslå "nytt golv".
+3. Planeraren öppnar efter "Fortsätt rita" med fyra saker samtidigt: Ytplanering-modalen, "Din ritning finns kvar",
+   "Installera Renofine" och "Se över ritningen". Den som kommer från scenen borde mötas av sin ritning.
+4. Mindre: att dra en yttervägg flyttar hela raden (tre rum växer), enligt väggmodellen men oväntat för en
+   besökare; projektöversikten visar 146,4k inkl. moms efter ROT medan scenen säger 134 000 kr ex moms.
+Rättat direkt: inbjudan sa "byt golv" men knappen heter Golvdetaljer; nu säger den det.
 
 **Carls önskan (4 nov):** besökaren ska kunna testa på riktigt i demon: byta golv, ändra mått och färger, döpa om
 rum, flytta väggar. Appens egna verktyg lånas ut till startsidan. Inget sparas utan konto.
