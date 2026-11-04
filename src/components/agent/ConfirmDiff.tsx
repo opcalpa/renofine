@@ -128,6 +128,7 @@ export function actionDetails(
     }
     case "create_task":
       details.push(action.title);
+      if (action.done) details.push(t("helpBot.agent.detailDoneAwaitingReview", "klart, väntar granskning"));
       break;
     case "add_note":
       details.push(`”${action.text.length > 90 ? action.text.slice(0, 90) + "…" : action.text}”`);
@@ -168,6 +169,9 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
   const [taskOverride, setTaskOverride] = useState<Record<string, string>>({});
   // Unknown proposals the user chose to turn into a new task
   const [asNewTask, setAsNewTask] = useState<Set<string>>(new Set());
+  // Unknown proposals where the router named the missing task: which of its two
+  // ways out the user picked (create that task, or keep the note on the room).
+  const [suggestionChoice, setSuggestionChoice] = useState<Record<string, "task" | "note">>({});
   // renaida-material-receipt-match: which receipt lines the user accepts as a
   // match against a planned material (lineIndex; -1 = the bulk fallback row).
   // Strong matches start accepted; weak ones are opt-in (money → confirm first).
@@ -241,6 +245,40 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
     setSelected((prev) => new Set(prev).add(id)); // re-picking implies intent to apply
   };
 
+  const chooseSuggestion = (id: string, choice: "task" | "note") => {
+    const same = suggestionChoice[id] === choice;
+    setSuggestionChoice((prev) => {
+      const next = { ...prev };
+      if (same) delete next[id];
+      else next[id] = choice;
+      return next;
+    });
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (same) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const suggestionLabels = (p: AgentProposal) => {
+    if (p.action.type !== "unknown" || !p.action.taskTitle) return null;
+    const { taskTitle: title, roomName: room, workDone } = p.action;
+    const taskKey = workDone ? (room ? "suggestDoneTaskInRoom" : "suggestDoneTask") : room ? "suggestTaskInRoom" : "suggestTask";
+    const taskFallback = {
+      suggestDoneTaskInRoom: "Lägg in ”{{title}}” i {{room}} som klart arbete",
+      suggestDoneTask: "Lägg in ”{{title}}” som klart arbete",
+      suggestTaskInRoom: "Skapa arbetet ”{{title}}” i {{room}}",
+      suggestTask: "Skapa arbetet ”{{title}}”",
+    }[taskKey];
+    return {
+      task: t(`helpBot.agent.${taskKey}`, taskFallback, { title, room }),
+      note: room
+        ? t("helpBot.agent.saveAsRoomNote", "Spara som anteckning på {{room}}", { room })
+        : t("helpBot.agent.saveAsProjectNote", "Spara som anteckning på projektet"),
+    };
+  };
+
   const convertToTask = (id: string) => {
     setAsNewTask((prev) => new Set(prev).add(id));
     setSelected((prev) => new Set(prev).add(id));
@@ -252,6 +290,15 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
       if (!selected.has(p.id)) continue;
       if (asNewTask.has(p.id)) {
         out.push({ ...p, action: { type: "create_task", title: unknownTitle(p) } });
+        continue;
+      }
+      const choice = suggestionChoice[p.id];
+      const labels = suggestionLabels(p);
+      if (choice && labels && p.action.type === "unknown" && p.action.taskTitle) {
+        const { taskTitle, roomId, workDone, rawText } = p.action;
+        out.push(choice === "task"
+          ? { ...p, summary: labels.task, action: { type: "create_task", title: taskTitle, ...(roomId ? { roomId } : {}), done: !!workDone } }
+          : { ...p, summary: labels.note, action: { type: "add_note", target: roomId ? "room" : "project", targetId: roomId ?? "project", text: rawText || p.summary } });
         continue;
       }
       let action = p.action;
@@ -404,7 +451,31 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
             {t("helpBot.agent.needsClarification")}
           </p>
           <ul className="space-y-1.5">
-            {unknowns.map((p) => (
+            {unknowns.map((p) => {
+              const labels = suggestionLabels(p);
+              if (labels) {
+                const choice = suggestionChoice[p.id];
+                const pill = (active: boolean) =>
+                  `inline-flex min-w-0 items-center gap-1 rounded-full border px-2.5 py-1 text-left text-[11px] font-medium ${
+                    active ? "border-primary text-primary" : "hover:bg-accent"
+                  }`;
+                return (
+                  <li key={p.id} className="space-y-1.5 text-xs text-muted-foreground" data-testid="renaida-suggestion">
+                    <span className="block">{p.summary}</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button onClick={() => chooseSuggestion(p.id, "task")} disabled={applying} aria-pressed={choice === "task"} className={pill(choice === "task")}>
+                        {choice === "task" ? <Check className="h-3 w-3 shrink-0" /> : <Plus className="h-3 w-3 shrink-0" />}
+                        <span className="whitespace-normal">{labels.task}</span>
+                      </button>
+                      <button onClick={() => chooseSuggestion(p.id, "note")} disabled={applying} aria-pressed={choice === "note"} className={pill(choice === "note")}>
+                        {choice === "note" && <Check className="h-3 w-3 shrink-0" />}
+                        <span className="whitespace-normal">{labels.note}</span>
+                      </button>
+                    </div>
+                  </li>
+                );
+              }
+              return (
               <li key={p.id} className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span>{p.summary}</span>
                 {!asNewTask.has(p.id) ? (
@@ -419,7 +490,8 @@ export function ConfirmDiff({ proposals, applying = false, onConfirm, onDismiss 
                   <span className="shrink-0 text-[11px] text-primary">{t("helpBot.agent.willCreateTask")}</span>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       )}

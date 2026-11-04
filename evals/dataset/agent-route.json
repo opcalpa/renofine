@@ -190,7 +190,30 @@
     {
       "id": "no-matching-task-borra-trap",
       "input": "Golvvärmen i badrummet är inkopplad och klar.",
-      "expectNoConfidentTaskMutation": true
+      "expectNoConfidentTaskMutation": true,
+      "expectTaskSuggestion": {
+        "titleIncludes": "golvvärme",
+        "roomId": "r-bath",
+        "workDone": true
+      }
+    },
+    {
+      "id": "done-work-no-task-kitchen-fan",
+      "input": "Köksfläkten är monterad nu.",
+      "expectNoConfidentTaskMutation": true,
+      "expectTaskSuggestion": {
+        "titleIncludes": "fläkt",
+        "roomId": "r-kitchen",
+        "workDone": true
+      }
+    },
+    {
+      "id": "new-work-no-task-not-done",
+      "input": "Vi behöver byta proppskåpet också.",
+      "expectNoConfidentTaskMutation": true,
+      "expectTaskSuggestion": {
+        "titleIncludes": "proppskåp"
+      }
     },
     {
       "id": "log-time-on-task",

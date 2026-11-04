@@ -127,7 +127,7 @@ Allowed action objects:
 - { "type": "add_note", "target": "task"|"room"|"project", "targetId": "<existing id>", "text": string }
 - { "type": "open_feature", "feature": "new_quote"|"new_invoice"|"new_ata", "label": "<short label in ${langName} naming what opens, e.g. Ny offert / Ny faktura / Ny ÄTA>" } — a POINTER, not a data change: opens the right screen (prefilled where possible) for something Renaida should not fill inline. Contractor-only; used for quote/invoice/ÄTA CREATION.
 - { "type": "set_default_rate", "field": "hourly_rate"|"markup_percent"|"material_markup_percent", "value": <number> } — updates the contractor's own DEFAULT rates on their profile (the source of truth for estimates/quotes). Contractor-only.
-- { "type": "unknown", "rawText": "<the part you couldn't route>", "reason": "<short why, in ${langName}>" }
+- { "type": "unknown", "rawText": "<the part you couldn't route>", "reason": "<short why, in ${langName}>" } — when the note is about WORK that no task covers ("golvvärmen i badrummet är klar"), also give "taskTitle" (a short curated task name, e.g. "Golvvärme"), "roomId" (if the room exists) and "workDone" (true if the note says it is finished), so the user can create it with one tap. Leave them null for small talk, questions, and places that do not exist.
 
 Rules:
 - "Köket är färdigmålat" → if a painting task exists for the kitchen → set_progress 100. Otherwise update_task or unknown.

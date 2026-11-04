@@ -520,9 +520,16 @@ Siffran förs in i positioneringen; först då får "kalibrerad domare" sägas.
 sträng just där den förut lät brusig: tilldelning till en medlem (1 mot Carls 5), progress 0 på ett påbörjat arbete (1 mot
 5), anteckning för en person utanför teamet (1 mot 4). Golvvärmen: Carl höjde 3 till 4 efter fråga; "förstår inte" är rätt när
 inget arbete finns (routern ser alla arbeten platt, också underarbeten, så ett "Golvvärme" under Badrum hade hittats).
-**Idé från Carl, ej byggd:** när färdigt arbete saknar ett arbete i projektet ska Renaida i stället för bara "förstår inte"
-fråga och erbjuda ett val: skapa arbetet och markera det klart, lägga en anteckning på rummet, eller rätta till ett befintligt
-arbete. Kräver ett nytt förslagsläge (fråga med alternativ) och nya evalfall. Nästa steg om domaren ska användas: skärp domarens regler och
+**"Förstår inte" är ingen återvändsgränd (Carl 4 nov, byggt samma dag, ej deployat):** när en anteckning gäller arbete som
+saknar arbete i projektet namnger routern arbetet (taskTitle, roomId, workDone på "unknown"), och Renaida erbjuder två val
+under "Det här var jag osäker på": "Lägg in ”Golvvärme” i Badrum som klart arbete" (100 %, väntar granskning, som när
+Renaida markerar ett befintligt arbete klart) eller "Spara som anteckning på Badrum". Inget är förvalt; Genomför väntar på
+ett val. Saknas förslaget står den gamla knappen "Skapa uppgift" kvar. Tredje valet, "rätta ett befintligt arbete", är inte
+byggt: finns ett liknande arbete väljer routern redan det med låg säkerhet och en väljare. Eval: golvvärme, köksfläkt
+(klart) och proppskåp (nytt) med kontrollen "inget förslag = återvändsgränd", 5/5 vardera; e2e
+`renaida-suggestion.spec.ts` (fångat routersvar, trycker aldrig Genomför). Rättat på vägen: Renaidas anteckning på ett rum
+sparades utan rummets id och syntes bara i projektets flöde, aldrig i rummet; nu med entity_type/entity_id som
+RoomDetailFormV2 läser. Deploy: `npm run deploy:fn -- agent-route` och push (appen klarar båda ordningarna). Nästa steg om domaren ska användas: skärp domarens regler och
 mät på NYA fall (inte de här 15, då lär den sig facit). Till dess gatar bara deterministiska kontroller, vilket grinden redan gör.
 
 **Tillägg 4 nov (omdömesmodellen):** två kort som gör påståendena "tool calling" och "tokenmätning per anrop" sanna
@@ -641,6 +648,24 @@ Det här är mätningen, inte kostnadsgrindarna: `agent-cost-guardrails` står p
 **Acceptans:** en körning av varje funktion syns i aidev-admin med tokens. Steg 4 i AI-konsult-spåret (kostnad per
 funktion 30 dagar) läser härifrån.
 👤 Ingen skillnad för användaren; Carl ser vad varje AI-funktion kostar.
+
+---
+id: renaida-project-race-2026-11-04
+status: todo
+priority: P2
+tags: [renaida, bugfix, ai]
+created: 2026-11-04
+---
+## Renaida skriver i fel projekt om man hinner skriva innan projektsidan laddat
+
+Hittat 4 nov i e2e (arbetshästen): Renaida får projektet från ProjectDetail först när projektet har laddats
+(`ProjectDetail.tsx:376`, `setProject`). Skriver man innan dess tar `captureUpdate` (`Renaida.tsx:868`) "ditt mest relevanta
+projekt" via `resolveFallbackProject` och säger det i en rad ("Jag utgår från ditt projekt ”RAG-eval privat Rindögatan”"),
+fast sidan visar ett annat projekt. Förslagen gäller då fel projekt; raden syns men lätt att missa.
+
+**Fix:** står adressen på `/projects/:id`, använd det id:t (eller vänta på det) i stället för fallbacken; fallbacken bara
+utanför ett projekt. e2e: skriv direkt efter goto och påstå att ingen "Jag utgår från"-rad kommer.
+👤 Det man säger till Renaida inne i ett projekt hamnar alltid i det projektet.
 
 ---
 id: ritverktyget-avskalning-2026-10-31

@@ -260,7 +260,7 @@ Allowed action objects:
 - { "type": "add_note", "target": "task"|"room"|"project", "targetId": "<existing id>", "text": string }
 - { "type": "open_feature", "feature": "new_quote"|"new_invoice"|"new_ata", "label": "<short label in ${langName} naming what opens, e.g. Ny offert / Ny faktura / Ny ÄTA>" } — a POINTER, not a data change: opens the right screen (prefilled where possible) for something Renaida should not fill inline. Contractor-only; used for quote/invoice/ÄTA CREATION.
 - { "type": "set_default_rate", "field": "hourly_rate"|"markup_percent"|"material_markup_percent", "value": <number> } — updates the contractor's own DEFAULT rates on their profile (the source of truth for estimates/quotes). Contractor-only.
-- { "type": "unknown", "rawText": "<the part you couldn't route>", "reason": "<short why, in ${langName}>" }
+- { "type": "unknown", "rawText": "<the part you couldn't route>", "reason": "<short why, in ${langName}>" } — when the note is about WORK that no task covers ("golvvärmen i badrummet är klar"), also give "taskTitle" (a short curated task name, e.g. "Golvvärme"), "roomId" (if the room exists) and "workDone" (true if the note says it is finished), so the user can create it with one tap. Leave them null for small talk, questions, and places that do not exist.
 
 Rules:
 - "Köket är färdigmålat" → if a painting task exists for the kitchen → set_progress 100. Otherwise update_task or unknown.
@@ -622,7 +622,22 @@ function normalizeProposals(
         break;
       }
       case "unknown": {
-        out.push({ id, summary, confidence: Math.min(confidence, 0.3), action: { ...action } });
+        // The suggested task is kept only when it is usable: a real name, a room that exists.
+        const taskTitle = typeof action.taskTitle === "string" && action.taskTitle.trim() ? action.taskTitle.trim() : undefined;
+        const roomId = taskTitle && typeof action.roomId === "string" && roomIds.has(action.roomId) ? action.roomId : undefined;
+        out.push({
+          id, summary, confidence: Math.min(confidence, 0.3),
+          action: {
+            type: "unknown",
+            rawText: typeof action.rawText === "string" ? action.rawText : "",
+            reason: typeof action.reason === "string" ? action.reason : "",
+            ...(taskTitle ? {
+              taskTitle,
+              ...(roomId ? { roomId, roomName: rooms.find((r) => r.id === roomId)?.name ?? "" } : {}),
+              workDone: action.workDone === true,
+            } : {}),
+          },
+        });
         break;
       }
       default:

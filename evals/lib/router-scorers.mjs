@@ -83,7 +83,40 @@ function noteStatesQuantity(note, quantity) {
   return (SV_NUMBERS[n] || []).some((w) => new RegExp(`(^|[^\\p{L}])${w}([^\\p{L}]|$)`, "u").test(text));
 }
 
+// Work with no task must not end in a dead end: either a create_task for it, or an
+// "unknown" that names the task to create (taskTitle, roomId, workDone), which
+// ConfirmDiff turns into one-tap choices. Carl 2026-11-04.
+function taskSuggestionProblem(expected, proposals) {
+  const title = (s) => String(s ?? "").toLowerCase();
+  const want = expected.titleIncludes.toLowerCase();
+  for (const p of proposals) {
+    const a = p.action || {};
+    if (a.type === "create_task" && title(a.title).includes(want)) {
+      if (expected.roomId && a.roomId !== expected.roomId) return `create_task in ${a.roomId ?? "no room"}, expected ${expected.roomId}`;
+      return null;
+    }
+    if (a.type === "unknown" && title(a.taskTitle).includes(want)) {
+      if (expected.roomId && a.roomId !== expected.roomId) return `suggested task in ${a.roomId ?? "no room"}, expected ${expected.roomId}`;
+      if (expected.workDone != null && Boolean(a.workDone) !== expected.workDone) return `workDone ${Boolean(a.workDone)}, expected ${expected.workDone}`;
+      return null;
+    }
+  }
+  return `no task suggested for "${expected.titleIncludes}" (dead end)`;
+}
+
 export function scoreRouterCase(c, context, proposals) {
+  const result = scoreRouterCaseInner(c, context, proposals);
+  if (c.expectTaskSuggestion) {
+    const problem = taskSuggestionProblem(c.expectTaskSuggestion, Array.isArray(proposals) ? proposals : []);
+    if (problem) {
+      result.critical.push(problem);
+      result.ok = false;
+    }
+  }
+  return result;
+}
+
+function scoreRouterCaseInner(c, context, proposals) {
   const taskIds = new Set(context.tasks.map((t) => t.id));
   const roomIds = new Set(context.rooms.map((r) => r.id));
   const memberIds = new Set((context.members || []).map((m) => m.id));

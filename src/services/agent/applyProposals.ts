@@ -209,7 +209,10 @@ async function applyOne(
         room_ids: resolvedRoomId ? [resolvedRoomId] : [],
         title: action.title,
         description: withTranscript(action.description, sourceText),
-        status: "to_do",
+        // Work reported as already finished lands where set_progress 100 puts it:
+        // done, waiting for the owner's review.
+        status: action.done ? "awaiting_review" : "to_do",
+        ...(action.done ? { progress: 100 } : {}),
         priority: "medium",
         created_by_user_id: profileId,
       }).select("id").single();
@@ -380,6 +383,9 @@ async function applyOne(
         content: action.text,
         project_id: projectId,
         task_id: action.target === "task" ? action.targetId : null,
+        // A room note is read by the room's panel through entity_type/entity_id
+        // (RoomDetailFormV2); without them it only showed up project-wide.
+        ...(action.target === "room" ? { entity_type: "room", entity_id: action.targetId } : {}),
         created_by_user_id: profileId,
         author_display_name: "Renaida",
         visible_to_client: false,

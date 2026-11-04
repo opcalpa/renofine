@@ -44,7 +44,8 @@ export type ProposalAction =
    * at apply time against rooms created earlier in the same batch (create_room
    * proposals are applied first). roomId wins when both are set.
    */
-  | { type: "create_task"; roomId?: string; roomName?: string; title: string; description?: string }
+  /** done: the note reports the work as already finished (created at 100 %, awaiting review). */
+  | { type: "create_task"; roomId?: string; roomName?: string; title: string; description?: string; done?: boolean }
   | { type: "create_purchase"; roomId?: string; item: string; quantity?: number; unit?: string }
   | { type: "log_time"; taskId?: string; hours: number; date?: string; description?: string }
   | { type: "toggle_checklist"; taskId: string; itemText: string; completed?: boolean }
@@ -175,7 +176,12 @@ export type ProposalAction =
    */
   | { type: "create_plan_sketch"; planName: string; sketchKey: string; roomCount: number }
   /** Router could not confidently route the input — surface as a question, never apply. */
-  | { type: "unknown"; rawText: string; reason: string };
+  /**
+   * taskTitle/roomId/workDone: when the note is about WORK that has no task in the
+   * project, the router names the task it would create, so ConfirmDiff can offer
+   * "create it" or "save as a note" instead of a dead end.
+   */
+  | { type: "unknown"; rawText: string; reason: string; taskTitle?: string; roomId?: string; roomName?: string; workDone?: boolean };
 
 export type ProposalType = ProposalAction["type"];
 
