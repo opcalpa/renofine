@@ -6746,6 +6746,8 @@
     "plannedMaterials": "Planowane materiały"
   },
   "demo": {
+    "viewAsLabel": "Pokaż jako",
+    "roleHint": "Przełączaj między widokiem właściciela a firmy budowlanej na ten sam rysunek. Firma widzi ceny.",
     "roleModal": {
       "title": "Jak chcesz eksplorować?",
       "subtitle": "Wybierz perspektywę, aby zobaczyć wersję demo"

@@ -238,8 +238,10 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
                     data-testid={`name-room-preset-${preset.value}`}
                     aria-pressed={isActive}
                     onClick={() => handlePresetClick(preset)}
+                    title={t(preset.labelKey, preset.defaultName)}
                     className={cn(
-                      "flex items-center gap-2 px-3 py-2 rounded-full border text-sm font-medium transition-colors",
+                      // Three across: tight enough that "Vardagsrum" fits whole (blind review 4 nov: "Vardags…").
+                      "flex min-w-0 items-center gap-1.5 px-2.5 py-2 rounded-full border text-[13px] font-medium transition-colors",
                       isActive
                         ? "border-primary bg-primary/10 text-primary"
                         : isSuggested
@@ -247,7 +249,7 @@ export const NameRoomDialog: React.FC<NameRoomDialogProps> = ({
                           : "border-border hover:bg-accent hover:text-accent-foreground"
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{t(preset.labelKey, preset.defaultName)}</span>
                   </button>
                 );

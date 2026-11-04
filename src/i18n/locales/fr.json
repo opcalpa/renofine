@@ -7184,6 +7184,8 @@
     "plannedMaterials": "Matériaux planifiés"
   },
   "demo": {
+    "viewAsLabel": "Voir en tant que",
+    "roleHint": "Basculez entre la vue d’un propriétaire et celle d’une entreprise sur le même plan. L’entreprise voit les prix.",
     "roleModal": {
       "title": "Comment souhaitez-vous découvrir l'application ?",
       "subtitle": "Choisissez votre perspective pour voir la démo"

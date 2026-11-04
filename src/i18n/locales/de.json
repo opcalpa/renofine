@@ -7184,6 +7184,8 @@
     "plannedMaterials": "Geplante Materialien"
   },
   "demo": {
+    "viewAsLabel": "Ansicht als",
+    "roleHint": "Wechseln Sie zwischen der Sicht eines Eigentümers und eines Baubetriebs auf dieselbe Zeichnung. Der Betrieb sieht Preise.",
     "roleModal": {
       "title": "Wie möchten Sie erkunden?",
       "subtitle": "Wählen Sie Ihre Perspektive, um die Demo zu sehen"

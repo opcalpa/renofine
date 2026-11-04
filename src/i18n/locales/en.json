@@ -7484,6 +7484,8 @@
     "plannedMaterials": "Planned materials"
   },
   "demo": {
+    "viewAsLabel": "View as",
+    "roleHint": "Switch between how a homeowner and a building firm see the same drawing. The firm sees prices.",
     "roleModal": {
       "title": "How would you like to explore?",
       "subtitle": "Choose your perspective to see the demo"

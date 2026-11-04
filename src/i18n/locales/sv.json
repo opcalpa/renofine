@@ -7484,6 +7484,8 @@
     "plannedMaterials": "Planerade material"
   },
   "demo": {
+    "viewAsLabel": "Visa som",
+    "roleHint": "Byt mellan hur en hemägare och en byggfirma ser samma ritning. Byggfirman ser priser.",
     "roleModal": {
       "title": "Hur vill du utforska?",
       "subtitle": "Välj ditt perspektiv för att se demon"

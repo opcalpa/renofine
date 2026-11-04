@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Check, Info } from "lucide-react";
+import { Check, ChevronDown, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -52,8 +52,14 @@ export function DemoBanner({ role, phase, onPhaseChange, onRoleChange, infoText,
           )}
           <Popover>
             <PopoverTrigger asChild>
-              <button className="inline-flex items-center rounded-full bg-primary-foreground/20 text-primary-foreground px-2.5 py-0.5 text-xs font-medium hover:bg-primary-foreground/30 transition-colors">
+              <button
+                className="inline-flex items-center gap-1 rounded-full bg-primary-foreground/20 text-primary-foreground px-2.5 py-0.5 text-xs font-medium hover:bg-primary-foreground/30 transition-colors"
+                title={t('demo.roleHint', 'Byt mellan hur en hemägare och en byggfirma ser samma ritning. Byggfirman ser priser.')}
+                data-testid="demo-role-trigger"
+              >
+                <span className="font-normal text-primary-foreground/80">{t('demo.viewAsLabel', 'Visa som')}</span>
                 {t(currentRole.labelKey)}
+                <ChevronDown className="h-3 w-3" />
               </button>
             </PopoverTrigger>
             <PopoverContent className="w-44 p-1" align="center">

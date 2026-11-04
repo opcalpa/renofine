@@ -40,7 +40,10 @@ export function BelongsToRow({ shape, zoneId }: { shape: FloorMapShape; zoneId?:
           <span className="mr-1 text-gray-500">{t('floormap.tree.belongsTo', 'Hör till')}</span>
           {lineage.crumbs.map((c, i) => (
             <Fragment key={`${c.key}:${i}`}>
-              {i > 0 && <span className="text-gray-300">{c.and ? t('floormap.tree.and', 'och') : '›'}</span>}
+              {/* A list of rooms reads "Vardagsrum, Kök och Hall", not "och … och" (blind review 4 nov). */}
+              {i > 0 && !(c.and && lineage.crumbs[i + 1]?.and) && (
+                <span className="text-gray-300">{c.and ? t('floormap.tree.and', 'och') : '›'}</span>
+              )}
               <button
                 type="button"
                 onClick={() => go(c)}
@@ -50,6 +53,7 @@ export function BelongsToRow({ shape, zoneId }: { shape: FloorMapShape; zoneId?:
               >
                 {c.label}
               </button>
+              {lineage.crumbs[i + 1]?.and && lineage.crumbs[i + 2]?.and && <span className="-ml-1 text-gray-300">,</span>}
             </Fragment>
           ))}
         </p>

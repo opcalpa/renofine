@@ -7184,6 +7184,8 @@
     "plannedMaterials": "Materiales planificados"
   },
   "demo": {
+    "viewAsLabel": "Ver como",
+    "roleHint": "Cambia entre cómo ven el mismo plano un propietario y una empresa. La empresa ve los precios.",
     "roleModal": {
       "title": "¿Cómo le gustaría explorar?",
       "subtitle": "Elija su perspectiva para ver la demo"
