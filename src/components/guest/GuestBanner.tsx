@@ -4,13 +4,13 @@
  * Warns via toast when storage usage reaches 90%.
  */
 
-import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HardDrive } from "lucide-react";
 import { useGuestMode } from "@/hooks/useGuestMode";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { GuestLoginPrompt } from "./GuestLoginPrompt";
 
 interface GuestBannerProps {
   className?: string;
@@ -19,7 +19,7 @@ interface GuestBannerProps {
 
 export function GuestBanner({ className }: GuestBannerProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const [wallOpen, setWallOpen] = useState(false);
   const { storageUsage, refreshStorageUsage } = useGuestMode();
   const hasWarnedRef = useRef(false);
 
@@ -45,9 +45,11 @@ export function GuestBanner({ className }: GuestBannerProps) {
     <div className={cn("flex items-center justify-center gap-1.5 border-b px-4 py-1.5 text-xs text-muted-foreground", className)}>
       <HardDrive className="h-3.5 w-3.5 shrink-0" />
       <span className="truncate">{t('guest.bannerQuiet', 'Sparas i den här webbläsaren.')}</span>
-      <button type="button" className="shrink-0 underline underline-offset-2 hover:text-foreground" onClick={() => navigate("/auth?mode=signup")}>
+      {/* The same wall as Spara planen: one address, and the projects come along (beslut 4 nov). */}
+      <button type="button" className="shrink-0 underline underline-offset-2 hover:text-foreground" onClick={() => setWallOpen(true)} data-testid="guest-banner-create">
         {t('guest.bannerCreate', 'Skapa konto')}
       </button>
+      <GuestLoginPrompt open={wallOpen} onOpenChange={setWallOpen} />
     </div>
   );
 }

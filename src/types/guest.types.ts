@@ -63,6 +63,8 @@ export interface MigrationResult {
   migratedRooms: number;
   migratedTasks: number;
   newProjectIds: string[];
+  /** Guest project id → its new database id, so the page the guest was on can follow. */
+  projectIds: Record<string, string>;
   errors: string[];
 }
 

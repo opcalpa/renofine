@@ -54,6 +54,7 @@ export async function migrateGuestProjects(
     migratedRooms: 0,
     migratedTasks: 0,
     newProjectIds: [],
+    projectIds: {},
     errors: [],
   };
 
@@ -118,20 +119,20 @@ export async function migrateGuestProjects(
         });
 
         projectIdMap.set(guestProject.id, newProject.id);
+        result.projectIds[guestProject.id] = newProject.id;
         result.newProjectIds.push(newProject.id);
         result.migratedProjects++;
 
         // Migrate rooms for this project
-        // Supabase rooms table only has: name, description, dimensions, floor_plan_position
-        // Guest rooms have: name, room_type, status, area_sqm, floor_number, notes
-        // We map area_sqm into dimensions JSONB and notes into description
+        // The guest's measurements are what they came for: width and depth go into dimensions (as the
+        // room list writes them), the ceiling and room type into their own columns, notes into description.
         const guestRooms = guestData.rooms[guestProject.id] || [];
         for (const guestRoom of guestRooms) {
           try {
             const dimensions: Record<string, unknown> = {};
-            if (guestRoom.area_sqm) {
-              dimensions.area_sqm = guestRoom.area_sqm;
-            }
+            if (guestRoom.area_sqm) dimensions.area_sqm = guestRoom.area_sqm;
+            if (guestRoom.width_mm) dimensions.width_mm = guestRoom.width_mm;
+            if (guestRoom.height_mm) dimensions.height_mm = guestRoom.height_mm;
 
             const { data: newRoom, error: roomError } = await supabase
               .from('rooms')
@@ -140,6 +141,8 @@ export async function migrateGuestProjects(
                 name: guestRoom.name,
                 description: guestRoom.notes,
                 dimensions: Object.keys(dimensions).length > 0 ? dimensions : null,
+                ...(guestRoom.ceiling_height_mm ? { ceiling_height_mm: guestRoom.ceiling_height_mm } : {}),
+                ...(guestRoom.room_type ? { room_type: guestRoom.room_type } : {}),
               })
               .select()
               .single();

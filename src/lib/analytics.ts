@@ -101,6 +101,10 @@ export const AnalyticsEvents = {
   RENAIDA_PROJECT_STARTED: "renaida_project_started",
   RENAIDA_PROJECT_DESCRIBE_USED: "renaida_project_describe_used",
   GUEST_KEPT_FILES: "guest_kept_files",
+  // The guest project's wall (beslut 4 nov): shown at a moment of loss (save, start, ask for quotes), and
+  // the address given. The funnel to watch: guest project created → wall shown → email given.
+  GUEST_WALL_SHOWN: "guest_wall_shown",
+  GUEST_WALL_EMAIL_GIVEN: "guest_wall_email_given",
   RENAIDA_PROJECT_ADDONS_SHOWN: "renaida_project_addons_shown",
   RENAIDA_PROJECT_CRITIC_SHOWN: "renaida_project_critic_shown",
   RENAIDA_PROJECT_COMPLETED: "renaida_project_completed",

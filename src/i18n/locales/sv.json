@@ -398,6 +398,19 @@
     "feedbackLink": "Ge feedback"
   },
   "guest": {
+    "wall": {
+      "saveTitle": "Spara ditt projekt",
+      "activateTitle": "Spara projektet innan du startar det",
+      "shareTitle": "Spara projektet innan du skickar det",
+      "quoteTitle": "Spara offerten",
+      "body": "Vi skapar ett konto på adressen och mejlar dig en länk till projektet. Rummen, måtten och arbetena följer med. Inget lösenord behövs.",
+      "submit": "Spara och mejla mig länken",
+      "haveAccount": "Jag har ett konto",
+      "linkSent": "Adressen har redan ett konto. Vi har mejlat en inloggningslänk till {{email}}. Öppna den i den här webbläsaren, så följer projektet med.",
+      "savedEmailed": "Sparat i ditt nya konto. Vi har mejlat länken dit till {{email}}.",
+      "saved": "Sparat i ditt konto.",
+      "failed": "Det gick inte att spara. Försök igen om en stund."
+    },
     "loginToActivate": "Logga in för att aktivera ditt projekt",
     "loginToActivateDesc": "Skapa ett kostnadsfritt konto för att aktivera ditt projekt och börja samarbeta med ditt team.",
     "loginToShare": "Logga in för att dela din renoveringsplan",

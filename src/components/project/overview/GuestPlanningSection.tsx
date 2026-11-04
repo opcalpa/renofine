@@ -143,6 +143,8 @@ interface GuestPlanningSectionProps {
 export function GuestPlanningSection({ projectId, projectStatus, onActivate }: GuestPlanningSectionProps) {
   const { t } = useTranslation();
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  // The wall names what the guest pressed: keeping the plan, or starting the project.
+  const [wallAction, setWallAction] = useState<"save_project" | "activate">("save_project");
 
   // Tasks
   const [tasks, setTasks] = useState<GuestTask[]>(() => getGuestTasks(projectId));
@@ -415,7 +417,7 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
               <Button size="sm" onClick={measureNext} data-testid="guest-next-measure">
                 {t("guestEstimate.measureRoom", "Skriv in måtten")}
               </Button>
-              <Button size="sm" variant="ghost" disabled={!canActivate} className="gap-1.5" onClick={() => setShowLoginPrompt(true)}>
+              <Button size="sm" variant="ghost" disabled={!canActivate} className="gap-1.5" onClick={() => { setWallAction("activate"); setShowLoginPrompt(true); }}>
                 <Rocket className="h-4 w-4" />
                 {t("guestEstimate.activateProject", "Activate project")}
               </Button>
@@ -427,7 +429,7 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
               <p className="mr-auto text-sm text-foreground">
                 {t("guestEstimate.nextSave", "Nästa: spara planen, så finns den kvar på alla dina enheter.")}
               </p>
-              <Button size="sm" className="gap-1.5" onClick={() => setShowLoginPrompt(true)} data-testid="guest-next-save">
+              <Button size="sm" className="gap-1.5" onClick={() => { setWallAction("save_project"); setShowLoginPrompt(true); }} data-testid="guest-next-save">
                 {t("guestEstimate.savePlan", "Spara planen")}
               </Button>
             </>
@@ -992,7 +994,7 @@ export function GuestPlanningSection({ projectId, projectStatus, onActivate }: G
       <GuestLoginPrompt
         open={showLoginPrompt}
         onOpenChange={setShowLoginPrompt}
-        action="activate"
+        action={wallAction}
         projectId={projectId}
       />
     </>

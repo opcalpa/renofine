@@ -398,6 +398,19 @@
     "feedbackLink": "Give feedback"
   },
   "guest": {
+    "wall": {
+      "saveTitle": "Save your project",
+      "activateTitle": "Save the project before you start it",
+      "shareTitle": "Save the project before you send it",
+      "quoteTitle": "Save the quote",
+      "body": "We create an account on the address and e-mail you a link to the project. The rooms, measurements and jobs come along. No password needed.",
+      "submit": "Save and e-mail me the link",
+      "haveAccount": "I have an account",
+      "linkSent": "The address already has an account. We have e-mailed a sign-in link to {{email}}. Open it in this browser and the project comes along.",
+      "savedEmailed": "Saved in your new account. We have e-mailed the link to {{email}}.",
+      "saved": "Saved in your account.",
+      "failed": "Could not save. Try again in a moment."
+    },
     "loginToActivate": "Sign in to activate your project",
     "loginToActivateDesc": "Create a free account to activate your project and start collaborating with your team.",
     "loginToShare": "Sign in to share your renovation plan",

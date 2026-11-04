@@ -9,6 +9,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import i18n from '@/i18n/config';
+import { migrateGuestProjects } from './guestMigrationService';
 
 export type BecomeUserResult =
   | { status: 'user'; profileId: string; signedIn: boolean }
@@ -86,4 +87,31 @@ export async function sendReturnLink(email: string, path: string): Promise<boole
     options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}${path}` },
   });
   return !error;
+}
+
+export type SaveGuestProjectResult =
+  /** `projectId`: where the page the guest stood on lives now (null when they had none open). */
+  | { status: 'saved'; projectId: string | null; emailed: boolean }
+  /** The address already has an account: a sign-in link went out, and the projects wait in this browser. */
+  | { status: 'email-taken'; linkSent: boolean }
+  | { status: 'failed'; message: string };
+
+/**
+ * The guest project's wall (beslut 4 nov, PLG): one e-mail address saves what the guest built here, rooms,
+ * measurements and jobs, into a new account, and the e-mailed link leads back to it. An address that already
+ * has an account gets its sign-in link; Projects' safety net moves the projects once they are signed in.
+ */
+export async function saveGuestProjectsByEmail(email: string, openGuestProjectId?: string): Promise<SaveGuestProjectResult> {
+  const user = await becomeUserByEmail(email);
+  if (user.status === 'email-taken') {
+    const linkSent = user.linkSent || (await sendReturnLink(email, '/projects'));
+    return { status: 'email-taken', linkSent };
+  }
+  if (user.status === 'failed') return user;
+  const moved = await migrateGuestProjects(user.profileId);
+  if (moved.migratedProjects === 0 && moved.errors.length > 0) return { status: 'failed', message: moved.errors.join('; ') };
+  if (moved.errors.length > 0) console.error('saveGuestProjectsByEmail: partly moved', moved.errors);
+  const projectId = (openGuestProjectId && moved.projectIds[openGuestProjectId]) || moved.newProjectIds[0] || null;
+  const emailed = user.signedIn ? false : await sendReturnLink(email, projectId ? `/projects/${projectId}` : '/projects');
+  return { status: 'saved', projectId, emailed };
 }
