@@ -45,6 +45,16 @@ att räkna kronor ur en dragen vägg vore påhittat (CLAUDE.md, 4 nov § 2). Rad
    besökare; projektöversikten visar 146,4k inkl. moms efter ROT medan scenen säger 134 000 kr ex moms.
 Rättat direkt: inbjudan sa "byt golv" men knappen heter Golvdetaljer; nu säger den det.
 
+**Följt upp 4 nov kväll (arbetshästen, ute i prod):**
+- Fynd 1, första steget: Budget i scenen säger överst att priserna är firmans, satta per arbete, och inte följer
+  ritningen, med länk till Ritning (5a472e9c). Kronor per m² väntar på Carls beslut; omdömesmodellens råd 4 nov:
+  vänta tills raden legat ute och det finns besökare nog att se om de saknar det.
+- Fynd 2 klart: ett nytt material på ett befintligt golv blir "Nytt golv", rum och zon (612baff8, enhetstest).
+- Fynd 3 klart: från "Fortsätt rita" öppnar planeraren utan ritflikens intro, utan "finns kvar"-notisen (en gång,
+  flagga i sessionen) och utan Installera Renofine, som aldrig visas på exempelprojektet. Teckenförklaringen med
+  "Se över ritningen" står kvar: den visar de medtagna siffrorna. I scenen döljs förklaringen medan en panel är
+  öppen, så att Fortsätt syns (b3f6065e). Golden 51/51 mot det som pushades.
+
 **Carls önskan (4 nov):** besökaren ska kunna testa på riktigt i demon: byta golv, ändra mått och färger, döpa om
 rum, flytta väggar. Appens egna verktyg lånas ut till startsidan. Inget sparas utan konto.
 
