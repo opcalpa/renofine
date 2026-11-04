@@ -753,7 +753,9 @@
     },
     "tour": {
       "lead": "Det här är appen, inte en bild. Välj en del och prova den.",
-      "label": "Projektets delar, i den ordning de kommer"
+      "label": "Projektets delar, i den ordning de kommer",
+      "leadDrop": "Har du planritningen från mäklaren? Släpp bilden på ritningen,",
+      "leadPick": "eller välj den här"
     }
   },
   "landingStage": {
@@ -779,7 +781,10 @@
     "continue": "Fortsätt rita i planeraren, ändringarna följer med",
     "openPlanner": "Öppna planeraren",
     "budgetNote": "Priserna är firmans, satta per arbete, och ändras inte när du ändrar ritningen.",
-    "budgetNoteLink": "Det ritningen räknar fram står under Ritning."
+    "budgetNoteLink": "Det ritningen räknar fram står under Ritning.",
+    "dropTitle": "Släpp planritningen här, så ritar vi upp den",
+    "dropBody": "Bild, skärmdump eller PDF. Den öppnas i planeraren på ett eget blad, inget konto behövs.",
+    "dropNotDrawing": "Det där är ingen bild eller PDF. Släpp en bild, en skärmdump eller en PDF av planritningen."
   },
   "startProject": {
     "title": "Hur vill du gå vidare?",

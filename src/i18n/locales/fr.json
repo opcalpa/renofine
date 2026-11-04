@@ -167,7 +167,9 @@
     },
     "tour": {
       "lead": "Ceci est l'application, pas une image. Choisissez une partie et essayez-la.",
-      "label": "Les parties d'un projet, dans l'ordre"
+      "label": "Les parties d'un projet, dans l'ordre",
+      "leadDrop": "Vous avez le plan de l'agence ? Déposez l'image sur le plan,",
+      "leadPick": "ou choisissez-la ici"
     }
   },
   "landingStage": {
@@ -193,7 +195,10 @@
     "continue": "Continuer dans le planificateur, vos modifications suivent",
     "openPlanner": "Ouvrir le planificateur",
     "budgetNote": "Les prix sont ceux de l'entreprise, fixés par travail, et ne changent pas quand vous modifiez le plan.",
-    "budgetNoteLink": "Ce que le plan calcule se trouve sous Plan."
+    "budgetNoteLink": "Ce que le plan calcule se trouve sous Plan.",
+    "dropTitle": "Déposez le plan ici, nous le dessinons",
+    "dropBody": "Image, capture d'écran ou PDF. Il s'ouvre dans le planificateur sur une feuille à vous, sans compte.",
+    "dropNotDrawing": "Ce n'est ni une image ni un PDF. Déposez une image, une capture ou un PDF du plan."
   },
   "access": {
     "noAccess": "Aucun accès",

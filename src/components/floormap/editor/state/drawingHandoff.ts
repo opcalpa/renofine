@@ -8,7 +8,7 @@ import { create } from 'zustand';
 import type { SheetRole, SheetWhy } from '@/lib/vectorPlan/sheetRole';
 
 /** Which door the drawing came through, for the import events. */
-export type DrawingVia = 'button' | 'canvas_drop' | 'files_tab' | 'folder_drop';
+export type DrawingVia = 'button' | 'canvas_drop' | 'files_tab' | 'folder_drop' | 'landing_drop';
 
 /** A sheet of a folder going in after the folder list: which one of how many, and what it is. */
 export interface FolderStep {

@@ -4,7 +4,8 @@
  * opens a sheet to draw on (a computer) or the new-project card (a phone, which never draws), the scene's tabs and views switch, nothing in it writes, and the page scrolls
  * past it. The phone gets a picture that opens the demo, never the frame.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type Frame } from '@playwright/test';
+import fs from 'node:fs';
 
 const sv = (page: Page) => page.addInitScript(() => localStorage.setItem('i18nextLng', 'sv'));
 
@@ -179,6 +180,67 @@ test('Fortsätt rita i planeraren: den dragna väggen följer med till planerare
   }, HALL_BEDROOM_WALL, { timeout: 15000 });
   // The demo's wall stands at x 510; hers moved right.
   expect(Number(await moved.jsonValue())).toBeGreaterThan(510);
+});
+
+/** A DataTransfer holding the broker's three-room picture, built in `where` (the page or the scene's frame). */
+async function brokerPicture(where: Page | Frame) {
+  const b64 = fs.readFileSync('e2e/fixtures/maklarbild-tre-rum.png').toString('base64');
+  return where.evaluateHandle((data) => {
+    const bin = atob(data);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const dt = new DataTransfer();
+    dt.items.add(new File([bytes], 'maklarbild.png', { type: 'image/png' }));
+    return dt;
+  }, b64);
+}
+
+test('släpp planritningen på startsidan: scenen säger vad som händer, planeraren öppnar ett eget blad med bilden', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await sv(page);
+  await page.goto('/');
+  await expect(page.getByText(/Har du planritningen från mäklaren\? Släpp bilden på ritningen/)).toBeVisible();
+  await page.getByTestId('landing-stage').scrollIntoViewIfNeeded();
+  const dt = await brokerPicture(page);
+  await page.dispatchEvent('body', 'dragenter', { dataTransfer: dt });
+  await page.dispatchEvent('body', 'dragover', { dataTransfer: dt });
+  await expect(page.getByTestId('landing-drop-zone')).toContainText('Släpp planritningen här');
+  await page.dispatchEvent('body', 'drop', { dataTransfer: dt });
+
+  await page.waitForURL(/\/projects\/.*tab=spaceplanner/);
+  await expect(page.getByText('Min ritning', { exact: true }).first()).toBeVisible({ timeout: 15000 });
+  // The import's first question is up on the picture, and its one green choice reads the rooms.
+  const next = page.getByTestId('layer-next-steps');
+  await expect(next).toBeVisible({ timeout: 15000 });
+  await expect(next.locator('.bg-primary')).toHaveCount(1);
+  await expect(next.locator('.bg-primary')).toContainText('Hämta rummen ur bilden');
+});
+
+test('den som inte drar filer väljer planritningen i en filväljare och kommer samma väg', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await sv(page);
+  await page.goto('/');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('landing-pick-plan').click();
+  await (await chooser).setFiles('e2e/fixtures/maklarbild-tre-rum.png');
+  await page.waitForURL(/\/projects\/.*tab=spaceplanner/);
+  await expect(page.getByTestId('layer-next-steps')).toBeVisible({ timeout: 20000 });
+});
+
+test('en planritning släppt rakt i scenens ram går samma väg, ramen öppnar den aldrig själv', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await sv(page);
+  await page.goto('/');
+  const stage = page.frameLocator('[data-testid="landing-stage"]');
+  await expect(stage.getByTestId('stage-chain')).toContainText('Golv', { timeout: 25000 });
+  const frame = page.frames().find((f) => f.url().includes('/embed/stage'));
+  if (!frame) throw new Error('no scene frame');
+  const dt = await brokerPicture(frame);
+  await frame.dispatchEvent('body', 'dragover', { dataTransfer: dt });
+  await expect(page.getByTestId('landing-drop-zone')).toBeVisible();
+  await frame.dispatchEvent('body', 'drop', { dataTransfer: dt });
+  await page.waitForURL(/\/projects\/.*tab=spaceplanner/);
+  await expect(page.getByTestId('layer-next-steps')).toBeVisible({ timeout: 20000 });
 });
 
 test('hjulet över scenen rullar sidan, det fastnar inte i ramen', async ({ page }) => {

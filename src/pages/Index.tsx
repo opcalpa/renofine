@@ -1,9 +1,9 @@
 import { useEffect, useState, useCallback } from "react";
+import { openOwnSheet } from "@/components/landing/openOwnSheet";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useGuestMode } from "@/hooks/useGuestMode";
 import { PUBLIC_DEMO_PROJECT_ID } from "@/constants/publicDemo";
-import { queueDraftRooms } from "@/components/floormap/editor/sync/demoDraft";
 import { GuestRoleModal } from "@/components/guest/GuestRoleModal";
 import { PublicNav } from "@/components/landing/PublicNav";
 import { StageHero, useDesktop } from "@/components/landing/sections/StageHero";
@@ -43,15 +43,7 @@ const Index = () => {
   }, [navigate]);
 
   // Her own sheet in the planner, no account and no questions first (guest-can-draw nivå 0).
-  const handleDrawOwn = useCallback(() => {
-    queueDraftRooms([]);
-    try {
-      if (!localStorage.getItem("demo_view_role")) localStorage.setItem("demo_view_role", "homeowner");
-    } catch {
-      // Blocked storage: the demo asks who she is, as before.
-    }
-    navigate(`/projects/${PUBLIC_DEMO_PROJECT_ID}?tab=spaceplanner&subtab=floorplan`);
-  }, [navigate]);
+  const handleDrawOwn = useCallback(() => openOwnSheet(navigate), [navigate]);
 
   // A step's "Visa i exemplet" on a phone, which has no scene: the example opens in the app on that tab.
   // On a computer the steps stand beside the scene (StageTour) and open their part there.

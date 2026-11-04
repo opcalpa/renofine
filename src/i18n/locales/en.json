@@ -753,7 +753,9 @@
     },
     "tour": {
       "lead": "This is the app, not a picture. Pick a part and try it.",
-      "label": "The parts of a project, in the order they come"
+      "label": "The parts of a project, in the order they come",
+      "leadDrop": "Have the floor plan from the estate agent? Drop the picture on the drawing,",
+      "leadPick": "or choose it here"
     }
   },
   "landingStage": {
@@ -779,7 +781,10 @@
     "continue": "Keep drawing in the planner, your changes come along",
     "openPlanner": "Open the planner",
     "budgetNote": "The prices are the firm's, set per job, and do not change when you change the drawing.",
-    "budgetNoteLink": "What the drawing counts is under Drawing."
+    "budgetNoteLink": "What the drawing counts is under Drawing.",
+    "dropTitle": "Drop the floor plan here and we'll draw it up",
+    "dropBody": "Picture, screenshot or PDF. It opens in the planner on a sheet of your own, no account needed.",
+    "dropNotDrawing": "That isn't a picture or a PDF. Drop a picture, a screenshot or a PDF of the floor plan."
   },
   "startProject": {
     "title": "How do you want to proceed?",

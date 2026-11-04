@@ -19,6 +19,28 @@ export default function EmbedStage() {
     };
   }, []);
 
+  // A file dragged straight into the scene belongs to the landing page: the frame never opens it in its place.
+  useEffect(() => {
+    if (window.parent === window) return;
+    const hasFiles = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files");
+    const over = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      window.parent.postMessage({ source: "renofine-stage", fileDrag: true }, window.location.origin);
+    };
+    const drop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      window.parent.postMessage({ source: "renofine-stage", files: Array.from(e.dataTransfer?.files ?? []) }, window.location.origin);
+    };
+    window.addEventListener("dragover", over);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("drop", drop);
+    };
+  }, []);
+
   // The landing page may ask for a part of the example (a step's "Visa i exemplet"): same origin only.
   const [command, setCommand] = useState<{ tab: string; view?: string; n: number } | null>(null);
   useEffect(() => {

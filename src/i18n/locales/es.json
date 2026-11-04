@@ -167,7 +167,9 @@
     },
     "tour": {
       "lead": "Esto es la app, no una imagen. Elige una parte y pruébala.",
-      "label": "Las partes de un proyecto, en su orden"
+      "label": "Las partes de un proyecto, en su orden",
+      "leadDrop": "¿Tienes el plano de la inmobiliaria? Suelta la imagen sobre el plano,",
+      "leadPick": "o elígela aquí"
     }
   },
   "landingStage": {
@@ -193,7 +195,10 @@
     "continue": "Seguir dibujando en el planificador, tus cambios te acompañan",
     "openPlanner": "Abrir el planificador",
     "budgetNote": "Los precios son de la empresa, fijados por trabajo, y no cambian cuando cambias el plano.",
-    "budgetNoteLink": "Lo que calcula el plano está en Plano."
+    "budgetNoteLink": "Lo que calcula el plano está en Plano.",
+    "dropTitle": "Suelta el plano aquí y lo dibujamos",
+    "dropBody": "Imagen, captura o PDF. Se abre en el planificador en una hoja propia, sin cuenta.",
+    "dropNotDrawing": "Eso no es una imagen ni un PDF. Suelta una imagen, una captura o un PDF del plano."
   },
   "access": {
     "noAccess": "Sin acceso",

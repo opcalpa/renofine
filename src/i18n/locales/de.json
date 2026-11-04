@@ -167,7 +167,9 @@
     },
     "tour": {
       "lead": "Das ist die App, kein Bild. Wähle einen Teil und probiere ihn aus.",
-      "label": "Die Teile eines Projekts, in ihrer Reihenfolge"
+      "label": "Die Teile eines Projekts, in ihrer Reihenfolge",
+      "leadDrop": "Hast du den Grundriss vom Makler? Lass das Bild auf der Zeichnung los,",
+      "leadPick": "oder wähle es hier"
     }
   },
   "landingStage": {
@@ -193,7 +195,10 @@
     "continue": "Im Planer weiterzeichnen, deine Änderungen kommen mit",
     "openPlanner": "Planer öffnen",
     "budgetNote": "Die Preise sind die der Firma, pro Arbeit festgelegt, und ändern sich nicht, wenn du die Zeichnung änderst.",
-    "budgetNoteLink": "Was die Zeichnung rechnet, steht unter Zeichnung."
+    "budgetNoteLink": "Was die Zeichnung rechnet, steht unter Zeichnung.",
+    "dropTitle": "Lass den Grundriss hier los, wir zeichnen ihn auf",
+    "dropBody": "Bild, Screenshot oder PDF. Er öffnet sich im Planer auf einem eigenen Blatt, kein Konto nötig.",
+    "dropNotDrawing": "Das ist kein Bild und kein PDF. Lass ein Bild, einen Screenshot oder ein PDF des Grundrisses los."
   },
   "access": {
     "noAccess": "Kein Zugriff",

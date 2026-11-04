@@ -319,13 +319,24 @@ const LayerNextSteps = ({ layer, original, onClose, viewCenter }: { layer: Floor
     setReading(false);
     // Not read (offline, too many reads this hour): said, and nothing is sent anywhere else.
     if (picture === 'failed') {
+      analytics.capture(AnalyticsEvents.DRAWING_IMPORT_READ, { kind: 'picture', outcome: 'failed' });
       toast.error(t('floormap.drawingImport.pictureFailed', 'Kunde inte läsa bilden just nu. Försök igen om en stund.'));
       return;
     }
     if (picture) {
+      // What a picture gave, for the import funnel: how many rooms, how many named, where the scale came from.
+      analytics.capture(AnalyticsEvents.DRAWING_IMPORT_READ, {
+        kind: 'picture',
+        outcome: 'rooms',
+        rooms: picture.indoorRooms,
+        named: picture.namedIndoor,
+        nameless: !!picture.nameless,
+        scale: picture.scaleSource,
+      });
       setFound(picture);
       return;
     }
+    analytics.capture(AnalyticsEvents.DRAWING_IMPORT_READ, { kind: 'picture', outcome: 'ai_trace' });
     toast.info(t('floormap.drawingImport.pictureFallback', 'Jag hittar inga rum jag litar på i bilden, så AI ritar av den i stället, ett steg i taget.'));
     traceWithAi(layer);
   };
