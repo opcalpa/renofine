@@ -14,7 +14,7 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: blind-review-view-menu-2026-11-04
-status: todo
+status: partial
 priority: P2
 tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
 created: 2026-11-04
@@ -30,6 +30,13 @@ Rapport och bilder: scratchpad (sammanfattad i kortet `ritverktyget-avskalning-2
 4. **Visa-menyn rinner under skärmkanten** när Mått fälls ut på 900 px höjd. Den rullar, men inget säger det.
 5. **Vägen in i demot:** två rundturer (Projektöversikt, Ritning) står i vägen innan man ritat något.
 6. **Rumssidan heter "Room Management"** och visar fotokort, inte en lista; tillbaka till ritningen kräver fliken Ritning.
+**4 nov sent (arbetshästen): 1–4 byggda.** (1) Skåpets rad i väggvyn har Ta bort (papperskorg), och "Objekt borttaget"
+har Ångra i notisen, som på planen. (2–3) En dörr, balkongdörr, skjutdörr eller passage håller vägglängden borta från sitt
+gap, ut förbi båda väggsidorna (`swingBoxes` i dimensionLabels, GAP_REACH_MM 220); samma placering används av PDF:en.
+Fönster rörs inte (väggens linje går igenom). Unit: dörrtestet räknar nu gap + slag, nytt test för passage. (4) Visa-menyn
+tar höjden Radix säger finns (`--radix-popover-content-available-height`), så den ryms på 900 px och rullar inuti.
+Kvar för Carl/omdömesmodellen: 5 (rundturerna) och 6 (rumssidan). Kvar att mäta: PDF:ens krockar med inredning
+("1 060" över tvättstället) är inredning, inte öppningar; inte rörd.
 
 ---
 id: landing-stage-editable-chain-2026-11-04
@@ -126,6 +133,22 @@ created: 2026-11-04
 ---
 ## Släpp din planritning på startsidan, och planeraren öppnar med den
 
+**Byggt 4 nov kväll (arbetshästen, 21cacf4b), ej pushat.** Hela startsidan tar emot en fil på datorn, scenen säger
+vad som händer, släppet öppnar eget blad med importen igång. Filväljare i meningen ovanför scenen. Bildens
+läsresultat mäts nu. e2e 14/14.
+
+**Blind granskning 4 nov, fynd:**
+1. **Carls beslut före bredare promotion: importen ser bättre ut än den är.** Fixturen `maklarbild-tre-rum.png`
+   (utan namn och utan mått) gav tre rum i rätt layout, men med bilden dold saknades flera ytterväggar, rummens
+   konturer gick utanför väggarna och ytorna blev ungefär dubbla (Vardagsrum 59, Sovrum 38,8 och 40,7 m², totalt
+   138,5). Appen sa "Klart" och "2 saker att se över" utan att nämna väggarna eller ytorna. Granskaren: "med den
+   här bilden hade jag nog ritat om". Skalan var gissad, och boarea-frågan kom innan något syntes, så den lämnades
+   tom. Att avgöra: räcker beslutet 4 nov ("nuvarande kvalitet duger") när måtten gissas, eller ska importen
+   kräva ytan eller en skala innan den lägger in rum, och självkontrollen flagga orimliga ytor?
+2. **Planeraren under importen:** bilden syns inte bakom den första dialogen; efter importen är vyn inzoomad på
+   Rum 1 och namnpanelen täcker halva planen, så helheten syns inte medan man döper rummen.
+3. Rättat direkt: filväljaren ("eller välj den här") bredvid meningen om att släppa bilden.
+
 **Carls önskan (4 nov):** dra och släpp en egen bild på planritningen direkt i demon på startsidan.
 
 **Beslut (omdömesmodellen 4 nov):** droppen är triggern, planeraren är scenen. Filen tolkas inte inne i
@@ -149,11 +172,12 @@ i importflödet, där granskningen i fyra steg finns (`project_import_verifying_
    importdialogen redan igång på den filen. Inget nytt importflöde.
 3. Telefonen: ingen dropzon (ingen drag and drop, planeraren ritar inte på telefon). Kameravägen i
    onboardingen står kvar.
-4. **Mät importens utfall, i samma pass (PLG-beslut 4 nov).** Koden har i dag ingen händelse för vad en import
-   ger. En händelse `floorplan_import` med `step`: started (via: landing_drop | canvas_drop | upload | camera),
-   read (format: jpg | png | screenshot | pdf_vector | pdf_scan, rooms, named_rooms), accepted, rejected (to:
-   trace), abandoned; plus `landing_stage_interact what: drop`. Utan den lär en kampanj oss ingenting. Tratten
-   i PostHog: startade → lästa → godkända → sparade med e-post, per format och per via.
+4. **Mät importens utfall (PLG-beslut 4 nov).** Rättelse samma kväll: mätningen fanns redan, mitt påstående att
+   den saknades var fel. `drawing_import_started` (via, file_kind), `drawing_import_read` (PDF: plan, elevation,
+   none, scan), `drawing_import_chosen` (picture_rooms, trace, calibrate, stage_*) och `drawing_import_answered`
+   tar redan emot data (60 d: 33 starter). Luckan var bildens läsresultat: nu `drawing_import_read` med kind
+   picture, outcome rooms | ai_trace | failed, rooms, named, nameless, scale. Ny väg: `via: landing_drop`, och
+   `landing_stage_interact what: drop`. Tratten: started → read → chosen picture_rooms → stage_rooms_keep → sparad.
 5. Prioritet höjs till P1: importen är PLG-ögonblicket för Facebook-publiken (hemägare med mäklarbild), och
    startsidan ska visa det. Byggs före en bredare push; promotionen skrivs mot talet tratten sedan visar.
 
