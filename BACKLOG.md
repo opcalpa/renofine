@@ -457,8 +457,9 @@ finns bara i `process-document-v2`. Nio extraktionsfunktioner kör `response_for
 körningar med en anteckningsvariant, cirka 6 av 10 med tre varianter (den som deployades först); JSON-mode 0 av 10. Ordning
 och beskrivning i schemat hjälpte inte (en mening om dubbletter gav 9 av 10). Rättat i kod: en anteckningsvariant med målet
 som fält, och `dropRepeatedProjectNotes` släpper en projektanteckning vars ord mest upprepar en rums- eller arbetsanteckning
-i samma svar (unit-test `tests/unit/routerTool.test.ts`). Evalen räknar hur ofta regeln slår till. **Ej deployat:**
-`npm run deploy:fn -- agent-route`.
+i samma svar (unit-test `tests/unit/routerTool.test.ts`). Evalen räknar hur ofta regeln slår till. **Deployat 4 nov
+(Carl) via `npm run deploy:fn -- agent-route`, grinden grön först.** Live mot demoprojektet: rumsinstruktionen gav en
+anteckning på rummet i 10 av 10.
 
 **Deployat 4 nov (Carl), verifierat live** mot demoprojektet med e2e-proffset: "köp mer spikar 3 mm" ger inköp utan
 antal, "ta bort deadlinen" ger due_date null, "klar till hälften" ger progress 50, garaget ger unknown. Cirka 3 s per
