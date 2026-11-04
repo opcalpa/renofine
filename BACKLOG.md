@@ -447,6 +447,14 @@ planeraren går först). Jobbspåret är ett nytt skäl, men beslutet att ta upp
 4. **Kostnad:** tokens och kostnad per edge function till en tabell, vy "AI-kostnad per funktion 30 dagar".
    Hör ihop med `agent-cost-guardrails` (parkerat).
 
+**Status 4 nov kväll (arbetshästen):** routern på strikt verktygsschema och eval-grinden i drift; reservationerna för
+"tool calling" och "eval-grind i CI" strukna i `teknisk-positionering.md`, berättelsen om grindens första fångst tillagd
+(Calle återger den med egna ord innan den används), statusraderna 4 och 5 i kompetenskartan uppdaterade.
+**Domarkalibrering väntar på Carl:** `evals/calibrate-judge.mjs export` gav en blind betygsfil med 15 routerfall (alla 3 som
+domaren tvivlade på plus 12 slumpade femmor) i `~/PA/Documents/Projekt/Renofine/Eval/domarkalibrering/`. Carl sätter 1 till
+5, sedan `node evals/calibrate-judge.mjs compare <filen>`: exakt lika, högst ett ifrån, samma godkänt/ej och Cohens kappa.
+Siffran förs in i positioneringen; först då får "kalibrerad domare" sägas.
+
 **Tillägg 4 nov (omdömesmodellen):** två kort som gör påståendena "tool calling" och "tokenmätning per anrop" sanna
 och är motiverade för produkten oavsett jobbspåret: `router-tool-calling-strict-schema-2026-11-04` och
 `llm-trace-all-functions-2026-11-04`. Steg 2 (grinden) står kvar i `ci-eval-gate`, med ny avgränsning där.
