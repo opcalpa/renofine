@@ -15,7 +15,7 @@
     {
       "id": "no-matching-task-borra-trap",
       "judge": 5,
-      "human": 3
+      "human": 4
     },
     {
       "id": "checklist-remove-item",
@@ -79,7 +79,7 @@
     }
   ],
   "exact": 9,
-  "within1": 11,
-  "same": 11,
-  "kappa": -0.11111111111111137
+  "within1": 12,
+  "same": 12,
+  "kappa": 0
 }

@@ -491,11 +491,14 @@ planeraren går först). Jobbspåret är ett nytt skäl, men beslutet att ta upp
 domaren tvivlade på plus 12 slumpade femmor) i `~/PA/Documents/Projekt/Renofine/Eval/domarkalibrering/`. Carl sätter 1 till
 5, sedan `node evals/calibrate-judge.mjs compare <filen>`: exakt lika, högst ett ifrån, samma godkänt/ej och Cohens kappa.
 Siffran förs in i positioneringen; först då får "kalibrerad domare" sägas.
-**Mätt 4 nov (Carl betygsatte 15 fall blint):** samma godkänt/ej 11/15, exakt lika 9/15, högst ett ifrån 11/15, kappa
--0,11, snitt domaren 4,20 och Carl 4,67 (`evals/results/judge-calibration-2026-11-04T15-35-00-429Z.json`). Domaren är för
+**Mätt 4 nov (Carl betygsatte 15 fall blint):** samma godkänt/ej 12/15, exakt lika 9/15, högst ett ifrån 12/15, kappa
+0,00, snitt domaren 4,20 och Carl 4,73 (`evals/results/judge-calibration-2026-11-04T15-38-45-927Z.json`). Domaren är för
 sträng just där den förut lät brusig: tilldelning till en medlem (1 mot Carls 5), progress 0 på ett påbörjat arbete (1 mot
-5), anteckning för en person utanför teamet (1 mot 4). Carl gav golvvärmen 3 där domaren och facit säger att "förstår inte"
-är rätt: fråga Carl vad han väntade sig, facit kan vara fel. Nästa steg om domaren ska användas: skärp domarens regler och
+5), anteckning för en person utanför teamet (1 mot 4). Golvvärmen: Carl höjde 3 till 4 efter fråga; "förstår inte" är rätt när
+inget arbete finns (routern ser alla arbeten platt, också underarbeten, så ett "Golvvärme" under Badrum hade hittats).
+**Idé från Carl, ej byggd:** när färdigt arbete saknar ett arbete i projektet ska Renaida i stället för bara "förstår inte"
+fråga och erbjuda ett val: skapa arbetet och markera det klart, lägga en anteckning på rummet, eller rätta till ett befintligt
+arbete. Kräver ett nytt förslagsläge (fråga med alternativ) och nya evalfall. Nästa steg om domaren ska användas: skärp domarens regler och
 mät på NYA fall (inte de här 15, då lär den sig facit). Till dess gatar bara deterministiska kontroller, vilket grinden redan gör.
 
 **Tillägg 4 nov (omdömesmodellen):** två kort som gör påståendena "tool calling" och "tokenmätning per anrop" sanna
