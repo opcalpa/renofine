@@ -46,7 +46,7 @@ de matat in och lämnade, docs/gastdemo-analys-2026-08.md). Wow = "Resten räkna
    men ur utkastet, så siffrorna följer ritningen.
 2. **Kedjeraden** i scenens krom: "Budget just nu 134 000 kr" som uppdateras när ritningen ändras, med delta i
    tunn text ("+2 400 kr sedan du drog i väggen"). Kundpris, aldrig kostnad eller marginal (beslut 27 okt § 6
-   och 4 nov § 1). Formeln ur `shared/budgetCalc.ts`, inga nya tal.
+   och 4 nov § 1). Formeln ur `src/components/project/budget/shared/budgetCalc.ts`, inga nya tal.
 3. **Inbjudan i ritytan** innan första klicket: "Dra i en vägg, eller klicka på ett rum och byt golv", i
    planerarens tunna ritspråk, försvinner vid första ändring. Dagens scen har ingen inbjudan alls.
 4. Spara = dagens flöde: "Spara min ritning" ber om e-post (`services/saveDemoDrawing.ts`). Ingen ny
