@@ -4294,14 +4294,11 @@ export type Database = {
           floor_plan_position: Json | null
           hourly_rate: number | null
           id: string
-          internal_notes: string | null
           invoice_due_date: string | null
           invoice_number: string | null
           invoiced_amount: number | null
           invoiced_percent: number | null
           is_ata: boolean | null
-          material_estimate: number | null
-          material_items: Json | null
           ocr_number: string | null
           ordered_amount: number | null
           paid_amount: number | null
@@ -4343,14 +4340,11 @@ export type Database = {
           floor_plan_position?: Json | null
           hourly_rate?: number | null
           id?: string
-          internal_notes?: string | null
           invoice_due_date?: string | null
           invoice_number?: string | null
           invoiced_amount?: number | null
           invoiced_percent?: number | null
           is_ata?: boolean | null
-          material_estimate?: number | null
-          material_items?: Json | null
           ocr_number?: string | null
           ordered_amount?: number | null
           paid_amount?: number | null
@@ -4392,14 +4386,11 @@ export type Database = {
           floor_plan_position?: Json | null
           hourly_rate?: number | null
           id?: string
-          internal_notes?: string | null
           invoice_due_date?: string | null
           invoice_number?: string | null
           invoiced_amount?: number | null
           invoiced_percent?: number | null
           is_ata?: boolean | null
-          material_estimate?: number | null
-          material_items?: Json | null
           ocr_number?: string | null
           ordered_amount?: number | null
           paid_amount?: number | null

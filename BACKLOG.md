@@ -19935,6 +19935,8 @@ bjuds in stoppas av versaler i adressen, och kommer hon in skickas hon till ett 
    `nattprov-offertens-bottenrad-genomskinlig`, `nattprov-offertchatten-tappar-sammanhang`,
    `nattprov-vantande-inbjudan-visar-fel-behorighet`, `nattprov-arbetsdatum-slut-fore-start`.
 
+**Städmigrationen klar 4 nov (20261104120000):** tasks.material_estimate/material_items/internal_notes och övergångstriggern borttagna efter kontroll (0 av 485 arbeten med värde som task_costs saknade, inga beroende funktioner/vyer, samma TS-fel utan kolumnerna i typerna); e2e client-reads-task, sharing-preview, worker-thread 5/5 efteråt.
+
 **Frågan om `material_estimate` är avgjord ur koden (3 nov):** det är firmans KOSTNAD för material. Påslaget läggs ovanpå
 (`PlanningTaskList.tsx:2440`, `EconomyTab.tsx:89`: `material_estimate * (1 + material_markup_percent/100)`). Kunden kan läsa
 både den och `material_markup_percent` (tasks-SELECT, ingen kolumngrind) och ser den som "Materialbudget". Tillägg i
