@@ -366,6 +366,20 @@ update_task, set_progress, log_time, assign_task, create_checklist, toggle_check
 import_purchase, open_feature, set_default_rate, create_plan_sketch, unknown). Nativ tool use med tvingat verktygsval
 finns bara i `process-document-v2`. Nio extraktionsfunktioner kör `response_format: json_object`, ingen `json_schema`.
 
+**Baslinje körd 4 nov (arbetshästen, `evals/results/router-2026-11-04T13-04-24-986Z.json`):** 39 fall, gpt-4o-mini,
+pass 100 %, recall 100 %, invented 0, critical 0, domaren 4,10/5. Evalens promptkopia (`evals/lib/router-prompt.mjs`)
+stämmer med prod: de två ändringarna i agent-route sedan 13 aug rörde rate limit och task_costs, inte prompten.
+Två fynd som styr bygget:
+- **Ett äkta fel som scorern missar:** "Behöver köpa mer spikar 3 mm" ger `quantity: 10, unit: "st"`. Antalet står
+  inte i anteckningen; modellen lånar det ur promptens exempel ("tio kvm klinker"). Scorern kollar bara quantity när
+  facit anger en. Schemat ska göra quantity nullbart och scorern ska straffa ett antal som inte står i texten.
+- **Domaren är okalibrerad, inte routern:** 9 fall fick 1–3/5 fast de är rätt eller nästan rätt. Domaren får bara
+  anteckning + förslag, aldrig dagens datum eller projektets arbeten och rum, så den underkänner "igår" = 2026-11-03,
+  "måndag" = 2026-11-09, "unknown" för ett garage som inte finns, och tom lista på småprat. Två är halvt rätt:
+  progress 0 när kakelsättningen "har börjat", och en otydlig sammanfattning vid två möjliga spacklingsarbeten. Ge
+  domaren samma kontext som routern (datumtabell, TASKS, ROOMS) innan domarsiffran används som tröskel i `ci-eval-gate`.
+  Spikfallet fick också 1/5, så domaren hittar äkta fel när den har det den behöver.
+
 **Bygg:**
 1. **Baslinje först:** kör hela router-evalen (53 fall i `evals/dataset/agent-route.json`). Senaste sparade körning är
    från 13 aug och bara ett fall, så siffran att slå finns inte än.
