@@ -9,7 +9,7 @@
  */
 
 import { useState } from 'react';
-import { Check, Eye } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Eye, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -46,7 +46,7 @@ const DIMENSION_REFERENCES: { value: DimensionReference; labelKey: string; fallb
 
 /** A small row under an open detail: label left, control right. */
 const SubRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="flex items-center justify-between gap-3 py-1 pl-7 pr-1">
+  <div className="flex items-center justify-between gap-3 py-1 pl-1 pr-1">
     <Label className="text-xs font-normal text-muted-foreground">{label}</Label>
     {children}
   </div>
@@ -55,6 +55,8 @@ const SubRow = ({ label, children }: { label: string; children: React.ReactNode 
 export const ViewMenu = () => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // Set once and left: Mått, enhet and rutnät fold away under a gear at the bottom (avskalning 31 okt).
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const { units: systemUnits } = useMeasurement();
   // The display-unit setting knows mm/cm/m only; imperial lengths follow the
   // measurement system instead, so inch/ft/yd buttons here would do nothing.
@@ -94,7 +96,7 @@ export const ViewMenu = () => {
           ))}
         </div>
       </SubRow>
-      <p className="pl-7 pr-1 text-[11px] leading-snug text-muted-foreground">
+      <p className="pl-1 pr-1 text-[11px] leading-snug text-muted-foreground">
         {t('canvas.dimensionReferenceHint', 'Insidan: det du mäter med tumstock längs väggen. Mittlinjen: från väggmitt till väggmitt.')}
       </p>
     </div>
@@ -189,7 +191,7 @@ export const ViewMenu = () => {
               {active ? t('sheets.customHeading', 'Eget urval') : t('sheets.customHeadingActive', 'Eget urval (det du ser nu)')}
             </p>
             <div className="px-0.5">
-              <PlanLayerGroups extras={{ wallDimensions: dimensionReference, floorPatterns: anyPattern ? null : noPatterns, grid: projectSettings.gridVisible ? gridSpacing : null, canvas: unit }} />
+              <PlanLayerGroups extras={{ floorPatterns: anyPattern ? null : noPatterns }} />
             </div>
 
             <Separator className="my-2" />
@@ -280,6 +282,30 @@ export const ViewMenu = () => {
             </>
           )}
         </div>
+
+        {onPlan && (
+          <>
+            <Separator className="my-2" />
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((v) => !v)}
+              aria-expanded={settingsOpen}
+              className="flex w-full items-center gap-2 rounded px-1.5 py-1.5 text-left text-sm hover:bg-gray-50"
+              data-testid="view-menu-settings"
+            >
+              <Settings className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1">{t('floormap.drawingSettings', 'Mått och rutnät')}</span>
+              {settingsOpen ? <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />}
+            </button>
+            {settingsOpen && (
+              <div className="space-y-1 px-1.5 pb-1" data-testid="view-menu-settings-panel">
+                {dimensionReference}
+                {unit}
+                {gridSpacing}
+              </div>
+            )}
+          </>
+        )}
       </PopoverContent>
     </Popover>
   );

@@ -2801,6 +2801,7 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "drawingSettings": "Measurements and grid",
     "mainMenu": "Menu",
     "roomDescriptionMenu": "Rooms as a list",
     "instructions": {

@@ -1596,6 +1596,7 @@
     "show": "Afficher"
   },
   "floormap": {
+    "drawingSettings": "Cotes et grille",
     "mainMenu": "Menu",
     "roomDescriptionMenu": "Les pièces en liste",
     "instructions": {

@@ -4077,22 +4077,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
         <WorktopDetailsPanel />
       </div>
 
-      {/* Page indicator */}
-      <div className="bg-white border-t py-3 flex justify-center gap-1">
-        {segmentData.map((seg, index) => (
-          <button
-            key={seg.segmentIndex}
-            onClick={() => goToSegment(index)}
-            className={cn(
-              "w-2.5 h-2.5 rounded-full transition-all",
-              index === currentSegmentIndex
-                ? "scale-125 bg-foreground"
-                : "bg-gray-300 hover:bg-gray-400"
-            )}
-            title={`${seg.label} (${t(`directions.${seg.direction}`, seg.direction)})`}
-          />
-        ))}
-      </div>
+      {/* No page dots: the arrows, the wall menu and the mini plan already say which wall this is (avskalning 31 okt). */}
 
       {/* Inline Comments Popover */}
       {activeComment && (

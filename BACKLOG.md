@@ -604,8 +604,8 @@ autosparningen satt bara i EditorCanvas, som inte är monterad i väggvyn eller 
 samma keepalive vid stängd flik) i väggvyns och 3D:s main i FloorMapEditor; väggvyns Spara-knapp borta, ⌘S sparar via
 `saveNow`. e2e `planner-wall-view-autosave` (s2-kontot): grön med rättningen, röd utan (motbevis mot HEAD i worktree).
 **Inte gjort, med skäl:** ritningen två gånger i Lager står
-kvar: raden per rum är beslut 5 (22 okt, vad importen gav varje rum) och PlanLayerRows länkar dit. Prickarna i väggvyn och
-kugghjulet för Mått/enhet/rutnät (de bor kvar under Mått och Rityta i Eget urval) ej gjorda. Blind granskning återstår.
+kvar: raden per rum är beslut 5 (22 okt, vad importen gav varje rum) och PlanLayerRows länkar dit. Prickarna i väggvyn borta
+och "Mått och rutnät" (insida/mitt, enhet, rutnätsavstånd) är en hopfälld rad med kugghjul sist i Visa (4 nov sent).
 **e2e röda redan före kort 2 (samma fel mot HEAD i en worktree 4 nov):** planner-el-sheet:49 (el-legend), planner-phasing:34
 (phase-legend), planner-sheets:17 (floor-legend), planner-instructions:14 och :58, planner-kitchen-facit:184. Tre av dem
 väntar på en teckenförklaring; troligen openDemoPlanner som fäller ihop förklaringen (4 nov). Eget kort vid tillfälle.

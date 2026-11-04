@@ -1596,6 +1596,7 @@
     "show": "Mostrar"
   },
   "floormap": {
+    "drawingSettings": "Medidas y cuadrícula",
     "mainMenu": "Menú",
     "roomDescriptionMenu": "Las habitaciones en lista",
     "instructions": {

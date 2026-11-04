@@ -1596,6 +1596,7 @@
     "show": "Anzeigen"
   },
   "floormap": {
+    "drawingSettings": "Maße und Raster",
     "mainMenu": "Menü",
     "roomDescriptionMenu": "Räume als Liste",
     "instructions": {

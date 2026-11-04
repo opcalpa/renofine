@@ -2156,6 +2156,7 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "drawingSettings": "Mått och rutnät",
     "mainMenu": "Meny",
     "roomDescriptionMenu": "Rummen som lista",
     "instructions": {
