@@ -61,7 +61,8 @@ rad; "Mängder för hela planen" med firmans summa (PlanPriceSum); Spara min rit
 säger det. e2e own-sheet-shows-the-counting 1/1, golden 51/51. **Blind granskning ("se vad appen räknar fram om jag ritar
 mitt kök") godkänd:** granskaren fick 7,4 m² golv, 27,8 m² vägg, 11,6 m list utan att leta. Fynd kvar (små): panelen
 öppnas nedrullad till Mängder så raden ovanför står halvt i kanten; förslagsknappen "Vardags…" kapad; "5" vid Planritning
-oförklarad; namnrutan täcker zoomen; "Hemägare" i bandet oförklarat. Prisflytten till ett nytt kontos prislista ej provad
+oförklarad; namnrutan täcker zoomen; "Hemägare" i bandet oförklarat. **4 nov kväll (6e373751):** namnrutan står ovanför zoomen, "5" vid
+Planritning borta, "Visa som Hemägare ▾" rättat tidigare. Kvar: panelens rullning till Mängder (gick inte att återskapa vid 1440×900). Prisflytten till ett nytt kontos prislista ej provad
 skarpt (skapar konto i prod).
 
 Beslut (omdömesmodellen 4 nov, § 2): "Resten räknas fram" hålls genom att räknandet syns, aldrig genom påhittade
@@ -112,12 +113,18 @@ ur `faceRooms`. 7 500 är rätt (insidan hörn till hörn); planens etiketter pe
 
 ---
 id: landing-scene-numbers-disagree-2026-11-03
-status: todo
+status: done
 priority: P2
 tags: [landning, budget, inkop, demo, blind-granskning]
 created: 2026-11-03
 ---
 ## Scenen bredvid stegen: Budget och Inköp motsäger varandra, och ett rum leder inte till sina pengar
+
+**Klart 4 nov kväll (arbetshästen, 06cc907a):** rummets panel har "Arbeten i rummet" (arbetena med status och pris ur
+budgeten, Vardagsrum 37 000 kr med slipningen 18 000); firmans fördelning visar "Material planerat i arbetena, er kostnad
+29 053 kr" utanför summan, kunden ser den inte; "Hör till: Planritning" bara vid flera planer; demots rum har golv
+(migration 20261104150000, parkett som slipas i vardagsrummet, nytt klinker i badrummet). Tillägget i totalen och
+måttlinjens "utvändigt" var redan klara (4 nov förmiddag). e2e landing-stage 9/9 (två inaktuella påståenden rättade).
 
 **4 nov eftermiddag:** demots inköp förbrukar planerade materialrader (b0cf0ba7, migration 20261104140000): materialbudget
 29 053, inköpt 16 752, kvar +12 301. Kvar på kortet: material i fördelningen, rummets panel utan arbeten/pengar.
@@ -361,12 +368,18 @@ Nästa: blind granskning av markeringsraden, sedan kort 2 (Visa ▾ = Visa + Vis
 
 ---
 id: project-open-empty-page-2026-11-01
-status: todo
+status: done
 priority: P2
 tags: [onboarding, ux, blind-granskning, laddning]
 created: 2026-11-01
 ---
 ## "Öppna projektet" ger 4 sekunder tom sida
+
+**Mätt och rättat 4 nov kväll (arbetshästen, cea3d799):** live gick ~1 s åt till nio köade `/auth/v1/user` innan första
+dataanropet (supabase-js låser getUser, ~10 komponenter frågade var för sig). Klienten delar nu ett svar (30 s, nollställs
+vid inloggningsändring); lokalt från ~20 till 1 auth-anrop per laddning. Sidan har redan ett skelett (ProjectDetailSkeleton).
+De 4 s kunde inte återskapas med ett befintligt konto (rubrik efter 0,9–1,3 s live); resten är troligen kall cache för en ny
+gäst. Kvar om det syns igen: mät som ny gäst direkt efter Renaida.
 
 Blind designer 31 okt: efter Renaida gav "Öppna projektet" en tom sida i ~4 s innan projektet syntes. Det är ett
 laddningstillstånd som saknas (projektsidan väntar på rum/arbeten utan att visa något). Visa projektets namn och
@@ -417,7 +430,8 @@ filerna gav i stället för att ersätta det) · (b) förhandsvisningen fylls n�
 Skapa återanvänder den) · (c) rundturen stängs med Esc, krysset 32 px · (d) siffrorna högerställda under sina rubriker ·
 inloggade hemägarens Översikt: "Nästa: skriv in måtten för X" (öppnar rummets bredd) eller "Nästa: be hantverkare om offert",
 Starta projekt är inte längre primär · "gratis" bytt på tyska, franska, spanska och engelska som på svenska.
-Kvar: arbetstiteln upprepar rummet som står i kolumnen bredvid ("Ny dusch, Badrum" | Badrum).
+Kvar: arbetstiteln upprepar rummet som står i kolumnen bredvid ("Ny dusch, Badrum" | Badrum). **Rättat 4 nov kväll
+(606898a9):** listan visar "Ny dusch" när rumskolumnen syns. **Kvar enbart Carls beslut:** "Kom igång gratis" = konto eller gästläge.
 
 ---
 id: new-project-card-blind-review-2026-11-01
