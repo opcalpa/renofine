@@ -453,7 +453,11 @@ update_task, set_progress, log_time, assign_task, create_checklist, toggle_check
 import_purchase, open_feature, set_default_rate, create_plan_sketch, unknown). Nativ tool use med tvingat verktygsval
 finns bara i `process-document-v2`. Nio extraktionsfunktioner kör `response_format: json_object`, ingen `json_schema`.
 
-**Byggt 4 nov (arbetshästen), ej deployat:** ett tvingat verktyg `propose_changes` med strikt schema i
+**Deployat 4 nov (Carl), verifierat live** mot demoprojektet med e2e-proffset: "köp mer spikar 3 mm" ger inköp utan
+antal, "ta bort deadlinen" ger due_date null, "klar till hälften" ger progress 50, garaget ger unknown. Cirka 3 s per
+anrop. Kvar: steg 4, extraktionsfunktionerna.
+
+**Byggt 4 nov (arbetshästen):** ett tvingat verktyg `propose_changes` med strikt schema i
 `supabase/functions/_shared/routerTool.ts`, delat av agent-route och evalen (ingen kopia som kan glida). Arbeten, rum och
 personer är enum över projektets egna id (över 150 arbeten faller arbets-id tillbaka till fri text, normaliseringen
 vaktar då som förut). Antal på inköp är nullbart. Ändringar på ett arbete är en lista fält/värde, så null betyder bara
@@ -471,7 +475,7 @@ Ett fynd på vägen: med projektanteckningen först i schemats lista sparade mod
 rummet och på projektet (3 av 6 körningar). En promptregel hjälpte inte; mest specifika varianten först gjorde det, 6 av 6.
 Promptens datumregel står kvar: datum som enum hade förbjudit giltiga datum utanför tabellen. Prompten krympte inte
 (15 519 → 15 785 tecken); reglerna som schemat nu bär ("NEVER invent an id") står kvar som skydd för stora projekt. Att
-banta prompten är ett eget steg med evalen som grind. Kvar: steg 4 (extraktionsfunktionerna), deploy av agent-route.
+banta prompten är ett eget steg med evalen som grind. Kvar: steg 4 (extraktionsfunktionerna).
 Kvarvarande domarbrus: två fall där domaren läser fel (tilldelning till "Eluttag och belysning", anteckning för en
 icke-medlem), ett diskutabelt (progress 0 när kakelsättningen "är påbörjad").
 
