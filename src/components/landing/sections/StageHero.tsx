@@ -52,9 +52,9 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
 
   return (
     <section className="mx-auto w-full max-w-[1280px] px-4 pb-16 pt-10 md:px-12 md:pb-24 md:pt-20">
-      <div className="flex max-w-[820px] flex-col gap-5 md:gap-7">
+      <div className="flex flex-col gap-5 md:gap-8">
         <h1
-          className="m-0 text-[44px] leading-[1] md:text-[84px] md:leading-[0.98]"
+          className="m-0 max-w-[1040px] text-[44px] leading-[1] md:text-[84px] md:leading-[0.98] [text-wrap:balance]"
           style={{
             fontFamily: '"Fraunces", ui-serif, Georgia, serif',
             fontWeight: 500,
@@ -65,32 +65,37 @@ export function StageHero({ onDraw, onCta, onDemo }: StageHeroProps) {
         >
           {desktop ? t("landingV3.hero.h1", "Rita upp bostaden. Resten räknas fram.") : t("landingV3.hero.h1Mobile", "Lägg in planritningen. Resten räknas fram.")}
         </h1>
-        <p className="m-0 max-w-[560px] text-[17px] leading-[1.45] md:text-[21px]" style={{ color: "var(--lp-fg-muted)" }}>
-          {desktop
-            ? t(
-                "landingV3.hero.body",
-                "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag."
-              )
-            : t(
-                "landingV3.hero.bodyMobile",
-                "Fotografera planritningen från mäklaren eller arkitekten, eller lägg in filen. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag."
-              )}
-        </p>
-        <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-6">
-          <button
-            type="button"
-            onClick={desktop ? onDraw : onCta}
-            data-testid="landing-hero-cta"
-            className="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full border-none px-7 text-base font-medium transition-colors hover:opacity-90 md:h-[50px]"
-            style={{ background: "var(--lp-primary)", color: "var(--lp-primary-fg)" }}
-          >
-            {desktop ? t("landingV3.hero.cta", "Rita upp bostaden") : t("landingV3.hero.ctaMobile", "Lägg in planritningen")}
-          </button>
-          {exampleLink}
+        {/* On a computer the copy starts on the demo's canvas line: the same grid as StageTour. */}
+        <div className="md:grid md:grid-cols-[280px_minmax(0,1fr)] md:gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">
+          <div className="flex flex-col gap-5 md:col-start-2 md:gap-7">
+            <p className="m-0 max-w-[560px] text-[17px] leading-[1.45] md:text-[21px]" style={{ color: "var(--lp-fg-muted)" }}>
+              {desktop
+                ? t(
+                    "landingV3.hero.body",
+                    "Rita upp bostaden med riktiga mått, eller lägg in planritningen från mäklaren eller arkitekten. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag."
+                  )
+                : t(
+                    "landingV3.hero.bodyMobile",
+                    "Fotografera planritningen från mäklaren eller arkitekten, eller lägg in filen. Rummen ger mängderna, mängderna ger budgeten, och budgeten blir en offert med ROT-avdrag."
+                  )}
+            </p>
+            <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-6">
+              <button
+                type="button"
+                onClick={desktop ? onDraw : onCta}
+                data-testid="landing-hero-cta"
+                className="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full border-none px-7 text-base font-medium transition-colors hover:opacity-90 md:h-[50px]"
+                style={{ background: "var(--lp-primary)", color: "var(--lp-primary-fg)" }}
+              >
+                {desktop ? t("landingV3.hero.cta", "Rita upp bostaden") : t("landingV3.hero.ctaMobile", "Lägg in planritningen")}
+              </button>
+              {exampleLink}
+            </div>
+            <p className="m-0 text-center text-[13px] md:text-left" style={{ color: "var(--lp-fg-muted)" }}>
+              {t("landingV3.hero.fine", "Inget konto för att börja. Kostnadsfritt så länge vi bygger.")}
+            </p>
+          </div>
         </div>
-        <p className="m-0 text-center text-[13px] md:text-left" style={{ color: "var(--lp-fg-muted)" }}>
-          {t("landingV3.hero.fine", "Inget konto för att börja. Kostnadsfritt så länge vi bygger.")}
-        </p>
       </div>
 
       {desktop ? (
