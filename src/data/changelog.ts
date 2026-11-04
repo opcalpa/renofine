@@ -13,6 +13,12 @@ export const changelog: ChangelogEntry[] = [
   // ── 2026-11-03 ──
   {
     date: "2026-11-03",
+    title: "Fråga dina dokument",
+    description: "Överst i Filer finns nu fältet Fråga dokumenten. Skriv en fråga, till exempel \"vad gäller för garantin på köksfläkten?\", så svarar Renofine med det som står i projektets PDF:er och visar var. Ett klick på källan öppnar dokumentet på rätt sida. Står svaret inte i dokumenten säger Renofine det, i stället för att gissa. Raden under fältet säger hur många filer som går att fråga; skannade papper utan text går inte att fråga ännu.",
+    tags: ["Filer", "AI", "Nyhet"],
+  },
+  {
+    date: "2026-11-03",
     title: "Läs om en del av appen och prova den bredvid",
     description: "På startsidan står de fyra delarna, planritningen, budgeten, inköpen och kundvyn, i en spalt bredvid exempelprojektet. Välj en del så öppnas den i appen intill, med en sak att prova. Byter du flik i appen följer markeringen med i spalten.",
     tags: ["Startsida", "Förbättring"],
