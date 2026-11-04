@@ -4273,6 +4273,18 @@
     "noTaskLink": "Inte kopplat till arbete"
   },
   "budget": {
+    "readOnly": {
+      "customerPrice": "Kundpris",
+      "exVat": "ex moms",
+      "cost": "Kostnad",
+      "paidOfCost": "varav betalt",
+      "paidOfCostHint": "Betalda inköp och underentreprenörer",
+      "agreed": "Avtalat",
+      "inclVatAfterRot": "inkl. moms, efter ROT-avdrag",
+      "invoiced": "Fakturerat",
+      "paid": "Betalat",
+      "leftToPay": "Kvar att betala"
+    },
     "title": "Budget",
     "description": "Samlad vy av arbetsbudgetar och materialkostnader. Dra kolumnrubriker för att ändra ordning.",
     "sieExport": "Exportera SIE4 till bokföring",
@@ -4383,13 +4395,11 @@
     "detailVendorLink": "Produktlänk",
     "detailExcludeFromBudget": "Exkludera från budget",
     "detailCreated": "Skapad",
-    "simpleTotalBudget": "Totalbudget",
-    "simpleSpent": "Spenderat",
-    "simpleRemaining": "Återstår",
     "simpleBreakdown": "Fördelning",
     "simpleTasks": "Arbete & tjänster",
     "simpleMaterials": "Material & inköp",
     "simpleExtra": "Tillägg",
+    "simpleTotalWithExtra": "Summa med tillägg",
     "simpleEmpty": "Inga budgetposter ännu. Din projektledare lägger till kostnader allt eftersom arbetet fortskrider.",
     "detailedView": "Detaljerad vy",
     "swipeToSeeMore": "Svep för mer",

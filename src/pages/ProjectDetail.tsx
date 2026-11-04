@@ -2434,6 +2434,7 @@ const ProjectDetail = () => {
                 projectId={project.id}
                 currency={project?.currency}
                 isReadOnly={permissions.budget === "view"}
+                readOnlyReader={permissions.isClient ? "customer" : "firm"}
                 userType={effectiveUserType}
                 country={project?.country}
               />

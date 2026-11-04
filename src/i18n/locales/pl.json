@@ -2655,6 +2655,18 @@
     "unsupportedFile": "Nieobsługiwany typ pliku. Użyj obrazów lub PDF."
   },
   "budget": {
+    "readOnly": {
+      "customerPrice": "Cena dla klienta",
+      "exVat": "netto",
+      "cost": "Koszt",
+      "paidOfCost": "w tym zapłacono",
+      "paidOfCostHint": "Opłacone zakupy i podwykonawcy",
+      "agreed": "Uzgodniono",
+      "inclVatAfterRot": "brutto, po odliczeniu ROT",
+      "invoiced": "Zafakturowano",
+      "paid": "Zapłacono",
+      "leftToPay": "Pozostało do zapłaty"
+    },
     "title": "Budżet",
     "description": "Ujednolicony widok budżetów zadań i kosztów materiałów. Przeciągnij nagłówki kolumn, aby zmienić kolejność.",
     "name": "Nazwa",
@@ -2771,13 +2783,11 @@
     "groupByVendor": "Grupuj wg dostawcy",
     "groupByAssignee": "Grupuj wg osoby przypisanej",
     "planned": "Plan",
-    "simpleTotalBudget": "Budżet całkowity",
-    "simpleSpent": "Wydano",
-    "simpleRemaining": "Pozostało",
     "simpleBreakdown": "Podział",
     "simpleTasks": "Praca i usługi",
     "simpleMaterials": "Materiały i zakupy",
     "simpleExtra": "Dodatki",
+    "simpleTotalWithExtra": "Razem z dodatkami",
     "simpleEmpty": "Brak pozycji budżetowych. Twój kierownik projektu doda koszty w miarę postępu prac.",
     "detailedView": "Widok szczegółowy",
     "swipeToSeeMore": "Przesuń, aby zobaczyć więcej",

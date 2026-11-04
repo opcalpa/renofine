@@ -4918,6 +4918,18 @@
     "noTaskLink": "Not linked to a task"
   },
   "budget": {
+    "readOnly": {
+      "customerPrice": "Customer price",
+      "exVat": "excl. VAT",
+      "cost": "Cost",
+      "paidOfCost": "of which paid",
+      "paidOfCostHint": "Paid purchases and subcontractors",
+      "agreed": "Agreed",
+      "inclVatAfterRot": "incl. VAT, after ROT deduction",
+      "invoiced": "Invoiced",
+      "paid": "Paid",
+      "leftToPay": "Left to pay"
+    },
     "title": "Budget",
     "description": "Unified view of task budgets and material costs. Drag column headers to reorder.",
     "sieExport": "Export SIE4 for accounting",
@@ -5028,13 +5040,11 @@
     "detailVendorLink": "Vendor Link",
     "detailExcludeFromBudget": "Exclude from Budget",
     "detailCreated": "Created",
-    "simpleTotalBudget": "Total budget",
-    "simpleSpent": "Spent",
-    "simpleRemaining": "Remaining",
     "simpleBreakdown": "Breakdown",
     "simpleTasks": "Work & services",
     "simpleMaterials": "Materials & purchases",
     "simpleExtra": "Additions",
+    "simpleTotalWithExtra": "Total with additions",
     "simpleEmpty": "No budget items yet. Your project manager will add costs as work progresses.",
     "detailedView": "Detailed View",
     "swipeToSeeMore": "Swipe to see more",

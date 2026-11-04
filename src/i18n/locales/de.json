@@ -424,6 +424,18 @@
     "linkFailed": "This address has no account yet. Create one under the Sign Up tab."
   },
   "budget": {
+    "readOnly": {
+      "customerPrice": "Kundenpreis",
+      "exVat": "zzgl. MwSt.",
+      "cost": "Kosten",
+      "paidOfCost": "davon bezahlt",
+      "paidOfCostHint": "Bezahlte Einkäufe und Subunternehmer",
+      "agreed": "Vereinbart",
+      "inclVatAfterRot": "inkl. MwSt., nach ROT-Abzug",
+      "invoiced": "In Rechnung gestellt",
+      "paid": "Bezahlt",
+      "leftToPay": "Noch zu zahlen"
+    },
     "advancedFilter": "Filter+",
     "all": "Alle",
     "allAssignees": "Alle Zugewiesenen",
@@ -534,13 +546,11 @@
     "groupByVendor": "Nach Lieferant gruppieren",
     "groupByAssignee": "Nach Zuständigem gruppieren",
     "planned": "Plan",
-    "simpleTotalBudget": "Gesamtbudget",
-    "simpleSpent": "Ausgegeben",
-    "simpleRemaining": "Verbleibend",
     "simpleBreakdown": "Aufschlüsselung",
     "simpleTasks": "Arbeit & Dienstleistungen",
     "simpleMaterials": "Material & Einkäufe",
     "simpleExtra": "Zusätze",
+    "simpleTotalWithExtra": "Summe mit Nachträgen",
     "simpleEmpty": "Noch keine Budgetposten. Ihr Projektleiter fügt Kosten hinzu, sobald die Arbeiten voranschreiten.",
     "detailedView": "Detailansicht",
     "swipeToSeeMore": "Wischen, um mehr zu sehen",

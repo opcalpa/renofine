@@ -84,6 +84,8 @@ export interface BudgetTabProps {
   /** Callback for "Skapa faktura" — set by ContractorBudgetTab to open its InvoiceMethodDialog. Omitted by OwnerBudgetTab. */
   onCreateInvoice?: () => void;
   isReadOnly?: boolean;
+  /** Read-only only: whose eyes read the summary. The customer never sees the firm's cost (beslut 4 nov § 1). */
+  readOnlyReader?: "firm" | "customer";
   userType?: string | null;
   country?: string | null;
 }
@@ -93,7 +95,7 @@ export interface BudgetTabProps {
 
 // --- Component ---
 
-export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, country, onCreateInvoice }: BudgetTabProps) => {
+export const BudgetTabCore = ({ projectId, currency, isReadOnly, readOnlyReader = "customer", userType, country, onCreateInvoice }: BudgetTabProps) => {
   const isBuilder = userType !== "homeowner";
   const { t } = useTranslation();
   const { showTaxDeduction } = useTaxDeductionVisible(country);
@@ -764,6 +766,8 @@ export const BudgetTabCore = ({ projectId, currency, isReadOnly, userType, count
   if (isReadOnly) {
     return (
       <ReadOnlyBudgetView
+        projectId={projectId}
+        reader={readOnlyReader}
         rows={rows}
         totals={totals}
         projectBudget={projectBudget}

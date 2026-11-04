@@ -424,6 +424,18 @@
     "linkFailed": "This address has no account yet. Create one under the Sign Up tab."
   },
   "budget": {
+    "readOnly": {
+      "customerPrice": "Prix client",
+      "exVat": "HT",
+      "cost": "Coût",
+      "paidOfCost": "dont payé",
+      "paidOfCostHint": "Achats et sous-traitants payés",
+      "agreed": "Convenu",
+      "inclVatAfterRot": "TTC, après déduction ROT",
+      "invoiced": "Facturé",
+      "paid": "Payé",
+      "leftToPay": "Reste à payer"
+    },
     "advancedFilter": "Filtre+",
     "all": "Tous",
     "allAssignees": "Tous les assignés",
@@ -534,13 +546,11 @@
     "groupByVendor": "Grouper par fournisseur",
     "groupByAssignee": "Grouper par responsable",
     "planned": "Plan",
-    "simpleTotalBudget": "Budget total",
-    "simpleSpent": "Dépensé",
-    "simpleRemaining": "Restant",
     "simpleBreakdown": "Répartition",
     "simpleTasks": "Travaux & services",
     "simpleMaterials": "Matériaux & achats",
     "simpleExtra": "Ajouts",
+    "simpleTotalWithExtra": "Total avec avenants",
     "simpleEmpty": "Aucun poste budgétaire pour le moment. Votre chef de projet ajoutera les coûts au fur et à mesure de l'avancement des travaux.",
     "detailedView": "Vue détaillée",
     "swipeToSeeMore": "Balayer pour en voir plus",

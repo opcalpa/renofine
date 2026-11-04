@@ -4,13 +4,16 @@
 
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from "@/lib/currency";
 import type { BudgetRow } from "./shared/types";
 import type { BudgetTotals } from "./shared/useBudgetFilters";
+import { CustomerMoneySummary, FirmMoneySummary, type BudgetReader } from "./ReadOnlyMoneySummary";
 
 export interface ReadOnlyBudgetViewProps {
+  projectId: string;
+  /** Whose eyes: the firm's (colleague, the landing scene) or the customer's (beslut 4 nov § 1). */
+  reader: BudgetReader;
   rows: BudgetRow[];
   totals: BudgetTotals;
   projectBudget: number;
@@ -19,6 +22,8 @@ export interface ReadOnlyBudgetViewProps {
 }
 
 export function ReadOnlyBudgetView({
+  projectId,
+  reader,
   rows,
   totals,
   projectBudget,
@@ -27,11 +32,8 @@ export function ReadOnlyBudgetView({
 }: ReadOnlyBudgetViewProps): ReactNode {
   const { t } = useTranslation();
 
-  const totalSpent = totals.paid;
-  const spentPercent = projectBudget > 0
-    ? Math.min(Math.round((totalSpent / projectBudget) * 100), 100)
-    : 0;
-  const remaining = projectBudget - totalSpent;
+  // Paid work rows (UE and the firm's own registered payments); paid purchases come from the orders.
+  const paidWork = rows.filter((r) => r.type === "task").reduce((s, r) => s + (r.paid || 0), 0);
   // Each krona once: ÄTA lives on the Tillägg line only, and material planned under a job is already in
   // that job's price (the agreed total is the jobs' sum), so only material outside any job is its own line.
   const taskTotal = rows.filter(r => r.type === "task" && !r.isAta).reduce((s, r) => s + r.budget, 0);
@@ -56,28 +58,17 @@ export function ReadOnlyBudgetView({
     <div className="space-y-5 sm:space-y-8">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('budget.title')}</h2>
 
-      <div className="rounded-xl border bg-card p-6 space-y-4">
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-sm text-muted-foreground">{t('budget.simpleTotalBudget', 'Total budget')}</p>
-            <p className="text-3xl font-bold">{formatCurrency(projectBudget, currency)}</p>
-          </div>
-          <p className="text-lg font-semibold text-muted-foreground">{spentPercent}%</p>
-        </div>
-        <Progress value={spentPercent} className="h-3" />
-        <div className="grid grid-cols-2 gap-4 pt-2">
-          <div>
-            <p className="text-sm text-muted-foreground">{t('budget.simpleSpent', 'Spent')}</p>
-            <p className="text-xl font-semibold">{formatCurrency(totalSpent, currency)}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-muted-foreground">{t('budget.simpleRemaining', 'Remaining')}</p>
-            <p className={`text-xl font-semibold ${remaining < 0 ? "text-destructive" : ""}`}>
-              {formatCurrency(remaining, currency)}
-            </p>
-          </div>
-        </div>
-      </div>
+      {reader === "customer" ? (
+        <CustomerMoneySummary projectId={projectId} currency={currency} />
+      ) : (
+        <FirmMoneySummary
+          projectId={projectId}
+          customerPrice={projectBudget > 0 ? projectBudget : totals.taskPrice}
+          cost={totals.cost}
+          paidWork={paidWork}
+          currency={currency}
+        />
+      )}
 
       {byRoom.length > 1 && (
         <div className="rounded-xl border bg-card p-6" data-testid="budget-by-room">
@@ -126,8 +117,13 @@ export function ReadOnlyBudgetView({
             <>
               <Separator />
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">{t('budget.simpleExtra', 'Outside budget')}</span>
+                <span className="text-sm text-muted-foreground">{t('budget.simpleExtra', 'Additions')}</span>
                 <span className="font-medium text-muted-foreground">{formatCurrency(extraTotal, currency)}</span>
+              </div>
+              {/* The additions are agreed on top of the jobs: the total says so, so 3 840 kr is not left outside. */}
+              <div className="flex items-center justify-between border-t pt-3" data-testid="budget-breakdown-total">
+                <span className="text-sm font-medium">{t('budget.simpleTotalWithExtra', 'Total with additions')}</span>
+                <span className="font-semibold tabular-nums">{formatCurrency(taskTotal + materialTotal + extraTotal, currency)}</span>
               </div>
             </>
           )}

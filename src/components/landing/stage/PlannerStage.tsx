@@ -276,7 +276,7 @@ export function PlannerStage({ projectId, onInteract, command, onReady, onTabCha
                 />
               )}
               {tab === "budget" && (
-                <BudgetTab projectId={projectId} currency={project?.currency} isReadOnly userType="contractor" country={project?.country} />
+                <BudgetTab projectId={projectId} currency={project?.currency} isReadOnly readOnlyReader="firm" userType="contractor" country={project?.country} />
               )}
               {tab === "purchases" && (
                 <PurchaseRequestsTab projectId={projectId} currency={project?.currency} onNavigateTab={(next) => next === "budget" && openTab("budget")} />

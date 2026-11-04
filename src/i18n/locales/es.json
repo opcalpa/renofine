@@ -424,6 +424,18 @@
     "linkFailed": "This address has no account yet. Create one under the Sign Up tab."
   },
   "budget": {
+    "readOnly": {
+      "customerPrice": "Precio al cliente",
+      "exVat": "sin IVA",
+      "cost": "Coste",
+      "paidOfCost": "de ello pagado",
+      "paidOfCostHint": "Compras y subcontratistas pagados",
+      "agreed": "Acordado",
+      "inclVatAfterRot": "IVA incl., tras deducción ROT",
+      "invoiced": "Facturado",
+      "paid": "Pagado",
+      "leftToPay": "Pendiente de pago"
+    },
     "advancedFilter": "Filtro+",
     "all": "Todos",
     "allAssignees": "Todos los asignados",
@@ -534,13 +546,11 @@
     "groupByVendor": "Agrupar por proveedor",
     "groupByAssignee": "Agrupar por responsable",
     "planned": "Plan",
-    "simpleTotalBudget": "Presupuesto total",
-    "simpleSpent": "Gastado",
-    "simpleRemaining": "Restante",
     "simpleBreakdown": "Desglose",
     "simpleTasks": "Trabajo y servicios",
     "simpleMaterials": "Materiales y compras",
     "simpleExtra": "Adiciones",
+    "simpleTotalWithExtra": "Total con adicionales",
     "simpleEmpty": "Aún no hay partidas presupuestarias. Su gestor de proyecto añadirá costes a medida que avance el trabajo.",
     "detailedView": "Vista detallada",
     "swipeToSeeMore": "Deslice para ver más",
