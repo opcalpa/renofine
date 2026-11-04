@@ -191,7 +191,9 @@
     "notKeptOwn": "Änderungen werden nicht gespeichert. Der Planer öffnet deine eigene Zeichnung.",
     "startOver": "Neu anfangen",
     "continue": "Im Planer weiterzeichnen, deine Änderungen kommen mit",
-    "openPlanner": "Planer öffnen"
+    "openPlanner": "Planer öffnen",
+    "budgetNote": "Die Preise sind die der Firma, pro Arbeit festgelegt, und ändern sich nicht, wenn du die Zeichnung änderst.",
+    "budgetNoteLink": "Was die Zeichnung rechnet, steht unter Zeichnung."
   },
   "access": {
     "noAccess": "Kein Zugriff",

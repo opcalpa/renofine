@@ -191,7 +191,9 @@
     "notKeptOwn": "Les modifications ne sont pas enregistrées. Le planificateur ouvre votre propre plan.",
     "startOver": "Recommencer",
     "continue": "Continuer dans le planificateur, vos modifications suivent",
-    "openPlanner": "Ouvrir le planificateur"
+    "openPlanner": "Ouvrir le planificateur",
+    "budgetNote": "Les prix sont ceux de l'entreprise, fixés par travail, et ne changent pas quand vous modifiez le plan.",
+    "budgetNoteLink": "Ce que le plan calcule se trouve sous Plan."
   },
   "access": {
     "noAccess": "Aucun accès",

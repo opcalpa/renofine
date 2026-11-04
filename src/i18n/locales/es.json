@@ -191,7 +191,9 @@
     "notKeptOwn": "Los cambios no se guardan. El planificador abre tu propio plano.",
     "startOver": "Empezar de nuevo",
     "continue": "Seguir dibujando en el planificador, tus cambios te acompañan",
-    "openPlanner": "Abrir el planificador"
+    "openPlanner": "Abrir el planificador",
+    "budgetNote": "Los precios son de la empresa, fijados por trabajo, y no cambian cuando cambias el plano.",
+    "budgetNoteLink": "Lo que calcula el plano está en Plano."
   },
   "access": {
     "noAccess": "Sin acceso",

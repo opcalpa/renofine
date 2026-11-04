@@ -68,6 +68,8 @@ test('scenen: ritningen, Vägg, 3D och fyra flikar, och inget skrivs', async ({ 
   await stage.getByTestId('stage-tab-budget').click();
   const budget = stage.getByTestId('stage-panel-budget');
   await expect(budget.getByText('Tillägg', { exact: true })).toBeVisible({ timeout: 15000 });
+  // The plan in the scene may change, its prices may not: said before anyone expects them to move.
+  await expect(stage.getByTestId('stage-budget-note')).toContainText('ändras inte när du ändrar ritningen');
   // Kundpris and the jobs' line agree (beslut 4 nov § 1 took away the third, Spenderat-era, figure).
   await expect(budget.getByText('134 000 kr')).toHaveCount(2);
   await stage.getByTestId('stage-tab-purchases').click();

@@ -777,7 +777,9 @@
     "notKeptOwn": "Changes are not saved. The planner opens your own drawing.",
     "startOver": "Start over",
     "continue": "Keep drawing in the planner, your changes come along",
-    "openPlanner": "Open the planner"
+    "openPlanner": "Open the planner",
+    "budgetNote": "The prices are the firm's, set per job, and do not change when you change the drawing.",
+    "budgetNoteLink": "What the drawing counts is under Drawing."
   },
   "startProject": {
     "title": "How do you want to proceed?",

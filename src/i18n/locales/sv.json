@@ -777,7 +777,9 @@
     "notKeptOwn": "Ändringarna sparas inte. Planeraren öppnar din egen ritning.",
     "startOver": "Börja om",
     "continue": "Fortsätt rita i planeraren, ändringarna följer med",
-    "openPlanner": "Öppna planeraren"
+    "openPlanner": "Öppna planeraren",
+    "budgetNote": "Priserna är firmans, satta per arbete, och ändras inte när du ändrar ritningen.",
+    "budgetNoteLink": "Det ritningen räknar fram står under Ritning."
   },
   "startProject": {
     "title": "Hur vill du gå vidare?",

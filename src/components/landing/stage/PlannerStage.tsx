@@ -297,7 +297,16 @@ export function PlannerStage({ projectId, onInteract, command, onReady, onTabCha
                 />
               )}
               {tab === "budget" && (
-                <BudgetTab projectId={projectId} currency={project?.currency} isReadOnly readOnlyReader="firm" userType="contractor" country={project?.country} />
+                <>
+                  {/* The scene's plan may be changed; these prices may not. Said before anyone expects them to move (blind review 4 nov). */}
+                  <p className="m-0 mb-4 text-[13px] text-muted-foreground" data-testid="stage-budget-note">
+                    {t("landingStage.budgetNote", "Priserna är firmans, satta per arbete, och ändras inte när du ändrar ritningen.")}{" "}
+                    <button type="button" onClick={() => openTab("drawing")} className="text-foreground underline underline-offset-4">
+                      {t("landingStage.budgetNoteLink", "Det ritningen räknar fram står under Ritning.")}
+                    </button>
+                  </p>
+                  <BudgetTab projectId={projectId} currency={project?.currency} isReadOnly readOnlyReader="firm" userType="contractor" country={project?.country} />
+                </>
               )}
               {tab === "purchases" && (
                 <PurchaseRequestsTab projectId={projectId} currency={project?.currency} onNavigateTab={(next) => next === "budget" && openTab("budget")} />
