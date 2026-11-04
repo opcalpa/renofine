@@ -95,6 +95,12 @@ export async function openDemoPlanner(page: Page, opts: { blank?: boolean } = {}
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
   await page.waitForFunction(() => !!window.__rfEditorDebug);
   await waitForDemoPlan(page);
+  // The legend stands open beside the plan and grows with the demo's floors (four rows since 4 nov); these tests
+  // click fixed canvas points, so it is folded away instead of catching the first click.
+  const legendToggle = page.getByTestId('legend-dock-toggle');
+  if ((await legendToggle.count()) > 0 && (await legendToggle.getAttribute('aria-expanded')) === 'true') {
+    await legendToggle.click();
+  }
   if (opts.blank) {
     await clearPlan(page);
     await pinView(page);
