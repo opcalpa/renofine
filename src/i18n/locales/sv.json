@@ -3261,6 +3261,8 @@
       "outside": "utvändigt",
       "centre": "väggmitt",
       "readCentre": "{{mm}} mm väggmitt",
+      "readPart": "{{mm}} mm i {{room}} · hela väggen {{whole}} mm",
+      "severalRooms": "flera rum",
       "readInside": "{{mm}} mm invändigt",
       "readInsideToward": "{{mm}} mm invändigt mot {{room}}",
       "readRoom": "{{room}} {{mm}}",
@@ -10162,6 +10164,7 @@
     "purchaseFailed": "Kunde inte lägga till inköpet"
   },
   "wallDetails": {
+    "partInRoom": "{{mm}} mm i det här rummet",
     "skirting": "Golvlist",
     "noSkirtingHere": "ingen här",
     "skirtingLabel": "Golvlist längs den här väggen",

@@ -171,6 +171,52 @@ export function faceRooms(wall: FloorMapShape, side: WallSideKey, shapes: FloorM
   }, []);
 }
 
+/**
+ * The room a face is read toward, chosen over the whole face (the longest part), never from samples: three
+ * samples at ¼ ½ ¾ named Kök for a wall along Kök, Hall and Vardagsrum (beslut 4 nov § 3). `several` = more than
+ * one room lies along the face, so a figure for the whole face names none of them.
+ */
+export function roomAlongFace(
+  wall: FloorMapShape,
+  side: WallSideKey,
+  shapes: FloorMapShape[],
+  planId: string | null
+): { room: FloorMapShape; several: boolean } | null {
+  const parts = faceRooms(wall, side, shapes, planId);
+  if (parts.length === 0) return null;
+  const longest = parts.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a));
+  return { room: longest.room, several: parts.length > 1 };
+}
+
+/**
+ * How much of a face lies in one room (mm), measured along the room's own outline where it runs on the face:
+ * what the tape gives standing in that room. Null when the room does not touch the face.
+ */
+export function faceLengthInRoomMm(wall: FloorMapShape, side: WallSideKey, room: FloorMapShape): number | null {
+  const c = lineOf(wall);
+  const pts = (room.coordinates as { points?: { x: number; y: number }[] }).points ?? [];
+  if (!c || pts.length < 3) return null;
+  const L = Math.hypot(c.x2 - c.x1, c.y2 - c.y1);
+  if (L === 0) return null;
+  const ux = (c.x2 - c.x1) / L, uy = (c.y2 - c.y1) / L;
+  const sign = side === 'front' ? 1 : -1;
+  const half = mmToWorld((wall.thicknessMM ?? 100) / 2);
+  // The face line: the centre line moved half the thickness toward this side.
+  const ox = c.x1 + -uy * half * sign, oy = c.y1 + ux * half * sign;
+  const tol = mmToWorld(20);
+  const along = (p: { x: number; y: number }) => (p.x - ox) * ux + (p.y - oy) * uy;
+  const off = (p: { x: number; y: number }) => Math.abs((p.x - ox) * -uy + (p.y - oy) * ux);
+  let total = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    if (off(p) > tol || off(q) > tol) continue;
+    const a = Math.max(Math.min(along(p), along(q)), -half * 2);
+    const b = Math.min(Math.max(along(p), along(q)), L + half * 2);
+    if (b > a) total += b - a;
+  }
+  return total > 0 ? Math.round(worldToMm(total)) : null;
+}
+
 /** The finish on a face where it meets this room: the room's own on a shared face, else the face's. */
 export function sideFinish(wall: FloorMapShape, side: WallSideKey, roomId?: string | null): WallSideFinish | undefined {
   const face = wall.sides?.[side];

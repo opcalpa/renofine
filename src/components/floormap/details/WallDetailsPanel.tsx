@@ -17,7 +17,7 @@ import type { FloorMapShape, WallSideFinish } from '../types';
 import { execute } from '../editor/core/commands';
 import { useEditorUiStore } from '../editor/state/uiStore';
 import { useSidePanel } from '@/lib/sidePanel';
-import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish } from '../editor/geometry/wallSides';
+import { WALL_BAND_MATERIALS, WALL_SIDE_KEYS, type WallSideKey, bandMaterial, faceLengthInRoomMm, faceRooms, roomsBesideWall, sideFinish, sidesPaintLine, withSideFinish } from '../editor/geometry/wallSides';
 import { wallPaintChip } from '../utils/roomFinish';
 import { worldToMm } from '../editor/core/units';
 import { wallLengthReadout, wallLengthText } from '../editor/geometry/wallLengthReadout';
@@ -110,7 +110,7 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
   // F406: the inside on the side you see it from, and every other figure says what it is.
   const readout = wallLengthReadout(shapes, wall, dimensionReference, viewedRoomId);
   // A length that already names its room needs no "Mot Rum 1" after it.
-  const readoutNamesRooms = readout?.kind === 'twoRooms' || (readout?.kind === 'inside' && !!readout.room);
+  const readoutNamesRooms = readout?.kind === 'twoRooms' || readout?.kind === 'part' || (readout?.kind === 'inside' && !!readout.room);
   const lengthText = readout ? wallLengthText(readout, t) : '';
   const rooms = roomsBesideWall(wall, shapes, planId);
   const roomName = (side: WallSideKey) => rooms[side]?.name?.trim() || null;
@@ -270,6 +270,8 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
           const outsideClosed = !room && !ownPaint && !lower && !paintOutside.has(side);
           const viewed = viewedSide === side && (!roomId || !viewedRoomId || roomId === viewedRoomId);
           const title = roomId ? (room?.name?.trim() ? t('wallDetails.towards', 'Mot {{room}}', { room: room.name.trim() }) : t('wallDetails.towardsUnnamed', 'Mot rum utan namn')) : sideTitle(side);
+          // One of several rooms along the face: its part, what the tape gives in that room (beslut 4 nov § 3).
+          const partMm = roomId && room ? faceLengthInRoomMm(wall, side, room) : null;
           const paintValue = ownPaint
             ? colourName(finish?.color, finish?.paint)
             : inheritedName
@@ -294,6 +296,11 @@ export function WallDetailsPanel({ isReadOnly, inElevation }: WallDetailsPanelPr
               title={
                 <>
                   {title}
+                  {partMm !== null && (
+                    <span className="ml-1.5 normal-case tracking-normal text-gray-500" data-testid={`wall-side-part-${key}`}>
+                      {t('wallDetails.partInRoom', '{{mm}} mm i det här rummet', { mm: partMm.toLocaleString('sv-SE') })}
+                    </span>
+                  )}
                   {viewed && (
                     <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-medium normal-case tracking-normal text-amber-800" data-testid="wall-side-viewed">
                       {t('wallDetails.viewedSide', 'den du ser')}

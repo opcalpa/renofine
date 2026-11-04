@@ -41,3 +41,35 @@ test('a wall between two rooms that read differently names both, the reader\'s r
   assert.equal(r.sides[1].mm, 2400);
   assert.notEqual(r.sides[0].mm, 2400);
 });
+
+// Beslut 4 nov § 3: a wall along Kök, Hall and Vardagsrum read "7 500 mm invändigt mot Kök" (three samples).
+const long = wall('long', 0, 0, 0, 700);
+const along = [
+  room('a', 'Kök', [[7.5, 7.5], [247.5, 7.5], [247.5, 192.5], [7.5, 192.5]]),
+  room('b', 'Hall', [[7.5, 207.5], [247.5, 207.5], [247.5, 302.5], [7.5, 302.5]]),
+  room('c', 'Vardagsrum', [[7.5, 317.5], [247.5, 317.5], [247.5, 692.5], [7.5, 692.5]]),
+];
+
+test('a face along several rooms reads the whole inside and names none of them', () => {
+  const r = wallLengthReadout([long, ...along], long, 'inside');
+  assert.equal(r?.kind, 'inside');
+  if (r?.kind !== 'inside') return;
+  assert.equal(r.room, null);
+});
+
+test('standing in one of those rooms, the wall reads that room\'s part and the whole', () => {
+  const r = wallLengthReadout([long, ...along], long, 'inside', 'b');
+  assert.equal(r?.kind, 'part');
+  if (r?.kind !== 'part') return;
+  assert.equal(r.room, 'Hall');
+  assert.equal(r.mm, 950);
+  assert.ok(r.whole > r.mm);
+});
+
+test('the room a face is read toward is the longest part, not a sample', () => {
+  const r = wallLengthReadout([long, ...along], long, 'inside', 'c');
+  assert.equal(r?.kind, 'part');
+  if (r?.kind !== 'part') return;
+  assert.equal(r.room, 'Vardagsrum');
+  assert.equal(r.mm, 3750);
+});

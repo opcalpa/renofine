@@ -3906,6 +3906,8 @@
       "outside": "outside",
       "centre": "centre line",
       "readCentre": "{{mm}} mm centre line",
+      "readPart": "{{mm}} mm in {{room}} · whole wall {{whole}} mm",
+      "severalRooms": "several rooms",
       "readInside": "{{mm}} mm inside",
       "readInsideToward": "{{mm}} mm inside, toward {{room}}",
       "readRoom": "{{room}} {{mm}}",
@@ -10162,6 +10164,7 @@
     "purchaseFailed": "Could not add the purchase"
   },
   "wallDetails": {
+    "partInRoom": "{{mm}} mm in this room",
     "skirting": "Skirting",
     "noSkirtingHere": "none here",
     "skirtingLabel": "Skirting along this wall",

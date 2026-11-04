@@ -7,12 +7,14 @@
 import type { FloorMapShape, LineCoordinates } from '../../types';
 import { worldToMm } from '../core/units';
 import { wallFaceLengthMm, type DimensionReference } from './faceLength';
-import { roomsBesideWall, type WallSideKey } from './wallSides';
+import { faceLengthInRoomMm, roomAlongFace, type WallSideKey } from './wallSides';
 
 export type WallLengthReadout =
   | { kind: 'centre'; mm: number }
   | { kind: 'inside'; mm: number; room: string | null }
-  | { kind: 'twoRooms'; sides: Array<{ room: string | null; mm: number }> };
+  | { kind: 'twoRooms'; sides: Array<{ room: string | null; several: boolean; mm: number }> }
+  /** Read from one of several rooms along a face (beslut 4 nov § 3): that room's part, and the whole face. */
+  | { kind: 'part'; mm: number; room: string | null; whole: number };
 
 export function wallLengthReadout(
   shapes: FloorMapShape[],
@@ -25,17 +27,29 @@ export function wallLengthReadout(
   if (typeof c?.x1 !== 'number') return null;
   const centre = Math.round(worldToMm(Math.hypot(c.x2 - c.x1, c.y2 - c.y1)));
   if (reference === 'centre') return { kind: 'centre', mm: centre };
-  const beside = roomsBesideWall(wall, shapes, wall.planId ?? null);
-  const sides = (['front', 'back'] as WallSideKey[])
-    .filter((side) => beside[side])
-    .map((side) => ({ side, room: beside[side]!, mm: wallFaceLengthMm(shapes, wall.id, side) ?? centre }));
-  if (!sides.length) return { kind: 'centre', mm: centre };
-  if (fromRoomId) sides.sort((a, b) => Number(b.room.id === fromRoomId) - Number(a.room.id === fromRoomId));
+  const planId = wall.planId ?? null;
   const name = (r: FloorMapShape) => r.name?.trim() || null;
-  if (sides.length === 2 && sides[0].mm !== sides[1].mm) {
-    return { kind: 'twoRooms', sides: sides.map((s) => ({ room: name(s.room), mm: s.mm })) };
+  const sides = (['front', 'back'] as WallSideKey[])
+    .map((side) => ({ side, along: roomAlongFace(wall, side, shapes, planId) }))
+    .filter((s): s is { side: WallSideKey; along: NonNullable<typeof s.along> } => !!s.along)
+    .map((s) => ({ side: s.side, room: s.along.room, several: s.along.several, mm: wallFaceLengthMm(shapes, wall.id, s.side) ?? centre }));
+  if (!sides.length) return { kind: 'centre', mm: centre };
+
+  // Standing in one of several rooms along a face, the tape gives that room's part.
+  if (fromRoomId) {
+    const fromRoom = shapes.find((s) => s.id === fromRoomId && s.type === 'room');
+    const facing = fromRoom ? sides.find((s) => s.several && faceLengthInRoomMm(wall, s.side, fromRoom) !== null) : undefined;
+    if (fromRoom && facing) {
+      return { kind: 'part', mm: faceLengthInRoomMm(wall, facing.side, fromRoom)!, room: name(fromRoom), whole: facing.mm };
+    }
+    sides.sort((a, b) => Number(b.room.id === fromRoomId) - Number(a.room.id === fromRoomId));
   }
-  return { kind: 'inside', mm: sides[0].mm, room: sides.length === 1 ? name(sides[0].room) : null };
+  if (sides.length === 2 && sides[0].mm !== sides[1].mm) {
+    return { kind: 'twoRooms', sides: sides.map((s) => ({ room: s.several ? null : name(s.room), several: s.several, mm: s.mm })) };
+  }
+  // A face along several rooms names none of them: the rooms stand in the panel's subtitle.
+  const one = sides.length === 1 && !sides[0].several;
+  return { kind: 'inside', mm: sides[0].mm, room: one ? name(sides[0].room) : null };
 }
 
 type Translate = (key: string, fallback: string, vars?: Record<string, unknown>) => string;
@@ -50,5 +64,19 @@ export function wallLengthText(readout: WallLengthReadout, t: Translate): string
       ? t('floormap.wallLength.readInsideToward', '{{mm}} mm invändigt mot {{room}}', { mm: fmt(readout.mm), room: readout.room })
       : t('floormap.wallLength.readInside', '{{mm}} mm invändigt', { mm: fmt(readout.mm) });
   }
-  return readout.sides.map((s) => t('floormap.wallLength.readRoom', '{{room}} {{mm}}', { room: roomLabel(s.room), mm: fmt(s.mm) })).join(' · ');
+  if (readout.kind === 'part') {
+    return t('floormap.wallLength.readPart', '{{mm}} mm i {{room}} · hela väggen {{whole}} mm', {
+      mm: fmt(readout.mm),
+      room: roomLabel(readout.room),
+      whole: fmt(readout.whole),
+    });
+  }
+  return readout.sides
+    .map((s) =>
+      t('floormap.wallLength.readRoom', '{{room}} {{mm}}', {
+        room: s.several ? t('floormap.wallLength.severalRooms', 'flera rum') : roomLabel(s.room),
+        mm: fmt(s.mm),
+      })
+    )
+    .join(' · ');
 }

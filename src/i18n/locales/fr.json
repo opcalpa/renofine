@@ -8909,6 +8909,7 @@
     "purchaseFailed": "Impossible d'ajouter l'achat"
   },
   "wallDetails": {
+    "partInRoom": "{{mm}} mm dans cette pièce",
     "outsideHint": "N’appartient à aucune pièce : un mur extérieur, une cage d’escalier ou le voisin. Aucune pièce ne donne de couleur à ce côté.",
     "paintAnyway": "La peindre quand même (balcon, rangement)",
     "noPaint": "aucune choisie",
