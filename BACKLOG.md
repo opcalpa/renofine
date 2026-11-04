@@ -47,13 +47,22 @@ vad firman betalat sina leverantörer.
 
 ---
 id: own-sheet-shows-the-counting-2026-11-04
-status: todo
+status: done
 priority: P1
 tags: [landning, planerare, pelare-smart, growth, omdomesmodellen]
 created: 2026-11-04
 resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-04.md]
 ---
 ## Eget blad: det första rummet öppnar Mängder av sig självt, och teckenförklaringen summerar hela planen
+
+**Klart 4 nov (arbetshästen, 28f8fd49 + 6ed30e12):** namngivet rum på eget blad öppnar panelen med Mängder uppfällt;
+namnrutan föreslår inte exemplets rum ("Kök" fick exemplets köks uppgifter); teckenförklaringen "Vägg · golvlist" på en
+rad; "Mängder för hela planen" med firmans summa (PlanPriceSum); Spara min ritning för med priserna (carryDemoPrices) och
+säger det. e2e own-sheet-shows-the-counting 1/1, golden 51/51. **Blind granskning ("se vad appen räknar fram om jag ritar
+mitt kök") godkänd:** granskaren fick 7,4 m² golv, 27,8 m² vägg, 11,6 m list utan att leta. Fynd kvar (små): panelen
+öppnas nedrullad till Mängder så raden ovanför står halvt i kanten; förslagsknappen "Vardags…" kapad; "5" vid Planritning
+oförklarad; namnrutan täcker zoomen; "Hemägare" i bandet oförklarat. Prisflytten till ett nytt kontos prislista ej provad
+skarpt (skapar konto i prod).
 
 Beslut (omdömesmodellen 4 nov, § 2): "Resten räknas fram" hålls genom att räknandet syns, aldrig genom påhittade
 siffror. 27 okt § 7 står: inga priser och inga timmar för hemägaren. Rubriken står.
