@@ -381,7 +381,7 @@ Två fynd som styr bygget:
   Spikfallet fick också 1/5, så domaren hittar äkta fel när den har det den behöver.
 
 **Bygg:**
-1. **Baslinje först:** kör hela router-evalen (53 fall i `evals/dataset/agent-route.json`). Senaste sparade körning är
+1. **Baslinje först:** kör hela router-evalen (39 fall i `evals/dataset/agent-route.json`). Senaste sparade körning är
    från 13 aug och bara ett fall, så siffran att slå finns inte än.
 2. Ett verktyg per förslagstyp med `strict: true`. Id-fält är enum över projektets faktiska rum, arbeten och inköp i
    just det anropet; datum är enum över datumtabellens rader; arbetstyper enum ur domänens lista. Prompten krymper med
