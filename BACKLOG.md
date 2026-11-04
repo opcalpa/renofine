@@ -14,13 +14,15 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 
 ---
 id: budget-money-has-direction-2026-11-04
-status: todo
+status: done
 priority: P1
 tags: [budget, inkop, demo, ekonomi, omdomesmodellen]
 created: 2026-11-04
 resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-04.md]
 ---
 ## Budgetens läsvy säger vems pengar: Kundpris · Kostnad · varav betalt för firman, Avtalat · Fakturerat · Betalat för kunden
+
+**Klart 4 nov (arbetshästen, c63600b9):** ReadOnlyMoneySummary: firman Kundpris · Kostnad · varav betalt (ur inköpsordrarna = Inköps Betalt, scenen 4 403 kr på båda), kunden Avtalat · Fakturerat · Betalat · Kvar att betala (offert + fakturor, inkl. moms efter ROT); okänd läsare = kund. Spenderat borta (tre döda nycklar ur sju språk). "Summa med tillägg" i fördelningen. Migration 20261104130000: betald order ⇒ raderna betalda (två triggers + engångsrättelse 48 demorader, rader utan pris orörda, Furusundsgatan orörd). e2e budget-money-direction 2/2. **Kvar:** demots inköp kopplade till materialbudgetens rader i seed_demo_content() (kräver planerade rader för samma varor, inte en koppling på fel varor), material i fördelningen.
 
 Beslut (omdömesmodellen 4 nov, § 1): pengar har riktning. Kundpris går kund → firma, Kostnad firma → leverantör; de
 adderas eller jämförs aldrig på samma rad, och ordet "Spenderat" försvinner. Ett betalt inköp är Kostnad som är betald.
@@ -76,13 +78,15 @@ sitt pris.
 
 ---
 id: wall-length-along-several-rooms-2026-11-04
-status: todo
+status: done
 priority: P2
 tags: [planerare, pelare-basal, vaggdetaljer, omdomesmodellen]
 created: 2026-11-04
 resources: [Beslutet | /Users/calpa/Developer/Renofine/docs/beslut-fable-2026-11-04.md]
 ---
 ## Väggdetaljer: en vägg längs flera rum säger hela insidan, och varje rums avsnitt säger sin del
+
+**Klart 4 nov (arbetshästen, a9b3e554):** roomAlongFace (längsta delen) + faceLengthInRoomMm (längs rummets egen kant); Väggdetaljer "7 500 mm invändigt · mellan Vardagsrum, Hall och Kök", avsnitten "4 000 / 1 100 / 2 000 mm i det här rummet", från ett rum "2 000 mm i Kök · hela väggen 7 500 mm". Unit 3 nya. **Avvikelse:** roomsBesideWall orörd (bär ritningens etiketter, ytor, väggdelning; bytet skulle ändra dem och köras i varje ritning). Bifynd kvar: raden "Hör till Vardagsrum och Kök och Hall" skriver och två gånger.
 
 Beslut (omdömesmodellen 4 nov, § 3). Vasastans västervägg står som "7 500 mm invändigt mot Kök" fast insidan går
 längs Kök, Hall och Vardagsrum: `wallLengthReadout` tar rummet ur `roomsBesideWall` (`wallSides.ts:84`), tre stickprov
