@@ -465,7 +465,11 @@ export const WallsLayer: React.FC<WallsLayerProps> = ({
           zoom,
           [...(roomLabels?.values() ?? [])].map((l) => roomLabelBox(l.anchor, l.label, zoom)),
           objectBoxes,
-          (run) => runFaces(run, drawnWalls, shapes, planId, dimensionReference),
+          (run) => ({
+            ...runFaces(run, drawnWalls, shapes, planId, dimensionReference),
+            // Mittlinjen is never silent: the figure says it is not what the tape measure reads (blind review 4 nov).
+            suffix: dimensionReference === 'centre' ? t('floormap.wallLength.centre', 'väggmitt') : undefined,
+          }),
         )
           .map((d, i) => (
           // Clickable (name="dim:<wallId>:<face>") — the select tool opens an inline

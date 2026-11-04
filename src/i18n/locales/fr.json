@@ -1598,8 +1598,9 @@
   "floormap": {
     "drawingSettings": "Cotes et grille",
     "mainMenu": "Menu",
-    "roomDescriptionMenu": "Les pièces en liste",
+    "roomDescriptionMenu": "Toutes les pièces (ouvre la page des pièces)",
     "instructions": {
+      "noneYet": "Aucune instruction pour l'instant. Double-cliquez sur un objet et écrivez dans la ligne Instruction.",
       "toggleHint": "Afficher chaque instruction dans la marge, avec un trait pointillé",
       "room": "Pièce",
       "wall": "Mur",
@@ -8834,7 +8835,7 @@
     "instruction": "Instruction",
     "noInstruction": "aucune",
     "instructionPlaceholder": "Pour l'artisan, ex. \"Prévoir l'électricité dans le meuble pour la hotte\"",
-    "instructionHint": "Apparaît dans la marge du plan avec Affichage → Instructions, et chez l'artisan.",
+    "instructionHint": "Apparaît dans la marge du plan avec Afficher → Instructions, et chez l'artisan.",
     "handleValue": "poignée {{style}}",
     "fromFloorShort": "{{mm}} du sol",
     "planned": "prévu",

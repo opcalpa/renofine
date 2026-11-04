@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { Stage, Layer, Rect, Line, Text as KonvaText, Group, Path, Circle as KonvaCircle } from 'react-konva';
 import Konva from 'konva';
-import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, MessageCircle, Ruler } from 'lucide-react';
+import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, MessageCircle, Ruler, Undo2, Redo2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -79,6 +79,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { undo as historyUndo, redo as historyRedo, canUndo as historyCanUndo, canRedo as historyCanRedo } from './editor/core/executor';
 import { wallFrame, projectOntoWall, openingHeights, nicheOf } from './editor/geometry/openingGeometry';
 import { useEditorUiStore } from './editor/state/uiStore';
+import { SaveStatus } from './editor/SaveStatus';
 import { ElevationResizeHandles } from './elevation/ElevationResizeHandles';
 import { ElevationPlinths, ElevationWorktops } from './elevation/ElevationWorktops';
 import { ElevationEndPanels } from './elevation/ElevationEndPanels';
@@ -939,6 +940,8 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   const viewedFinish = currentSegment?.wall ? sideFinish(currentSegment.wall, viewedSide, room?.id) : undefined;
   const [elevationImportOpen, setElevationImportOpen] = useState(false);
   const pendingWallImport = useEditorUiStore((s) => s.pendingWallImport);
+  const historyCanUndoNow = useEditorUiStore((s) => s.canUndo);
+  const historyCanRedoNow = useEditorUiStore((s) => s.canRedo);
   const objectDetailsOpenId = useEditorUiStore((s) => s.objectDetailsId);
   const [preloadedSheet, setPreloadedSheet] = useState<{ bytes: Uint8Array; name: string; view?: { x0: number; floorY: number } } | null>(null);
   // A wall view sheet chosen on the plan opens here, on the wall it fits, already read.
@@ -2159,6 +2162,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Zoom controls (v2: measure lives in the left rail instead) */}
         <div className="flex items-center gap-1">
+          {/* Whether the change is kept, said here too: the plan's word beside the zoom, or the demo's
+              "only in this browser" (the demo banner is under the wall view). Blind review 4 nov. */}
+          {!embedded && !viewOnly && (isDemo
+            ? <span className="mr-2 whitespace-nowrap text-xs text-gray-500" data-testid="elevation-demo-kept">{t('demo.banner.browserOnly', 'Finns bara i den här webbläsaren tills du sparar')}</span>
+            : <span className="mr-2"><SaveStatus /></span>)}
           {!viewOnly && <SnapToggle className="mr-1 shadow-none" side="bottom" />}
           <Button variant="ghost" size="icon" onClick={handleZoomOut}>
             <ZoomOut className="h-4 w-4" />
@@ -2346,6 +2354,27 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
               }}
             >
               <span className="text-lg font-serif leading-none">T</span>
+            </button>
+            {/* Ångra and Gör om in the history the plan shares, as on the plan's rail (blind review 4 nov:
+                a cabinet deleted here had no visible way back). */}
+            <div className="my-0.5 h-px w-8 bg-gray-200" />
+            <button
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              title={`${t('floormap.undo', 'Ångra')} (⌘Z)`}
+              aria-label={t('floormap.undo', 'Ångra')}
+              data-testid="elevation-undo"
+              onClick={() => historyUndo()}
+            >
+              <Undo2 className={cn('h-5 w-5', !historyCanUndoNow && 'opacity-30')} />
+            </button>
+            <button
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+              title={`${t('floormap.redo', 'Gör om')} (⇧⌘Z)`}
+              aria-label={t('floormap.redo', 'Gör om')}
+              data-testid="elevation-redo"
+              onClick={() => historyRedo()}
+            >
+              <Redo2 className={cn('h-5 w-5', !historyCanRedoNow && 'opacity-30')} />
             </button>
           </div>
         )}

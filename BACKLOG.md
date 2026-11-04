@@ -13,6 +13,25 @@ Detaljplaner för många items bor i /Users/calpa/Developer/Renofine/.claude/mem
 - Behåll kärnan vass, ingen feature utan tydlig användarnytta
 
 ---
+id: blind-review-view-menu-2026-11-04
+status: todo
+priority: P2
+tags: [floorplanner, avskalning, blind-granskning, pelare-basal]
+created: 2026-11-04
+---
+## Kvar efter blind granskning av Visa-menyn och väggvyn (4 nov kväll)
+
+Rapport och bilder: scratchpad (sammanfattad i kortet `ritverktyget-avskalning-2026-10-31`). Rättat samma kväll se där. Kvar:
+1. **Väggvyn: ett markerat skåp har ingen Ta bort.** Popupen erbjuder bara bredd och Detaljer; granskaren fick gissa Delete.
+   Toasten "Objekt borttaget" saknar Ångra (planen har den). Ångra/Gör om finns nu i raden.
+2. **Måttetiketter krockar med dörrar:** "2 [dörr] mm" vid hallen, tydligare med "väggmitt". Etiketten ska flytta längs
+   väggen bort från öppningar (dimensionLabels håller i dag fritt från rumsetiketter och objekt, inte öppningar).
+3. **PDF:en:** "1 060" över tvättstället, "4 000" över diskbänken (samma etikettplacering i exporten).
+4. **Visa-menyn rinner under skärmkanten** när Mått fälls ut på 900 px höjd. Den rullar, men inget säger det.
+5. **Vägen in i demot:** två rundturer (Projektöversikt, Ritning) står i vägen innan man ritat något.
+6. **Rumssidan heter "Room Management"** och visar fotokort, inte en lista; tillbaka till ritningen kräver fliken Ritning.
+
+---
 id: landing-stage-editable-chain-2026-11-04
 status: doing
 priority: P1
@@ -624,6 +643,13 @@ samma keepalive vid stängd flik) i väggvyns och 3D:s main i FloorMapEditor; v�
 **Inte gjort, med skäl:** ritningen två gånger i Lager står
 kvar: raden per rum är beslut 5 (22 okt, vad importen gav varje rum) och PlanLayerRows länkar dit. Prickarna i väggvyn borta
 och "Mått och rutnät" (insida/mitt, enhet, rutnätsavstånd) är en hopfälld rad med kugghjul sist i Visa (4 nov sent).
+**Blind granskning 4 nov kväll (förstagångsanvändare, sju önskningar, demot på :5002, engelskt gränssnitt):** 6 av 7 nådda,
+3D gick inte att se i headless. Bara golven: 2 klick utan tvekan. PDF till snickaren: 3 klick, hittad först i ⋮. Rättat samma
+kväll: mittlinjemåtten skriver "väggmitt" vid varje siffra (regeln i CLAUDE.md bröts: planen sa inget), Visa säger när inga
+instruktioner finns, instruktionsfältets hjälptext pekade på "Visning → Instruktioner", Mängder för hela planen flyttad till ⋮
+bredvid PDF:en (granskaren letade där först), rumsraden heter "Alla rum (öppnar rumssidan)" (den lämnar ritningen),
+väggvyn har Ångra/Gör om i sin rad och säger "Sparat" (eller demots "Finns bara i den här webbläsaren") bredvid zoomen.
+Kvar, eget kort `blind-review-view-menu-2026-11-04`.
 **e2e röda redan före kort 2 (samma fel mot HEAD i en worktree 4 nov):** planner-el-sheet:49 (el-legend), planner-phasing:34
 (phase-legend), planner-sheets:17 (floor-legend), planner-instructions:14 och :58, planner-kitchen-facit:184. Tre av dem
 väntar på en teckenförklaring; troligen openDemoPlanner som fäller ihop förklaringen (4 nov). Eget kort vid tillfälle.

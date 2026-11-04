@@ -98,9 +98,9 @@ test('mängder: rummets väggyta och list visas, räknas om och kopieras', async
   await expect(page.getByTestId('sheet-all')).toBeHidden();
   await expect.poll(() => konvaCount('plan-worktop')).toBeGreaterThan(0);
 
-  // The plan menu opens the same sum.
-  await page.getByTestId('plan-menu-trigger').click();
-  await page.getByTestId('plan-menu-takeoff').click();
+  // The menu opens the same sum, beside the PDF.
+  await page.getByTestId('planner-main-menu').click();
+  await page.getByTestId('menu-takeoff').click();
   await expect(page.getByTestId('plan-takeoff-dialog')).toBeVisible();
   await page.keyboard.press('Escape');
 });

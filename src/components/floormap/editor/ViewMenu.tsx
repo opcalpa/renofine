@@ -64,6 +64,8 @@ export const ViewMenu = () => {
   const { projectSettings, setGridInterval, toggleFinishLabels, setDimensionReference, setUnit } = useFloorMapStore();
   const phasing = usePlanPhasing();
   const instructionsShown = useInstructionsShown();
+  // Switched on with nothing written: say so, or the switch looks broken (blind review 4 nov).
+  const anyInstruction = useFloorMapStore((s) => s.shapes.some((x) => !!x.notes?.trim() && (!s.currentPlanId || !x.planId || x.planId === s.currentPlanId)));
   const phaseStage = usePlanPhaseStage();
   const active = activeSheet(projectSettings);
   // Sheets and groups are the plan's; 3D and the wall view keep the switches that mean something there.
@@ -206,6 +208,11 @@ export const ViewMenu = () => {
               </Label>
               <Switch id="v2-show-instructions" checked={instructionsShown} onCheckedChange={setPlanInstructions} data-testid="view-instructions" />
             </div>
+            {instructionsShown && !anyInstruction && (
+              <p className="mt-1 text-[11px] leading-snug text-amber-700" data-testid="view-instructions-none">
+                {t('floormap.instructions.noneYet', 'Inga instruktioner skrivna än. Dubbelklicka på en sak och skriv i raden Instruktion.')}
+              </p>
+            )}
             <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
               {t('floormap.instructions.switchHint', 'Varje instruktion du skrivit på ett objekt eller en dörr står i marginalen, med en streckad linje till det den gäller. Fler än åtta blir en numrerad lista.')}
             </p>

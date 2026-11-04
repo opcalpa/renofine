@@ -54,7 +54,13 @@ export interface DimensionLabel {
  * A run's faces: each one's length (world units), how far they stand from the centre line, and
  * the face a room lies beside when only one does. Without them, both faces read the centre line.
  */
-export type RunFaces = Record<WallSideKey, number> & { halfThickness?: number; roomSide?: WallSideKey | null; skip?: boolean };
+export type RunFaces = Record<WallSideKey, number> & {
+  halfThickness?: number;
+  roomSide?: WallSideKey | null;
+  skip?: boolean;
+  /** Written after the figure when it is not the inside ("väggmitt"): every such number says what it is (CLAUDE.md). */
+  suffix?: string;
+};
 export type FacesOf = (run: DimensionRun) => RunFaces;
 
 const overlaps = (a: LabelBox, b: LabelBox) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
@@ -70,7 +76,8 @@ export function dimensionLabels(
     const length = Math.hypot(run.b.x - run.a.x, run.b.y - run.a.y);
     const faces: RunFaces = facesOf?.(run) ?? { front: length, back: length };
     if (faces.skip) return [];
-    const texts = { front: formatWorldAsMm(faces.front), back: formatWorldAsMm(faces.back) };
+    const tail = faces.suffix ? ` ${faces.suffix}` : '';
+    const texts = { front: formatWorldAsMm(faces.front) + tail, back: formatWorldAsMm(faces.back) + tail };
     let angle = (Math.atan2(run.b.y - run.a.y, run.b.x - run.a.x) * 180) / Math.PI;
     if (angle > 90 || angle < -90) angle += 180; // keep text upright
     // Measured from the end the upright text reads from, so t runs left to right on screen.

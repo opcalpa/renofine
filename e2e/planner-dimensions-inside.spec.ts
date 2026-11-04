@@ -100,7 +100,7 @@ test('"Mittlinjen" under Visning writes centre lines again', async ({ page }) =>
   await page.getByTestId('view-menu-settings').click();
   await page.getByTestId('dimension-reference').getByRole('radio', { name: 'Mittlinjen' }).click();
   await page.keyboard.press('Escape');
-  await expect.poll(async () => (await dims(page)).map((d) => d.text).sort()).toEqual(['2 550 mm', '2 550 mm', '3 250 mm', '3 250 mm']);
+  await expect.poll(async () => (await dims(page)).map((d) => d.text).sort()).toEqual(['2 550 mm väggmitt', '2 550 mm väggmitt', '3 250 mm väggmitt', '3 250 mm väggmitt']);
   // The choice is a habit: it is still there after a reload.
   expect(await page.evaluate(() => localStorage.getItem('renofine.dimensionReference'))).toBe('centre');
   await page.evaluate(() => localStorage.removeItem('renofine.dimensionReference'));

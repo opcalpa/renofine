@@ -274,6 +274,11 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
             <FileDown className="mr-2 h-4 w-4" />
             <span>{t('drawingSheet.menuExport', 'Skriv ut eller spara som PDF-ritning')}</span>
           </DropdownMenuItem>
+          {/* A count of the whole plan, to copy into a quote: beside the PDF, where the blind review looked for it (4 nov). */}
+          <DropdownMenuItem onClick={() => useEditorUiStore.getState().setPlanTakeoffOpen(true)} className="cursor-pointer" data-testid="menu-takeoff">
+            <Calculator className="mr-2 h-4 w-4" />
+            <span>{t('planTakeoff.open', 'Mängder för hela planen')}</span>
+          </DropdownMenuItem>
           {/* Leaves the drawing for the rooms' own pages: a way out, not part of the drawing's bar (avskalning 31 okt). */}
           {hasRoomPages && (
             <DropdownMenuItem
@@ -284,7 +289,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
               data-testid="room-description-link"
             >
               <FileText className="mr-2 h-4 w-4" />
-              <span>{t('floormap.roomDescriptionMenu', 'Rummen som lista')}</span>
+              <span>{t('floormap.roomDescriptionMenu', 'Alla rum (öppnar rumssidan)')}</span>
             </DropdownMenuItem>
           )}
           {/* Keys and a mouse: nothing to show on a phone. The ? key opens it too. */}
@@ -480,11 +485,6 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
             <DropdownMenuItem onClick={() => useVersionsStore.getState().setOpen(true)} data-testid="plan-menu-versions">
               <History className="h-4 w-4 mr-2" />
               {t('planVersions.planMenu', 'Versioner och ändringar')}
-            </DropdownMenuItem>
-            {/* A count of the whole plan, to copy into a quote: an action on the plan, not a way of seeing it. */}
-            <DropdownMenuItem onClick={() => useEditorUiStore.getState().setPlanTakeoffOpen(true)} data-testid="plan-menu-takeoff">
-              <Calculator className="h-4 w-4 mr-2" />
-              {t('planTakeoff.open', 'Mängder för hela planen')}
             </DropdownMenuItem>
             {!isReadOnly && (
               <>

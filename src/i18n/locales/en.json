@@ -2803,8 +2803,9 @@
   "floormap": {
     "drawingSettings": "Measurements and grid",
     "mainMenu": "Menu",
-    "roomDescriptionMenu": "Rooms as a list",
+    "roomDescriptionMenu": "All rooms (opens the rooms page)",
     "instructions": {
+      "noneYet": "No instructions written yet. Double-click a thing and write in the Instruction row.",
       "toggleHint": "Show every written instruction in the margin, with a dashed line to what it is about",
       "room": "Room",
       "wall": "Wall",
@@ -10076,7 +10077,7 @@
     "instruction": "Instruction",
     "noInstruction": "none",
     "instructionPlaceholder": "To whoever builds it, e.g. \"Prepare power inside the cabinet for the hood\"",
-    "instructionHint": "Shown in the drawing's margin with View → Instructions, with a dashed line to here, and to the tradesperson.",
+    "instructionHint": "Shown in the drawing's margin when Show → Instructions in the margin is on, with a dashed line to here, and to the tradesperson.",
     "stairLength": "Length",
     "stairWidth": "Width",
     "stairStorey": "Floor to floor",

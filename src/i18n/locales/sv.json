@@ -2158,8 +2158,9 @@
   "floormap": {
     "drawingSettings": "Mått och rutnät",
     "mainMenu": "Meny",
-    "roomDescriptionMenu": "Rummen som lista",
+    "roomDescriptionMenu": "Alla rum (öppnar rumssidan)",
     "instructions": {
+      "noneYet": "Inga instruktioner skrivna än. Dubbelklicka på en sak och skriv i raden Instruktion.",
       "toggleHint": "Visa varje skriven instruktion i marginalen, med en streckad linje till det den gäller",
       "room": "Rum",
       "wall": "Vägg",
@@ -10076,7 +10077,7 @@
     "instruction": "Instruktion",
     "noInstruction": "ingen",
     "instructionPlaceholder": "Till den som bygger, t.ex. \"Förbered el i skåpet för fläkten\"",
-    "instructionHint": "Syns i ritningens marginal med Visning → Instruktioner, med en streckad linje hit, och hos hantverkaren.",
+    "instructionHint": "Syns i ritningens marginal när Visa → Instruktioner i marginalen är på, med en streckad linje hit, och hos hantverkaren.",
     "stairLength": "Längd",
     "stairWidth": "Bredd",
     "stairStorey": "Golv till golv",

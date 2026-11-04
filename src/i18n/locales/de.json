@@ -1598,8 +1598,9 @@
   "floormap": {
     "drawingSettings": "Maße und Raster",
     "mainMenu": "Menü",
-    "roomDescriptionMenu": "Räume als Liste",
+    "roomDescriptionMenu": "Alle Räume (öffnet die Raumseite)",
     "instructions": {
+      "noneYet": "Noch keine Anweisungen. Doppelklicke ein Objekt und schreibe in die Zeile Anweisung.",
       "toggleHint": "Jede Anweisung am Rand zeigen, mit gestrichelter Linie",
       "room": "Raum",
       "wall": "Wand",
@@ -8834,7 +8835,7 @@
     "instruction": "Anweisung",
     "noInstruction": "keine",
     "instructionPlaceholder": "Für den Handwerker, z. B. \"Strom im Schrank für die Haube vorbereiten\"",
-    "instructionHint": "Erscheint am Rand der Zeichnung mit Ansicht → Anweisungen und beim Handwerker.",
+    "instructionHint": "Erscheint am Rand der Zeichnung mit Anzeigen → Anweisungen und beim Handwerker.",
     "handleValue": "Griff {{style}}",
     "fromFloorShort": "{{mm}} über Boden",
     "planned": "geplant",
