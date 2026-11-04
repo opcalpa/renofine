@@ -77,6 +77,6 @@ test('Lager: dölj markerade, dölj en grupp, visa allt', async ({ page }) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/layers-open.png` });
 
   // Visning has no per-category switches any more.
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await expect(page.locator('[data-testid^="v2-cat-toggle-"]')).toHaveCount(0);
 });

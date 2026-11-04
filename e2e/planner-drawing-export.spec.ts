@@ -127,14 +127,14 @@ test('Rumsblad från högerklick, A4, och kaplistan som eget blad', async ({ pag
   if (process.env.SHOTS) await dialog.screenshot({ path: `${process.env.SHOTS}/A-3-kaplista-efter.png` });
 });
 
-test('Exportera som ritning från Visa: bladet på skärmen blir PDF:en', async ({ page }) => {
+test('Exportera som ritning ur menyn: bladet på skärmen blir PDF:en', async ({ page }) => {
   test.setTimeout(120000);
   await openDemoPlanner(page);
   await page.getByTestId('sheet-picker').click();
   await page.getByTestId('sheet-floor').click();
-  await expect(page.getByRole('menu')).toBeHidden();
-  await page.getByTestId('sheet-picker').click();
-  await page.getByTestId('export-drawing').click();
+  await expect(page.getByTestId('view-menu')).toBeHidden();
+  await page.getByTestId('planner-main-menu').click();
+  await page.getByTestId('menu-export-drawing').click();
   const dialog = page.getByTestId('drawing-sheet-dialog');
   const sheet = dialog.getByTestId('drawing-sheet-svg');
   await expect(sheet).toBeVisible();
@@ -160,8 +160,8 @@ test('Spara som rev A, flytta en vägg: exporten säger rev B och vad som ändra
     return walls.find((w) => w.coordinates.x1 === 900)!.id;
   });
 
-  await page.getByTestId('sheet-picker').click();
-  await page.getByTestId('sheet-versions').click();
+  await page.getByTestId('plan-menu-trigger').click();
+  await page.getByTestId('plan-menu-versions').click();
   const panel = page.getByTestId('versions-panel');
   await panel.getByTestId('versions-name').fill('Till snickaren');
   await panel.locator('.bg-primary').click();
@@ -170,9 +170,9 @@ test('Spara som rev A, flytta en vägg: exporten säger rev B och vad som ändra
   await panel.getByTestId('versions-close').click();
   await expect(panel).toBeHidden();
 
-  await page.getByTestId('sheet-picker').click();
+  await page.getByTestId('planner-main-menu').click();
   await expect(page.getByRole('menu')).toBeVisible();
-  await page.getByTestId('export-drawing').click();
+  await page.getByTestId('menu-export-drawing').click();
   const dialog = page.getByTestId('drawing-sheet-dialog');
   const sheet = dialog.getByTestId('drawing-sheet-svg');
   await expect(sheet).toBeVisible();
@@ -201,8 +201,8 @@ test('Rumsblad för demots badrum: 1:20 eller 1:25, eller två sidor, aldrig 1:5
   test.setTimeout(120000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openDemoPlanner(page);
-  await page.getByTestId('sheet-picker').click();
-  await page.getByTestId('export-drawing').click();
+  await page.getByTestId('planner-main-menu').click();
+  await page.getByTestId('menu-export-drawing').click();
   const dialog = page.getByTestId('drawing-sheet-dialog');
   await expect(dialog.getByTestId('drawing-sheet-svg')).toBeVisible();
   await dialog.getByTestId('drawing-sheet-choice').click();

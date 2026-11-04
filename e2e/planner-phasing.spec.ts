@@ -96,7 +96,7 @@ test('fasning: Rivs i väggens detaljer slår på fasning, ritat sedan blir nytt
       return stage.find((n) => ids.has(n.id())).length;
     });
   const all = await shown();
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-phase-stage-after').click();
   await expect(page.getByTestId('view-phase-stage-hint')).toContainText('Det som rivs syns inte');
   await expect.poll(() => page.evaluate(() => (window as unknown as { Konva: { stages: Array<{ find: (s: string) => unknown[] }> } }).Konva.stages[0].find('.wall-demolish').length)).toBe(0);

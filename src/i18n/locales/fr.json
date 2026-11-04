@@ -1596,6 +1596,8 @@
     "show": "Afficher"
   },
   "floormap": {
+    "mainMenu": "Menu",
+    "roomDescriptionMenu": "Les pièces en liste",
     "instructions": {
       "toggleHint": "Afficher chaque instruction dans la marge, avec un trait pointillé",
       "room": "Pièce",
@@ -9075,6 +9077,9 @@
     "openUrl": "Ouvrir le lien"
   },
   "sheets": {
+    "triggerPlain": "Afficher",
+    "customHeading": "Sélection personnalisée",
+    "customHeadingActive": "Sélection personnalisée (ce que vous voyez)",
     "trigger": "Afficher : {{name}}",
     "title": "Afficher : choisis ce que montre le dessin",
     "custom": "Sélection libre",

@@ -169,7 +169,9 @@ test('taket: kulör i Taket-raden, dolt uppifrån i 3D, "Visa tak" lägger på d
   expect(s.ceilings![0].color).toBe('#d4d4d0');
   expect(s.ceilings![0].look).toBe('hidden');
 
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('3d-show-ceiling').click();
+  await page.keyboard.press('Escape');
   await expect.poll(async () => (await surfaces())?.ceilings?.[0]?.look).toBe('fromAbove');
   await page.getByTestId('3d-mode-toggle').click();
   await expect.poll(async () => (await surfaces())?.ceilings?.[0]?.look).toBe('shown');

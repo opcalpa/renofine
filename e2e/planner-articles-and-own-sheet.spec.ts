@@ -109,7 +109,10 @@ test('eget blad: Min ritning utan Demo-märke, namnet överlever Spara min ritni
   await expect(page.getByText('Min ritning', { exact: true }).first()).toBeVisible();
   // Her sheet has no rooms in the project: no link to a room list that would show the demo flat's rooms,
   // and the list's own address brings her back to her drawing.
+  await page.getByTestId('planner-main-menu').click();
+  await expect(page.getByTestId('menu-export-drawing')).toBeVisible();
   await expect(page.getByTestId('room-description-link')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await page.goto(`${new URL(page.url()).pathname}?tab=spaceplanner&subtab=rooms`);
   await expect(page.getByTestId('editor-v2-canvas')).toBeVisible({ timeout: 15000 });
   await expect(page.getByText('Vardagsrum', { exact: true })).toHaveCount(0);

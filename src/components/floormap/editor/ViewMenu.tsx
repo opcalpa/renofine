@@ -1,13 +1,15 @@
 /**
- * Top-bar view settings for the v2 editor (Figma-style view menu): what the
- * plan shows, as groups with one tick each (Inredning, Golv, El & tak, Mått,
- * Rityta) and details under a small arrow (`PlanLayerGroups`, register in
- * `planLayers.ts`), then the wall colour codes and the phasing switch.
- * (Snapping lives on the magnet beside the zoom.)
+ * Visa ▾: the one place that answers "what do I see" (avskalning 31 okt, kort 2).
+ * The sheets on top (Allt, Planritning, Golv, El & tak, `sheets.ts`), under them
+ * the groups as Eget urval (`PlanLayerGroups`, register in `planLayers.ts`), then
+ * the switches: instructions, befintligt/rivs/nytt, colour codes. The trigger
+ * names the sheet the switches match. Actions (versions, export, quantities,
+ * shortcuts) live in the plan menu and ⋮, not here.
  * Only affects what is SHOWN — drawing defaults stay in contextual UI.
  */
 
-import { Calculator, SlidersHorizontal } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -18,13 +20,15 @@ import { Switch } from '@/components/ui/switch';
 import { useMeasurement } from '@/contexts/MeasurementContext';
 import { useFloorMapStore } from '../store';
 import type { Unit as DisplayUnit } from '../utils/formatting';
-import { useEditorUiStore } from './state/uiStore';
 import type { DimensionReference } from './geometry/faceLength';
 import { setPlanInstructions, setPlanPhaseStage, setPlanPhasing, usePlanPhaseStage, usePlanPhasing } from './phaseState';
 import { useInstructionsShown } from './instructions/InstructionCallouts';
 import type { PhaseStage } from './phase';
 import { Choice } from '../details/panelParts';
 import { PlanLayerGroups } from './PlanLayerGroups';
+import { useEditorUiStore } from './state/uiStore';
+import { useInvertDrag } from '../3d/hooks/useInvertDrag';
+import { SHEETS, activeSheet, sheetSettings } from './sheets';
 
 const GRID_INTERVAL_OPTIONS = [
   { value: 50, labelKey: 'canvas.gridFine' },
@@ -48,8 +52,9 @@ const SubRow = ({ label, children }: { label: string; children: React.ReactNode 
   </div>
 );
 
-export const ViewSettingsPopover = () => {
+export const ViewMenu = () => {
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
   const { units: systemUnits } = useMeasurement();
   // The display-unit setting knows mm/cm/m only; imperial lengths follow the
   // measurement system instead, so inch/ft/yd buttons here would do nothing.
@@ -58,6 +63,13 @@ export const ViewSettingsPopover = () => {
   const phasing = usePlanPhasing();
   const instructionsShown = useInstructionsShown();
   const phaseStage = usePlanPhaseStage();
+  const active = activeSheet(projectSettings);
+  // Sheets and groups are the plan's; 3D and the wall view keep the switches that mean something there.
+  const viewMode = useFloorMapStore((s) => s.viewMode);
+  const onPlan = viewMode === 'floor';
+  const showCeiling = useEditorUiStore((s) => s.showCeiling3d);
+  const invertDrag = useInvertDrag((s) => s.inverted);
+  const sheetName = active ? t(active.labelKey, active.fallback) : t('sheets.custom', 'Eget urval');
   // Ticked patterns on a plan whose floors have none show nothing: say so, and where they are chosen (blind review 22 okt).
   const anyPattern = useFloorMapStore((s) =>
     s.shapes.some((r) => r.type === 'room' && (!s.currentPlanId || !r.planId || r.planId === s.currentPlanId) && (!!r.surfacePattern || !!r.floorZones?.some((z) => !!z.pattern))),
@@ -131,36 +143,60 @@ export const ViewSettingsPopover = () => {
     ) : null;
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
           variant="ghost"
           size="sm"
           className="h-8 gap-1.5 px-2 text-xs text-muted-foreground"
-          title={t('floormap.viewSettings', 'Visning')}
-          data-testid="view-settings-trigger"
+          title={t('sheets.title', 'Välj vad ritningen ska visa')}
+          data-testid="sheet-picker"
         >
-          <SlidersHorizontal className="h-4 w-4" />
-          <span className="hidden lg:inline">{t('floormap.viewSettings', 'Visning')}</span>
+          <Eye className="h-4 w-4" />
+          <span className="max-lg:hidden">{onPlan ? t('sheets.trigger', 'Visa: {{name}}', { name: sheetName }) : t('sheets.triggerPlain', 'Visa')}</span>
         </Button>
       </PopoverTrigger>
       {/* z above the demo banner (z-[59]) which otherwise covers the top rows */}
-      <PopoverContent align="end" sideOffset={8} className="z-[70] max-h-[calc(100vh-5rem)] w-80 overflow-y-auto">
-        <p className="mb-1.5 text-[11px] leading-snug text-muted-foreground">
-          {t('planLayers.intro', 'Bocka ur det du inte vill se på ritningen. Pilen visar vad som ingår.')}
-        </p>
-        <PlanLayerGroups extras={{ wallDimensions: dimensionReference, floorPatterns: anyPattern ? null : noPatterns, grid: projectSettings.gridVisible ? gridSpacing : null, canvas: unit }} />
+      <PopoverContent align="end" sideOffset={8} className="z-[70] max-h-[calc(100vh-5rem)] w-80 overflow-y-auto p-2" data-testid="view-menu">
+        {onPlan && (
+          <>
+            <div role="radiogroup" aria-label={t('sheets.title', 'Välj vad ritningen ska visa')}>
+              {SHEETS.map((sheet) => (
+                <button
+                  key={sheet.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active?.id === sheet.id}
+                  onClick={() => {
+                    const store = useFloorMapStore.getState();
+                    store.setProjectSettings(sheetSettings(sheet, store.projectSettings.hiddenObjectCategories));
+                    setOpen(false);
+                  }}
+                  className="flex w-full items-start gap-2 rounded px-1.5 py-1.5 text-left hover:bg-gray-50"
+                  data-testid={`sheet-${sheet.id}`}
+                >
+                  <Check className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${active?.id === sheet.id ? 'opacity-100' : 'opacity-0'}`} />
+                  <span className="min-w-0">
+                    <span className="block text-sm">{t(sheet.labelKey, sheet.fallback)}</span>
+                    <span className="block text-[11px] leading-snug text-muted-foreground">{t(sheet.hintKey, sheet.hintFallback)}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
 
-        <Separator className="my-3" />
+            <Separator className="my-2" />
+            <p className="px-1.5 pb-1 text-[11px] font-medium text-muted-foreground" data-testid="view-menu-custom">
+              {active ? t('sheets.customHeading', 'Eget urval') : t('sheets.customHeadingActive', 'Eget urval (det du ser nu)')}
+            </p>
+            <div className="px-0.5">
+              <PlanLayerGroups extras={{ wallDimensions: dimensionReference, floorPatterns: anyPattern ? null : noPatterns, grid: projectSettings.gridVisible ? gridSpacing : null, canvas: unit }} />
+            </div>
 
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="v2-show-finish-labels" className="text-sm font-normal">
-              {t('canvas.showFinishLabels', 'Färgkoder på väggar')}
-            </Label>
-            <Switch id="v2-show-finish-labels" checked={projectSettings.showFinishLabels} onCheckedChange={toggleFinishLabels} />
-          </div>
+            <Separator className="my-2" />
+          </>
+        )}
 
+        <div className="space-y-3 px-1.5 pb-1">
           <div>
             <div className="flex items-center justify-between gap-3">
               <Label htmlFor="v2-show-instructions" className="text-sm font-normal">
@@ -208,32 +244,42 @@ export const ViewSettingsPopover = () => {
               </>
             )}
           </div>
+          {onPlan && (
+            <div className="flex items-center justify-between">
+              <Label htmlFor="v2-show-finish-labels" className="text-sm font-normal">
+                {t('canvas.showFinishLabels', 'Färgkoder på väggar')}
+              </Label>
+              <Switch id="v2-show-finish-labels" checked={projectSettings.showFinishLabels} onCheckedChange={toggleFinishLabels} />
+            </div>
+          )}
+          {viewMode === '3d' && (
+            <>
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="v2-show-ceiling" className="text-sm font-normal">
+                    {t('floormap.3dShowCeiling', 'Visa tak')}
+                  </Label>
+                  <Switch id="v2-show-ceiling" checked={showCeiling} onCheckedChange={(on) => useEditorUiStore.getState().setShowCeiling3d(on)} data-testid="3d-show-ceiling" />
+                </div>
+                <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                  {t('floormap.3dShowCeilingHint', 'Lägg taket på rummen. Uppifrån skymmer det allt; när du går runt syns taket alltid.')}
+                </p>
+              </div>
+              {/* A setting for the mouse: on a phone the finger drags the way it looks. */}
+              <div className="max-md:hidden">
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="v2-invert-drag" className="text-sm font-normal">
+                    {t('floormap.3dInvertDrag', 'Omvänd mus')}
+                  </Label>
+                  <Switch id="v2-invert-drag" checked={invertDrag} onCheckedChange={() => useInvertDrag.getState().toggle()} data-testid="3d-invert-drag" />
+                </div>
+                <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+                  {t('floormap.3dInvertDragHint', 'Dra vrider vyn åt andra hållet, i 3D och när du går runt')}
+                </p>
+              </div>
+            </>
+          )}
         </div>
-        <Separator className="my-3" />
-        <button
-          type="button"
-          className="mb-3 flex w-full items-start gap-2 rounded-md border px-2.5 py-2 text-left hover:bg-gray-50"
-          onClick={() => useEditorUiStore.getState().setPlanTakeoffOpen(true)}
-          data-testid="view-settings-plan-takeoff"
-        >
-          <Calculator className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-          <span className="flex min-w-0 flex-col">
-            <span className="text-sm">{t('planTakeoff.open', 'Mängder för hela planen')}</span>
-            <span className="text-[11px] leading-snug text-muted-foreground">
-              {t('planTakeoff.openHint', 'Golv, vägg, list och antal uttag och skåp i alla rum, att kopiera in i en offert.')}
-            </span>
-          </span>
-        </button>
-        <button
-          type="button"
-          // Keys and a mouse: nothing to show on a phone.
-          className="flex w-full items-center justify-between text-xs text-muted-foreground hover:text-foreground max-md:hidden"
-          onClick={() => useEditorUiStore.getState().setShortcutsOpen(true)}
-          data-testid="view-settings-shortcuts"
-        >
-          {t('floormap.shortcuts.open', 'Visa kortkommandon')}
-          <kbd className="rounded border bg-gray-50 px-1.5 font-mono text-[11px]">?</kbd>
-        </button>
       </PopoverContent>
     </Popover>
   );

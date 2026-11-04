@@ -6,17 +6,15 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeftRight, Blocks, Footprints, Maximize2, Orbit, Redo2, PanelTop, Undo2 } from 'lucide-react';
+import { Blocks, Footprints, Maximize2, Orbit, Redo2, PanelTop, Undo2 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { ObjectLibraryPanel } from '../objectLibrary/ObjectLibraryPanel';
 import { getUnifiedObjectById } from '../objectLibrary';
 import { redo, undo } from '../editor/core/executor';
 import { useEditorUiStore } from '../editor/state/uiStore';
-import { useInvertDrag } from './hooks/useInvertDrag';
 import { useFloorMapStore } from '../store';
 import { isUnifiedObjectShape } from '../editor/objects/objectModel';
-import { InstructionsButton } from '../editor/instructions/InstructionCallouts';
 
 const BUTTON = 'inline-flex items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-xs font-medium text-foreground hover:bg-muted';
 const ICON_BUTTON = 'inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-white text-foreground hover:bg-muted disabled:opacity-30 disabled:hover:bg-white';
@@ -31,14 +29,15 @@ interface ThreeDToolbarProps {
   /** "Visa tak": orbiting, the ceilings are hidden unless this is on. */
   showCeiling: boolean;
   onToggleCeiling: () => void;
-  /** In a frame (the landing page's scene): only the three ways to look; no label, mouse setting, notes or help line. */
+  /**
+   * In a frame (the landing page's scene): only the three ways to look and the ceiling; no label or help line.
+   * Outside a frame the ceiling, the instructions and the mouse setting live in the top bar's Visa menu.
+   */
   bare?: boolean;
 }
 
 export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placingId, onPlace, showCeiling, onToggleCeiling, bare = false }: ThreeDToolbarProps) {
   const { t } = useTranslation();
-  const invertDrag = useInvertDrag((s) => s.inverted);
-  const toggleInvertDrag = useInvertDrag((s) => s.toggle);
   const canUndo = useEditorUiStore((s) => s.canUndo);
   const canRedo = useEditorUiStore((s) => s.canRedo);
   const paletteDragging = useEditorUiStore((s) => s.paletteDragging);
@@ -73,19 +72,7 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
             <Maximize2 className="h-3.5 w-3.5" />
             {t('floormap.3dResetView')}
           </button>
-          {!bare && <button
-            type="button"
-            data-testid="3d-invert-drag"
-            aria-pressed={invertDrag}
-            title={t('floormap.3dInvertDragHint')}
-            onClick={toggleInvertDrag}
-            // A setting for the mouse: on a phone the finger drags the way it looks.
-            className={cn(BUTTON, 'ml-1 max-md:hidden', invertDrag && 'border-foreground/40 bg-muted')}
-          >
-            <ArrowLeftRight className="h-3.5 w-3.5" />
-            {t('floormap.3dInvertDrag')}
-          </button>}
-          {mode === 'orbit' && (
+          {bare && mode === 'orbit' && (
             <button
               type="button"
               data-testid="3d-show-ceiling"
@@ -98,7 +85,6 @@ export function ThreeDToolbar({ mode, onToggleMode, onResetView, readOnly, placi
               {t('floormap.3dShowCeiling', 'Visa tak')}
             </button>
           )}
-          {!bare && <InstructionsButton className="ml-1" />}
           {!readOnly && (
             <>
               <span className="mx-1 h-5 w-px bg-border" aria-hidden />

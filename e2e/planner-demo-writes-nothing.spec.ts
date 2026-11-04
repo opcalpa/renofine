@@ -130,8 +130,8 @@ test('demot: fem vanliga handlingar skickar inget skrivande anrop och ger inga f
   await page.keyboard.press('Escape');
 
   // 4. Spara som version: the demo's versions go to the browser.
-  await page.getByTestId('sheet-picker').click();
-  await page.getByTestId('sheet-versions').click();
+  await page.getByTestId('plan-menu-trigger').click();
+  await page.getByTestId('plan-menu-versions').click();
   const versions = page.getByTestId('versions-panel');
   await expect(versions).toBeVisible();
   await versions.getByTestId('versions-name').fill('Till snickaren');

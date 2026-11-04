@@ -923,7 +923,7 @@ test.describe('Floor planner v2', () => {
     // Arm the door tool from the elevation rail and click mid-wall
     await page.getByTestId('elevation-tool-opening').click();
     await page.getByRole('button', { name: 'Dörr', exact: true }).click();
-    const elevCanvas = page.locator('.fixed.inset-0 .konvajs-content canvas').last();
+    const elevCanvas = page.locator('[data-elevation-objects] .konvajs-content canvas').last();
     const eb = (await elevCanvas.boundingBox())!;
     await elevCanvas.click({ position: { x: eb.width / 2, y: eb.height / 2 } });
 
@@ -971,7 +971,7 @@ test.describe('Floor planner v2', () => {
 
     // Text note: arm, click the wall, type, Enter
     await page.getByTestId('elevation-tool-text').click();
-    const elevCanvas = page.locator('.fixed.inset-0 .konvajs-content canvas').last();
+    const elevCanvas = page.locator('[data-elevation-objects] .konvajs-content canvas').last();
     const eb = (await elevCanvas.boundingBox())!;
     await elevCanvas.click({ position: { x: eb.width * 0.5, y: eb.height * 0.4 } });
     const noteInput = page.getByPlaceholder('Skriv anteckningen…');
@@ -1028,7 +1028,7 @@ test.describe('Floor planner v2', () => {
     expect(stamped).toBe('herringbone');
 
     // View settings: Golvmönster is a detail under Golv and flips off on its own
-    await page.getByTestId('view-settings-trigger').click();
+    await page.getByTestId('sheet-picker').click();
     await page.getByTestId('plan-layer-expand-floor').click();
     const patterns = page.getByTestId('plan-layer-detail-floorPatterns');
     await patterns.click();
@@ -1079,7 +1079,7 @@ test.describe('Floor planner v2', () => {
 
     // View settings: the wall colour-code toggle exists
     await page.keyboard.press('Escape');
-    await page.getByTestId('view-settings-trigger').click();
+    await page.getByTestId('sheet-picker').click();
     await expect(page.locator('#v2-show-finish-labels')).toHaveAttribute('data-state', 'checked');
   });
 
@@ -1141,13 +1141,13 @@ test.describe('Floor planner v2', () => {
     await page.keyboard.press('v');
     await page.keyboard.press('Escape');
 
-    // Lager's filter "Inredning" (fixed furnishing takes the plumbing) hides it, the same switch as Visning
-    await page.getByTestId('layers-toggle').click();
-    const toggle = page.getByTestId('tree-filter-furnishing');
+    // Visa's group "Inredning" (fixed furnishing takes the plumbing) hides it
+    await page.getByTestId('sheet-picker').click();
+    const toggle = page.getByTestId('plan-layer-group-furnishing');
     await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
   });
 
   test('free shapes: draw, group into one named object, then ungroup', async ({ page }) => {

@@ -30,8 +30,8 @@ test('spara rev A, flytta en vägg och lägg en dörr: två moln, Stäng tar bor
   });
 
   // Visa → "Ändringar sedan en version" opens Versioner.
-  await page.getByTestId('sheet-picker').click();
-  await page.getByTestId('sheet-versions').click();
+  await page.getByTestId('plan-menu-trigger').click();
+  await page.getByTestId('plan-menu-versions').click();
   const panel = page.getByTestId('versions-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByTestId('versions-empty')).toBeVisible();
@@ -74,8 +74,8 @@ test('spara rev A, flytta en vägg och lägg en dörr: två moln, Stäng tar bor
   await page.reload();
   await dismissDemoGuide(page);
   await page.waitForFunction(() => !!window.__rfEditorDebug);
-  await page.getByTestId('sheet-picker').click();
-  await page.getByTestId('sheet-versions').click();
+  await page.getByTestId('plan-menu-trigger').click();
+  await page.getByTestId('plan-menu-versions').click();
   await expect(page.getByTestId('versions-row')).toHaveCount(1);
   await page.getByTestId('versions-show').click();
   await expect.poll(() => clouds(page)).toBe(2);

@@ -2801,6 +2801,8 @@
     "newConstruction": "New Construction"
   },
   "floormap": {
+    "mainMenu": "Menu",
+    "roomDescriptionMenu": "Rooms as a list",
     "instructions": {
       "toggleHint": "Show every written instruction in the margin, with a dashed line to what it is about",
       "room": "Room",
@@ -10698,6 +10700,9 @@
     }
   },
   "sheets": {
+    "triggerPlain": "Show",
+    "customHeading": "Custom mix",
+    "customHeadingActive": "Custom mix (what you see now)",
     "trigger": "Show: {{name}}",
     "title": "Show: choose what the drawing shows",
     "custom": "Custom mix",

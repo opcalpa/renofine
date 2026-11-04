@@ -47,7 +47,7 @@ test('fasning: rivs syns i planen och i 3D, rumsfärgerna dämpas, det som står
   if (SHOTS) await page.getByTestId('editor-v2-canvas').screenshot({ path: `${SHOTS}/A-3-fasning-plan-fore.png` });
   expect((await konva(page, 'plan-floors')).opacity).toBe(1);
 
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-phasing').click();
   await page.keyboard.press('Escape');
   await page.evaluate((ids) => {
@@ -81,7 +81,7 @@ test('fasning: rivs syns i planen och i 3D, rumsfärgerna dämpas, det som står
 
   // Färdigt in the plan is Färdigt in 3D (nivå 2): what is torn out is gone, what stays is still there.
   await page.getByTestId('view-plan').click();
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-phase-stage-after').click();
   await page.keyboard.press('Escape');
   await page.getByTestId('view-3d').click();
@@ -91,12 +91,12 @@ test('fasning: rivs syns i planen och i 3D, rumsfärgerna dämpas, det som står
   expect(ids.cabinets.filter((id) => id in finished)).toEqual([]);
   for (const id of kept) expect(finished[id]).toBe('muted');
   await page.getByTestId('view-plan').click();
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-phase-stage-all').click();
   await page.keyboard.press('Escape');
 
   // Off: everything as before.
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-phasing').click();
   await page.keyboard.press('Escape');
   await expect.poll(async () => (await konva(page, 'plan-floors')).opacity).toBe(1);

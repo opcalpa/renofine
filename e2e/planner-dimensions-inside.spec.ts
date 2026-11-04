@@ -96,7 +96,7 @@ test('"Mittlinjen" under Visning writes centre lines again', async ({ page }) =>
   await page.keyboard.type('3100');
   await page.keyboard.press('Enter');
   await page.keyboard.press('v');
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('plan-layer-expand-measures').click();
   await page.getByTestId('dimension-reference').getByRole('radio', { name: 'Mittlinjen' }).click();
   await page.keyboard.press('Escape');

@@ -65,11 +65,11 @@ test('room floor material and wall colour from the selection toolbar, undoable',
   await expect(page.getByTestId('room-floor-finish-chip')).toHaveCount(0);
 
   // Hide "Golvets färg" first: applying a finish must turn it back on and say so.
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('plan-layer-expand-floor').click();
   await page.getByTestId('plan-layer-detail-floorColour').click();
   await expect(page.getByTestId('plan-layer-detail-floorColour')).toHaveAttribute('aria-checked', 'false');
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await expect(page.getByTestId('plan-layer-groups')).toHaveCount(0);
 
   await openSelectionMore(page);

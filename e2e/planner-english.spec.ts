@@ -87,17 +87,12 @@ test('in English the planner, the wall view and 3D show no Swedish', async ({ pa
   report.plan = await swedishOnScreen(page, allowed);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/A-1-engelska-plan-efter.png` });
 
-  // The Show menu and the view settings, each open in turn.
+  // The Show menu: sheets, groups and switches in one list.
   await page.getByTestId('sheet-picker').click();
   await page.waitForTimeout(300);
   report.showMenu = await swedishOnScreen(page, allowed);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('sheet-picker')).toHaveAttribute('aria-expanded', 'false');
-  await page.getByTestId('view-settings-trigger').click({ force: true });
-  await page.waitForTimeout(300);
-  report.viewSettings = await swedishOnScreen(page, allowed);
-  await page.keyboard.press('Escape');
-  await expect(page.getByTestId('view-settings-trigger')).toHaveAttribute('aria-expanded', 'false');
 
   // Golvdetaljer for the kitchen.
   const kitchenId = await page.evaluate(
@@ -170,7 +165,7 @@ test('in English the planner, the wall view and 3D show no Swedish', async ({ pa
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/A-3-engelska-vagg-efter.png` });
 
   // 3D, from the wall view's own switch.
-  await page.getByTestId('elevation-view-3d').click();
+  await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('3d-loading')).toBeHidden({ timeout: 60000 });
   await page.waitForTimeout(1500);
   report['3d'] = await swedishOnScreen(page, allowed);

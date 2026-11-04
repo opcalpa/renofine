@@ -5,8 +5,8 @@
  *
  * One selection, two views: a click on a row marks the thing on the plan, opens its details on the
  * right and centres it between the docks; a click on the plan folds the tree out to its row. All is
- * folded except the marked thing's branch. The filters at the top are Visning's groups
- * (`planLayers.ts`), the same switches.
+ * folded except the marked thing's branch. Whole groups (Inredning, Golv, El & tak) are shown and
+ * hidden in the top bar's Visa menu; Lager is for one thing at a time.
  *
  * Desktop only: on a phone the plan is for looking, and the import's review takes this place while
  * it runs (`useLeftDockTakenByReview`).
@@ -15,22 +15,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useLeftDockTakenByReview, useLeftInsetMeter } from '@/lib/sidePanel';
 import { useFloorMapStore } from '../../store';
 import { useEditorUiStore } from '../state/uiStore';
 import { hiddenCount, layerGroups, showEverything } from '../layers';
-import { PLAN_LAYER_GROUPS, groupState, toggleGroup } from '../planLayers';
 import { findNode, homeTree, nodeKeyOf, type HomeNode } from './homeTree';
 import { canHide, deleteTargets, deleteWhat, hideWhat } from './treeText';
 import { deleteNode, moveToRoom, reorderFurniture, reorderZones, selectNode, setNodeHidden, tr } from './treeActions';
 import { useTreeStore } from './treeStore';
 import { TreeRow, type RowMenu } from './TreeRow';
 import { PlanLayerRows } from './PlanLayerRows';
-
-/** Visning's groups that are things on the plan (Mått and Rityta stay in Visning). */
-const FILTERS = PLAN_LAYER_GROUPS.filter((g) => g.onSheets);
 
 const DETAILS_KINDS = new Set(['room', 'floor', 'zone', 'ceiling', 'wall', 'opening', 'object']);
 
@@ -245,31 +240,6 @@ function TreeDock() {
         </button>
       </header>
 
-      {/* Visning's groups, as filters: the same switches, one tap each. */}
-      <div className="flex flex-wrap gap-1 border-b px-3 py-2" role="group" aria-label={t('floormap.tree.filters', 'Visa på planen')}>
-        {FILTERS.map((g) => {
-          const { on, total } = groupState(settings, g);
-          const shown = on > 0;
-          return (
-            <button
-              key={g.id}
-              type="button"
-              aria-pressed={shown}
-              onClick={() => useFloorMapStore.getState().setProjectSettings(toggleGroup(useFloorMapStore.getState().projectSettings, g))}
-              className={cn(
-                'h-6 rounded-full border px-2 text-[11px] transition-colors',
-                shown ? 'border-gray-300 bg-white text-gray-800 hover:bg-gray-50' : 'border-dashed border-gray-300 bg-transparent text-gray-400 line-through hover:text-gray-600',
-              )}
-              title={shown ? t('floormap.tree.filterHide', 'Klicka = dölj {{name}} på planen', { name: t(g.labelKey, g.label).toLowerCase() }) : t('floormap.tree.filterShow', 'Klicka = visa {{name}} igen', { name: t(g.labelKey, g.label).toLowerCase() })}
-              data-testid={`tree-filter-${g.id}`}
-            >
-              {t(g.labelKey, g.label)}
-              {on > 0 && on < total && <span className="ml-1 text-gray-400">{on}/{total}</span>}
-            </button>
-          );
-        })}
-      </div>
-
       <div ref={listRef} role="tree" className="min-h-0 flex-1 overflow-y-auto py-1" data-testid="layers-list">
         {roots.length === 0 && planGroups.length === 0 && (
           <p className="px-3 py-6 text-center text-xs text-gray-400" data-testid="tree-empty">
@@ -279,10 +249,13 @@ function TreeDock() {
         {roots.map((n) => renderNode(n, 0))}
         <PlanLayerRows groups={planGroups} selectedIds={selectedIds} />
       </div>
-      {/* What the eye or bin under the pointer does, before the click (blind review 22 okt: a tooltip never showed). */}
-      <p className={cn('min-h-[2.75rem] border-t px-3 py-2 text-[11px] leading-snug', hint ? 'text-gray-700' : 'text-gray-400')} aria-live="polite" data-testid="tree-hint">
-        {hint ?? t('floormap.tree.hintIdle', 'Peka på ett öga så står det här vad som döljs. Allt går att ångra.')}
-      </p>
+      {/* What the eye or bin under the pointer does, before the click (blind review 22 okt: a tooltip never showed).
+          Only while pointing: an idle line saying how the panel works is read once and then is in the way (avskalning 31 okt). */}
+      {hint && (
+        <p className="border-t px-3 py-2 text-[11px] leading-snug text-gray-700" aria-live="polite" data-testid="tree-hint">
+          {hint}
+        </p>
+      )}
     </aside>
   );
 }

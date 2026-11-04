@@ -27,7 +27,7 @@ test('en instruktion på ett skåp står i marginalen med en linje dit, och klic
   await page.keyboard.press('Escape');
 
   await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-instructions').click();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
@@ -69,7 +69,7 @@ test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D
   await page.getByTestId('object-instruction').blur();
   await page.keyboard.press('Escape');
 
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-instructions').click();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
@@ -80,15 +80,18 @@ test('ett rums instruktion står i marginalen med rummets namn, och knappen i 3D
   await page.getByTestId('view-3d').click();
   await expect(page.getByTestId('instruction-callout-text')).toHaveText('Skydda parketten under rivningen', { timeout: 60000 });
   if (SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOTS}/instruktioner-rum-3d.png` }); }
-  const toggle = page.getByTestId('show-instructions');
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  // The same Visa menu as on the plan, the same switch (one place, avskalning 31 okt).
+  await page.getByTestId('sheet-picker').click();
+  const toggle = page.getByTestId('view-instructions');
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
   await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveAttribute('aria-checked', 'false');
+  await page.keyboard.press('Escape');
   await page.getByTestId('view-plan').click();
   await expect(page.getByTestId('instruction-callout')).toHaveCount(0);
 
   // The wall view of the hall carries the room's note at the floor line.
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('view-instructions').click();
   await page.keyboard.press('Escape');
   await page.evaluate((id) => window.__rfEditorDebug!.select!([id]), room);

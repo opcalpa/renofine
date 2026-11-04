@@ -33,6 +33,7 @@ import { ThreeDBoundary } from "./3d/ThreeDBoundary";
 import { homeEvent, setPlannerHome } from './editor/sync/plannerHomeEvents';
 import { DrawingSheetDialog } from './editor/export/DrawingSheetDialog';
 import { SaveTemplateHost } from './editor/OwnTemplates';
+import { ViewAutosave } from './editor/sync/ViewAutosave';
 
 interface FloorMapEditorProps {
   projectId: string;
@@ -307,6 +308,8 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
 
         {viewMode === 'elevation' && (
           <main className="flex-1 overflow-hidden relative">
+            {/* The wall view saves like the plan: by itself, no Spara button (Carl 4 nov). */}
+            <ViewAutosave enabled={!viewOnly && !isDemo} />
             {/* Single room-centric elevation view. When no room is chosen yet the
                 RoomPickerDialog overlays this area; cancelling it returns to floor. */}
             {elevationRoom && (
@@ -331,6 +334,7 @@ export const FloorMapEditor = ({ projectId, projectName, onBack, backLabel, isRe
 
         {viewMode === '3d' && (
           <main className="flex-1 overflow-hidden relative">
+            <ViewAutosave enabled={!viewOnly && !isDemo} />
             <Suspense fallback={
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-b from-sky-100 to-sky-50">
                 <div className="text-center">

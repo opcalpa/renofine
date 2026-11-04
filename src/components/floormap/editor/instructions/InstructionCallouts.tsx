@@ -5,8 +5,6 @@
  * Layout and reading: callouts.ts.
  */
 import { useMemo } from 'react';
-import { MessageSquareText } from 'lucide-react';
-import { setPlanInstructions } from '../phaseState';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useFloorMapStore } from '../../store';
@@ -152,24 +150,5 @@ export function CalloutSheet({ layout, size, listX, selected, onSelect, onOpen }
         ))
       )}
     </div>
-  );
-}
-
-/** The Instruktioner switch where Visning is not at hand (the wall view's top bar): same setting as on the plan. */
-export function InstructionsButton({ className }: { className?: string }) {
-  const { t } = useTranslation();
-  const shown = useInstructionsShown();
-  return (
-    <button
-      type="button"
-      data-testid="show-instructions"
-      aria-pressed={shown}
-      title={t('floormap.instructions.toggleHint', 'Visa varje skriven instruktion i marginalen, med en streckad linje till det den gäller')}
-      onClick={() => setPlanInstructions(!shown)}
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium text-gray-800 hover:bg-gray-50 ${shown ? 'border-gray-500 bg-gray-100' : 'border-gray-200 bg-white'} ${className ?? ''}`}
-    >
-      <MessageSquareText className="h-3.5 w-3.5" />
-      {t('floormap.instructions.title', 'Instruktioner')}
-    </button>
   );
 }

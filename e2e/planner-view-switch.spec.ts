@@ -77,26 +77,26 @@ test('Vägg on the kitchen opens the wall with the kitchen run, not an empty wal
   expect(Number(await wallView(page).getAttribute('data-elevation-objects'))).toBeGreaterThan(0);
 });
 
-test('the wall view shows Plan · Vägg · 3D in its own header: 3D in one press, Plan comes back with the wall you looked at marked', async ({ page }) => {
+test('the wall view keeps Plan · Vägg · 3D in the top bar: 3D in one press, Plan comes back with the wall you looked at marked', async ({ page }) => {
   await openDemoPlanner(page);
   const kitchen = (await debug(page)).find((s) => s.type === 'room' && /kök/i.test(s.name ?? ''))!;
   await select(page, [kitchen.id]);
   await page.getByTestId('view-wall').click();
   await expect(wallView(page)).toBeVisible({ timeout: 10000 });
-  await pressed(page, 'elevation-view-wall');
+  await pressed(page, 'view-wall');
   if (process.env.RF_SHOTS) await page.screenshot({ path: `${process.env.RF_SHOTS}/C-4-vaggvy-vyvaljare-efter.png` });
 
-  await page.getByTestId('elevation-view-3d').click();
+  await page.getByTestId('view-3d').click();
   await expect(wallView(page)).toHaveCount(0);
   await pressed(page, 'view-3d');
 
-  // Back to the plan, nothing marked, into the wall last shown, and Plan from its header:
+  // Back to the plan, nothing marked, into the wall last shown, and Plan from the top bar:
   // the wall you looked at comes back marked.
   await page.getByTestId('view-plan').click();
   await select(page, []);
   await page.getByTestId('view-wall').click();
   await expect(wallView(page)).toBeVisible({ timeout: 10000 });
-  await page.getByTestId('elevation-view-plan').click();
+  await page.getByTestId('view-plan').click();
   await expect(wallView(page)).toHaveCount(0);
   await pressed(page, 'view-plan');
   const marked = await page.evaluate(() => (window.__rfEditorDebug as unknown as { getSelection: () => string[] }).getSelection());

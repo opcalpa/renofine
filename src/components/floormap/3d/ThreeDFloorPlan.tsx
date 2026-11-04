@@ -548,7 +548,8 @@ export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloo
   const [mode, setMode] = useState<ViewMode>('orbit');
   const [ready, setReady] = useState(false);
   const [placingId, setPlacingId] = useState<string | null>(null);
-  const [showCeiling, setShowCeiling] = useState(false);
+  // Set from the Visa menu in the top bar (or the bare scene's own button): one place per setting.
+  const showCeiling = useEditorUiStore((s) => s.showCeiling3d);
   // The room menu's requests, taken once: the store is cleared, so the next 3D opens as usual.
   const focusRequest = useEditorUiStore((s) => s.focusRoomId);
   const walkRequest = useEditorUiStore((s) => s.walkRoomId);
@@ -701,7 +702,7 @@ export function ThreeDFloorPlan({ isReadOnly = false, bare = false }: ThreeDFloo
         placingId={placingId}
         onPlace={setPlacingId}
         showCeiling={showCeiling}
-        onToggleCeiling={() => setShowCeiling((v) => !v)}
+        onToggleCeiling={() => useEditorUiStore.getState().setShowCeiling3d(!useEditorUiStore.getState().showCeiling3d)}
         bare={bare}
       />
     </div>

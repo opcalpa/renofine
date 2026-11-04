@@ -28,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { Stage, Layer, Rect, Line, Text as KonvaText, Group, Path, Circle as KonvaCircle } from 'react-konva';
 import Konva from 'konva';
-import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, MessageCircle, Save, Ruler } from 'lucide-react';
+import { ArrowLeft, Blocks, ChevronLeft, ChevronRight, X, DoorOpen, ZoomIn, ZoomOut, RotateCcw, Home, MousePointer2, ChevronDown, MessageCircle, Ruler } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,7 +41,6 @@ import { toast } from 'sonner';
 import { useFloorMapStore } from './store';
 import { useStageShapes } from './editor/phaseState';
 import { ElevationInstructions } from './editor/instructions/ElevationInstructions';
-import { InstructionsButton } from './editor/instructions/InstructionCallouts';
 import { InlineCommentPopover } from '@/components/comments/InlineCommentPopover';
 import { supabase } from '@/integrations/supabase/client';
 import { FloorMapShape, PolygonCoordinates, LineCoordinates, WallObjectCategory, WallRelativePosition } from './types';
@@ -57,7 +56,6 @@ import { keepsDoors } from './editor/objects/cabinetDefaults';
 import { hostCutouts } from './editor/objects/objectHost';
 import { fitIntoHousing, isBuiltInDef } from './editor/objects/housing';
 import { getObjectDef, isUnifiedObjectShape, objectColor, objectGrammarContext, objectTint, worldFromWallRelative } from './editor/objects/objectModel';
-import { PlannerViewSwitch } from './PlannerViewSwitch';
 import { RoomMiniPlan } from './elevation/RoomMiniPlan';
 import { wallPages, viewAlongMm, wallDistanceMm, sideOfWall, insideNear } from './elevation/edgeRuns';
 import { chainLabelPlaces, objectChains } from './elevation/objectChains';
@@ -88,7 +86,6 @@ import { WallDetailsPanel } from './details/WallDetailsPanel';
 import { bandMaterial, sideFinish, wallSideOf, type WallSideKey } from './editor/geometry/wallSides';
 import { ObjectDetailsPanel } from './details/ObjectDetailsPanel';
 import { WorktopDetailsPanel } from './details/WorktopDetailsPanel';
-import { saveShapesForPlan } from './utils/plans';
 import { HoverInfoTooltip } from './HoverInfoTooltip';
 import { ObjectLibraryPanel, getUnifiedObjectById, ELECTRICAL_OBJECTS, UnifiedObjectDefinition, isElectricalShape } from './objectLibrary';
 import { GrammarShape, elevationPrims } from './objectLibrary/grammar';
@@ -835,9 +832,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
   // Clipboard for copy/paste
   const [clipboard, setClipboard] = useState<FloorMapShape | null>(null);
 
-  // Save state
-  const [isSaving, setIsSaving] = useState(false);
-
   // Hover info tooltip state
   const [hoveredObjectId, setHoveredObjectId] = useState<string | null>(null);
   const [hoverMousePosition, setHoverMousePosition] = useState<{ x: number; y: number } | null>(null);
@@ -1137,29 +1131,11 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     fetchCommentData();
   }, [segmentObjects]);
 
-  // Save handler
-  const handleSave = useCallback(async () => {
-    if (isSaving) return;
-    // The demo's drawing is kept in this browser as it changes; there is no project to save to.
-    if (isDemo) {
-      toast.info(t('demo.banner.browserOnly', 'Finns bara i den här webbläsaren tills du sparar'));
-      return;
-    }
-    setIsSaving(true);
-    try {
-      const success = await saveShapesForPlan(currentPlanId, allShapes);
-      if (success) {
-        toast.success(t('common.saved', 'Sparad'));
-      } else {
-        toast.error(t('common.saveFailed', 'Kunde inte spara'));
-      }
-    } catch (err) {
-      console.error('Save error:', err);
-      toast.error(t('common.saveFailed', 'Kunde inte spara'));
-    } finally {
-      setIsSaving(false);
-    }
-  }, [isSaving, isDemo, currentPlanId, allShapes, t]);
+  // ⌘S and a confirmed note: save now, through the plan's autosave queue (`ViewAutosave`).
+  // Everything else is saved by itself a moment after the change, as on the plan.
+  const handleSave = useCallback(() => {
+    void useEditorUiStore.getState().saveNow?.();
+  }, []);
 
   // Keyboard shortcuts (undo, redo, delete, copy, paste, save)
   useEffect(() => {
@@ -2061,6 +2037,14 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
     }
   }, [showContextMenu]);
 
+  // The top bar's Plan · Vägg · 3D leaves for the room and wall shown here.
+  const lookingWallId = currentSegment?.wall?.id;
+  useEffect(() => {
+    if (embedded) return;
+    useEditorUiStore.getState().setWallViewLooking({ roomShapeId: room?.id, wallId: lookingWallId });
+  }, [embedded, room?.id, lookingWallId]);
+  useEffect(() => (embedded ? undefined : () => useEditorUiStore.getState().setWallViewLooking(null)), [embedded]);
+
   if (segmentData.length === 0) {
     return (
       <div className="fixed inset-0 bg-black/50 z-[200] flex items-center justify-center">
@@ -2082,7 +2066,9 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
   return (
     <div
-      className={embedded ? "absolute inset-0 bg-gray-100 z-10 flex flex-col" : "fixed inset-0 bg-gray-900 z-[200] flex flex-col"}
+      // Below the planner's top bar, so Visa and Plan · Vägg · 3D are the same ones as on the plan (avskalning 31 okt).
+      // z as the bar: above the demo banner (z-[59]), which the wall view always covered.
+      className={embedded ? "absolute inset-0 bg-gray-100 z-10 flex flex-col" : "fixed inset-x-0 bottom-0 top-14 bg-gray-900 z-[60] flex flex-col"}
       data-elevation-objects={segmentObjects.length}
       data-wall-direction={currentSegment?.direction}
     >
@@ -2173,7 +2159,6 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
 
         {/* Zoom controls (v2: measure lives in the left rail instead) */}
         <div className="flex items-center gap-1">
-          {!embedded && <InstructionsButton className="mr-1" />}
           {!viewOnly && <SnapToggle className="mr-1 shadow-none" side="bottom" />}
           <Button variant="ghost" size="icon" onClick={handleZoomOut}>
             <ZoomOut className="h-4 w-4" />
@@ -2185,23 +2170,7 @@ export const RoomElevationView: React.FC<RoomElevationViewProps> = ({
           <Button variant="ghost" size="icon" onClick={resetView}>
             <RotateCcw className="h-4 w-4" />
           </Button>
-          {!viewOnly && (
-            <>
-              <span className="text-gray-300 mx-1">|</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleSave}
-                disabled={isSaving}
-                title={t('common.save', 'Spara') + ' (⌘S)'}
-              >
-                <Save className={cn("h-4 w-4", isSaving && "animate-pulse")} />
-              </Button>
-            </>
-          )}
         </div>
-        {/* Plan · Vägg · 3D, as in the planner's top bar: on to 3D from here. */}
-        {!embedded && <PlannerViewSwitch roomShapeId={room?.id} wallId={currentSegment?.wall?.id} testIdPrefix="elevation-" />}
       </div>
 
 

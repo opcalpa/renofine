@@ -203,6 +203,15 @@ interface EditorUiState {
   setWorktopDetailsIds: (ids: string[] | null) => void;
   setGestureActive: (active: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
+  /** The room and wall the wall view is showing, so the top bar's Plan · Vägg · 3D knows where you were. */
+  wallViewLooking: { roomShapeId?: string; wallId?: string } | null;
+  setWallViewLooking: (looking: EditorUiState['wallViewLooking']) => void;
+  /** "Visa tak" in 3D, set from the Visa menu: orbiting, the ceilings are hidden unless this is on. */
+  showCeiling3d: boolean;
+  /** Save the drawing now (⌘S) where the plan's canvas is not mounted: set by the wall view's and 3D's autosave. */
+  saveNow: (() => Promise<boolean>) | null;
+  setSaveNow: (save: EditorUiState['saveNow']) => void;
+  setShowCeiling3d: (on: boolean) => void;
   setPlanTakeoffOpen: (open: boolean) => void;
   setOpeningGhost: (g: { rect: Point[]; valid: boolean } | null) => void;
   setMeasurements: (m: Measurement[]) => void;
@@ -290,6 +299,9 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
   textEditId: null,
   objectGhost: null,
   elevationRequest: null,
+  wallViewLooking: null,
+  showCeiling3d: false,
+  saveNow: null,
   drawingSheet: null,
   saveTemplateIds: null,
   pendingWallImport: null,
@@ -347,6 +359,9 @@ export const useEditorUiStore = create<EditorUiState>((set) => ({
     set(id ? { openingDetailsId: id, objectDetailsId: null, wallDetailsId: null, roomPanelId: null, roomPanelZoneId: null, worktopDetailsIds: null } : { openingDetailsId: null }),
   setGestureActive: (active) => set({ gestureActive: active }),
   setShortcutsOpen: (open) => set({ shortcutsOpen: open }),
+  setWallViewLooking: (looking) => set({ wallViewLooking: looking }),
+  setShowCeiling3d: (on) => set({ showCeiling3d: on }),
+  setSaveNow: (save) => set({ saveNow: save }),
   setPlanTakeoffOpen: (open) => set({ planTakeoffOpen: open }),
   setOpeningGhost: (g) => set({ openingGhost: g }),
   setMeasurements: (m) => set({ measurements: m }),

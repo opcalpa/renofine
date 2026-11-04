@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown } from "lucide-react";
+import { ArrowLeft, Plus, Layers, Trash2, Pencil, MoreVertical, Home, User, LogOut, Globe, LayoutDashboard, CheckSquare, ShoppingCart, Users, Eye, History, FileDown, FileText, Keyboard, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -43,9 +43,9 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { createPlanInDB, deletePlanFromDB, updatePlanInDB } from "./utils/plans";
 import { useVersionsStore } from "./editor/versions/versionsStore";
-import { ViewSettingsPopover } from "./editor/ViewSettingsPopover";
+import { ViewMenu } from "./editor/ViewMenu";
+import { activeSheet } from "./editor/sheets";
 import { LayersButton } from "./editor/layersTree/LayersButton";
-import { SheetPicker } from "./editor/SheetPicker";
 import { useEditorUiStore } from "./editor/state/uiStore";
 import { InheritPlanSection } from "./InheritPlanSection";
 import { PlannerViewSwitch } from "./PlannerViewSwitch";
@@ -245,21 +245,57 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
   };
 
   const currentPlan = plans.find(p => p.id === currentPlanId);
+  // The wall view's room and wall, so Plan · Vägg · 3D up here leaves it the way its own switch used to.
+  const wallViewLooking = useEditorUiStore((s) => s.wallViewLooking);
+  // A visitor's own sheet lives in this browser and has no rooms in the project, so it has no room pages to link to.
+  const hasRoomPages = !(projectId === PUBLIC_DEMO_PROJECT_ID && isOwnSheet());
 
   return (
     <header className="h-14 border-b border-border bg-card/95 backdrop-blur-md fixed top-0 left-0 right-0 z-[60] flex items-center px-2 md:px-4 gap-1 md:gap-4 shadow-sm">
       {/* Main Menu (3 dots) */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0">
+          <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0" aria-label={t('floormap.mainMenu', 'Meny')} data-testid="planner-main-menu">
             <MoreVertical className="h-5 w-5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64">
+        {/* z above the demo banner (z-[59]), which hid the first rows */}
+        <DropdownMenuContent align="start" className="z-[70] w-64">
           {/* Where someone looks for "print" or "export" first (blind review 22 okt). */}
-          <DropdownMenuItem onClick={() => useEditorUiStore.getState().setDrawingSheet({ kind: 'plan' })} className="cursor-pointer" data-testid="menu-export-drawing">
+          {/* The sheet on screen is the sheet on paper: Golv in Visa exports Golv. */}
+          <DropdownMenuItem
+            onClick={() => {
+              const shown = activeSheet(useFloorMapStore.getState().projectSettings);
+              useEditorUiStore.getState().setDrawingSheet({ kind: shown && shown.id !== 'all' ? shown.id : 'plan' });
+            }}
+            className="cursor-pointer"
+            data-testid="menu-export-drawing"
+          >
             <FileDown className="mr-2 h-4 w-4" />
             <span>{t('drawingSheet.menuExport', 'Skriv ut eller spara som PDF-ritning')}</span>
+          </DropdownMenuItem>
+          {/* Leaves the drawing for the rooms' own pages: a way out, not part of the drawing's bar (avskalning 31 okt). */}
+          {hasRoomPages && (
+            <DropdownMenuItem
+              onClick={() => {
+                window.location.href = `/projects/${projectId}?tab=spaceplanner&subtab=rooms`;
+              }}
+              className="cursor-pointer"
+              data-testid="room-description-link"
+            >
+              <FileText className="mr-2 h-4 w-4" />
+              <span>{t('floormap.roomDescriptionMenu', 'Rummen som lista')}</span>
+            </DropdownMenuItem>
+          )}
+          {/* Keys and a mouse: nothing to show on a phone. The ? key opens it too. */}
+          <DropdownMenuItem
+            onClick={() => useEditorUiStore.getState().setShortcutsOpen(true)}
+            className="cursor-pointer max-md:hidden"
+            data-testid="menu-shortcuts"
+          >
+            <Keyboard className="mr-2 h-4 w-4" />
+            <span className="flex-1">{t('floormap.keyboardShortcuts', 'Kortkommandon')}</span>
+            <kbd className="rounded border bg-gray-50 px-1.5 font-mono text-[11px]">?</kbd>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {/* Project Navigation */}
@@ -314,19 +350,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
       </DropdownMenu>
 
       {/* Back button - contextual based on view mode */}
-      {viewMode === 'elevation' ? (
-        // In elevation view: back goes to floor plan
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setViewMode('floor')}
-          className="gap-2 shrink-0"
-          aria-label={t("common.back", "Tillbaka")}
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span className="hidden sm:inline">{t("common.back", "Tillbaka")}</span>
-        </Button>
-      ) : onBack ? (
+      {viewMode === 'elevation' ? null /* the wall view's breadcrumb "← Planritning" is the way back */ : onBack ? (
         // In floor plan with onBack callback: use it to go to previous page
         <Button
           variant="ghost"
@@ -376,6 +400,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
               variant="outline"
               size="sm"
               className={cn("gap-1 md:gap-2", plans.length <= 1 && "hidden sm:inline-flex")}
+              data-testid="plan-menu-trigger"
             >
               <Layers className="h-4 w-4" />
               <span className="hidden md:inline max-w-[200px] truncate">
@@ -383,7 +408,7 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
               </span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-[300px]">
+          <DropdownMenuContent align="start" className="z-[70] w-[300px]">
             <DropdownMenuLabel>{t('floormap.floorPlans', 'Floor Plans')}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             
@@ -456,6 +481,11 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
               <History className="h-4 w-4 mr-2" />
               {t('planVersions.planMenu', 'Versioner och ändringar')}
             </DropdownMenuItem>
+            {/* A count of the whole plan, to copy into a quote: an action on the plan, not a way of seeing it. */}
+            <DropdownMenuItem onClick={() => useEditorUiStore.getState().setPlanTakeoffOpen(true)} data-testid="plan-menu-takeoff">
+              <Calculator className="h-4 w-4 mr-2" />
+              {t('planTakeoff.open', 'Mängder för hela planen')}
+            </DropdownMenuItem>
             {!isReadOnly && (
               <>
                 <DropdownMenuSeparator />
@@ -473,30 +503,15 @@ export const SpacePlannerTopBar = ({ projectId, projectName, onBack, backLabel, 
 
       </div>
 
-      {/* Room Description Link: on a phone it has the bar to itself (the plan button is hidden there);
-          between phone and xl it gives way to the plan, and the Yta menu still has it. A visitor's own
-          sheet lives in this browser and has no rooms in the project, so it has no room pages to link to. */}
-      {!(projectId === PUBLIC_DEMO_PROJECT_ID && isOwnSheet()) && <div className="flex sm:hidden xl:flex min-w-0 items-center">
-        <div className="h-5 w-px bg-border mx-2 hidden xl:block" />
-        <button
-          type="button"
-          onClick={() => {
-            window.location.href = `/projects/${projectId}?tab=spaceplanner&subtab=rooms`;
-          }}
-          className="min-w-0 truncate text-sm font-medium text-primary hover:text-primary/80 hover:underline transition-colors whitespace-nowrap cursor-pointer"
-          data-testid="room-description-link"
-        >
-          {t('floormap.roomDescription', 'Rumsbeskrivning')}
-        </button>
-      </div>}
-
       <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-2">
         {/* View settings: display-only, safe in read-only */}
         {viewMode === 'floor' && !isReadOnly && <LayersButton />}
-        {viewMode === 'floor' && <SheetPicker />}
-        {viewMode === 'floor' && <ViewSettingsPopover />}
+        {/* One Visa menu in all three views: what it holds follows the view. */}
+        <ViewMenu />
 
-        <PlannerViewSwitch />
+        {viewMode === 'elevation'
+          ? <PlannerViewSwitch roomShapeId={wallViewLooking?.roomShapeId} wallId={wallViewLooking?.wallId} />
+          : <PlannerViewSwitch />}
       </div>
 
       {/* New Plan Dialog */}

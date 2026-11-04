@@ -11,7 +11,7 @@ import { openDemoPlanner } from './lib/demoPlanner';
 async function pick(page: Page, id: string) {
   await page.getByTestId('sheet-picker').click();
   await page.getByTestId(`sheet-${id}`).click();
-  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(page.getByTestId('view-menu')).toBeHidden();
 }
 
 test('blad: Golv, Planritning och Eget urval över demots plan', async ({ page }) => {
@@ -31,7 +31,7 @@ test('blad: Golv, Planritning och Eget urval över demots plan', async ({ page }
 
   // Back to Golv, then Golvmönster off by hand: no sheet claims that view.
   await pick(page, 'floor');
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   await page.getByTestId('plan-layer-expand-floor').click();
   await page.getByTestId('plan-layer-detail-floorPatterns').click();
   await page.keyboard.press('Escape');
@@ -60,7 +60,7 @@ test('Visning: bocka ur Inredning döljer all inredning med ett klick, sedan bar
   const before = await drawnObjects(page);
   expect(before.drawn).toBeGreaterThan(0);
 
-  await page.getByTestId('view-settings-trigger').click();
+  await page.getByTestId('sheet-picker').click();
   const furnishing = page.getByTestId('plan-layer-group-furnishing');
   await expect(furnishing).toHaveAttribute('aria-checked', 'true');
   await furnishing.click();

@@ -1596,6 +1596,8 @@
     "show": "Mostrar"
   },
   "floormap": {
+    "mainMenu": "Menú",
+    "roomDescriptionMenu": "Las habitaciones en lista",
     "instructions": {
       "toggleHint": "Mostrar cada instrucción en el margen, con una línea discontinua",
       "room": "Habitación",
@@ -9075,6 +9077,9 @@
     "openUrl": "Abrir el enlace"
   },
   "sheets": {
+    "triggerPlain": "Mostrar",
+    "customHeading": "Selección propia",
+    "customHeadingActive": "Selección propia (lo que ves ahora)",
     "trigger": "Mostrar: {{name}}",
     "title": "Mostrar: elige qué muestra el dibujo",
     "custom": "Selección propia",

@@ -1596,6 +1596,8 @@
     "show": "Anzeigen"
   },
   "floormap": {
+    "mainMenu": "Menü",
+    "roomDescriptionMenu": "Räume als Liste",
     "instructions": {
       "toggleHint": "Jede Anweisung am Rand zeigen, mit gestrichelter Linie",
       "room": "Raum",
@@ -9075,6 +9077,9 @@
     "openUrl": "Link öffnen"
   },
   "sheets": {
+    "triggerPlain": "Anzeigen",
+    "customHeading": "Eigene Auswahl",
+    "customHeadingActive": "Eigene Auswahl (was du jetzt siehst)",
     "trigger": "Zeigen: {{name}}",
     "title": "Zeigen: wähle, was die Zeichnung zeigt",
     "custom": "Eigene Auswahl",

@@ -2156,6 +2156,8 @@
     "newConstruction": "Nyproduktion"
   },
   "floormap": {
+    "mainMenu": "Meny",
+    "roomDescriptionMenu": "Rummen som lista",
     "instructions": {
       "toggleHint": "Visa varje skriven instruktion i marginalen, med en streckad linje till det den gäller",
       "room": "Rum",
@@ -10698,6 +10700,9 @@
     }
   },
   "sheets": {
+    "triggerPlain": "Visa",
+    "customHeading": "Eget urval",
+    "customHeadingActive": "Eget urval (det du ser nu)",
     "trigger": "Visa: {{name}}",
     "title": "Visa: välj vad ritningen ska visa",
     "custom": "Eget urval",

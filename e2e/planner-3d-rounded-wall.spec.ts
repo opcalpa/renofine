@@ -104,7 +104,7 @@ test('Vägg → 3D: kameran står i rummet framför väggen man tittade på', as
   const wallView = page.locator('[data-elevation-objects]');
   await expect(wallView).toBeVisible({ timeout: 15000 });
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/A-2-vaggvy-fore-3d.png` });
-  await page.getByTestId('elevation-view-3d').click();
+  await page.getByTestId('view-3d').click();
   await expect(wallView).toHaveCount(0);
 
   await expect.poll(() => scene(page, 'counts'), { timeout: 60000 }).not.toBeNull();

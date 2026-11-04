@@ -588,6 +588,27 @@ instruktion/länk sparas när panelen stängs av ett klick, dolt underlag fånga
 `planner-picture-import-no-names-2026-10-31`, `project-create-name-field-2026-10-31`.
 **1 nov (arbetshästen):** Carls fyra beslut byggda (Golvlist överallt, Mallar in i Objekt, Alla rumsdetaljer → "Rummets sida ›", importens etapper ett klick med Ångra i toasten). Kort 1 klart: markeringsraden ~5 synliga + ⋯ per typ (vägg 16 → 7, rum 14 → 4, objekt 14 → 5; Rivs/Nytt även i ⋯ eftersom blinda granskningen 21 okt letade där), högerklicket med undermenyer (Markera ▸, Befintligt/rivs/nytt ▸, Ordning ▸, Verktyg ▸) och det markerades namn som rubrik. Kort 5 (telefonen) byggt av parallell session (27741498). Inte gjort: 9M/12M som snabbval i Öppningens Mått-rad; blind granskning av kort 1 och besluten. Känt: basics-wave1 hover/"markera likadana" faller även utan ändringarna (bareCabinet-hjälparen), eget fel.
 Nästa: blind granskning av markeringsraden, sedan kort 2 (Visa ▾ = Visa + Visning).
+**4 nov kväll (arbetshästen): kort 2 byggt.** EN Visa ▾ (`editor/ViewMenu.tsx`; SheetPicker och ViewSettingsPopover borta):
+bladen överst (klick stänger), "Eget urval" med grupperna, sedan Instruktioner, Befintligt/rivs/nytt, Färgkoder. Samma meny i
+3D (Instruktioner, fas, Visa tak, Omvänd mus) och i väggvyn (Instruktioner, fas); 3D-raden har kvar Gå runt, Återställ,
+Lägg till, Ångra/Gör om (scenen på startsidan behåller Visa tak, bare). Ut ur Visa: Versioner (planmenyn), Exportera
+(⋮, och exporten följer bladet på skärmen), Mängder för hela planen (planmenyn), Kortkommandon (⋮), ingressen. Rumsbeskrivning
+ur toppraden → ⋮ "Rummen som lista". Väggvyn ligger under planerarens topprad (top-14, z som raden, över demobannern):
+dess egna Plan/Vägg/3D och Instruktioner-knapp borta, toppradens växlare vet rum och vägg via `wallViewLooking`; toppradens
+Tillbaka döljs i väggvyn (brödsmulan "← Planritning" är vägen). Lager: filterchipsen och tomgångsraden borta, pekraden visas
+bara när man pekar. ⋮ och planmenyn ligger över demobannern (första raden doldes förut). Toppraden 10 → 8, instruktioner
+från 3 ställen → 1. e2e uppdaterade (20 spec-filer).
+**Väggvyn och 3D sparar av sig själva (Carl 4 nov: "om man inte sparar aktivt i floorplan, varför i wall view?"):**
+autosparningen satt bara i EditorCanvas, som inte är monterad i väggvyn eller 3D, så en ändring där sparades först vid
+återgång till planen och försvann vid omladdning. Nu `editor/sync/ViewAutosave.tsx` (samma useAutosave, samma 2,5 s,
+samma keepalive vid stängd flik) i väggvyns och 3D:s main i FloorMapEditor; väggvyns Spara-knapp borta, ⌘S sparar via
+`saveNow`. e2e `planner-wall-view-autosave` (s2-kontot): grön med rättningen, röd utan (motbevis mot HEAD i worktree).
+**Inte gjort, med skäl:** ritningen två gånger i Lager står
+kvar: raden per rum är beslut 5 (22 okt, vad importen gav varje rum) och PlanLayerRows länkar dit. Prickarna i väggvyn och
+kugghjulet för Mått/enhet/rutnät (de bor kvar under Mått och Rityta i Eget urval) ej gjorda. Blind granskning återstår.
+**e2e röda redan före kort 2 (samma fel mot HEAD i en worktree 4 nov):** planner-el-sheet:49 (el-legend), planner-phasing:34
+(phase-legend), planner-sheets:17 (floor-legend), planner-instructions:14 och :58, planner-kitchen-facit:184. Tre av dem
+väntar på en teckenförklaring; troligen openDemoPlanner som fäller ihop förklaringen (4 nov). Eget kort vid tillfälle.
 
 ---
 id: project-open-empty-page-2026-11-01
