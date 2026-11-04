@@ -11,7 +11,7 @@
 // The sheet lives outside the repo (~/PA/Documents/Projekt/Renofine/Eval/), as
 // the private RAG facit does: the grades are Carl's judgement, not code.
 
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync, realpathSync } from "node:fs";
 import { dirname, join, basename, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
@@ -107,7 +107,9 @@ function exportSheet(runPath, n) {
   console.log(`sheet: ${sheet}\nkey:   ${key}\ncases: ${picked.length} (${doubted.length} the judge doubted)`);
 }
 
-function compare(sheetPath) {
+function compare(givenPath) {
+  // Follow a short link (~/PA/l/…) so the key file is found next to the real sheet.
+  const sheetPath = realpathSync(givenPath);
   const key = JSON.parse(readFileSync(sheetPath.replace(/\.md$/, ".domaren.json"), "utf8"));
   const text = readFileSync(sheetPath, "utf8");
   const human = {};
